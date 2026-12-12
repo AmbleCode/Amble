@@ -12,6 +12,8 @@ import {
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream B (tracks and clip operations) UI cases. The RPC mock runs the real shared reducer,
 // so a click here goes through the same validation and lock rules as the server.
 
@@ -225,6 +227,7 @@ async function mount(options: { dark: boolean; compact?: boolean } = { dark: tru
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

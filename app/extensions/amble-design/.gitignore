@@ -1,0 +1,4 @@
+client/codesign/generated/
+upstream/
+tools/codesign-ui/node_modules/
+tools/codesign-ui/package-lock.json

@@ -46,11 +46,13 @@ import {
   openSettingsHostSection,
 } from "../support/helpers/settings";
 import { createTempDirectory, createTempGitRepo } from "../support/helpers/workspace";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 // Midnight's muted foreground (#9a9db0), which the step description is drawn in.
 const MIDNIGHT_MUTED_FOREGROUND = "rgb(154, 157, 176)";
 
 test("a new user is walked through setup once", async ({ page }, testInfo) => {
+  test.setTimeout(180_000);
   const host = await startSetupHost("fresh");
   const repo = await createTempGitRepo("onboarding-folder-");
 
@@ -68,7 +70,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
 
     await test.step("Providers shows the same provider list as Settings", async () => {
       await continueSetup(page);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Your agents");
       await expect(setupModal(page).getByTestId("host-page-providers-card")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("2-providers.png") });
     });
@@ -87,7 +89,25 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSheetCoversSetupCard(page, add);
       await page.keyboard.press("Escape");
       await expect(add).toHaveCount(0);
-      await expectSetupStep(page, "Your providers");
+      await expectSetupStep(page, "Your agents");
+    });
+
+    await test.step("a removed provider can be added back with Remove enabled", async () => {
+      const detail = setupSheet(page, "provider-settings-sheet");
+      const remove = detail.getByRole("button", { name: "Remove", exact: true });
+
+      await openAddProvider(page);
+      await installAcpCatalogProvider(page, "Junie");
+      page.once("dialog", (dialog) => void dialog.accept());
+      await remove.click();
+      await expect(detail).toHaveCount(0);
+
+      await openAddProvider(page);
+      await installAcpCatalogProvider(page, "Junie");
+      await expect(remove).toHaveText("Remove");
+      await expect(remove).toBeEnabled();
+      await detail.getByRole("button", { name: "Back to providers", exact: true }).click();
+      await expect(detail).toHaveCount(0);
     });
 
     await test.step("with no agent history, Add project opens the regular flow and the folder shows as added", async () => {
@@ -108,7 +128,7 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await expectSetupStep(page, "Let agents use Amble");
       await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
       await expect(
-        setupModal(page).getByRole("switch", { name: "Paseo skills", exact: true }),
+        setupModal(page).getByRole("switch", { name: "Amble skills", exact: true }),
       ).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("4-orchestration.png") });
     });
@@ -126,33 +146,6 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
   } finally {
     await host.close();
     await repo.cleanup();
-  }
-});
-
-test("a provider removed in setup can be added back and removed again", async ({ page }) => {
-  test.setTimeout(180_000);
-  const host = await startSetupHost("re-add");
-  const detail = setupSheet(page, "provider-settings-sheet");
-  const remove = detail.getByTestId("provider-remove");
-  page.on("dialog", (dialog) => void dialog.accept());
-
-  try {
-    await openAppAsNewUser(page, host);
-    await continueSetup(page);
-    await expectSetupStep(page, "Your providers");
-
-    await openAddProvider(page);
-    await installAcpCatalogProvider(page, "Junie");
-    await remove.click();
-    await expect(detail).toHaveCount(0);
-
-    // Adding it back opens the same provider's sheet, which must not still be removing it.
-    await openAddProvider(page);
-    await installAcpCatalogProvider(page, "Junie");
-    await expect(remove).toHaveText("Remove");
-    await expect(remove).toBeEnabled();
-  } finally {
-    await host.close();
   }
 });
 
@@ -205,7 +198,8 @@ test("changing the theme keeps the setup window in place on every step", async (
     ]) {
       if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
-      const heading = setupModal(page).getByRole("heading", { name: title });
+      // The providers step titles the card and the list in it the same way; the card's comes first.
+      const heading = setupModal(page).getByRole("heading", { name: title }).first();
       const headingNode = await heading.elementHandle();
       const lightColor = await heading.evaluate((node) => getComputedStyle(node).color);
       await page.emulateMedia({ colorScheme: "dark" });
@@ -419,7 +413,7 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
 
     await test.step("Finish closes setup and Settings shows the same Paseo tools value", async () => {
       await finishSetup(page);
-      await page.locator('[data-testid="sidebar-settings"]:visible').first().click();
+      await openSidebarSettings(page);
       await openSettingsHostSection(page, host.serverId, "tools");
       await expect(paseoToolsSwitch(page)).toBeChecked();
       await page.screenshot({ path: testInfo.outputPath("7-settings-agents.png") });
@@ -435,9 +429,9 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
   try {
     await setHostTools(host, { groups: { schedules: false, browser: true } });
     await openAppAsNewUser(page, host);
-    await expectSetupStep(page, "Welcome to Paseo");
+    await expectSetupStep(page, "Welcome to Amble");
     await goToSetupStep(page, "Orchestration");
-    await expectSetupStep(page, "Let agents use Paseo");
+    await expectSetupStep(page, "Let agents use Amble");
     await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
     // Setup offers only the main switch; tool groups live in Settings.
     await expect(
@@ -466,7 +460,7 @@ test("with no skills picked, skills read as off and Continue moves on", async ({
     await chooseCustomSkills(page, []);
     await saveSkillSelection(page);
     const skillsSwitch = setupModal(page).getByRole("switch", {
-      name: "Paseo skills",
+      name: "Amble skills",
       exact: true,
     });
     await expect(skillsSwitch).not.toBeChecked();
@@ -484,7 +478,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
   const gate = await installDaemonWebSocketGate(page, { port: host.port });
   // The compact sheet is the only surface on screen, and Orchestration is its last step.
   const step = (title: string) =>
-    expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible({
+    expect(page.getByRole("heading", { name: title, exact: true }).first()).toBeVisible({
       timeout: 60_000,
     });
   const primary = (label: string) => page.getByRole("button", { name: label, exact: true });
@@ -494,7 +488,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await openAppAsNewUser(page, host);
     await step("Welcome to Amble");
     await primary("Continue").click();
-    await step("Your providers");
+    await step("Your agents");
     await primary("Continue").click();
     await step("Add your projects");
     await primary("Continue").click();
@@ -504,7 +498,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await step("Let agents use Amble");
     await expect(paseoToolsSwitch(page)).toBeChecked();
     // Skills are not installed, so leaving them off has nothing to apply.
-    const skillsSwitch = page.getByRole("switch", { name: "Paseo skills", exact: true });
+    const skillsSwitch = page.getByRole("switch", { name: "Amble skills", exact: true });
     await skillsSwitch.click();
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");

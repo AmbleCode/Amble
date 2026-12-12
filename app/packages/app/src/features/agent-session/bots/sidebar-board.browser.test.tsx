@@ -1,5 +1,5 @@
 import { withComposerTestDouble } from "./testing/composer-test-double";
-import React, { act, useState, useSyncExternalStore } from "react";
+import React, { type ComponentProps, act, useMemo, useState, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -55,10 +55,14 @@ function centerOf(element: Element) {
   return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
 }
 
+type SettingsRequest = NonNullable<ComponentProps<typeof DotsWorkspace>["settingsRequest"]>;
+
 async function mount(
   width: number,
   conversationKey: string | null = null,
   footerActions?: BotsScopedFooterActions,
+  extraActions: Partial<DotsWorkspaceActions> = {},
+  useExtraProps: () => Partial<ComponentProps<typeof DotsWorkspace>> = () => ({}),
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(width, 800);
@@ -121,6 +125,7 @@ async function mount(
       }) as never,
   );
   function Fixture() {
+    const extraProps = useExtraProps();
     const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
     const [actions] = useState<DotsWorkspaceActions>(() =>
       withComposerTestDouble(
@@ -132,6 +137,7 @@ async function mount(
           schedules: noop,
           knowledge: noop,
           computerConnections: manageConnections,
+          ...extraActions,
         },
         () => repository.getSnapshot().data,
       ),
@@ -147,6 +153,7 @@ async function mount(
           conversation={conversationArea}
           conversationKey={conversationKey}
           footerActions={footerActions}
+          {...extraProps}
         />
       </CommandCenterProvider>
     );
@@ -372,6 +379,67 @@ test("project sidebar lists the Coordinator's chats like a bot's Chats group", a
   }
 });
 
+test("Bot tools follow the open scope: a Bot uses its own, a room its Coordinator, the overview the global ones", async () => {
+  const memoriesFor = vi.fn();
+  const schedulesFor = vi.fn();
+  const asked: string[] = [];
+  const footer: BotsScopedFooterActions = {
+    memoriesFor,
+    schedulesFor,
+    renderConnectedFor: ({ dotId }) => {
+      asked.push(dotId);
+      return null;
+    },
+  };
+  let cleanup = await mount(1440, null, footer);
+  try {
+    // An open Bot: its settings bar opens that Bot's own Memories & research and chats.
+    await page.getByTestId("bot-board-bot-seo").click();
+    await page.getByRole("button", { name: "More actions for Growth: SEO and content" }).click();
+    // The roster's Change pet opens the Bot's settings, where the pet picker lives.
+    await page.getByText("Change pet").click();
+    await page.getByTestId("bot-settings-memories-open").click();
+    expect(memoriesFor).toHaveBeenLastCalledWith("seo");
+    expect(asked).toContain("seo");
+    expect(asked).not.toContain("coordinator-p1");
+  } finally {
+    await cleanup();
+  }
+  asked.length = 0;
+  cleanup = await mount(1440, null, footer);
+  try {
+    // A project room: its sidebar asks for the Coordinator's chats, never a member's.
+    await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
+    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await vi.waitFor(() => expect(asked).toContain("coordinator-p1"));
+    expect(asked.filter((id) => id !== "coordinator-p1")).toEqual([]);
+
+    // The footer opens the global Scheduled & activity page, not one Bot's schedules.
+    await page.getByTestId("bot-footer-schedules").click();
+    await expect.element(page.getByTestId("bot-activity-page")).toBeVisible();
+    expect(schedulesFor).not.toHaveBeenCalled();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("on a phone the menu button opens the main menu from the overview and returns there from a Bot", async () => {
+  const mainMenu = vi.fn();
+  const cleanup = await mount(390, null, undefined, { mainMenu });
+  try {
+    const menu = page.getByRole("button", { name: "Toggle Bots navigation", exact: true });
+    // The open Bot's menu button returns to the Bots overview first.
+    await menu.click();
+    await expect.element(page.getByTestId("bots-overview")).toBeVisible();
+    expect(mainMenu).not.toHaveBeenCalled();
+    // From the overview, the same button opens the app's main menu.
+    await menu.click();
+    await vi.waitFor(() => expect(mainMenu).toHaveBeenCalledTimes(1));
+  } finally {
+    await cleanup();
+  }
+});
+
 test("project sidebar has no Chats group when the Coordinator has no connected chat", async () => {
   const cleanup = await mount(1440, null, { renderConnectedFor: () => null });
   try {
@@ -397,15 +465,19 @@ test("a settings button closes the popup before opening what lies under it", asy
 });
 
 test("plus menu adds a bot or a project", async () => {
-  const cleanup = await mount(1440);
+  // A new project makes its own Space, so it asks first; this person says yes.
+  const confirm = vi.fn(async () => true);
+  const cleanup = await mount(1440, null, undefined, { confirm });
   try {
     await page.getByTestId("bot-board-add").click();
     await shot("6-add-menu");
-    // A new project asks first, since it also makes its own Space; this person says yes.
-    confirmAction.mockResolvedValueOnce(true);
     await page.getByTestId("bot-board-new-project").click();
-    expect(confirmAction).toHaveBeenLastCalledWith(
-      expect.objectContaining({ confirmLabel: "Create project" }),
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        title: "Create project?",
+        confirmLabel: "Create project",
+        destructive: false,
+      }),
     );
     await expect.element(page.getByText("Project settings")).toBeVisible();
     await shot("7-new-project");
@@ -515,3 +587,38 @@ vi.mock("react-i18next", () => ({
         : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
   }),
 }));
+
+test("the Bot settings pane takes turns with what else holds the right-hand side", async () => {
+  let openOther = () => undefined as void;
+  let openSettings = () => undefined as void;
+  const cleanup = await mount(1440, null, undefined, {}, () => {
+    const [otherOpen, setOtherOpen] = useState(false);
+    const [request, setRequest] = useState<SettingsRequest | null>(null);
+    openOther = () => setOtherOpen(true);
+    openSettings = () => setRequest({ key: "computer", dotId: "seo", group: "computer" });
+    const sidePane = useMemo(
+      () => ({ open: otherOpen, close: () => setOtherOpen(false) }),
+      [otherOpen],
+    );
+    return {
+      settingsRequest: request,
+      onSettingsRequestApplied: () => setRequest(null),
+      sidePane,
+      pagesOpen: otherOpen,
+      pagesBeside: true,
+      pages: <div>Live call</div>,
+    };
+  });
+  try {
+    await act(async () => openSettings());
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
+    await act(async () => openOther());
+    await expect.element(page.getByText("Live call", { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId("bot-settings-pane")).not.toBeInTheDocument();
+    await act(async () => openSettings());
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
+    await expect.element(page.getByText("Live call", { exact: true })).not.toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});

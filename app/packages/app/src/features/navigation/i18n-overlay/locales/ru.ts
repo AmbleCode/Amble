@@ -12,16 +12,24 @@ import { ru as paseoRu } from "@/i18n/resources/ru";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { documentToolsResources } from "@/i18n/resources/document-tools";
 import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
 import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
+import { quickAccessResources } from "@/i18n/resources/quick-access";
+import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -32,14 +40,22 @@ export const ruDelta = {
   voicePreview: voicePreviewResources.ru,
   botsHeadings: botsHeadingsResources.ru,
   replySpeed: replySpeedResources.ru,
+  connectionUsage: connectionUsageResources.ru,
+  quickAccess: quickAccessResources.ru,
+  cloudUsage: cloudUsageResources.ru,
+  modelCatalogue: modelCatalogueResources.ru,
   reactions: messageReactionsResources.ru,
   computerControl: computerControlResources.ru,
   appBadge: appBadgeResources.ru,
+  desktopKeyBar: desktopKeyBarResources.ru,
+  recoveredDatabase: recoveredDatabaseResources.ru,
   shareIn: shareInResources["ru"],
   sharedChat: sharedChatResources["ru"],
   dangerousCommands: dangerousCommandsResources["ru"],
+  agentProtections: agentProtectionsResources["ru"],
   credentialPool: credentialPoolResources["ru"],
   heartbeatTiming: heartbeatTimingResources.ru,
+  documentTools: documentToolsResources.ru,
   projectRemovalSchedules: projectRemovalSchedulesResources["ru"],
   devices: {
     relayPaidHint:

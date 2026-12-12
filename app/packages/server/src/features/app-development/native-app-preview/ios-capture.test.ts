@@ -5,6 +5,7 @@ import {
   type IosCaptureOperations,
   type IosCaptureTarget,
 } from "./ios-capture.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 const uuid = "12345678-1234-4123-8123-123456789abc";
 function png(width = 2, height = 3): Uint8Array {
@@ -152,8 +153,21 @@ test("denies revocation while a capture is in flight and rejects malformed dimen
   f.session.stop("revoked");
   gate.resolve();
   await expect(pending).rejects.toThrow();
-  const malformed = fixture({
+  const turned = fixture({
     operations: { screenshot: async () => ({ exitCode: 0, bytes: png(4, 4) }) },
+  });
+  await expect(
+    turned.adapter.captureFrame({
+      sessionId: "s",
+      grantId: "g",
+      generation: 1,
+      sequence: 0,
+      width: 2,
+      height: 3,
+    }),
+  ).resolves.toMatchObject({ width: 4, height: 4 });
+  const malformed = fixture({
+    operations: { screenshot: async () => ({ exitCode: 0, bytes: new Uint8Array(40) }) },
   });
   await expect(
     malformed.adapter.captureFrame({
@@ -203,7 +217,10 @@ test("reauthorizes after target verification", async () => {
 test("sanitizes dependency errors, bounds oversized PNGs, snapshots operations, and rejects replay", async () => {
   const oversized = fixture({
     operations: {
-      screenshot: async () => ({ exitCode: 0, bytes: new Uint8Array(4 * 1024 * 1024 + 1) }),
+      screenshot: async () => ({
+        exitCode: 0,
+        bytes: new Uint8Array(NATIVE_PREVIEW_MAX_FRAME_BYTES + 1),
+      }),
     },
   });
   await expect(

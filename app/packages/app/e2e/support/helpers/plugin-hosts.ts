@@ -7,6 +7,7 @@ import { gotoAppShell } from "./app";
 import { addConnectedHostAndReload } from "./hosts";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { pluginRequirements } from "./plugin-fixture";
 
 const id = "host-clients";
@@ -64,7 +65,8 @@ function observeSubscriptionReleases(page: Page, port: number) {
 }
 
 export async function openHostClients(page: Page) {
-  await page.getByRole("button", { name: "Host clients", exact: true }).click();
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Host clients", exact: true }).first().click();
 }
 export async function readHost(page: Page, label: string, result: string) {
   await page.getByRole("button", { name: `Read ${label}`, exact: true }).click();
@@ -99,6 +101,7 @@ export async function installHostClientsScenario(page: Page) {
     await primary.patchDaemonConfig({ pluginsEnabled: true });
     await primary.installDirectoryPlugin(directory);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, [id]);
     await openHostClients(page);
     await addConnectedHostAndReload(page, {
       serverId: secondary.serverId,

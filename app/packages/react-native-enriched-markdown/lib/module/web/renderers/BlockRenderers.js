@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 import { extractNodeText, filenameFromUrl } from "../utils.js";
@@ -219,7 +220,7 @@ function ImageRenderer({
   const markdownAlt = extractNodeText(node).trim();
   const alt = markdownAlt || title || filenameFromUrl(url) || 'Image';
   const imgStyle = node.attributes?.isInline ? styles.inlineImage : styles.image;
-  const interactive = callbacks.onImagePress != null && parentType !== 'Link' && parentType !== 'TableCell' && parentType !== 'TableHeaderCell';
+  const interactive = callbacks.onImagePress != null && parentType !== 'Link';
   if (!interactive) {
     return /*#__PURE__*/_jsx("img", {
       src: url,

@@ -57,8 +57,14 @@ export interface AgentAccountSwitchOptions {
   ): void;
   manager: SwitchManager;
   callerAgentId?: string;
+  /** Refuses a target the caller may not manage. */
+  assertMayManage?: (agentId: string) => Promise<void>;
   ensureLoaded(agentId: string): Promise<AccountSwitchTarget>;
   listProviders(): Promise<AccountSwitchProvider[]>;
+  /** Recorded usage for a saved connection, if the host has any. Never fetches. */
+  usageForProvider?(
+    providerId: string,
+  ): { usedPct: number | null; backAt: string | null } | undefined;
   logger: pino.Logger;
 }
 
@@ -155,7 +161,19 @@ const TargetEntrySchema = z.object({
   eligible: z.boolean(),
   code: z.string().optional(),
   reason: z.string().optional(),
+  /** Share of the connection's reported limit already used; null when unreported. */
+  usedPct: z.number().min(0).max(100).nullable(),
+  /** When a limit the provider reported clears; null when it can run now. */
+  backAt: z.string().nullable(),
 });
+
+/** Only the share and the back-at time leave the host; nothing else about the connection. */
+function targetUsage(usage: { usedPct: number | null; backAt: string | null } | undefined): {
+  usedPct: number | null;
+  backAt: string | null;
+} {
+  return { usedPct: usage?.usedPct ?? null, backAt: usage?.backAt ?? null };
+}
 
 export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptions): void {
   const { manager, callerAgentId, logger } = options;
@@ -202,6 +220,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
               : await manager.assessProviderContinuation(agentId, entry.provider, {
                   waitForTurn: selfTurn,
                 });
+          const usage = targetUsage(options.usageForProvider?.(entry.provider));
           return {
             provider: entry.provider,
             label: entry.label ?? entry.provider,
@@ -211,6 +230,8 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
             eligible: assessment.eligible,
             code: assessment.eligible ? undefined : assessment.code,
             reason: assessment.eligible ? undefined : assessment.reason,
+            usedPct: usage.usedPct,
+            backAt: usage.backAt,
           };
         }),
       );
@@ -265,6 +286,7 @@ export function registerAgentAccountSwitchTools(options: AgentAccountSwitchOptio
       model?: string;
     }) => {
       const agentId = resolveTarget(requested);
+      await options.assertMayManage?.(agentId);
       await options.ensureLoaded(agentId);
       try {
         if (agentId === callerAgentId && manager.hasInFlightRun(agentId)) {

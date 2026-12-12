@@ -364,6 +364,13 @@ describe("AgentManager provider switching", () => {
       "<chat-history-summary>",
     );
     expect(codexPrompt?.providerPromptText).toContain("<chat-history-summary>");
+    // Nothing of the carried history is stored on the message, so no client can show it.
+    expect(codexPrompt?.item).not.toHaveProperty("attachments");
+    // The new message reaches the new provider whole, after the history.
+    expect(Array.isArray(codexPrompt1) ? codexPrompt1.at(-1) : codexPrompt1).toEqual({
+      type: "text",
+      text: "Now rewrite it cleanly",
+    });
 
     // previousSessions tracks Claude's handle: resume lookup ignores it, import lookup finds it
     const stored = await storage.get(agentId);

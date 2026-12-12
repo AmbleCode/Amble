@@ -66,3 +66,23 @@ test("an unchanged capability is not re-sent", () => {
   host.broadcastCapabilitiesUpdate();
   expect(owner.published).toHaveLength(1);
 });
+
+// A client's probe connection shares its session. Its hello reply reaches only the probe, so it must
+// not make the next broadcast look like a repeat and leave the main connection stale.
+test("a second socket's hello does not swallow the broadcast the first socket still needs", () => {
+  let registered = false;
+  const owner = connection((feature) => feature === "liveBrowserChannel" && registered);
+  const probe = {};
+  const host = server([owner.entry]) as unknown as {
+    broadcastCapabilitiesUpdate(): void;
+    createServerInfoMessage(session: unknown, ws: unknown): unknown;
+    sessions: Map<unknown, unknown>;
+  };
+  host.broadcastCapabilitiesUpdate();
+  registered = true;
+  owner.entry.sockets.add(probe);
+  host.sessions.set(probe, owner.entry);
+  host.createServerInfoMessage(owner.entry.session, probe);
+  host.broadcastCapabilitiesUpdate();
+  expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(true);
+});

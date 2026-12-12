@@ -22,6 +22,7 @@ export type TunnelProvidersLoadStatus = "idle" | "loading" | "ready" | "error";
 
 export interface WorkspaceScriptActions {
   serverId?: string;
+  workspaceId?: string;
   start: (scriptName: string) => void;
   stop: (scriptName: string) => void;
   /** Stops the script, then starts it again once the daemon reports it stopped. */
@@ -370,6 +371,7 @@ export function useWorkspaceScriptActions({
   return useMemo(
     () => ({
       serverId,
+      workspaceId,
       start,
       stop: stopScript,
       restart,
@@ -393,6 +395,7 @@ export function useWorkspaceScriptActions({
     }),
     [
       serverId,
+      workspaceId,
       start,
       stopScript,
       restart,

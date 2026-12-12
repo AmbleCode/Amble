@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Text, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import Animated, {
   LinearTransition,
@@ -19,11 +19,16 @@ import { StyleSheet } from "react-native-unistyles";
 import type { DraggableListDragHandleProps } from "@/components/draggable-list.types";
 import type { ProjectDropPlacement } from "./project-group-drop";
 import {
+  canGroupProjects,
   projectDropFeedback,
   type ProjectDragItem,
   type ProjectDropFeedback,
 } from "./project-group-drag-feedback";
-import { ProjectGroupDropHint } from "./project-group-drop-hint";
+import {
+  ProjectDragPreview,
+  ProjectDropAnnouncement,
+  ProjectDropIndicatorMark,
+} from "./project-group-drop-indicator";
 import {
   resolveNativeProjectDragHover,
   type ProjectDragTargetRect,
@@ -99,8 +104,8 @@ export function ProjectGroupDragSurface({
   const originY = useSharedValue(0);
   const previewStyle = useAnimatedStyle(() => ({
     transform: [
-      { translateX: pointerX.value - originX.value - 110 },
-      { translateY: pointerY.value - originY.value - 20 },
+      { translateX: pointerX.value - originX.value - 100 },
+      { translateY: pointerY.value - originY.value - 56 },
     ],
   }));
 
@@ -112,7 +117,11 @@ export function ProjectGroupDragSurface({
   }, []);
   const updateHover = useCallback(
     (sourceId: string, x: number, y: number) => {
-      const hit = resolveNativeProjectDragHover(rectsRef.current, sourceId, x, y);
+      const dragged = itemsRef.current.get(sourceId);
+      const hit = resolveNativeProjectDragHover(rectsRef.current, sourceId, x, y, (targetId) => {
+        const item = itemsRef.current.get(targetId);
+        return !dragged || !item || canGroupProjects(dragged, item);
+      });
       const current = hoverRef.current;
       if (hit?.id === current?.id && hit?.placement === current?.placement) return;
       clearHover();
@@ -270,12 +279,16 @@ export function ProjectGroupDragSurface({
     }),
     [begin, cancel, enabled, end, move, register, simultaneousGestureRef],
   );
-  const highlightStyle = hover
+  const indicator = hover?.feedback.indicator;
+  const anchor = indicator
+    ? rectsRef.current.find((rect) => rect.id === indicator.anchorId)
+    : undefined;
+  const anchorStyle = anchor
     ? {
-        left: hover.rect.x - origin.x,
-        top: hover.rect.y - origin.y + (hover.placement === "after" ? hover.rect.height - 3 : 0),
-        width: hover.rect.width,
-        height: hover.placement === "center" ? hover.rect.height : 3,
+        left: anchor.x - origin.x,
+        top: anchor.y - origin.y,
+        width: anchor.width,
+        height: anchor.height,
       }
     : null;
   return (
@@ -286,25 +299,15 @@ export function ProjectGroupDragSurface({
       onLayout={handleSurfaceLayout}
     >
       <DragContext.Provider value={context}>{children}</DragContext.Provider>
-      {hover && highlightStyle ? (
-        <View
-          pointerEvents="none"
-          testID={`sidebar-project-drop-${hover.id}`}
-          style={[
-            styles.highlight,
-            highlightStyle,
-            hover.placement === "center" ? styles.center : styles.edge,
-            hover.ready ? undefined : styles.pending,
-          ]}
-        >
-          <ProjectGroupDropHint feedback={hover.feedback} />
+      {hover && indicator && anchorStyle ? (
+        <View pointerEvents="none" style={[styles.anchor, anchorStyle]}>
+          <ProjectDropIndicatorMark indicator={indicator} ready={hover.ready} />
         </View>
       ) : null}
+      <ProjectDropAnnouncement feedback={hover?.feedback ?? null} />
       {activeId ? (
         <Animated.View pointerEvents="none" style={[styles.preview, previewStyle]}>
-          <Text numberOfLines={1} style={styles.previewText}>
-            {itemsRef.current.get(activeId)?.label ?? "Project"}
-          </Text>
+          <ProjectDragPreview label={itemsRef.current.get(activeId)?.label ?? "Project"} />
         </Animated.View>
       ) : null}
     </View>
@@ -354,32 +357,9 @@ export function ProjectGroupDragCell({
   );
 }
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create(() => ({
   surface: { position: "relative", width: "100%" },
   cell: { width: "100%" },
-  highlight: { position: "absolute", zIndex: 40 },
-  center: {
-    borderWidth: 2,
-    borderRadius: theme.borderRadius.lg,
-    borderColor: theme.colors.accentBorder,
-    backgroundColor: theme.colors.accentTint,
-  },
-  edge: { backgroundColor: theme.colors.accentBorder },
-  pending: { borderStyle: "dashed" },
-  preview: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    zIndex: 30,
-    width: 220,
-    height: 40,
-    justifyContent: "center",
-    paddingHorizontal: theme.spacing[3],
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.accentBorder,
-    backgroundColor: theme.colors.surface2,
-    opacity: 0.92,
-  },
-  previewText: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  anchor: { position: "absolute", zIndex: 40 },
+  preview: { position: "absolute", top: 0, left: 0, zIndex: 30, width: 200 },
 }));

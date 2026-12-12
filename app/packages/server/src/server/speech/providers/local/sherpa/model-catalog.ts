@@ -374,6 +374,43 @@ export const SHERPA_ONNX_MODEL_CATALOG = {
     downloadSizeBytes: 349_886_476,
     sha256: "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
   },
+  "kokoro-int8-en-v0_19": {
+    kind: "tts",
+    archiveUrl:
+      "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2",
+    extractedDir: "kokoro-int8-en-v0_19/amble-runtime-v1",
+    requiredFiles: [
+      "model.int8.onnx",
+      "voices.bin",
+      "tokens.txt",
+      "LICENSE",
+      "component-manifest.json",
+    ],
+    label: "Kokoro Compact (English)",
+    description: "Smaller download of the same English voices. May sound or perform differently.",
+    languages: ["en"],
+    downloadSizeBytes: 103_248_205,
+    sha256: "c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd",
+  },
+  "kokoro-int8-multi-lang-v1_0": {
+    kind: "tts",
+    archiveUrl:
+      "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2",
+    extractedDir: "kokoro-int8-multi-lang-v1_0/amble-runtime-v1",
+    requiredFiles: [
+      "model.int8.onnx",
+      "voices.bin",
+      "tokens.txt",
+      "LICENSE",
+      "component-manifest.json",
+    ],
+    label: "Kokoro 1.0 Compact (English)",
+    description:
+      "Smaller download of Kokoro 1.0. English read-aloud only. May sound or perform differently.",
+    languages: ["en"],
+    downloadSizeBytes: 132_353_410,
+    sha256: "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
+  },
 } as const satisfies Record<string, SherpaOnnxCatalogEntry>;
 
 export type SherpaOnnxModelId = keyof typeof SHERPA_ONNX_MODEL_CATALOG;

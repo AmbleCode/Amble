@@ -59,6 +59,7 @@ export const ar: SharedChatCopy = {
   reasonShared: "هذه المحادثة مشتركة بالفعل.",
   reasonWorkspace: "مساحة العمل غير متاحة.",
   reasonNoRoute: "فعّل أولًا الشبكة المحلية أو الوصول عن بُعد على هذا الحاسوب.",
+  reasonPlan: "تتطلّب مشاركة محادثة خطة مدفوعة على هذا الحاسوب.",
   reasonLimit: "عدد المحادثات المشتركة كبير جدًا. أوقف مشاركة واحدة أولًا.",
   failed: "تعذّر تحديث المشاركة. ({{code}})",
   guestTitle: "محادثة مشتركة",
@@ -71,6 +72,8 @@ export const ar: SharedChatCopy = {
   joining: "جارٍ الاتصال...",
   openBefore: "كان من المقرر أن تنتهي صلاحية هذا الرابط في {{time}}.",
   saved: "محادثاتك المشتركة",
+  sectionTitle: "المحادثات المشتركة",
+  empty: "لا توجد محادثات مشتركة بعد. انضم إلى واحدة عبر رابط.",
   open: "فتح",
   remove: "إزالة",
   back: "رجوع",
@@ -112,6 +115,33 @@ export const ar: SharedChatCopy = {
   unreachable:
     "تعذّر الوصول إلى الحاسوب الآخر. تأكد من أنه يعمل ومتصل. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "حدث خطأ ما. ({{code}})",
+  accessLabel: "الوصول",
+  viewOnly: "عرض فقط",
+  viewOnlyHint: "يمكنهم قراءة هذه المحادثة مباشرة. لا يمكنهم إرسال رسائل.",
+  canSend: "يمكنهم إرسال رسائل",
+  canSendHint: "يمكنهم مراسلة الوكيل. لا يمكنهم الموافقة على الطلبات أو تغيير الإعدادات.",
+  durationLabel: "مدة الرابط",
+  durationHour: "ساعة واحدة",
+  durationDay: "يوم واحد",
+  durationWeek: "7 أيام",
+  detailsTitle: "ما يمكنهم رؤيته وفعله",
+  seesHistory:
+    "قراءة سجل هذه المحادثة بالكامل مباشرة، بما في ذلك الأوامر ومخرجاتها ومحتويات الملفات. قد تحتوي على أسرار.",
+  canRunCommands:
+    "إرسال رسائل قد تجعل الوكيل ينفّذ أوامر ويقرأ الملفات أو يغيّرها على هذا الكمبيوتر.",
+  onlyYouApprove: "أنت فقط، من تطبيق Amble الخاص بك، يمكنك السماح بطلب.",
+  cannotDo:
+    "لا يمكنهم الرد على طلبات الأذونات أو تغيير النموذج أو الوضع أو الإعدادات أو فتح محادثات أو ملفات أو طرفيات أخرى.",
+  limitsLine: "حتى 8 أشخاص في الوقت نفسه. إغلاق هذه المحادثة أو أرشفتها ينهي المشاركة.",
+  modeBadge: "وضع الأذونات: {{mode}}. قد ينفّذ الوكيل دون أن يسألك.",
+  viewOnlyNotice: "عرض فقط. يمكنك قراءة هذه المحادثة لكن لا يمكنك إرسال رسائل.",
+  renewLink: "تجديد الرابط",
+  viewOnlyUnsupported:
+    "إصدار Amble على هذا الكمبيوتر قديم جدًا لإنشاء روابط للعرض فقط. حدّثه أولًا. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "إصدار Amble على هذا الكمبيوتر قديم جدًا لإنشاء روابط للعرض فقط، لذلك تتيح الروابط هنا إرسال الرسائل. حدّثه للحصول على العرض فقط.",
+  modeTagView: "عرض فقط",
+  modeTagSend: "يمكنه الإرسال",
 };
 
 export const ja: SharedChatCopy = {
@@ -174,6 +204,7 @@ export const ja: SharedChatCopy = {
   reasonWorkspace: "ワークスペースを利用できません。",
   reasonNoRoute:
     "先にこのコンピューターでローカルネットワークまたはリモートアクセスを有効にしてください。",
+  reasonPlan: "チャットを共有するには、このコンピューターで有料プランが必要です。",
   reasonLimit: "共有中のチャットが多すぎます。先にいずれかの共有を停止してください。",
   failed: "共有を更新できませんでした。({{code}})",
   guestTitle: "共有チャット",
@@ -186,6 +217,8 @@ export const ja: SharedChatCopy = {
   joining: "接続中...",
   openBefore: "このリンクの期限は {{time}} に設定されていました。",
   saved: "参加中の共有チャット",
+  sectionTitle: "共有チャット",
+  empty: "共有チャットはまだありません。リンクから参加してください。",
   open: "開く",
   remove: "削除",
   back: "戻る",
@@ -227,6 +260,33 @@ export const ja: SharedChatCopy = {
   unreachable:
     "相手のコンピューターに接続できません。電源とネットワークを確認してください。(WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "問題が発生しました。({{code}})",
+  accessLabel: "アクセス",
+  viewOnly: "閲覧のみ",
+  viewOnlyHint: "このチャットをリアルタイムで読めます。メッセージは送れません。",
+  canSend: "メッセージを送れる",
+  canSendHint: "エージェントにメッセージを送れます。リクエストの承認や設定の変更はできません。",
+  durationLabel: "リンクの有効期間",
+  durationHour: "1時間",
+  durationDay: "1日",
+  durationWeek: "7日間",
+  detailsTitle: "相手が見られること・できること",
+  seesHistory:
+    "このチャットの全履歴をリアルタイムで読めます。コマンド、その出力、ファイルの内容も含まれ、機密情報が含まれることがあります。",
+  canRunCommands:
+    "エージェントにコマンドを実行させたり、このコンピュータのファイルを読み書きさせたりするメッセージを送れます。",
+  onlyYouApprove: "リクエストを許可できるのは、あなた自身の Amble アプリだけです。",
+  cannotDo:
+    "権限リクエストへの回答、モデル・モード・設定の変更、ほかのチャット・ファイル・ターミナルを開くことはできません。",
+  limitsLine: "同時に最大8人まで。このチャットを閉じるかアーカイブすると共有は終了します。",
+  modeBadge: "権限モード: {{mode}}。エージェントは確認なしで動作することがあります。",
+  viewOnlyNotice: "閲覧のみです。このチャットは読めますが、メッセージは送れません。",
+  renewLink: "リンクを更新",
+  viewOnlyUnsupported:
+    "このコンピュータの Amble が古いため、閲覧のみのリンクを作れません。先に更新してください。(WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "このコンピュータの Amble が古いため、閲覧のみのリンクを作れません。ここでのリンクはメッセージを送れます。閲覧のみを使うには更新してください。",
+  modeTagView: "閲覧のみ",
+  modeTagSend: "送信可",
 };
 
 export const ko: SharedChatCopy = {
@@ -287,6 +347,7 @@ export const ko: SharedChatCopy = {
   reasonShared: "이미 공유 중인 채팅입니다.",
   reasonWorkspace: "작업 공간을 사용할 수 없습니다.",
   reasonNoRoute: "먼저 이 컴퓨터에서 로컬 네트워크나 원격 접속을 켜세요.",
+  reasonPlan: "채팅을 공유하려면 이 컴퓨터에 유료 요금제가 필요합니다.",
   reasonLimit: "공유 중인 채팅이 너무 많습니다. 먼저 하나의 공유를 중지하세요.",
   failed: "공유를 업데이트하지 못했습니다. ({{code}})",
   guestTitle: "공유 채팅",
@@ -299,6 +360,8 @@ export const ko: SharedChatCopy = {
   joining: "연결 중...",
   openBefore: "이 링크의 만료 예정 시각은 {{time}}이었습니다.",
   saved: "내 공유 채팅",
+  sectionTitle: "공유 채팅",
+  empty: "아직 공유 채팅이 없습니다. 링크로 참여해 보세요.",
   open: "열기",
   remove: "삭제",
   back: "뒤로",
@@ -340,6 +403,34 @@ export const ko: SharedChatCopy = {
   unreachable:
     "상대 컴퓨터에 연결할 수 없습니다. 켜져 있고 온라인인지 확인하세요. (WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "문제가 발생했습니다. ({{code}})",
+  accessLabel: "접근 권한",
+  viewOnly: "보기 전용",
+  viewOnlyHint: "이 채팅을 실시간으로 읽을 수 있습니다. 메시지는 보낼 수 없습니다.",
+  canSend: "메시지 보내기 가능",
+  canSendHint:
+    "에이전트에게 메시지를 보낼 수 있습니다. 요청을 승인하거나 설정을 바꿀 수는 없습니다.",
+  durationLabel: "링크 유효 시간",
+  durationHour: "1시간",
+  durationDay: "1일",
+  durationWeek: "7일",
+  detailsTitle: "볼 수 있는 것과 할 수 있는 것",
+  seesHistory:
+    "이 채팅의 전체 기록을 실시간으로 읽을 수 있으며, 명령, 그 출력, 파일 내용이 포함됩니다. 비밀 정보가 들어 있을 수 있습니다.",
+  canRunCommands:
+    "에이전트가 명령을 실행하고 이 컴퓨터의 파일을 읽거나 바꾸게 만들 수 있는 메시지를 보낼 수 있습니다.",
+  onlyYouApprove: "요청은 본인의 Amble 앱에서만 허용할 수 있습니다.",
+  cannotDo:
+    "권한 요청에 응답하거나, 모델·모드·설정을 바꾸거나, 다른 채팅·파일·터미널을 열 수 없습니다.",
+  limitsLine: "동시에 최대 8명. 이 채팅을 닫거나 보관하면 공유가 끝납니다.",
+  modeBadge: "권한 모드: {{mode}}. 에이전트가 묻지 않고 작업할 수 있습니다.",
+  viewOnlyNotice: "보기 전용입니다. 이 채팅을 읽을 수는 있지만 메시지는 보낼 수 없습니다.",
+  renewLink: "링크 갱신",
+  viewOnlyUnsupported:
+    "이 컴퓨터의 Amble가 너무 오래되어 보기 전용 링크를 만들 수 없습니다. 먼저 업데이트하세요. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "이 컴퓨터의 Amble가 오래되어 보기 전용 링크를 만들 수 없으므로 여기서 만든 링크는 메시지를 보낼 수 있습니다. 보기 전용을 쓰려면 업데이트하세요.",
+  modeTagView: "보기 전용",
+  modeTagSend: "전송 가능",
 };
 
 export const zhCN: SharedChatCopy = {
@@ -395,6 +486,7 @@ export const zhCN: SharedChatCopy = {
   reasonShared: "此对话已在共享中。",
   reasonWorkspace: "工作区不可用。",
   reasonNoRoute: "请先在此电脑上开启局域网或远程访问。",
+  reasonPlan: "共享对话需要此电脑使用付费方案。",
   reasonLimit: "共享的对话过多。请先停止其中一个。",
   failed: "无法更新共享。({{code}})",
   guestTitle: "共享对话",
@@ -407,6 +499,8 @@ export const zhCN: SharedChatCopy = {
   joining: "正在连接...",
   openBefore: "此链接原定于 {{time}} 过期。",
   saved: "你的共享对话",
+  sectionTitle: "共享对话",
+  empty: "还没有共享对话。通过链接加入一个。",
   open: "打开",
   remove: "移除",
   back: "返回",
@@ -446,4 +540,28 @@ export const zhCN: SharedChatCopy = {
   sendLimited: "消息过多，请等待一分钟。",
   unreachable: "无法连接到对方电脑。请确认它已开机并联网。(WORKSPACE_SHARE_UNAVAILABLE)",
   guestFailed: "出错了。({{code}})",
+  accessLabel: "访问权限",
+  viewOnly: "仅查看",
+  viewOnlyHint: "可以实时阅读此聊天，但不能发送消息。",
+  canSend: "可以发送消息",
+  canSendHint: "可以给智能体发消息，但不能批准请求或更改设置。",
+  durationLabel: "链接有效期",
+  durationHour: "1 小时",
+  durationDay: "1 天",
+  durationWeek: "7 天",
+  detailsTitle: "对方能看到和做什么",
+  seesHistory: "实时阅读此聊天的完整历史，包括命令、命令输出和文件内容，其中可能含有机密信息。",
+  canRunCommands: "发送的消息可让智能体在这台电脑上运行命令、读取或修改文件。",
+  onlyYouApprove: "只有你本人在自己的 Amble 应用中才能允许请求。",
+  cannotDo: "不能回答权限请求、更改模型、模式或设置，也不能打开其他聊天、文件或终端。",
+  limitsLine: "同时最多 8 人。关闭或归档此聊天会结束共享。",
+  modeBadge: "权限模式：{{mode}}。智能体可能无需询问就执行操作。",
+  viewOnlyNotice: "仅查看。你可以阅读此聊天，但不能发送消息。",
+  renewLink: "续期链接",
+  viewOnlyUnsupported:
+    "这台电脑上的 Amble 版本太旧，无法创建仅查看链接。请先更新。(WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
+  viewOnlyOlder:
+    "这台电脑上的 Amble 版本太旧，无法创建仅查看链接，因此这里的链接可以发送消息。更新后即可使用仅查看。",
+  modeTagView: "仅查看",
+  modeTagSend: "可发送",
 };

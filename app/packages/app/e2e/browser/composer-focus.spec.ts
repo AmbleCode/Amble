@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 import {
   pasteRichTextIntoComposer,
@@ -43,6 +44,8 @@ import {
   seedLongMockAgentTimeline,
   waitForTimelineGeometryToSettle,
 } from "../support/helpers/timeline-pagination";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 test("clicking chat text or background focuses the feed for keyboard paging", async ({
   page,
@@ -156,6 +159,8 @@ test("submitting a message leaves the composer ready for the next message", asyn
     await expectComposerFocused(page);
 
     await submitMessage(page, "First message");
+    // The box empties once the host accepts the send.
+    await expectComposerDraft(page, "");
     await expectComposerFocused(page);
 
     await typeIntoFocusedComposer(page, "Investigate: replace this. Thanks");
@@ -250,7 +255,7 @@ async function readSettledFrameBorder(page: Page): Promise<string> {
 
 // `borderAccent` at rest, `surface4` while focused: greys in both themes, never the accent.
 const FRAME_BORDERS = {
-  dark: { rest: "rgb(47, 53, 52)", focus: "rgb(89, 91, 91)" },
+  dark: { rest: "rgb(65, 73, 80)", focus: "rgb(74, 81, 88)" },
   light: { rest: "rgb(236, 236, 241)", focus: "rgb(212, 212, 216)" },
 } as const;
 
@@ -405,19 +410,22 @@ const COMPACT_PANELS = [
   },
 ] as const;
 
-for (const panel of COMPACT_PANELS) {
-  test(`closing the compact ${panel.name} does not restore composer focus`, async ({ page }) => {
-    const agent = await seedMockAgentWorkspace({
-      repoPrefix: "composer-focus-panel-",
-      title: `Composer focus under ${panel.name}`,
-    });
-    const draft = "Line one\nLine two\nLine three";
-    try {
-      await resizeComposerViewport(page, "portrait");
-      await openAgentRoute(page, agent);
-      await expectComposerVisible(page);
+test("closing compact panels keeps the composer unfocused and preserves its draft", async ({
+  page,
+}) => {
+  const agent = await seedMockAgentWorkspace({
+    repoPrefix: "composer-focus-panel-",
+    title: "Composer focus under compact panels",
+  });
+  const draft = "Line one\nLine two\nLine three";
 
-      await test.step("an untouched editor stays untouched", async () => {
+  try {
+    await resizeComposerViewport(page, "portrait");
+    await openAgentRoute(page, agent);
+    await expectComposerVisible(page);
+
+    for (const panel of COMPACT_PANELS) {
+      await test.step(`closing the ${panel.name} leaves an untouched editor unfocused`, async () => {
         await expectComposerNotFocused(page);
         await panel.open(page);
         await panel.expectOpen(page);
@@ -425,8 +433,10 @@ for (const panel of COMPACT_PANELS) {
         await panel.expectClosed(page);
         await expectComposerNotFocused(page);
       });
+    }
 
-      await test.step("an inline editor blurred under the panel stays blurred", async () => {
+    for (const panel of COMPACT_PANELS) {
+      await test.step(`closing the ${panel.name} leaves a blurred inline editor unfocused`, async () => {
         await composerLocator(page).fill(draft);
         await composerLocator(page).click();
         await expectComposerFocused(page);
@@ -438,8 +448,10 @@ for (const panel of COMPACT_PANELS) {
         await expectComposerNotFocused(page);
         await expectComposerDraft(page, draft);
       });
+    }
 
-      await test.step("a fullscreen editor blurred under the panel stays blurred", async () => {
+    for (const panel of COMPACT_PANELS) {
+      await test.step(`closing the ${panel.name} leaves a blurred fullscreen editor unfocused`, async () => {
         await composerLocator(page).click();
         await enterComposerFullscreen(page);
         await expectComposerFullscreenControls(page);
@@ -455,8 +467,8 @@ for (const panel of COMPACT_PANELS) {
         await exitComposerFullscreen(page);
         await expectWorkspaceHeaderVisible(page);
       });
-    } finally {
-      await agent.cleanup();
     }
-  });
-}
+  } finally {
+    await agent.cleanup();
+  }
+});

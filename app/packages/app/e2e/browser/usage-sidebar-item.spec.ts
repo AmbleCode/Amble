@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
@@ -27,6 +28,7 @@ import {
   expectSummaryInSidebar,
   expectUnpinnableRows,
   openCompactSidebar,
+  openUsageAccounts,
   openUsageFromIcon,
   openUsageFromItem,
   openUsageFromItemWithPressFeedback,
@@ -170,6 +172,7 @@ test.describe("Usage item", () => {
     await gotoAppShell(page);
     await openCompactSettings(page, buildOpenProjectRoute());
     await openSettingsHostSection(page, getServerId(), "usage");
+    await openUsageAccounts(page.getByTestId("usage-card"));
     await expect(page.getByTestId("usage-card").getByText("31% used")).toBeVisible();
     await expect(usageItem(page)).toHaveCount(0);
     const requestsBeforeWaiting = usage.listRequests();
@@ -267,6 +270,7 @@ test.describe("Usage item", () => {
         await expect(usageItem(page)).toBeInViewport();
         await openUsageFromItem(page);
         const content = usageModal(page);
+        await openUsageAccounts(content);
         await expect(content.getByText("Window 20", { exact: true })).toHaveCount(1);
         await waitForSettledPosition(content);
         await expect(content.getByText("Window 20", { exact: true })).not.toBeInViewport();
@@ -309,6 +313,7 @@ test.describe("Usage item", () => {
       await gotoAppShell(page);
       await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
       await openUsageFromItem(page);
+      await openUsageAccounts(screen);
       await qaScreenshot(page, "default-pins-card");
       await expect(pinRow(screen, "Claude", "Session")).toBeChecked();
       await expect(pinRow(screen, "Claude", "Weekly")).toBeChecked();
@@ -317,7 +322,10 @@ test.describe("Usage item", () => {
     });
 
     await test.step("pinning Claude 5-hour and Codex weekly shows both in the Usage item", async () => {
-      await expect(screen.getByText("Claude", { exact: true })).toBeVisible({ timeout: 10_000 });
+      // The provider names its group; each account under it is a drawer.
+      const claude = screen.getByTestId("usage-provider-claude");
+      await expect(claude).toContainText("Claude");
+      await expect(claude.getByTestId("usage-drawer-claude:default")).toBeVisible();
       // One host: Settings has no Host row, and the title no host under it.
       await expect(page.getByTestId("usage-modal-host")).toHaveCount(0);
       await openUsageOptions(page);
@@ -361,7 +369,11 @@ test.describe("Usage item", () => {
       await qaScreenshot(page, "compact-footer");
       await openUsageFromItem(page);
       const sheet = usageModal(page);
-      await expect(sheet.getByText("Codex", { exact: true })).toBeInViewport();
+      await openUsageAccounts(sheet);
+      // A drawer is named by its account.
+      await expect(sheet.getByTestId("usage-drawer-codex:default")).toContainText(
+        "dev@example.com",
+      );
       await expect(sheet.getByText("88% left")).toBeVisible();
       await expect(pinRow(sheet, "Claude", "Session")).toBeChecked();
       await expect(pinRow(sheet, "Claude", "Weekly")).not.toBeChecked();
@@ -410,11 +422,12 @@ test.describe("Usage item", () => {
       await openSettings(page);
       await openSettingsHostSection(page, serverId, "usage");
       const section = page.getByTestId("usage-card");
+      await openUsageAccounts(section);
       await expect(section.getByText("69% left")).toBeVisible({ timeout: 10_000 });
       await expect(pinRow(section, "Codex", "Weekly")).toBeChecked();
       await page.goto(workspaceUrl);
       await openUsageFromItem(page);
-      await expect(screen.getByText("Claude", { exact: true })).toBeVisible({ timeout: 10_000 });
+      await openUsageAccounts(screen);
     });
 
     await test.step("unpinning everything stays empty after a reload", async () => {
@@ -423,6 +436,7 @@ test.describe("Usage item", () => {
       await expectNoUsageItem(page);
       await page.reload();
       await openUsageFromIcon(page);
+      await openUsageAccounts(screen);
       await expect(screen.getByText("88% left")).toBeVisible({ timeout: 10_000 });
       await expectNoUsageItem(page);
       await expect(pinRow(screen, "Claude", "Session")).not.toBeChecked();
@@ -472,9 +486,15 @@ test("without summary data the footer drops the Usage item and keeps the Usage i
     timeout: 30_000,
   });
   await expectNoUsageItem(page);
-  await expectFooterSeparator(page, false);
-  await qaScreenshot(page, "desktop-footer-no-summary", { kind: "footer" });
   await openUsageFromIcon(page);
+
+  // Only the phone sidebar has a footer: with no row above its icon line, it draws no separator.
+  await page.setViewportSize(COMPACT);
+  await page.reload();
+  await openCompactSidebar(page);
+  await expectNoUsageItem(page);
+  await expectFooterSeparator(page, false);
+  await qaScreenshot(page, "compact-footer-no-summary", { kind: "footer" });
 });
 
 test("the Usage Settings switch turns the sidebar summary and pins off and back on", async ({
@@ -490,6 +510,7 @@ test("the Usage Settings switch turns the sidebar summary and pins off and back 
   await test.step("on by default: the Usage item and pins appear", async () => {
     await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
     await openUsageFromItem(page);
+    await openUsageAccounts(screen);
     await expect(pinRow(screen, "Claude", "Weekly")).toBeChecked();
     await togglePin(screen, "Claude", "Weekly");
     await expectPinnedUsage(page, ["31% 5h", "7% 5h", "12% wk"]);
@@ -509,6 +530,7 @@ test("the Usage Settings switch turns the sidebar summary and pins off and back 
   await test.step("after a reload, turning it back on brings back the saved pins", async () => {
     await page.reload();
     await openUsageFromIcon(page);
+    await openUsageAccounts(screen);
     await expectSummaryInSidebar(page, false);
     await expect(claude.getByText("Session", { exact: true })).toBeVisible({ timeout: 10_000 });
     await expectUnpinnableRows(claude);
@@ -538,11 +560,13 @@ test("released hosts supply source logos through the client conversion", async (
   await qaScreenshot(page, "released-host-footer", { kind: "footer" });
   await openUsageFromItem(page);
   const screen = page.getByTestId(`usage-host-${getServerId()}`);
+  await openUsageAccounts(screen);
+  // The source's logo heads its provider group, above the account drawers.
   await expect(
-    screen.getByTestId("usage-report-claude").locator("svg path").first(),
+    screen.getByTestId("usage-provider-claude").locator("svg path").first(),
   ).toHaveAttribute("d", claudePath);
   await expect(
-    screen.getByTestId("usage-report-codex").locator("svg path").first(),
+    screen.getByTestId("usage-provider-codex").locator("svg path").first(),
   ).toHaveAttribute("d", codexPath);
   await qaScreenshot(page, "released-host-usage-modal");
 });
@@ -700,6 +724,7 @@ test("pushed status.usage_report_changed updates sidebar summary and open Usage 
 
   await openUsageFromItem(page);
   const modal = usageModal(page);
+  await openUsageAccounts(modal);
   await expect(modal.getByText("31% used")).toBeVisible();
   const requestsBeforePush = usage.listRequests();
 

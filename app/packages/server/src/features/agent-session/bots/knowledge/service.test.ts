@@ -841,3 +841,137 @@ describe("Bot host research and reviewed learning", () => {
     await expect(f.capture("closed-capture")).rejects.toThrow("BOT_KNOWLEDGE_RETIRED");
   });
 });
+
+describe("Bot skill switches", () => {
+  const catalog = [
+    { id: "writing", name: "Writing", revision: "a".repeat(64) },
+    { id: "review", name: "Review", revision: "b".repeat(64), projectId: "project" },
+  ];
+  function withSkills() {
+    const grantStore = new Map<string, unknown>();
+    const read = vi.fn(async (_access, _agent, id: string, projectId?: string) => {
+      const row = catalog.find((item) => item.id === id && item.projectId === projectId);
+      return row ? { ...row, content: `# ${row.name} text`, editable: true } : null;
+    });
+    const f = fixture({
+      skills: {
+        list: async () => structuredClone(catalog),
+        read,
+        save: async () => ({ status: "saved" as const, revision: null }),
+      },
+      skillGrants: {
+        load: async (owner) => structuredClone(grantStore.get(owner) ?? null),
+        save: async (owner, grants) => {
+          grantStore.set(owner, structuredClone(grants));
+        },
+      },
+    });
+    return { ...f, grantStore, read };
+  }
+  const list = (f: ReturnType<typeof withSkills>, access = f.owner) =>
+    f.run({ action: "list_skill_grants", agentId: "agent" }, access);
+
+  it("starts with every installed skill off", async () => {
+    const f = withSkills();
+    const listed = result(await list(f), "skill-grants");
+    expect(listed.skills.map((row) => [row.id, row.enabled])).toEqual([
+      ["writing", false],
+      ["review", false],
+    ]);
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+    expect(f.read).not.toHaveBeenCalled();
+  });
+
+  it("switches a skill on and off for one Bot only, and delivers only what is on", async () => {
+    const f = withSkills();
+    const on = result(
+      await f.run({
+        action: "set_skill_grant",
+        agentId: "agent",
+        skillId: "writing",
+        enabled: true,
+      }),
+      "skill-grants",
+    );
+    expect(on.skills.find((row) => row.id === "writing")?.enabled).toBe(true);
+    expect(on.skills.find((row) => row.id === "review")?.enabled).toBe(false);
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([
+      { id: "writing", name: "Writing", content: "# Writing text" },
+    ]);
+    // The switch belongs to the Bot (its page binding), not to the chat: another Bot has none.
+    f.reassign();
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+    expect(result(await list(f), "skill-grants").skills.every((row) => !row.enabled)).toBe(true);
+  });
+
+  it("switching off removes the grant, and a project skill is told apart from a global one", async () => {
+    const f = withSkills();
+    await f.run({
+      action: "set_skill_grant",
+      agentId: "agent",
+      skillId: "review",
+      projectId: "project",
+      enabled: true,
+    });
+    expect((await f.service.readGrantedSkills(f.owner, "agent")).map((row) => row.id)).toEqual([
+      "review",
+    ]);
+    // The same id without its project is a different skill: not installed, so it cannot be granted.
+    await expect(
+      f.run({ action: "set_skill_grant", agentId: "agent", skillId: "review", enabled: true }),
+    ).rejects.toThrow("BOT_KNOWLEDGE_NOT_FOUND");
+    await f.run({
+      action: "set_skill_grant",
+      agentId: "agent",
+      skillId: "review",
+      projectId: "project",
+      enabled: false,
+    });
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+  });
+
+  it("refuses a skill that is not installed, and an agent as the caller", async () => {
+    const f = withSkills();
+    await expect(
+      f.run({ action: "set_skill_grant", agentId: "agent", skillId: "missing", enabled: true }),
+    ).rejects.toThrow("BOT_KNOWLEDGE_NOT_FOUND");
+    await expect(list(f, f.agent)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    await expect(
+      f.run(
+        { action: "set_skill_grant", agentId: "agent", skillId: "writing", enabled: true },
+        f.agent,
+      ),
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    expect(f.grantStore.size).toBe(0);
+  });
+
+  it("refuses everything when the skill switches are not kept, and when the file cannot be trusted", async () => {
+    const none = fixture({
+      skills: {
+        list: async () => [],
+        read: async () => null,
+        save: async () => ({ status: "saved" as const, revision: null }),
+      },
+    });
+    await expect(none.run({ action: "list_skill_grants", agentId: "agent" })).rejects.toThrow(
+      "BOT_KNOWLEDGE_SKILLS_UNAVAILABLE",
+    );
+    const f = withSkills();
+    f.grantStore.set("owner", { version: 1, grants: [{ dotId: "dot" }] });
+    await expect(list(f)).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
+    await expect(f.service.readGrantedSkills(f.owner, "agent")).rejects.toThrow(
+      "BOT_KNOWLEDGE_UNAVAILABLE",
+    );
+  });
+
+  it("delivers nothing once the person's access is revoked, and leaves out a skill that cannot be read", async () => {
+    const f = withSkills();
+    await f.run({ action: "set_skill_grant", agentId: "agent", skillId: "writing", enabled: true });
+    f.read.mockRejectedValueOnce(new Error("gone"));
+    expect(await f.service.readGrantedSkills(f.owner, "agent")).toEqual([]);
+    f.revoke();
+    await expect(f.service.readGrantedSkills(f.owner, "agent")).rejects.toThrow(
+      "BOT_KNOWLEDGE_DENIED",
+    );
+  });
+});

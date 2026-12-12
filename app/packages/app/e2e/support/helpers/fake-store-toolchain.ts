@@ -6,7 +6,7 @@ import path from "node:path";
  * Deterministic, local stand-ins for the store/publish CLIs the daemon probes.
  *
  * `planStoreSubmission` runs `fastlane --version` and `java -version`; the web provider
- * inspection runs `<cli> --version`. The real release actions run the same binaries with
+ * inspection checks CLI versions and Vercel's signed-in account. The release actions run the same binaries with
  * other arguments, so each stub records a marker file only for non-probe invocations. That
  * lets a test prove the command owner was never invoked during setup/review.
  *
@@ -45,9 +45,17 @@ export function createFakeStoreToolchain(): FakeStoreToolchain {
     chmodSync(file, 0o755);
   };
 
-  const probeOrRecord = (markerName: string, probeOutput: string, actionOutput: string): string =>
+  const probeOrRecord = (
+    markerName: string,
+    probeOutput: string,
+    actionOutput: string,
+    signedOutProbe?: string,
+  ): string =>
     [
       "#!/bin/sh",
+      ...(signedOutProbe
+        ? [`if [ "$#" -eq 1 ] && [ "$1" = ${shQuote(signedOutProbe)} ]; then exit 1; fi`]
+        : []),
       `if [ "$1" = "--version" ]; then printf '%s\\n' ${shQuote(probeOutput)}; exit 0; fi`,
       `printf '%s' "$*" > ${shQuote(path.join(markerDir, markerName))}`,
       `printf '%s\\n' ${shQuote(actionOutput)}`,
@@ -59,7 +67,7 @@ export function createFakeStoreToolchain(): FakeStoreToolchain {
   writeExecutable("fastlane", probeOrRecord("fastlane-action", "fastlane 2.0.0", "fastlane done"));
   writeExecutable(
     "vercel",
-    probeOrRecord("vercel-action", "Vercel CLI 0.0.0", "https://fixture.invalid"),
+    probeOrRecord("vercel-action", "Vercel CLI 0.0.0", "https://fixture.invalid", "whoami"),
   );
   // Shadow any real Netlify/Railway install so the provider setup state is deterministic.
   writeExecutable("netlify", "#!/bin/sh\nexit 1\n");

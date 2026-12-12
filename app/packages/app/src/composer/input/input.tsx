@@ -59,6 +59,7 @@ import {
   showsInlineVoiceMode,
 } from "@/composer/input/voice-controls-fit";
 import { useDictation } from "@/hooks/use-dictation";
+import { useLiveDictationDraft } from "@/composer/input/use-live-dictation-draft";
 import { hasFinePointer } from "@/hooks/pointer-capabilities";
 import { DictationOverlay } from "@/components/dictation-controls";
 import { RealtimeVoiceOverlay } from "@/components/realtime-voice-overlay";
@@ -88,8 +89,11 @@ import { useIosHardwareKeyboardSubmit } from "@/hooks/use-ios-hardware-keyboard-
 import { formatShortcut, type ShortcutKey } from "@/utils/format-shortcut";
 import { getShortcutOs } from "@/utils/shortcut-platform";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
+import { supportsConfigurableComposerSendKeys } from "@/keyboard";
 import { isImeComposingKeyboardEvent } from "@/utils/keyboard-ime";
-import { getIsElectron, isNative, isWeb } from "@/constants/platform";
+import { getIsElectron, isWeb } from "@/constants/platform";
+import { composerMinInputHeight } from "@/constants/presentation";
+import { supportsTouchHaptics } from "@/constants/touch-timing";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
 import { RenderProfile } from "@/utils/render-profiler";
@@ -125,6 +129,7 @@ import {
   runAlternateSendAction,
   runDefaultSendAction,
   runMessageInputKeyboardAction,
+  isFocusHintAllowed,
   stopRealtimeVoice,
 } from "./state";
 
@@ -248,11 +253,32 @@ export interface MessageInputRef {
   getNativeElement?: () => HTMLElement | null;
 }
 
-const MIN_INPUT_HEIGHT_MOBILE = 30;
-const MIN_INPUT_HEIGHT_DESKTOP = 46;
 const DEFAULT_MAX_INPUT_HEIGHT = 160;
 const MAX_INPUT_VIEWPORT_RATIO = 0.5;
-const MIN_INPUT_HEIGHT = isWeb ? MIN_INPUT_HEIGHT_DESKTOP : MIN_INPUT_HEIGHT_MOBILE;
+const MIN_INPUT_HEIGHT = composerMinInputHeight;
+
+function whenVoiceShown<T>(shown: boolean, value: T): T | undefined {
+  return shown ? value : undefined;
+}
+
+function isLiveDraftDocked(live: boolean, dictating: boolean, realtime: boolean): boolean {
+  return live && dictating && !realtime;
+}
+
+/** Announced politely to screen readers; the recognised words themselves are not. */
+function LiveDictationStatus({ shown, announcement }: { shown: boolean; announcement: string }) {
+  if (!shown) return null;
+  return (
+    <Text
+      accessibilityRole="text"
+      accessibilityLiveRegion="polite"
+      style={styles.liveAnnouncement}
+      testID="composer-live-dictation-status"
+    >
+      {announcement}
+    </Text>
+  );
+}
 type WebTextInputKeyPressEvent = NativeSyntheticEvent<
   TextInputKeyPressEventData & {
     metaKey?: boolean;
@@ -1621,12 +1647,21 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       };
     }, [onFocusChange]);
 
+    // The live draft needs the dictation state, which comes from the hook that needs these
+    // callbacks, so they reach it through a ref that is set right after `useDictation`.
+    const liveDraftRef = useRef<ReturnType<typeof useLiveDictationDraft> | null>(null);
+    const handlePartialTranscript = useCallback(
+      (partial: string) => liveDraftRef.current?.onPartialTranscript(partial),
+      [],
+    );
     const handleDictationTranscript = useCallback(
       (text: string, _meta: { requestId: string }) => {
         const autoSend = sendAfterTranscriptRef.current;
         sendAfterTranscriptRef.current = false;
+        // Live text already sits in the draft; the final transcript replaces it, not follows it.
+        const draft = liveDraftRef.current?.settle(text) ?? valueRef.current;
         applyDictationTranscript(text, {
-          value: valueRef.current,
+          value: draft,
           defaultSendBehavior,
           isAgentRunning,
           onQueue,
@@ -1684,19 +1719,50 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       clearStartError: clearDictationStartError,
       status: dictationStatus,
       startDictation,
-      cancelDictation,
+      cancelDictation: cancelDictationRecording,
       confirmDictation,
       retryFailedDictation,
-      discardFailedDictation,
+      discardFailedDictation: discardFailedRecordingAudio,
     } = useDictation({
       client,
       serverId: voiceServerId,
       onTranscript: handleDictationTranscript,
+      onPartialTranscript: whenVoiceShown(mode.showVoice, handlePartialTranscript),
       onError: handleDictationError,
       canStart: canStartDictation,
       canConfirm: canConfirmDictation,
       enableDuration: true,
     });
+
+    const liveMessages = useMemo(
+      () => ({
+        started: t("message.dictation.liveStarted"),
+        done: (count: number) => t("message.dictation.liveDone", { count }),
+        failedKept: t("message.dictation.liveFailedKept"),
+        failedNothing: t("message.dictation.failedRetry"),
+      }),
+      [t],
+    );
+    const liveDraft = useLiveDictationDraft({
+      enabled: mode.showVoice,
+      getDraft: () => valueRef.current,
+      replaceText,
+      isDictating,
+      isProcessing: isDictationProcessing,
+      status: dictationStatus,
+      messages: liveMessages,
+    });
+    liveDraftRef.current = liveDraft;
+    // Cancelling puts the draft back exactly as it was before recording.
+    const cancelDictation = useCallback(async () => {
+      liveDraft.cancel();
+      await cancelDictationRecording();
+    }, [cancelDictationRecording, liveDraft]);
+    // Discarding a failed recording drops the audio; what was recognised stays in the draft.
+    const discardFailedDictation = useCallback(() => {
+      liveDraft.keepText();
+      discardFailedRecordingAudio();
+    }, [discardFailedRecordingAudio, liveDraft]);
 
     const isRealtimeVoiceForCurrentAgent = computeIsRealtimeVoiceForAgent(
       voice,
@@ -1710,7 +1776,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     );
     const showRealtimeOverlay = isRealtimeVoiceForCurrentAgent;
     const showOverlay = showDictationOverlay || showRealtimeOverlay;
-    const surfacePresentation = resolveComposerSurfacePresentation(showOverlay);
+    const surfacePresentation = resolveComposerSurfacePresentation(
+      showOverlay,
+      isLiveDraftDocked(liveDraft.isLive, showDictationOverlay, showRealtimeOverlay),
+    );
 
     useEffect(() => {
       if (isDictating || isDictationProcessing) {
@@ -1905,7 +1974,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     });
 
     const handleLongPressSend = useCallback(() => {
-      if (alternateSendAction && isNative) {
+      if (alternateSendAction && supportsTouchHaptics) {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       }
       handleAlternateSendAction();
@@ -1932,12 +2001,12 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       [onSelectionChangeCallback],
     );
 
-    const shouldHandleWebKeyPress = isWeb;
-    const shouldSubmitOnEnter = isWeb && !isCompact;
+    const shouldHandleKeyPress = supportsConfigurableComposerSendKeys;
+    const shouldSubmitOnEnter = supportsConfigurableComposerSendKeys && !isCompact;
 
     const handleDesktopKeyPress = useCallback(
       (event: WebTextInputKeyPressEvent) => {
-        if (!shouldHandleWebKeyPress) return;
+        if (!shouldHandleKeyPress) return;
         handleDesktopKeyPressImpl(event, {
           onKeyPressCallback,
           input: getComposerInputSnapshot(
@@ -1957,7 +2026,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         });
       },
       [
-        shouldHandleWebKeyPress,
+        shouldHandleKeyPress,
         onKeyPressCallback,
         shouldSubmitOnEnter,
         sendShortcut,
@@ -2145,8 +2214,12 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       [isPresentedSendDisabled],
     );
     const overlayContainerStyle = useMemo(
-      () => [styles.overlayContainer, { opacity: surfacePresentation.overlay.opacity }],
-      [surfacePresentation.overlay.opacity],
+      () => [
+        styles.overlayContainer,
+        surfacePresentation.overlayDocked && styles.overlayContainerDocked,
+        { opacity: surfacePresentation.overlay.opacity },
+      ],
+      [surfacePresentation.overlay.opacity, surfacePresentation.overlayDocked],
     );
 
     const renderAttachButtonIcon = useCallback(
@@ -2244,14 +2317,20 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             editable={!isDictating && !isRealtimeVoiceForCurrentAgent && !disabled}
             scrollEnabled={isComposerScrollEnabled}
             autoFocus={false}
-            onKeyPress={shouldHandleWebKeyPress ? handleDesktopKeyPress : undefined}
+            onKeyPress={shouldHandleKeyPress ? handleDesktopKeyPress : undefined}
             onSelectionChange={handleSelectionChange}
             onPasteImages={onPasteImages}
             onPasteError={handlePasteError}
             fullscreen={isFullscreen}
             compact={isCompact}
             onRenderedLinesChange={setRenderedLines}
-            focusHintVisible={!isFullscreen && isWeb && !isInputFocused && !hasLiveText}
+            focusHintVisible={isFocusHintAllowed({
+              isWeb: supportsConfigurableComposerSendKeys,
+              isCompact,
+              isFullscreen,
+              isInputFocused,
+              hasLiveText,
+            })}
             focusInputKeys={focusInputKeys}
             focusHintLabel={t("composer.input.focusHint", {
               shortcut: focusInputKeys ? formatShortcut(focusInputKeys[0], getShortcutOs()) : "",
@@ -2275,7 +2354,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         isRealtimeVoiceForCurrentAgent,
         disabled,
         isComposerScrollEnabled,
-        shouldHandleWebKeyPress,
+        shouldHandleKeyPress,
         handleDesktopKeyPress,
         handleSelectionChange,
         onPasteImages,
@@ -2501,6 +2580,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           onEnter={enterFullscreen}
           overlay={voiceOverlay}
         />
+        <LiveDictationStatus shown={mode.showVoice} announcement={liveDraft.announcement} />
       </View>
     );
   },
@@ -2727,6 +2807,19 @@ const styles = StyleSheet.create((theme: Theme) => ({
     height: "100%",
     right: 0,
     bottom: 0,
+  },
+  // Live dictation: only the controls strip, along the bottom, so the draft stays readable above.
+  overlayContainerDocked: {
+    top: "auto",
+    height: "auto",
+  },
+  // Announced politely to screen readers; the words themselves are not (see liveAnnouncement).
+  liveAnnouncement: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+    opacity: 0,
   },
 })) as unknown as Record<string, object>;
 

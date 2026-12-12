@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import {
-  useAccountSignedInState,
+  useAccountServiceState,
   type AccountSignedInState,
 } from "@/features/account-billing/account/session-ui/index";
 import { useUpgrade } from "@/features/account-billing/subscriptions";
@@ -48,6 +48,27 @@ function HostedCloudLocked() {
   );
 }
 
+/** No account services in this build: say so rather than offer a sign-in that cannot work. */
+function HostedCloudUnconfigured() {
+  const { t } = useTranslation();
+  return (
+    <SettingsSection title={t("ambleCloud.title")}>
+      <SettingsPlainRows>
+        <SettingsRow
+          label={t("ambleCloud.unconfiguredTitle", {
+            defaultValue: "Hosted Amble Cloud isn't available in this build",
+          })}
+          hint={t("ambleCloud.unconfiguredHint", {
+            defaultValue:
+              "Account services are not configured, so there is nothing to sign in to or buy. You can still use your own cloud below.",
+          })}
+          testID="amble-cloud-unconfigured"
+        />
+      </SettingsPlainRows>
+    </SettingsSection>
+  );
+}
+
 /** Signed out: one line and the existing Account sign-in entry replace every hosted control. */
 function HostedCloudSignedOut() {
   const { t } = useTranslation();
@@ -81,10 +102,12 @@ function HostedCloudSignedOut() {
 }
 
 export default function SettingsPage(props: CloudComputersSettingsProps) {
-  const account = useAccountSignedInState();
+  const service = useAccountServiceState();
+  const account = service === "unconfigured" ? "signed-out" : service;
   const locked = useHostedCloudLocked(account);
   let hosted;
-  if (account === "signed-out") hosted = <HostedCloudSignedOut />;
+  if (service === "unconfigured") hosted = <HostedCloudUnconfigured />;
+  else if (account === "signed-out") hosted = <HostedCloudSignedOut />;
   else if (locked)
     hosted = (
       <>

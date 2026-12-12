@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -8,6 +9,7 @@ import {
   type UsageReportsFixture,
 } from "../support/helpers/usage-reports";
 import {
+  openUsageAccounts,
   openUsageFromIcon,
   refreshAllUsage,
   showUsageAs,
@@ -92,9 +94,11 @@ test.describe("usage settings", () => {
     await usage.waitForListRequests(1);
 
     const card = page.getByTestId("usage-card");
-    await expect(card.getByText("Alpha plan", { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(card.getByText("dev@example.com", { exact: true })).toBeVisible();
-    await expect(card.getByText("Beta plan", { exact: true })).toBeVisible();
+    const alphaAccount = card.getByTestId("usage-drawer-alpha:account");
+    await expect(alphaAccount).toContainText("dev@example.com", { timeout: 10_000 });
+    await expect(card.getByTestId("usage-drawer-beta:account")).toContainText("Beta plan");
+    await openUsageAccounts(card);
+    await expect(card.getByText("Alpha plan", { exact: true })).toBeVisible();
     await expect(card.getByText("70% used")).toBeVisible();
     await expect(card.getByText("1,234 left", { exact: true })).toBeVisible();
     await expect(card.getByText("$5.00 / $20.00", { exact: true })).toBeVisible();
@@ -108,6 +112,7 @@ test.describe("usage settings", () => {
     await openUsageFromIcon(page);
     await showUsageAs(page, "remaining");
     await page.goto(hostUsageUrl);
+    await openUsageAccounts(card);
     await expect(card.getByText("30% left")).toBeVisible();
     await expect(card.getByText("93% left")).toBeVisible();
   });
@@ -133,6 +138,7 @@ test.describe("usage settings", () => {
     await openSettings(page);
     await openSettingsHostSection(page, serverId, "usage");
     const card = page.getByTestId("usage-card");
+    await openUsageAccounts(card);
     await expect(card.getByText("23% used")).toBeVisible({ timeout: 10_000 });
 
     await refreshAllUsage(page);
@@ -165,6 +171,7 @@ test.describe("usage settings", () => {
     await gotoAppShell(page);
     await openSettings(page);
     await openSettingsHostSection(page, serverId, "usage");
+    await openUsageAccounts(page.getByTestId("usage-card"));
     const card = page.getByTestId("usage-report-quota:account");
     await expect(
       card.getByText("Not checked yet. Quota usage updates only when you refresh it."),

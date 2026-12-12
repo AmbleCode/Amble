@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import {
@@ -38,7 +39,8 @@ test("web switches to the previous and next tab with Alt+Shift+[ and ]", async (
 
 async function openBlankTabAfterTerminal(page: Page) {
   await clickNewTerminal(page);
-  await page.getByRole("button", { name: "Terminal 1", exact: true }).focus();
+  // By id, not title: the shell renames the tab as soon as it prints its first prompt.
+  await page.locator('[data-testid^="workspace-tab-terminal_"]').filter({ visible: true }).focus();
   await openNewTabMenuWithShortcut(page);
   return page
     .getByRole("button", { name: "New tab", exact: true })

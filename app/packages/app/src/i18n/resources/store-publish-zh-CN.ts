@@ -61,6 +61,8 @@ export const storePublishZhCn = {
     helpLabel: "{{label}}帮助",
     next: "下一步：{{fix}}",
     openGuide: "打开指南",
+    moreDetail: "更多详情",
+    lessDetail: "收起详情",
     installing: "正在安装...",
     back: "返回",
     whatIsNeeded: "需要什么",

@@ -163,17 +163,20 @@ describe("browser webview window-open requests", () => {
 describe("pending browser window-open requests", () => {
   it("holds early workspace-tab requests until browser identity registration", () => {
     const pending = new PendingBrowserWindowOpenRequests();
-    pending.add(101, "https://example.com/first");
-    pending.add(101, "file:///etc/passwd");
-    pending.add(101, "https://example.com/second");
+    pending.add(101, { url: "https://example.com/first" });
+    pending.add(101, { url: "file:///etc/passwd" });
+    pending.add(101, { url: "https://example.com/second", background: true });
 
-    expect(pending.take(101)).toEqual(["https://example.com/first", "https://example.com/second"]);
+    expect(pending.take(101)).toEqual([
+      { url: "https://example.com/first" },
+      { url: "https://example.com/second", background: true },
+    ]);
     expect(pending.take(101)).toEqual([]);
   });
 
   it("drops pending workspace-tab requests when an unregistered guest is destroyed", () => {
     const pending = new PendingBrowserWindowOpenRequests();
-    pending.add(202, "https://example.com/target");
+    pending.add(202, { url: "https://example.com/target" });
     pending.delete(202);
 
     expect(pending.take(202)).toEqual([]);

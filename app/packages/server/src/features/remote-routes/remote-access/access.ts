@@ -17,6 +17,11 @@ import {
   type DaemonPermission,
 } from "../../../server/authorization/index.js";
 import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
+import {
+  checkedToggles,
+  effectiveToggles,
+  togglesPermissions,
+} from "../../../server/authorization/device-toggles.js";
 
 import {
   PairingSnapshot,
@@ -30,6 +35,7 @@ import {
   convertStoredDevelopers,
   isDeveloperRecord,
   viewerFromDeveloper,
+  VIEWER_STORED_PERMISSIONS,
 } from "./viewer-conversion.js";
 import { assertVerifiedOwnerAccount, type VerifiedOwnerAccount } from "./owner-account.js";
 import {
@@ -61,6 +67,8 @@ export interface PrincipalAdmission {
   developer?: { principalId: string; projectIds: string[] };
   /** A converted Developer record: holds no host permission (ADR-0146). */
   viewer?: true;
+  /** A limited device's saved choice (ADR-0426). Only the session door acts on it. */
+  toggles?: string[];
 }
 export class RemoteAccess {
   private teamGuard: TeamPromotionGuard | null = null;
@@ -78,6 +86,8 @@ export class RemoteAccess {
       kind: InvitationKind;
       label: string;
       permissions: DaemonPermission[];
+      /** Present for a limited device: it gets these and no host permission. */
+      toggles?: string[];
       expires: number;
       pairedBy: string;
     }
@@ -158,7 +168,36 @@ export class RemoteAccess {
   }
   approve(raw: unknown, pairedBy = pairingComputerLabel()) {
     const input = this.validateOwnerApproval(raw);
-    const permissions = input.permissions;
+    return this.issue(input.label, input.permissions, pairedBy);
+  }
+  /** Invite a device that may do only what is named (ADR-0426). */
+  approveLimited(
+    input: { label?: string; toggles: readonly string[] },
+    pairedBy = pairingComputerLabel(),
+  ) {
+    const toggles = checkedToggles(input.toggles);
+    const permissions = togglesPermissions(effectiveToggles(toggles));
+    return { ...this.issue(input.label, permissions, pairedBy, toggles), toggles };
+  }
+  /** Change what an already limited device may do. Full Access and Viewer devices are refused. */
+  setToggles(principalId: string, requested: readonly string[]) {
+    const toggles = checkedToggles(requested);
+    const limited = (item: Principal) =>
+      item.id === principalId && !item.revoked && item.viewer && !!item.toggles;
+    // Refused before the transaction: an error thrown inside one closes the whole pairing store.
+    if (!this.principals.some(limited)) throw new Error("OWNER_ACCOUNT_DENIED");
+    this.store.transaction((state) => {
+      const principal = state.owners.find(limited);
+      if (principal) principal.toggles = toggles;
+    });
+    return toggles;
+  }
+  private issue(
+    label: string | undefined,
+    permissions: DaemonPermission[],
+    pairedBy: string,
+    toggles?: string[],
+  ) {
     for (const [key, invitation] of this.invitations)
       if (invitation.expires <= Date.now()) this.invitations.delete(key);
     if (this.invitations.size >= 32 || this.principals.length + this.invitations.size >= 256)
@@ -167,8 +206,9 @@ export class RemoteAccess {
     while (this.invitations.has(digestFor("owner", code))) code = ownerCode();
     this.invitations.set(digestFor("owner", code), {
       kind: "owner",
-      label: input.label ?? "",
+      label: label ?? "",
       permissions,
+      ...(toggles ? { toggles } : {}),
       pairedBy,
       expires: Date.now() + 300000,
     });
@@ -200,7 +240,15 @@ export class RemoteAccess {
     const principal = {
       id: randomUUID(),
       label: invitation.label || deviceModel?.trim() || "Owner device",
-      permissions: invitation.permissions,
+      // A limited device is stored as a Viewer plus its toggles, so everything on the host that
+      // does not read the toggles gives it nothing.
+      ...(invitation.toggles
+        ? {
+            permissions: [...VIEWER_STORED_PERMISSIONS],
+            viewer: true as const,
+            toggles: invitation.toggles,
+          }
+        : { permissions: invitation.permissions }),
       hash: digest(credential),
       revoked: false,
       pairedBy: invitation.pairedBy,
@@ -217,7 +265,7 @@ export class RemoteAccess {
     return {
       principalId: principal.id,
       label: principal.label,
-      permissions: principal.permissions,
+      permissions: invitation.permissions,
       credential,
     };
   }
@@ -398,15 +446,24 @@ export class RemoteAccess {
         // Session teardown is best effort; the next check still sees a Viewer.
       }
     }
-    if (current.viewer) return { principalId: current.id, permissions: [], viewer: true };
+    // A limited device still holds no host permission here. Only the session door reads its
+    // toggles; every other caller sees a Viewer and refuses.
+    if (current.viewer)
+      return {
+        principalId: current.id,
+        permissions: [],
+        viewer: true,
+        ...(current.toggles ? { toggles: current.toggles } : {}),
+      };
+    // A project list limits a grant to those projects (today only a Reviewer carries one). The
+    // session host on this base does not enforce it, so admitting the grant would open every
+    // project. Refuse until requests and outgoing data are limited to the list again.
+    if (principal.projectIds) throw new Error("OWNER_CREDENTIAL_DENIED");
     return {
       principalId: principal.id,
       // Unknown stored permissions belong to a newer daemon. Preserve them in
       // SQLite, but never grant or advertise them from this runtime.
       permissions: principal.permissions.filter(isDaemonPermission),
-      ...(principal.projectIds
-        ? { developer: { principalId: principal.id, projectIds: [...principal.projectIds] } }
-        : {}),
     };
   }
   /**

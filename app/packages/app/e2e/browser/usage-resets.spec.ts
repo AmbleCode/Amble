@@ -4,16 +4,17 @@ import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 import path from "node:path";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { expectComposerVisible } from "../support/helpers/composer";
-import { gotoAppShell, openSettings } from "../support/helpers/app";
+import { gotoAppShell } from "../support/helpers/app";
+import { openUsageAccounts } from "../support/helpers/usage-sidebar-item";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHostSection } from "../support/helpers/settings";
 
 // The full-page Usage overview (/usage) was removed; the card with its reset control lives in
-// the host Settings Usage section.
+// the host Settings Usage section, inside its account's drawer.
 async function openHostUsageSection(page: import("@playwright/test").Page): Promise<void> {
   await gotoAppShell(page);
-  await openSettings(page);
   await openSettingsHostSection(page, getServerId(), "usage");
+  await openUsageAccounts(page.locator("body"));
 }
 
 const shots = path.resolve(__dirname, "../../../../../output/usage-resets/integrated");
@@ -160,6 +161,7 @@ test("an unknown reset result keeps its key across a renderer reload", async ({ 
     page.getByRole("button", { name: "Check reset result", exact: true }).first(),
   ).toBeVisible();
   await page.reload();
+  await openUsageAccounts(page.locator("body"));
   const retry = page.getByRole("button", { name: "Check reset result", exact: true }).first();
   await expect(retry).toBeVisible({ timeout: 60_000 });
   page.once("dialog", (dialog) => dialog.accept());

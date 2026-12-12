@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -49,8 +50,10 @@ test.describe("Command center archive for a non-Git workspace", () => {
       await gotoAppShell(page);
       await openWorkspaceFromCommandCenter(page, seeded, title);
 
-      await page.getByTestId("menu-button").click();
-      await expect(page.getByTestId("sidebar-search")).toBeHidden({ timeout: 10_000 });
+      await page.getByTestId("sidebar-close").click();
+      await expect(page.getByTestId("sidebar-global-new-workspace")).toBeHidden({
+        timeout: 10_000,
+      });
 
       const modifier = process.platform === "darwin" ? "Meta" : "Control";
       await page.keyboard.press(`${modifier}+k`);

@@ -73,9 +73,6 @@ test("daemon stays responsive when a provider is toggled", async ({
   }
   running.value = false;
   await loop;
-  fs.writeFileSync(
-    "C:/work/provider-toggle-freeze/output/v019-release/perf-ptf/daemon-toggle.json",
-    JSON.stringify(results, null, 2),
-  );
+  fs.writeFileSync(test.info().outputPath("daemon-toggle.json"), JSON.stringify(results, null, 2));
   expect(results.length).toBe(6);
 });

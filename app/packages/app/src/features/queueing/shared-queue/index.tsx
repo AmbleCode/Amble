@@ -21,6 +21,7 @@ import { QueueAttachments, QueueMessage } from "./message";
 import { RemoteQueueAttachments } from "./remote-attachments";
 import { useRemoteQueueSend } from "./remote-send";
 import { queueEditAttribution, useQueueComposerEntry } from "./composer-edit";
+import { QueueMoveButtons, type QueueMoveFocus } from "./move-buttons";
 export { SharedQueueEditDetails, useSharedQueueComposerEdit } from "./composer-edit";
 export {
   queueDisclosureScope,
@@ -461,6 +462,7 @@ export function PendingQueue<T extends LocalQueueItem>({
   renderLocalAttachments,
   describeLocal,
   onEditShared,
+  onMoveLocal,
 }: {
   serverId: string;
   agentId: string;
@@ -471,6 +473,8 @@ export function PendingQueue<T extends LocalQueueItem>({
   describeLocal?(item: T): string | undefined;
   /** Called after the host retires a text-only shared request so its text can become a draft. */
   onEditShared?(entry: SharedQueueEntry): void;
+  /** Moves one of this device's requests earlier or later among its own. */
+  onMoveLocal?(id: string, offset: -1 | 1): void;
 }) {
   const shared = useSharedQueueStore((state) => state.hosts[serverId]);
   const composerEntry = useQueueComposerEntry(serverId, agentId);
@@ -482,6 +486,23 @@ export function PendingQueue<T extends LocalQueueItem>({
       row.shared?.sourceId !== composerEntry.sourceId ||
       row.shared?.id !== composerEntry.id,
   );
+  const localOrder = rows.flatMap((row) => (row.local ? [row.local.id] : []));
+  // A host that shares the queue but ignores a new order would send in the old one while this
+  // device is offline, so it gets no controls.
+  const features = client?.getLastServerInfoMessage?.()?.features;
+  const reorderable =
+    onMoveLocal !== undefined &&
+    localOrder.length > 1 &&
+    (!features?.sharedPendingQueue || features.sharedPendingQueueReorder === true);
+  const [moveFocus, setMoveFocus] = useState<QueueMoveFocus | null>(null);
+  const move = useCallback(
+    (id: string, offset: -1 | 1) => {
+      setMoveFocus({ id, offset });
+      onMoveLocal?.(id, offset);
+    },
+    [onMoveLocal],
+  );
+  const clearMoveFocus = useCallback(() => setMoveFocus(null), []);
   const draftKey = useCallback(
     (entry: SharedQueueEntry) => JSON.stringify([serverId, agentId, entry.sourceId, entry.id]),
     [serverId, agentId],
@@ -547,6 +568,16 @@ export function PendingQueue<T extends LocalQueueItem>({
                 {sourceSuffix}
               </Text>
             </View>
+            {reorderable && row.local ? (
+              <QueueMoveButtons
+                id={row.local.id}
+                position={localOrder.indexOf(row.local.id)}
+                count={localOrder.length}
+                focus={moveFocus}
+                onMove={move}
+                onFocused={clearMoveFocus}
+              />
+            ) : null}
           </View>
           <QueueAttachments count={row.attachmentCount} previews={attachmentPreviews} />
           <View style={styles.body}>
@@ -576,15 +607,20 @@ export function PendingQueue<T extends LocalQueueItem>({
       );
     },
     [
+      clearMoveFocus,
       client,
       discardDraft,
       draftKey,
       drafts,
+      localOrder,
+      move,
+      moveFocus,
       onEditShared,
       presentRow,
       recordDraft,
       renderLocalActions,
       renderLocalAttachments,
+      reorderable,
       serverId,
     ],
   );

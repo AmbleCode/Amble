@@ -103,7 +103,10 @@ grantId)` exposes the same trusted native record for host composition.
   qualify a review. Repeat source/output/native current checks at final delivery.
 - `assertEvidenceCurrent(grant,payload,evidence,authority)`: required with any
   evidence reader. Repeat actual current native association/task and file/source
-  snapshot checks synchronously after the final await and before delivery. For
+  snapshot checks after the final await and before delivery. The fence returns a
+  promise because a review read queues a settled timeline read; it is awaited, a
+  rejection refuses the evidence, and the lane and packet checks run again after
+  it. For
   `outputBytes`, enforce actual associated deliverable ownership before bytes are
   read, preserve the owning gateway's whole-FD revision/SHA snapshot and recheck it
   at this fence. Missing this fence makes evidence operations unavailable.

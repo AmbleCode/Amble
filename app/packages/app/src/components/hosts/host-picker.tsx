@@ -9,7 +9,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
-import { Check, Plus, Server } from "lucide-react-native";
+import { Check, Plus, Server, Settings } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { HostStatusDot } from "@/components/host-status-dot";
 import { Combobox, type ComboboxProps } from "@/components/ui/combobox";
@@ -34,6 +34,7 @@ import {
   ALL_HOSTS_OPTION_ID,
   ENABLE_BUILT_IN_DAEMON_OPTION_ID,
   getHostPickerLabel,
+  MANAGE_HOSTS_OPTION_ID,
 } from "./host-picker-constants";
 
 export {
@@ -52,6 +53,7 @@ type RenderHostOption = NonNullable<ComboboxProps["renderOption"]>;
 const ThemedCheck = withUnistyles(Check);
 const ThemedPlus = withUnistyles(Plus);
 const ThemedServer = withUnistyles(Server);
+const ThemedSettings = withUnistyles(Settings);
 const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 export interface HostPickerHost {
@@ -187,7 +189,7 @@ function ActionOptionRow({
   onPress,
   testID,
 }: {
-  kind: "add" | "enableBuiltInDaemon";
+  kind: "add" | "enableBuiltInDaemon" | "manage";
   active: boolean;
   showDivider: boolean;
   onPress: () => void;
@@ -197,7 +199,14 @@ function ActionOptionRow({
   const [hovered, setHovered] = useState(false);
   const handlePointerEnter = useCallback(() => setHovered(true), []);
   const handlePointerLeave = useCallback(() => setHovered(false), []);
-  const label = kind === "add" ? t("settings.addHost") : t("settings.enableBuiltInDaemon");
+  const label = {
+    add: t("settings.addHost"),
+    enableBuiltInDaemon: t("settings.enableBuiltInDaemon"),
+    manage: t("quickAccess.manageComputers"),
+  }[kind];
+  const ActionIcon = { add: ThemedPlus, enableBuiltInDaemon: ThemedServer, manage: ThemedSettings }[
+    kind
+  ];
 
   return (
     <View>
@@ -216,11 +225,7 @@ function ActionOptionRow({
           accessibilityLabel={label}
         >
           <View style={styles.leadingRailSlot}>
-            {kind === "add" ? (
-              <ThemedPlus size={LEADING_RAIL_SIZE} uniProps={mutedIconMapping} />
-            ) : (
-              <ThemedServer size={LEADING_RAIL_SIZE} uniProps={mutedIconMapping} />
-            )}
+            <ActionIcon size={LEADING_RAIL_SIZE} uniProps={mutedIconMapping} />
           </View>
           <Text style={styles.actionLabel} numberOfLines={1}>
             {label}
@@ -246,6 +251,8 @@ export interface HostPickerProps {
   onAddHost?: () => void;
   includeEnableBuiltInDaemon?: boolean;
   onEnableBuiltInDaemon?: () => void;
+  /** Adds a last "Manage computers" row. */
+  onManageHosts?: () => void;
   showActiveConnection?: boolean;
   searchable?: boolean;
   title?: string;
@@ -270,6 +277,7 @@ export function HostPicker({
   onAddHost,
   includeEnableBuiltInDaemon,
   onEnableBuiltInDaemon,
+  onManageHosts,
   showActiveConnection,
   searchable,
   title,
@@ -317,8 +325,19 @@ export function HostPicker({
         label: t("settings.enableBuiltInDaemon"),
       });
     }
+    if (onManageHosts) {
+      hostOptions.push({ id: MANAGE_HOSTS_OPTION_ID, label: t("quickAccess.manageComputers") });
+    }
     return hostOptions;
-  }, [orderedHosts, includeAllHost, allHostLabel, includeAddHost, includeEnableBuiltInDaemon, t]);
+  }, [
+    orderedHosts,
+    includeAllHost,
+    allHostLabel,
+    includeAddHost,
+    includeEnableBuiltInDaemon,
+    onManageHosts,
+    t,
+  ]);
 
   let firstActionOptionId: string | null = null;
   if (includeAddHost) {
@@ -342,10 +361,15 @@ export function HostPicker({
         onEnableBuiltInDaemon?.();
         return;
       }
+      if (id === MANAGE_HOSTS_OPTION_ID) {
+        onOpenChange(false);
+        onManageHosts?.();
+        return;
+      }
       onSelect(id);
       onOpenChange(false);
     },
-    [onAddHost, onEnableBuiltInDaemon, onOpenChange, onSelect],
+    [onAddHost, onEnableBuiltInDaemon, onManageHosts, onOpenChange, onSelect],
   );
 
   const renderOption = useCallback<RenderHostOption>(
@@ -381,6 +405,17 @@ export function HostPicker({
               firstActionOptionId === ENABLE_BUILT_IN_DAEMON_OPTION_ID && orderedHosts.length > 0
             }
             onPress={onPress}
+          />
+        );
+      }
+      if (option.id === MANAGE_HOSTS_OPTION_ID) {
+        return (
+          <ActionOptionRow
+            kind="manage"
+            active={active}
+            showDivider={firstActionOptionId === null}
+            onPress={onPress}
+            testID="host-picker-manage"
           />
         );
       }

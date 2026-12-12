@@ -80,6 +80,8 @@ interface SidebarViewStoreState {
   clearProjectFilters: () => void;
   toggleLabelFilter: (name: string) => void;
   clearLabelFilter: () => void;
+  /** What the empty-list card's Clear does: lift every filter that can hide workspaces. */
+  clearHidingFilters: () => void;
   reconcileLabelFilter: (labels: readonly string[]) => void;
   reconcileHostFilters: (serverIds: readonly string[]) => void;
 }
@@ -235,6 +237,9 @@ export const useSidebarViewStore = create<SidebarViewStoreState>()(
           return { labelFilter: { ...state.labelFilter, labels } };
         }),
       clearLabelFilter: () => set({ labelFilter: emptyLabelFilter() }),
+      // Background workspaces count: with them hidden the list can be empty with no filter set.
+      clearHidingFilters: () =>
+        set({ labelFilter: emptyLabelFilter(), projectFilters: [], showBackground: true }),
       reconcileLabelFilter: (labels) =>
         set((state) => {
           const available = new Set(labels.map(workspaceLabelKey));

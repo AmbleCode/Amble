@@ -58,11 +58,20 @@ test.beforeEach(({ fakeStoreToolchain }) => {
   fakeStoreToolchain.reset();
 });
 
-async function openPublish(page: Page): Promise<void> {
+async function openPublish(page: Page) {
   await gotoAppShell(page);
-  await page.getByTestId("workspace-header-menu-trigger").click();
-  await page.getByTestId("workspace-header-publish").click();
-  await expect(page.getByTestId("store-publish-panel")).toBeVisible({ timeout: 30_000 });
+  await page.getByTestId("workspace-explorer-toggle").first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
+  const panel = page.getByTestId("store-publish-panel");
+  await expect(panel).toBeVisible({ timeout: 30_000 });
+  return panel;
+}
+
+// Narrowing to a phone closes the desktop Explorer; a person opens it again there.
+async function showOnPhone(page: Page) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
 }
 
 function seedAndroidReview(repoPath: string): void {
@@ -126,7 +135,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByText(/Finish setup/)).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-missing-setup-390.png` });
   });
@@ -159,7 +168,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-android-review-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-public-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-android-review-390.png` });
   });
@@ -172,25 +181,28 @@ test.describe("Publish settled states (real theme)", () => {
     test.setTimeout(180_000);
     const workspace = await withWorkspace({ prefix: "publish-web-setup-" });
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
-    // The stub `vercel --version` succeeds, so Vercel is installed but has no saved token; the
-    // netlify/railway stubs fail `--version`, so those providers are deterministically CLI-needed.
-    await expect(page.getByTestId("store-publish-web-provider-vercel")).toBeVisible();
-    // Scope to the Vercel provider tile: the selected-provider summary repeats the same label.
-    await expect(
-      page
-        .getByTestId("store-publish-web-provider-vercel")
-        .getByText("Token needed", { exact: true }),
-    ).toBeVisible();
-    await expect(page.getByText("CLI needed", { exact: true }).first()).toBeVisible();
+    // The Vercel CLI is installed but signed out. Netlify and Railway fail their version probes.
+    const providerSelect = panel.getByTestId("store-publish-web-provider-select");
+    await providerSelect.click();
+    const vercel = page.getByTestId("store-publish-web-provider-vercel");
+    await expect(vercel.getByText("Sign in needed", { exact: true })).toBeVisible();
+    for (const provider of ["netlify", "railway"]) {
+      await expect(
+        page
+          .getByTestId(`store-publish-web-provider-${provider}`)
+          .getByText("CLI needed", { exact: true }),
+      ).toBeVisible();
+    }
+    await vercel.click();
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("store-publish-web-provider-vercel")).toBeVisible();
+    await showOnPhone(page);
+    await expect(providerSelect).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-setup-390.png` });
   });
 
@@ -203,13 +215,13 @@ test.describe("Publish settled states (real theme)", () => {
     const workspace = await withWorkspace({ prefix: "publish-web-ready-" });
     seedWebReady(workspace.repoPath);
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-web").click();
+    await panel.getByTestId("store-publish-target-web").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-web")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
-    await expect(page.getByText("Sign in", { exact: true })).toBeVisible();
+    await expect(page.getByText("Provider account", { exact: true })).toBeVisible();
     await expect(page.getByText("Project link", { exact: true })).toBeVisible();
     await expect(page.getByText("The project is ready to deploy.")).toBeVisible();
 
@@ -221,7 +233,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-web-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-web-ready-390.png` });
   });
@@ -235,9 +247,9 @@ test.describe("Publish settled states (real theme)", () => {
     const workspace = await withWorkspace({ prefix: "publish-desktop-" });
     seedDesktop(workspace.repoPath);
     await workspace.navigateTo();
-    await openPublish(page);
+    const panel = await openPublish(page);
 
-    await page.getByTestId("store-publish-target-desktop").click();
+    await panel.getByTestId("store-publish-target-desktop").filter({ visible: true }).click();
     await expect(page.getByTestId("store-publish-desktop")).toBeVisible({ timeout: 60_000 });
     await expect(page.getByTestId("store-publish-desktop-destination")).toBeVisible();
     await expect(page.getByTestId("store-publish-desktop-signing")).toBeVisible();
@@ -246,7 +258,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-desktop-ack")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-desktop-options-390.png` });
   });
@@ -287,7 +299,7 @@ test.describe("Publish settled states (real theme)", () => {
     expect(fakeStoreToolchain.actionMarkers()).toEqual([]);
 
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-1280.png` });
-    await page.setViewportSize({ width: 390, height: 844 });
+    await showOnPhone(page);
     await expect(page.getByTestId("store-publish-tools-page")).toBeVisible();
     await page.screenshot({ path: `${SHOTS}/publish-tools-anchor-390.png` });
   });

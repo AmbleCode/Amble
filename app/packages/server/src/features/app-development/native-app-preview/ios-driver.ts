@@ -9,7 +9,7 @@ import type { NativeWorkspaceDriver } from "./workspace-host.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";
 import { createSystemIosPathGateway, createSystemIosSelectionGateway } from "./ios-filesystem.js";
-import { inspectIosDestinations } from "./ios-destinations.js";
+import { inspectIosDestinations, isTablet, offeredTablets } from "./ios-destinations.js";
 import { inspectNativeToolchains } from "./toolchains.js";
 import { resolveNativeArtifactLocation } from "./artifact-path.js";
 import type { NativeCommandResult } from "./types.js";
@@ -60,6 +60,34 @@ async function availableDestinations(
     (item) =>
       (!runtime || item.runtime === runtime) && (!deviceType || item.deviceType === deviceType),
   );
+}
+
+/** Screen size classes as Apple's device names spell them. */
+function sizeClass(deviceType: string): string {
+  const name = deviceType.slice(deviceType.lastIndexOf(".") + 1);
+  return (
+    /(Pro-Max|Pro|Plus|Air|Duo|mini|SE|\d+e)\b/u.exec(name)?.[1]?.replace(/^\d+e$/u, "e") ?? ""
+  );
+}
+
+/**
+ * Product policy: offer the newest phone of every size class, then fill up to
+ * eight with the next newest. The incoming newest-first order is kept.
+ */
+export function offeredPhones<T extends { deviceType: string }>(newestFirst: T[]): T[] {
+  const classes = new Set<string>();
+  const picked = new Set<T>();
+  for (const item of newestFirst) {
+    const key = sizeClass(item.deviceType);
+    if (classes.has(key)) continue;
+    classes.add(key);
+    picked.add(item);
+  }
+  for (const item of newestFirst) {
+    if (picked.size >= 8) break;
+    picked.add(item);
+  }
+  return newestFirst.filter((item) => picked.has(item));
 }
 
 /** Passive discovery and explicit scheme/destination IDs, revalidated on launch. */
@@ -125,11 +153,14 @@ export function createSystemIosPreviewDriver(
     if (runtimeRequirement) {
       runtimeRequirement.status = destinations.length ? "ready" : "missing";
       runtimeRequirement.detail = destinations.length
-        ? "Compatible installed iPhone simulator destinations are available."
+        ? "Compatible installed iPhone and iPad simulator destinations are available."
         : "Install a compatible iOS runtime in Xcode Settings, then retry.";
     }
-    // Product policy: expose the eight newest compatible simulator choices per scheme.
-    destinations = destinations.slice(0, 8);
+    // Phones first: the first entry is the default selection and the watch companion.
+    destinations = [
+      ...offeredPhones(destinations.filter((item) => !isTablet(item.deviceType))),
+      ...offeredTablets(destinations),
+    ];
     const includeWatchos = options.watchEnabled && input.includeWatchos === true;
     const watchDestinations = includeWatchos
       ? (
@@ -228,7 +259,7 @@ export function createSystemIosPreviewDriver(
       const { selections, requirements } = await inventory(input);
       return {
         targets: selections.map(({ id, target, scheme, destination, simulatorPlatform }) => {
-          const entry: NativePreviewTarget & { buildSelectionKey: string } = {
+          const entry: NativePreviewTarget & { buildSelectionKey: string; optional?: true } = {
             id,
             buildSelectionKey: JSON.stringify([target.projectPath, scheme.scheme]),
             platform: simulatorPlatform,
@@ -240,7 +271,7 @@ export function createSystemIosPreviewDriver(
             variants: [],
             schemes: [scheme.scheme],
           };
-          if (simulatorPlatform === "watchos") entry.viewOnly = true;
+          if (destination && isTablet(destination.deviceType)) entry.optional = true;
           return entry;
         }),
         requirements,

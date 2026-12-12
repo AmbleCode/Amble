@@ -168,6 +168,17 @@ describe("loadAppSettingsFromStorage", () => {
     expect(result.theme).toBe("auto");
   });
 
+  it("opens the removed Amber theme as Dark", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ theme: "amber" }),
+      }),
+    });
+
+    const result = await loadAppSettingsFromStorage(deps);
+    expect(result.theme).toBe("dark");
+  });
+
   it.each(THEME_OPTIONS)("loads the persisted $name theme", async ({ name }) => {
     const deps = makeDeps({
       storage: createInMemoryKeyValueStorage({
@@ -1265,6 +1276,25 @@ describe("composer indicator mode", () => {
     expect((await loadAppSettingsFromStorage(deps)).composerIndicatorMode).toBe(
       "context-and-usage",
     );
+  });
+});
+
+describe("composer pills position", () => {
+  it("renders the pills at the bottom until the user moves them to the top", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
+    await saveAppSettings({ queryClient, deps, updates: { composerPillsPosition: "top" } });
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("top");
+  });
+
+  it("falls back to the bottom for an unknown stored position", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ composerPillsPosition: "left" }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
   });
 });
 

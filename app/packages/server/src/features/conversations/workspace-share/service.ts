@@ -7,12 +7,14 @@ import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypt
 import type { WorkspaceShareDiagnosticCode } from "@getpaseo/protocol/errors";
 import {
   encodeWorkspaceShareLink,
+  WORKSPACE_SHARE_DURATIONS_MS,
   WORKSPACE_SHARE_LINK_TTL_MS,
   WORKSPACE_SHARE_MAX_GUESTS,
   WORKSPACE_SHARE_MAX_PROMPT_CHARS,
   WORKSPACE_SHARE_MESSAGE_ID_PREFIX,
   type WorkspaceShareAgentStatus,
   type WorkspaceShareHostFrame,
+  type WorkspaceShareMode,
   type WorkspaceShareLink,
   type WorkspaceShareSummary,
 } from "@getpaseo/protocol/workspace-share";
@@ -21,6 +23,7 @@ import { normalizeGuestName, uniqueGuestName } from "@getpaseo/protocol/workspac
 import { formatGuestPrompt } from "./collab/guest-envelope.js";
 import { snapshotBatches } from "./collab/snapshot-batches.js";
 import { CODES, WorkspaceShareError, workspaceShareCode } from "./error.js";
+import { withMemberShares } from "./member-shares.js";
 import type { ShareRecord, ShareStore } from "./store.js";
 
 export interface SharedAgentView {
@@ -57,6 +60,8 @@ export type TimelineUpdate =
   | { type: "reset" };
 
 export interface WorkspaceShareHost {
+  /** Whether this computer holds a verified paid lease now. Sharing a chat needs one. */
+  paid(): boolean;
   workspace(id: string): Promise<{ id: string; label: string; archived: boolean } | null>;
   /** Null when the chat was deleted or is private to the host. */
   agent(agentId: string): Promise<SharedAgentView | null>;
@@ -98,6 +103,8 @@ export interface GuestPort {
 export interface GuestHandle {
   /** Sends the welcome and the history, then keeps the guest up to date. */
   start(): void;
+  /** A view-only guest's `prompt` always refuses, and the door never offers it. */
+  readonly mode: WorkspaceShareMode;
   prompt(text: string): Promise<void>;
   rename(name: string): void;
   leave(): void;
@@ -105,6 +112,7 @@ export interface GuestHandle {
 
 interface Guest {
   shareId: string;
+  mode: WorkspaceShareMode;
   /** Unique among the share's connected guests. */
   name: string;
   port: GuestPort;
@@ -124,6 +132,8 @@ interface Run {
 }
 
 const MAX_LIVE_SHARES = 16;
+/** Shares made for teammates, counted apart from the Owner's links. */
+const MAX_MEMBER_SHARES = 64;
 /** Wrong secrets before a link shuts itself down. */
 const MAX_FAILED_JOINS = 20;
 const MAX_FAILURES_PER_MINUTE = 30;
@@ -145,6 +155,19 @@ function closesChat(labels: Record<string, string>): boolean {
     return false;
   }
 }
+
+/** The longest and shortest a link can last; a request outside it is clamped, never refused. */
+const MIN_DURATION_MS = WORKSPACE_SHARE_DURATIONS_MS[0];
+const MAX_DURATION_MS = WORKSPACE_SHARE_LINK_TTL_MS;
+
+export function clampShareDuration(requested: number | undefined): number {
+  if (requested === undefined || !Number.isFinite(requested)) return MAX_DURATION_MS;
+  return Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, Math.round(requested)));
+}
+
+/** Records and requests that do not say are links that can send, as before view-only existed. */
+export const modeOf = (share: { mode?: WorkspaceShareMode }): WorkspaceShareMode =>
+  share.mode ?? "send";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
@@ -169,7 +192,8 @@ export interface WorkspaceShareServiceOptions {
 export type WorkspaceShareService = ReturnType<typeof createWorkspaceShareService>;
 
 export function createWorkspaceShareService(options: WorkspaceShareServiceOptions) {
-  const { store, host, logger } = options;
+  const { host, logger } = options;
+  const store = withMemberShares(options.store);
   const now = options.now ?? Date.now;
   const rooms = new Map<string, Set<Guest>>();
   const notices = new Map<string, { at: number; timer?: NodeJS.Timeout }>();
@@ -201,6 +225,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
   }
 
   const openShares = () => (store.readable ? store.list().filter((share) => !share.ended) : []);
+  const openLinks = () => openShares().filter((share) => store.memberName(share.id) === undefined);
 
   /**
    * True while a guest can message the chat, or a message of theirs is still being worked on.
@@ -209,6 +234,26 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
   function isShared(agentId: string): boolean {
     if ([...runs].some((run) => run.agentId === agentId)) return true;
     return openShares().some((share) => share.agentId === agentId);
+  }
+
+  /**
+   * True while a guest's message runs. The chat then gets none of this computer's Amble tools,
+   * which reach its other chats, terminals and connected services.
+   */
+  function isGuestTurn(agentId: string): boolean {
+    return [...runs].some((run) => run.agentId === agentId);
+  }
+
+  /** Ends guest connections and their work once the paid plan is gone. Links are kept. */
+  function planChanged(): void {
+    if (host.paid()) return;
+    // Copied first: leaving removes the guest, and an empty room, from these.
+    for (const room of Array.from(rooms.values()))
+      for (const guest of Array.from(room)) {
+        leave(guest);
+        guest.port.closed(CODES.UNAVAILABLE);
+      }
+    for (const run of runs) stopRun(run);
   }
 
   function stopRun(run: Run): void {
@@ -270,8 +315,19 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     return view.workspaceId !== record.workspaceId || agentRefusal(view) ? "changed" : null;
   }
 
+  function requirePlan(): void {
+    if (!host.paid()) throw new WorkspaceShareError(CODES.PLAN_REQUIRED);
+  }
+
   /** The only gate for guest traffic, in both directions. */
   async function authorize(shareId: string): Promise<ShareRecord> {
+    // A guest is not told about the owner's plan, only that the chat can't be reached.
+    if (!host.paid()) throw new WorkspaceShareError(CODES.UNAVAILABLE);
+    // A teammate's lease is read from the clock, so a computer that slept past it refuses at once.
+    if (!store.memberAlive(shareId)) {
+      await end(shareId, "revoked");
+      throw new WorkspaceShareError(CODES.ENDED);
+    }
     // Closing or archiving the chat, or changing what was shared, ends the share.
     const reason = await endingReason(await live(shareId));
     if (reason) {
@@ -291,6 +347,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     if (!present(guest)) return;
     const record = store.get(guest.shareId);
     if (!record || record.ended || now() >= record.expiresAt) return;
+    if (!store.memberAlive(guest.shareId) || !host.paid()) return;
     guest.port.send(frame);
   }
 
@@ -353,6 +410,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       status,
       expiresAt: current.expiresAt,
       guestName: guest.name,
+      mode: guest.mode,
     });
     const [first = [], ...rest] = snapshotBatches(history.items);
     emit(guest, { type: "amble.workspace-share.snapshot", items: first });
@@ -482,6 +540,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       participants: namesIn(share.id),
       endedReason: share.ended?.reason ?? null,
       endedAt: share.ended?.at ?? null,
+      mode: modeOf(share),
     };
   }
 
@@ -553,7 +612,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     if (!workspace || workspace.archived)
       throw new WorkspaceShareError(CODES.WORKSPACE_UNAVAILABLE);
     let refusal = agentRefusal(view);
-    if (!refusal && openShares().some((share) => share.agentId === agentId))
+    if (!refusal && openLinks().some((share) => share.agentId === agentId))
       refusal = CODES.AGENT_ALREADY_SHARED;
     return { view, workspace, refusal };
   }
@@ -590,12 +649,17 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         runs.delete(run);
         notify(run.shareId);
       });
-    // Ended while the message was on its way: stop it, now that we know where it went.
-    if (store.get(run.shareId)?.ended) stopRun(run);
+    // Ended while the message was on its way: stop it, now that we know where it went. A removed
+    // teammate's share is already gone, which counts as ended.
+    const after = store.get(run.shareId);
+    if (!after || after.ended) stopRun(run);
     notify(run.shareId);
   }
 
   async function prompt(guest: Guest, text: string): Promise<void> {
+    // Checked against the saved share, as well as the guest's own copy of the mode.
+    if (guest.mode !== "send" || modeOf(required(guest.shareId)) !== "send")
+      throw new WorkspaceShareError(CODES.DENIED);
     // A guest who was disconnected is told why, if the share itself is over.
     const { agentId } = await authorize(guest.shareId);
     if (!present(guest)) throw new WorkspaceShareError(CODES.ENDED);
@@ -613,6 +677,8 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
 
   return {
     isShared,
+    isGuestTurn,
+    planChanged,
     reconcile,
     sweep,
 
@@ -622,21 +688,27 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       await expireDue();
       const { view, workspace, refusal } = await shareTarget(agentId);
       const routes = host.routes();
+      const code = host.paid() ? refusal : CODES.PLAN_REQUIRED;
       return {
         workspaceLabel: workspace.label,
         title: view.title,
-        eligible: refusal === null,
-        code: refusal,
+        eligible: code === null,
+        code,
         mode: view.mode,
         reachable: { lan: routes.lan !== undefined, relay: routes.relay !== undefined },
       };
     },
 
     /** `acceptedRisk` says the Owner accepted the warning. */
-    create(agentId: string, acceptedRisk?: boolean) {
+    create(
+      agentId: string,
+      acceptedRisk?: boolean,
+      choice: { mode?: WorkspaceShareMode; durationMs?: number } = {},
+    ) {
       return exclusive(async () => {
+        requirePlan();
         await expireDue();
-        if (openShares().length >= MAX_LIVE_SHARES)
+        if (openLinks().length >= MAX_LIVE_SHARES)
           throw new WorkspaceShareError(CODES.LIMIT_REACHED);
         const routes = host.routes();
         if (!routes.relay && !routes.lan) throw new WorkspaceShareError(CODES.NO_ROUTE);
@@ -644,6 +716,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         if (refusal) throw new WorkspaceShareError(refusal);
         if (acceptedRisk !== true) throw new WorkspaceShareError(CODES.CONFIRMATION_REQUIRED);
         const secret = randomBytes(32).toString("base64url");
+        const durationMs = clampShareDuration(choice.durationMs);
         const created: ShareRecord = {
           id: randomUUID(),
           createdAt: now(),
@@ -652,7 +725,9 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           agentId,
           title: view.title.slice(0, 200),
           secretDigest: digest(secret),
-          expiresAt: now() + WORKSPACE_SHARE_LINK_TTL_MS,
+          expiresAt: now() + durationMs,
+          mode: choice.mode === "view" ? "view" : "send",
+          durationMs,
           failedAttempts: 0,
           ended: null,
         };
@@ -690,16 +765,81 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     /** Gives a link that has not ended another seven days from now. */
     renew(shareId: string) {
       return exclusive(async () => {
+        requirePlan();
         required(shareId);
         await live(shareId);
         store.update((shares) => {
           const share = shares.find((candidate) => candidate.id === shareId);
           if (!share || share.ended) throw new WorkspaceShareError(CODES.ENDED);
-          share.expiresAt = now() + WORKSPACE_SHARE_LINK_TTL_MS;
+          share.expiresAt = now() + clampShareDuration(share.durationMs);
         });
         notify(shareId);
         return summary(required(shareId));
       });
+    },
+
+    // ---- Teammates ------------------------------------------------------------------------
+
+    /** Whether this chat may be offered to a teammate at all. */
+    async shareable(agentId: string): Promise<boolean> {
+      return agentRefusal(await host.agent(agentId)) === null;
+    },
+
+    /**
+     * A share for one teammate, made by this computer after its own grant check. The caller ends
+     * it when that person's access ends.
+     */
+    openMember(
+      agentId: string,
+      choice: { mode: WorkspaceShareMode; name: string; alive?: () => boolean },
+    ) {
+      return exclusive(async () => {
+        requirePlan();
+        await expireDue();
+        const members = openShares().length - openLinks().length;
+        if (members >= MAX_MEMBER_SHARES) throw new WorkspaceShareError(CODES.LIMIT_REACHED);
+        const routes = host.routes();
+        if (!routes.relay && !routes.lan) throw new WorkspaceShareError(CODES.NO_ROUTE);
+        const view = await host.agent(agentId);
+        const refusal = agentRefusal(view);
+        if (!view || refusal) throw new WorkspaceShareError(refusal ?? CODES.AGENT_UNKNOWN);
+        const workspace = view.workspaceId ? await host.workspace(view.workspaceId) : null;
+        if (!workspace || workspace.archived)
+          throw new WorkspaceShareError(CODES.WORKSPACE_UNAVAILABLE);
+        const secret = randomBytes(32).toString("base64url");
+        const record: ShareRecord = {
+          id: randomUUID(),
+          createdAt: now(),
+          workspaceId: workspace.id,
+          workspaceLabel: workspace.label.slice(0, 200),
+          agentId,
+          title: view.title.slice(0, 200),
+          secretDigest: digest(secret),
+          expiresAt: now() + MIN_DURATION_MS,
+          mode: choice.mode,
+          durationMs: MIN_DURATION_MS,
+          failedAttempts: 0,
+          ended: null,
+        };
+        store.addMember(record, choice.name, choice.alive);
+        host.markPendingPermissions(agentId);
+        return {
+          shareId: record.id,
+          invitation: encodeWorkspaceShareLink({
+            shareId: record.id,
+            secret,
+            expiresAt: record.expiresAt,
+            ...routes,
+          }),
+        };
+      });
+    },
+
+    /** Disconnects the teammate and stops their work in the chat, at once. */
+    async closeMember(shareId: string): Promise<void> {
+      if (store.memberName(shareId) === undefined) return;
+      await end(shareId, "revoked");
+      store.removeMember(shareId);
     },
 
     // ---- Guests ---------------------------------------------------------------------------
@@ -716,12 +856,17 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       if (!known || !sameDigest(known.secretDigest, input.secret)) return refuseJoin(known, key);
       await authorize(known.id);
       const room = rooms.get(known.id) ?? new Set<Guest>();
-      if (room.size >= WORKSPACE_SHARE_MAX_GUESTS) throw new WorkspaceShareError(CODES.GUESTS_FULL);
+      // A teammate's invitation admits one connection, so passing it on lets nobody else in.
+      const seats = store.memberName(known.id) === undefined ? WORKSPACE_SHARE_MAX_GUESTS : 1;
+      if (room.size >= seats) throw new WorkspaceShareError(CODES.GUESTS_FULL);
       allow(joins, known.id, MAX_JOINS_PER_MINUTE);
       guestNumber += 1;
-      const requested = normalizeGuestName(input.name ?? "") || `Guest ${guestNumber}`;
+      // A teammate is named by this computer, never by what their app sends.
+      const member = store.memberName(known.id);
+      const requested = normalizeGuestName(member ?? input.name ?? "") || `Guest ${guestNumber}`;
       const guest: Guest = {
         shareId: known.id,
+        mode: modeOf(known),
         name: uniqueGuestName(requested, namesIn(known.id)),
         port,
         pending: [],
@@ -736,10 +881,11 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
           load(guest);
           announceParticipants(guest.shareId, guest);
         },
+        mode: guest.mode,
         prompt: (text) => prompt(guest, text),
         rename(name) {
           const wanted = normalizeGuestName(name);
-          if (wanted && present(guest))
+          if (wanted && member === undefined && present(guest))
             guest.name = uniqueGuestName(
               wanted,
               [...room].filter((other) => other !== guest).map((other) => other.name),

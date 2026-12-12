@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, rm, stat } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -474,7 +475,7 @@ test.describe("Compact Add project context", () => {
       "aria-expanded",
       "true",
     );
-    await expect(page.getByTestId("sidebar-search")).toBeVisible();
+    await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
   });
   test("successful Add project reveals the new workspace page", async ({
     page,

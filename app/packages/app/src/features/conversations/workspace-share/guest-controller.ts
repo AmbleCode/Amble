@@ -55,6 +55,8 @@ export interface GuestChatState {
   /** The last problem with sending or connecting, as a diagnostic code. */
   problem: string | null;
   sending: boolean;
+  /** The link lets this guest read only. Hosts that predate view-only never say so. */
+  viewOnly: boolean;
 }
 
 const FULL = "WORKSPACE_SHARE_GUESTS_FULL";
@@ -66,6 +68,7 @@ function changes(state: GuestChatState, frame: WorkspaceShareHostFrame): Partial
     case "amble.workspace-share.welcome": {
       const { status, expiresAt, title, workspaceLabel, guestName } = frame;
       return {
+        viewOnly: frame.mode === "view",
         phase: "ready",
         status,
         expiresAt,
@@ -110,6 +113,7 @@ export function createGuestChat(
     name: saved.name ?? "",
     problem: null,
     sending: false,
+    viewOnly: false,
   };
   let session: GuestSession | null = null;
   let stopped = false;
@@ -201,7 +205,8 @@ export function createGuestChat(
 
   return {
     async send(text: string): Promise<boolean> {
-      if (!session || state.sending || over()) return false;
+      // The app does not even try: a view-only link has no way to send (the computer refuses too).
+      if (!session || state.sending || over() || state.viewOnly) return false;
       set({ sending: true, problem: null });
       try {
         await session.send(text);

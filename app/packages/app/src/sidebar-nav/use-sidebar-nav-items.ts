@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useAppSettings } from "@/hooks/use-settings";
 import type { AppSettings } from "@/hooks/use-settings/storage";
@@ -72,4 +73,13 @@ export function useSidebarNavItems<Section extends SidebarSection>(
   );
 
   return { items, setVisible, move };
+}
+
+/**
+ * The header items the person keeps visible, in their saved order. The desktop rail and the
+ * sidebar both read it so Settings > Sidebar decides what either one shows.
+ */
+export function useVisibleSidebarNavItems(): SidebarNavItem<"header">[] {
+  const { items } = useSidebarNavItems("header");
+  return useMemo(() => items.filter((item) => item.visible), [items]);
 }

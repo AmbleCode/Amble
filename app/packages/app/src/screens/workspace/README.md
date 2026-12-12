@@ -12,8 +12,16 @@ their existing owners. See the [runtime responsiveness record](../../../../../..
 
 ## Beside view
 
-The sidebar workspace context menu and edge drop zones open a second workspace
-on either side. `workspace-pair-store.ts` persists its selection, physical side
+The sidebar workspace context menu (**Open beside on right/left**, wide web layouts
+only) opens a second workspace on either side. `workspace-pair-deck.tsx` supplies
+the route deck with the second selection to retain, pane order, panes and divider,
+so the Paseo route keeps its own retention, and accepts a sidebar row dropped on
+either deck edge (outer 28%) through `workspace-pair-drop-zone.ts`. On wide web
+layouts the row body is the native drag source and reordering moves to a grip
+shown over the row's leading edge on hover
+(`components/sidebar/workspace-row-drag-handles.tsx`), because dnd-kit's sensor
+cancels any native drag started from its own element. Compact layouts and touch
+pointers keep Paseo's whole-row long-press reorder. `workspace-pair-store.ts` persists its selection, physical side
 and preferred left-pane fraction. Existing saved pairs default to equal widths.
 Keyboard shortcuts follow the focused workspace.
 
@@ -61,7 +69,8 @@ Non-app projects use Share project where scoped Developer invitations are
 supported, with the existing execution disclosure and explicit Create action.
 Remote/browser connections without that authority omit it. Apps retain Share
 app, including saved built apps. Publish is an Explorer tab (2026-11-07), with no
-toolbar button; More > Publish at every width reveals it.
+toolbar button and no More entry (2026-12-10): the header's sidebar toggle reaches
+it at every width, and a closed tab returns through the Explorer's New tab menu.
 Manage app previews retains its setup owner in More. Edit scripts is available
 through Commands and Project settings, with no duplicate entry in More.
 The chooser stays mounted across toolbar changes, hides with an inactive route,

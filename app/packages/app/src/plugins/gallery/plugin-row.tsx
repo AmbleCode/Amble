@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ChevronRight } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { Image, Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { builtExtensionIconSource } from "@/features/plugin-inventory/extensions/built-icon-art";
 import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/ui/icon-color";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { settingsStyles } from "@/styles/settings";
@@ -10,18 +12,26 @@ import { ICON_SIZE } from "@/styles/theme";
 const ThemedChevron = withUnistyles(ChevronRight);
 type HoverState = PressableStateCallbackType & { hovered?: boolean };
 
-/** A plugin's icon, or its initial on a neutral tile when it has none. */
+/**
+ * A plugin's icon: the listing's, else the artwork bundled for an installed add-on of ours, else its
+ * initial on a neutral tile. A manifest's own icon path is relative to the host and cannot be loaded.
+ */
 export function PluginTile({
   name,
   icon,
+  installedId,
   size = "md",
 }: {
   name: string;
   icon?: string;
+  installedId?: string;
   size?: "md" | "lg";
 }) {
   const tileStyle = useMemo(() => [styles.tile, size === "lg" && styles.tileLarge], [size]);
-  const source = useMemo(() => (icon ? { uri: icon } : null), [icon]);
+  const source = useMemo(() => {
+    if (icon) return { uri: icon };
+    return installedId ? (builtExtensionIconSource(installedId) ?? null) : null;
+  }, [icon, installedId]);
   if (source) return <Image source={source} style={tileStyle} accessibilityIgnoresInvertColors />;
   return (
     <View style={tileStyle}>
@@ -61,6 +71,8 @@ export function PluginMeta({
 export interface PluginRowProps {
   name: string;
   icon?: string;
+  /** The installed plugin's id, for bundled artwork when there is no listing icon. */
+  installedId?: string;
   /** Beside the name, such as a Failed badge. */
   badge?: ReactNode;
   description?: string;
@@ -86,6 +98,7 @@ export interface PluginRowProps {
 export function PluginRow({
   name,
   icon,
+  installedId,
   badge,
   description,
   meta,
@@ -114,7 +127,7 @@ export function PluginRow({
     >
       {({ hovered }: HoverState) => (
         <>
-          <PluginTile name={name} icon={icon} />
+          <PluginTile name={name} icon={icon} installedId={installedId} />
           <View style={styles.text}>
             <View style={styles.titleRow}>
               <Text style={styles.title} numberOfLines={1}>

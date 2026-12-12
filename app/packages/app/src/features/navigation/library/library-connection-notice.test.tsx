@@ -26,6 +26,21 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsInitialConnectionPending: vi.fn(() => false),
 }));
 
+// The wake action is a cached, connection-free sender; these tests cover only whether the
+// notice offers it, so the trigger is replaced by a spy and the build switch by a flag.
+const wakeState = vi.hoisted(() => ({
+  enabled: true,
+  wake: vi.fn(() => Promise.resolve()),
+}));
+
+vi.mock("@/features/host-presence/host-wake/build-policy", () => ({
+  isHostWakeEnabled: () => wakeState.enabled,
+}));
+
+vi.mock("@/features/host-presence/host-wake/use-host-wake", () => ({
+  useHostWakeAction: () => ({ status: { status: "idle" }, wake: wakeState.wake }),
+}));
+
 import {
   useHostRuntimeConnectionStatus,
   useHostRuntimeIsInitialConnectionPending,
@@ -44,6 +59,8 @@ beforeEach(async () => {
   statusMock.mockReturnValue("offline");
   errorMock.mockReturnValue(null);
   pendingMock.mockReturnValue(false);
+  wakeState.enabled = true;
+  wakeState.wake.mockClear();
 });
 afterEach(cleanup);
 
@@ -164,4 +181,35 @@ test("shows the pending label while the retry it started is still running", () =
     />,
   );
   expect(view.getByTestId("library-connection-retry-host-a").textContent).toContain("Retrying");
+});
+
+test("offers Wake on an offline computer, since waking needs no connection", () => {
+  const view = render(
+    <LibraryConnectionNotices
+      hosts={[HOST]}
+      onRetry={vi.fn()}
+      onReview={vi.fn()}
+      onOpenDetails={vi.fn()}
+    />,
+  );
+  const wake = view.getByTestId("library-connection-wake-host-a");
+  expect(wake.textContent).toContain("Wake this computer");
+  fireEvent.click(wake);
+  expect(wakeState.wake).toHaveBeenCalledTimes(1);
+  // The rest of the recovery stays intact beside it.
+  expect(view.getByTestId("library-connection-details-host-a")).toBeTruthy();
+});
+
+test("hides Wake in a build without remote wake", () => {
+  wakeState.enabled = false;
+  const view = render(
+    <LibraryConnectionNotices
+      hosts={[HOST]}
+      onRetry={vi.fn()}
+      onReview={vi.fn()}
+      onOpenDetails={vi.fn()}
+    />,
+  );
+  expect(view.queryByTestId("library-connection-wake-host-a")).toBeNull();
+  expect(view.getByTestId("library-connection-details-host-a")).toBeTruthy();
 });

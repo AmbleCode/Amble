@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import { BackHeader } from "@/components/headers/back-header";
 import { buildHostRootRoute } from "@/utils/host-routes";
 import { ManagerContextEditor } from "./context-editor";
 import { useManagerContextRoute } from "./use-context-route";
@@ -53,18 +53,15 @@ export function ManagerContextScreen({
   const unavailable =
     contextError || Boolean(acceptedContext && state.status === "ready" && !context);
   return (
-    <View style={styles.panel} testID="manager-context-route">
-      <Text accessibilityRole="header" style={styles.title}>
-        {t("manager.projectContext")}
-      </Text>
+    <View style={styles.root} testID="manager-context-route">
+      <BackHeader title={t("manager.projectContext")} onBack={closeRequestedContext} />
       {!context ? (
-        <Text accessibilityRole={unavailable ? "alert" : undefined} style={styles.muted}>
-          {t(unavailable ? "manager.noProjectContext" : "manager.loading")}
-        </Text>
+        <View style={styles.panel}>
+          <Text accessibilityRole={unavailable ? "alert" : undefined} style={styles.muted}>
+            {t(unavailable ? "manager.noProjectContext" : "manager.loading")}
+          </Text>
+        </View>
       ) : null}
-      <Button size="sm" variant="ghost" style={styles.startButton} onPress={closeRequestedContext}>
-        {t("manager.back")}
-      </Button>
       {context && state.snapshot ? (
         <ManagerContextEditor
           key={`${context.hostId}:${context.projectId}:${context.workspaceId}`}

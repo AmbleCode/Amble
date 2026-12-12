@@ -3,7 +3,11 @@
 Themed desktop-local identity management through an injected optional
 `BrowserProfilesBridge`. Public UI entry: `index.ts`; `runtime/index.ts` exposes
 non-UI resolve/switch helpers to resident and automation owners. `BrowserProfilesPanel` renders
-the existing form, button, select and switch primitives; `model.ts` owns drafts,
+one row per profile with that profile's
+own actions (menu, field, cookie review and result), a single New profile button below,
+and only the actions the profile allows right now (an open or default profile offers fewer,
+and an open one says how to free it). It uses the existing menu, button, field and switch
+primitives; `model.ts` owns drafts,
 loading/errors, review selection, duplicate-submission guards and stale responses.
 
 Lifecycle owners import `@/features/browser-access/browser-profiles/runtime/index` explicitly.

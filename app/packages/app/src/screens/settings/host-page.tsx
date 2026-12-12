@@ -19,17 +19,13 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles";
 import type { TerminalProfile } from "@getpaseo/protocol/messages";
 import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";
-import {
-  ConnectedCliAgentsSection,
-  TerminalProfileCliActions,
-} from "@/features/providers/connected-cli-agents";
-import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { TerminalProfileCliActions } from "@/features/providers/connected-cli-agents";
 import { getTerminalProfileIcon } from "@/features/providers/cli-icons";
 import { TerminalProfileIcon } from "@/components/terminal-profile-icon";
 import { AgentProfilesPage, type AgentProfilesBeforeLeaveGuard } from "@/agent-profiles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { PageLayout } from "@/components/page-layout";
-import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsBlock, SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { SettingsTextAreaCard } from "@/components/settings-textarea";
 import { AgentSkillsSection } from "@/agent-skills";
 import { Alert as InlineAlert } from "@/components/ui/alert";
@@ -44,6 +40,8 @@ import { LocalDaemonSection } from "@/desktop/components/desktop-updates-section
 import { ConnectedDevicesView } from "@/devices";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
+import { HostWakeSection } from "./host-wake-section";
+import { PublicLinkMigrationNotice } from "@/features/remote-routes/public-links";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   getHostRuntimeStore,
@@ -55,6 +53,7 @@ import {
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
 import { HostPermissionOptionsCard } from "./host-permission-options";
+import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
 import {
@@ -388,8 +387,9 @@ export function HostProvidersPage({ serverId }: { serverId: string }) {
 
   return (
     <View>
-      <AgentSoftwareSection serverId={serverId} />
-      {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      <AgentSoftwareSection serverId={serverId}>
+        {isConnected ? <AgentProfilesLinkRow serverId={serverId} /> : null}
+      </AgentSoftwareSection>
     </View>
   );
 }
@@ -481,14 +481,22 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
     <View>
       <HostStatusBadges serverId={serverId} />
       <HostConnectionError serverId={serverId} />
+      <HostWakeSection key={host.serverId} host={host} />
+      <PublicLinkMigrationNotice serverId={serverId} />
 
       <HostOptionsCard serverId={serverId} />
 
       <HostPermissionOptionsCard serverId={serverId} />
 
+      <AgentProtectionsSettingsSection serverId={serverId} />
+
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 
-      {!isLocalDaemon ? <UpdateDaemonCard key={host.serverId} host={host} /> : null}
+      {!isLocalDaemon ? (
+        <SettingsBlock>
+          <UpdateDaemonCard key={host.serverId} host={host} />
+        </SettingsBlock>
+      ) : null}
 
       <HostAgentRuntimeSection serverId={serverId} />
 
@@ -937,21 +945,17 @@ function AgentProfilesLinkRow({ serverId }: { serverId: string }) {
   );
 
   return (
-    <View style={settingsStyles.card}>
-      <Pressable
-        style={settingsStyles.row}
-        onPress={handleOpen}
-        accessibilityRole="button"
-        testID="host-page-agent-profiles-row"
-      >
-        <View style={settingsStyles.rowContent}>
-          <Text style={settingsStyles.rowTitle}>
-            {t("settings.host.agentProfiles.sectionTitle")}
-          </Text>
-        </View>
-        <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
-      </Pressable>
-    </View>
+    <Pressable
+      style={settingsStyles.row}
+      onPress={handleOpen}
+      accessibilityRole="button"
+      testID="host-page-agent-profiles-row"
+    >
+      <View style={settingsStyles.rowContent}>
+        <Text style={settingsStyles.rowTitle}>{t("settings.host.agentProfiles.sectionTitle")}</Text>
+      </View>
+      <ChevronRight size={theme.iconSize.sm} color={theme.colors.foregroundMuted} />
+    </Pressable>
   );
 }
 
@@ -1331,13 +1335,15 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
 
   if (!isConnected) {
     return (
-      <View style={settingsStyles.card} testID="terminal-profiles-unavailable">
-        <View style={terminalProfileStyles.emptyCard}>
-          <Text style={terminalProfileStyles.emptyText}>
-            {t("settings.host.terminalProfiles.unavailable")}
-          </Text>
+      <SettingsBlock>
+        <View style={settingsStyles.card} testID="terminal-profiles-unavailable">
+          <View style={terminalProfileStyles.emptyCard}>
+            <Text style={terminalProfileStyles.emptyText}>
+              {t("settings.host.terminalProfiles.unavailable")}
+            </Text>
+          </View>
         </View>
-      </View>
+      </SettingsBlock>
     );
   }
 
@@ -1395,7 +1401,6 @@ function TerminalProfilesSection({ serverId }: { serverId: string }) {
 }
 
 export function HostTerminalsPage({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
   const host = useHostProfile(serverId);
 
   if (!host) {
@@ -1408,13 +1413,6 @@ export function HostTerminalsPage({ serverId }: { serverId: string }) {
         <EnableTerminalAgentHooksCard serverId={serverId} />
       </SettingsSection>
       <TerminalProfilesSection serverId={serverId} />
-      <SettingsDisclosureRow
-        title={t("settings.host.cliAgents.moreConnections")}
-        description={t("settings.host.cliAgents.moreConnectionsHint")}
-        testID="terminal-more-cli-connections"
-      >
-        <ConnectedCliAgentsSection serverId={serverId} hideToolActions />
-      </SettingsDisclosureRow>
     </View>
   );
 }

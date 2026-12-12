@@ -39,6 +39,15 @@ in its own browser and receives the code on a loopback listener.
   disconnect or entry removal is not stored. `reconcile` runs on every registry application
   (including daemon start) and deletes records or pending flows whose entry was removed, made
   local, or re-pointed.
+- **Return port.** The listener binds `127.0.0.1` only. By default it takes a free port. A start
+  may ask for a fixed `callbackPort` (1024–65535) so a vendor that registers an exact return
+  address can be used; an out-of-range value fails with `MCP_OAUTH_PORT_INVALID` before any
+  network call, and a port that stays taken after a few short retries fails with
+  `MCP_OAUTH_PORT_BUSY`. It never moves to another port.
+- **Kept client.** A client typed for a start is held in memory for that name, so a retry can
+  pass `reuseClient` instead of the fields; a finished sign-in moves it into the token record.
+  `hasClient` says whether one is held for a server URL and never returns it. Disconnect,
+  reconcile and entry removal drop it. The secret is never logged or returned in a status.
 - **Failure.** A failed refresh leaves the record and reads `needs-sign-in`; the server is
   launched without a token until the owner signs in again. Every failure carries a code
   (`MCP_OAUTH_*`); no server body, code or token is copied into it.

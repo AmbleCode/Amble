@@ -3,7 +3,11 @@ import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useAgentPreviewDesktopTargets } from "@/features/remote-desktop/agent-preview-desktop";
 import { useWorkspaceContextTools } from "@/features/knowledge-and-memory/project-context";
 import { MobilePreviewBar, MobileWorkspaceTools } from "@/features/navigation/product-navigation";
-import { launchWorkspacePreview, openStudioPreview } from "@/features/app-development/app-preview";
+import {
+  launchWorkspacePreview,
+  openStudioPreview,
+  useExplorerSidebarSide,
+} from "@/features/app-development/app-preview";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -37,6 +41,7 @@ import {
 import { ExplorerSidebarDock } from "@/screens/workspace/explorer-sidebar";
 import { ForgeShorthandProvider } from "@/git/forge-shorthand";
 import { ExplorerFrame } from "./explorer-sidebar/frame";
+import { useExplorerActivePanelMinWidth } from "./explorer-sidebar/active-panel-min-width";
 import { WorkspaceTabDragScope } from "@/components/workspace-tab-drag-scope";
 import {
   WorkspaceComposerEditingSessionsProvider,
@@ -162,7 +167,6 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { toErrorMessage } from "@/utils/error-messages";
 import { confirmSharedChatClose } from "@/features/conversations/workspace-share/close/index";
-import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
 import { closeFinishedAgentTabs, selectFinishedAgentTabs } from "@/workspace-tabs/finished-agents";
 import { useWorkspaceArchiveUndoRunning } from "@/workspace/archive-undo";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -183,7 +187,11 @@ import {
   useWorkspaceNewTabKeyboardAction,
   type WorkspaceDesktopTabRowItem,
 } from "@/screens/workspace/workspace-desktop-tabs-row";
-import { useDesktopBrowserNewTabRequests } from "@/desktop/browser/new-tab-requests";
+import {
+  useDesktopBrowserNewTabRequests,
+  type BrowserNewTabRequest,
+} from "@/desktop/browser/new-tab-requests";
+import { openBrowserLinkRequest } from "@/desktop/browser/new-tab-requests/open";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { useWorkspaceExplorerControls } from "@/screens/workspace/workspace-explorer-toggle";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
@@ -338,7 +346,6 @@ interface WorkspaceScreenProps {
   /** The route asked for a workspace recovery review. */
   recoveryRequested?: boolean;
   /** Closes the second pane of a pair deck; absent when this pane is not a second pane. */
-  onCloseBeside?: () => void;
   /** Rendered under the experimental Manager view, which owns the page header. */
   managerPresentation?: boolean;
 }
@@ -491,7 +498,6 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   isRouteFocused,
   isRouteVisible,
   recoveryRequested,
-  onCloseBeside,
   managerPresentation,
 }: WorkspaceScreenProps) {
   // Every reader of the panel registry renders inside the workspace screen, so it registers the
@@ -513,7 +519,6 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
       isRouteFocused={focused}
       isRouteVisible={isRouteVisible ?? focused}
       recoveryRequested={recoveryRequested ?? false}
-      onCloseBeside={onCloseBeside}
       managerPresentation={managerPresentation}
     />
   );
@@ -562,7 +567,6 @@ interface WorkspaceHeaderTitleBarProps {
   onOpenProjectContext?: () => void;
   onOpenReviewPacket?: () => void;
   onOpenDependencyAlerts?: () => void;
-  onOpenPublish?: () => void;
   onCopyWorkspacePath: () => void;
   onCopyBranchName: () => void;
   onOpenSetupTab: () => void;
@@ -583,7 +587,6 @@ function WorkspaceHeaderTitleBar({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
-  onOpenPublish,
   onCopyWorkspacePath,
   onCopyBranchName,
   onOpenSetupTab,
@@ -623,7 +626,6 @@ function WorkspaceHeaderTitleBar({
             onOpenProjectContext={onOpenProjectContext}
             onOpenReviewPacket={onOpenReviewPacket}
             onOpenDependencyAlerts={onOpenDependencyAlerts}
-            onOpenPublish={onOpenPublish}
             onCopyWorkspacePath={onCopyWorkspacePath}
             onCopyBranchName={onCopyBranchName}
             onOpenSetupTab={onOpenSetupTab}
@@ -911,18 +913,23 @@ function WorkspacePanelSurface({
   children,
   tabIds,
   workspaceKey,
+  explorerSide,
 }: {
   workspaceKey: string;
   launcher: NewTabLauncher;
   children: ReactNode;
   tabIds: readonly string[];
+  explorerSide: "left" | "right";
 }) {
   const isCompact = useIsCompactFormFactor();
   return (
     <WorkspaceComposerEditingSessionsProvider workspaceKey={workspaceKey} tabIds={tabIds}>
       <NewTabLauncherProvider value={launcher}>
         <SheetHostScope enabled={!isCompact}>
-          <View style={styles.threePaneRow}>{children}</View>
+          {/* Reversing the row moves the dock without remounting it. */}
+          <View style={explorerSide === "left" ? styles.threePaneRowReversed : styles.threePaneRow}>
+            {children}
+          </View>
         </SheetHostScope>
       </NewTabLauncherProvider>
     </WorkspaceComposerEditingSessionsProvider>
@@ -1142,18 +1149,28 @@ function useLastMainPane(input: {
   return lastMainPaneRef;
 }
 
-/** The docked explorer beside the center column takes the top-right window-chrome corner. */
+/** The docked explorer beside the center column takes the window-chrome corner on its side. */
 function DesktopCenterColumnChrome({
   explorerOpen,
+  explorerSide,
   focusModeEnabled,
   children,
 }: {
   explorerOpen: boolean;
+  explorerSide: "left" | "right";
   focusModeEnabled: boolean;
   children: ReactNode;
 }) {
   return (
-    <WindowChromeRegion corners={explorerOpen && !focusModeEnabled ? "top-left" : "both"}>
+    <WindowChromeRegion
+      corners={
+        explorerOpen && !focusModeEnabled
+          ? explorerSide === "left"
+            ? "top-right"
+            : "top-left"
+          : "both"
+      }
+    >
       <View style={styles.centerColumn}>{children}</View>
     </WindowChromeRegion>
   );
@@ -1165,7 +1182,6 @@ function WorkspaceScreenContent({
   isRouteFocused,
   isRouteVisible,
   recoveryRequested,
-  onCloseBeside,
   managerPresentation,
 }: WorkspaceScreenContentProps) {
   const { t } = useTranslation();
@@ -1237,7 +1253,8 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  const openShareApp = isMobile && shareApp.canShare ? shareApp.openSheet : undefined;
+  const openShareApp =
+    isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
   const openDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(true), []);
   const closeDependencyAlerts = useCallback(() => setIsDependencyAlertsVisible(false), []);
   const dependencyAlertsHeader = useMemo(
@@ -1273,9 +1290,6 @@ function WorkspaceScreenContent({
       }),
     [normalizedServerId, normalizedWorkspaceId],
   );
-  const openPublish = useCallback(() => {
-    openExplorerSidebarView({ isCompact: isMobile, workspaceKey: persistenceKey, view: "publish" });
-  }, [isMobile, persistenceKey]);
   const openTab = useWorkspaceLayoutStore((state) => state.openTab);
   const replaceWorkspaceTabTarget = useWorkspaceLayoutStore((state) => state.replaceTab);
   const openWorkspaceTabFocused = useCallback(
@@ -1483,6 +1497,10 @@ function WorkspaceScreenContent({
   const showMobileAgent = usePanelStore((state) => state.showMobileAgent);
 
   const isExplorerSidebarShowing = useIsExplorerSidebarOpen({
+    isCompact: isMobile,
+    workspaceKey: persistenceKey,
+  });
+  const explorerSide = useExplorerSidebarSide({
     isCompact: isMobile,
     workspaceKey: persistenceKey,
   });
@@ -2217,10 +2235,21 @@ function WorkspaceScreenContent({
     if (workspaceProjectId) openProjectSettings(normalizedServerId, workspaceProjectId);
   }, [normalizedServerId, workspaceProjectId]);
 
+  const handleBrowserLinkRequest = useCallback(
+    (request: BrowserNewTabRequest) => {
+      if (!persistenceKey || !getIsElectron()) return;
+      void openBrowserLinkRequest({
+        serverId: normalizedServerId,
+        workspaceKey: persistenceKey,
+        request,
+      }).catch((error) => console.warn("[browser-links] could not open link", error));
+    },
+    [normalizedServerId, persistenceKey],
+  );
   useDesktopBrowserNewTabRequests({
     enabled: Boolean(persistenceKey),
     workspaceLayout,
-    openUrl: handleOpenUrlInBrowserTab,
+    onRequest: handleBrowserLinkRequest,
   });
 
   const handleSelectSwitcherTab = useCallback(
@@ -3790,6 +3819,7 @@ function WorkspaceScreenContent({
     openProjectContext,
     openReviewPacket,
     sheets: contextToolsSheets,
+    withReviewEntry,
   } = useWorkspaceContextTools({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
@@ -3835,15 +3865,12 @@ function WorkspaceScreenContent({
         paneId: focusedPaneTabState.pane?.id,
       }),
   });
-  const closeBesideAction = useMemo(
-    () => (onCloseBeside ? <WorkspaceCloseBesideButton onPress={onCloseBeside} /> : null),
-    [onCloseBeside],
-  );
   const explorerControls = useWorkspaceExplorerControls({
     hasWorkspace: !!workspaceDirectory,
     compact: isMobile,
     focusMode: desktopFocusModeEnabled,
     expanded: isExplorerSidebarShowing,
+    side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
   const headerRight = useMemo(
@@ -3887,11 +3914,9 @@ function WorkspaceScreenContent({
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
-        {closeBesideAction}
       </View>
     ),
     [
-      closeBesideAction,
       workspaceDescriptor,
       normalizedServerId,
       normalizedWorkspaceId,
@@ -3980,7 +4005,6 @@ function WorkspaceScreenContent({
                 onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
                 onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
                 onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
-                onOpenPublish={canOpenPublish ? openPublish : undefined}
                 onCopyWorkspacePath={handleCopyWorkspacePath}
                 onCopyBranchName={handleCopyBranchName}
                 onOpenSetupTab={handleOpenSetupTab}
@@ -4004,8 +4028,6 @@ function WorkspaceScreenContent({
       normalizedWorkspaceId,
       openImportSheet,
       openProjectContext,
-      openPublish,
-      canOpenPublish,
       openReviewPacket,
       showScreenHeader,
       showWorkspaceSetup,
@@ -4128,7 +4150,6 @@ function WorkspaceScreenContent({
             onOpenProjectContext={workspaceDirectory ? openProjectContext : undefined}
             onOpenReviewPacket={workspaceDirectory ? openReviewPacket : undefined}
             onOpenDependencyAlerts={canOpenDependencyAlerts ? openDependencyAlerts : undefined}
-            onOpenPublish={canOpenPublish ? openPublish : undefined}
             onOpenShareApp={openShareApp}
             onCopyWorkspacePath={handleCopyWorkspacePath}
             onCopyBranchName={handleCopyBranchName}
@@ -4163,8 +4184,6 @@ function WorkspaceScreenContent({
       normalizedWorkspaceId,
       openImportSheet,
       openProjectContext,
-      openPublish,
-      canOpenPublish,
       openShareApp,
       openReviewPacket,
       showCreateBrowserTab,
@@ -4318,6 +4337,7 @@ function WorkspaceScreenContent({
   ) : (
     <DesktopCenterColumnChrome
       explorerOpen={isExplorerSidebarShowing}
+      explorerSide={explorerSide}
       focusModeEnabled={desktopFocusModeEnabled}
     >
       {rendersDesktopSplitContent ? null : (
@@ -4363,10 +4383,22 @@ function WorkspaceScreenContent({
     </DesktopCenterColumnChrome>
   );
 
+  const explorerPane = useMemo(
+    () =>
+      workspaceLayout && explorerSidebarPaneId
+        ? findPaneById(workspaceLayout.root, explorerSidebarPaneId)
+        : null,
+    [workspaceLayout, explorerSidebarPaneId],
+  );
+  const explorerMinWidth = useExplorerActivePanelMinWidth({
+    serverId: normalizedServerId,
+    workspaceId: normalizedWorkspaceId,
+    pane: explorerPane,
+    tabs: uiTabs,
+  });
+
   const sharedExplorer = useMemo(() => {
-    if (!workspaceLayout || !explorerSidebarPaneId || !persistenceKey) return null;
-    const explorerPane = findPaneById(workspaceLayout.root, explorerSidebarPaneId);
-    if (!explorerPane) return null;
+    if (!explorerPane || !persistenceKey) return null;
     const dock = (
       <ExplorerSidebarDock
         pane={explorerPane}
@@ -4396,6 +4428,7 @@ function WorkspaceScreenContent({
         onReorderTabsInPane={handleReorderTabsInPane}
         buildPaneContentModel={buildDesktopPaneContentModel}
         headerAction={explorerControls.dockAction}
+        side={explorerSide}
       />
     );
     return (
@@ -4404,13 +4437,14 @@ function WorkspaceScreenContent({
         isWorkspaceActive={isRouteFocused}
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
+        minWidth={explorerMinWidth}
+        side={explorerSide}
       >
         {dock}
       </ExplorerFrame>
     );
   }, [
-    workspaceLayout,
-    explorerSidebarPaneId,
+    explorerPane,
     persistenceKey,
     isMobile,
     handleDetachTab,
@@ -4441,6 +4475,8 @@ function WorkspaceScreenContent({
     buildDesktopPaneContentModel,
     explorerControls.dockAction,
     desktopFocusModeEnabled,
+    explorerMinWidth,
+    explorerSide,
   ]);
 
   const { revealDirectory } = useFileExplorerActions({
@@ -4543,6 +4579,7 @@ function WorkspaceScreenContent({
           launcher={newTabLauncher}
           workspaceKey={workspacePanelKey}
           tabIds={workspacePanelTabIds}
+          explorerSide={explorerSide}
         >
           <FloatingPanelPortalHostNameProvider hostName={workspaceFloatingPanelPortalHostName}>
             <WorkspaceTabDragScope
@@ -4606,7 +4643,7 @@ function WorkspaceScreenContent({
     </RenderProfile>
   );
 
-  return (
+  return withReviewEntry(
     <PostRestoreOverlayShell
       isHoldingHandoff={isHoldingHandoff}
       revealHolds={revealHolds}
@@ -4627,7 +4664,7 @@ function WorkspaceScreenContent({
         <DetachedPanelsReturnButton active={isRouteVisible} onReturn={handleReattachPanels} />
         {renderedWorkspaceScreen}
       </WorkspaceMarkdownLinks>
-    </PostRestoreOverlayShell>
+    </PostRestoreOverlayShell>,
   );
 }
 
@@ -4708,6 +4745,13 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minHeight: 0,
     flexDirection: "row",
+    alignItems: "stretch",
+  },
+  threePaneRowReversed: {
+    zIndex: 0,
+    flex: 1,
+    minHeight: 0,
+    flexDirection: "row-reverse",
     alignItems: "stretch",
   },
   centerColumn: {

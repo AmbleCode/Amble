@@ -4,7 +4,11 @@ import type { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { ProviderInstaller } from "./installer.js";
 import { HostProviderInstallation } from "./service.js";
 import { PROVIDER_INSTALL_RECIPES } from "./recipes.js";
-import { AUTOMATIC_UPDATE_INTERVAL_MS, type SystemUpdatePath } from "./automatic-updates.js";
+import {
+  AUTOMATIC_UPDATE_INTERVAL_MS,
+  hasLiveSessionsForProvider,
+  type SystemUpdatePath,
+} from "./automatic-updates.js";
 import { createPaseoSystemUpdates, type PaseoInstallations } from "./paseo-system-updates.js";
 import type { ProviderInstallationHost } from "./types.js";
 import type { ProviderInstallRecipe } from "./recipes.js";
@@ -495,7 +499,7 @@ test("the core adapter updates only when the provider can update and reports one
   expect(listener).toBeUndefined();
 });
 
-test("a blocked user-installed CLI is named in the status and nothing is updated", async () => {
+test("a blocked user-installed CLI is listed as skipped, not failed, and is not updated", async () => {
   const paseo = fakePaseo([]);
   paseo.available.mockImplementation(async (provider: string) =>
     provider === "codex" ? { blocked: "Codex 9.0.0 is a new major version" } : "none",
@@ -505,8 +509,8 @@ test("a blocked user-installed CLI is named in the status and nothing is updated
   expect(paseo.update).not.toHaveBeenCalled();
   expect(f.onStatus).toHaveBeenCalledWith(
     expect.objectContaining({
-      result: "failed",
-      failures: [{ provider: "codex", message: "Codex 9.0.0 is a new major version" }],
+      failures: [],
+      skipped: [{ provider: "codex", message: "Codex 9.0.0 is a new major version" }],
     }),
   );
 });
@@ -621,6 +625,87 @@ test("an unreadable latest or installed version starts nothing and says so", asy
   });
 });
 
+test("a self-updated Copilot from npm is still recognised and updated", async () => {
+  // Copilot's updater replaces its binary; the npm package.json keeps the version npm installed.
+  const installations = fakeNpmInstallations({
+    provider: "copilot",
+    versions: ["1.0.113", "1.0.124"],
+  });
+  const adapter = createPaseoSystemUpdates(installations, fakeNpm("1.0.124", "1.0.83"));
+  expect(await adapter.available("copilot")).toBe("available");
+  await expect(adapter.update("copilot")).resolves.toEqual({ status: "succeeded" });
+});
+
+test("a Copilot installed without npm is left unchanged with an accurate reason", async () => {
+  const npm = fakeNpm("1.0.124", null);
+  const adapter = createPaseoSystemUpdates(
+    fakeNpmInstallations({ provider: "copilot", versions: ["1.0.113"] }),
+    npm,
+  );
+  expect(await adapter.available("copilot")).toEqual({
+    blocked: expect.stringMatching(/^Copilot left unchanged: .*npm package @github\/copilot/),
+  });
+  expect(npm.lookupLatest).not.toHaveBeenCalled();
+});
+
+test("a restart shows the saved result and checks again when the interval has passed", async () => {
+  const saved = {
+    lastCheckedAt: "2026-12-12T00:00:00.000Z",
+    result: "up_to_date" as const,
+    checked: 2,
+    updated: [],
+    failures: [],
+  };
+  const recordCheck = vi.fn(async () => {});
+  let now = Date.parse(saved.lastCheckedAt) + 60_000;
+  const f = setup(true, {
+    stateStore: {
+      read: async () => ({ lastCheckedAt: saved.lastCheckedAt, status: saved }),
+      recordCheck,
+    },
+    clock: () => now,
+  });
+  await vi.advanceTimersByTimeAsync(1);
+  expect(f.onStatus.mock.calls).toEqual([[saved]]);
+  expect(f.host.inspect).not.toHaveBeenCalled();
+  now = Date.parse(saved.lastCheckedAt) + AUTOMATIC_UPDATE_INTERVAL_MS;
+  await vi.advanceTimersByTimeAsync(AUTOMATIC_UPDATE_INTERVAL_MS - 60_000);
+  expect(recordCheck).toHaveBeenCalledWith(
+    new Date(now).toISOString(),
+    expect.objectContaining({ result: "updated" }),
+  );
+});
+
+test("a CLI with a live session is not updated and is reported as skipped", async () => {
+  const paseo = fakePaseo(["codex"]);
+  const f = setup(true, {
+    systemUpdates: paseo,
+    hasRunningSessionsForProvider: (provider) => provider === "codex" || provider === "claude",
+  });
+  await vi.advanceTimersByTimeAsync(1);
+  expect(paseo.update).not.toHaveBeenCalled();
+  expect(f.prepare).not.toHaveBeenCalled();
+  expect(f.onStatus).toHaveBeenCalledWith(
+    expect.objectContaining({
+      failures: [],
+      skipped: [
+        expect.objectContaining({ provider: "codex" }),
+        expect.objectContaining({ provider: "claude" }),
+      ],
+    }),
+  );
+});
+
+test("loaded sessions, including custom providers on the same CLI, hold its update", () => {
+  const providers = { skylight: { extends: "claude" } };
+  const idle = [{ provider: "skylight", lifecycle: "idle" }];
+  expect(hasLiveSessionsForProvider(idle, providers, "claude")).toBe(true);
+  expect(hasLiveSessionsForProvider(idle, providers, "codex")).toBe(false);
+  expect(
+    hasLiveSessionsForProvider([{ provider: "codex", lifecycle: "closed" }], {}, "codex"),
+  ).toBe(false);
+});
+
 test("a CLI not installed from the npm package is not updated through npm", async () => {
   const npm = fakeNpm("2.5.0", null);
   const adapter = createPaseoSystemUpdates(
@@ -628,7 +713,7 @@ test("a CLI not installed from the npm package is not updated through npm", asyn
     npm,
   );
   expect(await adapter.available("opencode")).toEqual({
-    blocked: expect.stringContaining("not installed from the npm package @opencode/cli"),
+    blocked: expect.stringContaining("installed from the npm package @opencode/cli"),
   });
   expect(npm.lookupLatest).not.toHaveBeenCalled();
 });

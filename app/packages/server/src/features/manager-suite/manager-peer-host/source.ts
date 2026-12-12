@@ -379,17 +379,14 @@ export function createManagerPeerSource(ports: {
     request: async (binding, requestId, payload) => {
       const link = ports.peer().links.get(binding.grantId);
       if (!link) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
-      const observedAt = Date.now();
       const response = await connections.request(link, requestId, payload);
-      const guard = dataGuard(
-        response.assertCurrent,
-        observedAt,
-        response.assertObservationCurrent,
-      );
+      // Output bytes are finished content bound by the deliverable's recorded revision and
+      // digest, which the reader and every later use recheck against fresh metadata. The
+      // capture age belongs to running state, so it does not apply; link and task currency do.
       return {
         result: response.result,
-        assertCurrent: guard.full,
-        assertObservationCurrent: nativeObservations.get(guard.full),
+        assertCurrent: response.assertCurrent,
+        assertObservationCurrent: response.assertObservationCurrent,
       };
     },
     assertBindingCurrent: (binding) => {

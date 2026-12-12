@@ -10,6 +10,28 @@ The idea follows the MIT-licensed [Usage Auto Resume](https://github.com/babo-je
 plugin. No code, text or tests were taken from it; this is Amble's own implementation on
 the existing owners.
 
+## When a limit is hit
+
+Each chat has a policy for a usage limit (`@getpaseo/protocol/limit-policy`):
+
+| Policy             | What happens                                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wait`             | The chat stays on its account and continues when that account's usage resets.                                                                                        |
+| `switch-then-wait` | The chat moves through its switching list; once every account is limited, it continues at the soonest reset. A chat with no switching list waits on its own account. |
+| `switch`           | The chat moves through its switching list and never continues on its own.                                                                                            |
+| `ask`              | The chat stops and says when usage returns; the person decides.                                                                                                      |
+
+The policy comes from the chat's `lyre.limits.policy` label, then the workspace's choice, then the
+label of the Bot that started the chat, then the host default (the `whenUsageRunsOut` setting: a
+`default` and per-`workspaces` choices). With none chosen, a chat with a switching list keeps the
+original behaviour (`switch-then-wait`) and any other chat is not continued. Nothing applies until
+the owner turns Auto Restart on. Request throttling, billing and sign-in failures are left to the
+ordinary retry and switching paths.
+
+A chat that waits on its own account is recorded with the source `same-account`. The reset time
+comes from `features/providers/usage-resets`: the failure's own time, else the live usage window
+the provider last reported for that connection, else the usage registry's cached report.
+
 ## How it works
 
 1. `features/agent-session/agent-account-switch` reaches the end of a list: no routing entry can run, or no
@@ -30,6 +52,23 @@ headers, error body fields, durations such as `118h58m`, and clock or calendar t
 zone. A time without a zone is in the computer's zone, which is also the zone shown. Routing keeps
 the reported reset itself, also for an account whose cooldown the credential pool holds, and
 whether that account can run now is still decided by the cooldown.
+
+## Notifications
+
+Four moments also reach the person outside the chat, through the same push and in-app owners as an
+agent that needs attention. Delivery follows their notification settings, per-workspace mutes and
+whether they are already looking at the chat; nothing here adds a setting or bypasses one.
+
+| Moment                                                        | Sent as                   | Default                  |
+| ------------------------------------------------------------- | ------------------------- | ------------------------ |
+| The chat is waiting, with the time it will continue           | needs attention (`error`) | on                       |
+| The continuation was sent                                     | news (`finished`)         | off, like finished chats |
+| A continuation was not sent because the host stopped mid-send | needs attention           | on                       |
+| Auto Restart stopped after 5 continuations in a row           | needs attention           | on                       |
+
+The wording is fixed by the host. It never carries the chat's title, a message, or an account name.
+Amble has no quiet-hours setting, so none applies. A chat that is not loaded when the host starts
+cannot show the Not sent notification; it still shows Not sent in the Waiting section of Schedules.
 
 ## When it is cancelled
 

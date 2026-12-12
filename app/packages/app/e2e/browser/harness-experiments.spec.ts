@@ -24,7 +24,7 @@ async function enterExperiments(page: Page) {
 
 for (const experienceMode of ["developer", "guided"] as const) {
   for (const width of [1280, 390]) {
-    test(`Experiments has an Add-ons destination and search result (${experienceMode}, ${width}px)`, async ({
+    test(`Experiments has an Extend destination and search result (${experienceMode}, ${width}px)`, async ({
       page,
     }, testInfo) => {
       await page.setViewportSize({ width, height: 900 });
@@ -40,7 +40,7 @@ for (const experienceMode of ["developer", "guided"] as const) {
       await page.getByTestId("settings-scope-computer").click();
       const entry = page.getByTestId("settings-host-section-experiments");
       await expect(entry).toBeVisible();
-      await expect(entry.locator("../..")).toContainText("Add-ons");
+      await expect(entry.locator("../..")).toContainText("Extend");
       await entry.click();
       if (width === 390) {
         await expect(

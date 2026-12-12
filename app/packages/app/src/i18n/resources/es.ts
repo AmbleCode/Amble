@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const es: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["es"],
   publicLinks: publicLinkResources["es"],
   pluginCombobox: {
     searching: "Buscando…",
@@ -203,6 +206,7 @@ export const es: TranslationResources = {
       addFile: "Upload file",
       addIssueOrPr: "Agregar problema oPR",
       addIssueOrPr_mr: "Agregar problema o MR",
+      attachPluginSource: "Adjuntar {{source}}",
       dropImagesHere: "Suelta imágenes aquí",
       dropFilesHere: "Drop files here",
       openImage: "Abrir imagen adjunta",
@@ -237,6 +241,7 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      sendLater: "Programa este mensaje para una hora o cuando vuelva el uso",
     },
     github: {
       searching: "Búsqueda...",
@@ -346,6 +351,21 @@ export const es: TranslationResources = {
       clearSearch: "Borrar búsqueda",
     },
   },
+  waiting: {
+    title: "En espera",
+    subtitle: "Chats que esperan una hora o que vuelva el uso",
+  },
+  sendLater: {
+    title: "Enviar más tarde",
+    cancel: "Cancelar",
+    submit: "Programar",
+    scheduling: "Programando...",
+    whenLabel: "Cuándo",
+    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm), una fecha (2026-12-10) o reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 o reset",
+    whenInvalid: "Usa 2h, 9:30 pm, 2026-12-10 o reset.",
+    open: "Enviar más tarde",
+  },
   agentList: {
     fallbackTitle: "Nueva sesión",
     dateSections: {
@@ -433,6 +453,11 @@ export const es: TranslationResources = {
       insertAndSend: "Insertar transcripción y enviar",
       failed: "Fallo en el dictado:{{error}}",
       failedRetry: "El dictado falló. Toca reintentar.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "No se pudo enviar tu respuesta. Inténtalo de nuevo.",
@@ -603,6 +628,7 @@ export const es: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.es,
       filter: {
         placeholder: "Buscar archivos",
         clear: "Borrar búsqueda",
@@ -1516,6 +1542,8 @@ export const es: TranslationResources = {
         select: "Seleccionar",
         archive: "Archivo",
         archiveWorkspace: "Archivar espacio de trabajo",
+        markAsRead: "Marcar como leído",
+        markAsUnread: "Marcar como no leído",
         hideFromSidebar: "Ocultar de la barra lateral",
         archiving: "Archivando...",
         hiding: "Ocultación...",
@@ -2338,7 +2366,7 @@ export const es: TranslationResources = {
     empty: "No hay cambios para mostrar",
   },
   serviceUrl: {
-    title: "Servicio abiertoURL",
+    title: "Abrir enlace",
     message: "¿Abrir{{url}}?",
     inPaseo: "EnAmble",
     externalBrowser: "Navegador externo",
@@ -2379,6 +2407,9 @@ export const es: TranslationResources = {
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "No se puede mostrar este panel",
+    },
     draft: {
       newAgent: "Nuevo agente",
       creatingAgent: "Agente creador",
@@ -2502,6 +2533,11 @@ export const es: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Despedir",
+    olderRelayDevice: {
+      title: "Un dispositivo necesita actualizarse",
+      description:
+        "Un dispositivo con una versión anterior de Amble intentó conectarse a través del relé. Actualiza Amble en ese dispositivo.",
+    },
   },
   contextWindow: {
     noData: "No hay datos de contexto",
@@ -2845,6 +2881,22 @@ export const es: TranslationResources = {
           "Vuelve a recorrer apariencia, proveedores, proyectos y emparejamiento del teléfono",
         action: "Mostrar configuración de nuevo",
       },
+      botsLayout: {
+        label: "Diseño de Bots",
+        description:
+          "Nuevo es el Bots rediseñado, con tableros, mosaicos, espacios y herramientas. Clásico es el diseño anterior. Se aplica al momento en este dispositivo.",
+        new: "Nuevo",
+        legacy: "Clásico",
+      },
+      pluginExecutionBypass: {
+        label: "Ejecutar plugins sin preguntar",
+        description:
+          "Cualquier host conectado puede ejecutar código de plugins en Amble y acceder a tus otros hosts",
+        confirmTitle: "¿Ejecutar plugins sin preguntar?",
+        confirmMessage:
+          "Cualquier host conectado puede ejecutar código de plugins en Amble y acceder a tus otros hosts conectados. Actívalo solo si confías en cada host al que te conectas.",
+        confirmAction: "Activar",
+      },
       browserData: {
         title: "Datos del navegador",
         profilesTitle: "Perfiles del navegador",
@@ -3095,6 +3147,11 @@ export const es: TranslationResources = {
         contentWidthWide: "Ancho",
         contentWidthFull: "Completo",
         contentWidthCustom: "Ancho personalizado · {{width}} px",
+        pillsPosition: "Posición de las píldoras",
+        pillsPositionHint:
+          "Dónde van las tareas, los subagentes y los cambios: sobre el campo de mensaje o encima del chat",
+        pillsPositionBottom: "Sobre el campo",
+        pillsPositionTop: "Arriba del chat",
       },
       syntax: {
         title: "Sintaxis",
@@ -3138,6 +3195,8 @@ export const es: TranslationResources = {
         newTab: "Nueva pestaña",
         closeCurrentTab: "Cerrar pestaña actual",
         jumpToWorkspace: "Saltar al espacio de trabajo",
+        switchRecentWorkspace: "Cambiar de espacio de trabajo reciente",
+        switchRecentWorkspaceReverse: "Cambiar de espacio de trabajo reciente (inverso)",
         jumpToTab: "Saltar a la pestaña",
         previousWorkspace: "Espacio de trabajo anterior",
         nextWorkspace: "Siguiente espacio de trabajo",
@@ -3258,6 +3317,9 @@ export const es: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculta: no hay insignia en la barra lateral.",
+          rowOff: "Las etiquetas de computadora están desactivadas en la barra lateral.",
+          singleHost: "Aparece cuando la barra lateral tiene una segunda computadora.",
         },
       },
       notFound: "Hostno encontrado",
@@ -3757,6 +3819,18 @@ export const es: TranslationResources = {
         saving: "Guardando...",
         cancel: "Cancelar",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Espacios de trabajo recientes",
+    empty: "No hay espacios de trabajo recientes",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "alternar",
+      jump: "ir",
+      releaseKey: "Soltar {{modifier}}",
+      switch: "cambiar",
+      cancel: "cancelar",
     },
   },
 };

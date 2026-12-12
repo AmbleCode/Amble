@@ -37,6 +37,9 @@ export function ProjectSettingsToggle({ open, toggle }: { open: boolean; toggle(
           accessibilityLabel={label}
           accessibilityState={open ? EXPANDED : COLLAPSED}
           onPress={toggle}
+          numberOfLines={1}
+          style={styles.toggle}
+          textStyle={styles.toggle}
           testID="bot-project-settings-toggle"
         >
           {compact ? undefined : t("Project settings")}
@@ -180,5 +183,6 @@ const styles = StyleSheet.create((theme) => ({
   rowLabel: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
   rowTrailing: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
   rowValue: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  toggle: { flexShrink: 1, minWidth: 0 },
   tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
 }));

@@ -24,7 +24,7 @@ export function BotMentionProvider({
   return <BotMentionContext.Provider value={router}>{children}</BotMentionContext.Provider>;
 }
 
-/** Null outside a Bots workspace, where `@` stays ordinary text. */
+/** The Bots workspace can stage a message in a Bot's new chat. */
 export function useBotMentions(): BotMentionRouter | null {
   return useContext(BotMentionContext);
 }

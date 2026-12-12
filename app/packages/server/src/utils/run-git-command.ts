@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AsyncLocalStorage } from "node:async_hooks";
+import { realpath } from "node:fs/promises";
+import path from "node:path";
 import type { Logger } from "pino";
 import {
   createExternalCommandProcessEnv,
@@ -24,6 +26,7 @@ import {
 import { spawnProcess } from "./spawn.js";
 import { spawnOwnedGitProcess } from "./git-owned-process.js";
 import type { OwnedPipedProcess } from "./project-process.js";
+import { terminateWithTreeKill, type ProcessTerminator } from "./tree-kill.js";
 import {
   GitProcessScheduler,
   type GitProcessPriority,
@@ -69,6 +72,12 @@ export function configureGitRepositoryDiscoveryBoundary(root: string | null): vo
   gitRepositoryDiscoveryBoundary = root;
 }
 
+/** The canonical data root used as that boundary; a relative home sets none. */
+export async function resolveRepositoryDiscoveryBoundary(dataRoot: string): Promise<string | null> {
+  if (!path.isAbsolute(dataRoot)) return null;
+  return realpath(dataRoot).catch(() => path.resolve(dataRoot));
+}
+
 export interface GitCommandOptions {
   cwd: string;
   input?: string | Buffer;
@@ -77,6 +86,8 @@ export interface GitCommandOptions {
   logger?: Pick<Logger, "trace">;
   timeout?: number;
   maxOutputBytes?: number;
+  /** Raise it when a caller reads stderr as data. The default keeps only a diagnostic preview. */
+  maxStderrBytes?: number;
   acceptExitCodes?: number[];
   signal?: AbortSignal;
   /** Fixed read-only callers with hooks/filters disabled may own only their direct process. */
@@ -112,6 +123,7 @@ export type RunGitCommand = (
 export interface GitCommandRunnerOptions {
   /** Overrides the ambient `runWithGitCommandPriority` lane for every command this runner starts. */
   priority?: GitProcessPriority;
+  terminate?: ProcessTerminator;
 }
 
 export function createRunGitCommand(
@@ -119,7 +131,11 @@ export function createRunGitCommand(
   runnerOptions: GitCommandRunnerOptions = {},
 ): RunGitCommand {
   return (args, options) =>
-    executeGitCommand(args, options, decodeUtf8, { provenance, priority: runnerOptions.priority });
+    executeGitCommand(args, options, decodeUtf8, {
+      provenance,
+      priority: runnerOptions.priority,
+      terminate: runnerOptions.terminate,
+    });
 }
 
 export interface GitCommandMetric {
@@ -342,6 +358,7 @@ function decodeUtf8(output: Buffer): string {
 interface GitCommandSubmission {
   provenance?: string;
   priority?: GitProcessPriority;
+  terminate?: ProcessTerminator;
 }
 
 /** Binary stdout preserves cat-file byte framing before text decoding. */
@@ -386,6 +403,7 @@ function executeGitCommand<Output>(
       });
       gitRuntimeMetrics.start(runtimeMetric);
       const { timeout, maxOutputBytes, acceptExitCodes } = gitExecutionLimits(options);
+      const maxStderrBytes = options.maxStderrBytes ?? DEFAULT_STDERR_LIMIT;
       const command = formatGitCommand(args);
       const envOverlay = mergeEnvOverlays(commandEnvironmentOverlay(options), launch.envOverlay);
       const startedAt = Date.now();
@@ -421,6 +439,7 @@ function executeGitCommand<Output>(
       const stdoutChunks: Buffer[] = [];
       const stderrChunks: Buffer[] = [];
       let timer: ReturnType<typeof globalThis.setTimeout> | undefined;
+      let termination: Promise<unknown> | undefined;
 
       const settle = (callback: () => void) => {
         if (settled) return;
@@ -515,6 +534,7 @@ function executeGitCommand<Output>(
             cwd: options.cwd,
             envOverlay,
             shell: false,
+            detached: process.platform !== "win32",
             stdio: [options.input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
           });
         if (spawnedChild.pid !== undefined) spawnGitCommandTrace(commandTrace, spawnedChild.pid);
@@ -536,6 +556,20 @@ function executeGitCommand<Output>(
         return;
       }
 
+      const terminate = () => {
+        // An owned process tree stops itself; the rest are killed as a tree here.
+        return (termination ??= owned
+          ? Promise.resolve(child.kill("SIGKILL"))
+          : (submission.terminate ?? terminateWithTreeKill)(child, {
+              gracefulSignal: "SIGKILL",
+              forceSignal: "SIGKILL",
+              gracefulTimeoutMs: 0,
+              forceTimeoutMs: 5_000,
+              ownsProcessGroup: process.platform !== "win32",
+              processGroupOnly: process.platform !== "win32",
+            }));
+      };
+
       timer = setTimeout(() => {
         timeoutError = new Error(`Git command timed out after ${timeout}ms: ${command}`);
         if (owned)
@@ -550,10 +584,7 @@ function executeGitCommand<Output>(
                 ),
               ),
           );
-        else {
-          child.kill("SIGKILL");
-          settle(() => reject(timeoutError));
-        }
+        else void terminate().finally(() => settle(() => reject(timeoutError)));
         if (processExit) {
           settleTimeoutTrace(processExit.exitCode, processExit.signal);
         }
@@ -567,7 +598,7 @@ function executeGitCommand<Output>(
 
         if (remainingBytes <= 0) {
           truncated = true;
-          child.kill("SIGKILL");
+          void terminate();
           return;
         }
 
@@ -575,7 +606,7 @@ function executeGitCommand<Output>(
           stdoutChunks.push(buffer.subarray(0, remainingBytes));
           stdoutBytes += remainingBytes;
           truncated = true;
-          child.kill("SIGKILL");
+          void terminate();
           return;
         }
 
@@ -584,10 +615,10 @@ function executeGitCommand<Output>(
       });
 
       stderr.on("data", (chunk: Buffer | string) => {
-        if (settled || stderrBytes >= DEFAULT_STDERR_LIMIT) return;
+        if (settled || stderrBytes >= maxStderrBytes) return;
 
         const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-        const remainingBytes = DEFAULT_STDERR_LIMIT - stderrBytes;
+        const remainingBytes = maxStderrBytes - stderrBytes;
 
         if (buffer.length > remainingBytes) {
           stderrChunks.push(buffer.subarray(0, remainingBytes));
@@ -618,7 +649,7 @@ function executeGitCommand<Output>(
           // A command may close stdin when it exits or reaches the output limit.
           if (error.code !== "EPIPE") {
             processError = error;
-            child.kill("SIGKILL");
+            void terminate();
           }
         });
         child.stdin!.end(options.input);
@@ -626,7 +657,9 @@ function executeGitCommand<Output>(
 
       child.on("exit", markProcessExited);
 
-      child.on("close", (exitCode, signal) => {
+      child.on("close", async (exitCode, signal) => {
+        if (timer) clearTimeout(timer);
+        if (termination) await termination;
         markProcessExited(exitCode, signal);
         const result: GitCommandResult<Output> = {
           stdout: decode(Buffer.concat(stdoutChunks)),

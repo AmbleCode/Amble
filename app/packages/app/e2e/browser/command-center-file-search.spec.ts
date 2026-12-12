@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { openSettings } from "../support/helpers/app";
 import {
@@ -304,7 +305,7 @@ test.describe("Compact file search context", () => {
         "aria-expanded",
         "true",
       );
-      await expect(page.getByTestId("sidebar-search")).toBeVisible();
+      await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
     } finally {
       await seeded.cleanup();
     }

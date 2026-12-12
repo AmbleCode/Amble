@@ -1,5 +1,27 @@
 // Ukrainian strings for English keys added after the first Ukrainian pass.
 export const ukCurrent = {
+  composer: {
+    attachments: { attachPluginSource: "Вкласти {{source}}" },
+  },
+  sidebarCallout: {
+    olderRelayDevice: {
+      title: "Потрібно оновити пристрій",
+      description:
+        "Пристрій зі старішою версією Amble спробував підключитися через ретранслятор. Оновіть Amble на цьому пристрої.",
+    },
+  },
+  workspaceSwitcher: {
+    title: "Нещодавні робочі простори",
+    empty: "Немає нещодавніх робочих просторів",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "перебрати",
+      jump: "перейти",
+      releaseKey: "Відпустіть {{modifier}}",
+      switch: "перемкнути",
+      cancel: "скасувати",
+    },
+  },
   sidebar: {
     tooltips: {
       search: "Знаходьте проєкти, чати, налаштування та команди.",
@@ -49,6 +71,10 @@ export const ukCurrent = {
       openProjectSettings: "Відкрити налаштування проєкту",
     },
     workspace: {
+      actions: {
+        markAsRead: "Позначити як прочитане",
+        markAsUnread: "Позначити як непрочитане",
+      },
       toasts: {
         archived: "Робочий простір архівовано",
         undoArchive: "Скасувати",
@@ -57,7 +83,15 @@ export const ukCurrent = {
     },
   },
   settings: {
+    shortcuts: {
+      help: {
+        switchRecentWorkspace: "Перемкнутися на нещодавній робочий простір",
+        switchRecentWorkspaceReverse:
+          "Перемкнутися на нещодавній робочий простір у зворотному порядку",
+      },
+    },
     plugins: {
+      gallery: { actions: { autoUpdate: "Оновлювати автоматично" } },
       title: "Плагіни",
       screens: {
         open: "Відкрити",
@@ -69,6 +103,25 @@ export const ukCurrent = {
       trustedTitle: "Плагіни — це довірений код",
       trustedDescription:
         "Вони працюють на цьому хості та всередині застосунку без ізоляції. Встановлюйте лише код, якому довіряєте.",
+      clientExecution: {
+        promptTitle: "Дозволити плагін у цьому застосунку?",
+        promptDescription:
+          "Цей плагін виконує код без ізоляції всередині Amble і може звертатися до підключених хостів. Дозволяйте лише плагіни, яким довіряєте.",
+        pluginLabel: "Плагін",
+        hostLabel: "Хост",
+        queueProgress: "{{step}} з {{total}}",
+        allow: "Дозволити",
+        decline: "Не дозволяти",
+        blockedBadge: "заблоковано",
+        blockedTitle: "Заблоковано на цьому пристрої",
+        blockedDescription:
+          "Цей плагін працює на хості, але його код у застосунку тут заблоковано.",
+        surfaceBlocked: "Код цього плагіна в застосунку заблоковано на цьому пристрої.",
+        allowAction: "Дозволити на цьому пристрої",
+        blockAction: "Заблокувати на цьому пристрої",
+        allowedToast: "{{name}}: дозволено на цьому пристрої",
+        blockedToast: "{{name}}: заблоковано на цьому пристрої",
+      },
       globalTitle: "Плагіни",
       globalHint:
         "Зупиняє виконання плагінів і розширень на цьому комп’ютері без видалення встановленого стану.",
@@ -161,6 +214,22 @@ export const ukCurrent = {
       network: "Мережа",
     },
     general: {
+      botsLayout: {
+        label: "Макет ботів",
+        description:
+          "«Новий» — перероблені боти з дошками, плитками, просторами та інструментами. «Старий» — попередній макет. Застосовується одразу на цьому пристрої.",
+        new: "Новий",
+        legacy: "Старий",
+      },
+      pluginExecutionBypass: {
+        label: "Запускати плагіни без запиту",
+        description:
+          "Будь-який підключений хост зможе виконувати код плагінів в Amble і звертатися до інших ваших хостів",
+        confirmTitle: "Запускати плагіни без запиту?",
+        confirmMessage:
+          "Будь-який підключений хост зможе виконувати код плагінів всередині Amble і звертатися до інших підключених хостів. Вмикайте це, лише якщо довіряєте кожному хосту, до якого підключаєтеся.",
+        confirmAction: "Увімкнути",
+      },
       setup: {
         label: "Налаштування першого запуску",
         description: "Ще раз пройти вигляд, провайдерів, проєкти та сполучення зі смартфоном",
@@ -471,6 +540,7 @@ export const ukCurrent = {
     },
   },
   panels: {
+    renderError: { title: "Не вдалося відобразити цю панель" },
     file: {
       filePanels: {
         builtin: {

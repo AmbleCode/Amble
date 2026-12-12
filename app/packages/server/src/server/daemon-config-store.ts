@@ -32,6 +32,7 @@ import {
 import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
+import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import {
@@ -61,12 +62,15 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
   hiddenChatUnloadGraceMinutes: 10,
   unloadChatsUnderMemoryPressure: false,
   idleChatUnloadAfterMinutes: 2,
   autoRestart: false,
+  // "When a limit is hit": no default and no workspace choice until the owner makes one.
+  whenUsageRunsOut: {},
 } as const;
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
@@ -399,12 +403,14 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.chatArtifactRetentionDays",
   "daemon.loadOnlyVisibleChats",
   "daemon.autoUnloadHiddenChats",
   "daemon.hiddenChatUnloadGraceMinutes",
   "daemon.unloadChatsUnderMemoryPressure",
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
+  "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
   "daemon.terminalProfiles",
@@ -444,12 +450,14 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
   ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
   ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
   ["daemon.hiddenChatUnloadGraceMinutes", "hiddenChatUnloadGraceMinutes"],
   ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
+  ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
   ["daemon.terminalProfiles", "terminalProfiles"],
@@ -1104,6 +1112,9 @@ export class DaemonConfigStore {
           ? { ...mcpRest, servers: configPatch.mcp.servers }
           : mcpRest;
     }
+    // The patch carries the whole "When a limit is hit" choice, so a removed choice is removed.
+    if (configPatch.whenUsageRunsOut !== undefined)
+      merged.whenUsageRunsOut = configPatch.whenUsageRunsOut;
     merged.providers = withNormalizedProvidersShownModels(merged.providers);
     syncToolsConfigOnMerged(merged, this.current, patch);
     if (speechPatch !== undefined) Object.assign(merged, this.readPatchedSpeech(speechPatch));

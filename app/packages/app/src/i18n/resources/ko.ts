@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ko: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   pluginCombobox: {
     searching: "검색 중…",
@@ -140,11 +143,11 @@ export const ko: TranslationResources = {
       desktop: "에이전트에게 메시지를 보내거나 @files 태그, /commands, /skills를 사용하세요",
       mobile: "메시지, @files, /commands",
       fallback: "메시지...",
-      terminal: "Prompt",
+      terminal: "프롬프트 입력",
     },
     input: {
       accessibilityLabel: "에이전트에게 메시지...",
-      terminalAccessibilityLabel: "Terminal prompt",
+      terminalAccessibilityLabel: "터미널 프롬프트",
       fullscreen: "전체 화면",
       exitFullscreen: "전체 화면 종료",
       focusHint: "{{shortcut}}로 포커스",
@@ -202,6 +205,7 @@ export const ko: TranslationResources = {
       addFile: "파일 업로드",
       addIssueOrPr: "이슈 또는 PR 추가",
       addIssueOrPr_mr: "이슈 또는 MR 추가",
+      attachPluginSource: "{{source}} 첨부",
       dropImagesHere: "여기에 이미지를 끌어다 놓으세요",
       dropFilesHere: "여기에 파일을 끌어다 놓으세요",
       openImage: "이미지 첨부 열기",
@@ -235,6 +239,7 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      sendLater: "이 메시지를 특정 시간이나 사용량 회복 시점에 보내기",
     },
     github: {
       searching: "검색 중...",
@@ -342,6 +347,21 @@ export const ko: TranslationResources = {
       clearSearch: "검색 지우기",
     },
   },
+  waiting: {
+    title: "대기 중",
+    subtitle: "시간이나 사용량 회복을 기다리는 채팅",
+  },
+  sendLater: {
+    title: "나중에 보내기",
+    cancel: "취소",
+    submit: "예약",
+    scheduling: "예약 중...",
+    whenLabel: "언제",
+    whenHint: "지연(2h, 45m), 시각(9:30 pm), 날짜(2026-12-10) 또는 reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 또는 reset",
+    whenInvalid: "2h, 9:30 pm, 2026-12-10 또는 reset을 사용하세요.",
+    open: "나중에 보내기",
+  },
   agentList: {
     fallbackTitle: "새 세션",
     dateSections: {
@@ -429,6 +449,11 @@ export const ko: TranslationResources = {
       insertAndSend: "전사 삽입 후 보내기",
       failed: "받아쓰기 실패: {{error}}",
       failedRetry: "받아쓰기에 실패했습니다. 다시 시도하려면 누르세요.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "응답을 보내지 못했습니다. 다시 시도해 주세요.",
@@ -486,7 +511,7 @@ export const ko: TranslationResources = {
     },
   },
   importSession: {
-    chooseHostTitle: en.importSession.chooseHostTitle,
+    chooseHostTitle: "호스트에서 가져오기",
     title: "세션 가져오기",
     searchPlaceholder: "세션 검색...",
     scope: {
@@ -598,6 +623,7 @@ export const ko: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       filter: {
         placeholder: "파일 검색",
         clear: "검색 지우기",
@@ -846,7 +872,7 @@ export const ko: TranslationResources = {
         closeWithoutSaving: "저장하지 않고 닫기",
         closePaneTitle: "창을 닫으시겠어요?",
         bulkUnsaved:
-          "{{count}} 탭에 저장되지 않은 변경 사항이 있습니다. 종료하면 해당 초안이 삭제됩니다.",
+          "탭 {{count}}개에 저장되지 않은 변경 사항이 있습니다. 탭을 닫으면 해당 초안이 삭제됩니다.",
         closeTerminalTitle: "터미널을 닫을까요?",
         closeTerminalMessage: "이 터미널에서 실행 중인 프로세스가 즉시 중지됩니다.",
         archiveRunningAgentTitle: "실행 중인 에이전트를 보관할까요?",
@@ -1486,6 +1512,8 @@ export const ko: TranslationResources = {
         select: "선택",
         archive: "보관",
         archiveWorkspace: "워크스페이스 보관",
+        markAsRead: "읽음으로 표시",
+        markAsUnread: "읽지 않음으로 표시",
         hideFromSidebar: "사이드바에서 숨기기",
         archiving: "보관하는 중...",
         hiding: "숨기는 중...",
@@ -1548,12 +1576,12 @@ export const ko: TranslationResources = {
         "{{branch}} 브랜치는 {{path}}에 체크아웃되어 있습니다. 기존 워크트리에서 그 워크트리를 선택하거나, 새 브랜치를 만드세요.",
     },
     tooltips: {
-      project: "Choose the project",
-      host: "Choose the host",
-      isolation: "Choose the isolation level",
+      project: "프로젝트 선택",
+      host: "호스트 선택",
+      isolation: "격리 수준 선택",
       startingRef: "시작 위치를 선택하세요",
       worktree: "작업할 워크트리를 선택하세요",
-      launch: "Choose what to launch",
+      launch: "실행할 항목 선택",
     },
     refPicker: {
       startingRef: "시작 ref",
@@ -1587,13 +1615,13 @@ export const ko: TranslationResources = {
       empty: "일치하는 워크트리가 없습니다.",
     },
     launch: {
-      title: "What to launch",
-      chat: "Chat",
-      terminal: "Terminal",
-      manageProfiles: "Manage profiles",
-      submit: "Launch",
-      promptPlaceholder: "Prompt {{name}}",
-      commandPlaceholder: "Run a command, or leave empty for a blank terminal",
+      title: "실행할 항목",
+      chat: "채팅",
+      terminal: "터미널",
+      manageProfiles: "프로필 관리",
+      submit: "실행",
+      promptPlaceholder: "{{name}}에게 프롬프트 입력",
+      commandPlaceholder: "명령을 실행하거나 비워 두어 빈 터미널을 여세요",
     },
   },
   desktop: {
@@ -1608,7 +1636,23 @@ export const ko: TranslationResources = {
       detail: "로컬 데몬을 중지하는 중입니다.",
     },
     daemon: {
-      lifecycle: en.desktop.daemon.lifecycle,
+      lifecycle: {
+        owned: "이 데스크톱 세션에서 시작됨",
+        attached: "기존 데몬에 연결됨",
+        ownedMessage: "이 데몬은 현재 데스크톱 세션에서 시작되었습니다.",
+        attachedMessage: "이 데몬은 현재 데스크톱 세션에서 시작되지 않았습니다.",
+        stopTitle: "로컬 데몬을 중지할까요?",
+        stopMessage:
+          "{{ownership}}\n홈: {{home}}\n슈퍼바이저 PID: {{pid}}\n실행 중인 에이전트 작업이 중단됩니다.",
+        stop: "데몬 중지",
+        stopping: "중지 중…",
+        stopFailed: "데몬을 중지할 수 없습니다",
+        pauseAttached: "자동 데몬 관리를 일시 중지할까요? 연결된 데몬은 계속 실행됩니다.",
+        pause: "관리 일시 중지",
+        workerUpdated: "워커가 {{version}} 버전으로 업데이트됨",
+        supervisorRefresh:
+          "실행 중인 슈퍼바이저는 기존 코드를 유지합니다. 슈퍼바이저를 갱신하려면 런처에서 중지한 후 다시 시작해야 합니다.",
+      },
       title: "데몬",
       status: {
         title: "상태",
@@ -1666,11 +1710,10 @@ export const ko: TranslationResources = {
         upToDate: "앱이 최신 상태입니다.",
         upToDateWithLastChecked: "최신 상태입니다. 마지막 확인: {{time}}.",
         pending: "업데이트가 준비되면 알려드리겠습니다.",
-        pendingWithLastChecked:
-          "업데이트가 준비되면 알려드리겠습니다. {{time}}에서 마지막으로 확인했습니다.",
+        pendingWithLastChecked: "업데이트가 준비되면 알려드리겠습니다. 마지막 확인: {{time}}.",
         pendingWithVersion: "업데이트 발견: {{version}}. 다운로드 중...",
         pendingWithVersionAndLastChecked:
-          "업데이트 발견: {{version}}. 다운로드 중... {{time}}에서 마지막으로 확인했습니다.",
+          "업데이트 발견: {{version}}. 다운로드 중... 마지막 확인: {{time}}.",
         pendingWithVersionProgress: "업데이트 발견: {{version}}. 다운로드 중... {{percent}}%",
         pendingWithVersionProgressAndLastChecked:
           "업데이트 발견: {{version}}. 다운로드 중... {{percent}}% {{time}}에서 마지막으로 확인했습니다.",
@@ -1681,11 +1724,9 @@ export const ko: TranslationResources = {
         downloadAvailableWithLastChecked:
           "사용 가능한 앱 업데이트가 있습니다. {{time}}에서 마지막으로 확인했습니다.",
         availableWithVersion: "업데이트 준비됨: {{version}}",
-        availableWithVersionAndLastChecked:
-          "업데이트 준비됨: {{version}}. {{time}}에서 마지막으로 확인했습니다.",
+        availableWithVersionAndLastChecked: "업데이트 준비됨: {{version}}. 마지막 확인: {{time}}.",
         available: "설치할 앱 업데이트가 준비되었습니다.",
-        availableWithLastChecked:
-          "앱 업데이트를 설치할 준비가 되었습니다. {{time}}에서 마지막으로 확인했습니다.",
+        availableWithLastChecked: "앱 업데이트를 설치할 준비가 되었습니다. 마지막 확인: {{time}}.",
         installed: "앱 업데이트가 설치되었습니다. 재시작이 필요합니다.",
         failed: "앱을 업데이트하지 못했습니다.",
         idle: "업데이트 상태를 아직 확인하지 않았습니다.",
@@ -2294,7 +2335,7 @@ export const ko: TranslationResources = {
     empty: "표시할 변경 사항이 없습니다",
   },
   serviceUrl: {
-    title: "서비스 URL 열기",
+    title: "링크 열기",
     message: "{{url}}을(를) 열까요?",
     inPaseo: "Amble에서",
     externalBrowser: "외부 브라우저",
@@ -2335,6 +2376,9 @@ export const ko: TranslationResources = {
     archiveFinishedRetry: "다시 시도 ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "이 패널을 표시할 수 없습니다",
+    },
     draft: {
       newAgent: "새 에이전트",
       creatingAgent: "에이전트 생성 중",
@@ -2370,7 +2414,7 @@ export const ko: TranslationResources = {
         preview: "미리보기",
         source: "소스",
         fileSize: "파일 크기 {{size}}",
-        lines: "{{count}} 라인",
+        lines: "{{count}}줄",
         editorStatus: "편집기 상태 {{status}}",
         unsavedChanges: "저장되지 않은 변경사항",
         saving: "저장 중...",
@@ -2427,12 +2471,12 @@ export const ko: TranslationResources = {
   toolCallGroup: {
     thought: "생각함",
     editedFiles: {
-      one: "{{count}} 파일을 편집했습니다.",
-      other: "{{count}} 파일을 편집했습니다.",
+      one: "파일 {{count}}개 편집",
+      other: "파일 {{count}}개 편집",
     },
     commands: {
-      one: "{{count}} 명령을 실행했습니다.",
-      other: "{{count}} 명령을 실행했습니다.",
+      one: "명령 {{count}}개 실행",
+      other: "명령 {{count}}개 실행",
     },
     readFiles: {
       one: "파일 {{count}}개 읽음",
@@ -2458,6 +2502,11 @@ export const ko: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "닫기",
+    olderRelayDevice: {
+      title: "기기 업데이트 필요",
+      description:
+        "이전 버전의 Amble을 사용하는 기기가 릴레이를 통해 연결을 시도했습니다. 해당 기기에서 Amble을 업데이트하세요.",
+    },
   },
   contextWindow: {
     noData: "컨텍스트 데이터 없음",
@@ -2622,7 +2671,43 @@ export const ko: TranslationResources = {
       addRoute: "경로 추가",
       activeRoute: "활성",
     },
-    layout: en.settings.layout,
+    layout: {
+      openInSidePane: {
+        title: "열리는 위치",
+        destinations: {
+          main: "메인 패널",
+          side: "사이드 패널",
+          explorer: "탐색기 사이드바",
+        },
+        sources: {
+          explorerFiles: {
+            label: "탐색기 사이드바에서 파일을 클릭할 때",
+            description: "탐색기에서 선택한 파일을 작업 화면 옆에 엽니다",
+          },
+          diffs: {
+            label: "탐색기 사이드바나 채팅에서 변경 사항을 클릭할 때",
+            description: "탐색기와 에이전트 대화의 변경 사항을 작업 화면 옆에 엽니다",
+          },
+          chatFiles: {
+            label: "에이전트 채팅에서 파일을 클릭할 때",
+            description: "파일 링크와 도구 호출 파일을 대화 옆에 엽니다",
+          },
+          diffFiles: {
+            label: "변경 사항에서 파일을 클릭할 때",
+            description: "변경 사항에서 선택한 소스 파일을 그 옆에 엽니다",
+          },
+          subagents: {
+            label: "에이전트 채팅에서 하위 에이전트를 클릭할 때",
+            description: "하위 에이전트를 상위 에이전트 옆에 엽니다",
+          },
+          pullRequests: {
+            label: "탐색기 사이드바에서 PR을 클릭할 때",
+            description: "PR 상세 정보를 '변경 사항' 패널 옆에 엽니다",
+          },
+          serviceUrls: { label: "스크립트의 서비스 URL을 클릭할 때" },
+        },
+      },
+    },
     editor: {
       title: "편집기",
       vimKeybindings: "Vim 키 바인딩",
@@ -2708,7 +2793,18 @@ export const ko: TranslationResources = {
       host: "개요",
       daemon: "데몬",
     },
-    plugins: pluginSettings.ko,
+    plugins: {
+      ...pluginSettings.ko,
+      logs: {
+        action: "로그",
+        title: "로그: {{name}}",
+        loading: "로그 불러오는 중…",
+        refresh: "새로 고침",
+        refreshing: "새로 고치는 중…",
+        errorTitle: "플러그인 로그를 불러올 수 없습니다",
+        empty: "아직 플러그인 출력이 없습니다",
+      },
+    },
     metadataGeneration: {
       title: "메타데이터 생성",
       description:
@@ -2797,6 +2893,22 @@ export const ko: TranslationResources = {
         label: "초기 설정",
         description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
         action: "설정 다시 보기",
+      },
+      botsLayout: {
+        label: "Bot 레이아웃",
+        description:
+          "새 버전은 보드, 타일, 스페이스, 도구를 갖춘 새 디자인의 Bot입니다. 이전 버전은 기존 레이아웃입니다. 이 기기에 바로 적용됩니다.",
+        new: "새 버전",
+        legacy: "이전 버전",
+      },
+      pluginExecutionBypass: {
+        label: "확인 없이 플러그인 실행",
+        description:
+          "연결된 모든 호스트가 Amble 내에서 플러그인 코드를 실행하고 다른 호스트에 접근할 수 있습니다",
+        confirmTitle: "확인 없이 플러그인을 실행할까요?",
+        confirmMessage:
+          "연결된 모든 호스트가 Amble 내에서 플러그인 코드를 실행하고 연결된 다른 호스트에 접근할 수 있습니다. 연결하는 모든 호스트를 신뢰하는 경우에만 켜세요.",
+        confirmAction: "켜기",
       },
       browserData: {
         title: "브라우저 데이터",
@@ -3043,6 +3155,10 @@ export const ko: TranslationResources = {
         contentWidthWide: "넓게",
         contentWidthFull: "전체",
         contentWidthCustom: "사용자 지정 너비 · {{width}} px",
+        pillsPosition: "필 위치",
+        pillsPositionHint: "작업, 하위 에이전트, 변경 사항의 위치: 메시지 입력란 위 또는 채팅 상단",
+        pillsPositionBottom: "입력란 위",
+        pillsPositionTop: "채팅 상단",
       },
       syntax: {
         title: "구문",
@@ -3085,6 +3201,8 @@ export const ko: TranslationResources = {
         newTab: "새 탭",
         closeCurrentTab: "현재 탭 닫기",
         jumpToWorkspace: "워크스페이스로 이동",
+        switchRecentWorkspace: "최근 워크스페이스 전환",
+        switchRecentWorkspaceReverse: "최근 워크스페이스 전환(역순)",
         jumpToTab: "탭으로 이동",
         previousWorkspace: "이전 워크스페이스",
         nextWorkspace: "다음 워크스페이스",
@@ -3205,6 +3323,9 @@ export const ko: TranslationResources = {
         },
         preview: {
           workspaceName: "내-워크스페이스",
+          hidden: "숨김: 사이드바에 배지가 없어요.",
+          rowOff: "사이드바 행의 컴퓨터 라벨이 꺼져 있어요.",
+          singleHost: "사이드바에 두 번째 컴퓨터가 있으면 표시돼요.",
         },
       },
       notFound: "호스트를 찾을 수 없습니다",
@@ -3235,6 +3356,10 @@ export const ko: TranslationResources = {
       },
       skills: {
         ...en.settings.host.skills,
+        docs: "스킬",
+        openDocs: "스킬 문서 열기",
+        unavailable: "오케스트레이션 스킬을 관리하려면 이 호스트에 연결하세요",
+        unsupported: "오케스트레이션 스킬을 관리하려면 이 호스트를 업데이트하세요",
         sectionTitle: "오케스트레이션 스킬",
         title: "오케스트레이션 스킬",
         description: "에이전트에게 Amble 도구 사용법을 알려 줍니다",
@@ -3700,6 +3825,18 @@ export const ko: TranslationResources = {
         saving: "저장하는 중...",
         cancel: "취소",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "최근 워크스페이스",
+    empty: "최근 워크스페이스 없음",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "이동",
+      jump: "바로가기",
+      releaseKey: "{{modifier}} 떼기",
+      switch: "전환",
+      cancel: "취소",
     },
   },
 };

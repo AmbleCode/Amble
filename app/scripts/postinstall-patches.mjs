@@ -28,6 +28,8 @@ const patchedPackages = [
   // Registry cleanup: remove after react-native-unistyles ships
   // https://github.com/jpudysz/react-native-unistyles/pull/1203.
   // Adaptive themes: keep until colorScheme reads no longer consume listener-owned media changes.
+  // Adaptive themes: also keep setAdaptiveThemes(true) from leaving a `:root.<theme>` class that
+  // outranks the OS color scheme rules (#12536, jpudysz/react-native-unistyles#1411).
   // withUnistyles: also keep the uniProps filter until upstream consumes its control prop.
   // Android configuration: backport 3.5.3; remove the two NativePlatform hunks at >= 3.5.3.
   // https://github.com/jpudysz/react-native-unistyles/compare/v3.5.2...v3.5.3
@@ -60,7 +62,8 @@ const patchedPackages = [
   // Backport of https://github.com/software-mansion/react-native-reanimated/pull/10435
   // (Reanimated 4.7.1): skip synchronous Android prop updates for unmounted view tags
   // instead of throwing and printing a full stack trace on the UI thread per tag per event.
-  // Remove when the installed Reanimated is >= 4.7.1.
+  // Remove the Android hunk when the installed Reanimated is >= 4.7.1.
+  // The web hunks take a fresh exit snapshot before moving children into the clone (#11459).
   {
     nodeModulesPath: "node_modules/react-native-reanimated",
     patchPrefix: "react-native-reanimated+",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { realpathSync } from "node:fs";
@@ -9,6 +10,7 @@ import { connectDaemonClient } from "./daemon-client-loader";
 import { getServerId } from "./server-id";
 import { withProjectOwnership } from "./project-ownership";
 import { switchWorkspaceViaSidebar } from "./workspace-ui";
+import { openMobileAgentSidebar } from "./sidebar";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 type WorkspaceSetupDaemonClient = Pick<
@@ -78,11 +80,17 @@ export async function seedProjectForWorkspaceSetup(
 }
 
 export function projectNameFromPath(repoPath: string): string {
-  return repoPath.replace(/\/+$/, "").split("/").findLast(Boolean) ?? repoPath;
+  // The path uses the host's separator, and the sidebar shows only the last segment.
+  const segments = repoPath.split(/[\\/]/).filter(Boolean);
+  return segments.at(-1) ?? repoPath;
 }
 
 export async function openHomeWithProject(page: Page, repoPath: string): Promise<void> {
   await gotoAppShell(page);
+  // A phone starts with the sidebar in a closed drawer. Below 600 points is a phone.
+  if ((page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600) {
+    await openMobileAgentSidebar(page);
+  }
   await expect(
     page
       .locator('[data-testid^="sidebar-project-row-"]')

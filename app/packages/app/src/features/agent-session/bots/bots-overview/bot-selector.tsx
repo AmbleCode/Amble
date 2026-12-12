@@ -4,6 +4,7 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronDown } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import {
   Combobox,
   ComboboxItem,
@@ -47,6 +48,7 @@ export function BotSelector({
   onNewBot?(): void;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const anchorRef = useRef<View>(null);
   const [open, setOpen] = useState(false);
   const toggle = useCallback(() => setOpen((value) => !value), []);
@@ -92,7 +94,13 @@ export function BotSelector({
           {t("No Bots yet")}
         </Text>
         {onNewBot ? (
-          <Button size="sm" variant="outline" onPress={onNewBot} testID="bot-selector-new">
+          <Button
+            size="sm"
+            variant="outline"
+            style={compact ? styles.touch : undefined}
+            onPress={onNewBot}
+            testID="bot-selector-new"
+          >
             {t("New bot")}
           </Button>
         ) : null}
@@ -147,6 +155,7 @@ export function BotSelector({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  touch: { minHeight: 44 },
   anchor: { flexShrink: 1, minWidth: 0 },
   trigger: { maxWidth: 220 },
   tooltip: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },

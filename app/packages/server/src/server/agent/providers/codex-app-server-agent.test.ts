@@ -46,6 +46,7 @@ import {
   normalizeCodexOutputSchema,
   toAgentUsage,
 } from "./codex-app-server-agent.js";
+import { projectTimelineRows } from "../timeline-projection.js";
 import { AgentTimeline, type TimelineEntry } from "../timeline/index.js";
 
 interface CodexClientLike {
@@ -196,6 +197,7 @@ import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
+import { mergeToolCallItems } from "../timeline-projection.js";
 
 isolatePaseoHome();
 
@@ -378,6 +380,208 @@ describe("Codex file-change approvals", () => {
       await expect(appServer.waitForApprovalDecision("file-alpha")).resolves.toEqual({
         decision: "accept",
       });
+      appServer.assertNoErrors();
+    } finally {
+      await session.close();
+    }
+  });
+});
+
+describe("Codex denied command and file-change approvals", () => {
+  type ToolCallRow = Extract<AgentTimelineItem, { type: "tool_call" }>;
+
+  // Folds tool-call updates the way the daemon's timeline does, one row per call id.
+  function toolCallRows(events: AgentStreamEvent[]): ToolCallRow[] {
+    const rows = new Map<string, ToolCallRow>();
+    for (const event of events) {
+      if (event.type !== "timeline" || event.item.type !== "tool_call") continue;
+      const existing = rows.get(event.item.callId);
+      rows.set(event.item.callId, existing ? mergeToolCallItems(existing, event.item) : event.item);
+    }
+    return [...rows.values()];
+  }
+
+  test.each([
+    {
+      kind: "command",
+      itemId: "exec-denied",
+      name: "shell",
+      detail: { type: "shell", command: "rm -rf build" },
+      starts: (appServer: FakeCodexAppServer) =>
+        appServer.startsTerminalCommand({
+          threadId: "thread-1",
+          turnId: "native-A",
+          itemId: "exec-denied",
+          command: "rm -rf build",
+        }),
+      requestsApproval: (appServer: FakeCodexAppServer) =>
+        appServer.requestCommandApproval({
+          itemId: "exec-denied",
+          threadId: "thread-1",
+          turnId: "native-A",
+          command: "rm -rf build",
+          cwd: "/workspace/project",
+          reason: "Remove the build directory",
+        }),
+      declines: (appServer: FakeCodexAppServer) =>
+        appServer.declinesCommand({
+          threadId: "thread-1",
+          turnId: "native-A",
+          itemId: "exec-denied",
+          command: "rm -rf build",
+        }),
+    },
+    {
+      kind: "file change",
+      itemId: "patch-denied",
+      name: "apply_patch",
+      detail: {
+        type: "edit",
+        filePath: "alpha.txt",
+        unifiedDiff: "@@ -1 +1 @@\n-blue\n+green\n",
+      },
+      starts: (appServer: FakeCodexAppServer) =>
+        appServer.startsFileChange({
+          threadId: "thread-1",
+          turnId: "native-A",
+          callId: "patch-denied",
+          path: "/workspace/project/alpha.txt",
+          diff: "@@ -1 +1 @@\n-blue\n+green\n",
+        }),
+      requestsApproval: (appServer: FakeCodexAppServer) =>
+        appServer.requestFileChangeApproval({
+          itemId: "patch-denied",
+          threadId: "thread-1",
+          turnId: "native-A",
+          reason: "Apply the patch",
+        }),
+      declines: (appServer: FakeCodexAppServer) =>
+        appServer.declinesFileChange({
+          threadId: "thread-1",
+          turnId: "native-A",
+          callId: "patch-denied",
+          path: "/workspace/project/alpha.txt",
+          diff: "@@ -1 +1 @@\n-blue\n+green\n",
+        }),
+    },
+  ])(
+    "denying a $kind leaves one failed row",
+    async ({ itemId, name, detail, starts, requestsApproval, declines }) => {
+      const appServer = createFakeCodexAppServer();
+      const { session } = await startPublicSteeringSession(appServer);
+      const events: AgentStreamEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      try {
+        starts(appServer);
+        const permission = waitForNextPermission(session);
+        requestsApproval(appServer);
+        const { request } = await permission;
+
+        await session.respondToPermission(request.id, {
+          behavior: "deny",
+          message: "Denied by user",
+        });
+        await expect(appServer.waitForApprovalDecision(itemId)).resolves.toEqual({
+          decision: "decline",
+        });
+        const turnCompleted = waitForNextEvent(session, "turn_completed");
+        declines(appServer);
+        appServer.completeTurn({ threadId: "thread-1" });
+        await turnCompleted;
+
+        expect(toolCallRows(events)).toEqual([
+          expect.objectContaining({
+            callId: itemId,
+            name,
+            status: "failed",
+            error: { message: "Denied by user" },
+            detail: expect.objectContaining(detail),
+            metadata: expect.objectContaining({ permissionRequestId: request.id, denied: true }),
+          }),
+        ]);
+        appServer.assertNoErrors();
+      } finally {
+        await session.close();
+      }
+    },
+  );
+
+  test("an unsettled denial reason does not carry into the next turn", async () => {
+    const appServer = createFakeCodexAppServer();
+    const { session } = await startPublicSteeringSession(appServer);
+    const command = { threadId: "thread-1", itemId: "exec-1", command: "echo first" };
+    try {
+      const permission = waitForNextPermission(session);
+      appServer.requestCommandApproval({
+        ...command,
+        turnId: "native-A",
+        cwd: "/workspace/project",
+        reason: "Run the first command",
+      });
+      const { request } = await permission;
+      await session.respondToPermission(request.id, {
+        behavior: "deny",
+        message: "Denied in the first turn",
+      });
+      await expect(appServer.waitForApprovalDecision(command.itemId)).resolves.toEqual({
+        decision: "decline",
+      });
+
+      const completed = waitForNextEvent(session, "turn_completed");
+      appServer.completeTurn({ threadId: "thread-1" });
+      await completed;
+
+      await session.startTurn("second");
+      const started = waitForNextEvent(session, "turn_started");
+      appServer.startsTurn({ threadId: "thread-1", turnId: "native-B" });
+      await started;
+
+      const settled = waitForTimelineToolCall(session, command.itemId);
+      appServer.declinesCommand({ ...command, turnId: "native-B", command: "echo second" });
+      await expect(settled).resolves.toMatchObject({
+        item: {
+          callId: command.itemId,
+          status: "failed",
+          error: { message: "Tool call failed" },
+        },
+      });
+      appServer.assertNoErrors();
+    } finally {
+      await session.close();
+    }
+  });
+
+  test("denying a request without a Codex item keeps its row on the permission id", async () => {
+    const appServer = createFakeCodexAppServer();
+    const { session } = await startPublicSteeringSession(appServer);
+    const events: AgentStreamEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    try {
+      const permission = waitForNextPermission(session);
+      appServer.requestMcpElicitation({
+        threadId: "thread-1",
+        turnId: "native-A",
+        serverName: "browser",
+        message: "Allow the browser to open this page?",
+        requestedSchema: { type: "object", properties: {} },
+      });
+      const { request } = await permission;
+
+      await session.respondToPermission(request.id, {
+        behavior: "deny",
+        message: "Denied by user",
+      });
+      await expect(appServer.waitForMcpElicitationDecision()).resolves.toMatchObject({
+        action: "decline",
+      });
+
+      expect(toolCallRows(events)).toEqual([
+        expect.objectContaining({
+          callId: request.id,
+          status: "failed",
+          error: { message: "Denied by user" },
+        }),
+      ]);
       appServer.assertNoErrors();
     } finally {
       await session.close();
@@ -3972,6 +4176,13 @@ describe("Codex app-server provider", () => {
           requires_openai_auth: false,
           wire_api: "responses",
         },
+        "codex-iisb": {
+          name: "Custom Codex",
+          base_url: "https://custom-relay.example.com/v1",
+          env_key: "OPENAI_API_KEY",
+          requires_openai_auth: false,
+          wire_api: "responses",
+        },
       },
     });
   });
@@ -3986,6 +4197,9 @@ describe("Codex app-server provider", () => {
       model_provider: "paseo:codex-custom",
       model_providers: {
         "paseo:codex-custom": expect.objectContaining({
+          base_url: "https://custom-relay.example.com/v1",
+        }),
+        "codex-custom": expect.objectContaining({
           base_url: "https://custom-relay.example.com/v1",
         }),
       },
@@ -5881,6 +6095,41 @@ describe("Codex app-server provider", () => {
     });
   });
 
+  test.each([
+    { exitCode: 1, stderr: "", message: "Command exited with code 1" },
+    { exitCode: null, stderr: "", message: "Command failed" },
+    { exitCode: 1, stderr: "Invocation denied", message: "Invocation denied" },
+  ])("reports exec notification failure: $message", async ({ exitCode, stderr, message }) => {
+    const session = createSession();
+    const events: AgentStreamEvent[] = [];
+    session.subscribe((event) => events.push(event));
+
+    await asInternals(session).handleNotification("codex/event/exec_command_begin", {
+      msg: { type: "exec_command_begin", call_id: "search", command: "rg missing existing.txt" },
+    });
+    await asInternals(session).handleNotification("codex/event/exec_command_end", {
+      msg: {
+        type: "exec_command_end",
+        call_id: "search",
+        command: "rg missing existing.txt",
+        aggregated_output: "diagnostic output",
+        exit_code: exitCode,
+        success: false,
+        stderr,
+      },
+    });
+
+    expect(events.at(-1)).toMatchObject({
+      type: "timeline",
+      item: {
+        callId: "search",
+        status: "failed",
+        error: { message },
+        detail: { type: "shell", command: "rg missing existing.txt", output: "diagnostic output" },
+      },
+    });
+  });
+
   test("routes msg-scoped legacy Codex events to their child thread", async () => {
     const session = createSession();
     const events: AgentStreamEvent[] = [];
@@ -6439,6 +6688,51 @@ describe("Codex app-server provider", () => {
         description: "Validate the child agent result.",
       },
     });
+  });
+
+  test("replays failed command exit codes and invocation errors from Codex history", async () => {
+    const session = createSession();
+    session.client = {
+      request: async () => ({
+        thread: {
+          turns: [
+            {
+              items: [
+                {
+                  type: "commandExecution",
+                  id: "history-exit",
+                  status: "failed",
+                  command: "rg missing existing.txt",
+                  exitCode: 1,
+                },
+                {
+                  type: "commandExecution",
+                  id: "history-invocation",
+                  status: "failed",
+                  command: "pwd",
+                  exitCode: -1,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+    };
+
+    const history: AgentTimelineItem[] = [];
+    for await (const event of session.streamHistory()) {
+      if (event.type === "timeline") history.push(event.item);
+    }
+
+    expect(history).toMatchObject([
+      {
+        callId: "history-exit",
+        status: "failed",
+        error: { message: "Command exited with code 1" },
+        detail: { type: "shell", exitCode: 1 },
+      },
+      { callId: "history-invocation", status: "failed", error: { message: "Tool call failed" } },
+    ]);
   });
 
   test("loads Codex persisted history from the app-server thread", async () => {
@@ -8963,6 +9257,14 @@ describe("Codex app-server provider", () => {
     expect(capturedThreadStartConfig(capturedRequests)).toEqual({
       model_provider: "paseo:direct-key-work",
       model_providers: {
+        // Also under the bare id, so chats saved by earlier versions still resolve.
+        "direct-key-work": {
+          name: "Custom Codex",
+          base_url: "https://api.openai.com/v1",
+          env_key: "OPENAI_API_KEY",
+          requires_openai_auth: false,
+          wire_api: "responses",
+        },
         "paseo:direct-key-work": {
           name: "Custom Codex",
           base_url: "https://api.openai.com/v1",
@@ -10114,6 +10416,112 @@ test("Codex runtime safety queries live terminals and retains unsupported app se
   }
 });
 
+test("lets idle cleanup release a Codex session after the app-server exits", async () => {
+  const appServer = createFakeCodexAppServer();
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => appServer.child,
+  );
+  try {
+    await session.startTurn("hello");
+    await appServer.waitForTurnStart();
+    appServer.completeTurn();
+    await expect.poll(() => session.canStopRuntime()).toBe(true);
+
+    appServer.disconnect();
+    await expect(session.canStopRuntime()).resolves.toBe(true);
+    appServer.assertNoErrors();
+  } finally {
+    await session.close();
+  }
+});
+
+test("retains a disconnected Codex session while it reconnects", async () => {
+  const initialize = deferred<{ userAgent: string }>();
+  const first = createFakeCodexAppServer();
+  const replacement = createFakeCodexAppServer({ initialize: () => initialize.promise });
+  let child = first.child;
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => child,
+  );
+  let reconnect: Promise<void> | undefined;
+  try {
+    await session.startTurn("hello");
+    await first.waitForTurnStart();
+    first.completeTurn();
+    await expect.poll(() => session.canStopRuntime()).toBe(true);
+    first.disconnect();
+    child = replacement.child;
+
+    reconnect = session.connect();
+    await replacement.waitForRequest("initialize");
+    await expect(session.canStopRuntime()).resolves.toBe(false);
+    initialize.resolve({ userAgent: "codex/0.150.0" });
+    await reconnect;
+    await expect(session.canStopRuntime()).resolves.toBe(true);
+    first.assertNoErrors();
+    replacement.assertNoErrors();
+  } finally {
+    initialize.resolve({ userAgent: "codex/0.150.0" });
+    await reconnect?.catch(() => undefined);
+    await session.close();
+  }
+});
+
+test("projects a Codex shell completion after the reply onto its original row", async () => {
+  const appServer = createFakeCodexAppServer();
+  const session = new CodexAppServerAgentSession(
+    createConfig(),
+    null,
+    createTestLogger(),
+    async () => appServer.child,
+  );
+  const events: Extract<AgentStreamEvent, { type: "timeline" }>[] = [];
+  session.subscribe((event) => {
+    if (event.type === "timeline") events.push(event);
+  });
+
+  try {
+    await session.startTurn("Start the command and reply without waiting");
+    await appServer.waitForTurnStart();
+    const threadId = "thread-1";
+    const callId = "background-command";
+    const command = "sleep 40; echo DONE-AFTER-REPLY";
+    const started = waitForTimelineToolCall(session, callId);
+    appServer.startsLegacyCommand({ threadId, callId, command });
+    await expect(started).resolves.toMatchObject({ item: { status: "running" } });
+
+    appServer.says({ threadId, itemId: "reply", text: "Sleep started." });
+    const replied = waitForNextEvent(session, "turn_completed");
+    appServer.completeTurn();
+    await replied;
+
+    const finished = waitForTimelineToolCall(session, callId);
+    appServer.completesSilentLegacyCommand({ threadId, callId, command, cwd: "/workspace" });
+    await expect(finished).resolves.toMatchObject({ item: { status: "completed" } });
+
+    const rows = projectTimelineRows({
+      mode: "projected",
+      rows: events.map((event, index) => ({
+        seq: index + 1,
+        timestamp: "2026-01-01T00:00:00Z",
+        turnId: event.turnId,
+        item: event.item,
+      })),
+    });
+    expect(rows.filter(({ item }) => item.type === "tool_call")).toMatchObject([
+      { item: { callId, status: "completed", detail: { exitCode: 0 } } },
+    ]);
+  } finally {
+    await session.close();
+  }
+});
+
 test("publishes a materialized image before dispatching the following turn completion", async () => {
   const appServer = createFakeCodexAppServer();
   const session = new CodexAppServerAgentSession(
@@ -10258,5 +10666,30 @@ describe("legacy empty additions", () => {
       "diff --git a/empty.txt b/empty.txt\n--- /dev/null\n+++ b/empty.txt",
     );
     expect(item.detail.unifiedDiff).toContain("diff --git a/second.txt b/second.txt");
+  });
+});
+
+test("a failed turn carries the structured usage limit from its error", async () => {
+  const session = createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await asInternals(session).handleNotification("turn/started", {
+    turn: { id: "turn-limit" },
+  });
+  await asInternals(session).handleNotification("turn/completed", {
+    turn: {
+      id: "turn-limit",
+      status: "failed",
+      error: {
+        type: "usage_limit_reached",
+        window: "five_hour",
+        resets_in_seconds: 3600,
+      },
+    },
+  });
+
+  expect(events.find((event) => event.type === "turn_failed")).toMatchObject({
+    limit: { kind: "usage", source: "codex", window: "five_hour" },
   });
 });

@@ -38,6 +38,11 @@ export interface ProjectBoardProps {
   openProject?(spaceId: string): void;
   /** Opens the project's shared room (bots and Space) when it has a Space. */
   openProjectRoom?(projectId: string): void;
+  /**
+   * `selectSpace` shows the Space over these settings, so they stay open under it. Without it the
+   * Space is somewhere else and the settings close on the way there.
+   */
+  spaceOpensOver?: boolean;
   /** Open this project's settings once (a project just created from the sidebar). */
   settingsRequest?: string | null;
   settingsRequestHandled?(): void;
@@ -578,7 +583,7 @@ export function BotsProjectSettings(
     afterOrgChart?: ReactNode;
   },
 ) {
-  const { data, actions, active, project, selectSpace, close } = props;
+  const { data, actions, active, project, selectSpace, close, spaceOpensOver } = props;
   const { t } = useTranslation();
   const size = useIsCompactFormFactor() ? "md" : "sm";
   const latest = useRef({ active, data, mounted: false });
@@ -632,10 +637,11 @@ export function BotsProjectSettings(
   );
   const openSpace = useCallback(() => {
     if (active && space) {
-      close();
+      // The room draws the Space's modal from the pane holding these settings.
+      if (!spaceOpensOver) close();
       selectSpace(space.id);
     }
-  }, [active, space, selectSpace, close]);
+  }, [active, space, selectSpace, close, spaceOpensOver]);
   const remove = useCallback(async () => {
     if (!active || removePending.current) return;
     removePending.current = true;

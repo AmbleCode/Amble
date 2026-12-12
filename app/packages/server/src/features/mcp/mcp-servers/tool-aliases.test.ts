@@ -90,3 +90,18 @@ describe("legacy MCP rule compatibility", () => {
     expect(JSON.stringify(config)).toBe(before);
   });
 });
+
+describe("server names that contain an underscore", () => {
+  test("only the exact legacy server token is renamed", () => {
+    const rules = [
+      "mcp__claude_ai_Gmail__send_message",
+      "mcp__paseo_remote__create_agent",
+      "mcp__lyre_tools__read",
+    ];
+    expect(expandLegacyAmbleToolRules(rules)).toEqual(rules);
+    expect(expandLegacyAmbleToolRules(["mcp__paseo__create_agent"])).toEqual([
+      "mcp__paseo__create_agent",
+      "mcp__amble__create_agent",
+    ]);
+  });
+});

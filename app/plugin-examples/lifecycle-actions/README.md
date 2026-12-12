@@ -14,9 +14,9 @@ This is a demonstration plugin: installing it enables all these behaviors on its
 alongside `lifecycle-logger` on a test daemon with plugins enabled:
 
 ```bash
-paseo plugin install /absolute/path/to/plugin-examples/lifecycle-actions
-paseo plugin install /absolute/path/to/plugin-examples/lifecycle-logger
-paseo plugin logs lifecycle-logger
+amble plugin install /absolute/path/to/plugin-examples/lifecycle-actions
+amble plugin install /absolute/path/to/plugin-examples/lifecycle-logger
+amble plugin logs lifecycle-logger
 ```
 
 Outside the Amble repository, `server/inspect.ts` needs `@getpaseo/protocol` installed for its
@@ -35,4 +35,4 @@ Claude agent.
 See [agent configuration](../agent-configuration) for a focused example that injects MCP servers and
 changes Codex sandbox and approval options while preserving other settings.
 
-See the [lifecycle reference](../../public-docs/plugins/reference.md#lifecycle-hooks) for the API.
+See the lifecycle reference for the API.

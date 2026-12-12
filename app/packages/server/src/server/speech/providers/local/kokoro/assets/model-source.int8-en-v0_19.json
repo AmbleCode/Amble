@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "modelId": "kokoro-int8-en-v0_19",
+  "qualification": "qualified",
+  "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-en-v0_19.tar.bz2",
+  "archiveSha256": "c9f0dd393615805b0bab050c340834d5e684e732aec91c0e860cd30e982c08bd",
+  "files": [
+    {
+      "name": "model.int8.onnx",
+      "sha256": "e0530c5031c03c5dc957edfc6d72582c2246e9b4566643ff67eeb03610c11641",
+      "bytes": 134186977
+    },
+    {
+      "name": "voices.bin",
+      "sha256": "a372c67b056ef0b695c375d39b99630d23fb07ad4c8d87aa32a19a62fca523ad",
+      "bytes": 5755904
+    },
+    {
+      "name": "tokens.txt",
+      "sha256": "4f31c71282d14af4e926cd12462078fe9d20d00c589e63fe2750a8f56d6d7f7b",
+      "bytes": 1078
+    },
+    {
+      "name": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  ],
+  "limitation": "Canonical archive and four selected members verified by SHA-256 on 2026-12-10 (voices.bin, tokens.txt and the Apache-2.0 LICENSE match kokoro-en-v0_19). Optional, not the default. Synthesis was exercised on Windows x64 only; no listening comparison against the fp32 model has been recorded."
+}

@@ -309,6 +309,11 @@ export const ukIntakeGaps = {
         contentWidthWide: "Широка",
         contentWidthFull: "Повна",
         contentWidthCustom: "Власна ширина · {{width}} пікс.",
+        pillsPosition: "Розташування плашок",
+        pillsPositionHint:
+          "Де показувати завдання, субагентів і зміни: над полем вводу чи вгорі чату",
+        pillsPositionBottom: "Над полем вводу",
+        pillsPositionTop: "Угорі чату",
       },
     },
     shortcuts: {

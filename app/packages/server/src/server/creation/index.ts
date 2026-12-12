@@ -11,6 +11,7 @@ import {
   type WorkspaceDescriptorPayload,
 } from "@getpaseo/protocol/messages";
 import { writeFileAtomic } from "../atomic-file.js";
+import { toWireError } from "../wire-error.js";
 import { generateWorkspaceId } from "../workspace-registry-model.js";
 
 type Observer = (snapshot: CreationSnapshot) => void;
@@ -26,6 +27,11 @@ interface CreationRequest {
   hasAgent: boolean;
   hasPrompt: boolean;
   exists: (kind: "workspace" | "agent", id: string) => Promise<boolean>;
+  /**
+   * The provision finds or creates a place the host picked, so running it again cannot make a
+   * second workspace. Its failure needs no reconciling.
+   */
+  repeatableProvision?: boolean;
   provision?: (
     workspaceId: string,
   ) => Promise<{ workspace: WorkspaceDescriptorPayload; setupSkippedReason?: string }>;
@@ -70,9 +76,15 @@ export class CreationService {
       const fingerprint = digest(input.request);
       let record = await this.read(identity);
       if (!record) record = await this.readLegacyAgent(input, fingerprint);
+      const running = this.active.get(identity);
+      let revision = 0;
+      // Nothing was made, so the same key may start over, also with an edited message.
+      if (record && !running && abandonedRepeatableProvision(record, input)) {
+        revision = record.snapshot.revision + 1;
+        record = null;
+      }
       if (record && record.fingerprint !== fingerprint)
         throw new Error(`${input.kind}_request_key_conflict`);
-      const running = this.active.get(identity);
       if (running && record) return { completion: running, snapshot: record.snapshot };
       if (record?.snapshot.phase === "completed") await this.validateCompleted(record.snapshot);
       if (record?.snapshot.phase === "completed" || record?.snapshot.outcomeUnknown) {
@@ -89,6 +101,7 @@ export class CreationService {
       }
       if (!record) {
         record = initialRecord(input, fingerprint);
+        record.snapshot.revision = revision;
         // Persist identity before claiming resources. A failed admission can only retry these IDs.
         await this.write(identity, record);
       }
@@ -219,21 +232,17 @@ export class CreationService {
       const stage = record.inFlight ?? "agent";
       const resourceId =
         stage === "workspace" ? record.snapshot.workspaceId : record.snapshot.agentId;
-      const code =
-        error instanceof Error && "code" in error && typeof error.code === "string"
-          ? error.code
-          : undefined;
-      const rejectedBeforeProvision = code === "directory_not_found" || code === "source_required";
+      const { code, message } = toWireError(error);
       const unknown =
         stage === "prompt" ||
-        (stage === "workspace" && !rejectedBeforeProvision) ||
+        (stage === "workspace" && !mayProvisionAgain(code, input)) ||
         (resourceId !== null && (await input.exists(stage, resourceId)));
       // A failed provider startup with no registered resource can retry under the same ID.
       // A partially provisioned resource or an attempted prompt needs reconciliation.
       if (!unknown) record.inFlight = null;
       await this.publish(identity, record, {
         phase: "failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: message,
         errorCode: code,
         failedStage: stage,
         outcomeUnknown: unknown,
@@ -365,6 +374,16 @@ export class CreationService {
     });
     return result;
   }
+}
+/** Refused before anything was made, or a find-or-create that is safe to run twice. */
+function mayProvisionAgain(code: string | undefined, input: CreationInput): boolean {
+  if (input.repeatableProvision) return true;
+  return code === "directory_not_found" || code === "source_required";
+}
+function abandonedRepeatableProvision(record: Record, input: CreationInput): boolean {
+  const { workspace, agent, phase } = record.snapshot;
+  if (!input.repeatableProvision || workspace || agent) return false;
+  return record.inFlight === "workspace" || phase === "failed";
 }
 function initialRecord(input: CreationInput, fingerprint: string): Record {
   return {

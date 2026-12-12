@@ -2,6 +2,7 @@ import { realpath } from "node:fs/promises";
 import { isAbsolute, relative, sep } from "node:path";
 import type { CodeIntelligenceAccess } from "./contracts.js";
 import type { SourceReadPolicy } from "../../../server/file-explorer/workspace-search.js";
+import { isOwnerPrincipal } from "../../pairing/owner-connection-authority/index.js";
 
 interface AgentIdentity {
   cwd: string;
@@ -17,6 +18,7 @@ interface WorkspaceIdentity {
   cwd: string;
   projectId: string;
   archivedAt?: string | null;
+  untrustedSource?: unknown;
 }
 interface ProjectIdentity {
   rootPath: string;
@@ -62,6 +64,24 @@ function identityOf(agent: AgentIdentity | null | undefined) {
     : null;
 }
 
+// The fields the registry treats as placement. Names, branches and refresh times change while a
+// run starts and say nothing about who may read the folder.
+function workspacePlacement(workspace: WorkspaceIdentity | null) {
+  return (
+    workspace &&
+    JSON.stringify([
+      workspace.projectId,
+      workspace.cwd,
+      workspace.archivedAt,
+      workspace.untrustedSource,
+    ])
+  );
+}
+
+function projectPlacement(project: ProjectIdentity | null) {
+  return project && JSON.stringify([project.rootPath, project.archivedAt]);
+}
+
 function principalAllows(
   agent: AgentIdentity,
   projectId: string,
@@ -76,6 +96,15 @@ function principalAllows(
     principal.permissions.includes("hub.execute") &&
     (!principal.developer || principal.developer.projectIds.includes(projectId))
   );
+}
+
+function heldByOwner(agent: AgentIdentity, deps: CodeIntelligenceAuthorityDependencies): boolean {
+  if (agent.owner?.kind !== "device") return false;
+  try {
+    return isOwnerPrincipal(deps.requirePrincipal(agent.owner.principalId));
+  } catch {
+    return false;
+  }
 }
 
 /** Retained MCP caller identity, never a tool argument. No remote inference tools. */
@@ -93,8 +122,8 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     const projectId = initialWorkspace.projectId;
     const initialProject = await deps.getProject(projectId);
     if (!initialProject || initialProject.archivedAt) return null;
-    const workspaceIdentity = JSON.stringify(initialWorkspace);
-    const projectIdentity = JSON.stringify(initialProject);
+    const workspaceIdentity = workspacePlacement(initialWorkspace);
+    const projectIdentity = projectPlacement(initialProject);
     let root: string;
     let workspaceRoot: string;
     try {
@@ -105,6 +134,10 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
     }
     const within = relative(workspaceRoot, root);
     if (within === ".." || within.startsWith(`..${sep}`) || isAbsolute(within)) return null;
+    const sourcePolicy =
+      initial.owner?.kind === "device"
+        ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
+        : null;
     const authorize = async (): Promise<boolean> => {
       try {
         if (
@@ -115,8 +148,8 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         const workspace = await deps.getWorkspace(workspaceId);
         const project = await deps.getProject(projectId);
         if (
-          JSON.stringify(workspace) !== workspaceIdentity ||
-          JSON.stringify(project) !== projectIdentity
+          workspacePlacement(workspace) !== workspaceIdentity ||
+          projectPlacement(project) !== projectIdentity
         )
           return false;
         if (
@@ -127,23 +160,24 @@ export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAutho
         // Metadata and actor are re-resolved after filesystem awaits; principal is
         // checked last so a mid-read revocation cannot authorize outgoing data.
         if (
-          JSON.stringify(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
-          JSON.stringify(await deps.getProject(projectId)) !== projectIdentity ||
+          workspacePlacement(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
+          projectPlacement(await deps.getProject(projectId)) !== projectIdentity ||
           identityOf(deps.getAgent(callerAgentId)) !== identity ||
           deps.getAgent(callerAgentId)?.session !== session
         )
           return false;
         const current = deps.getAgent(callerAgentId);
-        return usableActor(current, deps) && principalAllows(current, projectId, deps);
+        return (
+          usableActor(current, deps) &&
+          principalAllows(current, projectId, deps) &&
+          // Without a source policy, only an Owner may read.
+          (!!sourcePolicy || !current.owner || heldByOwner(current, deps))
+        );
       } catch {
         return false;
       }
     };
-    const sourcePolicy =
-      initial.owner?.kind === "device"
-        ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
-        : null;
-    if (initial.owner && !sourcePolicy) return null;
+    if (initial.owner && !sourcePolicy && !heldByOwner(initial, deps)) return null;
     const authorizePath = async (relativePath: string) => {
       if (!(await authorize())) return false;
       if (sourcePolicy) {

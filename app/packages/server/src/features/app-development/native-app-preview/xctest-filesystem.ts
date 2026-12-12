@@ -5,9 +5,10 @@ import path from "node:path";
 import { readBoundedExplorerFile } from "../../../server/file-explorer/service.js";
 import type { XCTestCaptureFilesystem } from "./xctest-capture.js";
 import type { XCTestIpcFilesystem } from "./xctest-input.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 const MAX_BYTES = 16 * 1024;
-const MAX_FRAME_BYTES = 4 * 1024 * 1024;
+const MAX_FRAME_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const NAME = /^(?:request|response|ready|capture-request|capture-response)\.json$/u;
 const WRITABLE = new Set(["request.json", "capture-request.json"]);
 const FRAME = "frame.png";

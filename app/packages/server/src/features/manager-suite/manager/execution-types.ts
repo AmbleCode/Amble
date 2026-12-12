@@ -138,13 +138,16 @@ export interface ManagerExecutionPorts {
     review: ManagerReview,
     authority: ManagerAuthority,
   ): Promise<void>;
-  /** Final synchronous canonical/output/source/native fence after every awaited read. */
+  /**
+   * Final canonical/output/source/native fence after every awaited read. It reads the committed
+   * reviewer timeline, so callers must await it and treat a rejection as refusing completion.
+   */
   assertOutcomeCurrent(
     task: ManagerTask,
     deliverables: ManagerDeliverable[],
     review: ManagerReview,
     authority: ManagerAuthority,
-  ): void;
+  ): Promise<void>;
   getActualLimits?(
     proposal: ManagerProposal,
     authority: ManagerAuthority,

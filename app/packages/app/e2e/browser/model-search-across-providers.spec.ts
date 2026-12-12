@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect, type Page } from "../support/fixtures";
@@ -273,6 +274,9 @@ test.describe("Cross-provider model search", () => {
 
       await test.step("typing filters results while arrow keys select across search matches", async () => {
         await openModelPicker(page);
+        // The picker reopens on the selected model's provider, where search stays within that
+        // provider. Back reaches the cross-provider search.
+        await viewport.getByRole("button", { name: "Back", exact: true }).click();
         await searchAllModels(page, "ten second stream");
         const studioFast = viewport.getByTestId(`model-row-${STUDIO.id}-studio-fast`);
         const mockFast = viewport.getByTestId("model-row-mock-ten-second-stream");
@@ -295,7 +299,8 @@ test.describe("Cross-provider model search", () => {
         await clickModelRowWhileProviderOpens(page, {
           provider: "mock",
           modelLabel: "One minute stream",
-          otherProvider: STUDIO.id,
+          // Choosing its model saved Mock Studio as a Claude connection, listed under Claude.
+          otherProvider: "direct-key-source:connections:claude",
         });
         await expect(viewport).toHaveCount(0);
         await expect(trigger).toContainText("One minute stream");
@@ -405,7 +410,8 @@ test.describe("Cross-provider model search", () => {
         await blurComposerInput(page);
         await openModelPicker(page);
         const viewport = page.getByTestId("combobox-desktop-container");
-        await viewport.getByTestId(`model-provider-${STUDIO.id}`).click();
+        // New Workspace keeps the last choice, so the picker opens on that provider's models.
+        await expect(viewport.getByTestId(`model-row-${STUDIO.id}-studio-deep`)).toBeVisible();
         await viewport.getByTestId(`model-row-${STUDIO.id}-studio-fast`).click();
         await expect(viewport).toHaveCount(0);
         await expectComposerFocused(page);
@@ -437,9 +443,9 @@ test.describe("Cross-provider model search", () => {
       await expect(page.getByTestId("combobox-desktop-container")).toHaveCount(0);
 
       await test.step("desktop opens directly at the selected row without flashing scrollTop 0", async () => {
-        await startScrollSampling(page, "model-picker-model-list");
+        await startScrollSampling(page, "compact-model-list");
         await page.getByTestId("combined-model-selector").filter({ visible: true }).first().click();
-        const samples = await readScrollSamples(page, "model-picker-model-list");
+        const samples = await readScrollSamples(page, "compact-model-list");
         expect(samples[0]).toBeGreaterThan(0);
         await expect(
           page

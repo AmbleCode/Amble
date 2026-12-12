@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -28,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the fr catalog, kept apart from the base resource
 export const frLocalePorted = {
@@ -53,6 +56,7 @@ export const frLocalePorted = {
   botImport: botsHermesResources["fr"].import,
   scheduleRunOn: scheduleRunOnResources["fr"],
   botsActions: botsActionsResources["fr"],
+  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   agUiSettings: agUiSettingsResources["fr"],
   eventTriggers: eventTriggersResources["fr"],
@@ -61,6 +65,7 @@ export const frLocalePorted = {
   botsLearning: botsLearningResources["fr"],
   botsTeach: botsTeachResources["fr"],
   agentBrowserPreview: agentBrowserPreviewResources["fr"],
+  browserAgentAccess: browserAgentAccessResources["fr"],
   botsKnowledge: botsKnowledgeResources["fr"],
   botsSettings: botsSettingsResources["fr"],
   helpCenter: {
@@ -497,7 +502,7 @@ export const frLocalePorted = {
         title: "Publish an app or create a local build",
         text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
         steps: [
-          "Open Publish in the workspace toolbar, or More > Publish on compact layouts. Simplified and Full offer the same destinations supported by the host.",
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. Simplified and Full offer the same destinations supported by the host.",
           "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
           "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. Saved drafts and destination configuration remain with that workflow.",
           "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",
@@ -1578,21 +1583,9 @@ export const frLocalePorted = {
     historyFilters: {
       archived: "Discussions archivées",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Ajouter toutes les discussions {{provider}}",
+      hint: "Ajoute toutes les discussions {{provider}} enregistrées sur cet ordinateur, avec leur dossier de projet. Rien n’est envoyé.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1616,6 +1609,12 @@ export const frLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "Terminé",
@@ -1660,6 +1659,7 @@ export const frLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.fr,
       context: {
         modified: "Modifié",
       },
@@ -2877,7 +2877,7 @@ export const frLocalePorted = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
   },
   downloads: {
@@ -2916,6 +2916,7 @@ export const frLocalePorted = {
           apple: "Document Apple",
           spreadsheet: "Feuille de calcul",
           ebook: "Livre numérique",
+          archive: "Archive",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",
@@ -3467,7 +3468,6 @@ export const frLocalePorted = {
           teal: "Sarcelle",
           plum: "Prune",
           rose: "Rose",
-          amber: "Ambre",
         },
       },
       composerIndicator: {
@@ -4016,8 +4016,6 @@ export const frLocalePorted = {
         otherConnections: "Autres connexions CLI",
         otherConnectionsHint:
           "Les terminaux Amble ouverts et les sessions d’IA déjà prises en charge restent disponibles ici.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "Tous les profils de terminal",
         browseTools: "CLI du projet",
         offline: "Cet ordinateur est hors ligne.",

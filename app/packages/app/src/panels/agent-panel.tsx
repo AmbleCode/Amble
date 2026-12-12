@@ -61,7 +61,8 @@ import {
 import type { WorkspaceComposerAttachment } from "@/attachments/types";
 import { useWorkspaceAttachmentScopeKey } from "@/attachments/workspace-attachments-store";
 import { COMPACT_CONTENT_WIDTH, useIsCompactFormFactor } from "@/constants/layout";
-import { isNative, isWeb } from "@/constants/platform";
+import { isWeb } from "@/constants/platform";
+import { hasSoftwareKeyboard } from "@/keyboard";
 import { useAgentAttentionClear } from "@/hooks/use-agent-attention-clear";
 import { useAgentInputDraft, type AgentInputDraft } from "@/composer/draft/input-draft";
 import {
@@ -103,6 +104,7 @@ import {
 } from "@/screens/agent/agent-ready-screen-bottom-anchor";
 import { WorkspaceDraftComposer } from "@/composer/draft/workspace-tab";
 import { type DraftConversation, useDraftTimeline } from "@/composer/draft/timeline";
+import { arrangePillsAroundList } from "@/composer/pills-around-list";
 import { AgentTracks } from "@/panels/agent-tracks";
 import { OverlayDismissalScope } from "@/components/ui/overlay-dismissal";
 import { ParentAgentCallout, useParentAgentId } from "@/subagents/parent";
@@ -1294,6 +1296,36 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     onAttentionInputFocus();
     return false;
   }, [onAttentionInputFocus]);
+  const pillsPosition = useSettings((settings) => settings.composerPillsPosition);
+  const agentTracks =
+    hasActiveComposer && !draft ? (
+      <AgentTracks
+        serverId={serverId}
+        workspaceId={workspaceId}
+        agentId={agentId}
+        parentAgentId={parentPillAgentId}
+        placement={pillsPosition}
+      />
+    ) : null;
+  const streamSection = (
+    <RenderProfile id={`AgentStreamSection:${agentId}`}>
+      <AgentStreamSection
+        streamViewRef={streamViewRef}
+        serverId={serverId}
+        agentId={agentId}
+        agent={effectiveAgent}
+        draft={draft}
+        routeBottomAnchorRequest={routeBottomAnchorRequest}
+        hasAppliedAuthoritativeHistory={hasAppliedAuthoritativeHistory}
+        isInitialHistoryLoading={isInitialHistoryLoading}
+        revealInitialHistory={hasCachedHistory || showHistorySyncError}
+        onInitialHistoryVisibilityChange={handleInitialHistoryVisibilityChange}
+        hasActiveComposer={hasActiveComposer}
+        toast={toastApi}
+        onOpenWorkspaceFile={onOpenWorkspaceFile}
+      />
+    </RenderProfile>
+  );
   const streamContent = (
     <View
       style={animatedStaticStyles.content}
@@ -1303,31 +1335,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       <ContextHandoffNotice serverId={serverId} agentId={agentId} />
       {draft ? null : <ConversationAgentGoal serverId={serverId} agentId={agentId} />}
       {showsComposer ? null : <SheetAgentFacts serverId={serverId} agentId={agentId} />}
-      <RenderProfile id={`AgentStreamSection:${agentId}`}>
-        <AgentStreamSection
-          streamViewRef={streamViewRef}
-          serverId={serverId}
-          agentId={agentId}
-          agent={effectiveAgent}
-          draft={draft}
-          routeBottomAnchorRequest={routeBottomAnchorRequest}
-          hasAppliedAuthoritativeHistory={hasAppliedAuthoritativeHistory}
-          isInitialHistoryLoading={isInitialHistoryLoading}
-          revealInitialHistory={hasCachedHistory || showHistorySyncError}
-          onInitialHistoryVisibilityChange={handleInitialHistoryVisibilityChange}
-          hasActiveComposer={hasActiveComposer}
-          toast={toastApi}
-          onOpenWorkspaceFile={onOpenWorkspaceFile}
-        />
-      </RenderProfile>
-      {hasActiveComposer && !draft ? (
-        <AgentTracks
-          serverId={serverId}
-          workspaceId={workspaceId}
-          agentId={agentId}
-          parentAgentId={parentPillAgentId}
-        />
-      ) : null}
+      {arrangePillsAroundList(pillsPosition, agentTracks, streamSection)}
     </View>
   );
 
@@ -1574,12 +1582,14 @@ const AgentStreamSection = memo(function AgentStreamSection({
   const isCompactFormFactor = useIsCompactFormFactor();
   // The track bar's space is reserved whenever the bar is mounted, pills or not: pills come and go
   // every turn, and the transcript must not jump with them.
-  const bottomOverlayTailClearance = hasActiveComposer
-    ? resolveComposerTrackTailClearance(isCompactFormFactor)
-    : 0;
-  const bottomOverlayControlClearance = hasActiveComposer
-    ? resolveComposerTrackControlClearance(isCompactFormFactor)
-    : 0;
+  // Pills on top of the list sit in the layout, so nothing floats over the transcript's tail.
+  const pillsAtBottom = useSettings((settings) => settings.composerPillsPosition === "bottom");
+  const bottomOverlayTailClearance =
+    hasActiveComposer && pillsAtBottom ? resolveComposerTrackTailClearance(isCompactFormFactor) : 0;
+  const bottomOverlayControlClearance =
+    hasActiveComposer && pillsAtBottom
+      ? resolveComposerTrackControlClearance(isCompactFormFactor)
+      : 0;
   const streamItemsRaw = useAgentStreamTail(serverId, agentId);
   const pendingMessageSubmissions = useSessionStore(
     useShallow((state) =>
@@ -1884,7 +1894,7 @@ function ActiveAgentComposer({
         agentId={agentId}
         serverId={serverId}
         workspaceId={workspaceId}
-        blurOnSubmit={isNative}
+        blurOnSubmit={hasSoftwareKeyboard}
         isPaneFocused={isPaneFocused}
         textSource={agentInputDraft.textSource}
         onChangeText={agentInputDraft.editText}

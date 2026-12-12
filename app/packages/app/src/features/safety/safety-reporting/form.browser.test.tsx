@@ -9,7 +9,6 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { ReportTransport } from "./controller";
 import { SafetyReportForm } from "./form";
-import { SafetyReportingSection } from "./section";
 import { SafetyReportButton } from "./report-button";
 import { fixturePolicy, fixtureReceipt } from "./fixtures.test-support";
 const receiver = vi.hoisted(() => ({ request: vi.fn() }));
@@ -237,7 +236,6 @@ test.each([320, 1024])(
           root.render(
             <>
               <div>About Amble</div>
-              <SafetyReportingSection />
               <SafetyReportButton getContent={getContent} />
               <SafetyReportForm scope="application" createTransport={createTransport} />
               <div>Support</div>

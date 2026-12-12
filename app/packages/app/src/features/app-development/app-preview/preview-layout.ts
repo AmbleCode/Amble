@@ -22,6 +22,13 @@ export function detectPreviewLayout(shape: PreviewProjectShape): PreviewLayout {
   return "script";
 }
 
+/** True when the project root holds an Xcode or Gradle app project. */
+export function hasNativeProjectEntries(names: readonly string[]): boolean {
+  return names.some((name) =>
+    /\.(?:xcodeproj|xcworkspace)$|^settings\.gradle(?:\.kts)?$/u.test(name),
+  );
+}
+
 /**
  * True when the manifest declares Expo or React Native. Only declared dependencies
  * count: nothing here executes or evaluates the project, and an app.config.js is

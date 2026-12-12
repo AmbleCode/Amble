@@ -42,9 +42,6 @@ import { useShownModelsEditor, type ShownModelsEditor } from "./use-shown-models
 
 const ThemedTrash = withUnistyles(Trash2);
 const destructiveColorMapping = (theme: Theme) => ({ color: theme.colors.destructive });
-const ThemedTextInput = withUnistyles(AdaptiveTextInput, (theme: Theme) => ({
-  placeholderTextColor: theme.colors.foregroundMuted,
-}));
 
 function rankModels<T>(items: T[], query: string, fields: (item: T) => string[]): T[] {
   if (!query) return items;
@@ -419,7 +416,7 @@ function ShownModelRow({
 
 function ModelRowText({ model }: { model: AgentModelDefinition }) {
   return (
-    <>
+    <View style={styles.modelText}>
       <Text style={styles.modelTitle} numberOfLines={1}>
         {model.label}
       </Text>
@@ -430,10 +427,8 @@ function ModelRowText({ model }: { model: AgentModelDefinition }) {
         <Text style={styles.descriptionInline} numberOfLines={1}>
           {model.description}
         </Text>
-      ) : (
-        <View style={styles.modelRowFiller} />
-      )}
-    </>
+      ) : null}
+    </View>
   );
 }
 
@@ -458,18 +453,19 @@ function CustomModelRow({
 
   return (
     <View style={[styles.modelRow, !first && settingsStyles.rowBorder]}>
-      <Text style={[styles.modelTitle, styles.customModelText]} numberOfLines={1}>
-        {model.label}
-      </Text>
-      <Text
-        style={[styles.monoHint, styles.customModelText]}
-        numberOfLines={1}
-        selectable
-        dataSet={CODE_SURFACE_DATASET}
-      >
-        {model.id}
-      </Text>
-      <View style={styles.modelRowFiller} />
+      <View style={styles.modelText}>
+        <Text style={[styles.modelTitle, styles.customModelText]} numberOfLines={1}>
+          {model.label}
+        </Text>
+        <Text
+          style={[styles.monoHint, styles.customModelText]}
+          numberOfLines={1}
+          selectable
+          dataSet={CODE_SURFACE_DATASET}
+        >
+          {model.id}
+        </Text>
+      </View>
       <ModelVisibilityButton model={model} visible={visible} onSetVisible={onSetVisible} />
       <ToolbarButton
         label={t("settings.providers.models.removeModel", { id: model.id })}
@@ -549,7 +545,7 @@ function AddCustomModelSheet({
     >
       <View style={styles.formGroup}>
         <Text style={styles.formLabel}>{t("settings.providers.models.modelId")}</Text>
-        <ThemedTextInput
+        <AdaptiveTextInput
           initialValue={input}
           resetKey={`add-custom-${visible}`}
           onChangeText={setInput}
@@ -615,6 +611,15 @@ const styles = StyleSheet.create((theme) => ({
   shownModelRow: {
     minHeight: bySizing({ touch: TOUCH_TARGET, pointer: 0 }),
   },
+  // One line where there is room. On a phone the name, id and description stack, so a long
+  // id cannot run under the row's button.
+  modelText: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: { xs: "column", md: "row" },
+    alignItems: { xs: "stretch", md: "center" },
+    gap: { xs: theme.spacing[1], md: theme.spacing[3] },
+  },
   modelTitle: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
@@ -627,16 +632,15 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 0,
   },
   descriptionInline: {
-    flex: 1,
+    flexGrow: { xs: 0, md: 1 },
+    flexShrink: 1,
+    flexBasis: { xs: "auto", md: 0 },
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
   },
   customModelText: {
     flexShrink: 1,
     minWidth: 0,
-  },
-  modelRowFiller: {
-    flex: 1,
   },
   formGroup: {
     gap: theme.spacing[3],

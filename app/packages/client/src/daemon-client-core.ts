@@ -1087,7 +1087,10 @@ export interface CreateScheduleOptions {
   prompt: string;
   taskMode?: PromptTaskMode;
   name?: string | null;
-  cadence: { type: "cron"; expression: string; timezone?: string } | { type: "at"; at: string };
+  cadence:
+    | { type: "cron"; expression: string; timezone?: string }
+    | { type: "at"; at: string }
+    | { type: "atReset"; connectionId: string; anchorResetsAt: string };
   target:
     | { type: "self"; agentId: string }
     | { type: "agent"; agentId: string }
@@ -1137,7 +1140,10 @@ export interface UpdateScheduleOptions {
   name?: string | null;
   prompt?: string;
   taskMode?: PromptTaskMode;
-  cadence?: { type: "cron"; expression: string; timezone?: string } | { type: "at"; at: string };
+  cadence?:
+    | { type: "cron"; expression: string; timezone?: string }
+    | { type: "at"; at: string }
+    | { type: "atReset"; connectionId: string; anchorResetsAt: string };
   newAgentConfig?: UpdateScheduleNewAgentConfig;
   // COMPAT(botRunTarget): `{type:"local"}` clears a Cloud target.
   runOn?: ScheduleRunOn;
@@ -7790,6 +7796,17 @@ export class DaemonClientCore extends AmbleClientHost {
     return this.managePlugin("disable", pluginId);
   }
 
+  /** Lets the owner mark a registry plugin as trusted so its reviewed update pin applies itself. */
+  async setPluginTrusted(pluginId: string, trusted: boolean): Promise<PluginListItem> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.trust.request", requestId, pluginId, trusted },
+      responseType: "plugin.trust.response",
+    });
+    return payload.plugin;
+  }
+
   async removePlugin(pluginId: string): Promise<void> {
     const requestId = this.createRequestId();
     await this.sendCorrelatedSessionRequest({
@@ -8284,9 +8301,17 @@ export class DaemonClientCore extends AmbleClientHost {
     });
   }
 
-  async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
-    if (options.cadence.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
+  /** An older host would reject or misread a one-time cadence it never advertised. */
+  private assertCadenceSupported(cadence: UpdateScheduleOptions["cadence"]): void {
+    const features = this.lastServerInfoMessage?.features;
+    if (cadence?.type === "at" && features?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    if (cadence?.type === "atReset" && features?.scheduleAtReset !== true)
+      throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
+  }
+
+  async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
+    this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
     if (
       options.runOn?.type === "cloud" &&
@@ -8368,8 +8393,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   async scheduleUpdate(options: UpdateScheduleOptions): Promise<ScheduleUpdatePayload> {
-    if (options.cadence?.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
-      throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    this.assertCadenceSupported(options.cadence);
     // COMPAT(botRunTarget): a host with no Cloud wake path keeps a saved Cloud choice instead of
     // running it locally. Omit the placement on update, so the stored value is preserved.
     const omitCloudRunOn =

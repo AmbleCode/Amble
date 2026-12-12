@@ -1,13 +1,15 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** Every footer control that can sit in the icon line, caret included. */
 const FOOTER_LINE_TEST_IDS = [
-  "sidebar-add-project",
-  "sidebar-usage-icon",
   "sidebar-hosts-trigger",
+  "sidebar-settings",
+  "sidebar-add-project",
+  "sidebar-more",
+  "sidebar-usage-icon",
   "sidebar-help",
   "sidebar-footer-overflow",
-  "sidebar-settings",
 ];
 
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
@@ -56,6 +58,17 @@ function footerLine(page: Page): Locator {
   return page.locator('[data-testid="sidebar-footer-bottom-line"]:visible');
 }
 
+/** The Quick Access Bar's lower controls are on screen and large enough for a finger. */
+export async function expectBarTouchControls(page: Page): Promise<void> {
+  for (const testID of ["sidebar-hosts-trigger", "sidebar-usage-icon", "sidebar-account-menu"]) {
+    const control = page.getByTestId(testID);
+    await expect(control).toBeInViewport({ ratio: 1 });
+    const box = (await control.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44 - GEOMETRY_TOLERANCE);
+    expect(box.height).toBeGreaterThanOrEqual(44 - GEOMETRY_TOLERANCE);
+  }
+}
+
 export function footerOverflowMenu(page: Page): Locator {
   return page.getByTestId("sidebar-footer-overflow-menu");
 }
@@ -73,10 +86,10 @@ export async function expectFooterActionsInline(page: Page, testIDs: string[]): 
     .toEqual(testIDs);
 }
 
-/** The actions are square and fit inside the line. */
+/** The actions are square and fit inside the line; `labelled` ones carry text and are wider. */
 export async function expectFooterLine(
   page: Page,
-  input: { testIDs: string[]; controlSize: number },
+  input: { testIDs: string[]; controlSize: number; labelled?: string[] },
 ): Promise<void> {
   await expectFooterActionsInline(page, input.testIDs);
   const line = footerLine(page);
@@ -90,9 +103,13 @@ export async function expectFooterLine(
       buttons: testIDs.map((testID) => rect(element.querySelector(`[data-testid="${testID}"]`)!)),
     };
   }, input.testIDs);
-  for (const button of buttons) {
-    expect(Math.abs(button.width - input.controlSize)).toBeLessThan(GEOMETRY_TOLERANCE);
-    expect(Math.abs(button.height - input.controlSize)).toBeLessThan(GEOMETRY_TOLERANCE);
+  for (const [index, button] of buttons.entries()) {
+    if (input.labelled?.includes(input.testIDs[index]!)) {
+      expect(button.width).toBeGreaterThan(input.controlSize);
+    } else {
+      expect(Math.abs(button.width - input.controlSize)).toBeLessThan(GEOMETRY_TOLERANCE);
+      expect(Math.abs(button.height - input.controlSize)).toBeLessThan(GEOMETRY_TOLERANCE);
+    }
     expect(button.x).toBeGreaterThanOrEqual(row.x - GEOMETRY_TOLERANCE);
     expect(button.x + button.width).toBeLessThanOrEqual(row.x + row.width + GEOMETRY_TOLERANCE);
   }

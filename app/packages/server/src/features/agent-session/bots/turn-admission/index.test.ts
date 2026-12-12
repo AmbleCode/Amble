@@ -236,3 +236,43 @@ test("pause during optional lookup fences the final prompt and stops only its ex
   expect(f.stopIfCurrent).toHaveBeenCalledWith("agent", "exact-run");
   expect(f.release).toHaveBeenCalled();
 });
+
+test("skills the owner switched on for a Bot are added to its turn, and none otherwise", async () => {
+  const f = fixture();
+  const granted = vi.fn(async () => [
+    { id: "writing", name: "Writing", content: "# Writing text" },
+  ]);
+  const turn = createBotsTurnAdmission({ ...f.ports, grantedSkills: granted });
+  const settled = deferred();
+  const prompt = await turn.admission.prepare("agent", "run", "hello", settled.promise, () => true);
+  expect(granted).toHaveBeenCalledWith("agent");
+  expect(prompt).toContain("hello");
+  expect(prompt).toContain("# Writing text");
+  expect(prompt).toContain("your own instructions and Amble permissions stay authoritative");
+  settled.finish();
+  turn.dispose();
+
+  const none = createBotsTurnAdmission({ ...f.ports, grantedSkills: async () => [] });
+  const again = deferred();
+  expect(await none.admission.prepare("agent", "run-2", "hello", again.promise, () => true)).toBe(
+    "hello",
+  );
+  again.finish();
+  none.dispose();
+});
+
+test("a skill that cannot be read leaves the turn running without it", async () => {
+  const f = fixture();
+  const turn = createBotsTurnAdmission({
+    ...f.ports,
+    grantedSkills: async () => {
+      throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+    },
+  });
+  const settled = deferred();
+  expect(await turn.admission.prepare("agent", "run", "hello", settled.promise, () => true)).toBe(
+    "hello",
+  );
+  settled.finish();
+  turn.dispose();
+});

@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { oauthMenuItems, oauthNote, type McpOauthRowControls } from "./tools-oauth";
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Check, Globe, MoreHorizontal, Terminal, X } from "lucide-react-native";

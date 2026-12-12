@@ -46,6 +46,8 @@ import {
 } from "@/screens/workspace/scripts";
 import { usePluginWorkspaceMenu } from "@/plugins";
 import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
+import { PROJECT_CONTEXT_SHOWN } from "@/features/knowledge-and-memory/project-context/shown";
+import { WorkspaceToolsMenuItem } from "@/features/workspaces/workspace-management/menu-item";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -104,7 +106,6 @@ export interface WorkspaceHeaderWorkspaceActions {
   /** Present only when this computer can list dependency alerts for the project. */
   onOpenDependencyAlerts?: () => void;
   /** Present only when this connection may publish the workspace. */
-  onOpenPublish?: () => void;
   /** Present only where the header has no Share app button and the app can be shared. */
   onOpenShareApp?: () => void;
   onCopyWorkspacePath: () => void;
@@ -121,7 +122,6 @@ function WorkspaceHeaderWorkspaceActionItems({
   onOpenProjectContext,
   onOpenReviewPacket,
   onOpenDependencyAlerts,
-  onOpenPublish,
   onOpenShareApp,
   onCopyWorkspacePath,
   onCopyBranchName,
@@ -155,7 +155,7 @@ function WorkspaceHeaderWorkspaceActionItems({
       >
         {t("workspace.header.actions.importSession")}
       </DropdownMenuItem>
-      {onOpenProjectContext ? (
+      {PROJECT_CONTEXT_SHOWN && onOpenProjectContext ? (
         <DropdownMenuItem
           testID="workspace-header-project-context"
           leading={MENU_SETTINGS_ICON}
@@ -180,15 +180,6 @@ function WorkspaceHeaderWorkspaceActionItems({
           onSelect={onOpenDependencyAlerts}
         >
           {t("workspace.header.actions.dependencyAlerts")}
-        </DropdownMenuItem>
-      ) : null}
-      {onOpenPublish ? (
-        <DropdownMenuItem
-          testID="workspace-header-publish"
-          leading={MENU_IMPORT_ICON}
-          onSelect={onOpenPublish}
-        >
-          {t("storePublish.title", { defaultValue: "Publish" })}
         </DropdownMenuItem>
       ) : null}
       {onOpenShareApp ? (
@@ -251,6 +242,7 @@ export function WorkspaceHeaderMenuDesktop({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" width={220} testID="workspace-header-menu">
         <WorkspaceHeaderWorkspaceActionItems {...props} />
+        <WorkspaceToolsMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
       </DropdownMenuContent>
     </DropdownMenu>
@@ -416,6 +408,7 @@ export function WorkspaceHeaderMenuMobile({
           </DropdownMenuItem>
         ) : null}
         <WorkspaceHeaderWorkspaceActionItems {...workspaceActions} />
+        <WorkspaceToolsMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
         <DropdownMenuSeparator />
         <DropdownMenuItem

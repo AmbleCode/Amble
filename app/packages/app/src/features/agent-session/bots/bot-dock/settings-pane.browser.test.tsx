@@ -60,16 +60,21 @@ vi.mock("@/hooks/use-aggregated-agents", () => ({
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => client,
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
   getHostRuntimeStore: () => ({
     getClient: () => client,
     getSnapshot: () => ({}),
+    subscribe: () => () => undefined,
   }),
   isHostRuntimeConnected: () => true,
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
 }));
 
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useHostFeature: () => true,
+}));
 vi.mock("@/utils/device-timezone", () => ({ getDeviceTimeZone: () => "UTC" }));
 vi.mock("@/components/schedules/schedule-form-sheet", () => ({
   ScheduleFormSheet: () => <div data-testid="schedule-form-stub" />,

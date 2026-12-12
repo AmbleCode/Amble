@@ -17,7 +17,7 @@ export interface WatchCapabilityInputs {
   liveCallsEnabled: boolean;
   /** The optional host voice runtime is installed and verified. */
   liveRuntimeReady: boolean;
-  /** Amble on the iPhone is in front. Absent means it is. Actions need it. */
+  /** The iPhone may act now: in front, or admitted in the background. Absent means it may. */
   phoneActive?: boolean;
 }
 

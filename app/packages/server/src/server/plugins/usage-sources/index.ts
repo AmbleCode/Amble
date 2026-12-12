@@ -104,6 +104,8 @@ export interface UsageObservation {
 // A failed fetch is retried sooner than a successful one is refreshed, doubling up to the TTL.
 // A failure with `retryAt` is not retried before then.
 const ERROR_RETRY_MS = 30_000;
+// A cached-only read waits this long for an account still being placed, then answers without it.
+const CACHED_LOOKUP_WAIT_MS = 1_000;
 
 export interface ListUsageReportsOptions {
   forceRefresh?: boolean;
@@ -226,6 +228,24 @@ export class UsageSourceRegistry {
       )
         this.mergeObservation(id, observation);
     }
+  }
+
+  /**
+   * The windows last reported for the account an agent runs under, from what the registry
+   * already holds. Read-only: it never discovers or fetches, so asking costs no vendor request.
+   * An account still being placed is waited for briefly, never past `CACHED_LOOKUP_WAIT_MS`.
+   */
+  async cachedAgentWindows(agentId: string): Promise<UsageWindow[]> {
+    const reports =
+      this.byAgent.get(agentId) ??
+      (await withinMs(this.observedAgents.get(agentId)?.reports, CACHED_LOOKUP_WAIT_MS)) ??
+      new Map<string, KnownReport>();
+    const windows: UsageWindow[] = [];
+    for (const [id, known] of reports) {
+      const report = this.successful.get(cacheIdentity(id, known))?.report;
+      if (report?.status === "available") windows.push(...report.windows);
+    }
+    return windows;
   }
 
   private async observedReports(agentId: string): Promise<Map<string, KnownReport>> {
@@ -1167,6 +1187,21 @@ function presentReport({ entry, known }: PresentReportOptions): UsageReportEntry
         }
       : {}),
   };
+}
+
+/** The value, or undefined when it is absent, fails or takes longer than `ms`. */
+async function withinMs<T>(value: Promise<T> | undefined, ms: number): Promise<T | undefined> {
+  if (!value) return undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<undefined>((resolve) => {
+    timer = setTimeout(resolve, ms, undefined);
+    timer.unref?.();
+  });
+  try {
+    return await Promise.race([value.catch(() => undefined), late]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Resolves true as soon as any check resolves true, or false once every check resolves false. */

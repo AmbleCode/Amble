@@ -1,3 +1,4 @@
+import { TEAM_MEMBER_FRAME_PREFIX } from "@getpaseo/protocol/team-member";
 import { OWNER_V1_EMIT } from "@getpaseo/protocol/lyre-wire-names";
 import { Router } from "express";
 import { z } from "zod";
@@ -7,10 +8,13 @@ import type { RemoteOffer } from "@getpaseo/protocol/remote-access";
 import type { OwnerOverlayOffer } from "@getpaseo/protocol/remote-access";
 import {
   OwnerAccountEnrollRequestSchema,
+  DeviceTogglesSchema,
+  OwnerLimitedApprovalSchema,
   OwnerManagementRequestSchema,
   OwnerReadySchema,
 } from "@getpaseo/protocol/remote-access";
-import { RemoteAccess } from "./access.js";
+import { RemoteAccess, type PrincipalAdmission } from "./access.js";
+import { effectiveToggles } from "../../../server/authorization/index.js";
 import type { ReviewerPairing } from "../../pairing/reviewer-pairing/index.js";
 import { PairingSnapshot, IdentityProofSession } from "../../pairing/client-identity/index.js";
 import { IdentityProofSchema } from "@getpaseo/protocol/client-identity";
@@ -248,6 +252,7 @@ export class RemoteOwnerAdmission {
     attach(socket: AdmissionSocket, initial: unknown): void;
   };
   private workspaceShareDoor?: { attach(socket: AdmissionSocket, initial: unknown): void };
+  private teamMemberDoor?: { attach(socket: AdmissionSocket, initial: unknown): void };
   private readonly sockets = new Map<AdmissionSocket, string | null>();
   private readonly releases = new Map<AdmissionSocket, () => void>();
   private readonly viewerSockets = new Map<AdmissionSocket, string>();
@@ -347,6 +352,10 @@ export class RemoteOwnerAdmission {
   setWorkspaceShareDoor(door: { attach(socket: AdmissionSocket, initial: unknown): void }) {
     this.workspaceShareDoor = door;
   }
+  /** A teammate proves who they are at their own door (ADR-0420); never a Session. */
+  setTeamMemberDoor(door: { attach(socket: AdmissionSocket, initial: unknown): void }) {
+    this.teamMemberDoor = door;
+  }
   /** Hands a collaborator's connection to its door. LAN and relay only, never the overlay. */
   private admitCollaborator(
     socket: AdmissionSocket,
@@ -356,11 +365,14 @@ export class RemoteOwnerAdmission {
     detach: () => void,
   ): boolean {
     const type = parsed?.type;
-    if (typeof type !== "string" || !type.startsWith(WORKSPACE_SHARE_FRAME_PREFIX)) return false;
-    if (!this.workspaceShareDoor || options?.allowEnrollment === false)
-      throw new Error("OWNER_ADMISSION_DENIED");
+    if (typeof type !== "string") return false;
+    let door: typeof this.workspaceShareDoor;
+    if (type.startsWith(WORKSPACE_SHARE_FRAME_PREFIX)) door = this.workspaceShareDoor;
+    else if (type.startsWith(TEAM_MEMBER_FRAME_PREFIX)) door = this.teamMemberDoor;
+    else return false;
+    if (!door || options?.allowEnrollment === false) throw new Error("OWNER_ADMISSION_DENIED");
     detach();
-    this.workspaceShareDoor.attach(socket, raw);
+    door.attach(socket, raw);
     return true;
   }
   revokeViewerDesktop() {
@@ -406,18 +418,22 @@ export class RemoteOwnerAdmission {
             serverId: this.hostId,
             principals: this.access
               .list()
-              .map(({ id, label, projectIds, pairedBy, pairedAt, lastSeenAt }) => {
+              .map(({ id, label, projectIds, toggles, pairedBy, pairedAt, lastSeenAt }) => {
                 const item: {
                   id: string;
                   label: string;
                   projectIds?: string[];
                   self?: boolean;
+                  toggles?: string[];
                   pairedBy?: string;
                   pairedAt?: number;
                   lastSeenAt?: number;
                 } = { id, label };
+                // An app that does not know limited devices must not read one as Full Access.
+                if (toggles && !input.includeToggles) item.label = `${label} (limited)`;
                 if (projectIds) item.projectIds = projectIds;
                 if (id === manager.principalId) item.self = true;
+                if (input.includeToggles && toggles) item.toggles = toggles;
                 if (input.includePairingFacts) {
                   item.pairedBy = pairedBy;
                   item.pairedAt = pairedAt;
@@ -461,16 +477,27 @@ export class RemoteOwnerAdmission {
         await socket.send(
           JSON.stringify({ type: "lyre.owner.managed", action: "desktop-access", ok: true }),
         );
+      } else if (input.action === "set-toggles") {
+        this.access.setToggles(input.principalId, input.toggles);
+        await socket.send(
+          JSON.stringify({ type: "lyre.owner.managed", action: "set-toggles", ok: true }),
+        );
       } else if (input.action === "approve") {
         if (!this.invitationOffer) throw new Error("OWNER_ACCOUNT_DENIED");
         const invitationOffer = this.invitationOffer();
+        const issued = input.toggles
+          ? this.access.approveLimited({ label: input.label, toggles: input.toggles })
+          : this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS });
+        // The invitation keeps its old shape: the saved record, not the link, carries toggles.
+        const { code, permissions } = issued;
         await socket.send(
           JSON.stringify({
             type: "lyre.owner.managed",
             action: "approve",
             invitation: {
               kind: OWNER_V1_EMIT,
-              ...this.access.approve({ label: input.label, permissions: OWNER_PERMISSIONS }),
+              code,
+              permissions,
               offer: invitationOffer,
             },
           }),
@@ -691,7 +718,7 @@ export class RemoteOwnerAdmission {
         credentialVerified = true;
         this.reserveAt(socket, admission.principalId);
         socket.off!("message", first);
-        await accept(admission);
+        await accept(this.sessionAdmission(admission));
         this.access.requirePrincipal(admission.principalId);
         socket.acceptSessionMessages?.();
         recordLastSeen(this.access, admission.principalId);
@@ -706,6 +733,23 @@ export class RemoteOwnerAdmission {
     };
     socket.on("message", first);
     if (initialFrame !== undefined) first(initialFrame);
+  }
+  /** A limited device enters with no host permission; its toggles are read for each message. */
+  private sessionAdmission(admission: PrincipalAdmission): SessionAdmission {
+    if (!admission.toggles) return admission;
+    const { principalId } = admission;
+    return {
+      principalId,
+      permissions: [],
+      isRemote: true,
+      deviceToggles: () => {
+        try {
+          return effectiveToggles(this.access.requirePrincipal(principalId).toggles ?? []);
+        } catch {
+          return new Set();
+        }
+      },
+    };
   }
   /** Acquire the host-owned slot for one full session; a refusal propagates to the caller. */
   private reserveAt(socket: AdmissionSocket, principalId: string) {
@@ -851,9 +895,13 @@ export function createRemoteOwnerRoutes(
   );
   router.post("/approve", (req, res) => {
     try {
-      const input = access.validateOwnerApproval(req.body);
+      const limited = OwnerLimitedApprovalSchema.safeParse(req.body);
+      const input = limited.success ? null : access.validateOwnerApproval(req.body);
       const currentOffer = (invitationOffer ?? offer)();
-      res.json({ kind: OWNER_V1_EMIT, ...access.approve(input), offer: currentOffer });
+      const { code, permissions } = input
+        ? access.approve(input)
+        : access.approveLimited(limited.data!);
+      res.json({ kind: OWNER_V1_EMIT, code, permissions, offer: currentOffer });
     } catch (error) {
       if (error instanceof Error && error.message === "WEB_ACCESS_UNAVAILABLE") {
         res.status(409).json({ code: "WEB_ACCESS_UNAVAILABLE" });
@@ -867,6 +915,19 @@ export function createRemoteOwnerRoutes(
   // machine. Remote callers must use the strict credential-only `lyre.owner.revoke`
   // websocket envelope (see the schema and handler above), which derives the principal
   // from the credential instead of accepting one from the request.
+  // Same host-local trust as /revoke: change what one limited device may do.
+  router.post("/toggles", (req, res) => {
+    try {
+      const input = z
+        .object({ principalId: z.string().max(128), toggles: DeviceTogglesSchema })
+        .strict()
+        .parse(req.body);
+      access.setToggles(input.principalId, input.toggles);
+      res.json({ ok: true });
+    } catch {
+      res.status(403).json({ code: "OWNER_APPROVAL_DENIED" });
+    }
+  });
   router.post("/revoke", (req, res) => {
     try {
       access.revoke(

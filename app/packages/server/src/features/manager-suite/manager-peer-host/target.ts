@@ -68,8 +68,8 @@ export function createManagerPeerTarget(ports: {
   ): Promise<void>;
 }) {
   const reads = new Map<string, { assertCurrent(): void | Promise<void>; digest: string }>();
-  // Guards can queue a settled timeline read, so a guard may be async; callers await it.
-  const reviewGuards = new Map<string, () => void | Promise<void>>();
+  // Review guards queue a settled timeline read, so they are async and callers await them.
+  const reviewGuards = new Map<string, () => Promise<void>>();
   const original = (grant: ManagerPeerGrant, requestId: string): ManagerAuthority => {
     const ref = grant.receipt.targetPrincipal;
     const authority = captureManagerAuthority(ports.authority, {
@@ -160,27 +160,45 @@ export function createManagerPeerTarget(ports: {
       },
     };
   }
-  const target = async (grant: ManagerPeerGrant, requestId = "peer:target") => {
+  // The issuer lease is dispatch liveness. Reading finished, digest-bound content keeps the
+  // grant, the native target guard and the recorded revision/digest checks, but not the lease.
+  const assertLane = (grantId: string, finished: boolean) =>
+    finished
+      ? ports.peer().service.assertFinishedReadCurrent(grantId)
+      : ports.peer().service.assertContinuationCurrent(grantId);
+  // A dispatch authority paired with its finished-content view, for target-local inspection.
+  const finishedViews = new WeakMap<ManagerAuthority, ManagerAuthority>();
+  const target = async (grant: ManagerPeerGrant, requestId = "peer:target", finished = false) => {
     const authority = original(grant, requestId);
     const guard = await validate(grant, authority);
-    const assertCurrent = () => {
-      guard.assertCurrent();
-      ports.peer().service.assertContinuationCurrent(grant.binding.grantId);
+    const view = (finishedRead: boolean): ManagerAuthority => {
+      const assertCurrent = () => {
+        guard.assertCurrent();
+        assertLane(grant.binding.grantId, finishedRead);
+      };
+      return {
+        ...authority,
+        assertCurrent,
+        recheck: async () => {
+          assertCurrent();
+        },
+      };
     };
-    return {
-      ...authority,
-      assertCurrent,
-      recheck: async () => {
-        assertCurrent();
-      },
-    };
+    const value = view(finished);
+    if (!finished) finishedViews.set(value, view(true));
+    return value;
   };
-  const peerAuthority = (grant: ManagerPeerGrant, requestId: string): ManagerPeerAuthority => ({
+  const peerAuthority = (
+    grant: ManagerPeerGrant,
+    requestId: string,
+    finished = false,
+  ): ManagerPeerAuthority => ({
     grant,
     requestId,
     reservationId: managerDigest([grant.binding.grantId, requestId, "read"]),
+    ...(finished ? { finishedRead: true as const } : {}),
     assertCurrent() {
-      ports.peer().service.assertContinuationCurrent(grant.binding.grantId);
+      assertLane(grant.binding.grantId, finished);
     },
   });
   const ensureAssociation = async (
@@ -220,7 +238,7 @@ export function createManagerPeerTarget(ports: {
   };
   const content = createManagerPeerContent<ManagerAuthority>({
     lookup: async (grant, authority) => {
-      const peer = peerAuthority(grant, authority.requestId);
+      const peer = peerAuthority(grant, authority.requestId, true);
       const record = await ports.host().service.readDelegatedTask(peer, authority);
       taskCurrent(grant, record.task, authority);
       return record.snapshot.deliverables;
@@ -231,7 +249,7 @@ export function createManagerPeerTarget(ports: {
       ports.host().files.snapshotFile(output, authority, maxBytes),
     assertDeliverableCurrent(grant, output, authority) {
       authority.assertCurrent();
-      ports.peer().service.assertContinuationCurrent(grant.binding.grantId);
+      ports.peer().service.assertFinishedReadCurrent(grant.binding.grantId);
       const task = ports
         .host()
         .store.getTask(grant.binding.targetTaskId, authority.principalKey)?.task;
@@ -253,15 +271,18 @@ export function createManagerPeerTarget(ports: {
       const current = await validate(grant, authority);
       current.assertCurrent();
     },
-    inspectResult: (_association, task, producers, authority) =>
-      ports
+    inspectResult: (_association, task, producers, authority) => {
+      // Reading already-finished outputs is bound by their recorded revision and digest.
+      const finished = finishedViews.get(authority) ?? authority;
+      return ports
         .host()
         .evidence.inspectOutputs(
           task,
           producers,
-          authority,
-          ports.host().evidence.completedOutputPaths(task, producers, authority),
-        ),
+          finished,
+          ports.host().evidence.completedOutputPaths(task, producers, finished),
+        );
+    },
     async delivery(_association, task, authority) {
       authority.assertCurrent();
       return {
@@ -363,9 +384,9 @@ export function createManagerPeerTarget(ports: {
     payload,
     peer,
   ) => {
-    const authority = await target(grant, peer.requestId);
+    const authority = await target(grant, peer.requestId, peer.finishedRead === true);
     let evidence: ManagerPeerEvidence;
-    let assertRead = () => authority.assertCurrent();
+    let assertRead: () => void | Promise<void> = () => authority.assertCurrent();
     if (payload.operation === "discover") {
       const catalogue = await ports.host().nativeCatalogue(grant.binding.targetPin, authority);
       evidence = {
@@ -459,6 +480,7 @@ export function createManagerPeerTarget(ports: {
       async assertCurrent() {
         peer.assertCurrent();
         await assertRead();
+        peer.assertCurrent();
       },
     });
     return evidence;
@@ -548,6 +570,9 @@ export function createManagerPeerTarget(ports: {
         if (!evidence) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
         ports.host().assertNativeSourceCurrent(source, evidence, authority);
       }
+      // The task or lane can change while the timeline read is awaited.
+      taskCurrent(grant, actual.task, authority);
+      peer.assertCurrent();
     };
     await assertCurrent();
     reviewGuards.set(attemptId, assertCurrent);
@@ -607,11 +632,11 @@ export function createManagerPeerTarget(ports: {
         if (packet.packetDigest.length !== 64)
           throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
       },
-      assertEvidenceCurrent(_grant, _payload, evidence, peer) {
+      async assertEvidenceCurrent(_grant, _payload, evidence, peer) {
         const read = reads.get(peer.reservationId);
         if (!read || read.digest !== managerPeerDigest(evidence))
           throw new ManagerPeerError("MANAGER_PEER_REVOKED");
-        read.assertCurrent();
+        await read.assertCurrent();
       },
       async reconcile(grant, payload, peer) {
         const authority = await target(grant, peer.requestId);

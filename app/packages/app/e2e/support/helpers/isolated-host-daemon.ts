@@ -43,6 +43,9 @@ export interface IsolatedHostDaemon {
   paseoHome: string;
   getPid(): number | undefined;
   restart(): Promise<void>;
+  /** Takes the computer offline and keeps its home, so `start` brings the same one back. */
+  stop(): Promise<void>;
+  start(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -59,6 +62,13 @@ export interface IsolatedHostDaemonOptions {
   paseoHome?: string;
   preserveHome?: boolean;
   publishedVersion?: string;
+  /**
+   * Runs the daemon from `test-daemon.mts` with this root for agent MCP capabilities, so a
+   * spec can call the MCP endpoint as an agent. Without a supervisor: no restart from inside it.
+   */
+  agentMcpRoot?: string;
+  /** Also `test-daemon.mts`: the usage cache's clock runs ahead by what this file holds. */
+  usageClockFile?: string;
 }
 
 async function getAvailablePort(): Promise<number> {
@@ -232,8 +242,11 @@ export async function startIsolatedHostDaemon(
   const serverDir = publishedPackageRoot
     ? path.join(publishedPackageRoot, "node_modules", "@getpaseo", "server")
     : path.resolve(__dirname, "../../../../server");
+  const testDaemon = Boolean(options.agentMcpRoot || options.usageClockFile);
   let child: ChildProcess | null = null;
   const stopDaemon = async (): Promise<void> => {
+    // Without a supervisor there is no pid lock for the CLI to read.
+    if (testDaemon) return killProcessTree(child);
     // The CLI owns graceful shutdown, forced cleanup and detached terminal
     // reaping. Keep its ESM graph out of Playwright's transforming loader.
     await execFileAsync(
@@ -272,6 +285,8 @@ export async function startIsolatedHostDaemon(
           PASEO_CORS_ORIGINS: `http://localhost:${metroPort}`,
           PASEO_RELAY_ENABLED: options.mutableRelay ? undefined : "0",
           PASEO_NODE_ENV: "development",
+          ...(options.agentMcpRoot ? { E2E_AGENT_MCP_ROOT: options.agentMcpRoot } : {}),
+          ...(options.usageClockFile ? { E2E_USAGE_CLOCK_FILE: options.usageClockFile } : {}),
         }),
         NODE_ENV: "development",
         // The built supervisor runs emitted JavaScript, so it must resolve the workspace
@@ -284,13 +299,17 @@ export async function startIsolatedHostDaemon(
       stdio: ["ignore", "ignore", "pipe"],
       detached: false,
     };
-    const spawned = useBuiltSupervisor
-      ? spawn(process.execPath, ["dist/scripts/supervisor-entrypoint.js"], spawnOptions)
-      : spawnTsx(
-          "scripts/supervisor-entrypoint.ts",
-          localSupervisorArguments(workerMode),
-          spawnOptions,
-        );
+    const spawnSupervisor = () =>
+      useBuiltSupervisor
+        ? spawn(process.execPath, ["dist/scripts/supervisor-entrypoint.js"], spawnOptions)
+        : spawnTsx(
+            "scripts/supervisor-entrypoint.ts",
+            localSupervisorArguments(workerMode),
+            spawnOptions,
+          );
+    const spawned = testDaemon
+      ? spawnTsx(path.resolve(__dirname, "test-daemon.mts"), [], spawnOptions)
+      : spawnSupervisor();
 
     child = spawned;
     let stderr = "";
@@ -349,6 +368,13 @@ export async function startIsolatedHostDaemon(
     restart: async () => {
       if (closed) throw new Error(`Cannot restart closed isolated daemon ${serverId}`);
       await stopDaemon();
+      await spawnDaemon();
+    },
+    stop: async () => {
+      await stopDaemon();
+    },
+    start: async () => {
+      if (closed) throw new Error(`Cannot start closed isolated daemon ${serverId}`);
       await spawnDaemon();
     },
     close: async () => {

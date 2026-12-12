@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import {
-  expectFooterActionsInline,
+  expectBarTouchControls,
   seedDockedSidebarWidth,
 } from "../support/helpers/sidebar-footer-overflow";
+import { openAccountMenu } from "../support/helpers/quick-access";
 
 // Chromium's pointer bitmasks expose both inputs while the mouse is primary.
 test.use({
@@ -26,11 +28,10 @@ test("a touchscreen laptop keeps sidebar actions visible with a fine primary poi
       touchScreen: matchMedia("(any-pointer: coarse)").matches,
     })),
   ).toEqual({ finePrimary: true, touchScreen: true });
-  await expectFooterActionsInline(page, [
-    "sidebar-add-project",
-    "sidebar-usage-icon",
-    "sidebar-hosts-trigger",
-    "sidebar-help",
-    "sidebar-settings",
-  ]);
+  await expectBarTouchControls(page);
+  await expect(page.getByTestId("sidebar-add-project")).toBeInViewport({ ratio: 1 });
+  await openAccountMenu(page);
+  for (const testID of ["sidebar-settings", "sidebar-help"]) {
+    await expect(page.getByTestId(testID)).toBeInViewport({ ratio: 1 });
+  }
 });

@@ -14,7 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -43,7 +43,7 @@ import {
   type ComboboxOption,
   type ComboboxProps,
 } from "@/components/ui/combobox";
-import { PressHighlight } from "@/components/ui/press-highlight";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -443,7 +443,7 @@ function SearchableBranchSelect({
   );
   return (
     <View ref={anchorRef} collapsable={false} style={styles.branchAnchor}>
-      <PressHighlight
+      <Pressable
         disabled={disabled}
         onPress={handleOpen}
         accessibilityRole="button"
@@ -456,7 +456,7 @@ function SearchableBranchSelect({
           {branch ?? t("storePublish.branch.choose")}
         </Text>
         <ThemedChevronDown size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
-      </PressHighlight>
+      </Pressable>
       <Combobox
         options={options}
         value={branch ?? ""}
@@ -700,6 +700,9 @@ function GuidePage({
   const { t } = useTranslation();
   const topic = localizedStoreGuideTopic(topicId, t);
   const text = localizedPrerequisite(t, item);
+  const [showAll, setShowAll] = useState(false);
+  const toggleDetail = useCallback(() => setShowAll((open) => !open), []);
+  const [summary, ...detail] = topic.paragraphs;
   const install = useCallback(() => {
     if (item.install) onInstall(item.install.recipeId);
   }, [item.install, onInstall]);
@@ -725,11 +728,28 @@ function GuidePage({
           <Text accessibilityRole="header" style={styles.heading}>
             {topic.title}
           </Text>
-          {topic.paragraphs.map((paragraph) => (
-            <Text key={paragraph} style={styles.status}>
-              {paragraph}
-            </Text>
-          ))}
+          {/* One short line explains the step; the rest waits behind the disclosure. */}
+          <Text style={styles.status} numberOfLines={showAll ? undefined : 2}>
+            {summary}
+          </Text>
+          {showAll
+            ? detail.map((paragraph) => (
+                <Text key={paragraph} style={styles.status}>
+                  {paragraph}
+                </Text>
+              ))
+            : null}
+          {detail.length > 0 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={toggleDetail}
+              testID="store-publish-guide-detail"
+              style={styles.guideAction}
+            >
+              {t(showAll ? "storePublish.prereq.lessDetail" : "storePublish.prereq.moreDetail")}
+            </Button>
+          ) : null}
         </View>
         {item.status === "satisfied" ? (
           <GuideLinks

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   withRetainedPlugin,
   editRetainedDraft,
@@ -9,6 +10,7 @@ import {
   expectRemovedPlugin,
 } from "../support/helpers/plugin-reconnect";
 import { verifyPluginTranslations } from "../support/helpers/plugin-translations";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "../support/helpers/plugin-fixture";
 import { expectProviderIcon, readIconPaths } from "../support/helpers/plugin-provider-icons";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -111,7 +113,9 @@ export default function contribute(plugin) {
 
 async function openHostUiPlugin(page: Page): Promise<void> {
   await gotoAppShell(page);
-  await page.getByRole("button", { name: "Host UI", exact: true }).click();
+  await approveClientPluginsInUi(page, [PLUGIN_ID, "provider-direct-example"]);
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Host UI", exact: true }).first().click();
 }
 
 async function useNonCompactLayout(page: Page): Promise<void> {

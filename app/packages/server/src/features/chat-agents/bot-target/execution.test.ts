@@ -280,6 +280,20 @@ describe("denials", () => {
     expect(botAsksFirst(agent())).toBe(true);
   });
 
+  // A live agent keeps its settings as provider options, and the host's defaults apply under them.
+  test.each(["providerOptions", "effectiveOptions"] as const)(
+    "a permission setting in %s refuses",
+    (source) => {
+      const withOptions = (options: Record<string, unknown>) =>
+        source === "providerOptions"
+          ? agent({ config: { providerOptions: options } })
+          : agent({ effectiveOptions: options });
+      expect(botAsksFirst(withOptions({ auto_accept: true }))).toBe(false);
+      expect(botAsksFirst(withOptions({ approval_policy: "never" }))).toBe(false);
+      expect(botAsksFirst(withOptions({ auto_accept: false, fast_mode: true }))).toBe(true);
+    },
+  );
+
   test("a mode loosened during the turn stops that turn", async () => {
     const h = harness();
     h.state.duringTurn = () => {

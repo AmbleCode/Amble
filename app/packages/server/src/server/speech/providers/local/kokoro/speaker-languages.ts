@@ -21,5 +21,6 @@ const ESPEAK_VOICE_BY_SPEAKER = new Map<number, EspeakVoice>([
 
 /** The eSpeak voice for a v1.0 speaker, or undefined for English and for unsupported languages. */
 export function espeakVoiceForSpeaker(modelId: string, speakerId: number): EspeakVoice | undefined {
-  return modelId === "kokoro-multi-lang-v1_0" ? ESPEAK_VOICE_BY_SPEAKER.get(speakerId) : undefined;
+  const isV1_0 = modelId === "kokoro-multi-lang-v1_0" || modelId === "kokoro-int8-multi-lang-v1_0";
+  return isV1_0 ? ESPEAK_VOICE_BY_SPEAKER.get(speakerId) : undefined;
 }

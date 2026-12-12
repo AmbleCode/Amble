@@ -37,6 +37,7 @@ vi.mock("@amble/plugin/client", () => ({
   },
   useWorkspace: (_id: string, select: (item: unknown) => unknown) =>
     select({ projectId: "project-1", name: "Launch video", archivingAt: null }),
+  useWorkspaces: () => [],
   usePaseo: () => ({
     workspaces: {
       list: async () => ({

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { settingsRpc } from "@getpaseo/plugin";
@@ -7,6 +8,7 @@ import { expect, type Page } from "../fixtures";
 import { gotoAppShell } from "./app";
 import { installDaemonWebSocketGate } from "./daemon-websocket-gate";
 import { connectDaemonClient } from "./daemon-client-loader";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample, pluginRequirements } from "./plugin-fixture";
 
 const PLUGIN_ID = "retained-plugin-e2e";
@@ -76,7 +78,9 @@ async function createProbe(page: Page) {
     async open() {
       await page.setViewportSize({ width: 1100, height: 800 });
       await gotoAppShell(page);
-      await page.getByRole("button", { name: "Reconnect probe", exact: true }).click();
+      await approveClientPluginsInUi(page, [PLUGIN_ID]);
+      // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+      await page.getByRole("button", { name: "Reconnect probe", exact: true }).first().click();
       await expect(page.getByText("Stored title: Agent monitor", { exact: true })).toBeVisible();
     },
     async disconnect() {

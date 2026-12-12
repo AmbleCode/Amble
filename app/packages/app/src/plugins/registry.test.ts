@@ -2,6 +2,7 @@
 import appPackage from "../../package.json";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { pluginExecutionApprovals } from "./execution-approval";
 import { pluginRegistry as registry } from "./registry";
 
 const audio = { play: async () => 0 };
@@ -33,6 +34,9 @@ const pluginRegistry = {
     catalog: Parameters<typeof registry.installCatalog>[1],
     options: { replacePluginId?: string; client?: DaemonClient } = {},
   ) {
+    for (const entry of catalog) {
+      pluginExecutionApprovals.setDecision(serverId, entry.id, "approved");
+    }
     return registry.installCatalog(
       serverId,
       catalog.map((entry) => ({ ...entry, requirements: { paseo: `>=${appPackage.version}` } })),
@@ -76,10 +80,46 @@ function installedPluginIds(): string[] {
 afterEach(() => {
   pluginRegistry.removeHost("host-a");
   pluginRegistry.removeHost("host-b");
+  pluginExecutionApprovals.clearHost("host-a");
+  pluginExecutionApprovals.clearHost("host-b");
   Reflect.deleteProperty(globalThis, "__pluginCleanups");
 });
 
 describe("PluginRegistry", () => {
+  it("runs Amble's own plugins without a decision and holds the others back", () => {
+    registry.installCatalog(
+      "host-a",
+      [
+        { id: "amble-addon", clientBundle: bundle("one"), ambleOwned: true },
+        { id: "community", clientBundle: bundle("two") },
+      ].map((entry) =>
+        Object.assign(entry, { requirements: { paseo: `>=${appPackage.version}` } }),
+      ),
+      { client: daemonClient, audio },
+    );
+
+    expect(installedPluginIds()).toEqual(["amble-addon"]);
+  });
+
+  it("removes one of Amble's own plugins once this device blocks it", () => {
+    registry.installCatalog(
+      "host-a",
+      [
+        {
+          id: "amble-addon",
+          clientBundle: bundle("one"),
+          ambleOwned: true,
+          requirements: { paseo: `>=${appPackage.version}` },
+        },
+      ],
+      { client: daemonClient, audio },
+    );
+    pluginExecutionApprovals.setDecision("host-a", "amble-addon", "declined");
+    registry.pruneDisallowed("host-a");
+
+    expect(installedPluginIds()).toEqual([]);
+  });
+
   it("publishes synchronous setup once after storing the installation", () => {
     const snapshots: string[][] = [];
     const unsubscribe = pluginRegistry.subscribe(() => {

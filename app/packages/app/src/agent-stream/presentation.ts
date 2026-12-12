@@ -93,7 +93,19 @@ export function createStreamPresentation() {
     const { agentMessage: _legacy, ...data } = item.payload.data;
     const presented: AgentToolCallItem = {
       ...item,
-      payload: { source: "agent", data: { ...data, ...legacyAgentNotificationToolCall(message) } },
+      payload: {
+        source: "agent",
+        data: {
+          ...data,
+          ...legacyAgentNotificationToolCall(message),
+          // Who sent it, so the row can carry the sender's current Bot name.
+          metadata: {
+            ...data.metadata,
+            senderAgentId: message.sender.id,
+            ...(message.sender.serverId ? { senderServerId: message.sender.serverId } : {}),
+          },
+        },
+      },
     };
     legacyNotificationCache.set(item, presented);
     return presented;

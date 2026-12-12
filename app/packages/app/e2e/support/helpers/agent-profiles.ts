@@ -6,7 +6,7 @@ import { gotoAppShell, openSettings } from "./app";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { getServerId } from "./server-id";
 import { expectAppRoute } from "./route-assertions";
-import { openSettingsHostSection } from "./settings";
+import { ensureSettingsScopeOpen, openSettingsHostSection } from "./settings";
 
 // ─── Daemon-side seeding ───────────────────────────────────────────────────
 
@@ -148,18 +148,28 @@ export async function openAgentProfileSettings(page: Page): Promise<void> {
   await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
 }
 
-/** Reach agent profiles on a compact viewport so Open project -> Settings -> Agent profiles are pushed. */
+/**
+ * Follow the in-app link on AI & agents. Browser Back cases need this: loading the address
+ * leaves Back to reload the previous document, where the unsaved-draft guard cannot run.
+ * The link pushes a page, so earlier Settings pages stay mounted but hidden.
+ */
+export async function openAgentProfilesFromSettings(page: Page): Promise<void> {
+  await ensureSettingsScopeOpen(page, "computer");
+  await page.locator('[data-testid="settings-host-section-ai"]:visible').click();
+  await page.locator('[data-testid="host-page-agent-profiles-row"]:visible').click();
+  await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "agent-profiles"));
+  await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
+}
+
+/** Compact viewport: pushes Open project -> Settings -> AI & agents -> Agent profiles. */
 export async function openCompactAgentProfileSettings(page: Page): Promise<void> {
-  const serverId = getServerId();
   await gotoAppShell(page);
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
   await expect(settingsButton).toBeVisible({ timeout: 30_000 });
   await settingsButton.click();
   await expect(page).toHaveURL(/\/settings(?:\?|$)/, { timeout: 30_000 });
-  await page.getByRole("button", { name: "Agent profiles", exact: true }).click();
-  await expectAppRoute(page, buildSettingsHostSectionRoute(serverId, "agent-profiles"));
-  await expect(page.getByTestId("agent-profiles-card")).toBeVisible({ timeout: 30_000 });
+  await openAgentProfilesFromSettings(page);
 }
 
 export async function expectNoAgentProfiles(page: Page): Promise<void> {

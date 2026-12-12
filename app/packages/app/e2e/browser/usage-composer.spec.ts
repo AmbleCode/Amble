@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { composerLocator, expectComposerVisible } from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { openModelPicker } from "../support/helpers/agent-profiles";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 
@@ -22,22 +23,14 @@ async function openUsageDetails(page: Page, compact = false) {
   return details;
 }
 
-function taskLabelFits(trigger: Element): boolean {
-  const label = Array.from(trigger.querySelectorAll("div")).find(
-    (node) => node.textContent === "Agent" && node.childElementCount === 0,
-  );
-  return !label || label.scrollWidth <= label.clientWidth;
-}
-
 function toolbarGlyphCenters(composer: Element) {
-  const task = composer.querySelector('[data-testid="task-mode-control"]');
-  let toolbar = task?.parentElement;
-  while (toolbar && !toolbar.querySelector('[data-testid="message-input-attach-button"]')) {
-    toolbar = toolbar.parentElement;
-  }
-  // The first shared ancestor is the left group; its parent also contains
-  // context, voice and Send. The compact context circle keeps its input slot.
-  return Array.from(toolbar?.parentElement?.querySelectorAll("svg") ?? [])
+  const attach = composer.querySelector('[data-testid="message-input-attach-button"]');
+  // Climb past the attach button's own wrappers to the left group, the first
+  // ancestor holding another glyph; its parent also holds context, voice and Send.
+  // The compact context circle keeps its input slot.
+  let group = attach;
+  while (group && group.querySelectorAll("svg").length < 2) group = group.parentElement;
+  return Array.from(group?.parentElement?.querySelectorAll("svg") ?? [])
     .filter((glyph) => glyph.getClientRects().length > 0 && !glyph.closest('[role="radio"]'))
     .map((glyph) => {
       const bounds = glyph.getBoundingClientRect();
@@ -262,17 +255,14 @@ for (const width of [1280, 390])
       const input = composerLocator(page);
       await input.fill(draft);
       const composer = page.getByTestId("message-input-root").filter({ visible: true }).first();
-      const task = composer.getByTestId("task-mode-control");
+      const attach = composer.getByTestId("message-input-attach-button");
       for (const viewportWidth of [1280, 1000, 720, 390, 320]) {
         await page.setViewportSize({ width: viewportWidth, height: 900 });
-        await expect(task).toBeVisible();
+        await expect(attach).toBeVisible();
         await expect(input).toHaveValue(draft);
         await expect(pill).toHaveText("12%");
         await expect(pill.locator("svg")).toHaveAttribute("width", "32");
-        await task.focus();
-        await expect(task).toHaveCSS("outline-style", "none");
         await input.focus();
-        await expect.poll(() => task.evaluate(taskLabelFits)).toBe(true);
         await expect.poll(() => composer.evaluate(isUsageCardSettled)).toBe(true);
         await composer.screenshot({
           path: testInfo.outputPath(`composer-crop-${width}-${viewportWidth}.png`),
@@ -286,7 +276,7 @@ for (const width of [1280, 390])
             { message: `Composer toolbar icons share one row at ${viewportWidth}px` },
           )
           .toBeLessThanOrEqual(1);
-        if (!(await task.textContent())?.trim()) await expect(task.locator("svg")).toHaveCount(1);
+        await expect(attach.locator("svg")).toHaveCount(1);
         await page.screenshot({
           path: testInfo.outputPath(`composer-${width}-${viewportWidth}.png`),
         });
@@ -310,10 +300,10 @@ for (const width of [1280, 390])
       await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
       await expect(card.getByText(/^58%/)).toBeVisible();
       await expect(card.getByText("Code review", { exact: true })).toBeVisible();
-      const credits = card.getByTestId("usage-balance-credits");
-      await expect(credits.getByText("Credits", { exact: true })).toBeVisible();
-      await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
-      await expect(credits.getByRole("progressbar")).toHaveCount(0);
+      const credits = card.getByTestId("provider-usage-balance-credits-value");
+      await expect(card.getByText("Credits", { exact: true })).toBeVisible();
+      await expect(credits).toHaveText("250 left");
+      await expect(credits.locator("../..").getByRole("progressbar")).toHaveCount(0);
       await expect(card.getByText("999 left", { exact: true })).toHaveCount(0);
       const popover = page.getByRole("dialog", { name: "Context window", exact: true });
       const contextSection = popover.getByTestId("context-window-summary");
@@ -352,7 +342,7 @@ for (const width of [1280, 390])
       }
       await card.getByRole("button", { name: "Refresh Codex", exact: true }).click();
       await expect(card.getByText(/^36%/)).toBeVisible();
-      await expect(credits.getByText("180 left", { exact: true })).toBeVisible();
+      await expect(credits).toHaveText("180 left");
       await expect(pill).toHaveText("24%");
       await expect(usageSection.getByText("24% weekly", { exact: true })).toHaveCount(0);
       await expect(contextSection.getByText("25% used", { exact: true })).toBeVisible();
@@ -439,7 +429,9 @@ for (const width of [1280, 390]) {
   });
 }
 
-test("an older host without agent scope still resolves the agent's account", async ({ page }) => {
+test("a computer that does not advertise agent scope still shows the agent's account", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
@@ -448,6 +440,7 @@ test("an older host without agent scope still resolves the agent's account", asy
       JSON.stringify({ theme: "dark", usage: { displayAs: "remaining", pins: [] } }),
     );
   });
+  // Released computers answer for the agent's account without advertising that they do.
   const usage = await installUsageReportsFixture(page, {
     usageAgentScope: false,
     agentReportIds: ["codex:active-key"],
@@ -471,11 +464,50 @@ test("an older host without agent scope still resolves the agent's account", asy
     await expect(pill).toHaveText("12%");
     await openUsageDetails(page);
     await expect(page.getByTestId("usage-report-codex:active-key").getByText(/^58%/)).toBeVisible();
-    // Without the gate the client resolves the id itself, then reads exactly that report.
-    expect(usage.agentRequests().every((request) => request.agentId === session.agentId)).toBe(
-      true,
-    );
-    expect(usage.listRequests().some((request) => request.agentId === session.agentId)).toBe(false);
+    await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
+    // The app asks by agent id; it does not resolve a report id first.
+    expect(usage.listRequests().some((request) => request.agentId === session.agentId)).toBe(true);
+    expect(usage.listRequests().some((request) => request.reportIds !== undefined)).toBe(false);
+  } finally {
+    await session.cleanup();
+  }
+});
+
+test("the model picker says when a model is back and how much its connection used", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const backAt = new Date(Date.now() + 2 * 3_600_000).toISOString();
+  const usage = await installUsageReportsFixture(page, {
+    lists: [[]],
+    routingConnections: [
+      { providerId: "mock", usedPct: 87, backAt: null },
+      { providerId: "mock", modelId: "ten-second-stream", usedPct: null, backAt },
+    ],
+  });
+  const session = await seedMockAgentWorkspace({
+    repoPrefix: "usage-composer-back-at-",
+    title: "Back at in the picker",
+    initialPrompt: "emit 1 coalesced agent stream update",
+  });
+  try {
+    await openAgentRoute(page, session);
+    await expectComposerVisible(page);
+    await openModelPicker(page);
+    const picker = page.getByTestId("combobox-desktop-container");
+    // The model the provider reported a limit for says when it is back; the others do not.
+    const limited = picker.getByTestId("model-row-mock-ten-second-stream");
+    await expect(limited).toContainText(/Back at \d{1,2}[:.]\d{2}/);
+    await expect(
+      picker.locator('[data-testid^="model-row-mock-"]').filter({ hasText: "Back at" }),
+    ).toHaveCount(1);
+    // The connection's other models show the connection's own share.
+    const other = picker.getByTestId("model-row-mock-one-minute-stream");
+    await expect(other).toContainText("87% used");
+    await expect(other).not.toContainText("Back at");
+    // Both lines come from the recorded reading; nothing forced a refresh.
+    expect(usage.listRequests().every((request) => request.forceRefresh === false)).toBe(true);
   } finally {
     await session.cleanup();
   }
@@ -501,7 +533,7 @@ test("a conversation without a report never displays another account's quota", a
     await openUsageDetails(page);
     await expect(page.getByRole("progressbar", { name: "Context window" })).toBeVisible();
     await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
-    await expect(page.getByTestId("usage-balance-credits")).toHaveCount(0);
+    await expect(page.getByTestId("provider-usage-balance-credits-value")).toHaveCount(0);
   } finally {
     await session.cleanup();
   }
@@ -553,8 +585,8 @@ test("failed active-key refresh retains the cached report and recovers", async (
     await expect(card.getByText("Exampleaccount1", { exact: true })).toBeVisible();
     await expect(card.getByText("Pro", { exact: true })).toBeVisible();
     await expect(card.getByText(/^58%/)).toBeVisible();
-    const credits = card.getByTestId("usage-balance-credits");
-    await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
+    const credits = card.getByTestId("provider-usage-balance-credits-value");
+    await expect(credits).toHaveText("250 left");
     expect(usage.agentRequests().every((request) => request.agentId === session.agentId)).toBe(
       true,
     );
@@ -566,13 +598,13 @@ test("failed active-key refresh retains the cached report and recovers", async (
     await refresh.click();
     await expect(card.getByTestId("usage-refresh-error")).toHaveText("Unable to refresh usage");
     await expect(card.getByText(/^58%/)).toBeVisible();
-    await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
+    await expect(credits).toHaveText("250 left");
     await expect(pill).toHaveText("12%");
     await expect(refresh).toBeEnabled();
 
     await refresh.click();
     await expect(card.getByText(/^36%/)).toBeVisible();
-    await expect(credits.getByText("180 left", { exact: true })).toBeVisible();
+    await expect(credits).toHaveText("180 left");
     await expect(pill).toHaveText("12%");
     await expect(card.getByTestId("usage-refresh-error")).toHaveCount(0);
     await expect(refresh).toBeEnabled();

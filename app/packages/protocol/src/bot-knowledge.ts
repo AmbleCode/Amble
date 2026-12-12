@@ -194,6 +194,18 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     skillId: z.string().min(1).max(150),
     projectId: id.optional(),
   }),
+  /**
+   * Owner-only. The installed skills this Bot may use: every installed skill with its switch (none
+   * on until the Owner turns one on). A host that predates this rejects the action.
+   */
+  z.object({ action: z.literal("list_skill_grants"), agentId: id }),
+  z.object({
+    action: z.literal("set_skill_grant"),
+    agentId: id,
+    skillId: z.string().min(1).max(150),
+    projectId: id.optional(),
+    enabled: z.boolean(),
+  }),
   z.strictObject({
     action: z.literal("apply_skill"),
     agentId: id,
@@ -255,6 +267,11 @@ export const BotKnowledgeSkillSchema = z.strictObject({
   name: z.string().max(100),
   revision: digest,
 });
+export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
+  revision: true,
+})
+  .extend({ enabled: z.boolean() })
+  .strip();
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
@@ -262,6 +279,10 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
   z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
   z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
+  z.object({
+    type: z.literal("skill-grants"),
+    skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
+  }),
   z.strictObject({
     type: z.literal("skill"),
     skill: BotKnowledgeSkillSchema.extend({ content: z.string().max(128 * 1024) }),
@@ -313,5 +334,6 @@ export type BotPersonMemoryRequest = z.infer<typeof BotPersonMemoryRequestSchema
 export type BotKnowledgeAnyRequest = z.infer<typeof BotKnowledgeAnyRequestSchema>;
 export type BotKnowledgeResult = z.infer<typeof BotKnowledgeResultSchema>;
 export type BotKnowledgeSkill = z.infer<typeof BotKnowledgeSkillSchema>;
+export type BotKnowledgeSkillGrant = z.infer<typeof BotKnowledgeSkillGrantSchema>;
 export type BotKnowledgeCleanupPreview = z.infer<typeof BotKnowledgeCleanupPreviewSchema>;
 export type BotKnowledgeCleanupReceipt = z.infer<typeof BotKnowledgeCleanupReceiptSchema>;

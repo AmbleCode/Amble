@@ -7,7 +7,7 @@ Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install the editor
 ```sh
 cd plugin-examples/markdown-panel
 npm install
-paseo plugin install "$PWD"
+amble plugin install "$PWD"
 ```
 
 Open a `.md` or `.markdown` file in Files. Choose **Rich Markdown — markdown-panel** in the

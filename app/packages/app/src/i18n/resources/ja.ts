@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ja: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["ja"],
   publicLinks: publicLinkResources["ja"],
   pluginCombobox: {
     searching: "検索中…",
@@ -203,6 +206,7 @@ export const ja: TranslationResources = {
       addFile: "ファイルをアップロード",
       addIssueOrPr: "イシューまたはPRを追加",
       addIssueOrPr_mr: "イシューまたはMRを追加",
+      attachPluginSource: "{{source}}を添付",
       dropImagesHere: "ここに画像をドロップ",
       dropFilesHere: "ここにファイルをドロップ",
       openImage: "画像添付ファイルを開く",
@@ -237,6 +241,7 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      sendLater: "このメッセージを指定時刻または利用枠の回復時に送信",
     },
     github: {
       searching: "検索中...",
@@ -346,6 +351,21 @@ export const ja: TranslationResources = {
       clearSearch: "検索をクリア",
     },
   },
+  waiting: {
+    title: "待機中",
+    subtitle: "時間または利用枠の回復を待っているチャット",
+  },
+  sendLater: {
+    title: "後で送信",
+    cancel: "キャンセル",
+    submit: "予約",
+    scheduling: "予約中...",
+    whenLabel: "いつ",
+    whenHint: "遅延（2h、45m）、時刻（9:30 pm）、日付（2026-12-10）、または reset。",
+    whenPlaceholder: "2h、9:30 pm、2026-12-10、reset",
+    whenInvalid: "2h、9:30 pm、2026-12-10、reset のいずれかを使用してください。",
+    open: "後で送信",
+  },
   agentList: {
     fallbackTitle: "新しいセッション",
     dateSections: {
@@ -433,6 +453,11 @@ export const ja: TranslationResources = {
       insertAndSend: "文字起こしを挿入して送信",
       failed: "音声入力に失敗しました: {{error}}",
       failedRetry: "音声入力に失敗しました。再試行をタップしてください。",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "回答を送信できませんでした。もう一度お試しください。",
@@ -603,6 +628,7 @@ export const ja: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ja,
       filter: {
         placeholder: "ファイルを検索",
         clear: "検索をクリア",
@@ -1494,6 +1520,8 @@ export const ja: TranslationResources = {
         select: "選択",
         archive: "アーカイブ",
         archiveWorkspace: "ワークスペースをアーカイブ",
+        markAsRead: "既読にする",
+        markAsUnread: "未読にする",
         hideFromSidebar: "サイドバーから非表示",
         archiving: "アーカイブ中...",
         hiding: "非表示にしています...",
@@ -2305,7 +2333,7 @@ export const ja: TranslationResources = {
     empty: "表示する変更がありません",
   },
   serviceUrl: {
-    title: "サービスURLを開く",
+    title: "リンクを開く",
     message: "{{url}}を開きますか？",
     inPaseo: "Ambleで",
     externalBrowser: "外部ブラウザ",
@@ -2346,6 +2374,9 @@ export const ja: TranslationResources = {
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "このパネルを表示できません",
+    },
     draft: {
       newAgent: "新しいエージェント",
       creatingAgent: "エージェントを作成中",
@@ -2470,6 +2501,11 @@ export const ja: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "閉じる",
+    olderRelayDevice: {
+      title: "デバイスの更新が必要です",
+      description:
+        "古いバージョンの Amble を使用しているデバイスがリレー経由で接続しようとしました。そのデバイスの Amble を更新してください。",
+    },
   },
   contextWindow: {
     noData: "コンテキストデータがありません",
@@ -2813,6 +2849,22 @@ export const ja: TranslationResources = {
           "外観、プロバイダー、プロジェクト、スマートフォンのペアリングをもう一度設定します",
         action: "セットアップを再表示",
       },
+      botsLayout: {
+        label: "Bot のレイアウト",
+        description:
+          "「新」はボード、タイル、スペース、ツールを備えた新しいデザインの Bot です。「旧」は以前のレイアウトです。このデバイスにすぐ反映されます。",
+        new: "新",
+        legacy: "旧",
+      },
+      pluginExecutionBypass: {
+        label: "確認せずにプラグインを実行",
+        description:
+          "接続中のどのホストも Amble 内でプラグインコードを実行し、他のホストにアクセスできます",
+        confirmTitle: "確認せずにプラグインを実行しますか？",
+        confirmMessage:
+          "接続中のどのホストも Amble 内でプラグインコードを実行し、接続中の他のホストにアクセスできます。接続するすべてのホストを信頼する場合にのみオンにしてください。",
+        confirmAction: "オンにする",
+      },
       browserData: {
         title: "ブラウザーデータ",
         profilesTitle: "ブラウザープロファイル",
@@ -3056,6 +3108,11 @@ export const ja: TranslationResources = {
         contentWidthWide: "ワイド",
         contentWidthFull: "全幅",
         contentWidthCustom: "カスタム幅 · {{width}} px",
+        pillsPosition: "ピルの位置",
+        pillsPositionHint:
+          "タスク、サブエージェント、変更の表示位置：入力欄の上、またはチャットの上部",
+        pillsPositionBottom: "入力欄の上",
+        pillsPositionTop: "チャットの上部",
       },
       syntax: {
         title: "構文ハイライト",
@@ -3099,6 +3156,8 @@ export const ja: TranslationResources = {
         newTab: "新しいタブ",
         closeCurrentTab: "現在のタブを閉じる",
         jumpToWorkspace: "ワークスペースにジャンプ",
+        switchRecentWorkspace: "最近のワークスペースを切り替え",
+        switchRecentWorkspaceReverse: "最近のワークスペースを切り替え（逆順）",
         jumpToTab: "タブにジャンプ",
         previousWorkspace: "前のワークスペース",
         nextWorkspace: "次のワークスペース",
@@ -3221,6 +3280,9 @@ export const ja: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "非表示：サイドバーにバッジは出ません。",
+          rowOff: "サイドバーの行でコンピューター名の表示がオフです。",
+          singleHost: "サイドバーに2台目のコンピューターがあると表示されます。",
         },
       },
       notFound: "ホストが見つかりません",
@@ -3719,6 +3781,18 @@ export const ja: TranslationResources = {
         saving: "保存中...",
         cancel: "キャンセル",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "最近のワークスペース",
+    empty: "最近のワークスペースはありません",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "移動",
+      jump: "ジャンプ",
+      releaseKey: "{{modifier}}を離す",
+      switch: "切り替え",
+      cancel: "キャンセル",
     },
   },
 } as const;

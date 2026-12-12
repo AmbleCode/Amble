@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { expect, test } from "../support/fixtures";
@@ -16,6 +17,15 @@ import {
   openSettingsHost,
   openSettingsHostSection,
 } from "../support/helpers/settings";
+
+// The runner has no Claude CLI, and a provider that is not installed lists no models. Point Claude
+// at an executable that exists so its custom models can be managed.
+test.use({
+  e2eDaemonConfig: {
+    version: 1,
+    agents: { providers: { claude: { command: [process.execPath] } } },
+  },
+});
 
 const longModelId = "custom-model-with-a-long-name-".repeat(6);
 const shortModelId = "custom-short";

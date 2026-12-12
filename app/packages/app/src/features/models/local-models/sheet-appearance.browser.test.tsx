@@ -38,6 +38,7 @@ vi.mock("lucide-react-native", async () => {
   const original = await vi.importActual("lucide-react-native");
   const names = {
     BookOpen: "book-open",
+    ChevronRight: "chevron-right",
     Cpu: "cpu",
     ExternalLink: "external-link",
     Link: "link",
@@ -209,7 +210,8 @@ test.each([
       await page.getByRole("button", { name: "Set Up LM Studio", exact: true }).click();
       expect(openExternalUrl).toHaveBeenCalledWith("https://lmstudio.ai/download");
       expect(footer.getBoundingClientRect().top).toBeCloseTo(footerTop, 0);
-      await page.getByTestId("model-discovery-scan").click();
+      await page.getByRole("button", { name: "Find servers on this network", exact: true }).click();
+      await page.getByRole("button", { name: "Search this network", exact: true }).click();
       expect(fixture.client.discoverModelServers).toHaveBeenCalledWith({
         lan: true,
         loopback: true,
@@ -342,6 +344,167 @@ test("long saved models retain details, technical data and connection settings o
     await expect
       .element(page.getByRole("textbox", { name: "Server address" }))
       .toHaveValue("http://workstation.local:11434/v1");
+  } finally {
+    fixture.dispose();
+  }
+});
+
+function follows(first: string, second: string) {
+  return (
+    page.getByTestId(first).element().compareDocumentPosition(page.getByTestId(second).element()) &
+    Node.DOCUMENT_POSITION_FOLLOWING
+  );
+}
+
+const recommendation: Awaited<ReturnType<NonNullable<LocalModelsClient["recommendLocalModel"]>>> = {
+  generatedAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+  hardware: {
+    platform: "darwin",
+    arch: "arm64",
+    cpuCount: 10,
+    totalMemoryBytes: 32e9,
+    freeMemoryBytes: 16e9,
+    accelerator: "apple-silicon",
+    unifiedMemory: true,
+  },
+  budget: {
+    totalMemoryBytes: 32e9,
+    freeMemoryBytes: 16e9,
+    budgetBytes: 8e9,
+    limitedBy: "total",
+    totalShare: 0.25,
+    freeShare: 0.6,
+  },
+  recommendations: [
+    {
+      model: {
+        id: "granite-4.2-3b-q4",
+        family: "IBM Granite 4.2",
+        tier: "3B",
+        quantization: "Q4",
+        qualityRank: 34,
+        artifactBytes: 2e9,
+        estimatedWorkingSetBytes: 3e9,
+        contextLength: 131072,
+        capabilities: { text: true, tools: true },
+        referenceUrl: "https://example.com/granite",
+      },
+      headroomBytes: 5e9,
+      reason: "Fits.",
+    },
+  ],
+  fallback: "local",
+  catalogVersion: "granite-4.2-2026-09",
+  provisional: true,
+};
+
+test.each([
+  [380, "light"],
+  [1280, "dark"],
+] as const)(
+  "the recommended model is the primary path and other ways stay collapsed at %i in %s",
+  async (width, scheme) => {
+    appearance.scheme = scheme;
+    appearance.scale = 1;
+    await page.viewport(width, 800);
+    const fixture = await mount({
+      ...emptyClient(),
+      recommendLocalModel: vi.fn(async () => recommendation),
+    });
+    try {
+      await expect
+        .element(page.getByRole("button", { name: "View model", exact: true }))
+        .toBeVisible();
+      await expect
+        .element(page.getByText("About 3.0 GB · fits your 8.0 GB memory budget (estimate)"))
+        .toBeVisible();
+      const apps = page.getByRole("button", { name: "Choose a model app", exact: true });
+      await expect.element(apps).toHaveAttribute("aria-expanded", "false");
+      expect(
+        page.getByRole("button", { name: "Set Up LM Studio", exact: true }).query(),
+      ).toBeNull();
+      expect(
+        page.getByRole("button", { name: "Search this network", exact: true }).query(),
+      ).toBeNull();
+      expect(follows("model-recommendation-section", "local-model-path-apps")).toBeTruthy();
+      expect(follows("local-model-path-apps", "local-model-path-network")).toBeTruthy();
+      expect(follows("local-model-path-network", "local-model-path-manual")).toBeTruthy();
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: `../../../../.vitest-screenshots/local-model-recommended-${scheme}-${width}.png`,
+      });
+
+      await apps.click();
+      await expect.element(apps).toHaveAttribute("aria-expanded", "true");
+      await expect
+        .element(page.getByRole("button", { name: "Set Up LM Studio", exact: true }))
+        .toBeVisible();
+      await page.screenshot({
+        path: `../../../../.vitest-screenshots/local-model-recommended-open-${scheme}-${width}.png`,
+      });
+      await page.getByRole("button", { name: "View model", exact: true }).click();
+      expect(openExternalUrl).toHaveBeenCalledWith("https://example.com/granite");
+    } finally {
+      fixture.dispose();
+    }
+  },
+);
+
+test("a responding Ollama is the primary path, with LM Studio one row away", async () => {
+  appearance.scheme = "dark";
+  appearance.scale = 1;
+  await page.viewport(380, 800);
+  const client = emptyClient();
+  client.recommendLocalModel = vi.fn(async () => recommendation);
+  client.managedLocalModel = vi.fn(async () => ({
+    ollama: "running" as const,
+    installed: false,
+    job: null,
+    models: [
+      {
+        id: "granite",
+        name: "granite4.2:3b-q4_K_M",
+        digest: `sha256:${"a".repeat(64)}`,
+        downloadBytes: 2_244_023_965,
+        license: "Apache-2.0",
+      },
+    ],
+  }));
+  const fixture = await mount(client);
+  try {
+    await expect.element(page.getByRole("button", { name: "Review model download" })).toBeVisible();
+    await expect.element(page.getByText("Ollama is running", { exact: true })).toBeVisible();
+    expect(follows("local-model-path-apps", "model-recommendation-section")).toBeTruthy();
+    expect(page.getByRole("button", { name: "Set Up LM Studio", exact: true }).query()).toBeNull();
+    await page.screenshot({
+      path: "../../../../.vitest-screenshots/local-model-ollama-running-380.png",
+    });
+    await page.getByRole("button", { name: "Use LM Studio instead", exact: true }).click();
+    await expect
+      .element(page.getByRole("button", { name: "Set Up LM Studio", exact: true }))
+      .toBeVisible();
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("the empty state explains the situation once and leads with one path", async () => {
+  appearance.scheme = "light";
+  appearance.scale = 1;
+  await page.viewport(380, 800);
+  const fixture = await mount();
+  try {
+    await expect.element(page.getByTestId("local-models-empty")).toBeVisible();
+    await expect.element(page.getByText("Set up a model app", { exact: true })).toBeVisible();
+    expect(document.body.textContent?.match(/No local models found/g)).toHaveLength(1);
+    expect(document.body.textContent?.match(/No model server is running/g)).toHaveLength(1);
+    expect(follows("local-models-empty", "local-model-path-apps")).toBeTruthy();
+    expect(follows("local-model-path-apps", "local-model-path-network")).toBeTruthy();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(380);
+    await page.screenshot({
+      path: "../../../../.vitest-screenshots/local-model-empty-380.png",
+    });
   } finally {
     fixture.dispose();
   }

@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import type { AgentProvider, ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
 import {
@@ -35,8 +36,10 @@ export function useContinueOnProvider(input: {
   supported: boolean;
   client: ProviderContinueClient | null;
   agent: { provider: string; model?: string | null } | null;
+  /** The host refused the move; the chat is still where it was. */
+  onMoveFailed?: (provider: string, modelId: string) => void;
 }): { continueOn(keyId: string, modelId: string): void } {
-  const { serverId, agentId, supported, client, agent } = input;
+  const { serverId, agentId, supported, client, agent, onMoveFailed } = input;
   const toast = useToast();
   const busy = useSessionStore((state) => {
     const current = state.sessions[serverId]?.agents.get(agentId);
@@ -54,11 +57,13 @@ export function useContinueOnProvider(input: {
   const run = useCallback(
     async (target: ContinueTarget) => {
       const outcome = await request(target);
-      if (outcome.status === "failed") toast.error(outcome.message);
-      else if (outcome.status === "blocked") toast.error(explainBlockedPlan(outcome.reason));
+      if (outcome.status === "failed") {
+        toast.error(outcome.message);
+        onMoveFailed?.(target.provider, target.model ?? "");
+      } else if (outcome.status === "blocked") toast.error(explainBlockedPlan(outcome.reason));
       return outcome;
     },
-    [request, toast],
+    [onMoveFailed, request, toast],
   );
   const continueOn = useCallback(
     (keyId: string, modelId: string) => {
@@ -70,6 +75,22 @@ export function useContinueOnProvider(input: {
     [run],
   );
   return { continueOn };
+}
+
+/**
+ * Whether a pick moves a chat now, instead of waiting for the next message. A chat whose last turn
+ * failed has work to carry on, which the host only does for a move it makes itself. Amble Routing
+ * is a list of connections, so only the host can put a chat on it.
+ */
+export function movesChatNow(input: {
+  supported: boolean;
+  target: string;
+  /** The provider the chat's session is really on, also when it is routed. */
+  current: string | undefined;
+  status: string | undefined;
+}): boolean {
+  if (!input.supported || input.target === input.current) return false;
+  return input.status === "error" || input.target === LYRE_ROUTING_PROVIDER_ID;
 }
 
 /**
@@ -110,6 +131,7 @@ export function useSelectProviderAndModel(input: {
   agent: { provider: string; model?: string | null } | null;
   currentProvider: string | undefined;
   selectInPlace: (modelId: string) => unknown;
+  onMoveFailed?: (provider: string, modelId: string) => void;
 }): (provider: AgentProvider, modelId: string) => void {
   const { currentProvider, selectInPlace, ...rest } = input;
   const { continueOn } = useContinueOnProvider(rest);

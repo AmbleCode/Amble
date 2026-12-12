@@ -3,7 +3,8 @@ import { AppearanceText as Text } from "@/appearance/text";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   SYNTAX_THEME_OPTIONS,
@@ -20,6 +21,7 @@ import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry"
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
   buildFontFamilyOptions,
+  buildFontSizeOptions,
   fontPreviewFamily,
   matchFontFamilyOptionId,
   resolveFontFamilyLabel,
@@ -40,11 +42,13 @@ import {
   useAppSettings,
   type AppSettings,
   type ComposerIndicatorMode,
+  type ComposerPillsPosition,
   type ContentWidthPreset,
 } from "@/hooks/use-settings";
 import { DEFAULT_MONO_FONT_STACK, DEFAULT_UI_FONT_STACK } from "@/styles/theme";
 import { isNative } from "@/constants/platform";
 import { settingsStyles } from "@/styles/settings";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { AppearancePreview } from "./appearance-preview";
 
 // Subscribe the input leaf to numeric theme changes without resetting its editing state.
@@ -86,6 +90,20 @@ interface FontFamilyRowProps {
   /** Offers the common families for this kind as a picker above the free-text field. */
   kind?: FontFamilyKind;
   systemLabel?: string;
+  /** Anchor for the row; its picker trigger is `<testID>-trigger`. */
+  testID: string;
+}
+
+/** A font row stacks its controls under the title and hint on narrow screens. */
+function useFontRowStyle(withBorder: boolean) {
+  const isCompact = useIsCompactFormFactor();
+  const base = withBorder ? styles.rowWithBorder : settingsStyles.row;
+  return {
+    row: isCompact ? [base, styles.rowStacked] : base,
+    content: isCompact
+      ? [settingsStyles.rowContent, styles.rowContentStacked]
+      : settingsStyles.rowContent,
+  };
 }
 
 function FontFamilyRow({
@@ -100,7 +118,9 @@ function FontFamilyRow({
   onCommit,
   kind,
   systemLabel = "",
+  testID,
 }: FontFamilyRowProps) {
+  const rowStyle = useFontRowStyle(withBorder);
   const inputRef = useRef<EditingTextInputHandle>(null);
   const handleCommit = useCallback(() => {
     const committed = onCommit(draft);
@@ -167,8 +187,8 @@ function FontFamilyRow({
   }, [value]);
 
   return (
-    <View style={withBorder ? styles.rowWithBorder : settingsStyles.row}>
-      <View style={settingsStyles.rowContent}>
+    <View testID={testID} style={rowStyle.row}>
+      <View style={rowStyle.content}>
         <Text style={settingsStyles.rowTitle}>{title}</Text>
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
@@ -186,7 +206,9 @@ function FontFamilyRow({
             renderOption={renderPreview}
             searchable
             size="sm"
+            field={false}
             testID={`font-family-picker-${kind}`}
+            triggerTestID={`${testID}-trigger`}
           />
         ) : null}
         <TextInput
@@ -216,6 +238,11 @@ interface FontSizeRowProps {
   withBorder?: boolean;
   onChangeDraft: (value: string) => void;
   onCommit: () => string;
+  min: number;
+  max: number;
+  onPick: (value: number) => void;
+  /** Anchor for the row; its picker trigger is `<testID>-trigger`. */
+  testID: string;
 }
 
 function FontSizeRow({
@@ -226,20 +253,60 @@ function FontSizeRow({
   withBorder = true,
   onChangeDraft,
   onCommit,
+  min,
+  max,
+  onPick,
+  testID,
 }: FontSizeRowProps) {
+  const rowStyle = useFontRowStyle(withBorder);
   const inputRef = useRef<EditingTextInputHandle>(null);
   const handleCommit = useCallback(() => {
     const committed = onCommit();
     inputRef.current?.replaceText(committed);
   }, [onCommit]);
+  const sizeOptions = useMemo<SelectFieldOption<number>[]>(
+    () =>
+      buildFontSizeOptions(min, max).map((option) => ({
+        id: option.id,
+        value: option.value,
+        label: option.label,
+      })),
+    [min, max],
+  );
+  const picked = draft.length > 0 ? Number.parseInt(draft, 10) : null;
+  const pickedDisplay = useMemo(
+    () => (picked === null ? null : { label: `${picked} px` }),
+    [picked],
+  );
+  const handlePick = useCallback(
+    (size: number) => {
+      onChangeDraft(String(size));
+      onPick(size);
+      inputRef.current?.replaceText(String(size));
+    },
+    [onChangeDraft, onPick],
+  );
 
   return (
-    <View style={withBorder ? styles.rowWithBorder : settingsStyles.row}>
-      <View style={settingsStyles.rowContent}>
+    <View testID={testID} style={rowStyle.row}>
+      <View style={rowStyle.content}>
         <Text style={settingsStyles.rowTitle}>{title}</Text>
         <Text style={settingsStyles.rowHint}>{hint}</Text>
       </View>
       <View style={styles.sizeField}>
+        <SelectField
+          label={title}
+          value={picked}
+          selectedDisplay={pickedDisplay}
+          options={sizeOptions}
+          onChange={handlePick}
+          placeholder={title}
+          emptyText={title}
+          searchable
+          size="sm"
+          field={false}
+          triggerTestID={`${testID}-trigger`}
+        />
         <TextInput
           ref={inputRef}
           initialValue={draft}
@@ -292,6 +359,35 @@ function ComposerIndicatorRow({
       options={options}
       onValueChange={onChange}
     />
+  );
+}
+
+function PillsPositionRow({
+  value,
+  onChange,
+}: {
+  value: ComposerPillsPosition;
+  onChange: (value: ComposerPillsPosition) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.contentWidthRow} testID="settings-appearance-pills-position">
+      <View>
+        <Text style={settingsStyles.rowTitle}>{t("settings.appearance.layout.pillsPosition")}</Text>
+        <Text style={settingsStyles.rowHint}>
+          {t("settings.appearance.layout.pillsPositionHint")}
+        </Text>
+      </View>
+      <SegmentedControl<ComposerPillsPosition>
+        testID="pills-position-options"
+        value={value}
+        onValueChange={onChange}
+        options={[
+          { value: "bottom", label: t("settings.appearance.layout.pillsPositionBottom") },
+          { value: "top", label: t("settings.appearance.layout.pillsPositionTop") },
+        ]}
+      />
+    </View>
   );
 }
 
@@ -430,6 +526,12 @@ export function AppearanceSection() {
     },
     [updateSettings],
   );
+  const handlePillsPositionChange = useCallback(
+    (composerPillsPosition: ComposerPillsPosition) => {
+      void updateSettings({ composerPillsPosition });
+    },
+    [updateSettings],
+  );
   const handleContentWidthChange = useCallback(
     (contentWidth: ContentWidthPreset) => {
       void updateSettings({ contentWidth });
@@ -487,6 +589,19 @@ export function AppearanceSection() {
   const handleContentSizeChange = useCallback((value: string) => {
     setContentSizeDraft(value.replace(/[^\d]/g, ""));
   }, []);
+
+  const pickUiBaseSize = useCallback(
+    (uiBaseFontSize: number) => void updateSettings({ uiBaseFontSize }),
+    [updateSettings],
+  );
+  const pickContentSize = useCallback(
+    (contentFontSize: number) => void updateSettings({ contentFontSize }),
+    [updateSettings],
+  );
+  const pickCodeSize = useCallback(
+    (codeFontSize: number) => void updateSettings({ codeFontSize }),
+    [updateSettings],
+  );
 
   const commitUiBaseSize = useCallback(() => {
     const parsed = parseClampedFontSize(uiBaseSizeDraft, {
@@ -560,11 +675,18 @@ export function AppearanceSection() {
       <SettingsSection title={t("settings.appearance.layout.title")}>
         <View style={settingsStyles.card}>
           <ContentWidthRow value={settings.contentWidth} onChange={handleContentWidthChange} />
+          <PillsPositionRow
+            value={settings.composerPillsPosition}
+            onChange={handlePillsPositionChange}
+          />
           <AgentTelemetrySetting />
         </View>
       </SettingsSection>
       {/* Fonts stays last: the live preview below it reflects every font and syntax control. */}
-      <SettingsSection title={t("settings.appearance.fonts.title")}>
+      <SettingsSection
+        title={t("settings.appearance.fonts.title")}
+        testID="settings-appearance-fonts"
+      >
         <View style={settingsStyles.card}>
           {showInterfaceFontFamilyRow ? (
             <FontFamilyRow
@@ -579,6 +701,7 @@ export function AppearanceSection() {
               onCommit={commitUiFontFamily}
               kind="interface"
               systemLabel={t("settings.appearance.fonts.systemDefault")}
+              testID="settings-appearance-font-interface-font"
             />
           ) : null}
           <FontSizeRow
@@ -589,6 +712,10 @@ export function AppearanceSection() {
             withBorder={showInterfaceFontFamilyRow}
             onChangeDraft={handleUiBaseSizeChange}
             onCommit={commitUiBaseSize}
+            min={MIN_UI_BASE_FONT_SIZE}
+            max={MAX_UI_BASE_FONT_SIZE}
+            onPick={pickUiBaseSize}
+            testID="settings-appearance-font-interface-size"
           />
           <FontSizeRow
             title={t("settings.appearance.fonts.contentSize")}
@@ -597,6 +724,10 @@ export function AppearanceSection() {
             draft={contentSizeDraft}
             onChangeDraft={handleContentSizeChange}
             onCommit={commitContentSize}
+            min={MIN_CONTENT_FONT_SIZE}
+            max={MAX_CONTENT_FONT_SIZE}
+            onPick={pickContentSize}
+            testID="settings-appearance-font-content-size"
           />
           <FontFamilyRow
             title={t("settings.appearance.fonts.codeFont")}
@@ -610,6 +741,7 @@ export function AppearanceSection() {
             onCommit={commitMonoFontFamily}
             kind="code"
             systemLabel={t("settings.appearance.fonts.systemDefault")}
+            testID="settings-appearance-font-code-font"
           />
           <FontSizeRow
             title={t("settings.appearance.fonts.codeSize")}
@@ -618,6 +750,10 @@ export function AppearanceSection() {
             draft={codeSizeDraft}
             onChangeDraft={handleCodeSizeChange}
             onCommit={commitCodeSize}
+            min={MIN_CODE_FONT_SIZE}
+            max={MAX_CODE_FONT_SIZE}
+            onPick={pickCodeSize}
+            testID="settings-appearance-font-code-size"
           />
         </View>
       </SettingsSection>
@@ -645,6 +781,19 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[4],
     borderTopWidth: theme.borderWidth[1],
     borderTopColor: theme.colors.border,
+  },
+  rowStacked: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    justifyContent: "flex-start",
+    gap: theme.spacing[2],
+  },
+  rowContentStacked: {
+    // A zero flex basis collapses the text's height in a column; keep an auto basis.
+    flexGrow: 0,
+    flexShrink: 0,
+    flexBasis: "auto",
+    marginRight: 0,
   },
   themeCard: {
     padding: theme.spacing[3],

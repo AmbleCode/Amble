@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
 import type { LocalElixirRelay } from "./local-elixir-relay";
@@ -70,7 +71,7 @@ export async function connectDaemonWebAppOnlyThroughRelay(
   });
   await page.goto(daemon.origin);
   await relaySocketOpened;
-  await expect(page.getByTestId("sidebar-settings")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible({ timeout: 30_000 });
 }
 
 async function latestAssistantText(page: Page): Promise<string> {

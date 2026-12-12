@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ACP_PROVIDER_ICON_SVGS } from "../../src/assets/acp-provider-icons";
 import { expect, test, type Page } from "../support/fixtures";
 import type { Locator, TestInfo } from "@playwright/test";
@@ -26,11 +27,10 @@ async function expectProviderArtwork(
   name: string,
 ) {
   await findAcpCatalogProvider(page, name);
-  // Catalog rows have no semantic role of their own; scope artwork to the named provider's row.
-  const icon = page.getByTestId(`provider-catalog-row-${id}`).locator("svg").first();
+  // Catalog tiles have no semantic role of their own; scope artwork to the named provider's tile.
+  const icon = page.getByTestId(`provider-catalog-tile-${id}`).locator("svg").first();
   await expect(icon).toBeVisible();
-  // Artwork draws at the provider list's icon size, so the catalog and the list share a rail.
-  await expect.soft(icon).toHaveAttribute("width", "16");
+  await expect.soft(icon).toHaveAttribute("width", "24");
   const expectedPaths = await page.evaluate((xml) => {
     const document = new DOMParser().parseFromString(xml, "image/svg+xml");
     return Array.from(document.querySelectorAll("path"), (path) => path.getAttribute("d")!);
@@ -51,19 +51,21 @@ test("#7087: the provider catalog shows Devin, Hermes, and Kiro artwork", async 
   await expectProviderArtwork(page, testInfo, "kiro", "Kiro CLI");
 });
 
-/** The space between a row's icon and its label, as drawn. */
-async function gapAfterIcon(row: Locator, label: string): Promise<number> {
-  const icon = await row.locator("svg").first().boundingBox();
-  const text = await row.getByText(label, { exact: true }).boundingBox();
-  if (!icon || !text) throw new Error(`${label} has no icon or label on screen`);
-  return text.x - (icon.x + icon.width);
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("The catalog tile part is not on screen");
+  return box;
 }
 
-test("catalog rows keep the provider list's icon rail on a phone", async ({ page }) => {
+test("a phone's catalog tile keeps artwork, name and Add side by side", async ({ page }) => {
   await openProviderCatalog(page, { width: 390, height: 844 });
   await findAcpCatalogProvider(page, "Kiro CLI");
 
-  const listGap = await gapAfterIcon(page.getByTestId("provider-row-claude"), "Claude");
-  const catalogGap = await gapAfterIcon(page.getByTestId("provider-catalog-row-kiro"), "Kiro CLI");
-  expect(catalogGap).toBe(listGap);
+  const tile = page.getByTestId("provider-catalog-tile-kiro");
+  const icon = await boxOf(tile.locator("svg").first());
+  const name = await boxOf(tile.getByText("Kiro CLI", { exact: true }));
+  const add = await boxOf(tile.getByTestId("install-provider-kiro"));
+  expect(icon.x + icon.width).toBeLessThan(name.x);
+  expect(name.x + name.width).toBeLessThanOrEqual(add.x);
+  expect(add.x + add.width).toBeLessThanOrEqual(390);
 });

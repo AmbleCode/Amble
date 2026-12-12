@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { BotsSkillGrantsPersistence } from "./skill-grants.js";
 import {
   BotKnowledgeBindingSchema,
   BotResearchCaptureSchema,
@@ -75,6 +76,8 @@ export interface BotsKnowledgePorts {
     agentId: string,
   ): Promise<{ epoch: string; sequence: number }>;
   skills?: BotsKnowledgeSkills;
+  /** Which installed skills each Bot may use. Without it no skill can be granted or delivered. */
+  skillGrants?: BotsSkillGrantsPersistence;
   /** Canonical host learning configuration plus current source-page grant. No model can self-enroll. */
   canDistill?(
     access: BotsKnowledgeAccess,

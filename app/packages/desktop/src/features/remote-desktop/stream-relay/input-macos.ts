@@ -104,12 +104,24 @@ export const MAC_PHYSICAL_KEYS: Record<string, number> = {
   NumpadMultiply: 67,
   NumpadDivide: 75,
   NumpadDecimal: 65,
+  // Punctuation: kVK_ANSI_*, and kVK_ISO_Section for IntlBackslash.
+  Period: 47,
+  Slash: 44,
+  Comma: 43,
+  Semicolon: 41,
+  Quote: 39,
+  BracketLeft: 33,
+  BracketRight: 30,
+  Backslash: 42,
+  Minus: 27,
+  Equal: 24,
+  Backquote: 50,
+  IntlBackslash: 10,
 };
 
 /**
  * Named keys a key-name-only peer can still ask for, in Quartz virtual key
- * codes. Positions Apple does not define are absent rather than invented, so an
- * unknown name falls through to the Unicode path instead of hitting a guess.
+ * codes. Positions Apple does not define are absent rather than invented.
  */
 export const MAC_NAMED_KEYS: Record<string, number> = {
   Enter: 36,
@@ -197,6 +209,42 @@ const MAC_LETTER_CODES: Record<string, number> = {
   "9": 25,
 };
 
+/** Mirrors the helper's `symbolKeys`: the US-layout key for each symbol. */
+export const MAC_SYMBOL_KEYS: Record<string, number> = {
+  ".": 47,
+  ">": 47,
+  "/": 44,
+  "?": 44,
+  ",": 43,
+  "<": 43,
+  ";": 41,
+  ":": 41,
+  "'": 39,
+  '"': 39,
+  "[": 33,
+  "{": 33,
+  "]": 30,
+  "}": 30,
+  "\\": 42,
+  "|": 42,
+  "-": 27,
+  _: 27,
+  "=": 24,
+  "+": 24,
+  "`": 50,
+  "~": 50,
+  "!": 18,
+  "@": 19,
+  "#": 20,
+  $: 21,
+  "%": 23,
+  "^": 22,
+  "&": 26,
+  "*": 28,
+  "(": 25,
+  ")": 29,
+};
+
 /** The one Quartz key a wire event resolves to, for ownership refcounts. */
 export function canonicalMacKey(event: { key: string; code?: string }): string {
   const code = event.code ? MAC_PHYSICAL_KEYS[event.code] : undefined;
@@ -204,8 +252,8 @@ export function canonicalMacKey(event: { key: string; code?: string }): string {
   const named = MAC_NAMED_KEYS[event.key];
   if (named !== undefined) return `vk:${named}`;
   if (event.key.length === 1) {
-    const letter = MAC_LETTER_CODES[event.key.toLowerCase()];
-    if (letter !== undefined) return `vk:${letter}`;
+    const placed = MAC_LETTER_CODES[event.key.toLowerCase()] ?? MAC_SYMBOL_KEYS[event.key];
+    if (placed !== undefined) return `vk:${placed}`;
     return `unicode:${event.key.toLowerCase()}`;
   }
   return `name:${event.key}`;

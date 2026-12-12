@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -28,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the es catalog, kept apart from the base resource
 export const esLocalePorted = {
@@ -53,6 +56,7 @@ export const esLocalePorted = {
   botImport: botsHermesResources["es"].import,
   scheduleRunOn: scheduleRunOnResources["es"],
   botsActions: botsActionsResources["es"],
+  dependencyAlerts: dependencyAlertsResources["es"],
   publicLinks: publicLinkResources["es"],
   agUiSettings: agUiSettingsResources["es"],
   eventTriggers: eventTriggersResources["es"],
@@ -61,6 +65,7 @@ export const esLocalePorted = {
   botsLearning: botsLearningResources["es"],
   botsTeach: botsTeachResources["es"],
   agentBrowserPreview: agentBrowserPreviewResources["es"],
+  browserAgentAccess: browserAgentAccessResources["es"],
   botsKnowledge: botsKnowledgeResources["es"],
   botsSettings: botsSettingsResources["es"],
   helpCenter: {
@@ -1441,21 +1446,9 @@ export const esLocalePorted = {
     historyFilters: {
       archived: "Chats archivados",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Elige una app para encontrar y agregar sus conversaciones guardadas y carpetas de proyecto en este equipo. Tus conversaciones existentes de Amble no cambian. No se envía ninguna solicitud nueva.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Chats web y de apps",
-      loading: "Comprobando las apps disponibles…",
-      updateHost:
-        "Actualiza el host de Amble de este equipo para agregar el historial de un proveedor automáticamente. Las sesiones individuales y el historial de Amble siguen disponibles en las otras pestañas.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "Iniciar sesión en ChatGPT no da a Amble acceso a tu historial de chats web o de app ni a tus proyectos. Las sesiones de Codex de este equipo se pueden agregar eligiendo Codex.",
-      claudeUnavailable:
-        "Amble no puede leer automáticamente los chats web o de app de Claude ni sus proyectos mediante una conexión de historial personal compatible. Las sesiones de Claude Code de este equipo se pueden agregar eligiendo Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Añadir todos los chats de {{provider}}",
+      hint: "Añade todos los chats guardados de {{provider}} en este ordenador, con su carpeta de proyecto. No se envía nada.",
       added_one: "{{count}} conversación agregada a Amble.",
       added_other: "{{count}} conversaciones agregadas a Amble.",
       failed_one: "No se pudo agregar {{count}} conversación.",
@@ -1479,6 +1472,12 @@ export const esLocalePorted = {
         incomplete:
           "El host devolvió conversaciones que ya se habían procesado. La detección no pudo confirmar que terminó. Actualiza la conexión del host y vuelve a intentarlo.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "Iniciar sesión en ChatGPT no da a Amble acceso a tu historial de chats web o de app ni a tus proyectos. Las sesiones de Codex de este equipo se pueden agregar eligiendo Codex.",
+      claudeUnavailable:
+        "Amble no puede leer automáticamente los chats web o de app de Claude ni sus proyectos mediante una conexión de historial personal compatible. Las sesiones de Claude Code de este equipo se pueden agregar eligiendo Claude Code.",
     },
     bulk: {
       done: "Listo",
@@ -1510,6 +1509,7 @@ export const esLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.es,
       sort: {
         size: "Tamaño",
       },
@@ -2432,6 +2432,7 @@ export const esLocalePorted = {
           apple: "Documento de Apple",
           spreadsheet: "Hoja de cálculo",
           ebook: "Libro electrónico",
+          archive: "Archivo comprimido",
           source: "Código fuente",
         },
       },
@@ -2865,7 +2866,6 @@ export const esLocalePorted = {
           teal: "Verde azulado",
           plum: "Ciruela",
           rose: "Rosa",
-          amber: "Ámbar",
         },
       },
       composerIndicator: {
@@ -3298,9 +3298,6 @@ export const esLocalePorted = {
         otherConnections: "Otras conexiones CLI",
         otherConnectionsHint:
           "Los terminales de Amble abiertos y las sesiones de IA compatibles anteriormente siguen disponibles aquí.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint:
-          "Búsqueda de CLI del proyecto, terminales de Amble y trabajo de CLI conectado.",
         allProfiles: "Todos los perfiles de terminal",
         browseTools: "CLI del proyecto",
         offline: "Este equipo está desconectado.",

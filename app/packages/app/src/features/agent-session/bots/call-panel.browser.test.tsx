@@ -23,6 +23,11 @@ const voiceState = vi.hoisted(() => ({
     toggleOutputMute: () => undefined,
   } as Record<string, unknown>,
 }));
+const motion = vi.hoisted(() => ({ reduced: false }));
+vi.mock("react-native-reanimated", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useReducedMotion: () => motion.reduced,
+}));
 vi.mock("@/contexts/voice-context", () => ({
   useVoiceOptional: () => voiceState.value,
   useVoiceTelemetryOptional: () => ({ volume: 0.4, isSpeaking: true, segmentDuration: 1 }),
@@ -141,4 +146,159 @@ test.each([
   view = await render(width, height, { ...dot, voice: "com.apple.voice.Samantha" });
   expect(view.container.querySelector('[data-testid="bot-call-panel-voice-notice"]')).toBeNull();
   view.cleanup();
+});
+
+test.each([
+  ["starting", "Connecting"],
+  ["listening", "Listening"],
+  ["waiting", "Thinking"],
+  ["playing", "Speaking"],
+  ["disabled", "Call ended"],
+])("the %s phase is announced as %s in a polite live region", async (phase, label) => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase,
+    isMuted: false,
+    callStartedAt: phase === "disabled" ? null : 1_000,
+  };
+  const view = await render(390, 800);
+  try {
+    const status = view.container.querySelector('[data-testid="bot-call-panel-status"]');
+    expect(status?.textContent).toContain(label);
+    expect(status?.getAttribute("aria-live")).toBe("polite");
+    expect(status?.getAttribute("role")).toBe("status");
+    expect(view.container.querySelector('[data-testid="bot-call-panel-timer"]')).not.toBeNull();
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("mute and sound are labelled toggles that report their pressed state", async () => {
+  const toggleMute = vi.fn();
+  const toggleOutputMute = vi.fn();
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "listening",
+    isMuted: false,
+    isOutputMuted: true,
+    callStartedAt: 1_000,
+    toggleMute,
+    toggleOutputMute,
+  };
+  const view = await render(390, 800);
+  try {
+    const mute = view.container.querySelector<HTMLElement>('[aria-label="Mute"]');
+    const sound = view.container.querySelector<HTMLElement>('[aria-label="Sound off"]');
+    expect(mute?.getAttribute("aria-pressed")).toBe("false");
+    expect(sound?.getAttribute("aria-pressed")).toBe("true");
+    expect(view.container.querySelector('[aria-label="End call"]')?.textContent).toContain(
+      "End call",
+    );
+    await act(async () => mute!.click());
+    await act(async () => sound!.click());
+    expect(toggleMute).toHaveBeenCalledTimes(1);
+    expect(toggleOutputMute).toHaveBeenCalledTimes(1);
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("a muted call marks Unmute as pressed", async () => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "listening",
+    isMuted: true,
+    isOutputMuted: false,
+  };
+  const view = await render(390, 800);
+  try {
+    expect(
+      view.container.querySelector('[aria-label="Unmute"]')?.getAttribute("aria-pressed"),
+    ).toBe("true");
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("the transcript collapses to the last heard line and opens again", async () => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "playing",
+    isMuted: false,
+    callStartedAt: 1_000,
+  };
+  const view = await render(390, 800);
+  try {
+    const toggle = () =>
+      view.container.querySelector<HTMLElement>('[data-testid="bot-call-transcript-toggle"]')!;
+    expect(toggle().getAttribute("aria-expanded")).toBe("true");
+    expect(view.container.querySelector('[data-testid="bot-call-turn-bot"]')).not.toBeNull();
+    await act(async () => toggle().click());
+    expect(toggle().getAttribute("aria-expanded")).toBe("false");
+    expect(view.container.querySelector('[data-testid="bot-call-turn-bot"]')).toBeNull();
+    expect(
+      view.container.querySelector('[data-testid="bot-call-last-heard"]')?.textContent,
+    ).toContain("The outreach batch at nine");
+    await act(async () => toggle().click());
+    expect(view.container.querySelector('[data-testid="bot-call-turn-bot"]')).not.toBeNull();
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("an ended call keeps its length, offers Call again and Close, and has no End call", async () => {
+  voiceState.value = { ...voiceState.value, phase: "disabled", callStartedAt: null };
+  const view = await render(390, 800);
+  try {
+    expect(view.container.querySelector('[aria-label="End call"]')).toBeNull();
+    expect(view.container.querySelector('[aria-label="Call again"]')).not.toBeNull();
+    expect(view.container.querySelector('[aria-label="Close"]')).not.toBeNull();
+    expect(view.container.textContent).toContain("Call ended");
+  } finally {
+    view.cleanup();
+  }
+});
+
+test("reduced motion is honoured by the orb and the level meter", async () => {
+  // Reanimated reads the system setting once as it loads, so the preference is set on its hook.
+  motion.reduced = true;
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "playing",
+    isMuted: false,
+    callStartedAt: 1_000,
+  };
+  const view = await render(390, 800);
+  try {
+    const orb = view.container.querySelector('[data-testid="bot-call-orb-speaking"]');
+    expect(orb?.getAttribute("data-motion")).toBe("reduced");
+    // Bars stay at rest height while motion is reduced.
+    const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
+    expect(bars.length).toBe(5);
+    for (const bar of bars) expect(Math.round(bar.getBoundingClientRect().height)).toBe(4);
+  } finally {
+    view.cleanup();
+    motion.reduced = false;
+  }
+});
+
+test("full motion drives the level meter from the voice level", async () => {
+  voiceState.value = {
+    ...voiceState.value,
+    phase: "playing",
+    isMuted: false,
+    callStartedAt: 1_000,
+  };
+  const view = await render(390, 800);
+  try {
+    expect(
+      view.container
+        .querySelector('[data-testid="bot-call-orb-speaking"]')
+        ?.getAttribute("data-motion"),
+    ).toBe("full");
+    const bars = view.container.querySelectorAll('[data-testid="bot-call-level"] > div');
+    expect(Math.round(bars[2]!.getBoundingClientRect().height)).toBeGreaterThan(4);
+  } finally {
+    view.cleanup();
+  }
 });

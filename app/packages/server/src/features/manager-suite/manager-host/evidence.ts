@@ -72,12 +72,13 @@ export interface ManagerEvidencePorts {
     receipt: ManagerReviewInspectionReceipt,
     authority: ManagerAuthority,
   ): Promise<void>;
+  /** Reads the committed outcome turn, so callers must await it. */
   assertOutcome(
     task: ManagerTask,
     review: NonNullable<ManagerTask["review"]>,
     receipt: ManagerReviewInspectionReceipt,
     authority: ManagerAuthority,
-  ): void;
+  ): Promise<void>;
   assertRemoteReviewCurrent?(
     task: ManagerTask,
     review: NonNullable<ManagerTask["review"]>,
@@ -130,6 +131,19 @@ export function managerDeliverableId(
   output: Pick<ManagerFileReference, "hostId" | "workspaceId" | "path">,
 ): string {
   return managerDigest([taskId, output.hostId, output.workspaceId, output.path]);
+}
+
+/**
+ * Runs the synchronous fences, then the awaited canonical reads, then the fences again: an output,
+ * source or approval can change while a read is outstanding.
+ */
+export async function assertAcrossCanonicalRead(
+  assertFences: () => void,
+  read: () => Promise<void>,
+): Promise<void> {
+  assertFences();
+  await read();
+  assertFences();
 }
 
 /** Actual bytes and committed native turns qualify review. No model-authored receipt is admitted. */
@@ -283,14 +297,17 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
       assertInspection(task, receipt, authority as ManagerAuthority),
     assertEvidenceCurrent: async (input, evidence) => {
       const authority = input.authority as ManagerAuthority;
-      assertInspection(input.task, input.inspectionReceipt!, authority);
       const cursor = canonicalReads.get(evidence.reviewer.placement.agentId);
       if (!cursor) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      await ports.assertCanonicalCurrent(
-        evidence.reviewer.placement.agentId,
-        cursor.epoch,
-        cursor.sequence,
-        cursor.nativeId,
+      await assertAcrossCanonicalRead(
+        () => assertInspection(input.task, input.inspectionReceipt!, authority),
+        () =>
+          ports.assertCanonicalCurrent(
+            evidence.reviewer.placement.agentId,
+            cursor.epoch,
+            cursor.sequence,
+            cursor.nativeId,
+          ),
       );
     },
   });
@@ -427,25 +444,39 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
       assertInspection(task, receipt, authority);
     }) satisfies ManagerExecutionPorts["verifyOutcome"],
     assertOutcomeCurrent: (async (task, _deliverables, verdict, authority) => {
-      const receipt = ports
-        .runtime()
-        .store.execution.getReviewInspectionReceipt(verdict.attemptId, authority.principalKey);
-      if (!receipt) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      assertInspection(task, receipt, authority);
-      ports.assertOutcome(task, verdict, receipt, authority);
-      if (verdict.reviewer && verdict.reviewer.hostId !== ports.runtime().store.hostId) {
-        if (!ports.assertRemoteReviewCurrent) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-        ports.assertRemoteReviewCurrent(task, verdict, authority);
-        return;
-      }
+      const remote = !!verdict.reviewer && verdict.reviewer.hostId !== ports.runtime().store.hostId;
       const cursor = verdict.reviewer && canonicalReads.get(verdict.reviewer.agentId);
-      if (!cursor || !verdict.reviewer) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      await ports.assertCanonicalCurrent(
-        verdict.reviewer.agentId,
-        cursor.epoch,
-        cursor.sequence,
-        cursor.nativeId,
-      );
+      const inspectionReceipt = () => {
+        const receipt = ports
+          .runtime()
+          .store.execution.getReviewInspectionReceipt(verdict.attemptId, authority.principalKey);
+        if (!receipt) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+        return receipt;
+      };
+      const assertFences = () => {
+        assertInspection(task, inspectionReceipt(), authority);
+        if (remote) {
+          if (!ports.assertRemoteReviewCurrent) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+          ports.assertRemoteReviewCurrent(task, verdict, authority);
+        } else if (!cursor) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+      };
+      const assertReviewerHead = async () => {
+        if (remote) return;
+        await ports.assertCanonicalCurrent(
+          verdict.reviewer!.agentId,
+          cursor!.epoch,
+          cursor!.sequence,
+          cursor!.nativeId,
+        );
+      };
+      await assertAcrossCanonicalRead(assertFences, async () => {
+        // Neither read can be fenced synchronously, so each covers the other: the outcome turn is
+        // checked after the reviewer head, then the head again. The head comparison goes last
+        // because it is the shortest window.
+        await assertReviewerHead();
+        await ports.assertOutcome(task, verdict, inspectionReceipt(), authority);
+        await assertReviewerHead();
+      });
     }) satisfies ManagerExecutionPorts["assertOutcomeCurrent"],
     async dispose() {
       review.close();

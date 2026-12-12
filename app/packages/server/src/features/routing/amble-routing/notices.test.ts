@@ -26,6 +26,7 @@ test("names the failed and next entries with the real reason and reset time", ()
       message: "429 rate limit",
       resetsAt: at(15, 40),
       format,
+      fork: false,
     }),
   ).toBe(
     "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: rate limit, resets 3:40 PM. Switched to Key 3 (Claude Opus).",
@@ -40,9 +41,10 @@ test("omits the reset clause when the provider gave none and quotes unclassified
       reason: "error",
       message: "socket hang up\nstack trace line",
       format,
+      fork: true,
     }),
   ).toBe(
-    "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: socket hang up. Switched to Key 3 (Claude Opus).",
+    "LYRE_ROUTING_SWITCHED: Key 2 (GPT) failed: socket hang up. Switched to Key 3 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
   );
 });
 

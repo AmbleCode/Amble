@@ -89,6 +89,11 @@ test("an interrupted atomic write leaves the prior catalog available for a cold 
   expect(await createPluginClientBundleStore(files, sha256).load()).toEqual([previous]);
 });
 
+// The first DaemonClient connection imports the outbound validator on demand, inside the client's
+// 15 s connect deadline, and Vite can take a minute to transform it. Load it during collection,
+// which has no deadline, so no test pays for it while connecting.
+await import("@getpaseo/protocol/validation/ws-outbound");
+
 // Exercise the app store through a fresh platform-agnostic client, using its transport port.
 test.each(["valid", "corrupt", "missing"])(
   "cold catalog uses a %s persisted bundle correctly",
@@ -100,7 +105,7 @@ test.each(["valid", "corrupt", "missing"])(
     if (state === "missing") files.contents.clear();
     let open = () => {};
     let receive: (data: unknown, binary: boolean) => void = () => {};
-    // The outbound validator loads asynchronously, so the handlers attach after a tick.
+    // Set once the client has attached its transport handlers.
     let wired = false;
     const requests: Record<string, unknown>[] = [];
     const client = new DaemonClient({
@@ -181,6 +186,5 @@ test.each(["valid", "corrupt", "missing"])(
       await client.close();
     }
   },
-  // The first test loads the outbound validator cold, which can exceed the default timeout.
   30_000,
 );

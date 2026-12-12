@@ -63,6 +63,8 @@ export const storePublishAr = {
     helpLabel: "مساعدة بشأن {{label}}",
     next: "التالي: {{fix}}",
     openGuide: "فتح الدليل",
+    moreDetail: "تفاصيل أكثر",
+    lessDetail: "تفاصيل أقل",
     installing: "جارٍ التثبيت...",
     back: "رجوع",
     whatIsNeeded: "المطلوب",

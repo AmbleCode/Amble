@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import pino from "pino";
 import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -251,6 +252,38 @@ test("partial provisioning without a registered workspace is not repeated", asyn
   expect(result).toMatchObject({ phase: "failed", failedStage: "workspace", outcomeUnknown: true });
   expect(await new CreationService(f.directory, silentLogger).create(f.input)).toEqual(result);
   expect(provisions).toBe(1);
+});
+
+test("a failed find-or-create workspace runs again, with the same message or an edited one", async () => {
+  const f = await fixture();
+  let provisions = 0;
+  f.input.repeatableProvision = true;
+  f.input.provision = async () => {
+    if (++provisions < 3) throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
+    return { workspace };
+  };
+  f.provider.resolve();
+  const first = await f.service.create(f.input);
+  expect(first).toMatchObject({ phase: "failed", failedStage: "workspace", outcomeUnknown: false });
+  const again = await new CreationService(f.directory, silentLogger).create(f.input);
+  expect(again).toMatchObject({ phase: "failed", error: "CHAT_WORKSPACE_CREATE_FAILED" });
+  const edited = await f.service.create({ ...f.input, request: { prompt: "Try this instead" } });
+  expect(edited).toMatchObject({ phase: "completed" });
+  expect(edited.revision).toBeGreaterThan(again.revision);
+  expect(provisions).toBe(3);
+});
+
+test("a receipt already stuck on an unknown workspace outcome runs a find-or-create again", async () => {
+  const f = await fixture();
+  f.input.provision = async () => {
+    throw new Error("CHAT_WORKSPACE_CREATE_FAILED");
+  };
+  expect(await f.service.create(f.input)).toMatchObject({ outcomeUnknown: true });
+  f.input.repeatableProvision = true;
+  f.input.provision = async () => ({ workspace });
+  f.provider.resolve();
+  const retried = await new CreationService(f.directory, silentLogger).create(f.input);
+  expect(retried).toMatchObject({ phase: "completed" });
 });
 
 test.each(["pending", "completed"])(

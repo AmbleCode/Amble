@@ -1,4 +1,6 @@
+import type { TeamMemberAccessCommand } from "@getpaseo/protocol/team-member";
 import { assertHostAnswered } from "./host-answered.js";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import type {
   SkillProposalsOperation,
   SkillProposalsResult,
@@ -119,11 +121,6 @@ import {
   type BotPagesRequest,
   type BotPagesResult,
 } from "@getpaseo/protocol/bot-pages";
-import type {
-  ChatShareCreateResponseMessage,
-  ChatShareListResponseMessage,
-  ChatShareRevokeResponseMessage,
-} from "@getpaseo/protocol/messages";
 import type { ProviderInstallSnapshot } from "@getpaseo/protocol/provider-install";
 import type { TaskBudgetLimits, TaskBudgetSnapshot } from "@getpaseo/protocol/task-budgets";
 import { SkillEffectivenessInputSchema } from "@getpaseo/protocol/skill-effectiveness";
@@ -853,6 +850,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     set: (mode: DangerousCommandMode) =>
       this.sendNamespacedCorrelatedSessionRequest<"dangerous.commands.set_policy.response">({
         message: { type: "dangerous.commands.set_policy.request", mode },
+      }),
+  };
+
+  /** The owner's switches over what agents may do on this computer. */
+  readonly agentProtections = {
+    get: () =>
+      this.sendNamespacedCorrelatedSessionRequest<"agent.protections.get.response">({
+        message: { type: "agent.protections.get.request" },
+      }),
+    set: (changes: Partial<AgentProtections>) =>
+      this.sendNamespacedCorrelatedSessionRequest<"agent.protections.set.response">({
+        message: { type: "agent.protections.set.request", changes },
       }),
   };
 
@@ -1610,7 +1619,7 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     const response =
       await this.sendNamespacedCorrelatedSessionRequest<"workspace.dependency_alerts.response">({
         message: { type: "workspace.dependency_alerts.request", ...input },
-        timeout: 30000,
+        timeout: 45000,
       });
     if (response.workspaceId !== input.workspaceId || response.cwd !== input.cwd)
       throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");
@@ -2416,10 +2425,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
-  /**
-   * Chat sharing. The host keeps only a digest of each code, so the code is returned once,
-   * by `createChatShare`. Reading is the `read_shared_chat` agent tool, not a client call.
-   */
   async listConnectedCliAgents(): Promise<ConnectedCliAgent[]> {
     const requestId = this.createRequestId();
     const response = await this.sendCorrelatedSessionRequest({
@@ -2490,81 +2495,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return response.items;
   }
 
-  async createChatShare(
-    agentId: string,
-    options: { ttlMinutes?: number; hosted?: boolean; requestId?: string } = {},
-  ): Promise<ChatShareCreateResponseMessage["payload"]> {
-    this.assertChatShare();
-    const requestId = this.createRequestId(options.requestId);
-    const message = SessionInboundMessageSchema.parse({
-      type: "chat.share.create.request",
-      agentId,
-      requestId,
-      ...(options.ttlMinutes === undefined ? {} : { ttlMinutes: options.ttlMinutes }),
-      ...(options.hosted === true ? { hosted: true } : {}),
-    });
-    const payload = await this.sendRequest({
-      requestId,
-      message,
-      timeout: 15000,
-      options: { skipQueue: true },
-      select: (msg) =>
-        msg.type === "chat.share.create.response" && msg.payload.requestId === requestId
-          ? msg.payload
-          : null,
-    });
-    if (payload.error) throw new Error(payload.error);
-    return payload;
-  }
-
-  async listChatShares(agentId: string): Promise<ChatShareListResponseMessage["payload"]> {
-    this.assertChatShare();
-    const requestId = this.createRequestId();
-    const message = SessionInboundMessageSchema.parse({
-      type: "chat.share.list_shares.request",
-      agentId,
-      requestId,
-    });
-    const payload = await this.sendRequest({
-      requestId,
-      message,
-      timeout: 15000,
-      options: { skipQueue: true },
-      select: (msg) =>
-        msg.type === "chat.share.list_shares.response" && msg.payload.requestId === requestId
-          ? msg.payload
-          : null,
-    });
-    if (payload.error) throw new Error(payload.error);
-    return payload;
-  }
-
-  async revokeChatShare(
-    agentId: string,
-    shareId: string,
-  ): Promise<ChatShareRevokeResponseMessage["payload"]> {
-    this.assertChatShare();
-    const requestId = this.createRequestId();
-    const message = SessionInboundMessageSchema.parse({
-      type: "chat.share.revoke.request",
-      agentId,
-      shareId,
-      requestId,
-    });
-    const payload = await this.sendRequest({
-      requestId,
-      message,
-      timeout: 15000,
-      options: { skipQueue: true },
-      select: (msg) =>
-        msg.type === "chat.share.revoke.response" && msg.payload.requestId === requestId
-          ? msg.payload
-          : null,
-    });
-    if (payload.error) throw new Error(payload.error);
-    return payload;
-  }
-
   // Invite one device to one chat (ADR-0357). Owner only; the host refuses everyone else.
 
   async inspectWorkspaceShare(agentId: string) {
@@ -2578,16 +2508,58 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return payload;
   }
 
-  /** `acceptedRisk` says the Owner accepted the warning; no link is made without it. */
-  async createWorkspaceShare(agentId: string, acceptedRisk: boolean) {
+  /** True when the computer makes view-only links and enforces them. Older ones cannot. */
+  supportsWorkspaceShareViewOnly(): boolean {
+    return this.getLastServerInfoMessage()?.features?.workspaceShareViewOnly === true;
+  }
+
+  /**
+   * `acceptedRisk` says the Owner accepted the warning; no link is made without it. `mode` and
+   * `durationMs` are requests: the computer enforces the mode and clamps the lifetime.
+   */
+  async createWorkspaceShare(
+    agentId: string,
+    acceptedRisk: boolean,
+    options: { mode?: "view" | "send"; durationMs?: number } = {},
+  ) {
     this.assertWorkspaceShare();
+    const wantsView = options.mode === "view";
+    // An older computer ignores `mode` and would make a link that can send: never ask it for one.
+    if (wantsView && !this.supportsWorkspaceShareViewOnly())
+      throw new Error("WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED");
     const payload =
       await this.sendNamespacedCorrelatedSessionRequest<"workspace.share.create.response">({
-        message: { type: "workspace.share.create.request", agentId, acceptedRisk },
+        message: {
+          type: "workspace.share.create.request",
+          agentId,
+          acceptedRisk,
+          ...(wantsView ? { mode: "view" as const } : {}),
+          ...(options.durationMs !== undefined ? { durationMs: options.durationMs } : {}),
+        },
         timeout: 30000,
       });
     if (payload.error) throw new Error(payload.error);
+    // Whatever the computer made must be what was asked for; if not, take it back at once.
+    if (wantsView && payload.share && payload.share.mode !== "view") {
+      await this.revokeWorkspaceShare(payload.share.id).catch(() => undefined);
+      throw new Error("WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED");
+    }
     return payload;
+  }
+
+  /** Owner only: who in a Team may reach this computer. */
+  async teamMemberAccess(command: TeamMemberAccessCommand) {
+    // COMPAT(teamMemberAccess): added 2026-12-09, remove after 2027-06-09.
+    if (this.lastServerInfoMessage?.features?.teamMemberAccess !== true)
+      throw new Error("TEAM_ACCESS_UNSUPPORTED");
+    const payload =
+      await this.sendNamespacedCorrelatedSessionRequest<"team.member_access.response">({
+        message: { type: "team.member_access.request", command },
+        timeout: 15000,
+      });
+    if (payload.error || !payload.state)
+      throw new Error(payload.error ?? "TEAM_ACCESS_UNAVAILABLE");
+    return payload.state;
   }
 
   async listWorkspaceShares() {
@@ -2626,11 +2598,6 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   protected assertWorkspaceShare(): void {
     if (this.lastServerInfoMessage?.features?.workspaceShare !== true)
       throw new Error("WORKSPACE_SHARE_UNAVAILABLE");
-  }
-
-  protected assertChatShare(): void {
-    if (this.lastServerInfoMessage?.features?.chatShare !== true)
-      throw new Error("CHAT_SHARE_UNAVAILABLE");
   }
 
   // ============================================================================

@@ -1,4 +1,5 @@
-import React, { act, useCallback, useState } from "react";
+import React, { act, useCallback, useState, type ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -7,11 +8,21 @@ import { BotsConversationTools } from "./conversation-tools";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { useComposerPurpose } from "@/composer/purpose";
 import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
-import type { ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
 import {
   ComposerEditingSessionsProvider,
   type ComposerEditingSession,
 } from "@/composer/editing-session";
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+// Renders under the query provider the app root supplies around a specialist conversation.
+function createFixtureRoot(container: HTMLElement) {
+  const root = createRoot(container);
+  return {
+    render: (node: ReactNode) =>
+      root.render(<QueryClientProvider client={queryClient}>{node}</QueryClientProvider>),
+    unmount: () => root.unmount(),
+  };
+}
 
 // This fixture tests the presentation seams only. Both canonical execution
 // boundaries are replaced before import; no daemon or provider can be started.
@@ -24,32 +35,60 @@ const observed = vi.hoisted(() => ({
   otherTimeline: { replaceVisibleAgentIds: vi.fn() },
   editors: new Map<string, ComposerEditingSession>(),
 }));
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [{ serverId: "host", label: "Test computer" }],
   getHostRuntimeStore: () => ({ prepareAgentTimeline: observed.prepareTimeline }),
   isHostRuntimeConnected: () => true,
   useHostRuntimeConnectionStatuses: () => new Map([["host", "online"]]),
 }));
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: (
-    selector: (state: {
-      sessions: Record<
-        string,
-        { viewedTimelineSync: Pick<ViewedTimelineOwner, "replaceVisibleAgentIds"> }
-      >;
-    }) => unknown,
-  ) =>
-    selector({
-      sessions: {
-        host: { viewedTimelineSync: observed.timeline },
-        other: { viewedTimelineSync: observed.otherTimeline },
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  // One fixed state, readable both as a hook and as a store that selector hooks subscribe to.
+  const state = {
+    sessions: {
+      host: {
+        // A getter, because a test swaps this host's timeline owner between renders.
+        get viewedTimelineSync() {
+          return observed.timeline;
+        },
+        workspaces: new Map(),
       },
-    }),
-}));
-vi.mock("@/runtime/host-features", () => ({
+      other: { viewedTimelineSync: observed.otherTimeline, workspaces: new Map() },
+    },
+  };
+  return {
+    ...(await importOriginal<typeof import("@/stores/session-store")>()),
+    useSessionStore: Object.assign(
+      (selector: (value: typeof state) => unknown) => selector(state),
+      {
+        getState: () => state,
+        getInitialState: () => state,
+        subscribe: () => () => undefined,
+      },
+    ),
+  };
+});
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
   useHostFeature: () => true,
 }));
+// The shared file viewer is stood in for: it reports which file the modal handed it.
+vi.mock("@/panels/file-panel", async () => {
+  const { usePaneContext } = await import("@/panels/pane-context");
+  function FileViewerStandIn() {
+    const pane = usePaneContext();
+    const target = pane.target.kind === "file" ? pane.target : null;
+    return (
+      <div>
+        <span>{`viewing ${target?.path}:${target?.lineStart}`}</span>
+        <button type="button" onClick={pane.closeCurrentTab}>
+          Close file
+        </button>
+      </div>
+    );
+  }
+  return { filePanelRegistration: { component: FileViewerStandIn } };
+});
 vi.mock("./computer", () => ({
   createLiveBrowserPorts: () => ({}),
   getBotCloudDesktopPort: () => ({}),
@@ -185,7 +224,7 @@ test("the app-owned editing registry retains caret and fullscreen across special
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createFixtureRoot(container);
   try {
     await act(async () => root.render(<Fixture selection={agentFirstSelection} />));
     const editor = observed.editors.get("first")!;
@@ -267,7 +306,7 @@ test("Bots registers only the current visible chat and releases its exact host s
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createFixtureRoot(container);
   let finalSourceId: string | undefined;
   try {
     await act(async () => root.render(<Fixture selection={prepared} />));
@@ -370,7 +409,7 @@ test.each([1440, 390])(
     const container = document.createElement("div");
     Object.assign(container.style, { display: "flex", height: "100vh" });
     document.body.append(container);
-    const root = createRoot(container);
+    const root = createFixtureRoot(container);
     try {
       await act(async () => root.render(<Fixture />));
       expect(observed.prepare).not.toHaveBeenCalled();
@@ -398,11 +437,15 @@ test.each([1440, 390])(
         page.getByRole("button", { name: "Open workspace", exact: true }).elements(),
       ).toHaveLength(0);
       await page.getByRole("button", { name: "Open result file", exact: true }).click();
-      expect(openWorkspace).toHaveBeenLastCalledWith({
-        serverId: "host",
-        workspaceId: "workspace",
-        target: { kind: "file", path: "/repo/result.md", lineStart: 7 },
-      });
+      // A linked file opens over the Bots tab, never in the workspace.
+      await expect
+        .element(page.getByText("viewing /repo/result.md:7", { exact: true }))
+        .toBeVisible();
+      expect(openWorkspace).not.toHaveBeenCalled();
+      await page.getByRole("button", { name: "Close file", exact: true }).click();
+      await expect
+        .element(page.getByText("viewing /repo/result.md:7", { exact: true }))
+        .not.toBeInTheDocument();
       await page.getByRole("button", { name: "Import session", exact: true }).click();
       expect(observed.import).toHaveBeenCalledOnce();
       await page.getByRole("button", { name: "Canonical clear", exact: true }).click();
@@ -464,7 +507,7 @@ test("Bots browser and learning controls use the exact current conversation and 
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createFixtureRoot(container);
   try {
     await act(async () => root.render(<Fixture />));
     expect(panel).not.toHaveBeenCalled();
@@ -513,7 +556,7 @@ test("the bot browser opens inside its own chat and closes from the view", async
   }
   const container = document.createElement("div");
   document.body.append(container);
-  const root = createRoot(container);
+  const root = createFixtureRoot(container);
   try {
     await act(async () => root.render(<Fixture />));
     expect(container.querySelector('[data-testid="bot-conversation-browser"]')).toBeTruthy();

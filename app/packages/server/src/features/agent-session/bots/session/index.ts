@@ -54,7 +54,7 @@ export interface BotsOwnerAccess extends BotsPagesAccess {
   sourceRulesSupported?: boolean;
 }
 export interface BotsSessionServices {
-  bots?: import("../bot-sync/index.js").BotsService;
+  bots?: import("../bot-sync/space-grant-hold.js").BotsClientDocument;
   /** COMPAT(botLook): the computer's global Bot look; present only when mounted; drives the flag. */
   botLook?: {
     execute(
@@ -149,7 +149,7 @@ export interface BotsSessionServices {
     execute(
       access: { ownerAllowed(): boolean },
       request: import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsRequest,
-      options?: { approvalAnswers?: boolean },
+      options?: { approvalAnswers?: boolean; spaceGrants?: boolean },
     ): Promise<import("@getpaseo/protocol/bot-owner-approvals").BotOwnerApprovalsResult>;
   };
   /**
@@ -239,6 +239,22 @@ export interface BotsSessionServices {
 }
 export type BotsSessionFeature = keyof BotsSessionServices;
 
+/**
+ * Adds services without evaluating the base's getters. Object spread would read a live getter such
+ * as `liveBrowserChannel` once at startup (before any desktop browser registers) and freeze it,
+ * leaving `botLiveBrowser` false and every Bot Computer tab uncontrollable.
+ */
+export function extendBotsSessionServices(
+  base: BotsSessionServices,
+  extra: Partial<BotsSessionServices>,
+): BotsSessionServices {
+  const merged = Object.defineProperties({}, Object.getOwnPropertyDescriptors(base));
+  return Object.defineProperties(
+    merged,
+    Object.getOwnPropertyDescriptors(extra),
+  ) as BotsSessionServices;
+}
+
 const PERSON_ACTIONS = new Set(["person_list", "person_save", "person_delete"]);
 const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
@@ -286,7 +302,8 @@ export function createBotsSessionHandler(ports: {
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
       | "botTeachRecorder"
-      | "botTeachDrafts",
+      | "botTeachDrafts"
+      | "botSpaceGrantHold",
   ): boolean;
   specialistAccess?(): BotsSpecialistsAccess | null;
   callerId(): string;
@@ -518,7 +535,14 @@ export function createBotsSessionHandler(ports: {
         return guarded(
           "bots",
           "BOTS",
-          () => ports.services![owner]!.execute(access(), message.request, signal),
+          () =>
+            ports.services![owner]!.execute(
+              owner === "bots"
+                ? { ...access(), holdsSpaceGrants: ports.supports?.("botSpaceGrantHold") === true }
+                : access(),
+              message.request,
+              signal,
+            ),
           (result, error) =>
             ports.emit({
               type: "bot.bots.response",
@@ -595,7 +619,10 @@ export function createBotsSessionHandler(ports: {
               message.request,
               // COMPAT(botApprovalAnswers, ADR-0160): new row fields and `answer` only for a client
               // that advertised the capability; an older client keeps the Approve/Decline card.
-              { approvalAnswers: ports.supports?.("botApprovalAnswers") === true },
+              {
+                approvalAnswers: ports.supports?.("botApprovalAnswers") === true,
+                spaceGrants: ports.supports?.("botSpaceGrantHold") === true,
+              },
             ),
           (result, error) =>
             ports.emit({

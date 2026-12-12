@@ -17,6 +17,7 @@ import { HEADER_INNER_HEIGHT, HEADER_INNER_HEIGHT_MOBILE } from "@/constants/lay
 import { DensityIcon } from "@/components/ui/density-icon";
 import { Shortcut } from "@/components/ui/shortcut";
 import { density, densityIconBox } from "@/styles/density";
+import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import type { ShortcutKey } from "@/utils/format-shortcut";
 
 /**
@@ -82,6 +83,8 @@ export function SidebarHeaderRow({
   rowRef,
 }: SidebarHeaderRowProps) {
   const rail = useContext(SidebarRailContext) && variant === "compact";
+  // A finger gets a 44pt target on the rail.
+  const { touchScreen } = usePointerCapabilities();
   const [isHovered, setIsHovered] = useState(false);
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
@@ -104,6 +107,10 @@ export function SidebarHeaderRow({
     right = <Shortcut chord={shortcutKeys} />;
   }
 
+  const railButtonStyle = useMemo(
+    () => [styles.buttonRail, touchScreen && styles.railTouch],
+    [touchScreen],
+  );
   const rowStyle = useMemo(
     () => [
       styles.row,
@@ -112,9 +119,10 @@ export function SidebarHeaderRow({
       isActive && styles.rowActive,
       isPressed && styles.rowPressed,
       rail && styles.rowRail,
+      rail && touchScreen && styles.railTouch,
       focused && styles.rowFocused,
     ],
-    [variant, isHovered, isActive, isPressed, rail, focused],
+    [variant, isHovered, isActive, isPressed, rail, touchScreen, focused],
   );
 
   const button = (
@@ -133,7 +141,7 @@ export function SidebarHeaderRow({
       accessibilityState={isActive ? SELECTED_STATE : undefined}
       aria-selected={isActive}
       aria-current={isActive ? "page" : undefined}
-      style={rail ? styles.buttonRail : styles.button}
+      style={rail ? railButtonStyle : styles.button}
     >
       {icon ? (
         <DensityIcon
@@ -256,6 +264,7 @@ const styles = StyleSheet.create((theme) => ({
     backgroundColor: theme.colors.surface2,
   },
   rowRail: { width: 40, minHeight: 40, justifyContent: "center" },
+  railTouch: { width: 44, minHeight: 44 },
   rowFocused: {
     outlineColor: theme.colors.accentBright,
     outlineWidth: 2,

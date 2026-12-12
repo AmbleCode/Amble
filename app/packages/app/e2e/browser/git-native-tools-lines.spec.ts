@@ -4,6 +4,11 @@ import path from "node:path";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 test.use({ actionTimeout: 10_000 });
 
@@ -16,13 +21,8 @@ async function openTools(page: Page) {
   await page.keyboard.press("Control+Shift+H");
   const repository = page.getByTestId("repository-panel").filter({ visible: true }).last();
   await expect(repository).toBeVisible();
-  const destination = page
-    .getByTestId("repository-section-gitTools")
-    .filter({ visible: true })
-    .last();
-  const picker = repository.getByTestId("repository-section-trigger").filter({ visible: true });
-  await destination.or(picker).first().click();
-  await destination.click();
+  // File work lives in the Changes section; Git Tools keeps branches, stashes and the rest.
+  await selectRepositorySection(page, "changes");
   const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
   await expect(tools).toBeVisible({ timeout: 60_000 });
   return tools;
@@ -46,6 +46,14 @@ async function selectHostLine(tools: Locator, kind: "Added" | "Deleted", line: n
 async function selectPair(tools: Locator, line: number) {
   return [await selectHostLine(tools, "Deleted", line), await selectHostLine(tools, "Added", line)];
 }
+
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
 
 test("Native host line actions preserve other index work and review working discard", async ({
   page,
@@ -82,6 +90,7 @@ test("Native host line actions preserve other index work and review working disc
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     const tools = await openTools(page);
     await expect(tools.getByTestId(`git-tools-file-working-${filename}`)).toBeVisible();
     await tools.getByTestId("git-tools-summary").fill("Preserve this staged commit draft");
@@ -128,7 +137,7 @@ test("Native host line actions preserve other index work and review working disc
 
     const laterWorking = partialIndex.replace("second old", "second later edit");
     await writeFile(file, laterWorking);
-    await tools.getByTestId("git-tools-refresh").click();
+    await page.getByTestId("repository-refresh").filter({ visible: true }).last().click();
     await expect(tools.getByText("+second later edit", { exact: true })).toBeVisible();
     await tools.getByTestId("git-tools-discard-file").click();
     await expect(review).toBeVisible();

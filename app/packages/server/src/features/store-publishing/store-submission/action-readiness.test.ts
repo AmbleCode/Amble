@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { resolveActionUnmetRequirements } from "./action-readiness.js";
+import {
+  resolveActionExecutionContext,
+  resolveActionUnmetRequirements,
+} from "./action-readiness.js";
+import { getFastlaneAction, listFastlaneActions } from "./fastlane-actions.js";
+import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";
 import { PROBE_TIMEOUT_MS, type StoreReleaseEnvironment } from "./inspect.js";
 
 /** A project with only the files a test names; everything else is absent. */
@@ -7,6 +12,7 @@ function environment(options: {
   files?: Record<string, string>;
   existing?: string[];
   stdout?: string;
+  platform?: NodeJS.Platform;
 }): StoreReleaseEnvironment {
   const files = new Map(Object.entries(options.files ?? {}));
   const existing = new Set(options.existing ?? []);
@@ -18,6 +24,7 @@ function environment(options: {
     exists: (path) => existing.has(path),
     env: {},
     join: (...parts) => parts.join("/"),
+    ...(options.platform ? { platform: options.platform } : {}),
   };
 }
 
@@ -173,7 +180,7 @@ test("names the match password separately from the certificates repository", asy
     }),
   };
   const unmet = await resolveActionUnmetRequirements(
-    environment({ files, existing: [...ANDROID_PROJECT.existing] }),
+    environment({ platform: "darwin", files, existing: [...ANDROID_PROJECT.existing] }),
     "/proj",
   );
   expect(unmet["ios.match"]).toMatch(/match password/);
@@ -191,6 +198,7 @@ test("says nothing is missing once both match credentials are saved", async () =
   };
   const unmet = await resolveActionUnmetRequirements(
     environment({
+      platform: "darwin",
       files,
       existing: [
         "/proj/build/app.ipa",
@@ -211,3 +219,42 @@ test("reports provable screenshot setup without claiming a test target is missin
   expect(unmet["android.screengrab"]).toMatch(/Screengrabfile/);
   expect(unmet["screenshots.frame"]).toMatch(/Capture screenshots first/);
 });
+
+test("says on every action that a project with its own lanes cannot run them", async () => {
+  let probes = 0;
+  const env = environment({
+    ...ANDROID_PROJECT,
+    existing: [...ANDROID_PROJECT.existing, "/proj/fastlane/Fastfile"],
+  });
+  env.run = async () => {
+    probes++;
+    return { ok: true, stdout: "", stderr: "" };
+  };
+  const unmet = await resolveActionUnmetRequirements(env, "/proj");
+  expect(Object.keys(unmet)).toHaveLength(listFastlaneActions().length);
+  expect(new Set(Object.values(unmet))).toEqual(new Set([RELEASE_TOOL_REQUIREMENTS.projectLane]));
+  // fastlane must never start inside a project that ships lanes.
+  expect(probes).toBe(0);
+});
+
+test("says on every action that fastlane is missing", async () => {
+  const env = environment(ANDROID_PROJECT);
+  env.run = async () => ({ ok: false, stdout: "", stderr: "", errorCode: "ENOENT" });
+  const unmet = await resolveActionUnmetRequirements(env, "/proj");
+  expect(unmet["android.supply"]).toBe(RELEASE_TOOL_REQUIREMENTS.fastlaneMissing);
+  expect(unmet["screenshots.frame"]).toBe(RELEASE_TOOL_REQUIREMENTS.fastlaneMissing);
+});
+
+test.each(["win32", "linux"] as const)(
+  "keychain signing waits for a Mac on %s, in the list and at run time",
+  async (platform) => {
+    const env = environment({ ...ANDROID_PROJECT, platform });
+    const unmet = await resolveActionUnmetRequirements(env, "/proj");
+    expect(unmet["ios.cert"]).toBe(RELEASE_TOOL_REQUIREMENTS.macSigning);
+    expect(unmet["ios.match"]).toBe(RELEASE_TOOL_REQUIREMENTS.macSigning);
+    expect(unmet["ios.sigh"]).not.toBe(RELEASE_TOOL_REQUIREMENTS.macSigning);
+    await expect(
+      resolveActionExecutionContext(env, "/proj", getFastlaneAction("ios.cert"), {}),
+    ).rejects.toMatchObject({ hint: RELEASE_TOOL_REQUIREMENTS.macSigning });
+  },
+);

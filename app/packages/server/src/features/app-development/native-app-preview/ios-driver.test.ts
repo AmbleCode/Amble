@@ -168,7 +168,7 @@ describe("system iOS preview driver", () => {
       );
     },
   );
-  it("discovers watch targets only on opt-in and launches the exact owned pair as view-only", async () => {
+  it("discovers watch targets only on opt-in and launches the exact owned pair", async () => {
     const f = await fixture();
     const { ios, launch } = macFixtureDriver(f.root, "27.0", true);
     const context = { root: f.source, signal: new AbortController().signal, authorize: () => true };
@@ -177,7 +177,8 @@ describe("system iOS preview driver", () => {
     );
     const inspected = await ios.inspect({ ...context, includeWatchos: true });
     const watch = inspected.targets.find((target) => target.platform === "watchos")!;
-    expect(watch).toMatchObject({ viewOnly: true, schemes: ["Other"] });
+    expect(watch).toMatchObject({ schemes: ["Other"] });
+    expect(watch.viewOnly).toBeUndefined();
     expect(watch.label).toContain("watchOS 27.0");
     await ios.launch({
       ...context,

@@ -374,6 +374,9 @@ export function useUsageHosts(): UsageHost[] {
   );
 }
 
+export const usageResetQueryKey = (serverId: string, reportId: string) =>
+  ["usage", "resets", serverId, reportId] as const;
+
 /**
  * Refreshes a host report, or the agent's session reports. The result replaces the card
  * in the requesting view. Host and agent views can use different logins of the same account.
@@ -400,6 +403,10 @@ export function useReportRefresh(
       queryClient.setQueryData<UsageReportEntry[]>(queryKey, (reports) =>
         reports ? replaceReport(reports, attempted.id, report) : reports,
       );
+      // Earned resets belong to the same account reading, so a refresh asks for them again.
+      void queryClient.invalidateQueries({
+        queryKey: usageResetQueryKey(serverId, attempted.id),
+      });
     },
     onError: (_error, attempted) => recordUsageRefreshFailure(queryClient, queryKey, [attempted]),
   });

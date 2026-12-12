@@ -7,6 +7,8 @@ import { loadSessionMessageReaders } from "../support/helpers/new-workspace";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
 
 type AppearanceClient = Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>>;
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
+
 const test = base.extend<{ appearancePluginClient: AppearanceClient }>({
   appearancePluginClient: [
     async ({ e2eWorker }, provide) => {
@@ -147,6 +149,7 @@ for (const { width, theme } of [
       localStorage.setItem(seedKey, "1");
     }, theme);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["terminal-appearance"]);
     await page.goto("/settings/appearance");
     await expect(page.getByTestId("settings-appearance-terminal")).toHaveCount(0);
     const extensionRoute = `/settings/hosts/${encodeURIComponent(getServerId())}/plugins/terminal-appearance/appearance`;
@@ -167,7 +170,9 @@ for (const { width, theme } of [
         await page
           .getByPlaceholder(field === "fontFamily" ? "Search fonts" : "Search sizes")
           .fill(value);
-        await page.getByText(`Use "${value}"`, { exact: true }).click();
+        // A whole size in range is a listed option; anything else is offered as typed.
+        const listed = field === "fontSize" && /^\d+$/.test(value);
+        await page.getByText(listed ? `${value} px` : `Use "${value}"`, { exact: true }).click();
       }
     }
     const saveAppearance = section.getByRole("button", {

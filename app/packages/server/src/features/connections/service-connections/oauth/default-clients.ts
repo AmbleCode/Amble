@@ -5,13 +5,18 @@ import type { OAuthClients } from "./clients.js";
  * identifiers, so bundling them is safe; a client secret is never bundled and
  * is not needed for a public desktop client using PKCE.
  *
- * Google: project `amble-513421`, desktop client "Amble Desktop", Testing status
- * with the owner listed as a test user. The seven read-only APIs are enabled.
- * Publishing needs Google verification for the restricted scopes; until then the
- * 100-test-user cap and seven-day refresh tokens apply.
+ * Google: project `lyre-513421`, desktop client "Amble Desktop", In production but
+ * not yet verified, so the 100-user cap and the unverified-app warning apply. The
+ * seven read-only APIs are enabled.
+ *
+ * Microsoft: multitenant plus personal accounts; the publisher is not verified, so
+ * many work or school tenants need admin consent.
  */
 export const LYRE_OAUTH_CLIENTS: OAuthClients = {
   google: {
     clientId: "949394601141-52pcjd152q1457vev2h5httmr1rk6laa.apps.googleusercontent.com",
+  },
+  microsoft: {
+    clientId: "0ac10eee-acc3-4117-acfc-f5e9afb46408",
   },
 };

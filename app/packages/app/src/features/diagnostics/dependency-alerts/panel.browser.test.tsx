@@ -16,7 +16,7 @@ vi.mock(
   "react-native-safe-area-context",
   async () => import("react-native-safe-area-context/src/index"),
 );
-const CAPTURES = `../../../../../../output/kilo-native-diagnostics-20261024/canonical-browser-${new Date().toISOString().replaceAll(":", "-")}`;
+const CAPTURES = `../../../../../../../output/dependency-alerts/browser-${Date.now()}`;
 const ROOT_STYLE = { flex: 1 };
 vi.mock("@/constants/layout", async (original) => ({
   ...(await original<typeof import("@/constants/layout")>()),
@@ -204,7 +204,7 @@ for (const [theme, width] of [
     await selectSeverity("Critical", "High");
     await page
       .getByRole("button", {
-        name: "Alert 42: @example/long-package-name-for-review, high",
+        name: "Alert 42: @example/long-package-name-for-review, High",
         exact: true,
       })
       .click();
@@ -239,9 +239,7 @@ test("unsupported and failed reads keep recovery truthful", async () => {
   });
   await mount(read);
   await page.getByRole("button", { name: "Refresh alerts", exact: true }).click();
-  await expect
-    .element(page.getByRole("alert"))
-    .toHaveTextContent("Check repository security access");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("cannot read this repository");
   await capture("dependency-access-unavailable-light-390");
   expect(read).toHaveBeenCalledTimes(1);
   act(() => root?.unmount());

@@ -63,20 +63,29 @@ test.describe("first-run welcome", () => {
     await expect(page.getByTestId("add-host-modal")).toBeVisible();
   });
 
-  for (const testID of [
-    "welcome-account-computers",
-    "welcome-paste-pairing-link",
-    "welcome-scan-qr",
-  ]) {
+  // Each entry names the step its control must open. The controls are offered by the runtime
+  // (Chromium on localhost is a secure context with a camera API), so a missing one is a failure.
+  const ownSteps = [
+    { testID: "welcome-account-computers", step: "add-host-nearby-modal" },
+    { testID: "welcome-paste-pairing-link", step: "pair-link-modal" },
+    { testID: "welcome-scan-qr", step: "add-host-modal-scan" },
+  ] as const;
+  for (const { testID, step } of ownSteps) {
     test(`${testID} opens its own step`, async ({ page }) => {
       await openWelcome(page);
-      if ((await page.getByTestId(testID).count()) === 0) test.skip();
-      await page.getByTestId(testID).click();
-      await page.waitForTimeout(1500);
-      await expect(page.getByTestId("add-host-method-modal")).toHaveCount(0);
-      if (testID === "welcome-account-computers") {
-        await expect(page.getByTestId("add-host-nearby-modal")).toBeVisible();
+      const control = page.getByTestId(testID);
+      await expect(control).toBeVisible();
+      await control.click();
+      if (step === "add-host-modal-scan") {
+        // The scan step shows the camera permission card, or the live camera once granted.
+        await expect(
+          page.getByText("Camera permission", { exact: true }).or(page.locator("video")),
+        ).toBeVisible();
+        await expect(page.getByText("Not available on web", { exact: true })).toHaveCount(0);
+      } else {
+        await expect(page.getByTestId(step)).toBeVisible();
       }
+      await expect(page.getByTestId("add-host-method-modal")).toHaveCount(0);
     });
   }
 });

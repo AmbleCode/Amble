@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
 
 export type KeyboardToolKeyEvent = Extract<StreamInputEvent, { kind: "key" }> & {
@@ -17,6 +18,14 @@ export type KeyboardToolSender = (
   generation: string,
 ) => void | boolean;
 
+/** What the sheet tells a host-provided launcher, such as the docked key bar. */
+export interface KeyboardToolsLauncherState {
+  /** Opens the sheet. A no-op while the tools are not admitted. */
+  open: () => void;
+  /** The sheet is open and owns keyboard input. */
+  expanded: boolean;
+}
+
 export interface DesktopKeyboardToolsProps {
   visible: boolean;
   admission: KeyboardToolsAdmission;
@@ -26,5 +35,7 @@ export interface DesktopKeyboardToolsProps {
   sendKey: KeyboardToolSender;
   /** Seeds the local editing choice per generation; absent metadata starts with labelled Ctrl chords. */
   shortcutModifier?: "Control" | "Meta";
+  /** Replaces the default "Keyboard tools" button; the sheet and its admission stay the same. */
+  launcher?: (state: KeyboardToolsLauncherState) => ReactNode;
   onError?: (error: unknown) => void;
 }

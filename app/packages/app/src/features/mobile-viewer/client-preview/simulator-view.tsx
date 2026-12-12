@@ -11,12 +11,12 @@ import {
 } from "react";
 import {
   Image as ReactNativeImage,
-  Pressable,
   Text,
   View,
   type LayoutChangeEvent,
   type GestureResponderEvent,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { SimulatorVideo } from "./simulator-video";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
@@ -27,6 +27,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Keyboard, RotateCwSquare } from "lucide-react-native";
 import { isWeb } from "@/constants/platform";
 import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
+import { NATIVE_LONG_PRESS_MS, NATIVE_MAX_GESTURE_MS } from "./native-input-dispatch";
 import {
   delayBeforeNextCapture,
   INTERACTION_ACTIVE_WINDOW_MS,
@@ -36,6 +37,7 @@ import type { NativeSimulatorChannel } from "./simulator-channel";
 import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { simulatorRatingOutcome } from "./viewer-rating-outcome";
+import { screenGeometry, screenShapeFor } from "./screen-shape";
 import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
 
 const MAX_INPUT_QUEUE = 8;
@@ -69,6 +71,8 @@ export type SimulatorViewChannel = NativeSimulatorChannel & {
 export interface SimulatorViewProps {
   connect(signal: AbortSignal): Promise<SimulatorViewChannel>;
   title?: string;
+  /** The preview target's label, which names the device whose screen outline is drawn. */
+  deviceLabel?: string;
   showStopControl?: boolean;
   showTitle?: boolean;
   /** Full-screen viewers fit the frame below their navigation and controls. */
@@ -87,9 +91,15 @@ export interface SimulatorViewControls {
   keyboardOpen: boolean;
   toggleKeyboard(): void;
   rotate(): void;
+  /** Hardware buttons and the watch crown, on hosts that accept them. */
+  press(input: NativeDeviceInput): void;
   retry(): void;
   snapshot(): string | null;
 }
+
+export type NativeDeviceInput =
+  | { kind: "button"; value: "home" | "action" }
+  | { kind: "crown"; delta: number };
 
 type ViewStatus =
   | "connecting"
@@ -114,6 +124,16 @@ function portraitViewport(viewport: { width: number; height: number }) {
   return viewport.width >= viewport.height
     ? { width: viewport.height, height: viewport.width }
     : { ...viewport };
+}
+
+/** The size a PNG frame declares, which is the shape the screen really has. */
+function frameSizeOf(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.byteLength < 24 || bytes[1] !== 0x50 || bytes[2] !== 0x4e || bytes[3] !== 0x47)
+    return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  return width > 0 && height > 0 ? { width, height } : null;
 }
 
 function imageUri(bytes: Uint8Array): string {
@@ -164,6 +184,7 @@ function inputRefusalNotice(refusal: NativeInputRefusal): string {
 function useSimulatorView({
   connect,
   title = "Simulator preview",
+  deviceLabel,
   showStopControl = true,
   showTitle = true,
   presentation = "panel",
@@ -187,6 +208,7 @@ function useSimulatorView({
   const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
   const [canControl, setCanControl] = useState(false);
   const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
+  const [shownSize, setShownSize] = useState<{ width: number; height: number } | null>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [idleNow, setIdleNow] = useState(Date.now());
   const [keepError, setKeepError] = useState(false);
@@ -203,6 +225,7 @@ function useSimulatorView({
   const wakeInputRef = useRef<(() => void) | null>(null);
   const activeRef = useRef(false);
   const touchStartRef = useRef<Point | null>(null);
+  const touchStartedAtRef = useRef(0);
   const textInputRef = useRef<EditingTextInputHandle | null>(null);
   const textDraftRef = useRef(text);
   textDraftRef.current = text;
@@ -216,7 +239,8 @@ function useSimulatorView({
   }, [keyboardOpen, canControl, panelActive, appVisible]);
   const toggleKeyboard = useCallback(() => setKeyboardOpen((open) => !open), []);
 
-  const frameDimensions = orientedViewport(viewport, orientation);
+  // The last frame wins over what rotation implies: a screen may not turn, or may be unfolded.
+  const frameDimensions = shownSize ?? orientedViewport(viewport, orientation);
   const frameDimensionsRef = useRef(frameDimensions);
   frameDimensionsRef.current = frameDimensions;
   const imageSource = useMemo(() => (image ? { uri: image } : undefined), [image]);
@@ -226,7 +250,9 @@ function useSimulatorView({
   const targetSizeRef = useRef<{ width: number; height: number } | null>(null);
   targetSizeRef.current = viewport ? frameDimensions : null;
   const viewportRef = useRef<View | null>(null);
-  const detachInputRef = useRef<(() => void) | null>(null);
+  // React Native Web hands a View's ref the same node again on every render. State
+  // ignores that, so the listeners and a drag in progress survive each new frame.
+  const [viewportNode, setViewportNode] = useState<View | null>(null);
 
   const reportRefusal = useCallback((refusal: NativeInputRefusal) => {
     setInputNotice(inputRefusalNotice(refusal));
@@ -291,39 +317,34 @@ function useSimulatorView({
    * a React Native responder cannot express: a drag, a wheel notch, a hardware
    * key. Phone input keeps the existing responder path unchanged.
    */
-  const attachViewport = useCallback(
-    (node: View | null) => {
-      detachInputRef.current?.();
-      detachInputRef.current = null;
-      viewportRef.current = node;
-      if (!isWeb || !node) return;
-      const element = node as unknown as HTMLElement;
-      if (typeof element.addEventListener !== "function") return;
-      detachInputRef.current = attachNativeInputTarget({
-        element,
-        canInteract: () => canInteractRef.current(),
-        frameSize: () => targetSizeRef.current,
-        dispatch: (inputs) => {
-          const generation = generationRef.current;
-          setInputNotice(null);
-          enqueue(async () => {
-            for (const input of inputs) {
-              const channel = channelRef.current;
-              // A revoked grant or a replaced connection ends the sequence; the
-              // remaining inputs must not land on a different session.
-              if (!channel || generation !== generationRef.current) return;
-              await channel.input(input);
-            }
-          });
-        },
-        refuse: reportRefusal,
-      });
-    },
-    [enqueue, reportRefusal],
-  );
-
-  // The DOM listeners belong to the module that registered them.
-  useEffect(() => () => detachInputRef.current?.(), []);
+  const attachViewport = useCallback((node: View | null) => {
+    viewportRef.current = node;
+    setViewportNode(node);
+  }, []);
+  useEffect(() => {
+    if (!isWeb || !viewportNode) return;
+    const element = viewportNode as unknown as HTMLElement;
+    if (typeof element.addEventListener !== "function") return;
+    return attachNativeInputTarget({
+      element,
+      canInteract: () => canInteractRef.current(),
+      frameSize: () => targetSizeRef.current,
+      dispatch: (inputs) => {
+        const generation = generationRef.current;
+        setInputNotice(null);
+        enqueue(async () => {
+          for (const input of inputs) {
+            const channel = channelRef.current;
+            // A revoked grant or a replaced connection ends the sequence; the
+            // remaining inputs must not land on a different session.
+            if (!channel || generation !== generationRef.current) return;
+            await channel.input(input);
+          }
+        });
+      },
+      refuse: reportRefusal,
+    });
+  }, [viewportNode, enqueue, reportRefusal]);
 
   useEffect(() => {
     if (!panelActive || manuallyStopped.current) return;
@@ -340,6 +361,7 @@ function useSimulatorView({
     videoReadyRef.current = false;
     setOrientation("portrait");
     setViewport(null);
+    setShownSize(null);
     frameDimensionsRef.current = { width: 1, height: 1 };
     touchStartRef.current = null;
     setCanControl(false);
@@ -458,6 +480,12 @@ function useSimulatorView({
             const bytes = await channel.capture({ ...frameDimensionsRef.current });
             if (!isCurrent()) return false;
             setImage(imageUri(bytes));
+            const size = frameSizeOf(bytes);
+            const asked = frameDimensionsRef.current;
+            if (size && (size.width !== asked.width || size.height !== asked.height)) {
+              frameDimensionsRef.current = size;
+              setShownSize(size);
+            }
             unchangedStreak = nextUnchangedStreak({
               previousFrame,
               nextFrame: bytes,
@@ -594,6 +622,7 @@ function useSimulatorView({
   }, [canControl, enqueue, text]);
 
   const rememberTouchStart = useCallback((event: GestureResponderEvent) => {
+    touchStartedAtRef.current = Date.now();
     touchStartRef.current = {
       x: event.nativeEvent.locationX,
       y: event.nativeEvent.locationY,
@@ -612,7 +641,9 @@ function useSimulatorView({
       const end = mapPoint({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
       const down = mapPoint(start);
       if (!end || !down) return;
-      if (Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6) {
+      const heldMs = Date.now() - touchStartedAtRef.current;
+      const still = Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6;
+      if (still && heldMs < NATIVE_LONG_PRESS_MS) {
         enqueue(async () => {
           const channel = channelRef.current;
           if (channel)
@@ -627,9 +658,9 @@ function useSimulatorView({
               kind: "swipe",
               x1: down.x,
               y1: down.y,
-              x2: end.x,
-              y2: end.y,
-              durationMs: 200,
+              x2: still ? down.x : end.x,
+              y2: still ? down.y : end.y,
+              durationMs: still ? Math.min(heldMs, NATIVE_MAX_GESTURE_MS) : 200,
             });
         });
       }
@@ -647,9 +678,20 @@ function useSimulatorView({
       await channel.input({ kind: "orientation", value: next });
       if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
       frameDimensionsRef.current = orientedViewport(viewport, next);
+      setShownSize(null);
       setOrientation(next);
     });
   }, [canControl, enqueue, orientation, viewport]);
+
+  const pressDevice = useCallback(
+    (input: NativeDeviceInput) => {
+      if (!canControl) return;
+      enqueue(async () => {
+        await channelRef.current?.input(input);
+      });
+    },
+    [canControl, enqueue],
+  );
 
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     setLayout({
@@ -729,6 +771,7 @@ function useSimulatorView({
     keyboardOpen,
     toggleKeyboard,
     changeOrientation,
+    pressDevice,
     retry,
     abortRef,
     image,
@@ -756,6 +799,9 @@ function useSimulatorView({
     videoReadyRef,
     setVideo,
     imageSource,
+    deviceLabel,
+    layout,
+    frameDimensions,
   };
 }
 
@@ -922,6 +968,7 @@ function SimulatorHeader({ model }: { model: SimulatorViewModel }) {
     keyboardOpen,
     toggleKeyboard,
     changeOrientation,
+    pressDevice,
     retry,
     abortRef,
     image,
@@ -939,6 +986,7 @@ function SimulatorHeader({ model }: { model: SimulatorViewModel }) {
       keyboardOpen,
       toggleKeyboard,
       rotate: changeOrientation,
+      press: pressDevice,
       retry,
       snapshot,
     })
@@ -996,6 +1044,41 @@ function viewportTabIndex(canControl: boolean) {
 }
 
 function SimulatorFrameMedia({ model }: { model: SimulatorViewModel }) {
+  const { deviceLabel, layout, frameDimensions, image, video } = model;
+  const media = <SimulatorFramePicture model={model} />;
+  const shape = screenShapeFor(deviceLabel);
+  if (!shape || !(image || video)) return media;
+  const { screen, cutout } = screenGeometry(shape, layout, frameDimensions);
+  return (
+    <View
+      style={[
+        styles.screen,
+        { width: screen.width, height: screen.height, borderRadius: screen.radius },
+      ]}
+      testID="simulator-screen"
+    >
+      {media}
+      {cutout ? (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.cutout,
+            {
+              left: cutout.left,
+              top: cutout.top,
+              width: cutout.width,
+              height: cutout.height,
+              borderRadius: cutout.radius,
+            },
+          ]}
+          testID="simulator-cutout"
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function SimulatorFramePicture({ model }: { model: SimulatorViewModel }) {
   const { video, generationRef, stoppedRef, videoReadyRef, setVideo, image, imageSource, status } =
     model;
   const onReady = useCallback(() => {
@@ -1064,6 +1147,8 @@ const styles = StyleSheet.create((theme) => ({
     overflow: "hidden",
   },
   image: { width: "100%", height: "100%" },
+  screen: { overflow: "hidden" },
+  cutout: { position: "absolute", backgroundColor: "#000" },
   fillViewport: { minHeight: 0 },
   fullscreenTitle: { flexShrink: 1 },
   placeholder: { color: "#fff" },

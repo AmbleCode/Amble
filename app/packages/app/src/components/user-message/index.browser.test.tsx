@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { within } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18n as testI18n } from "@/i18n/i18next";
-import { MessagePreview } from "./index";
+import { dotsRepository } from "@/features/agent-session/bots/device-store";
+import { MessagePreview, MessageSender } from "./index";
 import { createUserMessageExpansion, type UserMessageExpansion } from "./expansion";
 import { UserMessageExpansionContext } from "./expansion-context";
 
@@ -77,5 +79,43 @@ describe("long user message preview", () => {
 
     expect(view().getByRole("button", { name: "Show less" })).toBeTruthy();
     expect(container.getBoundingClientRect().height).toBe(expandedHeight);
+  });
+});
+
+describe("who sent a message", () => {
+  const sender = { id: "coordinator", title: "Make sure you have everything ready" };
+  const setBots = (name: string | null) =>
+    act(() => {
+      const changed = dotsRepository.change((data) => ({
+        ...data,
+        dots: name ? [{ id: "bot", name, instructions: "", spaceId: null }] : [],
+        chats: [
+          {
+            draftId: "draft",
+            dotId: "bot",
+            pageId: null,
+            title: "Chat",
+            createdAt: 1,
+            serverId: null,
+            workspaceId: null,
+            agentId: "coordinator",
+          },
+        ],
+      }));
+      expect(changed).toBe(true);
+    });
+
+  it("names the Bot, follows a rename and falls back to the title once it is gone", async () => {
+    await dotsRepository.load();
+    setBots("Rimuru");
+    act(() => root.render(<MessageSender sender={sender} serverId="host" />));
+    expect(container.textContent).toContain("Sent by Rimuru");
+
+    setBots("Rimu");
+    expect(container.textContent).toContain("Sent by Rimu");
+    expect(container.textContent).not.toContain("Rimuru");
+
+    setBots(null);
+    expect(container.textContent).toContain("Sent by Make sure you have everything ready");
   });
 });

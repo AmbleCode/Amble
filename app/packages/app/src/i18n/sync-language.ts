@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SupportedLocale } from "./locales";
 
 interface I18nLanguageController {

@@ -1,9 +1,10 @@
 import { createElement, type ElementType } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { cleanup, render, waitFor, fireEvent } from "@testing-library/react";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { BrowserProfilesPanel } from "./panel";
+import { i18n } from "@/i18n/i18next";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import type {
   BrowserIdentity,
@@ -11,6 +12,10 @@ import type {
   BrowserProfilesRequest,
   BrowserProfilesResponse,
 } from "./contracts";
+
+beforeAll(async () => {
+  await i18n.changeLanguage("en");
+});
 
 const appearance = vi.hoisted(() => ({ mode: "dark" as "dark" | "light", compact: false }));
 const confirmations = vi.hoisted(() => ({
@@ -37,7 +42,8 @@ vi.mock("lucide-react-native", async () => {
     throw error;
   }
 });
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (original) => ({
+  ...(await original<typeof import("@/desktop/host")>()),
   getDesktopHost: () => null,
   isElectronRuntime: () => false,
   isElectronRuntimeMac: () => false,
@@ -205,82 +211,92 @@ function fixture() {
   };
 }
 
+/** Opens a profile's own menu and picks one of its actions. */
+async function chooseAction(view: ReturnType<typeof render>, profileId: string, action: string) {
+  const trigger = await waitFor(() => {
+    const node = view.getByTestId(`browser-profile-menu-${profileId}`);
+    expect(node.getAttribute("aria-disabled")).not.toBe("true");
+    return node;
+  });
+  await page.elementLocator(trigger).click();
+  await page.getByTestId(`browser-profile-${action}-${profileId}`).click();
+}
+
+/** An open menu covers its trigger with a backdrop; pressing that closes it. */
+function closeMenu(view: ReturnType<typeof render>, profileId: string) {
+  fireEvent.click(view.getByTestId(`browser-profile-menu-${profileId}-content-backdrop`));
+}
+
+function profilesWithOpenTabs(tabs: Record<string, number>): BrowserProfilesResponse {
+  const profiles = initial.map((profile) => ({ ...profile, activeTabs: tabs[profile.id] ?? 0 }));
+  return { ok: true, data: { kind: "profiles", profiles } };
+}
+
 it("shows an honest unavailable state outside the supported desktop bridge", async () => {
   render(<BrowserProfilesPanel scopeKey="unsupported" />);
   await expect.element(page.getByText(/available in the Amble desktop app/)).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "Create profile" }))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "New profile" })).not.toBeInTheDocument();
 });
 
-it("keeps the draft through failure/refresh and creates an identity through the real controls", async () => {
+it("keeps the draft through a failed create and creates an identity through the real controls", async () => {
   const test = fixture();
   test.fail();
   const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="local" />);
-  await waitFor(() => expect(view.getByLabelText("Profile name")).toBeTruthy());
-  const input = view.getByLabelText("Profile name");
+  fireEvent.click(await waitFor(() => view.getByRole("button", { name: "New profile" })));
+  const input = view.getByLabelText("New profile name");
   fireEvent.change(input, { target: { value: "Customer draft" } });
   fireEvent.click(view.getByRole("button", { name: "Create profile" }));
   await waitFor(() => expect(view.getByRole("alert").textContent).toContain("could not be saved"));
-  fireEvent.click(view.getByRole("button", { name: "Refresh" }));
-  await waitFor(() => expect((input as HTMLInputElement).value).toBe("Customer draft"));
-  expect(
-    test.request.mock.calls.some(
-      ([request]) => request.action === "create" && request.name === "Customer draft",
-    ),
-  ).toBe(true);
+  expect((input as HTMLInputElement).value).toBe("Customer draft");
   test.recover();
   fireEvent.click(view.getByRole("button", { name: "Create profile" }));
   await waitFor(() => expect(view.getByText("Created Customer draft.")).toBeTruthy());
+  expect(view.queryByLabelText("New profile name")).toBeNull();
 });
 
-it("explains active-profile restrictions while retaining naming and new-profile actions", async () => {
+it("offers each profile only what it allows and says how to free an open one", async () => {
   const test = fixture();
   const original = test.request.getMockImplementation()!;
+  let open: Record<string, number> = { customer: 3 };
   test.request.mockImplementation(async (input) =>
-    input.action === "list"
-      ? {
-          ok: true,
-          data: {
-            kind: "profiles",
-            profiles: initial.map((profile) => ({
-              ...profile,
-              activeTabs: profile.id === "customer" ? 3 : 0,
-            })),
-          },
-        }
-      : original(input),
+    input.action === "list" ? profilesWithOpenTabs(open) : original(input),
   );
-  const view = render(
-    <BrowserProfilesPanel
-      bridge={test.bridge}
-      scopeKey="active-profile"
-      initialProfileId="customer"
-    />,
-  );
-  await waitFor(() =>
-    expect(view.getByRole("button", { name: "Refresh" }).getAttribute("aria-disabled")).not.toBe(
-      "true",
-    ),
-  );
-  fireEvent.change(view.getByLabelText("Profile name"), {
-    target: { value: "Separate test identity" },
-  });
-  expect(view.getByText("3 active tabs or windows")).toBeTruthy();
-  expect(view.getByText(/Close this profile’s tabs and windows/)).toBeTruthy();
-  const sourceName = "Customer account with a long descriptive name for staging";
+  const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="active-profile" />);
+  await waitFor(() => expect(view.getByText("Open in 3 tabs or windows")).toBeTruthy());
   expect(
-    view.getByText(
-      `Copies sign-ins from ${sourceName} into a new profile named above. Other site data stays in ${sourceName}.`,
-    ),
+    view.getByText("Close them to clone this profile, import cookies or delete it."),
   ).toBeTruthy();
-  for (const name of ["Clone cookies to new profile", "Import cookie file", "Delete profile"]) {
-    expect(view.getByRole("button", { name }).getAttribute("aria-disabled")).toBe("true");
-  }
-  for (const name of ["Rename", "Create profile"]) {
-    expect(view.getByRole("button", { name }).getAttribute("aria-disabled")).not.toBe("true");
-  }
+  await page.elementLocator(view.getByTestId("browser-profile-menu-customer")).click();
+  await expect.element(page.getByTestId("browser-profile-rename-customer")).toBeVisible();
+  for (const action of ["clone", "import", "delete"])
+    expect(document.querySelector(`[data-testid="browser-profile-${action}-customer"]`)).toBeNull();
+  closeMenu(view, "customer");
+
+  await page.elementLocator(view.getByTestId("browser-profile-menu-default")).click();
+  await expect.element(page.getByTestId("browser-profile-clone-default")).toBeVisible();
+  await expect.element(page.getByTestId("browser-profile-import-default")).toBeVisible();
+  for (const action of ["rename", "delete"])
+    expect(document.querySelector(`[data-testid="browser-profile-${action}-default"]`)).toBeNull();
+  closeMenu(view, "default");
+
+  open = {};
+  fireEvent.click(view.getByRole("button", { name: "Check again" }));
+  await waitFor(() => expect(view.queryByText("Open in 3 tabs or windows")).toBeNull());
   expect(test.request.mock.calls.every(([request]) => request.action === "list")).toBe(true);
+});
+
+it("asks before deleting a profile and keeps it when the answer is no", async () => {
+  const test = fixture();
+  confirmations.review.mockResolvedValueOnce(false);
+  const view = render(<BrowserProfilesPanel bridge={test.bridge} scopeKey="delete" />);
+  await chooseAction(view, "customer", "delete");
+  await waitFor(() => expect(confirmations.review).toHaveBeenCalledTimes(1));
+  expect(confirmations.review.mock.calls[0]?.[0]).toMatchObject({
+    title: "Delete browser profile?",
+    confirmLabel: "Delete profile",
+    destructive: true,
+  });
+  expect(test.request.mock.calls.some(([input]) => input.action === "delete")).toBe(false);
 });
 
 it.each(["confirmation", "resolve"] as const)(
@@ -317,15 +333,16 @@ it.each(["confirmation", "resolve"] as const)(
       </RetainedPanelActivity>
     );
     const view = render(content(true));
-    await waitFor(() =>
-      expect(
-        view.getByRole("button", { name: "Use in this tab" }).getAttribute("aria-disabled"),
-      ).not.toBe("true"),
-    );
-    fireEvent.change(view.getByLabelText("Profile name"), {
+    const use = await waitFor(() => {
+      const node = view.getByRole("button", { name: /in this tab$/ });
+      expect(node.getAttribute("aria-disabled")).not.toBe("true");
+      return node;
+    });
+    fireEvent.click(view.getByRole("button", { name: "New profile" }));
+    fireEvent.change(view.getByLabelText("New profile name"), {
       target: { value: "Retained identity draft" },
     });
-    fireEvent.click(view.getByRole("button", { name: "Use in this tab" }));
+    fireEvent.click(use);
     await waitFor(() =>
       phase === "confirmation"
         ? expect(releaseConfirmation).toBeTypeOf("function")
@@ -341,7 +358,7 @@ it.each(["confirmation", "resolve"] as const)(
     expect(replaceGuest).not.toHaveBeenCalled();
     if (phase === "confirmation")
       expect(test.request.mock.calls.some(([input]) => input.action === "resolve")).toBe(false);
-    expect((view.getByLabelText("Profile name") as HTMLInputElement).value).toBe(
+    expect((view.getByLabelText("New profile name") as HTMLInputElement).value).toBe(
       "Retained identity draft",
     );
   },
@@ -357,15 +374,10 @@ it.each(["dark", "light"] as const)(
     await page.viewport(width, 1000);
     const view = render(
       <div style={reviewFrameStyles[mode]}>
-        <BrowserProfilesPanel bridge={test.bridge} scopeKey={mode} initialProfileId="customer" />
+        <BrowserProfilesPanel bridge={test.bridge} scopeKey={mode} />
       </div>,
     );
-    await waitFor(() =>
-      expect(
-        view.getByRole("button", { name: "Import cookie file" }).getAttribute("aria-disabled"),
-      ).not.toBe("true"),
-    );
-    fireEvent.click(view.getByRole("button", { name: "Import cookie file" }));
+    await chooseAction(view, "customer", "import");
     await waitFor(() =>
       expect(view.getByText(/Partitioned cookies and their domains/)).toBeTruthy(),
     );
@@ -387,7 +399,7 @@ it.each(["dark", "light"] as const)(
 );
 
 it.each([720, 390] as const)(
-  "names the clone source and the new profile in the hint, button and confirmation at %ipx",
+  "names the clone source and the new profile in the hint and confirmation at %ipx",
   async (width) => {
     appearance.mode = "dark";
     appearance.compact = width < 600;
@@ -397,33 +409,49 @@ it.each([720, 390] as const)(
     const frameStyle = frameStyleFor(width);
     const view = render(
       <div style={frameStyle}>
-        <BrowserProfilesPanel
-          bridge={test.bridge}
-          scopeKey={`clone-${width}`}
-          initialProfileId="customer"
-        />
+        <BrowserProfilesPanel bridge={test.bridge} scopeKey={`clone-${width}`} />
       </div>,
     );
-    await waitFor(() =>
-      expect(
-        view
-          .getByRole("button", { name: "Clone cookies to new profile" })
-          .getAttribute("aria-disabled"),
-      ).toBeTruthy(),
-    );
-    fireEvent.change(view.getByLabelText("Profile name"), { target: { value: "Staging copy" } });
+    await chooseAction(view, "customer", "clone");
+    fireEvent.change(view.getByLabelText("Name for the copy"), {
+      target: { value: "Staging copy" },
+    });
     const source = "Customer account with a long descriptive name for staging";
     expect(
       view.getByText(
-        `Copies sign-ins from ${source} into a new profile named above. Other site data stays in ${source}.`,
+        `Copies sign-ins from ${source} into the new profile. Other site data stays in ${source}.`,
       ),
     ).toBeTruthy();
     await page.screenshot({ element: view.container });
-    fireEvent.click(view.getByRole("button", { name: "Clone cookies to new profile" }));
+    fireEvent.click(view.getByRole("button", { name: "Clone cookies" }));
     await waitFor(() => expect(confirmations.review).toHaveBeenCalledTimes(1));
     expect(confirmations.review.mock.calls[0]?.[0]?.message).toContain(
       `Copy sign-ins from ${source} to a new profile "Staging copy"?`,
     );
     expect(test.request.mock.calls.some(([input]) => input.action === "clone")).toBe(false);
+    // Declining keeps the field and its draft.
+    expect((view.getByLabelText("Name for the copy") as HTMLInputElement).value).toBe(
+      "Staging copy",
+    );
   },
 );
+
+const clearDataButton = <button type="button">Clear data</button>;
+
+it("keeps the default profile's action and menu on one line", async () => {
+  const test = fixture();
+  const view = render(
+    <BrowserProfilesPanel
+      bridge={test.bridge}
+      scopeKey="row-layout"
+      defaultAction={clearDataButton}
+    />,
+  );
+  const menu = await waitFor(() => view.getByTestId("browser-profile-menu-default"));
+  const action = view.getByRole("button", { name: "Clear data" }).getBoundingClientRect();
+  const trigger = menu.getBoundingClientRect();
+  expect(trigger.left).toBeGreaterThanOrEqual(action.right);
+  expect(
+    Math.abs(trigger.top + trigger.height / 2 - (action.top + action.height / 2)),
+  ).toBeLessThan(2);
+});

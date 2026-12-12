@@ -53,8 +53,8 @@ test("prepared Publish setup stays visible while the real host refreshes it", as
     JSON.stringify({ expo: { android: { package: "net.example.prepared" } } }),
   );
   hold = true;
-  await page.getByTestId("workspace-header-menu-trigger").click();
-  await page.getByTestId("workspace-header-publish").click();
+  await page.getByTestId("workspace-explorer-toggle").first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   const sheet = page.getByTestId("store-publish-panel");
   const identity = page.getByTestId("store-publish-identity-input");
   await expect(identity).toBeVisible();

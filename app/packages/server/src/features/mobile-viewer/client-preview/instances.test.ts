@@ -67,6 +67,25 @@ describe("PreviewInstanceManager", () => {
     expect(manager.get("p1", target("w", "other"))).toBeNull();
   });
 
+  test("reports a stopped or exited instance once it no longer resolves", async () => {
+    const fake = adapters();
+    const retired: Array<[string, boolean]> = [];
+    const manager: PreviewInstanceManager = new PreviewInstanceManager({
+      ...fake.value,
+      retired: ({ workspaceId }) =>
+        retired.push([workspaceId, manager.get("p1", target(workspaceId)) === null]),
+    });
+    await manager.open({ principalId: "p1", target: target("stopped") });
+    await manager.close("p1", target("stopped"));
+    await manager.open({ principalId: "p1", target: target("exited") });
+    const [exitedId, exit] = [...fake.exits].at(-1)!;
+    exit(exitedId);
+    expect(retired).toEqual([
+      ["stopped", true],
+      ["exited", true],
+    ]);
+  });
+
   test("close stops the instance and tolerates an unknown one", async () => {
     const fake = adapters();
     const manager = new PreviewInstanceManager(fake.value);

@@ -1,10 +1,15 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
-const runtimeId = z.string().regex(/^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]{1,20}$/u);
+// Apple ships some devices their own runtime, named for the hardware (iPhone Duo's ends in iPhone19-4).
+const runtimeId = z
+  .string()
+  .regex(
+    /^com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]{1,20}(?:-iPhone[0-9]{1,3}-[0-9]{1,3})?$/u,
+  );
 const deviceId = z
   .string()
-  .regex(/^com\.apple\.CoreSimulator\.SimDeviceType\.iPhone-[A-Za-z0-9-]{1,90}$/u);
+  .regex(/^com\.apple\.CoreSimulator\.SimDeviceType\.(?:iPhone|iPad)-[A-Za-z0-9-]{1,90}$/u);
 const version = z.string().regex(/^[0-9]{1,3}(?:\.[0-9]{1,3}){0,2}$/u);
 const families = {
   ios: { runtimeId, deviceId, label: "iOS" },
@@ -101,6 +106,23 @@ export function inspectIosDestinations(
     }
   }
   return newestFirst(found);
+}
+
+export function isTablet(deviceType: string): boolean {
+  return deviceType.includes(".SimDeviceType.iPad");
+}
+
+/** The newest iPad of each family (Pro, Air, mini and the base model), newest-first order kept. */
+export function offeredTablets<T extends { deviceType: string }>(destinations: T[]): T[] {
+  const seenFamilies = new Set<string>();
+  return destinations.filter((item) => {
+    if (!isTablet(item.deviceType)) return false;
+    // "iPad-mini-A20-Pro" is a mini, so the family is only the word right after "iPad".
+    const family = /\.iPad-(Pro|Air|mini)\b/u.exec(item.deviceType)?.[1] ?? "base";
+    if (seenFamilies.has(family)) return false;
+    seenFamilies.add(family);
+    return true;
+  });
 }
 
 type RankedDestination = IosDestination & { runtimeVersion: number; generation: number };

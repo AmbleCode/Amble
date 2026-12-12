@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createNativeInteractionSession, NativeInteractionDenied } from "./interaction.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 const setup = (extra: Partial<Parameters<typeof createNativeInteractionSession>[0]> = {}) => {
   const lease = new AbortController();
@@ -63,7 +64,7 @@ describe("native interaction session", () => {
       control.sendInput({ ...input(control), input: { kind: "pointer", x: 1 } }),
     ).toThrow("NATIVE_INPUT_INVALID");
     expect(() =>
-      control.authorizeFrame(frame(control, 0, new Uint8Array(4 * 1024 * 1024 + 1))),
+      control.authorizeFrame(frame(control, 0, new Uint8Array(NATIVE_PREVIEW_MAX_FRAME_BYTES + 1))),
     ).toThrow("NATIVE_FRAME_TOO_LARGE");
   });
   it("revokes and aborts when authorization changes or throws", () => {

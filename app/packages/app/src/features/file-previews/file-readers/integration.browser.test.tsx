@@ -21,6 +21,7 @@ import exampleManifest from "../../../../../../../examples/file-readers/manifest
 import gzipFixture from "./fixtures/gzip-fixture.json";
 
 const fixture = vi.hoisted(() => ({
+  filePanelAssociations: {},
   dark: false,
   enlarged: false,
   read: vi.fn(),
@@ -29,35 +30,54 @@ const fixture = vi.hoisted(() => ({
   download: vi.fn(),
   connected: true,
 }));
-vi.mock("@/stores/session-store", () => {
-  const client = {
-    readFile: fixture.read,
-    requestDownloadToken: fixture.token,
-    requestUploadDownloadToken: fixture.uploadToken,
-    getConnectionRoute: () => ({ type: "relay", endpoint: "relay.example:443" }),
-  };
-  return {
-    useSessionStore: (select: (state: unknown) => unknown) =>
-      select({
-        sessions: {
-          test: {
-            client,
-            serverInfo: { features: { uploadDownload: true } },
-          },
+const client = vi.hoisted(() => ({
+  readFile: fixture.read,
+  requestDownloadToken: fixture.token,
+  requestUploadDownloadToken: fixture.uploadToken,
+  getConnectionRoute: () => ({ type: "relay", endpoint: "relay.example:443" }),
+  subscribeFile: async (target: { cwd: string; path: string }) => {
+    const isRtf = target.path.endsWith(".rtf");
+    return {
+      initial: {
+        ...target,
+        status: "ready",
+        kind: isRtf ? "text" : "binary",
+        mimeType: isRtf ? "text/rtf" : "application/octet-stream",
+        size: 0,
+        modifiedAt: "2026-10-08T00:00:00Z",
+      },
+      unsubscribe: async () => undefined,
+    };
+  },
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
+  useSessionStore: (select: (state: unknown) => unknown) =>
+    select({
+      sessions: {
+        test: {
+          client,
+          workspaces: new Map([["workspace", { workspaceDirectory: "/project" }]]),
+          serverInfo: { features: { uploadDownload: true, workspaceFileEditing: true } },
         },
-      }),
-  };
-});
+      },
+    }),
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => null,
   useHosts: () => [],
   useHostRuntimeIsConnected: () => fixture.connected,
-  useHostRuntimeClient: () => null,
+  useHostRuntimeClient: () => client,
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
 vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
-vi.mock("@/workspace/desktop-open-targets", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useIsLocalDaemon: () => false,
+}));
+vi.mock("@/workspace/desktop-open-targets", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/workspace/desktop-open-targets")>()),
   useDesktopOpenTargets: () => ({ targets: [], isAvailable: false }),
   openDesktopTarget: vi.fn(),
 }));
@@ -69,7 +89,9 @@ vi.mock("@/stores/download-store", () => ({
   resolveDaemonDownloadTarget: vi.fn(),
 }));
 vi.mock("@/hooks/use-settings", () => ({
-  useAppSettings: () => ({ settings: { vimKeybindings: false } }),
+  useAppSettings: () => ({
+    settings: { vimKeybindings: false, filePanelAssociations: fixture.filePanelAssociations },
+  }),
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => null,
@@ -78,7 +100,8 @@ vi.mock("@/plugins/registry", () => ({
   pluginRegistry: { getSnapshot: () => [], subscribe: () => () => undefined },
   useInstalledPlugins: () => [],
 }));
-vi.mock("@/features/file-previews/local-video-preview", () => ({
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
   LocalVideoViewer: () => null,
@@ -105,9 +128,13 @@ vi.mock("react-native-unistyles", async () => {
   return {
     useUnistyles: () => ({ theme: theme(), rt: { breakpoint: "lg" } }),
     UnistylesRuntime: { themeName: "light", getTheme: theme },
-    withUnistyles: (Component: ElementType) =>
+    withUnistyles: (Component: ElementType, mappings?: (value: Theme) => object) =>
       function Themed({ uniProps, ...props }: { uniProps?: (value: Theme) => object }) {
-        return createElement(Component, { ...props, ...uniProps?.(theme()) });
+        return createElement(Component, {
+          ...mappings?.(theme()),
+          ...props,
+          ...uniProps?.(theme()),
+        });
       },
     StyleSheet: {
       absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
@@ -341,12 +368,15 @@ test("RTF uses one visible mode control and keeps the source way back after a fa
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await page.getByRole("button", { name: "Reading", exact: true }).click();
   await expect.element(page.getByText("A readable memo", { exact: true })).toBeVisible();
-  fixture.read.mockRejectedValue(new Error("Access denied"));
+  // Source is the editor and keeps what it holds; the reader reads again when Preview returns.
   await page.getByRole("button", { name: "Source", exact: true }).click();
+  await expect.element(page.getByTestId("file-panel-bar")).toBeVisible();
+  fixture.read.mockRejectedValue(new Error("Access denied"));
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect.element(page.getByText("Access denied", { exact: true })).toBeVisible();
   expect(visibleModes()).toBe(1);
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect.element(page.getByRole("button", { name: "Source", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Source", exact: true }).click();
+  await expect.element(page.getByTestId("file-panel-bar")).toBeVisible();
 });
 
 test("Files document Download moves into More and stays reachable across hide and show", async () => {

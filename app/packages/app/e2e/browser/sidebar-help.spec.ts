@@ -10,6 +10,7 @@ import {
   serveChangelog,
   showAllChanges,
 } from "../support/helpers/changelog";
+import { openSidebarHelp } from "../support/helpers/quick-access";
 
 const GITHUB_ISSUE_DESTINATION =
   /^https:\/\/github\.com\/(?:AmbleCode\/amble-releases\/issues\/new(?:\/choose)?(?:[/?#]|$)|login\?return_to=https%3A%2F%2Fgithub\.com%2FAmbleCode%2Famble-releases%2Fissues%2Fnew$)/;
@@ -17,8 +18,15 @@ const CHANGELOG_DESTINATION =
   /^https:\/\/github\.com\/AmbleCode\/amble-releases\/releases(?:[/?#]|$)/;
 
 async function openHelpMenu(page: Page): Promise<void> {
-  await page.getByTestId("sidebar-help").click();
+  await openSidebarHelp(page);
   await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
+}
+
+/** A phone keeps Help behind the footer's caret, where it opens as a page of that menu. */
+async function openCompactHelpMenu(page: Page): Promise<void> {
+  await page.getByTestId("sidebar-footer-overflow").click();
+  await page.getByRole("menuitem", { name: "Help and support" }).click();
+  await expect(page.getByTestId("sidebar-help-diagnostics")).toBeVisible();
 }
 
 async function expectDiagnosticReport(page: Page): Promise<void> {
@@ -48,7 +56,7 @@ async function expectExternalPage(
 
 test("opens troubleshooting and support destinations", async ({ page }) => {
   await gotoAppShell(page);
-  await expect(page.getByTestId("sidebar-help")).toBeVisible();
+  await expect(page.getByTestId("sidebar-account-menu")).toBeVisible();
 
   await test.step("opens diagnostics and keyboard shortcuts", async () => {
     await openHelpMenu(page);
@@ -114,7 +122,7 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
   await test.step("leads a release with its highlights and tucks the rest away", async () => {
     await expect(latest.getByText("March 4, 2026", { exact: true })).toBeVisible();
-    await expect(latest.getByText("Paseo now shows the tasks an agent is running.")).toBeVisible();
+    await expect(latest.getByText("Headline release note.")).toBeVisible();
     await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
     await expect(latest.getByText("Fixed a crash")).toHaveCount(0);
   });
@@ -129,7 +137,7 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
     await hideAllChanges(latest);
     await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
-    await expect(latest.getByText("Paseo now shows the tasks an agent is running.")).toBeVisible();
+    await expect(latest.getByText("Headline release note.")).toBeVisible();
   });
 
   await test.step("shows a release without highlights whole", async () => {
@@ -210,7 +218,7 @@ test.describe("compact sidebar help", () => {
   }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
-    await openHelpMenu(page);
+    await openCompactHelpMenu(page);
     await page.getByTestId("sidebar-help-center").click();
     await expect(page.getByTestId("product-help-sheet")).toBeVisible();
     await page.getByPlaceholder("Search Amble help").fill("DOTS heading");
@@ -226,7 +234,7 @@ test.describe("compact sidebar help", () => {
     await openCompactSidebar(page);
     await expectFingerSizedFooterTargets(page);
     await tapHelpNearTargetEdge(page);
-    await expect(page.getByTestId("sidebar-help-menu")).toBeVisible();
+    await expect(page.getByTestId("sidebar-footer-overflow-menu")).toBeVisible();
     await page.getByTestId("sidebar-help-diagnostics").click();
     await expectDiagnosticReport(page);
   });
@@ -235,7 +243,7 @@ test.describe("compact sidebar help", () => {
     await gotoAppShell(page);
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
 
-    await openHelpMenu(page);
+    await openCompactHelpMenu(page);
     await expect(page.getByTestId("sidebar-help-shortcuts")).toHaveCount(0);
     await expect(page.getByTestId("sidebar-help-version")).toHaveCount(0);
     await page.getByTestId("sidebar-help-diagnostics").click();
@@ -245,13 +253,13 @@ test.describe("compact sidebar help", () => {
 
 async function openCompactSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
-  await expect(page.getByTestId("sidebar-footer-actions")).toBeVisible();
+  await expect(page.getByTestId("sidebar-footer-bottom-line")).toBeVisible();
 }
 
 const MIN_TARGET_SIZE = 44;
 
 async function expectFingerSizedFooterTargets(page: Page): Promise<void> {
-  const buttons = page.getByTestId("sidebar-footer-actions").getByRole("button");
+  const buttons = page.getByTestId("sidebar-footer-bottom-line").getByRole("button");
   await expect(buttons).toHaveCount(5);
   for (const button of await buttons.all()) {
     const bounds = await button.boundingBox();
@@ -265,6 +273,7 @@ async function expectFingerSizedFooterTargets(page: Page): Promise<void> {
 }
 
 async function tapHelpNearTargetEdge(page: Page): Promise<void> {
-  const button = page.getByRole("button", { name: "Help and support", exact: true });
-  await button.tap({ position: { x: 40, y: 40 } });
+  // A phone keeps Help behind the line's caret.
+  await page.getByTestId("sidebar-footer-overflow").tap({ position: { x: 40, y: 40 } });
+  await page.getByRole("menuitem", { name: "Help and support" }).tap();
 }

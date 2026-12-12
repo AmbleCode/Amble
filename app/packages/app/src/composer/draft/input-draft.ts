@@ -1,8 +1,10 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { UserComposerAttachment } from "@/attachments/types";
 import type { TextReplacement } from "@/composer/types";
 import type { DraftAgentControlsProps } from "@/composer/agent-controls";
+import type { MaterializedAgentProfile } from "@/agent-profiles";
 import type { DraftCommandTarget } from "@/agent-commands";
 import {
   useAgentFormState,
@@ -24,6 +26,7 @@ import {
 } from "@/provider-selection/provider-selection";
 import { findThinkingOptionReplacement } from "@/provider-selection/resolve-agent-form";
 import { useDraftStore, type DraftInput } from "@/stores/draft-store";
+import { attachmentsNotSent } from "@/composer/draft/accepted-submission";
 import { useShallow } from "zustand/shallow";
 import type { ComposerTextSource } from "@/composer/text-source";
 import { isWeb } from "@/constants/platform";
@@ -38,6 +41,8 @@ interface AgentInputDraftComposerOptions {
   initialServerId: string | null;
   initialValues?: CreateAgentInitialValues;
   initialProviderOptions?: Record<string, unknown>;
+  /** A choice saved for this draft. It sets this composer only, never the saved preferences. */
+  initialProfile?: { key: string; value: MaterializedAgentProfile };
   /** Which composer a plugin's `useComposer()` reports. */
   context?: "draft" | "new-workspace";
   isVisible?: boolean;
@@ -57,6 +62,8 @@ type DraftComposerState = UseAgentFormStateResult & {
   providerOptions: Record<string, unknown> | undefined;
   /** What plugins set on the agent this draft creates. */
   metadata: Record<string, JsonValue>;
+  /** False until `initialProfile` has been applied. */
+  initialProfileReady: boolean;
   agentControls: DraftAgentControlsProps;
   commandDraft: DraftCommandTarget;
 };
@@ -73,6 +80,30 @@ export interface AgentInputDraft {
   isHydrated: boolean;
   attachmentFocusRequestId: number;
   composerState: DraftComposerState | null;
+}
+
+/**
+ * Takes an accepted message out of the draft it was sent from. Words typed since are kept, as are
+ * attachments added since.
+ */
+function consumeSubmittedDraft(
+  draftKey: string,
+  sent: { text: string; attachments: UserComposerAttachment[]; currentText?: string },
+): void {
+  const store = useDraftStore.getState();
+  store.flushDraftText(draftKey);
+  const draft = store.getDraftInput(draftKey);
+  if (!draft) return;
+  const unchanged = (sent.currentText ?? draft.text) === sent.text;
+  const attachments = attachmentsNotSent(draft.attachments, sent.attachments);
+  // Also tells a composer showing this draft to redraw it.
+  if (unchanged) store.replaceDraftText({ draftKey, text: "" });
+  if (unchanged && attachments.length === 0) {
+    store.clearDraftInput({ draftKey, lifecycle: "sent" });
+    store.clearDraftMetadata({ draftKey });
+  } else if (attachments.length !== draft.attachments.length) {
+    store.updateDraftInput({ draftKey, update: (current) => ({ ...current, attachments }) });
+  }
 }
 
 export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDraft {
@@ -114,6 +145,8 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
           )
             listener();
         }),
+      // Bound to this draft, so a send accepted after the composer moved on still empties it.
+      consumeSubmitted: (sent) => consumeSubmittedDraft(draftKey, sent),
     }),
     [draftKey],
   );
@@ -308,6 +341,21 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     },
     [applyProfileOptions, formState],
   );
+  const [appliedProfileKey, setAppliedProfileKey] = useState<string | null>(null);
+  const initialProfile = composerOptions?.initialProfile;
+  const initialProfileKey = initialProfile ? `${draftKey}:${initialProfile.key}` : null;
+  useEffect(() => {
+    if (!initialProfile || appliedProfileKey === initialProfileKey) return;
+    const { value } = initialProfile;
+    const applied = formState.applyProfileFromUser(value, {
+      persistPreferences: false,
+      requireExactModel: true,
+    });
+    if (!applied) return;
+    applyProfileOptions({ provider: value.provider, options: value.options });
+    setAppliedProfileKey(initialProfileKey);
+  }, [initialProfile, initialProfileKey, appliedProfileKey, formState, applyProfileOptions]);
+  const initialProfileReady = !initialProfile || appliedProfileKey === initialProfileKey;
   const setDraftThinking = useCallback(
     (thinkingOptionId: string) =>
       formState.setThinkingOptionFromUser(thinkingOptionId, retainLegacyUltracode()),
@@ -349,6 +397,7 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
       effectiveThinkingOptionId,
       providerOptions: draftOptions,
       metadata,
+      initialProfileReady,
       agentControls: buildDraftAgentControls({
         formState: draftForm,
         effectiveModelId,
@@ -375,6 +424,7 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     setDraftThinking,
     applyDraftAgentProfile,
     formState,
+    initialProfileReady,
     metadata,
     setMetadata,
     workingDir,

@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -28,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ru catalog, kept apart from the base resource
 export const ruLocalePorted = {
@@ -53,6 +56,7 @@ export const ruLocalePorted = {
   botImport: botsHermesResources["ru"].import,
   scheduleRunOn: scheduleRunOnResources["ru"],
   botsActions: botsActionsResources["ru"],
+  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   agUiSettings: agUiSettingsResources["ru"],
   eventTriggers: eventTriggersResources["ru"],
@@ -61,6 +65,7 @@ export const ruLocalePorted = {
   botsLearning: botsLearningResources["ru"],
   botsTeach: botsTeachResources["ru"],
   agentBrowserPreview: agentBrowserPreviewResources["ru"],
+  browserAgentAccess: browserAgentAccessResources["ru"],
   botsKnowledge: botsKnowledgeResources["ru"],
   botsSettings: botsSettingsResources["ru"],
   helpCenter: {
@@ -1709,21 +1714,9 @@ export const ruLocalePorted = {
     historyFilters: {
       archived: "Архивные чаты",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Добавить все чаты {{provider}}",
+      hint: "Добавляет все сохранённые чаты {{provider}} на этом компьютере вместе с папками проектов. Ничего не отправляется.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1747,6 +1740,12 @@ export const ruLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "Готово",
@@ -1816,6 +1815,7 @@ export const ruLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ru,
       sort: {
         name: "Имя",
         modified: "Дата изменения",
@@ -3411,7 +3411,7 @@ export const ruLocalePorted = {
     empty: "Нет изменений для отображения",
   },
   serviceUrl: {
-    title: "Открыть URL сервиса",
+    title: "Открыть ссылку",
     message: "Открыть {{url}}?",
     inPaseo: "В Amble",
     externalBrowser: "Внешний браузер",
@@ -3472,6 +3472,7 @@ export const ruLocalePorted = {
           apple: "Документ Apple",
           spreadsheet: "Электронная таблица",
           ebook: "Электронная книга",
+          archive: "Архив",
           source: "Исходный текст",
         },
       },
@@ -4189,7 +4190,6 @@ export const ruLocalePorted = {
           teal: "Бирюзовая",
           plum: "Сливовая",
           rose: "Розовая",
-          amber: "Янтарная",
         },
       },
       composerIndicator: {
@@ -4572,58 +4572,6 @@ export const ruLocalePorted = {
             "Remove {{name}}'s SKILL.md from project {{project}} on {{computer}}. Its companion files remain in the skill folder.",
           removeFailed: "Could not remove the skill. Refresh and try again.",
         },
-        marketplace: {
-          title: "Skill marketplace",
-          description:
-            "Popular skills curated by Amble. Open one to read what it does, then review and install it into a project.",
-          search: "Search skills",
-          clearSearch: "Clear skill search",
-          resultCount: "{{shown}} of {{total}} skills",
-          noResults: "No skills match this search.",
-          clearFilters: "Clear filters",
-          installed: "Installed",
-          install: "Review & install",
-          installAccessibility: "Review and install {{name}}",
-          cardHint: "Read the skill, then review and install it into a project",
-          viewDetails: "View details",
-          viewAccessibility: "View details for {{name}}",
-          artwork: "{{name}} artwork",
-          back: "All skills",
-          covers: "What it covers",
-          source: "Source",
-          includes: "Includes",
-          inspectAccessibility: "Show the SKILL.md for {{name}}",
-          fileHint: "Open the file to read what the skill installs",
-          fileContents: "SKILL.md for {{name}}",
-          hideContents: "Hide SKILL.md",
-          installTitle: "Install this skill",
-          installHint:
-            "Choose a project on {{computer}}. Nothing is written until you review the file and approve the install.",
-          project: "Project",
-          chooseProject: "Choose a project",
-          noProjects: "No active projects on this computer",
-          reviewFiles: "Review files",
-          reviewHint: "Review where the file will go before approving.",
-          destination: "Destination",
-          fileNew: "New file",
-          fileIdentical: "Already identical — skipped",
-          fileConflict: "Conflict — the existing file is preserved",
-          conflictHint:
-            "A skill with this name already exists in this project. Choose another project, or edit the existing skill in Skills below.",
-          approveLabel: "I reviewed this skill's content and source.",
-          installSkill: "Install skill",
-          changeProject: "Change project",
-          installedOn: "Installed on {{computer}}",
-          installedHint:
-            "This skill is already in the catalog. Open Skills below to edit or remove it.",
-          installComplete: "Installed {{name}} in {{project}}. Start a new agent to use it.",
-          installReadyHint:
-            "New sessions load it from this project: Claude Code reads .claude/skills, and other agents read .agents/skills.",
-          installPartial: "Some files were not written. Review the destination and try again.",
-          unavailable:
-            "Connect to a computer that can install skills, or update {{computer}}, then try again.",
-          curated: "Amble curated",
-        },
       },
       orchestration: {
         title: "Оркестрация",
@@ -4911,8 +4859,6 @@ export const ruLocalePorted = {
         otherConnections: "Other CLI connections",
         otherConnectionsHint:
           "Open Amble terminals and previously supported AI sessions remain available here.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "All terminal profiles",
         browseTools: "Project CLIs",
         offline: "This computer is offline.",

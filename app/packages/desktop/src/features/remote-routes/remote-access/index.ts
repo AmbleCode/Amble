@@ -11,6 +11,8 @@ import { ipcMain, type IpcMainInvokeEvent, type WebContents } from "electron";
 import {
   OwnerAccountEnrollmentSchema,
   OwnerApprovalSchema,
+  OwnerLimitedApprovalSchema,
+  DeviceTogglesSchema,
   OwnerManagementResponseSchema,
 } from "@getpaseo/protocol/remote-access";
 import { z } from "zod";
@@ -212,6 +214,7 @@ export function registerRemoteOwnerIpc(
             serverId: z.string().min(1).max(200),
             action: z.literal("list"),
             includePairingFacts: z.literal(true).optional(),
+            includeToggles: z.literal(true).optional(),
           })
           .strict(),
         z
@@ -219,6 +222,15 @@ export function registerRemoteOwnerIpc(
             serverId: z.string().min(1).max(200),
             action: z.literal("approve"),
             label: z.string().trim().min(1).max(80),
+            toggles: DeviceTogglesSchema.optional(),
+          })
+          .strict(),
+        z
+          .object({
+            serverId: z.string().min(1).max(200),
+            action: z.literal("set-toggles"),
+            principalId: z.string().min(1).max(128),
+            toggles: DeviceTogglesSchema,
           })
           .strict(),
         z
@@ -317,8 +329,24 @@ export function registerRemoteOwnerIpc(
     }
   });
   handle("verifyNearby", (input) => verifyNearbyOwner(input));
-  handle("approve", (input) =>
-    requestLocalOwner("remote-access", "/approve", OwnerApprovalSchema.parse(input)),
+  handle("approve", (input) => {
+    // A limited device names toggles instead of permissions (ADR-0426).
+    const limited = OwnerLimitedApprovalSchema.safeParse(input);
+    return requestLocalOwner(
+      "remote-access",
+      "/approve",
+      limited.success ? limited.data : OwnerApprovalSchema.parse(input),
+    );
+  });
+  handle("setToggles", (input) =>
+    requestLocalOwner(
+      "remote-access",
+      "/toggles",
+      z
+        .object({ principalId: z.string().min(1).max(128), toggles: DeviceTogglesSchema })
+        .strict()
+        .parse(input),
+    ),
   );
   handle("revoke", (input) =>
     requestLocalOwner(
@@ -353,6 +381,27 @@ export function registerRemoteOwnerIpc(
     const requested = z.object({ enabled: z.boolean() }).strict().safeParse(input);
     if (!requested.success) throw new Error("WEB_ACCESS_REQUEST_INVALID");
     return requestLocalOwner("web-access", "/", requested.data);
+  });
+  handle("browserAccess", (input) => {
+    if (input === undefined) return requestLocalOwner("browser-access", "/");
+    const requested = z
+      .object({
+        mode: z.enum(["all", "listed"]),
+        grants: z
+          .array(
+            z
+              .object({
+                kind: z.enum(["agent", "workspace"]),
+                id: z.string().trim().min(1).max(256),
+              })
+              .strict(),
+          )
+          .max(200),
+      })
+      .strict()
+      .safeParse(input);
+    if (!requested.success) throw new Error("BROWSER_ACCESS_REQUEST_INVALID");
+    return requestLocalOwner("browser-access", "/", requested.data);
   });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");

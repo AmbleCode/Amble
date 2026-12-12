@@ -71,6 +71,69 @@ function ReorderingHarness() {
   );
 }
 
+function lineOn(anchorId: string) {
+  return document.querySelector<HTMLElement>(
+    `[data-testid="sidebar-project-drop-line-${anchorId}"]`,
+  );
+}
+
+function highlightOn(anchorId: string) {
+  return document.querySelector<HTMLElement>(
+    `[data-testid="sidebar-project-drop-into-${anchorId}"]`,
+  );
+}
+
+function indicators() {
+  return document.querySelectorAll(
+    '[data-testid^="sidebar-project-drop-line-"], [data-testid^="sidebar-project-drop-into-"]',
+  );
+}
+
+function announcement() {
+  return page.getByTestId("sidebar-project-drop-announcement").element().textContent;
+}
+
+function cellOf(id: string) {
+  return page.getByTestId(`sidebar-project-drag-cell-${id}`).element() as HTMLElement;
+}
+
+function GroupHarness() {
+  return (
+    <ProjectGroupDragSurface onDrop={recordDrop}>
+      <Row id="project:host-a:a" name="Alpha" />
+      <ProjectGroupDragCell id="group:reviews" label="Reviews">
+        {(handle) => (
+          <div style={{ paddingBottom: 12 }}>
+            <div
+              ref={handle.setActivatorNodeRef as React.Ref<HTMLDivElement>}
+              data-testid="group-header"
+              style={{ height: 36 }}
+            >
+              Reviews
+            </div>
+            <div style={{ paddingLeft: 8 }}>
+              <Row id="project:host-b:b" name="Beta" groupId="reviews" groupLabel="Reviews" />
+              <Row id="project:host-c:c" name="Gamma" groupId="reviews" groupLabel="Reviews" />
+            </div>
+          </div>
+        )}
+      </ProjectGroupDragCell>
+      <ProjectGroupDragCell id="group:empty" label="Empty">
+        {(handle) => (
+          <div
+            ref={handle.setActivatorNodeRef as React.Ref<HTMLDivElement>}
+            {...(handle.listeners as React.HTMLAttributes<HTMLDivElement>)}
+            data-testid="row-Empty"
+            style={{ height: 36 }}
+          >
+            Empty
+          </div>
+        )}
+      </ProjectGroupDragCell>
+    </ProjectGroupDragSurface>
+  );
+}
+
 function eventAt(type: string, x: number, y: number, buttons = 1) {
   return new MouseEvent(type, {
     bubbles: true,
@@ -121,19 +184,23 @@ test("edge drop reorders immediately without creating a group", async () => {
   await frame();
   const release = await dragTo(page.getByTestId("row-Beta").element(), 5);
   const target = page.getByTestId("sidebar-project-drag-cell-project:host-b:b").element();
-  expect(target.dataset.dropPlacement).toBe("before");
+  await vi.waitFor(() => expect(target.dataset.dropPlacement).toBe("before"));
   expect(target.dataset.dropReady).toBe("true");
-  await expect.element(page.getByText("Move above", { exact: true })).toBeVisible();
-  expect(page.getByTestId("sidebar-project-drop-project:host-b:b").element().textContent).toContain(
-    "Beta",
-  );
+  const line = lineOn("project:host-b:b")!;
+  expect(indicators()).toHaveLength(1);
+  const lineRect = line.getBoundingClientRect();
+  expect(lineRect.height).toBe(2);
+  expect(Math.abs(lineRect.top + 1 - target.getBoundingClientRect().top)).toBeLessThanOrEqual(1);
+  // The line is the whole hint: no card of text covers the rows.
+  expect(line.textContent).toBe("");
+  expect(announcement()).toContain("Move above");
   release();
   await vi.waitFor(() =>
     expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "before"]]),
   );
 });
 
-test("drag stays within the panel horizontally and can still reorder after returning", async () => {
+test("the preview stays within the panel horizontally and rows stay put", async () => {
   await page.viewport(900, 600);
   flushSync(() => root.render(<Harness />));
   await frame();
@@ -145,13 +212,18 @@ test("drag stays within the panel horizontally and can still reorder after retur
   await frame();
   document.dispatchEvent(eventAt("mousemove", from.x + 20, from.y));
   await frame();
+  const resting = cell.getBoundingClientRect();
   for (const x of [bounds.right + 400, bounds.left - 400]) {
     document.dispatchEvent(eventAt("mousemove", x, from.y + 20));
     await frame();
-    const moved = cell.getBoundingClientRect();
+    const preview = page.getByTestId("sidebar-project-drag-preview").element();
+    const moved = preview.getBoundingClientRect();
+    expect(preview.textContent).toBe("Alpha");
     expect(moved.left).toBeGreaterThanOrEqual(bounds.left - 1);
     expect(moved.right).toBeLessThanOrEqual(bounds.right + 1);
-    expect(moved.top).toBeGreaterThan(from.y - moved.height / 2);
+    // Above the pointer (20px lower than the row's centre here), so it cannot cover a line.
+    expect(moved.bottom).toBeLessThan(from.y + 20);
+    expect(cell.getBoundingClientRect()).toEqual(resting);
   }
   const target = page.getByTestId("row-Beta").element().getBoundingClientRect();
   const x = target.left + target.width / 2;
@@ -173,8 +245,9 @@ test("center drop requires a hover hold before grouping", async () => {
   expect(
     page.getByTestId("sidebar-project-drag-cell-project:host-b:b").element().dataset.dropReady,
   ).toBe("false");
-  await expect.element(page.getByText("Hold to create group", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("Alpha + Beta", { exact: true })).toBeVisible();
+  expect(highlightOn("project:host-b:b")).not.toBeNull();
+  expect(lineOn("project:host-b:b")).toBeNull();
+  expect(announcement()).toBe("Hold to create group: Alpha + Beta");
   firstRelease();
   await frame();
   expect(drops).toEqual([]);
@@ -184,7 +257,7 @@ test("center drop requires a hover hold before grouping", async () => {
       page.getByTestId("sidebar-project-drag-cell-project:host-b:b").element().dataset.dropReady,
     ).toBe("true"),
   );
-  await expect.element(page.getByText("Release to create group", { exact: true })).toBeVisible();
+  expect(announcement()).toBe("Release to create group: Alpha + Beta");
   secondRelease();
   await vi.waitFor(() =>
     expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "center"]]),
@@ -204,9 +277,8 @@ test("a member target names its existing group instead of offering a new group",
   await frame();
   const target = page.getByTestId("row-Beta").element();
   const release = await dragTo(target, target.getBoundingClientRect().height / 2);
-  await expect.element(page.getByText("Hold to add to group", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("Reviews", { exact: true })).toBeVisible();
-  await expect.element(page.getByText("Release to add to group", { exact: true })).toBeVisible();
+  expect(announcement()).toBe("Hold to add to group: Reviews");
+  await vi.waitFor(() => expect(announcement()).toBe("Release to add to group: Reviews"));
   release();
   await vi.waitFor(() =>
     expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "center"]]),
@@ -219,23 +291,22 @@ test("moving from an armed group center to an edge switches feedback and reorder
   await frame();
   const target = page.getByTestId("row-Beta").element();
   await dragTo(target, target.getBoundingClientRect().height / 2);
-  await expect.element(page.getByText("Release to create group", { exact: true })).toBeVisible();
+  await vi.waitFor(() => expect(announcement()).toContain("Release to create group"));
   const rect = target.getBoundingClientRect();
   const x = rect.left + rect.width / 2;
   const y = rect.bottom - 3;
   document.dispatchEvent(eventAt("mousemove", x, y));
   await frame();
-  await expect.element(page.getByText("Move below", { exact: true })).toBeVisible();
-  expect(
-    page.getByTestId("sidebar-project-drop-project:host-b:b").element().textContent,
-  ).not.toContain("create group");
+  await vi.waitFor(() => expect(lineOn("project:host-b:b")).not.toBeNull());
+  expect(highlightOn("project:host-b:b")).toBeNull();
+  expect(announcement()).toContain("Move below");
   document.dispatchEvent(eventAt("mouseup", x, y, 0));
   await vi.waitFor(() =>
     expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "after"]]),
   );
 });
 
-test("same-group centers never offer a grouping action that would do nothing", async () => {
+test("same-group rows offer a place in the group, never a grouping action", async () => {
   await page.viewport(900, 600);
   flushSync(() =>
     root.render(
@@ -249,10 +320,13 @@ test("same-group centers never offer a grouping action that would do nothing", a
   const target = page.getByTestId("row-Beta").element();
   const release = await dragTo(target, target.getBoundingClientRect().height / 2);
   const cell = page.getByTestId("sidebar-project-drag-cell-project:host-b:b").element();
-  expect(cell.dataset.dropPlacement).toBe("none");
+  expect(cell.dataset.dropPlacement).toBe("after");
+  expect(lineOn("project:host-b:b")).not.toBeNull();
+  expect(highlightOn("group:reviews")).toBeNull();
   release();
-  await frame();
-  expect(drops).toEqual([]);
+  await vi.waitFor(() =>
+    expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "after"]]),
+  );
 });
 
 test("Escape cancels a held group drop without changing state", async () => {
@@ -306,10 +380,130 @@ test("keyboard arrow position can choose insertion rather than grouping", async 
   const target = page.getByTestId("sidebar-project-drag-cell-project:host-b:b").element();
   expect(target.dataset.dropPlacement).toBe("after");
   expect(target.dataset.dropReady).toBe("true");
-  await expect.element(page.getByText("Move below", { exact: true })).toBeVisible();
+  expect(lineOn("project:host-b:b")).not.toBeNull();
+  expect(announcement()).toContain("Move below");
   await userEvent.keyboard(" ");
   await vi.waitFor(() =>
     expect(drops).toEqual([["project:host-a:a", "project:host-b:b", "after"]]),
+  );
+});
+
+test("releasing outside every row changes nothing", async () => {
+  await page.viewport(900, 600);
+  flushSync(() => root.render(<Harness />));
+  await frame();
+  await dragTo(page.getByTestId("row-Beta").element(), 5);
+  expect(indicators()).toHaveLength(1);
+  document.dispatchEvent(eventAt("mousemove", 600, 500));
+  await frame();
+  expect(indicators()).toHaveLength(0);
+  document.dispatchEvent(eventAt("mouseup", 600, 500, 0));
+  await frame();
+  expect(drops).toEqual([]);
+  expect(document.querySelector('[data-testid="sidebar-project-drag-preview"]')).toBeNull();
+});
+
+test("a line inside a group is indented and one between groups is not", async () => {
+  await page.viewport(900, 700);
+  flushSync(() => root.render(<GroupHarness />));
+  await frame();
+  await dragTo(page.getByTestId("row-Beta").element(), 5);
+  const inside = lineOn("project:host-b:b")!.getBoundingClientRect();
+  const member = cellOf("project:host-b:b").getBoundingClientRect();
+  expect(inside.left - member.left).toBeGreaterThanOrEqual(20);
+  const group = cellOf("group:reviews").getBoundingClientRect();
+  const header = page.getByTestId("group-header").element().getBoundingClientRect();
+  document.dispatchEvent(eventAt("mousemove", header.left + header.width / 2, header.bottom - 3));
+  await vi.waitFor(() => expect(lineOn("group:reviews")).not.toBeNull());
+  const between = lineOn("group:reviews")!.getBoundingClientRect();
+  expect(between.left - group.left).toBeLessThan(8);
+  expect(inside.left - between.left).toBeGreaterThanOrEqual(20);
+  expect(Math.abs(between.top + 1 - group.bottom)).toBeLessThanOrEqual(1);
+  expect(indicators()).toHaveLength(1);
+});
+
+test("an expanded group highlights as a whole from its header and from a member", async () => {
+  await page.viewport(900, 700);
+  flushSync(() => root.render(<GroupHarness />));
+  await frame();
+  const release = await dragTo(page.getByTestId("group-header").element(), 18);
+  const group = cellOf("group:reviews").getBoundingClientRect();
+  expect(highlightOn("group:reviews")!.getBoundingClientRect().height).toBeCloseTo(group.height, 0);
+  const member = page.getByTestId("row-Gamma").element().getBoundingClientRect();
+  document.dispatchEvent(
+    eventAt("mousemove", member.left + member.width / 2, member.top + member.height / 2),
+  );
+  await frame();
+  await vi.waitFor(() => expect(highlightOn("group:reviews")).not.toBeNull());
+  expect(highlightOn("group:reviews")!.getBoundingClientRect().height).toBeCloseTo(group.height, 0);
+  expect(indicators()).toHaveLength(1);
+  await vi.waitFor(() => expect(announcement()).toBe("Release to add to group: Reviews"));
+  release();
+});
+
+test("a collapsed or empty group highlights as a drop target", async () => {
+  await page.viewport(900, 700);
+  flushSync(() => root.render(<GroupHarness />));
+  await frame();
+  const release = await dragTo(page.getByTestId("row-Empty").element(), 18);
+  expect(highlightOn("group:empty")).not.toBeNull();
+  await vi.waitFor(() => expect(announcement()).toBe("Release to add to group: Empty"));
+  release();
+  await vi.waitFor(() => expect(drops).toEqual([["project:host-a:a", "group:empty", "center"]]));
+});
+
+test("a dragged group gets a line at the group boundary, never a highlight", async () => {
+  await page.viewport(900, 700);
+  flushSync(() => root.render(<GroupHarness />));
+  await frame();
+  const source = page.getByTestId("row-Empty").element();
+  const from = center(source);
+  const member = page.getByTestId("row-Gamma").element().getBoundingClientRect();
+  const x = member.left + member.width / 2;
+  const y = member.top + member.height * 0.4;
+  source.dispatchEvent(eventAt("mousedown", from.x, from.y));
+  await frame();
+  document.dispatchEvent(eventAt("mousemove", from.x + 20, from.y));
+  await frame();
+  document.dispatchEvent(eventAt("mousemove", x, y));
+  await frame();
+  expect(lineOn("group:reviews")).not.toBeNull();
+  expect(indicators()).toHaveLength(1);
+  document.dispatchEvent(eventAt("mouseup", x, y, 0));
+  await vi.waitFor(() => expect(drops).toEqual([["group:empty", "project:host-c:c", "before"]]));
+});
+
+test("the drop position follows the pointer after the list scrolls mid-drag", async () => {
+  await page.viewport(900, 600);
+  flushSync(() =>
+    root.render(
+      <div data-testid="scroller" style={{ height: 300, overflow: "auto" }}>
+        <ProjectGroupDragSurface onDrop={recordDrop}>
+          {["Alpha", "Beta", "Gamma", "Delta", "Epsilon"].map((name) => (
+            <Row key={name} id={`project:host:${name}`} name={name} />
+          ))}
+        </ProjectGroupDragSurface>
+      </div>,
+    ),
+  );
+  await frame();
+  const source = page.getByTestId("row-Alpha").element();
+  const from = center(source);
+  source.dispatchEvent(eventAt("mousedown", from.x, from.y));
+  await frame();
+  document.dispatchEvent(eventAt("mousemove", from.x + 20, from.y));
+  await frame();
+  page.getByTestId("scroller").element().scrollTop = 40;
+  await frame();
+  // The middle of the scroller, so edge auto-scroll stays out of it.
+  const gamma = page.getByTestId("row-Gamma").element().getBoundingClientRect();
+  const x = gamma.left + gamma.width / 2;
+  const y = gamma.top + 5;
+  document.dispatchEvent(eventAt("mousemove", x, y));
+  await vi.waitFor(() => expect(cellOf("project:host:Gamma").dataset.dropPlacement).toBe("before"));
+  document.dispatchEvent(eventAt("mouseup", x, y, 0));
+  await vi.waitFor(() =>
+    expect(drops).toEqual([["project:host:Alpha", "project:host:Gamma", "before"]]),
   );
 });
 

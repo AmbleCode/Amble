@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ptBR: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   pluginCombobox: {
     searching: "Pesquisando…",
@@ -203,6 +206,7 @@ export const ptBR: TranslationResources = {
       addFile: "Enviar arquivo",
       addIssueOrPr: "Adicionar issue ou PR",
       addIssueOrPr_mr: "Adicionar issue ou MR",
+      attachPluginSource: "Anexar {{source}}",
       dropImagesHere: "Solte imagens aqui",
       dropFilesHere: "Solte arquivos aqui",
       openImage: "Abrir anexo de imagem",
@@ -236,6 +240,7 @@ export const ptBR: TranslationResources = {
     clientCommands: {
       archiveAgent: "Arquivar o agente atual",
       freshDraft: "Arquivar este agente e iniciar um novo rascunho",
+      sendLater: "Agendar esta mensagem para um horário ou quando o uso voltar",
     },
     github: {
       searching: "Buscando...",
@@ -345,6 +350,21 @@ export const ptBR: TranslationResources = {
       clearSearch: "Limpar busca",
     },
   },
+  waiting: {
+    title: "Em espera",
+    subtitle: "Conversas esperando um horário ou o retorno do uso",
+  },
+  sendLater: {
+    title: "Enviar mais tarde",
+    cancel: "Cancelar",
+    submit: "Agendar",
+    scheduling: "Agendando...",
+    whenLabel: "Quando",
+    whenHint: "Um atraso (2h, 45m), um horário (9:30 pm), uma data (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 ou reset.",
+    open: "Enviar mais tarde",
+  },
   agentList: {
     fallbackTitle: "Nova sessão",
     dateSections: {
@@ -432,6 +452,11 @@ export const ptBR: TranslationResources = {
       insertAndSend: "Inserir transcrição e enviar",
       failed: "Falha no ditado: {{error}}",
       failedRetry: "Falha no ditado. Toque para tentar novamente.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Não foi possível enviar sua resposta. Tente novamente.",
@@ -602,6 +627,7 @@ export const ptBR: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["pt-BR"],
       filter: {
         placeholder: "Buscar arquivos",
         clear: "Limpar busca",
@@ -1506,6 +1532,8 @@ export const ptBR: TranslationResources = {
         select: "Selecionar",
         archive: "Arquivar",
         archiveWorkspace: "Arquivar workspace",
+        markAsRead: "Marcar como lido",
+        markAsUnread: "Marcar como não lido",
         hideFromSidebar: "Ocultar da barra lateral",
         archiving: "Arquivando...",
         hiding: "Ocultando...",
@@ -2322,7 +2350,7 @@ export const ptBR: TranslationResources = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     message: "Abrir {{url}}?",
     inPaseo: "No Amble",
     externalBrowser: "Navegador externo",
@@ -2363,6 +2391,9 @@ export const ptBR: TranslationResources = {
     archiveFinishedRetry: "Tentar novamente ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Não foi possível exibir este painel",
+    },
     draft: {
       newAgent: "Novo Agente",
       creatingAgent: "Criando agente",
@@ -2486,6 +2517,11 @@ export const ptBR: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Dispensar",
+    olderRelayDevice: {
+      title: "Um dispositivo precisa ser atualizado",
+      description:
+        "Um dispositivo com uma versão antiga do Amble tentou se conectar pelo relay. Atualize o Amble nesse dispositivo.",
+    },
   },
   contextWindow: {
     noData: "Sem dados de contexto",
@@ -2829,6 +2865,22 @@ export const ptBR: TranslationResources = {
         description: "Rever aparência, provedores, projetos e pareamento do celular",
         action: "Mostrar configuração novamente",
       },
+      botsLayout: {
+        label: "Layout dos Bots",
+        description:
+          "Novo é o Bots redesenhado, com quadros, blocos, espaços e ferramentas. Antigo é o layout anterior. Aplica-se na hora neste dispositivo.",
+        new: "Novo",
+        legacy: "Antigo",
+      },
+      pluginExecutionBypass: {
+        label: "Executar plugins sem perguntar",
+        description:
+          "Qualquer host conectado pode executar código de plugin no Amble e acessar seus outros hosts",
+        confirmTitle: "Executar plugins sem perguntar?",
+        confirmMessage:
+          "Qualquer host conectado pode executar código de plugin no Amble e acessar seus outros hosts conectados. Ative esta opção apenas se você confia em todos os hosts aos quais se conecta.",
+        confirmAction: "Ativar",
+      },
       browserData: {
         title: "Dados do navegador",
         profilesTitle: "Perfis do navegador",
@@ -3076,6 +3128,11 @@ export const ptBR: TranslationResources = {
         contentWidthWide: "Largo",
         contentWidthFull: "Total",
         contentWidthCustom: "Largura personalizada · {{width}} px",
+        pillsPosition: "Posição das pílulas",
+        pillsPositionHint:
+          "Onde ficam tarefas, subagentes e alterações: acima do campo de mensagem ou no topo do chat",
+        pillsPositionBottom: "Acima do campo",
+        pillsPositionTop: "Topo do chat",
       },
       syntax: {
         title: "Sintaxe",
@@ -3119,6 +3176,8 @@ export const ptBR: TranslationResources = {
         newTab: "Nova aba",
         closeCurrentTab: "Fechar aba atual",
         jumpToWorkspace: "Ir para workspace",
+        switchRecentWorkspace: "Alternar workspace recente",
+        switchRecentWorkspaceReverse: "Alternar workspace recente (reverso)",
         jumpToTab: "Ir para aba",
         previousWorkspace: "Workspace anterior",
         nextWorkspace: "Próximo workspace",
@@ -3240,6 +3299,9 @@ export const ptBR: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculto: sem selo na barra lateral.",
+          rowOff: "Os rótulos de computador estão desativados na barra lateral.",
+          singleHost: "Aparece quando a barra lateral tiver um segundo computador.",
         },
       },
       notFound: "Host não encontrado",
@@ -3738,6 +3800,18 @@ export const ptBR: TranslationResources = {
         saving: "Salvando...",
         cancel: "Cancelar",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Workspaces recentes",
+    empty: "Nenhum workspace recente",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "alternar",
+      jump: "ir",
+      releaseKey: "Soltar {{modifier}}",
+      switch: "abrir",
+      cancel: "cancelar",
     },
   },
 };

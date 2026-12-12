@@ -1,51 +1,67 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
-import { openSettings } from "../support/helpers/app";
 import { expectAppRoute } from "../support/helpers/route-assertions";
 import {
-  buildPairingLink,
   cancelHostConfirmation,
   connectToConfirmedHost,
+  continueInBrowser,
   expectHostConfirmationFor,
   expectHostIdentityChangedWarning,
   expectHostInHostPicker,
   hostConfirmation,
+  keyFingerprint,
   openPairingLink,
-  reopenPairingLinkWithSavedHosts,
+  reopenWithSavedHosts,
   replaceHostIdentity,
+  savedRelayKeys,
+  saveHostBeforeOpening,
+  startPairableHost,
   type LinkedHost,
+  type PairableHost,
 } from "../support/helpers/host-confirmation";
 
-// An unreachable relay: the link saves the host without connecting first.
-const linkedHost: LinkedHost = {
-  serverId: "srv_link_confirmation",
-  relayEndpoint: "127.0.0.1:59998",
-  daemonPublicKeyB64: "bGlua0NvbmZpcm1hdGlvbktleQ",
-};
+let pairable: PairableHost;
+
+test.beforeAll(async () => {
+  test.setTimeout(120_000);
+  pairable = await startPairableHost();
+});
+
+test.afterAll(async () => {
+  await pairable?.close();
+});
 
 test("a pairing link asks before saving a host and reconnects without asking again", async ({
   page,
 }) => {
-  const link = buildPairingLink(linkedHost);
+  const { host } = pairable;
+  const link = await pairable.issueLink();
 
   await test.step("Cancel saves nothing and stays on the page", async () => {
     await openPairingLink(page, link);
-    await expectHostConfirmationFor(page, linkedHost);
+    await continueInBrowser(page);
+    await expectHostConfirmationFor(page, host);
     await cancelHostConfirmation(page);
-    await expectAppRoute(page, "/settings/general");
-    await expectHostInHostPicker(page, linkedHost.serverId, "not listed");
+    await expectAppRoute(page, "/join");
+    expect(await savedRelayKeys(page, host.serverId)).toEqual([]);
+    await reopenWithSavedHosts(page, "/settings/general");
+    await expectHostInHostPicker(page, host.serverId, "not listed");
   });
 
   await test.step("Connect saves the host and opens a project", async () => {
-    await openPairingLink(page, link);
-    await expectHostConfirmationFor(page, linkedHost);
+    await reopenWithSavedHosts(page, link);
+    await continueInBrowser(page);
+    await expectHostConfirmationFor(page, host);
     await connectToConfirmedHost(page);
-    await expectAppRoute(page, "/open-project");
-    await openSettings(page);
-    await expectHostInHostPicker(page, linkedHost.serverId, "listed");
+    await expectAppRoute(page, "/open-project", { timeout: 30_000 });
+    expect(await savedRelayKeys(page, host.serverId)).toEqual([host.daemonPublicKeyB64]);
+    await reopenWithSavedHosts(page, "/settings/general");
+    await expectHostInHostPicker(page, host.serverId, "listed");
   });
 
-  await test.step("reopening the saved host link connects without asking", async () => {
-    await reopenPairingLinkWithSavedHosts(page, link);
+  await test.step("a new link for the saved host connects without asking", async () => {
+    await reopenWithSavedHosts(page, await pairable.issueLink());
+    await continueInBrowser(page);
     await expectAppRoute(page, "/open-project", { timeout: 30_000 });
     await expect(hostConfirmation(page)).toHaveCount(0);
   });
@@ -54,41 +70,40 @@ test("a pairing link asks before saving a host and reconnects without asking aga
 test("a pairing link with a different key for a saved host warns before replacing its identity", async ({
   page,
 }) => {
-  const rotatedHost: LinkedHost = {
-    ...linkedHost,
-    daemonPublicKeyB64: "cm90YXRlZEhvc3RJZGVudGl0eQ",
+  const savedHost: LinkedHost = {
+    ...pairable.host,
+    daemonPublicKeyB64: "bGlua0NvbmZpcm1hdGlvbktleQ",
   };
-  const rotatedLink = buildPairingLink(rotatedHost);
+  const { host } = pairable;
+  const link = await pairable.issueLink();
   const warning = {
-    savedHost: linkedHost.serverId,
-    savedKey: "bGlu a0Nv … lvbk tleQ",
-    newKey: "cm90 YXRl … VudG l0eQ",
-    relayEndpoint: linkedHost.relayEndpoint,
+    savedHost: `Saved host (${host.serverId})`,
+    savedKey: "bGlu a0Nv bmZp cm1h dGlv bktl eQ",
+    newKey: keyFingerprint(host.daemonPublicKeyB64),
+    relayEndpoint: host.relayEndpoint,
   };
-
-  await test.step("save the host", async () => {
-    await openPairingLink(page, buildPairingLink(linkedHost));
-    await expectHostConfirmationFor(page, linkedHost);
-    await connectToConfirmedHost(page);
-    await expectAppRoute(page, "/open-project");
-  });
+  await saveHostBeforeOpening(page, savedHost, "Saved host");
 
   await test.step("Cancel keeps the saved identity", async () => {
-    await reopenPairingLinkWithSavedHosts(page, rotatedLink);
+    await page.goto(link);
+    await continueInBrowser(page);
     await expectHostIdentityChangedWarning(page, warning);
     await cancelHostConfirmation(page);
-    await expectAppRoute(page, "/settings/general");
+    await expectAppRoute(page, "/join");
+    expect(await savedRelayKeys(page, host.serverId)).toEqual([savedHost.daemonPublicKeyB64]);
   });
 
   await test.step("Replace host identity saves the new key", async () => {
-    await reopenPairingLinkWithSavedHosts(page, rotatedLink);
+    await continueInBrowser(page);
     await expectHostIdentityChangedWarning(page, warning);
     await replaceHostIdentity(page);
-    await expectAppRoute(page, "/open-project");
+    await expectAppRoute(page, "/open-project", { timeout: 30_000 });
+    expect(await savedRelayKeys(page, host.serverId)).toEqual([host.daemonPublicKeyB64]);
   });
 
   await test.step("the new key is now the saved identity", async () => {
-    await reopenPairingLinkWithSavedHosts(page, rotatedLink);
+    await reopenWithSavedHosts(page, await pairable.issueLink());
+    await continueInBrowser(page);
     await expectAppRoute(page, "/open-project", { timeout: 30_000 });
     await expect(hostConfirmation(page)).toHaveCount(0);
   });

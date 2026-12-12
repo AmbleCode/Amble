@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { createRemotePairDeviceServices } from "./remote-services";
+import { useSessionStore } from "@/stores/session-store";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 const manage = vi.hoisted(() => vi.fn());
 vi.mock("./owner-host-manager", () => ({ managePairedOwnerHost: manage }));
@@ -77,4 +78,32 @@ test("app invitations and revocation use the selected daemon client", async () =
   expect(client.approvePreviewAccess).toHaveBeenCalledWith(target);
   expect(client.revokePreviewAccess).toHaveBeenCalledWith({ deviceId: "viewer" });
   expect(manage).not.toHaveBeenCalled();
+});
+test("a limited device takes its name and toggles from the owner list", async () => {
+  useSessionStore.getState().initializeSession("selected-host", null);
+  useSessionStore.getState().updateSessionServerInfo("selected-host", {
+    serverId: "selected-host",
+    features: { deviceToggles: true },
+  } as never);
+  client.managePairedDevices.mockResolvedValue({
+    action: "state",
+    value: {
+      serverId: "selected-host",
+      permissions: [],
+      projects: [],
+      principals: [
+        { id: "tablet", label: "Tablet (limited)", permissions: [] },
+        { id: "mine", label: "Phone", permissions: [] },
+      ],
+    },
+  });
+  manage.mockResolvedValue({
+    action: "list",
+    principals: [{ id: "tablet", label: "Tablet", toggles: ["terminal"] }, { id: "mine" }],
+  });
+  const { principals } = await services().owner.hostState();
+  expect(principals).toEqual([
+    { id: "tablet", label: "Tablet", permissions: [], toggles: ["terminal"] },
+    { id: "mine", label: "Phone", permissions: [] },
+  ]);
 });

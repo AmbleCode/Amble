@@ -4,6 +4,7 @@ import { test, expect } from "../support/fixtures";
 import { openSettingsSection } from "../support/helpers/settings";
 import { getServerId } from "../support/helpers/server-id";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test("dirty checkout retains matching Full and Simplified toolbar actions", async ({
   page,
@@ -18,13 +19,15 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   const title = await page.getByTestId("workspace-header-title").textContent();
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveText("");
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveAccessibleName(
-    "More options",
+    "Workspace actions",
   );
-  // Publish is an Explorer tab, reached from More; the toolbar carries no Publish button.
+  // Publish is an Explorer tab; neither the toolbar nor More carries an entry for it.
   await expect(page.getByTestId("workspace-publish-deploy-button")).toHaveCount(0);
-  await page.getByTestId("workspace-header-menu-trigger").click();
-  await page.getByTestId("workspace-header-publish").click();
+  const explorerToggle = page.getByTestId("workspace-explorer-toggle").first();
+  await explorerToggle.click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   await expect(page.getByTestId("store-publish-panel")).toBeVisible();
+  await explorerToggle.click();
   const commit = page.getByTestId("changes-primary-cta");
   const caret = page.getByTestId("changes-primary-cta-caret");
   await expect(commit).toBeVisible({ timeout: 20_000 });
@@ -46,7 +49,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await expect(page.getByTestId("changes-primary-cta-menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByTestId("workspace-header-menu-trigger").click();
-  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(1);
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   const editorChoices = page.locator('[data-testid^="workspace-open-in-editor-item-"]');
   const editorCount = await editorChoices.count();
   if (editorCount > 0) await expect(editorChoices.first()).toBeVisible();
@@ -56,12 +59,13 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("changes-menu-commit")).toBeInViewport({ ratio: 1 });
-  // The compact header has no Publish button, so the Workspace actions sheet is the entry.
-  await expect(page.getByTestId("workspace-header-publish")).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("developer-compact-commit-menu.png") });
-  // Selecting it reveals the Publish tab in the Explorer on a phone. The destination selector
-  // is its first decision, so it has to be reachable without horizontal scrolling at this width.
-  await page.getByTestId("workspace-header-publish").click();
+  await page.keyboard.press("Escape");
+  // A phone reaches Publish through the Explorer. The destination selector is its first
+  // decision, so it has to be reachable without horizontal scrolling at this width.
+  await page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   const publishPanel = page.getByTestId("store-publish-panel");
   await expect(publishPanel).toBeVisible();
   await expect(
@@ -73,7 +77,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await page.keyboard.press("Escape");
 
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openSidebarSettings(page);
   await openSettingsSection(page, "appearance");
   await page.getByTestId("experience-guided").click();
   const back = page.getByRole("button", { name: "Back to workspace" });
@@ -89,7 +93,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   await expect(page.getByTestId("changes-menu-commit")).toHaveCount(0);
   await expect(editorChoices).toHaveCount(editorCount);
   if (editorCount > 0) await expect(editorChoices.first()).toBeVisible();
-  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(1);
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.screenshot({ path: testInfo.outputPath("guided-commit-header.png") });
 
@@ -99,8 +103,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   expect((await compactTitle.boundingBox())?.width ?? 0).toBeGreaterThan(80);
   await page.getByTestId("workspace-header-menu-trigger").click();
   await expect(page.getByTestId("changes-menu-commit")).toBeInViewport({ ratio: 1 });
-  // Simplified keeps the full publishing flow in More.
-  await expect(page.getByTestId("workspace-header-publish")).toHaveText("Publish");
+  await expect(page.getByTestId("workspace-header-publish")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.screenshot({ path: testInfo.outputPath("guided-compact-commit-menu.png") });
   await page.keyboard.press("Escape");
@@ -136,7 +139,8 @@ test("projects without an app keep setup in More in Developer and Guided", async
     await page.screenshot({ path: testInfo.outputPath(`${mode}-mobile-share-header.png`) });
 
     await page.getByTestId("workspace-header-menu-trigger").click();
-    const menu = page.getByTestId("workspace-header-menu");
+    // At phone width the menu is a sheet, which names its content.
+    const menu = page.getByTestId("workspace-header-menu-content");
     const menuShare = page.getByTestId("workspace-header-share-app");
     await expect(menuShare).toHaveCount(0);
     await expect(menu).not.toContainText("Edit scripts");
@@ -151,10 +155,13 @@ test("projects without an app keep setup in More in Developer and Guided", async
     await page.setViewportSize({ width: 1280, height: 800 });
 
     if (mode === "developer") {
-      await page.getByRole("button", { name: "Settings", exact: true }).click();
-      await openSettingsSection(page, "appearance");
-      await page.getByTestId("experience-guided").click();
-      await page.getByRole("button", { name: "Back to workspace" }).click();
+      // Simplified is withdrawn and has no selector, but profiles that saved it still load.
+      await page.evaluate(() => {
+        const key = "@paseo:app-settings";
+        const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+        localStorage.setItem(key, JSON.stringify({ ...settings, experienceMode: "guided" }));
+      });
+      await page.reload();
       await expect(page).toHaveURL(workspaceUrl);
     }
   }

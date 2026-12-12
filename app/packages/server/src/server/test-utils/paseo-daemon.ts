@@ -36,6 +36,8 @@ interface TestPaseoDaemonOptions {
   mcpEnabled?: boolean;
   mcpDebug?: boolean;
   isDev?: boolean;
+  /** The account service this computer asks about account proofs; tests point it at a local one. */
+  accountAccess?: PaseoDaemonConfig["accountAccess"];
   relayEnabled?: boolean;
   relayEndpoint?: string;
   relayUseTls?: boolean;
@@ -228,6 +230,7 @@ async function prepareTestDaemonConfig(
     providerOverrides: options.providerOverrides,
     providerCatalogRefreshTimeoutMs: options.providerCatalogRefreshTimeoutMs,
     agentStoragePath: path.join(paseoHome, "agents"),
+    accountAccess: options.accountAccess,
     relayEnabled: options.relayEnabled ?? false,
     relayEndpoint: options.relayEndpoint ?? "relay.lyrestudio.net:443",
     relayUseTls: options.relayUseTls,

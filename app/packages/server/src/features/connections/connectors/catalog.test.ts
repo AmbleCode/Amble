@@ -8,6 +8,7 @@ import {
   isSafeConnectorUrl,
 } from "./catalog.js";
 import { HIDDEN_CONNECTORS } from "./catalog-hidden.js";
+import { CONNECTOR_CATALOG_HINTS } from "./catalog-hints.js";
 
 const SECRET_KEYS = ["key", "token", "secret", "headers", "env", "password"];
 
@@ -123,6 +124,34 @@ describe("the connector catalogue is data, not a credential or permission store"
     expect(isConnectorListed("linear")).toBe(true);
     // An object's inherited names are not hidden apps.
     expect(isConnectorListed("constructor")).toBe(true);
+  });
+
+  test("catalogue hints name real apps, unique Popular ranks and https console links", () => {
+    for (const id of Object.keys(CONNECTOR_CATALOG_HINTS)) {
+      // A typo here would quietly drop an app from Popular, so every key must be a real id.
+      expect(findConnector(id), id).not.toBeNull();
+    }
+    const ranks = Object.values(CONNECTOR_CATALOG_HINTS)
+      .map((hint) => hint.featuredRank)
+      .filter((rank): rank is number => rank !== undefined);
+    expect(new Set(ranks).size).toBe(ranks.length);
+    expect(ranks.length).toBeGreaterThan(0);
+    for (const [id, hint] of Object.entries(CONNECTOR_CATALOG_HINTS)) {
+      const definition = findConnector(id)!;
+      expect(definition.featuredRank, id).toBe(hint.featuredRank);
+      expect(definition.consoleUrl, id).toBe(hint.consoleUrl);
+      if (hint.consoleUrl) {
+        expect(new URL(hint.consoleUrl).protocol, id).toBe("https:");
+        expect(ConnectorDefinitionSchema.safeParse(definition).success, id).toBe(true);
+      }
+    }
+    // An app the hints do not mention carries neither field.
+    const plain = CONNECTORS.find((entry) => !(entry.id in CONNECTOR_CATALOG_HINTS))!;
+    expect(plain.featuredRank).toBeUndefined();
+    expect(plain.consoleUrl).toBeUndefined();
+    // Every Popular app is listed, so the row can never suggest a hidden one.
+    for (const [id, hint] of Object.entries(CONNECTOR_CATALOG_HINTS))
+      if (hint.featuredRank) expect(isConnectorListed(id), id).toBe(true);
   });
 
   test("the catalogue module performs no network, environment or filesystem access", async () => {

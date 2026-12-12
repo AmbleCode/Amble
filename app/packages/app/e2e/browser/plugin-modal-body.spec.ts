@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
 import { expect, test as base, type Page } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -119,7 +121,9 @@ const test = base.extend<{ modalExample: Page }>({
 async function openWideExamples(page: Page) {
   await page.setViewportSize({ width: 1100, height: 800 });
   await gotoAppShell(page);
-  await page.getByRole("button", { name: "Modal examples", exact: true }).click();
+  await approveClientPluginsInUi(page, ["modal-ui-example"]);
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Modal examples", exact: true }).first().click();
 }
 
 async function openCompactExamples(page: Page) {

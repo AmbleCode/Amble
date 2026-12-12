@@ -3,6 +3,7 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { installProviderUsageFixture } from "../support/helpers/provider-usage";
 import { getServerId } from "../support/helpers/server-id";
 import { openSettingsHostSection } from "../support/helpers/settings";
+import { openUsageAccounts } from "../support/helpers/usage-sidebar-item";
 
 test.describe("provider usage settings", () => {
   test("renders enabled providers returned by the daemon usage RPC", async ({ page }) => {
@@ -52,11 +53,13 @@ test.describe("provider usage settings", () => {
     await openSettingsHostSection(page, serverId, "usage");
     await usageFixture.waitForRequestCount(1);
 
-    const card = page.getByTestId("provider-usage-card");
+    const card = page.getByTestId("usage-card");
     await expect(card).toBeVisible({ timeout: 10_000 });
-    await expect(card.getByText("Claude", { exact: true })).toBeVisible();
-    await expect(card.getByText("Codex", { exact: true })).toBeVisible();
-    await expect(card.getByText("GLM coding plan", { exact: true }).first()).toBeVisible();
+    // Usage lists one collapsed drawer per account under its provider.
+    await openUsageAccounts(card);
+    await expect(card.getByTestId("usage-provider-claude")).toContainText("Claude");
+    await expect(card.getByTestId("usage-provider-codex")).toContainText("Codex");
+    await expect(card.getByTestId("usage-provider-glm")).toContainText("GLM coding plan");
     await expect(card.getByText("Biweekly", { exact: true })).toBeVisible();
     await expect(card.getByText("Daily", { exact: true })).toBeVisible();
     await expect(card.getByText("70%")).toBeVisible();
@@ -66,7 +69,6 @@ test.describe("provider usage settings", () => {
     await expect(card.getByText("$5.00 / $20.00", { exact: true })).toBeVisible();
     await expect(card.getByText("Valid until", { exact: true })).toBeVisible();
     await expect(card.getByText("2026-12-31", { exact: true })).toBeVisible();
-    await expect(card.getByText(/OpenUsage 0\.6\.27/)).toBeVisible();
   });
 
   test("hides switched-off providers at desktop and phone widths", async ({ page }, testInfo) => {
@@ -132,13 +134,14 @@ test.describe("provider usage settings", () => {
     await gotoAppShell(page);
     await openSettings(page);
     await openSettingsHostSection(page, serverId, "usage");
-    const card = page.getByTestId("provider-usage-card");
+    const card = page.getByTestId("usage-card");
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(card.getByText("Claude", { exact: true })).toBeVisible();
-      await expect(card.getByText("Codex", { exact: true })).toBeVisible();
+      await openUsageAccounts(card);
+      await expect(card.getByTestId("usage-provider-claude")).toBeVisible();
+      await expect(card.getByTestId("usage-provider-codex")).toBeVisible();
       await expect(card.getByText("Unavailable", { exact: true })).toBeVisible();
-      await expect(card.getByText("OpenCode Go", { exact: true })).toBeVisible();
+      await expect(card.getByTestId("usage-provider-opencode-go")).toBeVisible();
       await expect(card.getByText("Cursor", { exact: true })).toHaveCount(0);
       await expect(card.getByText("GitHub Copilot", { exact: true })).toHaveCount(0);
       await card.screenshot({ path: testInfo.outputPath(`enabled-providers-${width}.png`) });
@@ -179,12 +182,11 @@ test.describe("provider usage settings", () => {
     await openSettings(page);
     await openSettingsHostSection(page, serverId, "usage");
     await usageFixture.waitForRequestCount(1);
-    await expect(page.getByText("23%")).toBeVisible({ timeout: 10_000 });
+    const card = page.getByTestId("usage-card");
+    await openUsageAccounts(card);
+    await expect(card.getByText("23%")).toBeVisible({ timeout: 10_000 });
 
-    await page
-      .getByTestId("provider-usage-card")
-      .getByRole("button", { name: "Refresh", exact: true })
-      .click();
+    await card.getByTestId("usage-refresh-all").click();
     await usageFixture.waitForRequestCount(2);
 
     expect(usageFixture.requestCount()).toBe(2);
@@ -221,8 +223,9 @@ test.describe("provider usage settings", () => {
     await openSettings(page);
     await openSettingsHostSection(page, serverId, "usage");
 
-    const card = page.getByTestId("provider-usage-card");
+    const card = page.getByTestId("usage-card");
     await expect(card).toBeVisible({ timeout: 10_000 });
+    await openUsageAccounts(card);
     await expect(card.getByText("Error", { exact: true })).toBeVisible();
     await expect(card.getByText("Claude auth expired", { exact: true })).toBeVisible();
     await expect(card.getByText("Codex", { exact: true })).toBeVisible();

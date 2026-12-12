@@ -77,3 +77,31 @@ it("disposal cancels pending results and denies retained replies", async () => {
   await expect(pending).rejects.toThrow("DEPENDENCY_ALERTS_DENIED");
   expect(emit).not.toHaveBeenCalled();
 });
+it("refuses a repeated request and a third concurrent read, then admits reads again", async () => {
+  const finishers: ((value: typeof result) => void)[] = [];
+  const read = vi.fn(
+    () =>
+      new Promise<typeof result>((resolve) => {
+        finishers.push(resolve);
+      }),
+  );
+  const feature = createDependencyAlertsSession({
+    reader: { read },
+    authorize: async () => ({ cwd: "/approved", current: () => true, authorize: async () => true }),
+    emit: vi.fn(),
+  });
+  const first = feature.handle(request);
+  await expect(feature.handle(request)).rejects.toThrow("DEPENDENCY_ALERTS_BUSY");
+  const second = feature.handle({ ...request, requestId: "second" });
+  await expect(feature.handle({ ...request, requestId: "third" })).rejects.toThrow(
+    "DEPENDENCY_ALERTS_BUSY",
+  );
+  await vi.waitFor(() => expect(finishers).toHaveLength(2));
+  finishers.forEach((finish) => finish(result));
+  await Promise.all([first, second]);
+  const later = feature.handle({ ...request, requestId: "third" });
+  await vi.waitFor(() => expect(finishers).toHaveLength(3));
+  finishers[2]!(result);
+  await later;
+  expect(read).toHaveBeenCalledTimes(3);
+});

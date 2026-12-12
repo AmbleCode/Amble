@@ -22,6 +22,8 @@ function fixture() {
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "worker" }),
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
+    // The fixture sender is this computer's owner, so saved routing modes are not blocked.
+    isRoutingEntryOwner: () => true,
     remoteTurnRunOptions: () => ({}),
     // No Manager host is composed here, so ordinary sends need no Manager admission.
     managerHostContext: () => ({ delivery: { requestSignal: signal } }),
@@ -146,3 +148,56 @@ test("a remote agent's mode change is refused explicitly instead of being droppe
 // connection actor cases (assertAgentMessageResources / ownerConnectionActor are Developer-era
 // hooks; Amble has no Developer access level, and cross-host sends are audited by the
 // bridge feature itself).
+
+test("a queued message from another agent is admitted under the Owner connection first", async () => {
+  const { run, context, replies } = fixture();
+  const authorizeAgentMessage = vi.fn(async () => {});
+  Object.assign(context, {
+    agentManager: {
+      getAgent: () => ({ provider: "codex", workspaceId: "approved", config: { title: "Lead" } }),
+      authorizeAgentMessage,
+    },
+    isRemote: true,
+    principalId: "owner-device",
+    isCleanedUp: false,
+    revalidatePrincipal: () => ({ permissions: ["daemon.manage", "workspace.write"] }),
+    authorizeQueuedAgentMessage: Reflect.get(Session.prototype, "authorizeQueuedAgentMessage"),
+    queuedAttachments: async () => [],
+    agentQueue: { flush: async () => {} },
+    messageReceipts: { accept: async ({ admit }: { admit(): Promise<void> }) => admit() },
+  });
+  await run({ sourceAgentId: "caller" });
+  expect(authorizeAgentMessage).toHaveBeenCalledWith(
+    "caller",
+    "worker",
+    expect.objectContaining({ principalId: "owner-device" }),
+  );
+  expect(context.agentMessages.enqueue).toHaveBeenCalledTimes(1);
+
+  authorizeAgentMessage.mockRejectedValueOnce(new Error("OWNER_CREDENTIAL_DENIED"));
+  await run({ sourceAgentId: "caller", messageId: "message-2" });
+  expect(context.agentMessages.enqueue).toHaveBeenCalledTimes(1);
+  expect(replies.at(-1)).toMatchObject({ payload: { accepted: false } });
+});
+
+test.each([
+  { name: "a paired device", isRemote: true, principalId: "phone", stamped: true },
+  { name: "this computer", isRemote: false, principalId: "owner", stamped: false },
+  {
+    name: "the local owner over the network",
+    isRemote: true,
+    principalId: "owner",
+    stamped: false,
+  },
+  { name: "a principal without a pairing", isRemote: true, principalId: "hub:1", stamped: false },
+])("a chat created by $name records its owner: $stamped", ({ isRemote, principalId, stamped }) => {
+  const stamp = Reflect.get(Session.prototype, "pairedDeviceStamp").call({
+    isRemote,
+    principalId,
+    revalidatePrincipal: (id: string) => {
+      if (id.startsWith("hub:")) throw new Error("OWNER_CREDENTIAL_DENIED");
+      return { permissions: [] };
+    },
+  });
+  expect(stamp).toEqual(stamped ? { kind: "device", principalId } : undefined);
+});

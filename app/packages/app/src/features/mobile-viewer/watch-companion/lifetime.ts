@@ -78,6 +78,20 @@ export function mountWatchCompanion(
       })
       .catch(() => {});
   };
+  // A recording or call goes on from the background only while Apple's check still allows it.
+  const leftFront = () => {
+    if (!ports.admit) {
+      controller.retire();
+      return;
+    }
+    void ports
+      .admit(true)
+      .then((allowed) => {
+        if (active && !allowed && inBackground()) controller.retire();
+        return undefined;
+      })
+      .catch(() => controller.retire());
+  };
   const later = () => {
     if (!timer)
       timer = setTimeout(() => {
@@ -88,7 +102,7 @@ export function mountWatchCompanion(
   const changed = (authorityChanged = true, immediate = false) => {
     if (!active) return;
     const front = !inBackground();
-    if (inFront && !front) controller.retire();
+    if (inFront && !front) leftFront();
     inFront = front;
     if (immediate) {
       if (timer) clearTimeout(timer);

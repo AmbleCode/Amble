@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { escapeRegex } from "./regex";
+import { openSidebarSettings } from "./quick-access";
 
 export const gotoAppShell = async (page: Page) => {
   await page.goto("/");
@@ -32,11 +34,14 @@ export const gotoHome = async (page: Page) => {
 
 export const openSettings = async (page: Page) => {
   // Navigate through the real app control so route changes stay aligned with UI behavior.
-  const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  await expect(settingsButton).toBeVisible();
-  await settingsButton.click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(/\/settings\/general$/);
 };
+
+export async function openSettingsWithShortcut(page: Page): Promise<void> {
+  await page.keyboard.press("ControlOrMeta+,");
+  await expect(page).toHaveURL(/\/settings\/general$/);
+}
 
 export const setWorkingDirectory = async (page: Page, directory: string) => {
   const workingDirectorySelect = page

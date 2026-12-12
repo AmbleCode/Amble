@@ -10,6 +10,7 @@ export type QueuedMessageState = "queued" | "dispatching";
 export type QueuedMessageUrgency = "steer" | "interrupt";
 
 export interface PersistedQueuedMessage {
+  routingEntryBlocked?: boolean | undefined;
   id: string;
   recipientId: string;
   seq: number;

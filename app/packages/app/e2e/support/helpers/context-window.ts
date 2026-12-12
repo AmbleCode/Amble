@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
@@ -17,6 +18,19 @@ export function seedAgentWithContextWindow(): Promise<MockAgentSession> {
     repoPrefix: "context-window-usage-",
     title: "Context window usage e2e",
     initialPrompt: "emit 32000 byte file agent stream payload",
+  });
+}
+
+/**
+ * The composer indicator shows account usage by default, which asks for it as soon as a chat
+ * opens. Saves the "context only" choice from Settings > Appearance, unless a choice is saved.
+ */
+export async function saveContextOnlyIndicator(page: Page): Promise<void> {
+  await page.context().addInitScript(() => {
+    const key = "@paseo:app-settings";
+    const settings = JSON.parse(localStorage.getItem(key) ?? '{"chatDisplay":"full"}');
+    if (settings.composerIndicatorMode) return;
+    localStorage.setItem(key, JSON.stringify({ ...settings, composerIndicatorMode: "context" }));
   });
 }
 
@@ -253,6 +267,37 @@ export async function scriptAgentUsage(page: Page): Promise<AgentUsageScript> {
     resumeAgent: (agent) =>
       usage.untilUsageScopeChanges(agent.agentId, () => agent.client.refreshAgent(agent.agentId)),
   };
+}
+
+/**
+ * Amble: in the agent's details a window row chooses the number the composer indicator tracks.
+ * The rows still never pin, and nothing else in the cards is focusable but each Refresh.
+ */
+export async function expectTrackingRows(details: Locator, focusable: string[]): Promise<void> {
+  await expect(details.getByRole("checkbox")).toHaveCount(0);
+  await expect(details.locator('[data-testid^="usage-pin-glyph"]')).toHaveCount(0);
+  // The only other focusables are Task limits' fields, which stay mounted, hidden, while closed.
+  // Each is the wrapper of one input and is named by it; anything else shows up as its markup.
+  const inputs = details.locator('[tabindex]:not([role="button"])');
+  const inputNames = await inputs.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const wrapped = node.querySelectorAll("input");
+      return (wrapped.length === 1 && wrapped[0]!.getAttribute("aria-label")) || node.outerHTML;
+    }),
+  );
+  expect(inputNames).toEqual([
+    "Task running time in seconds",
+    "Task reported cost stop in USD",
+    "Cost warning in USD",
+  ]);
+  for (const input of await inputs.all()) await expect(input).toBeHidden();
+  // A row's name goes on with its percent and reset: "Track Claude Session in composer, 31% ...".
+  const names = await details
+    .locator('[data-testid^="usage-report-"] [tabindex]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => (node.getAttribute("aria-label") ?? "").split(", ")[0]),
+    );
+  expect(names.sort()).toEqual([...focusable].sort());
 }
 
 /** Set PASEO_QA_SCREENSHOT_DIR to keep a QA screenshot. */

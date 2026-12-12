@@ -1,5 +1,6 @@
 export { OwnerApprovalsPanel } from "./approvals-panel";
 export type { OwnerApprovalHost, OwnerApprovalPorts } from "./approvals-panel";
+export { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./space-grants";
 export { OwnerApprovalCard } from "./approval-card";
 export { ConnectionActionCard } from "./connection-action-card";
 export {

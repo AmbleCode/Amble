@@ -41,6 +41,12 @@ export const PrincipalSchema = z.object({
    * COMPAT(developerRole): remove after 2027-05-16 with the Developer wire values.
    */
   viewer: z.literal(true).optional(),
+  /**
+   * What the owner let a limited device do (ADR-0426). Only ever set together with `viewer`, so
+   * an older daemon, which drops this field, treats the device as a Viewer. Names this build
+   * does not know give nothing.
+   */
+  toggles: z.array(z.string().max(40)).max(32).optional(),
   // Account this principal was enrolled through, when it was. Optional so pairing
   // storage written by an older daemon still parses; a manually paired owner has
   // no account link and is never retired by an account switch.

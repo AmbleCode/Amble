@@ -22,6 +22,13 @@ import {
   type BotKnowledgeCleanupPreview,
 } from "@getpaseo/protocol/bot-knowledge";
 import {
+  BotsSkillGrantsSchema,
+  emptySkillGrants,
+  skillGrantKey,
+  storedGrantKey,
+  type BotsSkillGrants,
+} from "./skill-grants.js";
+import {
   BotsKnowledgeError,
   BotsKnowledgeStateSchema,
   type BotsKnowledgeAccess,
@@ -34,6 +41,10 @@ import {
 function fail(code: BotsKnowledgeFailure, reason?: BotsKnowledgeLimitReason): never {
   throw new BotsKnowledgeError(code, reason);
 }
+/** The most installed skills one Bot may be given, and the most skill text one turn carries. */
+const SKILL_GRANT_CAP = 64;
+const SKILL_DELIVERY_MAX_SKILLS = 16;
+const SKILL_DELIVERY_MAX_BYTES = 64 * 1024;
 /** How many memories a keyword recall returns unless the caller asks for fewer or more (max 20). */
 const DEFAULT_RECALL_LIMIT = 8;
 const recallHeading = (byQuery: boolean, matches: number) => {
@@ -798,6 +809,116 @@ ${row.content}`) === key,
     return { type: "skills", skills };
   }
 
+  private async loadSkillGrants(access: BotsKnowledgeAccess): Promise<BotsSkillGrants> {
+    const store = this.ports.skillGrants;
+    if (!store) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    const parsed = BotsSkillGrantsSchema.safeParse(
+      (await store.load(access.ownerId)) ?? emptySkillGrants(),
+    );
+    if (!parsed.success) fail("BOT_KNOWLEDGE_UNAVAILABLE");
+    return parsed.data;
+  }
+
+  /** Every installed skill this Bot's chat may be offered, each with whether the Owner switched it on. */
+  private async operationListSkillGrants(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "list_skill_grants" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    const installed = await this.ports.skills.list(access, request.agentId);
+    const grants = await this.loadSkillGrants(access);
+    await currentScope();
+    const on = new Set(
+      grants.grants.filter((row) => row.dotId === pageBinding.dotId).map(storedGrantKey),
+    );
+    return {
+      type: "skill-grants",
+      skills: installed.map(({ id, projectId, name }) =>
+        Object.assign(
+          { id, name, enabled: on.has(skillGrantKey({ id, projectId })) },
+          projectId ? { projectId } : {},
+        ),
+      ),
+    };
+  }
+
+  /**
+   * Switches one installed skill on or off for this Bot. Only an installed skill can be switched
+   * on; a skill that has since been removed can still be switched off.
+   */
+  private async operationSetSkillGrant(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "set_skill_grant" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { access, currentScope, pageBinding } = context;
+    this.owner(access);
+    if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    const store = this.ports.skillGrants;
+    if (!store) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    const target = skillGrantKey({ id: request.skillId, projectId: request.projectId });
+    const installed = await this.ports.skills.list(access, request.agentId);
+    const grants = await this.loadSkillGrants(access);
+    const others = grants.grants.filter(
+      (row) => !(row.dotId === pageBinding.dotId && storedGrantKey(row) === target),
+    );
+    if (request.enabled) {
+      if (!installed.some((row) => skillGrantKey(row) === target)) fail("BOT_KNOWLEDGE_NOT_FOUND");
+      if (others.filter((row) => row.dotId === pageBinding.dotId).length >= SKILL_GRANT_CAP)
+        fail("BOT_KNOWLEDGE_LIMIT");
+      others.push({
+        dotId: pageBinding.dotId,
+        skillId: request.skillId,
+        projectId: request.projectId ?? null,
+      });
+    }
+    await currentScope();
+    const next = BotsSkillGrantsSchema.safeParse({ version: 1, grants: others });
+    if (!next.success) fail("BOT_KNOWLEDGE_LIMIT");
+    await store.save(access.ownerId, next.data);
+    await currentScope();
+    return this.operationListSkillGrants(context, {
+      action: "list_skill_grants",
+      agentId: request.agentId,
+    });
+  }
+
+  /**
+   * The installed skills the Owner switched on for this Bot, with their text, for the host to put
+   * in front of its next turn. Read from the catalog every time, so an edit or a removal takes
+   * effect at once, and bounded so a long catalog cannot flood a turn. A skill that cannot be read
+   * is left out; nothing that was not switched on is ever returned.
+   */
+  async readGrantedSkills(
+    access: BotsKnowledgeAccess,
+    agentId: string,
+    signal?: AbortSignal,
+  ): Promise<{ id: string; name: string; content: string }[]> {
+    const current = await this.check(access, signal);
+    const page = await this.scope(current, agentId, signal);
+    if (!this.ports.skills || !this.ports.skillGrants) return [];
+    const mine = (await this.loadSkillGrants(current)).grants.filter(
+      (row) => row.dotId === page.dotId,
+    );
+    const found: { id: string; name: string; content: string }[] = [];
+    let bytes = 0;
+    for (const grant of mine) {
+      if (found.length >= SKILL_DELIVERY_MAX_SKILLS) break;
+      const skill = await this.ports.skills
+        .read(current, agentId, grant.skillId, grant.projectId ?? undefined)
+        .catch(() => null);
+      if (!skill?.editable) continue;
+      bytes += Buffer.byteLength(skill.content);
+      if (bytes > SKILL_DELIVERY_MAX_BYTES) break;
+      found.push({ id: skill.id, name: skill.name, content: skill.content });
+    }
+    const fresh = await this.scope(current, agentId, signal);
+    if (fresh.dotId !== page.dotId || fresh.revision !== page.revision)
+      fail("BOT_KNOWLEDGE_DENIED");
+    return found;
+  }
+
   private async operationReadSkill(
     context: KnowledgeOperationContext,
     request: Extract<BotKnowledgeRequest, { action: "read_skill" }>,
@@ -1026,6 +1147,10 @@ ${row.content}`) === key,
         return this.operationListSkills(context, request);
       case "read_skill":
         return this.operationReadSkill(context, request);
+      case "list_skill_grants":
+        return this.operationListSkillGrants(context, request);
+      case "set_skill_grant":
+        return this.operationSetSkillGrant(context, request);
       case "apply_skill":
         return this.operationApplySkill(context, request);
       case "recall_memories":

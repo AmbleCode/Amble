@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -28,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ko catalog, kept apart from the base resource
 export const koLocalePorted = {
@@ -53,6 +56,7 @@ export const koLocalePorted = {
   botImport: botsHermesResources["ko"].import,
   scheduleRunOn: scheduleRunOnResources["ko"],
   botsActions: botsActionsResources["ko"],
+  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],
   eventTriggers: eventTriggersResources["ko"],
@@ -61,6 +65,7 @@ export const koLocalePorted = {
   botsLearning: botsLearningResources["ko"],
   botsTeach: botsTeachResources["ko"],
   agentBrowserPreview: agentBrowserPreviewResources["ko"],
+  browserAgentAccess: browserAgentAccessResources["ko"],
   botsKnowledge: botsKnowledgeResources["ko"],
   botsSettings: botsSettingsResources["ko"],
   helpCenter: {
@@ -497,7 +502,7 @@ export const koLocalePorted = {
         title: "Publish an app or create a local build",
         text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
         steps: [
-          "Open Publish in the workspace toolbar, or More > Publish on compact layouts. Simplified and Full offer the same destinations supported by the host.",
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. Simplified and Full offer the same destinations supported by the host.",
           "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
           "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. Saved drafts and destination configuration remain with that workflow.",
           "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",
@@ -1690,21 +1695,9 @@ export const koLocalePorted = {
     historyFilters: {
       archived: "보관된 채팅",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "{{provider}} 채팅 모두 추가",
+      hint: "이 컴퓨터에 저장된 모든 {{provider}} 채팅을 프로젝트 폴더와 함께 추가합니다. 아무것도 전송되지 않습니다.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1728,6 +1721,12 @@ export const koLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "완료",
@@ -1796,6 +1795,7 @@ export const koLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       sort: {
         name: "이름",
         modified: "수정일",
@@ -3359,7 +3359,7 @@ export const koLocalePorted = {
     empty: "표시할 변경 사항이 없습니다",
   },
   serviceUrl: {
-    title: "서비스 URL 열기",
+    title: "링크 열기",
     message: "{{url}}을(를) 열까요?",
     inPaseo: "Amble에서",
     externalBrowser: "외부 브라우저",
@@ -3420,6 +3420,7 @@ export const koLocalePorted = {
           apple: "Apple 문서",
           spreadsheet: "스프레드시트",
           ebook: "전자책",
+          archive: "압축 파일",
           source: "소스",
         },
       },
@@ -4125,7 +4126,6 @@ export const koLocalePorted = {
           teal: "틸",
           plum: "플럼",
           rose: "로즈",
-          amber: "앰버",
         },
       },
       composerIndicator: {
@@ -4786,8 +4786,6 @@ export const koLocalePorted = {
         otherConnections: "기타 CLI 연결",
         otherConnectionsHint:
           "열린 Amble 터미널과 이전부터 지원되던 AI 세션은 여기에서 계속 사용할 수 있습니다.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "모든 터미널 프로필",
         browseTools: "프로젝트 CLI",
         offline: "이 컴퓨터는 오프라인입니다.",

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** @vitest-environment jsdom */
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -516,6 +517,79 @@ describe("useAgentInputDraft live contract", () => {
     expect(getLatest().textReplacement).toMatchObject({ kind: "replace", text: "from away" });
     expect(getLatest().textReplacement.key).not.toBe(before);
     expect(getLatest().textSource.getSnapshot()).toBe("from away");
+  });
+
+  it("empties the draft a message was sent from, even after the composer moved to another chat", async () => {
+    let latest: ReturnType<typeof useAgentInputDraft> | null = null;
+    function getLatest(): ReturnType<typeof useAgentInputDraft> {
+      if (!latest) throw new Error("Expected hook result");
+      return latest;
+    }
+    function Probe({ draftKey }: { draftKey: string }) {
+      latest = useAgentInputDraft({ draftKey });
+      return null;
+    }
+    const container = document.getElementById("root");
+    if (!container) throw new Error("Missing root container");
+    const root = createTestRoot(container);
+    const queryClient = new QueryClient();
+    const show = async (draftKey: string) => {
+      await act(async () => {
+        root.render(
+          <QueryClientProvider client={queryClient}>
+            <Probe draftKey={draftKey} />
+          </QueryClientProvider>,
+        );
+      });
+    };
+    const file = createWorkspaceFileAttachment({ path: "src/added.ts" });
+
+    await show("draft:sent-from");
+    await act(async () => {
+      getLatest().replaceText("send this");
+    });
+    const sentFrom = getLatest().textSource;
+    await show("draft:elsewhere");
+    await act(async () => {
+      getLatest().replaceText("still writing");
+      useDraftStore.getState().updateDraftInput({
+        draftKey: "draft:sent-from",
+        update: (draft) => ({ ...draft, attachments: [file] }),
+      });
+      sentFrom.consumeSubmitted?.({ text: "send this", attachments: [] });
+    });
+
+    // The sent text is gone; a file added while the send was in flight stays.
+    expect(useDraftStore.getState().getDraftInput("draft:sent-from")).toEqual({
+      text: "",
+      attachments: [file],
+    });
+    expect(getLatest().textSource.getSnapshot()).toBe("still writing");
+
+    await act(async () => {
+      getLatest().replaceText("send this too");
+    });
+    const shown = getLatest().textSource;
+    await act(async () => {
+      shown.consumeSubmitted?.({
+        text: "send this too",
+        attachments: [],
+        currentText: "send this too",
+      });
+    });
+    expect(shown.getSnapshot()).toBe("");
+    expect(getLatest().textReplacement).toMatchObject({ kind: "replace", text: "" });
+
+    await act(async () => {
+      getLatest().replaceText("newer words");
+    });
+    await act(async () => {
+      shown.consumeSubmitted?.({ text: "send this too", attachments: [] });
+    });
+    expect(shown.getSnapshot()).toBe("newer words");
+    await act(async () => {
+      root.unmount();
+    });
   });
 
   it("clear resets text and attachments", async () => {

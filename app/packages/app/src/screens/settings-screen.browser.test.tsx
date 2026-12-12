@@ -17,7 +17,12 @@ import SettingsScreen from "./settings-screen";
  * widths, in dark and light, and checks the scope, group and row order the owner asked for.
  */
 
-const visual = vi.hoisted(() => ({ dark: true, navigations: [] as string[] }));
+const visual = vi.hoisted(() => ({
+  dark: true,
+  desktopApp: false,
+  hostWakePolicy: false,
+  navigations: [] as string[],
+}));
 /** A module stand-in whose unlisted exports are inert, so the screen's deep imports resolve. */
 const stub = vi.hoisted(
   () => async (original: () => Promise<unknown>, overrides: Record<string, unknown>) => ({
@@ -90,6 +95,18 @@ vi.mock("expo-router", () => {
   const replace = (href: string) => visual.navigations.push(`replace ${href}`);
   const router = { push, replace, back: () => undefined, dismissTo: () => undefined };
   return {
+    useFocusEffect: () => undefined,
+    useNavigation: () => ({
+      addListener: () => () => undefined,
+      setOptions: () => undefined,
+      isFocused: () => true,
+      goBack: () => undefined,
+      navigate: () => undefined,
+      dispatch: () => undefined,
+      canGoBack: () => false,
+      getState: () => undefined,
+    }),
+    useRootNavigationState: () => undefined,
     router,
     useRouter: () => router,
     usePathname: () => "/settings",
@@ -102,6 +119,7 @@ vi.mock("expo-router", () => {
   };
 });
 vi.mock("expo-router/react-navigation", () => ({
+  usePreventRemove: () => undefined,
   useFocusEffect: () => undefined,
   useIsFocused: () => true,
 }));
@@ -121,6 +139,31 @@ const HOSTS = vi.hoisted(() => {
   return [host("studio-pc", "Studio PC"), host("mac-mini", "Mac mini")] as unknown as HostProfile[];
 });
 
+// The computer in this fixture can run temporary containers, which adds that row.
+vi.mock("@/runtime/host-features", (importOriginal) =>
+  stub(importOriginal, {
+    useHostFeature: (_serverId: string, feature: string) =>
+      feature === "temporaryContainers" || (feature === "hostWakePolicy" && visual.hostWakePolicy),
+  }),
+);
+// The sound group belongs to the desktop app, so the tests that check it run as one.
+vi.mock("@/desktop/permissions/use-desktop-permissions", () => ({
+  useDesktopPermissions: () => ({
+    isDesktopApp: visual.desktopApp,
+    snapshot: null,
+    isRefreshing: false,
+    requestingPermission: null,
+    testNotificationState: { status: "idle" },
+    refreshPermissions: async () => undefined,
+    requestPermission: async () => undefined,
+    sendTestNotification: async () => undefined,
+  }),
+}));
+// Closes an import loop back into add-host; loading it under importOriginal never finishes.
+vi.mock("@/features/native-builds/connected-build/panel", () => ({
+  ConnectedBuildPanel: () => null,
+  ConnectedBuildView: () => null,
+}));
 vi.mock("@/hosts/add-host", (importOriginal) =>
   stub(importOriginal, { useAddHost: () => () => undefined }),
 );
@@ -128,7 +171,13 @@ vi.mock("@/hosts/add-host", (importOriginal) =>
 const DEFAULT_WIDTH = 1440;
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-async function renderSettings(view: SettingsView, width: number, dark: boolean) {
+async function renderSettings(
+  view: SettingsView,
+  width: number,
+  dark: boolean,
+  // A phone shows a section page without the sidebar beside it.
+  readyTestId = "settings-sidebar",
+) {
   visual.dark = dark;
   // The registry loads from device storage at app start; seed it directly for a fixed fixture.
   (
@@ -149,7 +198,7 @@ async function renderSettings(view: SettingsView, width: number, dark: boolean) 
     );
   });
   await waitFor(
-    () => expect(document.querySelector('[data-testid="settings-sidebar"]')).not.toBeNull(),
+    () => expect(document.querySelector(`[data-testid="${readyTestId}"]`)).not.toBeNull(),
     {
       timeout: 20_000,
     },
@@ -170,6 +219,8 @@ function railLabels(): string[] {
 
 beforeEach(() => {
   visual.navigations.length = 0;
+  visual.desktopApp = false;
+  visual.hostWakePolicy = false;
 });
 afterEach(() => cleanup());
 
@@ -212,7 +263,6 @@ describe("settings order and grouping", () => {
       "Containers",
       "AI & Agents",
       "Tools & prompts",
-      "Amble Tools",
       "Terminals",
       "Connections",
       "Plugins",
@@ -223,7 +273,8 @@ describe("settings order and grouping", () => {
       JSON.stringify(labels),
     ).toEqual([]);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
-    // Providers and Usage are tabs of AI & agents, not rail rows.
+    // Amble Tools is part of Tools & prompts; Providers and Usage are tabs of AI & agents.
+    expect(labels).not.toContain("Amble Tools");
     expect(labels).not.toContain("Providers");
     expect(labels).not.toContain("Usage");
     await page.screenshot({ path: ".vitest-screenshots/settings-order-desktop-computer-dark.png" });
@@ -275,7 +326,27 @@ describe("settings order and grouping", () => {
     expect(page.getByText("Mac mini", { exact: true }).elements().length).toBeGreaterThan(0);
   });
 
+  test.each([
+    { width: DEFAULT_WIDTH, serverId: "studio-pc", hostWakePolicy: false },
+    { width: 390, serverId: "mac-mini", hostWakePolicy: true },
+  ])(
+    "Daemon shows one Wake card and setup for $serverId at width $width",
+    async ({ width, serverId, hostWakePolicy }) => {
+      visual.hostWakePolicy = hostWakePolicy;
+      await renderSettings(
+        { kind: "host", serverId, section: "daemon" },
+        width,
+        true,
+        "host-page-wake-card",
+      );
+      expect(page.getByTestId("host-page-wake-card").elements()).toHaveLength(1);
+      expect(page.getByTestId("host-wake-action").elements()).toHaveLength(1);
+      expect(page.getByTestId("host-wake-setup-toggle").elements()).toHaveLength(1);
+    },
+  );
+
   test("Notifications renders one master control and keeps the event switches", async () => {
+    visual.desktopApp = true;
     await renderSettings({ kind: "section", section: "notifications" }, DEFAULT_WIDTH, true);
     expect(document.querySelector('[data-testid="notifications-master-switch"]')).toBeNull();
     expect(document.querySelector('[data-testid="notifications-master-section"]')).toBeNull();
@@ -290,8 +361,21 @@ describe("settings order and grouping", () => {
     await page.screenshot({ path: ".vitest-screenshots/settings-notifications-desktop.png" });
   });
 
+  test("Chat renders the Terminal settings once", async () => {
+    visual.desktopApp = true;
+    await renderSettings({ kind: "section", section: "chat" }, DEFAULT_WIDTH, true);
+    const fields = () => document.querySelectorAll('[aria-label="Terminal scrollback lines"]');
+    await waitFor(() => expect(fields().length).toBeGreaterThan(0));
+    expect(fields()).toHaveLength(1);
+  });
+
   test("compact Notifications keeps the same one master control", async () => {
-    await renderSettings({ kind: "section", section: "notifications" }, 390, true);
+    await renderSettings(
+      { kind: "section", section: "notifications" },
+      390,
+      true,
+      "notification-settings",
+    );
     expect(document.querySelector('[data-testid="notifications-master-switch"]')).toBeNull();
     await waitFor(() =>
       expect(document.querySelector('[data-testid="notification-mode-radio"]')).not.toBeNull(),
@@ -310,9 +394,9 @@ describe("settings order and grouping", () => {
 
   test("scope headers collapse and expand without leaving the page", async () => {
     await renderSettings({ kind: "section", section: "general" }, DEFAULT_WIDTH, true);
-    expect(railLabels()).not.toContain("Overview");
+    expect(railLabels()).not.toContain("Daemon");
     await page.getByTestId("settings-scope-computer").click();
-    await waitFor(() => expect(railLabels()).toContain("Overview"));
+    await waitFor(() => expect(railLabels()).toContain("Daemon"));
     await page.getByTestId("settings-scope-this-device").click();
     await waitFor(() => expect(railLabels()).not.toContain("Appearance"));
     expect(visual.navigations).toEqual([]);
