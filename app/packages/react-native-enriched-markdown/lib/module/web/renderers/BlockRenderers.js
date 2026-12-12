@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 "use strict";
 
 import { extractNodeText, filenameFromUrl } from "../utils.js";
