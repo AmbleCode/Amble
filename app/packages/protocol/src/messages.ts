@@ -6401,6 +6401,8 @@ export const ServerInfoStatusPayloadSchema = z
         botAccountSpecialists: z.boolean().optional(),
         // COMPAT(Bot): absent peers receive no new capability RPC or creation intent.
         botKnowledge: z.boolean().optional(),
+        // COMPAT(botMemoryCuration): pin and archive; absent hosts offer neither.
+        botMemoryCuration: z.boolean().optional(),
         botWorkflows: z.boolean().optional(),
         botConnections: z.boolean().optional(),
         botConnectionsV2: z.boolean().optional(),

@@ -206,6 +206,19 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     projectId: id.optional(),
     enabled: z.boolean(),
   }),
+  /**
+   * Owner-only memory curation: which memories are pinned or archived. A host that predates this
+   * rejects both actions.
+   */
+  z.object({ action: z.literal("list_memory_marks"), agentId: id }),
+  z.object({
+    action: z.literal("set_memory_mark"),
+    agentId: id,
+    memoryId: id,
+    expectedRevision: revision,
+    pinned: z.boolean().optional(),
+    archived: z.boolean().optional(),
+  }),
   z.strictObject({
     action: z.literal("apply_skill"),
     agentId: id,
@@ -272,6 +285,12 @@ export const BotKnowledgeSkillGrantSchema = BotKnowledgeSkillSchema.omit({
 })
   .extend({ enabled: z.boolean() })
   .strip();
+/** Carried beside the memories, never on them: an earlier app refuses a memory with extra fields. */
+export const BotMemoryMarkSchema = z.object({
+  memoryId: id,
+  pinned: z.boolean(),
+  archived: z.boolean(),
+});
 export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("snapshot"), snapshot: BotKnowledgeSnapshotSchema }),
   z.strictObject({ type: z.literal("binding"), binding: BotKnowledgeBindingSchema }),
@@ -279,6 +298,7 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("memory"), memory: BotSpecialistMemorySchema }),
   z.strictObject({ type: z.literal("proposal"), proposal: BotLearningProposalSchema }),
   z.strictObject({ type: z.literal("skills"), skills: z.array(BotKnowledgeSkillSchema).max(256) }),
+  z.object({ type: z.literal("memory-marks"), marks: z.array(BotMemoryMarkSchema).max(128) }),
   z.object({
     type: z.literal("skill-grants"),
     skills: z.array(BotKnowledgeSkillGrantSchema).max(256),
@@ -326,6 +346,7 @@ export type BotKnowledgeOrigin = z.infer<typeof BotKnowledgeOriginSchema>;
 export type BotResearchDraft = z.infer<typeof BotResearchDraftSchema>;
 export type BotResearchCapture = z.infer<typeof BotResearchCaptureSchema>;
 export type BotSpecialistMemory = z.infer<typeof BotSpecialistMemorySchema>;
+export type BotMemoryMark = z.infer<typeof BotMemoryMarkSchema>;
 export type BotLearningProposal = z.infer<typeof BotLearningProposalSchema>;
 export type BotKnowledgeSnapshot = z.infer<typeof BotKnowledgeSnapshotSchema>;
 export type BotKnowledgeRequest = z.infer<typeof BotKnowledgeRequestSchema>;

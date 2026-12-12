@@ -200,6 +200,18 @@ export const ar: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "تستخدم Bots الخاصة بك هذه المعلومات عندما تعمل لأجلك. أوقف واحدة لإيقاف استخدامها دون حذفها.",
   "Edit or delete this memory": "تعديل هذه الذاكرة أو حذفها",
+  "All · {0}": "الكل · {0}",
+  "Pinned · {0}": "المثبتة · {0}",
+  "Written by you · {0}": "كتبتها أنت · {0}",
+  "Learned · {0}": "المتعلَّمة · {0}",
+  "Archived · {0}": "المؤرشفة · {0}",
+  Pinned: "مثبتة",
+  Archived: "مؤرشفة",
+  Pin: "تثبيت",
+  Unpin: "إلغاء التثبيت",
+  Archive: "أرشفة",
+  Restore: "استعادة",
+  "No memories in this view.": "لا توجد ذكريات في هذا العرض.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "لم تتم مراجعتها. تستخدمها Bots الخاصة بك بعد أن تؤكدها.",
   Confirm: "تأكيد",

@@ -1,5 +1,7 @@
+import path from "node:path";
 import {
   FileBotsKnowledgePersistence,
+  FileBotsMemoryMarksPersistence,
   BotsKnowledgeError,
   BotsKnowledgeService,
   type BotsKnowledgeAccess,
@@ -138,6 +140,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
     agentCeiling: ports.agentCeiling,
     invalidateAgent: ports.invalidateAgent,
     persistence: new FileBotsKnowledgePersistence(ports.directory),
+    memoryMarks: new FileBotsMemoryMarksPersistence(path.join(ports.directory, "memory-marks")),
     skills,
     skillGrants: skills ? ports.skillGrants : undefined,
     canDistill: ports.canDistill

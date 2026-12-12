@@ -20,6 +20,7 @@ import {
   requestBotsResearch,
   requestBotsTeachDraft,
   supportsBotsKnowledge,
+  supportsBotsMemoryCuration,
   supportsBotsResearch,
   supportsBotsTeachDrafts,
 } from "../host-capabilities";
@@ -146,6 +147,7 @@ export function useKnowledgeHost({
       computerName,
       request: requestBotsKnowledge,
       supports: supportsBotsKnowledge,
+      curates: supportsBotsMemoryCuration,
       createId: generateDraftId,
       confirm: confirmDialog,
       addContext: async (target, text) => {
