@@ -114,7 +114,6 @@ b64325ce704ae02cbe1b07712ceb14d1402184c65f93750a1ea1f5953373a912  app/packages/a
 8b17bcf710d636fd3cb1ff19f5962e234c608dd96152413710457eb565263c44  app/packages/app/e2e/browser/folder-links.spec.ts
 b2f68d222d03282b4e8f5f58de5344bdcc77e7f261832de3997e2344053469ca  app/packages/app/e2e/browser/fork-workspace-setup-gate.spec.ts
 e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/app/e2e/browser/hoplite-model-discovery.real.spec.ts
-2b589225c4e59d70ca55aed5289904f73e093c2768ebaa3e185dbf96306709df  app/packages/app/e2e/browser/host-confirmation.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
 51730274657cf4096f7caa294636bab75cdfbcd2421b8692b86b3c87109cb9fe  app/packages/app/e2e/browser/keyboard-shortcut-sequence.spec.ts
@@ -373,7 +372,6 @@ a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/a
 369ea8f64d917a2d177bab5025e91818af34858418714232ae68ba26f237ba89  app/packages/app/e2e/support/helpers/file-explorer.ts
 d4358c007cebf918ba124049eb2917a9f694a84b9b417b9d476037f263627e66  app/packages/app/e2e/support/helpers/file-read-gate.ts
 30f31cd6b7515e4b75e5b3f3674239460311e372eac1cef7e772eadb0f2cb7de  app/packages/app/e2e/support/helpers/file-upload-gate.ts
-f4806f6774ff707a543aae63f31abf9d69061aab83da3f6cfd209e875d9bc187  app/packages/app/e2e/support/helpers/host-confirmation.ts
 2f579e657058f96371f771f28244e3ff16a4c6f809bff3a6f9da7d8cf4bce964  app/packages/app/e2e/support/helpers/hosts.ts
 f3b1da3a3e24af3b7e14b947f9beb9e9423099f1bc7360125044c13b9ac725bd  app/packages/app/e2e/support/helpers/import-session.ts
 359fec4584c3a044d1c76a1967e9cbb50eb3ce053191ce5d935c0e3ab98d531d  app/packages/app/e2e/support/helpers/launcher.ts

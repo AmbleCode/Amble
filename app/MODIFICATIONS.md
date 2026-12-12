@@ -116,6 +116,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
 - `packages/app/e2e/browser/file-explorer-collapse.spec.ts`
 - `packages/app/e2e/browser/host-appearance.spec.ts`
+- `packages/app/e2e/browser/host-confirmation.spec.ts`
 - `packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts`
 - `packages/app/e2e/browser/import-session-flow.spec.ts`
 - `packages/app/e2e/browser/keyboard-chord-modifier-step.spec.ts`
@@ -211,6 +212,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/e2e-worker.ts`
 - `packages/app/e2e/support/helpers/explorer-plugin-menu.ts`
 - `packages/app/e2e/support/helpers/github-fixtures.ts`
+- `packages/app/e2e/support/helpers/host-confirmation.ts`
 - `packages/app/e2e/support/helpers/isolated-host-daemon.ts`
 - `packages/app/e2e/support/helpers/local-elixir-relay.ts`
 - `packages/app/e2e/support/helpers/markdown-file-panel-plugin.ts`
