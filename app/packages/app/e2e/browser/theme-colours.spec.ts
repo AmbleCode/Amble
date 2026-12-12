@@ -21,7 +21,6 @@ const colours = [
   { name: "teal", label: "Teal", background: "rgb(22, 37, 41)" },
   { name: "plum", label: "Plum", background: "rgb(35, 28, 43)" },
   { name: "rose", label: "Rose", background: "rgb(43, 28, 35)" },
-  { name: "amber", label: "Amber", background: "rgb(40, 34, 24)" },
 ] as const;
 
 for (const width of [1280, 390]) {
@@ -101,9 +100,9 @@ for (const { width, height } of [
       await page.goto("/settings/appearance");
       await expectSelectedTheme(page, "Pure black");
       // Every tile is reachable in a short window by scrolling the settings page.
-      const amber = themeTile(page, "Amber");
-      await amber.scrollIntoViewIfNeeded();
-      await expect(amber).toBeInViewport();
+      const last = themeTile(page, "Rose");
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport();
       await page.screenshot({ path: testInfo.outputPath(`scroll-bottom-${width}.png`) });
       const black = themeTile(page, "Pure black");
       await black.scrollIntoViewIfNeeded();
