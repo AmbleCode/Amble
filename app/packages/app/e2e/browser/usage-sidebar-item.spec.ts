@@ -483,9 +483,15 @@ test("without summary data the footer drops the Usage item and keeps the Usage i
     timeout: 30_000,
   });
   await expectNoUsageItem(page);
-  await expectFooterSeparator(page, false);
-  await qaScreenshot(page, "desktop-footer-no-summary", { kind: "footer" });
   await openUsageFromIcon(page);
+
+  // Only the phone sidebar has a footer: with no row above its icon line, it draws no separator.
+  await page.setViewportSize(COMPACT);
+  await page.reload();
+  await openCompactSidebar(page);
+  await expectNoUsageItem(page);
+  await expectFooterSeparator(page, false);
+  await qaScreenshot(page, "compact-footer-no-summary", { kind: "footer" });
 });
 
 test("the Usage Settings switch turns the sidebar summary and pins off and back on", async ({
