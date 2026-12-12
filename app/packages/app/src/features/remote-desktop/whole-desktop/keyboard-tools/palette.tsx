@@ -17,6 +17,7 @@ import type { DesktopKeyboardToolsProps, KeyboardToolModifier } from "./types";
 
 const REDO_KEY = { key: "z", code: "KeyZ", label: "Redo" };
 const SHEET_HEADER = { title: "Keyboard tools" };
+const INERT_LAUNCHER = { open: () => {}, expanded: false };
 const SHORTCUT_OPTIONS: SegmentedControlOption<"Control" | "Meta">[] = [
   { value: "Control", label: "Ctrl" },
   { value: "Meta", label: "Meta / ⌘" },
@@ -76,6 +77,7 @@ function KeyButton({
 export function DesktopKeyboardTools(props: DesktopKeyboardToolsProps) {
   if (!props.visible) return null;
   if (!keyboardToolsAdmitted(props.admission)) {
+    if (props.launcher) return <View style={styles.root}>{props.launcher(INERT_LAUNCHER)}</View>;
     return (
       <View style={styles.root}>
         <Button variant="outline" disabled>
@@ -192,9 +194,13 @@ function ActiveKeyboardTools(props: DesktopKeyboardToolsProps) {
   );
   return (
     <View style={styles.root} testID="desktop-keyboard-tools">
-      <Button variant="outline" onPress={openTools} accessibilityState={expandedState}>
-        Keyboard tools
-      </Button>
+      {props.launcher ? (
+        props.launcher({ open: openTools, expanded })
+      ) : (
+        <Button variant="outline" onPress={openTools} accessibilityState={expandedState}>
+          Keyboard tools
+        </Button>
+      )}
       <AdaptiveModalSheet
         header={SHEET_HEADER}
         visible={expanded}

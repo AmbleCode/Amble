@@ -1,6 +1,6 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { AppState, BackHandler, Platform } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -8,6 +8,7 @@ import type { StreamSignal } from "@getpaseo/protocol/remote-desktop";
 import { STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS } from "@getpaseo/protocol/whole-desktop";
 import { useRemoteViewingStatus } from "@/features/remote-desktop/remote-app";
 import { useDesktopQualityPreferences } from "./quality-preferences";
+import { useKeyBarPreference } from "./keyboard-tools/key-bar-preference";
 import { DesktopViewer } from "./viewer.native";
 
 const SAFE_AREA_INSETS = { top: 59, right: 0, bottom: 34, left: 0 };
@@ -90,7 +91,9 @@ const fixture = vi.hoisted(() => ({
   confirmChoice: true,
   editor: undefined as EditorStubProps | undefined,
   editorFocused: false,
+  pointer: { finePointer: true, touchScreen: false },
   blurEditor: vi.fn(),
+  focusEditor: vi.fn(),
   localClipboardRead: vi.fn(),
   localClipboardWrite: vi.fn(),
   remoteClipboardRead: vi.fn(),
@@ -100,6 +103,10 @@ const fixture = vi.hoisted(() => ({
   updateBitrate: vi.fn(),
   reportCallback: undefined as (() => void | Promise<void>) | undefined,
   reportInLayout: false,
+}));
+vi.mock("@/hooks/pointer-capabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/pointer-capabilities")>()),
+  usePointerCapabilities: () => fixture.pointer,
 }));
 vi.mock("@/components/ui/dropdown-menu", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/components/ui/dropdown-menu")>();
@@ -128,6 +135,7 @@ vi.mock("@/components/ui/text-input", async (importOriginal) => {
     const textarea = ReactModule.useRef<HTMLTextAreaElement>(null);
     fixture.editor = props;
     ReactModule.useImperativeHandle(ref, () => ({
+      focus: () => fixture.focusEditor(),
       blur: () => fixture.blurEditor(),
       isFocused: () => fixture.editorFocused,
       getText: () =>
@@ -2608,4 +2616,324 @@ test("embedded viewer omits top safe-area inset while standalone viewer keeps it
     await act(async () => root.unmount());
     container.remove();
   }
+});
+
+describe("docked key bar", () => {
+  beforeEach(() => {
+    fixture.pointer = { finePointer: true, touchScreen: false };
+    useKeyBarPreference.setState({ hiddenByHost: {} });
+  });
+  const keyEvents = (session = "text-session") =>
+    fixture.input.mock.calls
+      .filter(([id]) => id === session)
+      .map(([, event]) => `${event.key}:${event.down ? "down" : "up"}`);
+  const barButton = (name: string) => page.getByRole("button", { name, exact: true });
+  const tap = async (name: string) => {
+    const node = barButton(name).element() as HTMLElement;
+    await act(async () => node.click());
+  };
+  async function openWithKeyBar(width = 390) {
+    await page.viewport(width, 844);
+    const { i18n } = await import("@/i18n/i18next");
+    await i18n.changeLanguage("en");
+    await openControlWithText();
+    await press("Desktop options");
+    await press("Show keyboard tools");
+    await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+    fixture.input.mockClear();
+  }
+  async function leave() {
+    await act(async () => root.unmount());
+    container.remove();
+    await page.viewport(1280, 844);
+  }
+
+  test("is off until keyboard tools are shown, then docks under the video without covering it", async () => {
+    await page.viewport(390, 844);
+    await openControlWithText();
+    try {
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      await press("Desktop options");
+      await press("Show keyboard tools");
+      const bar = page.getByTestId("desktop-key-bar").element().getBoundingClientRect();
+      const video = page.getByTestId("desktop-webview").element().getBoundingClientRect();
+      expect(bar.top).toBeGreaterThanOrEqual(video.bottom);
+      expect(bar.bottom).toBeLessThanOrEqual(window.innerHeight);
+      expect(bar.left).toBeGreaterThanOrEqual(0);
+      expect(bar.right).toBeLessThanOrEqual(window.innerWidth);
+      expect(page.getByTestId("desktop-key-bar-keys").element().scrollWidth).toBeLessThanOrEqual(
+        window.innerWidth,
+      );
+      for (const name of [
+        "Escape",
+        "Tab",
+        "Ctrl",
+        "Up arrow",
+        "Shift",
+        "Meta",
+        "Show keyboard",
+        "Alt",
+        "Paste on the computer",
+        "Left arrow",
+        "Down arrow",
+        "Right arrow",
+        "Enter",
+        "Keyboard tools",
+      ])
+        await expect.element(barButton(name)).toBeVisible();
+      // The Keyboard tools button the bar replaces is not shown twice.
+      expect(
+        page.getByRole("button", { name: "Keyboard tools", exact: true }).elements(),
+      ).toHaveLength(1);
+      await page.screenshot({
+        path: "../../../../../../../output/remote-desktop-key-bar-20261206/phone-390.png",
+      });
+    } finally {
+      await leave();
+    }
+  });
+
+  test("sends keys and sticky modifiers through the keyboard controller and clears them", async () => {
+    await openWithKeyBar();
+    try {
+      await tap("Ctrl");
+      expect(barButton("Ctrl").element().getAttribute("aria-selected")).toBe("true");
+      await expect
+        .element(page.getByTestId("desktop-key-bar-pending"))
+        .toHaveTextContent("Next key: Ctrl");
+      expect(fixture.input).not.toHaveBeenCalled();
+      await tap("Up arrow");
+      expect(keyEvents()).toEqual(["Control:down", "ArrowUp:down", "ArrowUp:up", "Control:up"]);
+      expect(barButton("Ctrl").element().getAttribute("aria-selected")).toBe("false");
+      fixture.input.mockClear();
+      await tap("Tab");
+      expect(keyEvents()).toEqual(["Tab:down", "Tab:up"]);
+      fixture.input.mockClear();
+      await tap("Meta");
+      await tap("Shift");
+      await tap("Enter");
+      expect(keyEvents()).toEqual([
+        "Shift:down",
+        "Meta:down",
+        "Enter:down",
+        "Enter:up",
+        "Meta:up",
+        "Shift:up",
+      ]);
+      fixture.input.mockClear();
+      await tap("Escape");
+      await tap("Left arrow");
+      expect(keyEvents()).toEqual(["Escape:down", "Escape:up", "ArrowLeft:down", "ArrowLeft:up"]);
+      // Direct text, scroll and pointer stay with their existing owners.
+      expect(fixture.input.mock.calls.every(([, event]) => event.kind === "key")).toBe(true);
+    } finally {
+      await leave();
+    }
+  });
+
+  test("Paste asks the computer to paste its own clipboard, with Meta when chosen", async () => {
+    await openWithKeyBar();
+    try {
+      await tap("Paste on the computer");
+      expect(keyEvents()).toEqual(["Control:down", "v:down", "v:up", "Control:up"]);
+      fixture.input.mockClear();
+      await tap("Meta");
+      await tap("Paste on the computer");
+      expect(keyEvents()).toEqual(["Meta:down", "v:down", "v:up", "Meta:up"]);
+      expect(fixture.localClipboardRead).not.toHaveBeenCalled();
+      expect(fixture.remoteClipboardWrite).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("the keyboard key raises and lowers the system keyboard through the existing draft field", async () => {
+    await openWithKeyBar();
+    try {
+      await tap("Show keyboard");
+      expect(fixture.focusEditor).toHaveBeenCalledTimes(1);
+      expect(fixture.input).not.toHaveBeenCalled();
+      fixture.editorFocused = true;
+      await tap("Show keyboard");
+      expect(fixture.blurEditor).toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("Keyboard tools opens the sheet for the long tail and the bar returns on close", async () => {
+    await openWithKeyBar();
+    try {
+      await tap("Ctrl");
+      await tap("Keyboard tools");
+      // A modifier chosen on the bar is released rather than carried into the sheet.
+      expect(fixture.input).not.toHaveBeenCalled();
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      await expect.element(barButton("Function keys")).toBeVisible();
+      await press("Function keys");
+      await press("F5");
+      expect(keyEvents()).toEqual(["F5:down", "F5:up"]);
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(barButton("Ctrl").element().getAttribute("aria-selected")).toBe("false");
+    } finally {
+      await leave();
+    }
+  });
+
+  test("view only, host view-only and leaving control show no bar and send nothing", async () => {
+    await openWithKeyBar();
+    try {
+      await press("View only");
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      expect(fixture.input).not.toHaveBeenCalled();
+      await press("Take control");
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+    } finally {
+      await leave();
+    }
+    fixture.status.mockResolvedValue({
+      availability: {
+        available: true,
+        protocol: "native",
+        grant: "desktop-view",
+        screens: [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      },
+    });
+    await page.viewport(390, 844);
+    await render();
+    try {
+      await press("Desktop options");
+      await press("Show keyboard tools");
+      await press("Start viewing");
+      await vi.waitFor(() => expect(fixture.attach).toHaveBeenCalledOnce());
+      await pageMessage({ type: "ready" });
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      expect(page.getByRole("button", { name: "Keyboard tools", exact: true }).query()).toBeNull();
+      expect(fixture.input).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("is hidden in full screen, which keeps only its exit edge, and returns after exit", async () => {
+    await openWithKeyBar();
+    try {
+      await press("Full screen");
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      const visibleButtons = [...container.querySelectorAll<HTMLElement>("button")].filter(
+        (node) => node.getClientRects().length > 0,
+      );
+      expect(visibleButtons).toEqual([page.getByTestId("desktop-fullscreen-left-edge").element()]);
+      const media = page.getByTestId("desktop-webview").element();
+      await fullscreenSwipe(media, 120, 240);
+      await fullscreenSwipe(page.getByTestId("desktop-fullscreen-left-edge").element(), 12, 130);
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(fixture.input).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test.each([320, 390, 820])("fits %i px without clipping its keys", async (width) => {
+    await openWithKeyBar(width);
+    try {
+      const keys = page.getByTestId("desktop-key-bar-keys").element() as HTMLElement;
+      expect(keys.scrollWidth).toBeLessThanOrEqual(keys.clientWidth + 1);
+      for (const button of keys.querySelectorAll("button")) {
+        const rect = button.getBoundingClientRect();
+        expect(rect.left).toBeGreaterThanOrEqual(-1);
+        expect(rect.right).toBeLessThanOrEqual(window.innerWidth + 1);
+        expect(rect.height).toBeGreaterThanOrEqual(34);
+        expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+      }
+      await page.screenshot({
+        path: `../../../../../../../output/remote-desktop-key-bar-20261206/phone-${width}-keys.png`,
+      });
+    } finally {
+      await leave();
+    }
+  });
+  test("is on by default on a touch device with control, and the same option turns it off and on", async () => {
+    fixture.pointer = { finePointer: false, touchScreen: true };
+    await page.viewport(390, 844);
+    await openControlWithText();
+    try {
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(useDesktopQualityPreferences.getState().viewingByHost.host).toBeUndefined();
+      await press("Desktop options");
+      await press("Show keyboard tools");
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      expect(useKeyBarPreference.getState().hiddenByHost).toEqual({ host: true });
+      // The opt-in saved for wide layouts is not what turned it off.
+      expect(useDesktopQualityPreferences.getState().viewingByHost.host).toBeUndefined();
+      await press("Desktop options");
+      await press("Show keyboard tools");
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      expect(useKeyBarPreference.getState().hiddenByHost).toEqual({});
+      fixture.input.mockClear();
+      await tap("Tab");
+      expect(keyEvents()).toEqual(["Tab:down", "Tab:up"]);
+    } finally {
+      await leave();
+    }
+  });
+
+  test("a touch device that is view only shows no bar even though it is on by default", async () => {
+    fixture.pointer = { finePointer: false, touchScreen: true };
+    fixture.status.mockResolvedValue({
+      availability: {
+        available: true,
+        protocol: "native",
+        grant: "desktop-view",
+        screens: [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      },
+    });
+    await page.viewport(390, 844);
+    await render();
+    try {
+      await press("Start viewing");
+      await vi.waitFor(() => expect(fixture.attach).toHaveBeenCalledOnce());
+      await pageMessage({ type: "ready" });
+      expect(page.getByTestId("desktop-key-bar").query()).toBeNull();
+      expect(fixture.input).not.toHaveBeenCalled();
+    } finally {
+      await leave();
+    }
+  });
+
+  test("a Mac computer pastes with Command and the bar says it pastes on the computer", async () => {
+    fixture.pointer = { finePointer: false, touchScreen: true };
+    await page.viewport(390, 844);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    fixture.open.mockResolvedValue({
+      result: {
+        status: "opened",
+        session: {
+          sessionId: "text-session",
+          protocol: "native",
+          grant: "desktop-control",
+          transport: "join-token",
+        },
+      },
+    });
+    await act(async () =>
+      root.render(
+        <DesktopViewer serverId="host" title="Mac" onStop={stopViewer} hostPlatform="macos" />,
+      ),
+    );
+    try {
+      await press("Start viewing");
+      await vi.waitFor(() => expect(fixture.attach).toHaveBeenCalled());
+      await pageMessage({ type: "ready" });
+      await expect.element(page.getByTestId("desktop-key-bar")).toBeVisible();
+      fixture.input.mockClear();
+      await tap("Paste on the computer");
+      expect(keyEvents()).toEqual(["Meta:down", "v:down", "v:up", "Meta:up"]);
+    } finally {
+      await leave();
+    }
+  });
 });

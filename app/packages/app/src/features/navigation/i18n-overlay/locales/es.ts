@@ -22,6 +22,7 @@ import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -35,6 +36,7 @@ export const esDelta = {
   reactions: messageReactionsResources.es,
   computerControl: computerControlResources.es,
   appBadge: appBadgeResources.es,
+  desktopKeyBar: desktopKeyBarResources.es,
   shareIn: shareInResources["es"],
   sharedChat: sharedChatResources["es"],
   dangerousCommands: dangerousCommandsResources["es"],
