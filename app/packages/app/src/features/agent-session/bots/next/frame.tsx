@@ -7,7 +7,7 @@
 // chat's place while no Bot is open, and opens from the "Messages" heading or a notification's link;
 // on a phone the message box leads the Bots tab and Needs you is its own tab. Without a right pane,
 // the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
-import { ArrowLeft, Bell, LayoutGrid } from "lucide-react-native";
+import { ArrowLeft, Bell } from "lucide-react-native";
 import {
   useCallback,
   useEffect,
@@ -184,8 +184,6 @@ interface ColumnProps {
   tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger">;
 }
 
-const MORE = buttonGlyph(LayoutGrid);
-
 /** The Bot selector, its foot opening Amble's own tools. */
 function BotsColumn({
   full,
@@ -208,17 +206,7 @@ function BotsColumn({
         chats: full ? undefined : openChats,
         schedules: open?.activity,
         knowledge: open?.memories,
-        settings: open ? tools?.showBotsSettings : undefined,
-        more: open ? (
-          <Button
-            size={full ? "md" : "sm"}
-            variant="ghost"
-            leftIcon={MORE}
-            accessibilityLabel={t("Amble tools")}
-            onPress={open.menu}
-            testID="bots-next-open-amble-tools"
-          />
-        ) : null,
+        menu: open?.menu,
       }}
     />
   );
