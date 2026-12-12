@@ -3,7 +3,7 @@ import {
   STREAM_VIRTUAL_DISPLAY_CUSTOM_LIMITS,
   STREAM_VIRTUAL_DISPLAY_CUSTOM_REFRESH_LIMITS,
 } from "@getpaseo/protocol/whole-desktop";
-import { openCustomResolutionModel } from "./custom-resolution-model";
+import { aspectRatioLabel, openCustomResolutionModel } from "./custom-resolution-model";
 
 const open = () =>
   openCustomResolutionModel({
@@ -110,4 +110,36 @@ test("submission reads the visible editing snapshot and cannot submit an older v
   detach();
   model.setWidth("393");
   expect(model.getSubmission()).toMatchObject({ width: 393 });
+});
+
+test.each([
+  [1920, 1080, "16:9"],
+  [3200, 1800, "16:9"],
+  [1920, 1200, "16:10"],
+  [3000, 2000, "3:2"],
+  [1024, 768, "4:3"],
+  [2560, 1080, "21:9"],
+  [1080, 1920, "9:16"],
+  [3784, 1584, "2.39:1"],
+])("%s x %s is named %s", (width, height, expected) => {
+  expect(aspectRatioLabel(width, height)).toBe(expected);
+});
+
+test("a screen with no size has no shape", () => {
+  expect(aspectRatioLabel(0, 1080)).toBeNull();
+});
+
+test("reset returns to the size the form opened with and clears a bad edit", () => {
+  const model = open();
+  model.setWidth("39e");
+  model.setHeight("5");
+  expect(model.getState().mode).toBeNull();
+  const revision = model.getState().revision;
+  model.reset();
+  const state = model.getState();
+  expect([state.width, state.height, state.refreshHz]).toEqual(["390", "844", "60"]);
+  expect(state.widthError).toBeNull();
+  expect(state.heightError).toBeNull();
+  expect(state.revision).toBe(revision + 1);
+  expect(state.mode).toEqual({ kind: "custom", width: 390, height: 844, refreshHz: 60 });
 });
