@@ -43,6 +43,11 @@ import { HEADER_CONTROL_HEIGHT } from "@/components/ui/control-geometry";
 import { extraMutedIconColorMapping } from "@/components/ui/icon-color";
 import { useWorkspaceCommandSelection } from "@/features/app-development/app-preview";
 import {
+  WorkspaceCommandOption,
+  WorkspaceCommandTrigger,
+} from "@/features/app-development/app-preview/commands";
+import { ScriptOutput } from "@/features/diagnostics/script-diagnostics";
+import {
   useWorkspaceViewsMenu,
   ViewOpenDot,
   WorkspaceOpenAppMenuItem,
@@ -73,7 +78,11 @@ interface WorkspaceScriptsButtonProps {
   onEditScripts?: () => void;
   serverId?: string;
   workspaceId?: string;
+  /** The wide header: a button that runs the chosen script, with the menu behind its arrow. */
+  primaryAction?: boolean;
 }
+
+const SCRIPT_MENU_MAX_HEIGHT = 480;
 
 const ThemedPlay = withUnistyles(Play);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);
@@ -494,6 +503,57 @@ function TunnelStatusRow({
   );
 }
 
+function ScriptRowName({
+  name,
+  running,
+  selected,
+  choosable,
+  onChoose,
+}: {
+  name: string;
+  running: boolean;
+  selected: boolean;
+  /** Whether the name picks the script for the header's run button. */
+  choosable: boolean;
+  onChoose?: (name: string) => void;
+}): ReactElement {
+  const nameStyle = useMemo(
+    () => (running ? [styles.scriptName, styles.scriptNameActive] : styles.scriptName),
+    [running],
+  );
+  return choosable && onChoose ? (
+    <View style={styles.commandChoice}>
+      <WorkspaceCommandOption name={name} selected={selected} onSelect={onChoose} />
+    </View>
+  ) : (
+    <Text style={nameStyle} numberOfLines={1}>
+      {name}
+    </Text>
+  );
+}
+
+/** What a finished script last printed: one line, or the retained tail when opened. */
+function ScriptRowOutput({
+  script,
+  initiallyOpen,
+}: {
+  script: WorkspaceScript;
+  initiallyOpen: boolean;
+}): ReactElement | null {
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const expanded = choice ?? initiallyOpen;
+  const toggle = useCallback(() => setChoice(!expanded), [expanded]);
+  if (script.lifecycle === "running" || !script.outputTail) return null;
+  return (
+    <ScriptOutput
+      scriptName={script.scriptName}
+      output={script.outputTail}
+      expanded={expanded}
+      onToggle={toggle}
+    />
+  );
+}
+
 interface ScriptRowProps {
   script: WorkspaceScript;
   liveTerminalIdSet: Set<string>;
@@ -501,6 +561,10 @@ interface ScriptRowProps {
   onViewTerminal?: (terminalId: string) => void;
   onOpenUrlInBrowserTab?: (url: string, scriptName?: string) => void;
   onSelect?: (name: string) => void;
+  /** The script the header's run button acts on: its last output starts open. */
+  isSelected: boolean;
+  /** Whether the name picks the script for the header's run button. */
+  choosable: boolean;
 }
 
 function ScriptRow({
@@ -510,6 +574,8 @@ function ScriptRow({
   actions,
   onViewTerminal,
   onOpenUrlInBrowserTab,
+  isSelected,
+  choosable,
 }: ScriptRowProps): ReactElement {
   const { t } = useTranslation();
   const isRunning = script.lifecycle === "running";
@@ -551,11 +617,6 @@ function ScriptRow({
   const handleRestart = useCallback(() => {
     restart(script.scriptName);
   }, [restart, script.scriptName]);
-
-  const scriptNameStyle = useMemo(
-    () => (isRunning ? [styles.scriptName, styles.scriptNameActive] : styles.scriptName),
-    [isRunning],
-  );
 
   const viewAction =
     isRunning && liveTerminalId ? (
@@ -621,9 +682,13 @@ function ScriptRow({
     >
       <View style={styles.scriptHeader}>
         <ScriptIcon script={script} size={14} />
-        <Text style={scriptNameStyle} numberOfLines={1}>
-          {script.scriptName}
-        </Text>
+        <ScriptRowName
+          name={script.scriptName}
+          running={isRunning}
+          selected={isSelected}
+          choosable={choosable}
+          onChoose={onSelect}
+        />
         {showExitBadge ? <ExitCodeBadge code={exitCode} /> : null}
         <View style={styles.spacer} />
         <ScriptRowActionButton
@@ -650,6 +715,7 @@ function ScriptRow({
         ) : null}
         {lifecycleAction}
       </View>
+      <ScriptRowOutput script={script} initiallyOpen={isSelected} />
       {localLink || showTunnelSection ? (
         <View style={styles.hostList}>
           {localLink ? (
@@ -667,6 +733,74 @@ function ScriptRow({
   );
 }
 
+/**
+ * The control the menu hangs from. The wide header splits it: the left part runs the chosen
+ * script and the arrow opens the menu.
+ */
+function ScriptsMenuTrigger({
+  split,
+  scripts,
+  selected,
+  actions,
+  hideLabels,
+}: {
+  split: boolean;
+  scripts: WorkspaceDescriptor["scripts"];
+  selected: WorkspaceScript | undefined;
+  actions: WorkspaceScriptActions;
+  hideLabels?: boolean;
+}): ReactElement {
+  const { t } = useTranslation();
+  const { viewOpen, triggerState } = useWorkspaceViewsMenu();
+  const viewDot = useMemo(() => <ViewOpenDot open={viewOpen} />, [viewOpen]);
+  const triggerStyle = useCallback(
+    ({ hovered, pressed, open }: { hovered: boolean; pressed: boolean; open: boolean }) => [
+      styles.splitButtonPrimary,
+      (hovered || pressed || open) && styles.splitButtonPrimaryHovered,
+    ],
+    [],
+  );
+  if (split) {
+    return (
+      <WorkspaceCommandTrigger
+        selected={selected}
+        disabled={!selected}
+        pending={actions.isStartPending}
+        onRun={actions.start}
+        hideLabels={hideLabels}
+        arrowState={triggerState}
+        arrowAdornment={viewDot}
+      />
+    );
+  }
+
+  // The trigger only says whether anything runs; health is for the rows inside.
+  const hasAnyRunning = scripts.some((s) => s.lifecycle === "running");
+  const triggerPlayMapping = scriptToneColorMapping(hasAnyRunning ? "running" : "idle");
+  const shownName = (selected ?? scripts[0])?.scriptName ?? "";
+  const triggerLabel = shownName.length > 14 ? `${shownName.slice(0, 13)}…` : shownName;
+  return (
+    <DropdownMenuTrigger
+      testID="workspace-scripts-button"
+      style={triggerStyle}
+      accessibilityRole="button"
+      accessibilityLabel={t("workspace.scripts.accessibility.trigger")}
+      accessibilityState={triggerState}
+    >
+      <View style={styles.splitButtonContent}>
+        <ThemedPlay size={14} uniProps={triggerPlayMapping} {...playFillTransparent} />
+        <ViewOpenDot open={viewOpen} />
+        {!hideLabels && (
+          <Text style={styles.splitButtonText} numberOfLines={1}>
+            {triggerLabel}
+          </Text>
+        )}
+        <ThemedChevronDown size={16} uniProps={extraMutedIconColorMapping} />
+      </View>
+    </DropdownMenuTrigger>
+  );
+}
+
 export function WorkspaceScriptsButton({
   actions,
   scripts,
@@ -678,6 +812,7 @@ export function WorkspaceScriptsButton({
   onEditScripts,
   serverId = "",
   workspaceId = "",
+  primaryAction = false,
 }: WorkspaceScriptsButtonProps): ReactElement | null {
   const { t } = useTranslation();
   const toast = useToast();
@@ -695,17 +830,9 @@ export function WorkspaceScriptsButton({
       setRefreshingScripts(false);
     }
   }, [refreshingScripts, serverId, workspaceId, toast]);
-  const { hasViews, viewOpen, triggerState } = useWorkspaceViewsMenu();
+  const { hasViews } = useWorkspaceViewsMenu();
   const { selected, select } = useWorkspaceCommandSelection({ serverId, workspaceId, scripts });
   const liveTerminalIdSet = useMemo(() => new Set(liveTerminalIds), [liveTerminalIds]);
-
-  const triggerStyle = useCallback(
-    ({ hovered, pressed, open }: { hovered: boolean; pressed: boolean; open: boolean }) => [
-      styles.splitButtonPrimary,
-      (hovered || pressed || open) && styles.splitButtonPrimaryHovered,
-    ],
-    [],
-  );
 
   // A running service with no tunnel yet leads to the provider picker; the row itself is the
   // anchor, so the page content is what the menu switches to.
@@ -731,38 +858,27 @@ export function WorkspaceScriptsButton({
     return null;
   }
 
-  // The trigger only says whether anything runs; health is for the rows inside.
-  const hasAnyRunning = scripts.some((s) => s.lifecycle === "running");
-  const triggerPlayMapping = scriptToneColorMapping(hasAnyRunning ? "running" : "idle");
-  const shownName = (selected ?? scripts[0])?.scriptName ?? "";
-  const triggerLabel = shownName.length > 14 ? `${shownName.slice(0, 13)}…` : shownName;
+  // With nothing to run there is no main action, so the single menu button stays.
+  const split = primaryAction && scripts.length > 0;
+  const hasOutput = scripts.some((s) => s.lifecycle !== "running" && !!s.outputTail);
 
   return (
     <View style={styles.row}>
       <View style={styles.splitButton}>
         <DropdownMenu>
-          <DropdownMenuTrigger
-            testID="workspace-scripts-button"
-            style={triggerStyle}
-            accessibilityRole="button"
-            accessibilityLabel={t("workspace.scripts.accessibility.trigger")}
-            accessibilityState={triggerState}
-          >
-            <View style={styles.splitButtonContent}>
-              <ThemedPlay size={14} uniProps={triggerPlayMapping} {...playFillTransparent} />
-              <ViewOpenDot open={viewOpen} />
-              {!hideLabels && (
-                <Text style={styles.splitButtonText} numberOfLines={1}>
-                  {triggerLabel}
-                </Text>
-              )}
-              <ThemedChevronDown size={16} uniProps={extraMutedIconColorMapping} />
-            </View>
-          </DropdownMenuTrigger>
+          <ScriptsMenuTrigger
+            split={split}
+            scripts={scripts}
+            selected={selected}
+            actions={actions}
+            hideLabels={hideLabels}
+          />
           <DropdownMenuContent
             align="end"
             minWidth={220}
-            maxWidth={300}
+            maxWidth={split ? 400 : 300}
+            scrollable={hasOutput}
+            maxHeight={hasOutput ? SCRIPT_MENU_MAX_HEIGHT : undefined}
             pages={tunnelPages}
             testID="workspace-scripts-menu"
           >
@@ -772,6 +888,8 @@ export function WorkspaceScriptsButton({
                 script={script}
                 liveTerminalIdSet={liveTerminalIdSet}
                 actions={actions}
+                isSelected={selected?.scriptName === script.scriptName}
+                choosable={split}
                 onSelect={select}
                 onViewTerminal={onViewTerminal}
                 onOpenUrlInBrowserTab={onOpenUrlInBrowserTab}
@@ -876,6 +994,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   spacer: {
     flex: 1,
+    minWidth: 0,
+  },
+  commandChoice: {
+    flexShrink: 1,
     minWidth: 0,
   },
   // Host sub-rows sit under their service: the localhost address, then its tunnel. Each row

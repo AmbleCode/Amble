@@ -5,9 +5,11 @@ import { useWorkspaceContextTools } from "@/features/knowledge-and-memory/projec
 import { MobilePreviewBar, MobileWorkspaceTools } from "@/features/navigation/product-navigation";
 import {
   launchWorkspacePreview,
+  openDeferredPreview,
   openStudioPreview,
   useExplorerSidebarSide,
 } from "@/features/app-development/app-preview";
+import { useWorkspacePreviewPicker } from "./use-workspace-preview-picker";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useTerminalAutoOpenFilter } from "@/features/navigation/detached-window-tabs";
 import { useGithubPanelAvailability } from "@/git/repository-panel";
@@ -2117,6 +2119,22 @@ function WorkspaceScreenContent({
     [createWorkspaceTab, persistenceKey],
   );
 
+  // New tab > Preview shows the Script/Native chooser; nothing starts until the person asks.
+  const openPreviewChooser = useCallback(
+    (destination: WorkspaceTabLaunchDestination) => {
+      if (!persistenceKey) return;
+      if (destination.kind === "open" && destination.paneId) {
+        focusWorkspacePane(persistenceKey, destination.paneId);
+      }
+      openDeferredPreview({ workspaceKey: persistenceKey, isCompact: isMobile });
+      // The preview is its own tab, so the empty tab it was chosen from goes.
+      if (destination.kind === "replace") {
+        closeWorkspaceTab(persistenceKey, destination.tabId);
+      }
+    },
+    [focusWorkspacePane, isMobile, persistenceKey],
+  );
+
   const launchWorkspaceTab = useCallback(
     (selection: NewTabSelection, destination: WorkspaceTabLaunchDestination) => {
       if (!persistenceKey) {
@@ -2147,10 +2165,20 @@ function WorkspaceScreenContent({
         });
         return;
       }
+      if (selection.kind === "preview") {
+        openPreviewChooser(destination);
+        return;
+      }
       const { browserId } = createWorkspaceBrowser();
       openTarget({ kind: "browser", browserId });
     },
-    [createTerminal, createWorkspaceTab, persistenceKey, replaceWorkspaceTabTarget],
+    [
+      createTerminal,
+      createWorkspaceTab,
+      openPreviewChooser,
+      persistenceKey,
+      replaceWorkspaceTabTarget,
+    ],
   );
 
   const handleOpenUrlInBrowserTab = useCallback(
@@ -3877,10 +3905,19 @@ function WorkspaceScreenContent({
     side: explorerSide,
     onToggle: handleToggleExplorerSidebar,
   });
+  const previewPicker = useWorkspacePreviewPicker({
+    serverId: normalizedServerId,
+    workspaceId: normalizedWorkspaceId,
+    active: isRouteFocused,
+    compact: isMobile,
+    scriptCount: workspaceScripts.length,
+    onServiceStarted: handleScriptTerminalStarted,
+  });
   const headerRight = useMemo(
     () => (
       <View style={styles.headerRight}>
         <PluginHeaderButtons serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
+        {previewPicker.trigger}
         {workspaceDescriptor ? (
           <WorkspaceScriptsButton
             serverId={normalizedServerId}
@@ -3892,6 +3929,7 @@ function WorkspaceScreenContent({
             onOpenUrlInBrowserTab={handleOpenScriptInStudio}
             onOpenRemoteDesktop={handleOpenRemoteDesktopTab}
             onEditScripts={workspaceProjectId ? handleEditScripts : undefined}
+            primaryAction={!isMobile}
           />
         ) : null}
         {workspaceDirectory ? (
@@ -3936,6 +3974,7 @@ function WorkspaceScreenContent({
       explorerControls.headerAction,
       workspaceActionsInBar,
       isMobile,
+      previewPicker.trigger,
       t,
     ],
   );
@@ -4620,6 +4659,7 @@ function WorkspaceScreenContent({
           onOpenArchived={navigateToArchivedAgent}
         />
         {contextToolsSheets}
+        {previewPicker.sheet}
         {isMobile ? shareApp.sheet : null}
         {mobileWorkspaceTools}
         {workspaceDirectory && isDependencyAlertsVisible ? (
