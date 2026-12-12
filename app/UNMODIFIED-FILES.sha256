@@ -143,7 +143,6 @@ d3afdcc825c2719a24121507cafcc640540ea8dae2b79e130ad784ddb2b3a531  app/packages/a
 88061faeb97686381fda2a920bfd254163ed70712d375a04467e5c9fbb99527b  app/packages/app/e2e/browser/plan-card-markdown.spec.ts
 08623640f53175c2108929050d1ed6261d5f147e3d4166bbe48961346818523e  app/packages/app/e2e/browser/plugin-button-example.spec.ts
 41d185f16c799cac4039e13caf6a8223cf35a3e3d70a1837cfe269344cddf311  app/packages/app/e2e/browser/plugin-buttons.spec.ts
-ef454aa38a94c80f5a8a8c60f2cbedb9126d83e5fb703cf93a26ab719051efbf  app/packages/app/e2e/browser/plugin-composer-items.spec.ts
 da1096a11261c5067e6980a19823a81445f00a0ca8614d570a84e75082d14709  app/packages/app/e2e/browser/plugin-composers-by-reference.spec.ts
 89e6afaaa2394aa4a3054cf2443c5dd7fc19cf41b83a686be90520c68b009a11  app/packages/app/e2e/browser/plugin-directory.spec.ts
 0429c6c1c108480bc436481847b69ea72186cf3e7667311f2835563baf97aed7  app/packages/app/e2e/browser/plugin-new-workspace-items.spec.ts

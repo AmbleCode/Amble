@@ -135,6 +135,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/open-project-scroll.spec.ts`
 - `packages/app/e2e/browser/pair-device-relay.spec.ts`
 - `packages/app/e2e/browser/pane-find.spec.ts`
+- `packages/app/e2e/browser/plugin-composer-items.spec.ts`
 - `packages/app/e2e/browser/plugin-composer-pill-items.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-examples.spec.ts`
 - `packages/app/e2e/browser/plugin-file-panel-picker.spec.ts`
