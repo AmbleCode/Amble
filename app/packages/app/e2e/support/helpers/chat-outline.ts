@@ -185,9 +185,7 @@ export async function expectActiveChatOutlinePromptMovedFrom(
 ): Promise<void> {
   const activePrompt = chatOutlineRail(page).getByRole("tab", { selected: true });
   await expect(activePrompt).toHaveCount(1);
-  await expect(activePrompt).not.toHaveAccessibleName(
-    new RegExp(`^${position} of \\d+: `),
-  );
+  await expect(activePrompt).not.toHaveAccessibleName(new RegExp(`^${position} of \\d+: `));
 }
 
 export async function expectLiveTurnPromptAboveFoldAndActive(
