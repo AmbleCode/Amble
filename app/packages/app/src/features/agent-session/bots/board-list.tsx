@@ -17,7 +17,7 @@ import { getStatusDotColor } from "@/utils/status-dot-color";
 import { BotTileDetails, type BotTileDetail } from "./kit/components/bot-tile";
 import type { Dot, DotsData } from "./model";
 import { DotMascot } from "./mascot";
-import { botChatLabel, projectSummary } from "./project-board/model";
+import { botChatLabel, projectCoordinatorId, projectSummary } from "./project-board/model";
 import { BotRosterRow, type BotRosterActions } from "./roster-menu";
 import {
   boardEntries,
@@ -189,6 +189,9 @@ function BoardRow({
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
   const detailOf = useContext(BotTileDetails);
   const detail = entry.kind === "bot" ? detailOf?.(entry.id) : undefined;
+  // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
+  const bucket =
+    entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
@@ -233,9 +236,7 @@ function BoardRow({
     >
       <View style={styles.avatarSlot}>
         {avatar}
-        {detail?.bucket ? (
-          <View style={styles.dot(detail.bucket)} testID={`bot-board-dot-${entry.id}`} />
-        ) : null}
+        {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
       </View>
       <View style={styles.body}>
         <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
@@ -385,7 +386,8 @@ export function BotsBoardList({
         data={data}
         selected={
           listing
-            ? item.kind === "bot" && listing.selectedDotId === item.id
+            ? listing.selectedDotId ===
+              (item.kind === "bot" ? item.id : projectCoordinatorId(item.id))
             : isCurrentSelection(item, data, destination)
         }
         open={open}

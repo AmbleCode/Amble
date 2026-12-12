@@ -31,8 +31,6 @@ export function boardEntryKeys(entries: readonly BoardEntry[]): string[] {
 
 /** What the new layout's selector changes about the list; the current layout passes none. */
 export interface BoardListOptions {
-  /** Lists each project's Coordinator as its own row too, with its status, facts and menu. */
-  coordinators?: boolean;
   /** Bots hidden from the list on this device. */
   hidden?: ReadonlySet<string>;
   /** Bots pinned to the top of the list on this device. */
@@ -87,10 +85,9 @@ export function boardEntries(data: DotsData, options: BoardListOptions = {}): Bo
 }
 
 function orderedEntries(data: DotsData, options: BoardListOptions): BoardEntry[] {
-  const { coordinators, hidden, pinned } = options;
-  const listed = (coordinators ? data.dots : standaloneBots(data)).filter(
-    (dot) => !hidden?.has(dot.id),
-  );
+  const { hidden, pinned } = options;
+  // A project's Coordinator is reached through its team chat, never as a row of its own.
+  const listed = standaloneBots(data).filter((dot) => !hidden?.has(dot.id));
   const pinnedFirst = (entries: BoardEntry[]) =>
     pinned?.size
       ? [

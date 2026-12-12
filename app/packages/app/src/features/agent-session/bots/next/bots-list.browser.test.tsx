@@ -102,8 +102,11 @@ vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
 let saved: Record<string, string> = {};
 let hostBots: { id: string; name: string; instructions: string; spaceId: null }[] = [];
 let cleanup: (() => Promise<void>) | null = null;
+/** The Bot the host says waits on one approval. */
+let approvalBot = "writer";
 
 beforeEach(async () => {
+  approvalBot = "writer";
   // Create makes a Bot in the device's store, as it is on a loaded screen.
   await dotsRepository.load();
   saved = {};
@@ -128,13 +131,12 @@ beforeEach(async () => {
       document: { version: 1, bots: hostBots, spaces: [], projects: [], chats: [] },
     }),
     scheduleList: async () => ({ schedules: [], error: null }),
-    // The writer waits on one approval.
     botOwnerApprovals: async () => ({
       approvals: [
         {
           id: "a1",
           kind: "grant_computer",
-          targetBotId: "writer",
+          targetBotId: approvalBot,
           summary: "Use the browser on example.com",
           createdAt: 5_000,
           expiresAt: 9_000_000_000_000,
@@ -619,6 +621,16 @@ describe("projects in the selector", () => {
     expect(label).toMatch(/^Open bot Scout\. \S/);
     // Pressing a member opens that Bot.
     await page.getByTestId("bot-board-bot-scout").click();
+  });
+
+  it("shows a waiting Coordinator's dot on its team row, not as a row of its own", async () => {
+    approvalBot = "coordinator-launch";
+    hostBots.push({ ...hostBots[0]!, id: "coordinator-launch", name: "Launch Coordinator" });
+    const dots = [...device().dots, dot("coordinator-launch", "Launch Coordinator")];
+    await mount(device({ dots, projects }));
+    await expect.element(page.getByTestId("bot-board-dot-launch")).toBeInTheDocument();
+    expect(document.querySelector('[data-testid="bot-board-dot-ops"]')).toBeNull();
+    expect(tileNames()).toEqual(["Writer", "Scout"]);
   });
 });
 
