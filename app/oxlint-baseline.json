@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 852,
+  "total": 791,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -15,9 +15,6 @@
     },
     "extensions/amble-design/client/gallery/gallery.tsx": {
       "eslint(complexity)": 1
-    },
-    "extensions/amble-design/client/gallery/thumbnail-queue.test.ts": {
-      "eslint(max-nested-callbacks)": 1
     },
     "extensions/amble-design/client/gallery/thumbnail.tsx": {
       "eslint(complexity)": 1
@@ -64,9 +61,6 @@
     "extensions/amble-design/shared/line-diff.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/amble-design/shared/pptx.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "extensions/amble-design/shared/tweaks.ts": {
       "eslint(complexity)": 2
     },
@@ -75,7 +69,6 @@
     },
     "extensions/amble-notebooks/client/view.tsx": {
       "eslint(complexity)": 1,
-      "eslint(max-nested-callbacks)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-organization/client/screen.tsx": {
@@ -98,12 +91,6 @@
     },
     "extensions/video-editor/client/export/fast-export.ts": {
       "eslint(complexity)": 1
-    },
-    "extensions/video-editor/client/export/mp4-export.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
-    "extensions/video-editor/client/export/mp4-muxer.test.ts": {
-      "eslint(max-nested-callbacks)": 2
     },
     "extensions/video-editor/client/export/render-export.ts": {
       "eslint(complexity)": 1
@@ -153,46 +140,10 @@
     "extensions/video-editor/client/render/text-layout.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/color-math.ts": {
-      "eslint(complexity)": 1
-    },
     "extensions/video-editor/shared/editor.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/export-options.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/audio.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/master-audio.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/registry.test.ts": {
-      "eslint(max-nested-callbacks)": 3
-    },
-    "extensions/video-editor/shared/features/shapes.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/silence.test.ts": {
-      "eslint(max-nested-callbacks)": 10
-    },
-    "extensions/video-editor/shared/features/stream-e.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "extensions/video-editor/shared/features/svg.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/text-animation.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/text.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/tracks.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
-    "extensions/video-editor/shared/features/transition.ts": {
       "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/package.ts": {
@@ -225,23 +176,8 @@
     "packages/app/src/add-project-flow/index.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/agent-skills/catalog-view.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/agent-skills/marketplace/detail.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/agent-skills/marketplace/skill-card.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/app/shared-app.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/components/adaptive-modal-sheet.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/components/context-window-details.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/components/context-window-meter.tsx": {
       "eslint(complexity)": 1
@@ -249,14 +185,8 @@
     "packages/app/src/components/file-explorer-pane.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/components/hosts/computer-selector.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/components/import-session-sheet.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/components/markdown/link-text.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/components/message.tsx": {
       "eslint(complexity)": 2
@@ -267,24 +197,8 @@
     "packages/app/src/components/question-form-card.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/components/schedules/cadence-editor.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/components/schedules/schedule-form-sheet.tsx": {
-      "eslint(complexity)": 1,
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/components/schedules/schedule-templates.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/components/settings/search-select.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/components/settings/settings-disclosure.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/components/sidebar/project-group-header-row.tsx": {
-      "paseo(no-raw-pressable)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/components/sidebar/sidebar-header-row.tsx": {
       "eslint(complexity)": 1
@@ -301,18 +215,6 @@
     "packages/app/src/composer/index.tsx": {
       "eslint(complexity)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 3
-    },
-    "packages/app/src/composer/queue-actions/index.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/composer/queue-pill.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/composer/send-behavior/index.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/composer/side-answer-card.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/desktop/browser/pane/index.electron.tsx": {
       "eslint(complexity)": 2
@@ -718,32 +620,8 @@
     "packages/app/src/features/workspaces/terminal-appearance/settings/font-picker.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/git/native-tools/changes.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/native-tools/desktop-files.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/git/native-tools/view.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/git/repository-panel/branches.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/repository-panel/help/view.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/repository-panel/history-row.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/repository-panel/panel.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/repository-panel/toolbar.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/git/repository-panel/worktrees.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/git/use-working-diff.ts": {
       "eslint(complexity)": 1
@@ -782,26 +660,11 @@
       "eslint(complexity)": 2,
       "eslint(max-nested-callbacks)": 1
     },
-    "packages/app/src/screens/settings/appearance/appearance-section.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/screens/settings/stream-app-projects.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/screens/settings/voice/settings-detail-row.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/screens/workspace/workspace-pair-deck-entry.tsx": {
-      "paseo(no-raw-pressable)": 1
-    },
     "packages/app/src/screens/workspace/workspace-screen.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/screens/workspace/workspace-scripts-button.tsx": {
-      "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/screens/workspace/workspace-tab-menu.ts": {
       "eslint(complexity)": 2
