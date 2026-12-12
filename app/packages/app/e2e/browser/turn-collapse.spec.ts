@@ -880,7 +880,8 @@ test("a scheduled heartbeat opens a separate turn without reopening the previous
     await expect(page.getByRole("button", { name: "Stop agent", exact: true })).toHaveCount(0);
     await tasks.click();
     const panel = page.getByTestId("background-work-panel");
-    await expect(panel).toContainText("Heartbeat");
+    // A heartbeat row reads "<name> · <next run> · <elapsed>" rather than naming its kind.
+    await expect(panel).toContainText(/Check the completed work · next in .+ · \d/);
     await panel.getByRole("button", { name: "Stop Check the completed work" }).click();
     await expect(tasks).toHaveCount(0);
     await expect(running).toHaveCount(0);
