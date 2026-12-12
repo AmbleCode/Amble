@@ -400,6 +400,8 @@ test.describe("Import a conversation completed journeys", () => {
   }, testInfo) => {
     const secondary = await startIsolatedHostDaemon("import-validation-secondary", {
       environment: { NODE_ENV: "test", CLAUDE_CONFIG_DIR: importFixtures.claudeHome },
+      // It does the importing, so it needs the stand-in CLI too.
+      config: { agents: { providers: { claude: { command: [process.execPath] } } } },
     });
     const local = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "import-local-check" });
     const remote = await connectDaemonClient<DaemonClient>({
