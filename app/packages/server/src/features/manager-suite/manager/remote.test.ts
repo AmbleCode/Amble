@@ -1690,6 +1690,56 @@ test("reserved old negative remote read abstains before restoration without chan
   }
 });
 
+test("a recorded remote rejection is not qualified again or reopened by a later reconcile", async () => {
+  const f = await fixture();
+  const prepared = await prepareRemoteReviewer(f);
+  let qualifications = 0;
+  f.source.ports.execution!.remote!.qualifyReview = async (input, snapshot) => {
+    qualifications++;
+    return {
+      attemptId: snapshot.reviewerWitness!.queueTaskId,
+      resultRevision: input.task.resultRevision,
+      status: "needs_rework",
+      reviewer: snapshot.reviewer!.placement,
+      turnId: snapshot.reviewerWitness!.turnId,
+      itemId: snapshot.reviewerWitness!.assistant.itemId,
+      evidenceDigest: managerDigest(snapshot.reviewerWitness),
+      outputDigests: input.task.deliverables.map((output) => output.digest),
+      summary: "Controller metadata fixture rejection",
+    };
+  };
+  try {
+    const taskId = await f.create([{ id: "a1", hostId: "A", deps: [] }], null, "B");
+    f.source.queue.start();
+    await vi.waitFor(() => expect(f.runs).toHaveLength(1));
+    f.runs[0].finish();
+    await vi.waitFor(() =>
+      expect(f.target.store.execution.list().some((record) => record.role === "reviewer")).toBe(
+        true,
+      ),
+    );
+    f.target.queue.start();
+    await vi.waitFor(() => expect(f.runs).toHaveLength(2));
+    f.runs[1].finish();
+    await f.target.service.settled();
+    await vi.waitFor(() =>
+      expect(f.source.store.getTask(taskId, "owner")?.task.review?.status).toBe("needs_rework"),
+    );
+    await f.source.service.settled();
+    // A repair reads this task and then claims it; its revision must not move in between.
+    const rejected = f.source.store.getTask(taskId, "owner")!;
+    const qualified = qualifications;
+    f.changed(taskId);
+    await f.source.service.settled();
+    expect(f.source.store.getTask(taskId, "owner")).toEqual(rejected);
+    expect(qualifications).toBe(qualified);
+    expect(f.runs).toHaveLength(2);
+  } finally {
+    prepared.reader.close();
+    await prepared.reader.settled();
+  }
+});
+
 test("reserved old negative refresh rereads actual reviewer observations after held output expiry without tuple drift", async () => {
   const f = await fixture();
   const prepared = await prepareRemoteReviewer(f);
@@ -3046,13 +3096,35 @@ test.each(["cancel", "revoke", "stale-result"] as const)(
         progressTask(f.source.store, current, "actual-result-generation-changed", {
           resultRevision: current.task.resultRevision + 1,
         });
+      // A native event can queue another reconcile behind the held read on any run. Queue it
+      // here so the outcome does not depend on whether one happened to arrive.
+      (
+        f.source.service as unknown as {
+          execution: { schedule(taskId: string, proposalRevision: number): void };
+        }
+      ).execution.schedule(taskId, current.task.proposal.revision);
       release.resolve();
       await f.source.service.settled();
+      // A changed result has no review of its own yet, so it gets a fresh one. A cancelled or
+      // revoked task starts nothing.
+      const runs = change === "stale-result" ? 3 : 2;
+      await vi.waitFor(() => expect(f.runs).toHaveLength(runs));
+      expect(
+        f.source.store.remote
+          .list(taskId)
+          .filter((record) => record.role === "reviewer")
+          .map((record) => record.resultRevision)
+          .sort(),
+      ).toEqual(
+        change === "stale-result"
+          ? [current.task.resultRevision, current.task.resultRevision + 1]
+          : [current.task.resultRevision],
+      );
       expect(qualify).not.toHaveBeenCalled();
       expect(f.source.store.getTask(taskId, "owner")!.task.state).toBe(
         change === "cancel" ? "cancelled" : "needs_input",
       );
-      expect(f.runs).toHaveLength(2);
+      expect(f.runs).toHaveLength(runs);
     } finally {
       release.resolve();
       prepared.reader.close();

@@ -3530,9 +3530,14 @@ export class ManagerExecutionController {
     await this.checkCost(stored.task, authority);
     if (!tasks.every((task) => terminal.has(task.phase))) {
       if (tasks.some((task) => task.phase === "running") && stored.task.state === "queued")
-        progressTask(this.store, stored, managerDigest([batch.id, "working"]), {
-          state: "working",
-        });
+        progressTask(
+          this.store,
+          stored,
+          managerDigest([batch.id, stored.task.revision, "working"]),
+          {
+            state: "working",
+          },
+        );
       return;
     }
     if (
@@ -3603,9 +3608,14 @@ export class ManagerExecutionController {
       !snapshot.steps.some((step) => step.terminal?.terminal.kind === "failed")
     ) {
       if (snapshot.steps.some((step) => step.state === "working") && stored.task.state === "queued")
-        progressTask(this.store, stored, managerDigest([stored.task.id, "working"]), {
-          state: "working",
-        });
+        progressTask(
+          this.store,
+          stored,
+          managerDigest([stored.task.id, stored.task.revision, "working"]),
+          {
+            state: "working",
+          },
+        );
       return;
     }
     const outputs = await this.ports.delegated!.inspectResult(
@@ -3697,9 +3707,14 @@ export class ManagerExecutionController {
     );
     if (receipts.some((receipt) => !receipt)) {
       if (stored.task.state === "queued")
-        progressTask(this.store, stored, managerDigest([stored.task.id, "remote-working"]), {
-          state: "waiting_remote",
-        });
+        progressTask(
+          this.store,
+          stored,
+          managerDigest([stored.task.id, stored.task.revision, "remote-working"]),
+          {
+            state: "waiting_remote",
+          },
+        );
       return;
     }
     const authority = await this.sourceAuthority(stored);
@@ -3760,19 +3775,12 @@ export class ManagerExecutionController {
     const current = this.store.remote.get(remoteReview.id)!;
     if (!current.snapshot?.reviewerWitness || !current.snapshot.reviewer || !current.objective)
       return;
-    const witness = current.snapshot.reviewerWitness;
-    if (
-      witness.queueTaskId !== current.requestId ||
-      witness.objectiveDigest !== textDigest(current.objective) ||
-      managerDigest(witness.conversation) !==
-        managerDigest(current.snapshot.reviewer.conversation) ||
-      producers.some((producer) => sameNative(producer, current.snapshot!.reviewer!))
-    )
-      throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+    this.assertRemoteReviewerWitness(current, producers);
     if (this.hasReservedNegativeProgress(stored.task, current.id)) {
       await this.deferReservedNegativeProgress(stored.task, current.id, authority);
       return;
     }
+    if (this.rejectionRecorded(stored, current.requestId)) return;
     const observed = this.observeCompletedRemoteReview(current, stored, authority);
     const qualify = current.executionReviewDispatch
       ? this.ports.remote!.qualifyExecutionReview
@@ -3790,6 +3798,35 @@ export class ManagerExecutionController {
     )
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     await this.completeReviewed(observed.task, review, current.id, producers, authority);
+  }
+
+  /** The finished reviewer turn must be this request's own, from a conversation no producer used. */
+  private assertRemoteReviewerWitness(
+    record: ManagerRemoteRecord,
+    producers: ManagerPlacementInspection[],
+  ): void {
+    const reviewer = record.snapshot!.reviewer!;
+    const witness = record.snapshot!.reviewerWitness!;
+    if (
+      witness.queueTaskId !== record.requestId ||
+      witness.objectiveDigest !== textDigest(record.objective!) ||
+      managerDigest(witness.conversation) !== managerDigest(reviewer.conversation) ||
+      producers.some((producer) => sameNative(producer, reviewer))
+    )
+      throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+  }
+
+  /**
+   * A recorded rejection stands until the work is repaired. Qualifying it again would reopen
+   * the task and move its revision while a repair is being admitted.
+   */
+  private rejectionRecorded(stored: StoredManagerTask, attemptId: string): boolean {
+    const task = requireTask(this.store, stored.task.id, stored.principalKey).task;
+    return (
+      task.review?.status === "needs_rework" &&
+      task.review.attemptId === attemptId &&
+      task.review.resultRevision === task.resultRevision
+    );
   }
 
   /** Disconnect progress is not a new work envelope; restore review only after exact current native completion. */
