@@ -43,7 +43,7 @@ test("chooses a metadata model and can return to automatic selection", async ({
 
   // The section explains itself through the header's info tooltip, not a paragraph.
   await expect(page.getByTestId("metadata-generation-settings-info")).toHaveAccessibleName(
-    "About Metadata Generation",
+    "About Metadata generation",
   );
   await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
     "aria-selected",
