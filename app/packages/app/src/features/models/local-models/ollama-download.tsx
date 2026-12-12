@@ -15,11 +15,22 @@ interface Props {
   client: LocalModelsClient;
   onScan: () => void;
   showSetup?: boolean;
+  /** Reports whether Ollama is answering, so a host sheet can make this the primary path. */
+  onRunningChange?: (running: boolean) => void;
+  /** Drops the card chrome when the surrounding path already frames this. */
+  flat?: boolean;
 }
 
 /** Ollama is installed by the user. The host only asks that local service to pull
  * a reviewed model and verifies the complete registry digest afterward. */
-export function OllamaDownload({ serverId, client, onScan, showSetup = false }: Props) {
+export function OllamaDownload({
+  serverId,
+  client,
+  onScan,
+  showSetup = false,
+  onRunningChange,
+  flat = false,
+}: Props) {
   const compact = useIsCompactFormFactor();
   const supported = useHostFeature(serverId, "localModelManaged");
   const [snapshot, setSnapshot] = useState<ManagedLocalModelResult | null>(null);
@@ -49,7 +60,12 @@ export function OllamaDownload({ serverId, client, onScan, showSetup = false }: 
     return () => clearInterval(timer);
   }, [active, refresh]);
 
-  if (!supported || !request) return showSetup ? <SetupCard runner="ollama" /> : null;
+  const running = snapshot?.ollama === "running" && !!snapshot.models[0];
+  useEffect(() => {
+    onRunningChange?.(running);
+  }, [running, onRunningChange]);
+
+  if (!supported || !request) return showSetup ? <SetupCard runner="ollama" flat={flat} /> : null;
   const model = snapshot?.models[0];
   const completed = snapshot?.installed === true || snapshot?.job?.phase === "verified";
   const modelBytes = model ? (model.downloadBytes / 1024 ** 3).toFixed(2) : null;
@@ -80,6 +96,7 @@ export function OllamaDownload({ serverId, client, onScan, showSetup = false }: 
   return (
     <SetupCard
       runner="ollama"
+      flat={flat}
       status={snapshot?.ollama === "unavailable" ? "Not running" : undefined}
     >
       <View style={styles.section} testID="ollama-download">

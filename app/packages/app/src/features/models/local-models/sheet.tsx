@@ -1,13 +1,13 @@
 import { Fragment, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AppState, Text, View } from "react-native";
-import { BookOpen, Link, Monitor, Search, RefreshCw } from "lucide-react-native";
+import { BookOpen, Monitor, Search, RefreshCw } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { LocalModelEntry, LocalModelProvider } from "@getpaseo/protocol/local-model-catalog";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { mutedIconColorMapping } from "@/components/ui/icon-color";
-import { settingsStyles } from "@/styles/settings";
 import { ICON_SIZE } from "@/styles/theme";
 import {
   DropdownMenu,
@@ -21,9 +21,13 @@ import { useFormPreferences } from "@/hooks/use-form-preferences";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { ProviderSetupSheet } from "@/features/providers/provider-setup";
 import { ModelDiscoverySection } from "@/features/models/model-discovery";
-import { ModelRecommendationSection } from "@/features/models/model-recommendation";
+import {
+  ModelRecommendationSection,
+  type RecommendationKind,
+} from "@/features/models/model-recommendation";
 import { OllamaDownload } from "./ollama-download";
 import { SetupCard } from "./setup-card";
+import { ModelPath, ModelPathLink } from "./sheet-paths";
 import { isWeb } from "@/constants/platform";
 import {
   createLocalModelsModel,
@@ -64,6 +68,7 @@ const capabilityNames = {
   reasoning: "Reasoning",
   structuredOutput: "Structured output",
 };
+type ModelPathId = "apps" | "network" | "lmstudio";
 const MonitorIcon = withUnistyles(Monitor, mutedIconColorMapping);
 const SearchIcon = withUnistyles(Search, mutedIconColorMapping);
 
@@ -175,7 +180,11 @@ function LocalModelsBody({
   onReadSetup,
   serverId,
 }: SheetProps & { client: LocalModelsClient; onSetup?: () => void }) {
+  const { t } = useTranslation();
   const model = useLocalModelsModel(client);
+  const [recommendation, setRecommendation] = useState<RecommendationKind>("none");
+  const [ollamaRunning, setOllamaRunning] = useState(false);
+  const [openPath, setOpenPath] = useState<ModelPathId | null>(null);
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const busy = state.phase === "loading" || state.phase === "idle";
   const networkDiscoverySupported =
@@ -238,30 +247,74 @@ function LocalModelsBody({
     !!ready ||
     state.discovered.length > 0 ||
     (state.mode === "saved" && state.models.length > 0);
+  // With nothing found yet the sheet leads with one path that fits this computer: Ollama when it
+  // is already answering, otherwise the recommended model, otherwise choosing a model app.
+  const guided = showSetup && !busy;
+  const appsPrimary =
+    guided && (ollamaRunning || (recommendation !== "local" && recommendation !== "remote"));
+  const lmStudioSeparate = appsPrimary && ollamaRunning;
+  const toggle = (path: ModelPathId) => setOpenPath((current) => (current === path ? null : path));
+  const recommendationSection = (
+    <ModelRecommendationSection
+      key="recommendation"
+      serverId={serverId}
+      client={client}
+      onOpenProviders={onSetup}
+      onKindChange={setRecommendation}
+      compact
+    />
+  );
+  let appsTitle = "Choose a model app";
+  let appsHint = "Ollama or LM Studio";
+  if (appsPrimary) {
+    appsTitle = ollamaRunning ? "Ollama is running" : "Set up a model app";
+    appsHint = ollamaRunning
+      ? "Add a reviewed model to this computer."
+      : "Install an app that runs AI models on this computer.";
+  }
+  // Every state renders the same keyed blocks, so a running download keeps its progress.
+  const appsPath =
+    guided || managedModelSupported ? (
+      <ModelPath
+        key="apps"
+        testID="local-model-path-apps"
+        plain={!guided}
+        primary={appsPrimary}
+        expanded={openPath === "apps"}
+        onToggle={() => toggle("apps")}
+        title={appsTitle}
+        hint={appsHint}
+      >
+        <View style={styles.setupCards}>
+          <OllamaDownload
+            serverId={serverId}
+            client={client}
+            onScan={() => void model.discover()}
+            onRunningChange={setOllamaRunning}
+            showSetup={guided}
+            flat={guided}
+          />
+          {guided && !lmStudioSeparate ? <SetupCard key="lmstudio" runner="lmstudio" flat /> : null}
+        </View>
+      </ModelPath>
+    ) : null;
+  const lmStudioPath = lmStudioSeparate ? (
+    <ModelPath
+      key="lmstudio"
+      testID="local-model-path-lmstudio"
+      title="Use LM Studio instead"
+      hint="Download it, then start its local server"
+      expanded={openPath === "lmstudio"}
+      onToggle={() => toggle("lmstudio")}
+    >
+      <SetupCard runner="lmstudio" flat />
+    </ModelPath>
+  ) : null;
   const setupBlock = (
     <Fragment key="setup">
-      <ModelRecommendationSection serverId={serverId} client={client} onOpenProviders={onSetup} />
-      {managedModelSupported || (showSetup && !busy) ? (
-        <View style={styles.section}>
-          {showSetup && !busy ? (
-            <View style={styles.sectionLabel}>
-              <Text style={styles.heading}>Set up a model app</Text>
-              <Text style={styles.muted}>
-                Use an application that runs AI models on your computer.
-              </Text>
-            </View>
-          ) : null}
-          <View style={styles.setupCards}>
-            <OllamaDownload
-              serverId={serverId}
-              client={client}
-              onScan={() => void model.discover()}
-              showSetup={showSetup && !busy}
-            />
-            {showSetup && !busy ? <SetupCard runner="lmstudio" /> : null}
-          </View>
-        </View>
-      ) : null}
+      {appsPrimary
+        ? [appsPath, recommendationSection, lmStudioPath]
+        : [recommendationSection, appsPath]}
     </Fragment>
   );
   const modelsBlock = (
@@ -352,16 +405,34 @@ function LocalModelsBody({
                 </View>
               ) : null}
               {state.mode === "discover" ? (
-                <View style={[settingsStyles.card, styles.connections]}>
-                  <ModelDiscoverySection
-                    serverId={serverId}
-                    client={client}
-                    onChoose={(connection) => void model.discover(connection)}
-                    onScan={() => model.discover()}
+                <View style={styles.paths} testID="local-models-other-ways">
+                  {networkDiscoverySupported ? (
+                    <ModelPath
+                      title={t("modelDiscovery.title")}
+                      hint="Look for model servers you already run"
+                      testID="local-model-path-network"
+                      expanded={openPath === "network"}
+                      onToggle={() => toggle("network")}
+                    >
+                      <ModelDiscoverySection
+                        bare
+                        serverId={serverId}
+                        client={client}
+                        onChoose={(connection) => void model.discover(connection)}
+                        onScan={() => model.discover()}
+                      />
+                    </ModelPath>
+                  ) : null}
+                  <ModelPathLink
+                    title="Connect manually"
+                    hint="Have a server address?"
+                    disabled={busy}
+                    onPress={() => model.manual()}
+                    testID="local-model-path-manual"
                   />
                   {!networkDiscoverySupported ? (
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       leftIcon={RefreshCw}
                       disabled={busy}
                       onPress={() => void model.discover()}
@@ -369,17 +440,6 @@ function LocalModelsBody({
                       Scan Again
                     </Button>
                   ) : null}
-                  <View style={styles.manualRow}>
-                    <Text style={styles.name}>Have a server address?</Text>
-                    <Button
-                      variant="outline"
-                      leftIcon={Link}
-                      disabled={busy}
-                      onPress={() => model.manual()}
-                    >
-                      Connect manually
-                    </Button>
-                  </View>
                 </View>
               ) : (
                 <Button variant="ghost" disabled={busy} onPress={() => void model.discover()}>
@@ -403,7 +463,7 @@ function LocalModelsBody({
       onClose={onClose}
       header={{
         title: state.mode === "saved" ? "Local Models" : "Add Local Model",
-        subtitle: <Text style={styles.muted}>On the connected computer or its network</Text>,
+        subtitle: <Text style={styles.muted}>Find or set up a model for this computer.</Text>,
         leading: <MonitorIcon size={ICON_SIZE.lg} />,
       }}
       desktopMaxWidth={720}
@@ -433,14 +493,14 @@ function LocalModelsBody({
           </Text>
         </View>
       ) : null}
-      {showSetup && !busy && !state.diagnostic ? (
-        <View style={[settingsStyles.card, styles.emptyState]}>
+      {guided && !state.diagnostic ? (
+        <View style={styles.emptyState} testID="local-models-empty">
           <SearchIcon size={ICON_SIZE.lg} />
           <View style={styles.emptyText}>
-            <Text style={styles.heading}>No local models found</Text>
-            <Text style={styles.muted}>
-              We couldn&apos;t find a local model server running on the connected computer.
+            <Text accessibilityRole="header" style={styles.heading}>
+              No local models found
             </Text>
+            <Text style={styles.muted}>No model server is running on the connected computer.</Text>
           </View>
         </View>
       ) : null}
@@ -705,27 +765,10 @@ function ModelDetails({
 const styles = StyleSheet.create((theme) => ({
   content: { gap: theme.spacing[4], paddingBottom: theme.spacing[4] },
   section: { gap: theme.spacing[3] },
-  sectionLabel: { gap: theme.spacing[1] },
   setupCards: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
-  emptyState: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[4],
-    padding: theme.spacing[4],
-    backgroundColor: theme.colors.surface2,
-  },
-  emptyText: { flex: 1, minWidth: 0, gap: theme.spacing[2] },
-  connections: { padding: theme.spacing[4], gap: theme.spacing[4] },
-  manualRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    paddingTop: theme.spacing[4],
-    borderTopWidth: theme.borderWidth[1],
-    borderTopColor: theme.colors.border,
-  },
+  emptyState: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  emptyText: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
+  paths: { gap: theme.spacing[2] },
   heading: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,

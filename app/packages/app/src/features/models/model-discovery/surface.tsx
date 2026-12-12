@@ -30,6 +30,8 @@ export interface ModelDiscoverySectionProps {
   onChoose: (connection: LocalModelConnection) => void | Promise<void>;
   /** Refreshes the connected computer's local catalog alongside the explicit network scan. */
   onScan?: () => void | Promise<unknown>;
+  /** The host sheet already titles and describes this search, so only the controls show. */
+  bare?: boolean;
 }
 
 /** Bounded, opt-in LAN search composed inside the existing Local Models sheet. */
@@ -38,6 +40,7 @@ export function ModelDiscoverySection({
   client,
   onChoose,
   onScan,
+  bare = false,
 }: ModelDiscoverySectionProps) {
   const { t } = useTranslation();
   const supported = useHostFeature(serverId, "modelServerDiscovery");
@@ -97,14 +100,18 @@ export function ModelDiscoverySection({
   else if (state.phase === "idle") scanLabel = "modelDiscovery.search";
   return (
     <View style={styles.section} testID="model-discovery-section">
-      <View style={styles.headingRow}>
-        <NetworkIcon size={ICON_SIZE.lg} />
-        <Text style={styles.heading}>{t("modelDiscovery.title")}</Text>
-      </View>
-      <Text style={styles.body}>{t("modelDiscovery.description")}</Text>
+      {bare ? null : (
+        <>
+          <View style={styles.headingRow}>
+            <NetworkIcon size={ICON_SIZE.lg} />
+            <Text style={styles.heading}>{t("modelDiscovery.title")}</Text>
+          </View>
+          <Text style={styles.body}>{t("modelDiscovery.description")}</Text>
+        </>
+      )}
       <Button
         style={styles.scan}
-        variant="default"
+        variant={bare ? "outline" : "default"}
         leftIcon={Search}
         disabled={scanning}
         onPress={scan}
