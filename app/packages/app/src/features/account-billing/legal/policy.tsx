@@ -15,7 +15,13 @@ export function PrivacyPolicyLink() {
   const { t } = useTranslation();
   const open = useCallback(() => void openExternalUrl(PRIVACY_POLICY_URL), []);
   return (
-    <Button variant="ghost" accessibilityRole="link" testID="open-privacy-policy" onPress={open}>
+    <Button
+      variant="ghost"
+      size="sm"
+      accessibilityRole="link"
+      testID="open-privacy-policy"
+      onPress={open}
+    >
       {t("phoneAudit.legal.privacy")}
     </Button>
   );
