@@ -26,6 +26,7 @@ import {
 } from "@/provider-selection/provider-selection";
 import { findThinkingOptionReplacement } from "@/provider-selection/resolve-agent-form";
 import { useDraftStore, type DraftInput } from "@/stores/draft-store";
+import { attachmentsNotSent } from "@/composer/draft/accepted-submission";
 import { useShallow } from "zustand/shallow";
 import type { ComposerTextSource } from "@/composer/text-source";
 import { isWeb } from "@/constants/platform";
@@ -81,6 +82,30 @@ export interface AgentInputDraft {
   composerState: DraftComposerState | null;
 }
 
+/**
+ * Takes an accepted message out of the draft it was sent from. Words typed since are kept, as are
+ * attachments added since.
+ */
+function consumeSubmittedDraft(
+  draftKey: string,
+  sent: { text: string; attachments: UserComposerAttachment[]; currentText?: string },
+): void {
+  const store = useDraftStore.getState();
+  store.flushDraftText(draftKey);
+  const draft = store.getDraftInput(draftKey);
+  if (!draft) return;
+  const unchanged = (sent.currentText ?? draft.text) === sent.text;
+  const attachments = attachmentsNotSent(draft.attachments, sent.attachments);
+  // Also tells a composer showing this draft to redraw it.
+  if (unchanged) store.replaceDraftText({ draftKey, text: "" });
+  if (unchanged && attachments.length === 0) {
+    store.clearDraftInput({ draftKey, lifecycle: "sent" });
+    store.clearDraftMetadata({ draftKey });
+  } else if (attachments.length !== draft.attachments.length) {
+    store.updateDraftInput({ draftKey, update: (current) => ({ ...current, attachments }) });
+  }
+}
+
 export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDraft {
   const composerOptions = input.composer ?? null;
   const workingDir = composerOptions?.lockedWorkingDir?.trim() || "";
@@ -120,6 +145,8 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
           )
             listener();
         }),
+      // Bound to this draft, so a send accepted after the composer moved on still empties it.
+      consumeSubmitted: (sent) => consumeSubmittedDraft(draftKey, sent),
     }),
     [draftKey],
   );
