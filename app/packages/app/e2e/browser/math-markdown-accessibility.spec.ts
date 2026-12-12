@@ -319,7 +319,7 @@ async function proveDisplayEndReachable(formula: Locator) {
       end: host.scrollLeft,
       max: host.scrollWidth - host.clientWidth,
       endVisible: svgBounds.right <= hostBounds.right + 2 && svgBounds.right > hostBounds.left,
-      ownerWidth: host.closest('[data-paseo-markdown-tag="p"]')?.clientWidth ?? host.clientWidth,
+      ownerWidth: host.closest("p")?.clientWidth ?? host.clientWidth,
     };
   });
   expect(metrics.scrollWidth).toBeGreaterThan(metrics.width);
@@ -372,7 +372,7 @@ for (const scenario of [
           return getComputedStyle(node!.parentElement!).fontSize;
         });
         expect(font).toBe("21px");
-        const inlineParagraph = messages.filter({ hasText: "Long inline:" });
+        const inlineParagraph = messages.locator("p").filter({ hasText: "Long inline:" });
         const bounds = await inlineParagraph.evaluate((element) => ({
           width: element.clientWidth,
           content: element.scrollWidth,

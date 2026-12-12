@@ -7,7 +7,9 @@ import {
   useMemo,
   useState,
   type ComponentProps,
+  type CSSProperties,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import type {
   CodeBlockRendererProps,
@@ -28,6 +30,13 @@ import { MermaidFence } from "./fence/mermaid";
 import { isRecognizedLink, markdownLinkSource } from "./source";
 import { PENDING_MARKDOWN_LINK } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
+import {
+  MarkdownMathContext,
+  MATH_FENCE_LANGUAGE,
+  MATH_LINK_SCHEME,
+  MathFormula,
+  type MarkdownMath,
+} from "./math";
 import { WebBlockquote } from "./quote-block.web";
 
 const ThemedCodeBlock = withUnistyles(HighlightedCodeBlock);
@@ -39,8 +48,41 @@ const codeStyle = (theme: Theme) => ({
   },
   textStyle: { backgroundColor: theme.colors.surface2, padding: 12, borderRadius: 8 },
 });
+/** The formula a placeholder stands for, or nothing for an ordinary link or code block. */
+function placeholderFormula(math: MarkdownMath, index: string) {
+  return /^\d+$/.test(index) ? math.formulas[Number(index)] : undefined;
+}
+
+// A formula on its own lines has no paragraph around it to take its size and colour from.
+const mathBlockStyle = (compact: boolean, muted: boolean) => (theme: Theme) => ({
+  textStyle: {
+    fontSize: compact ? theme.fontSize.base : theme.fontSize.content,
+    color: muted ? theme.colors.foregroundMuted : theme.colors.foreground,
+  },
+});
+// Not named `style`: the theming wrapper keeps that prop for itself and will not map it.
+const ThemedMathBlock = withUnistyles(function MathBlockText({
+  textStyle,
+  children,
+}: {
+  textStyle?: CSSProperties;
+  children: ReactNode;
+}) {
+  return <div style={textStyle}>{children}</div>;
+});
+
 function WebCodeBlock({ code, language }: CodeBlockRendererProps) {
+  const math = useContext(MarkdownMathContext);
   if (language?.toLowerCase() === "mermaid") return <MermaidFence code={code} />;
+  const formula =
+    language === MATH_FENCE_LANGUAGE ? placeholderFormula(math, code.trim()) : undefined;
+  if (formula) {
+    return (
+      <ThemedMathBlock uniProps={mathBlockStyle(math.compact, math.muted)}>
+        <MathFormula {...formula} block />
+      </ThemedMathBlock>
+    );
+  }
   return <ThemedCodeBlock code={code} language={language} uniProps={codeStyle} />;
 }
 
@@ -60,6 +102,11 @@ function PendingWebLink({
 
 function WebLink(props: LinkRendererProps) {
   const streaming = useContext(MarkdownStreamingContext);
+  const math = useContext(MarkdownMathContext);
+  const formula = props.link.url.startsWith(MATH_LINK_SCHEME)
+    ? placeholderFormula(math, props.link.url.slice(MATH_LINK_SCHEME.length))
+    : undefined;
+  if (formula) return <MathFormula {...formula} block={false} />;
   if (streaming && props.link.url === PENDING_MARKDOWN_LINK) {
     return <PendingWebLink anchorProps={props.anchorProps}>{props.children}</PendingWebLink>;
   }
