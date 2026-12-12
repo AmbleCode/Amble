@@ -39,8 +39,8 @@ interface UsageReportsFixtureOptions {
    */
   agentReportIds?: Array<string | null>;
   /**
-   * Advertise `features.usageAgentScope`. False simulates a host that ignores `agentId`
-   * on `usage.list_reports`, so the client resolves the report id itself.
+   * Advertise `features.usageAgentScope`. False simulates a released computer, which scopes
+   * `usage.list_reports` by `agentId` without saying so.
    */
   usageAgentScope?: boolean;
   resets?: {

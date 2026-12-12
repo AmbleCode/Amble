@@ -429,7 +429,9 @@ for (const width of [1280, 390]) {
   });
 }
 
-test("an older host without agent scope still resolves the agent's account", async ({ page }) => {
+test("a computer that does not advertise agent scope still shows the agent's account", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(() => {
@@ -438,6 +440,7 @@ test("an older host without agent scope still resolves the agent's account", asy
       JSON.stringify({ theme: "dark", usage: { displayAs: "remaining", pins: [] } }),
     );
   });
+  // Released computers answer for the agent's account without advertising that they do.
   const usage = await installUsageReportsFixture(page, {
     usageAgentScope: false,
     agentReportIds: ["codex:active-key"],
@@ -461,11 +464,10 @@ test("an older host without agent scope still resolves the agent's account", asy
     await expect(pill).toHaveText("12%");
     await openUsageDetails(page);
     await expect(page.getByTestId("usage-report-codex:active-key").getByText(/^58%/)).toBeVisible();
-    // Without the gate the client resolves the id itself, then reads exactly that report.
-    expect(usage.agentRequests().every((request) => request.agentId === session.agentId)).toBe(
-      true,
-    );
-    expect(usage.listRequests().some((request) => request.agentId === session.agentId)).toBe(false);
+    await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
+    // The app asks by agent id; it does not resolve a report id first.
+    expect(usage.listRequests().some((request) => request.agentId === session.agentId)).toBe(true);
+    expect(usage.listRequests().some((request) => request.reportIds !== undefined)).toBe(false);
   } finally {
     await session.cleanup();
   }
