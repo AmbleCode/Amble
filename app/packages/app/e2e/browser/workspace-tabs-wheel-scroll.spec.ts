@@ -43,7 +43,8 @@ test("pans overflowing workspace tabs and reveals the active tab as it changes",
   });
 
   await test.step("reveal a new tab in a narrower desktop window", async () => {
-    await page.setViewportSize({ width: 860, height: 800 });
+    // Narrower still, but with room for the tab strip beside the bar and sidebar.
+    await page.setViewportSize({ width: 900, height: 800 });
     await createWorkspaceTabs(page, 1);
     await expectSelectedWorkspaceTabInView(page, { index: 16, count: 17, label: "New tab" });
   });
