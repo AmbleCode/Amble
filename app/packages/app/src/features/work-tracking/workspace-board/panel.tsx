@@ -10,7 +10,6 @@ import {
 } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { AdaptiveTextInput } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -804,7 +803,8 @@ function LaneRenameEditor({
   );
   return (
     <View style={styles.inlineEditor}>
-      <AdaptiveTextInput
+      <FormTextInput
+        size="sm"
         accessibilityLabel={`${title} name`}
         initialValue={value}
         resetKey={`${column.id}:rename`}
@@ -939,7 +939,8 @@ function BoardAddStatus({
   return (
     <View style={styles.addColumn}>
       <Text style={styles.heading}>Add status</Text>
-      <AdaptiveTextInput
+      <FormTextInput
+        size="sm"
         ref={input}
         accessibilityLabel="New status name"
         initialValue={draft}
@@ -1273,7 +1274,8 @@ function CardNote({
   }
   return (
     <View style={styles.inlineEditor}>
-      <AdaptiveTextInput
+      <FormTextInput
+        size="sm"
         accessibilityLabel={`Progress note for ${label}`}
         initialValue={draft}
         resetKey={workspaceId}

@@ -25,8 +25,8 @@ vi.mock("expo-router", () => ({
   useRouter: () => ({ canGoBack: () => true, back: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/components/ui/button", () => ({
-  Button: ({ children }: PropsWithChildren) => <button type="button">{children}</button>,
+vi.mock("@/components/headers/back-header", () => ({
+  BackHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
 vi.mock("react-native", () => ({
   View: ({ children }: PropsWithChildren) => <div>{children}</div>,

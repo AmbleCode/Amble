@@ -229,7 +229,6 @@ a5fa4bd70a6e5c27ee09accc0c560c44449a9346aadff2e0766083da9c3399a1  app/packages/a
 94fb013b479d856d8f356f085c4adfce250b024cc9c058dcac3f340cb4f2ee7a  app/packages/app/e2e/browser/settings-i18n.spec.ts
 648bd13290c2729c9805bbee29f8b1a504928ff19b6a2e635fed82724372ebbd  app/packages/app/e2e/browser/settings-toggle-tab-regression.spec.ts
 9783e293146b42be8dc6db8cb8a5339b08332c1385671eb49a5388b49f4d7655  app/packages/app/e2e/browser/sidebar-context-menu.spec.ts
-7a32727f210183283877aef43c196241aa29a09ad19b054ae00e7b48bd3e61f4  app/packages/app/e2e/browser/sidebar-footer-overflow.spec.ts
 e065dd7306b3e00ffe3d3fec5411d5ce09616bd28e9626ba699951fb59e32104  app/packages/app/e2e/browser/sidebar-host-filter-multi.spec.ts
 590719f8c3267109131444aae1776d1634124061beacfe8994f1ec626dd53a21  app/packages/app/e2e/browser/sidebar-mobile-menu-sheets.spec.ts
 98cba2872d0ce084a39b020671e945076ba6fa8f2ccf5592c914d28a809be861  app/packages/app/e2e/browser/sidebar-model-b.spec.ts
@@ -1482,8 +1481,6 @@ cb452590f2f0b79f19faef8735c24cb7d6d48d412d88557478e54cc4015593a8  app/packages/a
 d6ca36861dd5dbc970fa3c7340a15fb70dc3cbc507a2c8b7183cb30cfb7f3f7e  app/packages/app/src/composer/input/labels.test.ts
 03376595bc6bed2b1c312eedd7375bfe8d54dc3557e403f8c6e9a193aa9f710c  app/packages/app/src/composer/input/labels.ts
 f31e3eb3e78f47910e23f34defbda897338dea75ab28b5f4c55a579b5669bfd2  app/packages/app/src/composer/input/presentation.tsx
-2ac09a4b35cfae8f74f547603e84bcafbe6545698fd3d86d1164812d043c6411  app/packages/app/src/composer/input/state.test.ts
-e8ad9a321a026d87971b5ea70c4b47565e81c00c419bcd0cf720653e2f486b66  app/packages/app/src/composer/input/state.ts
 75393ee0e04818c9b2965c44f8c4c3ccaca867a6ec8f4d39cd175893c77948af  app/packages/app/src/composer/input/text-input.web.browser.test.tsx
 e3793a3256442f71593c7f73d578e78aa643d6e829a48c40b7a50770dc3986d5  app/packages/app/src/composer/input/toolbar-rails.test.ts
 7c43c689ee1c81d50da8b38687f4ceb3b01361cc157d22d143f8cb444063a889  app/packages/app/src/composer/input/toolbar-rails.ts
@@ -1911,7 +1908,6 @@ da01eaac31fb5cd6e93c4c65923e18eedcde2f6de7f8c75526f2f771e2589dc5  app/packages/a
 ee92a829ce55bf3b52adedaa3b1deb894f4c774ae7e7ffcf27a43586b95e106d  app/packages/app/src/hosts/add-host/internal/pair-scan-model.test.ts
 1a5e7c2bda11b10132c532278f64a4fccd15cd8df8f77e23111ab78d7a26d171  app/packages/app/src/hosts/add-host/internal/pair-scan-model.ts
 d4150ef3093c0debea36bffa686706c0bb0d5cc8686de6bf44b4ec312375afe6  app/packages/app/src/hosts/connection-display.test.ts
-7e5a5e985c57bfb8b44f6b410994082cf42e7788cef17400029a01b00291fb8a  app/packages/app/src/hosts/host-badge.tsx
 636a648bac200d1286ce5906f45ac07924f7f88365479d6f567c6bc91888f149  app/packages/app/src/hosts/host-confirmation-sheet.tsx
 292254f967780c4f9138948f9c2d7ed12549d6d6eed704cbc2797ed43495a4bb  app/packages/app/src/hosts/host-icon.tsx
 70afe06573f82939fe4893d8ac78fd7c6d73ab9e89b8a948cdcc395e49d034fc  app/packages/app/src/hosts/host-status-icon.browser.test.tsx

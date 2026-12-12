@@ -110,6 +110,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
 - `packages/app/e2e/browser/settings-navigation.spec.ts`
+- `packages/app/e2e/browser/sidebar-footer-overflow.spec.ts`
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
@@ -420,6 +421,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/index.tsx`
 - `packages/app/src/composer/input-mode.ts`
 - `packages/app/src/composer/input/input.tsx`
+- `packages/app/src/composer/input/state.test.ts`
+- `packages/app/src/composer/input/state.ts`
 - `packages/app/src/composer/pill-styles.ts`
 - `packages/app/src/composer/submit.test.ts`
 - `packages/app/src/composer/submit.ts`
@@ -610,6 +613,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/appearance.test.ts`
 - `packages/app/src/hosts/appearance.ts`
 - `packages/app/src/hosts/connection-display.ts`
+- `packages/app/src/hosts/host-badge.tsx`
 - `packages/app/src/hosts/host-chooser.tsx`
 - `packages/app/src/hosts/host-icon-glyph.tsx`
 - `packages/app/src/i18n/i18next.ts`

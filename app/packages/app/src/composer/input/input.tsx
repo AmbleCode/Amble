@@ -125,6 +125,7 @@ import {
   runAlternateSendAction,
   runDefaultSendAction,
   runMessageInputKeyboardAction,
+  isFocusHintAllowed,
   stopRealtimeVoice,
 } from "./state";
 
@@ -2251,7 +2252,13 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             fullscreen={isFullscreen}
             compact={isCompact}
             onRenderedLinesChange={setRenderedLines}
-            focusHintVisible={!isFullscreen && isWeb && !isInputFocused && !hasLiveText}
+            focusHintVisible={isFocusHintAllowed({
+              isWeb,
+              isCompact,
+              isFullscreen,
+              isInputFocused,
+              hasLiveText,
+            })}
             focusInputKeys={focusInputKeys}
             focusHintLabel={t("composer.input.focusHint", {
               shortcut: focusInputKeys ? formatShortcut(focusInputKeys[0], getShortcutOs()) : "",

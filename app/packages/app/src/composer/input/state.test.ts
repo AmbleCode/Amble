@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 import {
   applyDictationTranscript,
@@ -13,6 +14,7 @@ import {
   runAlternateSendAction,
   runDefaultSendAction,
   runMessageInputKeyboardAction,
+  isFocusHintAllowed,
   stopRealtimeVoice,
 } from "./state";
 
@@ -619,5 +621,20 @@ describe("fullscreen glyph rail", () => {
     const inkInset =
       (geometry.controlSize - geometry.glyphIconSize) / 2 + (geometry.glyphIconSize * 2) / 24;
     expect(offset + inkInset).toBeCloseTo(0);
+  });
+});
+
+describe("isFocusHintAllowed", () => {
+  const idle = {
+    isWeb: true,
+    isCompact: false,
+    isFullscreen: false,
+    isInputFocused: false,
+    hasLiveText: false,
+  };
+  it("shows the shortcut on wide web only", () => {
+    expect(isFocusHintAllowed(idle)).toBe(true);
+    expect(isFocusHintAllowed({ ...idle, isCompact: true })).toBe(false);
+    expect(isFocusHintAllowed({ ...idle, isWeb: false })).toBe(false);
   });
 });
