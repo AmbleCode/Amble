@@ -322,7 +322,10 @@ test("a limited device is never listed here under a name that reads as Full Acce
     { id: "tablet", label: "Tablet", permissions: [], toggles: ["terminal"] },
     { id: "mine", label: "Phone", permissions: [] },
   ] as never);
-  const result = await limited.service.execute({ action: "state", input: {} }, limited.assertAuthorized);
+  const result = await limited.service.execute(
+    { action: "state", input: {} },
+    limited.assertAuthorized,
+  );
   expect(result).toMatchObject({
     value: { principals: [{ label: "Tablet (limited)" }, { label: "Phone" }] },
   });
