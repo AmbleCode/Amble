@@ -2574,6 +2574,13 @@ function ComposerContentImpl({
     },
     [client, focusInput, isConnected, t, uploadSelectedFiles],
   );
+  // A pasted file goes the same way as a dropped one.
+  const handlePasteFiles = useCallback(
+    (files: File[]) => {
+      void handleGenericFilesDropped(files.map((file) => ({ kind: "web-file" as const, file })));
+    },
+    [handleGenericFilesDropped],
+  );
 
   const handleRemoveAttachment = useCallback(
     (index: number) => {
@@ -3292,8 +3299,8 @@ function ComposerContentImpl({
         handleSendQueuedNow,
         handleOpenAttachment,
         handleMoveQueuedMessage,
-        editLabel: t("composer.attachments.editQueuedMessage"),
-        sendNowLabel: t("composer.attachments.sendQueuedMessageNow"),
+        editLabel: t("workspaceChrome.composer.attachments.editQueuedMessage"),
+        sendNowLabel: t("workspaceChrome.composer.attachments.sendQueuedMessageNow"),
         openImageLabel: t("composer.attachments.openImage"),
       }),
     [
@@ -3514,6 +3521,7 @@ function ComposerContentImpl({
                   attachmentMenuItems={attachmentMenuItems}
                   onAttachButtonRef={handleAttachButtonRef}
                   onAddImages={addImages}
+                  onPasteFiles={handlePasteFiles}
                   onPasteImages={handleNativePasteImages}
                   client={client}
                   isReadyForDictation={isDictationReady}
