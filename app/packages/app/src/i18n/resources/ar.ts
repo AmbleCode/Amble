@@ -448,6 +448,10 @@ export const ar: TranslationResources = {
       insertAndSend: "أدخل النسخ وأرسل",
       failed: "فشل الإملاء:{{error}}",
       failedRetry: "فشل الإملاء. اضغط على إعادة المحاولة.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "تعذر إرسال ردك. حاول مرة أخرى.",
