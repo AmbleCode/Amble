@@ -26,7 +26,7 @@ vi.mock("@/stores/session-store", () => ({
     select({
       sessions: {
         host: {
-          serverInfo: { features: { usageSources: fixture.supported } },
+          serverInfo: { features: { usageSources: fixture.supported, usageAgentScope: true } },
           agents: new Map([["agent", { usageScopeKey: fixture.scopeKey }]]),
         },
       },

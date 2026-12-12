@@ -6,12 +6,10 @@ import { useFetchQuery } from "@/data/query";
 import { useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { createResetController } from "./reset-model";
-import { requireUsageClient, refreshAfterUsageReset } from "./queries";
+import { requireUsageClient, refreshAfterUsageReset, usageResetQueryKey } from "./queries";
 
 type Controller = ReturnType<typeof createResetController>;
 const controllers = new WeakMap<QueryClient, Map<string, Controller>>();
-const keyFor = (serverId: string, reportId: string) =>
-  ["usage", "resets", serverId, reportId] as const;
 
 function getController(queryClient: QueryClient, serverId: string, reportId: string) {
   let cache = controllers.get(queryClient);
@@ -42,10 +40,15 @@ function getController(queryClient: QueryClient, serverId: string, reportId: str
       refresh: async () => {
         const results = await Promise.allSettled([
           refreshAfterUsageReset(queryClient, serverId, reportId),
-          queryClient.cancelQueries({ queryKey: keyFor(serverId, reportId) }).then(async () => {
-            const result = await requireUsageClient(serverId).readUsageReset({ reportId });
-            return queryClient.setQueryData(keyFor(serverId, reportId), result.availability);
-          }),
+          queryClient
+            .cancelQueries({ queryKey: usageResetQueryKey(serverId, reportId) })
+            .then(async () => {
+              const result = await requireUsageClient(serverId).readUsageReset({ reportId });
+              return queryClient.setQueryData(
+                usageResetQueryKey(serverId, reportId),
+                result.availability,
+              );
+            }),
         ]);
         if (results.some((result) => result.status === "rejected"))
           throw new Error("Usage refresh failed");
@@ -78,7 +81,7 @@ export function useUsageReset(serverId: string, reportId: string) {
   const hosts = useHosts();
   const enabled = connected && supported && canManage;
   const query = useFetchQuery({
-    queryKey: keyFor(serverId, reportId),
+    queryKey: usageResetQueryKey(serverId, reportId),
     queryFn: async () =>
       (await requireUsageClient(serverId).readUsageReset({ reportId })).availability,
     enabled,
