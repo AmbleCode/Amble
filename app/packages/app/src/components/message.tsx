@@ -17,6 +17,7 @@ import {
   AttachmentLabel,
   AttachmentThumbnail,
 } from "@/components/attachment-pill";
+import { AppearanceText } from "@/appearance/text";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import {
   isRewindableMessage,
@@ -520,9 +521,13 @@ export const UserMessage = memo(function UserMessage({
               </View>
             ) : null}
             {hasText ? (
-              <Text selectable style={userMessageStylesheet.text} dataSet={MESSAGE_TEXT_DATASET}>
+              <AppearanceText
+                selectable
+                style={userMessageStylesheet.text}
+                dataSet={MESSAGE_TEXT_DATASET}
+              >
                 {taskPrompt.text}
-              </Text>
+              </AppearanceText>
             ) : null}
           </MessagePreview>
         </View>
