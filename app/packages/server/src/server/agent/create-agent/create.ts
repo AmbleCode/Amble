@@ -103,6 +103,8 @@ export interface CreateAgentFromSessionInput {
   assertAdmissionCurrent?: () => Promise<void>;
   /** Host-only: workflow-created agents run unattended; never taken from a client request. */
   unattended?: boolean;
+  /** Host-only: a person with Publish authority wrote the first message. */
+  personRequest?: boolean;
   /**
    * Host-only late configuration (e.g. a worktree built for this creation). The returned config
    * is used for provider resolution; a created workspace id replaces the requested workspace.
@@ -656,6 +658,7 @@ function buildSessionInitialRunOptions(
       ? { routingEntryBlocked: input.routingEntryBlocked }
       : {}),
     ...(input.taskMode ? { taskMode: input.taskMode } : {}),
+    ...(input.personRequest ? { personRequest: true } : {}),
     ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}),
     ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
     ...(clientMessageId ? { clientMessageId } : {}),

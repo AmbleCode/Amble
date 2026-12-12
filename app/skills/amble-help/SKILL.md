@@ -18,6 +18,13 @@ workflow. They do not need to name the integration. Product help is still useful
 for setup and blockers; a missing direct agent tool does not mean the UI feature
 is absent. Use actual available tools or give the precise Amble UI next step.
 
+## Setting up Publish
+
+When someone wants help setting up Publish or fastlane, check `get_publish_setup` and
+`inspect_publish`, explain what is missing one step at a time, and use
+`change_publish_setup` only for changes they asked for or agreed to. They add keys and
+passwords themselves in Publish.
+
 ## Use current documentation
 
 Start with [Amble documentation](https://lyrestudio.net/docs/index.html). Follow

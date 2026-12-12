@@ -72,6 +72,10 @@ import {
   type AgentPublishToolPort,
 } from "../../../features/store-publishing/agent-publish/index.js";
 import {
+  registerPublishSetupToolsInScope,
+  type PublishSetupToolPort,
+} from "../../../features/store-publishing/publish-setup/index.js";
+import {
   registerNativeBuildStatusTool,
   type NativeBuildStatusToolPort,
 } from "../../../features/native-builds/native-build-tools/index.js";
@@ -383,6 +387,7 @@ export interface PaseoToolHostDependencies {
   /** Private sign-in prompt for browser tasks; needs the same browser tools. */
   siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
   agentPublish?: AgentPublishToolPort;
+  publishSetup?: PublishSetupToolPort;
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
   nativeBuildStatus?: NativeBuildStatusToolPort;
@@ -2117,6 +2122,15 @@ function createToolCatalog(
       voiceOnly: options.voiceOnly,
     },
     options.agentPublish,
+    registerTool,
+  );
+  registerPublishSetupToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: Boolean(callerAgentId) || scope === "agent",
+      voiceOnly: options.voiceOnly,
+    },
+    options.publishSetup,
     registerTool,
   );
   registerSkillAuthoringToolsInScope(

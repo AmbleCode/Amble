@@ -1584,6 +1584,7 @@ export class AgentManager {
   private readonly warmedProviders = new Set<AgentProvider>();
   private readonly providerDefinitions = new Map<AgentProvider, ProviderEnabledFlag>();
   private readonly agents = new Map<string, LiveManagedAgent>();
+  private readonly localWorkflowOrigins = new WeakMap<LiveManagedAgent, string>();
   private readonly timeline: AgentTimeline;
   private readonly providerSubagents: ProviderSubagentStore;
   /**
@@ -2667,6 +2668,17 @@ export class AgentManager {
     });
   }
 
+  /** Whether the running turn answers a person's own message (see AgentRunOptions.personRequest). */
+  isPersonRequestTurn(agentId: string): boolean {
+    const pending = this.runs.getPendingRun(agentId);
+    return pending?.personRequest === true && !pending.settled;
+  }
+
+  /** Opaque identity of the running turn; only for same-turn comparisons. */
+  getTurnMarker(agentId: string): object | null {
+    return this.runs.getPendingRun(agentId) ?? null;
+  }
+
   /** Inert snapshot for trusted runtime cleanup; never resumes or fabricates a run. */
   getBotRunIdentity(agentId: string): { runToken: string; turnId: string | null } | null {
     const run = this.runs.getRun(agentId);
@@ -3023,6 +3035,19 @@ export class AgentManager {
   usageSession(id: string) {
     const agent = this.agents.get(id);
     return agent?.session?.usageSession?.() ?? null;
+  }
+
+  /** Record a host-verified local creator while the newly created agent is live. */
+  recordLocalWorkflowOrigin(agentId: string, principalId: string): void {
+    const agent = this.agents.get(agentId);
+    if (agent && !agent.internal && !agent.owner && !this.localWorkflowOrigins.has(agent)) {
+      this.localWorkflowOrigins.set(agent, principalId);
+    }
+  }
+
+  getLocalWorkflowOrigin(agentId: string): string | undefined {
+    const agent = this.agents.get(agentId);
+    return agent && this.localWorkflowOrigins.get(agent);
   }
 
   getAgent(id: string): ManagedAgent | null {
@@ -7634,6 +7659,7 @@ export class AgentManager {
       ? [options.notificationSource]
       : [];
     pendingRun.suppressRoutineCompletion = options?.suppressRoutineCompletion === true;
+    pendingRun.personRequest = options?.personRequest === true;
     pendingRun.deferSystemNotifications = options?.deferSystemNotifications === true;
     return pendingRun;
   }
@@ -7997,6 +8023,8 @@ export class AgentManager {
         if (hasPromptImages(prompt)) this.assertImageSteerCurrent(agent, expectedTurnId);
         options?.assertCanRun?.();
         prompt = validated;
+        const running = this.runs.getPendingRun(agentId);
+        if (running && options?.personRequest !== true) running.personRequest = false;
         const deliver = async (providerOptions: AgentRunOptions | undefined) => {
           await this.admitSteerDelivery(agent, expectedTurnId, options);
           tracker.delivering = true;
