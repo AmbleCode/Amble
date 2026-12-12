@@ -49,7 +49,7 @@ const iso = (time: number) => new Date(time).toISOString();
 
 export class HandledByAmble extends Error {
   constructor(method: string) {
-    super(`CODESIGN_HANDLED_BY_AMBLE: ${method}`);
+    super(`Amble handles this, so it is not available here (${method}).`);
     this.name = "HandledByAmble";
   }
 }

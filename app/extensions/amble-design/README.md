@@ -422,15 +422,15 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
   already uses, or a new `data-notes` attribute, checks that the result reads back exactly, and otherwise
   fails with `LYRE_DESIGN_NOTES_UNSAFE`.
 
-## Preview: Open CoDesign interface (unreleased)
+## Preview: the new Design interface (unreleased)
 
-Off by default, desktop and web only, and absent unless built locally. It shows Open CoDesign's own
-screens over Amble's design operations, with an Amble agent conversation in place of its chat. The
-studio described above stays the default.
+Off by default, desktop and web only, and absent unless built locally. It shows screens from Open
+CoDesign (MIT) in Amble's look over Amble's design operations, with an Amble agent conversation in
+place of its chat. The studio described above stays the default.
 
 ```
 cd tools/codesign-ui && npm install --ignore-scripts
 cd ../.. && node tools/codesign-ui/build.mjs --upstream <Open CoDesign v0.4.0 checkout> --esbuild <esbuild main.js>
 ```
 
-Then install this folder as an add-on, open Design and choose **Preview: Open CoDesign interface**.
+Then install this folder as an add-on, open Design and choose **Preview the new Design interface**.

@@ -13,4 +13,6 @@ export const PermissionDialog = () => null;
 export const ReportEventDialog = () => null;
 export const ModelSwitcher = () => null;
 export const LanguageToggle = () => null;
+// Light and dark follow Amble's theme.
+export const ThemeToggle = () => null;
 export const useUpdateWiring = () => {};

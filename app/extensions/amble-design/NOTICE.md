@@ -333,10 +333,11 @@ file changed in the range falls in the declined application, package, plugin, te
 areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
 for each area.
 
-## Preview of the Open CoDesign interface (local builds only)
+## Preview of the new interface, from Open CoDesign (local builds only)
 
-`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts Open CoDesign's own
-interface (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors). Its source is not in this
-repository and no release contains it. `tools/codesign-ui/build.mjs` builds it from a separate
-checkout into `client/codesign/generated/`, and writes the licence texts of everything bundled there
-(MIT, ISC, Apache-2.0 and OFL-1.1 fonts) to `THIRD-PARTY-NOTICES.txt` beside it.
+`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts the interface of
+Open CoDesign (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors) in Amble's colours, type
+and control shapes. Upstream's name and logo are not shown. Its source is not in this repository and
+no release contains it. `tools/codesign-ui/build.mjs` builds it from a separate checkout into
+`client/codesign/generated/`, and writes the licence texts of everything bundled there (MIT, ISC and
+Apache-2.0) to `THIRD-PARTY-NOTICES.txt` beside it.

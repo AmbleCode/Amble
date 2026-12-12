@@ -1,7 +1,8 @@
 /**
- * The opt-in preview of Open CoDesign's own interface, mounted inside the native tab. Web and
+ * The opt-in preview of Open CoDesign's interface in Amble's look, mounted inside the native tab. Web and
  * desktop only; today's studio stays the default until this one has been reviewed.
  */
+import type { PluginTheme } from "@amble/plugin";
 import { usePaseo, useRpc } from "@amble/plugin/client";
 import {
   createElement,
@@ -12,10 +13,9 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { t } from "../i18n";
-import { Button } from "../ui/controls";
-import { SPACE } from "../ui/tokens";
+import { CONTROL, FONT, RADIUS, SPACE } from "../ui/tokens";
 import {
   createDesignArtifact,
   deleteDesignArtifact,
@@ -40,6 +40,7 @@ import {
 import { designTemplate } from "../../shared/templates";
 import { availableExportFormats } from "../export/registry";
 import { createSeam } from "./seam";
+import { ambleVariables, isDarkTheme } from "./theme";
 import type { AgentBridge, ChatEntry, DesignRpc } from "./types";
 
 const POLL_MS = 2000;
@@ -84,6 +85,7 @@ function bundleFactory(): (() => CodesignBundle) | null {
  */
 export function PreviewSwitch(props: {
   eligible: boolean;
+  theme: PluginTheme;
   projectId: string;
   workspaceId: string;
   workspaceName: string;
@@ -98,13 +100,48 @@ export function PreviewSwitch(props: {
   };
   return (
     <>
-      <View style={{ alignItems: "flex-end", padding: SPACE.xs }}>
-        <Button label={t(on ? "screen.preview.off" : "screen.preview.on")} onPress={toggle} />
-      </View>
+      <SwitchRow
+        theme={target.theme}
+        label={t(on ? "screen.preview.off" : "screen.preview.on")}
+        onPress={toggle}
+      />
       {on ? <CodesignPreview {...target} /> : children}
     </>
   );
 }
+/** Sits above the studio, outside its UI context, so it styles itself from the theme. */
+function SwitchRow(props: { theme: PluginTheme; label: string; onPress(): void }) {
+  const { theme, label, onPress } = props;
+  const styles = useMemo(
+    () =>
+      ({
+        row: { alignItems: "flex-end", padding: SPACE.xs, backgroundColor: theme.colors.surface0 },
+        button: {
+          minHeight: CONTROL.sm,
+          justifyContent: "center",
+          paddingHorizontal: SPACE.md,
+          borderRadius: RADIUS.pill,
+          borderWidth: 1,
+          borderColor: theme.colors.border,
+        },
+        text: { color: theme.colors.foreground, fontSize: FONT.label },
+      }) as const,
+    [theme],
+  );
+  return (
+    <View style={styles.row}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        onPress={onPress}
+        style={styles.button}
+      >
+        <Text style={styles.text}>{label}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const TIMELINE_LIMIT = 200;
 
 function useDesignRpc(): DesignRpc {
@@ -247,8 +284,13 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
   );
 }
 
-function CodesignPreview(props: { projectId: string; workspaceId: string; workspaceName: string }) {
-  const { projectId, workspaceId, workspaceName } = props;
+function CodesignPreview(props: {
+  theme: PluginTheme;
+  projectId: string;
+  workspaceId: string;
+  workspaceName: string;
+}) {
+  const { theme, projectId, workspaceId, workspaceName } = props;
   const rpc = useDesignRpc();
   const agents = useAgentBridge(workspaceId);
   const exportDesignFile = useExport(projectId, workspaceId, rpc);
@@ -290,8 +332,15 @@ function CodesignPreview(props: { projectId: string; workspaceId: string; worksp
   return createElement(
     "div",
     {
-      className: "codesign-root",
-      style: { position: "relative", flex: 1, minHeight: 0, height: "100%", overflow: "hidden" },
+      className: isDarkTheme(theme) ? "codesign-root dark" : "codesign-root",
+      style: {
+        ...ambleVariables(theme),
+        position: "relative",
+        flex: 1,
+        minHeight: 0,
+        height: "100%",
+        overflow: "hidden",
+      },
     },
     createElement("style", null, loaded.styles),
     createElement(loaded.App),
