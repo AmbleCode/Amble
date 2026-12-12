@@ -458,6 +458,9 @@ function TreeRowItem({
         style={pressableStyle}
         onHoverIn={showNameHover}
         onHoverOut={hideNameHover}
+        accessibilityRole="button"
+        // The name alone, so the status badge beside it does not rename the file.
+        accessibilityLabel={entry.name}
         accessibilityState={accessibilityState}
         aria-selected={isSelected}
         testID={testID}
@@ -1045,10 +1048,12 @@ export function FileExplorerPane({
     enabled: false,
   });
 
+  const refreshFileGit = fileGit.refresh;
   const handleRefresh = useCallback(() => {
+    refreshFileGit();
     void refetchExplorer();
     void refreshFilterResults();
-  }, [refetchExplorer, refreshFilterResults]);
+  }, [refreshFileGit, refetchExplorer, refreshFilterResults]);
 
   const sortLabels = useMemo(
     () => ({
