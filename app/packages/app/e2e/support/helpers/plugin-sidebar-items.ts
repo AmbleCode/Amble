@@ -251,8 +251,13 @@ export function visibleTestId(page: Page, testID: string): Locator {
   return page.locator(`[data-testid="${testID}"]:visible`).first();
 }
 
+/** The sidebar's own row; a wide window's rail repeats the entry as a plain icon. */
 export function headerRow(page: Page, pluginId: string, itemId: string): Locator {
-  return visibleTestId(page, `plugin-sidebar-${pluginId}-${itemId}`);
+  return page
+    .locator(
+      `[data-testid="plugin-sidebar-${pluginId}-${itemId}"]:not([data-testid="quick-access-upper"] *):visible`,
+    )
+    .first();
 }
 
 export function footerItem(page: Page, pluginId: string, itemId: string): Locator {
