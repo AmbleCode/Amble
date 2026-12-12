@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Browser compatibility tests run a real daemon in a separate Node runtime.
 //
 // argv: <daemonVersion> [port] [paseoHomeRoot]
@@ -15,6 +16,8 @@ if (!Number.isInteger(listenPort) || listenPort < 0) {
 
 const daemon = await createTestPaseoDaemon({
   daemonVersion,
+  // Plugin requirements are checked against the foundation line, which this host also poses as.
+  foundationVersion: daemonVersion,
   ...(listenPort > 0 ? { listenPort } : {}),
   ...(paseoHomeRoot
     ? {
