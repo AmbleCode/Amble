@@ -11,13 +11,13 @@ import { openExternalUrl } from "@/utils/open-external-url";
 export const PRIVACY_POLICY_URL = "https://www.amblecode.com/privacy.html";
 
 /** A quiet link that opens the policy in the platform's external opener. */
-export function PrivacyPolicyLink() {
+export function PrivacyPolicyLink({ size }: { size?: "sm" }) {
   const { t } = useTranslation();
   const open = useCallback(() => void openExternalUrl(PRIVACY_POLICY_URL), []);
   return (
     <Button
       variant="ghost"
-      size="sm"
+      size={size}
       accessibilityRole="link"
       testID="open-privacy-policy"
       onPress={open}

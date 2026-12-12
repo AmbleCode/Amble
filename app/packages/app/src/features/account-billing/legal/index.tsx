@@ -61,7 +61,7 @@ export function LegalSection() {
         <Text style={styles.separator} accessible={false} importantForAccessibility="no">
           ·
         </Text>
-        <PrivacyPolicyLink />
+        <PrivacyPolicyLink size="sm" />
       </View>
       <AdaptiveModalSheet
         visible={visible}
