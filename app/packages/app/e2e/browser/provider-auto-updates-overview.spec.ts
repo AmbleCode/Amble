@@ -45,9 +45,4 @@ test("shows automatic provider updates in the computer Overview", async ({ page 
     path: path.resolve("output/provider-auto-updates/overview-compact.png"),
     animations: "disabled",
   });
-  await page.getByTestId("network-advanced-details").scrollIntoViewIfNeeded();
-  await page.screenshot({
-    path: path.resolve("output/provider-auto-updates/overview-network-compact.png"),
-    animations: "disabled",
-  });
 });
