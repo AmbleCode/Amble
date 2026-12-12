@@ -12,6 +12,7 @@ import {
 import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
 import { WorkspaceScreen } from "./workspace-screen";
+import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
 import type { WorkspacePairSide } from "./workspace-pair-store";
 import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
 import { getIsElectronRuntime } from "@/constants/layout";
@@ -105,6 +106,7 @@ export function WorkspacePairDeckEntry({
             </Pressable>
             {/* Keep a drag target even when a long title fills a minimum-width pane. */}
             <View style={styles.paneDragSpace} testID="workspace-pair-drag-space" />
+            {side === "secondary" ? <WorkspaceCloseBesideButton onPress={onCloseBeside} /> : null}
           </ThemedWindowChromeSafeArea>
         ) : null}
         <WindowChromeRegion corners={paired ? "none" : "both"}>
@@ -118,7 +120,6 @@ export function WorkspacePairDeckEntry({
               isRouteVisible={visible}
               isRouteFocused={focused}
               recoveryRequested={focused && recoveryRequested}
-              onCloseBeside={visible && paired && side === "secondary" ? onCloseBeside : undefined}
             />
           </RetainedPanel>
         </WindowChromeRegion>

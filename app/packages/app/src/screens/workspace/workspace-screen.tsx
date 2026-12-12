@@ -167,8 +167,6 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { useArchiveAgent } from "@/hooks/use-archive-agent";
 import { toErrorMessage } from "@/utils/error-messages";
 import { confirmSharedChatClose } from "@/features/conversations/workspace-share/close/index";
-import { WorkspaceCloseBesideButton } from "./workspace-close-beside-button";
-import { WorkspaceCloseBesideProvider } from "./workspace-close-beside-context";
 import { closeFinishedAgentTabs, selectFinishedAgentTabs } from "@/workspace-tabs/finished-agents";
 import { useWorkspaceArchiveUndoRunning } from "@/workspace/archive-undo";
 import { useStableEvent } from "@/hooks/use-stable-event";
@@ -348,7 +346,6 @@ interface WorkspaceScreenProps {
   /** The route asked for a workspace recovery review. */
   recoveryRequested?: boolean;
   /** Closes the second pane of a pair deck; absent when this pane is not a second pane. */
-  onCloseBeside?: () => void;
   /** Rendered under the experimental Manager view, which owns the page header. */
   managerPresentation?: boolean;
 }
@@ -501,7 +498,6 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   isRouteFocused,
   isRouteVisible,
   recoveryRequested,
-  onCloseBeside,
   managerPresentation,
 }: WorkspaceScreenProps) {
   // Every reader of the panel registry renders inside the workspace screen, so it registers the
@@ -517,17 +513,14 @@ export const WorkspaceScreen = memo(function WorkspaceScreen({
   }, [serverId, workspaceId]);
   const focused = isRouteFocused ?? navigationFocused;
   return (
-    <WorkspaceCloseBesideProvider value={onCloseBeside ?? null}>
-      <WorkspaceScreenContent
-        serverId={serverId}
-        workspaceId={workspaceId}
-        isRouteFocused={focused}
-        isRouteVisible={isRouteVisible ?? focused}
-        recoveryRequested={recoveryRequested ?? false}
-        onCloseBeside={onCloseBeside}
-        managerPresentation={managerPresentation}
-      />
-    </WorkspaceCloseBesideProvider>
+    <WorkspaceScreenContent
+      serverId={serverId}
+      workspaceId={workspaceId}
+      isRouteFocused={focused}
+      isRouteVisible={isRouteVisible ?? focused}
+      recoveryRequested={recoveryRequested ?? false}
+      managerPresentation={managerPresentation}
+    />
   );
 });
 
@@ -1189,7 +1182,6 @@ function WorkspaceScreenContent({
   isRouteFocused,
   isRouteVisible,
   recoveryRequested,
-  onCloseBeside,
   managerPresentation,
 }: WorkspaceScreenContentProps) {
   const { t } = useTranslation();
@@ -3873,10 +3865,6 @@ function WorkspaceScreenContent({
         paneId: focusedPaneTabState.pane?.id,
       }),
   });
-  const closeBesideAction = useMemo(
-    () => (onCloseBeside ? <WorkspaceCloseBesideButton onPress={onCloseBeside} /> : null),
-    [onCloseBeside],
-  );
   const explorerControls = useWorkspaceExplorerControls({
     hasWorkspace: !!workspaceDirectory,
     compact: isMobile,
@@ -3926,11 +3914,9 @@ function WorkspaceScreenContent({
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
-        {closeBesideAction}
       </View>
     ),
     [
-      closeBesideAction,
       workspaceDescriptor,
       normalizedServerId,
       normalizedWorkspaceId,
@@ -4137,7 +4123,6 @@ function WorkspaceScreenContent({
           isRouteFocused={isRouteFocused}
           isCompact={isMobile}
           previewControl={compactPreviewControl}
-          trailingAction={closeBesideAction}
           tabSwitcher={tabSwitcher}
           inDesktopTitlebar={explorerControls.inDesktopTitlebar}
           explorerAction={explorerControls.compactAction}
@@ -4191,7 +4176,6 @@ function WorkspaceScreenContent({
       handleCreateTerminalWithProfile,
       handleOpenSetupTab,
       compactPreviewControl,
-      closeBesideAction,
       isMobile,
       isRouteFocused,
       isWorkspaceHeaderLoading,
