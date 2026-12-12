@@ -25,7 +25,8 @@ async function openMetadataGenerationSettings(page: Page) {
 async function pickMetadataModel(page: Page, label: string) {
   const dialog = page.getByRole("dialog");
   if ((await dialog.count()) > 0) {
-    await dialog.getByText(label, { exact: true }).click();
+    // A provider is named twice, in the list and as the open pane's title: the list comes first.
+    await dialog.getByText(label, { exact: true }).first().click();
     return;
   }
   await page.getByText(label, { exact: true }).last().click();
