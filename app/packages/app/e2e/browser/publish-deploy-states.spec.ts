@@ -270,6 +270,8 @@ test.describe("Publish settled states (real theme)", () => {
   }) => {
     test.setTimeout(180_000);
     const workspace = await withWorkspace({ prefix: "publish-tools-" });
+    // An upload shows its settings only once the project has what the upload needs.
+    seedAndroidReview(workspace.repoPath);
     await workspace.navigateTo();
     await openPublish(page);
 
