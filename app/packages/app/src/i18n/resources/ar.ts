@@ -3108,6 +3108,11 @@ export const ar: TranslationResources = {
         contentWidthWide: "عريض",
         contentWidthFull: "كامل",
         contentWidthCustom: "عرض مخصص · {{width}} بكسل",
+        pillsPosition: "موضع الشارات",
+        pillsPositionHint:
+          "مكان عرض المهام والوكلاء الفرعيين والتغييرات: فوق حقل الرسالة أو أعلى المحادثة",
+        pillsPositionBottom: "فوق حقل الرسالة",
+        pillsPositionTop: "أعلى المحادثة",
       },
       syntax: {
         title: "بناء الجملة",

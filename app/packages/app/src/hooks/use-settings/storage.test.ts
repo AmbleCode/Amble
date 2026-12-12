@@ -1279,6 +1279,25 @@ describe("composer indicator mode", () => {
   });
 });
 
+describe("composer pills position", () => {
+  it("renders the pills at the bottom until the user moves them to the top", async () => {
+    const deps = makeDeps();
+    const queryClient = new QueryClient();
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
+    await saveAppSettings({ queryClient, deps, updates: { composerPillsPosition: "top" } });
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("top");
+  });
+
+  it("falls back to the bottom for an unknown stored position", async () => {
+    const deps = makeDeps({
+      storage: createInMemoryKeyValueStorage({
+        [APP_SETTINGS_KEY]: JSON.stringify({ composerPillsPosition: "left" }),
+      }),
+    });
+    expect((await loadAppSettingsFromStorage(deps)).composerPillsPosition).toBe("bottom");
+  });
+});
+
 describe("notification preferences storage", () => {
   it("defaults notifications to DEFAULT_NOTIFICATION_PREFERENCES when storage is empty", async () => {
     const deps = makeDeps();

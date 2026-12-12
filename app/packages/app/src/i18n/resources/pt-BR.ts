@@ -3120,6 +3120,11 @@ export const ptBR: TranslationResources = {
         contentWidthWide: "Largo",
         contentWidthFull: "Total",
         contentWidthCustom: "Largura personalizada · {{width}} px",
+        pillsPosition: "Posição das pílulas",
+        pillsPositionHint:
+          "Onde ficam tarefas, subagentes e alterações: acima do campo de mensagem ou no topo do chat",
+        pillsPositionBottom: "Acima do campo",
+        pillsPositionTop: "Topo do chat",
       },
       syntax: {
         title: "Sintaxe",

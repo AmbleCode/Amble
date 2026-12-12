@@ -21,7 +21,7 @@ import {
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
-import { useSettings } from "@/hooks/use-settings";
+import { useSettings, type ComposerPillsPosition } from "@/hooks/use-settings";
 import { PluginComposerPillItems, PluginComposerPills } from "@/plugins";
 import { useSessionStore } from "@/stores/session-store";
 import {
@@ -54,11 +54,13 @@ export const AgentTracks = memo(function AgentTracks({
   workspaceId,
   agentId,
   parentAgentId,
+  placement,
 }: {
   serverId: string;
   workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
+  placement: ComposerPillsPosition;
 }): ReactElement {
   const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
   // Children this chat started on connected computers join the list; offline computers are hidden.
@@ -167,7 +169,7 @@ export const AgentTracks = memo(function AgentTracks({
   }, [isCompact, openInSidePane, workspaceKey]);
 
   return (
-    <ComposerTrackBar queue={pinnedPills} trackViewportRef={trackViewportRef}>
+    <ComposerTrackBar queue={pinnedPills} trackViewportRef={trackViewportRef} placement={placement}>
       <ComputerControlPill serverId={serverId} agentId={agentId} />
       {backgroundWorkCount > 0 ? (
         <AutoRestartNotice model={backgroundModel} serverId={serverId} />

@@ -3100,6 +3100,11 @@ export const ja: TranslationResources = {
         contentWidthWide: "ワイド",
         contentWidthFull: "全幅",
         contentWidthCustom: "カスタム幅 · {{width}} px",
+        pillsPosition: "ピルの位置",
+        pillsPositionHint:
+          "タスク、サブエージェント、変更の表示位置：入力欄の上、またはチャットの上部",
+        pillsPositionBottom: "入力欄の上",
+        pillsPositionTop: "チャットの上部",
       },
       syntax: {
         title: "構文ハイライト",

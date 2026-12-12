@@ -3142,6 +3142,11 @@ export const fr: TranslationResources = {
         contentWidthWide: "Large",
         contentWidthFull: "Pleine largeur",
         contentWidthCustom: "Largeur personnalisée · {{width}} px",
+        pillsPosition: "Position des pastilles",
+        pillsPositionHint:
+          "Où se placent les tâches, sous-agents et modifications : au-dessus de la zone de saisie ou en haut du chat",
+        pillsPositionBottom: "Au-dessus de la saisie",
+        pillsPositionTop: "En haut du chat",
       },
       syntax: {
         title: "Syntaxe",

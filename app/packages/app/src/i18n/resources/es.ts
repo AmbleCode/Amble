@@ -3139,6 +3139,11 @@ export const es: TranslationResources = {
         contentWidthWide: "Ancho",
         contentWidthFull: "Completo",
         contentWidthCustom: "Ancho personalizado · {{width}} px",
+        pillsPosition: "Posición de las píldoras",
+        pillsPositionHint:
+          "Dónde van las tareas, los subagentes y los cambios: sobre el campo de mensaje o encima del chat",
+        pillsPositionBottom: "Sobre el campo",
+        pillsPositionTop: "Arriba del chat",
       },
       syntax: {
         title: "Sintaxis",

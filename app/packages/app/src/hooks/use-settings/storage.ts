@@ -58,6 +58,8 @@ export type PullRequestOpenLocation = "main" | "side" | "explorer";
 /** What a sidebar workspace row shows in the space to the right of its title. */
 export type SidebarWorkspaceTrailing = "diff" | "timestamp" | "none";
 export type ComposerIndicatorMode = "context-and-usage" | "context" | "usage";
+/** Where the pill rail (tasks, subagents, changes) sits: floating above the composer, or at the top of the chat. */
+export type ComposerPillsPosition = "bottom" | "top";
 /** How much of an agent's work the chat shows between the user's message and the reply. */
 export type ChatDisplay = "full" | "collapseToolCalls" | "collapseTurns";
 
@@ -105,6 +107,8 @@ export interface AppSettings {
   experienceMode: "guided" | "developer" | "manager";
   /** Device-local choice of what the composer ring and percentage track. */
   composerIndicatorMode: ComposerIndicatorMode;
+  /** Device-local choice of whether the pill rail renders above the composer or on top of the chat list. */
+  composerPillsPosition: ComposerPillsPosition;
   theme: ThemePreference;
   /** Which contributed theme `theme: "plugin"` selects. */
   pluginThemeId: string | null;
@@ -201,6 +205,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   syntaxTheme: "one",
   experienceMode: "developer",
   composerIndicatorMode: "context-and-usage",
+  composerPillsPosition: "bottom",
   workspaceTitleSource: "title",
   sidebarWorkspaceTrailing: "timestamp",
   sidebarRowItems: DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -321,6 +326,7 @@ const StoredAppSettingsSchema = z
     composerIndicatorMode: z
       .enum(["context-and-usage", "context", "usage"])
       .catch("context-and-usage"),
+    composerPillsPosition: z.enum(["bottom", "top"]).catch("bottom"),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
     sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,

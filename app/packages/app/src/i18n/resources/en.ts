@@ -3224,6 +3224,11 @@ export const en = {
         contentWidthWide: "Wide",
         contentWidthFull: "Full",
         contentWidthCustom: "Custom width · {{width}} px",
+        pillsPosition: "Pills position",
+        pillsPositionHint:
+          "Where tasks, subagents, and changes sit: above the composer or on top of the chat",
+        pillsPositionBottom: "Above composer",
+        pillsPositionTop: "Top of chat",
       },
       syntax: {
         title: "Syntax",

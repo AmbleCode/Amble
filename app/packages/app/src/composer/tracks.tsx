@@ -35,6 +35,7 @@ import {
 import { STATUS_RING_HALO_INSET } from "@/components/status-ring/geometry";
 import { CHAT_COLUMN_RAIL_DATASET } from "@/chat-rail";
 import { isWeb } from "@/constants/platform";
+import type { ComposerPillsPosition } from "@/hooks/use-settings";
 import { usePanelAwareHorizontalScrollGesture } from "@/mobile-panels/gestures";
 import { getStatusDotColor } from "@/utils/status-dot-color";
 import { STATUS_INDICATOR_FILLED_DOT_SIZE } from "@/utils/status-indicator-geometry";
@@ -81,10 +82,19 @@ interface ComposerTrackBarProps {
   trailingKey?: string;
   onTrailingVisibilityChange?: (visible: boolean) => void;
   trackViewportRef?: RefObject<View | null>;
+  /**
+   * `bottom` floats the rail over the transcript, above the composer. `top` lays it out in flow,
+   * on top of the list, so the host reserves no overlay clearance for it.
+   */
+  placement?: ComposerPillsPosition;
 }
 interface ComposerTrackLayoutProps extends ComposerTrackBarProps {
   themeMeasureKey: string;
   gap: number;
+}
+
+function trackBarDataSet(placement: ComposerPillsPosition) {
+  return { ...CHAT_COLUMN_RAIL_DATASET, composerPillsPlacement: placement };
 }
 
 export function ComposerTrackBar(props: ComposerTrackBarProps): ReactElement {
@@ -99,6 +109,7 @@ function ComposerTrackLayout({
   trailingKey = "",
   onTrailingVisibilityChange,
   trackViewportRef,
+  placement = "bottom",
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
@@ -142,7 +153,11 @@ function ComposerTrackLayout({
     [leading, rail],
   );
   return (
-    <View style={styles.bar} dataSet={CHAT_COLUMN_RAIL_DATASET} pointerEvents="box-none">
+    <View
+      style={placement === "top" ? styles.barTop : styles.bar}
+      dataSet={trackBarDataSet(placement)}
+      pointerEvents="box-none"
+    >
       <View
         ref={trackViewportRef}
         style={[
@@ -150,7 +165,9 @@ function ComposerTrackLayout({
           // The pinned controls are absolutely positioned, so they add no height of their own.
           // With no pills in the rail the viewport would be zero tall and they would hang below
           // the bar, under the composer.
-          (visible || Boolean(queue)) && styles.trailingHeight,
+          // On top of the list the empty rail keeps its height, so pills that come and go every
+          // turn do not move the transcript.
+          (placement === "top" || visible || Boolean(queue)) && styles.trailingHeight,
           queueInset ? { paddingRight: queueInset } : undefined,
         ]}
         pointerEvents="box-none"
@@ -638,6 +655,16 @@ const styles = StyleSheet.create((theme) => {
       alignItems: "center",
       paddingHorizontal: theme.spacing[4],
       paddingBottom: {
+        xs: COMPOSER_PILL_CLEARANCE.compact,
+        md: COMPOSER_PILL_CLEARANCE.wide,
+      },
+    },
+    // On top of the list: part of the layout, so the transcript starts below it.
+    barTop: {
+      alignItems: "center",
+      alignSelf: "stretch",
+      paddingHorizontal: theme.spacing[4],
+      paddingTop: {
         xs: COMPOSER_PILL_CLEARANCE.compact,
         md: COMPOSER_PILL_CLEARANCE.wide,
       },

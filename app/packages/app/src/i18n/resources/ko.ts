@@ -3147,6 +3147,10 @@ export const ko: TranslationResources = {
         contentWidthWide: "넓게",
         contentWidthFull: "전체",
         contentWidthCustom: "사용자 지정 너비 · {{width}} px",
+        pillsPosition: "필 위치",
+        pillsPositionHint: "작업, 하위 에이전트, 변경 사항의 위치: 메시지 입력란 위 또는 채팅 상단",
+        pillsPositionBottom: "입력란 위",
+        pillsPositionTop: "채팅 상단",
       },
       syntax: {
         title: "구문",

@@ -3037,6 +3037,10 @@ export const zhCN: TranslationResources = {
         contentWidthWide: "宽版",
         contentWidthFull: "全宽",
         contentWidthCustom: "自定义宽度 · {{width}} px",
+        pillsPosition: "标签位置",
+        pillsPositionHint: "任务、子智能体和更改显示的位置：消息输入框上方或聊天顶部",
+        pillsPositionBottom: "输入框上方",
+        pillsPositionTop: "聊天顶部",
       },
       syntax: {
         title: "语法",

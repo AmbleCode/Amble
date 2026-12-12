@@ -42,6 +42,7 @@ import {
   useAppSettings,
   type AppSettings,
   type ComposerIndicatorMode,
+  type ComposerPillsPosition,
   type ContentWidthPreset,
 } from "@/hooks/use-settings";
 import { DEFAULT_MONO_FONT_STACK, DEFAULT_UI_FONT_STACK } from "@/styles/theme";
@@ -361,6 +362,35 @@ function ComposerIndicatorRow({
   );
 }
 
+function PillsPositionRow({
+  value,
+  onChange,
+}: {
+  value: ComposerPillsPosition;
+  onChange: (value: ComposerPillsPosition) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.contentWidthRow} testID="settings-appearance-pills-position">
+      <View>
+        <Text style={settingsStyles.rowTitle}>{t("settings.appearance.layout.pillsPosition")}</Text>
+        <Text style={settingsStyles.rowHint}>
+          {t("settings.appearance.layout.pillsPositionHint")}
+        </Text>
+      </View>
+      <SegmentedControl<ComposerPillsPosition>
+        testID="pills-position-options"
+        value={value}
+        onValueChange={onChange}
+        options={[
+          { value: "bottom", label: t("settings.appearance.layout.pillsPositionBottom") },
+          { value: "top", label: t("settings.appearance.layout.pillsPositionTop") },
+        ]}
+      />
+    </View>
+  );
+}
+
 function ContentWidthRow({
   value,
   onChange,
@@ -493,6 +523,12 @@ export function AppearanceSection() {
   const handleComposerIndicatorChange = useCallback(
     (composerIndicatorMode: ComposerIndicatorMode) => {
       void updateSettings({ composerIndicatorMode });
+    },
+    [updateSettings],
+  );
+  const handlePillsPositionChange = useCallback(
+    (composerPillsPosition: ComposerPillsPosition) => {
+      void updateSettings({ composerPillsPosition });
     },
     [updateSettings],
   );
@@ -639,6 +675,10 @@ export function AppearanceSection() {
       <SettingsSection title={t("settings.appearance.layout.title")}>
         <View style={settingsStyles.card}>
           <ContentWidthRow value={settings.contentWidth} onChange={handleContentWidthChange} />
+          <PillsPositionRow
+            value={settings.composerPillsPosition}
+            onChange={handlePillsPositionChange}
+          />
           <AgentTelemetrySetting />
         </View>
       </SettingsSection>

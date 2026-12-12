@@ -3127,6 +3127,11 @@ export const ru: TranslationResources = {
         contentWidthWide: "Широкий",
         contentWidthFull: "На всю ширину",
         contentWidthCustom: "Своя ширина · {{width}} пкс",
+        pillsPosition: "Положение плашек",
+        pillsPositionHint:
+          "Где показывать задачи, субагентов и изменения: над полем ввода или вверху чата",
+        pillsPositionBottom: "Над полем ввода",
+        pillsPositionTop: "Вверху чата",
       },
       syntax: {
         title: "Синтаксис",
