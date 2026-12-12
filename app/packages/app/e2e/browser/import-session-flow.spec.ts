@@ -45,6 +45,9 @@ test.use({
     agents: {
       providers: {
         ...disabledProviders,
+        // The chats are read from the fixture's history, but Claude must be installed to import
+        // them, and the runner has no Claude CLI.
+        claude: { command: [process.execPath] },
         [brokenProvider]: {
           extends: "acp",
           label: "Broken ACP",
