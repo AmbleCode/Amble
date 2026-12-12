@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 852,
+  "total": 821,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -15,9 +15,6 @@
     },
     "extensions/amble-design/client/gallery/gallery.tsx": {
       "eslint(complexity)": 1
-    },
-    "extensions/amble-design/client/gallery/thumbnail-queue.test.ts": {
-      "eslint(max-nested-callbacks)": 1
     },
     "extensions/amble-design/client/gallery/thumbnail.tsx": {
       "eslint(complexity)": 1
@@ -64,9 +61,6 @@
     "extensions/amble-design/shared/line-diff.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/amble-design/shared/pptx.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "extensions/amble-design/shared/tweaks.ts": {
       "eslint(complexity)": 2
     },
@@ -75,7 +69,6 @@
     },
     "extensions/amble-notebooks/client/view.tsx": {
       "eslint(complexity)": 1,
-      "eslint(max-nested-callbacks)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-organization/client/screen.tsx": {
@@ -98,12 +91,6 @@
     },
     "extensions/video-editor/client/export/fast-export.ts": {
       "eslint(complexity)": 1
-    },
-    "extensions/video-editor/client/export/mp4-export.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
-    "extensions/video-editor/client/export/mp4-muxer.test.ts": {
-      "eslint(max-nested-callbacks)": 2
     },
     "extensions/video-editor/client/export/render-export.ts": {
       "eslint(complexity)": 1
@@ -153,46 +140,10 @@
     "extensions/video-editor/client/render/text-layout.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/color-math.ts": {
-      "eslint(complexity)": 1
-    },
     "extensions/video-editor/shared/editor.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/shared/export-options.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/audio.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/master-audio.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/registry.test.ts": {
-      "eslint(max-nested-callbacks)": 3
-    },
-    "extensions/video-editor/shared/features/shapes.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/silence.test.ts": {
-      "eslint(max-nested-callbacks)": 10
-    },
-    "extensions/video-editor/shared/features/stream-e.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "extensions/video-editor/shared/features/svg.ts": {
-      "eslint(complexity)": 2
-    },
-    "extensions/video-editor/shared/features/text-animation.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/text.ts": {
-      "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/tracks.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
-    "extensions/video-editor/shared/features/transition.ts": {
       "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/package.ts": {
