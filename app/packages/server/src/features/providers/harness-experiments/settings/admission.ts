@@ -10,8 +10,6 @@ export function admitHarnessExperiment(
   if (
     options.isRestartRecovery ||
     options.managedGoalContinuation ||
-    options.goalHandoffStart ||
-    options.goalHandoffSummary ||
     options.multitaskWorkerFollowup ||
     options.goalUserRequest === false
   )

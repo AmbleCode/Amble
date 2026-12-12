@@ -22,7 +22,6 @@ import { prepareManagedGoalPrompt, type GoalTurnReport } from "./prompt.js";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { buildTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { GoalReportStream } from "./receipt.js";
-import { randomUUID } from "node:crypto";
 import type { GoalHistoryProof } from "./history.js";
 
 export interface GoalAgent {
@@ -43,7 +42,6 @@ export type GoalAdmission = Pick<
   | "restartPrincipalId"
   | "taskMode"
   | "managedGoalContinuation"
-  | "goalHandoffStart"
   | "assertGoalOriginCurrent"
   | "goalAuthorityForAgent"
 >;
@@ -83,9 +81,6 @@ interface Admission {
   goalId: string;
   options: GoalAdmission;
 }
-interface HandoffAdmission extends Admission {
-  accepted: boolean;
-}
 interface Turn {
   token: string;
   identity: object;
@@ -96,7 +91,6 @@ interface Turn {
   requestMode: ManagedGoal["workflowMode"];
   continuation: boolean;
   userRequest: boolean;
-  handoffStart: boolean;
   progress: boolean;
 }
 
@@ -108,7 +102,6 @@ export class ManagedGoalController {
   private readonly queued = new Set<string>();
   private readonly superseded = new Map<string, string>();
   private readonly transitions = new Map<string, number>();
-  private readonly handoffs = new Map<string, HandoffAdmission>();
   private readonly judging = new Map<string, AbortController>();
   private disposed = false;
 
@@ -242,43 +235,29 @@ export class ManagedGoalController {
     if (/^\s*\/[^\s/]+(?=\s|$)/u.test(parsed.text)) return prompt;
     this.current(agentId, agent.identity);
     const requestMode = options?.taskMode ?? parsed.mode;
-    const handoffStart = this.isHandoffStart(agentId, state, options);
-    const prepared = prepareManagedGoalPrompt(
-      prompt,
-      handoffStart ? { ...state, goal: { ...state.goal, status: "active" } } : state,
-      requestMode,
-    );
-    if (!options?.goalHandoffSummary)
-      this.ports.remember(agentId, {
-        nonce: prepared.report.nonce,
-        instructions: prepared.instructions,
-        clientMessageId: options?.clientMessageId,
-      });
+    const prepared = prepareManagedGoalPrompt(prompt, state, requestMode);
+    this.ports.remember(agentId, {
+      nonce: prepared.report.nonce,
+      instructions: prepared.instructions,
+      clientMessageId: options?.clientMessageId,
+    });
     this.turns.set(agentId, {
       token,
       identity: agent.identity,
       report: prepared.report,
       stream: new GoalReportStream(prepared.report),
       requestMode,
-      continuation: Boolean(options?.managedGoalContinuation || options?.goalHandoffStart),
+      continuation: Boolean(options?.managedGoalContinuation),
       userRequest: options?.goalUserRequest === true,
-      handoffStart,
       progress: false,
     });
-    return options?.goalHandoffSummary ? prompt : prepared.prompt;
+    return prepared.prompt;
   }
 
   async accepted(agentId: string, token: string, turnId: string) {
     const turn = this.turns.get(agentId);
     if (!turn || turn.token !== token) return;
     turn.turnId = turnId;
-    const handoff = this.handoffs.get(agentId);
-    if (
-      turn.handoffStart &&
-      handoff?.identity === turn.identity &&
-      handoff.goalId === turn.report.goalId
-    )
-      handoff.accepted = true;
     this.ports.bindHistory(agentId, turn.report.nonce, turnId);
     await this.transition(agentId, async () => {
       const agent = this.ports.read(agentId);
@@ -289,21 +268,6 @@ export class ManagedGoalController {
         agent.state.revision !== turn.report.revision
       )
         return;
-      if (turn.handoffStart) {
-        const admission = this.handoffs.get(agentId);
-        this.handoffs.delete(agentId);
-        if (
-          !admission ||
-          admission.identity !== agent.identity ||
-          admission.goalId !== agent.state.id
-        )
-          return;
-        const state = changeManagedGoalStatus(agent.state, "active");
-        this.captureAdmission(agentId, agent.identity, state.id, admission.options);
-        await this.ports.write(agentId, state);
-        turn.report.revision = state.revision;
-        return;
-      }
       if (!turn.userRequest) return;
       if (turn.requestMode === "plan" && agent.state.goal.status !== "complete") {
         this.admissions.delete(agentId);
@@ -324,13 +288,6 @@ export class ManagedGoalController {
         turn.report.revision = state.revision;
       }
     });
-  }
-
-  private isHandoffStart(agentId: string, state: ManagedGoal, options?: AgentRunOptions): boolean {
-    const scope = options?.goalHandoffStart;
-    return (
-      scope?.goalId === state.id && scope.revision === state.revision && this.handoffs.has(agentId)
-    );
   }
 
   requestMode(agentId: string, token: string) {
@@ -374,172 +331,6 @@ export class ManagedGoalController {
     this.schedule(agentId);
   }
 
-  async handoffFailed(agentId: string, scope: { goalId: string; revision: number }) {
-    await this.rejected(agentId, "context-handoff", scope);
-    this.schedule(agentId);
-  }
-
-  handoffSourceOptions(agentId: string, options: AgentRunOptions): AgentRunOptions {
-    const origin = this.origins.get(agentId);
-    const agent = this.ports.read(agentId);
-    if (agent?.state?.goal.status === "active" && !origin)
-      throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.UNAVAILABLE);
-    const admission = origin
-      ? this.handoffAuthority(origin.options, options, origin.options.restartPrincipalId)
-      : options;
-    const assertCurrent = () => {
-      this.assertHandoffSource(agentId, options.goalHandoffSource);
-      admission.assertCanRun?.();
-    };
-    return {
-      ...admission,
-      assertCanRun: assertCurrent,
-      assertAdmissionCurrent: async () => {
-        await admission.assertAdmissionCurrent?.();
-        assertCurrent();
-      },
-    };
-  }
-
-  private assertHandoffSource(agentId: string, scope: AgentRunOptions["goalHandoffSource"]): void {
-    if (!scope) return;
-    const state = this.ports.read(agentId)?.state;
-    if (
-      scope.agentId !== agentId ||
-      state?.id !== scope.goalId ||
-      state?.revision !== scope.revision
-    )
-      throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.CHANGED);
-  }
-
-  async transferHandoff(
-    sourceId: string,
-    targetId: string,
-    options: AgentRunOptions,
-  ): Promise<GoalAdmission> {
-    let retained: ManagedGoal | undefined;
-    let origin: Admission | undefined;
-    let assertSource = () => {};
-    await this.transition(sourceId, async () => {
-      this.assertHandoffSource(sourceId, options.goalHandoffSource);
-      const source = this.ports.read(sourceId);
-      if (!source?.state || source.native) return;
-      retained = source.state;
-      origin = this.origins.get(sourceId);
-      if (
-        retained.goal.status === "active" &&
-        (!origin || origin.goalId !== retained.id || origin.identity !== source.identity)
-      )
-        throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.UNAVAILABLE);
-      this.admissions.delete(sourceId);
-      const expected =
-        retained.goal.status === "active" ? changeManagedGoalStatus(retained, "paused") : retained;
-      if (expected !== retained) await this.ports.write(sourceId, expected);
-      assertSource = () => {
-        const current = this.current(sourceId, source.identity);
-        if (current.state?.id !== expected.id || current.state.revision !== expected.revision)
-          throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.CHANGED);
-      };
-    });
-    if (!retained) return options;
-    const intent = retained;
-    return this.transition(targetId, async () => {
-      const target = this.ports.read(targetId);
-      if (!target?.available || target.native || target.state)
-        throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.UNAVAILABLE);
-      assertSource();
-      const originOptions = this.reboundHandoffAuthority(origin, targetId, options);
-      const admission = await this.ports.authorize(targetId, originOptions);
-      await admission.assertAdmissionCurrent?.();
-      admission.assertCanRun?.();
-      assertSource();
-      this.current(targetId, target.identity);
-      const resume =
-        intent.goal.status === "active" &&
-        !intent.workflowNeedsUserTurn &&
-        intent.workflowMode !== "plan";
-      const state: ManagedGoal = {
-        ...intent,
-        id: randomUUID(),
-        revision: 0,
-        goal: {
-          ...intent.goal,
-          status: intent.goal.status === "active" ? "paused" : intent.goal.status,
-        },
-      };
-      await this.ports.write(targetId, state);
-      assertSource();
-      if (!resume) return admission;
-      const pending: HandoffAdmission = {
-        identity: target.identity,
-        goalId: state.id,
-        options: admission,
-        accepted: false,
-      };
-      this.handoffs.set(targetId, pending);
-      const assertStart = () => {
-        admission.assertCanRun?.();
-        if (pending.accepted) return;
-        assertSource();
-        const current = this.current(targetId, target.identity);
-        if (
-          current.state?.id !== state.id ||
-          current.state.revision !== state.revision ||
-          this.handoffs.get(targetId) !== pending
-        )
-          throw new Error(AGENT_GOAL_DIAGNOSTIC_CODES.CHANGED);
-      };
-      return {
-        ...admission,
-        taskMode: intent.workflowMode,
-        goalHandoffStart: { goalId: state.id, revision: state.revision },
-        assertCanRun: assertStart,
-        assertAdmissionCurrent: async () => {
-          await admission.assertAdmissionCurrent?.();
-          assertStart();
-        },
-      };
-    });
-  }
-
-  private reboundHandoffAuthority(
-    origin: Admission | undefined,
-    targetId: string,
-    options: AgentRunOptions,
-  ): AgentRunOptions {
-    const rebound = origin?.options.goalAuthorityForAgent?.(targetId) ?? origin?.options ?? {};
-    return this.handoffAuthority(rebound, options, origin?.options.restartPrincipalId);
-  }
-
-  private handoffAuthority(
-    origin: GoalAdmission,
-    handoff: AgentRunOptions,
-    principalId?: string,
-  ): AgentRunOptions {
-    return {
-      ...origin,
-      ...handoff,
-      restartPrincipalId: principalId,
-      remoteExecutionActor: origin.remoteExecutionActor ?? handoff.remoteExecutionActor,
-      assertGoalOriginCurrent: origin.assertGoalOriginCurrent,
-      goalAuthorityForAgent: origin.goalAuthorityForAgent,
-      assertCanRun: () => {
-        origin.assertCanRun?.();
-        handoff.assertCanRun?.();
-      },
-      assertAdmissionCurrent: async () => {
-        await origin.assertAdmissionCurrent?.();
-        await handoff.assertAdmissionCurrent?.();
-        origin.assertCanRun?.();
-        handoff.assertCanRun?.();
-      },
-      assertRemoteExecutionAuthority: async () => {
-        await origin.assertRemoteExecutionAuthority?.();
-        await handoff.assertRemoteExecutionAuthority?.();
-      },
-    };
-  }
-
   async suspendNative(agentId: string) {
     const current = this.ports.read(agentId);
     if (!current?.native || !current.state || current.state.goal.status !== "active") return;
@@ -552,7 +343,6 @@ export class ManagedGoalController {
   }
 
   async rejected(agentId: string, token: string, scope?: { goalId: string; revision: number }) {
-    this.handoffs.delete(agentId);
     const turn = this.turns.get(agentId);
     const expected = scope ?? (turn?.token === token ? turn.report : undefined);
     if (!expected) return;
@@ -877,7 +667,6 @@ export class ManagedGoalController {
     this.queued.clear();
     this.superseded.clear();
     this.transitions.clear();
-    this.handoffs.clear();
   }
 
   forget(agentId: string) {
@@ -885,7 +674,6 @@ export class ManagedGoalController {
     this.admissions.delete(agentId);
     this.origins.delete(agentId);
     this.turns.delete(agentId);
-    this.handoffs.delete(agentId);
     for (const [token, owner] of this.superseded)
       if (owner === agentId) this.superseded.delete(token);
   }

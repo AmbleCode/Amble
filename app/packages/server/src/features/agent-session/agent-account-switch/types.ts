@@ -39,11 +39,6 @@ export interface AgentReloadOptions {
     context: AgentManagerContext;
     resume: AgentPersistenceHandle | null;
   };
-  /**
-   * Host-only same-chat context renewal: a fresh provider session replaces the current one while
-   * the chat keeps its identity and history. Called at every boundary; throws to cancel.
-   */
-  freshContext?: () => void;
 }
 
 export interface AccountContinuation {

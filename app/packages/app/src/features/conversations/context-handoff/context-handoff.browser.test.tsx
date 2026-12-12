@@ -4,15 +4,9 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
-import {
-  BotIsolationSetting,
-  ContextHandoffSettings,
-  ChatPerformanceSettings,
-  ContextHandoffNotice,
-} from "./index";
+import { BotIsolationSetting, ChatPerformanceSettings } from "./index";
 
 interface ChatConfig {
-  autoContextHandoff?: boolean;
   autoArchiveFinishedSubagents?: boolean;
   loadOnlyVisibleChats?: boolean;
   autoUnloadHiddenChats?: boolean;
@@ -44,20 +38,12 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-interface Agent {
-  id: string;
-  workspaceId: string;
-  labels: Record<string, string>;
-}
 const fixture = vi.hoisted(() => ({
   configs: {} as Record<string, ChatConfig>,
   connected: true,
   owner: true,
   isolation: true,
   patch: vi.fn<(id: string, patch: ChatConfig) => Promise<ChatConfig>>(),
-  agents: new Map<string, Agent>(),
-  update: vi.fn(),
-  navigate: vi.fn(),
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: (id: string) => ({
@@ -67,15 +53,12 @@ vi.mock("@/hooks/use-daemon-config", () => ({
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
-  useHostRuntimeClient: () => ({ updateAgent: fixture.update }),
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: {
         host: {
-          agents: fixture.agents,
-          agentDetails: new Map(),
           serverInfo: {
             permissions: fixture.owner ? ["daemon.manage"] : [],
             features: { botIsolation: fixture.isolation },
@@ -84,7 +67,6 @@ vi.mock("@/stores/session-store", () => ({
       },
     }),
 }));
-vi.mock("@/utils/navigate-to-agent", () => ({ navigateToAgent: fixture.navigate }));
 let root: Root;
 let container: HTMLDivElement;
 async function show(children: React.ReactNode) {
@@ -94,20 +76,16 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   fixture.configs = {
     host: {
-      autoContextHandoff: false,
       autoArchiveFinishedSubagents: false,
       loadOnlyVisibleChats: false,
     },
-    other: { autoContextHandoff: false },
+    other: {},
     old: {},
   };
   fixture.connected = true;
   fixture.owner = true;
   fixture.isolation = true;
-  fixture.agents.clear();
   fixture.patch.mockReset();
-  fixture.update.mockReset();
-  fixture.navigate.mockReset();
   fixture.patch.mockImplementation(async (id, patch) => {
     fixture.configs[id] = { ...fixture.configs[id], ...patch };
     return fixture.configs[id]!;
@@ -194,77 +172,9 @@ test.each(["old", "disconnected", "developer", "save-failure"])(
   },
 );
 
-test.each([390, 1100])(
-  "real settings switch and history links remain readable at %ipx",
-  async (width) => {
-    await page.viewport(width, 780);
-    fixture.agents.set("original", {
-      id: "original",
-      workspaceId: "workspace",
-      labels: {
-        "lyre.context-handoff.state": "continued",
-        "lyre.context-handoff.next": "new",
-      },
-    });
-    fixture.agents.set("new", {
-      id: "new",
-      workspaceId: "workspace",
-      labels: { "lyre.context-handoff.previous": "original" },
-    });
-    await show(
-      <>
-        <ContextHandoffSettings serverId="host" />
-        <ContextHandoffNotice serverId="host" agentId="original" />
-      </>,
-    );
-    const toggle = page.getByRole("switch", { name: "Automatic context handoff" });
-    await expect.element(toggle).not.toBeChecked();
-    await toggle.click();
-    await expect.element(toggle).toBeChecked();
-    expect(fixture.patch).toHaveBeenCalledWith("host", { autoContextHandoff: true });
-    await page.getByRole("button", { name: "Open continuing agent" }).click();
-    expect(fixture.navigate).toHaveBeenCalledWith({
-      serverId: "host",
-      agentId: "new",
-      workspaceId: "workspace",
-    });
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-    await page.screenshot({
-      path: `../../../../output/context-handoff-20261005/settings-history-${width}.png`,
-    });
-    await show(<ContextHandoffNotice serverId="host" agentId="new" />);
-    await page.getByRole("button", { name: "Previous conversation" }).click();
-    expect(fixture.navigate).toHaveBeenLastCalledWith({
-      serverId: "host",
-      agentId: "original",
-      workspaceId: "workspace",
-    });
-  },
-);
-test("old hosts hide the setting; disconnected current hosts cannot send a patch", async () => {
-  await show(<ContextHandoffSettings serverId="old" />);
-  expect(container.querySelector('[role="switch"]')).toBeNull();
-  fixture.connected = false;
-  await show(<ContextHandoffSettings serverId="host" />);
-  await expect
-    .element(page.getByRole("switch", { name: "Automatic context handoff" }))
-    .toBeDisabled();
-  expect(fixture.patch).not.toHaveBeenCalled();
-});
 test.each([390, 1100])("host performance switches persist independently at %ipx", async (width) => {
   await page.viewport(width, 860);
-  fixture.agents.set("same", {
-    id: "same",
-    workspaceId: "workspace",
-    labels: { "lyre.context-handoff.state": "continued_here" },
-  });
-  await show(
-    <>
-      <ContextHandoffSettings serverId="host" />
-      <ChatPerformanceSettings serverId="host" />
-      <ContextHandoffNotice serverId="host" agentId="same" />
-    </>,
-  );
+  await show(<ChatPerformanceSettings serverId="host" />);
   await page.getByRole("switch", { name: "Automatically archive finished subagents" }).click();
   expect(fixture.patch).toHaveBeenLastCalledWith("host", { autoArchiveFinishedSubagents: true });
   await page.getByRole("switch", { name: "Load only visible chats" }).click();
@@ -272,214 +182,12 @@ test.each([390, 1100])("host performance switches persist independently at %ipx"
   await expect
     .element(page.getByRole("switch", { name: "Automatically archive finished subagents" }))
     .toBeChecked();
-  await expect
-    .element(page.getByRole("switch", { name: "Automatic context handoff" }))
-    .not.toBeChecked();
-  expect(container.textContent).toContain("Earlier messages remain in this chat");
-  expect(container.querySelector('[role="button"]')).toBeNull();
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
   await page.screenshot({
     path: `../../../../output/chat-continuity-20261014/settings-${width}.png`,
   });
   await show(<ChatPerformanceSettings serverId="old" />);
   expect(container.querySelector('[role="switch"]')).toBeNull();
-});
-
-test("failed save retains the saved value and shows recovery without duplicate requests", async () => {
-  let reject!: (reason: Error) => void;
-  fixture.patch.mockImplementationOnce(
-    () =>
-      new Promise((_, fail) => {
-        reject = fail;
-      }),
-  );
-  await show(<ContextHandoffSettings serverId="host" />);
-  const toggle = page.getByRole("switch", { name: "Automatic context handoff" });
-  await toggle.click();
-  await expect.element(toggle).toBeDisabled();
-  await expect.element(toggle).not.toBeChecked();
-  expect(fixture.patch).toHaveBeenCalledOnce();
-  await act(async () => reject(new Error("private host failure")));
-  await expect.element(page.getByText(/CONTEXT_HANDOFF_SETTING_FAILED/)).toBeVisible();
-  await expect.element(toggle).not.toBeChecked();
-  expect(container.textContent).not.toContain("private host failure");
-});
-test("late save failure cannot replace a newly selected host's state", async () => {
-  let reject!: (reason: Error) => void;
-  fixture.patch.mockImplementationOnce(
-    () =>
-      new Promise((_, fail) => {
-        reject = fail;
-      }),
-  );
-  await show(<ContextHandoffSettings serverId="host" />);
-  await page.getByRole("switch", { name: "Automatic context handoff" }).click();
-  await show(<ContextHandoffSettings serverId="other" />);
-  await act(async () => reject(new Error("old host offline")));
-  await expect
-    .element(page.getByRole("switch", { name: "Automatic context handoff" }))
-    .not.toBeChecked();
-  expect(container.textContent).not.toContain("CONTEXT_HANDOFF_SETTING_FAILED");
-  expect(fixture.patch).toHaveBeenCalledOnce();
-});
-test("cancel uses existing metadata authority and retains other labels", async () => {
-  fixture.agents.set("original", {
-    id: "original",
-    workspaceId: "workspace",
-    labels: {
-      personal: "keep",
-      "lyre.context-handoff.state": "preparing",
-    },
-  });
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  await page.getByRole("button", { name: "Cancel handoff" }).click();
-  expect(fixture.update).toHaveBeenCalledWith("original", {
-    labels: {
-      "lyre.context-handoff.state": "canceled",
-    },
-  });
-});
-test("failure exposes a retained successor but never navigates to another workspace", async () => {
-  fixture.agents.set("original", {
-    id: "original",
-    workspaceId: "workspace",
-    labels: {
-      "lyre.context-handoff.state": "failed",
-      "lyre.context-handoff.next": "new",
-    },
-  });
-  fixture.agents.set("new", {
-    id: "new",
-    workspaceId: "another-project",
-    labels: { "lyre.context-handoff.previous": "original" },
-  });
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  expect(container.querySelector('[role="button"]')).toBeNull();
-  fixture.agents.get("new")!.workspaceId = "workspace";
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  await page.getByRole("button", { name: "Open new agent" }).click();
-  expect(fixture.navigate).toHaveBeenCalledWith({
-    serverId: "host",
-    agentId: "new",
-    workspaceId: "workspace",
-  });
-});
-
-test("a middle handoff keeps both earlier history and later continuation reachable", async () => {
-  fixture.agents.set("previous", {
-    id: "previous",
-    workspaceId: "workspace",
-    labels: { "lyre.context-handoff.next": "middle" },
-  });
-  fixture.agents.set("middle", {
-    id: "middle",
-    workspaceId: "workspace",
-    labels: {
-      "lyre.context-handoff.state": "continued",
-      "lyre.context-handoff.next": "new",
-      "lyre.context-handoff.previous": "previous",
-    },
-  });
-  fixture.agents.set("new", {
-    id: "new",
-    workspaceId: "workspace",
-    labels: { "lyre.context-handoff.previous": "middle" },
-  });
-  await show(<ContextHandoffNotice serverId="host" agentId="middle" />);
-  await page.getByRole("button", { name: "Previous conversation" }).click();
-  expect(fixture.navigate).toHaveBeenLastCalledWith({
-    serverId: "host",
-    agentId: "previous",
-    workspaceId: "workspace",
-  });
-  await page.getByRole("button", { name: "Open continuing agent" }).click();
-  expect(fixture.navigate).toHaveBeenLastCalledWith({
-    serverId: "host",
-    agentId: "new",
-    workspaceId: "workspace",
-  });
-});
-
-test.each([390, 1100])("a task-boundary suggestion is reachable at %ipx", async (width) => {
-  await page.viewport(width, 800);
-  fixture.agents.set("original", {
-    id: "original",
-    workspaceId: "workspace",
-    labels: {
-      "lyre.context-handoff.suggestion": "research-to-implementation",
-      "lyre.context-handoff.suggestion-id": "research-to-implementation|turn-1|||plan",
-    },
-  });
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  expect(container.textContent).toContain("Research finished");
-  expect(container.textContent).not.toContain("PRIVATE");
-  await page.getByRole("button", { name: "Start handoff" }).click();
-  expect(fixture.update).toHaveBeenCalledWith("original", {
-    labels: {
-      "lyre.context-handoff.accept": "research-to-implementation|turn-1|||plan",
-    },
-  });
-  await page.getByRole("button", { name: "Dismiss" }).click();
-  expect(fixture.update).toHaveBeenLastCalledWith("original", {
-    labels: {
-      "lyre.context-handoff.suggestion": "",
-      "lyre.context-handoff.suggestion-id": "",
-      "lyre.context-handoff.suggestion-dismissed": "research-to-implementation|turn-1|||plan",
-    },
-  });
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  await page.screenshot({
-    path: `../../../../output/context-handoff-20261024/suggestion-${width}.png`,
-  });
-});
-
-test("a failed suggestion request shows recovery without losing the suggestion", async () => {
-  fixture.agents.set("original", {
-    id: "original",
-    workspaceId: "workspace",
-    labels: {
-      "lyre.context-handoff.suggestion": "milestone-review",
-      "lyre.context-handoff.suggestion-id": "milestone-review|turn-2|||debug",
-    },
-  });
-  fixture.update.mockRejectedValueOnce(new Error("private host failure"));
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  await page.getByRole("button", { name: "Start handoff" }).click();
-  await expect
-    .element(page.getByRole("alert"))
-    .toHaveTextContent("CONTEXT_HANDOFF_SUGGESTION_FAILED");
-  expect(container.textContent).not.toContain("private host failure");
-  expect(container.textContent).toContain("Milestone or review finished");
-});
-
-test.each([390, 1100])("the preserved handoff record stays readable at %ipx", async (width) => {
-  await page.viewport(width, 900);
-  fixture.agents.set("original", {
-    id: "original",
-    workspaceId: "workspace",
-    labels: {
-      "lyre.context-handoff.state": "continued_here",
-      "lyre.context-handoff.summary": "Objective: ship the phase handoff.",
-      "lyre.context-handoff.plan": "- add boundary evidence",
-      "lyre.context-handoff.assignments": "- worker: notice and tests",
-      "lyre.context-handoff.pending-checks": "- compact browser flow",
-    },
-  });
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  expect(container.textContent).toContain("Preserved handoff");
-  expect(container.textContent).toContain("Objective: ship the phase handoff.");
-  expect(container.textContent).toContain("Plan: - add boundary evidence");
-  expect(container.textContent).toContain("Assignments: - worker: notice and tests");
-  expect(container.textContent).toContain("Pending checks: - compact browser flow");
-  expect(container.textContent).toContain("Full handoff text remains in this conversation.");
-  expect(container.querySelector('[role="button"]')).toBeNull();
-  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  await page.screenshot({
-    path: `../../../../output/context-handoff-20261024/preserved-${width}.png`,
-  });
-  fixture.agents.clear();
-  await show(<ContextHandoffNotice serverId="host" agentId="original" />);
-  expect(container.textContent).toBe("");
 });
 
 test.each([390, 1100])("idle chat unloading control saves Off and waits at %ipx", async (width) => {

@@ -6,17 +6,8 @@ import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { ChatUnloadingSettings } from "@/features/conversations/chat-unloading";
 
-type Setting =
-  | "autoContextHandoff"
-  | "autoArchiveFinishedSubagents"
-  | "loadOnlyVisibleChats"
-  | "chordsBotsOnOwnComputer";
+type Setting = "autoArchiveFinishedSubagents" | "loadOnlyVisibleChats" | "chordsBotsOnOwnComputer";
 const settings = {
-  autoContextHandoff: {
-    label: "Automatic context handoff",
-    hint: "Near the context limit, continue in this chat with a fresh context and handoff summary. Earlier messages stay in the chat. Requires provider-reported context usage.",
-    code: "CONTEXT_HANDOFF_SETTING_FAILED",
-  },
   autoArchiveFinishedSubagents: {
     label: "Automatically archive finished subagents",
     hint: "Archive managed subagents after a successful reply. Failed, stopped and unfinished Goal work stays available. Archived chats can be restored.",
@@ -33,18 +24,6 @@ const settings = {
     code: "CHORDS_ISOLATION_SETTING_FAILED",
   },
 } satisfies Record<Setting, { label: string; hint: string; code: string }>;
-
-export function ContextHandoffSettings({ serverId }: { serverId: string }) {
-  const { config } = useDaemonConfig(serverId);
-  if (typeof config?.autoContextHandoff !== "boolean") return null;
-  return (
-    <SettingsSection title="Conversation Continuity">
-      <SettingsCard>
-        <HostSetting key={serverId} serverId={serverId} field="autoContextHandoff" />
-      </SettingsCard>
-    </SettingsSection>
-  );
-}
 
 export function ChatPerformanceSettings({
   serverId,

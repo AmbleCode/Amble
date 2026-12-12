@@ -827,6 +827,7 @@ export const MutableDaemonConfigSchema = z
     autoUpdateProviderClisStatus: AutomaticProviderUpdateStatusSchema.optional(),
     // COMPAT(contextHandoff): presence advertises host-owned automatic continuation.
     // Optional for older hosts/clients; absent is never interpreted as enabled.
+    // COMPAT(autoContextHandoff): removed feature; older apps and hosts may still send it.
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
@@ -898,6 +899,7 @@ export const MutableDaemonConfigPatchSchema = z
     // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     chordsBotsOnOwnComputer: z.boolean().optional(),
     autoUpdateProviderClis: z.boolean().optional(),
+    // COMPAT(autoContextHandoff): removed feature; older apps and hosts may still send it.
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
     loadOnlyVisibleChats: z.boolean().optional(),

@@ -561,6 +561,7 @@ export const PersistedConfigSchema = z
           ),
         // Absent means on (see daemon-config-store HOST_PREFERENCE_DEFAULTS).
         autoUpdateProviderClis: z.boolean().optional(),
+        // Removed feature; still accepted so older config files load.
         autoContextHandoff: z.boolean().optional(),
         autoArchiveFinishedSubagents: z.boolean().optional(),
         loadOnlyVisibleChats: z.boolean().optional(),

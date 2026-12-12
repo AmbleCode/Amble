@@ -23,7 +23,7 @@ vi.mock("@/features/models/remote-models", async () => {
     throw error;
   }
 });
-// Exercise the real continuity controls without the separate chat-notice route graph.
+// Exercise the real chat settings controls.
 vi.mock("@/features/conversations/context-handoff", async () => {
   try {
     return await import("@/features/conversations/context-handoff/settings");
@@ -73,7 +73,6 @@ const fixture = vi.hoisted(() => ({
   config: {
     mcp: { injectIntoAgents: true },
     browserTools: { enabled: false },
-    autoContextHandoff: false,
     metadataGeneration: { providers: [] as { provider: string; model?: string }[] },
     appendSystemPrompt: "Keep tasks scoped to the selected project.",
     features: {
@@ -419,7 +418,6 @@ function ambleTools(focused = true, serverId = "host") {
 test("Amble tools exposes existing controls and links without enabling anything on open", async () => {
   await page.viewport(1280, 1000);
   render(ambleTools());
-  await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeVisible();
   await expect.element(page.getByTestId("metadata-generation-settings")).toBeVisible();
   // The rows above this section on Tools & prompts own these; they are not repeated here.
   for (const testID of [
@@ -461,18 +459,12 @@ test("a permission link's row comes into view and takes focus on Tools & prompts
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });
 
-test("Amble tools reuses the host continuity switch and keeps metadata Manual draft on return", async () => {
+test("Amble tools keeps the metadata Manual draft on return", async () => {
   await page.viewport(1280, 1200);
   fixture.patchConfig.mockImplementation(async (patch) => ({ ...fixture.config, ...patch }));
   const view = render(ambleTools());
-  await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeVisible();
   await expect.element(page.getByTestId("metadata-generation-settings")).toBeVisible();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
-  await page.getByTestId("autoContextHandoff-switch").click();
-  await waitFor(() =>
-    expect(fixture.patchConfig).toHaveBeenCalledWith({ autoContextHandoff: true }),
-  );
-  fixture.patchConfig.mockClear();
   await page.getByRole("button", { name: "Manual", exact: true }).click();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
   view.rerender(ambleTools(false));
@@ -484,14 +476,9 @@ test("Amble tools reuses the host continuity switch and keeps metadata Manual dr
   );
 });
 
-test("Amble tools retains continuity capability and offline gates", async () => {
-  delete (fixture.config as Partial<typeof fixture.config>).autoContextHandoff;
-  const view = render(ambleTools());
-  expect(document.querySelector('[data-testid="autoContextHandoff-switch"]')).toBeNull();
-  fixture.config.autoContextHandoff = false;
+test("Amble tools hides metadata while the host is offline", async () => {
   fixture.connected = false;
-  view.rerender(ambleTools());
-  await expect.element(page.getByTestId("autoContextHandoff-switch")).toBeDisabled();
+  render(ambleTools());
   await expect.element(page.getByTestId("amble-tools-metadata")).not.toBeVisible();
   expect(fixture.patchConfig).not.toHaveBeenCalled();
 });

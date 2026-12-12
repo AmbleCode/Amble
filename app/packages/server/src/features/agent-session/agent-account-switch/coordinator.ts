@@ -1757,7 +1757,6 @@ export class AccountSwitchCoordinator {
         ? overrides?.managerCoordinator
         : existing.config.managerCoordinator,
     } as AgentSessionConfig;
-    if (options?.freshContext) delete refreshConfig.accountForkContext;
     return refreshConfig;
   }
 
@@ -1775,7 +1774,7 @@ export class AccountSwitchCoordinator {
     const resumeHandle = options?.managerContextTransition
       ? options.managerContextTransition.resume
       : this.reloadContinuationHandle(existing, handle, options?.directKeyProvider);
-    return resumeHandle && !options?.accountFork && !options?.freshContext
+    return resumeHandle && !options?.accountFork
       ? client.resumeSession({ ...resumeHandle, provider }, config, context)
       : client.createSession(config, context);
   }

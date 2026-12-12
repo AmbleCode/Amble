@@ -1889,9 +1889,6 @@ export class AgentManager {
   }
 
   /** Host-composed integrations that are optional for a bare manager. */
-  /** Chats replacing their provider context; new input waits until the fresh session registers. */
-  private readonly contextRefreshes = new Set<string>();
-
   private configureHostIntegrations(options: AgentManagerOptions): void {
     this.runEvidenceAdmission = options.runEvidenceAdmission ?? null;
     this.ambleRouting = options.ambleRouting;
@@ -4504,32 +4501,6 @@ export class AgentManager {
     this.assertAcceptingAgentRegistrations();
     this.accountSwitch.assertReloadAdmission(options);
     let existing = this.requireSessionAgent(agentId);
-    // Only this exact Goal survives fresh-context replacement. All other callers, including idle
-    // unloading and descendant checks, still count active Goals as work.
-    const retainedGoal = options?.freshContext ? existing.managedGoal : undefined;
-    const assertFreshIdle = () => {
-      if (!options?.freshContext) return;
-      options.freshContext();
-      if (
-        this.agents.get(agentId) !== existing ||
-        existing.lifecycle !== "idle" ||
-        existing.managedGoal !== retainedGoal ||
-        this.hasOwnedAgentWork(existing, retainedGoal)
-      )
-        throw new Error("CONTEXT_HANDOFF_CANCELED");
-      // Managed descendants own independent runtimes; none may be working.
-      const descendants = new Set([agentId]);
-      for (let previous = -1; previous !== descendants.size; ) {
-        previous = descendants.size;
-        for (const child of this.agents.values()) {
-          const parent = getParentAgentIdFromLabels(child.labels);
-          if (!parent || !descendants.has(parent) || descendants.has(child.id)) continue;
-          if (this.hasOwnedAgentWork(child)) throw new Error("CONTEXT_HANDOFF_CANCELED");
-          descendants.add(child.id);
-        }
-      }
-    };
-    assertFreshIdle();
     this.accountSwitch.assertSwitchingIdle(existing, options);
     if (this.hasInFlightRun(agentId)) {
       await this.cancelAgentRunBefore(agentId, "reload");
@@ -4590,18 +4561,10 @@ export class AgentManager {
     let handedToRegistration = false;
     try {
       // A persisted thread can have only one writer, even when its turn is idle.
-      assertFreshIdle();
-      if (options?.freshContext && existing.session.getIdleRuntimeReleaseSafety) {
-        const safety = await existing.session.getIdleRuntimeReleaseSafety();
-        assertFreshIdle();
-        if (safety !== "safe") throw new Error("CONTEXT_HANDOFF_CANCELED");
-      }
       await this.accountSwitch.primeAccountForkHistory(existing, options);
       this.accountSwitch.assertReloadAdmission(options);
-      if (options?.freshContext) this.contextRefreshes.add(agentId);
       await this.closeReloadedSession(existing.session, agentId);
       await this.drainSessionEvents(agentId);
-      assertFreshIdle();
       providerLaunchConfig = await this.accountSwitch.prepareAccountForkReload(
         agentId,
         storedConfig,
@@ -4610,11 +4573,7 @@ export class AgentManager {
       );
       await this.cancelRunningProviderSubagents(agentId);
       this.clearProviderBackgroundWork(agentId);
-      closedExisting = await this.prepareAgentForClosure(
-        existing,
-        "agent reloaded",
-        Boolean(retainedGoal),
-      );
+      closedExisting = await this.prepareAgentForClosure(existing, "agent reloaded");
       this.accountSwitch.stageAccountSwitchIdentity(closedExisting, storedConfig, options);
       if (options?.managerContextTransition) {
         closedExisting.config = storedConfig;
@@ -4671,26 +4630,22 @@ export class AgentManager {
         createdAt: existing.createdAt,
         updatedAt: existing.updatedAt,
         lastUserMessageAt: existing.lastUserMessageAt,
-        lastUsage: options?.accountFork || options?.freshContext ? undefined : preservedLastUsage,
+        lastUsage: options?.accountFork ? undefined : preservedLastUsage,
         sessionMetrics: preservedSessionMetrics,
         lastError: preservedLastError,
         attention: preservedAttention,
         restoring: true,
         crossHostLocalWorker: existing.crossHostLocalWorker,
         managerContext: options?.managerContextTransition?.context ?? existing.managerContext,
-        retainedIdentity: options?.freshContext || options?.accountFork ? existing : undefined,
+        retainedIdentity: options?.accountFork ? existing : undefined,
       });
       return settleRewind
         ? registered.then((snapshot) => this.settleRewindAfterResume(snapshot))
         : registered.then((agent) => ({ agent, rewind: "none" as const }));
     } catch (error) {
-      const canceledRenewal =
-        Boolean(options?.freshContext) &&
-        error instanceof Error &&
-        ["CONTEXT_HANDOFF_CANCELED", "CONTEXT_HANDOFF_DENIED"].includes(error.message);
       if (closedExisting) {
         this.emitClosedAgent(closedExisting, { persist: false });
-      } else if (this.agents.get(agentId) === existing && !canceledRenewal) {
+      } else if (this.agents.get(agentId) === existing) {
         existing.lifecycle = "error";
         existing.lastError = error instanceof Error ? error.message : String(error);
         this.raiseErrorAttention(existing);
@@ -4698,7 +4653,6 @@ export class AgentManager {
       }
       throw error;
     } finally {
-      if (options?.freshContext) this.contextRefreshes.delete(agentId);
       this.accountSwitch.finishReloadScopes(agentId, options);
       if (!handedToRegistration) {
         // The closed agent drops its plugin record; a launch that never closed it leaves the rollback to launchAgent.
@@ -4794,19 +4748,6 @@ export class AgentManager {
   /** Whether the timeline holds the agent's history, so reads need no provider session. */
   async hasStoredHistory(agentId: string): Promise<boolean> {
     return (await this.timeline.describe({ agentId })) !== null;
-  }
-
-  /** Fresh provider context, retaining this chat's identity and history. */
-  renewAgentContext(
-    agentId: string,
-    overrides: Partial<AgentSessionConfig>,
-    assertCanRenew: () => void,
-  ): Promise<ManagedAgent> {
-    return this.trackAgentRegistrationOperation(
-      this.runLifecycleMutation(agentId, () =>
-        this.reloadAgentSessionInternal(agentId, overrides, { freshContext: assertCanRenew }),
-      ),
-    );
   }
 
   /** Explicit host admission owns role changes; public config and model text cannot set this policy. */
@@ -5419,14 +5360,11 @@ export class AgentManager {
   }
 
   /** Foreground turns, replacements, permissions, mutations and running provider children. */
-  private hasOwnedAgentWork(
-    candidate: LiveManagedAgent,
-    retainedGoal?: LiveManagedAgent["managedGoal"],
-  ): boolean {
+  private hasOwnedAgentWork(candidate: LiveManagedAgent): boolean {
     return (
       candidate.lifecycle === "running" ||
       candidate.lifecycle === "initializing" ||
-      (candidate.managedGoal !== retainedGoal && candidate.managedGoal?.goal.status === "active") ||
+      candidate.managedGoal?.goal.status === "active" ||
       candidate.activeForegroundTurnId !== null ||
       candidate.activeTurnId !== null ||
       this.runs.hasRun(candidate.id) ||
@@ -7523,10 +7461,6 @@ export class AgentManager {
     accountContinuation: AccountContinuation,
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
-    if (this.contextRefreshes.has(agentId))
-      throw new Error(
-        "CONTEXT_HANDOFF_FAILED: This chat is refreshing its context. Try sending again in a moment.",
-      );
     this.noteAgentActivity(agentId);
     if (this.collectingRuntimes.has(agentId) || (!this.agents.has(agentId) && this.registry))
       return this.streamAfterRuntimeCollection(
@@ -7928,21 +7862,8 @@ export class AgentManager {
     return this.systemNotifications.enqueue(agentId, deliver);
   }
 
-  transferGoalForContextHandoff(
-    sourceId: string,
-    targetId: string,
-    options: AgentRunOptions,
-  ): Promise<GoalAdmission> {
-    return this.managedGoals.transferHandoff(sourceId, targetId, options);
-  }
-
-  goalOptionsForContextHandoffSource(agentId: string, options: AgentRunOptions): AgentRunOptions {
-    return this.managedGoals.handoffSourceOptions(agentId, options);
-  }
-
-  wakeGoalContinuation(agentId: string, failedGoal?: { goalId: string; revision: number }): void {
-    if (failedGoal) this.trackBackgroundTask(this.managedGoals.handoffFailed(agentId, failedGoal));
-    else this.managedGoals.wake(agentId);
+  wakeGoalContinuation(agentId: string): void {
+    this.managedGoals.wake(agentId);
   }
 
   async deliverSystemNotification(
@@ -9711,7 +9632,7 @@ export class AgentManager {
             goalHistoryProofs: options.retainedIdentity.goalHistoryProofs,
           }
         : undefined;
-      // A context rotation retains the managed Goal's original live identity and authority.
+      // An account fork retains the managed Goal's original live identity and authority.
       const managed = options?.retainedIdentity
         ? Object.assign(options.retainedIdentity, replacement)
         : replacement;
@@ -9800,11 +9721,7 @@ export class AgentManager {
       clientMessageId: options?.clientMessageId,
       principalId: options?.restartPrincipalId ?? agent.restartRecovery?.principalId,
       requiresLiveSession:
-        Boolean(
-          options?.managedGoalContinuation ||
-          options?.goalHandoffStart ||
-          options?.goalHandoffSource,
-        ) ||
+        Boolean(options?.managedGoalContinuation) ||
         (Boolean(options?.assertCanRun) &&
           !options?.restartPrincipalId &&
           !options?.isRestartRecovery &&
@@ -10202,10 +10119,9 @@ export class AgentManager {
   private async prepareAgentForClosure(
     agent: LiveManagedAgent,
     cancelReason: string,
-    retainGoal = false,
   ): Promise<ManagedAgentClosed> {
     this.agentStreamCoalescer.flushAndDiscard(agent.id);
-    if (!retainGoal) this.managedGoals.forget(agent.id);
+    this.managedGoals.forget(agent.id);
     // The flushed output belongs before the closed state.
     await this.timeline.settled({ agentId: agent.id });
     this.agents.delete(agent.id);
