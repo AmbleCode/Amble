@@ -40,8 +40,8 @@ Bots has three places. Put new things where they belong instead of adding a four
 - **The Bot selector is v0.2.4's "Messages" list and icon foot** (owner, 2026-12-10), 260 points
   wide. Each Bot row also shows its status, role, next run, cost and paused schedule, and has its
   menu. A project's Coordinator has no row of its own: the project's team row opens it and carries
-  its status dot. New bot and New project open from + in the same kind of modal, and nothing is
-  made until Create.
+  its status dot. New bot and New project open from + in the same kind of modal, as tall as their
+  form, and nothing is made until Create. New Bot offers the Bot look picker.
 - **The chat header holds the Bot, its status line and three actions:** New chat, the Bot's computer
   and the Bot panel. Anything else goes in the panel, the More menu or the command center. On phones
   the extra actions live under More, with their names.
