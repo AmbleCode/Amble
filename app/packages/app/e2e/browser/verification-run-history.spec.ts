@@ -78,6 +78,10 @@ async function openReview(page: Page) {
   const action = page.getByTestId("workspace-header-review-packet").filter({ visible: true });
   await expect(action).toHaveText("Review result");
   await action.click();
+  // Saved tests is a section of the review, closed unless something in it needs attention.
+  const section = page.getByTestId("review-section-history-toggle").filter({ visible: true });
+  await expect(section).toBeVisible();
+  if (!(await history(page).isVisible())) await section.click();
   await expect(history(page)).toBeVisible();
   await expect(page.getByTestId("review-test-evidence")).toBeVisible();
   await expect(history(page)).toContainText("Saved on this device.");
