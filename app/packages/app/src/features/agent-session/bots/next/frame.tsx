@@ -23,6 +23,7 @@ import { useWindowDimensions, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { WindowChromeRegion } from "@/utils/desktop-window";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 import { EmptyState, Notice } from "../kit/components";
@@ -1028,16 +1029,24 @@ function FrameBody({
     }
     return <View style={styles.place}>{chatWithPanel(dot)}</View>;
   };
-  const besideBody = () => (
-    <View style={styles.root} testID={`bots-next-frame-${size}`}>
-      {noticeRow}
-      <View style={styles.row}>
-        <BotsColumn {...column} full={false} />
-        {mainPlace()}
-        {size === "wide" ? <RightPane>{besideChat()}</RightPane> : null}
+  // The window's top-right corner belongs to whatever is drawn last in the row.
+  const besideBody = () => {
+    const beside = size === "wide" ? besideChat() : null;
+    return (
+      <View style={styles.root} testID={`bots-next-frame-${size}`}>
+        {noticeRow}
+        <View style={styles.row}>
+          <BotsColumn {...column} full={false} />
+          <WindowChromeRegion corners={beside ? "top-left" : "both"}>
+            {mainPlace()}
+          </WindowChromeRegion>
+          <WindowChromeRegion corners="top-right">
+            <RightPane>{beside}</RightPane>
+          </WindowChromeRegion>
+        </View>
       </View>
-    </View>
-  );
+    );
+  };
   return (
     <BotGroups data={data} openTeamChat={openTeamChat} editProject={editProject}>
       <FramePets dots={data.dots} dot={dot} />
