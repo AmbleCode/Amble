@@ -180,12 +180,20 @@ test.describe("New workspace: launching a terminal", () => {
   });
 });
 
+// Wide headers carry no sidebar toggle while the sidebar is open; compact ones carry only it.
+function newWorkspaceHeader(page: Page) {
+  return page
+    .getByTestId("composer-dock-header")
+    .or(page.getByTestId("menu-button"))
+    .filter({ visible: true });
+}
+
 async function expectNewWorkspaceHeaderHidden(page: Page): Promise<void> {
-  await expect(page.getByTestId("menu-button").filter({ visible: true })).toHaveCount(0);
+  await expect(newWorkspaceHeader(page)).toHaveCount(0);
 }
 
 async function expectNewWorkspaceHeaderVisible(page: Page): Promise<void> {
-  await expect(page.getByTestId("menu-button").filter({ visible: true }).first()).toBeVisible();
+  await expect(newWorkspaceHeader(page).first()).toBeVisible();
 }
 
 /**
