@@ -8,6 +8,7 @@ import { attachComposerTestImage, openImageLightbox } from "./composer";
 import {
   contextWindowDetails,
   pressContextWindowMeter,
+  saveContextOnlyIndicator,
   seedAgentWithContextWindow,
 } from "./context-window";
 import { gotoWorkspace } from "./launcher";
@@ -747,6 +748,8 @@ export async function withPluginFocusingAnAgentWithContextUsage(
   const plugin = await installFocusingPlugin(page);
   try {
     await page.setViewportSize(COMPACT);
+    // The meter's name also reads out account usage unless the composer shows context only.
+    await saveContextOnlyIndicator(page);
     await gotoAppShell(page);
     await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
