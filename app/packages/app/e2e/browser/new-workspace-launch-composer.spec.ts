@@ -69,7 +69,7 @@ test.describe("New workspace: the composer is one control in two modes", () => {
       // A profile that takes a prompt keeps the icon submit; its effect is named
       // on the accessible label. Profiles without the sentinel show the label.
       await expect(terminalLaunchSubmit(page)).toHaveAccessibleName(
-        "Create workspace & open terminal",
+        "Launch",
       );
       await expect(composerRoot(page).getByTestId("new-workspace-launch-submit")).toBeVisible();
     });
