@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   DaemonClient,
   FetchAgentHistoryOptions,
@@ -7,24 +8,28 @@ import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/shallow";
-import type { AggregatedAgent } from "@/hooks/use-aggregated-agents";
 import {
   getHostRuntimeStore,
   useHostRuntimeConnectionStatuses,
   useHosts,
 } from "@/runtime/host-runtime";
-import { useSessionStore } from "@/stores/session-store";
+import { type Agent, useSessionStore } from "@/stores/session-store";
 import { buildAgentDirectoryState } from "@/utils/agent-directory-sync";
 import { agentHistoryQueryKey, allAgentHistoryQueryKey } from "./agent-history-query-key";
+import type {
+  HistoryAgent,
+  HistorySearchCoverage,
+} from "@/features/conversations/conversation-search";
 
 const AGENT_HISTORY_PAGE_LIMIT = 200;
+const NO_COVERAGE: HistorySearchCoverage[] = [];
 const AGENT_HISTORY_SORT: NonNullable<FetchAgentHistoryOptions["sort"]> = [
   { key: "updated_at", direction: "desc" },
 ];
 const AGENT_HISTORY_ALL_HOSTS_FAILED_MESSAGE = "No connected hosts could load agent history";
 
 export interface AgentHistoryResult {
-  agents: AggregatedAgent[];
+  agents: HistoryAgent[];
   isLoading: boolean;
   isInitialLoad: boolean;
   isRevalidating: boolean;
@@ -39,12 +44,16 @@ export interface AgentHistoryResult {
   isPreviousResults: boolean;
   /** Hosts that failed while others succeeded. The list still renders. */
   hostErrors: AgentHistoryHostError[];
+  /** Under a query, what each answering host's message search covered. Empty otherwise. */
+  contentSearchHosts: HistorySearchCoverage[];
   refreshAll: () => Promise<void>;
   loadMore: () => void;
 }
 
 export interface AgentHistoryPage {
-  agents: AggregatedAgent[];
+  agents: HistoryAgent[];
+  /** Set only under a query. */
+  contentSearch?: Pick<HistorySearchCoverage, "status" | "truncated">;
   pageInfo: FetchAgentHistoryPageInfo;
   /** More matched this host's query than its page could hold. */
   isSearchTruncated: boolean;
@@ -69,7 +78,9 @@ export interface AgentHistoryHost {
 }
 
 interface AgentHistoryBatchPage {
-  agents: AggregatedAgent[];
+  agents: HistoryAgent[];
+  /** Set only under a query. */
+  contentSearchHosts?: HistorySearchCoverage[];
   pageInfoByServerId: Record<string, FetchAgentHistoryPageInfo>;
   hostErrors: AgentHistoryHostError[];
   /** Set only under a query: more sessions matched than this page can hold. */
@@ -77,6 +88,30 @@ interface AgentHistoryBatchPage {
 }
 
 type AgentHistoryCursorByServerId = Record<string, string | null>;
+
+/** The fields a History row reads from an agent the host returned. */
+function toHistoryRow(serverId: string) {
+  return (agent: Agent): HistoryAgent => ({
+    id: agent.id,
+    serverId,
+    serverLabel: serverId,
+    title: agent.title ?? null,
+    status: agent.status,
+    turn: agent.turn,
+    lastActivityAt: agent.lastActivityAt,
+    cwd: agent.cwd,
+    workspaceId: agent.workspaceId,
+    provider: agent.provider,
+    pendingPermissionCount: agent.pendingPermissions.length,
+    requiresAttention: agent.requiresAttention,
+    attentionReason: agent.attentionReason,
+    attentionTimestamp: agent.attentionTimestamp ?? null,
+    archivedAt: agent.archivedAt ?? null,
+    createdAt: agent.createdAt,
+    labels: agent.labels,
+    projectPlacement: agent.projectPlacement,
+  });
+}
 
 export async function fetchAgentHistoryPage(input: {
   client: AgentHistoryClient;
@@ -96,33 +131,25 @@ export async function fetchAgentHistoryPage(input: {
     serverId: input.serverId,
     entries: payload.entries,
   });
+  const matches = new Map(payload.entries.map((entry) => [entry.agent.id, entry.contentMatch]));
+  const rows: HistoryAgent[] = Array.from(agents.values(), toHistoryRow(input.serverId));
+  if (input.search) {
+    for (const row of rows) {
+      const match = matches.get(row.id);
+      if (match) row.contentMatch = match;
+    }
+  }
   return {
     isSearchTruncated: payload.searchTruncated === true,
-    agents: Array.from(agents.values(), (agent) => ({
-      id: agent.id,
-      serverId: input.serverId,
-      serverLabel: input.serverId,
-      title: agent.title ?? null,
-      status: agent.status,
-      turn: agent.turn,
-      lastActivityAt: agent.lastActivityAt,
-      cwd: agent.cwd,
-      workspaceId: agent.workspaceId,
-      provider: agent.provider,
-      pendingPermissionCount: agent.pendingPermissions.length,
-      requiresAttention: agent.requiresAttention,
-      attentionReason: agent.attentionReason,
-      attentionTimestamp: agent.attentionTimestamp ?? null,
-      archivedAt: agent.archivedAt ?? null,
-      createdAt: agent.createdAt,
-      labels: agent.labels,
-      projectPlacement: agent.projectPlacement,
-    })),
+    ...(input.search
+      ? { contentSearch: payload.contentSearch ?? { status: "unavailable", truncated: false } }
+      : {}),
+    agents: rows,
     pageInfo: payload.pageInfo,
   };
 }
 
-function sortByLatestActivity(agents: AggregatedAgent[]): AggregatedAgent[] {
+function sortByLatestActivity(agents: HistoryAgent[]): HistoryAgent[] {
   return [...agents].sort((a, b) => b.lastActivityAt.getTime() - a.lastActivityAt.getTime());
 }
 
@@ -216,7 +243,15 @@ export async function fetchAgentHistoryBatch(input: {
     pageInfoByServerId,
     hostErrors,
     ...(input.search
-      ? { isSearchTruncated: pages.some(({ page }) => page.isSearchTruncated) }
+      ? {
+          isSearchTruncated: pages.some(({ page }) => page.isSearchTruncated),
+          contentSearchHosts: pages.map(({ host, page }) => ({
+            serverId: host.serverId,
+            serverName: host.serverLabel,
+            status: page.contentSearch?.status ?? "unavailable",
+            truncated: page.contentSearch?.truncated ?? false,
+          })),
+        }
       : {}),
   };
 }
@@ -371,6 +406,11 @@ export function useAgentHistory(options: {
   const isInitialLoad = isLoading && agents.length === 0;
   const isRevalidating = isFetching && !isFetchingNextPage && agents.length > 0;
   const isSearchTruncated = Boolean(search && data?.pages.some((page) => page.isSearchTruncated));
+  // The first page speaks for the search: later pages repeat it for the hosts they ask again.
+  const contentSearchHosts = useMemo(
+    () => (search ? (data?.pages[0]?.contentSearchHosts ?? NO_COVERAGE) : NO_COVERAGE),
+    [data?.pages, search],
+  );
   const hostErrors = useMemo(
     () => collectAgentHistoryHostErrors({ pages: data?.pages ?? [], unreachableHosts }),
     [data?.pages, unreachableHosts],
@@ -388,6 +428,7 @@ export function useAgentHistory(options: {
     isSearchTruncated,
     isPreviousResults: isPlaceholderData,
     hostErrors,
+    contentSearchHosts,
     refreshAll,
     loadMore,
   };
