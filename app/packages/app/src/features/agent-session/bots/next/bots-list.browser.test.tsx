@@ -569,7 +569,56 @@ describe("projects in the selector", () => {
     await mount(device({ projects }));
     await expect.element(page.getByTestId("bot-board-project-launch")).toBeVisible();
     await expect.element(page.getByTestId("bot-board-project-ops")).toBeVisible();
-    expect(tileNames()).toEqual(["Writer", "Scout"]);
+    // The team is listed under its project; a Bot in a second project is listed there too.
+    expect(tileNames()).toEqual(["Scout", "Writer"]);
+    await expect.element(page.getByTestId("bot-board-member-ops-scout")).toBeVisible();
+  });
+
+  it("lists every Bot of a project as its own row, and the project row no longer names them", async () => {
+    const team = [dot("writer", "Writer"), dot("scout", "Scout"), dot("editor", "Editor")];
+    const data = device({
+      dots: [...team, dot("loner", "Loner")],
+      projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: ["writer", "scout", "editor"] }],
+      chats: [
+        {
+          draftId: "team-1",
+          dotId: "writer",
+          pageId: null,
+          title: "Make sure you have everything ready to manage your team of bots, Writer, Scout, Editor",
+          createdAt: 5,
+          serverId: null,
+          workspaceId: null,
+          agentId: null,
+        },
+      ],
+    });
+    await mount(data);
+    const project = page.getByTestId("bot-board-project-launch");
+    await expect.element(project).toBeVisible();
+    for (const id of ["writer", "scout", "editor"]) {
+      await expect.element(page.getByTestId(`bot-board-bot-${id}`)).toBeVisible();
+    }
+    // The project row says how many, not who.
+    const projectText = (project.element() as HTMLElement).textContent ?? "";
+    expect(projectText).toContain("3 bots");
+    for (const name of ["Writer", "Scout", "Editor"]) expect(projectText).not.toContain(name);
+    // The members follow the project row, in order, before Bots outside any project.
+    const order = [...document.querySelectorAll('[data-testid^="bot-board-"]')]
+      .map((node) => node.getAttribute("data-testid"))
+      .filter((id) => /^bot-board-(project|bot)-/.test(id ?? ""));
+    expect(order).toEqual([
+      "bot-board-project-launch",
+      "bot-board-bot-writer",
+      "bot-board-bot-scout",
+      "bot-board-bot-editor",
+      "bot-board-bot-loner",
+    ]);
+    // Rows are a list, and each member's label gives its name and status once.
+    expect(document.querySelectorAll('[role="list"] [role="listitem"]').length).toBeGreaterThan(3);
+    const label = page.getByTestId("bot-board-bot-scout").element().getAttribute("aria-label");
+    expect(label).toMatch(/^Open bot Scout\. \S/);
+    // Pressing a member opens that Bot.
+    await page.getByTestId("bot-board-bot-scout").click();
   });
 });
 
