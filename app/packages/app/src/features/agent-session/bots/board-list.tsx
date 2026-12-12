@@ -195,14 +195,7 @@ function BoardRow({
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
-  const { name, secondary, avatar } = rowContent(
-    entry,
-    data,
-    summary,
-    t,
-    detail,
-    Boolean(team),
-  );
+  const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
   const member = entry.kind === "bot" && Boolean(entry.under);
   const memberStatus = member ? (detail?.status ?? secondary) : null;
   const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;

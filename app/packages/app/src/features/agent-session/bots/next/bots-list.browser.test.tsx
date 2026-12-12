@@ -622,13 +622,16 @@ describe("projects in the selector", () => {
     const team = [dot("writer", "Writer"), dot("scout", "Scout"), dot("editor", "Editor")];
     const data = device({
       dots: [...team, dot("loner", "Loner")],
-      projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: ["writer", "scout", "editor"] }],
+      projects: [
+        { id: "launch", name: "Launch", spaceId: null, dotIds: ["writer", "scout", "editor"] },
+      ],
       chats: [
         {
           draftId: "team-1",
           dotId: "writer",
           pageId: null,
-          title: "Make sure you have everything ready to manage your team of bots, Writer, Scout, Editor",
+          title:
+            "Make sure you have everything ready to manage your team of bots, Writer, Scout, Editor",
           createdAt: 5,
           serverId: null,
           workspaceId: null,
