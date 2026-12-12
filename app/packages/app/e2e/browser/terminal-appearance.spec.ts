@@ -170,7 +170,9 @@ for (const { width, theme } of [
         await page
           .getByPlaceholder(field === "fontFamily" ? "Search fonts" : "Search sizes")
           .fill(value);
-        await page.getByText(`Use "${value}"`, { exact: true }).click();
+        // A whole size in range is a listed option; anything else is offered as typed.
+        const listed = field === "fontSize" && /^\d+$/.test(value);
+        await page.getByText(listed ? `${value} px` : `Use "${value}"`, { exact: true }).click();
       }
     }
     const saveAppearance = section.getByRole("button", {
