@@ -19,7 +19,7 @@ test("dirty checkout retains matching Full and Simplified toolbar actions", asyn
   const title = await page.getByTestId("workspace-header-title").textContent();
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveText("");
   await expect(page.getByTestId("workspace-header-menu-trigger")).toHaveAccessibleName(
-    "More options",
+    "Workspace actions",
   );
   // Publish is an Explorer tab; neither the toolbar nor More carries an entry for it.
   await expect(page.getByTestId("workspace-publish-deploy-button")).toHaveCount(0);
@@ -139,7 +139,8 @@ test("projects without an app keep setup in More in Developer and Guided", async
     await page.screenshot({ path: testInfo.outputPath(`${mode}-mobile-share-header.png`) });
 
     await page.getByTestId("workspace-header-menu-trigger").click();
-    const menu = page.getByTestId("workspace-header-menu");
+    // At phone width the menu is a sheet, which names its content.
+    const menu = page.getByTestId("workspace-header-menu-content");
     const menuShare = page.getByTestId("workspace-header-share-app");
     await expect(menuShare).toHaveCount(0);
     await expect(menu).not.toContainText("Edit scripts");
@@ -154,10 +155,13 @@ test("projects without an app keep setup in More in Developer and Guided", async
     await page.setViewportSize({ width: 1280, height: 800 });
 
     if (mode === "developer") {
-      await openSidebarSettings(page);
-      await openSettingsSection(page, "appearance");
-      await page.getByTestId("experience-guided").click();
-      await page.getByRole("button", { name: "Back to workspace" }).click();
+      // Simplified is withdrawn and has no selector, but profiles that saved it still load.
+      await page.evaluate(() => {
+        const key = "@paseo:app-settings";
+        const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
+        localStorage.setItem(key, JSON.stringify({ ...settings, experienceMode: "guided" }));
+      });
+      await page.reload();
       await expect(page).toHaveURL(workspaceUrl);
     }
   }
