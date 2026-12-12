@@ -23,22 +23,14 @@ async function openUsageDetails(page: Page, compact = false) {
   return details;
 }
 
-function taskLabelFits(trigger: Element): boolean {
-  const label = Array.from(trigger.querySelectorAll("div")).find(
-    (node) => node.textContent === "Agent" && node.childElementCount === 0,
-  );
-  return !label || label.scrollWidth <= label.clientWidth;
-}
-
 function toolbarGlyphCenters(composer: Element) {
-  const task = composer.querySelector('[data-testid="task-mode-control"]');
-  let toolbar = task?.parentElement;
-  while (toolbar && !toolbar.querySelector('[data-testid="message-input-attach-button"]')) {
-    toolbar = toolbar.parentElement;
-  }
-  // The first shared ancestor is the left group; its parent also contains
-  // context, voice and Send. The compact context circle keeps its input slot.
-  return Array.from(toolbar?.parentElement?.querySelectorAll("svg") ?? [])
+  const attach = composer.querySelector('[data-testid="message-input-attach-button"]');
+  // Climb past the attach button's own wrappers to the left group, the first
+  // ancestor holding another glyph; its parent also holds context, voice and Send.
+  // The compact context circle keeps its input slot.
+  let group = attach;
+  while (group && group.querySelectorAll("svg").length < 2) group = group.parentElement;
+  return Array.from(group?.parentElement?.querySelectorAll("svg") ?? [])
     .filter((glyph) => glyph.getClientRects().length > 0 && !glyph.closest('[role="radio"]'))
     .map((glyph) => {
       const bounds = glyph.getBoundingClientRect();
@@ -263,17 +255,14 @@ for (const width of [1280, 390])
       const input = composerLocator(page);
       await input.fill(draft);
       const composer = page.getByTestId("message-input-root").filter({ visible: true }).first();
-      const task = composer.getByTestId("task-mode-control");
+      const attach = composer.getByTestId("message-input-attach-button");
       for (const viewportWidth of [1280, 1000, 720, 390, 320]) {
         await page.setViewportSize({ width: viewportWidth, height: 900 });
-        await expect(task).toBeVisible();
+        await expect(attach).toBeVisible();
         await expect(input).toHaveValue(draft);
         await expect(pill).toHaveText("12%");
         await expect(pill.locator("svg")).toHaveAttribute("width", "32");
-        await task.focus();
-        await expect(task).toHaveCSS("outline-style", "none");
         await input.focus();
-        await expect.poll(() => task.evaluate(taskLabelFits)).toBe(true);
         await expect.poll(() => composer.evaluate(isUsageCardSettled)).toBe(true);
         await composer.screenshot({
           path: testInfo.outputPath(`composer-crop-${width}-${viewportWidth}.png`),
@@ -287,7 +276,7 @@ for (const width of [1280, 390])
             { message: `Composer toolbar icons share one row at ${viewportWidth}px` },
           )
           .toBeLessThanOrEqual(1);
-        if (!(await task.textContent())?.trim()) await expect(task.locator("svg")).toHaveCount(1);
+        await expect(attach.locator("svg")).toHaveCount(1);
         await page.screenshot({
           path: testInfo.outputPath(`composer-${width}-${viewportWidth}.png`),
         });
