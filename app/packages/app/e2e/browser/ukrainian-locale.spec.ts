@@ -144,7 +144,7 @@ for (const { width, theme } of [
     });
     await page.goto("/");
     if (width === 1100) {
-      await expect(page.getByText("Ваша бібліотека", { exact: true }).first()).toBeVisible({
+      await expect(page.getByText("Ваші проєкти", { exact: true }).first()).toBeVisible({
         timeout: 45_000,
       });
       await expect(
@@ -183,15 +183,19 @@ test("system uk-UA selects Ukrainian while explicit English remains authoritativ
 }) => {
   test.setTimeout(120_000);
   await seedLocaleFixture(page, "light", "uk-UA");
+  // Default send is a chat setting; the language picker stays on General.
+  await page.goto("/settings/chat");
+  await expect(page.getByText("Надсилання за замовчуванням", { exact: true }).first()).toBeVisible({
+    timeout: 45_000,
+  });
   await page.goto("/settings/general");
   const system = page.getByRole("button", { name: "Системна", exact: true });
   await expect(system).toBeVisible({ timeout: 45_000 });
-  await expect(
-    page.getByText("Надсилання за замовчуванням", { exact: true }).first(),
-  ).toBeVisible();
   await system.click();
   await page.getByRole("menuitem", { name: "English - Англійська", exact: true }).click();
+  await page.goto("/settings/chat");
   await expect(page.getByText("Default send", { exact: true }).first()).toBeVisible();
+  await page.goto("/settings/general");
   await page.reload();
   await expect(page.getByRole("button", { name: "English", exact: true })).toBeVisible({
     timeout: 45_000,
