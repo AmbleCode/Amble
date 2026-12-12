@@ -124,9 +124,19 @@ vi.mock("@/mobile-panels/provider", () => ({
   useIsMobilePanelActive: () => true,
   useBlockMobilePanelOpenGestures: () => {},
 }));
-vi.mock("@/mobile-panels/gestures", () => ({
-  useCloseAgentListGesture: () => ({ gesture: {}, gestureRef: { current: null } }),
-}));
+vi.mock("@/mobile-panels/gestures", async () => {
+  const { createContext } = await import("react");
+  const gesture = () => ({ gesture: {}, gestureRef: { current: null } });
+  return {
+    useCloseAgentListGesture: gesture,
+    useOpenAgentListGesture: gesture,
+    useCloseFileExplorerGesture: gesture,
+    useOpenFileExplorerGesture: () => ({}),
+    usePanelAwareHorizontalScrollGesture: () => ({}),
+    useFileExplorerCloseGestureRef: () => null,
+    FileExplorerCloseGestureContext: createContext(null),
+  };
+});
 vi.mock("@/components/sidebar-callout-slot", () => ({ SidebarCalloutSlot: () => null }));
 vi.mock("@/hosts/add-host", () => ({ useAddHost: () => () => {} }));
 vi.mock("@/plugins/registry", { spy: true });
@@ -136,7 +146,10 @@ vi.mock("@/plugins/sidebar-view", () => ({
   SidebarViewPicker: () => null,
 }));
 vi.mock("@/hooks/use-shortcut-keys", () => ({ useShortcutKeys: () => null }));
-vi.mock("@/features/navigation/activity/hooks", () => ({
+vi.mock("@/features/navigation/activity/hooks", async () => ({
+  // The hooks module also passes the pure selectors through.
+  ...(await import("@/features/navigation/activity/session-selectors")),
+  useActivityItems: () => [],
   useActivityCounts: () => ({ total: fixture.activityTotal }),
 }));
 vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
@@ -418,7 +431,10 @@ test("a wide window marks work needing attention on the account button and count
   await renderBar();
   await expect.element(page.getByTestId("sidebar-account-attention")).toBeVisible();
   await openBarAccountMenu();
-  await expect.element(page.getByTestId("sidebar-activity")).toHaveTextContent("3");
+  // A visible Activity row has its own button on the bar too; the count is in the account menu.
+  await expect
+    .element(page.getByTestId("quick-access-account-menu").getByTestId("sidebar-activity"))
+    .toHaveTextContent("3");
 });
 
 test("a wide window shows no attention mark with the Activity row off", async () => {
