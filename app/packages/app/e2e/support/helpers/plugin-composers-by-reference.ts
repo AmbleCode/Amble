@@ -835,6 +835,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(viewport);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-settings"]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await run({
       openModelSheet: () =>

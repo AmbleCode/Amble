@@ -7,6 +7,8 @@ import { loadSessionMessageReaders } from "../support/helpers/new-workspace";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
 
 type AppearanceClient = Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>>;
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
+
 const test = base.extend<{ appearancePluginClient: AppearanceClient }>({
   appearancePluginClient: [
     async ({ e2eWorker }, provide) => {
@@ -147,6 +149,7 @@ for (const { width, theme } of [
       localStorage.setItem(seedKey, "1");
     }, theme);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["terminal-appearance"]);
     await page.goto("/settings/appearance");
     await expect(page.getByTestId("settings-appearance-terminal")).toHaveCount(0);
     const extensionRoute = `/settings/hosts/${encodeURIComponent(getServerId())}/plugins/terminal-appearance/appearance`;
