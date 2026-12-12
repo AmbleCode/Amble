@@ -69,24 +69,25 @@ export function memoryScope(): string | null {
 
 function memoryOf(
   memory: BotSpecialistMemory,
-  botId: string,
+  bot: { id: string; name: string },
   mark?: BotMemoryMark,
 ): CuratedMemoryRow {
   const at = iso(memory.updatedAt) ?? new Date(0).toISOString();
   const byPerson = memory.origin.method === "explicit-save";
   // "Memory" is the title Amble gives a memory with none of its own.
-  keepAsWritten(memory.text, memory.title === "Memory" ? null : memory.title);
+  keepAsWritten(memory.text, memory.title === "Memory" ? null : memory.title, bot.name);
   return {
     id: memory.id,
     content: memory.text,
-    provenance: memory.title,
+    // Who it came from, in words. A Bot with no name reads as "A Bot".
+    provenance: byPerson ? "You" : bot.name,
     sourceId: null,
     enabled: memory.enabled,
     // A memory a Bot formed is kept only once the person approved the proposal that made it (the
     // host saves it on that decision), so there is no review left to ask for.
     reviewState: "confirmed",
     formedBy: byPerson ? "person" : "bot",
-    formedByBotId: byPerson ? null : botId,
+    formedByBotId: byPerson ? null : bot.id,
     sourceApp: null,
     sourceLink: null,
     observedAt: null,
@@ -132,7 +133,7 @@ export async function listMemories(
     const marks = await marksOf(agentId, host);
     for (const memory of result.snapshot.memories) {
       const mark = marks.find((row) => row.memoryId === memory.id);
-      if (!memory.deleted) memories.push(memoryOf(memory, bot.id, mark));
+      if (!memory.deleted) memories.push(memoryOf(memory, bot, mark));
     }
   }
   const { shown, counts } = curateMemories(
@@ -148,7 +149,7 @@ export async function listMemories(
 async function findMemory(
   memoryId: string,
   host: SeamHost,
-): Promise<{ memory: BotSpecialistMemory; agentId: string; botId: string }> {
+): Promise<{ memory: BotSpecialistMemory; agentId: string; bot: { id: string; name: string } }> {
   if (hostFeature("botKnowledge")) {
     const { document } = await readBotsDocument(host);
     for (const bot of document.bots) {
@@ -160,7 +161,7 @@ async function findMemory(
       );
       if (result.type !== "snapshot") continue;
       const memory = result.snapshot.memories.find((row) => row.id === memoryId && !row.deleted);
-      if (memory) return { memory, agentId, botId: bot.id };
+      if (memory) return { memory, agentId, bot };
     }
   }
   throw new ApiError("This memory is not there.", 404, "MEMORY_NOT_FOUND");
@@ -175,7 +176,7 @@ export async function updateMemory(
 ): Promise<Memory> {
   if (request.reviewState !== undefined) throw notAvailable("Reviewing a memory");
   const host = requireHost();
-  const { memory, agentId, botId } = await findMemory(memoryId, host);
+  const { memory, agentId, bot } = await findMemory(memoryId, host);
   const result = await sendToHost(
     "BOT_KNOWLEDGE_OUTCOME_UNKNOWN",
     (client) =>
@@ -193,7 +194,7 @@ export async function updateMemory(
   if (result.type !== "memory") {
     throw new ApiError("The memory could not be saved.", 409, "BOT_KNOWLEDGE_CONFLICT");
   }
-  return memoryOf(result.memory, botId);
+  return memoryOf(result.memory, bot);
 }
 
 /** Pins, unpins, archives or restores a memory, against the revision that was read. */
@@ -273,7 +274,8 @@ export async function createMemory(
   const host = requireHost();
   if (!hostFeature("botKnowledge")) throw notAvailable("Memory on this computer");
   const { document } = await readBotsDocument(host);
-  if (!document.bots.some((bot) => bot.id === botId)) throw botNotFound(botId);
+  const bot = document.bots.find((row) => row.id === botId);
+  if (!bot) throw botNotFound(botId);
   const agentId = memoryAgentOf(document, botId, host.serverId);
   if (!agentId) {
     throw new ApiError(
@@ -303,7 +305,7 @@ export async function createMemory(
     throw new ApiError("The memory could not be saved.", 409, "BOT_KNOWLEDGE_CONFLICT");
   }
   unknownCreates.delete(key);
-  return memoryOf(result.memory, botId);
+  return memoryOf(result.memory, bot);
 }
 
 // Memory sources are kept with each Bot's settings.

@@ -422,7 +422,6 @@ function KnowledgeContent({
             ports={ports}
             disabled={disabled}
             notify={notify}
-            allOff={allOff}
           >
             {ports.renderResearch && (
               <DedicatedResearch
@@ -752,9 +751,8 @@ function ResearchSection({
   ports,
   disabled,
   notify,
-  allOff,
   children,
-}: SectionProps & { dot: Dot; allOff: boolean; children?: ReactNode }) {
+}: SectionProps & { dot: Dot; children?: ReactNode }) {
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const { snapshot } = state;
@@ -810,7 +808,7 @@ function ResearchSection({
   );
   return (
     <View style={styles.section}>
-      {!snapshot?.binding?.policy.research && !allOff && !!snapshot && (
+      {!snapshot?.binding?.policy.research && !!snapshot && (
         <Text style={styles.muted}>
           {t("Allow Research records above before preparing research.")}
         </Text>
@@ -1406,7 +1404,8 @@ function MemoriesSection({
         </View>
       )}
       <Text accessibilityRole="header" style={styles.text}>
-        {k("memorySavedTitle", { count: memories.length })}
+        {/* The same number as "All": an archived memory is counted under Archived only. */}
+        {k("memorySavedTitle", { count: curated.counts.all })}
       </Text>
       {memories.length > 0 && (
         <MemoryViews
@@ -1541,8 +1540,11 @@ function MemoryCard({
         {memory.text}
       </Text>
       <Text selectable style={styles.muted}>
-        {memory.origin.method} · {memory.origin.agentId} · {t("Changed")}{" "}
-        {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")} {memory.revision}
+        {memory.origin.method === "explicit-save"
+          ? k("memoryByYou")
+          : k("memoryLearnedBy", { bot })}{" "}
+        · {t("Changed")} {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")}{" "}
+        {memory.revision}
       </Text>
       <View style={styles.row}>
         <Button

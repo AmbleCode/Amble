@@ -182,6 +182,9 @@ const CHATS = [
   },
 ];
 
+/** Who the fake computer says wrote its memories. */
+let writtenHow = "explicit-save";
+
 function memory(id: string, text: string, agentId: string) {
   return {
     id,
@@ -190,7 +193,7 @@ function memory(id: string, text: string, agentId: string) {
     revision: 3,
     enabled: true,
     deleted: false,
-    origin: { method: "explicit-save", agentId, createdAt: 10 },
+    origin: { method: writtenHow, agentId, createdAt: 10 },
     updatedAt: 20,
   };
 }
@@ -217,6 +220,7 @@ beforeEach(() => {
   asked.titles = [];
   features = { botKnowledge: true };
   marks = [];
+  writtenHow = "explicit-save";
   openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
@@ -460,6 +464,12 @@ describe("the Memory place", () => {
     await expect.element(page.getByRole("button", { name: "Save" })).toBeVisible();
     expect(page.getByRole("button", { name: "Archive", exact: true }).query()).toBeNull();
     expect(sent.filter(([, request]) => request.action === "list_memory_marks")).toEqual([]);
+  });
+
+  it("names the Bot that learned a memory", async () => {
+    writtenHow = "agent-reported";
+    await openPlace("memory");
+    await expect.element(page.getByText("Learned by Writer")).toBeVisible();
   });
 
   it("asks before a delete, and a no sends nothing", async () => {
