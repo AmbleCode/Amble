@@ -1125,7 +1125,10 @@ function summarizeBrowserError(
     case "browser_stale_ref":
       return "That browser element reference is stale. Take a new browser snapshot and try again.";
     case "browser_host_ambiguous":
-      return [error.message, ...(error.browserHosts ?? []).map(formatBrowserHost)].join("\n");
+      return [
+        error.message,
+        ...(error.browserHosts ?? []).map((host) => formatBrowserHost(host)),
+      ].join("\n");
     default:
       return error.message;
   }

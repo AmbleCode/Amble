@@ -222,7 +222,7 @@ test.describe("Publish settled states (real theme)", () => {
     await expect(page.getByText("Project configuration", { exact: true })).toBeVisible();
     await expect(page.getByText("Command-line tool", { exact: true })).toBeVisible();
     await expect(page.getByText("Provider account", { exact: true })).toBeVisible();
-    await expect(page.getByText("Project link", { exact: true })).toBeVisible();
+    await expect(page.getByText("Destination project", { exact: true })).toBeVisible();
     await expect(page.getByText("The project is ready to deploy.")).toBeVisible();
 
     const run = page.getByTestId("store-publish-web-run");

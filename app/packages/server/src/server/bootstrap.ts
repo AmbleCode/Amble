@@ -742,7 +742,10 @@ export interface PaseoDaemonConfig {
   peerCoordination?: boolean;
   remoteAccess?: import("@getpaseo/protocol/messages").HostRemoteAccess;
   skillSelection?: AgentSkillSelection;
-  orchestration?: import("@getpaseo/protocol/messages").MutableDaemonConfig["orchestration"];
+  /** As saved: any part may be absent until startup fills it in. */
+  orchestration?: Partial<
+    NonNullable<import("@getpaseo/protocol/messages").MutableDaemonConfig["orchestration"]>
+  >;
   pluginsEnabled?: boolean;
   plugins?: Record<string, PluginSource>;
   pluginRegistries?: PluginRegistries;

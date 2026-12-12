@@ -412,6 +412,10 @@ function WorkspaceDocumentTitleEffect({
       titleState === "loading"
         ? t("workspace.tabs.loading")
         : resolvedLabel || t("workspace.tabs.fallback.workspace");
+    // A retained workspace unmounts this on the way out; its tab's name must not stay behind.
+    return () => {
+      document.title = "Amble";
+    };
   }, [label, titleState, t]);
 
   return null;
