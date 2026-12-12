@@ -4,6 +4,7 @@ import { startRelay } from "../../../../server/src/features/remote-routes/remote
 import { OWNER_PERMISSIONS } from "../../../../server/src/server/authorization/owner-permissions";
 import { connectDaemonClient } from "./daemon-client-loader";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
+import { ensureSettingsScopeOpen } from "./settings";
 
 export interface LinkedHost {
   serverId: string;
@@ -213,6 +214,8 @@ export async function expectHostInHostPicker(
   serverId: string,
   expected: "listed" | "not listed",
 ): Promise<void> {
+  // A device page opens with the computer scope, and its picker, collapsed.
+  await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-picker").click();
   await expect(page.getByTestId(`settings-host-picker-item-${serverId}`)).toHaveCount(
     expected === "listed" ? 1 : 0,
