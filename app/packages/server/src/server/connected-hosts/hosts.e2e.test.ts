@@ -18,6 +18,11 @@ import {
   type NetworkTunnelFrame,
 } from "@getpaseo/protocol/network-tunnel";
 
+// The first client connection imports the outbound validator on demand, inside the client's
+// 15 s connect deadline, and Vite can take many seconds to transform it. Load it during
+// collection, which has no deadline. The daemons here run in this process and reuse it.
+await import("@getpaseo/protocol/validation/ws-outbound");
+
 const cleanup: (() => Promise<unknown>)[] = [];
 
 // These asynchronous failures otherwise disappear into the fixture's silent logger.
