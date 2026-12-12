@@ -1,5 +1,13 @@
 import { ChordsQuickActions, useChordsBotScope } from "./extensions/index";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { router } from "expo-router";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -298,7 +306,7 @@ export function DotSettings({
   initialGroupKey,
   placement = "sheet",
   tools,
-  lead,
+  places,
   trail,
 }: {
   dot: Dot;
@@ -316,8 +324,12 @@ export function DotSettings({
   placement?: "sheet" | "bar" | "embedded";
   /** Opens the bot's own Memories and Scheduled panels, where the host provides them. */
   tools?: BotSettingsTools;
-  /** Shown first, above the Bot's look and name: the new layout's summary of what the Bot has. */
-  lead?: ReactNode;
+  /**
+   * Rows that open what the Bot has outside this form, each drawn in the section it belongs to.
+   * With them the Bot's chats and schedules follow who it is, so they are reached without a
+   * scroll to the foot of the form.
+   */
+  places?: { routines: ReactElement[]; knowledge: ReactElement[] };
   /** Shown last, after every section of the form: the new layout's upkeep panels. */
   trail?: ReactNode;
 }) {
@@ -786,11 +798,18 @@ export function DotSettings({
       <IncomingCallSettingField botId={dot.id} />
     </SettingsDisclosureRow>
   );
+  const chatsSection = connectedSections ? (
+    <View ref={tasksRef} collapsable={false} testID="bot-settings-tasks-group">
+      <SettingsSection title={t("Chats and schedules")} testID="bot-settings-chats-section">
+        {connectedSections}
+      </SettingsSection>
+    </View>
+  ) : null;
   const content = (
     <PaneSurfaceProvider>
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
-        {lead}
         {identitySection}
+        {places ? chatsSection : null}
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
         <SettingsSection title={t("Permissions")} testID="bot-settings-permissions">
@@ -827,6 +846,7 @@ export function DotSettings({
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
+            {places?.knowledge}
             {spacesRow}
             <EditBotProjects
               dotId={dot.id}
@@ -857,18 +877,13 @@ export function DotSettings({
                 }
               />
             </View>
+            {places?.routines}
           </PaneRows>
         </SettingsSection>
         <SettingsSection title={t("How it speaks")} testID="bot-settings-voice-section">
           <PaneRows>{voiceRow}</PaneRows>
         </SettingsSection>
-        {connectedSections ? (
-          <View ref={tasksRef} collapsable={false} testID="bot-settings-tasks-group">
-            <SettingsSection title={t("Chats and schedules")} testID="bot-settings-chats-section">
-              {connectedSections}
-            </SettingsSection>
-          </View>
-        ) : null}
+        {places ? null : chatsSection}
         <PaneRows>
           <BotManageSection
             dot={dot}

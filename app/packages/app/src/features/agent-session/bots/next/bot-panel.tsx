@@ -1,23 +1,13 @@
 // The Bot panel in the new Bots layout (`DESIGN.md` §2): everything about one Bot, beside its chat
 // on a wide window and in the chat's place otherwise. It is Amble's long Bot settings form, the one
-// editor for a Bot (autosave, Done, Delete with its guards), led by the eight things a Bot has in
-// their fixed order. Each of those opens its part of the form, or the current layout for the parts
-// not in the new layout yet.
-import {
-  Activity,
-  Brain,
-  CalendarClock,
-  MessagesSquare,
-  Monitor,
-  Plug,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react-native";
+// editor for a Bot (autosave, Done, Delete with its guards), drawn as a sidebar. What a Bot has
+// outside the form (routines, activity, memory, skills, apps) is a row of the section it belongs to.
+import { Activity, Brain, CalendarClock, Plug, Sparkles } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import type { BotsT } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { SettingsDetailRow } from "@/components/settings";
 import {
   resolveBotsSettingsServerId,
   resolveDotComputerServerId,
@@ -25,144 +15,101 @@ import {
 import { DotSettings, type SpecialistSettingsGroup } from "../dot-home";
 import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
 import { checkpointBotsOf } from "../hermes/checkpoint-bots";
-import type { KitIcon } from "../kit/components/icon";
-import { Row, Rows } from "../kit/components/rows";
+import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotChat, DotsData } from "../model";
-import { botPanelRows, type BotThing, type BotThingRow, type UpkeepThing } from "./bot-panel-model";
+import { botPlaces, type UpkeepThing } from "./bot-panel-model";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
 
-const ICONS: Record<BotThing, KitIcon> = {
-  conversations: MessagesSquare,
+type Place = "routines" | "activity" | "memory" | "skills" | "apps";
+
+const ICONS: Record<Place, KitIcon> = {
   routines: CalendarClock,
+  activity: Activity,
   memory: Brain,
   skills: Sparkles,
   apps: Plug,
-  computer: Monitor,
-  approvals: ShieldCheck,
-  activity: Activity,
 };
 
-function titleOf(t: BotsT, thing: BotThing): string {
-  switch (thing) {
-    case "conversations":
-      return t("Conversations");
-    case "routines":
-      return t("Routines");
-    case "memory":
-      return t("Memory");
-    case "skills":
-      return t("Skills");
-    case "apps":
-      return t("Apps");
-    case "computer":
-      return t("Computer");
-    case "approvals":
-      return t("Approvals");
-    case "activity":
-      return t("Activity");
-  }
-}
-
-function summaryOf(t: BotsT, row: BotThingRow, computer: string): string {
-  if (row.target.kind === "current") return t("Opens in the current layout");
-  switch (row.thing) {
-    case "conversations":
-      return row.chats === 1 ? t("1 chat") : t("{{count}} chats", { count: row.chats ?? 0 });
-    case "routines":
-      return t("Schedules, check-ins, responsibilities and tracked pages");
-    case "memory":
-      return t("What this Bot remembers");
-    case "skills":
-      return t("What this Bot knows how to do");
-    case "apps":
-      return row.on ? t("Connected apps on") : t("Connected apps off");
-    case "computer":
-      return computer;
-    case "approvals":
-      return t("Computer rules and auto-review");
-    default:
-      return "";
-  }
-}
-
-/** One of the things: its part of the form, or the current layout where it lives for now. */
-function BotThingItem({
-  row,
+/** A row of the sidebar that opens one of the Bot's places. */
+function PlaceRow({
+  place,
+  label,
+  hint,
   dotId,
-  computer,
-  reveal,
-  openInCurrent,
   showRoutines,
   showUpkeep,
 }: {
-  row: BotThingRow;
+  place: Place;
+  label: string;
+  hint?: string;
   dotId: string;
-  computer: string;
-  reveal(group: SpecialistSettingsGroup): void;
-  openInCurrent(botId?: string): void;
   showRoutines(botId: string): void;
   showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
-  const { t } = useBotsStrings();
-  const { target } = row;
   const press = useCallback(() => {
-    if (target.kind === "group") reveal(target.group);
-    else if (target.kind === "routines") showRoutines(dotId);
-    else if (target.kind === "upkeep") showUpkeep(target.place, dotId);
-    else openInCurrent(dotId);
-  }, [dotId, openInCurrent, reveal, showRoutines, showUpkeep, target]);
+    if (place === "routines") showRoutines(dotId);
+    else if (place === "activity") showUpkeep("bot-activity", dotId);
+    else showUpkeep(place === "apps" ? "plugins" : place, dotId);
+  }, [dotId, place, showRoutines, showUpkeep]);
+  const leading = useMemo(
+    () => <Icon icon={ICONS[place]} size={16} color="muted-foreground" />,
+    [place],
+  );
   return (
-    <Row
-      icon={ICONS[row.thing]}
-      title={titleOf(t, row.thing)}
-      description={summaryOf(t, row, computer)}
+    <SettingsDetailRow
+      label={label}
+      hint={hint}
+      leading={leading}
       onPress={press}
-      testID={`bots-next-bot-thing-${row.thing}`}
+      testID={`bots-next-bot-place-${place}`}
     />
   );
 }
 
-/** The eight things this Bot has, as far as there is something to set for each. */
-function BotThings({
-  data,
-  dot,
-  hosts,
-  reveal,
-  openInCurrent,
-  showRoutines,
-  showUpkeep,
-}: {
-  data: DotsData;
-  dot: Dot;
-  hosts: readonly FrameSettingsHost[];
-  reveal(group: SpecialistSettingsGroup): void;
-  openInCurrent(botId?: string): void;
-  showRoutines(botId: string): void;
-  showUpkeep(place: UpkeepThing, botId: string): void;
-}) {
+/** The place rows for `dot`, by the section of the sidebar each sits in. */
+function usePlaceRows(
+  data: DotsData,
+  dot: Dot,
+  showRoutines: (botId: string) => void,
+  showUpkeep: (place: UpkeepThing, botId: string) => void,
+) {
   const { t } = useBotsStrings();
-  const rows = useMemo(() => botPanelRows({ dot, chats: data.chats }), [data.chats, dot]);
-  const serverId = resolveDotComputerServerId(dot, data.chats, data.runsOn);
-  const computer = serverId
-    ? hosts.find((host) => host.serverId === serverId)?.label || t("Saved computer unavailable")
-    : t("No computer selected");
-  return (
-    <Rows testID="bots-next-bot-things">
-      {rows.map((row) => (
-        <BotThingItem
-          key={row.thing}
-          row={row}
-          dotId={dot.id}
-          computer={computer}
-          reveal={reveal}
-          openInCurrent={openInCurrent}
-          showRoutines={showRoutines}
-          showUpkeep={showUpkeep}
-        />
-      ))}
-    </Rows>
-  );
+  return useMemo(() => {
+    const has = botPlaces({ dot, chats: data.chats });
+    const row = (place: Place, label: string, hint?: string) => (
+      <PlaceRow
+        key={place}
+        place={place}
+        label={label}
+        hint={hint}
+        dotId={dot.id}
+        showRoutines={showRoutines}
+        showUpkeep={showUpkeep}
+      />
+    );
+    const routines = [];
+    if (has.routines)
+      routines.push(
+        row(
+          "routines",
+          t("Routines"),
+          t("Schedules, check-ins, responsibilities and tracked pages"),
+        ),
+      );
+    if (has.activity) routines.push(row("activity", t("Activity")));
+    const knowledge = [];
+    if (has.memory) knowledge.push(row("memory", t("Memory"), t("What this Bot remembers")));
+    if (has.skills) knowledge.push(row("skills", t("Skills"), t("What this Bot knows how to do")));
+    knowledge.push(
+      row(
+        "apps",
+        t("Apps"),
+        dot.policy?.connectedApps === true ? t("Connected apps on") : t("Connected apps off"),
+      ),
+    );
+    return { routines, knowledge };
+  }, [data.chats, dot, showRoutines, showUpkeep, t]);
 }
 
 export interface BotPanelProps {
@@ -174,8 +121,6 @@ export interface BotPanelProps {
   /** The part of the form asked for last, and a key that changes with every ask. */
   group?: SpecialistSettingsGroup;
   groupKey: number;
-  /** Opens a part of the form. */
-  reveal(group: SpecialistSettingsGroup): void;
   close(): void;
   openChat(chat: DotChat): void;
   chatGone(dotId: string, draftId: string): void;
@@ -198,7 +143,6 @@ export function BotPanel({
   shownDraftId,
   group,
   groupKey,
-  reveal,
   close,
   openChat,
   chatGone,
@@ -222,20 +166,7 @@ export function BotPanel({
     openInCurrent,
     showRoutines,
   });
-  const lead = useMemo(
-    () => (
-      <BotThings
-        data={data}
-        dot={dot}
-        hosts={hosts}
-        reveal={reveal}
-        openInCurrent={openInCurrent}
-        showRoutines={showRoutines}
-        showUpkeep={showUpkeep}
-      />
-    ),
-    [data, dot, hosts, openInCurrent, reveal, showRoutines, showUpkeep],
-  );
+  const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
   // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =
@@ -273,7 +204,7 @@ export function BotPanel({
           initialGroupKey={groupKey}
           tools={tools}
           placement="bar"
-          lead={lead}
+          places={places}
           trail={trail}
         />
       </View>

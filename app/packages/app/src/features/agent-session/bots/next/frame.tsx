@@ -754,11 +754,6 @@ function FrameBody({
     },
     [leaveRoutines, showBotPanel],
   );
-  const revealInPanel = useCallback((group: SpecialistSettingsGroup) => {
-    panelSequence.current += 1;
-    const key = panelSequence.current;
-    setPanel((current) => (current ? { ...current, group, key } : current));
-  }, []);
   // The panel's chat list opens a chat in the Bot's place; on a phone that is back over the panel.
   const openChatHere = useCallback(
     (chat: DotChat) => {
@@ -895,7 +890,6 @@ function FrameBody({
       hosts={hosts}
       shownDraftId={shownDrafts[target.id]}
       size={size}
-      reveal={revealInPanel}
       close={closePanel}
       openChat={openChatHere}
       chatGone={leaveChat}
