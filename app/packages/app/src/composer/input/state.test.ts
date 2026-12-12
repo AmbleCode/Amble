@@ -53,6 +53,7 @@ describe("composer surface presentation", () => {
     expect(resolveComposerSurfacePresentation(false)).toEqual({
       input: { opacity: 1, pointerEvents: "auto" },
       overlay: { opacity: 0, pointerEvents: "none" },
+      overlayDocked: false,
     });
   });
 
@@ -60,7 +61,17 @@ describe("composer surface presentation", () => {
     expect(resolveComposerSurfacePresentation(true)).toEqual({
       input: { opacity: 0, pointerEvents: "none" },
       overlay: { opacity: 1, pointerEvents: "auto" },
+      overlayDocked: false,
     });
+  });
+
+  it("keeps the input visible and docks the controls during live dictation", () => {
+    expect(resolveComposerSurfacePresentation(true, true)).toEqual({
+      input: { opacity: 1, pointerEvents: "auto" },
+      overlay: { opacity: 1, pointerEvents: "auto" },
+      overlayDocked: true,
+    });
+    expect(resolveComposerSurfacePresentation(false, true).overlayDocked).toBe(false);
   });
 });
 
