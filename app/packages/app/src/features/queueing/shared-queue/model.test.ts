@@ -91,6 +91,25 @@ describe("one pending queue", () => {
       "This device",
     );
   });
+  it("shows this device's rows in its send order while the host still has the old one", () => {
+    const item = (id: string) => ({ id, text: id, attachments: [] });
+    const shared = snapshot([
+      entry({ id: "a", order: 1 }),
+      entry({ id: "remote", sourceId: "phone", order: 2 }),
+      entry({ id: "b", order: 3 }),
+    ]);
+    const rows = mergePendingQueue({
+      agentId: "agent",
+      local: [item("b"), item("a"), item("unsynced")],
+      shared,
+    });
+    expect(rows.map((row) => row.local?.id ?? row.shared?.id)).toEqual([
+      "b",
+      "remote",
+      "a",
+      "unsynced",
+    ]);
+  });
   it("handles empty queues without placeholder rows", () => {
     expect(mergePendingQueue({ agentId: "agent", local: [], shared: snapshot([]) })).toEqual([]);
   });
