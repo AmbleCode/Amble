@@ -6,7 +6,7 @@ import {
   openCompactSettings,
   openSettingsSection,
 } from "../support/helpers/settings";
-import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { buildOpenProjectRoute, buildSettingsSectionRoute } from "@/utils/host-routes";
 
 // Substitute Electron IPC only; navigation, settings owners and persistence use
 // the real themed app. The same spec can run against the retained dev preview.
@@ -85,7 +85,7 @@ for (const { width, largeText, name } of [
   { width: 390, largeText: false, name: "compact" },
   { width: 320, largeText: true, name: "narrow-light-large-text" },
 ]) {
-  test(`General includes Layout and retains preferences (${name})`, async ({ page }) => {
+  test(`Chat & panes includes Layout and retains preferences (${name})`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
@@ -100,6 +100,8 @@ for (const { width, largeText, name } of [
       await page.screenshot({
         path: path.join(process.env.PASEO_QA_SCREENSHOT_DIR, `sidebar-sync-general-${name}.png`),
       });
+    // The open-location rows and the send behaviour are on Chat & panes.
+    await page.goto(buildSettingsSectionRoute("chat"));
     await expect(visibleId(page, "settings-general-layout")).toBeVisible();
     await expect(page.getByRole("button", { name: /.*Queue.*/ }).first()).toBeVisible();
     await expectPreferences(page);
@@ -126,7 +128,6 @@ for (const { width, largeText, name } of [
       "On the side",
     );
     await page.reload({ waitUntil: "domcontentloaded" });
-    await openGeneral(page, width);
     await expect(visibleId(page, "settings-layout-diffs").getByRole("button")).toHaveText(
       "On the side",
     );
@@ -140,17 +141,20 @@ for (const { width, largeText, name } of [
       "On the side",
     );
     if (width > 800) {
-      await expect(visibleId(page, "settings-detail-header-title")).toHaveText("General");
+      await expect(visibleId(page, "settings-detail-header-title")).toHaveText("Chat & panes");
       await expect(
-        visibleId(page, "settings-sidebar").getByRole("button", { name: "General", exact: true }),
+        visibleId(page, "settings-sidebar").getByRole("button", {
+          name: "Chat & panes",
+          exact: true,
+        }),
       ).toHaveAttribute("aria-current", "location");
     } else {
       await goBackInSettings(page);
     }
     const search = visibleId(page, "settings-search-input");
     await search.fill("Layout");
-    const result = visibleId(page, "settings-search-result-app-general");
-    await expect(result).toContainText("General");
+    const result = visibleId(page, "settings-search-result-app-chat");
+    await expect(result).toContainText("Chat & panes");
     await result.click();
     await expect(
       visibleId(page, "settings-layout-explorerFiles").getByRole("button"),
@@ -158,22 +162,24 @@ for (const { width, largeText, name } of [
     if (width <= 800) await goBackInSettings(page);
     const sidebar = visibleId(page, "settings-sidebar");
     await expect(sidebar.getByRole("button", { name: "Layout", exact: true })).toHaveCount(0);
-    const general = sidebar.getByRole("button", { name: "General", exact: true });
-    if (!(await general.isVisible())) {
+    const chat = sidebar.getByRole("button", { name: "Chat & panes", exact: true });
+    if (!(await chat.isVisible())) {
       await visibleId(page, "settings-scope-this-device").click();
     }
-    await general.click();
+    await chat.click();
     await expect(visibleId(page, "settings-general-layout")).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
 
-test("ordinary browser General retains platform availability", async ({ page }) => {
+test("ordinary browser settings leave out the desktop-only layout rows", async ({ page }) => {
   await gotoAppShell(page);
   await openSettings(page);
   await expect(visibleId(page, "settings-detail-header-title")).toHaveText("General");
   await expect(visibleId(page, "settings-detail-scope-subtitle")).toHaveCount(0);
+  await page.goto(buildSettingsSectionRoute("chat"));
+  await expect(visibleId(page, "settings-detail-header-title")).toHaveText("Chat & panes");
   await expect(visibleId(page, "settings-general-layout")).toHaveCount(0);
   await visibleId(page, "settings-search-input").fill("Open location");
-  await expect(visibleId(page, "settings-search-result-app-general")).toHaveCount(0);
+  await expect(visibleId(page, "settings-search-result-app-chat")).toHaveCount(0);
 });
