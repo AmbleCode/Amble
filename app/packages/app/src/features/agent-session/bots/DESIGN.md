@@ -211,8 +211,9 @@ Hidden panes stop polling. Phones show the computer's activity, not its screen.
 
 ### Settings for one Bot
 
-The Bot panel lists the eight things in order, each a row with a one-line summary opening its
-page or section. Edits save as you make them; there is no Save button. Delete bot is the last
+The Bot panel is one sidebar of titled sections, with no menu of the eight things over it. What is
+set there (chats, computer, approvals) is in its section; what has a place of its own (routines,
+activity, memory, skills, apps) is a row of the section it belongs to, one step away. Edits save as you make them; there is no Save button. Delete bot is the last
 row, confirmed, and names the running work it stops.
 
 ## 6. Words
