@@ -310,7 +310,7 @@ describe("Session Manager prompt admission", () => {
       worktreesRoot: "/tmp/worktrees",
       imageValidationSignal: () => new AbortController().signal,
       noteBrowserRequester: vi.fn(),
-    admitLockedHostPrompt: vi.fn(),
+      admitLockedHostPrompt: vi.fn(),
       assertRemoteProviderAllowed: vi.fn(),
       createSessionAgentAuthority: () => ({ assertCanRun: vi.fn() }),
       resolveSessionCreateAgentIntent: async ({ request }: { request: CreateAgentRequest }) => ({
@@ -627,7 +627,7 @@ describe("Session Manager prompt admission", () => {
         agentId: resolved.snapshot.manager.agentId,
       }),
       noteBrowserRequester: vi.fn(),
-    admitLockedHostPrompt: vi.fn(),
+      admitLockedHostPrompt: vi.fn(),
       assertRemoteMessageAllowed: async () => {},
       // The fixture sender is this computer's owner, so saved routing modes are not blocked.
       isRoutingEntryOwner: () => true,
