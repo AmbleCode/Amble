@@ -23,6 +23,7 @@ import {
   boardEntries,
   boardEntryKey,
   boardEntryKeys,
+  savedBoardEntries,
   type BoardEntry,
   type BoardListOptions,
 } from "./board-list-model";
@@ -83,12 +84,24 @@ function botSecondary(
   return t("Start a conversation");
 }
 
+function teamCount(count: number, t: Translate): string {
+  if (count === 0) return t("No bots yet");
+  return count === 1 ? t("1 bot") : t("{{count}} bots", { count: String(count) });
+}
+
+/** A chat title that lists the team ("... manage your team, Ada, Bo") repeats what the rows show. */
+function namesAMember(title: string, names: readonly string[]): boolean {
+  const lower = title.toLowerCase();
+  return names.some((name) => name.length > 1 && lower.includes(name.toLowerCase()));
+}
+
 function rowContent(
   entry: BoardEntry,
   data: DotsData,
   summary: ReturnType<typeof projectSummary> | null,
   t: Translate,
   detail: BotTileDetail | undefined,
+  team: boolean,
 ) {
   if (entry.kind === "bot") {
     const name = entry.dot.name.trim() || t("Unnamed bot");
@@ -99,10 +112,16 @@ function rowContent(
     };
   }
   const members = summary?.members ?? [];
-  let secondary =
-    members.map((dot) => dot.name.trim() || t("Unnamed bot")).join(", ") || t("No bots yet");
+  const names = members.map((dot) => dot.name.trim()).filter(Boolean);
+  // With the team listed as rows beneath, the project's own line never spells the members out.
+  let secondary = team
+    ? teamCount(members.length, t)
+    : members.map((dot) => dot.name.trim() || t("Unnamed bot")).join(", ") || t("No bots yet");
   if (summary?.draft) secondary = t("Draft: {{text}}", { text: summary.draft });
-  else if (summary?.latestChat) secondary = summary.latestChat.title.trim() || t("Untitled chat");
+  else if (summary?.latestChat) {
+    const title = summary.latestChat.title.trim() || t("Untitled chat");
+    if (!team || !namesAMember(title, names)) secondary = title;
+  }
   return {
     name: entry.project.name.trim() || t("Untitled project"),
     secondary,
@@ -140,9 +159,12 @@ function BoardRow({
   isActive,
   onRowHeight,
   roster,
+  team,
 }: {
   entry: BoardEntry;
   data: DotsData;
+  /** The team is listed as rows under each project. */
+  team?: boolean;
   selected: boolean;
   open(entry: BoardEntry): void;
   drag?(): void;
@@ -170,7 +192,16 @@ function BoardRow({
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
-  const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail);
+  const { name, secondary, avatar } = rowContent(
+    entry,
+    data,
+    summary,
+    t,
+    detail,
+    Boolean(team),
+  );
+  const member = entry.kind === "bot" && Boolean(entry.under);
+  const memberStatus = member ? (detail?.status ?? secondary) : null;
   const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
   const key = boardEntryKey(entry);
   const layout = useCallback(
@@ -182,17 +213,23 @@ function BoardRow({
       accessibilityRole="button"
       accessibilityLabel={
         entry.kind === "bot"
-          ? t("Open bot {{name}}", { name })
+          ? memberStatus
+            ? t("Open bot {{name}}. {{status}}", { name, status: memberStatus })
+            : t("Open bot {{name}}", { name })
           : t("Open project {{name}}", { name })
       }
       accessibilityState={accessibilityState}
       onPress={press}
-      onLongPress={drag}
+      onLongPress={member ? undefined : drag}
       delayLongPress={220}
       onHoverIn={enter}
       onHoverOut={leave}
       style={rowStyle}
-      testID={`bot-board-${entry.kind}-${entry.id}`}
+      testID={
+        entry.kind === "bot" && entry.repeat
+          ? `bot-board-member-${entry.under}-${entry.id}`
+          : `bot-board-${entry.kind}-${entry.id}`
+      }
     >
       <View style={styles.avatarSlot}>
         {avatar}
@@ -222,7 +259,16 @@ function BoardRow({
     </PressHighlight>
   );
   return (
-    <View onLayout={layout} style={styles.cell} testID={`bot-board-row-${entry.kind}-${entry.id}`}>
+    <View
+      onLayout={layout}
+      style={[styles.cell, member && styles.memberCell]}
+      role={team ? "listitem" : undefined}
+      testID={
+        entry.kind === "bot" && entry.repeat
+          ? `bot-board-row-member-${entry.under}-${entry.id}`
+          : `bot-board-row-${entry.kind}-${entry.id}`
+      }
+    >
       <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
         {rowButton}
       </RowMenu>
@@ -314,7 +360,7 @@ export function BotsBoardList({
   const dragEnd = useCallback(
     (next: BoardEntry[]) => {
       if (!reorderMessages || !next.length) return;
-      reorderMessages(boardEntryKeys(next));
+      reorderMessages(boardEntryKeys(savedBoardEntries(next)));
     },
     [reorderMessages],
   );
@@ -344,6 +390,7 @@ export function BotsBoardList({
         isActive={isActive}
         onRowHeight={rowHeight}
         roster={roster}
+        team={listing?.team}
       />
     ),
     [data, destination, listing, open, rowHeight, roster],
@@ -390,7 +437,7 @@ export function BotsBoardList({
       {!entries.length && (
         <Text style={styles.secondary}>{t("Add a bot or a project to get started.")}</Text>
       )}
-      <View onLayout={dragListLayout}>
+      <View onLayout={dragListLayout} accessibilityRole={listing?.team ? "list" : undefined}>
         <DraggableList
           testID="bot-board-rows"
           data={entries}
@@ -448,6 +495,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   addIcon: { color: theme.colors.foregroundMuted },
   cell: { paddingBottom: theme.spacing[0.5] },
+  memberCell: { paddingLeft: theme.spacing[6] },
   row: {
     flexDirection: "row",
     alignItems: "center",
