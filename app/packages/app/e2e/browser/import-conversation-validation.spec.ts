@@ -50,6 +50,9 @@ const test = base.extend<{}, { importFixtures: ImportFixtures }>({
     version: 1,
     agents: {
       providers: {
+        // The chats are read from the fixture's history, but Claude must be installed to import
+        // them, and the runner has no Claude CLI.
+        claude: { command: [process.execPath] },
         codex: { enabled: false },
         copilot: { enabled: false },
         omp: { enabled: false },
