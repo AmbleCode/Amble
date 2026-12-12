@@ -31,6 +31,11 @@ trusted code.
   **Reload** or **Keep mine**.
 - **Edit in place.** Edit the source in Code view, or let an agent rewrite the
   whole document. Either path adds a revision.
+- **Edit on the canvas.** With the Edit panel open, click an element in Preview to
+  pick it: the frame outlines its margin, padding and content boxes, and a small
+  toolbar above the selection edits text in place (double-click also works),
+  toggles bold, or sets left, centre or right alignment. Those actions go through
+  the same validated patch and revision path as the panel fields.
 - **Shared history.** Undo and redo step through panel edits, agent edits,
   renames, deletions and creations in the order they happened.
 - **Export.** The Export menu downloads HTML, Markdown (a text outline) or a ZIP (HTML, extracted
