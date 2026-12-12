@@ -2,10 +2,7 @@ import net from "node:net";
 import { expect, test } from "../support/fixtures";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
-import {
-  createAgentTabFromMenu,
-  waitForWorkspaceTabsVisible,
-} from "../support/helpers/workspace-tabs";
+import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 
 test.use({
@@ -75,8 +72,6 @@ test("preview and startup output share a tab row with the site selected", async 
   try {
     await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
     await waitForWorkspaceTabsVisible(page);
-    // A workspace now opens on New tab, so open the chat the preview sits beside.
-    await createAgentTabFromMenu(page);
     await page.getByTestId("workspace-preview-picker").click();
     await page.getByRole("button", { name: "Development", exact: true }).click();
     await page.getByRole("button", { name: "Run set", exact: true }).click();
