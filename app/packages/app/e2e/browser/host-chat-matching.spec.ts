@@ -2,6 +2,7 @@ import { test, expect } from "../support/fixtures";
 import { buildHostAgentDetailRoute } from "@/utils/host-routes";
 import { getServerId } from "../support/helpers/server-id";
 import { waitForSettledPosition } from "../support/helpers/sheet-layout";
+import { unarchiveAgentFromConversation } from "../support/helpers/archive-tab";
 
 test("host matches closes, reopens and new chats across signed-out devices", async ({
   page,
@@ -47,10 +48,12 @@ test("host matches closes, reopens and new chats across signed-out devices", asy
     await expect(tab(page, first.id)).toHaveCount(0);
     await expect(tab(page, second.id)).toBeVisible();
     await expect(tab(remote, second.id)).toBeVisible();
-    // Dismissal leaves the host lifecycle intact and survives both clients reconnecting.
-    expect(
-      (await e2eWorkerClient.fetchAgents({ scope: "active" })).entries.map(({ agent }) => agent.id),
-    ).toContain(first.id);
+    // Closing an ordinary chat's tab archives it on the host, and only that chat. The close
+    // survives both clients reconnecting.
+    const activeIds = async () =>
+      (await e2eWorkerClient.fetchAgents({ scope: "active" })).entries.map(({ agent }) => agent.id);
+    await expect.poll(activeIds).not.toContain(first.id);
+    expect(await activeIds()).toContain(second.id);
     await remote.reload();
     await expect(tab(remote, second.id)).toBeVisible();
     await expect(tab(remote, first.id)).toHaveCount(0);
@@ -58,6 +61,8 @@ test("host matches closes, reopens and new chats across signed-out devices", asy
     await expect(tab(page, second.id)).toBeVisible();
     await expect(tab(page, first.id)).toHaveCount(0);
     await remote.goto(buildHostAgentDetailRoute(getServerId(), first.id, workspace.workspaceId));
+    await unarchiveAgentFromConversation(remote);
+    await expect.poll(activeIds).toContain(first.id);
     await expect(tab(remote, first.id)).toBeVisible();
     await expect(tab(page, first.id)).toBeVisible();
     const added = await create("A new chat created on the host");
