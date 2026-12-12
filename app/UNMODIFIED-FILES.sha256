@@ -360,16 +360,13 @@ bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/a
 f98b30c856b416ed16cb10168eeb9682e043c4fd32a00608034de513ae125e27  app/packages/app/e2e/support/helpers/daemon-lifecycle.ts
 52d340c81991ada928f4748cf01bcb9316e39f6990af9a86673898f2512a6892  app/packages/app/e2e/support/helpers/daemon-port.ts
 c6fb4d4d593ecb63c0c76108ec057ab8cbe7f8d55fae865793b9af6d2ddf3077  app/packages/app/e2e/support/helpers/daemon-registry.ts
-29d5a88efe987fda90d2db39ceee1ca9f46e4dc02f410a0cfdc950d5bd281c8e  app/packages/app/e2e/support/helpers/daemon-websocket-gate.ts
 7d40e53071076a41085d1ee08d1581a2a8fd0936bf72255550c2f4a72d5f32ab  app/packages/app/e2e/support/helpers/diagram.ts
 e89017295170bc912faa871bf15f1de04d88f8c24acfed7a8c70454d1a28febc  app/packages/app/e2e/support/helpers/directory-listing-gate.ts
 a8548046f46fb000749b7db3fadff94b9e97897bfa54ca2bdb72150f33c7c48a  app/packages/app/e2e/support/helpers/file-callouts.ts
-369ea8f64d917a2d177bab5025e91818af34858418714232ae68ba26f237ba89  app/packages/app/e2e/support/helpers/file-explorer.ts
 d4358c007cebf918ba124049eb2917a9f694a84b9b417b9d476037f263627e66  app/packages/app/e2e/support/helpers/file-read-gate.ts
 30f31cd6b7515e4b75e5b3f3674239460311e372eac1cef7e772eadb0f2cb7de  app/packages/app/e2e/support/helpers/file-upload-gate.ts
 2f579e657058f96371f771f28244e3ff16a4c6f809bff3a6f9da7d8cf4bce964  app/packages/app/e2e/support/helpers/hosts.ts
 f3b1da3a3e24af3b7e14b947f9beb9e9423099f1bc7360125044c13b9ac725bd  app/packages/app/e2e/support/helpers/import-session.ts
-359fec4584c3a044d1c76a1967e9cbb50eb3ce053191ce5d935c0e3ab98d531d  app/packages/app/e2e/support/helpers/launcher.ts
 14a88f2b9e1757b493100739bd81fe45dfe8907eb90296519856b073fade1284  app/packages/app/e2e/support/helpers/local-desktop-host.ts
 f0eae584c68eca1586dcbf367d5a7b9ee37be78ce716c4d95f322462ce75ead4  app/packages/app/e2e/support/helpers/mock-agent.ts
 06675c20bfa09700a2d0aaf77238e773ff8d5198b754a5e68e88cac37836be40  app/packages/app/e2e/support/helpers/model-memory.ts
@@ -422,7 +419,6 @@ bd05c8bae929399add9e76899b1bfcd7ddc1816da9ce44890892c8cea0acf056  app/packages/a
 fe06be1f22222cbb66351078e347f296b8499d6b96b8212319585cdc30e17b43  app/packages/app/e2e/support/helpers/workspace-layout.ts
 2699c2f5428a543608db5f666303b9bcf35cecd7997c889591185edba3361397  app/packages/app/e2e/support/helpers/workspace-lifecycle.ts
 267f5ca7ea3b936cec313b8cd7c72b537512b9ddfd0a763fb6534cc217dd1b5a  app/packages/app/e2e/support/helpers/workspace-recovery.ts
-66eff1a13b116455a84eb26ec693671d0c407f2a75e61f077877baf8bd04dc67  app/packages/app/e2e/support/helpers/workspace-tabs.ts
 1124d310dc5598033d954c2ff0aabdb9edc776c880c0215bdbb0e1cdc0c52f87  app/packages/app/e2e/support/helpers/zoomable-image.ts
 6f15eba4c70563cba1d666406dd0455be4ac56eb4b0e67b4c68efbb828a9f8e5  app/packages/app/e2e/support/recovery-app.tsx
 60af96746398b86cc79a51b45b37cbd202cac9596eb58950772f6c35a0b852a8  app/packages/app/eslint.config.js

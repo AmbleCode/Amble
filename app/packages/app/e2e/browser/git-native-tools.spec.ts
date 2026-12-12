@@ -57,7 +57,7 @@ test("Native Git commits only selected files and preserves drafts across History
     await gotoWorkspace(page, workspace.workspaceId);
     await allowGithubPanel(page);
     await openRepository(page);
-    await selectRepositorySection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
     // Metro compiles this lazy destination separately on its first request.
     await expect(tools).toBeVisible({ timeout: 60_000 });
@@ -69,7 +69,7 @@ test("Native Git commits only selected files and preserves drafts across History
     await tools.getByRole("button", { name: "Add description", exact: true }).click();
     await tools.getByTestId("git-tools-body").fill("Keep the other file as an uncommitted draft.");
     await selectRepositorySection(page, "history");
-    await selectRepositorySection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Commit the selected app change",
     );
@@ -78,10 +78,11 @@ test("Native Git commits only selected files and preserves drafts across History
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Commit the selected app change",
     );
-    await expect(tools.getByTestId("git-tools-refresh").locator("svg")).toBeVisible();
+    const refresh = page.getByTestId("repository-refresh").filter({ visible: true }).last();
+    await expect(refresh.locator("svg")).toBeVisible();
     await test.info().attach("native-git-compact-controls", {
       body: JSON.stringify({
-        refresh: await tools.getByTestId("git-tools-refresh").boundingBox(),
+        refresh: await refresh.boundingBox(),
         commit: await tools.getByTestId("git-tools-commit").boundingBox(),
       }),
       contentType: "application/json",

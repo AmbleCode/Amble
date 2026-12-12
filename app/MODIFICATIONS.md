@@ -213,12 +213,15 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/creation.ts`
 - `packages/app/e2e/support/helpers/daemon-client-loader.ts`
 - `packages/app/e2e/support/helpers/daemon-update.ts`
+- `packages/app/e2e/support/helpers/daemon-websocket-gate.ts`
 - `packages/app/e2e/support/helpers/directory-bootstrap-scenario.ts`
 - `packages/app/e2e/support/helpers/e2e-worker.ts`
 - `packages/app/e2e/support/helpers/explorer-plugin-menu.ts`
+- `packages/app/e2e/support/helpers/file-explorer.ts`
 - `packages/app/e2e/support/helpers/github-fixtures.ts`
 - `packages/app/e2e/support/helpers/host-confirmation.ts`
 - `packages/app/e2e/support/helpers/isolated-host-daemon.ts`
+- `packages/app/e2e/support/helpers/launcher.ts`
 - `packages/app/e2e/support/helpers/local-elixir-relay.ts`
 - `packages/app/e2e/support/helpers/markdown-file-panel-plugin.ts`
 - `packages/app/e2e/support/helpers/new-workspace-launch.ts`
@@ -260,6 +263,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/with-workspace.ts`
 - `packages/app/e2e/support/helpers/workspace-setup.ts`
 - `packages/app/e2e/support/helpers/workspace-tabs-wheel-scroll.ts`
+- `packages/app/e2e/support/helpers/workspace-tabs.ts`
 - `packages/app/e2e/support/helpers/workspace-ui.ts`
 - `packages/app/e2e/support/helpers/workspace.ts`
 - `packages/app/e2e/support/metro-warmup.mjs`

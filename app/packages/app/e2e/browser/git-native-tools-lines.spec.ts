@@ -21,7 +21,8 @@ async function openTools(page: Page) {
   await page.keyboard.press("Control+Shift+H");
   const repository = page.getByTestId("repository-panel").filter({ visible: true }).last();
   await expect(repository).toBeVisible();
-  await selectRepositorySection(page, "gitTools");
+  // File work lives in the Changes section; Git Tools keeps branches, stashes and the rest.
+  await selectRepositorySection(page, "changes");
   const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
   await expect(tools).toBeVisible({ timeout: 60_000 });
   return tools;
@@ -136,7 +137,7 @@ test("Native host line actions preserve other index work and review working disc
 
     const laterWorking = partialIndex.replace("second old", "second later edit");
     await writeFile(file, laterWorking);
-    await tools.getByTestId("git-tools-refresh").click();
+    await page.getByTestId("repository-refresh").filter({ visible: true }).last().click();
     await expect(tools.getByText("+second later edit", { exact: true })).toBeVisible();
     await tools.getByTestId("git-tools-discard-file").click();
     await expect(review).toBeVisible();

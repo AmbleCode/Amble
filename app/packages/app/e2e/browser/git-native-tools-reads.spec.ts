@@ -161,7 +161,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await gotoWorkspace(page, workspace.workspaceId);
     await allowGithubPanel(page);
     await openRepository(page);
-    await selectRepositorySection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
     await expect(tools).toBeVisible({ timeout: 60_000 });
     await tools.getByTestId("git-tools-summary").fill("Retain manual draft through native reads");
@@ -212,7 +212,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await expect(panel(page).getByTestId("git-blame")).toBeVisible();
     await panel(page).getByRole("button", { name: "Back to commit", exact: true }).click();
     await expect(history(page).getByTestId("git-diff-canvas-root")).toBeVisible();
-    await selectRepositorySection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     await fileMenu(tools, "history-renamed.txt", "History of this file");
     await expect(
       history(page).getByRole("switch", { name: "Follow renames", exact: true }),
@@ -233,10 +233,11 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await expect(
       history(page).getByText("Compared with an empty tree", { exact: true }),
     ).toBeVisible();
-    await selectRepositorySection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Retain manual draft through native reads",
     );
+    await selectRepositorySection(page, "gitTools");
     await tools.getByTestId("git-tools-view-tab-branches").click();
     await tools.getByTestId("git-tools-branch-actions-feature/read").click();
     await page
@@ -257,7 +258,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await tools.getByTestId("git-compare-file-compare.txt").click();
     await expect(tools.getByTestId("git-diff-canvas-root")).toBeVisible();
     await tools.getByRole("button", { name: "\u2039 Branches", exact: true }).click();
-    await tools.getByTestId("git-tools-view-tab-changes").click();
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Retain manual draft through native reads",
     );
