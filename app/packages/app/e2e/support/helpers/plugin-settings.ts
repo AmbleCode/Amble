@@ -18,6 +18,7 @@ import {
   pluginPageRoute,
   pluginRow,
   pluginsRoute,
+  selectInstalledTab,
   turnPluginOff,
   turnPluginOn,
 } from "./plugin-gallery";
@@ -113,6 +114,7 @@ export async function openCompactDisplaySettings(page: Page) {
 }
 async function openSettingsExamplePage(page: Page) {
   await openHostSection(page, getServerId(), "plugins");
+  await selectInstalledTab(page);
   await openPluginPage(page, "settings-example");
   await expectSettingsExampleScreen(page);
 }
@@ -127,6 +129,7 @@ export async function openPluginsPage(page: Page) {
   await approveClientPluginsInUi(page, ["settings-example", TABBED_PLUGIN_ID]);
   await openSettings(page);
   await openHostSection(page, getServerId(), "plugins");
+  await selectInstalledTab(page);
 }
 /** The page's menu holds plugin actions only; its settings screens are on the page itself. */
 export async function expectActionsMenuWithoutSettings(page: Page) {

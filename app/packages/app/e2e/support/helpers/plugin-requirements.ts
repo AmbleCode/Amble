@@ -17,6 +17,7 @@ import {
   expectPluginFailed,
   expectPluginHealthy,
   openPluginPage,
+  selectInstalledTab,
   selectPluginPageAction,
 } from "./plugin-gallery";
 
@@ -108,6 +109,7 @@ export async function openRequirementHost(page: Page, host: { serverId: string; 
   await openSettings(page);
   await selectSettingsHost(page, host.serverId);
   await openHostSection(page, host.serverId, "plugins");
+  await selectInstalledTab(page);
 }
 
 export async function expectAppMismatch(page: Page) {
