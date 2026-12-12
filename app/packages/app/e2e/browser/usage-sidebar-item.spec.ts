@@ -322,7 +322,10 @@ test.describe("Usage item", () => {
     });
 
     await test.step("pinning Claude 5-hour and Codex weekly shows both in the Usage item", async () => {
-      await expect(screen.getByTestId("usage-drawer-claude:default")).toContainText("Claude");
+      // The provider names its group; each account under it is a drawer.
+      const claude = screen.getByTestId("usage-provider-claude");
+      await expect(claude).toContainText("Claude");
+      await expect(claude.getByTestId("usage-drawer-claude:default")).toBeVisible();
       // One host: Settings has no Host row, and the title no host under it.
       await expect(page.getByTestId("usage-modal-host")).toHaveCount(0);
       await openUsageOptions(page);
@@ -549,11 +552,12 @@ test("released hosts supply source logos through the client conversion", async (
   await openUsageFromItem(page);
   const screen = page.getByTestId(`usage-host-${getServerId()}`);
   await openUsageAccounts(screen);
+  // The source's logo heads its provider group, above the account drawers.
   await expect(
-    screen.getByTestId("usage-report-claude").locator("svg path").first(),
+    screen.getByTestId("usage-provider-claude").locator("svg path").first(),
   ).toHaveAttribute("d", claudePath);
   await expect(
-    screen.getByTestId("usage-report-codex").locator("svg path").first(),
+    screen.getByTestId("usage-provider-codex").locator("svg path").first(),
   ).toHaveAttribute("d", codexPath);
   await qaScreenshot(page, "released-host-usage-modal");
 });
