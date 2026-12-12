@@ -114,7 +114,7 @@ async function openFileDetailsScreenFromPanel(page: Page, name: string) {
 async function openBuiltinMarkdownSource(page: Page, name: string) {
   await page.getByTestId(`workspace-tab-file_${name}`).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Open with…" }).hover();
-  await page.getByRole("menuitem", { name: "Markdown — Paseo" }).click();
+  await page.getByRole("menuitem", { name: "Markdown — Amble" }).click();
   await page
     .getByTestId("file-preview-mode")
     .filter({ visible: true })

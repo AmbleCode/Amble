@@ -122,7 +122,8 @@ async function openWideExamples(page: Page) {
   await page.setViewportSize({ width: 1100, height: 800 });
   await gotoAppShell(page);
   await approveClientPluginsInUi(page, ["modal-ui-example"]);
-  await page.getByRole("button", { name: "Modal examples", exact: true }).click();
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Modal examples", exact: true }).first().click();
 }
 
 async function openCompactExamples(page: Page) {

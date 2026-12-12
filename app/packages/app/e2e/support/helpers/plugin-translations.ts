@@ -44,7 +44,8 @@ export async function verifyPluginTranslations(page: Page, info: TestInfo) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await gotoAppShell(page);
     await approveClientPluginsInUi(page, ["translation-notes"]);
-    await page.getByRole("button", { name: "Workspace notes", exact: true }).click();
+    // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+    await page.getByRole("button", { name: "Workspace notes", exact: true }).first().click();
     await expect(page.getByText("App language: en", { exact: true })).toBeVisible();
     await page
       .getByRole("textbox", { name: "Your draft", exact: true })

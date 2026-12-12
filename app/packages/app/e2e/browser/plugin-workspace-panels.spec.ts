@@ -169,8 +169,6 @@ export default function contribute(client) {
 const pluginSharedSource = `import { defineRpc } from "@getpaseo/plugin";
 import { z } from "zod";
 
-test.use({ e2eSidebarRows: ["history"] });
-
 export const recordComposerOpen = defineRpc({
   name: "composer.open",
   input: z.object({ workspaceId: z.string() }),
@@ -313,6 +311,8 @@ async function capture(page: Page, testInfo: TestInfo, name: string): Promise<vo
   await page.screenshot({ path: screenshot });
   await testInfo.attach(name, { path: screenshot, contentType: "image/png" });
 }
+
+test.use({ e2eSidebarRows: ["history"] });
 
 test.describe("plugin workspace panels and Command Center", () => {
   test.describe.configure({ timeout: 240_000 });

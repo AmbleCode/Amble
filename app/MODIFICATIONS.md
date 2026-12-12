@@ -1981,6 +1981,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/test-utils/paseo-daemon.ts`
 - `packages/server/src/server/test-utils/session-stubs.ts`
 - `packages/server/src/server/test-utils/temp-github-repo.ts`
+- `packages/server/src/server/test-utils/versioned-daemon.ts`
 - `packages/server/src/server/tunnels/manager.ts`
 - `packages/server/src/server/tunnels/session.ts`
 - `packages/server/src/server/voice-config.ts`

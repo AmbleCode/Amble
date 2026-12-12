@@ -5032,7 +5032,6 @@ e7c42a1abc2685a86c8a37e6b637873dfb9b5c19672a3d610ff8a59f77429fea  app/packages/s
 cf4802e8ba3734ddb7ab0d70420e1f1b8c4c0735c135abd524822699591323fe  app/packages/server/src/server/test-utils/relay-latency-fixture.ts
 7d4b27c6f84e73d1621839b83763b214c3095ac3bcac7beb0243a299eb66a4df  app/packages/server/src/server/test-utils/tailscale-daemon.ts
 5204e30d309c6684d9b00e52d01b5e1902eeb32f1e82332544c537610e32aeb5  app/packages/server/src/server/test-utils/test-database-path.ts
-0c1adb8b3efe5218ff7a08e2d5e552245fd47d1a171bcded87c02059770d03b8  app/packages/server/src/server/test-utils/versioned-daemon.ts
 504ee92d956005325c55ef7c2ccb6e4dd2f2f53b3c25d328d434f6768b9c30b9  app/packages/server/src/server/test-utils/workspace-git-service-stub.ts
 085a2fa99fd4107eb6d02494212d425e4bb063bf0a299a95b83a843a53454d2d  app/packages/server/src/server/tools-config.ts
 61bdc55d4e8a2dbdd93a4af3d4e4cf5790714b7f5eef12490e6ea68909ec882a  app/packages/server/src/server/tunnels/index.ts

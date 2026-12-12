@@ -79,7 +79,8 @@ async function createProbe(page: Page) {
       await page.setViewportSize({ width: 1100, height: 800 });
       await gotoAppShell(page);
       await approveClientPluginsInUi(page, [PLUGIN_ID]);
-      await page.getByRole("button", { name: "Reconnect probe", exact: true }).click();
+      // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+      await page.getByRole("button", { name: "Reconnect probe", exact: true }).first().click();
       await expect(page.getByText("Stored title: Agent monitor", { exact: true })).toBeVisible();
     },
     async disconnect() {

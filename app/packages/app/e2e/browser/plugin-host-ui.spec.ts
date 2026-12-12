@@ -114,7 +114,8 @@ export default function contribute(plugin) {
 async function openHostUiPlugin(page: Page): Promise<void> {
   await gotoAppShell(page);
   await approveClientPluginsInUi(page, [PLUGIN_ID, "provider-direct-example"]);
-  await page.getByRole("button", { name: "Host UI", exact: true }).click();
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Host UI", exact: true }).first().click();
 }
 
 async function useNonCompactLayout(page: Page): Promise<void> {
