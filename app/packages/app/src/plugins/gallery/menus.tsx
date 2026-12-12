@@ -16,6 +16,7 @@ import {
   MoreHorizontal,
   Package,
   PackagePlus,
+  Power,
   RotateCw,
   ShieldCheck,
   ShieldOff,
@@ -51,6 +52,7 @@ import { foregroundIconColorMapping, mutedIconColorMapping } from "@/components/
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
 import { useFetchQuery } from "@/data/query";
+import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import {
@@ -70,6 +72,7 @@ const SUBMIT_PLUGIN_URL =
 const ThemedMore = withUnistyles(MoreHorizontal);
 const dangerIconMapping = (theme: Theme) => ({ color: theme.colors.statusDanger });
 const ThemedPackagePlus = withUnistyles(PackagePlus);
+const ThemedPower = withUnistyles(Power);
 const ThemedArrow = withUnistyles(ArrowUpRight);
 const ThemedRotate = withUnistyles(RotateCw);
 const ThemedShieldCheck = withUnistyles(ShieldCheck);
@@ -86,6 +89,7 @@ const ThemedHeart = withUnistyles(Heart);
 const ThemedHistory = withUnistyles(History);
 const installIcon = <ThemedPackagePlus size={14} uniProps={mutedIconColorMapping} />;
 const linkIcon = <ThemedArrow size={14} uniProps={mutedIconColorMapping} />;
+const powerIcon = <ThemedPower size={14} uniProps={mutedIconColorMapping} />;
 const reloadIcon = <ThemedRotate size={14} uniProps={mutedIconColorMapping} />;
 const shieldAllowIcon = <ThemedShieldCheck size={14} uniProps={mutedIconColorMapping} />;
 const shieldBlockIcon = <ThemedShieldOff size={14} uniProps={mutedIconColorMapping} />;
@@ -151,7 +155,32 @@ function MenuTrigger({ label, testID }: { label: string; testID: string }) {
   );
 }
 
-/** The page's occasional actions: install from a source and submit a plugin. */
+/** Turns plugins on or off for the whole host, without uninstalling any of them. */
+function usePluginsSwitch(serverId: string) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const { config, patchConfig } = useDaemonConfig(serverId, ["pluginsEnabled"]);
+  const enabled = config ? config.pluginsEnabled === true : null;
+  const toggle = useCallback(async () => {
+    const next = !enabled;
+    try {
+      await patchConfig({ pluginsEnabled: next });
+      toast.show(
+        t(
+          next
+            ? "settings.plugins.feedback.globalEnabled"
+            : "settings.plugins.feedback.globalDisabled",
+        ),
+        { variant: "success" },
+      );
+    } catch (error) {
+      toast.error(pluginErrorText(error));
+    }
+  }, [enabled, patchConfig, t, toast]);
+  return { enabled, toggle };
+}
+
+/** The page's occasional actions: install from a source, submit a plugin, and the host switch. */
 export function PluginGalleryMenu({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16.
@@ -160,6 +189,7 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
   const openInstall = useCallback(() => setInstalling(true), []);
   const closeInstall = useCallback(() => setInstalling(false), []);
   const submit = useCallback(() => void openExternalUrl(SUBMIT_PLUGIN_URL), []);
+  const plugins = usePluginsSwitch(serverId);
   const label = t("settings.plugins.gallery.menu");
   return (
     <>
@@ -174,6 +204,16 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
           <DropdownMenuItem leading={linkIcon} onSelect={submit}>
             {t("settings.plugins.gallery.actions.submit")}
           </DropdownMenuItem>
+          {plugins.enabled !== null ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem leading={powerIcon} onSelect={plugins.toggle}>
+                {plugins.enabled
+                  ? t("settings.plugins.gallery.actions.turnOff")
+                  : t("settings.plugins.gallery.actions.turnOnAll")}
+              </DropdownMenuItem>
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
       {installing ? (
