@@ -8,7 +8,6 @@ import { seedWorkspace } from "../support/helpers/seed-client";
 import {
   BAR_LOWER_CONTROLS,
   BAR_UPPER_CONTROLS,
-  FRESH_INSTALL_HIDDEN_ROWS,
   FRESH_INSTALL_ROWS,
   footerScreenshot,
   seedSidebarNavPreferences,
