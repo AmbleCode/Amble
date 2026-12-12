@@ -73,3 +73,12 @@ export function useSidebarNavItems<Section extends SidebarSection>(
 
   return { items, setVisible, move };
 }
+
+/**
+ * The header items the person keeps visible, in their saved order. The desktop rail and the
+ * sidebar both read it so Settings > Sidebar decides what either one shows.
+ */
+export function useVisibleSidebarNavItems(): SidebarNavItem<"header">[] {
+  const { items } = useSidebarNavItems("header");
+  return useMemo(() => items.filter((item) => item.visible), [items]);
+}

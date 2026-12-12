@@ -65,6 +65,8 @@ export const storePublishEn = {
     helpLabel: "Help with {{label}}",
     next: "Next: {{fix}}",
     openGuide: "Open guide",
+    moreDetail: "More detail",
+    lessDetail: "Less detail",
     installing: "Installing...",
     back: "Back",
     whatIsNeeded: "What is needed",

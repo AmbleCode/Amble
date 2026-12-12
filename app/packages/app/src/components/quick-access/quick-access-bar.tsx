@@ -11,7 +11,9 @@ import {
   useSidebarNavActions,
   type SidebarNavAction,
 } from "@/components/sidebar/use-sidebar-nav-actions";
-import { builtinSidebarNavLabelKey } from "@/sidebar-nav/model";
+import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
+import { builtinSidebarNavLabelKey, type BuiltinSidebarNavItem } from "@/sidebar-nav/model";
+import { useVisibleSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
 import { usePanelStore } from "@/stores/panel-store";
 import { useOpenSidebarUsage, useSidebarUsageOpen, UsageSidebarRoot } from "@/usage/sidebar-item";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
@@ -72,6 +74,19 @@ export function QuickAccessBar() {
   const insets = useSafeAreaInsets();
   const actions = useSidebarNavActions();
   const newChatRoute = useNewChatRoute();
+  // The bar is the desktop sidebar's top row list, so Settings > Sidebar decides what it shows.
+  const navItems = useVisibleSidebarNavItems();
+  const sharedApps = useSharedAppsNavState();
+  const destinations = useMemo(
+    () =>
+      navItems.filter(
+        (item): item is BuiltinSidebarNavItem<"header"> =>
+          item.kind === "builtin" &&
+          !(item.id === "shared-apps" && !sharedApps.available) &&
+          Boolean(actions[item.id]),
+      ),
+    [actions, navItems, sharedApps.available],
+  );
   // An overlaid project sidebar closes when the bar takes the person elsewhere.
   const closeOverlay = usePanelStore((state) => state.showMobileAgent);
   const openHome = useCallback(() => {
@@ -104,9 +119,13 @@ export function QuickAccessBar() {
             testID="quick-access-home"
             variant="compact"
           />
-          <DestinationButton action={actions.artifacts} onBeforeNavigate={closeOverlay} />
-          <DestinationButton action={actions.schedules} onBeforeNavigate={closeOverlay} />
-          <DestinationButton action={actions.dots} onBeforeNavigate={closeOverlay} />
+          {destinations.map((item) => (
+            <DestinationButton
+              key={item.key}
+              action={actions[item.id]}
+              onBeforeNavigate={closeOverlay}
+            />
+          ))}
         </View>
         <View style={styles.spacer} />
         <View style={styles.group} testID="quick-access-lower">
