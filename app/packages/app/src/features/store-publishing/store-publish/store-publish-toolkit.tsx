@@ -99,6 +99,44 @@ const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foregrou
 const onAccentColorMapping = (theme: Theme) => ({ color: theme.colors.accentForeground });
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 
+/** A checklist mark: the step's number until it has run, then a tick. */
+function StepMark({ step, completed }: { step: number; completed: boolean }): ReactElement {
+  return (
+    <View style={styles.stepMark}>
+      {completed ? (
+        <ThemedCheck size={ICON_SIZE.sm} uniProps={foregroundColorMapping} />
+      ) : (
+        <Text style={styles.stepMarkText}>{step}</Text>
+      )}
+    </View>
+  );
+}
+
+/** How many of this group's steps have run, so the page reads as a checklist. */
+function GroupProgress({
+  completed,
+  total,
+}: {
+  completed: number;
+  total: number;
+}): ReactElement | null {
+  if (total === 0) return null;
+  return (
+    <View
+      style={styles.progress}
+      testID="store-publish-tools-progress"
+      accessibilityLabel={`${completed} / ${total}`}
+    >
+      <ThemedCheck size={ICON_SIZE.xs} uniProps={mutedColorMapping} />
+      <Text style={styles.progressText}>
+        {completed}
+        {" / "}
+        {total}
+      </Text>
+    </View>
+  );
+}
+
 const TARGET_VALUES: readonly PublishTarget[] = ["mobile", "desktop", "web", "custom", "local"];
 
 type TrackName = NonNullable<FastlaneActionParameters["track"]>;
@@ -2125,6 +2163,7 @@ const ActionRow = memo(function ActionRow({
   blocked,
   expanded,
   first,
+  step,
   result,
   onRun,
   onTrackChange,
@@ -2139,6 +2178,8 @@ const ActionRow = memo(function ActionRow({
   sharedNotice,
   uploads,
 }: {
+  /** Position in this group's checklist, shown until the step has run. */
+  step: number;
   /** Another tool is running, so this one has to wait. */
   waiting: boolean;
   /** The only runnable action in its group carries the accent. */
@@ -2194,9 +2235,13 @@ const ActionRow = memo(function ActionRow({
   return (
     <View style={[styles.row, !first && settingsStyles.rowBorder]}>
       <View style={styles.rowHead}>
+        {/* A checklist mark: the step's number until it has run, then a tick. */}
+        <StepMark step={step} completed={result?.status === "completed"} />
         <View style={styles.rowText}>
           <Text style={styles.rowLabel}>{label}</Text>
-          <Text style={styles.rowHint}>{actionText(tk, action, "hint")}</Text>
+          <Text style={styles.rowHint} numberOfLines={2}>
+            {actionText(tk, action, "hint")}
+          </Text>
         </View>
         {runnable && !hasSettings ? runButton : null}
       </View>
@@ -2680,6 +2725,9 @@ function ScopedReleaseToolsPage({
   const runnableCount = groupActions.filter(
     (action) => !action.unmet && !blockedToolAction(action, platform),
   ).length;
+  const completedCount = groupActions.filter(
+    (action) => results[action.id]?.status === "completed",
+  ).length;
   const showNav = visibleGroups.length > 1;
   const selectGroup = useCallback(
     (group: ActionGroup) => {
@@ -2775,12 +2823,17 @@ function ScopedReleaseToolsPage({
         ) : null}
         <View style={styles.groupContent}>
           {selectedGroup ? (
-            <View style={styles.intro}>
-              <Text style={styles.rowHint}>
+            <View style={styles.groupHead}>
+              <Text style={styles.rowHint} numberOfLines={2}>
                 {tk(`groups.${GROUP_KEYS[selectedGroup]}.description`)}
               </Text>
               {selectedGroup === "TestFlight" ? (
-                <Text style={styles.rowHint}>{tk("page.testflightNote")}</Text>
+                <Text style={styles.rowHint} numberOfLines={2}>
+                  {tk("page.testflightNote")}
+                </Text>
+              ) : null}
+              {groupActions.length > 0 ? (
+                <GroupProgress completed={completedCount} total={groupActions.length} />
               ) : null}
             </View>
           ) : null}
@@ -2847,6 +2900,7 @@ function ScopedReleaseToolsPage({
                   <ActionRow
                     key={action.id}
                     action={action}
+                    step={index + 1}
                     awaitingResponse={Boolean(state.pendingRuns[action.id])}
                     platform={platform}
                     track={draft.track}
@@ -2990,10 +3044,34 @@ const styles = StyleSheet.create((theme) => ({
     lineHeight: theme.fontSize.sm * 1.5,
   },
   cardAction: { alignSelf: "flex-start" },
+  groupHead: { gap: theme.spacing[2] },
+  progress: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[1],
+    alignSelf: "flex-start",
+  },
+  progressText: {
+    fontFamily: theme.fontFamily.mono,
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foregroundMuted,
+  },
   row: {
     paddingVertical: theme.spacing[3],
     paddingHorizontal: theme.spacing[4],
     gap: theme.spacing[3],
+  },
+  // Fixed rail so every step's mark lines up, ticked or numbered.
+  stepMark: {
+    width: ICON_SIZE.md,
+    height: ICON_SIZE.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  stepMarkText: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foregroundMuted,
+    fontVariant: ["tabular-nums"],
   },
   rowHead: {
     flexDirection: "row",

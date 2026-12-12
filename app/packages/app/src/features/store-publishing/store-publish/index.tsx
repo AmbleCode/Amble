@@ -700,6 +700,9 @@ function GuidePage({
   const { t } = useTranslation();
   const topic = localizedStoreGuideTopic(topicId, t);
   const text = localizedPrerequisite(t, item);
+  const [showAll, setShowAll] = useState(false);
+  const toggleDetail = useCallback(() => setShowAll((open) => !open), []);
+  const [summary, ...detail] = topic.paragraphs;
   const install = useCallback(() => {
     if (item.install) onInstall(item.install.recipeId);
   }, [item.install, onInstall]);
@@ -725,11 +728,28 @@ function GuidePage({
           <Text accessibilityRole="header" style={styles.heading}>
             {topic.title}
           </Text>
-          {topic.paragraphs.map((paragraph) => (
-            <Text key={paragraph} style={styles.status}>
-              {paragraph}
-            </Text>
-          ))}
+          {/* One short line explains the step; the rest waits behind the disclosure. */}
+          <Text style={styles.status} numberOfLines={showAll ? undefined : 2}>
+            {summary}
+          </Text>
+          {showAll
+            ? detail.map((paragraph) => (
+                <Text key={paragraph} style={styles.status}>
+                  {paragraph}
+                </Text>
+              ))
+            : null}
+          {detail.length > 0 ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={toggleDetail}
+              testID="store-publish-guide-detail"
+              style={styles.guideAction}
+            >
+              {t(showAll ? "storePublish.prereq.lessDetail" : "storePublish.prereq.moreDetail")}
+            </Button>
+          ) : null}
         </View>
         {item.status === "satisfied" ? (
           <GuideLinks

@@ -29,12 +29,6 @@ interface SidebarNavRowsProps extends SidebarNavRowProps {
   collapsed?: boolean;
 }
 
-/** The top-level items the user keeps visible, in display order. */
-export function useVisibleSidebarNavItems() {
-  const { items } = useSidebarNavItems("header");
-  return useMemo(() => items.filter((item) => item.visible), [items]);
-}
-
 /**
  * User-ordered navigation. Every item keeps its saved order and visibility. Shared apps keeps its
  * saved position like any other row; it is absent, not disabled, when this device has saved no
