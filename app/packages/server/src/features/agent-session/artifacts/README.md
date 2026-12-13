@@ -27,6 +27,22 @@ Archived artifacts stay readable and listable with `includeArchived`, but they
 cannot receive new versions until they are restored. Deleting removes the
 artifact and every version.
 
+## Live pages
+
+An `html` artifact is a live page: the agent keeps publishing versions to the same
+id, and the page keeps a little data of its own that survives those versions. It
+reaches it as `window.amble.storage` (`get`, `set`, `remove`, `keys`). The data is
+one private file per artifact under `$PASEO_HOME/artifacts/data/`, named by hash,
+so saving does not rewrite `state.json` and an older host still reads the library.
+
+`data.get`, `data.set` and `data.remove` are bounded to 256 KiB per value, 256 keys
+and 1 MiB per page. Values must be JSON. Non-HTML artifacts keep no data, archived
+pages are read-only, and deleting an artifact deletes its data. The host advertises
+`features.artifactPageData`; the viewer offers an older version read-only.
+
+The host never renders a page. The app runs it in its sandboxed HTML frame with no
+network, and the only thing the page can ask for is its own data.
+
 ## Authority
 
 `handle(input, authority)` requires a current session authority. It asserts

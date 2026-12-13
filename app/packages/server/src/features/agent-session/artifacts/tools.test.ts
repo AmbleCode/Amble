@@ -101,3 +101,22 @@ test("without the service the tool is not offered", () => {
   expect(catalog(false).getTool("publish_artifact")).toBeUndefined();
   expect(catalog(true).getTool("publish_artifact")).toBeDefined();
 });
+
+test("adds a version to an item it published before", async () => {
+  const tools = catalog();
+  writeFileSync(join(cwd, "page.html"), "<p>one</p>");
+  const first = await tools.executeTool("publish_artifact", {
+    path: "page.html",
+    title: "Page",
+    kind: "html",
+  });
+  const { id } = first.structuredContent as { id: string };
+  writeFileSync(join(cwd, "page.html"), "<p>two</p>");
+  const second = await tools.executeTool("publish_artifact", {
+    path: "page.html",
+    title: "Page",
+    kind: "html",
+    artifactId: id,
+  });
+  expect(second.structuredContent).toMatchObject({ id, version: 2 });
+});

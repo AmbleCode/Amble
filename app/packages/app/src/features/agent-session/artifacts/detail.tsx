@@ -31,6 +31,7 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
   const [busy, setBusy] = useState<ArtifactActionName | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [reloads, setReloads] = useState(0);
   const reading = useRef(0);
   const requested = useRef<string | undefined>(undefined);
   const mounted = useRef(true);
@@ -74,6 +75,12 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
   }, [read]);
   const retry = useCallback(() => void read(requested.current), [read]);
   const selectVersion = useCallback((versionId: string) => void read(versionId), [read]);
+  // The newest version stays the newest across a reload; a chosen older one stays chosen.
+  const reload = useCallback(() => {
+    const older = open && open.versionId !== open.artifact.currentVersionId;
+    setReloads((count) => count + 1);
+    void read(older ? open.versionId : undefined);
+  }, [open, read]);
 
   const change = useCallback(
     async (name: ArtifactActionName, action: ArtifactsAction) => {
@@ -158,6 +165,9 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
         versions={open.versions}
         versionId={open.versionId}
         onSelectVersion={selectVersion}
+        ports={ports}
+        onReload={reload}
+        reloadKey={reloads}
       />
     </View>
   );

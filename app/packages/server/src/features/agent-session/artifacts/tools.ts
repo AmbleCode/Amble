@@ -37,6 +37,13 @@ const INPUT = {
   path: z.string().trim().min(1).describe("Path of the document you wrote, inside your workspace."),
   title: z.string().trim().min(1).max(200).describe("Title shown in the artifacts gallery."),
   kind: z.enum(["markdown", "html", "diagram"]).describe("How the document is rendered."),
+  artifactId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .optional()
+    .describe("The id an earlier publish returned. Adds a new version to that item."),
 };
 
 function fail(message: string): never {
@@ -85,11 +92,16 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
     {
       title: "Publish artifact",
       description:
-        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB.",
+        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB. To keep a published item up to date, pass the id it returned as artifactId; earlier versions are kept. An html page runs sandboxed with no network, so inline its scripts, styles and images. It can keep its own data across versions with window.amble.storage: get(key), set(key, jsonValue), remove(key) and keys(), each returning a Promise (256 KiB per value, 1 MiB per page).",
       inputSchema: INPUT,
     },
     async (
-      input: { path: string; title: string; kind: "markdown" | "html" | "diagram" },
+      input: {
+        path: string;
+        title: string;
+        kind: "markdown" | "html" | "diagram";
+        artifactId?: string;
+      },
       context: PaseoToolExecutionContext,
     ) => {
       const access = await port.resolveAccess(callerAgentId);
@@ -106,7 +118,13 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
       const result = await port.service.handle(
         {
           requestId: randomUUID(),
-          action: { op: "publish", kind: input.kind, title: input.title, content },
+          action: {
+            op: "publish",
+            kind: input.kind,
+            title: input.title,
+            content,
+            ...(input.artifactId ? { artifactId: input.artifactId } : {}),
+          },
         },
         authority,
       );

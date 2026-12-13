@@ -1,10 +1,13 @@
 import { useCallback, useMemo } from "react";
 import type { Artifact, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import { Button } from "@/components/ui/button";
+import type { ArtifactsPorts } from "./client";
 import { artifactKindLabel, artifactVersionLabel, latestVersion, selectVersion } from "./model";
+import { LivePage } from "./page/live-page";
 
 export interface ArtifactViewerProps {
   artifact: Artifact;
@@ -12,6 +15,12 @@ export interface ArtifactViewerProps {
   /** Omit to show the newest version. */
   versionId?: string;
   onSelectVersion?(versionId: string): void;
+  /** Lets an HTML page run and keep its data. Without it the page's source is shown. */
+  ports?: ArtifactsPorts;
+  /** Omit where the item cannot be read again. */
+  onReload?(): void;
+  /** Changes on reload, so the page starts over. */
+  reloadKey?: number;
 }
 
 export function ArtifactViewer({
@@ -19,10 +28,15 @@ export function ArtifactViewer({
   versions,
   versionId,
   onSelectVersion,
+  ports,
+  onReload,
+  reloadKey = 0,
 }: ArtifactViewerProps) {
+  const { t } = useTranslation();
   const version = selectVersion(versions, versionId);
   const newest = latestVersion(versions);
   const selectedId = version?.id ?? newest?.id;
+  const { page, readOnly } = livePageOf(artifact, version, !!ports);
   return (
     <View style={styles.container}>
       <View style={styles.header}>
@@ -32,12 +46,19 @@ export function ArtifactViewer({
         <Text style={styles.meta}>
           {artifactKindLabel(artifact.kind)}
           {version ? ` · ${artifactVersionLabel(version)}` : ""}
+          {page && readOnly ? ` · ${t("artifactsLibrary.pageReadOnly")}` : ""}
         </Text>
+        {page && onReload ? (
+          <Button variant="ghost" size="sm" onPress={onReload} style={styles.reload}>
+            {t("artifactsLibrary.pageReload")}
+          </Button>
+        ) : null}
       </View>
       {versions.length > 1 && onSelectVersion ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
+          style={styles.versionStrip}
           contentContainerStyle={styles.versions}
         >
           {versions.map((candidate) => (
@@ -51,15 +72,32 @@ export function ArtifactViewer({
           ))}
         </ScrollView>
       ) : null}
-      <ScrollView contentContainerStyle={styles.body}>
-        {version ? (
-          <ArtifactBody kind={artifact.kind} version={version} />
-        ) : (
-          <Text style={styles.message}>This version is no longer available.</Text>
-        )}
-      </ScrollView>
+      {page && ports ? (
+        <LivePage
+          key={`${page.id}:${reloadKey}:${readOnly}`}
+          ports={ports}
+          artifactId={artifact.id}
+          html={page.content}
+          readOnly={readOnly}
+        />
+      ) : (
+        <ScrollView contentContainerStyle={styles.body}>
+          {version ? (
+            <ArtifactBody kind={artifact.kind} version={version} />
+          ) : (
+            <Text style={styles.message}>This version is no longer available.</Text>
+          )}
+        </ScrollView>
+      )}
     </View>
   );
+}
+
+/** The version to run, when this is a page that can run here, and whether it may save. */
+function livePageOf(artifact: Artifact, version: ArtifactVersion | null, canRun: boolean) {
+  const page = canRun && artifact.kind === "html" && version?.content ? version : null;
+  const older = !!page && page.id !== artifact.currentVersionId;
+  return { page, readOnly: older || artifact.archivedAt !== null };
 }
 
 function VersionButton({
@@ -128,6 +166,8 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
   },
+  reload: { alignSelf: "flex-start" },
+  versionStrip: { flexGrow: 0 },
   versions: {
     flexDirection: "row",
     gap: theme.spacing[2],

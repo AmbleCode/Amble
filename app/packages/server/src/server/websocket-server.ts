@@ -2062,6 +2062,7 @@ export class VoiceAssistantWebSocketServer {
     if (session.allowsWorkspaceManagement()) features.workspaceCleanup = true;
     if (this.workspaceManagement.artifacts && session.allowsWorkspaceManagement())
       features.artifacts = true;
+    if (features.artifacts) features.artifactPageData = true;
     if (this.workspaceManagement.relationships && session.allowsWorkspaceManagement())
       features.worktreeRelationships = true;
     if (session.allowsWorkspaceBoard()) {
