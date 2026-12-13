@@ -2883,14 +2883,6 @@ function ComposerContentImpl({
               <ThemedTimer size={ICON_SIZE.sm} uniProps={iconForegroundMutedMapping} />
             </Pressable>
           ) : null}
-          {mode.showAgentControls && !readOnly ? (
-            <SendBehaviorSelector
-              value={activeSendBehavior}
-              onChange={handleSendBehaviorChange}
-              presentation="inline"
-              disabled={isSubmitLoading}
-            />
-          ) : null}
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -2900,15 +2892,11 @@ function ComposerContentImpl({
       hasAgent,
       hasText,
       offerSendLater,
+      readOnly,
       sendLater.open,
       serverId,
       agentId,
       usageContext,
-      mode.showAgentControls,
-      readOnly,
-      activeSendBehavior,
-      handleSendBehaviorChange,
-      isSubmitLoading,
       t,
     ],
   );
@@ -3313,6 +3301,27 @@ function ComposerContentImpl({
 
   const isSubmitLoadingVisible =
     isProcessing || isSubmitLoading || isUploadingFile || pendingNativeImagePastes > 0;
+  const sendBehaviorIconSize = isWeb ? ICON_SIZE.md : ICON_SIZE.lg;
+  const renderSendBehavior = useCallback(
+    (presentation: "legacy" | "inline" | "menu") => (
+      <SendBehaviorSelector
+        value={activeSendBehavior}
+        onChange={handleSendBehaviorChange}
+        iconSize={sendBehaviorIconSize}
+        presentation={presentation}
+        disabled={isSubmitLoadingVisible || sharedEdit.pending}
+      />
+    ),
+    [
+      activeSendBehavior,
+      handleSendBehaviorChange,
+      isSubmitLoadingVisible,
+      sendBehaviorIconSize,
+      sharedEdit.pending,
+    ],
+  );
+  const sendBehaviorContent =
+    mode.showAgentControls && hasAgent && !readOnly ? renderSendBehavior : undefined;
   const isSubmitDisabled =
     isSubmitDisabledByOwner ||
     isSubmitLoadingVisible ||
@@ -3499,6 +3508,7 @@ function ComposerContentImpl({
                   disabled={isSubmitLoading}
                   leftContent={leftContent}
                   beforeVoiceContent={beforeVoiceContent}
+                  sendBehaviorContent={sendBehaviorContent}
                   voiceModeContent={voiceModeContent}
                   activeActionContent={activeActionContent}
                   voiceServerId={serverId}
