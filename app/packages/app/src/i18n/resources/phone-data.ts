@@ -51,10 +51,6 @@ const en = {
     arrive: "On arrival",
     leave: "On leaving",
   },
-  screen: {
-    title: "Ask about my screen",
-    hint: "A shortcut that takes a screenshot can hand it to a new chat. You review it and send it yourself.",
-  },
   activity: {
     title: "Recent requests",
     refused: "Not given",
@@ -148,10 +144,6 @@ const es: Copy = {
     arrive: "Al llegar",
     leave: "Al salir",
   },
-  screen: {
-    title: "Preguntar sobre mi pantalla",
-    hint: "Un atajo que hace una captura puede pasarla a un chat nuevo. Tú la revisas y la envías.",
-  },
   activity: {
     title: "Solicitudes recientes",
     refused: "No entregado",
@@ -242,10 +234,6 @@ const fr: Copy = {
     rules: "Règles de lieux",
     arrive: "À l’arrivée",
     leave: "Au départ",
-  },
-  screen: {
-    title: "Interroger mon écran",
-    hint: "Un raccourci qui fait une capture peut l’ajouter à une nouvelle discussion. Vous la vérifiez et l’envoyez.",
   },
   activity: {
     title: "Demandes récentes",
@@ -338,10 +326,6 @@ const ja: Copy = {
     arrive: "到着時",
     leave: "出発時",
   },
-  screen: {
-    title: "画面について質問",
-    hint: "スクリーンショットを撮るショートカットから新しいチャットに渡せます。確認して自分で送信します。",
-  },
   activity: {
     title: "最近のリクエスト",
     refused: "提供せず",
@@ -432,10 +416,6 @@ const ko: Copy = {
     rules: "장소 규칙",
     arrive: "도착 시",
     leave: "출발 시",
-  },
-  screen: {
-    title: "내 화면에 대해 묻기",
-    hint: "스크린샷을 찍는 단축어가 새 채팅에 전달할 수 있습니다. 확인한 뒤 직접 보냅니다.",
   },
   activity: {
     title: "최근 요청",
@@ -528,10 +508,6 @@ const ptBR: Copy = {
     arrive: "Ao chegar",
     leave: "Ao sair",
   },
-  screen: {
-    title: "Perguntar sobre minha tela",
-    hint: "Um atalho que captura a tela pode enviá-la a uma nova conversa. Você revisa e envia.",
-  },
   activity: {
     title: "Pedidos recentes",
     refused: "Não fornecido",
@@ -622,10 +598,6 @@ const ru: Copy = {
     rules: "Правила мест",
     arrive: "При прибытии",
     leave: "При уходе",
-  },
-  screen: {
-    title: "Спросить о моём экране",
-    hint: "Команда со снимком экрана может передать его в новый чат. Вы проверяете и отправляете сами.",
   },
   activity: {
     title: "Недавние запросы",
@@ -718,10 +690,6 @@ const uk: Copy = {
     arrive: "Після прибуття",
     leave: "Коли залишаєте",
   },
-  screen: {
-    title: "Запитати про мій екран",
-    hint: "Команда зі знімком екрана може передати його в новий чат. Ви перевіряєте й надсилаєте самі.",
-  },
   activity: {
     title: "Нещодавні запити",
     refused: "Не передано",
@@ -813,10 +781,6 @@ const zhCN: Copy = {
     arrive: "到达时",
     leave: "离开时",
   },
-  screen: {
-    title: "询问我的屏幕内容",
-    hint: "截取屏幕的快捷指令可将截图交给新对话。由你检查并发送。",
-  },
   activity: {
     title: "最近的请求",
     refused: "未提供",
@@ -907,10 +871,6 @@ const ar: Copy = {
     rules: "قواعد الأماكن",
     arrive: "عند الوصول",
     leave: "عند المغادرة",
-  },
-  screen: {
-    title: "السؤال عن شاشتي",
-    hint: "يمكن لاختصار يلتقط الشاشة أن يمرر اللقطة إلى محادثة جديدة. تراجعها وترسلها بنفسك.",
   },
   activity: {
     title: "الطلبات الأخيرة",

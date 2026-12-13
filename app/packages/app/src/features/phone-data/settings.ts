@@ -18,7 +18,6 @@ export interface PhoneDataSharing {
   alarms: boolean;
   focus: boolean;
   shortcuts: boolean;
-  askAboutScreen?: boolean;
   health: HealthCategory[];
   /** New events, reminders, alarms and timers go in without asking. */
   addWithoutAsking: boolean;

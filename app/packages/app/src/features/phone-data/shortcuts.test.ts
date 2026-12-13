@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { parseAskScreenLink } from "./links";
 import { createShortcutRunner } from "./shortcuts";
 
 function runner(active = true) {
@@ -35,16 +34,5 @@ describe("Shortcut runs", () => {
     const { shortcuts, opened } = runner(false);
     await expect(shortcuts.run("Lights", undefined)).rejects.toMatchObject({ code: "not_open" });
     expect(opened).toEqual([]);
-  });
-});
-
-describe("ask about my screen link", () => {
-  it("accepts a bare file name only", () => {
-    expect(parseAskScreenLink("amble://ask-screen?file=1A2B-3C.jpg")).toEqual({
-      fileName: "1A2B-3C.jpg",
-      mimeType: "image/jpeg",
-    });
-    expect(parseAskScreenLink("amble://ask-screen?file=../secrets.png")).toBeNull();
-    expect(parseAskScreenLink("amble://ask-screen?file=a%2Fb.png")).toBeNull();
   });
 });

@@ -7,7 +7,6 @@ import {
   useHostRuntimeConnectionStatus,
   useHosts,
 } from "@/runtime/host-runtime";
-import { syncAskScreenMarker } from "./ask-screen";
 import { PHONE_DATA_ADDON_ID } from "./bridge";
 import { phoneDataBuilt } from "./build";
 import { PhoneDataConfirmSheet } from "./confirm-sheet";
@@ -74,7 +73,7 @@ function usePhoneDataEvents(): void {
       void Linking.openURL(`${appScheme()}://new?text=${encodeURIComponent(rule.message)}`);
     });
     const sync = () => {
-      void Promise.all([syncPlaceMonitoring(), syncAskScreenMarker()]).catch((error) =>
+      void syncPlaceMonitoring().catch((error) =>
         console.warn("[PhoneData] Could not apply the choices", error),
       );
     };

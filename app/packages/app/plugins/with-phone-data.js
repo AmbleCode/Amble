@@ -1,11 +1,8 @@
-const fs = require("node:fs");
-const path = require("node:path");
 const {
   createRunOncePlugin,
   withAndroidManifest,
   withPodfile,
   withSettingsGradle,
-  withXcodeProject,
   AndroidConfig,
 } = require("expo/config-plugins");
 
@@ -13,9 +10,6 @@ const {
 // LYRE_PHONE_HEALTH=1 as well (it needs the HealthKit entitlement), and place rules only when
 // LYRE_PHONE_PLACE_RULES=1 (background location). Without a flag, its libraries are not linked,
 // and its permissions and purpose strings are not declared.
-
-const GROUP = "AmblePhoneData";
-const INTENT_SOURCE = "AmbleAskScreenIntent.swift";
 
 /** Libraries Expo's prebuild would configure by itself just because they are installed. */
 const AUTO_PLUGINS = [
@@ -136,32 +130,6 @@ function excludeFromSettingsGradle(contents, modules) {
   );
 }
 
-function writeSources(iosRoot, appRoot) {
-  fs.mkdirSync(path.join(iosRoot, GROUP), { recursive: true });
-  fs.copyFileSync(
-    path.join(appRoot, "ios-phone-data", INTENT_SOURCE),
-    path.join(iosRoot, GROUP, INTENT_SOURCE),
-  );
-}
-
-function addSources(project) {
-  const groups = project.hash.project.objects.PBXGroup;
-  const exists = Object.values(groups).some((value) => value?.name === GROUP);
-  if (exists) return project;
-  const group = project.addPbxGroup([], GROUP, GROUP);
-  project.addToPbxGroup(group.uuid, project.getFirstProject().firstProject.mainGroup);
-  project.addSourceFile(INTENT_SOURCE, { target: project.getFirstTarget().uuid }, group.uuid);
-  return project;
-}
-
-function withAskScreenIntent(config) {
-  return withXcodeProject(config, (mod) => {
-    writeSources(mod.modRequest.platformProjectRoot, mod.modRequest.projectRoot);
-    addSources(mod.modResults);
-    return mod;
-  });
-}
-
 function withExclusions(config, modules) {
   if (modules.length === 0) return config;
   const withPods = withPodfile(config, (mod) => {
@@ -182,7 +150,6 @@ module.exports = function withPhoneData(config, flags) {
   }
   next = withExclusions(next, excludedModules(flags));
   if (!flags.data) return next;
-  next = withAskScreenIntent(next);
   return withAndroidManifest(next, (mod) => {
     AndroidConfig.Permissions.ensurePermissions(mod.modResults, [
       "com.android.alarm.permission.SET_ALARM",

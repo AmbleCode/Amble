@@ -70,13 +70,6 @@ and a list of the last 30 requests (what was asked and whether it was answered, 
 A place rule is the one thing that works while Amble is closed: your phone watches the place and
 shows a reminder. Tapping it opens a new chat with your words typed in. You send it.
 
-## "Ask about my screen" (iOS)
-
-A Shortcut you build can take a screenshot and hand it to Amble, which puts it in an unsent chat.
-iOS lists the "Ask about my screen" action in the Shortcuts app as soon as an Amble build with
-phone data is installed, **even without the add-on**. The action saves nothing unless you have the
-add-on and turned this on. Turn it off on each computer where you enabled it. If you remove the add-on while the phone is offline, the phone learns of removal when it reconnects.
-
 ## Turn it off and remove it
 
 - **One type:** on your phone, open the computer's settings, then Phone data, and switch it off.
@@ -121,4 +114,3 @@ F-Droid builds never include it.
 | What an add-on is given                        | [`packages/plugin/src/client/device-data.ts`](../packages/plugin/src/client/device-data.ts)                     |
 | Who asked for a turn                           | [`packages/server/src/server/agent/agent-requester.ts`](../packages/server/src/server/agent/agent-requester.ts) |
 | Build flags and permission text                | [`packages/app/plugins/with-phone-data.js`](../packages/app/plugins/with-phone-data.js)                         |
-| "Ask about my screen" action                   | [`packages/app/ios-phone-data/`](../packages/app/ios-phone-data/)                                               |

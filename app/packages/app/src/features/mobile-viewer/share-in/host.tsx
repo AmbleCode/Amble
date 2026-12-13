@@ -3,7 +3,6 @@ import { router } from "expo-router";
 import { ShareIntentProvider, useShareIntentContext } from "expo-share-intent";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { isNative } from "@/constants/platform";
-import { useAskScreenRequest, type ScreenRequest } from "@/features/phone-data/ask-screen";
 import { useSidebarWorkspacesList } from "@/hooks/use-sidebar-workspaces-list";
 import { buildNewWorkspaceRoute } from "@/utils/host-routes";
 import { listShareDestinations, type ShareDestination } from "./destinations";
@@ -47,21 +46,14 @@ const NO_IMAGES: SharedImageSelection = { images: [], skippedCount: 0 };
 
 function ShareInReceiver() {
   const { hasShareIntent, shareIntent, resetShareIntent } = useShareIntentContext();
-  const [chatLink, clearChatLink] = useNewChatLink();
-  const [screen, clearScreen] = useAskScreenRequest();
-  // A screenshot the person asked about goes ahead of a waiting text link.
-  const link: NewChatLinkRequest | ScreenRequest | null = screen ?? chatLink;
-  const clearLink = screen ? clearScreen : clearChatLink;
+  const [link, clearLink] = useNewChatLink();
   const shared = useMemo(
     () => (hasShareIntent ? extractSharedImages(shareIntent) : null),
     [hasShareIntent, shareIntent],
   );
   // Shared images come first; a link waits behind them and opens once they are handled.
   const fromLink = !shared || shared.images.length === 0;
-  const linkSelection = useMemo(() => {
-    if (!link) return null;
-    return link.kind === "screen" ? { images: [link.image], skippedCount: 0 } : NO_IMAGES;
-  }, [link]);
+  const linkSelection = link ? NO_IMAGES : null;
   const selection = fromLink ? linkSelection : shared;
   const linkText = fromLink && link?.kind === "text" ? link.text : null;
   const reset = useCallback(() => {
