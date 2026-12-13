@@ -49,6 +49,16 @@ export interface CallRequestPorts {
   ): Promise<{ conversationId: string; ownerVisible: boolean } | null>;
   /** Writes the request label on the conversation. Only the host may write a request. */
   writeLabel(conversationId: string, value: string): Promise<void>;
+  /**
+   * Also ring a closed phone. Absent (or no token): the request waits for an open app. Never
+   * fails the request.
+   */
+  ring?(input: {
+    requestId: string;
+    expiresAt: number;
+    conversationId: string;
+    agentId: string;
+  }): Promise<void>;
   /** A visible notice in the Bot's own conversation. */
   notice(conversationId: string, text: string): Promise<void>;
   now(): number;
@@ -99,6 +109,15 @@ export class BotCallRequestService {
         throw error;
       }
       const reason = stripMemoryContext(input.reason);
+      // A token from a closed phone gets the push; a failure only means an open app must ring.
+      void this.ports
+        .ring?.({
+          requestId,
+          expiresAt,
+          conversationId: target.conversationId,
+          agentId: callerAgentId,
+        })
+        .catch(() => {});
       await this.ports
         .notice(target.conversationId, `Asked to call you${reason ? `: ${reason}` : "."}`)
         .catch(() => {});

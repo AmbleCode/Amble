@@ -189,6 +189,7 @@ import {
   type PushNotifications,
   type PushNotificationSender,
 } from "./push/index.js";
+import type { VoipRingService } from "./push/voip-ring.js";
 import {
   createHostAppBadgeCounter,
   hostAppBadgeSources,
@@ -918,6 +919,8 @@ export class VoiceAssistantWebSocketServer {
   private readonly daemonConfigStore: DaemonConfigStore;
   private readonly pushNotifications: PushNotifications;
   private readonly pushNotificationSender: PushNotificationSender;
+  /** Incoming call push. Absent: phones ring only while the app is open. */
+  private readonly voipRing: VoipRingService | undefined;
   // Per agent, the unread finish (by its attention timestamp) that a notification was delivered for.
   private readonly notifiedUnreadFinishAt = new Map<string, number>();
   private readonly mcpBaseUrl: string | null;
@@ -1046,6 +1049,7 @@ export class VoiceAssistantWebSocketServer {
     pushNotifications?: PushNotifications,
     tunnelManager?: TunnelManager | null,
     agentMessageQueueStore?: AgentMessageQueueStore,
+    voipRing?: VoipRingService,
   ) {
     this.logger = logger.child({ module: "websocket-server" });
     // Amble: a tunnel never connects back to this daemon's own listener.
@@ -1375,6 +1379,7 @@ export class VoiceAssistantWebSocketServer {
     );
     this.pushNotifications = push.pushNotifications;
     this.pushNotificationSender = push.pushNotificationSender;
+    this.voipRing = voipRing;
 
     this.agentManager.setAgentAttentionCallback((params) => {
       void this.broadcastAgentAttention(params).catch((err) => {
@@ -2973,6 +2978,7 @@ export class VoiceAssistantWebSocketServer {
           permissions,
         }),
       pushNotifications: this.pushNotifications,
+      ...(this.voipRing ? { voipRing: this.voipRing } : {}),
       paseoHome: this.paseoHome,
       worktreesRoot: this.worktreesRoot,
       agentManager: this.agentManager,

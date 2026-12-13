@@ -103,6 +103,8 @@ export interface IncomingCallGate {
   voiceAvailable: boolean;
   /** A call is already active on this device. */
   activeCall: boolean;
+  /** A system (CallKit) call is ringing for this request already. */
+  systemRinging?: boolean;
   computerConnected: boolean;
   /** The computer's reason voice cannot start, or null when it can. */
   voiceReadiness: string | null;
@@ -115,6 +117,7 @@ export function mayRing(gate: IncomingCallGate): boolean {
     gate.consent &&
     gate.voiceAvailable &&
     !gate.activeCall &&
+    !gate.systemRinging &&
     gate.computerConnected &&
     gate.voiceReadiness === null
   );

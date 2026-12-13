@@ -150,6 +150,9 @@ test("the build carries only an Amble Expo project ID, never an inherited one", 
   assert.deepEqual(applyAmbleIdentity(upstream, {}).expo.extra, {
     router: {},
     ambleBotCallsEnabled: false,
+    ambleCallBackgroundAudio: false,
+    ambleBotCallPush: false,
+    ambleCarPlay: false,
     eas: AMBLE_EAS,
   });
   const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });

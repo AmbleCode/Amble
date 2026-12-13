@@ -11,6 +11,7 @@ import { useVoiceOptional } from "@/contexts/voice-context";
 import { useAgeAssuranceAccess } from "@/features/account-billing/age-assurance";
 import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
+import { isSystemCallRinging } from "@/native/call-platform";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
@@ -97,6 +98,8 @@ export function IncomingBotCalls() {
       consent,
       voiceAvailable: !!voice,
       activeCall: !!voice && voice.phase !== "disabled",
+      // The system call screen rings for the same request; a second ring here is noise.
+      systemRinging: isSystemCallRinging(),
       computerConnected:
         getHostRuntimeStore().getSnapshot(call.serverId)?.connectionStatus === "online",
       voiceReadiness: resolveVoiceUnavailableMessage({

@@ -36,6 +36,21 @@ function withBotCallsWhenEnabled(plugins, env) {
   return [...(plugins ?? []), [withBotCalls, { callKit: env.LYRE_BOT_CALLKIT === "1" }]];
 }
 
+// Calls that keep going with the screen locked, a Bot waking a closed phone, and CarPlay all need
+// an Apple capability or review decision. Each is its own flag and all default off; a normal build
+// declares no background mode, scene or entitlement. LYRE_BOT_CALLKIT already covers its own
+// CallKit build; LYRE_CALL_BACKGROUND_AUDIO adds the audio keepalive for a call in progress.
+function withCallPlatformWhenEnabled(plugins, env) {
+  const options = {
+    backgroundAudio: env.LYRE_CALL_BACKGROUND_AUDIO === "1",
+    voipPush: env.LYRE_BOT_CALL_PUSH === "1",
+    carplay: env.LYRE_CARPLAY === "1",
+  };
+  if (!options.backgroundAudio && !options.voipPush && !options.carplay) return plugins;
+  const withCallPlatform = require("./plugins/with-call-platform");
+  return [...(plugins ?? []), [withCallPlatform, options]];
+}
+
 // Android phone alerts need Amble's own Firebase file inside the app. Upstream's file never ships, so keep
 // the setting only when it names a file that exists (app.config.js resolves .secrets/google-services.*.json).
 function existingGoogleServicesFile(file, baseDir) {
@@ -57,7 +72,10 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
     ...config,
     expo: {
       ...expo,
-      plugins: withBotCallsWhenEnabled(withoutBackgroundAudio(expo.plugins), env),
+      plugins: withCallPlatformWhenEnabled(
+        withBotCallsWhenEnabled(withoutBackgroundAudio(expo.plugins), env),
+        env,
+      ),
       name: development ? "Amble Debug" : "Amble",
       version,
       slug: "lyre-foundation",
@@ -73,6 +91,10 @@ function applyAmbleIdentity(config, env = process.env, baseDir = __dirname) {
       extra: {
         ...extra,
         ambleBotCallsEnabled: env.LYRE_BOT_CALLS === "1",
+        // Calls a Bot can wake or continue without the app open. All off by default.
+        ambleCallBackgroundAudio: env.LYRE_CALL_BACKGROUND_AUDIO === "1",
+        ambleBotCallPush: env.LYRE_BOT_CALL_PUSH === "1",
+        ambleCarPlay: env.LYRE_CARPLAY === "1",
         eas: { projectId: AMBLE_EXPO_PROJECT_ID },
       },
     },

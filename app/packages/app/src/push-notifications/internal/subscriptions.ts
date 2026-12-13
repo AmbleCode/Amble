@@ -10,6 +10,7 @@ import {
 } from "@getpaseo/protocol/notification-preferences";
 import type { QueryClient } from "@tanstack/react-query";
 import { queryClient as appQueryClient } from "@/data/query-client";
+import { voipPushToken } from "@/native/call-platform";
 import {
   APP_SETTINGS_QUERY_KEY,
   loadAppSettingsFromStorage,
@@ -158,10 +159,13 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     // Session also records the latest registration as its heartbeat identity.
     // Keep the current token and preference last, before awaiting retirement.
     if (token && supportsPreference()) {
+      // A build with incoming call push also reports its PushKit token, so a closed phone can ring.
+      const voipToken = voipPushToken();
       input.client.registerPushToken(token, deliveryPreferences(), {
         notificationMode: useNotificationPreferences.getState().mode,
         workspaceNotificationMutes:
           useNotificationPreferences.getState().workspaceMutes?.[input.serverId] ?? {},
+        ...(voipToken ? { voipToken } : {}),
         ...appBadgeDelivery(
           input.serverId,
           input.client.getLastServerInfoMessage()?.features?.pushAppBadge === true,

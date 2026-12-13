@@ -37,6 +37,8 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
+      /** PushKit token for a Bot's incoming call; only a build with call push sends it. */
+      voipToken?: string;
     },
   ): void {
     this.sendSessionMessage({
@@ -46,6 +48,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       notificationMode: delivery?.notificationMode,
       workspaceNotificationMutes: delivery?.workspaceNotificationMutes,
       ...(delivery?.appBadge ? { appBadge: delivery.appBadge } : {}),
+      ...(delivery?.voipToken ? { voipToken: delivery.voipToken } : {}),
     });
   }
 
