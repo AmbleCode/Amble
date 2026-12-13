@@ -11175,6 +11175,8 @@ type SessionOutboundMessageOptions = [
   typeof BotDesktopCallResponseSchema,
   typeof BotOwnerApprovalsCallResponseSchema,
   typeof BotChordsMemoryCallResponseSchema,
+  typeof AgentMemoryGetStateResponseSchema,
+  typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
