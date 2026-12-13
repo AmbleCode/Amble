@@ -21,14 +21,15 @@ export type HostOnlyRunOption =
   | "goalAuthorityForAgent"
   | "resolveHarnessExperiment"
   | "harnessExperiment"
-  | "uploadedImages";
+  | "uploadedImages"
+  | "allowReplace";
 
 /**
  * Drops every host-only admission field, keeping the provider-facing run options. Destructuring is
  * deliberate: a present-but-undefined field must still be removed before it reaches the adapter.
  */
 export function providerRunOptions<T extends AgentRunOptions>(
-  options?: T & { uploadedImages?: unknown },
+  options?: T & { uploadedImages?: unknown; allowReplace?: unknown },
 ): Omit<T, HostOnlyRunOption> | undefined {
   if (!options) return undefined;
   const {
@@ -52,6 +53,7 @@ export function providerRunOptions<T extends AgentRunOptions>(
     assertGoalOriginCurrent: _goalOrigin,
     goalAuthorityForAgent: _goalAuthority,
     uploadedImages: _uploadedImages,
+    allowReplace: _allowReplace,
     ...providerOptions
   } = options;
   return providerOptions;

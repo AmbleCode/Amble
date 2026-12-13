@@ -597,6 +597,11 @@ export interface SendMessageOptions {
    * still receives the same guidance inside `text`.
    */
   taskMode?: PromptTaskMode;
+  /** Omitted on the wire until the connected host advertises queuedMessageDetails. */
+  queuedMessage?: SendAgentMessageRequest["queuedMessage"];
+}
+function queuedMessageDetails(options: SendMessageOptions | undefined, supported: boolean) {
+  return supported && options?.queuedMessage ? { queuedMessage: options.queuedMessage } : {};
 }
 function agentMessageOptions(options?: SendMessageOptions, supportsReasoningSummary = false) {
   return {
@@ -1259,6 +1264,9 @@ export type AgentQueueWithdrawPayload = CorrelatedResponsePayload<"agent.queue.w
 export type AgentQueueWithdrawResult =
   | { withdrawn: true; item: AgentQueueItem }
   | { withdrawn: false; reason: "not_found" | "already_dispatching" };
+export type AgentQueueMoveResult =
+  | { moved: true }
+  | { moved: false; reason: "not_found" | "already_dispatching" };
 export type AgentQueuePromotePayload = CorrelatedResponsePayload<"agent.queue.promote.response">;
 export type AgentQueuePromoteResult =
   | { promoted: true }
@@ -4842,6 +4850,38 @@ export class DaemonClientCore extends AmbleClientHost {
     return { withdrawn: false, reason: payload.reason };
   }
 
+  /** One image of a waiting message, or null when the host has none to give. */
+  async getQueuedAgentImage(
+    agentId: string,
+    messageId: string,
+    imageIndex: number,
+  ): Promise<{ data: string; mimeType: string } | null> {
+    this.assertAgentMessageQueueSupported();
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.image.response">(
+      { message: { type: "agent.queue.image.request", agentId, messageId, imageIndex } },
+    );
+    if (payload.error) throw new Error(payload.error);
+    return payload.image;
+  }
+
+  async moveAgentQueueItem(
+    agentId: string,
+    messageId: string,
+    beforeMessageId: string | null,
+    options: { requestId?: string; timeout?: number } = {},
+  ): Promise<AgentQueueMoveResult> {
+    this.assertAgentMessageQueueSupported();
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.move.response">({
+      requestId: options.requestId,
+      timeout: options.timeout,
+      message: { type: "agent.queue.move.request", agentId, messageId, beforeMessageId },
+    });
+    if (payload.error) throw new Error(payload.error);
+    if (payload.moved) return { moved: true };
+    if (!payload.reason) throw new Error("Missing queue move failure reason.");
+    return { moved: false, reason: payload.reason };
+  }
+
   async promoteAgentQueueItem(
     agentId: string,
     messageId: string,
@@ -5045,6 +5085,10 @@ export class DaemonClientCore extends AmbleClientHost {
         ...agentMessageOptions(
           options,
           this.lastServerInfoMessage?.features?.agentReasoningSummary === true,
+        ),
+        ...queuedMessageDetails(
+          options,
+          this.lastServerInfoMessage?.features?.queuedMessageDetails === true,
         ),
         activeTurnBehavior,
       });

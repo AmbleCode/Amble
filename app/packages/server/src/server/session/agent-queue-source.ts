@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { QueuedAgentMessagePayload, QueuedMessageSender } from "@getpaseo/protocol/messages";
 import { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
 import type {
@@ -38,10 +39,14 @@ function toQueuedMessageSender(source: PersistedQueuedMessage["source"]): Queued
   }
 }
 
+type QueuedRowDetails = Pick<QueuedAgentMessagePayload, "deviceName" | "editedBy" | "editedAt">;
+
 export function toQueuedAgentMessagePayload(
   record: PersistedQueuedMessage,
+  details?: QueuedRowDetails,
 ): QueuedAgentMessagePayload {
   return {
+    ...details,
     id: record.id,
     seq: record.seq,
     enqueuedAt: record.enqueuedAt,
@@ -60,6 +65,8 @@ export function toQueuedAgentMessagePayload(
  */
 export function createAgentQueueBackend(options: {
   agentMessages: Pick<AgentMessageDelivery, "list" | "onChange">;
+  /** What was kept beside a queued message, such as the device it came from. */
+  describe?: (agentId: string, messageId: string) => Promise<QueuedRowDetails | undefined>;
   onError?: (error: unknown, args: { agentId: string }) => void;
 }): AgentQueueBackend {
   const { agentMessages } = options;
@@ -67,7 +74,12 @@ export function createAgentQueueBackend(options: {
     resource: AgentQueueCollection,
     read: async ({ agentId }) => {
       const { held, items } = await agentMessages.list(agentId);
-      return { items: items.map(toQueuedAgentMessagePayload), meta: { held } };
+      const described = await Promise.all(
+        items.map(async (item) =>
+          toQueuedAgentMessagePayload(item, await options.describe?.(agentId, item.id)),
+        ),
+      );
+      return { items: described, meta: { held } };
     },
     onChange: (notify) => agentMessages.onChange((agentId) => notify({ agentId })),
     onError: options.onError,

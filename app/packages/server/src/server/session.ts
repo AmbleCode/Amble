@@ -1,5 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
+import type { QueuedMessageDetailsStore } from "../features/queueing/host-queue/details.js";
+import type { QueuedTurnOptions } from "../features/queueing/host-queue/turn-options.js";
+import { readQueuedImage } from "../features/queueing/host-queue/image.js";
 import {
   allowsFileTransfer as fileTransferAllowed,
   resolveFileTransferDenial,
@@ -937,6 +940,8 @@ export interface SessionOptions {
   agentStorage: AgentStorage;
   messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   agentMessages: AgentMessageDelivery;
+  queuedDetails?: QueuedMessageDetailsStore;
+  queuedTurns?: QueuedTurnOptions;
   agentQueue?: AgentQueueBackend;
   creationService: Pick<CreationService, "create" | "subscribe">;
   projectRegistry: ProjectRegistry;
@@ -2175,6 +2180,8 @@ export class Session {
   private readonly workspaceScripts: WorkspaceScriptsService;
   private readonly messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   private readonly agentMessages: AgentMessageDelivery;
+  private readonly queuedDetails: QueuedMessageDetailsStore | undefined;
+  private readonly queuedTurns: QueuedTurnOptions | undefined;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
   private readonly createAgentLifecycleDispatch: CreateAgentLifecycleDispatch;
@@ -2290,6 +2297,8 @@ export class Session {
     this.paseoHome = paseoHome;
     this.messageReceipts = options.messageReceipts;
     this.agentMessages = options.agentMessages;
+    this.queuedDetails = options.queuedDetails;
+    this.queuedTurns = options.queuedTurns;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
     this.creationService = options.creationService;
@@ -7498,8 +7507,12 @@ export class Session {
         return this.handleAgentQueueSyncRequest(msg, source);
       case "agent.queue.withdraw.request":
         return this.handleAgentQueueWithdrawRequest(msg);
+      case "agent.queue.move.request":
+        return this.handleAgentQueueMoveRequest(msg);
       case "agent.queue.promote.request":
         return this.handleAgentQueuePromoteRequest(msg);
+      case "agent.queue.image.request":
+        return this.handleAgentQueueImageRequest(msg);
       case "agent.provider_subagents.timeline.get.request":
         return this.handleProviderSubagentTimelineRequest(msg, source);
       case "session.events.set_subscription.request":
@@ -14793,6 +14806,65 @@ export class Session {
     }
   }
 
+  private async handleAgentQueueImageRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.queue.image.request" }>,
+  ): Promise<void> {
+    const { requestId, agentId, messageId, imageIndex } = msg;
+    const reply = { requestId, agentId, messageId, imageIndex };
+    try {
+      const target = await this.resolveVisibleAgent(agentId);
+      if ("error" in target) throw new Error(target.error);
+      const { items } = await this.agentMessages.list(agentId);
+      const image = await readQueuedImage({
+        paseoHome: this.paseoHome,
+        items,
+        messageId,
+        imageIndex,
+      });
+      this.emit({ type: "agent.queue.image.response", payload: { ...reply, image, error: null } });
+    } catch (error) {
+      this.emit({
+        type: "agent.queue.image.response",
+        payload: { ...reply, image: null, error: errorToFriendlyMessage(error) },
+      });
+    }
+  }
+
+  private async handleAgentQueueMoveRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.queue.move.request" }>,
+  ): Promise<void> {
+    const reply = { requestId: msg.requestId, agentId: msg.agentId, messageId: msg.messageId };
+    try {
+      const target = await this.resolveVisibleAgent(msg.agentId);
+      if ("error" in target) throw new Error(target.error);
+      const outcome = await this.agentMessages.move(
+        msg.agentId,
+        msg.messageId,
+        msg.beforeMessageId,
+      );
+      if (outcome === "moved") await this.agentQueue.flush({ agentId: msg.agentId });
+      this.emit({
+        type: "agent.queue.move.response",
+        payload: {
+          ...reply,
+          moved: outcome === "moved",
+          reason: outcome === "moved" ? null : outcome,
+          error: null,
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "agent.queue.move.response",
+        payload: {
+          ...reply,
+          moved: false,
+          reason: null,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+    }
+  }
+
   private async handleAgentQueuePromoteRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.queue.promote.request" }>,
   ): Promise<void> {
@@ -15041,7 +15113,7 @@ export class Session {
     }
   }
 
-  /** An agent sender's message waits for the running turn to end unless it asks otherwise. */
+  /** An agent sender's message steers by default (or queues if its provider cannot steer). */
   private agentSenderBehavior(
     requested: AgentActiveTurnBehavior | undefined,
   ): AgentMessageBehavior {
@@ -15050,7 +15122,7 @@ export class Session {
     // meaning wait for the turn to end, so only their interrupt stays an interrupt.
     if (!this.supports(CLIENT_CAPS.agentActiveTurnBehaviors))
       return requested === "interrupt" ? "interrupt" : "queue";
-    return requested ?? "queue";
+    return requested ?? "steer";
   }
 
   /**
@@ -15061,8 +15133,9 @@ export class Session {
     agentId: string,
     taskMode: PromptTaskMode | undefined,
   ): Promise<void> {
-    if (taskMode) {
-      throw new Error("A task mode cannot be queued. Send it now, or choose Interrupt or Steer.");
+    // A Manager turn is admitted against the sender's own connection, which is gone by then.
+    if (taskMode === "manager") {
+      throw new Error("Manager mode cannot be queued. Send it now, or choose Interrupt or Steer.");
     }
     if (!this.isRemote) return;
     const provider =
@@ -15279,6 +15352,7 @@ export class Session {
       request,
       admit: async () => {
         await this.prepareAgentMessage(agentId, msg.text);
+        if (msg.messageId) await this.keepQueuedSender(agentId, msg.messageId, {});
         const receipt = await this.agentMessages.enqueue({
           routingEntryBlocked,
           recipientId: agentId,
@@ -15296,6 +15370,57 @@ export class Session {
         });
       },
     });
+  }
+
+  /** Remembers who queued a message, for its row and for the turn that will carry it. */
+  private async keepQueuedSender(
+    agentId: string,
+    messageId: string,
+    msg: Partial<
+      Pick<
+        Extract<SessionInboundMessage, { type: "send_agent_message_request" }>,
+        "queuedMessage" | "reasoningSummary"
+      >
+    >,
+  ): Promise<void> {
+    const { deviceName, editedBy } = msg.queuedMessage ?? {};
+    const { reasoningSummary } = msg;
+    const paired =
+      this.isRemote && !isLocalOwnerPrincipalId(this.principalId) ? this.principalId : undefined;
+    const kept = {
+      ...(deviceName ? { deviceName } : {}),
+      ...(editedBy ? { editedBy, editedAt: new Date().toISOString() } : {}),
+      ...(reasoningSummary ? { reasoningSummary } : {}),
+      ...(paired ? { principalId: paired } : {}),
+    };
+    if (Object.keys(kept).length > 0) await this.queuedDetails?.record(agentId, messageId, kept);
+    this.queuedTurns?.remember(agentId, messageId, () =>
+      this.queuedTurnOptions(agentId, reasoningSummary),
+    );
+  }
+
+  /** What a direct send would give the turn, built when the queued turn starts. */
+  private queuedTurnOptions(
+    agentId: string,
+    reasoningSummary: AgentRunOptions["reasoningSummary"],
+  ): AgentRunOptions {
+    const options: AgentRunOptions = {
+      // The queued message's own block, when it has one, replaces this at delivery.
+      ...this.remoteTurnRunOptions(agentId, !this.isRoutingEntryOwner()),
+      initializationAdmission: this.remoteProviderInitializationAdmission(),
+      goalUserRequest: true,
+      ...(reasoningSummary ? { reasoningSummary } : {}),
+    };
+    // The rest only a still-connected session can vouch for; the message is delivered either way.
+    if (this.isCleanedUp) return options;
+    return {
+      ...options,
+      imageValidationSignal: this.imageValidationSignal(),
+      imageInputOwnershipSignal: this.imageValidationSignal(),
+      resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
+      goalAuthorityForAgent: (targetId) =>
+        this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
+    };
   }
 
   /** What a queued message saves: images a client sent inline become uploaded files. */
@@ -15400,9 +15525,11 @@ export class Session {
         | { messageId: string; activeTurnBehavior: AgentMessageBehavior; guidance: string }
         | undefined;
       const enqueue = async () => {
+        const queuedId = msg.messageId ?? uuidv4();
         if (!msg.sourceAgentId) {
           await this.prepareAgentMessage(agentId, msg.text);
           await this.admitQueuedPersonMessage(agentId, followup.taskMode);
+          await this.keepQueuedSender(agentId, queuedId, msg);
         } else if (!msg.sourceAgentServerId) {
           // The queue delivers without a sender check, so a local sender is admitted here. A
           // sender on another computer is admitted by the peer connection that carried it.
@@ -15411,7 +15538,7 @@ export class Session {
         const receipt = await this.agentMessages.enqueue({
           routingEntryBlocked,
           recipientId: agentId,
-          messageId: msg.messageId,
+          messageId: queuedId,
           fingerprint,
           text: msg.text,
           attachments: await this.queuedAttachments(msg),
@@ -15431,6 +15558,7 @@ export class Session {
           sessionMode: msg.sessionMode,
           ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
           clearPendingPermissions: false,
+          ...(msg.sourceAgentId ? {} : { insertBeforeId: msg.queuedMessage?.insertBeforeId }),
         });
         queuedReceipt = receipt;
         void receipt.dispatched.catch((error) => {

@@ -19,9 +19,11 @@ import {
   getStagedProviderSwitch,
   isStagedProviderSwitchInFlight,
   settleCommittedProviderSwitch,
+  settleStagedProviderSwitch,
   useFailedStartupSettings,
   useIsStagedProviderSwitchInFlight,
   useStagedProviderSwitch,
+  useStagedProviderSwitchStore,
 } from "@/composer/provider-switch";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
@@ -118,20 +120,14 @@ import { focusWithRetries } from "@/utils/web-focus";
 import {
   cancelComposerAgent,
   dispatchComposerAgentMessage,
-  editQueuedComposerMessage,
   findForgeItemByOption,
   isAttachmentSelectedForForgeItem,
-  moveQueuedComposerMessage,
   openComposerAttachment,
   pickAndPersistImages,
-  queueComposerMessage,
   removeComposerAttachmentAtIndex,
-  sendQueuedComposerMessageNow,
   toggleForgeAttachmentFromPicker,
   uploadFileAttachments,
   type AttachmentPersister,
-  type QueueWriter,
-  type QueuedComposerMessage,
 } from "@/composer/actions";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { useToast } from "@/contexts/toast-context";
@@ -164,15 +160,19 @@ import {
   assertManagerSubmission,
   useManagerConversationRole,
 } from "@/features/manager-suite/manager/project/composer/index";
-import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
+import type { RestoredQueuedMessage } from "@/composer/queue/actions";
+import { ComposerQueueTrack } from "@/composer/queue/track";
+import { queueFromComposer } from "@/features/queueing/host-queue/enqueue";
 import {
-  SharedQueueEditDetails,
-  useSharedQueueComposerEdit,
-} from "@/features/queueing/shared-queue";
-import { ComposerQueueTrack } from "@/composer/queue-track";
-import type { SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
+  rememberEditPlace,
+  takeEditPlace,
+  useForgetEditPlace,
+} from "@/features/queueing/host-queue/edit-place";
+import { holdMessage } from "@/features/queueing/host-queue/hold";
+import { QueuePanel } from "@/features/queueing/host-queue/panel";
+import { HeldQueueTrack } from "@/features/queueing/host-queue/track";
 import {
   RecentPromptsPicker,
   useRecentPrompts,
@@ -251,6 +251,7 @@ import { readClipboardImage } from "./clipboard-image";
 import { normalizeNativePastedImages, type NativePastedFile } from "./native-pasted-image";
 import { PluginResourceAttachmentPill, usePluginAttachmentPicker } from "@/plugins";
 import { generateMessageId } from "@/types/stream";
+import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { SideAnswerCard } from "./side-answer-card";
 import { TagReceipts, useComposerTags } from "@/features/agent-session/bots/mentions";
 import { parseSideQuestionText, readSideAnswer } from "./side-question";
@@ -276,8 +277,6 @@ const composerImageAttachmentPersister: Pick<
   persistFromDataUrl: persistAttachmentFromDataUrl,
   persistFromFileUri: persistAttachmentFromFileUri,
 };
-
-type QueuedMessage = QueuedComposerMessage;
 
 type AttachmentListUpdater =
   | UserComposerAttachment[]
@@ -509,38 +508,6 @@ function renderAttachmentTray(args: RenderAttachmentTrayArgs): ReactElement | nu
         </AttachmentFrame>
       ))}
     </View>
-  );
-}
-
-interface RenderQueueTrackArgs {
-  serverId: string;
-  agentId: string;
-  queuedMessages: readonly QueuedMessage[];
-  handleEditQueuedMessage: (id: string) => void;
-  handleEditSharedQueuedMessage: (entry: SharedQueueEntry) => void;
-  handleSendQueuedNow: (id: string) => Promise<void>;
-  handleOpenAttachment: (attachment: ComposerAttachment) => void;
-  handleMoveQueuedMessage: (id: string, offset: -1 | 1) => void;
-  editLabel: string;
-  sendNowLabel: string;
-  openImageLabel: string;
-}
-
-function renderQueueTrack(args: RenderQueueTrackArgs): ReactElement {
-  return (
-    <ComposerQueueTrack
-      serverId={args.serverId}
-      agentId={args.agentId}
-      queuedMessages={args.queuedMessages}
-      onEdit={args.handleEditQueuedMessage}
-      onEditShared={args.handleEditSharedQueuedMessage}
-      onSendNow={args.handleSendQueuedNow}
-      onMove={args.handleMoveQueuedMessage}
-      onOpenAttachment={args.handleOpenAttachment}
-      editLabel={args.editLabel}
-      sendNowLabel={args.sendNowLabel}
-      openImageLabel={args.openImageLabel}
-    />
   );
 }
 
@@ -1107,7 +1074,6 @@ interface ComposerProps {
   error?: string | null;
 }
 
-const EMPTY_ARRAY: readonly QueuedMessage[] = [];
 const StableMessageInput = memo(MessageInput);
 
 interface ComposerAutocompleteHandle {
@@ -1476,6 +1442,10 @@ function ComposerContentImpl({
   const stagedProviderLabel = stagedSwitch
     ? resolveProviderLabel(stagedSwitch.provider, providerSnapshotEntries)
     : null;
+  const providerLabel = useCallback(
+    (provider: string) => resolveProviderLabel(provider, providerSnapshotEntries),
+    [providerSnapshotEntries],
+  );
 
   useEffect(() => {
     if (
@@ -1491,7 +1461,6 @@ function ComposerContentImpl({
   const handleCancelStagedSwitch = useCallback(() => {
     clearStagedProviderSwitch(serverId, agentId);
     setSendError(null);
-    useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
   }, [agentId, serverId]);
 
   const handleRetryFailedStartupSettings = useCallback(() => {
@@ -1503,16 +1472,6 @@ function ComposerContentImpl({
     setSendError(null);
     void getHostRuntimeStore().recoverFailedStartupSettings(serverId, agentId, "discard");
   }, [agentId, serverId]);
-
-  const queuedMessagesRaw = useSessionStore((state) =>
-    state.sessions[serverId]?.queuedMessages?.get(agentId),
-  );
-  const queuedSendError = useSessionStore(
-    (state) => state.sessions[serverId]?.queuedSendErrors?.get(agentId) ?? null,
-  );
-  const queuedMessages = queuedMessagesRaw ?? EMPTY_ARRAY;
-
-  const setQueuedMessages = useSessionStore((state) => state.setQueuedMessages);
 
   const isCompactFormFactor = useIsCompactFormFactor();
   const isCompactLayout = resolveCompactLayout(isCompactLayoutOverride, isCompactFormFactor);
@@ -1533,19 +1492,11 @@ function ComposerContentImpl({
     agentId,
     enabled: agentState.status !== null && !readOnly,
   });
-  const sharedEdit = useSharedQueueComposerEdit({ serverId, agentId, client });
-  const {
-    onTextChanged: onSharedTextChanged,
-    entry: sharedEditEntry,
-    submit: submitSharedEdit,
-    adopt: adoptSharedEdit,
-  } = sharedEdit;
   const setUserInput = useCallback(
     (text: string) => {
       onChangeText(text);
-      onSharedTextChanged(text);
     },
-    [onChangeText, onSharedTextChanged],
+    [onChangeText],
   );
   const workspaceAttachments = useWorkspaceAttachmentsForScopes(attachmentScopeKeys);
   const {
@@ -1554,7 +1505,6 @@ function ComposerContentImpl({
     removeAttachment,
     openAttachment,
     beginSubmit,
-    clearSentAttachments,
     completeSubmit,
     resetSuppression,
   } = composerWorkspaceAttachment.useBinding({
@@ -1563,6 +1513,7 @@ function ComposerContentImpl({
     onOpenWorkspaceAttachment,
   });
   const setSelectedAttachments = onChangeAttachments;
+  useForgetEditPlace(serverId, agentId, textSource, selectedAttachments.length > 0);
   const checkoutStatusQuery = useCheckoutStatusQuery({ serverId, cwd });
   const supportsForgeSearch = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.forgeSearch === true,
@@ -2038,7 +1989,6 @@ function ComposerContentImpl({
       const pendingSwitch = canSwitch ? getStagedProviderSwitch(serverId, targetAgentId) : null;
       const stagedProviderSwitch =
         pendingSwitch && pendingSwitch.provider !== liveProvider ? pendingSwitch : null;
-      useSessionStore.getState().setQueuedSendError(serverId, targetAgentId, null);
       if (stagedProviderSwitch) {
         beginStagedProviderSwitch(serverId, targetAgentId);
       }
@@ -2126,94 +2076,52 @@ function ComposerContentImpl({
   const activeSendBehavior = resolveActiveSendBehavior(
     appSettings.sendBehavior,
     hasPendingPermission,
-    hostHasMessageQueue,
+    // Queue always works: on the host, or on this device until the host can take the message.
+    true,
   );
   const hasAgent = agentState.status !== null;
 
-  const queueWriter = useMemo<QueueWriter>(
-    () => ({
-      read: (id) => useSessionStore.getState().sessions[serverId]?.queuedMessages?.get(id) ?? [],
-      write: (updater) => setQueuedMessages(serverId, updater),
-    }),
-    [serverId, setQueuedMessages],
-  );
-
-  // The mounted flag and the live target let a submission that outlives navigation consume
-  // only the draft it was started from.
-  const composerMounted = useRef(true);
-  useEffect(() => {
-    composerMounted.current = true;
-    return () => {
-      composerMounted.current = false;
-    };
-  }, []);
-  const submissionTargetRef = useRef({ serverId, agentId, workspaceId, textSource, attachments });
-  submissionTargetRef.current = { serverId, agentId, workspaceId, textSource, attachments };
-  const captureDraftAcceptance = useCallback(
-    (text: string, submitted: ComposerAttachment[]) => {
-      const isCurrent = () =>
-        composerMounted.current &&
-        submissionTargetRef.current.serverId === serverId &&
-        submissionTargetRef.current.agentId === agentId &&
-        submissionTargetRef.current.workspaceId === workspaceId &&
-        submissionTargetRef.current.textSource === textSource;
-      return captureAcceptedComposerDraft({
-        owner: textSource,
-        // The editor trims the dispatch payload, while persistence owns the raw draft.
-        // Capture that exact raw value only when it represents the submitted text.
-        text: (() => {
-          const liveText = messageInputRef.current?.getText() ?? textSource.getSnapshot();
-          return liveText.trim() === text.trim() ? liveText : text;
-        })(),
-        attachments: composerWorkspaceAttachment.userAttachmentsOnly(submitted),
-        isCurrent,
-        readCurrentText: () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
-        readCurrentAttachments: () => submissionTargetRef.current.attachments,
-        clearDraft,
-        replaceText: replaceUserInput,
-        setAttachments: setSelectedAttachments,
-      });
-    },
-    [
-      agentId,
-      clearDraft,
-      replaceUserInput,
-      serverId,
-      setSelectedAttachments,
-      textSource,
-      workspaceId,
-    ],
-  );
-
-  const queueMessage = useCallback(
-    (
-      queuedMessage: string,
+  const enqueueMessage = useCallback(
+    async (
+      text: string,
       queuedAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
-      draftText = queuedMessage,
+      orchestration?: TaskModeOrchestrationHint,
     ) => {
-      const result = queueComposerMessage({
-        agentId,
-        text: appCommands.expand(queuedMessage) ?? queuedMessage,
-        attachments: queuedAttachments,
-        queue: queueWriter,
+      const targetAgentId = agentIdRef.current;
+      const edit = takeEditPlace(serverId, targetAgentId);
+      const isOnline = () =>
+        getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus === "online";
+      // Offline, readiness is unknown; the host checks again when the message reaches it.
+      if (isOnline()) assertManagerSubmission(serverId, targetAgentId, submittedTaskMode);
+      const kept = await queueFromComposer({
+        serverId,
+        client,
+        isOnline,
+        agentId: targetAgentId,
+        edit,
+        text: appCommands.expand(text) ?? text,
         taskMode: submittedTaskMode,
+        ...(orchestration ? { orchestration } : {}),
+        attachments: queuedAttachments,
+        attachmentSubmitFormat: resolveComposerAttachmentSubmitFormat({
+          supportsForgeAttachments: supportsForgeSearch,
+        }),
+        stagedProviderSwitch: stagedSwitch,
+        // The host owns the switch now. A choice made since then stays staged.
+        onProviderSwitchQueued: () => {
+          if (stagedSwitch) settleStagedProviderSwitch(serverId, targetAgentId, stagedSwitch);
+        },
+      }).catch((error: unknown) => {
+        // The composer gets the message back, still headed for where it was edited from.
+        rememberEditPlace(serverId, targetAgentId, edit);
+        throw error;
       });
-      if (!result.queued) return false;
-
-      captureDraftAcceptance(draftText, queuedAttachments)();
-      resetSuppression();
-      clearSentAttachments(queuedAttachments);
-      return true;
+      if (kept === "device") {
+        void getHostRuntimeStore().held.flush({ serverId, agentId: targetAgentId });
+      }
     },
-    [
-      agentId,
-      appCommands,
-      captureDraftAcceptance,
-      clearSentAttachments,
-      queueWriter,
-      resetSuppression,
-    ],
+    [appCommands, client, serverId, stagedSwitch, supportsForgeSearch],
   );
 
   const sendMessageWithContent = useCallback(
@@ -2222,28 +2130,9 @@ function ComposerContentImpl({
       outgoingAttachments: ComposerAttachment[],
       forceSend?: boolean,
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
-      queueOnly = false,
+      /** Queue even though no turn is running, as when the host cannot be reached. */
+      queueAnyway = false,
     ) => {
-      const acceptDraft = captureDraftAcceptance(outgoingMessage, outgoingAttachments);
-      if (sharedEditEntry) {
-        if (outgoingAttachments.length) {
-          setSendError(
-            "Save this queued edit before adding new attachments. Your draft and attachments are kept. (SHARED_QUEUE_UNAVAILABLE)",
-          );
-          return;
-        }
-        const accepted = await submitSharedEdit(
-          buildTaskModePrompt({ mode: taskModeRef.current, text: outgoingMessage }),
-          !queueOnly && (!isAgentRunning || Boolean(forceSend)),
-          activeSendBehavior === "steer" ? "steer" : "interrupt",
-        );
-        if (accepted) {
-          acceptDraft();
-          setSendError(null);
-          onMessageSent?.();
-        }
-        return;
-      }
       const result = await submitAgentInput({
         message: outgoingMessage,
         attachments: outgoingAttachments,
@@ -2254,23 +2143,21 @@ function ComposerContentImpl({
             ? false
             : isNativeControl(outgoingMessage, outgoingAttachments) || forceSend,
         submitBehavior,
-        // The draft is consumed only once the host accepts the send, and only for the
-        // conversation it was typed in, even if the person navigated away meanwhile.
-        preserveUntilAccepted: true,
-        acceptDraft: submitBehavior === "preserve-and-lock" ? undefined : acceptDraft,
-        isCurrent: () =>
-          composerMounted.current && submissionTargetRef.current.textSource === textSource,
-        isAgentRunning,
+        isAgentRunning: isAgentRunning || queueAnyway,
         // Parent-managed submits are still valid submit paths even when the
         // transport is disconnected, because the parent decides the failure mode.
         canSubmit: Boolean(sendAgentMessageRef.current || onSubmitMessageRef.current),
-        queueMessage: ({ message: queuedText, attachments: queuedAttachments }) =>
-          queueMessage(queuedText, queuedAttachments, run?.taskMode, outgoingMessage),
-        submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
-          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
+        queueMessage: async ({ message: queuedText, attachments: queuedAttachments }) => {
+          if (submitBehavior !== "preserve-and-lock") {
+            beginSubmit(queuedAttachments);
+          }
+          await enqueueMessage(queuedText, queuedAttachments, run?.taskMode, run?.orchestration);
         },
-        onAccepted: () => {
-          if (submitBehavior !== "preserve-and-lock") beginSubmit(outgoingAttachments);
+        submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
+          if (submitBehavior !== "preserve-and-lock") {
+            beginSubmit(submitAttachments);
+          }
+          await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
         },
         clearDraft,
         getDraftRevision,
@@ -2291,24 +2178,20 @@ function ComposerContentImpl({
       });
     },
     [
-      activeSendBehavior,
       allowEmptySubmit,
       beginSubmit,
-      captureDraftAcceptance,
       clearDraft,
       completeSubmit,
-      textSource,
+      enqueueMessage,
+      getDraftRevision,
       hasExternalContent,
       isAgentRunning,
-      onMessageSent,
-      queueMessage,
+      isNativeControl,
       setSelectedAttachments,
       replaceUserInput,
-      sharedEditEntry,
       stagedSwitch,
       submitBehavior,
       submitMessage,
-      submitSharedEdit,
       t,
     ],
   );
@@ -2330,11 +2213,48 @@ function ComposerContentImpl({
     );
   };
 
+  // The mounted flag and the live target let a tagged message that outlives navigation consume
+  // only the draft it was started from.
+  const composerMounted = useRef(true);
+  useEffect(() => {
+    composerMounted.current = true;
+    return () => {
+      composerMounted.current = false;
+    };
+  }, []);
+  const submissionTargetRef = useRef({ serverId, agentId, textSource, attachments });
+  submissionTargetRef.current = { serverId, agentId, textSource, attachments };
+  const captureDraftAcceptance = useCallback(
+    (text: string, submitted: ComposerAttachment[]) => {
+      const isCurrent = () =>
+        composerMounted.current &&
+        submissionTargetRef.current.serverId === serverId &&
+        submissionTargetRef.current.agentId === agentId &&
+        submissionTargetRef.current.textSource === textSource;
+      return captureAcceptedComposerDraft({
+        owner: textSource,
+        // The editor trims the dispatch payload, while persistence owns the raw draft.
+        // Capture that exact raw value only when it represents the submitted text.
+        text: (() => {
+          const liveText = messageInputRef.current?.getText() ?? textSource.getSnapshot();
+          return liveText.trim() === text.trim() ? liveText : text;
+        })(),
+        attachments: composerWorkspaceAttachment.userAttachmentsOnly(submitted),
+        isCurrent,
+        readCurrentText: () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
+        readCurrentAttachments: () => submissionTargetRef.current.attachments,
+        clearDraft,
+        replaceText: replaceUserInput,
+        setAttachments: setSelectedAttachments,
+      });
+    },
+    [agentId, clearDraft, replaceUserInput, serverId, setSelectedAttachments, textSource],
+  );
+
   // `@Name` goes to that Bot or worker instead of this chat. Only the person's Send and Queue
   // pass through here, never text an agent produced.
   const sendToTagged = useCallback(
     (text: string, outgoingAttachments: ComposerAttachment[]) =>
-      !sharedEditEntry &&
       tags.intercept({
         text,
         hasAttachments: outgoingAttachments.length > 0,
@@ -2342,7 +2262,7 @@ function ComposerContentImpl({
         setError: setSendError,
         setSending: setIsProcessing,
       }),
-    [sharedEditEntry, tags, captureDraftAcceptance],
+    [tags, captureDraftAcceptance],
   );
 
   const handleSubmit = useCallback(
@@ -2397,7 +2317,7 @@ function ComposerContentImpl({
       if (appRefusal) return setSendError(appRefusal);
       if (sendToTagged(payload.text, outgoingAttachments)) return;
 
-      if (!sharedEditEntry && parseSideQuestionText(payload.text) !== null) {
+      if (parseSideQuestionText(payload.text) !== null) {
         if (outgoingAttachments.length > 0) {
           setSendError("/btw takes text only. Remove the attachments to ask a side question.");
           return;
@@ -2410,13 +2330,8 @@ function ComposerContentImpl({
       if (blurOnSubmit) {
         messageInputRef.current?.blur();
       }
-      if (!sharedEditEntry && isNativeControl(payload.text, outgoingAttachments)) {
+      if (isNativeControl(payload.text, outgoingAttachments)) {
         void sendMessageWithContent(payload.text, outgoingAttachments, true);
-        return;
-      }
-      // Submitting an edited shared queue entry saves it in place; "send now" is a separate action.
-      if (sharedEditEntry) {
-        void sendMessageWithContent(payload.text, outgoingAttachments, false, undefined, true);
         return;
       }
       void sendMessageWithContent(payload.text, outgoingAttachments, payload.forceSend);
@@ -2436,7 +2351,6 @@ function ComposerContentImpl({
       offerSendLater,
       sendLater,
       sendMessageWithContent,
-      sharedEditEntry,
     ],
   );
 
@@ -2652,61 +2566,63 @@ function ComposerContentImpl({
     });
   }, [agentId, hasAgent, isConnected, serverId, voice]);
 
-  const handleEditQueuedMessage = useCallback(
-    (id: string) => {
-      const result = editQueuedComposerMessage({
-        agentId,
-        messageId: id,
-        queue: queueWriter,
-      });
-      if (!result) return;
-      useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
-      replaceUserInput(result.text);
-      setSelectedAttachments(result.attachments);
-    },
-    [agentId, queueWriter, replaceUserInput, serverId, setSelectedAttachments],
-  );
-
-  const queueEditTargetRef = useRef({ serverId, agentId });
-  queueEditTargetRef.current = { serverId, agentId };
-  const handleEditSharedQueuedMessage = useCallback(
-    (entry: SharedQueueEntry) => {
-      const target = queueEditTargetRef.current;
-      if (target.serverId !== serverId || target.agentId !== agentId) return;
-      adoptSharedEdit(entry);
-      // Shared summaries have no private attachment bytes; only the text can come along.
-      const prompt = parseTaskModePrompt(entry.text);
-      replaceUserInput(prompt.text);
-      setSelectedAttachments([]);
-    },
-    [adoptSharedEdit, agentId, replaceUserInput, serverId, setSelectedAttachments],
-  );
-
-  const handleMoveQueuedMessage = useCallback(
-    (id: string, offset: -1 | 1) => {
-      moveQueuedComposerMessage({ agentId, messageId: id, offset, queue: queueWriter });
-    },
-    [agentId, queueWriter],
-  );
-
-  const handleSendQueuedNow = useCallback(
-    async (id: string) => {
-      if (!sendAgentMessageRef.current && !onSubmitMessageRef.current) return;
-      useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
-      // Reuse the regular send path; server-side send atomically interrupts any active run.
-      const result = await sendQueuedComposerMessageNow({
-        agentId,
-        messageId: id,
-        queue: queueWriter,
-        submitMessage: ({ text, attachments: queuedAttachments, taskMode: queuedTaskMode }) =>
-          submitMessage(text, queuedAttachments, queuedTaskMode),
-        failedToSendMessage: t("composer.errors.failedToSend"),
-      });
-      if (result.status === "failed") {
-        setSendError(result.errorMessage);
+  const handleRestoreQueuedMessage = useCallback(
+    (message: RestoredQueuedMessage) => {
+      // A queued task-mode message carries its framing; the composer gets the person's words.
+      replaceUserInput(parseTaskModePrompt(message.text).text);
+      setSelectedAttachments(message.attachments);
+      if (message.providerSwitch) {
+        useStagedProviderSwitchStore.getState().stage(serverId, agentId, message.providerSwitch);
       }
+      focusInput();
     },
-    [agentId, queueWriter, serverId, submitMessage, t],
+    [agentId, focusInput, replaceUserInput, serverId, setSelectedAttachments],
+  );
+  const handleQueuedMessageAlreadySending = useCallback(() => {
+    toastErrorRef.current(t("composer.queue.alreadySending"));
+  }, [t]);
+  const handleQueueError = useCallback(
+    (error: unknown) => {
+      setSendError(error instanceof Error ? error.message : t("composer.errors.failedToSend"));
+    },
+    [t],
+  );
+
+  const handleEditHeldMessage = useCallback(
+    (messageId: string) => {
+      const taken = getHostRuntimeStore().held.take({ serverId, agentId }, messageId);
+      if (!taken) return;
+      replaceUserInput(taken.message.text);
+      setSelectedAttachments(
+        composerWorkspaceAttachment.userAttachmentsOnly(taken.message.attachments),
+      );
+      focusInput();
+    },
+    [agentId, focusInput, replaceUserInput, serverId, setSelectedAttachments],
+  );
+  const handleSendHeldMessage = useCallback(
+    (messageId: string) => {
+      const target = { serverId, agentId };
+      const taken = getHostRuntimeStore().held.take(target, messageId);
+      if (!taken) return;
+      const { message, index } = taken;
+      submitMessage(
+        message.text,
+        message.attachments,
+        message.taskMode,
+        message.orchestration,
+      ).catch((error) => {
+        holdMessage(target, message, index);
+        handleQueueError(error);
+      });
+    },
+    [agentId, handleQueueError, serverId, submitMessage],
+  );
+  const handleCancelHeldMessage = useCallback(
+    (messageId: string) => {
+      getHostRuntimeStore().held.take({ serverId, agentId }, messageId);
+    },
+    [agentId, serverId],
   );
 
   const handleQueue = useCallback(
@@ -2735,7 +2651,8 @@ function ComposerContentImpl({
         handleSubmit(payload);
         return;
       }
-      queueMessage(payload.text, outgoingAttachments);
+      const offline = getHostRuntimeStore().getSnapshot(serverId)?.connectionStatus !== "online";
+      void sendMessageWithContent(payload.text, outgoingAttachments, false, undefined, offline);
     },
     [
       handleSubmit,
@@ -2744,7 +2661,8 @@ function ComposerContentImpl({
       attachments,
       buildOutgoingAttachments,
       pluginClientSlashCommands,
-      queueMessage,
+      sendMessageWithContent,
+      serverId,
       runClientSlashCommand,
       runPluginClientSlashCommand,
       sendToTagged,
@@ -3244,34 +3162,6 @@ function ComposerContentImpl({
     ],
   );
 
-  const queueList = useMemo(
-    () =>
-      renderQueueTrack({
-        serverId,
-        agentId,
-        queuedMessages,
-        handleEditQueuedMessage,
-        handleEditSharedQueuedMessage,
-        handleSendQueuedNow,
-        handleOpenAttachment,
-        handleMoveQueuedMessage,
-        editLabel: t("workspaceChrome.composer.attachments.editQueuedMessage"),
-        sendNowLabel: t("workspaceChrome.composer.attachments.sendQueuedMessageNow"),
-        openImageLabel: t("composer.attachments.openImage"),
-      }),
-    [
-      agentId,
-      handleEditQueuedMessage,
-      handleEditSharedQueuedMessage,
-      handleOpenAttachment,
-      handleSendQueuedNow,
-      handleMoveQueuedMessage,
-      queuedMessages,
-      serverId,
-      t,
-    ],
-  );
-
   const autocompleteConfiguration = useMemo(
     () => ({
       setUserInput: replaceUserInput,
@@ -3342,8 +3232,7 @@ function ComposerContentImpl({
   // Focusing the composer on a touch screen raises the on-screen keyboard over the conversation.
   const messageInputAutoFocus = autoFocus && isDesktopWebBreakpoint && hasFinePointer;
   const submitLoadingPressHandler = isAgentRunning ? handleCancelAgent : undefined;
-  const displayError =
-    externalError || sendError || failedStartupSettings?.errorMessage || queuedSendError;
+  const displayError = externalError || sendError || failedStartupSettings?.errorMessage;
   const sendErrorNode = useMemo(
     () =>
       displayError ? (
@@ -3441,23 +3330,40 @@ function ComposerContentImpl({
           dataSet={isFullscreen ? undefined : CHAT_COLUMN_RAIL_DATASET}
         >
           <View style={inputAreaContentStyle}>
-            {isFullscreen ? null : queueList}
+            {!isFullscreen && hasAgent ? (
+              <QueuePanel
+                serverId={serverId}
+                agentId={agentId}
+                onRestore={handleRestoreQueuedMessage}
+                onError={handleQueueError}
+              >
+                {hostHasMessageQueue ? (
+                  <ComposerQueueTrack
+                    serverId={serverId}
+                    agentId={agentId}
+                    sendBehavior={appSettings.sendBehavior}
+                    providerLabel={providerLabel}
+                    onRestore={handleRestoreQueuedMessage}
+                    onAlreadySending={handleQueuedMessageAlreadySending}
+                    onError={handleQueueError}
+                  />
+                ) : null}
+                <HeldQueueTrack
+                  serverId={serverId}
+                  agentId={agentId}
+                  online={isConnected}
+                  onEdit={handleEditHeldMessage}
+                  onSendNow={handleSendHeldMessage}
+                  onCancel={handleCancelHeldMessage}
+                />
+              </QueuePanel>
+            ) : null}
             {isFullscreen ? null : stagedSwitchBannerNode}
             {!isFullscreen && sendErrorNode}
             {!isFullscreen && sideAnswer.value ? (
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
             {!isFullscreen && <TagReceipts serverId={serverId} agentId={agentId} />}
-            {!isFullscreen && sharedEdit.entry && client ? (
-              <SharedQueueEditDetails
-                entry={sharedEdit.entry}
-                client={client}
-                serverId={serverId}
-                error={sharedEdit.error}
-                pending={sharedEdit.pending}
-                onDiscard={sharedEdit.discard}
-              />
-            ) : null}
 
             <ComposerAutocompleteBinding
               text={textSource}
@@ -3517,7 +3423,6 @@ function ComposerContentImpl({
                   defaultSendBehavior={activeSendBehavior}
                   sendShortcut={appSettings.sendShortcut}
                   onQueue={handleQueue}
-                  {...sharedEdit.inputOverrides(hasExternalContent)}
                   onSubmitLoadingPress={submitLoadingPressHandler}
                   onKeyPress={handleCommandKeyPress}
                   onSelectionChange={handleSelectionChange}

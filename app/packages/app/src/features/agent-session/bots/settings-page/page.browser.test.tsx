@@ -106,7 +106,6 @@ vi.mock("@/stores/session-store", async (importOriginal) => {
           features: { botAccess: fixture.supported, botIsolation: true },
         },
         // Read by the app's attachment cleanup, which starts with the draft store.
-        queuedMessages: new Map(),
         agentStreamTail: new Map(),
         agentStreamHead: new Map(),
       },

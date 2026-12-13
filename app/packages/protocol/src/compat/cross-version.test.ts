@@ -199,6 +199,8 @@ describe("current -> previous release", () => {
     "agent.protections.get.request",
     "agent.protections.set.request",
     "agent.provider.switch.request",
+    // Sent only to a host that advertises features.queuedMessageDetails (host-queue/images.tsx).
+    "agent.queue.image.request",
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
@@ -217,6 +219,7 @@ describe("current -> previous release", () => {
     "agent.protections.get.response",
     "agent.protections.set.response",
     "agent.provider.switch.response",
+    "agent.queue.image.response",
     "agent.queue.promote.response",
     "agent.queue.sync.response",
     "agent.queue.update",

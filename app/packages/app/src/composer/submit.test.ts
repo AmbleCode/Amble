@@ -1,6 +1,19 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
+import { createLocalFileAttachmentStore } from "@/attachments/local-file-attachment-store";
+import { garbageCollectAttachments, persistAttachmentFromBytes } from "@/attachments/service";
+import { __setAttachmentStoreForTests, getAttachmentStore } from "@/attachments/store";
+import { createTestAttachmentFileSystem } from "@/attachments/test-attachment-file-system";
+import type { AttachmentMetadata, UserComposerAttachment } from "@/attachments/types";
 import { submitAgentInput } from "./submit";
+
+/** A 1x1 GIF: Amble's image preparation reads real headers, and sends a GIF's own bytes. */
+const gif = (mark: number) => new Uint8Array([71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, mark, 0, 59]);
+
+async function readAttachmentBytes(attachment: AttachmentMetadata): Promise<Uint8Array> {
+  const store = await getAttachmentStore();
+  return Uint8Array.from(Buffer.from(await store.encodeBase64({ attachment }), "base64"));
+}
 
 function createDeferredPromise<T>() {
   let resolve!: (value: T | PromiseLike<T>) => void;
@@ -17,11 +30,10 @@ function createDeferredPromise<T>() {
 }
 
 describe("submitAgentInput", () => {
-  it("sends a forced native command verbatim during a running turn and retains it on denial", async () => {
+  it("sends a forced native command verbatim during a running turn and restores it on denial", async () => {
     const message = "  /goal pause  ";
     const submitMessage = vi.fn().mockRejectedValue(new Error("denied"));
     const queueMessage = vi.fn(),
-      acceptDraft = vi.fn(),
       setUserInput = vi.fn();
     expect(
       await submitAgentInput({
@@ -32,7 +44,7 @@ describe("submitAgentInput", () => {
         forceSend: true,
         queueMessage,
         submitMessage,
-        acceptDraft,
+        getDraftRevision: () => 0,
         clearDraft: vi.fn(),
         setUserInput,
         setAttachments: vi.fn(),
@@ -42,164 +54,10 @@ describe("submitAgentInput", () => {
     ).toBe("failed");
     expect(submitMessage).toHaveBeenCalledWith({ message, attachments: [] });
     expect(queueMessage).not.toHaveBeenCalled();
-    expect(acceptDraft).not.toHaveBeenCalled();
-    expect(setUserInput).not.toHaveBeenCalled();
-  });
-  it("consumes the accepted snapshot even when the visible conversation changed", async () => {
-    const response = createDeferredPromise<void>();
-    const acceptDraft = vi.fn();
-    const clearDraft = vi.fn();
-    const pending = submitAgentInput({
-      message: "submitted text",
-      attachments: ["submitted image"],
-      canSubmit: true,
-      isAgentRunning: false,
-      isCurrent: () => false,
-      acceptDraft,
-      queueMessage: vi.fn(),
-      submitMessage: () => response.promise,
-      clearDraft,
-      setUserInput: vi.fn(),
-      setAttachments: vi.fn(),
-      setSendError: vi.fn(),
-      setIsProcessing: vi.fn(),
-    });
-    response.resolve();
-    expect(await pending).toBe("submitted");
-    expect(acceptDraft).toHaveBeenCalledOnce();
-    expect(clearDraft).not.toHaveBeenCalled();
+    expect(setUserInput).toHaveBeenLastCalledWith(message);
   });
 
-  it("does not clear or report acceptance when queue insertion refuses the message", async () => {
-    const acceptDraft = vi.fn(),
-      setUserInput = vi.fn();
-    expect(
-      await submitAgentInput({
-        message: "queued",
-        attachments: ["image"],
-        canSubmit: true,
-        isAgentRunning: true,
-        queueMessage: () => false,
-        submitMessage: vi.fn(),
-        acceptDraft,
-        clearDraft: vi.fn(),
-        setUserInput,
-        setAttachments: vi.fn(),
-        setSendError: vi.fn(),
-        setIsProcessing: vi.fn(),
-      }),
-    ).toBe("noop");
-    expect(acceptDraft).not.toHaveBeenCalled();
-    expect(setUserInput).not.toHaveBeenCalled();
-  });
-  it.each(["accepted", "denied", "unknown"])(
-    "keeps an image draft until its %s acknowledgement",
-    async (outcome) => {
-      const response = createDeferredPromise<void>();
-      const attachments = [{ id: "image-1" }];
-      let text = "inspect",
-        images = attachments;
-      const clearDraft = vi.fn(),
-        onAccepted = vi.fn();
-      const pending = submitAgentInput({
-        message: text,
-        attachments,
-        canSubmit: true,
-        isAgentRunning: false,
-        preserveUntilAccepted: true,
-        queueMessage: vi.fn(),
-        submitMessage: () => response.promise,
-        clearDraft,
-        onAccepted,
-        setUserInput: (next) => {
-          text = next;
-        },
-        setAttachments: (next) => {
-          images = next;
-        },
-        setSendError: vi.fn(),
-        setIsProcessing: vi.fn(),
-      });
-      expect(text).toBe("inspect");
-      expect(images).toBe(attachments);
-      expect(clearDraft).not.toHaveBeenCalled();
-      if (outcome === "accepted") response.resolve();
-      else response.reject(new Error(outcome));
-      expect(await pending).toBe(outcome === "accepted" ? "submitted" : "failed");
-      expect(text).toBe(outcome === "accepted" ? "" : "inspect");
-      expect(clearDraft).toHaveBeenCalledTimes(outcome === "accepted" ? 1 : 0);
-      expect(onAccepted).toHaveBeenCalledTimes(outcome === "accepted" ? 1 : 0);
-    },
-  );
-  it.each(["accepted", "rejected"])(
-    "late %s cannot clear a replacement draft and releases processing",
-    async (outcome) => {
-      const response = createDeferredPromise<void>();
-      let current = true;
-      const clearDraft = vi.fn(),
-        setUserInput = vi.fn(),
-        setAttachments = vi.fn(),
-        setIsProcessing = vi.fn();
-      const pending = submitAgentInput({
-        message: "inspect",
-        attachments: ["image"],
-        canSubmit: true,
-        isAgentRunning: false,
-        preserveUntilAccepted: true,
-        isCurrent: () => current,
-        queueMessage: vi.fn(),
-        submitMessage: () => response.promise,
-        clearDraft,
-        setUserInput,
-        setAttachments,
-        setSendError: vi.fn(),
-        setIsProcessing,
-      });
-      current = false;
-      if (outcome === "accepted") response.resolve();
-      else response.reject(new Error("late rejection"));
-      expect(await pending).toBe(outcome === "accepted" ? "submitted" : "failed");
-      expect(clearDraft).not.toHaveBeenCalled();
-      expect(setUserInput).not.toHaveBeenCalled();
-      expect(setAttachments).not.toHaveBeenCalled();
-      expect(setIsProcessing).toHaveBeenNthCalledWith(1, true);
-      expect(setIsProcessing).toHaveBeenLastCalledWith(false);
-    },
-  );
-  it("generation-owned processing cleanup cannot unlock a newer submission", async () => {
-    const old = createDeferredPromise<void>(),
-      current = createDeferredPromise<void>();
-    let generation = 1,
-      processing = false;
-    const start = (ownGeneration: number, result: Promise<void>) =>
-      submitAgentInput({
-        message: "inspect",
-        attachments: ["image"],
-        canSubmit: true,
-        isAgentRunning: false,
-        preserveUntilAccepted: true,
-        isCurrent: () => generation === ownGeneration,
-        queueMessage: vi.fn(),
-        submitMessage: () => result,
-        clearDraft: vi.fn(),
-        setUserInput: vi.fn(),
-        setAttachments: vi.fn(),
-        setSendError: vi.fn(),
-        setIsProcessing: (value) => {
-          if (generation === ownGeneration) processing = value;
-        },
-      });
-    const first = start(1, old.promise);
-    generation = 2;
-    const second = start(2, current.promise);
-    old.resolve();
-    await first;
-    expect(processing).toBe(true);
-    current.resolve();
-    await second;
-    expect(processing).toBe(false);
-  });
-  it("clears the composer only after an in-flight submit is accepted", async () => {
+  it("clears the composer before an in-flight submit resolves", async () => {
     const deferred = createDeferredPromise<void>();
     const queueMessage = vi.fn();
     const submitMessage = vi.fn(async () => {
@@ -231,8 +89,8 @@ describe("submitAgentInput", () => {
       message: "hello world",
       attachments: [],
     });
-    expect(setUserInput).not.toHaveBeenCalled();
-    expect(setAttachments).not.toHaveBeenCalled();
+    expect(setUserInput).toHaveBeenCalledWith("");
+    expect(setAttachments).toHaveBeenCalledWith([]);
     expect(setSendError).toHaveBeenCalledWith(null);
     expect(setIsProcessing).toHaveBeenCalledWith(true);
     expect(clearDraft).not.toHaveBeenCalled();
@@ -241,8 +99,6 @@ describe("submitAgentInput", () => {
 
     await expect(submitPromise).resolves.toBe("submitted");
     expect(clearDraft).toHaveBeenCalledWith("sent");
-    expect(setUserInput).toHaveBeenCalledWith("");
-    expect(setAttachments).toHaveBeenCalledWith([]);
   });
 
   it.each([
@@ -338,44 +194,75 @@ describe("submitAgentInput", () => {
     expect(clearDraft).toHaveBeenCalledWith("sent");
   });
 
-  it("queues while the agent is running and clears the composer immediately", async () => {
-    const queueMessage = vi.fn();
-    const submitMessage = vi.fn();
-    const clearDraft = vi.fn();
-    const setUserInput = vi.fn();
-    const setAttachments = vi.fn();
-    const setSendError = vi.fn();
-    const setIsProcessing = vi.fn();
-
-    await expect(
+  function queueingComposer(queueMessage: () => Promise<void>) {
+    const composer = {
+      text: "  queued message  ",
+      attachments: [{ id: "img-1" }],
+      error: null as string | null,
+      draft: "active",
+      isProcessing: false,
+    };
+    const sent: string[] = [];
+    const submit = () =>
       submitAgentInput({
-        message: "  queued message  ",
-        attachments: [{ id: "img-1" }],
+        message: composer.text,
+        attachments: composer.attachments,
         isAgentRunning: true,
         canSubmit: true,
         queueMessage,
-        submitMessage,
-        clearDraft,
-        setUserInput,
-        setAttachments,
-        setSendError,
-        setIsProcessing,
-      }),
-    ).resolves.toBe("queued");
+        submitMessage: async ({ message }) => {
+          sent.push(message);
+        },
+        getDraftRevision: () => 0,
+        clearDraft: (lifecycle) => {
+          composer.draft = lifecycle;
+        },
+        setUserInput: (text) => {
+          composer.text = text;
+        },
+        setAttachments: (attachments) => {
+          composer.attachments = attachments;
+        },
+        setSendError: (message) => {
+          composer.error = message;
+        },
+        setIsProcessing: (isProcessing) => {
+          composer.isProcessing = isProcessing;
+        },
+      });
+    return { composer, sent, submit };
+  }
 
-    expect(queueMessage).toHaveBeenCalledWith({
-      message: "queued message",
-      attachments: [{ id: "img-1" }],
-    });
-    expect(submitMessage).not.toHaveBeenCalled();
-    expect(setUserInput).toHaveBeenCalledWith("");
-    expect(setAttachments).toHaveBeenCalledWith([]);
-    expect(setSendError).not.toHaveBeenCalled();
-    expect(setIsProcessing).not.toHaveBeenCalled();
-    expect(clearDraft).not.toHaveBeenCalled();
+  it("queues while the agent is running and stays busy until the host accepts", async () => {
+    const accepted = createDeferredPromise<void>();
+    const { composer, sent, submit } = queueingComposer(() => accepted.promise);
+
+    const result = submit();
+
+    expect(composer).toMatchObject({ text: "", attachments: [], isProcessing: true });
+    accepted.resolve();
+    await expect(result).resolves.toBe("queued");
+    expect(composer).toMatchObject({ draft: "sent", isProcessing: false, error: null });
+    expect(sent).toEqual([]);
   });
 
-  it("keeps the original composer untouched when submit fails", async () => {
+  it("restores the composer when the host does not accept a queued message", async () => {
+    const { composer, submit } = queueingComposer(async () => {
+      throw new Error("Host disconnected");
+    });
+
+    await expect(submit()).resolves.toBe("failed");
+
+    expect(composer).toEqual({
+      text: "queued message",
+      attachments: [{ id: "img-1" }],
+      error: "Host disconnected",
+      draft: "active",
+      isProcessing: false,
+    });
+  });
+
+  it("restores the composer when submit fails", async () => {
     const submitError = new Error("No host selected");
     const queueMessage = vi.fn();
     const submitMessage = vi.fn(async () => {
@@ -408,8 +295,10 @@ describe("submitAgentInput", () => {
     ).resolves.toBe("failed");
 
     expect(onSubmitError).toHaveBeenCalledWith(submitError);
-    expect(setUserInput).not.toHaveBeenCalled();
-    expect(setAttachments).not.toHaveBeenCalled();
+    expect(setUserInput).toHaveBeenNthCalledWith(1, "");
+    expect(setUserInput).toHaveBeenNthCalledWith(2, "hello world");
+    expect(setAttachments).toHaveBeenNthCalledWith(1, []);
+    expect(setAttachments).toHaveBeenNthCalledWith(2, attachments);
     expect(setSendError).toHaveBeenNthCalledWith(1, null);
     expect(setSendError).toHaveBeenNthCalledWith(2, "No host selected");
     expect(setIsProcessing).toHaveBeenNthCalledWith(1, true);
@@ -417,7 +306,7 @@ describe("submitAgentInput", () => {
     expect(clearDraft).not.toHaveBeenCalled();
   });
 
-  it("keeps a steered active-turn draft after an ambiguous immediate-send error", async () => {
+  it("restores a steered active-turn draft after an ambiguous immediate-send error", async () => {
     const error = new Error("connection lost after delivery");
     const setUserInput = vi.fn();
     const setAttachments = vi.fn();
@@ -444,8 +333,10 @@ describe("submitAgentInput", () => {
       }),
     ).resolves.toBe("failed");
 
-    expect(setUserInput).not.toHaveBeenCalled();
-    expect(setAttachments).not.toHaveBeenCalled();
+    expect(setUserInput).toHaveBeenNthCalledWith(1, "");
+    expect(setUserInput).toHaveBeenNthCalledWith(2, "steer this turn");
+    expect(setAttachments).toHaveBeenNthCalledWith(1, []);
+    expect(setAttachments).toHaveBeenNthCalledWith(2, [{ id: "img-1" }]);
     expect(setSendError).toHaveBeenLastCalledWith("connection lost after delivery");
   });
 
@@ -482,5 +373,134 @@ describe("submitAgentInput", () => {
       attachments: [],
     });
     expect(clearDraft).toHaveBeenCalledWith("sent");
+  });
+
+  it("keeps queued image files on disk when draft clearing schedules GC and restores them intact if queueing fails", async () => {
+    const fileSystem = createTestAttachmentFileSystem();
+    const store = createLocalFileAttachmentStore({
+      storageType: "native-file",
+      baseDirectoryName: "attachments",
+      fileSystem,
+      resolvePreviewUrl: async (attachment) => attachment.storageKey,
+    });
+    __setAttachmentStoreForTests(store);
+
+    try {
+      const first = await persistAttachmentFromBytes({
+        id: "queued-1",
+        bytes: gif(1),
+        mimeType: "image/gif",
+      });
+      const second = await persistAttachmentFromBytes({
+        id: "queued-2",
+        bytes: gif(2),
+        mimeType: "image/gif",
+      });
+
+      let draftAttachments: UserComposerAttachment[] = [
+        { kind: "image", metadata: first },
+        { kind: "image", metadata: second },
+      ];
+      let revision = 0;
+      const pendingGcs: Promise<void>[] = [];
+      const runScheduledGc = async () => {
+        await Promise.resolve();
+        const referencedIds = new Set<string>();
+        for (const entry of draftAttachments) {
+          if (entry.kind === "image") {
+            referencedIds.add(entry.metadata.id);
+          }
+        }
+        await garbageCollectAttachments({ referencedIds });
+      };
+      const scheduleGc = () => {
+        pendingGcs.push(runScheduledGc());
+      };
+
+      const result = await submitAgentInput<UserComposerAttachment>({
+        message: "queued follow-up",
+        attachments: draftAttachments,
+        isAgentRunning: true,
+        canSubmit: true,
+        queueMessage: async ({ attachments }) => {
+          // Yield to let the microtask GC triggered by setAttachments([]) run before reads.
+          await Promise.all(pendingGcs);
+          for (const attachment of attachments) {
+            if (attachment.kind === "image") {
+              await readAttachmentBytes(attachment.metadata);
+            }
+          }
+          throw new Error("Host disconnected");
+        },
+        submitMessage: vi.fn(),
+        getDraftRevision: () => revision,
+        clearDraft: vi.fn(),
+        setUserInput: vi.fn(),
+        setAttachments: (next) => {
+          draftAttachments = next;
+          revision += 1;
+          scheduleGc();
+        },
+        setSendError: vi.fn(),
+        setIsProcessing: vi.fn(),
+      });
+
+      await Promise.all(pendingGcs);
+
+      expect(result).toBe("failed");
+      expect(draftAttachments).toHaveLength(2);
+      await expect(readAttachmentBytes(first)).resolves.toEqual(gif(1));
+      await expect(readAttachmentBytes(second)).resolves.toEqual(gif(2));
+    } finally {
+      __setAttachmentStoreForTests(null);
+    }
+  });
+
+  it("releases queued image holds after a successful queue submission so unreferenced files can be collected", async () => {
+    const fileSystem = createTestAttachmentFileSystem();
+    const store = createLocalFileAttachmentStore({
+      storageType: "native-file",
+      baseDirectoryName: "attachments",
+      fileSystem,
+      resolvePreviewUrl: async (attachment) => attachment.storageKey,
+    });
+    __setAttachmentStoreForTests(store);
+
+    try {
+      const image = await persistAttachmentFromBytes({
+        id: "queued-success",
+        bytes: gif(3),
+        mimeType: "image/gif",
+      });
+      let draftAttachments: UserComposerAttachment[] = [{ kind: "image", metadata: image }];
+      let revision = 0;
+
+      const result = await submitAgentInput<UserComposerAttachment>({
+        message: "queued ok",
+        attachments: draftAttachments,
+        isAgentRunning: true,
+        canSubmit: true,
+        queueMessage: async () => {
+          await garbageCollectAttachments({ referencedIds: new Set() });
+          await expect(readAttachmentBytes(image)).resolves.toEqual(gif(3));
+        },
+        submitMessage: vi.fn(),
+        getDraftRevision: () => revision,
+        clearDraft: vi.fn(),
+        setUserInput: vi.fn(),
+        setAttachments: (next) => {
+          draftAttachments = next;
+          revision += 1;
+        },
+        setSendError: vi.fn(),
+        setIsProcessing: vi.fn(),
+      });
+
+      expect(result).toBe("queued");
+      await garbageCollectAttachments({ referencedIds: new Set() });
+      expect(fileSystem.files.size).toBe(0);
+    } finally {
+      __setAttachmentStoreForTests(null);
+    }
   });
 });

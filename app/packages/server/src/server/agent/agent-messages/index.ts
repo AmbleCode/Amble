@@ -20,6 +20,7 @@ export {
   type AgentMessageQueueStore,
   type EnqueueStoreInput,
   type EnqueueStoreResult,
+  type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
   type QueuedMessageState,

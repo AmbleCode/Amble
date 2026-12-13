@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoAgentQueueItem } from "@getpaseo/client";
 import { describe, expect, it } from "vitest";
 import { i18n } from "@/i18n/i18next";
@@ -64,6 +65,7 @@ describe("presentQueue", () => {
         switchLabel: null,
         canEdit: true,
         disabled: false,
+        movable: true,
       },
     ]);
   });
@@ -136,6 +138,12 @@ describe("presentQueue", () => {
       },
       { icon: "change_request", label: "MR update" },
     ]);
+  });
+
+  it("lets a busy row move, but not one that is dispatching", () => {
+    const rows = present([item("a", { state: "dispatching" }), item("b")], { busy: ["b"] }).rows;
+
+    expect(rows.map((row) => row.movable)).toEqual([false, true]);
   });
 
   it("disables a row that is dispatching or already running a command", () => {
