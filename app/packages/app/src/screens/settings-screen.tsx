@@ -1968,7 +1968,9 @@ function nearestFocusable(
   candidates: readonly HTMLElement[],
 ): HTMLElement | undefined {
   let container: HTMLElement | null = target;
-  for (let depth = 0; container && depth < 4; depth += 1) {
+  // A group title can sit several wrappers above its row (title, body, card, section), so walk
+  // far enough to reach the row. The many-controls guard below still stops at a whole card.
+  for (let depth = 0; container && depth < 8; depth += 1) {
     const inside = candidates.filter((element) => container?.contains(element));
     // A container that holds many controls is a whole card, not the matched row.
     if (inside.length > 3) return undefined;
