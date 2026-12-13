@@ -118,10 +118,9 @@ for (const width of [1280, 390]) {
       ).toBeVisible();
     }
     await expect(page.getByTestId("remote-paired-device-access")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
-    await expect(page.getByTestId("pair-device-empty")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
+    await expect(page.getByTestId("pair-device-paired-list")).toContainText("This device");
+    await expect(page.getByTestId("devices-connected-clients-card")).toHaveCount(0);
     await expect(page.getByTestId("connection-settings-panel")).toBeVisible();
     await expect(
       page.getByRole("switch", { name: "Enable nearby full host access" }),
@@ -196,8 +195,6 @@ for (const width of [1280, 390]) {
     }
     await page.getByTestId("settings-host-section-pair-device").click();
     await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
   });
 }

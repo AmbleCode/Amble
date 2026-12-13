@@ -192,15 +192,17 @@ test.each([320, 390, 1100])("legacy device list fits %ipx in both themes", async
       for (const key of ["owner:owner", "owner:self", "user:user"]) {
         await expect.element(page.getByTestId(`access-row-${key}`)).toBeVisible();
       }
+      await expect.element(page.getByTestId("access-row-user:user")).toBeVisible();
+      await expect.element(page.getByText(/^This device/)).toBeVisible();
+      await page.getByRole("button", { name: "Select", exact: true }).click();
       await expect
         .element(
           page.getByRole("checkbox", {
-            name: "Robinson's second laptop with a long computer name · owner",
+            name: "Select Robinson's second laptop with a long computer name · owner",
           }),
         )
         .toBeVisible();
-      await expect.element(page.getByRole("heading", { name: "Viewers" })).toBeVisible();
-      await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
+      await page.getByTestId("access-row-owner:owner-toggle").click();
       expect(page.getByRole("button", { name: "Add a device" }).elements()).toHaveLength(0);
       expect(page.getByRole("button", { name: "Create pairing link" }).elements()).toHaveLength(0);
       expect(page.getByRole("button", { name: "Change permissions" }).elements()).toHaveLength(0);

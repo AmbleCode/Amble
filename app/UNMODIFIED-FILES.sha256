@@ -1461,7 +1461,6 @@ d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/a
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
 6aa60e854942e74f39b9ce0517c246619e8272e0728eeefc13c74838a255871f  app/packages/app/src/devices/client-info.native.ts
 7c5785985cb469f5768099af5aafb130a2f1eb60d7e49ded6e13406785aa0a1d  app/packages/app/src/devices/client-info.ts
-02cf738048d27c220944b3b833e583c93ec218eee3ca95604a9170c0f7164818  app/packages/app/src/devices/connected-devices-view.tsx
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
 a5e842418ad20d15d3474bdf7020ffbffebf09c7613a10598e53b2a17ca40512  app/packages/app/src/devices/pair-device-header-action.tsx
 1d0f433862f931fe89814c0a9caf44e37664079a76c4f79a25cf990be1cd49b0  app/packages/app/src/devices/scope-summary.test.ts

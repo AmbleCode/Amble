@@ -625,6 +625,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/updates/desktop-updates.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
+- `packages/app/src/devices/connected-devices-view.tsx`
 - `packages/app/src/devices/pair-device-modal.tsx`
 - `packages/app/src/devices/pair-device-section.tsx`
 - `packages/app/src/devices/ways-to-connect.tsx`
