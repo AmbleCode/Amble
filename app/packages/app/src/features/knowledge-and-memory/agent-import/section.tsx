@@ -2,8 +2,10 @@
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { ScrollableCodeSurface } from "@/components/ui/scrollable-code-surface";
 import { Switch } from "@/components/ui/switch";
@@ -37,6 +39,26 @@ const SOURCE_LABEL: Record<AgentSetupSource, string> = {
   codex: "Codex",
   cursor: "Cursor",
 };
+
+function ImportProgress({ children }: { children: string }) {
+  const { theme } = useUnistyles();
+  return (
+    <View style={styles.progress} accessibilityLiveRegion="polite">
+      <LoadingSpinner color={theme.colors.foregroundMuted} />
+      <Text style={settingsStyles.rowHint}>{children}</Text>
+    </View>
+  );
+}
+
+function ImportStatus({
+  children,
+  tone = "neutral",
+}: {
+  children: string;
+  tone?: "neutral" | "success" | "warning" | "danger";
+}) {
+  return <Text style={[styles.status, styles[tone]]}>{children}</Text>;
+}
 
 interface AgentImportRpc {
   scanAgentSetup?(sources: readonly AgentSetupSource[]): Promise<AgentSetupScanResult>;
@@ -148,33 +170,33 @@ function AgentImportBody({
   const found = state.report?.sources.filter((source) => source.found) ?? [];
   return (
     <View style={styles.section} testID="agent-import">
-      <Text style={settingsStyles.rowTitle}>Import from another agent</Text>
-      <Text style={settingsStyles.rowHint}>
-        Memory text and text-only skills found on this computer in {SOURCE_LABEL["claude-code"]},{" "}
-        {SOURCE_LABEL.codex} and {SOURCE_LABEL.cursor}. Nothing is written until you choose entries,
-        review the exact text and turn on the review switch. API keys and credential files are never
-        read.
-      </Text>
-      {state.error ? (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
-          {state.error}
+      <View style={styles.heading}>
+        <Text accessibilityRole="header" style={styles.title}>
+          Import from another agent
         </Text>
-      ) : null}
+        <Text style={settingsStyles.rowHint}>
+          Bring memory and text-only skills from {SOURCE_LABEL["claude-code"]}, {SOURCE_LABEL.codex}{" "}
+          or {SOURCE_LABEL.cursor} into this project.
+        </Text>
+      </View>
+      {state.error ? <Alert variant="error" size={size} description={state.error} /> : null}
       {state.phase === "idle" || state.phase === "scanning" ? (
-        <>
+        <View style={styles.card}>
           <Text style={settingsStyles.rowHint}>
-            The scan reads only this account&apos;s known agent folders. It changes nothing.
+            This scan reads text from known agent folders on this computer. It skips credential
+            files and waits for your review before writing anything.
           </Text>
           <Button
             size={size}
             onPress={scan}
             disabled={disabled}
             loading={state.phase === "scanning"}
+            style={styles.startAction}
             testID="agent-import-scan"
           >
             Look for memory and skills
           </Button>
-        </>
+        </View>
       ) : null}
       {state.phase === "select" && state.report ? (
         <SelectStep
@@ -188,17 +210,13 @@ function AgentImportBody({
         />
       ) : null}
       {state.phase === "reviewing" ? (
-        <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
-          Checking destinations against the project…
-        </Text>
+        <ImportProgress>Checking the project’s destinations…</ImportProgress>
       ) : null}
       {state.phase === "review" && state.plan ? (
         <ReviewStep model={model} state={state} size={size} disabled={disabled} apply={apply} />
       ) : null}
       {state.phase === "applying" ? (
-        <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
-          Writing the reviewed items…
-        </Text>
+        <ImportProgress>Writing the reviewed items…</ImportProgress>
       ) : null}
       {state.phase === "done" && state.result ? (
         <ResultStep state={state} size={size} scan={scan} />
@@ -229,21 +247,24 @@ function SelectStep({
   const skillCount = report.sources.reduce((total, source) => total + source.skills.length, 0);
   return (
     <>
-      {found.length === 0 ? (
-        <Text style={settingsStyles.rowHint}>
-          No Claude Code, Codex or Cursor folder was found for this account on this computer.
-        </Text>
-      ) : null}
-      {report.sources.map((source) => (
-        <View key={source.source} style={styles.sourceRow}>
-          <Text style={settingsStyles.rowTitle}>{SOURCE_LABEL[source.source]}</Text>
-          <Text style={settingsStyles.rowHint}>
-            {source.found
-              ? `${source.location}: ${source.memory.length} memory, ${source.skills.length} skills`
-              : `${source.location} was not found`}
-          </Text>
-        </View>
-      ))}
+      <Text accessibilityRole="header" style={styles.stepTitle}>
+        Choose what to import
+      </Text>
+      <View style={styles.sources}>
+        {report.sources.map((source) => (
+          <View key={source.source} style={[styles.card, styles.sourceCard]}>
+            <Text style={settingsStyles.rowTitle}>{SOURCE_LABEL[source.source]}</Text>
+            <Text selectable style={styles.path}>
+              {source.location}
+            </Text>
+            <Text style={settingsStyles.rowHint}>
+              {source.found
+                ? `${source.memory.length} memory · ${source.skills.length} skills`
+                : "Folder not found"}
+            </Text>
+          </View>
+        ))}
+      </View>
       {report.notices.map((notice) => (
         <Text key={notice} style={settingsStyles.rowHint}>
           {notice}
@@ -287,7 +308,14 @@ function SelectStep({
           </Text>
           {report.sources.flatMap((source) =>
             source.memory.map((entry) => (
-              <View key={entry.id} style={styles.item}>
+              <View
+                key={entry.id}
+                style={[
+                  styles.card,
+                  styles.item,
+                  state.selectedEntries.includes(entry.id) && styles.selected,
+                ]}
+              >
                 <View style={styles.itemText}>
                   <Text style={settingsStyles.rowTitle}>{entry.title}</Text>
                   <Text style={settingsStyles.rowHint}>
@@ -329,25 +357,35 @@ function SelectStep({
         </View>
       ) : null}
       {entryCount === 0 && skillCount === 0 ? (
-        <Text style={settingsStyles.rowHint}>
-          Nothing importable was found. Files with no memory text or no valid SKILL.md were left
-          out.
-        </Text>
-      ) : null}
-      <View style={styles.actions}>
-        <Button size={size} variant="outline" onPress={model.clearSelection} disabled={disabled}>
-          Clear selection
-        </Button>
-        <Button
+        <Alert
           size={size}
-          onPress={review}
-          disabled={
-            disabled || (state.selectedEntries.length === 0 && state.selectedSkills.length === 0)
+          title={found.length === 0 ? "No agent folders found" : "Nothing to import"}
+          description={
+            found.length === 0
+              ? "This account has no Claude Code, Codex or Cursor folder on this computer."
+              : "The folders contain no memory entries or valid text-only skills."
           }
-          testID="agent-import-review"
-        >
-          Review import
-        </Button>
+        />
+      ) : null}
+      <View style={styles.footer}>
+        <Text style={settingsStyles.rowHint} accessibilityLiveRegion="polite">
+          {state.selectedEntries.length} memory · {state.selectedSkills.length} skills selected
+        </Text>
+        <View style={styles.actions}>
+          <Button size={size} variant="ghost" onPress={model.clearSelection} disabled={disabled}>
+            Clear selection
+          </Button>
+          <Button
+            size={size}
+            onPress={review}
+            disabled={
+              disabled || (state.selectedEntries.length === 0 && state.selectedSkills.length === 0)
+            }
+            testID="agent-import-review"
+          >
+            Review import
+          </Button>
+        </View>
       </View>
     </>
   );
@@ -371,7 +409,7 @@ function SkillSelectRow({
   size: "sm" | "md";
 }) {
   return (
-    <View style={styles.itemColumn}>
+    <View style={[styles.card, selected && styles.selected]}>
       <View style={styles.item}>
         <View style={styles.itemText}>
           <Text style={settingsStyles.rowTitle}>{skill.name}</Text>
@@ -415,20 +453,21 @@ function SkillSelectRow({
 }
 
 function MemoryRow({ row }: { row: MemoryPlanRow }) {
+  const status = {
+    new: "Will be added",
+    duplicate: "Already saved",
+    "too-large": "Too large",
+    overflow: "No free slot",
+  }[row.status];
   return (
-    <View style={styles.review}>
-      <Text selectable style={settingsStyles.rowTitle}>
-        {row.entry.title}
-      </Text>
-      <Text style={settingsStyles.rowHint}>
-        {row.status === "new"
-          ? "Will be added"
-          : row.status === "duplicate"
-            ? "Already saved — skipped"
-            : row.status === "too-large"
-              ? "Would make Memory too large — left out"
-              : "No free Memory slot — left out"}
-        {" · "}
+    <View style={styles.card}>
+      <View style={styles.groupHeader}>
+        <Text selectable style={[settingsStyles.rowTitle, styles.itemText]}>
+          {row.entry.title}
+        </Text>
+        <ImportStatus tone={row.status === "new" ? "success" : "neutral"}>{status}</ImportStatus>
+      </View>
+      <Text selectable style={styles.path}>
         {row.entry.origin.path}
       </Text>
       <ScrollableCodeSurface accessibilityLabel={`Memory entry ${row.entry.title}`} maxHeight={160}>
@@ -440,11 +479,11 @@ function MemoryRow({ row }: { row: MemoryPlanRow }) {
 
 function SkillReviewRow({ row }: { row: SkillPlanRow }) {
   return (
-    <View style={styles.review}>
+    <View style={styles.card}>
       <Text selectable style={settingsStyles.rowTitle}>
         {row.namespace}
       </Text>
-      <Text style={settingsStyles.rowHint}>
+      <Text selectable style={styles.path}>
         {row.preview ? row.preview.destination : row.request.source}
       </Text>
       {row.error ? <Text style={settingsStyles.rowError}>{row.error}</Text> : null}
@@ -465,7 +504,7 @@ function SkillReviewRow({ row }: { row: SkillPlanRow }) {
         </View>
       ) : null}
       {row.preview?.files.map((file) => (
-        <View key={file.path} style={styles.review}>
+        <View key={file.path} style={styles.previewFile}>
           <Text selectable style={settingsStyles.rowTitle}>
             {file.path}
           </Text>
@@ -507,27 +546,48 @@ function ReviewStep({
   const skillCount = plan.skills.length;
   return (
     <>
-      <Text style={settingsStyles.rowTitle}>Review before anything is written</Text>
-      <Text style={settingsStyles.rowHint}>
-        {added} memory {added === 1 ? "entry" : "entries"} will be added
-        {duplicates ? `, ${duplicates} already saved` : ""}
-        {overflow ? `, ${overflow} without a free slot` : ""}
-        {tooLarge ? `, ${tooLarge} would make Memory too large` : ""}
-        {skillCount ? `; ${skillCount} skill${skillCount === 1 ? "" : "s"} reviewed below` : ""}.
-      </Text>
-      {plan.memory.rows.map((row) => (
-        <MemoryRow key={row.entry.id} row={row} />
-      ))}
-      {plan.skills.map((row) => (
-        <SkillReviewRow key={row.skill.id} row={row} />
-      ))}
-      {conflict ? (
-        <Text style={settingsStyles.rowHint}>
-          Resolve every skill conflict first. Go back, rename the skill or deselect it. Import never
-          overwrites existing content.
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.stepTitle}>
+          Review the import
         </Text>
+        <Text style={settingsStyles.rowHint}>Destination: this project’s Memory and skills</Text>
+        <Text style={settingsStyles.rowHint}>
+          {added} memory {added === 1 ? "entry" : "entries"} will be added
+          {duplicates ? `, ${duplicates} already saved` : ""}
+          {overflow ? `, ${overflow} without a free slot` : ""}
+          {tooLarge ? `, ${tooLarge} would make Memory too large` : ""}
+          {skillCount ? `; ${skillCount} skill${skillCount === 1 ? "" : "s"} selected` : ""}.
+        </Text>
+      </View>
+      {plan.memory.rows.length > 0 ? (
+        <View style={styles.group}>
+          <Text accessibilityRole="header" style={styles.stepTitle}>
+            Memory entries
+          </Text>
+          {plan.memory.rows.map((row) => (
+            <MemoryRow key={row.entry.id} row={row} />
+          ))}
+        </View>
       ) : null}
-      <View style={styles.approval}>
+      {plan.skills.length > 0 ? (
+        <View style={styles.group}>
+          <Text accessibilityRole="header" style={styles.stepTitle}>
+            Skills
+          </Text>
+          {plan.skills.map((row) => (
+            <SkillReviewRow key={row.skill.id} row={row} />
+          ))}
+        </View>
+      ) : null}
+      {conflict ? (
+        <Alert
+          size={size}
+          variant="warning"
+          title="Resolve skill conflicts"
+          description="Go back and rename or deselect the affected skills."
+        />
+      ) : null}
+      <View style={[styles.card, styles.approval]}>
         <Switch
           value={state.reviewed}
           onValueChange={model.approve}
@@ -567,9 +627,10 @@ function ResultStep({
 }) {
   const result = state.result!;
   return (
-    <View accessibilityLiveRegion="polite">
-      <Text style={settingsStyles.rowTitle}>
-        {result.memory.status === "imported" || result.skills.length
+    <View accessibilityLiveRegion="polite" style={styles.card}>
+      <Text accessibilityRole="header" style={styles.stepTitle}>
+        {result.memory.status === "imported" ||
+        result.skills.some((skill) => skill.status === "imported" || skill.status === "partial")
           ? "Import finished"
           : "Nothing was imported"}
       </Text>
@@ -585,16 +646,28 @@ function ResultStep({
         {result.memory.tooLarge ? ` · ${result.memory.tooLarge} too large` : ""}
       </Text>
       {result.skills.map((skill) => (
-        <Text key={skill.namespace} style={settingsStyles.rowHint}>
-          {skill.namespace}: {skill.status}
-          {skill.detail ? ` — ${skill.detail}` : ""}
-        </Text>
+        <View key={skill.namespace} style={styles.previewFile}>
+          <View style={styles.groupHeader}>
+            <Text style={[settingsStyles.rowTitle, styles.itemText]}>{skill.namespace}</Text>
+            <ImportStatus tone={skill.status === "imported" ? "success" : "warning"}>
+              {
+                {
+                  imported: "Imported",
+                  partial: "Partially imported",
+                  conflict: "Conflict",
+                  failed: "Failed",
+                }[skill.status]
+              }
+            </ImportStatus>
+          </View>
+          {skill.detail ? <Text style={settingsStyles.rowHint}>{skill.detail}</Text> : null}
+        </View>
       ))}
       <Text style={settingsStyles.rowHint}>
         Imported skills are available to new conversations in this project. An open conversation is
         not changed. Memory is saved to this worktree&apos;s project brief.
       </Text>
-      <Button size={size} variant="outline" onPress={scan}>
+      <Button size={size} variant="outline" onPress={scan} style={styles.startAction}>
         Look again
       </Button>
     </View>
@@ -603,15 +676,72 @@ function ResultStep({
 
 const styles = StyleSheet.create((theme) => ({
   section: { gap: theme.spacing[3], paddingVertical: theme.spacing[4] },
+  heading: { gap: theme.spacing[1] },
+  title: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  stepTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  card: {
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+    backgroundColor: theme.colors.surface1,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+  },
+  selected: { borderColor: theme.colors.borderAccent, backgroundColor: theme.colors.surface2 },
+  sources: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
+  sourceCard: { flexBasis: 150, flexGrow: 1 },
+  path: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    fontFamily: theme.fontFamily.mono,
+  },
+  progress: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  startAction: { alignSelf: "flex-start" },
+  footer: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+    paddingTop: theme.spacing[2],
+    borderTopWidth: theme.borderWidth[1],
+    borderTopColor: theme.colors.border,
+  },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   approval: { flexDirection: "row", gap: theme.spacing[3], alignItems: "center" },
   approvalLabel: { flex: 1, minWidth: 0 },
-  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
   group: { gap: theme.spacing[2] },
-  groupHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  groupHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+  },
   item: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
-  itemColumn: { gap: theme.spacing[2] },
   itemText: { flex: 1, minWidth: 0 },
-  review: { gap: theme.spacing[2], paddingVertical: theme.spacing[2] },
-  sourceRow: { gap: theme.spacing[1] },
+  previewFile: {
+    gap: theme.spacing[2],
+    paddingTop: theme.spacing[2],
+    borderTopWidth: theme.borderWidth[1],
+    borderTopColor: theme.colors.border,
+  },
+  status: {
+    borderRadius: theme.borderRadius.base,
+    paddingHorizontal: theme.spacing[2],
+    paddingVertical: theme.spacing[1],
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
+  neutral: { color: theme.colors.foregroundMuted, backgroundColor: theme.colors.surface2 },
+  success: { color: theme.colors.statusSuccess, backgroundColor: theme.colors.statusSuccessTint },
+  warning: { color: theme.colors.statusWarning, backgroundColor: theme.colors.statusWarningTint },
+  danger: { color: theme.colors.statusDanger, backgroundColor: theme.colors.statusDangerTint },
 }));
