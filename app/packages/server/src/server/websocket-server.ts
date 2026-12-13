@@ -3723,7 +3723,14 @@ export class VoiceAssistantWebSocketServer {
         ...(supportsHostApps() ? { hostApps: true } : {}),
         semanticSearch: Boolean(this.semanticSearch),
         semanticSearchHybrid: Boolean(this.semanticSearch),
-        ...(this.orchestrationSkills ? { setupImport: true, setupImportTargets: true } : {}),
+        ...(this.orchestrationSkills
+          ? {
+              setupImport: true,
+              setupImportTargets: true,
+              // COMPAT(agentSetupImport): owner-only scan of other agents' folders.
+              agentSetupImport: session.allowsOwnerAccountTransfer(),
+            }
+          : {}),
         configurationPreflight: true,
         cloudCheckpoints: session.allowsCloudCheckpoints(),
         // COMPAT(cloudCheckpointSafeReturn): retain through 2027-11-07.
