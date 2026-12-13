@@ -27,6 +27,7 @@ import {
   cancelComposerAgent,
   dispatchComposerAgentMessage,
   editQueuedComposerMessage,
+  moveQueuedComposerMessage,
   findForgeItemByOption,
   isAttachmentSelectedForForgeItem,
   openComposerAttachment,
@@ -838,6 +839,49 @@ describe("editQueuedComposerMessage", () => {
       attachments: [{ kind: "image", metadata: image }],
     });
     expect(queue.state.get("agent")).toEqual([]);
+  });
+});
+
+describe("moveQueuedComposerMessage", () => {
+  const threeQueued = () =>
+    createFakeQueue(
+      new Map([
+        ["agent", ["a", "b", "c"].map((id) => ({ id, text: `message ${id}`, attachments: [] }))],
+      ]),
+    );
+  const ids = (queue: ReturnType<typeof threeQueued>) =>
+    queue.state.get("agent")!.map((item) => item.id);
+
+  it("changes which message the queue sends next", async () => {
+    const queue = threeQueued();
+    expect(moveQueuedComposerMessage({ agentId: "agent", messageId: "b", offset: -1, queue })).toBe(
+      true,
+    );
+    expect(ids(queue)).toEqual(["b", "a", "c"]);
+
+    const submitted: string[] = [];
+    await sendQueuedComposerMessageNow({
+      agentId: "agent",
+      messageId: queue.read("agent")[0]!.id,
+      queue,
+      submitMessage: async (input) => {
+        submitted.push(input.text);
+      },
+    });
+    expect(submitted).toEqual(["message b"]);
+    expect(ids(queue)).toEqual(["a", "c"]);
+  });
+
+  it("moves later, and refuses to move past either end or an unknown message", () => {
+    const queue = threeQueued();
+    const move = (messageId: string, offset: -1 | 1) =>
+      moveQueuedComposerMessage({ agentId: "agent", messageId, offset, queue });
+    expect(move("a", -1)).toBe(false);
+    expect(move("c", 1)).toBe(false);
+    expect(move("gone", 1)).toBe(false);
+    expect(ids(queue)).toEqual(["a", "b", "c"]);
+    expect(move("a", 1)).toBe(true);
+    expect(ids(queue)).toEqual(["b", "a", "c"]);
   });
 });
 
