@@ -25,6 +25,11 @@ WATCH_APP_GROUP = "group." + BUNDLE_ID + ".watchkitapp"
 # Read only for a build with LYRE_WATCH_COMPANION=1; each App ID has its own App Store profile.
 WATCH_PROFILE_SECRETS = dict(zip(WATCH_BUNDLE_IDS, (
     "IOS_WATCH_APP_STORE_PROFILE_BASE64", "IOS_WATCH_WIDGETS_APP_STORE_PROFILE_BASE64")))
+# The home screen widgets and the reply Live Activity are one app extension embedded in the
+# phone app, with its own App ID and App Store profile. Read only for a build with LYRE_WIDGETS=1.
+WIDGETS_BUNDLE_ID = BUNDLE_ID + ".widgets"
+WIDGETS_PROFILE_SECRET = "IOS_WIDGETS_APP_STORE_PROFILE_BASE64"
+EXTENSION_PROFILE_SECRETS = {**WATCH_PROFILE_SECRETS, WIDGETS_BUNDLE_ID: WIDGETS_PROFILE_SECRET}
 PROFILE_DIRECTORIES = ("Library/Developer/Xcode/UserData/Provisioning Profiles", "Library/MobileDevice/Provisioning Profiles")
 PROFILE_LIMIT = 4 * 1024**2
 PROFILE_PREFLIGHT_TIMEOUT = 10
@@ -84,8 +89,9 @@ def validate_profile(profile, team, now=None, distribution="ad-hoc"):
 
 
 def validate_watch_profile(profile, bundle_id, team, certificate, now=None):
-    """Messages carry the secret name and App ID only, never profile content."""
-    name = WATCH_PROFILE_SECRETS[bundle_id]
+    """Checks an App Store profile for an embedded App ID: the watch app, its widget or the
+    phone widgets. Messages carry the secret name and App ID only, never profile content."""
+    name = EXTENSION_PROFILE_SECRETS[bundle_id]
     now = now or datetime.datetime.now(datetime.timezone.utc)
     entitlements = profile.get("Entitlements", {})
     require(entitlements.get("application-identifier") == f"{team}.{bundle_id}",
@@ -107,7 +113,8 @@ def validate_watch_profile(profile, bundle_id, team, certificate, now=None):
     return profile["UUID"]
 
 
-def export_options(team, uuid, certificate, distribution="ad-hoc", watch_profiles=None, share_extension_profiles=None):
+def export_options(team, uuid, certificate, distribution="ad-hoc", watch_profiles=None, share_extension_profiles=None,
+                   widgets_profiles=None):
     distribution_method(distribution)
     profiles = {BUNDLE_ID: uuid}
     # The watch app and its widget are separate App IDs and need their own App Store
@@ -125,6 +132,12 @@ def export_options(team, uuid, certificate, distribution="ad-hoc", watch_profile
                 "Share extension profile bundle id must be <app>.share-extension.")
         require(re.fullmatch(r"[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}", profile_uuid or ""),
                 "Share extension profile UUID is invalid.")
+        profiles[bundle_id] = profile_uuid
+    # The widgets extension is a third App ID in the same export; the phone profile never covers it.
+    for bundle_id, profile_uuid in (widgets_profiles or {}).items():
+        require(bundle_id == WIDGETS_BUNDLE_ID, "Widgets profile bundle id must be <app>.widgets.")
+        require(re.fullmatch(r"[A-Fa-f0-9]{8}(?:-[A-Fa-f0-9]{4}){3}-[A-Fa-f0-9]{12}", profile_uuid or ""),
+                "Widgets profile UUID is invalid.")
         profiles[bundle_id] = profile_uuid
     return {
         "method": distribution_method(distribution),
@@ -318,6 +331,19 @@ def install_watch_profiles(directory, team, certificate, distribution, state):
     return installed
 
 
+def install_widgets_profile(directory, team, certificate, distribution, state):
+    require(distribution == "app-store", "The widgets extension is signed for App Store distribution only.")
+    source = directory / "widgets.mobileprovision"
+    source.write_bytes(decode_secret(WIDGETS_PROFILE_SECRET, PROFILE_LIMIT))
+    try:
+        profile = plistlib.loads(command("security", "cms", "-D", "-i", str(source)))
+    except Exception:
+        raise ValueError(f"{WIDGETS_PROFILE_SECRET}: not a readable provisioning profile for {WIDGETS_BUNDLE_ID}.") from None
+    uuid = validate_watch_profile(profile, WIDGETS_BUNDLE_ID, team, certificate)
+    install_profile(source, uuid, directory, state)
+    return {WIDGETS_BUNDLE_ID: uuid}
+
+
 def install(directory, local_number=None):
     number = local_build_number(local_number) if local_number is not None else build_number(
         os.environ.get("GITHUB_RUN_NUMBER"), os.environ.get("IOS_BUILD_NUMBER"))
@@ -354,10 +380,13 @@ def install(directory, local_number=None):
     install_profile(profile_path, metadata["uuid"], directory, state)
     if os.environ.get("LYRE_WATCH_COMPANION") == "1":
         metadata["watch"] = install_watch_profiles(directory, metadata["team"], matches[0], distribution, state)
+    if os.environ.get("LYRE_WIDGETS") == "1":
+        metadata["widgets"] = install_widgets_profile(directory, metadata["team"], matches[0], distribution, state)
     (directory / "settings.json").write_text(json.dumps(metadata))
     (directory / "ExportOptions.plist").write_bytes(plistlib.dumps(export_options(
         metadata["team"], metadata["uuid"], matches[0], distribution,
-        watch_profiles=metadata.get("watch"), share_extension_profiles=metadata.get("shareExtension"))))
+        watch_profiles=metadata.get("watch"), share_extension_profiles=metadata.get("shareExtension"),
+        widgets_profiles=metadata.get("widgets"))))
     p12.unlink()
     print("Distribution profile and matching signing identity prepared.")
 
@@ -378,6 +407,28 @@ def verify_share_extension_group(app, app_entitlements):
     extension_entitlements = plistlib.loads(command("codesign", "--display", "--entitlements", ":-", str(extensions[0])))
     extension_groups = extension_entitlements.get("com.apple.security.application-groups")
     require(isinstance(extension_groups, list) and APP_GROUP in extension_groups, "Signed Share-in extension is missing the App Group.")
+
+
+def verify_widgets_extension(app, metadata):
+    """A LYRE_WIDGETS=1 build embeds exactly one widgets extension, signed by the app's
+    distribution certificate with the installed widgets profile. Returns whether it shipped."""
+    if os.environ.get("LYRE_WIDGETS") != "1":
+        return False
+    extension = app / "PlugIns" / "AmbleWidgets.appex"
+    require(extension.is_dir(), "Widgets lane exported an app without the AmbleWidgets.appex.")
+    info = plistlib.loads((extension / "Info.plist").read_bytes())
+    require(info.get("CFBundleIdentifier") == WIDGETS_BUNDLE_ID, "Widgets extension app ID mismatch.")
+    require(info.get("CFBundleVersion") == metadata["buildNumber"], "Widgets extension build number mismatch.")
+    expected = (metadata.get("widgets") or {}).get(WIDGETS_BUNDLE_ID)
+    require(expected, "Widgets lane has no installed widgets profile.")
+    profile = plistlib.loads(command("security", "cms", "-D", "-i", str(extension / "embedded.mobileprovision")))
+    require(validate_watch_profile(profile, WIDGETS_BUNDLE_ID, metadata["team"], metadata["certificate"]) == expected,
+            "Export substituted a different widgets profile.")
+    entitlements = plistlib.loads(command("codesign", "--display", "--entitlements", ":-", str(extension)))
+    require(entitlements.get("application-identifier") == f"{metadata['team']}.{WIDGETS_BUNDLE_ID}",
+            "Signed widgets extension app ID mismatch.")
+    require(entitlements.get("get-task-allow") is False, "Widgets extension allows development debugging.")
+    return True
 
 
 def verify_app(app, directory, version):
@@ -408,6 +459,7 @@ def verify_app(app, directory, version):
     require(entitlements.get("com.apple.developer.networking.multicast") is True, "Signed multicast entitlement missing or invalid.")
     verify_share_extension_group(app, entitlements)
     watch_counts = verify_watch_group(app)
+    widgets = verify_widgets_extension(app, metadata)
     profile = plistlib.loads(command("security", "cms", "-D", "-i", str(app / "embedded.mobileprovision")))
     embedded = validate_profile(profile, metadata["team"], distribution=metadata["distribution"])
     require(embedded["uuid"] == metadata["uuid"], "Export substituted a different profile.")
@@ -415,7 +467,8 @@ def verify_app(app, directory, version):
     require(command("lipo", "-archs", str(app / info["CFBundleExecutable"])).decode().strip() == "arm64", "Expected arm64.")
     return {"passed": True, "bundleId": BUNDLE_ID, "version": version, "build": metadata["buildNumber"],
             "method": metadata["distribution"], "registeredDeviceCount": embedded["deviceCount"], "profileExpires": embedded["expires"],
-            **({} if watch_counts is None else {"watchFaceCounts": watch_counts})}
+            **({} if watch_counts is None else {"watchFaceCounts": watch_counts}),
+            **({"widgets": True} if widgets else {})}
 
 
 def cleanup(directory):

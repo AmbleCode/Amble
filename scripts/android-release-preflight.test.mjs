@@ -1029,3 +1029,70 @@ test("an Android-only mobile release skips every iOS job and the store submissio
       `${job} still runs for android_only`,
     );
 });
+
+test("the iPhone widgets are signed only when a release asks for them", () => {
+  const text = readFileSync(
+    new URL("../.github/workflows/mobile-release.yml", import.meta.url),
+    "utf8",
+  );
+  assert.match(
+    text,
+    /^      home_widgets:\n        description: [^\n]+\n        type: boolean\n        default: false$/m,
+  );
+  assert.ok(
+    text.includes("      LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}\n"),
+  );
+  const reads = text.match(/secrets\.IOS_WIDGETS_APP_STORE_PROFILE_BASE64/g) ?? [];
+  assert.equal(reads.length, 1);
+  assert.ok(
+    text.includes(
+      "          IOS_WIDGETS_APP_STORE_PROFILE_BASE64: ${{ inputs.home_widgets && secrets.IOS_WIDGETS_APP_STORE_PROFILE_BASE64 || '' }}\n",
+    ),
+  );
+  const install = text.indexOf("run: python3 scripts/apple-signing.py install");
+  const step = text.lastIndexOf("- name: Import the App Store distribution signer", install);
+  assert.ok(step >= 0 && text.indexOf("IOS_WIDGETS_APP_STORE_PROFILE_BASE64", step) < install);
+
+  const configure = readFileSync(
+    new URL("../config/apple/configure-ios.rb", import.meta.url),
+    "utf8",
+  );
+  const block = configure.slice(configure.indexOf("widgets_targets = "));
+  assert.ok(block.startsWith("widgets_targets = project.targets.select { |item| item.name == 'AmbleWidgets' }"));
+  assert.ok(block.includes("if ENV['LYRE_WIDGETS'] == '1'"));
+  assert.ok(block.includes("widgets_profile = (settings['widgets'] || {})[widgets_bundle_id]"));
+  for (const setting of [
+    "'CODE_SIGN_STYLE' => 'Manual'",
+    "'PROVISIONING_PROFILE_SPECIFIER' => widgets_profile",
+    "'CURRENT_PROJECT_VERSION' => settings.fetch('buildNumber')",
+    "'MARKETING_VERSION' => display_version",
+  ])
+    assert.ok(block.includes(setting), setting);
+});
+
+test("the iOS payload audit expects the app's own permission wording", async () => {
+  const { iosUsageDescriptions } = await import("./audit-foundation-ios-payload.mjs");
+  const config = readFileSync(
+    new URL("../app/packages/app/app.config.js", import.meta.url),
+    "utf8",
+  );
+  const purpose = (name) =>
+    new RegExp(`const ${name} =\\s*"([^"]+)";`).exec(config)?.[1]?.replaceAll("$(PRODUCT_NAME)", "Amble");
+  assert.equal(iosUsageDescriptions.NSCameraUsageDescription, purpose("cameraPurpose"));
+  assert.equal(iosUsageDescriptions.NSMicrophoneUsageDescription, purpose("microphonePurpose"));
+});
+
+test("the iOS payload audit accepts an extension's own profile and nothing deeper", () => {
+  const audit = readFileSync(
+    new URL("./audit-foundation-ios-payload.mjs", import.meta.url),
+    "utf8",
+  );
+  const source = /const extensionProfile = \/(.+)\/\.test\(relative\);/.exec(audit)?.[1];
+  assert.ok(source);
+  const pattern = new RegExp(source);
+  assert.ok(pattern.test("PlugIns/AmbleWidgets.appex/embedded.mobileprovision"));
+  assert.ok(pattern.test("PlugIns/ShareExtension.appex/embedded.mobileprovision"));
+  assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/nested/embedded.mobileprovision"));
+  assert.ok(!pattern.test("Frameworks/x.framework/embedded.mobileprovision"));
+  assert.ok(!pattern.test("PlugIns/AmbleWidgets.appex/stray.mobileprovision"));
+});
