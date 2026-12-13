@@ -7,6 +7,7 @@ import { EN_UI } from "./locales/en-ui";
 import { EN_REDESIGN_GALLERY } from "./locales/en-redesign-gallery";
 import { EN_REDESIGN_PANELS } from "./locales/en-redesign-panels";
 import { EN_REDESIGN_SHELL } from "./locales/en-redesign-shell";
+import { EN_REVIEW } from "./locales/en-review";
 import { LOCALE_TABLES } from "./locales";
 
 /**
@@ -160,6 +161,7 @@ const EN: DesignStrings = {
   ...EN_REDESIGN_SHELL,
   ...EN_REDESIGN_GALLERY,
   ...EN_REDESIGN_PANELS,
+  ...EN_REVIEW,
 };
 
 let activeCode = "en";

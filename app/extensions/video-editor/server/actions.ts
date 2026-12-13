@@ -10,6 +10,7 @@ import { registerEditingActions } from "./actions/editing";
 import { registerExportActions } from "./actions/export";
 import { registerMediaActions } from "./actions/media";
 import { registerProjectActions } from "./actions/project";
+import { registerReviewActions } from "./actions/review";
 import { registerTextActions } from "./actions/text";
 import { registerTimelineActions } from "./actions/timeline";
 import { registerVisualActions } from "./actions/visual";
@@ -32,5 +33,6 @@ export function registerVideoEditorActions(
   registerAudioActions(server, service);
   registerTextActions(server, service);
   registerProjectActions(server, service);
+  registerReviewActions(server, service);
   if (captions) registerCaptionActions(server, service, captions);
 }

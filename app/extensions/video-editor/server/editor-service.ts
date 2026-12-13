@@ -28,6 +28,14 @@ import { applyTemplate, listTemplates, templateById } from "../shared/templates"
 import type { VideoEditorProjectScope } from "./scope";
 import { MediaStore } from "./media-store";
 import { ProjectStore } from "./project-store";
+import { ReviewStore, type ReviewKey } from "./review-store";
+import {
+  addNote,
+  decide,
+  type NoteAnchor,
+  type ReviewDecision,
+  type VideoReview,
+} from "../shared/review";
 
 const WORKSPACE_READ_LIMIT = 16 * 1024 * 1024;
 
@@ -77,6 +85,7 @@ function safeDuration(value: number | null | undefined): number | null {
 export class VideoEditorService {
   private readonly projects: ProjectStore;
   private readonly media: MediaStore;
+  private readonly reviews: ReviewStore;
   private readonly now: () => string;
   private readonly id: () => string;
   private readonly exportDurations = new Map<string, number>();
@@ -84,6 +93,7 @@ export class VideoEditorService {
   constructor(dependencies: VideoEditorServiceDependencies) {
     this.projects = dependencies.projectStore;
     this.media = dependencies.mediaStore;
+    this.reviews = new ReviewStore(dependencies.projectStore.dataDirectory);
     this.now = dependencies.now ?? (() => new Date().toISOString());
     this.id = dependencies.id ?? randomUUID;
   }
@@ -434,6 +444,8 @@ export class VideoEditorService {
     input: { expectedRevision: number; format: "webm" | "mp4" } & ExportOptionsInput,
   ): Promise<{ job: ExportJob; message: string }> {
     await this.selected(scope, context);
+    // The approved export is a version the person keeps: pruning old jobs never takes it.
+    const approved = (await this.reviews.read(await this.reviewKey(scope))).approved?.jobId;
     return this.projects
       .update(scope, (project) => {
         if (project.document.revision !== input.expectedRevision)
@@ -479,7 +491,7 @@ export class VideoEditorService {
           error: null,
         };
         project.jobs.push(job);
-        this.prune(project.jobs);
+        this.prune(project.jobs, approved);
         return;
       })
       .then(async () => {
@@ -494,11 +506,12 @@ export class VideoEditorService {
       });
   }
 
-  private prune(jobs: ExportJob[]): void {
+  private prune(jobs: ExportJob[], approvedJobId: string | undefined): void {
     while (jobs.length > VIDEO_EDITOR_MAX_JOBS) {
       const index = jobs.findIndex(
         (job) =>
-          job.status === "completed" || job.status === "failed" || job.status === "cancelled",
+          job.id !== approvedJobId &&
+          (job.status === "completed" || job.status === "failed" || job.status === "cancelled"),
       );
       if (index < 0) break;
       jobs.splice(index, 1);
@@ -666,6 +679,74 @@ export class VideoEditorService {
     });
     if (!output.job) throw new Error("VIDEO_EDITOR_EXPORT_NOT_FOUND");
     return { job: output.job };
+  }
+
+  // -----------------------------------------------------------------------------------
+  // Review of finished exports
+
+  private async reviewKey(scope: VideoEditorProjectScope): Promise<ReviewKey> {
+    const { videoProjectId } = await this.projects.snapshot(scope);
+    return {
+      projectId: scope.projectId,
+      workspaceId: scope.workspaceId,
+      videoProjectId: videoProjectId ?? "main",
+    };
+  }
+
+  /** The finished export a note or decision is about. */
+  private async version(scope: VideoEditorProjectScope, jobId: string): Promise<ExportOutput> {
+    const project = await this.projects.readProject(scope);
+    const job = project.jobs.find((candidate) => candidate.id === jobId);
+    if (!job || job.status !== "completed" || !job.output)
+      throw new Error("VIDEO_EDITOR_EXPORT_NOT_FOUND");
+    return job.output;
+  }
+
+  /** The approved export travels with the review: it can be older than the listed jobs. */
+  private async reviewResult(scope: VideoEditorProjectScope, review: VideoReview) {
+    const project = await this.projects.readProject(scope);
+    const job = project.jobs.find((candidate) => candidate.id === review.approved?.jobId);
+    return { review, approvedExport: job ? jobView(job, this.nowMs()) : null };
+  }
+
+  async getReview(scope: VideoEditorProjectScope, context: PluginHandlerContext) {
+    await this.selected(scope, context);
+    return this.reviewResult(scope, await this.reviews.read(await this.reviewKey(scope)));
+  }
+
+  async changeReview(
+    scope: VideoEditorProjectScope,
+    context: PluginHandlerContext,
+    apply: (review: VideoReview, now: number) => VideoReview,
+  ) {
+    await this.selected(scope, context);
+    const key = await this.reviewKey(scope);
+    const next = await this.reviews.change(key, (review) => apply(review, this.nowMs()));
+    return this.reviewResult(scope, next);
+  }
+
+  async addVideoNote(
+    scope: VideoEditorProjectScope,
+    context: PluginHandlerContext,
+    input: { jobId: string; text: string } & NoteAnchor,
+  ) {
+    await this.selected(scope, context);
+    const { duration } = await this.version(scope, input.jobId);
+    return this.changeReview(scope, context, (review, now) =>
+      addNote(review, { ...input, duration, now }),
+    );
+  }
+
+  async decideVideoVersion(
+    scope: VideoEditorProjectScope,
+    context: PluginHandlerContext,
+    input: { jobId: string; decision: ReviewDecision; note: string } & NoteAnchor,
+  ) {
+    await this.selected(scope, context);
+    const { duration } = await this.version(scope, input.jobId);
+    return this.changeReview(scope, context, (review, now) =>
+      decide(review, { ...input, duration, now }),
+    );
   }
 
   // -----------------------------------------------------------------------------------

@@ -8,6 +8,16 @@ It is downloaded on demand, not included in the Amble installer. Install it from
 first-run Plugins step or Settings > Plugins, and review the source first: add-ons run
 trusted code.
 
+## Review
+
+The **Review** side panel records what you decided about the open design: **Approve**,
+**Request changes** or **Reject**. One version is approved at a time and only you change that.
+Amble keeps its own copy of the approved HTML, so later edits, undo and revision pruning leave
+it intact, and **Bring back approved** saves it as the newest revision. Comments you have not
+sent yet are listed as unsent notes; **Send notes** puts them all in one message to the agent
+you pick, queued behind its current turn. Agents read your decisions with `get_design_review`
+and cannot approve.
+
 ## What it does
 
 - **Navigation panel.** **Design** sits in the sidebar next to Bots and Schedules.

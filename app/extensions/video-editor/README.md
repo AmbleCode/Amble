@@ -86,6 +86,17 @@ panel or **Open video editor** in the command center.
 4. Export WebM. If the panel is open, it claims and renders the queued job. Save the
    completed output from **Exports**.
 
+## Review
+
+**Review** in the top bar lists the finished exports, newest first. Play one, then **Approve**,
+**Request changes** or **Reject** it. Notes attach to the moment shown, to a range or to the
+whole video, show as markers under the player, and stay editable until you send them.
+**Send notes** puts every unsent note in one message to the agent you pick, queued behind its
+current turn. One export is approved at a time and only you change that: a newer export waits
+for its own review, and the approved one is never pruned from the export list. Deleting the
+video project still deletes its exports. Agents read your decisions with `get_video_review`,
+close notes with `resolve_video_note` and cannot approve.
+
 ## Tracks and clip operations
 
 Operations (all go through `apply_video_edit` and batches; each rejection has a

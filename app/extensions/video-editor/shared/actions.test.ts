@@ -7,6 +7,7 @@ import * as editing from "./actions/editing";
 import * as exportActions from "./actions/export";
 import * as media from "./actions/media";
 import * as projectActions from "./actions/project";
+import * as reviewActions from "./actions/review";
 import * as visualActions from "./actions/visual";
 import * as textActions from "./actions/text";
 import * as captions from "./actions/captions";
@@ -123,6 +124,7 @@ describe("action aggregation", () => {
       animation,
       audio,
       timeline,
+      reviewActions,
       scope,
     ].flatMap((module) => rpcNames(module as unknown as Record<string, unknown>));
     expect([...parts].sort()).toEqual([...names].sort());

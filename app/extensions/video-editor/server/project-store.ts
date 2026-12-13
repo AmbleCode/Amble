@@ -90,6 +90,8 @@ export interface ProjectStoreDependencies {
 }
 
 export class ProjectStore {
+  /** The add-on's data directory; other stores keep their folders beside `projects`. */
+  readonly dataDirectory: string;
   private readonly root: string;
   private readonly now: () => string;
   private readonly id: () => string;
@@ -97,6 +99,7 @@ export class ProjectStore {
   private readonly chains = new Map<string, Promise<unknown>>();
 
   constructor(dependencies: ProjectStoreDependencies) {
+    this.dataDirectory = dependencies.root;
     this.root = path.join(dependencies.root, "projects");
     this.now = dependencies.now ?? (() => new Date().toISOString());
     this.id = dependencies.id ?? randomUUID;

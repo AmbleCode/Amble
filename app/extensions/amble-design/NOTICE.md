@@ -253,6 +253,17 @@ through `shared/direct-edit.ts` and the same revision path as the panel and agen
 JSX/TSX half and the separate per-file inspector rail are not implemented: this add-on stores one
 self-contained HTML document per artifact, so they have no source to edit.
 
+## Adapted from Conduit's desktop client (MIT): media review
+
+The review loop is adapted from
+[kaishi00/hermes-conduit-desktop](https://github.com/kaishi00/hermes-conduit-desktop) at
+`cc86cae54b124c5a0247ee65d67c8853e690e04e`, Copyright (c) 2026 Eric. The licence is in
+`LICENSE-conduit-desktop`. Adapted: the review states and one-approved-version rule, turning a
+version down with a reason, and sending queued notes as one batch
+(`src/main/studio/production.ts`, `src/renderer/src/studio/`). Changed for Amble: it is rebuilt
+on this add-on's own stores, controls and theme. The files are `shared/review.ts` and `client/review/review-panel.tsx`.
+Its bundled noVNC client, its names and its artwork are not used.
+
 ## Runtime and dependencies
 
 The package has no runtime dependency. Preview, source editing and download use

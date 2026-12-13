@@ -13,11 +13,13 @@ export * from "./actions/direct-edit";
 export * from "./actions/token-export";
 export * from "./actions/variants";
 export * from "./actions/a11y";
+export * from "./actions/review";
 
 import { directEditOperationNames } from "./actions/direct-edit";
 import { tokenExportOperationNames } from "./actions/token-export";
 import { variantOperationNames } from "./actions/variants";
 import { a11yOperationNames } from "./actions/a11y";
+import { reviewOperationNames } from "./actions/review";
 import { artifactOperationNames } from "./actions/artifacts";
 import { guideOperationNames } from "./actions/guide";
 import { presetOperationNames } from "./actions/presets";
@@ -37,4 +39,5 @@ export const designAgentOperationNames = [
   ...tokenExportOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
+  ...reviewOperationNames,
 ] as const;

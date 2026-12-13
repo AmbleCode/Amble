@@ -4,11 +4,27 @@ import { ExportDialog } from "../export/dialog";
 import { statusLabel, friendlyError } from "../format";
 import { HistoryPanel } from "../history/panel";
 import { ProjectsPanel } from "../projects/panel";
+import { ReviewPanel } from "../review/panel";
 import { useEditorState, type EditorApi } from "../state";
 import { LAYOUT, editorTokens, useEditorTheme, useStyles } from "../theme";
 import { Action, IconButton } from "../ui";
 
-type Overlay = "projects" | "history" | "export" | null;
+type Overlay = "projects" | "history" | "review" | "export" | null;
+
+function OverlayBody({
+  api,
+  overlay,
+  onClose,
+}: {
+  api: EditorApi;
+  overlay: Exclude<Overlay, null>;
+  onClose(): void;
+}) {
+  if (overlay === "projects") return <ProjectsPanel api={api} onClose={onClose} />;
+  if (overlay === "history") return <HistoryPanel api={api} onClose={onClose} />;
+  if (overlay === "review") return <ReviewPanel api={api} onClose={onClose} />;
+  return <ExportDialog api={api} onClose={onClose} />;
+}
 
 /**
  * Title, status and the project-level actions: projects, history, undo, redo, refresh and
@@ -40,6 +56,7 @@ export function TopBar({
   const close = () => setOverlay(null);
   // Only the single column gives the title a row of its own.
   const stacked = api.layoutMode === "stacked";
+  const actionGap = api.compact ? 2 : 6;
   const titleBlock = (
     <View
       style={{
@@ -79,7 +96,7 @@ export function TopBar({
       >
         {/* Single column: the title takes its own row so the actions never squeeze it out. */}
         {stacked ? titleBlock : null}
-        <View style={[styles.row, { flexShrink: 0, gap: api.compact ? 2 : 6 }]}>
+        <View style={[styles.row, { flexShrink: 0, gap: actionGap }]}>
           {api.compact ? (
             <>
               <IconButton
@@ -105,7 +122,7 @@ export function TopBar({
           )}
         </View>
         {stacked ? <View style={{ flex: 1 }} /> : titleBlock}
-        <View style={[styles.row, { flexShrink: 0, gap: api.compact ? 2 : 6 }]}>
+        <View style={[styles.row, { flexShrink: 0, gap: actionGap }]}>
           {api.compact ? (
             <>
               <IconButton
@@ -140,6 +157,7 @@ export function TopBar({
               onPress={onToggleDock}
             />
           ) : null}
+          <Action label="Review" ghost onPress={() => toggle("review")} />
           <Action label="Export" primary onPress={() => toggle("export")} />
         </View>
       </View>
@@ -156,9 +174,7 @@ export function TopBar({
             zIndex: 40,
           }}
         >
-          {overlay === "projects" ? <ProjectsPanel api={api} onClose={close} /> : null}
-          {overlay === "history" ? <HistoryPanel api={api} onClose={close} /> : null}
-          {overlay === "export" ? <ExportDialog api={api} onClose={close} /> : null}
+          <OverlayBody api={api} overlay={overlay} onClose={close} />
         </View>
       ) : null}
     </View>

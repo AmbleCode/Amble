@@ -5,6 +5,8 @@ import {
   tokenExportOperationNames,
   variantOperationNames,
   a11yOperationNames,
+  reviewOperationNames,
+  reviewPanelOperationNames,
   streamBOperationNames,
   streamBPanelOperationNames,
   streamCOperationNames,
@@ -36,6 +38,7 @@ const EXPECTED_AGENT_OPERATIONS = [
   ...tokenExportOperationNames,
   ...variantOperationNames,
   ...a11yOperationNames,
+  ...reviewOperationNames,
 ];
 
 describe("RPC aggregators", () => {
@@ -54,6 +57,7 @@ describe("RPC aggregators", () => {
         ...EXPECTED_AGENT_OPERATIONS,
         ...streamBPanelOperationNames,
         ...streamDPanelOperationNames,
+        ...reviewPanelOperationNames,
         "search_design_attachments",
       ].sort(),
     );

@@ -34,6 +34,12 @@ import {
   renameVideoProject,
   setAssetMetadata,
   setAssetThumbnail,
+  addVideoNote,
+  decideVideoVersion,
+  getVideoReview,
+  markVideoNotesSent,
+  removeVideoNote,
+  updateVideoNote,
 } from "../shared/actions";
 
 /**
@@ -76,6 +82,12 @@ export function useVideoEditorRpc() {
     importDocument: useRpc(importVideoDocument),
     setThumbnail: useRpc(setAssetThumbnail),
     getThumbnail: useRpc(getAssetThumbnail),
+    getReview: useRpc(getVideoReview),
+    addNote: useRpc(addVideoNote),
+    updateNote: useRpc(updateVideoNote),
+    removeNote: useRpc(removeVideoNote),
+    decideVersion: useRpc(decideVideoVersion),
+    markNotesSent: useRpc(markVideoNotesSent),
   };
 }
 export type VideoEditorRpc = ReturnType<typeof useVideoEditorRpc>;

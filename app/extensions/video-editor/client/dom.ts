@@ -4,6 +4,7 @@ export interface DomStyle {
 
 export interface DomVideo {
   src: string;
+  controls?: boolean;
   crossOrigin: string | null;
   playsInline: boolean;
   muted: boolean;

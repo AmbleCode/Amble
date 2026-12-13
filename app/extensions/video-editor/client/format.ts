@@ -82,6 +82,18 @@ export function friendlyError(code: string): string {
     return "Workspace imports use the existing 16 MiB file-gateway read limit.";
   if (code === "VIDEO_EDITOR_DURATION_LIMIT")
     return "Media longer than 60 minutes is outside this editor's supported project length.";
+  if (code === "VIDEO_EDITOR_REVIEW_CORRUPT")
+    return "The review file for this project could not be read. It was left as it is.";
+  if (code === "VIDEO_EDITOR_NOTE_EMPTY") return "Write what should change first.";
+  if (code === "VIDEO_EDITOR_NOTE_RANGE")
+    return "That range is outside this version. Choose the moments again.";
+  if (code === "VIDEO_EDITOR_NOTE_NOT_FOUND") return "That note is no longer there.";
+  if (code === "VIDEO_EDITOR_NOTE_LIMIT")
+    return "This project has too many notes. Remove some, then add this one.";
+  if (code === "VIDEO_EDITOR_NOTES_UNSENT")
+    return "The notes were not sent. They are kept here; try again.";
+  if (code === "VIDEO_EDITOR_NOTES_UNRECORDED")
+    return "The notes reached the agent but still show as unsent. Check the chat before sending again.";
   if (code === "VIDEO_EDITOR_SCOPE_DENIED")
     return "This workspace is not active in the selected project.";
   if (code === "VIDEO_EDITOR_PROJECT_CORRUPT")

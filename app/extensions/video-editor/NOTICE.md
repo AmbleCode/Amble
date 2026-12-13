@@ -138,6 +138,17 @@ Vendored files (also in `vendor/PROVENANCE.json`):
 | `vendor/ort-wasm-simd-threaded.mjs`  | 24,738     | `30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3` |
 | `vendor/ort-wasm-simd-threaded.wasm` | 14,848,852 | `4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d` |
 
+## Adapted from Conduit's desktop client (MIT): media review
+
+The review loop is adapted from
+[kaishi00/hermes-conduit-desktop](https://github.com/kaishi00/hermes-conduit-desktop) at
+`cc86cae54b124c5a0247ee65d67c8853e690e04e`, Copyright (c) 2026 Eric. The licence is in
+`LICENSE-conduit-desktop`. Adapted: the review states and one-approved-version rule, turning a
+version down with a reason, and sending queued notes as one batch
+(`src/main/studio/production.ts`, `src/renderer/src/studio/`). Changed for Amble: it is rebuilt
+on this add-on's own stores, controls and theme. The files are `shared/review.ts` and `client/review/panel.tsx`.
+Its bundled noVNC client, its names and its artwork are not used.
+
 ## Runtime and dependencies
 
 The package has no runtime dependency. The panel and export path use browser

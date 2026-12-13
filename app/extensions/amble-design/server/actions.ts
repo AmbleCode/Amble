@@ -6,6 +6,7 @@ import { registerDirectEditActions } from "./actions/direct-edit";
 import { registerTokenExportActions } from "./actions/token-export";
 import { registerA11yActions } from "./actions/a11y";
 import { registerVariantActions } from "./actions/variants";
+import { registerReviewActions } from "./actions/review";
 import { registerGuideActions } from "./actions/guide";
 import { registerPresetActions } from "./actions/presets";
 import { registerStreamBActions } from "./actions/stream-b";
@@ -39,4 +40,5 @@ export function registerDesignActions(
   registerTokenExportActions(server, context);
   registerVariantActions(server, context);
   registerA11yActions(server, context);
+  registerReviewActions(server, context);
 }
