@@ -3,6 +3,7 @@ import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { X } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
+import { WindowChromeSafeArea } from "@/utils/desktop-window";
 
 /**
  * The right-hand settings bar shared by a bot and a project: a centered title with a close
@@ -32,11 +33,14 @@ export function SettingsSidebarShell({
 }) {
   return (
     <View style={styles.root} testID={testID}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
+      {/* The bar can sit in the window's top-right corner, so the row stays clear of its controls. */}
+      <WindowChromeSafeArea placement="inline" style={styles.header}>
+        {/* As wide as the close button, so the title stays centred between the two. */}
+        <View style={styles.headerEnd} />
+        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
-        <View style={styles.close}>
+        <View style={styles.headerEnd}>
           <Button
             size="sm"
             variant="ghost"
@@ -46,7 +50,7 @@ export function SettingsSidebarShell({
             testID={closeTestID}
           />
         </View>
-      </View>
+      </WindowChromeSafeArea>
       <ScrollView
         ref={scrollRef}
         style={styles.body}
@@ -68,13 +72,16 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[3],
     backgroundColor: theme.colors.surface0,
   },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
+  header: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  headerEnd: { minWidth: theme.spacing[8], flexShrink: 0, alignItems: "flex-end" },
   title: {
+    flex: 1,
+    minWidth: 0,
+    textAlign: "center",
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  close: { position: "absolute", right: 0 },
   body: { flex: 1, minHeight: 0 },
   bodyContent: { gap: theme.spacing[3] },
 }));

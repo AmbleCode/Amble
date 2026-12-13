@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useBotScopeView, type BotScope } from "./use-bot-scope";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { WindowChromeRegion } from "@/utils/desktop-window";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsOverview } from "./bots-overview";
 import { moveBotsProject } from "./project-headings/model";
@@ -931,54 +932,57 @@ export function DotsWorkspace({
               copyBackup={copyBackup}
               reloadSaved={reloadSaved}
             />
-            <WorkspaceBody
-              ready={ready}
-              destination={destination}
-              workMounted={workMounted}
-              conversationContent={conversationContent}
-              active={presentation.contentActive}
-              restoring={restoring}
-              data={data}
-              actions={actions}
-              compact={width < 1200}
-              selectDot={handlers.selectDot}
-              newDot={handlers.newDot}
-              editDot={handlers.editDot}
-              editSpace={handlers.editSpace}
-              newSpace={handlers.newSpace}
-              selectSpace={handlers.selectSpace}
-              openProject={handlers.selectSpace}
-              openProjectRoom={handlers.openProjectRoom}
-              editProject={handlers.editProject}
-              openBotInProject={openBotInProject}
-              pagesProject={pagesProject}
-              projectPaneOpen={projectPaneOpen}
-              closeProjectPane={closeProjectPane}
-              botPane={botPane.docked}
-              botPaneGroup={botPane.group}
-              botPaneGroupKey={botPane.groupKey}
-              botPaneTools={botPaneTools}
-              renderCoordinatorChats={renderCoordinatorChats}
-              closeBotPane={botPane.close}
-              openProjectPage={handlers.openProjectPage}
-              newProjectPage={handlers.newProjectPage}
-              pendingProjectSettings={pendingProjectSettings}
-              clearPendingProjectSettings={clearPendingProjectSettings}
-              pages={pages}
-              pagesOpen={pagesOpen}
-              pagesBeside={pagesBeside}
-              utility={utilityProps}
-              navigationTools={navigationTools}
-            >
-              <BotsNavigationArea
-                compact={compact}
-                hidden={navHidden}
-                drawer={navigationDrawer}
-                onClose={closeDrawer}
+            {/* Below the header, so nothing here is under the window controls. */}
+            <WindowChromeRegion corners="none">
+              <WorkspaceBody
+                ready={ready}
+                destination={destination}
+                workMounted={workMounted}
+                conversationContent={conversationContent}
+                active={presentation.contentActive}
+                restoring={restoring}
+                data={data}
+                actions={actions}
+                compact={width < 1200}
+                selectDot={handlers.selectDot}
+                newDot={handlers.newDot}
+                editDot={handlers.editDot}
+                editSpace={handlers.editSpace}
+                newSpace={handlers.newSpace}
+                selectSpace={handlers.selectSpace}
+                openProject={handlers.selectSpace}
+                openProjectRoom={handlers.openProjectRoom}
+                editProject={handlers.editProject}
+                openBotInProject={openBotInProject}
+                pagesProject={pagesProject}
+                projectPaneOpen={projectPaneOpen}
+                closeProjectPane={closeProjectPane}
+                botPane={botPane.docked}
+                botPaneGroup={botPane.group}
+                botPaneGroupKey={botPane.groupKey}
+                botPaneTools={botPaneTools}
+                renderCoordinatorChats={renderCoordinatorChats}
+                closeBotPane={botPane.close}
+                openProjectPage={handlers.openProjectPage}
+                newProjectPage={handlers.newProjectPage}
+                pendingProjectSettings={pendingProjectSettings}
+                clearPendingProjectSettings={clearPendingProjectSettings}
+                pages={pages}
+                pagesOpen={pagesOpen}
+                pagesBeside={pagesBeside}
+                utility={utilityProps}
+                navigationTools={navigationTools}
               >
-                {navigation}
-              </BotsNavigationArea>
-            </WorkspaceBody>
+                <BotsNavigationArea
+                  compact={compact}
+                  hidden={navHidden}
+                  drawer={navigationDrawer}
+                  onClose={closeDrawer}
+                >
+                  {navigation}
+                </BotsNavigationArea>
+              </WorkspaceBody>
+            </WindowChromeRegion>
             <CreateBotSheet
               key={createSession}
               visible={active && creatingBot}

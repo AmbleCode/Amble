@@ -1,13 +1,13 @@
-// The Bot panel in the new layout: the eight things a Bot has, in order and only where there is
-// something to set, over Amble's long Bot settings form, which stays the editor. These cases prove
-// the form autosaves through the device Bots store, Delete keeps its question and its guarded
-// removal, Done closes, and the panel's parts open the form's own sections or the current layout.
+// The Bot panel in the new layout: Amble's long Bot settings form as a sidebar, with the places a
+// Bot has outside it (routines, activity, memory, skills, apps) as rows of its own sections. These
+// cases prove the form autosaves through the device Bots store, Delete keeps its question and its
+// guarded removal, Done closes, and every place opens in one step.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { emptyDotsData, type Dot, type DotChat, type DotsData } from "../model";
 import { MASCOT_CHOICES } from "../mascot-characters";
 import { OFFERED_PETS, petChoiceId } from "../pets/petdex";
@@ -228,7 +228,6 @@ async function mount(
   document.body.append(container);
   const root = createRoot(container);
   const props = {
-    reveal: vi.fn(),
     close: vi.fn(),
     openChat: vi.fn(),
     chatGone: vi.fn(),
@@ -272,104 +271,71 @@ function testId(id: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 }
 
-function things(): string[] {
-  return [...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-bot-thing-"]')].map(
-    (row) => row.dataset.testid!.replace("bots-next-bot-thing-", ""),
+/** The places the sidebar leads to outside itself, in the order it draws them. */
+function places(): string[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-bot-place-"]')].map(
+    (row) => row.dataset.testid!.replace("bots-next-bot-place-", ""),
   );
 }
+
+/** Every test id in the sidebar, in the order it is drawn. */
+function drawn(): string[] {
+  return [...testId("bot-settings-pane")!.querySelectorAll<HTMLElement>("[data-testid]")].map(
+    (node) => node.dataset.testid!,
+  );
+}
+
+const remembering: Dot = {
+  ...writer,
+  policy: { research: false, memory: true, connectedApps: false, learning: true },
+};
 
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: the eight things in order over the long settings form`, async () => {
-        await mount(
-          {
-            data: device({
-              dots: [
-                {
-                  ...writer,
-                  policy: { research: false, memory: true, connectedApps: false, learning: false },
-                },
-              ],
-              chats: [sentChat()],
-            }),
-          },
-          width,
-          mode,
-        );
-        await expect.element(page.getByTestId("bots-next-bot-things")).toBeVisible();
-        expect(things()).toEqual([
-          "conversations",
-          "routines",
-          "memory",
-          "apps",
-          "computer",
-          "approvals",
-          "activity",
-        ]);
-        await expect
-          .element(page.getByTestId("bots-next-bot-thing-conversations"))
-          .toHaveTextContent("1 chat");
-        await expect
-          .element(page.getByTestId("bots-next-bot-thing-computer"))
-          .toHaveTextContent("Studio Mac");
-        // The long form is the editor: Bot settings with its name, Done and Delete.
-        const form = testId("bot-settings-pane")!;
-        expect(form).not.toBeNull();
-        expect(form.contains(testId("bots-next-bot-things"))).toBe(true);
+      it(`${mode} ${width}px: the settings sidebar holds everything a Bot has, with no menu over it`, async () => {
+        await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
         await expect.element(page.getByLabelText("Specialist name")).toHaveValue("Writer");
+        expect(testId("bots-next-bot-things")).toBeNull();
+        expect(places()).toEqual(["routines", "activity", "memory", "skills", "apps"]);
+        // Chats come straight after who the Bot is, not at the foot of the form.
+        const order = drawn();
+        expect(order.indexOf("bot-settings-chats")).toBeGreaterThan(
+          order.indexOf("bot-settings-identity"),
+        );
+        expect(order.indexOf("bot-settings-chats")).toBeLessThan(
+          order.indexOf("bot-settings-permissions"),
+        );
+        // Computer and approvals are sections of this sidebar.
+        await expect.element(page.getByTestId("bot-settings-computer")).toBeInTheDocument();
+        await expect.element(page.getByTestId("bot-settings-rules")).toBeInTheDocument();
         await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
-        // The chats list is the form's own, read from the Bot's chat on its computer.
-        await expect.element(page.getByTestId("bot-settings-chats")).toBeInTheDocument();
       });
     }
   }
 
-  it("lists only what can be set for a Bot with nothing sent yet", async () => {
+  it("lists only the places a Bot with nothing sent yet has", async () => {
     await mount();
-    await expect.element(page.getByTestId("bots-next-bot-things")).toBeVisible();
-    expect(things()).toEqual(["apps", "computer", "approvals"]);
-    await expect
-      .element(page.getByTestId("bots-next-bot-thing-computer"))
-      .toHaveTextContent("No computer selected");
+    await expect.element(page.getByLabelText("Specialist name")).toBeVisible();
+    expect(places()).toEqual(["apps"]);
     expect(testId("bot-settings-chats")).toBeNull();
   });
 
-  it("each part opens its section of the form, or the current layout where it lives for now", async () => {
-    const props = await mount({
-      data: device({
-        dots: [
-          {
-            ...writer,
-            policy: { research: false, memory: true, connectedApps: false, learning: false },
-          },
-        ],
-        chats: [sentChat()],
-      }),
-    });
-    await page.getByTestId("bots-next-bot-thing-computer").click();
-    expect(props.reveal).toHaveBeenLastCalledWith("computer");
-    await page.getByTestId("bots-next-bot-thing-approvals").click();
-    expect(props.reveal).toHaveBeenLastCalledWith("computer");
-    // Apps is its own place: what the Bot can use, beside its chat.
-    await page.getByTestId("bots-next-bot-thing-apps").click();
-    expect(props.showUpkeep).toHaveBeenLastCalledWith("plugins", "writer");
-    expect(props.reveal).toHaveBeenLastCalledWith("computer");
-    await page.getByTestId("bots-next-bot-thing-conversations").click();
-    expect(props.reveal).toHaveBeenLastCalledWith("conversations");
-    expect(props.openInCurrent).not.toHaveBeenCalled();
-    // Routines is its own place, not a part of the form and not the current layout.
-    await page.getByTestId("bots-next-bot-thing-routines").click();
+  it("each place opens in one step, by pointer or by keyboard", async () => {
+    const props = await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) });
+    await page.getByRole("button", { name: "Routines", exact: true }).click();
     expect(props.showRoutines).toHaveBeenLastCalledWith("writer");
-    expect(props.reveal).toHaveBeenLastCalledWith("conversations");
-    expect(props.reveal).toHaveBeenCalledTimes(3);
-    expect(props.openInCurrent).not.toHaveBeenCalled();
-    // Memory is its own place too.
-    await page.getByTestId("bots-next-bot-thing-memory").click();
-    expect(props.showUpkeep).toHaveBeenLastCalledWith("memory", "writer");
-    expect(props.openInCurrent).not.toHaveBeenCalled();
-    await page.getByTestId("bots-next-bot-thing-activity").click();
-    expect(props.showUpkeep).toHaveBeenLastCalledWith("bot-activity", "writer");
+    for (const [name, place] of [
+      ["Activity", "bot-activity"],
+      ["Memory", "memory"],
+      ["Skills", "skills"],
+      ["Apps", "plugins"],
+    ] as const) {
+      const row = page.getByRole("button", { name, exact: true });
+      (row.element() as HTMLElement).focus();
+      await userEvent.keyboard("{Enter}");
+      await expect.poll(() => props.showUpkeep.mock.lastCall).toEqual([place, "writer"]);
+    }
     expect(props.openInCurrent).not.toHaveBeenCalled();
   });
 
