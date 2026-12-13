@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { ToastProvider } from "@/contexts/toast-context";
 import { lightTheme, type Theme } from "@/styles/theme";
 import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
@@ -217,12 +218,14 @@ async function mount(
     root.render(
       <CommandCenterProvider>
         <QueryClientProvider client={client}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <BottomSheetModalProvider>
-            <SharedScreenTheme>
-              {link.live ? <LiveFrame {...frame} /> : <BotsFrame data={data} {...frame} />}
-            </SharedScreenTheme>
-          </BottomSheetModalProvider>
+          <ToastProvider>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <BottomSheetModalProvider>
+              <SharedScreenTheme>
+                {link.live ? <LiveFrame {...frame} /> : <BotsFrame data={data} {...frame} />}
+              </SharedScreenTheme>
+            </BottomSheetModalProvider>
+          </ToastProvider>
         </QueryClientProvider>
       </CommandCenterProvider>,
     ),
