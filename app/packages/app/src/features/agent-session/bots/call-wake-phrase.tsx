@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,10 @@ import {
   type WakeSettings,
 } from "@/features/voice/wake/wake-store";
 import type { WakePhraseIssue } from "@/features/voice/wake/wake-phrases";
+
+const ThemedPhraseInput = withUnistyles(SheetAwareTextInput, (theme) => ({
+  placeholderTextColor: theme.colors.foregroundMuted,
+}));
 
 /**
  * The wake phrase bound to one Bot: a short phrase said while Amble is open that starts a
@@ -86,13 +90,18 @@ export function CallWakePhrase({ botId, botName }: { botId: string; botName: str
           <Text style={styles.saved} numberOfLines={1} testID="bot-wake-phrase-saved">
             “{saved.phrase}”
           </Text>
-          <Button size="sm" variant="ghost" onPress={remove} accessibilityLabel={t("Remove phrase")}>
+          <Button
+            size="sm"
+            variant="ghost"
+            onPress={remove}
+            accessibilityLabel={t("Remove phrase")}
+          >
             {t("Remove")}
           </Button>
         </View>
       ) : (
         <View style={styles.row}>
-          <SheetAwareTextInput
+          <ThemedPhraseInput
             value={draft}
             onChangeText={setDraft}
             placeholder={t("hey {{name}}", { name: botName })}
@@ -140,12 +149,14 @@ const styles = StyleSheet.create((theme) => ({
   saved: { flex: 1, color: theme.colors.foreground, fontSize: theme.fontSize.base },
   input: {
     flex: 1,
+    minWidth: 0,
     color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.borderRadius.lg,
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1],
   },
-  error: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
 }));

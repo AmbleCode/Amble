@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base fr catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { liveVoiceSettingsResources } from "@/i18n/resources/live-voice-settings";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { frPorted } from "@/i18n/resources/amble-ported";
 import { frNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -52,6 +53,7 @@ export const frDelta = {
   shareIn: shareInResources["fr"],
   sharedChat: sharedChatResources["fr"],
   dangerousCommands: dangerousCommandsResources["fr"],
+  liveVoiceSettings: liveVoiceSettingsResources["fr"],
   agentProtections: agentProtectionsResources["fr"],
   credentialPool: credentialPoolResources["fr"],
   heartbeatTiming: heartbeatTimingResources.fr,

@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base ru catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { liveVoiceSettingsResources } from "@/i18n/resources/live-voice-settings";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { ruPorted } from "@/i18n/resources/amble-ported";
 import { ruNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -52,6 +53,7 @@ export const ruDelta = {
   shareIn: shareInResources["ru"],
   sharedChat: sharedChatResources["ru"],
   dangerousCommands: dangerousCommandsResources["ru"],
+  liveVoiceSettings: liveVoiceSettingsResources["ru"],
   agentProtections: agentProtectionsResources["ru"],
   credentialPool: credentialPoolResources["ru"],
   heartbeatTiming: heartbeatTimingResources.ru,

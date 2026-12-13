@@ -4989,7 +4989,6 @@ e7a96e68c2d22b79a723adbc08836797e6a69ef844aefc72929d7856914e171a  app/packages/s
 8d1ca8843505d65f52b1f03eb3c137859caeb8991cd97e3369cb420eba7afb6d  app/packages/server/src/server/speech/providers/openai/test-utils/prefetched-playback.ts
 0ae4fe78573ef3ad388ea04fc17907e0248ee0f6fdebab83bcc320c91ff934d6  app/packages/server/src/server/speech/providers/openai/tts-playback.test.ts
 32da100c40b563d30ce02e4abc3c0c3a409ca52cef79e6644065e7c2bd75e675  app/packages/server/src/server/speech/speech-provider.ts
-959cc05756b9360d0909be4a42e05fc24a3c175ff2caae85446ef47a2fe79ac8  app/packages/server/src/server/speech/speech-settings.ts
 80c00a18e75c8b9c4c11857fc7150b29dd3b2b4b6c35c87c41bf2b92d561d201  app/packages/server/src/server/speech/speech-types.ts
 f0a65f5bfb42c41edc97ed12d202030063be38ee3ae4cb25672446d001ac2acb  app/packages/server/src/server/speech/turn-detection-provider.ts
 e327000f8ea13c5ee49767f8169a3503c922dafd41caf91489c5cf4700beb3f8  app/packages/server/src/server/sync/handler.ts

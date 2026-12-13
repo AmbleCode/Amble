@@ -1988,6 +1988,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-config-resolver.ts`
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
+- `packages/server/src/server/speech/speech-settings.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`
 - `packages/server/src/server/test-utils/fake-agent-client.ts`
 - `packages/server/src/server/test-utils/paseo-daemon.ts`

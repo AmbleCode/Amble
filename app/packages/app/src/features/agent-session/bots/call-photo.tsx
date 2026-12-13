@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Camera } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -41,19 +41,23 @@ export function CallPhotoButton({ voice, compact }: { voice: Voice; compact: boo
   }, [picker, voice]);
 
   const diameter = compact ? 48 : 56;
+  // Labelled like the other round controls in the call dock.
   return (
-    <Button
-      size="md"
-      variant="secondary"
-      leftIcon={Camera}
-      accessibilityLabel={t("Show a photo")}
-      disabled={busy}
-      onPress={() => {
-        void showPhoto();
-      }}
-      testID="bot-call-photo"
-      style={{ width: diameter, height: diameter, borderRadius: diameter }}
-    />
+    <View style={styles.dockItem}>
+      <Button
+        size="md"
+        variant="secondary"
+        leftIcon={Camera}
+        accessibilityLabel={t("Show a photo")}
+        disabled={busy}
+        onPress={() => {
+          void showPhoto();
+        }}
+        testID="bot-call-photo"
+        style={{ width: diameter, height: diameter, borderRadius: diameter }}
+      />
+      <Text style={styles.dockLabel}>{t("Photo")}</Text>
+    </View>
   );
 }
 
@@ -69,6 +73,8 @@ export function CallPhotoNote({ voice }: { voice: Voice }) {
 }
 
 const styles = StyleSheet.create((theme) => ({
+  dockItem: { alignItems: "center", gap: theme.spacing[1] },
+  dockLabel: { fontSize: theme.fontSize.sm, color: theme.colors.foregroundMuted },
   note: {
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,

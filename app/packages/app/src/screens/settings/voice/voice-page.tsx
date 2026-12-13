@@ -13,6 +13,7 @@ import {
 } from "@/components/settings";
 import { Alert } from "@/components/ui/alert";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/contexts/toast-api-context";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
@@ -165,14 +166,14 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
         </SettingsCard>
       </SettingsSection>
       <SettingsSection
-        title={t("Live voice calls")}
-        info={t("settings.voice.liveVoice.info")}
+        title={t("liveVoiceSettings.title")}
+        info={t("liveVoiceSettings.info")}
         testID="voice-live-voice"
       >
         <SettingsCard>
           <FeatureSwitchRow
-            label={t("settings.voice.liveVoice.enabled")}
-            hint={t("settings.voice.liveVoice.enabledHint")}
+            label={t("liveVoiceSettings.enabled")}
+            hint={t("liveVoiceSettings.enabledHint")}
             envVar={envOverrides["features.liveVoice.enabled"]}
             value={speechSettings.settings?.features.liveVoice?.enabled === true}
             onChange={setLiveVoiceEnabled}
@@ -184,32 +185,35 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
                 key={provider}
                 label={LIVE_CALL_PROVIDER_LABELS[provider]}
                 hint={
-                  entry?.hasApiKey
-                    ? t("settings.voice.liveVoice.keySaved")
-                    : t("settings.voice.liveVoice.addKey")
+                  entry?.hasApiKey ? t("liveVoiceSettings.keySaved") : t("liveVoiceSettings.addKey")
                 }
                 testID={`voice-live-${provider}`}
               >
-                <Text>{entry?.hasApiKey ? t("Ready") : t("No key")}</Text>
+                <StatusBadge
+                  label={t(
+                    entry?.hasApiKey ? "liveVoiceSettings.ready" : "liveVoiceSettings.noKey",
+                  )}
+                  variant={entry?.hasApiKey ? "success" : "muted"}
+                />
               </SettingsRow>
             );
           })}
         </SettingsCard>
       </SettingsSection>
-      <SettingsSection title={t("Wake phrases")} testID="voice-wake-phrases">
+      <SettingsSection title={t("liveVoiceSettings.wakeTitle")} testID="voice-wake-phrases">
         <SettingsCard>
           <FeatureSwitchRow
-            label={t("Listen for a wake phrase")}
-            hint={t("settings.voice.wake.hint")}
+            label={t("liveVoiceSettings.wakeEnabled")}
+            hint={t("liveVoiceSettings.wakeHint")}
             envVar={undefined}
             value={wake.settings.enabled}
             onChange={wake.setEnabled}
           />
           <SettingsRow
-            label={t("Phrases")}
-            hint={t("Add a phrase for a Bot from its call screen.")}
+            label={t("liveVoiceSettings.phrases")}
+            hint={t("liveVoiceSettings.phrasesHint")}
           >
-            <Text>{wake.settings.bindings.length}</Text>
+            <Text style={styles.count}>{wake.settings.bindings.length}</Text>
           </SettingsRow>
         </SettingsCard>
       </SettingsSection>
@@ -315,5 +319,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   spinnerColor: {
     color: theme.colors.foregroundMuted,
+  },
+  count: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
+    fontVariant: ["tabular-nums"],
   },
 }));

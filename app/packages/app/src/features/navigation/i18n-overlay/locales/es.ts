@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base es catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { liveVoiceSettingsResources } from "@/i18n/resources/live-voice-settings";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { esPorted } from "@/i18n/resources/amble-ported";
 import { esNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -52,6 +53,7 @@ export const esDelta = {
   shareIn: shareInResources["es"],
   sharedChat: sharedChatResources["es"],
   dangerousCommands: dangerousCommandsResources["es"],
+  liveVoiceSettings: liveVoiceSettingsResources["es"],
   agentProtections: agentProtectionsResources["es"],
   credentialPool: credentialPoolResources["es"],
   heartbeatTiming: heartbeatTimingResources.es,

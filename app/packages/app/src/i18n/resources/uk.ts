@@ -1,3 +1,4 @@
+import { liveVoiceSettingsResources } from "@/i18n/resources/live-voice-settings";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
@@ -171,6 +172,7 @@ const ukBase = {
   heartbeatTiming: heartbeatTimingResources.uk,
   documentTools: documentToolsResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
+  liveVoiceSettings: liveVoiceSettingsResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
   executionLocation: executionLocationResources["uk"],
