@@ -5566,6 +5566,11 @@ export class DaemonClientCore extends AmbleClientHost {
     return this.sendSessionMessageStrict({ type: "voice_audio_chunk", audio, format, isLast });
   }
 
+  /** Shows a live call a still photo. The host refuses one when no live call is running. */
+  async sendLiveVoiceImage(image: string, mimeType: string): Promise<void> {
+    return this.sendSessionMessageStrict({ type: "live_voice_image", image, mimeType });
+  }
+
   async startDictationStream(dictationId: string, format: string): Promise<void> {
     const ack = this.waitForWithCancel(
       (msg) => {

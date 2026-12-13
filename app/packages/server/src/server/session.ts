@@ -40,6 +40,11 @@ import {
 } from "../features/agent-session/agent-mode-guard/index.js";
 import type { ManagedVoiceRuntime } from "../features/voice/managed-voice/index.js";
 import {
+  buildLiveCallInstructions,
+  createWebSocketTransport,
+  resolveLiveCall,
+} from "../features/voice/live-call/index.js";
+import {
   dispatchHostManagerMessage,
   prepareInitialManagerCreate,
   prepareSessionManagerTurn,
@@ -3271,6 +3276,33 @@ export class Session {
         voice,
         voiceBridge,
         dictation,
+        liveCall: {
+          resolve: (request) =>
+            resolveLiveCall({
+              config: this.daemonConfigStore.getPersisted().features?.liveVoice,
+              env: process.env,
+              request,
+            }),
+          instructions: async ({ agentId, request }) => {
+            let botName: string | undefined;
+            try {
+              const agent = await ensureAgentLoaded(agentId, {
+                agentManager: this.agentManager,
+                agentStorage: this.agentStorage,
+                initializationAdmission: this.remoteProviderInitializationAdmission(),
+                logger: this.sessionLogger,
+              });
+              botName = agent.config.title ?? undefined;
+            } catch (error) {
+              this.sessionLogger.warn(
+                { err: error, agentId },
+                "Live call instructions start without the bot's name",
+              );
+            }
+            return buildLiveCallInstructions({ botName, language: request.language });
+          },
+          createTransport: (params) => createWebSocketTransport(params),
+        },
       },
       this.delivery,
       () => this.refreshObservationProducers(),
@@ -7408,6 +7440,7 @@ export class Session {
   private dispatchVoiceAndControlMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     switch (msg.type) {
       case "voice_audio_chunk":
+      case "live_voice_image":
       case "abort_request":
       case "audio_played":
       case "set_voice_mode":

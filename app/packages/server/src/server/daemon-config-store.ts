@@ -381,12 +381,22 @@ export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonCo
   // COMPAT(addOnsAlwaysOn): added in v0.1.10, remove after 2027-02-01. Add-ons are always on, so
   // the saved `pluginsEnabled` is retained but never reported as off; older clients keep
   // working and current Settings > Plugins hides its retired global switch.
-  const reported = { ...config, pluginsEnabled: true };
+  const reported = withoutLiveVoiceSecrets({ ...config, pluginsEnabled: true });
   if (!reported.agentProfiles) return reported;
   return {
     ...reported,
     agentProfiles: reported.agentProfiles.map(withLegacyProfileFeatureValues),
   };
+}
+
+/**
+ * The live-call block holds provider keys. The app reads that block through the speech
+ * settings RPC, which reports only `hasApiKey`; it is never part of the config payload.
+ */
+function withoutLiveVoiceSecrets(config: MutableDaemonConfig): MutableDaemonConfig {
+  if (!config.features?.liveVoice) return config;
+  const { liveVoice: _ignored, ...features } = config.features;
+  return { ...config, features };
 }
 
 function getValueAtPath(config: MutableDaemonConfig, path: string): unknown {
@@ -797,6 +807,14 @@ export class DaemonConfigStore {
 
   public get(): MutableDaemonConfig {
     return this.current;
+  }
+
+  /**
+   * The saved config, keys included. Host-owned runtime callers use it where a credential is
+   * needed on the computer itself (live-call provider keys); it is never sent to a client.
+   */
+  public getPersisted(): PersistedConfig {
+    return this.readPersisted();
   }
 
   /**

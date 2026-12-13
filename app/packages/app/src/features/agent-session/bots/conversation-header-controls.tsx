@@ -11,6 +11,7 @@ import { useToast } from "@/contexts/toast-context";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { useExecutionLocation } from "@/features/agent-session/execution-location";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
+import { useLiveCallOptions } from "@/features/voice/live-call/use-live-call-options";
 import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { useSessionStore } from "@/stores/session-store";
 import { useBrowserStore } from "@/desktop/browser/store";
@@ -127,6 +128,7 @@ export function BotsConversationHeaderControls({
     otherCall,
     readiness: resolveVoiceUnavailableMessage({ serverInfo, mode: "voice" }),
   });
+  const liveOptions = useLiveCallOptions(serverId);
 
   const newTask = useCallback(() => {
     if (interactive && isCurrent()) onNewTask();
@@ -190,13 +192,14 @@ export function BotsConversationHeaderControls({
     // a compact one.
     openPanel("call", dotId);
     const botVoice = liveCallVoiceFor(savedVoice).voice;
-    void (
-      botVoice
-        ? voice.startVoice(serverId, agentId, { voice: botVoice })
-        : voice.startVoice(serverId, agentId)
-    ).catch((error: unknown) => {
-      toast.error(error instanceof Error ? error.message : t("Could not start the call."));
-    });
+    void voice
+      .startVoice(serverId, agentId, {
+        ...(botVoice ? { voice: botVoice } : {}),
+        ...liveOptions,
+      })
+      .catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : t("Could not start the call."));
+      });
   }, [
     interactive,
     isCurrent,
@@ -210,6 +213,7 @@ export function BotsConversationHeaderControls({
     openPanel,
     dotId,
     savedVoice,
+    liveOptions,
   ]);
 
   const callLabel = inCall ? t("End call") : t("Call this bot");

@@ -17,6 +17,44 @@ const SttReadFields = {
 };
 const LocalTtsFields = { speakerId: z.number().int().optional(), speed: z.number().optional() };
 
+const LiveVoiceProviderIdList = ["gemini", "qwen", "grok"] as const;
+
+export const LiveVoiceProviderSettingsSchema = z
+  .object({
+    hasApiKey: z.boolean(),
+    model: z.string().optional(),
+    voice: z.string().optional(),
+  })
+  .passthrough();
+
+export const LiveVoiceSettingsSchema = z
+  .object({
+    enabled: z.boolean(),
+    provider: z.enum(LiveVoiceProviderIdList).nullable(),
+    providers: z.record(z.string(), LiveVoiceProviderSettingsSchema),
+  })
+  .passthrough();
+
+export const LiveVoiceSettingsPatchSchema = z
+  .object({
+    enabled: z.boolean().nullable().optional(),
+    provider: z.enum(LiveVoiceProviderIdList).nullable().optional(),
+    providers: z
+      .record(
+        z.string(),
+        z
+          .object({
+            apiKey: z.string().nullable().optional(),
+            model: z.string().nullable().optional(),
+            voice: z.string().nullable().optional(),
+            endpoint: z.string().nullable().optional(),
+          })
+          .passthrough(),
+      )
+      .optional(),
+  })
+  .passthrough();
+
 export const SpeechSttSettingsSchema = z.union([
   z
     .object({ provider: z.literal("local"), ...ModelFields, language: z.string().optional() })
@@ -47,6 +85,9 @@ export const SpeechSettingsSchema = z
         turnDetection: z.object({ provider: z.string().optional() }).passthrough().optional(),
       })
       .passthrough(),
+    // A speech-to-speech call at a provider. Additive: an older host omits it and the page
+    // shows no live option. Keys are never reported, only whether each provider has one.
+    liveVoice: LiveVoiceSettingsSchema.optional(),
   })
   .passthrough();
 
@@ -129,6 +170,7 @@ export const SpeechSettingsPatchSchema = z
       })
       .passthrough()
       .optional(),
+    liveVoice: LiveVoiceSettingsPatchSchema.optional(),
   })
   .passthrough();
 

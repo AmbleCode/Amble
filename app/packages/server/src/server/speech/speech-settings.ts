@@ -9,6 +9,7 @@ import {
 import { resolveRequestedSpeechProviders, resolveSpeechConfig } from "./speech-config-resolver.js";
 import type { SpeechService } from "./speech-runtime.js";
 import { LocalSttModelIdSchema, LocalTtsModelIdSchema } from "./providers/local/models.js";
+import { readLiveVoiceSnapshot } from "../../features/voice/live-call/config.js";
 
 interface SpeechRead {
   features: SpeechSettings;
@@ -141,8 +142,31 @@ export function readSpeechSettings(persisted: PersistedConfig, env: NodeJS.Proce
           "PASEO_VOICE_LOCAL_TTS_MODEL",
         ),
       },
+      liveVoice: readLiveVoice(persisted, env),
     },
     envOverrides,
+  };
+}
+
+/**
+ * The live-call block as the page reads it: whether the feature is on and which providers
+ * have a key. No key, endpoint or model secret is reported here.
+ */
+function readLiveVoice(persisted: PersistedConfig, env: NodeJS.ProcessEnv) {
+  const snapshot = readLiveVoiceSnapshot({ config: persisted.features?.liveVoice, env });
+  return {
+    enabled: snapshot.enabled,
+    provider: snapshot.provider,
+    providers: Object.fromEntries(
+      snapshot.providers.map((entry) => [
+        entry.provider,
+        {
+          hasApiKey: entry.hasKey,
+          ...(entry.model ? { model: entry.model } : {}),
+          ...(entry.voice ? { voice: entry.voice } : {}),
+        },
+      ]),
+    ),
   };
 }
 
@@ -197,6 +221,22 @@ export function mergeSpeechSettingsPatch(
     if (turnDetection)
       next.turnDetection = mergeFields(features.voiceMode?.turnDetection, turnDetection);
     features.voiceMode = PersistedConfigSchema.shape.features.unwrap().shape.voiceMode.parse(next);
+  }
+  if (patch.liveVoice) {
+    const { providers, ...rest } = patch.liveVoice;
+    const next = mergeFields(features.liveVoice, rest);
+    if (providers) {
+      const merged: Record<string, unknown> = { ...features.liveVoice?.providers };
+      for (const [providerId, providerPatch] of Object.entries(providers)) {
+        // A null or blank key clears the saved one; the page never sends a key back.
+        merged[providerId] = mergeFields(
+          merged[providerId] as Record<string, unknown> | undefined,
+          providerPatch as Record<string, unknown>,
+        );
+      }
+      next.providers = merged;
+    }
+    features.liveVoice = PersistedConfigSchema.shape.features.unwrap().shape.liveVoice.parse(next);
   }
   return { ...persisted, features };
 }

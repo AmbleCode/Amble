@@ -3841,6 +3841,9 @@ export class VoiceAssistantWebSocketServer {
         speechSynthesize: true,
         watchLiveRuntime: true,
         botLiveVoice: true,
+        // Amble: speech-to-speech calls at a provider (`set_voice_mode.live`), off until a
+        // provider is turned on in Settings > Voice.
+        liveVoice: true,
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         ...(this.advertiseRelayConfig ? { relayConfig: true } : {}),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.

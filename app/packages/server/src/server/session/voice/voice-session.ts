@@ -14,6 +14,23 @@ import { TTSManager } from "../../agent/tts-manager.js";
 import { STTManager } from "../../agent/stt-manager.js";
 import type { SpeechToTextProvider, TextToSpeechProvider } from "../../speech/speech-provider.js";
 import type { TurnDetectionProvider } from "../../speech/turn-detection-provider.js";
+import {
+  spokenCommandFor,
+  type VoiceSpokenCommand,
+} from "@getpaseo/protocol/voice-spoken-commands";
+import {
+  LIVE_CALL_IMAGE_MAX_BYTES,
+  type LiveCallCaption,
+  type LiveCallRequest,
+  type VoiceSpokenPhrases,
+} from "@getpaseo/protocol/live-voice";
+import {
+  createLiveCallProtocol,
+  LiveCallSession,
+  type LiveCallEvent,
+  type LiveCallTransport,
+} from "../../../features/voice/live-call/index.js";
+import type { LiveCallResolution } from "../../../features/voice/live-call/config.js";
 import { maybePersistTtsDebugAudio } from "../../agent/tts-debug.js";
 import { isPaseoDictationDebugEnabled } from "../../agent/recordings-debug.js";
 import {
@@ -166,6 +183,18 @@ export interface VoiceSessionOptions {
     sttLanguage?: string;
     getSpeechReadiness?: () => SpeechReadinessSnapshot;
   };
+  /**
+   * Speech-to-speech calls. Absent on a host that does not offer them: a client's `live`
+   * request is refused rather than quietly falling back to transcribe-ask-speak.
+   */
+  liveCall?: {
+    resolve(request: LiveCallRequest): LiveCallResolution;
+    instructions(params: { agentId: string; request: LiveCallRequest }): Promise<string>;
+    createTransport(params: {
+      url: string;
+      headers: Record<string, string>;
+    }): LiveCallTransport;
+  };
 }
 
 /**
@@ -224,10 +253,18 @@ export class VoiceSession {
   private voiceModeAgentId: string | null = null;
   private voiceModeBaseConfig: VoiceModeBaseConfig | null = null;
 
+  private readonly liveCall: VoiceSessionOptions["liveCall"];
+  private liveCallSession: LiveCallSession | null = null;
+  private liveCallGroupId: string | null = null;
+  private liveCallChunkIndex = 0;
+  private liveCallSpeaking = false;
+  private voiceSpokenPhrases: VoiceSpokenPhrases | null = null;
+
   constructor(options: VoiceSessionOptions) {
     const { host, logger, sessionId, sttLanguage, tts, stt, voice, voiceBridge, dictation } =
       options;
     this.host = host;
+    this.liveCall = options.liveCall;
     this.onIdle = options.onIdle;
     this.sessionLogger = logger;
     this.sessionId = sessionId;
@@ -261,6 +298,7 @@ export class VoiceSession {
   get hasDemand(): boolean {
     return (
       this.isVoiceMode ||
+      this.liveCallSession !== null ||
       this.dictationStreamManager.hasDemand ||
       this.processingPhase !== "idle" ||
       this.audioBuffer !== null ||
@@ -375,6 +413,8 @@ export class VoiceSession {
     agentId?: string,
     requestId?: string,
     voice?: BotLiveVoice,
+    live?: LiveCallRequest,
+    spoken?: VoiceSpokenPhrases,
   ): Promise<void> {
     const startedAt = Date.now();
     try {
@@ -382,7 +422,24 @@ export class VoiceSession {
         { enabled, requestedAgentId: agentId ?? null, requestId: requestId ?? null },
         "set_voice_mode started",
       );
+      // The user's spoken lists belong to the call they were sent with; an absent list keeps
+      // the previous call's, so a client that never sends one is unaffected.
+      if (spoken) {
+        this.voiceSpokenPhrases = {
+          stop: [...spoken.stop],
+          end: [...spoken.end],
+        };
+      }
+      if (enabled && live) {
+        await this.startLiveCall(live, agentId ?? "", requestId);
+        return;
+      }
+      if (!enabled) {
+        this.stopLiveCall("voice mode disabled");
+      }
       if (enabled) {
+        // A classic call replaces a live one: only one call owns the microphone.
+        this.stopLiveCall("classic call started");
         const unavailable = this.resolveVoiceFeatureUnavailableContext("voice_mode");
         if (unavailable) {
           throw new VoiceFeatureUnavailableError(unavailable);
@@ -508,6 +565,247 @@ export class VoiceSession {
       }
       throw error;
     }
+  }
+
+  /**
+   * Opens a speech-to-speech call: the provider hears the microphone directly and speaks the
+   * reply, so no local speech model, no agent turn and no spoken reply is involved. A refusal
+   * (the feature is off, a provider has no key) is an error the client shows, never a silent
+   * fallback to the classic call.
+   */
+  private async startLiveCall(
+    request: LiveCallRequest,
+    rawAgentId: string,
+    requestId: string | undefined,
+  ): Promise<void> {
+    if (!this.liveCall) {
+      throw new Error("Live voice calls are not available on this computer.");
+    }
+    const resolved = this.liveCall.resolve(request);
+    if (!resolved.ok) {
+      throw new Error(resolved.message);
+    }
+    const normalizedAgentId = this.parseVoiceTargetAgentId(rawAgentId, "set_voice_mode");
+
+    if (this.liveCallSession) {
+      this.stopLiveCall("starting another call");
+    }
+    if (this.isVoiceMode) {
+      await this.disableVoiceModeForActiveAgent(true);
+      this.isVoiceMode = false;
+    }
+    this.liveVoice.select(null);
+
+    const instructions = await this.liveCall.instructions({
+      agentId: normalizedAgentId,
+      request,
+    });
+    if (this.closed) throw new Error("Voice source is closed");
+
+    const protocol = createLiveCallProtocol(resolved.config.provider, {
+      provider: resolved.config.provider,
+      model: resolved.config.model,
+      ...(resolved.config.voice ? { voice: resolved.config.voice } : {}),
+      ...(request.language ? { language: request.language } : {}),
+      instructions,
+      apiKey: resolved.config.apiKey,
+      ...(resolved.endpoint ? { endpoint: resolved.endpoint } : {}),
+    });
+    const session = new LiveCallSession({
+      protocol,
+      transport: this.liveCall.createTransport(protocol.connect()),
+      logger: this.sessionLogger,
+      onEvent: (event) => this.handleLiveCallEvent(event),
+    });
+
+    this.liveCallSession = session;
+    this.voiceModeAgentId = normalizedAgentId;
+    try {
+      await session.start();
+    } catch (error) {
+      this.liveCallSession = null;
+      this.voiceModeAgentId = null;
+      throw error;
+    }
+    if (this.closed) {
+      this.stopLiveCall("closed while starting");
+      throw new Error("Voice source is closed");
+    }
+
+    this.isVoiceMode = true;
+    this.sessionLogger.info(
+      {
+        agentId: normalizedAgentId,
+        provider: resolved.config.provider,
+        model: resolved.config.model,
+        keySource: resolved.config.keySource,
+      },
+      "Live call started",
+    );
+    this.emit({ type: "live_voice_state", payload: { state: "listening" } });
+    if (requestId) {
+      this.emit({
+        type: "set_voice_mode_response",
+        payload: {
+          requestId,
+          enabled: true,
+          agentId: normalizedAgentId,
+          accepted: true,
+          error: null,
+        },
+      });
+    }
+  }
+
+  /** Ends a live call and tells the client; the socket is closed either way. */
+  private stopLiveCall(reason: string): void {
+    const session = this.liveCallSession;
+    if (!session) return;
+    this.liveCallSession = null;
+    this.liveCallGroupId = null;
+    this.liveCallChunkIndex = 0;
+    this.liveCallSpeaking = false;
+    this.isVoiceMode = false;
+    this.voiceModeAgentId = null;
+    session.stop();
+    this.sessionLogger.info({ reason }, "Live call ended");
+    this.emit({ type: "live_voice_state", payload: { state: "ended" } });
+  }
+
+  /** A still photo the user showed the live call. */
+  handleLiveImage(msg: Extract<SessionInboundMessage, { type: "live_voice_image" }>): void {
+    const session = this.liveCallSession;
+    if (!session) {
+      throw new Error("A photo can only be shown to a live call.");
+    }
+    const bytes = Buffer.from(msg.image, "base64");
+    if (bytes.length === 0) {
+      throw new Error("The photo was empty.");
+    }
+    if (bytes.length > LIVE_CALL_IMAGE_MAX_BYTES) {
+      throw new Error("The photo is too large to show a call.");
+    }
+    if (!/^image\/(jpeg|png|webp)$/i.test(msg.mimeType)) {
+      throw new Error("A call takes a JPEG, PNG or WebP photo.");
+    }
+    session.sendImage(msg.image, msg.mimeType.toLowerCase());
+  }
+
+  private handleLiveCallEvent(event: LiveCallEvent): void {
+    switch (event.type) {
+      case "ready":
+        this.emit({ type: "live_voice_state", payload: { state: "listening" } });
+        return;
+      case "audio": {
+        if (!this.liveCallGroupId) {
+          this.liveCallGroupId = uuidv4();
+          this.liveCallChunkIndex = 0;
+        }
+        if (!this.liveCallSpeaking) {
+          this.liveCallSpeaking = true;
+          this.emit({ type: "live_voice_state", payload: { state: "speaking" } });
+        }
+        this.emitLiveAudio(event.pcm16, false);
+        return;
+      }
+      case "user_transcript":
+        this.handleLiveUserTranscript(event.text);
+        return;
+      case "bot_transcript":
+        this.emitLiveCaption({ role: "bot", text: event.text, final: false });
+        return;
+      case "interrupted":
+        this.dropLiveCallAudio();
+        this.emit({ type: "live_voice_state", payload: { state: "interrupted" } });
+        return;
+      case "turn_complete":
+        this.finishLiveCallTurn();
+        return;
+      case "image_ignored":
+        this.emit({ type: "live_voice_state", payload: { state: "photo_ignored" } });
+        return;
+      case "error":
+        this.emit({
+          type: "activity_log",
+          payload: {
+            id: uuidv4(),
+            timestamp: new Date(),
+            type: "error",
+            content: event.message,
+            ...(event.code ? { metadata: { code: event.code } } : {}),
+          },
+        });
+        this.dropLiveCallAudio();
+        return;
+      case "closed":
+        this.stopLiveCall(`provider closed the call (${event.code})`);
+        return;
+    }
+  }
+
+  private handleLiveUserTranscript(text: string): void {
+    const words = text.trim();
+    if (!words) return;
+    const command: VoiceSpokenCommand | null = spokenCommandFor({
+      utterance: words,
+      stopPhrases: this.voiceSpokenPhrases?.stop ?? [],
+      endPhrases: this.voiceSpokenPhrases?.end ?? [],
+    });
+    if (command === "end") {
+      this.emit({ type: "voice_spoken_command", payload: { command, text: words } });
+      this.stopLiveCall("the user said goodbye");
+      return;
+    }
+    if (command === "stop") {
+      this.liveCallSession?.cancelSpeech();
+      this.dropLiveCallAudio();
+      this.emit({ type: "voice_spoken_command", payload: { command, text: words } });
+      this.emit({ type: "live_voice_state", payload: { state: "interrupted" } });
+      return;
+    }
+    this.emitLiveCaption({ role: "you", text: words, final: true });
+  }
+
+  private emitLiveCaption(caption: LiveCallCaption): void {
+    this.emit({ type: "live_voice_caption", payload: caption });
+  }
+
+  private emitLiveAudio(pcm16: Buffer, isLastChunk: boolean): void {
+    if (!this.liveCallGroupId) return;
+    const chunkIndex = this.liveCallChunkIndex;
+    this.liveCallChunkIndex += 1;
+    this.emit({
+      type: "audio_output",
+      payload: {
+        audio: pcm16.toString("base64"),
+        format: "pcm",
+        id: uuidv4(),
+        isVoiceMode: true,
+        groupId: this.liveCallGroupId,
+        chunkIndex,
+        isLastChunk,
+      },
+    });
+  }
+
+  /** The model finished a reply: retire its audio group so playback settles to listening. */
+  private finishLiveCallTurn(): void {
+    if (this.liveCallGroupId) {
+      this.emitLiveAudio(Buffer.alloc(0), true);
+    }
+    this.liveCallGroupId = null;
+    this.liveCallChunkIndex = 0;
+    if (this.liveCallSpeaking) {
+      this.liveCallSpeaking = false;
+      this.emit({ type: "live_voice_state", payload: { state: "listening" } });
+    }
+  }
+
+  /** The user spoke over the model, or asked it to stop: its queued audio is dropped. */
+  private dropLiveCallAudio(): void {
+    this.liveCallGroupId = null;
+    this.liveCallChunkIndex = 0;
+    this.liveCallSpeaking = false;
   }
 
   private parseVoiceTargetAgentId(rawId: string, source: string): string {
@@ -797,6 +1095,18 @@ export class VoiceSession {
 
     const chunkFormat = msg.format || "audio/wav";
 
+    if (this.liveCallSession) {
+      // The provider takes PCM16 at 16 kHz straight from the microphone; anything else (a WAV
+      // segment, say) is not a live call's audio.
+      if (!chunkFormat.toLowerCase().includes("pcm")) {
+        this.sessionLogger.warn({ format: chunkFormat }, "Ignoring non-PCM chunk on a live call");
+        return;
+      }
+      this.liveCallSession.sendAudio(msg.audio);
+      if (msg.isLast) this.liveCallSession.sendAudioEnd();
+      return;
+    }
+
     if (this.isVoiceMode) {
       await this.forwardAudioChunkToVoiceTurn(msg, chunkFormat);
       return;
@@ -1081,6 +1391,27 @@ export class VoiceSession {
       return;
     }
 
+    // A whole-utterance Stop or End is the call's own command: it is never sent to the agent.
+    const command: VoiceSpokenCommand | null = spokenCommandFor({
+      utterance: result.text,
+      stopPhrases: this.voiceSpokenPhrases?.stop ?? [],
+      endPhrases: this.voiceSpokenPhrases?.end ?? [],
+    });
+    if (command === "end") {
+      this.sessionLogger.info({ requestId: result.requestId }, "Spoken End ended the call");
+      this.emit({ type: "voice_spoken_command", payload: { command, text: result.text } });
+      await this.flushPendingAudioSegments("spoken end");
+      await this.handleSetVoiceMode(false);
+      return;
+    }
+    if (command === "stop") {
+      this.sessionLogger.info({ requestId: result.requestId }, "Spoken Stop interrupted the reply");
+      this.emit({ type: "voice_spoken_command", payload: { command, text: result.text } });
+      await this.flushPendingAudioSegments("spoken stop");
+      await this.handleAbort();
+      return;
+    }
+
     await this.host.sendSpokenInput(agentId, result.text);
     await this.flushPendingAudioSegments("transcription complete");
   }
@@ -1130,6 +1461,13 @@ export class VoiceSession {
    * Handle abort request from client
    */
   async handleAbort(): Promise<void> {
+    if (this.liveCallSession) {
+      // Barge-in on a live call: stop the model's speech and let the provider keep listening.
+      this.liveCallSession.cancelSpeech();
+      this.dropLiveCallAudio();
+      this.emit({ type: "live_voice_state", payload: { state: "interrupted" } });
+      return;
+    }
     this.sessionLogger.info(
       { phase: this.processingPhase },
       `Abort request, phase: ${this.processingPhase}`,
@@ -1358,6 +1696,8 @@ export class VoiceSession {
     this.clearBufferTimeout();
     this.pendingAudioSegments = [];
     this.audioBuffer = null;
+    this.liveCallSession?.stop();
+    this.liveCallSession = null;
     const failures: unknown[] = [];
     for (const cleanup of [
       () => this.ttsManager.cleanup(),

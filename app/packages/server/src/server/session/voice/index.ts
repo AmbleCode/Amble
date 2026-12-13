@@ -10,6 +10,7 @@ type VoiceMessage = Extract<
   {
     type:
       | "voice_audio_chunk"
+      | "live_voice_image"
       | "abort_request"
       | "audio_played"
       | "set_voice_mode"
@@ -53,6 +54,7 @@ export class VoiceSessions {
   private deny(message: VoiceMessage): boolean {
     const input =
       message.type === "voice_audio_chunk" ||
+      message.type === "live_voice_image" ||
       message.type === "dictation_stream_start" ||
       message.type === "dictation_stream_chunk" ||
       message.type === "dictation_stream_finish" ||
@@ -201,6 +203,8 @@ export class VoiceSessions {
     switch (message.type) {
       case "voice_audio_chunk":
         return voice.handleAudioChunk(message);
+      case "live_voice_image":
+        return voice.handleLiveImage(message);
       case "abort_request":
         return voice.handleAbort();
       case "audio_played":
@@ -211,6 +215,8 @@ export class VoiceSessions {
           message.agentId,
           message.requestId,
           message.voice,
+          message.live,
+          message.spoken,
         );
       case "dictation_stream_start":
         return voice.handleDictationStreamStart(message);
@@ -232,6 +238,7 @@ export class VoiceSessions {
 function needsInputAdmission(message: VoiceMessage): boolean {
   return (
     message.type === "voice_audio_chunk" ||
+    message.type === "live_voice_image" ||
     message.type === "dictation_stream_start" ||
     message.type === "dictation_stream_chunk" ||
     message.type === "dictation_stream_finish" ||
@@ -243,6 +250,9 @@ function isVoiceOutput(message: SessionOutboundMessage): boolean {
   switch (message.type) {
     case "audio_output":
     case "transcription_result":
+    case "live_voice_caption":
+    case "live_voice_state":
+    case "voice_spoken_command":
     case "voice_input_state":
     case "set_voice_mode_response":
     case "dictation_stream_ack":

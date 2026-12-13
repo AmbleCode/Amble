@@ -42,6 +42,9 @@ import {
 import { botsLiveVoiceResources } from "@/i18n/resources/bots-live-voice";
 import { DotMascot } from "./mascot";
 import { addCallTurn, type CallTurn } from "./call-turns";
+import { CallPhotoButton, CallPhotoNote } from "./call-photo";
+import { CallWakePhrase } from "./call-wake-phrase";
+import { useLiveCallOptions } from "@/features/voice/live-call/use-live-call-options";
 
 type Voice = NonNullable<ReturnType<typeof useVoiceOptional>>;
 type OrbMode = "connecting" | "listening" | "speaking" | "thinking" | "muted" | "ended";
@@ -138,6 +141,7 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
             })}
           </Text>
         ) : null}
+        {inCall && voice ? <CallPhotoNote voice={voice} /> : null}
         <CallTranscript
           turns={turns}
           name={name}
@@ -145,6 +149,7 @@ export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): vo
           open={transcriptOpen}
           onToggle={toggleTranscript}
         />
+        {dot && !inCall ? <CallWakePhrase botId={dot.id} botName={name} /> : null}
         <CallDock
           voice={voice}
           voiceChoice={voiceChoice}
@@ -446,13 +451,19 @@ function CallDock({
 }) {
   const { t } = useTranslation();
   const lastTarget = useRef<{ serverId: string; agentId: string } | null>(null);
+  const liveOptions = useLiveCallOptions(
+    voice?.activeServerId ?? lastTarget.current?.serverId ?? null,
+  );
   if (voice?.activeServerId && voice.activeAgentId)
     lastTarget.current = { serverId: voice.activeServerId, agentId: voice.activeAgentId };
   const again = useCallback(() => {
     const target = lastTarget.current;
     if (voice && target)
-      void voice.startVoice(target.serverId, target.agentId, { voice: voiceChoice.voice });
-  }, [voice, voiceChoice]);
+      void voice.startVoice(target.serverId, target.agentId, {
+        voice: voiceChoice.voice,
+        ...liveOptions,
+      });
+  }, [voice, voiceChoice, liveOptions]);
   const endCall = useCallback(() => {
     void voice?.stopVoice();
   }, [voice]);
@@ -502,6 +513,7 @@ function CallDock({
         disabled={voice.phase === "stopping"}
         onPress={endCall}
       />
+      {voice.liveProvider ? <CallPhotoButton voice={voice} compact={compact} /> : null}
       <DockButton
         label={voice.isOutputMuted ? "Sound off" : "Sound"}
         icon={voice.isOutputMuted ? VolumeX : Volume2}
@@ -514,7 +526,6 @@ function CallDock({
     </View>
   );
 }
-
 function DockButton({
   label,
   icon,

@@ -14,6 +14,7 @@ import {
   type ManagerPeerManagementResult,
 } from "@getpaseo/protocol/manager-peer-management";
 import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type { LiveCallRequest, VoiceSpokenPhrases } from "@getpaseo/protocol/live-voice";
 import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
 import type {
   AgentSkillCatalogDetail,
@@ -172,16 +173,22 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
     enabled: boolean,
     agentId?: string,
     voice?: BotLiveVoice,
+    live?: LiveCallRequest,
+    spoken?: VoiceSpokenPhrases,
   ): Promise<SetVoiceModePayload> {
     const requestId = this.createRequestId();
     // Only a host that advertises the feature is sent the field; any other speaks its own voice.
     const sendVoice =
       voice !== undefined && this.lastServerInfoMessage?.features?.botLiveVoice === true;
+    // A host without live voice is never asked for a live call: the app keeps the classic one.
+    const sendLive = live !== undefined && this.lastServerInfoMessage?.features?.liveVoice === true;
     const message = SessionInboundMessageSchema.parse({
       type: "set_voice_mode",
       enabled,
       ...(agentId ? { agentId } : {}),
       ...(sendVoice ? { voice } : {}),
+      ...(sendLive ? { live } : {}),
+      ...(sendLive && spoken ? { spoken } : {}),
       requestId,
     });
     const response = await this.sendRequest({

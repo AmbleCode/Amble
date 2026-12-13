@@ -2,6 +2,13 @@
 import { Buffer } from "buffer";
 import type { AgentStreamEventPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotLiveVoice } from "@getpaseo/protocol/bot-live-voice";
+import type {
+  LiveCallCaption,
+  LiveCallProviderId,
+  LiveCallRequest,
+  VoiceSpokenPhrases,
+} from "@getpaseo/protocol/live-voice";
+import type { VoiceSpokenCommand } from "@getpaseo/protocol/voice-spoken-commands";
 import {
   managedVoiceAllowed,
   managedVoiceDaily,
@@ -50,6 +57,10 @@ export type VoiceRuntimeBotVoiceStatus = "none" | "applied" | "default";
 
 export interface VoiceRuntimeStartOptions {
   voice?: BotLiveVoice;
+  /** Ask for a speech-to-speech call at this provider instead of the classic voice mode. */
+  live?: LiveCallRequest;
+  /** The user's spoken Stop and End lists, so the computer can carry one out itself. */
+  spoken?: VoiceSpokenPhrases;
 }
 
 export interface VoiceRuntimeSnapshot {
@@ -65,6 +76,10 @@ export interface VoiceRuntimeSnapshot {
   activeServerId: string | null;
   activeAgentId: string | null;
   botVoiceStatus: VoiceRuntimeBotVoiceStatus;
+  /** The provider this call runs at, or null for the classic transcribe-ask-speak call. */
+  liveProvider: LiveCallProviderId | null;
+  /** The provider took no photo this call; the next one clears it. */
+  livePhotoIgnored: boolean;
 }
 
 export interface VoiceRuntimeTelemetrySnapshot {
@@ -79,8 +94,12 @@ export interface VoiceSessionAdapter {
     enabled: boolean,
     agentId?: string,
     voice?: BotLiveVoice,
+    live?: LiveCallRequest,
+    spoken?: VoiceSpokenPhrases,
   ): Promise<{ voiceApplied?: boolean } | void>;
   sendVoiceAudioChunk(audioData: string, mimeType: string): Promise<void>;
+  /** Show a still photo to a live call; absent on a host that never asked for one. */
+  sendLiveImage?(image: string, mimeType: string): Promise<void>;
   audioPlayed(chunkId: string): Promise<void>;
   abortRequest(): Promise<void>;
   setAssistantAudioPlaying(isPlaying: boolean): void;
@@ -160,6 +179,8 @@ const INITIAL_SNAPSHOT: VoiceRuntimeSnapshot = {
   activeServerId: null,
   activeAgentId: null,
   botVoiceStatus: "none",
+  liveProvider: null,
+  livePhotoIgnored: false,
 };
 
 const INITIAL_TELEMETRY: VoiceRuntimeTelemetrySnapshot = {
@@ -182,7 +203,9 @@ function snapshotsEqual(left: VoiceRuntimeSnapshot, right: VoiceRuntimeSnapshot)
     left.assistantCaption === right.assistantCaption &&
     left.activeServerId === right.activeServerId &&
     left.activeAgentId === right.activeAgentId &&
-    left.botVoiceStatus === right.botVoiceStatus
+    left.botVoiceStatus === right.botVoiceStatus &&
+    left.liveProvider === right.liveProvider &&
+    left.livePhotoIgnored === right.livePhotoIgnored
   );
 }
 
@@ -214,6 +237,17 @@ export interface VoiceRuntime {
   destroy(): Promise<void>;
   toggleMute(): void;
   toggleOutputMute(): void;
+  /** Show a still photo to the live call in progress. */
+  sendLiveImage(image: string, mimeType: string): Promise<void>;
+  /** A live call's transcript of the user or the model. */
+  onLiveCaption(serverId: string, caption: LiveCallCaption): void;
+  /** Where the live call is: the model speaks, the user interrupted, the call ended. */
+  onLiveState(
+    serverId: string,
+    state: "listening" | "speaking" | "interrupted" | "ended" | "photo_ignored",
+  ): void;
+  /** The computer consumed a spoken Stop or End instead of sending the words. */
+  onSpokenCommand(serverId: string, command: VoiceSpokenCommand): void;
   isVoiceModeForAgent(serverId: string, agentId: string): boolean;
   shouldPlayVoiceAudio(serverId: string): boolean;
   onAssistantAudioStarted(serverId: string): void;
@@ -228,11 +262,24 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
   const instanceId = nextVoiceRuntimeInstanceId++;
   // The bot voice asked for this call; kept so a reconnect asks the computer for it again.
   let requestedBotVoice: BotLiveVoice | null = null;
+  // The live call asked for, and the spoken lists, kept for the same reconnect.
+  let requestedLive: LiveCallRequest | null = null;
+  let requestedSpoken: VoiceSpokenPhrases | null = null;
   // A host asked for no bot voice sees the same call it always did.
-  const enableVoiceMode = (adapter: VoiceSessionAdapter, agentId: string) =>
-    requestedBotVoice
+  const enableVoiceMode = (adapter: VoiceSessionAdapter, agentId: string) => {
+    if (requestedLive || requestedSpoken) {
+      return adapter.setVoiceMode(
+        true,
+        agentId,
+        requestedBotVoice ?? undefined,
+        requestedLive ?? undefined,
+        requestedSpoken ?? undefined,
+      );
+    }
+    return requestedBotVoice
       ? adapter.setVoiceMode(true, agentId, requestedBotVoice)
       : adapter.setVoiceMode(true, agentId);
+  };
   const listeners = new Set<() => void>();
   const telemetryListeners = new Set<() => void>();
   const sessions = new Map<string, RuntimeSessionState>();
@@ -551,6 +598,13 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     cue.timeout = setTimeout(playNext, THINKING_TONE_MIN_SILENCE_MS);
   }
 
+  // The call this client asked for, kept so a reconnect asks the computer for it again.
+  function captureRequestedCall(options: VoiceRuntimeStartOptions | undefined): void {
+    requestedBotVoice = options?.voice ?? null;
+    requestedLive = options?.live ?? null;
+    requestedSpoken = options?.spoken ?? null;
+  }
+
   const uploader: ContinuousVoiceUploader = {
     reset() {},
     pushPcmChunk(chunk) {
@@ -578,6 +632,8 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
     state.serverSpeechDetected = false;
     state.lastDisplayVolumePublishMs = 0;
     requestedBotVoice = null;
+    requestedLive = null;
+    requestedSpoken = null;
     uploader.reset();
     resetCaptureTelemetry();
     patchSnapshot({ ...INITIAL_SNAPSHOT });
@@ -849,7 +905,7 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
         });
 
         await deps.engine.initialize();
-        requestedBotVoice = options?.voice ?? null;
+        captureRequestedCall(options);
         const ack = await enableVoiceMode(session.adapter, agentId);
         enabledCurrentVoiceMode = true;
         if (requestedBotVoice && state.generation === generation) {
@@ -874,6 +930,8 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
           phase: "listening",
           callStartedAt: Date.now(),
           isMuted: deps.engine.isMuted(),
+          liveProvider: requestedLive?.provider ?? null,
+          livePhotoIgnored: false,
         }));
       } catch (error) {
         if (enabledCurrentVoiceMode) {
@@ -924,6 +982,78 @@ export function createVoiceRuntime(deps: VoiceRuntimeDeps): VoiceRuntime {
       listeners.clear();
       telemetryListeners.clear();
       sessions.clear();
+    },
+
+    async sendLiveImage(image, mimeType) {
+      const activeSession = getActiveSession();
+      if (!activeSession || !state.snapshot.liveProvider) {
+        throw new Error("A photo can only be shown to a live call.");
+      }
+      if (!activeSession.adapter.sendLiveImage) {
+        throw new Error("This computer cannot show a call a photo.");
+      }
+      await activeSession.adapter.sendLiveImage(image, mimeType);
+      patchSnapshot((prev) => ({ ...prev, livePhotoIgnored: false }));
+    },
+
+    onLiveCaption(serverId, caption) {
+      if (serverId !== state.snapshot.activeServerId || !state.snapshot.isVoiceMode) return;
+      if (caption.role === "you") {
+        if (!caption.text.trim()) return;
+        patchSnapshot((prev) => ({
+          ...prev,
+          userCaption: caption.text.slice(-4000),
+          assistantCaption: "",
+        }));
+        return;
+      }
+      // The model's transcript arrives as deltas in the order it speaks them.
+      patchSnapshot((prev) => ({
+        ...prev,
+        assistantCaption: `${prev.assistantCaption}${caption.text}`.slice(-4000),
+      }));
+    },
+
+    onLiveState(serverId, liveState) {
+      if (serverId !== state.snapshot.activeServerId) return;
+      switch (liveState) {
+        case "speaking":
+          if (state.snapshot.isVoiceMode) {
+            patchSnapshot((prev) => ({ ...prev, phase: "playing" }));
+          }
+          return;
+        case "listening":
+          if (state.snapshot.isVoiceMode && state.snapshot.phase !== "playing") {
+            patchSnapshot((prev) => ({ ...prev, phase: "listening" }));
+          }
+          return;
+        case "interrupted":
+          resetPlaybackState();
+          deps.engine.stop();
+          deps.engine.clearQueue();
+          patchSnapshot((prev) => ({ ...prev, phase: "listening" }));
+          return;
+        case "photo_ignored":
+          patchSnapshot((prev) => ({ ...prev, livePhotoIgnored: true }));
+          return;
+        case "ended":
+          void performLocalStop();
+          return;
+      }
+    },
+
+    onSpokenCommand(serverId, command) {
+      if (serverId !== state.snapshot.activeServerId) return;
+      if (command === "end") {
+        void performLocalStop();
+        return;
+      }
+      resetPlaybackState();
+      deps.engine.stop();
+      deps.engine.clearQueue();
+      if (state.snapshot.isVoiceMode) {
+        patchSnapshot((prev) => ({ ...prev, phase: "listening" }));
+      }
     },
 
     toggleMute() {

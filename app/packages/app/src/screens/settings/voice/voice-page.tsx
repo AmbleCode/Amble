@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -20,6 +20,9 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { SpeechProviderSheet } from "./speech-provider-sheet";
 import { useLocalSpeechModels } from "./use-local-speech-models";
+import { useSpeechSettings } from "./use-speech-settings";
+import { useWakeSettings } from "./use-wake-settings";
+import { LIVE_CALL_PROVIDER_LABELS, type LiveCallProviderId } from "@getpaseo/protocol/live-voice";
 import {
   getSpeechSite,
   summarizeSpeechSite,
@@ -29,6 +32,7 @@ import {
 
 type SavePatch = (patch: SpeechSettingsPatch) => Promise<unknown>;
 const EMPTY_ENV_OVERRIDES: Record<string, string> = {};
+const LIVE_PROVIDERS: LiveCallProviderId[] = ["gemini", "qwen", "grok"];
 
 // The sheet mounts fresh for every open (docs/forms.md); `openCount` keys each mount.
 interface OpenSheet {
@@ -49,6 +53,8 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
   const { config, patchConfig } = useDaemonConfig(serverId);
   const localModels = useLocalSpeechModels(serverId);
   const { refresh: refreshModels } = localModels;
+  const speechSettings = useSpeechSettings(serverId, supported);
+  const wake = useWakeSettings();
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
 
   // Selecting a model changes which models are in use, so the catalog is re-read after a save.
@@ -73,6 +79,10 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
   );
   const setVoiceModeEnabled = useCallback(
     (enabled: boolean) => saveSwitch({ voiceMode: { enabled } }),
+    [saveSwitch],
+  );
+  const setLiveVoiceEnabled = useCallback(
+    (enabled: boolean) => saveSwitch({ liveVoice: { enabled } }),
     [saveSwitch],
   );
   const openSheet = useCallback((siteId: SpeechSiteId) => {
@@ -152,6 +162,55 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
           />
           {siteRow("voiceMode.stt", t("settings.voice.sites.voiceModeStt"))}
           {siteRow("voiceMode.tts", t("settings.voice.sites.voiceModeTts"))}
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection
+        title={t("Live voice calls")}
+        info={t("settings.voice.liveVoice.info")}
+        testID="voice-live-voice"
+      >
+        <SettingsCard>
+          <FeatureSwitchRow
+            label={t("settings.voice.liveVoice.enabled")}
+            hint={t("settings.voice.liveVoice.enabledHint")}
+            envVar={envOverrides["features.liveVoice.enabled"]}
+            value={speechSettings.settings?.features.liveVoice?.enabled === true}
+            onChange={setLiveVoiceEnabled}
+          />
+          {LIVE_PROVIDERS.map((provider) => {
+            const entry = speechSettings.settings?.features.liveVoice?.providers?.[provider];
+            return (
+              <SettingsRow
+                key={provider}
+                label={LIVE_CALL_PROVIDER_LABELS[provider]}
+                hint={
+                  entry?.hasApiKey
+                    ? t("settings.voice.liveVoice.keySaved")
+                    : t("settings.voice.liveVoice.addKey")
+                }
+                testID={`voice-live-${provider}`}
+              >
+                <Text>{entry?.hasApiKey ? t("Ready") : t("No key")}</Text>
+              </SettingsRow>
+            );
+          })}
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("Wake phrases")} testID="voice-wake-phrases">
+        <SettingsCard>
+          <FeatureSwitchRow
+            label={t("Listen for a wake phrase")}
+            hint={t("settings.voice.wake.hint")}
+            envVar={undefined}
+            value={wake.settings.enabled}
+            onChange={wake.setEnabled}
+          />
+          <SettingsRow
+            label={t("Phrases")}
+            hint={t("Add a phrase for a Bot from its call screen.")}
+          >
+            <Text>{wake.settings.bindings.length}</Text>
+          </SettingsRow>
         </SettingsCard>
       </SettingsSection>
       {sheet && sheetSite && sheetSite.provider !== "unknown" ? (

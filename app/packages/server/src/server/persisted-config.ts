@@ -36,6 +36,7 @@ import { AgentProfileSchema, AgentSkillSelectionSchema } from "@getpaseo/protoco
 import { DirectoryPluginSourceSchema, PluginIdSchema } from "@getpaseo/protocol/plugin-config";
 import { TerminalProfileSchema } from "@getpaseo/protocol/terminal-profile";
 import { PaseoServicePortAllocationSchema } from "@getpaseo/protocol/paseo-config-schema";
+import { FeatureLiveVoiceSchema as LiveVoiceConfigSchema } from "../features/voice/live-call/config.js";
 
 import { withFailClosedExtensions } from "./daemon-config-extensions.js";
 
@@ -204,6 +205,10 @@ const FeatureVoiceModeSchema = z
     tts: SpeechTtsConfigSchema.optional(),
   })
   .strict();
+
+// Live speech-to-speech calls: off unless a provider is turned on and given a key. The key
+// stays in this computer's config and never reaches the app.
+const FeatureLiveVoiceSchema = LiveVoiceConfigSchema;
 
 const FeatureWebUiSchema = z
   .object({
@@ -628,6 +633,7 @@ export const PersistedConfigSchema = z
       .object({
         dictation: FeatureDictationSchema.optional(),
         voiceMode: FeatureVoiceModeSchema.optional(),
+        liveVoice: FeatureLiveVoiceSchema.optional(),
         webUi: FeatureWebUiSchema.optional(),
         peerCoordination: z.boolean().optional(),
         remoteAccess: z

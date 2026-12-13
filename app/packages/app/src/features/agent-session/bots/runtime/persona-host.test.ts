@@ -157,6 +157,8 @@ test("a call on another agent or computer cannot animate this persona", () => {
     userCaption: "",
     assistantCaption: "",
     botVoiceStatus: "none",
+    liveProvider: null,
+    livePhotoIgnored: false,
   };
   const ports = createBotsPersonaPorts(() => voice);
   expect(ports.read("dot", target)[0].callActive).toBe(false);

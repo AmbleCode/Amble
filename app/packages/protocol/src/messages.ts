@@ -7,6 +7,12 @@ import {
   ConnectedBuildWatchEventSchema,
 } from "./connected-build.js";
 import { WorkspaceNotificationMutesSchema } from "./workspace-notifications.js";
+import {
+  LiveCallCaptionSchema,
+  LiveCallRequestSchema,
+  VoiceSpokenCommandSchema,
+  VoiceSpokenPhrasesSchema,
+} from "./live-voice.js";
 import { PushAppBadgeSchema } from "./app-badge.js";
 import {
   SidebarSyncExchangeRequestSchema,
@@ -2344,6 +2350,14 @@ export const VoiceAudioChunkMessageSchema = z.object({
   isLast: z.boolean(),
 });
 
+// A still photo the user showed a live call. Additive: a computer without live voice refuses
+// it, and the app only sends one while its own live call is running.
+export const LiveVoiceImageMessageSchema = z.object({
+  type: z.literal("live_voice_image"),
+  image: z.string(), // base64 encoded
+  mimeType: z.string(),
+});
+
 export const AbortRequestMessageSchema = z.object({ type: z.literal("abort_request") });
 
 export const AudioPlayedMessageSchema = z.object({
@@ -2529,6 +2543,10 @@ export const SetVoiceModeMessageSchema = z.object({
   agentId: z.string().optional(),
   requestId: z.string().optional(),
   voice: BotLiveVoiceSchema.optional(),
+  // A speech-to-speech call; absent keeps today's transcribe-ask-speak call.
+  live: LiveCallRequestSchema.optional(),
+  // The user's spoken Stop and End lists, consumed by the computer before a turn is sent.
+  spoken: VoiceSpokenPhrasesSchema.optional(),
 });
 
 // COMPAT(githubAttachmentKinds): legacy wire attachment retained when
@@ -5526,6 +5544,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   HubExecutionControlRequestSchema,
   BrowserAutomationExecuteResponseSchema,
   VoiceAudioChunkMessageSchema,
+  LiveVoiceImageMessageSchema,
   AbortRequestMessageSchema,
   AudioPlayedMessageSchema,
   FetchAgentsRequestMessageSchema,
@@ -5975,6 +5994,31 @@ export const TranscriptionResultMessageSchema = z.object({
     byteLength: z.number().optional(),
     format: z.string().optional(),
     debugRecordingPath: z.string().optional(),
+  }),
+});
+
+// A live call's transcript, one side at a time: the provider's own transcription of the user,
+// and the words the model spoke. Additive; only a live call emits one.
+export const LiveVoiceCaptionMessageSchema = z.object({
+  type: z.literal("live_voice_caption"),
+  payload: LiveCallCaptionSchema,
+});
+
+// A spoken Stop or End a call carried out instead of sending the words to the agent.
+export const VoiceSpokenCommandMessageSchema = z.object({
+  type: z.literal("voice_spoken_command"),
+  payload: z.object({
+    command: VoiceSpokenCommandSchema,
+    text: z.string(),
+  }),
+});
+
+// Where a live call is: the provider heard the user (stop the audio now), the model is
+// speaking, the call ended, or a photo could not be shown to this provider.
+export const LiveVoiceStateMessageSchema = z.object({
+  type: z.literal("live_voice_state"),
+  payload: z.object({
+    state: z.enum(["listening", "speaking", "interrupted", "ended", "photo_ignored"]),
   }),
 });
 
@@ -6752,6 +6796,8 @@ export const ServerInfoStatusPayloadSchema = z
         chatArtifacts: z.boolean().optional(),
         // Amble: a live bot call speaks with the voice named in `set_voice_mode.voice`.
         botLiveVoice: z.boolean().optional(),
+        // Amble: speech-to-speech calls at a provider (`set_voice_mode.live`).
+        liveVoice: z.boolean().optional(),
         // COMPAT(relayConfig): added in v0.2.6, remove gate after 2027-01-31.
         relayConfig: z.boolean().optional(),
         // COMPAT(pushTokenRevocation): added in v0.3.2, remove gate after 2027-02-10.
@@ -11232,6 +11278,9 @@ type SessionOutboundMessageOptions = [
   typeof AssistantChunkMessageSchema,
   typeof AudioOutputMessageSchema,
   typeof TranscriptionResultMessageSchema,
+  typeof LiveVoiceCaptionMessageSchema,
+  typeof VoiceSpokenCommandMessageSchema,
+  typeof LiveVoiceStateMessageSchema,
   typeof VoiceInputStateMessageSchema,
   typeof DictationStreamAckMessageSchema,
   typeof DictationStreamFinishAcceptedMessageSchema,
@@ -11879,6 +11928,9 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AssistantChunkMessageSchema,
   AudioOutputMessageSchema,
   TranscriptionResultMessageSchema,
+  LiveVoiceCaptionMessageSchema,
+  VoiceSpokenCommandMessageSchema,
+  LiveVoiceStateMessageSchema,
   VoiceInputStateMessageSchema,
   DictationStreamAckMessageSchema,
   DictationStreamFinishAcceptedMessageSchema,
@@ -12278,6 +12330,10 @@ export type ActivityLogMessage = z.infer<typeof ActivityLogMessageSchema>;
 export type AssistantChunkMessage = z.infer<typeof AssistantChunkMessageSchema>;
 export type AudioOutputMessage = z.infer<typeof AudioOutputMessageSchema>;
 export type TranscriptionResultMessage = z.infer<typeof TranscriptionResultMessageSchema>;
+export type LiveVoiceCaptionMessage = z.infer<typeof LiveVoiceCaptionMessageSchema>;
+export type VoiceSpokenCommandMessage = z.infer<typeof VoiceSpokenCommandMessageSchema>;
+export type LiveVoiceStateMessage = z.infer<typeof LiveVoiceStateMessageSchema>;
+export type LiveVoiceImageMessage = z.infer<typeof LiveVoiceImageMessageSchema>;
 export type StatusMessage = z.infer<typeof StatusMessageSchema>;
 export type ServerCapabilityState = z.infer<typeof ServerCapabilityStateSchema>;
 export type ServerVoiceCapabilities = z.infer<typeof ServerVoiceCapabilitiesSchema>;

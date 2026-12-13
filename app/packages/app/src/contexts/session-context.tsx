@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { observeCommittedVoiceCaptions } from "@/voice/committed-captions";
+import type { CompiledWakePhrase } from "@/features/voice/wake/wake-phrases";
+import { useWakeListening } from "@/features/voice/wake/use-wake-listening";
 import { PendingInputDraftLifetime } from "@/features/navigation/pending-input";
 import { useRef, ReactNode, useCallback, useEffect } from "react";
 import { Buffer } from "buffer";
@@ -228,11 +230,11 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
   useEffect(() => {
     const unregister = voiceRuntime?.registerSession({
       serverId,
-      setVoiceMode: async (enabled, agentId, voice) => {
+      setVoiceMode: async (enabled, agentId, voice, live, spoken) => {
         if (!client) {
           throw new Error(t("common.errors.daemonUnavailable"));
         }
-        const ack = await client.setVoiceMode(enabled, agentId, voice);
+        const ack = await client.setVoiceMode(enabled, agentId, voice, live, spoken);
         return { voiceApplied: ack.voiceApplied };
       },
       sendVoiceAudioChunk: async (audioData, mimeType) => {
@@ -240,6 +242,12 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
           throw new Error(t("common.errors.daemonUnavailable"));
         }
         await client.sendVoiceAudioChunk(audioData, mimeType);
+      },
+      sendLiveImage: async (image, mimeType) => {
+        if (!client) {
+          throw new Error(t("common.errors.daemonUnavailable"));
+        }
+        await client.sendLiveVoiceImage(image, mimeType);
       },
       audioPlayed: async (chunkId) => {
         if (!client) {
@@ -263,6 +271,19 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
   useEffect(() => {
     voiceRuntime?.updateSessionConnection(serverId, isConnected);
   }, [isConnected, serverId, voiceRuntime]);
+
+  // Wake phrases: the phone listens only while this host is open and idle, and a match
+  // starts the call its phrase names. Off until the user turns listening on.
+  const startWakeCall = useCallback(
+    (binding: CompiledWakePhrase) => {
+      if (!voiceRuntime) return;
+      void voiceRuntime.startVoice(serverId, binding.botId).catch((error: unknown) => {
+        console.warn("[Session] Wake phrase could not start a call", { serverId, error });
+      });
+    },
+    [serverId, voiceRuntime],
+  );
+  useWakeListening({ client, serverId, voiceRuntime, isConnected, onWake: startWakeCall });
 
   // If the client drops mid-initialization, clear pending flags
   useEffect(() => {
@@ -593,6 +614,21 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
       voiceRuntime?.onServerSpeechStateChanged(serverId, message.payload.isSpeaking);
     });
 
+    const unsubLiveCaption = client.on("live_voice_caption", (message) => {
+      if (message.type !== "live_voice_caption") return;
+      voiceRuntime?.onLiveCaption(serverId, message.payload);
+    });
+
+    const unsubLiveState = client.on("live_voice_state", (message) => {
+      if (message.type !== "live_voice_state") return;
+      voiceRuntime?.onLiveState(serverId, message.payload.state);
+    });
+
+    const unsubSpokenCommand = client.on("voice_spoken_command", (message) => {
+      if (message.type !== "voice_spoken_command") return;
+      voiceRuntime?.onSpokenCommand(serverId, message.payload.command);
+    });
+
     const unsubTerminalAttention = onFeed("terminal_attention_required", (message) => {
       if (message.type !== "terminal_attention_required") {
         return;
@@ -623,6 +659,9 @@ function SessionProviderInternal({ children, serverId, client }: SessionProvider
       unsubActivity();
       unsubTranscription();
       unsubVoiceInputState();
+      unsubLiveCaption();
+      unsubLiveState();
+      unsubSpokenCommand();
       unsubTerminalAttention();
     };
   }, [
