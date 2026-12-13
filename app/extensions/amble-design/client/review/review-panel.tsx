@@ -204,27 +204,29 @@ function Verdict({
     changes: theme.colors.statusWarning,
     rejected: theme.colors.statusDanger,
   }[review.state];
+  const verdictLabel = t(`review.state.${review.state}`);
+  const badge = useMemo(
+    () => (
+      <Text
+        style={[
+          styles.caption,
+          {
+            color: stateColor,
+            backgroundColor: theme.colors.surface2,
+            borderRadius: SPACE.sm,
+            paddingHorizontal: SPACE.sm,
+            paddingVertical: SPACE.xs,
+            fontWeight: "600",
+          },
+        ]}
+      >
+        {verdictLabel}
+      </Text>
+    ),
+    [stateColor, styles.caption, theme.colors.surface2, verdictLabel],
+  );
   return (
-    <PanelSection
-      title={t("review.version", { revision: review.revision })}
-      actions={
-        <Text
-          style={[
-            styles.caption,
-            {
-              color: stateColor,
-              backgroundColor: theme.colors.surface2,
-              borderRadius: SPACE.sm,
-              paddingHorizontal: SPACE.sm,
-              paddingVertical: SPACE.xs,
-              fontWeight: "600",
-            },
-          ]}
-        >
-          {t(`review.state.${review.state}`)}
-        </Text>
-      }
-    >
+    <PanelSection title={t("review.version", { revision: review.revision })} actions={badge}>
       <Text style={styles.caption}>
         {approved
           ? t("review.approvedKept", { revision: approved.revision })
@@ -264,10 +266,8 @@ function Verdict({
           asking={asking}
           disabled={locked}
           onCancel={() => setAsking(null)}
-          onSubmit={(reason) => {
-            void onDecide(asking, reason).then((saved) => {
-              if (saved) setAsking(null);
-            });
+          onSubmit={async (reason) => {
+            if (await onDecide(asking, reason)) setAsking(null);
           }}
         />
       ) : null}
