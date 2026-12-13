@@ -74,7 +74,7 @@ test.describe("Sidebar footer in a compact overlay narrower than the footer", ()
     });
     await expectFooterNeverClipped(page);
     await openFooterOverflow(page);
-    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Help and support"]);
+    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Archived", "Help and support"]);
     await expectFooterMenusInsideViewport(page);
   });
 });
@@ -98,7 +98,13 @@ test.describe("Sidebar footer on a short, narrow phone", () => {
       controlSize: TOUCH_CONTROL,
     });
     await openFooterOverflow(page);
-    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Help and support", "Settings"]);
+    await expectFooterOverflowActions(page, [
+      "Usage",
+      "Hosts",
+      "Archived",
+      "Help and support",
+      "Settings",
+    ]);
     await expectFooterMenusInsideViewport(page);
     await chooseFooterOverflowAction(page, "Hosts");
     await expectFooterMenusInsideViewport(page);

@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Archive,
   ChevronUp,
   CircleGauge,
   CircleHelp,
@@ -33,12 +34,14 @@ import { SidebarFooterMenuTrigger } from "./sidebar-footer-menu-trigger";
 import { SidebarHelpMenuItems } from "./sidebar-help-menu";
 
 const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const ThemedArchive = withUnistyles(Archive);
 const ThemedFolderPlus = withUnistyles(FolderPlus);
 const ThemedCircleGauge = withUnistyles(CircleGauge);
 const ThemedServer = withUnistyles(Server);
 const ThemedCircleHelp = withUnistyles(CircleHelp);
 const ThemedSettings = withUnistyles(Settings);
 const ThemedPlus = withUnistyles(Plus);
+const archivedLeading = <ThemedArchive size={ICON_SIZE.sm} uniProps={mutedIconMapping} />;
 const addProjectLeading = <ThemedFolderPlus size={ICON_SIZE.sm} uniProps={mutedIconMapping} />;
 const usageLeading = <ThemedCircleGauge size={ICON_SIZE.sm} uniProps={mutedIconMapping} />;
 const hostsLeading = <ThemedServer size={ICON_SIZE.sm} uniProps={mutedIconMapping} />;
@@ -57,6 +60,7 @@ export interface SidebarFooterOverflowMenuProps {
   onSettings: () => void;
   onAddHost: () => void;
   onOpenHostSettings: (serverId: string) => void;
+  onArchived: () => void;
 }
 
 /**
@@ -71,6 +75,7 @@ export function SidebarFooterOverflowMenu({
   onSettings,
   onAddHost,
   onOpenHostSettings,
+  onArchived,
 }: SidebarFooterOverflowMenuProps): ReactElement {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -79,6 +84,7 @@ export function SidebarFooterOverflowMenu({
   const isCompact = useIsCompactFormFactor();
   const newAgentKeys = useShortcutKeys("new-agent");
   const settingsKeys = useShortcutKeys("toggle-settings");
+  const archivedKeys = useShortcutKeys("show-archived");
   const helpLabel = t("sidebar.help.trigger");
   const addProjectTrailing = useMemo(
     () => (newAgentKeys ? <Shortcut chord={newAgentKeys} /> : null),
@@ -87,6 +93,11 @@ export function SidebarFooterOverflowMenu({
   const settingsTrailing = useMemo(
     () => (settingsKeys ? <Shortcut chord={settingsKeys} /> : null),
     [settingsKeys],
+  );
+
+  const archivedTrailing = useMemo(
+    () => (archivedKeys ? <Shortcut chord={archivedKeys} /> : null),
+    [archivedKeys],
   );
 
   const pages = useMemo((): MenuPageDefinition[] => {
@@ -139,6 +150,18 @@ export function SidebarFooterOverflowMenu({
           >
             {labels.hosts}
           </DropdownMenuSubTrigger>
+        );
+      case "archived":
+        return (
+          <DropdownMenuItem
+            key={action}
+            testID="sidebar-archived"
+            leading={archivedLeading}
+            trailing={archivedTrailing}
+            onSelect={onArchived}
+          >
+            {t("sidebar.archived.title")}
+          </DropdownMenuItem>
         );
       case "help":
         return (

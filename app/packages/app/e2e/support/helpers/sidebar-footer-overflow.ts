@@ -7,6 +7,7 @@ const FOOTER_LINE_TEST_IDS = [
   "sidebar-settings",
   "sidebar-add-project",
   "sidebar-more",
+  "sidebar-archived",
   "sidebar-usage-icon",
   "sidebar-help",
   "sidebar-footer-overflow",

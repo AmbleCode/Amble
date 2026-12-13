@@ -243,9 +243,19 @@ export function appendUniquePreviousSession(
   return existing;
 }
 
+export interface AgentRecordChange {
+  /** Null when the record is new. */
+  previous: StoredAgentRecord | null;
+  /** Null when the record was removed. */
+  next: StoredAgentRecord | null;
+}
+
+export type AgentRecordChangeListener = (change: AgentRecordChange) => void;
+
 export class AgentStorage {
   readonly multitaskAssignments: TeamAssignmentStore;
   private cache: Map<string, StoredAgentRecord> = new Map();
+  private readonly recordChangeListeners = new Set<AgentRecordChangeListener>();
   private pathById: Map<string, string> = new Map();
   private pathsById: Map<string, Set<string>> = new Map();
   private pendingWrites: Map<string, Promise<void>> = new Map();
@@ -270,6 +280,29 @@ export class AgentStorage {
 
   async initialize(): Promise<void> {
     await this.load();
+  }
+
+  /**
+   * Called after a record is stored or removed, once the cache holds the change. Runs on every
+   * write, including each snapshot of a streaming agent, so a listener must stay cheap. A
+   * listener that throws is logged and does not fail the write.
+   */
+  onRecordChange(listener: AgentRecordChangeListener): () => void {
+    this.recordChangeListeners.add(listener);
+    return () => {
+      this.recordChangeListeners.delete(listener);
+    };
+  }
+
+  private emitRecordChange(change: AgentRecordChange): void {
+    for (const listener of Array.from(this.recordChangeListeners)) {
+      try {
+        listener(change);
+      } catch (error) {
+        const agentId = change.next?.id ?? change.previous?.id;
+        this.logger.error({ err: error, agentId }, "Agent record change listener failed");
+      }
+    }
   }
 
   async listAll(): Promise<StoredAgentRecord[]> {
@@ -483,9 +516,11 @@ export class AgentStorage {
       this.removeIndexedPath(agentId, previousPath);
     }
 
+    const previousRecord = this.cache.get(agentId) ?? null;
     this.cache.set(agentId, record);
     this.indexOwner(record);
     this.pathById.set(agentId, nextPath);
+    this.emitRecordChange({ previous: previousRecord, next: record });
   }
 
   beginDelete(agentId: string): void {
@@ -526,10 +561,12 @@ export class AgentStorage {
       this.idsByWorkspace.get(workspaceId)?.delete(agentId);
       this.refreshPromptTime(workspaceId);
     }
+    const removed = this.cache.get(agentId) ?? null;
     this.cache.delete(agentId);
     this.removeOwnerIndex(agentId);
     this.pathById.delete(agentId);
     this.pathsById.delete(agentId);
+    if (removed) this.emitRecordChange({ previous: removed, next: null });
   }
 
   async applySnapshot(agent: ManagedAgent, options?: AgentSnapshotOptions): Promise<void> {

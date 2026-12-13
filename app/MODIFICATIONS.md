@@ -331,6 +331,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/app/settings/hosts/[serverId]/index.tsx`
 - `packages/app/src/app/welcome.tsx`
 - `packages/app/src/appearance/provider.tsx`
+- `packages/app/src/archived-workspaces/index.ts`
 - `packages/app/src/assistant-file-links/index.ts`
 - `packages/app/src/assistant-file-links/link-press-context.ts`
 - `packages/app/src/assistant-file-links/link.tsx`
@@ -361,7 +362,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/client-slash-commands/index.ts`
 - `packages/app/src/command-center/agent-control-contributions.ts`
 - `packages/app/src/command-center/command-center.tsx`
+- `packages/app/src/command-center/results.ts`
 - `packages/app/src/command-center/root-registration.tsx`
+- `packages/app/src/command-center/sections.test.ts`
+- `packages/app/src/command-center/sections.ts`
+- `packages/app/src/command-center/tabs.test.ts`
+- `packages/app/src/command-center/tabs.ts`
 - `packages/app/src/command-center/workspace-file-search.ts`
 - `packages/app/src/components/adaptive-modal-sheet-layout.test.ts`
 - `packages/app/src/components/adaptive-modal-sheet.tsx`
@@ -464,6 +470,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
 - `packages/app/src/components/settings/panel-visibility.tsx`
+- `packages/app/src/components/sidebar-footer-layout.test.ts`
 - `packages/app/src/components/sidebar-footer-layout.ts`
 - `packages/app/src/components/sidebar-workspace-list.tsx`
 - `packages/app/src/components/sidebar/display-preferences/menu.tsx`
@@ -1012,6 +1019,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/draft-store/persistence.test.ts`
 - `packages/app/src/stores/draft-store/persistence.ts`
 - `packages/app/src/stores/draft-store/state.ts`
+- `packages/app/src/stores/keyboard-shortcuts-store.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/index.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/navigation.ts`
 - `packages/app/src/stores/session-store.ts`
@@ -1510,6 +1518,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/speech/rpc-schemas.ts`
 - `packages/protocol/src/ssh-transport.test.ts`
 - `packages/protocol/src/ssh-transport.ts`
+- `packages/protocol/src/sync/resources.ts`
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
 - `packages/protocol/src/tool-name-normalization.ts`
@@ -1553,6 +1562,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/mcp/mcp-servers/registry.ts`
 - `packages/server/src/server/agent-attention-policy.test.ts`
 - `packages/server/src/server/agent-attention-policy.ts`
+- `packages/server/src/server/agent-history-search.ts`
 - `packages/server/src/server/agent/activity-curator.test.ts`
 - `packages/server/src/server/agent/activity-curator.ts`
 - `packages/server/src/server/agent/agent-configuration-validator.ts`
@@ -1927,9 +1937,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session.ts`
 - `packages/server/src/server/session.voice-mcp-config.test.ts`
 - `packages/server/src/server/session.workspace-git-watch.test.ts`
+- `packages/server/src/server/session.workspace-resolution-invariants.test.ts`
 - `packages/server/src/server/session.workspaces.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.test.ts`
 - `packages/server/src/server/session/agent-config/agent-config-session.ts`
+- `packages/server/src/server/session/agent-updates/agent-updates-service.test.ts`
+- `packages/server/src/server/session/agent-updates/agent-updates-service.ts`
 - `packages/server/src/server/session/checkout/checkout-session.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.test.ts`
 - `packages/server/src/server/session/checkout/git-metadata-generator.ts`

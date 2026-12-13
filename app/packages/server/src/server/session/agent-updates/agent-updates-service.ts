@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
+import { isDelegatedAgent } from "@getpaseo/protocol/agent-labels";
 import type {
   AgentSnapshotPayload,
   ProjectPlacementPayload,
@@ -140,6 +142,14 @@ function matchesAgentStructuralFilter(
   return true;
 }
 
+/** `archivedOnly` implies `includeArchived`, for subscriptions as for listings. */
+function matchesArchiveState(agent: AgentSnapshotPayload, filter?: AgentUpdatesFilter): boolean {
+  if (filter?.archivedOnly) {
+    return Boolean(agent.archivedAt);
+  }
+  return !agent.archivedAt || filter?.includeArchived === true;
+}
+
 /**
  * Pure predicate shared by the live subscription stream and the snapshot listing
  * pager: does an agent (with its resolved project placement) satisfy a
@@ -161,8 +171,11 @@ export function matchesAgentUpdatesFilter(input: {
     }
   }
 
-  const includeArchived = filter?.includeArchived ?? false;
-  if (!includeArchived && agent.archivedAt) {
+  if (filter?.excludeSubagents && isDelegatedAgent(agent)) {
+    return false;
+  }
+
+  if (!matchesArchiveState(agent, filter)) {
     return false;
   }
 

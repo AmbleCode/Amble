@@ -1,7 +1,15 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
 import { useAddHost } from "@/hosts/add-host";
-import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
+import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
+import {
+  Archive,
+  CircleGauge,
+  FolderPlus,
+  GitBranch,
+  Settings,
+  type LucideIcon,
+} from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
   memo,
@@ -443,7 +451,12 @@ function IconTooltipContent({
 }
 
 /** The actions on the footer's icon line. Add project and the computer card are full rows above it. */
-const FOOTER_LINE_ACTIONS: readonly SidebarFooterAction[] = ["usage", "help", "settings"];
+const FOOTER_LINE_ACTIONS: readonly SidebarFooterAction[] = [
+  "usage",
+  "archived",
+  "help",
+  "settings",
+];
 
 function SidebarFooter({
   handleOpenProject,
@@ -469,6 +482,7 @@ function SidebarFooter({
   onBeforeNavigate?: () => void;
 }) {
   const settingsKeys = useShortcutKeys("toggle-settings");
+  const openArchived = useOpenArchived(onBeforeNavigate);
   const [rowWidth, setRowWidth] = useState(0);
   const handleRowLayout = useCallback((event: LayoutChangeEvent) => {
     setRowWidth(event.nativeEvent.layout.width);
@@ -501,6 +515,7 @@ function SidebarFooter({
   const trailingControls = (
     <>
       <SidebarMoreMenu onImport={handleImportSession} onBeforeNavigate={onBeforeNavigate} />
+      {isInline("archived") ? <SidebarArchivedIcon onPress={openArchived} /> : null}
       {isInline("usage") ? <SidebarUsageIcon label={labels.usage} /> : null}
       {isInline("help") ? <SidebarHelpMenu /> : null}
       {overflow.length > 0 ? (
@@ -511,6 +526,7 @@ function SidebarFooter({
           onSettings={handleSettings}
           onAddHost={handleAddHost}
           onOpenHostSettings={handleOpenHostSettings}
+          onArchived={openArchived}
         />
       ) : null}
     </>
@@ -560,7 +576,7 @@ function SidebarFooter({
 
 /**
  * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then Add
- * project. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
+ * project beside the Archived button. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
  */
 function DesktopSidebarFooter({
   handleOpenProject,
@@ -569,16 +585,41 @@ function DesktopSidebarFooter({
   handleOpenProject: () => void;
   onBeforeNavigate: () => void;
 }) {
+  const openArchived = useOpenArchived(onBeforeNavigate);
   return (
     <UsageSidebarRoot>
       <View testID="sidebar-footer">
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
         <SidebarSeparator testID="sidebar-footer-separator" />
         <View style={styles.footerAddProject}>
-          <SidebarAddProject onPress={handleOpenProject} />
+          <View style={styles.footerAddProjectSlot}>
+            <SidebarAddProject onPress={handleOpenProject} />
+          </View>
+          <SidebarArchivedIcon onPress={openArchived} />
         </View>
       </View>
     </UsageSidebarRoot>
+  );
+}
+
+function useOpenArchived(onBeforeNavigate?: () => void) {
+  return useCallback(() => {
+    onBeforeNavigate?.();
+    useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived");
+  }, [onBeforeNavigate]);
+}
+
+function SidebarArchivedIcon({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation();
+  const shortcutKeys = useShortcutKeys("show-archived");
+  return (
+    <FooterIconButton
+      onPress={onPress}
+      testID="sidebar-archived"
+      label={t("sidebar.archived.title")}
+      icon={Archive}
+      shortcutKeys={shortcutKeys}
+    />
   );
 }
 
@@ -1203,9 +1244,16 @@ const styles = StyleSheet.create((theme) => ({
   // Add project leads the footer. It sits a step inside the rows' rail so the outline does not
   // crowd the sidebar edges.
   footerAddProject: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[1],
     paddingHorizontal: theme.spacing[3],
     paddingTop: theme.spacing[2],
     paddingBottom: theme.spacing[2],
+  },
+  footerAddProjectSlot: {
+    flex: 1,
+    minWidth: 0,
   },
   // The computer card and the icon line stack with the sidebar's row rhythm.
   sidebarFooter: {

@@ -45,6 +45,7 @@ import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -1800,18 +1801,21 @@ const enBase = mergeResources(paseoEn as Widen<typeof paseoEn>, enDelta);
 export const en = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(enBase, enPorted), enNavPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      enWiringPorted,
       mergeResources(
-        mergeResources(enRestored, {
-          settings: { host: { orchestration: enOrchestrationPorted } },
-        }),
-        enRepositoryPorted,
+        mergeResources(mergeResources(enBase, enPorted), enNavPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        enWiringPorted,
+        mergeResources(
+          mergeResources(enRestored, {
+            settings: { host: { orchestration: enOrchestrationPorted } },
+          }),
+          enRepositoryPorted,
+        ),
       ),
     ),
+    archivedViewResources.en,
   ),
 );
 

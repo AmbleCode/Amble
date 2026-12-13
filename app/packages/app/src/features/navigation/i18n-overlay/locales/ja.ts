@@ -30,6 +30,7 @@ import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -194,21 +195,24 @@ const jaBase = mergeResources(paseoJa, jaDelta);
 export const ja: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      jaNavPorted,
       mergeResources(
-        jaWiringPorted,
+        mergeResources(mergeResources(jaBase, jaLocalePorted), jaPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        jaNavPorted,
         mergeResources(
-          mergeResources(jaRestored, {
-            settings: { host: { orchestration: jaOrchestrationPorted } },
-          }),
-          jaRepositoryPorted,
+          jaWiringPorted,
+          mergeResources(
+            mergeResources(jaRestored, {
+              settings: { host: { orchestration: jaOrchestrationPorted } },
+            }),
+            jaRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ja,
   ),
 );
 

@@ -140,6 +140,8 @@ import { formatPluginSourceReference } from "@getpaseo/protocol/plugin-source-re
 import { compatiblePluginCatalog } from "@getpaseo/protocol/plugin-requirements";
 import {
   AgentQueueCollection,
+  ArchivedAgentHead,
+  ArchivedWorkspaceHead,
   serializeAgentStreamEvent,
   type AgentSnapshotPayload,
   type AgentAttachment,
@@ -517,6 +519,7 @@ import {
   DirtyWorktreeArchiveError,
   unarchiveWorkspaceAgents,
 } from "./workspace-archive-service.js";
+import { createArchiveHeads, listArchivedWorkspaces, type ArchiveHeads } from "./archive/index.js";
 import { renameCurrentBranch as renameCurrentBranchDefault } from "../utils/checkout-git.js";
 import {
   createGitMutationService,
@@ -743,7 +746,13 @@ function abandonAgentDeleteIfSupported(agentStorage: AgentStorage, agentId: stri
   }
 }
 
-const FETCH_AGENTS_SORT_KEYS = ["status_priority", "created_at", "updated_at", "title"] as const;
+const FETCH_AGENTS_SORT_KEYS = [
+  "status_priority",
+  "created_at",
+  "updated_at",
+  "title",
+  "archived_at",
+] as const;
 
 export function resolveWaitForFinishError(options: {
   status: "permission" | "error" | "idle";
@@ -938,6 +947,8 @@ export interface SessionOptions {
   messageReceipts: Pick<MessageReceipts, "send" | "accept">;
   agentMessages: AgentMessageDelivery;
   agentQueue?: AgentQueueBackend;
+  /** The daemon's archive heads, shared by every session. A session without them builds its own. */
+  archiveHeads?: ArchiveHeads;
   creationService: Pick<CreationService, "create" | "subscribe">;
   projectRegistry: ProjectRegistry;
   workspaceRegistry: WorkspaceRegistry;
@@ -1362,6 +1373,17 @@ async function loadProviderSubagentParent(
   const source = await loadAgentHistory(parentAgentId, { ...deps, purpose: "history" });
   const internal = source.kind === "live" ? source.agent.internal : source.record.internal;
   if (internal) throw new Error(`Unknown agent '${parentAgentId}'`);
+}
+
+function resolveFetchAgentsFilter(request: AgentDirectoryRequestMessage) {
+  if (request.filter?.archivedOnly) return { ...request.filter, includeArchived: true };
+  if (
+    request.type === "fetch_agent_history_request" &&
+    request.filter?.includeArchived === undefined
+  ) {
+    return { ...request.filter, includeArchived: true };
+  }
+  return request.filter;
 }
 
 export class Session {
@@ -2177,6 +2199,8 @@ export class Session {
   private readonly agentMessages: AgentMessageDelivery;
   private readonly agentQueue: AgentQueueBackend;
   private readonly ownsAgentQueue: boolean;
+  private readonly archiveHeads: ArchiveHeads;
+  private readonly ownsArchiveHeads: boolean;
   private readonly createAgentLifecycleDispatch: CreateAgentLifecycleDispatch;
   private readonly creationService: Pick<CreationService, "create" | "subscribe">;
 
@@ -2292,6 +2316,16 @@ export class Session {
     this.agentMessages = options.agentMessages;
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
+    this.ownsArchiveHeads = !options.archiveHeads;
+    this.archiveHeads =
+      options.archiveHeads ??
+      createArchiveHeads({
+        workspaceRegistry: options.workspaceRegistry,
+        projectRegistry: options.projectRegistry,
+        agentStorage: options.agentStorage,
+        onError: (error, resource) =>
+          this.sessionLogger.error({ err: error, resource }, "Failed to emit archive head update"),
+      });
     this.creationService = options.creationService;
     this.projectIcons = new ProjectIconReader(paseoHome);
     this.worktreesRoot = worktreesRoot;
@@ -7496,6 +7530,10 @@ export class Session {
         return this.handleAgentBackgroundWorkStopRequest(msg);
       case "agent.queue.sync.request":
         return this.handleAgentQueueSyncRequest(msg, source);
+      case "agent.archive.sync.request":
+        return this.handleArchivedAgentHeadSyncRequest(msg, source);
+      case "workspace.archive.sync.request":
+        return this.handleArchivedWorkspaceHeadSyncRequest(msg, source);
       case "agent.queue.withdraw.request":
         return this.handleAgentQueueWithdrawRequest(msg);
       case "agent.queue.promote.request":
@@ -8031,6 +8069,8 @@ export class Session {
     switch (msg.type) {
       case "workspace.recovery.inspect.request":
         return this.handleWorkspaceRecoveryInspectRequest(msg);
+      case "workspace.archive.list.request":
+        return this.handleWorkspaceArchiveListRequest(msg);
       case "workspace.recovery.restore.request":
         return this.handleWorkspaceRecoveryRestoreRequest(msg);
       case "workspace.archive.undo.request":
@@ -9217,6 +9257,23 @@ export class Session {
       });
       emitResponse(false, null, getErrorMessageOr(error, "Failed to pin workspace"));
     }
+  }
+
+  private async handleWorkspaceArchiveListRequest(
+    request: Extract<SessionInboundMessage, { type: "workspace.archive.list.request" }>,
+  ): Promise<void> {
+    const listed = await listArchivedWorkspaces({
+      dependencies: {
+        listWorkspaces: () => this.workspaceRegistry.listAll(),
+        listProjects: () => this.projectRegistry.list(),
+        agentStorage: this.agentStorage,
+      },
+      request,
+    });
+    this.emit({
+      type: "workspace.archive.list.response",
+      payload: { requestId: request.requestId, ...listed },
+    });
   }
 
   private async handleWorkspaceRecoveryInspectRequest(
@@ -11216,7 +11273,12 @@ export class Session {
         }
         let matched: FetchAgentsResponseEntry | null = entry;
         if (conversationSearch) matched = await conversationSearch.match(entry);
-        else if (search && !matchesAgentHistoryQuery(search, entry)) matched = null;
+        else if (
+          search &&
+          !matchesAgentHistoryQuery(search, entry, { oneWorkspace: Boolean(filter?.workspaceId) })
+        ) {
+          matched = null;
+        }
         if (!matched) continue;
         matchedEntries.push(matched);
         if (matchedEntries.length > limit) {
@@ -11248,11 +11310,7 @@ export class Session {
     pageInfo: FetchAgentsResponsePageInfo;
     searchTruncated?: boolean;
   }> {
-    const filter =
-      request.type === "fetch_agent_history_request" &&
-      request.filter?.includeArchived === undefined
-        ? { ...request.filter, includeArchived: true }
-        : request.filter;
+    const filter = resolveFetchAgentsFilter(request);
     const scope = request.type === "fetch_agents_request" ? request.scope : undefined;
     const sort = this.agentsPager.normalizeSort(request.sort);
 
@@ -11355,6 +11413,8 @@ export class Session {
           return Date.parse(agent.updatedAt);
         case "title":
           return agent.title?.toLocaleLowerCase() ?? "";
+        case "archived_at":
+          return agent.archivedAt ? Date.parse(agent.archivedAt) : 0;
       }
     },
   });
@@ -14746,6 +14806,41 @@ export class Session {
     });
   }
 
+  private handleArchivedWorkspaceHeadSyncRequest(
+    msg: Extract<SessionInboundMessage, { type: "workspace.archive.sync.request" }>,
+    source?: object,
+  ): Promise<void> {
+    // No per-row authorization, as `workspace.archive.list.request` has none.
+    return handleSyncRequest({
+      resource: ArchivedWorkspaceHead,
+      backend: this.archiveHeads.workspaces,
+      delivery: this.delivery,
+      emitForSource: (message, target) => this.emitForSource(message, target),
+      request: msg,
+      sourceSocket: source,
+      authorize: () => {},
+    });
+  }
+
+  private handleArchivedAgentHeadSyncRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.archive.sync.request" }>,
+    source?: object,
+  ): Promise<void> {
+    return handleSyncRequest({
+      resource: ArchivedAgentHead,
+      backend: this.archiveHeads.agents,
+      delivery: this.delivery,
+      emitForSource: (message, target) => this.emitForSource(message, target),
+      request: msg,
+      sourceSocket: source,
+      authorize: async ({ workspaceId }) => {
+        if (!(await this.workspaceRegistry.get(workspaceId))) {
+          throw new Error("Workspace not found");
+        }
+      },
+    });
+  }
+
   private async handleAgentQueueWithdrawRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.queue.withdraw.request" }>,
   ): Promise<void> {
@@ -16075,6 +16170,9 @@ export class Session {
     }
     if (this.ownsAgentQueue) {
       this.agentQueue.close();
+    }
+    if (this.ownsArchiveHeads) {
+      this.archiveHeads.close();
     }
     this.unsubscribeProjectMutations?.();
     this.unsubscribeProjectMutations = null;

@@ -30,6 +30,7 @@ import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -140,21 +141,24 @@ const ruBase = mergeResources(paseoRu, ruDelta);
 export const ru: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      ruNavPorted,
       mergeResources(
-        ruWiringPorted,
+        mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        ruNavPorted,
         mergeResources(
-          mergeResources(ruRestored, {
-            settings: { host: { orchestration: ruOrchestrationPorted } },
-          }),
-          ruRepositoryPorted,
+          ruWiringPorted,
+          mergeResources(
+            mergeResources(ruRestored, {
+              settings: { host: { orchestration: ruOrchestrationPorted } },
+            }),
+            ruRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ru,
   ),
 );
 

@@ -30,6 +30,7 @@ import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -666,21 +667,24 @@ const esBase = mergeResources(paseoEs, esDelta);
 export const es: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(esBase, esLocalePorted), esPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      esNavPorted,
       mergeResources(
-        esWiringPorted,
+        mergeResources(mergeResources(esBase, esLocalePorted), esPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        esNavPorted,
         mergeResources(
-          mergeResources(esRestored, {
-            settings: { host: { orchestration: esOrchestrationPorted } },
-          }),
-          esRepositoryPorted,
+          esWiringPorted,
+          mergeResources(
+            mergeResources(esRestored, {
+              settings: { host: { orchestration: esOrchestrationPorted } },
+            }),
+            esRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.es,
   ),
 );
 
