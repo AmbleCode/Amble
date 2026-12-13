@@ -2,6 +2,8 @@
 // belongs here with its reason, in a change that explains it. Dependency rules read the licence
 // that package-lock.json records; they do not open the dependency's own files.
 
+import { createHash } from "node:crypto";
+
 const PROJECT_LICENSE = "Apache-2.0";
 
 const REQUIRED_FILES = [
@@ -120,6 +122,83 @@ const LEFTOVER_EXCEPTIONS = [
 // Third-party notices stay in the leftover scan for a declaration about this project's own code.
 const ALWAYS_SCANNED = new Set(["proprietary declaration for this project"]);
 
+// Every production dependency must have its licence text in the generated inventory or be named
+// in the hand-written notices. The inventory is not rebuilt here, so a new or newly flagged
+// dependency is added to NOTICES and carried into the apps with
+// app/scripts/sync-legal-notices.mjs.
+const APP_LOCK = "app/package-lock.json";
+const NOTICES = "legal/third-party-notices.txt";
+const INVENTORY = "legal/dependency-inventory.json";
+const ASSETS = "app/packages/app/assets/legal/";
+const DOCUMENTS = "app/packages/app/src/features/account-billing/legal/documents.generated.ts";
+
+// Licences that ask for no notice.
+const NO_NOTICE_NEEDED = new Set(["0BSD", "CC0-1.0", "Unlicense"]);
+
+// Packages that need no line of their own. `covered` is the name the notices must carry instead.
+const NOTICE_EXCEPTIONS = [
+  { name: /^@esbuild\//, covered: "esbuild" },
+  { name: /^@msgpackr-extract\//, covered: "@msgpackr-extract/msgpackr-extract-win32-x64" },
+  { name: /^@napi-rs\/canvas-/, covered: "@napi-rs/canvas-win32-x64-msvc" },
+  { name: /^@img\/sharp-/, covered: "libvips" },
+  // Proprietary, under Anthropic's own terms; recorded in the generated inventory.
+  { name: /^@anthropic-ai\/claude-agent-sdk/ },
+  // Developer tooling that the built apps do not contain.
+  { name: /^@react-native\/debugger-frontend$/ },
+  { name: /^@resvg\/resvg-js-/ },
+];
+
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function names(notices, name) {
+  return new RegExp(`(?<![\\w@/.-])${escapeRegExp(name)}(?![\\w/-]|\\.\\w)`, "i").test(notices);
+}
+
+function noticeProblems(lock, inventory, notices) {
+  const recorded = new Map(
+    inventory.packages.map((entry) => [`${entry.name}@${entry.version}`, entry]),
+  );
+  const missing = new Set();
+  for (const [key, entry] of Object.entries(lock.packages ?? {})) {
+    if (entry.link || entry.dev || !key.includes("node_modules/")) continue;
+    if (NO_NOTICE_NEEDED.has(entry.license)) continue;
+    const name = entry.name ?? key.slice(key.lastIndexOf("node_modules/") + 13);
+    const found = recorded.get(`${name}@${entry.version}`);
+    if (found?.licenseTextId || found?.noticeTextId) continue;
+    const rule = NOTICE_EXCEPTIONS.find((candidate) => candidate.name.test(name));
+    if (rule && (!rule.covered || names(notices, rule.covered))) continue;
+    if (!names(notices, name)) missing.add(`${name}@${entry.version}`);
+  }
+  return [...missing].map(
+    (id) => `${APP_LOCK}: ${id} has no licence text in ${INVENTORY} and is not named in ${NOTICES}`,
+  );
+}
+
+// The notices the apps ship must be the ones in this repository.
+function shippedNoticeProblems(present, text, read) {
+  const problems = [];
+  const manifest = JSON.parse(text(`${ASSETS}manifest.json`));
+  const documents = text(DOCUMENTS);
+  for (const [entries, pathOf] of [
+    [manifest.files, (entry) => ASSETS + entry.file],
+    [manifest.inputs, (entry) => entry.source],
+  ]) {
+    for (const entry of entries) {
+      const path = pathOf(entry);
+      // Some inputs are recorded under a description of their upstream source.
+      if (!present.has(path)) continue;
+      const hash = createHash("sha256").update(read(path)).digest("hex");
+      if (hash !== entry.sha256)
+        problems.push(`${ASSETS}manifest.json: ${path} no longer matches its recorded checksum`);
+      else if (!documents.includes(entry.sha256))
+        problems.push(`${DOCUMENTS}: the checksum recorded for ${path} is out of date`);
+    }
+  }
+  if (!text(`${ASSETS}third-party-notices.txt`).includes(text(NOTICES).trimEnd()))
+    problems.push(`${ASSETS}third-party-notices.txt: does not carry the current ${NOTICES}`);
+  return problems;
+}
+
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
 const normalise = (text) => text.replace(/\r\n/g, "\n");
 
@@ -171,6 +250,21 @@ export function checkLicences({ paths, read }) {
 
   for (const path of REQUIRED_FILES)
     if (!present.has(path)) problems.push(`${path}: required file is missing`);
+
+  const inputs = [APP_LOCK, NOTICES, INVENTORY, `${ASSETS}manifest.json`, DOCUMENTS];
+  if (inputs.every((path) => present.has(path))) {
+    problems.push(
+      ...noticeProblems(
+        JSON.parse(text(APP_LOCK)),
+        JSON.parse(text(INVENTORY)),
+        text(NOTICES),
+      ),
+      ...shippedNoticeProblems(present, text, read),
+    );
+  } else {
+    for (const path of inputs)
+      if (!present.has(path)) problems.push(`${path}: required file is missing`);
+  }
 
   const rootLicense = present.has("LICENSE") ? text("LICENSE") : "";
   if (
