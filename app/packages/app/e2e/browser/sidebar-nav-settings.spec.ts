@@ -60,6 +60,9 @@ const HIDDEN_ROWS_OFF = FRESH_INSTALL_HIDDEN_ROWS.map((key) => ({ key, visible: 
 
 const PHONE = { width: 390, height: 844 };
 
+/** A wide window's Settings leaves New out: the project sidebar always draws it there. */
+const WIDE_SETTINGS_ROWS = FRESH_INSTALL_ROWS.filter((key) => key !== "new-workspace");
+
 /**
  * Header rows are drawn by the phone sidebar; a wide window keeps those destinations in the Quick
  * Access Bar and account menu. Settings are changed wide, and the rows are read on a phone.
@@ -148,14 +151,14 @@ test.describe("Sidebar items in Appearance settings", () => {
       await expectPhoneRows(page, FRESH_INSTALL_ROWS, { separator: true });
     });
 
-    await test.step("the Sidebar section lists every item in the same order", async () => {
+    await test.step("the Sidebar section lists the items in the same order, without New", async () => {
       await openSidebarNavSettings(page);
       // The section explains itself through the header's info tooltip, not a paragraph.
       await expect(page.getByTestId("sidebar-nav-section-header-info")).toHaveAccessibleName(
         "About Header",
       );
       await expectSidebarNavSettingsOrder(page, [
-        ...FRESH_INSTALL_ROWS,
+        ...WIDE_SETTINGS_ROWS,
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
       await expectSidebarNavSettingsRow(page, {
@@ -163,18 +166,27 @@ test.describe("Sidebar items in Appearance settings", () => {
         label: "History",
         visible: false,
       });
+    });
+
+    await test.step("a phone's Settings lists New too", async () => {
+      const wide = page.viewportSize()!;
+      await page.setViewportSize(PHONE);
+      await expectSidebarNavSettingsOrder(page, [
+        ...FRESH_INSTALL_ROWS,
+        ...FRESH_INSTALL_HIDDEN_ROWS,
+      ]);
       // Items with a keyboard shortcut badge it next to their name. Chords render
       // with Ctrl off macOS, which is what the browser project runs on.
       await expect(
         page.getByTestId("sidebar-nav-item-new-workspace").getByText("Ctrl+N", { exact: true }),
       ).toBeVisible();
+      await page.setViewportSize(wide);
     });
 
-    await test.step("moving Schedules up twice lifts it above New", async () => {
+    await test.step("moving Schedules up twice lifts it to the top, past the unlisted New", async () => {
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
         "search",
-        "new-workspace",
         "schedules",
         "library",
         "dots",
@@ -182,24 +194,23 @@ test.describe("Sidebar items in Appearance settings", () => {
       ]);
       await moveSidebarNavItemUp(page, "schedules");
       await expectSidebarNavSettingsOrder(page, [
-        "search",
         "schedules",
-        "new-workspace",
+        "search",
         "library",
         "dots",
         ...FRESH_INSTALL_HIDDEN_ROWS,
       ]);
 
       await leaveSettings(page);
-      await expectPhoneRows(page, ["search", "schedules", "new-workspace", "library", "dots"]);
+      await expectPhoneRows(page, ["schedules", "search", "new-workspace", "library", "dots"]);
     });
 
     await test.step("turning Schedules off removes it from the sidebar", async () => {
       await openSidebarNavSettings(page);
       await setSidebarNavItemVisible(page, "schedules", false);
       await expectStoredSidebarNav(page, [
-        { key: "search", visible: true },
         { key: "schedules", visible: false },
+        { key: "search", visible: true },
         { key: "new-workspace", visible: true },
         { key: "library", visible: true },
         { key: "dots", visible: true },

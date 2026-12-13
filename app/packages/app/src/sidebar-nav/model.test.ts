@@ -173,6 +173,24 @@ describe("resolveSidebarNavItems", () => {
     ]);
   });
 
+  it("moves a row past one the screen does not list", () => {
+    const items = resolveSidebarNavItems({ section: "header", pluginGroups: [], preferences: [] });
+
+    const moved = moveSidebarNavItem({
+      items,
+      key: "library",
+      direction: "up",
+      previous: [],
+      isListed: (item) => item.key !== "new-workspace",
+    });
+
+    expect(moved.slice(0, 3).map((item) => item.key)).toEqual([
+      "library",
+      "search",
+      "new-workspace",
+    ]);
+  });
+
   it("skips keys that are unknown or not currently available", () => {
     const items = resolveSidebarNavItems({
       section: "header",

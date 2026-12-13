@@ -21,7 +21,11 @@ export interface UseSidebarNavItemsReturn<Section extends SidebarSection> {
   /** Every item in the section in display order, hidden ones included. */
   items: SidebarNavItem<Section>[];
   setVisible: (key: string, visible: boolean) => void;
-  move: (key: string, direction: "up" | "down") => void;
+  move: (
+    key: string,
+    direction: "up" | "down",
+    isListed?: (item: SidebarNavItem) => boolean,
+  ) => void;
 }
 
 export function useSidebarNavItems<Section extends SidebarSection>(
@@ -56,7 +60,7 @@ export function useSidebarNavItems<Section extends SidebarSection>(
   );
 
   const move = useCallback(
-    (key: string, direction: "up" | "down") => {
+    (key: string, direction: "up" | "down", isListed?: (item: SidebarNavItem) => boolean) => {
       void updateSettings((current) => {
         const previous = current[field];
         const currentItems = resolveSidebarNavItems({
@@ -65,7 +69,13 @@ export function useSidebarNavItems<Section extends SidebarSection>(
           preferences: previous,
         });
         return {
-          [field]: moveSidebarNavItem({ items: currentItems, key, direction, previous }),
+          [field]: moveSidebarNavItem({
+            items: currentItems,
+            key,
+            direction,
+            previous,
+            isListed,
+          }),
         };
       });
     },
