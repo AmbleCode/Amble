@@ -859,6 +859,10 @@ test("a quote's copy control copies only that quote's body", async ({ context, p
       await control.focus();
       await expect(control).toHaveCSS("opacity", "1");
       await control.blur();
+      // Leave the control hidden before the phone step. A lingering focus would keep
+      // it opaque there, and that step would then measure the wide layout before the
+      // compact breakpoint applies.
+      await expect(control).toHaveCSS("opacity", "0");
     });
 
     await test.step("copying the quote takes its body, with a diagram as its fence", async () => {
@@ -900,6 +904,10 @@ test("a quote's copy control copies only that quote's body", async ({ context, p
       await page.setViewportSize({ width: 390, height: 844 });
       const control = quoteCopyControl(quote);
       await expect(control).toHaveCSS("opacity", "1");
+      // The control is always visible on a phone, so opacity alone does not prove the
+      // compact layout: a focus-revealed control is opaque too. Wait for the compact band
+      // that actually pushes the text below the control before measuring.
+      await expect(quote).toHaveCSS("padding-top", "44px");
       const controlBox = await control.boundingBox();
       const firstLine = await quote.getByText(/^Draft for the team/).boundingBox();
       expect(controlBox && firstLine).toBeTruthy();
