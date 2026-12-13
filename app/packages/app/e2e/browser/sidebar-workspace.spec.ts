@@ -698,7 +698,8 @@ test.describe("Half-screen desktop layout", () => {
       });
       expect(scrollTop).toBe(160);
 
-      await page.getByTestId("menu-button").click();
+      // An open sidebar owns its close control; the left toggle appears once it is closed.
+      await page.getByTestId("sidebar-close").click();
       await expect(page.getByTestId("sidebar-global-new-workspace")).not.toBeVisible();
 
       await page.getByTestId("menu-button").click();
