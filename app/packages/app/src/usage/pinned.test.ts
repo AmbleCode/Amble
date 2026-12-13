@@ -77,6 +77,13 @@ describe("choosePinnedUsageLayout", () => {
     expect(choosePinnedUsageLayout({ ...noPeriod, available: 180 })).toBe("percents");
   });
 
+  it("wraps onto further lines once even the percents overflow", () => {
+    expect(choosePinnedUsageLayout({ ...widths, available: 120 })).toBe("percents");
+    expect(choosePinnedUsageLayout({ ...widths, available: 119 })).toBe("wrapped");
+    const unlabelled = { labelsWidth: 120, compactWidth: 120, percentsWidth: 120, windowCount: 2 };
+    expect(choosePinnedUsageLayout({ ...unlabelled, available: 119 })).toBe("wrapped");
+  });
+
   it("shows labels until the widths are measured", () => {
     expect(choosePinnedUsageLayout({ ...widths, available: null })).toBe("labels");
     expect(choosePinnedUsageLayout({ ...widths, available: 999, labelsWidth: null })).toBe(

@@ -30,6 +30,8 @@ this page; the Refresh and settings controls stay in the section header.
   host owns identity, credentials and write authorization. Amble-only RPCs and flags
   (`getAgentUsageReport`, `consumeUsageReset`, `readUsageReset`, `usageAgentScope`,
   `COMPAT(usageAgentScope)`) stay for compatibility with older hosts.
+- **Sidebar summary wrapping.** When the accounts' percents no longer fit on one line, the summary
+  wraps onto as many lines as it needs, in equal columns; an icon stays with its percent.
 - **Composer indicator.** `composer-pill.tsx` wraps the context circle. The device's
   **Appearance > Composer indicator > Tracks** preference selects Context & usage (default),
   Context or Usage. `usage.composerWindows` saves a window ID per source; weekly is the default.
