@@ -1,7 +1,5 @@
-import { page } from "vitest/browser";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { UnistylesRuntime } from "react-native-unistyles";
 import { expect, it, vi } from "vitest";
 
 vi.mock("./queries", () => ({ useUsageHostReports: () => [] }));
@@ -34,9 +32,8 @@ const nextFrames = () =>
 
 it.each([200, 320])("wraps every account onto aligned lines at %ipx", async (width) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  UnistylesRuntime.setTheme("dark");
   const container = document.createElement("div");
-  container.style.cssText = `width:${width}px;background:#17181a;color:#eee`;
+  container.style.cssText = `width:${width}px;`;
   document.body.append(container);
   const root = createRoot(container);
   try {
@@ -48,7 +45,6 @@ it.each([200, 320])("wraps every account onto aligned lines at %ipx", async (wid
       ),
     );
     await act(nextFrames);
-    await page.screenshot({ element: container });
 
     const bounds = container.getBoundingClientRect();
     const cells = Array.from(
