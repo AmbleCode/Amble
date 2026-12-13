@@ -43,6 +43,12 @@ pages are read-only, and deleting an artifact deletes its data. The host adverti
 The host never renders a page. The app runs it in its sandboxed HTML frame with no
 network, and the only thing the page can ask for is its own data.
 
+The same page can run inside a reply: the Bot calls `show_page` with the id after
+publishing, and the app draws the live page in the conversation with the same frame,
+storage and read-only rules. The host still renders nothing; `show_page` only checks
+the id's shape. A page the host does not have, or an item that is not an HTML page,
+shows a short failure instead of running anything.
+
 ## Authority
 
 `handle(input, authority)` requires a current session authority. It asserts

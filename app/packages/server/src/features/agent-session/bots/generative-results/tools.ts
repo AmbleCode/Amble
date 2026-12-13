@@ -105,6 +105,18 @@ export const GENERATIVE_RESULT_TOOL_TEXT: Record<GenerativeResultTool, ToolText>
     shown:
       "The report card is on screen. The app fills it for the owner from this computer's activity record. You were not given the figures.",
   },
+  show_places: {
+    title: "Show places and a map",
+    description: `Show one to eight places in this conversation, with the address, your own note, and ratings, hours or prices you found, each with its source. Give lat and lon for every place you can locate so the card can draw them; never guess coordinates. Add a route to offer directions between two of them. The app draws a map only after the person asks for one. ${NEVER_INVENT}`,
+    shown: "The places are on screen. A map opens only if the person taps Show map.",
+  },
+  show_page: {
+    title: "Show a published page in the conversation",
+    description:
+      "Show a page you already published with publish_artifact, inside this conversation, so the person can use it without leaving the chat. Publish first and pass the id it returned as artifactId. The page runs in the same sandbox as the artifacts gallery: no network and no app access, and it keeps its own saved data. Use this for an interactive page, not for an ordinary reply.",
+    shown:
+      "The page is on screen in the conversation. It runs sandboxed and cannot reach the network or the app.",
+  },
 };
 
 /** The first problem with the arguments, in words the Bot can act on. */
