@@ -103,11 +103,15 @@ Appearance detail controls. The existing outline rail previews prompts, jumps
 to their messages and tracks the reading position on wide desktop/web panes.
 The `chatOutlineEnabled` preference, localization keys and native/width gates
 are unchanged; existing browser helpers use the new accessible name.
-**Tools & prompts** is one computer row. It shows `HostToolsPage` (Instructions, the
-Enable Amble tools switch, Browser tools and Orchestration skills), then Auto Restart, the saved
-MCP tools with **Test a saved tool connection**, then **Amble Tools**
-(`HostToolsAndPromptsPage` in `amble-host-pages.tsx`, reached from `renderAmbleHostSection`, so
-that page stays a call site). AI & agents no longer has a Tools & Prompts tab.
+**Tools & prompts** is one computer row. It reads top to bottom as agent
+configuration, saved tools, then usage limits: `HostToolsPage` (Instructions, the
+Enable Amble tools switch, Browser tools and Orchestration skills), the saved MCP
+tools with **Test a saved tool connection**, **Amble Tools**
+(`HostToolsAndPromptsPage` in `amble-host-pages.tsx`, reached from
+`renderAmbleHostSection`, so that page stays a call site), and **Usage limits** with
+Auto Restart last. Auto Restart continues a chat after a usage limit rather than
+changing what the agent can use, so it no longer splits the tool sections. AI &
+agents no longer has a Tools & Prompts tab.
 
 `amble-tools-page.tsx` exports `HostAmbleToolsSection`: the cross-computer access switches,
 real-browser profile, computer use, Conversation continuity, AG-UI providers and Metadata
@@ -115,10 +119,10 @@ generation. It leaves out the controls the rows above it already own: the append
 prompt, Enable Amble tools, Browser tools and skills. Related tooling links open Skills and
 Terminals for the selected computer.
 
-The `tools`, `mcp` and `amble-tools` host slugs open the same page. Settings search finds
-Amble Tools by name and sends its rows to `tools`. The section reads panel visibility through
-`usePanelVisible`. The former **Computer tool registry** block and service catalog moved to the
-computer's Connections page. See the
+The `tools`, `mcp`, `amble-tools` and legacy `metadata` host slugs open the same
+page. Settings search finds Amble Tools by name and sends its rows to `tools`. The
+section reads panel visibility through `usePanelVisible`. The former **Computer tool
+registry** block and service catalog moved to the computer's Connections page. See the
 [earlier retention record](../../../../../../docs/implementation/amble-tools-settings-20261016.md).
 
 The existing continuity owner keeps its optional-host capability and offline/save
@@ -133,8 +137,8 @@ offline so a Manual draft survives reconnect; retained-panel activity pauses the
 provider snapshot while the route is inactive. The metadata picker unmounts when
 hidden or disconnected, preserving Manual mode outside the picker and blocking
 mode/model changes until active and connected. Its shared rows stack controls on
-compact screens. The original Metadata generation disclosure and `/metadata`
-deep link remain available.
+compact screens. Metadata generation mounts once, in Amble Tools on Tools &
+prompts; the legacy `/metadata` link opens that page.
 
 The Agent software catalog measures each provider row's actual available width.
 Narrow rows wrap the full provider name, version, description and install guidance,
@@ -310,10 +314,11 @@ to the selected host and section. Project and individual plugin
 detail routes retain their scoped pages; compact settings retain existing navigation.
 
 Host AI settings are consolidated under one **AI & agents** destination
-(`ai-agents-page.tsx`), with seven tabs composing existing owners.
+(`ai-agents-page.tsx`), with six tabs composing existing owners.
 **Connections** manages direct model accounts, advanced gateway accounts and iOS
 third-party consent. **Providers** retains configured agents, the browse catalog,
-Local models setup, saved profiles, context handoff, browser permissions and metadata.
+Local models setup, saved profiles, context handoff and browser permissions;
+metadata generation mounts on Tools & prompts (see above).
 **Orchestration**, immediately after Providers, composes `orchestration-page.tsx`:
 three Settings submenu cards matching the Orchestrate picker: On this computer,
 Across computers and Remote agent here. Local model/worker defaults, tools,
@@ -321,16 +326,17 @@ instructions and skills belong to the first; coordination and inbound task acces
 to the second; borrowed models and model sharing to the third. It is visible
 in Guided and Developer; Guided keeps its existing initial Providers destination.
 **Skills** retains the host-wide skill catalog and its instruction editor.
-**Tools** retains the separate host-owned external MCP registry, including
-add/edit/duplicate/remove, pasted configuration and provider support hints.
+The separate host-owned external MCP registry keeps add/edit/duplicate/remove,
+pasted configuration and provider support hints on **Tools & prompts**.
 **Routing** and **Usage** retain their existing owners. Tools, Routing and Usage
 remain advanced destinations in Guided, available through their existing deep links.
 
-The canonical host section is `ai`; `providers`, `agents`, `metadata`, `skills`,
-`mcp`, `omniroute` (the Routing tab keeps this older slug) and `usage` keep their existing tab mappings. The formerly aliased
-`orchestration` slug now opens Orchestration directly. Settings search keeps model
-orchestration, cross-computer tasks and shared models at their existing owners;
-built-in tools, appended instructions and bundled skills now open Amble tools.
+The canonical host section is `ai`; `providers`, `skills`, `usage`,
+`model-connections` and `omniroute` (the Routing tab keeps this older slug) open
+its tabs. The legacy `agents`, `orchestration`, `mcp` and `metadata` slugs open
+Tools & prompts. Settings search keeps model orchestration, cross-computer tasks and
+shared models at their existing owners; built-in tools, appended instructions and
+bundled skills now open Amble tools.
 The sidebar lists AI & agents once and Amble tools separately. Compact uses the page
 chooser; desktop uses tabs. Visited panels retain drafts and receive the route's
 visibility state. The instruction sheet hides with its panel and restores the

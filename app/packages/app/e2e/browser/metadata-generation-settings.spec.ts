@@ -3,36 +3,21 @@ import { expect, test, type Page } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { getServerId } from "../support/helpers/server-id";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
-import { expectSettingsHeader, openHostSection } from "../support/helpers/settings";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { openHostSection } from "../support/helpers/settings";
 
-async function enterMetadataOwner(page: Page) {
-  // The AI page keeps its tab/disclosure as local state; after a reload it seeds Connections, so
-  // re-enter Agent software -> Metadata visibly before asserting.
-  const info = page.getByTestId("metadata-generation-settings-info");
-  if (await info.isVisible().catch(() => false)) return;
-  const chooser = page.getByTestId("ai-agents-page-chooser");
-  if (await chooser.isVisible().catch(() => false)) {
-    await chooser.click();
-    await page.getByTestId("ai-agents-chooser-agentSoftware").click();
-  } else {
-    await page.getByTestId("ai-agents-tab-agentSoftware").click();
-  }
-  const toggle = page.getByTestId("ai-agents-disclosure-metadata-toggle");
-  await expect(toggle).toBeVisible({ timeout: 30_000 });
-  await toggle.click();
-  await expect(info).toBeVisible({ timeout: 30_000 });
+/** Metadata generation mounts once, in Amble Tools on Tools & prompts. */
+async function waitForMetadataOwner(page: Page) {
+  await expect(page.getByTestId("metadata-generation-settings-info")).toBeVisible({
+    timeout: 30_000,
+  });
 }
 
 async function openMetadataGenerationSettings(page: Page) {
   const serverId = getServerId();
   await gotoAppShell(page);
   await openSettings(page);
-  // The legacy metadata slug resolves to the consolidated AI & agents destination; the metadata
-  // owner lives behind the Agent software Metadata disclosure.
-  await openHostSection(page, serverId, "workspaces");
-  await expectSettingsHeader(page, "AI & Agents");
-  await enterMetadataOwner(page);
+  await openHostSection(page, serverId, "tools");
+  await waitForMetadataOwner(page);
 }
 
 /** Pick a model inside the picker dialog (provider rows elsewhere share the same labels). */
@@ -81,7 +66,7 @@ test("chooses a metadata model and can return to automatic selection", async ({
 
   await expect(page.getByRole("button", { name: /Ten second stream/ })).toBeVisible();
   await page.reload();
-  await enterMetadataOwner(page);
+  await waitForMetadataOwner(page);
   await expect(page.getByRole("button", { name: "Manual", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -94,7 +79,7 @@ test("chooses a metadata model and can return to automatic selection", async ({
 
   await page.getByRole("button", { name: "Automatic", exact: true }).click();
   await page.reload();
-  await enterMetadataOwner(page);
+  await waitForMetadataOwner(page);
 
   await expect(page.getByRole("button", { name: "Automatic", exact: true })).toHaveAttribute(
     "aria-selected",
@@ -107,11 +92,9 @@ test("the legacy /metadata deep link opens the actual metadata owner", async ({ 
   const serverId = getServerId();
   await gotoAppShell(page);
   await openSettings(page);
-  // Direct legacy route (not the consolidated helper) must open the Metadata owner.
-  await page.goto(buildSettingsHostSectionRoute(serverId, "workspaces"));
-  await expect(page.getByTestId("metadata-generation-settings-info")).toBeVisible({
-    timeout: 30_000,
-  });
+  // The legacy slug is not a current section; it must normalize to Tools & prompts.
+  await page.goto(`/settings/hosts/${encodeURIComponent(serverId)}/metadata`);
+  await waitForMetadataOwner(page);
 });
 
 test("replaces only the first configured metadata model", async ({ page }) => {

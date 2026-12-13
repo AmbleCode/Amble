@@ -208,8 +208,15 @@ export const HOST_SECTION_ROW_KEYS: Partial<Record<HostSectionSlug, readonly str
     "botsSettings.defaults",
   ],
   skills: ["settings.host.skills.sectionTitle"],
-  // Tools & prompts: the base rows, the saved MCP tools, then Amble Tools.
+  // Tools & prompts, in page order: the agent configuration rows, the saved MCP tools, then
+  // Amble Tools. Usage limits (Auto Restart) is a hardcoded row with no indexed copy, so it is
+  // not findable from search; add it here once its copy moves into i18n.
   tools: [
+    // Instructions, Agent tools and Orchestration skills.
+    "settings.host.tools.instructionsTitle",
+    "settings.host.tools.toolsTitle",
+    "settings.host.skills.sectionTitle",
+    // The saved MCP tools.
     "settings.aiAgents.tools.title",
     "settings.aiAgents.tools.add",
     "settings.aiAgents.tools.pasteAConfig",
