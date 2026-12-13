@@ -75,16 +75,18 @@ import { mergeResources } from "./merge";
 // "New Chat". Restoring the old words reproduces the previous hash exactly.
 // Re-pinned 2026-12-12 for all ten locales: Compact now was removed from the context window
 // details (owner request). Only the seven control strings of that button were deleted.
+// Re-pinned 2026-12-13 for every locale but uk: the New workspace screen heading says "New workspace"
+// again instead of "New" (owner request). Only newWorkspace.title changed.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a627c46f220d072eda5c89a7e154dcc5ae659a6ceb91cfad87412a92a7a3962c",
-  en: "1bbdb475e07ff057e45f91e99975a5a4f9718a7d7d7b0292696039a6333b4fbf",
-  es: "c8a75dbe6f1688a96435e928ac40a85da83b3b99dc6123dc674cc01274e6a3ed",
-  fr: "183a7cfb2f994b14c07c377da90c389c46ff448061e6b6e70aee99bc1f62b628",
-  ja: "dd47797ea00e3455e375d2cba1b337545c18ad644c50916ca101bf555a4c81e3",
-  ko: "491d44eeba6998d2fb7786a2123f01482b7fca2f029ebee903895c36dfe65626",
-  "pt-BR": "cbcb1ac0b177e1b2bac6669bf0dfa614ac1e8822a737976e7991dfa3d959be30",
-  ru: "55fd0c8dfedb4dc03ece0c305a9624d10cbf19ed1de5a148e331467138718c62",
-  "zh-CN": "64d64aa0cb4a7d503e230671aa252055bb4b644370093d1c64cdc3cee6912fc0",
+  ar: "c25df5bb0039d5189cec5fce2f7e5c936fa83916880b0fb3e4f9516793dfc437",
+  en: "1eefb3c3c2a2dcb386de79a30117fa751ef88f152f10fcbb6457870185ade5a2",
+  es: "706e03ce353440a8122933b825e56472003fae8022ea22ca38ae0be6d8672670",
+  fr: "5af5947845fd3867fca02f390cea0ba1edca9dcd81661aa57f740aa75f0ef96b",
+  ja: "c2012505b1aa0923af93ab9993418aa65b14dd5e482f5637d24c41a265cda2c4",
+  ko: "45ff60d6ba5dc2217605a7693fd82462ed42ce959965262c15246e0cff00da00",
+  "pt-BR": "c0a0cc6e0b4c26af184961cacac2c47c073d27e2e528bad9c68f215577a9612d",
+  ru: "4dcc6f7303c1c9339b4b3c3e4524aa28f1117b4b54ebc7ef0c7a1641880a172e",
+  "zh-CN": "6fd38c401c81ccb4a273a65ad5de319887b86500e4327a85c22a6222d19e91dc",
   uk: "7798bd5502dcaae04517e140f68ba60481e4d53b48041abbf1d567aa88bb62a9",
 };
 
@@ -278,6 +280,22 @@ describe("Amble i18n overlay", () => {
       }
     },
   );
+
+  it.each([
+    ["ar", "مساحة عمل جديدة"],
+    ["en", "New workspace"],
+    ["es", "Nuevo espacio de trabajo"],
+    ["fr", "Nouvel espace de travail"],
+    ["ja", "新しいワークスペース"],
+    ["ko", "새 워크스페이스"],
+    ["pt-BR", "Novo workspace"],
+    ["ru", "Новое рабочее пространство"],
+    ["uk", "Новий робочий простір"],
+    ["zh-CN", "新建工作区"],
+  ])("heads the %s New workspace screen with its full name", async (locale, heading) => {
+    await i18n.loadLanguages(locale);
+    expect(i18n.getResource(locale, "translation", "newWorkspace.title")).toBe(heading);
+  });
 
   it("keeps base keys and lets Amble win on conflicts", () => {
     expect(lookup(es as Node, "common.actions.back")).toBe(

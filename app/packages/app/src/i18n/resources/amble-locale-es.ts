@@ -1949,7 +1949,6 @@ export const esLocalePorted = {
       terminal: "Terminal",
       terminalDescription: "Ejecuta un comando o abre un shell vacío.",
     },
-    title: "Nuevo",
     titlePlaceholder: "Título (opcional)",
     errors: {
       hostDisconnected: "Host no está conectado",

@@ -2671,7 +2671,6 @@ export const jaLocalePorted = {
       terminal: "ターミナル",
       terminalDescription: "コマンドを実行するか、空のシェルを開きます。",
     },
-    title: "新規",
     create: "作成",
     isolation: {
       local: "ローカル",

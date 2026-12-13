@@ -1976,7 +1976,6 @@ export const ptBRLocalePorted = {
       terminal: "Terminal",
       terminalDescription: "Execute um comando ou abra um shell em branco.",
     },
-    title: "Novo",
     fields: {
       baseNotApplicable: "Não aplicável",
     },

@@ -2683,7 +2683,6 @@ export const ruLocalePorted = {
       terminal: "Терминал",
       terminalDescription: "Выполните команду или откройте пустую оболочку.",
     },
-    title: "Новое",
     create: "Создать",
     isolation: {
       local: "Локально",

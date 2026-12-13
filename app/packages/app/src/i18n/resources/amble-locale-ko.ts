@@ -2660,7 +2660,6 @@ export const koLocalePorted = {
       terminal: "터미널",
       terminalDescription: "명령을 실행하거나 빈 셸을 시작하세요.",
     },
-    title: "새로 만들기",
     create: "생성",
     isolation: {
       local: "로컬",
