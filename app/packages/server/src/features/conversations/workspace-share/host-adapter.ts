@@ -185,6 +185,8 @@ export function createWorkspaceShareHost(
     workspaces: Pick<WorkspaceRegistry, "get" | "subscribeToMutations">;
     routes: WorkspaceShareHost["routes"];
     paid: WorkspaceShareHost["paid"];
+    /** A guest wrote to this agent, so it may no longer act on the Owner's behalf for them. */
+    onGuestMessage?: (agentId: string) => void;
   },
 ): WorkspaceShareHost {
   const { agentManager, agentStorage, logger } = input;
@@ -237,6 +239,7 @@ export function createWorkspaceShareHost(
           throw new WorkspaceShareError(CODES.AGENT_BUSY);
       };
       assertNothingWaiting();
+      input.onGuestMessage?.(agentId);
       const options = {
         clientMessageId,
         goalUserRequest: false,

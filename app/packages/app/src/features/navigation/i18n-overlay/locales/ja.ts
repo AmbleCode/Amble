@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base ja catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { jaPorted } from "@/i18n/resources/amble-ported";
 import { jaNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const jaDelta = {
   sharedChat: sharedChatResources["ja"],
   dangerousCommands: dangerousCommandsResources["ja"],
   agentProtections: agentProtectionsResources["ja"],
+  phoneData: phoneDataResources["ja"],
   credentialPool: credentialPoolResources["ja"],
   heartbeatTiming: heartbeatTimingResources.ja,
   documentTools: documentToolsResources.ja,

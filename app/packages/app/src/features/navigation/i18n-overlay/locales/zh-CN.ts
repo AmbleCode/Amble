@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base zh-CN catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { zhCNPorted } from "@/i18n/resources/amble-ported";
 import { zhCNNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const zhCNDelta = {
   sharedChat: sharedChatResources["zh-CN"],
   dangerousCommands: dangerousCommandsResources["zh-CN"],
   agentProtections: agentProtectionsResources["zh-CN"],
+  phoneData: phoneDataResources["zh-CN"],
   credentialPool: credentialPoolResources["zh-CN"],
   heartbeatTiming: heartbeatTimingResources["zh-CN"],
   documentTools: documentToolsResources["zh-CN"],

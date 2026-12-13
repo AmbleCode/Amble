@@ -489,6 +489,12 @@ export const PASEO_TOOL_CATALOG = {
   request_code: browser("Ask you for a code", "Asked you for a code", field("reason")),
   browser_logs: browser("Read browser logs", "Read browser logs"),
   browser_evaluate: browser("Run JavaScript", "Ran JavaScript", field("function")),
+  phone_data: { label: "Read phone data", completedLabel: "Read phone data", context: field("op") },
+  phone_change: {
+    label: "Ask your phone",
+    completedLabel: "Asked your phone",
+    context: field("title", "op"),
+  },
 } satisfies Record<string, PaseoToolEntry>;
 
 export type PaseoToolName = keyof typeof PASEO_TOOL_CATALOG;

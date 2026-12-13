@@ -80,6 +80,7 @@ import type { WorkspaceBaseBranchSetRequest } from "@getpaseo/protocol/messages"
 
 import { searchTimeline } from "./agent/chat-search/index.js";
 import type { BrowserToolsBroker } from "./browser-tools/broker.js";
+import type { PhoneDataBroker } from "../features/phone-data/index.js";
 import { BrowserAutomationHostCapabilitySchema } from "@getpaseo/protocol/browser-automation/capabilities";
 import type {
   SessionEventSubscription,
@@ -872,6 +873,7 @@ export interface SessionOptions {
   sourceId?: string;
   routed?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
+  phoneData?: PhoneDataBroker | null;
   /** Remote-desktop control plane; absent on daemons without a stream engine. */
   streamControlPlane?: StreamControlPlane | null;
   /** Engine slot a local owner session registers into (bridge option (a)). */
@@ -1409,6 +1411,7 @@ export class Session {
       ),
   );
   private readonly browserToolsBroker: SessionOptions["browserToolsBroker"];
+  private readonly phoneData: SessionOptions["phoneData"];
   private readonly createNetworkTunnelTicket: SessionOptions["createNetworkTunnelTicket"];
   private readonly clientId: string;
   private readonly authorization: SessionAuthorization;
@@ -2243,6 +2246,7 @@ export class Session {
       getWebSocketRuntimeMetrics,
     } = options;
     this.browserToolsBroker = options.browserToolsBroker;
+    this.phoneData = options.phoneData;
     this.createNetworkTunnelTicket = createNetworkTunnelTicket;
     this.clientId = clientId;
     this.authorization = new SessionAuthorization(
@@ -4621,6 +4625,11 @@ export class Session {
         .catch((error) =>
           this.sessionLogger.error({ err: error }, "Failed to release revoked browser hosting"),
         );
+      void this.delivery
+        .releaseFamily("phone-data")
+        .catch((error) =>
+          this.sessionLogger.error({ err: error }, "Failed to release revoked phone data"),
+        );
     }
     // Binary plugin events skip the outbound permission check, so revocation ends the streams.
     if (!this.authorization.allowsPermission("daemon.manage")) {
@@ -4688,9 +4697,42 @@ export class Session {
     this.emit(message);
   }
 
-  /** Browser tabs open where the person is, so remember which client wrote to the agent. */
+  /**
+   * Browser tabs open where the person is, and phone data comes from the phone of the person
+   * asking, so remember which client wrote to the agent.
+   */
   private noteBrowserRequester(agentId: string, fromAgentId?: string): void {
-    if (!fromAgentId) this.browserToolsBroker?.noteRequester(agentId, this.clientId);
+    if (fromAgentId) return;
+    this.browserToolsBroker?.noteRequester(agentId, this.clientId);
+    this.phoneData?.noteRequester(agentId, {
+      clientId: this.clientId,
+      owner: this.isOwnerClient(),
+    });
+  }
+
+  private async registerPhoneData(
+    request: Extract<SessionInboundMessage, { type: "phone.data.register.request" }>,
+  ): Promise<void> {
+    if (!this.phoneData) throw new Error("Phone data is unavailable");
+    let unregister: (() => void) | undefined;
+    const owner = this.delivery.begin("phone-data", undefined, () => unregister?.());
+    try {
+      unregister = this.phoneData.register({
+        id: owner.id,
+        clientId: this.clientId,
+        owner: this.isOwnerClient(),
+        deviceName: request.deviceName,
+        offers: request.offers,
+        send: (message) => owner.emit(message),
+      });
+      this.emit({
+        type: "phone.data.register.response",
+        payload: { requestId: request.requestId, subscriptionId: owner.responseId },
+      });
+    } catch (error) {
+      await owner.release();
+      throw error;
+    }
   }
 
   private async registerBrowserHost(
@@ -5044,6 +5086,15 @@ export class Session {
     const nativePreview = this.nativePreviewSession.dispatch(msg);
     if (nativePreview) return nativePreview;
     if (msg.type === "browser.host.register.request") return this.registerBrowserHost(msg);
+    if (msg.type === "phone.data.register.request") return this.registerPhoneData(msg);
+    if (msg.type === "phone.data.execute.response") {
+      if (source)
+        this.phoneData?.receiveResponse(
+          msg.payload,
+          new Set(this.delivery.subscriptionIds(source, "phone-data")),
+        );
+      return Promise.resolve();
+    }
     if (msg.type === "provider.installation.update.subscribe.request")
       return this.subscribeProviderUpdates(msg);
     if (msg.type === "browser.automation.execute.response") {

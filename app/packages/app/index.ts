@@ -67,6 +67,13 @@ runStartup(
       },
     },
     {
+      // Defined while the bundle loads, so a place crossing can be delivered to a closed app.
+      name: "phone-place-task",
+      run: () => {
+        require("./src/features/phone-data/place-monitor").definePlaceTask();
+      },
+    },
+    {
       name: "app-root-module",
       run: () => {
         RootApp = require("./src/root-app").RootApp;

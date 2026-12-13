@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base ko catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { koPorted } from "@/i18n/resources/amble-ported";
 import { koNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const koDelta = {
   sharedChat: sharedChatResources["ko"],
   dangerousCommands: dangerousCommandsResources["ko"],
   agentProtections: agentProtectionsResources["ko"],
+  phoneData: phoneDataResources["ko"],
   credentialPool: credentialPoolResources["ko"],
   heartbeatTiming: heartbeatTimingResources.ko,
   documentTools: documentToolsResources.ko,

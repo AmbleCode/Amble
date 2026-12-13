@@ -1,0 +1,86 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { MAX_PLACES, MAX_RULES, type PlaceRule, type SavedPlace } from "./places";
+import { NOTHING_SHARED, type PhoneDataSharing } from "./settings";
+import type { SavedShortcut } from "./executor";
+
+export const MAX_SHORTCUTS = 50;
+export const MAX_PEOPLE = 200;
+const MAX_ACTIVITY = 30;
+
+/** Someone the person picked from their contacts. Only these are ever shared. */
+export interface PickedPerson {
+  id: string;
+  name: string;
+}
+
+/** What was asked and how it went. Never the data itself. */
+export interface PhoneDataActivity {
+  at: number;
+  serverId: string;
+  op: string;
+  agentTitle?: string;
+  ok: boolean;
+}
+
+interface PhoneDataState {
+  sharing: Record<string, PhoneDataSharing>;
+  askAboutScreen: boolean;
+  people: PickedPerson[];
+  shortcuts: SavedShortcut[];
+  places: SavedPlace[];
+  rules: PlaceRule[];
+  activity: PhoneDataActivity[];
+  setSharing(serverId: string, change: Partial<PhoneDataSharing>): void;
+  setAskAboutScreen(on: boolean): void;
+  setPeople(people: PickedPerson[]): void;
+  setShortcuts(shortcuts: SavedShortcut[]): void;
+  setPlaces(places: SavedPlace[]): void;
+  addRule(rule: PlaceRule): void;
+  removeRule(id: string): void;
+  note(entry: PhoneDataActivity): void;
+}
+
+export const usePhoneDataStore = create<PhoneDataState>()(
+  persist(
+    (set) => ({
+      sharing: {},
+      askAboutScreen: false,
+      people: [],
+      shortcuts: [],
+      places: [],
+      rules: [],
+      activity: [],
+      setSharing: (serverId, change) =>
+        set((state) => ({
+          sharing: {
+            ...state.sharing,
+            [serverId]: { ...NOTHING_SHARED, ...state.sharing[serverId], ...change },
+          },
+        })),
+      setAskAboutScreen: (askAboutScreen) => set({ askAboutScreen }),
+      setPeople: (people) => set({ people: people.slice(0, MAX_PEOPLE) }),
+      setShortcuts: (shortcuts) => set({ shortcuts: shortcuts.slice(0, MAX_SHORTCUTS) }),
+      setPlaces: (places) =>
+        set((state) => {
+          const kept = places.slice(0, MAX_PLACES);
+          const ids = new Set(kept.map((place) => place.id));
+          return { places: kept, rules: state.rules.filter((rule) => ids.has(rule.placeId)) };
+        }),
+      addRule: (rule) => set((state) => ({ rules: [...state.rules, rule].slice(-MAX_RULES) })),
+      removeRule: (id) => set((state) => ({ rules: state.rules.filter((rule) => rule.id !== id) })),
+      note: (entry) =>
+        set((state) => ({ activity: [entry, ...state.activity].slice(0, MAX_ACTIVITY) })),
+    }),
+    {
+      name: "phone-data",
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+    },
+  ),
+);
+
+export function sharingFor(serverId: string): PhoneDataSharing {
+  return { ...NOTHING_SHARED, ...usePhoneDataStore.getState().sharing[serverId] };
+}

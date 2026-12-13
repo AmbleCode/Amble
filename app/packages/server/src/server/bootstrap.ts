@@ -480,6 +480,7 @@ import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
+import { PhoneDataBroker } from "../features/phone-data/index.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
 import { resolveWorkspaceIdForPath } from "./resolve-workspace-id-for-path.js";
@@ -1203,6 +1204,10 @@ async function assemblePaseoDaemon({
     },
   });
   const headlessBrowserHost = headlessBrowser.start(browserToolsBroker);
+  const phoneData = new PhoneDataBroker({
+    resolveParentAgentId: (agentId) =>
+      getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels),
+  });
   // Filled in once the listeners exist; a tunnel can only be asked for after that.
   let amblePorts: () => number[] = () => [];
   const tunnelManager = new TunnelManager({
@@ -2880,6 +2885,7 @@ async function assemblePaseoDaemon({
       agentStorage,
       workspaces: workspaceRegistry,
       botChat: shareBotChats.check,
+      onGuestMessage: (agentId) => phoneData.noteRequester(agentId, null),
       isOwnerPrincipal: ownerPrincipals(remoteOwner.access),
       // The preview entitlement is composed below; these run only for owner and guest requests.
       paid: () => isPaidTier(connectionHostTier?.() ?? "free"),
@@ -3915,6 +3921,7 @@ async function assemblePaseoDaemon({
     toolsConfig: getCurrentToolsConfig(),
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
+    phoneData,
     paseoToolPolicy:
       runtime.paseoToolPolicy ??
       (runtime.callerAgentId ? agentManager.getPaseoToolPolicy(runtime.callerAgentId) : undefined),
@@ -4494,6 +4501,7 @@ async function assemblePaseoDaemon({
             wsServer.setCloudComputerId(cloudRuntimeConfig?.computerId ?? null);
             wsServer.setHarnessExperiments(harnessExperiments);
             wsServer.setSlackAgent(slackAgentService);
+            wsServer.setPhoneData(phoneData);
             wsServer.setSkillProposals(skillAuthoring.service);
             wsServer.setChannelAgent(channelAgentService);
             wsServer.setA2A(a2aService);

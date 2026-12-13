@@ -1,3 +1,4 @@
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
@@ -172,6 +173,7 @@ const ukBase = {
   documentTools: documentToolsResources.uk,
   dangerousCommands: dangerousCommandsResources["uk"],
   agentProtections: agentProtectionsResources["uk"],
+  phoneData: phoneDataResources["uk"],
   projectRemovalSchedules: projectRemovalSchedulesResources["uk"],
   executionLocation: executionLocationResources["uk"],
   ambleRouting: ambleRoutingResources["uk"],

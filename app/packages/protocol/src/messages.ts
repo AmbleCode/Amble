@@ -204,6 +204,12 @@ import {
   BrowserAutomationExecuteRequestSchema,
   BrowserAutomationExecuteResponseSchema,
 } from "./browser-automation/rpc-schemas.js";
+import {
+  PhoneDataExecuteRequestSchema,
+  PhoneDataExecuteResponseSchema,
+  PhoneDataRegisterRequestSchema,
+  PhoneDataRegisterResponseSchema,
+} from "./phone-data.js";
 import { BrowserAutomationHostCapabilitySchema } from "./browser-automation/capabilities.js";
 import {
   PaseoConfigRawSchema,
@@ -5519,12 +5525,14 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   NetworkTunnelCreateTicketRequestSchema,
 
   BrowserHostRegisterRequestSchema,
+  PhoneDataRegisterRequestSchema,
   SubscriptionReleaseRequestSchema,
   SessionEventsSetSubscriptionRequestSchema,
   HubExecutionAgentCreateRequestSchema,
   HubExecutionAgentValidateRequestSchema,
   HubExecutionControlRequestSchema,
   BrowserAutomationExecuteResponseSchema,
+  PhoneDataExecuteResponseSchema,
   VoiceAudioChunkMessageSchema,
   AbortRequestMessageSchema,
   AudioPlayedMessageSchema,
@@ -6535,6 +6543,9 @@ export const ServerInfoStatusPayloadSchema = z
         browserDeviceEmulation: z.boolean().optional(),
         // COMPAT(agentWorkflowNavigation): additive client UI owners; retain old methods through 2027-10-22.
         agentWorkflowNavigation: z.boolean().optional(),
+        // COMPAT(phoneData): added in v0.2.6. Phones offer data only to hosts that advertise it;
+        // remove the gate once the supported host floor includes it.
+        phoneData: z.boolean().optional(),
         // COMPAT(previewRtcLan): free browser-legal LAN project-preview data channel.
         // Absent on older hosts; remove after the supported host floor includes it.
         previewRtcLan: z.boolean().optional(),
@@ -11192,6 +11203,7 @@ type SessionOutboundMessageOptions = [
   typeof TunnelExposureCloseResponseSchema,
   typeof NetworkTunnelCreateTicketResponseSchema,
   typeof BrowserHostRegisterResponseSchema,
+  typeof PhoneDataRegisterResponseSchema,
   typeof SubscriptionReleaseResponseSchema,
   typeof SessionEventsSetSubscriptionResponseSchema,
   typeof HubExecutionAgentCreateResponseSchema,
@@ -11200,6 +11212,7 @@ type SessionOutboundMessageOptions = [
   typeof HubExecutionAgentUpdateSchema,
   typeof HubExecutionAgentStreamSchema,
   typeof BrowserAutomationExecuteRequestSchema,
+  typeof PhoneDataExecuteRequestSchema,
   typeof PluginCatalogGetResponseSchema,
   typeof PluginListResponseSchema,
   typeof PluginLogsGetResponseSchema,
@@ -11839,6 +11852,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   NetworkTunnelCreateTicketResponseSchema,
 
   BrowserHostRegisterResponseSchema,
+  PhoneDataRegisterResponseSchema,
   SubscriptionReleaseResponseSchema,
   SessionEventsSetSubscriptionResponseSchema,
   HubExecutionAgentCreateResponseSchema,
@@ -11847,6 +11861,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   HubExecutionAgentUpdateSchema,
   HubExecutionAgentStreamSchema,
   BrowserAutomationExecuteRequestSchema,
+  PhoneDataExecuteRequestSchema,
   PluginCatalogGetResponseSchema,
   PluginListResponseSchema,
   PluginLogsGetResponseSchema,

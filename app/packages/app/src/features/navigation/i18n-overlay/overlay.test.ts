@@ -127,6 +127,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "credentialPool",
   "dangerousCommands",
   "agentProtections",
+  "phoneData",
   "botsHandoffCard",
   "botsActions",
   "scheduleRunOn",
