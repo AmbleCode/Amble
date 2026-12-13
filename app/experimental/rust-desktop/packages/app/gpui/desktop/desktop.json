@@ -1,0 +1,12 @@
+{
+  "identifier": "org.amble.experimental.gpui",
+  "icon": "../../../desktop/assets/icon.png",
+  "window": {
+    "title": "Amble Experimental",
+    "width": 1200,
+    "height": 800,
+
+    "menuBar": false
+  },
+  "bundle": { "macos": { "minimumSystemVersion": "15.0" } }
+}

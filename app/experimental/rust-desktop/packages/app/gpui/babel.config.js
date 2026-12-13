@@ -1,0 +1,27 @@
+// Modified by Amble Contributors. See experimental/rust-desktop/NOTICE.md.
+// One GPUI bundle runs on macOS, Linux and Windows, so `Platform.OS` is the host
+// the runtime reports, and @react-native-gpui/core turns Metro's platform
+// inlining off. babel-preset-expo still folds `Platform.OS` to the Metro
+// platform ("desktop") in release bundles. Plugins visit a node before presets
+// do, so skipping it here keeps the runtime read.
+function keepRuntimePlatformOS() {
+  return {
+    name: "amble-gpui-runtime-platform-os",
+    visitor: {
+      MemberExpression(path) {
+        if (path.matchesPattern("Platform.OS")) path.skip();
+      },
+    },
+  };
+}
+
+module.exports = function (api) {
+  api.cache(true);
+  return {
+    presets: [[require.resolve("babel-preset-expo"), { unstable_transformImportMeta: true }]],
+    plugins: [
+      keepRuntimePlatformOS,
+      [require.resolve("react-native-unistyles/plugin"), { root: "../src" }],
+    ],
+  };
+};

@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import test from "node:test";
+import vm from "node:vm";
+import storage from "./packages/app/gpui/adapters/async-storage.js";
+import * as files from "./packages/app/gpui/adapters/files.js";
+import * as secure from "./packages/app/gpui/adapters/secure-store.js";
+
+const read = (file) => readFileSync(new URL(file, import.meta.url), "utf8");
+const project = "./packages/app/gpui/";
+
+test("the experimental shell uses Amble identity and a distinct private package", () => {
+  const app = JSON.parse(read(project + "app.experimental.json"));
+  assert.equal(app.name, "Amble");
+  assert.equal(
+    JSON.parse(read(project + "desktop/desktop.json")).identifier,
+    "org.amble.experimental.gpui",
+  );
+  assert.ok(read(project + "index.js").includes('registerComponent("Amble"'));
+  const manifest = JSON.parse(read(project + "package.json"));
+  assert.equal(manifest.private, true);
+  assert.equal(JSON.parse(read(project + "package-lock.json")).name, manifest.name);
+});
+
+test("route discovery keeps Amble screens and excludes tests and native intent handlers", () => {
+  const context = { exports: {}, require: { context: (root, recursive, filter) => filter } };
+  vm.runInNewContext(
+    read(project + "routes.js").replace("export const ctx", "exports.ctx"),
+    context,
+  );
+  const filter = context.exports.ctx;
+  for (const file of readdirSync(new URL("../../packages/app/src/app/", import.meta.url), {
+    recursive: true,
+  })) {
+    if (!file.endsWith(".tsx")) continue;
+    assert.equal(
+      filter.test("./" + file.replaceAll("\\", "/")),
+      !/\.(test|spec)\.|\+native-intent/.test(file),
+      file,
+    );
+  }
+});
+
+test("files and secrets fail closed, ordinary settings remain session scoped", async () => {
+  assert.equal(await secure.isAvailableAsync(), false);
+  await assert.rejects(secure.setItemAsync("identity", "test"), /unavailable/);
+  await assert.rejects(secure.getItemAsync("identity"), /unavailable/);
+  assert.equal(await storage.getItem("identity"), null);
+  assert.equal((await files.requestMediaLibraryPermissionsAsync()).granted, false);
+  await assert.rejects(files.readAsStringAsync("file:///test"), /unavailable/);
+  await assert.rejects(files.shareAsync("file:///test"), /unavailable/);
+  await storage.multiSet([
+    ["a", "1"],
+    ["b", "2"],
+  ]);
+  await storage.multiRemove(["a"]);
+  assert.deepEqual(await storage.multiGet(["a", "b"]), [
+    ["a", null],
+    ["b", "2"],
+  ]);
+  await storage.clear();
+  assert.deepEqual(await storage.getAllKeys(), []);
+});
