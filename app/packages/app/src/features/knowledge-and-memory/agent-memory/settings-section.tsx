@@ -137,19 +137,73 @@ function Connected({ client }: { client: AgentMemoryClient }) {
           ) : null}
         </View>
       </SettingsSection>
-      {memory?.pending.length ? (
-        <SettingsSection title={t("agentMemory.waiting")}>
+      {memory ? (
+        <MemoryOwner stores={memory.stores} pending={memory.pending} busy={busy} apply={apply} />
+      ) : null}
+      {memory?.bots.map((bot) => (
+        <MemoryOwner
+          key={bot.id}
+          botId={bot.id}
+          botName={bot.name}
+          stores={bot.stores}
+          pending={bot.pending}
+          busy={busy}
+          apply={apply}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** The stored entries of the owner, or of one Bot. */
+function MemoryOwner({
+  botId,
+  botName,
+  stores,
+  pending,
+  busy,
+  apply,
+}: {
+  botId?: string;
+  botName?: string;
+  stores: AgentMemoryStore[];
+  pending: AgentMemoryPending[];
+  busy: boolean;
+  apply: Apply;
+}) {
+  const { t } = useTranslation();
+  const named = (title: string) => (botName ? `${botName} · ${title}` : title);
+  return (
+    <>
+      {pending.length ? (
+        <SettingsSection title={named(t("agentMemory.waiting"))}>
           <View style={settingsStyles.card}>
-            {memory.pending.map((row, index) => (
-              <PendingRow key={row.id} row={row} bordered={index > 0} busy={busy} apply={apply} />
+            {pending.map((row, index) => (
+              <PendingRow
+                key={row.id}
+                botId={botId}
+                row={row}
+                bordered={index > 0}
+                busy={busy}
+                apply={apply}
+              />
             ))}
           </View>
         </SettingsSection>
       ) : null}
-      {memory?.stores.map((store) => (
-        <StoreSection key={store.target} store={store} busy={busy} apply={apply} />
+      {stores.map((store) => (
+        <StoreSection
+          key={store.target}
+          botId={botId}
+          title={named(
+            store.target === "user" ? t("agentMemory.profile") : t("agentMemory.enabled"),
+          )}
+          store={store}
+          busy={busy}
+          apply={apply}
+        />
       ))}
-    </View>
+    </>
   );
 }
 
@@ -185,11 +239,13 @@ function SwitchRow({
 }
 
 function PendingRow({
+  botId,
   row,
   bordered,
   busy,
   apply,
 }: {
+  botId?: string;
   row: AgentMemoryPending;
   bordered: boolean;
   busy: boolean;
@@ -197,12 +253,12 @@ function PendingRow({
 }) {
   const { t } = useTranslation();
   const approve = useCallback(
-    () => void apply({ kind: "decide", pendingId: row.id, approve: true }),
-    [apply, row.id],
+    () => void apply({ kind: "decide", botId, pendingId: row.id, approve: true }),
+    [apply, botId, row.id],
   );
   const reject = useCallback(
-    () => void apply({ kind: "decide", pendingId: row.id, approve: false }),
-    [apply, row.id],
+    () => void apply({ kind: "decide", botId, pendingId: row.id, approve: false }),
+    [apply, botId, row.id],
   );
   const lines = row.operations.map((operation) =>
     [
@@ -229,10 +285,14 @@ function PendingRow({
 }
 
 function StoreSection({
+  botId,
+  title,
   store,
   busy,
   apply,
 }: {
+  botId?: string;
+  title: string;
   store: AgentMemoryStore;
   busy: boolean;
   apply: Apply;
@@ -245,12 +305,13 @@ function StoreSection({
     async (content: string) => {
       const saved = await apply({
         kind: "write",
+        botId,
         target: store.target,
         operation: { action: "add", content },
       });
       if (saved) setAdding(false);
     },
-    [apply, store.target],
+    [apply, botId, store.target],
   );
   const addButton = useMemo(
     () => (
@@ -261,14 +322,12 @@ function StoreSection({
     [adding, busy, open, t],
   );
   return (
-    <SettingsSection
-      title={store.target === "user" ? t("agentMemory.profile") : t("agentMemory.enabled")}
-      trailing={addButton}
-    >
+    <SettingsSection title={title} trailing={addButton}>
       <View style={settingsStyles.card}>
         {store.entries.map((entry, index) => (
           <EntryRow
             key={entry}
+            botId={botId}
             entry={entry}
             target={store.target}
             bordered={index > 0}
@@ -290,12 +349,14 @@ function StoreSection({
 }
 
 function EntryRow({
+  botId,
   entry,
   target,
   bordered,
   busy,
   apply,
 }: {
+  botId?: string;
   entry: string;
   target: AgentMemoryTarget;
   bordered: boolean;
@@ -310,12 +371,13 @@ function EntryRow({
     async (content: string) => {
       const saved = await apply({
         kind: "write",
+        botId,
         target,
         operation: { action: "patch", oldText: entry, content },
       });
       if (saved) setEditing(false);
     },
-    [apply, entry, target],
+    [apply, botId, entry, target],
   );
   const remove = useCallback(async () => {
     const confirmed = await confirmDialog({
@@ -326,8 +388,13 @@ function EntryRow({
       destructive: true,
     });
     if (confirmed)
-      await apply({ kind: "write", target, operation: { action: "remove", oldText: entry } });
-  }, [apply, entry, target, t]);
+      await apply({
+        kind: "write",
+        botId,
+        target,
+        operation: { action: "remove", oldText: entry },
+      });
+  }, [apply, botId, entry, target, t]);
   if (editing) return <Editor initial={entry} busy={busy} onSave={save} onCancel={close} />;
   return (
     <View style={[styles.entry, bordered ? settingsStyles.rowBorder : null]}>

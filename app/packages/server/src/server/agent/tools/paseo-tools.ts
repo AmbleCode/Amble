@@ -3831,8 +3831,8 @@ function createToolCatalog(
     !managerCoordinator &&
     (callerAgentId || scope === "agent")
   )
-    registerHostMemoryTool(registerTool, hostMemory, async () =>
-      callerAgentId ? agentManager.allowsHostMemory(callerAgentId) : false,
+    registerHostMemoryTool(registerTool, async () =>
+      callerAgentId ? agentManager.memoryForAgent(callerAgentId) : null,
     );
 
   registerTool(

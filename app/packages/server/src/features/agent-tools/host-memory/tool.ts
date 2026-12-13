@@ -33,20 +33,21 @@ const InputSchema = z.object({
 
 export function registerHostMemoryTool(
   register: Register,
-  memory: HostMemory,
-  allowed: () => Promise<boolean>,
+  /** The memory the caller may write, or null when this chat has none. */
+  memoryFor: () => Promise<HostMemory | null>,
 ): void {
   register(
     "memory",
     {
       title: "Memory",
       description:
-        "Save, change or remove an entry in this computer's persistent memory, shared by later chats. Entries are already in your instructions, so there is no read action.",
+        "Save, change or remove an entry in this computer's persistent memory, read by later chats. Entries are already in your instructions, so there is no read action.",
       inputSchema: InputSchema,
     },
     async (raw) => {
       try {
-        if (!(await allowed())) throw new HostMemoryError("Memory is not available in this chat.");
+        const memory = await memoryFor();
+        if (!memory) throw new HostMemoryError("Memory is not available in this chat.");
         const input = InputSchema.parse(raw);
         const requested =
           input.operations ?? (input.action ? [{ ...input, action: input.action }] : []);

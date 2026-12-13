@@ -250,7 +250,7 @@ import {
   promptHasChatHistoryAttachment,
   renderProviderPromptText,
 } from "./provider-switch/index.js";
-import { pairedDeviceOwner, type AgentOwner } from "./agent-owner.js";
+import type { AgentOwner } from "./agent-owner.js";
 import type {
   AgentCompletionCursor,
   AgentTimelineFetchOptions,
@@ -923,6 +923,18 @@ export type AttentionState =
     };
 
 /** Private helpers and background agents report to their creator, never to the user. */
+interface HostMemoryOwners {
+  isOwnerDevice(principalId: string): boolean;
+  /** The Bot a chat was enrolled as, if it was. */
+  enrolledBot(agentId: string): Promise<string | null>;
+}
+
+interface MemoryFacts {
+  internal?: boolean;
+  owner?: AgentOwner;
+  labels?: Record<string, string>;
+}
+
 function raisesAttention(agent: Pick<ManagedAgent, "internal" | "background">): boolean {
   return !agent.internal && !agent.background;
 }
@@ -1715,6 +1727,8 @@ export class AgentManager {
   private botNativeMcp: BotsNativeMcpAuthority | null = null;
   private workspaceShare: WorkspaceShareAuthority | null = null;
   private hostMemory: HostMemory | null = null;
+  private memoryOwners: HostMemoryOwners | null = null;
+  private readonly plannedBotChats = new Map<string, string>();
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
@@ -1996,32 +2010,66 @@ export class AgentManager {
     this.onAgentAttention = callback;
   }
 
-  setHostMemory(memory: HostMemory): void {
+  setHostMemory(memory: HostMemory, owners: HostMemoryOwners): void {
     this.hostMemory = memory;
+    this.memoryOwners = owners;
+  }
+
+  /** A Bot chat that is about to be created, before it carries anything that says so. */
+  noteBotChat(agentId: string, botId: string): void {
+    this.plannedBotChats.set(agentId, botId);
+  }
+
+  private async botOfChat(agentId: string, facts: MemoryFacts): Promise<string | null> {
+    return (
+      readBotAgentDescriptor(facts.labels)?.dotId ??
+      this.plannedBotChats.get(agentId) ??
+      (await this.memoryOwners?.enrolledBot(agentId)) ??
+      null
+    );
   }
 
   /**
-   * The owner's memory stays with the owner's own chats: not internal helpers, not Bots, not chats
-   * opened by a paired device, and not chats shared with other people.
+   * Which memory a chat reads and writes. A Bot has its own. The owner's memory is for chats the
+   * owner started, on this computer or a full-access device of theirs; never internal helpers,
+   * app-only devices, other computers' delegations, a Bot's helpers or shared chats.
    */
-  async allowsHostMemory(
-    agentId: string,
-    facts?: { internal?: boolean; owner?: AgentOwner; labels?: Record<string, string> },
-  ): Promise<boolean> {
-    const known = facts ?? this.agents.get(agentId);
-    if (!known || known.internal) return false;
-    if (pairedDeviceOwner(known.owner) || readBotAgentDescriptor(known.labels)) return false;
-    if (this.workspaceShare?.isShared(agentId) || this.isGuestTurn(agentId)) return false;
-    return !(await this.isHostMetadataProtectedAgent(agentId));
+  async memoryForAgent(agentId: string, facts?: MemoryFacts): Promise<HostMemory | null> {
+    const known: MemoryFacts | undefined = facts ?? this.agents.get(agentId);
+    if (!this.hostMemory || !known || known.internal) return null;
+    if (this.workspaceShare?.isShared(agentId) || this.isGuestTurn(agentId)) return null;
+    const botId = await this.botOfChat(agentId, known);
+    if (botId) return this.hostMemory.forBot(botId);
+    if (!this.ownedByTheOwner(known.owner)) return null;
+    const parent = getParentAgentIdFromLabels(known.labels ?? {});
+    if (!parent) return this.hostMemory;
+    const helpsABot =
+      (await this.botOfChat(parent, this.agents.get(parent) ?? {})) !== null ||
+      (await this.isHostMetadataProtectedAgent(parent));
+    return helpsABot ? null : this.hostMemory;
+  }
+
+  private ownedByTheOwner(owner: AgentOwner | undefined): boolean {
+    if (!owner) return true;
+    if (owner.kind !== "device") return false;
+    try {
+      return this.memoryOwners?.isOwnerDevice(owner.principalId) === true;
+    } catch {
+      return false; // No longer paired.
+    }
   }
 
   private async hostMemoryPrompt(
     agentId: string,
-    opening: { internal?: boolean; owner?: AgentOwner; labels?: Record<string, string> },
+    opening: MemoryFacts & { title?: string | null },
   ): Promise<string> {
-    if (!this.hostMemory || !(await this.allowsHostMemory(agentId, opening))) return "";
     try {
-      return renderMemoryPrompt(await this.hostMemory.state());
+      const memory = await this.memoryForAgent(agentId, opening);
+      if (!memory) return "";
+      if (memory === this.hostMemory) return renderMemoryPrompt(await memory.state());
+      const name = readBotAgentDescriptor(opening.labels)?.name ?? opening.title;
+      if (name) await memory.rememberName(name);
+      return renderMemoryPrompt(await memory.state(), "yours alone as this Bot");
     } catch (error) {
       this.logger.warn({ err: error, agentId }, "Memory could not be loaded for this session");
       return "";

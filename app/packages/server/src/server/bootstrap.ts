@@ -2989,7 +2989,12 @@ async function assemblePaseoDaemon({
     logger,
   });
   const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
-  agentManager.setHostMemory(hostMemory);
+  agentManager.setHostMemory(hostMemory, {
+    isOwnerDevice: (principalId) =>
+      isLocalOwnerPrincipalId(principalId) ||
+      remoteOwner.access.requirePrincipal(principalId).permissions.includes("daemon.manage"),
+    enrolledBot: (agentId) => botsRuntime.enrolledDotId(agentId),
+  });
   const {
     botsPagesHost,
     botsRuntime,

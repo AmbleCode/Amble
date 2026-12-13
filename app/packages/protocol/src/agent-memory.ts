@@ -36,21 +36,36 @@ export const AgentMemoryPendingSchema = z.object({
 });
 export type AgentMemoryPending = z.infer<typeof AgentMemoryPendingSchema>;
 
+export const AgentMemoryBotSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  stores: z.array(AgentMemoryStoreSchema),
+  pending: z.array(AgentMemoryPendingSchema),
+});
+export type AgentMemoryBot = z.infer<typeof AgentMemoryBotSchema>;
+
 export const AgentMemoryStateSchema = z.object({
   settings: AgentMemorySettingsSchema,
   stores: z.array(AgentMemoryStoreSchema),
   pending: z.array(AgentMemoryPendingSchema),
+  bots: z.array(AgentMemoryBotSchema),
 });
 export type AgentMemoryState = z.infer<typeof AgentMemoryStateSchema>;
 
 export const AgentMemoryChangeSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("write"),
+    botId: z.string().optional(),
     target: AgentMemoryTargetSchema,
     operation: AgentMemoryOperationSchema,
   }),
   z.object({ kind: z.literal("settings"), settings: AgentMemorySettingsSchema.partial() }),
-  z.object({ kind: z.literal("decide"), pendingId: z.string(), approve: z.boolean() }),
+  z.object({
+    kind: z.literal("decide"),
+    botId: z.string().optional(),
+    pendingId: z.string(),
+    approve: z.boolean(),
+  }),
 ]);
 export type AgentMemoryChange = z.infer<typeof AgentMemoryChangeSchema>;
 

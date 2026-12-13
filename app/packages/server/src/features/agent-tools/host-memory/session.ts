@@ -35,9 +35,12 @@ export class HostMemorySession {
       if (!memory) throw new HostMemoryError("Memory is unavailable on this computer.");
       if (msg.type === "agent_memory.apply_change.request") {
         const { change } = msg;
-        if (change.kind === "write") await memory.ownerWrite(change.target, change.operation);
-        else if (change.kind === "settings") await memory.updateSettings(change.settings);
-        else await memory.decide(change.pendingId, change.approve);
+        if (change.kind === "settings") await memory.updateSettings(change.settings);
+        else {
+          const store = change.botId ? memory.forBot(change.botId) : memory;
+          if (change.kind === "write") await store.ownerWrite(change.target, change.operation);
+          else await store.decide(change.pendingId, change.approve);
+        }
       }
       state = await memory.state();
     } catch (caught) {

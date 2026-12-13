@@ -2875,6 +2875,7 @@ export class Session {
       signal: () => this.delivery.requestSignal,
       workspaceReady: async (id) => (await this.workspaceRegistry.get(id)) !== null,
       discard: async (id) => void (await this.archiveAgentForClose(id)),
+      planned: (agentId, dotId) => this.agentManager.noteBotChat(agentId, dotId),
       logger: this.sessionLogger,
     });
     this.botSession = createBotsSessionHandler({

@@ -12,8 +12,11 @@ Persistent memory for ordinary chats, modelled on Hermes Agent's built-in memory
   approval, in which case they wait in `pending.json`.
 - Entries that look like instructions to a later agent are refused (`scan.ts`). This is a pattern
   check, not proof of safety.
-- Left out of shared chats, chats opened by a paired device, internal helper agents and Bots
-  (Bots keep their own memory). A chat shared after it started already holds its copy.
+- Each Bot has its own memory under `bots/<bot id>`, with the same files, limits and switches. It
+  never reads the owner's memory or another Bot's.
+- The owner's memory is for chats the owner started here or from a device with full access. It is
+  left out of shared chats, app-only devices, chats delegated by another computer and internal
+  helper agents. A chat shared after it started already holds its copy.
 - Delivery needs a provider adapter that appends session instructions (Claude, Codex, OpenCode,
   OMP). Others get the tool but no loaded memory.
 

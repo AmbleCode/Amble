@@ -77,3 +77,23 @@ test("a store that is turned off takes no agent writes and is not loaded", async
   );
   expect(renderMemoryPrompt(await memory.state())).toBe("");
 });
+
+test("keeps each Bot's memory apart from the owner's and from other Bots", async () => {
+  const memory = new HostMemory(directory);
+  await memory.agentWrite("memory", [{ action: "add", content: "Owner's note." }]);
+  await memory.forBot("scout").agentWrite("memory", [{ action: "add", content: "Scout's note." }]);
+  const state = await memory.state();
+  expect(state.stores[0].entries).toEqual(["Owner's note."]);
+  expect(state.bots.map((bot) => [bot.id, bot.stores[0].entries])).toEqual([
+    ["scout", ["Scout's note."]],
+  ]);
+  expect((await memory.forBot("other").state()).stores[0].entries).toEqual([]);
+});
+
+test("a Bot follows the computer's switches", async () => {
+  const memory = new HostMemory(directory);
+  await memory.updateSettings({ memoryEnabled: false });
+  await expect(
+    memory.forBot("scout").agentWrite("memory", [{ action: "add", content: "x" }]),
+  ).rejects.toThrow("turned this memory off");
+});

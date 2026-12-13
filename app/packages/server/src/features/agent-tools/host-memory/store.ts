@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   AgentMemoryPendingSchema,
   AgentMemorySettingsSchema,
+  type AgentMemoryBot,
   type AgentMemoryOperation,
   type AgentMemoryPending,
   type AgentMemorySettings,
@@ -19,6 +20,7 @@ export const CHAR_LIMITS: Record<AgentMemoryTarget, number> = { memory: 2200, us
 const FILES: Record<AgentMemoryTarget, string> = { memory: "MEMORY.md", user: "USER.md" };
 const TARGETS: AgentMemoryTarget[] = ["memory", "user"];
 const MAX_PENDING = 50;
+const BOT_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const DEFAULT_SETTINGS: AgentMemorySettings = {
   memoryEnabled: true,
   userProfileEnabled: true,
@@ -97,8 +99,54 @@ async function readText(file: string): Promise<string | null> {
  */
 export class HostMemory {
   private queue: Promise<unknown> = Promise.resolve();
+  private readonly bots = new Map<string, HostMemory>();
 
-  constructor(private readonly directory: string) {}
+  /** A Bot's memory keeps its own files and follows the computer's switches. */
+  constructor(
+    private readonly directory: string,
+    private readonly settingsDirectory = directory,
+  ) {}
+
+  /** The separate memory of one Bot: never the owner's, never another Bot's. */
+  forBot(botId: string): HostMemory {
+    if (!BOT_ID.test(botId)) throw new HostMemoryError("Unknown Bot.");
+    let memory = this.bots.get(botId);
+    if (!memory) {
+      memory = new HostMemory(path.join(this.directory, "bots", botId), this.settingsDirectory);
+      this.bots.set(botId, memory);
+    }
+    return memory;
+  }
+
+  /** Records the name shown for a Bot's memory in Settings. */
+  async rememberName(name: string): Promise<void> {
+    await this.write("name.txt", name.slice(0, 120));
+  }
+
+  private async botStates(): Promise<AgentMemoryBot[]> {
+    let ids: string[];
+    try {
+      ids = await fs.readdir(path.join(this.directory, "bots"));
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+    return Promise.all(
+      ids
+        .filter((id) => BOT_ID.test(id))
+        .sort()
+        .map(async (id) => {
+          const memory = this.forBot(id);
+          const name = await readText(path.join(memory.directory, "name.txt"));
+          return {
+            id,
+            name: name?.trim() || id,
+            stores: await Promise.all(TARGETS.map((target) => memory.store(target))),
+            pending: await memory.pending(),
+          };
+        }),
+    );
+  }
 
   private serialize<T>(task: () => Promise<T>): Promise<T> {
     const run = this.queue.then(task, task);
@@ -116,7 +164,7 @@ export class HostMemory {
   }
 
   async settings(): Promise<AgentMemorySettings> {
-    const raw = await readText(path.join(this.directory, "settings.json"));
+    const raw = await readText(path.join(this.settingsDirectory, "settings.json"));
     if (!raw) return { ...DEFAULT_SETTINGS };
     const parsed = AgentMemorySettingsSchema.partial().safeParse(JSON.parse(raw));
     if (!parsed.success) throw new HostMemoryError("Memory settings are unreadable.");
@@ -142,6 +190,7 @@ export class HostMemory {
       settings: await this.settings(),
       stores: await Promise.all(TARGETS.map((target) => this.store(target))),
       pending: await this.pending(),
+      bots: await this.botStates(),
     };
   }
 
