@@ -3,6 +3,8 @@ import type { AgentPermissionAction } from "./agent-types.js";
 const NOTIFICATION_PREVIEW_LIMIT = 220;
 
 export const AGENT_PERMISSION_NOTIFICATION_CATEGORY = "lyre.agent-permission";
+/** Offered when the lock screen does not show the request in full: it can only be denied there. */
+export const AGENT_PERMISSION_DENY_CATEGORY = "lyre.agent-permission.deny";
 export const AGENT_PERMISSION_APPROVE_ACTION_ID = "approve";
 export const AGENT_PERMISSION_DENY_ACTION_ID = "deny";
 export type NotificationMode = "mine" | "all" | "off";

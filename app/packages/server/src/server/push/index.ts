@@ -148,12 +148,19 @@ export function createPushNotifications(options: {
                   return (
                     original &&
                     subscriber.principalId === original?.principalId &&
-                    subscriber.clientId === original?.clientId
+                    subscriber.clientId === original?.clientId &&
+                    // A retry built before encryption changed must not go out.
+                    subscriber.encryption?.keyId === original?.encryption?.keyId
                   );
                 })
                 .map(({ token }) => token),
             ),
           badges,
+          new Map(
+            subscribers.flatMap(({ token, encryption }) =>
+              encryption ? [[token, encryption] as const] : [],
+            ),
+          ),
         );
       }
     },

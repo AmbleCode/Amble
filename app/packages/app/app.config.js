@@ -247,8 +247,9 @@ export default applyAmbleIdentity({
       ],
       withAndroidSplashWindowBackground,
       ...buildProfile.notificationPlugins,
-      // Bot pictures on notifications (iOS extension + Android receiver); needs expo-notifications.
-      ...(process.env.LYRE_NOTIFICATION_AVATARS === "1" &&
+      // Bot pictures and sealed pushes (iOS extension + Android receiver); needs expo-notifications.
+      ...((process.env.LYRE_NOTIFICATION_AVATARS === "1" ||
+        process.env.LYRE_PUSH_ENCRYPTION === "1") &&
       buildProfile.notificationPlugins.length > 0
         ? [withNotificationAvatars]
         : []),
@@ -288,6 +289,9 @@ export default applyAmbleIdentity({
     ],
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
+      // Shows the encrypted push setting only where the code that opens one is built in.
+      ambleEncryptedPushEnabled:
+        process.env.LYRE_PUSH_ENCRYPTION === "1" && buildProfile.notificationPlugins.length > 0,
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
       ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS === "1",

@@ -25,6 +25,7 @@ import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runti
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { hostDisplayName } from "@/types/host-connection";
 import { AppBadgeSettings } from "@/features/navigation/app-badge";
+import { PushEncryptionSettings } from "@/features/navigation/push-encryption/settings";
 
 interface ModeOption {
   value: NotificationMode;
@@ -227,6 +228,7 @@ export function NotificationSettings({ heading = true }: { heading?: boolean }) 
         </SettingsCard>
         <AppBadgeSettings />
       </SettingsSection>
+      <PushEncryptionSettings />
       {isDesktopApp ? (
         <SettingsSection
           title={t("settings.notifications.sound.title")}

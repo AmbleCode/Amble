@@ -67,6 +67,12 @@ picture. Add both when testing that path in the simulator. See
 An Android FCM launch intent needs `google.message_id` and a JSON `body` extra.
 An arbitrary Activity launch with data extras does not exercise Expo's FCM path.
 
+With encrypted push on, `body` holds only `{"ambleSealed": …}` and the words are generic.
+The iOS extension and Android receiver open it for the lock screen, and the app opens it again
+on tap before routing or answering. Change the sealed format in all four places together:
+the host, the app, Swift and Kotlin, with `push-encryption.vector.json` as the shared check. See
+[Encrypted push](../packages/app/src/features/navigation/push-encryption/README.md).
+
 Foreground pushes remain in Notification Center without a banner or sound.
 This preserves notifications sent with stale presence information.
 

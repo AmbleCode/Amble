@@ -1,0 +1,27 @@
+{
+  "key": {
+    "keyId": "00112233445566778899aabbccddeeff",
+    "key": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc"
+  },
+  "envelope": {
+    "v": 1,
+    "kid": "00112233445566778899aabbccddeeff",
+    "iat": 1800000000,
+    "n": "BwcHBwcHBwcHBwcH",
+    "ct": "tbk-VnKK2kd2y8BdWrfSVCLA4nSKXhQEHOx8jPqBfrDenvSFPbW5EJ2cl4c-IC_V_BUIfV6E6DzyJwgX0vf4aah1CRIHs-0-Rvaro-TNj3X1CSJDKHYSeMK0oVRBgWw5sYcqQsHJpVJCVKU6Dh2-wu4LRhmk4IxhcApUw5cUhg1m02SPMQtYSbnlYb5FBAwkxQmeW3HUpYrntPrTDm9aPhA8M4J6kyF_Xv3NMAtesVeQG43FZdjaRwphYT2I7WEIta3PW8hckF4AKQfy1hBTc-uhDTajRi5xZ5DGyE0i3COGA-GPdadarz5gHBYkOC2TBM1-UgmGxqB4KcCqtCLLWdwd9A2988pO-t0QuNChNA"
+  },
+  "content": {
+    "title": "Agent needs permission",
+    "body": "Run: git push",
+    "data": {
+      "serverId": "srv-1",
+      "agentId": "agent-1",
+      "reason": "permission",
+      "permissionRequestId": "req-1",
+      "allowActionId": "a",
+      "denyActionId": "d"
+    },
+    "categoryId": "lyre.agent-permission",
+    "name": "Release chat"
+  }
+}

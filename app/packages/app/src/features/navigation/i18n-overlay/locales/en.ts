@@ -43,6 +43,7 @@ import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { pushEncryptionResources } from "@/i18n/resources/push-encryption";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources, type Widen } from "../merge";
@@ -62,6 +63,7 @@ export const enDelta = {
   reactions: messageReactionsResources.en,
   computerControl: computerControlResources.en,
   appBadge: appBadgeResources.en,
+  pushEncryption: pushEncryptionResources.en,
   desktopKeyBar: desktopKeyBarResources.en,
   recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,

@@ -123,7 +123,7 @@ test("adds one managed extension target, embedded in and built before the app", 
   const sources = native[target].buildPhases
     .map(({ value }) => project.hash.project.objects.PBXSourcesBuildPhase[value])
     .find(Boolean);
-  assert.equal(sources.files.length, 3);
+  assert.equal(sources.files.length, 4);
   // A notification extension needs no background mode, VoIP or push-type change.
   assert.doesNotMatch(project.writeSync(), /UIBackgroundModes|voip/i);
 });
@@ -189,12 +189,14 @@ test("writes the extension and Android sources with their Conduit attribution", 
       `${TARGET}.entitlements`,
       "Info.plist",
       "NotificationAvatars.swift",
+      "NotificationSealedPush.swift",
       "NotificationSenderPicture.swift",
       "NotificationService.swift",
       "PrivacyInfo.xcprivacy",
     ]);
     for (const file of [
       "NotificationAvatars.swift",
+      "NotificationSealedPush.swift",
       "NotificationSenderPicture.swift",
       "NotificationService.swift",
     ])
@@ -228,11 +230,32 @@ test("writes the extension and Android sources with their Conduit attribution", 
     assert.deepEqual(fs.readdirSync(android).sort(), [
       "AmbleNotificationsService.kt",
       "NotificationAvatars.kt",
+      "NotificationPushKeys.kt",
+      "NotificationSealedPush.kt",
       "NotificationSenderPicture.kt",
     ]);
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
+});
+
+test("the native readers still match where expo-secure-store keeps the key record", () => {
+  const root = path.dirname(require.resolve("expo-secure-store/package.json"));
+  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+  const module_ = read("android/src/main/java/expo/modules/securestore/SecureStoreModule.kt");
+  assert.match(module_, /SHARED_PREFERENCES_NAME = "SecureStore"/);
+  assert.match(module_, /return "\$keychainService-\$key"/);
+  assert.match(module_, /UNAUTHENTICATED_KEYSTORE_SUFFIX = "keystoreUnauthenticated"/);
+  const encryptor = read(
+    "android/src/main/java/expo/modules/securestore/encryptors/AESEncryptor.kt",
+  );
+  assert.match(encryptor, /return "\$AES_CIPHER:\$baseAlias"/);
+  assert.match(read("ios/SecureStoreModule.swift"), /requireAuthentication \? "auth" : "no-auth"/);
+  const storage = fs.readFileSync(
+    path.join(appRoot, "src/features/navigation/push-encryption/key-storage.native.ts"),
+    "utf8",
+  );
+  assert.match(storage, /SERVICE = "amble-push";\nconst ITEM = "amble-push-keys";/);
 });
 
 test("the App Group name matches the one the app looks for", () => {

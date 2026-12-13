@@ -37,6 +37,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
+      encryption?: import("@getpaseo/protocol/push-encryption").PushEncryption;
     },
   ): void {
     this.sendSessionMessage({
@@ -46,6 +47,7 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
       notificationMode: delivery?.notificationMode,
       workspaceNotificationMutes: delivery?.workspaceNotificationMutes,
       ...(delivery?.appBadge ? { appBadge: delivery.appBadge } : {}),
+      ...(delivery?.encryption ? { encryption: delivery.encryption } : {}),
     });
   }
 

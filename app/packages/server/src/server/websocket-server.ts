@@ -3849,6 +3849,8 @@ export class VoiceAssistantWebSocketServer {
         pushNotificationPreferences: true,
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: true,
+        // COMPAT(pushEncryption): added in v0.2.6, remove gate after 2027-06-13.
+        pushEncryption: true,
         // COMPAT(plugins): added in v0.3.0, remove gate after 2027-08-07.
         plugins: true,
         pluginManagement: true,
@@ -5025,9 +5027,10 @@ export class VoiceAssistantWebSocketServer {
     );
 
     if (plan.shouldPush) {
+      const named = await this.withChatName(notification, agent);
       void this.pushNotificationSender
         .send(
-          withNotificationSender(notification, agent.labels),
+          withNotificationSender(named, agent.labels),
           { kind: "agent", reason: params.reason },
           params.sources,
         )
@@ -5082,6 +5085,20 @@ export class VoiceAssistantWebSocketServer {
   // An agent can finish many times while its first finish is unread, for example when it
   // reacts to each event of a background task. The user hears about an unread finish once.
   // A finish that was not delivered, because the user had the agent on screen, does not count.
+  /** Sealed pushes can name the chat; a plain push never carries this field. */
+  private async withChatName<T extends object>(
+    notification: T,
+    agent: { id: string; config?: { title?: string | null } },
+  ): Promise<T & { name?: string }> {
+    let title = agent.config?.title;
+    try {
+      title = (await this.agentStorage.get(agent.id))?.title ?? title;
+    } catch {
+      // The notification goes out without a stored name.
+    }
+    return title ? { ...notification, name: title } : notification;
+  }
+
   private planOncePerUnreadFinish(
     params: { agentId: string; reason: string; attentionTimestamp: Date | null },
     plan: NotificationPlan,

@@ -28,6 +28,7 @@ import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { pushEncryptionResources } from "@/i18n/resources/push-encryption";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
@@ -47,6 +48,7 @@ export const zhCNDelta = {
   reactions: messageReactionsResources["zh-CN"],
   computerControl: computerControlResources["zh-CN"],
   appBadge: appBadgeResources["zh-CN"],
+  pushEncryption: pushEncryptionResources["zh-CN"],
   desktopKeyBar: desktopKeyBarResources["zh-CN"],
   recoveredDatabase: recoveredDatabaseResources["zh-CN"],
   shareIn: shareInResources["zh-CN"],
