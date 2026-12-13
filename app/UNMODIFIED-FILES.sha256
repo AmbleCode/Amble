@@ -51,7 +51,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 8a4ae1862a48aa8ca15602c62389a1aef3dc59cfc3a608c257a29983315f5312  app/packages/app/babel.config.js
 0d0a8f3bd7a265d0209763c6c1168e92ce89c54186e0874230be337ce1c01158  app/packages/app/e2e/browser/acp-permission-choices.real.spec.ts
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
-6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
@@ -160,7 +159,6 @@ e6cda7bb1a85b123a14e0fbc09cadcb6c31618a79f9b2fb5fadb969e39d151bc  app/packages/a
 a2bb084f3e315e5a073c57f87c4ec82415b0cc3b13bb8d2b03f402aeafb618a7  app/packages/app/e2e/browser/rewind-flow.opencode.real.spec.ts
 d40681f80a0b15c56a1e852c50cc0ca2c30e675607fa116f2a4ede4642b5798b  app/packages/app/e2e/browser/rewind-flow.pi.real.spec.ts
 1a44896f9cbfcd736a40affa9ac5e633683b525895e646c701d4ff55296030a3  app/packages/app/e2e/browser/rewind-flow.shared.ts
-fa3314b18c97eb4c14dd2933e615896b5cabeb8dccb104d15b09f562d383ea59  app/packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts
 af779f753b949fdaf320392980ba53915b30e80d458f493cdfb79d1001a5cd00  app/packages/app/e2e/browser/running-indicators.spec.ts
 5f6ac4270ce8a803f106072e614d56b3016617eaf27c643583495a2be3bda186  app/packages/app/e2e/browser/same-directory-workspaces.spec.ts
 b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/app/e2e/browser/saved-host-registry.spec.ts

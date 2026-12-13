@@ -81,6 +81,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/add-changed-file-to-chat.spec.ts`
 - `packages/app/e2e/browser/add-project-flow.spec.ts`
 - `packages/app/e2e/browser/agent-consecutive-turns.spec.ts`
+- `packages/app/e2e/browser/agent-message-rewind.spec.ts`
 - `packages/app/e2e/browser/agent-message-submission.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`
@@ -164,6 +165,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/provider-switching.spec.ts`
 - `packages/app/e2e/browser/provider-update-failure.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
+- `packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
