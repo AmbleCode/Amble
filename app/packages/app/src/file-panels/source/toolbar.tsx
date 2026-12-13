@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { Check } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -11,6 +12,8 @@ import type { FileEditorStatus } from "./editor/model";
 
 const ThemedSpinner = withUnistyles(LoadingSpinner);
 const spinnerMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const ThemedCheck = withUnistyles(Check);
+const checkMapping = (theme: Theme) => ({ color: theme.colors.foregroundExtraMuted });
 
 export type TextFileView = "preview" | "source";
 
@@ -74,6 +77,12 @@ export function TextFileToolbar({
                 : undefined
             }
           >
+            {editorStatus === "clean" ? (
+              <>
+                <ThemedCheck size={14} uniProps={checkMapping} />
+                <Text style={styles.secondary}>{t("panels.file.editor.saved")}</Text>
+              </>
+            ) : null}
             {editorStatus === "dirty" ? (
               <View
                 style={styles.dirtyDot}
