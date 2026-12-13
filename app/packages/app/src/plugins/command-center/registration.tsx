@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { usePathname } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { useCommandCenterActions } from "@/command-center/provider";
