@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings";
@@ -50,7 +51,7 @@ function KeepRunningRow() {
       testID="keep-running-setting"
     >
       <Switch
-        value={settings.background.keepRunningWhenClosed}
+        value={isLoading ? null : settings.background.keepRunningWhenClosed}
         onValueChange={change}
         disabled={isLoading || isSaving}
         accessibilityLabel={t("desktopBackground.keepRunning.label")}
@@ -130,14 +131,17 @@ function ShortcutRow() {
       label={t("desktopBackground.shortcut.label")}
       hint={t("desktopBackground.shortcut.hint")}
       error={error}
+      stackOnCompact
       testID="quick-ask-shortcut-setting"
     >
-      <View style={actions}>
+      <View style={styles.actions}>
         <Button
-          variant="outline"
+          variant={listening ? "secondary" : "outline"}
           size="sm"
           onPress={listen}
-          disabled={save.isPending}
+          disabled={status.isPending || save.isPending}
+          loading={status.isPending || save.isPending}
+          textStyle={accelerator && !listening ? styles.shortcut : undefined}
           accessibilityLabel={t("desktopBackground.shortcut.change")}
           testID="quick-ask-shortcut-change"
         >
@@ -159,4 +163,12 @@ function ShortcutRow() {
   );
 }
 
-const actions = { flexDirection: "row", gap: 8, alignItems: "center" } as const;
+const styles = StyleSheet.create((theme) => ({
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: theme.spacing[2],
+    alignItems: "center",
+  },
+  shortcut: { fontFamily: theme.fontFamily.mono },
+}));

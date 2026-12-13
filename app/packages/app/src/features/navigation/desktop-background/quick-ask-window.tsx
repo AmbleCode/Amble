@@ -1,22 +1,27 @@
+// The inset, field-first layout follows the .quick rules in src/renderer/src/styles/app.css
+// at cc86cae54b124c5a0247ee65d67c8853e690e04e, Copyright (c) 2026 Eric (MIT).
+// See legal/third-party-notices.txt. Amble draws it with its own theme and controls.
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Text,
-  View,
-  type NativeSyntheticEvent,
-  type TextInputKeyPressEventData,
-} from "react-native";
+import { View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from "react-native";
+import { ArrowUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { AppearanceText as Text } from "@/appearance/text";
+import { Button } from "@/components/ui/button";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
 import { getQuickAskBridge } from "./bridge";
 
 /** The whole renderer of the Quick Ask window. It connects to no host; the main window sends. */
 export function QuickAskWindow() {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const input = useRef<EditingTextInputHandle | null>(null);
   const text = useRef("");
   const sending = useRef(false);
+  const [hasQuestion, setHasQuestion] = useState(false);
+  const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   useEffect(
     () =>
@@ -29,25 +34,29 @@ export function QuickAskWindow() {
 
   const change = useCallback((next: string) => {
     text.current = next;
+    setHasQuestion(Boolean(next.trim()));
+    setFailed(false);
   }, []);
 
-  const submit = useCallback(() => {
+  const submit = useCallback(async () => {
     const question = text.current.trim();
     const bridge = getQuickAskBridge();
     if (!question || !bridge || sending.current) return;
     sending.current = true;
+    setPending(true);
     setFailed(false);
-    void bridge
-      .submit(question)
-      .then(() => {
-        text.current = "";
-        input.current?.reset();
-        return null;
-      })
-      .catch(() => setFailed(true))
-      .finally(() => {
-        sending.current = false;
-      });
+    try {
+      await bridge.submit(question);
+      text.current = "";
+      setHasQuestion(false);
+      input.current?.reset();
+    } catch {
+      setFailed(true);
+      input.current?.focus();
+    } finally {
+      sending.current = false;
+      setPending(false);
+    }
   }, []);
 
   const keyPress = useCallback((event: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
@@ -56,20 +65,40 @@ export function QuickAskWindow() {
 
   return (
     <View style={styles.window} testID="quick-ask-window">
-      <EditingTextInput
-        ref={input}
-        autoFocus
-        style={styles.field}
-        placeholder={t("desktopBackground.quickAsk.placeholder")}
-        accessibilityLabel={t("desktopBackground.quickAsk.placeholder")}
-        onChangeText={change}
-        onSubmitEditing={submit}
-        onKeyPress={keyPress}
-        testID="quick-ask-input"
-      />
-      <Text style={failed ? styles.error : styles.hint}>
-        {failed ? t("desktopBackground.quickAsk.failed") : t("desktopBackground.quickAsk.hint")}
-      </Text>
+      <View style={styles.panel}>
+        <View style={[styles.inputRow, focused && styles.focused]}>
+          <EditingTextInput
+            ref={input}
+            autoFocus
+            editable={!pending}
+            style={styles.field}
+            placeholderTextColor={theme.colors.foregroundMuted}
+            placeholder={t("desktopBackground.quickAsk.placeholder")}
+            accessibilityLabel={t("desktopBackground.quickAsk.placeholder")}
+            onChangeText={change}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            onSubmitEditing={submit}
+            onKeyPress={keyPress}
+            testID="quick-ask-input"
+          />
+          <Button
+            size="sm"
+            leftIcon={ArrowUp}
+            accessibilityLabel={t("composer.input.sendMessage")}
+            disabled={!hasQuestion}
+            loading={pending}
+            onPress={submit}
+            testID="quick-ask-submit"
+          />
+        </View>
+        <Text
+          accessibilityRole={failed ? "alert" : undefined}
+          style={[styles.hint, failed && styles.error]}
+        >
+          {t(failed ? "desktopBackground.quickAsk.failed" : "desktopBackground.quickAsk.hint")}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -78,18 +107,43 @@ const styles = StyleSheet.create((theme) => ({
   window: {
     flex: 1,
     justifyContent: "center",
+    padding: theme.spacing[2],
+  },
+  panel: {
+    justifyContent: "center",
     gap: theme.spacing[2],
-    padding: theme.spacing[4],
-    backgroundColor: theme.colors.surface0,
-    borderColor: theme.colors.border,
+    padding: theme.spacing[3],
+    backgroundColor: theme.colors.surface1,
+    borderColor: theme.colors.borderAccent,
     borderWidth: 1,
     borderRadius: theme.borderRadius.lg,
   },
-  field: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.lg,
-    paddingVertical: theme.spacing[2],
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    minHeight: 48,
+    paddingHorizontal: theme.spacing[2],
+    backgroundColor: theme.colors.surface0,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.borderRadius.md,
   },
-  hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
+  focused: { borderColor: theme.colors.ring },
+  field: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.lg,
+    paddingStart: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+    outlineWidth: 0,
+  },
+  hint: {
+    paddingStart: theme.spacing[1],
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  error: { color: theme.colors.statusDanger },
 }));
