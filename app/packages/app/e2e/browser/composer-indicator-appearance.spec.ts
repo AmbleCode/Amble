@@ -24,6 +24,9 @@ for (const [width, experienceMode] of [
     const tracks = indicator.getByRole("button", { name: "Tracks: Context & usage" });
     await expect(tracks).toBeFocused();
     await expect(tracks).toBeInViewport({ ratio: 1 });
+    if (experienceMode === "guided") {
+      await expect(page.getByTestId("settings-appearance-fonts")).toBeHidden();
+    }
     await tracks.click();
     await page.getByRole("menuitem", { name: "Context", exact: true }).click();
     await expect(indicator.getByRole("button", { name: "Tracks: Context" })).toBeVisible();
