@@ -1613,6 +1613,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/scripts/supervisor.ts`
 - `packages/server/src/executable-resolution/executable-resolution.test.ts`
 - `packages/server/src/executable-resolution/executable-resolution.ts`
+- `packages/server/src/executable-resolution/windows.ts`
 - `packages/server/src/features/agent-session/agent-account-switch/coordinator.ts`
 - `packages/server/src/features/agent-session/agent-account-switch/types.ts`
 - `packages/server/src/features/agent-session/bots/composition/index.ts`
