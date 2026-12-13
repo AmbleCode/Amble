@@ -69,6 +69,7 @@ vi.mock("@/features/chat-agents/slack-agent", () => ({
   SlackAgentSection: () => <div data-testid="slack-agent" />,
 }));
 vi.mock("@/features/chat-agents/channel-agent", () => ({
+  channelPlatformName: (platform: string) => platform,
   ChannelAgentSection: () => <div data-testid="channel-agent" />,
 }));
 vi.mock("@/desktop/hooks/use-integration-connections", () => ({

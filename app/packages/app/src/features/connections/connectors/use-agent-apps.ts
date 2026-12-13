@@ -19,6 +19,9 @@ export interface AgentApps {
   serverId: string;
   /** Why the app list is missing right now; null when it is shown. */
   notice: { text: string; retry?: () => void } | null;
+  /** The list is still being read, or could not be: apps may be connected. */
+  loading: boolean;
+  failed: boolean;
   computerName: string;
   /** The host takes a fixed sign-in return port and can reuse the client it kept. */
   oauthOptions: boolean;
@@ -139,6 +142,8 @@ export function useAgentApps(serverId: string): AgentApps {
     rows,
     serverId,
     notice,
+    loading: allowed && load.status === "loading",
+    failed: !connected || (allowed && load.status === "error"),
     computerName,
     oauthOptions,
     active,

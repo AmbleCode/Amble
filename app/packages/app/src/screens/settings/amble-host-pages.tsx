@@ -1,4 +1,5 @@
 import { useHostMayHaveFeature } from "@/features/host-presence/update-notices";
+import { useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SkillCatalogSection } from "@/agent-skills";
@@ -118,10 +119,13 @@ export function HostConnectionsServicesPage({
   serverId: string;
   focused?: boolean;
 }) {
+  const setup = useMemo(
+    () => <ToolSetupSection key={`setup:${serverId}`} serverId={serverId} />,
+    [serverId],
+  );
   return (
     <PanelVisibilityProvider visible={focused}>
-      <ServiceConnectionsPage key={serverId} serverId={serverId} />
-      <ToolSetupSection key={`setup:${serverId}`} serverId={serverId} />
+      <ServiceConnectionsPage key={serverId} serverId={serverId} setup={setup} />
     </PanelVisibilityProvider>
   );
 }
