@@ -43,10 +43,10 @@ on:
         description: Confirm signed installed-upgrade acceptance on both Mac architectures for this source before publishing the feed
         type: boolean
         default: false
-      include_extensions:
-        description: Attach the accepted add-on downloads to this release; off leaves each add-on downloading from its own published release
-        type: boolean
-        default: true
+      extensions_from:
+        description: Re-attach the unchanged add-on downloads of this earlier version (for example 0.2.4) instead of newly accepted ones
+        type: string
+        default: ''
       require_windows_signed:
         description: Fail unless the Windows artifact carries a valid Authenticode signature (needs the Windows signing configuration); off keeps unsigned Windows releases working
         type: boolean
@@ -181,7 +181,7 @@ jobs:
           python3 -B scripts/built-extension-delivery/test_release.py
           python3 -B scripts/built-extension-delivery/release.py prepare --version "$VERSION" --output "$RUNNER_TEMP/extensions"
       - name: Require complete qualified downloads before native release builds
-        if: inputs.publish && inputs.include_extensions
+        if: inputs.publish && !inputs.extensions_from
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: python3 -B scripts/built-extension-delivery/release.py check --version "$VERSION" --prepared "$RUNNER_TEMP/extensions"
@@ -340,17 +340,18 @@ jobs:
         id: extension-stage
         env:
           VERSION: ${{ needs.verify.outputs.version }}
-          INCLUDE_EXTENSIONS: ${{ inputs.include_extensions }}
+          EXTENSIONS_FROM: ${{ inputs.extensions_from }}
         run: |
           set -euo pipefail
-          if [[ "$INCLUDE_EXTENSIONS" != true ]]; then
-            mkdir -p "$RUNNER_TEMP/extension-upload"
-            echo 'expected=0' >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ -n "$EXTENSIONS_FROM" ]]; then
+            python3 -B scripts/built-extension-delivery/release.py carry --version "$VERSION" \
+              --from-version "$EXTENSIONS_FROM" --output "$RUNNER_TEMP/extension-upload" \
+              | tee "$RUNNER_TEMP/extension-assets.json"
+          else
+            python3 -B scripts/built-extension-delivery/release.py stage --version "$VERSION" \
+              --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload" \
+              | tee "$RUNNER_TEMP/extension-assets.json"
           fi
-          python3 -B scripts/built-extension-delivery/release.py stage --version "$VERSION" \
-            --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload" \
-            | tee "$RUNNER_TEMP/extension-assets.json"
           echo "expected=$(node -e 'process.stdout.write(String(require(process.argv[1]).length))' "$RUNNER_TEMP/extension-assets.json")" >> "$GITHUB_OUTPUT"
       - name: Resolve exact same-run producer artifacts, including successful earlier attempts
         id: artifacts
@@ -419,7 +420,7 @@ jobs:
           node scripts/notarize-macos-artifacts.mjs require-distribution-check \
             --approvals "$RUNNER_TEMP/approvals.json" "${images[@]}"
       - name: Verify the exact public extension file allowlist and bytes
-        if: inputs.include_extensions
+        if: ${{ !inputs.extensions_from }}
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: python3 -B scripts/built-extension-delivery/release.py verify-staged --version "$VERSION" --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload"
@@ -499,7 +500,6 @@ jobs:
             --title "Amble $VERSION — $platforms" \
             --notes-file "$release_notes"
       - name: Verify public extension files and checksums anonymously
-        if: inputs.include_extensions
         env:
           VERSION: ${{ needs.verify.outputs.version }}
           MAKE_LATEST: ${{ inputs.make_latest }}
