@@ -9,6 +9,7 @@ import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { AppearanceText as Text } from "@/appearance/text";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { isWeb } from "@/constants/platform";
 import { getQuickAskBridge } from "./bridge";
 
 /** The whole renderer of the Quick Ask window. It connects to no host; the main window sends. */
@@ -71,7 +72,8 @@ export function QuickAskWindow() {
             ref={input}
             autoFocus
             editable={!pending}
-            style={styles.field}
+            // The row carries the focus border. `outlineWidth` alone leaves the browser's own ring.
+            style={[styles.field, isWeb && { outlineStyle: "none" }]}
             placeholderTextColor={theme.colors.foregroundMuted}
             placeholder={t("desktopBackground.quickAsk.placeholder")}
             accessibilityLabel={t("desktopBackground.quickAsk.placeholder")}
@@ -138,7 +140,6 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.lg,
     paddingStart: theme.spacing[1],
     paddingVertical: theme.spacing[2],
-    outlineWidth: 0,
   },
   hint: {
     paddingStart: theme.spacing[1],
