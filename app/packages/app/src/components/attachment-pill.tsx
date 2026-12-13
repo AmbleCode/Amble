@@ -145,9 +145,22 @@ export function AttachmentThumbnail({
   size?: number;
   onError?: () => void;
 }) {
-  const dimensions = useMemo(() => (size ? { width: size, height: size } : null), [size]);
   const preview = useAttachmentPreviewUrl(metadata);
   const uri = preview.status === "ready" ? preview.url : null;
+  return <AttachmentImageThumbnail uri={uri} size={size} onError={onError} />;
+}
+
+/** The same square preview for an image already addressable by URI. */
+export function AttachmentImageThumbnail({
+  uri,
+  size,
+  onError,
+}: {
+  uri: string | null;
+  size?: number;
+  onError?: () => void;
+}) {
+  const dimensions = useMemo(() => (size ? { width: size, height: size } : null), [size]);
   const source = useMemo(() => (uri ? { uri } : null), [uri]);
   if (!source) {
     return <View style={[styles.thumbnailPlaceholder, dimensions]} />;

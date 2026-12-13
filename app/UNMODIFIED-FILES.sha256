@@ -703,7 +703,6 @@ a680a192e6cb8a38a38cafd8f515723c3633d808fb530d5f0d57199260f7e9a1  app/packages/a
 46a936e9130eaf4a89d01d758086d0d9bf9287abe92a9e5442a41837e7139577  app/packages/app/src/agent-stream/use-scroll-to-message.web.ts
 84369af01260784ac542f18195a02ff0e8a1c4f47362103b89265c5ca574a499  app/packages/app/src/agent-stream/use-stream-history-window.test.tsx
 7716ce16488647cc03925e1e48cb7d2728b505ecbc3fe6c5c90beb946d8aa2be  app/packages/app/src/agent-stream/use-stream-history-window.ts
-8c5d58446144b73efb78a6b5eac69b089765e74ae18340b83d5d557f443e4db3  app/packages/app/src/agent-stream/web-virtualization.ts
 0b36780f863871d2f5cf48c18bcc51fdc8b1a7cc7ea4b53287ebe73c69daa1fe  app/packages/app/src/android-async-storage-config.test.ts
 5c48e30f0127466d147e61e2ec4e841d728dff90c18861e01458e09db6c56300  app/packages/app/src/app/h/[serverId]/index.tsx
 52c01c071f6d389a25d5a842d4c1db8bf8daf7002f28b609df3b8ffeddd62e1d  app/packages/app/src/app/h/[serverId]/open-project.tsx

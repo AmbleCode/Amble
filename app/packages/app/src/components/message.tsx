@@ -6,7 +6,6 @@ import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-con
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
-import type { AttachmentMetadata } from "@/attachments/types";
 import { renderSentFileAttachment } from "@/features/agent-session/agent-artifacts";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import { AssistantForkMenu, type AssistantForkTarget } from "@/components/assistant-fork-menu";
@@ -14,6 +13,7 @@ import { TurnMetricsButton } from "@/components/turn-metrics";
 import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attachment-lightbox";
 import {
   AttachmentFrame,
+  AttachmentImageThumbnail,
   AttachmentLabel,
   AttachmentThumbnail,
 } from "@/components/attachment-pill";
@@ -39,7 +39,12 @@ import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { inlineUnistylesStyle } from "@/styles/unistyles-inline-style";
 import { LabelShimmer, useLabelMeasurements } from "@/components/label-shimmer";
 import { buildToolCallPresentation } from "@/tool-calls/presentation";
-import type { TaskActivity, TodoEntry, UserMessageImageAttachment } from "@/types/stream";
+import type {
+  TaskActivity,
+  TodoEntry,
+  UserMessageImageAttachment,
+  UserMessageInlineImageAttachment,
+} from "@/types/stream";
 import { setAssistantMessageHeight } from "@/utils/assistant-message-height-estimate";
 import { isRenderProfileEnabled } from "@/utils/render-profiler";
 import { writeMarkdownToRichClipboard } from "@/utils/rich-clipboard";
@@ -120,6 +125,8 @@ interface UserMessageProps {
   messageId?: string;
   message: string;
   images?: UserMessageImageAttachment[];
+  /** The host's copy of images this device did not attach itself. */
+  inlineImages?: UserMessageInlineImageAttachment[];
   attachments?: AgentAttachment[];
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
   /** Identity the chat history pill reports for this message. */
@@ -362,18 +369,78 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
 
 interface UserMessageImagePillProps {
   image: UserMessageImageAttachment;
-  onOpen: (image: AttachmentMetadata) => void;
+  onOpen: (source: ImageLightboxSource) => void;
   accessibilityLabel: string;
 }
 
 function UserMessageImagePill({ image, onOpen, accessibilityLabel }: UserMessageImagePillProps) {
   const handlePress = useCallback(() => {
-    onOpen(image);
+    onOpen({ type: "attachment", metadata: image });
   }, [onOpen, image]);
   return (
     <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
       <AttachmentThumbnail metadata={image} />
     </AttachmentFrame>
+  );
+}
+
+function UserMessageInlineImagePill({
+  image,
+  onOpen,
+  accessibilityLabel,
+}: {
+  image: UserMessageInlineImageAttachment;
+  onOpen: (source: ImageLightboxSource) => void;
+  accessibilityLabel: string;
+}) {
+  const uri = useMemo(
+    () => `data:${image.mimeType};base64,${image.data}`,
+    [image.mimeType, image.data],
+  );
+  const handlePress = useCallback(() => {
+    onOpen({ type: "uri", uri });
+  }, [onOpen, uri]);
+  return (
+    <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
+      <AttachmentImageThumbnail uri={uri} />
+    </AttachmentFrame>
+  );
+}
+
+/** Previews of the files this device attached, or else of the host's copy of them. */
+function UserMessageImages({
+  images,
+  inlineImages,
+  style,
+  onOpen,
+}: {
+  images: UserMessageImageAttachment[];
+  inlineImages: UserMessageInlineImageAttachment[];
+  style: StyleProp<ViewStyle>;
+  onOpen: (source: ImageLightboxSource) => void;
+}) {
+  const { t } = useTranslation();
+  if (images.length === 0 && inlineImages.length === 0) return null;
+  const label = t("composer.attachments.openImage");
+  return (
+    <View style={style}>
+      {images.map((image) => (
+        <UserMessageImagePill
+          key={image.id}
+          image={image}
+          onOpen={onOpen}
+          accessibilityLabel={label}
+        />
+      ))}
+      {inlineImages.map((image) => (
+        <UserMessageInlineImagePill
+          key={image.id}
+          image={image}
+          onOpen={onOpen}
+          accessibilityLabel={label}
+        />
+      ))}
+    </View>
   );
 }
 
@@ -387,6 +454,7 @@ export const UserMessage = memo(function UserMessage({
   messageId,
   message,
   images = [],
+  inlineImages = [],
   attachments: storedAttachments = [],
   onOpenWorkspaceFile,
   chatHistoryMessageKey,
@@ -403,18 +471,13 @@ export const UserMessage = memo(function UserMessage({
   const revealsWithoutHover = useRevealsWithoutHover();
   const { t } = useTranslation();
   const [isHovered, setIsHovered] = useState(false);
-  const [lightboxMetadata, setLightboxMetadata] = useState<AttachmentMetadata | null>(null);
-  const handleLightboxClose = useCallback(() => setLightboxMetadata(null), []);
-  const lightboxSource = useMemo<ImageLightboxSource | null>(
-    () => (lightboxMetadata ? { type: "attachment", metadata: lightboxMetadata } : null),
-    [lightboxMetadata],
-  );
+  const [lightboxSource, setLightboxSource] = useState<ImageLightboxSource | null>(null);
+  const handleLightboxClose = useCallback(() => setLightboxSource(null), []);
   const resolvedDisableOuterSpacing = useDisableOuterSpacing(disableOuterSpacing);
   // Strip exact generated guidance from saved history; no mode indicator is shown.
   // COMPAT(taskMode): older messages carry task-mode guidance until 2027-03-25.
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
   const hasText = taskPrompt.text.trim().length > 0;
-  const hasImages = images.length > 0;
   // Chats switched before the host stopped storing the handoff still carry it on a message.
   const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
@@ -484,18 +547,12 @@ export const UserMessage = memo(function UserMessage({
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
-            {hasImages ? (
-              <View style={imagePreviewContainerStyle}>
-                {images.map((image) => (
-                  <UserMessageImagePill
-                    key={image.id}
-                    image={image}
-                    onOpen={setLightboxMetadata}
-                    accessibilityLabel={t("composer.attachments.openImage")}
-                  />
-                ))}
-              </View>
-            ) : null}
+            <UserMessageImages
+              images={images}
+              inlineImages={inlineImages}
+              style={imagePreviewContainerStyle}
+              onOpen={setLightboxSource}
+            />
             {hasAttachments ? (
               <View style={attachmentPreviewContainerStyle}>
                 {attachments.map((attachment, index) => {

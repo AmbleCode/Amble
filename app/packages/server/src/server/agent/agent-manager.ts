@@ -4783,6 +4783,7 @@ export class AgentManager {
     return this.runLifecycleMutation(agentId, async () => {
       const agent = this.requireSessionAgent(agentId);
       const history = await this.readProviderHistory(
+        agentId,
         agent.session.streamHistory(),
         agent.goalHistoryProofs,
       );
@@ -9203,6 +9204,7 @@ export class AgentManager {
     const agent = this.requireSessionAgent(agentId);
     if (!options?.force && (await this.timeline.describe({ agentId }))) return;
     const history = await this.readProviderHistory(
+      agentId,
       agent.session.streamHistory(),
       agent.goalHistoryProofs,
     );
@@ -9429,6 +9431,9 @@ export class AgentManager {
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.agentStateDeletedListener?.(agentId);
+    await this.sentAttachmentArchive?.deleteAgent(agentId).catch((err: unknown) => {
+      this.logger.warn({ err, agentId }, "Could not delete the copies of sent attachments");
+    });
     // A childless agent has no provider-subagent parent row to delete its root via.
     await this.timeline.delete({ agentId });
   }
@@ -10179,6 +10184,7 @@ export class AgentManager {
     }
     // Goal proofs are restored onto the agent after registration; read them from the record.
     const history = await this.readProviderHistory(
+      agentId,
       session.streamHistory(),
       (await this.registry?.get(agentId))?.goalHistoryProofs,
     );
@@ -10202,6 +10208,7 @@ export class AgentManager {
    * halfway changes nothing.
    */
   private async readProviderHistory(
+    agentId: string,
     stream: AsyncIterable<AgentStreamEvent>,
     goalHistoryProofs: readonly GoalHistoryProof[] = [],
   ): Promise<ProviderHistory> {
@@ -10224,7 +10231,7 @@ export class AgentManager {
           // A prompt that was only goal instructions has no visible row, as in the live timeline.
           if (sanitizedPrompt && !shown.text.trim()) continue;
           history.entries.push({
-            ...toTimelineEntry({ ...event, item: shown }),
+            ...toTimelineEntry({ ...event, item: this.withSentAttachments(agentId, shown) }),
             ...(sanitizedPrompt ? { providerPromptText: item.text } : {}),
           });
           projection.append({
@@ -11159,7 +11166,10 @@ export class AgentManager {
         continue;
 
       if (options?.fromHistory) {
-        await this.timeline.append({ agentId: agent.id }, [toTimelineEntry({ ...event, item })]);
+        const replayed = this.withSentAttachments(agent.id, item);
+        await this.timeline.append({ agentId: agent.id }, [
+          toTimelineEntry({ ...event, item: replayed }),
+        ]);
         continue;
       }
 
@@ -11587,10 +11597,7 @@ export class AgentManager {
     options?: { timestamp?: string; providerMessageId?: string; turnId?: string },
   ): Promise<{ row: AgentTimelineRow; epoch: string }> {
     const agent = this.agents.get(agentId);
-    const enriched =
-      item.type === "user_message"
-        ? (this.sentAttachmentArchive?.enrich(agentId, item) ?? item)
-        : item;
+    const enriched = this.withSentAttachments(agentId, item);
     const result = await this.timeline.append({ agentId }, [
       {
         item: enriched,
@@ -11801,6 +11808,11 @@ export class AgentManager {
       turnId?: string;
     },
   ): Promise<void> {
+    if (item.type === "user_message") {
+      this.keepSentAttachments(agent.id, (archive) =>
+        archive.capture(agent.id, item, options?.providerMessageId),
+      );
+    }
     return this.recordAndDispatchTimelineItem(agent.id, item, agent.provider, options?.turnId, {
       ...(options?.providerMessageId ? { providerMessageId: options.providerMessageId } : {}),
       ...(options?.providerPromptText !== undefined
@@ -11812,6 +11824,25 @@ export class AgentManager {
         if (item.type === "user_message") agent.lastUserMessageAt = new Date();
       },
     });
+  }
+
+  /** Provider history does not replay what was attached, so the host's copy fills it back in. */
+  private withSentAttachments(agentId: string, item: AgentTimelineItem): AgentTimelineItem {
+    if (item.type !== "user_message") return item;
+    return this.sentAttachmentArchive?.enrich(agentId, item) ?? item;
+  }
+
+  /** A copy that cannot be kept must not fail the message it was copied from. */
+  private keepSentAttachments(
+    agentId: string,
+    write: (archive: SentAttachmentArchive) => void,
+  ): void {
+    if (!this.sentAttachmentArchive) return;
+    try {
+      write(this.sentAttachmentArchive);
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Could not keep a copy of sent attachments");
+    }
   }
 
   /** Returns whether the echo belongs to a prompt Amble submitted, which it records only once. */
@@ -11858,6 +11889,9 @@ export class AgentManager {
     }
     if (existing.item.type !== "user_message") return false;
     if (messageId) {
+      this.keepSentAttachments(agent.id, (archive) =>
+        archive.associateProviderId(agent.id, clientMessageId, messageId),
+      );
       await this.timeline.attachProviderMessageId(scope, clientMessageId, messageId, {
         providerPromptText: item.text,
       });

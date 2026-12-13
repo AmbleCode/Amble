@@ -5438,3 +5438,47 @@ describe("Claude import descriptor scheduling", () => {
     await expect(later).resolves.toEqual(["later descriptor"]);
   });
 });
+
+describe("Claude history of messages sent with pictures", () => {
+  const picture = (data: string) => ({
+    type: "image",
+    source: { type: "base64", media_type: "image/png", data },
+  });
+  const images = [
+    { data: "Zmlyc3Q=", mimeType: "image/png" },
+    { data: "c2Vjb25k", mimeType: "image/png" },
+  ];
+  const blocks = images.map((image) => picture(image.data));
+
+  test("keeps a message of pictures alone that was steered into a running turn", async () => {
+    const entry = {
+      type: "attachment",
+      uuid: "attachment-row",
+      attachment: {
+        type: "queued_command",
+        commandMode: "prompt",
+        source_uuid: "steered-1",
+        prompt: blocks,
+      },
+    };
+
+    expect(await convertClaudeHistoryEntry(entry, () => [])).toEqual([
+      { type: "user_message", text: "", messageId: "steered-1", images },
+    ]);
+  });
+
+  test.each([
+    { name: "pictures alone", content: blocks, text: "" },
+    {
+      name: "text and pictures",
+      content: [{ type: "text", text: "Look at these" }, ...blocks],
+      text: "Look at these",
+    },
+  ])("replays the pictures of a message with $name", async ({ content, text }) => {
+    const entry = { type: "user", uuid: "sent-1", message: { role: "user", content } };
+
+    expect(await convertClaudeHistoryEntry(entry, () => [])).toEqual([
+      { type: "user_message", text, messageId: "sent-1", images },
+    ]);
+  });
+});
