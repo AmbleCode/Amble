@@ -11,9 +11,11 @@ import { Shortcut } from "@/components/ui/shortcut";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { PluginSidebarItem } from "@/plugins/sidebar-items";
+import type { PluginSidebarNavItem } from "@/sidebar-nav/model";
 import { useSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
 import type { Theme } from "@/styles/theme";
 import { buildOpenProjectRoute } from "@/utils/host-routes";
+import { QUICK_ACCESS_PLUGIN_IDS } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
 
 const ThemedChevron = withUnistyles(ChevronRight);
@@ -66,29 +68,35 @@ export function NewChatRow({
   );
 }
 
-/** Whether any plugin has a visible header row to place under New Chat. */
-export function useHasPluginHeaderRows(): boolean {
+/** The visible plugin header items the sidebar draws; the bar's own icons are left to the bar. */
+function usePluginHeaderItems(): PluginSidebarNavItem[] {
   const { items } = useSidebarNavItems("header");
-  return items.some((item) => item.kind === "plugin" && item.visible);
+  return items.filter(
+    (item): item is PluginSidebarNavItem =>
+      item.kind === "plugin" && item.visible && !QUICK_ACCESS_PLUGIN_IDS.has(item.group.pluginId),
+  );
+}
+
+/** Whether any plugin has a header row to place under New Chat. */
+export function useHasPluginHeaderRows(): boolean {
+  return usePluginHeaderItems().length > 0;
 }
 
 /** Plugin header rows, in the saved order. */
 export function PluginHeaderRows({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
-  const { items } = useSidebarNavItems("header");
+  const items = usePluginHeaderItems();
   const rowsRef = useRef<View | null>(null);
   return (
     <View ref={rowsRef} collapsable={false} style={styles.pluginRows}>
-      {items.map((item) =>
-        item.kind === "plugin" && item.visible ? (
-          <PluginSidebarItem
-            key={item.key}
-            group={item.group}
-            section="header"
-            fallbackAnchorRef={rowsRef}
-            onBeforeNavigate={onBeforeNavigate}
-          />
-        ) : null,
-      )}
+      {items.map((item) => (
+        <PluginSidebarItem
+          key={item.key}
+          group={item.group}
+          section="header"
+          fallbackAnchorRef={rowsRef}
+          onBeforeNavigate={onBeforeNavigate}
+        />
+      ))}
     </View>
   );
 }
