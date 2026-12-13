@@ -3,6 +3,7 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { request as httpRequest, createServer, type IncomingMessage, type Server } from "node:http";
 import { connect as netConnect, isIP, type AddressInfo, type Socket } from "node:net";
 import type { Duplex } from "node:stream";
+import { hostIpv4 } from "../../features/agent-session/bots/computer-policy/basic-policy.js";
 
 /**
  * Connect-time egress guard for the headless browser.
@@ -14,7 +15,12 @@ import type { Duplex } from "node:stream";
  * the address that is connected to.
  */
 
-const METADATA_ADDRESSES = new Set(["169.254.169.254", "100.100.100.200", "fd00:ec2::254"]);
+const METADATA_ADDRESSES = new Set([
+  "169.254.169.254",
+  "100.100.100.200",
+  "168.63.129.16",
+  "fd00:ec2::254",
+]);
 const CONNECT_TIMEOUT_MS = 15_000;
 const IDLE_TIMEOUT_MS = 120_000;
 
@@ -37,6 +43,11 @@ export function isBlockedAddress(address: string): boolean {
   const value = normaliseAddress(address);
   if (METADATA_ADDRESSES.has(value)) return true;
   if (isIP(value) === 4) return value.startsWith("169.254.");
+  // NAT64 and other IPv6 forms that carry an IPv4 address are judged by that address.
+  // The URL parser rewrites a dotted tail as hex, which is the form hostIpv4 reads.
+  const canonical = isIP(value) === 6 ? URL.parse(`http://[${value}]`)?.hostname : undefined;
+  const wrapped = canonical ? hostIpv4(canonical) : null;
+  if (wrapped) return isBlockedAddress(wrapped.join("."));
   // Link-local IPv6 (fe80::/10).
   return /^fe[89ab][0-9a-f]:/i.test(value);
 }

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   isBlockedTunnelIp,
@@ -18,6 +19,9 @@ describe("destination SSRF & DNS-rebinding policy", () => {
     "fd00:ec2::254",
     "fd00:0ec2:0000:0000:0000:0000:0000:0254",
     "::ffff:169.254.169.254",
+    "168.63.129.16",
+    "64:ff9b::a9fe:a9fe",
+    "64:ff9b:1::a9fe:a9fe",
     "::ffff:a9fe:a9fe",
     "0:0:0:0:0:ffff:a9fe:a9fe",
     "::ffff:100.100.100.200",
