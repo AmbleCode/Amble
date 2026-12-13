@@ -1,4 +1,12 @@
-import { useCallback, useContext, useMemo, useRef, useState, type ReactElement } from "react";
+import {
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Text, View, type LayoutChangeEvent, type PressableStateCallbackType } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
@@ -150,6 +158,13 @@ function RowMenu({
   );
 }
 
+/** A team member's second listing carries its project, so its row key is unique in the list. */
+function boardRowTestId(entry: BoardEntry): string {
+  return entry.kind === "bot" && entry.repeat
+    ? `bot-board-row-member-${entry.under}-${entry.id}`
+    : `bot-board-row-${entry.kind}-${entry.id}`;
+}
+
 function BoardRow({
   entry,
   data,
@@ -173,6 +188,87 @@ function BoardRow({
   roster?: BotRosterActions;
 }) {
   const { t } = useTranslation();
+  const detailOf = useContext(BotTileDetails);
+  const detail = entry.kind === "bot" ? detailOf?.(entry.id) : undefined;
+  // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
+  const bucket =
+    entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
+  const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
+  const project = entry.kind === "project" ? entry.project : null;
+  const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
+  const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
+  const member = entry.kind === "bot" && Boolean(entry.under);
+  const memberStatus = member ? (detail?.status ?? secondary) : null;
+  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
+  const key = boardEntryKey(entry);
+  const layout = useCallback(
+    (event: LayoutChangeEvent) => onRowHeight(key, event.nativeEvent.layout.height),
+    [onRowHeight, key],
+  );
+  return (
+    <View
+      onLayout={layout}
+      style={[styles.cell, member && styles.memberCell]}
+      role={team ? "listitem" : undefined}
+      testID={boardRowTestId(entry)}
+    >
+      <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
+        <BoardRowButton
+          entry={entry}
+          name={name}
+          secondary={secondary}
+          avatar={avatar}
+          bucket={bucket}
+          role={role}
+          extra={detail?.extra}
+          time={time}
+          selected={selected}
+          isActive={isActive}
+          member={member}
+          memberStatus={memberStatus}
+          drag={drag}
+          open={open}
+          t={t}
+        />
+      </RowMenu>
+    </View>
+  );
+}
+
+/** The row's pressable body: the pressed fill, the label, the status dot and the trailing time. */
+function BoardRowButton({
+  entry,
+  name,
+  secondary,
+  avatar,
+  bucket,
+  role,
+  extra,
+  time,
+  selected,
+  isActive,
+  member,
+  memberStatus,
+  drag,
+  open,
+  t,
+}: {
+  entry: BoardEntry;
+  name: string;
+  secondary: string;
+  avatar: ReactElement;
+  bucket?: SidebarStateBucket | null | undefined;
+  role?: string | undefined;
+  extra?: ReactNode;
+  time: string | null;
+  selected: boolean;
+  isActive?: boolean;
+  member: boolean;
+  memberStatus: string | null;
+  drag?(): void;
+  open(entry: BoardEntry): void;
+  t: Translate;
+}) {
   const [hovered, setHovered] = useState(false);
   const enter = useCallback(() => setHovered(true), []);
   const leave = useCallback(() => setHovered(false), []);
@@ -187,31 +283,7 @@ function BoardRow({
     [hovered, selected, isActive],
   );
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
-  const detailOf = useContext(BotTileDetails);
-  const detail = entry.kind === "bot" ? detailOf?.(entry.id) : undefined;
-  // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
-  const bucket =
-    entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
-  const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
-  const project = entry.kind === "project" ? entry.project : null;
-  const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
-  const { name, secondary, avatar } = rowContent(
-    entry,
-    data,
-    summary,
-    t,
-    detail,
-    Boolean(team),
-  );
-  const member = entry.kind === "bot" && Boolean(entry.under);
-  const memberStatus = member ? (detail?.status ?? secondary) : null;
-  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
-  const key = boardEntryKey(entry);
-  const layout = useCallback(
-    (event: LayoutChangeEvent) => onRowHeight(key, event.nativeEvent.layout.height),
-    [onRowHeight, key],
-  );
-  const rowButton = (
+  return (
     <PressHighlight
       accessibilityRole="button"
       accessibilityLabel={
@@ -250,7 +322,7 @@ function BoardRow({
             {role}
           </Text>
         ) : null}
-        {detail?.extra ?? null}
+        {extra ?? null}
       </View>
       {time && (
         <Text style={styles.time} numberOfLines={1}>
@@ -258,22 +330,6 @@ function BoardRow({
         </Text>
       )}
     </PressHighlight>
-  );
-  return (
-    <View
-      onLayout={layout}
-      style={[styles.cell, member && styles.memberCell]}
-      role={team ? "listitem" : undefined}
-      testID={
-        entry.kind === "bot" && entry.repeat
-          ? `bot-board-row-member-${entry.under}-${entry.id}`
-          : `bot-board-row-${entry.kind}-${entry.id}`
-      }
-    >
-      <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
-        {rowButton}
-      </RowMenu>
-    </View>
   );
 }
 

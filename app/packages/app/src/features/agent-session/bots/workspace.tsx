@@ -894,6 +894,17 @@ export function DotsWorkspace({
       botPane.toggle,
     ],
   );
+  // Its own expression so the navigation's markup does not deepen the workspace's JSX tree.
+  const navigationArea = (
+    <BotsNavigationArea
+      compact={compact}
+      hidden={navHidden}
+      drawer={navigationDrawer}
+      onClose={closeDrawer}
+    >
+      {navigation}
+    </BotsNavigationArea>
+  );
   const content = (
     <MascotChoiceProvider dots={data.dots}>
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
@@ -973,14 +984,7 @@ export function DotsWorkspace({
                 utility={utilityProps}
                 navigationTools={navigationTools}
               >
-                <BotsNavigationArea
-                  compact={compact}
-                  hidden={navHidden}
-                  drawer={navigationDrawer}
-                  onClose={closeDrawer}
-                >
-                  {navigation}
-                </BotsNavigationArea>
+                {navigationArea}
               </WorkspaceBody>
             </WindowChromeRegion>
             <CreateBotSheet

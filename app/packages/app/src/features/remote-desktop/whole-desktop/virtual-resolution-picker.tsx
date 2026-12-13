@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Check, ChevronDown, ChevronUp, SlidersHorizontal, Sparkles } from "lucide-react-native";
 import type {
@@ -8,6 +8,7 @@ import type {
   StreamVirtualDisplaySelection,
 } from "@getpaseo/protocol/whole-desktop";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { isWeb } from "@/constants/platform";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { aspectRatioLabel } from "./custom-resolution-model";
@@ -99,13 +100,12 @@ function ResolutionCard({
     () => ({ selected: choice.selected, disabled: busy }),
     [choice.selected, busy],
   );
-  const cardStyle = useCallback(
-    ({ pressed }: PressableStateCallbackType) => [
+  const cardStyle = useMemo(
+    () => [
       styles.card,
       choice.wide ? styles.cardWide : styles.cardTile,
       choice.selected && styles.cardSelected,
       focused && styles.cardFocused,
-      pressed && !choice.selected && styles.cardPressed,
       busy && styles.cardDisabled,
     ],
     [choice.selected, choice.wide, focused, busy],
@@ -114,7 +114,7 @@ function ResolutionCard({
     ? { tabIndex: tabStop ? (0 as const) : (-1 as const), "aria-checked": choice.selected }
     : {};
   return (
-    <Pressable
+    <PressHighlight
       accessibilityRole="radio"
       accessibilityState={state}
       accessibilityLabel={choice.accessibilityLabel}
@@ -123,6 +123,7 @@ function ResolutionCard({
       onFocus={onFocus}
       onBlur={onBlur}
       style={cardStyle}
+      highlightStyle={choice.selected ? undefined : styles.cardPressed}
       testID={`virtual-resolution-${choice.key}`}
       {...webProps}
     >
@@ -148,13 +149,13 @@ function ResolutionCard({
           <ThemedCheck size={ICON_SIZE.xs} uniProps={accentForegroundIcon} />
         ) : null}
       </View>
-    </Pressable>
+    </PressHighlight>
   );
 }
 
 function formatDetail(entry: StreamVirtualDisplayMode): string {
   const shape = aspectRatioLabel(entry.width, entry.height);
-  return [shape, `${entry.refreshHz} Hz`].filter(Boolean).join(" · ");
+  return [shape, `${entry.refreshHz} Hz`].filter(Boolean).join(" Â· ");
 }
 
 function isSelection(
@@ -191,8 +192,8 @@ function buildChoices({
     const shape = aspectRatioLabel(deviceMode.width, deviceMode.height);
     featured.push({
       key: "device",
-      title: `This device · ${deviceMode.width} × ${deviceMode.height}`,
-      detail: [shape, "Matches the screen you are using"].filter(Boolean).join(" · "),
+      title: `This device Â· ${deviceMode.width} Ã— ${deviceMode.height}`,
+      detail: [shape, "Matches the screen you are using"].filter(Boolean).join(" Â· "),
       accessibilityLabel: "Match this device's resolution",
       width: deviceMode.width,
       height: deviceMode.height,
@@ -217,7 +218,7 @@ function buildChoices({
   }
   const common = capability.modes.map<ResolutionChoice>((entry) => ({
     key: `${entry.width}x${entry.height}@${entry.refreshHz}`,
-    title: `${entry.width} × ${entry.height}`,
+    title: `${entry.width} Ã— ${entry.height}`,
     detail: formatDetail(entry),
     accessibilityLabel: `${entry.width} by ${entry.height} at ${entry.refreshHz} hertz`,
     width: entry.width,
@@ -335,23 +336,17 @@ export function CustomResolutionDisclosure({
 }) {
   const state = useMemo(() => ({ expanded: open, disabled: busy }), [open, busy]);
   const containerStyle = useMemo(() => [styles.disclosure, open && styles.disclosureOpen], [open]);
-  const headerStyle = useCallback(
-    ({ pressed }: PressableStateCallbackType) => [
-      styles.disclosureHeader,
-      pressed && styles.cardPressed,
-      busy && styles.cardDisabled,
-    ],
-    [busy],
-  );
+  const headerStyle = useMemo(() => [styles.disclosureHeader, busy && styles.cardDisabled], [busy]);
   return (
     <View style={containerStyle}>
-      <Pressable
+      <PressHighlight
         accessibilityRole="button"
         accessibilityLabel="Custom resolution / refresh rate"
         accessibilityState={state}
         disabled={busy}
         onPress={onToggle}
         style={headerStyle}
+        highlightStyle={styles.cardPressed}
         testID="virtual-resolution-custom"
       >
         <ThemedSliders size={ICON_SIZE.md} uniProps={open ? foregroundIcon : mutedIcon} />
@@ -364,7 +359,7 @@ export function CustomResolutionDisclosure({
         ) : (
           <ThemedChevronDown size={ICON_SIZE.md} uniProps={mutedIcon} />
         )}
-      </Pressable>
+      </PressHighlight>
       {open ? <View style={styles.disclosureBody}>{children}</View> : null}
     </View>
   );

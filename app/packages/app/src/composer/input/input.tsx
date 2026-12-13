@@ -98,6 +98,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
 import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
+import type { ComposerHeightResult } from "./height.types";
 import { ComposerInputPresentation } from "./presentation";
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
 import { pasteLinkedClipboardText } from "@/composer/pasted-text";
@@ -1317,6 +1318,46 @@ function extractErrorMessage(error: unknown): string | null {
  * Send that stands in for the trailing disc, in fullscreen or while there is nothing to send, is
  * disabled until there is content.
  */
+/** The Send disc's job and the Enter key's job, from the layout and the current action. */
+function resolveSendPresentation(
+  isFullscreen: boolean,
+  primaryActionKind: PrimaryActionKind,
+): { sendStandsIn: boolean; presentedActionKind: PrimaryActionKind } {
+  const sendStandsIn = isFullscreen || primaryActionKind === "none";
+  return {
+    sendStandsIn,
+    presentedActionKind: sendStandsIn ? "send" : primaryActionKind,
+  };
+}
+
+/** The measured variant of the composer's height, when it measures. */
+function measuredComposerHeightOf(
+  height: ComposerHeightResult,
+): Extract<ComposerHeightResult, { mode: "measured" }> | undefined {
+  return height.mode === "measured" ? height : undefined;
+}
+
+/** The live dictation line, shown only while a voice mode is on. */
+function LiveDictationStatus({
+  visible,
+  announcement,
+}: {
+  visible: boolean;
+  announcement: string;
+}) {
+  if (!visible) return null;
+  return (
+    <Text
+      accessibilityRole="text"
+      accessibilityLiveRegion="polite"
+      style={styles.liveAnnouncement}
+      testID="composer-live-dictation-status"
+    >
+      {announcement}
+    </Text>
+  );
+}
+
 function resolvePresentationSendDisabled(input: {
   standsIn: boolean;
   disabled: boolean;
@@ -1503,7 +1544,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       presentationKey: isFullscreen,
     });
     const { style: composerHeightStyle, scrollEnabled: isComposerScrollEnabled } = composerHeight;
-    const measuredComposerHeight = composerHeight.mode === "measured" ? composerHeight : undefined;
+    const measuredComposerHeight = measuredComposerHeightOf(composerHeight);
     const updateComposerHeightForText = measuredComposerHeight?.onTextChange;
     const resetComposerHeight = measuredComposerHeight?.reset;
 
@@ -1636,9 +1677,9 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         const autoSend = sendAfterTranscriptRef.current;
         sendAfterTranscriptRef.current = false;
         // Live text already sits in the draft; the final transcript replaces it, not follows it.
-        const value = liveDraftRef.current?.settle(text) ?? valueRef.current;
+        const settled = liveDraftRef.current?.settle(text) ?? valueRef.current;
         applyDictationTranscript(text, {
-          value,
+          value: settled,
           defaultSendBehavior,
           isAgentRunning,
           onQueue,
@@ -2172,8 +2213,10 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     // Fullscreen always shows Send; without content it is disabled, and looks it.
     // With nothing to send and no voice mode, a disabled Send holds the trailing disc so the row
     // does not shift when typing starts.
-    const sendStandsIn = isFullscreen || primaryActionKind === "none";
-    const presentedActionKind: PrimaryActionKind = sendStandsIn ? "send" : primaryActionKind;
+    const { sendStandsIn, presentedActionKind } = resolveSendPresentation(
+      isFullscreen,
+      primaryActionKind,
+    );
     const isPresentedSendDisabled = resolvePresentationSendDisabled({
       standsIn: sendStandsIn,
       disabled: isSendButtonDisabled,
@@ -2557,16 +2600,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           onEnter={enterFullscreen}
           overlay={voiceOverlay}
         />
-        {mode.showVoice ? (
-          <Text
-            accessibilityRole="text"
-            accessibilityLiveRegion="polite"
-            style={styles.liveAnnouncement}
-            testID="composer-live-dictation-status"
-          >
-            {liveDraft.announcement}
-          </Text>
-        ) : null}
+        <LiveDictationStatus visible={mode.showVoice} announcement={liveDraft.announcement} />
       </View>
     );
   },

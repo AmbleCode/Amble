@@ -155,7 +155,6 @@ function VirtualCreationControls({
   const mode = customSelected
     ? custom.mode
     : resolveVirtualMode(capability, selectedMode, defaultMode);
-  const selectCustom = useCallback(() => setCustomSelected(true), []);
   const selectPreset = useCallback((selection: StreamVirtualDisplaySelection) => {
     setCustomSelected(false);
     setSelectedMode(selection);
