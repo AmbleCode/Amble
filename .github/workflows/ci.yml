@@ -55,6 +55,10 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Pin npm
         run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Check lockfile sources and hashes
+        run: |
+          node --test scripts/check-lockfile.test.mjs
+          node scripts/check-lockfile.mjs package-lock.json
       - name: Install
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Apply patches and prepare esbuild
