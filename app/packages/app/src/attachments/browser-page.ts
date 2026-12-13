@@ -78,3 +78,10 @@ export function browserPageHost(url: string): string {
     return url;
   }
 }
+
+/** The chip's second line: the site, then the start of what was selected. */
+export function browserPageSubtitle(page: BrowserPageAttachment): string {
+  const site = browserPageHost(page.url);
+  const excerpt = page.selection?.replace(/\s+/g, " ").slice(0, 80);
+  return excerpt ? `${site} \u00b7 \u201c${excerpt}\u201d` : site;
+}

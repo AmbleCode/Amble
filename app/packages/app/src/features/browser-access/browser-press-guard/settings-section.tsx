@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -120,7 +121,14 @@ function LocalSettings({
           >
             {failed ? t("browserPressGuard.failed") : hints[level]}
           </Text>
-          <SegmentedControl options={options} value={level} onValueChange={changeLevel} size="sm" />
+          <View style={styles.levels}>
+            <SegmentedControl
+              options={options}
+              value={level}
+              onValueChange={changeLevel}
+              size="sm"
+            />
+          </View>
         </View>
       </View>
       <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
@@ -165,3 +173,7 @@ function AllowedSiteRow({
     </View>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  levels: { alignSelf: "flex-start", marginTop: theme.spacing[2] },
+}));

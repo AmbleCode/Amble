@@ -21,6 +21,7 @@ import type {
   AgentPermissionResponse,
 } from "@getpaseo/protocol/agent-types";
 import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
+import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
 import { SiteLoginCredentialsCard } from "./site-login-card";
 import { parseSiteLoginCredentialsPrompt } from "./site-login";
 import {
@@ -356,6 +357,21 @@ function PermissionRequestCardContent({
           </Text>
         ) : null}
       </View>
+    );
+  }
+
+  if (request.metadata?.ambleBrowserPress) {
+    return (
+      <BrowserPressCard
+        title={title}
+        description={description}
+        actions={resolvedActions}
+        compact={isMobile}
+        disabled={isResponding}
+        sendingActionId={state.response === "sending" ? respondingActionId : null}
+        feedback={feedback}
+        onPress={handleActionPress}
+      />
     );
   }
 
