@@ -152,7 +152,9 @@ function hasInstalledBundledSkill(
   available: readonly string[],
 ): boolean {
   return disks.some((disk) =>
-    [...disk.keys()].some((name) => available.includes(currentSkillName(name))),
+    [...disk.keys()].some(
+      (name) => available.includes(name) || available.includes(currentSkillName(name)),
+    ),
   );
 }
 
