@@ -645,6 +645,7 @@ function packagingFixture(t) {
     'bump-foundation-version.mjs',
     '../app/packages/desktop/e2e/packaged-image-smoke.js',
     '../app/packages/desktop/e2e/packaged-image-probe.cjs',
+    '../app/packages/desktop/scripts/windows-signing.cjs',
   ]) {
     mkdirSync(dirname(join(f.stage, 'scripts', file)), { recursive: true });
     writeFileSync(join(f.stage, 'scripts', file), readFileSync(new URL(file, import.meta.url)));
