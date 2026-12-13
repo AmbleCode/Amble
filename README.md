@@ -25,6 +25,7 @@
   <a href="#-features">Features</a> ·
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-getting-started">Build from source</a> ·
+  <a href="FAQ.md">FAQ</a> ·
   <a href="#-community-and-support">Community</a>
 </p>
 
@@ -208,6 +209,7 @@ prerequisites.
   [protocol compatibility](app/docs/protocol-compatibility.md) and the rest of [`app/docs`](app/docs).
 - [Providers](app/docs/providers.md), [plugins](app/docs/plugins.md),
   [permissions](app/docs/permissions.md).
+- [FAQ](FAQ.md): accounts, costs, privacy and what is open source.
 - [Security policy](SECURITY.md).
 
 Some documents in `app/docs` still use an earlier name for the project.
