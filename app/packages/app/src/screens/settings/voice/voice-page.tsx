@@ -26,6 +26,7 @@ import { useWakeSettings } from "./use-wake-settings";
 import { LIVE_CALL_PROVIDER_LABELS, type LiveCallProviderId } from "@getpaseo/protocol/live-voice";
 import {
   getSpeechSite,
+  showsLiveVoiceSection,
   summarizeSpeechSite,
   type SpeechSiteId,
   type SpeechSiteSummary,
@@ -51,6 +52,7 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
   const toast = useToast();
   const isConnected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "speechSettings");
+  const hostAdvertisesLiveVoice = useHostFeature(serverId, "liveVoice");
   const { config, patchConfig } = useDaemonConfig(serverId);
   const localModels = useLocalSpeechModels(serverId);
   const { refresh: refreshModels } = localModels;
@@ -133,6 +135,11 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
     />
   );
   const sheetSite = sheet ? getSpeechSite(speech, sheet.siteId) : null;
+  // A computer that does not offer live calls gets no section: the switch could not save.
+  const showLiveVoice = showsLiveVoiceSection({
+    hostAdvertisesLiveVoice,
+    reportedLiveVoice: speechSettings.settings?.features.liveVoice !== undefined,
+  });
 
   return (
     <View testID="voice-settings">
@@ -165,41 +172,45 @@ export function HostVoicePage({ serverId }: { serverId: string }) {
           {siteRow("voiceMode.tts", t("settings.voice.sites.voiceModeTts"))}
         </SettingsCard>
       </SettingsSection>
-      <SettingsSection
-        title={t("liveVoiceSettings.title")}
-        info={t("liveVoiceSettings.info")}
-        testID="voice-live-voice"
-      >
-        <SettingsCard>
-          <FeatureSwitchRow
-            label={t("liveVoiceSettings.enabled")}
-            hint={t("liveVoiceSettings.enabledHint")}
-            envVar={envOverrides["features.liveVoice.enabled"]}
-            value={speechSettings.settings?.features.liveVoice?.enabled === true}
-            onChange={setLiveVoiceEnabled}
-          />
-          {LIVE_PROVIDERS.map((provider) => {
-            const entry = speechSettings.settings?.features.liveVoice?.providers?.[provider];
-            return (
-              <SettingsRow
-                key={provider}
-                label={LIVE_CALL_PROVIDER_LABELS[provider]}
-                hint={
-                  entry?.hasApiKey ? t("liveVoiceSettings.keySaved") : t("liveVoiceSettings.addKey")
-                }
-                testID={`voice-live-${provider}`}
-              >
-                <StatusBadge
-                  label={t(
-                    entry?.hasApiKey ? "liveVoiceSettings.ready" : "liveVoiceSettings.noKey",
-                  )}
-                  variant={entry?.hasApiKey ? "success" : "muted"}
-                />
-              </SettingsRow>
-            );
-          })}
-        </SettingsCard>
-      </SettingsSection>
+      {showLiveVoice ? (
+        <SettingsSection
+          title={t("liveVoiceSettings.title")}
+          info={t("liveVoiceSettings.info")}
+          testID="voice-live-voice"
+        >
+          <SettingsCard>
+            <FeatureSwitchRow
+              label={t("liveVoiceSettings.enabled")}
+              hint={t("liveVoiceSettings.enabledHint")}
+              envVar={envOverrides["features.liveVoice.enabled"]}
+              value={speechSettings.settings?.features.liveVoice?.enabled === true}
+              onChange={setLiveVoiceEnabled}
+            />
+            {LIVE_PROVIDERS.map((provider) => {
+              const entry = speechSettings.settings?.features.liveVoice?.providers?.[provider];
+              return (
+                <SettingsRow
+                  key={provider}
+                  label={LIVE_CALL_PROVIDER_LABELS[provider]}
+                  hint={
+                    entry?.hasApiKey
+                      ? t("liveVoiceSettings.keySaved")
+                      : t("liveVoiceSettings.addKey")
+                  }
+                  testID={`voice-live-${provider}`}
+                >
+                  <StatusBadge
+                    label={t(
+                      entry?.hasApiKey ? "liveVoiceSettings.ready" : "liveVoiceSettings.noKey",
+                    )}
+                    variant={entry?.hasApiKey ? "success" : "muted"}
+                  />
+                </SettingsRow>
+              );
+            })}
+          </SettingsCard>
+        </SettingsSection>
+      ) : null}
       <SettingsSection title={t("liveVoiceSettings.wakeTitle")} testID="voice-wake-phrases">
         <SettingsCard>
           <FeatureSwitchRow

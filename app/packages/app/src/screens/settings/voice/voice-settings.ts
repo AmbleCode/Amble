@@ -86,6 +86,18 @@ export type SpeechSitePatch = NonNullable<
   | NonNullable<SpeechSettingsPatch["voiceMode"]>["tts"]
 >;
 
+/**
+ * Whether the page shows the live-call section. A computer that does not advertise live calls
+ * (an older build) gets no section, so nothing offers a switch that cannot save. A computer
+ * that advertises it but has not reported its settings yet shows nothing until it does.
+ */
+export function showsLiveVoiceSection(input: {
+  hostAdvertisesLiveVoice: boolean;
+  reportedLiveVoice: boolean;
+}): boolean {
+  return input.hostAdvertisesLiveVoice && input.reportedLiveVoice;
+}
+
 export function buildSpeechSitePatch(
   siteId: SpeechSiteId,
   patch: SpeechSitePatch,

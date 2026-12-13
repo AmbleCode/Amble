@@ -6,6 +6,7 @@ import {
   formatLanguages,
   formatModelSize,
   getLocalModelState,
+  showsLiveVoiceSection,
   summarizeSpeechSite,
 } from "./voice-settings";
 
@@ -118,5 +119,22 @@ describe("voice settings", () => {
     expect(formatLanguages({ languages: whisper, locale: "en", formatMore })).toBe(
       "English, Chinese, German, Spanish, Russian, Korean, French, Japanese, Portuguese, Turkish and 2 more",
     );
+  });
+
+  it("shows the live-call section only on a computer that offers it", () => {
+    // An older computer advertises no live calls: no section, so no switch that cannot save.
+    expect(
+      showsLiveVoiceSection({ hostAdvertisesLiveVoice: false, reportedLiveVoice: false }),
+    ).toBe(false);
+    expect(
+      showsLiveVoiceSection({ hostAdvertisesLiveVoice: false, reportedLiveVoice: true }),
+    ).toBe(false);
+    // A current computer that has not reported its speech settings yet waits.
+    expect(
+      showsLiveVoiceSection({ hostAdvertisesLiveVoice: true, reportedLiveVoice: false }),
+    ).toBe(false);
+    expect(
+      showsLiveVoiceSection({ hostAdvertisesLiveVoice: true, reportedLiveVoice: true }),
+    ).toBe(true);
   });
 });
