@@ -540,6 +540,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/agent-controls/sheet-home.tsx`
 - `packages/app/src/composer/agent-controls/utils.ts`
 - `packages/app/src/composer/attachments/drop.ts`
+- `packages/app/src/composer/attachments/workspace-cleanup.ts`
 - `packages/app/src/composer/attachments/workspace.tsx`
 - `packages/app/src/composer/dock/index.native.tsx`
 - `packages/app/src/composer/dock/index.tsx`

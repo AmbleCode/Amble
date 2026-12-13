@@ -1318,7 +1318,6 @@ abfa75bfd560c3a3100bca6a1fd4eac57c1d8214e06b961692700b5a1da71da8  app/packages/a
 0c73226d1a28f89aea58ee8e1878f202eb2c3d30984e2e57e4833f741793e8da  app/packages/app/src/composer/attachments/drop.test.ts
 242986156046eae59491740651c9ad3abc38d2b9b7fed50501427bb210042539  app/packages/app/src/composer/attachments/forge-item-key.ts
 9e378aa5409e787eecde64fa65e8047df930994a64381e41d55ff7c541d9929f  app/packages/app/src/composer/attachments/submit.ts
-20689402f9301ec5e2221708bdb8e1141e61350c616b0ba85b1b94d371a98d53  app/packages/app/src/composer/attachments/workspace-cleanup.ts
 1dbcd3fbac26fcc802aa3e7d422bc86114deff5d1ca0e92435b10daffb1dafcc  app/packages/app/src/composer/attachments/workspace.test.ts
 d3c7e1c84696004e8faa09e0b640d50a25233d873265244fef6ba954f7a92554  app/packages/app/src/composer/clipboard-image.test.ts
 3e9f9b6e4319c8d07b5ee8dcc59fa7f1542ce72ea6d999bec7601eea10c679ea  app/packages/app/src/composer/clipboard-image.ts
