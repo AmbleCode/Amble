@@ -796,6 +796,7 @@ function FrameBody({
     dataRef,
     openChat: openBotChat,
     showBotPanel,
+    openPlace: showUpkeep,
     say: setNotice,
   });
   const consumeChatRequest = useCallback((key: string) => {

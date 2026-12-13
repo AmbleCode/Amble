@@ -6,6 +6,7 @@ import { botsHandoffCardResources } from "./bots-handoff-card";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
+import { botsReviewDelegateResources } from "./bots-review-delegate";
 import { activityAnswerResources } from "./activity-answer";
 import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
@@ -39,6 +40,7 @@ export const enPorted = {
   chatHistory: chatHistoryResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
+  botsReviewDelegate: botsReviewDelegateResources["en"],
   activityAnswer: activityAnswerResources["en"],
   botsAppMemory: botsAppMemoryResources["en"],
   botsAskLog: botsAskLogResources["en"],

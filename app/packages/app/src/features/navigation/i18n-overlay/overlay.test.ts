@@ -128,6 +128,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "dangerousCommands",
   "agentProtections",
   "botsHandoffCard",
+  "botsReviewDelegate",
   "botsActions",
   "scheduleRunOn",
   "botCheckpoints",

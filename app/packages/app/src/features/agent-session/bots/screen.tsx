@@ -737,16 +737,21 @@ function DotsScreenContent() {
   }, [snapshot.ready, snapshot.data, hostConnections, openChat, say]);
   // The notification and timeline deep link `?panel=computer&specialist=..&conversation=..` used to open
   // the standalone computer settings panel. It now opens that conversation with Bot settings at its Computer section.
+  // `?panel=memory` or `skills` (a proposal's Review card) opens the same conversation's Memory and
+  // skills place, where the proposal's decision already lives.
   const openedPanelLocation = useRef("");
   useEffect(() => {
+    const panel = params.panel;
+    const place =
+      panel === "learning" || panel === "memory" || panel === "skills" ? "learning" : panel;
     if (
       !snapshot.ready ||
-      params.panel !== "computer" ||
+      (place !== "computer" && place !== "learning") ||
       typeof params.specialist !== "string" ||
       typeof params.conversation !== "string"
     )
       return;
-    const key = JSON.stringify([params.specialist, params.conversation]);
+    const key = JSON.stringify([params.specialist, params.conversation, place]);
     if (openedPanelLocation.current === key) return;
     openedPanelLocation.current = key;
     const current = repository.getSnapshot().data;
@@ -759,7 +764,13 @@ function DotsScreenContent() {
     }
     restoredConversations.current.add(chat.dotId);
     void openChat(chat)
-      .then(() => requestBotSettings(chat.dotId, "computer"))
+      .then(() => {
+        if (place === "learning") {
+          openPanel("learning", chat.dotId, chat.draftId);
+          return undefined;
+        }
+        return requestBotSettings(chat.dotId, "computer");
+      })
       .catch(() => say("Could not open the conversation. DOTS_CHAT_FAILED"));
   }, [
     snapshot.ready,
@@ -767,6 +778,7 @@ function DotsScreenContent() {
     params.specialist,
     params.conversation,
     openChat,
+    openPanel,
     say,
     requestBotSettings,
   ]);
