@@ -39,10 +39,10 @@ describe("voice controls fit", () => {
 });
 
 describe("inline voice mode", () => {
-  it("shows beside dictation while Send or Stop holds the trailing disc", () => {
-    expect(showsInlineVoiceMode("send")).toBe(true);
+  it("shows beside dictation only while Stop holds the trailing disc", () => {
+    expect(showsInlineVoiceMode("send")).toBe(false);
     expect(showsInlineVoiceMode("active")).toBe(true);
-    expect(showsInlineVoiceMode("none")).toBe(true);
+    expect(showsInlineVoiceMode("none")).toBe(false);
   });
   it("is not repeated when the trailing disc is already voice mode", () => {
     expect(showsInlineVoiceMode("voiceMode")).toBe(false);
