@@ -67,6 +67,7 @@
     "@legendapp/list": "^3.7.1",
     "@marijn/find-cluster-break": "^1.0.2",
     "@mattermost/react-native-paste-input": "2.0.1",
+    "@noble/ciphers": "^2.4.0",
     "@office-kit/pptx": "0.23.0",
     "@office-kit/pptx-preview": "0.14.0",
     "@react-native-async-storage/async-storage": "2.2.0",

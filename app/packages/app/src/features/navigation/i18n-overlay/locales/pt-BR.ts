@@ -28,6 +28,7 @@ import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { pushEncryptionResources } from "@/i18n/resources/push-encryption";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
@@ -47,6 +48,7 @@ export const ptBRDelta = {
   reactions: messageReactionsResources["pt-BR"],
   computerControl: computerControlResources["pt-BR"],
   appBadge: appBadgeResources["pt-BR"],
+  pushEncryption: pushEncryptionResources["pt-BR"],
   desktopKeyBar: desktopKeyBarResources["pt-BR"],
   recoveredDatabase: recoveredDatabaseResources["pt-BR"],
   shareIn: shareInResources["pt-BR"],

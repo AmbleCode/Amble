@@ -27,6 +27,12 @@ import {
   appBadgeDelivery,
   subscribeAppBadgeDelivery,
 } from "@/features/navigation/app-badge/registration/index";
+import {
+  ensurePushKey,
+  forgetPushKey,
+  loadPushEncryption,
+  usePushEncryption,
+} from "@/features/navigation/push-encryption";
 
 const STORAGE_PREFIX = "@paseo:expo-push-token:";
 const ExpoPushTokenSchema = z.string().trim().min(1);
@@ -138,9 +144,16 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     input.client.getLastServerInfoMessage()?.features?.pushNotificationPreferences === true
       ? (preferences ?? DEFAULT_NOTIFICATION_PREFERENCES)
       : undefined;
+  const encryptionOn = () => usePushEncryption.getState().ring.enabled;
+  const pushKey = () =>
+    encryptionOn() ? usePushEncryption.getState().ring.keys[input.serverId] : undefined;
+  // With encryption on, a computer that cannot seal gets no registration at all.
+  const canSeal = () =>
+    !encryptionOn() || input.client.getLastServerInfoMessage()?.features?.pushEncryption === true;
   const supportsPreference = () =>
-    useNotificationPreferences.getState().mode === "all" ||
-    input.client.getLastServerInfoMessage()?.features?.notificationPreferences === true;
+    canSeal() &&
+    (useNotificationPreferences.getState().mode === "all" ||
+      input.client.getLastServerInfoMessage()?.features?.notificationPreferences === true);
 
   const updateDeliveryPreference = () => {
     if (stopped || !input.client.isConnected) return;
@@ -148,7 +161,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
       for (const previous of pendingRevocations) {
         // Silence retiring leases even while an unregister acknowledgement is
         // held. Registering Off grants no new notification delivery authority.
-        if (previous !== token)
+        if (previous !== token || !canSeal())
           input.client.registerPushToken(previous, undefined, {
             notificationMode: "off",
             workspaceNotificationMutes: {},
@@ -157,7 +170,9 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     }
     // Session also records the latest registration as its heartbeat identity.
     // Keep the current token and preference last, before awaiting retirement.
-    if (token && supportsPreference()) {
+    // Never register readable delivery in the moment before this computer's key exists.
+    const encryption = pushKey();
+    if (token && supportsPreference() && (!encryptionOn() || encryption)) {
       input.client.registerPushToken(token, deliveryPreferences(), {
         notificationMode: useNotificationPreferences.getState().mode,
         workspaceNotificationMutes:
@@ -166,6 +181,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
           input.serverId,
           input.client.getLastServerInfoMessage()?.features?.pushAppBadge === true,
         ),
+        ...(encryption ? { encryption } : {}),
       });
     }
   };
@@ -230,6 +246,9 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
   };
   const synchronize = async (): Promise<boolean> => {
     await waitForNotificationPreferences();
+    // Unlike other settings, an unreadable one here stops registration and is retried.
+    await loadPushEncryption();
+    if (canSeal()) await ensurePushKey(input.serverId);
     // A failed settings read must not block registration; defaults apply.
     if (input.client.getLastServerInfoMessage()?.features?.pushNotificationPreferences === true) {
       preferences ??= await loadInitialPreferences(input.settingsDeps).catch(() => null);
@@ -321,6 +340,12 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
       requestRefresh();
     }
   });
+  const unwatchEncryption = usePushEncryption.subscribe((state, previous) => {
+    if (!previous.loaded || state.ring.enabled === previous.ring.enabled) return;
+    // A permission check may have been skipped while this computer could not seal.
+    checkedPermission = false;
+    requestRefresh();
+  });
   const unsubscribeQueryCache = queryClient.getQueryCache().subscribe((event) => {
     if (event.query.queryKey[0] !== APP_SETTINGS_QUERY_KEY[0]) return;
     const next = readCachedPreferences(queryClient);
@@ -347,6 +372,7 @@ export function startSubscription(input: StartPushNotificationsInput): () => voi
     tokenListener.remove();
     unsubscribe();
     unwatch();
+    unwatchEncryption();
     unsubscribeQueryCache();
     unsubscribeAppBadge();
   };
@@ -364,6 +390,9 @@ export async function revokeSubscription(input: RevokePushNotificationsInput): P
   try {
     for (const stop of activeSubscriptions.get(serverId) ?? []) stop();
     await revokeStoredSubscription(input);
+    await forgetPushKey(serverId).catch(() => {
+      console.warn("[PushNotifications] Failed to remove the notification key");
+    });
   } finally {
     const remaining = inFlightRevocations.get(serverId)! - 1;
     if (remaining > 0) inFlightRevocations.set(serverId, remaining);

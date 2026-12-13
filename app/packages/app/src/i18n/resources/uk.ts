@@ -27,6 +27,7 @@ import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { pushEncryptionResources } from "./push-encryption";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -7880,6 +7881,7 @@ export const uk = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      pushEncryption: pushEncryptionResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
     },
   ),

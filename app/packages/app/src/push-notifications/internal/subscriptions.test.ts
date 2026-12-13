@@ -7,6 +7,8 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { revokeSubscription, startSubscription } from "./subscriptions";
 import { useNotificationPreferences } from "@/features/navigation/notifications/state";
 import { useAppBadgeStore } from "@/features/navigation/app-badge/store";
+import { usePushEncryption } from "@/features/navigation/push-encryption/state";
+import { EMPTY_PUSH_KEY_RING } from "@/features/navigation/push-encryption/ring";
 
 const fixture = vi.hoisted(() => ({
   storage: new Map<string, string>(),
@@ -42,11 +44,18 @@ vi.mock("expo-notifications", () => ({
     return { remove: () => fixture.tokenListeners.delete(callback) };
   },
 }));
+vi.mock("@/features/navigation/push-encryption/key-storage", () => ({
+  pushEncryptionSupported: true,
+  readStoredPushKeyRing: async () => null,
+  writeStoredPushKeyRing: async () => {},
+  randomBytes: (count: number) => new Uint8Array(count).fill(7),
+}));
 let stop: (() => void) | undefined;
 const subscriptions: Array<() => void> = [];
 beforeEach(async () => {
   await vi.waitFor(() => expect(useNotificationPreferences.persist.hasHydrated()).toBe(true));
   useNotificationPreferences.setState({ mode: "all", workspaceMutes: {} });
+  usePushEncryption.setState({ ring: EMPTY_PUSH_KEY_RING, loaded: false });
   fixture.storage.clear();
   fixture.failedWrites.clear();
   fixture.failedRemovals.clear();
@@ -564,12 +573,14 @@ function host(
     isConnected: connected,
     supported,
     revocation: true,
+    seals: false,
     getLastServerInfoMessage: () => ({
       features: {
         notificationPreferences: client.supported,
         pushNotificationPreferences: options.pushPreferences === true,
         pushAppBadge: options.appBadge === true,
         pushTokenRevocation: client.revocation,
+        pushEncryption: client.seals,
       },
     }),
     // Mirrors Session's currentClientMetadata updates for registration/retirement.
@@ -621,6 +632,38 @@ function host(
     callbacks,
   };
 }
+
+const encrypting = { ...EMPTY_PUSH_KEY_RING, enabled: true };
+const expectedKey = { keyId: "07".repeat(16), key: "BwcH".repeat(10) + "Bwc" };
+
+test("with encryption on, a computer that seals is given this phone's key", async () => {
+  usePushEncryption.setState({ ring: encrypting, loaded: true });
+  const { client, wire, connect } = host(false);
+  client.seals = true;
+  connect();
+  await vi.waitFor(() => expect(wire).toHaveBeenCalled());
+  for (const [, , delivery] of wire.mock.calls) expect(delivery.encryption).toEqual(expectedKey);
+});
+
+test("with encryption on, a computer that cannot seal is never registered", async () => {
+  fixture.storage.set("@paseo:expo-push-token:host", "ExponentPushToken[cached]");
+  usePushEncryption.setState({ ring: encrypting, loaded: true });
+  const { client } = host();
+  await vi.waitFor(() =>
+    expect(client.unregisterPushToken).toHaveBeenCalledWith("ExponentPushToken[cached]"),
+  );
+  for (const [, mode] of client.registerPushToken.mock.calls) expect(mode).toBe("off");
+});
+
+test("turning encryption on re-registers an already registered phone with a key", async () => {
+  const { client, wire, connect } = host(false);
+  client.seals = true;
+  connect();
+  await vi.waitFor(() => expect(wire).toHaveBeenCalled());
+  expect(wire.mock.lastCall?.[2]).not.toHaveProperty("encryption");
+  usePushEncryption.setState({ ring: encrypting, loaded: true });
+  await vi.waitFor(() => expect(wire.mock.lastCall?.[2].encryption).toEqual(expectedKey));
+});
 
 test("My prompts registers on first connection and renews the saved preference after reconnect", async () => {
   useNotificationPreferences.getState().setMode("mine");

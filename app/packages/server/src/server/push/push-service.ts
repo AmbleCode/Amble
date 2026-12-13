@@ -2,12 +2,21 @@
 import type pino from "pino";
 import { z } from "zod";
 import { notificationSenderPushFields } from "../../features/navigation/notification-avatars/index.js";
+import {
+  SEALED_PUSH_DATA_KEY,
+  SEALED_PUSH_OUTER_BODY,
+  SEALED_PUSH_OUTER_TITLE,
+  type PushEncryption,
+} from "@getpaseo/protocol/push-encryption";
+import { sealPush } from "./notification-seal.js";
 
 export interface PushPayload {
   title: string;
   body: string;
   data?: Record<string, unknown>;
   categoryId?: string;
+  /** The chat or Bot it is from. Leaves this computer only inside a sealed push. */
+  name?: string;
 }
 
 interface ExpoPushMessage {
@@ -77,6 +86,7 @@ export class PushService {
     payload: PushPayload,
     getEligibleTokens: () => ReadonlySet<string> = () => new Set(tokens),
     badges?: ReadonlyMap<string, number>,
+    encryption?: ReadonlyMap<string, PushEncryption>,
   ): Promise<void> {
     if (tokens.length === 0 || this.lifetime.signal.aborted) {
       return;
@@ -86,23 +96,31 @@ export class PushService {
     // the device dozes, so notifications arrive minutes late. iOS already
     // defaults to "high".
     const senderFields = notificationSenderPushFields(payload.data);
-    const messages = [...new Set(tokens)].map((token) => {
-      const message: ExpoPushMessage = {
-        to: token,
-        title: payload.title,
-        body: payload.body,
-        data: payload.data,
-        sound: "default",
-        priority: "high",
-      };
-      if (senderFields.mutableContent) message.mutableContent = true;
-      if (payload.categoryId) {
-        message.categoryId = payload.categoryId;
-        message.channelId = "default";
+    const messages = [...new Set(tokens)].flatMap((token) => {
+      const key = encryption?.get(token);
+      let message: ExpoPushMessage;
+      if (key) {
+        const sealed = this.sealed(token, payload, key);
+        if (!sealed) return [];
+        message = sealed;
+      } else {
+        message = {
+          to: token,
+          title: payload.title,
+          body: payload.body,
+          data: payload.data,
+          sound: "default",
+          priority: "high",
+        };
+        if (senderFields.mutableContent) message.mutableContent = true;
+        if (payload.categoryId) {
+          message.categoryId = payload.categoryId;
+          message.channelId = "default";
+        }
       }
       const badge = badges?.get(token);
       if (badge !== undefined) message.badge = badge;
-      return message;
+      return [message];
     });
 
     // Batch tokens (max 100 per request per Expo limits)
@@ -125,6 +143,25 @@ export class PushService {
         }
       }),
     );
+  }
+
+  /** Only generic words and ciphertext. A push that cannot be sealed is not sent. */
+  private sealed(token: string, payload: PushPayload, key: PushEncryption): ExpoPushMessage | null {
+    try {
+      return {
+        to: token,
+        title: SEALED_PUSH_OUTER_TITLE,
+        body: SEALED_PUSH_OUTER_BODY,
+        data: { [SEALED_PUSH_DATA_KEY]: sealPush(payload, key, this.options.now) },
+        sound: "default",
+        priority: "high",
+        channelId: "default",
+        mutableContent: true,
+      };
+    } catch {
+      this.logger.warn({ category: "seal_failed" }, "Encrypted push could not be sealed");
+      return null;
+    }
   }
 
   private async sendBatch(

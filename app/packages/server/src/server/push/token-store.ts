@@ -16,9 +16,12 @@ import {
   type WorkspaceNotificationMutes,
 } from "@getpaseo/protocol/workspace-notifications";
 import { PushAppBadgeSchema, type PushAppBadge } from "@getpaseo/protocol/app-badge";
+import { PushEncryptionSchema, type PushEncryption } from "@getpaseo/protocol/push-encryption";
 
 export interface PushSubscriberIdentity {
   appBadge?: PushAppBadge;
+  /** Set: this token's pushes are sealed with the key the phone made. */
+  encryption?: PushEncryption;
   workspaceNotificationMutes?: WorkspaceNotificationMutes;
   clientId?: string;
   principalId?: string;
@@ -36,6 +39,7 @@ const StoredSubscriberIdentitySchema = z.object({
   principalId: z.string().optional(),
   mode: z.enum(["mine", "all", "off"]).optional(),
   appBadge: PushAppBadgeSchema.optional(),
+  encryption: PushEncryptionSchema.optional(),
 });
 
 export interface PushTokenSubscription extends PushSubscriber {
@@ -61,6 +65,10 @@ function areNotificationPreferencesEqual(
   if (left.plugins.enabled !== right.plugins.enabled) return false;
   if (left.plugins.muted.length !== right.plugins.muted.length) return false;
   return left.plugins.muted.every((pluginId, index) => pluginId === right.plugins.muted[index]);
+}
+
+function sameEncryption(left?: PushEncryption, right?: PushEncryption): boolean {
+  return left?.keyId === right?.keyId && left?.key === right?.key;
 }
 
 function parsePersistedSubscription(value: unknown): [string, PushSubscriber] | null {
@@ -147,6 +155,7 @@ export class PushTokenStore {
       current.principalId === details.principalId &&
       current.mode === details.mode &&
       JSON.stringify(current.appBadge) === JSON.stringify(details.appBadge) &&
+      sameEncryption(current.encryption, details.encryption) &&
       JSON.stringify(current.workspaceNotificationMutes) ===
         JSON.stringify(details.workspaceNotificationMutes)
     ) {
@@ -158,6 +167,7 @@ export class PushTokenStore {
       principalId: details.principalId,
       mode: details.mode,
       appBadge: details.appBadge,
+      encryption: details.encryption,
       workspaceNotificationMutes: details.workspaceNotificationMutes,
       expiresAt: now + this.leaseMs,
       ...(nextPreferences !== undefined ? { preferences: nextPreferences } : {}),

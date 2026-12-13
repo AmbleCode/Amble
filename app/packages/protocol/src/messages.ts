@@ -8,6 +8,7 @@ import {
 } from "./connected-build.js";
 import { WorkspaceNotificationMutesSchema } from "./workspace-notifications.js";
 import { PushAppBadgeSchema } from "./app-badge.js";
+import { PushEncryptionSchema } from "./push-encryption.js";
 import {
   SidebarSyncExchangeRequestSchema,
   SidebarSyncExchangeResponseSchema,
@@ -4888,6 +4889,8 @@ export const RegisterPushTokenMessageSchema = z.object({
   workspaceNotificationMutes: WorkspaceNotificationMutesSchema.optional(),
   preferences: NotificationPreferencesSchema.optional(),
   appBadge: PushAppBadgeSchema.optional(),
+  /** Present: seal this token's pushes end to end. Absent: send them as before. */
+  encryption: PushEncryptionSchema.optional(),
 });
 export const PushUnregisterRequestSchema = z.object({
   type: z.literal("push.unregister.request"),
@@ -6772,6 +6775,8 @@ export const ServerInfoStatusPayloadSchema = z
         pushNotificationPreferences: z.boolean().optional(),
         // COMPAT(pushAppBadge): added in v0.2.3, remove gate after 2027-05-28.
         pushAppBadge: z.boolean().optional(),
+        // COMPAT(pushEncryption): added in v0.2.6, remove gate after 2027-06-13.
+        pushEncryption: z.boolean().optional(),
         // COMPAT(plugins): added in v0.3.0, remove gate after 2027-08-07.
         plugins: z.boolean().optional(),
         // COMPAT(pluginManagement): added in v0.4.0, remove gate after 2027-08-14.

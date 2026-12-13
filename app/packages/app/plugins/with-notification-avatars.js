@@ -16,14 +16,17 @@ const {
 // Communication Notifications capability and an App Group shared with the app.
 // Android: a NotificationsService subclass that draws the Bot as the MessagingStyle sender.
 //
-// Added only when LYRE_NOTIFICATION_AVATARS=1 at prebuild, until a device build has been checked.
-// See docs/implementation/bot-notification-avatars.md.
+// The same extension and receiver open sealed pushes (src/features/navigation/push-encryption).
+//
+// Added only when LYRE_NOTIFICATION_AVATARS=1 or LYRE_PUSH_ENCRYPTION=1 at prebuild, until a device
+// build has been checked. See docs/implementation/bot-notification-avatars.md.
 
 const TARGET = "AmbleNotificationService";
 const SWIFT_SOURCES = [
   "NotificationService.swift",
   "NotificationSenderPicture.swift",
   "NotificationAvatars.swift",
+  "NotificationSealedPush.swift",
 ];
 const PRIVACY = "PrivacyInfo.xcprivacy";
 const COMMUNICATION = "com.apple.developer.usernotifications.communication";
@@ -35,6 +38,8 @@ const ANDROID_SOURCES = [
   "AmbleNotificationsService.kt",
   "NotificationAvatars.kt",
   "NotificationSenderPicture.kt",
+  "NotificationSealedPush.kt",
+  "NotificationPushKeys.kt",
 ];
 const NOTIFICATION_EVENT = "expo.modules.notifications.NOTIFICATION_EVENT";
 const IOS_DEPLOYMENT_TARGET = "15.1";

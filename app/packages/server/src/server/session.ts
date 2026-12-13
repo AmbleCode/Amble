@@ -2054,6 +2054,7 @@ export class Session {
       // Amble notification modes (Mine / All / Off), sent with registration and heartbeats.
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
+      pushEncryption?: import("@getpaseo/protocol/push-encryption").PushEncryption;
     }
   >();
   private unsubscribeTerminalWorkspaceContributionEvents: (() => void) | null = null;
@@ -3299,6 +3300,7 @@ export class Session {
         activity: this.clientSources.get(source)?.activity ?? null,
         pushToken: this.clientSources.get(source)?.pushToken ?? null,
         appBadge: this.clientSources.get(source)?.appBadge,
+        pushEncryption: this.clientSources.get(source)?.pushEncryption,
       });
       this.refreshObservationProducers();
       // COMPAT(ownedSubscriptions): added in v0.8.0, remove capability-driven legacy host registration after 2027-03-09.
@@ -8300,6 +8302,7 @@ export class Session {
           msg.workspaceNotificationMutes,
           msg.notificationMode,
           msg.appBadge,
+          msg.encryption,
         );
         return;
       case "push.unregister.request":
@@ -10650,6 +10653,7 @@ export class Session {
       workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes;
       notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode;
       appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge;
+      pushEncryption?: import("@getpaseo/protocol/push-encryption").PushEncryption;
     },
     preferences?: Parameters<PushNotifications["renew"]>[1],
   ): void {
@@ -10660,6 +10664,7 @@ export class Session {
       mode: metadata.notificationMode ?? "all",
       workspaceNotificationMutes: metadata.workspaceNotificationMutes,
       appBadge: metadata.appBadge,
+      encryption: metadata.pushEncryption,
     });
   }
 
@@ -10672,12 +10677,14 @@ export class Session {
     workspaceNotificationMutes?: import("@getpaseo/protocol/workspace-notifications").WorkspaceNotificationMutes,
     notificationMode?: import("@getpaseo/protocol/agent-attention-notification").NotificationMode,
     appBadge?: import("@getpaseo/protocol/app-badge").PushAppBadge,
+    encryption?: import("@getpaseo/protocol/push-encryption").PushEncryption,
   ): void {
     const metadata = this.currentClientMetadata();
     metadata.pushToken = token;
     if (notificationMode !== undefined) metadata.notificationMode = notificationMode;
     // Each registration states the whole choice; one without it asks for no number.
     metadata.appBadge = appBadge;
+    metadata.pushEncryption = encryption;
     if (workspaceNotificationMutes !== undefined)
       metadata.workspaceNotificationMutes = workspaceNotificationMutes;
     this.renewPushSubscription(metadata, preferences);
