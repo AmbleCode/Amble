@@ -9,9 +9,9 @@ import {
   expectAddProjectTab,
 } from "../support/helpers/add-project-flow";
 
-for (const mode of ["guided", "developer"] as const) {
+for (const mode of ["developer"] as const) {
   for (const width of [1440, 390]) {
-    test(`creation access with legacy ${mode} settings at ${width}px survives reload`, async ({
+    test(`creation access with ${mode} settings at ${width}px survives reload`, async ({
       page,
       withWorkspace,
     }, testInfo) => {

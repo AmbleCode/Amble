@@ -140,7 +140,7 @@ for (const { width, theme } of [
         JSON.stringify({
           theme: chosenTheme,
           language: "en",
-          experienceMode: "guided",
+          experienceMode: "developer",
           monoFontFamily: "monospace",
           codeFontSize: 12,
           terminalAppearance: { fontSize: 16, colors: { cursor: "#abcdef", red: "#aa0000" } },

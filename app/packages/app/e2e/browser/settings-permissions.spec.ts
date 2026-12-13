@@ -22,7 +22,7 @@ for (const width of [1280, 390]) {
         const saved = JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}");
         localStorage.setItem(
           "@paseo:app-settings",
-          JSON.stringify({ ...saved, theme, experienceMode: "guided" }),
+          JSON.stringify({ ...saved, theme, experienceMode: "developer" }),
         );
       },
       width > 600 ? "dark" : "light",

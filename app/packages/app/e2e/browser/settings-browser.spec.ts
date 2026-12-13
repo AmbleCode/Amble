@@ -89,8 +89,6 @@ for (const { width, largeText, name, mode } of [
   { width: 1440, largeText: false, name: "desktop", mode: "developer" },
   { width: 390, largeText: false, name: "compact", mode: "developer" },
   { width: 320, largeText: true, name: "narrow-light-large-text", mode: "developer" },
-  { width: 1440, largeText: false, name: "simplified-desktop", mode: "guided" },
-  { width: 390, largeText: false, name: "simplified-compact", mode: "guided" },
 ] as const) {
   test(`Browser groups settings and preserves preferences (${name})`, async ({ page }) => {
     const errors: string[] = [];

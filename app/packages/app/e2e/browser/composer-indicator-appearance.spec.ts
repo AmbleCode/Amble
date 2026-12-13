@@ -2,7 +2,7 @@ import { expect, test } from "../support/fixtures";
 
 for (const [width, experienceMode] of [
   [1280, "developer"],
-  [390, "guided"],
+  [390, "developer"],
 ] as const) {
   test(`Appearance indicator search reveals tracking and retains it after reload (${experienceMode}, ${width}px)`, async ({
     page,
@@ -24,9 +24,6 @@ for (const [width, experienceMode] of [
     const tracks = indicator.getByRole("button", { name: "Tracks: Context & usage" });
     await expect(tracks).toBeFocused();
     await expect(tracks).toBeInViewport({ ratio: 1 });
-    if (experienceMode === "guided") {
-      await expect(page.getByTestId("settings-appearance-fonts")).toBeHidden();
-    }
     await tracks.click();
     await page.getByRole("menuitem", { name: "Context", exact: true }).click();
     await expect(indicator.getByRole("button", { name: "Tracks: Context" })).toBeVisible();

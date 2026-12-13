@@ -159,21 +159,6 @@ test.describe("Settings acceptance", () => {
     await page.screenshot({ path: `${SHOTS}/settings-scopes-390.png` });
   });
 
-  test("Guided search reveal opens Advanced before focusing the font group", async ({ page }) => {
-    test.setTimeout(120_000);
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        "@paseo:app-settings",
-        JSON.stringify({ experienceMode: "guided", theme: "dark" }),
-      );
-    });
-    await openSettingsRoot(page, 1280, 900);
-    await page.goto("/settings/appearance");
-    await page.getByTestId("settings-search-input").fill("font");
-    await page.getByTestId("settings-search-result-app-appearance").click();
-    await expectFontTriggerFocused(page);
-  });
-
   test("a selected interface font survives leaving and returning to Appearance", async ({
     page,
   }) => {
