@@ -20,6 +20,7 @@ import {
   primeAdditionalPage,
   resetSeededPageState,
 } from "../support/helpers/archive-tab";
+import { confirmRewind } from "../support/helpers/rewind";
 
 async function completeSubmittedTurn(
   page: Page,
@@ -42,7 +43,7 @@ async function completeSubmittedTurn(
 async function rewindConversation(page: Page, userMessage: Locator, prompt: string): Promise<void> {
   await userMessage.getByText(prompt, { exact: true }).hover();
   await userMessage.getByRole("button", { name: "Rewind to this message", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Rewind conversation", exact: true }).click();
+  await confirmRewind(page, "conversation");
 }
 
 async function expectTurnCompletesNormally(
@@ -143,7 +144,7 @@ test.describe("Agent message rewind", () => {
 
       await test.step("a second client opens the same chat", async () => {
         await openAgentOnAnotherClient(otherClient, agent);
-        await expectPrompts(otherClient, [retainedPrompt, rewoundPrompt]);
+        await expectConversationPrompts(otherClient, [retainedPrompt, rewoundPrompt]);
       });
 
       await markMounted(retainedMessage);
@@ -158,7 +159,7 @@ test.describe("Agent message rewind", () => {
       await test.step("the rewind stays pending until the daemon answers", async () => {
         const rewind = rewindConversation(page, userMessage, rewoundPrompt);
         await rewindCompletion.waitForDelayedResponse();
-        await expect(page.getByTestId("rewind-menu-conversation")).toBeDisabled();
+        await expect(page.getByTestId("rewind-confirm")).toBeDisabled();
         expect(rewindCompletion.timelineStreamCount()).toBe(0);
         rewindCompletion.release();
         await rewind;
@@ -182,7 +183,7 @@ test.describe("Agent message rewind", () => {
 
       await test.step("a reconnecting client loads the rewound conversation", async () => {
         await otherClient.reload();
-        await expectPrompts(otherClient, [retainedPrompt, nextPrompt]);
+        await expectConversationPrompts(otherClient, [retainedPrompt, nextPrompt]);
       });
     } finally {
       await otherClient.close();
