@@ -90,6 +90,7 @@ function createSendRequestSession(
     principalId: options.principalId ?? "owner",
     imageValidationSignal: () => signal,
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "manager-1" }),
+    noteBrowserRequester: vi.fn(),
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
     // Only this computer's own local owner may use saved routing modes; a paired device may not.
@@ -308,6 +309,7 @@ describe("Session Manager prompt admission", () => {
       paseoHome: "/tmp/paseo-home",
       worktreesRoot: "/tmp/worktrees",
       imageValidationSignal: () => new AbortController().signal,
+      noteBrowserRequester: vi.fn(),
       admitLockedHostPrompt: vi.fn(),
       assertRemoteProviderAllowed: vi.fn(),
       createSessionAgentAuthority: () => ({ assertCanRun: vi.fn() }),
@@ -624,6 +626,7 @@ describe("Session Manager prompt admission", () => {
         ok: true,
         agentId: resolved.snapshot.manager.agentId,
       }),
+      noteBrowserRequester: vi.fn(),
       admitLockedHostPrompt: vi.fn(),
       assertRemoteMessageAllowed: async () => {},
       // The fixture sender is this computer's owner, so saved routing modes are not blocked.

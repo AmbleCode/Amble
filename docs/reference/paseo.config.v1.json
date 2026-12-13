@@ -1408,6 +1408,66 @@
           "properties": {
             "enabled": {
               "type": "boolean"
+            },
+            "maxWorkers": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "maxConcurrentWorkers": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "autoSelectModels": {
+              "type": "boolean"
+            },
+            "orchestrator": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "model": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["provider", "model"],
+                  "additionalProperties": {}
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "subAgents": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": ["provider", "model"],
+                "additionalProperties": {}
+              }
             }
           },
           "required": ["enabled"],

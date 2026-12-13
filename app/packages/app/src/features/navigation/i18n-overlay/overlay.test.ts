@@ -73,17 +73,19 @@ import { mergeResources } from "./merge";
 // Re-pinned for the Quick Access bar strings (2026-12-10).
 // English re-pinned 2026-12-12 for one intended change: the Quick Access row reads "New" again, not
 // "New Chat". Restoring the old words reproduces the previous hash exactly.
+// Re-pinned 2026-12-12 for all ten locales: Compact now was removed from the context window
+// details (owner request). Only the seven control strings of that button were deleted.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "2d842cb162628d5be5577d90a7daf7220b61db07aab7164e3d13fd53db1c535b",
-  en: "92064fc2392ad3527a39019ed3e6681629fd93496502f35f886ac32d0418ea84",
-  es: "676d188e9a1de4c07b5a3e653f3adf2cf0076b929acd48f9fb59873d6dbcd784",
-  fr: "e6b1f54630fcbcb62b068ed84f1f37ce3af6693c295531b11e509ff4cedfc98f",
-  ja: "14afce75807174f20b1490915d1f01e718fd601b46bfc449c63782928620cc63",
-  ko: "40d3b87c5e14ebd5e85b924dab884fafa5a69b7143275e286a7ff9aa9bffa18b",
-  "pt-BR": "0b272dfaf7d9a268cf924158f79448fc9f5d0961530f95b14609670b9f00fc4a",
-  ru: "0882064c45e75f56d365c198e5115a8e605e7044f8149f2e539459939d013c8e",
-  "zh-CN": "81d1e0a62e1d6e2d6717b0a9a6f5edae8eb637d55f3a17ccb78ec2deb92aaca3",
-  uk: "005ff4a767b9b6940729f751ba89bc7f7d78820bc44133088d5e69542d77a844",
+  ar: "a627c46f220d072eda5c89a7e154dcc5ae659a6ceb91cfad87412a92a7a3962c",
+  en: "1bbdb475e07ff057e45f91e99975a5a4f9718a7d7d7b0292696039a6333b4fbf",
+  es: "c8a75dbe6f1688a96435e928ac40a85da83b3b99dc6123dc674cc01274e6a3ed",
+  fr: "183a7cfb2f994b14c07c377da90c389c46ff448061e6b6e70aee99bc1f62b628",
+  ja: "dd47797ea00e3455e375d2cba1b337545c18ad644c50916ca101bf555a4c81e3",
+  ko: "491d44eeba6998d2fb7786a2123f01482b7fca2f029ebee903895c36dfe65626",
+  "pt-BR": "cbcb1ac0b177e1b2bac6669bf0dfa614ac1e8822a737976e7991dfa3d959be30",
+  ru: "55fd0c8dfedb4dc03ece0c305a9624d10cbf19ed1de5a148e331467138718c62",
+  "zh-CN": "64d64aa0cb4a7d503e230671aa252055bb4b644370093d1c64cdc3cee6912fc0",
+  uk: "7798bd5502dcaae04517e140f68ba60481e4d53b48041abbf1d567aa88bb62a9",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

@@ -22,7 +22,7 @@ test("a refresh clears a failed update from the provider's page and its row", as
     await expectNoUpdateFailure(page);
   });
 
-  await test.step("the row in the list reads the version and models again", async () => {
+  await test.step("the row in the list reads available with its model count again", async () => {
     await backToProviderList(page);
     await expectRowReadsVersionAndModels(page);
   });

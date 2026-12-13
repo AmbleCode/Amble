@@ -6760,6 +6760,9 @@ export const ServerInfoStatusPayloadSchema = z
         ntfyNotifications: z.boolean().optional(),
         // COMPAT(amble-routing): added in v0.1.10, remove gate after 2027-05-01.
         ambleRouting: z.boolean().optional(),
+        // COMPAT(ambleRoutingChatSettings): added in v0.2.5, remove the gate after 2027-06-12.
+        // A new routed chat keeps the thinking, mode and options chosen for its first connection.
+        ambleRoutingChatSettings: z.boolean().optional(),
         // COMPAT(credentialPool): added with ADR-0208, remove gate after 2027-06-01.
         credentialPool: z.boolean().optional(),
         // COMPAT(lyreWireNames): v0.1.11 spelling of `ambleRouting`; hosts send both, remove after 2027-05-16.

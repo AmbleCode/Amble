@@ -10,7 +10,7 @@ test("empty project actions fit the narrow sidebar and phone drawer", async ({
   const card = page.getByTestId("sidebar-project-empty-state").filter({ visible: true });
   const checkActions = async () => {
     await expect(card).toBeVisible();
-    for (const name of ["Add project", "Import a conversation"]) {
+    for (const name of ["Add project", "Import session"]) {
       const button = card.getByRole("button", { name, exact: true });
       await expect(button).toBeVisible();
       await expect

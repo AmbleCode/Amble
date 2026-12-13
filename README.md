@@ -3,13 +3,14 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
       <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.png">
-      <img src=".github/assets/banner-light.png" alt="Amble: coding agents on a computer you own, from any device" width="100%">
+      <img src=".github/assets/banner-light.png" alt="Amble: your agents and projects, wherever you are" width="100%">
     </picture>
   </a>
 </p>
 
 <p align="center">
-  <b>Run coding agents and your projects on a computer you own, and reach them from any paired device.</b>
+  <b>The open-source ADE (agentic development environment) you can make your own.</b><br>
+  Use your agents and projects no matter where you are.
 </p>
 
 <p align="center">
@@ -19,69 +20,112 @@
   <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
 </p>
 
-Amble has a host daemon that starts and manages agent sessions on your computer, and
-clients that talk to it: a desktop app, a phone, tablet and web app, and a command-line tool. Your
-projects stay on your computer. You choose how a client connects.
-
-**Try it:** [Download the latest release](https://github.com/AmbleCode/amble-releases/releases/latest) for Windows, macOS or Linux, or [build from source](#getting-started).
+<p align="center">
+  <a href="https://github.com/AmbleCode/amble-releases/releases/latest"><b>Download</b></a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-getting-started">Build from source</a> ·
+  <a href="#-community-and-support">Community</a>
+</p>
 
 <p align="center">
   <img src=".github/assets/workspace-agent-preview.webp" alt="An Amble workspace: an agent changes a demo restaurant site and runs its tests, with the live app preview beside the conversation" width="100%">
 </p>
 
-This repository holds the Amble application. You can fork it, contribute to it or suggest where it
-should go (see [Community and support](#community-and-support)).
+## 🧭 Why Amble
 
-## Features
+Your agent says it's done. Open the running app and check, from your desk or your phone.
 
-Features differ between platforms. Some need extra tools, accounts or a hosted service.
+Amble is an open-source, maintained and fully customizable ADE. It is built to give you the
+flexibility to use your agents and projects wherever you are:
 
-- **Agents on your computer.** Claude Code, Codex, GitHub Copilot, OpenCode, Pi, Antigravity and
-  Muse Code. You install each agent and sign in to it yourself; Amble includes no model access.
-  See [providers](app/docs/providers.md) and [custom providers](app/docs/custom-providers.md).
-- **Projects.** Your most recent project first, with the computer it lives on, search and filters.
-- **Activity.** What needs your input, what is ready to review and what is working.
-- **Workspace.** The conversation beside files, Git changes, terminals and an interactive preview of
-  the app you are working on, with a Publish tab for building and releasing it.
-- **Bots.** Specialist Bots for background work, grouped in projects, that you can hand tasks to.
-- **Remote Desktop.** View and control a paired computer's desktop.
-- **Several accounts and keys per provider,** with ordered fallback and automatic switching.
-- **Schedules.** Start an agent on a schedule, with exact time zones.
-- **Share an app.** Invite a person to use one app of yours, without access to your agents, source
-  or terminals.
-- **Extensions and plugins.** Design, Video Editor and the other add-ons install on demand, and
-  update between app releases. See [plugins](app/docs/plugins.md).
-- **Permissions.** Owner and Viewer access, checked on the host. See
-  [permissions](app/docs/permissions.md).
+- **Your computer, your projects.** Code, files and terminals stay on a machine you own.
+- **Your agents.** Claude Code, Codex, GitHub Copilot, OpenCode and more, signed in with your own
+  accounts and keys.
+- **Your setup.** Add plugins and extensions, bring custom providers, or fork it and change anything.
+- **Any device.** Desktop, phone, tablet, web and command line.
+
+Your computer needs to stay on. Away from your own network, you connect through a relay or a
+network you set up; the hosted relay may need a paid plan.
+
+## ✨ Features
+
+<table>
+  <tr>
+    <td width="38%" valign="middle">
+      <h3>🔔 Know what needs you</h3>
+      Activity sorts your agents into what needs your input, what is ready to review and what is
+      still working.
+    </td>
+    <td width="62%">
+      <img src=".github/assets/activity.webp" alt="The Activity page: one agent needs input, one is ready to review and one is working" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td valign="middle">
+      <h3>🔍 Review every change</h3>
+      Read the diff beside the conversation, with files, terminals, commits and publishing close by.
+    </td>
+    <td>
+      <img src=".github/assets/changes.webp" alt="A workspace showing the diff that adds a tip option, with the changed files list" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td valign="middle">
+      <h3>📁 All your projects</h3>
+      See every project, the computer it lives on and its latest work. Search, filter and pick up
+      where you left off.
+    </td>
+    <td>
+      <img src=".github/assets/projects.webp" alt="The Projects page: three demo projects marked working, needs input and ready to review" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td valign="middle">
+      <h3>📱 From your phone</h3>
+      The same projects and agents in a phone layout. Answer a question or open a review while you
+      are away from your desk.
+    </td>
+    <td align="center">
+      <img src=".github/assets/phone.webp" alt="Activity and Projects in the phone layout" width="80%">
+    </td>
+  </tr>
+  <tr>
+    <td valign="middle">
+      <h3>🤖 Bots</h3>
+      Specialist Bots for background work, grouped in projects, that you can hand tasks to.
+    </td>
+    <td>
+      <img src=".github/assets/bots.webp" alt="The Bots page: four demo Bots, three grouped in a project" width="100%">
+    </td>
+  </tr>
+</table>
+
+<sub>Screenshots use demo projects and Bots. Phone screens are the web app at phone size.</sub>
+
+### 🧩 And more
+
+| | |
+| --- | --- |
+| 🖥️ **Remote Desktop** | View and control a paired computer's desktop. |
+| 🔑 **Several accounts and keys** | Ordered fallback and automatic switching for each provider. |
+| ⏰ **Schedules** | Start an agent on a schedule, with exact time zones. |
+| 🔗 **Share an app** | Invite a person to use one app of yours, without access to your agents, source or terminals. |
+| 🧰 **Extensions and plugins** | Design, Video Editor and the other add-ons install on demand, and update between app releases. See [plugins](app/docs/plugins.md). |
+| 🛡️ **Permissions** | Owner and Viewer access, checked on the host. See [permissions](app/docs/permissions.md). |
+
+Features differ between platforms. Some need extra tools, accounts or a hosted service. You install
+each agent and sign in to it yourself; Amble includes no model access. See
+[providers](app/docs/providers.md) and [custom providers](app/docs/custom-providers.md).
 
 Agents, plugins, extensions and project scripts run code on your computer. Read
 [SECURITY.md](SECURITY.md) before you expose a daemon to a network or install code you did not
 write.
 
-## A look around
+## ⚙️ How it works
 
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <img src=".github/assets/projects.webp" alt="The Projects page on the desktop: three demo projects on one computer, one with its app running" width="100%">
-      <p align="center"><b>Projects</b>: every project, the computer it lives on and what is running</p>
-    </td>
-    <td width="50%" valign="top">
-      <img src=".github/assets/bots.webp" alt="The Bots page on the desktop: four demo Bots, three grouped in a project" width="100%">
-      <p align="center"><b>Bots</b>: specialist Bots for background work, grouped in projects</p>
-    </td>
-  </tr>
-  <tr>
-    <td colspan="2" valign="top">
-      <img src=".github/assets/phone.webp" alt="Projects and Bots in the phone layout" width="100%">
-      <p align="center"><b>On your phone</b>: the same projects and Bots in the phone layout (shown here in the web app at phone size)</p>
-    </td>
-  </tr>
-</table>
-
-Screenshots use demo projects and Bots.
-
-## How it works
+A host daemon on your computer starts and manages agent sessions. The desktop app, phone, tablet,
+web app and command-line tool are clients that talk to it. You choose how they connect.
 
 ```
  desktop app ──┐
@@ -126,7 +170,7 @@ configure another. To run a daemon without a relay, turn off Amble's relay setti
 `config.json`. Some environment variables, package names and file names keep earlier names so that
 existing installations keep working.
 
-## Getting started
+## 🚀 Getting started
 
 You need Git, Node.js 24.19.0 (see `.nvmrc`; the app workspace accepts 22.16.0 or later) and npm 11.
 
@@ -157,7 +201,7 @@ npm run dev:win
 [CONTRIBUTING.md](CONTRIBUTING.md) covers the desktop app, mobile builds, tests and platform
 prerequisites.
 
-## Documentation
+## 📖 Documentation
 
 - [Contributing](CONTRIBUTING.md): setup, ports, builds, tests, where code goes, pull requests.
 - [Architecture](app/docs/architecture.md), [data model](app/docs/data-model.md),
@@ -168,7 +212,7 @@ prerequisites.
 
 Some documents in `app/docs` still use an earlier name for the project.
 
-## Community and support
+## 🤝 Community and support
 
 | For                                              | Go to                                                                        |
 | ------------------------------------------------ | ---------------------------------------------------------------------------- |
@@ -182,7 +226,7 @@ Some documents in `app/docs` still use an earlier name for the project.
 More in [SUPPORT.md](SUPPORT.md). Community help is given when people have time; there is no
 guaranteed response time.
 
-## Licence
+## 📄 Licence
 
 Copyright 2026 Amble Contributors.
 

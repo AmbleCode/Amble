@@ -21,6 +21,7 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { NotRunningGraphic } from "./not-running-graphic";
 import { PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE, startProjectPreview } from "./startup";
 import { revealPreviewTerminal } from "./terminal-placement";
+import { StudioToolbar } from "./toolbar";
 
 /** Companion services the ordinary app preview starts before its frontend. */
 const COMPANION_SERVICES = new Set(["backend", "api", "server"]);
@@ -403,6 +404,9 @@ export function PreviewStartPanel(props: PreviewStartPanelProps) {
   }, [props.serverId, workspace]);
   return (
     <View style={styles.panel} testID="preview-start-panel">
+      {/* The preview's actions belong to the tab, not to a running browser, so the start
+          surface keeps the same rail its toolbar shows once the app is running. */}
+      <StudioToolbar compact serviceScriptName={null} />
       <ScrollView style={styles.panel} contentContainerStyle={styles.body}>
         <View style={[styles.art, compact && styles.artCompact]} accessible={false}>
           <NotRunningGraphic />

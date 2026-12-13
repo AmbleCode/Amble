@@ -60,6 +60,28 @@ describe("resolveDaemonVersion", () => {
     expect(resolveDaemonFoundationVersion(moduleUrl)).toBe("9.8.7");
   });
 
+  it("reads the Amble release version from workspace amble-version.json before @getpaseo/server", () => {
+    const root = createTempDir();
+    mkdirSync(path.join(root, "packages", "server", "dist", "server"), { recursive: true });
+    mkdirSync(path.join(root, "packages", "app"), { recursive: true });
+    writeFileSync(
+      path.join(root, "packages", "server", "package.json"),
+      JSON.stringify({ name: "@getpaseo/server", version: "0.19.0-beta.1" }),
+      "utf8",
+    );
+    writeFileSync(
+      path.join(root, "packages", "app", "amble-version.json"),
+      JSON.stringify({ version: "0.2.5", androidVersionCode: 205 }),
+      "utf8",
+    );
+
+    const moduleUrl = pathToFileURL(
+      path.join(root, "packages", "server", "dist", "server", "index.js"),
+    ).href;
+    expect(resolveDaemonVersion(moduleUrl, {})).toBe("0.2.5");
+    expect(resolveDaemonFoundationVersion(moduleUrl)).toBe("0.19.0-beta.1");
+  });
+
   it.each(["0.1.2", "0.2.0-beta.1"])(
     "reports the owning Amble Desktop release %s instead of the foundation package version",
     (version) => {

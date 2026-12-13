@@ -1,4 +1,5 @@
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
+import { useWindowDimensions } from "react-native";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { StyleSheet } from "react-native-unistyles";
 
@@ -15,6 +16,10 @@ export function DocumentSheet({ header, children, footer, onClose }: DocumentShe
   const close = useCallback(() => {
     void onClose();
   }, [onClose]);
+  // The compact bottom sheet sizes its body to content; the editor's flexible host would then
+  // measure zero and never mount. Give the body a real height on the sheet as well as desktop.
+  const { height } = useWindowDimensions();
+  const bodyStyle = useMemo(() => ({ minHeight: Math.max(240, height * 0.55) }), [height]);
   return (
     <AdaptiveModalSheet
       visible
@@ -25,6 +30,7 @@ export function DocumentSheet({ header, children, footer, onClose }: DocumentShe
       desktopMaxWidth={1000}
       desktopHeight="85%"
       snapPoints={["90%"]}
+      bodyStyle={bodyStyle}
       contentStyle={styles.content}
       testID="ai-document-editor"
       footer={footer}

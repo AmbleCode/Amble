@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { RoutedChatServingContext, type RoutedChatServing } from "@/features/routing/amble-routing";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
   getAutomaticKeySelection,
@@ -182,6 +183,8 @@ interface ControlledAgentControlsProps {
 export interface DraftAgentControlsProps {
   providerDefinitions: AgentProviderDefinition[];
   selectedProvider: AgentProvider | null;
+  /** Whose permission modes are listed, when it is not the selected provider (Amble Routing). */
+  modeProvider?: AgentProvider;
   modeOptions: AgentMode[];
   selectedMode: string;
   onSelectMode: (modeId: string) => void;
@@ -413,6 +416,7 @@ type AgentControlsSlice = {
   runtimeThinkingOptionId: string | null;
   thinkingOptionId: string | null | undefined;
   routed?: boolean;
+  routingEntryId?: string;
   /** The chat's Automatic switching labels, kept as strings so the slice compares shallowly. */
   autoFailoverLabel: string | undefined;
   keyOrderLabel: string | undefined;
@@ -433,6 +437,7 @@ function selectAgentControlsSlice(
     status: currentAgent.status,
     // Host-written display label; the host's own storage decides whether the chat is routed.
     routed: currentAgent.labels?.["lyre.routing.enabled"] === "true",
+    routingEntryId: currentAgent.labels?.["lyre.routing.entry"],
     autoFailoverLabel: currentAgent.labels?.["lyre.keys.autoFailover"],
     keyOrderLabel: currentAgent.labels?.[AUTOMATIC_KEY_ORDER_LABEL],
     keySelectionLabel: currentAgent.labels?.[AUTOMATIC_KEY_SELECTION_LABEL],
@@ -1301,7 +1306,16 @@ export const AgentControls = memo(function AgentControls({
     [snapshotEntries, effectiveProvider],
   );
 
-  const models = filterSelectableModels(snapshotSelectedEntry?.models ?? null);
+  // The picker lists the selected provider's models. A routed chat's thinking, mode and options
+  // belong to the connection actually serving it, exactly as if it had been chosen by hand.
+  const routedInPlace = isRouted && !activeStagedSwitch;
+  const controlsProvider = routedInPlace ? agent?.provider : effectiveProvider;
+  const pickerModels = filterSelectableModels(snapshotSelectedEntry?.models ?? null);
+  const models = routedInPlace
+    ? filterSelectableModels(
+        resolveProviderSnapshotEntry(snapshotEntries, controlsProvider)?.models ?? null,
+      )
+    : pickerModels;
   const selectedProviderIsLoading = snapshotSelectedEntry?.status === "loading";
 
   const agentProviderDefinitions = useMemo(
@@ -1310,8 +1324,8 @@ export const AgentControls = memo(function AgentControls({
   );
 
   const agentProviderModels = useMemo(
-    () => buildAgentProviderModels(effectiveProvider, models),
-    [effectiveProvider, models],
+    () => buildAgentProviderModels(effectiveProvider, pickerModels),
+    [effectiveProvider, pickerModels],
   );
   const connectionUsage = useConnectionUsage(serverId);
 
@@ -1350,8 +1364,8 @@ export const AgentControls = memo(function AgentControls({
   });
 
   const modelOptions = useMemo<AgentControlOption[]>(() => {
-    return (models ?? []).map((model) => ({ id: model.id, label: model.label }));
-  }, [models]);
+    return (pickerModels ?? []).map((model) => ({ id: model.id, label: model.label }));
+  }, [pickerModels]);
 
   const thinkingOptions = useMemo<AgentControlOption[]>(() => {
     return (modelSelection.thinkingOptions ?? []).map((option) => ({
@@ -1361,7 +1375,9 @@ export const AgentControls = memo(function AgentControls({
   }, [modelSelection.thinkingOptions]);
 
   const agentProvider = displayProvider;
-  const activeModelId = resolveActiveModelId(isRouted, models, modelSelection.activeModelId);
+  const activeModelId = resolveActiveModelId(isRouted, pickerModels, modelSelection.activeModelId);
+  const controlsModelId = routedInPlace ? modelSelection.activeModelId : activeModelId;
+  const controlsAgentProvider = routedInPlace ? agent?.provider : agentProvider;
 
   const stagedModeOptions = useMemo<AgentMode[]>(() => {
     if (!activeStagedSwitch || !snapshotSelectedEntry?.modes) return [];
@@ -1681,18 +1697,18 @@ export const AgentControls = memo(function AgentControls({
         }));
         return;
       }
-      if (!client || !agentProvider) {
+      if (!client || !controlsAgentProvider) {
         return;
       }
-      if (activeModelId) {
+      if (controlsModelId) {
         void updatePreferences((current) =>
           mergeProviderPreferences({
             preferences: current,
-            provider: agentProvider,
+            provider: controlsAgentProvider,
             updates: {
-              model: activeModelId,
+              model: controlsModelId,
               thinkingByModel: {
-                [activeModelId]: thinkingOptionId,
+                [controlsModelId]: thinkingOptionId,
               },
             },
           }),
@@ -1704,7 +1720,7 @@ export const AgentControls = memo(function AgentControls({
         serverId,
         agentId,
         thinkingOptionId,
-        expectedProvider: agentProvider,
+        expectedProvider: controlsAgentProvider,
       })
         .then((notice) => showProviderNoticeToast(toast, notice))
         .catch((error) => {
@@ -1713,11 +1729,11 @@ export const AgentControls = memo(function AgentControls({
         });
     },
     [
-      activeModelId,
       activeStagedSwitch,
       agentId,
-      agentProvider,
       client,
+      controlsAgentProvider,
+      controlsModelId,
       serverId,
       toast,
       updatePreferences,
@@ -1734,13 +1750,13 @@ export const AgentControls = memo(function AgentControls({
         }));
         return;
       }
-      if (!client || !agentProvider) {
+      if (!client || !controlsAgentProvider) {
         return;
       }
       void updatePreferences((current) =>
         mergeProviderPreferences({
           preferences: current,
-          provider: agentProvider,
+          provider: controlsAgentProvider,
           updates: {
             options: {
               [key]: value,
@@ -1754,7 +1770,7 @@ export const AgentControls = memo(function AgentControls({
         serverId,
         agentId,
         patch: { [key]: value },
-        expectedProvider: agentProvider,
+        expectedProvider: controlsAgentProvider,
       })
         .then((notice) => showProviderNoticeToast(toast, notice))
         .catch((error) => {
@@ -1765,8 +1781,8 @@ export const AgentControls = memo(function AgentControls({
     [
       activeStagedSwitch,
       agentId,
-      agentProvider,
       client,
+      controlsAgentProvider,
       serverId,
       stagedDraftOptions,
       toast,
@@ -1862,6 +1878,17 @@ export const AgentControls = memo(function AgentControls({
     [refreshSnapshot],
   );
 
+  const routedServing = useMemo<RoutedChatServing | null>(
+    () =>
+      routedInPlace
+        ? {
+            entryId: agent?.routingEntryId ?? null,
+            modelId: agent?.model ?? agent?.runtimeModelId ?? null,
+          }
+        : null,
+    [agent?.model, agent?.routingEntryId, agent?.runtimeModelId, routedInPlace],
+  );
+
   if (!agent) {
     return null;
   }
@@ -1882,7 +1909,7 @@ export const AgentControls = memo(function AgentControls({
     <ComposerModelProvider value={composer}>
       {commandCenterRegistration}
       {showToolbar ? (
-        <>
+        <RoutedChatServingContext.Provider value={routedServing}>
           {profileEditor.element}
           <ControlledAgentControls
             {...resolvedControlProps}
@@ -1918,7 +1945,7 @@ export const AgentControls = memo(function AgentControls({
             modelSelectorServerId={serverId}
             isCompactLayout={isCompactLayout}
           />
-        </>
+        </RoutedChatServingContext.Provider>
       ) : null}
     </ComposerModelProvider>
   );
@@ -1930,6 +1957,7 @@ export function DraftAgentControls({
   serverId,
   providerDefinitions,
   selectedProvider,
+  modeProvider,
   modeOptions,
   selectedMode,
   onSelectMode,
@@ -2012,7 +2040,7 @@ export function DraftAgentControls({
     () =>
       selectedProvider && modeOptions.length > 0
         ? {
-            provider: selectedProvider,
+            provider: modeProvider ?? selectedProvider,
             providerDefinitions,
             modeOptions,
             selectedModeId: selectedMode,
@@ -2020,7 +2048,15 @@ export function DraftAgentControls({
             disabled,
           }
         : null,
-    [selectedProvider, providerDefinitions, modeOptions, selectedMode, onSelectMode, disabled],
+    [
+      selectedProvider,
+      modeProvider,
+      providerDefinitions,
+      modeOptions,
+      selectedMode,
+      onSelectMode,
+      disabled,
+    ],
   );
 
   const disabledRef = useRef(disabled);

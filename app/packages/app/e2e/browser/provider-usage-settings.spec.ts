@@ -228,7 +228,10 @@ test.describe("provider usage settings", () => {
     await openUsageAccounts(card);
     await expect(card.getByText("Error", { exact: true })).toBeVisible();
     await expect(card.getByText("Claude auth expired", { exact: true })).toBeVisible();
-    await expect(card.getByText("Codex", { exact: true })).toBeVisible();
-    await expect(card.getByText("71%")).toBeVisible();
+    // Several places inside the Codex group name the provider; keep the row that must survive.
+    const codex = card.getByTestId("usage-provider-codex");
+    await expect(codex).toBeVisible();
+    await expect(codex).toContainText("Codex");
+    await expect(codex).toContainText("71%");
   });
 });
