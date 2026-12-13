@@ -109,9 +109,11 @@ interface OfflineDaemon {
 async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<OfflineDaemon> {
   const paseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-"));
   const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
+  // Startup writes that stop() does not await can still land while the home is being removed.
+  const removeOptions = { recursive: true, force: true, maxRetries: 3, retryDelay: 100 };
   const removeDirectories = async () => {
-    await rm(paseoHome, { recursive: true, force: true });
-    await rm(staticDir, { recursive: true, force: true });
+    await rm(paseoHome, removeOptions);
+    await rm(staticDir, removeOptions);
   };
   const daemon = await createPaseoDaemon(
     {
