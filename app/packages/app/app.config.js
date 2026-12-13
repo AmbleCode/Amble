@@ -11,6 +11,7 @@ const withAndroidProfileable = require("./plugins/with-android-profileable");
 const withAndroidSplashWindowBackground = require("./plugins/with-android-splash-window-background");
 const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
 const withPasteInput = require("./plugins/with-paste-input");
+const withPhoneData = require("./plugins/with-phone-data");
 const withClientPreview = require("./plugins/with-client-preview");
 const withLegalAssets = require("./plugins/with-legal-assets");
 const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
@@ -33,6 +34,8 @@ const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";
 const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
 const isProfileBuild = process.env.PASEO_PROFILE_BUILD === "1";
 const googleSignIn = isFdroidBuild ? null : googleSignInConfiguration(process.env);
+// What the phone can share with agents. Off unless the build asks for it.
+const phoneData = withPhoneData.phoneDataFlags(process.env);
 const cameraPurpose =
   "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes and app previews you explicitly approve.";
 const microphonePurpose =
@@ -204,6 +207,10 @@ export default applyAmbleIdentity({
       "./modules/paseo-hardware-keyboard/app.plugin",
       "expo-apple-authentication",
       [withGoogleSignIn, googleSignIn ?? {}],
+      // Phone data libraries and their permissions, only with LYRE_PHONE_DATA=1. Listed before
+      // the image picker: plugin edits run last-listed first, so this photo purpose is written
+      // after the picker removes the broad one.
+      ...withPhoneData.libraryPlugins(phoneData),
       ["expo-image-picker", { photosPermission: false }],
       withAndroidReleaseCompatibility,
       ["expo-secure-store", { configureAndroidBackup: true }],
@@ -227,6 +234,7 @@ export default applyAmbleIdentity({
             ],
           ]
         : []),
+      [withPhoneData, phoneData],
       withClientPreview,
       withLegalAssets,
       withAndroidScroll,
@@ -296,6 +304,9 @@ export default applyAmbleIdentity({
       // independently authorize delivery; development can exercise the off path.
       ambleSafetyReportsEnabled:
         appVariant === "production" || process.env.LYRE_SAFETY_REPORTS_ENABLED === "true",
+      amblePhoneDataEnabled: phoneData.data,
+      amblePhoneHealthEnabled: phoneData.health,
+      amblePhonePlaceRulesEnabled: phoneData.placeRules,
       fdroidBuild: isFdroidBuild,
       profileBuild: isProfileBuild,
       watchdogBuild: isWatchdogBuild,

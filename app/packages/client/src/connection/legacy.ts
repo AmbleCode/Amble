@@ -274,6 +274,8 @@ export class LegacySubscriptions {
         );
       case "browser.host.register.request":
         return message.type === "browser.automation.execute.request";
+      case "phone.data.register.request":
+        return message.type === "phone.data.execute.request";
       default:
         return false;
     }

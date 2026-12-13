@@ -14,6 +14,14 @@ const EXCLUDED_ANDROID_MODULES = [
   "expo-dev-launcher",
   "expo-dev-menu",
   "expo-dev-menu-interface",
+  // Phone data is not part of the F-Droid build.
+  "expo-calendar",
+  "expo-contacts",
+  "expo-intent-launcher",
+  "expo-location",
+  "expo-media-library",
+  "expo-task-manager",
+  "unimodules-app-loader",
 ];
 
 // Generated from the shared suffix table so the Groovy literal can never drift

@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base ar catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { arPorted } from "@/i18n/resources/amble-ported";
 import { arNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const arDelta = {
   sharedChat: sharedChatResources["ar"],
   dangerousCommands: dangerousCommandsResources["ar"],
   agentProtections: agentProtectionsResources["ar"],
+  phoneData: phoneDataResources["ar"],
   credentialPool: credentialPoolResources["ar"],
   heartbeatTiming: heartbeatTimingResources.ar,
   documentTools: documentToolsResources.ar,

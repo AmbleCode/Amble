@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base ru catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { ruPorted } from "@/i18n/resources/amble-ported";
 import { ruNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const ruDelta = {
   sharedChat: sharedChatResources["ru"],
   dangerousCommands: dangerousCommandsResources["ru"],
   agentProtections: agentProtectionsResources["ru"],
+  phoneData: phoneDataResources["ru"],
   credentialPool: credentialPoolResources["ru"],
   heartbeatTiming: heartbeatTimingResources.ru,
   documentTools: documentToolsResources.ru,

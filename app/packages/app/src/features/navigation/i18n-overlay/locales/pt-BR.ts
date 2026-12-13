@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base pt-BR catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { ptBRPorted } from "@/i18n/resources/amble-ported";
 import { ptBRNavPorted } from "@/i18n/resources/amble-nav-ported";
@@ -53,6 +54,7 @@ export const ptBRDelta = {
   sharedChat: sharedChatResources["pt-BR"],
   dangerousCommands: dangerousCommandsResources["pt-BR"],
   agentProtections: agentProtectionsResources["pt-BR"],
+  phoneData: phoneDataResources["pt-BR"],
   credentialPool: credentialPoolResources["pt-BR"],
   heartbeatTiming: heartbeatTimingResources["pt-BR"],
   documentTools: documentToolsResources["pt-BR"],

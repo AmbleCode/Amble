@@ -853,6 +853,7 @@ export class VoiceAssistantWebSocketServer {
   private botPages: SessionOptions["botPages"];
   private botCapabilities: BotsSessionServices | undefined;
   private slackAgent: SessionOptions["slackAgent"];
+  private phoneData: SessionOptions["phoneData"];
   private skillProposals: SessionOptions["skillProposals"];
   private channelAgent: SessionOptions["channelAgent"];
   private a2a: SessionOptions["a2a"];
@@ -2077,6 +2078,10 @@ export class VoiceAssistantWebSocketServer {
     this.skillProposals = service;
   }
 
+  public setPhoneData(broker: SessionOptions["phoneData"]): void {
+    this.phoneData = broker;
+  }
+
   public setSlackAgent(service: SessionOptions["slackAgent"]): void {
     this.slackAgent = service;
   }
@@ -2992,6 +2997,7 @@ export class VoiceAssistantWebSocketServer {
       botPages: this.botPages,
       botCapabilities: this.botCapabilities,
       slackAgent: this.slackAgent,
+      phoneData: this.phoneData,
       skillProposals: this.skillProposals,
       channelAgent: this.channelAgent,
       a2a: this.a2a,
@@ -3615,6 +3621,7 @@ export class VoiceAssistantWebSocketServer {
         ...remoteModelHostFeatures(this.providerSnapshotManager),
         ...implementedHostFeatures(),
         ...this.gitToolsFeatures(session),
+        phoneData: Boolean(this.phoneData) && session.allowsPermission("workspace.write"),
         slackAgent: Boolean(this.slackAgent) && session.allowsPermission("daemon.manage"),
         slackPromptApp:
           Boolean(this.slackAgent?.setPromptApp) && session.allowsPermission("daemon.manage"),

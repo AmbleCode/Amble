@@ -1,5 +1,6 @@
 // Amble's additions to and overrides of the base en catalog. This overlay is deep-merged on
 // top, and Amble wins on conflicts.
+import { phoneDataResources } from "@/i18n/resources/phone-data";
 import { extensionDemoResources } from "@/i18n/resources/extension-demo";
 import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
 import { chatShareResources } from "@/i18n/resources/chat-share";
@@ -89,6 +90,7 @@ export const enDelta = {
   sharedChat: sharedChatResources["en"],
   dangerousCommands: dangerousCommandsResources["en"],
   agentProtections: agentProtectionsResources["en"],
+  phoneData: phoneDataResources["en"],
   prRepair: prRepairEnglish,
   contextControls: contextControlsResources["en"],
   repositoryMemory: {
