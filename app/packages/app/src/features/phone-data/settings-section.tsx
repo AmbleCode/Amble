@@ -459,7 +459,10 @@ function Activity({ serverId }: { serverId: string }) {
           key={`${entry.at}-${entry.op}`}
           label={t(`phoneData.kinds.${entry.op.split(".")[0]}`)}
           hint={[
-            new Date(entry.at).toLocaleString(),
+            new Date(entry.at).toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }),
             entry.agentTitle,
             t(`phoneData.activity.${entry.ok ? "answered" : "refused"}`),
           ]

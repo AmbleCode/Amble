@@ -34,17 +34,24 @@ function Card({ prompt }: { prompt: PendingPrompt }) {
         {prompt.imageUri ? (
           <Image source={image} style={styles.image} resizeMode="contain" />
         ) : null}
-        {prompt.lines.map((line) => (
-          <Text key={line} style={styles.line}>
-            {line}
-          </Text>
-        ))}
+        {/* What will change, set apart from the question like the other approval cards. */}
+        {prompt.lines.length > 0 ? (
+          <View style={styles.details} testID="phone-data-confirm-details">
+            {prompt.lines.map((line) => (
+              <Text key={line} style={styles.line}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        ) : null}
         {prompt.reason ? <Text style={settingsStyles.rowHint}>{prompt.reason}</Text> : null}
         <View style={styles.actions}>
           <Button variant="outline" onPress={deny}>
             {t("phoneData.confirm.deny")}
           </Button>
-          <Button onPress={allow}>{t("phoneData.confirm.allow")}</Button>
+          <Button variant="default" onPress={allow}>
+            {t("phoneData.confirm.allow")}
+          </Button>
         </View>
       </View>
     </AdaptiveModalSheet>
@@ -53,7 +60,15 @@ function Card({ prompt }: { prompt: PendingPrompt }) {
 
 const styles = StyleSheet.create((theme) => ({
   body: { gap: theme.spacing[3] },
+  details: {
+    gap: theme.spacing[1],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
   line: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
-  image: { width: "100%", height: 240 },
+  image: { width: "100%", height: 240, borderRadius: theme.borderRadius.lg },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: theme.spacing[3] },
 }));
