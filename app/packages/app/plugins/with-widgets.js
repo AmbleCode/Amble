@@ -241,12 +241,13 @@ function androidStrings(table) {
 `;
 }
 
-function androidColors(background, button, text) {
+function androidColors(background, button, text, accent) {
   return `<?xml version="1.0" encoding="utf-8"?>
 <resources>
   <color name="amble_widget_background">${background}</color>
   <color name="amble_widget_button">${button}</color>
   <color name="amble_widget_text">${text}</color>
+  <color name="amble_widget_accent">${accent}</color>
 </resources>
 `;
 }
@@ -259,18 +260,21 @@ const androidShape = (color, radius) => `<?xml version="1.0" encoding="utf-8"?>
 `;
 
 function androidButton(id) {
+  const background = id === "new_chat" ? "primary" : "button";
+  const foreground = id === "new_chat" ? "#FFFFFF" : "@color/amble_widget_text";
   return `  <TextView
       android:id="@+id/amble_widget_${id}"
       android:layout_width="0dp"
       android:layout_height="match_parent"
-      android:layout_margin="4dp"
+      android:layout_margin="3dp"
       android:layout_weight="1"
-      android:background="@drawable/amble_widget_button"
+      android:background="@drawable/amble_widget_${background}"
+      android:fontFamily="sans-serif-medium"
       android:gravity="center"
       android:maxLines="2"
-      android:padding="4dp"
+      android:padding="6dp"
       android:text="@string/amble_widget_${id}"
-      android:textColor="@color/amble_widget_text"
+      android:textColor="${foreground}"
       android:textSize="13sp" />`;
 }
 
@@ -280,7 +284,7 @@ const androidLayout = () => `<?xml version="1.0" encoding="utf-8"?>
     android:layout_height="match_parent"
     android:background="@drawable/amble_widget_background"
     android:orientation="horizontal"
-    android:padding="4dp">
+    android:padding="6dp">
 ${["new_chat", "open", "bots"].map(androidButton).join("\n")}
 </LinearLayout>
 `;
@@ -290,7 +294,7 @@ const androidInfo = `<?xml version="1.0" encoding="utf-8"?>
     android:description="@string/amble_widget_description"
     android:initialLayout="@layout/amble_widget"
     android:minWidth="250dp"
-    android:minHeight="40dp"
+    android:minHeight="60dp"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
     android:resizeMode="horizontal|vertical"
@@ -319,10 +323,18 @@ function writeAndroidSources(androidRoot, appRoot, packageName) {
       locale === "en" ? "values" : `values-${ANDROID_LOCALE_FOLDERS[locale] ?? locale}`;
     write(`res/${folder}/amble_widget_strings.xml`, androidStrings(table));
   }
-  write("res/values/amble_widget_colors.xml", androidColors("#FFFFFF", "#F0F1F2", "#111111"));
-  write("res/values-night/amble_widget_colors.xml", androidColors("#161616", "#262626", "#F5F5F5"));
+  // RemoteViews resolves these theme resources against the launcher.
+  write(
+    "res/values/amble_widget_colors.xml",
+    androidColors("#FFFFFF", "#F4F4F5", "#1A1A1E", "#326B9E"),
+  );
+  write(
+    "res/values-night/amble_widget_colors.xml",
+    androidColors("#141618", "#24282C", "#F2F2F0", "#326B9E"),
+  );
   write("res/drawable/amble_widget_background.xml", androidShape("amble_widget_background", 20));
-  write("res/drawable/amble_widget_button.xml", androidShape("amble_widget_button", 14));
+  write("res/drawable/amble_widget_button.xml", androidShape("amble_widget_button", 12));
+  write("res/drawable/amble_widget_primary.xml", androidShape("amble_widget_accent", 12));
   write("res/layout/amble_widget.xml", androidLayout());
   write("res/xml/amble_widget_info.xml", androidInfo);
 }

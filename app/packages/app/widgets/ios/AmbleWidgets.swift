@@ -32,13 +32,26 @@ struct LauncherView: View {
     Group {
       if family == .systemSmall {
         // WidgetKit takes no links in the small size.
-        action("square.and.pencil", WidgetStrings.newChat)
-          .widgetURL(newChatLink)
+        VStack(alignment: .leading, spacing: 8) {
+          Image(systemName: "square.and.pencil")
+            .font(.title2.weight(.semibold))
+            .widgetAccentable()
+            .accessibilityHidden(true)
+          Spacer(minLength: 0)
+          Text(verbatim: "Amble").font(.caption).foregroundStyle(.secondary)
+          Text(verbatim: WidgetStrings.newChat)
+            .font(.headline).lineLimit(2).minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .widgetURL(newChatLink)
+        .accessibilityElement(children: .combine)
       } else {
         VStack(alignment: .leading, spacing: 12) {
           Text(verbatim: "Amble").font(.headline)
           HStack(spacing: 8) {
-            Link(destination: newChatLink) { action("square.and.pencil", WidgetStrings.newChat) }
+            Link(destination: newChatLink) {
+              action("square.and.pencil", WidgetStrings.newChat, primary: true)
+            }
             Link(destination: openLink) { action("bubble.left.and.bubble.right", WidgetStrings.open) }
             Link(destination: botsLink) { action("sparkles", WidgetStrings.bots) }
           }
@@ -48,13 +61,27 @@ struct LauncherView: View {
     .containerBackground(.background, for: .widget)
   }
 
-  private func action(_ symbol: String, _ title: String) -> some View {
+  private func action(_ symbol: String, _ title: String, primary: Bool = false) -> some View {
     VStack(spacing: 6) {
-      Image(systemName: symbol).font(.title3)
-      Text(verbatim: title).font(.caption).lineLimit(1).minimumScaleFactor(0.8)
+      Image(systemName: symbol)
+        .font(.title3.weight(.medium))
+        .widgetAccentable(primary)
+        .accessibilityHidden(true)
+      Text(verbatim: title)
+        .font(.caption.weight(primary ? .semibold : .medium))
+        .multilineTextAlignment(.center)
+        .lineLimit(2)
+        .minimumScaleFactor(0.8)
     }
+    .padding(.horizontal, 4)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 12))
+    .background {
+      if primary {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.fill.secondary)
+      } else {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.fill.tertiary)
+      }
+    }
   }
 }
 

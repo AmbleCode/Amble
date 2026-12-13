@@ -55,6 +55,7 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { copyImageToClipboard } from "@/attachments/copy-image";
+import { useOptionalToast } from "@/contexts/toast-api-context";
 import { resolveToolCallIcon } from "@/utils/tool-call-icon";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useTargetAgentTitle } from "@/tool-calls/use-target-agent-title";
@@ -102,6 +103,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AccessibilityInfo,
   Alert,
   Pressable,
   StyleProp,
@@ -404,13 +406,25 @@ function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProp
   const { t } = useTranslation();
   const preview = useAttachmentPreviewUrl(image);
   const url = preview.status === "ready" ? preview.url : null;
-  const handleCopy = useCallback(() => {
+  const toast = useOptionalToast();
+  const handleCopy = useCallback(async () => {
     if (!url) return;
-    copyImageToClipboard(url).catch(() => Alert.alert(t("phone.copyImageFailed")));
-  }, [t, url]);
+    try {
+      if (await copyImageToClipboard(url)) {
+        const label = t("phone.imageCopied");
+        if (toast) toast.copied(label);
+        else AccessibilityInfo.announceForAccessibility(label);
+      }
+    } catch {
+      const label = t("phone.copyImageFailed");
+      if (toast) toast.error(label);
+      else Alert.alert(label);
+    }
+  }, [t, toast, url]);
   return (
     <ContextMenu>
       <ContextMenuTrigger
+        enabled={Boolean(url)}
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
@@ -420,9 +434,15 @@ function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProp
         </AttachmentFrame>
       </ContextMenuTrigger>
       <ContextMenuContent align="end" width={200}>
-        <ContextMenuItem onSelect={handleCopy} disabled={!url} testID="message-image-copy">
-          {t("phone.copyImage")}
-        </ContextMenuItem>
+        {url ? (
+          <ContextMenuItem
+            onSelect={handleCopy}
+            leading={<Copy size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />}
+            testID="message-image-copy"
+          >
+            {t("phone.copyImage")}
+          </ContextMenuItem>
+        ) : null}
       </ContextMenuContent>
     </ContextMenu>
   );

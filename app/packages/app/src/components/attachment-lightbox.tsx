@@ -144,7 +144,13 @@ export function AttachmentLightbox({
         ? [
             {
               icon: { idle: Copy, done: Check, failed: TriangleAlert }[copyState],
-              label: t("phone.copyImage"),
+              label: t(
+                {
+                  idle: "phone.copyImage",
+                  done: "phone.imageCopied",
+                  failed: "phone.copyImageFailed",
+                }[copyState],
+              ),
               onPress: handleCopy,
               testID: "attachment-lightbox-copy",
             },

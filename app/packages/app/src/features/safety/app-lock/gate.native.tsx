@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { AppState, BackHandler, Modal, Platform, Text, View } from "react-native";
+import { AppState, BackHandler, Modal, Platform, View } from "react-native";
+import { LockKeyhole } from "lucide-react-native";
+import { AppearanceText as Text } from "@/appearance/text";
 import { useTranslation } from "react-i18next";
 import { FullWindowOverlay } from "react-native-screens";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { appLock } from "./app-lock";
 
@@ -12,6 +16,7 @@ import { appLock } from "./app-lock";
  */
 export function AppLockGate() {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
   const state = useSyncExternalStore(appLock.subscribe, appLock.getState);
   // iOS keeps a picture of the app for the switcher; cover it while inactive.
   const [obscured, setObscured] = useState(false);
@@ -42,14 +47,29 @@ export function AppLockGate() {
 
   const cover = (
     <View style={styles.cover} testID="app-lock-cover" accessibilityViewIsModal>
-      {state.locked ? (
-        <>
-          <Text style={styles.title}>{t("phone.lock.locked")}</Text>
-          <Button onPress={unlock} disabled={state.authenticating} testID="app-lock-unlock">
-            {t("phone.lock.unlock")}
-          </Button>
-        </>
-      ) : null}
+      <SafeAreaView style={styles.safeArea}>
+        {state.locked ? (
+          <View style={styles.content}>
+            <View style={styles.mark} accessible={false} importantForAccessibility="no">
+              <LockKeyhole size={24} color={theme.colors.foreground} />
+            </View>
+            <Text style={styles.title} accessibilityRole="header">
+              {t("phone.lock.locked")}
+            </Text>
+            <Button
+              onPress={unlock}
+              disabled={state.authenticating}
+              loading={state.authenticating}
+              style={styles.unlock}
+              testID="app-lock-unlock"
+            >
+              {t("phone.lock.unlock")}
+            </Button>
+          </View>
+        ) : !state.loaded ? (
+          <LoadingSpinner color={theme.colors.foregroundMuted} />
+        ) : null}
+      </SafeAreaView>
     </View>
   );
   // Both sit above sheets and dialogs that are already open.
@@ -68,16 +88,39 @@ function leaveApp() {
 const styles = StyleSheet.create((theme) => ({
   cover: {
     ...StyleSheet.absoluteFillObject,
+    backgroundColor: theme.colors.surface0,
+  },
+  safeArea: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: theme.spacing[6],
+  },
+  content: {
+    width: "100%",
+    maxWidth: 280,
+    alignItems: "center",
     gap: theme.spacing[4],
-    padding: theme.spacing[6],
-    backgroundColor: theme.colors.surface0,
+  },
+  mark: {
+    width: 56,
+    height: 56,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.borderAccent,
+    backgroundColor: theme.colors.surface2,
   },
   title: {
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.lg,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.semibold,
     textAlign: "center",
+  },
+  unlock: {
+    alignSelf: "stretch",
+    minHeight: 44,
   },
 }));

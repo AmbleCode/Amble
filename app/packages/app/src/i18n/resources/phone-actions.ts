@@ -2,6 +2,9 @@
 export const phoneActionsResources = {
   en: {
     takePhoto: "Take photo",
+    openSystemSettings: "Open system settings",
+    preparingCapture: "Preparing capture…",
+    removeQuote: "Remove quote",
     recordVideo: "Record video",
     cameraDenied: "Camera access is off. Turn it on for Amble in system settings.",
     captureFailed: "Couldn't use the camera. Try again.",
@@ -30,6 +33,9 @@ export const phoneActionsResources = {
   },
   ar: {
     takePhoto: "التقاط صورة",
+    openSystemSettings: "فتح إعدادات النظام",
+    preparingCapture: "جارٍ تجهيز الوسائط…",
+    removeQuote: "إزالة الاقتباس",
     recordVideo: "تسجيل فيديو",
     cameraDenied: "الوصول إلى الكاميرا متوقف. فعّله لـ Amble في إعدادات النظام.",
     captureFailed: "تعذّر استخدام الكاميرا. حاول مرة أخرى.",
@@ -58,6 +64,9 @@ export const phoneActionsResources = {
   },
   es: {
     takePhoto: "Hacer foto",
+    openSystemSettings: "Abrir ajustes del sistema",
+    preparingCapture: "Preparando la captura…",
+    removeQuote: "Quitar cita",
     recordVideo: "Grabar vídeo",
     cameraDenied:
       "El acceso a la cámara está desactivado. Actívalo para Amble en los ajustes del sistema.",
@@ -87,6 +96,9 @@ export const phoneActionsResources = {
   },
   fr: {
     takePhoto: "Prendre une photo",
+    openSystemSettings: "Ouvrir les réglages système",
+    preparingCapture: "Préparation de la capture…",
+    removeQuote: "Retirer la citation",
     recordVideo: "Filmer une vidéo",
     cameraDenied:
       "L’accès à l’appareil photo est désactivé. Activez-le pour Amble dans les réglages du système.",
@@ -117,6 +129,9 @@ export const phoneActionsResources = {
   },
   ja: {
     takePhoto: "写真を撮る",
+    openSystemSettings: "システム設定を開く",
+    preparingCapture: "撮影データを準備中…",
+    removeQuote: "引用を削除",
     recordVideo: "ビデオを撮る",
     cameraDenied: "カメラへのアクセスがオフです。システム設定で Amble に許可してください。",
     captureFailed: "カメラを使用できませんでした。もう一度お試しください。",
@@ -145,6 +160,9 @@ export const phoneActionsResources = {
   },
   ko: {
     takePhoto: "사진 찍기",
+    openSystemSettings: "시스템 설정 열기",
+    preparingCapture: "캡처 준비 중…",
+    removeQuote: "인용 제거",
     recordVideo: "동영상 촬영",
     cameraDenied: "카메라 접근이 꺼져 있습니다. 시스템 설정에서 Amble에 허용하세요.",
     captureFailed: "카메라를 사용할 수 없습니다. 다시 시도하세요.",
@@ -173,6 +191,9 @@ export const phoneActionsResources = {
   },
   "pt-BR": {
     takePhoto: "Tirar foto",
+    openSystemSettings: "Abrir ajustes do sistema",
+    preparingCapture: "Preparando a captura…",
+    removeQuote: "Remover citação",
     recordVideo: "Gravar vídeo",
     cameraDenied: "O acesso à câmera está desativado. Ative-o para o Amble nos ajustes do sistema.",
     captureFailed: "Não foi possível usar a câmera. Tente novamente.",
@@ -201,6 +222,9 @@ export const phoneActionsResources = {
   },
   ru: {
     takePhoto: "Сделать фото",
+    openSystemSettings: "Открыть настройки",
+    preparingCapture: "Подготовка снимка…",
+    removeQuote: "Удалить цитату",
     recordVideo: "Записать видео",
     cameraDenied: "Доступ к камере отключён. Разрешите его для Amble в настройках системы.",
     captureFailed: "Не удалось использовать камеру. Повторите попытку.",
@@ -229,6 +253,9 @@ export const phoneActionsResources = {
   },
   uk: {
     takePhoto: "Зробити фото",
+    openSystemSettings: "Відкрити налаштування",
+    preparingCapture: "Підготовка знімка…",
+    removeQuote: "Вилучити цитату",
     recordVideo: "Записати відео",
     cameraDenied: "Доступ до камери вимкнено. Дозвольте його для Amble в налаштуваннях системи.",
     captureFailed: "Не вдалося скористатися камерою. Спробуйте ще раз.",
@@ -257,6 +284,9 @@ export const phoneActionsResources = {
   },
   "zh-CN": {
     takePhoto: "拍照",
+    openSystemSettings: "打开系统设置",
+    preparingCapture: "正在准备拍摄内容…",
+    removeQuote: "移除引用",
     recordVideo: "录像",
     cameraDenied: "相机权限已关闭。请在系统设置中为 Amble 开启。",
     captureFailed: "无法使用相机，请重试。",

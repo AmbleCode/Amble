@@ -1,12 +1,21 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerTextSource } from "@/composer/text-source";
-import { quoteIntoDraft } from "@/composer/quote";
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { blockquote, quoteIntoDraft } from "@/composer/quote";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+
+interface QuotePreview {
+  prefix: string;
+  inserted: string;
+  excerpt: string;
+}
 
 interface RewindComposerRestoreContextValue {
   completeRewind: (text: string) => void;
   /** Puts a message into the composer as a quote; null where nothing can be typed. */
   quoteMessage: ((text: string) => void) | null;
+  quotePreview: QuotePreview | null;
+  textSource: ComposerTextSource;
+  removeQuote: () => void;
 }
 
 interface RewindComposerRestoreProviderProps {
@@ -52,14 +61,45 @@ export function RewindComposerRestoreProvider({
     [onRewindComplete, setText, textSource],
   );
 
+  const [quotePreview, setQuotePreview] = useState<QuotePreview | null>(null);
   const quoteMessage = useCallback(
-    (text: string) => setText(quoteIntoDraft(text, textSource.getSnapshot())),
+    (text: string) => {
+      const quote = blockquote(text);
+      if (!quote) return;
+      const draft = textSource.getSnapshot();
+      const prefix = draft.trimEnd();
+      const next = quoteIntoDraft(text, draft);
+      setQuotePreview({
+        prefix,
+        inserted: next.slice(prefix.length),
+        excerpt: text.trim().replace(/\s+/g, " ").slice(0, 200),
+      });
+      setText(next);
+    },
     [setText, textSource],
   );
 
+  const removeQuote = useCallback(() => {
+    if (!quotePreview) return;
+    const insertedAt = quotePreview.prefix + quotePreview.inserted;
+    const draft = textSource.getSnapshot();
+    if (draft.startsWith(insertedAt)) {
+      const reply = draft.slice(insertedAt.length);
+      const separator = quotePreview.prefix && reply ? "\n\n" : "";
+      setText(quotePreview.prefix + separator + reply);
+    }
+    setQuotePreview(null);
+  }, [quotePreview, setText, textSource]);
+
   const value = useMemo(
-    () => ({ completeRewind, quoteMessage: canQuote ? quoteMessage : null }),
-    [canQuote, completeRewind, quoteMessage],
+    () => ({
+      completeRewind,
+      quoteMessage: canQuote ? quoteMessage : null,
+      quotePreview: canQuote ? quotePreview : null,
+      removeQuote,
+      textSource,
+    }),
+    [canQuote, completeRewind, quoteMessage, quotePreview, removeQuote, textSource],
   );
 
   return (

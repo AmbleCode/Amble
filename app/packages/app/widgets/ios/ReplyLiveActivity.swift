@@ -16,40 +16,66 @@ private func symbol(_ phase: String) -> String {
 
 private func isRunning(_ phase: String) -> Bool { phase == "working" || phase == "waiting" }
 
+private func phaseTint(_ phase: String) -> Color {
+  switch phase {
+  case "waiting": return .orange
+  case "done": return .green
+  case "failed": return .red
+  default: return .primary
+  }
+}
+
 struct ReplyLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: AmbleReplyAttributes.self) { context in
       HStack(spacing: 12) {
-        Image(systemName: symbol(context.state.phase)).font(.title2)
-        VStack(alignment: .leading, spacing: 2) {
-          Text(verbatim: context.attributes.title).font(.headline).lineLimit(1)
-          Text(verbatim: label(context)).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-        }
+        phaseIcon(context)
+          .font(.title3.weight(.semibold))
+          .frame(width: 36, height: 36)
+          .background(.fill.tertiary, in: RoundedRectangle(cornerRadius: 10))
+          .accessibilityHidden(true)
+        headline(context)
         Spacer(minLength: 8)
         elapsed(context)
       }
-      .padding()
+      .padding(.horizontal, 16)
+      .padding(.vertical, 14)
+      .accessibilityElement(children: .combine)
       .widgetURL(context.attributes.link)
     } dynamicIsland: { context in
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
-          Image(systemName: symbol(context.state.phase)).font(.title2)
+          phaseIcon(context).font(.title3.weight(.semibold))
         }
-        DynamicIslandExpandedRegion(.trailing) { elapsed(context) }
-        DynamicIslandExpandedRegion(.bottom) {
-          VStack(spacing: 2) {
-            Text(verbatim: context.attributes.title).font(.headline).lineLimit(1)
-            Text(verbatim: label(context)).font(.subheadline).foregroundStyle(.secondary)
-          }
+        DynamicIslandExpandedRegion(.trailing) {
+          elapsed(context).font(.subheadline.weight(.semibold))
+        }
+        DynamicIslandExpandedRegion(.center) {
+          headline(context).frame(maxWidth: .infinity, alignment: .leading)
         }
       } compactLeading: {
-        Image(systemName: symbol(context.state.phase))
+        phaseIcon(context).font(.footnote.weight(.semibold))
       } compactTrailing: {
-        elapsed(context)
+        elapsed(context).font(.caption2.weight(.semibold))
       } minimal: {
-        Image(systemName: symbol(context.state.phase))
+        phaseIcon(context).font(.footnote.weight(.semibold))
       }
       .widgetURL(context.attributes.link)
+    }
+  }
+
+  private func phaseIcon(_ context: ActivityViewContext<AmbleReplyAttributes>) -> some View {
+    Image(systemName: symbol(context.state.phase))
+      .foregroundStyle(context.isStale ? Color.secondary : phaseTint(context.state.phase))
+      .accessibilityLabel(Text(verbatim: label(context)))
+  }
+
+  private func headline(_ context: ActivityViewContext<AmbleReplyAttributes>) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(verbatim: context.attributes.title)
+        .font(.caption).foregroundStyle(.secondary).lineLimit(1).privacySensitive()
+      Text(verbatim: label(context))
+        .font(.subheadline.weight(.semibold)).lineLimit(1)
     }
   }
 
@@ -65,7 +91,7 @@ struct ReplyLiveActivity: Widget {
       Text(context.attributes.startedAt, style: .timer)
         .monospacedDigit()
         .multilineTextAlignment(.trailing)
-        .frame(maxWidth: 56)
+        .frame(maxWidth: 52)
     }
   }
 }
