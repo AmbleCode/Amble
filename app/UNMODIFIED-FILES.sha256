@@ -68,7 +68,6 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
-1e2a22389d23ad6f00cb51ce20c08f26f99796746994249e18fe2082d0106038  app/packages/app/e2e/browser/assistant-selection-copy.spec.ts
 34056283b05603a5c1c8c6ea7603240fe9e8c22960b5f1be030cd68ebf71dc8f  app/packages/app/e2e/browser/background-agents.spec.ts
 3e2c812f6570d3b12c9c9dd3b7c109dd159334682f685c3083df7e7b0f6dadb1  app/packages/app/e2e/browser/bottom-sheet-reopen.spec.ts
 07ad1361d6aba8b4d8ce3e9baea2f9ddfb78be936049ca9f4f5c37ba0b119c55  app/packages/app/e2e/browser/branch-switcher.spec.ts
@@ -1544,7 +1543,6 @@ dedebc738842d92f77216e5a53366dbf327f8e3bbac67c55a69d1f62d5e18588  app/packages/a
 dfa305cb263920545766a616029d8cba5e26c1844597c506f9cf49135080e76c  app/packages/app/src/file-panels/source/readonly/view.native.tsx
 2a1244ca07fe9b3cbaded43fd2fd0f0a9a72ae33f8a4ce21214bac070b260dc6  app/packages/app/src/file-panels/source/readonly/view.tsx
 3f4145584d7e7f8fb33e7b388c3e703fae6fd5c51773f7693ddeed5de85f2c3a  app/packages/app/src/file-panels/source/readonly/view.web.tsx
-39dcda7ef600459f2f7553bee0b72fa7759f30a9a2e50350ad0585456f942b0a  app/packages/app/src/file-panels/source/toolbar.tsx
 32903070c0c204c13c2e2c5b30bcff7ffe80ebc6ca8485d30a40c9dbb75b468e  app/packages/app/src/file-panels/view.tsx
 ab4391a22a2b263a4c1358bf17e05e3549b78f077da80bdaee93d6aac43899a8  app/packages/app/src/git/action-icons.tsx
 4c9f6bc04cef349e7ca5253824aeee71509dc7d2770e91832e81342977b93605  app/packages/app/src/git/actions-store.test.ts

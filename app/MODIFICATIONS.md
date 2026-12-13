@@ -90,6 +90,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
 - `packages/app/e2e/browser/archive-tab.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
+- `packages/app/e2e/browser/assistant-selection-copy.spec.ts`
 - `packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts`
 - `packages/app/e2e/browser/background-reconnect.spec.ts`
 - `packages/app/e2e/browser/changes-first-edit.spec.ts`
@@ -684,6 +685,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`
 - `packages/app/src/file-panels/source/panel.tsx`
+- `packages/app/src/file-panels/source/toolbar.tsx`
 - `packages/app/src/git/actions-split-button.tsx`
 - `packages/app/src/git/check-presentation-copy.ts`
 - `packages/app/src/git/commits-section/commit-row.tsx`
