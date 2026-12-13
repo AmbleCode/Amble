@@ -80,11 +80,13 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "This memory changed before it was removed",
     conflictRemoveBody:
       "It is now revision {{revision}}, so it was not removed. Review the current version, then remove it again if you still want to.",
-    conflictRemoveGone: "This memory was already removed. There is nothing more to do.",
+    conflictRemoveGone:
+      "This memory was already removed. There is nothing more to do.",
     conflictReview: "Review saved memories",
     learningLoading: "Loading learning status…",
     learningUnavailableHeadline: "Learning status unavailable",
-    learningUnavailableDetail: "Could not load this conversation's records. Refresh to try again.",
+    learningUnavailableDetail:
+      "Could not load this conversation's records. Refresh to try again.",
     learningHostHeadline: "Learning is unavailable on this computer",
     learningHostDetail:
       "This computer could not confirm that a conversation is new, so it cannot enroll conversations in learning. Update Amble on this computer or reconnect it, then start a new learning conversation.",
@@ -132,7 +134,8 @@ export const botsKnowledgeResources = {
     researchStartHint:
       "اطرح سؤالًا. يمكنك إضافة حتى ثلاثة استعلامات موضوعية وحتى خمسة روابط مصادر عامة. يجهّز Amble الطلب في محادثتك غير المرسلة؛ تراجعه وترسله أنت.",
     researchSavedTitle: "الأبحاث المحفوظة",
-    researchEmpty: "لا توجد أبحاث محفوظة بعد. ابدأ مهمة أعلاه؛ يظهر هنا ما يسجله الوكيل من أبحاث.",
+    researchEmpty:
+      "لا توجد أبحاث محفوظة بعد. ابدأ مهمة أعلاه؛ يظهر هنا ما يسجله الوكيل من أبحاث.",
     researchShowDetails: "عرض التفاصيل",
     researchHideDetails: "إخفاء التفاصيل",
     researchSourceCount: "المصادر: {{count}}",
@@ -143,11 +146,14 @@ export const botsKnowledgeResources = {
     outcomeCancelled: "أُلغي",
     stateLoading: "جارٍ تحميل السجلات…",
     stateDeniedHeadline: "تم رفض الوصول إلى هذه السجلات",
-    stateDeniedNext: "تحقق من أن هذه المحادثة ما زالت تملك وصول Bots إلى مساحتها، ثم حدّث.",
+    stateDeniedNext:
+      "تحقق من أن هذه المحادثة ما زالت تملك وصول Bots إلى مساحتها، ثم حدّث.",
     stateUnavailableHeadline: "السجلات غير متاحة",
-    stateUnavailableNext: "لم يستجب هذا الكمبيوتر. تأكد من أنه متصل ويشغّل Amble، ثم حدّث.",
+    stateUnavailableNext:
+      "لم يستجب هذا الكمبيوتر. تأكد من أنه متصل ويشغّل Amble، ثم حدّث.",
     stateStaleHeadline: "يتم عرض سجلات سابقة",
-    stateStaleNext: "فشل آخر تحديث، لذا قد يكون ما تراه قديمًا. حدّث للمحاولة مرة أخرى.",
+    stateStaleNext:
+      "فشل آخر تحديث، لذا قد يكون ما تراه قديمًا. حدّث للمحاولة مرة أخرى.",
     stateFailedHeadline: "تعذّر تحميل السجلات",
     stateFailedNext: "لم يتغير شيء. حدّث للمحاولة مرة أخرى.",
     memoryOffTitle: "الذاكرة متوقفة",
@@ -184,12 +190,15 @@ export const botsKnowledgeResources = {
     conflictChecking: "جارٍ التحقق مما هو محفوظ الآن…",
     conflictBody:
       "حُفظ تغيير آخر أولًا وأصبحت النسخة الآن {{revision}}. نصك ما زال في النموذج أدناه ولم يُستبدل شيء.",
-    conflictGone: "أُزيلت هذه الذاكرة قبل حفظك. نصك ما زال في النموذج أدناه ولم يضِع شيء.",
+    conflictGone:
+      "أُزيلت هذه الذاكرة قبل حفظك. نصك ما زال في النموذج أدناه ولم يضِع شيء.",
     conflictSavedNow: "المحفوظ الآن:",
     conflictKeepMine: "احتفظ بنصي",
-    conflictKeepNotice: "تم الاحتفاظ بنصك وهو الآن مبني على أحدث نسخة. راجعه ثم اختر حفظ التغييرات.",
+    conflictKeepNotice:
+      "تم الاحتفاظ بنصك وهو الآن مبني على أحدث نسخة. راجعه ثم اختر حفظ التغييرات.",
     conflictSaveAsNew: "احفظ نصي كذاكرة جديدة",
-    conflictSaveAsNewNotice: "تم الاحتفاظ بنصك كمسودة ذاكرة جديدة. اختر إضافة ذاكرة لحفظها.",
+    conflictSaveAsNewNotice:
+      "تم الاحتفاظ بنصك كمسودة ذاكرة جديدة. اختر إضافة ذاكرة لحفظها.",
     conflictDismiss: "تجاهل",
     conflictRemoveTitle: "تغيّرت هذه الذاكرة قبل إزالتها",
     conflictRemoveBody:
@@ -198,12 +207,14 @@ export const botsKnowledgeResources = {
     conflictReview: "مراجعة الذكريات المحفوظة",
     learningLoading: "جارٍ تحميل حالة التعلّم…",
     learningUnavailableHeadline: "حالة التعلّم غير متاحة",
-    learningUnavailableDetail: "تعذّر تحميل سجلات هذه المحادثة. حدّث للمحاولة مرة أخرى.",
+    learningUnavailableDetail:
+      "تعذّر تحميل سجلات هذه المحادثة. حدّث للمحاولة مرة أخرى.",
     learningHostHeadline: "التعلّم غير متاح على هذا الكمبيوتر",
     learningHostDetail:
       "لم يستطع هذا الكمبيوتر التأكد من أن المحادثة جديدة، لذا لا يمكنه تسجيل المحادثات في التعلّم. حدّث Amble على هذا الكمبيوتر أو أعد الاتصال به، ثم ابدأ محادثة تعلّم جديدة.",
     learningOffHeadline: "التعلّم متوقف",
-    learningOffEnrolledDetail: "اسمح باقتراحات التعلّم المراجَعة ضمن الوصول والأذونات لاستخدامه.",
+    learningOffEnrolledDetail:
+      "اسمح باقتراحات التعلّم المراجَعة ضمن الوصول والأذونات لاستخدامه.",
     learningOffLateDetail:
       "بدأت هذه المحادثة بدون تعلّم ولا يمكن تغيير التسجيل لاحقًا. ابدأ محادثة تعلّم جديدة لجمع الأدلة وتلقي الاقتراحات.",
     learningNotEnrolledHeadline: "غير مسجّلة",
@@ -217,13 +228,15 @@ export const botsKnowledgeResources = {
     startLearning: "ابدأ محادثة تعلّم جديدة",
     startLearningHint:
       "يفتح محادثة فارغة مع هذا الـ Bot والتعلّم مفعّل. لا يُرسل شيء وتبقى هذه المحادثة كما هي.",
-    startLearningOpened: "محادثة جديدة فارغة جاهزة. أرسل رسالتك الأولى هناك لبدء التعلّم.",
+    startLearningOpened:
+      "محادثة جديدة فارغة جاهزة. أرسل رسالتك الأولى هناك لبدء التعلّم.",
     startLearningPolicyOff:
       "التعلّم متوقف لهذا الـ Bot. فعّل اقتراحات التعلّم المراجَعة في إعدادات الـ Bot ثم حاول مرة أخرى.",
     startLearningFailed: "تعذّر فتح محادثة جديدة.",
     proposalsWaitingTitle: "في انتظار مراجعتك",
     proposalsHistoryTitle: "السجل",
-    proposalsEmpty: "لا توجد اقتراحات تعلّم بعد. تنتظر هنا الاقتراحات التي يقدمها الوكيل لمراجعتك.",
+    proposalsEmpty:
+      "لا توجد اقتراحات تعلّم بعد. تنتظر هنا الاقتراحات التي يقدمها الوكيل لمراجعتك.",
     proposalApprove: "موافقة",
     proposalReject: "رفض",
     decisionPending: "في الانتظار",
@@ -248,7 +261,8 @@ export const botsKnowledgeResources = {
     researchShowDetails: "Mostrar detalles",
     researchHideDetails: "Ocultar detalles",
     researchSourceCount: "Fuentes: {{count}}",
-    researchSourcesHeading: "Fuentes (datos de referencia informados por el agente)",
+    researchSourcesHeading:
+      "Fuentes (datos de referencia informados por el agente)",
     outcomeComplete: "Completa",
     outcomePartial: "Parcial",
     outcomeFailed: "Fallida",
@@ -312,7 +326,8 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "Este recuerdo cambió antes de eliminarse",
     conflictRemoveBody:
       "Ahora es la revisión {{revision}}, así que no se eliminó. Revisa la versión actual y elimínalo de nuevo si aún quieres.",
-    conflictRemoveGone: "Este recuerdo ya estaba eliminado. No hay nada más que hacer.",
+    conflictRemoveGone:
+      "Este recuerdo ya estaba eliminado. No hay nada más que hacer.",
     conflictReview: "Revisar recuerdos guardados",
     learningLoading: "Cargando el estado del aprendizaje…",
     learningUnavailableHeadline: "Estado del aprendizaje no disponible",
@@ -370,7 +385,8 @@ export const botsKnowledgeResources = {
     researchShowDetails: "Afficher les détails",
     researchHideDetails: "Masquer les détails",
     researchSourceCount: "Sources : {{count}}",
-    researchSourcesHeading: "Sources (données de référence rapportées par l'agent)",
+    researchSourcesHeading:
+      "Sources (données de référence rapportées par l'agent)",
     outcomeComplete: "Terminée",
     outcomePartial: "Partielle",
     outcomeFailed: "Échouée",
@@ -434,7 +450,8 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "Ce souvenir a changé avant sa suppression",
     conflictRemoveBody:
       "C'est maintenant la révision {{revision}}, il n'a donc pas été supprimé. Relisez la version actuelle, puis supprimez-le à nouveau si vous le souhaitez toujours.",
-    conflictRemoveGone: "Ce souvenir était déjà supprimé. Il n'y a rien d'autre à faire.",
+    conflictRemoveGone:
+      "Ce souvenir était déjà supprimé. Il n'y a rien d'autre à faire.",
     conflictReview: "Relire les souvenirs enregistrés",
     learningLoading: "Chargement de l'état de l'apprentissage…",
     learningUnavailableHeadline: "État de l'apprentissage indisponible",
@@ -556,16 +573,19 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "削除する前にこのメモリーが変更されました",
     conflictRemoveBody:
       "現在はリビジョン {{revision}} のため、削除されませんでした。現在の内容を確認し、それでも削除したい場合はもう一度削除してください。",
-    conflictRemoveGone: "このメモリーはすでに削除されています。これ以上の操作は不要です。",
+    conflictRemoveGone:
+      "このメモリーはすでに削除されています。これ以上の操作は不要です。",
     conflictReview: "保存済みのメモリーを確認",
     learningLoading: "学習の状態を読み込み中…",
     learningUnavailableHeadline: "学習の状態を取得できません",
-    learningUnavailableDetail: "この会話の記録を読み込めませんでした。更新して再試行してください。",
+    learningUnavailableDetail:
+      "この会話の記録を読み込めませんでした。更新して再試行してください。",
     learningHostHeadline: "このコンピューターでは学習を利用できません",
     learningHostDetail:
       "このコンピューターは会話が新しいことを確認できないため、会話を学習に登録できません。このコンピューターの Amble を更新するか再接続してから、新しい学習用の会話を始めてください。",
     learningOffHeadline: "学習はオフです",
-    learningOffEnrolledDetail: "使うには「アクセスと権限」で確認済みの学習提案を許可してください。",
+    learningOffEnrolledDetail:
+      "使うには「アクセスと権限」で確認済みの学習提案を許可してください。",
     learningOffLateDetail:
       "この会話は学習なしで始まり、登録は後から変更できません。新しい学習用の会話を始めると、根拠の収集と提案の受け取りができます。",
     learningNotEnrolledHeadline: "未登録",
@@ -586,7 +606,8 @@ export const botsKnowledgeResources = {
     startLearningFailed: "新しい会話を開けませんでした。",
     proposalsWaitingTitle: "確認待ち",
     proposalsHistoryTitle: "履歴",
-    proposalsEmpty: "学習提案はまだありません。エージェントの提案はここで確認を待ちます。",
+    proposalsEmpty:
+      "学習提案はまだありません。エージェントの提案はここで確認を待ちます。",
     proposalApprove: "承認",
     proposalReject: "却下",
     decisionPending: "待機中",
@@ -685,7 +706,8 @@ export const botsKnowledgeResources = {
     learningHostDetail:
       "이 컴퓨터는 대화가 새 대화인지 확인할 수 없어 대화를 학습에 등록할 수 없습니다. 이 컴퓨터의 Amble을 업데이트하거나 다시 연결한 뒤 새 학습 대화를 시작하세요.",
     learningOffHeadline: "학습이 꺼져 있습니다",
-    learningOffEnrolledDetail: "사용하려면 접근 및 권한에서 검토된 학습 제안을 허용하세요.",
+    learningOffEnrolledDetail:
+      "사용하려면 접근 및 권한에서 검토된 학습 제안을 허용하세요.",
     learningOffLateDetail:
       "이 대화는 학습 없이 시작되었고 등록은 나중에 바꿀 수 없습니다. 새 학습 대화를 시작하면 근거를 수집하고 제안을 받을 수 있습니다.",
     learningNotEnrolledHeadline: "등록되지 않음",
@@ -706,7 +728,8 @@ export const botsKnowledgeResources = {
     startLearningFailed: "새 대화를 열지 못했습니다.",
     proposalsWaitingTitle: "검토 대기 중",
     proposalsHistoryTitle: "기록",
-    proposalsEmpty: "아직 학습 제안이 없습니다. 에이전트가 만든 제안은 여기에서 검토를 기다립니다.",
+    proposalsEmpty:
+      "아직 학습 제안이 없습니다. 에이전트가 만든 제안은 여기에서 검토를 기다립니다.",
     proposalApprove: "승인",
     proposalReject: "거절",
     decisionPending: "대기 중",
@@ -731,7 +754,8 @@ export const botsKnowledgeResources = {
     researchShowDetails: "Mostrar detalhes",
     researchHideDetails: "Ocultar detalhes",
     researchSourceCount: "Fontes: {{count}}",
-    researchSourcesHeading: "Fontes (dados de referência informados pelo agente)",
+    researchSourcesHeading:
+      "Fontes (dados de referência informados pelo agente)",
     outcomeComplete: "Concluída",
     outcomePartial: "Parcial",
     outcomeFailed: "Falhou",
@@ -795,7 +819,8 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "Esta memória mudou antes de ser removida",
     conflictRemoveBody:
       "Agora é a revisão {{revision}}, então ela não foi removida. Revise a versão atual e remova de novo se ainda quiser.",
-    conflictRemoveGone: "Esta memória já havia sido removida. Não há mais nada a fazer.",
+    conflictRemoveGone:
+      "Esta memória já havia sido removida. Não há mais nada a fazer.",
     conflictReview: "Revisar memórias salvas",
     learningLoading: "Carregando o status do aprendizado…",
     learningUnavailableHeadline: "Status do aprendizado indisponível",
@@ -917,7 +942,8 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "Это воспоминание изменилось до удаления",
     conflictRemoveBody:
       "Теперь это версия {{revision}}, поэтому оно не удалено. Просмотрите текущую версию и удалите снова, если всё ещё хотите.",
-    conflictRemoveGone: "Это воспоминание уже удалено. Больше ничего делать не нужно.",
+    conflictRemoveGone:
+      "Это воспоминание уже удалено. Больше ничего делать не нужно.",
     conflictReview: "Просмотреть сохранённые воспоминания",
     learningLoading: "Загрузка состояния обучения…",
     learningUnavailableHeadline: "Состояние обучения недоступно",
@@ -949,7 +975,8 @@ export const botsKnowledgeResources = {
     startLearningFailed: "Не удалось открыть новый разговор.",
     proposalsWaitingTitle: "Ждут вашей проверки",
     proposalsHistoryTitle: "История",
-    proposalsEmpty: "Предложений обучения пока нет. Предложения агента ждут здесь вашей проверки.",
+    proposalsEmpty:
+      "Предложений обучения пока нет. Предложения агента ждут здесь вашей проверки.",
     proposalApprove: "Одобрить",
     proposalReject: "Отклонить",
     decisionPending: "Ожидает",
@@ -1038,7 +1065,8 @@ export const botsKnowledgeResources = {
     conflictRemoveTitle: "Цей спогад змінився до видалення",
     conflictRemoveBody:
       "Тепер це версія {{revision}}, тому його не видалено. Перегляньте поточну версію й видаліть знову, якщо все ще хочете.",
-    conflictRemoveGone: "Цей спогад уже видалено. Більше нічого робити не потрібно.",
+    conflictRemoveGone:
+      "Цей спогад уже видалено. Більше нічого робити не потрібно.",
     conflictReview: "Переглянути збережені спогади",
     learningLoading: "Завантаження стану навчання…",
     learningUnavailableHeadline: "Стан навчання недоступний",
@@ -1085,12 +1113,14 @@ export const botsKnowledgeResources = {
       "Схвалення лише приймає цю чернетку. Застосування відкриває перевірку навички. Відхилення нічого не зберігає.",
   },
   "zh-CN": {
-    researchSourcesNote: "来源由代理报告。请将其视为参考数据，而不是经过独立验证的证据。",
+    researchSourcesNote:
+      "来源由代理报告。请将其视为参考数据，而不是经过独立验证的证据。",
     researchStartTitle: "开始研究任务",
     researchStartHint:
       "提出一个问题。可添加最多三个主题查询和最多五个公开来源网址。Amble 会在你尚未发送的聊天中准备好请求；由你检查并发送。",
     researchSavedTitle: "已保存的研究",
-    researchEmpty: "还没有已保存的研究。请在上方开始任务；代理记录的研究会显示在这里。",
+    researchEmpty:
+      "还没有已保存的研究。请在上方开始任务；代理记录的研究会显示在这里。",
     researchShowDetails: "显示详情",
     researchHideDetails: "隐藏详情",
     researchSourceCount: "来源：{{count}}",
@@ -1103,7 +1133,8 @@ export const botsKnowledgeResources = {
     stateDeniedHeadline: "访问这些记录被拒绝",
     stateDeniedNext: "请确认此对话仍拥有对其空间的 Bots 访问权限，然后刷新。",
     stateUnavailableHeadline: "记录不可用",
-    stateUnavailableNext: "这台电脑没有响应。请确认它在线且 Amble 正在运行，然后刷新。",
+    stateUnavailableNext:
+      "这台电脑没有响应。请确认它在线且 Amble 正在运行，然后刷新。",
     stateStaleHeadline: "正在显示较早的记录",
     stateStaleNext: "最近一次刷新失败，所见内容可能已过期。请刷新重试。",
     stateFailedHeadline: "无法加载记录",
@@ -1112,7 +1143,8 @@ export const botsKnowledgeResources = {
     memoryOffDetail:
       "记忆默认关闭。关闭期间，新会话开始时不会保存或应用任何内容。开启后你可以添加记忆，每一条仍由你批准。",
     memoryOnTitle: "记忆已开启",
-    memoryOnDetail: "已保存的记忆会在新会话开始时应用。你可以在“访问与权限”中关闭记忆。",
+    memoryOnDetail:
+      "已保存的记忆会在新会话开始时应用。你可以在“访问与权限”中关闭记忆。",
     memoryTurnOn: "开启记忆",
     memoryWhat:
       "记忆是在新会话开始时应用的长期事实。它保存在这台电脑上，仅用于此 Bot。删除记忆无法撤回过去的对话。",
@@ -1123,7 +1155,8 @@ export const botsKnowledgeResources = {
     memorySearch: "搜索记忆",
     memoryAddTitle: "添加记忆",
     memoryEditTitle: "编辑记忆",
-    memoryEditHint: "你正在编辑第 {{revision}} 版。保存时会先检查自你打开以来是否有人更改过它。",
+    memoryEditHint:
+      "你正在编辑第 {{revision}} 版。保存时会先检查自你打开以来是否有人更改过它。",
     memoryAdd: "添加记忆",
     memorySaveChanges: "保存更改",
     memoryCancelEdit: "取消编辑",
@@ -1134,17 +1167,21 @@ export const botsKnowledgeResources = {
     memorySavedTitle: "已保存的记忆（{{count}}）",
     memoryScope: "范围：{{bot}}，在这台电脑上",
     removeConfirmTitle: "删除此记忆？",
-    removeConfirmMessage: "此 Bot 今后将不再调用它。已发送的请求仍保留在各自的对话中。",
+    removeConfirmMessage:
+      "此 Bot 今后将不再调用它。已发送的请求仍保留在各自的对话中。",
     conflictTitle: "你编辑期间，这条记忆已被更改",
     conflictChecking: "正在检查当前保存的内容…",
     conflictBody:
       "另一项更改先被保存，现在是第 {{revision}} 版。你的文本仍在下方表单中，没有任何内容被覆盖。",
-    conflictGone: "这条记忆在你保存之前已被删除。你的文本仍在下方表单中，没有丢失任何内容。",
+    conflictGone:
+      "这条记忆在你保存之前已被删除。你的文本仍在下方表单中，没有丢失任何内容。",
     conflictSavedNow: "当前已保存：",
     conflictKeepMine: "保留我的文本",
-    conflictKeepNotice: "已保留你的文本，并以最新版本为基础。请检查后选择“保存更改”。",
+    conflictKeepNotice:
+      "已保留你的文本，并以最新版本为基础。请检查后选择“保存更改”。",
     conflictSaveAsNew: "将我的文本另存为新记忆",
-    conflictSaveAsNewNotice: "已将你的文本保留为新记忆的草稿。选择“添加记忆”即可保存。",
+    conflictSaveAsNewNotice:
+      "已将你的文本保留为新记忆的草稿。选择“添加记忆”即可保存。",
     conflictDismiss: "关闭",
     conflictRemoveTitle: "这条记忆在删除前已被更改",
     conflictRemoveBody:
@@ -1158,7 +1195,8 @@ export const botsKnowledgeResources = {
     learningHostDetail:
       "这台电脑无法确认对话是否为新对话，因此不能将对话加入学习。请更新这台电脑上的 Amble 或重新连接，然后开始新的学习对话。",
     learningOffHeadline: "学习已关闭",
-    learningOffEnrolledDetail: "请在“访问与权限”中允许“经审核的学习建议”后再使用。",
+    learningOffEnrolledDetail:
+      "请在“访问与权限”中允许“经审核的学习建议”后再使用。",
     learningOffLateDetail:
       "此对话开始时未启用学习，且加入状态之后无法更改。请开始新的学习对话，以收集依据并接收建议。",
     learningNotEnrolledHeadline: "未加入",
@@ -1170,7 +1208,8 @@ export const botsKnowledgeResources = {
     learningWaiting: "等待你审核：{{count}}",
     learningNoneWaiting: "没有等待中的建议",
     startLearning: "开始新的学习对话",
-    startLearningHint: "打开与此 Bot 的空白对话并开启学习。不会发送任何内容，当前对话也不会改变。",
+    startLearningHint:
+      "打开与此 Bot 的空白对话并开启学习。不会发送任何内容，当前对话也不会改变。",
     startLearningOpened: "新的空白对话已就绪。请在那里发送第一条消息开始学习。",
     startLearningPolicyOff:
       "此 Bot 的学习已关闭。请在 Bot 设置中开启“经审核的学习建议”，然后重试。",
@@ -1185,7 +1224,749 @@ export const botsKnowledgeResources = {
     decisionRejected: "已拒绝",
     kindMemory: "记忆",
     kindSkill: "技能草稿",
-    approveMemoryConsequence: "批准会将这段文本原样保存为这台电脑上的记忆。拒绝不会保存任何内容。",
-    approveSkillConsequence: "批准只是接受此草稿。应用时会打开技能审核。拒绝不会保存任何内容。",
+    approveMemoryConsequence:
+      "批准会将这段文本原样保存为这台电脑上的记忆。拒绝不会保存任何内容。",
+    approveSkillConsequence:
+      "批准只是接受此草稿。应用时会打开技能审核。拒绝不会保存任何内容。",
+  },
+  de: {
+    researchSourcesNote:
+      "Quellen werden vom Agenten angegeben. Behandeln Sie sie als Referenzdaten und nicht als unabhängig überprüften Beweis.",
+    researchStartTitle: "Starten Sie eine Forschungsaufgabe",
+    researchStartHint:
+      "Eine Frage stellen. Sie können bis zu drei Themenabfragen und bis zu fünf öffentliche Quellen URLs hinzufügen. Amble bereitet die Anfrage in Ihrem nicht gesendeten Chat vor; Sie überprüfen und senden es.",
+    researchSavedTitle: "Gespeicherte Recherche",
+    researchEmpty:
+      "Noch keine gespeicherte Recherche. Starten Sie oben eine Aufgabe. Die Recherche zu den Aufzeichnungen eines Agenten erscheint hier.",
+    researchShowDetails: "Details anzeigen",
+    researchHideDetails: "Details ausblenden",
+    researchSourceCount: "Quellen: {{count}}",
+    researchSourcesHeading: "Quellen (vom Agenten gemeldete Referenzdaten)",
+    outcomeComplete: "Vollständig",
+    outcomePartial: "Teilweise",
+    outcomeFailed: "fehlgeschlagen",
+    outcomeCancelled: "Abgebrochen",
+    stateLoading: "Datensätze werden geladen…",
+    stateDeniedHeadline:
+      "Der Zugriff auf diese Aufzeichnungen wurde verweigert",
+    stateDeniedNext:
+      "Überprüfen Sie, ob diese Konversation noch Bots Zugriff auf ihre Space hat, und aktualisieren Sie sie dann.",
+    stateUnavailableHeadline: "Datensätze sind nicht verfügbar",
+    stateUnavailableNext:
+      "Dieser Computer hat nicht geantwortet. Überprüfen Sie, ob es online ist und ausgeführt wird Amble, und aktualisieren Sie es dann.",
+    stateStaleHeadline: "Zeigt Aufzeichnungen von früher",
+    stateStaleNext:
+      "Die letzte Aktualisierung ist fehlgeschlagen. Das, was Sie sehen, ist möglicherweise veraltet. Aktualisieren Sie, um es erneut zu versuchen.",
+    stateFailedHeadline: "Datensätze konnten nicht geladen werden",
+    stateFailedNext:
+      "Es wurde nichts geändert. Aktualisieren Sie, um es erneut zu versuchen.",
+    memoryOffTitle: "Der Speicher ist ausgeschaltet",
+    memoryOffDetail:
+      "Der Speicher ist standardmäßig deaktiviert. Solange es deaktiviert ist, wird beim Start neuer Sitzungen nichts gespeichert oder angewendet. Wenn Sie es einschalten, können Sie Erinnerungen hinzufügen. Sie genehmigen immer noch jeden einzelnen.",
+    memoryOnTitle: "Der Speicher ist aktiviert",
+    memoryOnDetail:
+      "Gespeicherte Erinnerungen werden zu Beginn neuer Sitzungen angewendet. Sie können den Speicher unter Zugriff und Berechtigungen deaktivieren.",
+    memoryTurnOn: "Speicher einschalten",
+    memoryWhat:
+      "Eine Erinnerung ist eine ständige Tatsache, die zu Beginn neuer Sitzungen angewendet wird. Es wird hierfür auf diesem Computer gespeichert Bot. Durch das Entfernen können vergangene Konversationen nicht rückgängig gemacht werden.",
+    memoryEmpty:
+      "Noch keine Erinnerungen. Eine Erinnerung ist eine ständige Tatsache, die zu Beginn neuer Sitzungen angewendet wird. Sie genehmigen jeden einzelnen; Agenten können nur Vorschläge machen.",
+    memoryLoading: "Erinnerungen werden geladen…",
+    memoryNoMatch: "Keine Erinnerungen stimmen überein.",
+    memorySearch: "Erinnerungen suchen",
+    memoryAddTitle: "Fügen Sie eine Erinnerung hinzu",
+    memoryEditTitle: "Speicher bearbeiten",
+    memoryEditHint:
+      "Sie bearbeiten Revision {{revision}}. Beim ersten Speichern wird sichergestellt, dass seit dem Öffnen niemand Änderungen vorgenommen hat.",
+    memoryAdd: "Speicher hinzufügen",
+    memorySaveChanges: "Änderungen sichern",
+    memoryCancelEdit: "Bearbeitung abbrechen",
+    memoryEdit: "Bearbeiten",
+    memoryRemove: "Entfernen",
+    memoryAdded: "Speicher hinzugefügt.",
+    memorySaved: "Speicher gespeichert.",
+    memorySavedTitle: "Gespeicherte Erinnerungen ({{count}})",
+    memoryScope: "Geltungsbereich: {{bot}}, auf diesem Computer",
+    removeConfirmTitle: "Speicher entfernen?",
+    removeConfirmMessage:
+      "Dadurch wird der zukünftige Rückruf für dieses Bot gestoppt. Zuvor gesendete Anfragen bleiben in ihren Konversationen erhalten.",
+    conflictTitle: "Diese Erinnerung hat sich während der Bearbeitung geändert",
+    conflictChecking: "Überprüfen Sie, was jetzt gespeichert ist ...",
+    conflictBody:
+      "Eine weitere Änderung wurde zuerst gespeichert und ist nun Revision {{revision}}. Ihr Text befindet sich immer noch in der untenstehenden Form und es wurde nichts überschrieben.",
+    conflictGone:
+      "Dieser Speicher wurde vor dem Speichern entfernt. Ihr Text befindet sich immer noch in der untenstehenden Form und es ist nichts verloren gegangen.",
+    conflictSavedNow: "Jetzt gespeichert:",
+    conflictKeepMine: "Behalte meinen Text",
+    conflictKeepNotice:
+      "Ihr Text bleibt erhalten und baut nun auf der neuesten Version auf. Überprüfen Sie es und wählen Sie dann „Änderungen speichern“.",
+    conflictSaveAsNew: "Speichern Sie meine als neue Erinnerung",
+    conflictSaveAsNewNotice:
+      "Ihr Text bleibt als neuer Speicherentwurf erhalten. Wählen Sie Speicher hinzufügen, um es zu speichern.",
+    conflictDismiss: "Schließen",
+    conflictRemoveTitle:
+      "Dieser Speicher hat sich geändert, bevor er entfernt wurde",
+    conflictRemoveBody:
+      "Es ist jetzt Revision {{revision}} und wurde daher nicht entfernt. Überprüfen Sie die aktuelle Version und entfernen Sie sie dann erneut, wenn Sie dies dennoch möchten.",
+    conflictRemoveGone:
+      "Dieser Speicher wurde bereits entfernt. Es gibt nichts mehr zu tun.",
+    conflictReview: "Überprüfen Sie gespeicherte Erinnerungen",
+    learningLoading: "Lernstatus wird geladen…",
+    learningUnavailableHeadline: "Lernstatus nicht verfügbar",
+    learningUnavailableDetail:
+      "Die Aufzeichnungen dieser Konversation konnten nicht geladen werden. Aktualisieren Sie, um es erneut zu versuchen.",
+    learningHostHeadline: "Auf diesem Computer ist kein Lernen möglich",
+    learningHostDetail:
+      "Dieser Computer konnte nicht bestätigen, dass eine Konversation neu ist, daher kann er Konversationen nicht für das Lernen registrieren. Aktualisieren Sie Amble auf diesem Computer oder verbinden Sie ihn erneut und starten Sie dann ein neues Lerngespräch.",
+    learningOffHeadline: "Lernen ist aus",
+    learningOffEnrolledDetail:
+      "Erlauben Sie überprüften Lernvorschlägen unter „Zugriff und Berechtigungen“ die Verwendung.",
+    learningOffLateDetail:
+      "Dieses Gespräch begann ohne etwas zu lernen und die Anmeldung kann später nicht mehr geändert werden. Starten Sie ein neues Lerngespräch, um Beweise zu sammeln und Vorschläge zu erhalten.",
+    learningNotEnrolledHeadline: "Nicht eingeschrieben",
+    learningNotEnrolledDetail:
+      "Diese Konversation wurde zu Beginn nicht registriert und die Registrierung kann später nicht mehr geändert werden. Starten Sie ein neues Lerngespräch, um Beweise zu sammeln und Vorschläge zu erhalten.",
+    learningEnrolledHeadline: "Eingeschrieben",
+    learningEvidence: "Beweise erfasst",
+    learningNoEvidence: "Noch keine Beweise",
+    learningWaiting: "Warten auf Ihre Bewertung: {{count}}",
+    learningNoneWaiting: "Keine Vorschläge warten",
+    startLearning: "Starten Sie ein neues Lerngespräch",
+    startLearningHint:
+      "Öffnet eine leere Konversation mit diesem Bot mit eingeschaltetem Lernen. Es wird nichts gesendet und diese Konversation bleibt unverändert.",
+    startLearningOpened:
+      "Ein neues leeres Gespräch ist fertig. Senden Sie Ihre erste Nachricht dorthin, um mit dem Lernen zu beginnen.",
+    startLearningPolicyOff:
+      "Das Lernen ist hierfür unterbrochen Bot. Aktivieren Sie „Überprüfte Lernvorschläge“ in den Einstellungen von Bot und versuchen Sie es dann erneut.",
+    startLearningFailed: "Es konnte keine neue Konversation geöffnet werden.",
+    proposalsWaitingTitle: "Warten auf Ihre Bewertung",
+    proposalsHistoryTitle: "Geschichte",
+    proposalsEmpty:
+      "Noch keine Lernvorschläge. Vorschläge, die ein Makler macht, warten hier auf Ihre Bewertung.",
+    proposalApprove: "Freigeben",
+    proposalReject: "Ablehnen",
+    decisionPending: "wartet",
+    decisionApproved: "Genehmigt",
+    decisionRejected: "Abgelehnt",
+    kindMemory: "Gedächtnis",
+    kindSkill: "Fertigkeitsentwurf",
+    approveMemoryConsequence:
+      "Durch die Genehmigung wird genau dieser Text als Speicher auf diesem Computer gespeichert. Eine Ablehnung rettet nichts.",
+    approveSkillConsequence:
+      "Durch die Genehmigung wird nur dieser Entwurf akzeptiert. Wenn Sie es anwenden, wird der Skill-Reviewer geöffnet. Eine Ablehnung rettet nichts.",
+  },
+  id: {
+    researchSourcesNote:
+      "Sumber dilaporkan oleh agen. Perlakukan data tersebut sebagai data referensi, bukan bukti yang diverifikasi secara independen.",
+    researchStartTitle: "Mulailah tugas penelitian",
+    researchStartHint:
+      "Ajukan pertanyaan. Anda dapat menambahkan hingga tiga kueri topik dan hingga lima sumber publik URLs. Amble menyiapkan permintaan dalam obrolan Anda yang belum terkirim; Anda meninjau dan mengirimkannya.",
+    researchSavedTitle: "Penelitian yang disimpan",
+    researchEmpty:
+      "Belum ada penelitian yang disimpan. Mulai tugas di atas; penelitian catatan agen muncul di sini.",
+    researchShowDetails: "Tampilkan detailnya",
+    researchHideDetails: "Sembunyikan detailnya",
+    researchSourceCount: "Sumber: {{count}}",
+    researchSourcesHeading: "Sumber (data referensi yang dilaporkan agen)",
+    outcomeComplete: "Menyelesaikan",
+    outcomePartial: "Sebagian",
+    outcomeFailed: "gagal",
+    outcomeCancelled: "Dibatalkan",
+    stateLoading: "Memuat catatan…",
+    stateDeniedHeadline: "Akses terhadap catatan-catatan ini ditolak",
+    stateDeniedNext:
+      "Periksa apakah percakapan ini masih memiliki akses Bots ke Space, lalu segarkan.",
+    stateUnavailableHeadline: "Catatan tidak tersedia",
+    stateUnavailableNext:
+      "Komputer ini tidak menjawab. Periksa apakah sudah online dan berjalan Amble, lalu segarkan.",
+    stateStaleHeadline: "Menampilkan catatan dari sebelumnya",
+    stateStaleNext:
+      "Penyegaran terbaru gagal, jadi apa yang Anda lihat mungkin sudah ketinggalan zaman. Segarkan untuk mencoba lagi.",
+    stateFailedHeadline: "Tidak dapat memuat catatan",
+    stateFailedNext: "Tidak ada yang berubah. Segarkan untuk mencoba lagi.",
+    memoryOffTitle: "Memori tidak aktif",
+    memoryOffDetail:
+      "Memori tidak aktif secara default. Meskipun tidak aktif, tidak ada yang disimpan atau diterapkan pada awal sesi baru. Mengaktifkannya memungkinkan Anda menambahkan kenangan; Anda masih menyetujui masing-masing.",
+    memoryOnTitle: "Memori aktif",
+    memoryOnDetail:
+      "Kenangan yang disimpan diterapkan pada awal sesi baru. Anda dapat mematikan memori di bawah Akses & izin.",
+    memoryTurnOn: "Nyalakan memori",
+    memoryWhat:
+      "Memori adalah fakta tetap yang diterapkan pada awal sesi baru. Itu disimpan di komputer ini untuk ini Bot. Menghapus seseorang tidak dapat membatalkan pengiriman percakapan sebelumnya.",
+    memoryEmpty:
+      "Belum ada kenangan. Memori adalah fakta tetap yang diterapkan pada awal sesi baru. Anda menyetujui masing-masing; agen hanya bisa mengusulkan.",
+    memoryLoading: "Memuat kenangan…",
+    memoryNoMatch: "Tidak ada kenangan yang cocok.",
+    memorySearch: "Cari kenangan",
+    memoryAddTitle: "Tambahkan memori",
+    memoryEditTitle: "Sunting memori",
+    memoryEditHint:
+      "Anda sedang mengedit revisi {{revision}}. Menyimpan cek pertama bahwa tidak ada yang mengubahnya sejak Anda membukanya.",
+    memoryAdd: "Tambahkan memori",
+    memorySaveChanges: "Simpan perubahan",
+    memoryCancelEdit: "Batalkan pengeditan",
+    memoryEdit: "Edit",
+    memoryRemove: "Hapus",
+    memoryAdded: "Memori ditambahkan.",
+    memorySaved: "Memori disimpan.",
+    memorySavedTitle: "Kenangan yang tersimpan ({{count}})",
+    memoryScope: "Cakupan: {{bot}}, di komputer ini",
+    removeConfirmTitle: "Hapus memori?",
+    removeConfirmMessage:
+      "Ini menghentikan penarikan kembali di masa depan untuk ini Bot. Permintaan yang dikirim sebelumnya tetap ada dalam percakapan mereka.",
+    conflictTitle: "Memori ini berubah saat Anda mengedit",
+    conflictChecking: "Memeriksa apa yang disimpan sekarang…",
+    conflictBody:
+      "Perubahan lainnya telah disimpan terlebih dahulu dan sekarang menjadi revisi {{revision}}. Teks Anda masih dalam bentuk di bawah ini dan tidak ada yang tertimpa.",
+    conflictGone:
+      "Memori ini telah dihapus sebelum Anda menyimpan. Teks Anda masih dalam bentuk di bawah ini dan tidak ada yang hilang.",
+    conflictSavedNow: "Disimpan sekarang:",
+    conflictKeepMine: "Simpan teksku",
+    conflictKeepNotice:
+      "Teks Anda disimpan dan sekarang dibuat pada versi terbaru. Tinjau, lalu pilih Simpan perubahan.",
+    conflictSaveAsNew: "Simpan milikku sebagai kenangan baru",
+    conflictSaveAsNewNotice:
+      "Teks Anda disimpan sebagai draf memori baru. Pilih Tambahkan memori untuk menyimpannya.",
+    conflictDismiss: "Tutup",
+    conflictRemoveTitle: "Memori ini berubah sebelum dihapus",
+    conflictRemoveBody:
+      "Sekarang revisi {{revision}}, jadi tidak dihapus. Tinjau versi saat ini, lalu hapus lagi jika Anda masih menginginkannya.",
+    conflictRemoveGone:
+      "Memori ini telah dihapus. Tidak ada lagi yang bisa dilakukan.",
+    conflictReview: "Tinjau kenangan yang disimpan",
+    learningLoading: "Memuat status pembelajaran…",
+    learningUnavailableHeadline: "Status pembelajaran tidak tersedia",
+    learningUnavailableDetail:
+      "Tidak dapat memuat rekaman percakapan ini. Segarkan untuk mencoba lagi.",
+    learningHostHeadline: "Pembelajaran tidak tersedia di komputer ini",
+    learningHostDetail:
+      "Komputer ini tidak dapat mengonfirmasi bahwa suatu percakapan adalah percakapan baru, sehingga tidak dapat mendaftarkan percakapan dalam pembelajaran. Perbarui Amble di komputer ini atau sambungkan kembali, lalu mulai percakapan pembelajaran baru.",
+    learningOffHeadline: "Pembelajaran tidak aktif",
+    learningOffEnrolledDetail:
+      "Izinkan proposal pembelajaran yang telah ditinjau di bagian Akses & izin untuk menggunakannya.",
+    learningOffLateDetail:
+      "Percakapan ini dimulai tanpa pembelajaran, dan pendaftaran tidak dapat diubah nanti. Mulailah percakapan pembelajaran baru untuk mengumpulkan bukti dan menerima proposal.",
+    learningNotEnrolledHeadline: "Tidak terdaftar",
+    learningNotEnrolledDetail:
+      "Percakapan ini tidak didaftarkan saat dimulai, dan pendaftaran tidak dapat diubah di lain waktu. Mulailah percakapan pembelajaran baru untuk mengumpulkan bukti dan menerima proposal.",
+    learningEnrolledHeadline: "Terdaftar",
+    learningEvidence: "Bukti ditangkap",
+    learningNoEvidence: "Belum ada bukti",
+    learningWaiting: "Menunggu ulasan Anda: {{count}}",
+    learningNoneWaiting: "Tidak ada proposal yang menunggu",
+    startLearning: "Mulailah percakapan pembelajaran baru",
+    startLearningHint:
+      "Buka percakapan kosong dengan Bot ini dengan pembelajaran terus. Tidak ada yang terkirim dan percakapan ini tidak berubah.",
+    startLearningOpened:
+      "Percakapan kosong baru sudah siap. Kirim pesan pertama Anda ke sana untuk mulai belajar.",
+    startLearningPolicyOff:
+      "Pembelajaran dihentikan karena ini Bot. Aktifkan Proposal pembelajaran yang telah ditinjau di pengaturan Bot, lalu coba lagi.",
+    startLearningFailed: "Tidak dapat membuka percakapan baru.",
+    proposalsWaitingTitle: "Menunggu ulasan Anda",
+    proposalsHistoryTitle: "Sejarah",
+    proposalsEmpty:
+      "Belum ada proposal pembelajaran. Proposal yang dibuat agen menunggu di sini untuk ditinjau.",
+    proposalApprove: "Setujui",
+    proposalReject: "Tolak",
+    decisionPending: "menunggu",
+    decisionApproved: "Disetujui",
+    decisionRejected: "Ditolak",
+    kindMemory: "Memori",
+    kindSkill: "Draf keterampilan",
+    approveMemoryConsequence:
+      "Menyetujui akan menyimpan teks persis ini sebagai memori di komputer ini. Menolak tidak akan menyelamatkan apa pun.",
+    approveSkillConsequence:
+      "Menyetujui hanya menerima draf ini. Menerapkannya akan membuka peninjau keterampilan. Menolak tidak akan menyelamatkan apa pun.",
+  },
+  it: {
+    researchSourcesNote:
+      "Le fonti sono riportate dall'agente. Trattateli come dati di riferimento, non come prove verificate in modo indipendente.",
+    researchStartTitle: "Avvia un'attività di ricerca",
+    researchStartHint:
+      "Fai una domanda. Puoi aggiungere fino a tre query di argomenti e fino a cinque fonti pubbliche URL. Amble prepara la richiesta nella chat non inviata; lo rivedi e lo invii.",
+    researchSavedTitle: "Ricerca salvata",
+    researchEmpty:
+      "Nessuna ricerca ancora salvata. Avvia un'attività sopra; la ricerca sui record di un agente viene visualizzata qui.",
+    researchShowDetails: "Mostra dettagli",
+    researchHideDetails: "Nascondi dettagli",
+    researchSourceCount: "Fonti: {{count}}",
+    researchSourcesHeading: "Fonti (dati di riferimento segnalati dall'agente)",
+    outcomeComplete: "Completare",
+    outcomePartial: "Parziale",
+    outcomeFailed: "non riuscito",
+    outcomeCancelled: "Annullato",
+    stateLoading: "Caricamento record...",
+    stateDeniedHeadline: "L'accesso a questi record è stato negato",
+    stateDeniedNext:
+      "Controlla che questa conversazione abbia ancora Bots accesso al suo Space, quindi aggiorna.",
+    stateUnavailableHeadline: "I record non sono disponibili",
+    stateUnavailableNext:
+      "Questo computer non ha risposto. Controlla che sia online e in esecuzione Amble, quindi aggiorna.",
+    stateStaleHeadline: "Visualizzazione dei record precedenti",
+    stateStaleNext:
+      "L'ultimo aggiornamento non è riuscito, quindi ciò che vedi potrebbe non essere aggiornato. Aggiorna per riprovare.",
+    stateFailedHeadline: "Impossibile caricare i record",
+    stateFailedNext: "Niente è stato cambiato. Aggiorna per riprovare.",
+    memoryOffTitle: "La memoria è disattivata",
+    memoryOffDetail:
+      "La memoria è disattivata per impostazione predefinita. Mentre è disattivato, nulla viene salvato o applicato all'inizio di nuove sessioni. Accenderlo ti consente di aggiungere ricordi; li approvi ancora ciascuno.",
+    memoryOnTitle: "La memoria è attiva",
+    memoryOnDetail:
+      "Le memorie salvate vengono applicate all'inizio di nuove sessioni. Puoi disattivare la memoria in Accesso e autorizzazioni.",
+    memoryTurnOn: "Attiva la memoria",
+    memoryWhat:
+      "Un ricordo è un fatto permanente applicato all'inizio di nuove sessioni. Viene salvato su questo computer per questo Bot. Rimuovendone uno non è possibile annullare l'invio delle conversazioni passate.",
+    memoryEmpty:
+      "Nessun ricordo ancora. Un ricordo è un fatto permanente applicato all'inizio di nuove sessioni. Approvi ciascuno; gli agenti possono solo proporre.",
+    memoryLoading: "Caricamento ricordi...",
+    memoryNoMatch: "Nessun ricordo corrisponde.",
+    memorySearch: "Cerca ricordi",
+    memoryAddTitle: "Aggiungi un ricordo",
+    memoryEditTitle: "Modifica memoria",
+    memoryEditHint:
+      "Stai modificando la revisione {{revision}}. Il primo salvataggio controlla che nessuno lo abbia modificato da quando lo hai aperto.",
+    memoryAdd: "Aggiungi memoria",
+    memorySaveChanges: "Salva modifiche",
+    memoryCancelEdit: "Annulla modifica",
+    memoryEdit: "Modifica",
+    memoryRemove: "Rimuovi",
+    memoryAdded: "Memoria aggiunta.",
+    memorySaved: "Memoria salvata.",
+    memorySavedTitle: "Memorie salvate ({{count}})",
+    memoryScope: "Ambito: {{bot}}, su questo computer",
+    removeConfirmTitle: "Rimuovere la memoria?",
+    removeConfirmMessage:
+      "Ciò interrompe il richiamo futuro di questo Bot. Le richieste inviate in precedenza rimangono nelle loro conversazioni.",
+    conflictTitle: "Questo ricordo è cambiato mentre stavi modificando",
+    conflictChecking: "Verifica cosa è stato salvato adesso...",
+    conflictBody:
+      "Prima è stata salvata un'altra modifica e ora è la revisione {{revision}}. Il tuo testo è ancora nel modulo sottostante e nulla è stato sovrascritto.",
+    conflictGone:
+      "Questa memoria è stata rimossa prima del salvataggio. Il tuo testo è ancora nel modulo sottostante e nulla è andato perduto.",
+    conflictSavedNow: "Salvato ora:",
+    conflictKeepMine: "Conserva il mio testo",
+    conflictKeepNotice:
+      "Il tuo testo viene mantenuto e ora si basa sulla versione più recente. Esaminalo, quindi scegli Salva modifiche.",
+    conflictSaveAsNew: "Salva il mio come nuovo ricordo",
+    conflictSaveAsNewNotice:
+      "Il tuo testo viene conservato come una nuova bozza di memoria. Scegli Aggiungi memoria per salvarla.",
+    conflictDismiss: "Chiudi",
+    conflictRemoveTitle: "Questa memoria è cambiata prima di essere rimossa",
+    conflictRemoveBody:
+      "Ora è la revisione {{revision}}, quindi non è stata rimossa. Controlla la versione corrente, quindi rimuovila di nuovo se lo desideri ancora.",
+    conflictRemoveGone:
+      "Questa memoria è stata già rimossa. Non c'è altro da fare.",
+    conflictReview: "Rivedi i ricordi salvati",
+    learningLoading: "Caricamento stato apprendimento…",
+    learningUnavailableHeadline: "Stato di apprendimento non disponibile",
+    learningUnavailableDetail:
+      "Impossibile caricare i record di questa conversazione. Aggiorna per riprovare.",
+    learningHostHeadline:
+      "L'apprendimento non è disponibile su questo computer",
+    learningHostDetail:
+      "Questo computer non è riuscito a confermare che una conversazione è nuova, quindi non può registrare le conversazioni nell'apprendimento. Aggiorna Amble su questo computer o ricollegalo, quindi avvia una nuova conversazione di apprendimento.",
+    learningOffHeadline: "L'apprendimento è disattivato",
+    learningOffEnrolledDetail:
+      "Consenti alle proposte di apprendimento riviste in Accesso e autorizzazioni di utilizzarlo.",
+    learningOffLateDetail:
+      "Questa conversazione è iniziata senza apprendimento e la registrazione non può essere modificata in seguito. Avvia una nuova conversazione di apprendimento per raccogliere prove e ricevere proposte.",
+    learningNotEnrolledHeadline: "Non iscritto",
+    learningNotEnrolledDetail:
+      "Questa conversazione non è stata registrata quando è iniziata e la registrazione non può essere modificata in seguito. Avvia una nuova conversazione di apprendimento per raccogliere prove e ricevere proposte.",
+    learningEnrolledHeadline: "Iscritto",
+    learningEvidence: "Prove catturate",
+    learningNoEvidence: "Nessuna prova ancora",
+    learningWaiting: "In attesa della tua recensione: {{count}}",
+    learningNoneWaiting: "Nessuna proposta in attesa",
+    startLearning: "Inizia una nuova conversazione di apprendimento",
+    startLearningHint:
+      "Apre una conversazione vuota con questo Bot con l'apprendimento attivo. Non viene inviato nulla e questa conversazione rimane invariata.",
+    startLearningOpened:
+      "Una nuova conversazione vuota è pronta. Invia il tuo primo messaggio lì per iniziare a imparare.",
+    startLearningPolicyOff:
+      "L'apprendimento è interrotto per questo Bot. Attiva Proposte di apprendimento riviste nelle impostazioni di Bot, quindi riprova.",
+    startLearningFailed: "Impossibile aprire una nuova conversazione.",
+    proposalsWaitingTitle: "Aspetto la tua recensione",
+    proposalsHistoryTitle: "Storia",
+    proposalsEmpty:
+      "Nessuna proposta di apprendimento ancora. Le proposte che un agente fa attendere qui per la tua revisione.",
+    proposalApprove: "Approva",
+    proposalReject: "Rifiuta",
+    decisionPending: "in attesa",
+    decisionApproved: "Approvato",
+    decisionRejected: "Respinto",
+    kindMemory: "Memoria",
+    kindSkill: "Bozza di abilità",
+    approveMemoryConsequence:
+      "L'approvazione salva questo testo esatto come memoria su questo computer. Rifiutare non salva nulla.",
+    approveSkillConsequence:
+      "L'approvazione accetta solo questa bozza. Applicandolo si apre il revisore delle competenze. Rifiutare non salva nulla.",
+  },
+  pl: {
+    researchSourcesNote:
+      "Źródła podaje agent. Traktuj je jako dane referencyjne, a nie niezależnie zweryfikowany dowód.",
+    researchStartTitle: "Rozpocznij zadanie badawcze",
+    researchStartHint:
+      "Zadaj pytanie. Możesz dodać maksymalnie trzy zapytania tematyczne i maksymalnie pięć źródeł publicznych URL. Amble przygotowuje żądanie na niewysłanym czacie; przeglądasz i wysyłasz.",
+    researchSavedTitle: "Zapisane badania",
+    researchEmpty:
+      "Nie ma jeszcze zapisanych badań. Rozpocznij zadanie powyżej; Tutaj pojawiają się zapisy dotyczące badań agenta.",
+    researchShowDetails: "Pokaż szczegóły",
+    researchHideDetails: "Ukryj szczegóły",
+    researchSourceCount: "Źródła: {{count}}",
+    researchSourcesHeading:
+      "Źródła (dane referencyjne przekazane przez agenta)",
+    outcomeComplete: "Kompletny",
+    outcomePartial: "Częściowy",
+    outcomeFailed: "nie powiodło się",
+    outcomeCancelled: "Anulowane",
+    stateLoading: "Ładowanie rekordów…",
+    stateDeniedHeadline: "Odmówiono dostępu do tych rejestrów",
+    stateDeniedNext:
+      "Sprawdź, czy ta rozmowa nadal ma Bots dostęp do Space, a następnie odśwież.",
+    stateUnavailableHeadline: "Zapisy są niedostępne",
+    stateUnavailableNext:
+      "Ten komputer nie odpowiedział. Sprawdź, czy jest online i działa Amble, a następnie odśwież.",
+    stateStaleHeadline: "Wyświetlanie zapisów z wcześniej",
+    stateStaleNext:
+      "Ostatnie odświeżenie nie powiodło się, więc to, co widzisz, może być nieaktualne. Odśwież, aby spróbować ponownie.",
+    stateFailedHeadline: "Nie udało się wczytać rekordów",
+    stateFailedNext:
+      "Nic nie zostało zmienione. Odśwież, aby spróbować ponownie.",
+    memoryOffTitle: "Pamięć jest wyłączona",
+    memoryOffDetail:
+      "Pamięć jest domyślnie wyłączona. Gdy jest wyłączona, na początku nowych sesji nic nie jest zapisywane ani stosowane. Włączenie tej opcji umożliwia dodawanie wspomnień; nadal zatwierdzasz każdego z nich.",
+    memoryOnTitle: "Pamięć jest włączona",
+    memoryOnDetail:
+      "Zapisane wspomnienia są stosowane na początku nowych sesji. Możesz wyłączyć pamięć w obszarze Dostęp i uprawnienia.",
+    memoryTurnOn: "Włącz pamięć",
+    memoryWhat:
+      "Wspomnienie jest stałym faktem stosowanym na początku nowych sesji. W tym celu jest on zapisywany na tym komputerze Bot. Usunięcie nie może cofnąć wysłanych rozmów.",
+    memoryEmpty:
+      "Nie ma jeszcze żadnych wspomnień. Wspomnienie jest stałym faktem stosowanym na początku nowych sesji. Zatwierdzasz każdy z nich; agenci mogą jedynie proponować.",
+    memoryLoading: "Ładowanie wspomnień…",
+    memoryNoMatch: "Żadne wspomnienia nie pasują.",
+    memorySearch: "Szukaj wspomnień",
+    memoryAddTitle: "Dodaj wspomnienie",
+    memoryEditTitle: "Edytuj pamięć",
+    memoryEditHint:
+      "Edytujesz wersję {{revision}}. Zapisanie pierwszego sprawdza, czy nikt go nie zmieniał od chwili otwarcia.",
+    memoryAdd: "Dodaj pamięć",
+    memorySaveChanges: "Zapisz zmiany",
+    memoryCancelEdit: "Anuluj edycję",
+    memoryEdit: "Edycja",
+    memoryRemove: "Usuń",
+    memoryAdded: "Dodano pamięć.",
+    memorySaved: "Pamięć zapisana.",
+    memorySavedTitle: "Zapisane wspomnienia ({{count}})",
+    memoryScope: "Zakres: {{bot}}, na tym komputerze",
+    removeConfirmTitle: "Usunąć pamięć?",
+    removeConfirmMessage:
+      "Uniemożliwia to wycofanie tego w przyszłości Bot. Wcześniej wysłane prośby pozostają w ich rozmowach.",
+    conflictTitle: "To wspomnienie uległo zmianie podczas edycji",
+    conflictChecking: "Sprawdzam, co jest teraz zapisane…",
+    conflictBody:
+      "Najpierw zapisano inną zmianę i jest to teraz wersja {{revision}}. Twój tekst nadal znajduje się w poniższej formie i nic nie zostało nadpisane.",
+    conflictGone:
+      "To wspomnienie zostało usunięte przed zapisaniem. Twój tekst jest nadal w poniższym formularzu i nic nie zginęło.",
+    conflictSavedNow: "Zapisano teraz:",
+    conflictKeepMine: "Zachowaj mój tekst",
+    conflictKeepNotice:
+      "Twój tekst zostanie zachowany i teraz bazuje na najnowszej wersji. Przejrzyj go, a następnie wybierz Zapisz zmiany.",
+    conflictSaveAsNew: "Zapisz moje jako nowe wspomnienie",
+    conflictSaveAsNewNotice:
+      "Twój tekst zostanie zachowany jako nowa wersja robocza pamięci. Wybierz opcję Dodaj pamięć, aby ją zapisać.",
+    conflictDismiss: "Zamknij",
+    conflictRemoveTitle: "Ta pamięć uległa zmianie, zanim została usunięta",
+    conflictRemoveBody:
+      "Jest to obecnie wersja {{revision}}, więc nie została usunięta. Przejrzyj bieżącą wersję, a następnie usuń ją ponownie, jeśli nadal chcesz.",
+    conflictRemoveGone:
+      "To wspomnienie zostało już usunięte. Nie ma nic więcej do zrobienia.",
+    conflictReview: "Przejrzyj zapisane wspomnienia",
+    learningLoading: "Ładowanie stanu nauki…",
+    learningUnavailableHeadline: "Stan uczenia się niedostępny",
+    learningUnavailableDetail:
+      "Nie można wczytać zapisów tej rozmowy. Odśwież, aby spróbować ponownie.",
+    learningHostHeadline: "Nauka jest niedostępna na tym komputerze",
+    learningHostDetail:
+      "Ten komputer nie mógł potwierdzić, że rozmowa jest nowa, więc nie może zarejestrować rozmów w procesie uczenia się. Zaktualizuj Amble na tym komputerze lub podłącz go ponownie, a następnie rozpocznij nową rozmowę edukacyjną.",
+    learningOffHeadline: "Nauka jest wyłączona",
+    learningOffEnrolledDetail:
+      "Zezwól na sprawdzone propozycje szkoleń w obszarze Dostęp i uprawnienia, aby z nich korzystać.",
+    learningOffLateDetail:
+      "Ta rozmowa rozpoczęła się bez nauki, a rejestracja nie może zostać później zmieniona. Rozpocznij nową rozmowę edukacyjną, aby zebrać dowody i otrzymać propozycje.",
+    learningNotEnrolledHeadline: "Niezapisany",
+    learningNotEnrolledDetail:
+      "Ta rozmowa nie została zarejestrowana na początku i nie można jej później zmienić. Rozpocznij nową rozmowę edukacyjną, aby zebrać dowody i otrzymać propozycje.",
+    learningEnrolledHeadline: "Przyjęty",
+    learningEvidence: "Zdobyte dowody",
+    learningNoEvidence: "Nie ma jeszcze dowodów",
+    learningWaiting: "Czekam na Twoją recenzję: {{count}}",
+    learningNoneWaiting: "Żadne propozycje nie czekają",
+    startLearning: "Rozpocznij nową rozmowę edukacyjną",
+    startLearningHint:
+      "Otwiera pustą rozmowę z tym Bot z dalszą nauką. Nic nie jest wysyłane i ta rozmowa pozostaje niezmieniona.",
+    startLearningOpened:
+      "Nowa pusta rozmowa jest gotowa. Wyślij tam swoją pierwszą wiadomość, aby rozpocząć naukę.",
+    startLearningPolicyOff:
+      "Nauka jest w tym przypadku wyłączona Bot. Włącz opcję Sprawdzone propozycje zajęć w ustawieniach Bot, a następnie spróbuj ponownie.",
+    startLearningFailed: "Nie można otworzyć nowej rozmowy.",
+    proposalsWaitingTitle: "Czekam na Twoją recenzję",
+    proposalsHistoryTitle: "Historia",
+    proposalsEmpty:
+      "Nie ma jeszcze propozycji zajęć. Propozycje złożone przez agenta czekają tutaj na Twoją recenzję.",
+    proposalApprove: "Zatwierdź",
+    proposalReject: "Odrzuć",
+    decisionPending: "oczekuje",
+    decisionApproved: "Zatwierdzony",
+    decisionRejected: "Odrzucony",
+    kindMemory: "Pamięć",
+    kindSkill: "Projekt umiejętności",
+    approveMemoryConsequence:
+      "Zatwierdzenie powoduje zapisanie dokładnie tego tekstu w pamięci tego komputera. Odrzucenie niczego nie ratuje.",
+    approveSkillConsequence:
+      "Zatwierdzenie akceptuje tylko tę wersję roboczą. Zastosowanie go otwiera okno przeglądu umiejętności. Odrzucenie niczego nie ratuje.",
+  },
+  tr: {
+    researchSourcesNote:
+      "Kaynaklar acente tarafından rapor edilir. Bunları bağımsız olarak doğrulanmış kanıt olarak değil, referans veri olarak değerlendirin.",
+    researchStartTitle: "Bir araştırma görevi başlatın",
+    researchStartHint:
+      "Bir soru sorun. En fazla üç konu sorgusu ve en fazla beş genel kaynak URL ekleyebilirsiniz. Amble gönderilmemiş sohbetinizde isteği hazırlar; inceleyip gönderiyorsunuz.",
+    researchSavedTitle: "Kaydedilen araştırma",
+    researchEmpty:
+      "Henüz kayıtlı araştırma yok. Yukarıda bir görevi başlatın; Bir temsilcinin kayıtlarını araştırın burada görünür.",
+    researchShowDetails: "Ayrıntıları göster",
+    researchHideDetails: "Ayrıntıları gizle",
+    researchSourceCount: "Kaynaklar: {{count}}",
+    researchSourcesHeading:
+      "Kaynaklar (temsilci tarafından bildirilen referans verileri)",
+    outcomeComplete: "Tamamlamak",
+    outcomePartial: "Kısmi",
+    outcomeFailed: "başarısız",
+    outcomeCancelled: "İptal edildi",
+    stateLoading: "Kayıtlar yükleniyor…",
+    stateDeniedHeadline: "Bu kayıtlara erişim reddedildi",
+    stateDeniedNext:
+      "Bu konuşmanın hala Space'e Bots erişimi olup olmadığını kontrol edin, ardından yenileyin.",
+    stateUnavailableHeadline: "Kayıtlar kullanılamıyor",
+    stateUnavailableNext:
+      "Bu bilgisayar yanıt vermedi. Çevrimiçi olduğunu ve çalıştığını kontrol edin Amble, ardından yenileyin.",
+    stateStaleHeadline: "Daha önceki kayıtlar gösteriliyor",
+    stateStaleNext:
+      "En son yenileme başarısız olduğundan gördükleriniz güncel olmayabilir. Tekrar denemek için yenileyin.",
+    stateFailedHeadline: "Kayıtlar yüklenemedi",
+    stateFailedNext: "Hiçbir şey değişmedi. Tekrar denemek için yenileyin.",
+    memoryOffTitle: "Bellek kapalı",
+    memoryOffDetail:
+      "Bellek varsayılan olarak kapalıdır. Kapalıyken yeni oturumların başlangıcında hiçbir şey kaydedilmez veya uygulanmaz. Bunu açmak anılar eklemenizi sağlar; yine de her birini onaylıyorsunuz.",
+    memoryOnTitle: "Bellek açık",
+    memoryOnDetail:
+      "Kaydedilen anılar yeni oturumların başlangıcında uygulanır. Erişim ve izinler altında belleği kapatabilirsiniz.",
+    memoryTurnOn: "Belleği aç",
+    memoryWhat:
+      "Bir anı, yeni oturumların başlangıcında uygulanan kalıcı bir olgudur. Bunun için bu bilgisayara kaydedildi Bot. Birinin kaldırılması geçmiş konuşmaların gönderilmesini geri alamaz.",
+    memoryEmpty:
+      "Henüz anı yok. Bir anı, yeni oturumların başlangıcında uygulanan kalıcı bir olgudur. Her birini onaylıyorsunuz; acenteler yalnızca teklifte bulunabilir.",
+    memoryLoading: "Anılar yükleniyor…",
+    memoryNoMatch: "Hiçbir anı eşleşmiyor.",
+    memorySearch: "Anıları ara",
+    memoryAddTitle: "Bir anı ekleyin",
+    memoryEditTitle: "Belleği düzenle",
+    memoryEditHint:
+      "{{revision}} revizyonunu düzenliyorsunuz. İlk önce kaydetme, siz açtığınızdan beri kimsenin değiştirmediğini kontrol ediyor.",
+    memoryAdd: "Bellek ekle",
+    memorySaveChanges: "Değişiklikleri kaydet",
+    memoryCancelEdit: "Düzenlemeyi iptal et",
+    memoryEdit: "Düzenle",
+    memoryRemove: "Kaldır",
+    memoryAdded: "Bellek eklendi.",
+    memorySaved: "Bellek kaydedildi.",
+    memorySavedTitle: "Kaydedilen anılar ({{count}})",
+    memoryScope: "Kapsam: {{bot}}, bu bilgisayarda",
+    removeConfirmTitle: "Bellek kaldırılsın mı?",
+    removeConfirmMessage:
+      "Bu, bunun Bot gelecekte geri çağrılmasını durdurur. Daha önce gönderilen istekler konuşmalarında kalır.",
+    conflictTitle: "Bu anı siz düzenleme yaparken değişti",
+    conflictChecking: "Şimdi nelerin kaydedildiği kontrol ediliyor…",
+    conflictBody:
+      "Önce başka bir değişiklik kaydedildi ve artık {{revision}} revizyonudur. Metniniz hâlâ aşağıdaki formdadır ve üzerine hiçbir şey yazılmamıştır.",
+    conflictGone:
+      "Bu hafıza, kaydetmenizden önce kaldırıldı. Metniniz hâlâ aşağıdaki formdadır ve hiçbir şey kaybolmamıştır.",
+    conflictSavedNow: "Şimdi kaydedildi:",
+    conflictKeepMine: "Metnimi sakla",
+    conflictKeepNotice:
+      "Metniniz tutulur ve artık en son sürüme göre oluşturulur. Gözden geçirin ve ardından Değişiklikleri kaydet'i seçin.",
+    conflictSaveAsNew: "Benimkini yeni bir anı olarak kaydet",
+    conflictSaveAsNewNotice:
+      "Metniniz yeni bir anı taslağı olarak saklanır. Kaydetmek için Bellek ekle'yi seçin.",
+    conflictDismiss: "Kapat",
+    conflictRemoveTitle: "Bu hafıza kaldırılmadan önce değişti",
+    conflictRemoveBody:
+      "Artık {{revision}} revizyonu olduğundan kaldırılmadı. Geçerli sürümü inceleyin ve hâlâ istiyorsanız tekrar kaldırın.",
+    conflictRemoveGone:
+      "Bu bellek zaten kaldırılmıştı. Yapacak başka bir şey yok.",
+    conflictReview: "Kaydedilen anıları gözden geçirin",
+    learningLoading: "Öğrenim durumu yükleniyor…",
+    learningUnavailableHeadline: "Öğrenim durumu kullanılamıyor",
+    learningUnavailableDetail:
+      "Bu görüşmenin kayıtları yüklenemedi. Tekrar denemek için yenileyin.",
+    learningHostHeadline: "Öğrenme bu bilgisayarda kullanılamıyor",
+    learningHostDetail:
+      "Bu bilgisayar bir konuşmanın yeni olduğunu doğrulayamadı, dolayısıyla öğrenmedeki konuşmaları kaydedemiyor. Bu bilgisayarda Amble'yi güncelleyin veya yeniden bağlayın, ardından yeni bir öğrenme görüşmesi başlatın.",
+    learningOffHeadline: "Öğrenme kapalı",
+    learningOffEnrolledDetail:
+      "Erişim ve izinler altında İncelenen öğrenim tekliflerinin kullanılmasına izin verin.",
+    learningOffLateDetail:
+      "Bu konuşma öğrenmeden başladı ve kayıt daha sonra değiştirilemez. Kanıt toplamak ve teklifler almak için yeni bir öğrenme görüşmesi başlatın.",
+    learningNotEnrolledHeadline: "Kayıtlı değil",
+    learningNotEnrolledDetail:
+      "Bu görüşme başladığında kaydedilmedi ve kayıt daha sonra değiştirilemez. Kanıt toplamak ve teklifler almak için yeni bir öğrenme görüşmesi başlatın.",
+    learningEnrolledHeadline: "Kayıtlı",
+    learningEvidence: "Kanıt ele geçirildi",
+    learningNoEvidence: "Henüz kanıt yok",
+    learningWaiting: "İncelemenizi bekliyorum: {{count}}",
+    learningNoneWaiting: "Bekleyen teklif yok",
+    startLearning: "Yeni bir öğrenme görüşmesi başlatın",
+    startLearningHint:
+      "Öğrenmenin açık olduğu bu Bot ile boş bir görüşme açar. Hiçbir şey gönderilmedi ve bu görüşme değişmedi.",
+    startLearningOpened:
+      "Yeni bir boş konuşma hazır. Öğrenmeye başlamak için ilk mesajınızı oraya gönderin.",
+    startLearningPolicyOff:
+      "Bunun için öğrenme kapalıdır Bot. Bot ayarlarında İncelenen öğrenim önerileri'ni açın ve tekrar deneyin.",
+    startLearningFailed: "Yeni bir görüşme açılamadı.",
+    proposalsWaitingTitle: "İncelemenizi bekliyorum",
+    proposalsHistoryTitle: "Tarih",
+    proposalsEmpty:
+      "Henüz öğrenme teklifi yok. Bir temsilcinin incelemeniz için burada beklediği teklifler.",
+    proposalApprove: "Onayla",
+    proposalReject: "Reddet",
+    decisionPending: "bekliyor",
+    decisionApproved: "Onaylı",
+    decisionRejected: "Reddedilmiş",
+    kindMemory: "Bellek",
+    kindSkill: "Beceri taslağı",
+    approveMemoryConsequence:
+      "Onaylamak, tam olarak bu metni bu bilgisayarda bir bellek olarak kaydeder. Reddetmek hiçbir şeyi kurtarmaz.",
+    approveSkillConsequence:
+      "Onaylamak yalnızca bu taslağı kabul eder. Bunu uygulamak beceri gözden geçiriciyi açar. Reddetmek hiçbir şeyi kurtarmaz.",
+  },
+  "zh-TW": {
+    researchSourcesNote:
+      "消息來源由代理人報告。將它們視為參考數據，而不是獨立驗證的證據。",
+    researchStartTitle: "開始一項研究任務",
+    researchStartHint:
+      "問一個問題。您最多可以新增三個主題查詢和最多五個公共來源 URL。 Amble 在您未發送的聊天中準備請求；您查看並發送它。",
+    researchSavedTitle: "保存的研究",
+    researchEmpty: "尚未保存研究。開始上面的任務；研究代理記錄出現在此。",
+    researchShowDetails: "顯示詳情",
+    researchHideDetails: "隱藏詳細訊息",
+    researchSourceCount: "來源：{{count}}",
+    researchSourcesHeading: "來源（代理報告的參考資料）",
+    outcomeComplete: "完全的",
+    outcomePartial: "部分的",
+    outcomeFailed: "失敗",
+    outcomeCancelled: "已取消",
+    stateLoading: "正在加載記錄...",
+    stateDeniedHeadline: "存取這些記錄被拒絕",
+    stateDeniedNext:
+      "檢查此對話是否仍具有對其 Space 的 Bots 存取權限，然後重新整理。",
+    stateUnavailableHeadline: "記錄不可用",
+    stateUnavailableNext:
+      "這台計算機沒有應答。檢查它是否在線並正在運行 Amble，然後刷新。",
+    stateStaleHeadline: "顯示較早的記錄",
+    stateStaleNext: "最新刷新失敗，因此您看到的內容可能已過時。刷新再試一次。",
+    stateFailedHeadline: "無法載入記錄",
+    stateFailedNext: "一切都沒有改變。刷新再試一次。",
+    memoryOffTitle: "記憶體已關閉",
+    memoryOffDetail:
+      "預設情況下記憶體處於關閉狀態。當它關閉時，在新會話開始時不會儲存或套用任何內容。打開它可以讓你添加記憶；你仍然批准每一項。",
+    memoryOnTitle: "記憶體已開啟",
+    memoryOnDetail:
+      "保存的記憶將在新會話開始時應用。您可以在存取和權限下關閉記憶體。",
+    memoryTurnOn: "打開記憶體",
+    memoryWhat:
+      "記憶是在新會話開始時應用的長期事實。它為此 Bot 保存在這台電腦上。刪除一個無法取消發送過去的對話。",
+    memoryEmpty:
+      "還沒有記憶。記憶是在新會話開始時應用的長期事實。每一項都得到您的認可；代理人只能提出建議。",
+    memoryLoading: "正在載入記憶...",
+    memoryNoMatch: "沒有記憶匹配。",
+    memorySearch: "搜尋記憶",
+    memoryAddTitle: "添加內存",
+    memoryEditTitle: "編輯記憶",
+    memoryEditHint:
+      "您正在編輯修訂版 {{revision}}。保存第一個檢查，確認自您打開它以來沒有人更改過它。",
+    memoryAdd: "添加內存",
+    memorySaveChanges: "儲存變更",
+    memoryCancelEdit: "取消編輯",
+    memoryEdit: "編輯",
+    memoryRemove: "移除",
+    memoryAdded: "記憶體已新增。",
+    memorySaved: "內存已儲存。",
+    memorySavedTitle: "保存的記憶 ({{count}})",
+    memoryScope: "範圍：{{bot}}，在此計算機上",
+    removeConfirmTitle: "刪除記憶體？",
+    removeConfirmMessage:
+      "這將阻止未來對此的召回Bot。之前發送的請求仍保留在他們的對話中。",
+    conflictTitle: "當您編輯時此記憶體已更改",
+    conflictChecking: "檢查現在儲存的內容...",
+    conflictBody:
+      "另一個變更首先被儲存，現在是修訂版 {{revision}}。您的文字仍採用下面的形式，並且沒有任何內容被覆蓋。",
+    conflictGone:
+      "該記憶在您保存之前已被刪除。您的文字仍採用下面的形式，沒有遺失任何內容。",
+    conflictSavedNow: "現已儲存：",
+    conflictKeepMine: "保留我的文字",
+    conflictKeepNotice:
+      "您的文字將被保留，並且現在基於最新版本。查看它，然後選擇儲存變更。",
+    conflictSaveAsNew: "將我的保存為新的記憶",
+    conflictSaveAsNewNotice:
+      "您的文字將作為新的記憶草稿保存。選擇添加內存以保存它。",
+    conflictDismiss: "關閉",
+    conflictRemoveTitle: "該內存在被刪除之前發生了變化",
+    conflictRemoveBody:
+      "現在是修訂版 {{revision}}，因此未被刪除。查看目前版本，如果仍需要，請再次刪除。",
+    conflictRemoveGone: "這段記憶已經被刪除了。沒有什麼可做的了。",
+    conflictReview: "看保存的記憶",
+    learningLoading: "正在載入學習狀態...",
+    learningUnavailableHeadline: "學習狀態不可用",
+    learningUnavailableDetail: "無法載入此對話的記錄。刷新再試一次。",
+    learningHostHeadline: "此計算機上無法學習",
+    learningHostDetail:
+      "該計算機無法確認對話是新的，因此無法將對話註冊到學習中。更新此電腦上的 Amble 或重新連接它，然後開始新的學習對話。",
+    learningOffHeadline: "學習已關閉",
+    learningOffEnrolledDetail:
+      "允許在「存取和權限」下查看已審查的學習提案以使用它。",
+    learningOffLateDetail:
+      "這次談話是在沒有學習的情況下開始的，以後註冊不能改變。開始新的學習對話以收集證據並接收建議。",
+    learningNotEnrolledHeadline: "未註冊",
+    learningNotEnrolledDetail:
+      "此對話在開始時並未註冊，且以後無法變更註冊。開始新的學習對話以收集證據並接收建議。",
+    learningEnrolledHeadline: "已註冊",
+    learningEvidence: "捕獲的證據",
+    learningNoEvidence: "尚無證據",
+    learningWaiting: "等待您的審核：{{count}}",
+    learningNoneWaiting: "沒有等待的建議",
+    startLearning: "開始新的學習對話",
+    startLearningHint:
+      "與此Bot開啟一個空對話並繼續學習。沒有發送任何內容，且此對話沒有改變。",
+    startLearningOpened:
+      "一個新的空對話已準備就緒。在那裡發送您的第一條訊息以開始學習。",
+    startLearningPolicyOff:
+      "學習已經結束了Bot。在 Bot 的設定中開啟已審查的學習建議，然後再試一次。",
+    startLearningFailed: "無法開啟新對話。",
+    proposalsWaitingTitle: "等待您的審核",
+    proposalsHistoryTitle: "歷史",
+    proposalsEmpty: "還沒有學習建議。代理人提出的建議在這裡等待您的審核。",
+    proposalApprove: "核准",
+    proposalReject: "拒絕",
+    decisionPending: "等待中",
+    decisionApproved: "得到正式認可的",
+    decisionRejected: "被拒絕",
+    kindMemory: "記憶",
+    kindSkill: "技能草案",
+    approveMemoryConsequence:
+      "批准後會將準確的文字保存在此電腦上。拒絕什麼也拯救不了。",
+    approveSkillConsequence:
+      "批准僅接受此草案。應用它會打開技能審核器。拒絕什麼也拯救不了。",
   },
 } as const;

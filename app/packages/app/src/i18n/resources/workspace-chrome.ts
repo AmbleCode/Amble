@@ -33,10 +33,12 @@ export const workspaceChromeResources = {
         hint: {
           keepsCapture: "يظل النص الذي تم التقاطه {{time}} مرفقًا.",
           pathOnly: "يتم إرسال مسار الملف فقط.",
-          changed: "ترسل الرسالة النص الذي تم التقاطه {{time}} إلى أن ترفق أحدث نسخة.",
+          changed:
+            "ترسل الرسالة النص الذي تم التقاطه {{time}} إلى أن ترفق أحدث نسخة.",
           scopeChanged:
             "تم الالتقاط على كمبيوتر أو مساحة عمل أخرى. أزله وأرفق الملف من مساحة العمل هذه.",
-          unsupported: "يدعم الالتقاط ملفات UTF-8 النصية حتى 256 KiB في مساحة العمل هذه.",
+          unsupported:
+            "يدعم الالتقاط ملفات UTF-8 النصية حتى 256 KiB في مساحة العمل هذه.",
           unavailable: "تحقق من الاتصال ومن صلاحية وصولك إلى هذا المشروع.",
         },
         view: {
@@ -49,7 +51,8 @@ export const workspaceChromeResources = {
           tooLarge: "كبير جدًا للمقارنة سطرًا بسطر. تُعرض كل نسخة كاملة.",
           lineEndings: "تغيّرت نهايات الأسطر فقط. قارن النسختين بدقة.",
           statsLabel: "الأسطر المضافة: {{added}}، الأسطر المحذوفة: {{removed}}",
-          refreshHint: "يعيد قراءة الملف ويستبدل النص الملتقط. تبقى رسالتك والملف كما هما.",
+          refreshHint:
+            "يعيد قراءة الملف ويستبدل النص الملتقط. تبقى رسالتك والملف كما هما.",
         },
       },
       guided: {
@@ -85,7 +88,8 @@ export const workspaceChromeResources = {
         },
       },
       placeholders: {
-        desktop: "راسل الوكيل، أو أشر إلى @files، أو استخدم /commands و /skills",
+        desktop:
+          "راسل الوكيل، أو أشر إلى @files، أو استخدم /commands و /skills",
         mobile: "رسالة، @files، /commands",
         fallback: "رسالة...",
         terminal: "موجّه الأوامر",
@@ -208,8 +212,10 @@ export const workspaceChromeResources = {
           search: "البحث في الفروع المحمّلة",
           empty: "لا توجد فروع محمّلة مطابقة.",
           loading: "جارٍ تحميل فروع المقارنة…",
-          failed: "فروع المقارنة غير متاحة. أعد المحاولة أو استخدم أساس مساحة العمل.",
-          unsupported: "يتطلب اختيار أساس المقارنة دعمًا محدّثًا لمراجع Git على هذا الكمبيوتر.",
+          failed:
+            "فروع المقارنة غير متاحة. أعد المحاولة أو استخدم أساس مساحة العمل.",
+          unsupported:
+            "يتطلب اختيار أساس المقارنة دعمًا محدّثًا لمراجع Git على هذا الكمبيوتر.",
           offline: "أعد الاتصال لاختيار أساس المقارنة.",
           denied: "فروع المقارنة غير متاحة لصلاحية الوصول إلى مساحة العمل هذه.",
           loadMore: "تحميل مزيد من الفروع",
@@ -252,8 +258,10 @@ export const workspaceChromeResources = {
         openIn: "فتح في {{target}}",
         noLocalChanges: "لا توجد تغييرات محلية",
         selectChangedFile: "اختر ملفًا متغيرًا",
-        cleanWorktreeHint: "لا توجد تغييرات غير مودعة في شجرة العمل هذه. اختر ما تفعله لاحقًا.",
-        reviewFilesHint: "اختر ملفًا على اليسار لمراجعة تغييراته العاملة والمجهّزة.",
+        cleanWorktreeHint:
+          "لا توجد تغييرات غير مودعة في شجرة العمل هذه. اختر ما تفعله لاحقًا.",
+        reviewFilesHint:
+          "اختر ملفًا على اليسار لمراجعة تغييراته العاملة والمجهّزة.",
         reviewBranch: "مراجعة هذا الفرع",
         viewRepositoryFiles: "عرض ملفات مستودعك",
         openRepositoryOnGitHub: "فتح صفحة المستودع على GitHub",
@@ -261,7 +269,8 @@ export const workspaceChromeResources = {
         label: "GitHub",
         subtitle: "التغييرات والسجل والفروع وأشجار العمل وطلبات السحب",
         section: "عرض GitHub",
-        notGit: "عناصر تحكم GitHub تتطلب مستودع Git. تظل الملفات متاحة في المستكشف.",
+        notGit:
+          "عناصر تحكم GitHub تتطلب مستودع Git. تظل الملفات متاحة في المستكشف.",
         history: "السجل",
         branches: "الفروع",
         worktrees: "أشجار العمل",
@@ -289,7 +298,8 @@ export const workspaceChromeResources = {
           allTopics: "كل المواضيع",
           search: "البحث في مساعدة Git",
           noResults: "لا توجد مواضيع مطابقة. جرّب أمر Git أو عبارة أقصر.",
-          language: "أدلة Git متاحة حاليًا بالإنجليزية. تشرح الأمثلة أوامر الطرفية ولا تنفّذها.",
+          language:
+            "أدلة Git متاحة حاليًا بالإنجليزية. تشرح الأمثلة أوامر الطرفية ولا تنفّذها.",
           inAmble: "في Amble",
           howTo: "كيفية الاستخدام",
           examples: "أمثلة لأوامر الطرفية",
@@ -321,7 +331,8 @@ export const workspaceChromeResources = {
         remote: "بعيد",
         branchSync: "متقدم بـ {{ahead}} · متأخر بـ {{behind}} عن البعيد",
         noCommits: "لا توجد إيداعات مطابقة لهذا العرض.",
-        historyLimit: "الإيداعات المتقدمة على الأساس وآخر 10 إيداعات في الأساس.",
+        historyLimit:
+          "الإيداعات المتقدمة على الأساس وآخر 10 إيداعات في الأساس.",
         historyUnsupported: "حدّث الكمبيوتر لعرض سجل الإيداعات.",
         historyError: "تعذّر تحميل سجل الإيداعات.",
         switchBranch: "تبديل الفرع",
@@ -341,9 +352,11 @@ export const workspaceChromeResources = {
         archivesNext: "الصفحة التالية",
         archivesArchive: "أرشفة مساحة العمل…",
         archivesArchiveNamed: "أرشفة {{name}}",
-        archivesArchiveUnavailable: "تتطلب الأرشفة مراجعة شجرة عمل مرتبطة موجودة ومدارة وغير مقفلة.",
+        archivesArchiveUnavailable:
+          "تتطلب الأرشفة مراجعة شجرة عمل مرتبطة موجودة ومدارة وغير مقفلة.",
         worktreesTitle: "أشجار عمل Amble",
-        worktreesScope: "مساحات العمل لهذا المشروع المسجلة في Amble على هذا الكمبيوتر.",
+        worktreesScope:
+          "مساحات العمل لهذا المشروع المسجلة في Amble على هذا الكمبيوتر.",
         worktree: "شجرة العمل",
         localCheckout: "مساحة عمل محلية",
         newWorkspace: "جديد",
@@ -379,10 +392,12 @@ export const workspaceChromeResources = {
         stale: "اقتراح قديم",
         unavailable: "المراجعة غير متاحة",
         unavailableHint: "أعد الاتصال بمضيف يوفّر مراجعات النسخ.",
-        filteredHint: "أظهر تغييرات المسافات البيضاء لوضع علامة على الملفات كمراجَعة.",
+        filteredHint:
+          "أظهر تغييرات المسافات البيضاء لوضع علامة على الملفات كمراجَعة.",
         partialHint:
           "تقدّم المراجعة غير متاح أثناء تحميل هذه المقارنة أو عند عدم اكتمالها أو فشلها.",
-        staleHint: "تغيّرت النسخة التي روجعت. يبقى هذا الاقتراح في مسوداتك ويُستبعد من الملاحظات.",
+        staleHint:
+          "تغيّرت النسخة التي روجعت. يبقى هذا الاقتراح في مسوداتك ويُستبعد من الملاحظات.",
         rangeHint: "اختر حتى 200 سطر متتالٍ ظاهر في الجانب الجديد.",
         artifactHint: "الحفظ يضيف اقتراح مراجعة. ولا يغيّر الملفات.",
         mark: "تعليم كمراجَع",
@@ -398,14 +413,17 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "مزامنة قوائم المحادثات ومساحات العمل",
-          description: "تتم مزامنة محادثاتك ومثبّتاتك وتخطيط الشريط الجانبي بين أجهزتك.",
-          offEffect: "إيقاف المزامنة يُبقي القوائم الحالية هنا. لا تتأثر الأجهزة الأخرى.",
+          description:
+            "تتم مزامنة محادثاتك ومثبّتاتك وتخطيط الشريط الجانبي بين أجهزتك.",
+          offEffect:
+            "إيقاف المزامنة يُبقي القوائم الحالية هنا. لا تتأثر الأجهزة الأخرى.",
           "signed-out":
             "سجّل الدخول لمزامنة المثبّتات وترتيب القوائم. تتم مزامنة علامات تبويب المحادثات عبر المضيفين المتصلين.",
           disabled: "متوقفة على هذا الجهاز. لا تتأثر أجهزتك الأخرى.",
           syncing: "جارٍ المزامنة…",
           synced: "محدَّث",
-          unavailable: "تتعذّر المزامنة الآن. تبقى التغييرات على هذا الجهاز؛ تابع العمل محليًا.",
+          unavailable:
+            "تتعذّر المزامنة الآن. تبقى التغييرات على هذا الجهاز؛ تابع العمل محليًا.",
           capacity: "مساحة المزامنة ممتلئة. تبقى التغييرات الجديدة هنا.",
           storageFull:
             "مساحة تخزين القوائم ممتلئة على هذا الجهاز. التغييرات غير محفوظة؛ أبقِ Amble مفتوحًا.",
@@ -449,11 +467,13 @@ export const workspaceChromeResources = {
     },
     tools: {
       backToWorkspace: "العودة إلى مساحة العمل",
-      workspaceUnavailable: "مساحة العمل غير متاحة. ارجع إلى المكتبة للتحقق من هذا الكمبيوتر.",
+      workspaceUnavailable:
+        "مساحة العمل غير متاحة. ارجع إلى المكتبة للتحقق من هذا الكمبيوتر.",
       tool: "الأداة",
       selectTool: "اختر أداة",
       noTools: "لا توجد أدوات مساحة عمل متاحة",
-      requiresNewer: "تتطلب أدوات مساحة العمل مضيف Amble أحدث وصلاحية الوصول المناسبة.",
+      requiresNewer:
+        "تتطلب أدوات مساحة العمل مضيف Amble أحدث وصلاحية الوصول المناسبة.",
       names: {
         tasks: "المهام",
         board: "لوحة مساحة العمل",
@@ -506,7 +526,8 @@ export const workspaceChromeResources = {
         refresh: "Attach latest version",
         captured: "Captured attachment",
         latest: "Latest checked file",
-        disabled: "Connect to the computer and finish the current send to check files.",
+        disabled:
+          "Connect to the computer and finish the current send to check files.",
         badge: {
           reference: "Path only",
           captured: "Text captured {{time}}",
@@ -525,7 +546,8 @@ export const workspaceChromeResources = {
             "The message sends the text captured {{time}} until you attach the latest version.",
           scopeChanged:
             "Captured on another computer or workspace. Remove it and attach the file from this workspace.",
-          unsupported: "Capture supports UTF-8 text files up to 256 KiB in this workspace.",
+          unsupported:
+            "Capture supports UTF-8 text files up to 256 KiB in this workspace.",
           unavailable: "Check the connection and your access to this project.",
         },
         view: {
@@ -534,8 +556,10 @@ export const workspaceChromeResources = {
           latest: "Latest",
         },
         comparison: {
-          checkAgainLabel: "Check the file again without changing the attachment",
-          tooLarge: "Too large to compare line by line. Each version is shown in full.",
+          checkAgainLabel:
+            "Check the file again without changing the attachment",
+          tooLarge:
+            "Too large to compare line by line. Each version is shown in full.",
           lineEndings: "Only line endings changed. Compare the exact versions.",
           statsLabel: "{{added}} lines added, {{removed}} lines removed",
           refreshHint:
@@ -566,12 +590,14 @@ export const workspaceChromeResources = {
         },
         progress: {
           needsInput: "Needs your input",
-          needsInputHint: "Review the question or permission request in this chat.",
+          needsInputHint:
+            "Review the question or permission request in this chat.",
           starting: "Starting your request",
           working: "Working on your request",
           stopping: "Stopping this request",
           failed: "Request failed",
-          failedHint: "Check the error in this chat, then choose how to continue.",
+          failedHint:
+            "Check the error in this chat, then choose how to continue.",
         },
       },
       placeholders: {
@@ -632,7 +658,8 @@ export const workspaceChromeResources = {
           changed_other: "{{count}} changed files",
           states: {
             loading: "Loading Git status?",
-            limited: "Some Git changes are unavailable. Refresh or view Changes.",
+            limited:
+              "Some Git changes are unavailable. Refresh or view Changes.",
             unsupported: "Git status is unavailable on this computer",
             offline: "Git status is unavailable while this computer is offline",
             stale: "Showing last known Git status. Refresh when connected.",
@@ -690,18 +717,21 @@ export const workspaceChromeResources = {
           search: "Search loaded branches",
           empty: "No loaded branches match.",
           loading: "Loading comparison branches…",
-          failed: "Comparison branches are unavailable. Retry or use the workspace base.",
+          failed:
+            "Comparison branches are unavailable. Retry or use the workspace base.",
           unsupported:
             "Choosing a comparison base requires updated Git reference support on this computer.",
           offline: "Reconnect to choose a comparison base.",
-          denied: "Comparison branches are unavailable for this workspace access.",
+          denied:
+            "Comparison branches are unavailable for this workspace access.",
           loadMore: "Load more branches",
           retry: "Retry",
           reset: "Use workspace base",
           local: "Local branch",
           remote: "Remote branch",
           storage: "This choice could not be remembered on this device.",
-          coverage: "Search covers loaded branches. Load more to include additional branches.",
+          coverage:
+            "Search covers loaded branches. Load more to include additional branches.",
           unavailable:
             "The saved comparison base is unavailable on this computer. Use the workspace base or choose another branch.",
         },
@@ -737,7 +767,8 @@ export const workspaceChromeResources = {
         selectChangedFile: "Select a changed file",
         cleanWorktreeHint:
           "There are no uncommitted changes in this worktree. Choose what to do next.",
-        reviewFilesHint: "Select a file on the left to review its working and staged changes.",
+        reviewFilesHint:
+          "Select a file on the left to review its working and staged changes.",
         reviewBranch: "Review this branch",
         viewRepositoryFiles: "View the files in your repository",
         openRepositoryOnGitHub: "Open the repository page on GitHub",
@@ -745,7 +776,8 @@ export const workspaceChromeResources = {
         label: "GitHub",
         subtitle: "Changes, history, branches, worktrees and pull requests",
         section: "GitHub view",
-        notGit: "GitHub controls need a Git repository. Files remain available in Explorer.",
+        notGit:
+          "GitHub controls need a Git repository. Files remain available in Explorer.",
         history: "History",
         branches: "Branches",
         worktrees: "Worktrees",
@@ -761,7 +793,8 @@ export const workspaceChromeResources = {
         currentBranch: "Current branch",
         upToDate: "Up to date with {{upstream}}",
         selectCommit: "Select a commit",
-        selectCommitHint: "Choose a commit from the history to review its changes.",
+        selectCommitHint:
+          "Choose a commit from the history to review its changes.",
         loading: "Loading repository…",
         retry: "Retry",
         refresh: "Refresh",
@@ -806,7 +839,8 @@ export const workspaceChromeResources = {
         remote: "Remote",
         branchSync: "{{ahead}} ahead · {{behind}} behind remote",
         noCommits: "No commits match this view.",
-        historyLimit: "Commits ahead of base and the 10 most recent base commits.",
+        historyLimit:
+          "Commits ahead of base and the 10 most recent base commits.",
         historyUnsupported: "Update the computer to view commit history.",
         historyError: "Could not load commit history.",
         switchBranch: "Switch branch",
@@ -829,17 +863,20 @@ export const workspaceChromeResources = {
         archivesArchiveUnavailable:
           "Archiving is unavailable until a present, managed, unlocked linked worktree is reviewed.",
         worktreesTitle: "Amble worktrees",
-        worktreesScope: "Workspaces for this project registered in Amble on this computer.",
+        worktreesScope:
+          "Workspaces for this project registered in Amble on this computer.",
         worktree: "Worktree",
         localCheckout: "Local workspace",
         newWorkspace: "New",
         open: "Open",
         dependencyAlerts: "Dependency alerts",
         plugin: {
-          "not-installed": "The GitHub panel is a plugin and is not installed on this computer.",
+          "not-installed":
+            "The GitHub panel is a plugin and is not installed on this computer.",
           disabled: "The GitHub panel plugin is installed but disabled.",
           failed: "The GitHub panel plugin failed to start.",
-          unknown: "Amble cannot confirm that the GitHub panel plugin is installed.",
+          unknown:
+            "Amble cannot confirm that the GitHub panel plugin is installed.",
         },
       },
       pullRequest: {
@@ -870,8 +907,10 @@ export const workspaceChromeResources = {
           "Review progress is unavailable while this comparison is loading, incomplete or failed.",
         staleHint:
           "The reviewed version changed. This suggestion is kept in your drafts and excluded from feedback.",
-        rangeHint: "Choose up to 200 consecutive visible lines on the new side.",
-        artifactHint: "Saving adds a review suggestion. It does not change files.",
+        rangeHint:
+          "Choose up to 200 consecutive visible lines on the new side.",
+        artifactHint:
+          "Saving adds a review suggestion. It does not change files.",
         mark: "Mark reviewed",
         reviewed: "Reviewed",
         empty: "No reviewable files",
@@ -885,16 +924,20 @@ export const workspaceChromeResources = {
       general: {
         accountListSync: {
           label: "Sync chat and workspace lists",
-          description: "Syncs your chats, pins and sidebar layout across devices.",
-          offEffect: "Turning off sync keeps current lists here. Other devices are unaffected.",
+          description:
+            "Syncs your chats, pins and sidebar layout across devices.",
+          offEffect:
+            "Turning off sync keeps current lists here. Other devices are unaffected.",
           "signed-out":
             "Sign in to sync pins and list order. Chat tabs sync through connected hosts.",
           disabled: "Off on this device. Your other devices are not affected.",
           syncing: "Syncing?",
           synced: "Up to date",
-          unavailable: "Can't sync right now. Changes stay on this device; keep working locally.",
+          unavailable:
+            "Can't sync right now. Changes stay on this device; keep working locally.",
           capacity: "Sync storage is full. New changes stay on this device.",
-          storageFull: "List storage is full on this device. Changes are unsaved; keep Amble open.",
+          storageFull:
+            "List storage is full on this device. Changes are unsaved; keep Amble open.",
           storageFailed:
             "Couldn't save chat/workspace list changes on this device. Keep Amble open to retain them.",
         },
@@ -940,7 +983,8 @@ export const workspaceChromeResources = {
       tool: "Tool",
       selectTool: "Select a tool",
       noTools: "No workspace tools available",
-      requiresNewer: "Workspace tools require a newer Amble host and the appropriate access.",
+      requiresNewer:
+        "Workspace tools require a newer Amble host and the appropriate access.",
       names: {
         tasks: "Tasks",
         board: "Workspace board",
@@ -971,11 +1015,13 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Orchestrate",
-        description: "Split work: here, across computers, or with a remote model.",
+        description:
+          "Split work: here, across computers, or with a remote model.",
       },
       manager: {
         label: "Manager",
-        description: "Propose scoped work, coordinate specialists, and review results.",
+        description:
+          "Propose scoped work, coordinate specialists, and review results.",
       },
       title: "Task mode",
       accessibility: "Task mode: {{mode}}",
@@ -1023,18 +1069,22 @@ export const workspaceChromeResources = {
           latest: "Último",
         },
         comparison: {
-          checkAgainLabel: "Comprobar el archivo de nuevo sin cambiar el adjunto",
+          checkAgainLabel:
+            "Comprobar el archivo de nuevo sin cambiar el adjunto",
           tooLarge:
             "Demasiado grande para comparar línea por línea. Se muestra cada versión completa.",
-          lineEndings: "Solo cambiaron los finales de línea. Compara las versiones exactas.",
-          statsLabel: "{{added}} líneas añadidas, {{removed}} líneas eliminadas",
+          lineEndings:
+            "Solo cambiaron los finales de línea. Compara las versiones exactas.",
+          statsLabel:
+            "{{added}} líneas añadidas, {{removed}} líneas eliminadas",
           refreshHint:
             "Vuelve a leer el archivo y reemplaza el texto capturado. Tu mensaje y el archivo no cambian.",
         },
       },
       guided: {
         title: "¿Qué quieres cambiar?",
-        screenshotHint: "Añade una captura de pantalla para mostrar a qué te refieres.",
+        screenshotHint:
+          "Añade una captura de pantalla para mostrar a qué te refieres.",
         starters: {
           feature: "Añadir una función",
           look: "Cambiar el aspecto",
@@ -1052,11 +1102,13 @@ export const workspaceChromeResources = {
           more: "Más opciones de tarea",
           title: "Ayuda con esta tarea",
           agentHint: "Hacer cambios en esta app.",
-          askHint: "Pedir una explicación; se siguen aplicando los permisos actuales.",
+          askHint:
+            "Pedir una explicación; se siguen aplicando los permisos actuales.",
         },
         progress: {
           needsInput: "Se necesita tu respuesta",
-          needsInputHint: "Revisa la pregunta o la solicitud de permiso en este chat.",
+          needsInputHint:
+            "Revisa la pregunta o la solicitud de permiso en este chat.",
           starting: "Iniciando tu solicitud",
           working: "Trabajando en tu solicitud",
           stopping: "Deteniendo esta solicitud",
@@ -1092,7 +1144,8 @@ export const workspaceChromeResources = {
         removeGithub: "Quitar {{kind}} {{number}}",
         element: "Elemento",
         openBrowserElement: "Abrir archivo adjunto de elemento del navegador",
-        removeBrowserElement: "Eliminar el archivo adjunto del elemento del navegador",
+        removeBrowserElement:
+          "Eliminar el archivo adjunto del elemento del navegador",
         openReview: "Abrir archivo adjunto de reseña",
         removeReview: "Eliminar archivo adjunto de reseña",
       },
@@ -1122,12 +1175,16 @@ export const workspaceChromeResources = {
           changed_other: "{{count}} archivos modificados",
           states: {
             loading: "Cargando estado de Git…",
-            limited: "Algunos cambios de Git no están disponibles. Actualiza o consulta Cambios.",
-            unsupported: "El estado de Git no está disponible en esta computadora",
+            limited:
+              "Algunos cambios de Git no están disponibles. Actualiza o consulta Cambios.",
+            unsupported:
+              "El estado de Git no está disponible en esta computadora",
             offline:
               "El estado de Git no está disponible mientras esta computadora está sin conexión",
-            stale: "Se muestra el último estado de Git conocido. Actualiza cuando te conectes.",
-            unavailable: "El estado de Git no está disponible. Actualiza para reintentar.",
+            stale:
+              "Se muestra el último estado de Git conocido. Actualiza cuando te conectes.",
+            unavailable:
+              "El estado de Git no está disponible. Actualiza para reintentar.",
             "not-git": "No es un repositorio de Git",
           },
         },
@@ -1194,7 +1251,8 @@ export const workspaceChromeResources = {
           local: "Rama local",
           remote: "Rama remota",
           storage: "No se pudo recordar esta elección en este dispositivo.",
-          coverage: "La búsqueda abarca las ramas cargadas. Carga más para incluir otras ramas.",
+          coverage:
+            "La búsqueda abarca las ramas cargadas. Carga más para incluir otras ramas.",
           unavailable:
             "La base de comparación guardada no está disponible en esta computadora. Usa la base del espacio de trabajo o elige otra rama.",
         },
@@ -1256,7 +1314,8 @@ export const workspaceChromeResources = {
         currentBranch: "Rama actual",
         upToDate: "Al día con {{upstream}}",
         selectCommit: "Selecciona un commit",
-        selectCommitHint: "Elige un commit del historial para revisar sus cambios.",
+        selectCommitHint:
+          "Elige un commit del historial para revisar sus cambios.",
         loading: "Cargando repositorio…",
         retry: "Reintentar",
         refresh: "Actualizar",
@@ -1267,7 +1326,8 @@ export const workspaceChromeResources = {
           back: "Volver al repositorio",
           allTopics: "Todos los temas",
           search: "Buscar en la ayuda de Git",
-          noResults: "Ningún tema coincide. Prueba con un comando de Git o una frase más corta.",
+          noResults:
+            "Ningún tema coincide. Prueba con un comando de Git o una frase más corta.",
           language:
             "Las guías de Git están por ahora en inglés. Los ejemplos explican comandos de terminal; no los ejecutan.",
           inAmble: "En Amble",
@@ -1282,10 +1342,12 @@ export const workspaceChromeResources = {
         },
         offline:
           "Computadora desconectada. Se muestran los últimos datos conocidos del repositorio.",
-        statusError: "No se pudo cargar el estado del repositorio. Usa Actualizar para reintentar.",
+        statusError:
+          "No se pudo cargar el estado del repositorio. Usa Actualizar para reintentar.",
         detachedHead: "HEAD desacoplado",
         uncommitted: "Cambios sin confirmar",
-        syncStatus: "{{ahead}} por delante · {{behind}} por detrás de {{upstream}}",
+        syncStatus:
+          "{{ahead}} por delante · {{behind}} por detrás de {{upstream}}",
         current: "Actual",
         historyTitle: "Historial de commits",
         searchHistory: "Buscar commits por mensaje, autor o SHA",
@@ -1302,8 +1364,10 @@ export const workspaceChromeResources = {
         remote: "Remota",
         branchSync: "{{ahead}} por delante · {{behind}} por detrás del remoto",
         noCommits: "Ningún commit coincide con esta vista.",
-        historyLimit: "Commits por delante de la base y los 10 commits más recientes de la base.",
-        historyUnsupported: "Actualiza la computadora para ver el historial de commits.",
+        historyLimit:
+          "Commits por delante de la base y los 10 commits más recientes de la base.",
+        historyUnsupported:
+          "Actualiza la computadora para ver el historial de commits.",
         historyError: "No se pudo cargar el historial de commits.",
         switchBranch: "Cambiar de rama",
         searchBranches: "Buscar ramas locales y remotas",
@@ -1335,7 +1399,8 @@ export const workspaceChromeResources = {
         plugin: {
           "not-installed":
             "El panel de GitHub es un complemento y no está instalado en este equipo.",
-          disabled: "El complemento del panel de GitHub está instalado pero desactivado.",
+          disabled:
+            "El complemento del panel de GitHub está instalado pero desactivado.",
           failed: "No se pudo iniciar el complemento del panel de GitHub.",
           unknown:
             "Amble no puede confirmar que el complemento del panel de GitHub esté instalado.",
@@ -1363,39 +1428,46 @@ export const workspaceChromeResources = {
         current: "Revisión actual",
         stale: "Sugerencia desactualizada",
         unavailable: "Revisión no disponible",
-        unavailableHint: "Vuelve a conectarte a un host que proporcione revisiones.",
+        unavailableHint:
+          "Vuelve a conectarte a un host que proporcione revisiones.",
         filteredHint:
           "Muestra los cambios de espacios en blanco para marcar archivos como revisados.",
         partialHint:
           "El progreso de la revisión no está disponible mientras esta comparación se carga, está incompleta o falló.",
         staleHint:
           "La versión revisada cambió. Esta sugerencia se conserva en tus borradores y se excluye de los comentarios.",
-        rangeHint: "Elige hasta 200 líneas visibles consecutivas en el lado nuevo.",
-        artifactHint: "Al guardar se añade una sugerencia de revisión. No modifica archivos.",
+        rangeHint:
+          "Elige hasta 200 líneas visibles consecutivas en el lado nuevo.",
+        artifactHint:
+          "Al guardar se añade una sugerencia de revisión. No modifica archivos.",
         mark: "Marcar como revisado",
         reviewed: "Revisado",
         empty: "No hay archivos para revisar",
         staleCount: "{{count}} sugerencias necesitan revisión",
         tooLong: "El código de reemplazo es demasiado largo.",
         invalidRange: "Elige un rango de líneas visibles válido.",
-        progressHint: "Las marcas de revisión solo se aplican a esta revisión de la comparación.",
+        progressHint:
+          "Las marcas de revisión solo se aplican a esta revisión de la comparación.",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "Sincronizar listas de chats y espacios de trabajo",
-          description: "Sincroniza tus chats, fijados y barra lateral entre dispositivos.",
+          description:
+            "Sincroniza tus chats, fijados y barra lateral entre dispositivos.",
           offEffect:
             "Al desactivar la sincronización, las listas actuales se conservan aquí. Los demás dispositivos no se ven afectados.",
           "signed-out":
             "Inicia sesión para sincronizar los elementos fijados y el orden de las listas. Las pestañas de chat se sincronizan a través de los hosts conectados.",
-          disabled: "Desactivado en este dispositivo. Tus otros dispositivos no se ven afectados.",
+          disabled:
+            "Desactivado en este dispositivo. Tus otros dispositivos no se ven afectados.",
           syncing: "Sincronizando…",
           synced: "Al día",
           unavailable:
             "No se puede sincronizar ahora. Los cambios se quedan en este dispositivo; sigue trabajando en local.",
-          capacity: "Almacenamiento de sincronización lleno. Lo nuevo se queda aquí.",
+          capacity:
+            "Almacenamiento de sincronización lleno. Lo nuevo se queda aquí.",
           storageFull:
             "El almacenamiento de listas está lleno en este dispositivo. Los cambios no se han guardado; mantén Amble abierto.",
           storageFailed:
@@ -1428,7 +1500,8 @@ export const workspaceChromeResources = {
       computer: "Computadora",
       projectComputerLabel: "Proyecto {{project}}, computadora {{computer}}",
       unknownProject: "Proyecto desconocido",
-      projectComputerHint: "Mostrar los nombres completos del proyecto y la computadora",
+      projectComputerHint:
+        "Mostrar los nombres completos del proyecto y la computadora",
       agentRunning: "Agente en ejecución",
     },
     nav: {
@@ -1475,11 +1548,13 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Orquestar",
-        description: "Reparte el trabajo: aquí, entre equipos o con un modelo remoto.",
+        description:
+          "Reparte el trabajo: aquí, entre equipos o con un modelo remoto.",
       },
       manager: {
         label: "Gestor",
-        description: "Propón trabajo acotado, coordina especialistas y revisa resultados.",
+        description:
+          "Propón trabajo acotado, coordina especialistas y revisa resultados.",
       },
       title: "Modo de tarea",
       accessibility: "Modo de tarea: {{mode}}",
@@ -1527,18 +1602,22 @@ export const workspaceChromeResources = {
           latest: "Dernière version",
         },
         comparison: {
-          checkAgainLabel: "Vérifier à nouveau le fichier sans modifier la pièce jointe",
+          checkAgainLabel:
+            "Vérifier à nouveau le fichier sans modifier la pièce jointe",
           tooLarge:
             "Trop volumineux pour une comparaison ligne par ligne. Chaque version est affichée en entier.",
-          lineEndings: "Seules les fins de ligne ont changé. Comparez les versions exactes.",
-          statsLabel: "{{added}} lignes ajoutées, {{removed}} lignes supprimées",
+          lineEndings:
+            "Seules les fins de ligne ont changé. Comparez les versions exactes.",
+          statsLabel:
+            "{{added}} lignes ajoutées, {{removed}} lignes supprimées",
           refreshHint:
             "Relit le fichier et remplace le texte capturé. Votre message et le fichier restent inchangés.",
         },
       },
       guided: {
         title: "Que souhaitez-vous modifier ?",
-        screenshotHint: "Ajoutez une capture d'écran pour illustrer votre demande.",
+        screenshotHint:
+          "Ajoutez une capture d'écran pour illustrer votre demande.",
         starters: {
           feature: "Ajouter une fonctionnalité",
           look: "Changer l'apparence",
@@ -1556,20 +1635,24 @@ export const workspaceChromeResources = {
           more: "Plus d'options de tâche",
           title: "Aide pour cette tâche",
           agentHint: "Apporter des modifications à cette app.",
-          askHint: "Demander une explication ; les autorisations actuelles s'appliquent toujours.",
+          askHint:
+            "Demander une explication ; les autorisations actuelles s'appliquent toujours.",
         },
         progress: {
           needsInput: "Votre réponse est requise",
-          needsInputHint: "Consultez la question ou la demande d'autorisation dans ce chat.",
+          needsInputHint:
+            "Consultez la question ou la demande d'autorisation dans ce chat.",
           starting: "Démarrage de votre demande",
           working: "Traitement de votre demande",
           stopping: "Arrêt de cette demande",
           failed: "Échec de la demande",
-          failedHint: "Consultez l'erreur dans ce chat, puis choisissez comment continuer.",
+          failedHint:
+            "Consultez l'erreur dans ce chat, puis choisissez comment continuer.",
         },
       },
       placeholders: {
-        desktop: "Écrivez à l'agent, mentionnez des @files ou utilisez /commands et /skills",
+        desktop:
+          "Écrivez à l'agent, mentionnez des @files ou utilisez /commands et /skills",
         mobile: "Message, @files, /commands",
         fallback: "Message...",
         terminal: "Invite",
@@ -1629,9 +1712,12 @@ export const workspaceChromeResources = {
             limited:
               "Certaines modifications Git sont indisponibles. Actualisez ou consultez les modifications.",
             unsupported: "Le statut Git est indisponible sur cet ordinateur",
-            offline: "Le statut Git est indisponible tant que cet ordinateur est hors ligne",
-            stale: "Affichage du dernier statut Git connu. Actualisez une fois connecté.",
-            unavailable: "Le statut Git est indisponible. Actualisez pour réessayer.",
+            offline:
+              "Le statut Git est indisponible tant que cet ordinateur est hors ligne",
+            stale:
+              "Affichage du dernier statut Git connu. Actualisez une fois connecté.",
+            unavailable:
+              "Le statut Git est indisponible. Actualisez pour réessayer.",
             "not-git": "Ce n'est pas un dépôt Git",
           },
         },
@@ -1742,7 +1828,8 @@ export const workspaceChromeResources = {
         openRepositoryOnGitHub: "Ouvrir la page du dépôt sur GitHub",
         viewOnGitHub: "Afficher sur GitHub",
         label: "GitHub",
-        subtitle: "Modifications, historique, branches, worktrees et pull requests",
+        subtitle:
+          "Modifications, historique, branches, worktrees et pull requests",
         section: "Vue GitHub",
         notGit:
           "Les commandes GitHub nécessitent un dépôt Git. Les fichiers restent disponibles dans l'Explorateur.",
@@ -1761,7 +1848,8 @@ export const workspaceChromeResources = {
         currentBranch: "Branche actuelle",
         upToDate: "À jour avec {{upstream}}",
         selectCommit: "Sélectionnez un commit",
-        selectCommitHint: "Choisissez un commit dans l'historique pour examiner ses modifications.",
+        selectCommitHint:
+          "Choisissez un commit dans l'historique pour examiner ses modifications.",
         loading: "Chargement du dépôt…",
         retry: "Réessayer",
         refresh: "Actualiser",
@@ -1786,12 +1874,14 @@ export const workspaceChromeResources = {
           related: "Sujets associés",
           loading: "Chargement de l'aide Git…",
         },
-        offline: "Ordinateur déconnecté. Affichage des dernières données connues du dépôt.",
+        offline:
+          "Ordinateur déconnecté. Affichage des dernières données connues du dépôt.",
         statusError:
           "Impossible de charger le statut du dépôt. Utilisez Actualiser pour réessayer.",
         detachedHead: "HEAD détaché",
         uncommitted: "Modifications non validées",
-        syncStatus: "{{ahead}} en avance · {{behind}} en retard sur {{upstream}}",
+        syncStatus:
+          "{{ahead}} en avance · {{behind}} en retard sur {{upstream}}",
         current: "Actuelle",
         historyTitle: "Historique des commits",
         searchHistory: "Rechercher des commits par message, auteur ou SHA",
@@ -1808,15 +1898,18 @@ export const workspaceChromeResources = {
         remote: "Distant",
         branchSync: "{{ahead}} en avance · {{behind}} en retard sur le distant",
         noCommits: "Aucun commit ne correspond à cette vue.",
-        historyLimit: "Commits en avance sur la base et les 10 commits de base les plus récents.",
-        historyUnsupported: "Mettez à jour l'ordinateur pour afficher l'historique des commits.",
+        historyLimit:
+          "Commits en avance sur la base et les 10 commits de base les plus récents.",
+        historyUnsupported:
+          "Mettez à jour l'ordinateur pour afficher l'historique des commits.",
         historyError: "Impossible de charger l'historique des commits.",
         switchBranch: "Changer de branche",
         searchBranches: "Rechercher des branches locales et distantes",
         searchBranchesShort: "Rechercher des branches",
         noBranches: "Aucune branche correspondante.",
         branchesError: "Impossible de charger les branches.",
-        branchLimit: "200 résultats maximum. Lancez une recherche pour trouver une autre branche.",
+        branchLimit:
+          "200 résultats maximum. Lancez une recherche pour trouver une autre branche.",
         archivesShow: "Espaces archivés",
         archivesBack: "Espaces actifs",
         archivesRecovery:
@@ -1843,7 +1936,8 @@ export const workspaceChromeResources = {
             "Le panneau GitHub est un plugin qui n’est pas installé sur cet ordinateur.",
           disabled: "Le plugin du panneau GitHub est installé mais désactivé.",
           failed: "Le plugin du panneau GitHub n’a pas pu démarrer.",
-          unknown: "Amble ne peut pas confirmer que le plugin du panneau GitHub est installé.",
+          unknown:
+            "Amble ne peut pas confirmer que le plugin du panneau GitHub est installé.",
         },
       },
       pullRequest: {
@@ -1868,14 +1962,16 @@ export const workspaceChromeResources = {
         current: "Révision actuelle",
         stale: "Suggestion obsolète",
         unavailable: "Révision indisponible",
-        unavailableHint: "Reconnectez-vous à un hôte qui fournit les révisions de revue.",
+        unavailableHint:
+          "Reconnectez-vous à un hôte qui fournit les révisions de revue.",
         filteredHint:
           "Affichez les modifications d'espaces pour marquer les fichiers comme examinés.",
         partialHint:
           "La progression de la revue est indisponible tant que cette comparaison est en cours de chargement, incomplète ou en échec.",
         staleHint:
           "La version examinée a changé. Cette suggestion est conservée dans vos brouillons et exclue des retours.",
-        rangeHint: "Choisissez jusqu'à 200 lignes visibles consécutives du côté nouveau.",
+        rangeHint:
+          "Choisissez jusqu'à 200 lignes visibles consécutives du côté nouveau.",
         artifactHint:
           "L'enregistrement ajoute une suggestion de revue. Aucun fichier n'est modifié.",
         mark: "Marquer comme examiné",
@@ -1884,19 +1980,22 @@ export const workspaceChromeResources = {
         staleCount: "{{count}} suggestions à examiner",
         tooLong: "Le code de remplacement est trop long.",
         invalidRange: "Choisissez une plage de lignes visibles valide.",
-        progressHint: "Les marques de revue ne s'appliquent qu'à cette révision de la comparaison.",
+        progressHint:
+          "Les marques de revue ne s'appliquent qu'à cette révision de la comparaison.",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "Synchroniser les listes de chats et d'espaces de travail",
-          description: "Synchronise vos chats, épingles et barre latérale entre appareils.",
+          description:
+            "Synchronise vos chats, épingles et barre latérale entre appareils.",
           offEffect:
             "La désactivation de la synchronisation conserve les listes actuelles ici. Les autres appareils ne sont pas affectés.",
           "signed-out":
             "Connectez-vous pour synchroniser les éléments épinglés et l'ordre des listes. Les onglets de chat se synchronisent via les hôtes connectés.",
-          disabled: "Désactivée sur cet appareil. Vos autres appareils ne sont pas affectés.",
+          disabled:
+            "Désactivée sur cet appareil. Vos autres appareils ne sont pas affectés.",
           syncing: "Synchronisation…",
           synced: "À jour",
           unavailable:
@@ -1934,7 +2033,8 @@ export const workspaceChromeResources = {
       computer: "Ordinateur",
       projectComputerLabel: "Projet {{project}}, ordinateur {{computer}}",
       unknownProject: "Projet inconnu",
-      projectComputerHint: "Afficher les noms complets du projet et de l'ordinateur",
+      projectComputerHint:
+        "Afficher les noms complets du projet et de l'ordinateur",
       agentRunning: "Agent en cours d'exécution",
     },
     nav: {
@@ -1981,7 +2081,8 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Orchestration",
-        description: "Répartis le travail : ici, entre ordinateurs ou avec un modèle distant.",
+        description:
+          "Répartis le travail : ici, entre ordinateurs ou avec un modèle distant.",
       },
       manager: {
         label: "Gestionnaire",
@@ -2004,7 +2105,8 @@ export const workspaceChromeResources = {
         refresh: "最新版を添付",
         captured: "キャプチャ済みの添付ファイル",
         latest: "最後に確認したファイル",
-        disabled: "コンピューターに接続し、現在の送信が完了するとファイルを確認できます。",
+        disabled:
+          "コンピューターに接続し、現在の送信が完了するとファイルを確認できます。",
         badge: {
           reference: "パスのみ",
           captured: "{{time}}にテキストをキャプチャ",
@@ -2017,7 +2119,8 @@ export const workspaceChromeResources = {
           unavailable: "ファイルを読み取れません",
         },
         hint: {
-          keepsCapture: "{{time}}にキャプチャしたテキストが添付されたままになります。",
+          keepsCapture:
+            "{{time}}にキャプチャしたテキストが添付されたままになります。",
           pathOnly: "ファイルのパスのみが送信されます。",
           changed:
             "最新版を添付するまで、メッセージには{{time}}にキャプチャしたテキストが送信されます。",
@@ -2025,7 +2128,8 @@ export const workspaceChromeResources = {
             "別のコンピューターまたはワークスペースでキャプチャされています。削除して、このワークスペースからファイルを添付してください。",
           unsupported:
             "このワークスペースでは、256 KiBまでのUTF-8テキストファイルをキャプチャできます。",
-          unavailable: "接続状況と、このプロジェクトへのアクセス権を確認してください。",
+          unavailable:
+            "接続状況と、このプロジェクトへのアクセス権を確認してください。",
         },
         view: {
           changes: "変更",
@@ -2034,8 +2138,10 @@ export const workspaceChromeResources = {
         },
         comparison: {
           checkAgainLabel: "添付ファイルを変更せずにファイルを再確認",
-          tooLarge: "サイズが大きすぎて行単位で比較できません。各バージョンを全文表示します。",
-          lineEndings: "改行コードのみが変更されています。正確なバージョンを比較してください。",
+          tooLarge:
+            "サイズが大きすぎて行単位で比較できません。各バージョンを全文表示します。",
+          lineEndings:
+            "改行コードのみが変更されています。正確なバージョンを比較してください。",
           statsLabel: "{{added}}行追加、{{removed}}行削除",
           refreshHint:
             "ファイルを再読み込みして、キャプチャしたテキストを置き換えます。メッセージとファイルはそのままです。",
@@ -2043,7 +2149,8 @@ export const workspaceChromeResources = {
       },
       guided: {
         title: "何を変更しますか?",
-        screenshotHint: "スクリーンショットを追加すると、イメージが伝わります。",
+        screenshotHint:
+          "スクリーンショットを追加すると、イメージが伝わります。",
         starters: {
           feature: "機能を追加",
           look: "見た目を変更",
@@ -2065,16 +2172,19 @@ export const workspaceChromeResources = {
         },
         progress: {
           needsInput: "入力が必要です",
-          needsInputHint: "このチャットの質問または権限リクエストを確認してください。",
+          needsInputHint:
+            "このチャットの質問または権限リクエストを確認してください。",
           starting: "リクエストを開始しています",
           working: "リクエストを処理しています",
           stopping: "このリクエストを停止しています",
           failed: "リクエストに失敗しました",
-          failedHint: "このチャットのエラーを確認して、続行方法を選択してください。",
+          failedHint:
+            "このチャットのエラーを確認して、続行方法を選択してください。",
         },
       },
       placeholders: {
-        desktop: "エージェントにメッセージを送信、@filesでファイルを指定、/commandsや/skillsを使用",
+        desktop:
+          "エージェントにメッセージを送信、@filesでファイルを指定、/commandsや/skillsを使用",
         mobile: "メッセージ、@files、/commands",
         fallback: "メッセージ...",
         terminal: "プロンプト",
@@ -2131,18 +2241,23 @@ export const workspaceChromeResources = {
           changed_other: "変更されたファイル{{count}}件",
           states: {
             loading: "Gitステータスを読み込み中…",
-            limited: "一部のGitの変更を表示できません。更新するか、変更を表示してください。",
+            limited:
+              "一部のGitの変更を表示できません。更新するか、変更を表示してください。",
             unsupported: "このコンピューターではGitステータスを利用できません",
-            offline: "このコンピューターがオフラインのため、Gitステータスを利用できません",
-            stale: "最後に確認したGitステータスを表示しています。接続後に更新してください。",
-            unavailable: "Gitステータスを利用できません。更新して再試行してください。",
+            offline:
+              "このコンピューターがオフラインのため、Gitステータスを利用できません",
+            stale:
+              "最後に確認したGitステータスを表示しています。接続後に更新してください。",
+            unavailable:
+              "Gitステータスを利用できません。更新して再試行してください。",
             "not-git": "Gitリポジトリではありません",
           },
         },
         import: {
           drop: "ファイルを{{directory}}にドロップ",
           progress: "{{name}}をインポート中...",
-          complete: "{{count}}件のファイルをインポートしました。失敗: {{failed}}件。",
+          complete:
+            "{{count}}件のファイルをインポートしました。失敗: {{failed}}件。",
           foldersUnsupported:
             "ファイルを個別にドロップしてください。フォルダーのインポートには対応していません (FILE_IMPORT_DIRECTORY_UNSUPPORTED)。",
           tooLarge:
@@ -2194,7 +2309,8 @@ export const workspaceChromeResources = {
           unsupported:
             "比較元を選択するには、このコンピューターでGit参照の最新サポートが必要です。",
           offline: "比較元を選択するには再接続してください。",
-          denied: "このワークスペースへのアクセス権では、比較用ブランチを利用できません。",
+          denied:
+            "このワークスペースへのアクセス権では、比較用ブランチを利用できません。",
           loadMore: "ブランチをさらに読み込む",
           retry: "再試行",
           reset: "ワークスペースのベースを使用",
@@ -2264,7 +2380,8 @@ export const workspaceChromeResources = {
         currentBranch: "現在のブランチ",
         upToDate: "{{upstream}}と同期済み",
         selectCommit: "コミットを選択",
-        selectCommitHint: "履歴からコミットを選択すると、その変更をレビューできます。",
+        selectCommitHint:
+          "履歴からコミットを選択すると、その変更をレビューできます。",
         loading: "リポジトリを読み込み中…",
         retry: "再試行",
         refresh: "更新",
@@ -2275,7 +2392,8 @@ export const workspaceChromeResources = {
           back: "リポジトリに戻る",
           allTopics: "すべてのトピック",
           search: "Gitヘルプを検索",
-          noResults: "一致するトピックはありません。Gitコマンドや、より短い語句をお試しください。",
+          noResults:
+            "一致するトピックはありません。Gitコマンドや、より短い語句をお試しください。",
           language:
             "Gitガイドは現在英語のみです。例はターミナルコマンドの説明であり、実行されるものではありません。",
           inAmble: "Ambleでの操作",
@@ -2290,7 +2408,8 @@ export const workspaceChromeResources = {
         },
         offline:
           "コンピューターの接続が切断されました。最後に取得したリポジトリのデータを表示しています。",
-        statusError: "リポジトリのステータスを読み込めませんでした。「更新」で再試行してください。",
+        statusError:
+          "リポジトリのステータスを読み込めませんでした。「更新」で再試行してください。",
         detachedHead: "デタッチされたHEAD",
         uncommitted: "コミットされていない変更",
         syncStatus: "{{upstream}}より{{ahead}}進み · {{behind}}遅れ",
@@ -2310,15 +2429,18 @@ export const workspaceChromeResources = {
         remote: "リモート",
         branchSync: "リモートより{{ahead}}進み · {{behind}}遅れ",
         noCommits: "このビューに一致するコミットはありません。",
-        historyLimit: "ベースより先行するコミットと、ベースの直近10件のコミット。",
-        historyUnsupported: "コミット履歴を表示するには、コンピューターを更新してください。",
+        historyLimit:
+          "ベースより先行するコミットと、ベースの直近10件のコミット。",
+        historyUnsupported:
+          "コミット履歴を表示するには、コンピューターを更新してください。",
         historyError: "コミット履歴を読み込めませんでした。",
         switchBranch: "ブランチを切り替え",
         searchBranches: "ローカルとリモートのブランチを検索",
         searchBranchesShort: "ブランチを検索",
         noBranches: "一致するブランチはありません。",
         branchesError: "ブランチを読み込めませんでした。",
-        branchLimit: "最大200件まで表示します。他のブランチは検索してください。",
+        branchLimit:
+          "最大200件まで表示します。他のブランチは検索してください。",
         archivesShow: "アーカイブ済みワークスペース",
         archivesBack: "有効なワークスペース",
         archivesRecovery:
@@ -2343,7 +2465,8 @@ export const workspaceChromeResources = {
         plugin: {
           "not-installed":
             "GitHub パネルはプラグインで、このコンピューターにはインストールされていません。",
-          disabled: "GitHub パネルのプラグインはインストールされていますが、無効です。",
+          disabled:
+            "GitHub パネルのプラグインはインストールされていますが、無効です。",
           failed: "GitHub パネルのプラグインを起動できませんでした。",
           unknown:
             "GitHub パネルのプラグインがインストールされているか、Amble では確認できません。",
@@ -2371,28 +2494,34 @@ export const workspaceChromeResources = {
         current: "現在のリビジョン",
         stale: "古くなった提案",
         unavailable: "リビジョンを利用できません",
-        unavailableHint: "レビュー用リビジョンを提供するホストに再接続してください。",
-        filteredHint: "空白の変更を表示すると、ファイルをレビュー済みにできます。",
+        unavailableHint:
+          "レビュー用リビジョンを提供するホストに再接続してください。",
+        filteredHint:
+          "空白の変更を表示すると、ファイルをレビュー済みにできます。",
         partialHint:
           "この比較の読み込み中、不完全な場合、または失敗した場合は、レビューの進捗を利用できません。",
         staleHint:
           "レビューしたバージョンが変更されました。この提案は下書きに保持され、フィードバックには含まれません。",
-        rangeHint: "新しい側で表示されている連続した行を最大200行まで選択してください。",
-        artifactHint: "保存するとレビューの提案が追加されます。ファイルは変更されません。",
+        rangeHint:
+          "新しい側で表示されている連続した行を最大200行まで選択してください。",
+        artifactHint:
+          "保存するとレビューの提案が追加されます。ファイルは変更されません。",
         mark: "レビュー済みにする",
         reviewed: "レビュー済み",
         empty: "レビュー可能なファイルなし",
         staleCount: "確認が必要な提案が{{count}}件あります",
         tooLong: "置き換え後のコードが長すぎます。",
         invalidRange: "表示されている有効な行範囲を選択してください。",
-        progressHint: "レビュー済みの印は、この比較リビジョンにのみ適用されます。",
+        progressHint:
+          "レビュー済みの印は、この比較リビジョンにのみ適用されます。",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "チャットとワークスペースの一覧を同期",
-          description: "チャット、ピン留め、サイドバーの配置をデバイス間で同期します。",
+          description:
+            "チャット、ピン留め、サイドバーの配置をデバイス間で同期します。",
           offEffect:
             "同期をオフにしても、現在の一覧はここに残ります。他のデバイスには影響しません。",
           "signed-out":
@@ -2402,7 +2531,8 @@ export const workspaceChromeResources = {
           synced: "最新の状態",
           unavailable:
             "現在同期できません。変更はこのデバイスに保持されます。ローカルで作業を続けてください。",
-          capacity: "同期ストレージがいっぱいです。新しい変更はこのデバイスに残ります。",
+          capacity:
+            "同期ストレージがいっぱいです。新しい変更はこのデバイスに残ります。",
           storageFull:
             "このデバイスの一覧用ストレージがいっぱいです。変更は保存されていません。Ambleを開いたままにしてください。",
           storageFailed:
@@ -2433,7 +2563,8 @@ export const workspaceChromeResources = {
       command: "コマンド",
       workspaceLocation: "ワークスペースの場所",
       computer: "コンピューター",
-      projectComputerLabel: "プロジェクト{{project}}、コンピューター{{computer}}",
+      projectComputerLabel:
+        "プロジェクト{{project}}、コンピューター{{computer}}",
       unknownProject: "不明なプロジェクト",
       projectComputerHint: "プロジェクト名とコンピューター名をすべて表示",
       agentRunning: "エージェント実行中",
@@ -2482,11 +2613,13 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "オーケストレーション",
-        description: "作業を分担します。ここで、複数のコンピューターで、またはリモートモデルで。",
+        description:
+          "作業を分担します。ここで、複数のコンピューターで、またはリモートモデルで。",
       },
       manager: {
         label: "マネージャー",
-        description: "範囲を絞った作業を提案し、専門エージェントを調整して結果をレビューします。",
+        description:
+          "範囲を絞った作業を提案し、専門エージェントを調整して結果をレビューします。",
       },
       title: "タスクモード",
       accessibility: "タスクモード: {{mode}}",
@@ -2504,7 +2637,8 @@ export const workspaceChromeResources = {
         refresh: "최신 버전 첨부",
         captured: "캡처된 첨부 파일",
         latest: "마지막으로 확인한 파일",
-        disabled: "컴퓨터에 연결하고 현재 전송이 끝나면 파일을 확인할 수 있어요.",
+        disabled:
+          "컴퓨터에 연결하고 현재 전송이 끝나면 파일을 확인할 수 있어요.",
         badge: {
           reference: "경로만",
           captured: "{{time}}에 텍스트 캡처됨",
@@ -2523,8 +2657,10 @@ export const workspaceChromeResources = {
             "최신 버전을 첨부하기 전까지는 {{time}}에 캡처한 텍스트가 메시지와 함께 전송돼요.",
           scopeChanged:
             "다른 컴퓨터 또는 워크스페이스에서 캡처되었어요. 삭제한 후 이 워크스페이스에서 파일을 첨부해 주세요.",
-          unsupported: "이 워크스페이스에서는 최대 256 KiB의 UTF-8 텍스트 파일을 캡처할 수 있어요.",
-          unavailable: "연결 상태와 이 프로젝트에 대한 액세스 권한을 확인해 주세요.",
+          unsupported:
+            "이 워크스페이스에서는 최대 256 KiB의 UTF-8 텍스트 파일을 캡처할 수 있어요.",
+          unavailable:
+            "연결 상태와 이 프로젝트에 대한 액세스 권한을 확인해 주세요.",
         },
         view: {
           changes: "변경 사항",
@@ -2533,10 +2669,13 @@ export const workspaceChromeResources = {
         },
         comparison: {
           checkAgainLabel: "첨부 파일은 그대로 두고 파일 다시 확인",
-          tooLarge: "너무 커서 줄 단위로 비교할 수 없어요. 각 버전을 전체 표시해요.",
-          lineEndings: "줄 끝 문자만 변경되었어요. 정확한 버전을 비교해 보세요.",
+          tooLarge:
+            "너무 커서 줄 단위로 비교할 수 없어요. 각 버전을 전체 표시해요.",
+          lineEndings:
+            "줄 끝 문자만 변경되었어요. 정확한 버전을 비교해 보세요.",
           statsLabel: "{{added}}줄 추가, {{removed}}줄 삭제",
-          refreshHint: "파일을 다시 읽어 캡처된 텍스트를 바꿔요. 메시지와 파일은 그대로 유지돼요.",
+          refreshHint:
+            "파일을 다시 읽어 캡처된 텍스트를 바꿔요. 메시지와 파일은 그대로 유지돼요.",
         },
       },
       guided: {
@@ -2568,11 +2707,13 @@ export const workspaceChromeResources = {
           working: "요청을 처리하는 중",
           stopping: "이 요청을 중지하는 중",
           failed: "요청 실패",
-          failedHint: "이 채팅에서 오류를 확인한 후 계속할 방법을 선택해 주세요.",
+          failedHint:
+            "이 채팅에서 오류를 확인한 후 계속할 방법을 선택해 주세요.",
         },
       },
       placeholders: {
-        desktop: "에이전트에게 메시지 보내기, @files로 파일 지정, /commands와 /skills 사용",
+        desktop:
+          "에이전트에게 메시지 보내기, @files로 파일 지정, /commands와 /skills 사용",
         mobile: "메시지, @files, /commands",
         fallback: "메시지...",
         terminal: "프롬프트",
@@ -2633,8 +2774,10 @@ export const workspaceChromeResources = {
               "일부 Git 변경 사항을 표시할 수 없어요. 새로고침하거나 변경 사항을 확인해 주세요.",
             unsupported: "이 컴퓨터에서는 Git 상태를 사용할 수 없어요",
             offline: "이 컴퓨터가 오프라인이라 Git 상태를 사용할 수 없어요",
-            stale: "마지막으로 확인한 Git 상태를 표시하고 있어요. 연결되면 새로고침해 주세요.",
-            unavailable: "Git 상태를 사용할 수 없어요. 새로고침하여 다시 시도해 주세요.",
+            stale:
+              "마지막으로 확인한 Git 상태를 표시하고 있어요. 연결되면 새로고침해 주세요.",
+            unavailable:
+              "Git 상태를 사용할 수 없어요. 새로고침하여 다시 시도해 주세요.",
             "not-git": "Git 저장소가 아님",
           },
         },
@@ -2690,16 +2833,19 @@ export const workspaceChromeResources = {
           loading: "비교할 브랜치 불러오는 중…",
           failed:
             "비교할 브랜치를 사용할 수 없어요. 다시 시도하거나 워크스페이스 기준을 사용해 주세요.",
-          unsupported: "비교 기준을 선택하려면 이 컴퓨터에서 업데이트된 Git 참조 지원이 필요해요.",
+          unsupported:
+            "비교 기준을 선택하려면 이 컴퓨터에서 업데이트된 Git 참조 지원이 필요해요.",
           offline: "비교 기준을 선택하려면 다시 연결해 주세요.",
-          denied: "이 워크스페이스 액세스 권한으로는 비교할 브랜치를 사용할 수 없어요.",
+          denied:
+            "이 워크스페이스 액세스 권한으로는 비교할 브랜치를 사용할 수 없어요.",
           loadMore: "브랜치 더 불러오기",
           retry: "다시 시도",
           reset: "워크스페이스 기준 사용",
           local: "로컬 브랜치",
           remote: "원격 브랜치",
           storage: "이 선택을 이 기기에 저장하지 못했어요.",
-          coverage: "불러온 브랜치만 검색해요. 더 불러오면 추가 브랜치도 검색에 포함돼요.",
+          coverage:
+            "불러온 브랜치만 검색해요. 더 불러오면 추가 브랜치도 검색에 포함돼요.",
           unavailable:
             "저장된 비교 기준을 이 컴퓨터에서 사용할 수 없어요. 워크스페이스 기준을 사용하거나 다른 브랜치를 선택해 주세요.",
         },
@@ -2761,7 +2907,8 @@ export const workspaceChromeResources = {
         currentBranch: "현재 브랜치",
         upToDate: "{{upstream}}와(과) 최신 상태",
         selectCommit: "커밋 선택",
-        selectCommitHint: "기록에서 커밋을 선택하면 변경 사항을 검토할 수 있어요.",
+        selectCommitHint:
+          "기록에서 커밋을 선택하면 변경 사항을 검토할 수 있어요.",
         loading: "저장소 불러오는 중…",
         retry: "다시 시도",
         refresh: "새로고침",
@@ -2772,7 +2919,8 @@ export const workspaceChromeResources = {
           back: "저장소로 돌아가기",
           allTopics: "모든 주제",
           search: "Git 도움말 검색",
-          noResults: "일치하는 주제가 없어요. Git 명령어나 더 짧은 표현으로 검색해 보세요.",
+          noResults:
+            "일치하는 주제가 없어요. Git 명령어나 더 짧은 표현으로 검색해 보세요.",
           language:
             "Git 가이드는 현재 영어로만 제공돼요. 예시는 터미널 명령어를 설명할 뿐 실행하지 않아요.",
           inAmble: "Amble에서",
@@ -2785,8 +2933,10 @@ export const workspaceChromeResources = {
           related: "관련 주제",
           loading: "Git 도움말 불러오는 중…",
         },
-        offline: "컴퓨터 연결이 끊겼어요. 마지막으로 확인한 저장소 데이터를 표시하고 있어요.",
-        statusError: "저장소 상태를 불러오지 못했어요. 새로고침하여 다시 시도해 주세요.",
+        offline:
+          "컴퓨터 연결이 끊겼어요. 마지막으로 확인한 저장소 데이터를 표시하고 있어요.",
+        statusError:
+          "저장소 상태를 불러오지 못했어요. 새로고침하여 다시 시도해 주세요.",
         detachedHead: "분리된 HEAD",
         uncommitted: "커밋되지 않은 변경 사항",
         syncStatus: "{{upstream}}보다 {{ahead}}개 앞섬 · {{behind}}개 뒤처짐",
@@ -2814,7 +2964,8 @@ export const workspaceChromeResources = {
         searchBranchesShort: "브랜치 검색",
         noBranches: "일치하는 브랜치가 없어요.",
         branchesError: "브랜치를 불러오지 못했어요.",
-        branchLimit: "최대 200개까지 표시해요. 다른 브랜치는 검색해서 찾아보세요.",
+        branchLimit:
+          "최대 200개까지 표시해요. 다른 브랜치는 검색해서 찾아보세요.",
         archivesShow: "보관된 워크스페이스",
         archivesBack: "활성 워크스페이스",
         archivesRecovery:
@@ -2829,17 +2980,21 @@ export const workspaceChromeResources = {
         archivesArchiveUnavailable:
           "보관하려면 존재하고 관리되며 잠금 해제된 연결 worktree를 검토해야 합니다.",
         worktreesTitle: "Amble 워크트리",
-        worktreesScope: "이 컴퓨터의 Amble에 등록된 이 프로젝트의 워크스페이스예요.",
+        worktreesScope:
+          "이 컴퓨터의 Amble에 등록된 이 프로젝트의 워크스페이스예요.",
         worktree: "워크트리",
         localCheckout: "로컬 워크스페이스",
         newWorkspace: "새로 만들기",
         open: "열기",
         dependencyAlerts: "종속성 알림",
         plugin: {
-          "not-installed": "GitHub 패널은 플러그인이며 이 컴퓨터에 설치되어 있지 않습니다.",
-          disabled: "GitHub 패널 플러그인이 설치되어 있지만 비활성화되어 있습니다.",
+          "not-installed":
+            "GitHub 패널은 플러그인이며 이 컴퓨터에 설치되어 있지 않습니다.",
+          disabled:
+            "GitHub 패널 플러그인이 설치되어 있지만 비활성화되어 있습니다.",
           failed: "GitHub 패널 플러그인을 시작하지 못했습니다.",
-          unknown: "GitHub 패널 플러그인이 설치되어 있는지 Amble에서 확인할 수 없습니다.",
+          unknown:
+            "GitHub 패널 플러그인이 설치되어 있는지 Amble에서 확인할 수 없습니다.",
         },
       },
       pullRequest: {
@@ -2864,11 +3019,14 @@ export const workspaceChromeResources = {
         current: "현재 리비전",
         stale: "오래된 제안",
         unavailable: "리비전을 사용할 수 없음",
-        unavailableHint: "검토용 리비전을 제공하는 호스트에 다시 연결해 주세요.",
-        filteredHint: "공백 변경 사항을 표시하면 파일을 검토 완료로 표시할 수 있어요.",
+        unavailableHint:
+          "검토용 리비전을 제공하는 호스트에 다시 연결해 주세요.",
+        filteredHint:
+          "공백 변경 사항을 표시하면 파일을 검토 완료로 표시할 수 있어요.",
         partialHint:
           "이 비교를 불러오는 중이거나 불완전하거나 실패한 경우에는 검토 진행 상황을 사용할 수 없어요.",
-        staleHint: "검토한 버전이 변경되었어요. 이 제안은 초안에 보관되며 피드백에서는 제외돼요.",
+        staleHint:
+          "검토한 버전이 변경되었어요. 이 제안은 초안에 보관되며 피드백에서는 제외돼요.",
         rangeHint: "새 쪽에서 보이는 연속된 줄을 최대 200줄까지 선택해 주세요.",
         artifactHint: "저장하면 검토 제안이 추가돼요. 파일은 변경되지 않아요.",
         mark: "검토 완료로 표시",
@@ -2894,7 +3052,8 @@ export const workspaceChromeResources = {
           synced: "최신 상태",
           unavailable:
             "지금은 동기화할 수 없어요. 변경 사항은 이 기기에 유지되니 로컬에서 계속 작업해 주세요.",
-          capacity: "동기화 저장 공간이 가득 찼어요. 새 변경 사항은 이 기기에 남아요.",
+          capacity:
+            "동기화 저장 공간이 가득 찼어요. 새 변경 사항은 이 기기에 남아요.",
           storageFull:
             "이 기기의 목록 저장 공간이 가득 찼어요. 변경 사항이 저장되지 않았으니 Amble를 열어 두세요.",
           storageFailed:
@@ -2974,11 +3133,13 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "오케스트레이션",
-        description: "작업을 나눕니다. 여기서, 여러 컴퓨터에서, 또는 원격 모델로.",
+        description:
+          "작업을 나눕니다. 여기서, 여러 컴퓨터에서, 또는 원격 모델로.",
       },
       manager: {
         label: "매니저",
-        description: "범위가 정해진 작업을 제안하고, 전문가를 조율하고, 결과를 검토합니다.",
+        description:
+          "범위가 정해진 작업을 제안하고, 전문가를 조율하고, 결과를 검토합니다.",
       },
       title: "작업 모드",
       accessibility: "작업 모드: {{mode}}",
@@ -3016,7 +3177,8 @@ export const workspaceChromeResources = {
             "A mensagem envia o texto capturado {{time}} até você anexar a versão mais recente.",
           scopeChanged:
             "Capturado em outro computador ou workspace. Remova-o e anexe o arquivo a partir deste workspace.",
-          unsupported: "A captura aceita arquivos de texto UTF-8 de até 256 KiB neste workspace.",
+          unsupported:
+            "A captura aceita arquivos de texto UTF-8 de até 256 KiB neste workspace.",
           unavailable: "Verifique a conexão e seu acesso a este projeto.",
         },
         view: {
@@ -3028,15 +3190,18 @@ export const workspaceChromeResources = {
           checkAgainLabel: "Verificar o arquivo novamente sem alterar o anexo",
           tooLarge:
             "Grande demais para comparar linha a linha. Cada versão é exibida por completo.",
-          lineEndings: "Somente as quebras de linha mudaram. Compare as versões exatas.",
-          statsLabel: "{{added}} linhas adicionadas, {{removed}} linhas removidas",
+          lineEndings:
+            "Somente as quebras de linha mudaram. Compare as versões exatas.",
+          statsLabel:
+            "{{added}} linhas adicionadas, {{removed}} linhas removidas",
           refreshHint:
             "Lê o arquivo novamente e substitui o texto capturado. Sua mensagem e o arquivo permanecem como estão.",
         },
       },
       guided: {
         title: "O que você gostaria de alterar?",
-        screenshotHint: "Adicione uma captura de tela para mostrar o que você quer dizer.",
+        screenshotHint:
+          "Adicione uma captura de tela para mostrar o que você quer dizer.",
         starters: {
           feature: "Adicionar um recurso",
           look: "Mudar o visual",
@@ -3054,11 +3219,13 @@ export const workspaceChromeResources = {
           more: "Mais opções de tarefa",
           title: "Ajuda com esta tarefa",
           agentHint: "Fazer alterações neste app.",
-          askHint: "Pedir uma explicação; as permissões atuais continuam valendo.",
+          askHint:
+            "Pedir uma explicação; as permissões atuais continuam valendo.",
         },
         progress: {
           needsInput: "Precisa da sua resposta",
-          needsInputHint: "Veja a pergunta ou o pedido de permissão neste chat.",
+          needsInputHint:
+            "Veja a pergunta ou o pedido de permissão neste chat.",
           starting: "Iniciando seu pedido",
           working: "Trabalhando no seu pedido",
           stopping: "Interrompendo este pedido",
@@ -3067,7 +3234,8 @@ export const workspaceChromeResources = {
         },
       },
       placeholders: {
-        desktop: "Envie uma mensagem ao agente, marque @files ou use /commands e /skills",
+        desktop:
+          "Envie uma mensagem ao agente, marque @files ou use /commands e /skills",
         mobile: "Mensagem, @files, /commands",
         fallback: "Mensagem...",
         terminal: "Prompt",
@@ -3127,9 +3295,12 @@ export const workspaceChromeResources = {
             limited:
               "Algumas alterações do Git não estão disponíveis. Atualize ou veja Alterações.",
             unsupported: "O status do Git não está disponível neste computador",
-            offline: "O status do Git não está disponível enquanto este computador está offline",
-            stale: "Exibindo o último status do Git conhecido. Atualize quando estiver conectado.",
-            unavailable: "O status do Git não está disponível. Atualize para tentar novamente.",
+            offline:
+              "O status do Git não está disponível enquanto este computador está offline",
+            stale:
+              "Exibindo o último status do Git conhecido. Atualize quando estiver conectado.",
+            unavailable:
+              "O status do Git não está disponível. Atualize para tentar novamente.",
             "not-git": "Não é um repositório Git",
           },
         },
@@ -3259,7 +3430,8 @@ export const workspaceChromeResources = {
         currentBranch: "Branch atual",
         upToDate: "Atualizado com {{upstream}}",
         selectCommit: "Selecione um commit",
-        selectCommitHint: "Escolha um commit do histórico para revisar suas alterações.",
+        selectCommitHint:
+          "Escolha um commit do histórico para revisar suas alterações.",
         loading: "Carregando repositório…",
         retry: "Tentar novamente",
         refresh: "Atualizar",
@@ -3270,7 +3442,8 @@ export const workspaceChromeResources = {
           back: "Voltar ao repositório",
           allTopics: "Todos os tópicos",
           search: "Pesquisar na ajuda do Git",
-          noResults: "Nenhum tópico corresponde. Tente um comando do Git ou uma frase mais curta.",
+          noResults:
+            "Nenhum tópico corresponde. Tente um comando do Git ou uma frase mais curta.",
           language:
             "Os guias do Git estão atualmente em inglês. Os exemplos explicam comandos de terminal; eles não os executam.",
           inAmble: "No Amble",
@@ -3283,7 +3456,8 @@ export const workspaceChromeResources = {
           related: "Tópicos relacionados",
           loading: "Carregando a ajuda do Git…",
         },
-        offline: "Computador desconectado. Exibindo os últimos dados conhecidos do repositório.",
+        offline:
+          "Computador desconectado. Exibindo os últimos dados conhecidos do repositório.",
         statusError:
           "Não foi possível carregar o status do repositório. Use Atualizar para tentar novamente.",
         detachedHead: "HEAD desanexado",
@@ -3305,15 +3479,18 @@ export const workspaceChromeResources = {
         remote: "Remota",
         branchSync: "{{ahead}} à frente · {{behind}} atrás do remoto",
         noCommits: "Nenhum commit corresponde a esta visão.",
-        historyLimit: "Commits à frente da base e os 10 commits mais recentes da base.",
-        historyUnsupported: "Atualize o computador para ver o histórico de commits.",
+        historyLimit:
+          "Commits à frente da base e os 10 commits mais recentes da base.",
+        historyUnsupported:
+          "Atualize o computador para ver o histórico de commits.",
         historyError: "Não foi possível carregar o histórico de commits.",
         switchBranch: "Trocar de branch",
         searchBranches: "Pesquisar branches locais e remotas",
         searchBranchesShort: "Pesquisar branches",
         noBranches: "Nenhuma branch correspondente.",
         branchesError: "Não foi possível carregar as branches.",
-        branchLimit: "Até 200 resultados. Pesquise para encontrar outra branch.",
+        branchLimit:
+          "Até 200 resultados. Pesquise para encontrar outra branch.",
         archivesShow: "Espaços arquivados",
         archivesBack: "Espaços ativos",
         archivesRecovery:
@@ -3328,15 +3505,18 @@ export const workspaceChromeResources = {
         archivesArchiveUnavailable:
           "O arquivamento exige revisar um worktree vinculado presente, gerenciado e desbloqueado.",
         worktreesTitle: "Worktrees do Amble",
-        worktreesScope: "Workspaces deste projeto registrados no Amble neste computador.",
+        worktreesScope:
+          "Workspaces deste projeto registrados no Amble neste computador.",
         worktree: "Worktree",
         localCheckout: "Workspace local",
         newWorkspace: "Novo",
         open: "Abrir",
         dependencyAlerts: "Alertas de dependências",
         plugin: {
-          "not-installed": "O painel do GitHub é um plugin e não está instalado neste computador.",
-          disabled: "O plugin do painel do GitHub está instalado, mas desativado.",
+          "not-installed":
+            "O painel do GitHub é um plugin e não está instalado neste computador.",
+          disabled:
+            "O plugin do painel do GitHub está instalado, mas desativado.",
           failed: "Não foi possível iniciar o plugin do painel do GitHub.",
           unknown:
             "O Amble não consegue confirmar que o plugin do painel do GitHub está instalado.",
@@ -3372,31 +3552,36 @@ export const workspaceChromeResources = {
         staleHint:
           "A versão revisada mudou. Esta sugestão fica nos seus rascunhos e é excluída do feedback.",
         rangeHint: "Escolha até 200 linhas visíveis consecutivas no lado novo.",
-        artifactHint: "Salvar adiciona uma sugestão de revisão. Não altera arquivos.",
+        artifactHint:
+          "Salvar adiciona uma sugestão de revisão. Não altera arquivos.",
         mark: "Marcar como revisado",
         reviewed: "Revisado",
         empty: "Nenhum arquivo para revisar",
         staleCount: "{{count}} sugestões precisam de revisão",
         tooLong: "O código de substituição é longo demais.",
         invalidRange: "Escolha um intervalo de linhas visíveis válido.",
-        progressHint: "As marcas de revisão se aplicam somente a esta revisão da comparação.",
+        progressHint:
+          "As marcas de revisão se aplicam somente a esta revisão da comparação.",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "Sincronizar listas de chats e workspaces",
-          description: "Sincroniza chats, itens fixados e a barra lateral entre dispositivos.",
+          description:
+            "Sincroniza chats, itens fixados e a barra lateral entre dispositivos.",
           offEffect:
             "Desativar a sincronização mantém as listas atuais aqui. Os outros dispositivos não são afetados.",
           "signed-out":
             "Entre para sincronizar itens fixados e a ordem das listas. As abas de chat são sincronizadas pelos hosts conectados.",
-          disabled: "Desativado neste dispositivo. Seus outros dispositivos não são afetados.",
+          disabled:
+            "Desativado neste dispositivo. Seus outros dispositivos não são afetados.",
           syncing: "Sincronizando…",
           synced: "Atualizado",
           unavailable:
             "Não é possível sincronizar agora. As alterações ficam neste dispositivo; continue trabalhando localmente.",
-          capacity: "Armazenamento de sincronização cheio. O que for novo fica aqui.",
+          capacity:
+            "Armazenamento de sincronização cheio. O que for novo fica aqui.",
           storageFull:
             "O armazenamento de listas está cheio neste dispositivo. As alterações não foram salvas; mantenha o Amble aberto.",
           storageFailed:
@@ -3429,7 +3614,8 @@ export const workspaceChromeResources = {
       computer: "Computador",
       projectComputerLabel: "Projeto {{project}}, computador {{computer}}",
       unknownProject: "Projeto desconhecido",
-      projectComputerHint: "Mostrar os nomes completos do projeto e do computador",
+      projectComputerHint:
+        "Mostrar os nomes completos do projeto e do computador",
       agentRunning: "Agente em execução",
     },
     nav: {
@@ -3476,11 +3662,13 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Orquestrar",
-        description: "Divida o trabalho: aqui, entre computadores ou com um modelo remoto.",
+        description:
+          "Divida o trabalho: aqui, entre computadores ou com um modelo remoto.",
       },
       manager: {
         label: "Gerente",
-        description: "Proponha trabalho delimitado, coordene especialistas e revise os resultados.",
+        description:
+          "Proponha trabalho delimitado, coordene especialistas e revise os resultados.",
       },
       title: "Modo de tarefa",
       accessibility: "Modo de tarefa: {{mode}}",
@@ -3512,7 +3700,8 @@ export const workspaceChromeResources = {
           unavailable: "Не удаётся прочитать файл",
         },
         hint: {
-          keepsCapture: "Текст, зафиксированный {{time}}, остаётся прикреплённым.",
+          keepsCapture:
+            "Текст, зафиксированный {{time}}, остаётся прикреплённым.",
           pathOnly: "Отправляется только путь к файлу.",
           changed:
             "Сообщение отправит текст, зафиксированный {{time}}, пока вы не прикрепите последнюю версию.",
@@ -3529,8 +3718,10 @@ export const workspaceChromeResources = {
         },
         comparison: {
           checkAgainLabel: "Проверить файл ещё раз, не меняя вложение",
-          tooLarge: "Слишком велик для построчного сравнения. Каждая версия показана целиком.",
-          lineEndings: "Изменились только окончания строк. Сравните версии точно.",
+          tooLarge:
+            "Слишком велик для построчного сравнения. Каждая версия показана целиком.",
+          lineEndings:
+            "Изменились только окончания строк. Сравните версии точно.",
           statsLabel: "Добавлено строк: {{added}}, удалено строк: {{removed}}",
           refreshHint:
             "Перечитывает файл и заменяет зафиксированный текст. Ваше сообщение и файл остаются без изменений.",
@@ -3538,7 +3729,8 @@ export const workspaceChromeResources = {
       },
       guided: {
         title: "Что вы хотите изменить?",
-        screenshotHint: "Добавьте скриншот, чтобы показать, что вы имеете в виду.",
+        screenshotHint:
+          "Добавьте скриншот, чтобы показать, что вы имеете в виду.",
         starters: {
           feature: "Добавить функцию",
           look: "Изменить внешний вид",
@@ -3556,20 +3748,24 @@ export const workspaceChromeResources = {
           more: "Другие параметры задачи",
           title: "Помощь с этой задачей",
           agentHint: "Внести изменения в это приложение.",
-          askHint: "Запросить объяснение; текущие разрешения по-прежнему действуют.",
+          askHint:
+            "Запросить объяснение; текущие разрешения по-прежнему действуют.",
         },
         progress: {
           needsInput: "Нужен ваш ответ",
-          needsInputHint: "Просмотрите вопрос или запрос разрешения в этом чате.",
+          needsInputHint:
+            "Просмотрите вопрос или запрос разрешения в этом чате.",
           starting: "Запуск вашего запроса",
           working: "Выполнение вашего запроса",
           stopping: "Остановка запроса",
           failed: "Запрос не выполнен",
-          failedHint: "Проверьте ошибку в этом чате, затем выберите, как продолжить.",
+          failedHint:
+            "Проверьте ошибку в этом чате, затем выберите, как продолжить.",
         },
       },
       placeholders: {
-        desktop: "Напишите агенту, укажите @files или используйте /commands и /skills",
+        desktop:
+          "Напишите агенту, укажите @files или используйте /commands и /skills",
         mobile: "Сообщение, @files, /commands",
         fallback: "Сообщение...",
         terminal: "Команда",
@@ -3602,7 +3798,8 @@ export const workspaceChromeResources = {
       },
       errors: {
         uploadFailed: "Ошибка загрузки файла",
-        fileTooLarge: "Файл {{fileName}} слишком большой (максимальный размер: {{size}})",
+        fileTooLarge:
+          "Файл {{fileName}} слишком большой (максимальный размер: {{size}})",
       },
     },
     workspace: {
@@ -3626,11 +3823,14 @@ export const workspaceChromeResources = {
           changed_other: "{{count}} изменённого файла",
           states: {
             loading: "Загрузка статуса Git…",
-            limited: "Часть изменений Git недоступна. Обновите или откройте «Изменения».",
+            limited:
+              "Часть изменений Git недоступна. Обновите или откройте «Изменения».",
             unsupported: "Статус Git недоступен на этом компьютере",
             offline: "Статус Git недоступен, пока этот компьютер не в сети",
-            stale: "Показан последний известный статус Git. Обновите после подключения.",
-            unavailable: "Статус Git недоступен. Обновите, чтобы повторить попытку.",
+            stale:
+              "Показан последний известный статус Git. Обновите после подключения.",
+            unavailable:
+              "Статус Git недоступен. Обновите, чтобы повторить попытку.",
             "not-git": "Не репозиторий Git",
           },
           directory_few: "{{count}} изменённых файла; включая {{status}}",
@@ -3693,7 +3893,8 @@ export const workspaceChromeResources = {
           unsupported:
             "Для выбора базы сравнения на этом компьютере нужна обновлённая поддержка ссылок Git.",
           offline: "Подключитесь снова, чтобы выбрать базу сравнения.",
-          denied: "Ветки для сравнения недоступны при таком доступе к рабочей области.",
+          denied:
+            "Ветки для сравнения недоступны при таком доступе к рабочей области.",
           loadMore: "Загрузить ещё ветки",
           retry: "Повторить",
           reset: "Использовать базу рабочей области",
@@ -3763,7 +3964,8 @@ export const workspaceChromeResources = {
         currentBranch: "Текущая ветка",
         upToDate: "Синхронизировано с {{upstream}}",
         selectCommit: "Выберите коммит",
-        selectCommitHint: "Выберите коммит из истории, чтобы просмотреть его изменения.",
+        selectCommitHint:
+          "Выберите коммит из истории, чтобы просмотреть его изменения.",
         loading: "Загрузка репозитория…",
         retry: "Повторить",
         refresh: "Обновить",
@@ -3774,7 +3976,8 @@ export const workspaceChromeResources = {
           back: "Вернуться к репозиторию",
           allTopics: "Все темы",
           search: "Поиск в справке по Git",
-          noResults: "Подходящих тем нет. Попробуйте команду Git или более короткую фразу.",
+          noResults:
+            "Подходящих тем нет. Попробуйте команду Git или более короткую фразу.",
           language:
             "Руководства по Git пока доступны на английском. Примеры объясняют команды терминала, но не выполняют их.",
           inAmble: "В Amble",
@@ -3787,12 +3990,14 @@ export const workspaceChromeResources = {
           related: "Связанные темы",
           loading: "Загрузка справки по Git…",
         },
-        offline: "Компьютер отключён. Показаны последние известные данные репозитория.",
+        offline:
+          "Компьютер отключён. Показаны последние известные данные репозитория.",
         statusError:
           "Не удалось загрузить статус репозитория. Нажмите «Обновить», чтобы повторить.",
         detachedHead: "Отсоединённый HEAD",
         uncommitted: "Незафиксированные изменения",
-        syncStatus: "Впереди: {{ahead}} · позади: {{behind}} относительно {{upstream}}",
+        syncStatus:
+          "Впереди: {{ahead}} · позади: {{behind}} относительно {{upstream}}",
         current: "Текущая",
         historyTitle: "История коммитов",
         searchHistory: "Поиск коммитов по сообщению, автору или SHA",
@@ -3807,17 +4012,20 @@ export const workspaceChromeResources = {
         unpushed: "Не отправлено",
         local: "Локальная",
         remote: "Удалённая",
-        branchSync: "Впереди: {{ahead}} · позади: {{behind}} относительно удалённой",
+        branchSync:
+          "Впереди: {{ahead}} · позади: {{behind}} относительно удалённой",
         noCommits: "Нет коммитов, подходящих для этого представления.",
         historyLimit: "Коммиты впереди базы и 10 последних коммитов базы.",
-        historyUnsupported: "Обновите компьютер, чтобы просматривать историю коммитов.",
+        historyUnsupported:
+          "Обновите компьютер, чтобы просматривать историю коммитов.",
         historyError: "Не удалось загрузить историю коммитов.",
         switchBranch: "Сменить ветку",
         searchBranches: "Поиск по локальным и удалённым веткам",
         searchBranchesShort: "Поиск веток",
         noBranches: "Нет подходящих веток.",
         branchesError: "Не удалось загрузить ветки.",
-        branchLimit: "До 200 совпадений. Используйте поиск, чтобы найти другую ветку.",
+        branchLimit:
+          "До 200 совпадений. Используйте поиск, чтобы найти другую ветку.",
         archivesShow: "Архивные рабочие пространства",
         archivesBack: "Активные рабочие пространства",
         archivesRecovery:
@@ -3840,10 +4048,12 @@ export const workspaceChromeResources = {
         open: "Открыть",
         dependencyAlerts: "Оповещения о зависимостях",
         plugin: {
-          "not-installed": "Панель GitHub — это плагин, и он не установлен на этом компьютере.",
+          "not-installed":
+            "Панель GitHub — это плагин, и он не установлен на этом компьютере.",
           disabled: "Плагин панели GitHub установлен, но отключён.",
           failed: "Не удалось запустить плагин панели GitHub.",
-          unknown: "Amble не может подтвердить, что плагин панели GitHub установлен.",
+          unknown:
+            "Amble не может подтвердить, что плагин панели GitHub установлен.",
         },
       },
       pullRequest: {
@@ -3868,38 +4078,46 @@ export const workspaceChromeResources = {
         current: "Текущая ревизия",
         stale: "Устаревшее предложение",
         unavailable: "Ревизия недоступна",
-        unavailableHint: "Подключитесь к хосту, который предоставляет ревизии для проверки.",
-        filteredHint: "Покажите изменения пробелов, чтобы отмечать файлы проверенными.",
+        unavailableHint:
+          "Подключитесь к хосту, который предоставляет ревизии для проверки.",
+        filteredHint:
+          "Покажите изменения пробелов, чтобы отмечать файлы проверенными.",
         partialHint:
           "Ход проверки недоступен, пока это сравнение загружается, неполное или завершилось ошибкой.",
         staleHint:
           "Проверенная версия изменилась. Это предложение сохранено в черновиках и исключено из отзыва.",
-        rangeHint: "Выберите до 200 последовательных видимых строк в новой версии.",
-        artifactHint: "Сохранение добавляет предложение к проверке. Файлы не изменяются.",
+        rangeHint:
+          "Выберите до 200 последовательных видимых строк в новой версии.",
+        artifactHint:
+          "Сохранение добавляет предложение к проверке. Файлы не изменяются.",
         mark: "Отметить проверенным",
         reviewed: "Проверено",
         empty: "Нет файлов для проверки",
         staleCount: "Предложений, требующих проверки: {{count}}",
         tooLong: "Код замены слишком длинный.",
         invalidRange: "Выберите допустимый диапазон видимых строк.",
-        progressHint: "Отметки проверки действуют только для этой ревизии сравнения.",
+        progressHint:
+          "Отметки проверки действуют только для этой ревизии сравнения.",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "Синхронизировать списки чатов и рабочих областей",
-          description: "Синхронизирует чаты, закрепления и боковую панель между устройствами.",
+          description:
+            "Синхронизирует чаты, закрепления и боковую панель между устройствами.",
           offEffect:
             "После отключения синхронизации текущие списки останутся здесь. Другие устройства не затрагиваются.",
           "signed-out":
             "Войдите, чтобы синхронизировать закреплённые элементы и порядок списков. Вкладки чатов синхронизируются через подключённые хосты.",
-          disabled: "Отключено на этом устройстве. Ваши другие устройства не затрагиваются.",
+          disabled:
+            "Отключено на этом устройстве. Ваши другие устройства не затрагиваются.",
           syncing: "Синхронизация…",
           synced: "Актуально",
           unavailable:
             "Сейчас синхронизация невозможна. Изменения остаются на этом устройстве; продолжайте работать локально.",
-          capacity: "Хранилище синхронизации заполнено. Изменения остаются здесь.",
+          capacity:
+            "Хранилище синхронизации заполнено. Изменения остаются здесь.",
           storageFull:
             "Хранилище списков на этом устройстве заполнено. Изменения не сохранены; не закрывайте Amble.",
           storageFailed:
@@ -3967,7 +4185,8 @@ export const workspaceChromeResources = {
       },
       debug: {
         label: "Отладка",
-        description: "Исследуйте проблему, исправьте причину и проверьте результат.",
+        description:
+          "Исследуйте проблему, исправьте причину и проверьте результат.",
       },
       multitask: {
         label: "Многозадачность",
@@ -3979,7 +4198,8 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Оркестрация",
-        description: "Распределите работу: здесь, между компьютерами или с удалённой моделью.",
+        description:
+          "Распределите работу: здесь, между компьютерами или с удалённой моделью.",
       },
       manager: {
         label: "Менеджер",
@@ -4033,8 +4253,10 @@ export const workspaceChromeResources = {
         },
         comparison: {
           checkAgainLabel: "Перевірити файл знову, не змінюючи вкладення",
-          tooLarge: "Завеликі для порядкового порівняння. Кожну версію показано повністю.",
-          lineEndings: "Змінилися лише закінчення рядків. Порівняйте точні версії.",
+          tooLarge:
+            "Завеликі для порядкового порівняння. Кожну версію показано повністю.",
+          lineEndings:
+            "Змінилися лише закінчення рядків. Порівняйте точні версії.",
           statsLabel: "Додано рядків: {{added}}, видалено: {{removed}}",
           refreshHint:
             "Повторно читає файл і замінює збережений текст. Повідомлення й файл не змінюються.",
@@ -4042,7 +4264,8 @@ export const workspaceChromeResources = {
       },
       guided: {
         title: "Що ви хочете змінити?",
-        screenshotHint: "Додайте знімок екрана, щоб показати, що ви маєте на увазі.",
+        screenshotHint:
+          "Додайте знімок екрана, щоб показати, що ви маєте на увазі.",
         starters: {
           feature: "Додати можливість",
           look: "Змінити вигляд",
@@ -4064,16 +4287,19 @@ export const workspaceChromeResources = {
         },
         progress: {
           needsInput: "Потрібна ваша відповідь",
-          needsInputHint: "Перегляньте запитання або запит дозволу в цьому чаті.",
+          needsInputHint:
+            "Перегляньте запитання або запит дозволу в цьому чаті.",
           starting: "Запуск вашого запиту",
           working: "Виконання вашого запиту",
           stopping: "Зупинка цього запиту",
           failed: "Не вдалося виконати запит",
-          failedHint: "Перегляньте помилку в цьому чаті й виберіть, як продовжити.",
+          failedHint:
+            "Перегляньте помилку в цьому чаті й виберіть, як продовжити.",
         },
       },
       placeholders: {
-        desktop: "Напишіть агентові, згадайте @файли або використайте /команди й /навички",
+        desktop:
+          "Напишіть агентові, згадайте @файли або використайте /команди й /навички",
         mobile: "Повідомлення, @файли, /команди",
         fallback: "Повідомлення...",
         terminal: "Промпт",
@@ -4130,10 +4356,12 @@ export const workspaceChromeResources = {
           changed_other: "{{count}} зміненого файла",
           states: {
             loading: "Завантаження стану Git…",
-            limited: "Частина змін Git недоступна. Оновіть або відкрийте «Зміни».",
+            limited:
+              "Частина змін Git недоступна. Оновіть або відкрийте «Зміни».",
             unsupported: "Стан Git недоступний на цьому комп’ютері",
             offline: "Стан Git недоступний, поки цей комп’ютер офлайн",
-            stale: "Показано останній відомий стан Git. Оновіть після підключення.",
+            stale:
+              "Показано останній відомий стан Git. Оновіть після підключення.",
             unavailable: "Стан Git недоступний. Оновіть, щоб повторити спробу.",
             "not-git": "Не репозиторій Git",
           },
@@ -4205,7 +4433,8 @@ export const workspaceChromeResources = {
           local: "Локальна гілка",
           remote: "Віддалена гілка",
           storage: "Не вдалося запам’ятати цей вибір на цьому пристрої.",
-          coverage: "Пошук охоплює завантажені гілки. Завантажте ще, щоб додати інші гілки.",
+          coverage:
+            "Пошук охоплює завантажені гілки. Завантажте ще, щоб додати інші гілки.",
           unavailable:
             "Збережена основа порівняння недоступна на цьому комп’ютері. Використайте основу робочого простору або виберіть іншу гілку.",
         },
@@ -4267,7 +4496,8 @@ export const workspaceChromeResources = {
         currentBranch: "Поточна гілка",
         upToDate: "Узгоджено з {{upstream}}",
         selectCommit: "Виберіть коміт",
-        selectCommitHint: "Виберіть коміт з історії, щоб переглянути його зміни.",
+        selectCommitHint:
+          "Виберіть коміт з історії, щоб переглянути його зміни.",
         loading: "Завантаження репозиторію…",
         retry: "Повторити",
         refresh: "Оновити",
@@ -4278,7 +4508,8 @@ export const workspaceChromeResources = {
           back: "Назад до репозиторію",
           allTopics: "Усі теми",
           search: "Шукати в довідці Git",
-          noResults: "Тем не знайдено. Спробуйте команду Git або коротшу фразу.",
+          noResults:
+            "Тем не знайдено. Спробуйте команду Git або коротшу фразу.",
           language:
             "Посібники Git наразі англійською. Приклади пояснюють команди термінала, але не запускають їх.",
           inAmble: "У Amble",
@@ -4291,11 +4522,14 @@ export const workspaceChromeResources = {
           related: "Пов’язані теми",
           loading: "Завантаження довідки Git…",
         },
-        offline: "Комп’ютер від’єднано. Показано останні відомі дані репозиторію.",
-        statusError: "Не вдалося завантажити стан репозиторію. Натисніть «Оновити», щоб повторити.",
+        offline:
+          "Комп’ютер від’єднано. Показано останні відомі дані репозиторію.",
+        statusError:
+          "Не вдалося завантажити стан репозиторію. Натисніть «Оновити», щоб повторити.",
         detachedHead: "Відокремлений HEAD",
         uncommitted: "Незакомічені зміни",
-        syncStatus: "Випереджає на {{ahead}} · відстає від {{upstream}} на {{behind}}",
+        syncStatus:
+          "Випереджає на {{ahead}} · відстає від {{upstream}} на {{behind}}",
         current: "Поточна",
         historyTitle: "Історія комітів",
         searchHistory: "Шукати коміти за повідомленням, автором або SHA",
@@ -4320,7 +4554,8 @@ export const workspaceChromeResources = {
         searchBranchesShort: "Шукати гілки",
         noBranches: "Відповідних гілок немає.",
         branchesError: "Не вдалося завантажити гілки.",
-        branchLimit: "До 200 збігів. Скористайтеся пошуком, щоб знайти іншу гілку.",
+        branchLimit:
+          "До 200 збігів. Скористайтеся пошуком, щоб знайти іншу гілку.",
         archivesShow: "Архівовані робочі простори",
         archivesBack: "Активні робочі простори",
         archivesRecovery:
@@ -4335,17 +4570,20 @@ export const workspaceChromeResources = {
         archivesArchiveUnavailable:
           "Архівування недоступне до перевірки наявного керованого розблокованого пов’язаного робочого дерева.",
         worktreesTitle: "Робочі дерева Amble",
-        worktreesScope: "Робочі простори цього проєкту, зареєстровані в Amble на цьому комп’ютері.",
+        worktreesScope:
+          "Робочі простори цього проєкту, зареєстровані в Amble на цьому комп’ютері.",
         worktree: "Робоче дерево",
         localCheckout: "Локальний робочий простір",
         newWorkspace: "Нове",
         open: "Відкрити",
         dependencyAlerts: "Сповіщення про залежності",
         plugin: {
-          "not-installed": "Панель GitHub — це плагін, який не встановлено на цьому комп’ютері.",
+          "not-installed":
+            "Панель GitHub — це плагін, який не встановлено на цьому комп’ютері.",
           disabled: "Плагін панелі GitHub встановлено, але вимкнено.",
           failed: "Не вдалося запустити плагін панелі GitHub.",
-          unknown: "Amble не може підтвердити, що плагін панелі GitHub встановлено.",
+          unknown:
+            "Amble не може підтвердити, що плагін панелі GitHub встановлено.",
         },
       },
       pullRequest: {
@@ -4370,33 +4608,40 @@ export const workspaceChromeResources = {
         current: "Поточна версія",
         stale: "Застаріла пропозиція",
         unavailable: "Версія недоступна",
-        unavailableHint: "Під’єднайтеся знову до комп’ютера, що надає версії для перевірки.",
-        filteredHint: "Покажіть зміни пробілів, щоб позначити файли перевіреними.",
+        unavailableHint:
+          "Під’єднайтеся знову до комп’ютера, що надає версії для перевірки.",
+        filteredHint:
+          "Покажіть зміни пробілів, щоб позначити файли перевіреними.",
         partialHint:
           "Стан перевірки недоступний, доки порівняння завантажується, неповне або завершилося помилкою.",
         staleHint:
           "Перевірена версія змінилася. Пропозиція зберігається в чернетках і не додається до відгуку.",
-        rangeHint: "Виберіть до 200 послідовних видимих рядків на новій стороні.",
-        artifactHint: "Збереження додає пропозицію перевірки. Файли не змінюються.",
+        rangeHint:
+          "Виберіть до 200 послідовних видимих рядків на новій стороні.",
+        artifactHint:
+          "Збереження додає пропозицію перевірки. Файли не змінюються.",
         mark: "Позначити перевіреним",
         reviewed: "Перевірено",
         empty: "Немає файлів для перевірки",
         staleCount: "Потребують перевірки пропозицій: {{count}}",
         tooLong: "Код заміни задовгий.",
         invalidRange: "Виберіть коректний діапазон видимих рядків.",
-        progressHint: "Позначки перевірки діють лише для цієї версії порівняння.",
+        progressHint:
+          "Позначки перевірки діють лише для цієї версії порівняння.",
       },
     },
     settings: {
       general: {
         accountListSync: {
           label: "Синхронізувати списки чатів і робочих просторів",
-          description: "Синхронізує чати, закріплення й бічну панель між пристроями.",
+          description:
+            "Синхронізує чати, закріплення й бічну панель між пристроями.",
           offEffect:
             "Вимкнення синхронізації збереже поточні списки тут. Інші пристрої не зміняться.",
           "signed-out":
             "Увійдіть, щоб синхронізувати закріплення й порядок списків. Вкладки чатів синхронізуються через підключені комп’ютери.",
-          disabled: "Вимкнено на цьому пристрої. Це не впливає на інші пристрої.",
+          disabled:
+            "Вимкнено на цьому пристрої. Це не впливає на інші пристрої.",
           syncing: "Синхронізація?",
           synced: "Оновлено",
           unavailable:
@@ -4469,7 +4714,8 @@ export const workspaceChromeResources = {
       },
       debug: {
         label: "Налагодження",
-        description: "Дослідіть проблему, виправте причину та перевірте результат.",
+        description:
+          "Дослідіть проблему, виправте причину та перевірте результат.",
       },
       multitask: {
         label: "Багатозадачність",
@@ -4481,7 +4727,8 @@ export const workspaceChromeResources = {
       },
       orchestrate: {
         label: "Оркестрація",
-        description: "Розподіліть роботу: тут, між комп’ютерами або з віддаленою моделлю.",
+        description:
+          "Розподіліть роботу: тут, між комп’ютерами або з віддаленою моделлю.",
       },
       manager: {
         label: "Менеджер",
@@ -4520,7 +4767,8 @@ export const workspaceChromeResources = {
           keepsCapture: "{{time}} 捕获的文本仍保持附加。",
           pathOnly: "仅发送文件路径。",
           changed: "在你附加最新版本之前，消息将发送 {{time}} 捕获的文本。",
-          scopeChanged: "在其他电脑或工作区捕获。请移除后，从此工作区重新附加该文件。",
+          scopeChanged:
+            "在其他电脑或工作区捕获。请移除后，从此工作区重新附加该文件。",
           unsupported: "在此工作区中，捕获支持最大 256 KiB 的 UTF-8 文本文件。",
           unavailable: "请检查连接以及你对此项目的访问权限。",
         },
@@ -4534,7 +4782,8 @@ export const workspaceChromeResources = {
           tooLarge: "文件过大，无法逐行比较。将完整显示每个版本。",
           lineEndings: "仅行尾发生了变化。请比较确切的版本。",
           statsLabel: "新增 {{added}} 行，删除 {{removed}} 行",
-          refreshHint: "重新读取文件并替换已捕获的文本。你的消息和文件保持不变。",
+          refreshHint:
+            "重新读取文件并替换已捕获的文本。你的消息和文件保持不变。",
         },
       },
       guided: {
@@ -4641,12 +4890,14 @@ export const workspaceChromeResources = {
           complete: "已导入 {{count}} 个文件。失败：{{failed}}。",
           foldersUnsupported:
             "请逐个拖放文件。不支持导入文件夹 (FILE_IMPORT_DIRECTORY_UNSUPPORTED)。",
-          tooLarge: "{{name}} 超过 8 MiB 的导入上限 (FILE_IMPORT_TOO_LARGE)。请选择更小的文件。",
+          tooLarge:
+            "{{name}} 超过 8 MiB 的导入上限 (FILE_IMPORT_TOO_LARGE)。请选择更小的文件。",
           replaceTitle: "替换文件？",
           replaceMessage: "用拖放的文件替换 {{path}}？",
           replace: "替换",
           failed: "无法导入 {{name}} ({{code}})。",
-          refreshFailed: "文件已导入，但列表无法刷新。请使用刷新 (FILE_IMPORT_REFRESH_FAILED)。",
+          refreshFailed:
+            "文件已导入，但列表无法刷新。请使用刷新 (FILE_IMPORT_REFRESH_FAILED)。",
         },
       },
       tabs: {
@@ -4694,7 +4945,8 @@ export const workspaceChromeResources = {
           remote: "远程分支",
           storage: "无法在此设备上记住该选择。",
           coverage: "搜索范围为已加载的分支。加载更多以包含其他分支。",
-          unavailable: "此电脑上无法使用已保存的比较基准。请使用工作区基准或选择其他分支。",
+          unavailable:
+            "此电脑上无法使用已保存的比较基准。请使用工作区基准或选择其他分支。",
         },
         diff: {
           base: "基准",
@@ -4767,7 +5019,8 @@ export const workspaceChromeResources = {
           inAmble: "在 Amble 中",
           howTo: "使用方法",
           examples: "终端示例",
-          exampleHint: "请替换示例中的路径、分支和提交名称。使用命令前请先阅读步骤。",
+          exampleHint:
+            "请替换示例中的路径、分支和提交名称。使用命令前请先阅读步骤。",
           caution: "继续之前",
           manual: "打开 Git 手册",
           related: "相关主题",
@@ -4814,7 +5067,8 @@ export const workspaceChromeResources = {
         archivesNext: "下一页",
         archivesArchive: "归档工作区…",
         archivesArchiveNamed: "归档 {{name}}",
-        archivesArchiveUnavailable: "归档前需查看存在、受管理且未锁定的关联工作树。",
+        archivesArchiveUnavailable:
+          "归档前需查看存在、受管理且未锁定的关联工作树。",
         worktreesTitle: "Amble 工作树",
         worktreesScope: "此项目在这台电脑上已注册到 Amble 的工作区。",
         worktree: "工作树",
@@ -4854,7 +5108,8 @@ export const workspaceChromeResources = {
         unavailableHint: "请重新连接到提供审查修订版的主机。",
         filteredHint: "显示空白字符更改，以将文件标记为已审查。",
         partialHint: "此比较正在加载、不完整或失败时，无法使用审查进度。",
-        staleHint: "已审查的版本发生了变化。此建议会保留在你的草稿中，并从反馈中排除。",
+        staleHint:
+          "已审查的版本发生了变化。此建议会保留在你的草稿中，并从反馈中排除。",
         rangeHint: "在新版本一侧最多选择 200 个连续的可见行。",
         artifactHint: "保存会添加一条审查建议，不会更改文件。",
         mark: "标记为已审查",
@@ -4872,13 +5127,15 @@ export const workspaceChromeResources = {
           label: "同步聊天和工作区列表",
           description: "在设备之间同步聊天、置顶项和侧边栏布局。",
           offEffect: "关闭同步后，当前列表会保留在此设备上。其他设备不受影响。",
-          "signed-out": "登录以同步置顶项和列表顺序。聊天标签页通过已连接的主机同步。",
+          "signed-out":
+            "登录以同步置顶项和列表顺序。聊天标签页通过已连接的主机同步。",
           disabled: "此设备上已关闭。你的其他设备不受影响。",
           syncing: "正在同步…",
           synced: "已是最新",
           unavailable: "暂时无法同步。更改会保留在此设备上；请继续在本地工作。",
           capacity: "同步存储空间已满。新的更改会保留在此设备上。",
-          storageFull: "此设备上的列表存储空间已满。更改尚未保存；请保持 Amble 打开。",
+          storageFull:
+            "此设备上的列表存储空间已满。更改尚未保存；请保持 Amble 打开。",
           storageFailed:
             "无法在此设备上保存聊天/工作区列表的更改。请保持 Amble 打开以保留这些更改。",
         },
@@ -4962,6 +5219,3149 @@ export const workspaceChromeResources = {
       },
       title: "任务模式",
       accessibility: "任务模式：{{mode}}",
+    },
+  },
+  de: {
+    composer: {
+      fileFreshness: {
+        capture: "Capture-Datei",
+        check: "Auf Änderungen prüfen",
+        checkAgain: "Erneut prüfen",
+        retry: "Erneut versuchen",
+        review: "Überprüfen Sie die Änderungen",
+        hideReview: "Änderungen ausblenden",
+        refresh: "Hängen Sie die neueste Version an",
+        captured: "Erfasster Anhang",
+        latest: "Zuletzt überprüfte Datei",
+        disabled:
+          "Stellen Sie eine Verbindung zum Computer her und beenden Sie den aktuellen Sendevorgang, um die Dateien zu überprüfen.",
+        badge: {
+          reference: "Nur Pfad",
+          captured: "Text erfasst {{time}}",
+          checking: "Wird geprüft …",
+          capturing: "Erfassen…",
+          current: "Bei der letzten Überprüfung unverändert",
+          changed: "Seit der Erfassung geändert",
+          scopeChanged: "Aus einem anderen Arbeitsbereich",
+          unsupported: "Text kann nicht erfasst werden",
+          unavailable: "Datei kann nicht gelesen werden",
+        },
+        hint: {
+          keepsCapture: "Der erfasste Text {{time}} bleibt angehängt.",
+          pathOnly: "Es wird nur der Dateipfad gesendet.",
+          changed:
+            "Die Nachricht sendet den erfassten Text {{time}}, bis Sie die neueste Version anhängen.",
+          scopeChanged:
+            "Auf einem anderen Computer oder Arbeitsplatz aufgenommen. Entfernen Sie es und hängen Sie die Datei aus diesem Arbeitsbereich an.",
+          unsupported:
+            "Capture unterstützt in diesem Arbeitsbereich UTF-8-Textdateien mit bis zu 256 KiB.",
+          unavailable:
+            "Überprüfen Sie die Verbindung und Ihren Zugriff auf dieses Projekt.",
+        },
+        view: {
+          changes: "Änderungen",
+          captured: "Gefangen",
+          latest: "Neueste",
+        },
+        comparison: {
+          checkAgainLabel:
+            "Überprüfen Sie die Datei erneut, ohne den Anhang zu ändern",
+          tooLarge:
+            "Zu groß, um Zeile für Zeile zu vergleichen. Jede Version wird vollständig angezeigt.",
+          lineEndings:
+            "Lediglich die Zeilenenden wurden geändert. Vergleichen Sie die genauen Versionen.",
+          statsLabel:
+            "{{added}} Zeilen hinzugefügt, {{removed}} Zeilen entfernt",
+          refreshHint:
+            "Liest die Datei erneut und ersetzt den erfassten Text. Ihre Nachricht und die Datei bleiben unverändert.",
+        },
+      },
+      guided: {
+        title: "Was möchten Sie ändern?",
+        screenshotHint:
+          "Fügen Sie einen Screenshot hinzu, um zu zeigen, was Sie meinen.",
+        starters: {
+          feature: "Fügen Sie eine Funktion hinzu",
+          look: "Ändern Sie das Aussehen",
+          fix: "Beheben Sie ein Problem",
+        },
+        starterDrafts: {
+          feature: "Ich würde gerne eine Funktion hinzufügen",
+          look: "Ich möchte das Aussehen der App ändern.",
+          fix: "Etwas funktioniert nicht. Folgendes ist passiert:",
+        },
+        task: {
+          agent: "App ändern",
+          plan: "Vorhaben",
+          ask: "Eine Frage stellen",
+          more: "Weitere Aufgabenoptionen",
+          title: "Helfen Sie bei dieser Aufgabe",
+          agentHint: "Nehmen Sie Änderungen an dieser App vor.",
+          askHint:
+            "Fordern Sie eine Erklärung an; Die aktuellen Berechtigungen gelten weiterhin.",
+        },
+        progress: {
+          needsInput: "Benötigt Ihren Input",
+          needsInputHint:
+            "Überprüfen Sie die Frage oder Erlaubnisanfrage in diesem Chat.",
+          starting: "Starten Sie Ihre Anfrage",
+          working: "Wir arbeiten an Ihrer Anfrage",
+          stopping: "Diese Anfrage wird gestoppt",
+          failed: "Die Anfrage ist fehlgeschlagen",
+          failedHint:
+            "Überprüfen Sie den Fehler in diesem Chat und wählen Sie dann aus, wie Sie fortfahren möchten.",
+        },
+      },
+      placeholders: {
+        desktop:
+          "Schreiben Sie dem Agenten eine Nachricht, markieren Sie @files oder verwenden Sie /commands und /skills.",
+        mobile: "Nachricht, @files, /commands",
+        fallback: "Nachricht...",
+        terminal: "Prompt",
+      },
+      input: {
+        terminalAccessibilityLabel: "Terminal-Eingabeaufforderung",
+      },
+      attachments: {
+        recentPrompts: "Aktuelle Eingabeaufforderungen",
+        addImage: "Bild hinzufügen",
+        addMedia: "Fügen Sie Fotos oder Videos hinzu",
+        pasteImage: "Bild einfügen",
+        addFile: "Datei hochladen",
+        addIssueOrPr: "Problem hinzufügen oder PR",
+        addIssueOrPr_mr: "Problem hinzufügen oder MR",
+        dropImagesHere: "Legen Sie Bilder hier ab",
+        dropFilesHere: "Legen Sie die Dateien hier ab",
+        editQueuedMessage: "Nachricht in der Warteschlange bearbeiten",
+        sendQueuedMessageNow:
+          "Senden Sie jetzt eine Nachricht in der Warteschlange",
+        openImage: "Bildanhang öffnen",
+        removeImage: "Bildanhang entfernen",
+        removeFile: "Dateianhang entfernen",
+        openGithub: "Öffnen Sie {{kind}} {{number}}",
+        removeGithub: "Entfernen {{kind}} {{number}}",
+        element: "Element",
+        openBrowserElement: "Browser-Element-Anhang öffnen",
+        removeBrowserElement: "Entfernen Sie den Browserelement-Anhang",
+        openReview: "Bewertungsanhang öffnen",
+        removeReview: "Bewertungsanhang entfernen",
+      },
+      errors: {
+        uploadFailed: "Datei konnte nicht hochgeladen werden",
+        fileTooLarge: "{{fileName}} ist zu groß (maximal {{size}})",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "Geändert",
+            added: "Hinzugefügt",
+            deleted: "Gelöscht",
+            untracked: "Nicht verfolgt",
+            conflicted: "Widersprüchlich",
+            renamed: "Umbenannt",
+          },
+          directory: "{{count}} geänderte Dateien; beinhaltet {{status}}",
+          directory_one: "{{count}} Datei geändert; beinhaltet {{status}}",
+          directory_other: "{{count}} geänderte Dateien; beinhaltet {{status}}",
+          staleDescription: "{{status}}; letzter bekannter Git Status",
+          clean: "Keine Git Änderungen",
+          changed: "{{count}} Dateien geändert",
+          changed_one: "{{count}} Datei geändert",
+          changed_other: "{{count}} Dateien geändert",
+          states: {
+            loading: "Git-Status wird geladen?",
+            limited:
+              "Einige Git Änderungen sind nicht verfügbar. Aktualisieren oder Änderungen anzeigen.",
+            unsupported:
+              "Der Status Git ist auf diesem Computer nicht verfügbar",
+            offline:
+              "Der Status Git ist nicht verfügbar, während dieser Computer offline ist",
+            stale:
+              "Zeigt den letzten bekannten Git-Status. Bei Verbindung aktualisieren.",
+            unavailable:
+              "Der Status Git ist nicht verfügbar. Aktualisieren Sie, um es erneut zu versuchen.",
+            "not-git": "Kein Git-Repository",
+          },
+        },
+        import: {
+          drop: "Dateien in {{directory}} ablegen",
+          progress: "{{name}} wird importiert...",
+          complete:
+            "Importierte {{count}} Datei(en). Fehlgeschlagen: {{failed}}.",
+          foldersUnsupported:
+            "Legen Sie Dateien einzeln ab. Der Ordnerimport wird nicht unterstützt (FILE_IMPORT_DIRECTORY_UNSUPPORTED).",
+          tooLarge:
+            "{{name}} überschreitet das Importlimit von 8 MiB (FILE_IMPORT_TOO_LARGE). Wählen Sie eine kleinere Datei.",
+          replaceTitle: "Datei ersetzen?",
+          replaceMessage: "{{path}} durch die abgelegte Datei ersetzen?",
+          replace: "Ersetzen",
+          failed: "{{name}} ({{code}}) konnte nicht importiert werden.",
+          refreshFailed:
+            "Dateien wurden importiert, aber die Liste konnte nicht aktualisiert werden. Verwenden Sie Aktualisieren (FILE_IMPORT_REFRESH_FAILED).",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "Neuer Agent",
+          setup: "Einrichtung",
+          workspaceSetup: "Arbeitsbereichseinrichtung",
+          terminal: "Terminal",
+          browser: "Browser",
+          preview: "Vorschau",
+          remoteDesktop: "Remotedesktop",
+          tasks: "Aufgaben",
+          localApps: "Remotedesktop",
+          agent: "Agent",
+          workspace: "Arbeitsbereich",
+        },
+        menu: {
+          copyFilePath: "Dateipfad kopieren",
+        },
+        actions: {
+          pullRequest: "Pull-Anfrage",
+          terminalProfilesMenu: "Terminalprofile",
+          editTerminalProfiles: "Profile bearbeiten",
+        },
+        toasts: {
+          filePathCopiedLabel: "Dateipfad",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "Vergleichsbasis",
+          trigger: "Vergleichsbasis: {{base}}",
+          workspace: "Arbeitsplatzbasis",
+          search: "Durchsuchen Sie geladene Zweige",
+          empty: "Es stimmen keine geladenen Zweige überein.",
+          loading: "Vergleichszweige werden geladen…",
+          failed:
+            "Vergleichszweige sind nicht verfügbar. Versuchen Sie es erneut oder verwenden Sie die Arbeitsbereichsbasis.",
+          unsupported:
+            "Die Auswahl einer Vergleichsbasis erfordert eine aktualisierte Git Referenzunterstützung auf diesem Computer.",
+          offline:
+            "Stellen Sie die Verbindung erneut her, um eine Vergleichsbasis auszuwählen.",
+          denied:
+            "Vergleichszweige sind für diesen Arbeitsbereichszugriff nicht verfügbar.",
+          loadMore: "Laden Sie weitere Zweige",
+          retry: "Erneut versuchen",
+          reset: "Arbeitsbereichsbasis verwenden",
+          local: "Lokale Niederlassung",
+          remote: "Remote-Zweig",
+          storage:
+            "Diese Auswahl konnte auf diesem Gerät nicht gespeichert werden.",
+          coverage:
+            "Die Suche deckt geladene Zweige ab. Laden Sie mehr, um zusätzliche Zweige einzuschließen.",
+          unavailable:
+            "Die gespeicherte Vergleichsbasis ist auf diesem Computer nicht verfügbar. Nutzen Sie die Arbeitsbereichsbasis oder wählen Sie einen anderen Zweig.",
+        },
+        diff: {
+          base: "Base",
+          commits: {
+            title: "Commits",
+          },
+        },
+        openInEditor: {
+          openFileIn: "Öffnen Sie {{fileName}} in {{target}}",
+        },
+        pr: {
+          sections: {
+            pipeline: "Pipeline",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "Manuell",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "Aktuelles Repository",
+        repositoryViews: "Repository-Ansichten",
+        fetchRemote: "Holen Sie sich {{remote}}",
+        openRepositoryIn: "Öffnen Sie das Repository in {{target}}",
+        openIn: "Öffnen in {{target}}",
+        noLocalChanges: "Keine lokalen Änderungen",
+        selectChangedFile: "Wählen Sie eine geänderte Datei aus",
+        cleanWorktreeHint:
+          "In diesem Arbeitsbaum gibt es keine nicht festgeschriebenen Änderungen. Wählen Sie, was als Nächstes zu tun ist.",
+        reviewFilesHint:
+          "Wählen Sie links eine Datei aus, um deren funktionierende und bereitgestellte Änderungen zu überprüfen.",
+        reviewBranch: "Überprüfen Sie diesen Zweig",
+        viewRepositoryFiles:
+          "Sehen Sie sich die Dateien in Ihrem Repository an",
+        openRepositoryOnGitHub: "Öffnen Sie die Repository-Seite unter GitHub",
+        viewOnGitHub: "Anzeigen auf GitHub",
+        label: "GitHub",
+        subtitle: "Änderungen, Verlauf, Zweige, Arbeitsbäume und Pull-Anfragen",
+        section: "GitHub Ansicht",
+        notGit:
+          "GitHub-Steuerelemente benötigen ein Git-Repository. Dateien bleiben im Explorer verfügbar.",
+        history: "Geschichte",
+        branches: "Zweige",
+        worktrees: "Arbeitsbäume",
+        pullRequest: "Pull-Anfrage",
+        pullRequest_mr: "Zusammenführungsanfrage",
+        changes: "Änderungen",
+        currentWorktree: "Aktueller Arbeitsbaum",
+        switchWorktree: "Arbeitsbaum wechseln: {{name}}",
+        openChanges: "Öffnen Sie Änderungen im Explorer",
+        changesNeedUpdate:
+          "Aktualisieren Sie Amble auf diesem Computer, um Dateien hier zu überprüfen und bereitzustellen. Änderungen bleiben im Explorer verfügbar.",
+        repositoryName: "Repository",
+        currentBranch: "Aktueller Zweig",
+        upToDate: "Auf dem neuesten Stand mit {{upstream}}",
+        selectCommit: "Wählen Sie einen Commit aus",
+        selectCommitHint:
+          "Wählen Sie einen Commit aus dem Verlauf aus, um dessen Änderungen zu überprüfen.",
+        loading: "Repository wird geladen…",
+        retry: "Erneut versuchen",
+        refresh: "Aktualisieren",
+        gitActions: "Git Aktionen",
+        help: {
+          action: "Helfen",
+          title: "Git Hilfe",
+          back: "Zurück zum Repository",
+          allTopics: "Alle Themen",
+          search: "Durchsuchen Sie Git Hilfe",
+          noResults:
+            "Es stimmen keine Themen überein. Versuchen Sie es mit einem Git-Befehl oder einer kürzeren Phrase.",
+          language:
+            "Git Leitfäden sind derzeit auf Englisch. Beispiele erläutern Terminalbefehle; Sie führen sie nicht aus.",
+          inAmble: "In Amble",
+          howTo: "Wie man es benutzt",
+          examples: "Terminalbeispiele",
+          exampleHint:
+            "Ersetzen Sie Beispielpfade, Zweige und Commit-Namen. Lesen Sie die Schritte, bevor Sie einen Befehl verwenden.",
+          caution: "Bevor Sie fortfahren",
+          manual: "Öffnen Sie das Handbuch Git.",
+          related: "Verwandte Themen",
+          loading: "Git Hilfe wird geladen…",
+        },
+        offline:
+          "Computer getrennt. Zeigt die letzten bekannten Repository-Daten an.",
+        statusError:
+          "Der Repository-Status konnte nicht geladen werden. Verwenden Sie „Aktualisieren“, um es erneut zu versuchen.",
+        detachedHead: "Freistehender KOPF",
+        uncommitted: "Nicht festgeschriebene Änderungen",
+        syncStatus: "{{ahead}} voraus · {{behind}} hinter {{upstream}}",
+        current: "Aktuell",
+        historyTitle: "Commit-Verlauf",
+        searchHistory: "Durchsuchen Sie Commits nach Nachricht, Autor oder SHA",
+        searchCommits: "Such-Commits",
+        clearSearch: "Suche löschen",
+        recent: "Jüngste Geschichte",
+        ahead: "Vor der Basis",
+        onBase: "Auf der Basis",
+        onBaseBranch: "Am {{branch}}",
+        openCommit: "Commit öffnen",
+        changedFiles: "{{count}} Dateien geändert",
+        unpushed: "Ungepusht",
+        local: "Lokal",
+        remote: "Fernbedienung",
+        branchSync: "{{ahead}} voraus · {{behind}} hinter der Fernbedienung",
+        noCommits: "Keine Commits stimmen mit dieser Ansicht überein.",
+        historyLimit:
+          "Commits vor der Basis und den 10 aktuellsten Basis-Commits.",
+        historyUnsupported:
+          "Aktualisieren Sie den Computer, um den Commit-Verlauf anzuzeigen.",
+        historyError: "Der Commit-Verlauf konnte nicht geladen werden.",
+        switchBranch: "Zweig wechseln",
+        searchBranches: "Durchsuchen Sie lokale und entfernte Filialen",
+        searchBranchesShort: "Filialen durchsuchen",
+        noBranches: "Keine passenden Zweige.",
+        branchesError: "Zweige konnten nicht geladen werden.",
+        branchLimit:
+          "Bis zu 200 Spiele. Suchen Sie nach einer anderen Filiale.",
+        archivesShow: "Archivierte Arbeitsbereiche",
+        archivesBack: "Aktive Arbeitsbereiche",
+        archivesRecovery:
+          "Öffnen Sie einen archivierten Arbeitsbereich, um die Wiederherstellung zu überprüfen. Die Wiederherstellung ist eine separate explizite Aktion. Gelöschte, nicht festgeschriebene Änderungen können nicht wiederhergestellt werden.",
+        archivesEmpty: "Keine archivierten Arbeitsbereiche auf dieser Seite.",
+        archivesOpen: "Überprüfen Sie die Wiederherstellung",
+        archivesOpenNamed: "Überprüfen Sie die Wiederherstellung für {{name}}",
+        archivesPrevious: "Vorherige Seite",
+        archivesNext: "Nächste Seite",
+        archivesArchive: "Archivarbeitsbereich…",
+        archivesArchiveNamed: "Archiv {{name}}",
+        archivesArchiveUnavailable:
+          "Die Archivierung ist erst verfügbar, wenn ein vorhandener, verwalteter, entsperrter verknüpfter Arbeitsbaum überprüft wird.",
+        worktreesTitle: "Amble Arbeitsbäume",
+        worktreesScope:
+          "Arbeitsbereiche für dieses Projekt, registriert in Amble auf diesem Computer.",
+        worktree: "Arbeitsbaum",
+        localCheckout: "Lokaler Arbeitsbereich",
+        newWorkspace: "Neu",
+        open: "Öffnen",
+        dependencyAlerts: "Abhängigkeitswarnungen",
+        plugin: {
+          "not-installed":
+            "Das GitHub-Panel ist ein Plugin und nicht auf diesem Computer installiert.",
+          disabled:
+            "Das Panel-Plugin GitHub ist installiert, aber deaktiviert.",
+          failed: "Das Panel-Plugin GitHub konnte nicht gestartet werden.",
+          unknown:
+            "Amble kann nicht bestätigen, dass das Panel-Plugin GitHub installiert ist.",
+        },
+      },
+      pullRequest: {
+        label: "Pull-Anfrage",
+      },
+      diff: {
+        diffLabel: "Diff",
+      },
+    },
+    review: {
+      structured: {
+        title: "Überprüfen Sie den Fortschritt",
+        summary: "{{reviewed}} von {{total}} Dateien überprüft",
+        open: "Überprüfen Sie die Tools",
+        suggest: "Schlagen Sie einen Ersatz vor",
+        replacement: "Ersatzcode",
+        original: "Rezensiertes Original",
+        endLine: "Letzte Zeile",
+        note: "Rezensionsnotiz",
+        save: "Vorschlag speichern",
+        edit: "Vorschlag bearbeiten",
+        current: "Aktuelle Revision",
+        stale: "Veralteter Vorschlag",
+        unavailable: "Überarbeitung nicht verfügbar",
+        unavailableHint:
+          "Stellen Sie erneut eine Verbindung zu einem Host her, der Rezensionsrevisionen bereitstellt.",
+        filteredHint:
+          "Zeigen Sie Leerzeichenänderungen an, um überprüfte Dateien zu markieren.",
+        partialHint:
+          "Der Überprüfungsfortschritt ist nicht verfügbar, während dieser Vergleich geladen wird, unvollständig oder fehlgeschlagen ist.",
+        staleHint:
+          "Die überprüfte Version hat sich geändert. Dieser Vorschlag wird in Ihren Entwürfen gespeichert und vom Feedback ausgeschlossen.",
+        rangeHint:
+          "Wählen Sie bis zu 200 aufeinanderfolgende sichtbare Linien auf der neuen Seite.",
+        artifactHint:
+          "Beim Speichern wird ein Bewertungsvorschlag hinzugefügt. Es werden keine Dateien geändert.",
+        mark: "Mark überprüft",
+        reviewed: "Bewertet",
+        empty: "Keine überprüfbaren Dateien",
+        staleCount: "{{count}} Vorschläge müssen überprüft werden",
+        tooLong: "Der Ersatzcode ist zu lang.",
+        invalidRange: "Wählen Sie einen gültigen sichtbaren Linienbereich.",
+        progressHint:
+          "Bewertungsnoten gelten nur für diese Vergleichsrevision.",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "Chat- und Arbeitsbereichslisten synchronisieren",
+          description:
+            "Synchronisiert Ihre Chats, Pins und das Seitenleistenlayout geräteübergreifend.",
+          offEffect:
+            "Wenn Sie die Synchronisierung deaktivieren, bleiben die aktuellen Listen hier erhalten. Andere Geräte sind davon nicht betroffen.",
+          "signed-out":
+            "Melden Sie sich an, um Pins und Listenreihenfolge zu synchronisieren. Chat-Registerkarten werden über verbundene Hosts synchronisiert.",
+          disabled:
+            "Aus auf diesem Gerät. Ihre anderen Geräte sind nicht betroffen.",
+          syncing: "Synchronisieren?",
+          synced: "Auf dem neuesten Stand",
+          unavailable:
+            "Die Synchronisierung ist momentan nicht möglich. Änderungen bleiben auf diesem Gerät; Arbeiten Sie weiterhin vor Ort.",
+          capacity:
+            "Der Synchronisierungsspeicher ist voll. Neue Änderungen bleiben auf diesem Gerät erhalten.",
+          storageFull:
+            "Der Listenspeicher auf diesem Gerät ist voll. Änderungen werden nicht gespeichert; Amble offen halten.",
+          storageFailed:
+            "Änderungen an der Chat-/Workspace-Liste konnten auf diesem Gerät nicht gespeichert werden. Halten Sie Amble offen, um sie aufzubewahren.",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "Remotedesktop",
+      workspaceTools: "Arbeitsbereich-Tools",
+      managePreviews: "App-Vorschauen verwalten",
+      reviewChanges: "Überprüfen Sie die Änderungen",
+      appControls: "App-Steuerelemente",
+      runApp: "App ausführen",
+      openingApp: "App wird geöffnet...",
+      refreshScripts: "Skripte aktualisieren",
+      refreshingScripts: "Erfrischende Skripte…",
+      editScripts: "Bearbeiten Sie Skripte",
+      scriptCompleted: "Abgeschlossen",
+      scriptStopped: "Gestoppt",
+      viewErrorTimeline: "Fehlerzeitleiste und Terminal anzeigen",
+      viewRunTimeline: "Laufzeitleiste und Terminal anzeigen",
+      openNamedInStudio: "{{name}} in Studio anzeigen",
+      openInStudio: "Im Studio ansehen",
+      askAgentFix: "Bitten Sie den Agenten, das Problem zu beheben {{name}}",
+      runScript: "Führen Sie {{name}} aus",
+      appService: "App-Dienst",
+      command: "Befehl",
+      workspaceLocation: "Standort des Arbeitsbereichs",
+      computer: "Computer",
+      projectComputerLabel: "Projekt {{project}}, Computer {{computer}}",
+      unknownProject: "Unbekanntes Projekt",
+      projectComputerHint:
+        "Zeigen Sie die vollständigen Projekt- und Computernamen an",
+      agentRunning: "Agent läuft",
+    },
+    nav: {
+      app: "App",
+      desktop: "Desktop",
+      agent: "Agent",
+    },
+    tools: {
+      backToWorkspace: "Zurück zum Arbeitsbereich",
+      workspaceUnavailable:
+        "Der Arbeitsbereich ist nicht verfügbar. Kehren Sie zu „Projekte“ zurück, um diesen Computer zu überprüfen.",
+      tool: "Tool",
+      selectTool: "Wählen Sie ein Werkzeug aus",
+      noTools: "Keine Arbeitsbereichstools verfügbar",
+      requiresNewer:
+        "Workspace-Tools erfordern einen neueren Amble Host und den entsprechenden Zugriff.",
+      names: {
+        tasks: "Aufgaben",
+        board: "Arbeitsbereichstafel",
+        environments: "Entwicklungsumgebung (experimentell)",
+        cleanup: "Aufräumen des Arbeitsbereichs",
+      },
+    },
+    modes: {
+      agent: {
+        label: "Agent",
+        description:
+          "Nehmen Sie Änderungen vor und führen Sie die Aufgabe durch.",
+      },
+      plan: {
+        label: "Vorhaben",
+        description: "Erkunden Sie den Ansatz und erstellen Sie einen Plan.",
+      },
+      debug: {
+        label: "Debuggen",
+        description:
+          "Untersuchen Sie ein Problem, beheben Sie seine Ursache und überprüfen Sie es.",
+      },
+      multitask: {
+        label: "Multitasking",
+        description: "Teilen Sie die Arbeit auf parallele Agenten auf.",
+      },
+      ask: {
+        label: "Fragen",
+        description: "Stellen Sie Fragen und erhalten Sie Erklärungen.",
+      },
+      orchestrate: {
+        label: "Orchestrieren",
+        description:
+          "Geteilte Arbeit: hier, auf mehreren Computern oder mit einem Remote-Modell.",
+      },
+      manager: {
+        label: "Manager",
+        description:
+          "Schlagen Sie zielgerichtete Arbeiten vor, koordinieren Sie Spezialisten und überprüfen Sie die Ergebnisse.",
+      },
+      title: "Aufgabenmodus",
+      accessibility: "Aufgabenmodus: {{mode}}",
+    },
+  },
+  id: {
+    composer: {
+      fileFreshness: {
+        capture: "Tangkap berkas",
+        check: "Periksa perubahannya",
+        checkAgain: "Periksa lagi",
+        retry: "Coba lagi",
+        review: "Tinjau perubahan",
+        hideReview: "Sembunyikan perubahan",
+        refresh: "Lampirkan versi terbaru",
+        captured: "Lampiran yang diambil",
+        latest: "File terakhir yang diperiksa",
+        disabled:
+          "Hubungkan ke komputer dan selesaikan pengiriman saat ini untuk memeriksa file.",
+        badge: {
+          reference: "Hanya jalur",
+          captured: "Teks diambil {{time}}",
+          checking: "Memeriksa…",
+          capturing: "Menangkap…",
+          current: "Tidak berubah pada pemeriksaan terakhir",
+          changed: "Berubah sejak penangkapan",
+          scopeChanged: "Dari ruang kerja lain",
+          unsupported: "Teks tidak dapat ditangkap",
+          unavailable: "Tidak dapat membaca file",
+        },
+        hint: {
+          keepsCapture: "Teks yang diambil {{time}} tetap terlampir.",
+          pathOnly: "Hanya jalur file yang dikirim.",
+          changed:
+            "Pesan mengirimkan teks yang diambil {{time}} hingga Anda melampirkan versi terbaru.",
+          scopeChanged:
+            "Diambil di komputer atau ruang kerja lain. Hapus dan lampirkan file dari ruang kerja ini.",
+          unsupported:
+            "Capture mendukung file teks UTF-8 hingga 256 KiB di ruang kerja ini.",
+          unavailable: "Periksa koneksi dan akses Anda ke proyek ini.",
+        },
+        view: {
+          changes: "Perubahan",
+          captured: "Ditangkap",
+          latest: "Terbaru",
+        },
+        comparison: {
+          checkAgainLabel:
+            "Periksa kembali file tersebut tanpa mengubah lampirannya",
+          tooLarge:
+            "Terlalu besar untuk membandingkan baris demi baris. Setiap versi ditampilkan secara lengkap.",
+          lineEndings:
+            "Hanya akhir baris yang berubah. Bandingkan versi persisnya.",
+          statsLabel: "{{added}} baris ditambahkan, baris {{removed}} dihapus",
+          refreshHint:
+            "Membaca ulang file dan mengganti teks yang diambil. Pesan dan file Anda tetap apa adanya.",
+        },
+      },
+      guided: {
+        title: "Apa yang ingin Anda ubah?",
+        screenshotHint:
+          "Tambahkan tangkapan layar untuk menunjukkan maksud Anda.",
+        starters: {
+          feature: "Tambahkan fitur",
+          look: "Ubah tampilannya",
+          fix: "Perbaiki masalah",
+        },
+        starterDrafts: {
+          feature: "Saya ingin menambahkan fitur itu",
+          look: "Saya ingin mengubah tampilan aplikasi.",
+          fix: "Ada yang tidak berfungsi. Inilah yang terjadi:",
+        },
+        task: {
+          agent: "Ubah aplikasi",
+          plan: "Rencana",
+          ask: "Ajukan pertanyaan",
+          more: "Opsi tugas lainnya",
+          title: "Bantuan dengan tugas ini",
+          agentHint: "Buat perubahan pada aplikasi ini.",
+          askHint: "Minta penjelasan; izin saat ini masih berlaku.",
+        },
+        progress: {
+          needsInput: "Membutuhkan masukan Anda",
+          needsInputHint:
+            "Tinjau pertanyaan atau permintaan izin dalam obrolan ini.",
+          starting: "Memulai permintaan Anda",
+          working: "Mengerjakan permintaan Anda",
+          stopping: "Menghentikan permintaan ini",
+          failed: "Permintaan gagal",
+          failedHint:
+            "Periksa kesalahan pada chat ini, lalu pilih cara melanjutkan.",
+        },
+      },
+      placeholders: {
+        desktop:
+          "Kirim pesan ke agen, tandai @files, atau gunakan /commands dan /skills",
+        mobile: "Pesan, @files, /commands",
+        fallback: "Pesan...",
+        terminal: "Prompt",
+      },
+      input: {
+        terminalAccessibilityLabel: "Perintah terminal",
+      },
+      attachments: {
+        recentPrompts: "Petunjuk terbaru",
+        addImage: "Tambahkan gambar",
+        addMedia: "Tambahkan foto atau video",
+        pasteImage: "Tempel gambar",
+        addFile: "Unggah berkas",
+        addIssueOrPr: "Tambahkan masalah atau PR",
+        addIssueOrPr_mr: "Tambahkan masalah atau MR",
+        dropImagesHere: "Letakkan gambar di sini",
+        dropFilesHere: "Letakkan file di sini",
+        editQueuedMessage: "Edit pesan dalam antrean",
+        sendQueuedMessageNow: "Kirim pesan antri sekarang",
+        openImage: "Buka lampiran gambar",
+        removeImage: "Hapus lampiran gambar",
+        removeFile: "Hapus lampiran file",
+        openGithub: "Buka {{kind}} {{number}}",
+        removeGithub: "Hapus {{kind}} {{number}}",
+        element: "Elemen",
+        openBrowserElement: "Buka lampiran elemen browser",
+        removeBrowserElement: "Hapus lampiran elemen browser",
+        openReview: "Buka lampiran ulasan",
+        removeReview: "Hapus lampiran ulasan",
+      },
+      errors: {
+        uploadFailed: "Gagal mengunggah file",
+        fileTooLarge: "{{fileName}} terlalu besar (maks {{size}})",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "Dimodifikasi",
+            added: "Ditambahkan",
+            deleted: "Dihapus",
+            untracked: "Tidak terlacak",
+            conflicted: "Berkonflik",
+            renamed: "Berganti nama",
+          },
+          directory: "{{count}} mengubah file; termasuk {{status}}",
+          directory_one: "{{count}} mengubah file; termasuk {{status}}",
+          directory_other: "{{count}} mengubah file; termasuk {{status}}",
+          staleDescription: "{{status}}; status Git terakhir yang diketahui",
+          clean: "Tidak ada Git perubahan",
+          changed: "{{count}} mengubah file",
+          changed_one: "{{count}} mengubah file",
+          changed_other: "{{count}} mengubah file",
+          states: {
+            loading: "Memuat status Git?",
+            limited:
+              "Beberapa Git perubahan tidak tersedia. Segarkan atau lihat Perubahan.",
+            unsupported: "Status Git tidak tersedia di komputer ini",
+            offline: "Status Git tidak tersedia saat komputer ini offline",
+            stale:
+              "Menampilkan status Git yang terakhir diketahui. Segarkan saat terhubung.",
+            unavailable:
+              "Status Git tidak tersedia. Segarkan untuk mencoba lagi.",
+            "not-git": "Bukan repositori Git",
+          },
+        },
+        import: {
+          drop: "Letakkan file ke {{directory}}",
+          progress: "Mengimpor {{name}}...",
+          complete: "File {{count}} yang diimpor. Gagal: {{failed}}.",
+          foldersUnsupported:
+            "Jatuhkan file satu per satu. Impor folder tidak didukung (FILE_IMPORT_DIRECTORY_UNSUPPORTED).",
+          tooLarge:
+            "{{name}} melebihi batas impor 8 MiB (FILE_IMPORT_TOO_LARGE). Pilih file yang lebih kecil.",
+          replaceTitle: "Ganti berkas?",
+          replaceMessage: "Ganti {{path}} dengan file yang dijatuhkan?",
+          replace: "Ganti",
+          failed: "Tidak dapat mengimpor {{name}} ({{code}}).",
+          refreshFailed:
+            "File telah diimpor, namun daftarnya tidak dapat disegarkan. Gunakan Segarkan (FILE_IMPORT_REFRESH_FAILED).",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "Agen baru",
+          setup: "Penyiapan",
+          workspaceSetup: "Pengaturan ruang kerja",
+          terminal: "Terminal",
+          browser: "Peramban",
+          preview: "Pratinjau",
+          remoteDesktop: "Desktop Jarak Jauh",
+          tasks: "Tugas",
+          localApps: "Desktop Jarak Jauh",
+          agent: "Agen",
+          workspace: "Ruang kerja",
+        },
+        menu: {
+          copyFilePath: "Salin jalur file",
+        },
+        actions: {
+          pullRequest: "Tarik permintaan",
+          terminalProfilesMenu: "Profil terminal",
+          editTerminalProfiles: "Sunting profil",
+        },
+        toasts: {
+          filePathCopiedLabel: "Jalur berkas",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "Basis perbandingan",
+          trigger: "Basis perbandingan: {{base}}",
+          workspace: "Basis ruang kerja",
+          search: "Cari cabang yang dimuat",
+          empty: "Tidak ada cabang yang dimuat yang cocok.",
+          loading: "Memuat cabang perbandingan…",
+          failed:
+            "Cabang perbandingan tidak tersedia. Coba lagi atau gunakan basis ruang kerja.",
+          unsupported:
+            "Memilih basis perbandingan memerlukan dukungan referensi Git yang diperbarui di komputer ini.",
+          offline: "Hubungkan kembali untuk memilih basis perbandingan.",
+          denied:
+            "Cabang perbandingan tidak tersedia untuk akses ruang kerja ini.",
+          loadMore: "Muat lebih banyak cabang",
+          retry: "Coba Lagi",
+          reset: "Gunakan basis ruang kerja",
+          local: "Cabang lokal",
+          remote: "Cabang terpencil",
+          storage: "Pilihan ini tidak dapat diingat pada perangkat ini.",
+          coverage:
+            "Pencarian mencakup cabang yang dimuat. Muat lebih banyak untuk menyertakan cabang tambahan.",
+          unavailable:
+            "Basis perbandingan yang disimpan tidak tersedia di komputer ini. Gunakan basis ruang kerja atau pilih cabang lain.",
+        },
+        diff: {
+          base: "basis",
+          commits: {
+            title: "Berkomitmen",
+          },
+        },
+        openInEditor: {
+          openFileIn: "Buka {{fileName}} di {{target}}",
+        },
+        pr: {
+          sections: {
+            pipeline: "Saluran pipa",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "Manual",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "Repositori saat ini",
+        repositoryViews: "Tampilan repositori",
+        fetchRemote: "Ambil {{remote}}",
+        openRepositoryIn: "Buka repositori di {{target}}",
+        openIn: "Buka di {{target}}",
+        noLocalChanges: "Tidak ada perubahan lokal",
+        selectChangedFile: "Pilih file yang diubah",
+        cleanWorktreeHint:
+          "Tidak ada perubahan yang tidak dikomit pada pohon kerja ini. Pilih apa yang harus dilakukan selanjutnya.",
+        reviewFilesHint:
+          "Pilih file di sebelah kiri untuk meninjau perubahan yang berfungsi dan bertahap.",
+        reviewBranch: "Tinjau cabang ini",
+        viewRepositoryFiles: "Lihat file di repositori Anda",
+        openRepositoryOnGitHub: "Buka halaman repositori di GitHub",
+        viewOnGitHub: "Lihat pada GitHub",
+        label: "GitHub",
+        subtitle:
+          "Perubahan, riwayat, cabang, pohon kerja, dan permintaan tarik",
+        section: "GitHub tampilan",
+        notGit:
+          "Kontrol GitHub memerlukan repositori Git. File tetap tersedia di Explorer.",
+        history: "Sejarah",
+        branches: "Cabang",
+        worktrees: "Pohon kerja",
+        pullRequest: "Tarik permintaan",
+        pullRequest_mr: "Permintaan penggabungan",
+        changes: "Perubahan",
+        currentWorktree: "Pohon kerja saat ini",
+        switchWorktree: "Beralih pohon kerja: {{name}}",
+        openChanges: "Buka Perubahan di Explorer",
+        changesNeedUpdate:
+          "Perbarui Amble di komputer ini untuk meninjau dan menampilkan file di sini. Perubahan tetap tersedia di Explorer.",
+        repositoryName: "Gudang",
+        currentBranch: "Cabang saat ini",
+        upToDate: "Terkini dengan {{upstream}}",
+        selectCommit: "Pilih komit",
+        selectCommitHint:
+          "Pilih penerapan dari riwayat untuk meninjau perubahannya.",
+        loading: "Memuat repositori…",
+        retry: "Coba Lagi",
+        refresh: "Muat ulang",
+        gitActions: "Git tindakan",
+        help: {
+          action: "Membantu",
+          title: "Git bantuan",
+          back: "Kembali ke repositori",
+          allTopics: "Semua topik",
+          search: "Cari bantuan Git",
+          noResults:
+            "Tidak ada topik yang cocok. Coba perintah Git atau frasa yang lebih pendek.",
+          language:
+            "Git panduan saat ini dalam bahasa Inggris. Contoh menjelaskan perintah terminal; mereka tidak menjalankannya.",
+          inAmble: "Dalam Amble",
+          howTo: "Bagaimana cara menggunakannya",
+          examples: "Contoh terminal",
+          exampleHint:
+            "Ganti contoh jalur, cabang, dan nama komit. Baca langkah-langkahnya sebelum menggunakan perintah.",
+          caution: "Sebelum Anda melanjutkan",
+          manual: "Buka panduan Git.",
+          related: "Topik terkait",
+          loading: "Memuat bantuan Git…",
+        },
+        offline:
+          "Komputer terputus. Menampilkan data repositori terakhir yang diketahui.",
+        statusError:
+          "Tidak dapat memuat status repositori. Gunakan Refresh untuk mencoba lagi.",
+        detachedHead: "KEPALA terpisah",
+        uncommitted: "Perubahan yang tidak dikomit",
+        syncStatus: "{{ahead}} di depan · {{behind}} di belakang {{upstream}}",
+        current: "Saat ini",
+        historyTitle: "Komit sejarah",
+        searchHistory:
+          "Pencarian dilakukan berdasarkan pesan, penulis atau SHA",
+        searchCommits: "Pencarian dilakukan",
+        clearSearch: "Hapus pencarian",
+        recent: "Sejarah terkini",
+        ahead: "Di depan pangkalan",
+        onBase: "Di pangkalan",
+        onBaseBranch: "Pada {{branch}}",
+        openCommit: "Buka komit",
+        changedFiles: "{{count}} mengubah file",
+        unpushed: "Tidak didorong",
+        local: "Lokal",
+        remote: "Terpencil",
+        branchSync: "{{ahead}} di depan · {{behind}} di belakang jarak jauh",
+        noCommits: "Tidak ada komitmen yang cocok dengan tampilan ini.",
+        historyLimit: "Komit sebelum basis dan 10 komitmen basis terbaru.",
+        historyUnsupported:
+          "Perbarui komputer untuk melihat riwayat penerapan.",
+        historyError: "Tidak dapat memuat riwayat penerapan.",
+        switchBranch: "Beralih cabang",
+        searchBranches: "Cari cabang lokal dan terpencil",
+        searchBranchesShort: "Cari cabang",
+        noBranches: "Tidak ada cabang yang cocok.",
+        branchesError: "Tidak dapat memuat cabang.",
+        branchLimit:
+          "Hingga 200 pertandingan. Cari untuk menemukan cabang lain.",
+        archivesShow: "Ruang kerja yang diarsipkan",
+        archivesBack: "Ruang kerja aktif",
+        archivesRecovery:
+          "Buka ruang kerja yang diarsipkan untuk meninjau pemulihan. Pemulihan adalah tindakan eksplisit yang terpisah; perubahan yang dihapus dan belum dikomit tidak dapat dipulihkan.",
+        archivesEmpty: "Tidak ada ruang kerja yang diarsipkan di halaman ini.",
+        archivesOpen: "Tinjau pemulihan",
+        archivesOpenNamed: "Tinjau pemulihan untuk {{name}}",
+        archivesPrevious: "Halaman sebelumnya",
+        archivesNext: "Halaman selanjutnya",
+        archivesArchive: "Ruang kerja arsip…",
+        archivesArchiveNamed: "Arsip {{name}}",
+        archivesArchiveUnavailable:
+          "Pengarsipan tidak tersedia hingga pohon kerja tertaut yang ada, terkelola, dan tidak terkunci ditinjau.",
+        worktreesTitle: "Amble pohon kerja",
+        worktreesScope:
+          "Ruang kerja untuk proyek ini terdaftar di Amble di komputer ini.",
+        worktree: "pohon kerja",
+        localCheckout: "Ruang kerja lokal",
+        newWorkspace: "Baru",
+        open: "Buka",
+        dependencyAlerts: "Peringatan ketergantungan",
+        plugin: {
+          "not-installed":
+            "Panel GitHub adalah sebuah plugin dan tidak diinstal pada komputer ini.",
+          disabled: "Plugin panel GitHub diinstal tetapi dinonaktifkan.",
+          failed: "Plugin panel GitHub gagal dimulai.",
+          unknown:
+            "Amble tidak dapat memastikan bahwa plugin panel GitHub telah diinstal.",
+        },
+      },
+      pullRequest: {
+        label: "Tarik permintaan",
+      },
+      diff: {
+        diffLabel: "Beda",
+      },
+    },
+    review: {
+      structured: {
+        title: "Tinjau kemajuan",
+        summary: "Meninjau {{reviewed}} dari {{total}} file",
+        open: "Alat ulasan",
+        suggest: "Sarankan penggantian",
+        replacement: "Kode pengganti",
+        original: "Diulas asli",
+        endLine: "Baris terakhir",
+        note: "Catatan ulasan",
+        save: "Simpan saran",
+        edit: "Sunting saran",
+        current: "Revisi saat ini",
+        stale: "Saran yang ketinggalan jaman",
+        unavailable: "Revisi tidak tersedia",
+        unavailableHint:
+          "Hubungkan kembali ke host yang menyediakan revisi ulasan.",
+        filteredHint:
+          "Tampilkan perubahan spasi untuk menandai file yang ditinjau.",
+        partialHint:
+          "Kemajuan peninjauan tidak tersedia saat perbandingan ini dimuat, tidak lengkap, atau gagal.",
+        staleHint:
+          "Versi yang ditinjau berubah. Saran ini disimpan dalam draf Anda dan dikecualikan dari masukan.",
+        rangeHint:
+          "Pilih hingga 200 garis terlihat berturut-turut di sisi baru.",
+        artifactHint:
+          "Menyimpan menambahkan saran ulasan. Itu tidak mengubah file.",
+        mark: "Tandai ditinjau",
+        reviewed: "Ditinjau",
+        empty: "Tidak ada file yang dapat ditinjau",
+        staleCount: "{{count}} saran perlu ditinjau",
+        tooLong: "Kode pengganti terlalu panjang.",
+        invalidRange: "Pilih rentang garis terlihat yang valid.",
+        progressHint:
+          "Tanda tinjauan hanya berlaku untuk revisi perbandingan ini.",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "Sinkronkan daftar obrolan dan ruang kerja",
+          description:
+            "Menyinkronkan obrolan, pin, dan tata letak bilah sisi Anda di seluruh perangkat.",
+          offEffect:
+            "Menonaktifkan sinkronisasi akan menyimpan daftar terkini di sini. Perangkat lain tidak terpengaruh.",
+          "signed-out":
+            "Masuk untuk menyinkronkan pin dan urutan daftar. Tab obrolan disinkronkan melalui host yang terhubung.",
+          disabled:
+            "Mati di perangkat ini. Perangkat Anda yang lain tidak terpengaruh.",
+          syncing: "Menyinkronkan?",
+          synced: "Terkini",
+          unavailable:
+            "Tidak dapat menyinkronkan saat ini. Perubahan tetap ada di perangkat ini; tetap bekerja secara lokal.",
+          capacity:
+            "Penyimpanan sinkronisasi penuh. Perubahan baru tetap ada di perangkat ini.",
+          storageFull:
+            "Penyimpanan daftar penuh di perangkat ini. Perubahan belum disimpan; biarkan Amble tetap terbuka.",
+          storageFailed:
+            "Tidak dapat menyimpan perubahan daftar chat/ruang kerja di perangkat ini. Biarkan Amble tetap terbuka untuk menyimpannya.",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "Desktop Jarak Jauh",
+      workspaceTools: "Alat ruang kerja",
+      managePreviews: "Kelola pratinjau aplikasi",
+      reviewChanges: "Tinjau perubahan",
+      appControls: "Kontrol aplikasi",
+      runApp: "Jalankan aplikasi",
+      openingApp: "Membuka aplikasi...",
+      refreshScripts: "Segarkan skrip",
+      refreshingScripts: "Menyegarkan skrip…",
+      editScripts: "Sunting skrip",
+      scriptCompleted: "Diselesaikan",
+      scriptStopped: "Dihentikan",
+      viewErrorTimeline: "Lihat garis waktu kesalahan dan terminal",
+      viewRunTimeline: "Lihat garis waktu dan terminal yang dijalankan",
+      openNamedInStudio: "Lihat {{name}} di Studio",
+      openInStudio: "Lihat di Studio",
+      askAgentFix: "Minta agen untuk memperbaikinya {{name}}",
+      runScript: "Jalankan {{name}}",
+      appService: "Layanan aplikasi",
+      command: "Perintah",
+      workspaceLocation: "Lokasi ruang kerja",
+      computer: "Komputer",
+      projectComputerLabel: "Proyek {{project}}, komputer {{computer}}",
+      unknownProject: "Proyek tidak diketahui",
+      projectComputerHint: "Tampilkan proyek lengkap dan nama komputer",
+      agentRunning: "Agen berjalan",
+    },
+    nav: {
+      app: "Aplikasi",
+      desktop: "Desktop",
+      agent: "Agen",
+    },
+    tools: {
+      backToWorkspace: "Kembali ke ruang kerja",
+      workspaceUnavailable:
+        "Ruang kerja tidak tersedia. Kembali ke Proyek untuk memeriksa komputer ini.",
+      tool: "Alat",
+      selectTool: "Pilih alat",
+      noTools: "Tidak ada alat ruang kerja yang tersedia",
+      requiresNewer:
+        "Alat ruang kerja memerlukan host Amble yang lebih baru dan akses yang sesuai.",
+      names: {
+        tasks: "Tugas",
+        board: "Papan ruang kerja",
+        environments: "Lingkungan pengembangan (Eksperimental)",
+        cleanup: "Pembersihan ruang kerja",
+      },
+    },
+    modes: {
+      agent: {
+        label: "Agen",
+        description: "Buat perubahan dan laksanakan tugas tersebut.",
+      },
+      plan: {
+        label: "Rencana",
+        description: "Jelajahi pendekatannya dan buatlah rencana.",
+      },
+      debug: {
+        label: "Men-debug",
+        description: "Selidiki masalah, perbaiki penyebabnya, dan verifikasi.",
+      },
+      multitask: {
+        label: "Multitugas",
+        description: "Bagi pekerjaan di seluruh agen paralel.",
+      },
+      ask: {
+        label: "Bertanya",
+        description: "Ajukan pertanyaan dan dapatkan penjelasan.",
+      },
+      orchestrate: {
+        label: "Mengatur",
+        description:
+          "Pekerjaan terpisah: di sini, antar komputer, atau dengan model jarak jauh.",
+      },
+      manager: {
+        label: "Manajer",
+        description:
+          "Usulkan cakupan kerja, koordinasikan spesialis, dan tinjau hasilnya.",
+      },
+      title: "Modus tugas",
+      accessibility: "Mode tugas: {{mode}}",
+    },
+  },
+  it: {
+    composer: {
+      fileFreshness: {
+        capture: "Cattura file",
+        check: "Controlla le modifiche",
+        checkAgain: "Ricontrolla",
+        retry: "Riprova",
+        review: "Esaminare le modifiche",
+        hideReview: "Nascondi modifiche",
+        refresh: "Allega l'ultima versione",
+        captured: "Attaccamento catturato",
+        latest: "Ultimo file controllato",
+        disabled:
+          "Connettersi al computer e terminare l'invio corrente per controllare i file.",
+        badge: {
+          reference: "Solo percorso",
+          captured: "Testo catturato {{time}}",
+          checking: "Verifica…",
+          capturing: "Catturare…",
+          current: "Invariato all'ultimo controllo",
+          changed: "Modificato dalla cattura",
+          scopeChanged: "Da un altro spazio di lavoro",
+          unsupported: "Impossibile acquisire il testo",
+          unavailable: "Impossibile leggere il file",
+        },
+        hint: {
+          keepsCapture: "Il testo catturato {{time}} rimane allegato.",
+          pathOnly: "Viene inviato solo il percorso del file.",
+          changed:
+            "Il messaggio invia il testo catturato {{time}} finché non si allega la versione più recente.",
+          scopeChanged:
+            "Catturato su un altro computer o spazio di lavoro. Rimuovilo e allega il file da questa area di lavoro.",
+          unsupported:
+            "Capture supporta file di testo UTF-8 fino a 256 KiB in questo spazio di lavoro.",
+          unavailable:
+            "Controlla la connessione e il tuo accesso a questo progetto.",
+        },
+        view: {
+          changes: "Cambiamenti",
+          captured: "Catturato",
+          latest: "Più recente",
+        },
+        comparison: {
+          checkAgainLabel:
+            "Controlla di nuovo il file senza modificare l'allegato",
+          tooLarge:
+            "Troppo grande per essere confrontato riga per riga. Ogni versione è mostrata per intero.",
+          lineEndings:
+            "Sono cambiate solo le terminazioni di riga. Confronta le versioni esatte.",
+          statsLabel: "{{added}} righe aggiunte, {{removed}} righe rimosse",
+          refreshHint:
+            "Rilegge il file e sostituisce il testo catturato. Il tuo messaggio e il file rimangono così come sono.",
+        },
+      },
+      guided: {
+        title: "Cosa vorresti cambiare?",
+        screenshotHint: "Aggiungi uno screenshot per mostrare cosa intendi.",
+        starters: {
+          feature: "Aggiungi una funzionalità",
+          look: "Cambia l'aspetto",
+          fix: "Risolvi un problema",
+        },
+        starterDrafts: {
+          feature: "Vorrei aggiungere una funzionalità che",
+          look: "Vorrei cambiare l'aspetto dell'app.",
+          fix: "Qualcosa non funziona. Ecco cosa è successo:",
+        },
+        task: {
+          agent: "Cambia app",
+          plan: "Piano",
+          ask: "Fai una domanda",
+          more: "Altre opzioni di attività",
+          title: "Aiuta con questo compito",
+          agentHint: "Apporta modifiche a questa app.",
+          askHint:
+            "Richiedere una spiegazione; si applicano ancora le autorizzazioni attuali.",
+        },
+        progress: {
+          needsInput: "Ha bisogno del tuo contributo",
+          needsInputHint:
+            "Esamina la domanda o la richiesta di autorizzazione in questa chat.",
+          starting: "Avvio della tua richiesta",
+          working: "Lavorando sulla tua richiesta",
+          stopping: "Interruzione di questa richiesta",
+          failed: "Richiesta non riuscita",
+          failedHint:
+            "Controlla l'errore in questa chat, quindi scegli come continuare.",
+        },
+      },
+      placeholders: {
+        desktop:
+          "Invia un messaggio all'agente, tagga @files o utilizza /commands e /skills",
+        mobile: "Messaggio, @files, /commands",
+        fallback: "Messaggio...",
+        terminal: "Prompt",
+      },
+      input: {
+        terminalAccessibilityLabel: "Richiesta del terminale",
+      },
+      attachments: {
+        recentPrompts: "Suggerimenti recenti",
+        addImage: "Aggiungi immagine",
+        addMedia: "Aggiungi foto o video",
+        pasteImage: "Incolla l'immagine",
+        addFile: "Carica file",
+        addIssueOrPr: "Aggiungi problema o PR",
+        addIssueOrPr_mr: "Aggiungi problema o MR",
+        dropImagesHere: "Rilascia le immagini qui",
+        dropFilesHere: "Rilascia i file qui",
+        editQueuedMessage: "Modifica messaggio in coda",
+        sendQueuedMessageNow: "Invia subito il messaggio in coda",
+        openImage: "Apri l'immagine allegata",
+        removeImage: "Rimuovi l'immagine allegata",
+        removeFile: "Rimuovere il file allegato",
+        openGithub: "Apri {{kind}} {{number}}",
+        removeGithub: "Rimuovi {{kind}} {{number}}",
+        element: "Elemento",
+        openBrowserElement: "Apri l'allegato dell'elemento del browser",
+        removeBrowserElement: "Rimuovi l'allegato dell'elemento del browser",
+        openReview: "Apri l'allegato di recensione",
+        removeReview: "Rimuovi l'allegato della recensione",
+      },
+      errors: {
+        uploadFailed: "Impossibile caricare il file",
+        fileTooLarge: "{{fileName}} è troppo grande (massimo {{size}})",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "Modificato",
+            added: "Aggiunto",
+            deleted: "Eliminato",
+            untracked: "Non tracciato",
+            conflicted: "Conflitto",
+            renamed: "Rinominato",
+          },
+          directory: "{{count}} ha cambiato file; include {{status}}",
+          directory_one: "{{count}} ha cambiato file; include {{status}}",
+          directory_other: "{{count}} ha cambiato file; include {{status}}",
+          staleDescription: "{{status}}; ultimo stato Git conosciuto",
+          clean: "Nessuna modifica Git.",
+          changed: "{{count}} ha cambiato file",
+          changed_one: "{{count}} ha cambiato file",
+          changed_other: "{{count}} ha cambiato file",
+          states: {
+            loading: "Caricamento dello stato Git?",
+            limited:
+              "Alcune Git modifiche non sono disponibili. Aggiorna o visualizza le modifiche.",
+            unsupported: "Lo stato Git non è disponibile su questo computer",
+            offline:
+              "Lo stato Git non è disponibile mentre il computer è offline",
+            stale:
+              "Mostra l'ultimo stato Git conosciuto. Aggiorna quando connesso.",
+            unavailable:
+              "Lo stato Git non è disponibile. Aggiorna per riprovare.",
+            "not-git": "Non un Git repository",
+          },
+        },
+        import: {
+          drop: "Rilascia i file in {{directory}}",
+          progress: "Importazione {{name}}...",
+          complete: "File {{count}} importati. Non riuscito: {{failed}}.",
+          foldersUnsupported:
+            "Rilascia i file individualmente. L'importazione di cartelle non è supportata (FILE_IMPORT_DIRECTORY_UNSUPPORTED).",
+          tooLarge:
+            "{{name}} supera il limite di importazione di 8 MiB (FILE_IMPORT_TOO_LARGE). Scegli un file più piccolo.",
+          replaceTitle: "Sostituire il file?",
+          replaceMessage: "Sostituire {{path}} con il file eliminato?",
+          replace: "Sostituisci",
+          failed: "Impossibile importare {{name}} ({{code}}).",
+          refreshFailed:
+            "I file sono stati importati, ma non è stato possibile aggiornare l'elenco. Utilizza Aggiorna (FILE_IMPORT_REFRESH_FAILED).",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "Nuovo agente",
+          setup: "Configurazione",
+          workspaceSetup: "Configurazione dell'area di lavoro",
+          terminal: "Terminale",
+          browser: "Navigatore",
+          preview: "Anteprima",
+          remoteDesktop: "Desktop remoto",
+          tasks: "Attività",
+          localApps: "Desktop remoto",
+          agent: "Agente",
+          workspace: "Spazio di lavoro",
+        },
+        menu: {
+          copyFilePath: "Copia il percorso del file",
+        },
+        actions: {
+          pullRequest: "Richiesta pull",
+          terminalProfilesMenu: "Profili terminali",
+          editTerminalProfiles: "Modifica profili",
+        },
+        toasts: {
+          filePathCopiedLabel: "Percorso del file",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "Base di confronto",
+          trigger: "Base di confronto: {{base}}",
+          workspace: "Base dell'area di lavoro",
+          search: "Cerca rami caricati",
+          empty: "Nessun ramo caricato corrisponde.",
+          loading: "Caricamento dei rami di confronto…",
+          failed:
+            "I rami di confronto non sono disponibili. Riprovare o utilizzare la base dell'area di lavoro.",
+          unsupported:
+            "La scelta di una base di confronto richiede il supporto di riferimento Git aggiornato su questo computer.",
+          offline: "Riconnettiti per scegliere una base di confronto.",
+          denied:
+            "I rami di confronto non sono disponibili per questo accesso all'area di lavoro.",
+          loadMore: "Carica più rami",
+          retry: "Riprova",
+          reset: "Utilizza la base dell'area di lavoro",
+          local: "Filiale locale",
+          remote: "Filiale remota",
+          storage:
+            "Questa scelta non può essere ricordata su questo dispositivo.",
+          coverage:
+            "La ricerca copre i rami caricati. Carica altro per includere rami aggiuntivi.",
+          unavailable:
+            "La base di confronto salvata non è disponibile su questo computer. Utilizza la base dell'area di lavoro o scegli un altro ramo.",
+        },
+        diff: {
+          base: "base",
+          commits: {
+            title: "Si impegna",
+          },
+        },
+        openInEditor: {
+          openFileIn: "Apri {{fileName}} in {{target}}",
+        },
+        pr: {
+          sections: {
+            pipeline: "Conduttura",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "Manuale",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "Deposito attuale",
+        repositoryViews: "Viste del repository",
+        fetchRemote: "Recupera {{remote}}",
+        openRepositoryIn: "Apri il repository in {{target}}",
+        openIn: "Apri tra {{target}}",
+        noLocalChanges: "Nessun cambiamento locale",
+        selectChangedFile: "Seleziona un file modificato",
+        cleanWorktreeHint:
+          "Non sono presenti modifiche non confermate in questo albero di lavoro. Scegli cosa fare dopo.",
+        reviewFilesHint:
+          "Seleziona un file a sinistra per esaminarne il funzionamento e le modifiche graduali.",
+        reviewBranch: "Esamina questo ramo",
+        viewRepositoryFiles: "Visualizza i file nel tuo repository",
+        openRepositoryOnGitHub: "Apri la pagina del repository su GitHub",
+        viewOnGitHub: "Visualizza su GitHub",
+        label: "GitHub",
+        subtitle:
+          "Modifiche, cronologia, rami, alberi di lavoro e richieste pull",
+        section: "GitHub vista",
+        notGit:
+          "I GitHub controlli necessitano di un Git repository. I file rimangono disponibili in Explorer.",
+        history: "Storia",
+        branches: "Rami",
+        worktrees: "Alberi di lavoro",
+        pullRequest: "Richiesta pull",
+        pullRequest_mr: "Richiesta di unione",
+        changes: "Cambiamenti",
+        currentWorktree: "Albero di lavoro corrente",
+        switchWorktree: "Cambia albero di lavoro: {{name}}",
+        openChanges: "Apri Modifiche in Explorer",
+        changesNeedUpdate:
+          "Aggiorna Amble su questo computer per rivedere e organizzare i file qui. Le modifiche rimangono disponibili in Explorer.",
+        repositoryName: "Deposito",
+        currentBranch: "Ramo attuale",
+        upToDate: "Aggiornato con {{upstream}}",
+        selectCommit: "Seleziona un impegno",
+        selectCommitHint:
+          "Scegli un commit dalla cronologia per esaminarne le modifiche.",
+        loading: "Caricamento archivio…",
+        retry: "Riprova",
+        refresh: "Aggiorna",
+        gitActions: "Git azioni",
+        help: {
+          action: "Aiuto",
+          title: "Git aiuto",
+          back: "Torna al deposito",
+          allTopics: "Tutti gli argomenti",
+          search: "Cerca Git aiuto",
+          noResults:
+            "Nessun argomento corrisponde. Prova un comando Git o una frase più breve.",
+          language:
+            "Git le guide sono attualmente in inglese. Gli esempi spiegano i comandi del terminale; non li eseguono.",
+          inAmble: "Nel Amble",
+          howTo: "Come usarlo",
+          examples: "Esempi di terminali",
+          exampleHint:
+            "Sostituisci percorsi, rami e nomi di commit di esempio. Leggere i passaggi prima di utilizzare un comando.",
+          caution: "Prima di continuare",
+          manual: "Apri il manuale Git.",
+          related: "Argomenti correlati",
+          loading: "Caricamento della guida Git…",
+        },
+        offline:
+          "Computer disconnesso. Visualizzazione degli ultimi dati del repository conosciuti.",
+        statusError:
+          "Impossibile caricare lo stato del repository. Utilizzare Aggiorna per riprovare.",
+        detachedHead: "TESTA staccata",
+        uncommitted: "Modifiche non vincolate",
+        syncStatus: "{{ahead}} davanti · {{behind}} dietro {{upstream}}",
+        current: "Attuale",
+        historyTitle: "Commetti la cronologia",
+        searchHistory: "Cerca commit per messaggio, autore o SHA",
+        searchCommits: "La ricerca si impegna",
+        clearSearch: "Cancella ricerca",
+        recent: "Storia recente",
+        ahead: "Davanti alla base",
+        onBase: "Sulla base",
+        onBaseBranch: "Il {{branch}}",
+        openCommit: "Apri commit",
+        changedFiles: "{{count}} ha cambiato file",
+        unpushed: "Non spinto",
+        local: "Locale",
+        remote: "Remoto",
+        branchSync: "{{ahead}} davanti · {{behind}} dietro il telecomando",
+        noCommits: "Nessun commit corrisponde a questa visualizzazione.",
+        historyLimit:
+          "Commit prima della base e dei 10 commit base più recenti.",
+        historyUnsupported:
+          "Aggiorna il computer per visualizzare la cronologia dei commit.",
+        historyError: "Impossibile caricare la cronologia dei commit.",
+        switchBranch: "Cambia ramo",
+        searchBranches: "Cerca filiali locali e remote",
+        searchBranchesShort: "Cerca filiali",
+        noBranches: "Nessun ramo corrispondente.",
+        branchesError: "Impossibile caricare i rami.",
+        branchLimit: "Fino a 200 partite. Cerca per trovare un'altra filiale.",
+        archivesShow: "Aree di lavoro archiviate",
+        archivesBack: "Spazi di lavoro attivi",
+        archivesRecovery:
+          "Aprire un'area di lavoro archiviata per esaminare il ripristino. Il ripristino è un'azione esplicita separata; le modifiche cancellate non salvate non possono essere recuperate.",
+        archivesEmpty: "Nessuno spazio di lavoro archiviato in questa pagina.",
+        archivesOpen: "Rivedere il recupero",
+        archivesOpenNamed: "Esamina il recupero per {{name}}",
+        archivesPrevious: "Pagina precedente",
+        archivesNext: "Pagina successiva",
+        archivesArchive: "Archivia area di lavoro…",
+        archivesArchiveNamed: "Archivio {{name}}",
+        archivesArchiveUnavailable:
+          "L'archiviazione non è disponibile finché non viene revisionato un albero di lavoro collegato presente, gestito e sbloccato.",
+        worktreesTitle: "Amble alberi di lavoro",
+        worktreesScope:
+          "Aree di lavoro per questo progetto registrate in Amble su questo computer.",
+        worktree: "Albero di lavoro",
+        localCheckout: "Spazio di lavoro locale",
+        newWorkspace: "Nuovi",
+        open: "Apri",
+        dependencyAlerts: "Avvisi di dipendenza",
+        plugin: {
+          "not-installed":
+            "Il pannello GitHub è un plugin e non è installato su questo computer.",
+          disabled:
+            "Il plugin del pannello GitHub è installato ma disabilitato.",
+          failed: "Impossibile avviare il plug-in del pannello GitHub.",
+          unknown:
+            "Amble non può confermare che il plugin del pannello GitHub sia installato.",
+        },
+      },
+      pullRequest: {
+        label: "Richiesta pull",
+      },
+      diff: {
+        diffLabel: "Diff",
+      },
+    },
+    review: {
+      structured: {
+        title: "Esaminare i progressi",
+        summary: "Revisionato {{reviewed}} di {{total}} file",
+        open: "Strumenti di revisione",
+        suggest: "Suggerire la sostituzione",
+        replacement: "Codice sostitutivo",
+        original: "Originale revisionato",
+        endLine: "Ultima riga",
+        note: "Nota di revisione",
+        save: "Salva suggerimento",
+        edit: "Modifica suggerimento",
+        current: "Revisione attuale",
+        stale: "Suggerimento obsoleto",
+        unavailable: "Revisione non disponibile",
+        unavailableHint:
+          "Riconnettiti a un host che fornisce revisioni delle revisioni.",
+        filteredHint:
+          "Mostra le modifiche agli spazi bianchi per contrassegnare i file revisionati.",
+        partialHint:
+          "L'avanzamento della revisione non è disponibile durante il caricamento del confronto, è incompleto o non riuscito.",
+        staleHint:
+          "La versione rivista è cambiata. Questo suggerimento viene mantenuto nelle bozze ed escluso dal feedback.",
+        rangeHint:
+          "Scegli fino a 200 linee visibili consecutive sul nuovo lato.",
+        artifactHint:
+          "Il salvataggio aggiunge un suggerimento di revisione. Non modifica i file.",
+        mark: "Marco ha recensito",
+        reviewed: "Recensito",
+        empty: "Nessun file revisionabile",
+        staleCount: "{{count}} suggerimenti necessitano di revisione",
+        tooLong: "Il codice sostitutivo è troppo lungo.",
+        invalidRange: "Scegli un intervallo di linee visibili valido.",
+        progressHint:
+          "I voti di revisione si applicano solo a questa revisione comparativa.",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "Sincronizza gli elenchi di chat e aree di lavoro",
+          description:
+            "Sincronizza le tue chat, i pin e il layout della barra laterale su tutti i dispositivi.",
+          offEffect:
+            "La disattivazione della sincronizzazione mantiene gli elenchi correnti qui. Gli altri dispositivi non sono interessati.",
+          "signed-out":
+            "Accedi per sincronizzare i pin e l'ordine dell'elenco. Le schede di chat si sincronizzano tramite host connessi.",
+          disabled:
+            "Disattivato su questo dispositivo. Gli altri tuoi dispositivi non sono interessati.",
+          syncing: "Sincronizzazione?",
+          synced: "Aggiornato",
+          unavailable:
+            "Impossibile sincronizzare in questo momento. Le modifiche rimangono su questo dispositivo; continuare a lavorare localmente.",
+          capacity:
+            "Lo spazio di sincronizzazione è pieno. Le nuove modifiche rimangono su questo dispositivo.",
+          storageFull:
+            "La memoria dell'elenco è piena su questo dispositivo. Le modifiche non vengono salvate; mantieni Amble aperto.",
+          storageFailed:
+            "Impossibile salvare le modifiche all'elenco chat/area di lavoro su questo dispositivo. Tieni Amble aperto per trattenerli.",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "Desktop remoto",
+      workspaceTools: "Strumenti dell'area di lavoro",
+      managePreviews: "Gestisci le anteprime delle app",
+      reviewChanges: "Esaminare le modifiche",
+      appControls: "Controlli dell'app",
+      runApp: "Esegui l'app",
+      openingApp: "Apertura dell'app...",
+      refreshScripts: "Aggiorna gli script",
+      refreshingScripts: "Aggiornamento degli script…",
+      editScripts: "Modifica script",
+      scriptCompleted: "Completato",
+      scriptStopped: "Interrotto",
+      viewErrorTimeline:
+        "Visualizza la sequenza temporale e il terminale degli errori",
+      viewRunTimeline:
+        "Visualizza la sequenza temporale e il terminale dell'esecuzione",
+      openNamedInStudio: "Visualizza {{name}} in Studio",
+      openInStudio: "Visualizza in studio",
+      askAgentFix: "Chiedi all'agente di risolvere {{name}}",
+      runScript: "Esegui {{name}}",
+      appService: "Servizio dell'app",
+      command: "Comando",
+      workspaceLocation: "Posizione dell'area di lavoro",
+      computer: "Computer",
+      projectComputerLabel: "Progetto {{project}}, computer {{computer}}",
+      unknownProject: "Progetto sconosciuto",
+      projectComputerHint: "Mostra il progetto completo e i nomi dei computer",
+      agentRunning: "Agente in esecuzione",
+    },
+    nav: {
+      app: "App",
+      desktop: "Desktop",
+      agent: "Agente",
+    },
+    tools: {
+      backToWorkspace: "Ritorno allo spazio di lavoro",
+      workspaceUnavailable:
+        "L'area di lavoro non è disponibile. Torna a Progetti per controllare questo computer.",
+      tool: "Strumento",
+      selectTool: "Seleziona uno strumento",
+      noTools: "Nessuno strumento dell'area di lavoro disponibile",
+      requiresNewer:
+        "Gli strumenti dell'area di lavoro richiedono un host Amble più recente e l'accesso appropriato.",
+      names: {
+        tasks: "Attività",
+        board: "Scheda dell'area di lavoro",
+        environments: "Ambiente di sviluppo (sperimentale)",
+        cleanup: "Pulizia dell'area di lavoro",
+      },
+    },
+    modes: {
+      agent: {
+        label: "Agente",
+        description: "Apporta modifiche e porta a termine l'attività.",
+      },
+      plan: {
+        label: "Piano",
+        description: "Esplorare l'approccio e produrre un piano.",
+      },
+      debug: {
+        label: "Debug",
+        description:
+          "Esaminare un problema, correggerne la causa e verificare.",
+      },
+      multitask: {
+        label: "Multitasking",
+        description: "Suddivisione del lavoro tra agenti paralleli.",
+      },
+      ask: {
+        label: "Chiedere",
+        description: "Fai domande e ottieni spiegazioni.",
+      },
+      orchestrate: {
+        label: "Orchestrare",
+        description:
+          "Lavoro suddiviso: qui, su più computer o con un modello remoto.",
+      },
+      manager: {
+        label: "Manager",
+        description:
+          "Proporre un lavoro mirato, coordinare gli specialisti ed esaminare i risultati.",
+      },
+      title: "Modalità attività",
+      accessibility: "Modalità attività: {{mode}}",
+    },
+  },
+  pl: {
+    composer: {
+      fileFreshness: {
+        capture: "Przechwyć plik",
+        check: "Sprawdź zmiany",
+        checkAgain: "Sprawdź ponownie",
+        retry: "Spróbuj ponownie",
+        review: "Przejrzyj zmiany",
+        hideReview: "Ukryj zmiany",
+        refresh: "Załącz najnowszą wersję",
+        captured: "Przechwycony załącznik",
+        latest: "Ostatnio sprawdzany plik",
+        disabled:
+          "Połącz się z komputerem i zakończ bieżące wysyłanie, aby sprawdzić pliki.",
+        badge: {
+          reference: "Tylko ścieżka",
+          captured: "Przechwycony tekst {{time}}",
+          checking: "Sprawdzanie…",
+          capturing: "Przechwytywanie…",
+          current: "Niezmienione przy ostatnim sprawdzeniu",
+          changed: "Zmieniono od czasu przechwycenia",
+          scopeChanged: "Z innego obszaru roboczego",
+          unsupported: "Nie można przechwycić tekstu",
+          unavailable: "Nie można odczytać pliku",
+        },
+        hint: {
+          keepsCapture: "Przechwycony tekst {{time}} pozostaje dołączony.",
+          pathOnly: "Wysyłana jest tylko ścieżka pliku.",
+          changed:
+            "Wiadomość wysyła przechwycony tekst {{time}} do czasu dołączenia najnowszej wersji.",
+          scopeChanged:
+            "Przechwycone na innym komputerze lub obszarze roboczym. Usuń go i dołącz plik z tego obszaru roboczego.",
+          unsupported:
+            "Capture obsługuje w tym obszarze roboczym pliki tekstowe UTF-8 o rozmiarze do 256 KiB.",
+          unavailable: "Sprawdź połączenie i swój dostęp do tego projektu.",
+        },
+        view: {
+          changes: "Zmiany",
+          captured: "Złapany",
+          latest: "Najnowsze",
+        },
+        comparison: {
+          checkAgainLabel: "Sprawdź plik ponownie, bez zmiany załącznika",
+          tooLarge:
+            "Zbyt duży, aby porównać wiersz po wierszu. Każda wersja jest pokazana w całości.",
+          lineEndings:
+            "Zmieniły się jedynie zakończenia linii. Porównaj dokładne wersje.",
+          statsLabel: "Dodano {{added}} wiersze, usunięto {{removed}} wiersze",
+          refreshHint:
+            "Ponownie odczytuje plik i zastępuje przechwycony tekst. Twoja wiadomość i plik pozostaną bez zmian.",
+        },
+      },
+      guided: {
+        title: "Co chciałbyś zmienić?",
+        screenshotHint: "Dodaj zrzut ekranu, aby pokazać, co masz na myśli.",
+        starters: {
+          feature: "Dodaj funkcję",
+          look: "Zmień wygląd",
+          fix: "Napraw problem",
+        },
+        starterDrafts: {
+          feature: "Chciałbym dodać taką funkcję",
+          look: "Chciałbym zmienić wygląd aplikacji.",
+          fix: "Coś nie działa. Oto co się stało:",
+        },
+        task: {
+          agent: "Zmień aplikację",
+          plan: "Plan",
+          ask: "Zadaj pytanie",
+          more: "Więcej opcji zadań",
+          title: "Pomóż w tym zadaniu",
+          agentHint: "Wprowadź zmiany w tej aplikacji.",
+          askHint:
+            "Poproś o wyjaśnienie; aktualne uprawnienia nadal obowiązują.",
+        },
+        progress: {
+          needsInput: "Potrzebuje Twojego wkładu",
+          needsInputHint:
+            "Przejrzyj pytanie lub prośbę o pozwolenie na tym czacie.",
+          starting: "Rozpoczynam Twoją prośbę",
+          working: "Pracujemy na Twoją prośbę",
+          stopping: "Zatrzymywanie tego żądania",
+          failed: "Żądanie nie powiodło się",
+          failedHint:
+            "Sprawdź błąd na tym czacie, a następnie wybierz sposób kontynuowania.",
+        },
+      },
+      placeholders: {
+        desktop:
+          "Wyślij wiadomość do agenta, oznacz @files lub użyj /commands i /skills",
+        mobile: "Wiadomość, @files, /commands",
+        fallback: "Wiadomość...",
+        terminal: "Prompt",
+      },
+      input: {
+        terminalAccessibilityLabel: "Monit terminala",
+      },
+      attachments: {
+        recentPrompts: "Najnowsze podpowiedzi",
+        addImage: "Dodaj obraz",
+        addMedia: "Dodaj zdjęcia lub filmy",
+        pasteImage: "Wklej obraz",
+        addFile: "Prześlij plik",
+        addIssueOrPr: "Dodaj problem lub PR",
+        addIssueOrPr_mr: "Dodaj problem lub MR",
+        dropImagesHere: "Upuść obrazy tutaj",
+        dropFilesHere: "Upuść pliki tutaj",
+        editQueuedMessage: "Edytuj wiadomość w kolejce",
+        sendQueuedMessageNow: "Wyślij teraz wiadomość z kolejki",
+        openImage: "Otwórz załącznik obrazu",
+        removeImage: "Usuń załącznik obrazu",
+        removeFile: "Usuń załącznik pliku",
+        openGithub: "Otwórz {{kind}} {{number}}",
+        removeGithub: "Usuń {{kind}} {{number}}",
+        element: "Element",
+        openBrowserElement: "Otwórz załącznik elementu przeglądarki",
+        removeBrowserElement: "Usuń załącznik elementu przeglądarki",
+        openReview: "Otwórz załącznik z recenzją",
+        removeReview: "Usuń załącznik z recenzją",
+      },
+      errors: {
+        uploadFailed: "Nie udało się przesłać pliku",
+        fileTooLarge: "{{fileName}} jest za duży (maks. {{size}})",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "Zmodyfikowany",
+            added: "W dodatku",
+            deleted: "Usunięto",
+            untracked: "Nieśledzony",
+            conflicted: "Konflikt",
+            renamed: "Zmieniono nazwę",
+          },
+          directory: "{{count}} zmienione pliki; obejmuje {{status}}",
+          directory_one: "{{count}} zmieniony plik; obejmuje {{status}}",
+          directory_other: "{{count}} zmienione pliki; obejmuje {{status}}",
+          staleDescription: "{{status}}; ostatni znany stan Git.",
+          clean: "Brak Git zmian",
+          changed: "{{count}} zmienił pliki",
+          changed_one: "{{count}} zmieniony plik",
+          changed_other: "{{count}} zmienił pliki",
+          states: {
+            loading: "Ładuję status Git?",
+            limited:
+              "Niektóre Git zmiany są niedostępne. Odśwież lub wyświetl zmiany.",
+            unsupported: "Stan Git jest niedostępny na tym komputerze",
+            offline:
+              "Stan Git jest niedostępny, gdy ten komputer jest w trybie offline",
+            stale:
+              "Wyświetlanie ostatniego znanego stanu Git. Odśwież po podłączeniu.",
+            unavailable:
+              "Stan Git jest niedostępny. Odśwież, aby spróbować ponownie.",
+            "not-git": "To nie jest repozytorium Git.",
+          },
+        },
+        import: {
+          drop: "Upuść pliki do {{directory}}",
+          progress: "Importowanie {{name}}...",
+          complete:
+            "Zaimportowano {{count}} plików. Niepowodzenie: {{failed}}.",
+          foldersUnsupported:
+            "Upuść pliki pojedynczo. Import folderów nie jest obsługiwany (FILE_IMPORT_DIRECTORY_UNSUPPORTED).",
+          tooLarge:
+            "{{name}} przekracza limit importu 8 MiB (FILE_IMPORT_TOO_LARGE). Wybierz mniejszy plik.",
+          replaceTitle: "Zamienić plik?",
+          replaceMessage: "Zastąpić {{path}} usuniętym plikiem?",
+          replace: "Zastąp",
+          failed: "Nie można zaimportować {{name}} ({{code}}).",
+          refreshFailed:
+            "Pliki zostały zaimportowane, ale listy nie udało się odświeżyć. Użyj Odśwież (FILE_IMPORT_REFRESH_FAILED).",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "Nowy agent",
+          setup: "Konfiguracja",
+          workspaceSetup: "Konfiguracja obszaru roboczego",
+          terminal: "Terminal",
+          browser: "Przeglądarka",
+          preview: "Zapowiedź",
+          remoteDesktop: "Pulpit zdalny",
+          tasks: "Zadania",
+          localApps: "Pulpit zdalny",
+          agent: "Agent",
+          workspace: "Obszar roboczy",
+        },
+        menu: {
+          copyFilePath: "Skopiuj ścieżkę pliku",
+        },
+        actions: {
+          pullRequest: "Pociągnij żądanie",
+          terminalProfilesMenu: "Profile terminali",
+          editTerminalProfiles: "Edytuj profile",
+        },
+        toasts: {
+          filePathCopiedLabel: "Ścieżka pliku",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "Baza porównawcza",
+          trigger: "Baza porównania: {{base}}",
+          workspace: "Baza przestrzeni roboczej",
+          search: "Szukaj załadowanych gałęzi",
+          empty: "Żadne załadowane gałęzie nie pasują.",
+          loading: "Ładowanie oddziałów porównawczych…",
+          failed:
+            "Oddziały porównawcze są niedostępne. Spróbuj ponownie lub użyj bazy obszaru roboczego.",
+          unsupported:
+            "Wybór bazy porównawczej wymaga zaktualizowanej obsługi referencyjnej Git na tym komputerze.",
+          offline: "Połącz się ponownie, aby wybrać bazę porównawczą.",
+          denied:
+            "Gałęzie porównawcze są niedostępne dla tego obszaru roboczego.",
+          loadMore: "Załaduj więcej gałęzi",
+          retry: "Spróbuj ponownie",
+          reset: "Użyj bazy obszaru roboczego",
+          local: "Lokalny oddział",
+          remote: "Oddział zdalny",
+          storage: "Tego wyboru nie udało się zapamiętać na tym urządzeniu.",
+          coverage:
+            "Wyszukiwanie obejmuje załadowane gałęzie. Załaduj więcej, aby uwzględnić dodatkowe gałęzie.",
+          unavailable:
+            "Zapisana baza porównawcza jest niedostępna na tym komputerze. Skorzystaj z bazy obszaru roboczego lub wybierz inną gałąź.",
+        },
+        diff: {
+          base: "opierać",
+          commits: {
+            title: "Zatwierdza",
+          },
+        },
+        openInEditor: {
+          openFileIn: "Otwórz {{fileName}} w {{target}}",
+        },
+        pr: {
+          sections: {
+            pipeline: "Rurociąg",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "Ręczny",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "Aktualne repozytorium",
+        repositoryViews: "Widoki repozytorium",
+        fetchRemote: "Pobierz {{remote}}",
+        openRepositoryIn: "Otwórz repozytorium w {{target}}",
+        openIn: "Otwórz w {{target}}",
+        noLocalChanges: "Żadnych lokalnych zmian",
+        selectChangedFile: "Wybierz zmieniony plik",
+        cleanWorktreeHint:
+          "W tym drzewie roboczym nie ma niezatwierdzonych zmian. Wybierz, co robić dalej.",
+        reviewFilesHint:
+          "Wybierz plik po lewej stronie, aby przejrzeć zmiany robocze i etapowe.",
+        reviewBranch: "Przejrzyj tę gałąź",
+        viewRepositoryFiles: "Wyświetl pliki w swoim repozytorium",
+        openRepositoryOnGitHub: "Otwórz stronę repozytorium na GitHub",
+        viewOnGitHub: "Zobacz na GitHub",
+        label: "GitHub",
+        subtitle:
+          "Zmiany, historia, gałęzie, drzewa robocze i żądania ściągnięcia",
+        section: "GitHub widok",
+        notGit:
+          "Kontrole GitHub wymagają repozytorium Git. Pliki pozostają dostępne w Eksploratorze.",
+        history: "Historia",
+        branches: "Gałęzie",
+        worktrees: "Drzewa robocze",
+        pullRequest: "Pociągnij żądanie",
+        pullRequest_mr: "Żądanie połączenia",
+        changes: "Zmiany",
+        currentWorktree: "Bieżące drzewo pracy",
+        switchWorktree: "Przełącz drzewo robocze: {{name}}",
+        openChanges: "Otwórz zmiany w Eksploratorze",
+        changesNeedUpdate:
+          "Zaktualizuj Amble na tym komputerze, aby przeglądać i umieszczać pliki tutaj. Zmiany pozostają dostępne w Eksploratorze.",
+        repositoryName: "Magazyn",
+        currentBranch: "Obecny oddział",
+        upToDate: "Na bieżąco z {{upstream}}",
+        selectCommit: "Wybierz zatwierdzenie",
+        selectCommitHint:
+          "Wybierz zatwierdzenie z historii, aby przejrzeć zmiany w nim zawarte.",
+        loading: "Ładowanie repozytorium…",
+        retry: "Spróbuj ponownie",
+        refresh: "Odśwież",
+        gitActions: "Git działania",
+        help: {
+          action: "Pomoc",
+          title: "Git pomocy",
+          back: "Powrót do repozytorium",
+          allTopics: "Wszystkie tematy",
+          search: "Wyszukaj Git pomoc",
+          noResults:
+            "Żaden temat nie pasuje. Wypróbuj polecenie Git lub krótszą frazę.",
+          language:
+            "Git przewodniki są obecnie w języku angielskim. Przykłady wyjaśniają polecenia terminala; nie prowadzą ich.",
+          inAmble: "W Amble",
+          howTo: "Jak z niego korzystać",
+          examples: "Przykłady terminali",
+          exampleHint:
+            "Zamień przykładowe ścieżki, gałęzie i nazwy zatwierdzeń. Przeczytaj kroki przed użyciem polecenia.",
+          caution: "Zanim będziesz kontynuować",
+          manual: "Otwórz Git podręcznik",
+          related: "Powiązane tematy",
+          loading: "Ładowanie Git pomocy…",
+        },
+        offline:
+          "Komputer odłączony. Wyświetlanie ostatnich znanych danych repozytorium.",
+        statusError:
+          "Nie można wczytać stanu repozytorium. Użyj opcji Odśwież, aby spróbować ponownie.",
+        detachedHead: "Odłączona GŁOWA",
+        uncommitted: "Niezatwierdzone zmiany",
+        syncStatus: "{{ahead}} naprzód · {{behind}} za {{upstream}}",
+        current: "Bieżący",
+        historyTitle: "Zaangażuj historię",
+        searchHistory: "Szukaj zatwierdzeń według wiadomości, autora lub SHA",
+        searchCommits: "Wyszukaj zatwierdzenia",
+        clearSearch: "Wyczyść wyszukiwanie",
+        recent: "Najnowsza historia",
+        ahead: "Przed bazą",
+        onBase: "Na bazie",
+        onBaseBranch: "Na {{branch}}",
+        openCommit: "Otwórz zatwierdzenie",
+        changedFiles: "{{count}} zmienił pliki",
+        unpushed: "Niepchnięty",
+        local: "Lokalnie",
+        remote: "Zdalny",
+        branchSync: "{{ahead}} przed nami · {{behind}} za pilotem",
+        noCommits: "Żadne zatwierdzenia nie pasują do tego widoku.",
+        historyLimit:
+          "Zatwierdzenia przed bazą i 10 najnowszych zatwierdzeń bazowych.",
+        historyUnsupported:
+          "Zaktualizuj komputer, aby wyświetlić historię zatwierdzeń.",
+        historyError: "Nie można wczytać historii zatwierdzeń.",
+        switchBranch: "Zmień oddział",
+        searchBranches: "Przeszukuj oddziały lokalne i zdalne",
+        searchBranchesShort: "Szukaj oddziałów",
+        noBranches: "Brak pasujących gałęzi.",
+        branchesError: "Nie można załadować gałęzi.",
+        branchLimit: "Do 200 meczów. Szukaj, aby znaleźć inny oddział.",
+        archivesShow: "Zarchiwizowane obszary robocze",
+        archivesBack: "Aktywne obszary robocze",
+        archivesRecovery:
+          "Otwórz zarchiwizowany obszar roboczy, aby sprawdzić proces odzyskiwania. Przywróć to osobna, jawna akcja; usuniętych niezatwierdzonych zmian nie można odzyskać.",
+        archivesEmpty:
+          "Brak zarchiwizowanych obszarów roboczych na tej stronie.",
+        archivesOpen: "Przejrzyj odzyskiwanie",
+        archivesOpenNamed: "Sprawdź odzyskiwanie dla {{name}}",
+        archivesPrevious: "Poprzednia strona",
+        archivesNext: "Następna strona",
+        archivesArchive: "Archiwizuj obszar roboczy…",
+        archivesArchiveNamed: "Archiwum {{name}}",
+        archivesArchiveUnavailable:
+          "Archiwizacja jest niedostępna do czasu sprawdzenia obecnego, zarządzanego i odblokowanego połączonego drzewa roboczego.",
+        worktreesTitle: "Amble drzewa robocze",
+        worktreesScope:
+          "Obszary robocze dla tego projektu zarejestrowane w Amble na tym komputerze.",
+        worktree: "Drzewo pracy",
+        localCheckout: "Lokalny obszar roboczy",
+        newWorkspace: "Nowe",
+        open: "Otwórz",
+        dependencyAlerts: "Alerty zależności",
+        plugin: {
+          "not-installed":
+            "Panel GitHub jest wtyczką i nie jest zainstalowany na tym komputerze.",
+          disabled: "Wtyczka panelu GitHub jest zainstalowana, ale wyłączona.",
+          failed: "Nie udało się uruchomić wtyczki panelu GitHub.",
+          unknown:
+            "Amble nie może potwierdzić, że wtyczka panelu GitHub jest zainstalowana.",
+        },
+      },
+      pullRequest: {
+        label: "Pociągnij żądanie",
+      },
+      diff: {
+        diffLabel: "Różnica",
+      },
+    },
+    review: {
+      structured: {
+        title: "Przejrzyj postęp",
+        summary: "Przejrzano {{reviewed}} z {{total}} plików",
+        open: "Przejrzyj narzędzia",
+        suggest: "Zaproponuj wymianę",
+        replacement: "Kod zastępczy",
+        original: "Recenzowany oryginał",
+        endLine: "Ostatnia linia",
+        note: "Przejrzyj notatkę",
+        save: "Zapisz sugestię",
+        edit: "Edytuj sugestię",
+        current: "Aktualna wersja",
+        stale: "Nieaktualna sugestia",
+        unavailable: "Wersja niedostępna",
+        unavailableHint:
+          "Połącz się ponownie z hostem dostarczającym wersje recenzji.",
+        filteredHint:
+          "Pokaż zmiany w białych znakach, aby oznaczyć pliki jako sprawdzone.",
+        partialHint:
+          "Postęp przeglądu jest niedostępny podczas ładowania porównania, jest niekompletny lub nie powiódł się.",
+        staleHint:
+          "Wersja recenzowana uległa zmianie. Ta sugestia jest przechowywana w wersjach roboczych i wykluczona z opinii.",
+        rangeHint:
+          "Wybierz do 200 kolejnych widocznych linii po nowej stronie.",
+        artifactHint: "Zapisanie dodaje sugestię recenzji. Nie zmienia plików.",
+        mark: "Marek zrecenzował",
+        reviewed: "Recenzja",
+        empty: "Brak plików do sprawdzenia",
+        staleCount: "{{count}} sugestie wymagają sprawdzenia",
+        tooLong: "Kod zastępczy jest za długi.",
+        invalidRange: "Wybierz prawidłowy widoczny zakres linii.",
+        progressHint:
+          "Oceny recenzji dotyczą wyłącznie tej wersji porównawczej.",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "Synchronizuj listy czatów i obszarów roboczych",
+          description:
+            "Synchronizuje czaty, piny i układ paska bocznego na różnych urządzeniach.",
+          offEffect:
+            "Wyłączenie synchronizacji powoduje zachowanie aktualnych list w tym miejscu. Inne urządzenia pozostają nienaruszone.",
+          "signed-out":
+            "Zaloguj się, aby zsynchronizować piny i kolejność na liście. Karty czatu synchronizują się za pośrednictwem podłączonych hostów.",
+          disabled:
+            "Wyłączone na tym urządzeniu. Nie ma to wpływu na inne urządzenia.",
+          syncing: "Synchronizowanie?",
+          synced: "Aktualne",
+          unavailable:
+            "Nie można teraz zsynchronizować. Zmiany pozostaną na tym urządzeniu; kontynuuj pracę lokalną.",
+          capacity:
+            "Pamięć synchronizacji jest pełna. Nowe zmiany pozostaną na tym urządzeniu.",
+          storageFull:
+            "Pamięć list na tym urządzeniu jest pełna. Zmiany nie zostały zapisane; zachowaj Amble otwarte.",
+          storageFailed:
+            "Nie można zapisać zmian na liście czatu/obszaru roboczego na tym urządzeniu. Trzymaj Amble otwarte, aby je zatrzymać.",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "Pulpit zdalny",
+      workspaceTools: "Narzędzia obszaru roboczego",
+      managePreviews: "Zarządzaj podglądami aplikacji",
+      reviewChanges: "Przejrzyj zmiany",
+      appControls: "Kontrola aplikacji",
+      runApp: "Uruchom aplikację",
+      openingApp: "Otwieram aplikację...",
+      refreshScripts: "Odśwież skrypty",
+      refreshingScripts: "Odświeżanie skryptów…",
+      editScripts: "Edytuj skrypty",
+      scriptCompleted: "Ukończone",
+      scriptStopped: "Zatrzymano",
+      viewErrorTimeline: "Wyświetl oś czasu i terminal błędów",
+      viewRunTimeline: "Wyświetl oś czasu i terminal",
+      openNamedInStudio: "Wyświetl {{name}} w Studio",
+      openInStudio: "Zobacz w Studio",
+      askAgentFix: "Poproś agenta o naprawę {{name}}",
+      runScript: "Uruchom {{name}}",
+      appService: "Usługa aplikacji",
+      command: "Polecenie",
+      workspaceLocation: "Lokalizacja obszaru roboczego",
+      computer: "Komputer",
+      projectComputerLabel: "Projekt {{project}}, komputer {{computer}}",
+      unknownProject: "Nieznany projekt",
+      projectComputerHint: "Pokaż pełną nazwę projektu i komputera",
+      agentRunning: "Działa agent",
+    },
+    nav: {
+      app: "Aplikacja",
+      desktop: "Komputer",
+      agent: "Agent",
+    },
+    tools: {
+      backToWorkspace: "Powrót do obszaru roboczego",
+      workspaceUnavailable:
+        "Obszar roboczy jest niedostępny. Wróć do Projektów, aby sprawdzić ten komputer.",
+      tool: "Narzędzie",
+      selectTool: "Wybierz narzędzie",
+      noTools: "Brak dostępnych narzędzi obszaru roboczego",
+      requiresNewer:
+        "Narzędzia Workspace wymagają nowszego Amble hosta i odpowiedniego dostępu.",
+      names: {
+        tasks: "Zadania",
+        board: "Tablica obszaru roboczego",
+        environments: "Środowisko programistyczne (eksperymentalne)",
+        cleanup: "Sprzątanie przestrzeni roboczej",
+      },
+    },
+    modes: {
+      agent: {
+        label: "Agent",
+        description: "Wprowadź zmiany i wykonaj zadanie.",
+      },
+      plan: {
+        label: "Plan",
+        description: "Przeanalizuj podejście i przygotuj plan.",
+      },
+      debug: {
+        label: "Odpluskwić",
+        description: "Zbadaj problem, usuń jego przyczynę i zweryfikuj.",
+      },
+      multitask: {
+        label: "Wielozadaniowość",
+        description: "Podziel pracę między równoległych agentów.",
+      },
+      ask: {
+        label: "Zapytać",
+        description: "Zadawaj pytania i uzyskuj wyjaśnienia.",
+      },
+      orchestrate: {
+        label: "Orkiestrować",
+        description:
+          "Podziel pracę: tutaj, między komputerami lub za pomocą modelu zdalnego.",
+      },
+      manager: {
+        label: "Menedżer",
+        description:
+          "Proponuj zakres prac, koordynuj specjalistów i przeglądaj wyniki.",
+      },
+      title: "Tryb zadań",
+      accessibility: "Tryb zadania: {{mode}}",
+    },
+  },
+  tr: {
+    composer: {
+      fileFreshness: {
+        capture: "Dosyayı yakala",
+        check: "Değişiklikleri kontrol et",
+        checkAgain: "Yeniden denetle",
+        retry: "Yeniden Dene",
+        review: "Değişiklikleri inceleyin",
+        hideReview: "Değişiklikleri gizle",
+        refresh: "En son sürümü ekleyin",
+        captured: "Yakalanan ek",
+        latest: "En son kontrol edilen dosya",
+        disabled:
+          "Bilgisayara bağlanın ve dosyaları kontrol etmek için mevcut gönderimi tamamlayın.",
+        badge: {
+          reference: "Yalnızca yol",
+          captured: "Yakalanan metin {{time}}",
+          checking: "Denetleniyor…",
+          capturing: "Yakalanıyor…",
+          current: "Son kontrolde değişmedi",
+          changed: "Yakalandıktan sonra değişti",
+          scopeChanged: "Başka bir çalışma alanından",
+          unsupported: "Metin yakalanamıyor",
+          unavailable: "Dosya okunamıyor",
+        },
+        hint: {
+          keepsCapture: "Yakalanan metin {{time}} eklenmiş olarak kalır.",
+          pathOnly: "Yalnızca dosya yolu gönderilir.",
+          changed:
+            "Mesaj, siz en son sürümü ekleyene kadar {{time}} kaydedilen metni gönderir.",
+          scopeChanged:
+            "Başka bir bilgisayarda veya çalışma alanında yakalandı. Onu kaldırın ve dosyayı bu çalışma alanından ekleyin.",
+          unsupported:
+            "Capture, bu çalışma alanında 256 KiB'ye kadar UTF-8 metin dosyalarını destekler.",
+          unavailable: "Bağlantıyı ve bu projeye erişiminizi kontrol edin.",
+        },
+        view: {
+          changes: "Değişiklikler",
+          captured: "Yakalandı",
+          latest: "En son",
+        },
+        comparison: {
+          checkAgainLabel: "Eki değiştirmeden dosyayı tekrar kontrol edin",
+          tooLarge:
+            "Satır satır karşılaştırılamayacak kadar büyük. Her sürüm tam olarak gösterilmiştir.",
+          lineEndings:
+            "Yalnızca satır sonları değiştirildi. Tam sürümleri karşılaştırın.",
+          statsLabel: "{{added}} satır eklendi, {{removed}} satır kaldırıldı",
+          refreshHint:
+            "Dosyayı yeniden okur ve yakalanan metni değiştirir. Mesajınız ve dosyanız olduğu gibi kalır.",
+        },
+      },
+      guided: {
+        title: "Neyi değiştirmek istersiniz?",
+        screenshotHint:
+          "Ne demek istediğinizi göstermek için bir ekran görüntüsü ekleyin.",
+        starters: {
+          feature: "Özellik ekle",
+          look: "Görünümü değiştir",
+          fix: "Bir sorunu düzeltme",
+        },
+        starterDrafts: {
+          feature: "şöyle bir özellik eklemek istiyorum",
+          look: "Uygulamanın görünüşünü değiştirmek istiyorum.",
+          fix: "Bir şey çalışmıyor. İşte olanlar:",
+        },
+        task: {
+          agent: "Uygulamayı değiştir",
+          plan: "Plan",
+          ask: "Bir soru sor",
+          more: "Daha fazla görev seçeneği",
+          title: "Bu göreve yardımcı olun",
+          agentHint: "Bu uygulamada değişiklik yapın.",
+          askHint: "Bir açıklama isteyin; mevcut izinler hala geçerlidir.",
+        },
+        progress: {
+          needsInput: "Girişinize ihtiyacı var",
+          needsInputHint: "Bu sohbetteki soruyu veya izin isteğini inceleyin.",
+          starting: "İsteğinizi başlatıyoruz",
+          working: "İsteğiniz üzerinde çalışıyoruz",
+          stopping: "Bu isteği durdurma",
+          failed: "İstek başarısız oldu",
+          failedHint:
+            "Bu sohbetteki hatayı kontrol edin ve ardından nasıl devam edeceğinizi seçin.",
+        },
+      },
+      placeholders: {
+        desktop:
+          "Temsilciye mesaj gönderin, @files etiketleyin veya /commands ve /skills kullanın",
+        mobile: "Mesaj, @files, /commands",
+        fallback: "Mesaj...",
+        terminal: "İstem",
+      },
+      input: {
+        terminalAccessibilityLabel: "Terminal istemi",
+      },
+      attachments: {
+        recentPrompts: "Son istemler",
+        addImage: "Resim ekle",
+        addMedia: "Fotoğraf veya video ekleyin",
+        pasteImage: "Resmi yapıştır",
+        addFile: "Dosya yükle",
+        addIssueOrPr: "Sorun ekle veya PR",
+        addIssueOrPr_mr: "Sorun ekle veya MR",
+        dropImagesHere: "Resimleri buraya bırakın",
+        dropFilesHere: "Dosyaları buraya bırakın",
+        editQueuedMessage: "Sıradaki mesajı düzenle",
+        sendQueuedMessageNow: "Sıraya alınmış mesajı şimdi gönder",
+        openImage: "Resim ekini aç",
+        removeImage: "Resim ekini kaldır",
+        removeFile: "Dosya ekini kaldır",
+        openGithub: "{{kind}} {{number}}'i aç",
+        removeGithub: "{{kind}} {{number}}'i kaldır",
+        element: "Öğe",
+        openBrowserElement: "Tarayıcı öğesi ekini aç",
+        removeBrowserElement: "Tarayıcı öğesi ekini kaldır",
+        openReview: "İnceleme ekini aç",
+        removeReview: "İnceleme ekini kaldır",
+      },
+      errors: {
+        uploadFailed: "Dosya yüklenemedi",
+        fileTooLarge: "{{fileName}} çok büyük (maks. {{size}})",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "Değiştirildi",
+            added: "Eklendi",
+            deleted: "Silindi",
+            untracked: "Takip edilmiyor",
+            conflicted: "Çatışmalı",
+            renamed: "Yeniden adlandırıldı",
+          },
+          directory: "{{count}} dosyaları değiştirdi; {{status}} içerir",
+          directory_one: "{{count}} dosyayı değiştirdi; {{status}} içerir",
+          directory_other: "{{count}} dosyaları değiştirdi; {{status}} içerir",
+          staleDescription: "{{status}}; bilinen son Git durumu",
+          clean: "Git değişiklik yok",
+          changed: "{{count}} dosyaları değiştirdi",
+          changed_one: "{{count}} dosyayı değiştirdi",
+          changed_other: "{{count}} dosyaları değiştirdi",
+          states: {
+            loading: "Git durumu yükleniyor mu?",
+            limited:
+              "Bazı Git değişiklikler kullanılamıyor. Değişiklikleri yenileyin veya görüntüleyin.",
+            unsupported: "Git durumu bu bilgisayarda kullanılamıyor",
+            offline: "Bu bilgisayar çevrimdışıyken Git durumu kullanılamıyor",
+            stale:
+              "Bilinen son Git durumu gösteriliyor. Bağlandığınızda yenileyin.",
+            unavailable:
+              "Git durumu mevcut değil. Tekrar denemek için yenileyin.",
+            "not-git": "Git deposu değil",
+          },
+        },
+        import: {
+          drop: "Dosyaları {{directory}} içine bırakın",
+          progress: "{{name}} içe aktarılıyor...",
+          complete:
+            "{{count}} dosya(lar) içe aktarıldı. Başarısız: {{failed}}.",
+          foldersUnsupported:
+            "Dosyaları tek tek bırakın. Klasörün içe aktarımı desteklenmiyor (FILE_IMPORT_DIRECTORY_UNSUPPORTED).",
+          tooLarge:
+            "{{name}}, 8 MiB içe aktarma sınırını (FILE_IMPORT_TOO_LARGE) aşıyor. Daha küçük bir dosya seçin.",
+          replaceTitle: "Dosya değiştirilsin mi?",
+          replaceMessage: "{{path}} bırakılan dosyayla değiştirilsin mi?",
+          replace: "Değiştir",
+          failed: "{{name}} ({{code}}) içe aktarılamadı.",
+          refreshFailed:
+            "Dosyalar içe aktarıldı ancak liste yenilenemedi. Yenile'yi kullanın (FILE_IMPORT_REFRESH_FAILED).",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "Yeni temsilci",
+          setup: "Kurulum",
+          workspaceSetup: "Çalışma alanı kurulumu",
+          terminal: "Terminal",
+          browser: "Tarayıcı",
+          preview: "Önizleme",
+          remoteDesktop: "Uzak Masaüstü",
+          tasks: "Görevler",
+          localApps: "Uzak Masaüstü",
+          agent: "Ajan",
+          workspace: "Çalışma Alanı",
+        },
+        menu: {
+          copyFilePath: "Dosya yolunu kopyala",
+        },
+        actions: {
+          pullRequest: "Çekme isteği",
+          terminalProfilesMenu: "Terminal profilleri",
+          editTerminalProfiles: "Profilleri düzenle",
+        },
+        toasts: {
+          filePathCopiedLabel: "Dosya yolu",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "Karşılaştırma tabanı",
+          trigger: "Karşılaştırma tabanı: {{base}}",
+          workspace: "Çalışma alanı tabanı",
+          search: "Yüklü dalları ara",
+          empty: "Yüklü dal eşleşmesi yok.",
+          loading: "Karşılaştırma dalları yükleniyor…",
+          failed:
+            "Karşılaştırma dalları mevcut değil. Yeniden deneyin veya çalışma alanı tabanını kullanın.",
+          unsupported:
+            "Bir karşılaştırma tabanı seçmek, bu bilgisayarda güncellenmiş Git referans desteği gerektirir.",
+          offline: "Bir karşılaştırma tabanı seçmek için yeniden bağlanın.",
+          denied:
+            "Bu çalışma alanı erişimi için karşılaştırma dalları kullanılamaz.",
+          loadMore: "Daha fazla şube yükle",
+          retry: "Yeniden Dene",
+          reset: "Çalışma alanı tabanını kullan",
+          local: "Yerel şube",
+          remote: "Uzak şube",
+          storage: "Bu seçim bu cihazda hatırlanamadı.",
+          coverage:
+            "Arama yüklü dalları kapsar. Ek dallar eklemek için daha fazlasını yükleyin.",
+          unavailable:
+            "Kaydedilen karşılaştırma tabanı bu bilgisayarda kullanılamıyor. Çalışma alanı tabanını kullanın veya başka bir şube seçin.",
+        },
+        diff: {
+          base: "temel",
+          commits: {
+            title: "Taahhütler",
+          },
+        },
+        openInEditor: {
+          openFileIn: "{{target}}'de {{fileName}}'ı açın",
+        },
+        pr: {
+          sections: {
+            pipeline: "Boru hattı",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "Elle",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "Mevcut depo",
+        repositoryViews: "Kod deposu görünümleri",
+        fetchRemote: "{{remote}}'ı getir",
+        openRepositoryIn: "Depoyu {{target}} içinde aç",
+        openIn: "{{target}}'da aç",
+        noLocalChanges: "Yerel değişiklik yok",
+        selectChangedFile: "Değiştirilmiş bir dosyayı seçin",
+        cleanWorktreeHint:
+          "Bu çalışma ağacında kaydedilmemiş değişiklik yok. Bundan sonra ne yapacağınızı seçin.",
+        reviewFilesHint:
+          "Çalışmasını ve aşamalı değişikliklerini incelemek için soldan bir dosya seçin.",
+        reviewBranch: "Bu şubeyi inceleyin",
+        viewRepositoryFiles: "Deponuzdaki dosyaları görüntüleyin",
+        openRepositoryOnGitHub: "GitHub adresindeki depo sayfasını açın",
+        viewOnGitHub: "GitHub tarihinde görüntüle",
+        label: "GitHub",
+        subtitle:
+          "Değişiklikler, geçmiş, şubeler, çalışma ağaçları ve çekme istekleri",
+        section: "GitHub görünüm",
+        notGit:
+          "GitHub kontrolleri bir Git deposuna ihtiyaç duyar. Dosyalar Explorer'da kullanılabilir durumda kalır.",
+        history: "Tarih",
+        branches: "Şubeler",
+        worktrees: "Çalışma ağaçları",
+        pullRequest: "Çekme isteği",
+        pullRequest_mr: "İsteği birleştir",
+        changes: "Değişiklikler",
+        currentWorktree: "Geçerli çalışma ağacı",
+        switchWorktree: "Çalışma ağacını değiştir: {{name}}",
+        openChanges: "Değişiklikleri Explorer'da Aç",
+        changesNeedUpdate:
+          "Dosyaları burada incelemek ve hazırlamak için bu bilgisayardaki Amble dosyasını güncelleyin. Değişiklikler Explorer'da kullanılabilir durumda kalır.",
+        repositoryName: "Depo",
+        currentBranch: "Mevcut şube",
+        upToDate: "{{upstream}} ile güncel",
+        selectCommit: "Bir taahhüt seçin",
+        selectCommitHint:
+          "Değişikliklerini gözden geçirmek için geçmişten bir taahhüt seçin.",
+        loading: "Depo yükleniyor…",
+        retry: "Yeniden Dene",
+        refresh: "Yenile",
+        gitActions: "Git eylemler",
+        help: {
+          action: "Yardım",
+          title: "Git yardım",
+          back: "Depoya geri dön",
+          allTopics: "Tüm konular",
+          search: "Git yardımını arayın",
+          noResults:
+            "Hiçbir konu eşleşmiyor. Bir Git komutunu veya daha kısa bir cümleyi deneyin.",
+          language:
+            "Git kılavuzlar şu anda İngilizcedir. Örnekler terminal komutlarını açıklamaktadır; onları çalıştırmazlar.",
+          inAmble: "Amble içinde",
+          howTo: "Nasıl kullanılır?",
+          examples: "Terminal örnekleri",
+          exampleHint:
+            "Örnek yolları, dalları ve taahhüt adlarını değiştirin. Bir komutu kullanmadan önce adımları okuyun.",
+          caution: "Devam etmeden önce",
+          manual: "Git kılavuzunu aç",
+          related: "İlgili konular",
+          loading: "Git yardım yükleniyor…",
+        },
+        offline:
+          "Bilgisayar bağlantısı kesildi. Bilinen son depo verileri gösteriliyor.",
+        statusError:
+          "Depo durumu yüklenemedi. Yeniden denemek için Yenile'yi kullanın.",
+        detachedHead: "Müstakil BAŞLIK",
+        uncommitted: "Taahhüt edilmemiş değişiklikler",
+        syncStatus: "{{ahead}} önde · {{behind}} geride {{upstream}}",
+        current: "Geçerli",
+        historyTitle: "Kaydetme geçmişi",
+        searchHistory: "Taahhütleri mesaja, yazara veya SHA'ya göre arayın",
+        searchCommits: "Arama taahhütleri",
+        clearSearch: "Aramayı temizle",
+        recent: "Yakın tarih",
+        ahead: "Üssün ilerisinde",
+        onBase: "Üssünde",
+        onBaseBranch: "{{branch}} tarihinde",
+        openCommit: "Taahhüdü aç",
+        changedFiles: "{{count}} dosyaları değiştirdi",
+        unpushed: "Gönderilmedi",
+        local: "Yerel",
+        remote: "Uzak",
+        branchSync: "{{ahead}} önde · {{behind}} uzaktan kumandanın arkasında",
+        noCommits: "Bu görünümle eşleşen taahhüt yok.",
+        historyLimit:
+          "Temelden ve en son 10 temel taahhütten önce yapılan taahhütler.",
+        historyUnsupported:
+          "Taahhüt geçmişini görüntülemek için bilgisayarı güncelleyin.",
+        historyError: "Taahhüt geçmişi yüklenemedi.",
+        switchBranch: "Şubeyi değiştir",
+        searchBranches: "Yerel ve uzak şubeleri arayın",
+        searchBranchesShort: "Şube ara",
+        noBranches: "Eşleşen şube yok.",
+        branchesError: "Dallar yüklenemedi.",
+        branchLimit: "200'e kadar maç. Başka bir şube bulmak için arama yapın.",
+        archivesShow: "Arşivlenmiş çalışma alanları",
+        archivesBack: "Aktif çalışma alanları",
+        archivesRecovery:
+          "Kurtarmayı incelemek için arşivlenmiş bir çalışma alanını açın. Geri yükleme ayrı bir açık eylemdir; Silinen kaydedilmemiş değişiklikler kurtarılamaz.",
+        archivesEmpty: "Bu sayfada arşivlenmiş çalışma alanı yok.",
+        archivesOpen: "Kurtarmayı inceleyin",
+        archivesOpenNamed: "{{name}} için kurtarmayı inceleyin",
+        archivesPrevious: "Önceki sayfa",
+        archivesNext: "Sonraki sayfa",
+        archivesArchive: "Arşiv çalışma alanı…",
+        archivesArchiveNamed: "Arşivle {{name}}",
+        archivesArchiveUnavailable:
+          "Mevcut, yönetilen, kilidi açılmış bağlantılı bir çalışma ağacı incelenene kadar arşivleme kullanılamaz.",
+        worktreesTitle: "Amble çalışma ağaçları",
+        worktreesScope:
+          "Bu proje için çalışma alanları bu bilgisayarda Amble'de kayıtlı.",
+        worktree: "Çalışma Ağacı",
+        localCheckout: "Yerel çalışma alanı",
+        newWorkspace: "Yeni",
+        open: "Aç",
+        dependencyAlerts: "Bağımlılık uyarıları",
+        plugin: {
+          "not-installed":
+            "GitHub paneli bir eklentidir ve bu bilgisayarda yüklü değildir.",
+          disabled: "GitHub panel eklentisi yüklü ancak devre dışı.",
+          failed: "GitHub panel eklentisi başlatılamadı.",
+          unknown:
+            "Amble, GitHub panel eklentisinin kurulu olduğunu doğrulayamıyor.",
+        },
+      },
+      pullRequest: {
+        label: "Çekme isteği",
+      },
+      diff: {
+        diffLabel: "Fark",
+      },
+    },
+    review: {
+      structured: {
+        title: "İlerlemeyi gözden geçirin",
+        summary: "{{total}} dosyadan {{reviewed}} tanesi incelendi",
+        open: "Araçları inceleyin",
+        suggest: "Değiştirmeyi öner",
+        replacement: "Değiştirme kodu",
+        original: "İncelenen orijinal",
+        endLine: "Son satır",
+        note: "Notu inceleyin",
+        save: "Öneriyi kaydet",
+        edit: "Öneriyi düzenle",
+        current: "Güncel revizyon",
+        stale: "Güncel olmayan öneri",
+        unavailable: "Düzeltme mevcut değil",
+        unavailableHint:
+          "İnceleme revizyonlarını sağlayan bir ana bilgisayara yeniden bağlanın.",
+        filteredHint:
+          "İncelenen dosyaları işaretlemek için boşluk değişikliklerini gösterin.",
+        partialHint:
+          "Bu karşılaştırma yüklenirken, eksik veya başarısızken inceleme ilerlemesi kullanılamaz.",
+        staleHint:
+          "İncelenen sürüm değişti. Bu öneri taslaklarınızda tutulur ve geri bildirimlerden çıkarılır.",
+        rangeHint: "Yeni tarafta en fazla 200 ardışık görünür çizgi seçin.",
+        artifactHint:
+          "Kaydedildiğinde bir inceleme önerisi eklenir. Dosyaları değiştirmez.",
+        mark: "İncelendi olarak işaretle",
+        reviewed: "İncelendi",
+        empty: "İncelenebilir dosya yok",
+        staleCount: "{{count}} önerinin incelenmesi gerekiyor",
+        tooLong: "Değiştirme kodu çok uzun.",
+        invalidRange: "Geçerli bir görünür çizgi aralığı seçin.",
+        progressHint:
+          "İnceleme işaretleri yalnızca bu karşılaştırma revizyonu için geçerlidir.",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "Sohbet ve çalışma alanı listelerini senkronize edin",
+          description:
+            "Sohbetlerinizi, pinlerinizi ve kenar çubuğu düzeninizi cihazlar arasında senkronize eder.",
+          offEffect:
+            "Senkronizasyonun kapatılması mevcut listelerin burada kalmasını sağlar. Diğer cihazlar etkilenmez.",
+          "signed-out":
+            "Pinleri ve liste sırasını senkronize etmek için oturum açın. Sohbet sekmeleri bağlı ana bilgisayarlar aracılığıyla senkronize edilir.",
+          disabled: "Bu cihazda kapalı. Diğer cihazlarınız etkilenmez.",
+          syncing: "Senkronizasyon mu?",
+          synced: "Güncel",
+          unavailable:
+            "Şu anda senkronize edilemiyor. Değişiklikler bu cihazda kalır; Yerel olarak çalışmaya devam edin.",
+          capacity:
+            "Senkronizasyon depolama alanı dolu. Yeni değişiklikler bu cihazda kalacak.",
+          storageFull:
+            "Bu cihazdaki liste depolama alanı dolu. Değişiklikler kaydedilmez; Amble'yi açık tut.",
+          storageFailed:
+            "Sohbet/çalışma alanı listesi değişiklikleri bu cihaza kaydedilemedi. Bunları korumak için Amble'yi açık tutun.",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "Uzak Masaüstü",
+      workspaceTools: "Çalışma alanı araçları",
+      managePreviews: "Uygulama önizlemelerini yönetin",
+      reviewChanges: "Değişiklikleri inceleyin",
+      appControls: "Uygulama kontrolleri",
+      runApp: "Uygulamayı çalıştır",
+      openingApp: "Uygulama açılıyor...",
+      refreshScripts: "Komut dosyalarını yenile",
+      refreshingScripts: "Komut dosyaları yenileniyor…",
+      editScripts: "Komut dosyalarını düzenleyin",
+      scriptCompleted: "Tamamlandı",
+      scriptStopped: "Durduruldu",
+      viewErrorTimeline: "Hata zaman çizelgesini ve terminalini görüntüleyin",
+      viewRunTimeline: "Çalıştırma zaman çizelgesini ve terminali görüntüleyin",
+      openNamedInStudio: "{{name}}'ı Studio'da görüntüle",
+      openInStudio: "Studio'da görüntüle",
+      askAgentFix: "Temsilciden {{name}} düzeltmesini isteyin",
+      runScript: "{{name}} çalıştır",
+      appService: "Uygulama hizmeti",
+      command: "Komut",
+      workspaceLocation: "Çalışma alanı konumu",
+      computer: "Bilgisayar",
+      projectComputerLabel: "Proje {{project}}, bilgisayar {{computer}}",
+      unknownProject: "Bilinmeyen proje",
+      projectComputerHint: "Projenin tamamını ve bilgisayar adlarını göster",
+      agentRunning: "Aracı çalışıyor",
+    },
+    nav: {
+      app: "Uygulama",
+      desktop: "Masaüstü",
+      agent: "Ajan",
+    },
+    tools: {
+      backToWorkspace: "Çalışma alanına geri dön",
+      workspaceUnavailable:
+        "Çalışma alanı kullanılamıyor. Bu bilgisayarı kontrol etmek için Projeler'e dönün.",
+      tool: "Araç",
+      selectTool: "Bir araç seçin",
+      noTools: "Çalışma alanı aracı yok",
+      requiresNewer:
+        "Çalışma alanı araçları daha yeni bir Amble ana bilgisayar ve uygun erişim gerektirir.",
+      names: {
+        tasks: "Görevler",
+        board: "Çalışma alanı panosu",
+        environments: "Geliştirme ortamı (Deneysel)",
+        cleanup: "Çalışma alanı temizliği",
+      },
+    },
+    modes: {
+      agent: {
+        label: "Ajan",
+        description: "Değişiklikler yapın ve görevi tamamlayın.",
+      },
+      plan: {
+        label: "Plan",
+        description: "Yaklaşımı keşfedin ve bir plan üretin.",
+      },
+      debug: {
+        label: "Hata ayıklama",
+        description: "Bir sorunu araştırın, nedenini düzeltin ve doğrulayın.",
+      },
+      multitask: {
+        label: "Çoklu görev",
+        description: "İşi paralel temsilciler arasında bölün.",
+      },
+      ask: {
+        label: "Sormak",
+        description: "Soru sorun ve açıklamalar alın.",
+      },
+      orchestrate: {
+        label: "Orkestre etmek",
+        description:
+          "İşi bölme: burada, bilgisayarlar arasında veya uzak bir modelle.",
+      },
+      manager: {
+        label: "Müdür",
+        description:
+          "Kapsamlı çalışma önerin, uzmanları koordine edin ve sonuçları inceleyin.",
+      },
+      title: "Görev modu",
+      accessibility: "Görev modu: {{mode}}",
+    },
+  },
+  "zh-TW": {
+    composer: {
+      fileFreshness: {
+        capture: "捕獲文件",
+        check: "檢查是否有變化",
+        checkAgain: "再檢查一次",
+        retry: "再試一次",
+        review: "審查變更",
+        hideReview: "隱藏更改",
+        refresh: "附上最新版本",
+        captured: "捕獲的附件",
+        latest: "最新檢查的文件",
+        disabled: "連接電腦並完成目前發送檢查檔案。",
+        badge: {
+          reference: "僅路徑",
+          captured: "捕獲的文本 {{time}}",
+          checking: "檢查中…",
+          capturing: "捕捉…",
+          current: "上次檢查時未發生變化",
+          changed: "捕獲後發生變化",
+          scopeChanged: "從另一個工作區",
+          unsupported: "無法捕捉文字",
+          unavailable: "無法讀取文件",
+        },
+        hint: {
+          keepsCapture: "捕獲的文字 {{time}} 保持附加狀態。",
+          pathOnly: "僅發送文件路徑。",
+          changed: "該訊息將發送捕獲的文字 {{time}}，直到您附加最新版本。",
+          scopeChanged:
+            "在另一台電腦或工作空間上捕獲。將其刪除並附加此工作區中的檔案。",
+          unsupported:
+            "Capture 在此工作區中支援最大 256 KiB 的 UTF-8 文字檔案。",
+          unavailable: "檢查連線以及您對此項目的存取權限。",
+        },
+        view: {
+          changes: "變化",
+          captured: "被捕獲",
+          latest: "最新",
+        },
+        comparison: {
+          checkAgainLabel: "再次檢查文件而不更改附件",
+          tooLarge: "太大，無法逐行比較。每個版本均完整顯示。",
+          lineEndings: "僅行結尾發生變化。比較確切的版本。",
+          statsLabel: "新增了 {{added}} 行，刪除了 {{removed}} 行",
+          refreshHint: "重新讀取文件並替換捕獲的文字。您的訊息和文件保持原樣。",
+        },
+      },
+      guided: {
+        title: "您想改變什麼？",
+        screenshotHint: "添加螢幕截圖以顯示您的意思。",
+        starters: {
+          feature: "新增一個功能",
+          look: "改變外觀",
+          fix: "修復問題",
+        },
+        starterDrafts: {
+          feature: "我想新增一個功能",
+          look: "我想更改應用程式的外觀。",
+          fix: "有什麼東西不工作了。事情是這樣的：",
+        },
+        task: {
+          agent: "更改應用程式",
+          plan: "計畫",
+          ask: "問一個問題",
+          more: "更多任務選項",
+          title: "幫助完成此任務",
+          agentHint: "對此應用程式進行更改。",
+          askHint: "要求解釋；目前權限仍然適用。",
+        },
+        progress: {
+          needsInput: "需要您的意見",
+          needsInputHint: "查看此聊天中的問題或權限請求。",
+          starting: "開始您的請求",
+          working: "根據您的要求進行工作",
+          stopping: "停止此請求",
+          failed: "請求失敗",
+          failedHint: "檢查此聊天中的錯誤，然後選擇如何繼續。",
+        },
+      },
+      placeholders: {
+        desktop: "向客服人員發送訊息，標記 @files，或使用 /commands 和 /skills",
+        mobile: "訊息，@files，/commands",
+        fallback: "訊息...",
+        terminal: "提示詞",
+      },
+      input: {
+        terminalAccessibilityLabel: "終端機提示",
+      },
+      attachments: {
+        recentPrompts: "最近的提示",
+        addImage: "新增圖片",
+        addMedia: "添加照片或視頻",
+        pasteImage: "貼上影像",
+        addFile: "上傳文件",
+        addIssueOrPr: "新增問題或 PR",
+        addIssueOrPr_mr: "新增問題或 MR",
+        dropImagesHere: "將圖像拖放到此處",
+        dropFilesHere: "將文件拖放到此處",
+        editQueuedMessage: "編輯排隊中的訊息",
+        sendQueuedMessageNow: "立即發送排隊的訊息",
+        openImage: "打開圖像附件",
+        removeImage: "刪除影像附件",
+        removeFile: "刪除文件附件",
+        openGithub: "開啟 {{kind}} {{number}}",
+        removeGithub: "刪除 {{kind}} {{number}}",
+        element: "元素",
+        openBrowserElement: "開啟瀏覽器元素附件",
+        removeBrowserElement: "刪除瀏覽器元素附件",
+        openReview: "開啟審閱附件",
+        removeReview: "刪除評論附件",
+      },
+      errors: {
+        uploadFailed: "上傳文件失敗",
+        fileTooLarge: "{{fileName}} 太大（最大 {{size}}）",
+      },
+    },
+    workspace: {
+      fileExplorer: {
+        gitStatus: {
+          statuses: {
+            modified: "修改的",
+            added: "額外",
+            deleted: "已刪除",
+            untracked: "未追蹤",
+            conflicted: "衝突的",
+            renamed: "更名",
+          },
+          directory: "{{count}} changed files; includes {{status}}",
+          directory_one: "{{count}} changed file; includes {{status}}",
+          directory_other: "{{count}} changed files; includes {{status}}",
+          staleDescription: "{{status}}； last known Git status",
+          clean: "No Git changes",
+          changed: "{{count}} 已更改的文件",
+          changed_one: "{{count}} 已更改文件",
+          changed_other: "{{count}} 已更改的文件",
+          states: {
+            loading: "Loading Git status?",
+            limited: "某些 Git 變更不可用。 Refresh or view Changes.",
+            unsupported: "Git 狀態在此計算機上不可用",
+            offline: "此計算機離線時，Git 狀態不可用",
+            stale: "顯示最後已知的 Git 狀態。 Refresh when connected.",
+            unavailable: "Git 狀態不可用。刷新再試一次。",
+            "not-git": "Not a Git repository",
+          },
+        },
+        import: {
+          drop: "Drop files into {{directory}}",
+          progress: "Importing {{name}}...",
+          complete: "Imported {{count}} file(s). Failed: {{failed}}.",
+          foldersUnsupported:
+            "單獨刪除檔案。不支援資料夾導入 (FILE_IMPORT_DIRECTORY_UNSUPPORTED)。",
+          tooLarge:
+            "{{name}} 超過 8 MiB 導入限制 (FILE_IMPORT_TOO_LARGE)。選擇較小的檔案。",
+          replaceTitle: "Replace file?",
+          replaceMessage: "將 {{path}} 替換為刪除的檔案？",
+          replace: "取代",
+          failed: "無法導入 {{name}} ({{code}})。",
+          refreshFailed:
+            "文件已匯入，但清單無法刷新。使用刷新 (FILE_IMPORT_REFRESH_FAILED)。",
+        },
+      },
+      tabs: {
+        fallback: {
+          newAgent: "新代理",
+          setup: "設定",
+          workspaceSetup: "工作區設定",
+          terminal: "終端機",
+          browser: "瀏覽器",
+          preview: "預覽",
+          remoteDesktop: "遠端桌面",
+          tasks: "任務",
+          localApps: "遠端桌面",
+          agent: "代理人",
+          workspace: "工作區",
+        },
+        menu: {
+          copyFilePath: "複製檔案路徑",
+        },
+        actions: {
+          pullRequest: "拉取請求",
+          terminalProfilesMenu: "終端設定檔",
+          editTerminalProfiles: "編輯個人資料",
+        },
+        toasts: {
+          filePathCopiedLabel: "文件路徑",
+        },
+      },
+      git: {
+        reviewBase: {
+          title: "比較基地",
+          trigger: "比較基數：{{base}}",
+          workspace: "Workspace base",
+          search: "搜尋載入的分支",
+          empty: "沒有載入的分支匹配。",
+          loading: "正在載入比較分支...",
+          failed: "比較分支不可用。重試或使用工作區基礎。",
+          unsupported: "選擇比較基礎需要此計算機上更新的 Git 參考支援。",
+          offline: "重新連接以選擇比較基準。",
+          denied: "比較分支不可用於此工作區存取。",
+          loadMore: "載入更多分支",
+          retry: "重試",
+          reset: "使用工作區底座",
+          local: "當地分公司",
+          remote: "遠端分支",
+          storage: "該設備無法記住此選擇。",
+          coverage: "搜尋涵蓋載入的分支。載入更多以包含其他分支。",
+          unavailable:
+            "儲存的比較基準在此計算機上不可用。使用工作區基礎或選擇另一個分支。",
+        },
+        diff: {
+          base: "根據",
+          commits: {
+            title: "提交",
+          },
+        },
+        openInEditor: {
+          openFileIn: "Open {{fileName}} in {{target}}",
+        },
+        pr: {
+          sections: {
+            pipeline: "管道",
+          },
+          accessibility: {
+            checkStatus: {
+              manual: "手動",
+            },
+          },
+        },
+      },
+    },
+    panels: {
+      repository: {
+        currentRepository: "目前儲存庫",
+        repositoryViews: "儲存庫視圖",
+        fetchRemote: "取得{{remote}}",
+        openRepositoryIn: "開啟 {{target}} 中的儲存庫",
+        openIn: "在 {{target}} 中打開",
+        noLocalChanges: "沒有本地更改",
+        selectChangedFile: "選擇更改的文件",
+        cleanWorktreeHint: "此工作樹中沒有未提交的變更。選擇下一步要做什麼。",
+        reviewFilesHint: "選擇左側的文件以查看其工作和暫存的變更。",
+        reviewBranch: "評論這個分支",
+        viewRepositoryFiles: "查看儲存庫中的文件",
+        openRepositoryOnGitHub: "開啟 GitHub 上的儲存庫頁面",
+        viewOnGitHub: "查看 GitHub",
+        label: "GitHub",
+        subtitle: "更改、歷史記錄、分支、工作樹和拉取請求",
+        section: "GitHub 查看",
+        notGit: "GitHub 控制項需要 Git 儲存庫。文件在資源管理器中仍然可用。",
+        history: "歷史",
+        branches: "分公司",
+        worktrees: "工作樹",
+        pullRequest: "拉取請求",
+        pullRequest_mr: "合併請求",
+        changes: "變化",
+        currentWorktree: "目前工作樹",
+        switchWorktree: "切換工作樹：{{name}}",
+        openChanges: "在資源管理器中開啟更改",
+        changesNeedUpdate:
+          "在此電腦上更新 Amble 以在此處查看和暫存文件。更改在資源管理器中仍然可用。",
+        repositoryName: "儲存庫",
+        currentBranch: "目前分行",
+        upToDate: "已更新至 {{upstream}}",
+        selectCommit: "選擇一個提交",
+        selectCommitHint: "從歷史記錄中選擇一個提交來查看其變更。",
+        loading: "正在加載存儲庫...",
+        retry: "重試",
+        refresh: "重新整理",
+        gitActions: "Git行動",
+        help: {
+          action: "幫助",
+          title: "Git 幫助",
+          back: "返回儲存庫",
+          allTopics: "所有主題",
+          search: "搜尋 Git 幫助",
+          noResults: "沒有匹配的主題。嘗試使用 Git 命令或更短的短語。",
+          language: "Git 指引目前為英語。範例解釋終端命令；他們不運行它們。",
+          inAmble: "在Amble中",
+          howTo: "如何使用",
+          examples: "終端機範例",
+          exampleHint: "替換範例路徑、分支和提交名稱。使用命令之前請閱讀步驟。",
+          caution: "在繼續之前",
+          manual: "開Git手冊",
+          related: "相關主題",
+          loading: "正在載入 Git 幫助...",
+        },
+        offline: "電腦已斷開連線。顯示最後已知的儲存庫資料。",
+        statusError: "無法載入儲存庫狀態。使用“刷新”重試。",
+        detachedHead: "分離頭",
+        uncommitted: "未提交的更改",
+        syncStatus: "{{ahead}} 領先 · {{behind}} 落後 {{upstream}}",
+        current: "目前",
+        historyTitle: "提交歷史",
+        searchHistory: "按訊息、作者或 SHA 搜尋提交",
+        searchCommits: "搜尋提交",
+        clearSearch: "清除搜尋",
+        recent: "最近的歷史",
+        ahead: "前方基地",
+        onBase: "在基地",
+        onBaseBranch: "關於 {{branch}}",
+        openCommit: "打開提交",
+        changedFiles: "{{count}} 已更改的文件",
+        unpushed: "未受推動",
+        local: "本機",
+        remote: "偏僻的",
+        branchSync: "{{ahead}} 前方 · {{behind}} 後方遠程",
+        noCommits: "沒有提交與此視圖相符。",
+        historyLimit: "基礎提交之前的提交以及最近 10 個基礎提交。",
+        historyUnsupported: "更新計算機以查看提交歷史記錄。",
+        historyError: "無法載入提交歷史記錄。",
+        switchBranch: "切換分支",
+        searchBranches: "搜尋本地和遠端分支",
+        searchBranchesShort: "搜尋分行",
+        noBranches: "沒有匹配的分支。",
+        branchesError: "無法載入分支。",
+        branchLimit: "最多 200 場比賽。搜尋以找到另一個分支。",
+        archivesShow: "存檔的工作空間",
+        archivesBack: "活躍的工作空間",
+        archivesRecovery:
+          "開啟已存檔的工作區以查看恢復情況。恢復是一個單獨的明確操作；已刪除的未提交的更改無法恢復。",
+        archivesEmpty: "此頁面上沒有存檔的工作區。",
+        archivesOpen: "查看恢復狀況",
+        archivesOpenNamed: "查看 {{name}} 的恢復情況",
+        archivesPrevious: "上一頁",
+        archivesNext: "下一頁",
+        archivesArchive: "存檔工作區...",
+        archivesArchiveNamed: "存檔 {{name}}",
+        archivesArchiveUnavailable:
+          "在審核現有的、託管的、解鎖的連結工作樹之前，存檔不可用。",
+        worktreesTitle: "Amble 工作樹",
+        worktreesScope: "此專案的工作空間在此電腦上的 Amble 中註冊。",
+        worktree: "工作樹",
+        localCheckout: "本地工作區",
+        newWorkspace: "新的",
+        open: "打開",
+        dependencyAlerts: "依賴性警報",
+        plugin: {
+          "not-installed": "GitHub 面板是一個插件，未安裝在此電腦上。",
+          disabled: "GitHub 面板插件已安裝但已停用。",
+          failed: "GitHub 面板插件無法啟動。",
+          unknown: "Amble無法確認GitHub面板插件是否已安裝。",
+        },
+      },
+      pullRequest: {
+        label: "拉取請求",
+      },
+      diff: {
+        diffLabel: "差異",
+      },
+    },
+    review: {
+      structured: {
+        title: "檢討進度",
+        summary: "已審閱 {{reviewed}} 份文件（共 {{total}} 份）",
+        open: "審閱工具",
+        suggest: "建議更換",
+        replacement: "更換代碼",
+        original: "已審核原件",
+        endLine: "最後一行",
+        note: "複習筆記",
+        save: "保存建議",
+        edit: "編輯建議",
+        current: "目前版本",
+        stale: "過時的建議",
+        unavailable: "無法修改",
+        unavailableHint: "重新連線到提供審閱修訂的主機。",
+        filteredHint: "顯示空白變更以標記已審閱的文件。",
+        partialHint: "當比較正在載入、不完整或失敗時，無法查看進度。",
+        staleHint:
+          "審閱的版本發生了變化。此建議保留在您的草稿中，並且不包含在回饋中。",
+        rangeHint: "在新面上選擇最多 200 條連續的可見線。",
+        artifactHint: "儲存新增評論建議。它不會更改文件。",
+        mark: "標記已審核",
+        reviewed: "已審核",
+        empty: "沒有可審查的文件",
+        staleCount: "{{count}}建議需要審核",
+        tooLong: "替換代碼太長。",
+        invalidRange: "選擇有效的可見線範圍。",
+        progressHint: "評審標記僅適用於本次比較修訂版。",
+      },
+    },
+    settings: {
+      general: {
+        accountListSync: {
+          label: "同步聊天和工作區列表",
+          description: "跨裝置同步您的聊天、圖釘和側邊欄佈局。",
+          offEffect: "關閉同步會將目前清單保留在此。其他設備不受影響。",
+          "signed-out":
+            "登入以同步引腳和列出順序。聊天選項卡透過連接的主機同步。",
+          disabled: "在此設備上關閉。您的其他裝置不受影響。",
+          syncing: "正在同步？",
+          synced: "最新",
+          unavailable: "現在無法同步。更改保留在此設備上；繼續在本地工作。",
+          capacity: "同步儲存已滿。新變更保留在此裝置上。",
+          storageFull: "該裝置上的清單儲存已滿。更改未儲存；保持Amble開啟。",
+          storageFailed:
+            "無法在此裝置上儲存聊天/工作區清單變更。保持 Amble 打開以保留它們。",
+        },
+      },
+    },
+    chrome: {
+      remoteDesktop: "遠端桌面",
+      workspaceTools: "工作區工具",
+      managePreviews: "管理應用程式預覽",
+      reviewChanges: "審查變更",
+      appControls: "應用程式控制",
+      runApp: "運行應用程式",
+      openingApp: "開啟應用程式...",
+      refreshScripts: "重新整理腳本",
+      refreshingScripts: "正在刷新腳本...",
+      editScripts: "編輯腳本",
+      scriptCompleted: "已完成",
+      scriptStopped: "已停止",
+      viewErrorTimeline: "查看錯誤時間軸和終端",
+      viewRunTimeline: "查看運行時間軸和終端",
+      openNamedInStudio: "在 Studio 中查看 {{name}}",
+      openInStudio: "在工作室查看",
+      askAgentFix: "請求代理修復 {{name}}",
+      runScript: "運行{{name}}",
+      appService: "應用程式服務",
+      command: "指令",
+      workspaceLocation: "工作區位置",
+      computer: "電腦",
+      projectComputerLabel: "項目 {{project}}，計算機 {{computer}}",
+      unknownProject: "未知項目",
+      projectComputerHint: "顯示完整的項目和電腦名稱",
+      agentRunning: "代理運行",
+    },
+    nav: {
+      app: "應用程式",
+      desktop: "桌面",
+      agent: "代理人",
+    },
+    tools: {
+      backToWorkspace: "Back to workspace",
+      workspaceUnavailable: "工作區不可用。返回“項目”以檢查此計算機。",
+      tool: "工具",
+      selectTool: "選擇一個工具",
+      noTools: "沒有可用的工作區工具",
+      requiresNewer:
+        "Workspace tools require a newer Amble host and the appropriate access.",
+      names: {
+        tasks: "任務",
+        board: "工作區板",
+        environments: "開發環境（實驗）",
+        cleanup: "工作區清理",
+      },
+    },
+    modes: {
+      agent: {
+        label: "代理人",
+        description: "做出改變並完成任務。",
+      },
+      plan: {
+        label: "計畫",
+        description: "探索方法並製定計劃。",
+      },
+      debug: {
+        label: "偵錯",
+        description: "調查問題、解決原因並進行驗證。",
+      },
+      multitask: {
+        label: "多任務",
+        description: "在並行代理之間分配工作。",
+      },
+      ask: {
+        label: "問",
+        description: "提出問題並獲得解釋。",
+      },
+      orchestrate: {
+        label: "編排",
+        description:
+          "Split work: here, across computers, or with a remote model.",
+      },
+      manager: {
+        label: "主管",
+        description:
+          "Propose scoped work, coordinate specialists, and review results.",
+      },
+      title: "任務模式",
+      accessibility: "任務模式：{{mode}}",
     },
   },
 } as const;

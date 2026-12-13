@@ -91,10 +91,12 @@ export const MAX_CONTENT_FONT_SIZE = 21;
 export const DEFAULT_CODE_FONT_SIZE = 12; // == FONT_SIZE.code
 export const MIN_CODE_FONT_SIZE = 9;
 export const MAX_CODE_FONT_SIZE = 22; // line-height 1.5×22=33 stays safe
-const TerminalAppearanceSettingsSchema = createTerminalAppearanceSettingsSchema({
-  minFontSize: MIN_CODE_FONT_SIZE,
-  maxFontSize: MAX_CODE_FONT_SIZE,
-});
+const TerminalAppearanceSettingsSchema = createTerminalAppearanceSettingsSchema(
+  {
+    minFontSize: MIN_CODE_FONT_SIZE,
+    maxFontSize: MAX_CODE_FONT_SIZE,
+  },
+);
 export const MAX_FONT_FAMILY_LENGTH = 200;
 export { DEFAULT_CONTENT_MAX_WIDTH };
 const WIDE_CONTENT_MAX_WIDTH = 1200;
@@ -164,8 +166,7 @@ export interface AppSettings {
 }
 
 export type AppSettingsUpdate =
-  | Partial<AppSettings>
-  | ((current: AppSettings) => Partial<AppSettings>);
+  Partial<AppSettings> | ((current: AppSettings) => Partial<AppSettings>);
 
 export interface OpenInSidePanePreferences {
   explorerFiles: boolean;
@@ -175,13 +176,14 @@ export interface OpenInSidePanePreferences {
   subagents: boolean;
 }
 
-export const DEFAULT_OPEN_IN_SIDE_PANE_PREFERENCES: OpenInSidePanePreferences = {
-  explorerFiles: false,
-  diffs: false,
-  chatFiles: false,
-  diffFiles: false,
-  subagents: false,
-};
+export const DEFAULT_OPEN_IN_SIDE_PANE_PREFERENCES: OpenInSidePanePreferences =
+  {
+    explorerFiles: false,
+    diffs: false,
+    chatFiles: false,
+    diffFiles: false,
+    subagents: false,
+  };
 
 export interface Settings extends AppSettings {
   manageBuiltInDaemon: boolean;
@@ -283,11 +285,32 @@ const StoredAppSettingsSchema = z
   .looseObject({
     // Amber was removed on 2026-12-10: a saved or synced choice of it opens as Dark.
     theme: z
-      .preprocess((value) => (value === "amber" ? "dark" : value), ThemePreferenceSchema)
+      .preprocess(
+        (value) => (value === "amber" ? "dark" : value),
+        ThemePreferenceSchema,
+      )
       .catch(DEFAULT_THEME_PREFERENCE),
     pluginThemeId: z.string().nullable().catch(null),
     language: z
-      .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
+      .enum([
+        "system",
+        "ar",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-BR",
+        "ru",
+        "tr",
+        "uk",
+        "zh-CN",
+        "zh-TW",
+      ])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
@@ -328,19 +351,28 @@ const StoredAppSettingsSchema = z
       .catch("context-and-usage"),
     composerPillsPosition: z.enum(["bottom", "top"]).catch("bottom"),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
-    sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
+    sidebarWorkspaceTrailing: z
+      .enum(["diff", "timestamp", "none"])
+      .catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,
     sidebarChecksDisplay: z
       .enum(["iconAndText", "icon", "none"])
       .optional()
       .catch(DEFAULT_SIDEBAR_CHECKS_DISPLAY),
     sidebarPluginRowBadgeItems: z.record(z.string(), z.boolean()).catch({}),
-    sidebarNavItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
-    sidebarFooterItems: z.array(z.object({ key: z.string(), visible: z.boolean() })).catch([]),
+    sidebarNavItems: z
+      .array(z.object({ key: z.string(), visible: z.boolean() }))
+      .catch([]),
+    sidebarFooterItems: z
+      .array(z.object({ key: z.string(), visible: z.boolean() }))
+      .catch([]),
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
-    chatDisplay: z.enum(["full", "collapseToolCalls", "collapseTurns"]).optional().catch("full"),
+    chatDisplay: z
+      .enum(["full", "collapseToolCalls", "collapseTurns"])
+      .optional()
+      .catch("full"),
     // COMPAT(toolCallDetailLevel): replaced by chatDisplay in v0.13, remove after 2027-04-24.
     toolCallDetailLevel: z
       .enum(["overview", "detailed"])
@@ -372,11 +404,13 @@ const StoredAppSettingsSchema = z
         // COMPAT(pullRequestOpenLocation): legacy side-pane toggle, remove after 2027-02-26.
         pullRequests: z.boolean().optional(),
       })
-      .transform(({ explorerChanges, changesLinks, pullRequests, ...preferences }) => ({
-        ...preferences,
-        diffs: preferences.diffs ?? explorerChanges ?? changesLinks ?? false,
-        legacyPullRequestsInSidePane: pullRequests,
-      }))
+      .transform(
+        ({ explorerChanges, changesLinks, pullRequests, ...preferences }) => ({
+          ...preferences,
+          diffs: preferences.diffs ?? explorerChanges ?? changesLinks ?? false,
+          legacyPullRequestsInSidePane: pullRequests,
+        }),
+      )
       .catch({
         ...DEFAULT_OPEN_IN_SIDE_PANE_PREFERENCES,
         legacyPullRequestsInSidePane: undefined,
@@ -393,10 +427,12 @@ const StoredAppSettingsSchema = z
     releaseChannel: z.enum(["stable", "beta"]).optional().catch(undefined),
   })
   .transform(({ contentMaxWidth, ...stored }) => {
-    const { legacyPullRequestsInSidePane, ...openInSidePane } = stored.openInSidePane;
+    const { legacyPullRequestsInSidePane, ...openInSidePane } =
+      stored.openInSidePane;
     const needsWrite =
       contentMaxWidth !== undefined ||
-      (stored.uiBaseFontSize === undefined && stored.uiFontSize !== undefined) ||
+      (stored.uiBaseFontSize === undefined &&
+        stored.uiFontSize !== undefined) ||
       stored.contentFontSize === undefined;
     const uiBaseFontSize =
       stored.uiBaseFontSize ??
@@ -411,13 +447,15 @@ const StoredAppSettingsSchema = z
     const groupsToolCalls = stored.toolCallDetailLevel
       ? stored.toolCallDetailLevel === "overview"
       : stored.compactToolCalls === true;
-    const chatDisplay = stored.chatDisplay ?? (groupsToolCalls ? "collapseToolCalls" : "full");
+    const chatDisplay =
+      stored.chatDisplay ?? (groupsToolCalls ? "collapseToolCalls" : "full");
     return {
       ...stored,
       contentWidth: stored.contentWidth ?? contentMaxWidth ?? "default",
       openInSidePane,
       pullRequestOpenLocation:
-        stored.pullRequestOpenLocation ?? (legacyPullRequestsInSidePane ? "side" : "explorer"),
+        stored.pullRequestOpenLocation ??
+        (legacyPullRequestsInSidePane ? "side" : "explorer"),
       uiBaseFontSize,
       contentFontSize: stored.contentFontSize ?? uiBaseFontSize,
       sidebarChecksDisplay,
@@ -425,7 +463,9 @@ const StoredAppSettingsSchema = z
         ...stored.sidebarRowItems,
         services:
           stored.sidebarRowItems.services ??
-          (stored.sidebarRowItems.scripts === false ? false : DEFAULT_SIDEBAR_ROW_ITEMS.services),
+          (stored.sidebarRowItems.scripts === false
+            ? false
+            : DEFAULT_SIDEBAR_ROW_ITEMS.services),
       },
       chatDisplay,
       needsWrite,
@@ -465,7 +505,10 @@ export async function saveAppSettings(input: {
     input.queryClient.getQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY) ??
     (await loadAppSettingsFromStorage(input.deps));
   const current = normalizeAppSettings(storedCurrent);
-  const updates = typeof input.updates === "function" ? input.updates(current) : input.updates;
+  const updates =
+    typeof input.updates === "function"
+      ? input.updates(current)
+      : input.updates;
   const next = { ...current, ...updates };
   input.queryClient.setQueryData<AppSettings>(APP_SETTINGS_QUERY_KEY, next);
   await writeAppSettings(
@@ -476,7 +519,9 @@ export async function saveAppSettings(input: {
   );
 }
 
-export async function loadAppSettingsFromStorage(deps: SettingsDeps): Promise<AppSettings> {
+export async function loadAppSettingsFromStorage(
+  deps: SettingsDeps,
+): Promise<AppSettings> {
   try {
     const read = await readAppSettings(deps);
     if (read.needsWrite) {
@@ -496,9 +541,11 @@ export async function loadAppSettingsFromStorage(deps: SettingsDeps): Promise<Ap
  * Reads whichever of the settings blobs exists, without migrating. `needsWrite` covers the reads
  * that produce settings the stored blob does not already spell out.
  */
-async function readAppSettings(
-  deps: SettingsDeps,
-): Promise<{ settings: AppSettings; needsWrite: boolean; stored: StoredAppSettings }> {
+async function readAppSettings(deps: SettingsDeps): Promise<{
+  settings: AppSettings;
+  needsWrite: boolean;
+  stored: StoredAppSettings;
+}> {
   const stored = await readSettingsObject(deps.storage, APP_SETTINGS_KEY);
   if (stored) {
     return {
@@ -509,7 +556,10 @@ async function readAppSettings(
     };
   }
 
-  const legacyStored = await readSettingsObject(deps.storage, LEGACY_SETTINGS_KEY);
+  const legacyStored = await readSettingsObject(
+    deps.storage,
+    LEGACY_SETTINGS_KEY,
+  );
   if (legacyStored) {
     return {
       settings: {
@@ -522,10 +572,16 @@ async function readAppSettings(
   }
 
   const defaultStored = StoredAppSettingsSchema.parse({});
-  return { settings: DEFAULT_CLIENT_SETTINGS, needsWrite: true, stored: defaultStored };
+  return {
+    settings: DEFAULT_CLIENT_SETTINGS,
+    needsWrite: true,
+    stored: defaultStored,
+  };
 }
 
-export async function loadSettingsFromStorage(deps: SettingsDeps): Promise<Settings> {
+export async function loadSettingsFromStorage(
+  deps: SettingsDeps,
+): Promise<Settings> {
   const legacyDesktopSettings = deps.desktop.isElectron()
     ? await loadLegacyDesktopSettingsFromStorage(deps.storage)
     : null;
@@ -658,7 +714,9 @@ export function sanitizeFontFamily(value: unknown): string | null {
   return quote === null && !escaped ? trimmed : null;
 }
 
-async function loadLegacyDesktopSettingsFromStorage(storage: KeyValueStorage): Promise<{
+async function loadLegacyDesktopSettingsFromStorage(
+  storage: KeyValueStorage,
+): Promise<{
   manageBuiltInDaemon?: boolean;
   releaseChannel?: ReleaseChannel;
 } | null> {
@@ -725,7 +783,10 @@ async function writeAppSettings(
     JSON.stringify({
       ...persistedStored,
       ...settings,
-      sidebarRowItems: { ...storedSidebarRowItems, ...settings.sidebarRowItems },
+      sidebarRowItems: {
+        ...storedSidebarRowItems,
+        ...settings.sidebarRowItems,
+      },
     }),
   );
 }

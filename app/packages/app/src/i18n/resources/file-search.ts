@@ -33,8 +33,10 @@ export const fileSearchResources = {
         chip: "النطاق: {{path}}",
       },
       states: {
-        namesUnavailable: "البحث عن أسماء الملفات غير متاح. اكتمل البحث في المحتوى.",
-        contentsUnavailable: "البحث في المحتوى غير متاح. اكتمل البحث عن أسماء الملفات.",
+        namesUnavailable:
+          "البحث عن أسماء الملفات غير متاح. اكتمل البحث في المحتوى.",
+        contentsUnavailable:
+          "البحث في المحتوى غير متاح. اكتمل البحث عن أسماء الملفات.",
         searching: "جارٍ البحث...",
         empty: "لا نتائج",
         hostUpdate: "حدّث المضيف للبحث في الملفات",
@@ -80,8 +82,10 @@ export const fileSearchResources = {
         chip: "Scope: {{path}}",
       },
       states: {
-        namesUnavailable: "Filename search is unavailable. Content search completed.",
-        contentsUnavailable: "Content search is unavailable. Filename search completed.",
+        namesUnavailable:
+          "Filename search is unavailable. Content search completed.",
+        contentsUnavailable:
+          "Content search is unavailable. Filename search completed.",
         searching: "Searching...",
         empty: "No results",
         hostUpdate: "Update the host to search files",
@@ -225,8 +229,10 @@ export const fileSearchResources = {
         chip: "範囲: {{path}}",
       },
       states: {
-        namesUnavailable: "ファイル名を検索できません。内容の検索は完了しました。",
-        contentsUnavailable: "内容を検索できません。ファイル名の検索は完了しました。",
+        namesUnavailable:
+          "ファイル名を検索できません。内容の検索は完了しました。",
+        contentsUnavailable:
+          "内容を検索できません。ファイル名の検索は完了しました。",
         searching: "検索中...",
         empty: "結果なし",
         hostUpdate: "ファイルを検索するにはホストを更新してください",
@@ -272,8 +278,10 @@ export const fileSearchResources = {
         chip: "범위: {{path}}",
       },
       states: {
-        namesUnavailable: "파일 이름 검색을 사용할 수 없습니다. 내용 검색은 완료되었습니다.",
-        contentsUnavailable: "내용 검색을 사용할 수 없습니다. 파일 이름 검색은 완료되었습니다.",
+        namesUnavailable:
+          "파일 이름 검색을 사용할 수 없습니다. 내용 검색은 완료되었습니다.",
+        contentsUnavailable:
+          "내용 검색을 사용할 수 없습니다. 파일 이름 검색은 완료되었습니다.",
         searching: "검색 중...",
         empty: "결과 없음",
         hostUpdate: "파일을 검색하려면 호스트를 업데이트하세요",
@@ -368,8 +376,10 @@ export const fileSearchResources = {
         chip: "Область: {{path}}",
       },
       states: {
-        namesUnavailable: "Поиск по именам недоступен. Поиск по содержимому завершён.",
-        contentsUnavailable: "Поиск по содержимому недоступен. Поиск по именам завершён.",
+        namesUnavailable:
+          "Поиск по именам недоступен. Поиск по содержимому завершён.",
+        contentsUnavailable:
+          "Поиск по содержимому недоступен. Поиск по именам завершён.",
         searching: "Поиск...",
         empty: "Нет результатов",
         hostUpdate: "Обновите хост, чтобы искать файлы",
@@ -415,8 +425,10 @@ export const fileSearchResources = {
         chip: "Область: {{path}}",
       },
       states: {
-        namesUnavailable: "Пошук назв файлів недоступний. Пошук у вмісті завершено.",
-        contentsUnavailable: "Пошук у вмісті недоступний. Пошук назв файлів завершено.",
+        namesUnavailable:
+          "Пошук назв файлів недоступний. Пошук у вмісті завершено.",
+        contentsUnavailable:
+          "Пошук у вмісті недоступний. Пошук назв файлів завершено.",
         searching: "Пошук...",
         empty: "Результатів немає",
         hostUpdate: "Оновіть хост, щоб шукати файли",
@@ -473,6 +485,299 @@ export const fileSearchResources = {
         results: "{{count}} 个结果",
         truncated: "已达上限；请缩小搜索范围",
         skipped: "搜索中跳过了 {{count}} 个条目",
+      },
+    },
+  },
+  de: {
+    selection: {
+      select: "Wählen Sie Dateien aus",
+      open: "Ausgewählte öffnen ({{count}})",
+      cancel: "Abbrechen",
+      hint: "Wählen Sie Dateien aus, die Sie gemeinsam öffnen möchten.",
+    },
+    search: {
+      modes: {
+        files: "Dateien",
+        text: "Suchtext",
+      },
+      placeholders: {
+        all: "Suchen",
+        files: "Eine Datei finden…",
+        text: "Text in Dateien suchen…",
+      },
+      accessibility: {
+        searchAll: "Durchsuchen Sie Dateinamen und gespeicherte Inhalte",
+        matchCase: "Streichholzetui",
+        matchWholeWord: "Ganzes Wort zuordnen",
+        regex: "Verwenden Sie reguläre Ausdrücke",
+        searchFilenames: "Dateinamen suchen",
+        searchText: "Suchen Sie nach Text in Dateien",
+        clearQuery: "Suche löschen",
+        clearScope: "Suchbereich löschen",
+      },
+      scope: {
+        label: "Bereichssuche auf eine Datei oder einen Ordner",
+        wholeWorkspace: "Ganzer Arbeitsbereich",
+        chip: "Geltungsbereich: {{path}}",
+      },
+      states: {
+        namesUnavailable:
+          "Die Suche nach Dateinamen ist nicht verfügbar. Inhaltssuche abgeschlossen.",
+        contentsUnavailable:
+          "Die Inhaltssuche ist nicht verfügbar. Suche nach Dateinamen abgeschlossen.",
+        searching: "Suche...",
+        empty: "Keine Ergebnisse",
+        hostUpdate: "Aktualisieren Sie den Host, um Dateien zu durchsuchen",
+        error:
+          "Suche nicht verfügbar. Aktualisieren Sie und versuchen Sie es erneut.",
+      },
+      status: {
+        results: "{{count}} Ergebnisse",
+        truncated: "Grenze erreicht; Grenzen Sie Ihre Suche ein",
+        skipped: "{{count}} Einträge wurden bei Suchanfragen übersprungen",
+      },
+    },
+  },
+  id: {
+    selection: {
+      select: "Pilih file",
+      open: "Buka yang dipilih ({{count}})",
+      cancel: "Batalkan",
+      hint: "Pilih file untuk dibuka bersama.",
+    },
+    search: {
+      modes: {
+        files: "File",
+        text: "Cari teks",
+      },
+      placeholders: {
+        all: "Cari",
+        files: "Temukan file…",
+        text: "Temukan teks dalam file…",
+      },
+      accessibility: {
+        searchAll: "Cari nama file dan konten yang disimpan",
+        matchCase: "Kasus pertandingan",
+        matchWholeWord: "Cocokkan seluruh kata",
+        regex: "Gunakan ekspresi reguler",
+        searchFilenames: "Cari nama file",
+        searchText: "Cari teks dalam file",
+        clearQuery: "Hapus pencarian",
+        clearScope: "Hapus cakupan pencarian",
+      },
+      scope: {
+        label: "Lingkup pencarian ke file atau folder",
+        wholeWorkspace: "Seluruh ruang kerja",
+        chip: "Cakupan: {{path}}",
+      },
+      states: {
+        namesUnavailable:
+          "Pencarian nama file tidak tersedia. Pencarian konten selesai.",
+        contentsUnavailable:
+          "Pencarian konten tidak tersedia. Pencarian nama file selesai.",
+        searching: "Mencari...",
+        empty: "Tidak Ada Hasil",
+        hostUpdate: "Perbarui host untuk mencari file",
+        error: "Pencarian tidak tersedia. Segarkan dan coba lagi.",
+      },
+      status: {
+        results: "{{count}} hasil",
+        truncated: "batas tercapai; mempersempit pencarian Anda",
+        skipped: "{{count}} entri dilewati dalam pencarian",
+      },
+    },
+  },
+  it: {
+    selection: {
+      select: "Seleziona i file",
+      open: "Apri selezionato ({{count}})",
+      cancel: "Annulla",
+      hint: "Seleziona i file da aprire insieme.",
+    },
+    search: {
+      modes: {
+        files: "File",
+        text: "Cerca testo",
+      },
+      placeholders: {
+        all: "Cerca",
+        files: "Trova un file...",
+        text: "Trova testo nei file...",
+      },
+      accessibility: {
+        searchAll: "Cerca nomi di file e contenuti salvati",
+        matchCase: "Caso di corrispondenza",
+        matchWholeWord: "Abbina la parola intera",
+        regex: "Utilizza l'espressione regolare",
+        searchFilenames: "Cerca nomi di file",
+        searchText: "Cerca testo nei file",
+        clearQuery: "Cancella ricerca",
+        clearScope: "Cancella ambito di ricerca",
+      },
+      scope: {
+        label: "Ricerca nell'ambito di un file o di una cartella",
+        wholeWorkspace: "Intero spazio di lavoro",
+        chip: "Ambito: {{path}}",
+      },
+      states: {
+        namesUnavailable:
+          "La ricerca del nome file non è disponibile. Ricerca contenuto completata.",
+        contentsUnavailable:
+          "La ricerca del contenuto non è disponibile. Ricerca nome file completata.",
+        searching: "Ricerca...",
+        empty: "Nessun risultato",
+        hostUpdate: "Aggiorna l'host per cercare i file",
+        error: "Ricerca non disponibile. Aggiorna e riprova.",
+      },
+      status: {
+        results: "{{count}} risultati",
+        truncated: "limite raggiunto; restringi la ricerca",
+        skipped: "{{count}} voci saltate nelle ricerche",
+      },
+    },
+  },
+  pl: {
+    selection: {
+      select: "Wybierz pliki",
+      open: "Otwórz wybrane ({{count}})",
+      cancel: "Anuluj",
+      hint: "Wybierz pliki, które chcesz otworzyć razem.",
+    },
+    search: {
+      modes: {
+        files: "Pliki",
+        text: "Wyszukaj tekst",
+      },
+      placeholders: {
+        all: "Szukaj",
+        files: "Znajdź plik…",
+        text: "Znajdź tekst w plikach…",
+      },
+      accessibility: {
+        searchAll: "Wyszukaj nazwy plików i zapisaną zawartość",
+        matchCase: "Sprawa dopasowania",
+        matchWholeWord: "Dopasuj całe słowo",
+        regex: "Użyj wyrażenia regularnego",
+        searchFilenames: "Wyszukaj nazwy plików",
+        searchText: "Wyszukaj tekst w plikach",
+        clearQuery: "Wyczyść wyszukiwanie",
+        clearScope: "Wyczyść zakres wyszukiwania",
+      },
+      scope: {
+        label: "Wyszukiwanie zakresu do pliku lub folderu",
+        wholeWorkspace: "Cały obszar roboczy",
+        chip: "Zakres: {{path}}",
+      },
+      states: {
+        namesUnavailable:
+          "Wyszukiwanie według nazw plików jest niedostępne. Wyszukiwanie treści zakończone.",
+        contentsUnavailable:
+          "Wyszukiwanie treści jest niedostępne. Wyszukiwanie według nazwy pliku zostało zakończone.",
+        searching: "Badawczy...",
+        empty: "Brak wyników",
+        hostUpdate: "Zaktualizuj hosta, aby wyszukiwał pliki",
+        error: "Wyszukiwanie niedostępne. Odśwież i spróbuj ponownie.",
+      },
+      status: {
+        results: "{{count}} wyników",
+        truncated: "osiągnięty limit; zawęź wyszukiwanie",
+        skipped: "{{count}} wpisy pominięte podczas wyszukiwania",
+      },
+    },
+  },
+  tr: {
+    selection: {
+      select: "Dosyaları seç",
+      open: "Seçileni aç ({{count}})",
+      cancel: "Vazgeç",
+      hint: "Birlikte açılacak dosyaları seçin.",
+    },
+    search: {
+      modes: {
+        files: "Dosyalar",
+        text: "Metin ara",
+      },
+      placeholders: {
+        all: "Ara",
+        files: "Bir dosya bulun…",
+        text: "Dosyalardaki metni bulun…",
+      },
+      accessibility: {
+        searchAll: "Dosya adlarını ve kayıtlı içerikleri arayın",
+        matchCase: "Maç durumu",
+        matchWholeWord: "Kelimenin tamamını eşleştir",
+        regex: "Normal ifade kullan",
+        searchFilenames: "Dosya adlarını arayın",
+        searchText: "Dosyalarda metin arayın",
+        clearQuery: "Aramayı temizle",
+        clearScope: "Arama kapsamını temizle",
+      },
+      scope: {
+        label: "Bir dosya veya klasöre yönelik arama kapsamı",
+        wholeWorkspace: "Tüm çalışma alanı",
+        chip: "Kapsam: {{path}}",
+      },
+      states: {
+        namesUnavailable:
+          "Dosya adı araması kullanılamıyor. İçerik araması tamamlandı.",
+        contentsUnavailable:
+          "İçerik arama kullanılamıyor. Dosya adı araması tamamlandı.",
+        searching: "Arama...",
+        empty: "Sonuç Yok",
+        hostUpdate: "Dosyaları aramak için ana bilgisayarı güncelleyin",
+        error: "Arama kullanılamıyor. Yenileyin ve tekrar deneyin.",
+      },
+      status: {
+        results: "{{count}} sonuç",
+        truncated: "sınıra ulaşıldı; aramanızı daraltın",
+        skipped: "Aramalarda {{count}} giriş atlandı",
+      },
+    },
+  },
+  "zh-TW": {
+    selection: {
+      select: "選擇文件",
+      open: "開啟所選內容 ({{count}})",
+      cancel: "取消",
+      hint: "選擇要一起開啟的文件。",
+    },
+    search: {
+      modes: {
+        files: "檔案",
+        text: "搜尋文字",
+      },
+      placeholders: {
+        all: "搜尋",
+        files: "查找文件...",
+        text: "在文件中尋找文字...",
+      },
+      accessibility: {
+        searchAll: "搜尋檔案名稱和儲存的內容",
+        matchCase: "火柴盒",
+        matchWholeWord: "匹配整個單字",
+        regex: "使用正規表示式",
+        searchFilenames: "搜尋檔案名稱",
+        searchText: "搜尋文件中的文字",
+        clearQuery: "清除搜尋",
+        clearScope: "明確搜尋範圍",
+      },
+      scope: {
+        label: "將搜尋範圍限制為文件或資料夾",
+        wholeWorkspace: "整個工作空間",
+        chip: "範圍：{{path}}",
+      },
+      states: {
+        namesUnavailable: "檔案名稱搜尋不可用。內容搜尋完成。",
+        contentsUnavailable: "內容搜尋不可用。文件名搜尋完成。",
+        searching: "正在尋找...",
+        empty: "無結果",
+        hostUpdate: "更新主機以搜尋文件",
+        error: "搜尋不可用。刷新並重試。",
+      },
+      status: {
+        results: "{{count}} 結果",
+        truncated: "達到限制；縮小搜尋範圍",
+        skipped: "{{count}} 條目在搜尋中跳過",
       },
     },
   },

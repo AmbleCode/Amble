@@ -6,7 +6,8 @@ export const helpCenterEnglish = {
   collapseAll: "Collapse answers",
   articleCount: "Articles: {{count}}",
   results: "Results: {{count}}",
-  noResultsHint: "Try a feature or action, such as connect, preview, model or publish.",
+  noResultsHint:
+    "Try a feature or action, such as connect, preview, model or publish.",
   recovery: "If you need help",
   englishDetails:
     "Detailed guides are currently in English. Existing translated answers remain available.",
@@ -665,9 +666,11 @@ const translatedChrome = {
     collapseAll: "طي الإجابات",
     articleCount: "المقالات: {{count}}",
     results: "النتائج: {{count}}",
-    noResultsHint: "جرّب اسم ميزة أو إجراء، مثل الاتصال أو المعاينة أو النموذج أو النشر.",
+    noResultsHint:
+      "جرّب اسم ميزة أو إجراء، مثل الاتصال أو المعاينة أو النموذج أو النشر.",
     recovery: "إذا احتجت إلى مساعدة",
-    englishDetails: "الأدلة التفصيلية متاحة حاليًا بالإنجليزية. تبقى الإجابات المترجمة الحالية متاحة.",
+    englishDetails:
+      "الأدلة التفصيلية متاحة حاليًا بالإنجليزية. تبقى الإجابات المترجمة الحالية متاحة.",
     categories: {
       bot: "Bots وSpaces",
       start: "بدء الاستخدام",
@@ -688,7 +691,8 @@ const translatedChrome = {
     collapseAll: "Contraer respuestas",
     articleCount: "Artículos: {{count}}",
     results: "Resultados: {{count}}",
-    noResultsHint: "Prueba una función o acción, como conectar, vista previa, modelo o publicar.",
+    noResultsHint:
+      "Prueba una función o acción, como conectar, vista previa, modelo o publicar.",
     recovery: "Si necesitas ayuda",
     englishDetails:
       "Las guías detalladas están disponibles en inglés. Se conservan las respuestas traducidas existentes.",
@@ -712,7 +716,8 @@ const translatedChrome = {
     collapseAll: "Réduire les réponses",
     articleCount: "Articles : {{count}}",
     results: "Résultats : {{count}}",
-    noResultsHint: "Essayez une fonction ou une action : connexion, aperçu, modèle ou publication.",
+    noResultsHint:
+      "Essayez une fonction ou une action : connexion, aperçu, modèle ou publication.",
     recovery: "Si vous avez besoin d’aide",
     englishDetails:
       "Les guides détaillés sont actuellement en anglais. Les réponses déjà traduites restent disponibles.",
@@ -736,7 +741,8 @@ const translatedChrome = {
     collapseAll: "回答を折りたたむ",
     articleCount: "記事数：{{count}}",
     results: "検索結果：{{count}}",
-    noResultsHint: "接続、プレビュー、モデル、公開など、機能や操作を検索してください。",
+    noResultsHint:
+      "接続、プレビュー、モデル、公開など、機能や操作を検索してください。",
     recovery: "サポートが必要な場合",
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
@@ -760,7 +766,8 @@ const translatedChrome = {
     collapseAll: "답변 접기",
     articleCount: "문서 수: {{count}}",
     results: "결과 수: {{count}}",
-    noResultsHint: "연결, 미리 보기, 모델, 게시와 같은 기능이나 작업을 검색하세요.",
+    noResultsHint:
+      "연결, 미리 보기, 모델, 게시와 같은 기능이나 작업을 검색하세요.",
     recovery: "도움이 필요한 경우",
     englishDetails:
       "상세 가이드는 현재 영어로 제공됩니다. 기존에 번역된 답변도 계속 사용할 수 있습니다.",
@@ -784,7 +791,8 @@ const translatedChrome = {
     collapseAll: "Recolher respostas",
     articleCount: "Artigos: {{count}}",
     results: "Resultados: {{count}}",
-    noResultsHint: "Tente um recurso ou ação, como conectar, prévia, modelo ou publicar.",
+    noResultsHint:
+      "Tente um recurso ou ação, como conectar, prévia, modelo ou publicar.",
     recovery: "Se precisar de ajuda",
     englishDetails:
       "Os guias detalhados estão em inglês no momento. As respostas já traduzidas continuam disponíveis.",
@@ -872,6 +880,154 @@ const translatedChrome = {
       activity: "活动与计划",
       settings: "设置与附加功能",
       recovery: "故障排除与支持",
+    },
+  },
+  de: {
+    browseTopics: "Themen durchsuchen",
+    allTopics: "Alle Themen",
+    expandAll: "Erweitern Sie die Antworten",
+    collapseAll: "Antworten einklappen",
+    articleCount: "Artikel: {{count}}",
+    results: "Ergebnisse: {{count}}",
+    noResultsHint:
+      "Probieren Sie eine Funktion oder Aktion aus, z. B. Verbinden, Vorschau, Modellieren oder Veröffentlichen.",
+    recovery: "Wenn Sie Hilfe benötigen",
+    englishDetails:
+      "Ausführliche Anleitungen sind derzeit auf Englisch verfügbar. Vorhandene übersetzte Antworten bleiben verfügbar.",
+    categories: {
+      start: "Erste Schritte",
+      connections: "Computer und Zugang",
+      projects: "Projekte & Arbeitsbereiche",
+      agents: "KI und Agenten",
+      bot: "Bots & Spaces",
+      apps: "Vorschauen, Teilen und Veröffentlichen",
+      files: "Dateien, Git und Terminals",
+      activity: "Aktivität und Zeitpläne",
+      settings: "Einstellungen und Add-ons",
+      recovery: "Fehlerbehebung und Support",
+    },
+  },
+  id: {
+    browseTopics: "Telusuri topik",
+    allTopics: "Semua topik",
+    expandAll: "Perluas jawaban",
+    collapseAll: "Ciutkan jawaban",
+    articleCount: "Artikel: {{count}}",
+    results: "Hasil: {{count}}",
+    noResultsHint:
+      "Coba fitur atau tindakan, seperti menghubungkan, mempratinjau, membuat model, atau mempublikasikan.",
+    recovery: "Jika Anda memerlukan bantuan",
+    englishDetails:
+      "Panduan lengkap saat ini tersedia dalam bahasa Inggris. Jawaban terjemahan yang sudah ada tetap tersedia.",
+    categories: {
+      start: "Memulai",
+      connections: "Komputer & akses",
+      projects: "Proyek & ruang kerja",
+      agents: "AI & Agen",
+      bot: "Bots & Spaces",
+      apps: "Pratinjau, berbagi & penerbitan",
+      files: "File, Git & terminal",
+      activity: "Aktivitas & jadwal",
+      settings: "Pengaturan & add-on",
+      recovery: "Pemecahan masalah & dukungan",
+    },
+  },
+  it: {
+    browseTopics: "Sfoglia gli argomenti",
+    allTopics: "Tutti gli argomenti",
+    expandAll: "Espandi le risposte",
+    collapseAll: "Comprimi le risposte",
+    articleCount: "Articoli: {{count}}",
+    results: "Risultati: {{count}}",
+    noResultsHint:
+      "Prova una funzionalità o un'azione, ad esempio connetti, visualizza in anteprima, modella o pubblica.",
+    recovery: "Se hai bisogno di aiuto",
+    englishDetails:
+      "Le guide dettagliate sono attualmente in inglese. Le risposte tradotte esistenti rimangono disponibili.",
+    categories: {
+      start: "Iniziare",
+      connections: "Computer e accesso",
+      projects: "Progetti e spazi di lavoro",
+      agents: "IA e agenti",
+      bot: "Bots e Spaces",
+      apps: "Anteprime, condivisione e pubblicazione",
+      files: "File, Git e terminali",
+      activity: "Attività e orari",
+      settings: "Impostazioni e componenti aggiuntivi",
+      recovery: "Risoluzione dei problemi e supporto",
+    },
+  },
+  pl: {
+    browseTopics: "Przeglądaj tematy",
+    allTopics: "Wszystkie tematy",
+    expandAll: "Rozwiń odpowiedzi",
+    collapseAll: "Zwiń odpowiedzi",
+    articleCount: "Artykuły: {{count}}",
+    results: "Wyniki: {{count}}",
+    noResultsHint:
+      "Wypróbuj funkcję lub działanie, takie jak łączenie, podgląd, modelowanie lub publikowanie.",
+    recovery: "Jeśli potrzebujesz pomocy",
+    englishDetails:
+      "Szczegółowe przewodniki są obecnie w języku angielskim. Istniejące przetłumaczone odpowiedzi pozostają dostępne.",
+    categories: {
+      start: "Pierwsze kroki",
+      connections: "Komputery i dostęp",
+      projects: "Projekty i przestrzenie robocze",
+      agents: "Sztuczna inteligencja i agenci",
+      bot: "Bots i Spaces",
+      apps: "Podglądy, udostępnianie i publikowanie",
+      files: "Pliki, Git i terminale",
+      activity: "Aktywność i harmonogramy",
+      settings: "Ustawienia i dodatki",
+      recovery: "Rozwiązywanie problemów i wsparcie",
+    },
+  },
+  tr: {
+    browseTopics: "Konulara göz atın",
+    allTopics: "Tüm konular",
+    expandAll: "Yanıtları genişlet",
+    collapseAll: "Yanıtları daralt",
+    articleCount: "Makaleler: {{count}}",
+    results: "Sonuçlar: {{count}}",
+    noResultsHint:
+      "Bağlanma, önizleme, modelleme veya yayınlama gibi bir özelliği veya eylemi deneyin.",
+    recovery: "Yardıma ihtiyacınız varsa",
+    englishDetails:
+      "Ayrıntılı kılavuzlar şu anda İngilizcedir. Mevcut çevrilmiş yanıtlar mevcut olmaya devam edecektir.",
+    categories: {
+      start: "Başlarken",
+      connections: "Bilgisayarlar ve erişim",
+      projects: "Projeler ve çalışma alanları",
+      agents: "Yapay Zeka ve Aracılar",
+      bot: "Bots ve Spaces",
+      apps: "Önizlemeler, paylaşım ve yayınlama",
+      files: "Dosyalar, Git ve terminaller",
+      activity: "Etkinlik ve programlar",
+      settings: "Ayarlar ve eklentiler",
+      recovery: "Sorun giderme ve destek",
+    },
+  },
+  "zh-TW": {
+    browseTopics: "瀏覽主題",
+    allTopics: "所有主題",
+    expandAll: "展開答案",
+    collapseAll: "折疊答案",
+    articleCount: "文章：{{count}}",
+    results: "結果：{{count}}",
+    noResultsHint: "嘗試一項功能或操作，例如連接、預覽、建模或發布。",
+    recovery: "如果您需要協助",
+    englishDetails: "詳細指南目前為英文版。現有的翻譯答案仍然可用。",
+    categories: {
+      start: "入門",
+      connections: "電腦和存取",
+      projects: "專案和工作空間",
+      agents: "人工智慧與代理",
+      bot: "Bots & Spaces",
+      apps: "預覽、分享和發布",
+      files: "文件、Git 和終端",
+      activity: "活動及行程",
+      settings: "設定和附加元件",
+      recovery: "故障排除和支持",
     },
   },
 } as const;

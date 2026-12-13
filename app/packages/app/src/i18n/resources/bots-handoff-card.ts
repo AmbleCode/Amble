@@ -32,7 +32,8 @@ export const botsHandoffCardResources = {
     did: "Lo hice yo",
     decline: "No lo hagas",
     sent: "Se lo dije al Bot",
-    failed: "No se pudo avisar al Bot ({{code}}). Inténtalo de nuevo desde el chat.",
+    failed:
+      "No se pudo avisar al Bot ({{code}}). Inténtalo de nuevo desde el chat.",
   },
   fr: {
     eyebrow: "Changement d’identifiants",
@@ -42,7 +43,8 @@ export const botsHandoffCardResources = {
     did: "Je l’ai fait moi-même",
     decline: "Ne le fais pas",
     sent: "Bot prévenu",
-    failed: "Impossible de prévenir le Bot ({{code}}). Réessayez depuis la conversation.",
+    failed:
+      "Impossible de prévenir le Bot ({{code}}). Réessayez depuis la conversation.",
   },
   ja: {
     eyebrow: "認証情報の変更",
@@ -52,7 +54,8 @@ export const botsHandoffCardResources = {
     did: "自分でやりました",
     decline: "やらないで",
     sent: "Bot に伝えました",
-    failed: "Bot に伝えられませんでした ({{code}})。チャットからもう一度お試しください。",
+    failed:
+      "Bot に伝えられませんでした ({{code}})。チャットからもう一度お試しください。",
   },
   ko: {
     eyebrow: "자격 증명 변경",
@@ -72,7 +75,8 @@ export const botsHandoffCardResources = {
     did: "Eu fiz",
     decline: "Não faça",
     sent: "Bot avisado",
-    failed: "Não foi possível avisar o Bot ({{code}}). Tente de novo pelo chat.",
+    failed:
+      "Não foi possível avisar o Bot ({{code}}). Tente de novo pelo chat.",
   },
   ru: {
     eyebrow: "Смена учётных данных",
@@ -103,5 +107,69 @@ export const botsHandoffCardResources = {
     decline: "Не роби цього",
     sent: "Bot повідомлено",
     failed: "Не вдалося повідомити Bot ({{code}}). Спробуйте ще раз у чаті.",
+  },
+  de: {
+    eyebrow: "Änderung der Anmeldedaten",
+    title: "Der Bot kann eine Anmeldung am {{host}} nicht ändern.",
+    titleNoHost:
+      "Die Bot können eine Anmeldung auf dieser Website nicht ändern",
+    body: "Machen Sie es selbst im Browser und sagen Sie dann Bot, was passiert ist. Der Bot gibt niemals ein Passwort oder einen Sicherheitscode ein.",
+    did: "Ich habe es selbst gemacht",
+    decline: "Tu es nicht",
+    sent: "Sagte dem Bot",
+    failed:
+      "Dem Bot konnte nicht gesagt werden ({{code}}). Versuchen Sie es noch einmal im Chat.",
+  },
+  id: {
+    eyebrow: "Perubahan kredensial",
+    title: "Bot tidak dapat mengubah proses masuk pada {{host}}",
+    titleNoHost: "Bot tidak dapat mengubah proses masuk di situs web ini",
+    body: "Lakukan sendiri di browser, lalu beri tahu Bot apa yang terjadi. Bot tidak pernah mengetikkan kata sandi atau kode keamanan.",
+    did: "Saya melakukannya sendiri",
+    decline: "Jangan lakukan itu",
+    sent: "Diceritakan pada Bot",
+    failed: "Bot tidak dapat diberitahukan ({{code}}). Coba lagi dari obrolan.",
+  },
+  it: {
+    eyebrow: "Modifica delle credenziali",
+    title: "Il Bot non può modificare un accesso su {{host}}",
+    titleNoHost: "Il Bot non può modificare l'accesso su questo sito web",
+    body: "Fallo tu stesso nel browser, quindi racconta al Bot cosa è successo. Il Bot non digita mai una password o un codice di sicurezza.",
+    did: "L'ho fatto io stesso",
+    decline: "Non farlo",
+    sent: "Detto al Bot",
+    failed:
+      "Non è stato possibile raccontare il Bot ({{code}}). Riprova dalla chat.",
+  },
+  pl: {
+    eyebrow: "Zmiana danych uwierzytelniających",
+    title: "Bot nie może zmienić loginu w {{host}}",
+    titleNoHost: "Bot nie może zmienić loginu w tej witrynie",
+    body: "Zrób to sam w przeglądarce, a następnie powiedz Bot, co się stało. Bot nigdy nie wpisuje hasła ani kodu zabezpieczającego.",
+    did: "Zrobiłem to sam",
+    decline: "Nie rób tego",
+    sent: "Powiedziałem Bot",
+    failed:
+      "Nie można było powiedzieć Bot ({{code}}). Spróbuj ponownie na czacie.",
+  },
+  tr: {
+    eyebrow: "Kimlik bilgisi değişikliği",
+    title: "Bot, {{host}} üzerinde oturum açmayı değiştiremez",
+    titleNoHost: "Bot bu web sitesindeki oturum açma işlemini değiştiremez",
+    body: "Bunu tarayıcıda kendin yap, sonra da Bot'a ne olduğunu anlat. Bot asla şifre veya güvenlik kodu yazmaz.",
+    did: "kendim yaptım",
+    decline: "yapma",
+    sent: "Bot'a söyledim",
+    failed: "Bot söylenemedi ({{code}}). Sohbetten tekrar deneyin.",
+  },
+  "zh-TW": {
+    eyebrow: "憑證變更",
+    title: "The Bot cannot change a sign-in on {{host}}",
+    titleNoHost: "The Bot cannot change a sign-in on this website",
+    body: "Do it yourself in the browser, then tell the Bot what happened. The Bot never types a password or security code.",
+    did: "我自己做的",
+    decline: "不要這樣做",
+    sent: "告訴Bot",
+    failed: "無法告知 Bot ({{code}})。從聊天中重試。",
   },
 } as const;

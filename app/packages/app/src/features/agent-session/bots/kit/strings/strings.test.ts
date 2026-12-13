@@ -3,21 +3,48 @@ import { join, relative } from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it } from "vitest";
 import { LANGUAGE_OPTIONS } from "@/i18n/locales";
-import { botsLocaleOf, interpolate, translateSource, TRANSLATED_LOCALES } from "./catalogue";
+import {
+  botsLocaleOf,
+  interpolate,
+  translateSource,
+  TRANSLATED_LOCALES,
+} from "./catalogue";
 import { translateChildren } from "./children";
 import { forgetOwnWords, keepAsWritten } from "./own-words";
 import { ar } from "./locales/ar";
+import { de } from "./locales/de";
 import { es } from "./locales/es";
 import { fr } from "./locales/fr";
+import { id } from "./locales/id";
+import { it as itLocale } from "./locales/it";
 import { ja } from "./locales/ja";
 import { ko } from "./locales/ko";
+import { pl } from "./locales/pl";
 import { ptBR } from "./locales/pt-BR";
 import { ru } from "./locales/ru";
+import { tr } from "./locales/tr";
 import { uk } from "./locales/uk";
 import { zhCN } from "./locales/zh-CN";
+import { zhTW } from "./locales/zh-TW";
 import { SOURCES } from "./sources";
 
-const LOCALES = { ar, es, fr, ja, ko, "pt-BR": ptBR, ru, uk, "zh-CN": zhCN } as const;
+const LOCALES = {
+  ar,
+  de,
+  es,
+  fr,
+  id,
+  it: itLocale,
+  ja,
+  ko,
+  pl,
+  "pt-BR": ptBR,
+  ru,
+  tr,
+  uk,
+  "zh-CN": zhCN,
+  "zh-TW": zhTW,
+} as const;
 type Table = Readonly<Record<string, string>>;
 
 const fieldsOf = (text: string) =>
@@ -37,33 +64,44 @@ describe("Bots strings: the list", () => {
   });
 });
 
-describe.each(Object.entries(LOCALES))("Bots strings in %s", (locale, table: Table) => {
-  it("translates exactly the listed phrases", () => {
-    expect(Object.keys(table).sort()).toEqual([...SOURCES].sort());
-  });
+describe.each(Object.entries(LOCALES))(
+  "Bots strings in %s",
+  (locale, table: Table) => {
+    it("translates exactly the listed phrases", () => {
+      expect(Object.keys(table).sort()).toEqual([...SOURCES].sort());
+    });
 
-  it("keeps every filled-in value of the English phrase", () => {
-    for (const source of SOURCES) {
-      const text = table[source] ?? "";
-      expect(text.trim(), `${locale}: ${source}`).not.toBe("");
-      expect(fieldsOf(text), `${locale}: ${source}`).toEqual(fieldsOf(source));
-    }
-  });
+    it("keeps every filled-in value of the English phrase", () => {
+      for (const source of SOURCES) {
+        const text = table[source] ?? "";
+        expect(text.trim(), `${locale}: ${source}`).not.toBe("");
+        expect(fieldsOf(text), `${locale}: ${source}`).toEqual(
+          fieldsOf(source),
+        );
+      }
+    });
 
-  it("really translates (only names and shared words stay as they are)", () => {
-    const same = SOURCES.filter((source) => table[source] === source);
-    expect(same.length, `${locale} left in English: ${same.join(" | ")}`).toBeLessThanOrEqual(16);
-  });
+    it("really translates (only names and shared words stay as they are)", () => {
+      const same = SOURCES.filter((source) => table[source] === source);
+      expect(
+        same.length,
+        `${locale} left in English: ${same.join(" | ")}`,
+      ).toBeLessThanOrEqual(16);
+    });
 
-  it("has no Bot wording and no stray whitespace", () => {
-    const banned = new RegExp(`\\b(${["So", "ngs?"].join("")}|${["mus", "ic"].join("")})\\b`, "i");
-    for (const source of SOURCES) {
-      const text = table[source] ?? "";
-      expect(banned.test(text), `${locale}: ${source}`).toBe(false);
-      expect(text, `${locale}: ${source}`).toBe(text.trim());
-    }
-  });
-});
+    it("has no Bot wording and no stray whitespace", () => {
+      const banned = new RegExp(
+        `\\b(${["So", "ngs?"].join("")}|${["mus", "ic"].join("")})\\b`,
+        "i",
+      );
+      for (const source of SOURCES) {
+        const text = table[source] ?? "";
+        expect(banned.test(text), `${locale}: ${source}`).toBe(false);
+        expect(text, `${locale}: ${source}`).toBe(text.trim());
+      }
+    });
+  },
+);
 
 describe("Bots strings: wording (R89)", () => {
   it("has no Bot wording in the English phrases", () => {
@@ -75,7 +113,9 @@ describe("Bots strings: wording (R89)", () => {
 describe("Bots strings: looking a phrase up", () => {
   it("returns English text unchanged, and text the list lacks unchanged", () => {
     expect(translateSource("Yesterday", "en")).toBe("Yesterday");
-    expect(translateSource("A Bot's own words", "es")).toBe("A Bot's own words");
+    expect(translateSource("A Bot's own words", "es")).toBe(
+      "A Bot's own words",
+    );
     expect(translateSource("", "es")).toBe("");
   });
 
@@ -85,23 +125,37 @@ describe("Bots strings: looking a phrase up", () => {
   });
 
   it("puts a sentence's pieces back in the translation", () => {
-    expect(translateSource("Learned by Writer", "es")).toBe("Aprendido por Writer");
-    expect(translateSource("Next run Today", "fr")).toBe("Prochaine exécution Aujourd'hui");
-    expect(translateSource("Start group with 3 Bots", "pt-BR")).toBe("Criar grupo com 3 Bots");
+    expect(translateSource("Learned by Writer", "es")).toBe(
+      "Aprendido por Writer",
+    );
+    expect(translateSource("Next run Today", "fr")).toBe(
+      "Prochaine exécution Aujourd'hui",
+    );
+    expect(translateSource("Start group with 3 Bots", "pt-BR")).toBe(
+      "Criar grupo com 3 Bots",
+    );
     expect(translateSource("Writer wants to create a team", "es")).toBe(
       "Writer quiere crear un equipo",
     );
   });
 
   it("matches the most specific sentence first", () => {
-    expect(translateSource("Remove Notion?", "es", { label: true })).toBe("¿Quitar Notion?");
-    expect(translateSource("Remove Notion", "es", { label: true })).toBe("Quitar Notion");
+    expect(translateSource("Remove Notion?", "es", { label: true })).toBe(
+      "¿Quitar Notion?",
+    );
+    expect(translateSource("Remove Notion", "es", { label: true })).toBe(
+      "Quitar Notion",
+    );
   });
 
   it("keeps short verb phrases for labels and alerts, not a person's own text", () => {
-    expect(translateSource("Connect Slack", "es", { label: true })).toBe("Conectar Slack");
+    expect(translateSource("Connect Slack", "es", { label: true })).toBe(
+      "Conectar Slack",
+    );
     expect(translateSource("Connect Slack", "es")).toBe("Connect Slack");
-    expect(translateSource("Use cases for Notion", "es")).toBe("Use cases for Notion");
+    expect(translateSource("Use cases for Notion", "es")).toBe(
+      "Use cases for Notion",
+    );
   });
 
   it("keeps the space around a phrase", () => {
@@ -114,7 +168,9 @@ describe("Bots strings: looking a phrase up", () => {
     expect(botsLocaleOf("pt-BR")).toBe("pt-BR");
     expect(botsLocaleOf("zh")).toBe("zh-CN");
     expect(botsLocaleOf("uk")).toBe("uk");
-    expect(botsLocaleOf("de")).toBe("en");
+    expect(botsLocaleOf("de")).toBe("de");
+    expect(botsLocaleOf("de-AT")).toBe("de");
+    expect(botsLocaleOf("zh-TW")).toBe("zh-TW");
     expect(botsLocaleOf(undefined)).toBe("en");
   });
 
@@ -125,7 +181,9 @@ describe("Bots strings: looking a phrase up", () => {
   });
 
   it("reads text built from parts as one phrase", () => {
-    expect(translateChildren(["Next run ", "Today"], "es")).toBe("Próxima ejecución: Hoy");
+    expect(translateChildren(["Next run ", "Today"], "es")).toBe(
+      "Próxima ejecución: Hoy",
+    );
     expect(translateChildren("Today", "es")).toBe("Hoy");
     const parts = ["Today", { not: "text" }];
     expect(translateChildren(parts as never, "es")).toBe(parts);
@@ -136,8 +194,11 @@ describe("Bots strings: looking a phrase up", () => {
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
     const path = join(directory, name);
-    if (statSync(path).isDirectory()) return name === "generated" ? [] : sourceFiles(path);
-    return /\.tsx?$/.test(name) && !/\.(test|browser\.test)\.tsx?$/.test(name) ? [path] : [];
+    if (statSync(path).isDirectory())
+      return name === "generated" ? [] : sourceFiles(path);
+    return /\.tsx?$/.test(name) && !/\.(test|browser\.test)\.tsx?$/.test(name)
+      ? [path]
+      : [];
   });
 }
 
@@ -171,7 +232,13 @@ const TEXT_ATTRIBUTES = new Set([
   "accessibilityHint",
   "emptyText",
 ]);
-const TEXT_PROPERTIES = new Set(["label", "title", "description", "text", "message"]);
+const TEXT_PROPERTIES = new Set([
+  "label",
+  "title",
+  "description",
+  "text",
+  "message",
+]);
 
 /** Words that are not shown as language: class names, codes, a person's own examples. */
 const NOT_COPY = new Set([
@@ -180,7 +247,8 @@ const NOT_COPY = new Set([
   "Disconnecting also ends your access to {0}, which {0} this connection.",
 ]);
 
-const escapeLiteral = (part: string) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeLiteral = (part: string) =>
+  part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** The sentences a phrase with gaps stands for. */
 function matcherFor(source: string): RegExp {
@@ -193,7 +261,8 @@ function matcherFor(source: string): RegExp {
   );
 }
 
-const looksShown = (text: string) => /[A-Za-z]{2,}/.test(text) && /^[A-Z“]/.test(text.trim());
+const looksShown = (text: string) =>
+  /[A-Za-z]{2,}/.test(text) && /^[A-Z“]/.test(text.trim());
 
 /** The words a node draws for a person, or null when it draws none. */
 function copyOf(node: ts.Node): string | null {
@@ -202,14 +271,24 @@ function copyOf(node: ts.Node): string | null {
     text = node.getText().replace(/\s+/g, " ").trim();
   } else if (ts.isJsxAttribute(node)) {
     const value = node.initializer;
-    if (value && ts.isStringLiteral(value) && TEXT_ATTRIBUTES.has(node.name.getText())) {
+    if (
+      value &&
+      ts.isStringLiteral(value) &&
+      TEXT_ATTRIBUTES.has(node.name.getText())
+    ) {
       text = value.text;
     }
   } else if (ts.isPropertyAssignment(node)) {
-    if (TEXT_PROPERTIES.has(node.name.getText()) && ts.isStringLiteralLike(node.initializer)) {
+    if (
+      TEXT_PROPERTIES.has(node.name.getText()) &&
+      ts.isStringLiteralLike(node.initializer)
+    ) {
       text = node.initializer.text;
     }
-  } else if (ts.isTemplateExpression(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+  } else if (
+    ts.isTemplateExpression(node) ||
+    ts.isNoSubstitutionTemplateLiteral(node)
+  ) {
     const built = node
       .getText()
       .slice(1, -1)
@@ -225,7 +304,8 @@ describe("Bots strings: the code shows only listed phrases", () => {
     for (const folder of ["next", "kit"]) {
       for (const file of sourceFiles(join(BOTS_ROOT, folder))) {
         visit(parse(file), (node) => {
-          if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
+          if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression))
+            return;
           if (node.expression.text !== "t") return;
           const [first] = node.arguments;
           if (!first || !ts.isStringLiteralLike(first)) return;
@@ -252,7 +332,9 @@ describe("Bots strings: the code shows only listed phrases", () => {
         "use-load-pages",
       ].map((name) => join(copied, "src", `${name}.ts`)),
     ];
-    const matchers = SOURCES.filter((source) => /\{\d\}/.test(source)).map(matcherFor);
+    const matchers = SOURCES.filter((source) => /\{\d\}/.test(source)).map(
+      matcherFor,
+    );
     const covered = (text: string) =>
       known.has(text) ||
       known.has(text.trim()) ||
@@ -262,7 +344,8 @@ describe("Bots strings: the code shows only listed phrases", () => {
     for (const file of files) {
       visit(parse(file), (node) => {
         const text = copyOf(node);
-        if (text !== null && !covered(text)) missing.push(`${relative(copied, file)}: ${text}`);
+        if (text !== null && !covered(text))
+          missing.push(`${relative(copied, file)}: ${text}`);
       });
     }
     expect(missing).toEqual([]);
@@ -276,12 +359,16 @@ describe("Bots strings: a person's own words", () => {
     keepAsWritten("Yesterday", "Writer ");
     expect(translateSource("Yesterday", "es")).toBe("Yesterday");
     expect(translateSource(" Yesterday ", "es")).toBe(" Yesterday ");
-    expect(translateSource("Learned by Writer", "es")).toBe("Aprendido por Writer");
+    expect(translateSource("Learned by Writer", "es")).toBe(
+      "Aprendido por Writer",
+    );
   });
 
   it("keeps a person's piece inside a sentence the screen built", () => {
     keepAsWritten("Today");
-    expect(translateSource("Next run Today", "fr")).toBe("Prochaine exécution Today");
+    expect(translateSource("Next run Today", "fr")).toBe(
+      "Prochaine exécution Today",
+    );
   });
 
   it("still translates text the code asks for by name", () => {
@@ -290,9 +377,11 @@ describe("Bots strings: a person's own words", () => {
   });
 
   it("translates the host adapters' messages", () => {
-    expect(translateSource("This routine is not there.", "es")).toBe("Esta rutina no existe.");
-    expect(translateSource("Pausing one Bot is not available in Amble.", "es")).toBe(
-      "Amble no permite pausar un solo Bot.",
+    expect(translateSource("This routine is not there.", "es")).toBe(
+      "Esta rutina no existe.",
     );
+    expect(
+      translateSource("Pausing one Bot is not available in Amble.", "es"),
+    ).toBe("Amble no permite pausar un solo Bot.");
   });
 });

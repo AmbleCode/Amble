@@ -40,4 +40,28 @@ export const connectionUsageResources = {
     backAt: "{{time}} 恢复",
     used: "已用 {{percentage}}%",
   },
+  de: {
+    backAt: "Zurück bei {{time}}",
+    used: "{{percentage}}% verwendet",
+  },
+  id: {
+    backAt: "Kembali pada {{time}}",
+    used: "{{percentage}}% digunakan",
+  },
+  it: {
+    backAt: "Di ritorno a {{time}}",
+    used: "{{percentage}}% utilizzato",
+  },
+  pl: {
+    backAt: "Powrót o {{time}}",
+    used: "{{percentage}}% wykorzystano",
+  },
+  tr: {
+    backAt: "{{time}} konumuna geri dön",
+    used: "Kullanılan %{{percentage}}",
+  },
+  "zh-TW": {
+    backAt: "返回{{time}}",
+    used: "已使用 {{percentage}}%",
+  },
 } as const;

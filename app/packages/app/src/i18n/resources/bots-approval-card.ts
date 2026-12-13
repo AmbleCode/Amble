@@ -42,7 +42,8 @@ export const botsApprovalCardResources = {
       expired: "This request expired before it was answered.",
       settled: "This request is no longer waiting for an answer.",
       done: "It ran.",
-      unknown: "It started, but Amble cannot tell whether it finished. It was not run again.",
+      unknown:
+        "It started, but Amble cannot tell whether it finished. It was not run again.",
       notDone: "The app reported an error.",
     },
     askAgain: "Ask the agent again",
@@ -64,7 +65,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "السماح مرة واحدة",
       conversation: "السماح في هذه المحادثة",
-      conversationHint: "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه في هذه المحادثة دون أن يسأل.",
+      conversationHint:
+        "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه في هذه المحادثة دون أن يسأل.",
       always: "السماح دائمًا هنا",
       alwaysHint:
         "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه دون أن يسأل من الآن فصاعدًا. لإيقافه، غيّر هذه الأداة في إعدادات Bots.",
@@ -73,7 +75,8 @@ export const botsApprovalCardResources = {
     },
     state: {
       checking: "جارٍ فحص هذا الطلب",
-      offline: "الكمبيوتر غير متصل، لذا لا يمكن الرد على هذا الطلب هنا. إنه ينتظرك في إعدادات Bots.",
+      offline:
+        "الكمبيوتر غير متصل، لذا لا يمكن الرد على هذا الطلب هنا. إنه ينتظرك في إعدادات Bots.",
       failed: "تعذّر عرض هذا الطلب ({{code}}).",
       allowedOnce: "تم السماح مرة واحدة",
       allowedConversation: "تم السماح في هذه المحادثة",
@@ -82,7 +85,8 @@ export const botsApprovalCardResources = {
       expired: "انتهت صلاحية هذا الطلب قبل الرد عليه.",
       settled: "لم يعد هذا الطلب ينتظر ردًا.",
       done: "تم التنفيذ.",
-      unknown: "بدأ التنفيذ، لكن Amble لا يستطيع معرفة ما إذا كان قد انتهى. لم يُنفَّذ مرة أخرى.",
+      unknown:
+        "بدأ التنفيذ، لكن Amble لا يستطيع معرفة ما إذا كان قد انتهى. لم يُنفَّذ مرة أخرى.",
       notDone: "أبلغ التطبيق عن خطأ.",
     },
     askAgain: "اطلب من الوكيل مرة أخرى",
@@ -124,7 +128,8 @@ export const botsApprovalCardResources = {
       expired: "Esta solicitud caducó antes de que se respondiera.",
       settled: "Esta solicitud ya no espera respuesta.",
       done: "Se ejecutó.",
-      unknown: "Empezó, pero Amble no puede saber si terminó. No se ejecutó de nuevo.",
+      unknown:
+        "Empezó, pero Amble no puede saber si terminó. No se ejecutó de nuevo.",
       notDone: "La aplicación informó de un error.",
     },
     askAgain: "Pedírselo de nuevo al agente",
@@ -189,7 +194,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "1 回だけ許可",
       conversation: "この会話で許可",
-      conversationHint: "Bot は今これを行い、この会話では同じ操作を確認なしで繰り返します。",
+      conversationHint:
+        "Bot は今これを行い、この会話では同じ操作を確認なしで繰り返します。",
       always: "ここでは常に許可",
       alwaysHint:
         "Bot は今これを行い、以後は同じ操作を確認なしで行います。止めるには、Bots の設定でこのツールを変更してください。",
@@ -208,7 +214,8 @@ export const botsApprovalCardResources = {
       expired: "このリクエストは回答される前に期限切れになりました。",
       settled: "このリクエストは回答待ちではなくなりました。",
       done: "実行しました。",
-      unknown: "開始しましたが、完了したかどうか Amble にはわかりません。再実行はしていません。",
+      unknown:
+        "開始しましたが、完了したかどうか Amble にはわかりません。再実行はしていません。",
       notDone: "アプリがエラーを報告しました。",
     },
     askAgain: "エージェントにもう一度依頼",
@@ -250,7 +257,8 @@ export const botsApprovalCardResources = {
       expired: "이 요청은 응답하기 전에 만료되었습니다.",
       settled: "이 요청은 더 이상 응답을 기다리지 않습니다.",
       done: "실행되었습니다.",
-      unknown: "시작되었지만 Amble은 끝났는지 알 수 없습니다. 다시 실행하지 않았습니다.",
+      unknown:
+        "시작되었지만 Amble은 끝났는지 알 수 없습니다. 다시 실행하지 않았습니다.",
       notDone: "앱에서 오류를 보고했습니다.",
     },
     askAgain: "에이전트에게 다시 요청",
@@ -272,7 +280,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "Permitir uma vez",
       conversation: "Permitir nesta conversa",
-      conversationHint: "O Bot faz isso agora e repete a mesma ação nesta conversa sem perguntar.",
+      conversationHint:
+        "O Bot faz isso agora e repete a mesma ação nesta conversa sem perguntar.",
       always: "Sempre permitir aqui",
       alwaysHint:
         "O Bot faz isso agora e repete a mesma ação sem perguntar daqui em diante. Para parar, altere esta ferramenta nas configurações dos Bots.",
@@ -291,7 +300,8 @@ export const botsApprovalCardResources = {
       expired: "Este pedido expirou antes de ser respondido.",
       settled: "Este pedido não está mais esperando resposta.",
       done: "Foi executado.",
-      unknown: "Começou, mas o Amble não sabe dizer se terminou. Não foi executado de novo.",
+      unknown:
+        "Começou, mas o Amble não sabe dizer se terminou. Não foi executado de novo.",
       notDone: "O app informou um erro.",
     },
     askAgain: "Pedir de novo ao agente",
@@ -356,9 +366,11 @@ export const botsApprovalCardResources = {
     answer: {
       once: "仅允许一次",
       conversation: "在此对话中允许",
-      conversationHint: "Bot 现在执行，并在此对话中再次执行相同操作时不再询问。",
+      conversationHint:
+        "Bot 现在执行，并在此对话中再次执行相同操作时不再询问。",
       always: "在此始终允许",
-      alwaysHint: "Bot 现在执行，今后执行相同操作时不再询问。要停止，请在 Bots 设置中更改此工具。",
+      alwaysHint:
+        "Bot 现在执行，今后执行相同操作时不再询问。要停止，请在 Bots 设置中更改此工具。",
       deny: "拒绝",
       more: "更多选项",
     },
@@ -421,5 +433,262 @@ export const botsApprovalCardResources = {
     },
     askAgain: "Запитати агента ще раз",
     askedAgain: "Агента запитали",
+  },
+  de: {
+    eyebrow: "Genehmigungsanfrage",
+    title: "Die Bot möchte {{tool}} auf {{server}} verwenden",
+    expires: "Läuft ab {{time}}",
+    details: "Genaue Angaben",
+    kind: {
+      pay: "Zahlt oder bewegt Geld",
+      delete: "Löscht etwas",
+      send: "Sendet an andere Personen",
+      share: "Mit anderen Leuten teilen",
+      post: "Beiträge oder Veröffentlichungen",
+      credential_change: "Ändert eine Anmelde- oder Sicherheitseinstellung",
+    },
+    answer: {
+      once: "Einmal zulassen",
+      conversation: "Lassen Sie dieses Gespräch zu",
+      conversationHint:
+        "Der Bot macht es jetzt und führt die gleiche Aktion in diesem Gespräch noch einmal durch, ohne zu fragen.",
+      always: "Hier immer zulassen",
+      alwaysHint:
+        "Der Bot macht es jetzt und von nun an ohne Nachfrage die gleiche Aktion. Um es zu stoppen, ändern Sie dieses Tool in den Bots-Einstellungen.",
+      deny: "Leugnen",
+      more: "Mehr Auswahl",
+    },
+    state: {
+      checking: "Ich prüfe diese Anfrage",
+      offline:
+        "Der Computer ist offline, daher kann diese Anfrage hier nicht beantwortet werden. Es wartet in den Bots-Einstellungen auf Sie.",
+      failed: "Diese Anfrage konnte nicht angezeigt werden ({{code}}).",
+      allowedOnce: "Einmal erlaubt",
+      allowedConversation: "Für dieses Gespräch zugelassen",
+      allowedAlways: "Immer erlaubt",
+      denied: "Bestritten",
+      expired: "Diese Anfrage ist abgelaufen, bevor sie beantwortet wurde.",
+      settled: "Diese Anfrage wartet nicht mehr auf eine Antwort.",
+      done: "Es lief.",
+      unknown:
+        "Es hat angefangen, aber Amble kann nicht sagen, ob es zu Ende war. Es wurde nicht erneut ausgeführt.",
+      notDone: "Die App hat einen Fehler gemeldet.",
+    },
+    askAgain: "Fragen Sie den Agenten noch einmal",
+    askedAgain: "Fragte den Agenten",
+  },
+  id: {
+    eyebrow: "Permintaan persetujuan",
+    title: "Bot ingin menggunakan {{tool}} pada {{server}}",
+    expires: "Kedaluwarsa {{time}}",
+    details: "Detail yang tepat",
+    kind: {
+      pay: "Membayar atau memindahkan uang",
+      delete: "Menghapus sesuatu",
+      send: "Mengirim ke orang lain",
+      share: "Berbagi dengan orang lain",
+      post: "Posting atau terbitkan",
+      credential_change: "Mengubah pengaturan masuk atau keamanan",
+    },
+    answer: {
+      once: "Izinkan sekali",
+      conversation: "Izinkan percakapan ini",
+      conversationHint:
+        "Bot melakukannya sekarang, dan melakukan tindakan yang sama lagi dalam percakapan ini tanpa diminta.",
+      always: "Selalu izinkan di sini",
+      alwaysHint:
+        "Bot melakukannya sekarang, dan tindakan yang sama tanpa diminta mulai sekarang. Untuk menghentikannya, ubah alat ini di pengaturan Bots.",
+      deny: "Membantah",
+      more: "Lebih banyak pilihan",
+    },
+    state: {
+      checking: "Memeriksa permintaan ini",
+      offline:
+        "Komputer sedang offline, jadi permintaan ini tidak dapat dijawab di sini. Ini menunggu Anda di pengaturan Bots.",
+      failed: "Permintaan ini tidak dapat ditampilkan ({{code}}).",
+      allowedOnce: "Diizinkan sekali",
+      allowedConversation: "Diizinkan untuk percakapan ini",
+      allowedAlways: "Selalu diperbolehkan",
+      denied: "Ditolak",
+      expired: "Permintaan ini kedaluwarsa sebelum dijawab.",
+      settled: "Permintaan ini tidak lagi menunggu jawaban.",
+      done: "Itu berlari.",
+      unknown:
+        "Ini dimulai, tapi Amble tidak tahu apakah sudah selesai. Itu tidak dijalankan lagi.",
+      notDone: "Aplikasi melaporkan kesalahan.",
+    },
+    askAgain: "Tanyakan lagi pada agennya",
+    askedAgain: "Tanya agen itu",
+  },
+  it: {
+    eyebrow: "Richiesta di approvazione",
+    title: "Il Bot vuole usare {{tool}} su {{server}}",
+    expires: "Scade {{time}}",
+    details: "Dettagli esatti",
+    kind: {
+      pay: "Paga o sposta denaro",
+      delete: "Elimina qualcosa",
+      send: "Invia ad altre persone",
+      share: "Condivisioni con altre persone",
+      post: "Posta o pubblica",
+      credential_change: "Modifica un'impostazione di accesso o di sicurezza",
+    },
+    answer: {
+      once: "Consenti una volta",
+      conversation: "Consenti questa conversazione",
+      conversationHint:
+        "Il Bot lo fa adesso e ripete la stessa azione in questa conversazione senza chiedere.",
+      always: "Consenti sempre qui",
+      alwaysHint:
+        "Il Bot lo fa adesso, e d'ora in poi farà la stessa azione senza chiedere. Per interromperlo, modifica questo strumento nelle impostazioni Bots.",
+      deny: "Negare",
+      more: "Più scelte",
+    },
+    state: {
+      checking: "Controllo questa richiesta",
+      offline:
+        "Il computer è offline, quindi non è possibile rispondere a questa richiesta qui. Ti aspetta nelle impostazioni Bots.",
+      failed: "Impossibile mostrare questa richiesta ({{code}}).",
+      allowedOnce: "Consentito una volta",
+      allowedConversation: "Autorizzato per questa conversazione",
+      allowedAlways: "Sempre consentito",
+      denied: "Negato",
+      expired: "Questa richiesta è scaduta prima di ricevere risposta.",
+      settled: "Questa richiesta non è più in attesa di risposta.",
+      done: "Ha funzionato.",
+      unknown:
+        "È iniziato, ma Amble non può dire se sia finito. Non è stato eseguito di nuovo.",
+      notDone: "L'app ha segnalato un errore.",
+    },
+    askAgain: "Chiedi di nuovo all'agente",
+    askedAgain: "Ha chiesto all'agente",
+  },
+  pl: {
+    eyebrow: "Prośba o zatwierdzenie",
+    title: "Bot chce użyć {{tool}} na {{server}}",
+    expires: "Wygasa {{time}}",
+    details: "Dokładne szczegóły",
+    kind: {
+      pay: "Płaci lub przekazuje pieniądze",
+      delete: "Usuwa coś",
+      send: "Wysyła do innych osób",
+      share: "Udostępnia innym osobom",
+      post: "Publikuje lub publikuje posty",
+      credential_change: "Zmienia ustawienia logowania lub zabezpieczeń",
+    },
+    answer: {
+      once: "Pozwól raz",
+      conversation: "Pozwól na tę rozmowę",
+      conversationHint:
+        "Bot robi to teraz i wykonuje tę samą czynność ponownie w tej rozmowie, bez pytania.",
+      always: "Zawsze pozwalaj tutaj",
+      alwaysHint:
+        "Bot robi to teraz i od tej chwili wykonuje tę samą czynność bez pytania. Aby to zatrzymać, zmień to narzędzie w ustawieniach Bots.",
+      deny: "Zaprzeczyć",
+      more: "Więcej możliwości wyboru",
+    },
+    state: {
+      checking: "Sprawdzam to żądanie",
+      offline:
+        "Komputer jest w trybie offline, dlatego nie można tutaj odpowiedzieć na to żądanie. Czeka na Ciebie w ustawieniach Bots.",
+      failed: "Nie można wyświetlić tego żądania ({{code}}).",
+      allowedOnce: "Dozwolone raz",
+      allowedConversation: "Zezwolono na tę rozmowę",
+      allowedAlways: "Zawsze dozwolone",
+      denied: "Zaprzeczony",
+      expired: "Ta prośba wygasła, zanim została udzielona odpowiedź.",
+      settled: "Ta prośba nie oczekuje już na odpowiedź.",
+      done: "Pobiegło.",
+      unknown:
+        "Zaczęło się, ale Amble nie potrafi powiedzieć, czy się skończyło. Nie został ponownie uruchomiony.",
+      notDone: "Aplikacja zgłosiła błąd.",
+    },
+    askAgain: "Zapytaj agenta ponownie",
+    askedAgain: "Zapytał agenta",
+  },
+  tr: {
+    eyebrow: "Onay talebi",
+    title: "Bot, {{server}} üzerinde {{tool}} kullanmak istiyor",
+    expires: "Süresi doluyor {{time}}",
+    details: "Kesin ayrıntılar",
+    kind: {
+      pay: "Para öder veya taşır",
+      delete: "Bir şeyi siler",
+      send: "Başkalarına gönderir",
+      share: "Diğer kişilerle paylaşımlar",
+      post: "Gönderiler veya yayınlar",
+      credential_change: "Oturum açma veya güvenlik ayarını değiştirir",
+    },
+    answer: {
+      once: "Bir kez izin ver",
+      conversation: "Bu konuşmaya izin ver",
+      conversationHint:
+        "Bot bunu şimdi yapıyor ve aynı eylemi bu konuşmada sormadan tekrar yapıyor.",
+      always: "Buraya her zaman izin ver",
+      alwaysHint:
+        "Bot bunu şimdi yapıyor ve bundan sonra aynı eylemi sormadan yapıyor. Bunu durdurmak için bu aracı Bots ayarlarında değiştirin.",
+      deny: "Reddetmek",
+      more: "Daha fazla seçenek",
+    },
+    state: {
+      checking: "Bu isteği kontrol ediyorum",
+      offline:
+        "Bilgisayar çevrimdışı olduğundan bu isteğe burada yanıt verilemez. Bots ayarlarında sizi bekliyor.",
+      failed: "Bu istek gösterilemedi ({{code}}).",
+      allowedOnce: "Bir kez izin verildi",
+      allowedConversation: "Bu görüşmeye izin verildi",
+      allowedAlways: "Her zaman izin verilir",
+      denied: "Reddedildi",
+      expired: "Bu isteğin süresi yanıtlanmadan sona erdi.",
+      settled: "Bu isteğinize artık yanıt beklenmiyor.",
+      done: "Koştu.",
+      unknown:
+        "Başladı, ancak Amble bitip bitmediğini söyleyemiyor. Bir daha çalıştırılmadı.",
+      notDone: "Uygulama bir hata bildirdi.",
+    },
+    askAgain: "Temsilciye tekrar sorun",
+    askedAgain: "Temsilciye sordu",
+  },
+  "zh-TW": {
+    eyebrow: "批准請求",
+    title: "The Bot wants to use {{tool}} on {{server}}",
+    expires: "過期 {{time}}",
+    details: "確切的細節",
+    kind: {
+      pay: "支付或轉移金錢",
+      delete: "刪除一些東西",
+      send: "發送給其他人",
+      share: "與其他人分享",
+      post: "貼文或發布",
+      credential_change: "Changes a sign-in or security setting",
+    },
+    answer: {
+      once: "允許一次",
+      conversation: "允許進行此對話",
+      conversationHint:
+        "The Bot does it now, and does the same action again in this conversation without asking.",
+      always: "始終允許這裡",
+      alwaysHint:
+        "The Bot does it now, and the same action without asking from now on. To stop it, change this tool in Bots settings.",
+      deny: "否定",
+      more: "更多選擇",
+    },
+    state: {
+      checking: "檢查此請求",
+      offline:
+        "The computer is offline, so this request cannot be answered here. It waits for you in Bots settings.",
+      failed: "This request could not be shown ({{code}}).",
+      allowedOnce: "允許一次",
+      allowedConversation: "允許進行此對話",
+      allowedAlways: "始終允許",
+      denied: "被拒絕",
+      expired: "該請求在得到答覆之前就已過期。",
+      settled: "This request is no longer waiting for an answer.",
+      done: "它跑了。",
+      unknown: "它开始了，但 Amble 无法判断它是否完成。它沒有再次運行。",
+      notDone: "該應用程式報告錯誤。",
+    },
+    askAgain: "再問一下代理",
+    askedAgain: "問了代理",
   },
 } as const;

@@ -1,0 +1,8 @@
+{
+  "CFBundleDisplayName": "Amble",
+  "app_name": "Amble",
+  "NSCameraUsageDescription": "Amble'ın, açıkça onayladığınız QR kodlarını ve uygulama önizlemelerini eşleştirmek için kameranızı kullanmasına izin verin.",
+  "NSMicrophoneUsageDescription": "Amble'ın, açıkça onayladığınız ses girişi ve uygulama önizlemeleri için mikrofonunuzu kullanmasına izin verin.",
+  "NSLocationWhenInUseUsageDescription": "Amble'ın, açıkça onayladığınız uygulama önizlemeleri için konumunuzu kullanmasına izin verin.",
+  "NSLocalNetworkUsageDescription": "Amble, bilgisayarınıza bağlanmak ve izin verdiğinizde bilgisayarı uyandırmak için yerel ağınızı kullanır."
+}

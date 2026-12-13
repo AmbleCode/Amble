@@ -1,0 +1,8 @@
+{
+  "CFBundleDisplayName": "Amble",
+  "app_name": "Amble",
+  "NSCameraUsageDescription": "اسمح لـ Amble باستخدام الكاميرا الخاصة بك لإقران رموز QR ومعاينات التطبيقات التي توافق عليها صراحةً.",
+  "NSMicrophoneUsageDescription": "اسمح لـ Amble باستخدام الميكروفون الخاص بك للإدخال الصوتي ومعاينات التطبيقات التي توافق عليها صراحةً.",
+  "NSLocationWhenInUseUsageDescription": "اسمح لـ Amble باستخدام موقعك لمعاينات التطبيق التي توافق عليها صراحةً.",
+  "NSLocalNetworkUsageDescription": "يستخدم Amble شبكتك المحلية للاتصال بجهاز الكمبيوتر الخاص بك، وعندما تسمح بذلك، يقوم بتنبيه هذا الكمبيوتر."
+}

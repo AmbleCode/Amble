@@ -1,0 +1,8 @@
+{
+  "CFBundleDisplayName": "Amble",
+  "app_name": "Amble",
+  "NSCameraUsageDescription": "Consenti ad Amble di utilizzare la fotocamera per associare i codici QR e le anteprime delle app che approvi esplicitamente.",
+  "NSMicrophoneUsageDescription": "Consenti ad Amble di utilizzare il tuo microfono per l'input vocale e le anteprime delle app che approvi esplicitamente.",
+  "NSLocationWhenInUseUsageDescription": "Consenti ad Amble di utilizzare la tua posizione per le anteprime delle app che approvi esplicitamente.",
+  "NSLocalNetworkUsageDescription": "Amble utilizza la tua rete locale per connettersi al tuo computer e, quando lo consenti, per riattivare quel computer."
+}

@@ -1,4 +1,10 @@
 import type { managerEnglish } from "../manager";
+import { managerDe } from "./de";
+import { managerId } from "./id";
+import { managerIt } from "./it";
+import { managerPl } from "./pl";
+import { managerTr } from "./tr";
+import { managerZhTW } from "./zh-TW";
 import { managerAr } from "./ar";
 import { managerEs } from "./es";
 import { managerFr } from "./fr";
@@ -8,9 +14,17 @@ import { managerPtBR } from "./pt-BR";
 import { managerRu } from "./ru";
 import { managerZhCN } from "./zh-CN";
 
-type StringLeaves<T> = { [Key in keyof T]: T[Key] extends string ? string : StringLeaves<T[Key]> };
+type StringLeaves<T> = {
+  [Key in keyof T]: T[Key] extends string ? string : StringLeaves<T[Key]>;
+};
 export type ManagerLocale = StringLeaves<typeof managerEnglish>;
 export {
+  managerZhTW,
+  managerTr,
+  managerPl,
+  managerIt,
+  managerId,
+  managerDe,
   managerAr,
   managerEs,
   managerFr,
@@ -29,4 +43,10 @@ export const managerLocales = {
   "pt-BR": managerPtBR,
   ru: managerRu,
   "zh-CN": managerZhCN,
+  de: managerDe,
+  id: managerId,
+  it: managerIt,
+  pl: managerPl,
+  tr: managerTr,
+  "zh-TW": managerZhTW,
 };

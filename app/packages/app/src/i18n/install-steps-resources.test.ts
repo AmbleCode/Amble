@@ -3,7 +3,24 @@ import { expect, test } from "vitest";
 import { i18n } from "./i18next";
 import { INSTALL_STEP_IDS } from "../features/providers/provider-setup/install-steps";
 
-const locales = ["en", "es", "fr", "pt-BR", "ru", "uk", "ja", "ko", "zh-CN", "ar"];
+const locales = [
+  "ar",
+  "de",
+  "en",
+  "es",
+  "fr",
+  "id",
+  "it",
+  "ja",
+  "ko",
+  "pl",
+  "pt-BR",
+  "ru",
+  "tr",
+  "uk",
+  "zh-CN",
+  "zh-TW",
+];
 // Every placeholder any key uses, so an unfilled "{{" means a typo in the copy.
 const params = {
   provider: "Plus",
@@ -13,7 +30,15 @@ const params = {
   version: "18.0.0",
   minimum: "22.19",
 };
-const states = ["pending", "active", "done", "failed", "cancelled", "waiting", "declined"];
+const states = [
+  "pending",
+  "active",
+  "done",
+  "failed",
+  "cancelled",
+  "waiting",
+  "declined",
+];
 
 test("install step copy resolves, interpolates the provider and is translated in every locale", () => {
   const english = i18n.getFixedT("en");
@@ -53,8 +78,12 @@ test("install step copy resolves, interpolates the provider and is translated in
       expect(value, `${locale} ${key}`).not.toBe(`installSteps.${key}`);
       expect(value, `${locale} ${key}`).not.toContain("{{");
       if (locale !== "en")
-        expect(value, `${locale} ${key}`).not.toBe(english(`installSteps.${key}`, params));
+        expect(value, `${locale} ${key}`).not.toBe(
+          english(`installSteps.${key}`, params),
+        );
     }
-    expect(t("installSteps.step.provider", { provider: "Plus" })).toContain("Plus");
+    expect(t("installSteps.step.provider", { provider: "Plus" })).toContain(
+      "Plus",
+    );
   }
 });

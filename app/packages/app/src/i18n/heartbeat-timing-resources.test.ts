@@ -3,8 +3,8 @@ import { heartbeatTimingResources } from "./resources/heartbeat-timing";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
-    flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(
+    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 
@@ -17,15 +17,21 @@ describe("Heartbeat timing strings", () => {
   it("covers every supported locale", () => {
     expect(locales.sort()).toEqual([
       "ar",
+      "de",
       "en",
       "es",
       "fr",
+      "id",
+      "it",
       "ja",
       "ko",
+      "pl",
       "pt-BR",
       "ru",
+      "tr",
       "uk",
       "zh-CN",
+      "zh-TW",
     ]);
   });
 

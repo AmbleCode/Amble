@@ -1,13 +1,19 @@
 import type { SupportedLocale } from "@/i18n/locales";
 import { ar } from "./locales/ar";
+import { de } from "./locales/de";
 import { es } from "./locales/es";
 import { fr } from "./locales/fr";
+import { id } from "./locales/id";
+import { it } from "./locales/it";
 import { ja } from "./locales/ja";
 import { ko } from "./locales/ko";
+import { pl } from "./locales/pl";
 import { ptBR } from "./locales/pt-BR";
 import { ru } from "./locales/ru";
+import { tr } from "./locales/tr";
 import { uk } from "./locales/uk";
 import { zhCN } from "./locales/zh-CN";
+import { zhTW } from "./locales/zh-TW";
 import { isOwnWords } from "./own-words";
 import { SOURCES, type Source } from "./sources";
 
@@ -20,6 +26,12 @@ export type BotsLocale = SupportedLocale;
 export type BotsStrings = Readonly<Record<Source, string>>;
 
 const LOCALES: Readonly<Partial<Record<BotsLocale, BotsStrings>>> = {
+  de,
+  id,
+  it,
+  pl,
+  tr,
+  "zh-TW": zhTW,
   ar,
   es,
   fr,
@@ -80,12 +92,17 @@ function compile(source: string): Pattern {
   };
 }
 
-const PATTERNS: readonly Pattern[] = SOURCES.filter((source) => /\{\d\}/.test(source))
+const PATTERNS: readonly Pattern[] = SOURCES.filter((source) =>
+  /\{\d\}/.test(source),
+)
   .map(compile)
   .sort((a, b) => b.weight - a.weight);
 
 function fill(template: string, pieces: readonly string[]): string {
-  return template.replace(GAP, (_match, index: string) => pieces[Number(index)] ?? "");
+  return template.replace(
+    GAP,
+    (_match, index: string) => pieces[Number(index)] ?? "",
+  );
 }
 
 export interface TranslateOptions {
@@ -131,11 +148,15 @@ function translateWith(
     if (pattern.labelOnly && !options.label) continue;
     const match = pattern.expression.exec(text);
     if (!match) continue;
-    const template = (strings as Readonly<Record<string, string>>)[pattern.source];
+    const template = (strings as Readonly<Record<string, string>>)[
+      pattern.source
+    ];
     if (template === undefined) continue;
     const pieces = match
       .slice(1)
-      .map((piece) => (depth > 0 ? translateWith(piece, strings, options, depth - 1) : piece));
+      .map((piece) =>
+        depth > 0 ? translateWith(piece, strings, options, depth - 1) : piece,
+      );
     return fill(template, pieces);
   }
   return text;
@@ -144,7 +165,10 @@ function translateWith(
 const FIELD = /\{\{(\w+)\}\}/g;
 
 /** `{{name}}` fields filled from `values`; a field with no value stays as written. */
-export function interpolate(text: string, values?: Record<string, unknown>): string {
+export function interpolate(
+  text: string,
+  values?: Record<string, unknown>,
+): string {
   if (!values) return text;
   return text.replace(FIELD, (field, name: string) =>
     name in values ? String(values[name]) : field,

@@ -25,7 +25,10 @@ afterEach(async () => {
   await testI18n.changeLanguage("en");
 });
 
-async function mountEmptyState(language: string, width: number): Promise<HTMLElement> {
+async function mountEmptyState(
+  language: string,
+  width: number,
+): Promise<HTMLElement> {
   await testI18n.changeLanguage(language);
 
   const container = document.createElement("div");
@@ -38,7 +41,9 @@ async function mountEmptyState(language: string, width: number): Promise<HTMLEle
   act(() => root.render(<SidebarProjectEmptyState />));
   mounted.push({ root, container });
 
-  const card = container.querySelector('[data-testid="sidebar-project-empty-state"]');
+  const card = container.querySelector(
+    '[data-testid="sidebar-project-empty-state"]',
+  );
   if (!(card instanceof HTMLElement)) {
     throw new Error("SidebarProjectEmptyState did not render its card");
   }
@@ -68,8 +73,27 @@ function expectActionsInsideCard(card: HTMLElement) {
 }
 
 describe("SidebarProjectEmptyState", () => {
-  const cases = ["en", "ru", "fr", "ja", "es", "pt-BR", "ar", "ko", "zh-CN"].flatMap((language) =>
-    [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({ language, width })),
+  const cases = [
+    "ar",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-BR",
+    "ru",
+    "tr",
+    "zh-CN",
+    "zh-TW",
+  ].flatMap((language) =>
+    [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({
+      language,
+      width,
+    })),
   );
   it.each(cases)(
     "keeps every action inside the card ($language, $width px sidebar)",
@@ -90,10 +114,14 @@ describe("SidebarProjectEmptyState", () => {
 
   it("leads with a folder tile beside the title and description", async () => {
     const card = await mountEmptyState("en", DEFAULT_SIDEBAR_WIDTH);
-    const tile = card.querySelector('[data-testid="sidebar-project-empty-state-icon"]');
-    if (!(tile instanceof HTMLElement)) throw new Error("the empty state has no icon tile");
+    const tile = card.querySelector(
+      '[data-testid="sidebar-project-empty-state-icon"]',
+    );
+    if (!(tile instanceof HTMLElement))
+      throw new Error("the empty state has no icon tile");
     const title = Array.from(card.querySelectorAll("div")).find(
-      (node) => node.textContent === "No projects yet" && node.children.length === 0,
+      (node) =>
+        node.textContent === "No projects yet" && node.children.length === 0,
     );
     expect(title).toBeDefined();
     expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(

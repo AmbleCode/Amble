@@ -22,7 +22,23 @@ test("submodule page counts use actual locale plural forms and retain total obse
 });
 
 test("submodule review interpolates the selected path and commit without claiming network effects", () => {
-  for (const locale of ["en", "fr", "es", "ru", "ar", "pt-BR", "ja", "ko", "zh-CN"]) {
+  for (const locale of [
+    "ar",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-BR",
+    "ru",
+    "tr",
+    "zh-CN",
+    "zh-TW",
+  ]) {
     const t = i18n.getFixedT(locale);
     const effect = t("panels.repository.gitTools.submoduleCheckoutEffect", {
       path: "vendor/café+作業",
@@ -43,7 +59,9 @@ test("submodule review interpolates the selected path and commit without claimin
       "submoduleInvalidObservation",
       "submoduleInvalidConfig",
     ]) {
-      expect(t(`panels.repository.gitTools.${key}`)).not.toContain("panels.repository");
+      expect(t(`panels.repository.gitTools.${key}`)).not.toContain(
+        "panels.repository",
+      );
     }
   }
   const english = i18n.getFixedT("en");
