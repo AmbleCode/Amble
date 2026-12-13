@@ -1,6 +1,7 @@
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { confirmRewind } from "../support/helpers/rewind";
 import {
   closeCommandCenter,
   openCommandCenter,
@@ -37,13 +38,6 @@ function userMessage(page: Page, text: string): Locator {
 
 async function expectUserMessageVisible(page: Page, text: string): Promise<void> {
   await expect(userMessage(page, text)).toBeVisible();
-}
-
-async function selectRewindOption(page: Page, name: string): Promise<void> {
-  const option = page.getByRole("menuitem", { name, exact: true });
-  // Menus mount offscreen while their anchor and content are measured.
-  await expect(option).toBeInViewport({ ratio: 1 });
-  await option.click();
 }
 
 async function searchRewindActions(page: Page): Promise<Locator> {
@@ -230,7 +224,7 @@ test.describe("Rewind sheet", () => {
       await expect(
         rewindSheet.getByText("This action cannot be undone", { exact: true }),
       ).toBeVisible();
-      await selectRewindOption(page, "Rewind conversation");
+      await confirmRewind(page, "conversation");
 
       await expect(page.getByTestId("rewind-menu-content")).toHaveCount(0);
       await expect(userMessage(page, secondPrompt)).toHaveCount(0);
@@ -250,7 +244,7 @@ test.describe("Rewind sheet", () => {
       await userMessage(page, replacementPrompt).hover();
       await page.getByTestId("rewind-menu-trigger").last().click();
       await expect(page.getByTestId("rewind-menu-content")).toBeVisible();
-      await selectRewindOption(page, "Rewind files");
+      await confirmRewind(page, "files");
       await expect(page.getByTestId("rewind-menu-content")).toHaveCount(0);
       await expectComposerDraft(page, "");
       await expectComposerNotFocused(page);
@@ -262,7 +256,7 @@ test.describe("Rewind sheet", () => {
       await userMessage(page, replacementPrompt).hover();
       await page.getByTestId("rewind-menu-trigger").last().click();
       await expect(page.getByTestId("rewind-menu-content")).toBeVisible();
-      await selectRewindOption(page, "Rewind files");
+      await confirmRewind(page, "files");
       await expect(page.getByTestId("rewind-menu-content")).toHaveCount(0);
       await expectComposerDraft(page, preservedDraft);
       await expectComposerNotFocused(page);
@@ -273,7 +267,7 @@ test.describe("Rewind sheet", () => {
       await userMessage(page, replacementPrompt).hover();
       await page.getByTestId("rewind-menu-trigger").last().click();
       await expect(page.getByTestId("rewind-menu-content")).toBeVisible();
-      await selectRewindOption(page, "Rewind conversation and files");
+      await confirmRewind(page, "both");
       await expect(page.getByTestId("rewind-menu-content")).toHaveCount(0);
       await expectComposerDraft(page, replacementPrompt);
       await expectComposerFocused(page);
@@ -408,7 +402,7 @@ test.describe("Rewind sheet", () => {
       await expect(
         rewindSheet.getByText("This action cannot be undone", { exact: true }),
       ).toBeVisible();
-      await page.getByTestId("rewind-menu-conversation").click();
+      await confirmRewind(page, "conversation");
 
       await expect(page.getByTestId("app-toast-message")).toHaveText(rewindError);
       await expect(page.getByText("Uncaught Error")).toHaveCount(0);
