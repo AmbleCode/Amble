@@ -121,7 +121,7 @@ jobs:
     name: Experimental desktop (Linux)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -150,7 +150,8 @@ jobs:
           sudo apt-get install -y clang cmake ninja-build pkg-config libssl-dev libfontconfig-dev \
             libfreetype-dev libvulkan-dev libwayland-dev libx11-xcb-dev libxcb1-dev \
             libxcb-render0-dev libxcb-shape0-dev libxcb-shm0-dev libxcb-xfixes0-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev
+            libxkbcommon-dev libxkbcommon-x11-dev \
+            xvfb mesa-vulkan-drivers imagemagick
           npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
           cp -R app "$RUNNER_TEMP/desktop-check"
           cd "$RUNNER_TEMP/desktop-check"
@@ -161,4 +162,25 @@ jobs:
           node packages/server/node_modules/esbuild/install.js
           npm run build:server
           npm run build:app-deps
-          bash experimental/rust-desktop/check-linux.sh
+          bash experimental/rust-desktop/check-linux.sh "$RUNNER_TEMP/desktop-out"
+      - name: Upload the experimental client
+        if: steps.scope.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-experimental-linux-x64
+          path: ${{ runner.temp }}/desktop-out/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+      - name: Start the packaged client
+        if: steps.scope.outputs.changed == 'true'
+        run: bash app/experimental/rust-desktop/smoke-linux.sh "$RUNNER_TEMP/desktop-out"
+      - name: Upload the startup screenshot and log
+        if: always() && steps.scope.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: amble-experimental-linux-startup
+          path: |
+            ${{ runner.temp }}/desktop-out/window.png
+            ${{ runner.temp }}/desktop-out/client.log
+          if-no-files-found: ignore
+          retention-days: 7

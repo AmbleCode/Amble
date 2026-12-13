@@ -2,6 +2,7 @@
   "name": "amble-gpui",
   "version": "0.0.0",
   "private": true,
+  "license": "Apache-2.0",
   "dependencies": {
     "@formatjs/intl-datetimeformat": "7.9.0",
     "@formatjs/intl-displaynames": "7.4.0",
