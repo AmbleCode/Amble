@@ -22,4 +22,4 @@ node ../../../experimental/rust-desktop/verify-bundle.mjs
 node node_modules/@react-native-gpui/v8/scripts/fetch-binaries.mjs
 node node_modules/@react-native-gpui/v8/scripts/fetch-binaries.mjs --verify
 cargo test --locked --manifest-path desktop/Cargo.toml
-cargo build --locked --manifest-path desktop/Cargo.toml
+node ../../../experimental/rust-desktop/package-linux.mjs "${1:?output directory}"
