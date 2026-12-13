@@ -4821,10 +4821,6 @@ d685922b5278eed8675c3160a7fc2deacdbeb1b314b11bb440d472ad275e1b6d  app/packages/s
 3b4464cc9178b1e5c4f109c1d33d9683dd7101c376b7cb43bdc676f3057c9d60  app/packages/server/src/server/file-download/content-disposition.test.ts
 c56c28df3455a8874d0405ec0a4a7ad91b1dcf709201a1883aaa4411e9285e17  app/packages/server/src/server/file-download/content-disposition.ts
 8e138b6ed213968d575218e1f6b0f2d2516161668e91bc5c2e595535260c65f9  app/packages/server/src/server/file-explorer/observer.test.ts
-16942afe53ddc9525d93930ecf61247e83c85f55cafb4ecf59d78e43ca68801c  app/packages/server/src/server/file-explorer/observer.ts
-9e209327244660da4c5a13de5d30499c7cbce85d4ea8e218dad2c34f3db65e12  app/packages/server/src/server/file-observer/index.test.ts
-71f56630b6b7d89d8fa7d9885117f7722b53b86cba346948081ccea0f8aef279  app/packages/server/src/server/file-observer/index.ts
-693ba5fde2e4fba877556837a6c25b509647571ae21bfa94eba04e4d1d84f599  app/packages/server/src/server/file-observer/internal/contracts.ts
 4a52ba303d78b1b69ec33d1e94fdc231edf4dfb5b8102a2a7c1c8e9f8963c903  app/packages/server/src/server/file-observer/internal/linux.test.ts
 7876928c8fb428890a5971220ca2fc24756ca8a3740c4d8207bbe3f81b59f544  app/packages/server/src/server/file-observer/internal/linux.ts
 b44099773cb7eff98b2a38e5c8f5e8fb2f10a71b39094449bfe92ee6a8211622  app/packages/server/src/server/file-observer/internal/native-recursive.test.ts
@@ -5065,14 +5061,12 @@ a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/s
 24f904647e1041c266880463d99dd572755fa1a02b9430e88f7af2aa6aca861f  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
 d9bf0b1e3e2819fbee6e5557ee8e9e8f29f1cff3418c1e5ba156d53b121ac3c9  app/packages/server/src/server/workspace-git-service.observation.integration.test.ts
 e850f44a947454829f01169fecdbd43e40694a6fd8feb166d74dcd409df92362  app/packages/server/src/server/workspace-git-service.observation.test.ts
-92e4caab38aac1ca29046b67178ba276198e677a13655e88cababf48b7502935  app/packages/server/src/server/workspace-git-service.primitive.test.ts
 72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
 37385ed663b27f71ab7fc074023c218dd340d2f71653f1da7e88ec6b3daf258e  app/packages/server/src/server/workspace-labels/internal/catalog-store.ts
 6e7fd7a5dddda76a0cee7025d2aab599b22776e02131fca91133e40d0a2412bc  app/packages/server/src/server/workspace-labels/internal/sequence.ts
 f3e91fb421f40601222e68c51cd01a19e7c146d5391a7319506e79a2404a0255  app/packages/server/src/server/workspace-labels/internal/service.ts
 dba61a26dbb4054325017c90300ff406cbba3ca96349d4bc7ce758507f9b9b19  app/packages/server/src/server/workspace-reconciliation-service.test.ts
-dbea059b6d3f49dbf97f5a5f24043f096574019305711e7ed4c82625aeaf31cc  app/packages/server/src/server/workspace-reconciliation-service.ts
 0130376137b8c6e4a8df9afac51b66f6ebc5fe22b568ec4eb916250abaf45b29  app/packages/server/src/server/workspace-registry-bootstrap-legacy.ts
 3067d18d0451c09b153ada5745d74a91543d3799fb10cd414f154ba68212fe8d  app/packages/server/src/server/workspace-registry-bootstrap.test.ts
 a92a9017bf33eb6be2a0d4cefd812c121aa874878c706528a16bc2a3b3cf9a74  app/packages/server/src/server/workspace-registry-model.test.ts
