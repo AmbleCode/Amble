@@ -14,6 +14,7 @@ export type ConnectedGroup = (typeof CONNECTED_GROUPS)[number];
 
 export type ConnectedDetail =
   | { kind: "unlocked" }
+  | { kind: "locked" }
   | { kind: "username"; username: string }
   | { kind: "slack"; channels: number }
   | { kind: "online" }
@@ -63,12 +64,12 @@ function toolDetail(
 
 function passwordManagerItems(sources: ConnectedSources): ConnectedItem[] {
   return (sources.passwordManagers ?? [])
-    .filter((manager) => manager.detected && manager.enabled && manager.unlocked)
+    .filter((manager) => manager.detected && manager.enabled)
     .map((manager) => ({
       key: `password-manager-${manager.id}`,
       group: "passwordManagers",
       name: PASSWORD_MANAGER_NAMES[manager.id],
-      detail: { kind: "unlocked" },
+      detail: { kind: manager.unlocked ? "unlocked" : "locked" },
     }));
 }
 
@@ -124,7 +125,7 @@ function toolItems(sources: ConnectedSources): ConnectedItem[] {
 }
 
 /**
- * Only what the host reports as in use: an unlocked password manager, a saved sign-in, an
+ * What the host reports as set up: an enabled password manager (locked or not), a saved sign-in, an
  * enabled Slack connection, an online chat app, a peer while A2A is on, and a tool that is signed
  * in or holds a key. A detected tool or a switch that is on is not a connection.
  */

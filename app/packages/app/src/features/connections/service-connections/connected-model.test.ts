@@ -42,10 +42,15 @@ describe("connectedItems", () => {
     expect(keys({})).toEqual([]);
   });
 
-  test("counts a password manager only once the host says it is unlocked", () => {
+  test("keeps a locked password manager listed, and says it is locked", () => {
     const entry = { id: "bitwarden" as const, detected: true, enabled: true, unlocked: true };
     expect(keys({ passwordManagers: [entry] })).toEqual(["password-manager-bitwarden"]);
-    expect(keys({ passwordManagers: [{ ...entry, unlocked: false }] })).toEqual([]);
+    const detail = (unlocked: boolean) =>
+      connectedItems({ passwordManagers: [{ ...entry, unlocked }] }, (platform) => platform).map(
+        (item) => item.detail.kind,
+      );
+    expect(detail(true)).toEqual(["unlocked"]);
+    expect(detail(false)).toEqual(["locked"]);
     expect(keys({ passwordManagers: [{ ...entry, detected: false }] })).toEqual([]);
     expect(keys({ passwordManagers: [{ ...entry, enabled: false }] })).toEqual([]);
   });

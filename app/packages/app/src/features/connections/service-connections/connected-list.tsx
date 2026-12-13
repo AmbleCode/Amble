@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { CONNECTED_GROUPS, type ConnectedDetail, type ConnectedItem } from "./connected-model";
 
@@ -15,10 +17,19 @@ function ConnectedRow({ item, onManage }: { item: ConnectedItem; onManage: () =>
     }
     return t(`serviceConnections.connected.details.${detail.kind}`);
   };
+  const locked = item.detail.kind === "locked";
+  const lockedTag = useMemo(
+    () =>
+      locked ? (
+        <StatusBadge label={t("serviceConnections.connected.lockedTag")} variant="warning" />
+      ) : undefined,
+    [locked, t],
+  );
   return (
     <SettingsRow
       label={item.name}
       hint={detailText(item.detail)}
+      labelAccessory={lockedTag}
       testID={`service-connections-connected-item-${item.key}`}
     >
       <Button

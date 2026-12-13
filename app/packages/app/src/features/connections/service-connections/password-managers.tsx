@@ -157,7 +157,7 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
 }
 
 /** The computer's password managers as it reports them. Shared with the Connected list. */
-export function usePasswordManagerStatus(serverId: string) {
+export function usePasswordManagerStatus(serverId: string, refetchInterval?: number) {
   const { t } = useTranslation();
   const visible = usePanelVisible();
   const client = useHostRuntimeClient(serverId);
@@ -168,6 +168,7 @@ export function usePasswordManagerStatus(serverId: string) {
     enabled: Boolean(visible && client && isConnected && supported),
     dataShape: "value",
     staleTimeMs: 5_000,
+    refetchInterval,
     queryFn: async () => {
       if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
       const result = await client.managePasswordManagers({ action: "status" });

@@ -9,7 +9,7 @@ import { connectedItems, type ConnectedItem } from "./connected-model";
 import { usePasswordManagerStatus } from "./password-managers";
 import { useSiteLogins } from "./saved-sign-ins";
 
-/** A chat app comes online, or a session expires, without this page doing anything. */
+/** A chat app comes online, or a password manager locks again, without this page doing anything. */
 const REFRESH_MS = 10_000;
 
 export interface ConnectedItems {
@@ -63,7 +63,7 @@ export function useConnectedItems(serverId: string): ConnectedItems {
   const hasTools = useHostFeature(serverId, "mcpServers") && canManage;
   const ready = Boolean(visible && client && online);
 
-  const managers = usePasswordManagerStatus(serverId);
+  const managers = usePasswordManagerStatus(serverId, REFRESH_MS);
   const logins = useSiteLogins(serverId);
   const slack = useHostRead({
     source: "slack",

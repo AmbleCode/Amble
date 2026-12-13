@@ -164,10 +164,22 @@ vi.mock("@/components/settings", () => ({
   SettingsCard: ({ testID, children }: { testID?: string; children?: React.ReactNode }) => (
     <div data-testid={testID}>{children}</div>
   ),
-  SettingsRow: ({ label, hint }: { label: string; hint?: string }) => (
+  SettingsRow: ({
+    label,
+    hint,
+    labelAccessory,
+    children,
+  }: {
+    label: string;
+    hint?: string;
+    labelAccessory?: React.ReactNode;
+    children?: React.ReactNode;
+  }) => (
     <div>
       <span>{label}</span>
+      {labelAccessory}
       {hint ? <span>{hint}</span> : null}
+      {children}
     </div>
   ),
 }));
@@ -912,7 +924,7 @@ describe("what the Connected tab holds", () => {
     key: "password-manager-bitwarden",
     group: "passwordManagers" as const,
     name: "Bitwarden",
-    detail: { kind: "unlocked" as const },
+    detail: { kind: "unlocked" as "unlocked" | "locked" },
   };
 
   const hidden = (element: HTMLElement) => element.closest("[hidden]") !== null;
@@ -926,6 +938,16 @@ describe("what the Connected tab holds", () => {
     fireEvent.click(view.getByTestId("service-connections-view-connected"));
     expect(fixture.others.refresh).toHaveBeenCalled();
     expect(view.getByText("Bitwarden")).toBeTruthy();
+  });
+
+  test("tags a locked password manager, and Manage leads to its unlock", () => {
+    fixture.others.items = [{ ...bitwarden, detail: { kind: "locked" } }];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toContain("3");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.connected.lockedTag")).toBeTruthy();
+    fireEvent.click(view.getByLabelText("serviceConnections.connected.manage Bitwarden"));
+    expect(hidden(view.getByTestId("password-managers"))).toBe(false);
   });
 
   test("leaves every setup section to All connections", () => {

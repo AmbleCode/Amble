@@ -42,7 +42,7 @@ editor, sign-in progress, account identity and disconnect.
    | Kind             | Counted when the host reports                                    |
    | ---------------- | ---------------------------------------------------------------- |
    | Account or app   | the service or agent app is connected                            |
-   | Password manager | it is on, detected and unlocked for this session                 |
+   | Password manager | it is on and detected; a locked one carries a **Locked** tag     |
    | Saved sign-in    | a site sign-in is saved                                          |
    | Slack            | the connection is enabled (the host reports no live state)       |
    | Other chat apps  | the connection is `online`                                       |

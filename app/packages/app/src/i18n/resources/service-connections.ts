@@ -24,8 +24,12 @@ export interface ServiceConnectionsCopy {
   /** The Connected tab's rows for what has no app card. */
   connected: {
     groups: Record<"passwordManagers" | "signIns" | "chatApps" | "peers" | "tools", string>;
-    details: Record<"unlocked" | "slack" | "online" | "peer" | "signedIn" | "keySaved", string>;
+    details: Record<
+      "unlocked" | "locked" | "slack" | "online" | "peer" | "signedIn" | "keySaved",
+      string
+    >;
     manage: string;
+    lockedTag: string;
     checking: string;
     unchecked: string;
   };
@@ -110,6 +114,7 @@ const en: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Unlocked for this session",
+      locked: "Unlock it so agents can use its logins",
       slack: "Approved channels: {{total}}",
       online: "Online",
       peer: "Can send tasks to this computer",
@@ -117,6 +122,7 @@ const en: ServiceConnectionsCopy = {
       keySaved: "Key saved",
     },
     manage: "Manage",
+    lockedTag: "Locked",
     checking: "Checking connections…",
     unchecked: "Some connections could not be checked.",
   },
@@ -282,6 +288,7 @@ const ar: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "غير مقفل لهذه الجلسة",
+      locked: "ألغِ قفله ليتمكن الوكلاء من استخدام بيانات تسجيل الدخول فيه",
       slack: "القنوات المعتمدة: {{total}}",
       online: "متصل الآن",
       peer: "يمكنه إرسال المهام إلى هذا الكمبيوتر",
@@ -289,6 +296,7 @@ const ar: ServiceConnectionsCopy = {
       keySaved: "المفتاح محفوظ",
     },
     manage: "إدارة",
+    lockedTag: "مقفل",
     checking: "جارٍ التحقق من الاتصالات…",
     unchecked: "تعذّر التحقق من بعض الاتصالات.",
   },
@@ -432,6 +440,7 @@ const es: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Desbloqueado en esta sesión",
+      locked: "Desbloquéalo para que los agentes usen sus inicios de sesión",
       slack: "Canales aprobados: {{total}}",
       online: "En línea",
       peer: "Puede enviar tareas a este equipo",
@@ -439,6 +448,7 @@ const es: ServiceConnectionsCopy = {
       keySaved: "Clave guardada",
     },
     manage: "Administrar",
+    lockedTag: "Bloqueado",
     checking: "Comprobando conexiones…",
     unchecked: "No se pudieron comprobar algunas conexiones.",
   },
@@ -590,6 +600,7 @@ const fr: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Déverrouillé pour cette session",
+      locked: "Déverrouillez-le pour que les agents utilisent ses identifiants",
       slack: "Canaux approuvés : {{total}}",
       online: "En ligne",
       peer: "Peut envoyer des tâches à cet ordinateur",
@@ -597,6 +608,7 @@ const fr: ServiceConnectionsCopy = {
       keySaved: "Clé enregistrée",
     },
     manage: "Gérer",
+    lockedTag: "Verrouillé",
     checking: "Vérification des connexions…",
     unchecked: "Certaines connexions n'ont pas pu être vérifiées.",
   },
@@ -749,6 +761,7 @@ const ja: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "このセッションでロック解除済み",
+      locked: "エージェントがログイン情報を使えるようにロックを解除してください",
       slack: "承認済みチャンネル: {{total}}",
       online: "オンライン",
       peer: "このコンピューターにタスクを送信できます",
@@ -756,6 +769,7 @@ const ja: ServiceConnectionsCopy = {
       keySaved: "キー保存済み",
     },
     manage: "管理",
+    lockedTag: "ロック中",
     checking: "接続を確認中…",
     unchecked: "一部の接続を確認できませんでした。",
   },
@@ -900,6 +914,7 @@ const ko: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "이 세션에서 잠금 해제됨",
+      locked: "에이전트가 로그인 정보를 사용하려면 잠금을 해제하세요",
       slack: "승인된 채널: {{total}}",
       online: "온라인",
       peer: "이 컴퓨터로 작업을 보낼 수 있음",
@@ -907,6 +922,7 @@ const ko: ServiceConnectionsCopy = {
       keySaved: "키 저장됨",
     },
     manage: "관리",
+    lockedTag: "잠김",
     checking: "연결 확인 중…",
     unchecked: "일부 연결을 확인할 수 없습니다.",
   },
@@ -1050,6 +1066,7 @@ const ptBR: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Desbloqueado nesta sessão",
+      locked: "Desbloqueie para que os agentes usem os logins",
       slack: "Canais aprovados: {{total}}",
       online: "Online",
       peer: "Pode enviar tarefas para este computador",
@@ -1057,6 +1074,7 @@ const ptBR: ServiceConnectionsCopy = {
       keySaved: "Chave salva",
     },
     manage: "Gerenciar",
+    lockedTag: "Bloqueado",
     checking: "Verificando conexões…",
     unchecked: "Não foi possível verificar algumas conexões.",
   },
@@ -1208,6 +1226,7 @@ const ru: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Разблокирован на этот сеанс",
+      locked: "Разблокируйте, чтобы агенты могли использовать его логины",
       slack: "Одобренных каналов: {{total}}",
       online: "В сети",
       peer: "Может отправлять задачи на этот компьютер",
@@ -1215,6 +1234,7 @@ const ru: ServiceConnectionsCopy = {
       keySaved: "Ключ сохранён",
     },
     manage: "Управлять",
+    lockedTag: "Заблокирован",
     checking: "Проверка подключений…",
     unchecked: "Некоторые подключения не удалось проверить.",
   },
@@ -1366,6 +1386,7 @@ const uk: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "Розблоковано на цей сеанс",
+      locked: "Розблокуйте, щоб агенти могли використовувати його логіни",
       slack: "Схвалених каналів: {{total}}",
       online: "У мережі",
       peer: "Може надсилати завдання на цей комп'ютер",
@@ -1373,6 +1394,7 @@ const uk: ServiceConnectionsCopy = {
       keySaved: "Ключ збережено",
     },
     manage: "Керувати",
+    lockedTag: "Заблоковано",
     checking: "Перевірка підключень…",
     unchecked: "Деякі підключення не вдалося перевірити.",
   },
@@ -1520,6 +1542,7 @@ const zhCN: ServiceConnectionsCopy = {
     },
     details: {
       unlocked: "本次会话已解锁",
+      locked: "解锁后代理才能使用其中的登录信息",
       slack: "已批准的频道：{{total}}",
       online: "在线",
       peer: "可以向此电脑发送任务",
@@ -1527,6 +1550,7 @@ const zhCN: ServiceConnectionsCopy = {
       keySaved: "密钥已保存",
     },
     manage: "管理",
+    lockedTag: "已锁定",
     checking: "正在检查连接…",
     unchecked: "部分连接无法检查。",
   },
