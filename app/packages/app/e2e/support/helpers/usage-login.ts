@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -10,6 +11,33 @@ import { pluginRequirements } from "./plugin-fixture";
 /** A real store-backed plugin on the worker's isolated daemon. */
 type LoginReports = Array<{ harness: string; report: UsageReport }>;
 
+/** Set `e2eUsageClockFile` to this in a spec that calls `advanceDaemonUsageClock`. */
+export const usageClockFile = path.join(tmpdir(), `amble-e2e-usage-clock-${process.pid}`);
+
+// The daemon answers a refresh from a good report for a minute, and leaves a rate-limited
+// account alone for five. Past both without sleeping.
+const PAST_REFRESH_FLOOR_MS = 61_000;
+const PAST_RATE_LIMIT_WAIT_MS = 301_000;
+let daemonClockAheadMs = 0;
+
+async function setDaemonUsageClock(aheadMs: number) {
+  daemonClockAheadMs = aheadMs;
+  await writeFile(usageClockFile, String(aheadMs));
+}
+
+export async function passUsageRefreshFloor() {
+  await setDaemonUsageClock(daemonClockAheadMs + PAST_REFRESH_FLOOR_MS);
+}
+
+export async function passUsageRateLimitWait() {
+  await setDaemonUsageClock(daemonClockAheadMs + PAST_RATE_LIMIT_WAIT_MS);
+}
+
+/** How far ahead of the real time the daemon stamps a usage report fetched now. */
+export function usageClockAheadMs() {
+  return daemonClockAheadMs;
+}
+
 export async function installLoginUsage(initialReport: UsageReport | LoginReports) {
   const directory = await mkdtemp(path.join(tmpdir(), "usage-login-journey-"));
   const client = await connectNewWorkspaceDaemonClient({ ownProjects: false });
@@ -19,6 +47,8 @@ export async function installLoginUsage(initialReport: UsageReport | LoginReport
     writeFile(store, JSON.stringify(report));
   const cleanup = async () => {
     try {
+      // Removing the plugin drops its cached reports, so the next test starts on real time.
+      await setDaemonUsageClock(0);
       await client.removePlugin("login-journey");
       await client.patchDaemonConfig({ pluginsEnabled: previous.config.pluginsEnabled ?? false });
     } finally {
@@ -104,7 +134,8 @@ import {fetchUsage, discover} from "./server/usage.js";
 import {inputSchema} from "./shared/input.js";
 export default function contribute(server) {
   server.registerUsageSource({id: "codex-window-qa", label: "Codex", input: inputSchema,
-    discover: (scope) => discover(scope, {home: ${JSON.stringify(directory)}, env: {CODEX_HOME: ${JSON.stringify(directory)}}}),
+    // Without the provider hint the card starts on, whether or not this machine has a Codex CLI.
+    discover: async (scope) => (await discover(scope, {home: ${JSON.stringify(directory)}, env: {CODEX_HOME: ${JSON.stringify(directory)}}})).map(({provider, ...login}) => login),
     fetch: (input) => fetchUsage(input, async () => Response.json(JSON.parse(await readFile(${JSON.stringify(path.join(directory, "payload.json"))}, "utf8")))),
   });
   return () => {};

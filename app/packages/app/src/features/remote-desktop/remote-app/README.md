@@ -1,5 +1,15 @@
 # Remote app viewer
 
+## Quick Access tiles — 2026-12-04
+
+With `quickAccess`, `RemoteAppsSection` lays saved apps out as tiles in a wrapping
+grid (`tile-grid.ts`, up to four per row) instead of rows. Each tile keeps its
+label, Start/View/Not open state, detail, project scope line and test id; it is a
+`PressHighlight`. Search shows only when there are saved apps or installed-app
+discovery to search. Pass `onAddApps` to give an empty computer-wide list an
+**Add apps** action; the caller wires it to the existing Edit apps flow. Project
+pickers and the non-Quick-Access rows are unchanged.
+
 ## Dedicated whole-desktop trackpad — v0.1.8 source proposal
 
 The existing desktop pointer controller exposes pad contact, click and bounded

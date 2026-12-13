@@ -33,6 +33,7 @@ describe("scheduleToolLeaf", () => {
     expect(scheduleToolLeaf("mcp__paseo__create_schedule")).toBe("create_schedule");
     expect(scheduleToolLeaf("paseo.create_schedule")).toBe("create_schedule");
     expect(isScheduleTriggerTool("mcp__lyre__pause_schedule")).toBe(true);
+    expect(isScheduleTriggerTool("schedule_message")).toBe(true);
     expect(isScheduleTriggerTool("list_schedules")).toBe(false);
     expect(isScheduleTriggerTool("delete_schedule")).toBe(false);
   });

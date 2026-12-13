@@ -19,6 +19,14 @@ export interface ConnectorAccountRecord {
   managedServerName?: string;
   /** Present only for api-key and bearer-token accounts. */
   key?: string;
+  /**
+   * The OAuth client ID typed for an OAuth account, kept so a retry needs no retyping. It is not a
+   * secret. A client secret is never written here; it stays with the OAuth service. Cleared on
+   * disconnect, cancel and remove.
+   */
+  clientId?: string;
+  /** The fixed loopback port the last sign-in asked for. */
+  callbackPort?: number;
 }
 
 export class ConnectorStoreError extends Error {

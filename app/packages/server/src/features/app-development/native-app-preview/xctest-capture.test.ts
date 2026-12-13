@@ -117,7 +117,7 @@ test("keeps using the helper when input made a capture time out", async () => {
   await expect(frames(live())).resolves.toEqual(png());
 });
 
-test("falls back to simctl for another simulator, a wrong size or no helper frame", async () => {
+test("falls back to simctl only for another simulator or no helper frame", async () => {
   const fallback = { exitCode: 0, bytes: png(9, 9) };
   const operations = { screenshot: vi.fn(async () => fallback) };
   const frames = vi.fn(async () => png(2, 3) as Uint8Array | undefined);
@@ -128,9 +128,10 @@ test("falls back to simctl for another simulator, a wrong size or no helper fram
     bytes: png(2, 3),
   });
   expect(operations.screenshot).not.toHaveBeenCalled();
+  // The helper's frame is the screen's real shape, even when it was not the one asked for.
   await expect(
     preferred.screenshot(simulatorId, { ...options, width: 3, height: 2 }),
-  ).resolves.toBe(fallback);
+  ).resolves.toEqual({ exitCode: 0, bytes: png(2, 3) });
   frames.mockResolvedValueOnce(undefined);
   await expect(preferred.screenshot(simulatorId, options)).resolves.toBe(fallback);
   frames.mockClear();

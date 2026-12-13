@@ -1,4 +1,4 @@
-Whisper dictation is an optional Amble (formerly Amble) plugin for multilingual offline dictation.
+Whisper dictation is an optional Amble plugin for multilingual offline dictation.
 Record up to thirty seconds, review and edit the transcript, then copy it into
 your work. Recognition runs on the selected computer; the built-in speech
 providers keep their existing settings.

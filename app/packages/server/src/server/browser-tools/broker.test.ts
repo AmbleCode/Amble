@@ -1342,3 +1342,65 @@ describe("availability announcements", () => {
     expect(broker.getRegisteredClientCount()).toBe(1);
   });
 });
+
+describe("new tabs follow the person", () => {
+  const newTab = { command: { command: "new_tab", args: {} }, source: "agent-tool" } as const;
+
+  function twoDesktops(options: Parameters<typeof makeBroker>[0] = {}) {
+    const made = makeBroker(options);
+    const host = new FakeBrowserHostClient("host", { instanceId: "host" });
+    const laptop = new FakeBrowserHostClient("laptop", { instanceId: "laptop" });
+    made.registerClient(Object.assign(host, { ownerKey: "client-host" }));
+    made.registerClient(Object.assign(laptop, { ownerKey: "client-laptop" }));
+    return { broker: made, host, laptop };
+  }
+
+  function makeBroker(options: ConstructorParameters<typeof BrowserToolsBroker>[0] = {}) {
+    return new BrowserToolsBroker({ defaultTimeoutMs: 5, ...options });
+  }
+
+  const received = (...hosts: FakeBrowserHostClient[]) =>
+    hosts.map((host) => host.receivedRequests.length);
+
+  test("opens on the computer the agent's latest message came from", async () => {
+    const { broker, host, laptop } = twoDesktops();
+    broker.noteRequester("agent-1", "client-laptop");
+    await broker.execute({ ...newTab, agentId: "agent-1" });
+    expect(received(host, laptop)).toEqual([0, 1]);
+
+    broker.noteRequester("agent-1", "client-host");
+    await broker.execute({ ...newTab, agentId: "agent-1" });
+    expect(received(host, laptop)).toEqual([1, 1]);
+  });
+
+  test("a subagent opens where the person who asked its parent is", async () => {
+    const { broker, host, laptop } = twoDesktops({
+      resolveParentAgentId: (agentId) => (agentId === "child" ? "parent" : null),
+    });
+    broker.noteRequester("parent", "client-laptop");
+    await broker.execute({ ...newTab, agentId: "child" });
+    expect(received(host, laptop)).toEqual([0, 1]);
+  });
+
+  test("the person's computer wins over the preferred host kind, and a named one over both", async () => {
+    const { broker, host, laptop } = twoDesktops({ preferredHostKind: "headless" });
+    const headless = new FakeBrowserHostClient("headless", { hostKind: "headless" });
+    broker.registerClient(headless);
+    broker.noteRequester("agent-1", "client-laptop");
+    await broker.execute({ ...newTab, agentId: "agent-1" });
+    expect(received(host, laptop, headless)).toEqual([0, 1, 0]);
+
+    const [named] = broker.listBrowserHosts();
+    await broker.execute({ ...newTab, agentId: "agent-1", browserHostId: named.browserHostId });
+    expect(received(host, laptop, headless)).toEqual([1, 1, 0]);
+  });
+
+  test("a message from a device that cannot open tabs leaves the choice open", async () => {
+    const { broker } = twoDesktops();
+    broker.noteRequester("agent-1", "client-phone");
+    await expect(broker.execute({ ...newTab, agentId: "agent-1" })).resolves.toMatchObject({
+      ok: false,
+      error: { code: "browser_host_ambiguous" },
+    });
+  });
+});

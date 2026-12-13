@@ -97,6 +97,7 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
           serverId={session.serverId}
           title={title}
           source={session.source}
+          hostPlatform={host?.platform}
           active={session.visible}
           onBack={onBack}
           backLabel={canReturn && tabAvailable ? "Return to Agent" : "Back"}

@@ -883,6 +883,21 @@ describe("ProvidersSection", () => {
     expect(container?.querySelector('[data-testid="routing-model-providers"]')).toBeNull();
   });
 
+  it("keeps the profiles row and Local models in one card", () => {
+    act(() =>
+      root?.render(
+        <ToastApiProvider api={toastApi}>
+          <AgentSoftwareSection serverId="server-1">
+            <div data-testid="profiles-row" />
+          </AgentSoftwareSection>
+        </ToastApiProvider>,
+      ),
+    );
+    const card = container!.querySelector('[data-testid="host-page-provider-links"]')!;
+    expect(card.querySelector('[data-testid="profiles-row"]')).not.toBeNull();
+    expect(card.textContent).toContain("Set up a local model");
+  });
+
   it("pauses direct provider connections when its parent Connections tab is hidden", () => {
     act(() =>
       root?.render(

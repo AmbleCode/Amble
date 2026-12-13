@@ -111,8 +111,8 @@ network you set up; the hosted relay may need a paid plan.
 | 🔑 **Several accounts and keys** | Ordered fallback and automatic switching for each provider. |
 | ⏰ **Schedules** | Start an agent on a schedule, with exact time zones. |
 | 🔗 **Share an app** | Invite a person to use one app of yours, without access to your agents, source or terminals. |
-| 🧰 **Extensions and plugins** | Design and Video Editor are bundled; other add-ons install on demand. See [plugins](app/docs/plugins.md). |
-| 🛡️ **Permissions** | Owner and Viewer roles, checked on the host. See [permissions](app/docs/permissions.md). |
+| 🧰 **Extensions and plugins** | Design, Video Editor and the other add-ons install on demand, and update between app releases. See [plugins](app/docs/plugins.md). |
+| 🛡️ **Permissions** | Owner and Viewer access, checked on the host. See [permissions](app/docs/permissions.md). |
 
 Features differ between platforms. Some need extra tools, accounts or a hosted service. You install
 each agent and sign in to it yourself; Amble includes no model access. See
@@ -172,7 +172,7 @@ existing installations keep working.
 
 ## 🚀 Getting started
 
-You need Git, Node.js 24.19.0 (see `.nvmrc`; the root manifest accepts 22.13.0 or later) and npm 11.
+You need Git, Node.js 24.19.0 (see `.nvmrc`; the app workspace accepts 22.16.0 or later) and npm 11.
 
 ```sh
 git clone https://github.com/AmbleCode/Amble.git

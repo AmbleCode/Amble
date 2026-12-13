@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import { RoutedChatServingContext, type RoutedChatServing } from "@/features/routing/amble-routing";
 import {
   AUTOMATIC_KEY_SELECTION_LABEL,
   getAutomaticKeySelection,
@@ -26,6 +28,7 @@ import {
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";
+import { applyConnectionUsage, useConnectionUsage } from "@/usage/connection-usage";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useDraftProviderOptions } from "@/hooks/use-draft-provider-options";
@@ -36,6 +39,11 @@ import {
   useStagedProviderSwitch,
   useStagedProviderSwitchStore,
 } from "@/composer/provider-switch";
+import {
+  setLiveAgentModel,
+  setLiveAgentOptions,
+  setLiveAgentThinkingOption,
+} from "@/composer/agent-mutations";
 import { resolveProviderDefinition } from "@/utils/provider-definitions";
 import { mergeProviderPreferences, useFormPreferences } from "@/hooks/use-form-preferences";
 import {
@@ -62,6 +70,7 @@ import {
 } from "@/composer/agent-controls/utils";
 import {
   buildAgentModelSelectorProviders,
+  movesChatNow,
   useSelectProviderAndModel,
 } from "@/composer/agent-controls/use-continue-on-provider";
 import { useHostFeature } from "@/runtime/host-features";
@@ -174,6 +183,8 @@ interface ControlledAgentControlsProps {
 export interface DraftAgentControlsProps {
   providerDefinitions: AgentProviderDefinition[];
   selectedProvider: AgentProvider | null;
+  /** Whose permission modes are listed, when it is not the selected provider (Amble Routing). */
+  modeProvider?: AgentProvider;
   modeOptions: AgentMode[];
   selectedMode: string;
   onSelectMode: (modeId: string) => void;
@@ -396,6 +407,7 @@ function pickDesktopModel({
 
 type AgentControlsSlice = {
   provider: string;
+  status: string;
   cwd: string | null;
   runtimeModelId: string | null;
   model: string | null | undefined;
@@ -403,13 +415,12 @@ type AgentControlsSlice = {
   controls: AgentOptionControl[] | undefined;
   runtimeThinkingOptionId: string | null;
   thinkingOptionId: string | null | undefined;
-  lastUsage: unknown;
   routed?: boolean;
+  routingEntryId?: string;
   /** The chat's Automatic switching labels, kept as strings so the slice compares shallowly. */
   autoFailoverLabel: string | undefined;
   keyOrderLabel: string | undefined;
   keySelectionLabel: string | undefined;
-  metadata: Record<string, JsonValue> | undefined;
 } | null;
 
 function selectAgentControlsSlice(
@@ -423,8 +434,10 @@ function selectAgentControlsSlice(
   }
   return {
     provider: currentAgent.provider,
+    status: currentAgent.status,
     // Host-written display label; the host's own storage decides whether the chat is routed.
     routed: currentAgent.labels?.["lyre.routing.enabled"] === "true",
+    routingEntryId: currentAgent.labels?.["lyre.routing.entry"],
     autoFailoverLabel: currentAgent.labels?.["lyre.keys.autoFailover"],
     keyOrderLabel: currentAgent.labels?.[AUTOMATIC_KEY_ORDER_LABEL],
     keySelectionLabel: currentAgent.labels?.[AUTOMATIC_KEY_SELECTION_LABEL],
@@ -435,8 +448,6 @@ function selectAgentControlsSlice(
     controls: currentAgent.controls,
     runtimeThinkingOptionId: currentAgent.runtimeInfo?.thinkingOptionId ?? null,
     thinkingOptionId: currentAgent.thinkingOptionId,
-    lastUsage: currentAgent.lastUsage,
-    metadata: currentAgent.metadata,
   };
 }
 
@@ -1295,7 +1306,16 @@ export const AgentControls = memo(function AgentControls({
     [snapshotEntries, effectiveProvider],
   );
 
-  const models = filterSelectableModels(snapshotSelectedEntry?.models ?? null);
+  // The picker lists the selected provider's models. A routed chat's thinking, mode and options
+  // belong to the connection actually serving it, exactly as if it had been chosen by hand.
+  const routedInPlace = isRouted && !activeStagedSwitch;
+  const controlsProvider = routedInPlace ? agent?.provider : effectiveProvider;
+  const pickerModels = filterSelectableModels(snapshotSelectedEntry?.models ?? null);
+  const models = routedInPlace
+    ? filterSelectableModels(
+        resolveProviderSnapshotEntry(snapshotEntries, controlsProvider)?.models ?? null,
+      )
+    : pickerModels;
   const selectedProviderIsLoading = snapshotSelectedEntry?.status === "loading";
 
   const agentProviderDefinitions = useMemo(
@@ -1304,27 +1324,32 @@ export const AgentControls = memo(function AgentControls({
   );
 
   const agentProviderModels = useMemo(
-    () => buildAgentProviderModels(effectiveProvider, models),
-    [effectiveProvider, models],
+    () => buildAgentProviderModels(effectiveProvider, pickerModels),
+    [effectiveProvider, pickerModels],
   );
+  const connectionUsage = useConnectionUsage(serverId);
 
   const agentModelSelectorProviders = useMemo(() => {
     if (supportsProviderSwitching && snapshotEntries && snapshotEntries.length > 0) {
       const selectable = buildSelectableProviderSelectorProviders(snapshotEntries, {
         selectedProvider: effectiveProvider ?? null,
       });
-      if (selectable.length > 0) return selectable;
+      if (selectable.length > 0) return applyConnectionUsage(selectable, connectionUsage);
     }
-    return buildAgentModelSelectorProviders({
-      selectedEntry: snapshotSelectedEntry,
-      definitions: agentProviderDefinitions,
-      models: agentProviderModels,
-      continueEntries: snapshotEntries,
-      continueSupported,
-    });
+    return applyConnectionUsage(
+      buildAgentModelSelectorProviders({
+        selectedEntry: snapshotSelectedEntry,
+        definitions: agentProviderDefinitions,
+        models: agentProviderModels,
+        continueEntries: snapshotEntries,
+        continueSupported,
+      }),
+      connectionUsage,
+    );
   }, [
     agentProviderDefinitions,
     agentProviderModels,
+    connectionUsage,
     continueSupported,
     effectiveProvider,
     snapshotEntries,
@@ -1339,8 +1364,8 @@ export const AgentControls = memo(function AgentControls({
   });
 
   const modelOptions = useMemo<AgentControlOption[]>(() => {
-    return (models ?? []).map((model) => ({ id: model.id, label: model.label }));
-  }, [models]);
+    return (pickerModels ?? []).map((model) => ({ id: model.id, label: model.label }));
+  }, [pickerModels]);
 
   const thinkingOptions = useMemo<AgentControlOption[]>(() => {
     return (modelSelection.thinkingOptions ?? []).map((option) => ({
@@ -1350,7 +1375,9 @@ export const AgentControls = memo(function AgentControls({
   }, [modelSelection.thinkingOptions]);
 
   const agentProvider = displayProvider;
-  const activeModelId = resolveActiveModelId(isRouted, models, modelSelection.activeModelId);
+  const activeModelId = resolveActiveModelId(isRouted, pickerModels, modelSelection.activeModelId);
+  const controlsModelId = routedInPlace ? modelSelection.activeModelId : activeModelId;
+  const controlsAgentProvider = routedInPlace ? agent?.provider : agentProvider;
 
   const stagedModeOptions = useMemo<AgentMode[]>(() => {
     if (!activeStagedSwitch || !snapshotSelectedEntry?.modes) return [];
@@ -1411,26 +1438,32 @@ export const AgentControls = memo(function AgentControls({
   );
 
   const applyLiveModel = useCallback(
-    async (modelId: string) => {
+    (modelId: string) => {
       // Choosing a model by hand ends routing; the routing entry is not a manual model.
       if (!client || !agentProvider || isRouted) {
         return;
       }
-      try {
-        await client.setAgentModel(agentId, modelId, { expectedProvider: agentProvider });
-        await updatePreferences((current) =>
+      const persistModel = () =>
+        updatePreferences((current) =>
           mergeProviderPreferences({
             preferences: current,
             provider: agentProvider,
             updates: { model: modelId },
           }),
         );
-      } catch (error) {
-        console.warn("[AgentControls] setAgentModel or persist preference failed", error);
-        toast.error(toErrorMessage(error));
-      }
+      void setLiveAgentModel({
+        serverId,
+        agentId,
+        modelId,
+        expectedProvider: agentProvider,
+      })
+        .then((applied) => (applied ? persistModel() : undefined))
+        .catch((error) => {
+          console.warn("[AgentControls] setAgentModel or persist preference failed", error);
+          toast.error(toErrorMessage(error));
+        });
     },
-    [agentId, agentProvider, client, isRouted, toast, updatePreferences],
+    [agentId, agentProvider, client, isRouted, serverId, toast, updatePreferences],
   );
 
   // Automatic switching is a per-chat setting stored on the chat (a routed chat uses Amble Routing
@@ -1466,7 +1499,7 @@ export const AgentControls = memo(function AgentControls({
   );
 
   const handleSelectModel = useCallback(
-    async (modelId: string) => {
+    (modelId: string) => {
       if (activeStagedSwitch) {
         const nextModel = models?.find((candidate) => candidate.id === modelId);
         const preferredThinking =
@@ -1485,7 +1518,7 @@ export const AgentControls = memo(function AgentControls({
         }));
         return;
       }
-      await applyLiveModel(modelId);
+      applyLiveModel(modelId);
     },
     [
       activeStagedSwitch,
@@ -1497,8 +1530,34 @@ export const AgentControls = memo(function AgentControls({
     ],
   );
 
-  // A host without same-chat provider switching still moves a chat to another provider by
-  // continuing it there; the staged switch is the newer path and takes over when advertised.
+  const stageProviderSwitch = useCallback(
+    (nextProvider: string, modelId: string) => {
+      useStagedProviderSwitchStore.getState().stage(
+        serverId,
+        agentId,
+        buildStagedProviderSwitchDraft({
+          nextProvider,
+          modelId,
+          snapshotEntries,
+          providerPreferences: preferences.providerPreferences,
+        }),
+      );
+    },
+    [agentId, preferences.providerPreferences, serverId, snapshotEntries],
+  );
+  // A move the host refuses (no permission mode as strict, a chat that cannot load) can still be
+  // staged, where the person chooses the mode and the switch goes with their next message.
+  const stageAfterRefusedMove = useCallback(
+    (nextProvider: string, modelId: string) => {
+      if (supportsProviderSwitching && nextProvider !== LYRE_ROUTING_PROVIDER_ID)
+        stageProviderSwitch(nextProvider, modelId);
+    },
+    [stageProviderSwitch, supportsProviderSwitching],
+  );
+
+  // The host continues a chat on another provider for hosts without staged switching, for a chat
+  // whose last turn failed (it carries the work on there) and for Amble Routing. Otherwise the
+  // switch is staged and goes with the next message.
   const continueOnProvider = useSelectProviderAndModel({
     serverId,
     agentId,
@@ -1507,6 +1566,7 @@ export const AgentControls = memo(function AgentControls({
     agent,
     currentProvider: agentProvider,
     selectInPlace: handleSelectModel,
+    onMoveFailed: stageAfterRefusedMove,
   });
 
   const handleSelectProviderAndModel = useCallback(
@@ -1520,31 +1580,37 @@ export const AgentControls = memo(function AgentControls({
         clearStagedProviderSwitch(serverId, agentId);
         const liveModelId = agent?.runtimeModelId ?? agent?.model ?? null;
         if (modelId && modelId !== liveModelId) {
-          void applyLiveModel(modelId);
+          applyLiveModel(modelId);
         }
         return;
       }
-      useStagedProviderSwitchStore.getState().stage(
-        serverId,
-        agentId,
-        buildStagedProviderSwitchDraft({
-          nextProvider,
-          modelId,
-          snapshotEntries,
-          providerPreferences: preferences.providerPreferences,
-        }),
-      );
+      if (
+        !isStagedProviderSwitchInFlight(serverId, agentId) &&
+        movesChatNow({
+          supported: continueSupported,
+          target: nextProvider,
+          current: agent?.provider,
+          status: agent?.status,
+        })
+      ) {
+        clearStagedProviderSwitch(serverId, agentId);
+        continueOnProvider(nextProvider, modelId);
+        return;
+      }
+      stageProviderSwitch(nextProvider, modelId);
     },
     [
       agent?.model,
+      agent?.provider,
       agent?.runtimeModelId,
+      agent?.status,
       agentId,
       agentProvider,
       applyLiveModel,
       continueOnProvider,
-      preferences.providerPreferences,
+      continueSupported,
       serverId,
-      snapshotEntries,
+      stageProviderSwitch,
       supportsProviderSwitching,
     ],
   );
@@ -1631,18 +1697,18 @@ export const AgentControls = memo(function AgentControls({
         }));
         return;
       }
-      if (!client || !agentProvider) {
+      if (!client || !controlsAgentProvider) {
         return;
       }
-      if (activeModelId) {
+      if (controlsModelId) {
         void updatePreferences((current) =>
           mergeProviderPreferences({
             preferences: current,
-            provider: agentProvider,
+            provider: controlsAgentProvider,
             updates: {
-              model: activeModelId,
+              model: controlsModelId,
               thinkingByModel: {
-                [activeModelId]: thinkingOptionId,
+                [controlsModelId]: thinkingOptionId,
               },
             },
           }),
@@ -1650,8 +1716,12 @@ export const AgentControls = memo(function AgentControls({
           console.warn("[AgentControls] persist thinking preference failed", error);
         });
       }
-      void client
-        .setAgentThinkingOption(agentId, thinkingOptionId, { expectedProvider: agentProvider })
+      void setLiveAgentThinkingOption({
+        serverId,
+        agentId,
+        thinkingOptionId,
+        expectedProvider: controlsAgentProvider,
+      })
         .then((notice) => showProviderNoticeToast(toast, notice))
         .catch((error) => {
           console.warn("[AgentControls] setAgentThinkingOption failed", error);
@@ -1659,11 +1729,11 @@ export const AgentControls = memo(function AgentControls({
         });
     },
     [
-      activeModelId,
       activeStagedSwitch,
       agentId,
-      agentProvider,
       client,
+      controlsAgentProvider,
+      controlsModelId,
       serverId,
       toast,
       updatePreferences,
@@ -1680,13 +1750,13 @@ export const AgentControls = memo(function AgentControls({
         }));
         return;
       }
-      if (!client || !agentProvider) {
+      if (!client || !controlsAgentProvider) {
         return;
       }
       void updatePreferences((current) =>
         mergeProviderPreferences({
           preferences: current,
-          provider: agentProvider,
+          provider: controlsAgentProvider,
           updates: {
             options: {
               [key]: value,
@@ -1696,8 +1766,13 @@ export const AgentControls = memo(function AgentControls({
       ).catch((error) => {
         console.warn("[AgentControls] persist option preference failed", error);
       });
-      void client
-        .setAgentOptions(agentId, { [key]: value }, { expectedProvider: agentProvider })
+      void setLiveAgentOptions({
+        serverId,
+        agentId,
+        patch: { [key]: value },
+        expectedProvider: controlsAgentProvider,
+      })
+        .then((notice) => showProviderNoticeToast(toast, notice))
         .catch((error) => {
           console.warn("[AgentControls] setAgentOptions failed", error);
           toast.error(toErrorMessage(error));
@@ -1706,8 +1781,8 @@ export const AgentControls = memo(function AgentControls({
     [
       activeStagedSwitch,
       agentId,
-      agentProvider,
       client,
+      controlsAgentProvider,
       serverId,
       stagedDraftOptions,
       toast,
@@ -1803,6 +1878,17 @@ export const AgentControls = memo(function AgentControls({
     [refreshSnapshot],
   );
 
+  const routedServing = useMemo<RoutedChatServing | null>(
+    () =>
+      routedInPlace
+        ? {
+            entryId: agent?.routingEntryId ?? null,
+            modelId: agent?.model ?? agent?.runtimeModelId ?? null,
+          }
+        : null,
+    [agent?.model, agent?.routingEntryId, agent?.runtimeModelId, routedInPlace],
+  );
+
   if (!agent) {
     return null;
   }
@@ -1823,7 +1909,7 @@ export const AgentControls = memo(function AgentControls({
     <ComposerModelProvider value={composer}>
       {commandCenterRegistration}
       {showToolbar ? (
-        <>
+        <RoutedChatServingContext.Provider value={routedServing}>
           {profileEditor.element}
           <ControlledAgentControls
             {...resolvedControlProps}
@@ -1859,7 +1945,7 @@ export const AgentControls = memo(function AgentControls({
             modelSelectorServerId={serverId}
             isCompactLayout={isCompactLayout}
           />
-        </>
+        </RoutedChatServingContext.Provider>
       ) : null}
     </ComposerModelProvider>
   );
@@ -1871,6 +1957,7 @@ export function DraftAgentControls({
   serverId,
   providerDefinitions,
   selectedProvider,
+  modeProvider,
   modeOptions,
   selectedMode,
   onSelectMode,
@@ -1953,7 +2040,7 @@ export function DraftAgentControls({
     () =>
       selectedProvider && modeOptions.length > 0
         ? {
-            provider: selectedProvider,
+            provider: modeProvider ?? selectedProvider,
             providerDefinitions,
             modeOptions,
             selectedModeId: selectedMode,
@@ -1961,7 +2048,15 @@ export function DraftAgentControls({
             disabled,
           }
         : null,
-    [selectedProvider, providerDefinitions, modeOptions, selectedMode, onSelectMode, disabled],
+    [
+      selectedProvider,
+      modeProvider,
+      providerDefinitions,
+      modeOptions,
+      selectedMode,
+      onSelectMode,
+      disabled,
+    ],
   );
 
   const disabledRef = useRef(disabled);

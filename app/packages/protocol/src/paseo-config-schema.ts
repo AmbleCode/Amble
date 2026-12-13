@@ -41,6 +41,9 @@ export const PaseoScriptEntryRawSchema = z
     type: z.unknown().optional(),
     command: z.unknown().optional(),
     port: z.unknown().optional(),
+    // Added by Amble: true or false marks a service as a previewable app or not. Read leniently,
+    // so any other value is ignored and the service stays shareable.
+    app: z.unknown().optional(),
   })
   .passthrough();
 

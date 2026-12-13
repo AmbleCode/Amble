@@ -1,9 +1,17 @@
 import { ChordsQuickActions, useChordsBotScope } from "./extensions/index";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { router } from "expo-router";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { Globe, MoreHorizontal, Link2, X, Trash2 } from "lucide-react-native";
+import { Globe, MoreHorizontal, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
@@ -21,11 +29,12 @@ import {
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { RetainedPanelActivity } from "@/components/retained-panel";
-import { Field, FormTextInput } from "@/components/ui/form-field";
+import { FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { Switch } from "@/components/ui/switch";
 import { addDot, setDefaultSpace, setBotSpaceAccess } from "./actions";
+import { PendingSpaceGrantActions, useSpaceGrants, type SpaceGrantPorts } from "./owner-approvals";
 import { BotRunScheduleSetting, rememberBotRunSchedule } from "./run-schedule";
 import { resolveDotComputerServerId } from "./computer/resolve-computer";
 import { DotMascot } from "./mascot";
@@ -62,8 +71,10 @@ import {
 } from "./model";
 import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
+import { SpaceLinkRow } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
+import { BotsComposerSource } from "./composer-source-row";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
 import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
@@ -89,57 +100,6 @@ const cardContent = StyleSheet.create((theme) => ({
 }));
 
 const SHEET_SNAP_POINTS = ["100%"];
-
-function BotsComposerSource({ value, onChange }: { value: string; onChange(value: string): void }) {
-  const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const compact = useIsCompactFormFactor();
-  const [open, setOpen] = useState(Boolean(value));
-  const toggle = useCallback(() => setOpen((current) => !current), []);
-  const remove = useCallback(() => {
-    onChange("");
-    setOpen(false);
-  }, [onChange]);
-  const removeButton = useMemo(
-    () => (
-      <Button
-        size={compact ? "md" : "sm"}
-        variant="ghost"
-        leftIcon={X}
-        accessibilityLabel={t("Remove source")}
-        onPress={remove}
-      />
-    ),
-    [remove, t, compact],
-  );
-  return (
-    <View style={styles.section}>
-      {open || value ? (
-        <Field label={t("Source")} trailing={removeButton}>
-          <FormTextInput
-            accessibilityLabel={t("Source page URL")}
-            initialValue={value}
-            maxLength={2048}
-            onChangeText={onChange}
-            autoCapitalize="none"
-            keyboardType="url"
-            placeholder="https://example.com/page"
-          />
-        </Field>
-      ) : (
-        <Button
-          size={compact ? "md" : "sm"}
-          variant="ghost"
-          leftIcon={Link2}
-          accessibilityLabel={t("Add source page link")}
-          onPress={toggle}
-        >
-          {t("Source")}
-        </Button>
-      )}
-    </View>
-  );
-}
 
 export type SpecialistSettingsGroup =
   | "models"
@@ -234,6 +194,8 @@ export interface DotsWorkspaceActions {
   exportConversation?(chat: DotChat, spaceId: string): Promise<BotPageReview>;
   grantChatPages?(chat: DotChat, dot: Dot, mode: "read" | "write"): Promise<void>;
   setSpaceAccess?(dot: Dot, spaceId: string, enabled: boolean): Promise<void>;
+  /** Spaces a computer holds for the Owner to approve; absent where it cannot be reached. */
+  spaceGrants?: SpaceGrantPorts;
   deleteSpecialist?(dot: Dot): Promise<void>;
   profiles?: readonly { serverId: string; id: string; name: string }[];
   profileHostId?: string | null;
@@ -344,6 +306,8 @@ export function DotSettings({
   initialGroupKey,
   placement = "sheet",
   tools,
+  places,
+  trail,
 }: {
   dot: Dot;
   data: DotsData;
@@ -360,6 +324,14 @@ export function DotSettings({
   placement?: "sheet" | "bar" | "embedded";
   /** Opens the bot's own Memories and Scheduled panels, where the host provides them. */
   tools?: BotSettingsTools;
+  /**
+   * Rows that open what the Bot has outside this form, each drawn in the section it belongs to.
+   * With them the Bot's chats and schedules follow who it is, so they are reached without a
+   * scroll to the foot of the form.
+   */
+  places?: { routines: ReactElement[]; knowledge: ReactElement[] };
+  /** Shown last, after every section of the form: the new layout's upkeep panels. */
+  trail?: ReactNode;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
@@ -418,6 +390,7 @@ export function DotSettings({
   // A phone's sheet keeps its scroll view to itself, so a sheet opened for the tasks brings its own.
   const [ownsSheetScroll] = useState(() => isNative && initialGroup === "conversations");
   const [changingAccess, setChangingAccess] = useState(false);
+  const spaceGrants = useSpaceGrants(dot.id, actions.spaceGrants);
   const connectedSections = tools?.renderConnected?.({ openSettings: showGroup }) ?? null;
   const update = useCallback(
     (patch: Partial<Dot>) =>
@@ -568,6 +541,7 @@ export function DotSettings({
       " · ",
     );
   let spacesDescription = t("No Space");
+  if (spaceGrants.pending.size) spacesDescription = t("botsActions.spaceWaiting");
   if (accessNotice) spacesDescription = t("Needs attention");
   else if (space) spacesDescription = t("Default: {{space}}", { space: displays.space.label });
   const footer = useMemo(
@@ -743,20 +717,29 @@ export function DotSettings({
                     name: item.name || t("Unnamed Space"),
                   })}
                   value={canUseBotsSpace(dot, item.id)}
-                  disabled={changingAccess}
+                  disabled={changingAccess || spaceGrants.pending.has(item.id)}
                   onValueChange={accessHandlers.get(item.id)}
                 />
               </View>
+              {spaceGrants.pending.has(item.id) && (
+                <PendingSpaceGrantActions
+                  grant={spaceGrants.pending.get(item.id)!}
+                  busy={spaceGrants.busy}
+                  onDecide={spaceGrants.decide}
+                />
+              )}
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-                <Text style={styles.muted}>
-                  {t("botsActions.spaceNotLinked", {
-                    code: "BOT_PAGES_SPACE_NOT_LINKED",
-                  })}
-                </Text>
+                <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
               )}
             </View>
           ))}
           {/* eslint-enable react/jsx-max-depth */}
+          {spaceGrants.error && (
+            <Text style={styles.muted} accessibilityRole="alert">
+              {t("That request could not be applied. It may have expired or changed.")} (
+              {spaceGrants.error})
+            </Text>
+          )}
           <Text style={styles.muted}>
             {t(
               "The default Space is the save destination. Authorizing a device-only Space does not share it with a computer.",
@@ -815,10 +798,18 @@ export function DotSettings({
       <IncomingCallSettingField botId={dot.id} />
     </SettingsDisclosureRow>
   );
+  const chatsSection = connectedSections ? (
+    <View ref={tasksRef} collapsable={false} testID="bot-settings-tasks-group">
+      <SettingsSection title={t("Chats and schedules")} testID="bot-settings-chats-section">
+        {connectedSections}
+      </SettingsSection>
+    </View>
+  ) : null;
   const content = (
     <PaneSurfaceProvider>
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
         {identitySection}
+        {places ? chatsSection : null}
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
         <SettingsSection title={t("Permissions")} testID="bot-settings-permissions">
@@ -855,6 +846,7 @@ export function DotSettings({
         <BotConnectionSection dot={dot} serverId={botServerId} />
         <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
+            {places?.knowledge}
             {spacesRow}
             <EditBotProjects
               dotId={dot.id}
@@ -885,18 +877,13 @@ export function DotSettings({
                 }
               />
             </View>
+            {places?.routines}
           </PaneRows>
         </SettingsSection>
         <SettingsSection title={t("How it speaks")} testID="bot-settings-voice-section">
           <PaneRows>{voiceRow}</PaneRows>
         </SettingsSection>
-        {connectedSections ? (
-          <View ref={tasksRef} collapsable={false} testID="bot-settings-tasks-group">
-            <SettingsSection title={t("Chats and schedules")} testID="bot-settings-chats">
-              {connectedSections}
-            </SettingsSection>
-          </View>
-        ) : null}
+        {places ? null : chatsSection}
         <PaneRows>
           <BotManageSection
             dot={dot}
@@ -907,6 +894,7 @@ export function DotSettings({
             duplicateResult={duplicateResult}
           />
         </PaneRows>
+        {trail}
       </View>
     </PaneSurfaceProvider>
   );

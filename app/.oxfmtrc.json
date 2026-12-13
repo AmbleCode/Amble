@@ -21,6 +21,7 @@
     "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
     "extensions/*/vendor/**",
     "**/*.icon/**",
+    "packages/app/src/features/agent-session/bots/upstream/base/{app,mobile,shared}/**",
     "packages/react-native-enriched-markdown/**"
   ]
 }

@@ -22,6 +22,8 @@ import {
   subscribeAccountSession,
 } from "@/features/account-billing/account/session/index";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
+import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
+import { useSessionStore } from "@/stores/session-store";
 
 const noTargets: UserTarget[] = [];
 
@@ -37,6 +39,7 @@ function listedEntries(
           label: item.label,
           kind: "owner" as const,
           self: item.self,
+          toggles: item.toggles,
           pairedBy: item.pairedBy,
           pairedAt: item.pairedAt,
           lastSeenAt: item.lastSeenAt,
@@ -130,19 +133,34 @@ function RemotePairDeviceAccessForHost({
   const [invitation, setInvitation] = useState<OwnerInvitation | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const togglesSupported = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.deviceToggles === true,
+  );
   const [message, setMessage] = useState("");
   const [messageIsError, setMessageIsError] = useState(false);
 
   const refresh = useCallback(async () => {
     const current = generation.current;
     const sequence = ++refreshSequence.current;
-    const result = await manage({ serverId, action: "list", includePairingFacts: true });
+    const result = await manage({
+      serverId,
+      action: "list",
+      includePairingFacts: true,
+      ...(togglesSupported ? { includeToggles: true as const } : {}),
+    });
     if (generation.current !== current || refreshSequence.current !== sequence) return;
     if (result.action !== "list" || result.serverId !== serverId)
       throw new Error("CONNECTION_FAILED");
     setEntries(listedEntries(result).filter((entry) => includeUsers || entry.kind !== "user"));
     setLoadState("loaded");
-  }, [includeUsers, manage, serverId]);
+  }, [includeUsers, manage, serverId, togglesSupported]);
+
+  const setDeviceToggles = useCallback(
+    async (principalId: string, toggles: DeviceToggle[]) => {
+      await manage({ serverId, action: "set-toggles", principalId, toggles });
+    },
+    [manage, serverId],
+  );
 
   useEffect(
     () => () => {
@@ -315,6 +333,7 @@ function RemotePairDeviceAccessForHost({
           run={run}
           refresh={refresh}
           revoke={revoke}
+          setToggles={togglesSupported ? setDeviceToggles : undefined}
         />
       ) : null}
       {loadState === "loading" ? <Text style={styles.hint}>Loading paired devices…</Text> : null}

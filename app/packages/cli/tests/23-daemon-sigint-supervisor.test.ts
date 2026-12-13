@@ -91,14 +91,32 @@ async function startSupervisor() {
   });
   let output = "";
   const startedWatchers = new Set<string>();
-  function captureOutput(chunk: Buffer) {
-    output = (output + chunk.toString()).slice(-32000);
+  const builtWatchers = new Set<string>();
+  let watchersBuiltBeforeWorker: string[] | undefined;
+  // Read whole lines in arrival order, so the worker line is checked against
+  // only the build lines that came before it.
+  function readLine(line: string) {
     for (const watcher of ["protocol", "client"]) {
-      if (output.includes(`[${watcher}]`)) startedWatchers.add(watcher);
+      if (!line.includes(`[${watcher}]`)) continue;
+      startedWatchers.add(watcher);
+      if (line.includes("Watching for file changes")) builtWatchers.add(watcher);
+    }
+    if (!watchersBuiltBeforeWorker && line.includes("Starting daemon worker")) {
+      watchersBuiltBeforeWorker = [...builtWatchers].sort();
     }
   }
-  child.stdout.on("data", captureOutput);
-  child.stderr.on("data", captureOutput);
+  function captureOutput(stream: NodeJS.ReadableStream) {
+    let partial = "";
+    stream.on("data", (chunk: Buffer) => {
+      const text = chunk.toString();
+      output = (output + text).slice(-32000);
+      const lines = (partial + text).split("\n");
+      partial = lines.pop() ?? "";
+      lines.forEach(readLine);
+    });
+  }
+  captureOutput(child.stdout);
+  captureOutput(child.stderr);
   try {
     await Promise.race([
       waitFor(
@@ -118,6 +136,12 @@ async function startSupervisor() {
       await waitFor(async () => {
         if (startedWatchers.size === 2) return true;
       }, "dev runner did not start both dependency watchers");
+      // A worker that starts during a watcher's first build imports half-written dist files.
+      assert.deepEqual(
+        watchersBuiltBeforeWorker,
+        ["client", "protocol"],
+        "daemon worker started before both watchers finished their first build",
+      );
     }
   } catch (error) {
     await client.close();
@@ -185,13 +209,16 @@ try {
       return session;
     });
 
-    // Exit a provider with an active turn, while the host is up, to prove failure
-    // reporting remains active. An idle ACP process exit is not a failure.
+    // Exit just this provider during a turn while the host is up to prove failure reporting
+    // remains active. An idle exit of a resumable session closes cleanly instead.
     await daemon.client.sendMessage(crashing.id, "Hold the turn open.");
+    // Wait for the provider itself to log the prompt, not just for the agent to report running.
     await waitFor(async () => {
-      const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};
-      if (agent?.status === "running") return agent;
-    }, "crashing ACP turn did not start");
+      const events = await readEvents();
+      return events.find(
+        (event) => event.type === "prompt" && event.sessionId === sessions[2].sessionId,
+      );
+    }, "crashing provider did not receive its prompt");
     process.kill(sessions[2].pid, "SIGTERM");
     await waitFor(async () => {
       const { agent } = (await daemon!.client.fetchAgent(crashing.id)) ?? {};

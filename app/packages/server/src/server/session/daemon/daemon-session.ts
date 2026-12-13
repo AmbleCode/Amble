@@ -349,7 +349,7 @@ export class DaemonSession {
         relayPublicEndpoint: relay?.publicEndpoint,
         relayUseTls: relay?.useTls,
         relayPublicUseTls: relay?.publicUseTls,
-        relayRequireProtectedSecurity: relay?.requireProtectedSecurity ?? false,
+        relayRequireProtectedSecurity: relay?.requireProtectedSecurity ?? true,
         appBaseUrl: this.daemonRuntimeConfig?.appBaseUrl,
         ...(enrollment ? { enrollment } : {}),
         includeQr: true,

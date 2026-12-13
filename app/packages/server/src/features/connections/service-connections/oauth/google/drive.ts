@@ -50,6 +50,7 @@ type DriveFile = z.infer<typeof DriveFileSchema>;
 function renderFile(file: DriveFile): string {
   const lines = [
     `Name: ${file.name ?? "(untitled)"}`,
+    `ID: ${file.id}`,
     `Type: ${file.mimeType ?? "(unknown)"}`,
     `Modified: ${file.modifiedTime ?? "(unknown)"}`,
   ];

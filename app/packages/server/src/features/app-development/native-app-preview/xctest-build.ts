@@ -106,8 +106,14 @@ async function waitForTurn(previous: Promise<void>, signal: AbortSignal): Promis
   }
 }
 
+export type XCTestFamily = "ios" | "watchos";
+const SIMULATORS = {
+  ios: { sdk: "iphonesimulator", destination: "generic/platform=iOS Simulator" },
+  watchos: { sdk: "watchsimulator", destination: "generic/platform=watchOS Simulator" },
+};
+
 export function createXCTestBuildFactory(options: XCTestBuildOptions): {
-  prepare(signal: AbortSignal): Promise<XCTestBuildResult>;
+  prepare(signal: AbortSignal, family?: XCTestFamily): Promise<XCTestBuildResult>;
 } {
   const platform = options.platform ?? process.platform;
   const architecture = options.architecture ?? process.arch;
@@ -120,7 +126,7 @@ export function createXCTestBuildFactory(options: XCTestBuildOptions): {
   const run = options.run ?? runNativeCommand;
   let queue = Promise.resolve();
   return {
-    async prepare(signal) {
+    async prepare(signal, family = "ios") {
       if (platform !== "darwin") throw fixedError("IOS_XCTEST_UNSUPPORTED_HOST");
       const previous = queue;
       let release!: () => void;
@@ -159,7 +165,8 @@ export function createXCTestBuildFactory(options: XCTestBuildOptions): {
           .update("amble-xctest-preview-v1\0")
           .update(version)
           .update("\0")
-          .update(architecture);
+          .update(architecture)
+          .update(family === "ios" ? "" : `\0${family}`);
         for (const bytes of sourceBytes) digest.update("\0").update(bytes);
         const namespace = digest.digest("hex");
         const buildRoot = path.join(canonicalManaged, namespace);
@@ -178,9 +185,9 @@ export function createXCTestBuildFactory(options: XCTestBuildOptions): {
             "-scheme",
             "AmblePreview",
             "-sdk",
-            "iphonesimulator",
+            SIMULATORS[family].sdk,
             "-destination",
-            "generic/platform=iOS Simulator",
+            SIMULATORS[family].destination,
             "-derivedDataPath",
             canonicalBuild,
           ],

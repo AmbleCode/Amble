@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useContext, type ReactNode } from "react";
 import { SafeAreaInsetsContext, type EdgeInsets } from "react-native-safe-area-context";
 import { WindowInsetsContext } from "./context";
@@ -17,8 +18,12 @@ export function useWindowSafeAreaInsets(): EdgeInsets {
 /**
  * Gives an overlay that draws over the whole window, such as an RN `Modal`, the window's insets
  * instead of the ones its call site was given. Read them below it with `useSafeAreaInsets()`.
+ * Outside the window layout it passes its children through unchanged.
  */
 export function WindowSafeArea({ children }: { children: ReactNode }) {
-  const insets = useWindowSafeAreaInsets();
+  const insets = useContext(WindowInsetsContext);
+  // Mounted outside the window layout (the image viewer sits beside the router), the overlay
+  // keeps the standard safe-area insets it was given instead of failing.
+  if (!insets) return children;
   return <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>;
 }

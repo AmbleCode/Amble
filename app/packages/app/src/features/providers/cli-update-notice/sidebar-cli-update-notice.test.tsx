@@ -431,9 +431,12 @@ test("model refresh failure remains visible after the installed version is check
   await waitFor(() => expect(view.getByText("Update now")).toBeTruthy());
   fireEvent.click(view.getByText("Update now"));
   await waitFor(() => expect(view.getByText("Codex updated")).toBeTruthy());
-  expect(
-    view.getByText("The CLI updated, but models could not refresh. Open AI & Agents to retry."),
-  ).toBeTruthy();
+  // The refresh rejects after the card shows "updated", so its message arrives a render later.
+  await waitFor(() =>
+    expect(
+      view.getByText("The CLI updated, but models could not refresh. Open AI & Agents to retry."),
+    ).toBeTruthy(),
+  );
 });
 
 test("cancelling a download names the pending action", async () => {

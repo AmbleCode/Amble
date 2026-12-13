@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useState } from "react";
 import { View, StyleSheet } from "react-native";
 import { inlineUnistylesStyle } from "@/styles/unistyles-inline-style";
@@ -9,39 +10,56 @@ import {
 import type { ExplorerGeometryInput, ExplorerGeometry } from "./geometry-types";
 export function useExplorerGeometry({
   width,
+  minWidth,
   containerWidth,
   onResize,
   overlay,
+  side,
 }: ExplorerGeometryInput): ExplorerGeometry {
   const [previewWidth, setPreviewWidth] = useState<number | null>(null);
-  const requestedWidth = previewWidth ?? width;
-  const sizes = resolveExplorerSidebarDockSizes({ requestedWidth, containerWidth });
+  const requestedWidth =
+    previewWidth !== null
+      ? resolveExplorerSidebarWidth({ requestedWidth: previewWidth, containerWidth, minWidth })
+      : width;
+  const dockSizes = resolveExplorerSidebarDockSizes({ requestedWidth, containerWidth, minWidth });
+  // The handle sits between the two columns, in the order they are on screen.
+  const onLeft = side === "left";
+  const sizes = onLeft ? dockSizes.toReversed() : dockSizes;
+  const dockIndex = onLeft ? 0 : 1;
   const preview = useCallback(
     (_id: string, next: number[]) => {
       setPreviewWidth(
-        resolveExplorerSidebarWidth({ requestedWidth: next[1] * containerWidth, containerWidth }),
+        resolveExplorerSidebarWidth({
+          requestedWidth: next[dockIndex] * containerWidth,
+          containerWidth,
+          minWidth,
+        }),
       );
     },
-    [containerWidth],
+    [containerWidth, dockIndex, minWidth],
   );
   const commit = useCallback(
     (_id: string, next: number[]) => {
       setPreviewWidth(null);
       onResize(
-        resolveExplorerSidebarWidth({ requestedWidth: next[1] * containerWidth, containerWidth }),
+        resolveExplorerSidebarWidth({
+          requestedWidth: next[dockIndex] * containerWidth,
+          containerWidth,
+          minWidth,
+        }),
       );
     },
-    [containerWidth, onResize],
+    [containerWidth, dockIndex, minWidth, onResize],
   );
   return {
     frameStyle: inlineUnistylesStyle({ width: overlay ? undefined : requestedWidth }),
     panelStyle: undefined,
     resizeHandle: (
-      <View style={styles.resize}>
+      <View style={onLeft ? styles.resizeFromRight : styles.resize}>
         <ResizeHandle
           testID="workspace-explorer-sidebar-resize-handle"
           direction="horizontal"
-          hitAreaAlignment="end"
+          hitAreaAlignment={onLeft ? "center" : "end"}
           groupId="explorer-sidebar"
           index={0}
           sizes={sizes}
@@ -55,4 +73,12 @@ export function useExplorerGeometry({
 }
 const styles = StyleSheet.create({
   resize: { position: "absolute", left: 0, top: 0, bottom: 0, zIndex: 2, flexDirection: "row" },
+  resizeFromRight: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    zIndex: 2,
+    flexDirection: "row",
+  },
 });

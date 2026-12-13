@@ -1,4 +1,4 @@
-# Whisper dictation for Amble (formerly Amble)
+# Whisper dictation for Amble
 
 This optional plugin records up to 30 seconds on the client, transcribes on the
 selected computer with a compatible whisper.cpp CPU CLI, and offers an editable

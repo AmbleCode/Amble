@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { stripAppImageRuntimeEnv } from "./paseo-env.js";
+import { stripLinuxDesktopRuntimeEnv } from "./paseo-env.js";
 
 // Daemon configuration inputs. General provider credentials and executable/runtime
 // controls remain available to managed launches and their agent processes.
@@ -166,7 +166,7 @@ export function daemonLaunchEnvironment(input: {
   delete env.PASEO_DESKTOP_MANAGED;
   // AMBLE_HOME is primary. Keep the selected home mirrored for older subprocesses
   // until their compatibility has been verified; never inherit a stale override.
-  stripAppImageRuntimeEnv(env, { platform: input.platform });
+  stripLinuxDesktopRuntimeEnv(env, { platform: input.platform });
   delete env.LYRE_HOME;
   env.AMBLE_HOME = input.home;
   env.PASEO_HOME = input.home;

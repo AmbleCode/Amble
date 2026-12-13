@@ -14,6 +14,7 @@ import {
   publicVendor,
   summarizeEvent,
   verifyVendorDelivery,
+  type VendorHeaders,
 } from "./vendor-events.js";
 
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
@@ -143,7 +144,7 @@ export class ScheduleWebhookService {
    * Vendor path: verify the signature over the raw bytes, then filter. Nothing is
    * stored or dispatched unless the delivery is authentic and matches the trigger.
    */
-  async acceptVendor(id: string, body: Buffer, headers: Record<string, string | undefined>) {
+  async acceptVendor(id: string, body: Buffer, headers: VendorHeaders) {
     this.assertAccepting(id);
     const { binding } = this.current(id);
     const vendor = binding.vendor;

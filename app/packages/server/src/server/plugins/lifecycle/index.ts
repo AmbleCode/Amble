@@ -417,6 +417,10 @@ export async function validateBeforeResult<Name extends keyof PluginWireBeforeRe
   if (name === "workspace.create.before") {
     const previous = beforeSchemas["workspace.create.before"].parse(input);
     const next = beforeSchemas["workspace.create.before"].parse(result);
+    // A retried chat setup is run again as find-or-create, which only holds for the chat source.
+    if (previous.source.kind === "chat" && next.source.kind !== "chat") {
+      throw new Error("workspace.create.before hooks cannot change a chat workspace's source");
+    }
     // Omitted means unchanged; an explicit {} still replaces.
     return { ...result, metadata: next.metadata ?? previous.metadata };
   }

@@ -3,7 +3,8 @@ import { isWireName, CONNECTED_CLI_TERMINAL_ORIGINS } from "@getpaseo/protocol/l
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import type { ConnectedCliAgent } from "@getpaseo/protocol/connected-cli-agents";
 import { DEFAULT_TERMINAL_PROFILES } from "@getpaseo/protocol/terminal-profiles";

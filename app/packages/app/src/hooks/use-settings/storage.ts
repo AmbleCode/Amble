@@ -24,7 +24,12 @@ import {
   isChecksHiddenByLegacyRowItem,
   type SidebarRowItems,
 } from "@/components/sidebar/display-preferences/row-items";
-import { isNative } from "@/constants/platform";
+import {
+  initialContentFontSize,
+  initialUiBaseFontSize,
+  resolvePresentationCapabilities,
+  usesMobileContentFontMigration,
+} from "@/constants/presentation";
 import {
   DEFAULT_CONTENT_MAX_WIDTH,
   FONT_SIZE,
@@ -53,6 +58,8 @@ export type PullRequestOpenLocation = "main" | "side" | "explorer";
 /** What a sidebar workspace row shows in the space to the right of its title. */
 export type SidebarWorkspaceTrailing = "diff" | "timestamp" | "none";
 export type ComposerIndicatorMode = "context-and-usage" | "context" | "usage";
+/** Where the pill rail (tasks, subagents, changes) sits: floating above the composer, or at the top of the chat. */
+export type ComposerPillsPosition = "bottom" | "top";
 /** How much of an agent's work the chat shows between the user's message and the reply. */
 export type ChatDisplay = "full" | "collapseToolCalls" | "collapseTurns";
 
@@ -66,17 +73,19 @@ export const DEFAULT_TERMINAL_SCROLLBACK_LINES = 10_000;
 export const MIN_TERMINAL_SCROLLBACK_LINES = 0;
 export const MAX_TERMINAL_SCROLLBACK_LINES = 1_000_000;
 export function defaultUiBaseFontSize(native: boolean): number {
-  return native ? 15 : FONT_SIZE.base;
+  return resolvePresentationCapabilities({ isNative: native, isWeb: !native })
+    .initialUiBaseFontSize;
 }
 
-export const DEFAULT_UI_BASE_FONT_SIZE = defaultUiBaseFontSize(isNative);
+export const DEFAULT_UI_BASE_FONT_SIZE = initialUiBaseFontSize;
 export const MIN_UI_BASE_FONT_SIZE = 10;
 export const MAX_UI_BASE_FONT_SIZE = 21;
 export function defaultContentFontSize(native: boolean): number {
-  return native ? 16 : FONT_SIZE.content;
+  return resolvePresentationCapabilities({ isNative: native, isWeb: !native })
+    .initialContentFontSize;
 }
 
-export const DEFAULT_CONTENT_FONT_SIZE = defaultContentFontSize(isNative);
+export const DEFAULT_CONTENT_FONT_SIZE = initialContentFontSize;
 export const MIN_CONTENT_FONT_SIZE = 10;
 export const MAX_CONTENT_FONT_SIZE = 21;
 export const DEFAULT_CODE_FONT_SIZE = 12; // == FONT_SIZE.code
@@ -98,6 +107,8 @@ export interface AppSettings {
   experienceMode: "guided" | "developer" | "manager";
   /** Device-local choice of what the composer ring and percentage track. */
   composerIndicatorMode: ComposerIndicatorMode;
+  /** Device-local choice of whether the pill rail renders above the composer or on top of the chat list. */
+  composerPillsPosition: ComposerPillsPosition;
   theme: ThemePreference;
   /** Which contributed theme `theme: "plugin"` selects. */
   pluginThemeId: string | null;
@@ -194,6 +205,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   syntaxTheme: "one",
   experienceMode: "developer",
   composerIndicatorMode: "context-and-usage",
+  composerPillsPosition: "bottom",
   workspaceTitleSource: "title",
   sidebarWorkspaceTrailing: "timestamp",
   sidebarRowItems: DEFAULT_SIDEBAR_ROW_ITEMS,
@@ -269,7 +281,10 @@ const DEFAULT_STORED_APP_SETTINGS = {
 
 const StoredAppSettingsSchema = z
   .looseObject({
-    theme: ThemePreferenceSchema.catch(DEFAULT_THEME_PREFERENCE),
+    // Amber was removed on 2026-12-10: a saved or synced choice of it opens as Dark.
+    theme: z
+      .preprocess((value) => (value === "amber" ? "dark" : value), ThemePreferenceSchema)
+      .catch(DEFAULT_THEME_PREFERENCE),
     pluginThemeId: z.string().nullable().catch(null),
     language: z
       .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
@@ -311,6 +326,7 @@ const StoredAppSettingsSchema = z
     composerIndicatorMode: z
       .enum(["context-and-usage", "context", "usage"])
       .catch("context-and-usage"),
+    composerPillsPosition: z.enum(["bottom", "top"]).catch("bottom"),
     workspaceTitleSource: z.enum(["title", "branch"]).catch("title"),
     sidebarWorkspaceTrailing: z.enum(["diff", "timestamp", "none"]).catch("timestamp"),
     sidebarRowItems: SidebarRowItemsSchema,
@@ -467,7 +483,9 @@ export async function loadAppSettingsFromStorage(deps: SettingsDeps): Promise<Ap
       await writeAppSettings(deps.storage, read.stored, read.settings);
     }
     const { needsWrite: _needsWrite, ...stored } = read.stored;
-    return await migrateAppSettings(read.settings, deps.storage, stored, { native: isNative });
+    return await migrateAppSettings(read.settings, deps.storage, stored, {
+      native: usesMobileContentFontMigration,
+    });
   } catch (error) {
     console.error("[AppSettings] Failed to load settings:", error);
     throw error;

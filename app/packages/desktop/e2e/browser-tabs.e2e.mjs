@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -28,6 +29,7 @@ import { runBrowserPermissionsRegression } from "./browser-permissions.electron.
 import { runSettingsMemoryRegression } from "./settings-memory.electron.mjs";
 
 import { seedPluginLinks, runPluginLinksRegression } from "./plugin-links.electron.mjs";
+import { runWorkspaceSwitcherDesktopRegression } from "./workspace-switcher.electron.mjs";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const desktopDir = path.resolve(scriptDir, "..");
@@ -232,11 +234,21 @@ async function waitForDesktopStatus(page) {
   );
 }
 
-async function settleDesktopStartup(page) {
+async function settleDesktopStartup(page, { approveSeededPlugin = false } = {}) {
   // The plugin-links regression adds a second host with the same workspace IDs.
   await expect(
     page.getByTestId(/^sidebar-workspace-row-.*:desktop-browser-original$/).first(),
   ).toBeVisible({ timeout: desktopStartupTimeoutMs });
+  if (approveSeededPlugin) {
+    const approvalPrompt = page.getByTestId("plugin-execution-approval");
+    await expect(approvalPrompt).toBeVisible({ timeout: desktopStartupTimeoutMs });
+    await expect(page.getByTestId("plugin-execution-approval-plugin")).toContainText("link-check");
+    await approvalPrompt.getByRole("button", { name: "Allow", exact: true }).click();
+    await expect(approvalPrompt).toBeHidden();
+  }
+  await expect(page.getByRole("button", { name: "Plugin links QA", exact: true })).toBeVisible({
+    timeout: desktopStartupTimeoutMs,
+  });
   // The dev launcher supplies its package directory as an open-project request.
   // Before the local host connects, that request opens the connection prompt.
   // Finish startup before exercising the unrelated Settings/browser workflows.
@@ -1497,7 +1509,7 @@ async function main() {
         ? ["-a", "--server-args=-screen 0 1280x800x24", ...desktopArgs]
         : desktopArgs;
     let desktop;
-    async function launchDesktop() {
+    async function launchDesktop({ approveSeededPlugin = false } = {}) {
       desktop = spawnLogged(
         "desktop",
         desktopCommand,
@@ -1523,10 +1535,10 @@ async function main() {
       const opened = await waitForAppPage(browser, expoPort);
       await hideDeveloperToasts(opened);
       const openedStatus = await waitForDesktopStatus(opened);
-      await settleDesktopStartup(opened);
+      await settleDesktopStartup(opened, { approveSeededPlugin });
       return { page: opened, status: openedStatus };
     }
-    const { page, status } = await launchDesktop();
+    const { page, status } = await launchDesktop({ approveSeededPlugin: true });
     async function checkProfiles() {
       const caller = await createCallerAgent(daemonPort);
       const profileClient = await connectBrowserToolClient(daemonPort, caller);
@@ -1623,6 +1635,21 @@ async function main() {
       console.log("Desktop browser focus isolation regression passed.");
       return;
     }
+    if (process.env.PASEO_DESKTOP_WORKSPACE_SWITCHER_ONLY === "1") {
+      const callerAgentId = await createCallerAgent(daemonPort);
+      client = await connectBrowserToolClient(daemonPort, callerAgentId);
+      const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
+        page,
+        call: (name, args) => callBrowserTool(client, name, args),
+        serverId: status.serverId,
+        workspaceIds,
+        targetUrl: new URL(FOCUS_FIXTURE_PATH, target.url).toString(),
+        evaluateMain: (expression) => evaluateDesktopWindow(inspectorPort, expression),
+      });
+      writeJson(path.join(artifactDir, "result.json"), { workspaceSwitcher });
+      console.log("Desktop workspace switcher Electron regression passed.");
+      return;
+    }
     if (process.env.PASEO_DESKTOP_PLUGIN_LINKS_ONLY === "1") {
       const pluginLinks = await checkPluginLinks();
       writeJson(path.join(artifactDir, "result.json"), { pluginLinks });
@@ -1666,6 +1693,14 @@ async function main() {
       artifactDir,
     });
     const focusIsolation = await checkFocusIsolation(client, callerAgentId, typingAgent);
+    const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
+      page,
+      call: (name, args) => callBrowserTool(client, name, args),
+      serverId: status.serverId,
+      workspaceIds,
+      targetUrl: new URL(FOCUS_FIXTURE_PATH, target.url).toString(),
+      evaluateMain: (expression) => evaluateDesktopWindow(inspectorPort, expression),
+    });
     const permissions = await checkPermissions(client);
     const pluginLinks = await checkPluginLinks();
     const routingClient = await connectBrowserToolClient(daemonPort, typingAgent.agentId);
@@ -1684,6 +1719,7 @@ async function main() {
     writeJson(path.join(artifactDir, "result.json"), {
       ...report,
       focusIsolation,
+      workspaceSwitcher,
       permissions,
       settingsMemory,
       pluginLinks,

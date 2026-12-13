@@ -35,6 +35,12 @@ vi.mock("react-native", () => ({
   },
 }));
 vi.mock("./runtime", () => ({ getAccountBridge: () => undefined }));
+const desktop = vi.hoisted(() => ({
+  openUrl: undefined as ((url: string) => Promise<void>) | undefined,
+}));
+vi.mock("@/desktop/host", () => ({
+  getDesktopHost: () => (desktop.openUrl ? { opener: { openUrl: desktop.openUrl } } : null),
+}));
 vi.mock("@/components/ui/text-input", () => ({
   EditingTextInput: function AccountDeletionConfirmInput({
     initialValue = "",
@@ -262,6 +268,16 @@ test("public account identity changes clear stale review, completion and error w
     expect(Linking.openURL).toHaveBeenCalledWith(
       "mailto:support@lyrestudio.net?subject=Amble%20Studio%20account%20deletion%20request",
     );
+    // The desktop window opens no popups, so there the link goes to its opener instead.
+    const openUrl = vi.fn().mockResolvedValue(undefined);
+    desktop.openUrl = openUrl;
+    vi.mocked(Linking.openURL).mockClear();
+    await act(async () => container.querySelector("a")!.click());
+    expect(openUrl).toHaveBeenCalledWith(
+      "mailto:support@lyrestudio.net?subject=Amble%20Studio%20account%20deletion%20request",
+    );
+    expect(Linking.openURL).not.toHaveBeenCalled();
+    desktop.openUrl = undefined;
     await act(async () =>
       root.render(<AccountDeletionSection bridge={bridge} accountIdentity="account-f" />),
     );

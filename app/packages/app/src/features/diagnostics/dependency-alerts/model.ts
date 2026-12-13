@@ -1,3 +1,4 @@
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import {
   DependencyAlertsSnapshotSchema,
   type DependencyAlert,
@@ -11,20 +12,16 @@ export interface DependencyAlertsClient {
   }): Promise<DependencyAlertsSnapshot>;
 }
 export type DependencyDraftWriter = (text: string, current: () => boolean) => Promise<boolean>;
-const codes = new Set([
-  "DEPENDENCY_ALERTS_BUSY",
-  "DEPENDENCY_ALERTS_DENIED",
-  "DEPENDENCY_ALERTS_INVALID_RESPONSE",
-  "DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY",
-  "DEPENDENCY_ALERTS_CLI_MISSING",
-  "DEPENDENCY_ALERTS_SCOPE_CHANGED",
-  "DEPENDENCY_ALERTS_SIGN_IN_REQUIRED",
-  "DEPENDENCY_ALERTS_ACCESS_UNAVAILABLE",
-  "DEPENDENCY_ALERTS_UNAVAILABLE",
-]);
+export const DEPENDENCY_ALERTS_NO_REPLY = "DEPENDENCY_ALERTS_NO_REPLY";
+const codes = new Set<string>(Object.values(DEPENDENCY_ALERTS_DIAGNOSTIC_CODES));
 function errorCode(error: unknown) {
-  const message = error instanceof Error ? error.message : "";
-  return codes.has(message) ? message : "DEPENDENCY_ALERTS_UNAVAILABLE";
+  const { code, message } = (error ?? {}) as { code?: unknown; message?: unknown };
+  // A host refusal carries its code beside a longer message; local failures use the message.
+  for (const value of [code, message]) {
+    if (typeof value === "string" && codes.has(value)) return value;
+  }
+  if (message === "DRAFT_TARGET_SCOPE_MISMATCH") return "DEPENDENCY_ALERTS_SCOPE_CHANGED";
+  return DEPENDENCY_ALERTS_NO_REPLY;
 }
 export const dependencyAlertKey = (repository: string, alert: DependencyAlert) =>
   JSON.stringify([repository, alert.number, alert.updatedAt, alert]);
@@ -65,7 +62,7 @@ export function openDependencyAlerts(workspaceId: string, cwd: string) {
     severity: "all",
     busy: false,
     error: null as string | null,
-    notice: null as string | null,
+    notice: null as "added" | "draftLimit" | null,
     draft: "",
     draftKey: "",
     draftVersion: 0,
@@ -135,7 +132,7 @@ export function openDependencyAlerts(workspaceId: string, cwd: string) {
       const previousKey = JSON.stringify([state.selectedRepository, state.selected]);
       if (state.selected != null && state.draft && !drafts.has(previousKey) && drafts.size >= 100) {
         publish({
-          notice: "Keep or clear your current repair draft before selecting more alerts.",
+          notice: "draftLimit",
         });
         return;
       }
@@ -196,7 +193,7 @@ export function openDependencyAlerts(workspaceId: string, cwd: string) {
         if (!alert || dependencyAlertKey(snapshot.repository, alert) !== key)
           throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");
         if (await append(text, owned)) {
-          if (owned()) publish({ notice: "Added to an unsent conversation draft." });
+          if (owned()) publish({ notice: "added" });
         } else if (owned()) throw new Error("DEPENDENCY_ALERTS_SCOPE_CHANGED");
       }),
     close() {

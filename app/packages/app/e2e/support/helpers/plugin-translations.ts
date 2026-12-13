@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { hideDeveloperToasts } from "../developer-ui.mjs";
 import { seedWorkspace } from "./seed-client";
 import { buildAgentRoute } from "./mock-agent";
@@ -6,7 +7,9 @@ import type { TestInfo, BrowserContext } from "@playwright/test";
 import { expect, type Page } from "../fixtures";
 import { gotoAppShell, openSettings } from "./app";
 import { connectNewWorkspaceDaemonClient } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample } from "./plugin-fixture";
+import { openSidebarSettings } from "./quick-access";
 
 async function chooseChinese(page: Page) {
   await openSettings(page);
@@ -16,7 +19,7 @@ async function chooseChinese(page: Page) {
 }
 
 async function chooseEnglish(page: Page) {
-  await page.getByTestId("sidebar-settings").click();
+  await openSidebarSettings(page);
   await page.getByRole("button", { name: "简体中文", exact: true }).click();
   await page.getByRole("menuitem", { name: "English - 英语", exact: true }).click();
   await page.goBack();
@@ -40,7 +43,9 @@ export async function verifyPluginTranslations(page: Page, info: TestInfo) {
     await client.installDirectoryPlugin(example.directory);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await gotoAppShell(page);
-    await page.getByRole("button", { name: "Workspace notes", exact: true }).click();
+    await approveClientPluginsInUi(page, ["translation-notes"]);
+    // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+    await page.getByRole("button", { name: "Workspace notes", exact: true }).first().click();
     await expect(page.getByText("App language: en", { exact: true })).toBeVisible();
     await page
       .getByRole("textbox", { name: "Your draft", exact: true })
@@ -125,6 +130,7 @@ export async function verifyPluginToolTranslations(page: Page, info: TestInfo) {
     await client.installDirectoryPlugin(example.directory);
     await page.setViewportSize({ width: 1440, height: 1000 });
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["translation-notes"]);
     await page.goto(buildAgentRoute(workspace.workspaceId, agent.id));
     const commandCenter = await openCommandCenter(page);
     await commandCenter.getByTestId("command-center-input").fill("Show notes tools");

@@ -8,13 +8,35 @@ const APP_SETTINGS_KEY = "@paseo:app-settings";
 
 /** Persisted nav key -> the testID the app shell renders that item with. */
 const SHELL_ROW_TEST_IDS = {
-  "new-workspace": "sidebar-global-new-workspace",
-  history: "sidebar-sessions",
   search: "sidebar-search",
+  "new-workspace": "sidebar-global-new-workspace",
+  library: "sidebar-library",
   schedules: "sidebar-schedules",
+  dots: "sidebar-dots",
+  activity: "sidebar-activity",
+  artifacts: "sidebar-artifacts",
+  "shared-apps": "sidebar-shared-apps",
+  history: "sidebar-sessions",
 } as const;
 
 export type SidebarNavKey = keyof typeof SHELL_ROW_TEST_IDS;
+
+/** The rows a fresh install shows, in order. */
+export const FRESH_INSTALL_ROWS: SidebarNavKey[] = [
+  "search",
+  "new-workspace",
+  "library",
+  "schedules",
+  "dots",
+];
+
+/** The rows a fresh install keeps hidden, in the order Settings lists them after the shown ones. */
+export const FRESH_INSTALL_HIDDEN_ROWS: SidebarNavKey[] = [
+  "activity",
+  "artifacts",
+  "shared-apps",
+  "history",
+];
 
 export interface SidebarNavPreference {
   key: string;
@@ -31,13 +53,8 @@ function settingsRow(page: Page, key: SidebarNavKey): Locator {
   return page.getByTestId(`sidebar-nav-item-${key}`);
 }
 
-function itemLabel(key: SidebarNavKey): string {
-  return {
-    "new-workspace": "New",
-    history: "History",
-    search: "Search",
-    schedules: "Schedules",
-  }[key];
+function itemLabel(key: "history" | "schedules"): string {
+  return { history: "History", schedules: "Schedules" }[key];
 }
 
 async function rowTop(locator: Locator): Promise<number | null> {
@@ -89,7 +106,7 @@ export async function moveSidebarNavItemUp(page: Page, key: SidebarNavKey): Prom
 
 export async function setSidebarNavItemVisible(
   page: Page,
-  key: SidebarNavKey,
+  key: "history" | "schedules",
   visible: boolean,
 ): Promise<void> {
   const toggle = settingsRow(page, key).getByRole("switch", {
@@ -112,15 +129,42 @@ export async function expectSidebarNavSettingsRow(
   await expect(toggle).toHaveAttribute("aria-checked", String(expected.visible));
 }
 
+/** Every row Settings lists for the header, shown or hidden, and nothing else. */
 export async function expectSidebarNavSettingsOrder(
   page: Page,
   keys: SidebarNavKey[],
 ): Promise<void> {
-  await expectVerticalOrder(keys, (key) => settingsRow(page, key), "sidebar nav settings rows");
+  const rows = page
+    .getByTestId("sidebar-nav-section-header")
+    .locator('[data-testid^="sidebar-nav-item-"]');
+  await expect
+    .poll(() => rows.evaluateAll((found) => found.map((row) => row.getAttribute("data-testid"))), {
+      message: "Expected sidebar nav settings rows in order",
+      timeout: 15_000,
+    })
+    .toEqual(keys.map((key) => `sidebar-nav-item-${key}`));
 }
 
+/** The navigation rows the app shell shows, top to bottom: exactly these and no others. */
 export async function expectSidebarOrder(page: Page, keys: SidebarNavKey[]): Promise<void> {
-  await expectVerticalOrder(keys, (key) => shellRow(page, key), "app shell sidebar rows");
+  const all = Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[];
+  await expect
+    .poll(
+      async () => {
+        const measured = await Promise.all(
+          all.map(async (key) => {
+            const shown = (await shellRow(page, key).count()) > 0;
+            return { key, top: shown ? await rowTop(shellRow(page, key)) : null };
+          }),
+        );
+        return measured
+          .filter((row): row is { key: SidebarNavKey; top: number } => row.top !== null)
+          .sort((a, b) => a.top - b.top)
+          .map((row) => row.key);
+      },
+      { message: "Expected app shell sidebar rows in order", timeout: 15_000 },
+    )
+    .toEqual(keys);
 }
 
 export async function expectSidebarItemHidden(page: Page, key: SidebarNavKey): Promise<void> {
@@ -230,53 +274,102 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
   await expect(page.locator(`[data-testid="${shellFooterTestID(key)}"]:visible`)).toHaveCount(0);
 }
 
-const FOOTER_ICON_TEST_IDS = [
-  "sidebar-add-project",
-  "sidebar-usage-icon",
-  "sidebar-hosts-trigger",
-  "sidebar-help",
-  "sidebar-settings",
-];
-
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-/**
- * One line of same-size icons: Add project, Usage and Hosts together on the left, Help and
- * Settings together at the end.
- */
-export async function expectFooterIconRow(page: Page): Promise<void> {
+// A wide window keeps only Add project (under any footer rows) in the sidebar footer; the computer
+// switcher, Usage and the account menu are in the Quick Access Bar. A phone puts everything on one
+// line, with Usage and Help behind the caret.
+const COMPACT_LINE = [
+  "sidebar-hosts-trigger",
+  "sidebar-settings",
+  "sidebar-add-project",
+  "sidebar-more",
+  "sidebar-footer-overflow",
+];
+const COMPACT_ICONS = new Set([
+  "sidebar-settings",
+  "sidebar-add-project",
+  "sidebar-more",
+  "sidebar-footer-overflow",
+]);
+/** The bar mirrors the fresh-install header rows under Home. */
+export const BAR_UPPER_CONTROLS = [
+  "quick-access-home",
+  "sidebar-search",
+  "quick-access-new-workspace",
+  "quick-access-library",
+  "sidebar-schedules",
+  "sidebar-dots",
+];
+export const BAR_LOWER_CONTROLS = [
+  "sidebar-hosts-trigger",
+  "sidebar-usage-icon",
+  "sidebar-account-menu",
+];
+
+function footerBoxes(page: Page, selector: string) {
   // Read one browser-frame snapshot: the compact drawer can translate between separate RPCs.
-  const boxes = await page
-    .locator(FOOTER_ICON_TEST_IDS.map((testID) => `[data-testid="${testID}"]:visible`).join(","))
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        return { testID: element.getAttribute("data-testid"), x, y, width, height };
-      }),
-    );
-  expect(boxes.map((box) => box.testID)).toEqual(FOOTER_ICON_TEST_IDS);
+  return page.locator(selector).evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { testID: element.getAttribute("data-testid"), x, y, width, height };
+    }),
+  );
+}
+
+function visibleSelector(testIDs: string[], scope = ""): string {
+  return testIDs.map((testID) => `${scope}[data-testid="${testID}"]:visible`).join(",");
+}
+
+/** The footer's exact controls, their order and geometry. */
+export async function expectFooter(page: Page, form: "docked" | "compact"): Promise<void> {
+  if (form === "docked") {
+    await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCount(0);
+    const stackIDs = ["sidebar-footer-separator", "sidebar-add-project"];
+    const stack = await footerBoxes(page, visibleSelector(stackIDs));
+    expect(stack.map((box) => box.testID)).toEqual(stackIDs);
+    expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
+    for (const [group, testIDs] of [
+      ["quick-access-upper", BAR_UPPER_CONTROLS],
+      ["quick-access-lower", BAR_LOWER_CONTROLS],
+    ] as const) {
+      const bar = await footerBoxes(page, visibleSelector(testIDs, `[data-testid="${group}"] `));
+      expect(bar.map((box) => box.testID)).toEqual(testIDs);
+      expect(bar.map((box) => box.y)).toEqual(bar.map((box) => box.y).sort((a, b) => a - b));
+      for (const box of bar) {
+        expect(Math.abs(box.width - bar[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+        expect(Math.abs(box.x - bar[0]!.x)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+      }
+    }
+    return;
+  }
+  const inLine = visibleSelector(COMPACT_LINE, '[data-testid="sidebar-footer-bottom-line"] ');
+  await expect
+    .poll(async () => (await footerBoxes(page, inLine)).map((box) => box.testID))
+    .toEqual(COMPACT_LINE);
+  const boxes = await footerBoxes(page, inLine);
   const [first] = boxes;
   for (const box of boxes) {
     expect(Math.abs(box.y + box.height / 2 - first!.y - first!.height / 2)).toBeLessThan(2);
-    expect(Math.abs(box.width - first!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  const gaps = boxes.slice(1).map((box, index) => box.x - (boxes[index]!.x + boxes[index]!.width));
-  for (const index of [0, 1, 3]) {
-    expect(Math.abs(gaps[index]!)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+  const iconBoxes = boxes.filter((box) => COMPACT_ICONS.has(box.testID!));
+  for (const [index, box] of iconBoxes.entries()) {
+    expect(Math.abs(box.width - iconBoxes[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+    if (index === 0) continue;
+    const before = iconBoxes[index - 1]!;
+    expect(Math.abs(box.x - before.x - before.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
-  expect(gaps[2]).toBeGreaterThan(first!.width);
 }
 
+/** A docked footer draws one separator above Add project; a phone footer has none. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
-  await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCSS(
-    "border-top-width",
-    "1px",
-  );
-  await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
-    "border-top-width",
-    "0px",
-  );
+  if (!shown) {
+    await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
+      "border-top-width",
+      "0px",
+    );
+  }
   const separator = page.locator('[data-testid="sidebar-footer-separator"]:visible');
   await expect(separator).toHaveCount(shown ? 1 : 0);
   expect(
@@ -289,7 +382,9 @@ export async function expectFooterSeparator(page: Page, shown: boolean): Promise
 export async function hoverFooterAddProject(page: Page): Promise<void> {
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   const tooltip = page.getByTestId("sidebar-add-project-tooltip");
-  await expect(tooltip.getByText("Add project", { exact: true })).toBeVisible();
+  await expect(
+    tooltip.getByText("Create a project or add an existing one.", { exact: true }),
+  ).toBeVisible();
   await expect(tooltip.getByText("Ctrl+O", { exact: true })).toBeVisible();
 }
 

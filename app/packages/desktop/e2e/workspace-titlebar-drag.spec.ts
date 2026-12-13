@@ -29,7 +29,10 @@ const test = browserTest.extend<{ electronApp: ElectronApplication }>({
     }
   },
   page: async ({ electronApp }, provide) => {
-    await provide(await electronApp.firstWindow());
+    const page = await electronApp.firstWindow();
+    await page.route(/:(6767|6768)\b/, (route) => route.abort());
+    await page.routeWebSocket(/:(6767|6768)\b/, (socket) => socket.close());
+    await provide(page);
   },
 });
 
@@ -64,8 +67,6 @@ test("detached panel windows expose a native caption above their interactive tab
   e2eWorkerClient,
 }, testInfo) => {
   test.setTimeout(150_000);
-  await page.route(/:(6767)\b/, (route) => route.abort());
-  await page.routeWebSocket(/:(6767)\b/, (socket) => socket.close());
   const workspace = await withWorkspace({ prefix: "detached-titlebar-" });
   const agent = await e2eWorkerClient.createAgent({
     provider: "mock",
@@ -90,7 +91,7 @@ test("detached panel windows expose a native caption above their interactive tab
           fileDraft: null,
         }),
       );
-      window.lyreDesktop = {
+      window.ambleDesktop = {
         platform: "win32",
         windowChromeMode: "custom-windows",
         events: { on: () => () => undefined },
@@ -211,6 +212,76 @@ test("clipped scrolling controls do not cancel titlebar dragging", async ({
   await expect.poll(() => hitTest(handle, 200, 18)).toBe(HTCLIENT);
   await page.locator("#overlay-root").evaluate((element) => element.remove());
   await expect.poll(() => hitTest(handle, 200, 18)).toBe(HTCAPTION);
+  for (const [mount, attribute, label] of [
+    ["overlay-root", "", "Toast action"],
+    ["floating-panel", "data-window-overlay-host", "Popover action"],
+    ["floating-control", "data-window-no-drag", "Explorer toggle"],
+    ["window-control", "data-titlebar-controls", "Sidebar toggle"],
+  ]) {
+    await page.evaluate(
+      (overlay) => {
+        const root = document.createElement("div");
+        root.id = overlay.mount;
+        const button = document.createElement("button");
+        button.textContent = overlay.label;
+        if (overlay.attribute === "data-window-overlay-host")
+          root.setAttribute(overlay.attribute, "");
+        else if (overlay.attribute) button.setAttribute(overlay.attribute, "");
+        button.style.cssText = "position:fixed;left:150px;top:8px;width:100px;height:25px";
+        button.addEventListener("click", () => button.remove());
+        root.appendChild(button);
+        document.body.appendChild(root);
+      },
+      { mount, attribute, label },
+    );
+    await expect.poll(() => hitTest(handle, 200, 18)).toBe(HTCLIENT);
+    expect(await hitTest(handle, 280, 18)).toBe(HTCAPTION);
+    const button = page.getByRole("button", { name: label });
+    await button.click();
+    await expect(button).toHaveCount(0);
+    await page.locator(`#${mount}`).evaluate((element) => element.remove());
+    await expect.poll(() => hitTest(handle, 200, 18)).toBe(HTCAPTION);
+  }
+});
+
+test("a parked browser leaves the native header draggable", async ({ page, electronApp }) => {
+  const html = await readFile(path.join(__dirname, "../../app/public/index.html"), "utf8");
+  await page.setContent(
+    html.replace(
+      '<div id="root"></div>',
+      `
+    <header style="height:36px;position:relative;-webkit-app-region:drag">
+      <button id="header-action">Menu</button>
+    </header>
+    <div tabindex="-1" aria-hidden="true" inert
+      style="position:fixed;top:0;left:0;width:1px;height:1px;overflow:hidden;pointer-events:none">
+      <webview src="about:blank"
+        style="display:inline-flex;position:absolute;top:0;left:0;width:1280px;height:800px">
+      </webview>
+    </div>
+  `,
+    ),
+  );
+
+  await page.waitForFunction(() => {
+    const guest = document.querySelector<HTMLElement & { getWebContentsId(): number }>("webview");
+    try {
+      return Boolean(guest?.getWebContentsId());
+    } catch {
+      return false;
+    }
+  });
+
+  const win = await electronApp.browserWindow(page);
+  const handle = await win.evaluate((window) =>
+    window.getNativeWindowHandle().readBigUInt64LE().toString(),
+  );
+  for (const width of [1000, 390]) {
+    await win.evaluate((window, value) => window.setSize(value, 800), width);
+    await page.setViewportSize({ width, height: 800 });
+    await expect.poll(() => hitTest(handle, width / 2, 18)).toBe(HTCAPTION);
+    expect(await hitTestElement(handle, page.locator("#header-action"))).toBe(HTCLIENT);
+  }
 });
 
 test("workspace name, empty toolbar and buttons retain their native hit areas", async ({
@@ -301,14 +372,16 @@ test("workspace name, empty toolbar and buttons retain their native hit areas", 
       hitTestElement(handle, explorerRail.locator('[data-testid^="workspace-tab-"]').first()),
     )
     .toBe(HTCLIENT);
-  expect(await hitTestElement(handle, page.getByTestId("sidebar-collapse"))).toBe(HTCLIENT);
+  expect(await hitTestElement(handle, page.getByTestId("sidebar-close"))).toBe(HTCLIENT);
   const windowControls = page.getByTestId("desktop-window-controls").getByRole("button");
   await expect(windowControls).toHaveCount(3);
   for (const control of await windowControls.all()) {
     expect(await hitTestElement(handle, control)).toBe(HTCLIENT);
   }
-  await page.getByTestId("sidebar-collapse").click();
-  await expect(page.getByTestId("menu-button")).toHaveAttribute("aria-expanded", "false");
+  await page.getByTestId("sidebar-close").click();
+  const sidebarToggle = page.getByTestId("menu-button");
+  await expect(sidebarToggle).toHaveAttribute("aria-expanded", "false");
+  expect(await hitTestElement(handle, sidebarToggle)).toBe(HTCLIENT);
   await expect.poll(() => hitTestElement(handle, title)).toBe(HTCAPTION);
   const row = page.getByTestId("screen-header-drag-row");
   const bounds = await row.boundingBox();
@@ -322,4 +395,27 @@ test("workspace name, empty toolbar and buttons retain their native hit areas", 
   await win.evaluate((window) => window.maximize());
   await expect.poll(() => win.evaluate((window) => window.isMaximized())).toBe(true);
   await expect.poll(() => hitTestElement(handle, title)).toBe(HTCAPTION);
+
+  await win.evaluate((window) => window.unmaximize());
+  await win.evaluate((window) => window.setSize(1280, 800));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // Open Settings through the sidebar: a cold load of the route restores the workspace here.
+  await page.getByTestId("menu-button").filter({ visible: true }).click();
+  await page.getByTestId("sidebar-settings").filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/settings\/general$/);
+  for (const width of [1280, 390]) {
+    await win.evaluate((window, value) => window.setSize(value, 800), width);
+    await page.setViewportSize({ width, height: 800 });
+    const back = page.getByTestId(
+      width === 390 ? "header-back-button" : "settings-back-to-workspace",
+    );
+    await expect(back).toBeVisible();
+    const header =
+      width === 390
+        ? page.getByTestId("compact-screen-header")
+        : page.getByTestId("settings-detail-pane").getByTestId("screen-header-drag-row");
+    await expect(header).toBeVisible();
+    await expect.poll(() => hitTestElement(handle, header)).toBe(HTCAPTION);
+    expect(await hitTestElement(handle, back)).toBe(HTCLIENT);
+  }
 });

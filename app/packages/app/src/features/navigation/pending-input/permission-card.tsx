@@ -1,7 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from agent-stream/view; existing provider actions and plan/tool presentation retained.
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import { View, Text, Pressable, type PressableStateCallbackType } from "react-native";
+import { View, Text, type PressableStateCallbackType } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Check, X } from "lucide-react-native";

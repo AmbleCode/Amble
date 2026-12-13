@@ -13,6 +13,14 @@ export type BrowserWindowOpenDecision =
   | { kind: "popup" }
   | { kind: "workspace-tab"; url: string };
 
+export interface BrowserWindowOpenLink {
+  url: string;
+  /** Middle or Ctrl click: the new tab must not take over from the current one. */
+  background?: true;
+  /** A person's click or key press led to this window, not a page script on its own. */
+  userInitiated?: true;
+}
+
 const MAX_PENDING_WINDOW_OPEN_REQUESTS_PER_GUEST = 20;
 const POPUP_WINDOW_GEOMETRY_FEATURE_NAMES = new Set([
   "height",
@@ -44,28 +52,28 @@ const NON_POPUP_WINDOW_FEATURE_NAMES = new Set([
 ]);
 
 export class PendingBrowserWindowOpenRequests {
-  private readonly urlsByWebContentsId = new Map<number, string[]>();
+  private readonly linksByWebContentsId = new Map<number, BrowserWindowOpenLink[]>();
 
-  public add(webContentsId: number, url: string): void {
-    if (!isAllowedBrowserWebviewUrl(url)) {
+  public add(webContentsId: number, link: BrowserWindowOpenLink): void {
+    if (!isAllowedBrowserWebviewUrl(link.url)) {
       return;
     }
-    const urls = this.urlsByWebContentsId.get(webContentsId) ?? [];
-    if (urls.length >= MAX_PENDING_WINDOW_OPEN_REQUESTS_PER_GUEST) {
+    const links = this.linksByWebContentsId.get(webContentsId) ?? [];
+    if (links.length >= MAX_PENDING_WINDOW_OPEN_REQUESTS_PER_GUEST) {
       return;
     }
-    urls.push(url);
-    this.urlsByWebContentsId.set(webContentsId, urls);
+    links.push(link);
+    this.linksByWebContentsId.set(webContentsId, links);
   }
 
-  public take(webContentsId: number): string[] {
-    const urls = this.urlsByWebContentsId.get(webContentsId) ?? [];
-    this.urlsByWebContentsId.delete(webContentsId);
-    return urls;
+  public take(webContentsId: number): BrowserWindowOpenLink[] {
+    const links = this.linksByWebContentsId.get(webContentsId) ?? [];
+    this.linksByWebContentsId.delete(webContentsId);
+    return links;
   }
 
   public delete(webContentsId: number): void {
-    this.urlsByWebContentsId.delete(webContentsId);
+    this.linksByWebContentsId.delete(webContentsId);
   }
 }
 

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createHostBackgroundWorkModel } from "@/background-work/host";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import { useHostFeature } from "@/runtime/host-features";
 import {
@@ -16,7 +17,12 @@ import {
 } from "../amble-workflows/target";
 import { isCheckInSchedule } from "../check-ins/model";
 import type { Dot, DotChat } from "../model";
-import { cadenceForRunFrequency, runFrequencyValue, type RunFrequencyValue } from "./run-frequency";
+import {
+  cadenceForRunFrequency,
+  runFrequencyValue,
+  usageHoldText,
+  type RunFrequencyValue,
+} from "./run-frequency";
 
 /** What a scheduled run does when the person has not written a task for this bot. */
 const DEFAULT_RUN_PROMPT =
@@ -30,6 +36,8 @@ export interface BotRunFrequency {
   schedule: ScheduleSummary | null;
   multiple: boolean;
   pending: boolean;
+  /** "Paused until 9:40 PM (usage limit)" while the host holds this Bot's wakes; else null. */
+  usageHold: string | null;
   reason?: string;
   error?: string;
   select(value: RunFrequencyValue): void;
@@ -195,12 +203,25 @@ export function useBotRunFrequency(input: {
 
   const refresh = useCallback(() => setVersion((currentVersion) => currentVersion + 1), []);
 
+  // The host lists a usage hold as background work on the Bot's chat.
+  const backgroundWork = useMemo(
+    () => createHostBackgroundWorkModel(serverId, agentId),
+    [serverId, agentId],
+  );
+  const work = useSyncExternalStore(
+    backgroundWork.subscribe,
+    backgroundWork.getSnapshot,
+    backgroundWork.getSnapshot,
+  );
+  const usageHold = usageHoldText(work.items);
+
   return {
     phase,
     value,
     schedule,
     multiple,
     pending,
+    usageHold,
     reason,
     error,
     select,

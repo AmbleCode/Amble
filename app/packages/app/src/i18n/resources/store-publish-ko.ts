@@ -64,6 +64,8 @@ export const storePublishKo = {
     helpLabel: "{{label}} 도움말",
     next: "다음 단계: {{fix}}",
     openGuide: "가이드 열기",
+    moreDetail: "자세히 보기",
+    lessDetail: "간단히 보기",
     installing: "설치 중...",
     back: "뒤로",
     whatIsNeeded: "필요한 항목",

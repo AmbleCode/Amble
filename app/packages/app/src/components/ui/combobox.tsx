@@ -2185,6 +2185,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     paddingVertical: theme.spacing[3],
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,

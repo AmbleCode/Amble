@@ -8,6 +8,8 @@ import { forgetSessions } from "../../../../../../extensions/amble-design/client
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Stream D (exports and the System page). Same mock setup as panel-mount.browser.test.tsx.
 
 const fixture = vi.hoisted(() => ({
@@ -303,6 +305,7 @@ async function mount(options: { dark: boolean; compact?: boolean }) {
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.compact ?? false, platform: "web" }}
           />

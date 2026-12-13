@@ -97,5 +97,21 @@ export function mergePendingQueue<T extends LocalQueueItem>(input: {
       local: item,
     });
   }
-  return rows;
+  return inLocalOrder(rows, input.local);
+}
+
+/**
+ * This device sends from the head of its own queue, so its rows show in that order even before
+ * the host has taken the change. They trade places among themselves; other rows stay put.
+ */
+function inLocalOrder<T extends LocalQueueItem>(
+  rows: PendingQueueRow<T>[],
+  local: readonly T[],
+): PendingQueueRow<T>[] {
+  const rank = new Map(local.map((item, index) => [item.id, index]));
+  const own = rows
+    .filter((row) => row.local)
+    .sort((a, b) => rank.get(a.local!.id)! - rank.get(b.local!.id)!);
+  let next = 0;
+  return rows.map((row) => (row.local ? own[next++]! : row));
 }

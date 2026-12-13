@@ -6,6 +6,7 @@ import { chatShareResources } from "@/i18n/resources/chat-share";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { prRepairEnglish } from "@/i18n/resources/pr-repair";
 import { contextControlsResources } from "@/i18n/resources/context-controls";
 import { providerRestrictionsResources } from "@/i18n/resources/provider-restrictions";
@@ -18,6 +19,7 @@ import { multiAccountNoticeResources } from "@/i18n/resources/multi-account-noti
 import { ambleRoutingResources } from "@/i18n/resources/amble-routing";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { documentToolsResources } from "@/i18n/resources/document-tools";
 import { ambleCloudResources } from "@/i18n/resources/amble-cloud";
 import { executionLocationResources } from "@/i18n/resources/execution-location";
 import { scheduleRunOnResources } from "@/i18n/resources/schedule-run-on";
@@ -34,9 +36,15 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
+import { quickAccessResources } from "@/i18n/resources/quick-access";
+import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
+import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources, type Widen } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -47,9 +55,15 @@ export const enDelta = {
   voicePreview: voicePreviewResources.en,
   botsHeadings: botsHeadingsResources.en,
   replySpeed: replySpeedResources.en,
+  connectionUsage: connectionUsageResources.en,
+  quickAccess: quickAccessResources.en,
+  cloudUsage: cloudUsageResources.en,
+  modelCatalogue: modelCatalogueResources.en,
   reactions: messageReactionsResources.en,
   computerControl: computerControlResources.en,
   appBadge: appBadgeResources.en,
+  desktopKeyBar: desktopKeyBarResources.en,
+  recoveredDatabase: recoveredDatabaseResources.en,
   helpCenter: helpCenterEnglish,
   providerRestrictions: providerRestrictionsResources["en"],
   mobileSubscriptionRead: subscriptionStatusResources["en"],
@@ -64,6 +78,7 @@ export const enDelta = {
   ambleRouting: ambleRoutingResources["en"],
   credentialPool: credentialPoolResources["en"],
   heartbeatTiming: heartbeatTimingResources.en,
+  documentTools: documentToolsResources.en,
   ambleCloud: ambleCloudResources["en"],
   executionLocation: executionLocationResources["en"],
   scheduleRunOn: scheduleRunOnResources["en"],
@@ -73,6 +88,7 @@ export const enDelta = {
   shareIn: shareInResources["en"],
   sharedChat: sharedChatResources["en"],
   dangerousCommands: dangerousCommandsResources["en"],
+  agentProtections: agentProtectionsResources["en"],
   prRepair: prRepairEnglish,
   contextControls: contextControlsResources["en"],
   repositoryMemory: {
@@ -211,21 +227,9 @@ export const enDelta = {
     historyFilters: {
       archived: "Archived chats",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "Add all {{provider}} chats",
+      hint: "Adds every saved {{provider}} chat on this computer, with its project folder. Nothing is sent.",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -249,6 +253,12 @@ export const enDelta = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "Done",
@@ -469,6 +479,7 @@ export const enDelta = {
           apple: "Apple document",
           spreadsheet: "Spreadsheet",
           ebook: "E-book",
+          archive: "Archive",
         },
       },
     },
@@ -726,7 +737,6 @@ export const enDelta = {
           teal: "Teal",
           plum: "Plum",
           rose: "Rose",
-          amber: "Amber",
         },
       },
       composerIndicator: {
@@ -874,58 +884,6 @@ export const enDelta = {
             "Remove {{name}}'s SKILL.md from project {{project}} on {{computer}}. Its companion files remain in the skill folder.",
           removeFailed: "Could not remove the skill. Refresh and try again.",
         },
-        marketplace: {
-          title: "Skill marketplace",
-          description:
-            "Popular skills curated by Amble. Open one to read what it does, then review and install it into a project.",
-          search: "Search skills",
-          clearSearch: "Clear skill search",
-          resultCount: "{{shown}} of {{total}} skills",
-          noResults: "No skills match this search.",
-          clearFilters: "Clear filters",
-          installed: "Installed",
-          install: "Review & install",
-          installAccessibility: "Review and install {{name}}",
-          cardHint: "Read the skill, then review and install it into a project",
-          viewDetails: "View details",
-          viewAccessibility: "View details for {{name}}",
-          artwork: "{{name}} artwork",
-          back: "All skills",
-          covers: "What it covers",
-          source: "Source",
-          includes: "Includes",
-          inspectAccessibility: "Show the SKILL.md for {{name}}",
-          fileHint: "Open the file to read what the skill installs",
-          fileContents: "SKILL.md for {{name}}",
-          hideContents: "Hide SKILL.md",
-          installTitle: "Install this skill",
-          installHint:
-            "Choose a project on {{computer}}. Nothing is written until you review the file and approve the install.",
-          project: "Project",
-          chooseProject: "Choose a project",
-          noProjects: "No active projects on this computer",
-          reviewFiles: "Review files",
-          reviewHint: "Review where the file will go before approving.",
-          destination: "Destination",
-          fileNew: "New file",
-          fileIdentical: "Already identical — skipped",
-          fileConflict: "Conflict — the existing file is preserved",
-          conflictHint:
-            "A skill with this name already exists in this project. Choose another project, or edit the existing skill in Skills below.",
-          approveLabel: "I reviewed this skill's content and source.",
-          installSkill: "Install skill",
-          changeProject: "Change project",
-          installedOn: "Installed on {{computer}}",
-          installedHint:
-            "This skill is already in the catalog. Open Skills below to edit or remove it.",
-          installComplete: "Installed {{name}} in {{project}}. Start a new agent to use it.",
-          installReadyHint:
-            "New sessions load it from this project: Claude Code reads .claude/skills, and other agents read .agents/skills.",
-          installPartial: "Some files were not written. Review the destination and try again.",
-          unavailable:
-            "Connect to a computer that can install skills, or update {{computer}}, then try again.",
-          curated: "Amble curated",
-        },
       },
       daemon: {
         repair: {
@@ -1040,8 +998,6 @@ export const enDelta = {
         otherConnections: "Other CLI connections",
         otherConnectionsHint:
           "Open Amble terminals and previously supported AI sessions remain available here.",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "All terminal profiles",
         browseTools: "Project CLIs",
         offline: "This computer is offline.",

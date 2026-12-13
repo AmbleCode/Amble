@@ -64,22 +64,41 @@ function constantTimeHexEqual(expectedHex: string, presented: string): boolean {
   return timingSafeEqual(Buffer.from(expectedHex, "hex"), Buffer.from(presented, "hex"));
 }
 
+/**
+ * HTTP headers as Node hands them over: a repeated header arrives as an array. Header names
+ * must be lower-case.
+ */
+export type VendorHeaders = Record<string, string | string[] | undefined>;
+/**
+ * A header is usable only when it arrived exactly once. A repeated header is ambiguous, and
+ * treating it as a string would let a duplicated signature header throw instead of answering
+ * 401, so callers get `undefined` and refuse the delivery.
+ */
+function singleHeader(headers: VendorHeaders, name: string): string | undefined {
+  const value = headers[name];
+  return typeof value === "string" ? value : undefined;
+}
+
 export interface VendorVerification {
   deliveryId: string;
   /** Parsed only after the signature (and, for Linear, the timestamp) passed. */
   payload: Record<string, unknown>;
 }
-/** Header names must be lower-case. Throws VendorEventError with no side effects. */
+/** Throws VendorEventError with no side effects. */
 export function verifyVendorDelivery(
   config: Pick<VendorConfig, "provider" | "secret">,
   body: Buffer,
-  headers: Record<string, string | undefined>,
+  headers: VendorHeaders,
   nowMs: number,
 ): VendorVerification {
   if (body.length === 0 || body.length > VENDOR_BODY_LIMIT_BYTES)
     fail(413, "SCHEDULE_WEBHOOK_VENDOR_BODY_INVALID");
-  const presentedRaw = headers[HEADERS[config.provider]];
-  if (!presentedRaw) fail(401, "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_MISSING");
+  const signatureHeader = HEADERS[config.provider];
+  if (headers[signatureHeader] === undefined)
+    fail(401, "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_MISSING");
+  const presentedRaw = singleHeader(headers, signatureHeader);
+  if (presentedRaw === undefined) fail(401, "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_INVALID");
+  // singleHeader guarantees a string; the cast keeps the guard's never-return narrowing explicit.
   let presented = presentedRaw as string;
   if (config.provider === "github") {
     if (!presented.startsWith("sha256=")) fail(401, "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_INVALID");
@@ -106,7 +125,7 @@ export function verifyVendorDelivery(
     if (Math.abs(nowMs - (stamp as number)) > LINEAR_TIMESTAMP_TOLERANCE_MS)
       fail(401, "SCHEDULE_WEBHOOK_VENDOR_TIMESTAMP_STALE");
   }
-  const idHeader = headers[DELIVERY_HEADERS[config.provider]];
+  const idHeader = singleHeader(headers, DELIVERY_HEADERS[config.provider]);
   // A vendor id is only a dedup key; fall back to the authenticated body's digest.
   const deliveryId =
     idHeader && /^[A-Za-z0-9_.:-]{1,100}$/u.test(idHeader)
@@ -125,12 +144,12 @@ const str = (value: unknown): string | undefined =>
 /** Normalized `resource.action` name, e.g. `pull_request.opened`, `issue.created`. */
 export function deriveEventName(
   provider: VendorProvider,
-  headers: Record<string, string | undefined>,
+  headers: VendorHeaders,
   payload: Record<string, unknown>,
 ): string | undefined {
   const normalize = (value: string | undefined) => value?.toLowerCase().replace(/[^a-z_]/gu, "_");
   if (provider === "github") {
-    const event = normalize(headers["x-github-event"]);
+    const event = normalize(singleHeader(headers, "x-github-event"));
     const action = normalize(str(payload.action));
     return event && action ? `${event}.${action}` : event;
   }
@@ -144,7 +163,7 @@ export function deriveEventName(
     };
     return type && action ? `${type}.${past[action] ?? normalize(action)}` : type;
   }
-  const resource = normalize(headers["sentry-hook-resource"]);
+  const resource = normalize(singleHeader(headers, "sentry-hook-resource"));
   const action = normalize(str(payload.action));
   return resource && action ? `${resource}.${action}` : resource;
 }

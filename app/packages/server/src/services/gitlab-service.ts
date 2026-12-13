@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 import { parseGitRemoteLocation } from "@getpaseo/protocol/git-remote";
 import { findExecutable } from "../executable-resolution/executable-resolution.js";
@@ -813,8 +814,9 @@ function assertSafeGlabPositional(value: string): void {
   }
 }
 
+// Some self-managed GitLab instances print merge request URLs without the `/-/` segment.
 function extractMergeRequestUrl(stdout: string): string | null {
-  const match = stdout.match(/https?:\/\/\S+\/-\/merge_requests\/\d+/);
+  const match = stdout.match(/https?:\/\/\S+?\/(?:-\/)?merge_requests\/\d+/);
   return match ? match[0] : null;
 }
 

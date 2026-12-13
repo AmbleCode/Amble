@@ -21,5 +21,6 @@ export {
   type RelayInvitationLink,
 } from "./relay-link";
 export { dispatchInvitationUrl } from "./dispatch";
+export { DesktopInvitationLinkListener } from "./desktop-listener";
 export { classifyScan, shouldReportUnrecognized, type ScanRoute } from "./scan-route";
 export { useInvitationScanRouting } from "./use-scan-routing";

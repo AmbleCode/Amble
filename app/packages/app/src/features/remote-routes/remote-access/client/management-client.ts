@@ -8,9 +8,11 @@ import type { EnrollmentRecord } from "./enrollment-client";
 
 type Request = z.infer<typeof OwnerManagementRequestSchema>;
 type WithoutAuthority<T> = T extends Request
-  ? Omit<T, "type" | "credential" | "accessToken" | "includePairingFacts"> & {
+  ? Omit<T, "type" | "credential" | "accessToken" | "includePairingFacts" | "includeToggles"> & {
       serverId: string;
-    } & (T extends { action: "list" } ? { includePairingFacts?: true } : unknown)
+    } & (T extends { action: "list" }
+        ? { includePairingFacts?: true; includeToggles?: true }
+        : unknown)
   : never;
 export type OwnerHostManagementInput = WithoutAuthority<Request>;
 export type OwnerManagementAuthorization = () => Promise<{

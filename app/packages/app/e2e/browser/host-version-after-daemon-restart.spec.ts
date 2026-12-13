@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -8,6 +9,7 @@ import {
   startRestartableHostDaemon,
   type RestartableHostDaemon,
 } from "../support/helpers/versioned-host-daemon";
+import { openSidebarHelp } from "../support/helpers/quick-access";
 
 const PREVIOUS_VERSION = "0.8.0";
 const UPDATED_VERSION = "0.9.1";
@@ -68,7 +70,7 @@ test("host page shows the restarted daemon's version without reloading", async (
 });
 
 async function readHelpHostVersion(page: Page, serverId: string): Promise<string> {
-  await page.getByTestId("sidebar-help").click();
+  await openSidebarHelp(page);
   const row = page.getByTestId(`sidebar-help-host-version-${serverId}`);
   await expect(row).toBeVisible();
   const text = await row.innerText();

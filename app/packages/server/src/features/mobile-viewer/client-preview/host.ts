@@ -382,6 +382,8 @@ export interface PreviewHostDependencies {
   remote?: {
     authenticate(credential: string, target: PreviewTarget): Promise<string>;
     isActive(principalId: string): boolean;
+    /** The Owner's own paired device, never a Developer or Viewer. Absent means no. */
+    isOwnerDevice?(principalId: string): boolean;
   };
 }
 
@@ -410,6 +412,14 @@ function bypassesRelayCapability(id: string): boolean {
 // verification. RTC capability eligibility above does not confer a time exemption.
 function isUnmeteredPrincipalScope(id: string): boolean {
   return id.startsWith("local:") || id.startsWith("direct:") || id.startsWith("rtc-local:");
+}
+/**
+ * The paired device behind a remote lease on a route the host itself observed to be direct:
+ * OS IPC, the encrypted LAN or overlay listener, or an attested local RTC channel. Relayed,
+ * unattested and app-only principals return null and keep the ordinary lease.
+ */
+function directRemoteDevice(id: string): string | null {
+  return /^(?:local|direct|rtc-local):remote:(.+)$/.exec(id)?.[1] ?? null;
 }
 function transportScopes(id: string): string[] {
   return [id, `local:${id}`, `direct:${id}`, `rtc:${id}`, `rtc-local:${id}`];
@@ -734,6 +744,19 @@ export class PrivatePreviewHost {
   /** Composition must admit this entry only from an actual local IPC socket. */
   attachLocal(socket: PreviewSocket) {
     this.attachTransport(socket, undefined, "local");
+  }
+  /** A revoked or re-scoped device loses its long direct leases and their streams at once. */
+  revokeDirectOwnerSessions(principalId: string) {
+    this.sessions.revokeDirectOwners((id) => directRemoteDevice(id) === principalId);
+  }
+  /** The app behind this target started, stopped or was replaced. */
+  runtimeChanged(target: PreviewTarget) {
+    this.sessions.revalidateDirectOwners(target);
+  }
+  private directOwnerCheck(principalId: string): (() => boolean) | undefined {
+    const device = directRemoteDevice(principalId);
+    if (device === null) return undefined;
+    return () => this.dependencies.remote?.isOwnerDevice?.(device) === true;
   }
   /** Listener shutdown/network withdrawal retires direct grants' live leases only. */
   revokeDirectSessions() {
@@ -2007,10 +2030,12 @@ export class PrivatePreviewHost {
         throw new Error("PREVIEW_ACCESS_DENIED");
     }
     const inactivityRoute = previewInactivityRoute(device);
+    const directOwner = this.directOwnerCheck(device.id);
     const lease = this.sessions.issue({
       principalId: device.id,
       target: device.target,
       inactivityRoute,
+      ...(directOwner ? { directOwner } : {}),
     });
     try {
       await this.reservePreviewTime(device, lease.token);

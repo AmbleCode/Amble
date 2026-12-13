@@ -32,14 +32,14 @@ vi.mock("expo-router", () => {
 
 const FRAME = { width: 200, height: 400 };
 
-function frame(): Uint8Array {
+function frame(size = FRAME): Uint8Array {
   const bytes = new Uint8Array(33);
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
   const view = new DataView(bytes.buffer);
   view.setUint32(8, 13);
   bytes.set([73, 72, 68, 82], 12);
-  view.setUint32(16, 2);
-  view.setUint32(20, 2);
+  view.setUint32(16, size.width);
+  view.setUint32(20, size.height);
   return bytes;
 }
 
@@ -210,7 +210,12 @@ test.each(["initial landscape", "rotated landscape"])(
   "%s uses the displayed native pixel grid",
   async (mode) => {
     const channel = channelFixture();
-    if (mode === "initial landscape") channel.viewport = { width: 400, height: 200 };
+    const landscape = { width: 400, height: 200 };
+    if (mode === "initial landscape") channel.viewport = landscape;
+    channel.capture.mockImplementation(async () => frame(channel.viewport));
+    channel.input.mockImplementation(async (input) => {
+      if (input.kind === "orientation") channel.viewport = landscape;
+    });
     current = channel;
     const { dispose } = await mount(channel);
     try {
@@ -331,10 +336,10 @@ test("real typing sends text, and named keys are refused by name", async () => {
     expect(channel.input).toHaveBeenNthCalledWith(2, { kind: "text", text: "i" });
 
     await act(async () => {
-      viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Enter" }));
+      viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
     });
     await expect.element(page.getByTestId("simulator-input-notice")).toBeVisible();
-    await expect.element(page.getByTestId("simulator-input-notice")).toHaveTextContent(/Enter/);
+    await expect.element(page.getByTestId("simulator-input-notice")).toHaveTextContent(/Escape/);
     expect(channelInputCount()).toBe(2);
   } finally {
     await dispose();
@@ -564,4 +569,47 @@ test("a rejected input releases the frame's DOM listeners on unmount", async () 
   });
   await new Promise((resolve) => setTimeout(resolve, 200));
   expect(channel.input.mock.calls).toHaveLength(before);
+});
+
+test("a drag survives a re-render while the button is down", async () => {
+  const channel = channelFixture();
+  current = channel;
+  const { viewport, dispose } = await mount(channel);
+  try {
+    const mouse = { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0 };
+    await act(async () => {
+      viewport.dispatchEvent(
+        new PointerEvent("pointerdown", { ...mouse, ...pointAt(viewport, 250, 150) }),
+      );
+    });
+    // A refused key sets a notice, which re-renders the view as a new frame would.
+    viewport.focus();
+    await act(async () => {
+      viewport.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" }));
+    });
+    await expect.element(page.getByTestId("simulator-input-notice")).toBeVisible();
+    await act(async () => {
+      viewport.dispatchEvent(
+        new PointerEvent("pointerup", { ...mouse, ...pointAt(viewport, 250, 350) }),
+      );
+    });
+    await expect.poll(() => channelInputCount()).toBe(1);
+    expect(channel.input).toHaveBeenCalledWith(expect.objectContaining({ kind: "swipe" }));
+  } finally {
+    await dispose();
+  }
+});
+
+test("a screen of another shape is shown and tapped as it really is", async () => {
+  const channel = channelFixture();
+  // The viewer expects 200x400; the screen is actually 400x200, as an unfolded device can be.
+  channel.capture = vi.fn(async () => frame({ width: 400, height: 200 }));
+  current = channel;
+  const { dispose } = await mount(channel);
+  try {
+    await expect.poll(() => channel.capture.mock.calls.length).toBeGreaterThan(1);
+    expect(channel.capture).toHaveBeenLastCalledWith({ width: 400, height: 200 });
+  } finally {
+    await dispose();
+  }
 });

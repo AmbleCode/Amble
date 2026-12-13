@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page, WebSocketRoute } from "@playwright/test";
 import { daemonWsRoutePattern, wsRoutePatternForPort } from "./daemon-port";
 
@@ -14,6 +15,7 @@ export interface DirectoryRequestStartCounts {
 
 interface ClientRequest {
   type?: unknown;
+  subscriptionId?: unknown;
   direction?: unknown;
   subscribe?: unknown;
   page?: { cursor?: unknown };

@@ -4,6 +4,7 @@ import { StyleSheet } from "react-native-unistyles";
 import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
 import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
 import { Button } from "@/components/ui/button";
+import { settingsStyles } from "@/styles/settings";
 import { useHostFeature } from "@/runtime/host-features";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
@@ -17,6 +18,17 @@ export interface ModelRecommendationSectionProps {
   client: ModelRecommendationClient;
   /** Opens the existing provider setup when no local model fits. Optional. */
   onOpenProviders?: () => void;
+  /** Reports what this section is showing, so a host sheet can decide what is primary. */
+  onKindChange?: (kind: RecommendationKind) => void;
+  /** One-line presentation for a sheet that already explains the situation. */
+  compact?: boolean;
+}
+
+export type RecommendationKind = "local" | "remote" | "error" | "none";
+
+/** A sheet that presents this as its primary path frames it like its other paths. */
+function sectionStyle(compact: boolean) {
+  return compact ? [settingsStyles.card, styles.frame] : styles.section;
 }
 
 function formatGigabytes(bytes: number): string {
@@ -36,6 +48,8 @@ export function ModelRecommendationSection({
   serverId,
   client,
   onOpenProviders,
+  onKindChange,
+  compact = false,
 }: ModelRecommendationSectionProps) {
   const supported = useHostFeature(serverId, "localModelRecommendation");
   const recommendLocalModel = client.recommendLocalModel;
@@ -71,10 +85,26 @@ export function ModelRecommendationSection({
     return () => clearTimeout(timer);
   }, [model, supported, expiresAt, generatedAt, state.phase]);
 
-  if (!supported || !recommendLocalModel) return null;
-  if (state.phase === "idle" || state.phase === "loading") return null;
-  if (state.phase === "error" || !state.result) {
-    return <RecommendationError diagnostic={state.diagnostic} onCheckAgain={checkAgain} />;
+  let kind: RecommendationKind = "none";
+  if (supported && recommendLocalModel && state.phase !== "idle" && state.phase !== "loading") {
+    if (state.phase === "error" || !state.result) kind = "error";
+    else if (state.result.fallback === "remote" || state.result.recommendations.length === 0)
+      kind = "remote";
+    else kind = "local";
+  }
+  useEffect(() => {
+    onKindChange?.(kind);
+  }, [kind, onKindChange]);
+
+  if (kind === "none") return null;
+  if (kind === "error" || !state.result) {
+    return (
+      <RecommendationError
+        diagnostic={state.diagnostic}
+        onCheckAgain={checkAgain}
+        compact={compact}
+      />
+    );
   }
   if (state.result.fallback === "remote" || state.result.recommendations.length === 0) {
     return (
@@ -82,21 +112,28 @@ export function ModelRecommendationSection({
         result={state.result}
         onOpenProviders={onOpenProviders}
         onCheckAgain={checkAgain}
+        compact={compact}
       />
     );
   }
-  return <LocalRecommendation result={state.result} />;
+  return <LocalRecommendation result={state.result} compact={compact} />;
 }
 
 function RecommendationError({
   diagnostic,
   onCheckAgain,
+  compact,
 }: {
   diagnostic?: LocalModelDiagnostic;
   onCheckAgain: () => void;
+  compact: boolean;
 }) {
   return (
-    <View style={styles.section} testID="model-recommendation-section" accessibilityRole="alert">
+    <View
+      style={sectionStyle(compact)}
+      testID="model-recommendation-section"
+      accessibilityRole="alert"
+    >
       <Text style={styles.body}>
         {diagnostic?.message ?? "We couldn't check this computer's hardware."}
       </Text>
@@ -116,14 +153,16 @@ function RemoteFallback({
   result,
   onOpenProviders,
   onCheckAgain,
+  compact,
 }: {
   result: LocalModelRecommendationResult;
   onOpenProviders?: () => void;
   onCheckAgain: () => void;
+  compact: boolean;
 }) {
   const { budget, remoteSuggestion } = result;
   return (
-    <View style={styles.section} testID="model-recommendation-section">
+    <View style={sectionStyle(compact)} testID="model-recommendation-section">
       <Text style={styles.heading}>A local model may be too slow on this computer</Text>
       <Text style={styles.body}>
         Only {formatGigabytes(budget.budgetBytes)} is available for running a model here.
@@ -154,20 +193,33 @@ function RemoteFallback({
   );
 }
 
-function LocalRecommendation({ result }: { result: LocalModelRecommendationResult }) {
+function LocalRecommendation({
+  result,
+  compact,
+}: {
+  result: LocalModelRecommendationResult;
+  compact: boolean;
+}) {
   const { budget, recommendations } = result;
   const top = recommendations[0];
   if (!top) return null;
   const alternatives = recommendations.slice(1, 4);
   const referenceUrl = top.model.referenceUrl;
   return (
-    <View style={styles.section} testID="model-recommendation-section">
+    <View style={sectionStyle(compact)} testID="model-recommendation-section">
       <Text style={styles.heading}>Recommended for this computer</Text>
       <Text style={styles.name}>{modelLabel(top)}</Text>
-      <Text style={styles.body}>
-        Needs about {formatGigabytes(top.model.estimatedWorkingSetBytes)} and fits your{" "}
-        {formatGigabytes(budget.budgetBytes)} model memory budget.
-      </Text>
+      {compact ? (
+        <Text style={styles.muted}>
+          About {formatGigabytes(top.model.estimatedWorkingSetBytes)} · fits your{" "}
+          {formatGigabytes(budget.budgetBytes)} memory budget (estimate)
+        </Text>
+      ) : (
+        <Text style={styles.body}>
+          Needs about {formatGigabytes(top.model.estimatedWorkingSetBytes)} and fits your{" "}
+          {formatGigabytes(budget.budgetBytes)} model memory budget.
+        </Text>
+      )}
       {top.installedModelId ? (
         <Text style={styles.muted}>Already installed as {top.installedModelId}.</Text>
       ) : null}
@@ -176,10 +228,12 @@ function LocalRecommendation({ result }: { result: LocalModelRecommendationResul
           Also fits: {alternatives.map((fit) => modelLabel(fit)).join(", ")}
         </Text>
       ) : null}
-      <Text style={styles.muted}>
-        Sizes are estimates until Amble benchmarks this computer. Get the model in your local model
-        app, then scan again.
-      </Text>
+      {compact ? null : (
+        <Text style={styles.muted}>
+          Sizes are estimates until Amble benchmarks this computer. Get the model in your local
+          model app, then scan again.
+        </Text>
+      )}
       {referenceUrl ? <ViewModelButton referenceUrl={referenceUrl} /> : null}
     </View>
   );
@@ -198,6 +252,7 @@ function ViewModelButton({ referenceUrl }: { referenceUrl: string }) {
 
 const styles = StyleSheet.create((theme) => ({
   section: { gap: theme.spacing[3] },
+  frame: { gap: theme.spacing[2], padding: theme.spacing[4] },
   heading: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,

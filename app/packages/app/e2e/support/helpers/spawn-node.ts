@@ -2,6 +2,9 @@
 import { execFile, spawn, type ChildProcess, type SpawnOptions } from "node:child_process";
 import { once } from "node:events";
 import net from "node:net";
+import path from "node:path";
+
+const SERVER_DIR = path.resolve(__dirname, "../../../../server");
 
 /**
  * Runs a repo-local TypeScript entrypoint through Node's own tsx loader instead
@@ -14,12 +17,19 @@ import net from "node:net";
  * containing spaces splits, and the kill signal lands on `cmd.exe` while the
  * real child keeps the port. Spawning `process.execPath` has none of those
  * properties and is byte-identical on POSIX, so there is no platform branch.
+ *
+ * tsx reads the tsconfig of the working directory. The app's allows JavaScript, which makes tsx
+ * prefer a dependency's shipped `index.ts` over its `index.js`, so these server processes start
+ * from the server package unless the caller says otherwise.
  */
 export function spawnTsx(entrypoint: string, args: string[], options: SpawnOptions): ChildProcess {
   if (entrypoint.startsWith("-")) {
     throw new Error(`TypeScript entrypoint must be a path, received ${entrypoint}`);
   }
-  return spawn(process.execPath, ["--import", "tsx", "--", entrypoint, ...args], options);
+  return spawn(process.execPath, ["--import", "tsx", "--", entrypoint, ...args], {
+    cwd: SERVER_DIR,
+    ...options,
+  });
 }
 
 /**

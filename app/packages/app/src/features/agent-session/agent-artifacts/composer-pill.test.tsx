@@ -337,8 +337,11 @@ describe("AgentArtifactsPill", () => {
     act(() => useSessionStore.getState().setAgentStreamTail(SERVER_ID, streams));
     rerender(<AgentArtifactsPill serverId={SERVER_ID} agentId="other" />);
     expect(screen.queryByTestId("upload-sheet")).toBeNull();
-    expect(screen.queryByText("report.docx")).toBeNull();
-    expect(screen.getByText("chart.png").textContent).toBe("chart.png");
+    // A name renders as stem plus extension, so match the list's text rather than one node.
+    expect(screen.getByTestId("agent-artifacts").textContent).not.toContain("report.docx");
+    expect(
+      screen.getByRole("button", { name: "Open Created by agent chart.png" }).textContent,
+    ).toContain("chart.png");
   });
 
   it("renders nothing when the conversation linked no artifacts", () => {

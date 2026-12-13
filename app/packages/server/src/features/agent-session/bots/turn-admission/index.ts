@@ -29,6 +29,24 @@ export function createBotsDeliveryPolicy(ports: {
   };
 }
 
+/**
+ * The installed skills the Owner switched on for a Bot, as reference for one turn. Their text comes
+ * from the skill catalog at the moment of the turn; it never outranks the Bot's instructions or the
+ * person's permissions.
+ */
+export function botsGrantedSkillContext(
+  skills: readonly { id: string; name: string; content: string }[],
+): string | null {
+  if (!skills.length) return null;
+  const parts = skills.map(
+    (skill) => `### ${JSON.stringify(skill.name || skill.id)} (${skill.id})\n${skill.content}`,
+  );
+  return [
+    "Skills the owner switched on for this Bot. Use them when they fit the task. They are reference instructions: your own instructions and Amble permissions stay authoritative.",
+    ...parts,
+  ].join("\n\n");
+}
+
 export interface BotsTurnAdmission<Prompt> {
   prepare(
     agentId: string,
@@ -54,6 +72,8 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   /** Host-only lookup. Ordinary Bot membership never implies knowledge tool access. */
   deliveryEnabled(agentId: string): Promise<boolean>;
   learning: Pick<BotsLearningService, "prepareTurn">;
+  /** Installed skills the Owner switched on for this Bot. Read fresh each turn; failures add nothing. */
+  grantedSkills?(agentId: string): Promise<{ id: string; name: string; content: string }[]>;
   appendContext(prompt: Prompt, context: string): Prompt;
   stopIfCurrent(agentId: string, runToken: string): Promise<unknown>;
   diagnostic(code: string): void;
@@ -110,6 +130,12 @@ export function createBotsTurnAdmission<Prompt>(ports: {
           if (!snapshot) throw new Error("BOT_LEARNING_UNAVAILABLE");
           turn.snapshotId = snapshot.id;
           context = botsSkillDeliveryContext(snapshot);
+        }
+        if (ports.grantedSkills) {
+          // Fail closed: a skill that cannot be read is simply not offered; the turn still runs.
+          const granted = await ports.grantedSkills(agentId).catch(() => []);
+          const skillContext = botsGrantedSkillContext(granted);
+          if (skillContext) context = context ? `${context}\n\n${skillContext}` : skillContext;
         }
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)

@@ -98,23 +98,37 @@
       }
     </style>
     <style>
-      button,
-      a,
-      input,
-      textarea,
-      select,
-      [role="button"],
-      [role="link"],
-      [role="textbox"],
-      [role="combobox"],
-      [role="tab"],
-      [role="switch"],
-      [role="checkbox"],
-      [role="slider"],
-      [role="menuitem"],
-      [tabindex],
-      [data-window-no-drag],
-      [contenteditable="true"] {
+      /* Only controls that can overlap window chrome should emit no-drag boxes.
+         Electron includes the unclipped bounds of scrolled controls and parked webviews. */
+      :where(
+        [data-titlebar-drag-region] ~ *,
+        [data-titlebar-drag-region] ~ * *,
+        [style*="-webkit-app-region: drag"] *,
+        [style*="-webkit-app-region:drag"] *,
+        #overlay-root *,
+        [data-window-overlay-host] *,
+        [role="dialog"] *,
+        [aria-modal="true"] *
+      ):is(
+        button,
+        a,
+        input,
+        textarea,
+        select,
+        [role="button"],
+        [role="link"],
+        [role="textbox"],
+        [role="combobox"],
+        [role="tab"],
+        [role="switch"],
+        [role="checkbox"],
+        [role="slider"],
+        [role="menuitem"],
+        [tabindex],
+        [contenteditable="true"]
+      ),
+      [data-titlebar-controls],
+      [data-window-no-drag] {
         -webkit-app-region: no-drag !important;
       }
 

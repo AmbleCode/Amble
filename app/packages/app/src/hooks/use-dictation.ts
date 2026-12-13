@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSessionStore } from "@/stores/session-store";
-import { managedVoiceUsage, managedVoiceAllowed } from "@/features/voice/managed-voice";
+import {
+  managedVoiceUsage,
+  managedVoiceAllowed,
+  managedVoiceMessage,
+} from "@/features/voice/managed-voice";
 import {
   THIRD_PARTY_AI_DISABLED_MESSAGE,
   isThirdPartyAiAllowed,
@@ -22,6 +26,15 @@ import {
   type UseDictationOptions,
   type UseDictationResult,
 } from "./use-dictation.shared";
+
+/**
+ * Why a press on a connected computer cannot record. Null while a dropped connection or a stopping
+ * capture is the cause, because those clear themselves.
+ */
+function voiceAccessRefusal({ client, serverId }: UseDictationOptions): string | null {
+  const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
+  return client?.isConnected && !managedVoiceAllowed(info) ? managedVoiceMessage(info) : null;
+}
 
 export function useDictation(options: UseDictationOptions): UseDictationResult {
   const { t } = useTranslation();
@@ -350,18 +363,18 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
     if (isRecordingRef.current || isProcessingRef.current) {
       return;
     }
-    const startAllowed = captureAllowed();
-    if (!startAllowed) {
-      return;
-    }
-    // Guideline 5.1.2(i): explicit permission before audio reaches Groq. Report it
-    // so a start that bypassed the composer UI still explains itself instead of
-    // failing as a silent no-op.
+    // Guideline 5.1.2(i): explicit permission before audio reaches Groq. The composer's
+    // microphone stays enabled without it, so the press has to say what to turn on.
     if (!isThirdPartyAiAllowed("managed-voice")) {
       reportError(
         new Error(THIRD_PARTY_AI_DISABLED_MESSAGE),
         "Dictation blocked by third-party AI consent",
       );
+      return;
+    }
+    if (!captureAllowed()) {
+      const refusal = voiceAccessRefusal(optionsRef.current);
+      if (refusal) reportError(new Error(refusal), "Dictation blocked by voice access");
       return;
     }
 
@@ -616,7 +629,14 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
       // this host's new status before replaying, including after a long outage.
       if (!client?.isConnected) return;
       if (reconnectPendingRef.current) {
-        if (info === disconnectedInfo) return;
+        // Only held audio waits for a new status. An unchanged status is never stored again,
+        // so waiting while idle would leave the microphone dead until the computer's next change.
+        const holdsAudio =
+          isRecordingRef.current ||
+          isProcessingRef.current ||
+          actionGateRef.current.starting ||
+          sender?.hasSegments();
+        if (holdsAudio && info === disconnectedInfo) return;
         reconnectPendingRef.current = false;
         wakeDelivery();
       }

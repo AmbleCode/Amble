@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { AgentOwner } from "../agent-owner.js";
 import type { AgentStorage, StoredAgentRecord } from "../agent-storage.js";
 interface Dependencies {
   storage: AgentStorage;
   settings(): { enabled: boolean; prompt: string };
   eligible(record: StoredAgentRecord): Promise<boolean>;
+  /** Whether a stored owner is still an Owner of this computer. Daemon owners never are. */
+  ownerEligible?(owner: AgentOwner): boolean;
   /**
    * COMPAT(amble): records whose unfinished turn Amble's AgentRestartRecovery resumes
    * (it needs the persisted `running` status and its intent). This resume never touches them.
@@ -16,7 +19,10 @@ export function createRestartRecovery(deps: Dependencies) {
   // Candidates are chosen at startup; each settles once its resume was sent or abandoned.
   const resuming = new Map<string, { promise: Promise<void>; resolve(): void }>();
   const eligible = async (record: StoredAgentRecord) =>
-    !record.archivedAt && !record.internal && !record.owner && (await deps.eligible(record));
+    !record.archivedAt &&
+    !record.internal &&
+    (!record.owner || deps.ownerEligible?.(record.owner) === true) &&
+    (await deps.eligible(record));
   async function resume(agentId: string) {
     const record = await deps.storage.get(agentId);
     if (!record?.resumeOnStartup) return;

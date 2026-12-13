@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest";
-import { StreamHostCapabilitiesSchema } from "./remote-desktop.js";
+import {
+  encodeInputProtectedNotice,
+  parseInputProtectedNotice,
+  StreamHostCapabilitiesSchema,
+} from "./remote-desktop.js";
 import { StreamEngineDaemonMessageSchema, StreamEngineOpenRequestSchema } from "./stream-engine.js";
 import { StreamDesktopOpenRequestSchema, StreamDesktopSessionSchema } from "./whole-desktop.js";
 
@@ -47,5 +51,25 @@ describe("direct desktop input wire contract", () => {
       grant: "control",
     };
     expect(StreamEngineOpenRequestSchema.parse(open)).toEqual(open);
+  });
+});
+
+describe("protected window notice", () => {
+  test("round trips both states", () => {
+    expect(parseInputProtectedNotice(encodeInputProtectedNotice(true))).toBe(true);
+    expect(parseInputProtectedNotice(encodeInputProtectedNotice(false))).toBe(false);
+  });
+
+  test("ignores anything else a channel could carry", () => {
+    for (const bad of [
+      "not json",
+      "null",
+      JSON.stringify({ type: "input-protected" }),
+      JSON.stringify({ type: "input-protected", protected: "yes" }),
+      JSON.stringify({ type: "other", protected: true }),
+      "x".repeat(10_000),
+      5,
+    ])
+      expect(parseInputProtectedNotice(bad)).toBeNull();
   });
 });

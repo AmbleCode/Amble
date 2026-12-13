@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { BUILTIN_PROVIDER_IDS } from "@getpaseo/protocol/provider-manifest";
 import { describe, expect, test } from "vitest";
 
@@ -371,6 +372,26 @@ describe("ProviderSnapshotManager background refresh", () => {
         status: "error",
         error: "network unreachable",
       });
+    } finally {
+      harness.manager.destroy();
+    }
+  });
+
+  test("a timer does not probe a directory's own catalogue; the next read does", async () => {
+    const harness = createHarness({ enabled: ["opencode"] });
+    const cwd = process.cwd();
+    try {
+      await harness.manager.listProviders({ cwd, providers: ["opencode"], wait: true });
+      harness.probes.length = 0;
+
+      await harness.timers.advanceMinutes(30);
+      // The directory check ahead of the workspace reads is real file system work.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(harness.probes).toHaveLength(1);
+
+      await harness.manager.listProviders({ cwd, providers: ["opencode"], wait: true });
+      await settle();
+      expect(harness.probes).toHaveLength(2);
     } finally {
       harness.manager.destroy();
     }

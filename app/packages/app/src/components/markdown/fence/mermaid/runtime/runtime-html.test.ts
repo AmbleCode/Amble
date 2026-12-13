@@ -1,15 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFileSync } from "node:fs";
+import { findPackageJSON } from "node:module";
 import { describe, expect, it } from "vitest";
 import { mermaidRuntimeHtml } from "./html.gen";
 
 function installedVersion(packageName: string): string {
-  return JSON.parse(
-    readFileSync(
-      new URL(`../../../../../../node_modules/${packageName}/package.json`, import.meta.url),
-      "utf8",
-    ),
-  ).version as string;
+  const manifest = findPackageJSON(packageName, import.meta.url);
+  if (!manifest) throw new Error("Cannot locate the installed package manifest for " + packageName);
+  return JSON.parse(readFileSync(manifest, "utf8")).version as string;
 }
 
 describe("Mermaid runtime document", () => {

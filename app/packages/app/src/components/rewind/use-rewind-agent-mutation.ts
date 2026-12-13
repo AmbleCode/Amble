@@ -32,7 +32,9 @@ export function useRewindAgentMutation(input: UseRewindAgentMutationInput): {
     mode: "files" | "both",
   ) => Promise<import("@getpaseo/protocol/messages").AgentRewindPreview>;
 } {
-  const targetKey = JSON.stringify([input.serverId, input.agentId, input.messageId]);
+  // The conversation, not the prompt: a rewind removes its own target, and the Command Center
+  // then follows an earlier prompt before the host has replied.
+  const targetKey = JSON.stringify([input.serverId, input.agentId]);
   const currentTarget = useRef(targetKey);
   currentTarget.current = targetKey;
   const toast = useToast();

@@ -1,13 +1,6 @@
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-  type ViewStyle,
-  type TextStyle,
-} from "react-native";
+import { Image, ScrollView, Text, View, type ViewStyle, type TextStyle } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { SvgXml } from "react-native-svg";
 import { useTranslation } from "react-i18next";

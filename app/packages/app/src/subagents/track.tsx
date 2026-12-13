@@ -12,7 +12,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { ToolbarButton, paneContentToolbarIconSize } from "@/components/ui/pane-content-toolbar";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { isNative } from "@/constants/platform";
+import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   WorkspaceTabIcon,
   type WorkspaceTabPresentation,
@@ -114,6 +114,7 @@ export function SubagentsTrack({
       segments={pill.segments}
       accessibilityLabel={pill.accessibilityLabel}
       panelTitle={t("subagents.title")}
+      compactWhenFull
     >
       {showArchiveFinished && onArchiveFinished ? (
         <ComposerTrackActions divided={rows.length > 0}>
@@ -223,6 +224,7 @@ function SubagentsTrackRow({
 }: SubagentsTrackRowProps): ReactElement {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
+  const revealsWithoutHover = useRevealsWithoutHover();
   const rowServerId = row.kind === "paseo" ? row.address.serverId : serverId;
   const rowHost = useHosts().find((host) => host.serverId === rowServerId);
   // As in Amble 0.1.11: only a child on another computer names it, with the computer's own display
@@ -253,7 +255,7 @@ function SubagentsTrackRow({
     if (row.kind === "paseo") onDetachSubagent?.(row.address);
   }, [onDetachSubagent, row]);
   const handleClosePress = useCallback(() => onCloseSubagent?.(row), [onCloseSubagent, row]);
-  const actionsAlwaysVisible = isNative || isCompact;
+  const actionsAlwaysVisible = revealsWithoutHover;
 
   const renderRow = useCallback(
     ({ active }: { active: boolean }) => (

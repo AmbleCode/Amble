@@ -7,7 +7,7 @@ import {
   type AccountDeletionRequest,
   type AccountDeletionResult,
 } from "@getpaseo/protocol/account-deletion";
-import type { AccountBridge } from "@/desktop/host";
+import { getDesktopHost, type AccountBridge } from "@/desktop/host";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { settingsStyles } from "@/styles/settings";
@@ -21,9 +21,10 @@ import {
 } from "./deletion-copy";
 
 function emailDeletionSupport() {
-  void Linking.openURL(
-    "mailto:support@lyrestudio.net?subject=Amble%20Studio%20account%20deletion%20request",
-  ).catch(() => {});
+  const url = "mailto:support@lyrestudio.net?subject=Amble%20Studio%20account%20deletion%20request";
+  // The desktop window opens no popups, so its opener hands the link to the mail program.
+  const desktopOpen = getDesktopHost()?.opener?.openUrl;
+  void (desktopOpen ? desktopOpen(url) : Linking.openURL(url)).catch(() => {});
 }
 
 const failureMessages: Record<string, string> = {

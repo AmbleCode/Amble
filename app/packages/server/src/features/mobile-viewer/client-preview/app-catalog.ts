@@ -3,14 +3,14 @@ interface AppCandidate {
   workspaceId: string;
   kind: string;
   title: string;
-  scripts: readonly { type: string; scriptName: string }[];
+  scripts: readonly { type: string; scriptName: string; previewApp?: false }[];
 }
 
-/** Sharing choices are all configured service scripts, within the chosen workspace. */
+/** Sharing choices are the configured service scripts that are apps, within the chosen workspace. */
 export function viewerScriptChoices(candidates: readonly AppCandidate[]) {
   return candidates.flatMap((candidate) =>
     candidate.scripts
-      .filter((script) => script.type === "service")
+      .filter((script) => script.type === "service" && script.previewApp !== false)
       .map((script) => ({
         workspaceId: candidate.workspaceId,
         scriptName: script.scriptName,
@@ -26,7 +26,9 @@ export function selectViewerApps(
 ) {
   const apps = new Map<string, { candidate: AppCandidate; scriptName: string }>();
   for (const candidate of candidates) {
-    const services = candidate.scripts.filter((script) => script.type === "service");
+    const services = candidate.scripts.filter(
+      (script) => script.type === "service" && script.previewApp !== false,
+    );
     const preferred = ["preview", "mobile", "frontend", "web", "dev"]
       .map((name) => services.find((script) => script.scriptName === name))
       .find(Boolean);

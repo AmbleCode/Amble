@@ -13,6 +13,7 @@ import { addProjectFlow, addProjectFlowInput, expectAddProjectTab } from "./add-
 import { connectDaemonClient } from "./daemon-client-loader";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon, type IsolatedHostDaemonOptions } from "./isolated-host-daemon";
+import { openSidebarSettings } from "./quick-access";
 
 /** Points a fresh browser profile at one host, with no first-run record and no app settings. */
 export async function openAppAsNewUser(
@@ -61,7 +62,7 @@ export async function recordFirstLaunch(page: Page): Promise<void> {
       }
       if (
         document.querySelector(
-          '[data-testid="open-project-submit"], [data-testid="sidebar-settings"]',
+          '[data-testid="open-project-submit"], [data-testid="sidebar-account-menu"], [data-testid="library-empty-projects-action"], [data-testid="sidebar-settings"]',
         )
       ) {
         record.appBeforeSetup = true;
@@ -84,7 +85,7 @@ export function loadingScreen(page: Page): Locator {
 
 /** The empty home a host with no projects lands on. */
 export function emptyHome(page: Page): Locator {
-  return page.getByTestId("open-project-submit");
+  return page.getByTestId("library-empty-projects-action");
 }
 
 export function setupModal(page: Page): Locator {
@@ -103,9 +104,9 @@ export async function expectSheetCoversSetupCard(page: Page, sheet: Locator): Pr
 }
 
 export async function expectSetupStep(page: Page, title: string): Promise<void> {
-  await expect(setupModal(page).getByRole("heading", { name: title, exact: true })).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(
+    setupModal(page).getByRole("heading", { name: title, exact: true }).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 export async function pickTheme(page: Page, name: string): Promise<void> {
@@ -134,8 +135,8 @@ export async function addProjectFromSetup(page: Page, projectPath: string): Prom
 }
 
 export async function showSetupAgainFromSettings(page: Page): Promise<void> {
-  await page.locator('[data-testid="sidebar-settings"]:visible').first().click();
-  await page.getByRole("button", { name: "Show setup again", exact: true }).click();
+  await openSidebarSettings(page);
+  await page.getByRole("button", { name: "Show", exact: true }).click();
 }
 
 export async function goToSetupStep(page: Page, label: string): Promise<void> {

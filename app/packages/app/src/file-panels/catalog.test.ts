@@ -75,7 +75,7 @@ describe("built-in file panels", () => {
     expect(candidateIds({ path: "report.pdf.txt", kind: "text" })).toEqual(["builtin:source"]);
   });
 
-  it("opens office, Apple, spreadsheet and e-book documents in their readers", () => {
+  it("opens office, Apple, spreadsheet, e-book and archive files in their readers", () => {
     const documents = [
       ["proposal.docx", "builtin:office"],
       ["legacy-unicode.doc", "builtin:office"],
@@ -96,6 +96,12 @@ describe("built-in file panels", () => {
       ["budget.csv", "builtin:spreadsheet"],
       ["budget.tsv", "builtin:spreadsheet"],
       ["field-guide.epub", "builtin:ebook"],
+      ["deliverables.zip", "builtin:archive"],
+      ["deliverables.7z", "builtin:archive"],
+      ["deliverables.tar", "builtin:archive"],
+      ["deliverables.tar.gz", "builtin:archive"],
+      ["deliverables.tgz", "builtin:archive"],
+      ["deliverables.rar", "builtin:archive"],
     ] as const;
     for (const [path, panel] of documents) {
       for (const kind of ["binary", "text"] as const) {
@@ -124,7 +130,7 @@ describe("built-in file panels", () => {
   });
 
   it("has no Source for files that are not text", () => {
-    expect(candidateIds({ path: "archive.zip", kind: "binary" })).toEqual([]);
+    expect(candidateIds({ path: "firmware.bin", kind: "binary" })).toEqual([]);
   });
 
   it.each(["png", "jpg", "jpeg", "gif", "webp", "svg"])(

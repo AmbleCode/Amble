@@ -55,11 +55,12 @@ export function readJsonFileTolerant(file: string): TolerantRead {
 }
 
 /**
- * Keep a copy of a file we cannot use, next to it. Returns the copy's name, or null when the copy
- * could not be made; callers then leave the original untouched. User data is never deleted.
+ * Keep a copy of a file we cannot use, or are about to replace with a newer version, next to it.
+ * Returns the copy's name, or null when the copy could not be made; callers then leave the
+ * original untouched. User data is never deleted.
  */
-export function copyAside(file: string, now: number): string | null {
-  const target = `${file}.damaged-${now}`;
+export function copyAside(file: string, now: number, reason = "damaged"): string | null {
+  const target = `${file}.${reason}-${now}`;
   try {
     copyFileSync(file, target);
     return path.basename(target);

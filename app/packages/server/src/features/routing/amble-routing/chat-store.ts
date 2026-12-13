@@ -15,6 +15,7 @@ const ChatRecord = z.object({
   /** Added with routing modes. Older records omit it and keep the priority behavior. */
   strategy: AmbleRoutingStrategySchema.optional(),
   at: z.number(),
+  modeCeiling: z.number().int().min(1).max(4).optional(),
 });
 const State = z.object({
   schemaVersion: z.literal(CURRENT_SCHEMA),
@@ -26,6 +27,7 @@ export interface ChatRoutingUpdate {
   entryId: string | null;
   services: Iterable<string>;
   strategy?: ChatRoutingState["strategy"];
+  modeCeiling?: number;
 }
 
 /**
@@ -73,6 +75,7 @@ export class RoutingChatStore {
           currentEntryId: chat.entryId,
           usedServices: new Set(chat.services),
           ...(chat.strategy ? { strategy: chat.strategy } : {}),
+          ...(chat.modeCeiling !== undefined ? { modeCeiling: chat.modeCeiling } : {}),
         }
       : null;
   }
@@ -85,6 +88,7 @@ export class RoutingChatStore {
       services: [...new Set(update.services)].slice(0, 100),
       ...(update.strategy ? { strategy: update.strategy } : {}),
       at: this.now(),
+      ...(update.modeCeiling !== undefined ? { modeCeiling: update.modeCeiling } : {}),
     });
     if (this.chats.size > MAX_CHATS) {
       const oldest = [...this.chats.values()].sort((a, b) => a.at - b.at)[0];

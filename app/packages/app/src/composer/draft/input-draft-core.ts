@@ -21,7 +21,7 @@ export function resolveDraftKey(input: {
 }
 
 export function buildDraftAgentControls(input: {
-  formState: UseAgentFormStateResult;
+  formState: UseAgentFormStateResult & { modeProvider?: string };
   effectiveModelId: string;
   optionControls?: DraftAgentControlsProps["optionControls"];
   options: DraftAgentControlsProps["options"];
@@ -46,6 +46,7 @@ export function buildDraftAgentControls(input: {
   return {
     providerDefinitions: formState.providerDefinitions,
     selectedProvider: formState.selectedProvider,
+    modeProvider: formState.modeProvider,
     autoKeyFailover: formState.autoKeyFailover,
     onAutoKeyFailoverChange: formState.setAutoKeyFailoverFromUser,
     keyOrder: formState.keyOrder,

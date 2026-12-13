@@ -88,6 +88,21 @@ export function BuiltExtensionDetail({
   const manualCount = entry.manualSteps ?? (entry.status === "held" ? 0 : 1);
   const manualSteps = entry.setup.slice(0, manualCount);
   const useSteps = entry.setup.slice(manualCount);
+  const actionSection = (
+    <SettingsSection title={isInstalled ? t("Manage") : t("Get this extension")}>
+      {panel ?? (
+        <ExtensionActionPanel
+          key={entry.id}
+          entry={entry}
+          download={download}
+          downloadStatus={downloadStatus}
+          installed={installed}
+          serverId={serverId}
+          onInstalled={onInstalled}
+        />
+      )}
+    </SettingsSection>
+  );
   return (
     <>
       <SettingsSection title={t("Extensions")} heading={heading}>
@@ -108,19 +123,7 @@ export function BuiltExtensionDetail({
           </View>
         </View>
       </SettingsSection>
-      <SettingsSection title={isInstalled ? t("Manage") : t("Get this extension")}>
-        {panel ?? (
-          <ExtensionActionPanel
-            key={entry.id}
-            entry={entry}
-            download={download}
-            downloadStatus={downloadStatus}
-            installed={installed}
-            serverId={serverId}
-            onInstalled={onInstalled}
-          />
-        )}
-      </SettingsSection>
+      {isInstalled ? actionSection : null}
       <SettingsSection title={t("extensionDemo.title")}>
         <View style={[settingsStyles.card, styles.demoCard]}>
           <ExtensionDemoView
@@ -151,6 +154,7 @@ export function BuiltExtensionDetail({
           )}
         </Text>
       </SettingsSection>
+      {isInstalled ? null : actionSection}
       {operations.length ? (
         <SettingsSection title={t("What agents can do")}>
           <View style={settingsStyles.card}>

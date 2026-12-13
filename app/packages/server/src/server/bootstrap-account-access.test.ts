@@ -64,3 +64,37 @@ test("web-access owner route rejects TCP before parsing JSON", async () => {
     await daemon.close();
   }
 });
+
+test("app-access owner routes are refused on TCP by the daemon itself", async () => {
+  const daemon = await createDaemon();
+  try {
+    const base = `http://127.0.0.1:${daemon.port}/api/client-preview`;
+    for (const route of ["", "/viewer-apps", "/stream-sources", "/lan", "/native-preview-grants"]) {
+      const response = await fetch(`${base}${route}`);
+      expect([route, response.status]).toEqual([route, 403]);
+      expect(await response.json()).toEqual({ code: "PREVIEW_LOCAL_OWNER_REQUIRED" });
+    }
+    for (const route of [
+      "approve",
+      "revoke",
+      "desktop-access",
+      "viewer-apps",
+      "lan",
+      "entitlement",
+      "teams/create",
+      "teams/invitation",
+      "teams/members",
+      "teams/delete",
+      "native-preview-grants",
+    ]) {
+      const response = await fetch(`${base}/${route}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      expect([route, response.status]).toEqual([route, 403]);
+    }
+  } finally {
+    await daemon.close();
+  }
+});

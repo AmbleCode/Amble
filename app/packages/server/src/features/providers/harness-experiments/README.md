@@ -37,7 +37,7 @@ aborts bindings and drains owned persistence.
 ### Separate Harness² experiment
 
 Capable clients select Off, Adaptive source workflow or Harness² optimization in
-Settings > Add-ons > Experiments. Selection v2 is explicitly negotiated; legacy
+Settings > Extend > Experiments. Selection v2 is explicitly negotiated; legacy
 requests keep strict v1 responses. Consent remains scoped to the admitting principal,
 with one enabled harness and one active experiment lease per project across clients
 and workspaces. Overlapping foreground turns use the ordinary baseline workflow.
@@ -50,7 +50,7 @@ fields. Both proposals share the original baseline, with at most two tool-free m
 calls and four deterministic probes. All earlier runtime bounds still apply. No
 upstream benchmarks, third-party runners, executable generation or sandbox changes
 are imported. The original adaptive algorithm remains a separate choice. See the
-[intake and verification record](../../../../../../docs/implementation/harness2-experiment-20261020.md).
+intake and verification record.
 
 Only Plan permission mode can adapt. Successful, authorized current-turn reads
 populate at most eight sources, each capped at 8 KiB. The index never opens files.
@@ -81,7 +81,7 @@ Tests cover algorithm bounds, injection, baseline behavior, cancellation, accoun
 consent persistence/races, Manager and Session admission, raw RPC denial, native
 runtime exclusion, and actual Session-to-managed-loop-to-store integration using
 injected deterministic completions. They make no live-provider quality claim.
-See the [implementation record](../../../../../../docs/implementation/experimental-harness-adaptation-20261016.md).
+See the implementation record.
 
 ## Measured workflow comparison
 
@@ -149,7 +149,7 @@ reinforcement training or establish the paper's generalization/performance claim
 The first GPT-6.1-Sol/xhigh pilot stopped at the retained 30-minute cap after 107
 call admissions. Development baseline and fixed conditions each scored 4/12 on
 joint answer/citation correctness; no proposer or held-out evaluation ran.
-See [pilot results and remaining validation](../../../../../../docs/validation/harness-evaluation-20261016/results.md).
+See pilot results and remaining validation.
 
 The successor methodology study corrects causal citation requirements and permits
 unions of exact same-file quote ranges without missing lines. It retains all
@@ -164,7 +164,7 @@ baseline. Only 13 of 60 held-out questions received all four conditions; their
 joint scores were baseline 13/13, fixed 12/13, baseline-profile rerun 12/13 and
 local selector 13/13. Coverage reached only three question types. This is incomplete
 validation with no demonstrated adaptive quality gain. See the
-[received results](../../../../../../docs/validation/harness-evaluation-2h-20261016/results.md).
+received results.
 
 At the two-hour study checkpoint, admission budgets were recorded in memory before
 dispatch. That launcher journal wrote settlement and late updates only; it did not
@@ -208,6 +208,6 @@ rechecks them before configured completions; the runner adds its composite
 configuration/state fingerprint. The supplied feasibility corpus cannot pass the
 confirmatory gate. `planStudyConfirmation` supplies a conservative fixed-sample
 bound and resource-readiness reasons, not evidence of a measured improvement or a
-minimum necessary sample size. The [staged protocol](../../../../../../docs/validation/harness-validation-design-20261016/protocol.md)
+minimum necessary sample size. The staged protocol
 records the primary contrast, proposed targets, caps and acceptance limits.
 This still does not train a proposer or modify the Settings opt-in.

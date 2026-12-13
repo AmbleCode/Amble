@@ -356,3 +356,46 @@ describe("cloud account transport", () => {
     ).rejects.toMatchObject({ code: "ACCOUNT_AUTH_REQUIRED" });
   });
 });
+
+describe("cloud usage meter read", () => {
+  const meter = {
+    periodStart: "2026-11-07T00:00:00Z",
+    periodEnd: "2026-12-08T00:00:00Z",
+    runningSeconds: 45_000,
+    includesConservativeIntervals: false,
+    retainedDisks: 1,
+    retainedStorageGiB: 10,
+    allowance: { runningSecondsPerMonth: 360_000, storageGiB: 10, maxDisks: 1 },
+    // A newer control service may report more; the client drops it instead of refusing.
+    somethingNew: true,
+  };
+  const exchangeReplying = (status: number, body: unknown) => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+    const exchange = createCloudWorkspacesTransport({
+      endpoint: "https://control.example",
+      fetch: fetch as unknown as typeof globalThis.fetch,
+    });
+    return { fetch, exchange };
+  };
+
+  it("reads the account meter with one GET and keeps only known fields", async () => {
+    const { fetch, exchange } = exchangeReplying(200, meter);
+    const result = await exchange({ action: "meter" }, { accessToken: "token" });
+    const [url, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.href).toBe("https://control.example/v1/cloud-workspaces/meter");
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    expect(result).toEqual({
+      ...meter,
+      somethingNew: undefined,
+      allowance: { runningSecondsPerMonth: 360_000, storageGiB: 10 },
+    });
+  });
+
+  it("refuses a malformed meter rather than reading it as zero", async () => {
+    const { exchange } = exchangeReplying(200, { ...meter, runningSeconds: null });
+    await expect(exchange({ action: "meter" }, { accessToken: "token" })).rejects.toMatchObject({
+      code: "CLOUD_CONTROL_RESPONSE_INVALID",
+    });
+  });
+});

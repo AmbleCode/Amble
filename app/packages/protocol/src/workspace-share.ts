@@ -15,6 +15,15 @@ import type { GuestItem } from "./workspace-share-guest.js";
 export const WORKSPACE_SHARE_MAX_PROMPT_CHARS = 20_000;
 /** A link ends this long after it was made, or after the Owner last renewed it. */
 export const WORKSPACE_SHARE_LINK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+/** The lifetimes a link can be given; anything else is rounded to the nearest of these. */
+export const WORKSPACE_SHARE_DURATIONS_MS = [
+  60 * 60 * 1000,
+  24 * 60 * 60 * 1000,
+  WORKSPACE_SHARE_LINK_TTL_MS,
+] as const;
+/** What a guest on a link may do. Older computers know only "send". */
+export const WorkspaceShareModeSchema = z.enum(["view", "send"]);
+export type WorkspaceShareMode = z.infer<typeof WorkspaceShareModeSchema>;
 /** How long before the end both sides are warned. */
 export const WORKSPACE_SHARE_WARNING_MS = 24 * 60 * 60 * 1000;
 /** People connected to one link at once. */
@@ -49,6 +58,8 @@ export interface WorkspaceShareSummary {
   participants: string[];
   endedReason: string | null;
   endedAt: number | null;
+  /** COMPAT(workspaceShareViewOnly): absent from older computers, whose links always allow sending. */
+  mode?: WorkspaceShareMode;
 }
 
 // Typed by name, here and in the response messages below: the session message list is at the size
@@ -68,6 +79,7 @@ export const WorkspaceShareSummarySchema: z.ZodType<WorkspaceShareSummary, Works
     participants: z.array(z.string()),
     endedReason: z.string().nullable(),
     endedAt: z.number().nullable(),
+    mode: WorkspaceShareModeSchema.optional(),
   });
 
 export const WorkspaceShareInspectRequestMessageSchema = z.object({
@@ -82,6 +94,9 @@ export const WorkspaceShareCreateRequestMessageSchema = z.object({
   requestId: z.string(),
   /** The Owner accepted the warning. The host creates no link without it. */
   acceptedRisk: z.boolean().optional(),
+  /** COMPAT(workspaceShareViewOnly): older computers ignore these and make a link that can send. */
+  mode: WorkspaceShareModeSchema.optional(),
+  durationMs: z.number().int().positive().optional(),
 });
 
 export const WorkspaceShareListRequestMessageSchema = z.object({
@@ -375,6 +390,8 @@ export const WorkspaceShareHostFrameSchema = z.discriminatedUnion("type", [
     status: WorkspaceShareAgentStatusSchema,
     expiresAt: z.number(),
     guestName: z.string(),
+    /** Absent from older computers: treat as "send". */
+    mode: WorkspaceShareModeSchema.optional(),
   }),
   z.object({ type: z.literal("amble.workspace-share.renamed"), guestName: z.string() }),
   z.object({ type: z.literal("amble.workspace-share.participants"), names: z.array(z.string()) }),

@@ -5,6 +5,7 @@ import { ScheduleSummarySchema, type ScheduleSummary } from "@getpaseo/protocol/
 const TRIGGER_TOOLS = {
   create_schedule: "created",
   create_heartbeat: "created",
+  schedule_message: "created",
   update_schedule: "updated",
   pause_schedule: "paused",
   resume_schedule: "resumed",

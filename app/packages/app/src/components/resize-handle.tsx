@@ -1,10 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { View, type PointerEvent as RNPointerEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { startResizeHandleDrag, type ResizeHandleDrag } from "@/components/resize-handle-drag";
+import {
+  resolveResizeHandleInteraction,
+  startResizeHandleDrag,
+  type ResizeHandleDrag,
+} from "@/components/resize-handle-drag";
+import { resizeKeyDelta } from "@/components/resize-handle-keys";
+import { computeResizeHandleSizes } from "@/components/resize-handle-sizes";
+import { isWeb } from "@/constants/platform";
 import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
+import { MIN_SPLIT_SIZE } from "@/stores/workspace-layout-constants";
 import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
   SIDEBAR_RESIZE_FAIL_OFFSET,
@@ -19,6 +27,8 @@ export interface ResizeHandleProps {
   index: number;
   sizes: number[];
   containerSize: number;
+  /** Smallest share either side may be given. */
+  minSize?: number;
   onPreviewResizeSplit: (groupId: string, sizes: number[]) => void;
   onResizeSplit: (groupId: string, sizes: number[]) => void;
 }
@@ -46,18 +56,34 @@ export function ResizeHandle({
   index,
   sizes,
   containerSize,
+  minSize = MIN_SPLIT_SIZE,
   onPreviewResizeSplit,
   onResizeSplit,
 }: ResizeHandleProps) {
   const { theme } = useUnistyles();
   const { finePointer } = usePointerCapabilities();
+  const interaction = resolveResizeHandleInteraction({ finePointer, isWeb });
   const pointerStatesRef = useRef(new Map<number, PointerState>());
   const touchStateRef = useRef<PointerState | null>(null);
   const cursorBeforeDragRef = useRef<string | null>(null);
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [active, setActive] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const highlighted = active || dragging;
+  const [focused, setFocused] = useState(false);
+  const highlighted = active || dragging || focused;
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      const current = sizes[index] ?? 0;
+      const pairSize = current + (sizes[index + 1] ?? 0);
+      const deltaRatio = resizeKeyDelta({ key: event.key, direction, current, pairSize });
+      if (deltaRatio === null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onResizeSplit(groupId, computeResizeHandleSizes({ sizes, index, deltaRatio, minSize }));
+    },
+    [direction, groupId, index, minSize, onResizeSplit, sizes],
+  );
 
   const handlePointerDown = useCallback(
     (event: RNPointerEvent) => {
@@ -84,6 +110,7 @@ export function ResizeHandle({
         drag: startResizeHandleDrag({
           sizes,
           index,
+          minSize,
           preview: (nextSizes) => onPreviewResizeSplit(groupId, nextSizes),
           commit: (nextSizes) => onResizeSplit(groupId, nextSizes),
         }),
@@ -148,7 +175,7 @@ export function ResizeHandle({
       window.addEventListener("pointerup", handlePointerUp);
       window.addEventListener("pointercancel", handlePointerUp);
     },
-    [containerSize, direction, groupId, index, onPreviewResizeSplit, onResizeSplit, sizes],
+    [containerSize, direction, groupId, index, minSize, onPreviewResizeSplit, onResizeSplit, sizes],
   );
 
   const touchGesture = useMemo(() => {
@@ -162,6 +189,7 @@ export function ResizeHandle({
           drag: startResizeHandleDrag({
             sizes,
             index,
+            minSize,
             preview: (nextSizes) => onPreviewResizeSplit(groupId, nextSizes),
             commit: (nextSizes) => onResizeSplit(groupId, nextSizes),
           }),
@@ -188,7 +216,16 @@ export function ResizeHandle({
       : gesture
           .activeOffsetY([-SIDEBAR_RESIZE_ACTIVATION_OFFSET, SIDEBAR_RESIZE_ACTIVATION_OFFSET])
           .failOffsetX([-SIDEBAR_RESIZE_FAIL_OFFSET, SIDEBAR_RESIZE_FAIL_OFFSET]);
-  }, [containerSize, direction, groupId, index, onPreviewResizeSplit, onResizeSplit, sizes]);
+  }, [
+    containerSize,
+    direction,
+    groupId,
+    index,
+    minSize,
+    onPreviewResizeSplit,
+    onResizeSplit,
+    sizes,
+  ]);
 
   const handlePointerEnter = useCallback(() => {
     hoverTimerRef.current = setTimeout(() => {
@@ -228,8 +265,12 @@ export function ResizeHandle({
         ...(direction === "horizontal"
           ? { left: hitAreaAlignment === "end" ? 0 : -5 }
           : { top: hitAreaAlignment === "end" ? 0 : -5 }),
-        cursor: direction === "horizontal" ? "col-resize" : "row-resize",
-        touchAction: "none",
+        ...(isWeb
+          ? {
+              cursor: direction === "horizontal" ? "col-resize" : "row-resize",
+              touchAction: "none",
+            }
+          : {}),
       } as object,
     ],
     [direction, hitAreaAlignment],
@@ -257,6 +298,40 @@ export function ResizeHandle({
     [direction, highlighted, theme.colors.foreground],
   );
 
+  const ariaOrientation = direction === "horizontal" ? "vertical" : "horizontal";
+  const separatorAccessibility = {
+    role: "separator" as const,
+    "aria-label": accessibilityLabel,
+    "aria-orientation": ariaOrientation,
+    "aria-valuenow": Math.round((sizes[index] ?? 0) * 100),
+    tabIndex: 0 as const,
+    onKeyDown: handleKeyDown,
+    onFocus: () => setFocused(true),
+    onBlur: () => setFocused(false),
+  };
+  const separatorHitArea =
+    interaction === "web-pointer" ? (
+      <View
+        {...separatorAccessibility}
+        style={hitAreaStyle}
+        onPointerDown={handlePointerDown}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+      />
+    ) : (
+      <GestureDetector gesture={touchGesture}>
+        <View
+          {...separatorAccessibility}
+          collapsable={false}
+          style={interaction === "native-pointer" ? hitAreaStyle : touchHitAreaStyle}
+          onPointerEnter={interaction === "native-pointer" ? handlePointerEnter : undefined}
+          onPointerLeave={interaction === "native-pointer" ? handlePointerLeave : undefined}
+        >
+          {interaction === "touch" ? <View pointerEvents="none" style={touchGripStyle} /> : null}
+        </View>
+      </GestureDetector>
+    );
+
   return (
     <View style={handleStyle} testID={testID}>
       {highlighted && (
@@ -266,29 +341,7 @@ export function ResizeHandle({
           testID={testID ? `${testID}-highlight` : undefined}
         />
       )}
-      {finePointer ? (
-        <View
-          role="separator"
-          aria-label={accessibilityLabel}
-          aria-orientation={direction === "horizontal" ? "vertical" : "horizontal"}
-          style={hitAreaStyle}
-          onPointerDown={handlePointerDown}
-          onPointerEnter={handlePointerEnter}
-          onPointerLeave={handlePointerLeave}
-        />
-      ) : (
-        <GestureDetector gesture={touchGesture}>
-          <View
-            role="separator"
-            aria-label={accessibilityLabel}
-            aria-orientation={direction === "horizontal" ? "vertical" : "horizontal"}
-            collapsable={false}
-            style={touchHitAreaStyle}
-          >
-            <View pointerEvents="none" style={touchGripStyle} />
-          </View>
-        </GestureDetector>
-      )}
+      {separatorHitArea}
     </View>
   );
 }

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAddress } from "@getpaseo/protocol/addresses";
-import { memo, useCallback, useMemo, type ReactElement } from "react";
+import { memo, useCallback, useMemo, useRef, type ReactElement } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { BackgroundWorkTrack, createHostBackgroundWorkModel } from "@/background-work";
@@ -21,8 +21,8 @@ import {
 import { ComposerTrackBar } from "@/composer/tracks";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { usePaneContext } from "@/panels/pane-context";
-import { useSettings } from "@/hooks/use-settings";
-import { PluginComposerPills } from "@/plugins";
+import { useSettings, type ComposerPillsPosition } from "@/hooks/use-settings";
+import { PluginComposerPillItems, PluginComposerPills } from "@/plugins";
 import { useSessionStore } from "@/stores/session-store";
 import {
   useArchiveFinishedSubagents,
@@ -54,11 +54,13 @@ export const AgentTracks = memo(function AgentTracks({
   workspaceId,
   agentId,
   parentAgentId,
+  placement,
 }: {
   serverId: string;
   workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
+  placement: ComposerPillsPosition;
 }): ReactElement {
   const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
   // Children this chat started on connected computers join the list; offline computers are hidden.
@@ -154,6 +156,7 @@ export const AgentTracks = memo(function AgentTracks({
       row.kind === "paseo" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
     [localSheetTabFor, serverId],
   );
+  const trackViewportRef = useRef<View | null>(null);
   const handleOpenChanges = useCallback(() => {
     if (!workspaceKey) {
       return;
@@ -166,9 +169,11 @@ export const AgentTracks = memo(function AgentTracks({
   }, [isCompact, openInSidePane, workspaceKey]);
 
   return (
-    <ComposerTrackBar queue={pinnedPills}>
+    <ComposerTrackBar queue={pinnedPills} trackViewportRef={trackViewportRef} placement={placement}>
       <ComputerControlPill serverId={serverId} agentId={agentId} />
-      {backgroundWorkCount > 0 ? <AutoRestartNotice model={backgroundModel} /> : null}
+      {backgroundWorkCount > 0 ? (
+        <AutoRestartNotice model={backgroundModel} serverId={serverId} />
+      ) : null}
       {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
       <AgentTaskList tasks={tasks} />
       <SubagentsTrack
@@ -183,6 +188,12 @@ export const AgentTracks = memo(function AgentTracks({
         onArchiveFinished={archiveFinishedSubagents.archiveFinished}
         archiveFinishedStatus={archiveFinishedSubagents.status}
         onDetachSubagent={canDetachSubagents ? detachSubagent : undefined}
+      />
+      <PluginComposerPillItems
+        serverId={serverId}
+        workspaceId={workspaceId}
+        agentId={agentId}
+        fallbackAnchorRef={trackViewportRef}
       />
       <PluginComposerPills
         serverId={serverId}

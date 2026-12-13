@@ -2,6 +2,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
+import { enDelta } from "@/features/navigation/i18n-overlay/locales/en";
 import { botsActionsResources } from "@/i18n/resources/bots-actions";
 import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
@@ -152,10 +153,92 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
   I18nextProvider: ({ children }: { children: React.ReactNode }) => children,
   useTranslation: () => ({
-    t: (key: string, values: Record<string, string> = {}) =>
-      (key === "botsActions.spaceNotLinked" ? botsActionsResources.en.spaceNotLinked : key).replace(
+    t: (key: string, values: Record<string, string> = {}) => {
+      const resources: Record<string, string> = {
+        "botsActions.spaceNotLinked": botsActionsResources.en.spaceNotLinked,
+        "settings.host.skills.catalog.computerLabel":
+          enDelta.settings.host.skills.catalog.computerLabel,
+      };
+      return (resources[key] ?? key).replace(
         /\{\{(\w+)\}\}/gu,
         (_match, name: string) => values[name],
-      ),
+      );
+    },
   }),
 }));
+
+async function renderWithComputer(answer: Promise<boolean>) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(1100, 900);
+  const base = buildProps();
+  const linkSpace = vi.fn(async () => {});
+  const confirm = vi.fn((_input: Parameters<DotsWorkspaceActions["confirm"]>[0]) => answer);
+  const props = {
+    ...base,
+    dot: {
+      ...base.dot,
+      computerBinding: { serverId: "host", workspaceId: null, source: null },
+    },
+    actions: {
+      ...base.actions,
+      confirm,
+      linkSpace,
+      hosts: [{ serverId: "host", label: "Studio PC", available: true }],
+    } as unknown as DotsWorkspaceActions,
+  };
+  const container = document.createElement("div");
+  Object.assign(container.style, { width: "1100px", padding: "0" });
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(<DotSettings {...props} />));
+  await act(async () => {
+    await page.getByTestId("bot-settings-spaces-toggle").click();
+  });
+  const close = async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  };
+  return { container, confirm, linkSpace, close };
+}
+
+async function pressLink() {
+  await act(async () => {
+    await page.getByTestId("link-space-marketing").click();
+  });
+}
+
+test("asks which computer first and sends nothing until the person confirms", async () => {
+  let answer: (value: boolean) => void = noop;
+  const view = await renderWithComputer(
+    new Promise<boolean>((resolve) => {
+      answer = resolve;
+    }),
+  );
+  try {
+    // Only the ticked, unlinked Space offers the action.
+    await expect.element(page.getByTestId("link-space-marketing")).toBeVisible();
+    expect(view.container.querySelector('[data-testid="link-space-other"]')).toBeNull();
+    await pressLink();
+    expect(view.confirm).toHaveBeenCalledTimes(1);
+    const question = view.confirm.mock.calls[0]?.[0];
+    expect(question?.title).toBe("Link Space to computer?");
+    expect(question?.message).toContain("Computer: Studio PC");
+    expect(view.linkSpace).not.toHaveBeenCalled();
+    await act(async () => answer(true));
+    expect(view.linkSpace).toHaveBeenCalledWith("marketing", "host");
+  } finally {
+    await view.close();
+  }
+});
+
+test("sends nothing when the person cancels", async () => {
+  const view = await renderWithComputer(Promise.resolve(false));
+  try {
+    await pressLink();
+    expect(view.confirm).toHaveBeenCalledTimes(1);
+    expect(view.linkSpace).not.toHaveBeenCalled();
+  } finally {
+    await view.close();
+  }
+});

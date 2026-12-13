@@ -28,7 +28,7 @@ import {
 } from "./computer-cards";
 import { RemoteComputerCard } from "./computer-card";
 import { ModelLendingSection } from "./lending-section";
-import { ProviderRestrictionsWarning } from "./provider-restrictions";
+import { ProviderRestrictedTag, ProviderRestrictionsWarning } from "./provider-restrictions";
 import { useRemoteModelFailures, describeBorrowedFailure } from "./failure-state";
 import { buildRemoteProviderGroups, type RemoteProviderRef } from "./provider-groups";
 import {
@@ -267,6 +267,10 @@ function RemoteModelRow({
         </View>
         {ready ? null : <InUseStatus health={health} />}
         {health.reason ? <Text style={settingsStyles.rowHint}>{health.reason}</Text> : null}
+        <ProviderRestrictedTag
+          provider={selection.provider}
+          providerLabel={model?.providerLabel ?? selection.provider}
+        />
       </View>
       <Button
         size="md"

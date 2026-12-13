@@ -32,6 +32,7 @@ import {
 import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
+import { CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS } from "@getpaseo/protocol/chat-artifacts";
 import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
 import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
 import {
@@ -61,12 +62,15 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
   hiddenChatUnloadGraceMinutes: 10,
   unloadChatsUnderMemoryPressure: false,
   idleChatUnloadAfterMinutes: 2,
   autoRestart: false,
+  // "When a limit is hit": no default and no workspace choice until the owner makes one.
+  whenUsageRunsOut: {},
 } as const;
 const HOST_PREFERENCE_KEYS = [
   ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
@@ -91,6 +95,8 @@ function pickHostPreferencePatch(patch: MutableDaemonConfigPatch): HostPreferenc
   }
   return picked as HostPreferences;
 }
+
+type OrchestrationConfigPatch = import("@getpaseo/protocol/messages").OrchestrationConfigPatch;
 
 interface SupportedMutableConfigPatch extends HostPreferences {
   displayName?: string;
@@ -122,6 +128,7 @@ interface SupportedMutableConfigPatch extends HostPreferences {
   agentProfiles?: MutableDaemonConfig["agentProfiles"];
   remoteDesktop?: Partial<NonNullable<MutableDaemonConfig["remoteDesktop"]>>;
   previewIdle?: Partial<NonNullable<MutableDaemonConfig["previewIdle"]>>;
+  orchestration?: OrchestrationConfigPatch;
   skills?: MutableDaemonConfig["skills"];
   pluginsEnabled?: boolean;
   plugins?: MutableDaemonConfig["plugins"];
@@ -222,6 +229,21 @@ function omitProvidersFromConfig<T extends { providers?: Record<string, unknown>
   }
 
   return changed ? ({ ...config, providers: nextProviders } as T) : config;
+}
+
+/** Drops a removed provider's models from the orchestration choices. */
+function omitOrchestrationProviders<T extends NonNullable<MutableDaemonConfig["orchestration"]>>(
+  orchestration: Partial<T> | undefined,
+  providers: readonly string[],
+): Partial<T> | undefined {
+  if (!orchestration || providers.length === 0) return orchestration;
+  const removed = new Set(providers);
+  const { orchestrator, subAgents } = orchestration;
+  return {
+    ...orchestration,
+    ...(orchestrator && removed.has(orchestrator.provider) ? { orchestrator: null } : {}),
+    ...(subAgents ? { subAgents: subAgents.filter((entry) => !removed.has(entry.provider)) } : {}),
+  };
 }
 
 function omitMetadataGenerationProvidersFromConfig<
@@ -399,12 +421,14 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.chatArtifactRetentionDays",
   "daemon.loadOnlyVisibleChats",
   "daemon.autoUnloadHiddenChats",
   "daemon.hiddenChatUnloadGraceMinutes",
   "daemon.unloadChatsUnderMemoryPressure",
   "daemon.idleChatUnloadAfterMinutes",
   "daemon.autoRestart",
+  "daemon.whenUsageRunsOut",
   "daemon.chordsBotsOnOwnComputer",
   "daemon.appendSystemPrompt",
   "daemon.terminalProfiles",
@@ -419,6 +443,7 @@ const RELOADABLE_PATHS = [
   "agents.catalogRefreshTimeoutMs",
   "agents.metadataGeneration",
   "agents.skills.selection",
+  "agents.orchestration",
   "pluginsEnabled",
 ] as const;
 
@@ -444,12 +469,14 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
   ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
   ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
   ["daemon.hiddenChatUnloadGraceMinutes", "hiddenChatUnloadGraceMinutes"],
   ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
   ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
   ["daemon.autoRestart", "autoRestart"],
+  ["daemon.whenUsageRunsOut", "whenUsageRunsOut"],
   ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
   ["daemon.appendSystemPrompt", "appendSystemPrompt"],
   ["daemon.terminalProfiles", "terminalProfiles"],
@@ -464,6 +491,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["agents.catalogRefreshTimeoutMs", "catalogRefreshTimeoutMs"],
   ["agents.metadataGeneration", "metadataGeneration"],
   ["agents.skills.selection", "skills.selection"],
+  ["agents.orchestration", "orchestration"],
   ["pluginsEnabled", "pluginsEnabled"],
 ]);
 
@@ -656,6 +684,7 @@ function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMut
     ...(patch.agentProfiles !== undefined ? { agentProfiles: patch.agentProfiles } : {}),
     ...(patch.remoteDesktop !== undefined ? { remoteDesktop: patch.remoteDesktop } : {}),
     ...(patch.previewIdle !== undefined ? { previewIdle: patch.previewIdle } : {}),
+    ...(patch.orchestration !== undefined ? { orchestration: patch.orchestration } : {}),
     ...(patch.pluginsEnabled !== undefined ? { pluginsEnabled: patch.pluginsEnabled } : {}),
     ...(patch.plugins !== undefined ? { plugins: patch.plugins } : {}),
     ...pickFeaturesPatch(patch),
@@ -1104,6 +1133,9 @@ export class DaemonConfigStore {
           ? { ...mcpRest, servers: configPatch.mcp.servers }
           : mcpRest;
     }
+    // The patch carries the whole "When a limit is hit" choice, so a removed choice is removed.
+    if (configPatch.whenUsageRunsOut !== undefined)
+      merged.whenUsageRunsOut = configPatch.whenUsageRunsOut;
     merged.providers = withNormalizedProvidersShownModels(merged.providers);
     syncToolsConfigOnMerged(merged, this.current, patch);
     if (speechPatch !== undefined) Object.assign(merged, this.readPatchedSpeech(speechPatch));
@@ -1124,7 +1156,15 @@ export class DaemonConfigStore {
     const next = MutableDaemonConfigSchema.parse(
       normalizeMetadataGeneration(
         omitMetadataGenerationProvidersFromConfig(
-          omitProvidersFromConfig(merged, removedProviders),
+          omitProvidersFromConfig(
+            merged.orchestration
+              ? {
+                  ...merged,
+                  orchestration: omitOrchestrationProviders(merged.orchestration, removedProviders),
+                }
+              : merged,
+            removedProviders,
+          ),
           removedProviders,
         ),
       ),
@@ -1572,6 +1612,7 @@ function mergeMutableAgentPatch(
     patch.providers === undefined &&
     patch.metadataGeneration === undefined &&
     patch.skills === undefined &&
+    patch.orchestration === undefined &&
     !hasRestartRecoveryPatch(patch) &&
     patch.idleRuntimeCleanup === undefined &&
     removeProviders.length === 0
@@ -1602,6 +1643,15 @@ function mergeMutableAgentPatch(
   if (patch.skills?.selection !== undefined) {
     next["skills"] = { selection: patch.skills.selection };
   }
+
+  const orchestration = omitOrchestrationProviders(
+    patch.orchestration
+      ? { ...persistedAgents?.orchestration, ...patch.orchestration }
+      : persistedAgents?.orchestration,
+    removeProviders,
+  );
+  // Earlier releases refuse to start on a saved block without `enabled`, so always write it.
+  if (orchestration) next["orchestration"] = { enabled: false, ...orchestration };
 
   Object.assign(next, restartRecoveryPatch(patch));
   if (patch.idleRuntimeCleanup !== undefined) {

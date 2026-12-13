@@ -8,6 +8,8 @@ import { forgetSessions } from "../../../../../../extensions/amble-design/client
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
 
+const openScreen = () => undefined;
+
 // Evidence captures for the Amble Design "Atelier" redesign (docs/redesign-20261104.md).
 // Component fixture (browser test) with synthetic data: not an installed-desktop capture.
 // Images land in .vitest-screenshots/design-screenshots/ (git-ignored); the chosen ones are
@@ -368,6 +370,7 @@ async function mount(options: { dark: boolean; width: number; height?: number })
             context="workspace"
             workspaceId="ws-1"
             host={host}
+            openScreen={openScreen}
             theme={theme}
             layout={{ compact: options.width < 600, platform: "web" }}
           />

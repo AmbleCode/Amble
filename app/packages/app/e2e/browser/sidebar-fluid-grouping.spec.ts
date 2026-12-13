@@ -21,11 +21,17 @@ async function dragProject(
   target: Locator,
   placement: "center" | "before",
 ) {
-  await source.scrollIntoViewIfNeeded();
-  await target.scrollIntoViewIfNeeded();
-  const from = await source.boundingBox();
-  const to = await target.boundingBox();
-  if (!from || !to) throw new Error("Project row was not measurable for drag");
+  // A layout change replaces the sidebar rows, so scroll and measure until both rows hold still.
+  type Box = NonNullable<Awaited<ReturnType<Locator["boundingBox"]>>>;
+  let from!: Box;
+  let to!: Box;
+  await expect(async () => {
+    await source.scrollIntoViewIfNeeded({ timeout: 2_000 });
+    await target.scrollIntoViewIfNeeded({ timeout: 2_000 });
+    const [sourceBox, targetBox] = [await source.boundingBox(), await target.boundingBox()];
+    if (!sourceBox || !targetBox) throw new Error("Project row was not measurable for drag");
+    [from, to] = [sourceBox, targetBox];
+  }).toPass({ timeout: 10_000 });
   const sourceX = from.x + from.width / 2;
   const sourceY = from.y + Math.min(from.height / 2, 22);
   const targetX = to.x + to.width / 2;

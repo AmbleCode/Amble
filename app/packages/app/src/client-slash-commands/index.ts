@@ -9,7 +9,8 @@ export type ClientSlashCommandKind =
   | "open-orchestration"
   | "side-question"
   | "toggle-pet"
-  | "hatch-pet";
+  | "hatch-pet"
+  | "send-later";
 export type ClientSlashCommandExecution = "immediate" | "insert";
 
 export interface ClientSlashCommand {
@@ -22,7 +23,8 @@ export interface ClientSlashCommand {
     | "composer.clientCommands.orchestration"
     | "composer.clientCommands.sideQuestion"
     | "composer.clientCommands.togglePet"
-    | "composer.clientCommands.hatchPet";
+    | "composer.clientCommands.hatchPet"
+    | "composer.clientCommands.sendLater";
   argumentHint: string;
   kind: ClientSlashCommandKind;
   execution: ClientSlashCommandExecution;
@@ -77,6 +79,16 @@ export const CLIENT_SLASH_COMMANDS: readonly ClientSlashCommand[] = [
     kind: "side-question",
     execution: "insert",
     allowsAttachments: false,
+  },
+  {
+    name: "later",
+    aliases: [],
+    description: "Queue this message for a time or for when usage resets",
+    descriptionKey: "composer.clientCommands.sendLater",
+    argumentHint: "<2h|9:30 pm|reset> <message>",
+    kind: "send-later",
+    execution: "insert",
+    allowsAttachments: true,
   },
   {
     name: "pet",

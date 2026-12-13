@@ -4,6 +4,8 @@ import {
   createWorkspaceBrowser,
   useBrowserStore,
   createFixedBrowserViewport,
+  previewSizeKey,
+  rememberedPreviewSize,
 } from "@/desktop/browser/store";
 import {
   collectAllTabs,
@@ -12,7 +14,7 @@ import {
 } from "@/stores/workspace-layout-store";
 import { isStudioTab } from "./presentation";
 import { getPreviewSessionFailure, waitForPreviewDocument } from "./readiness";
-import type { WorkspaceTab } from "@/workspace-tabs/model";
+import { parseWorkspaceTabPersistenceKey, type WorkspaceTab } from "@/workspace-tabs/model";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { PreviewTarget } from "./targets/model";
 import {
@@ -206,6 +208,17 @@ export function openDeferredPreview(input: {
   });
 }
 
+/** The size the person last chose for this view here, otherwise the view's own size. */
+function chosenViewViewport(workspaceKey: string, target: PreviewTarget) {
+  const workspace = parseWorkspaceTabPersistenceKey(workspaceKey);
+  if (!workspace) return target.viewport;
+  const saved = rememberedPreviewSize(useBrowserStore.getState().previewSizesByKey, {
+    key: previewSizeKey(workspace.serverId, workspace.workspaceId, target.id),
+    viewViewport: target.viewport,
+  });
+  return saved?.viewport ?? target.viewport;
+}
+
 function applyPreviewTarget(workspaceKey: string, studioTabId: string, target?: PreviewTarget) {
   const store = useWorkspaceLayoutStore.getState();
   if (target) {
@@ -214,7 +227,9 @@ function applyPreviewTarget(workspaceKey: string, studioTabId: string, target?: 
       .getWorkspaceTabs(workspaceKey)
       .find((entry) => entry.tabId === studioTabId);
     if (tab?.target.kind === "browser")
-      useBrowserStore.getState().setBrowserViewport(tab.target.browserId, target.viewport);
+      useBrowserStore
+        .getState()
+        .setBrowserViewport(tab.target.browserId, chosenViewViewport(workspaceKey, target));
     if (tab?.state && typeof tab.state === "object" && !Array.isArray(tab.state))
       store.setTabState(workspaceKey, studioTabId, {
         ...tab.state,

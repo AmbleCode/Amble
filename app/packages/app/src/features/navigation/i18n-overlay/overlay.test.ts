@@ -54,17 +54,38 @@ import { mergeResources } from "./merge";
 // Re-pinned 2026-12-06 on the merged 0.2.4 tree for en, ja and zh-CN: the served text now also
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
+// Re-pinned 2026-12-07 for all ten locales after comparing the served bundles key by key with
+// main. Every locale removes the same 60 strings (the curated skill marketplace, Workspace tools,
+// failure responsibility and preview feedback screens) and adds the same 29 (search inside file
+// contents and multi-file selection). No remaining string changed.
+// Re-pinned after restoring workspace.menu.workspaceTools and workspace.tools in all ten locales.
+// Re-pinned 2026-12-09 on the 0.2.5 integration tree after comparing the served bundles key by key
+// with the previous pin (every locale matched it exactly). The only differences outside the
+// excluded additions below are reviewed wording: the service-URL setting now says "Open link"
+// and covers links that open a new window, the access-token error names what will not work, the
+// Play and App Store tool hints were reworded, and the tool-finished message is shorter. The
+// one removal, serviceConnections.hints.remoteSignIn, moved to serviceConnections.remoteSignIn.
+// Re-pinned 2026-12-09 (recorded decision, not a waiver): en changed because chatHistory.open now reads
+// "Open chat history attachment" (lengthened on purpose with the e2e green-up). The setup-row rewording
+// from #114 was reverted in every base locale, so fr and the others keep their earlier pins.
+// Re-pinned 2026-12-10 for the removed "Choose app" step of conversation import (owner request):
+// only that step's strings changed.
+// Re-pinned for the Quick Access bar strings (2026-12-10).
+// English re-pinned 2026-12-12 for one intended change: the Quick Access row reads "New" again, not
+// "New Chat". Restoring the old words reproduces the previous hash exactly.
+// Re-pinned 2026-12-12 for all ten locales: Compact now was removed from the context window
+// details (owner request). Only the seven control strings of that button were deleted.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
-  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
-  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
-  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
-  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
-  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
-  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
-  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
-  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
-  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
+  ar: "a627c46f220d072eda5c89a7e154dcc5ae659a6ceb91cfad87412a92a7a3962c",
+  en: "1bbdb475e07ff057e45f91e99975a5a4f9718a7d7d7b0292696039a6333b4fbf",
+  es: "c8a75dbe6f1688a96435e928ac40a85da83b3b99dc6123dc674cc01274e6a3ed",
+  fr: "183a7cfb2f994b14c07c377da90c389c46ff448061e6b6e70aee99bc1f62b628",
+  ja: "dd47797ea00e3455e375d2cba1b337545c18ad644c50916ca101bf555a4c81e3",
+  ko: "491d44eeba6998d2fb7786a2123f01482b7fca2f029ebee903895c36dfe65626",
+  "pt-BR": "cbcb1ac0b177e1b2bac6669bf0dfa614ac1e8822a737976e7991dfa3d959be30",
+  ru: "55fd0c8dfedb4dc03ece0c305a9624d10cbf19ed1de5a148e331467138718c62",
+  "zh-CN": "64d64aa0cb4a7d503e230671aa252055bb4b644370093d1c64cdc3cee6912fc0",
+  uk: "7798bd5502dcaae04517e140f68ba60481e4d53b48041abbf1d567aa88bb62a9",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -91,9 +112,13 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "voicePreview",
   "appBadge",
+  "desktopKeyBar",
   "shareIn",
+  "documentTools",
   "botsHeadings",
   "replySpeed",
+  "connectionUsage",
+  "modelCatalogue",
   "reactions",
   "computerControl",
   "agentBrowserPreview",
@@ -101,6 +126,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsKnowledge",
   "credentialPool",
   "dangerousCommands",
+  "agentProtections",
   "botsHandoffCard",
   "botsActions",
   "scheduleRunOn",
@@ -114,6 +140,9 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.messages.consentFailed",
   "projectRemovalSchedules",
   "sharedChat",
+  "waiting",
+  "sendLater",
+  "composer.clientCommands.sendLater",
   "productHelp.developerNoteTitle",
   "productHelp.developerNote",
   "productHelp.sendComments",
@@ -123,6 +152,70 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "panels.file.filePanels.builtin.apple",
   "panels.file.filePanels.builtin.spreadsheet",
   "panels.file.filePanels.builtin.ebook",
+  // Added with the Files-tab archive reader panel.
+  "panels.file.filePanels.builtin.archive",
+  // Added with the 0.2.5 integration: Amble Cloud usage, the recovered-database notice, browser agent
+  // access, the recent-workspace switcher, remote sign-in help, the Play/App Store tool requirement
+  // messages and a few single labels. Reviewed additions; no existing string was lost.
+  "cloudUsage",
+  "recoveredDatabase",
+  "browserAgentAccess",
+  "workspaceSwitcher",
+  "panels.renderError",
+  "sidebarCallout.olderRelayDevice",
+  "serviceConnections.remoteSignIn",
+  "serviceConnections.tokenSetup.advanced",
+  "settings.plugins.gallery.actions.autoUpdate",
+  "settings.shortcuts.help.switchRecentWorkspace",
+  "settings.shortcuts.help.switchRecentWorkspaceReverse",
+  "composer.attachments.attachPluginSource",
+  "sidebar.workspace.actions.markAsRead",
+  "sidebar.workspace.actions.markAsUnread",
+  "storePublishTools.toolkit.messages.needMacSigning",
+  "storePublishTools.toolkit.messages.needPlayKey",
+  "storePublishTools.toolkit.messages.needAppStoreKey",
+  "storePublishTools.toolkit.messages.needSigningRepo",
+  "storePublishTools.toolkit.messages.needMatchPassword",
+  "storePublishTools.toolkit.messages.needIdentity",
+  "storePublishTools.toolkit.messages.needIdentityNextStep",
+  "storePublishTools.toolkit.messages.needNewerClient",
+  "storePublishTools.toolkit.messages.needAndroidBundle",
+  "storePublishTools.toolkit.messages.needIosArtifact",
+  "storePublishTools.toolkit.messages.needCapturesForFraming",
+  "storePublishTools.toolkit.messages.needFramingOutput",
+  "storePublishTools.toolkit.messages.needMacForCapture",
+  "storePublishTools.toolkit.messages.needIosProject",
+  "storePublishTools.toolkit.messages.needSnapfile",
+  "storePublishTools.toolkit.messages.needAndroidProject",
+  "storePublishTools.toolkit.messages.needScreengrabfile",
+  "storePublishTools.toolkit.messages.needImageMagick",
+  "storePublishTools.toolkit.messages.needXcode",
+  "storePublishTools.toolkit.messages.needAndroidDevice",
+  "storePublishTools.toolkit.messages.needAppleSession",
+  "storePublishTools.toolkit.messages.needProjectForUiTest",
+  "storePublishTools.toolkit.messages.needProjectForInstrumentation",
+  "storePublishTools.toolkit.messages.consentSaved",
+  "storePublishTools.toolkit.messages.consentStale",
+  // Added with the prompt before a computer's plugin code runs in the app (new groups only).
+  "settings.plugins.clientExecution",
+  "settings.general.pluginExecutionBypass",
+  // Added with the New / Legacy choice for the Bots layout.
+  "settings.general.botsLayout",
+  // Added with live dictation, the pills position setting and the dependency alert reasons.
+  "dependencyAlerts",
+  "message.dictation.liveStarted",
+  "message.dictation.liveDone",
+  "message.dictation.liveDone_one",
+  "message.dictation.liveDone_few",
+  "message.dictation.liveDone_many",
+  "message.dictation.liveDone_other",
+  "message.dictation.liveFailedKept",
+  "settings.appearance.layout.pillsPosition",
+  "settings.appearance.layout.pillsPositionHint",
+  "settings.appearance.layout.pillsPositionBottom",
+  "settings.appearance.layout.pillsPositionTop",
+  "storePublish.prereq.moreDetail",
+  "storePublish.prereq.lessDetail",
 ];
 
 interface Node {

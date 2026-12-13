@@ -4,14 +4,32 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { darkTheme, lightTheme } from "@/styles/theme";
 
-vi.mock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
+vi.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
+  usePathname: () => "/",
+  useRouter: () => ({
+    push: () => undefined,
+    replace: () => undefined,
+    back: () => undefined,
+    navigate: () => undefined,
+    setParams: () => undefined,
+    canGoBack: () => false,
+  }),
+  router: { push: vi.fn(), replace: vi.fn() },
+}));
 // Provider connection creation belongs to its own feature. This settings fixture
 // exercises orchestration selection without mounting that feature's runtime graph.
-vi.mock(
-  "@/features/connections/direct-provider-connections",
-  async () =>
-    import("@/features/connections/direct-provider-connections/automatic/use-create-connection"),
-);
+vi.mock("@/features/connections/direct-provider-connections", async () => ({
+  ...(await import("@/features/connections/direct-provider-connections/automatic/use-create-connection")),
+  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+  ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
+  AutomaticKeyOrder: () => null,
+  DirectProviderConnections: () => null,
+  ProviderKeySetupSheet: () => null,
+  verifySavedProviderKey: async () => null,
+  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+  ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+}));
 
 const fixture = vi.hoisted(() => ({
   connected: true,
@@ -120,16 +138,20 @@ vi.mock("lucide-react-native", async () => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../test-stubs/host-runtime")),
   useHosts: () => [
     { serverId: "host", label: "Robinson's very long computer name for shared work" },
   ],
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeClient: () => null,
 }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  useHostFeature: () => fixture.supported,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: {
@@ -168,6 +190,15 @@ vi.mock("@/features/remote-routes/host-remote-access-policy/viewer-grants", () =
   ViewerDesktopGrants: () => null,
 }));
 vi.mock("@/components/model-browser", () => ({
+  MODEL_PICKER_HEADING_HEIGHT: 28,
+  MODEL_PICKER_ROW_HEIGHT: 36,
+  ModelBrowserLoadingState: () => null,
+  ModelBrowserNoProviders: () => null,
+  ModelBrowserRow: () => null,
+  ModelBrowserSectionHeading: () => null,
+  ModelRow: () => null,
+  ModelSearchNoMatches: () => null,
+  ProviderErrorEmptyState: () => null,
   ModelBrowser: () => null,
   ModelProviderGlyph: () => null,
   useModelBrowser: ({ selectedModel }: { selectedModel: string }) => ({
@@ -178,6 +209,7 @@ vi.mock("@/components/model-browser", () => ({
     desktopFixedHeight: 320,
     header: null,
     isProviderView: false,
+    providers: [],
   }),
 }));
 vi.mock("@/features/cross-host/cross-host-orchestration", async () => {
@@ -217,6 +249,7 @@ vi.mock("react-i18next", async () => {
 });
 
 import { OrchestrationSection } from "./orchestration-section";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import { CrossHostOrchestrationSubsection } from "@/features/cross-host/cross-host-orchestration";
 
@@ -243,7 +276,7 @@ async function renderSection(width = 1280, scheme: "light" | "dark" = "light") {
   // settings owners. Compose those actual owners explicitly in this fixture.
   await act(async () =>
     root!.render(
-      <>
+      <KeyboardActionDispatcherProvider>
         <OrchestrationSection serverId="host" />
         <HostRemoteAccessPolicy
           serverId="host"
@@ -252,7 +285,7 @@ async function renderSection(width = 1280, scheme: "light" | "dark" = "light") {
           variant="orchestration"
         />
         <CrossHostOrchestrationSubsection primaryServerId="host" disabled={false} />
-      </>,
+      </KeyboardActionDispatcherProvider>,
     ),
   );
 }

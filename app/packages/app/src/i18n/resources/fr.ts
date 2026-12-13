@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const fr: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   pluginCombobox: {
     searching: "Recherche…",
@@ -204,6 +207,7 @@ export const fr: TranslationResources = {
       addFile: "Importer un fichier",
       addIssueOrPr: "Ajouter un ticket ou une PR",
       addIssueOrPr_mr: "Ajouter un ticket ou une MR",
+      attachPluginSource: "Joindre {{source}}",
       dropImagesHere: "Déposez des images ici",
       dropFilesHere: "Déposez des fichiers ici",
       openImage: "Ouvrir l’image jointe",
@@ -238,6 +242,7 @@ export const fr: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archiver l’agent actuel",
       freshDraft: "Archiver cet agent et démarrer un nouveau brouillon",
+      sendLater: "Programmer ce message pour une heure ou le retour de l’usage",
     },
     github: {
       searching: "Recherche…",
@@ -346,6 +351,21 @@ export const fr: TranslationResources = {
       clearSearch: "Effacer la recherche",
     },
   },
+  waiting: {
+    title: "En attente",
+    subtitle: "Discussions qui attendent une heure ou le retour de l’usage",
+  },
+  sendLater: {
+    title: "Envoyer plus tard",
+    cancel: "Annuler",
+    submit: "Programmer",
+    scheduling: "Programmation...",
+    whenLabel: "Quand",
+    whenHint: "Un délai (2h, 45m), une heure (9:30 pm), une date (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Utilisez 2h, 9:30 pm, 2026-12-10 ou reset.",
+    open: "Envoyer plus tard",
+  },
   agentList: {
     fallbackTitle: "Nouvelle session",
     dateSections: {
@@ -433,6 +453,11 @@ export const fr: TranslationResources = {
       insertAndSend: "Insérer la transcription et envoyer",
       failed: "Échec de la dictée : {{error}}",
       failedRetry: "La dictée a échoué. Appuyez sur Réessayer.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Impossible d’envoyer votre réponse. Réessayez.",
@@ -602,6 +627,7 @@ export const fr: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.fr,
       filter: {
         placeholder: "Rechercher des fichiers",
         clear: "Effacer la recherche",
@@ -1509,6 +1535,8 @@ export const fr: TranslationResources = {
         select: "Sélectionner",
         archive: "Archiver",
         archiveWorkspace: "Archiver l’espace de travail",
+        markAsRead: "Marquer comme lu",
+        markAsUnread: "Marquer comme non lu",
         hideFromSidebar: "Masquer de la barre latérale",
         archiving: "Archivage…",
         hiding: "Masquage…",
@@ -2335,7 +2363,7 @@ export const fr: TranslationResources = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
     inPaseo: "Dans Amble",
     externalBrowser: "Navigateur externe",
@@ -2376,6 +2404,9 @@ export const fr: TranslationResources = {
     archiveFinishedRetry: "Réessayer ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Impossible d'afficher ce panneau",
+    },
     draft: {
       newAgent: "Nouvel agent",
       creatingAgent: "Création de l’agent",
@@ -2500,6 +2531,11 @@ export const fr: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Ignorer",
+    olderRelayDevice: {
+      title: "Un appareil doit être mis à jour",
+      description:
+        "Un appareil avec une ancienne version d’Amble a tenté de se connecter via le relais. Mettez Amble à jour sur cet appareil.",
+    },
   },
   contextWindow: {
     noData: "Aucune donnée de contexte",
@@ -2846,6 +2882,22 @@ export const fr: TranslationResources = {
           "Reprendre l'apparence, les fournisseurs, les projets et l'appairage du téléphone",
         action: "Afficher la configuration",
       },
+      botsLayout: {
+        label: "Disposition des Bots",
+        description:
+          "Nouvelle correspond aux Bots repensés, avec tableaux, tuiles, espaces et outils. Ancienne est la disposition précédente. Appliqué immédiatement sur cet appareil.",
+        new: "Nouvelle",
+        legacy: "Ancienne",
+      },
+      pluginExecutionBypass: {
+        label: "Exécuter les plugins sans demander",
+        description:
+          "Tout hôte connecté peut exécuter du code de plugin dans Amble et accéder à vos autres hôtes",
+        confirmTitle: "Exécuter les plugins sans demander ?",
+        confirmMessage:
+          "Tout hôte connecté peut exécuter du code de plugin dans Amble et accéder à vos autres hôtes connectés. Activez cette option uniquement si vous faites confiance à chaque hôte auquel vous vous connectez.",
+        confirmAction: "Activer",
+      },
       browserData: {
         title: "Données du navigateur",
         profilesTitle: "Profils du navigateur",
@@ -3098,6 +3150,11 @@ export const fr: TranslationResources = {
         contentWidthWide: "Large",
         contentWidthFull: "Pleine largeur",
         contentWidthCustom: "Largeur personnalisée · {{width}} px",
+        pillsPosition: "Position des pastilles",
+        pillsPositionHint:
+          "Où se placent les tâches, sous-agents et modifications : au-dessus de la zone de saisie ou en haut du chat",
+        pillsPositionBottom: "Au-dessus de la saisie",
+        pillsPositionTop: "En haut du chat",
       },
       syntax: {
         title: "Syntaxe",
@@ -3141,6 +3198,8 @@ export const fr: TranslationResources = {
         newTab: "Nouvel onglet",
         closeCurrentTab: "Fermer l’onglet actuel",
         jumpToWorkspace: "Aller à l’espace de travail",
+        switchRecentWorkspace: "Basculer vers un espace de travail récent",
+        switchRecentWorkspaceReverse: "Basculer vers un espace de travail récent (sens inverse)",
         jumpToTab: "Aller à l’onglet",
         previousWorkspace: "Espace de travail précédent",
         nextWorkspace: "Espace de travail suivant",
@@ -3263,6 +3322,9 @@ export const fr: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Masqué : aucun badge dans la barre latérale.",
+          rowOff: "Les noms d'ordinateur sont désactivés dans la barre latérale.",
+          singleHost: "S'affiche dès qu'un second ordinateur est dans la barre latérale.",
         },
       },
       notFound: "Hôte introuvable",
@@ -3769,6 +3831,18 @@ export const fr: TranslationResources = {
         saving: "Enregistrement…",
         cancel: "Annuler",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Espaces de travail récents",
+    empty: "Aucun espace de travail récent",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "parcourir",
+      jump: "accéder",
+      releaseKey: "Relâcher {{modifier}}",
+      switch: "ouvrir",
+      cancel: "annuler",
     },
   },
 };

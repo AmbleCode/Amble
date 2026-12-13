@@ -3,7 +3,7 @@
 ## Inactivity policy and authorization (October 17 source candidate)
 
 Supported private viewers consume the selected host's advertised inactivity
-settings. General > Preview changes host cleanup policy; defaults remain LAN
+settings. Settings > Performance changes host cleanup policy; defaults remain LAN
 two hours and Relay thirty minutes. Never disables only inactivity. Renewable
 five-minute web authorization uses the existing authenticated status path and
 requires the new optional expiry setter in rebuilt iOS/Android bridge modules.
@@ -20,7 +20,7 @@ this candidate. Their existing behavior and pairings stay intact; Never/current
 policy is not claimed for that route, and denial never causes a weaker metadata
 retry. Source qualification, rebuilt native modules and installed/mixed-peer
 acceptance remain pending. See the
-[contract and retention record](../../../../../../docs/implementation/preview-idle-settings-20261017.md).
+contract and retention record.
 
 ## Recipient safety — October 16 source candidate
 
@@ -37,7 +37,7 @@ transports retain their separate stream-safety.ts lifecycle owner. Durable choic
 use fresh reads, serialized writes and browser storage notifications/Web Locks.
 A changed host key is a new identity; this device-local control is not a service ban
 or semantic filtering of changing app content. Source tests and installed acceptance
-remain separate in [the remediation record](../../../../../../docs/implementation/app-review-remediation-20261016.md).
+remain separate in the remediation record.
 
 ## Phone web preview layout (2026-10-13 source candidate)
 
@@ -62,8 +62,8 @@ This is source implementation, not installed-phone qualification. Focused source
 Java checks are reported passing; Swift checking is blocked on Windows without
 `swiftc`. Portrait/landscape, keyboard, cutout, system-icon contrast and compatibility
 layout acceptance remain pending. See the
-[native guide](../../../modules/amble-client-preview/README.md#phone-edge-to-edge-presentation-2026-10-13-source-candidate)
-and [implementation record](../../../../../../docs/design/phone-preview-edge-to-edge-v018-20261013.md).
+native guide
+and implementation record.
 
 ## Viewer app access only (2026-10-12)
 
@@ -86,7 +86,7 @@ This current rule supersedes historical Viewer desktop-grant descriptions. The
 `viewer-shell.browser.test.tsx` regression asserts that a legacy bridge returning
 eligible desktop access is neither queried nor offered. Current source checks,
 aggregate validation and installed release acceptance remain separate; see
-[ADR-0031](../../../../../../docs/adr/0031-whole-desktop-connection-access.md).
+ADR-0031.
 
 ## Forget a saved app on this device (2026-10-12 source candidate)
 
@@ -100,7 +100,7 @@ and fences its pending open. The Library menu owns confirmation and list refresh
 
 Only real manual App-only metadata advertises `appOnly: true`. Older native modules
 without the safe removal port omit Forget. Source checks and rebuilt-device limits
-are recorded in [the preview fix handoff](../../../../../../docs/implementation/v018-preview-fixes-20261012.md).
+are recorded in the preview fix handoff.
 
 ## Device-local preview sign-in (source candidate)
 
@@ -110,8 +110,8 @@ signal; the original app independently finishes its own session. It adds no
 agent, source, terminal, Account or developer controls. Native methods are
 optional so older installed modules retain ordinary viewing. Source checks are
 in progress; rebuilt clients and physical-device acceptance remain separate.
-See [the feature guide](../../../../../../docs/features/preview-authentication.md)
-and [current record](../../../../../../docs/implementation/preview-authentication-20261006.md).
+See the feature guide
+and current record.
 
 ## Phone availability defaults — 2026-10-05
 
@@ -120,7 +120,7 @@ builds without EAS environment variables. Release profiles still pin the
 phone-preview flag to `1`; explicit `0` retains rollback. Invitations require
 acceptance, and app-only grants, native transport and host authorization keep
 their existing owners. See the
-[iPhone availability record](../../../../../../docs/implementation/iphone-feature-availability-20261005.md).
+iPhone availability record.
 
 ## Two-hour preview inactivity (2026-10-14)
 
@@ -141,7 +141,7 @@ background limits retain their independent deadlines and owners. Local activity
 does not extend those security limits. Saved connections and grants remain.
 
 The earlier five-minute implementation remains historical in the
-[retention and checks record](../../../../../../docs/implementation/preview-idle-close-20261005.md).
+retention and checks record.
 Current source qualification and installed mixed-route acceptance are distinct.
 
 ## Restricted viewer presentation (2026-10-03)
@@ -169,7 +169,7 @@ recovery unloads its content.
 Projects and Add computer remain exclusive to mixed-role devices. Invitation
 and connection management keep `/welcome?manage=1`; Add computer retains its
 settings owner. Details and verification are recorded in
-[the viewer UI record](../../../../../../docs/implementation/viewer-app-surface-20261003.md).
+the viewer UI record.
 
 ## Saved native app-only browser LAN connections (source candidate)
 
@@ -188,7 +188,7 @@ listener denial coverage pass. Later frozen `9264c67ca` qualified same-computer
 exact-emulator PNG, browser input, saved reload and automatic viewer retirement.
 Host media/socket retirement telemetry, physical clients and native video remain
 unqualified; shipping native video stays disabled.
-See the [native continuation record](../../../../../../docs/implementation/native-preview-finish-20261001.md).
+See the native continuation record.
 
 ## Local builds and restricted browser recipients (v0.16 source work)
 
@@ -208,7 +208,7 @@ a streamed save. The fallback buffers at most 16 MiB. Unsupported browser/native
 save adapters show the limitation; artifacts are not installers through this feature.
 Leaving the app/files scope must abort partial saves and close its lease independently
 of ordinary app viewing. Installed and physical-device acceptance remains separate.
-See the [implementation record](../../../../../../docs/implementation/local-build-publishing-20261001.md).
+See the implementation record.
 
 ## Local webpage links (2026-09-29)
 
@@ -226,7 +226,7 @@ qualification limits. Deep links need the rebuilt native module's
 additive `openViewerAtPath` method. Older modules keep root viewing and reject a deep
 link before closing an existing viewer. This change has source and browser/bridge
 tests, not installed-phone acceptance. See the
-[implementation record](../../../../../../docs/implementation/local-web-preview-links-20260929.md).
+implementation record.
 
 ## Phone preview source and device evidence (2026-09-29)
 
@@ -262,7 +262,7 @@ supported LAN and eligible relay routes. Typed startup/enrollment diagnostics he
 separate failures by phase.
 
 Native iOS and Android use the same authenticated preview lifecycle and host grant checks.
-The [native module](../../../modules/amble-client-preview/README.md) owns each platform’s
+The native module owns each platform’s
 private viewer. iOS registration now includes viewing as well as host discovery; installed
 phone evidence remains separate from source and unit checks.
 
@@ -275,7 +275,7 @@ keyboard browsing, pins and About. No destination-only link is added. The
 existing `/viewer?open=<connectionId>` route still opens the exact app, while
 app-only startup and legacy connection/invitation links retain restricted viewing.
 Saved sidebar preferences and all saved app connections remain intact. See
-[the implementation record](../../../../../../docs/implementation/shared-apps-navigation-20261008.md).
+the implementation record.
 
 User is the product role for someone who can use explicitly shared apps. It does
 not imply a beta-testing requirement or grant development authority. The browser
@@ -314,11 +314,11 @@ reads `connections()` on focus and nothing else. A tap routes to `/viewer?open=<
 so a shared app always opens in the app-only viewer, never a workspace. The `open` param is a
 lookup key: an ID that is no longer saved shows a notice and opens nothing, and a known ID
 replaces the sole-app auto-open for that visit. `/viewer` shows a back-to-projects control
-only on such mixed devices. Design record: [viewer app home](../../../../../../docs/design/viewer-app-home.md).
-See the [TestFlight UI study](../../../../../../docs/research/testflight-testing-ux-2026-09-12.md)
+only on such mixed devices. Design record: viewer app home.
+See the TestFlight UI study
 for the implemented patterns and the separate notes/feedback/versioning prerequisites.
 Native account-derived card reconciliation and reconnect triggers are described in
-[device restoration](../device-restore/README.md#running-a-restoration). Production
+device restoration. Production
 source enables the viewer; exact installed release qualification remains separate.
 
 ## Android LAN transport acceptance
@@ -335,7 +335,7 @@ source diagnostics, not by themselves a qualification of the installed Samsung A
 Native direct preview uses a dedicated marker to override Android's automatic WebSocket
 Origin while preserving browser rejection, pinned encryption and preview admission.
 Physical Samsung testing verified authenticated Lens rendering, scrolling and live closure
-when its owner pairing was revoked. See [pairing transport and evidence](../pair-device/README.md#direct-pairing).
+when its owner pairing was revoked. See pairing transport and evidence.
 This used fresh Metro JavaScript with the existing debug APK, not a release native build.
 
 ## Localhost user viewing
@@ -344,7 +344,7 @@ Native owner/developer workspace events include `library`, `agent`, `tools` and 
 existing screenshot action. Each is bound to the admitted viewer and exact remote
 workspace; app-only connections cannot emit these events. Normal workspace/fullscreen
 presentation does not change the grant or create another service. See
-[developer navigation](../product-navigation/README.md) for the shared shortcuts.
+developer navigation for the shared shortcuts.
 
 Plain `http://localhost` development clients accept user invitations through the
 preview gateway. The browser bridge stores user credentials in origin-scoped
@@ -475,7 +475,7 @@ resuming. A denied reopen or an authenticated revocation closes the viewer; reco
 never extends its original expiry or substitutes another credential. Android recovery
 reloads the retained document at its current URL, so page JavaScript memory may reset.
 Ordinary background/resume retains the document when authorization remains valid.
-The [Android diagnostic qualification](../../../../../../output/android-recovery-release-20260913/checks.md)
+The Android diagnostic qualification
 records physical Android 11 background, host restart and revocation/denied-reopen evidence
 for its exact engineering APK. Final release artifact acceptance remains separate.
 
@@ -559,7 +559,7 @@ The browser's `native-video-viewer.ts` first negotiates host-only ICE over the e
 native socket control. Optional explicit remote retry closes the LAN attempt before
 requesting a fresh paid relay admission. Only host-issued TURN credentials configure
 the new peer, whose ICE policy permits direct connections with TURN as a fallback
-after paid remote admission. See the [direct-first record](../../../../../../docs/implementation/direct-first-turn-20261004.md).
+after paid remote admission. See the direct-first record.
 SDK media requests have an independent
 bounded owner so they cannot delay PNG or native input. `simulatorVideoStream`
 is an in-process browser accessor; MediaStream never
@@ -604,7 +604,7 @@ Unknown-route polling is conservatively capped; request shape is not LAN evidenc
 The localhost gateway remains selected on its existing origins. Focused source
 and real-themed Chromium layout checks pass; live hosted E2EE/HTTPS, physical
 devices and native video remain unqualified. This source is outside the accepted
-release candidate. See the [continuation record](../../../../../../docs/implementation/hosted-native-browser-source-20261001.md).
+release candidate. See the continuation record.
 
 ## Host app icons (2026-10-03)
 
@@ -614,7 +614,7 @@ display bytes for the library, opening cover, shared tiles and running app menu.
 The developer Shared with you surface reads that cache without contacting hosts.
 Old hosts, missing icons and failed lookups retain the normal app flow and image
 or initials fallback. Icon refresh is tied to library connection refresh; it does
-not restart an app. See the [implementation record](../../../../../../docs/implementation/app-icons-20261003.md).
+not restart an app. See the implementation record.
 
 ## Native idle-home exit scope (2026-10-08)
 
@@ -645,5 +645,5 @@ reload the app or change host, protocol, media consent or App-only authority.
 The native helper owns only this button's gesture and current-viewer position;
 existing menu actions and edge navigation keep their owners. Source and Android
 handler checks pass; rebuilt iOS/Android appearance and physical gestures remain
-pending. See the [native guide](../../../modules/amble-client-preview/README.md#movable-phone-preview-controls-2026-10-13-source-candidate)
-and [implementation record](../../../../../../docs/implementation/preview-controls-drag-20261013.md).
+pending. See the native guide
+and implementation record.

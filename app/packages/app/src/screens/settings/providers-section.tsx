@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import type { TFunction } from "i18next";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
@@ -602,17 +602,26 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
   );
 }
 
+interface AgentSoftwareSectionProps extends ProvidersSectionProps {
+  /** A row that shares the card with the Local models row, above it. */
+  children?: ReactNode;
+}
+
 /**
  * Configured agent software and the browse catalog. It lists installed providers with their
  * readiness and actions and keeps the install catalog behind Browse so the default page stays
  * short. It owns no credential or model state; Set up opens the existing provider-setup owner.
  */
-export function AgentSoftwareSection({ serverId }: ProvidersSectionProps) {
-  return <HostAgentSoftwareSection key={serverId} serverId={serverId} />;
+export function AgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
+  return (
+    <HostAgentSoftwareSection key={serverId} serverId={serverId}>
+      {children}
+    </HostAgentSoftwareSection>
+  );
 }
 
 /** Each selected computer owns a separate installation and setup generation. */
-function HostAgentSoftwareSection({ serverId }: ProvidersSectionProps) {
+function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
   const { t } = useTranslation();
   const catalogHeader = useMemo(() => ({ title: t("providerCatalog.title") }), [t]);
   const toast = useToast();
@@ -971,7 +980,10 @@ function HostAgentSoftwareSection({ serverId }: ProvidersSectionProps) {
         ) : null}
       </SettingsSection>
 
-      <LocalModelHelp serverId={serverId} />
+      <View style={settingsStyles.card} testID="host-page-provider-links">
+        {children}
+        <LocalModelHelp serverId={serverId} bordered={Boolean(children)} />
+      </View>
 
       {catalogOpen && catalogAvailable ? (
         <AdaptiveModalSheet

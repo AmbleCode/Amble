@@ -1,4 +1,9 @@
-export { BotsHermesSection } from "./section";
+export {
+  BotsCheckpointsSection,
+  BotsCuratorSection,
+  BotsHermesSection,
+  BotsImportSection,
+} from "./section";
 export {
   BotCheckpointsPanel,
   type BotsHermesClient,

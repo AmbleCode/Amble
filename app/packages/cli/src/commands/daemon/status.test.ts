@@ -26,7 +26,8 @@ vi.mock("@getpaseo/server/configuration", () => ({
   resolveConfigFromPersisted: () => ({ listen: "test-pipe" }),
   getMainListenAddress: (listen: string) => listen.split(",", 1)[0].trim(),
 }));
-vi.mock("../../utils/client.js", () => ({
+vi.mock("../../utils/client.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../utils/client.js")>()),
   connectToDaemon: mocks.connect,
   buildDaemonConnectionCommandError: ({ error }: { error: unknown }) => error,
 }));

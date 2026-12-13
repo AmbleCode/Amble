@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useMemo, useRef, useState, type ReactElement } from "react";
 import { Text, View, type LayoutChangeEvent, type PressableStateCallbackType } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
@@ -12,13 +12,41 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { DotsData } from "./model";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { getStatusDotColor } from "@/utils/status-dot-color";
+import { BotTileDetails, type BotTileDetail } from "./kit/components/bot-tile";
+import type { Dot, DotsData } from "./model";
 import { DotMascot } from "./mascot";
-import { botChatLabel, projectSummary } from "./project-board/model";
+import { botChatLabel, projectCoordinatorId, projectSummary } from "./project-board/model";
 import { BotRosterRow, type BotRosterActions } from "./roster-menu";
-import { boardEntries, boardEntryKey, boardEntryKeys, type BoardEntry } from "./board-list-model";
+import {
+  boardEntries,
+  boardEntryKey,
+  boardEntryKeys,
+  savedBoardEntries,
+  type BoardEntry,
+  type BoardListOptions,
+} from "./board-list-model";
 
 const AVATAR = 36;
+
+export interface BoardListing extends BoardListOptions {
+  /** The Bot whose chat is shown. */
+  selectedDotId: string | null;
+  /** Beside the "Messages" heading, such as how many things wait on the person. */
+  note?: string;
+}
+
+function isCurrentSelection(
+  entry: BoardEntry,
+  data: DotsData,
+  destination: "bots" | "projects" | "room" | null | undefined,
+) {
+  if (entry.kind === "bot") {
+    return !destination && data.tab === "dots" && data.selectedDotId === entry.id;
+  }
+  return destination === "room" && data.selectedProjectId === entry.id;
+}
 
 /** Up to four member mascots in a round 2×2 tile, like a group chat's avatar. */
 export function GroupAvatar({ identities }: { identities: readonly string[] }) {
@@ -37,34 +65,154 @@ export function GroupAvatar({ identities }: { identities: readonly string[] }) {
 
 type Translate = (key: string, values?: Record<string, string>) => string;
 
+/**
+ * A Bot row's second line. Its status, when the frame knows one, takes the place of the latest
+ * chat's title; a draft still shows while nothing about the Bot needs the person.
+ */
+function botSecondary(
+  entry: Extract<BoardEntry, { kind: "bot" }>,
+  data: DotsData,
+  name: string,
+  detail: BotTileDetail | undefined,
+  t: Translate,
+) {
+  const draft = data.tasks[entry.dot.id]?.trim();
+  const quiet = !detail?.bucket || detail.bucket === "done";
+  if (draft && quiet) return t("Draft: {{text}}", { text: draft });
+  if (detail?.status) return detail.status;
+  if (entry.latest) return botChatLabel(entry.latest.title, name, t);
+  return t("Start a conversation");
+}
+
+function teamCount(count: number, t: Translate): string {
+  if (count === 0) return t("No bots yet");
+  return count === 1 ? t("1 bot") : t("{{count}} bots", { count: String(count) });
+}
+
+/** A chat title that lists the team ("... manage your team, Ada, Bo") repeats what the rows show. */
+function namesAMember(title: string, names: readonly string[]): boolean {
+  const lower = title.toLowerCase();
+  return names.some((name) => name.length > 1 && lower.includes(name.toLowerCase()));
+}
+
 function rowContent(
   entry: BoardEntry,
   data: DotsData,
   summary: ReturnType<typeof projectSummary> | null,
   t: Translate,
+  detail: BotTileDetail | undefined,
+  team: boolean,
 ) {
   if (entry.kind === "bot") {
-    const draft = data.tasks[entry.dot.id]?.trim();
-    let secondary = t("Start a conversation");
-    if (draft) secondary = t("Draft: {{text}}", { text: draft });
     const name = entry.dot.name.trim() || t("Unnamed bot");
-    if (!draft && entry.latest) secondary = botChatLabel(entry.latest.title, name, t);
     return {
       name,
-      secondary,
+      secondary: botSecondary(entry, data, name, detail, t),
       avatar: <DotMascot identity={entry.dot.id} size={AVATAR} />,
     };
   }
   const members = summary?.members ?? [];
-  let secondary =
-    members.map((dot) => dot.name.trim() || t("Unnamed bot")).join(", ") || t("No bots yet");
+  const names = members.map((dot) => dot.name.trim()).filter(Boolean);
+  // With the team listed as rows beneath, the project's own line never spells the members out.
+  let secondary = team
+    ? teamCount(members.length, t)
+    : members.map((dot) => dot.name.trim() || t("Unnamed bot")).join(", ") || t("No bots yet");
   if (summary?.draft) secondary = t("Draft: {{text}}", { text: summary.draft });
-  else if (summary?.latestChat) secondary = summary.latestChat.title.trim() || t("Untitled chat");
+  else if (summary?.latestChat) {
+    const title = summary.latestChat.title.trim() || t("Untitled chat");
+    if (!team || !namesAMember(title, names)) secondary = title;
+  }
   return {
     name: entry.project.name.trim() || t("Untitled project"),
     secondary,
     avatar: <GroupAvatar identities={members.map((dot) => dot.id)} />,
   };
+}
+
+/** A Bot row inside its menu: the frame's (with Pin, Hide and schedule) when it has one. */
+function RowMenu({
+  entry,
+  frame,
+  roster,
+  children,
+}: {
+  entry: BoardEntry;
+  frame: BotTileDetail["frame"];
+  roster?: BotRosterActions;
+  children: ReactElement;
+}) {
+  if (frame) return frame(children);
+  if (!roster || entry.kind !== "bot") return children;
+  return (
+    <BotRosterRow dot={entry.dot} actions={roster}>
+      {children}
+    </BotRosterRow>
+  );
+}
+
+function rowTestSuffix(entry: BoardEntry): string {
+  if (entry.kind === "bot" && entry.repeat) return `member-${entry.under}-${entry.id}`;
+  return `${entry.kind}-${entry.id}`;
+}
+
+function rowLabel(
+  entry: BoardEntry,
+  name: string,
+  memberStatus: string | null,
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  if (entry.kind !== "bot") return t("Open project {{name}}", { name });
+  if (!memberStatus) return t("Open bot {{name}}", { name });
+  return t("Open bot {{name}}. {{status}}", { name, status: memberStatus });
+}
+
+/** The avatar, status dot, names and last-activity date inside a row. */
+function BoardRowContent({
+  entry,
+  name,
+  secondary,
+  avatar,
+  detail,
+  bucket,
+  selected,
+}: {
+  entry: BoardEntry;
+  name: ReturnType<typeof rowContent>["name"];
+  secondary: ReturnType<typeof rowContent>["secondary"];
+  avatar: ReturnType<typeof rowContent>["avatar"];
+  detail: BotTileDetail | undefined;
+  bucket: BotTileDetail["bucket"] | undefined;
+  selected: boolean;
+}) {
+  const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
+  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
+  return (
+    <>
+      <View style={styles.avatarSlot}>
+        {avatar}
+        {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
+      </View>
+      <View style={styles.body}>
+        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
+          {name}
+        </Text>
+        <Text style={styles.secondary} numberOfLines={1}>
+          {secondary}
+        </Text>
+        {role ? (
+          <Text style={styles.secondary} numberOfLines={1}>
+            {role}
+          </Text>
+        ) : null}
+        {detail?.extra ?? null}
+      </View>
+      {time && (
+        <Text style={styles.time} numberOfLines={1}>
+          {time}
+        </Text>
+      )}
+    </>
+  );
 }
 
 function BoardRow({
@@ -76,9 +224,12 @@ function BoardRow({
   isActive,
   onRowHeight,
   roster,
+  team,
 }: {
   entry: BoardEntry;
   data: DotsData;
+  /** The team is listed as rows under each project. */
+  team?: boolean;
   selected: boolean;
   open(entry: BoardEntry): void;
   drag?(): void;
@@ -101,10 +252,16 @@ function BoardRow({
     [hovered, selected, isActive],
   );
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
+  const detailOf = useContext(BotTileDetails);
+  const detail = entry.kind === "bot" ? detailOf?.(entry.id) : undefined;
+  // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
+  const bucket =
+    entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
-  const { name, secondary, avatar } = rowContent(entry, data, summary, t);
-  const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
+  const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
+  const member = entry.kind === "bot" && Boolean(entry.under);
+  const memberStatus = member ? (detail?.status ?? secondary) : null;
   const key = boardEntryKey(entry);
   const layout = useCallback(
     (event: LayoutChangeEvent) => onRowHeight(key, event.nativeEvent.layout.height),
@@ -113,45 +270,37 @@ function BoardRow({
   const rowButton = (
     <PressHighlight
       accessibilityRole="button"
-      accessibilityLabel={
-        entry.kind === "bot"
-          ? t("Open bot {{name}}", { name })
-          : t("Open project {{name}}", { name })
-      }
+      accessibilityLabel={rowLabel(entry, name, memberStatus, t)}
       accessibilityState={accessibilityState}
       onPress={press}
-      onLongPress={drag}
+      onLongPress={member ? undefined : drag}
       delayLongPress={220}
       onHoverIn={enter}
       onHoverOut={leave}
       style={rowStyle}
-      testID={`bot-board-${entry.kind}-${entry.id}`}
+      testID={`bot-board-${rowTestSuffix(entry)}`}
     >
-      <View style={styles.avatarSlot}>{avatar}</View>
-      <View style={styles.body}>
-        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
-          {name}
-        </Text>
-        <Text style={styles.secondary} numberOfLines={1}>
-          {secondary}
-        </Text>
-      </View>
-      {time && (
-        <Text style={styles.time} numberOfLines={1}>
-          {time}
-        </Text>
-      )}
+      <BoardRowContent
+        entry={entry}
+        name={name}
+        secondary={secondary}
+        avatar={avatar}
+        detail={detail}
+        bucket={bucket}
+        selected={selected}
+      />
     </PressHighlight>
   );
   return (
-    <View onLayout={layout} style={styles.cell} testID={`bot-board-row-${entry.kind}-${entry.id}`}>
-      {roster && entry.kind === "bot" ? (
-        <BotRosterRow dot={entry.dot} actions={roster}>
-          {rowButton}
-        </BotRosterRow>
-      ) : (
-        rowButton
-      )}
+    <View
+      onLayout={layout}
+      style={[styles.cell, member && styles.memberCell]}
+      role={team ? "listitem" : undefined}
+      testID={`bot-board-row-${rowTestSuffix(entry)}`}
+    >
+      <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
+        {rowButton}
+      </RowMenu>
     </View>
   );
 }
@@ -171,6 +320,8 @@ export function BotsBoardList({
   reorderMessages,
   onSnapOffsets,
   roster,
+  listing,
+  openTools,
 }: {
   data: DotsData;
   /** Reports each row's top offset within the list so the scroller can settle on a row boundary. */
@@ -186,10 +337,14 @@ export function BotsBoardList({
   reorderMessages?(order: readonly string[]): void;
   /** Right-click and "More" actions on each bot row; absent keeps rows as plain buttons. */
   roster?: BotRosterActions;
+  /** The new layout's changes to the list; the current layout passes none. */
+  listing?: BoardListing;
+  /** Opens the Amble tools menu (projects, spaces, call, backups, settings). */
+  openTools?(): void;
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
-  const entries = useMemo(() => boardEntries(data), [data]);
+  const entries = useMemo(() => boardEntries(data, listing), [data, listing]);
   const overviewState = useMemo(() => ({ selected: destination === "bots" }), [destination]);
   const open = useCallback(
     (entry: BoardEntry) => {
@@ -237,7 +392,7 @@ export function BotsBoardList({
   const dragEnd = useCallback(
     (next: BoardEntry[]) => {
       if (!reorderMessages || !next.length) return;
-      reorderMessages(boardEntryKeys(next));
+      reorderMessages(boardEntryKeys(savedBoardEntries(next)));
     },
     [reorderMessages],
   );
@@ -258,18 +413,20 @@ export function BotsBoardList({
         entry={item}
         data={data}
         selected={
-          item.kind === "bot"
-            ? !destination && data.tab === "dots" && data.selectedDotId === item.id
-            : destination === "room" && data.selectedProjectId === item.id
+          listing
+            ? listing.selectedDotId ===
+              (item.kind === "bot" ? item.id : projectCoordinatorId(item.id))
+            : isCurrentSelection(item, data, destination)
         }
         open={open}
         drag={drag}
         isActive={isActive}
         onRowHeight={rowHeight}
         roster={roster}
+        team={listing?.team}
       />
     ),
-    [data, destination, open, rowHeight, roster],
+    [data, destination, listing, open, rowHeight, roster],
   );
   return (
     <View style={styles.list} testID="bot-board" onLayout={listLayout}>
@@ -283,8 +440,9 @@ export function BotsBoardList({
           testID="bot-board-overview"
         >
           <Text style={styles.heading}>{t("Messages")}</Text>
+          {listing?.note ? <Text style={styles.note}>{listing.note}</Text> : null}
         </PressHighlight>
-        {(newBot || newProject) && (
+        {(newBot || newProject || openTools) && (
           <DropdownMenu>
             <DropdownMenuTrigger
               accessibilityRole="button"
@@ -305,6 +463,11 @@ export function BotsBoardList({
                   {t("New project")}
                 </DropdownMenuItem>
               )}
+              {openTools && (
+                <DropdownMenuItem onSelect={openTools} testID="bots-next-open-amble-tools">
+                  {t("Amble tools")}
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         )}
@@ -312,7 +475,7 @@ export function BotsBoardList({
       {!entries.length && (
         <Text style={styles.secondary}>{t("Add a bot or a project to get started.")}</Text>
       )}
-      <View onLayout={dragListLayout}>
+      <View onLayout={dragListLayout} accessibilityRole={listing?.team ? "list" : undefined}>
         <DraggableList
           testID="bot-board-rows"
           data={entries}
@@ -336,7 +499,25 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[1],
     minHeight: 36,
   },
-  headingButton: { minHeight: 36, justifyContent: "center", paddingHorizontal: theme.spacing[1] },
+  headingButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    minHeight: 36,
+    paddingHorizontal: theme.spacing[1],
+  },
+  note: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
+  dot: (bucket: SidebarStateBucket) => ({
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 10,
+    height: 10,
+    borderRadius: theme.borderRadius.full,
+    borderWidth: theme.borderWidth[2],
+    borderColor: theme.colors.surface0,
+    backgroundColor: getStatusDotColor({ theme, bucket }) ?? "transparent",
+  }),
   touchTarget: { minWidth: 44, minHeight: 44 },
   heading: {
     color: theme.colors.foregroundMuted,
@@ -352,6 +533,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   addIcon: { color: theme.colors.foregroundMuted },
   cell: { paddingBottom: theme.spacing[0.5] },
+  memberCell: { paddingLeft: theme.spacing[6] },
   row: {
     flexDirection: "row",
     alignItems: "center",

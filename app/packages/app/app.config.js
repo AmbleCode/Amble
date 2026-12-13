@@ -15,6 +15,7 @@ const withClientPreview = require("./plugins/with-client-preview");
 const withLegalAssets = require("./plugins/with-legal-assets");
 const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
 const withWatchCompanion = require("./plugins/with-watch-companion");
+const withWatchLaunch = require("./plugins/with-watch-launch");
 const withNotificationAvatars = require("./plugins/with-notification-avatars");
 const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
 const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
@@ -207,6 +208,8 @@ export default applyAmbleIdentity({
       withAndroidReleaseCompatibility,
       ["expo-secure-store", { configureAndroidBackup: true }],
       ["expo-router", { asyncRoutes: { web: "production" } }],
+      // Listed before paste input: see the note in the plugin.
+      ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchLaunch] : []),
       withPasteInput,
       withIosPodDeploymentTarget,
       ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),

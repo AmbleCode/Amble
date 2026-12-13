@@ -26,6 +26,8 @@ const SETUP_READ_METHODS = new Set([
 ]);
 const APP_SERVER_GRACEFUL_SHUTDOWN_TIMEOUT_MS = 2_000;
 const APP_SERVER_FORCE_SHUTDOWN_TIMEOUT_MS = 1_000;
+// How long a startup stdin error waits for the exiting child to report why.
+const APP_SERVER_STARTUP_EXIT_GRACE_MS = 500;
 const STDERR_BUFFER_LIMIT = 8192;
 
 interface JsonRpcRequest {
@@ -278,7 +280,6 @@ export class CodexAppServerClient {
     };
 
     child.stdout.on("error", (error) => void this.failTransport(error));
-    child.stdin.on("error", (error) => void this.failTransport(error));
 
     child.stderr.on("data", (chunk) => {
       this.stderrBuffer += chunk.toString();
@@ -295,9 +296,16 @@ export class CodexAppServerClient {
     const isInitializing = () =>
       Array.from(this.pending.values()).some((request) => request.method === "initialize");
     child.stdin.on("error", (error) => {
-      // During startup, close owns the final stderr and exit reason. The startup
-      // coordinator's deadline also covers a child that closes stdin and stays alive.
-      if (!isInitializing()) this.terminateAfterStreamFailure(error);
+      // A redacted startup has no exit report worth waiting for, so it fails at once.
+      if (this.setupDiagnostic || !isInitializing()) {
+        void this.failTransport(error);
+        return;
+      }
+      // During startup, close owns the final stderr and exit reason. A child that
+      // closes stdin and stays alive is stopped after a short grace.
+      setTimeout(() => {
+        if (isInitializing()) void this.failTransport(error);
+      }, APP_SERVER_STARTUP_EXIT_GRACE_MS);
     });
 
     const reportExit = (code: number | null, signal: NodeJS.Signals | null) => {
@@ -343,6 +351,10 @@ export class CodexAppServerClient {
 
   hasPendingRequests(): boolean {
     return this.pending.size > 0 || this.activeProviderRequests > 0;
+  }
+
+  isDisposed(): boolean {
+    return this.disposed;
   }
 
   request(

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Locator, TestInfo } from "@playwright/test";
@@ -6,6 +7,7 @@ import { gotoAppShell, openSettings } from "./app";
 import { openModelPicker } from "./agent-profiles";
 import { openAgentRoute } from "./mock-agent";
 import { connectNewWorkspaceDaemonClient, openGlobalNewWorkspaceComposer } from "./new-workspace";
+import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { copyPluginExample } from "./plugin-fixture";
 import { seedWorkspace, type SeededWorkspace } from "./seed-client";
 import { getServerId } from "./server-id";
@@ -76,6 +78,7 @@ export const test = base.extend<{ providerIcons: ProviderIconJourney }>({
           try {
             await page.setViewportSize(WIDE);
             await gotoAppShell(page);
+            await approveClientPluginsInUi(page, ["provider-direct-example"]);
             const iconPaths = await readIconPaths(page, plugin.directory);
             await provide({ page, testInfo, iconPaths, workspace });
           } finally {
@@ -110,7 +113,7 @@ export async function verifyProviderSettings({
       name: "Direct provider example provider details",
       exact: true,
     });
-    await expectProviderIcon(page.getByTestId(/^provider-row-/).filter({ has: opener }), iconPaths);
+    await expectProviderIcon(page.getByTestId(/^provider-row-/).and(opener), iconPaths);
     await capture(page, testInfo, "provider-settings");
     await page.getByTestId("settings-back-to-workspace").click();
   });

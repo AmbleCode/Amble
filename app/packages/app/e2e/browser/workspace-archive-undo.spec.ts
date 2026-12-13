@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
@@ -43,6 +44,8 @@ import {
   waitForSidebarHydration,
   waitForWorkspaceInSidebar,
 } from "../support/helpers/workspace-ui";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 async function clearIndexedDbDatabases(page: Page): Promise<void> {
   await page.evaluate(async () => {

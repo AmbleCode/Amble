@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Regression: app-style restart requests must trigger supervised worker restart
@@ -204,7 +205,16 @@ import('node:fs').then(({appendFileSync}) => {
     "worker pid should change after restart",
   );
   assert(isProcessRunning(statusAfterRestart.pid), "replacement worker should remain running");
-  const current = await readDaemonInstance(paseoHome);
+  // The replacement answers before it reports ready, and the endpoint is recorded at readiness.
+  let current = await readDaemonInstance(paseoHome);
+  await waitFor(
+    async () => {
+      current = await readDaemonInstance(paseoHome);
+      return Boolean(current?.listen);
+    },
+    Math.max(1, deadline - Date.now()),
+    "daemon did not remain bound after restart",
+  );
   assert(current?.listen, "daemon should remain bound after restart");
   assert.strictEqual(
     current.pid,

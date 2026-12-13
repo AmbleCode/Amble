@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { lstat, mkdir, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -89,6 +89,15 @@ async function downloadToFile(options: DownloadToFileOptions): Promise<void> {
     await rm(tmpPath, { force: true }).catch(() => undefined);
     throw error;
   }
+}
+
+/** An archive left from an earlier attempt is checked again; one that differs is discarded. */
+async function verifyCachedArchive(archivePath: string, sha256: string, url: string) {
+  const digest = createHash("sha256");
+  for await (const chunk of createReadStream(archivePath)) digest.update(chunk);
+  if (digest.digest("hex") === sha256) return;
+  await rm(archivePath, { force: true });
+  throw new Error(`SPEECH_MODEL_CHECKSUM_MISMATCH: ${url}`);
 }
 
 async function extractTarArchive(
@@ -226,6 +235,8 @@ export async function ensureSherpaOnnxModel(
     }
     if (options.modelId === "parakeet-tdt-0.6b-v2-int8" && retainedArchive)
       await verifyParakeetV2ArchiveIdentity(archivePath, options.signal);
+    else if (spec.sha256 && (await isNonEmptyFile(archivePath)))
+      await verifyCachedArchive(archivePath, spec.sha256, spec.archiveUrl);
     if (!(await isNonEmptyFile(archivePath))) {
       await downloadToFile({
         url: spec.archiveUrl,

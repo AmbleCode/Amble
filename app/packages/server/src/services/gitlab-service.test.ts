@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 
 import type { PullRequestCommandStatus } from "./forge-service.js";
@@ -591,6 +592,27 @@ describe("createGitLabService", () => {
       "main",
       "--yes",
     ]);
+  });
+
+  it("parses a legacy merge request URL without the /-/ segment from glab output", async () => {
+    const { service } = makeService(() =>
+      ok(
+        "Creating merge request for release/v0.4.0 into main\n" +
+          "http://gitlab.example.test/group/project/merge_requests/42\n",
+      ),
+    );
+    const result = await service.createPullRequest({
+      cwd: "/repo",
+      repo: "group/project",
+      title: "Ship it",
+      head: "release/v0.4.0",
+      base: "main",
+      body: "Body",
+    });
+    expect(result).toEqual({
+      url: "http://gitlab.example.test/group/project/merge_requests/42",
+      number: 42,
+    });
   });
 
   it("merges with the requested strategy when GitLab reports the MR as mergeable", async () => {

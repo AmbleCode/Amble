@@ -3,7 +3,8 @@ import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import { isNative } from "@/constants/platform";
 import { Check, CircleAlert, Play, WandSparkles, type LucideIcon } from "lucide-react-native";
-import { Pressable, Text, View, type GestureResponderEvent } from "react-native";
+import { Text, View, type GestureResponderEvent } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Button } from "@/components/ui/button";
 import { controlIconSize, createControlGeometry } from "@/components/ui/control-geometry";
 import {

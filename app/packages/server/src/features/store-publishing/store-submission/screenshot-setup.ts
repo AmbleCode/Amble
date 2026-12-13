@@ -1,6 +1,7 @@
 import type { ScreenshotScaffoldId } from "@getpaseo/protocol/store-submission";
 import { STORE_SUBMISSION_CODES, StoreSubmissionError } from "./errors.js";
 import { hasNativeAndroidProject, hasNativeIosProject } from "./screenshot-requirements.js";
+import { RELEASE_TOOL_REQUIREMENTS } from "./requirement-messages.js";
 
 export interface ScreenshotScaffoldEnvironment {
   readTextFile(path: string): string | null;
@@ -158,9 +159,9 @@ function scaffoldRequirement(
   id: ScreenshotScaffoldId,
 ): string | undefined {
   if (id === "ios-ui-test" && !hasNativeIosProject(env, cwd))
-    return "Generate the native iOS project before creating a UI test. Then add it to a shared Xcode UI Test scheme.";
+    return RELEASE_TOOL_REQUIREMENTS.uiTestNeedsProject;
   if (id === "android-instrumentation-test" && !hasNativeAndroidProject(env, cwd))
-    return "Generate the native Android project before creating an instrumentation test.";
+    return RELEASE_TOOL_REQUIREMENTS.instrumentationNeedsProject;
   return undefined;
 }
 

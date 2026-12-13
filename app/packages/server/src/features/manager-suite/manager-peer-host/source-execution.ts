@@ -41,7 +41,21 @@ export function createManagerSourceExecution(ports: {
   status(link: ManagerPeerLink, requestId: string): Promise<ManagerCurrentRemoteSnapshot>;
   evidence(grantId: string): Capture | undefined;
 }) {
-  const reviews = new Map<string, Capture & { packet: ManagerPeerExecutionReviewPacket }>();
+  const reviews = new Map<string, ManagerPeerExecutionReviewPacket>();
+  // The latest review reply for each grant, with its own age and connection guard. Status polls
+  // replace the grant's latest reply but not this one, so a saved review stays checkable, and a
+  // newer review that says something else still refuses it.
+  const replies = new Map<string, Capture>();
+  const readReview = async (
+    link: ManagerPeerLink,
+    requestId: string,
+    payload: ManagerPeerPayload,
+  ) => {
+    await ports.request(link, requestId, payload);
+    const reply = ports.evidence(link.binding.grantId);
+    if (reply?.packet.kind === "execution-review") replies.set(link.binding.grantId, reply);
+    return reply;
+  };
   const assertTerminals = (
     taskId: string,
     entries: ManagerPeerTerminal[],
@@ -54,7 +68,12 @@ export function createManagerSourceExecution(ports: {
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
     }
   };
-  const validate = (packet: ManagerPeerExecutionEvidencePacket, authority: ManagerAuthority) => {
+  // Qualification reads the latest peer reply. A saved review passes its own reply instead.
+  const validate = (
+    packet: ManagerPeerExecutionEvidencePacket,
+    authority: ManagerAuthority,
+    reply = () => ports.evidence(packet.binding.grantId),
+  ) => {
     const current = ports.host().service.getEffectiveExecution(packet.sourceTask.id, authority);
     if (
       managerPeerDigest(current.execution) !== managerPeerDigest(packet.execution) ||
@@ -66,7 +85,7 @@ export function createManagerSourceExecution(ports: {
     const assertCurrent = () => {
       current.assertCurrent();
       assertTerminals(packet.sourceTask.id, packet.producerTerminals, authority);
-      const captured = ports.evidence(packet.binding.grantId);
+      const captured = reply();
       if (!captured || managerPeerDigest(captured.packet) !== managerPeerDigest(packet))
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
       captured.assertCurrent();
@@ -86,7 +105,7 @@ export function createManagerSourceExecution(ports: {
         projectId: packet.binding.targetProjectId,
         workspaceId: packet.binding.targetWorkspaceId,
       });
-      await ports.request(link, `execution-review-read:${randomUUID()}`, {
+      const reply = await readReview(link, `execution-review-read:${randomUUID()}`, {
         operation: "reviewEvidence",
         execution: packet.execution,
         attemptId: packet.kind === "execution-review" ? packet.inspection.attemptId : "unavailable",
@@ -94,7 +113,7 @@ export function createManagerSourceExecution(ports: {
         deliverableIds: packet.sourceTask.deliverables.map((output) => output.id).slice(0, 12),
       });
       authority.assertCurrent();
-      return ports.evidence(packet.binding.grantId)?.packet;
+      return reply?.packet;
     },
     validateExecution: async (packet, authority) => validate(packet, authority as ManagerAuthority),
     assertEvidenceCurrent: (packet, authority) =>
@@ -233,14 +252,13 @@ export function createManagerSourceExecution(ports: {
         ports.host().store.remote.readExecutionDispatch(record.id, authority.principalKey);
       if (!original || original.kind !== "execution-review-dispatch")
         throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
-      await ports.request(link, `execution-review:${randomUUID()}`, {
+      const captured = await readReview(link, `execution-review:${randomUUID()}`, {
         operation: "reviewEvidence",
         execution: original.execution,
         attemptId: original.attemptId,
         resultRevision: input.task.resultRevision,
         deliverableIds: input.task.deliverables.map((output) => output.id).slice(0, 12),
       });
-      const captured = ports.evidence(link.binding.grantId);
       if (
         !captured ||
         captured.packet.kind !== "execution-review" ||
@@ -250,7 +268,7 @@ export function createManagerSourceExecution(ports: {
       const verified = await verifier.verifySourceReview(captured.packet, input.task, authority);
       if (verified.packet.kind !== "execution-review")
         throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
-      reviews.set(verified.packet.review.attemptId, { ...captured, packet: verified.packet });
+      reviews.set(verified.packet.review.attemptId, verified.packet);
       return verified.packet.review;
     },
   };
@@ -278,12 +296,12 @@ export function createManagerSourceExecution(ports: {
       const captured = reviews.get(review.attemptId);
       if (!captured) return false;
       if (
-        captured.packet.sourceTask.id !== task.id ||
-        captured.packet.sourceTask.resultRevision !== task.resultRevision ||
-        managerPeerDigest(captured.packet.review) !== managerPeerDigest(review)
+        captured.sourceTask.id !== task.id ||
+        captured.sourceTask.resultRevision !== task.resultRevision ||
+        managerPeerDigest(captured.review) !== managerPeerDigest(review)
       )
         throw new ManagerPeerError("MANAGER_PEER_REVOKED");
-      validate(captured.packet, authority).assertCurrent();
+      validate(captured, authority, () => replies.get(captured.binding.grantId)).assertCurrent();
       return true;
     },
   };

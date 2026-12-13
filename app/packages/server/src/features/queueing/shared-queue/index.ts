@@ -178,9 +178,18 @@ export class SharedPendingQueue {
           released.push(this.detachPayload(this.key(entry)));
           changed = true;
         }
-    for (const item of items) {
+    // The publisher's list is its send order: its rows trade places among the order numbers they
+    // hold, so a reordered queue also drains in that order when the publisher is offline.
+    const movable = items.filter(
+      (item) => !this.dispatching.has(this.key({ ...input, id: item.id })),
+    );
+    const orders = movable
+      .map(
+        (item) => this.entries.get(this.key({ ...input, id: item.id }))?.order ?? ++this.sequence,
+      )
+      .sort((a, b) => a - b);
+    for (const [index, item] of movable.entries()) {
       const key = this.key({ ...input, id: item.id });
-      if (this.dispatching.has(key)) continue;
       if (input.notificationSource)
         this.notificationSources.set(key, { ...input.notificationSource, queued: true });
       const previous = this.entries.get(key);
@@ -192,7 +201,7 @@ export class SharedPendingQueue {
         agentId: input.agentId,
         workspaceId: input.workspaceId,
         agentLabel: input.agentLabel.slice(0, 100),
-        order: previous?.order ?? ++this.sequence,
+        order: orders[index]!,
         online: true,
         ...(staged ? { staged: true } : {}),
         ...(staged && previous?.attachmentLabels

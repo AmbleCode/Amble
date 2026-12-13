@@ -28,7 +28,7 @@ import {
   ImportSessionSources,
   type ConversationImportSource,
 } from "@/components/import-session-sources";
-import { ProviderHistoryPanel } from "@/features/providers/provider-history";
+import { AddAllChats } from "@/features/providers/provider-history";
 import {
   archivedChatsQueryKey,
   type ArchivedChatsClient,
@@ -124,7 +124,7 @@ interface ImportSessionSheetProps {
   remoteUrl?: string | null;
 }
 
-/** `apps` is the automatic app history; `provider` lists individual sessions; `conversation` is file handoff. */
+/** `provider` lists individual sessions; `conversation` is file handoff. */
 type ImportSheetSource = ConversationImportSource;
 
 type SessionsQueryKey = ReadonlyArray<string | number | null>;
@@ -217,12 +217,37 @@ function buildSessionsQueriesConfig(args: {
   });
 }
 
+/** True from the first time something is shown until the sheet around it closes. */
+function useKeptOpen(active: boolean, visible: boolean): boolean {
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (!visible) setOpened(false);
+    else if (active) setOpened(true);
+  }, [active, visible]);
+  return active || (visible && opened);
+}
+
 function ConversationImportPanel({
   client,
+  kept,
   ...props
-}: Omit<ConversationHandoffFormProps, "client"> & { client?: ConversationHandoffClient | null }) {
-  if (client === undefined) return null;
-  return <ConversationHandoffForm {...props} client={client} />;
+}: Omit<ConversationHandoffFormProps, "client"> & {
+  client?: ConversationHandoffClient | null;
+  /** Opened in this visit of the sheet: stays mounted, hidden, behind the other sources. */
+  kept: boolean;
+}) {
+  const { t } = useTranslation();
+  if (!kept || client === undefined) return null;
+  return (
+    <View style={props.active ? styles.conversationPanel : styles.conversationHidden}>
+      {/* Why web and app chats arrive as a file or text: Amble cannot read them itself. */}
+      <Text style={styles.statusText} testID="import-session-web-chats-note">
+        {t("importSession.webApps.chatgptUnavailable")}
+      </Text>
+      <Text style={styles.statusText}>{t("importSession.webApps.claudeUnavailable")}</Text>
+      <ConversationHandoffForm {...props} client={client} />
+    </View>
+  );
 }
 
 function ImportSessionIntakeForm({
@@ -738,10 +763,12 @@ function hasListHeader(
     hasProviderErrors: boolean;
     isIntakeOpen: boolean;
     isSelectionMode: boolean;
+    canAddAll: boolean;
   },
 ): boolean {
   return (
     input.showFilter ||
+    input.canAddAll ||
     input.isIntakeOpen ||
     input.isSelectionMode ||
     !input.isClientReady ||
@@ -770,6 +797,8 @@ function SessionRows({
   onImportSession,
   sourceSwitcher,
   alternateBody,
+  children,
+  keepsChildren,
 }: {
   selectionMode: boolean;
   selectedKeys: ReadonlySet<string>;
@@ -778,6 +807,9 @@ function SessionRows({
   sourceSwitcher?: ReactNode;
   /** When set, replaces the individual-session list (apps history, archived chats). */
   alternateBody?: ReactNode;
+  /** Stays mounted across source changes, so what was typed into it is still there. */
+  children: ReactNode;
+  keepsChildren: boolean;
   visible: boolean;
   onClose: () => void;
   header: SheetHeader;
@@ -792,7 +824,11 @@ function SessionRows({
 }) {
   // Keep short results content-sized; only long lists need a bounded viewport.
   const virtualized =
-    alternateBody === undefined && ImportSessionList !== null && entries.length > 8;
+    // Virtualizing swaps the sheet's scroll owner, which would remount the kept panel.
+    alternateBody === undefined &&
+    !keepsChildren &&
+    ImportSessionList !== null &&
+    entries.length > 8;
   const renderSessionRow = useCallback(
     (entry: FetchRecentProviderSessionEntry) => {
       const key = getSessionRowKey(entry);
@@ -850,6 +886,7 @@ function SessionRows({
       contentStyle={virtualized ? styles.listBody : undefined}
     >
       {sourceSwitcher}
+      {children}
       {alternateBody !== undefined ? (
         alternateBody
       ) : ImportSessionList && virtualized ? (
@@ -910,7 +947,6 @@ export function ImportSessionSheet({
   const [isShowingAllDirectories, setIsShowingAllDirectories] = useState(false);
   const [source, setSource] = useState<ImportSheetSource>(initialSource);
   const [searchInput, setSearchInput] = useState("");
-  const [pageLimit, setPageLimit] = useState(PER_PROVIDER_LIMIT);
   const [selectedProvider, setSelectedProvider] = useState<string>(ALL_FILTER_VALUE);
 
   const scopeCwd = isShowingAllDirectories ? null : (cwd ?? null);
@@ -918,7 +954,6 @@ export function ImportSessionSheet({
   const supportsHistorySearch = useHostFeature(serverId, "agentHistorySearch");
   const supportsAutomaticImport = useHostFeature(serverId, "automaticSessionImport");
   const supportsSearch = {
-    apps: false,
     archived: supportsHistorySearch,
     provider: supportsProviderSearch,
     conversation: false,
@@ -933,11 +968,15 @@ export function ImportSessionSheet({
     setSearchInput("");
   }, [visible, initialSource]);
 
-  // A narrower or wider list starts at page one; keeping a grown limit would
-  // fetch 200 rows for a query that matches three.
-  useEffect(() => {
-    setPageLimit(PER_PROVIDER_LIMIT);
-  }, [query, scopeCwd]);
+  const [page, setPage] = useState({ cwd: scopeCwd, query, limit: PER_PROVIDER_LIMIT });
+  let pageLimit = page.limit;
+  const pageScopeChanged = page.cwd !== scopeCwd || page.query !== query;
+  // Reset before React Query observes the new scope. An effect starts a request
+  // at the previous scope's larger limit before resetting it to page one.
+  if (pageScopeChanged) {
+    pageLimit = PER_PROVIDER_LIMIT;
+    setPage({ cwd: scopeCwd, query, limit: PER_PROVIDER_LIMIT });
+  }
 
   const { entries: snapshotEntries, supportsSnapshot } = useProvidersSnapshot(serverId, {
     cwd: scopeCwd,
@@ -1268,7 +1307,6 @@ export function ImportSessionSheet({
   // Every query settles, errors included, so this stops turning (#2512).
   const archivedFetching = useIsFetching({ queryKey: archivedChatsQueryKey(serverId) });
   const isRefreshing = {
-    apps: false,
     archived: archivedFetching > 0,
     provider: queries.some((providerQuery) => providerQuery.isFetching),
     conversation: false,
@@ -1298,7 +1336,9 @@ export function ImportSessionSheet({
   );
 
   const handleShowAll = useCallback(() => setIsShowingAllDirectories(true), []);
-  const handleLoadMore = useCallback(() => setPageLimit(nextPageLimit), []);
+  const handleLoadMore = useCallback(() => {
+    setPage((current) => ({ ...current, limit: nextPageLimit(current.limit) }));
+  }, []);
 
   const hosts = useHosts();
   const hostLabel = useMemo(
@@ -1312,7 +1352,7 @@ export function ImportSessionSheet({
       subtitle: (
         <ScopeSubtitle
           hostLabel={hostLabel}
-          isScoped={source !== "apps" && scopeCwd !== null}
+          isScoped={scopeCwd !== null}
           onShowAll={handleShowAll}
         />
       ),
@@ -1329,7 +1369,7 @@ export function ImportSessionSheet({
           }
         : {}),
       actions:
-        source === "conversation" || source === "apps" ? undefined : (
+        source === "conversation" ? undefined : (
           <SheetHeaderActions
             canOpenIntake={canOpenIntake && source === "provider" && !isSelectionMode}
             isIntakeOpen={isIntakeOpen}
@@ -1390,6 +1430,30 @@ export function ImportSessionSheet({
     providerLabelById,
   });
   const showFilter = filterProviders.length > 1;
+  // "Add all" works on one provider: the chosen one, or the only one there is.
+  const addAllProvider =
+    selectedProvider !== ALL_FILTER_VALUE
+      ? selectedProvider
+      : filterProviders.length === 1
+        ? filterProviders[0]
+        : undefined;
+  const addAll = useMemo(
+    () =>
+      addAllProvider && client && supportsAutomaticImport && !requiresHostUpgrade
+        ? {
+            client,
+            provider: {
+              provider: addAllProvider,
+              label: providerLabelById.get(addAllProvider) ?? addAllProvider,
+            },
+          }
+        : null,
+    [addAllProvider, client, supportsAutomaticImport, requiresHostUpgrade, providerLabelById],
+  );
+  const handleAllAdded = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: sessionsQueryRoot }),
+    [queryClient, sessionsQueryRoot],
+  );
   const showLoadMore = hasMoreSessions(queries, pageLimit);
   const showListHeader = hasListHeader({
     showFilter,
@@ -1402,6 +1466,7 @@ export function ImportSessionSheet({
     hasProviderErrors: providerErrorRows.length > 0,
     isIntakeOpen: isIntakeOpen && canOpenIntake,
     isSelectionMode,
+    canAddAll: addAll !== null,
   });
   const listHeader = useMemo(
     () =>
@@ -1440,6 +1505,14 @@ export function ImportSessionSheet({
                 desktopPreventInitialFlash
               />
             </View>
+          ) : null}
+          {addAll && !isSelectionMode ? (
+            <AddAllChats
+              key={`${serverId}:${addAll.provider.provider}`}
+              client={addAll.client}
+              provider={addAll.provider}
+              onAdded={handleAllAdded}
+            />
           ) : null}
           <ImportSessionIntakeForm
             open={isIntakeOpen}
@@ -1481,6 +1554,9 @@ export function ImportSessionSheet({
     [
       showListHeader,
       showFilter,
+      addAll,
+      handleAllAdded,
+      serverId,
       filterTriggerStyle,
       handleFilterOpen,
       selectedProvider,
@@ -1555,51 +1631,14 @@ export function ImportSessionSheet({
     },
     [resetBulk],
   );
-  const handleImportFile = useCallback(
-    () => handleSourceChange("conversation"),
-    [handleSourceChange],
-  );
   const showConversation = conversationClient !== undefined;
 
   const showArchived = Boolean(onOpenArchived && archiveClient);
   const scopeKey = conversationHandoffScopeKey(serverId, cwd, workspaceId);
+  const keepsConversation = useKeptOpen(source === "conversation", visible);
   let alternateBody: ReactNode | undefined;
-  if (source === "apps") {
-    alternateBody = (
-      <ProviderHistoryPanel
-        key={scopeKey}
-        scopeKey={scopeKey}
-        serverId={serverId}
-        client={client}
-        active
-        providers={handoffProviders}
-        readiness={
-          !supportsAutomaticImport || requiresHostUpgrade
-            ? "unsupported"
-            : snapshotEntries === undefined
-              ? "loading"
-              : "ready"
-        }
-        onDone={onClose}
-        onImportFile={showConversation ? handleImportFile : undefined}
-      />
-    );
-  } else if (source === "conversation") {
-    alternateBody = (
-      <ConversationImportPanel
-        visible={visible}
-        active
-        scopeKey={scopeKey}
-        client={conversationClient}
-        providers={handoffProviders}
-        catalogStatus={conversationCatalogStatus(
-          requiresHostUpgrade,
-          snapshotEntries === undefined,
-        )}
-        targets={handoffTargets}
-        onCreated={handleConversationCreated}
-      />
-    );
+  if (source === "conversation") {
+    alternateBody = null;
   } else if (source === "archived") {
     alternateBody = (
       <ImportSessionArchived
@@ -1617,8 +1656,7 @@ export function ImportSessionSheet({
   const sourceSwitcher = useMemo(
     () => (
       <ImportSessionSources
-        enabled={showArchived || supportsAutomaticImport || showConversation}
-        showApps={supportsAutomaticImport}
+        enabled={showArchived || showConversation}
         showArchived={showArchived}
         showConversation={showConversation}
         source={source}
@@ -1626,14 +1664,7 @@ export function ImportSessionSheet({
         onChange={handleSourceChange}
       />
     ),
-    [
-      showArchived,
-      supportsAutomaticImport,
-      showConversation,
-      source,
-      importMutation.isPending,
-      handleSourceChange,
-    ],
+    [showArchived, showConversation, source, importMutation.isPending, handleSourceChange],
   );
 
   return (
@@ -1654,7 +1685,23 @@ export function ImportSessionSheet({
       onImportSession={handleImportSession}
       sourceSwitcher={sourceSwitcher}
       alternateBody={alternateBody}
-    />
+      keepsChildren={keepsConversation}
+    >
+      <ConversationImportPanel
+        kept={keepsConversation}
+        visible={visible}
+        active={source === "conversation"}
+        scopeKey={scopeKey}
+        client={conversationClient}
+        providers={handoffProviders}
+        catalogStatus={conversationCatalogStatus(
+          requiresHostUpgrade,
+          snapshotEntries === undefined,
+        )}
+        targets={handoffTargets}
+        onCreated={handleConversationCreated}
+      />
+    </SessionRows>
   );
 }
 
@@ -1839,6 +1886,13 @@ const styles = StyleSheet.create((theme) => ({
     alignItems: "center",
     gap: theme.spacing[2],
     paddingVertical: theme.spacing[2],
+  },
+  // Spaced like the sheet's other content, which this view stands in for.
+  conversationPanel: {
+    gap: theme.spacing[4],
+  },
+  conversationHidden: {
+    display: "none",
   },
   statusText: {
     color: theme.colors.foregroundMuted,

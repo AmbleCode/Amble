@@ -442,6 +442,10 @@ export function buildSchedulesRoute() {
   return "/schedules" as const;
 }
 
+export function buildWaitingRoute() {
+  return "/waiting" as const;
+}
+
 export function buildActivityRoute(
   options: {
     serverId?: string;
@@ -534,6 +538,7 @@ export const SETTINGS_SECTION_SLUGS = [
   "appearance",
   "sidebar",
   "chat",
+  "shared-chats",
   "shortcuts",
   "integrations",
   "marketplace",
@@ -605,7 +610,7 @@ const LEGACY_HOST_SECTION_SLUGS: Record<string, HostSectionSlug> = {
   "pair-device": "devices",
   agents: "tools",
   orchestration: "tools",
-  metadata: "workspaces",
+  metadata: "tools",
   host: "daemon",
   connections: "daemon",
 };

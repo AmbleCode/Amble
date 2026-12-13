@@ -26,7 +26,6 @@ import { AmbleLogo } from "@/features/navigation/branding/logo";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { isNative } from "@/constants/platform";
 import { canScanQr, canSearchLocalNetwork } from "@/hosts/add-host";
-import { useOpenSharedChats } from "@/features/conversations/workspace-share/links/index";
 import { isElectronRuntime } from "@/desktop/host";
 
 interface WelcomeAction {
@@ -197,7 +196,6 @@ export function WelcomeScreen() {
     router.push("/settings");
   }, [router]);
 
-  const handleOpenSharedChats = useOpenSharedChats();
   const handleOpenDirect = useAddHost({ method: "direct", onAdded: finishOnboarding });
   const handleOpenRemoteSsh = useAddHost({ method: "ssh", onAdded: finishOnboarding });
   const handleOpenPasteLink = useAddHost({ method: "link", onAdded: finishOnboarding });
@@ -311,15 +309,6 @@ export function WelcomeScreen() {
               <WelcomeActionButton key={action.key} action={action} />
             ))}
           </View>
-
-          <Button
-            variant="ghost"
-            onPress={handleOpenSharedChats}
-            style={styles.settingsButton}
-            testID="welcome-shared-chats"
-          >
-            {t("sharedChat.saved")}
-          </Button>
 
           <Button
             variant="ghost"

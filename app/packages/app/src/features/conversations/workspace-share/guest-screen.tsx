@@ -19,6 +19,7 @@ import type { SharedChatKey } from "@/i18n/resources/shared-chat";
 import { settingsStyles } from "@/styles/settings";
 import { createGuestChat, type GuestChatState } from "./guest-controller";
 import { GuestRow } from "./guest-items";
+import { SavedChatRow } from "./saved-chat-row";
 import { guestPorts, savedChats } from "./guest-ports";
 import { takePendingChat, takePendingLink } from "./intake";
 import { JoinSharedChatModal } from "./join-modal";
@@ -115,40 +116,9 @@ export function SharedChatScreen() {
       />
       {chats.length > 0 ? <Text style={shared.label}>{t("sharedChat.saved")}</Text> : null}
       {chats.map((chat) => (
-        <SavedRow key={chat.shareId} chat={chat} onOpen={setSelected} onRemove={remove} />
+        <SavedChatRow key={chat.shareId} chat={chat} onOpen={setSelected} onRemove={remove} />
       ))}
     </ScrollView>
-  );
-}
-
-function SavedRow({
-  chat,
-  onOpen,
-  onRemove,
-}: {
-  chat: SavedSharedChat;
-  onOpen: (chat: SavedSharedChat) => void;
-  onRemove: (shareId: string) => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const open = useCallback(() => onOpen(chat), [chat, onOpen]);
-  const remove = useCallback(() => void onRemove(chat.shareId), [chat.shareId, onRemove]);
-  let note = chat.workspaceLabel;
-  if (chat.ended === "expired") note = t("sharedChat.expiredTitle");
-  if (chat.ended === "ended") note = t("sharedChat.endedTitle");
-  return (
-    <View style={[settingsStyles.card, shared.card]}>
-      <Text style={shared.label}>{chat.title}</Text>
-      <Text style={shared.body}>{note}</Text>
-      <View style={shared.actions}>
-        <Button size="sm" onPress={open}>
-          {t("sharedChat.open")}
-        </Button>
-        <Button size="sm" variant="outline" onPress={remove}>
-          {t("sharedChat.remove")}
-        </Button>
-      </View>
-    </View>
   );
 }
 
@@ -354,7 +324,13 @@ function GuestChatView({ chat, onBack }: { chat: SavedSharedChat; onBack: () => 
           ) : null}
           <People state={state} onRename={rename} />
           <Messages items={state.items} me={state.name} />
-          <Composer state={state} onSend={send} />
+          {state.viewOnly ? (
+            <Text style={shared.body} testID="shared-chat-view-only">
+              {t("sharedChat.viewOnlyNotice")}
+            </Text>
+          ) : (
+            <Composer state={state} onSend={send} />
+          )}
         </>
       )}
     </View>

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { gotoAppShell } from "./app";
 import { addConnectedHostsAndReload, waitForConnectedHost } from "./hosts";
@@ -5,6 +6,7 @@ import { openProjectSettings } from "./project-settings";
 import { selectSettingsHost } from "./settings";
 import { waitForSidebarHydration } from "./workspace-ui";
 import { buildProjectsSettingsRoute } from "@/utils/host-routes";
+import { openSidebarSettings } from "./quick-access";
 
 const PROJECT_VISIBILITY_TIMEOUT = 30_000;
 
@@ -112,7 +114,7 @@ export async function openGroupedProjectSettings(
   page: Page,
   input: { serverId: string; projectName: string },
 ): Promise<void> {
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(/\/settings\/general$/);
   await selectSettingsHost(page, input.serverId);
   await page.locator('[data-testid="settings-host-section-projects"]:visible').click();

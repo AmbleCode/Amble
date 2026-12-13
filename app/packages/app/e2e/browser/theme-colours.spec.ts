@@ -1,11 +1,26 @@
 import { expect, test, metroTest } from "../support/fixtures";
+import type { Page } from "@playwright/test";
+
+/** Appearance shows every theme as a radio tile named after the theme. */
+function themeTile(page: Page, label: string) {
+  return page
+    .getByRole("radiogroup", { name: "Theme", exact: true })
+    .filter({ visible: true })
+    .first()
+    .getByRole("radio", { name: label, exact: true });
+}
+
+async function expectSelectedTheme(page: Page, label: string) {
+  await expect(themeTile(page, label)).toHaveAttribute("aria-checked", "true", {
+    timeout: 30_000,
+  });
+}
 
 const colours = [
   { name: "forest", label: "Forest", background: "rgb(25, 35, 29)" },
   { name: "teal", label: "Teal", background: "rgb(22, 37, 41)" },
   { name: "plum", label: "Plum", background: "rgb(35, 28, 43)" },
   { name: "rose", label: "Rose", background: "rgb(43, 28, 35)" },
-  { name: "amber", label: "Amber", background: "rgb(40, 34, 24)" },
 ] as const;
 
 for (const width of [1280, 390]) {
@@ -22,19 +37,14 @@ for (const width of [1280, 390]) {
       }
     });
     await page.goto("/settings/appearance");
-    const selector = page.getByTestId("settings-theme-selector").filter({ visible: true }).first();
-    await expect(selector).toHaveAccessibleName("Theme: Dark", { timeout: 30_000 });
+    await expectSelectedTheme(page, "Dark");
 
     for (const { name, label, background } of colours) {
-      await selector.click();
-      const item = page
-        .getByTestId(`settings-theme-option-${name}`)
-        .filter({ visible: true })
-        .first();
+      const item = themeTile(page, label);
       await item.scrollIntoViewIfNeeded();
       await expect(item).toBeVisible();
       await item.click();
-      await expect(selector).toHaveAccessibleName(`Theme: ${label}`);
+      await expectSelectedTheme(page, label);
       await expect
         .poll(() =>
           page.evaluate(() => JSON.parse(localStorage.getItem("@paseo:app-settings")!).theme),
@@ -56,19 +66,17 @@ for (const width of [1280, 390]) {
       await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`) });
 
       await page.reload();
-      await expect(selector).toHaveAccessibleName(`Theme: ${label}`, { timeout: 30_000 });
+      await expectSelectedTheme(page, label);
       await expect(preview).toHaveCSS("background-color", background);
     }
 
-    await selector.scrollIntoViewIfNeeded();
-    await selector.focus();
-    await page.keyboard.press("Enter");
-    const system = page.getByTestId("settings-theme-option-auto").filter({ visible: true }).first();
+    // The tiles work from the keyboard.
+    const system = themeTile(page, "System");
     await system.scrollIntoViewIfNeeded();
-    await expect(system).toBeVisible();
+    await system.focus();
     await page.screenshot({ path: testInfo.outputPath(`picker-${width}.png`) });
-    await system.click();
-    await expect(selector).toHaveAccessibleName("Theme: System");
+    await page.keyboard.press("Enter");
+    await expectSelectedTheme(page, "System");
   });
 }
 
@@ -77,7 +85,7 @@ for (const { width, height } of [
   { width: 390, height: 480 },
 ]) {
   metroTest(
-    `scrolls the theme list and retains Black at ${width}px`,
+    `scrolls the theme tiles and retains Pure black at ${width}px`,
     async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height });
       await page.addInitScript(() => {
@@ -90,75 +98,22 @@ for (const { width, height } of [
         }
       });
       await page.goto("/settings/appearance");
-      const selector = page
-        .getByTestId("settings-theme-selector")
-        .filter({ visible: true })
-        .first();
-      await expect(selector).toHaveAccessibleName("Theme: Black", { timeout: 30_000 });
-      await selector.click();
-      const menu = page.locator('[data-menu-surface="true"]').filter({ visible: true }).first();
-      await expect(menu).toBeVisible();
-      await expect
-        .poll(() =>
-          menu.evaluate((element) => {
-            let current: Element | null = element;
-            while (current) {
-              if (Number(getComputedStyle(current).opacity) < 1) return false;
-              current = current.parentElement;
-            }
-            return true;
-          }),
-        )
-        .toBe(true);
-
-      const scrollState = () =>
-        menu.evaluate((element) => {
-          const viewport = Array.from(element.querySelectorAll<HTMLElement>("div")).find(
-            (candidate) =>
-              ["auto", "scroll"].includes(getComputedStyle(candidate).overflowY) &&
-              candidate.scrollHeight > candidate.clientHeight,
-          );
-          if (!viewport) return null;
-          return {
-            top: viewport.scrollTop,
-            height: viewport.clientHeight,
-            content: viewport.scrollHeight,
-          };
-        });
-      await expect.poll(scrollState).not.toBeNull();
-      expect((await scrollState())!.content).toBeGreaterThan((await scrollState())!.height);
-      const menuBounds = (await menu.boundingBox())!;
-      expect(menuBounds.y).toBeGreaterThanOrEqual(0);
-      expect(menuBounds.y + menuBounds.height).toBeLessThanOrEqual(height);
-      await menu.hover();
-      await page.mouse.wheel(0, 1000);
-      await expect.poll(async () => (await scrollState())!.top).toBeGreaterThan(0);
-      const amber = page
-        .getByTestId("settings-theme-option-amber")
-        .filter({ visible: true })
-        .first();
-      await expect
-        .poll(async () => {
-          const bounds = (await amber.boundingBox())!;
-          return (
-            bounds.y >= menuBounds.y && bounds.y + bounds.height <= menuBounds.y + menuBounds.height
-          );
-        })
-        .toBe(true);
+      await expectSelectedTheme(page, "Pure black");
+      // Every tile is reachable in a short window by scrolling the settings page.
+      const last = themeTile(page, "Rose");
+      await last.scrollIntoViewIfNeeded();
+      await expect(last).toBeInViewport();
       await page.screenshot({ path: testInfo.outputPath(`scroll-bottom-${width}.png`) });
-      await page.mouse.wheel(0, -1000);
-      await expect.poll(async () => (await scrollState())!.top).toBe(0);
-      const black = page
-        .getByTestId("settings-theme-option-pureBlack")
-        .filter({ visible: true })
-        .first();
-      await expect(black).toHaveText("Black");
-      await expect(page.getByText("Pure black", { exact: true })).toHaveCount(0);
+      const black = themeTile(page, "Pure black");
       await black.scrollIntoViewIfNeeded();
+      await expect(black).toBeInViewport();
+      await expect(black).toHaveText("Pure black");
       await page.screenshot({ path: testInfo.outputPath(`black-list-${width}.png`) });
+      await themeTile(page, "Dark").click();
+      await expectSelectedTheme(page, "Dark");
       await black.click();
       await page.reload();
-      await expect(selector).toHaveAccessibleName("Theme: Black", { timeout: 30_000 });
+      await expectSelectedTheme(page, "Pure black");
       expect(
         await page.evaluate(() => JSON.parse(localStorage.getItem("@paseo:app-settings")!).theme),
       ).toBe("pureBlack");

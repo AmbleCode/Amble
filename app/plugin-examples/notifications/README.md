@@ -1,10 +1,12 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Notifications plugin example
 
 Sends notifications from a server lifecycle hook (`agent.turn.after`) and a plugin RPC (`alerts.send`),
 and handles notification taps on the client with `client.onNotificationOpen`.
 
 ```bash
-paseo plugin add /absolute/path/to/paseo/plugin-examples/notifications
+amble plugin add /absolute/path/to/paseo/plugin-examples/notifications
 ```
 
 - `index.server.ts` calls `server.notifications.send` with a deduplication `key`, a declarative

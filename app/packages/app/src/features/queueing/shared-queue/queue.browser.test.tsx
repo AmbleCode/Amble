@@ -4,6 +4,11 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import type { SharedQueueEntry } from "@getpaseo/protocol/shared-queue";
 import { QueueActionButtons } from "@/composer/queue-actions";
+import {
+  moveQueuedComposerMessage,
+  type QueueWriter,
+  type QueuedComposerMessage,
+} from "@/composer/actions";
 import { ComposerQueuePill } from "@/composer/queue-pill";
 import {
   PendingQueue,
@@ -35,6 +40,8 @@ const mocks = vi.hoisted(() => ({
   supportEdit: false,
   supportComposerEdit: false,
   supportSend: true,
+  supportSharing: false,
+  supportReorder: false,
   dark: false,
   permissions: ["daemon.manage", "workspace.write"] as string[],
 }));
@@ -236,6 +243,8 @@ vi.mock("@/stores/session-store", async () => {
                 sharedPendingQueueComposerEdit: mocks.supportComposerEdit,
                 sharedPendingQueueSend: mocks.supportSend,
                 sharedPendingQueueFileTokens: mocks.supportFileTokens,
+                sharedPendingQueue: mocks.supportSharing,
+                sharedPendingQueueReorder: mocks.supportReorder,
               },
             }),
           },
@@ -252,6 +261,8 @@ afterEach(() => {
   mocks.supportComposerEdit = false;
   mocks.supportSend = true;
   mocks.supportFileTokens = false;
+  mocks.supportSharing = false;
+  mocks.supportReorder = false;
   mocks.dark = false;
   mocks.permissions = ["daemon.manage", "workspace.write"];
   vi.unstubAllGlobals();
@@ -1966,6 +1977,133 @@ test.each([
     } finally {
       fixture.dispose();
       document.body.style.background = oldBackground;
+    }
+  },
+);
+
+function ReorderableQueue({ ids, sent }: { ids: string[]; sent: string[] }) {
+  const [local, setLocal] = useState<QueuedComposerMessage[]>(() =>
+    ids.map((id) => ({ id, text: `Message ${id}`, attachments: [] })),
+  );
+  const move = useCallback((id: string, offset: -1 | 1) => {
+    setLocal((current) => {
+      const queue = createReorderQueue(current);
+      moveQueuedComposerMessage({ agentId: "agent", messageId: id, offset, queue });
+      return queue.read("agent");
+    });
+  }, []);
+  const actions = useCallback(
+    (item: { id: string }) => (
+      <LocalActions id={item.id} edit={noop} send={() => sent.push(local[0]!.id)} />
+    ),
+    [local, sent],
+  );
+  return (
+    <PendingQueue
+      serverId="host"
+      agentId="agent"
+      local={local}
+      renderLocalActions={actions}
+      onMoveLocal={move}
+    />
+  );
+}
+
+function noop() {}
+
+function createReorderQueue(initial: QueuedComposerMessage[]): QueueWriter {
+  let state = new Map([["agent", initial]]);
+  return {
+    read: (agentId) => state.get(agentId) ?? [],
+    write: (update) => {
+      state = update(state);
+    },
+  };
+}
+
+async function mountReorderable(ids: string[]) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(1024, 800);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  const sent: string[] = [];
+  await act(async () =>
+    root.render(
+      <SafeAreaProvider>
+        <WindowLayoutProvider>
+          <ReorderableQueue ids={ids} sent={sent} />
+        </WindowLayoutProvider>
+      </SafeAreaProvider>,
+    ),
+  );
+  return {
+    sent,
+    order: () =>
+      page
+        .getByTestId("pending-queue-item")
+        .elements()
+        .map((row) => /Message (\w)/.exec(row.textContent ?? "")?.[1])
+        .join(""),
+    dispose: () => {
+      act(() => root.unmount());
+      container.remove();
+    },
+  };
+}
+
+const moveButton = (position: number, count: number, direction: "up" | "down") =>
+  page.getByRole("button", {
+    name: `Move queued message ${position} of ${count} ${direction}`,
+    exact: true,
+  });
+
+test("the keyboard reorders queued messages and focus follows the moved one", async () => {
+  const fixture = await mountReorderable(["a", "b", "c"]);
+  try {
+    await expect.element(moveButton(1, 3, "up")).toBeDisabled();
+    await expect.element(moveButton(3, 3, "down")).toBeDisabled();
+    (moveButton(3, 3, "up").element() as HTMLElement).focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(fixture.order).toBe("acb");
+    await expect.element(moveButton(2, 3, "up")).toHaveFocus();
+    // At the top the same button is disabled, so the other direction takes focus.
+    await userEvent.keyboard("{Enter}");
+    await expect.poll(fixture.order).toBe("cab");
+    await expect.element(moveButton(1, 3, "down")).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.poll(fixture.order).toBe("acb");
+    await expect.element(moveButton(2, 3, "down")).toHaveFocus();
+    await page.getByRole("button", { name: "Send queued message now" }).first().click();
+    expect(fixture.sent).toEqual(["a"]);
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test("a single queued message has no ordering controls", async () => {
+  const fixture = await mountReorderable(["a"]);
+  try {
+    await expect.poll(fixture.order).toBe("a");
+    expect(page.getByRole("button", { name: /^Move queued message/ }).elements()).toHaveLength(0);
+  } finally {
+    fixture.dispose();
+  }
+});
+
+test.each([false, true])(
+  "a sharing host offers ordering only when it follows the order (%s)",
+  async (follows) => {
+    mocks.supportSharing = true;
+    mocks.supportReorder = follows;
+    const fixture = await mountReorderable(["a", "b"]);
+    try {
+      await expect.poll(fixture.order).toBe("ab");
+      expect(page.getByRole("button", { name: /^Move queued message/ }).elements()).toHaveLength(
+        follows ? 4 : 0,
+      );
+    } finally {
+      fixture.dispose();
     }
   },
 );

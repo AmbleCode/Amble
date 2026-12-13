@@ -1,5 +1,6 @@
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -151,6 +152,64 @@ describe("public link store", () => {
     store.observeLegacyService("late", "dev");
     expect(store.migrationNotice()).toHaveLength(512);
     expect(new PublicLinkStore(dir, "https://services.example.com").migrationPending()).toBe(false);
+  });
+
+  it("saves the services seen in one turn together, after the turn", async () => {
+    const dir = home();
+    const file = path.join(dir, "public-service-links.json");
+    const store = new PublicLinkStore(dir, "https://services.example.com");
+    store.observeLegacyService("a", "dev");
+    store.observeLegacyService("b", "dev");
+    expect(existsSync(file)).toBe(false);
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(JSON.parse(readFileSync(file, "utf8")).previouslyPublic).toHaveLength(2);
+    store.dispose();
+  });
+
+  it("writes a waiting inventory save when disposed", () => {
+    const dir = home();
+    const store = new PublicLinkStore(dir, "https://services.example.com");
+    store.observeLegacyService("a", "dev");
+    store.dispose();
+    const reopened = new PublicLinkStore(dir, "https://services.example.com");
+    expect(reopened.migrationNotice()).toHaveLength(1);
+    expect(reopened.migrationPending()).toBe(true);
+  });
+
+  it("logs a failed inventory save, tries again later and leaves the migration pending", async () => {
+    const dir = home();
+    const file = path.join(dir, "public-service-links.json");
+    const store = new PublicLinkStore(dir, "https://services.example.com");
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    // A directory in the file's place makes the save fail.
+    mkdirSync(file);
+    store.observeLegacyService("a", "dev");
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("public-link inventory"));
+    expect(store.migrationPending()).toBe(true);
+    rmSync(file, { recursive: true });
+    store.dispose();
+    const reopened = new PublicLinkStore(dir, "https://services.example.com");
+    expect(reopened.migrationNotice()).toHaveLength(1);
+    expect(reopened.migrationPending()).toBe(true);
+    warn.mockRestore();
+  });
+
+  it("saves every grant change at once, even with an inventory save waiting", () => {
+    const dir = home();
+    const reopen = () => new PublicLinkStore(dir, "https://services.example.com");
+    const store = reopen();
+    store.observeLegacyService("a", "dev");
+    const grant = store.enable("w", "dev");
+    expect(reopen().authorize("w", "dev", grant.accessToken)).toBe(true);
+    expect(reopen().migrationNotice()).toHaveLength(1);
+    expect(store.redeem("w", "dev", grant.redemptionToken)).toBe(grant.accessToken);
+    expect(reopen().redeem("w", "dev", grant.redemptionToken)).toBeNull();
+    const invitation = store.invite("w", "dev");
+    expect(reopen().redeem("w", "dev", invitation)).toBe(grant.accessToken);
+    store.revoke("w", "dev");
+    expect(reopen().hasGrant("w", "dev")).toBe(false);
+    store.dispose();
   });
 
   it("writes the grant file with an owner-only POSIX mode", () => {

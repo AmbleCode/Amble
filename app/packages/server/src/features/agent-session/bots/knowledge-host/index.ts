@@ -21,6 +21,8 @@ export interface BotsKnowledgeHostPorts {
   authorizeAgent(agentId: string): Promise<boolean>;
   readThreadStamp(agentId: string): Promise<{ epoch: string; sequence: number }>;
   skills?: Pick<OrchestrationSkills, "listCatalog" | "readCatalog" | "saveCatalog">;
+  /** Where the Owner's per-Bot skill switches are kept. Without it no skill can be switched on. */
+  skillGrants?: BotsKnowledgeHostGrantStore;
   resolveAgentProject(agentId: string): Promise<SkillCatalogProject | undefined>;
   /** Explicit independent learner configuration owner; checked without recursing into knowledge. */
   canDistill?(
@@ -29,6 +31,8 @@ export interface BotsKnowledgeHostPorts {
     dotId: string,
   ): Promise<boolean>;
 }
+
+export type BotsKnowledgeHostGrantStore = NonNullable<BotsKnowledgePorts["skillGrants"]>;
 
 export interface BotsThreadStampSources {
   agents: {
@@ -135,6 +139,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
     invalidateAgent: ports.invalidateAgent,
     persistence: new FileBotsKnowledgePersistence(ports.directory),
     skills,
+    skillGrants: skills ? ports.skillGrants : undefined,
     canDistill: ports.canDistill
       ? async (access, learningAgentId, dotId, sourceAgentId, expectedRevision) => {
           await check(access, learningAgentId);

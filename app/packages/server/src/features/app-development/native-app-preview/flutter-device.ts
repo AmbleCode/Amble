@@ -3,6 +3,7 @@ import type { NativePreviewResolvedTarget } from "./channel.js";
 import type { FlutterContext } from "./flutter-project.js";
 import type { NativeLaunchObservations } from "./workspace-host.js";
 import { nativeToolEnvironment } from "./environment.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 export type FlutterView = Pick<NativePreviewResolvedTarget, "viewport" | "capture" | "input">;
 export interface FlutterDevice extends FlutterContext {
@@ -45,7 +46,7 @@ export function flutterToolEnvironment(source: NodeJS.ProcessEnv): NodeJS.Proces
 export function flutterPngViewport(bytes: Uint8Array) {
   if (
     bytes.byteLength < 33 ||
-    bytes.byteLength > 4 * 1024 * 1024 ||
+    bytes.byteLength > NATIVE_PREVIEW_MAX_FRAME_BYTES ||
     ![137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)
   )
     throw new Error("NATIVE_FRAME_INVALID");

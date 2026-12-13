@@ -1,5 +1,8 @@
 import type { RenderedBrowser, RenderedBrowserVideoFrame } from "./rendered-browser.js";
-import type { NativePreviewBinding } from "@getpaseo/protocol/native-preview";
+import {
+  NATIVE_PREVIEW_MAX_FRAME_BYTES,
+  type NativePreviewBinding,
+} from "@getpaseo/protocol/native-preview";
 import { app, BrowserWindow, ipcMain, nativeImage } from "electron";
 import log from "electron-log/main";
 import { randomUUID } from "node:crypto";
@@ -522,7 +525,7 @@ export class DesktopPreviewRtcEngine {
   private validNativePng(png: Buffer, source: NativeVideoSource): boolean {
     return !(
       png.length < 33 ||
-      png.length > 4 * 1024 * 1024 ||
+      png.length > NATIVE_PREVIEW_MAX_FRAME_BYTES ||
       !png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) ||
       png.readUInt32BE(8) !== 13 ||
       png.toString("ascii", 12, 16) !== "IHDR" ||
@@ -552,7 +555,7 @@ export class DesktopPreviewRtcEngine {
       input.sequence <= source.sequence ||
       input.width !== source.width ||
       input.height !== source.height ||
-      input.pngBase64.length > Math.ceil((4 * 1024 * 1024) / 3) * 4
+      input.pngBase64.length > Math.ceil(NATIVE_PREVIEW_MAX_FRAME_BYTES / 3) * 4
     )
       return false;
     const png = Buffer.from(input.pngBase64, "base64");

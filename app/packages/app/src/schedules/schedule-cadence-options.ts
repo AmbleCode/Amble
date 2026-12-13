@@ -132,6 +132,9 @@ export function normalizeScheduleFormCadence(
   timezone: string,
 ): NormalizedScheduleCadence {
   if (cadence.type === "at") return cadence;
+  // A usage-reset schedule keeps its shape; the form shows when it will run and never rewrites
+  // the connection or anchor into a fixed time.
+  if (cadence.type === "atReset") return cadence;
   if (cadence.type === "cron") {
     return { ...cadence, timezone: cadence.timezone ?? timezone };
   }

@@ -4,6 +4,7 @@ import os from "node:os";
 import { mkdtemp, rm } from "node:fs/promises";
 import { WorkspaceDirectory } from "./workspace-directory.js";
 import { Session } from "./session.js";
+import { SessionDelivery } from "./session/owned-subscriptions/index.js";
 import { SessionAuthorization } from "./authorization/index.js";
 import { createTestLogger } from "../test-utils/test-logger.js";
 import {
@@ -134,6 +135,11 @@ function sessionFixture(qualified = true) {
     viewerDesktop: false,
     developerPolicy: undefined,
     isCleanedUp: false,
+    // COMPAT(botsWireNames): the outbound projection resolves a capability from the delivery
+    // source, then the session's own set, exactly as a Session built by its constructor does.
+    delivery: new SessionDelivery(() => {}),
+    clientCapabilities: new Set(),
+    clientSources: new Map(),
     gitToolsGeneration: 1,
     authorization,
     gitToolsQualification: freezeGitToolsQualification({ worktreeArchiveManagement: qualified }),

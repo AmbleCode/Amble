@@ -1,5 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
+import { gotoWorkspace } from "../support/helpers/launcher";
 import { openMobileAgentSidebar } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import {
@@ -10,7 +11,7 @@ import {
 
 for (const mode of ["guided", "developer"] as const) {
   for (const width of [1440, 390]) {
-    test(`${mode} creation access at ${width}px survives reload`, async ({
+    test(`creation access with legacy ${mode} settings at ${width}px survives reload`, async ({
       page,
       withWorkspace,
     }, testInfo) => {
@@ -25,25 +26,25 @@ for (const mode of ["guided", "developer"] as const) {
       }, mode);
       await page.setViewportSize({ width, height: 900 });
       await gotoAppShell(page);
-      await workspace.navigateTo();
+      await gotoWorkspace(page, workspace.workspaceId);
       if (width === 390) await openMobileAgentSidebar(page);
 
-      if (mode === "guided") {
-        await page.getByTestId(width === 390 ? "sidebar-nav-overflow" : "sidebar-more").click();
-        await expect(page.getByTestId("sidebar-more-new-workspace")).toBeVisible();
-        await page.screenshot({ path: testInfo.outputPath(`guided-more-${width}.png`) });
-        await page.getByTestId("sidebar-more-new-workspace").click();
-        await expect(page).toHaveURL(/\/new\?/);
-        const route = new URL(page.url());
-        expect(route.searchParams.get("serverId")).toBe(getServerId());
-        expect(route.searchParams.get("dir")).toBe(workspace.repoPath);
-        expect(route.searchParams.get("projectId")).toBeTruthy();
-        await expect(page.getByRole("button", { name: "Workspace project" })).toContainText(
-          "Creation-access-",
-        );
-        await expect(page.getByTestId("sidebar-more-new-workspace")).toBeHidden();
-        if (width === 390) await openMobileAgentSidebar(page);
-      }
+      const newWorkspace = page
+        .getByTestId("sidebar-global-new-workspace")
+        .filter({ visible: true })
+        .first();
+      await expect(newWorkspace).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath(`new-workspace-${width}.png`) });
+      await newWorkspace.click();
+      await expect(page).toHaveURL(/\/new\?/);
+      const route = new URL(page.url());
+      expect(route.searchParams.get("serverId")).toBe(getServerId());
+      expect(route.searchParams.get("dir")).toBe(workspace.repoPath);
+      expect(route.searchParams.get("projectId")).toBeTruthy();
+      await expect(page.getByRole("button", { name: "Workspace project" })).toContainText(
+        "Creation-access-",
+      );
+      if (width === 390) await openMobileAgentSidebar(page);
 
       await page.getByTestId("sidebar-add-project").click();
       await expect(addProjectFlow(page)).toBeVisible();
@@ -57,13 +58,6 @@ for (const mode of ["guided", "developer"] as const) {
       await expect(addProjectFlow(page)).toBeHidden();
 
       await page.reload();
-      await expect
-        .poll(() =>
-          page.evaluate(
-            () => JSON.parse(localStorage.getItem("@paseo:app-settings") ?? "{}").experienceMode,
-          ),
-        )
-        .toBe(mode);
       if (width === 390) await openMobileAgentSidebar(page);
       await page.getByTestId("sidebar-add-project").click();
       await expectAddProjectTab(page, "existing");

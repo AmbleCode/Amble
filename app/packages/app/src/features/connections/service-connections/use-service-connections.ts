@@ -8,11 +8,13 @@ import type {
 } from "@getpaseo/protocol/messages";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { useFetchQuery } from "@/data/query";
+import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useHostFeature } from "@/runtime/host-features";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
   useHostRuntimeSnapshot,
+  useHosts,
 } from "@/runtime/host-runtime";
 import { isLoopbackEndpoint } from "@/types/host-connection";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -53,6 +55,8 @@ interface UseServiceConnectionsResult {
   integrationsSupported: boolean;
   /** Loopback OAuth only completes when the browser is on the selected computer. */
   canStartOAuthOnThisDevice: boolean;
+  /** How this app reaches the computer, to explain why sign-in cannot run here. */
+  signInRoute: { computerName: string; viaRelay: boolean; appOnComputer: boolean };
   startingProviderId: string | null;
   attempt: ServiceConnectionAttempt | null;
   startOAuth: (providerId: string) => Promise<void>;
@@ -118,6 +122,15 @@ export function useServiceConnections(serverId: string | null): UseServiceConnec
   const canStartOAuthOnThisDevice = useMemo(
     () => isLoopbackConnection(snapshot?.activeConnection),
     [snapshot?.activeConnection],
+  );
+
+  const computerName =
+    useHosts().find((host) => host.serverId === serverId)?.label ?? serverId ?? "";
+  const appOnComputer = useIsLocalDaemon(serverId ?? "");
+  const viaRelay = snapshot?.activeConnection?.type === "relay";
+  const signInRoute = useMemo(
+    () => ({ computerName, viaRelay, appOnComputer }),
+    [appOnComputer, computerName, viaRelay],
   );
 
   const startOAuth = useCallback(
@@ -281,6 +294,7 @@ export function useServiceConnections(serverId: string | null): UseServiceConnec
     supported,
     integrationsSupported,
     canStartOAuthOnThisDevice,
+    signInRoute,
     startingProviderId,
     attempt,
     startOAuth,

@@ -121,7 +121,11 @@ export function composeNativePreviewDrivers(
     async inspect(input) {
       const results = await Promise.all([android.inspect(input), ios.inspect(input)]);
       if (input.signal.aborted || !input.authorize()) throw new Error("NATIVE_TARGET_DENIED");
-      const targets = results.flatMap((result) => result.targets);
+      const targets: Array<(typeof results)[number]["targets"][number] & { optional?: true }> =
+        results.flatMap((result) => result.targets);
+      // Extra devices such as iPads give way before the whole list is refused.
+      for (let index = targets.length - 1; targets.length > 32 && index >= 0; index--)
+        if (targets[index]?.optional) targets.splice(index, 1);
       const requirements = results.flatMap((result, index) =>
         result.requirements.map((item) => ({
           ...item,

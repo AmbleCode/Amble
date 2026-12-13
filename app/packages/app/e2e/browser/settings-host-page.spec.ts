@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   openGlobalNewWorkspaceComposer,
   fillNewWorkspaceDraft,
@@ -69,7 +70,7 @@ test.describe("Settings host page", () => {
     });
     await test.step("providers section shows the providers card", async () => {
       await expectHostProvidersCard(page, serverId);
-      await expectSettingsHeader(page, "Providers");
+      await expectSettingsHeader(page, "AI & Agents");
     });
     await test.step("daemon section shows restart and client host shows remove", async () => {
       await openHostSection(page, serverId, "daemon");
@@ -308,7 +309,7 @@ test("sidebar Add host preserves its caller and stays closed after theme changes
 });
 
 async function openSidebarAddHost(page: import("@playwright/test").Page) {
-  await page.getByRole("button", { name: "Hosts", exact: true }).click();
+  await page.getByRole("button", { name: "Computers", exact: true }).click();
   await page.getByRole("button", { name: "Add host", exact: true }).click();
   await expect(page.getByRole("button", { name: "Direct connection", exact: true })).toBeVisible();
 }
@@ -337,6 +338,20 @@ test("Add host draws its text fields as bordered inputs", async ({ page }) => {
   });
 });
 
+test("Space toggles the focused Use SSL checkbox in the direct host form", async ({ page }) => {
+  await gotoAppShell(page);
+  await openSidebarAddHost(page);
+  await selectHostConnectionType(page, "direct");
+  const checkbox = page.getByRole("checkbox", { name: "Use SSL", exact: true });
+  const initial = await checkbox.isChecked();
+  await checkbox.focus();
+  await checkbox.press("Space");
+  await expect(checkbox).toBeChecked({ checked: !initial });
+  await expect(checkbox).toBeFocused();
+  await checkbox.press("Space");
+  await expect(checkbox).toBeChecked({ checked: initial });
+});
+
 test("sidebar Add host completes without navigating", async ({ page }) => {
   await gotoAppShell(page);
   await expect(page).toHaveURL(/\/open-project$/);
@@ -344,7 +359,7 @@ test("sidebar Add host completes without navigating", async ({ page }) => {
   await openSidebarAddHost(page);
   await connectToTestHost(page);
   await expect(page).toHaveURL(originalUrl);
-  await expect(page.getByRole("button", { name: "Hosts", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Computers", exact: true })).toBeVisible();
 });
 
 test("Settings Add host opens the saved host detail", async ({ page }) => {
@@ -379,3 +394,41 @@ async function connectToTestHost(page: import("@playwright/test").Page) {
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await expect(page.getByTestId("add-host-modal")).toBeHidden({ timeout: 30_000 });
 }
+
+test.describe("Settings host page on a wide touch screen", () => {
+  test.use({ viewport: { width: 1400, height: 480 }, hasTouch: true, isMobile: true });
+
+  test("an info tip opened by a tap closes when the pane scrolls or another spot is tapped", async ({
+    page,
+  }) => {
+    await gotoAppShell(page);
+    await openSettings(page);
+    await openSettingsHost(page, getServerId());
+
+    const infoTip = page
+      .getByTestId("host-page-idle-runtime-cleanup-card")
+      .getByRole("button", { name: /^About / });
+    await infoTip.scrollIntoViewIfNeeded();
+    await infoTip.tap();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+
+    await infoTip.evaluate((element) => {
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        if (
+          node.scrollHeight > node.clientHeight &&
+          getComputedStyle(node).overflowY !== "visible"
+        ) {
+          node.scrollTop += 40;
+          return;
+        }
+      }
+      throw new Error("The settings pane has nothing to scroll");
+    });
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+    await infoTip.tap();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await page.getByTestId("host-page-identity").tap();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+  });
+});

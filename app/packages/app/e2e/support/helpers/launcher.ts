@@ -1,4 +1,5 @@
-import { expect, type Page } from "@playwright/test";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { expect, type Locator, type Page } from "@playwright/test";
 import { buildHostWorkspaceRoute } from "../../../src/utils/host-routes";
 import { createTempGitRepo } from "./workspace";
 import { getServerId } from "./server-id";
@@ -15,10 +16,14 @@ export async function gotoWorkspace(page: Page, workspaceId: string): Promise<vo
 
 // ─── Tab bar queries ───────────────────────────────────────────────────────
 
-/** Wait for the workspace tab bar to be visible. */
+/** Wait for the workspace tab bar, which a compact layout draws as its tab switcher. */
 export async function waitForTabBar(page: Page): Promise<void> {
   await expect(
-    page.getByTestId("workspace-tabs-row").filter({ visible: true }).first(),
+    page
+      .getByTestId("workspace-tabs-row")
+      .or(page.getByTestId("workspace-tab-switcher-trigger"))
+      .filter({ visible: true })
+      .first(),
   ).toBeVisible({
     timeout: 30_000,
   });
@@ -96,6 +101,12 @@ export async function clickNewChat(page: Page): Promise<void> {
 
 /** Choose Terminal from the pane-local `+` menu. */
 export async function clickNewTerminal(page: Page): Promise<void> {
+  const item = await openNewTerminalMenuItem(page);
+  await item.click();
+}
+
+/** Open the New tab menu and return its Terminal item, for callers that time the click. */
+export async function openNewTerminalMenuItem(page: Page): Promise<Locator> {
   const trigger = page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first();
   await expect(trigger).toBeVisible({ timeout: 10_000 });
   await trigger.click();
@@ -104,7 +115,7 @@ export async function clickNewTerminal(page: Page): Promise<void> {
     .filter({ visible: true })
     .first();
   await expect(item).toBeVisible({ timeout: 10_000 });
-  await item.click();
+  return item;
 }
 
 // ─── Tab title assertions ──────────────────────────────────────────────────

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { buildHostAgentDetailRoute } from "@/utils/host-routes";
 import { installDaemonWebSocketGate } from "./daemon-websocket-gate";
@@ -5,6 +6,7 @@ import { seedWorkspace, type SeededWorkspace } from "./seed-client";
 import { getServerId } from "./server-id";
 import { waitForWorkspaceTabsVisible } from "./workspace-tabs";
 import { expectReconnectingToastGone, expectReconnectingToastVisible } from "./workspace-ui";
+import { openSidebarSearch } from "./quick-access";
 
 interface SeededDirectoryAgent {
   id: string;
@@ -35,7 +37,7 @@ async function createRunningMockAgent(
 
 // Agents are found through their workspace: the query names the agent, the row shows it.
 async function searchCommandCenter(page: Page, query: string): Promise<void> {
-  await page.getByTestId("sidebar-search").click();
+  await openSidebarSearch(page);
   await page.getByTestId("command-center-input").fill(query);
 }
 

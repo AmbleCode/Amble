@@ -86,10 +86,14 @@ function formatEvery(everyMs: number): string {
 
 export function formatCadence(cadence: ScheduleCadence): string {
   if (cadence.type === "at") return `Once at ${cadence.at}`;
+  if (cadence.type === "atReset") return "When usage resets";
   if (cadence.type === "every") {
     return formatEvery(cadence.everyMs);
   }
-  return describeCron(cadence) ?? cadence.expression;
+  if (cadence.type === "cron") return describeCron(cadence) ?? cadence.expression;
+  // COMPAT(scheduleAtReset): a peer may know a cadence this build does not. Say when it runs
+  // rather than dropping the row or inventing a schedule.
+  return "Scheduled";
 }
 
 /**

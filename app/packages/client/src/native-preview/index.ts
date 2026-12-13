@@ -248,6 +248,10 @@ interface FrameMetadataBinding {
   codec: "png";
 }
 
+function isFrameSide(value: number, limit: number): boolean {
+  return Number.isSafeInteger(value) && value >= 1 && value <= limit;
+}
+
 function assertFrameMetadata(
   metadata: FrameMetadataBinding,
   expected: {
@@ -264,8 +268,9 @@ function assertFrameMetadata(
     metadata.grantId !== expected.grantId ||
     metadata.generation !== expected.generation ||
     metadata.sequence !== expected.sequence ||
-    metadata.width !== expected.width ||
-    metadata.height !== expected.height ||
+    // The screen's real size may differ from the request; the PNG is checked against it.
+    !isFrameSide(metadata.width, 7680) ||
+    !isFrameSide(metadata.height, 4320) ||
     metadata.codec !== "png"
   )
     throw new Error();

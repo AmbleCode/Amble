@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { buildHostWorkspaceRoute } from "@/utils/host-routes";
 import { gotoHome } from "./app";
@@ -181,8 +182,11 @@ export async function expectHostConnectingOrOffline(
   ).toBeVisible({ timeout: options?.timeout ?? 30_000 });
 }
 
+/** The sidebar can be toggled: from its own header while open, from the content while closed. */
 export async function expectMenuButtonVisible(page: Page): Promise<void> {
-  await expect(page.getByTestId("menu-button")).toBeVisible();
+  await expect(
+    page.getByTestId("sidebar-close").or(page.getByTestId("menu-button")).filter({ visible: true }),
+  ).toBeVisible();
 }
 
 export async function expectWorkspaceHeaderAbsent(page: Page): Promise<void> {
