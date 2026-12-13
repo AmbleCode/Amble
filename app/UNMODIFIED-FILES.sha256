@@ -2486,8 +2486,6 @@ d4d2eb686b3a197bc4310a9a0738312b8ecc81a787fad7402a345b3a2ffe3221  app/packages/a
 d65629353ce38f9ea71e4f07e580a60548c3d9fcfd0cbd81daf1862913b1f053  app/packages/app/src/usage/options.tsx
 33ce9677c57328fcd4daaefb4553dbac47933ff2e5b11544368cd1674cc4e3cb  app/packages/app/src/usage/pace.test.ts
 37274841ee5e8ee69b9f488c7d6ae7f251c2b1990e94cb0e2d01c09a7038e738  app/packages/app/src/usage/pace.ts
-cfc9574b11a7cce29d92ecadfa80bef360f8d7642962fb52c9f68124f152867a  app/packages/app/src/usage/pinned.test.ts
-a61f8001c0dcc090d2c56ef656fd65c2c953440e268e1e2fcfad91d76cdc48a1  app/packages/app/src/usage/pinned.ts
 c21b40826a892cee16e98723bc7b94f3d47299c6fd8e5d5c26408f0e317ad59c  app/packages/app/src/usage/refresh-button.tsx
 aefce0b9260fd7cbd0742058b01df3780d1e147bbb363d3436a797110421971c  app/packages/app/src/usage/setting.ts
 dcd236a51e153d297f73715cf023a3474851eeedb6c8d523f326785461ffd0a8  app/packages/app/src/usage/source-icon.tsx
