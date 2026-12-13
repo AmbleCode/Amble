@@ -14,7 +14,7 @@ styles from anywhere but the page itself.
 
 Tiles come from [OpenTopoMap](https://opentopomap.org), which serves raster tiles
 with no key or account. Its FAQ permits use in an application while the servers are
-not overloaded, and asks for the credit shown under the map: map data ©
+not overloaded, and asks for the credit shown on the map: map data ©
 OpenStreetMap contributors, SRTM; map style © OpenTopoMap (CC BY-SA). The public
 servers have no uptime guarantee, so the page says so and keeps the place list
 readable when tiles fail.

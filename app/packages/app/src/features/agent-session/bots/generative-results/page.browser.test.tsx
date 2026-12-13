@@ -1,19 +1,10 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
+// The real English strings, so the assertions below read what a person would.
+import { i18n } from "@/i18n/i18next";
 import type { Artifact, ArtifactsResult, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { PageCard } from "./page";
-
-vi.mock("react-i18next", () => {
-  const t = (key: string, values?: Record<string, unknown>) =>
-    String(values?.defaultValue ?? key).replace(/\{\{(\w+)\}\}/g, (_match, name: string) =>
-      String(values?.[name] ?? name),
-    );
-  return {
-    useTranslation: () => ({ t }),
-    initReactI18next: { type: "3rdParty", init: () => undefined },
-  };
-});
 
 const send = vi.fn<() => Promise<ArtifactsResult | null>>();
 vi.mock("../../artifacts/ports", () => ({
@@ -65,6 +56,7 @@ afterEach(() => {
 });
 
 async function mount() {
+  await i18n.changeLanguage("en");
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);

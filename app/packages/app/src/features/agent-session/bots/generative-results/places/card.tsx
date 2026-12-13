@@ -8,7 +8,7 @@ import { HtmlFrame } from "@/html-frame";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { CardFrame, keyed, Provenance, styles as frameStyles, useGenerativeText } from "../frame";
 import { coordinatesOf, directionsUrl, placePageUrl, type GenerativePlace } from "./model";
-import { buildPlacesMapDocument, PLACES_MAP_CREDIT, PLACES_MAP_TILE_ORIGINS } from "./map-document";
+import { buildPlacesMapDocument, PLACES_MAP_TILE_ORIGINS } from "./map-document";
 
 type TextKey = keyof typeof botsGenerativeResources.en;
 
@@ -170,18 +170,16 @@ export function PlacesCard({ value }: { value: PlacesArgs }) {
           </Button>
         </View>
       ) : (
-        <Button variant="ghost" size="sm" testID="bot-generative-open" onPress={showPlace}>
-          {tx("openMap")}
-        </Button>
+        <View style={[frameStyles.row, styles.mapActions]}>
+          <Button variant="ghost" size="sm" testID="bot-generative-open" onPress={showPlace}>
+            {tx("openMap")}
+          </Button>
+        </View>
       )}
+      {/* The map page carries its own credit beside the tiles. */}
       {mapShown ? <PlacesMap value={value} /> : null}
-      {mapShown ? (
-        <Text selectable style={styles.credit}>
-          {PLACES_MAP_CREDIT}
-        </Text>
-      ) : null}
       <Provenance basis={value.basis} sources={value.sources} asOf={value.asOf} />
-      <Text style={styles.hint}>{tx("mapHint")}</Text>
+      {mapped.length ? <Text style={styles.hint}>{tx("mapHint")}</Text> : null}
     </CardFrame>
   );
 }
@@ -223,9 +221,5 @@ const styles = StyleSheet.create((theme) => ({
     overflow: "hidden",
     borderWidth: 1,
     borderColor: theme.colors.border,
-  },
-  credit: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.code,
   },
 }));

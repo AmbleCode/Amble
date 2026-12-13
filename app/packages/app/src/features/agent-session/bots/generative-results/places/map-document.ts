@@ -93,11 +93,13 @@ const PAGE_SCRIPT = String.raw`
       maxY = Math.max(maxY, points[index][1]);
     }
     var pad = 52;
-    var spanX = Math.max(maxX - minX, 1);
-    var spanY = Math.max(maxY - minY, 1);
+    // Spans are in zoom-0 pixels, where a whole city is far under one pixel: guard only against zero.
+    var spanX = Math.max(maxX - minX, 1e-9);
+    var spanY = Math.max(maxY - minY, 1e-9);
     var scale = Math.min((width - pad * 2) / spanX, (height - pad * 2) / spanY);
     var zoom = scale > 0 ? Math.log(scale) / Math.LN2 : MIN_ZOOM;
-    view.zoom = clamp(Math.floor(zoom), MIN_ZOOM, MAX_ZOOM);
+    // A lone place keeps a little of its neighbourhood in view.
+    view.zoom = clamp(Math.floor(zoom), MIN_ZOOM, usable.length > 1 ? MAX_ZOOM : MAX_ZOOM - 1);
     var center = unproject((minX + maxX) / 2, (minY + maxY) / 2, 0);
     view.lat = center.lat;
     view.lon = center.lon;
@@ -301,7 +303,7 @@ const PAGE_STYLE = `
     position: absolute; right: 4px; bottom: 4px; padding: 2px 6px; border-radius: 4px;
     background: rgba(255,255,255,0.86); color: #333; font-size: 10px; max-width: calc(100% - 8px);
   }
-  #zoom { position: absolute; left: 8px; bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+  #zoom { position: absolute; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 4px; }
   #zoom button {
     width: 30px; height: 30px; border: 1px solid #b9b4a9; border-radius: 6px; background: #fff;
     color: #222; font-size: 17px; line-height: 1; cursor: pointer;
