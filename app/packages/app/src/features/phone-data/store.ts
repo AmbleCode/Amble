@@ -109,11 +109,3 @@ export function sharingFor(serverId: string): PhoneDataSharing {
   const { sharing, suspended } = usePhoneDataStore.getState();
   return suspended[serverId] ? NOTHING_SHARED : { ...NOTHING_SHARED, ...sharing[serverId] };
 }
-
-/** "Ask about my screen" works only while some computer still runs the add-on. */
-export function askScreenActive(): boolean {
-  const { sharing, suspended } = usePhoneDataStore.getState();
-  return Object.entries(sharing).some(
-    ([id, grant]) => grant.askAboutScreen === true && !suspended[id],
-  );
-}

@@ -136,7 +136,6 @@ function Content({ serverId }: { serverId: string }) {
       {(sharing.location || sharing.placeRules) && support.location ? (
         <Places serverId={serverId} />
       ) : null}
-      <AskScreen on={sharing.askAboutScreen === true} onChange={change} />
       <Activity serverId={serverId} />
     </SettingsSection>
   );
@@ -475,29 +474,6 @@ function Places({ serverId }: { serverId: string }) {
         </SettingsCard>
       ) : null}
     </>
-  );
-}
-
-function AskScreen({
-  on,
-  onChange,
-}: {
-  on: boolean;
-  onChange: (next: Partial<PhoneDataSharing>) => void;
-}) {
-  const { t } = useTranslation();
-  const set = useCallback((value: boolean) => onChange({ askAboutScreen: value }), [onChange]);
-  if (!phoneDataSupport().shortcuts) return null;
-  return (
-    <SettingsCard>
-      <SettingsSwitch
-        label={t("phoneData.screen.title")}
-        hint={t("phoneData.screen.hint")}
-        value={on}
-        onValueChange={set}
-        testID="phone-data-ask-screen"
-      />
-    </SettingsCard>
   );
 }
 

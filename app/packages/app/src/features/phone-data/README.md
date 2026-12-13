@@ -17,7 +17,6 @@ controls and cards, reads the phone and enforces the choices.
 | `platform.native.ts`, `health-source.ios.ts` | the system frameworks                                            |
 | `host.tsx`                                   | stops sharing when the add-on is disabled or removed             |
 | `place-monitor.native.ts`                    | place rules; a reminder opens an unsent chat                     |
-| `ask-screen.ts`, `ios-phone-data/`           | "Ask about my screen"                                            |
 
 ## Build flags
 
