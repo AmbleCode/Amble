@@ -108,6 +108,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/composer-autocomplete.spec.ts`
 - `packages/app/e2e/browser/composer-diff-stat.spec.ts`
 - `packages/app/e2e/browser/composer-focus.spec.ts`
+- `packages/app/e2e/browser/composer-queue.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
@@ -209,6 +210,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/chat-outline.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
+- `packages/app/e2e/support/helpers/composer-queue.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
 - `packages/app/e2e/support/helpers/creation.ts`
 - `packages/app/e2e/support/helpers/daemon-client-loader.ts`
@@ -306,6 +308,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-profiles/index.ts`
 - `packages/app/src/agent-profiles/settings/agent-profile-form-fields.tsx`
 - `packages/app/src/agent-profiles/settings/agent-profiles-section.tsx`
+- `packages/app/src/agent-queue/model.test.ts`
+- `packages/app/src/agent-queue/model.ts`
+- `packages/app/src/agent-queue/overlays.ts`
 - `packages/app/src/agent-skills/index.tsx`
 - `packages/app/src/agent-stream/chat-outline/rail.web.tsx`
 - `packages/app/src/agent-stream/chat-outline/use-chat-outline.test.tsx`
@@ -1054,6 +1059,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
+- `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/sync-host.ts`
 - `packages/app/src/timeline/viewed-timeline-sync.test.ts`
 - `packages/app/src/timeline/viewed-timeline-sync.ts`

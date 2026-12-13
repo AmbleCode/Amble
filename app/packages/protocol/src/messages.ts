@@ -3664,6 +3664,16 @@ export const AgentQueueWithdrawRequestMessageSchema = z.object({
   requestId: z.string(),
 });
 
+// COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+export const AgentQueueMoveRequestMessageSchema = z.object({
+  type: z.literal("agent.queue.move.request"),
+  agentId: z.string(),
+  messageId: z.string(),
+  /** The waiting message it goes in front of. Null puts it last. */
+  beforeMessageId: z.string().nullable(),
+  requestId: z.string(),
+});
+
 export const AgentQueuePromoteRequestMessageSchema = z.object({
   type: z.literal("agent.queue.promote.request"),
   agentId: z.string(),
@@ -5672,6 +5682,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentQueueWithdrawRequestMessageSchema,
   AgentQueueImageRequestMessageSchema,
   AgentQueuePromoteRequestMessageSchema,
+  AgentQueueMoveRequestMessageSchema,
   ProviderSubagentTimelineRequestMessageSchema,
   SetAgentTimelineSubscriptionRequestMessageSchema,
   AgentForkContextRequestMessageSchema,
@@ -7098,6 +7109,8 @@ export const ServerInfoStatusPayloadSchema = z
         // The queue keeps a message's task mode, the device it came from and its position.
         // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
         queuedMessageDetails: z.boolean().optional(),
+        // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+        agentQueueReorder: z.boolean().optional(),
         // COMPAT(agentTurnIdentity): accept peers that observed pre-release v0.2.6 through 2027-01-31.
         agentTurnIdentity: z.boolean().optional(),
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
@@ -8375,6 +8388,19 @@ export const AgentQueueImageResponseMessageSchema = z.object({
     messageId: z.string(),
     imageIndex: z.number().int(),
     image: z.object({ data: z.string(), mimeType: z.string() }).nullable(),
+    error: z.string().nullable(),
+  }),
+});
+
+// COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+export const AgentQueueMoveResponseMessageSchema = z.object({
+  type: z.literal("agent.queue.move.response"),
+  payload: z.object({
+    requestId: z.string(),
+    agentId: z.string(),
+    messageId: z.string(),
+    moved: z.boolean(),
+    reason: AgentQueueMissReasonSchema.nullable().optional(),
     error: z.string().nullable(),
   }),
 });
@@ -11335,6 +11361,7 @@ type SessionOutboundMessageOptions = [
   typeof AgentQueueWithdrawResponseMessageSchema,
   typeof AgentQueueImageResponseMessageSchema,
   typeof AgentQueuePromoteResponseMessageSchema,
+  typeof AgentQueueMoveResponseMessageSchema,
   typeof AgentQueueUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
   typeof AgentAttentionRequiredMessageSchema,
@@ -11983,6 +12010,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentQueueWithdrawResponseMessageSchema,
   AgentQueueImageResponseMessageSchema,
   AgentQueuePromoteResponseMessageSchema,
+  AgentQueueMoveResponseMessageSchema,
   AgentQueueUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,
   AgentAttentionRequiredMessageSchema,

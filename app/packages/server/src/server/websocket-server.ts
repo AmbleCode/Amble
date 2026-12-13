@@ -4161,6 +4161,8 @@ export class VoiceAssistantWebSocketServer {
         agentMessageQueue: true,
         // COMPAT(queuedMessageDetails): added in Amble 0.2.5, remove gate after 2027-12-01.
         queuedMessageDetails: true,
+        // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+        agentQueueReorder: true,
         // COMPAT(stableProjectIdentity): added in v0.1.109, remove gate after 2027-01-15.
         stableProjectIdentity: true,
         // COMPAT(workspaceScriptManagement): added in v0.1.105, remove gate after 2027-01-10.

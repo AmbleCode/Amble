@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHeldDelivery, type HeldPorts } from "./deliver";
-import { holdMessage, readHeld, releaseHeldHost } from "./hold";
+import { holdMessage, moveHeld, readHeld, releaseHeldHost } from "./hold";
 
 const target = { serverId: "host", agentId: "agent" };
 
@@ -115,6 +115,33 @@ describe("messages held on this device", () => {
     hold("one");
     await delivery.flush(target);
     expect(ids()).toEqual([]);
+    delivery.close();
+  });
+
+  it("hands them over in the order the person moved them to", async () => {
+    const { delivery, queued } = setup();
+    for (const id of ["one", "two", "three"]) hold(id);
+    expect(moveHeld(target, "three", "one")).toBe(true);
+    expect(moveHeld(target, "one", null)).toBe(true);
+    expect(moveHeld(target, "gone", null)).toBe(false);
+    expect(ids()).toEqual(["three", "two", "one"]);
+    await delivery.flush(target);
+    expect(queued).toEqual(["three", "two", "one"]);
+    delivery.close();
+  });
+
+  it("keeps the message being handed over out of reach after it is moved", async () => {
+    let finish = () => {};
+    const { delivery } = setup({
+      queueOnHost: () => new Promise<void>((resolve) => (finish = resolve)),
+    });
+    hold("one");
+    hold("two");
+    void delivery.flush(target);
+    moveHeld(target, "two", "one");
+    expect(delivery.take(target, "one")).toBeNull();
+    expect(delivery.take(target, "two")).not.toBeNull();
+    finish();
     delivery.close();
   });
 

@@ -3,6 +3,7 @@ import {
   MAX_AGENT_QUEUE_DEPTH,
   type EnqueueStoreInput,
   type EnqueueStoreResult,
+  type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
   type QueuedMessageUrgency,
@@ -393,6 +394,40 @@ export function promoteInQueue(
       promoted,
       items: nextItems.map(cloneQueuedMessage),
     },
+  };
+}
+
+export function moveInQueue(
+  current: RecipientQueueState,
+  id: string,
+  beforeId: string | null,
+): TransitionOutcome<MoveStoreResult> {
+  const unchanged = (status: MoveStoreResult["status"]) => ({
+    nextState: current,
+    changed: false,
+    result: { status },
+  });
+  const ordered = sortQueuedMessages(current.items.map(cloneQueuedMessage));
+  const moved = ordered.find((item) => item.id === id);
+  if (!moved) return unchanged("not_found");
+  if (moved.state === "dispatching") return unchanged("already_dispatching");
+  if (beforeId === id) return unchanged("moved");
+  const rest = ordered.filter((item) => item !== moved);
+  const target = beforeId === null ? rest.length : rest.findIndex((item) => item.id === beforeId);
+  if (target < 0) return unchanged("not_found");
+  // What is already on its way to the provider stays in front.
+  const inFlight = rest.findLastIndex((item) => item.state === "dispatching") + 1;
+  rest.splice(Math.max(target, inFlight), 0, moved);
+  if (rest.every((item, index) => item.id === current.items[index]!.id)) return unchanged("moved");
+  // The same sequence numbers in the new order, so `nextSeq` still lies past all of them.
+  const sequence = rest.map((item) => item.seq).sort((left, right) => left - right);
+  rest.forEach((item, index) => {
+    item.seq = sequence[index]!;
+  });
+  return {
+    nextState: { nextSeq: current.nextSeq, items: rest },
+    changed: true,
+    result: { status: "moved" },
   };
 }
 

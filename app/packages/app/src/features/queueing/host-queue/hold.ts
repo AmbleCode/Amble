@@ -114,6 +114,24 @@ export async function restoreHeld(): Promise<void> {
   }
 }
 
+/**
+ * Puts a waiting message in front of another, or last when `beforeId` is null. This is the order
+ * they are handed to the host. False when either message is no longer here.
+ */
+export function moveHeld(target: HeldTarget, messageId: string, beforeId: string | null): boolean {
+  const next = [...readHeld(target)];
+  const from = next.findIndex((message) => message.id === messageId);
+  if (from < 0 || beforeId === messageId) return false;
+  const [moved] = next.splice(from, 1) as [HeldMessage];
+  const at = beforeId === null ? next.length : next.findIndex((message) => message.id === beforeId);
+  if (at < 0) return false;
+  const placed = { ...moved, heldAt: timeBetween(next[at - 1], next[at]) };
+  next.splice(at, 0, placed);
+  write(heldKey(target), next);
+  void saveHeldRecord({ ...target, message: placed });
+  return true;
+}
+
 export function updateHeld(
   target: HeldTarget,
   messageId: string,

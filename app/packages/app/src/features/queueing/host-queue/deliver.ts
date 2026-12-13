@@ -26,7 +26,8 @@ export interface HeldPorts {
 
 /** Hands held messages on, oldest first and one at a time per chat. */
 export function createHeldDelivery(ports: HeldPorts) {
-  const inFlight = new Set<string>();
+  /** Per chat, the id being handed over, or null while the next one is being picked. */
+  const inFlight = new Map<string, string | null>();
   const retries = new Map<string, ReturnType<typeof setTimeout>>();
   let recheck: ReturnType<typeof setTimeout> | null = null;
 
@@ -68,13 +69,14 @@ export function createHeldDelivery(ports: HeldPorts) {
     const key = heldKey(target);
     arm();
     if (inFlight.has(key) || retries.has(key)) return;
-    inFlight.add(key);
+    inFlight.set(key, null);
     try {
       for (;;) {
         const message = readHeld(target)[0];
         if (!message || !ports.isReady(target)) return;
         // Three refusals: it waits for the person, and what is behind it waits too.
         if (message.attempts > HELD_RETRY_DELAYS_MS.length) return;
+        inFlight.set(key, message.id);
         const onHost = ports.canQueueOnHost(target, message);
         if (!onHost && ports.isAgentBusy(target)) return;
         try {
@@ -115,7 +117,7 @@ export function createHeldDelivery(ports: HeldPorts) {
     take(target: HeldTarget, messageId: string): { message: HeldMessage; index: number } | null {
       const key = heldKey(target);
       const index = readHeld(target).findIndex((message) => message.id === messageId);
-      if (index < 0 || (index === 0 && inFlight.has(key))) return null;
+      if (index < 0 || inFlight.get(key) === messageId) return null;
       clearRetry(key);
       const message = releaseHeld(target, messageId);
       return message ? { message, index } : null;

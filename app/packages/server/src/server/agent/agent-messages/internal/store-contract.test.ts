@@ -300,6 +300,28 @@ describe.each(adapters)("AgentMessageQueueStore contract ($name)", (adapter) => 
     expect(await store.listByRecipient("agent-1")).toEqual([]);
   });
 
+  test("move reorders the waiting items and leaves what is dispatching in front", async () => {
+    const { store } = await adapter.create();
+    for (const id of ["m1", "m2", "m3", "m4"]) await store.enqueue(makeInput({ id }));
+    const order = async () => (await store.listByRecipient("agent-1")).map((item) => item.id);
+
+    expect(await store.move("agent-1", "m3", "m1")).toEqual({ status: "moved" });
+    expect(await order()).toEqual(["m3", "m1", "m2", "m4"]);
+    expect(await store.move("agent-1", "m3", null)).toEqual({ status: "moved" });
+    expect(await order()).toEqual(["m1", "m2", "m4", "m3"]);
+
+    await store.markDispatching("agent-1", ["m1"], "2026-11-30T08:00:00.000Z");
+    expect(await store.move("agent-1", "m4", "m1")).toEqual({ status: "moved" });
+    expect(await order()).toEqual(["m1", "m4", "m2", "m3"]);
+    expect(await store.move("agent-1", "m1", null)).toEqual({ status: "already_dispatching" });
+    expect(await store.move("agent-1", "gone", null)).toEqual({ status: "not_found" });
+    expect(await store.move("agent-1", "m2", "gone")).toEqual({ status: "not_found" });
+
+    // A later message still goes last.
+    await store.enqueue(makeInput({ id: "m5" }));
+    expect(await order()).toEqual(["m1", "m4", "m2", "m3", "m5"]);
+  });
+
   test("insertBeforeId preserves ordering, shifts contiguous tails, and keeps nextSeq monotonic", async () => {
     const { store } = await adapter.create();
 

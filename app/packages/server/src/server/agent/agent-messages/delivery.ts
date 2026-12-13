@@ -25,6 +25,7 @@ import { findSubmitted } from "./internal/submitted.js";
 import type {
   AgentMessageQueueStore,
   EnqueueStoreInput,
+  MoveStoreResult,
   PersistedQueuedMessage,
   QueuedMessageUrgency,
   WithdrawStoreResult,
@@ -273,6 +274,12 @@ export interface AgentMessageDelivery {
   dispatchOf(recipientId: string, messageId: string): Promise<unknown> | undefined;
   /** Take one message back, unless a dispatch already has it. */
   withdraw(recipientId: string, messageId: string): Promise<WithdrawStoreResult>;
+  /** Changes the send order: `messageId` goes before `beforeId`, or last when that is null. */
+  move(
+    recipientId: string,
+    messageId: string,
+    beforeId: string | null,
+  ): Promise<MoveStoreResult["status"]>;
   /** Release a message now, with everything queued before it. */
   promote(
     recipientId: string,
@@ -1560,6 +1567,26 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       if (result.status === "not_found" && message?.state === "claimed")
         return { status: "already_dispatching" };
       return result;
+    },
+    async move(recipientId, messageId, beforeId) {
+      if (closed) throw new Error("Agent message delivery is closed");
+      const { status } = await store.move(recipientId, messageId, beforeId);
+      if (status !== "moved") return status;
+      const inbox = inboxes.get(recipientId);
+      if (inbox) {
+        const blocked = inbox.messages[0]?.needsReapproval === true;
+        // The store may have clamped the place, so take the order it kept.
+        const order = new Map(
+          (await store.listByRecipient(recipientId)).map((record, index) => [record.id, index]),
+        );
+        // A message still being saved has no place yet and stays at the end.
+        const place = (message: Admitted) => order.get(message.id) ?? order.size;
+        inbox.messages.sort((left, right) => place(left) - place(right));
+        // What waited behind a message held for the owner may go now that it leads.
+        if (blocked) attempt(recipientId);
+      }
+      changed(recipientId);
+      return status;
     },
     async promote(recipientId, messageId, urgency) {
       if (closed) throw new Error("Agent message delivery is closed");

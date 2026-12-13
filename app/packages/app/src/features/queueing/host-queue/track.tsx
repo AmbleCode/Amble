@@ -7,7 +7,9 @@ import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
-import { useHeld, type HeldMessage } from "./hold";
+import { QueueReorderList, type QueuePlace } from "@/features/queueing/reorder";
+import { QueueCard } from "@/features/queueing/reorder/row";
+import { moveHeld, useHeld, type HeldMessage } from "./hold";
 import { attachmentSources, ImageStrip } from "./images";
 import { QueueMessageText } from "./message";
 import { imagesOf } from "./previews";
@@ -28,24 +30,50 @@ interface HeldQueueTrackProps {
 /** Messages still on this device, shown under the host's own queue. */
 export function HeldQueueTrack(props: HeldQueueTrackProps): ReactElement | null {
   const { t } = useTranslation();
-  const held = useHeld({ serverId: props.serverId, agentId: props.agentId });
+  const { serverId, agentId, online, onEdit, onSendNow, onCancel } = props;
+  const held = useHeld({ serverId, agentId });
+  const handleMove = useCallback(
+    (messageId: string, beforeId: string | null) =>
+      moveHeld({ serverId, agentId }, messageId, beforeId),
+    [agentId, serverId],
+  );
+  const renderRow = useCallback(
+    (message: HeldMessage, place: QueuePlace, isDragging: boolean) => (
+      <HeldRow
+        message={message}
+        place={place}
+        isDragging={isDragging}
+        serverId={serverId}
+        agentId={agentId}
+        online={online}
+        onEdit={onEdit}
+        onSendNow={onSendNow}
+        onCancel={onCancel}
+      />
+    ),
+    [agentId, onCancel, onEdit, onSendNow, online, serverId],
+  );
   if (held.length === 0) return null;
   return (
-    <View style={styles.rows} role="list" aria-label={t("heldQueue.title")}>
-      {held.map((message) => (
-        <HeldRow key={message.id} message={message} {...props} />
-      ))}
+    <View role="list" aria-label={t("heldQueue.title")}>
+      <QueueReorderList rows={held} renderRow={renderRow} onMove={handleMove} />
     </View>
   );
 }
 
 function HeldRow({
   message,
+  place,
+  isDragging,
   online,
   onEdit,
   onSendNow,
   onCancel,
-}: HeldQueueTrackProps & { message: HeldMessage }): ReactElement {
+}: HeldQueueTrackProps & {
+  message: HeldMessage;
+  place: QueuePlace;
+  isDragging: boolean;
+}): ReactElement {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const iconSize = paneContentToolbarIconSize(isCompact);
@@ -56,7 +84,7 @@ function HeldRow({
   if (message.error) status = t("heldQueue.failed", { error: message.error });
 
   return (
-    <View style={styles.row} role="listitem">
+    <QueueCard place={place} isDragging={isDragging} style={styles.row}>
       <View style={styles.body}>
         <Text style={styles.status} numberOfLines={2}>
           {status}
@@ -94,12 +122,11 @@ function HeldRow({
       >
         <ThemedX size={iconSize} uniProps={mutedIconColorMapping} />
       </ToolbarButton>
-    </View>
+    </QueueCard>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  rows: { gap: theme.spacing[2] },
   row: {
     flexDirection: "row",
     alignItems: "center",

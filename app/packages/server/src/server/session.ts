@@ -7507,6 +7507,8 @@ export class Session {
         return this.handleAgentQueueSyncRequest(msg, source);
       case "agent.queue.withdraw.request":
         return this.handleAgentQueueWithdrawRequest(msg);
+      case "agent.queue.move.request":
+        return this.handleAgentQueueMoveRequest(msg);
       case "agent.queue.promote.request":
         return this.handleAgentQueuePromoteRequest(msg);
       case "agent.queue.image.request":
@@ -14828,6 +14830,41 @@ export class Session {
     }
   }
 
+  private async handleAgentQueueMoveRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.queue.move.request" }>,
+  ): Promise<void> {
+    const reply = { requestId: msg.requestId, agentId: msg.agentId, messageId: msg.messageId };
+    try {
+      const target = await this.resolveVisibleAgent(msg.agentId);
+      if ("error" in target) throw new Error(target.error);
+      const outcome = await this.agentMessages.move(
+        msg.agentId,
+        msg.messageId,
+        msg.beforeMessageId,
+      );
+      if (outcome === "moved") await this.agentQueue.flush({ agentId: msg.agentId });
+      this.emit({
+        type: "agent.queue.move.response",
+        payload: {
+          ...reply,
+          moved: outcome === "moved",
+          reason: outcome === "moved" ? null : outcome,
+          error: null,
+        },
+      });
+    } catch (error) {
+      this.emit({
+        type: "agent.queue.move.response",
+        payload: {
+          ...reply,
+          moved: false,
+          reason: null,
+          error: error instanceof Error ? error.message : String(error),
+        },
+      });
+    }
+  }
+
   private async handleAgentQueuePromoteRequest(
     msg: Extract<SessionInboundMessage, { type: "agent.queue.promote.request" }>,
   ): Promise<void> {
@@ -15368,7 +15405,8 @@ export class Session {
     reasoningSummary: AgentRunOptions["reasoningSummary"],
   ): AgentRunOptions {
     const options: AgentRunOptions = {
-      ...this.remoteTurnRunOptions(agentId),
+      // The queued message's own block, when it has one, replaces this at delivery.
+      ...this.remoteTurnRunOptions(agentId, !this.isRoutingEntryOwner()),
       initializationAdmission: this.remoteProviderInitializationAdmission(),
       goalUserRequest: true,
       ...(reasoningSummary ? { reasoningSummary } : {}),

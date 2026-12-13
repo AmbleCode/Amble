@@ -87,7 +87,6 @@ bf4529e8b9e11e48a1bfc1fbec736e7d06419063b9fbcbaaa1a2b657a1bd9644  app/packages/a
 bde948c3f1ae99828c83fc939a1fd34435e3120b59bfc71a0bb28d2542fad8aa  app/packages/app/e2e/browser/composer-control-density.spec.ts
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
 c6b2123eddda2393aac95f639779485a8162525af3b8bdc59c16cf05f9f2909c  app/packages/app/e2e/browser/composer-focus-hint.spec.ts
-37a7b707e48316b82c350e7c7ce6034a02672112e2c27363497cc7cf2e621a65  app/packages/app/e2e/browser/composer-queue.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts
 4cf935bad0f88b4541b2212da671b9a7a12f88588ad8922178c98ea86003bf1b  app/packages/app/e2e/browser/content-width.spec.ts
@@ -352,7 +351,6 @@ c2392d894875d3753ebee90d2237780c55cd6feed543878a83cc5ea8f0ed6a13  app/packages/a
 0d27cbfb347bea604750f98ad220089483f34f84689b5d31467d71500768df30  app/packages/app/e2e/support/helpers/command-center-workspace-actions.ts
 2881c0167ceacd4177a7a3b104b1988ce5af0e595bbabdd60920e891305291ef  app/packages/app/e2e/support/helpers/compact-workspace-scripts.ts
 bfc583139db64c10af2c369887b7506d0f54019923544237078250bbc012310e  app/packages/app/e2e/support/helpers/composer-control-density.ts
-8f5002b4fc551856dd0ac6489e0ef141953f2049d9a4229ba0c4ebba1e1855d0  app/packages/app/e2e/support/helpers/composer-queue.ts
 0c3099dbe264b1c0543606c47fd3e7d86cea8de0619b68e8df0dcbf79a7a35ce  app/packages/app/e2e/support/helpers/composer-toolbar-tone.ts
 48ac3e3be448987e231a338aa5c30b4fa6ce204292805e69c656049e7064adb6  app/packages/app/e2e/support/helpers/composer.ts
 0373faa9159221848847f6898f61ac68f6f70a08a297663c62b652ebfe68be6a  app/packages/app/e2e/support/helpers/content-width.ts
@@ -617,9 +615,6 @@ d2a2d1cc00fb16c161ee82c5989b868dbc7f9c89980d1486df7feb096cc5c9b2  app/packages/a
 d39028d3dfc54b9cf0d7b8abee210700150816b43f473d20b0a12309bca4cbd2  app/packages/app/src/agent-profiles/settings/agent-profile-edit-modal.tsx
 31801264c83827abbefdcbfac6f105ed7cc63be55467b619b1e3b1d23772c2a9  app/packages/app/src/agent-profiles/settings/agent-profile-row.tsx
 26aa142d962e0fd592728eaf5f5eca92f5ccdd65948efece121c5af7a8b214f8  app/packages/app/src/agent-queue/index.ts
-93537809d148fd442a1e083de96297b3acf75be514bb5e033992b76579dbb09a  app/packages/app/src/agent-queue/model.test.ts
-89aa6b6d8eecef82eaeed64fd2a37a867ff8cd6bad6bbc702e7b7b751bc7edd6  app/packages/app/src/agent-queue/model.ts
-32358d760ca82f29829ca68564e0a593bfa76e395309ef3b1acdd009f441d2ba  app/packages/app/src/agent-queue/overlays.ts
 8f376d09f624a067d3f81b6a5f265834037aade766b3af55f863778e1d28e243  app/packages/app/src/agent-skills/legacy-migration.test.ts
 aec3245726fd3e6832916e9f97974cf16f2448af84e704dc6b198dc302d42c53  app/packages/app/src/agent-skills/legacy-migration.tsx
 2b46094096b121844f3e9b5ef982448a2f029937cf4e93a79051699b244abbe3  app/packages/app/src/agent-skills/selection-sheet.tsx
@@ -2432,7 +2427,6 @@ e68e8b76f303650ca6543ea9d9b9ab13eb00037fdce348833392b374b01c66be  app/packages/a
 ec5619ec777b55e940ebedefcafae31c5e29b5b94a9eb1325efe134c5ff6137c  app/packages/app/src/terminal/runtime/terminal-stream-controller.ts
 2e5b2e83317460f9f9a6548ad59dc52ede967a22b4496297e513b2a571133f22  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.test.ts
 22a9f1d521a1cd8d51bd28c634ff87fd672e8e9aefc53157883fc98c89536238  app/packages/app/src/terminal/runtime/terminal-virtual-keyboard.ts
-3fed01653ba06ad7546d8c2cbfd41265f5d94177f418f3cec5e548aaa2c0f2e7  app/packages/app/src/test/agent-queue-daemon.ts
 417dd028b03d118d5b74d60bcae677b7ba6c255b7d1c960c3de7fe83918ce745  app/packages/app/src/test/seed-session.ts
 0e97ac0c038611e7b6d2ad640d594e5726191919db0359a09f987dc08b29d213  app/packages/app/src/test/window-local-storage.ts
 b5f97bd5b5c7d4dc8d418f953227330606aef01c3282dfb8fcfd149c8c3cc110  app/packages/app/src/timeline/fetch-agent-timeline-once.test.ts

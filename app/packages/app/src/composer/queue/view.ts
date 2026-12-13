@@ -16,6 +16,8 @@ export interface QueueRowView {
   switchLabel: string | null;
   canEdit: boolean;
   disabled: boolean;
+  /** Its place in the send order can change. */
+  movable: boolean;
 }
 
 export interface QueueView {
@@ -46,6 +48,7 @@ export function presentQueue(queue: AgentQueueSnapshot, context: PresentQueueCon
         : null,
       canEdit: item.sender.kind === "user",
       disabled: item.state === "dispatching" || queue.busy.has(item.id),
+      movable: item.state !== "dispatching",
     })),
     notice: queue.held && queue.items.length > 0 ? context.t("composer.queue.paused") : null,
   };

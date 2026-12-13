@@ -15,6 +15,9 @@ export const heldQueueResources = {
     full: "Full queued message",
     openImage: "Open image",
     olderTitle: "Queued from an older app",
+    reorder: "Reorder queued message {{position}} of {{count}}",
+    moveUp: "Move up",
+    moveDown: "Move down",
   },
   ar: {
     title: "في الانتظار على هذا الجهاز",
@@ -31,6 +34,9 @@ export const heldQueueResources = {
     full: "الرسالة المنتظرة كاملة",
     openImage: "فتح الصورة",
     olderTitle: "في الانتظار من تطبيق أقدم",
+    reorder: "إعادة ترتيب الرسالة المنتظرة {{position}} من {{count}}",
+    moveUp: "نقل لأعلى",
+    moveDown: "نقل لأسفل",
   },
   es: {
     title: "En espera en este dispositivo",
@@ -47,6 +53,9 @@ export const heldQueueResources = {
     full: "Mensaje en cola completo",
     openImage: "Abrir imagen",
     olderTitle: "En cola desde una app anterior",
+    reorder: "Reordenar el mensaje en cola {{position}} de {{count}}",
+    moveUp: "Subir",
+    moveDown: "Bajar",
   },
   fr: {
     title: "En attente sur cet appareil",
@@ -63,6 +72,9 @@ export const heldQueueResources = {
     full: "Message en attente complet",
     openImage: "Ouvrir l'image",
     olderTitle: "En attente depuis une ancienne application",
+    reorder: "Réorganiser le message en attente {{position}} sur {{count}}",
+    moveUp: "Monter",
+    moveDown: "Descendre",
   },
   ja: {
     title: "この端末で待機中",
@@ -79,6 +91,9 @@ export const heldQueueResources = {
     full: "待機中のメッセージ全文",
     openImage: "画像を開く",
     olderTitle: "以前のアプリからの待機メッセージ",
+    reorder: "待機中のメッセージ {{position}}/{{count}} を並べ替え",
+    moveUp: "上へ移動",
+    moveDown: "下へ移動",
   },
   ko: {
     title: "이 기기에서 대기 중",
@@ -95,6 +110,9 @@ export const heldQueueResources = {
     full: "대기 중인 메시지 전체",
     openImage: "이미지 열기",
     olderTitle: "이전 앱에서 대기 중",
+    reorder: "대기 중인 메시지 순서 변경 {{position}}/{{count}}",
+    moveUp: "위로 이동",
+    moveDown: "아래로 이동",
   },
   "pt-BR": {
     title: "Aguardando neste dispositivo",
@@ -111,6 +129,9 @@ export const heldQueueResources = {
     full: "Mensagem completa na fila",
     openImage: "Abrir imagem",
     olderTitle: "Na fila de um app anterior",
+    reorder: "Reordenar mensagem na fila {{position}} de {{count}}",
+    moveUp: "Mover para cima",
+    moveDown: "Mover para baixo",
   },
   ru: {
     title: "Ожидают на этом устройстве",
@@ -127,6 +148,9 @@ export const heldQueueResources = {
     full: "Сообщение в очереди полностью",
     openImage: "Открыть изображение",
     olderTitle: "В очереди из старой версии приложения",
+    reorder: "Переместить сообщение в очереди: {{position}} из {{count}}",
+    moveUp: "Переместить вверх",
+    moveDown: "Переместить вниз",
   },
   uk: {
     title: "Очікують на цьому пристрої",
@@ -143,6 +167,9 @@ export const heldQueueResources = {
     full: "Повідомлення в черзі повністю",
     openImage: "Відкрити зображення",
     olderTitle: "У черзі зі старішої версії застосунку",
+    reorder: "Перемістити повідомлення в черзі: {{position}} з {{count}}",
+    moveUp: "Перемістити вгору",
+    moveDown: "Перемістити вниз",
   },
   "zh-CN": {
     title: "在此设备上等待",
@@ -159,5 +186,8 @@ export const heldQueueResources = {
     full: "排队消息全文",
     openImage: "打开图片",
     olderTitle: "来自旧版应用的排队消息",
+    reorder: "调整排队消息顺序：第 {{position}} 条，共 {{count}} 条",
+    moveUp: "上移",
+    moveDown: "下移",
   },
 };

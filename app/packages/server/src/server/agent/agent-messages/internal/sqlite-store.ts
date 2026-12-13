@@ -8,13 +8,19 @@ import {
   type AgentMessageQueueStore,
   type EnqueueStoreInput,
   type EnqueueStoreResult,
+  type MoveStoreResult,
   type PersistedQueuedMessage,
   type PromoteStoreResult,
   type QueuedMessageState,
   type QueuedMessageUrgency,
   type WithdrawStoreResult,
 } from "../store.js";
-import { assertValidRecipientId, cloneQueuedMessage, sortQueuedMessages } from "./queue-state.js";
+import {
+  assertValidRecipientId,
+  cloneQueuedMessage,
+  moveInQueue,
+  sortQueuedMessages,
+} from "./queue-state.js";
 
 /**
  * Tables of the agent message queue store.
@@ -533,6 +539,36 @@ export function createSqliteAgentMessageQueueStore(
           encodeText(id),
         );
         return { status: "withdrawn", item: deserializeRow(candidate) };
+      });
+    },
+
+    async move(recipientId: string, id: string, beforeId: string | null): Promise<MoveStoreResult> {
+      assertValidRecipientId(recipientId);
+      return database.write((sql) => {
+        const items = sql
+          .all<QueueItemRow>(
+            `SELECT ${ITEM_COLUMNS} FROM agent_message_queue_items WHERE recipient_id = ? ORDER BY seq ASC`,
+            recipientId,
+          )
+          .map(deserializeRow);
+        const last = items.at(-1)?.seq ?? 0;
+        const outcome = moveInQueue({ nextSeq: last + 1, items }, id, beforeId);
+        if (!outcome.changed) return outcome.result;
+        // Lift every row past the old numbers first: (recipient_id, seq) is unique at each step.
+        sql.run(
+          "UPDATE agent_message_queue_items SET seq = seq + ? WHERE recipient_id = ?",
+          last,
+          recipientId,
+        );
+        for (const item of outcome.nextState.items) {
+          sql.run(
+            "UPDATE agent_message_queue_items SET seq = ? WHERE recipient_id = ? AND id_json = ?",
+            item.seq,
+            recipientId,
+            encodeText(item.id),
+          );
+        }
+        return outcome.result;
       });
     },
 

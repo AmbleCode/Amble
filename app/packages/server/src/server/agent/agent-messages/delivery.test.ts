@@ -3861,3 +3861,20 @@ test("finish notices under a waiting human message still honor the 10-second col
 
   await delivery.close();
 });
+
+test("a moved message is delivered in its new place", async () => {
+  const recipient = createRecipient();
+  for (const messageId of ["first", "second", "third"]) {
+    await recipient.delivery.enqueue({ recipientId: "recipient", messageId, text: messageId });
+  }
+  await recipient.settle();
+
+  await expect(recipient.delivery.move("recipient", "third", "first")).resolves.toBe("moved");
+  const { items } = await recipient.delivery.list("recipient");
+  expect(items.map((item) => item.id)).toEqual(["third", "first", "second"]);
+
+  await recipient.delivery.promote("recipient", "third", "interrupt");
+  await recipient.settle();
+  expect(recipient.received).toEqual(["third"]);
+  await recipient.delivery.close();
+});

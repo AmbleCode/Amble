@@ -23,3 +23,7 @@ host holds.
 - `legacy-store.ts`, `legacy-track.tsx`: what older apps left in the host's shared queue.
 - `pending.ts`: asks the host whether a chat still has a waiting message, so bulk archiving
   leaves it open.
+- `../reorder/`: the grip that reorders queued rows, on the list the sidebar's workspaces use. Host
+  rows move through `agent.queue.move` (hosts with `agentQueueReorder`); rows still on this device
+  move in `hold.ts`. A dispatching row and older-app rows have no grip. Web reorders by keyboard
+  through the grip; native screen readers get Move up and Move down actions.

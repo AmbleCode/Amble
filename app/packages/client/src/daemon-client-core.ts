@@ -1264,6 +1264,9 @@ export type AgentQueueWithdrawPayload = CorrelatedResponsePayload<"agent.queue.w
 export type AgentQueueWithdrawResult =
   | { withdrawn: true; item: AgentQueueItem }
   | { withdrawn: false; reason: "not_found" | "already_dispatching" };
+export type AgentQueueMoveResult =
+  | { moved: true }
+  | { moved: false; reason: "not_found" | "already_dispatching" };
 export type AgentQueuePromotePayload = CorrelatedResponsePayload<"agent.queue.promote.response">;
 export type AgentQueuePromoteResult =
   | { promoted: true }
@@ -4859,6 +4862,24 @@ export class DaemonClientCore extends AmbleClientHost {
     );
     if (payload.error) throw new Error(payload.error);
     return payload.image;
+  }
+
+  async moveAgentQueueItem(
+    agentId: string,
+    messageId: string,
+    beforeMessageId: string | null,
+    options: { requestId?: string; timeout?: number } = {},
+  ): Promise<AgentQueueMoveResult> {
+    this.assertAgentMessageQueueSupported();
+    const payload = await this.sendNamespacedCorrelatedSessionRequest<"agent.queue.move.response">({
+      requestId: options.requestId,
+      timeout: options.timeout,
+      message: { type: "agent.queue.move.request", agentId, messageId, beforeMessageId },
+    });
+    if (payload.error) throw new Error(payload.error);
+    if (payload.moved) return { moved: true };
+    if (!payload.reason) throw new Error("Missing queue move failure reason.");
+    return { moved: false, reason: payload.reason };
   }
 
   async promoteAgentQueueItem(

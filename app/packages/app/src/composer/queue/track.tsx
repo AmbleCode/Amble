@@ -20,13 +20,15 @@ import { useAgentQueue } from "@/agent-queue";
 import { Button } from "@/components/ui/button";
 import { mutedIconColorMapping } from "@/components/ui/icon-button-chrome";
 import { paneContentToolbarIconSize, ToolbarButton } from "@/components/ui/pane-content-toolbar";
-import { ScrollView } from "@/components/ui/scroll-view";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { SendBehavior } from "@/composer/input/state";
 import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { placeOfRow, rememberEditPlace } from "@/features/queueing/host-queue/edit-place";
 import { QueuedImages } from "@/features/queueing/host-queue/images";
 import { QueueMessageText } from "@/features/queueing/host-queue/message";
+import { QueueReorderList, type QueuePlace } from "@/features/queueing/reorder";
+import { QueueScroll } from "@/features/queueing/reorder/queue-scroll";
+import { QueueCard } from "@/features/queueing/reorder/row";
 import { useSessionStore } from "@/stores/session-store";
 import { botSenderName, useBotsData } from "@/features/agent-session/bots/sender-name";
 import { ICON_SIZE } from "@/styles/theme";
@@ -116,6 +118,41 @@ export function ComposerQueueTrack({
     [model, sendBehavior, onError],
   );
 
+  // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
+  const canReorder = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.agentQueueReorder === true,
+  );
+  const handleMove = useCallback(
+    async (messageId: string, beforeId: string | null) => {
+      try {
+        const result = await model.move(messageId, beforeId);
+        if (result && !result.moved && result.reason === "already_dispatching") onAlreadySending();
+        return result?.moved === true;
+      } catch (error) {
+        onError(error);
+        return false;
+      }
+    },
+    [model, onAlreadySending, onError],
+  );
+  const renderRow = useCallback(
+    (row: QueueRowView, place: QueuePlace, isDragging: boolean) => (
+      <QueueRow
+        key={row.id}
+        serverId={serverId}
+        agentId={agentId}
+        row={row}
+        // A row on its way to the agent stays put, and older hosts cannot move any.
+        place={canReorder && row.movable ? place : null}
+        isDragging={isDragging}
+        onEdit={handleEdit}
+        onCancel={handleCancel}
+        onSendNow={handleSendNow}
+      />
+    ),
+    [agentId, canReorder, handleCancel, handleEdit, handleSendNow, serverId],
+  );
+
   const failedToLoad = queue.status === "error";
   if (view.rows.length === 0 && !failedToLoad) return null;
 
@@ -139,21 +176,11 @@ export function ComposerQueueTrack({
       ) : null}
       {/* The frame sizes the list: a style on this ScrollView is dropped on web. */}
       <View style={[styles.rowsFrame, isCompact && styles.rowsFrameCompact]}>
-        <ScrollView keyboardShouldPersistTaps="handled" nestedScrollEnabled>
+        <QueueScroll keyboardShouldPersistTaps="handled" nestedScrollEnabled>
           <View style={styles.rows} role="list" aria-label={t("composer.queue.title")}>
-            {view.rows.map((row) => (
-              <QueueRow
-                key={row.id}
-                serverId={serverId}
-                agentId={agentId}
-                row={row}
-                onEdit={handleEdit}
-                onCancel={handleCancel}
-                onSendNow={handleSendNow}
-              />
-            ))}
+            <QueueReorderList rows={view.rows} renderRow={renderRow} onMove={handleMove} nestable />
           </View>
-        </ScrollView>
+        </QueueScroll>
       </View>
     </View>
   );
@@ -194,6 +221,8 @@ function QueueRow({
   serverId,
   agentId,
   row,
+  place,
+  isDragging,
   onEdit,
   onCancel,
   onSendNow,
@@ -201,6 +230,8 @@ function QueueRow({
   serverId: string;
   agentId: string;
   row: QueueRowView;
+  place: QueuePlace | null;
+  isDragging?: boolean;
   onEdit: (messageId: string) => void;
   onCancel: (messageId: string) => void;
   onSendNow: (messageId: string) => void;
@@ -213,7 +244,7 @@ function QueueRow({
   const handleSendNow = useCallback(() => onSendNow(row.id), [onSendNow, row.id]);
 
   return (
-    <View style={styles.row} role="listitem">
+    <QueueCard place={place} isDragging={isDragging} style={styles.row}>
       <View style={styles.body}>
         {row.label ? (
           <View style={styles.meta}>
@@ -283,7 +314,7 @@ function QueueRow({
           <ThemedX size={iconSize} uniProps={mutedIconColorMapping} />
         </ToolbarButton>
       </View>
-    </View>
+    </QueueCard>
   );
 }
 
