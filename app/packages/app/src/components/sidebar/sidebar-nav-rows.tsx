@@ -63,7 +63,7 @@ export function SidebarNavRows({
 
   if (visibleItems.length === 0 && !firstRowTrailing) return null;
 
-  const renderRow = (item: SidebarNavItem<"header">) => {
+  const renderRow = (item: SidebarNavItem<"header">, trailing?: ReactNode) => {
     if (item.kind === "plugin") {
       return (
         <PluginSidebarItem
@@ -81,13 +81,22 @@ export function SidebarNavRows({
         action={actions[item.id]}
         badge={item.id === "activity" ? counts.total : 0}
         trailingCount={item.id === "shared-apps" ? sharedApps.count : 0}
+        trailing={trailing}
         onBeforeNavigate={onBeforeNavigate}
       />
     );
   };
 
-  const [firstRow, ...remainingRows] = visibleItems.map(renderRow);
-  const presentedFirstRow = renderFirstRow ? renderFirstRow(firstRow) : firstRow;
+  const [firstItem, ...remainingItems] = visibleItems;
+  // The compact sidebar's close and collapse controls belong inside the first row's trailing
+  // slot: the row's button then flexes against them instead of running beneath an overlay.
+  const firstRowOwnsTrailing =
+    Boolean(firstRowTrailing) && !renderFirstRow && firstItem?.kind === "builtin";
+  const firstRow = firstItem
+    ? renderRow(firstItem, firstRowOwnsTrailing ? firstRowTrailing : undefined)
+    : null;
+  const presentedFirstRow = firstRow && renderFirstRow ? renderFirstRow(firstRow) : firstRow;
+  const remainingRows = remainingItems.map((item) => renderRow(item));
   return (
     <View
       ref={groupRef}
@@ -96,7 +105,7 @@ export function SidebarNavRows({
       role="navigation"
       accessibilityLabel={t("sidebar.actions.navigation")}
     >
-      {firstRowTrailing ? (
+      {firstRowTrailing && !firstRowOwnsTrailing ? (
         <View style={styles.firstRow}>
           <View style={styles.firstRowItem}>{presentedFirstRow}</View>
           {firstRowTrailing}
@@ -113,11 +122,13 @@ function SidebarActionRow({
   action,
   badge,
   trailingCount = 0,
+  trailing,
   onBeforeNavigate,
 }: SidebarNavRowProps & {
   action: SidebarNavAction;
   badge: number;
   trailingCount?: number;
+  trailing?: ReactNode;
 }) {
   const { t } = useTranslation();
   const handlePress = useCallback(() => {
@@ -137,6 +148,7 @@ function SidebarActionRow({
       shortcutKeys={action.shortcutKeys}
       badge={badge}
       trailingCount={trailingCount}
+      trailing={trailing}
     />
   );
 }

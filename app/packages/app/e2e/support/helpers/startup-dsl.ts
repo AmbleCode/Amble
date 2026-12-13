@@ -166,6 +166,11 @@ class StartupAssertions {
 
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
+    // The mobile panel slides in; its rows are on top of the footer until the animation settles.
+    await expect(this.page.getByTestId("sidebar-sessions")).toBeInViewport({
+      ratio: 1,
+      timeout: 15_000,
+    });
     // The desktop computers button and the mobile card share the test id; the drawer is visible.
     await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).first().click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
