@@ -10,6 +10,7 @@ import { SearchField } from "@/components/ui/search-field";
 import { botsColor } from "../../tokens";
 import { buttonGlyph, type KitIcon } from "../../components/icon";
 import { IconButton } from "../../components/icon-button";
+import { ContentSizedScreen } from "../../components/screen";
 import { Text } from "../../components/text";
 import type { SharedLocation } from "./locations";
 import { router } from "./navigation";
@@ -157,11 +158,12 @@ export function SharedScreen({
 }) {
   const [options, setOptions] = useState<ScreenOptions>({});
   const state = useMemo(() => ({ location, focused, setOptions }), [focused, location]);
+  const fitted = useContext(ContentSizedScreen);
   return (
     <ScreenContext.Provider value={state}>
-      <View style={styles.screen}>
+      <View style={fitted ? undefined : styles.screen}>
         <SharedScreenHeader options={options} />
-        <View style={styles.body}>{children}</View>
+        <View style={fitted ? undefined : styles.body}>{children}</View>
       </View>
     </ScreenContext.Provider>
   );

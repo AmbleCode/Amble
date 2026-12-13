@@ -82,7 +82,7 @@ export function BotsSelector({
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   const note = waiting ? t("{{count}} need you", { count: waiting > 99 ? "99+" : waiting }) : "";
   const listing = useMemo<BoardListing>(
-    () => ({ coordinators: true, team: true, pinned, hidden, selectedDotId, note }),
+    () => ({ team: true, pinned, hidden, selectedDotId, note }),
     [pinned, hidden, selectedDotId, note],
   );
   const openBot = useCallback(

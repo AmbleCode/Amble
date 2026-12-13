@@ -360,6 +360,25 @@ describe("the Chats places", () => {
     expect(writes()).toEqual([]);
   });
 
+  it("gives the Coordinator no row in the selector: the team row opens it", async () => {
+    await mount();
+    const team = page.getByTestId("bot-board-project-p1");
+    await expect.element(team).toBeVisible();
+    await expect.element(page.getByTestId("bot-board-bot-writer")).toBeVisible();
+    expect(testId(`bot-board-bot-${COORDINATOR}`)).toBeNull();
+    // The shown Bot's row is highlighted; once its team chat shows, the team row is instead.
+    const background = (id: string) => getComputedStyle(testId(id)!).backgroundColor;
+    const highlighted = background("bot-board-bot-writer");
+    expect(background("bot-board-project-p1")).not.toBe(highlighted);
+    await team.click();
+    await expect
+      .element(page.getByTestId("fake-conversation"))
+      .toHaveTextContent(COORDINATOR_AGENT);
+    await page.getByRole("heading").first().hover();
+    await expect.poll(() => background("bot-board-project-p1")).toBe(highlighted);
+    expect(background("bot-board-bot-writer")).not.toBe(highlighted);
+  });
+
   it("the team chat opens the project's Coordinator and its newest chat", async () => {
     await mount();
     await page.getByTestId("bot-footer-chats").click();

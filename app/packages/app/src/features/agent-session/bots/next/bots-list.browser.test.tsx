@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import { ToastProvider } from "@/contexts/toast-context";
 import { lightTheme, type Theme } from "@/styles/theme";
 import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
@@ -97,13 +98,27 @@ vi.mock("../mascot", () => ({
 }));
 
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
-vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
+// A stand-in for the look picker with one choice, so a test can pick it.
+vi.mock("../bot-look-picker", () => ({
+  BotLookPicker: ({ onChange }: { onChange(choice: string): void }) =>
+    React.createElement(
+      "button",
+      { type: "button", onClick: () => onChange("pet:fox") },
+      "Change icon",
+    ),
+}));
+
+// A Bot with no chat opens Amble's New chat screen, which this list does not need.
+vi.mock("../conversation-panel", () => ({ BotsConversationPanel: () => null }));
 
 let saved: Record<string, string> = {};
 let hostBots: { id: string; name: string; instructions: string; spaceId: null }[] = [];
 let cleanup: (() => Promise<void>) | null = null;
+/** The Bot the host says waits on one approval. */
+let approvalBot = "writer";
 
 beforeEach(async () => {
+  approvalBot = "writer";
   // Create makes a Bot in the device's store, as it is on a loaded screen.
   await dotsRepository.load();
   saved = {};
@@ -128,13 +143,12 @@ beforeEach(async () => {
       document: { version: 1, bots: hostBots, spaces: [], projects: [], chats: [] },
     }),
     scheduleList: async () => ({ schedules: [], error: null }),
-    // The writer waits on one approval.
     botOwnerApprovals: async () => ({
       approvals: [
         {
           id: "a1",
           kind: "grant_computer",
-          targetBotId: "writer",
+          targetBotId: approvalBot,
           summary: "Use the browser on example.com",
           createdAt: 5_000,
           expiresAt: 9_000_000_000_000,
@@ -204,12 +218,14 @@ async function mount(
     root.render(
       <CommandCenterProvider>
         <QueryClientProvider client={client}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <BottomSheetModalProvider>
-            <SharedScreenTheme>
-              {link.live ? <LiveFrame {...frame} /> : <BotsFrame data={data} {...frame} />}
-            </SharedScreenTheme>
-          </BottomSheetModalProvider>
+          <ToastProvider>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <BottomSheetModalProvider>
+              <SharedScreenTheme>
+                {link.live ? <LiveFrame {...frame} /> : <BotsFrame data={data} {...frame} />}
+              </SharedScreenTheme>
+            </BottomSheetModalProvider>
+          </ToastProvider>
         </QueryClientProvider>
       </CommandCenterProvider>,
     ),
@@ -497,6 +513,37 @@ describe("New bot and New project in the new layout", () => {
     });
   }
 
+  for (const height of [900, 420]) {
+    it(`${height}px tall: the New bot dialog is as tall as its form and Create can be reached`, async () => {
+      await mount(device());
+      await page.viewport(1440, height);
+      await openNewBot();
+      await expect.element(page.getByPlaceholder("Research")).toBeVisible();
+      const create = page.getByRole("button", { name: "Create" });
+      const button = () => create.element() as HTMLElement;
+      const card = () => button().closest<HTMLElement>('[role="dialog"]')!;
+      await expect.poll(() => card().getBoundingClientRect().height).toBeGreaterThan(200);
+      button().scrollIntoView({ block: "nearest" });
+      const inside = card().getBoundingClientRect();
+      const at = button().getBoundingClientRect();
+      // Nothing is cut off, and no empty band is left under the button.
+      expect(at.bottom).toBeLessThanOrEqual(inside.bottom);
+      expect(inside.bottom - at.bottom).toBeLessThan(48);
+      expect(inside.height).toBeLessThanOrEqual(height * 0.85 + 1);
+    });
+  }
+
+  it("makes the Bot with the look picked in New bot", async () => {
+    dotsRepository.change(() => ({ ...emptyDotsData(), ...device() }));
+    await mount(device(), 1440, { live: true });
+    await openNewBot();
+    await page.getByPlaceholder("Research").fill("Planner");
+    await page.getByRole("button", { name: "Change icon" }).click();
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect.poll(modal).toBeNull();
+    expect(savedDots().at(-1)).toMatchObject({ name: "Planner", mascot: "pet:fox" });
+  });
+
   it("Create makes the Bot with the name, title line and instructions, then opens it", async () => {
     dotsRepository.change(() => ({ ...emptyDotsData(), ...device() }));
     await mount(device(), 1440, { live: true });
@@ -619,6 +666,16 @@ describe("projects in the selector", () => {
     expect(label).toMatch(/^Open bot Scout\. \S/);
     // Pressing a member opens that Bot.
     await page.getByTestId("bot-board-bot-scout").click();
+  });
+
+  it("shows a waiting Coordinator's dot on its team row, not as a row of its own", async () => {
+    approvalBot = "coordinator-launch";
+    hostBots.push({ ...hostBots[0]!, id: "coordinator-launch", name: "Launch Coordinator" });
+    const dots = [...device().dots, dot("coordinator-launch", "Launch Coordinator")];
+    await mount(device({ dots, projects }));
+    await expect.element(page.getByTestId("bot-board-dot-launch")).toBeInTheDocument();
+    expect(document.querySelector('[data-testid="bot-board-dot-ops"]')).toBeNull();
+    expect(tileNames()).toEqual(["Writer", "Scout"]);
   });
 });
 

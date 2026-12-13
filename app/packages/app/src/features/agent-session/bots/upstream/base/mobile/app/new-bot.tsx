@@ -8,16 +8,23 @@ import { TextField } from "@/features/agent-session/bots/kit/compat/heroui/text-
 import { useState } from "react";
 import { ORGANIZATION_ID } from "../src/api";
 import { createBot } from "../src/api/generated/bots/bots";
-import { Notice, Screen, ScrollScreen, SheetTitle } from "../src/components";
+import {
+  BotLookField,
+  Notice,
+  Screen,
+  ScrollScreen,
+  SheetTitle,
+} from "../src/components";
 
 /**
- * New Bot: a name, what it does, and how it should work. It runs inside Amble and is yours
+ * New Bot: a look, a name, what it does, and how it should work. It runs inside Amble and is yours
  * alone until you share it from Amble on your computer.
  */
 export default function NewBot() {
   const [name, setName] = useState("");
   const [title, setTitle] = useState("");
   const [instructions, setInstructions] = useState("");
+  const [mascot, setMascot] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const ready = name.trim() && !busy;
@@ -31,6 +38,7 @@ export default function NewBot() {
         roleDescription: title.trim(),
         visibility: "private",
         ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
+        ...(mascot ? { mascot } : {}),
       });
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
@@ -50,6 +58,7 @@ export default function NewBot() {
       <SheetTitle title="New Bot" />
       <ScrollScreen className="gap-5">
         <Notice message={error} />
+        <BotLookField choice={mascot} onChange={setMascot} />
         <TextField isRequired>
           <Label>Name</Label>
           <Input

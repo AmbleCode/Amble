@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import {
   RefreshControl,
   View,
@@ -17,6 +17,12 @@ import { botsColor } from "../tokens";
 /** The reading column every Bots page sits in (`DESIGN.md` §3 Widths). */
 export const READING_WIDTH = 720;
 
+/**
+ * Set where the place shown in is as tall as what it holds, such as a form in a sheet: the screen
+ * then takes its content's height and leaves scrolling to that place.
+ */
+export const ContentSizedScreen = createContext(false);
+
 /** A screen's ground: the panel color, filling the place it is shown in. */
 export function Screen({
   children,
@@ -27,7 +33,10 @@ export function Screen({
   className?: string;
   style?: StyleProp<ViewStyle>;
 }) {
-  return <View style={[styles.screen, classStyleOf(className), style]}>{children}</View>;
+  const fitted = useContext(ContentSizedScreen);
+  return (
+    <View style={[fitted ? null : styles.screen, classStyleOf(className), style]}>{children}</View>
+  );
 }
 
 /**
@@ -50,11 +59,19 @@ export function ScrollScreen({
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
+  const fitted = useContext(ContentSizedScreen);
   const refresh = useMemo(
     () =>
       onRefresh ? <Refresh refreshing={Boolean(refreshing)} onRefresh={onRefresh} /> : undefined,
     [onRefresh, refreshing],
   );
+  if (fitted) {
+    return (
+      <View testID={testID}>
+        <View style={[styles.column, classStyleOf(className), style]}>{children}</View>
+      </View>
+    );
+  }
   return (
     <View style={styles.screen} testID={testID}>
       <ScrollView
