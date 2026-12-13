@@ -1,5 +1,8 @@
+// Modified by Amble Contributors. See experimental/rust-desktop/NOTICE.md.
 import Desktop from "../desktop/src/NativePaseoDesktop";
+import { systemLocale } from "./system-locale";
+
 export function getLocales() {
-  const languageTag = Desktop.locale().split(".")[0].replaceAll("_", "-");
+  const languageTag = systemLocale(Desktop.locale());
   return [{ languageTag, languageCode: languageTag.split("-")[0] }];
 }

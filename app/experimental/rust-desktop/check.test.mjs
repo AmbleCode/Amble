@@ -108,3 +108,24 @@ test("desktop shortcuts retain modifiers, IME state and listener lifetime", asyn
     [true, true, true],
   );
 });
+
+test("POSIX language preferences resolve through the Amble language settings", async () => {
+  const { systemLocale } = await import("./packages/app/gpui/adapters/system-locale.js");
+  const { LANGUAGE_OPTIONS, resolveSupportedLocale } =
+    await import("../../packages/app/src/i18n/locales.ts");
+  const intl = read(project + "adapters/intl.js");
+  for (const { value } of LANGUAGE_OPTIONS) {
+    if (value === "system") continue;
+    const tag = systemLocale(value.replace("-", "_") + ".UTF-8");
+    assert.equal(resolveSupportedLocale("system", [tag]), value);
+    const base = tag.split("-")[0];
+    for (const kind of ["pluralrules", "numberformat", "datetimeformat", "displaynames"]) {
+      assert.ok(intl.includes("@formatjs/intl-" + kind + "/locale-data/" + base + ".js"), value);
+    }
+  }
+  assert.equal(systemLocale("uk_UA@calendar"), "uk-UA");
+  assert.equal(systemLocale("zh_Hans_CN.UTF-8"), "zh-Hans-CN");
+  for (const raw of ["C.UTF-8", "POSIX", "", "not a locale"]) {
+    assert.equal(systemLocale(raw), "en-US");
+  }
+});

@@ -1,16 +1,53 @@
+// Modified by Amble Contributors. See experimental/rust-desktop/NOTICE.md.
 /* oxlint-disable import/no-unassigned-import -- These packages install Intl and locale data by side effect. */
-// Hermes' Linux build omits Intl; install real locale algorithms before app code.
+// Register the languages supported in Amble before the router initializes i18next.
 import "@formatjs/intl-getcanonicallocales/polyfill-force.js";
 import "@formatjs/intl-locale/polyfill-force.js";
 import "@formatjs/intl-pluralrules/polyfill-force.js";
 import "@formatjs/intl-pluralrules/locale-data/en.js";
+import "@formatjs/intl-pluralrules/locale-data/ar.js";
+import "@formatjs/intl-pluralrules/locale-data/es.js";
+import "@formatjs/intl-pluralrules/locale-data/fr.js";
+import "@formatjs/intl-pluralrules/locale-data/ja.js";
+import "@formatjs/intl-pluralrules/locale-data/ko.js";
+import "@formatjs/intl-pluralrules/locale-data/pt.js";
+import "@formatjs/intl-pluralrules/locale-data/ru.js";
+import "@formatjs/intl-pluralrules/locale-data/uk.js";
+import "@formatjs/intl-pluralrules/locale-data/zh.js";
 import "@formatjs/intl-numberformat/polyfill-force.js";
 import "@formatjs/intl-numberformat/locale-data/en.js";
+import "@formatjs/intl-numberformat/locale-data/ar.js";
+import "@formatjs/intl-numberformat/locale-data/es.js";
+import "@formatjs/intl-numberformat/locale-data/fr.js";
+import "@formatjs/intl-numberformat/locale-data/ja.js";
+import "@formatjs/intl-numberformat/locale-data/ko.js";
+import "@formatjs/intl-numberformat/locale-data/pt.js";
+import "@formatjs/intl-numberformat/locale-data/ru.js";
+import "@formatjs/intl-numberformat/locale-data/uk.js";
+import "@formatjs/intl-numberformat/locale-data/zh.js";
 import "@formatjs/intl-datetimeformat/polyfill-force.js";
 import "@formatjs/intl-datetimeformat/locale-data/en.js";
+import "@formatjs/intl-datetimeformat/locale-data/ar.js";
+import "@formatjs/intl-datetimeformat/locale-data/es.js";
+import "@formatjs/intl-datetimeformat/locale-data/fr.js";
+import "@formatjs/intl-datetimeformat/locale-data/ja.js";
+import "@formatjs/intl-datetimeformat/locale-data/ko.js";
+import "@formatjs/intl-datetimeformat/locale-data/pt.js";
+import "@formatjs/intl-datetimeformat/locale-data/ru.js";
+import "@formatjs/intl-datetimeformat/locale-data/uk.js";
+import "@formatjs/intl-datetimeformat/locale-data/zh.js";
 import "@formatjs/intl-datetimeformat/add-all-tz.js";
 import "@formatjs/intl-displaynames/polyfill-force.js";
 import "@formatjs/intl-displaynames/locale-data/en.js";
+import "@formatjs/intl-displaynames/locale-data/ar.js";
+import "@formatjs/intl-displaynames/locale-data/es.js";
+import "@formatjs/intl-displaynames/locale-data/fr.js";
+import "@formatjs/intl-displaynames/locale-data/ja.js";
+import "@formatjs/intl-displaynames/locale-data/ko.js";
+import "@formatjs/intl-displaynames/locale-data/pt.js";
+import "@formatjs/intl-displaynames/locale-data/ru.js";
+import "@formatjs/intl-displaynames/locale-data/uk.js";
+import "@formatjs/intl-displaynames/locale-data/zh.js";
 import "@formatjs/intl-segmenter/polyfill-force.js";
 import Desktop from "../desktop/src/NativePaseoDesktop";
 import { applySystemTimeZone } from "./intl-timezone";
