@@ -11,6 +11,8 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { PlanCard } from "@/components/plan-card";
 import { ToolCallDetailsContent } from "@/components/tool-call-details";
 import { QuestionFormCard } from "@/components/question-form-card";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
+import { useApprovalArmed, type ApprovalPlace } from "@/features/safety/approval-arrival";
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { Theme } from "@/styles/theme";
@@ -34,6 +36,14 @@ export interface PermissionRequestCardProps {
   serverId: string;
   permission: PendingPermission;
   client: DaemonClient | null;
+  /** Where the card sits among others, for the arrival guard. Alone on its own when unset. */
+  place?: ApprovalPlace;
+}
+
+/** A card that has just appeared under the finger does not take an answer yet. */
+function useCardArmed({ serverId, permission, place }: PermissionRequestCardProps): boolean {
+  const key = pendingInputIdentity(serverId, permission);
+  return useApprovalArmed(key, place ?? { surface: key });
 }
 
 export function PermissionRequestCard(props: PermissionRequestCardProps) {
@@ -59,6 +69,7 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
   const prompt = parseSiteLoginCredentialsPrompt(request);
   const { state, canRespond, waitingForSync, isResponding, handleResponse } =
     usePendingInputResponse(props);
+  const armed = useCardArmed(props);
   if (!prompt) return null;
   return (
     <SiteLoginCredentialsCard
@@ -67,7 +78,7 @@ function SiteLoginRequestCard(props: PermissionRequestCardProps) {
         request.description ??
         t("siteLogin.reason", { defaultValue: "This agent needs you to sign in to keep going." })
       }
-      disabled={isResponding}
+      disabled={isResponding || !armed}
       feedback={resolvePermissionFeedback(canRespond, waitingForSync, state.response, t)}
       onRespond={handleResponse}
     />
@@ -98,6 +109,7 @@ interface PermissionActionButtonProps {
   action: AgentPermissionAction;
   isRespondingAction: boolean;
   isResponding: boolean;
+  armed: boolean;
   isPrimary: boolean;
   Icon: typeof ThemedCheckIcon;
   testID: string;
@@ -108,6 +120,7 @@ function PermissionActionButton({
   action,
   isRespondingAction,
   isResponding,
+  armed,
   isPrimary,
   Icon,
   testID,
@@ -124,7 +137,7 @@ function PermissionActionButton({
       testID={testID}
       style={pressableStyle}
       onPress={handlePress}
-      disabled={isResponding}
+      disabled={isResponding || !armed}
     >
       {isRespondingAction ? (
         <ThemedLoadingSpinner size="small" uniProps={colorMapping} />
@@ -184,14 +197,18 @@ function usePendingInputResponse({ serverId, permission, client }: PermissionReq
             isCurrentPendingInput(serverId, permission, current.pendingPermissions),
           );
         },
-        send: (answer) =>
-          client!.respondToPermissionAndWait(
+        // Here, not after `respond`: the host can drop the request before it acknowledges.
+        send: async (answer) => {
+          const resolved = await client!.respondToPermissionAndWait(
             permission.agentId,
             permission.request.id,
             answer,
             15000,
             { answeredBy: "person" },
-          ),
+          );
+          void dismissChatNotifications({ serverId, agentId: permission.agentId });
+          return resolved;
+        },
       });
     },
     [client, currentConnection, generation, model, permission, serverId],
@@ -229,11 +246,9 @@ function resolvePermissionFeedback(
   return null;
 }
 
-function PermissionRequestCardContent({
-  serverId,
-  permission,
-  client,
-}: PermissionRequestCardProps) {
+function PermissionRequestCardContent(props: PermissionRequestCardProps) {
+  const { serverId, permission, client } = props;
+  const armed = useCardArmed(props);
   const { t } = useTranslation();
   const isMobile = useIsCompactFormFactor();
 
@@ -304,7 +319,7 @@ function PermissionRequestCardContent({
 
   const handleActionPress = useCallback(
     (action: AgentPermissionAction) => {
-      if (isResponding) return;
+      if (isResponding || !armed) return;
       setRespondingActionId(action.id);
       if (action.behavior === "allow") {
         handleResponse({
@@ -319,7 +334,7 @@ function PermissionRequestCardContent({
         message: "Denied by user",
       });
     },
-    [handleResponse, isResponding],
+    [armed, handleResponse, isResponding],
   );
 
   const optionsContainerStyle = useMemo(
@@ -340,6 +355,7 @@ function PermissionRequestCardContent({
           permission={permission}
           onRespond={handleResponse}
           isResponding={isResponding}
+          held={!armed}
           draftModel={model}
         />
         {feedback ? (
@@ -388,6 +404,7 @@ function PermissionRequestCardContent({
               action={action}
               isRespondingAction={isRespondingAction}
               isResponding={isResponding}
+              armed={armed}
               isPrimary={isPrimary}
               Icon={Icon}
               testID={testID}

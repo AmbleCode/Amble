@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
@@ -276,6 +277,7 @@ export function WatchCompanionHost() {
           15000,
           { answeredBy: "person" },
         );
+        void dismissChatNotifications(target);
         return (
           resolved.agentId === target.agentId &&
           resolved.requestId === requestId &&
@@ -316,6 +318,7 @@ export function WatchCompanionHost() {
           // Use the phone composer's existing follow-up behavior.
           activeTurnBehavior: "steer",
         });
+        void dismissChatNotifications(target);
       },
       subscribe(listener) {
         const stopSession = useSessionStore.subscribe((next, previous) => {

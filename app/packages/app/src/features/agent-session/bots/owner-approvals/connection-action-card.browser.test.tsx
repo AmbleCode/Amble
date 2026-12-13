@@ -10,6 +10,7 @@ import type {
 import { botsApprovalCardResources } from "../../../../i18n/resources/bots-approval-card";
 import { ConnectionActionCard, type ConnectionCardPorts } from "./connection-action-card";
 import type { HeldConnectionAction } from "./connection-action-card-model";
+import { APPROVAL_ARRIVAL_GUARD_MS } from "@/features/safety/approval-arrival";
 
 const translate = vi.hoisted(() => ({
   t: ((key: string) => key) as (key: string, params?: Record<string, unknown>) => string,
@@ -115,6 +116,8 @@ async function mount(ports: ConnectionCardPorts, width: number) {
   await act(async () =>
     root.render(<ConnectionActionCard serverId="host" agentId="agent" held={held} ports={ports} />),
   );
+  // A card that has just appeared ignores taps (the arrival guard).
+  await act(() => new Promise((resolve) => setTimeout(resolve, APPROVAL_ARRIVAL_GUARD_MS + 50)));
   return {
     container,
     unmount: async () => {

@@ -160,12 +160,17 @@ function renderPendingPermissionsNode(input: {
   }
   return (
     <View style={stylesheet.permissionsContainer}>
-      {input.pendingPermissions.map((permission) => (
+      {input.pendingPermissions.map((permission, index) => (
         <PermissionRequestCard
           key={permission.key}
           serverId={input.serverId}
           permission={permission}
           client={input.client}
+          place={{
+            list: `chat:${input.serverId}:${permission.agentId}`,
+            index,
+            count: input.pendingPermissions.length,
+          }}
         />
       ))}
     </View>
