@@ -11,7 +11,7 @@
     "@fontsource-variable/jetbrains-mono": "5.2.8",
     "@tailwindcss/node": "4.3.3",
     "@tailwindcss/oxide": "4.3.3",
-    "i18next": "26.0.8",
+    "i18next": "26.3.4",
     "lucide-react": "1.14.0",
     "parse5": "8.0.1",
     "react": "19.1.0",
