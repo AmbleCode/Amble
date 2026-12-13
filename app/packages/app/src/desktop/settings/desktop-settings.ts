@@ -29,6 +29,10 @@ export interface DesktopSettings {
   browser: {
     useRealProfile: boolean;
   };
+  background: {
+    keepRunningWhenClosed: boolean;
+    quickAskShortcut: string | null;
+  };
   interfaceZoom: number;
 }
 
@@ -38,6 +42,7 @@ export interface DesktopSettingsPatch {
   notifications?: Partial<DesktopSettings["notifications"]>;
   daemon?: Partial<DesktopSettings["daemon"]>;
   browser?: Partial<DesktopSettings["browser"]>;
+  background?: Partial<DesktopSettings["background"]>;
   interfaceZoom?: number;
 }
 
@@ -56,6 +61,10 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   },
   browser: {
     useRealProfile: false,
+  },
+  background: {
+    keepRunningWhenClosed: true,
+    quickAskShortcut: null,
   },
   interfaceZoom: 100,
 };
@@ -177,12 +186,27 @@ function parseUpdateMode(value: unknown): DesktopUpdateMode {
   return DEFAULT_DESKTOP_SETTINGS.updates.mode;
 }
 
+function parseBackground(raw: unknown): DesktopSettings["background"] {
+  const background = isRecord(raw) ? raw : {};
+  return {
+    keepRunningWhenClosed:
+      typeof background.keepRunningWhenClosed === "boolean"
+        ? background.keepRunningWhenClosed
+        : DEFAULT_DESKTOP_SETTINGS.background.keepRunningWhenClosed,
+    quickAskShortcut:
+      typeof background.quickAskShortcut === "string"
+        ? background.quickAskShortcut
+        : DEFAULT_DESKTOP_SETTINGS.background.quickAskShortcut,
+  };
+}
+
 function parseDesktopSettings(raw: unknown): DesktopSettings {
   const record = isRecord(raw) ? raw : {};
   const updates = isRecord(record.updates) ? record.updates : {};
   const notifications = isRecord(record.notifications) ? record.notifications : {};
   const daemon = isRecord(record.daemon) ? record.daemon : {};
   const browser = isRecord(record.browser) ? record.browser : {};
+  const background = parseBackground(record.background);
 
   return {
     releaseChannel: record.releaseChannel === "beta" ? "beta" : "stable",
@@ -211,6 +235,7 @@ function parseDesktopSettings(raw: unknown): DesktopSettings {
           ? browser.useRealProfile
           : DEFAULT_DESKTOP_SETTINGS.browser.useRealProfile,
     },
+    background,
     interfaceZoom:
       typeof record.interfaceZoom === "number"
         ? record.interfaceZoom
@@ -240,6 +265,10 @@ export function mergeDesktopSettings(
       ...current.browser,
       ...updates.browser,
     },
+    background: {
+      ...current.background,
+      ...updates.background,
+    },
     interfaceZoom: updates.interfaceZoom ?? current.interfaceZoom,
   };
 }
@@ -251,6 +280,7 @@ function normalizePatch(updates: DesktopSettingsPatch): Record<string, unknown> 
     ...(updates.notifications ? { notifications: updates.notifications } : {}),
     ...(updates.daemon ? { daemon: updates.daemon } : {}),
     ...(updates.browser ? { browser: updates.browser } : {}),
+    ...(updates.background ? { background: updates.background } : {}),
     ...(updates.interfaceZoom !== undefined ? { interfaceZoom: updates.interfaceZoom } : {}),
   };
 }

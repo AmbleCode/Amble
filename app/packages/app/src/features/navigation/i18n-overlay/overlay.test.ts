@@ -112,6 +112,7 @@ const UPSTREAM_KEYS_NEWER_THAN_PRE_OVERLAY = [
 const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "voicePreview",
   "appBadge",
+  "desktopBackground",
   "desktopKeyBar",
   "shareIn",
   "documentTools",

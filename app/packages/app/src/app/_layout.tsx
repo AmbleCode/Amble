@@ -3,6 +3,11 @@ import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
 import { PetOverlayRoot, isPetOverlayWindow } from "@/features/agent-session/bots/shell/index";
+import {
+  isQuickAskWindow,
+  QuickAskListener,
+  QuickAskWindow,
+} from "@/features/navigation/desktop-background";
 import { StudioRootAdapter } from "@/features/app-development/vscode-studio/composition/root-adapter/index";
 import { LaunchScreen, useNativeSplashLaunchCommit } from "@/native-splash";
 import {
@@ -1123,6 +1128,7 @@ function AppShell() {
           <>
             <OpenProjectListener />
             <AgentNavigationListener />
+            <QuickAskListener />
           </>
         ) : null}
         <ReattachedPanelsListener />
@@ -1232,6 +1238,14 @@ const sharedSnapshotStackOptions = { headerShown: false };
 
 export default function RootLayout() {
   const pathname = usePathname();
+  if (isQuickAskWindow()) {
+    // The Quick Ask window is one field: no host connection or routes.
+    return (
+      <AppearanceProvider>
+        <QuickAskWindow />
+      </AppearanceProvider>
+    );
+  }
   if (isPetOverlayWindow()) {
     // The pop-out pet window draws only the pet: no host connection, providers or routes.
     return <PetOverlayRoot />;

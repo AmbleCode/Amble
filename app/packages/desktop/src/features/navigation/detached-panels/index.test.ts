@@ -14,6 +14,7 @@ function windowFixture(id: number) {
       listeners.set(name, listener);
     },
     isDestroyed: () => destroyed,
+    getNormalBounds: () => ({ x: 10, y: 20, width: 800, height: 600 }),
     close: () => listeners.get("close")?.(),
     destroy: vi.fn(() => {
       destroyed = true;
@@ -282,4 +283,58 @@ it("rolls a dropped private preview back without closing either window", async (
   expect(undo).toHaveBeenCalledOnce();
   expect(main.destroy).not.toHaveBeenCalled();
   expect(child.destroy).not.toHaveBeenCalled();
+});
+
+const saved = { route, token, bounds: { x: 10, y: 20, width: 800, height: 600 } };
+function register(remembered: { load: () => (typeof saved)[]; save: ReturnType<typeof vi.fn> }) {
+  let quitting = false;
+  const panels = registerDetachedPanels({
+    handle: (name, listener) => {
+      handlers.set(name, listener);
+    },
+    requireAppRequest: () => {},
+    getWindow: (id) => ({ 1: main, 2: child })[id] as unknown as BrowserWindow | null,
+    createWindow: create,
+    movePrivateViewer: move,
+    remembered,
+    isQuitting: () => quitting,
+  });
+  return {
+    panels,
+    quit: () => {
+      quitting = true;
+    },
+  };
+}
+it("saves a popped-out window, forgets it when closed, and keeps it through a quit", async () => {
+  const save = vi.fn();
+  const run = register({ load: () => [], save });
+  await detach();
+  expect(save).toHaveBeenLastCalledWith([saved]);
+  run.quit();
+  child.destroy();
+  expect(save).toHaveBeenLastCalledWith([saved]);
+});
+it("forgets a popped-out window the person closes", async () => {
+  const save = vi.fn();
+  register({ load: () => [], save });
+  await detach();
+  child.destroy();
+  expect(save).toHaveBeenLastCalledWith([]);
+});
+it("reopens saved windows and holds their tabs until they exist", async () => {
+  const { panels } = register({ load: () => [saved], save: vi.fn() });
+  expect(invoke("activeDetachedTabs", 1, undefined)).toEqual([token]);
+  await panels.restore(main as unknown as BrowserWindow);
+  expect(create).toHaveBeenCalledWith(
+    expect.objectContaining({
+      initialRoute: route,
+      detachedTabToken: token,
+      bounds: saved.bounds,
+    }),
+  );
+  expect(invoke("activeDetachedTabs", 1, undefined)).toEqual([token]);
+  expect(() => invoke("acknowledgeTabs", 2, { token, accepted: true })).not.toThrow();
+  invoke("cancelDetach", 2, token);
+  expect(child.destroy).toHaveBeenCalled();
 });

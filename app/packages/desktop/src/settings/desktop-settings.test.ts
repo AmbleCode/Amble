@@ -89,8 +89,24 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
+  });
+
+  it("keeps a turned-off shortcut and refuses keys that typing could set off", async () => {
+    const userDataPath = await createTempUserDataDir();
+    directories.add(userDataPath);
+    const store = createDesktopSettingsStore({ userDataPath });
+    const seen: unknown[] = [];
+    store.subscribe((settings) => seen.push(settings.background));
+
+    await store.patch({ background: { quickAskShortcut: null, keepRunningWhenClosed: false } });
+    await store.patch({ background: { quickAskShortcut: "Shift+A" } });
+
+    const expected = { keepRunningWhenClosed: false, quickAskShortcut: null };
+    expect((await createDesktopSettingsStore({ userDataPath }).get()).background).toEqual(expected);
+    expect(seen).toEqual([expected, expected]);
   });
 
   it("persists an explicit update download mode across restarts", async () => {
@@ -127,6 +143,7 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(files).toEqual(["desktop-settings.json"]);
@@ -386,6 +403,7 @@ describe("desktop-settings", () => {
         keepRunningAfterQuit: false,
       },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(ignoredSecondMigration).toEqual(migrated);
@@ -436,6 +454,7 @@ describe("desktop-settings", () => {
       notifications: { playSound: false },
       daemon: { manageBuiltInDaemon: true, keepRunningAfterQuit: false },
       browser: { useRealProfile: false },
+      background: DEFAULT_DESKTOP_SETTINGS.background,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });

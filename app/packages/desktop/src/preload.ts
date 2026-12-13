@@ -24,6 +24,8 @@ const PASEO_BROWSER_PROFILE_PARTITION = "persist:paseo-browser";
 const APP_VERSION_ARGUMENT_PREFIX = "--amble-app-version=";
 const DETACHED_TAB_ARGUMENT_PREFIX = "--paseo-detached-tab=";
 const PET_OVERLAY_ARGUMENT = "--amble-pet-overlay";
+// Inlined from features/navigation/background for the same reason.
+const QUICK_ASK_ARGUMENT = "--amble-quick-ask";
 
 type EventHandler = (payload: unknown) => void;
 
@@ -314,6 +316,22 @@ const desktopBridge = {
       const listener = (_event: Electron.IpcRendererEvent, payload: unknown) => handler(payload);
       ipcRenderer.on("amble:pet-overlay:control", listener);
       return () => ipcRenderer.removeListener("amble:pet-overlay:control", listener);
+    },
+  },
+  quickAsk: {
+    isQuickAskWindow: process.argv.includes(QUICK_ASK_ARGUMENT),
+    status: () => ipcRenderer.invoke("amble:quick-ask:status"),
+    setShortcut: (accelerator: string | null) =>
+      ipcRenderer.invoke("amble:quick-ask:set-shortcut", accelerator),
+    captureShortcut: (capturing: boolean) =>
+      ipcRenderer.invoke("amble:quick-ask:capture", capturing),
+    submit: (text: string) => ipcRenderer.invoke("amble:quick-ask:submit", text),
+    hide: () => ipcRenderer.invoke("amble:quick-ask:hide"),
+    take: () => ipcRenderer.invoke("amble:quick-ask:take") as Promise<string | null>,
+    onShown: (handler: () => void): (() => void) => {
+      const listener = () => handler();
+      ipcRenderer.on("amble:quick-ask:shown", listener);
+      return () => ipcRenderer.removeListener("amble:quick-ask:shown", listener);
     },
   },
   window: {

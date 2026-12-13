@@ -5,8 +5,8 @@
     {
       "file": "third-party-notices.txt",
       "source": "scripts/build-legal-notices.mjs",
-      "sha256": "f40961003ce00f83febd778a3632e081666c8c1b6af4d4911676415763ae855e",
-      "bytes": 2658506
+      "sha256": "3830a55a96ae6aa9b8353d1dea83e10a316203b67110be1b2d1f66174be838f2",
+      "bytes": 2660021
     },
     {
       "file": "Orca-LICENSE.txt",

@@ -28,6 +28,7 @@ import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
@@ -47,6 +48,7 @@ export const arDelta = {
   reactions: messageReactionsResources.ar,
   computerControl: computerControlResources.ar,
   appBadge: appBadgeResources.ar,
+  desktopBackground: desktopBackgroundResources.ar,
   desktopKeyBar: desktopKeyBarResources.ar,
   recoveredDatabase: recoveredDatabaseResources.ar,
   shareIn: shareInResources["ar"],

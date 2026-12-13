@@ -134,6 +134,7 @@ function HostWorkspaceRouteContent() {
     if (!detachedTabToken || !hasHydratedWorkspaceLayoutStore || !serverId || !workspaceId) return;
     const fail = () => {
       rejectDetachedWorkspaceTab(detachedTabToken);
+      void getDesktopHost()?.window?.cancelDetachedTab?.(detachedTabToken);
       setDetachedTabFailed(true);
     };
     void receiveDetachedWorkspaceTab({ token: detachedTabToken, serverId, workspaceId })
