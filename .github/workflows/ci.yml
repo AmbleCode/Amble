@@ -116,3 +116,158 @@ jobs:
           src/server/plugins/managed-source/license.test.ts
           src/features/plugin-inventory/curated-plugins/index.test.ts
           --maxWorkers=1
+
+  tmp-workflow-lint:
+    name: TEMPORARY release workflow lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes= -ignore 'label "xcode-27" is unknown'
+
+  tmp-apple-sdk-27:
+    name: TEMPORARY Xcode 27 ${{ matrix.kind }} (watch=${{ matrix.watch }})
+    runs-on: xcode-27
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - kind: device
+            watch: '1'
+          - kind: simulator
+            watch: '1'
+          - kind: simulator
+            watch: ''
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: '1'
+      APP_VARIANT: production
+      EXPO_PUBLIC_AMBLE_QA_PHONE_PREVIEW: '1'
+      EXPO_NO_TELEMETRY: '1'
+      COCOAPODS_DISABLE_STATS: 'true'
+      AMBLE_RELEASE_LANE: mobile
+      IOS_BUILD_NUMBER: '999'
+      IOS_DISTRIBUTION: app-store
+      LYRE_WATCH_COMPANION: ${{ matrix.watch }}
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+      BUNDLE_GEMFILE: ${{ github.workspace }}/config/apple/Gemfile
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.19.0'
+      - uses: ruby/setup-ruby@95ef2b042f9d7a56d8268cba8559e2842e2ad01b # v1
+        with:
+          ruby-version: '3.4.5'
+          bundler: '2.6.9'
+      - name: Toolchain
+        run: |
+          set -euo pipefail
+          echo "EVIDENCE=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
+          echo "BUNDLE_PATH=$RUNNER_TEMP/amble-ruby-gems" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/evidence"
+          xcodebuild -version
+          xcodebuild -showsdks
+          node scripts/check-ios-age-assurance-sdk.mjs "$(xcrun --sdk iphoneos --show-sdk-version)"
+          [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == 27.* ]]
+      - name: Dependencies
+        run: |
+          set -euo pipefail
+          bundle install --jobs 4 --retry 0
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          cd app
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          INIT_CWD="$PWD/packages/app" node packages/react-native-enriched-markdown/postinstall.mjs
+          node ../scripts/verify-prepared-grammars.mjs "$GITHUB_WORKSPACE"
+          (cd packages/app && node "$(node -p 'require.resolve("@shopify/react-native-skia/scripts/install-libs.js")')")
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          NODE_OPTIONS=--max-old-space-size=6144 npm run build:app-deps
+      - name: Watch package tests
+        if: matrix.kind == 'device'
+        run: cd app/packages/app/watchos && swift test
+      - name: Prebuild and pods
+        run: |
+          set -euo pipefail
+          cd app/packages/app
+          npx --no-install expo prebuild --platform ios --clean --no-install
+          cp "$GITHUB_WORKSPACE/config/apple/Podfile.lock" ios/Podfile.lock
+          cd ios
+          bundle exec pod install --deployment
+          cmp Podfile.lock "$GITHUB_WORKSPACE/config/apple/Podfile.lock"
+          node "$GITHUB_WORKSPACE/scripts/verify-foundation-ios-native-graph.mjs" .
+      - name: Unsigned device archive
+        if: matrix.kind == 'device'
+        run: |
+          set -euo pipefail
+          app_root="$(cd app/packages/app && pwd -P)"
+          NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace "$app_root/ios/Amble.xcworkspace" -scheme Amble \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/derived" -archivePath "$RUNNER_TEMP/Amble.xcarchive" -jobs 4 \
+            CODE_SIGNING_ALLOWED=NO ENTRY_FILE="$app_root/index.ts" archive > "$EVIDENCE/build.log" 2>&1 \
+            || { grep -nE "error:|warning: .*deprecat" "$EVIDENCE/build.log" | head -60; tail -80 "$EVIDENCE/build.log"; exit 1; }
+          app="$RUNNER_TEMP/Amble.xcarchive/Products/Applications/Amble.app"
+          find "$app" -name Info.plist -path '*.app/Info.plist' -o -name Info.plist -path '*.appex/Info.plist' | while read -r plist; do
+            echo "== ${plist#"$app"}"
+            for key in DTSDKName DTXcodeBuild MinimumOSVersion; do
+              printf '%s=%s\n' "$key" "$(/usr/libexec/PlistBuddy -c "Print :$key" "$plist")"
+            done
+          done
+          /usr/libexec/PlistBuddy -c 'Print :UIApplicationSceneManifest' "$app/Info.plist"
+      - name: Simulator build and launch on iOS 27.2
+        if: matrix.kind == 'simulator'
+        run: |
+          set -euo pipefail
+          app_root="$(cd app/packages/app && pwd -P)"
+          udid="$(xcrun simctl list devices available -j | node -e '
+            const all = JSON.parse(require("node:fs").readFileSync(0, "utf8")).devices;
+            const list = Object.entries(all).find(([name]) => name.endsWith("iOS-27-2"))[1];
+            process.stdout.write(list.find((d) => d.name === "iPhone 18 Pro").udid);')"
+          NODE_OPTIONS=--max-old-space-size=6144 xcodebuild -workspace "$app_root/ios/Amble.xcworkspace" -scheme Amble \
+            -configuration Release -destination "platform=iOS Simulator,id=$udid" \
+            -derivedDataPath "$RUNNER_TEMP/derived" -jobs 4 ARCHS=arm64 \
+            ENTRY_FILE="$app_root/index.ts" build > "$EVIDENCE/build.log" 2>&1 \
+            || { grep -n "error:" "$EVIDENCE/build.log" | head -60; tail -80 "$EVIDENCE/build.log"; exit 1; }
+          app="$RUNNER_TEMP/derived/Build/Products/Release-iphonesimulator/Amble.app"
+          bundle="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          pid="$(xcrun simctl launch "$udid" "$bundle" | awk '{print $NF}')"
+          sleep 60
+          xcrun simctl io "$udid" screenshot "$EVIDENCE/launch.png"
+          xcrun simctl spawn "$udid" log show --last 3m --style compact \
+            --predicate "processID == $pid" > "$EVIDENCE/app.log" || true
+          grep -niE "scene|fatal|exception|Unimplemented component|Cannot find native module" "$EVIDENCE/app.log" | head -40 || true
+          kill -0 "$pid"
+          xcrun simctl openurl "$udid" "amble://settings"
+          sleep 20
+          xcrun simctl io "$udid" screenshot "$EVIDENCE/deeplink.png"
+          kill -0 "$pid"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tmp-sdk27-${{ matrix.kind }}-${{ matrix.watch || '0' }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: warn
+          retention-days: 3
