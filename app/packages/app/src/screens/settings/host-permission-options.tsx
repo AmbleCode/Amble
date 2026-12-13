@@ -1,16 +1,40 @@
 /* eslint-disable react-perf/jsx-no-new-function-as-prop -- These render callbacks compose each owner's current rows, rather than serving as event handlers. */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 import { useIsFocused } from "expo-router/react-navigation";
 import { SettingsCard } from "@/components/settings";
 import { DangerousCommandPolicySettingsSection } from "@/features/safety/dangerous-commands";
 import { LockedHostSettingsSection } from "@/features/host-presence/locked-host";
 import { BrowserAgentAccessSettingsSection } from "@/features/browser-access/browser-agent-access";
+import { BrowserPressGuardSettingsSection } from "@/features/browser-access/browser-press-guard";
 import { WebAccessSettingsSection } from "@/features/browser-access/web-access";
 import { HostWakeSettingsSection } from "@/features/host-presence/host-wake";
 import { settingsStyles } from "@/styles/settings";
 import { clearSettingsReveal, useSettingsRevealIntent } from "./settings-reveal";
 import { shouldConsumeSettingsReveal } from "./settings-reveal-match";
+
+function PressGuardAndWakeRows({
+  serverId,
+  revealSetup,
+  renderRows,
+}: {
+  serverId: string;
+  revealSetup: boolean;
+  renderRows: (pressGuard: ReactNode, wake: ReactNode) => ReactElement | null;
+}) {
+  return (
+    <BrowserPressGuardSettingsSection
+      serverId={serverId}
+      renderRows={(pressGuard) => (
+        <HostWakeSettingsSection
+          serverId={serverId}
+          revealSetup={revealSetup}
+          renderRows={(wake) => renderRows(pressGuard, wake)}
+        />
+      )}
+    />
+  );
+}
 
 /** Each owner supplies its available rows, so hidden features leave no empty dividers. */
 export function HostPermissionOptionsCard({ serverId }: { serverId: string }) {
@@ -64,17 +88,23 @@ export function HostPermissionOptionsCard({ serverId }: { serverId: string }) {
                 <BrowserAgentAccessSettingsSection
                   serverId={serverId}
                   renderRows={(browserAccess) => (
-                    <HostWakeSettingsSection
+                    <PressGuardAndWakeRows
                       serverId={serverId}
                       revealSetup={revealSetup}
-                      renderRows={(wake) =>
-                        dangerousCommands || lockedHost || webAccess || browserAccess || wake ? (
+                      renderRows={(pressGuard, wake) =>
+                        dangerousCommands ||
+                        lockedHost ||
+                        webAccess ||
+                        browserAccess ||
+                        pressGuard ||
+                        wake ? (
                           <View ref={scopeRef} style={settingsStyles.section}>
                             <SettingsCard testID="host-options-settings">
                               {dangerousCommands}
                               {lockedHost}
                               {webAccess}
                               {browserAccess}
+                              {pressGuard}
                               {wake}
                             </SettingsCard>
                           </View>

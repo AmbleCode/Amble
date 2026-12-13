@@ -23,6 +23,8 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
+import { browserPressGuardResources } from "./browser-press-guard";
+import { browserPageResources } from "./browser-page";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -66,6 +68,8 @@ export const zhCNLocalePorted = {
   botsTeach: botsTeachResources["zh-CN"],
   agentBrowserPreview: agentBrowserPreviewResources["zh-CN"],
   browserAgentAccess: browserAgentAccessResources["zh-CN"],
+  browserPressGuard: browserPressGuardResources["zh-CN"],
+  browserPage: browserPageResources["zh-CN"],
   botsKnowledge: botsKnowledgeResources["zh-CN"],
   botsSettings: botsSettingsResources["zh-CN"],
   helpCenter: {

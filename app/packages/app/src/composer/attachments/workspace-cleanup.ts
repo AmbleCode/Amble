@@ -14,6 +14,9 @@ export function getAttachmentKey(attachment: WorkspaceComposerAttachment): strin
       comment: attachment.attachment.comment ?? null,
     });
   }
+  if (attachment.kind === "browser_page") {
+    return JSON.stringify({ type: "browser_page", ...attachment.attachment });
+  }
   if (isPullRequestContextAttachment(attachment)) {
     return JSON.stringify({
       kind: attachment.kind,
@@ -58,6 +61,7 @@ function isSentContextAttachment(
 ): attachment is WorkspaceComposerAttachment {
   return (
     attachment.kind === "browser_element" ||
+    attachment.kind === "browser_page" ||
     attachment.kind === "chat_history" ||
     isPullRequestContextAttachment(attachment)
   );

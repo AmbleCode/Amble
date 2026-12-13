@@ -133,13 +133,19 @@ export function connectComputerUsePrompts(deps: {
     agentId: string,
     requestId: string,
     response: AgentPermissionResponse,
+    responder: PromptResponder,
   ): Promise<AgentPermissionResponse | null>;
 }): (agentId: string, event: AppAccessEvent) => void {
   deps.manager.setSitePromptResponder(async (agentId, requestId, response, responder) => {
-    const handled = await handleAppAccessPromptResponse(deps, agentId, requestId, response, {
-      owner: (responder as Partial<PromptResponder>).owner === true,
-    });
-    return handled ?? deps.otherwise(agentId, requestId, response);
+    const answered = { owner: (responder as Partial<PromptResponder>).owner === true };
+    const handled = await handleAppAccessPromptResponse(
+      deps,
+      agentId,
+      requestId,
+      response,
+      answered,
+    );
+    return handled ?? deps.otherwise(agentId, requestId, response, answered);
   });
   return createAppAccessPromptBridge(deps.manager);
 }

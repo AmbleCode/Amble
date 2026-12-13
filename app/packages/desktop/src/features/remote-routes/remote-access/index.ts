@@ -403,6 +403,26 @@ export function registerRemoteOwnerIpc(
     if (!requested.success) throw new Error("BROWSER_ACCESS_REQUEST_INVALID");
     return requestLocalOwner("browser-access", "/", requested.data);
   });
+  handle("browserPressGuard", (input) => {
+    if (input === undefined) return requestLocalOwner("browser-press-guard", "/");
+    const requested = z
+      .union([
+        z.object({ level: z.enum(["ask", "every", "never"]) }).strict(),
+        z
+          .object({
+            forget: z
+              .object({
+                site: z.string().min(1).max(253),
+                kind: z.enum(["spend", "send", "delete", "script", "press"]),
+              })
+              .strict(),
+          })
+          .strict(),
+      ])
+      .safeParse(input);
+    if (!requested.success) throw new Error("BROWSER_PRESS_GUARD_REQUEST_INVALID");
+    return requestLocalOwner("browser-press-guard", "/", requested.data);
+  });
   handle("computerUse", (input) => {
     if (input === undefined) return requestLocalOwner("computer-use", "/");
     const bots = ComputerUseBotsRequestSchema.safeParse(input);

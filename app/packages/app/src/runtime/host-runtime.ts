@@ -703,7 +703,8 @@ function createDefaultDeps(
               command !== "list_workflow_targets" &&
               command !== "open_workflow" &&
               command !== "request_file_download" &&
-              command !== "emulate_device",
+              command !== "emulate_device" &&
+              command !== "probe_press",
           ),
         },
       }

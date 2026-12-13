@@ -212,6 +212,7 @@ function UrlBarChrome({ active = true }: { active?: boolean }) {
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
+      handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
     />
@@ -251,6 +252,7 @@ function CompleteToolbar({ compact, custom = false }: { compact: boolean; custom
       handleOpenDevTools={noop}
       handleToggleElementSelector={noop}
       handleToggleScreenshot={noop}
+      handleAttachPage={noop}
       handleOpenVisualControls={noop}
       selectorMode={null}
     />

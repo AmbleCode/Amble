@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { browserPageHost } from "@/attachments/browser-page";
 import type { ReactNode } from "react";
 import type { TFunction } from "i18next";
 import React from "react";
@@ -113,6 +114,15 @@ export function getWorkspaceAttachmentPillContent(
   attachment: WorkspaceComposerAttachment,
   t: TFunction,
 ): AttachmentPillContent {
+  if (attachment.kind === "browser_page") {
+    return {
+      icon: attachmentBrowserIcon,
+      title: attachment.attachment.title,
+      subtitle: attachment.attachment.selection
+        ? t("browserPage.withSelection", { site: browserPageHost(attachment.attachment.url) })
+        : browserPageHost(attachment.attachment.url),
+    };
+  }
   if (attachment.kind === "browser_element") {
     return {
       icon: attachmentBrowserIcon,

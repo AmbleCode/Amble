@@ -6528,6 +6528,8 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(previewRendered): host accepts image-only Studio preview requests.
         // Older hosts omit it even when they can serve an app-only preview lease.
         previewRendered: z.boolean().optional(),
+        // COMPAT(browserPressGuard): a desktop app offers `probe_press` only to a host that knows it.
+        browserPressGuard: z.boolean().optional(),
         // COMPAT(viewFocus): register focus commands only after this host advertises support.
         viewFocus: z.boolean().optional(),
         // COMPAT(browserDeviceEmulation): added in v0.2.5; remove gate after 2027-12-07. A host
