@@ -91,3 +91,16 @@ test("the rail leaves plugin items to the docked sidebar's own rows", () => {
   render(<QuickAccessBar sidebarDocked />);
   expect(screen.queryByTestId("plugin-sidebar-design-home")).toBeNull();
 });
+
+test("Design stays an icon on the rail while the project sidebar is docked", () => {
+  state.items = [
+    {
+      kind: "plugin",
+      key: "plugin:amble-design:design",
+      visible: true,
+      group: { pluginId: "amble-design", contributionId: "design" },
+    },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.getAllByTestId("plugin-sidebar-amble-design-design")).toHaveLength(1);
+});
