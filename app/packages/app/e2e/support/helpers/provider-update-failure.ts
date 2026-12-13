@@ -127,10 +127,13 @@ export async function expectRowReportsUpdateFailure(page: Page): Promise<void> {
   await expect(row.getByTestId("settings-row-error-dot")).toHaveCount(1);
 }
 
-/** The provider's row reads its version and model count again, with no error dot. */
+/** The provider's row reads available with its model count again, and no error dot. */
 export async function expectRowReadsVersionAndModels(page: Page): Promise<void> {
   const row = providerRow(page);
-  await expect(row).toContainText("1.0.0 · 1 model");
+  // The list row reports readiness and the model count; the installation version lives on
+  // the detail page, so the row does not repeat it here.
+  await expect(row).toContainText("Available");
+  await expect(row).toContainText("1 model");
   await expect(row).not.toContainText(FAILURE);
   await expect(row.getByTestId("settings-row-error-dot")).toHaveCount(0);
 }

@@ -166,7 +166,12 @@ class StartupAssertions {
 
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
-    await this.page.getByTestId("sidebar-hosts-trigger").click();
+    // The desktop computers button and the mobile card share the test id; the drawer is visible.
+    await this.page
+      .getByTestId("sidebar-hosts-trigger")
+      .filter({ visible: true })
+      .first()
+      .click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);
