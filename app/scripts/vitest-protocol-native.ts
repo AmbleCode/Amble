@@ -197,6 +197,7 @@ export const protocolValidationNativeFiles = [
   "task-budgets.js",
   "task-mode.js",
   "team-access.js",
+  "team-member.js",
   "temporary-containers.js",
   "terminal-activity.js",
   "terminal-profile.js",
