@@ -78,9 +78,13 @@ async function readHelpHostVersion(page: Page, serverId: string): Promise<string
   return text;
 }
 
+/** A host added a moment ago is listed as Offline until it connects, so wait on the open row. */
 async function expectHelpHostVersion(page: Page, serverId: string, version: string): Promise<void> {
-  const text = await readHelpHostVersion(page, serverId);
-  expect(text).toContain(`v${version}`);
+  await openSidebarHelp(page);
+  await expect(page.getByTestId(`sidebar-help-host-version-${serverId}`)).toContainText(
+    `v${version}`,
+  );
+  await page.keyboard.press("Escape");
 }
 
 async function openHostPage(page: Page, host: RestartableHostDaemon): Promise<void> {
