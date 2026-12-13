@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { AppLockGate } from "@/features/safety/app-lock";
+import { LiveReplyTracker } from "@/features/mobile-viewer/live-reply";
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";
@@ -1205,6 +1207,8 @@ function PreviewTree() {
           <RuntimeProviders>
             <AppShell />
           </RuntimeProviders>
+          <AppLockGate />
+          <LiveReplyTracker />
         </RootProviders>
       </AddHostProvider>
     </AgeAssuranceGate>

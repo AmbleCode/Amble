@@ -1,14 +1,19 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerTextSource } from "@/composer/text-source";
+import { quoteIntoDraft } from "@/composer/quote";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 
 interface RewindComposerRestoreContextValue {
   completeRewind: (text: string) => void;
+  /** Puts a message into the composer as a quote; null where nothing can be typed. */
+  quoteMessage: ((text: string) => void) | null;
 }
 
 interface RewindComposerRestoreProviderProps {
   textSource: ComposerTextSource;
   setText: (text: string) => void;
   onRewindComplete: (restoredComposerText: boolean) => void;
+  canQuote?: boolean;
   children: ReactNode;
 }
 
@@ -28,6 +33,7 @@ export function RewindComposerRestoreProvider({
   textSource,
   setText,
   onRewindComplete,
+  canQuote = false,
   children,
 }: RewindComposerRestoreProviderProps) {
   const completeRewind = useCallback(
@@ -46,7 +52,15 @@ export function RewindComposerRestoreProvider({
     [onRewindComplete, setText, textSource],
   );
 
-  const value = useMemo(() => ({ completeRewind }), [completeRewind]);
+  const quoteMessage = useCallback(
+    (text: string) => setText(quoteIntoDraft(text, textSource.getSnapshot())),
+    [setText, textSource],
+  );
+
+  const value = useMemo(
+    () => ({ completeRewind, quoteMessage: canQuote ? quoteMessage : null }),
+    [canQuote, completeRewind, quoteMessage],
+  );
 
   return (
     <RewindComposerRestoreContext.Provider value={value}>

@@ -25,6 +25,7 @@ import { cloudUsageResources } from "./cloud-usage";
 import { quickAccessResources } from "./quick-access";
 import { modelCatalogueResources } from "./model-catalogue";
 import { messageReactionsResources } from "./message-reactions";
+import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
 import { desktopKeyBarResources } from "./desktop-key-bar";
@@ -133,6 +134,7 @@ const ukBase = {
   modelCatalogue: modelCatalogueResources.uk,
   reactions: messageReactionsResources.uk,
   computerControl: computerControlResources.uk,
+  phone: phoneActionsResources.uk,
   botsComputerPane: botsComputerPaneResources["uk"],
   computerUseBots: computerUseBotsResources["uk"],
   botsApprovalCard: botsApprovalCardResources["uk"],

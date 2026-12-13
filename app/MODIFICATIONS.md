@@ -450,6 +450,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/rename-modal.tsx`
 - `packages/app/src/components/resize-handle-drag.ts`
 - `packages/app/src/components/resize-handle.tsx`
+- `packages/app/src/components/rewind/composer-restore.tsx`
 - `packages/app/src/components/rewind/rewind-menu.tsx`
 - `packages/app/src/components/rewind/use-rewind-agent-mutation.ts`
 - `packages/app/src/components/root-error-boundary.test.tsx`

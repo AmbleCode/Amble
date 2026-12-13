@@ -16,6 +16,7 @@ const withLegalAssets = require("./plugins/with-legal-assets");
 const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
 const withWatchCompanion = require("./plugins/with-watch-companion");
 const withWatchLaunch = require("./plugins/with-watch-launch");
+const withWidgets = require("./plugins/with-widgets");
 const withNotificationAvatars = require("./plugins/with-notification-avatars");
 const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
 const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
@@ -34,9 +35,9 @@ const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
 const isProfileBuild = process.env.PASEO_PROFILE_BUILD === "1";
 const googleSignIn = isFdroidBuild ? null : googleSignInConfiguration(process.env);
 const cameraPurpose =
-  "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes and app previews you explicitly approve.";
+  "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes, photos and videos you take to send, and app previews you explicitly approve.";
 const microphonePurpose =
-  "Allow $(PRODUCT_NAME) to use your microphone for voice input and app previews you explicitly approve.";
+  "Allow $(PRODUCT_NAME) to use your microphone for voice input, videos you record to send, and app previews you explicitly approve.";
 // iOS 27 lets Amble answer WebKit's per-preview location request. iOS 18.4 through 26 has no
 // public hook; WebKit shows its own per-site prompt there, which Amble cannot replace.
 const locationPurpose =
@@ -205,6 +206,10 @@ export default applyAmbleIdentity({
       "expo-apple-authentication",
       [withGoogleSignIn, googleSignIn ?? {}],
       ["expo-image-picker", { photosPermission: false }],
+      [
+        "expo-local-authentication",
+        { faceIDPermission: "Allow $(PRODUCT_NAME) to use Face ID to unlock the app." },
+      ],
       withAndroidReleaseCompatibility,
       ["expo-secure-store", { configureAndroidBackup: true }],
       ["expo-router", { asyncRoutes: { web: "production" } }],
@@ -227,6 +232,9 @@ export default applyAmbleIdentity({
             ],
           ]
         : []),
+      // Home screen widgets. Android's needs no account setup; the iOS extension and Live
+      // Activity are added only with LYRE_WIDGETS=1.
+      withWidgets,
       withClientPreview,
       withLegalAssets,
       withAndroidScroll,
@@ -289,6 +297,8 @@ export default applyAmbleIdentity({
     experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
     extra: {
       ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
+      // iOS widgets and the Live Activity; off until the widget App ID and profile exist.
+      ambleWidgetsEnabled: process.env.LYRE_WIDGETS === "1",
       // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
       ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS === "1",
       // One operator flag; absent or malformed values keep reporting dormant on every client.

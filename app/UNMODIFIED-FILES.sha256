@@ -1052,7 +1052,6 @@ e8bda88fb512221f6244565dd657d6c561ab30da6ab705680148237a6377e15e  app/packages/a
 89cd2c659432096da5333b642936eba6fbb73dc181758438f88f0dd426ba98ec  app/packages/app/src/components/retained-panel.tsx
 8b9a8e927426fc500fdfccf98f9fd3bd16f52c3798c964a329ce15d3135ffda9  app/packages/app/src/components/rewind/command-center-registration.tsx
 225109849f8fb46e7098dbf5a0273ed40e68403f9e4cc7358e655cedf3dc512e  app/packages/app/src/components/rewind/composer-restore.test.ts
-14dfa3eb6eddee7a3eba2503e3c3bcaf25ae43b6dba506dcbe28c45a2d7cd0ca  app/packages/app/src/components/rewind/composer-restore.tsx
 5a8cc59e84078119e9176b97cf80127a25091e95ba3d1923bfcfebb6575305b6  app/packages/app/src/components/rewind/index.ts
 7190b118a736f657c4e46c1c51a2ddd7705cfef00940361ce8c93bec40e15aad  app/packages/app/src/components/rewind/rewind-mode.ts
 3fcd14d82431e42ed7c8179defda70733537bfc627c8d09999f90c381e1b3673  app/packages/app/src/components/rewind/use-rewind-capabilities.test.ts

@@ -79,6 +79,8 @@ import {
   Paperclip,
   History,
   Timer,
+  Camera,
+  Video,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { FOOTER_HEIGHT } from "@/constants/layout";
@@ -95,7 +97,12 @@ import {
   sendLaterRefusal,
 } from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
-import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
+import {
+  CameraAccessDeniedError,
+  type CameraCaptureKind,
+  useImageAttachmentPicker,
+} from "@/hooks/use-image-attachment-picker";
+import { isFdroidBuild } from "@/constants/build-profile";
 import {
   selectAgentSentMessages,
   selectAgentTurnPresentation,
@@ -1863,7 +1870,7 @@ function ComposerContentImpl({
     [blurOnSubmit, clearDraft, replaceUserInput, resetSuppression, setSelectedAttachments, t],
   );
 
-  const { pickImages } = useImageAttachmentPicker();
+  const { pickImages, captureMedia } = useImageAttachmentPicker();
   const { pickFiles } = useFilePicker();
   const agentIdRef = useRef(agentId);
   const sendAgentMessageRef = useRef<
@@ -2552,6 +2559,33 @@ function ComposerContentImpl({
     }
   }, [client, pickFiles, t, uploadSelectedFiles]);
 
+  const handleCapture = useCallback(
+    async (kind: CameraCaptureKind) => {
+      try {
+        const media = await captureMedia(kind);
+        if (!media) return;
+        try {
+          const images = await pickAndPersistImages({
+            pickImages: async () => media.images,
+            persister: composerImageAttachmentPersister,
+          });
+          if (images.length > 0) addImages(images);
+          await uploadSelectedFiles(media.files);
+        } finally {
+          await media.dispose?.();
+        }
+      } catch (error) {
+        console.error("[Composer] Failed to capture from the camera:", error);
+        toastErrorRef.current(
+          error instanceof CameraAccessDeniedError
+            ? t("phone.cameraDenied")
+            : t("phone.captureFailed"),
+        );
+      }
+    },
+    [addImages, captureMedia, t, uploadSelectedFiles],
+  );
+
   const handleGenericFilesDropped = useCallback(
     async (items: DroppedItem[]) => {
       try {
@@ -3005,6 +3039,27 @@ function ComposerContentImpl({
         },
       },
     ];
+    // F-Droid builds ship without the camera permission.
+    if (isNative && !isFdroidBuild) {
+      items.push(
+        {
+          id: "take-photo",
+          label: t("phone.takePhoto"),
+          icon: <ThemedCamera size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+          onSelect: () => {
+            void handleCapture("photo");
+          },
+        },
+        {
+          id: "record-video",
+          label: t("phone.recordVideo"),
+          icon: <ThemedVideo size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+          onSelect: () => {
+            void handleCapture("video");
+          },
+        },
+      );
+    }
     if (isNative) {
       items.push({
         id: "paste-image",
@@ -3051,6 +3106,7 @@ function ComposerContentImpl({
     return items;
   }, [
     forgePresentation,
+    handleCapture,
     handlePasteImage,
     handlePickFile,
     handlePickImage,
@@ -3759,6 +3815,8 @@ const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedCircleDot = withUnistyles(CircleDot);
 const ThemedAudioLines = withUnistyles(AudioLines);
 const ThemedPaperclip = withUnistyles(Paperclip);
+const ThemedCamera = withUnistyles(Camera);
+const ThemedVideo = withUnistyles(Video);
 const ThemedImageIcon = withUnistyles(ImageIcon);
 const ThemedClipboardPaste = withUnistyles(ClipboardPaste);
 const ThemedHistory = withUnistyles(History);

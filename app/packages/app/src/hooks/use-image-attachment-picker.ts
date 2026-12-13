@@ -16,7 +16,13 @@ import type { PickedMediaSelection } from "./picked-media-types";
 interface UseImageAttachmentPickerResult {
   pickImages: () => Promise<PickedImageAttachmentInput[] | null>;
   pickMedia: () => Promise<PickedMediaSelection | null>;
+  /** Phone camera. Null when the person cancels; throws `CameraAccessDeniedError` when refused. */
+  captureMedia: (kind: CameraCaptureKind) => Promise<PickedMediaSelection | null>;
 }
+
+export type CameraCaptureKind = "photo" | "video";
+
+export class CameraAccessDeniedError extends Error {}
 
 export function useImageAttachmentPicker(): UseImageAttachmentPickerResult {
   const { t } = useTranslation();
@@ -98,5 +104,25 @@ export function useImageAttachmentPicker(): UseImageAttachmentPickerResult {
     }
   }, [t]);
 
-  return { pickImages, pickMedia };
+  const captureMedia = useCallback(
+    async (kind: CameraCaptureKind): Promise<PickedMediaSelection | null> => {
+      if (isPickingRef.current) return null;
+      isPickingRef.current = true;
+      try {
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) throw new CameraAccessDeniedError("Camera access denied");
+        // Nothing is saved to the photo library: the capture stays in the app's cache.
+        const result = await ImagePicker.launchCameraAsync({
+          mediaTypes: kind === "video" ? ["videos"] : ["images"],
+          quality: 1,
+        });
+        return result.canceled ? null : await normalizePickedMediaAssets(result.assets);
+      } finally {
+        isPickingRef.current = false;
+      }
+    },
+    [],
+  );
+
+  return { pickImages, pickMedia, captureMedia };
 }

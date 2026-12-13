@@ -1381,6 +1381,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       textSource={agentInputDraft.textSource}
       setText={agentInputDraft.replaceText}
       onRewindComplete={handleRewindComplete}
+      canQuote={hasAgentComposer}
     >
       {hasAgentComposer ? (
         <RewindCommandCenterRegistration
