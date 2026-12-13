@@ -565,6 +565,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/state.ts`
 - `packages/app/src/composer/pill-styles.ts`
 - `packages/app/src/composer/queue/track.tsx`
+- `packages/app/src/composer/queue/view.test.ts`
 - `packages/app/src/composer/queue/view.ts`
 - `packages/app/src/composer/submit.test.ts`
 - `packages/app/src/composer/submit.ts`
