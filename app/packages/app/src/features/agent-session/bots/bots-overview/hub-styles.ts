@@ -4,6 +4,8 @@ import { StyleSheet } from "react-native-unistyles";
 export const hubStyles = StyleSheet.create((theme) => ({
   /** A control a thumb presses: at least 44 high on a phone. */
   touch: { minHeight: 44 },
+  headerText: { flexShrink: 1, minWidth: 0, gap: theme.spacing[1] },
+  subtitle: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   clear: {
     flexDirection: "row",
     alignItems: "center",
@@ -14,14 +16,11 @@ export const hubStyles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface1,
   },
-  /** The home reads as one centred column: 720 of content inside its own padding. */
-  column: {
-    width: "100%",
-    maxWidth: 720 + theme.spacing[6] * 2,
-    alignSelf: "center",
-    gap: theme.spacing[6],
-  },
-  columnCompact: { padding: theme.spacing[4] },
+  clearText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+  /** The home reads as one column, as wide as a comfortable line of text. */
+  column: { width: "100%", maxWidth: 760, alignSelf: "center", gap: theme.spacing[6] },
+  /** A wide window centres 720 of content inside the column's own padding. */
+  wideColumn: { maxWidth: 720 + theme.spacing[6] * 2 },
   section: { gap: theme.spacing[2] },
   needsCard: {
     borderRadius: theme.borderRadius.lg,
@@ -54,6 +53,15 @@ export const hubStyles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   sectionCount: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  card: { borderWidth: 1, borderLeftWidth: 3, backgroundColor: theme.colors.surface1 },
+  cardApproval: {
+    borderColor: theme.colors.statusWarning,
+    backgroundColor: theme.colors.statusWarningTint,
+  },
+  cardFailed: {
+    borderColor: theme.colors.statusDanger,
+    backgroundColor: theme.colors.statusDangerTint,
+  },
   facts: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   factsWarning: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   reasonLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1.5] },

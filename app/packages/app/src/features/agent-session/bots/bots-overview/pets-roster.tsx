@@ -156,7 +156,7 @@ function PetCard({
   );
   return (
     <View
-      style={[rosterStyles.cardFrame, compact && rosterStyles.cardFrameCompact]}
+      style={compact ? rosterStyles.cardFrame : rosterStyles.wideCardFrame}
       testID={`bot-${dot.id}`}
     >
       <PressHighlight
@@ -189,7 +189,7 @@ function PetCard({
           <ChordsBotBadges dot={dot} chats={item.chat ? [item.chat] : []} location="overview" />
         </View>
       </PressHighlight>
-      <View style={rosterStyles.cardMenu}>
+      <View style={compact ? rosterStyles.cardMenu : rosterStyles.wideCardMenu}>
         <BotMenu
           dotId={dot.id}
           name={name}
@@ -239,6 +239,7 @@ function GridSection({
   refs: FocusRefs;
   onKeyDown: KeyFactory;
 }) {
+  const compact = useIsCompactFormFactor();
   if (!items.length) return null;
   return (
     <View style={hubStyles.section} testID={testID}>
@@ -253,7 +254,7 @@ function GridSection({
             </View>
           ))}
       {folded ? null : (
-        <View style={rosterStyles.grid}>
+        <View style={compact ? rosterStyles.grid : rosterStyles.wideGrid}>
           {items.map((item, index) => (
             <PetCard
               key={item.dot.id}

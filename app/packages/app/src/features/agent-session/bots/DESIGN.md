@@ -169,7 +169,7 @@ One centred 720 column. **Message a Bot**: one box with the **Bot selector** on 
 chosen for you; `@Name` also chooses), then **Needs you** ("All caught up" under its heading when
 nothing waits), then **Team chats** as full-width rows in one card. The previous layout then lists the
 Bots as equal cards, two across on a wide window and one on a phone; the new layout lists them in the
-Bot selector. Open chat opens the chosen Bot's chat with the text ready; nothing is sent from Home.
+Bot selector. All of this is the wide layout: phones keep their earlier Home. Open chat opens the chosen Bot's chat with the text ready; nothing is sent from Home.
 
 ### A Bot's status line
 

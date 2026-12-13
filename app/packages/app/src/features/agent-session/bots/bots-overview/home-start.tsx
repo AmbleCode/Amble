@@ -23,9 +23,10 @@ import { BotSelector, type SelectorBot } from "./bot-selector";
 import { hubStyles } from "./hub-styles";
 
 /**
- * The message box on the Bots home. The person chooses the Bot, on the To row above the message or by
+ * The message box on the Bots home. The person chooses the Bot, with the Bot button or by
  * typing `@` in the box (both fill the same choice), and writes the message. Nothing picks a Bot for
- * them, and Open chat stays off until a Bot is chosen and there is a message. Open chat opens that Bot's
+ * them, and Open chat (Continue on a phone) stays off until a Bot is chosen and there is a message. It
+ * opens that Bot's
  * own composer with the message staged in it. Nothing is sent from here: the Bot's composer is where
  * it is reviewed and sent, with that Bot's model, computer and permissions. Outside a Bots workspace it
  * draws nothing.
@@ -104,6 +105,62 @@ export function HomeStart({
     [submit, target, message],
   );
   if (!mentions) return null;
+  const targetName = target ? target.name.trim() || t("Unnamed bot") : null;
+  const mentionList =
+    suggestions.length > 0 ? <MentionSuggestions bots={suggestions} pick={pickSuggestion} /> : null;
+  const problemLine = problem ? (
+    <Text accessibilityRole="alert" style={styles.problem} testID="bot-home-problem">
+      {problem}
+    </Text>
+  ) : null;
+  if (compact) {
+    return (
+      <View style={styles.phoneRoot} testID="bot-home-start">
+        <Text accessibilityRole="header" style={styles.phoneTitle}>
+          {t("What should your Bots do?")}
+        </Text>
+        <View style={styles.phoneBox}>
+          <EditingTextInput
+            ref={input}
+            initialValue=""
+            onChangeText={change}
+            onKeyPress={keyPress}
+            multiline
+            placeholder={t("Ask anything. Type @ to choose a Bot")}
+            placeholderTextColor={styles.placeholder.color}
+            accessibilityLabel={t("Message for your Bots")}
+            style={styles.input}
+            testID="bot-home-input"
+          />
+          <View style={styles.actions}>
+            <BotSelector
+              bots={selectorBots}
+              selectedId={chosen?.id ?? null}
+              onSelect={choose}
+              onNewBot={onNewBot}
+            />
+            <Button
+              size="sm"
+              onPress={submit}
+              disabled={!target || !message}
+              testID="bot-home-continue"
+            >
+              {t("Continue")}
+            </Button>
+          </View>
+          <Text style={styles.note} testID="bot-home-note">
+            {targetName
+              ? t("Opens {{name}}'s chat with this ready. Nothing is sent yet.", {
+                  name: targetName,
+                })
+              : t("Choose a Bot, then write your message. Nothing is sent yet.")}
+          </Text>
+        </View>
+        {mentionList}
+        {problemLine}
+      </View>
+    );
+  }
   return (
     <View style={styles.root} testID="bot-home-start">
       <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
@@ -138,8 +195,7 @@ export function HomeStart({
           <Button
             variant="default"
             shape="round"
-            size={compact ? "md" : "sm"}
-            style={compact ? hubStyles.touch : undefined}
+            size="sm"
             onPress={submit}
             disabled={!target || !message}
             testID="bot-home-continue"
@@ -148,20 +204,28 @@ export function HomeStart({
           </Button>
         </View>
       </View>
-      {suggestions.length > 0 ? (
-        <MentionSuggestions bots={suggestions} pick={pickSuggestion} />
-      ) : null}
-      {problem ? (
-        <Text accessibilityRole="alert" style={styles.problem} testID="bot-home-problem">
-          {problem}
-        </Text>
-      ) : null}
+      {mentionList}
+      {problemLine}
     </View>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
   root: { gap: theme.spacing[2] },
+  phoneRoot: { gap: theme.spacing[3] },
+  phoneTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.medium,
+  },
+  phoneBox: {
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+    borderRadius: theme.borderRadius.xl,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
   box: {
     gap: theme.spacing[3],
     padding: theme.spacing[4],

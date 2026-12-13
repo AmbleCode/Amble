@@ -110,9 +110,9 @@ export function reasonText(t: TFunction, item: HubItem): string | null {
 }
 
 export function actionLabel(t: TFunction, item: HubItem): string {
-  if (item.reason === "approval") return t("botsHome.review", { defaultValue: "Review" });
-  if (item.reason === "failed") return t("botsHome.viewChat", { defaultValue: "View chat" });
-  return t("botsHome.open", { defaultValue: "Open" });
+  if (item.reason === "approval") return t("Review");
+  if (item.reason === "failed") return t("See what happened");
+  return t("Open");
 }
 
 /** A resting Bot's status, as text and an outlined dot, so it never relies on colour alone. */

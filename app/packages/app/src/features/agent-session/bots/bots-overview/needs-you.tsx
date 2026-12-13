@@ -1,12 +1,14 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
 import type { DotChat } from "../model";
 import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
-import { CaughtUp } from "./caught-up";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { CaughtUp, PhoneCaughtUp } from "./caught-up";
 import type { HubItem } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { ReasonLine, actionLabel, reasonText } from "./roster-parts";
@@ -24,9 +26,17 @@ interface NeedsEntry {
   testID: string;
 }
 
+/** The row's button on a wide window, where a failed run offers its chat by name. */
+function wideActionLabel(t: TFunction, item: HubItem): string {
+  if (item.reason === "approval") return t("botsHome.review", { defaultValue: "Review" });
+  if (item.reason === "failed") return t("botsHome.viewChat", { defaultValue: "View chat" });
+  return t("botsHome.open", { defaultValue: "Open" });
+}
+
 function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat[] }) {
   const { t } = useTranslation();
   const styles = useChordsStyles();
+  const compact = useIsCompactFormFactor();
   const { item, name } = entry;
   const reason = reasonText(t, item);
   const chatTitle = item.chat ? botChatLabel(item.chat.title, item.dot.name.trim(), t) : null;
@@ -52,7 +62,7 @@ function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat
           accessibilityLabel={reason ? `${entry.openLabel}. ${reason}` : entry.openLabel}
           testID={`${entry.testID}-open`}
         >
-          {actionLabel(t, item)}
+          {compact ? actionLabel(t, item) : wideActionLabel(t, item)}
         </Button>
       </View>
       {/* Same in-place answers as before: closed until opened, so browsing answers nothing. */}
@@ -83,6 +93,7 @@ export function NeedsYou({
   openProject?(id: string): void;
 }) {
   const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
   const select = useCallback((id: string) => () => selectDot(id), [selectDot]);
   const entries = useMemo((): NeedsEntry[] => {
     const unnamed = t("Unnamed bot");
@@ -128,6 +139,7 @@ export function NeedsYou({
     </View>
   );
   if (!entries.length) {
+    if (compact) return <PhoneCaughtUp />;
     return (
       <View style={hubStyles.section}>
         {header}

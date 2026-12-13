@@ -335,6 +335,10 @@ test("Escape closes the list and focus returns to the button; arrow keys and Ent
 
 test("on a phone the list opens as a sheet", async () => {
   const { container } = await mount(390);
+  // A phone keeps its earlier box: the wide window's To row and Open chat are not drawn.
+  expect(text(container)).toContain("What should your Bots do?");
+  expect(text(container)).toContain("Continue");
+  expect(text(container)).not.toContain("Open chat");
   await openSelector();
   await expect.element(option("moss")).toBeVisible();
   await shot("selector-open-phone");

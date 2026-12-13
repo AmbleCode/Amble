@@ -426,7 +426,7 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
 });
 
 test.each([1200, 390])(
-  "team chats sit above the Bots, in one centred column at %ipx",
+  "team chats sit above the Bots on a wide window and below them on a phone at %ipx",
   async (width) => {
     appearance.mode = "light";
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -450,16 +450,20 @@ test.each([1200, 390])(
           />,
         ),
       );
-      await expect.element(page.getByTestId("bot-hub-clear")).toHaveTextContent("All caught up");
-      expect(box("bot-hub-clear").bottom).toBeLessThan(box("bot-overview-projects").top);
-      expect(box("bot-overview-projects").bottom).toBeLessThan(box("bot-roster").top);
       const column = box("bots-overview");
       const outer = container.getBoundingClientRect();
       expect(column.width).toBeLessThanOrEqual(768);
       expect(column.left - outer.left).toBeCloseTo(outer.right - column.right, 0);
-      // Two Bots: side by side on a desktop window, one under the other on a phone.
-      if (width > 600) expect(box("bot-a").top).toBe(box("bot-b").top);
-      else expect(box("bot-b").top).toBeGreaterThanOrEqual(box("bot-a").bottom);
+      const hub = page.getByTestId("bot-hub-clear");
+      if (width > 600) {
+        await expect.element(hub).toHaveTextContent("All caught up");
+        expect(box("bot-hub-clear").bottom).toBeLessThan(box("bot-overview-projects").top);
+        expect(box("bot-overview-projects").bottom).toBeLessThan(box("bot-roster").top);
+        expect(box("bot-a").top).toBe(box("bot-b").top);
+      } else {
+        await expect.element(hub).toHaveTextContent("You're all caught up");
+        expect(box("bot-roster").bottom).toBeLessThan(box("bot-overview-projects").top);
+      }
     } finally {
       await act(async () => root.unmount());
       container.remove();

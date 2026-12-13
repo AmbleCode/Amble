@@ -3,17 +3,16 @@ import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronRight } from "lucide-react-native";
 import { PressHighlight } from "@/components/ui/press-highlight";
-import { useIsCompactFormFactor } from "@/constants/layout";
 import { DotMascot } from "../mascot";
 import { useChordsStyles } from "../styles";
 import { hubStyles } from "./hub-styles";
 
 const Chevron = withUnistyles(ChevronRight, (theme) => ({ color: theme.colors.foregroundMuted }));
 
-/** Members drawn before the rest become a number: fewer on a phone, so the name keeps its room. */
-const SHOWN_MEMBERS = { wide: 7, compact: 3 };
+/** Members drawn before the rest become a number. */
+const SHOWN_MEMBERS = 7;
 
-/** One full-width team chat row in the Team chats card. */
+/** One full-width team chat row in the Team chats card, on a wide window. */
 export function TeamRowButton({
   faceId,
   members,
@@ -40,8 +39,6 @@ export function TeamRowButton({
   children: ReactNode;
 }) {
   const styles = useChordsStyles();
-  const compact = useIsCompactFormFactor();
-  const shown = compact ? SHOWN_MEMBERS.compact : SHOWN_MEMBERS.wide;
   const style = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
       rowStyles.row,
@@ -63,11 +60,11 @@ export function TeamRowButton({
       {trailing}
       {members.length > 0 && (
         <View style={rowStyles.members} testID={membersTestID}>
-          {members.slice(0, shown).map((member) => (
+          {members.slice(0, SHOWN_MEMBERS).map((member) => (
             <DotMascot key={member.id} identity={member.id} size={24} />
           ))}
-          {members.length > shown && (
-            <Text style={styles.botRowSecondary}>+{members.length - shown}</Text>
+          {members.length > SHOWN_MEMBERS && (
+            <Text style={styles.botRowSecondary}>+{members.length - SHOWN_MEMBERS}</Text>
           )}
         </View>
       )}

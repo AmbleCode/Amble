@@ -3,6 +3,7 @@ import { Text, View, useWindowDimensions } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { controlIconSize } from "@/components/ui/control-geometry";
@@ -58,11 +59,47 @@ export interface BotsOverviewProps {
   tools?: BotsNavigationTools;
 }
 
+function hubSubtitle(t: TFunction, needs: number, working: number): string {
+  if (needs > 0) return t("{{count}} waiting on you", { count: needs });
+  if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
+  return t("Nothing needs you right now");
+}
+
+/** The roster with no Bot to show. */
+function NoBots({ ownOnly }: { ownOnly: boolean }) {
+  const styles = useChordsStyles();
+  const { t } = useTranslation();
+  if (ownOnly) {
+    return (
+      <View style={hubStyles.section} testID="bot-roster-empty">
+        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+          {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
+        </Text>
+        <View style={hubStyles.clear}>
+          <Text style={styles.muted}>
+            {t("botsHome.noIndividual", { defaultValue: "No individual Bots yet" })}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={rosterStyles.empty} testID="bot-roster-empty">
+      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
+      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
+      <Text style={[styles.muted, rosterStyles.centered]}>
+        {t("Create a bot, name it, and choose the context it can use.")}
+      </Text>
+    </View>
+  );
+}
+
 /**
- * The Bots home, one centred column at every width: the message box, what needs the person (answered
- * in place where the host allows), team chats, then every Bot as an equal pet card, then the tool
- * icons when the side list is hidden. Grouping comes from each bot's own agent status, so it never
- * claims work the agent has not reported. Counts sit in the section headings.
+ * The Bots home, one column at every width. On a wide window it is centred: the message box, what
+ * needs the person (answered in place where the host allows), team chats, then every Bot as an equal
+ * pet card, with counts in the section headings. A phone lists the Bots before the team chats and
+ * sums up the counts under the title. The tool icons close either one when the side list is hidden.
+ * Grouping comes from each bot's own agent status, so it never claims work the agent has not reported.
  */
 export function BotsOverview({
   data,
@@ -130,6 +167,9 @@ export function BotsOverview({
         : undefined,
     [openProject, moveProject, editProject],
   );
+  // A Coordinator waiting on the person counts too, so the summary never contradicts its card.
+  const needs = hub.needs.length + teams.filter((team) => team.bucket === "needs").length;
+  const working = hub.working.length + teams.filter((team) => team.bucket === "working").length;
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const toggleSchedule = useCallback(
@@ -145,16 +185,9 @@ export function BotsOverview({
     },
     [data.dots, setSchedulePaused, t],
   );
-  const columnStyle = [styles.botsOverview, hubStyles.column, compact && hubStyles.columnCompact];
-  let roster = (
-    <View style={rosterStyles.empty} testID="bot-roster-empty">
-      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
-      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
-      <Text style={[styles.muted, rosterStyles.centered]}>
-        {t("Create a bot, name it, and choose the context it can use.")}
-      </Text>
-    </View>
-  );
+  const columnStyle = [styles.botsOverview, hubStyles.column, !compact && hubStyles.wideColumn];
+  // With team chats listed above on a wide window, only the Bots of their own are missing.
+  let roster = <NoBots ownOnly={!compact && teams.length > 0 && !hiddenCount} />;
   if (bots.length) {
     roster = (
       <PetsRoster
@@ -170,30 +203,23 @@ export function BotsOverview({
         headingActions={headingActions}
       />
     );
-  } else if (teams.length && !hiddenCount) {
-    // Team chats are listed above, so only the Bots of their own are missing.
-    roster = (
-      <View style={hubStyles.section} testID="bot-roster-empty">
-        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
-          {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
-        </Text>
-        <View style={hubStyles.clear}>
-          <Text style={styles.muted}>
-            {t("botsHome.noIndividual", { defaultValue: "No individual Bots yet" })}
-          </Text>
-        </View>
-      </View>
-    );
   }
   return (
     <View style={columnStyle} testID="bots-overview">
       <View style={styles.between}>
-        <Text accessibilityRole="header" style={styles.overviewTitle}>
-          {t("Bots")}
-        </Text>
+        <View style={hubStyles.headerText}>
+          <Text accessibilityRole="header" style={styles.overviewTitle}>
+            {t("Bots")}
+          </Text>
+          {compact && bots.length > 0 && (
+            <Text style={hubStyles.subtitle} testID="bot-hub-subtitle">
+              {hubSubtitle(t, needs, working)}
+            </Text>
+          )}
+        </View>
         <Button
           size={compact ? "md" : "sm"}
-          shape="round"
+          shape={compact ? undefined : "round"}
           style={compact ? hubStyles.touch : undefined}
           leftIcon={newBotIcon}
           onPress={newDot}
@@ -221,8 +247,9 @@ export function BotsOverview({
         selectDot={selectDot}
         openProject={openProject}
       />
+      {compact ? roster : null}
       {openProject && <TeamChats teams={teams} open={openProject} />}
-      {roster}
+      {compact ? null : roster}
       {hiddenCount ? (
         <PressHighlight
           accessibilityRole="button"
