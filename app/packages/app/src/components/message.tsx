@@ -471,12 +471,16 @@ export const UserMessage = memo(function UserMessage({
   );
 
   return (
-    <View style={containerStyle} testID="user-message" aria-busy={isPending}>
-      <View
-        style={userMessageStylesheet.content}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-      >
+    <View
+      style={containerStyle}
+      testID="user-message"
+      aria-busy={isPending}
+      // The trailing actions are part of this message, so the pointer moving onto them must not
+      // count as leaving it. Otherwise the row hides and the actions become unreachable.
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+    >
+      <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
