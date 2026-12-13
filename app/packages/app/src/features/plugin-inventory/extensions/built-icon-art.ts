@@ -9,6 +9,7 @@ import notebooks from "./assets/amble-notebooks.png";
 import craftAnything from "./assets/craft-anything.png";
 import organization from "./assets/amble-organization.png";
 import vscodium from "./assets/vscodium.png";
+import phoneData from "./assets/amble-phone-data.png";
 
 const icons: Record<string, number> = {
   "amble-teams": teams,
@@ -22,6 +23,7 @@ const icons: Record<string, number> = {
   "craft-anything": craftAnything,
   "amble-organization": organization,
   "vscodium-ide": vscodium,
+  "amble-phone-data": phoneData,
 };
 
 /** The product artwork bundled for an add-on, or undefined for a package without any. */

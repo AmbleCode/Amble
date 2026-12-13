@@ -1,6 +1,8 @@
-import type { PhoneDataImage } from "@getpaseo/protocol/phone-data";
+import type { PluginDeviceDataResult } from "@getpaseo/plugin/client";
 import type { LocationFix } from "./places";
 import type { HealthCategory } from "./settings";
+
+type DeviceImage = NonNullable<PluginDeviceDataResult["image"]>;
 
 export class PhoneDataError extends Error {
   constructor(
@@ -87,7 +89,7 @@ export interface PhoneDataSources {
     search(filter: PhotoFilter): Promise<unknown>;
     /** A local address of a small picture for the confirmation card. */
     preview(id: string): Promise<{ label: string; uri: string } | undefined>;
-    jpeg(id: string): Promise<PhoneDataImage>;
+    jpeg(id: string): Promise<DeviceImage>;
   };
   location: {
     current(): Promise<LocationFix>;

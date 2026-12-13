@@ -5,8 +5,7 @@
  * Contacts are only the people the person picks, and a photo leaves the phone as a small
  * re-encoded copy. Includes MIT-licensed work, Copyright (c) 2026 kaishi00. See legal/third-party-notices.txt.
  */
-import type { PhoneDataKind } from "@getpaseo/protocol/phone-data";
-import { PHONE_DATA_IMAGE_MAX_CHARS } from "@getpaseo/protocol/phone-data";
+import { PHONE_DATA_IMAGE_MAX_CHARS, type PhoneDataKind } from "./operations";
 import type * as CalendarModule from "expo-calendar/legacy";
 import type * as ContactsModule from "expo-contacts/legacy";
 import type * as IntentModule from "expo-intent-launcher";

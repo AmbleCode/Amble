@@ -1,135 +1,67 @@
-import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import * as Notifications from "expo-notifications";
-import { useEffect, useMemo } from "react";
-import { AppState } from "react-native";
-import type { PhoneDataExecuteRequest } from "@getpaseo/protocol/phone-data";
-import { useHostFeature } from "@/runtime/host-features";
+import { useEffect, useSyncExternalStore } from "react";
+import { pluginRegistry } from "@/plugins/registry";
 import {
   useHostRuntimeClient,
   useHostRuntimeConnectionStatus,
   useHosts,
 } from "@/runtime/host-runtime";
-import { phoneDataBuilt, phoneDataSupport } from "./build";
+import { syncAskScreenMarker } from "./ask-screen";
+import { PHONE_DATA_ADDON_ID } from "./bridge";
+import { phoneDataBuilt } from "./build";
 import { PhoneDataConfirmSheet } from "./confirm-sheet";
-import { askOnPhone } from "./confirm-store";
-import { executePhoneData, type PhoneDataContext } from "./executor";
-import { allowPlaceMonitoring, syncPlaceMonitoring } from "./place-monitor";
-import { createPhoneDataSources } from "./platform";
-import { offersFor } from "./settings";
-import { createShortcutRunner } from "./shortcuts";
-import { PhoneDataError } from "./sources";
-import { sharingFor, usePhoneDataStore } from "./store";
+import { appScheme, shortcutRunner } from "./device-data";
+import { syncPlaceMonitoring } from "./place-monitor";
+import { usePhoneDataStore } from "./store";
 
-const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-
-function appScheme(): string {
-  const scheme = Constants.expoConfig?.scheme;
-  return (Array.isArray(scheme) ? scheme[0] : scheme) ?? "amble";
-}
-
-const shortcutRunner = createShortcutRunner({
-  open: (url) => Linking.openURL(url),
-  appActive: () => AppState.currentState === "active",
-  scheme: appScheme(),
-  // Ties an answer to the run that asked, so another app cannot answer for Shortcuts blindly.
-  createToken: () => `${createId()}-${Math.random().toString(36).slice(2, 10)}`,
-});
-
-const sources = createPhoneDataSources({
-  people: () => usePhoneDataStore.getState().people,
-  addPerson: (person) => {
-    const { people, setPeople } = usePhoneDataStore.getState();
-    setPeople([...people.filter((entry) => entry.id !== person.id), person]);
-  },
-  places: () => usePhoneDataStore.getState().places,
-  runShortcut: (name, input) => {
-    // Only a Shortcut the person listed, under exactly that name.
-    if (!usePhoneDataStore.getState().shortcuts.some((entry) => entry.name === name)) {
-      return Promise.reject(new PhoneDataError("not_shared", "That Shortcut is not listed."));
-    }
-    return shortcutRunner.run(name, input);
-  },
-});
-
-function contextFor(serverId: string, computer: string): PhoneDataContext {
-  const state = () => usePhoneDataStore.getState();
-  return {
-    serverId,
-    sharing: () => sharingFor(serverId),
-    sources,
-    places: () => state().places,
-    rules: () => state().rules.filter((rule) => rule.serverId === serverId),
-    addRule: async (rule) => {
-      if (!(await allowPlaceMonitoring())) {
-        throw new PhoneDataError("no_permission", "Location is not allowed in the background.");
-      }
-      state().addRule(rule);
-      await syncPlaceMonitoring();
-    },
-    removeRule: async (id) => {
-      state().removeRule(id);
-      await syncPlaceMonitoring();
-    },
-    shortcuts: () => state().shortcuts,
-    confirm: (prompt) => askOnPhone(prompt, computer),
-    appActive: () => AppState.currentState === "active",
-    now: () => new Date(),
-    createId,
-  };
-}
-
-/** Offers one connected computer what the person shares with it, and answers its requests. */
-function ComputerRegistration({ serverId, label }: { serverId: string; label: string }) {
+/** Stops sharing with a computer whose add-on was disabled, and forgets one that removed it. */
+function ComputerWatch({ serverId }: { serverId: string }) {
   const client = useHostRuntimeClient(serverId);
-  const supported = useHostFeature(serverId, "phoneData");
   const connected = useHostRuntimeConnectionStatus(serverId) === "online";
-  const sharing = usePhoneDataStore((state) => state.sharing[serverId]);
-  const offers = useMemo(() => (sharing ? offersFor(sharing, phoneDataSupport()) : []), [sharing]);
-  // Compared by value: saving an unrelated choice must not drop a waiting request.
-  const offered = JSON.stringify(offers);
+  const loaded = useSyncExternalStore(
+    pluginRegistry.subscribe,
+    () => pluginRegistry.getCatalogStatus(serverId) === "ready",
+  );
+  const running = useSyncExternalStore(pluginRegistry.subscribe, () =>
+    pluginRegistry
+      .getSnapshot()
+      .some((plugin) => plugin.serverId === serverId && plugin.id === PHONE_DATA_ADDON_ID),
+  );
+  const shares = usePhoneDataStore(
+    (state) => serverId in state.sharing || state.rules.some((rule) => rule.serverId === serverId),
+  );
 
   useEffect(() => {
-    if (!client || !supported || !connected) return;
-    const list = JSON.parse(offered) as ReturnType<typeof offersFor>;
-    if (list.length === 0) return;
-    const registration = client.registerPhoneData({
-      deviceName: Constants.deviceName || "Phone",
-      offers: list,
-    });
-    const answer = async (request: PhoneDataExecuteRequest) => {
-      const result = await executePhoneData(contextFor(serverId, label), request);
-      usePhoneDataStore.getState().note({
-        at: Date.now(),
-        serverId,
-        op: request.op,
-        ...(request.agentTitle ? { agentTitle: request.agentTitle } : {}),
-        ok: result.ok,
-      });
-      client.sendPhoneDataResponse(result);
-    };
-    const unsubscribe = registration.subscribe({
-      snapshot: () => {},
-      update: (message) => {
-        if (message.type === "phone.data.execute.request") {
-          void answer(message).catch((error) =>
-            console.warn("[PhoneData] Could not answer a request", error),
-          );
+    if (!shares || !client || !connected || !loaded) return;
+    if (running) {
+      usePhoneDataStore.getState().setSuspended(serverId, false);
+      return;
+    }
+    usePhoneDataStore.getState().setSuspended(serverId, true);
+    let current = true;
+    void client
+      .listPlugins()
+      .then((installed) => {
+        if (!current) return undefined;
+        const state = usePhoneDataStore.getState();
+        if (installed.some((plugin) => plugin.id === PHONE_DATA_ADDON_ID)) {
+          state.setSuspended(serverId, true);
+        } else {
+          state.forgetComputer(serverId);
         }
-      },
-    });
+        return undefined;
+      })
+      .catch((error) => console.warn("[PhoneData] Could not check the add-on", error));
     return () => {
-      unsubscribe();
-      void registration
-        .release()
-        .catch((error) => console.warn("[PhoneData] Could not stop sharing", error));
+      current = false;
     };
-  }, [client, connected, label, offered, serverId, supported]);
+  }, [client, connected, loaded, running, serverId, shares]);
 
   return null;
 }
 
-/** Shortcuts answers, tapped place reminders, and place monitoring kept in step with choices. */
+/** Shortcuts answers, tapped place reminders, and what the system watches kept in step. */
 function usePhoneDataEvents(): void {
   useEffect(() => {
     const links = Linking.addEventListener("url", ({ url }) => {
@@ -142,16 +74,18 @@ function usePhoneDataEvents(): void {
       void Linking.openURL(`${appScheme()}://new?text=${encodeURIComponent(rule.message)}`);
     });
     const sync = () => {
-      void syncPlaceMonitoring().catch((error) =>
-        console.warn("[PhoneData] Could not watch places", error),
+      void Promise.all([syncPlaceMonitoring(), syncAskScreenMarker()]).catch((error) =>
+        console.warn("[PhoneData] Could not apply the choices", error),
       );
     };
-    sync();
+    if (usePhoneDataStore.persist.hasHydrated()) sync();
+    const hydration = usePhoneDataStore.persist.onFinishHydration(sync);
     const changes = usePhoneDataStore.subscribe((state, previous) => {
       if (
         state.places !== previous.places ||
         state.rules !== previous.rules ||
-        state.sharing !== previous.sharing
+        state.sharing !== previous.sharing ||
+        state.suspended !== previous.suspended
       ) {
         sync();
       }
@@ -159,18 +93,33 @@ function usePhoneDataEvents(): void {
     return () => {
       links.remove();
       taps.remove();
+      hydration();
       changes();
     };
   }, []);
 }
 
+/** A computer removed from this phone takes what was shared with it along. */
+function useForgetRemovedComputers(serverIds: string): void {
+  useEffect(() => {
+    const known = new Set(JSON.parse(serverIds) as string[]);
+    // An empty list may only mean the saved computers are not loaded yet.
+    if (known.size === 0) return;
+    const { sharing, rules, forgetComputer } = usePhoneDataStore.getState();
+    for (const serverId of new Set([...Object.keys(sharing), ...rules.map((r) => r.serverId)])) {
+      if (!known.has(serverId)) forgetComputer(serverId);
+    }
+  }, [serverIds]);
+}
+
 function PhoneDataRuntime() {
   usePhoneDataEvents();
   const hosts = useHosts();
+  useForgetRemovedComputers(JSON.stringify(hosts.map((host) => host.serverId)));
   return (
     <>
       {hosts.map((host) => (
-        <ComputerRegistration key={host.serverId} serverId={host.serverId} label={host.label} />
+        <ComputerWatch key={host.serverId} serverId={host.serverId} />
       ))}
       <PhoneDataConfirmSheet />
     </>

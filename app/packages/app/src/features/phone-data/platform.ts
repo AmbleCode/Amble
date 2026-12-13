@@ -1,4 +1,4 @@
-import type { PhoneDataKind } from "@getpaseo/protocol/phone-data";
+import type { PhoneDataKind } from "./operations";
 import type { LocationFix, SavedPlace } from "./places";
 import type { HealthCategory } from "./settings";
 import { PhoneDataError, type PhoneDataSources } from "./sources";

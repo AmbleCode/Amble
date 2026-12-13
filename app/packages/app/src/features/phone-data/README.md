@@ -1,33 +1,21 @@
 # Phone data
 
-Agents can ask this phone for the person's own data: calendar, reminders, picked contacts,
-photos, location and place rules, alarms, listed Shortcuts and Apple Health. Every kind is off
-until the person turns it on, per computer, in Settings > that computer.
+The phone side of the optional **Amble Phone Data** add-on (`extensions/amble-phone-data`).
+The public description of what it does is [docs/phone-data.md](../../../../../docs/phone-data.md).
 
-## How a request travels
-
-The phone tells each connected computer what it shares (`phone.data.register.request`). An
-agent calls `phone_data` or `phone_change`; the host sends one request to the phone and returns
-the answer. The host keeps no copy. The answer is a tool result, so it stays in that chat's
-history and goes to the agent's AI provider.
-
-A phone is reachable only for the person whose message the agent is working on, or for the
-host owner's own phone. A guest of a shared chat reaches no phone.
-
-Changes show a card on the phone. An unanswered card is a no. The person may let new events,
-reminders, alarms and timers, or listed Shortcuts, go through without asking. Sending a photo
-and changing a contact always ask.
-
-Amble has to be open and connected. Scheduled or unattended agents cannot reach a closed app.
-
-## Parts
+Without the add-on installed on a computer there is no settings screen, no card and no agent
+tool. The add-on gets `client.deviceData` (`bridge.ts`), which only its id receives, and carries
+requests between its server and this folder. This folder keeps what the person chose, draws the
+controls and cards, reads the phone and enforces the choices.
 
 | File                                         | Holds                                                            |
 | -------------------------------------------- | ---------------------------------------------------------------- |
+| `bridge.ts`, `device-data.tsx`               | what the add-on is given                                         |
+| `operations.ts`, `executor.ts`               | checks each request against the choices and asks before a change |
 | `settings.ts`, `store.ts`                    | what is shared, and the phone's own lists; never the data        |
-| `executor.ts`                                | checks each request against the choices and asks before a change |
+| `settings-section.tsx`, `confirm-sheet.tsx`  | the controls and the card                                        |
 | `platform.native.ts`, `health-source.ios.ts` | the system frameworks                                            |
-| `host.tsx`, `confirm-sheet.tsx`              | the connection and the card                                      |
+| `host.tsx`                                   | stops sharing when the add-on is disabled or removed             |
 | `place-monitor.native.ts`                    | place rules; a reminder opens an unsent chat                     |
 | `ask-screen.ts`, `ios-phone-data/`           | "Ask about my screen"                                            |
 

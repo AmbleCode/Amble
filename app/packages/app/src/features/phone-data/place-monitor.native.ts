@@ -56,8 +56,7 @@ export async function allowPlaceMonitoring(): Promise<boolean> {
 /** Monitors exactly the places that have a rule for a computer still sharing place rules. */
 export async function syncPlaceMonitoring(): Promise<void> {
   if (!phoneDataSupport().placeRules) return;
-  const { places, rules } = await hydrated();
-  const location = locationKit();
+  const { places, rules, watching, setWatching } = await hydrated();
   const active = rules.filter((rule) => sharingFor(rule.serverId).placeRules);
   const regions = places.flatMap((place) => {
     const here = active.filter((rule) => rule.placeId === place.id);
@@ -73,12 +72,17 @@ export async function syncPlaceMonitoring(): Promise<void> {
       },
     ];
   });
+  // Location is not touched at all until there is a rule to watch.
+  if (regions.length === 0 && !watching) return;
+  const location = locationKit();
   if (regions.length > 0) {
     if (!(await location.getBackgroundPermissionsAsync()).granted) {
       throw new Error("Location is not allowed in the background.");
     }
     await location.startGeofencingAsync(TASK, regions);
-  } else if (await location.hasStartedGeofencingAsync(TASK)) {
-    await location.stopGeofencingAsync(TASK);
+    setWatching(true);
+  } else {
+    if (await location.hasStartedGeofencingAsync(TASK)) await location.stopGeofencingAsync(TASK);
+    setWatching(false);
   }
 }

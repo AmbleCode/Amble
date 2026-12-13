@@ -102,6 +102,7 @@ import type {
 } from "../plugins/agent-tools.js";
 import { LaunchWrapUnsupportedError, ProviderOptionsValidationError } from "./provider-options.js";
 import type { AgentToolResult } from "@getpaseo/plugin/server";
+import { AgentRequesters } from "./agent-requester.js";
 import type { RuntimeCleanupCandidate } from "./idle-runtime-cleanup/index.js";
 import { AgentNotFoundError, ensureAgentLoaded } from "./agent-loading.js";
 import { AgentTurnBusyError, AgentTurnChangedError } from "./agent-prompt.js";
@@ -1599,6 +1600,8 @@ export class AgentManager {
   private readonly foregroundMutationTails = new Map<string, Promise<void>>();
   private readonly replacementMutationTails = new Map<string, Promise<void>>();
   private readonly runs = new AgentRunState();
+  /** Whose message each turn works on, for plugin tools that act for the owner only. */
+  readonly requesters = new AgentRequesters();
   private readonly systemNotifications = new SystemNotificationQueue((agentId, changed) =>
     this.subscribe(
       (event) => {
@@ -2401,6 +2404,7 @@ export class AgentManager {
       tool.name,
       input,
       signal,
+      this.requesters.of(agentId),
     );
   }
 
@@ -7600,6 +7604,12 @@ export class AgentManager {
     promptStart?: ForegroundPromptStart,
   ): AsyncGenerator<AgentStreamEvent> {
     this.cloudRuntimeAdmissionGuard?.();
+    const running = this.agents.get(agentId);
+    this.requesters.run(
+      agentId,
+      options?.clientMessageId,
+      running ? getParentAgentIdFromLabels(running.labels) : undefined,
+    );
     if (this.ambleRouting && !options?.nativeReview && this.accountSwitch.isRouted(agentId)) {
       return async function* (this: AgentManager) {
         await this.accountSwitch.prepareRoutingRequest(agentId, options);
@@ -7982,6 +7992,7 @@ export class AgentManager {
       this.accountSwitch.retireAccountContinuation(agentId);
       return { status: "unavailable" };
     }
+    this.requesters.steer(agentId, options?.clientMessageId);
     // Steering updates the running turn in place. Its account continuation survives, rebased
     // on each accepted steer, so a later limit or auth failure still fails over with the
     // current intent; a switch in flight, a denial or an ambiguous delivery retires it.

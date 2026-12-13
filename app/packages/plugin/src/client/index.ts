@@ -53,6 +53,12 @@ export type {
   SettingsState,
 } from "./contracts.js";
 export type {
+  PluginDeviceData,
+  PluginDeviceDataOffer,
+  PluginDeviceDataRequest,
+  PluginDeviceDataResult,
+} from "./device-data.js";
+export type {
   PluginNotificationOpenEvent,
   PluginNotificationOpenContext,
   PluginNotificationOpenHandler,

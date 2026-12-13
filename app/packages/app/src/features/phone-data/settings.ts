@@ -1,4 +1,5 @@
-import type { PhoneDataKind, PhoneDataOffer } from "@getpaseo/protocol/phone-data";
+import type { PluginDeviceDataOffer } from "@getpaseo/plugin/client";
+import type { PhoneDataKind } from "./operations";
 
 /** How much of one kind the person shares: nothing, reading, or reading and asking for changes. */
 export type ShareLevel = "off" | "read" | "change";
@@ -17,6 +18,7 @@ export interface PhoneDataSharing {
   alarms: boolean;
   focus: boolean;
   shortcuts: boolean;
+  askAboutScreen?: boolean;
   health: HealthCategory[];
   /** New events, reminders, alarms and timers go in without asking. */
   addWithoutAsking: boolean;
@@ -78,7 +80,10 @@ export function shareLevel(sharing: PhoneDataSharing, kind: PhoneDataKind): Shar
 }
 
 /** What the phone tells a computer it shares: only what is on and this phone can do. */
-export function offersFor(sharing: PhoneDataSharing, support: PhoneDataSupport): PhoneDataOffer[] {
+export function offersFor(
+  sharing: PhoneDataSharing,
+  support: PhoneDataSupport,
+): PluginDeviceDataOffer[] {
   return (Object.keys(support) as PhoneDataKind[]).flatMap((kind) => {
     const level = shareLevel(sharing, kind);
     return support[kind] && level !== "off" ? [{ kind, write: level === "change" }] : [];

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { PluginRpcContract } from "@getpaseo/plugin";
 import type {
   AgentToolDefinition,
+  AgentToolRequester,
   AgentToolResult,
   PluginHookContext,
   PluginSessionOpenRequest,
@@ -76,6 +77,7 @@ export interface PluginSessionsRuntime {
     name: string,
     input: unknown,
     signal?: AbortSignal,
+    requestedBy?: AgentToolRequester,
   ): Promise<AgentToolResult>;
 }
 
@@ -127,6 +129,7 @@ export class PluginAgentTools {
     name: string,
     input: unknown,
     paseo: PluginHookContext["paseo"],
+    requestedBy?: AgentToolRequester,
   ): Promise<AgentToolResult> {
     const controller = new AbortController();
     this.calls.set(requestId, { agentId: agent.id, controller });
@@ -140,6 +143,7 @@ export class PluginAgentTools {
         paseo,
         amble: paseo,
         signal: controller.signal,
+        ...(requestedBy ? { requestedBy } : {}),
       });
       controller.signal.throwIfAborted();
       return result;
