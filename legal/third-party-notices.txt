@@ -252,8 +252,9 @@ Revision: cc86cae
 Copyright (c) 2026 Eric
 The saved data of published HTML pages (the page script and its storage calls in
 app/packages/app/src/features/agent-session/artifacts/page/) is adapted from this
-project and changed. Each file names what it took and changed. The MIT notice is
-reproduced below.
+project and changed. The published item header in artifacts/viewer.tsx also adapts
+its page title and adjacent actions. Each file names what it took and changed.
+The MIT notice is reproduced below.
 
 MIT License
 

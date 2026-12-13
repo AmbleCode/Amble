@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Artifact, ArtifactsAction, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { useTranslation } from "react-i18next";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ArtifactActions, type ArtifactActionName } from "./actions";
 import { sendArtifactsAction, type ArtifactsPorts } from "./client";
 import { mergeVersions } from "./model";
@@ -26,6 +27,8 @@ interface OpenArtifact {
 /** One published item: its versions, content, archive, restore and delete. Owns no route. */
 export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: ArtifactDetailProps) {
   const { t } = useTranslation();
+  const { theme } = useUnistyles();
+  const [isReading, setIsReading] = useState(false);
   const [open, setOpen] = useState<OpenArtifact | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
   const [busy, setBusy] = useState<ArtifactActionName | null>(null);
@@ -47,12 +50,14 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       const attempt = ++reading.current;
       requested.current = versionId;
       setOpenError(null);
+      setIsReading(true);
       const result = await sendArtifactsAction(ports, {
         op: "get",
         artifactId,
         ...(versionId === undefined ? {} : { versionId }),
       });
       if (!mounted.current || attempt !== reading.current) return;
+      setIsReading(false);
       if (result?.kind !== "artifact") {
         setOpenError(
           result?.kind === "error" ? result.message : t("artifactsLibrary.publishedOpenFailed"),
@@ -128,10 +133,10 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
 
   const problem = openError ? (
     <View style={styles.status}>
-      <Text accessibilityRole="alert" style={styles.message}>
+      <Text accessibilityRole="alert" style={styles.error}>
         {openError}
       </Text>
-      <Button variant="outline" onPress={retry}>
+      <Button variant="outline" size="sm" onPress={retry}>
         {t("artifactsLibrary.retry")}
       </Button>
     </View>
@@ -140,6 +145,7 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
     return (
       problem ?? (
         <View style={styles.status}>
+          <LoadingSpinner color={theme.colors.foregroundMuted} />
           <Text accessibilityLiveRegion="polite" style={styles.message}>
             {t("artifactsLibrary.opening")}
           </Text>
@@ -147,34 +153,42 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       )
     );
   return (
-    <View style={styles.container}>
-      <ArtifactActions
-        artifact={open.artifact}
-        busy={busy}
-        confirmingDelete={confirmingDelete}
-        error={actionError}
-        onArchive={archive}
-        onRestore={restore}
-        onRequestDelete={requestDelete}
-        onConfirmDelete={confirmDelete}
-        onCancelDelete={cancelDelete}
-      />
-      {problem}
-      <ArtifactViewer
-        artifact={open.artifact}
-        versions={open.versions}
-        versionId={open.versionId}
-        onSelectVersion={selectVersion}
-        ports={ports}
-        onReload={reload}
-        reloadKey={reloads}
-      />
-    </View>
+    <ArtifactViewer
+      artifact={open.artifact}
+      versions={open.versions}
+      versionId={open.versionId}
+      onSelectVersion={selectVersion}
+      ports={ports}
+      onReload={reload}
+      reloadKey={reloads}
+      reading={isReading}
+      problem={problem}
+      actions={
+        <ArtifactActions
+          artifact={open.artifact}
+          busy={busy}
+          confirmingDelete={confirmingDelete}
+          error={actionError}
+          onArchive={archive}
+          onRestore={restore}
+          onRequestDelete={requestDelete}
+          onConfirmDelete={confirmDelete}
+          onCancelDelete={cancelDelete}
+        />
+      }
+    />
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  container: { flex: 1, minHeight: 0 },
-  status: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "flex-start" },
+  status: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    padding: theme.spacing[4],
+    gap: theme.spacing[2],
+    backgroundColor: theme.colors.surface1,
+  },
+  error: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
   message: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
 }));
