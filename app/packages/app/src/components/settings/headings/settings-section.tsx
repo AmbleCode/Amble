@@ -42,6 +42,14 @@ interface SettingsSectionProps {
 }
 
 /**
+ * A card that stands on a page with no heading of its own. Without it, whatever follows sits flush
+ * against the card.
+ */
+export function SettingsBlock({ children }: { children: ReactNode }) {
+  return <View style={settingsStyles.section}>{children}</View>;
+}
+
+/**
  * iOS-style grouped settings block: muted label + children stacked with a
  * consistent gap. The single primitive used for every section across settings;
  * don't reach for ad-hoc `<Text>` headers or bare card margins.

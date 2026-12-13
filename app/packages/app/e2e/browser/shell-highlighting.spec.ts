@@ -76,7 +76,11 @@ for (const [width, colorScheme] of [
       await expect(consoleText).toHaveText(consoleCode);
       await expect(keyword).toBeVisible();
       await expect(output).toBeVisible();
-      await expect(page.getByText("e2e-fast-stream", { exact: true })).toBeVisible();
+      // The model label repeats inside the selector's responsive variants; the labelled
+      // element is the one that proves this agent's controls survived the reload.
+      await expect(
+        page.getByTestId("combined-model-selector-model-label").filter({ visible: true }).first(),
+      ).toHaveText("e2e-fast-stream");
       await expect(page.getByText("Reconnecting to host", { exact: true })).toBeHidden();
       await expect(page.getByText("Updating messages", { exact: true })).toBeHidden();
       await page.screenshot({ path: testInfo.outputPath(`shell-${colorScheme}-${width}.png`) });

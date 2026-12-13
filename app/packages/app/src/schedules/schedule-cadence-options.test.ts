@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   CADENCE_PRESET_OPTIONS,
@@ -14,6 +15,15 @@ describe("schedule cadence form options", () => {
       "Weekdays 9:00",
       "Mondays 9:00",
     ]);
+  });
+
+  it("keeps a usage-reset cadence as it is", () => {
+    const reset = {
+      type: "atReset" as const,
+      connectionId: "p0",
+      anchorResetsAt: "2026-07-02T00:00:00.000Z",
+    };
+    expect(normalizeScheduleFormCadence(reset, "Europe/Madrid")).toEqual(reset);
   });
 
   it("maps interval cadences to cron cadences for the form", () => {

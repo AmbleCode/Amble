@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { inputSchema } from "../shared/input.js";
+import { inputSchema, sourceInputSchema } from "../shared/input.js";
 import { installedOpenCode, type OpenCodeInstall } from "./opencode.js";
-import { discover, discoverSession, fetchUsage } from "./usage.js";
+import { discover, discoverSession, fetchUsage, identify } from "./usage.js";
 
 // Stands in for the OpenCode CLI: it answers the two commands the source runs, the way the real
 // OpenCode 1.19.5 and 2.4.1 answer them, and logs every call.
@@ -109,6 +110,30 @@ test("discovery input holds no path and no API key", () => {
   expect(inputSchema.safeParse({ store: "credentials", apiKey: "unused" }).success).toBe(false);
   expect(inputSchema.safeParse({ store: "file", path: authFile }).success).toBe(false);
   expect(() => inputSchema.parse({})).toThrow();
+});
+
+test("a saved key is its own account and is read without the OpenCode CLI", async () => {
+  const absent = { ...install, command: join(fixtureDirectory, "no-such-opencode") };
+  const one = await identify(sourceInputSchema.parse({ apiKey: "saved-one" }));
+  const two = await identify(sourceInputSchema.parse({ apiKey: "saved-two" }));
+  expect(one?.key).not.toBe(two?.key);
+  expect(JSON.stringify(one?.key)).not.toContain("saved-one");
+  await expect(identify({ store: "file" })).resolves.toBeNull();
+
+  const sent: Array<string | null> = [];
+  const report = await fetchUsage(
+    { apiKey: "saved-one" },
+    async (url, init) => {
+      sent.push(bearer(init));
+      return String(url) === CONSOLE_STATUS_URL
+        ? new Response(null, { status: 401 })
+        : Response.json(upstreamResponse);
+    },
+    absent,
+  );
+  expect(report).toMatchObject({ status: "available", planLabel: "Go" });
+  // Only the saved key is sent, never the CLI's "file-key".
+  expect(sent).toEqual(["Bearer saved-one", "Bearer saved-one"]);
 });
 
 const CONSOLE_STATUS_URL = "https://opencode.ai/console/api/go/status";

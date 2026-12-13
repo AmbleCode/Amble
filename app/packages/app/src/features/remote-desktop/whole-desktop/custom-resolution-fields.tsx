@@ -9,7 +9,11 @@ import type {
   StreamDesktopScreen,
   StreamDesktopAvailability,
 } from "@getpaseo/protocol/whole-desktop";
-import { openCustomResolutionModel, type CustomResolutionModel } from "./custom-resolution-model";
+import {
+  aspectRatioLabel,
+  openCustomResolutionModel,
+  type CustomResolutionModel,
+} from "./custom-resolution-model";
 import { styles } from "./styles";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { devicePixelResolution } from "./device-resolution";
@@ -35,9 +39,12 @@ export function useCustomResolutionModel(
 export function CustomResolutionFields({
   model,
   disabled = false,
+  resettable = false,
 }: {
   model: CustomResolutionModel;
   disabled?: boolean;
+  /** Offer a way back to the size the form opened with, and name the shape being typed. */
+  resettable?: boolean;
 }) {
   const state = useSyncExternalStore(model.subscribe, model.getState);
   const widthRef = useRef<EditingTextInputHandle>(null);
@@ -60,6 +67,8 @@ export function CustomResolutionFields({
     if (measured) model.setDimensions(measured.width, measured.height);
   }, [model]);
   const refresh = useCallback((value: string) => model.setRefresh(value), [model]);
+  const reset = useCallback(() => model.reset(), [model]);
+  const shape = state.mode ? aspectRatioLabel(state.mode.width, state.mode.height) : null;
   return (
     <>
       <View style={styles.customFields}>
@@ -106,9 +115,21 @@ export function CustomResolutionFields({
           </Field>
         </View>
       </View>
-      <Button size={size} variant="outline" disabled={disabled} onPress={matchDevice}>
-        Use this device size
-      </Button>
+      <View style={styles.customActions}>
+        <Button size={size} variant="outline" disabled={disabled} onPress={matchDevice}>
+          Use this device size
+        </Button>
+        {resettable ? (
+          <Button size={size} variant="ghost" disabled={disabled} onPress={reset}>
+            Reset
+          </Button>
+        ) : null}
+        {resettable && shape && state.mode ? (
+          <Text style={styles.note} testID="custom-resolution-shape">
+            {shape} · {state.mode.width} × {state.mode.height}
+          </Text>
+        ) : null}
+      </View>
       {!state.refreshEditable && (
         <Text style={styles.note}>
           This computer supports 60 Hz only. Update Amble on the computer for custom refresh rates.

@@ -6,6 +6,11 @@ import type { Locator, Page } from "@playwright/test";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 test.use({ actionTimeout: 10_000 });
@@ -29,19 +34,18 @@ async function openRepository(page: Page) {
   await page.keyboard.press("Control+Shift+H");
   await expect(panel(page)).toBeVisible({ timeout: 60_000 });
 }
-async function section(page: Page, name: "history" | "gitTools") {
-  const destination = page
-    .getByTestId(`repository-section-${name}`)
-    .filter({ visible: true })
-    .last();
-  const picker = panel(page).getByTestId("repository-section-trigger").filter({ visible: true });
-  await destination.or(picker).first().click();
-  await destination.click();
-}
 async function fileMenu(scope: Locator, pathname: string, action: string) {
   await scope.getByRole("button", { name: `More \u00b7 ${pathname}`, exact: true }).click();
   await scope.page().getByText(action, { exact: true }).filter({ visible: true }).click();
 }
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("Native read workflows preserve repository bytes and selected historical work", async ({
   page,
 }) => {
@@ -155,12 +159,13 @@ test("Native read workflows preserve repository bytes and selected historical wo
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
-    await section(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
     await expect(tools).toBeVisible({ timeout: 60_000 });
     await tools.getByTestId("git-tools-summary").fill("Retain manual draft through native reads");
-    await section(page, "history");
+    await selectRepositorySection(page, "history");
     await expect(history(page).getByTestId(`commit-row-${merge!.oid}`)).toBeVisible({
       timeout: 60_000,
     });
@@ -207,7 +212,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await expect(panel(page).getByTestId("git-blame")).toBeVisible();
     await panel(page).getByRole("button", { name: "Back to commit", exact: true }).click();
     await expect(history(page).getByTestId("git-diff-canvas-root")).toBeVisible();
-    await section(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     await fileMenu(tools, "history-renamed.txt", "History of this file");
     await expect(
       history(page).getByRole("switch", { name: "Follow renames", exact: true }),
@@ -228,10 +233,11 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await expect(
       history(page).getByText("Compared with an empty tree", { exact: true }),
     ).toBeVisible();
-    await section(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Retain manual draft through native reads",
     );
+    await selectRepositorySection(page, "gitTools");
     await tools.getByTestId("git-tools-view-tab-branches").click();
     await tools.getByTestId("git-tools-branch-actions-feature/read").click();
     await page
@@ -252,7 +258,7 @@ test("Native read workflows preserve repository bytes and selected historical wo
     await tools.getByTestId("git-compare-file-compare.txt").click();
     await expect(tools.getByTestId("git-diff-canvas-root")).toBeVisible();
     await tools.getByRole("button", { name: "\u2039 Branches", exact: true }).click();
-    await tools.getByTestId("git-tools-view-tab-changes").click();
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Retain manual draft through native reads",
     );

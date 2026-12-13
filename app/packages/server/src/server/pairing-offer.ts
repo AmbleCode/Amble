@@ -20,7 +20,7 @@ export async function generateLocalPairingOffer(args: {
   relayPublicEndpoint?: string;
   relayUseTls?: boolean;
   relayPublicUseTls?: boolean;
-  /** Stamp the offer so new clients require protected endpoint security from their first handshake. */
+  /** Stamp the offer so new clients require protected endpoint security from their first handshake. Defaults to true. */
   relayRequireProtectedSecurity?: boolean;
   /** Reviewed owner invitation to embed, so the link enrolls a Full Access device. */
   enrollment?: ConnectionOffer["enrollment"];
@@ -48,7 +48,7 @@ export async function generateLocalPairingOffer(args: {
     serverId,
     daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
     relay: { endpoint: relayPublicEndpoint, useTls: relayPublicUseTls },
-    ...(args.relayRequireProtectedSecurity === true
+    ...(args.relayRequireProtectedSecurity !== false
       ? { minimumSecurityMode: "protected" as const }
       : {}),
     ...(args.enrollment ? { enrollment: args.enrollment } : {}),

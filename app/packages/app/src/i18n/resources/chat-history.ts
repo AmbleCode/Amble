@@ -3,7 +3,7 @@ import type { SupportedLocale } from "../locales";
 // Strings for the read-only chat history tab and its attachment pill. Owned by
 // features/conversations/chat-history-source; the core catalogs carry none of them.
 const en = {
-  open: "Open chat history",
+  open: "Open chat history attachment",
   title: "Chat history",
   snapshot:
     "The original conversation is no longer available. Showing the copy saved with this message.",

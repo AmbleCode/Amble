@@ -31,6 +31,7 @@ const EventTimeSchema = z.object({
 });
 
 const EventSchema = z.object({
+  id: z.string().optional(),
   summary: z.string().optional(),
   location: z.string().optional(),
   start: EventTimeSchema.optional(),
@@ -55,6 +56,7 @@ function renderEvent(event: CalendarEvent): string {
     `Summary: ${event.summary ?? "(untitled)"}`,
   ];
   if (event.location) lines.push(`Location: ${event.location}`);
+  if (event.id) lines.push(`ID: ${event.id}`);
   return lines.join("\n");
 }
 

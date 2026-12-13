@@ -107,18 +107,18 @@ requires a 360 ms hold over another project or group before the drop commits; th
 highlight becomes solid when ready. The folder's member reorder and placement targets
 do not add that delay. Tiles keep their tap-to-launch behavior; a trailing release after a drag
 cannot launch. The web sidebar shares one drag surface across top-level projects and group
-members. Its drop hint names the result: **Move above** or **Move below** for top-level
-placement; **Hold to create group**, then **Release to create group**, with both project
-names for a new group; and **Hold to add to group**, then **Release to add to group**, with
-the existing group name when targeting its header or a member. The 360 ms grouping hold
-is unchanged. A member-edge drop says **Place in group** and names the group and position;
-moving a grouped project to a top-level edge says **Move out of group** and names the
-position. These edge drops do not add a hold. Centers that the drop model rejects, including
-the same group and whole-group sources, do not offer grouping feedback.
-`sidebar/project-group-drag-feedback.ts` derives this description from row identity and
-membership, while `project-group-drop-hint.tsx` renders the shared themed backing, icon,
-action and detail on web and native. The web target sits above the dimmed dragged row.
-The text and icon distinguish the action without relying on highlight color.
+members. The row being dragged stays where it is, dimmed, while a small preview of its name
+follows the pointer; nothing moves until release. A single accent line marks an insertion:
+indented under a group's members when the project lands inside that group, flush with the list
+when it lands between top-level entries. A highlight marks a drop into something: the whole
+group (header and members, or just the header when collapsed) when joining one, or the other
+project when creating one. The highlight is faint while the 360 ms grouping hold runs and solid
+once release will group. Rows that cannot group with the dragged item (any row for a dragged
+group, a sibling for a group member) split into above and below. Invalid targets show nothing,
+and releasing there or pressing Escape changes nothing.
+`sidebar/project-group-drag-feedback.ts` derives the line or highlight from row identity and
+membership, and `project-group-drop-indicator.tsx` draws it on web and native, with the same
+outcome in words for screen readers.
 Existing group headers can also move as a block. The sidebar has
 focusable Move controls: Space picks up or drops, arrows position, and Escape cancels. Group
 menus and folder targets remain available without a drag gesture. Settled rows animate on web
@@ -129,7 +129,7 @@ grouping, and edge drops reorder or move members out. It scrolls near the viewpo
 animates settled rows unless reduced motion is requested, and keeps the group/project menus
 as a touch and accessibility alternative. Native gesture interaction and compact-sheet
 behavior still need physical-device acceptance. The
-[sidebar drop-feedback record](../../../../../../docs/implementation/sidebar-group-drop-feedback-20261022.md)
+earlier [sidebar drop-feedback record](../../../../../../docs/implementation/sidebar-group-drop-feedback-20261022.md)
 contains the retention map and current validation status (2026-10-22). Earlier gesture and
 layout results below do not qualify the new feedback; affected checks and real themed
 desktop/compact inspection remain pending for those inputs.

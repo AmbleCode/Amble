@@ -74,6 +74,17 @@ test("uses the exact Watch destination and selects the Watch artifact among comp
   );
   await preview.stop();
 });
+test("accepts an Xcode scheme name with parentheses and refuses shell-like punctuation", async () => {
+  const log: string[] = [];
+  const fake = fakes(log);
+  const adapter = createIosPreviewAdapter(fake.owner, fake.simulator, fake.paths, {
+    platform: "darwin",
+  });
+  const preview = await adapter.start(request({ scheme: "CaseStudies (SwiftUI)" }));
+  await preview.stop();
+  await expect(adapter.start(request({ scheme: "App; rm -rf /" }))).rejects.toThrow();
+  await expect(adapter.start(request({ scheme: "App$(id)" }))).rejects.toThrow();
+});
 test("refuses a watch-only app without WKWatchOnly before acquiring a simulator", async () => {
   const log: string[] = [];
   const fake = fakes(log);

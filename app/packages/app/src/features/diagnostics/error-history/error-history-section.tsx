@@ -1,6 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import {

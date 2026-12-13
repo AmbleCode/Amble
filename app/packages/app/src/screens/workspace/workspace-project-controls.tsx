@@ -1,7 +1,10 @@
 import { type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Monitor } from "lucide-react-native";
+import { Text } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { WorkspaceScriptsButton } from "./workspace-scripts-button";
 
 type Props = ComponentProps<typeof WorkspaceScriptsButton> & {
@@ -20,15 +23,26 @@ export function WorkspaceProjectControls({ mobile, scopeKey, ...scripts }: Props
   if (hasScripts) return <WorkspaceScriptsButton key={scopeKey} {...scripts} primaryAction />;
   if (!scripts.onOpenRemoteDesktop) return null;
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      leftIcon={Monitor}
-      onPress={scripts.onOpenRemoteDesktop}
-      accessibilityLabel={t("workspaceChrome.chrome.remoteDesktop")}
-      testID="workspace-remote-desktop-button"
-    >
-      {scripts.hideLabels ? null : t("workspaceChrome.chrome.remoteDesktop")}
-    </Button>
+    <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
+      <TooltipTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          leftIcon={Monitor}
+          onPress={scripts.onOpenRemoteDesktop}
+          accessibilityLabel={t("workspaceChrome.chrome.remoteDesktop")}
+          testID="workspace-remote-desktop-button"
+        >
+          {scripts.hideLabels ? null : t("workspaceChrome.chrome.remoteDesktop")}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent side="bottom" testID="workspace-remote-desktop-button-tooltip">
+        <Text style={styles.tooltipText}>{t("workspaceChrome.chrome.remoteDesktop")}</Text>
+      </TooltipContent>
+    </Tooltip>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
+}));

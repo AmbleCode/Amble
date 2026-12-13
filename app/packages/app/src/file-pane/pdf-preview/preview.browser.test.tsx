@@ -1,7 +1,7 @@
 import { act, createElement, useMemo, useState, type ElementType, type ReactNode } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent, commands } from "vitest/browser";
 import { toByteArray } from "base64-js";
 import { i18n } from "@/i18n/i18next";
@@ -89,11 +89,13 @@ vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) =
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
-  useHostRuntimeIsConnected: () => false,
+  useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
   // The opaque-frame activity bridge imports the idle feature's host owner.
   // This reader fixture has no admitted transport; reads retain their session mock.
   useHostRuntimeSnapshot: () => null,
-  useHostRuntimeClient: () => null,
+  // The file handle reads through the host-runtime client; the fixture is that client.
+  useHostRuntimeClient: () => fixture,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
@@ -190,6 +192,18 @@ async function openPdf(data = samplePdf) {
   fixture.readFile.mockResolvedValue(readResult(data));
   return render(pane());
 }
+beforeEach(() => {
+  fixture.subscribeFile.mockImplementation(async (input: { cwd: string; path: string }) => ({
+    initial: {
+      status: "ready",
+      cwd: input.cwd,
+      path: input.path,
+      size: 0,
+      modifiedAt: "2026-10-18T10:00:00Z",
+    },
+    unsubscribe: async () => undefined,
+  }));
+});
 afterEach(() => {
   cleanup();
   fixture.readFile.mockReset();
@@ -378,7 +392,8 @@ test("opens a password protected PDF, rejects a wrong password, and fits compact
   await expect
     .poll(() => commands.pdfFrameState())
     .toMatchObject({ message: "Incorrect password. Try again." });
-  await frame().getByLabelText("PDF password").fill("amble-test");
+  // `protectedPdf` in fixtures.ts is encrypted with this password.
+  await frame().getByLabelText("PDF password").fill("lyre-test");
   await frame().getByRole("button", { name: "Open PDF" }).click();
   await expect
     .poll(() => commands.pdfFrameState())

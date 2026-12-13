@@ -10,7 +10,33 @@ import { normalizeLyreWireProviderId } from "./lyre-wire-names.js";
 export const LYRE_ROUTING_PROVIDER_ID = "amble-routing";
 /** Host-persisted chat label. Exactly "true" enables routing for that chat. */
 export const LYRE_ROUTING_ENABLED_LABEL = "lyre.routing.enabled";
+/**
+ * An ordered subset of the host Routing list a Bot fails over through. The value is a JSON array
+ * of host entry ids; it can only narrow the host list, never add a connection.
+ */
+export const LYRE_ROUTING_BACKUPS_LABEL = "lyre.routing.backups";
 export const LYRE_ROUTING_MAX_ENTRIES = 50;
+
+/** Entry ids from a Bot's `lyre.routing.backups` label. Invalid or duplicate ids are dropped. */
+export function parseRoutingBackupIds(value: string | undefined): string[] {
+  if (!value?.trim()) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const ids: string[] = [];
+  for (const item of parsed) {
+    if (typeof item !== "string") continue;
+    const id = item.trim();
+    if (!id || id.length > 200 || ids.includes(id)) continue;
+    ids.push(id);
+    if (ids.length >= LYRE_ROUTING_MAX_ENTRIES) break;
+  }
+  return ids;
+}
 
 /** How a routed chat chooses its starting entry from the saved ordered list. */
 export const LYRE_ROUTING_STRATEGIES = [
@@ -139,6 +165,23 @@ export const AmbleRoutingUsageEntrySchema = z.object({
 });
 
 /**
+ * One saved connection's own usage reading, independent of the routing list, so a model picker or
+ * switch target can show "used" and "back at" for any connection the host has observed.
+ */
+export const AmbleRoutingConnectionUsageSchema = z.object({
+  providerId: Id,
+  /** Present when the reading belongs to one model rather than the whole connection. */
+  modelId: Id.optional(),
+  /** 0-100, rounded; absent when the provider did not report both remaining and limit. */
+  usedPct: z.number().min(0).max(100).nullable(),
+  /** ISO time a reported limit clears; null when the connection is usable now. */
+  backAt: z.string().max(64).nullable(),
+  /** ISO time the connection is forecast to run out at its current pace; absent on older hosts. */
+  runsOutAt: z.string().max(64).nullable().optional(),
+  observedAt: z.string().max(64).optional(),
+});
+
+/**
  * Liveness snapshot of Amble Routing on the host. Additive: older hosts omit `health` from the
  * usage response and clients show "unavailable". Times are ISO strings from the host clock;
  * no entry label, key or provider output appears here.
@@ -207,6 +250,8 @@ export const AmbleRoutingUsageGetResponseSchema = z.object({
     activeEntryId: Id.optional(),
     /** COMPAT(amble-routing-health): absent on hosts older than this field. */
     health: AmbleRoutingHealthSchema.optional(),
+    /** Per-connection readings outside the list; absent on hosts older than this field. */
+    connections: z.array(AmbleRoutingConnectionUsageSchema).max(500).optional(),
     error: AmbleRoutingErrorSchema.nullable(),
   }),
 });
@@ -236,6 +281,7 @@ export type AmbleRoutingEntry = z.infer<typeof AmbleRoutingEntrySchema>;
 export type AmbleRoutingList = z.infer<typeof AmbleRoutingListSchema>;
 export type AmbleRoutingListSnapshot = z.infer<typeof AmbleRoutingListSnapshotSchema>;
 export type AmbleRoutingUsageEntry = z.infer<typeof AmbleRoutingUsageEntrySchema>;
+export type AmbleRoutingConnectionUsage = z.infer<typeof AmbleRoutingConnectionUsageSchema>;
 export type AmbleRoutingHealth = z.infer<typeof AmbleRoutingHealthSchema>;
 export type AmbleRoutingWarning = z.infer<typeof AmbleRoutingWarningSchema>;
 export type AmbleRoutingError = z.infer<typeof AmbleRoutingErrorSchema>;

@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "n
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { RoutingUsageStore } from "./usage-store.js";
+import { RoutingUsageStore, modelScopeKey } from "./usage-store.js";
 
 let home: string;
 let clock = 1_000_000;
@@ -53,6 +53,26 @@ test("returned remaining quota is recorded without cooling down", () => {
     { connectionId: "key-1", remaining: 42, limit: 100, observedAt: clock },
   ]);
   expect(store.coolingDownUntil("key-1")).toBeNull();
+});
+
+test("a model-scoped record keeps the connection and model ids", () => {
+  const store = open();
+  const scope = modelScopeKey("key-1", "gpt-5");
+  store.recordFailure(scope, {
+    reason: "usage",
+    resetsAt: clock + 1_000,
+    scope: { providerId: "key-1", modelId: "gpt-5" },
+  });
+  expect(store.snapshot()).toEqual([
+    {
+      connectionId: scope,
+      providerId: "key-1",
+      modelId: "gpt-5",
+      reason: "usage",
+      resetsAt: clock + 1_000,
+      observedAt: clock,
+    },
+  ]);
 });
 
 test("a corrupt usage file starts empty instead of blocking routing", () => {
@@ -110,4 +130,23 @@ test("a damaged file is copied aside; a newer file is never written over", () =>
   store.recordFailure("key-2", { reason: "rate", resetsAt: clock + 1000 });
   expect(store.coolingDownUntil("key-2")).toBe(clock + 1000);
   expect(readFileSync(usageFile(), "utf8")).toBe(newer);
+});
+
+test("a monthly limit keeps its reported reset while the cooldown stays at eight days", () => {
+  const day = 86_400_000;
+  const store = open();
+  store.recordFailure("go", {
+    reason: "usage",
+    resetsAt: clock + 25 * day,
+    reportedResetAt: clock + 25 * day,
+    monthly: true,
+  });
+  store.recordFailure("other", {
+    reason: "usage",
+    resetsAt: clock + 25 * day,
+    reportedResetAt: clock + 25 * day,
+  });
+  expect(store.coolingDownUntil("go")).toBe(clock + 8 * day);
+  expect(store.reportedLimit("go")?.resetsAt).toBe(clock + 25 * day);
+  expect(store.reportedLimit("other")?.resetsAt).toBe(clock + 8 * day);
 });

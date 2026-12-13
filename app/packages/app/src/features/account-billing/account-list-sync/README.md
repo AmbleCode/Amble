@@ -276,3 +276,11 @@ Data API request returns 401. See the
 [implementation receipt](../../../../../../docs/implementation/account-list-sync-20260930.md)
 for the exact migration hash and local evidence paths. Real-device and live
 authenticated cross-account/cross-device acceptance remain deferred.
+
+## What fills the account's budget
+
+The service merges each exchange into one record and never removes an entry. The app therefore
+sends a chat only while it is pinned, and once more when it is unpinned (`accountEntries` in
+`engine.ts`). Before 2026-12-10 every chat ever opened or closed was sent and kept, which filled the
+256 KB / 2,048-entry budget after roughly 900 chats. A record that is already full still cannot take
+new entries until the service drops unpinned chat entries itself.

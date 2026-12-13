@@ -190,7 +190,7 @@ test("Claude provider retains pending permissions, interruption, steers, compact
   const internals = asInternals<{
     pendingPermissions: Map<string, unknown>;
     pendingInterruptAbort: boolean;
-    unstartedMessageUuids: Set<string>;
+    unstartedMessages: Map<string, "prompt" | "steer">;
     compacting: boolean;
   }>(session);
   internals.pendingPermissions.set("request", {});
@@ -199,9 +199,9 @@ test("Claude provider retains pending permissions, interruption, steers, compact
   internals.pendingInterruptAbort = true;
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
   internals.pendingInterruptAbort = false;
-  internals.unstartedMessageUuids.add("steer");
+  internals.unstartedMessages.set("steer", "steer");
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
-  internals.unstartedMessageUuids.clear();
+  internals.unstartedMessages.clear();
   internals.compacting = true;
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("busy");
   internals.compacting = false;

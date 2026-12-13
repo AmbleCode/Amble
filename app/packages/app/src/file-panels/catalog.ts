@@ -50,6 +50,12 @@ const renderingPanels = [
     builtin: true,
     files: { extensions: ["epub"] },
   },
+  {
+    // The archive reader lists members and previews one; it reads the bytes itself.
+    id: "builtin:archive",
+    builtin: true,
+    files: { extensions: ["zip", "7z", "tar", "gz", "tgz", "rar"] },
+  },
 ] as const satisfies readonly FilePanelCandidate[];
 
 /**

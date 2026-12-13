@@ -24,9 +24,9 @@ MACOS_DIR="${RESOURCES_DIR}/../MacOS"
 # electron-builder names helpers from productName (Amble), while executableName keeps the
 # independent "Lyre Foundation" main executable and bundle filename. Builds before the rename
 # named them "Lyre Helper" and "Lyre Studio Helper"; accept all three, newest first.
-MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper"
-MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Helper.app/Contents/MacOS/Lyre Helper"
-MACOS_OLDEST_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Studio Helper"
+MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)"
+MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Helper (Plugin).app/Contents/MacOS/Lyre Helper (Plugin)"
+MACOS_OLDEST_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Studio Helper (Plugin).app/Contents/MacOS/Lyre Studio Helper (Plugin)"
 if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ] && [ -x "${MACOS_LEGACY_HELPER_EXECUTABLE}" ]; then
   MACOS_HELPER_EXECUTABLE="${MACOS_LEGACY_HELPER_EXECUTABLE}"
 fi
@@ -34,12 +34,13 @@ if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ] && [ -x "${MACOS_OLDEST_HELPER_EXECUTAB
   MACOS_HELPER_EXECUTABLE="${MACOS_OLDEST_HELPER_EXECUTABLE}"
 fi
 
-# macOS CLI invocations must enter Electron through the agent Helper. Launching
-# the main APPL executable here makes later daemon supervision inherit app UI
-# lifecycle behavior.
+# macOS CLI invocations must enter Electron through the Plugin Helper: it runs
+# as an LSUIElement agent (avoiding main APPL Dock/UI lifecycle inheritance)
+# and is the only helper signed with disable-library-validation so daemon and
+# forked plugin workers can load third-party native .node addons.
 if [ -d "${MACOS_DIR}" ]; then
   if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ]; then
-    echo "Bundled Amble Helper executable not found at ${MACOS_HELPER_EXECUTABLE}" >&2
+    echo "Bundled Amble Helper (Plugin) executable not found at ${MACOS_HELPER_EXECUTABLE}" >&2
     exit 1
   fi
   APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"

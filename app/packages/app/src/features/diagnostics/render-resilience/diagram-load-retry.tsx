@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 

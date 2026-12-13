@@ -1,14 +1,16 @@
 # Extension icons
 
-The nine built product icons are local 128×128 PNGs derived from the existing
-Lucide icon system. `scripts/built-extension-delivery/icons.mjs` records each
-glyph and regenerates the catalog and identical package `assets/icon.png` copies
-using the installed Sharp dependency. `ICONS-LICENSE.txt` retains Lucide's full
-license, including inherited Feather attribution, and travels in each package.
-The inventory checks dimensions, package inclusion and byte equality. The prepared
-`vscodium-ide` activation plugin reuses `vscodium.png` byte-for-byte as
-`vscodium-ide.png`. Teams'
-published preview.3 retains its themed mark; VSCodium retains its official art.
+The Amble plugin icons are original SVG artwork. Their sources are kept privately in
+`scripts/built-extension-delivery/icons/`, rasterized to 128x128 PNGs by
+`scripts/built-extension-delivery/icons.mjs` with Sharp. The generator writes
+identical package `assets/icon.png` and catalogue copies using fixed PNG
+compression settings. Each package carries `assets/ICONS-LICENSE.txt`: original
+Amble artwork, Copyright 2026 Amble Contributors, Apache-2.0. The catalog checker
+verifies dimensions, package inclusion and byte equality. VSCodium keeps its official
+artwork and is excluded from generated icon output.
+
+`amble-context.png` is the same tile style for Amble Context, which is not a built delivery
+product, so the catalog checker does not cover it.
 
 ## VSCodium
 

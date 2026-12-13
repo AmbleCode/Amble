@@ -95,6 +95,7 @@ async function fixture(options: { owner?: { kind: "daemon" } } = {}) {
   const service = createWorkspaceShareService({
     store: createShareStore(join(directory, "record")),
     host: createWorkspaceShareHost({
+      paid: () => true,
       agentManager: manager,
       agentStorage: storage,
       workspaces: { get: async () => workspace as never },

@@ -23,7 +23,6 @@ import {
 } from "@/composer/attachments/submit";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
 import { MenuHeader } from "@/components/headers/menu-header";
-import { ComposerSubmitRedirected } from "@/composer/submit-redirect";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
 import { draftCreationKey } from "@/composer/draft/creation-key";
@@ -54,6 +53,7 @@ import {
   useBotsChatCreation,
 } from "@/features/agent-session/bots/draft-policy/index";
 import { withConversationContextAttachments } from "./new-workspace/context-attachment";
+import { useDraftLaunchChoice } from "./new-workspace/launch-choice";
 import type { HostProfile } from "@/types/host-connection";
 import {
   navigateToWorkspace,
@@ -62,6 +62,7 @@ import {
 import { normalizeWorkspaceDescriptor, type WorkspaceDescriptor } from "@/stores/session-store";
 import { useWorkspace } from "@/stores/session-store-hooks";
 import { buildNewWorkspaceDraftKey, generateDraftId } from "@/stores/draft-keys";
+import { usePreferredComputer } from "@/stores/preferred-computer-store";
 import { useOpenAddProject } from "@/hooks/use-open-add-project";
 import { isActiveCreateFlowForDraft, useCreateFlowStore } from "@/stores/create-flow-store";
 import {
@@ -699,7 +700,7 @@ function buildComposerConfig(input: {
   workspaceDirectory: string | null;
   sourceDirectory: string | null;
   initialSetup?: WorkspaceDraftTabSetup | null;
-}): Parameters<typeof useAgentInputDraft>[0]["composer"] {
+}): NonNullable<Parameters<typeof useAgentInputDraft>[0]["composer"]> {
   const { serverId, workspaceDirectory, sourceDirectory, initialSetup } = input;
   const workingDir = workspaceDirectory || sourceDirectory || undefined;
   return {
@@ -833,11 +834,13 @@ function useNewWorkspaceHostSelector(input: {
   workspaceMultiplicityByServerId: ReadonlyMap<string, boolean>;
 }) {
   const routeServerId = input.initialServerId.trim();
+  const preferredServerId = usePreferredComputer((state) => state.serverId);
   const defaultServerId = useMemo(
     () =>
       resolveNewWorkspaceInitialServerId({
         allServerIds: input.allServerIds,
         routeServerId: input.initialServerId,
+        preferredServerId,
         lastActiveProject: input.lastActiveProject,
         projects: input.projects,
         hostConnectionStatusByServerId: input.hostConnectionStatusByServerId,
@@ -850,6 +853,7 @@ function useNewWorkspaceHostSelector(input: {
       input.lastActiveProject,
       input.projects,
       input.workspaceMultiplicityByServerId,
+      preferredServerId,
     ],
   );
   const [automaticSelection, setAutomaticSelection] = useState(() => ({
@@ -861,6 +865,17 @@ function useNewWorkspaceHostSelector(input: {
     serverId: string;
   } | null>(null);
   const [hostPickerOpen, setHostPickerOpen] = useState(false);
+
+  // Picking a computer in the Quick Access Bar while this screen is open retargets the draft the
+  // same way picking it here does.
+  useEffect(
+    () =>
+      usePreferredComputer.subscribe((state, previous) => {
+        if (!state.serverId || state.serverId === previous.serverId) return;
+        setManualSelection({ routeServerId, serverId: state.serverId });
+      }),
+    [routeServerId],
+  );
 
   useEffect(() => {
     setAutomaticSelection((current) => {
@@ -1199,14 +1214,18 @@ export function NewWorkspaceScreen({
     () => resolveVisibleDraftContextScopeKeys({ isDraftHandoffActive, draftContextScopeKey }),
     [draftContextScopeKey, isDraftHandoffActive],
   );
+  const launchChoice = useDraftLaunchChoice(draftId, selectedServerId);
   const chatDraft = useAgentInputDraft({
     draftKey,
-    composer: buildComposerConfig({
-      serverId: selectedServerId,
-      workspaceDirectory: workspace?.workspaceDirectory ?? null,
-      sourceDirectory: selectedSourceDirectory,
-      initialSetup: forkDraftSetup?.setup,
-    }),
+    composer: {
+      ...buildComposerConfig({
+        serverId: selectedServerId,
+        workspaceDirectory: workspace?.workspaceDirectory ?? null,
+        sourceDirectory: selectedSourceDirectory,
+        initialSetup: forkDraftSetup?.setup,
+      }),
+      initialProfile: launchChoice.profile,
+    },
   });
   const composerState = chatDraft.composerState;
   const botsChat = useBotsChatCreation({
@@ -1310,9 +1329,12 @@ export function NewWorkspaceScreen({
     withConnectedClient,
   });
 
+  const workspaceStart = forkDraftSetup ? "fork" : "fresh";
   const baseItem = useMemo(
-    () => selectedItem ?? (checkoutStatus ? defaultBasePickerItem(checkoutStatus) : null),
-    [checkoutStatus, selectedItem],
+    () =>
+      selectedItem ??
+      (checkoutStatus ? defaultBasePickerItem(checkoutStatus, workspaceStart) : null),
+    [checkoutStatus, selectedItem, workspaceStart],
   );
   const { options, itemById, selectedOptionId }: PickerOptionData = useMemo(
     () =>
@@ -1497,7 +1519,7 @@ export function NewWorkspaceScreen({
         ? checkoutRequestOrExplain(
             () =>
               setup.checkoutRequestFor(
-                selectedItem ?? defaultBasePickerItem(checkoutStatusForCreate),
+                selectedItem ?? defaultBasePickerItem(checkoutStatusForCreate, workspaceStart),
               ),
             t,
           )
@@ -1542,6 +1564,7 @@ export function NewWorkspaceScreen({
       t,
       withConnectedClient,
       workingDirectory,
+      workspaceStart,
     ],
   );
 
@@ -1561,7 +1584,10 @@ export function NewWorkspaceScreen({
               "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
             );
         }
-        await composerState?.persistFormPreferences();
+        if (launchChoice.holds(composerState))
+          throw new Error("The saved model settings for this chat are not applied yet.");
+        // A choice saved for this draft does not become the person's usual preference.
+        if (!launchChoice.profile) await composerState?.persistFormPreferences();
         await updateFormPreferences({ launchTarget });
         if (!beforeSubmit && isEmptyWorkspaceSubmission(payload)) {
           setPendingAction("empty");
@@ -1621,7 +1647,6 @@ export function NewWorkspaceScreen({
         }
       } catch (error) {
         setPendingAction(null);
-        if (error instanceof ComposerSubmitRedirected) return;
         const message = toErrorMessage(error);
         setErrorMessage(message);
         if (!isStillOnCreateScreen()) {
@@ -1633,6 +1658,7 @@ export function NewWorkspaceScreen({
       botsChat,
       composerState,
       composerSubmitDisabled,
+      launchChoice,
       beforeSubmit,
       onSubmissionStart,
       onConversationOpened,
@@ -1907,7 +1933,9 @@ export function NewWorkspaceScreen({
       submitButtonTestID="workspace-create-submit"
       submitIcon="return"
       isSubmitLoading={isPending}
-      isSubmitDisabled={botsChat.submitDisabled(composerSubmitDisabled)}
+      isSubmitDisabled={botsChat.submitDisabled(
+        launchChoice.submitDisabled(composerSubmitDisabled, composerState),
+      )}
       waitForForgeAutoAttachOnSubmit
       submitBehavior="preserve-and-lock"
       blurOnSubmit={true}
@@ -1934,6 +1962,7 @@ export function NewWorkspaceScreen({
     return (
       <LibraryChatComposer fullscreen={isComposerFullscreen} errorMessage={errorMessage}>
         {composerHeader}
+        {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
         {composer}
       </LibraryChatComposer>
@@ -1949,6 +1978,7 @@ export function NewWorkspaceScreen({
         onImportSession={importSession.open}
       >
         {composerHeader}
+        {launchChoice.render(composerState)}
         {botsChat.render(allHosts, isPending)}
         {composer}
       </NewWorkspaceLayout>

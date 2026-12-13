@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { expect, test as base } from "../support/fixtures";
 import {
@@ -6,6 +7,7 @@ import {
   submitMessageWithButton,
 } from "../support/helpers/composer";
 import {
+  expectTrackingRows,
   type AgentUsageScript,
   closeContextWindowSheet,
   contextWindowDetails,
@@ -24,15 +26,29 @@ import {
   recordContextWindowFrames,
   refreshUsageCard,
   reloadAgent,
+  saveContextOnlyIndicator,
   scriptAgentUsage,
   seedAgentWithContextWindow,
   usageCard,
 } from "../support/helpers/context-window";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
-import { claudeAndCodexReports, expectUnpinnableRows } from "../support/helpers/usage-sidebar-item";
+import { claudeAndCodexReports } from "../support/helpers/usage-sidebar-item";
 import { installLoginUsage } from "../support/helpers/usage-login";
 
-const test = base.extend<{ agent: MockAgentSession }>({
+const test = base.extend<{
+  agent: MockAgentSession;
+  indicator: "context-only" | "default";
+  savedIndicator: void;
+}>({
+  // These cases cover usage loaded when the details open, so they start from "context only".
+  indicator: ["context-only", { option: true }],
+  savedIndicator: [
+    async ({ page, indicator }, provide) => {
+      if (indicator === "context-only") await saveContextOnlyIndicator(page);
+      await provide();
+    },
+    { auto: true },
+  ],
   agent: async ({ page: _page }, provide) => {
     const agent = await seedAgentWithContextWindow();
     try {
@@ -217,7 +233,14 @@ async function expectCardsToStreamIn(
   ).toBeVisible();
   // Only the agent's login, never the host's default one, and no pins.
   await expect(details.getByText("dev@example.com", { exact: true })).toHaveCount(0);
-  await expectUnpinnableRows(details);
+  await expectTrackingRows(details, [
+    "Refresh Claude",
+    "Track Claude Session in composer",
+    "Track Claude Weekly in composer",
+    "Refresh Codex",
+    "Track Codex Session in composer",
+    "Track Codex Weekly in composer",
+  ]);
   return details;
 }
 
@@ -447,7 +470,8 @@ test("context details support keyboard entry and dismiss when the viewport moves
   await page.setViewportSize(DESKTOP);
   await openAgent(page, agent);
   await submitMessageWithButton(page, "withhold synthetic user message until interrupted");
-  const stop = page.getByRole("button", { name: /stop|cancel/i }).first();
+  // Exact name: the open details have a Task limits button that also says "stop".
+  const stop = page.getByRole("button", { name: /^(stop|canceling) agent$/i });
   await expect(stop).toBeVisible();
   const [claude] = claudeAndCodexReports();
   usage.answerNext([onPersonalLogin(claude!)]);
@@ -462,7 +486,16 @@ test("context details support keyboard entry and dismiss when the viewport moves
   await expect(details).toBeVisible();
   await expect(details.getByRole("button", { name: "Refresh Claude", exact: true })).toBeVisible();
   await trigger.press("ArrowDown");
-  await expect(details.getByRole("button", { name: "Refresh Claude", exact: true })).toBeFocused();
+  // Amble: the first control chooses what the composer tracks; Refresh is a few Tabs further on.
+  await expect(
+    details.getByRole("button", { name: /^Track Context window in composer(,|$)/ }),
+  ).toBeFocused();
+  const refresh = details.getByRole("button", { name: "Refresh Claude", exact: true });
+  for (let tabs = 0; tabs < 8; tabs += 1) {
+    if (await refresh.evaluate((node) => node === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(refresh).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(details).toHaveCount(0);
   await expect(stop).toBeVisible();
@@ -495,7 +528,8 @@ test("context details stay open while the chat streams", async ({ page }) => {
     await openAgentRoute(page, session);
     await expectComposerVisible(page);
     await submitMessageWithButton(page, "Stream while the context details are open.");
-    const stop = page.getByRole("button", { name: /stop|cancel/i }).first();
+    // Exact name: the open details have a Task limits button that also says "stop".
+    const stop = page.getByRole("button", { name: /^(stop|canceling) agent$/i });
     await expect(stop).toBeVisible();
     const details = await pressContextWindowMeter(page, /^Context window/);
     await expect(stop).toBeVisible();
@@ -507,6 +541,20 @@ test("context details stay open while the chat streams", async ({ page }) => {
   } finally {
     await session.cleanup();
   }
+});
+
+test.describe("default composer indicator", () => {
+  test.use({ indicator: "default" });
+
+  test("asks for the agent's usage as soon as the chat opens", async ({ page, agent }) => {
+    const usage = await scriptAgentUsage(page);
+    const [claude] = claudeAndCodexReports();
+    usage.answerNext([onPersonalLogin(claude!)]);
+    await page.setViewportSize(DESKTOP);
+    await openAgent(page, agent);
+
+    await expect.poll(() => usage.agentRequests()).toEqual([agent.agentId]);
+  });
 });
 
 test("pointer hovering context details preserves composer focus", async ({ page, agent }) => {

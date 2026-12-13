@@ -4,27 +4,27 @@ import path from "node:path";
 import { type Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
 
 function repositoryPanel(page: Page) {
-  return (page.viewportSize()?.width ?? 1440) < 768
-    ? page.getByTestId("explorer-content-area").getByTestId("repository-panel")
-    : page.getByTestId("repository-panel").filter({ visible: true });
+  return page.getByTestId("repository-panel").filter({ visible: true });
 }
+/** The Explorer starts without a GitHub tab. Its tab menu adds one, which the workspace keeps. */
 async function openRepository(page: Page) {
-  if ((page.viewportSize()?.width ?? 1440) < 768) {
-    const opener = page.getByTestId("workspace-explorer-toggle").filter({ visible: true }).first();
-    await expect(opener).toBeVisible();
-    if (!(await page.getByTestId("explorer-tab-github").filter({ visible: true }).isVisible()))
-      await opener.click();
-    await page.getByTestId("explorer-tab-github").filter({ visible: true }).click();
-  } else {
-    const explorer = await ensureExplorerSidebar(page);
-    await expect(explorer.getByTestId("explorer-sidebar-tab-files")).toBeVisible();
-    await expect(explorer.getByTestId("explorer-sidebar-tab-changes_tree")).toBeVisible();
-    await explorer.getByTestId("explorer-sidebar-tab-repository").click();
+  const explorer = await ensureExplorerSidebar(page);
+  await expect(explorer.getByTestId("workspace-tab-files")).toBeVisible();
+  await expect(explorer.getByTestId("workspace-tab-changes_tree")).toBeVisible();
+  const tab = explorer.getByTestId("workspace-tab-repository");
+  if ((await tab.count()) === 0) {
+    const rail = explorer.getByTestId("explorer-sidebar-tab-rail");
+    const box = (await rail.boundingBox())!;
+    // Blank rail space, outside each tab's own menu.
+    await rail.click({ button: "right", position: { x: box.width / 2, y: box.height - 2 } });
+    await page.getByRole("menuitem", { name: "GitHub", exact: true }).click();
   }
+  await tab.click();
   await expect(repositoryPanel(page)).toBeVisible();
 }
 async function selectSection(page: Page, section: string) {
@@ -251,6 +251,14 @@ async function expectToolbarRow(page: Page, theme: string) {
   );
 }
 
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
+
 test("GitHub horizontal toolbar keeps one branch selector and reachable controls on desktop and compact screens", async ({
   page,
 }, testInfo) => {
@@ -278,6 +286,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
     await page.setViewportSize({ width: 1440, height: 900 });
     await setAppearance(page, "dark");
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(repositoryPanel(page).getByTestId("repository-branch-switcher")).toContainText(
       "Detached HEAD",
@@ -434,6 +443,7 @@ test("GitHub horizontal toolbar Refresh replaces fresh branch suggestions after 
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const primedAt = Date.now();
     await chooseBranch(page, branch);
@@ -521,6 +531,7 @@ test("GitHub horizontal toolbar branch selector preserves switch, stash and rest
     await setAppearance(page, "dark");
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const cancelled = confirmNext(false);
     await chooseBranch(page, branch);
@@ -629,9 +640,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await setAppearance(page, "dark");
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(
-      page.getByTestId("explorer-sidebar-tab-repository").filter({ visible: true }),
+      page.getByTestId("workspace-tab-repository").filter({ visible: true }),
     ).toContainText("GitHub");
     await expect(repositoryPanel(page).getByTestId("repository-retained-changes")).toBeVisible();
     await selectSection(page, "history");
@@ -697,7 +709,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await expect(
       page.getByTestId("workspace-pane-main").getByTestId("commit-diff-panel"),
     ).toBeVisible();
-    await page.getByTestId("explorer-sidebar-tab-repository").filter({ visible: true }).click();
+    await page.getByTestId("workspace-tab-repository").filter({ visible: true }).click();
 
     const created = await workspace.client.createWorkspace({
       source: {
@@ -767,7 +779,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       }).trim(),
     ).toBe("main");
 
-    await page.getByTestId("explorer-sidebar-tab-repository").click({ button: "right" });
+    await page.getByTestId("workspace-tab-repository").click({ button: "right" });
     await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
     await selectSection(page, "history");
     await expect(page.getByTestId("repository-commit-detail")).toBeVisible();
@@ -845,7 +857,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     await expect(search).toHaveValue("Initial");
     await history.getByRole("button", { name: "Open commit", exact: true }).click();
     await expect(page.getByTestId("commit-diff-panel").filter({ visible: true })).toBeVisible();
-    await expect(page.getByTestId("explorer-tab-github").filter({ visible: true })).toHaveCount(0);
+    // Opening a commit on a phone closes the Explorer over it.
+    await expect(
+      page.getByTestId("workspace-explorer-sidebar").filter({ visible: true }),
+    ).toHaveCount(0);
   } finally {
     if (worktreeId) await workspace.client.archiveWorkspace(worktreeId);
     await workspace.cleanup();
@@ -861,6 +876,7 @@ test("GitHub explains plain folders without duplicating Explorer at desktop and 
     await setAppearance(page, "light");
     await writeFile(path.join(workspace.repoPath, "example.txt"), "A local file\n");
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     await expect(
       page.getByText("GitHub controls need a Git repository. Files remain available in Explorer.", {
@@ -896,6 +912,7 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     });
     await page.setViewportSize({ width: 390, height: 844 });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
     const panel = repositoryPanel(page);
     for (const section of ["changes", "history", "gitTools"]) {
@@ -958,6 +975,7 @@ for (const theme of ["dark", "light"] as const) {
       await setAppearance(page, theme);
       await page.setViewportSize({ width: 1440, height: 1000 });
       await gotoWorkspace(page, workspace.workspaceId);
+      await allowGithubPanel(page);
       await openRepository(page);
       await expect(repositoryPanel(page).getByTestId("repository-retained-changes")).toBeVisible();
       await expect(
@@ -979,7 +997,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(summary).toHaveValue("Keep my main worktree draft");
       await expect(repositoryPanel(page).getByTestId("git-tools-diff")).toBeVisible();
 
-      await page.getByTestId("explorer-sidebar-tab-repository").click({ button: "right" });
+      await page.getByTestId("workspace-tab-repository").click({ button: "right" });
       await page.getByRole("menuitem", { name: "Move to main panel", exact: true }).click();
       await expect(
         repositoryPanel(page).getByTestId("git-tools-file-working-README.md"),

@@ -50,14 +50,14 @@ test("hidden retained viewers disconnect without replaying input and preserve th
   }
 });
 
-function frame(): Uint8Array {
+function frame(size = { width: 2, height: 2 }): Uint8Array {
   const bytes = new Uint8Array(33);
   bytes.set([137, 80, 78, 71, 13, 10, 26, 10]);
   const view = new DataView(bytes.buffer);
   view.setUint32(8, 13);
   bytes.set([73, 72, 68, 82], 12);
-  view.setUint32(16, 2);
-  view.setUint32(20, 2);
+  view.setUint32(16, size.width);
+  view.setUint32(20, size.height);
   return bytes;
 }
 
@@ -117,7 +117,7 @@ function channelFixture(
       grant,
     },
     viewport,
-    capture: vi.fn(async (_input: { width: number; height: number }) => frame()),
+    capture: vi.fn(async (_input: { width: number; height: number }) => frame(viewport)),
     input: vi.fn(async (_input: Parameters<NativeSimulatorChannel["input"]>[0]) => {}),
     close: vi.fn(),
   } satisfies NativeSimulatorChannel;

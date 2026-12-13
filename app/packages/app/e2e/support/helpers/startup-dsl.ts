@@ -166,7 +166,13 @@ class StartupAssertions {
 
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
-    await this.page.getByTestId("sidebar-hosts-trigger").click();
+    // The mobile panel slides in; its rows are on top of the footer until the animation settles.
+    await expect(this.page.getByTestId("sidebar-sessions")).toBeInViewport({
+      ratio: 1,
+      timeout: 15_000,
+    });
+    // The desktop computers button and the mobile card share the test id; the drawer is visible.
+    await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).first().click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);
@@ -200,6 +206,7 @@ class StartupAssertions {
 
   async expectsSidebarHidden(): Promise<this> {
     await expect(this.page.locator('[data-testid="sidebar-settings"]:visible')).toHaveCount(0);
+    await expect(this.page.locator('[data-testid="sidebar-account-menu"]:visible')).toHaveCount(0);
     await expect(this.page.locator('[data-testid="sidebar-project-list"]:visible')).toHaveCount(0);
     return this;
   }

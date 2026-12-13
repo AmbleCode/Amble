@@ -25,6 +25,7 @@ import {
   useFloatingPanelPortalHostName,
 } from "@/components/ui/floating-panel-portal";
 import { isWeb } from "@/constants/platform";
+import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { useHoverSafeZone } from "@/hooks/use-hover-safe-zone";
 import { computePosition, type Alignment, type Placement, type Rect } from "./anchor";
 
@@ -48,8 +49,8 @@ const HoverCardContext = createContext<HoverCardContextValue | null>(null);
 
 /**
  * A card that opens while the pointer is on its trigger and stays open while the pointer crosses
- * onto it, so its content can be pressed. Hover only exists on web; elsewhere the trigger renders
- * alone and the content never mounts. See docs/hover.md.
+ * onto it, so its content can be pressed. Only a mouse-like pointer hovers; on a touch screen the
+ * trigger renders alone and the content never mounts. See docs/hover.md.
  *
  * ```tsx
  * <HoverCard>
@@ -66,7 +67,8 @@ export function HoverCard({
   disabled?: boolean;
   children: ReactNode;
 }): ReactNode {
-  if (!isWeb) return children;
+  const { finePointer } = usePointerCapabilities();
+  if (!finePointer) return children;
   return <WebHoverCard disabled={disabled}>{children}</WebHoverCard>;
 }
 

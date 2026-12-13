@@ -71,3 +71,50 @@ test.each([
     expect(build(session).storage).toBeUndefined();
   },
 );
+
+test.each([
+  ["owner", ["daemon.manage"], true],
+  ["paired writer", ["workspace.read", "workspace.write"], true],
+  ["app-only viewer", ["workspace.read"], false],
+])(
+  "server_info reports a recovered database only to managing sessions (%s)",
+  (_name, permissions, shown) => {
+    const recoveredDatabase = {
+      recoveredAt: "2026-12-06T10:00:00.000Z",
+      quarantinedTo: "/home/person/.amble/paseo.db.corrupt-x",
+      readable: true,
+      restored: 3,
+      unreadable: 0,
+      tables: [{ name: "agent_message_queue", restored: 3, unreadable: 0 }],
+    };
+    const make = (notice: typeof recoveredDatabase | undefined) => {
+      const stub = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<
+        string,
+        unknown
+      >;
+      stub.serverId = "server-test";
+      stub.daemonVersion = "0.0.0-test";
+      stub.daemonConfigStore = { get: () => ({}) };
+      stub.serverCapabilities = {};
+      stub.sharedQueueStaging = { available: true, imagesAvailable: false };
+      stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
+      stub.recoveredDatabase = notice;
+      return (
+        VoiceAssistantWebSocketServer.prototype as unknown as {
+          buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+        }
+      ).buildServerInfoStatusPayload.call(
+        stub,
+        createServerInfoSessionStub({
+          getPermissions: () => permissions as never,
+          allowsPermission: (permission: string) => permissions.includes(permission),
+        }),
+      );
+    };
+    expect(make(recoveredDatabase).recoveredDatabase).toEqual(
+      shown ? recoveredDatabase : undefined,
+    );
+    // A host that never recovered reports nothing, whoever asks.
+    expect(make(undefined).recoveredDatabase).toBeUndefined();
+  },
+);

@@ -16,6 +16,7 @@ const fixture = vi.hoisted(() => ({
   supported: true,
   integrationsSupported: true,
   canStart: true,
+  signInRoute: { computerName: "Studio", viaRelay: true, appOnComputer: false },
   startingProviderId: null as string | null,
   attempt: null as {
     kind: "waiting" | "failed";
@@ -283,6 +284,7 @@ vi.mock("./use-service-connections", () => ({
     supported: fixture.supported,
     integrationsSupported: fixture.integrationsSupported,
     canStartOAuthOnThisDevice: fixture.canStart,
+    signInRoute: fixture.signInRoute,
     startingProviderId: fixture.startingProviderId,
     attempt: fixture.attempt,
     startOAuth: fixture.startOAuth,
@@ -370,10 +372,14 @@ function cardIds(container: HTMLElement): string[] {
     .filter((id) => !id.endsWith("-reveal"))
     .filter((id) => !id.endsWith("-form"))
     .filter((id) => !id.endsWith("-token"))
-    .filter((id) => !id.endsWith("-token-input"));
+    .filter((id) => !id.endsWith("-token-input"))
+    .filter((id) => !id.endsWith("-advanced"))
+    .filter((id) => !id.endsWith("-advanced-toggle"))
+    .filter((id) => !id.endsWith("-remote-sign-in"));
 }
 
 beforeEach(() => {
+  fixture.signInRoute = { computerName: "Studio", viaRelay: true, appOnComputer: false };
   fixture.compact = false;
   fixture.connections = catalog;
   fixture.agentRows = [];
@@ -484,7 +490,23 @@ describe("ServiceConnectionsPage", () => {
     expect(sheet.getAttribute("data-sheet")).toBe("Gmail");
     expect(within(sheet).getByText("serviceConnections.capabilities.mail")).toBeTruthy();
     expect(within(sheet).getByText("serviceConnections.card.vendorBy")).toBeTruthy();
-    expect(within(sheet).getByText("serviceConnections.sheet.authorizationOnly")).toBeTruthy();
+  });
+
+  test.each([
+    { contentReadable: false, shown: true },
+    { contentReadable: true, shown: false },
+    // An older host does not say, so the sheet claims nothing.
+    { contentReadable: undefined, shown: false },
+  ])("the unreadable note with contentReadable $contentReadable", ({ contentReadable, shown }) => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", contentReadable }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    const sheet = view.getByTestId("service-connection-sheet-gmail");
+    expect(within(sheet).queryByText("serviceConnections.sheet.authorizationOnly") !== null).toBe(
+      shown,
+    );
   });
 
   test("an unavailable service offers the host's OAuth client setup instead of Connect", () => {
@@ -531,6 +553,14 @@ describe("ServiceConnectionsPage", () => {
   test("an OAuth card offers a pasted token and states the one-hour limit", async () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-gmail"));
+    // The manual token is the advanced path: nothing of it is on screen until asked for.
+    expect(view.queryByTestId("service-connection-gmail-access-token-input")).toBeNull();
+    const toggle = view.getByTestId("service-connection-gmail-advanced-toggle");
+    expect(
+      view.getByTestId("service-connection-gmail-action").compareDocumentPosition(toggle) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.click(toggle);
     expect(view.getByText("serviceConnections.tokenSetup.hint")).toBeTruthy();
     fireEvent.change(view.getByTestId("service-connection-gmail-access-token-input"), {
       target: { value: "  ya29.test  " },
@@ -546,8 +576,24 @@ describe("ServiceConnectionsPage", () => {
     fixture.canStart = false;
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-gmail"));
-    expect(view.getByText("serviceConnections.hints.remoteSignIn")).toBeTruthy();
+    expect(view.getByTestId("service-connection-gmail-remote-sign-in")).toBeTruthy();
+    expect(view.getByText("serviceConnections.remoteSignIn.title")).toBeTruthy();
+    expect(view.getByText("serviceConnections.remoteSignIn.relay")).toBeTruthy();
     expect(view.getByTestId("service-connection-gmail-action").hasAttribute("disabled")).toBe(true);
+  });
+
+  test.each([
+    ["network", { viaRelay: false, appOnComputer: false }],
+    ["onComputer", { viaRelay: true, appOnComputer: true }],
+  ])("explains a blocked sign-in over the %s route", (key, route) => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+    ];
+    fixture.canStart = false;
+    fixture.signInRoute = { computerName: "Studio", ...route };
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    expect(view.getByText(`serviceConnections.remoteSignIn.${key}`)).toBeTruthy();
   });
 
   test("connecting starts sign-in on this computer", () => {
@@ -735,6 +781,9 @@ describe("one app list", () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-github"));
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
+    // The account link is developer-adjacent detail: it sits behind the sheet's details toggle.
+    expect(view.queryByText("connectors.openAccount")).toBeNull();
+    fireEvent.click(view.getByTestId("connector-details-toggle"));
     fireEvent.click(view.getByText("connectors.openAccount"));
     expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
     expect(view.queryByTestId("connector-sheet-github")).toBeNull();
@@ -765,6 +814,49 @@ describe("one app list", () => {
     fireEvent.change(view.getByTestId("service-connections-search"), { target: { value: "" } });
     fireEvent.click(view.getByTestId("service-connections-show-all-app-finance"));
     expect(view.getByTestId("service-connection-app-21")).toBeTruthy();
+  });
+
+  test("suggests popular apps to someone who has connected nothing, and opens one's sheet", () => {
+    fixture.connections = [];
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("acme", "Acme", "Work"),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
+    expect(view.getByTestId("service-connection-popular-gmail")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-popular-acme")).toBeNull();
+    // A card for an app that is not connected says what it does.
+    expect(view.getByTestId("service-connection-popular-gmail-open").textContent).toBe(
+      "connectors.cardConnect",
+    );
+    fireEvent.click(view.getByTestId("service-connection-popular-gmail"));
+    expect(view.getByTestId("connector-sheet-gmail")).toBeTruthy();
+  });
+
+  test("stops suggesting once an app is connected", () => {
+    fixture.connections = [];
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("stripe", "Stripe", "Finance", "connected"),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
+  });
+
+  test("hides suggestions while searching", () => {
+    fixture.connections = [];
+    fixture.agentRows = Array.from({ length: 9 }, (_, index) =>
+      agentApp(index === 0 ? "gmail" : `app-${index + 10}`, `App ${index}`, "Work"),
+    );
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
+    fireEvent.change(view.getByTestId("service-connections-search"), {
+      target: { value: "app 3" },
+    });
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
+    fireEvent.change(view.getByTestId("service-connections-search"), { target: { value: "" } });
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
   });
 
   test("counts an app connected through agent tools", () => {

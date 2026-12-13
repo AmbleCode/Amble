@@ -1,7 +1,7 @@
 // The Bots route uses a lazily loaded wrapper exported here. Keeping the screen
 // module out of this public entry lets feature modules import model, mention and
 // pet helpers without pulling the whole Bots workspace into every chunk.
-export { DotsScreen } from "./screen-entry";
+export { DotsScreen, preloadBotsScreen } from "./screen-entry";
 export { RunAuditSection } from "./run-audit";
 export { BotRosterRow, useBotRosterActions, type BotRosterActions } from "./roster-menu";
 export { BotMentionProvider, resolveMention, type MentionResolution } from "./mentions";

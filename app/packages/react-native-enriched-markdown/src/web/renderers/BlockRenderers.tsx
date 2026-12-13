@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CSSProperties, KeyboardEvent } from 'react';
 import { extractNodeText, filenameFromUrl } from '../utils';
 import type { RendererProps, RendererMap } from '../types';
@@ -204,10 +205,7 @@ function ImageRenderer({ node, styles, parentType, callbacks }: RendererProps) {
     : styles.image;
 
   const interactive =
-    callbacks.onImagePress != null &&
-    parentType !== 'Link' &&
-    parentType !== 'TableCell' &&
-    parentType !== 'TableHeaderCell';
+    callbacks.onImagePress != null && parentType !== 'Link';
   if (!interactive) {
     return <img src={url} alt={alt} title={title} style={imgStyle} />;
   }

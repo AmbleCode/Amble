@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import { createXCTestIpcFilesystem } from "./xctest-filesystem.js";
 import { createNativeInteractionSession } from "./interaction.js";
 import { createXCTestInputBridge } from "./xctest-input.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), "amble-xctest-fs-"));
@@ -44,7 +45,7 @@ test("accepts the capture request and reads only a bounded regular frame", async
   const frame = path.join(f.directory, "frame.png");
   await writeFile(frame, new Uint8Array([1, 2, 3]));
   await expect(fs.readFrame()).resolves.toEqual(new Uint8Array([1, 2, 3]));
-  await writeFile(frame, new Uint8Array(4 * 1024 * 1024 + 1));
+  await writeFile(frame, new Uint8Array(NATIVE_PREVIEW_MAX_FRAME_BYTES + 1));
   await expect(fs.readFrame()).rejects.toThrow("IOS_XCTEST_IPC_PATH_DENIED");
   await rm(frame);
   // A directory junction needs no privilege on Windows; a file link does on some systems.

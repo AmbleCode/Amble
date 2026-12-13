@@ -483,3 +483,47 @@ test("rejects a managed command-line-tools callback that escapes Amble storage",
     expect.objectContaining({ commandLineToolsRoot: expect.anything() }),
   );
 });
+
+async function platformProject(compileSdk: number, installed: number[]) {
+  const created = await mkdtemp(path.join(os.tmpdir(), "amble-android-platform-"));
+  roots.push(created);
+  const root = await realpath(created);
+  const sdk = path.join(root, "sdk");
+  await mkdir(path.join(root, "app"), { recursive: true });
+  await mkdir(path.join(sdk, "platform-tools"), { recursive: true });
+  await writeFile(
+    path.join(sdk, "platform-tools", process.platform === "win32" ? "adb.exe" : "adb"),
+    "",
+  );
+  for (const api of installed) {
+    await mkdir(path.join(sdk, "platforms", `android-${api}`), { recursive: true });
+    await writeFile(path.join(sdk, "platforms", `android-${api}`, "android.jar"), "");
+  }
+  await writeFile(path.join(root, "settings.gradle"), "include ':app'\n");
+  await writeFile(
+    path.join(root, "app", "build.gradle"),
+    `plugins { id 'com.android.application' }\nandroid { compileSdk ${compileSdk}\n defaultConfig { applicationId 'com.example.fixture' } }\n`,
+  );
+  const driver = createSystemAndroidPreviewDriver({
+    managedRoot: path.join(root, ".lyre"),
+    environment: { ANDROID_HOME: sdk },
+  });
+  return {
+    inspect: () =>
+      driver.inspect({ root, signal: new AbortController().signal, authorize: () => true }),
+  };
+}
+
+test("a project whose compileSdk is not installed reports the missing platform as a requirement", async () => {
+  const missing = await (await platformProject(35, [36])).inspect();
+  expect(missing.requirements).toContainEqual(
+    expect.objectContaining({
+      id: "android-sdk-platform",
+      label: "Android SDK platform 35",
+      status: "missing",
+    }),
+  );
+  expect(missing.setupRequired).toBe(true);
+  const present = await (await platformProject(35, [35, 36])).inspect();
+  expect(present.requirements.some((item) => item.id === "android-sdk-platform")).toBe(false);
+});

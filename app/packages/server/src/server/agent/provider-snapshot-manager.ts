@@ -30,13 +30,21 @@ import {
   type AgentCreateConfigParent,
   type AgentMode,
   type AgentModelDefinition,
+  type AgentOptionControl,
   type AgentProvider,
+  type AgentSessionConfig,
   type FetchCatalogOptions,
   type ProviderSnapshotEntry,
   type ProviderCatalog as AgentProviderCatalog,
   type ProviderRefreshContext,
   type ProviderUsageEnvironment,
 } from "./agent-sdk-types.js";
+import {
+  classifyModePrivilege,
+  isDefaultAgentCreateConfigUnattended,
+  mergeAgentModeMetadata,
+  type AgentModePrivilege,
+} from "./create-agent-mode.js";
 import { ProviderCatalogCache } from "./provider-catalog-cache.js";
 import {
   raceProviderRefreshAbort,
@@ -264,6 +272,8 @@ interface ProviderSnapshotProviderOptions {
 }
 
 export interface ResolveProviderCreateConfigOptions {
+  /** Host-only mode selection using the same catalogue that validates creation. */
+  selectMode?: (modes: readonly AgentMode[]) => string | undefined;
   cwd?: string | null;
   provider: AgentProvider;
   requestedMode: string | undefined;
@@ -542,9 +552,27 @@ export class ProviderSnapshotManager {
       Promise.allSettled(
         cwds
           .filter((cwd) => cwd !== homeCwd)
-          .map((cwd) => this.warmUp(createWorkspaceSnapshotTarget(cwd), providers)),
+          .map((cwd) => {
+            const due =
+              reason === "background" ? this.providersSharingCatalog(cwd, providers) : providers;
+            return due.length ? this.warmUp(createWorkspaceSnapshotTarget(cwd), due) : undefined;
+          }),
       ),
     );
+  }
+
+  /**
+   * The providers whose catalogue for this directory is one they also share elsewhere. A timer
+   * must not probe the others: asking OpenCode about a directory starts that directory's MCP
+   * tool servers, and asking every 30 minutes kept them all running. Their catalogue is already
+   * marked stale, so the next read of the directory refreshes it.
+   */
+  private providersSharingCatalog(cwd: string, providers: AgentProvider[]): AgentProvider[] {
+    const bindings = this.targets.get(cwd)?.bindings;
+    return providers.filter((provider) => {
+      const key = bindings?.get(provider)?.key;
+      return key !== undefined && key !== targetCatalogKey(cwd);
+    });
   }
 
   /**
@@ -1021,6 +1049,57 @@ export class ProviderSnapshotManager {
     return entry.modes ?? [];
   }
 
+  /**
+   * How much freedom a mode and its options give, for the agent caller policy. Everything here is
+   * read only by that policy: how create settings are resolved is unchanged.
+   */
+  classifyMode(input: {
+    provider: AgentProvider;
+    cwd: string;
+    modeId: string | null;
+    providerOptions?: ProviderOptions;
+    controls?: AgentOptionControl[];
+    availableModes?: readonly AgentMode[];
+    useDefaultModeFallback?: boolean;
+  }): AgentModePrivilege {
+    const definition = this.generation.definitions[input.provider];
+    const snapshotTarget = resolveProviderSnapshotTarget(input.cwd);
+    const snapshotModes = this.targets
+      .get(snapshotTarget.snapshotCwd)
+      ?.snapshot.records.find(({ entry }) => entry.provider === input.provider)?.entry.modes;
+    const availableModes = mergeAgentModeMetadata(
+      input.availableModes,
+      mergeAgentModeMetadata(snapshotModes, definition?.modes),
+    );
+    const config: AgentSessionConfig = {
+      provider: input.provider,
+      cwd: input.cwd,
+      ...(input.modeId ? { modeId: input.modeId } : {}),
+      ...(input.providerOptions ? { providerOptions: input.providerOptions } : {}),
+    };
+    const unattendedInput = {
+      modeId: input.modeId,
+      config,
+      controls: input.controls,
+      availableModes,
+    };
+    const isUnattended =
+      (definition
+        ? definition.isCreateConfigUnattended(unattendedInput)
+        : isDefaultAgentCreateConfigUnattended(unattendedInput)) ||
+      // Codex options that stop asking or leave the sandbox count as unattended.
+      ((definition?.derivedFromProviderId ?? input.provider) === "codex" &&
+        (input.providerOptions?.approval_policy === "never" ||
+          input.providerOptions?.sandbox_mode === "danger-full-access"));
+    return classifyModePrivilege({
+      provider: input.provider,
+      modeId: input.modeId,
+      isUnattended,
+      availableModes,
+      defaultModeId: input.useDefaultModeFallback ? definition?.defaultModeId : undefined,
+    });
+  }
+
   async resolveDefaultModel(input: ResolveDefaultModelOptions): Promise<string | undefined> {
     try {
       const trimmed = input.requestedModel?.trim();
@@ -1052,7 +1131,7 @@ export class ProviderSnapshotManager {
     const parent = input.parent ? this.resolveParent(input.parent) : null;
     return definition.resolveCreateConfig({
       provider: input.provider,
-      requestedMode: input.requestedMode,
+      requestedMode: input.selectMode ? input.selectMode(entry.modes ?? []) : input.requestedMode,
       providerOptions: input.providerOptions,
       parent,
       unattended: input.unattended || parent?.isUnattended === true,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Download } from "lucide-react-native";
@@ -32,7 +33,8 @@ import {
 } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-api-context";
 import { useContainerWidthBelow } from "@/hooks/use-container-width";
-import { pluginDisplayName } from "@/plugins/plugin-list";
+import { pluginExecutionApprovals, usePluginExecutionDecision } from "@/plugins/execution-approval";
+import { pluginDisplayName, pluginListQueryKey } from "@/plugins/plugin-list";
 import {
   useInstalledPlugin,
   usePluginCatalogStatus,
@@ -155,6 +157,61 @@ function UpdateButton({ serverId, plugin }: { serverId: string; plugin: PluginLi
   );
 }
 
+function replacePlugin(plugins: PluginListItem[] | undefined, updated: PluginListItem) {
+  return plugins?.map((candidate) => (candidate.id === updated.id ? updated : candidate));
+}
+
+/**
+ * The owner's "update automatically" choice for a registry plugin. It only lets Amble apply the
+ * version Amble has already reviewed; it never picks a version. Hidden for local and explicit
+ * sources and on hosts that predate it.
+ */
+function AutoUpdateSwitch({ serverId, plugin }: { serverId: string; plugin: PluginListItem }) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const queryClient = useQueryClient();
+  const client = useHostRuntimeClient(serverId);
+  // COMPAT(pluginTrustedUpdates): added in v0.2.5, remove gate after 2027-12-06.
+  const supported = useHostFeature(serverId, "pluginTrustedUpdates");
+  const [pending, setPending] = useState(false);
+  const identity = plugin.installation?.identity;
+  const registryBacked =
+    identity !== undefined && identity.kind !== "directory" && !!identity.registry;
+  const change = useCallback(
+    (trusted: boolean) => {
+      if (!client) return;
+      setPending(true);
+      client
+        .setPluginTrusted(plugin.id, trusted)
+        .then((updated) => {
+          queryClient.setQueryData<PluginListItem[]>(pluginListQueryKey(serverId), (plugins) =>
+            replacePlugin(plugins, updated),
+          );
+          return undefined;
+        })
+        .catch((error: unknown) =>
+          toast.show(error instanceof Error ? error.message : String(error), { variant: "error" }),
+        )
+        .finally(() => setPending(false));
+    },
+    [client, plugin.id, queryClient, serverId, toast],
+  );
+  if (!supported || !registryBacked) return null;
+  const label = t("settings.plugins.gallery.actions.autoUpdate");
+  return (
+    <View style={styles.autoUpdate}>
+      <Text style={styles.autoUpdateLabel}>{label}</Text>
+      <Switch
+        value={plugin.trusted === true}
+        onValueChange={change}
+        disabled={pending || !client}
+        accessibilityLabel={`${pluginDisplayName(plugin)}: ${label}`}
+        testID="plugin-auto-update"
+      />
+    </View>
+  );
+}
+
 function InstalledControls({
   serverId,
   plugin,
@@ -187,6 +244,7 @@ function InstalledControls({
   return (
     <View style={styles.controls}>
       <UpdateButton serverId={serverId} plugin={plugin} />
+      <AutoUpdateSwitch serverId={serverId} plugin={plugin} />
       <Switch
         value={plugin.enabled}
         onValueChange={toggle}
@@ -379,7 +437,7 @@ function PluginIdentityHeader({
   const { t } = useTranslation();
   return (
     <View style={styles.identityHeader}>
-      <PluginTile name={model.name} icon={listing.icon} size="lg" />
+      <PluginTile name={model.name} icon={listing.icon} installedId={plugin?.id} size="lg" />
       <View style={styles.identity}>
         <View style={styles.nameRow}>
           <Text style={styles.name} numberOfLines={2} testID="plugin-page-name">
@@ -508,6 +566,41 @@ function PluginTabPanel({
   );
 }
 
+function PluginClientBlockedAlert({
+  serverId,
+  plugin,
+}: {
+  serverId: string;
+  plugin: PluginListItem;
+}) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  const decision = usePluginExecutionDecision(serverId, plugin.id);
+  const allow = useCallback(() => {
+    pluginExecutionApprovals.setDecision(serverId, plugin.id, "approved");
+    toast.show(
+      t("settings.plugins.clientExecution.allowedToast", { name: pluginDisplayName(plugin) }),
+      { variant: "success" },
+    );
+  }, [plugin, serverId, t, toast]);
+  if (!plugin.enabled || decision !== "declined") return null;
+  return (
+    <View style={styles.block}>
+      <Alert
+        size="sm"
+        variant="warning"
+        title={t("settings.plugins.clientExecution.blockedTitle")}
+        description={t("settings.plugins.clientExecution.blockedDescription")}
+        testID="plugin-client-blocked-alert"
+      >
+        <Button variant="outline" onPress={allow} testID="plugin-client-execution-allow">
+          {t("settings.plugins.clientExecution.allowAction")}
+        </Button>
+      </Alert>
+    </View>
+  );
+}
+
 function UnlistedPluginView({
   compact,
   onBack,
@@ -534,7 +627,7 @@ function UnlistedPluginView({
         </View>
       )}
       <View style={styles.localHeader}>
-        <PluginTile name={model.name} size="lg" />
+        <PluginTile name={model.name} installedId={plugin?.id} size="lg" />
         <View style={styles.identity}>
           <View style={styles.nameRow}>
             <Text style={styles.name} numberOfLines={1} testID="plugin-page-name">
@@ -555,6 +648,7 @@ function UnlistedPluginView({
         ) : null}
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
+      {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>
@@ -673,6 +767,7 @@ function ListedPluginLayout({
   categoryLabels: readonly string[];
   authorPluginCount: number;
 }) {
+  const { i18n } = useTranslation();
   const hero = (
     <>
       <View style={styles.heroHeader}>
@@ -690,6 +785,7 @@ function ListedPluginLayout({
         />
       </View>
       {plugin ? <PluginsOffAlert serverId={serverId} /> : null}
+      {plugin ? <PluginClientBlockedAlert serverId={serverId} plugin={plugin} /> : null}
       {model.description ? <Text style={styles.description}>{model.description}</Text> : null}
       {model.error ? (
         <View style={styles.block}>
@@ -701,7 +797,7 @@ function ListedPluginLayout({
           <Alert size="sm" variant="error" title={model.updateError} />
         </View>
       ) : null}
-      <MediaStrip urls={listingImages(listing)} />
+      <MediaStrip urls={listingImages(listing, i18n.language)} />
     </>
   );
 
@@ -1047,6 +1143,8 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   controls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdate: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  autoUpdateLabel: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   installRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   tabBar: { marginBottom: theme.spacing[4], alignSelf: "flex-start", maxWidth: "100%" },
   compactTabScroll: { flexGrow: 0 },

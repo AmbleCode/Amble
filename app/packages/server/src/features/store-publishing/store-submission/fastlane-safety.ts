@@ -17,14 +17,15 @@ const PROJECT_LANE_FILES = [
   ["fastlane", "Pluginfile"],
 ] as const;
 
+export function hasProjectLane(env: FastlaneLaneEnvironment, cwd: string): boolean {
+  return PROJECT_LANE_FILES.some((parts) => env.exists(env.join(cwd, ...parts)));
+}
+
 export function assertNoProjectLane(env: FastlaneLaneEnvironment, cwd: string): void {
-  for (const parts of PROJECT_LANE_FILES) {
-    if (env.exists(env.join(cwd, ...parts))) {
-      throw new StoreSubmissionError(
-        STORE_SUBMISSION_CODES.projectLane,
-        "This project contains a fastlane lane, so Amble will not run store tools in it.",
-        "Move the project's Fastfile or Pluginfile out of the way. Amble runs only its own curated actions, never a user-authored lane.",
-      );
-    }
-  }
+  if (!hasProjectLane(env, cwd)) return;
+  throw new StoreSubmissionError(
+    STORE_SUBMISSION_CODES.projectLane,
+    "This project contains a fastlane lane, so Amble will not run store tools in it.",
+    "Move the project's Fastfile or Pluginfile out of the way. Amble runs only its own curated actions, never a user-authored lane.",
+  );
 }

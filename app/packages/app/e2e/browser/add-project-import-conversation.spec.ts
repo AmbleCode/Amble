@@ -23,7 +23,7 @@ test.describe("Add Project conversation import", () => {
       await gotoAppShell(page);
       await openAddProjectFlow(page);
       await page.setViewportSize(viewport);
-      await page.getByTestId("add-project-flow-method-import-session").click();
+      await page.getByTestId("add-project-flow-import-session").click();
 
       await expect(page.getByTestId("add-project-flow")).toHaveCount(0);
       await expect(page.getByTestId("host-chooser")).toHaveCount(0);
@@ -67,7 +67,7 @@ test.describe("Add Project conversation import", () => {
 
         await openAddProjectFlow(page);
         await page.setViewportSize(viewport);
-        await page.getByTestId("add-project-flow-method-import-session").click();
+        await page.getByTestId("add-project-flow-import-session").click();
         await expect(page.getByTestId("add-project-flow")).toHaveCount(0);
         await expect(page.getByTestId("host-chooser")).toBeVisible();
         await page.keyboard.press("Escape");
@@ -82,7 +82,7 @@ test.describe("Add Project conversation import", () => {
           await page.setViewportSize(VIEWPORTS[0]);
           await openAddProjectFlow(page);
           await page.setViewportSize(viewport);
-          await page.getByTestId("add-project-flow-method-import-session").click();
+          await page.getByTestId("add-project-flow-import-session").click();
           await page.getByTestId(`host-chooser-row-${host.serverId}`).click();
 
           await expect(page.getByTestId("host-chooser")).toHaveCount(0);

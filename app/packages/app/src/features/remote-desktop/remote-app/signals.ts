@@ -1,5 +1,6 @@
 import {
   DIRECT_INPUT_CHANNEL,
+  parseInputProtectedNotice,
   type StreamIceServer,
   type StreamSignal,
 } from "@getpaseo/protocol/remote-desktop";
@@ -109,6 +110,8 @@ export interface RemotePeer {
    * False when that channel is not open, so the caller uses the daemon path.
    */
   sendInput?(data: string): boolean;
+  /** Reports the host's protected window notice from that channel. */
+  setInputProtectedHandler?(handler: (value: boolean) => void): void;
   /**
    * Sanitized consumer reads only aggregate inbound media counters. A peer
    * implementation returns the same bounded shape the browser peer produces,
@@ -436,10 +439,19 @@ export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): R
   let picture: MediaStream | null = null;
   let beforePicture = 0;
   let inputChannel: RTCDataChannel | null = null;
+  let onInputProtected: ((value: boolean) => void) | null = null;
   peer.ondatachannel = (event) => {
-    if (event.channel.label === DIRECT_INPUT_CHANNEL) inputChannel = event.channel;
+    if (event.channel.label !== DIRECT_INPUT_CHANNEL) return;
+    inputChannel = event.channel;
+    inputChannel.addEventListener("message", (message) => {
+      const value = parseInputProtectedNotice(message.data);
+      if (value !== null) onInputProtected?.(value);
+    });
   };
   return {
+    setInputProtectedHandler: (handler) => {
+      onInputProtected = handler;
+    },
     sendInput: (data) => {
       if (inputChannel?.readyState !== "open") return false;
       try {

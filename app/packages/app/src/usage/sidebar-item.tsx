@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   createContext,
   Fragment,
@@ -72,6 +73,12 @@ export function UsageSidebarItem({ sources }: { sources: readonly PinnedUsageSou
 }
 
 const OpenSidebarUsageContext = createContext<(() => void) | null>(null);
+const SidebarUsageOpenContext = createContext(false);
+
+/** Whether the Usage modal of the surrounding root is open, for a selected state. */
+export function useSidebarUsageOpen(): boolean {
+  return useContext(SidebarUsageOpenContext);
+}
 
 /**
  * One owner for the footer icon and summary: both open the Usage modal over the current screen.
@@ -90,7 +97,7 @@ export function UsageSidebarRoot({ children }: { children: ReactNode }) {
 
   return (
     <OpenSidebarUsageContext.Provider value={openUsage}>
-      {children}
+      <SidebarUsageOpenContext.Provider value={open}>{children}</SidebarUsageOpenContext.Provider>
       {mounted ? <UsageModal visible={open} onClose={closeUsage} onDismiss={unmountUsage} /> : null}
     </OpenSidebarUsageContext.Provider>
   );

@@ -44,6 +44,13 @@ const verifiedSha256: Readonly<Record<string, string>> = {
     "22530de9363f34ea945ecb5cad74523abd4b615f27f3c1a9899efb183ea9e144",
   "emulator-windows_x64-15917651.zip":
     "5ff441f3b12ace9b13e9cf96fb0007d233967718652a8110705e995ac47bfeb7",
+  "platform-35_r02.zip": "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0",
+  "platform-34-ext7_r03.zip": "16fdb74c55e59ae3ef52def135aec713508467bd56d7dabcd8c9be31fa8b20f3",
+  "platform-37.0_r02.zip": "840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d",
+  "build-tools_r35_windows.zip": "5753c679a1b90bcf6fbc9945a2ce39dfb9e74f1df0831a1e1866ae5b594326f0",
+  "build-tools_r35_macosx.zip": "530cdbd1ec315e1477624d7ed2f0f2962108d69f36eddba5894cef9ea2cedb48",
+  "build-tools_r34-windows.zip": "9be665ad74ef22bf0e489b37db465074484df79b95f26d759945d5c25a47b326",
+  "build-tools_r34-macosx.zip": "76bf668fe037b1a69197e298ddae5633d4d7f0f41af7ed17e537c80c1ed8a6f3",
   "sys-img/google_apis/arm64-v8a-36_r07.zip":
     "fb47d861d6f87230ee0fe70f610d579935ca77f41a0eefbf391595d3dc4b5ee2",
   "sys-img/google_apis/x86_64-36_r07.zip":
@@ -197,6 +204,104 @@ export const ANDROID_SDK_PACKAGE_CATALOG: readonly AndroidSdkPackageMetadata[] =
         "sys-img/google_apis/arm64-v8a-36_r07.zip",
         1872691175,
         "5a99183b6d924da606260e45fd41a3eb8eca6eb7",
+      ),
+    ],
+  },
+  {
+    id: "platforms;android-35",
+    revision: "2",
+    licenseId: "android-sdk-license",
+    archives: [
+      archive(
+        "any",
+        null,
+        "platform-35_r02.zip",
+        64273788,
+        "0bb560a90a7a2cbd0dd8348224d518b638fe7949",
+      ),
+    ],
+  },
+  {
+    id: "platforms;android-34",
+    revision: "3",
+    licenseId: "android-sdk-license",
+    archives: [
+      archive(
+        "any",
+        null,
+        "platform-34-ext7_r03.zip",
+        63180081,
+        "1f2e9478d6a7601425ceaa553311dc43191f103d",
+      ),
+    ],
+  },
+  {
+    id: "platforms;android-37.0",
+    revision: "2",
+    licenseId: "android-sdk-license",
+    archives: [
+      archive(
+        "any",
+        null,
+        "platform-37.0_r02.zip",
+        67281901,
+        "ed8ebf7f8822a4de5686d427f237d2fa30ff7410",
+      ),
+    ],
+  },
+  {
+    id: "build-tools;35.0.0",
+    revision: "35.0.0",
+    licenseId: "android-sdk-license",
+    archives: [
+      archive(
+        "windows",
+        null,
+        "build-tools_r35_windows.zip",
+        59878107,
+        "af059bb67cf7786f45ee0db85e2d24985df1b4b6",
+      ),
+      archive(
+        "macosx",
+        null,
+        "build-tools_r35_macosx.zip",
+        76857898,
+        "93ab8ce91230e067b5add4bfa79919c52b27f072",
+      ),
+      archive(
+        "linux",
+        null,
+        "build-tools_r35_linux.zip",
+        61958799,
+        "2cfaa0bbb2336e9ec18ed3ecea84fa2e2af607bc",
+      ),
+    ],
+  },
+  {
+    id: "build-tools;34.0.0",
+    revision: "34.0.0",
+    licenseId: "android-sdk-license",
+    archives: [
+      archive(
+        "windows",
+        null,
+        "build-tools_r34-windows.zip",
+        58253258,
+        "62cfde1b6fcc3ad12a4d2ba1b537e752768bfd47",
+      ),
+      archive(
+        "macosx",
+        null,
+        "build-tools_r34-macosx.zip",
+        76559180,
+        "00e1301387028f33753e38274401694e1a27c62f",
+      ),
+      archive(
+        "linux",
+        null,
+        "build-tools_r34-linux.zip",
+        61224257,
+        "d6d58e0c6925a9e4d9a541e84cd1f405c2f9d2a9",
       ),
     ],
   },

@@ -8,12 +8,12 @@ import type {
   BotSpecialistsRequest,
 } from "@getpaseo/protocol/bot-specialists";
 import { DotsWorkspace } from "../workspace";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createDotsRepository } from "../repository";
 import { emptyDotsData } from "../model";
 import { BotsSpecialistSharing } from "./settings";
 import { BotsSharedSpecialists } from "./library";
 import { addSharedBotsCopy, type BotsSharingPorts } from "./model";
-import { CommandCenterProvider } from "@/command-center/provider";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { SelectFieldProps } from "@/components/ui/select-field";
 

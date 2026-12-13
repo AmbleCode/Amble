@@ -10,7 +10,7 @@ import {
   windowFromUsedPct,
   type UsageReport,
 } from "@getpaseo/plugin/server/usage";
-import type { Input } from "../shared/input.js";
+import type { Input, KeyInput } from "../shared/input.js";
 import { NO_SUBSCRIPTION, readConsoleGo } from "./console.js";
 import {
   installedOpenCode,
@@ -69,11 +69,20 @@ export async function discoverSession(
   return scoped;
 }
 
+/**
+ * Names the account behind a saved API key. Go's usage is read with the key itself, so each key
+ * is its own account; OpenCode offers no lookup from a key to a workspace.
+ */
+export async function identify(input: Input | KeyInput): Promise<UsageAccount | null> {
+  return "apiKey" in input ? { key: hashAccountKey(input.apiKey), input } : null;
+}
+
 export async function fetchUsage(
-  input: Input,
+  input: Input | KeyInput,
   fetchApi: typeof fetch = fetch,
   install?: OpenCodeInstall,
 ): Promise<UsageReport> {
+  if ("apiKey" in input) return readKey(input.apiKey, fetchApi);
   const target = install ?? installedOpenCode(envWithInput(process.env, input));
   const logins = await readLogins(target, input.store);
   const only = logins.opencode ?? logins.go;

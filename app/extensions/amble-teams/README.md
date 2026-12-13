@@ -1,4 +1,4 @@
-# Amble (formerly Amble) Teams
+# Amble Teams
 
 Send tasks to people and coordinate your agents in Amble.
 

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { inspectIosDestinations } from "./ios-destinations.js";
+import { inspectIosDestinations, offeredTablets } from "./ios-destinations.js";
+import { offeredPhones } from "./ios-driver.js";
 const device = {
   identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-16",
   name: "iPhone 16",
@@ -129,4 +130,74 @@ test("fails closed on malformed and oversized simulator metadata", () => {
       "arm64",
     ),
   ).toThrow("NATIVE_IOS_SELECTION_INVALID");
+});
+
+test("offers every phone size class before filling up with newer phones", () => {
+  const names = [
+    "iPhone-17-Pro",
+    "iPhone-17-Pro-Max",
+    "iPhone-17e",
+    "iPhone-Air",
+    "iPhone-17",
+    "iPhone-16-Pro",
+    "iPhone-16-Pro-Max",
+    "iPhone-16e",
+    "iPhone-16",
+    "iPhone-16-Plus",
+    "iPhone-SE-3rd-generation",
+    "iPhone-13-mini",
+  ];
+  const offered = offeredPhones(
+    names.map((name) => ({ deviceType: `com.apple.CoreSimulator.SimDeviceType.${name}` })),
+  ).map((item) => item.deviceType.split(".").at(-1));
+  expect(offered).toEqual([
+    "iPhone-17-Pro",
+    "iPhone-17-Pro-Max",
+    "iPhone-17e",
+    "iPhone-Air",
+    "iPhone-17",
+    "iPhone-16-Plus",
+    "iPhone-SE-3rd-generation",
+    "iPhone-13-mini",
+  ]);
+});
+
+test("offers a device whose runtime is named for its hardware", () => {
+  const duo = {
+    identifier: "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo",
+    name: "iPhone Duo",
+  };
+  const own = {
+    ...runtime,
+    identifier: "com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4",
+    version: "27.2",
+    supportedDeviceTypes: [{ identifier: duo.identifier }],
+  };
+  expect(
+    inspectIosDestinations(
+      JSON.stringify({ runtimes: [own] }),
+      JSON.stringify({ devicetypes: [duo] }),
+      "arm64",
+    ),
+  ).toMatchObject([{ runtime: own.identifier, label: "iPhone Duo / iOS 27.2" }]);
+});
+
+test("offers the newest iPad of each family, and a mini named Pro stays a mini", () => {
+  const types = [
+    "iPad-mini-A20-Pro",
+    "iPad-Pro-13-inch-M5-16GB",
+    "iPad-Pro-11-inch-M5-12GB",
+    "iPhone-17",
+    "iPad-Air-11-inch-M4",
+    "iPad-A16",
+    "iPad-Air-13-inch-M3",
+    "iPad-mini-A17-Pro",
+    "iPad-10th-generation",
+  ].map((name) => ({ deviceType: `com.apple.CoreSimulator.SimDeviceType.${name}` }));
+  expect(offeredTablets(types).map((item) => item.deviceType.split(".").at(-1))).toEqual([
+    "iPad-mini-A20-Pro",
+    "iPad-Pro-13-inch-M5-16GB",
+    "iPad-Air-11-inch-M4",
+    "iPad-A16",
+  ]);
 });

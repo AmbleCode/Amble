@@ -131,3 +131,29 @@ test("classification never returns raw provider text", () => {
   expect(result).not.toBeNull();
   expect(JSON.stringify(result)).not.toContain(secret);
 });
+
+test("a structured signal wins over the failure text, and the text remains the fallback", () => {
+  const now = Date.UTC(2026, 11, 5, 0, 0, 0);
+  expect(
+    classifyProviderFailure("the provider said something new", now, {
+      kind: "usage",
+      source: "claude",
+      window: "five_hour",
+      resetsAt: now + 3_600_000,
+    }),
+  ).toEqual({ kind: "usage", action: "switch", resetAt: now + 3_600_000 });
+  expect(
+    classifyProviderAccountFailure("the provider said something new", {
+      kind: "rate",
+      source: "google",
+    }),
+  ).toBe("rate");
+  expect(
+    classifyProviderAccountFailure("the provider said something new", {
+      kind: "billing",
+      source: "http",
+    }),
+  ).toBe("usage");
+  expect(classifyProviderAccountFailure("429 rate limit")).toBe("rate");
+  expect(classifyProviderFailure("the provider said something new")).toBeNull();
+});

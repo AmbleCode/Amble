@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ru: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["ru"],
   publicLinks: publicLinkResources["ru"],
   pluginCombobox: {
     searching: "Поиск…",
@@ -203,6 +206,7 @@ export const ru: TranslationResources = {
       addFile: "Загрузить файл",
       addIssueOrPr: "Добавить проблему или PR",
       addIssueOrPr_mr: "Добавить проблему или MR",
+      attachPluginSource: "Прикрепить {{source}}",
       dropImagesHere: "Скиньте изображения сюда",
       dropFilesHere: "Переместите файлы сюда",
       openImage: "Открыть прикрепленное изображение",
@@ -237,6 +241,7 @@ export const ru: TranslationResources = {
     clientCommands: {
       archiveAgent: "Архивировать текущего агента",
       freshDraft: "Архивировать этого агента и создать новый черновик",
+      sendLater: "Отправить это сообщение в заданное время или когда вернётся лимит",
     },
     github: {
       searching: "Идет поиск...",
@@ -345,6 +350,21 @@ export const ru: TranslationResources = {
       clearSearch: "Очистить поиск",
     },
   },
+  waiting: {
+    title: "Ожидание",
+    subtitle: "Чаты, ожидающие времени или возврата лимита",
+  },
+  sendLater: {
+    title: "Отправить позже",
+    cancel: "Отмена",
+    submit: "Запланировать",
+    scheduling: "Планирование...",
+    whenLabel: "Когда",
+    whenHint: "Задержка (2h, 45m), время (9:30 pm), дата (2026-12-10) или reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 или reset",
+    whenInvalid: "Используйте 2h, 9:30 pm, 2026-12-10 или reset.",
+    open: "Отправить позже",
+  },
   agentList: {
     fallbackTitle: "Новая сессия",
     dateSections: {
@@ -432,6 +452,13 @@ export const ru: TranslationResources = {
       insertAndSend: "Вставить транскрипцию и отправить",
       failed: "Диктовка не удалась: {{error}}",
       failedRetry: "Диктовка не удалась. Нажмите «Повторить».",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Диктовка добавила {{count}} слова.",
+      liveDone_one: "Диктовка добавила {{count}} слово.",
+      liveDone_few: "Диктовка добавила {{count}} слова.",
+      liveDone_many: "Диктовка добавила {{count}} слов.",
+      liveDone_other: "Диктовка добавила {{count}} слова.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Не удалось отправить ответ. Попробуйте ещё раз.",
@@ -603,6 +630,7 @@ export const ru: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ru,
       filter: {
         placeholder: "Поиск файлов",
         clear: "Очистить поиск",
@@ -1499,6 +1527,8 @@ export const ru: TranslationResources = {
         select: "Выбрать",
         archive: "Архивировать",
         archiveWorkspace: "Архивировать рабочее пространство",
+        markAsRead: "Отметить как прочитанное",
+        markAsUnread: "Отметить как непрочитанное",
         hideFromSidebar: "Скрыть на боковой панели",
         archiving: "Архивирование...",
         hiding: "Скрытие...",
@@ -2322,7 +2352,7 @@ export const ru: TranslationResources = {
     empty: "Нет изменений для отображения",
   },
   serviceUrl: {
-    title: "Открыть URL сервиса",
+    title: "Открыть ссылку",
     message: "Открыть {{url}}?",
     inPaseo: "В Amble",
     externalBrowser: "Внешний браузер",
@@ -2363,6 +2393,9 @@ export const ru: TranslationResources = {
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
   },
   panels: {
+    renderError: {
+      title: "Не удалось показать эту панель",
+    },
     draft: {
       newAgent: "Новый агент",
       creatingAgent: "Создание агента",
@@ -2487,6 +2520,11 @@ export const ru: TranslationResources = {
   },
   sidebarCallout: {
     dismiss: "Закрыть",
+    olderRelayDevice: {
+      title: "Требуется обновить устройство",
+      description:
+        "Устройство со старой версией Amble пыталось подключиться через ретранслятор. Обновите Amble на этом устройстве.",
+    },
   },
   contextWindow: {
     noData: "Нет данных о контексте",
@@ -2832,6 +2870,22 @@ export const ru: TranslationResources = {
         description: "Снова пройти оформление, провайдеры, проекты и привязку телефона",
         action: "Показать настройку снова",
       },
+      botsLayout: {
+        label: "Макет ботов",
+        description:
+          "«Новый» — переработанные боты с досками, плитками, пространствами и инструментами. «Старый» — прежний макет. Применяется сразу на этом устройстве.",
+        new: "Новый",
+        legacy: "Старый",
+      },
+      pluginExecutionBypass: {
+        label: "Запускать плагины без запроса",
+        description:
+          "Любой подключённый хост может выполнять код плагинов в Amble и обращаться к другим вашим хостам",
+        confirmTitle: "Запускать плагины без запроса?",
+        confirmMessage:
+          "Любой подключённый хост может выполнять код плагинов в Amble и обращаться к другим подключённым хостам. Включайте эту настройку, только если доверяете каждому хосту, к которому подключаетесь.",
+        confirmAction: "Включить",
+      },
       browserData: {
         title: "Данные браузера",
         profilesTitle: "Профили браузера",
@@ -3083,6 +3137,11 @@ export const ru: TranslationResources = {
         contentWidthWide: "Широкий",
         contentWidthFull: "На всю ширину",
         contentWidthCustom: "Своя ширина · {{width}} пкс",
+        pillsPosition: "Положение плашек",
+        pillsPositionHint:
+          "Где показывать задачи, субагентов и изменения: над полем ввода или вверху чата",
+        pillsPositionBottom: "Над полем ввода",
+        pillsPositionTop: "Вверху чата",
       },
       syntax: {
         title: "Синтаксис",
@@ -3126,6 +3185,8 @@ export const ru: TranslationResources = {
         newTab: "Новая вкладка",
         closeCurrentTab: "Закрыть текущую вкладку",
         jumpToWorkspace: "Перейти к рабочему пространству",
+        switchRecentWorkspace: "Переключить недавнее рабочее пространство",
+        switchRecentWorkspaceReverse: "Переключить недавнее рабочее пространство (назад)",
         jumpToTab: "Перейти на вкладку",
         previousWorkspace: "Предыдущее рабочее пространство",
         nextWorkspace: "Следующее рабочее пространство",
@@ -3247,6 +3308,9 @@ export const ru: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Скрыто: значка в боковой панели нет.",
+          rowOff: "Метки компьютеров в боковой панели отключены.",
+          singleHost: "Появится, когда в боковой панели будет второй компьютер.",
         },
       },
       notFound: "Хост не найден",
@@ -3750,6 +3814,18 @@ export const ru: TranslationResources = {
         saving: "Сохранение...",
         cancel: "Отмена",
       },
+    },
+  },
+  workspaceSwitcher: {
+    title: "Недавние рабочие пространства",
+    empty: "Нет недавних рабочих пространств",
+    hints: {
+      cycleKey: "Tab",
+      cycle: "выбор",
+      jump: "переход",
+      releaseKey: "Отпустите {{modifier}}",
+      switch: "открыть",
+      cancel: "отмена",
     },
   },
 };

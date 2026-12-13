@@ -193,6 +193,8 @@ function AddReferenceButton({
       onPress={start}
       disabled={pending}
       testID={`design-context-add-${kind}`}
+      style={styles.add}
+      textStyle={styles.addLabel}
     >
       {t(`designContext.add.${kind}`)}
     </Button>
@@ -402,5 +404,8 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[4],
   },
   editor: { gap: theme.spacing[3] },
+  // A long label wraps inside a narrow sheet instead of pushing past its row.
+  add: { maxWidth: "100%" },
+  addLabel: { flexShrink: 1, textAlign: "center" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2], alignItems: "center" },
 }));

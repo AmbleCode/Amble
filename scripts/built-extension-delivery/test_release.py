@@ -1,10 +1,12 @@
 """Exercise public staging using actual deterministic archives; no network or publication."""
 
 import copy
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 import delivery
@@ -247,6 +249,52 @@ class ReleaseTests(unittest.TestCase):
         public.pop(self.archive["archive"])
         with self.assertRaisesRegex(delivery.DeliveryError, "missing or has a different size"):
             release.verify_public(output, "0.1.8", fetch)
+
+    def earlier_release(self):
+        output = self.root / "earlier"
+        manifest_member = {"test-extension/paseo-plugin.json": json.dumps({"requirements": {"paseo": "<1.0.0"}}).encode()}
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as archive:
+            for name, content in manifest_member.items():
+                archive.writestr(name, content)
+        content = buffer.getvalue()
+        name = "test-extension-1.0.0.zip"
+        served = {name: content, "amble-extensions.json": json.dumps({
+            "schemaVersion": 1, "releaseVersion": "0.1.7", "extensions": [{
+                "id": "test-extension", "version": "1.0.0", "name": name, "bytes": len(content),
+                "sha256": delivery.digest(content), "url": "unused"}]}).encode()}
+        def fetch(url):
+            if url.startswith("https://api.github.com/"):
+                return json.dumps({"tag_name": "v0.1.7", "draft": False}).encode()
+            return served[url.rsplit("/", 1)[1]]
+        return output, served, fetch
+
+    def test_carried_downloads_keep_their_bytes_under_the_new_release(self):
+        output, served, fetch = self.earlier_release()
+        release.carry(self.root, output, "0.1.8", "0.1.7", fetch, lambda *_: True)
+        self.assertEqual((output / "test-extension-1.0.0.zip").read_bytes(), served["test-extension-1.0.0.zip"])
+        manifest = json.loads((output / "amble-extensions.json").read_text())
+        self.assertEqual(manifest["releaseVersion"], "0.1.8")
+        self.assertIn("/download/v0.1.8/", manifest["extensions"][0]["url"])
+
+    def test_carry_refuses_incompatible_changed_and_missing_downloads(self):
+        output, served, fetch = self.earlier_release()
+        with self.assertRaisesRegex(delivery.DeliveryError, "does not accept this release"):
+            release.carry(self.root, output, "0.1.8", "0.1.7", fetch, lambda *_: False)
+        served["test-extension-1.0.0.zip"] += b"x"
+        with self.assertRaisesRegex(delivery.DeliveryError, "differs from its manifest"):
+            release.carry(self.root, output, "0.1.8", "0.1.7", fetch, lambda *_: True)
+        (self.root / release.CATALOG).write_text(json.dumps([self.product, {"id": "other", "version": "1.0.0"}]))
+        with self.assertRaisesRegex(delivery.DeliveryError, "differ from the catalog"):
+            release.carry(self.root, output, "0.1.8", "0.1.7", fetch, lambda *_: True)
+        self.assertFalse(output.exists())
+
+    def test_carry_applies_the_real_host_range_rules(self):
+        target = {"ambleVersion": "0.2.5", "foundationVersion": "0.19.0-beta.1"}
+        root = delivery.ROOT
+        self.assertTrue(release.host_accepts(root, {"paseo": ">=0.11.2 <1.0.0", "lyre": ">=0.1.9 <1.0.0"}, target))
+        self.assertFalse(release.host_accepts(root, {"paseo": ">=0.11.2 <0.12.0"}, target))
+        self.assertFalse(release.host_accepts(root, {}, target))
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect, beforeEach, afterEach } from "vitest";
 import {
   mkdirSync,
@@ -125,24 +126,39 @@ describe("daemon E2E", () => {
   });
 
   describe("file download tokens", () => {
-    test("lets a page on a loopback alias of the request's host and port fetch a download", async () => {
+    test("lets a page on an explicitly allowed loopback origin fetch a download", async () => {
       const cwd = tmpCwd();
+      const origin = "http://127.0.0.1:8080";
       writeFileSync(path.join(cwd, "download.bin"), "download bytes");
-      try {
-        // The web UI behind a remapped port (for example Docker -p 8080:6767): the page is at
-        // http://127.0.0.1:8080 and the app sends the request to localhost:8080. The WebSocket
-        // accepts this origin, so the download must as well.
-        const token = await ctx.client.requestDownloadToken(cwd, "download.bin");
+
+      async function requestDownload(context: DaemonTestContext) {
+        const token = await context.client.requestDownloadToken(cwd, "download.bin");
+        expect(token.error).toBeNull();
         const request = get({
           host: "127.0.0.1",
-          port: ctx.daemon.port,
+          port: context.daemon.port,
           path: `/api/files/download?token=${token.token}`,
-          headers: { Host: "localhost:8080", Origin: "http://127.0.0.1:8080" },
+          headers: { Host: "localhost:8080", Origin: origin },
         });
         const [response] = (await once(request, "response")) as [IncomingMessage];
         response.resume();
-        expect(response.statusCode).toBe(200);
-        expect(response.headers["access-control-allow-origin"]).toBe("http://127.0.0.1:8080");
+        return response;
+      }
+
+      try {
+        // The remapped web origin must be explicitly allowed for HTTP downloads.
+        const unlisted = await requestDownload(ctx);
+        expect(unlisted.statusCode).toBe(200);
+        expect(unlisted.headers["access-control-allow-origin"]).toBeUndefined();
+
+        const allowed = await createDaemonTestContext({ corsAllowedOrigins: [origin] });
+        try {
+          const response = await requestDownload(allowed);
+          expect(response.statusCode).toBe(200);
+          expect(response.headers["access-control-allow-origin"]).toBe(origin);
+        } finally {
+          await allowed.cleanup();
+        }
       } finally {
         rmSync(cwd, { recursive: true, force: true });
       }

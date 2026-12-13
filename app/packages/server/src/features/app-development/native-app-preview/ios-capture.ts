@@ -1,7 +1,8 @@
 import type { NativeInteractionFrame, NativeInteractionSession } from "./interaction.js";
 import { NativeInteractionDenied } from "./interaction.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
-const MAX_PNG_BYTES = 4 * 1024 * 1024;
+const MAX_PNG_BYTES = NATIVE_PREVIEW_MAX_FRAME_BYTES;
 const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
 const IOS_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
 
@@ -150,9 +151,10 @@ export function createIosCaptureAdapter(options: IosCaptureAdapterOptions) {
       if (result.exitCode !== 0) throw new IosCaptureError("IOS_CAPTURE_FAILED");
       if (result.bytes.byteLength > MAX_PNG_BYTES)
         throw new IosCaptureError("IOS_CAPTURE_FRAME_TOO_LARGE");
+      // The screen can differ from what the viewer asked for: it did not turn, or a folding
+      // device was opened. Send what it shows; the frame carries its own size.
       const dimensions = pngDimensions(result.bytes);
-      if (!dimensions || dimensions.width !== request.width || dimensions.height !== request.height)
-        throw new IosCaptureError("IOS_CAPTURE_FRAME_INVALID");
+      if (!dimensions) throw new IosCaptureError("IOS_CAPTURE_FRAME_INVALID");
       return session.authorizeFrame({
         ...request,
         width: dimensions.width,

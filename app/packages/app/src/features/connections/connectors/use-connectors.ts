@@ -19,6 +19,9 @@ export interface ConnectorsManageInput {
   key?: string;
   clientId?: string;
   clientSecret?: string;
+  /** Sent only to a host that advertises `connectorOauthOptions`. */
+  callbackPort?: number;
+  reuseClient?: boolean;
 }
 
 export interface ConnectorsManageResult {
@@ -40,6 +43,8 @@ export interface ConnectorsPortState {
   connected: boolean;
   canManage: boolean;
   computerName: string;
+  /** The host takes a fixed sign-in return port and can reuse the client it kept. */
+  oauthOptions: boolean;
 }
 
 /**
@@ -51,6 +56,8 @@ export function useConnectorsPort(serverId: string): ConnectorsPortState {
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "connectors");
+  // COMPAT(connectorOauthOptions): remove the gate after 2027-12-05.
+  const oauthOptions = useHostFeature(serverId, "connectorOauthOptions");
   const canManage = useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
@@ -71,5 +78,5 @@ export function useConnectorsPort(serverId: string): ConnectorsPortState {
       manage: (input) => client.manageConnector(input),
     };
   }, [client, supported]);
-  return { port, supported, connected, canManage, computerName };
+  return { port, supported, connected, canManage, computerName, oauthOptions };
 }

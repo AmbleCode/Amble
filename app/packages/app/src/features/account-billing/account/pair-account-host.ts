@@ -27,6 +27,8 @@ export async function pairAccountHostOffer(offer: HostDirectoryOffer): Promise<v
       },
       accessToken,
       isCurrent: scope.isCurrent,
+      hostname: offer.hostname,
+      platform: offer.platform,
     });
     if (!scope.isCurrent()) throw new Error("ACCOUNT_AUTH_REQUIRED");
   } finally {

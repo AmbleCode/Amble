@@ -50,4 +50,16 @@ describe("native sidebar project hit testing", () => {
     });
     expect(resolveNativeProjectDragHover(rects, "project:a", 400, 20)).toBeNull();
   });
+
+  it("splits a row in half when grouping is impossible, so every point has a line", () => {
+    const cannotGroup = () => false;
+    expect(resolveNativeProjectDragHover(rects, "project:a", 50, 174, cannotGroup)).toMatchObject({
+      id: "project:c",
+      placement: "before",
+    });
+    expect(resolveNativeProjectDragHover(rects, "project:a", 50, 176, cannotGroup)).toMatchObject({
+      id: "project:c",
+      placement: "after",
+    });
+  });
 });

@@ -26,6 +26,13 @@ const SEARCH_SITES = z
   })
   .strict();
 
+const LIST_LISTS = z
+  .object({
+    siteId: z.string().min(1).max(2048),
+    maxResults: z.number().int().min(1).max(CONTENT_MAX_ITEMS).optional(),
+  })
+  .strict();
+
 const LIST_ITEMS = z
   .object({
     siteId: z.string().min(1).max(2048),
@@ -43,6 +50,15 @@ function renderSite(site: Record<string, unknown>): string {
   const name = readString(site, "name");
   if (name) lines.push(`Name: ${name}`);
   const webUrl = readString(site, "webUrl");
+  if (webUrl) lines.push(`Link: ${webUrl}`);
+  return joinLines(lines);
+}
+
+function renderList(list: Record<string, unknown>): string {
+  const lines = [readString(list, "displayName") ?? readString(list, "name") ?? "(unnamed list)"];
+  const id = readString(list, "id");
+  if (id) lines.push(`Id: ${id}`);
+  const webUrl = readString(list, "webUrl");
   if (webUrl) lines.push(`Link: ${webUrl}`);
   return joinLines(lines);
 }
@@ -76,6 +92,26 @@ async function searchSites(request: ContentRequest): Promise<ConnectionsReadOutc
   });
 }
 
+/** The only source of the `listId` that `list_items` requires. */
+async function listLists(request: ContentRequest): Promise<ConnectionsReadOutcome> {
+  const { siteId, maxResults } = parseParams(LIST_LISTS, request.params);
+  const limit = resolveLimit(maxResults);
+  const payload = await graphGet(
+    request,
+    `/sites/${encodeURIComponent(siteId)}/lists?$top=${limit}&$select=id,name,displayName,webUrl`,
+  );
+  const lists = take(asCollection(payload), limit);
+  return textOutcome({
+    providerId: request.providerId,
+    operation: request.operation,
+    title: "SharePoint lists",
+    text:
+      lists.length > 0
+        ? joinBlocks(lists.map((list) => renderList(list)))
+        : "This site has no lists.",
+  });
+}
+
 async function listItems(request: ContentRequest): Promise<ConnectionsReadOutcome> {
   const { siteId, listId, maxResults } = parseParams(LIST_ITEMS, request.params);
   const limit = resolveLimit(maxResults);
@@ -101,10 +137,12 @@ export const SHAREPOINT: MicrosoftAdapterPart = {
   providerIds: ["sharepoint"],
   operations: {
     search_sites: SEARCH_SITES,
+    list_lists: LIST_LISTS,
     list_items: LIST_ITEMS,
   },
   handlers: {
     search_sites: searchSites,
+    list_lists: listLists,
     list_items: listItems,
   },
 };

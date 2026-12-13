@@ -23,13 +23,16 @@ import {
 const key = { kind: "key", key: "a", down: true };
 
 interface Channel {
+  readyState?: string;
+  send?: ReturnType<typeof vi.fn>;
   onmessage?: (event: { data: unknown }) => void;
   onopen?: () => void;
 }
 
 async function runPage(directInput: boolean) {
   const sent: Array<[string, unknown]> = [];
-  const channel: Channel = {};
+  const listeners = new Map<string, (event: unknown, value: unknown) => void>();
+  const channel: Channel = { readyState: "open", send: vi.fn() };
   const createDataChannel = vi.fn(() => channel);
   const peer = {
     addTrack: vi.fn(),
@@ -45,7 +48,8 @@ async function runPage(directInput: boolean) {
   runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)![1]!, {
     require: () => ({
       ipcRenderer: {
-        on: () => {},
+        on: (name: string, listener: (event: unknown, value: unknown) => void) =>
+          void listeners.set(name, listener),
         send: (name: string, payload: unknown) => void sent.push([name, payload]),
       },
     }),
@@ -62,7 +66,7 @@ async function runPage(directInput: boolean) {
     clearTimeout: () => {},
   });
   await vi.waitFor(() => expect(sent.map(([name]) => name)).toContain("lyre:capture.ready"));
-  return { sent, channel, createDataChannel };
+  return { sent, listeners, channel, createDataChannel };
 }
 
 describe("capture page direct input channel", () => {
@@ -76,6 +80,16 @@ describe("capture page direct input channel", () => {
     page.channel.onmessage?.({ data: new ArrayBuffer(4) });
     expect(page.sent.filter(([name]) => name === "lyre:capture.input")).toEqual([
       ["lyre:capture.input", JSON.stringify(key)],
+    ]);
+  });
+
+  test("tells the viewer on the same channel when Windows protects a window", async () => {
+    const page = await runPage(true);
+    page.listeners.get("lyre:capture.input-protected")!({}, true);
+    page.channel.readyState = "closed";
+    page.listeners.get("lyre:capture.input-protected")!({}, false);
+    expect(page.channel.send!.mock.calls).toEqual([
+      [JSON.stringify({ type: "input-protected", protected: true })],
     ]);
   });
 
@@ -211,5 +225,52 @@ describe("capture pipeline direct input", () => {
     expect(f.setDirectInput).toHaveBeenCalledWith(false);
     expect(f.listeners.size).toBe(0);
     await f.handle.stop();
+  });
+});
+
+describe("capture pipeline protected window notice", () => {
+  test("passes the input sink's notice to that session's capture window", async () => {
+    const setInputProtected = vi.fn();
+    let notify: ((value: boolean) => void) | undefined;
+    const window: CaptureWindowHandle = {
+      load: async () => {},
+      selectSource: () => {},
+      setLimits: () => {},
+      setIceServers: () => {},
+      setInputProtected,
+      on: (channel, listener) => {
+        if (channel === "capture.ready") queueMicrotask(listener);
+        return () => {};
+      },
+      onSignal: () => () => {},
+      sendSignal: () => {},
+      close: () => {},
+    };
+    const pipeline = new WindowCapturePipeline({
+      windows: { create: async () => window },
+      input: {
+        applyInput: () => ({ status: "accepted" }),
+        startSession: (_session, target) => {
+          notify = target.onProtected;
+          return true;
+        },
+      },
+      resolveSource: () => ({
+        rawSourceId: "screen:1:0",
+        screenBounds: { x: 0, y: 0, width: 100, height: 100 },
+      }),
+    });
+    const handle = await pipeline.start({
+      sessionId: "session-1",
+      sourceId: "screen-1",
+      grant: "control",
+      onSignal: () => {},
+      onEnded: () => {},
+    } as Parameters<typeof pipeline.start>[0]);
+    notify!(true);
+    expect(setInputProtected).toHaveBeenCalledExactlyOnceWith(true);
+    await handle.stop();
+    notify!(false);
+    expect(setInputProtected).toHaveBeenCalledTimes(1);
   });
 });

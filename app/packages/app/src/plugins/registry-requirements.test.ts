@@ -16,6 +16,7 @@ function registry(version: string) {
   const result = new PluginRegistry({
     localeSource: { getLocale: () => "en", subscribe: () => () => {} },
     version,
+    isExecutionApproved: null,
     createRuntime(installation) {
       starts++;
       return {

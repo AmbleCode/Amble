@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
 
 const modifier = process.platform === "darwin" ? "Meta" : "Control";
@@ -70,7 +71,8 @@ test("focus mode only applies to the active workspace screen", async ({ page, wi
   const workspace = await withWorkspace({ prefix: "focus-mode-boundary-" });
   await workspace.navigateTo();
   const exitFocusMode = exitFocusModeButton(page);
-  const settingsButton = page.getByRole("button", { name: "Settings", exact: true });
+  // Settings sits in the account menu of the Quick Access Bar, which focus mode hides.
+  const settingsButton = page.getByTestId("sidebar-account-menu");
   const settingsSidebar = page.getByRole("navigation", { name: "Settings" });
 
   await expect(settingsButton).toBeVisible();

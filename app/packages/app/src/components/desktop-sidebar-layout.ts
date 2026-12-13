@@ -15,6 +15,7 @@ const HOSTLESS_APP_CHROME_PATHNAMES = new Set([
   "/new",
   "/sessions",
   "/schedules",
+  "/waiting",
   "/activity",
   "/artifacts",
   "/customize",

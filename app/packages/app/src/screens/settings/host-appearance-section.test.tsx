@@ -32,6 +32,9 @@ vi.mock("react-native-unistyles", async () => {
 });
 vi.mock("@/styles/settings", () => ({ settingsStyles: {} }));
 vi.mock("@/hosts/host-icon-glyph", () => ({ HostIconGlyph: () => null }));
+vi.mock("@/components/sidebar/display-preferences/model", () => ({
+  useSidebarMetaPreferences: () => ({ rowItems: { host: true } }),
+}));
 vi.mock("@/styles/identity-colors", () => ({
   identityColor: () => "#000000",
   IDENTITY_COLOR_NAMES: ["blue"],
@@ -80,6 +83,7 @@ vi.mock("@/runtime/host-runtime", () => ({
     setHostBadgeDisplay: vi.fn(),
   }),
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHosts: () => [],
 }));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ config: fixture.config, patchConfig: fixture.patch }),

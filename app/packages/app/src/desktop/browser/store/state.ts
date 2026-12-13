@@ -22,6 +22,8 @@ export interface BrowserRecord {
   faviconUrl: string | null;
   lastError: string | null;
   viewport: BrowserViewport;
+  /** Named device preset whose pixel ratio, touch and user agent the page is emulating. */
+  deviceEmulationId?: string;
   /** Main-approved private viewer session. These browser records are never persisted. */
   profilePartition?: string;
   /** Named ordinary identity; private preview partition grants are separate. */
@@ -34,8 +36,24 @@ export interface BrowserRecord {
 
 export type BrowserRecordPatch = Partial<Omit<BrowserRecord, "browserId" | "createdAt">>;
 
+/** The size a person last chose for an App Preview. It outlives the tab and its browser record. */
+export interface RememberedPreviewSize {
+  viewport: BrowserViewport;
+  /** The device name they picked; null is Custom; absent when they never picked either. */
+  presetId?: string | null;
+  /** A saved view's own size at the time. Once the view is edited, its new size wins. */
+  viewViewport?: BrowserViewport;
+}
+
+/** One App Preview, or one named view of it, inside one workspace. */
+export interface PreviewSizeScope {
+  key: string;
+  viewViewport?: BrowserViewport;
+}
+
 export interface BrowserIndexState {
   browsersById: Record<string, BrowserRecord>;
+  previewSizesByKey?: Record<string, RememberedPreviewSize>;
 }
 
 const BrowserViewportSchema = z.discriminatedUnion("mode", [
@@ -75,6 +93,7 @@ export const BrowserRecordSchema = z.strictObject({
   faviconUrl: z.string().nullable(),
   lastError: z.string().nullable(),
   viewport: BrowserViewportSchema.optional().default(RESPONSIVE_BROWSER_VIEWPORT),
+  deviceEmulationId: z.string().min(1).max(64).optional(),
   profilePartition: z.string().optional(),
   profileId: z.string().min(1).max(64).optional(),
   createdByAgentId: z.string().min(1).optional(),
@@ -82,9 +101,58 @@ export const BrowserRecordSchema = z.strictObject({
   createdAt: z.number(),
 });
 
+const RememberedPreviewSizeSchema = z.strictObject({
+  viewport: BrowserViewportSchema,
+  presetId: z.string().nullable().optional(),
+  viewViewport: BrowserViewportSchema.optional(),
+});
+
 export const BrowserIndexStateSchema: z.ZodType<BrowserIndexState> = z.strictObject({
   browsersById: z.record(z.string(), BrowserRecordSchema),
+  // A damaged preference must never discard the saved browser tabs with it.
+  previewSizesByKey: z.record(z.string(), RememberedPreviewSizeSchema).optional().catch(undefined),
 });
+
+export function previewSizeKey(
+  serverId: string,
+  workspaceId: string,
+  viewId?: string | null,
+): string {
+  return JSON.stringify([serverId, workspaceId, viewId ?? ""]);
+}
+
+export function rememberedPreviewSize(
+  sizes: Record<string, RememberedPreviewSize> | undefined,
+  scope: PreviewSizeScope,
+): RememberedPreviewSize | undefined {
+  const saved = sizes?.[scope.key];
+  if (!saved) return undefined;
+  const sameView =
+    saved.viewViewport && scope.viewViewport
+      ? browserViewportsEqual(saved.viewViewport, scope.viewViewport)
+      : saved.viewViewport === scope.viewViewport;
+  return sameView ? saved : undefined;
+}
+
+export function applyPreviewSizeChoice<S extends BrowserIndexState>(
+  state: S,
+  scope: PreviewSizeScope,
+  choice: { viewport: BrowserViewport; presetId?: string | null },
+): S {
+  const previous = rememberedPreviewSize(state.previewSizesByKey, scope);
+  const presetId = choice.presetId === undefined ? previous?.presetId : choice.presetId;
+  return {
+    ...state,
+    previewSizesByKey: {
+      ...state.previewSizesByKey,
+      [scope.key]: {
+        viewport: normalizeBrowserViewport(choice.viewport),
+        ...(presetId === undefined ? {} : { presetId }),
+        ...(scope.viewViewport ? { viewViewport: scope.viewViewport } : {}),
+      },
+    },
+  };
+}
 
 export function createFixedBrowserViewport(width: number, height: number): BrowserViewport {
   return {
@@ -216,6 +284,7 @@ export function applyBrowserPatch<S extends BrowserIndexState>(
     nextRecord.profilePartition === existing.profilePartition &&
     nextRecord.profileId === existing.profileId &&
     nextRecord.routingMode === existing.routingMode &&
+    nextRecord.deviceEmulationId === existing.deviceEmulationId &&
     browserViewportsEqual(nextRecord.viewport, existing.viewport)
   ) {
     return state;
@@ -246,10 +315,10 @@ export function removeBrowserFromIndex<S extends BrowserIndexState>(
   return { ...state, browsersById: next };
 }
 
-export function sanitizeBrowsersForPersist(state: BrowserIndexState): {
-  browsersById: Record<string, BrowserRecord>;
-} {
+export function sanitizeBrowsersForPersist(state: BrowserIndexState): BrowserIndexState {
   return {
+    // Sizes only: a private preview's choice is kept while its record and address are not.
+    previewSizesByKey: state.previewSizesByKey ?? {},
     browsersById: Object.fromEntries(
       Object.entries(state.browsersById)
         .filter(([, browser]) => !browser.profilePartition)

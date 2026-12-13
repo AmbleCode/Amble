@@ -97,7 +97,8 @@ vi.mock("react-native-unistyles", async () => {
 /** The narrow sheet opens on the provider list; the wide popover opens on the models. */
 async function openOnModels(providerRow: string, modelRow: string) {
   await page.getByTestId("combined-model-selector").click();
-  await expect.element(page.getByTestId("model-search-input")).toBeVisible();
+  // The provider list searches everything and names its field apart from a provider's own.
+  await expect.element(page.getByTestId(/^model-search(-all)?-input$/)).toBeVisible();
   const row = page.getByTestId(modelRow);
   if (row.elements().length === 0) {
     await page.getByTestId(providerRow).click();
@@ -818,8 +819,9 @@ async function openPicker() {
   await trigger().click();
   await expect.element(byId("model-search-input")).toBeVisible();
 }
-async function toProviders() {
-  await byId("sheet-header-back").click();
+/** The wide popover has no step back: every connection stays listed beside the models. */
+async function expectProviderRail() {
+  await expect.element(byId("model-picker-rail")).toBeVisible();
 }
 
 test("Model: the card is the composer's model picker, opening on the current provider's models", async () => {
@@ -844,7 +846,7 @@ test("Model: every connection the host lists is in the picker, unavailable ones 
   const handle = await mount(1440, 1100, "light", idle);
   try {
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     for (const id of ["claude-primary", "claude-account", "claude-spare", "codex-team"]) {
       await expect.element(byId(`model-provider-${id}`)).toBeVisible();
     }
@@ -853,7 +855,7 @@ test("Model: every connection the host lists is in the picker, unavailable ones 
     await expect
       .element(page.getByText("This key was rejected. Check it in Connections."))
       .toBeVisible();
-    await toProviders();
+    await expectProviderRail();
     await byId("model-provider-gemini-free").click();
     await expect
       .element(page.getByText("Sign in to Gemini on this computer to use it."))
@@ -876,7 +878,7 @@ test("Model: onSelectModel gets the whole target for every pick and the current 
     });
     // Another connection of the same provider.
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     await byId("model-provider-claude-account").click();
     await byId("model-row-claude-account-sonnet").click();
     expect(handle.callbacks.onSelectModel).toHaveBeenLastCalledWith({
@@ -886,7 +888,7 @@ test("Model: onSelectModel gets the whole target for every pick and the current 
     });
     // Another provider.
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     await byId("model-provider-codex-team").click();
     await byId("model-row-codex-team-gpt-mini").click();
     expect(handle.callbacks.onSelectModel).toHaveBeenLastCalledWith({
@@ -915,7 +917,7 @@ test("Model: the deprecated onContinueOn alias gets (keyId, modelId) for another
     await byId("model-row-claude-primary-sonnet").click();
     expect(handle.callbacks.onContinueOn).not.toHaveBeenCalled();
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     await byId("model-provider-codex-team").click();
     await byId("model-row-codex-team-gpt-mini").click();
     expect(handle.callbacks.onContinueOn).toHaveBeenCalledTimes(1);
@@ -955,7 +957,7 @@ test("Model: Amble Routing stays in the picker as unavailable, with its reason, 
   });
   try {
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     await expect.element(byId("model-provider-amble-routing")).toBeVisible();
     await byId("model-provider-amble-routing").click();
     await expect
@@ -988,7 +990,7 @@ test("Model: unsupported keeps picks under the current connection and marks ever
       modelId: "haiku",
     });
     await openPicker();
-    await toProviders();
+    await expectProviderRail();
     await byId("model-provider-claude-account").click();
     await expect.element(page.getByText("Needs a computer update")).toBeVisible();
   } finally {

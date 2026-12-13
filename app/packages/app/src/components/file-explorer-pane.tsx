@@ -9,12 +9,14 @@ import {
   useState,
   type ReactElement,
   type ReactNode,
+  type KeyboardEvent,
   type RefObject,
 } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
+  type GestureResponderEvent,
   Keyboard,
   type LayoutChangeEvent,
   ListRenderItemInfo,
@@ -32,15 +34,19 @@ import { StyleSheet, useUnistyles, withUnistyles } from "react-native-unistyles"
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { isWeb } from "@/constants/platform";
 import {
+  Check,
   ChevronDown,
   Eye,
   EyeOff,
   FilePlus,
   Folder,
   FolderPlus,
+  ListChecks,
   RotateCw,
+  TextSearch,
 } from "lucide-react-native";
 import { MaterialFileIcon } from "@/components/material-file-icon";
+import { Button } from "@/components/ui/button";
 import {
   TreeChevron,
   TreeIndentGuides,
@@ -111,6 +117,10 @@ import { useWorkspaceFields } from "@/stores/session-store-hooks";
 import { useOpenDirectoryInEditor } from "@/workspace/open-in-editor/directory";
 import { useWorkspaceFileActions } from "@/workspace/file-actions";
 import { useScrollToRevealedEntry } from "@/file-explorer/use-scroll-to-revealed-entry";
+import { FileExplorerSearch } from "@/file-explorer/content-search/panel";
+import type { FileSearchMatch } from "@/file-explorer/search";
+import { useFileSelection, type SelectionModifiers } from "@/file-explorer/selection";
+import type { WorkspaceTargetOpenOptions } from "@/workspace-tabs/open-beside";
 
 const SORT_OPTIONS: { value: SortOption }[] = [
   { value: "name" },
@@ -120,6 +130,7 @@ const SORT_OPTIONS: { value: SortOption }[] = [
 
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedFolder = withUnistyles(Folder);
+const ThemedCheck = withUnistyles(Check);
 const foregroundMutedColorMapping = (theme: Theme) => ({
   color: theme.colors.foregroundMuted,
 });
@@ -141,7 +152,7 @@ type ExplorerEntryRef = Pick<ExplorerEntry, "kind" | "name" | "path">;
 
 /** What every row can do with its entry, whether the tree or the filter lists it. */
 interface EntryRowActions {
-  onEntryPress: (entry: ExplorerEntryRef) => void;
+  onEntryPress: (entry: ExplorerEntryRef, modifiers: SelectionModifiers) => void;
   onSelectEntry: (entry: ExplorerEntryRef) => void;
   onCopyPath: (path: string) => void;
   onCopyRelativePath: (path: string) => void;
@@ -165,6 +176,8 @@ interface TreeRowItemProps extends EntryRowActions {
   depth: number;
   isExpanded: boolean;
   isSelected: boolean;
+  /** Picked as one of several files to open together. */
+  isChecked?: boolean;
   loading: boolean;
   /** Set on a filter match, which names the folder it is in instead of sitting under it. */
   parentDirectory?: string;
@@ -313,6 +326,7 @@ function TreeRowItem({
   depth,
   isExpanded,
   isSelected,
+  isChecked,
   loading,
   parentDirectory,
   onRevealInFiles,
@@ -351,13 +365,19 @@ function TreeRowItem({
     path: entry.path,
   });
 
-  const handlePress = useCallback(() => {
-    const selection = isWeb ? window.getSelection() : null;
-    if (selection && !selection.isCollapsed && selection.toString().length > 0) {
-      return;
-    }
-    onEntryPress(entry);
-  }, [onEntryPress, entry]);
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      const modifiers = ((isWeb && event?.nativeEvent) || {}) as SelectionModifiers;
+      const extending = modifiers.ctrlKey || modifiers.metaKey || modifiers.shiftKey;
+      const selection = isWeb ? window.getSelection() : null;
+      // A drag that selected text is not a click; shift-click selects text itself.
+      if (!extending && selection && !selection.isCollapsed && selection.toString().length > 0) {
+        return;
+      }
+      onEntryPress(entry, modifiers);
+    },
+    [onEntryPress, entry],
+  );
 
   const handleSelect = useCallback(() => {
     onSelectEntry(entry);
@@ -438,6 +458,9 @@ function TreeRowItem({
         style={pressableStyle}
         onHoverIn={showNameHover}
         onHoverOut={hideNameHover}
+        accessibilityRole="button"
+        // The name alone, so the status badge beside it does not rename the file.
+        accessibilityLabel={entry.name}
         accessibilityState={accessibilityState}
         aria-selected={isSelected}
         testID={testID}
@@ -468,6 +491,11 @@ function TreeRowItem({
             stale={gitLookup?.stale}
             testID={testID ? `${testID}-git-status` : undefined}
           />
+          {isChecked ? (
+            <View testID={testID ? `${testID}-checked` : undefined}>
+              <ThemedCheck size={WORKSPACE_TREE_ICON_SIZE} uniProps={foregroundMutedColorMapping} />
+            </View>
+          ) : null}
         </View>
       </ContextMenuTrigger>
       <FileActionsContextMenuContent
@@ -498,7 +526,7 @@ interface FileExplorerPaneProps {
   serverId: string;
   workspaceId?: string | null;
   workspaceRoot: string;
-  onOpenFile?: (filePath: string) => void;
+  onOpenFile?: (filePath: string, options?: WorkspaceTargetOpenOptions) => void;
   onOpenFileToSide?: (filePath: string) => void;
   onAddToChat?: (path: string) => void;
 }
@@ -1020,10 +1048,12 @@ export function FileExplorerPane({
     enabled: false,
   });
 
+  const refreshFileGit = fileGit.refresh;
   const handleRefresh = useCallback(() => {
+    refreshFileGit();
     void refetchExplorer();
     void refreshFilterResults();
-  }, [refetchExplorer, refreshFilterResults]);
+  }, [refreshFileGit, refetchExplorer, refreshFilterResults]);
 
   const sortLabels = useMemo(
     () => ({
@@ -1039,6 +1069,40 @@ export function FileExplorerPane({
     () => flattenExplorerTree({ directories, expandedPaths, sortOption, showHiddenFiles }),
     [directories, expandedPaths, showHiddenFiles, sortOption],
   );
+
+  const visibleFilePaths = useMemo(
+    () => treeRows.filter((row) => row.entry.kind === "file").map((row) => row.entry.path),
+    [treeRows],
+  );
+  const fileSelection = useFileSelection(
+    JSON.stringify([serverId, workspaceStateKey, normalizedWorkspaceRoot]),
+    visibleFilePaths,
+  );
+  const handleOpenSelected = useCallback(() => {
+    if (!hasWorkspaceScope) return;
+    // Open in the order the tree shows, each in its own tab.
+    for (const path of visibleFilePaths) {
+      if (fileSelection.paths.has(path)) onOpenFile?.(path, { preview: false });
+    }
+  }, [fileSelection.paths, hasWorkspaceScope, onOpenFile, visibleFilePaths]);
+  const handleTreeEntryPress = useCallback(
+    (entry: ExplorerEntryRef, modifiers: SelectionModifiers) => {
+      if (entry.kind === "file" && fileSelection.select(entry.path, modifiers)) {
+        handleSelectEntry(entry);
+        return;
+      }
+      handleEntryPress(entry);
+    },
+    [fileSelection, handleEntryPress, handleSelectEntry],
+  );
+  const handleSelectionKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!fileSelection.active || !isFileExplorerRowTarget(event.target)) return;
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.key === "Enter") handleOpenSelected();
+    else fileSelection.clear();
+  };
 
   const listRows = useMemo<ExplorerListRow[]>(() => {
     const rows: ExplorerListRow[] = treeRows.map((row) =>
@@ -1123,6 +1187,11 @@ export function FileExplorerPane({
     ],
   );
 
+  const treeActions = useMemo<EntryRowActions>(
+    () => ({ ...rowActions, onEntryPress: handleTreeEntryPress }),
+    [handleTreeEntryPress, rowActions],
+  );
+
   const renderTreeRow = useCallback(
     (info: ListRenderItemInfo<ExplorerListRow>) => {
       if (info.item.type === "draft") {
@@ -1154,20 +1223,23 @@ export function FileExplorerPane({
           index={info.index}
           expandedPaths={expandedPaths}
           selectedEntryPath={selectedEntryPath}
+          selectedFilePaths={fileSelection.active ? fileSelection.paths : null}
           isDirectoryLoading={isDirectoryLoading}
-          actions={rowActions}
+          actions={treeActions}
           onCollapseDirectory={handleCollapseDirectory}
         />
       );
     },
     [
       expandedPaths,
+      fileSelection.active,
+      fileSelection.paths,
       handleCollapseDirectory,
       handleDraftCommit,
       handleEditCancel,
       handleRenameCommit,
       isDirectoryLoading,
-      rowActions,
+      treeActions,
       selectedEntryPath,
       serverId,
       workspaceId,
@@ -1221,6 +1293,20 @@ export function FileExplorerPane({
     ],
   );
 
+  const handleOpenSearchResult = useCallback(
+    (match: FileSearchMatch) => {
+      if (!hasWorkspaceScope) {
+        return;
+      }
+      selectExplorerEntry(match.path);
+      Keyboard.dismiss();
+      onOpenFile?.(match.path, {
+        location: { lineStart: match.line, columnStart: match.column },
+      });
+    },
+    [hasWorkspaceScope, onOpenFile, selectExplorerEntry],
+  );
+
   const handleBackFromError = useCallback(() => {
     if (!hasWorkspaceScope) {
       return;
@@ -1252,6 +1338,7 @@ export function FileExplorerPane({
       ref={importFiles.ref}
       {...{
         onContextMenu: (event: { preventDefault?: () => void }) => event.preventDefault?.(),
+        ...(isWeb ? { onKeyDownCapture: handleSelectionKeyDown } : {}),
       }}
       style={styles.container}
     >
@@ -1270,6 +1357,12 @@ export function FileExplorerPane({
           filterStateKey={workspaceStateKey}
           filterQuery={filterQuery}
           renderMatch={renderMatch}
+          onOpenSearchResult={handleOpenSearchResult}
+          selectionActive={fileSelection.active}
+          selectionCount={fileSelection.paths.size}
+          onToggleSelection={onOpenFile ? fileSelection.toggleMode : undefined}
+          onOpenSelected={handleOpenSelected}
+          onClearSelection={fileSelection.clear}
           showInitialLoading={showInitialLoading}
           showBackFromError={showBackFromError}
           listRows={listRows}
@@ -1353,6 +1446,12 @@ interface FileExplorerPaneContentProps {
   /** While this is not empty, matches show in place of the tree. */
   filterQuery: string;
   renderMatch: (match: FileFilterMatch, index: number) => ReactElement;
+  onOpenSearchResult: (match: FileSearchMatch) => void;
+  selectionActive: boolean;
+  selectionCount: number;
+  onToggleSelection?: () => void;
+  onOpenSelected: () => void;
+  onClearSelection: () => void;
   showInitialLoading: boolean;
   showBackFromError: boolean;
   listRows: ExplorerListRow[];
@@ -1383,6 +1482,12 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
     filterStateKey,
     filterQuery,
     renderMatch,
+    onOpenSearchResult,
+    selectionActive,
+    selectionCount,
+    onToggleSelection,
+    onOpenSelected,
+    onClearSelection,
     showInitialLoading,
     showBackFromError,
     listRows,
@@ -1403,6 +1508,8 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
   } = props;
 
   const showHiddenFiles = usePanelStore((state) => state.explorerShowHiddenFiles);
+  const [searchingContents, setSearchingContents] = useState(false);
+  const toggleContentSearch = useCallback(() => setSearchingContents((value) => !value), []);
 
   const handleNewFileAtRoot = useCallback(() => {
     onNewEntryAtRoot?.(".", "file");
@@ -1445,6 +1552,70 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
     );
   }
 
+  const tree = (
+    <ContextMenu>
+      <RootCreationContextTarget enabled={Boolean(onNewEntryAtRoot)}>
+        {selectionActive ? (
+          <View style={styles.selectionControls}>
+            <Button
+              size={isCompact ? "md" : "sm"}
+              variant="secondary"
+              testID="files-open-selected"
+              disabled={selectionCount === 0}
+              onPress={onOpenSelected}
+            >
+              {t("workspace.fileExplorer.selection.open", { count: selectionCount })}
+            </Button>
+            <Button
+              size={isCompact ? "md" : "sm"}
+              variant="ghost"
+              testID="files-clear-selection"
+              onPress={onClearSelection}
+            >
+              {t("workspace.fileExplorer.selection.cancel")}
+            </Button>
+            {selectionCount === 0 ? (
+              <Text style={styles.selectionHint}>{t("workspace.fileExplorer.selection.hint")}</Text>
+            ) : null}
+          </View>
+        ) : null}
+        {listRows.length === 0 ? (
+          <View style={styles.centerState}>
+            <Text style={styles.emptyText}>{emptyLabel}</Text>
+          </View>
+        ) : (
+          <FlatList
+            ref={treeListRef}
+            style={styles.treeList}
+            data={listRows}
+            renderItem={renderTreeRow}
+            keyExtractor={listRowKeyExtractor}
+            testID="file-explorer-tree-scroll"
+            contentContainerStyle={styles.entriesContent}
+            onLayout={onListLayout}
+            onScrollToIndexFailed={onScrollToIndexFailed}
+            onScroll={scrollbar.onScroll}
+            onContentSizeChange={scrollbar.onContentSizeChange}
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={!scrollbar.enabled}
+            initialNumToRender={24}
+            maxToRenderPerBatch={40}
+            windowSize={12}
+          />
+        )}
+        {listRows.length > 0 ? scrollbar.overlay : null}
+      </RootCreationContextTarget>
+      {onNewEntryAtRoot ? (
+        <FileActionsContextMenuContent
+          fileKind="directory"
+          onNewFile={handleNewFileAtRoot}
+          onNewFolder={handleNewFolderAtRoot}
+          testIDPrefix="files-empty-area"
+        />
+      ) : null}
+    </ContextMenu>
+  );
+
   return (
     <View style={[styles.treePane, styles.treePaneFill]}>
       <PaneContentToolbar
@@ -1465,6 +1636,21 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
           <ChevronDown size={12} color={theme.colors.foregroundMuted} />
         </Pressable>
         <ToolbarControls style={styles.headerActions}>
+          {onToggleSelection ? (
+            <ToolbarButton
+              label={t("workspace.fileExplorer.selection.select")}
+              selected={selectionActive}
+              compact={isCompact}
+              hitSlop={8}
+              testID="files-select-toggle"
+              onPress={onToggleSelection}
+            >
+              <ListChecks
+                size={paneContentToolbarIconSize(isCompact)}
+                color={theme.colors.foregroundExtraMuted}
+              />
+            </ToolbarButton>
+          ) : null}
           {onNewEntryAtRoot ? (
             <>
               <ToolbarButton
@@ -1493,6 +1679,19 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
               </ToolbarButton>
             </>
           ) : null}
+          <ToolbarButton
+            label={t("workspace.fileExplorer.search.accessibility.searchText")}
+            selected={searchingContents}
+            compact={isCompact}
+            hitSlop={8}
+            testID="files-content-search"
+            onPress={toggleContentSearch}
+          >
+            <TextSearch
+              size={paneContentToolbarIconSize(isCompact)}
+              color={theme.colors.foregroundExtraMuted}
+            />
+          </ToolbarButton>
           <ToolbarButton
             label={hiddenFilesToggleAccessibilityLabel}
             selected={!showHiddenFiles}
@@ -1541,57 +1740,37 @@ function FileExplorerPaneContent(props: FileExplorerPaneContentProps) {
           </ToolbarButton>
         </ToolbarControls>
       </PaneContentToolbar>
-      <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.filterRow}>
-        <FileFilterField key={filterStateKey} stateKey={filterStateKey} />
-      </View>
-      {filterQuery ? (
-        <FileFilterResults
-          key={filterStateKey}
-          serverId={serverId}
-          workspaceRoot={workspaceRoot}
-          query={filterQuery}
-          showHiddenFiles={showHiddenFiles}
-          isCompact={isCompact}
-          renderMatch={renderMatch}
-        />
+      {searchingContents ? (
+        <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.treePaneFill}>
+          <FileExplorerSearch
+            key={filterStateKey}
+            serverId={serverId}
+            workspaceRoot={workspaceRoot}
+            isCompact={isCompact}
+            onOpenResult={onOpenSearchResult}
+          >
+            {tree}
+          </FileExplorerSearch>
+        </View>
       ) : (
-        <ContextMenu>
-          <RootCreationContextTarget enabled={Boolean(onNewEntryAtRoot)}>
-            {listRows.length === 0 ? (
-              <View style={styles.centerState}>
-                <Text style={styles.emptyText}>{emptyLabel}</Text>
-              </View>
-            ) : (
-              <FlatList
-                ref={treeListRef}
-                style={styles.treeList}
-                data={listRows}
-                renderItem={renderTreeRow}
-                keyExtractor={listRowKeyExtractor}
-                testID="file-explorer-tree-scroll"
-                contentContainerStyle={styles.entriesContent}
-                onLayout={onListLayout}
-                onScrollToIndexFailed={onScrollToIndexFailed}
-                onScroll={scrollbar.onScroll}
-                onContentSizeChange={scrollbar.onContentSizeChange}
-                scrollEventThrottle={16}
-                showsVerticalScrollIndicator={!scrollbar.enabled}
-                initialNumToRender={24}
-                maxToRenderPerBatch={40}
-                windowSize={12}
-              />
-            )}
-            {listRows.length > 0 ? scrollbar.overlay : null}
-          </RootCreationContextTarget>
-          {onNewEntryAtRoot ? (
-            <FileActionsContextMenuContent
-              fileKind="directory"
-              onNewFile={handleNewFileAtRoot}
-              onNewFolder={handleNewFolderAtRoot}
-              testIDPrefix="files-empty-area"
+        <>
+          <View {...{ onContextMenu: keepBrowserContextMenu }} style={styles.filterRow}>
+            <FileFilterField key={filterStateKey} stateKey={filterStateKey} />
+          </View>
+          {filterQuery ? (
+            <FileFilterResults
+              key={filterStateKey}
+              serverId={serverId}
+              workspaceRoot={workspaceRoot}
+              query={filterQuery}
+              showHiddenFiles={showHiddenFiles}
+              isCompact={isCompact}
+              renderMatch={renderMatch}
             />
-          ) : null}
-        </ContextMenu>
+          ) : (
+            tree
+          )}
+        </>
       )}
     </View>
   );
@@ -1700,6 +1879,7 @@ function TreeRowDispatcher({
   index,
   expandedPaths,
   selectedEntryPath,
+  selectedFilePaths,
   isDirectoryLoading,
   actions,
   onCollapseDirectory,
@@ -1710,12 +1890,15 @@ function TreeRowDispatcher({
   index: number;
   expandedPaths: Set<string>;
   selectedEntryPath: string | null;
+  /** The picked files while several can be picked; null otherwise. */
+  selectedFilePaths: ReadonlySet<string> | null;
   isDirectoryLoading: (path: string) => boolean;
   actions: EntryRowActions;
   onCollapseDirectory: (path: string) => void;
 }) {
   const entry = row.entry;
   const isDirectory = entry.kind === "directory";
+  const isChecked = !isDirectory && selectedFilePaths?.has(entry.path) === true;
 
   return (
     <TreeRowItem
@@ -1725,7 +1908,8 @@ function TreeRowDispatcher({
       entry={entry}
       depth={row.depth}
       isExpanded={isDirectory && expandedPaths.has(entry.path)}
-      isSelected={selectedEntryPath === entry.path}
+      isSelected={selectedFilePaths && !isDirectory ? isChecked : selectedEntryPath === entry.path}
+      isChecked={isChecked}
       loading={isDirectory && isDirectoryLoading(entry.path)}
       onCollapseDirectory={onCollapseDirectory}
       testID={`file-explorer-row-${index}`}
@@ -1824,6 +2008,17 @@ function getErrorRecoveryPath(state: AgentFileExplorerState | undefined): string
 }
 
 const styles = StyleSheet.create((theme) => ({
+  selectionControls: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[1],
+    padding: theme.spacing[2],
+  },
+  selectionHint: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foregroundMuted,
+  },
   container: {
     flex: 1,
   },

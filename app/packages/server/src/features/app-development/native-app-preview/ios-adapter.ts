@@ -222,7 +222,9 @@ async function prepareIosBuildRequest(
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 30 * 60_000)
     throw invalid("Invalid operation timeout");
   const project = projectArgument(request.target);
-  if (!/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,159}$/u.test(request.scheme)) throw invalid("Invalid scheme");
+  // Parentheses are common in Xcode scheme names such as "App (iOS)"; arguments never reach a shell.
+  if (!/^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,159}$/u.test(request.scheme))
+    throw invalid("Invalid scheme");
   safeIdentifier(request.simulatorId, "simulator identifier");
   if (
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu.test(

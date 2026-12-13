@@ -126,6 +126,20 @@ async function probeFastlane(
   );
 }
 
+/** Whether a Release tools action has a fastlane to run: the bundled copy or an installed one. */
+export async function isFastlaneAvailable(
+  env: StoreReleaseEnvironment,
+  cwd: string,
+): Promise<boolean> {
+  const fastlane = resolveFastlane({
+    env: env.env,
+    exists: env.exists,
+    join: env.join,
+    hostPlatform: env.platform ?? process.platform,
+  });
+  return (await probeFastlane(env, fastlane, cwd)).ok;
+}
+
 export interface StoreReleaseInspectResult {
   platform: StorePlatform;
   status: "ready" | "manual";

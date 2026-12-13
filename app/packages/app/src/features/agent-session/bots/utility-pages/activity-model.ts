@@ -41,6 +41,7 @@ export function schedulesByBot<T extends ScheduleSummary & { serverId: string }>
 
 export function cadenceLabel(cadence: ScheduleCadence): string {
   if (cadence.type === "at") return `Once at ${new Date(cadence.at).toLocaleString()}`;
+  if (cadence.type === "atReset") return "When usage resets";
   if (cadence.type === "cron") return `Cron ${cadence.expression}`;
   const minutes = Math.round(cadence.everyMs / 60000);
   if (minutes >= 60 && minutes % 60 === 0) return `Every ${minutes / 60} h`;

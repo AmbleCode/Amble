@@ -139,19 +139,19 @@ export function useAnchoredPosition({
   const [actualPlacement, setActualPlacement] = useState<Placement>(side);
   const heldSideRef = useRef<Placement | null>(null);
 
+  const viewportMaxHeight = Math.max(screenHeight - 16, 0);
+  const resolvedMaxHeight =
+    typeof maxHeight === "number" ? Math.min(maxHeight, viewportMaxHeight) : viewportMaxHeight;
+
   const visibleContentSize = useMemo(() => {
     if (!contentSize) return null;
-    if (!scrollable) return contentSize;
-
-    const viewportMaxHeight = Math.max(screenHeight - 16, 0);
-    const resolvedMaxHeight =
-      typeof maxHeight === "number" ? Math.min(maxHeight, viewportMaxHeight) : viewportMaxHeight;
+    if (!scrollable && typeof maxHeight !== "number") return contentSize;
 
     return {
       width: contentSize.width,
       height: Math.min(contentSize.height, resolvedMaxHeight),
     };
-  }, [contentSize, scrollable, maxHeight, screenHeight]);
+  }, [contentSize, scrollable, maxHeight, resolvedMaxHeight]);
 
   useEffect(() => {
     if (!open) {
@@ -233,6 +233,7 @@ export function useAnchoredPosition({
     actualPlacement,
     contentSize,
     visibleContentSize,
+    resolvedMaxHeight,
     onContentLayout,
     screenWidth,
   };
@@ -269,60 +270,64 @@ export interface AnchoredSurfaceProps {
   children: ReactElement;
 }
 
-/**
- * One floating menu surface, positioned against an anchor. The root menu renders one of these
- * against its trigger; every open submenu renders another against the row that opened it.
- */
-export function AnchoredSurface({
-  open,
-  onClose,
-  onExited,
-  anchorRect,
-  anchorRef,
-  side = "bottom",
-  align = "start",
-  offset = 4,
+function buildAnchoredFrameStyle({
+  fullWidth,
+  horizontalPadding,
   width,
-  minWidth = 180,
+  minWidth,
   maxWidth,
-  maxHeight,
-  fullWidth = false,
-  horizontalPadding = 16,
-  scrollable = false,
-  backdrop = true,
-  flipHorizontal = false,
-  onPointerEnter,
-  onPointerLeave,
-  testID,
-  keyboardFocusScope,
-  children,
-}: AnchoredSurfaceProps): ReactElement | null {
-  const { t } = useTranslation();
-  const surfaceNativeID = useId();
-  const { position, actualPlacement, visibleContentSize, onContentLayout, screenWidth } =
-    useAnchoredPosition({
-      open,
-      anchorRect,
-      anchorRef,
-      side,
-      align,
-      offset,
-      scrollable,
-      maxHeight,
-      flipHorizontal,
-    });
+  screenWidth,
+  hasBoundedHeight,
+  resolvedMaxHeight,
+  surfacePositionStyle,
+  actualPlacement,
+  align,
+}: {
+  fullWidth: boolean;
+  horizontalPadding: number;
+  width?: number;
+  minWidth: number;
+  maxWidth?: number;
+  screenWidth: number;
+  hasBoundedHeight: boolean;
+  resolvedMaxHeight: number | undefined;
+  surfacePositionStyle: ViewStyle;
+  actualPlacement: Placement;
+  align: Alignment;
+}): StyleProp<ViewStyle> {
+  const resolvedWidthStyle: ViewStyle = fullWidth
+    ? { width: screenWidth - horizontalPadding * 2 }
+    : fitSurfaceWidth({ width, minWidth, maxWidth }, screenWidth);
+  return [
+    resolvedWidthStyle,
+    hasBoundedHeight ? { maxHeight: resolvedMaxHeight } : null,
+    surfacePositionStyle,
+    {
+      ...(fullWidth ? { left: horizontalPadding } : null),
+      transformOrigin: getTransformOrigin(actualPlacement, align),
+    },
+  ];
+}
 
-  // The surface is placed once both measurements land. Until then it sits off-screen so it can
-  // be measured, and it must not animate: an entering animation that ran there would be over
-  // before anyone saw the menu. Native remounts the surface on placement so Reanimated's
-  // `entering` starts from the final position. Web keeps it mounted and starts its own animation
-  // on placement: a remount would mount the content twice per open, running its effects and
-  // requests again and dropping its first state.
-  const placed = position !== null;
-  const surfaceKey = isWeb || placed ? "placed" : "measuring";
+function buildSurfaceExiting(placed: boolean, onExited?: () => void) {
+  if (!placed || isWeb || !onExited) return undefined;
+  return contentExiting.withCallback((finished) => {
+    "worklet";
+    if (finished) {
+      runOnJS(onExited)();
+    }
+  });
+}
 
-  useWebContentEntering({ placed, surfaceNativeID });
-
+function useFocusFirstMenuItemOnPlace({
+  open,
+  placed,
+  surfaceNativeID,
+}: {
+  open: boolean;
+  placed: boolean;
+  surfaceNativeID: string;
+}): void {
   useEffect(() => {
     if (!isWeb || !open || !placed || typeof document === "undefined") return undefined;
     const surface = document.getElementById(surfaceNativeID);
@@ -354,31 +359,100 @@ export function AnchoredSurface({
       surface.removeEventListener("animationend", scheduleFocus);
     };
   }, [open, placed, surfaceNativeID]);
+}
+
+/**
+ * One floating menu surface, positioned against an anchor. The root menu renders one of these
+ * against its trigger; every open submenu renders another against the row that opened it.
+ */
+export function AnchoredSurface({
+  open,
+  onClose,
+  onExited,
+  anchorRect,
+  anchorRef,
+  side = "bottom",
+  align = "start",
+  offset = 4,
+  width,
+  minWidth = 180,
+  maxWidth,
+  maxHeight,
+  fullWidth = false,
+  horizontalPadding = 16,
+  scrollable = false,
+  backdrop = true,
+  flipHorizontal = false,
+  onPointerEnter,
+  onPointerLeave,
+  testID,
+  keyboardFocusScope,
+  children,
+}: AnchoredSurfaceProps): ReactElement | null {
+  const { t } = useTranslation();
+  const surfaceNativeID = useId();
+  const {
+    position,
+    actualPlacement,
+    visibleContentSize,
+    resolvedMaxHeight,
+    onContentLayout,
+    screenWidth,
+  } = useAnchoredPosition({
+    open,
+    anchorRect,
+    anchorRef,
+    side,
+    align,
+    offset,
+    scrollable,
+    maxHeight,
+    flipHorizontal,
+  });
+  const hasBoundedHeight = !scrollable && typeof maxHeight === "number";
+
+  // The surface is placed once both measurements land. Until then it sits off-screen so it can
+  // be measured, and it must not animate: an entering animation that ran there would be over
+  // before anyone saw the menu. Native remounts the surface on placement so Reanimated's
+  // `entering` starts from the final position. Web keeps it mounted and starts its own animation
+  // on placement: a remount would mount the content twice per open, running its effects and
+  // requests again and dropping its first state.
+  const placed = position !== null;
+  const surfaceKey = isWeb || placed ? "placed" : "measuring";
+
+  useWebContentEntering({ placed, surfaceNativeID });
+  useFocusFirstMenuItemOnPlace({ open, placed, surfaceNativeID });
 
   const frame = useMemo(() => surfaceFrameStyles(position), [position]);
-  const frameStyle = useMemo<StyleProp<ViewStyle>>(() => {
-    const resolvedWidthStyle: ViewStyle = fullWidth
-      ? { width: screenWidth - horizontalPadding * 2 }
-      : fitSurfaceWidth({ width, minWidth, maxWidth }, screenWidth);
-    return [
-      resolvedWidthStyle,
+  const frameStyle = useMemo(
+    () =>
+      buildAnchoredFrameStyle({
+        fullWidth,
+        horizontalPadding,
+        width,
+        minWidth,
+        maxWidth,
+        screenWidth,
+        hasBoundedHeight,
+        resolvedMaxHeight,
+        surfacePositionStyle: frame.surface,
+        actualPlacement,
+        align,
+      }),
+    [
+      fullWidth,
+      horizontalPadding,
+      width,
+      minWidth,
+      maxWidth,
+      screenWidth,
+      hasBoundedHeight,
+      resolvedMaxHeight,
       frame.surface,
-      {
-        ...(fullWidth ? { left: horizontalPadding } : null),
-        transformOrigin: getTransformOrigin(actualPlacement, align),
-      },
-    ];
-  }, [
-    fullWidth,
-    horizontalPadding,
-    width,
-    minWidth,
-    maxWidth,
-    screenWidth,
-    frame.surface,
-    actualPlacement,
-    align,
-  ]);
+      actualPlacement,
+      align,
+    ],
+  );
 
   const scrollViewportStyle = useMemo(
     () => [visibleContentSize ? { height: visibleContentSize.height } : null],
@@ -401,6 +475,7 @@ export function AnchoredSurface({
       onLayout={onContentLayout}
       onPointerEnter={onPointerEnter}
       onPointerLeave={onPointerLeave}
+      style={hasBoundedHeight ? styles.boundedContent : undefined}
     >
       {children}
     </View>
@@ -429,16 +504,7 @@ export function AnchoredSurface({
           style={styles.content}
           frameStyle={frameStyle}
           entering={placed ? nativeContentEntering : undefined}
-          exiting={
-            !placed || isWeb || !onExited
-              ? undefined
-              : contentExiting.withCallback((finished) => {
-                  "worklet";
-                  if (finished) {
-                    runOnJS(onExited)();
-                  }
-                })
-          }
+          exiting={buildSurfaceExiting(placed, onExited)}
         >
           {scrollable ? (
             <FloatingScrollView
@@ -563,5 +629,10 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.lg,
     overflow: "hidden",
     ...theme.shadow.md,
+  },
+  boundedContent: {
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 0,
   },
 }));

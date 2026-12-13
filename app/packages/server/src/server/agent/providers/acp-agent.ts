@@ -133,6 +133,7 @@ import {
 import { importSessionFromPersistence } from "../provider-session-import.js";
 import { StaleProviderSessionError } from "../stale-provider-session-error.js";
 import {
+  defaultProviderExecutableError,
   checkProviderLaunchAvailable,
   createProviderEnv,
   createProviderEnvSpec,
@@ -152,6 +153,7 @@ import {
   toDiagnosticErrorMessage,
   truncateForDiagnostic,
 } from "./diagnostic-utils.js";
+import { readGoogleLimitSignal } from "./account-switching/limit-signal.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
 import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 
@@ -1840,6 +1842,8 @@ export class ACPAgentClient implements AgentClient {
       async requestPermission(): Promise<RequestPermissionResponse> {
         return { outcome: { outcome: "cancelled" } };
       },
+      // Catalog and diagnostic probes do not consume vendor extension notifications.
+      async extNotification() {},
       async sessionUpdate(params): Promise<void> {
         await onSessionUpdate?.(params);
       },
@@ -2011,7 +2015,11 @@ export class ACPAgentClient implements AgentClient {
     });
     const availability = await checkProviderLaunchAvailable(prefix);
     if (!availability.available) {
-      throw new Error(`${this.provider} command '${this.defaultCommand[0]}' not found`);
+      const message = `${this.provider} command '${prefix.command}' not found`;
+      if (prefix.source === "override") {
+        throw new Error(message);
+      }
+      throw await defaultProviderExecutableError(prefix.command, message);
     }
     return {
       command: prefix.command,
@@ -2424,12 +2432,14 @@ export class ACPAgentSession implements AgentSession, ACPClient {
           return;
         }
         const summary = summarizeACPRequestError(error);
+        const limit = readGoogleLimitSignal(error) ?? undefined;
         this.finishTurn({
           type: "turn_failed",
           provider: this.provider,
           error: summary.message,
           code: summary.code,
           diagnostic: this.collectDiagnostic(summary.diagnostic ?? summary.message),
+          ...(limit ? { limit } : {}),
           turnId,
         });
       })
@@ -3603,13 +3613,16 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       );
       if (this.activeForegroundTurnId) {
         this.synthesizeCanceledToolCalls();
+        const diagnostic = stderrChunks.join("").trim();
+        const limit = readGoogleLimitSignal(diagnostic) ?? undefined;
         this.finishTurn({
           type: "turn_failed",
           provider: this.provider,
           error:
             this.streamFailure?.message ??
             `ACP agent exited unexpectedly (${code ?? "null"}${signal ? `, ${signal}` : ""})`,
-          diagnostic: stderrChunks.join("").trim() || undefined,
+          diagnostic: diagnostic || undefined,
+          ...(limit ? { limit } : {}),
           turnId: this.activeForegroundTurnId,
         });
       }
@@ -4738,13 +4751,69 @@ function buildEditToolDetail(context: MapToolDetailContext): ToolCallDetail {
 
 function buildSearchAcpToolDetail(context: MapToolDetailContext): ToolCallDetail {
   const { snapshot, textContent, rawInput, rawOutput } = context;
+  const webAction = readWebSearchAction(rawOutput);
+  const webResults = collectWebSearchResults(rawOutput, webAction, snapshot.content);
   return {
     type: "search",
-    query: readString(rawInput, ["query", "pattern"]) ?? snapshot.title,
-    toolName: "search",
+    query:
+      readString(rawInput, ["query", "pattern"]) ??
+      readString(webAction, ["query"]) ??
+      readString(webAction, ["url"]) ??
+      snapshot.title,
+    toolName: webAction || webResults.length > 0 ? "web_search" : "search",
     content: textContent ?? readString(rawOutput, ["content", "text"]),
     filePaths: snapshot.locations?.map((location) => location.path),
+    ...(webResults.length > 0 ? { webResults } : {}),
   };
+}
+
+const WEB_SEARCH_ACTION_TYPES = new Set(["search", "open_page", "find_in_page"]);
+
+/** The OpenAI Responses `web_search_call.action` some ACP agents (Grok) report as `rawOutput.action`. */
+function readWebSearchAction(
+  rawOutput: Record<string, unknown> | null,
+): Record<string, unknown> | null {
+  const action = readRecord(rawOutput?.action);
+  const type = readString(action, ["type"]);
+  return action && type && WEB_SEARCH_ACTION_TYPES.has(type) ? action : null;
+}
+
+function collectWebSearchResults(
+  rawOutput: Record<string, unknown> | null,
+  webAction: Record<string, unknown> | null,
+  content: ToolCallContent[] | null | undefined,
+): Array<{ title: string; url: string }> {
+  const results: Array<{ title: string; url: string }> = [];
+  const seen = new Set<string>();
+  const add = (url: unknown, title: unknown) => {
+    if (typeof url !== "string" || !isWebUrl(url) || seen.has(url)) {
+      return;
+    }
+    seen.add(url);
+    results.push({ title: typeof title === "string" && title.trim() ? title : url, url });
+  };
+  for (const list of [webAction?.sources, rawOutput?.sources, rawOutput?.results]) {
+    if (!Array.isArray(list)) {
+      continue;
+    }
+    for (const entry of list) {
+      const record = readRecord(entry);
+      add(record?.url, record?.title);
+    }
+  }
+  for (const item of content ?? []) {
+    if (item.type === "content" && item.content.type === "resource_link") {
+      add(item.content.uri, item.content.title ?? item.content.name);
+    }
+  }
+  if (readString(webAction, ["type"]) === "open_page") {
+    add(webAction?.url, undefined);
+  }
+  return results;
+}
+
+function isWebUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value);
 }
 
 function buildShellToolDetail(context: MapToolDetailContext): ToolCallDetail {

@@ -9,10 +9,13 @@ import { SpreadsheetFilePane } from "./pane";
 // CSV/TSV already have source editing, drafts and conflict recovery. Keep that
 // owner mounted and reachable alongside the new read-only presentation.
 export function SpreadsheetWithSource({
-  source,
+  children,
   navigationRevision,
   ...props
-}: Parameters<typeof SpreadsheetFilePane>[0] & { source: ReactNode; navigationRevision: number }) {
+}: Parameters<typeof SpreadsheetFilePane>[0] & {
+  children: ReactNode;
+  navigationRevision: number;
+}) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<"preview" | "source">(
     props.location.lineStart ? "source" : "preview",
@@ -37,7 +40,7 @@ export function SpreadsheetWithSource({
       <RetainedPanel active={mode === "preview"}>
         <SpreadsheetFilePane {...props} />
       </RetainedPanel>
-      <RetainedPanel active={mode === "source"}>{source}</RetainedPanel>
+      <RetainedPanel active={mode === "source"}>{children}</RetainedPanel>
     </View>
   );
 }

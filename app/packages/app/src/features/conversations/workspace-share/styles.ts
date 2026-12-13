@@ -22,6 +22,9 @@ export const sharedChatStyles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     fontFamily: theme.fontFamily.mono,
   },
+  choices: { gap: theme.spacing[3] },
+  termsHeader: { alignSelf: "flex-start" },
+  termsList: { gap: theme.spacing[2], alignItems: "flex-start" },
   card: { padding: theme.spacing[4], gap: theme.spacing[3] },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
   banner: {

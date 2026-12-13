@@ -1,4 +1,4 @@
-export { ProviderHistoryPanel } from "./panel";
+export { AddAllChats } from "./add-all";
 export {
   createProviderHistoryModel,
   type ProviderHistoryClient,

@@ -1,3 +1,4 @@
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { act, type ComponentProps, type ElementType } from "react";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -12,7 +13,10 @@ type DiagnosticSheetProps = ComponentProps<
 >;
 const fixture = vi.hoisted(() => ({ exports: [] as string[] }));
 
-vi.mock("@/desktop/host", () => ({ isElectronRuntime: () => true }));
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
+  isElectronRuntime: () => true,
+}));
 vi.mock("@/utils/app-version", () => ({ resolveAppVersion: () => "0.1.8-test" }));
 vi.mock("@/constants/build-profile", () => ({ isDevelopmentBuild: false, isProfileBuild: false }));
 vi.mock("expo-router", () => ({ usePathname: () => "/library" }));
@@ -30,16 +34,13 @@ vi.mock("@/features/file-previews/device-file-save", () => ({
 // Support-report collection is deliberately outside this regression fixture.
 const diagnosticFixtureHeader = vi.hoisted(() => ({ title: "Diagnostics fixture" }));
 
-vi.mock("@/components/app-diagnostic-sheet", async () => {
-  const { AdaptiveModalSheet } = await import("@/components/adaptive-modal-sheet");
-  return {
-    AppDiagnosticSheet: ({ visible, onClose, testSessionEntry }: DiagnosticSheetProps) => (
-      <AdaptiveModalSheet visible={visible} onClose={onClose} header={diagnosticFixtureHeader}>
-        {testSessionEntry}
-      </AdaptiveModalSheet>
-    ),
-  };
-});
+vi.mock("@/components/app-diagnostic-sheet", () => ({
+  AppDiagnosticSheet: ({ visible, onClose, testSessionEntry }: DiagnosticSheetProps) => (
+    <AdaptiveModalSheet visible={visible} onClose={onClose} header={diagnosticFixtureHeader}>
+      {testSessionEntry}
+    </AdaptiveModalSheet>
+  ),
+}));
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {
   const React = await import("react");

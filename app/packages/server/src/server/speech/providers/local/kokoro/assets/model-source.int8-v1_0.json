@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "modelId": "kokoro-int8-multi-lang-v1_0",
+  "qualification": "qualified",
+  "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_0.tar.bz2",
+  "archiveSha256": "72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653",
+  "files": [
+    {
+      "name": "model.int8.onnx",
+      "sha256": "75635ea3b85a32d00094dcdd61a258aba87c160f7c264c304a7b3ae9d734195e",
+      "bytes": 114202993
+    },
+    {
+      "name": "voices.bin",
+      "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+      "bytes": 28200960
+    },
+    {
+      "name": "tokens.txt",
+      "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425",
+      "bytes": 687
+    },
+    {
+      "name": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  ],
+  "limitation": "Canonical archive and four selected members verified by SHA-256 on 2026-12-10 (voices.bin, tokens.txt and the Apache-2.0 LICENSE match kokoro-multi-lang-v1_0). Only the four pinned members are extracted; the archive's lexicon and rule files are never written or shipped. Optional, not the default. Synthesis was exercised on Windows x64 only; no listening comparison against the fp32 model has been recorded."
+}

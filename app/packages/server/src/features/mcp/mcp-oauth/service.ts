@@ -15,6 +15,8 @@ import { McpOauthStoreError, type McpOauthRecord, type McpOauthStore } from "./s
 
 const FLOW_LIFETIME_MS = 5 * 60_000;
 const REFRESH_SKEW_MS = 60_000;
+const PORT_RETRIES = 4;
+const PORT_RETRY_MS = 60;
 const BEARER_TOKEN = /^[A-Za-z0-9\-._~+/]+=*$/;
 
 export type McpOauthStatus =
@@ -40,7 +42,17 @@ export interface McpOauthStartInput {
   scope?: string;
   /** Only needed when the authorization server offers no dynamic registration. */
   client?: OauthClient;
+  /**
+   * Listen on this loopback port instead of a free one, so the return address is the same every
+   * time. A port that cannot be bound fails the start; there is no fallback to another port.
+   */
+  callbackPort?: number;
+  /** Use the client this host kept for the name, in memory or in its token record. */
+  reuseClient?: boolean;
 }
+
+/** Ports below this need elevated rights on some systems and are not offered. */
+export const MIN_CALLBACK_PORT = 1024;
 
 interface Flow {
   name: string;
@@ -77,6 +89,12 @@ export class McpOauthService {
   private readonly outcome = new Map<string, McpOauthStatus>();
   private readonly refreshing = new Map<string, Promise<McpOauthRecord>>();
   private readonly refreshFailed = new Set<string>();
+  /**
+   * The OAuth client a person typed for a name, held in memory only so a retry needs no retyping.
+   * The secret in it never reaches a log, a status or a disk file of its own: a finished sign-in
+   * moves it into the token record, and a disconnect, cancel or registry edit drops it.
+   */
+  private readonly retained = new Map<string, { client: OauthClient; serverUrl: string }>();
   /** Monotonic per-name generation. Every start, disconnect and registry edit retires one. */
   private readonly epochs = new Map<string, number>();
   private readonly fetch: GuardedFetch;
@@ -113,8 +131,18 @@ export class McpOauthService {
     this.outcome.delete(input.name);
     this.refreshFailed.delete(input.name);
     try {
+      const port = input.callbackPort;
+      if (
+        port !== undefined &&
+        (!Number.isInteger(port) || port < MIN_CALLBACK_PORT || port > 65_535)
+      )
+        throw new McpOauthError("MCP_OAUTH_PORT_INVALID");
       const metadata = await discoverAuthorizationServer(input.serverUrl, this.fetch);
       if (!this.epochIs(input.name, epoch)) return this.status(input.name);
+      const typed = input.client ?? (input.reuseClient ? await this.keptClient(input) : undefined);
+      if (input.reuseClient && !typed) throw new McpOauthError("MCP_OAUTH_CLIENT_REQUIRED");
+      if (input.client)
+        this.retained.set(input.name, { client: input.client, serverUrl: input.serverUrl });
       const { verifier, challenge } = createPkce();
       const state = randomState();
       await this.listen({
@@ -122,8 +150,9 @@ export class McpOauthService {
         epoch,
         serverUrl: input.serverUrl,
         state,
+        port,
         prepare: async (redirectUri) => {
-          const client = input.client ?? (await registerClient(metadata, redirectUri, this.fetch));
+          const client = typed ?? (await registerClient(metadata, redirectUri, this.fetch));
           return {
             client,
             url: buildAuthorizationUrl({
@@ -185,6 +214,7 @@ export class McpOauthService {
     epoch: number;
     serverUrl: string;
     state: string;
+    port?: number;
     prepare: (redirectUri: string) => Promise<{ client: OauthClient; url: string }>;
     complete: (code: string, redirectUri: string, client: OauthClient) => Promise<McpOauthRecord>;
   }): Promise<Flow> {
@@ -225,6 +255,8 @@ export class McpOauthService {
             return;
           }
           await this.deps.store.set(name, record);
+          // The token record now holds the client; the in-memory copy has done its job.
+          this.retained.delete(name);
           respond(200, "Connected. You can close this tab and return to Amble.");
           this.finish(active, { state: "connected" });
         } catch (error) {
@@ -243,10 +275,7 @@ export class McpOauthService {
         }
       })();
     });
-    await new Promise<void>((resolve, reject) => {
-      server.once("error", reject);
-      server.listen(0, "127.0.0.1", resolve);
-    });
+    await this.bind(server, input.port);
     const address = server.address();
     if (!address || typeof address !== "object") {
       server.close();
@@ -279,6 +308,54 @@ export class McpOauthService {
       throw error;
     }
     return created;
+  }
+
+  /**
+   * Binds the loopback listener. A fixed port that is taken is a clear failure, never a quiet move
+   * to another port, because the vendor console holds the exact return address. A flow of the same
+   * name that was just replaced may still be releasing it, so a taken port is tried again briefly.
+   */
+  private async bind(server: Server, port: number | undefined): Promise<void> {
+    const attempts = port === undefined ? 1 : PORT_RETRIES;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          server.once("error", reject);
+          server.listen(port ?? 0, "127.0.0.1", () => {
+            server.removeListener("error", reject);
+            resolve();
+          });
+        });
+        return;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        const taken = code === "EADDRINUSE" || code === "EACCES";
+        if (port === undefined || !taken) throw error;
+        if (attempt >= attempts) throw new McpOauthError("MCP_OAUTH_PORT_BUSY");
+        await new Promise((resolve) => setTimeout(resolve, PORT_RETRY_MS));
+      }
+    }
+  }
+
+  /** The client kept for this name: the one typed earlier, else the one in a matching token record. */
+  private async keptClient(input: McpOauthStartInput): Promise<OauthClient | undefined> {
+    const held = this.retained.get(input.name);
+    if (held?.serverUrl === input.serverUrl) return held.client;
+    const record = await this.deps.store.get(input.name).catch(() => null);
+    if (!record || record.serverUrl !== input.serverUrl) return undefined;
+    return {
+      clientId: record.clientId,
+      ...(record.clientSecret ? { clientSecret: record.clientSecret } : {}),
+      ...(record.tokenAuthMethod ? { authMethod: record.tokenAuthMethod } : {}),
+    };
+  }
+
+  /** Whether a start with `reuseClient` would find a client. Never reveals the client itself. */
+  async hasClient(name: string, serverUrl?: string): Promise<boolean> {
+    const held = this.retained.get(name);
+    if (held && (serverUrl === undefined || held.serverUrl === serverUrl)) return true;
+    const record = await this.deps.store.get(name).catch(() => null);
+    return Boolean(record && (serverUrl === undefined || record.serverUrl === serverUrl));
   }
 
   private finish(flow: Flow, status: McpOauthStatus) {
@@ -340,6 +417,7 @@ export class McpOauthService {
       this.outcome.delete(name);
       this.refreshFailed.delete(name);
       this.refreshing.delete(name);
+      this.retained.delete(name);
       await this.deps.store.delete(name).catch(() => undefined);
       changed = true;
     }
@@ -348,6 +426,7 @@ export class McpOauthService {
       this.bump(flow.name);
       this.cancelFlow(flow);
       this.outcome.delete(flow.name);
+      this.retained.delete(flow.name);
       changed = true;
     }
     return changed;
@@ -379,6 +458,7 @@ export class McpOauthService {
     this.outcome.delete(name);
     this.refreshFailed.delete(name);
     this.refreshing.delete(name);
+    this.retained.delete(name);
     await this.deps.store.delete(name);
     this.notify();
   }

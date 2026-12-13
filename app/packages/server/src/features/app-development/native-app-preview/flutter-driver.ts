@@ -24,7 +24,7 @@ import {
   type FlutterBuildStorage,
 } from "./flutter-device.js";
 import type { IosTargetInputBridgeFactory } from "./ios-runtime.js";
-import { inspectIosDestinations } from "./ios-destinations.js";
+import { inspectIosDestinations, isTablet, offeredTablets } from "./ios-destinations.js";
 import { runNativeCommand } from "./command.js";
 import { nativeToolEnvironment } from "./environment.js";
 
@@ -112,7 +112,9 @@ async function simulatorChoices(input: InspectInput, options: FlutterPreviewDriv
     ]);
     assertFlutterAuthority(input);
     if (runtimes.exitCode || devices.exitCode) return [];
-    return inspectIosDestinations(runtimes.stdout, devices.stdout, process.arch).slice(0, 8);
+    const all = inspectIosDestinations(runtimes.stdout, devices.stdout, process.arch);
+    const phones = all.filter((item) => !isTablet(item.deviceType)).slice(0, 8);
+    return [...phones, ...offeredTablets(all)];
   } catch {
     assertFlutterAuthority(input);
     return [];

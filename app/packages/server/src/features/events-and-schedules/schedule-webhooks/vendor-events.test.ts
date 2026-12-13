@@ -9,6 +9,7 @@ import {
   publicVendor,
   summarizeEvent,
   verifyVendorDelivery,
+  type VendorHeaders,
 } from "./vendor-events.js";
 
 const SECRET = "vendor-secret-for-tests";
@@ -24,7 +25,7 @@ function codeOf(run: () => unknown): string {
   }
   return "NO_ERROR";
 }
-const gh = (body: Buffer, headers: Record<string, string | undefined>) =>
+const gh = (body: Buffer, headers: VendorHeaders) =>
   verifyVendorDelivery({ provider: "github", secret: SECRET }, body, headers, NOW);
 
 const ghBody = Buffer.from(JSON.stringify({ action: "opened", number: 7 }));
@@ -56,6 +57,22 @@ it("github: rejects wrong secret, tampered body, bad prefix and missing header",
     "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_INVALID",
   );
   expect(codeOf(() => gh(ghBody, {}))).toBe("SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_MISSING");
+});
+it("refuses a duplicated signature header as invalid instead of throwing", () => {
+  const duplicated = [`sha256=${sign(ghBody)}`, `sha256=${sign(ghBody)}`];
+  expect(codeOf(() => gh(ghBody, { "x-hub-signature-256": duplicated }))).toBe(
+    "SCHEDULE_WEBHOOK_VENDOR_SIGNATURE_INVALID",
+  );
+});
+it("ignores a duplicated delivery id and duplicates in derived event headers", () => {
+  const result = gh(ghBody, {
+    "x-hub-signature-256": `sha256=${sign(ghBody)}`,
+    "x-github-delivery": ["first", "second"],
+  });
+  expect(result.deliveryId).toMatch(/^github-sha256-[a-f0-9]{64}$/u);
+  expect(
+    deriveEventName("github", { "x-github-event": ["push", "pull_request"] }, { action: "opened" }),
+  ).toBeUndefined();
 });
 it("refuses empty and oversized bodies before any signature work", () => {
   const huge = Buffer.alloc(VENDOR_BODY_LIMIT_BYTES + 1, 0x20);

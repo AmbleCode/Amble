@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
-  Pressable,
   Text,
   View,
   type GestureResponderEvent,
   type LayoutChangeEvent,
 } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type {
@@ -16,7 +16,8 @@ import type {
   BotTeachDraftSummary,
 } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { FormTextInput } from "@/components/ui/form-field";
+import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import { botsComputerLiveKeys } from "./computer-pane-keys";
 import { styles } from "../styles";
 import {
@@ -544,7 +545,7 @@ export function LivePage({
       </Pressable>
       {inputEnabled && (
         <>
-          <EditingTextInput
+          <FormTextInput
             accessibilityLabel={t("Type into the page")}
             placeholder={t("Type into the page")}
             ref={inputRef}

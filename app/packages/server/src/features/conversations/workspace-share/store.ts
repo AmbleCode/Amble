@@ -21,6 +21,10 @@ const ShareRecordSchema = z
      */
     secretDigest: z.string(),
     expiresAt: z.number(),
+    /** COMPAT(workspaceShareViewOnly): records made before it have neither and allow sending. */
+    mode: z.enum(["view", "send"]).optional(),
+    /** How long a renewal lasts: the lifetime chosen when the link was made. */
+    durationMs: z.number().optional(),
     failedAttempts: z.number(),
     ended: z.object({ at: z.number(), reason: z.string() }).strict().nullable(),
   })

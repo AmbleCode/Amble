@@ -20,6 +20,7 @@ function fakeEnvironment(
   extraExisting: string[] = [],
   observed?: { command: string; args: string[] }[],
   defaultStdout = "ok",
+  platform?: NodeJS.Platform,
 ): StoreReleaseEnvironment {
   const files = new Map<string, string>([
     ["/proj/app.json", appJson],
@@ -33,6 +34,7 @@ function fakeEnvironment(
     ...extraExisting,
   ]);
   return {
+    ...(platform ? { platform } : {}),
     async run(command, args) {
       observed?.push({ command, args });
       const isRequestedFailure =
@@ -79,7 +81,12 @@ function createConsent(granted = false) {
   };
 }
 
-function harness(failCommand?: string, extraExisting: string[] = [], defaultStdout?: string) {
+function harness(
+  failCommand?: string,
+  extraExisting: string[] = [],
+  defaultStdout?: string,
+  platform?: NodeJS.Platform,
+) {
   const emitted: Emitted = { messages: [] };
   const observed: { command: string; args: string[] }[] = [];
   const logger = { error: vi.fn() } as unknown as pino.Logger;
@@ -87,7 +94,7 @@ function harness(failCommand?: string, extraExisting: string[] = [], defaultStdo
   const session = new StoreSubmissionSession({
     host: { emit: (message) => emitted.messages.push(message) },
     logger,
-    environment: fakeEnvironment(failCommand, extraExisting, observed, defaultStdout),
+    environment: fakeEnvironment(failCommand, extraExisting, observed, defaultStdout, platform),
     projectCodeConsent: consent,
   });
   return { session, emitted, observed, consent };
@@ -670,7 +677,8 @@ test("an upload reports no value, so its output is never mistaken for one", asyn
 });
 
 test("the catalog names what this project still needs before an action can run", async () => {
-  const { session, emitted } = harness();
+  // match is only ready on a Mac.
+  const { session, emitted } = harness(undefined, [], undefined, "darwin");
   await session.handleActionsListRequest({
     type: "publish.store.actions.list.request",
     cwd: "/proj",
@@ -766,7 +774,7 @@ test("refuses an action in a project that ships a fastlane lane", async () => {
 });
 
 test("reports a missing signing repository for match", async () => {
-  const { session, emitted } = harness();
+  const { session, emitted } = harness(undefined, [], undefined, "darwin");
   await session.handleActionRequest({
     type: "publish.store.action.request",
     cwd: "/proj",

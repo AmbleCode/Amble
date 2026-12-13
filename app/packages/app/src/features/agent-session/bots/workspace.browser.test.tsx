@@ -8,7 +8,7 @@ import { DotsWorkspace, type BotsConversationControls } from "./workspace";
 import { createDotsRepository } from "./repository";
 import { addDot, addPage, addSpace, editPage, removeDot } from "./actions";
 import { MASCOT_CHOICES } from "./mascot-characters";
-import { emptyDotsData, type Dot, type Page } from "./model";
+import { emptyDotsData, type Dot, type DotsData, type Page } from "./model";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { FormTextInput } from "@/components/ui/form-field";
@@ -1000,7 +1000,11 @@ test.each([
 // The shared Vitest alias stubs every icon to null, which leaves icon-only controls (the chat
 // search clear button, the specialist/refresh buttons) empty and 0x0, so a user-level click on
 // them is rejected as not visible. Render the real icons, as the other appearance fixtures do.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
+// lucide-react has no `Summary` icon, which the chat stream imports from the native package.
+vi.mock("lucide-react-native", async () => ({
+  ...(await import("lucide-react")),
+  Summary: () => null,
+}));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [
@@ -2091,5 +2095,270 @@ test("template suggestions fill the live composer owner when one is available", 
     await act(async () => root.unmount());
     container.remove();
     vi.unstubAllGlobals();
+  }
+});
+
+async function mountWorkspace(
+  data: Partial<DotsData>,
+  options: {
+    width?: number;
+    footerActions?: Record<string, unknown>;
+    actions?: Partial<DotsWorkspaceActions>;
+  } = {},
+) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(options.width ?? 1440, 900);
+  let stored: string | null = null;
+  const repository = createDotsRepository({
+    getItem: async () => stored,
+    setItem: async (_key, value) => {
+      stored = value;
+    },
+    removeItem: async () => {
+      stored = null;
+    },
+  });
+  await repository.load();
+  repository.change(() => ({ ...emptyDotsData(), ...data }));
+  let nextId = 0;
+  function Fixture() {
+    const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
+    const [actions] = useState<DotsWorkspaceActions>(() =>
+      withComposerTestDouble(
+        {
+          change: repository.change,
+          createId: () => `created-${++nextId}`,
+          confirm: async () => true,
+          prepareChat: noWorkspaceAction,
+          ...options.actions,
+        },
+        () => repository.getSnapshot().data,
+      ),
+    );
+    const [footerActions] = useState(() => options.footerActions ?? {});
+    return (
+      <MotionlessWorkspace
+        snapshot={snapshot}
+        actions={actions}
+        retry={noWorkspaceAction}
+        copyBackup={noWorkspaceAction}
+        reloadSaved={noWorkspaceAction}
+        renderConversation={renderToggleOnly}
+        footerActions={footerActions}
+      />
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  Object.assign(container.style, { height: "100vh", display: "flex" });
+  const root = createRoot(container);
+  await act(async () => root.render(<Fixture />));
+  return {
+    repository,
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      vi.unstubAllGlobals();
+    },
+  };
+}
+
+test("a removed Bot is listed in Memories & research and Restore brings it back", async () => {
+  const removed = (id: string, name: string, removedAt: number) => ({
+    dot: { id, name, instructions: "Kept instructions.", spaceId: null },
+    removedAt,
+  });
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    removedDots: [removed("helper", "Old helper", 2), removed("scout", "Scout", 1)],
+  });
+  try {
+    await page.getByRole("button", { name: "Memories & research", exact: true }).click();
+    await expect.element(page.getByTestId("bot-removed-bot-helper")).toBeVisible();
+    await expect.element(page.getByTestId("bot-removed-bot-scout")).toBeVisible();
+    await page.getByRole("button", { name: "Restore Old helper", exact: true }).click();
+    await vi.waitFor(() =>
+      expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer", "helper"]),
+    );
+    const data = repository.getSnapshot().data;
+    expect(data.dots[1]).toMatchObject({ name: "Old helper", instructions: "Kept instructions." });
+    expect(data.removedDots?.map((entry) => entry.dot.id)).toEqual(["scout"]);
+    // A restored Bot is kept: automatic cleanup leaves it alone from now on.
+    expect(data.keptDotIds).toEqual(["helper"]);
+    await expect.element(page.getByTestId("bot-removed-bot-helper")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-removed-bot-scout")).toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Edit Bot > Projects adds the Bot to a project, makes a new one, and removes it again", async () => {
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    selectedDotId: "writer",
+    projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: [] }],
+  });
+  const projects = () =>
+    (repository.getSnapshot().data.projects ?? []).map((project) => [project.name, project.dotIds]);
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    await expect
+      .element(page.getByTestId("bot-settings-projects"))
+      .toHaveTextContent(/botsHeadings\.none/);
+    await page.getByTestId("bot-settings-projects-toggle").click();
+    await page.getByRole("switch", { name: "botsHeadings.inProject", exact: true }).first().click();
+    await vi.waitFor(() => expect(projects()).toEqual([["Launch", ["writer"]]]));
+    await page
+      .getByRole("textbox", { name: "botsHeadings.newProject", exact: true })
+      .fill("Research");
+    await page.getByTestId("bots-new-project-add").click();
+    await vi.waitFor(() =>
+      expect(projects()).toEqual([
+        ["Launch", ["writer"]],
+        ["Research", ["writer"]],
+      ]),
+    );
+    await expect
+      .element(page.getByTestId("bot-settings-projects"))
+      .toHaveTextContent(/Launch, Research/);
+    await page.getByRole("switch", { name: "botsHeadings.inProject", exact: true }).first().click();
+    await vi.waitFor(() =>
+      expect(projects()).toEqual([
+        ["Launch", []],
+        ["Research", ["writer"]],
+      ]),
+    );
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Bot settings save as you type, Done keeps them, and Delete asks first and runs once", async () => {
+  let answer = false;
+  const confirm = vi.fn(async () => answer);
+  let finish: () => void = () => undefined;
+  const deleteSpecialist = vi.fn(
+    (_dot: Dot) =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const { repository, cleanup } = await mountWorkspace(
+    {
+      dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+      selectedDotId: "writer",
+      tasks: { writer: "An unsent task" },
+    },
+    { actions: { confirm, deleteSpecialist } },
+  );
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    for (const group of ["What it works on", "How it speaks", "Permissions"])
+      await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
+    // Every edit is saved straight away; there is no Save button.
+    await page.getByRole("textbox", { name: "Specialist name", exact: true }).fill("Editor");
+    await vi.waitFor(() => expect(repository.getSnapshot().data.dots[0]!.name).toBe("Editor"));
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect.element(page.getByTestId("bot-settings-pane")).not.toBeInTheDocument();
+    expect(repository.getSnapshot().data.dots[0]!.name).toBe("Editor");
+    expect(repository.getSnapshot().data.tasks).toEqual({ writer: "An unsent task" });
+
+    // Declining the confirmation deletes nothing.
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    const remove = page.getByRole("button", { name: "Delete bot", exact: true });
+    await remove.click();
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(deleteSpecialist).not.toHaveBeenCalled();
+
+    // Confirmed: the host removal runs once, and the button stays off while it runs.
+    answer = true;
+    await remove.click();
+    await vi.waitFor(() => expect(deleteSpecialist).toHaveBeenCalledTimes(1));
+    await expect.element(remove).toBeDisabled();
+    await act(async () => finish());
+    expect(deleteSpecialist).toHaveBeenCalledTimes(1);
+    expect(deleteSpecialist.mock.calls[0]![0]).toMatchObject({ id: "writer" });
+    await expect.element(page.getByTestId("bot-settings-pane")).not.toBeInTheDocument();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Delete without a reachable computer keeps the Bot and says why", async () => {
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    selectedDotId: "writer",
+  });
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    await page.getByRole("button", { name: "Delete bot", exact: true }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("botsActions.deleteSpecialistFailed");
+    expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer"]);
+    await expect.element(page.getByTestId("bot-settings-pane")).toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Bots settings > Advanced clears chat links after asking and imports computer Spaces", async () => {
+  let answer = false;
+  const confirm = vi.fn(async () => answer);
+  const importHostSpaces = vi.fn(async (serverId: string) => {
+    if (serverId !== "host") throw new Error("unreachable");
+  });
+  const { repository, cleanup } = await mountWorkspace(
+    {
+      dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+      tasks: { writer: "An unsent task" },
+      chats: [
+        {
+          draftId: "saved",
+          dotId: "writer",
+          pageId: null,
+          title: "Saved",
+          createdAt: 1,
+          serverId: "host",
+          workspaceId: "workspace",
+          agentId: "agent",
+        },
+      ],
+    },
+    {
+      actions: {
+        confirm,
+        importHostSpaces,
+        hosts: [{ serverId: "host", label: "Studio PC", available: true }],
+      } as Partial<DotsWorkspaceActions>,
+    },
+  );
+  try {
+    await page.getByRole("button", { name: "Bots settings", exact: true }).click();
+    await page.getByTestId("chords-settings-advanced-toggle").click();
+    await page.getByTestId("bot-settings-clear-links").click();
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    // Declined: every link stays.
+    expect(repository.getSnapshot().data.chats).toHaveLength(1);
+    answer = true;
+    await page.getByTestId("bot-settings-clear-links").click();
+    await vi.waitFor(() => expect(repository.getSnapshot().data.chats).toEqual([]));
+    // The links go; the Bot and its unsent draft stay.
+    expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer"]);
+    expect(repository.getSnapshot().data.tasks).toEqual({ writer: "An unsent task" });
+    await expect.element(page.getByTestId("bot-settings-clear-links")).not.toBeInTheDocument();
+
+    const importButton = page.getByRole("button", { name: "Import computer Spaces", exact: true });
+    await expect.element(importButton).toBeDisabled();
+    await page.getByText("Choose a computer", { exact: true }).click();
+    await page.getByText("Studio PC", { exact: true }).last().click();
+    await importButton.click();
+    expect(importHostSpaces).toHaveBeenCalledWith("host");
+    await expect.element(page.getByText(/Computer Space links imported/)).toBeVisible();
+  } finally {
+    await cleanup();
   }
 });

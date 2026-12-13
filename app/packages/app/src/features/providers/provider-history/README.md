@@ -1,12 +1,13 @@
 # Provider history
 
-`index.ts` exposes the provider-first intake panel in **Import a conversation →
-Choose app**, from both Library and workspace. Choosing installed agent software
-starts discovery and serial import immediately; no file picker, individual session
-selection or second Import button is needed. This is explicit intake on the chosen
-computer, not background account synchronization.
+`index.ts` exposes **Add all {{provider}} chats** in **Import a conversation →
+Agent sessions**, from both Library and workspace, once one provider is chosen in
+the list's filter (or only one exists). Pressing it starts discovery and serial
+import; no individual session selection is needed. This is explicit intake on the
+chosen computer, not background account synchronization. The former "Choose app"
+tab is gone (owner, 2026-12-10): Agent sessions already chooses by provider.
 
-The panel delegates to the existing host session-list/import owners. It queries
+It delegates to the existing host session-list/import owners. It queries
 one provider/account identity at a time, reads 200-row pages until the host returns
 no remaining candidates, preserves each source cwd, and lets workspace provisioning
 resolve its original project/workspace. It does not place everything into the
@@ -34,21 +35,13 @@ discoverable candidate set was exhausted, not recovery of unavailable/cloud data
 
 Personal ChatGPT web/app chats and Claude web/app chats/projects are distinct from
 Codex/Claude Code sessions. ChatGPT's documented identity/plan scopes do not grant
-history access. Amble has no supported personal Claude-history connection. Those app
-choices state unavailability and retain optional file/text handoff; they do not
-pretend a coding-session import synchronizes consumer chats. No cookies, credentials,
-private account API or browser scraping are added. The original individual-session,
-Amble-history, export and link/message intake surfaces remain reachable in their tabs;
-consumer handoff drafts survive source switching.
+history access. Amble has no supported personal Claude-history connection. The
+**Import file or text** tab states this beside the handoff form; nothing pretends a
+coding-session import synchronizes consumer chats. No cookies, credentials, private
+account API or browser scraping are added.
 
 The model owns request generations and disposal. Closing, changing computer/project
 or replacing a client prevents late responses from starting later imports or
-changing the new scope. Switching tabs stops intake after its active request. The
-themed panel uses existing controls, tokens and provider icons. Coding sessions and
-web/app chats have separate groups, including when their brand mark is shared.
-Hover/keyboard hints and accessible names identify standard brands; custom accounts
-retain visible wrapping labels and use the selected computer's existing icon registry.
-The result identifies the selected app/account on compact devices as well. See the
-[icon follow-up](../../../../../../docs/implementation/provider-history-icons-20261002.md).
-Unit/browser fixtures verify these behaviors; installed provider,
+changing the new scope. Switching tabs or the provider filter stops intake after its
+active request. Unit/browser fixtures verify these behaviors; installed provider,
 remote-device and mixed-release acceptance remain separate checks.

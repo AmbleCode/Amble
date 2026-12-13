@@ -154,8 +154,6 @@ function matchesCapturedFrame(
     frame.grantId === request.grantId &&
     frame.generation === request.generation &&
     frame.sequence === request.sequence &&
-    frame.width === request.width &&
-    frame.height === request.height &&
     frame.codec === "png"
   );
 }

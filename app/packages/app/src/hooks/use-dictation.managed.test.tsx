@@ -83,6 +83,7 @@ let switchHost: () => void;
 let api: UseDictationResult;
 let transcript: ReturnType<typeof vi.fn<UseDictationOptions["onTranscript"]>>;
 let client: ReturnType<typeof makeClient>;
+let errors: ReturnType<typeof vi.fn<NonNullable<UseDictationOptions["onError"]>>>;
 function makeClient() {
   const listeners = new Set<(next: { status: string }) => void>();
   const partials = new Set<(message: unknown) => void>();
@@ -138,13 +139,14 @@ beforeEach(() => {
     volume: 0,
   };
   transcript = vi.fn();
+  errors = vi.fn();
   client = makeClient();
   function Harness({ serverId = "host", hostClient = client }) {
     api = useDictation({
       serverId,
       client: hostClient as unknown as UseDictationOptions["client"],
       onTranscript: transcript,
-      onError: vi.fn(),
+      onError: errors,
     });
     return null;
   }
@@ -466,5 +468,35 @@ describe("dictation reconnect preservation", () => {
     expect(api.status).toBe("idle");
     expect(api.startError).toBe("startFailed");
     expect(api.isRecording).toBe(false);
+  });
+});
+
+describe("dictation start that cannot record", () => {
+  async function press() {
+    await act(async () => api.startDictation());
+  }
+
+  it("says to turn on third-party AI instead of ignoring the microphone", async () => {
+    fixture.consentAllowed = false;
+    await press();
+    expect(fixture.audio.start).not.toHaveBeenCalled();
+    expect(errors).toHaveBeenCalledWith(expect.objectContaining({ message: "Consent required" }));
+  });
+
+  it("explains a computer that has not allowed voice", async () => {
+    await change({ capabilities: {} });
+    await press();
+    expect(fixture.audio.start).not.toHaveBeenCalled();
+    expect(errors).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining("Voice is unavailable") }),
+    );
+  });
+
+  it("records again after a reconnect that left the computer's voice status unchanged", async () => {
+    await act(async () => client.setConnected(false));
+    await act(async () => client.setConnected(true));
+    await press();
+    expect(fixture.audio.start).toHaveBeenCalledTimes(1);
+    expect(api.isRecording).toBe(true);
   });
 });

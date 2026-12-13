@@ -1,7 +1,12 @@
 import { expect, test, vi } from "vitest";
 import { Platform } from "react-native";
 import { openRemotePreview } from "@/features/mobile-viewer/client-preview";
-import { createWorkspaceBrowser, useBrowserStore } from "@/desktop/browser/store";
+import {
+  createFixedBrowserViewport,
+  createWorkspaceBrowser,
+  previewSizeKey,
+  useBrowserStore,
+} from "@/desktop/browser/store";
 import {
   collectAllPanes,
   collectAllTabs,
@@ -646,5 +651,47 @@ test("desktop Studio opens as a normal tab and keeps the existing agent draft", 
         useBrowserStore.getState().removeBrowser(tab.target.browserId);
       store.closeTab(workspaceKey, tab.tabId);
     }
+  }
+});
+
+test("reopening a saved view keeps the size chosen for it in that workspace", async () => {
+  const workspaceId = crypto.randomUUID();
+  const workspaceKey = `view-size:${workspaceId}`;
+  const mobile = createFixedBrowserViewport(390, 844);
+  const target = {
+    id: "mobile",
+    name: "Mobile",
+    scriptName: "mobile",
+    viewport: { mode: "fixed" as const, width: 390, height: 844 },
+  };
+  const input = {
+    workspaceKey,
+    url: "http://localhost:5173",
+    isCompact: false,
+    previewTarget: target,
+  };
+  const store = useWorkspaceLayoutStore.getState();
+  const viewport = () => {
+    const tab = store
+      .getWorkspaceTabs(workspaceKey)
+      .find((entry) => entry.target.kind === "browser");
+    return tab?.target.kind === "browser"
+      ? useBrowserStore.getState().browsersById[tab.target.browserId]?.viewport
+      : undefined;
+  };
+  await openStudioPreview(input);
+  expect(viewport()).toEqual(mobile);
+  useBrowserStore
+    .getState()
+    .rememberPreviewSize(
+      { key: previewSizeKey("view-size", workspaceId, "mobile"), viewViewport: target.viewport },
+      { viewport: { mode: "responsive" } },
+    );
+  await openStudioPreview(input);
+  expect(viewport()).toEqual({ mode: "responsive" });
+  for (const tab of store.getWorkspaceTabs(workspaceKey)) {
+    if (tab.target.kind === "browser")
+      useBrowserStore.getState().removeBrowser(tab.target.browserId);
+    store.closeTab(workspaceKey, tab.tabId);
   }
 });

@@ -31,6 +31,13 @@ describe("signed host edition", () => {
     );
     expect(resolveHostDistribution(bundle).edition).toBe("mac-app-store-host");
   });
+  it("finds the outer application for a Node host running in the Plugin Helper", () => {
+    expect(
+      appResourcesForExecutable(
+        "/Applications/Lyre Foundation.app/Contents/Frameworks/Amble Helper (Plugin).app/Contents/MacOS/Amble Helper (Plugin)",
+      ),
+    ).toBe("/Applications/Lyre Foundation.app/Contents/Resources");
+  });
   it("still finds the owner of a Node helper named before the Amble rename", () => {
     expect(
       appResourcesForExecutable(

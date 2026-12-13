@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { type ReactNode, useCallback } from "react";
+import type { ReactNode } from "react";
 import { FolderPlus, Import, Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -56,15 +56,10 @@ function SidebarEmptyStateCard({
  */
 export function SidebarFilterEmptyState() {
   const { t } = useTranslation();
-  const clearLabelFilter = useSidebarViewStore((state) => state.clearLabelFilter);
-  const clearProjectFilters = useSidebarViewStore((state) => state.clearProjectFilters);
   // Clears every filter that can empty the list, not just the one that did. The card names no
-  // filter, so a Clear that undid only one of two active filters would leave it on screen looking
-  // like it had failed.
-  const clearFilters = useCallback(() => {
-    clearLabelFilter();
-    clearProjectFilters();
-  }, [clearLabelFilter, clearProjectFilters]);
+  // filter, so a Clear that undid only one of the active filters would leave it on screen looking
+  // like it had failed. Background workspaces are one of those: hidden ones can empty the list.
+  const clearFilters = useSidebarViewStore((state) => state.clearHidingFilters);
 
   return (
     <SidebarEmptyStateCard

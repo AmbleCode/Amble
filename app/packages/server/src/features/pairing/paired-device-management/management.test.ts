@@ -315,3 +315,20 @@ test.each(["chosen", "never-chosen"] as const)(
     ).resolves.toMatchObject({ action: "overlay-save" });
   },
 );
+
+test("a limited device is never listed here under a name that reads as Full Access", async () => {
+  const limited = fixture();
+  limited.access.list.mockReturnValue([
+    { id: "tablet", label: "Tablet", permissions: [], toggles: ["terminal"] },
+    { id: "mine", label: "Phone", permissions: [] },
+  ] as never);
+  const result = await limited.service.execute(
+    { action: "state", input: {} },
+    limited.assertAuthorized,
+  );
+  expect(result).toMatchObject({
+    value: { principals: [{ label: "Tablet (limited)" }, { label: "Phone" }] },
+  });
+  // The reply an older app reads gets no new field.
+  expect(JSON.stringify(result)).not.toContain("toggles");
+});

@@ -226,6 +226,12 @@ export interface DesktopBrowserNewTabRequestEvent {
   sourceBrowserId: string;
   url: string;
   profileId?: string;
+  /** Middle or Ctrl click. */
+  background?: true;
+  /** A person's click or key press led to this window. */
+  userInitiated?: true;
+  /** The person chose "Open Link in New Tab". */
+  inApp?: true;
 }
 
 export interface DesktopAttachedBrowserRegistration {
@@ -327,6 +333,14 @@ export interface DesktopBrowserBridge {
       offset: number;
       maskLength: number;
     } | null;
+  }) => Promise<{ ok: true } | { ok: false; code: string }>;
+  /** Absent on desktop hosts older than device emulation: only the viewport size changes there. */
+  setDeviceEmulation?: (input: {
+    browserId: string;
+    device: string | null;
+    width: number;
+    height: number;
+    keepMetrics?: boolean;
   }) => Promise<{ ok: true } | { ok: false; code: string }>;
   focus?: (browserId: string) => Promise<boolean>;
   openDevTools?: (browserId: string) => Promise<unknown>;
@@ -785,6 +799,14 @@ export interface AccountBridge {
   teamsPeople?(
     input: import("@getpaseo/protocol/account-teams").PeopleRequest,
   ): Promise<import("@getpaseo/protocol/account-teams").PeopleResponse>;
+  teamProof?(input: {
+    userId: string;
+    context: import("@getpaseo/protocol/team-member").TeamProofContext;
+    receipt: string;
+  }): Promise<void>;
+  organizations?(
+    input: import("@getpaseo/protocol/account-organizations").OrganizationRequest,
+  ): Promise<import("@getpaseo/protocol/account-organizations").OrganizationResponse>;
   request(input: AccountRequest): Promise<AccountStatus>;
   /**
    * Optional: the Electron main process exchanges a password credential with
@@ -850,8 +872,9 @@ export interface DesktopHostBridge {
   remoteOwner?: {
     manageHost?(
       input:
-        | { serverId: string; action: "list"; includePairingFacts?: true }
-        | { serverId: string; action: "approve"; label: string }
+        | { serverId: string; action: "list"; includePairingFacts?: true; includeToggles?: true }
+        | { serverId: string; action: "approve"; label: string; toggles?: string[] }
+        | { serverId: string; action: "set-toggles"; principalId: string; toggles: string[] }
         | { serverId: string; action: "desktop-access"; principalId: string; enabled: boolean }
         | { serverId: string; action: "revoke"; principalId: string; kind: "owner" | "user" },
     ): Promise<import("@getpaseo/protocol/remote-access").OwnerManagementResponse>;
@@ -884,9 +907,17 @@ export interface DesktopHostBridge {
         lastSeenAt?: number;
         /** Explicit per-device wake opt-in; absent means off. */
         wakeOnLan?: boolean;
+        /** Set for a limited device (ADR-0426). */
+        toggles?: string[];
       }>;
     }>;
-    approve(input: { label?: string; permissions: DaemonPermission[] }): Promise<OwnerInvitation>;
+    approve(
+      input:
+        | { label?: string; permissions: DaemonPermission[] }
+        | { label?: string; toggles: string[] },
+    ): Promise<OwnerInvitation>;
+    /** Absent on a bridge that predates limited devices. */
+    setToggles?(input: { principalId: string; toggles: string[] }): Promise<unknown>;
     revoke(input: { principalId: string }): Promise<unknown>;
     /** Owner-authorized per-device wake opt-in; host-local route only. */
     setWake?(input: { principalId: string; enabled: boolean }): Promise<{ ok: boolean }>;
@@ -898,6 +929,13 @@ export interface DesktopHostBridge {
     }>;
     /** Host-owned "disconnect from the web" relay gate; host-local route only. */
     webAccess?(input?: { enabled: boolean }): Promise<{ enabled: boolean }>;
+    browserAccess?(input?: {
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }): Promise<{
+      mode: "all" | "listed";
+      grants: Array<{ kind: "agent" | "workspace"; id: string }>;
+    }>;
     computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
       enabled: boolean;
       appAllowlist: string[];

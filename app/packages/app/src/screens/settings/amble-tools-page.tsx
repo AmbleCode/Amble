@@ -7,6 +7,7 @@ import { SettingsCard, SettingsRow } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { AgUiProvidersSection } from "@/features/providers/ag-ui-settings";
 import { ContextHandoffSettings } from "@/features/conversations/context-handoff";
+import { ArtifactRetentionSettings } from "@/features/agent-session/agent-artifacts";
 import { ComputerUseSettingsSection } from "@/features/safety/computer-use";
 import { HostRemoteAccessPolicy } from "@/features/remote-routes/host-remote-access-policy";
 import {
@@ -93,6 +94,7 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
             <ComputerUseSettingsSection serverId={serverId} />
           </View>
           <ContextHandoffSettings serverId={serverId} />
+          <ArtifactRetentionSettings serverId={serverId} />
           <AgUiProvidersSection serverId={serverId} />
           <RetainedPanel active={isConnected} testID="amble-tools-metadata">
             <MetadataGenerationPage serverId={serverId} />

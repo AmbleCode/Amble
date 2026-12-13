@@ -1,6 +1,6 @@
 # Public links
 
-The host local owner bridge controls per-service public links. Workspace script menus show the grant state and copy a fresh single-use redemption URL. Computer Network shows the persisted migration notice. Paired clients cannot invoke these controls; the host proxy enforces the grant independently of this UI.
+The host local owner bridge controls per-service public links. A running service in the workspace scripts menu opens a sheet that shows the grant state and copies a fresh single-use redemption URL. The computer's page shows the persisted migration notice. Both appear only in the desktop app on that computer. Paired clients cannot invoke these controls; the host proxy enforces the grant independently of this UI.
 
 Before enabling access, the owner chooses Until I stop sharing (the default), one
 hour, one day, one week, or custom hours. Invalid/partial custom values prevent

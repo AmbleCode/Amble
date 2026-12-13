@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
 import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
+import { contentOperations } from "./oauth/adapters.js";
+import { LYRE_OAUTH_CLIENTS } from "./oauth/default-clients.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";
 import { connectionFixture } from "./test-fixtures.js";
 
@@ -18,6 +20,12 @@ describe("Connections catalog and authority", () => {
     expect(connections).toHaveLength(27);
     for (const connection of connections)
       expect(ServiceConnectionSummarySchema.safeParse(connection).success).toBe(true);
+    for (const connection of connections)
+      expect(connection.contentReadable).toBe(
+        connection.authKind === "oauth"
+          ? contentOperations(connection.providerId).length > 0
+          : undefined,
+      );
     expect(connections.find((connection) => connection.providerId === "gmail")).toMatchObject({
       status: "not_connected",
     });
@@ -58,7 +66,20 @@ describe("Connections catalog and authority", () => {
     });
     expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
   });
+  it("offers sign-in for both vendors with the shipped registrations and no host file", () => {
+    const service = fixture.service({ paseoHome: fixture.home(), isAuthorized: () => true });
+    for (const providerId of ["gmail", "outlook"])
+      expect(
+        service.list().find((connection) => connection.providerId === providerId),
+      ).toMatchObject({ status: "not_connected" });
+  });
   it("saves an OAuth client on this computer and makes that vendor connectable", () => {
+    // Both vendors ship a registration, so drop Microsoft's to cover a vendor without one.
+    const shippedMicrosoft = LYRE_OAUTH_CLIENTS.microsoft;
+    delete LYRE_OAUTH_CLIENTS.microsoft;
+    onTestFinished(() => {
+      LYRE_OAUTH_CLIENTS.microsoft = shippedMicrosoft;
+    });
     const home = fixture.home();
     const service = fixture.service({ paseoHome: home, isAuthorized: () => true });
     const clientsFile = path.join(home, "service-connections", "oauth-clients.json");
@@ -68,7 +89,7 @@ describe("Connections catalog and authority", () => {
 
     // Google ships with the build, so it is connectable without a host file.
     expect(find("gmail")).toMatchObject({ status: "not_connected" });
-    // Microsoft does not, so it stays unavailable until the host registers one.
+    // Without a registration, a vendor stays unavailable until the host adds one.
     expect(find("outlook")).toMatchObject({
       status: "unavailable",
       unavailableReason: "oauth_not_configured",
@@ -139,6 +160,32 @@ describe("Connections catalog and authority", () => {
       status: "error",
       code: "invalid_token",
     });
+    for (const pasted of [
+      "00000000-1111-2222-3333-444444444444",
+      "{00000000-1111-2222-3333-444444444444}",
+      '"00000000-1111-2222-3333-444444444444"',
+      "123456-abc.apps.googleusercontent.com",
+      "GOCSPX-synthetic-secret",
+      "1//synthetic-refresh-token",
+      "4/synthetic-sign-in-code",
+      "person@example.com",
+      "https://login.example.com/callback?code=synthetic",
+    ])
+      expect(
+        service.saveAccessToken({ providerId: "outlook", accessToken: pasted }),
+        pasted,
+      ).toMatchObject({ status: "error", code: "invalid_token" });
+    expect(createOAuthCredentialStore(home).read("outlook")).toBeNull();
+    for (const token of [
+      "eyJ0eXAi.synthetic.signature",
+      "EwBsynthetic!opaque*token$",
+      "ya29.a/b+c=",
+    ])
+      expect(
+        service.saveAccessToken({ providerId: "outlook", accessToken: token }),
+        token,
+      ).toMatchObject({ status: "saved" });
+
     expect(service.saveAccessToken({ providerId: "slack", accessToken: "x" })).toMatchObject({
       status: "error",
       code: "unsupported",

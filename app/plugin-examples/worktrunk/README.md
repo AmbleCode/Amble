@@ -20,5 +20,5 @@ Install Worktrunk (`wt`, or `git-wt.exe` on Windows) on `PATH`, or set `WORKTRUN
 ## Install
 
 ```bash
-paseo plugin install /absolute/path/to/plugin-examples/worktrunk
+amble plugin install /absolute/path/to/plugin-examples/worktrunk
 ```

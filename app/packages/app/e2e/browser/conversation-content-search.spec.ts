@@ -13,7 +13,8 @@ import { buildHostAgentDetailRoute } from "../../src/utils/host-routes";
 import { connectDaemonClient, loadProtocolSchemas } from "../support/helpers/daemon-client-loader";
 
 const repo = path.resolve(__dirname, "../../../../..");
-const scope = path.join(repo, ".tmp/fork-next-20261016/history");
+const scope = path.join(repo, ".tmp/history-fixture");
+const seedScript = path.resolve(__dirname, "../support/history/seed-history.mts");
 interface HistorySeed {
   root: string;
   home: string;
@@ -80,7 +81,7 @@ const historyTest = base.extend<{ historyClient: HistoryClient }>({
       // Storage/cache only, before launch. No fake or real provider is activated.
       const result = await promisify(execFile)(
         process.execPath,
-        ["--import", "tsx", "--conditions=source", path.join(scope, "seed-history.mts"), root],
+        ["--import", "tsx", "--conditions=source", seedScript, root],
         {
           cwd: path.join(repo, "app"),
           env: {
@@ -322,8 +323,9 @@ function defineHistoryCase(width: number, test: typeof historyTest) {
       await expect(page.getByTestId("sessions-content-search-coverage")).toContainText(
         "saved message snapshots",
       );
-      expect(await messageRow.evaluate((row) => row.getBoundingClientRect().top)).toBeLessThan(
-        await metadataRow.evaluate((row) => row.getBoundingClientRect().top),
+      // A search filters the list without reordering it: the newer title match stays first.
+      expect(await metadataRow.evaluate((row) => row.getBoundingClientRect().top)).toBeLessThan(
+        await messageRow.evaluate((row) => row.getBoundingClientRect().top),
       );
       expect(
         responses.get(seed.nonce)?.entries.find(({ agent }) => agent.id === seed.cachedAgentId)

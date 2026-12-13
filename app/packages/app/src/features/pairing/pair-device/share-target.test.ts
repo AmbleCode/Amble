@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveWorkspaceShareTarget } from "./share-target";
+import { hasShareableService, resolveWorkspaceShareTarget } from "./share-target";
 
 const targets = [
   { workspaceId: "ws-1", scriptName: "web", title: "Storefront" },
@@ -57,4 +57,15 @@ it("selects only the exact named build while preserving unresolved ambiguity", (
   expect(
     resolveWorkspaceShareTarget(rows, { workspaceId: "ws-1", scriptName: "removed" }),
   ).toBeNull();
+});
+
+it("a workspace whose only service the host marks as not an app has nothing to share", () => {
+  expect(hasShareableService(undefined)).toBe(false);
+  expect(hasShareableService([{ type: "script" }])).toBe(false);
+  expect(hasShareableService([{ type: "service", previewApp: false }])).toBe(false);
+  expect(hasShareableService([{ type: "service", previewApp: false }, { type: "service" }])).toBe(
+    true,
+  );
+  // An older host sends no marker: the service stays shareable.
+  expect(hasShareableService([{ type: "service" }])).toBe(true);
 });

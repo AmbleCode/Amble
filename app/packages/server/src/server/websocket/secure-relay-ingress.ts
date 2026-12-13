@@ -43,6 +43,8 @@ export interface SecureRelayIngressOptions {
    * runtime applies to every admission from that moment on.
    */
   requireProtectedMode: () => boolean;
+  /** The policy turned away an app too old for it. Deliberately carries nothing about the peer. */
+  onOlderPeerRefused?: () => void;
 }
 
 /**
@@ -107,6 +109,7 @@ export async function admitSecuredRelaySocket(
   } catch (error) {
     if (error instanceof SecureChannelRejectedError) {
       logger.warn({ reason: error.message }, "relay_e2ee_handshake_rejected");
+      options.onOlderPeerRefused?.();
       try {
         socket.close(error.closeCode, error.closeReason);
       } catch {

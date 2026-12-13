@@ -61,6 +61,9 @@ export class PublicLinkStore implements PublicLinkAccess {
   recoveredCorrupt = false;
   private readonly revokeListeners = new Set<(workspaceId: string, scriptName: string) => void>();
   private readonly expiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  // Inventory entries in memory that no save has written yet.
+  private inventoryUnsaved = false;
+  private inventorySave: ReturnType<typeof setImmediate> | null = null;
   constructor(
     home: string,
     private readonly publicBaseUrl: string | null,
@@ -100,6 +103,21 @@ export class PublicLinkStore implements PublicLinkAccess {
     writePrivateFileAtomicSync(this.file, JSON.stringify(this.state) + "\n", {
       ownerOnlyAcl: true,
     });
+    // The whole state was written, so any waiting inventory entries went with it.
+    this.inventoryUnsaved = false;
+    if (this.inventorySave) clearImmediate(this.inventorySave);
+    this.inventorySave = null;
+  }
+  // A failure keeps the entries unsaved, so the next save or dispose tries them again.
+  private flushInventory(): void {
+    this.inventorySave = null;
+    if (!this.inventoryUnsaved) return;
+    try {
+      this.save();
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code ?? (error as Error).name;
+      console.warn(`Could not save the public-link inventory (${code}).`);
+    }
   }
   private scheduleExpiry(recordKey: string, record: LinkRecord): void {
     const previous = this.expiryTimers.get(recordKey);
@@ -127,6 +145,8 @@ export class PublicLinkStore implements PublicLinkAccess {
     this.revoke(workspaceId, scriptName);
   }
   dispose(): void {
+    if (this.inventorySave) clearImmediate(this.inventorySave);
+    this.flushInventory();
     for (const timer of this.expiryTimers.values()) clearTimeout(timer);
     this.expiryTimers.clear();
     this.revokeListeners.clear();
@@ -173,13 +193,16 @@ export class PublicLinkStore implements PublicLinkAccess {
   // COMPAT(publicLinksMigration): added in v0.1.4, remove after 2027-03-25
   // once supported homes have recorded the one-time inventory.
   // Record services encountered on the first upgraded run; none are automatically re-enabled.
+  // Services register in bursts, so the entries from one event-loop turn share one save. Grants
+  // never wait: every change to one saves at once.
   observeLegacyService(workspaceId: string, scriptName: string): void {
     if (!this.publicBaseUrl || this.state.migrationRecorded) return;
     if (this.state.previouslyPublic.length >= MIGRATION_NOTICE_LIMIT) return;
     const label = key(workspaceId, scriptName);
     if (!this.state.previouslyPublic.includes(label)) {
       this.state.previouslyPublic.push(label);
-      this.save();
+      this.inventoryUnsaved = true;
+      this.inventorySave ??= setImmediate(() => this.flushInventory());
     }
   }
   finishMigration(): void {

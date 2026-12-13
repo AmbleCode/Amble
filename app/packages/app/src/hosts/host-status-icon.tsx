@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ReactElement } from "react";
 import { View, type ViewStyle } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -50,13 +51,13 @@ export function HostStatusIcon({
   const detectedMachineKind = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.machineKind ?? null,
   );
-  const appearance = useMemo(
-    () =>
-      hosts.find((candidate) => candidate.serverId === serverId)?.appearance ??
-      defaultHostAppearance(),
-    [hosts, serverId],
-  );
-  const resolvedIcon = resolveHostIcon({ appearance, detectedMachineKind });
+  const host = hosts.find((candidate) => candidate.serverId === serverId);
+  const appearance = useMemo(() => host?.appearance ?? defaultHostAppearance(), [host?.appearance]);
+  const resolvedIcon = resolveHostIcon({
+    appearance,
+    detectedMachineKind,
+    platform: host?.platform,
+  });
 
   return (
     <View style={[styles.container, containerSizeStyle(size, density)]} testID={testID}>

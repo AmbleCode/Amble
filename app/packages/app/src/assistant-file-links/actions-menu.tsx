@@ -84,11 +84,13 @@ export function AssistantFileLinkActionsMenu({
         filePath: resolved.absolutePath,
       }).catch((error: unknown) => {
         console.warn("[assistant-file-link] desktop open failed", error);
+        const message =
+          error instanceof Error ? error.message : t("workspace.git.openInEditor.failedOpen");
         toast?.show(
-          error instanceof Error ? error.message : t("workspace.git.openInEditor.failedOpen"),
-          {
-            variant: "error",
-          },
+          editorId === SYSTEM_DEFAULT_TARGET_ID
+            ? `${t("workspace.fileActions.openInDefaultAppFailed")} (DESKTOP_OPEN_FAILED)`
+            : message,
+          { variant: "error" },
         );
       });
     },

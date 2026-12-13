@@ -1,7 +1,8 @@
 import { ChordsPanels, useChordsScope } from "./extensions/index";
 import { ChordsPageExports } from "./extensions/index";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { withUnistyles } from "react-native-unistyles";
 import {
   ArrowLeft,
@@ -41,6 +42,7 @@ import type { BotPageReview } from "@getpaseo/protocol/bot-pages";
 import { DocumentEditor, supportsVisualEditor } from "./document-editor";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { useChordsStyles } from "./styles";
+import { confirmSpaceLink } from "./space-link";
 import { BotsPageConflictReview, type BotsPageConflictPorts } from "./page-sync/conflict-review";
 
 const MutedFileText = withUnistyles(FileText, (theme) => ({ color: theme.colors.foregroundMuted }));
@@ -109,17 +111,7 @@ export function SpaceSettings({
         }
       },
       link: async () => {
-        if (
-          !(await actions.confirm({
-            title: t("Link Space to computer?"),
-            message: t(
-              "This sends the Space name and description to the selected computer. Existing pages stay on this device.",
-            ),
-            confirmLabel: t("Link Space"),
-            destructive: false,
-          }))
-        )
-          return;
+        if (!(await confirmSpaceLink(actions.confirm, t))) return;
         setLinking(true);
         try {
           await actions.linkSpace?.(space.id, selectedHost);

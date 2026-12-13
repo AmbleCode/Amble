@@ -24,6 +24,7 @@ interface ManagerEntry {
   enabled: boolean;
   unlocked: boolean;
   version?: string;
+  notAnswering?: boolean;
 }
 
 interface ManagerAction {
@@ -87,6 +88,12 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
     });
   } else if (manager.unlocked) {
     hint = t("passwordManagers.unlocked", { defaultValue: "Unlocked for this session." });
+  } else if (manager.notAnswering) {
+    hint = t("passwordManagers.notAnswering", {
+      defaultValue:
+        "The {{label}} command-line tool is installed but did not answer. Reopen this page to check again.",
+      label,
+    });
   } else {
     hint = t("passwordManagers.locked", {
       defaultValue: "Locked. Agents ask you to unlock it the first time they need a login.",

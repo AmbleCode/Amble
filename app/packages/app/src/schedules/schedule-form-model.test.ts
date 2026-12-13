@@ -785,6 +785,31 @@ describe("schedule form model", () => {
     });
   });
 
+  it("keeps a usage-reset heartbeat's cadence when editing other fields", () => {
+    const reset = {
+      type: "atReset" as const,
+      connectionId: "p0",
+      anchorResetsAt: "2026-07-02T00:00:00.000Z",
+    };
+    const form = open({
+      mode: "edit",
+      schedule: heartbeatOnHost(reset),
+      defaults: { serverId: null, projectTargets: PROJECT_TARGETS, preferences: {} },
+    });
+    expect(form.getState()).toMatchObject({
+      cadence: reset,
+      submitCadence: undefined,
+      canSubmit: false,
+    });
+
+    form.setName("Renamed");
+    expect(form.getState()).toMatchObject({ canSubmit: true, submitCadence: undefined });
+    expect(form.getState().cadence).toEqual(reset);
+
+    form.setCadence({ type: "cron", expression: "0 9 * * *" });
+    expect(form.getState().cadence).toEqual(reset);
+  });
+
   it("targets an existing agent on the selected host and clears it on a host change", () => {
     const form = open({
       mode: "create",

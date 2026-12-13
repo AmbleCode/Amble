@@ -16,6 +16,7 @@ import {
 import { shareCheckoutDiff } from "@/git/diff-sharing";
 import { orderCheckoutDiffFiles } from "@/git/diff-order";
 import { daemonConfigQueryKey } from "@/data/daemon-config";
+import { recordPushEvent } from "@/diagnostics/renderer-sampler";
 import { daemonPairingOfferQueryKey } from "@/data/daemon-pairing";
 import { type ProviderSnapshotCache } from "@/data/provider-snapshot-cache";
 import {
@@ -24,6 +25,7 @@ import {
   providersSnapshotQueryKey,
   providersSnapshotQueryRoot,
 } from "@/data/providers-snapshot";
+import { normalizeWorkspacePath } from "@/utils/workspace-identity";
 
 type ProvidersSnapshotUpdateMessage = Extract<
   SessionOutboundMessage,
@@ -305,6 +307,9 @@ export function mountServerDataPushRouter(input: PushRouterInput): () => void {
   events.subscribe({
     snapshot: () => {},
     update: (message) => {
+      recordPushEvent(
+        message.type === "status" ? `status.${message.payload.status}` : message.type,
+      );
       if (message.type === "providers_snapshot_update") {
         void applyProvidersSnapshotUpdate({
           client: input.client,
@@ -713,10 +718,13 @@ function areCheckoutDiffRoutesEqual(
 }
 
 function isCheckoutDiffQueryKeyForRoute(queryKey: QueryKey, route: CheckoutDiffRoute): boolean {
+  const keyCwd =
+    typeof queryKey[2] === "string" ? (normalizeWorkspacePath(queryKey[2]) ?? queryKey[2]) : null;
+  const routeCwd = normalizeWorkspacePath(route.cwd) ?? route.cwd;
   return (
     queryKey[0] === "checkoutDiff" &&
     queryKey[1] === route.serverId &&
-    queryKey[2] === route.cwd &&
+    keyCwd === routeCwd &&
     queryKey[3] === route.compare.mode &&
     queryKey[4] === (route.compare.baseRef ?? "") &&
     queryKey[5] === (route.compare.ignoreWhitespace === true) &&

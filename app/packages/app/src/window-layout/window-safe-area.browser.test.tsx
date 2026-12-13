@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Text } from "react-native";
@@ -7,6 +8,7 @@ import { WindowLayoutProvider, WindowSafeArea } from "@/window-layout";
 
 vi.stubGlobal("React", React);
 const windowInsets = { top: 52, right: 0, bottom: 24, left: 0 };
+const standardInsets = { top: 47, right: 0, bottom: 34, left: 0 };
 const sheetTabInsets = { ...windowInsets, bottom: 0 };
 const container = document.createElement("div");
 document.body.appendChild(container);
@@ -40,4 +42,21 @@ it("gives an overlay opened inside a sheet tab the window's insets", () => {
     JSON.parse(container.querySelector(`[data-testid="${testID}"]`)?.textContent ?? "null");
   expect(insetsOf("sheet-tab")).toEqual(sheetTabInsets);
   expect(insetsOf("overlay")).toEqual(windowInsets);
+});
+
+it("keeps the standard insets for an overlay mounted outside the window layout", () => {
+  expect(() =>
+    act(() =>
+      root.render(
+        <SafeAreaInsetsContext.Provider value={standardInsets}>
+          <WindowSafeArea>
+            <InsetsProbe testID="viewer" />
+          </WindowSafeArea>
+        </SafeAreaInsetsContext.Provider>,
+      ),
+    ),
+  ).not.toThrow();
+  expect(
+    JSON.parse(container.querySelector('[data-testid="viewer"]')?.textContent ?? "null"),
+  ).toEqual(standardInsets);
 });

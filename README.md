@@ -153,11 +153,11 @@ network you set up; the hosted relay may need a paid plan.
   <tr>
     <td width="50%" valign="top">
       <b>🧰 Extensions and plugins</b><br>
-      Design and Video Editor are bundled; other add-ons install on demand. See <a href="app/docs/plugins.md">plugins</a>.
+      Design, Video Editor and the other add-ons install on demand, and update between app releases. See <a href="app/docs/plugins.md">plugins</a>.
     </td>
     <td width="50%" valign="top">
       <b>🛡️ Permissions</b><br>
-      Owner and Viewer roles, checked on the host. See <a href="app/docs/permissions.md">permissions</a>.
+      Owner and Viewer access, checked on the host. See <a href="app/docs/permissions.md">permissions</a>.
     </td>
   </tr>
 </table>
@@ -220,7 +220,7 @@ existing installations keep working.
 
 ## 🚀 Getting started
 
-You need Git, Node.js 24.19.0 (see `.nvmrc`; the root manifest accepts 22.13.0 or later) and npm 11.
+You need Git, Node.js 24.19.0 (see `.nvmrc`; the app workspace accepts 22.16.0 or later) and npm 11.
 
 ```sh
 git clone https://github.com/AmbleCode/Amble.git

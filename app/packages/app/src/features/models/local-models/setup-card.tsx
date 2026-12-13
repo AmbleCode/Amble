@@ -17,17 +17,23 @@ const MonitorIcon = withUnistyles(Monitor, mutedIconColorMapping);
 export function SetupCard({
   runner,
   status,
+  flat = false,
   children,
 }: {
   runner: "ollama" | "lmstudio";
   status?: string;
+  /** Drops the card chrome when the surrounding path already frames this. */
+  flat?: boolean;
   children?: ReactNode;
 }) {
   const ollama = runner === "ollama";
   const name = ollama ? "Ollama" : "LM Studio";
   const Icon = ollama ? CpuIcon : MonitorIcon;
   return (
-    <View style={[settingsStyles.card, styles.card]} testID={`local-model-setup-${runner}`}>
+    <View
+      style={flat ? styles.flat : [settingsStyles.card, styles.card]}
+      testID={`local-model-setup-${runner}`}
+    >
       <View style={styles.header}>
         <Icon size={ICON_SIZE.lg} />
         <Text style={styles.title}>{name}</Text>
@@ -38,7 +44,7 @@ export function SetupCard({
           <Text style={styles.body}>
             {ollama
               ? "Open Ollama and add a model, then return here and scan again."
-              : "Download a model. In the Developer tab, start the local server, then scan again."}
+              : "Download a model, start its local server in the Developer tab, then scan again."}
           </Text>
           <RunnerDownloadButton runner={runner} />
         </>
@@ -77,6 +83,7 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing[4],
     backgroundColor: theme.colors.surface2,
   },
+  flat: { flexBasis: 240, flexGrow: 1, flexShrink: 1, minWidth: 0, gap: theme.spacing[2] },
   header: {
     flexDirection: "row",
     flexWrap: "wrap",

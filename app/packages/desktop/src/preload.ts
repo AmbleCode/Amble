@@ -79,6 +79,8 @@ const desktopBridge = {
     usage: () => ipcRenderer.invoke("lyre:account:usage"),
     verificationRequired: () => ipcRenderer.invoke("lyre:account:verificationRequired"),
     teamsPeople: (input: unknown) => ipcRenderer.invoke("lyre:account:teamsPeople", input),
+    organizations: (input: unknown) => ipcRenderer.invoke("lyre:account:organizations", input),
+    teamProof: (input: unknown) => ipcRenderer.invoke("lyre:account:team-proof", input),
     conversationShares: (input: unknown) =>
       ipcRenderer.invoke("lyre:account:conversationShares", input),
     request: (input: unknown) => ipcRenderer.invoke("lyre:account:request", input),
@@ -193,11 +195,14 @@ const desktopBridge = {
     hostState: () => ipcRenderer.invoke("lyre:remote-owner:hostState"),
     manageHost: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:manageHost", input),
     approve: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:approve", input),
+    setToggles: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setToggles", input),
     revoke: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:revoke", input),
     enroll: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:enroll", input),
     setWake: (input: unknown) => ipcRenderer.invoke("lyre:remote-owner:setWake", input),
     lockedHost: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:lockedHost", input),
     webAccess: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:webAccess", input),
+    browserAccess: (input?: unknown) =>
+      ipcRenderer.invoke("lyre:remote-owner:browserAccess", input),
     computerUse: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:computerUse", input),
     computerUseApps: () => ipcRenderer.invoke("lyre:remote-owner:computerUseApps"),
     publicLinks: (input?: unknown) => ipcRenderer.invoke("lyre:remote-owner:publicLinks", input),
@@ -436,14 +441,13 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
     setDisplayFeature: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-display-feature", input),
+    setDeviceEmulation: (input: Record<string, unknown>) =>
+      ipcRenderer.invoke("paseo:browser:set-device-emulation", input),
     focus: (browserId: string) => ipcRenderer.invoke("paseo:browser:focus", browserId),
     openDevTools: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:open-devtools", browserId),
-    clearProfile: (input?: {
-      slug?: string;
-      legacyBrowserIds?: string[];
-      hostServerIds?: string[];
-    }) => ipcRenderer.invoke("paseo:browser:clear-profile", input),
+    clearProfile: (legacyBrowserIds: string[], hostServerIds?: string[]) =>
+      ipcRenderer.invoke("paseo:browser:clear-profile", legacyBrowserIds, hostServerIds),
     ensureHostProxy: (input: BrowserProxyEnsureInput) =>
       ipcRenderer.invoke(
         "paseo:browser-proxy:ensure-host",

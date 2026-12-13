@@ -2,7 +2,35 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
+// Closes the sheet, toolbar and menu import loop, which importOriginal never finishes loading.
+vi.mock("@/components/ui/menu/menu-surface", () => ({
+  MenuSurface: () => null,
+  useMenuSurface: () => null,
+  isSubPageOpen: () => false,
+}));
+vi.mock("@/components/ui/menu/menu-item", () => ({
+  MenuCheckboxItem: () => null,
+  MenuHint: () => null,
+  MenuItem: () => null,
+  MenuLabel: () => null,
+  MenuPage: () => null,
+  MenuSeparator: () => null,
+  MenuTextField: () => null,
+  menuRowContentInset: () => 0,
+}));
+vi.mock("expo-router", () => ({
+  useLocalSearchParams: () => ({}),
+  usePathname: () => "/",
+  useRouter: () => ({
+    push: () => undefined,
+    replace: () => undefined,
+    back: () => undefined,
+    navigate: () => undefined,
+    setParams: () => undefined,
+    canGoBack: () => false,
+  }),
+  router: { push: vi.fn(), replace: vi.fn() },
+}));
 import type { OrchestrateFooter, OrchestratePanelProps } from "@/features/cross-host/orchestrate";
 import { RemoteAgentPanel } from "./remote-agent-panel";
 
@@ -109,7 +137,8 @@ const sourceSnapshot = {
   refetchIfStale: vi.fn(),
 };
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: (serverId: string) => ({
     connectionStatus:
       serverId === "studio-mac" && fixture.state.sourceOffline ? "offline" : "online",
@@ -130,7 +159,8 @@ vi.mock("@/runtime/host-runtime", () => ({
     ),
 }));
 
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
   useHostFeature: () => true,
   useHostFeatureMap: (serverIds: readonly string[]) =>
     new Map(
@@ -142,6 +172,7 @@ vi.mock("@/runtime/host-features", () => ({
 }));
 
 vi.mock("@/hooks/use-providers-snapshot", () => ({
+  fetchProvidersSnapshot: async () => undefined,
   useProvidersSnapshot: (serverId: string) =>
     serverId === "execution"
       ? {
@@ -155,7 +186,8 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
       : sourceSnapshot,
 }));
 
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (selector: (value: unknown) => unknown) =>
     selector({
       sessions: {
@@ -192,7 +224,8 @@ vi.mock("@/stores/session-store", () => ({
 
 vi.mock("@/utils/navigate-to-agent", () => ({ navigateToAgent: vi.fn() }));
 
-vi.mock("@/components/provider-icons", () => ({
+vi.mock("@/components/provider-icons", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/provider-icons")>()),
   getProviderIcon: () => () => null,
   useProviderIcon: () => () => null,
 }));

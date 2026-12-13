@@ -6,6 +6,7 @@ import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ScheduleService, type ScheduleServiceOptions } from "../../schedule/service.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
+import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 
 const descriptor = {
   version: 1,
@@ -83,7 +84,7 @@ function catalogFor(
       managedAiScreeningOriginForAgent: () => undefined,
     },
     agentStorage: { get: async (id: string) => agents[id] ?? null },
-    providerSnapshotManager: {},
+    providerSnapshotManager: createProviderSnapshotManagerStub().manager,
     logger: createTestLogger(),
     botAgentSetups: {
       service: {},

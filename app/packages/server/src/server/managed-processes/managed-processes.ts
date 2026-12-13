@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -27,6 +28,14 @@ const MANAGED_PROCESS_EXIT_POLL_INTERVAL_MS = 50;
 const MANAGED_PROCESS_ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 // `ps -o lstart` emits a fixed-width 24-char ctime stamp, e.g. "Sat Jun 20 10:30:40 2026".
 const POSIX_LSTART_WIDTH = 24;
+// A launcher shim starts its server at once. A child this close to the launcher's own start was
+// started by that launcher, not by whatever was given its PID after it exited.
+const LAUNCHER_CHILD_WINDOW_MS = 10_000;
+
+const ProcessIdentitySchema = z.object({
+  commandLine: z.string().nullable(),
+  startedAt: z.string().nullable(),
+});
 
 const ManagedProcessRecordSchema = z.object({
   id: z.string().min(1),
@@ -38,10 +47,15 @@ const ManagedProcessRecordSchema = z.object({
   command: z.string().min(1),
   args: z.array(z.string()),
   metadata: z.record(z.string(), z.unknown()).default({}),
-  identity: z.object({
-    commandLine: z.string().nullable(),
-    startedAt: z.string().nullable(),
-  }),
+  identity: ProcessIdentitySchema,
+  /** Servers the recorded process started itself, such as the binary behind a launcher shim. */
+  descendants: z
+    .array(ProcessIdentitySchema.extend({ pid: z.number().int().positive() }))
+    .default([]),
+  /** The daemon that owns the helper. Its helpers are left alone while it is running. */
+  daemon: z
+    .object({ pid: z.number().int().positive(), startedAt: z.string().nullable() })
+    .optional(),
   createdAt: z.string().min(1),
 });
 
@@ -64,6 +78,10 @@ export type ManagedProcessInspection =
 
 export interface ManagedProcessTable {
   inspect(pid: number): Promise<ManagedProcessInspection>;
+  /** Every live process below `pid`. */
+  listDescendants?(pid: number): Promise<ManagedProcessSnapshot[]>;
+  /** Live processes still naming an exited `pid` as their parent. Only Windows keeps that link. */
+  listOrphans?(pid: number): Promise<ManagedProcessSnapshot[]>;
 }
 
 export interface ManagedProcessCommandRunner {
@@ -73,6 +91,11 @@ export interface ManagedProcessCommandRunner {
 export interface ManagedProcessOwner {
   provider: string;
   kind: string;
+}
+
+export interface ManagedProcessIdentity {
+  commandLine: string | null;
+  startedAt: string | null;
 }
 
 export interface ManagedProcessRecordInput {
@@ -86,10 +109,9 @@ export interface ManagedProcessRecordInput {
 export interface ManagedProcessRecord extends ManagedProcessRecordInput {
   id: string;
   metadata: Record<string, unknown>;
-  identity: {
-    commandLine: string | null;
-    startedAt: string | null;
-  };
+  identity: ManagedProcessIdentity;
+  descendants?: Array<ManagedProcessIdentity & { pid: number }>;
+  daemon?: { pid: number; startedAt: string | null };
   createdAt: string;
 }
 
@@ -104,6 +126,11 @@ export interface ManagedProcessReapResult {
 
 export interface ManagedProcessRegistry {
   record(input: ManagedProcessRecordInput): Promise<ManagedProcessRecord>;
+  /**
+   * Call once the helper is ready. A launcher shim can die while the server it started keeps
+   * running, so the server needs its own identity in the record.
+   */
+  captureDescendants?(id: string): Promise<void>;
   remove(id: string): Promise<void>;
   list(): Promise<ManagedProcessRecord[]>;
   reapStale(): Promise<ManagedProcessReapResult>;
@@ -155,6 +182,94 @@ class SystemManagedProcessTable implements ManagedProcessTable {
     } catch (error) {
       return { status: "error", error };
     }
+  }
+
+  async listDescendants(pid: number): Promise<ManagedProcessSnapshot[]> {
+    if (!Number.isInteger(pid) || pid <= 0) return [];
+    return this.platform === "win32"
+      ? this.listWindowsDescendants(pid)
+      : this.listPosixDescendants(pid);
+  }
+
+  async listOrphans(pid: number): Promise<ManagedProcessSnapshot[]> {
+    if (this.platform !== "win32" || !Number.isInteger(pid) || pid <= 0) return [];
+    return this.queryWindows(
+      `Get-CimInstance Win32_Process -Filter 'ParentProcessId = ${pid}' | Select-Object ProcessId,CommandLine,CreationDate | ForEach-Object { $_ | ConvertTo-Json -Compress }`,
+    );
+  }
+
+  private async listPosixDescendants(pid: number): Promise<ManagedProcessSnapshot[]> {
+    const { stdout } = await this.commandRunner.exec("ps", [
+      "-A",
+      "-ww",
+      "-o",
+      "pid=",
+      "-o",
+      "ppid=",
+      "-o",
+      "lstart=",
+      "-o",
+      "command=",
+    ]);
+    const rows = stdout.split("\n").flatMap((line) => {
+      const match = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line.trimEnd());
+      if (!match) return [];
+      const [, child, parent, rest] = match;
+      return [
+        {
+          pid: Number(child),
+          parentPid: Number(parent),
+          startedAt: rest.slice(0, POSIX_LSTART_WIDTH).trim() || null,
+          commandLine: rest.slice(POSIX_LSTART_WIDTH).trim() || null,
+        },
+      ];
+    });
+    const found = new Map<number, ManagedProcessSnapshot>();
+    const queue = [pid];
+    for (let parent = queue.shift(); parent !== undefined; parent = queue.shift()) {
+      for (const { parentPid, ...snapshot } of rows) {
+        if (parentPid !== parent || snapshot.pid === pid || found.has(snapshot.pid)) continue;
+        found.set(snapshot.pid, snapshot);
+        queue.push(snapshot.pid);
+      }
+    }
+    return [...found.values()];
+  }
+
+  private async listWindowsDescendants(pid: number): Promise<ManagedProcessSnapshot[]> {
+    // Windows keeps a dead parent's PID on its children, and PIDs are reused, so a child must
+    // also be no older than the parent it names.
+    const command = [
+      "$all = @(Get-CimInstance Win32_Process);",
+      `$queue = @($all | Where-Object { $_.ProcessId -eq ${pid} });`,
+      "$seen = @{}; $found = @();",
+      "for ($i = 0; $i -lt $queue.Count; $i++) { $parent = $queue[$i];",
+      "foreach ($child in $all) { if ($child.ParentProcessId -eq $parent.ProcessId -and $child.ProcessId -ne $parent.ProcessId -and $child.CreationDate -ge $parent.CreationDate -and -not $seen[$child.ProcessId]) {",
+      "$seen[$child.ProcessId] = $true; $queue += $child; $found += $child } } }",
+      "$found | Select-Object ProcessId,CommandLine,CreationDate | ForEach-Object { $_ | ConvertTo-Json -Compress }",
+    ].join(" ");
+    return this.queryWindows(command);
+  }
+
+  private async queryWindows(command: string): Promise<ManagedProcessSnapshot[]> {
+    const { stdout } = await this.commandRunner.exec(windowsPowerShellPath(), [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      command,
+    ]);
+    return stdout
+      .split("\n")
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const parsed = WindowsProcessSnapshotSchema.parse(JSON.parse(line));
+        return {
+          pid: parsed.ProcessId,
+          commandLine: parsed.CommandLine ?? null,
+          startedAt: parsed.CreationDate ?? null,
+        };
+      });
   }
 
   private async inspectPosix(pid: number): Promise<ManagedProcessInspection> {
@@ -225,6 +340,8 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
   private readonly processTable: ManagedProcessTable;
   private readonly terminateProcess: ProcessTerminator;
   private readonly logger: Logger;
+  private daemonIdentity?: Promise<{ pid: number; startedAt: string | null }>;
+  private updates: Promise<unknown> = Promise.resolve();
 
   constructor(options: ManagedProcessRegistryOptions) {
     this.directory = path.join(options.paseoHome, "runtime", "managed-processes");
@@ -234,7 +351,14 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
   }
 
   async record(input: ManagedProcessRecordInput): Promise<ManagedProcessRecord> {
-    const inspection = await this.processTable.inspect(input.pid);
+    this.daemonIdentity ??= this.processTable.inspect(process.pid).then((own) => ({
+      pid: process.pid,
+      startedAt: own.status === "alive" ? own.snapshot.startedAt : null,
+    }));
+    const [inspection, daemon] = await Promise.all([
+      this.processTable.inspect(input.pid),
+      this.daemonIdentity,
+    ]);
     const snapshot = inspection.status === "alive" ? inspection.snapshot : null;
     const record: ManagedProcessRecord = {
       id: randomUUID(),
@@ -247,6 +371,8 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
         commandLine: snapshot?.commandLine ?? null,
         startedAt: snapshot?.startedAt ?? null,
       },
+      descendants: [],
+      daemon,
       createdAt: new Date().toISOString(),
     };
 
@@ -254,8 +380,31 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
     return record;
   }
 
+  async captureDescendants(id: string): Promise<void> {
+    await this.update(async () => {
+      const entry = (await this.readEntries()).find((candidate) => candidate.record.id === id);
+      if (!entry || !this.processTable.listDescendants) return;
+      const { record } = entry;
+      // The launcher must still be the process we recorded, or its children are not ours.
+      const launcher = await this.processTable.inspect(record.pid);
+      if (launcher.status !== "alive") return;
+      if (!isRecordedProcess(record, record.identity, launcher.snapshot)) return;
+      const descendants = (await this.processTable.listDescendants(record.pid)).filter(
+        (child) => child.commandLine !== null && runsRecordedArgs(record, child.commandLine),
+      );
+      await writeJsonFileAtomic(entry.path, { ...record, descendants });
+    });
+  }
+
   async remove(id: string): Promise<void> {
-    await fs.rm(this.recordPath(id), { force: true });
+    await this.update(() => fs.rm(this.recordPath(id), { force: true }));
+  }
+
+  /** Keeps a capture in progress from writing back a record that has since been removed. */
+  private update<T>(operation: () => Promise<T>): Promise<T> {
+    const result = this.updates.then(operation);
+    this.updates = result.catch(() => undefined);
+    return result;
   }
 
   async list(): Promise<ManagedProcessRecord[]> {
@@ -276,57 +425,10 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
     for (const entry of await this.readEntries()) {
       result.checked += 1;
       try {
-        const inspection = await this.processTable.inspect(entry.record.pid);
-        if (inspection.status === "not-found") {
-          await fs.rm(entry.path, { force: true });
-          result.dead += 1;
-          result.removed += 1;
-          continue;
-        }
-
-        if (inspection.status === "error") {
-          // Inspection failed, so we cannot tell whether the helper is still
-          // alive. Keep the record and retry on the next reconcile rather than
-          // orphaning a live process by deleting its record without killing it.
-          const message =
-            inspection.error instanceof Error ? inspection.error.message : String(inspection.error);
-          result.errors.push({ id: entry.record.id, message });
-          this.logger.warn(
-            {
-              err: inspection.error,
-              id: entry.record.id,
-              pid: entry.record.pid,
-              owner: entry.record.owner,
-            },
-            "Could not inspect managed helper process; leaving record for next reconcile",
-          );
-          continue;
-        }
-
-        const snapshot = inspection.snapshot;
-        if (!processIdentityMatches(entry.record, snapshot)) {
-          await fs.rm(entry.path, { force: true });
-          result.mismatched += 1;
-          result.removed += 1;
-          continue;
-        }
-
-        await this.terminateProcess(createPidTarget(entry.record.pid), {
-          gracefulTimeoutMs: MANAGED_PROCESS_GRACEFUL_SHUTDOWN_TIMEOUT_MS,
-          forceTimeoutMs: MANAGED_PROCESS_FORCE_SHUTDOWN_TIMEOUT_MS,
-          onForceSignal: () => {
-            this.logger.warn(
-              {
-                pid: entry.record.pid,
-                owner: entry.record.owner,
-                timeoutMs: MANAGED_PROCESS_GRACEFUL_SHUTDOWN_TIMEOUT_MS,
-              },
-              "Managed helper process did not exit after SIGTERM; sending SIGKILL",
-            );
-          },
-        });
+        if (await this.ownedByRunningDaemon(entry.record)) continue;
+        const outcome = await this.reapRecord(entry.record);
         await fs.rm(entry.path, { force: true });
-        result.terminated += 1;
+        result[outcome] += 1;
         result.removed += 1;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -339,6 +441,78 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
     }
 
     return result;
+  }
+
+  private async ownedByRunningDaemon(record: ManagedProcessRecord): Promise<boolean> {
+    if (!record.daemon?.startedAt) return false;
+    const daemon = await this.inspectOrThrow(record.daemon.pid);
+    return daemon?.startedAt === record.daemon.startedAt;
+  }
+
+  private async inspectOrThrow(pid: number): Promise<ManagedProcessSnapshot | null> {
+    const inspection = await this.processTable.inspect(pid);
+    // Throwing keeps the record for the next reconcile: deleting it without knowing whether
+    // the helper is alive would orphan it.
+    if (inspection.status === "error") throw inspection.error;
+    return inspection.status === "alive" ? inspection.snapshot : null;
+  }
+
+  private async reapRecord(
+    record: ManagedProcessRecord,
+  ): Promise<"dead" | "mismatched" | "terminated"> {
+    const processes = [{ pid: record.pid, ...record.identity }, ...(record.descendants ?? [])];
+    let outcome: "dead" | "mismatched" | "terminated" = "dead";
+    // One at a time, each inspected just before its signal: stopping the launcher's tree
+    // usually takes the server with it.
+    for (const { pid, ...identity } of processes) {
+      const snapshot = await this.inspectOrThrow(pid);
+      if (!snapshot) continue;
+      if (!isRecordedProcess(record, identity, snapshot)) {
+        if (outcome === "dead") outcome = "mismatched";
+        continue;
+      }
+      await this.stopLeftover(record, pid);
+      outcome = "terminated";
+    }
+    for (const pid of await this.findOrphanedServers(record)) {
+      await this.stopLeftover(record, pid);
+      outcome = "terminated";
+    }
+    return outcome;
+  }
+
+  /**
+   * Servers whose launcher exited before their own identity was recorded, which is every
+   * record written without `descendants`.
+   */
+  private async findOrphanedServers(record: ManagedProcessRecord): Promise<number[]> {
+    const launched = windowsStartMs(record.identity.startedAt);
+    if (launched === null || !this.processTable.listOrphans) return [];
+    if ((await this.inspectOrThrow(record.pid))?.startedAt === record.identity.startedAt) return [];
+    return (await this.processTable.listOrphans(record.pid)).flatMap((child) => {
+      const started = windowsStartMs(child.startedAt);
+      const age = started === null ? -1 : started - launched;
+      const ours =
+        age >= 0 &&
+        age <= LAUNCHER_CHILD_WINDOW_MS &&
+        child.commandLine !== null &&
+        runsRecordedArgs(record, child.commandLine);
+      return ours ? [child.pid] : [];
+    });
+  }
+
+  private async stopLeftover(record: ManagedProcessRecord, pid: number): Promise<void> {
+    const termination = await this.terminateProcess(createPidTarget(pid), {
+      gracefulTimeoutMs: MANAGED_PROCESS_GRACEFUL_SHUTDOWN_TIMEOUT_MS,
+      forceTimeoutMs: MANAGED_PROCESS_FORCE_SHUTDOWN_TIMEOUT_MS,
+      onForceSignal: () => {
+        this.logger.warn(
+          { pid, owner: record.owner, timeoutMs: MANAGED_PROCESS_GRACEFUL_SHUTDOWN_TIMEOUT_MS },
+          "Managed helper process did not exit after SIGTERM; sending SIGKILL",
+        );
+      },
+    });
+    if (termination === "kill-timeout") throw new Error(`Process ${pid} did not exit`);
   }
 
   private recordPath(id: string): string {
@@ -382,25 +556,38 @@ class FileBackedManagedProcessRegistry implements ManagedProcessRegistry {
   }
 }
 
-function processIdentityMatches(
+/**
+ * A PID alone proves nothing, because it is reused. The start time must be the recorded one,
+ * and the command line the recorded one or recognisably the command Amble ran.
+ */
+function isRecordedProcess(
   record: ManagedProcessRecord,
+  identity: ManagedProcessIdentity,
   snapshot: ManagedProcessSnapshot,
 ): boolean {
-  if (record.identity.startedAt && snapshot.startedAt) {
-    if (record.identity.startedAt !== snapshot.startedAt) {
-      return false;
-    }
-    return snapshot.commandLine ? commandLineMatchesRecord(record, snapshot.commandLine) : true;
+  if (!identity.startedAt || identity.startedAt !== snapshot.startedAt) return false;
+  if (!snapshot.commandLine) return true;
+  // Behind a Windows shim the line reads `cmd.exe ... "opencode.CMD serve ..."`, which does
+  // not contain the command Amble asked for, so compare with what was seen at launch first.
+  if (
+    identity.commandLine &&
+    normalizeCommandLine(identity.commandLine) === normalizeCommandLine(snapshot.commandLine)
+  ) {
+    return true;
   }
+  return commandLineMatchesRecord(record, snapshot.commandLine);
+}
 
-  if (record.identity.commandLine && snapshot.commandLine) {
-    return (
-      normalizeCommandLine(record.identity.commandLine) ===
-      normalizeCommandLine(snapshot.commandLine)
-    );
-  }
+/** Windows PowerShell serialises CreationDate as `/Date(<epoch ms>)/`. */
+function windowsStartMs(startedAt: string | null): number | null {
+  const match = /^\/Date\((\d+)\)\/$/.exec(startedAt ?? "");
+  return match ? Number(match[1]) : null;
+}
 
-  return snapshot.commandLine ? commandLineMatchesRecord(record, snapshot.commandLine) : false;
+function runsRecordedArgs(record: ManagedProcessRecord, commandLine: string): boolean {
+  const unquoted = (value: string) => normalizeCommandLine(value.replace(/["^]/g, ""));
+  const serve = record.args.indexOf("serve");
+  return unquoted(commandLine).includes(unquoted(record.args.slice(Math.max(0, serve)).join(" ")));
 }
 
 function commandLineMatchesRecord(record: ManagedProcessRecord, commandLine: string): boolean {

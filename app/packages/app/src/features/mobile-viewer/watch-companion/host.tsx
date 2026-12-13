@@ -24,7 +24,7 @@ import {
   isThirdPartyAiAllowed,
 } from "@/features/safety/third-party-ai-consent";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
-import { createWatchBackgroundRefresh } from "./background-refresh";
+import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
 import { createWatchBridge } from "./platform";
 import { mountWatchCompanion } from "./lifetime";
@@ -45,8 +45,8 @@ export function WatchCompanionHost() {
   useEffect(() => {
     accessChanged.current?.();
   }, [allowed, blocked]);
-  // One bridge for the app's lifetime. Leaving the front pauses actions; it no longer
-  // removes the watch's status.
+  // One bridge for the app's lifetime. Away from the front, status and actions go on only for
+  // accounts the background access check admits.
   useEffect(() => {
     const bridge = createWatchBridge();
     if (!bridge) return;
@@ -59,8 +59,17 @@ export function WatchCompanionHost() {
       now: Date.now,
     });
     const prepareRefresh = createWatchBackgroundRefresh({
+      loaded: () => runtime.boot(),
       serverIds: () => runtime.getHosts().map((host) => host.serverId),
-      connect: (serverId) => runtime.refreshConnection(serverId),
+      connect: createWatchConnect({
+        ping(serverId) {
+          const client = runtime.getClient(serverId);
+          return runtime.getSnapshot(serverId)?.connectionStatus === "online" && client?.isConnected
+            ? client.measureLatency({ timeoutMs: 3_000 })
+            : null;
+        },
+        reconnect: (serverId) => runtime.refreshConnection(serverId),
+      }),
       demand: (serverId) => runtime.acquireDirectoryDemand(serverId),
       current: (serverId) => runtime.hasCurrentAgentSnapshot(serverId),
       now: Date.now,
@@ -125,7 +134,8 @@ export function WatchCompanionHost() {
         // The computer says whether it can transcribe. An older computer says nothing, and a
         // failed start still reports WATCH_VOICE_UNAVAILABLE.
         speechReady,
-        phoneActive: presence.phoneActive(),
+        // False only when this iPhone may not act right now.
+        phoneActive: presence.permitted(),
         liveCallsEnabled: Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true,
         // The optional host runtime serves streamed audio; the default turn-taking call uses the
         // person's existing speech provider and does not require it.
@@ -187,11 +197,8 @@ export function WatchCompanionHost() {
       now: Date.now,
       // Rechecked at send time, including a queued send. The controller also compares the
       // target identity (connection, workspace, project); this adds the live host grant and the
-      // app's access gate.
-      canSend: (target) => presence.phoneActive() && writableTarget(target.serverId),
-      // A note the person already asked to send may also go away from the front, after the
-      // same fresh access check that reading needs there.
-      canSendQueued: (target) => presence.permitted() && writableTarget(target.serverId),
+      // access gate: the app's own in front, the background check away from it.
+      canSend: (target) => presence.permitted() && writableTarget(target.serverId),
       // A request waiting on the person is the one case where a new note waits instead of
       // steering the current turn.
       busy: (target) => target.status === "needsInput",

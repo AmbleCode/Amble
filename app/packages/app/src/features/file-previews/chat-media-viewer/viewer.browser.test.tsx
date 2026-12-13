@@ -30,7 +30,8 @@ vi.mock("@/runtime/host-runtime", () => ({
 }));
 vi.mock("@/components/attachment-lightbox", () => ({ AttachmentLightbox: () => null }));
 vi.mock("@/assistant-image/use-assistant-image", () => ({ useAssistantImage: () => null }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/stores/session-store")>()),
   useSessionStore: (select: (state: { sessions: object }) => unknown) => select({ sessions: {} }),
 }));
 // Substitute acquisition only: exercise the actual modal, video element and controls.

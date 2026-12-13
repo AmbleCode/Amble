@@ -22,7 +22,6 @@ import { botsComposerDraftOwner, saveBotsDraftContext } from "./draft-policy";
 import type { DotsSnapshot } from "./repository";
 import type { DotsWorkspaceActions } from "./dot-home";
 import type { SpecialistSettingsGroup } from "./dot-home";
-import { MentionSuggestions, useComposerMentions } from "./mentions";
 import { StarterTour, showStarterTour } from "./starter-tour";
 
 export interface BotsStartComposerProps {
@@ -88,8 +87,6 @@ export function BotsStartComposer({
     const data = getSnapshot().data;
     return activeMove(dotId, data.chats, data.runsOn);
   })();
-  const mention = useComposerMentions({ dotId, onChangeText, textRequest, onTextRequestApplied });
-  const { guardSubmit } = mention;
   // The host this Bot's next chat starts on. The chat link carries it from the moment the send is
   // accepted, so a create receipt that lands later can only confirm it.
   const destinationServerId =
@@ -102,22 +99,20 @@ export function BotsStartComposer({
   const [starter, setStarter] = useState<{ key: string; text: string } | null>(null);
   const [offerStarters] = useState(() => showStarterTour(getSnapshot().data.chats, dotId));
   const starterSequence = useRef(0);
-  const mentionChange = mention.onChangeText;
   const pickStarter = useCallback(
     (text: string) => {
-      mentionChange(text);
+      onChangeText(text);
       starterSequence.current += 1;
       setStarter({ key: `starter:${dotId}:${starterSequence.current}`, text });
     },
-    [mentionChange, dotId],
+    [onChangeText, dotId],
   );
-  const mentionApplied = mention.onTextRequestApplied;
   const textRequestApplied = useCallback(
     (key: string) => {
       if (starter?.key === key) setStarter(null);
-      else mentionApplied(key);
+      else onTextRequestApplied?.(key);
     },
-    [starter, mentionApplied],
+    [starter, onTextRequestApplied],
   );
   const [draftId] = useState(
     () => retainedComposerDraftId(dot, getSnapshot().data.chats) ?? generateDraftId(),
@@ -149,7 +144,6 @@ export function BotsStartComposer({
       if (!currentDot || currentDot.composerDraftId !== draftId)
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (draft-mismatch)");
       if (!payload.text.trim()) throw new Error("DOTS_CHAT_INVALID");
-      guardSubmit(payload.text);
       const currentPage = page ? data.pages.find((row) => row.id === page.id) : null;
       if (page && (!currentPage || currentPage.revision !== page.revision))
         throw new Error("DOTS_CONTEXT_TARGET_CHANGED (page-revision)");
@@ -181,17 +175,7 @@ export function BotsStartComposer({
         await saveBots();
       }
     },
-    [
-      getSnapshot,
-      isCurrent,
-      dotId,
-      draftId,
-      page,
-      saveBots,
-      change,
-      guardSubmit,
-      destinationServerId,
-    ],
+    [getSnapshot, isCurrent, dotId, draftId, page, saveBots, change, destinationServerId],
   );
   const receiveDestination = useCallback(
     (destination: NewWorkspaceConversationDestination) =>
@@ -246,7 +230,6 @@ export function BotsStartComposer({
     <ComposerPurposeProvider purpose="assistant" hideModelControls={hideModelControls}>
       <WorkspaceComposerEditingSessionsProvider workspaceKey={`bot:${draftId}`} tabIds={tabIds}>
         <ComposerEditingScope tabId={draftId} targetKey={draftId}>
-          <MentionSuggestions bots={mention.suggestions} pick={mention.pick} />
           {offerStarters && <StarterTour disabled={disabled} pick={pickStarter} />}
           <NewWorkspaceScreen
             presentation="library-chat"
@@ -258,8 +241,8 @@ export function BotsStartComposer({
             composerHeader={header}
             composerSubmitDisabled={disabled}
             beforeSubmit={beforeSubmit}
-            onChangeText={mention.onChangeText}
-            composerTextRequest={starter ?? mention.textRequest}
+            onChangeText={onChangeText}
+            composerTextRequest={starter ?? textRequest}
             onComposerTextRequestApplied={textRequestApplied}
           />
         </ComposerEditingScope>

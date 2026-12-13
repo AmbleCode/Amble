@@ -13,8 +13,8 @@ import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 const SHOTS = "../../../output/ui-main-20260921/publish-deploy-round-3/current";
 
 async function openPublishTab(page: Page) {
-  await page.getByTestId("workspace-header-menu-trigger").click();
-  await page.getByTestId("workspace-header-publish").click();
+  await page.getByTestId("workspace-explorer-toggle").first().click();
+  await page.getByTestId("workspace-tab-publish").filter({ visible: true }).click();
   await expect(page.getByTestId("store-publish-panel")).toBeVisible({ timeout: 30_000 });
 }
 

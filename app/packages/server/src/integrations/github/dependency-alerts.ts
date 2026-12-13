@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DEPENDENCY_ALERTS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import { parseGitHubRemoteUrl } from "@getpaseo/protocol/git-remote";
 import {
   DependencyAlertsSnapshotSchema,
@@ -92,6 +93,8 @@ const defaults: Ports = {
       signal,
       timeout: 5000,
       maxOutputBytes: 4096,
+      // Exit 1 means no origin is set; the empty result is reported as an unsupported repository.
+      acceptExitCodes: [0, 1],
       envOverlay: { GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
       beforeSpawn() {
         if (!current()) throw new Error("DEPENDENCY_ALERTS_DENIED");
@@ -104,7 +107,8 @@ const defaults: Ports = {
     const result = await execCommand(binary, args, {
       ...options,
       shell: false,
-      timeout: 30000,
+      // Shorter than the app's request timeout, so a stalled call still reports why.
+      timeout: 20000,
       maxBuffer: 1024 * 1024,
       envOverlay: {
         GH_HOST: "github.com",
@@ -117,13 +121,55 @@ const defaults: Ports = {
   },
   now: () => new Date().toISOString(),
 };
+type FailureReason = keyof typeof DEPENDENCY_ALERTS_DIAGNOSTIC_CODES;
+const failure = (reason: FailureReason) => new Error(DEPENDENCY_ALERTS_DIAGNOSTIC_CODES[reason]);
+// First match wins. GitHub's own message comes before the status codes it is sent with.
+const stderrFailures: [RegExp, FailureReason][] = [
+  [/HTTP 401|bad credentials|not logged in|gh auth login/i, "SIGN_IN_REQUIRED"],
+  [/alerts are disabled/i, "DISABLED"],
+  [/not available for archived/i, "ARCHIVED"],
+  [/rate limit/i, "RATE_LIMITED"],
+  [
+    /error connecting|could not resolve|dial tcp|no such host|connection (refused|reset)|i\/o timeout|TLS handshake|network is unreachable|HTTP 5\d\d/i,
+    "NETWORK",
+  ],
+  [/HTTP 40[34]/i, "ACCESS_UNAVAILABLE"],
+];
 /** CLI diagnostics can contain authentication material; retain only the public classification. */
 function publicGitHubFailure(error: unknown) {
-  const stderr = (error as { stderr?: string })?.stderr ?? "";
-  if (/401|not logged|authentication|gh auth login/i.test(stderr))
-    return new Error("DEPENDENCY_ALERTS_SIGN_IN_REQUIRED");
-  if (/403|404/i.test(stderr)) return new Error("DEPENDENCY_ALERTS_ACCESS_UNAVAILABLE");
-  return new Error("DEPENDENCY_ALERTS_UNAVAILABLE");
+  const { stderr, code, killed } = (error ?? {}) as {
+    stderr?: string;
+    code?: unknown;
+    killed?: boolean;
+  };
+  if (code === "ENOENT" && stderr !== undefined) return failure("CLI_MISSING");
+  if (code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") return failure("INVALID_RESPONSE");
+  if (killed) return failure("NETWORK");
+  const match = stderrFailures.find(([pattern]) => pattern.test(stderr ?? ""));
+  return failure(match?.[1] ?? "UNAVAILABLE");
+}
+/**
+ * A classic token reports its scopes on every reply. gh also prints a "needs scope" hint when the
+ * token already has enough, so the reported scopes decide, not the hint.
+ */
+async function lacksAlertScope(
+  ports: Ports,
+  cli: string,
+  options: { cwd: string; signal: AbortSignal },
+) {
+  try {
+    const reply = await ports.run(
+      cli,
+      ["api", "--hostname", "github.com", "--method", "GET", "--include", "rate_limit"],
+      options,
+    );
+    const scopes = /^x-oauth-scopes:(.*)$/im.exec(reply)?.[1];
+    if (scopes === undefined) return false;
+    const held = scopes.split(",").map((scope) => scope.trim());
+    return !held.some((scope) => ["repo", "public_repo", "security_events"].includes(scope));
+  } catch {
+    return false;
+  }
 }
 /** Uses the existing host CLI sign-in; never reads, copies or stores credentials. */
 export function createGitHubDependencyAlertsReader(
@@ -149,7 +195,7 @@ export function createGitHubDependencyAlertsReader(
         const cli = await ports.resolveCli();
         check();
         if (!cli) throw new Error("DEPENDENCY_ALERTS_CLI_MISSING");
-        const raw = await ports.run(
+        const apiRead = ports.run(
           cli,
           [
             "api",
@@ -165,6 +211,16 @@ export function createGitHubDependencyAlertsReader(
           ],
           { cwd, signal },
         );
+        const raw = await apiRead.catch(async (error: unknown) => {
+          check();
+          const reason = publicGitHubFailure(error);
+          if (
+            reason.message === DEPENDENCY_ALERTS_DIAGNOSTIC_CODES.ACCESS_UNAVAILABLE &&
+            (await lacksAlertScope(ports, cli, { cwd, signal }))
+          )
+            throw failure("SCOPE_MISSING");
+          throw reason;
+        });
         check();
         // A changed remote cannot relabel an old repository's findings as current.
         const finalOrigin = await ports.readOrigin(cwd, signal, current);

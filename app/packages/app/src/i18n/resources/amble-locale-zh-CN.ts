@@ -1,3 +1,4 @@
+import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
@@ -21,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -28,6 +30,7 @@ import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
 import { botsActionsResources } from "./bots-actions";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the zh-CN catalog, kept apart from the base resource
 export const zhCNLocalePorted = {
@@ -53,6 +56,7 @@ export const zhCNLocalePorted = {
   botImport: botsHermesResources["zh-CN"].import,
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
+  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   agUiSettings: agUiSettingsResources["zh-CN"],
   eventTriggers: eventTriggersResources["zh-CN"],
@@ -61,6 +65,7 @@ export const zhCNLocalePorted = {
   botsLearning: botsLearningResources["zh-CN"],
   botsTeach: botsTeachResources["zh-CN"],
   agentBrowserPreview: agentBrowserPreviewResources["zh-CN"],
+  browserAgentAccess: browserAgentAccessResources["zh-CN"],
   botsKnowledge: botsKnowledgeResources["zh-CN"],
   botsSettings: botsSettingsResources["zh-CN"],
   helpCenter: {
@@ -496,7 +501,7 @@ export const zhCNLocalePorted = {
         title: "Publish an app or create a local build",
         text: "Publishing prepares a release for a supported destination. A preview link, shared-app invitation and published store or web release are different outcomes.",
         steps: [
-          "Open Publish in the workspace toolbar, or More > Publish on compact layouts. Simplified and Full offer the same destinations supported by the host.",
+          "Open the Explorer sidebar from the workspace header and choose the Publish tab. Simplified and Full offer the same destinations supported by the host.",
           "Check the project, computer, selected source and destination. Use Local for an available local build workflow, or choose the supported store, desktop, web or custom destination you intend.",
           "Complete the destination's missing setup, review the release effect and confirm its explicit publish or build action. Saved drafts and destination configuration remain with that workflow.",
           "After completion, inspect the resulting artifact or destination. A command finishing or returning a URL does not by itself verify public availability.",
@@ -1086,13 +1091,6 @@ export const zhCNLocalePorted = {
     updateHost: "请更新此电脑上的 Amble，以安全地分配反馈。",
   },
   contextControls: {
-    compact: "立即压缩",
-    readOnly: "需要此工作区的写入权限。",
-    offline: "连接此电脑后才能使用上下文操作。",
-    inactive: "请在工作区中打开活跃的对话。",
-    busy: "请等待当前轮次和权限决策完成。",
-    compactUnavailable: "此会话尚未报告原生压缩命令。",
-    failed: "压缩失败。历史和草稿已保留。(CONTEXT_CONTROL_FAILED)",
     restoreStopped:
       "恢复已停止。以下版本来自之前的审查，当前文件可能已更改。请保留两个版本、检查当前文件，然后返回重新审查。(REWIND_REVIEW_REQUIRED)",
     coverage: "哪些内容受保护？",
@@ -1642,21 +1640,9 @@ export const zhCNLocalePorted = {
     historyFilters: {
       archived: "已归档的聊天",
     },
-    apps: {
-      title: "Choose app",
-      hint: "Choose an app to find and add its saved conversations and project folders on this computer. Existing Amble conversations stay as they are. No new request is sent.",
-      claudeWeb: "Claude chats",
-      codingSessions: "Coding sessions",
-      webChats: "Web and app chats",
-      loading: "Checking available apps…",
-      updateHost:
-        "Update this computer’s Amble host to add a provider’s history automatically. Individual sessions and Amble history remain available in the other tabs.",
-      unavailable: "Automatic chat discovery unavailable",
-      chatgptUnavailable:
-        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
-      claudeUnavailable:
-        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
-      fileFallback: "Import file or text",
+    addAll: {
+      action: "添加全部 {{provider}} 聊天",
+      hint: "添加此计算机上保存的全部 {{provider}} 聊天及其项目文件夹。不会发送任何内容。",
       added_one: "{{count}} conversation added to Amble.",
       added_other: "{{count}} conversations added to Amble.",
       failed_one: "{{count}} conversation could not be added.",
@@ -1680,6 +1666,12 @@ export const zhCNLocalePorted = {
         incomplete:
           "The host returned conversations that were already processed. Discovery could not confirm completion. Refresh the host connection and retry.",
       },
+    },
+    webApps: {
+      chatgptUnavailable:
+        "ChatGPT sign-in does not give Amble access to your web or app chat history and projects. Codex sessions on this computer can be added by choosing Codex.",
+      claudeUnavailable:
+        "Amble cannot automatically read Claude web or app chats and projects through a supported personal-history connection. Claude Code sessions on this computer can be added by choosing Claude Code.",
     },
     bulk: {
       done: "完成",
@@ -1747,6 +1739,7 @@ export const zhCNLocalePorted = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["zh-CN"],
       sort: {
         name: "名称",
         modified: "修改时间",
@@ -3231,7 +3224,7 @@ export const zhCNLocalePorted = {
     empty: "没有可显示的变更",
   },
   serviceUrl: {
-    title: "打开服务 URL",
+    title: "打开链接",
     message: "打开 {{url}}？",
     inPaseo: "在 Amble 中",
     externalBrowser: "外部浏览器",
@@ -3291,6 +3284,7 @@ export const zhCNLocalePorted = {
           apple: "Apple 文档",
           spreadsheet: "电子表格",
           ebook: "电子书",
+          archive: "压缩包",
           source: "源代码",
         },
       },
@@ -3952,7 +3946,6 @@ export const zhCNLocalePorted = {
           teal: "青绿",
           plum: "梅紫",
           rose: "玫瑰",
-          amber: "琥珀",
         },
       },
       composerIndicator: {
@@ -4542,8 +4535,6 @@ export const zhCNLocalePorted = {
         lastConnected: "上次连接：{{time}}",
         otherConnections: "其他 CLI 连接",
         otherConnectionsHint: "已打开的 Amble 终端和此前支持的 AI 会话仍可在此使用。",
-        moreConnections: "More CLI connections",
-        moreConnectionsHint: "Project CLI search, Amble terminals and connected CLI work.",
         allProfiles: "所有终端配置",
         browseTools: "项目 CLI",
         offline: "此计算机已离线。",

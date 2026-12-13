@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test as base, type Page } from "../support/fixtures";
@@ -43,6 +44,7 @@ import {
   returnToProjectsList,
   saveProjectEdits,
   unblockPaseoConfigWrites,
+  selectProjectsSection,
 } from "../support/helpers/project-settings";
 import { gotoAppShell } from "../support/helpers/app";
 import { openCompactSettings } from "../support/helpers/settings";
@@ -338,7 +340,7 @@ test.describe("Projects settings — compact navigation", () => {
   }) => {
     await gotoAppShell(page);
     await openCompactSettings(page, buildOpenProjectRoute());
-    await page.getByRole("button", { name: "Projects", exact: true }).click();
+    await selectProjectsSection(page);
     await expect(page).toHaveURL(buildProjectsSettingsRoute(getServerId()));
 
     await openProjectSettings(page, editableProject.name);

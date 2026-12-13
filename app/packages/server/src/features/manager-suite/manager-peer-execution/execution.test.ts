@@ -345,7 +345,7 @@ async function fixture(
     revalidateSources: async () => [],
     inspectAgent: async () => undefined,
     readReviewEvidence: async () => undefined,
-    assertEvidenceCurrent: current,
+    assertEvidenceCurrent: async () => current(),
     readExecutionContext: async () => structuredClone(context),
     assertExecutionContextCurrent: (_task, value) => {
       current();
@@ -479,7 +479,7 @@ function executionReviewInput(f: ExecutionFixture) {
     text: witness.assistant.text,
     completedAt: witness.completedAt,
   });
-  f.ports.assertEvidenceCurrent = (input) => {
+  f.ports.assertEvidenceCurrent = async (input) => {
     f.authority.assertCurrent();
     f.ports.assertInspectionCurrent(input.task, input.inspectionReceipt!, input.authority);
   };
@@ -640,9 +640,9 @@ function identityBoundExecutionReview(
     original.assertInspectionCurrent(task, receipt, actual);
     if (options.finalChange === "inspection") completeCollectedTerminal(f);
   });
-  f.ports.assertEvidenceCurrent = vi.fn((value, evidence) => {
+  f.ports.assertEvidenceCurrent = vi.fn(async (value, evidence) => {
     assertNative(value.authority);
-    original.assertEvidenceCurrent(value, evidence);
+    await original.assertEvidenceCurrent(value, evidence);
     if (options.finalChange === "evidence") completeCollectedTerminal(f);
   });
   const cold = coldExecutionReview(f, async () => {}, authority);
@@ -740,8 +740,8 @@ function refreshingExecutionReview(
       bound.ports.assertInspectionCurrent(task, receipt, actual);
       options.finalChange?.("inspection");
     }),
-    assertEvidenceCurrent: vi.fn((input, evidence) => {
-      bound.ports.assertEvidenceCurrent(input, evidence);
+    assertEvidenceCurrent: vi.fn(async (input, evidence) => {
+      await bound.ports.assertEvidenceCurrent(input, evidence);
       options.finalChange?.("evidence");
     }),
   };
@@ -1207,6 +1207,29 @@ describe("actual owner execution identities and native terminal carriers", () =>
     writeFileSync(f.file, "year,value\n2026,999\n");
     expect((await f.review.qualifyExecutionReview(input)).status).toBe("stale");
   });
+  it.each(["rejects", "revokes the authority"])(
+    "refuses an execution review when the awaited evidence fence %s",
+    async (change) => {
+      const f = await fixture();
+      const input = executionReviewInput(f);
+      let revoked = false;
+      const authority = {
+        assertCurrent() {
+          if (revoked) throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+          f.authority.assertCurrent();
+        },
+        recheck: () => f.authority.recheck(),
+      };
+      f.ports.assertEvidenceCurrent = async () => {
+        await new Promise((resolve) => setImmediate(resolve));
+        if (change === "rejects") throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+        revoked = true;
+      };
+      await expect(f.review.qualifyExecutionReview({ ...input, authority })).rejects.toThrow(
+        "MANAGER_REVIEW_REQUIRED",
+      );
+    },
+  );
   it("initializes cold native execution context before preparation and qualification fences", async () => {
     const f = await fixture();
     const input = executionReviewInput(f);

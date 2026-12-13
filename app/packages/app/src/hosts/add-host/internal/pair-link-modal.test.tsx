@@ -392,3 +392,10 @@ it("still opens the Shared chat page for a shared-chat link when no dialog is of
   expect(onClose).toHaveBeenCalledOnce();
   expect(mocks.upsert).not.toHaveBeenCalled();
 });
+
+it("offers no saved shared chats entry: they live in Settings > This device", () => {
+  const view = render(<PairLinkModal visible onClose={vi.fn()} />);
+  expect(view.queryByTestId("pair-link-shared-chats")).toBeNull();
+  expect(view.queryByText("sharedChat.saved")).toBeNull();
+  expect(mocks.push).not.toHaveBeenCalled();
+});

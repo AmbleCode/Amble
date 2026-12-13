@@ -38,7 +38,7 @@ for (const width of [1280, 390]) {
         await expect(page.getByTestId("sidebar-grouping-project")).toBeVisible();
         await expect(page.getByTestId("sidebar-grouping-projectLabel")).toHaveCount(0);
         await expect(page.getByTestId("sidebar-grouping-label")).toBeVisible();
-        await expect(page.getByTestId("sidebar-grouping-none")).toHaveCount(0);
+        await expect(page.getByTestId("sidebar-grouping-none")).toBeVisible();
         if (mode === "label") {
           await page.waitForTimeout(500);
           await page.screenshot({ path: testInfo.outputPath("arrangement-options.png") });

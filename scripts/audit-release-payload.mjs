@@ -22,10 +22,6 @@ const isVendoredToolchain = (name) => VENDORED_TOOLCHAIN.test(name);
 // secret, source-map, link, path and native-payload checks still apply.
 const builtinCompilerDeclarations = new Map([
   [
-    'claude-code-mods/server/integrations/claude/cross-spawn.d.ts',
-    { bytes: 218, sha256: '5f8575c40fa9e451316073a6c61759976248f934b0fb140372bed92e78713726' },
-  ],
-  [
     'muse-provider/server/msp.d.ts',
     { bytes: 142766, sha256: '7e2b36ddec7b1ac5862fb0068b8524266f838e1f658b60db66b0b9e4346b7625' },
   ],

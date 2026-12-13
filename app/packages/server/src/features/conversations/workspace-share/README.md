@@ -1,7 +1,10 @@
 # Shared chat (workspace-share)
 
-Anyone with a link can read one chat's whole history and send messages to its agent until the link
-expires or is revoked. Their messages may run commands. Decisions and threats:
+Anyone with a link can read one chat's whole history until the link expires or is revoked. A link is
+**view only** (the default: no messages, no answers, nothing but reading) or **can send** (messages
+to that chat's agent only, which may run commands). The person chooses the mode and a lifetime of 1
+hour, 1 day or 7 days when making the link; the host enforces both. The written contract, with a
+name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../../../docs/shared-chat.md). Decisions and threats:
 [ADR-0385](../../../../../../../docs/adr/0385-shared-chat-link-follows-paseo-collab.md),
 [ADR-0386](../../../../../../../docs/adr/0386-shared-chat-link-and-guest-messages.md),
 [ADR-0396](../../../../../../../docs/adr/0396-shared-chats-refuse-bot-and-service-chats.md).
@@ -21,11 +24,19 @@ expires or is revoked. Their messages may run commands. Decisions and threats:
 
 ## Rules that code elsewhere depends on
 
+- Sharing needs a verified paid lease (`WorkspaceShareHost.paid`). Whoever composes the service
+  calls `planChanged` when the lease changes, so guests are cut off when it ends.
+- While `isGuestTurn` is true the chat gets no Amble tools. A new way to run a guest's message
+  must be tracked as a run.
 - A Bot's, service's or another computer's chat is never shared (ADR-0396). A new way to make such
   a chat must be recognised in `host-adapter.ts` (labels, owners) or in
   `agent-session/bots/chat-membership` (Bots records). Anything that cannot be read is refused.
 - A guest connection never creates a daemon `Session`. Do not add guest operations to session
   messages.
+- A view-only guest has no working send: `join` hands back a handle whose `prompt` always refuses,
+  and the door closes the connection of a guest that asks to send (SL-13). The mode is saved with
+  the share (`mode`, absent on old records, means can send) and checked again at the moment of
+  sending. Add no guest operation that skips the mode check.
 - Every row sent to a guest goes through `service.ts`, which checks the share first. `collab/`
   decides what a row holds, and sends it as it is: nothing is masked.
 - `respondToPermission` allows a request in a shared chat only with `ownerDecision`: the Owner's

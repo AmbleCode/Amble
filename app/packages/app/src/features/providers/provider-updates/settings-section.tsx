@@ -50,7 +50,8 @@ function statusHintLines(status: AutomaticProviderUpdateStatus, t: TFunction): s
       }),
     );
   }
-  if (status.result === "up_to_date") {
+  for (const skip of (status.skipped ?? []).slice(0, 3)) lines.push(skip.message);
+  if (status.result === "up_to_date" && (status.checked > 0 || !status.skipped?.length)) {
     lines.push(
       t(
         status.checked > 0

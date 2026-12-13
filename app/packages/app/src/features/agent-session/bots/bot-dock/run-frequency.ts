@@ -56,3 +56,13 @@ export function runFrequencyLabel(value: RunFrequencyValue, t: (key: string) => 
       return t("Off");
   }
 }
+
+/** Matches the host's Bots usage hold background-work kind. */
+const USAGE_HOLD_KIND = "usage-hold";
+
+/** The host's "Paused until 9:40 PM (usage limit)" for a Bot whose wakes wait for usage. */
+export function usageHoldText(
+  items: readonly { kind: string; description: string | null }[] | null | undefined,
+): string | null {
+  return items?.find((item) => item.kind === USAGE_HOLD_KIND)?.description ?? null;
+}

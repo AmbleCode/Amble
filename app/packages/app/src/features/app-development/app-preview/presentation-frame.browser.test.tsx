@@ -100,7 +100,6 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   ...(await import("./dimensions")),
   ...(await import("./device-sizes")),
   ...(await import("./verification")),
-  ...(await import("./feedback-button")),
   ...(await import("./expanded-controls")),
   ...(await import("./presentation")),
 }));

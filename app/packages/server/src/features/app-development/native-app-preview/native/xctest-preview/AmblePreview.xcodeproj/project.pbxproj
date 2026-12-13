@@ -15,7 +15,7 @@
 		000000000000000000000009 = {isa = PBXProject; buildConfigurationList = 000000000000000000000011; compatibilityVersion = "Xcode 14.0"; mainGroup = 000000000000000000000004; targets = (000000000000000000000008);};
 		000000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000012); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
 		000000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000013); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
-		000000000000000000000012 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_MODULE_NAME = AmblePreviewTests; PRODUCT_BUNDLE_IDENTIFIER = com.lyre.preview.tests; GENERATE_INFOPLIST_FILE = YES; SDKROOT = iphonesimulator; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGNING_ALLOWED = NO;};};
+		000000000000000000000012 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_MODULE_NAME = AmblePreviewTests; PRODUCT_BUNDLE_IDENTIFIER = com.lyre.preview.tests; GENERATE_INFOPLIST_FILE = YES; SDKROOT = auto; SUPPORTED_PLATFORMS = "iphonesimulator watchsimulator"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; WATCHOS_DEPLOYMENT_TARGET = 10.0; TARGETED_DEVICE_FAMILY = "1,2,4"; CODE_SIGNING_ALLOWED = NO;};};
 		000000000000000000000013 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0;};};
 	};
 	rootObject = 000000000000000000000009;

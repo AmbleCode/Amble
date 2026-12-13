@@ -67,8 +67,8 @@ vi.mock("@/features/navigation/branding", () => ({
 
 // The connection notice reads the host runtime; the browser project supplies the real notice
 // chrome and fixes the status/error so a pairing failure is what the capture shows.
-vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeIsConnected: () => false,

@@ -34,7 +34,10 @@ vi.mock("@/stores/session-store-hooks", () => ({
   }),
 }));
 vi.mock("@/navigation/settings-navigation", () => ({ openProjectSettings: vi.fn() }));
-vi.mock("@/constants/layout", () => ({ useIsCompactFormFactor: () => false }));
+vi.mock("@/constants/layout", () => ({
+  useIsCompactFormFactor: () => false,
+  WORKSPACE_SECONDARY_HEADER_HEIGHT: 44,
+}));
 vi.mock("@react-native-async-storage/async-storage", () => ({
   default: {
     getItem: async () => null,
@@ -76,6 +79,9 @@ vi.mock("./startup", async (importOriginal) => ({
 }));
 vi.mock("./terminal-placement", () => ({ revealPreviewTerminal: h.revealTerminal }));
 vi.mock("./not-running-graphic", () => ({ NotRunningGraphic: () => null }));
+// The start panel's own behavior is under test; its toolbar has its own suites and reaches
+// pane, diagnosis and layout modules this fixture does not provide.
+vi.mock("./toolbar", () => ({ StudioToolbar: () => null }));
 vi.mock("./native-preview-screen", () => ({
   NativePreviewScreen: ({ onDetected }: { onDetected?(value: boolean): void }) => {
     React.useEffect(() => onDetected?.(h.nativeProject), [onDetected]);

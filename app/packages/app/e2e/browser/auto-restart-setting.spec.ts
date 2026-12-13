@@ -17,7 +17,9 @@ const COMPACT = { width: 390, height: 844 } as const;
  * before the page is judged, rather than leaving a cold start to look like a missing control.
  */
 async function waitForComputerOnline(page: Page): Promise<void> {
-  const online = page.getByTestId("sidebar-hosts-trigger").getByText("Connected", { exact: true });
+  const online = page.locator(
+    '[data-testid="sidebar-host-connection-status"][aria-label="Connected"]',
+  );
   for (let attempt = 0; attempt < 10; attempt += 1) {
     if (
       await online
@@ -80,6 +82,20 @@ test("Auto Restart is opt-in under Tools & prompts", async ({ page }) => {
     // The choice reaches the computer's saved config, not just this render.
     await expect.poll(saved).toBe(true);
     await shot("on", DESKTOP.width);
+
+    // "When a limit is hit" appears once Auto Restart is on; its choice is the host default.
+    const policyRow = page.locator('[data-testid="host-page-limit-policy-card"]:visible');
+    const savedPolicy = async () => (await client.getDaemonConfig()).config.whenUsageRunsOut;
+    await expect(policyRow).toBeVisible({ timeout: 15_000 });
+    await policyRow
+      .getByRole("button", { name: "When a limit is hit: Switching chats only" })
+      .click();
+    await page.getByText("Wait", { exact: true }).click();
+    await expect.poll(savedPolicy).toEqual({ default: "wait" });
+    await expect(policyRow.getByText("same account", { exact: false })).toBeVisible();
+    await policyRow.getByRole("button", { name: "When a limit is hit: Wait" }).click();
+    await page.getByText("Switching chats only", { exact: true }).click();
+    await expect.poll(savedPolicy).toEqual({});
 
     // Compact evidence by resizing, which is how the other responsive settings specs do it: a
     // cold deep link at 390 is replaced by the shell before the settings route settles.

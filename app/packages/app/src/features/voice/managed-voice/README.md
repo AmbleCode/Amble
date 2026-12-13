@@ -121,3 +121,10 @@ The hook owns reconnection and action intent; the existing stream sender owns
 ordered replay and acknowledgements. No protocol or host authorization changes.
 See `docs/implementation/dictation-reconnect-20261005.md` in the repository root
 for retention, input-bound checks and installed-device acceptance limits.
+
+## Blocked microphone presses (2026-12-07)
+
+A press that cannot record says why: third-party AI is off on this device, or the computer has not
+allowed voice. After a reconnect, only a recording that still holds audio waits for the computer to
+send a new voice status. An idle microphone works from the stored status, because an unchanged
+status is never stored again. `hooks/use-dictation.managed.test.tsx` covers these cases.

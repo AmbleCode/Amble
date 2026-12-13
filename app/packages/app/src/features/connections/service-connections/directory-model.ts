@@ -137,6 +137,63 @@ export function groupConnectionEntries(
     });
 }
 
+/**
+ * The apps most people connect first, in the order they are suggested.
+ * COMPAT(connectorCatalogHints): used only when the host's catalogue publishes no
+ * `featuredRank`. Remove after 2027-12-05.
+ */
+export const POPULAR_APP_IDS = [
+  "gmail",
+  "google-calendar",
+  "google-drive",
+  "slack",
+  "github",
+  "notion",
+  "linear",
+] as const;
+
+/** How many suggestions the top row shows. */
+export const POPULAR_APP_LIMIT = 6;
+
+/**
+ * The suggestion order. An older host publishes no ranks, so the app's own list is used as is.
+ * A newer host's `featuredRank` comes first; the app's list then fills any slots left, because
+ * the connector catalogue cannot rank an app that is only an account connection on this page.
+ * An entry with an agent app has the connector's id (see `mergeConnectionEntries`), so a rank
+ * always finds its entry.
+ */
+export function popularAppIds(entries: readonly ConnectionEntry[]): readonly string[] {
+  const ranked = entries.flatMap((entry) => {
+    const featuredRank = entry.agentApp?.definition.featuredRank;
+    return featuredRank === undefined ? [] : [{ id: entry.id, featuredRank }];
+  });
+  if (ranked.length === 0) return POPULAR_APP_IDS;
+  const order = ranked
+    .sort((left, right) => left.featuredRank - right.featuredRank)
+    .map((item) => item.id);
+  return [...new Set([...order, ...POPULAR_APP_IDS])];
+}
+
+/**
+ * Suggested apps for someone who has not chosen one: the popular ones the host lists that are
+ * not connected yet, in the suggested order. An app with anything saved already has its own
+ * place in the list and is not suggested again.
+ */
+export function popularEntries(entries: readonly ConnectionEntry[]): ConnectionEntry[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const suggested: ConnectionEntry[] = [];
+  for (const id of popularAppIds(entries)) {
+    const entry = byId.get(id);
+    if (!entry || isInstalledEntry(entry)) continue;
+    const agentState = entry.agentApp?.account.state;
+    if (agentState && agentState !== "not-connected") continue;
+    if (entry.connection && entry.connection.status !== "not_connected" && !entry.agentApp)
+      continue;
+    suggested.push(entry);
+  }
+  return suggested.slice(0, POPULAR_APP_LIMIT);
+}
+
 /** Catalogue-only apps a category shows before "Show all". */
 export const CATEGORY_PREVIEW_SIZE = 6;
 

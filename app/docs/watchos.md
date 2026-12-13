@@ -12,20 +12,21 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   problem log, intents).
 - Native WatchConnectivity module: `packages/app/modules/amble-watch-companion/`.
 - Target generation: `packages/app/plugins/with-watch-companion.js`.
+- Launch with no screen: `packages/app/plugins/with-watch-launch.js`.
 
 ## What it does
 
 - Agent status, recent reply, and attention-first ordering. The watch keeps the last status
   read-only, with its age, for up to a day.
-- Status refreshes while Amble is in the background on the iPhone. Actions need it in front. See
-  [background updates](../../docs/implementation/watch-parity-v023.md#how-background-updates-work).
+- Status, Send, Allow once / Deny and voice notes also work while Amble is in the background on
+  the iPhone, with the conditions under [With Amble in the background](#with-amble-in-the-background).
 - With **Run in background** on: watch refreshes that watchOS schedules, and counts on the watch
   face in builds signed with the watch App Group
   ([what to register](../../docs/implementation/watch-parity-v023.md#watch-face-counts-what-to-register-for-023)).
 - Haptics, AirPods for recording and replies, an always-on display treatment and a problem log
   screen.
 - Phone-relayed voice notes: record on the watch, transcribe on the computer's speech provider,
-  review the text, then Send.
+  review the text, then Send. Lowering the wrist stops the recording and still produces the text.
 - Allow once / Deny for one plain tool request selected by the cross-host validator. The full
   command is sent after secret redaction; **Allow** is disabled when it had to be cut.
 - One queued send when a chat is busy, with Cancel and a 10-minute expiry.
@@ -36,13 +37,43 @@ the watch receives a bounded snapshot and sends reviewed actions through the pho
   watch, and the optional host voice runtime installs only after an Owner opt-in from a pinned
   SHA-256.
 
+## With Amble in the background
+
+iOS wakes the iPhone app for each message from the watch. Before it does anything:
+
+- Apple's age access check is asked in the background. It admits only accounts Apple reports as
+  outside the age rules (and systems older than the check). Every other account needs Amble in
+  front, for status as well as actions.
+- The computer's connection is checked, and reconnected if it no longer answers. A reconnect
+  renews the watch's targets, so the first tap after one is refused, the watch refreshes, and the
+  next tap goes.
+- The host grant, third-party AI consent and the exact pending request are checked again at the
+  moment of the action. An unconfirmed result is never sent again automatically.
+
+iOS gives a woken app only a short time. A slow computer or transcription ends as unconfirmed or
+failed, never as sent.
+
+A locked iPhone cannot read the pairing secrets, so it cannot open a new connection to a computer
+that needs them. Actions then work only while an existing connection is still open.
+
+## With Amble not running
+
+A message from the watch can launch the iPhone app with no screen. The native module takes the
+watch link at launch, holds the message, and asks the app delegate to start React Native; a screen
+opened later shows that same window. The checks above apply unchanged. A message Amble could not
+take within 20 seconds is answered as not delivered, so the draft stays ready to send.
+
+This has not been verified on a device. Apple does not say whether the watch can launch an app the
+person closed from the app switcher, and after a restart the iPhone is unreachable until it is
+unlocked once.
+
 ## Limits
 
 - The watch never holds host credentials, provider keys or pairing secrets.
 - No lasting allow. Authority and consent are rechecked when the action happens.
 - Unknown delivery is never auto-resent; a failed recording is discarded.
-- Recording and speech are foreground-only. **Run in background** is off by default, says what it
-  allows, and stops background work at once.
+- Recording and speech need the watch app in front. **Run in background** is off by default, says
+  what it allows, and stops background work at once.
 - Ending a call never sends a note the person had not sent. One already waiting for a busy chat
   is still sent.
 - The phone and watch add no background modes. No VoIP push or CallKit is enabled.

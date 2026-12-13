@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { createNativePreviewChannelAdapter, type NativePreviewResolvedTarget } from "./channel.js";
 import type { AndroidVideoAccessUnit } from "./android-video.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 function unit(overrides: Partial<AndroidVideoAccessUnit> = {}): AndroidVideoAccessUnit {
   return {
@@ -103,7 +104,12 @@ test("encoded delivery denies oversize, viewport substitution and repeated seque
     "NATIVE_FRAME_INVALID",
   );
   await expect(
-    f.input().deliver(unit({ bytes: new Uint8Array(4 * 1024 * 1024 + 1) }), f.input().signal),
+    f
+      .input()
+      .deliver(
+        unit({ bytes: new Uint8Array(NATIVE_PREVIEW_MAX_FRAME_BYTES + 1) }),
+        f.input().signal,
+      ),
   ).rejects.toThrow("NATIVE_FRAME_INVALID");
   expect(deliver).not.toHaveBeenCalled();
   await f.input().deliver(unit(), f.input().signal);

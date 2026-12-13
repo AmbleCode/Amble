@@ -101,6 +101,28 @@ export const DIRECT_INPUT_LEASE_MS = 1_000;
 /** Largest serialized input event a host accepts from the direct channel. */
 export const DIRECT_INPUT_MAX_MESSAGE_LENGTH = 8_192;
 
+/**
+ * Sent by the host to the viewer on the direct input channel when the window under
+ * remote input belongs to a program Windows protects from it. Viewers that do not
+ * know the message ignore it.
+ */
+export function encodeInputProtectedNotice(protectedNow: boolean): string {
+  return JSON.stringify({ type: "input-protected", protected: protectedNow });
+}
+
+/** The reported state, or null for anything that is not this notice. */
+export function parseInputProtectedNotice(data: unknown): boolean | null {
+  if (typeof data !== "string" || data.length > 128) return null;
+  try {
+    const value = JSON.parse(data) as { type?: unknown; protected?: unknown } | null;
+    return value?.type === "input-protected" && typeof value.protected === "boolean"
+      ? value.protected
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export const StreamHostCapabilitiesSchema = z.object({
   /** COMPAT(directInput): added 2026-11-26; absent engines receive input only from the daemon. */
   directInput: z.literal(true).optional(),

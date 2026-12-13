@@ -64,6 +64,11 @@ export interface BotsRuntimePorts {
   persistence: BotsRuntimePersistence;
   /** Trusted current host binding, including previously enrolled managed Slack agents. */
   isBotAgent(ownerId: string, agentId: string): Promise<boolean>;
+  /**
+   * The Bots this computer's own records name for the conversation: its Space grant and its chat
+   * link. Empty when nothing here names one.
+   */
+  recordedDotIds?(ownerId: string, agentId: string): Promise<readonly string[]>;
   /** Snapshot only this owner's Bot operations. No unrelated agent-wide stop. */
   activeOperations?(ownerId: string): Promise<BotsRuntimeActiveOperation[]>;
   now?(): number;

@@ -39,7 +39,7 @@ it("prepares and edits an unsent draft, refreshes source before append, never se
     expect.stringContaining("existing test script"),
     expect.any(Function),
   );
-  expect(model.getState().notice).toContain("unsent");
+  expect(model.getState().notice).toBe("added");
 });
 it("retains drafts across selection and visibility changes", async () => {
   const two = { ...snapshot, alerts: [...snapshot.alerts, { ...snapshot.alerts[0]!, number: 2 }] };
@@ -156,4 +156,19 @@ it("captures the destination before the validation read and preserves a draft af
   expect(append).not.toHaveBeenCalled();
   expect(model.getState().error).toBe("DEPENDENCY_ALERTS_SCOPE_CHANGED");
   expect(model.getState().draft).not.toBe("");
+});
+it.each([
+  [
+    Object.assign(new Error("DEPENDENCY_ALERTS_DISABLED requestType=x code=y"), {
+      code: "DEPENDENCY_ALERTS_DISABLED",
+    }),
+    "DEPENDENCY_ALERTS_DISABLED",
+  ],
+  [new Error("DRAFT_TARGET_SCOPE_MISMATCH"), "DEPENDENCY_ALERTS_SCOPE_CHANGED"],
+  [new Error("Timeout waiting for message"), "DEPENDENCY_ALERTS_NO_REPLY"],
+])("reports what actually failed %#", async (failure, code) => {
+  const model = openDependencyAlerts("workspace", "/approved");
+  model.configure({ getDependencyAlerts: () => Promise.reject(failure) }, true);
+  await model.refresh();
+  expect(model.getState().error).toBe(code);
 });

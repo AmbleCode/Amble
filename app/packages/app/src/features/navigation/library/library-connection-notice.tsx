@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 // The catalogue is imported directly, the same narrow path the low-level emitters use, so a
 // notice does not pull the whole error-history UI (and its native dependencies) into the graph.
 import { describeErrorCode } from "@/features/diagnostics/error-history/catalogue";
+// Narrow paths for the same reason: the wake card's setup UI and sender stay out of this graph.
+import { isHostWakeEnabled } from "@/features/host-presence/host-wake/build-policy";
+import { useHostWakeAction } from "@/features/host-presence/host-wake/use-host-wake";
 import {
   useHostRuntimeConnectionStatus,
   useHostRuntimeIsInitialConnectionPending,
@@ -117,6 +120,9 @@ export function LibraryConnectionNotice({
       description={description}
     >
       <View style={styles.actions}>
+        {isHostWakeEnabled() ? (
+          <HostWakeButton serverId={host.serverId} label={host.label} />
+        ) : null}
         {showReview ? (
           <Button
             variant="outline"
@@ -148,6 +154,32 @@ export function LibraryConnectionNotice({
         </Button>
       </View>
     </Alert>
+  );
+}
+
+/**
+ * Wake for a computer that is offline. The trigger reads only the cached sign-in snapshot and
+ * the last synced grant, so no connection is opened and nothing is asked of the sleeping host.
+ * Builds without remote wake never render this, so the action cannot appear where it cannot send.
+ */
+function HostWakeButton({ serverId, label }: { serverId: string; label: string }) {
+  const { t } = useTranslation();
+  const { status, wake } = useHostWakeAction(serverId);
+  const isWaking = status.status === "waking";
+  const handleWake = useCallback(() => {
+    void wake();
+  }, [wake]);
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      loading={isWaking}
+      onPress={handleWake}
+      accessibilityLabel={`Wake ${label}`}
+      testID={`library-connection-wake-${serverId}`}
+    >
+      {t("settings.host.wake.title")}
+    </Button>
   );
 }
 

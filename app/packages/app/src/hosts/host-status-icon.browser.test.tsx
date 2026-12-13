@@ -1,12 +1,18 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ALL_HOSTS_OPTION_ID } from "@/components/hosts/host-picker";
 import { HostFilter } from "@/components/hosts/host-filter";
 import { HostStatusIcon } from "@/hosts/host-status-icon";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+
+// Vector drawing is stubbed in browser tests, so the test reads which icon was asked for.
+vi.mock("@/hosts/host-icon-glyph", () => ({
+  HostIconGlyph: ({ icon }: { icon?: string }) => <span data-testid="host-glyph">{icon}</span>,
+}));
 
 interface Mounted {
   root: Root;
@@ -80,6 +86,23 @@ describe("HostStatusIcon", () => {
     expect(getComputedStyle(root!).width).toBe("16px");
     expect(getComputedStyle(root!).height).toBe("16px");
     expect(getComputedStyle(dot!).borderTopColor).toBe("rgb(244, 244, 245)");
+  });
+
+  it("draws the computer's system, and the icon its owner chose over that", async () => {
+    const store = getHostRuntimeStore();
+    await store.upsertConnectionFromListen({
+      listenAddress: "127.0.0.1:6767",
+      serverId: "srv_windows",
+      hostname: "DESKTOP",
+      platform: "windows",
+    });
+    const container = mount(<HostStatusIcon serverId="srv_windows" />);
+    const icon = () => container.querySelector('[data-testid="host-glyph"]')!.textContent;
+
+    expect(icon()).toBe("windows");
+
+    await act(() => store.setHostIcon("srv_windows", "cloud"));
+    expect(icon()).toBe("cloud");
   });
 
   it("renders HostStatusIcon on HostFilter when a specific host is selected, not for All hosts", () => {

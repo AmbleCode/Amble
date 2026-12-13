@@ -198,7 +198,7 @@ async function accept(value: unknown, generation: number, provider?: AccountStat
         provider ??
         (session?.user.id === candidate.user.id ? session.provider : null) ??
         remembered ??
-        linkedSignInMethod(candidate.user.app_metadata),
+        linkedSignInMethod(candidate.user.app_metadata, candidate.access_token),
     };
     if (previousUserId !== session.user.id)
       notifyAccountSession(initialDiscovery ? "initial-discovery" : "retirement");

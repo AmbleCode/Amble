@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /*
  * MD4C: Markdown parser for C
  * (https://github.com/mity/md4c)
@@ -3646,6 +3647,13 @@ md_collect_marks(MD_CTX* ctx, const MD_LINE* lines, MD_SIZE n_lines, int table_m
                         flags &= ~MD_MARK_POTENTIAL_OPENER;
                     if(tmp < line->end  &&  !ISUNICODEWHITESPACE(tmp)  &&  !ISUNICODEPUNCT(tmp))
                         flags &= ~MD_MARK_POTENTIAL_CLOSER;
+                    /* An opener needs text after it and a closer text before it, so a
+                     * tilde with whitespace on both sides, as in "10:00 ~ 12:00", stays
+                     * literal. */
+                    if(tmp >= line->end  ||  ISUNICODEWHITESPACE(tmp))
+                        flags &= ~MD_MARK_POTENTIAL_OPENER;
+                    if(off == line->beg  ||  ISUNICODEWHITESPACEBEFORE(off))
+                        flags &= ~MD_MARK_POTENTIAL_CLOSER;
                     if(flags != 0)
                         ADD_MARK(ch, off, tmp, flags);
                 }
@@ -6782,7 +6790,8 @@ md_analyze_line(MD_CTX* ctx, OFF beg, OFF* p_end,
                    n_brothers + n_children == 0  &&  ctx->current_block == NULL  &&
                    ctx->n_block_bytes > (int) sizeof(MD_BLOCK))
                 {
-                    MD_BLOCK* top_block = (MD_BLOCK*) ((char*)ctx->block_bytes + ctx->n_block_bytes - sizeof(MD_BLOCK));
+                    int top_offset = ctx->n_block_bytes - (int) sizeof(MD_BLOCK);
+                    MD_BLOCK* top_block = (MD_BLOCK*) ((char*)ctx->block_bytes + top_offset);
                     if(top_block->type == MD_BLOCK_LI)
                         ctx->last_list_item_starts_with_two_blank_lines = true;
                 }
@@ -6801,7 +6810,8 @@ md_analyze_line(MD_CTX* ctx, OFF beg, OFF* p_end,
                    n_brothers + n_children == 0  &&  ctx->current_block == NULL  &&
                    ctx->n_block_bytes > (int) sizeof(MD_BLOCK))
                 {
-                    MD_BLOCK* top_block = (MD_BLOCK*) ((char*)ctx->block_bytes + ctx->n_block_bytes - sizeof(MD_BLOCK));
+                    int top_offset = ctx->n_block_bytes - (int) sizeof(MD_BLOCK);
+                    MD_BLOCK* top_block = (MD_BLOCK*) ((char*)ctx->block_bytes + top_offset);
                     if(top_block->type == MD_BLOCK_LI) {
                         n_parents--;
 

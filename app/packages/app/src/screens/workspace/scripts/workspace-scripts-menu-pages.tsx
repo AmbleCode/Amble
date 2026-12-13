@@ -27,6 +27,7 @@ import type { Theme } from "@/styles/theme";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { openServiceUrl } from "@/utils/open-service-url";
 import { stripUrlProtocol } from "@/utils/workspace-script-links";
+import { ServicePublicLinkItem } from "./public-link-item";
 import { ExitCodeBadge, ScriptIcon } from "./script-marks";
 import { scriptToneColorMapping, summarizeScripts, type ScriptsSummary } from "./script-status";
 import { TunnelProvidersPage } from "./tunnel-picker-page";
@@ -477,6 +478,7 @@ function RunningScriptPage({
           <DropdownMenuSeparator />
         </>
       ) : null}
+      <ServicePublicLinkItem script={script} actions={actions} />
       <DropdownMenuItem
         leading={FIX_ICON}
         disabled={actions.isFixPending}

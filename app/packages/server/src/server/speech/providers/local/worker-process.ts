@@ -20,6 +20,7 @@ import {
   ensureSileroVadModel,
   SherpaSileroTurnDetectionProvider,
 } from "./sherpa/silero-vad-provider.js";
+import { enterSherpaModelsDir } from "./worker-paths.js";
 import type {
   LocalSpeechWorkerConfig,
   LocalSpeechWorkerRequest,
@@ -91,7 +92,10 @@ function getSttEngine(
   if (existing) {
     return existing;
   }
-  const modelDir = getLocalSpeechModelDir(config.modelsDir, modelId);
+  const modelDir = enterSherpaModelsDir(
+    config.modelsDir,
+    getLocalSpeechModelDir(config.modelsDir, modelId),
+  );
   const created = new SherpaOfflineRecognizerEngine(
     {
       modelDir,
@@ -227,7 +231,10 @@ async function createSession(
   if (message.kind === "vad") {
     let vadModelPath: string | undefined;
     try {
-      vadModelPath = await ensureSileroVadModel(message.config.modelsDir, logger);
+      vadModelPath = enterSherpaModelsDir(
+        message.config.modelsDir,
+        await ensureSileroVadModel(message.config.modelsDir, logger),
+      );
     } catch (err) {
       logger.warn({ err }, "Failed to provision Silero VAD model, falling back to bundled");
     }

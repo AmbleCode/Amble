@@ -8,6 +8,8 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { AccessReviewGrants } from "./access-review-grants";
+import { EditDeviceTogglesSheet, toggleSummary } from "./device-toggles";
+import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
 import { TeamDrawer, type TeamDrawerMember, type TeamDrawerTeam } from "./team-drawer";
 import { formatTeamInviteExpiry } from "@/features/mobile-viewer/client-preview/team-invitation";
 import { useIsCompactFormFactor } from "@/constants/layout";
@@ -38,6 +40,10 @@ import {
   type UserTarget,
 } from "./batch-access";
 
+type LimitedEntry = PairedEntry & { kind: "owner"; toggles: string[] };
+const isLimited = (entry: PairedEntry): entry is LimitedEntry =>
+  entry.kind === "owner" && !!entry.toggles;
+
 export type RunAccessAction = (
   action: (publish: (update: () => void) => void, isCurrent: () => boolean) => Promise<void>,
 ) => Promise<void>;
@@ -50,6 +56,8 @@ interface AccessManagementProps {
   refresh: () => Promise<unknown>;
   revoke: (entry: PairedEntry) => Promise<unknown>;
   invite?: (entry: PairedEntry, target?: UserTarget) => Promise<string>;
+  /** Present when the computer can change what a limited device does. */
+  setToggles?: (principalId: string, toggles: DeviceToggle[]) => Promise<unknown>;
   teams?: TeamListEntry[];
   loadTeamMembers?: (teamId: string) => Promise<TeamDrawerMember[]>;
   loadTeamBans?: (teamId: string) => Promise<TeamBanEntry[]>;
@@ -68,8 +76,22 @@ function useAccessManagement({
   refresh,
   revoke,
   invite,
+  setToggles,
 }: AccessManagementProps) {
   const [selected, setSelected] = useState<string[]>([]);
+  const [editing, setEditing] = useState<LimitedEntry | null>(null);
+  const closeEditing = useCallback(() => setEditing(null), []);
+  const saveToggles = useCallback(
+    (id: string, toggles: DeviceToggle[]) => {
+      if (!setToggles) return;
+      void run(async () => {
+        await setToggles(id, toggles);
+        setEditing(null);
+        await refresh();
+      });
+    },
+    [setToggles, run, refresh],
+  );
   const [review, setReview] = useState<{
     kind: "revoke" | "change";
     entries: PairedEntry[];
@@ -221,6 +243,10 @@ function useAccessManagement({
     header,
     invitations,
     canApply,
+    editing,
+    setEditing,
+    closeEditing,
+    saveToggles,
   };
 }
 
@@ -414,6 +440,10 @@ export function AccessManagement(props: AccessManagementProps) {
     revokeSelected,
     changeSelected,
     revokeOne,
+    editing,
+    setEditing,
+    closeEditing,
+    saveToggles,
   } = model;
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
   const {
@@ -508,8 +538,18 @@ export function AccessManagement(props: AccessManagementProps) {
               compact={compact}
             />
             <AccessGroup
+              title="Limited devices"
+              entries={entries.filter(isLimited)}
+              selected={selected}
+              busy={busy}
+              toggle={toggle}
+              revoke={revokeOne}
+              compact={compact}
+              edit={props.setToggles ? setEditing : undefined}
+            />
+            <AccessGroup
               title="Full Access devices"
-              entries={entries.filter((entry) => entry.kind === "owner")}
+              entries={entries.filter((entry) => entry.kind === "owner" && !entry.toggles)}
               selected={selected}
               busy={busy}
               toggle={toggle}
@@ -527,6 +567,15 @@ export function AccessManagement(props: AccessManagementProps) {
         </View>
       )}
       <AccessReview model={model} busy={busy} targets={props.targets} />
+      {editing ? (
+        <EditDeviceTogglesSheet
+          key={editing.id}
+          device={editing}
+          busy={busy}
+          onClose={closeEditing}
+          onSave={saveToggles}
+        />
+      ) : null}
       <TeamDrawer
         team={drawerTeam}
         members={drawerMembers}
@@ -825,7 +874,9 @@ function AccessGroup({
   toggle,
   revoke,
   compact,
+  edit,
 }: {
+  edit?: (entry: LimitedEntry) => void;
   title: string;
   entries: PairedEntry[];
   selected: string[];
@@ -853,6 +904,7 @@ function AccessGroup({
           revoke={revoke}
           compact={compact}
           separated={index > 0}
+          edit={edit}
         />
       ))}
     </View>
@@ -867,7 +919,9 @@ function AccessRow({
   revoke,
   compact,
   separated,
+  edit,
 }: {
+  edit?: (entry: LimitedEntry) => void;
   entry: PairedEntry;
   checked: boolean;
   busy: boolean;
@@ -877,6 +931,9 @@ function AccessRow({
   separated: boolean;
 }) {
   const onRevoke = useCallback(() => revoke(entry), [revoke, entry]);
+  const onEdit = useCallback(() => {
+    if (isLimited(entry)) edit?.(entry);
+  }, [edit, entry]);
   return (
     <View
       testID={`access-row-${entryKey(entry)}`}
@@ -899,6 +956,9 @@ function AccessRow({
           )}
         </View>
         <View style={[styles.facts, !entry.self && styles.factsIndent]}>
+          {isLimited(entry) ? (
+            <Text style={styles.hint}>Can: {toggleSummary(entry.toggles)}</Text>
+          ) : null}
           {entry.pairedBy ? <Text style={styles.hint}>Paired by {entry.pairedBy}</Text> : null}
           {entry.pairedAt ? (
             <Text style={styles.hint}>Paired {new Date(entry.pairedAt).toLocaleString()}</Text>
@@ -912,6 +972,17 @@ function AccessRow({
         testID={`access-actions-${entryKey(entry)}`}
         style={[styles.deviceActions, compact && styles.deviceActionsCompact]}
       >
+        {edit ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            onPress={onEdit}
+            accessibilityLabel={`Edit ${entry.label}`}
+          >
+            Edit
+          </Button>
+        ) : null}
         {entry.self ? (
           <Text style={styles.hint}>This device</Text>
         ) : (

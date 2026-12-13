@@ -1,7 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ComposerEditingScope } from "@/composer/editing-session";
 import React, { useMemo, type ComponentType } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
 import invariant from "tiny-invariant";
+import { RenderErrorBoundary } from "@/components/render-error-boundary";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
   createPaneFocusContextValue,
   PaneFocusProvider,
@@ -101,6 +107,31 @@ export interface WorkspacePaneContentProps {
   onFocusPane?: () => void;
 }
 
+function logPanelRenderError(error: unknown, componentStack: string | null | undefined): void {
+  console.error("[WorkspacePanel] Render failed", error, componentStack);
+}
+
+function renderPanelError(error: string, retry: () => void) {
+  return <PanelRenderError error={error} onRetry={retry} />;
+}
+
+function PanelRenderError({ error, onRetry }: { error: string; onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.renderError} testID="panel-render-error">
+      <Alert variant="error" title={t("panels.renderError.title")} description={error}>
+        <Button variant="outline" size="sm" onPress={onRetry} testID="panel-render-error-retry">
+          {t("common.actions.retry")}
+        </Button>
+      </Alert>
+    </View>
+  );
+}
+
+/**
+ * Mounts one panel with its pane context. A render error stays inside the panel, so every host
+ * (explorer, split pane, compact center, sheet) keeps the rest of the app alive.
+ */
 export function WorkspacePaneContent({
   content,
   isWorkspaceFocused,
@@ -163,6 +194,17 @@ export function WorkspacePaneContent({
     [isPaneFocused, isWorkspaceFocused, onFocusPane],
   );
 
+  const panel = isIdlePreviewTab(paneContextValue) ? (
+    <WorkspacePreviewActivity
+      workspaceKey={`${paneContextValue.serverId}:${paneContextValue.workspaceId}`}
+      tabId={paneContextValue.tabId}
+    >
+      <Component key={key} />
+    </WorkspacePreviewActivity>
+  ) : (
+    <Component key={key} />
+  );
+
   return (
     <RenderProfile
       id={`WorkspacePaneContent:${paneContextValue.target.kind}:${paneContextValue.tabId}`}
@@ -177,16 +219,13 @@ export function WorkspacePaneContent({
               tabId={paneContextValue.tabId}
               targetKey={JSON.stringify(paneContextValue.target)}
             >
-              {isIdlePreviewTab(paneContextValue) ? (
-                <WorkspacePreviewActivity
-                  workspaceKey={`${paneContextValue.serverId}:${paneContextValue.workspaceId}`}
-                  tabId={paneContextValue.tabId}
-                >
-                  <Component key={key} />
-                </WorkspacePreviewActivity>
-              ) : (
-                <Component key={key} />
-              )}
+              <RenderErrorBoundary
+                resetKeys={[key, paneContextValue.target, paneContextValue.state]}
+                onError={logPanelRenderError}
+                renderError={renderPanelError}
+              >
+                {panel}
+              </RenderErrorBoundary>
             </ComposerEditingScope>
           </UnifiedScriptSurfaceProvider>
         </PaneFocusProvider>
@@ -194,3 +233,9 @@ export function WorkspacePaneContent({
     </RenderProfile>
   );
 }
+
+const styles = StyleSheet.create((theme) => ({
+  renderError: {
+    padding: theme.spacing[4],
+  },
+}));

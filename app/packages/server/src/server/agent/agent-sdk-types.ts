@@ -1,16 +1,18 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type {
-  AgentMetric,
-  AgentOptionControl,
-  AgentOptionSelectControl,
-  AgentOptionToggleControl,
-  AgentProviderNotice,
-  AgentTaskItem,
-  JsonValue,
-  ProviderOptions,
-  ProviderSwitchContextSummary,
-  ProviderSwitchTimelineItem,
-  ToolPolicy,
+import {
+  AGENT_MODE_PERMISSION_TIERS,
+  type AgentMetric,
+  type AgentModePermissionTier,
+  type AgentOptionControl,
+  type AgentOptionSelectControl,
+  type AgentOptionToggleControl,
+  type AgentProviderNotice,
+  type AgentTaskItem,
+  type JsonValue,
+  type ProviderOptions,
+  type ProviderSwitchContextSummary,
+  type ProviderSwitchTimelineItem,
+  type ToolPolicy,
 } from "@getpaseo/protocol/agent-types";
 import type { AgentMessage } from "@getpaseo/protocol/agent-message";
 import type {
@@ -28,8 +30,10 @@ import type {
 } from "@getpaseo/plugin/server/provider";
 import type { PaseoToolCatalog } from "./tools/types.js";
 
+export { AGENT_MODE_PERMISSION_TIERS };
 export type {
   AgentMetric,
+  AgentModePermissionTier,
   AgentOptionControl,
   AgentOptionSelectControl,
   AgentOptionToggleControl,
@@ -101,6 +105,7 @@ export interface AgentMode {
   description?: string;
   icon?: string;
   colorTier?: string;
+  permissionTier?: AgentModePermissionTier;
   isUnattended?: boolean;
 }
 
@@ -270,6 +275,8 @@ export interface AgentImageInputFiles {
 }
 
 export interface AgentRunOptions {
+  /** Host-only sender restriction on applying saved routing entry settings. */
+  routingEntryBlocked?: boolean | undefined;
   /** Trusted explicit full local-owner input; never a wire field or recovery substitute. */
   durableLocalOwner?: true;
   /** Host-only native operation, never a generated prompt or an account failover request. */
@@ -609,6 +616,8 @@ export type AgentStreamEvent =
       code?: string;
       diagnostic?: string;
       turnId?: string;
+      /** A structured limit the provider reported, preferred over parsing `error` text. */
+      limit?: ProviderLimitSignal;
     }
   | { type: "turn_canceled"; provider: AgentProvider; reason: string; turnId?: string }
   | {
@@ -980,6 +989,19 @@ export interface AgentPermissionResult {
 export interface UsageReference {
   source: string;
   input: JsonValue;
+}
+
+/**
+ * A structured limit a provider reported. Routing and Auto Restart prefer this over parsing the
+ * failure text, which remains the fallback for providers that only give prose.
+ */
+export interface ProviderLimitSignal {
+  kind: "usage" | "rate" | "billing";
+  /** Epoch milliseconds the limit clears, when the provider reported one. */
+  resetsAt?: number;
+  /** The provider's own window name, such as `five_hour` or `weekly`. */
+  window?: string;
+  source: "claude" | "codex" | "opencode" | "google" | "http";
 }
 
 export interface AgentUsageSession {
