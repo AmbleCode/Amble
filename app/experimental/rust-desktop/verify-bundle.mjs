@@ -16,6 +16,10 @@ for (const path of readdirSync("../src/app", { recursive: true })) {
 for (const source of sources) {
   assert.doesNotMatch(
     source,
+    /remote-desktop\/(whole-desktop|remote-app)\/(viewer|session-host|screen)\.native\.tsx$/,
+  );
+  assert.doesNotMatch(
+    source,
     /\/(react-native-webview|expo-secure-store|electron)\/|\/src\/app\/.*\.test\.tsx$/,
   );
 }

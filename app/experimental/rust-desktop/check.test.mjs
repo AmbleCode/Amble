@@ -61,3 +61,21 @@ test("files and secrets fail closed, ordinary settings remain session scoped", a
   await storage.clear();
   assert.deepEqual(await storage.getAllKeys(), []);
 });
+
+test("remote desktop and app auto-open cannot mount native capture clients", () => {
+  const root = project + "../src/features/remote-desktop/";
+  for (const [path, component] of [
+    ["whole-desktop/screen", "RemoteDesktopScreen"],
+    ["whole-desktop/viewer", "DesktopViewer"],
+    ["remote-app/viewer", "RemoteAppViewer"],
+  ]) {
+    assert.equal(
+      read(root + path + ".gpui.tsx").trim(),
+      "export { UnavailableViewer as " + component + ' } from "../unavailable";',
+    );
+  }
+  assert.doesNotMatch(
+    read(root + "unavailable.gpui.tsx"),
+    /useEffect|useHost|WebView|requestStream/,
+  );
+});
