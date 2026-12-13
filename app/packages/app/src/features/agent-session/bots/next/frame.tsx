@@ -292,11 +292,16 @@ function HostNeedsYou({
   );
 }
 
-const CAUGHT_UP = (
-  <View style={caughtUpStyle.root}>
-    <CaughtUp />
-  </View>
-);
+/** All caught up, inset like the rows of the list it stands in for. */
+function InsetCaughtUp() {
+  return (
+    <View style={styles.caughtUp}>
+      <CaughtUp />
+    </View>
+  );
+}
+
+const CAUGHT_UP = <InsetCaughtUp />;
 
 /**
  * Needs you as part of Home: as tall as what it lists, so Home scrolls as one page, and with
@@ -1153,11 +1158,8 @@ export function BotsFrame(props: BotsFrameProps) {
   );
 }
 
-const caughtUpStyle = StyleSheet.create((theme) => ({
-  root: { paddingHorizontal: theme.spacing[4] },
-}));
-
 const styles = StyleSheet.create((theme) => ({
+  caughtUp: { paddingHorizontal: theme.spacing[4] },
   root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   row: { flex: 1, minHeight: 0, flexDirection: "row" },
   fill: { flex: 1, minHeight: 0 },
