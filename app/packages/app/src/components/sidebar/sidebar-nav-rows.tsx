@@ -142,6 +142,8 @@ function SidebarActionRow({
 }
 
 const styles = StyleSheet.create({
-  firstRow: { flexDirection: "row", alignItems: "center" },
+  // A definite width lets the first item give up room to the trailing controls instead of
+  // running underneath them.
+  firstRow: { flexDirection: "row", alignItems: "center", width: "100%" },
   firstRowItem: { flex: 1, minWidth: 0 },
 });
