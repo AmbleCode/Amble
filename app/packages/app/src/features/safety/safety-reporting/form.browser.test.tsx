@@ -80,7 +80,7 @@ test("actual web sheet close and reopen preserve edited report fields above its 
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
-  const getContent = vi.fn(() => "Shared app: fixture");
+  const getContent = vi.fn(() => "Selected original response");
   receiver.request.mockImplementation(async (input: { action: string }) =>
     input.action === "policy" ? { phase: "policy", policy: fixturePolicy } : fixtureReceipt,
   );
@@ -94,7 +94,7 @@ test("actual web sheet close and reopen preserve edited report fields above its 
   try {
     await act(async () => root.render(<SafetyReportButton getContent={getContent} />));
     expect(getContent).not.toHaveBeenCalled();
-    await click("Report this app");
+    await click("Report AI response");
     await expect.poll(() => document.querySelector('[aria-label="Report excerpt"]')).not.toBeNull();
     await page.getByLabelText("Report excerpt").fill("Manually redacted excerpt");
     await page.getByLabelText("Report explanation").fill("Preserve my explanation");
@@ -107,7 +107,7 @@ test("actual web sheet close and reopen preserve edited report fields above its 
     await click("Send report");
     await click("common.actions.close");
     await expect.poll(() => document.querySelector('[aria-label="Report excerpt"]')).toBeNull();
-    await click("Report this app");
+    await click("Report AI response");
     await expect
       .poll(
         () => document.querySelector<HTMLTextAreaElement>('[aria-label="Report excerpt"]')?.value,
@@ -138,7 +138,7 @@ test("actual web sheet close and reopen preserve edited report fields above its 
     vi.unstubAllGlobals();
   }
 });
-test.each([320, 1024])("app report review, error and receipt fit %ipx", async (width) => {
+test.each([320, 1024])("selected report review, error and receipt fit %ipx", async (width) => {
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(width, 1100);
@@ -177,7 +177,8 @@ test.each([320, 1024])("app report review, error and receipt fit %ipx", async (w
         root.render(
           <SafetyReportForm
             key={mode}
-            initialExcerpt="Only the reviewed text is included. Edit this before sending."
+            scope="response"
+            initialExcerpt="Only the selected response is included. Edit this before sending."
             createTransport={transport.createTransport}
           />,
         ),
@@ -216,7 +217,7 @@ test.each([320, 1024])("app report review, error and receipt fit %ipx", async (w
 });
 
 test.each([320, 1024])(
-  "off hides the app report button and direct-form submission paths at %ipx",
+  "off hides About, response and direct-form submission paths at %ipx",
   async (width) => {
     vi.stubGlobal("React", React);
     vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -226,7 +227,7 @@ test.each([320, 1024])(
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
-    const getContent = vi.fn(() => "Private app name must not be collected");
+    const getContent = vi.fn(() => "Private response must not be collected");
     const createTransport = vi.fn();
     try {
       for (const mode of ["dark", "light"]) {
@@ -236,13 +237,13 @@ test.each([320, 1024])(
             <>
               <div>About Amble</div>
               <SafetyReportButton getContent={getContent} />
-              <SafetyReportForm createTransport={createTransport} />
+              <SafetyReportForm scope="application" createTransport={createTransport} />
               <div>Support</div>
             </>,
           ),
         );
         expect(container.textContent).toBe("About AmbleSupport");
-        expect(container.querySelector('[data-testid="report-shared-app"]')).toBeNull();
+        expect(container.querySelector('[data-testid="report-ai-response"]')).toBeNull();
         expect(container.querySelector('input,textarea,[role="button"]')).toBeNull();
         await page.screenshot({
           path: `../../../../.vitest-screenshots/report-off-${mode}-${width}.png`,

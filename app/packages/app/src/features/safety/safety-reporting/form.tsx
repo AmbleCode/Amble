@@ -73,10 +73,12 @@ function ReasonOption({
   );
 }
 export function SafetyReportForm({
+  scope,
   initialExcerpt = "",
   createTransport = createSafetyReportTransport,
   renderContainer,
 }: {
+  scope: "response" | "application";
   initialExcerpt?: string;
   createTransport?: () => ReportTransport;
   renderContainer?: (content: ReactNode) => ReactNode;
@@ -141,7 +143,7 @@ export function SafetyReportForm({
     setError(null);
     try {
       const next = await owned.submit(
-        { scope: "application", excerpt, comment, contact, reason, consent: true },
+        { scope, excerpt, comment, contact, reason, consent: true },
         policy.version,
       );
       if (current === generation.current) {
@@ -165,7 +167,7 @@ export function SafetyReportForm({
         setBusy(false);
       }
     }
-  }, [excerpt, comment, contact, reason, consent, policy]);
+  }, [scope, excerpt, comment, contact, reason, consent, policy]);
   const toggleConsent = useCallback(() => setConsent((value) => !value), []);
   const consentState = useMemo(() => ({ checked: consent, disabled: busy }), [consent, busy]);
   if (!isSafetyReportingEnabled()) return null;
@@ -188,6 +190,12 @@ export function SafetyReportForm({
         Support contact: support@lyrestudio.net. Email is available without signing in; an in-app
         report is sent only after you review and choose Send report.
       </Text>
+      {initialExcerpt.length > 8000 ? (
+        <Text style={styles.text}>
+          The response was shortened to 8,000 characters. Edit the excerpt to include the relevant
+          part.
+        </Text>
+      ) : null}
       <Text style={styles.label}>Excerpt (optional, up to 8,000 characters)</Text>
       <EditingTextInput
         accessibilityLabel="Report excerpt"

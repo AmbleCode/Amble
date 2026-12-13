@@ -112,7 +112,7 @@ export function SharedAppSafety({
   }, [bridge, connectionId]);
   return (
     <View style={styles.group} testID="shared-app-safety">
-      <SafetyReportButton getContent={reportContent} />
+      <SafetyReportButton getContent={reportContent} scope="application" label="Report this app" />
       {sender ? (
         <>
           <Text style={styles.text}>
