@@ -21,7 +21,6 @@ import type { TurnFooterHost } from "./layout";
 import { AssistantForkMenu } from "@/components/assistant-fork-menu";
 import { SyncedLoader } from "@/components/synced-loader";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { SafetyReportButton } from "@/features/safety/safety-reporting";
 import { ReplySpeedLabel } from "@/features/agent-session/reply-speed";
 import { ReplyReactions } from "@/features/agent-session/message-reactions";
 
@@ -223,7 +222,6 @@ function CompletedTurnFooter({
       />
       <ReplyReactions messageId={getAssistantReply(items[startIndex])?.messageId} />
       <ReplySpeedLabel metrics={turnMetrics} />
-      <SafetyReportButton getContent={getContent} />
     </View>
   );
 }

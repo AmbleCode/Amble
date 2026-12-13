@@ -49,19 +49,20 @@ unreviewed expiry, so deployment requires the operator's inventory/review first.
 Backups, logs, exports, monitoring, historical cleanup and real scheduled execution
 remain acceptance gates. See the [backlog execution record](../../../../../../docs/implementation/v018-backlog-20261011.md).
 
-Retention map: the response report button remains in its
+Retention map: the app report button remains in its
 existing owner but renders no entry while off; a directly mounted form is also
 hidden without creating a transport. Other Settings/response content, navigation,
 draft lifecycle, account/token custody and retry IDs keep their existing owners.
 Enabled fixtures verify the dormant review, send, receipt and draft paths.
 
-The public `index.ts` exports `SafetyReportButton` for completed AI responses and
-Shared-app About. Settings → About no longer has a "Report a safety concern" section. The response footer supplies its
-existing response collector: only `assistant_message` text from that response,
-excluding tool results, user messages and unrelated turns. Nothing is submitted
-when the button opens. The editable form limits the excerpt to 8,000 characters,
+The public `index.ts` exports `SafetyReportButton` for Shared-app About, its only
+caller. Chat replies have no report control (owner request, removed for 0.2.6), and
+Settings → About has no "Report a safety concern" section. The button prefills the
+shared app's name and sender computer; no app content or media is attached. Nothing is
+submitted when the button opens. The editable form limits the excerpt to 8,000 characters,
 explanation to 2,000 and optional email to 254, with a total 16 KiB UTF-8 request
 limit. It accepts no files, media, host paths, project IDs or automatic histories.
+The wire protocol and receiver still accept the `response` scope that released apps send.
 
 The user reviews the configured recipient/retention policy, checks consent and
 chooses **Send report**. A receipt appears only after the receiver confirms durable

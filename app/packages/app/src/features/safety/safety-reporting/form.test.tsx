@@ -105,11 +105,7 @@ test.each(["fixture-v1", "review-delete-v1.fixture"])(
     try {
       await act(async () =>
         root.render(
-          <SafetyReportForm
-            scope="response"
-            initialExcerpt="Benign fixture"
-            createTransport={f.createTransport}
-          />,
+          <SafetyReportForm initialExcerpt="Benign fixture" createTransport={f.createTransport} />,
         ),
       );
       const review = [...container.querySelectorAll("button")].find(
@@ -157,8 +153,7 @@ test.each([false, true])(
     try {
       const form = (
         <SafetyReportForm
-          scope="response"
-          initialExcerpt="Only this selected response"
+          initialExcerpt="Only this reviewed excerpt"
           createTransport={f.createTransport}
         />
       );
@@ -176,7 +171,7 @@ test.each([false, true])(
         '[aria-label="Report excerpt"]',
       )!;
       await act(async () => {
-        excerpt.value = "User-redacted response";
+        excerpt.value = "User-redacted excerpt";
         excerpt.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
       });
       await click("I agree to send the reviewed report");
@@ -185,13 +180,13 @@ test.each([false, true])(
       await click("Send report");
       expect(container.textContent).toContain("Receipt could not be confirmed");
       expect(container.textContent).not.toContain("private upstream details");
-      expect(excerpt.value).toBe("User-redacted response");
+      expect(excerpt.value).toBe("User-redacted excerpt");
       await click("Send report");
       const submissions = f.request.mock.calls.filter(([input]) => input.action === "submit");
       expect(submissions).toHaveLength(2);
       expect(submissions[0][0]).toEqual(submissions[1][0]);
       expect(f.request.mock.calls.find(([input]) => input.action === "submit")?.[0]).toMatchObject({
-        excerpt: "User-redacted response",
+        excerpt: "User-redacted excerpt",
         contact: "",
         consent: true,
       });
@@ -217,11 +212,7 @@ test("missing authentication keeps report text and provides the existing in-app 
   try {
     await act(async () =>
       root.render(
-        <SafetyReportForm
-          scope="response"
-          initialExcerpt="Keep this draft"
-          createTransport={f.createTransport}
-        />,
+        <SafetyReportForm initialExcerpt="Keep this draft" createTransport={f.createTransport} />,
       ),
     );
     await act(async () =>
@@ -260,7 +251,6 @@ test("expired policy preserves the draft and requires review without sending rep
     await act(async () =>
       root.render(
         <SafetyReportForm
-          scope="response"
           initialExcerpt="Keep the edited work"
           createTransport={f.createTransport}
         />,

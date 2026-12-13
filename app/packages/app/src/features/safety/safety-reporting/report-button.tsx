@@ -4,19 +4,11 @@ import { Text } from "react-native";
 import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Flag } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SafetyReportForm } from "./form";
 import { isSafetyReportingEnabled } from "./config";
-const header = { title: "Report AI response" };
-export function SafetyReportButton({
-  getContent,
-  scope = "response",
-  label = "Report AI response",
-}: {
-  getContent: () => string;
-  scope?: "response" | "application";
-  label?: string;
-}) {
+const label = "Report this app";
+const header = { title: label };
+export function SafetyReportButton({ getContent }: { getContent: () => string }) {
   const [excerpt, setExcerpt] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const open = useCallback(() => {
@@ -27,39 +19,27 @@ export function SafetyReportButton({
   const close = useCallback(() => setVisible(false), []);
   const renderSheet = useCallback(
     (content: ReactNode) => (
-      <AdaptiveModalSheet
-        header={scope === "response" ? header : { title: label }}
-        visible={visible}
-        onClose={close}
-        webOverlay
-      >
+      <AdaptiveModalSheet header={header} visible={visible} onClose={close} webOverlay>
         {content}
       </AdaptiveModalSheet>
     ),
-    [visible, close, scope, label],
+    [visible, close],
   );
   if (!isSafetyReportingEnabled()) return null;
   return (
     <>
-      <Tooltip delayDuration={300} enabledOnDesktop enabledOnMobile={false}>
-        <TooltipTrigger asChild>
-          <Pressable
-            onPress={open}
-            accessibilityRole="button"
-            accessibilityLabel={label}
-            testID="report-ai-response"
-            style={styles.trigger}
-          >
-            <Flag size={14} color={styles.icon.color} />
-            {scope === "application" ? <Text style={styles.tooltip}>{label}</Text> : null}
-          </Pressable>
-        </TooltipTrigger>
-        <TooltipContent side="top">
-          <Text style={styles.tooltip}>{label}</Text>
-        </TooltipContent>
-      </Tooltip>
+      <Pressable
+        onPress={open}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        testID="report-shared-app"
+        style={styles.trigger}
+      >
+        <Flag size={14} color={styles.icon.color} />
+        <Text style={styles.text}>{label}</Text>
+      </Pressable>
       {excerpt !== null ? (
-        <SafetyReportForm scope={scope} initialExcerpt={excerpt} renderContainer={renderSheet} />
+        <SafetyReportForm initialExcerpt={excerpt} renderContainer={renderSheet} />
       ) : null}
     </>
   );
@@ -76,5 +56,5 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.sm,
   },
   icon: { color: theme.colors.foregroundMuted },
-  tooltip: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
+  text: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
 }));
