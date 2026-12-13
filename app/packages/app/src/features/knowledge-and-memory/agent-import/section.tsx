@@ -10,6 +10,7 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { ScrollableCodeSurface } from "@/components/ui/scrollable-code-surface";
 import { Switch } from "@/components/ui/switch";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { isWeb } from "@/constants/platform";
 import { useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
@@ -39,6 +40,8 @@ const SOURCE_LABEL: Record<AgentSetupSource, string> = {
   codex: "Codex",
   cursor: "Cursor",
 };
+
+const skillCountLabel = (count: number) => `${count} skill${count === 1 ? "" : "s"}`;
 
 function ImportProgress({ children }: { children: string }) {
   const { theme } = useUnistyles();
@@ -259,7 +262,7 @@ function SelectStep({
             </Text>
             <Text style={settingsStyles.rowHint}>
               {source.found
-                ? `${source.memory.length} memory · ${source.skills.length} skills`
+                ? `${source.memory.length} memory · ${skillCountLabel(source.skills.length)}`
                 : "Folder not found"}
             </Text>
           </View>
@@ -369,7 +372,8 @@ function SelectStep({
       ) : null}
       <View style={styles.footer}>
         <Text style={settingsStyles.rowHint} accessibilityLiveRegion="polite">
-          {state.selectedEntries.length} memory · {state.selectedSkills.length} skills selected
+          {state.selectedEntries.length} memory · {skillCountLabel(state.selectedSkills.length)}{" "}
+          selected
         </Text>
         <View style={styles.actions}>
           <Button size={size} variant="ghost" onPress={model.clearSelection} disabled={disabled}>
@@ -470,7 +474,12 @@ function MemoryRow({ row }: { row: MemoryPlanRow }) {
       <Text selectable style={styles.path}>
         {row.entry.origin.path}
       </Text>
-      <ScrollableCodeSurface accessibilityLabel={`Memory entry ${row.entry.title}`} maxHeight={160}>
+      <ScrollableCodeSurface
+        accessibilityLabel={`Memory entry ${row.entry.title}`}
+        maxHeight={160}
+        horizontal={false}
+        textStyle={styles.wrapped}
+      >
         {row.text}
       </ScrollableCodeSurface>
     </View>
@@ -515,7 +524,12 @@ function SkillReviewRow({ row }: { row: SkillPlanRow }) {
                 ? "Already identical — skipped"
                 : "Conflict — existing file will be preserved"}
           </Text>
-          <ScrollableCodeSurface accessibilityLabel={`Proposed ${file.path}`} maxHeight={200}>
+          <ScrollableCodeSurface
+            accessibilityLabel={`Proposed ${file.path}`}
+            maxHeight={200}
+            horizontal={false}
+            textStyle={styles.wrapped}
+          >
             {file.content}
           </ScrollableCodeSurface>
         </View>
@@ -695,7 +709,10 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.border,
     borderRadius: theme.borderRadius.md,
   },
-  selected: { borderColor: theme.colors.borderAccent, backgroundColor: theme.colors.surface2 },
+  // The card keeps its surface so the name field inside it stays visible.
+  selected: { borderColor: theme.colors.borderAccent },
+  // Text waiting for approval wraps, so none of it sits off screen on a phone.
+  wrapped: isWeb ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : {},
   sources: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   sourceCard: { flexBasis: 150, flexGrow: 1 },
   path: {
