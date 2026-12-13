@@ -1648,6 +1648,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.test.ts`
 - `packages/server/src/server/agent/providers/codex-app-server-agent.ts`
+- `packages/server/src/server/agent/providers/codex-async-questions.test.ts`
 - `packages/server/src/server/agent/providers/codex-history-lifecycle.real.e2e.test.ts`
 - `packages/server/src/server/agent/providers/codex/app-server-transport.ts`
 - `packages/server/src/server/agent/providers/codex/instruction-snapshot.ts`
