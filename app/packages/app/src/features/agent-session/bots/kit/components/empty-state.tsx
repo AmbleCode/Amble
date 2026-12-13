@@ -1,8 +1,14 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Icon, type KitIcon } from "./icon";
 import { Text } from "./text";
+
+/**
+ * What a place shows instead of a shared screen's empty state, where the screen is one part of a
+ * longer page and a large centred message would not fit (Home's Needs you).
+ */
+export const EmptyStateStandIn = createContext<ReactNode>(null);
 
 /**
  * What a list shows while it has nothing in it: a muted noun phrase, a line on how to make
@@ -22,6 +28,8 @@ export function EmptyState({
   action?: ReactNode;
   testID?: string;
 }) {
+  const standIn = useContext(EmptyStateStandIn);
+  if (standIn) return standIn;
   return (
     <View style={styles.root} testID={testID}>
       {icon ? (

@@ -4,6 +4,7 @@ import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHomeResources } from "./bots-home";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
@@ -40,6 +41,7 @@ export const zhCNLocalePorted = {
   botsHandoffCard: botsHandoffCardResources["zh-CN"],
   botsStanding: botsStandingResources["zh-CN"],
   workspaceCleanup: workspaceCleanupResources["zh-CN"],
+  botsHome: botsHomeResources["zh-CN"],
   botsPets: botsPetsResources["zh-CN"],
   chatHistory: chatHistoryResources["zh-CN"],
   botsPersonMemory: botsPersonMemoryResources["zh-CN"],

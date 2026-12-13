@@ -4,6 +4,7 @@ import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHomeResources } from "./bots-home";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
@@ -40,6 +41,7 @@ export const ruLocalePorted = {
   botsHandoffCard: botsHandoffCardResources["ru"],
   botsStanding: botsStandingResources["ru"],
   workspaceCleanup: workspaceCleanupResources["ru"],
+  botsHome: botsHomeResources["ru"],
   botsPets: botsPetsResources["ru"],
   chatHistory: chatHistoryResources["ru"],
   botsPersonMemory: botsPersonMemoryResources["ru"],

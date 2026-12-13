@@ -15,7 +15,10 @@ vi.mock("@/features/navigation/pending-input", () => ({
 }));
 vi.mock("react-i18next", () => {
   const t = (key: string, values?: Record<string, unknown>) =>
-    key.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values?.[name] ?? name));
+    (typeof values?.defaultValue === "string" ? values.defaultValue : key).replace(
+      /\{\{(\w+)\}\}/g,
+      (_match, name: string) => String(values?.[name] ?? name),
+    );
   return {
     useTranslation: () => ({ t }),
     initReactI18next: { type: "3rdParty", init: () => undefined },
@@ -412,6 +415,8 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
     const start = container.querySelector('[data-testid="bot-home-start"]')!;
     const roster = container.querySelector('[data-testid="bot-roster"]')!;
     // The box comes before the Bots, and fits the page.
+    expect(start.textContent).toContain("Message a Bot");
+    expect(start.textContent).toContain("Your message opens as a draft.");
     expect(start.compareDocumentPosition(roster) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
   } finally {
@@ -419,3 +424,45 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
     container.remove();
   }
 });
+
+test.each([1200, 390])(
+  "team chats sit above the Bots, in one centred column at %ipx",
+  async (width) => {
+    appearance.mode = "light";
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    await page.viewport(width, 900);
+    setFacts();
+    const container = document.createElement("div");
+    container.style.cssText = "height:100vh;display:flex;flex-direction:column";
+    document.body.append(container);
+    const root = createRoot(container);
+    const box = (id: string) =>
+      container.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
+    try {
+      await act(async () =>
+        root.render(
+          <BotsOverview
+            data={data}
+            selectDot={noop}
+            editDot={noop}
+            newDot={noop}
+            openProject={noop}
+          />,
+        ),
+      );
+      await expect.element(page.getByTestId("bot-hub-clear")).toHaveTextContent("All caught up");
+      expect(box("bot-hub-clear").bottom).toBeLessThan(box("bot-overview-projects").top);
+      expect(box("bot-overview-projects").bottom).toBeLessThan(box("bot-roster").top);
+      const column = box("bots-overview");
+      const outer = container.getBoundingClientRect();
+      expect(column.width).toBeLessThanOrEqual(768);
+      expect(column.left - outer.left).toBeCloseTo(outer.right - column.right, 0);
+      // Two Bots: side by side on a desktop window, one under the other on a phone.
+      if (width > 600) expect(box("bot-a").top).toBe(box("bot-b").top);
+      else expect(box("bot-b").top).toBeGreaterThanOrEqual(box("bot-a").bottom);
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  },
+);

@@ -64,7 +64,12 @@ export function BotSelector({
       searchText: bot.group ?? "",
     }));
     // A way back to no Bot, offered only once one is chosen.
-    return selected ? [{ id: CLEAR_ID, label: t("Choose no Bot") }, ...list] : list;
+    return selected
+      ? [
+          { id: CLEAR_ID, label: t("botsHome.chooseNoBot", { defaultValue: "Choose no Bot" }) },
+          ...list,
+        ]
+      : list;
   }, [bots, nameOf, selected, t]);
   const choose = useCallback(
     (id: string) => {
@@ -91,7 +96,7 @@ export function BotSelector({
     return (
       <View style={styles.empty} testID="bot-selector-empty">
         <Text style={styles.emptyText} numberOfLines={1}>
-          {t("No Bots yet")}
+          {t("botsHome.noBots", { defaultValue: "No Bots yet" })}
         </Text>
         {onNewBot ? (
           <Button
@@ -101,14 +106,15 @@ export function BotSelector({
             onPress={onNewBot}
             testID="bot-selector-new"
           >
-            {t("New bot")}
+            {t("bots.newBot", { defaultValue: "New bot" })}
           </Button>
         ) : null}
       </View>
     );
   }
   const fullName = selected ? nameOf(selected) : null;
-  const label = fullName ?? t("Choose a Bot");
+  const chooseLabel = t("botsHome.chooseBot", { defaultValue: "Choose a Bot" });
+  const label = fullName ?? chooseLabel;
   const button = (
     <Button
       size="sm"
@@ -118,7 +124,11 @@ export function BotSelector({
       trailing={chevron}
       numberOfLines={1}
       style={styles.trigger}
-      accessibilityLabel={fullName ? t("Bot: {{name}}", { name: fullName }) : t("Choose a Bot")}
+      accessibilityLabel={
+        fullName
+          ? t("botsHome.selectedBot", { name: fullName, defaultValue: "Bot: {{name}}" })
+          : chooseLabel
+      }
       accessibilityState={expanded}
       testID="bot-selector"
     >
@@ -143,8 +153,8 @@ export function BotSelector({
         onSelect={choose}
         renderOption={renderOption}
         searchable={bots.length > SELECTOR_SEARCH_THRESHOLD}
-        searchPlaceholder={t("Search Bots")}
-        title={t("Choose a Bot")}
+        searchPlaceholder={t("botsHome.searchBots", { defaultValue: "Search Bots" })}
+        title={chooseLabel}
         open={open}
         onOpenChange={setOpen}
         anchorRef={anchorRef}

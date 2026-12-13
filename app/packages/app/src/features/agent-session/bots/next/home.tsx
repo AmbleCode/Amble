@@ -1,16 +1,20 @@
 // Home in the new Bots layout (`DESIGN.md` §2, §5): the message box with its Bot selector, then
-// Needs you, opened with the Bots that wait on the person. The message box is the current layout's
-// own (nothing is chosen for the person, `@Name` also chooses, Continue opens the Bot's chat with
-// the message ready and sends nothing). Needs you is the shared screen the Needs you tab shows, so
-// everything is answered there, through the same checks; Home only reads what waits.
+// Needs you, opened with the Bots that wait on the person, then the team chats, in one centred
+// column that scrolls as one page. The message box is the current layout's own (nothing is chosen
+// for the person, `@Name` also chooses, Open chat opens the Bot's chat with the message ready and
+// sends nothing). Needs you is the shared screen the Needs you tab shows, so everything is answered
+// there, through the same checks; Home only reads what waits.
 import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { ScrollView } from "@/components/ui/scroll-view";
 import { HomeStart } from "../bots-overview/home-start";
-import { Text } from "../kit/components";
+import { hubStyles } from "../bots-overview/hub-styles";
+import { rosterStyles } from "../bots-overview/roster-styles";
+import { TeamRowButton } from "../bots-overview/team-row";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import { DotMascot } from "../mascot";
@@ -38,7 +42,7 @@ export function botGroupsOf(projects: DotsData["projects"]): ReadonlyMap<string,
 }
 
 /**
- * The message box and its Bot selector. Continue hands the message to `continueTo`, which opens
+ * The message box and its Bot selector. Open chat hands the message to `continueTo`, which opens
  * that Bot's chat with it ready; nothing is sent from here.
  */
 export function HomeMessage({
@@ -131,6 +135,9 @@ export interface TeamRow {
   projectId: string;
   name: string;
   coordinator: string | null;
+  /** The Bot drawn for the team: its Coordinator, else its first member. */
+  faceId: string | null;
+  members: { id: string }[];
   waiting: number;
 }
 
@@ -149,27 +156,46 @@ export function teamRows(
     const ids = new Set([coordinatorId, ...project.dotIds]);
     let count = 0;
     for (const id of ids) count += waiting.get(id) ?? 0;
-    const coordinator = data.dots.find((dot) => dot.id === coordinatorId)?.name.trim() || null;
+    const lead = data.dots.find((dot) => dot.id === coordinatorId);
+    const coordinator = lead?.name.trim() || null;
+    const members = data.dots.filter((dot) => project.dotIds.includes(dot.id));
     return {
       projectId: project.id,
       name: project.name.trim() || untitled,
       coordinator,
+      faceId: lead?.id ?? members[0]?.id ?? null,
+      members,
       waiting: count,
     };
   });
 }
 
-function TeamChatRow({ team, open }: { team: TeamRow; open(projectId: string): void }) {
+function TeamChatRow({
+  team,
+  divided,
+  open,
+}: {
+  team: TeamRow;
+  divided: boolean;
+  open(projectId: string): void;
+}) {
   const { t } = useBotsStrings();
   const press = useCallback(() => open(team.projectId), [open, team.projectId]);
   const subtitle = team.coordinator
     ? t("Coordinator: {{name}}", { name: team.coordinator })
     : t("No Coordinator yet");
   const count = team.waiting > 99 ? "99+" : String(team.waiting);
+  const waiting = useMemo(
+    () => (team.waiting > 0 ? <Text style={hubStyles.reasonApproval}>{count}</Text> : null),
+    [team.waiting, count],
+  );
   return (
-    <Button
-      size="sm"
-      variant="outline"
+    <TeamRowButton
+      faceId={team.faceId}
+      members={team.members}
+      membersTestID={`bots-next-home-team-members-${team.projectId}`}
+      trailing={waiting}
+      divided={divided}
       onPress={press}
       accessibilityLabel={
         team.waiting > 0
@@ -181,8 +207,13 @@ function TeamChatRow({ team, open }: { team: TeamRow; open(projectId: string): v
       }
       testID={`bots-next-home-team-${team.projectId}`}
     >
-      {`${team.name} · ${subtitle}${team.waiting > 0 ? ` · ${count}` : ""}`}
-    </Button>
+      <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
+        {team.name}
+      </Text>
+      <Text style={hubStyles.facts} numberOfLines={1} ellipsizeMode="tail">
+        {subtitle}
+      </Text>
+    </TeamRowButton>
   );
 }
 
@@ -203,13 +234,16 @@ export function HomeTeamChats({
   const teams = useMemo(() => teamRows(data, waiting, t("Untitled project")), [data, waiting, t]);
   if (teams.length === 0) return null;
   return (
-    <View style={styles.teams} testID="bots-next-home-teams">
-      <Text variant="heading" accessibilityRole="header">
-        {t("Team chats")}
-      </Text>
-      <View style={styles.waiting}>
-        {teams.map((team) => (
-          <TeamChatRow key={team.projectId} team={team} open={openTeam} />
+    <View style={hubStyles.section} testID="bots-next-home-teams">
+      <View style={hubStyles.sectionHeader}>
+        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+          {t("Team chats")}
+        </Text>
+        <Text style={hubStyles.sectionCount}>{teams.length}</Text>
+      </View>
+      <View style={hubStyles.needsCard}>
+        {teams.map((team, index) => (
+          <TeamChatRow key={team.projectId} team={team} divided={index > 0} open={openTeam} />
         ))}
       </View>
     </View>
@@ -251,7 +285,7 @@ export interface BotsHomeProps {
   needsYou: ReactNode;
 }
 
-/** Home in the chat's place: the message box, then Needs you with the Bots that wait. */
+/** Home in the chat's place: the message box, Needs you with the Bots that wait, then teams. */
 export function BotsHome({
   data,
   hostId,
@@ -273,21 +307,31 @@ export function BotsHome({
           </Button>
         </View>
       ) : null}
-      <View style={styles.column}>
-        <View style={styles.top}>
-          <HomeMessage data={data} continueTo={continueTo} newBot={newBot} />
-          <Text variant="heading" accessibilityRole="header">
-            {t("Needs you")}
-          </Text>
-          <WaitingBots data={data} hostId={hostId} loading={loading} showBot={showBot} />
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.column}>
+          <View style={styles.inset}>
+            <HomeMessage data={data} continueTo={continueTo} newBot={newBot} />
+          </View>
+          <View style={hubStyles.section}>
+            <View style={styles.inset}>
+              <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+                {t("Needs you")}
+              </Text>
+              <WaitingBots data={data} hostId={hostId} loading={loading} showBot={showBot} />
+            </View>
+            <View testID="bots-next-needs-you">{needsYou}</View>
+          </View>
           {openTeam ? (
-            <HomeTeamChats data={data} hostId={hostId} loading={loading} openTeam={openTeam} />
+            <View style={styles.inset}>
+              <HomeTeamChats data={data} hostId={hostId} loading={loading} openTeam={openTeam} />
+            </View>
           ) : null}
         </View>
-        <View style={styles.fill} testID="bots-next-needs-you">
-          {needsYou}
-        </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }
@@ -303,19 +347,14 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: botsColor(theme, "border"),
   },
+  scroll: { flex: 1, minHeight: 0 },
+  content: { paddingVertical: theme.spacing[6] },
   column: {
-    flex: 1,
-    minHeight: 0,
     width: "100%",
     maxWidth: HOME_MAX_WIDTH,
     alignSelf: "center",
+    gap: theme.spacing[6],
   },
-  top: {
-    gap: theme.spacing[3],
-    paddingHorizontal: theme.spacing[4],
-    paddingTop: theme.spacing[4],
-  },
-  teams: { gap: theme.spacing[2] },
+  inset: { gap: theme.spacing[2], paddingHorizontal: theme.spacing[4] },
   waiting: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
-  fill: { flex: 1, minHeight: 0 },
 }));

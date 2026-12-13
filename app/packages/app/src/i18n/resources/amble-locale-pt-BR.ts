@@ -4,6 +4,7 @@ import { chatHistoryResources } from "./chat-history";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHomeResources } from "./bots-home";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
@@ -40,6 +41,7 @@ export const ptBRLocalePorted = {
   botsHandoffCard: botsHandoffCardResources["pt-BR"],
   botsStanding: botsStandingResources["pt-BR"],
   workspaceCleanup: workspaceCleanupResources["pt-BR"],
+  botsHome: botsHomeResources["pt-BR"],
   botsPets: botsPetsResources["pt-BR"],
   chatHistory: chatHistoryResources["pt-BR"],
   botsPersonMemory: botsPersonMemoryResources["pt-BR"],

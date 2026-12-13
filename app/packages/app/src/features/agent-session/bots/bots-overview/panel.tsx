@@ -3,7 +3,6 @@ import { Text, View, useWindowDimensions } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { controlIconSize } from "@/components/ui/control-geometry";
@@ -59,17 +58,11 @@ export interface BotsOverviewProps {
   tools?: BotsNavigationTools;
 }
 
-function hubSubtitle(t: TFunction, needs: number, working: number): string {
-  if (needs > 0) return t("{{count}} waiting on you", { count: needs });
-  if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
-  return t("Nothing needs you right now");
-}
-
 /**
- * The Bots home, one column at every width: what needs the person first (answered in place where the
- * host allows), then every Bot as an equal pet card, then team chats, then the tool icons when the
- * side list is hidden. Grouping comes from each bot's own agent status, so it never claims work the
- * agent has not reported. Counts sit in the subtitle and the section headings.
+ * The Bots home, one centred column at every width: the message box, what needs the person (answered
+ * in place where the host allows), team chats, then every Bot as an equal pet card, then the tool
+ * icons when the side list is hidden. Grouping comes from each bot's own agent status, so it never
+ * claims work the agent has not reported. Counts sit in the section headings.
  */
 export function BotsOverview({
   data,
@@ -137,9 +130,6 @@ export function BotsOverview({
         : undefined,
     [openProject, moveProject, editProject],
   );
-  // A Coordinator waiting on the person counts too, so the summary never contradicts its card.
-  const needs = hub.needs.length + teams.filter((team) => team.bucket === "needs").length;
-  const working = hub.working.length + teams.filter((team) => team.bucket === "working").length;
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const toggleSchedule = useCallback(
@@ -155,21 +145,55 @@ export function BotsOverview({
     },
     [data.dots, setSchedulePaused, t],
   );
-  return (
-    <View style={[styles.botsOverview, hubStyles.column]} testID="bots-overview">
-      <View style={styles.between}>
-        <View style={hubStyles.headerText}>
-          <Text accessibilityRole="header" style={styles.overviewTitle}>
-            {t("Bots")}
+  const columnStyle = [styles.botsOverview, hubStyles.column, compact && hubStyles.columnCompact];
+  let roster = (
+    <View style={rosterStyles.empty} testID="bot-roster-empty">
+      <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
+      <Text style={[styles.text, rosterStyles.centered]}>{t("Your bots will appear here.")}</Text>
+      <Text style={[styles.muted, rosterStyles.centered]}>
+        {t("Create a bot, name it, and choose the context it can use.")}
+      </Text>
+    </View>
+  );
+  if (bots.length) {
+    roster = (
+      <PetsRoster
+        data={rosterData}
+        hub={hub}
+        facts={facts}
+        selectedDotId={selectedDotId}
+        selectDot={selectDot}
+        editDot={editDot}
+        viewWorkspace={viewWorkspace}
+        assignProject={assignProject}
+        toggleSchedule={toggleSchedule}
+        headingActions={headingActions}
+      />
+    );
+  } else if (teams.length && !hiddenCount) {
+    // Team chats are listed above, so only the Bots of their own are missing.
+    roster = (
+      <View style={hubStyles.section} testID="bot-roster-empty">
+        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+          {t("botsPets.roster.yourBots", { defaultValue: "Your Bots" })}
+        </Text>
+        <View style={hubStyles.clear}>
+          <Text style={styles.muted}>
+            {t("botsHome.noIndividual", { defaultValue: "No individual Bots yet" })}
           </Text>
-          {bots.length > 0 && (
-            <Text style={hubStyles.subtitle} testID="bot-hub-subtitle">
-              {hubSubtitle(t, needs, working)}
-            </Text>
-          )}
         </View>
+      </View>
+    );
+  }
+  return (
+    <View style={columnStyle} testID="bots-overview">
+      <View style={styles.between}>
+        <Text accessibilityRole="header" style={styles.overviewTitle}>
+          {t("Bots")}
+        </Text>
         <Button
           size={compact ? "md" : "sm"}
+          shape="round"
           style={compact ? hubStyles.touch : undefined}
           leftIcon={newBotIcon}
           onPress={newDot}
@@ -197,31 +221,8 @@ export function BotsOverview({
         selectDot={selectDot}
         openProject={openProject}
       />
-      {bots.length ? (
-        <PetsRoster
-          data={rosterData}
-          hub={hub}
-          facts={facts}
-          selectedDotId={selectedDotId}
-          selectDot={selectDot}
-          editDot={editDot}
-          viewWorkspace={viewWorkspace}
-          assignProject={assignProject}
-          toggleSchedule={toggleSchedule}
-          headingActions={headingActions}
-        />
-      ) : (
-        <View style={rosterStyles.empty} testID="bot-roster-empty">
-          <View style={rosterStyles.emptyPet} accessibilityElementsHidden />
-          <Text style={[styles.text, rosterStyles.centered]}>
-            {t("Your bots will appear here.")}
-          </Text>
-          <Text style={[styles.muted, rosterStyles.centered]}>
-            {t("Create a bot, name it, and choose the context it can use.")}
-          </Text>
-        </View>
-      )}
       {openProject && <TeamChats teams={teams} open={openProject} />}
+      {roster}
       {hiddenCount ? (
         <PressHighlight
           accessibilityRole="button"

@@ -11,6 +11,7 @@ import { useBotHeadingFoldStore } from "../project-headings/folded-store";
 import { ProjectHeadingRow, type ProjectHeadingActions } from "../project-headings/heading-row";
 import { projectHeadings, type ProjectHeading } from "../project-headings/model";
 import { useChordsStyles } from "../styles";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import type { HubItem, HubSummary } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import type { BotRowFacts } from "./row-facts-model";
@@ -131,6 +132,7 @@ function PetCard({
   const styles = useChordsStyles();
   const { t } = useTranslation();
   const { dot } = item;
+  const compact = useIsCompactFormFactor();
   const [keyboard, setKeyboard] = useState(false);
   const name = botName(dot, t("Unnamed bot"));
   const reason = reasonText(t, item);
@@ -153,7 +155,10 @@ function PetCard({
     [keyboard, selected, styles],
   );
   return (
-    <View style={rosterStyles.cardFrame} testID={`bot-${dot.id}`}>
+    <View
+      style={[rosterStyles.cardFrame, compact && rosterStyles.cardFrameCompact]}
+      testID={`bot-${dot.id}`}
+    >
       <PressHighlight
         ref={setRef}
         accessibilityRole="button"

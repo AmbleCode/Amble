@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native-unistyles";
 
-/** Pets roster styling: the card grid, team chats and the empty state. Tokens only. */
+/** Pets roster styling: the card grid and the empty state. Tokens only. */
 export const rosterStyles = StyleSheet.create((theme) => ({
   tray: { gap: theme.spacing[4] },
   hiddenRow: {
@@ -9,8 +9,15 @@ export const rosterStyles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[2],
     borderRadius: theme.borderRadius.md,
   },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[3] },
-  cardFrame: { flexGrow: 1, flexShrink: 1, flexBasis: 220, minWidth: 0, maxWidth: 360 },
+  // Half-width frames with their own side padding, so two columns line up with the column's edges.
+  grid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    rowGap: theme.spacing[3],
+    marginHorizontal: -theme.spacing[1.5],
+  },
+  cardFrame: { width: "50%", minWidth: 0, paddingHorizontal: theme.spacing[1.5] },
+  cardFrameCompact: { width: "100%" },
   card: {
     flex: 1,
     flexDirection: "row",
@@ -34,34 +41,10 @@ export const rosterStyles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.base,
     fontWeight: theme.fontWeight.medium,
   },
-  cardMenu: { position: "absolute", top: theme.spacing[1], right: theme.spacing[1] },
-  teamCard: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 300,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    padding: theme.spacing[3],
-    borderRadius: theme.borderRadius.lg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface1,
-  },
-  teamNoFace: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: theme.colors.surface2,
-  },
-  teamBody: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
-  teamMembers: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: theme.spacing[1],
-    paddingTop: theme.spacing[1],
+  cardMenu: {
+    position: "absolute",
+    top: theme.spacing[1],
+    right: theme.spacing[1] + theme.spacing[1.5],
   },
   empty: {
     alignItems: "center",

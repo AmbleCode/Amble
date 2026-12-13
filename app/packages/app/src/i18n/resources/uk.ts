@@ -30,6 +30,7 @@ import { appBadgeResources } from "./app-badge";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
+import { botsHomeResources } from "./bots-home";
 import { botsPetsResources } from "./bots-pets";
 import { botsPersonMemoryResources } from "./bots-person-memory";
 import { botsCheckInsResources } from "./bots-check-ins";
@@ -139,6 +140,7 @@ const ukBase = {
   botsHandoffCard: botsHandoffCardResources["uk"],
   botsStanding: botsStandingResources["uk"],
   workspaceCleanup: workspaceCleanupResources["uk"],
+  botsHome: botsHomeResources["uk"],
   botsPets: botsPetsResources["uk"],
   chatHistory: chatHistoryResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],

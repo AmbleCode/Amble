@@ -192,7 +192,7 @@ test("draws nothing outside a Bots workspace", async () => {
   expect(outside.container.querySelector('[data-testid="bot-home-start"]')).toBeNull();
 });
 
-test("no starter chips: the box has the heading, the field, the selector and Continue", async () => {
+test("no starter chips: the box has the heading, the field, the selector and Open chat", async () => {
   const { container } = await mount(1000);
   expect(container.querySelector('[data-testid^="bot-home-starter-"]')).toBeNull();
   for (const gone of [
@@ -203,12 +203,12 @@ test("no starter chips: the box has the heading, the field, the selector and Con
   ]) {
     expect(text(container)).not.toContain(gone);
   }
-  expect(text(container)).toContain("What should your Bots do?");
+  expect(text(container)).toContain("Message a Bot");
   await expect.element(page.getByTestId("bot-selector")).toBeVisible();
   // Nothing is chosen for the person.
   expect(text(selector()!)).toBe("Choose a Bot");
   await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
-  expect(text(container)).toContain("Choose a Bot, then write your message. Nothing is sent yet.");
+  expect(text(container)).toContain("Your message opens as a draft.");
 });
 
 test("with no Bots the selector says so and offers New bot", async () => {
@@ -223,8 +223,8 @@ test("with no Bots the selector says so and offers New bot", async () => {
   await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
 });
 
-test("choosing a Bot from the button, then writing, then Continue opens that Bot with the message", async () => {
-  const { container, route } = await mount(1000, BOTS, {
+test("choosing a Bot from the button, then writing, then Open chat opens that Bot with the message", async () => {
+  const { route } = await mount(1000, BOTS, {
     groups: new Map([["pip", "Launch"]]),
   });
   await openSelector();
@@ -242,7 +242,6 @@ test("choosing a Bot from the button, then writing, then Continue opens that Bot
   ).not.toBeNull();
   // A Bot alone is not enough: there has to be a message.
   await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
-  expect(text(container)).toContain("Opens Pip's chat with this ready. Nothing is sent yet.");
   await input().fill("triage the inbox");
   await expect.element(page.getByTestId("bot-home-continue")).toBeEnabled();
   await page.getByTestId("bot-home-continue").click();
@@ -261,7 +260,7 @@ test("text without a Bot never goes anywhere", async () => {
 });
 
 test("changing the Bot after typing keeps the text, and the choice can be cleared", async () => {
-  const { container, route } = await mount(1000);
+  const { route } = await mount(1000);
   await openSelector();
   await option("nova").click();
   await input().fill("write the release notes");
@@ -269,7 +268,6 @@ test("changing the Bot after typing keeps the text, and the choice can be cleare
   await option("moss").click();
   await vi.waitFor(() => expect(text(selector()!)).toBe("Moss"));
   await expect.element(input()).toHaveValue("write the release notes");
-  expect(text(container)).toContain("Opens Moss's chat");
   // The way back to no Bot appears once one is chosen.
   await openSelector();
   await page.getByTestId("bot-selector-option-__no-bot__").click();

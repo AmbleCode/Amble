@@ -250,7 +250,6 @@ test.each(WIDTHS)("many Bots with long names, states and 64 pets fit at %ipx", a
   expect(container.querySelectorAll('[data-testid^="bot-b"]').length).toBe(64);
   expect(text(container)).toContain("Bot limit reached");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeDisabled();
-  expect(text(container)).toContain("2 waiting on you");
   // No wait time is drawn: the host reports no time a request started.
   expect(text(container.querySelector('[data-testid="bot-hub-needs"]')!)).not.toMatch(/\d+ min/);
   noOverflow(container);

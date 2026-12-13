@@ -1,20 +1,17 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
-import { withUnistyles } from "react-native-unistyles";
-import { CircleCheck } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { DotChat } from "../model";
 import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
+import { CaughtUp } from "./caught-up";
 import type { HubItem } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { ReasonLine, actionLabel, reasonText } from "./roster-parts";
 import type { TeamChat } from "./team-chats-model";
 import { WaitingAnswers } from "./waiting-answers";
-
-const ClearIcon = withUnistyles(CircleCheck, (theme) => ({ color: theme.colors.statusSuccess }));
 
 /** One entry in Needs you: a Bot, or a project room whose Coordinator is waiting. */
 interface NeedsEntry {
@@ -67,7 +64,8 @@ function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat
 /**
  * What needs the person, first on the Bots home: Bots and project rooms that reported they are
  * waiting for an approval or that their last run failed. Each row opens its chat; waiting requests
- * can be answered in place through the shared pending-input owner. With nothing waiting it says so.
+ * can be answered in place through the shared pending-input owner. With nothing waiting it says so
+ * under the same heading.
  */
 export function NeedsYou({
   needs,
@@ -85,7 +83,6 @@ export function NeedsYou({
   openProject?(id: string): void;
 }) {
   const { t } = useTranslation();
-  const styles = useChordsStyles();
   const select = useCallback((id: string) => () => selectDot(id), [selectDot]);
   const entries = useMemo((): NeedsEntry[] => {
     const unnamed = t("Unnamed bot");
@@ -122,27 +119,25 @@ export function NeedsYou({
     );
   }, [needs, teams, openProject, select, t]);
   if (!hasBots) return null;
+  const header = (
+    <View style={hubStyles.sectionHeader}>
+      <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
+        {t("botsHome.needsYou", { defaultValue: "Needs you" })}
+      </Text>
+      {entries.length ? <Text style={hubStyles.sectionCount}>{entries.length}</Text> : null}
+    </View>
+  );
   if (!entries.length) {
     return (
-      <View style={hubStyles.clear} testID="bot-hub-clear">
-        <ClearIcon size={22} />
-        <View style={hubStyles.clearText}>
-          <Text style={styles.botRowName}>{t("You're all caught up")}</Text>
-          <Text style={styles.botRowSecondary}>
-            {t("Bots will appear here when they need an approval or hit a problem.")}
-          </Text>
-        </View>
+      <View style={hubStyles.section}>
+        {header}
+        <CaughtUp />
       </View>
     );
   }
   return (
     <View style={hubStyles.section} testID="bot-hub-needs">
-      <View style={hubStyles.sectionHeader}>
-        <Text accessibilityRole="header" style={hubStyles.sectionTitle}>
-          {t("Needs you")}
-        </Text>
-        <Text style={hubStyles.sectionCount}>{entries.length}</Text>
-      </View>
+      {header}
       <View style={hubStyles.needsCard}>
         {entries.map((entry, index) => (
           <View key={entry.key} style={index > 0 ? hubStyles.needsDivider : undefined}>

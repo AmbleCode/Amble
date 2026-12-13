@@ -897,6 +897,16 @@ describe("Needs you: the four answers", () => {
   });
 });
 
+describe("Home: nothing waiting", () => {
+  it("says All caught up in one card under Needs you, with no header above the list", async () => {
+    approvals = [];
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByTestId("bot-hub-clear")).toHaveTextContent("All caught up");
+    expect(page.getByText("Nothing needs you").query()).toBeNull();
+    expect(answered()).toEqual([]);
+  });
+});
+
 describe("Home: team chats", () => {
   function withTeam(coordinator: boolean): DotsData {
     const base = device();
@@ -912,7 +922,7 @@ describe("Home: team chats", () => {
     } as DotsData;
   }
 
-  it("lists each team under Needs you with its Coordinator, counting what its members wait on", async () => {
+  it("lists each team below Needs you with its Coordinator, counting what its members wait on", async () => {
     approvals.push({
       id: "a2",
       kind: "grant_space",
@@ -925,7 +935,12 @@ describe("Home: team chats", () => {
     await mountAtNeedsYou(1440, undefined, { data: withTeam(true) });
     await expect.element(page.getByTestId("bots-next-home-teams")).toBeVisible();
     const team = page.getByTestId("bots-next-home-team-launch");
-    await expect.element(team).toHaveTextContent("Launch · Coordinator: Lead · 2");
+    await expect.element(team).toHaveTextContent("Launch");
+    await expect.element(team).toHaveTextContent("Coordinator: Lead");
+    await expect.element(team).toHaveTextContent("2");
+    expect(
+      document.querySelector('[data-testid="bots-next-needs-you"]')!.getBoundingClientRect().bottom,
+    ).toBeLessThanOrEqual(team.element().getBoundingClientRect().top);
     expect(team.element().getAttribute("aria-label")).toBe(
       "Open team chat Launch, 2 waiting for you",
     );
@@ -935,8 +950,8 @@ describe("Home: team chats", () => {
     approvals = [];
     await mountAtNeedsYou(1440, undefined, { data: withTeam(false) });
     const team = page.getByTestId("bots-next-home-team-launch");
-    await expect.element(team).toHaveTextContent("Launch · No Coordinator yet");
-    expect(team.element().textContent).not.toMatch(/·s*d+$/);
+    await expect.element(team).toHaveTextContent("No Coordinator yet");
+    expect(team.element().textContent).not.toMatch(/\d/);
     expect(team.element().getAttribute("aria-label")).toBe("Open team chat Launch");
   });
 

@@ -26,7 +26,10 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { WindowChromeRegion } from "@/utils/desktop-window";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
+import { CaughtUp } from "../bots-overview/caught-up";
 import { EmptyState, Notice } from "../kit/components";
+import { EmptyStateStandIn } from "../kit/components/empty-state";
+import { ContentSizedScreen } from "../kit/components/screen";
 import { buttonGlyph } from "../kit/components/icon";
 import {
   router,
@@ -116,18 +119,20 @@ const NO_PARAMS: Readonly<Record<string, string>> = {};
 function Place({
   view,
   params = NO_PARAMS,
+  bare,
   children,
 }: {
   view: SharedView;
   /** What the screen was opened with, such as the request a notification is about. */
   params?: Readonly<Record<string, string>>;
+  bare?: boolean;
   children: ReactNode;
 }) {
   const Screen = SHARED_SCREENS[view];
   const location = useMemo<SharedLocation>(() => ({ view, params }), [view, params]);
   if (!Screen) return children;
   return (
-    <SharedScreen location={location}>
+    <SharedScreen location={location} bare={bare}>
       <Screen />
     </SharedScreen>
   );
@@ -223,10 +228,13 @@ function NeedsYouScreen({
   hostId,
   loading,
   params,
+  inHome,
 }: {
   hostId: string | null;
   loading: boolean;
   params?: Readonly<Record<string, string>>;
+  /** Part of Home's one scrolling column, not a place of its own. */
+  inHome?: boolean;
 }) {
   const { t } = useBotsStrings();
   const spinner = useMemo(() => <QuietSpinner accessibilityLabel={t("Loading")} />, [t]);
@@ -250,29 +258,55 @@ function NeedsYouScreen({
       />
     );
   }
-  return <HostNeedsYou params={params}>{empty}</HostNeedsYou>;
+  return (
+    <HostNeedsYou params={params} inHome={inHome}>
+      {empty}
+    </HostNeedsYou>
+  );
 }
 
 /** Needs you on a host; `children` is what the shared screen shows when it cannot read. */
 function HostNeedsYou({
   params,
+  inHome,
   children,
 }: {
   params?: Readonly<Record<string, string>>;
+  inHome?: boolean;
   children: ReactNode;
 }) {
   const shared = useSharedNeedsYou(true);
+  const fill = inHome ? undefined : styles.fill;
+  const screen = (
+    <Place view="notifications" params={params} bare={inHome}>
+      {children}
+    </Place>
+  );
   return (
-    <View style={styles.fill}>
+    <View style={fill}>
       <AnswerInChat enabled />
       {shared.only ? null : (
-        <View style={styles.fill}>
-          <Place view="notifications" params={params}>
-            {children}
-          </Place>
-        </View>
+        <View style={fill}>{inHome ? <HomeNeedsYou>{screen}</HomeNeedsYou> : screen}</View>
       )}
     </View>
+  );
+}
+
+const CAUGHT_UP = (
+  <View style={caughtUpStyle.root}>
+    <CaughtUp />
+  </View>
+);
+
+/**
+ * Needs you as part of Home: as tall as what it lists, so Home scrolls as one page, and with
+ * nothing to list it says so in one card.
+ */
+function HomeNeedsYou({ children }: { children: ReactNode }) {
+  return (
+    <ContentSizedScreen.Provider value>
+      <EmptyStateStandIn.Provider value={CAUGHT_UP}>{children}</EmptyStateStandIn.Provider>
+    </ContentSizedScreen.Provider>
   );
 }
 
@@ -815,7 +849,7 @@ function FrameBody({
     [continueTo, data, newBot],
   );
   const homeNeedsYou = useMemo(
-    () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} />,
+    () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} inHome />,
     [homeParams, hostId, loading],
   );
   const showMemory = useCallback((id: string) => showUpkeep("memory", id), [showUpkeep]);
@@ -1118,6 +1152,10 @@ export function BotsFrame(props: BotsFrameProps) {
     </MascotChoiceProvider>
   );
 }
+
+const caughtUpStyle = StyleSheet.create((theme) => ({
+  root: { paddingHorizontal: theme.spacing[4] },
+}));
 
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },

@@ -150,10 +150,13 @@ export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
 export function SharedScreen({
   location,
   focused = true,
+  bare = false,
   children,
 }: {
   location: SharedLocation;
   focused?: boolean;
+  /** No header: the screen is one part of a page that has its own heading for it. */
+  bare?: boolean;
   children: ReactNode;
 }) {
   const [options, setOptions] = useState<ScreenOptions>({});
@@ -162,7 +165,7 @@ export function SharedScreen({
   return (
     <ScreenContext.Provider value={state}>
       <View style={fitted ? undefined : styles.screen}>
-        <SharedScreenHeader options={options} />
+        {bare ? null : <SharedScreenHeader options={options} />}
         <View style={fitted ? undefined : styles.body}>{children}</View>
       </View>
     </ScreenContext.Provider>
