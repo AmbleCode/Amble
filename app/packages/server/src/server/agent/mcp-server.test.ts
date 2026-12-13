@@ -1008,7 +1008,7 @@ describe("bundled Paseo skill", () => {
 
     try {
       const skill = await readFile(
-        new URL("../../../../../skills/paseo/SKILL.md", import.meta.url),
+        new URL("../../../../../skills/amble/SKILL.md", import.meta.url),
         "utf8",
       );
       const section = skill.split("Materialize the selected profile into the call:")[1]!;

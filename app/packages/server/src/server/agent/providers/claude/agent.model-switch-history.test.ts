@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -175,9 +176,7 @@ test("Reload agent still matches Paseo's turns after the model was switched in b
     await manager.runAgent(agentId, "third");
 
     // Reload agent: reopen the session from disk, then compare its history with Paseo's.
-    await manager.reloadAgentSession(agentId, undefined, {
-      rehydrateFromDisk: true,
-    });
+    await manager.reloadAgentSession(agentId);
     expect(await manager.reconcileProviderHistory(agentId)).toEqual({
       kind: "unchanged",
     });

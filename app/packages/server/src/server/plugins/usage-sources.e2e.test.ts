@@ -605,8 +605,7 @@ dns.lookup = function(host, ...args) {
           mode,
         ],
         {
-          // Boots a daemon from source, which takes over 45s on a slow Windows runner.
-          timeout: 90_000,
+          timeout: 45_000,
           maxBuffer: 1024 * 1024,
           env: {
             ...process.env,
@@ -643,7 +642,7 @@ dns.lookup = function(host, ...args) {
       await rm(root, { recursive: true, force: true });
     }
   },
-  120_000,
+  60_000,
 );
 
 test("resolves a plugin provider launch for cold usage discovery", async () => {

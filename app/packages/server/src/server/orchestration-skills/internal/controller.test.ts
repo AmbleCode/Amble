@@ -393,7 +393,7 @@ describe("skills controller", () => {
     expect(await harness.controller.save({ mode: "all" })).toEqual({
       state: "drift",
       ops: [{ kind: "delete", name: "paseo-loop" }],
-      available: ["paseo", "paseo-advisor"],
+      available: ["amble", "amble-advisor"],
       installed: BUNDLED_SKILLS,
       selection: { mode: "all" },
       confirmationRequired: { removals: ["paseo-loop"] },
@@ -410,16 +410,16 @@ describe("skills controller", () => {
     ).toEqual({
       state: "up-to-date",
       ops: [],
-      available: ["paseo", "paseo-advisor"],
-      installed: ["paseo", "paseo-advisor"],
+      available: ["amble", "amble-advisor"],
+      installed: ["amble", "amble-advisor"],
       selection: { mode: "all" },
       confirmationRequired: null,
     });
     expect(await installedEverywhere(harness.targets)).toEqual([
-      ["paseo", "paseo-advisor"],
-      ["paseo", "paseo-advisor"],
+      ["amble", "amble-advisor"],
+      ["amble", "amble-advisor"],
       [],
-      ["paseo", "paseo-advisor"],
+      ["amble", "amble-advisor"],
     ]);
   });
 

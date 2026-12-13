@@ -1669,6 +1669,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/claude/agent.error-result.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.history-load.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.interrupt-restart-regression.test.ts`
+- `packages/server/src/server/agent/providers/claude/agent.model-switch-history.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.redesign.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.rewind-anchors.test.ts`
 - `packages/server/src/server/agent/providers/claude/agent.spawn.test.ts`
@@ -1872,6 +1873,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/managed-processes/managed-processes.ts`
 - `packages/server/src/server/message-receipts/index.ts`
 - `packages/server/src/server/network-tunnel/index.ts`
+- `packages/server/src/server/network-tunnel/internal/destination-policy.test.ts`
 - `packages/server/src/server/network-tunnel/internal/destination-policy.ts`
 - `packages/server/src/server/network-tunnel/internal/tunnel-session.ts`
 - `packages/server/src/server/network/network.test.ts`

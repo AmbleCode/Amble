@@ -677,6 +677,19 @@ const SIBLING_STACK_STYLE = {
   gap: 8,
 } as const;
 
+function SiblingHoverCard({ name }: { name: "A" | "B" }) {
+  return (
+    <HoverCard>
+      <HoverCardTrigger focusable accessibilityLabel={`Sibling ${name}`}>
+        <span>sibling {name}</span>
+      </HoverCardTrigger>
+      <HoverCardContent placement="right" role="dialog" accessibilityLabel={`Sibling ${name} card`}>
+        <span>Card {name}</span>
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
+
 it("web fades out a sibling hover card when switching triggers and removes both cards on tab deactivation", async () => {
   let setActiveTab!: (next: "first" | "second") => void;
   let onSecondTabCommit: (() => void) | null = null;
@@ -698,30 +711,8 @@ it("web fades out a sibling hover card when switching triggers and removes both 
           <RetainedPanelActivity active={tab === "first"}>
             <WebChat>
               <div style={SIBLING_STACK_STYLE}>
-                <HoverCard>
-                  <HoverCardTrigger focusable accessibilityLabel="Sibling A">
-                    <span>sibling A</span>
-                  </HoverCardTrigger>
-                  <HoverCardContent
-                    placement="right"
-                    role="dialog"
-                    accessibilityLabel="Sibling A card"
-                  >
-                    <span>Card A</span>
-                  </HoverCardContent>
-                </HoverCard>
-                <HoverCard>
-                  <HoverCardTrigger focusable accessibilityLabel="Sibling B">
-                    <span>sibling B</span>
-                  </HoverCardTrigger>
-                  <HoverCardContent
-                    placement="right"
-                    role="dialog"
-                    accessibilityLabel="Sibling B card"
-                  >
-                    <span>Card B</span>
-                  </HoverCardContent>
-                </HoverCard>
+                <SiblingHoverCard name="A" />
+                <SiblingHoverCard name="B" />
               </div>
             </WebChat>
           </RetainedPanelActivity>

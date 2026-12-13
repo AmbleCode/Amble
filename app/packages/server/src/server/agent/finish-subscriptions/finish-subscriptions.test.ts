@@ -195,8 +195,7 @@ function outcome(
   };
 }
 async function until(check: () => boolean) {
-  // Notices follow real file writes, which can stall past the 1s poll default on Windows CI.
-  await expect.poll(check, { timeout: 10_000 }).toBe(true);
+  await expect.poll(check).toBe(true);
 }
 
 test("retains intent until parent dispatch acknowledgment, then restart sends nothing", async () => {

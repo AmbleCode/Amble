@@ -236,6 +236,11 @@ function createHarness(initialApprovals?: Record<string, Record<string, "approve
       return {
         hosts: createPluginHosts(hosts, installation.lifetime.signal),
         paseo: getPluginClientApi(installation).paseo,
+        people: {
+          useAccount: () => {
+            throw new Error("People are not used here");
+          },
+        },
         i18n: installation.i18n,
         rpc: async () => {
           throw new Error("Unexpected runtime RPC");
