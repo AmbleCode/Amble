@@ -6,6 +6,7 @@ import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
+import { BotsSafeArea } from "./safe-area";
 import * as layoutSetting from "./preview-setting";
 import { resetBotsLayoutForTests, useBotsLayoutPreference } from "./switch";
 
@@ -201,6 +203,7 @@ async function mount(
   props: Partial<React.ComponentProps<typeof BotsFrame>>,
   width: number,
   mode: "light" | "dark" = "light",
+  insets = { top: 0, right: 0, bottom: 0, left: 0 },
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = mode;
@@ -221,13 +224,17 @@ async function mount(
         <QueryClientProvider client={client}>
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <SharedScreenTheme>
-            <BotsFrame
-              data={saved()}
-              hostId={null}
-              linkedBotId={null}
-              openInCurrent={openInCurrent}
-              {...props}
-            />
+            <SafeAreaInsetsContext.Provider value={insets}>
+              <BotsSafeArea>
+                <BotsFrame
+                  data={saved()}
+                  hostId={null}
+                  linkedBotId={null}
+                  openInCurrent={openInCurrent}
+                  {...props}
+                />
+              </BotsSafeArea>
+            </SafeAreaInsetsContext.Provider>
           </SharedScreenTheme>
         </QueryClientProvider>
       </CommandCenterProvider>,
@@ -296,12 +303,13 @@ describe("the new Bots layout", () => {
         tab.getAttribute("aria-label"),
       );
       expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on the list, not on a chat it was not asked for, with Home's message box
-      // leading it; Needs you is its own tab.
+      // A phone opens on the list, not on a chat it was not asked for, with no message box;
+      // Needs you is its own tab.
       expect(testId("bots-next-column")).not.toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
       const column = testId("bots-next-column")!;
-      expect(column.contains(testId("bot-home-start"))).toBe(true);
+      expect(testId("bot-home-start")).toBeNull();
+      expect(column.contains(testId("bot-board-add"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
       // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
@@ -316,10 +324,12 @@ describe("the new Bots layout", () => {
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: the column's foot holds exactly Chats, Scheduled & activity and Memories & research`, async () => {
+    it(`${width}px: the column's tools are exactly Chats, Scheduled & activity and Memories & research`, async () => {
       const showBotsSettings = vi.fn();
       await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
-      const foot = testId("bot-navigation-footer")!;
+      // A phone keeps them beside "+", so only its tab bar is at the bottom.
+      const foot = testId(width < 600 ? "bot-navigation-header-tools" : "bot-navigation-footer")!;
+      if (width < 600) expect(testId("bot-navigation-footer")).toBeNull();
       const entries = [...foot.querySelectorAll<HTMLElement>("button")];
       expect(entries.map((node) => node.dataset.testid)).toEqual(
         width < 600
@@ -603,7 +613,7 @@ describe("the new Bots layout", () => {
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
   });
 
-  for (const width of [1440, 390]) {
+  for (const width of [1440]) {
     it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
       const { openInCurrent } = await mount({}, width);
       const input = page.getByTestId("bot-home-input");
@@ -623,6 +633,54 @@ describe("the new Bots layout", () => {
       await expect.element(page.getByTestId("fake-start-composer")).toBeVisible();
     });
   }
+
+  it("390px: every place stays under the status bar, and the tabs above the home indicator", async () => {
+    const insets = { top: 62, right: 0, bottom: 34, left: 0 };
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390, "dark", insets);
+    const below = (node: Element) =>
+      expect(node.getBoundingClientRect().top).toBeGreaterThanOrEqual(insets.top);
+    below(testId("bot-board-overview")!);
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      expect(tab.getBoundingClientRect().bottom).toBeLessThanOrEqual(900 - insets.bottom);
+    }
+    await page.getByRole("tab", { name: "Chats" }).click();
+    await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+    below(page.getByPlaceholder("Search chats").element());
+    await page.getByRole("tab", { name: "Needs you" }).click();
+    await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    below(testId("bots-next-needs-you-empty")!);
+    await page.getByRole("tab", { name: "Bots" }).click();
+    await page.getByTestId("bot-board-bot-writer").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    below(testId("bots-next-chat-back")!);
+  });
+
+  it("390px: a team and its Bots sit on one rail, and a row is at most three lines", async () => {
+    const data = saved({
+      dots: [
+        { id: "lead", name: "Lead", instructions: "", spaceId: null },
+        {
+          id: "writer",
+          name: "Writer",
+          instructions: "",
+          spaceId: null,
+          identity: "Content & Social",
+        },
+      ],
+      projects: [{ id: "team", name: "Marketing", spaceId: null, dotIds: ["lead", "writer"] }],
+    });
+    await mount({ data }, 390);
+    const faces = ["lead", "writer"].map(
+      (id) => testId(`pet-${id}`)!.getBoundingClientRect().width,
+    );
+    expect(Math.min(...faces)).toBeGreaterThanOrEqual(10);
+    const rows = [...document.querySelectorAll('[data-testid^="bot-board-row-"]')].map((row) =>
+      row.querySelector('[role="button"]')!.getBoundingClientRect(),
+    );
+    expect(rows.length).toBeGreaterThan(1);
+    expect(new Set(rows.map((row) => Math.round(row.left))).size).toBe(1);
+    for (const row of rows) expect(row.height).toBeLessThanOrEqual(80);
+  });
 
   it("offers Home at the column's foot only while something waits; a Needs you link still opens it", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);

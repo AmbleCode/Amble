@@ -251,6 +251,13 @@ export const styles = StyleSheet.create(
     },
     // Equal thirds put the middle icon on the center line and space the outer two evenly.
     navFooterIcon: { flex: 1, minHeight: 44, paddingHorizontal: 0 },
+    navHeaderTools: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+    navHeaderIcon: {
+      width: 44,
+      height: 44,
+      paddingHorizontal: 0,
+      borderRadius: theme.borderRadius.full,
+    },
     navTooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
     navigationScroll: {
       width: 260,

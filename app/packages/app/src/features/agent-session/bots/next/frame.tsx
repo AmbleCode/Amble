@@ -5,7 +5,7 @@
 // Shared screens fill the other places through `screens.ts`; the chat body itself stays Amble's
 // composer and agent panel. Beside the selector, Home (the message box, then Needs you) takes the
 // chat's place while no Bot is open, and opens from the "Messages" heading or a notification's link;
-// on a phone the message box leads the Bots tab and Needs you is its own tab. Without a right pane,
+// a phone has no Home: the Bots tab is the list alone and Needs you is its own tab. Without a right pane,
 // the Bot panel takes the chat's place. New bot and New project open in a modal over what is shown.
 import { ArrowLeft, Bell } from "lucide-react-native";
 import {
@@ -53,7 +53,7 @@ import { BotGroups } from "./bot-groups";
 import { BotTilesProvider } from "./bot-tiles";
 import { resolveChatRoute, type ChatRoute } from "./chat-route";
 import { ChatsPlace } from "./chats-place";
-import { BotsHome, HomeMessage } from "./home";
+import { BotsHome } from "./home";
 import { botsColor } from "../kit/tokens";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData } from "../model";
@@ -810,10 +810,6 @@ function FrameBody({
     () => (home?.requestId ? { requestId: home.requestId } : NO_PARAMS),
     [home?.requestId],
   );
-  const homeMessage = useMemo(
-    () => <HomeMessage data={data} continueTo={continueTo} newBot={newBot} />,
-    [continueTo, data, newBot],
-  );
   const homeNeedsYou = useMemo(
     () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} />,
     [homeParams, hostId, loading],
@@ -854,7 +850,7 @@ function FrameBody({
     openRoom,
     newBot,
     newProject,
-    openHome,
+    openHome: size === "compact" ? undefined : openHome,
     openChats,
   };
   const noticeRow = <NoticeRow message={notice || rosterNotice} />;
@@ -993,7 +989,7 @@ function FrameBody({
       <View style={styles.root} testID={`bots-next-frame-${size}`}>
         {noticeRow}
         <View style={styles.fill}>
-          <TabBody tab={tab} params={stack[0]?.params} {...column} message={homeMessage} />
+          <TabBody tab={tab} params={stack[0]?.params} {...column} />
         </View>
         <FrameTabs hostId={hostId} loading={loading} />
       </View>

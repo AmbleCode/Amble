@@ -5,8 +5,6 @@ import type { QueryKey } from "@tanstack/react-query";
 import { router as appRouter, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
 import { useBotsStrings } from "../kit/strings";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { queryClient } from "@/data/query-client";
@@ -35,6 +33,7 @@ import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
 import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
 import { BotsFrame } from "./frame";
+import { BotsSafeArea } from "./safe-area";
 import { createNamedBot } from "./new-bot";
 import { startGroup } from "./new-group";
 import {
@@ -208,7 +207,7 @@ export function NextBotsScreen() {
             <PetLibraryHosts />
             <NotificationAvatarCopies dots={snapshot.data.dots} ready={snapshot.ready} />
             <NextBotsHostSync />
-            <View style={styles.root}>
+            <BotsSafeArea>
               <BotsSaveRecovery
                 snapshot={snapshot}
                 retry={recovery.retry}
@@ -228,12 +227,10 @@ export function NextBotsScreen() {
                   showBotsSettings={showBotsSettings}
                 />
               </SharedScreenTheme>
-            </View>
+            </BotsSafeArea>
           </LookPreferenceProvider>
         </HostBotLookProvider>
       </ChordsTheme>
     </ChordsExtensionEnvironment>
   );
 }
-
-const styles = StyleSheet.create({ root: { flex: 1, minHeight: 0 } });

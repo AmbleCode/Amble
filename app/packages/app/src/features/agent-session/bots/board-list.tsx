@@ -29,6 +29,8 @@ import {
 } from "./board-list-model";
 
 const AVATAR = 36;
+/** Phones draw larger faces in the new layout, so a row does not read as empty space. */
+const PHONE_AVATAR = 44;
 
 export interface BoardListing extends BoardListOptions {
   /** The Bot whose chat is shown. */
@@ -49,11 +51,17 @@ function isCurrentSelection(
 }
 
 /** Up to four member mascots in a round 2×2 tile, like a group chat's avatar. */
-export function GroupAvatar({ identities }: { identities: readonly string[] }) {
+export function GroupAvatar({
+  identities,
+  size = AVATAR,
+}: {
+  identities: readonly string[];
+  size?: number;
+}) {
   const shown = identities.slice(0, 4);
-  const cell = shown.length > 1 ? 17 : 26;
+  const cell = Math.round(size * (shown.length > 1 ? 0.47 : 0.72));
   return (
-    <View style={styles.groupAvatar} testID="bot-group-avatar">
+    <View style={styles.groupAvatar(size)} testID="bot-group-avatar">
       {shown.length ? (
         shown.map((identity) => <DotMascot key={identity} identity={identity} size={cell} />)
       ) : (
@@ -102,13 +110,14 @@ function rowContent(
   t: Translate,
   detail: BotTileDetail | undefined,
   team: boolean,
+  size: number,
 ) {
   if (entry.kind === "bot") {
     const name = entry.dot.name.trim() || t("Unnamed bot");
     return {
       name,
       secondary: botSecondary(entry, data, name, detail, t),
-      avatar: <DotMascot identity={entry.dot.id} size={AVATAR} />,
+      avatar: <DotMascot identity={entry.dot.id} size={size} />,
     };
   }
   const members = summary?.members ?? [];
@@ -125,7 +134,7 @@ function rowContent(
   return {
     name: entry.project.name.trim() || t("Untitled project"),
     secondary,
-    avatar: <GroupAvatar identities={members.map((dot) => dot.id)} />,
+    avatar: <GroupAvatar identities={members.map((dot) => dot.id)} size={size} />,
   };
 }
 
@@ -175,6 +184,7 @@ function BoardRowContent({
   detail,
   bucket,
   selected,
+  phone,
 }: {
   entry: BoardEntry;
   name: ReturnType<typeof rowContent>["name"];
@@ -183,36 +193,56 @@ function BoardRowContent({
   detail: BotTileDetail | undefined;
   bucket: BotTileDetail["bucket"] | undefined;
   selected: boolean;
+  /** Name and date share a line, and the role follows the status, to keep a phone row short. */
+  phone: boolean;
 }) {
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
+  const label = (
+    <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
+      {name}
+    </Text>
+  );
+  const date = time ? (
+    <Text style={styles.time} numberOfLines={1}>
+      {time}
+    </Text>
+  ) : null;
   return (
     <>
-      <View style={styles.avatarSlot}>
+      <View style={styles.avatarSlot(phone ? PHONE_AVATAR : AVATAR)}>
         {avatar}
         {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
       </View>
       <View style={styles.body}>
-        <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
-          {name}
-        </Text>
+        {phone ? (
+          <View style={styles.nameLine}>
+            <View style={styles.body}>{label}</View>
+            {date}
+          </View>
+        ) : (
+          label
+        )}
         <Text style={styles.secondary} numberOfLines={1}>
-          {secondary}
+          {phone && role ? `${secondary} · ${role}` : secondary}
         </Text>
-        {role ? (
+        {role && !phone ? (
           <Text style={styles.secondary} numberOfLines={1}>
             {role}
           </Text>
         ) : null}
         {detail?.extra ?? null}
       </View>
-      {time && (
-        <Text style={styles.time} numberOfLines={1}>
-          {time}
-        </Text>
-      )}
+      {phone ? null : date}
     </>
   );
+}
+
+/** A row's outer cell: a team's Bots step in on a wide window, and stay on one rail on a phone. */
+function cellStyle(member: boolean, phone: boolean, menu: boolean) {
+  if (!phone) return [styles.cell, member && styles.memberCell];
+  // Room for the "More" button other rows have, so every date ends on one line.
+  return [styles.cell, !menu && styles.noMenuCell];
 }
 
 function BoardRow({
@@ -242,14 +272,16 @@ function BoardRow({
   const enter = useCallback(() => setHovered(true), []);
   const leave = useCallback(() => setHovered(false), []);
   const press = useCallback(() => open(entry), [open, entry]);
+  const phone = useIsCompactFormFactor() && Boolean(team);
   const rowStyle = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
       styles.row,
       (hovered || pressed) && styles.rowHovered,
-      selected && styles.rowSelected,
+      // A phone's list is not beside its chat, so no row stays marked there.
+      selected && !phone && styles.rowSelected,
       isActive && styles.rowDragging,
     ],
-    [hovered, selected, isActive],
+    [hovered, selected, isActive, phone],
   );
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
   const detailOf = useContext(BotTileDetails);
@@ -259,7 +291,15 @@ function BoardRow({
     entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
-  const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
+  const { name, secondary, avatar } = rowContent(
+    entry,
+    data,
+    summary,
+    t,
+    detail,
+    Boolean(team),
+    phone ? PHONE_AVATAR : AVATAR,
+  );
   const member = entry.kind === "bot" && Boolean(entry.under);
   const memberStatus = member ? (detail?.status ?? secondary) : null;
   const key = boardEntryKey(entry);
@@ -287,20 +327,94 @@ function BoardRow({
         avatar={avatar}
         detail={detail}
         bucket={bucket}
-        selected={selected}
+        selected={selected && !phone}
+        phone={phone}
       />
     </PressHighlight>
   );
   return (
     <View
       onLayout={layout}
-      style={[styles.cell, member && styles.memberCell]}
+      style={cellStyle(member, phone, Boolean(detail?.frame ?? roster))}
       role={team ? "listitem" : undefined}
       testID={`bot-board-row-${rowTestSuffix(entry)}`}
     >
       <RowMenu entry={entry} frame={detail?.frame} roster={roster}>
         {rowButton}
       </RowMenu>
+    </View>
+  );
+}
+
+/** "Messages", the phone's tool buttons and "+". A phone's heading is the screen's title. */
+function BoardHeader({
+  note,
+  phone,
+  selected,
+  showOverview,
+  newBot,
+  newProject,
+  openTools,
+  actions,
+}: {
+  note?: string;
+  phone: boolean;
+  selected: boolean;
+  showOverview?(): void;
+  newBot?(): void;
+  newProject?(): void;
+  openTools?(): void;
+  actions?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
+  const overviewState = useMemo(() => ({ selected }), [selected]);
+  return (
+    <View style={[styles.header, compact && styles.touchTarget]}>
+      <PressHighlight
+        accessibilityRole={showOverview ? "button" : "header"}
+        accessibilityLabel={showOverview ? t("Messages overview") : undefined}
+        accessibilityState={overviewState}
+        disabled={!showOverview}
+        onPress={showOverview}
+        style={[styles.headingButton, compact && styles.touchTarget, phone && styles.phoneHeading]}
+        testID="bot-board-overview"
+      >
+        <Text style={[styles.heading, phone && styles.phoneTitle]}>{t("Messages")}</Text>
+        {note ? <Text style={styles.note}>{note}</Text> : null}
+      </PressHighlight>
+      <View style={styles.headerEnd}>
+        {actions}
+        {(newBot || newProject || openTools) && (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              accessibilityRole="button"
+              accessibilityLabel={t("Add bot or project")}
+              style={[styles.add, compact && styles.touchTarget, phone && styles.phoneAdd]}
+              testID="bot-board-add"
+            >
+              <Plus size={18} color={styles.addIcon.color} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="bottom" align="end" width={200}>
+              {newBot && (
+                <DropdownMenuItem onSelect={newBot} testID="bot-board-new-bot">
+                  {t("New bot")}
+                </DropdownMenuItem>
+              )}
+              {newProject && (
+                <DropdownMenuItem onSelect={newProject} testID="bot-board-new-project">
+                  {t("New project")}
+                </DropdownMenuItem>
+              )}
+              {openTools && (
+                <DropdownMenuItem onSelect={openTools} testID="bots-next-open-amble-tools">
+                  {t("Amble tools")}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+      </View>
     </View>
   );
 }
@@ -322,6 +436,7 @@ export function BotsBoardList({
   roster,
   listing,
   openTools,
+  headerActions,
 }: {
   data: DotsData;
   /** Reports each row's top offset within the list so the scroller can settle on a row boundary. */
@@ -341,11 +456,13 @@ export function BotsBoardList({
   listing?: BoardListing;
   /** Opens the Amble tools menu (projects, spaces, call, backups, settings). */
   openTools?(): void;
+  /** Buttons beside "+", for a phone, which has no foot under its list. */
+  headerActions?: ReactNode;
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const entries = useMemo(() => boardEntries(data, listing), [data, listing]);
-  const overviewState = useMemo(() => ({ selected: destination === "bots" }), [destination]);
+  const phone = compact && Boolean(listing);
   const open = useCallback(
     (entry: BoardEntry) => {
       if (entry.kind === "bot") selectBot?.(entry.dot.id);
@@ -430,48 +547,16 @@ export function BotsBoardList({
   );
   return (
     <View style={styles.list} testID="bot-board" onLayout={listLayout}>
-      <View style={[styles.header, compact && styles.touchTarget]}>
-        <PressHighlight
-          accessibilityRole="button"
-          accessibilityLabel={t("Messages overview")}
-          accessibilityState={overviewState}
-          onPress={showOverview}
-          style={[styles.headingButton, compact && styles.touchTarget]}
-          testID="bot-board-overview"
-        >
-          <Text style={styles.heading}>{t("Messages")}</Text>
-          {listing?.note ? <Text style={styles.note}>{listing.note}</Text> : null}
-        </PressHighlight>
-        {(newBot || newProject || openTools) && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              accessibilityRole="button"
-              accessibilityLabel={t("Add bot or project")}
-              style={[styles.add, compact && styles.touchTarget]}
-              testID="bot-board-add"
-            >
-              <Plus size={18} color={styles.addIcon.color} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="bottom" align="end" width={200}>
-              {newBot && (
-                <DropdownMenuItem onSelect={newBot} testID="bot-board-new-bot">
-                  {t("New bot")}
-                </DropdownMenuItem>
-              )}
-              {newProject && (
-                <DropdownMenuItem onSelect={newProject} testID="bot-board-new-project">
-                  {t("New project")}
-                </DropdownMenuItem>
-              )}
-              {openTools && (
-                <DropdownMenuItem onSelect={openTools} testID="bots-next-open-amble-tools">
-                  {t("Amble tools")}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-      </View>
+      <BoardHeader
+        note={listing?.note}
+        phone={phone}
+        selected={destination === "bots"}
+        showOverview={showOverview}
+        newBot={newBot}
+        newProject={newProject}
+        openTools={openTools}
+        actions={headerActions}
+      />
       {!entries.length && (
         <Text style={styles.secondary}>{t("Add a bot or a project to get started.")}</Text>
       )}
@@ -506,6 +591,12 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 36,
     paddingHorizontal: theme.spacing[1],
   },
+  headerEnd: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  phoneHeading: { paddingHorizontal: 0 },
+  phoneTitle: { color: theme.colors.foreground, fontSize: theme.fontSize.xl },
+  phoneAdd: { borderRadius: theme.borderRadius.full, backgroundColor: theme.colors.surface2 },
+  noMenuCell: { paddingRight: 44 + theme.spacing[0.5] },
+  nameLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   note: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   dot: (bucket: SidebarStateBucket) => ({
     position: "absolute",
@@ -548,19 +639,19 @@ const styles = StyleSheet.create((theme) => ({
   rowHovered: { backgroundColor: theme.colors.interactionHighlight },
   rowSelected: { backgroundColor: theme.colors.surface2, borderColor: theme.colors.border },
   rowDragging: { opacity: 0.6 },
-  avatarSlot: { width: AVATAR, height: AVATAR },
-  groupAvatar: {
-    width: AVATAR,
-    height: AVATAR,
+  avatarSlot: (size: number) => ({ width: size, height: size }),
+  groupAvatar: (size: number) => ({
+    width: size,
+    height: size,
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "center",
     alignContent: "center",
-    borderRadius: AVATAR / 2,
+    borderRadius: size / 2,
     backgroundColor: theme.colors.surface2,
     overflow: "hidden",
-  },
+  }),
   emptyGroup: { width: 16, height: 16, borderRadius: 8, backgroundColor: theme.colors.border },
   body: { flex: 1, minWidth: 0 },
   name: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },

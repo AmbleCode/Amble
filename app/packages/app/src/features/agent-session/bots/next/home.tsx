@@ -41,7 +41,7 @@ export function botGroupsOf(projects: DotsData["projects"]): ReadonlyMap<string,
  * The message box and its Bot selector. Continue hands the message to `continueTo`, which opens
  * that Bot's chat with it ready; nothing is sent from here.
  */
-export function HomeMessage({
+function HomeMessage({
   data,
   continueTo,
   newBot,

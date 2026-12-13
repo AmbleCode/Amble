@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { CalendarClock, BookOpen, MessagesSquare, Settings } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -58,6 +58,7 @@ function FooterAction({
   onPress,
   testID,
   touch,
+  round,
 }: {
   label: string;
   icon: typeof Settings;
@@ -65,6 +66,8 @@ function FooterAction({
   testID: string;
   /** Phones and tablets get the larger icon; their tooltips stay off. */
   touch: boolean;
+  /** A round button in a phone's header, instead of an equal share of the foot. */
+  round?: boolean;
 }) {
   const styles = useChordsStyles();
   return (
@@ -74,7 +77,7 @@ function FooterAction({
           size={touch ? "md" : "sm"}
           variant="ghost"
           leftIcon={icon}
-          style={styles.navFooterIcon}
+          style={round ? styles.navHeaderIcon : styles.navFooterIcon}
           accessibilityLabel={label}
           onPress={onPress}
           testID={testID}
@@ -87,18 +90,31 @@ function FooterAction({
   );
 }
 
-/** One evenly spaced row of icons opening the same utility owners on every device. */
-export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) {
+/**
+ * One row of icons opening the same utility owners on every device: evenly spaced under the list,
+ * or, on a phone, round beside the list's "+".
+ */
+export function BotsNavigationFooter({
+  tools,
+  header = false,
+}: {
+  tools: BotsNavigationTools;
+  header?: boolean;
+}) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
   const bots = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;
   return (
-    <View style={styles.navFooter} testID="bot-navigation-footer">
+    <View
+      style={header ? styles.navHeaderTools : styles.navFooter}
+      testID={header ? "bot-navigation-header-tools" : "bot-navigation-footer"}
+    >
       {tools.chats && (
         <FooterAction
           touch={touch}
+          round={header}
           label={bots.t("Chats")}
           icon={MessagesSquare}
           onPress={tools.chats}
@@ -108,6 +124,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
       {tools.schedules && (
         <FooterAction
           touch={touch}
+          round={header}
           label={t("Scheduled & activity")}
           icon={CalendarClock}
           onPress={tools.schedules}
@@ -117,6 +134,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
       {tools.knowledge && (
         <FooterAction
           touch={touch}
+          round={header}
           label={t("Memories & research")}
           icon={BookOpen}
           onPress={tools.knowledge}
@@ -126,6 +144,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
       {tools.settings && (
         <FooterAction
           touch={touch}
+          round={header}
           label={t("Bots settings")}
           icon={Settings}
           onPress={tools.settings}
@@ -175,6 +194,12 @@ export function DotsNavigation({
 }) {
   const styles = useChordsStyles();
   const [snapOffsets, setSnapOffsets] = useState<number[]>();
+  // The new layout's phone list shares the window with its tab bar: no second bar above that one.
+  const toolsInHeader = useIsCompactFormFactor() && Boolean(listing);
+  const headerTools = useMemo(
+    () => (toolsInHeader ? <BotsNavigationFooter tools={tools} header /> : undefined),
+    [toolsInHeader, tools],
+  );
   return (
     <View style={styles.scopeNavigation} testID="bot-navigation">
       {mainMenu && <View style={styles.navMainMenu}>{mainMenu}</View>}
@@ -193,11 +218,12 @@ export function DotsNavigation({
             roster={roster}
             listing={listing}
             openTools={tools.menu}
+            headerActions={headerTools}
           />
           {sharedSpecialists?.(active)}
         </BotsPrimaryNavigation>
       </View>
-      <BotsNavigationFooter tools={tools} />
+      {toolsInHeader ? null : <BotsNavigationFooter tools={tools} />}
     </View>
   );
 }

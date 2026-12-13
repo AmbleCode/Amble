@@ -3,7 +3,7 @@
 // role, next run, cost, paused schedule) and its menu, through the tile details `bot-tiles.tsx`
 // provides. Nothing here changes what a Bot may do.
 import { useFetchQuery } from "@/data/query";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { setMessageOrder } from "../actions";
@@ -38,10 +38,8 @@ export interface BotsSelectorProps {
   openRoom(projectId: string): void;
   newBot(): void;
   newProject(): void;
-  /** Opens Home beside the selector; on a phone the message box and Needs you tab are Home. */
+  /** Opens Home beside the selector; a phone has no Home, only its tabs. */
   openHome?: () => void;
-  /** Home's message box, which leads the Bots tab on a phone. */
-  message?: ReactNode;
 }
 
 /** The Bots this device pins to the top and the ones it hides. */
@@ -75,7 +73,6 @@ export function BotsSelector({
   newBot,
   newProject,
   openHome,
-  message,
 }: BotsSelectorProps) {
   const { t } = useBotsStrings();
   const { pinned, hidden } = useDeviceRoster(Boolean(hostId));
@@ -112,7 +109,6 @@ export function BotsSelector({
           />
         </View>
       )}
-      {full && message ? <View style={styles.notice}>{message}</View> : null}
       <View style={styles.fill}>
         <DotsNavigation
           data={data}
