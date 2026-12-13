@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const fr: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["fr"],
   publicLinks: publicLinkResources["fr"],
   pluginCombobox: {
     searching: "Recherche…",
@@ -239,6 +242,7 @@ export const fr: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archiver l’agent actuel",
       freshDraft: "Archiver cet agent et démarrer un nouveau brouillon",
+      sendLater: "Programmer ce message pour une heure ou le retour de l’usage",
     },
     github: {
       searching: "Recherche…",
@@ -347,6 +351,21 @@ export const fr: TranslationResources = {
       clearSearch: "Effacer la recherche",
     },
   },
+  waiting: {
+    title: "En attente",
+    subtitle: "Discussions qui attendent une heure ou le retour de l’usage",
+  },
+  sendLater: {
+    title: "Envoyer plus tard",
+    cancel: "Annuler",
+    submit: "Programmer",
+    scheduling: "Programmation...",
+    whenLabel: "Quand",
+    whenHint: "Un délai (2h, 45m), une heure (9:30 pm), une date (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Utilisez 2h, 9:30 pm, 2026-12-10 ou reset.",
+    open: "Envoyer plus tard",
+  },
   agentList: {
     fallbackTitle: "Nouvelle session",
     dateSections: {
@@ -434,6 +453,11 @@ export const fr: TranslationResources = {
       insertAndSend: "Insérer la transcription et envoyer",
       failed: "Échec de la dictée : {{error}}",
       failedRetry: "La dictée a échoué. Appuyez sur Réessayer.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Impossible d’envoyer votre réponse. Réessayez.",
@@ -603,6 +627,7 @@ export const fr: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.fr,
       filter: {
         placeholder: "Rechercher des fichiers",
         clear: "Effacer la recherche",
@@ -2338,7 +2363,7 @@ export const fr: TranslationResources = {
     empty: "Aucune modification à afficher",
   },
   serviceUrl: {
-    title: "Ouvrir l’URL du service",
+    title: "Ouvrir le lien",
     message: "Ouvrir {{url}} ?",
     inPaseo: "Dans Amble",
     externalBrowser: "Navigateur externe",
@@ -2852,9 +2877,17 @@ export const fr: TranslationResources = {
       title: "Général",
       sending: "Envoi",
       setup: {
-        label: "Configuration",
-        description: "Rouvrir le guide de bienvenue",
-        action: "Afficher",
+        label: "Configuration initiale",
+        description:
+          "Reprendre l'apparence, les fournisseurs, les projets et l'appairage du téléphone",
+        action: "Afficher la configuration",
+      },
+      botsLayout: {
+        label: "Disposition des Bots",
+        description:
+          "Nouvelle correspond aux Bots repensés, avec tableaux, tuiles, espaces et outils. Ancienne est la disposition précédente. Appliqué immédiatement sur cet appareil.",
+        new: "Nouvelle",
+        legacy: "Ancienne",
       },
       pluginExecutionBypass: {
         label: "Exécuter les plugins sans demander",
@@ -3117,6 +3150,11 @@ export const fr: TranslationResources = {
         contentWidthWide: "Large",
         contentWidthFull: "Pleine largeur",
         contentWidthCustom: "Largeur personnalisée · {{width}} px",
+        pillsPosition: "Position des pastilles",
+        pillsPositionHint:
+          "Où se placent les tâches, sous-agents et modifications : au-dessus de la zone de saisie ou en haut du chat",
+        pillsPositionBottom: "Au-dessus de la saisie",
+        pillsPositionTop: "En haut du chat",
       },
       syntax: {
         title: "Syntaxe",
@@ -3284,6 +3322,9 @@ export const fr: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Masqué : aucun badge dans la barre latérale.",
+          rowOff: "Les noms d'ordinateur sont désactivés dans la barre latérale.",
+          singleHost: "S'affiche dès qu'un second ordinateur est dans la barre latérale.",
         },
       },
       notFound: "Hôte introuvable",

@@ -67,7 +67,10 @@ test("Activity preserves prompt titles beyond 60 characters and fits desktop and
     await expect(page.getByTestId("workspace-header-title")).toBeVisible();
     await expect(page.getByTestId("agent-chat-scroll")).toContainText(prompt);
     await page.getByTestId("workspace-tab-switcher-trigger").click();
-    const tab = page.getByText(prompt, { exact: true }).last();
+    // Only the sheet's row: until the sheet mounts, the same text matches the chat behind it.
+    const tab = page
+      .getByRole("slider", { name: "Bottom Sheet", exact: true })
+      .getByText(prompt, { exact: true });
     await expect(tab).toBeVisible();
     await tab.click();
     await expect(page.getByTestId("agent-chat-scroll")).toContainText(prompt);

@@ -5,6 +5,7 @@ import { useIsFocused } from "expo-router/react-navigation";
 import { SettingsCard } from "@/components/settings";
 import { DangerousCommandPolicySettingsSection } from "@/features/safety/dangerous-commands";
 import { LockedHostSettingsSection } from "@/features/host-presence/locked-host";
+import { BrowserAgentAccessSettingsSection } from "@/features/browser-access/browser-agent-access";
 import { WebAccessSettingsSection } from "@/features/browser-access/web-access";
 import { HostWakeSettingsSection } from "@/features/host-presence/host-wake";
 import { settingsStyles } from "@/styles/settings";
@@ -60,21 +61,27 @@ export function HostPermissionOptionsCard({ serverId }: { serverId: string }) {
             <WebAccessSettingsSection
               serverId={serverId}
               renderRows={(webAccess) => (
-                <HostWakeSettingsSection
+                <BrowserAgentAccessSettingsSection
                   serverId={serverId}
-                  revealSetup={revealSetup}
-                  renderRows={(wake) =>
-                    dangerousCommands || lockedHost || webAccess || wake ? (
-                      <View ref={scopeRef} style={settingsStyles.section}>
-                        <SettingsCard testID="host-options-settings">
-                          {dangerousCommands}
-                          {lockedHost}
-                          {webAccess}
-                          {wake}
-                        </SettingsCard>
-                      </View>
-                    ) : null
-                  }
+                  renderRows={(browserAccess) => (
+                    <HostWakeSettingsSection
+                      serverId={serverId}
+                      revealSetup={revealSetup}
+                      renderRows={(wake) =>
+                        dangerousCommands || lockedHost || webAccess || browserAccess || wake ? (
+                          <View ref={scopeRef} style={settingsStyles.section}>
+                            <SettingsCard testID="host-options-settings">
+                              {dangerousCommands}
+                              {lockedHost}
+                              {webAccess}
+                              {browserAccess}
+                              {wake}
+                            </SettingsCard>
+                          </View>
+                        ) : null
+                      }
+                    />
+                  )}
                 />
               )}
             />

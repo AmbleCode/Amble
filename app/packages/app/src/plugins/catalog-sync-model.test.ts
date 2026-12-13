@@ -810,6 +810,17 @@ it("loads nothing until it knows whether this computer's mark counts", async () 
   expect(h.approvals.getQueueState().current).toBeNull();
 });
 
+it("neither asks about nor loads a retired built-in an older computer still offers", async () => {
+  // Allowed in an earlier version: the saved answer must not bring it back either.
+  const h = approvalHarness({ host: { "claude-code-mods": "approved" } });
+  h.client.catalog = [probeEntry("claude-code-mods"), probeEntry("alpha")];
+  h.sync();
+
+  await expect.poll(() => h.approvals.getQueueState().current?.pluginId).toBe("alpha");
+  expect(h.approvals.getQueueState().totalInBatch).toBe(1);
+  expect(h.executed).toEqual([]);
+});
+
 it("never evaluates unapproved client bundles before explicit user approval", async () => {
   const h = approvalHarness();
   h.client.catalog = [probeEntry("alpha"), probeEntry("beta")];

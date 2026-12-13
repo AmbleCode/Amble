@@ -1,23 +1,39 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Moved verbatim from server/agent/agent-manager.ts:
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
+import { requestedTier } from "../agent-mode-guard/index.js";
 import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import {
+  LYRE_ROUTING_BACKUPS_LABEL,
+  parseRoutingBackupIds,
+} from "@getpaseo/protocol/amble-routing";
+import {
+  FORK_LOST_LINE,
   chooseSafeMode,
+  modeRestrictiveness,
   describeRoutingConnection,
+  formatResetTime,
   parseLimitInfo,
   routingCreationLabels,
   routingLabels,
   stripRoutingLabels,
   switchFailedNotice,
   type AmbleRoutingCoordinator,
+  type LimitInfo,
+  type ModeCandidate,
   type RoutingConnection,
   type RoutingEnrollment,
   type RoutingStart,
   type RoutingTarget,
   type SwitchMode,
 } from "../../routing/amble-routing/index.js";
-import type { AutoRestartPort, LimitedAccount } from "../../routing/auto-restart/index.js";
+import type {
+  AutoRestartPort,
+  AutoRestartRequest,
+  LimitedAccount,
+} from "../../routing/auto-restart/index.js";
+import { waitsOnLimit, type LimitPolicy } from "@getpaseo/protocol/limit-policy";
+import type { UsageResetResolver } from "../../providers/usage-resets/index.js";
 import { SWITCH_LOOP_LIMIT, SWITCH_LOOP_WINDOW_MS, SwitchLoopGuard } from "./switch-loop-guard.js";
 import {
   buildAccountForkContext,
@@ -51,6 +67,7 @@ import {
 import {
   type AgentClient,
   type AgentLaunchContext,
+  type AgentMode,
   type AgentSession,
   type AgentPersistenceHandle,
   type AgentPromptInput,
@@ -60,6 +77,7 @@ import {
   type AgentSessionConfig,
   type AgentStreamEvent,
   type AgentTimelineItem,
+  type ProviderLimitSignal,
 } from "../../../server/agent/agent-sdk-types.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
 import type { AgentTimeline } from "../../../server/agent/timeline/index.js";
@@ -92,6 +110,7 @@ import {
   providerContinuationError,
   retainedAttachmentBlocks,
 } from "./types.js";
+import { lastTurnWasCutOff, SWITCH_CONTINUE_PROMPT } from "./interrupted-turn.js";
 
 /** The fields of a provider definition the account-switching code reads. */
 export interface AccountSwitchProviderDefinition {
@@ -101,6 +120,20 @@ export interface AccountSwitchProviderDefinition {
   cliAccountService?: string;
   cliAccountKey?: string;
   directKeySource?: string;
+}
+
+type RoutingContinuationAdmission = Pick<
+  AgentReloadOptions,
+  "directKeyAdmission" | "initializationAdmission" | "routingEntryBlocked"
+>;
+
+type RoutingModeChoice = ReturnType<typeof chooseSafeMode> & { modeless?: true };
+
+interface RoutingModeOptions {
+  acceptModeless?: boolean;
+  savedMode?: string | undefined;
+  preferCurrent?: boolean;
+  modeCeiling?: number | undefined;
 }
 
 /**
@@ -114,6 +147,8 @@ export interface AccountSwitchHost {
   readonly agents: ReadonlyMap<string, ActiveManagedAgent>;
   readonly ambleRouting: AmbleRoutingCoordinator | undefined;
   readonly autoRestart?: AutoRestartPort;
+  /** When a connection has usage again, for a limit failure whose text did not say. */
+  readonly usageResets?: UsageResetResolver;
   readonly clients: ReadonlyMap<string, AgentClient>;
   readonly foregroundRunOwners: WeakMap<PendingForegroundRun, { amended?: boolean }>;
   readonly logger: Logger;
@@ -142,6 +177,7 @@ export interface AccountSwitchHost {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null>;
   getAgent(id: string): ManagedAgent | null;
   getProviderAvailability(provider: AgentProvider): Promise<ProviderAvailability>;
@@ -153,6 +189,7 @@ export interface AccountSwitchHost {
     item: AgentTimelineItem,
     options?: { timestamp?: string; providerMessageId?: string; turnId?: string },
   ): Promise<{ row: AgentTimelineRow; epoch: string }>;
+  mayApplyOwnedRoutingEntry: (agent: ActiveManagedAgent) => boolean;
   reloadAgentSession(
     agentId: string,
     overrides?: Partial<AgentSessionConfig>,
@@ -164,7 +201,11 @@ export interface AccountSwitchHost {
   requireSessionAgent(id: string): ActiveManagedAgent;
   runLifecycleMutation<T>(agentId: string, mutation: () => Promise<T>): Promise<T>;
   setLabels(agentId: string, labels: Record<string, string>): Promise<void>;
-  shouldFailoverDirectKey(agent: ActiveManagedAgent, error: string): boolean;
+  shouldFailoverDirectKey(
+    agent: ActiveManagedAgent,
+    error: string,
+    limit?: ProviderLimitSignal,
+  ): boolean;
   streamAgent(
     agentId: string,
     prompt: AgentPromptInput,
@@ -181,7 +222,7 @@ export interface AccountSwitchHost {
   stripSteerOptions(options?: AgentSteerOptions): AgentRunOptions | undefined;
   trackBackgroundTask(task: Promise<void>): void;
   /** Runs one ordinary prompt on the agent, as if the person had sent it. */
-  continueAgent(agentId: string, prompt: string): Promise<void>;
+  continueAgent(agentId: string, prompt: string, options?: AgentRunOptions): Promise<void>;
   updateLabels(
     agentId: string,
     update: (labels: Readonly<Record<string, string>>) => Record<string, string>,
@@ -189,10 +230,27 @@ export interface AccountSwitchHost {
   writeLabels(agentId: string, patch: Record<string, string | null>): Promise<unknown>;
 }
 
+/** What a person's own choice of connection carries, besides the host's admission checks. */
+export type PersonSwitchOptions = Pick<
+  AgentReloadOptions,
+  "directKeyAdmission" | "initializationAdmission"
+> & {
+  /**
+   * Carry a cut off request on once the chat is on the new connection, as a turn with these
+   * checks: the ones a message from the same person would run with. Absent starts no turn.
+   */
+  resumeCutOffTurn?: AgentRunOptions;
+};
+
+const PICKING_UP = " Picking up the interrupted work.";
+
 const AUTONOMOUS_CONTINUE_PROMPT =
   "The previous account reached its limit while you were working. Continue the interrupted work.";
 
 export class AccountSwitchCoordinator {
+  /** Chats whose cut off request is being carried on right now. */
+  private readonly pickingUp = new Set<string>();
+
   /** Automatic account changes per chat across requests; in memory. */
   private readonly switchLoop = new SwitchLoopGuard(() => Date.now());
 
@@ -202,14 +260,35 @@ export class AccountSwitchCoordinator {
     agentId: string,
     provider: string,
     modelId: string,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    options?: PersonSwitchOptions,
   ): Promise<void> {
-    const previousProvider = this.host.requireAgent(agentId).provider;
+    const { resumeCutOffTurn, ...admission } = options ?? {};
+    const previous = this.host.requireAgent(agentId);
+    const previousProvider = previous.provider;
+    const previousModel = previous.runtimeInfo?.model ?? previous.config.model;
     const selectedModel = modelId.trim();
+    const changed =
+      previousProvider !== provider || Boolean(selectedModel && selectedModel !== previousModel);
+    await this.moveThenCarryOn(agentId, changed ? resumeCutOffTurn : undefined, (cutOff) =>
+      this.applyDirectKeySwitch(agentId, provider, selectedModel, previousProvider, {
+        admission,
+        cutOff,
+      }),
+    );
+  }
+
+  private async applyDirectKeySwitch(
+    agentId: string,
+    provider: string,
+    selectedModel: string,
+    previousProvider: string,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit connection choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     // Manual switching retires the previous automatic continuation as before.
-    if (admission?.directKeyAdmission) this.retireAccountContinuation(agentId);
+    if (admission.directKeyAdmission) this.retireAccountContinuation(agentId);
     await this.host.reloadAgentSession(
       agentId,
       selectedModel ? { model: selectedModel } : undefined,
@@ -223,8 +302,9 @@ export class AccountSwitchCoordinator {
       await this.host.appendTimelineItem(agentId, {
         type: "notification",
         level: "info",
-        message: `Switched to “${this.connectionName(provider)}”.`,
+        message: `Switched to “${this.connectionName(provider)}”.${cutOff && !this.loosened(agentId, modeBefore) ? PICKING_UP : ""}`,
       });
+    return cutOff && !this.loosened(agentId, modeBefore);
   }
 
   /**
@@ -241,14 +321,35 @@ export class AccountSwitchCoordinator {
   async continueOnProvider(
     agentId: string,
     target: { provider: string; model?: string },
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    options?: PersonSwitchOptions,
   ): Promise<void> {
+    const { resumeCutOffTurn, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
     const { provider, safeMode } = await this.preflightProviderContinuation(
       existing,
       target.provider,
     );
     const model = target.model?.trim();
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyProviderContinuation(agentId, { provider, safeMode, model, admission, cutOff }),
+    );
+  }
+
+  private async applyProviderContinuation(
+    agentId: string,
+    {
+      provider,
+      safeMode,
+      model,
+      admission,
+      cutOff,
+    }: Awaited<ReturnType<AccountSwitchCoordinator["preflightProviderContinuation"]>> & {
+      model: string | undefined;
+      admission: RoutingContinuationAdmission;
+      cutOff: boolean;
+    },
+  ): Promise<boolean> {
+    const modeBefore = this.modeOf(agentId);
     // An explicit provider choice wins: the chat stops being routed and stays where it was put.
     await this.leaveRouting(agentId);
     this.retireAccountContinuation(agentId);
@@ -267,17 +368,20 @@ export class AccountSwitchCoordinator {
     await this.host.autoRestart?.cancel(agentId);
     const delivery =
       this.host.requireSessionAgent(agentId).runtimeInfo?.extra?.["lyre.instructionDelivery"];
-    await this.host.appendTimelineItem(agentId, {
-      type: "notification",
-      level: "info",
-      message: `Continued on “${this.connectionName(provider)}”.`,
-    });
-    if (
+    const historyLost = Boolean(
       delivery &&
       typeof delivery === "object" &&
       "status" in delivery &&
-      delivery.status === "unsupported"
-    ) {
+      delivery.status === "unsupported",
+    );
+    // Without the history there is nothing to carry on from; the person has to say what to do.
+    const resume = cutOff && !historyLost && !this.loosened(agentId, modeBefore);
+    await this.host.appendTimelineItem(agentId, {
+      type: "notification",
+      level: "info",
+      message: `Continued on “${this.connectionName(provider)}”.${resume ? PICKING_UP : ""}`,
+    });
+    if (historyLost) {
       await this.host.appendTimelineItem(agentId, {
         type: "notification",
         level: "warning",
@@ -286,6 +390,7 @@ export class AccountSwitchCoordinator {
         )}” can't receive this chat's earlier messages, so it starts without them. The full history stays saved in this chat.`,
       });
     }
+    return resume;
   }
 
   /**
@@ -298,53 +403,197 @@ export class AccountSwitchCoordinator {
   async continueOnRouting(
     agentId: string,
     start: RoutingStart,
-    admission?: Pick<AgentReloadOptions, "directKeyAdmission" | "initializationAdmission">,
+    options?: PersonSwitchOptions & RoutingContinuationAdmission,
   ): Promise<void> {
+    const { resumeCutOffTurn, ...admission } = options ?? {};
     const existing = this.host.requireSessionAgent(agentId);
     if (this.isRouted(agentId))
       throw providerContinuationError(
         "SAME_PROVIDER",
         "This conversation already uses Amble Routing.",
       );
+    await this.moveThenCarryOn(agentId, resumeCutOffTurn, (cutOff) =>
+      this.applyRoutingContinuation(existing, start, { admission, cutOff }),
+    );
+  }
+
+  private async applyRoutingContinuation(
+    existing: ActiveManagedAgent,
+    start: RoutingStart,
+    { admission, cutOff }: { admission: RoutingContinuationAdmission; cutOff: boolean },
+  ): Promise<boolean> {
+    const agentId = existing.id;
+    const modeBefore = this.modeOf(agentId);
+    const owned =
+      admission?.routingEntryBlocked !== true && this.host.mayApplyOwnedRoutingEntry(existing);
+    const savedMode = owned ? start.modeId : undefined;
+    const currentId = this.routingCurrentModeId(existing);
+    const assertEntryMode = (released?: boolean) => {
+      if (!released && this.host.agents.get(agentId) !== existing)
+        throw new Error("AGENT_KEY_CONTINUATION_CANCELED");
+      this.assertRoutingEntryAuthority(existing, currentId);
+    };
     if (start.providerId === existing.provider) {
-      // Already on the starting connection: only the routing state changes.
       this.assertProviderContinuationIdle(existing);
+      const choice = savedMode
+        ? await this.safeModeChoice(existing, existing.provider, { savedMode, preferCurrent: true })
+        : undefined;
+      const modeId = choice?.kind === "set" ? choice.modeId : currentId;
+      const model = start.modelId || undefined;
+      const changesModel =
+        model && model !== (existing.runtimeInfo?.model ?? existing.config.model);
+      if (owned && (modeId !== currentId || changesModel)) {
+        await this.host.reloadAgentSession(
+          agentId,
+          {
+            ...(model ? { model } : {}),
+            ...(modeId ? { modeId } : {}),
+          },
+          {
+            ...admission,
+            directKeyAdmission: (released) => {
+              admission?.directKeyAdmission?.(released);
+              if (!released) this.assertProviderContinuationIdle(existing);
+              assertEntryMode(released);
+            },
+          },
+        );
+      }
     } else {
-      const { provider, safeMode } = await this.preflightProviderContinuation(
-        existing,
-        start.providerId,
-      );
-      this.retireAccountContinuation(agentId);
-      await this.host.reloadAgentSession(
-        agentId,
-        {
-          model: start.modelId || undefined,
-          modeId: safeMode.kind === "set" ? safeMode.modeId : undefined,
-          thinkingOptionId: undefined,
-          providerOptions: undefined,
-        },
-        { ...admission, directKeyProvider: provider, providerContinuation: true },
-      );
+      await this.forkOntoRoutingStart(existing, start, savedMode, assertEntryMode, admission);
     }
     this.enrollRoutedChat(agentId, start.enrollment);
     await this.host.autoRestart?.cancel(agentId);
     await this.host.runLifecycleMutation(agentId, () =>
       this.host.writeLabels(agentId, routingCreationLabels({ entryId: start.enrollment.entryId })),
     );
+    const resume = cutOff && !this.loosened(agentId, modeBefore);
     await this.host.appendTimelineItem(agentId, {
       type: "notification",
       level: "info",
       message: `Continued on Amble Routing, starting with “${this.connectionName(
         start.providerId,
-      )}”.`,
+      )}”.${resume ? PICKING_UP : ""}`,
     });
+    return resume;
+  }
+
+  /**
+   * Whether the chat's last turn failed and still waits for someone to carry it on. A waiting
+   * approval or a running turn means there is nothing for the host to start.
+   */
+  async wasCutOff(agentId: string): Promise<boolean> {
+    const agent = this.host.getAgent(agentId);
+    if (!agent?.lastError || agent.pendingPermissions.size > 0) return false;
+    if (this.host.hasInFlightRun(agentId)) return false;
+    return lastTurnWasCutOff(agent.lastError, await this.host.getTimelineRows(agentId));
+  }
+
+  private modeOf(agentId: string): string | undefined {
+    const agent = this.host.getAgent(agentId);
+    return agent?.currentModeId ?? agent?.config.modeId ?? undefined;
+  }
+
+  /** Whether the move left the chat asking for less than before, or in a mode nobody can rank. */
+  private loosened(agentId: string, before: string | undefined): boolean {
+    const after = this.modeOf(agentId);
+    if (after === before) return false;
+    if (!after) return true;
+    const rank = modeRestrictiveness({ id: after });
+    return rank === null || rank < (before ? (modeRestrictiveness({ id: before }) ?? 3) : 3);
+  }
+
+  /**
+   * Runs a person's move and, when the chat was cut off, asks the connection it is now on to
+   * finish the request. The chat is claimed first, so two quick picks cannot send it twice.
+   * `move` answers whether to carry on.
+   */
+  async moveThenCarryOn(
+    agentId: string,
+    runOptions: AgentRunOptions | undefined,
+    move: (cutOff: boolean) => Promise<boolean>,
+  ): Promise<void> {
+    let claimed = false;
+    if (runOptions && !this.pickingUp.has(agentId) && (await this.wasCutOff(agentId))) {
+      claimed = !this.pickingUp.has(agentId);
+      if (claimed) this.pickingUp.add(agentId);
+    }
+    let carryOn = false;
+    try {
+      carryOn = (await move(claimed)) && claimed;
+    } finally {
+      if (claimed && !carryOn) this.pickingUp.delete(agentId);
+    }
+    if (carryOn) this.continueCutOffTurn(agentId, runOptions);
+  }
+
+  /**
+   * Nothing replays the person's message: the new session already holds the history. Any waiting
+   * automatic continuation is dropped first, so the request is not picked up a second time later.
+   * A failure there is an ordinary turn with its own switching and limit handling.
+   */
+  private continueCutOffTurn(agentId: string, runOptions: AgentRunOptions | undefined): void {
+    this.retireAccountContinuation(agentId);
+    const send = async () => {
+      await this.host.autoRestart?.cancel(agentId);
+      const agent = this.host.getAgent(agentId);
+      if (!agent || agent.pendingPermissions.size > 0 || this.host.hasInFlightRun(agentId)) return;
+      await this.host.continueAgent(agentId, SWITCH_CONTINUE_PROMPT, runOptions);
+    };
+    this.host.trackBackgroundTask(
+      send()
+        .catch((error) => {
+          this.host.logger.warn(
+            { agentId, ...keySwitchErrorDiagnostic(error) },
+            "agent.switch_continue_failed",
+          );
+        })
+        .finally(() => this.pickingUp.delete(agentId)),
+    );
+  }
+
+  private async forkOntoRoutingStart(
+    existing: ActiveManagedAgent,
+    start: RoutingStart,
+    savedMode: string | undefined,
+    assertEntryMode: (released?: boolean) => void,
+    admission?: RoutingContinuationAdmission,
+  ): Promise<void> {
+    const { provider, safeMode } = await this.preflightProviderContinuation(
+      existing,
+      start.providerId,
+      { routingModeId: savedMode },
+    );
+    this.retireAccountContinuation(existing.id);
+    await this.host.reloadAgentSession(
+      existing.id,
+      {
+        model: start.modelId || undefined,
+        modeId: safeMode.kind === "set" ? safeMode.modeId : undefined,
+        thinkingOptionId: undefined,
+        providerOptions: undefined,
+      },
+      {
+        ...admission,
+        directKeyProvider: provider,
+        providerContinuation: true,
+        ...(savedMode
+          ? {
+              directKeyAdmission: (released) => {
+                admission?.directKeyAdmission?.(released);
+                assertEntryMode(released);
+              },
+            }
+          : {}),
+      },
+    );
   }
 
   /** Every refusal `continueOnProvider` can decide before the chat leaves its session. */
   async preflightProviderContinuation(
     existing: ActiveManagedAgent,
     selected: string,
-    options?: { waitForTurn?: boolean },
+    options?: { waitForTurn?: boolean; routingModeId?: string | undefined },
   ): Promise<{
     provider: string;
     safeMode: Awaited<ReturnType<AccountSwitchCoordinator["safeModeChoice"]>>;
@@ -360,8 +609,9 @@ export class AccountSwitchCoordinator {
         "PROVIDER_UNAVAILABLE",
         `“${this.connectionName(provider)}” is not available on this computer.`,
       );
-    // Mode ids belong to a service; never end up with fewer approvals than the chat had.
-    const safeMode = await this.safeModeChoice(existing, provider);
+    const safeMode = await this.safeModeChoice(existing, provider, {
+      savedMode: options?.routingModeId,
+    });
     if (safeMode.kind === "unmapped")
       throw providerContinuationError(
         "MODE_UNMAPPED",
@@ -540,8 +790,8 @@ export class AccountSwitchCoordinator {
     };
   }
 
-  connectionFailureDescription(name: string, failure: string): string {
-    const kind = classifyProviderFailure(failure)?.kind;
+  connectionFailureDescription(name: string, failure: string, limit?: ProviderLimitSignal): string {
+    const kind = limit?.kind ?? classifyProviderFailure(failure)?.kind;
     if (kind === "billing") return `“${name}” has no remaining credits.`;
     if (kind === "usage") return `“${name}” has reached its usage limit.`;
     if (kind === "rate") return `“${name}” has reached a rate limit.`;
@@ -552,23 +802,31 @@ export class AccountSwitchCoordinator {
     return this.host.providerDefinitions.get(provider)?.label?.trim() || provider;
   }
 
+  private failureResetAt(failure: string, limit?: ProviderLimitSignal): number | null {
+    return limit?.resetsAt ?? classifyProviderFailure(failure, Date.now(), limit)?.resetAt ?? null;
+  }
+
   async failoverAfterTurnFailure(
     agent: ActiveManagedAgent,
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
     autonomous = false,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
-    if (
-      this.host.agents.get(agent.id) !== agent ||
-      !this.host.shouldFailoverDirectKey(agent, failure)
-    )
+    if (this.host.agents.get(agent.id) !== agent) return null;
+    const held = this.heldByLimitPolicy(agent, failure, limit);
+    if (held) {
+      await this.holdOnLimit(agent, failure, continuation, options, held, limit);
       return null;
-    if (this.isRouted(agent.id)) return this.routingFailover(agent, failure, continuation, options);
+    }
+    if (!this.host.shouldFailoverDirectKey(agent, failure, limit)) return null;
+    if (this.isRouted(agent.id))
+      return this.routingFailover(agent, failure, continuation, options, limit);
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
     const previousName = this.connectionName(agent.provider);
-    const failureDetail = classifyProviderFailure(failure);
+    const failureDetail = classifyProviderFailure(failure, Date.now(), limit);
     const model = agent.runtimeInfo?.model ?? agent.config.model ?? undefined;
     const plan = planPoolRecovery({
       message: failure,
@@ -578,7 +836,7 @@ export class AccountSwitchCoordinator {
       retriedSame: continuation.retriedSame?.has(agent.provider) === true,
       refreshTried: continuation.refreshedPooled?.has(agent.provider) === true,
     });
-    const limitInfo = parseLimitInfo({ message: failure, now: Date.now() });
+    const limitInfo = await this.limitWithReset(agent, failure, limit);
     (continuation.failureLimits ??= new Map()).set(agent.provider, limitInfo);
     this.switchLoop.noteLimit(agent.id, agent.provider, limitInfo);
     if (plan.action === "defer-fallback") {
@@ -646,8 +904,8 @@ export class AccountSwitchCoordinator {
       rank,
     );
     const nextName = nextKey ? this.connectionName(nextKey) : null;
-    const reason = this.connectionFailureDescription(previousName, failure);
-    const resetAt = classifyProviderFailure(failure)?.resetAt ?? null;
+    const reason = this.connectionFailureDescription(previousName, failure, limit);
+    const resetAt = this.failureResetAt(failure, limit);
     const resetHint = resetAt
       ? ` The provider's reported reset is about ${new Date(resetAt).toISOString()}.`
       : "";
@@ -717,12 +975,14 @@ export class AccountSwitchCoordinator {
       this.switchLoop.record(agent.id, from, nextKey);
       continuation.switching = false;
       if (this.host.accountContinuations.get(agent.id) !== continuation) return null;
+      // A different key id forks the chat, so say what the replacement leaves behind.
+      const lost = nextKey === from ? "" : ` ${FORK_LOST_LINE}`;
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
         level: "info",
         message: autonomous
-          ? `Switched to “${nextName}”. Continuing the interrupted work.`
-          : `Switched to “${nextName}”. Continuing the interrupted request.`,
+          ? `Switched to “${nextName}”. Continuing the interrupted work.${lost}`
+          : `Switched to “${nextName}”. Continuing the interrupted request.${lost}`,
       });
       return this.host.requireSessionAgent(agent.id);
     } catch (error) {
@@ -795,6 +1055,26 @@ export class AccountSwitchCoordinator {
   }
 
   /**
+   * The failure's limit. A usage limit whose text carries no time takes the reset from the
+   * account's live usage windows or usage report (`features/providers/usage-resets`).
+   */
+  private async limitWithReset(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): Promise<LimitInfo> {
+    const info = parseLimitInfo({ message: failure, now: Date.now(), signal });
+    if (info.reason !== "usage" || info.resetsAt !== undefined || !this.host.usageResets)
+      return info;
+    const resolved = await this.host.usageResets.resolve({
+      connectionId: agent.provider,
+      agentId: agent.id,
+      failure: { message: failure },
+    });
+    return resolved ? { ...info, resetsAt: resolved.resetsAt } : info;
+  }
+
+  /**
    * Every connection this request tried, when each failed on a limit or sign-in. Null when one
    * failed for anything else, so waiting for a reset is not the answer.
    */
@@ -820,16 +1100,17 @@ export class AccountSwitchCoordinator {
     agent: ActiveManagedAgent,
     continuation: AccountContinuation,
     options: AgentRunOptions | undefined,
-    source: "routing" | "automatic",
+    source: AutoRestartRequest["source"],
     limitedAccounts: () => LimitedAccount[] | null,
   ): Promise<void> {
     const autoRestart = this.host.autoRestart;
     if (!autoRestart || agent.config.internal) return;
     if (options?.suppressRoutineCompletion || options?.deferSystemNotifications) return;
+    if (!waitsOnLimit(this.limitPolicy(agent))) return;
     const isCurrent = () =>
       this.host.accountContinuations.get(agent.id) === continuation &&
       this.host.agents.get(agent.id) === agent &&
-      this.accountSwitchingEnabled(agent.id, agent.labels);
+      (source === "same-account" || this.accountSwitchingEnabled(agent.id, agent.labels));
     const accounts = limitedAccounts();
     if (!accounts) return;
     await autoRestart.plan({
@@ -839,6 +1120,84 @@ export class AccountSwitchCoordinator {
       accounts,
       isCurrent,
     });
+  }
+
+  /** The chat's "When a limit is hit" policy; null when Auto Restart is off or none applies. */
+  private limitPolicy(agent: ActiveManagedAgent): LimitPolicy | null {
+    const autoRestart = this.host.autoRestart;
+    if (!autoRestart) return null;
+    const switching = this.accountSwitchingEnabled(agent.id, agent.labels);
+    if (!autoRestart.limitPolicy) return switching ? "switch-then-wait" : null;
+    return autoRestart.limitPolicy({
+      labels: agent.labels,
+      workspaceId: agent.workspaceId ?? null,
+      switching,
+    });
+  }
+
+  /**
+   * The policy, when it rather than switching answers this failure: a usage limit on a chat set
+   * to wait or ask, or on a chat with no switching list. Request throttling, billing and sign-in
+   * failures are left to the ordinary paths.
+   */
+  private heldByLimitPolicy(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): LimitPolicy | null {
+    if (
+      agent.config.internal ||
+      classifyProviderFailure(failure, Date.now(), signal)?.kind !== "usage"
+    )
+      return null;
+    const policy = this.limitPolicy(agent);
+    if (!policy || policy === "wait" || policy === "ask") return policy;
+    return this.host.shouldFailoverDirectKey(agent, failure, signal) ? null : policy;
+  }
+
+  /** Whether a failed turn is one this coordinator acts on: a switch, or a limit policy. */
+  handlesTurnFailure(
+    agent: ActiveManagedAgent,
+    failure: string,
+    signal?: ProviderLimitSignal,
+  ): boolean {
+    return (
+      this.host.shouldFailoverDirectKey(agent, failure, signal) ||
+      this.heldByLimitPolicy(agent, failure, signal) !== null
+    );
+  }
+
+  /** The chat stays on its account: wait for the reset, or say when it is and let them choose. */
+  private async holdOnLimit(
+    agent: ActiveManagedAgent,
+    failure: string,
+    continuation: AccountContinuation,
+    options: AgentRunOptions | undefined,
+    policy: LimitPolicy,
+    signal?: ProviderLimitSignal,
+  ): Promise<void> {
+    if (!waitsOnLimit(policy) && policy !== "ask") return;
+    const limit = await this.limitWithReset(agent, failure, signal);
+    const name = this.connectionName(agent.provider);
+    if (policy === "ask") {
+      const back =
+        limit.resetsAt !== undefined
+          ? ` Usage returns at ${formatResetTime(limit.resetsAt, { now: Date.now() })}.`
+          : " The provider did not say when usage returns.";
+      await this.host.appendTimelineItem(agent.id, {
+        type: "notification",
+        level: "info",
+        message: `“${name}” has reached its usage limit.${back} Send a message to continue, or switch the account.`,
+      });
+      return;
+    }
+    await this.planAutoRestart(agent, continuation, options, "same-account", () => [
+      {
+        name,
+        reason: "usage",
+        ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+      },
+    ]);
   }
 
   /**
@@ -852,9 +1211,9 @@ export class AccountSwitchCoordinator {
     event: Extract<AgentStreamEvent, { type: "turn_failed" }>,
   ): void {
     const failure = turnFailureText(event);
-    if (!this.host.shouldFailoverDirectKey(agent, failure)) return;
+    if (!this.handlesTurnFailure(agent, failure, event.limit)) return;
     this.host.trackBackgroundTask(
-      this.failoverAfterAutonomousTurnFailure(agent, failure).catch((error) => {
+      this.failoverAfterAutonomousTurnFailure(agent, failure, event.limit).catch((error) => {
         this.host.logger.warn(
           { agentId: agent.id, ...keySwitchErrorDiagnostic(error) },
           "agent.key_failover_autonomous_failed",
@@ -866,13 +1225,14 @@ export class AccountSwitchCoordinator {
   async failoverAfterAutonomousTurnFailure(
     agent: ActiveManagedAgent,
     failure: string,
+    signal?: ProviderLimitSignal,
   ): Promise<void> {
     if (this.host.accountContinuations.has(agent.id)) return;
-    if (
-      this.host.agents.get(agent.id) !== agent ||
-      !this.host.shouldFailoverDirectKey(agent, failure)
-    )
-      return;
+    if (this.host.agents.get(agent.id) !== agent) return;
+    // A wait policy plans a continuation even when the chat has no switching list; the
+    // foreground path already handles that, and an autonomous turn must reach it too.
+    const held = this.heldByLimitPolicy(agent, failure, signal);
+    if (!held && !this.host.shouldFailoverDirectKey(agent, failure, signal)) return;
     const continuation: AccountContinuation = {
       providers: new Set(this.host.providerDefinitions.keys()),
       attempted: new Set(),
@@ -886,7 +1246,14 @@ export class AccountSwitchCoordinator {
     this.host.accountContinuations.set(agent.id, continuation);
     let switched: ActiveManagedAgent | null = null;
     try {
-      switched = await this.failoverAfterTurnFailure(agent, failure, continuation, undefined, true);
+      switched = await this.failoverAfterTurnFailure(
+        agent,
+        failure,
+        continuation,
+        undefined,
+        true,
+        signal,
+      );
     } finally {
       if (this.host.accountContinuations.get(agent.id) === continuation)
         this.retireAccountContinuation(agent.id);
@@ -968,6 +1335,7 @@ export class AccountSwitchCoordinator {
         entryId: routing.entryId,
         services: [routing.service],
         strategy: routing.strategy,
+        ...(routing.modeCeiling !== undefined ? { modeCeiling: routing.modeCeiling } : {}),
       });
     else this.host.ambleRouting.chats.leave(agentId);
   }
@@ -1011,6 +1379,10 @@ export class AccountSwitchCoordinator {
   }
 
   /** Where a new `amble-routing` chat starts; null when routing is off or no entry can run. */
+  getRoutingModeCeiling(agentId: string): number | undefined {
+    return this.host.ambleRouting?.chats.get(agentId)?.modeCeiling;
+  }
+
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
     return this.host.ambleRouting?.resolveCreationStart(strategy) ?? null;
   }
@@ -1025,7 +1397,12 @@ export class AccountSwitchCoordinator {
       usedServices: new Set<string>(),
     };
     const current = this.describeRoutingConnection(agent.provider)?.service;
-    return current ? { ...chat, usedServices: new Set([...chat.usedServices, current]) } : chat;
+    const backupEntryIds = parseRoutingBackupIds(agent.labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+    return {
+      ...chat,
+      ...(backupEntryIds.length > 0 ? { backupEntryIds } : {}),
+      ...(current ? { usedServices: new Set([...chat.usedServices, current]) } : {}),
+    };
   }
 
   /** The routing entry's connection as the routing feature sees it. */
@@ -1042,21 +1419,28 @@ export class AccountSwitchCoordinator {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    signal?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
     const routing = this.host.ambleRouting;
     if (!routing) return null;
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
+    const limit = await this.limitWithReset(agent, failure, signal);
     const chat = this.routingChatState(agent);
     const attempted = (continuation.routingAttempted ??= new Set<string>());
     const limited = (continuation.routingLimited ??= new Set<string>());
-    const plan = routing.planFailover({ chat, attempted, limited, failure: { message: failure } });
+    const plan = routing.planFailover({
+      chat,
+      attempted,
+      limited,
+      failure: {
+        message: failure,
+        ...(signal ? { signal } : {}),
+        ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+      },
+    });
     if (plan.kind === "ignore") return null;
-    this.switchLoop.noteLimit(
-      agent.id,
-      agent.provider,
-      parseLimitInfo({ message: failure, now: Date.now() }),
-    );
+    this.switchLoop.noteLimit(agent.id, agent.provider, limit);
     if (plan.kind === "stop") {
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
@@ -1134,23 +1518,21 @@ export class AccountSwitchCoordinator {
     },
   ): Promise<ManagedAgent> {
     const providerId = target.entry.providerId;
-    // A fork changes the permission-mode vocabulary, so choose the equivalent mode first. If none
-    // is at least as restrictive the switch is refused before anything is closed.
-    const safeMode =
-      mode === "fork"
-        ? await this.routingSafeMode(agent, providerId, {
-            acceptModeless: target.entry.acceptProviderDefaultMode === true,
-          })
-        : null;
+    const currentId = this.routingCurrentModeId(agent);
+    const { savedMode, safeMode } = await this.resolveRoutingEntryMode(
+      agent,
+      target,
+      mode,
+      context.options,
+    );
+    const modeId = safeMode?.modeId ?? undefined;
     const replacement = await this.host.reloadAgentSession(
       agent.id,
       // The target's own model; never a model id from another service. A fork also drops the
       // thinking option, which is a service-specific id.
       {
         model: target.entry.modelId,
-        ...(mode === "fork"
-          ? { modeId: safeMode?.modeId ?? undefined, thinkingOptionId: undefined }
-          : {}),
+        ...(mode === "fork" ? { modeId, thinkingOptionId: undefined } : modeId ? { modeId } : {}),
       },
       {
         directKeyProvider: providerId,
@@ -1158,6 +1540,7 @@ export class AccountSwitchCoordinator {
         initializationAdmission: context.options?.initializationAdmission,
         directKeyAdmission: (released) => {
           context.assertCurrent(released);
+          if (savedMode) this.assertRoutingEntryAuthority(agent, currentId);
           const proposed = { ...agent.config, provider: providerId };
           context.options?.initializationAdmission?.assertCurrent({
             agentId: agent.id,
@@ -1171,26 +1554,68 @@ export class AccountSwitchCoordinator {
         },
       },
     );
-    if (replacement.session) {
-      // Host storage first; the labels are only a display mirror of it.
-      const previous = this.host.ambleRouting?.chats.get(agent.id);
-      this.host.ambleRouting?.chats.set(agent.id, {
-        entryId: target.entry.id,
-        services: [...context.usedServices, target.connection.service],
-        ...(previous?.strategy ? { strategy: previous.strategy } : {}),
-      });
-      await this.host.updateLabels(agent.id, () => routingLabels({ entryId: target.entry.id }));
-      // The owner opted in, but the chat must still be told its approvals are the provider's own.
-      if (safeMode?.modeless)
-        await this.host.appendTimelineItem(agent.id, {
-          type: "notification",
-          level: "info",
-          message: `LYRE_ROUTING_DEFAULT_MODE: ${this.connectionName(
-            providerId,
-          )} has no permission modes, so it runs in its own default approvals, as you allowed for this entry.`,
-        });
-    }
+    if (replacement.session)
+      await this.recordRoutingEntry(agent, target, context.usedServices, safeMode?.modeless);
     return replacement;
+  }
+
+  private async resolveRoutingEntryMode(
+    agent: ActiveManagedAgent,
+    target: RoutingTarget,
+    mode: SwitchMode,
+    options?: AgentRunOptions,
+  ) {
+    const providerId = target.entry.providerId;
+    const blocked = options?.routingEntryBlocked === true;
+    const routingState = this.host.ambleRouting?.chats.get(agent.id);
+    const previousEntry = routingState?.currentEntryId;
+    const savedMode =
+      previousEntry &&
+      previousEntry !== target.entry.id &&
+      !blocked &&
+      this.host.mayApplyOwnedRoutingEntry(agent)
+        ? target.entry.defaultModeId
+        : undefined;
+    // A fork needs an equivalent in the new service's vocabulary. A resume with
+    // an inapplicable saved mode keeps its mode when the target still offers it.
+    const safeMode =
+      mode === "fork" || savedMode || routingState?.modeCeiling !== undefined
+        ? await this.routingSafeMode(agent, providerId, {
+            acceptModeless:
+              routingState?.modeCeiling === undefined &&
+              target.entry.acceptProviderDefaultMode === true,
+            savedMode,
+            preferCurrent: mode === "resume",
+            modeCeiling: routingState?.modeCeiling,
+          })
+        : null;
+    return { savedMode, safeMode };
+  }
+
+  private async recordRoutingEntry(
+    agent: ActiveManagedAgent,
+    target: RoutingTarget,
+    usedServices: ReadonlySet<string>,
+    modeless: boolean | undefined,
+  ): Promise<void> {
+    // Host storage first; the labels are only a display mirror of it.
+    const previous = this.host.ambleRouting?.chats.get(agent.id);
+    this.host.ambleRouting?.chats.set(agent.id, {
+      entryId: target.entry.id,
+      services: [...usedServices, target.connection.service],
+      ...(previous?.strategy ? { strategy: previous.strategy } : {}),
+      ...(previous?.modeCeiling !== undefined ? { modeCeiling: previous.modeCeiling } : {}),
+    });
+    await this.host.updateLabels(agent.id, () => routingLabels({ entryId: target.entry.id }));
+    // The owner opted in, but the chat must still be told its approvals are the provider's own.
+    if (modeless)
+      await this.host.appendTimelineItem(agent.id, {
+        type: "notification",
+        level: "info",
+        message: `LYRE_ROUTING_DEFAULT_MODE: ${this.connectionName(
+          target.entry.providerId,
+        )} has no permission modes, so it runs in its own default approvals, as you allowed for this entry.`,
+      });
   }
 
   /**
@@ -1201,7 +1626,7 @@ export class AccountSwitchCoordinator {
   async routingSafeMode(
     agent: ActiveManagedAgent,
     targetProvider: string,
-    options: { acceptModeless?: boolean } = {},
+    options: RoutingModeOptions = {},
   ): Promise<{ modeId: string | null; modeless: boolean }> {
     const choice = await this.safeModeChoice(agent, targetProvider, options);
     if (choice.kind === "set") return { modeId: choice.modeId, modeless: false };
@@ -1211,37 +1636,133 @@ export class AccountSwitchCoordinator {
     );
   }
 
-  /** Shared by Amble Routing forks and `continueOnProvider`: never loosen the chat's approvals. */
-  async safeModeChoice(
+  private routingCurrentModeId(agent: ActiveManagedAgent): string | null {
+    return agent.currentModeId ?? agent.runtimeInfo?.modeId ?? agent.config.modeId ?? null;
+  }
+
+  private assertRoutingEntryAuthority(agent: ActiveManagedAgent, currentId: string | null): void {
+    if (
+      !this.host.mayApplyOwnedRoutingEntry(agent) ||
+      this.routingCurrentModeId(agent) !== currentId
+    )
+      throw new Error("AGENT_KEY_CONTINUATION_CANCELED");
+  }
+
+  private async routingTargetModes(
     agent: ActiveManagedAgent,
-    targetProvider: string,
-    options: { acceptModeless?: boolean } = {},
-  ): Promise<ReturnType<typeof chooseSafeMode> & { modeless?: true }> {
-    const currentId = agent.currentModeId ?? agent.config.modeId ?? null;
-    if (!currentId) return { kind: "keep" };
-    const own = await agent.session.getAvailableModes().catch(() => []);
-    const current = {
-      id: currentId,
-      colorTier: own.find((mode) => mode.id === currentId)?.colorTier,
-    };
-    let available: { id: string; colorTier?: string }[] = [];
-    let catalogRead = false;
+    provider: string,
+    modeCeiling?: number,
+  ) {
     try {
-      const catalog = await this.host.requireClient(targetProvider).fetchCatalog({
+      const catalog = await this.host.requireClient(provider).fetchCatalog({
         scope: "workspace",
         cwd: agent.cwd,
         force: false,
       });
-      available = catalog.modes;
-      catalogRead = true;
+      return modeCeiling === undefined
+        ? catalog.modes
+        : catalog.modes.filter((mode) => requestedTier(mode.id, [mode]) >= modeCeiling);
     } catch {
-      // Unknown modes are handled like no recognisable mode below.
+      return undefined;
     }
-    // The owner's per-entry opt-in covers only a provider that really offers no modes. A failed
-    // catalog read, or a provider whose modes are all looser than the chat's, stays refused.
-    if (options.acceptModeless && catalogRead && available.length === 0)
-      return { kind: "keep", modeless: true };
-    return chooseSafeMode(current, available);
+  }
+
+  /** A verified saved mode may replace the safe mapping for a non-planning chat. */
+  async safeModeChoice(
+    agent: ActiveManagedAgent,
+    targetProvider: string,
+    options: RoutingModeOptions = {},
+  ): Promise<RoutingModeChoice> {
+    const currentId = options.savedMode
+      ? this.routingCurrentModeId(agent)
+      : (agent.currentModeId ?? agent.config.modeId ?? null);
+    if (!currentId) return this.modeForModelessRoutingChat(agent, targetProvider, options);
+
+    const { current, rank } = await this.readRoutingSourceMode(agent, currentId, options);
+    const available = await this.routingTargetModes(agent, targetProvider, options.modeCeiling);
+    if (options.savedMode) {
+      const chosenByOwner = this.isCurrentEntrySavedMode(agent, currentId);
+      if (
+        rank !== 4 &&
+        (rank !== null || chosenByOwner) &&
+        available?.some((mode) => mode.id === options.savedMode)
+      )
+        return { kind: "set", modeId: options.savedMode };
+      const fallback = this.savedRoutingModeFallback(currentId, current, rank, available, options);
+      if (fallback.kind !== "unmapped" || rank === 4) return fallback;
+    }
+    // The owner's per-entry opt-in requires a successful read that found no modes.
+    if (options.acceptModeless && available?.length === 0) return { kind: "keep", modeless: true };
+    return chooseSafeMode(current, available ?? []);
+  }
+
+  private async modeForModelessRoutingChat(
+    agent: ActiveManagedAgent,
+    provider: string,
+    options: RoutingModeOptions,
+  ): Promise<RoutingModeChoice> {
+    const { savedMode, modeCeiling } = options;
+    if (savedMode) {
+      const available = await this.routingTargetModes(agent, provider, modeCeiling);
+      if (available?.some((mode) => mode.id === savedMode))
+        return { kind: "set", modeId: savedMode };
+    }
+    return modeCeiling !== undefined && modeCeiling > 1 ? { kind: "unmapped" } : { kind: "keep" };
+  }
+
+  private async readRoutingSourceMode(
+    agent: ActiveManagedAgent,
+    currentId: string,
+    options: RoutingModeOptions,
+  ) {
+    const own = await agent.session.getAvailableModes().catch(() => undefined);
+    const live = own?.find((mode) => mode.id === currentId);
+    const cached = options.savedMode
+      ? agent.availableModes?.find((mode) => mode.id === currentId)
+      : undefined;
+    const planning = live?.colorTier === "planning" || cached?.colorTier === "planning";
+    const current = {
+      id: options.savedMode && planning ? "plan" : currentId,
+      colorTier: live?.colorTier ?? cached?.colorTier,
+    };
+    const rank =
+      modeRestrictiveness(current) ?? ((live || cached) && currentId === "build" ? 3 : null);
+    return { current, rank };
+  }
+
+  private isCurrentEntrySavedMode(agent: ActiveManagedAgent, modeId: string): boolean {
+    const routing = this.host.ambleRouting;
+    const entryId = routing?.chats.get(agent.id)?.currentEntryId;
+    return (
+      routing
+        ?.list()
+        .entries.some(
+          (entry) =>
+            entry.id === entryId &&
+            entry.providerId === agent.provider &&
+            entry.defaultModeId === modeId,
+        ) ?? false
+    );
+  }
+
+  private savedRoutingModeFallback(
+    currentId: string,
+    current: ModeCandidate,
+    rank: number | null,
+    available: readonly AgentMode[] | undefined,
+    options: RoutingModeOptions,
+  ): RoutingModeChoice {
+    const candidates =
+      rank === 4
+        ? available?.filter((mode) => !mode.isUnattended && modeRestrictiveness(mode) === 4)
+        : available;
+    if (options.preferCurrent && candidates?.some((mode) => mode.id === currentId))
+      return { kind: "set", modeId: currentId };
+    const fallback = chooseSafeMode(current, candidates ?? []);
+    // A same-session resume previously kept its mode if it could not be remapped.
+    if (options.preferCurrent && options.modeCeiling === undefined && fallback.kind === "unmapped")
+      return { kind: "set", modeId: currentId };
+    return fallback;
   }
 
   accountSwitchingEnabled(agentId: string, labels: Readonly<Record<string, string>>): boolean {
@@ -1478,6 +1999,9 @@ export class AccountSwitchCoordinator {
       options: {
         ...options,
         ...defined,
+        routingEntryBlocked: steerOptions.some((steer) => steer?.routingEntryBlocked)
+          ? true
+          : options?.routingEntryBlocked,
         // Identity is the newest input's, even when it has none; never inherit an older id.
         clientMessageId: latestOptions?.clientMessageId,
         initializationAdmission: {
@@ -1666,6 +2190,7 @@ export class AccountSwitchCoordinator {
     try {
       while (true) {
         continuation.failure = undefined;
+        continuation.failureLimit = undefined;
         const outcome = yield* this.forwardAccountAttempt(agentId, stream);
         const agent = continuation.agent;
         const current = this.rebasedAccountInput(continuation, prompt, options);
@@ -1676,6 +2201,7 @@ export class AccountSwitchCoordinator {
                 continuation.failure,
                 continuation,
                 current.options,
+                continuation.failureLimit,
               )
             : null;
         if (!replacement) {
@@ -1809,9 +2335,15 @@ export class AccountSwitchCoordinator {
   rememberAccountStartFailure(
     params: { agent: ActiveManagedAgent; accountContinuation?: AccountContinuation },
     message: string,
+    signal?: ProviderLimitSignal | null,
   ): void {
-    if (params.accountContinuation && this.host.shouldFailoverDirectKey(params.agent, message))
+    if (
+      params.accountContinuation &&
+      this.handlesTurnFailure(params.agent, message, signal ?? undefined)
+    ) {
       params.accountContinuation.failure = message;
+      if (signal) params.accountContinuation.failureLimit = signal;
+    }
   }
 }
 

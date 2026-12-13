@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import android.annotation.SuppressLint
 import android.content.Context
 import android.media.AudioAttributes

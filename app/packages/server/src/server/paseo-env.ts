@@ -35,6 +35,11 @@ const DAEMON_SECRET_ENV_KEYS = [
   "PASEO_PASSWORD",
   "AMBLE_HOST_ACCOUNT_PASSWORD",
   "LYRE_HOST_ACCOUNT_PASSWORD",
+  // A cloud computer's control credential: it can read the computer's decrypted secrets from the
+  // control service, so agents and terminals must not inherit it. Git uses its own capability.
+  "AMBLE_CLOUD_RUNTIME_TOKEN",
+  "LYRE_CLOUD_RUNTIME_TOKEN",
+  "PASEO_CLOUD_RUNTIME_TOKEN",
 ] as const;
 
 const APPIMAGE_RUNTIME_ENV_KEYS = [

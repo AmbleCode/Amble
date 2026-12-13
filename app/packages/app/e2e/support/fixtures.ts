@@ -13,6 +13,9 @@ import {
 import { connectSeedClient, type SeedDaemonClient } from "./helpers/seed-client";
 import { createWithWorkspace, type WithWorkspace } from "./helpers/with-workspace";
 import type { GenuineHostEnrollment } from "./helpers/pair-device";
+import { seedSidebarRows } from "./helpers/sidebar-rows";
+import { readSidebarSync, restoreSidebarSync } from "./helpers/sidebar-sync-restore";
+import type { BuiltinSidebarNavId } from "@/sidebar-nav/model";
 
 const EXTRA_HOSTS_KEY = "@paseo:e2e-extra-hosts";
 
@@ -47,13 +50,15 @@ async function readBotsDocument(client: SeedDaemonClient) {
 }
 
 const daemonTest = metroTest.extend<
-  { projectOwnership: void; botsDocumentOwnership: void },
+  { projectOwnership: void; botsDocumentOwnership: void; sidebarSyncOwnership: void },
   {
     e2eDaemonConfig: Record<string, unknown> | undefined;
     e2eDaemonEnvironment: Record<string, string>;
     e2eForkProviders: string[];
     e2eInjectPaseoTools: boolean;
     e2eGenuineEnrollment: boolean;
+    e2eAgentMcpRoot: string | undefined;
+    e2eUsageClockFile: string | undefined;
     e2eWorker: E2EWorker;
     e2eWorkerClient: SeedDaemonClient;
   }
@@ -63,6 +68,8 @@ const daemonTest = metroTest.extend<
   e2eGenuineEnrollment: [false, { scope: "worker", option: true }],
   e2eDaemonConfig: [undefined, { scope: "worker", option: true }],
   e2eDaemonEnvironment: [{}, { scope: "worker", option: true }],
+  e2eAgentMcpRoot: [undefined, { scope: "worker", option: true }],
+  e2eUsageClockFile: [undefined, { scope: "worker", option: true }],
   e2eWorker: [
     async (
       {
@@ -71,6 +78,8 @@ const daemonTest = metroTest.extend<
         e2eForkProviders,
         e2eInjectPaseoTools,
         e2eGenuineEnrollment,
+        e2eAgentMcpRoot,
+        e2eUsageClockFile,
       },
       provide,
       workerInfo,
@@ -81,6 +90,8 @@ const daemonTest = metroTest.extend<
         forkProviders: e2eForkProviders,
         injectPaseoTools: e2eInjectPaseoTools,
         genuineEnrollment: e2eGenuineEnrollment,
+        agentMcpRoot: e2eAgentMcpRoot,
+        usageClockFile: e2eUsageClockFile,
       });
       try {
         await provide(worker);
@@ -126,6 +137,16 @@ const daemonTest = metroTest.extend<
     },
     { auto: true },
   ],
+  // Sidebar choices are shared through the computer too: one test's grouping or sort must not be
+  // how the next one opens.
+  sidebarSyncOwnership: [
+    async ({ e2eWorkerClient }, provide) => {
+      const before = await readSidebarSync(e2eWorkerClient);
+      await provide();
+      if (before) await restoreSidebarSync(e2eWorkerClient, before);
+    },
+    { auto: true },
+  ],
   // The worker's daemon outlives each test, and a fresh browser takes its Bots and chats from the
   // computer. Put the computer's Bots document back so one test's chats never open in the next.
   botsDocumentOwnership: [
@@ -151,11 +172,8 @@ const daemonTest = metroTest.extend<
 const test = daemonTest.extend<{
   /** Specs start past first-run setup; onboarding specs opt out to see a fresh install. */
   e2eOnboardingCompleted: boolean;
-  /**
-   * A browser is asked before it runs the built-in Claude Code mods plugin. Specs start with that
-   * one plugin already allowed on the test host; the approval specs opt out to see the prompt.
-   */
-  e2eBuiltinPluginAllowed: boolean;
+  /** Sidebar rows a fresh install hides that this spec turns on, as a user would. */
+  e2eSidebarRows: BuiltinSidebarNavId[];
   paseoE2ESetup: void;
   outdatedDaemon: OutdatedDaemon;
   desktopManagedOutdatedDaemon: OutdatedDaemon;
@@ -166,10 +184,10 @@ const test = daemonTest.extend<{
   hostEnrollment: GenuineHostEnrollment;
 }>({
   e2eOnboardingCompleted: [true, { option: true }],
-  e2eBuiltinPluginAllowed: [true, { option: true }],
+  e2eSidebarRows: [[], { option: true }],
   paseoE2ESetup: [
     async (
-      { page, e2eOnboardingCompleted, e2eBuiltinPluginAllowed, e2eGenuineEnrollment },
+      { page, e2eOnboardingCompleted, e2eSidebarRows, e2eGenuineEnrollment },
       provide,
       testInfo,
     ) => {
@@ -189,6 +207,7 @@ const test = daemonTest.extend<{
       });
 
       await hideDeveloperToasts(page);
+      await seedSidebarRows(page.context(), e2eSidebarRows);
       if (e2eGenuineEnrollment) {
         await page.route(/:(6768|6770)/, (route) => route.abort());
         await page.routeWebSocket(/:(6768|6770)/, (socket) => socket.close());
@@ -220,14 +239,7 @@ const test = daemonTest.extend<{
       // A genuine browser must save its own record through invitation acceptance.
       if (!e2eGenuineEnrollment)
         await page.addInitScript(
-          ({
-            daemon,
-            preferences,
-            seedNonce: nonce,
-            extraHostsKey,
-            onboardingCompleted,
-            builtinPluginAllowed,
-          }) => {
+          ({ daemon, preferences, seedNonce: nonce, extraHostsKey, onboardingCompleted }) => {
             // `addInitScript` runs on every navigation (including reloads). Some tests intentionally
             // override storage and reload; they can opt out of seeding for the *next* navigation by
             // setting this flag before the reload.
@@ -262,16 +274,6 @@ const test = daemonTest.extend<{
                 JSON.stringify({ completedAt: new Date(0).toISOString() }),
               );
             }
-            if (builtinPluginAllowed) {
-              // Adds to what is saved and never replaces a choice a spec has made.
-              const key = "@paseo:plugin-execution-approvals";
-              const approvals = JSON.parse(localStorage.getItem(key) ?? "{}");
-              approvals[daemon.serverId] = {
-                "claude-code-mods": "approved",
-                ...approvals[daemon.serverId],
-              };
-              localStorage.setItem(key, JSON.stringify(approvals));
-            }
           },
           {
             daemon: testDaemon,
@@ -279,7 +281,6 @@ const test = daemonTest.extend<{
             seedNonce,
             extraHostsKey: EXTRA_HOSTS_KEY,
             onboardingCompleted: e2eOnboardingCompleted,
-            builtinPluginAllowed: e2eBuiltinPluginAllowed,
           },
         );
 

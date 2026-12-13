@@ -102,7 +102,7 @@ async function fixture(uncertain = false, positiveGeneration = false, sourceMana
           deliverables: [],
         };
       },
-      assertEvidenceCurrent(_grant, _payload, _evidence, authority) {
+      async assertEvidenceCurrent(_grant, _payload, _evidence, authority) {
         assertCurrent();
         authority.assertCurrent();
       },

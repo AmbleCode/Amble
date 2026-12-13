@@ -275,7 +275,7 @@ async function openRemoteAgentFromPlugin(
 
 async function openCompactSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
-  await expect(page.getByTestId("sidebar-search")).toBeVisible();
+  await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
 }
 
 async function openPluginScreenFromButton(
@@ -311,6 +311,8 @@ async function capture(page: Page, testInfo: TestInfo, name: string): Promise<vo
   await page.screenshot({ path: screenshot });
   await testInfo.attach(name, { path: screenshot, contentType: "image/png" });
 }
+
+test.use({ e2eSidebarRows: ["history"] });
 
 test.describe("plugin workspace panels and Command Center", () => {
   test.describe.configure({ timeout: 240_000 });

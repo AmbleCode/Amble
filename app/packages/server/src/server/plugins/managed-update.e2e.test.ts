@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
+import { resolveDaemonVersion } from "../daemon-version.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 
@@ -25,7 +27,7 @@ test("a plugin update that cannot save its source keeps the previous plugin runn
     const id = "managed-update-test";
     await writeFile(
       path.join(repository, "paseo-plugin.json"),
-      JSON.stringify({ id, requirements: { paseo: ">=0.19.2" } }),
+      JSON.stringify({ id, requirements: { paseo: `>=${resolveDaemonVersion(import.meta.url)}` } }),
     );
     await writeFile(
       path.join(repository, "index.server.ts"),

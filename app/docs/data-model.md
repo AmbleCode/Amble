@@ -244,7 +244,7 @@ discover `~/.agents/skills`, while Antigravity discovers `~/.gemini/config/skill
 unchanged files from Amble-managed copies in `~/.codex/skills` and preserve user edits and
 untracked files.
 
-`paseo reload` reads and validates this file once inside the daemon. That snapshot drives resolution,
+`amble reload` reads and validates this file once inside the daemon. That snapshot drives resolution,
 classification, application, and reload bookkeeping. `DaemonConfigStore` owns applying runtime-safe
 fields and their removal/default semantics; session handlers and the CLI only relay the structured
 result. Normal config patches persist only the requested fields, so launch overrides and resolved
@@ -372,7 +372,7 @@ When `daemon.tools` is absent, the daemon reads the legacy `daemon.mcp.injectInt
 session is created, resumed, imported, or reloaded, so configuration changes affect the next
 session rather than an already-running one.
 
-`agents.metadataGeneration.providers` selects the models for daemon-side metadata tasks: commit messages, PR text, branch names, and generated titles. An empty list is Automatic; a non-empty list is Manual and only those models are tried. `agents.metadataGeneration.instructions` adds host-wide guidance to every metadata generation prompt alongside the built-in or per-project style. See [public-docs/metadata-generation.md](../public-docs/metadata-generation.md#how-a-model-is-chosen).
+`agents.metadataGeneration.providers` selects the models for daemon-side metadata tasks: commit messages, PR text, branch names, and generated titles. An empty list is Automatic; a non-empty list is Manual and only those models are tried. `agents.metadataGeneration.instructions` adds host-wide guidance to every metadata generation prompt alongside the built-in or per-project style. See public-docs/metadata-generation.md.
 
 ### Git process limits
 
@@ -412,7 +412,7 @@ Environment variables override `config.json`:
 | `PASEO_GIT_MAX_PROCESS_CONCURRENCY`  | `maxProcessConcurrency`  |
 | `PASEO_GIT_CONCURRENCY`              | Legacy concurrency alias |
 
-`PASEO_GIT_MAX_PROCESS_CONCURRENCY` wins when it and the legacy alias are both set. Run `paseo reload`
+`PASEO_GIT_MAX_PROCESS_CONCURRENCY` wins when it and the legacy alias are both set. Run `amble reload`
 after changing `config.json`. Environment changes require a daemon restart; the launch environment
 remains authoritative during reload.
 
@@ -422,7 +422,7 @@ Each use site owns its provider settings: `features.dictation.stt`,
 `features.voiceMode.stt`, and `features.voiceMode.tts`. `provider` selects a strict
 `local` or `openai` variant. Both STT variants carry `language`; normalization preserves
 it regardless of provider. `providers.local.modelsDir` remains shared storage.
-See [Voice configuration](../public-docs/voice.md) for fields, examples and env precedence.
+See Voice configuration for fields, examples and env precedence.
 
 On load, `persisted-config.ts` folds legacy `providers.openai` credentials and URLs
 into OpenAI sites that lack their own values, using endpoint settings before shared

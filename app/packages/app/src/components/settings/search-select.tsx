@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { SettingsRow } from "@/components/settings";
 import { Combobox, ComboboxItem, type ComboboxProps } from "@/components/ui/combobox";
 import { SelectFieldTrigger } from "@/components/ui/select-field";

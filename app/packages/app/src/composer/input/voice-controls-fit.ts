@@ -37,10 +37,10 @@ export function shouldCondenseVoiceControls(input: VoiceControlsFitInput): boole
 }
 
 /**
- * Voice mode sits beside dictation only while Send or Stop holds the trailing disc. When the disc
- * itself is voice mode (idle, nothing to send) a second copy beside dictation would show the same
- * button twice.
+ * Voice mode sits beside dictation only while Stop holds the trailing disc. While Send does, the
+ * row would paint two trailing actions and push the dictation and context controls sideways; the
+ * empty composer brings voice mode back on the disc itself.
  */
 export function showsInlineVoiceMode(trailingAction: string): boolean {
-  return trailingAction !== "voiceMode";
+  return trailingAction === "active";
 }

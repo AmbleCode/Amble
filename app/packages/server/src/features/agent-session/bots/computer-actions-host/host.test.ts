@@ -217,3 +217,20 @@ describe("the recorded Bot of a conversation", () => {
     expect(await lookup("unknown")).toBeNull();
   });
 });
+
+describe("canonical computer observation with an underscore in the server name", () => {
+  it("reads the tool after the last `__`, not after the first `_`", () => {
+    const item = {
+      type: "tool_call" as const,
+      callId: "call",
+      name: "mcp__claude_ai_files__read_file",
+      status: "completed" as const,
+      error: null,
+      detail: { type: "unknown" as const, input: null, output: null },
+    };
+    expect(canonicalComputerObservation("agent", item, 1)?.action).toBe("files_read");
+    expect(
+      canonicalComputerObservation("agent", { ...item, name: "mcp__read_file_proxy__ping" }, 1),
+    ).toBeNull();
+  });
+});

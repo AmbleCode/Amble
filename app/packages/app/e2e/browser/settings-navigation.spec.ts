@@ -86,19 +86,23 @@ import { startIsolatedHostDaemon } from "../support/helpers/isolated-host-daemon
 import { expectAppRoute } from "../support/helpers/route-assertions";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { openAccountMenu } from "../support/helpers/quick-access";
 
 async function openWorkspace(
   page: import("@playwright/test").Page,
   workspace: { workspaceId: string },
 ) {
   await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
-  await expect(page.getByTestId("menu-button")).toBeVisible();
+  // A wide window with its sidebar open has no header menu button, so wait for the tabs there.
+  const ready = page.getByTestId("menu-button").or(page.getByTestId("workspace-tabs-row"));
+  await expect(ready.filter({ visible: true }).first()).toBeVisible();
 }
 
 test("Settings never shows a blank frame before its content", async ({ page }) => {
   await gotoAppShell(page);
+  await openAccountMenu(page);
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  await expect(settingsButton).toBeVisible({ timeout: 30_000 });
+  await expect(settingsButton).toBeVisible();
 
   // Sample every painted frame from the click until the settings shell is on screen. A wide
   // Settings entry must not spend a frame on the `/settings` redirect screen, which renders
@@ -181,7 +185,7 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettingsSection(page, "appearance");
     await scrollSettingsSidebarToEnd(page);
     const offset = await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
-    await openSettingsHostSection(page, getServerId(), "providers");
+    await openSettingsHostSection(page, getServerId(), "ai");
     await expectSettingsSidebarScrollOffset(page, offset);
   });
 
@@ -193,7 +197,7 @@ test.describe("Settings sidebar scroll position", () => {
 
     await test.step("scrolls the sidebar and detail pane independently", async () => {
       const sidebarOffset = await scrollSettingsSidebarToEnd(page);
-      await openSettingsHostSection(page, getServerId(), "providers");
+      await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
       const detailOffset = await scrollSettingsDetailDown(page);
       await expectSettingsSidebarScrollOffset(page, sidebarOffset);
@@ -214,18 +218,12 @@ test.describe("Settings sidebar scroll position", () => {
 
     await test.step("keeps the sidebar position when switching between app and host sections", async () => {
       const hostScrollTop = await scrollSettingsSidebarToEnd(page);
-      await expect(page.getByTestId("settings-host-section-providers")).toBeInViewport();
+      await expect(page.getByTestId("settings-host-section-ai")).toBeInViewport();
 
-      for (const section of [
-        "providers",
-        "terminals",
-        "providers",
-        "terminals",
-        "providers",
-      ] as const) {
+      for (const section of ["ai", "terminals", "ai", "terminals", "ai"] as const) {
         await openSettingsHostSection(page, getServerId(), section);
         await expect(page.getByTestId("page-title")).toHaveText(
-          section === "providers" ? "Providers" : "Terminals",
+          section === "ai" ? "AI & Agents" : "Terminals",
         );
         await expectSettingsSidebarScrollOffset(page, hostScrollTop);
       }
@@ -250,17 +248,28 @@ test.describe("Settings sidebar navigation", () => {
     const workspace = await withWorkspace({ prefix: "sidebar-host-settings-" });
     await openWorkspace(page, workspace);
     await openSidebarHostPicker(page);
-    await sidebarHostRowButton(page).click();
+    await page.getByTestId("host-picker-manage").click();
 
     await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "daemon"));
   });
 
-  test("Enter opens the active sidebar host row", async ({ page, withWorkspace }) => {
+  test("Enter picks the active computer row, and Manage computers opens its settings", async ({
+    page,
+    withWorkspace,
+  }) => {
     await bindCommandCenterToEnter(page);
     const workspace = await withWorkspace({ prefix: "keyboard-host-settings-" });
     await openWorkspace(page, workspace);
     await openSidebarHostPicker(page);
+    // Enter on the focused row picks that computer and stays on this screen.
+    const workspaceUrl = page.url();
     await activateSidebarHostSettingsWithKeyboard(page);
+    await expect(sidebarHostRowButton(page)).toBeHidden();
+    await expect(page).toHaveURL(workspaceUrl);
+
+    await openSidebarHostPicker(page);
+    await page.getByTestId("host-picker-manage").focus();
+    await page.keyboard.press("Enter");
 
     await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "daemon"));
   });
@@ -846,16 +855,14 @@ test.describe("Settings — compact master-detail", () => {
 
 async function measureDockedNavigation(page: import("@playwright/test").Page, width: number) {
   await page.setViewportSize({ width, height: 951 });
-  const history = page.getByRole("button", { name: /^History/ }).filter({ visible: true });
-  const settings = page
-    .getByRole("button", { name: "Settings", exact: true })
-    .filter({ visible: true });
-  await expect(history).toBeVisible();
-  await expect(settings).toBeVisible();
+  const newChat = page.getByTestId("sidebar-global-new-workspace").filter({ visible: true });
+  const account = page.getByTestId("sidebar-account-menu").filter({ visible: true });
+  await expect(newChat).toBeVisible();
+  await expect(account).toBeVisible();
   return {
     width,
-    history: await history.evaluate((el) => el.getBoundingClientRect().height),
-    settings: await settings.evaluate((el) => el.getBoundingClientRect().height),
+    newChat: await newChat.evaluate((el) => el.getBoundingClientRect().height),
+    account: await account.evaluate((el) => el.getBoundingClientRect().height),
   };
 }
 
@@ -877,11 +884,11 @@ async function expectConsistentDockedNavigation(page: import("@playwright/test")
   for (const width of [600, 669, 719, 720]) {
     const narrow = await measureDockedNavigation(page, width);
     expect
-      .soft(narrow.history, `History keeps its wide-layout density at ${width}`)
-      .toBeCloseTo(wide.history, 0);
+      .soft(narrow.newChat, `New Chat keeps its wide-layout density at ${width}`)
+      .toBeCloseTo(wide.newChat, 0);
     expect
-      .soft(narrow.settings, `Settings keeps its wide-layout density at ${width}`)
-      .toBeCloseTo(wide.settings, 0);
+      .soft(narrow.account, `The account button keeps its wide-layout density at ${width}`)
+      .toBeCloseTo(wide.account, 0);
   }
 }
 

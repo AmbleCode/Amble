@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
+import { PROVIDER_SWITCH_HANDOFF_OPENING } from "@getpaseo/protocol/provider-switch-handoff";
 import type {
   AgentPromptInput,
   AgentProvider,
@@ -43,13 +45,13 @@ function wrapHandoffContextText(input: {
   cwd?: string | null;
 }): string {
   const header = [
-    `Chat history from this Paseo conversation before switching from ${input.fromProvider} to ${input.toProvider}.`,
+    `${PROVIDER_SWITCH_HANDOFF_OPENING}${input.fromProvider} to ${input.toProvider}.`,
   ];
   const agentTitle = trimMetadata(input.agentTitle);
   const cwd = trimMetadata(input.cwd);
   if (agentTitle) header.push(`Conversation: ${agentTitle}`);
   if (cwd) header.push(`Directory: ${cwd}`);
-  return `<chat-history-summary>\n${header.join("\n")}\n\n${input.body}\n</chat-history-summary>`;
+  return `${header.join("\n")}\n\n${input.body}\n</chat-history-summary>`;
 }
 
 function fitHandoffEntries(

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test as baseTest } from "../support/fixtures";
 import { expectAgentIdle } from "../support/helpers/agent-stream";
@@ -448,6 +449,34 @@ function submittedRowContentTop(frame: TurnFrame | undefined): number | undefine
   return viewportTop == null || scrollTop == null ? undefined : viewportTop + scrollTop;
 }
 
+// The box keeps the sent words until the host accepts them, then empties once and stays empty.
+function composerDraftViolations(
+  frames: TurnFrame[],
+  first: number,
+  prompt: string,
+): FrameViolation[] {
+  const transition = frames.slice(Math.max(first, 0));
+  const emptied = transition.findIndex((frame) => frame.composer.value === "");
+  const violations = transition.flatMap((frame, offset) => {
+    const expected = emptied >= 0 && offset >= emptied ? [""] : [prompt];
+    return violationsForChecks(Math.max(first, 0) + offset, [
+      {
+        passes: hasPaintedLayout(frame.composer) && expected.includes(frame.composer.value ?? "?"),
+        reason: "composer did not hold the sent prompt and then stay empty",
+      },
+    ]);
+  });
+  if (emptied < 0) violations.push({ frame: frames.length - 1, reason: "composer never emptied" });
+  return violations;
+}
+
+// The composer may give height back to the scroll viewport when it empties. Nothing else moves.
+function scrollAndComposerHeight(frame: TurnFrame | undefined): number | undefined {
+  const scroll = frame?.scroll.rect?.height;
+  const composer = frame?.composer.rect?.height;
+  return scroll === undefined || composer === undefined ? undefined : scroll + composer;
+}
+
 function expectRowContinuity(frames: TurnFrame[]): void {
   const first = frames.findIndex((frame) => hasPaintedLayout(frame.userRow));
   const baselineFrame = frames[first];
@@ -473,8 +502,11 @@ function expectRowContinuity(frames: TurnFrame[]): void {
       index > first &&
       [
         geometryChanged(frame.scroll.rect?.top, baselineFrame?.scroll.rect?.top),
-        geometryChanged(frame.scroll.rect?.height, baselineFrame?.scroll.rect?.height),
-        geometryChanged(frame.scroll.clientHeight, baselineFrame?.scroll.clientHeight),
+        geometryChanged(scrollAndComposerHeight(frame), scrollAndComposerHeight(baselineFrame)),
+        geometryChanged(
+          (frame.scroll.clientHeight ?? 0) + (frame.composer.rect?.height ?? 0),
+          (baselineFrame?.scroll.clientHeight ?? 0) + (baselineFrame?.composer.rect?.height ?? 0),
+        ),
       ].some(Boolean),
   );
   const attachmentMissing = frames.findIndex(
@@ -574,10 +606,6 @@ function collectElementViolations(
       reason: `expected one primary action, found ${frame.primaryActionCount}`,
     },
     {
-      passes: [hasPaintedLayout(frame.composer), frame.composer.value === ""].every(Boolean),
-      reason: "composer was not painted and empty",
-    },
-    {
       passes: [
         geometryChanged(frame.composer.rect?.top, baseline?.composer.rect?.top),
         geometryChanged(frame.composer.rect?.height, baseline?.composer.rect?.height),
@@ -634,7 +662,7 @@ function collectContentViolations(
   });
 }
 
-function expectAtomicIdleToRunningTransition(frames: TurnFrame[]): void {
+function expectAtomicIdleToRunningTransition(frames: TurnFrame[], prompt: string): void {
   const first = frames.findIndex((frame) => frame.userRow.visible);
   const running = frames.findIndex(
     (frame, index) =>
@@ -653,6 +681,7 @@ function expectAtomicIdleToRunningTransition(frames: TurnFrame[]): void {
       .map((child) => [child.key, child]),
   );
   if (first < 0) violations.push({ frame: 0, reason: "submitted row never became visible" });
+  violations.push(...composerDraftViolations(frames, first, prompt));
   if (running < 0) violations.push({ frame: Math.max(first, 0), reason: "turn never visibly ran" });
   for (const [offset, frame] of transition.entries()) {
     const index = first + offset;
@@ -694,11 +723,11 @@ function expectSubmittedMessageHeightStable(frames: TurnFrame[]): void {
   expect(changes, `submitted message geometry changed:\n${changes.join("\n")}`).toEqual([]);
 }
 
-function expectAtomicFirstPromptTransition(frames: TurnFrame[]): void {
+function expectAtomicFirstPromptTransition(frames: TurnFrame[], prompt: string): void {
   expectRowContinuity(frames);
   const first = frames.findIndex((frame) => hasPaintedLayout(frame.userRow));
   const transition = frames.slice(first);
-  const violations: FrameViolation[] = [];
+  const violations: FrameViolation[] = composerDraftViolations(frames, first, prompt);
   for (const [offset, frame] of transition.entries()) {
     const index = first + offset;
     violations.push(
@@ -710,10 +739,6 @@ function expectAtomicFirstPromptTransition(frames: TurnFrame[]): void {
         {
           passes: hasPaintedLayout(frame.spinner),
           reason: "working spinner was not painted with the first prompt",
-        },
-        {
-          passes: hasPaintedLayout(frame.composer) && frame.composer.value === "",
-          reason: "composer was not painted and empty with the first prompt",
         },
         {
           passes: !frame.agentTab.mounted || hasPaintedLayout(frame.tabProgress),
@@ -737,7 +762,7 @@ async function recordDelayedRunningTransition(
   page: Page,
   agent: MockAgentWorkspace,
   releaseOrder: RunningReleaseOrder,
-): Promise<{ frames: TurnFrame[]; checkpoints: ActivityCheckpoint[] }> {
+): Promise<{ frames: TurnFrame[]; checkpoints: ActivityCheckpoint[]; prompt: string }> {
   const gate = await installDaemonWebSocketGate(page);
   await openAgentRoute(page, { workspaceId: agent.workspaceId, agentId: agent.agentId });
   await expectAgentIdle(page);
@@ -763,7 +788,10 @@ async function recordDelayedRunningTransition(
   let responseReleased = false;
   try {
     await expect(page.getByTestId("user-message").filter({ hasText: prompt })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue("");
+    // The text stays in the box until the host accepts the send.
+    await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue(
+      prompt,
+    );
     await gate.waitForAgentStreamItem("user_message");
     await waitForActivityOracleArmed(page);
     const elapsedBeforeAuthoritative = await page.getByTestId("turn-working-elapsed").count();
@@ -796,13 +824,15 @@ async function recordDelayedRunningTransition(
       turnReleased = true;
     }
 
+    await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue("");
+    await expect(page.getByTestId("user-message").filter({ hasText: prompt })).toHaveCount(1);
     await waitForRecordedFrames(page, "turn-running", 3);
     const frames = await stopTurnFrameRecording(page);
     const checkpoints = await readActivityContinuityOracle(page);
     expectActivityContinuity(checkpoints);
     expect(elapsedBeforeAuthoritative).toBe(0);
     gate.setAgentStreamSuppressed(false);
-    return { frames, checkpoints };
+    return { frames, checkpoints, prompt };
   } finally {
     if (!turnReleased) gate.releaseHeldAgentStreamEvent("turn_started");
     if (!snapshotReleased) gate.releaseHeldAgentUpdates(agent.agentId, "running");
@@ -850,7 +880,7 @@ test("keeps the first prompt of a new agent in place through authoritative hydra
     gate.releaseHeldServerMessage("fetch_agent_timeline_response");
     await expect(submittedRow.getByTestId("rewind-menu-trigger")).toBeVisible();
     await recordPaintsFor(page, 80);
-    expectAtomicFirstPromptTransition(await stopTurnFrameRecording(page));
+    expectAtomicFirstPromptTransition(await stopTurnFrameRecording(page), prompt);
   } finally {
     await workspace.cleanup();
   }
@@ -860,12 +890,12 @@ test("keeps follow-up activity continuous when turn starts before response", asy
   page,
   streamingAgent,
 }) => {
-  const { frames } = await recordDelayedRunningTransition(
+  const { frames, prompt } = await recordDelayedRunningTransition(
     page,
     streamingAgent,
     "turn-before-response",
   );
-  expectAtomicIdleToRunningTransition(frames);
+  expectAtomicIdleToRunningTransition(frames, prompt);
 });
 
 test("keeps a submitted message height stable when its canonical echo arrives", async ({
@@ -899,22 +929,22 @@ test("keeps follow-up activity continuous when response arrives before running s
   page,
   streamingAgent,
 }) => {
-  const { frames } = await recordDelayedRunningTransition(
+  const { frames, prompt } = await recordDelayedRunningTransition(
     page,
     streamingAgent,
     "response-before-turn",
   );
-  expectAtomicIdleToRunningTransition(frames);
+  expectAtomicIdleToRunningTransition(frames, prompt);
 });
 
 test("keeps follow-up activity continuous when snapshot opens before turn event", async ({
   page,
   streamingAgent,
 }) => {
-  const { frames } = await recordDelayedRunningTransition(
+  const { frames, prompt } = await recordDelayedRunningTransition(
     page,
     streamingAgent,
     "snapshot-before-turn",
   );
-  expectAtomicIdleToRunningTransition(frames);
+  expectAtomicIdleToRunningTransition(frames, prompt);
 });

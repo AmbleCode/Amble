@@ -193,6 +193,16 @@ async function runAttachmentGc(): Promise<void> {
     };
   });
 
+  const referencedIds = collectGarbageCollectionReferencedIds();
+  try {
+    await garbageCollectAttachments({ referencedIds });
+  } catch (error) {
+    console.warn("[DraftStore] Attachment garbage collection failed", error);
+  }
+}
+
+/** Every attachment id that something still holds; anything else may be deleted from storage. */
+export function collectGarbageCollectionReferencedIds(): Set<string> {
   const referencedIds = new Set<string>();
   for (const id of useDraftStore.getState().collectActiveAttachmentIds()) {
     referencedIds.add(id);
@@ -215,6 +225,10 @@ async function runAttachmentGc(): Promise<void> {
   for (const session of Object.values(sessions)) {
     collectStreamUserImageIds(session.agentStreamTail, referencedIds);
     collectStreamUserImageIds(session.agentStreamHead, referencedIds);
+    // A queued message is sent later from its stored files, so they must outlive the cleared draft.
+    for (const queued of session.queuedMessages.values()) {
+      collectQueuedImageIds(queued, referencedIds);
+    }
   }
 
   // Browser-element screenshots live in the workspace attachment store, not in
@@ -229,10 +243,17 @@ async function runAttachmentGc(): Promise<void> {
     }
   }
 
-  try {
-    await garbageCollectAttachments({ referencedIds });
-  } catch (error) {
-    console.warn("[DraftStore] Attachment garbage collection failed", error);
+  return referencedIds;
+}
+
+function collectQueuedImageIds(
+  queued: SessionState["queuedMessages"] extends Map<string, infer Messages> ? Messages : never,
+  referencedIds: Set<string>,
+): void {
+  for (const message of queued) {
+    for (const attachment of message.attachments) {
+      if (attachment.kind === "image") referencedIds.add(attachment.metadata.id);
+    }
   }
 }
 

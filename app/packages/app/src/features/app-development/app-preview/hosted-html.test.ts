@@ -40,5 +40,22 @@ describe("hosted document runtime", () => {
     expect(() =>
       hostedHtmlPolicy([["content-security-policy", "frame-ancestors 'self'"]], "<head></head>"),
     ).toThrow("PREVIEW_CLIENT_UNAVAILABLE");
+    expect(() =>
+      hostedHtmlPolicy(
+        [["content-security-policy", "frame-ancestors 'self' https://app.amblecode.com"]],
+        "<head></head>",
+      ),
+    ).not.toThrow();
+    expect(() =>
+      hostedHtmlPolicy(
+        [
+          [
+            "content-security-policy",
+            "frame-ancestors 'self' https://app.amblecode.com.attacker.example",
+          ],
+        ],
+        "<head></head>",
+      ),
+    ).toThrow("PREVIEW_CLIENT_UNAVAILABLE");
   });
 });

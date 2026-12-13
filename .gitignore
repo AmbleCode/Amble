@@ -24,6 +24,8 @@ __pycache__/
 !app/packages/app/src/features/agent-session/artifacts/**
 !app/packages/server/src/features/agent-session/artifacts/
 !app/packages/server/src/features/agent-session/artifacts/**
+!app/packages/app/src/features/agent-session/bots/upstream/base/shared/artifacts/
+!app/packages/app/src/features/agent-session/bots/upstream/base/shared/artifacts/**
 
 # The root manifest only lists packaging tools; its lockfile is not committed
 /package-lock.json

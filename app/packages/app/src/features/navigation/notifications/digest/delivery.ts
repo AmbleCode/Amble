@@ -8,6 +8,7 @@ import type {
   AgentAttentionReason,
 } from "@getpaseo/protocol/agent-attention-notification";
 import { isWorkspaceNotificationMuted } from "@getpaseo/protocol/workspace-notifications";
+import type { NotificationSender } from "@/features/navigation/notification-avatars";
 
 import { useNotificationPreferences } from "../preferences";
 import {
@@ -172,15 +173,14 @@ export function pendingCompletionDigestCount(): number {
  */
 export function deliverAttentionNotification(input: {
   reason: AgentAttentionReason;
-  payload: AgentAttentionNotificationPayload;
+  payload: AgentAttentionNotificationPayload & { sender?: NotificationSender };
+  send?: (payload: Parameters<typeof sendOsNotification>[0]) => Promise<boolean>;
 }): void {
   if (useNotificationPreferences.getState().mode === "off") return;
   if (input.reason === "finished" && queueCompletion(input.payload)) return;
-  void sendOsNotification({
-    title: input.payload.title,
-    body: input.payload.body,
-    data: input.payload.data,
-  });
+  const { title, body, data, sender } = input.payload;
+  const send = input.send ?? sendOsNotification;
+  void send({ title, body, data, ...(sender ? { sender } : {}) });
 }
 
 function onPreferencesChanged(

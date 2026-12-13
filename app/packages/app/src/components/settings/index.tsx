@@ -31,7 +31,7 @@ import { useSettingsRowLayout } from "./row-density";
 import { SettingsRowTitle } from "./row-label";
 export { SettingsRowChildren } from "./row-children";
 export { SettingsGroup } from "./headings/settings-group";
-export { SettingsSection } from "./headings/settings-section";
+export { SettingsBlock, SettingsSection } from "./headings/settings-section";
 export { SettingsCollapsibleRow } from "./collapsible-row";
 export { SettingsDetailRow } from "./detail-row";
 export type { SettingsRowHintStatus } from "./row-header";

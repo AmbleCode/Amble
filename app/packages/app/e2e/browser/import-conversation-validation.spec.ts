@@ -50,6 +50,9 @@ const test = base.extend<{}, { importFixtures: ImportFixtures }>({
     version: 1,
     agents: {
       providers: {
+        // The chats are read from the fixture's history, but Claude must be installed to import
+        // them, and the runner has no Claude CLI.
+        claude: { command: [process.execPath] },
         codex: { enabled: false },
         copilot: { enabled: false },
         omp: { enabled: false },
@@ -93,7 +96,7 @@ async function seedNative(fixture: ImportFixtures, cwd: string, title: string) {
 async function openImport(page: Page) {
   await gotoAppShell(page);
   await openAddProjectFlow(page);
-  await page.getByTestId("add-project-flow-method-import-session").click();
+  await page.getByTestId("add-project-flow-import-session").click();
   await expect(page.getByTestId("import-session-sheet")).toBeVisible();
 }
 
@@ -147,6 +150,16 @@ async function attachImportSurface(page: Page, testInfo: TestInfo) {
   });
 }
 
+/** Chooses Claude in Agent sessions, when there is a choice, and adds all of its chats. */
+async function addAllClaudeChats(page: Page) {
+  const filter = page.getByTestId("import-session-filter-trigger");
+  if (await filter.isVisible()) {
+    await filter.click();
+    await page.getByText("Claude", { exact: false }).filter({ visible: true }).last().click();
+  }
+  await page.getByTestId("import-session-add-all").click();
+}
+
 test.describe("Import a conversation completed journeys", () => {
   test.describe.configure({ timeout: 120_000 });
 
@@ -179,15 +192,15 @@ test.describe("Import a conversation completed journeys", () => {
       await client.archiveAgent(original.id);
 
       await openImport(page);
-      await page.getByTestId("provider-history-app-claude").click();
-      await expect(page.getByTestId("provider-history-progress")).toContainText(
+      await addAllClaudeChats(page);
+      await expect(page.getByTestId("import-session-add-all-progress")).toContainText(
         "Available history added",
         { timeout: 30_000 },
       );
-      await expect(page.getByTestId("provider-history-progress")).toContainText(
+      await expect(page.getByTestId("import-session-add-all-progress")).toContainText(
         "2 conversations added to Amble",
       );
-      await page.getByTestId("provider-history-done").click();
+      await page.keyboard.press("Escape");
 
       const history = await client.fetchAgentHistory({ filter: { includeArchived: true } });
       expect(history.entries).toHaveLength(3);
@@ -210,12 +223,12 @@ test.describe("Import a conversation completed journeys", () => {
       }
 
       await openImport(page);
-      await page.getByTestId("provider-history-app-claude").click();
-      await expect(page.getByTestId("provider-history-progress")).toContainText(
+      await addAllClaudeChats(page);
+      await expect(page.getByTestId("import-session-add-all-progress")).toContainText(
         "Available history added",
         { timeout: 30_000 },
       );
-      await expect(page.getByTestId("provider-history-progress")).toContainText(
+      await expect(page.getByTestId("import-session-add-all-progress")).toContainText(
         "0 conversations added to Amble",
       );
       expect(
@@ -223,7 +236,7 @@ test.describe("Import a conversation completed journeys", () => {
           .map((row) => row.agent.id)
           .sort(),
       ).toEqual(history.entries.map((row) => row.agent.id).sort());
-      await page.getByTestId("provider-history-done").click();
+      await page.keyboard.press("Escape");
       await openImport(page);
       await page.getByTestId("import-session-archived-tab").click();
       await expect(page.getByTestId(`archived-chat-${original.id}`)).toBeVisible();
@@ -294,11 +307,8 @@ test.describe("Import a conversation completed journeys", () => {
       });
       expect(project.workspace).not.toBeNull();
       await openImport(page);
-      await page.getByTestId("provider-history-chatgpt").click();
-      await expect(page.getByTestId("provider-history-consumer-unavailable")).toContainText(
-        "ChatGPT",
-      );
-      await page.getByTestId("provider-history-file-fallback").click();
+      await page.getByTestId("import-session-conversation-tab").click();
+      await expect(page.getByTestId("import-session-web-chats-note")).toContainText("ChatGPT");
       await page.getByTestId("conversation-handoff-input").fill("{invalid");
       await page.getByTestId("conversation-handoff-review").click();
       await expect(page.getByTestId("conversation-handoff-parse-error")).toContainText(
@@ -390,6 +400,8 @@ test.describe("Import a conversation completed journeys", () => {
   }, testInfo) => {
     const secondary = await startIsolatedHostDaemon("import-validation-secondary", {
       environment: { NODE_ENV: "test", CLAUDE_CONFIG_DIR: importFixtures.claudeHome },
+      // It does the importing, so it needs the stand-in CLI too.
+      config: { agents: { providers: { claude: { command: [process.execPath] } } } },
     });
     const local = await connectDaemonClient<DaemonClient>({ clientIdPrefix: "import-local-check" });
     const remote = await connectDaemonClient<DaemonClient>({
@@ -413,7 +425,7 @@ test.describe("Import a conversation completed journeys", () => {
         endpoint: `localhost:${secondary.port}`,
       });
       await openAddProjectFlow(page);
-      await page.getByTestId("add-project-flow-method-import-session").click();
+      await page.getByTestId("add-project-flow-import-session").click();
       await page.getByTestId(`host-chooser-row-${secondary.serverId}`).click();
       await expect(page.getByTestId("import-session-scope")).toHaveText(
         "Sessions on Other import computer",

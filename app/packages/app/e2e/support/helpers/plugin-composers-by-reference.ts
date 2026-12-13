@@ -8,6 +8,7 @@ import { attachComposerTestImage, openImageLightbox } from "./composer";
 import {
   contextWindowDetails,
   pressContextWindowMeter,
+  saveContextOnlyIndicator,
   seedAgentWithContextWindow,
 } from "./context-window";
 import { gotoWorkspace } from "./launcher";
@@ -31,6 +32,7 @@ import {
   dragTabIntoExplorer,
   ensureExplorerSidebar,
 } from "./workspace-tabs";
+import { openSidebarSettings } from "./quick-access";
 
 const WIDE = { width: 1440, height: 900 };
 const COMPACT = { width: 390, height: 844 };
@@ -509,7 +511,7 @@ export default function contribute(client) {
         }),
       openSettings: () =>
         test.step("push Settings over the New workspace screen", async () => {
-          await page.getByTestId("sidebar-settings").filter({ visible: true }).click();
+          await openSidebarSettings(page);
           await expect(page.getByTestId("settings-sidebar")).toBeVisible();
         }),
       openThinkingPicker: () =>
@@ -746,6 +748,8 @@ export async function withPluginFocusingAnAgentWithContextUsage(
   const plugin = await installFocusingPlugin(page);
   try {
     await page.setViewportSize(COMPACT);
+    // The meter's name also reads out account usage unless the composer shows context only.
+    await saveContextOnlyIndicator(page);
     await gotoAppShell(page);
     await approveClientPluginsInUi(page, ["focus-agent"]);
     await run({
@@ -834,6 +838,7 @@ export default function contribute(client) {
     await client.installDirectoryPlugin(directory);
     await page.setViewportSize(viewport);
     await gotoAppShell(page);
+    await approveClientPluginsInUi(page, ["composer-settings"]);
     await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: agent.id });
     await run({
       openModelSheet: () =>

@@ -97,6 +97,26 @@ test("writes token-bound completed gesture and orientation", async () => {
   await bridge.stop();
 });
 
+test("passes hardware buttons and the watch crown through to the helper", async () => {
+  const f = fixture();
+  const bridge = await createXCTestInputBridge({
+    ipcDirectory: "/ipc",
+    token,
+    session: f.session,
+    filesystem: f.filesystem,
+    viewport: { width: 320, height: 640 },
+    verifyTarget: f.verify,
+  });
+  for (const [index, input] of [
+    { kind: "button", value: "home" },
+    { kind: "crown", delta: -0.25 },
+  ].entries()) {
+    await bridge.sendInput(env(index + 1, input));
+    expect(JSON.parse(f.files.get(path.join("/ipc", "request.json"))!).input).toEqual(input);
+  }
+  await bridge.stop();
+});
+
 test("denies forged token, target revocation and unsupported pointer before write", async () => {
   const f = fixture();
   const bridge = await createXCTestInputBridge({

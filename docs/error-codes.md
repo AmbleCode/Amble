@@ -1,7 +1,7 @@
 # Error and diagnostic codes
 
 Every failure a user or log can see carries one stable code. A support reader must be
-able to tell **what failed, for whom, and whether the fault is Amble (formerly Amble) or the user's own
+able to tell **what failed, for whom, and whether the fault is Amble or the user's own
 project** from the code alone. The catalog is `packages/protocol/src/errors.ts`
 (`DIAGNOSTIC_CODES`); the foundation daemon and app use the same shape. The index of what
 each code means is the [diagnostic code reference](diagnostic-codes.md).

@@ -244,6 +244,19 @@ test("shows the checklist but never provisions Ollama, even from an older host r
   expect(effects.client.installLocalModelTool).not.toHaveBeenCalled();
 });
 
+test("only unfinished checklist rows offer to show how", async () => {
+  effects.feature = true;
+  render(<LocalModelHelp serverId="s1" />);
+  click("Local models");
+  await waitFor(() => expect(screen.getByText("On this computer")).toBeTruthy());
+  const offers = (id: string) =>
+    screen.getByTestId(`local-model-req-${id}`).querySelector("button") !== null;
+  expect(offers("runner-installed")).toBe(false);
+  expect(offers("runner-running")).toBe(false);
+  expect(offers("model-available")).toBe(true);
+  expect(offers("agent-configured")).toBe(true);
+});
+
 test("stays static for a host without the capability", async () => {
   effects.feature = false;
   render(<LocalModelHelp serverId="s1" />);

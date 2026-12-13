@@ -8,6 +8,7 @@ import type {
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import { readLastKnownWorkspaceScriptConfig } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
+import { nonAppServiceNames } from "../utils/preview-app-rule.js";
 import type { ScriptHealthEntry, ScriptHealthState } from "./script-health-monitor.js";
 import {
   buildServiceTunnelExposureId,
@@ -76,6 +77,8 @@ function sortPayloads(payloads: WorkspaceScriptPayload[]): WorkspaceScriptPayloa
 type RuntimeEntry = ReturnType<WorkspaceScriptRuntimeStore["listForWorkspace"]>[number];
 
 interface BuildPayloadContext {
+  /** Services of this workspace that are not previewable apps. */
+  nonApps?: ReadonlySet<string>;
   workspaceId: string;
   tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
   resolveHealth?: (scriptName: string) => ScriptHealthState | null;
@@ -214,6 +217,7 @@ function buildConfiguredScriptPayload(
     ...runtimeEntryExtras(runtimeEntry),
     // Omitted for shared projects so the existing payload shape is unchanged.
     ...(ctx.previewBackendMode === "per-client" ? { backendMode: "per-client" as const } : {}),
+    ...(ctx.nonApps?.has(scriptName) ? { previewApp: false as const } : {}),
   };
 }
 
@@ -268,6 +272,11 @@ export function buildWorkspaceScriptPayloads(
     tunnelManager: options.tunnelManager,
     resolveHealth: options.resolveHealth,
     previewBackendMode: options.paseoConfig?.preview?.backendMode ?? "shared",
+    nonApps: nonAppServiceNames(
+      [...scriptConfigs.entries()].flatMap(([scriptName, config]) =>
+        isServiceScript(config) ? [{ scriptName, app: config.app }] : [],
+      ),
+    ),
     ...(projectSlug ? { projectSlug } : {}),
     branchName: options.gitMetadata?.currentBranch ?? null,
     daemonPort: options.daemonPort ?? null,

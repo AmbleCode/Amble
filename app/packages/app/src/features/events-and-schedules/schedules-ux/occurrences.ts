@@ -232,7 +232,7 @@ export function computeScheduleOccurrences(
   if (bounded.from >= bounded.to) return EMPTY;
 
   const { cadence } = schedule;
-  if (cadence.type === "at") {
+  if (cadence.type === "at" || cadence.type === "atReset") {
     // A one-shot keeps a pending time only until it has fired.
     const at = Date.parse(schedule.nextRunAt ?? "");
     if (!Number.isFinite(at) || at < bounded.from || at >= bounded.to) return EMPTY;

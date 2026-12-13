@@ -147,6 +147,15 @@ describe("dependency alerts GitHub integration", () => {
     ["HTTP 403 secret-token", "ACCESS_UNAVAILABLE"],
     ["HTTP 404 /private/path", "ACCESS_UNAVAILABLE"],
     ["other secret-token", "UNAVAILABLE"],
+    [
+      'gh: Dependabot alerts are disabled for this repository. (HTTP 403)\ngh: This API operation needs the "admin:repo_hook" scope.',
+      "DISABLED",
+    ],
+    ["gh: Dependabot alerts are not available for archived repositories. (HTTP 403)", "ARCHIVED"],
+    ["gh: API rate limit exceeded (HTTP 403)", "RATE_LIMITED"],
+    ["error connecting to api.github.com", "NETWORK"],
+    ["gh: Bad credentials (HTTP 401)", "SIGN_IN_REQUIRED"],
+    ["To get started with GitHub CLI, please run:  gh auth login", "SIGN_IN_REQUIRED"],
   ])("redacts CLI failure %s", async (stderr, code) => {
     const reader = createGitHubDependencyAlertsReader({
       readOrigin: async () => origin,
@@ -158,5 +167,44 @@ describe("dependency alerts GitHub integration", () => {
     await expect(
       reader.read("/approved", new AbortController().signal, () => true),
     ).rejects.toThrow(`DEPENDENCY_ALERTS_${code}`);
+  });
+  it.each([
+    ["gist, read:org, workflow", "SCOPE_MISSING"],
+    ["gist, read:org, repo, workflow", "ACCESS_UNAVAILABLE"],
+    ["security_events", "ACCESS_UNAVAILABLE"],
+  ])("decides a refused read by the token scopes %s", async (scopes, code) => {
+    const reader = createGitHubDependencyAlertsReader({
+      readOrigin: async () => origin,
+      resolveCli: async () => "gh",
+      run: async (_binary, args) => {
+        if (args.includes("rate_limit")) return `HTTP/2.0 200 OK\r\nX-Oauth-Scopes: ${scopes}\r\n`;
+        throw Object.assign(new Error("sensitive"), { stderr: "gh: Not Found (HTTP 404)" });
+      },
+    });
+    await expect(
+      reader.read("/approved", new AbortController().signal, () => true),
+    ).rejects.toThrow(`DEPENDENCY_ALERTS_${code}`);
+  });
+  it.each([
+    [{ code: "ENOENT", stderr: "" }, "CLI_MISSING"],
+    [{ killed: true, stderr: "" }, "NETWORK"],
+    [{ code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER", killed: true }, "INVALID_RESPONSE"],
+  ])("classifies a CLI process failure %#", async (details, code) => {
+    const reader = createGitHubDependencyAlertsReader({
+      readOrigin: async () => origin,
+      resolveCli: async () => "gh",
+      run: async () => {
+        throw Object.assign(new Error("sensitive"), details);
+      },
+    });
+    await expect(
+      reader.read("/approved", new AbortController().signal, () => true),
+    ).rejects.toThrow(`DEPENDENCY_ALERTS_${code}`);
+  });
+  it("reports a project without an origin remote as unsupported", async () => {
+    const reader = createGitHubDependencyAlertsReader({ readOrigin: async () => "" });
+    await expect(
+      reader.read("/approved", new AbortController().signal, () => true),
+    ).rejects.toThrow("DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY");
   });
 });

@@ -1,6 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import { AmbleRoutingSettingsAction, RoutingPickerView } from "@/features/routing/amble-routing";
+import { connectionUsageLabel } from "@/usage/connection-usage";
+import { modelCatalogueLabel } from "@/provider-selection/model-catalogue-label";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
@@ -117,7 +119,11 @@ import {
   resolveModelBrowserKeyCommand,
   type ModelBrowserNavItem,
 } from "@/components/model-browser-view";
-import { useRevealActiveFlatListRow, useRevealActiveItem } from "@/components/ui/scroll-reveal";
+import {
+  useInitialFlatListScroll,
+  useRevealActiveFlatListRow,
+  useRevealActiveItem,
+} from "@/components/ui/scroll-reveal";
 import type { EditingTextInputHandle } from "@/components/ui/text-input";
 import type { SheetKeyboard } from "@/components/adaptive-modal-sheet";
 import {
@@ -141,6 +147,8 @@ const DESKTOP_PROVIDER_VIEW_MIN_HEIGHT = 220;
 const DESKTOP_PROVIDER_VIEW_MAX_HEIGHT = 400;
 const DESKTOP_PROVIDER_VIEW_BASE_HEIGHT = 80;
 const DESKTOP_MODEL_ROW_HEIGHT = 40;
+/** Rows a picker page shows at least, used to open it with the selected model in view. */
+const PAGE_VISIBLE_ROW_COUNT = 6;
 
 /** Fixed picker row heights so virtualized lists can mount directly at the selected row via `getItemLayout`. */
 export const MODEL_PICKER_ROW_HEIGHT = usesDesktopPopoverSpacing ? 36 : 44;
@@ -1134,7 +1142,12 @@ export function ModelRow({
     [row.iconProvider, row.iconServerId, row.iconSourceServerId, row.provider, serverId],
   );
 
-  const description = showProviderLabel ? buildProviderQualifiedDescription(row) : row.description;
+  const baseDescription = showProviderLabel
+    ? buildProviderQualifiedDescription(row)
+    : row.description;
+  const usage = connectionUsageLabel(row.usage, Date.now(), t);
+  const catalogue = modelCatalogueLabel(row, Date.now(), t);
+  const description = [baseDescription, catalogue, usage].filter(Boolean).join(" · ") || undefined;
   const primary = profiledRows[profiledRows.length - 1];
 
   const handleCreateProfile = useCallback(() => {
@@ -1686,13 +1699,27 @@ function resolveModelListRevealTarget({
   return activeModelIndex >= 0 ? activeModelIndex : null;
 }
 
+function modelRowOffset(index: number): number {
+  return index * MODEL_PICKER_ROW_HEIGHT;
+}
+
+function getModelRowLayout(
+  _data: ArrayLike<ProviderSelectionModelRow> | null | undefined,
+  index: number,
+) {
+  return { length: MODEL_PICKER_ROW_HEIGHT, offset: modelRowOffset(index), index };
+}
+
 function IndependentModelList({
   rows,
+  selectedIndex,
   renderItem,
   header,
   emptyContent,
 }: {
   rows: ProviderSelectionModelRow[];
+  /** Null when rows are not at fixed offsets, so the list opens at the top. */
+  selectedIndex: number | null;
   renderItem: ({ item }: { item: ProviderSelectionModelRow }) => React.ReactElement;
   header?: React.ReactElement;
   emptyContent?: React.ReactElement;
@@ -1702,8 +1729,16 @@ function IndependentModelList({
   const activeModelIndex = rows.findIndex(
     (row) => modelBrowserModelKey(row.favoriteKey) === activeKey,
   );
+  const { initialScrollIndex, contentOffset, initialVisibleRange } = useInitialFlatListScroll({
+    listRef,
+    selectedIndex,
+    itemCount: rows.length,
+    visibleCount: PAGE_VISIBLE_ROW_COUNT,
+    offsetForIndex: modelRowOffset,
+  });
   const reveal = useRevealActiveFlatListRow({
     listRef,
+    initialVisibleRange,
     itemCount: rows.length,
     activeIndex: resolveModelListRevealTarget({
       shouldRevealActive: shouldReveal,
@@ -1723,6 +1758,9 @@ function IndependentModelList({
         viewabilityConfig={reveal.viewabilityConfig}
         data={rows}
         renderItem={renderItem}
+        getItemLayout={selectedIndex === null ? undefined : getModelRowLayout}
+        initialScrollIndex={initialScrollIndex}
+        contentOffset={contentOffset}
         ListHeaderComponent={header}
         ListEmptyComponent={emptyContent}
         keyExtractor={getModelRowKey}
@@ -1847,6 +1885,13 @@ function ModelRowList({
     return (
       <IndependentModelList
         rows={rows}
+        selectedIndex={
+          header || isCompact
+            ? null
+            : rows.findIndex(
+                (row) => row.provider === selectedProvider && row.modelId === selectedModel,
+              )
+        }
         renderItem={renderItem}
         header={header}
         emptyContent={emptyContent}

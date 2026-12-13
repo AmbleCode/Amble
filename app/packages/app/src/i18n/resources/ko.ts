@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ko: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   pluginCombobox: {
     searching: "검색 중…",
@@ -236,6 +239,7 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      sendLater: "이 메시지를 특정 시간이나 사용량 회복 시점에 보내기",
     },
     github: {
       searching: "검색 중...",
@@ -343,6 +347,21 @@ export const ko: TranslationResources = {
       clearSearch: "검색 지우기",
     },
   },
+  waiting: {
+    title: "대기 중",
+    subtitle: "시간이나 사용량 회복을 기다리는 채팅",
+  },
+  sendLater: {
+    title: "나중에 보내기",
+    cancel: "취소",
+    submit: "예약",
+    scheduling: "예약 중...",
+    whenLabel: "언제",
+    whenHint: "지연(2h, 45m), 시각(9:30 pm), 날짜(2026-12-10) 또는 reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 또는 reset",
+    whenInvalid: "2h, 9:30 pm, 2026-12-10 또는 reset을 사용하세요.",
+    open: "나중에 보내기",
+  },
   agentList: {
     fallbackTitle: "새 세션",
     dateSections: {
@@ -430,6 +449,11 @@ export const ko: TranslationResources = {
       insertAndSend: "전사 삽입 후 보내기",
       failed: "받아쓰기 실패: {{error}}",
       failedRetry: "받아쓰기에 실패했습니다. 다시 시도하려면 누르세요.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "응답을 보내지 못했습니다. 다시 시도해 주세요.",
@@ -599,6 +623,7 @@ export const ko: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.ko,
       filter: {
         placeholder: "파일 검색",
         clear: "검색 지우기",
@@ -2310,7 +2335,7 @@ export const ko: TranslationResources = {
     empty: "표시할 변경 사항이 없습니다",
   },
   serviceUrl: {
-    title: "서비스 URL 열기",
+    title: "링크 열기",
     message: "{{url}}을(를) 열까요?",
     inPaseo: "Amble에서",
     externalBrowser: "외부 브라우저",
@@ -2865,9 +2890,16 @@ export const ko: TranslationResources = {
       title: "일반",
       sending: "전송",
       setup: {
-        label: "설정",
-        description: "시작 가이드를 다시 엽니다",
-        action: "보기",
+        label: "초기 설정",
+        description: "모양, 제공자, 프로젝트, 휴대폰 페어링을 다시 진행합니다",
+        action: "설정 다시 보기",
+      },
+      botsLayout: {
+        label: "Bot 레이아웃",
+        description:
+          "새 버전은 보드, 타일, 스페이스, 도구를 갖춘 새 디자인의 Bot입니다. 이전 버전은 기존 레이아웃입니다. 이 기기에 바로 적용됩니다.",
+        new: "새 버전",
+        legacy: "이전 버전",
       },
       pluginExecutionBypass: {
         label: "확인 없이 플러그인 실행",
@@ -3123,6 +3155,10 @@ export const ko: TranslationResources = {
         contentWidthWide: "넓게",
         contentWidthFull: "전체",
         contentWidthCustom: "사용자 지정 너비 · {{width}} px",
+        pillsPosition: "필 위치",
+        pillsPositionHint: "작업, 하위 에이전트, 변경 사항의 위치: 메시지 입력란 위 또는 채팅 상단",
+        pillsPositionBottom: "입력란 위",
+        pillsPositionTop: "채팅 상단",
       },
       syntax: {
         title: "구문",
@@ -3287,6 +3323,9 @@ export const ko: TranslationResources = {
         },
         preview: {
           workspaceName: "내-워크스페이스",
+          hidden: "숨김: 사이드바에 배지가 없어요.",
+          rowOff: "사이드바 행의 컴퓨터 라벨이 꺼져 있어요.",
+          singleHost: "사이드바에 두 번째 컴퓨터가 있으면 표시돼요.",
         },
       },
       notFound: "호스트를 찾을 수 없습니다",

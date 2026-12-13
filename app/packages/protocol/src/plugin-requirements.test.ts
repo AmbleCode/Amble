@@ -213,6 +213,18 @@ describe("requirements.app", () => {
     expect(() => check("0.10.0")).toThrow("requires runtime >=0.18.2. Your daemon is 0.10.0.");
   });
 
+  it("reports the Amble productVersion instead of the internal foundation version in runtime errors", () => {
+    expect(() =>
+      assertPluginCompatibility({
+        id: "video-editor",
+        requirements: { paseo: ">=0.11.2 <0.12.0" },
+        version: "0.19.0-beta.1",
+        productVersion: "0.2.5",
+        runtime: "daemon",
+      }),
+    ).toThrow("Your daemon is 0.2.5.");
+  });
+
   it("rejects a malformed range", () => {
     expect(() => validatePluginRequirements({ paseo: ">=0.8.0", app: "latest" })).toThrow(
       "Invalid requirements.app",

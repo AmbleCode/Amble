@@ -4,12 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
+import { createProviderSnapshotManagerStub } from "../../test-utils/session-stubs.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./paseo-tools.js";
 
 function fixture(
   workspaceId: string | undefined = "source",
   bridgeEnabled = true,
   disabled: boolean | "all" = false,
+  callerLabels: Record<string, string> = {},
 ) {
   let paseoToolPolicy: { enabled?: boolean; disabledTools?: string[] } | undefined;
   if (disabled === "all") paseoToolPolicy = { enabled: false };
@@ -29,11 +31,12 @@ function fixture(
         workspaceId,
         provider: "codex",
         currentModeId: "full-access",
+        labels: callerLabels,
       }),
       getPluginTools: () => [],
     },
-    agentStorage: {},
-    providerSnapshotManager: {},
+    agentStorage: { get: async () => null, listAll: async () => [] },
+    providerSnapshotManager: createProviderSnapshotManagerStub().manager,
     callerAgentId: "caller",
     crossHostAgentBridge: bridgeEnabled ? { requestAgent } : undefined,
     paseoToolPolicy,
@@ -129,7 +132,15 @@ describe("cross-host workspace MCP tool", () => {
       permissionRequestId: "permission-1",
       response: { behavior: "allow", selectedActionId: "once" },
     };
-    const enabled = fixture();
+    const unrelated = fixture();
+    await expect(unrelated.catalog.executeTool("cross_host_agent", input)).rejects.toThrow(
+      /descendant agent/,
+    );
+    expect(unrelated.requestAgent).not.toHaveBeenCalled();
+    // The link Amble records on a caller for a helper it started on another computer.
+    const enabled = fixture("source", true, false, {
+      "lyre.cross-host.child.request-1": JSON.stringify({ serverId: "mac", agentId: "worker" }),
+    });
     expect(enabled.catalog.tools.has("cross_host_agent")).toBe(true);
     await enabled.catalog.executeTool("cross_host_agent", input);
     expect(enabled.requestAgent).toHaveBeenCalledWith(expect.objectContaining(input), {

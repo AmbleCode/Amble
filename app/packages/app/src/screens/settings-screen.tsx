@@ -45,6 +45,7 @@ import {
   Container,
   PanelLeft,
   MessageSquare,
+  MessagesSquare,
   ChevronRight,
   Cpu,
   UserRound,
@@ -73,6 +74,8 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
+import { BotsLayoutSettingRow } from "@/features/agent-session/bots/next/preview-setting";
+import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
@@ -128,7 +131,6 @@ import { AccountSettingsPage } from "@/screens/settings/account-page";
 import { BillingSettingsPage } from "@/screens/settings/billing-page";
 import { HostAiAgentsPage } from "@/screens/settings/ai-agents-page";
 import { aiAgentsTabForHostSection } from "@/screens/settings/ai-agents-tabs";
-import { SafetyReportingSection } from "@/features/safety/safety-reporting";
 import {
   hostDestinationSlug,
   renderAiAgentsSection,
@@ -278,6 +280,12 @@ const SIDEBAR_SECTION_ITEMS: SidebarSectionItem[] = [
     Content: SidebarNavSection,
   },
   { id: "chat", labelKey: "settings.sections.chatAndPanes", icon: MessageSquare },
+  {
+    id: "shared-chats",
+    labelKey: "sharedChat.sectionTitle",
+    icon: MessagesSquare,
+    Content: SharedChatsSettingsSection,
+  },
   {
     id: "shortcuts",
     labelKey: "settings.sections.shortcuts",
@@ -489,6 +497,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           </View>
           {isNative ? null : <ShowSetupAgainRow />}
           <PluginExecutionBypassRow />
+          <BotsLayoutSettingRow />
         </View>
       </SettingsSection>
       <SettingsSection title={t("settings.general.syncSection")} testID="settings-general-sync">
@@ -1400,6 +1409,7 @@ function SidebarScopeHeader({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
+      aria-expanded={expanded}
       onPress={onToggle}
       testID={testID}
       style={sidebarStyles.scopeHeader}
@@ -1544,10 +1554,11 @@ function SettingsSidebar({
         })),
         hostServerId: activeHostServerId,
         isNative,
+        isDesktopApp,
         appScopeLabel: t("settings.groups.thisDevice"),
         hostScopeLabel: t("settings.groups.computer"),
       }),
-    [activeHostServerId, hostGroups, hostSectionItems, items, sortedHosts, t],
+    [activeHostServerId, hostGroups, hostSectionItems, isDesktopApp, items, sortedHosts, t],
   );
   const searchResults = useMemo(
     () => searchSettings(searchIndex, normalizedSearch),
@@ -1564,7 +1575,15 @@ function SettingsSidebar({
         return <Text style={sidebarStyles.searchResultGlyph}>{"</>"}</Text>;
       }
       if (result.kind === "host") {
-        return <Server size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
+        return (
+          <HostStatusIcon
+            serverId={result.id}
+            size="md"
+            density
+            strokeWidth={SIDEBAR_ICON_STROKE_WIDTH}
+            backdrop={layout === "mobile" ? "surface1" : "surfaceSidebar"}
+          />
+        );
       }
       const item =
         result.kind === "app"
@@ -1574,7 +1593,7 @@ function SettingsSidebar({
       const Icon = item.icon;
       return <Icon size={densityIconSize(rt, "md")} color={theme.colors.foregroundMuted} />;
     },
-    [items, theme.colors.foregroundMuted, rt],
+    [items, layout, theme.colors.foregroundMuted, rt],
   );
 
   const renderAppButtons = (list: typeof items) =>
@@ -1949,7 +1968,9 @@ function nearestFocusable(
   candidates: readonly HTMLElement[],
 ): HTMLElement | undefined {
   let container: HTMLElement | null = target;
-  for (let depth = 0; container && depth < 4; depth += 1) {
+  // A group title can sit several wrappers above its row (title, body, card, section), so walk
+  // far enough to reach the row. The many-controls guard below still stops at a whole card.
+  for (let depth = 0; container && depth < 8; depth += 1) {
     const inside = candidates.filter((element) => container?.contains(element));
     // A container that holds many controls is a whole card, not the matched row.
     if (inside.length > 3) return undefined;
@@ -2079,6 +2100,7 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
       const labelTarget =
         needle.length > 0
           ? (candidates.find((element) => accessibleLabel(element) === needle) ??
+            candidates.find((element) => accessibleLabel(element).startsWith(`${needle} (`)) ??
             candidates.find((element) => accessibleLabel(element).includes(needle)))
           : undefined;
       // A row's label is plain text beside its control, so also look for the text itself.
@@ -2435,15 +2457,12 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
           );
         case "about":
           return (
-            <>
-              <AboutSection
-                appVersionText={appVersionText}
-                isDesktopApp={isDesktopApp}
-                serverId={activeHostServerId}
-                diagnostics={aboutDiagnostics}
-              />
-              <SafetyReportingSection />
-            </>
+            <AboutSection
+              appVersionText={appVersionText}
+              isDesktopApp={isDesktopApp}
+              serverId={activeHostServerId}
+              diagnostics={aboutDiagnostics}
+            />
           );
         default:
           return item.Content ? <item.Content /> : null;

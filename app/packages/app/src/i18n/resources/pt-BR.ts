@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const ptBR: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["pt-BR"],
   publicLinks: publicLinkResources["pt-BR"],
   pluginCombobox: {
     searching: "Pesquisando…",
@@ -237,6 +240,7 @@ export const ptBR: TranslationResources = {
     clientCommands: {
       archiveAgent: "Arquivar o agente atual",
       freshDraft: "Arquivar este agente e iniciar um novo rascunho",
+      sendLater: "Agendar esta mensagem para um horário ou quando o uso voltar",
     },
     github: {
       searching: "Buscando...",
@@ -346,6 +350,21 @@ export const ptBR: TranslationResources = {
       clearSearch: "Limpar busca",
     },
   },
+  waiting: {
+    title: "Em espera",
+    subtitle: "Conversas esperando um horário ou o retorno do uso",
+  },
+  sendLater: {
+    title: "Enviar mais tarde",
+    cancel: "Cancelar",
+    submit: "Agendar",
+    scheduling: "Agendando...",
+    whenLabel: "Quando",
+    whenHint: "Um atraso (2h, 45m), um horário (9:30 pm), uma data (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 ou reset.",
+    open: "Enviar mais tarde",
+  },
   agentList: {
     fallbackTitle: "Nova sessão",
     dateSections: {
@@ -433,6 +452,11 @@ export const ptBR: TranslationResources = {
       insertAndSend: "Inserir transcrição e enviar",
       failed: "Falha no ditado: {{error}}",
       failedRetry: "Falha no ditado. Toque para tentar novamente.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Não foi possível enviar sua resposta. Tente novamente.",
@@ -603,6 +627,7 @@ export const ptBR: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["pt-BR"],
       filter: {
         placeholder: "Buscar arquivos",
         clear: "Limpar busca",
@@ -2325,7 +2350,7 @@ export const ptBR: TranslationResources = {
     empty: "Nenhuma alteração para exibir",
   },
   serviceUrl: {
-    title: "Abrir URL do serviço",
+    title: "Abrir link",
     message: "Abrir {{url}}?",
     inPaseo: "No Amble",
     externalBrowser: "Navegador externo",
@@ -2836,9 +2861,16 @@ export const ptBR: TranslationResources = {
       title: "Geral",
       sending: "Envio",
       setup: {
-        label: "Configuração",
-        description: "Abrir o guia de boas-vindas novamente",
-        action: "Mostrar",
+        label: "Configuração inicial",
+        description: "Rever aparência, provedores, projetos e pareamento do celular",
+        action: "Mostrar configuração novamente",
+      },
+      botsLayout: {
+        label: "Layout dos Bots",
+        description:
+          "Novo é o Bots redesenhado, com quadros, blocos, espaços e ferramentas. Antigo é o layout anterior. Aplica-se na hora neste dispositivo.",
+        new: "Novo",
+        legacy: "Antigo",
       },
       pluginExecutionBypass: {
         label: "Executar plugins sem perguntar",
@@ -3096,6 +3128,11 @@ export const ptBR: TranslationResources = {
         contentWidthWide: "Largo",
         contentWidthFull: "Total",
         contentWidthCustom: "Largura personalizada · {{width}} px",
+        pillsPosition: "Posição das pílulas",
+        pillsPositionHint:
+          "Onde ficam tarefas, subagentes e alterações: acima do campo de mensagem ou no topo do chat",
+        pillsPositionBottom: "Acima do campo",
+        pillsPositionTop: "Topo do chat",
       },
       syntax: {
         title: "Sintaxe",
@@ -3262,6 +3299,9 @@ export const ptBR: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Oculto: sem selo na barra lateral.",
+          rowOff: "Os rótulos de computador estão desativados na barra lateral.",
+          singleHost: "Aparece quando a barra lateral tiver um segundo computador.",
         },
       },
       notFound: "Host não encontrado",

@@ -6,11 +6,16 @@ import {
   DaemonClient,
   type DaemonTransport,
 } from "@getpaseo/client/internal/daemon-client";
+// The client loads this lazily on its first connection. Load it with the file, so a busy runner
+// does not count compiling it against the connection setup below.
 import type { RepairGitState } from "./use-repair";
 import { useGitHubRepair, type GitHubFeedbackProps } from "./use-repair";
 import { actionableFeedback, repairScopeKey } from "./model";
 import { EMPTY_REPAIR_DRAFT, useRepairStore } from "./store";
 import { repairContext, repairPr } from "./fixtures";
+
+// Awaited here rather than imported for its effect, so the file still loads it up front.
+await import("@getpaseo/protocol/validation/ws-outbound");
 
 const boundary = vi.hoisted(() => ({
   active: true,

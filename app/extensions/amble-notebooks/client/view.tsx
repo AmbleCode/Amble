@@ -17,6 +17,8 @@ const formats: { kind: Format; label: string; icon: string }[] = [
   { kind: "list", label: "List", icon: "List" },
   { kind: "code", label: "Code", icon: "Code" },
 ];
+
+const noteId = (item: NoteSummary) => item.id;
 export function NotebookView({
   model,
   theme,
@@ -100,7 +102,7 @@ export function NotebookView({
       void search(query).then(
         (notes) => {
           if (active) {
-            setResults(notes.map((n) => n.id));
+            setResults(notes.map(noteId));
             setSearching(false);
           }
           return undefined;

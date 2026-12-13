@@ -13,9 +13,17 @@
 // from the stapled app, sign the DMG, notarize the DMG, staple the DMG, then verify all
 // of it and fail loudly. See docs/releases/foundation-mac-updates.md ("Signing and
 // notarization").
+//
+// `syspolicy_check distribution` fails with "Internal Xprotect Error" on GitHub's hosted
+// Macs, also for disk images that pass it on a physical Mac. A hosted build therefore
+// passes --defer-distribution-check, and publication stays blocked until the same check
+// has passed on a physical Mac for the exact bytes being published:
+//   on the Mac:   node scripts/notarize-macos-artifacts.mjs distribution-check <dmg>...
+//   when approving the publish job, paste its `amble-dmg-check:` lines as the comment.
+//   the job runs: ... require-distribution-check --approvals <approvals.json> <dmg>...
 
 import { spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   accessSync,
   constants,
@@ -122,6 +130,8 @@ function usage() {
     '  --max-wait-seconds N       Notary wait budget per artifact (default 900).',
     '  --retries N                Attempts for transient upload failures (default 3).',
     '  --dry-run                  Print the planned commands and exit without touching artifacts.',
+    '  --defer-distribution-check Hosted builds only: leave syspolicy_check to a physical Mac.',
+    '                             Publication then requires its recorded result.',
     '  --help, -h                 Show this help.',
     '',
     'Verification gate (all must pass): codesign --verify, xcrun stapler validate,',
@@ -145,6 +155,7 @@ function parseArguments(args) {
     maxWaitSeconds: 900,
     retries: 3,
     dryRun: false,
+    deferDistributionCheck: false,
     help: false,
   };
   const valued = new Map([
@@ -165,6 +176,7 @@ function parseArguments(args) {
     const argument = args[index];
     if (argument === '--help' || argument === '-h') options.help = true;
     else if (argument === '--dry-run') options.dryRun = true;
+    else if (argument === '--defer-distribution-check') options.deferDistributionCheck = true;
     else if (valued.has(argument)) {
       const value = args[index + 1];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${argument}.`);
@@ -366,9 +378,7 @@ function verifyApp(label, app, { identity } = {}) {
   );
 }
 
-function verifyDmg(dmg) {
-  runChecked('DMG staple validation', ['xcrun', 'stapler', 'validate', dmg]);
-  runChecked('DMG signature', ['codesign', '--verify', dmg]);
+function checkDistribution(dmg) {
   process.stdout.write(`$ ${display(['syspolicy_check', 'distribution', dmg])}\n`);
   const syspolicy = run(['syspolicy_check', 'distribution', dmg]);
   if (syspolicy.output.trim()) process.stdout.write(`${syspolicy.output.trim()}\n`);
@@ -377,6 +387,18 @@ function verifyDmg(dmg) {
   }
   if (!syspolicy.output.includes('ready for distribution')) {
     throw new Error('syspolicy_check did not report the DMG ready for distribution.');
+  }
+}
+
+function verifyDmg(dmg, { deferDistributionCheck = false } = {}) {
+  runChecked('DMG staple validation', ['xcrun', 'stapler', 'validate', dmg]);
+  runChecked('DMG signature', ['codesign', '--verify', dmg]);
+  if (deferDistributionCheck) {
+    process.stdout.write(
+      'syspolicy_check distribution: NOT RUN here. Publication requires it from a physical Mac.\n',
+    );
+  } else {
+    checkDistribution(dmg);
   }
   runExpecting(
     'DMG Gatekeeper assessment',
@@ -534,10 +556,62 @@ function runFlow(options, { rco, password }) {
       retries: options.retries,
     });
     staple(options.dmg);
-    verifyDmg(options.dmg);
+    verifyDmg(options.dmg, { deferDistributionCheck: options.deferDistributionCheck });
   } finally {
     rmSync(workdir, { recursive: true, force: true });
   }
+}
+
+function sha256(file) {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
+}
+
+export function distributionCheckLine(dmg, macosVersion) {
+  return `amble-dmg-check: ${sha256(dmg)} ${basename(dmg)} passed on macOS ${macosVersion}`;
+}
+
+// Throws unless an approved desktop-release review carries a passing line for every image.
+export function requireDistributionCheck(approvals, images) {
+  if (images.length === 0) throw new Error('No disk image was given to require a check for.');
+  const lines = new Set(
+    approvals
+      .filter(
+        (review) =>
+          review.state === 'approved' &&
+          review.environments?.some((environment) => environment.name === 'desktop-release'),
+      )
+      .flatMap((review) => String(review.comment ?? '').split(/\r?\n/))
+      .map((line) => line.trim()),
+  );
+  const missing = images.filter((dmg) => {
+    const expected = distributionCheckLine(dmg, '');
+    return ![...lines].some(
+      (line) => line.startsWith(expected) && /^[0-9]+(\.[0-9]+)*$/.test(line.slice(expected.length)),
+    );
+  });
+  if (missing.length > 0) {
+    throw new Error(
+      `No passing distribution check from a physical Mac for: ${missing.map((dmg) => `${basename(dmg)} (${sha256(dmg)})`).join(', ')}.`,
+    );
+  }
+}
+
+function runDistributionCheck(images) {
+  if (images.length === 0) throw new Error('Pass at least one disk image to check.');
+  const macosVersion = runChecked('macOS version', ['sw_vers', '-productVersion']).trim();
+  const passed = images.map((image) => {
+    const dmg = resolve(image);
+    verifyDmg(dmg);
+    return distributionCheckLine(dmg, macosVersion);
+  });
+  process.stdout.write(`\nPaste these lines into the publish approval comment:\n${passed.join('\n')}\n`);
+}
+
+function runRequireDistributionCheck(argv) {
+  const [flag, approvals, ...images] = argv;
+  if (flag !== '--approvals' || !approvals) throw new Error('Pass --approvals <file> and the images.');
+  requireDistributionCheck(JSON.parse(readFileSync(approvals, 'utf8')), images);
+  process.stdout.write(`Distribution check from a physical Mac recorded for ${images.length} image(s).\n`);
 }
 
 function printPlan(options) {
@@ -577,13 +651,17 @@ function printPlan(options) {
     '# 4. Verification gate (all commands must pass)',
     `$ xcrun stapler validate ${dmg}`,
     `$ codesign --verify ${dmg}`,
-    `$ syspolicy_check distribution ${dmg}`,
+    options.deferDistributionCheck
+      ? '# syspolicy_check distribution is deferred to a physical Mac'
+      : `$ syspolicy_check distribution ${dmg}`,
     `$ spctl -a -vvv -t open --context context:primary-signature ${dmg}`,
   );
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
 function main(argv) {
+  if (argv[0] === 'distribution-check') return runDistributionCheck(argv.slice(1));
+  if (argv[0] === 'require-distribution-check') return runRequireDistributionCheck(argv.slice(1));
   const options = parseArguments(argv);
   if (options.help) {
     process.stdout.write(`${usage()}\n`);

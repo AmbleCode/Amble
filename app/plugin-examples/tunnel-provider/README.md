@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Custom tunnel provider example
 
 Registers a tunnel provider with `server.registerTunnelProvider()`.
@@ -11,5 +13,5 @@ Registers a tunnel provider with `server.registerTunnelProvider()`.
 ## Install
 
 ```bash
-paseo plugin install /absolute/path/to/plugin-examples/tunnel-provider
+amble plugin install /absolute/path/to/plugin-examples/tunnel-provider
 ```

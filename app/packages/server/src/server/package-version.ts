@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,6 +48,32 @@ function readMatchingPackageVersion(
     return packageJson.version.trim();
   }
   throw new PackageVersionResolutionError({ moduleUrl, packageName });
+}
+
+export function resolveAmbleVersion(moduleUrl: string = import.meta.url): string | null {
+  let currentDir = path.dirname(fileURLToPath(moduleUrl));
+
+  while (true) {
+    for (const relativePath of [
+      "amble-version.json",
+      path.join("packages", "app", "amble-version.json"),
+    ]) {
+      const versionPath = path.join(currentDir, relativePath);
+      if (!existsSync(versionPath)) continue;
+      try {
+        const parsed = parsePackageJson(JSON.parse(readFileSync(versionPath, "utf8")));
+        if (parsed && typeof parsed.version === "string" && parsed.version.trim().length > 0) {
+          return parsed.version.trim();
+        }
+      } catch {
+        // Ignore unreadable or malformed candidates and keep walking.
+      }
+    }
+
+    const parentDir = path.dirname(currentDir);
+    if (parentDir === currentDir) return null;
+    currentDir = parentDir;
+  }
 }
 
 export function resolvePackageVersion(params: ResolvePackageVersionParams): string {

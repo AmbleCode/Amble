@@ -881,12 +881,10 @@ describe("ClaudeAgentSession features", () => {
   const logger = createTestLogger();
 
   function createQueryMock() {
-    let endQuery: (() => void) | null = null;
-    const queryEnded = new Promise<void>((resolve) => {
-      endQuery = resolve;
-    });
+    // Each stream is one launched process: return() ends the open ones, not later launches.
+    const endStreams: Array<() => void> = [];
     const queryReturn = vi.fn(async () => {
-      endQuery?.();
+      for (const end of endStreams.splice(0)) end();
     });
     const queryMock = {
       close: vi.fn(),
@@ -897,9 +895,10 @@ describe("ClaudeAgentSession features", () => {
       setModel: vi.fn(async () => undefined),
       getContextUsage: vi.fn(async () => undefined),
       [Symbol.asyncIterator](): AsyncIterator<SDKMessage, void> {
+        const ended = new Promise<void>((resolve) => endStreams.push(resolve));
         return {
           next: async () => {
-            await queryEnded;
+            await ended;
             return { value: undefined, done: true };
           },
         };
@@ -2112,6 +2111,27 @@ describe("ClaudeAgentSession features", () => {
     await session.close();
   });
 
+  test("stops relaunching a process that has ended by the time it is handed out", async () => {
+    const { queryFactory, queryMock } = createQueryMock();
+    const client = new ClaudeAgentClient({
+      logger,
+      queryFactory,
+      resolveBinary: async () => "/test/claude/bin",
+    });
+    const session = await client.createSession({ provider: "claude", cwd: process.cwd() });
+    // A launch that resolves without leaving a live query behind.
+    const launch = vi
+      .spyOn(session as unknown as { launchQuery(): Promise<unknown> }, "launchQuery")
+      .mockResolvedValue(queryMock);
+
+    await expect(session.setModel?.("claude-opus-4-8")).rejects.toThrow(
+      "Claude stopped while starting",
+    );
+    expect(launch).toHaveBeenCalledTimes(2);
+
+    await session.close();
+  });
+
   test("rejects disabled thinking when the active model does not support it", async () => {
     const { queryFactory } = createQueryMock();
     const client = new ClaudeAgentClient({
@@ -2412,6 +2432,8 @@ describe("ClaudeAgentSession features", () => {
         queryFactory: mock.queryFactory,
         resolveBinary: async () => "/test/claude/bin",
       });
+      // The manager looks for an installed CLI before it creates an agent; this test has none.
+      vi.spyOn(client, "isAvailable").mockResolvedValue(true);
       return { ...mock, client };
     };
     const agentId = "00000000-0000-4000-8000-0000000000f1";

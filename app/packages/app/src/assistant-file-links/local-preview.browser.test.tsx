@@ -17,7 +17,8 @@ vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
   useIsLocalDaemon: () => false,
 }));
-vi.mock("@/workspace/desktop-open-targets", () => ({
+vi.mock("@/workspace/desktop-open-targets", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/workspace/desktop-open-targets")>()),
   useDesktopOpenTargets: () => ({ targets: [], isAvailable: false }),
   openDesktopTarget: vi.fn(),
 }));

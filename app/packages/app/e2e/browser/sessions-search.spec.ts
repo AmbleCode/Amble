@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import { test } from "../support/fixtures";
@@ -8,6 +9,8 @@ import {
   openSessions,
   resetSeededPageState,
 } from "../support/helpers/archive-tab";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 /**
  * Every seeded title opens with the same nonce, so a query of "<nonce> term"

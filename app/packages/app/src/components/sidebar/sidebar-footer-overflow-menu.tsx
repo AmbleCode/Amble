@@ -22,6 +22,7 @@ import {
   type MenuPageDefinition,
 } from "@/components/ui/dropdown-menu";
 import { Shortcut } from "@/components/ui/shortcut";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { useHosts } from "@/runtime/host-runtime";
@@ -74,6 +75,8 @@ export function SidebarFooterOverflowMenu({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const openUsage = useOpenSidebarUsage();
+  // A phone has no room beside the menu, so a flyout would cover the rows it came from.
+  const isCompact = useIsCompactFormFactor();
   const newAgentKeys = useShortcutKeys("new-agent");
   const settingsKeys = useShortcutKeys("toggle-settings");
   const helpLabel = t("sidebar.help.trigger");
@@ -164,7 +167,7 @@ export function SidebarFooterOverflowMenu({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={setOpen} inlinePages={isCompact}>
       <SidebarFooterMenuTrigger
         icon={ChevronUp}
         label={t("sidebar.actions.moreActions")}

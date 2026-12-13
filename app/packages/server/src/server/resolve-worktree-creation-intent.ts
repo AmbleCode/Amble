@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ForgeService, PullRequestCheckoutTarget } from "../services/forge-service.js";
 import type { WorktreeCheckoutRef, WorktreeSource } from "../utils/worktree.js";
 import type { RemoteBranch } from "../utils/worktree-base-ref.js";

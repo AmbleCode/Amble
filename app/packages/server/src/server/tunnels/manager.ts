@@ -67,6 +67,9 @@ export interface ExposeTunnelInput {
   signal?: AbortSignal;
 }
 
+/** Resolves to the reason a target may not be published, or null. */
+export type TargetRefusal = (host: string, port: number) => Promise<string | null>;
+
 export type TunnelManagerEvent =
   | { type: "exposure.changed"; exposure: TunnelExposure }
   | { type: "providers.changed" };
@@ -123,10 +126,17 @@ export class TunnelManager {
   private readonly listeners = new Set<(event: TunnelManagerEvent) => void>();
   private readonly logger: pino.Logger | null;
   private readonly now: () => Date;
+  private readonly refuseTarget: TargetRefusal | null;
 
-  constructor(options?: { logger?: pino.Logger; now?: () => Date }) {
+  constructor(options?: {
+    logger?: pino.Logger;
+    now?: () => Date;
+    /** Amble: the host's destination policy, applied before a provider sees any target. */
+    refuseTarget?: TargetRefusal;
+  }) {
     this.logger = options?.logger?.child({ module: "tunnels" }) ?? null;
     this.now = options?.now ?? (() => new Date());
+    this.refuseTarget = options?.refuseTarget ?? null;
   }
 
   subscribe(listener: (event: TunnelManagerEvent) => void): () => void {
@@ -325,6 +335,7 @@ export class TunnelManager {
     };
 
     this.exposures.set(id, entry);
+    if (this.refuseTarget) await this.checkTarget(entry, target, input.signal);
     this.emit({ type: "exposure.changed", exposure: cloneExposure(entry.snapshot) });
 
     try {
@@ -377,6 +388,26 @@ export class TunnelManager {
         },
       );
     });
+  }
+
+  /** Amble: runs while the entry holds its ID, so close() and duplicates still see it. */
+  private async checkTarget(
+    entry: ActiveExposure,
+    target: TunnelTarget,
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
+    let refusal: string | null | undefined;
+    try {
+      refusal = await this.refuseTarget?.(target.host, target.port);
+    } catch (error) {
+      refusal = describeError(error);
+    }
+    const cancelled = entry.closed || entry.closing !== null || signal?.aborted === true;
+    if (!refusal && !cancelled) return;
+    entry.closed = true;
+    if (this.exposures.get(target.id) === entry) this.exposures.delete(target.id);
+    if (refusal) throw new TunnelError("invalid_target", refusal);
+    throw new TunnelError("aborted", "Tunnel exposure request was aborted");
   }
 
   async close(exposureId: string): Promise<boolean> {

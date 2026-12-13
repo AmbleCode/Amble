@@ -281,7 +281,7 @@ export function CommandCenterRootActions() {
         group: "actions",
         groupRank: 0,
         rank: 5,
-        keywords: ["schedules", "scheduled", "automation", "recurring"],
+        keywords: ["schedules", "scheduled", "automation", "recurring", "waiting", "send later"],
         visibility: "always",
         run: () => {
           clearCommandCenterFocusRestoreElement();

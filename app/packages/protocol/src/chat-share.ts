@@ -1,3 +1,6 @@
+// RETIRED: the chat code. Nothing sends or handles these messages any more. The schemas stay so an
+// older app or computer that still sends or lists them is parsed rather than refused (wire
+// compatibility); View only shared chat links replace the feature (app/docs/shared-chat.md).
 // Chat share RPC (Amble-owned).
 // Amble-owned protocol additions.
 // messages.ts imports these and adds them to its unions.

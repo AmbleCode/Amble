@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { pressNewTabShortcut } from "./launcher";
 

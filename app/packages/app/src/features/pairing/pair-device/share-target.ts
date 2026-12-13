@@ -9,6 +9,21 @@ export interface ShareAppTarget {
 }
 
 /**
+ * Whether a workspace has anything sharing could offer. The host offers every service it reports
+ * that is an app (`viewerScriptChoices`), so this reads the same records and never guesses from
+ * names. No records yet means no app yet.
+ */
+export function hasShareableService(
+  scripts: readonly { type?: "script" | "service"; previewApp?: false }[] | undefined,
+): boolean {
+  // `previewApp: false` is sent by hosts that know a service is not an app (a backend); older
+  // hosts omit it, so absence keeps the earlier behaviour.
+  return (
+    scripts?.some((script) => script.type === "service" && script.previewApp !== false) === true
+  );
+}
+
+/**
  * Pick the prepared app to share for the workspace the user is looking at.
  *
  * The host advertises prepared previews keyed by workspace and script. Identity here is the

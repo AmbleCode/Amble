@@ -215,6 +215,9 @@ export class CompositionEngine {
     video.loop = false;
     video.src = url;
     await waitFor(video, "loadedmetadata", 15_000);
+    // Metadata alone has no picture: drawing then leaves the preview black until a later
+    // seek. A file with no decodable frame still loads and draws nothing.
+    if (video.readyState < 2) await waitFor(video, "loadeddata", 15_000).catch(() => undefined);
     return {
       asset,
       url,
@@ -284,12 +287,10 @@ export class CompositionEngine {
         }
       }
     }
-    // A transition tail's element is created here, not in render, so it is already seeked
-    // and playing on the first frame of the transition.
+    // Elements are created here, not in render, so they are already seeked (and playing) on
+    // the first frame: of a reopened panel as much as of a transition tail.
     await Promise.all(
-      [...activeVideos.keys()]
-        .filter((key) => key.includes("#"))
-        .map((key) => this.source(key).catch(() => undefined)),
+      [...activeVideos.keys()].map((key) => this.source(key).catch(() => undefined)),
     );
     const loaded = await Promise.all(
       [...this.sources.entries()].map(async ([assetId, pending]) => {

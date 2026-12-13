@@ -5,3 +5,7 @@
 0e7162e65e0a1f060d662a0c76f924c6feda5aa3:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:532
 2001ec63e6dd56374345850643262b3fb1436968:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:522
 2001ec63e6dd56374345850643262b3fb1436968:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:532
+# Reviewed false positive: a class member name read through Reflect.get in a wiring test, not a credential. One fingerprint only.
+e9a2c98809cc04cbc020dc69665431501fe7af68:app/packages/server/src/server/bootstrap-host-wiring.test.ts:generic-api-key:250
+# Reviewed false positive: a synthetic push-encryption test key (32 consecutive bytes) in a shared test vector. One fingerprint only.
+d6b49786e8bbd7b6ecf4d12b68a1306abf66ec6c:app/packages/protocol/src/push-encryption.vector.json:generic-api-key:4

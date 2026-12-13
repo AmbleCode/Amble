@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import type { Page, TestInfo } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
@@ -31,6 +32,9 @@ import {
   readSharedStylesheetChanges,
   rememberSharedStylesheet,
 } from "../support/helpers/shared-stylesheet";
+import { openSidebarSettings } from "../support/helpers/quick-access";
+
+test.use({ e2eSidebarRows: ["history"] });
 
 const GITHUB_REMOTE_URL = "https://github.com/test-owner/test-repo.git";
 
@@ -738,7 +742,8 @@ test.describe("Half-screen desktop layout", () => {
       });
       expect(scrollTop).toBe(160);
 
-      await page.getByTestId("menu-button").click();
+      // An open sidebar owns its close control; the left toggle appears once it is closed.
+      await page.getByTestId("sidebar-close").click();
       await expect(page.getByTestId("sidebar-global-new-workspace")).not.toBeVisible();
 
       await page.getByTestId("menu-button").click();
@@ -785,11 +790,11 @@ test.describe("Half-screen desktop layout", () => {
 
   test("yields app navigation to the settings split", async ({ page }) => {
     await gotoAppShell(page);
-    await page.getByTestId("sidebar-settings").click();
+    await openSidebarSettings(page);
 
     await expect(page.getByTestId("settings-sidebar")).toBeVisible();
     await expect(page.getByTestId("settings-detail-pane")).toBeVisible();
-    await expect(page.getByTestId("sidebar-settings")).not.toBeVisible();
+    await expect(page.getByTestId("sidebar-account-menu")).not.toBeVisible();
   });
 
   test("yields app navigation to Explorer and restores it when Explorer closes", async ({

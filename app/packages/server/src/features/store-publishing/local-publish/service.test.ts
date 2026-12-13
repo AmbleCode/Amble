@@ -1229,6 +1229,27 @@ describe("local build publishing with real disk/process/HTTP", () => {
     expect(f.manager.resolvePreviewRuntime(f.target)).toEqual(runtime);
   });
 
+  test("a build requested while a failed run is still being saved builds again", async () => {
+    const paused = pausedStorage();
+    const f = await fixture({ storage: paused.storage, limits: { fileBytes: 128 } });
+    await f.configure();
+    await writeFile(path.join(f.cwd, "content.txt"), "x".repeat(129));
+    const saving = paused.pause(
+      (state) => state.workspaces.workspace?.apps.app?.lastBuild?.status === "failed",
+    );
+    const request = { operation: "build", workspaceId: "workspace", appId: "app" } as const;
+    const first = await f.manager.manage(request);
+    await saving;
+    await writeFile(path.join(f.cwd, "content.txt"), "fixed");
+    const second = f.manager.manage(request);
+    // Let the second request reach the finished run before its save completes.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    paused.resume();
+    expect((await second).acceptedRunId).not.toBe(first.acceptedRunId);
+    await settled(f.manager);
+    expect((await f.inspect()).apps[0]!.lastBuild!.status).toBe("succeeded");
+  });
+
   test("interval is explicitly saved, nearest-due and Stop-paused; restart marks interrupted work failed", async () => {
     let clock = Date.now();
     let scheduled: (() => void) | null = null;

@@ -8,6 +8,7 @@ import {
 } from "../support/helpers/file-explorer";
 import { openSettingsSection } from "../support/helpers/settings";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test("file title retires across Settings and guide while its tab and unsaved draft survive", async ({
   page,
@@ -54,7 +55,7 @@ test("file title retires across Settings and guide while its tab and unsaved dra
   await expect(editor).toHaveText(draft.trim());
   expect(await readFile(file, "utf8")).toBe(saved);
 
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await openSidebarSettings(page);
   await openSettingsSection(page, "about");
   await expect(page).toHaveTitle("Amble");
   await page.getByTestId("product-walkthrough-open").click();

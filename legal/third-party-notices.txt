@@ -1,5 +1,5 @@
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
-Notice revision: 2026-11-26
+Notice revision: 2026-12-03
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
 and NOTICE in the source repository). The licenses below apply only to the
@@ -251,9 +251,12 @@ Sources: https://github.com/CopilotKit/OpenBot,
 https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse
 Copyright (c) 2026 CopilotKit (OpenBot); Copyright (c) Atai Barkai (OpenDots);
 Copyright (c) 2026 OpenFuse contributors (OpenFuse)
-Amble includes code and images adapted from these projects and changed. The three
-MIT notices are reproduced below. No upstream name, logo or brand asset is used as
-Amble branding.
+Amble includes code and images adapted from these projects and changed. Copies of
+OpenBot's mobile app screens and logic at revision
+1b112a31ca066f6e3145ede693f7cc7408a87de9, changed for Amble, are kept under
+app/packages/app/src/features/agent-session/bots/upstream/base/ with the OpenBot MIT
+notice beside them. The three MIT notices are reproduced below. No upstream name, logo
+or brand asset is used as Amble branding.
 
 HERMES CONDUIT ADAPTATIONS — MIT License
 Source: https://github.com/kaishi00/hermes-conduit

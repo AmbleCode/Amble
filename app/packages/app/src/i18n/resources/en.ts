@@ -1,8 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { fileSearchResources } from "./file-search";
 import { pluginGallery } from "./plugin-gallery";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 
 export const en = {
+  dependencyAlerts: dependencyAlertsResources.en,
   publicLinks: publicLinkResources.en,
   pluginCombobox: {
     searching: "Searching…",
@@ -234,6 +237,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
       searching: "Searching...",
@@ -341,6 +345,21 @@ export const en = {
       clearSearch: "Clear search",
     },
   },
+  waiting: {
+    title: "Waiting",
+    subtitle: "Chats waiting for a time or for usage to return",
+  },
+  sendLater: {
+    title: "Send later",
+    cancel: "Cancel",
+    submit: "Schedule",
+    scheduling: "Scheduling...",
+    whenLabel: "When",
+    whenHint: "A delay (2h, 45m), a time (9:30 pm), a date (2026-12-10) or reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 or reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 or reset.",
+    open: "Send later",
+  },
   agentList: {
     fallbackTitle: "New session",
     dateSections: {
@@ -428,6 +447,11 @@ export const en = {
       insertAndSend: "Insert transcription and send",
       failed: "Dictation failed: {{error}}",
       failedRetry: "Dictation failed. Tap retry.",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "Could not send your response. Try again.",
@@ -597,6 +621,7 @@ export const en = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources.en,
       filter: {
         placeholder: "Search files",
         clear: "Clear search",
@@ -2315,7 +2340,7 @@ export const en = {
     empty: "No changes to display",
   },
   serviceUrl: {
-    title: "Open service URL",
+    title: "Open link",
     message: "Open {{url}}?",
     inPaseo: "In Amble",
     externalBrowser: "External browser",
@@ -2945,9 +2970,16 @@ export const en = {
       title: "General",
       sending: "Sending",
       setup: {
-        label: "Setup",
-        description: "Run the welcome guide again",
-        action: "Show",
+        label: "First-run setup",
+        description: "Walk through appearance, providers, projects and phone pairing again",
+        action: "Show setup again",
+      },
+      botsLayout: {
+        label: "Bots layout",
+        description:
+          "New is the redesigned Bots with boards, tiles, spaces and tools. Legacy is the previous layout. Applies right away on this device.",
+        new: "New",
+        legacy: "Legacy",
       },
       pluginExecutionBypass: {
         label: "Run plugins without asking",
@@ -3200,6 +3232,11 @@ export const en = {
         contentWidthWide: "Wide",
         contentWidthFull: "Full",
         contentWidthCustom: "Custom width · {{width}} px",
+        pillsPosition: "Pills position",
+        pillsPositionHint:
+          "Where tasks, subagents, and changes sit: above the composer or on top of the chat",
+        pillsPositionBottom: "Above composer",
+        pillsPositionTop: "Top of chat",
       },
       syntax: {
         title: "Syntax",
@@ -3364,6 +3401,9 @@ export const en = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "Hidden: no badge in the sidebar.",
+          rowOff: "Computer labels are off for sidebar rows.",
+          singleHost: "Shows once the sidebar has a second computer.",
         },
       },
       notFound: "Host not found",
@@ -3884,10 +3924,15 @@ type TranslationResourcesBase = WidenStringLeaves<typeof en>;
 type PluralCategory = "zero" | "one" | "two" | "few" | "many" | "other";
 type DurationPluralKey = `${"days" | "hours" | "minutes"}_${PluralCategory}`;
 type AgoPluralKey = `${"daysAgo" | "hoursAgo" | "minutesAgo"}_${PluralCategory}`;
+type DictationPluralKey = `liveDone_${PluralCategory}`;
 
 // i18next plural categories differ by locale, so locale catalogs may add the
 // explicit v4 suffixes they need while retaining the canonical fallback keys.
 export type TranslationResources = TranslationResourcesBase & {
+  message: TranslationResourcesBase["message"] & {
+    dictation: TranslationResourcesBase["message"]["dictation"] &
+      Partial<Record<DictationPluralKey, string>>;
+  };
   providerUsage: TranslationResourcesBase["providerUsage"] & {
     duration: TranslationResourcesBase["providerUsage"]["duration"] &
       Partial<Record<DurationPluralKey, string>>;

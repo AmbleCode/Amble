@@ -15,6 +15,7 @@ import {
   openChangesTreePanel,
   waitForWorkspaceTabsVisible,
 } from "../support/helpers/workspace-tabs";
+import { openSidebarSettings } from "../support/helpers/quick-access";
 
 interface DirtyWorkspace {
   id: string;
@@ -2848,7 +2849,7 @@ async function changeCodeTypographyFromSettings(
   page: Page,
   typography: { fontSize: number; fontFamily: string },
 ): Promise<void> {
-  await page.getByTestId("sidebar-settings").click();
+  await openSidebarSettings(page);
   await expect(page).toHaveURL(new RegExp(`${buildSettingsSectionRoute("general")}|/settings$`));
   await page.getByRole("button", { name: "Appearance" }).click();
   const sizeField = page.getByLabel("Code font size");

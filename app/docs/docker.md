@@ -44,7 +44,7 @@ files load without daemon auth; API and WebSocket requests still require the dae
 (`PASEO_PASSWORD`) when one is configured.
 
 Host-side CLI commands select the container explicitly, for example
-`paseo project ls --host 127.0.0.1:6767`. Without an endpoint selector the CLI looks for a local
+`amble project ls --host 127.0.0.1:6767`. Without an endpoint selector the CLI looks for a local
 home's supervisor. Container environment settings are deployment overrides; worker restart
 preserves them. Your container manager owns full supervisor replacement.
 

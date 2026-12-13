@@ -13,6 +13,10 @@ import {
   type ComputerUseService,
 } from "../../../features/safety/computer-use/index.js";
 import {
+  createChatArtifactsToolBinding,
+  type ChatArtifactsService,
+} from "../../../features/agent-session/chat-artifacts/index.js";
+import {
   createMessageReactionToolBinding,
   type MessageReactionsService,
 } from "../../../features/agent-session/message-reactions/index.js";
@@ -229,6 +233,7 @@ import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
 import { computeNextRunAt, validateScheduleCadence } from "../../schedule/cron.js";
 import {
   InvalidScheduleIdError,
+  applyNewAgentConfig,
   ScheduleNotFoundError,
   ScheduleStateConflictError,
   type ScheduleService,
@@ -240,6 +245,9 @@ import {
   type ScheduleCadence,
   type UpdateScheduleInput,
 } from "@getpaseo/protocol/schedule/types";
+import type { UsageWindow } from "@getpaseo/plugin/server/usage";
+import { LIMIT_POLICY_LABEL } from "@getpaseo/protocol/limit-policy";
+import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import {
   AgentModelSchema,
@@ -259,6 +267,9 @@ import {
   waitForAgentRunStartWithTimeout,
 } from "../agent-prompt.js";
 import { respondToAgentPermission } from "../permission-response.js";
+import { routeMcpCreation } from "../../../features/routing/amble-routing/index.js";
+import { createAgentProtectionGate } from "../../../features/safety/agent-protections/index.js";
+import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import {
   archiveAgentCommand,
   cancelAgentRunCommand,
@@ -291,10 +302,6 @@ import {
   registerSemanticSearchToolsInScope,
   type SemanticSearchToolPort,
 } from "../../../features/retrieval/semantic-search/index.js";
-import {
-  registerChatShareToolsInScope,
-  type ChatShareService,
-} from "../../../features/conversations/chat-share/index.js";
 import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
 import {
   PaseoToolInputError,
@@ -308,6 +315,7 @@ import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-confi
 import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
 
 export interface PaseoToolHostDependencies {
+  routingEntryOwner?: true | undefined;
   /**
    * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
    * "log" logs once per name and keeps the first registration. Default: "throw" only when
@@ -318,6 +326,8 @@ export interface PaseoToolHostDependencies {
   computerUse?: ComputerUseService;
   /** ADR-0361: lets an agent react to the person's latest message in its own conversation. */
   messageReactions?: MessageReactionsService;
+  /** The per-chat artifact record; without it `list_chat_artifacts` is not offered. */
+  chatArtifacts?: ChatArtifactsService;
   /** ADR-0158 view tools: present only when the host built the agent viewing service. */
   agentRemoteDesktop?: Pick<
     Parameters<typeof createAgentRemoteDesktopToolBindings>[0],
@@ -382,6 +392,11 @@ export interface PaseoToolHostDependencies {
    * follows the websocket rule: null for a caller owned by an app-only principal.
    */
   ambleRoutingProvider?: (callerAgentId?: string) => ProviderSnapshotEntry | null;
+  /** Recorded usage for a saved connection, for account switch targets. Read-only. */
+  routingUsageForProvider?: (providerId: string) => {
+    usedPct: number | null;
+    backAt: string | null;
+  };
   /** Daemon-scoped peer coordination runtime; absent for read-only or early catalogs. */
   getPeerRuntime?: () => PeerRuntime | undefined;
   /** Describes the agent-scoped catalog (native manifests) without binding a caller. */
@@ -396,7 +411,6 @@ export interface PaseoToolHostDependencies {
     resolveAccess(callerAgentId: string | undefined): Promise<CodeIntelligenceAccess | null>;
   };
   semanticSearch?: SemanticSearchToolPort;
-  chatShare?: ChatShareService;
   botPages?: BotsPageToolPort;
   botKnowledge?: BotsKnowledgeToolPort;
   botResearch?: BotsResearchToolPort;
@@ -413,6 +427,8 @@ export interface PaseoToolHostDependencies {
   /** Private channel profile fence, independent of native model permission decisions. */
   assertBotSlackToolDispatch?: (agentId: string, name: string, input: unknown) => Promise<void>;
   agentMessages?: () => AgentMessageDelivery;
+  /** The Owner's agent protection switches; every one is on when the host supplies none. */
+  agentProtections?: () => AgentProtections;
   changeRequestWatches?: ChangeRequestWatches;
   finishSubscriptions?: () => FinishSubscriptions;
   serverId?: string;
@@ -422,6 +438,11 @@ export interface PaseoToolHostDependencies {
   terminalManager?: TerminalManager | null;
   getDaemonTcpPort?: () => number | null;
   scheduleService?: ScheduleService | null;
+  /**
+   * The usage windows last reported for the caller's account, read-only. `get_usage_status`
+   * answers from this without contacting a provider.
+   */
+  usageStatus?: (agentId: string) => Promise<readonly UsageWindow[]>;
   providerSnapshotManager: ProviderSnapshotManager;
   daemonConfigStore?: Pick<DaemonConfigStore, "get">;
   github?: ForgeService;
@@ -831,6 +852,13 @@ function addScheduleDurationIssue(value: string, context: z.RefinementCtx): void
 
 const scheduleDurationInputSchema = z.string().superRefine(addScheduleDurationIssue);
 
+/** `schedule_message` names its records so the caller can tell them from heartbeats. */
+const SCHEDULED_MESSAGE_NAME = "Scheduled message";
+/** A message is bounded like any other prompt; the tool refuses larger text outright. */
+const SCHEDULE_MESSAGE_MAX_CHARS = 100_000;
+/** Prompt-injected self-wakes are capped; a person's own schedules count toward it. */
+const SCHEDULE_MESSAGE_MAX_PENDING = 20;
+
 function resolveScheduleUpdateCadence(input: ScheduleUpdateToolInput): ScheduleCadence | undefined {
   const every = normalizeScheduleCadenceArg(input.every);
   const cron = normalizeScheduleCadenceArg(input.cron);
@@ -973,7 +1001,33 @@ export function shouldThrowOnDuplicateRegistration(env: NodeJS.ProcessEnv): bool
 
 /** COMPAT(botToolNames): former Bot/Chords tool names still resolve; see legacy-bot-tool-names.ts. */
 export function createPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
-  return withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+  const catalog = withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+  const { callerAgentId, agentManager } = options;
+  return callerAgentId
+    ? refuseDuringGuestTurn(catalog, () => agentManager.isGuestTurn?.(callerAgentId) === true)
+    : catalog;
+}
+
+/**
+ * While a shared-chat guest's message runs, the chat gets no Amble tools: they reach the owner's
+ * connected accounts, other chats, terminals and other computers, none of which the link gave.
+ * The tool objects are made fresh for each catalog, so wrapping them here touches no other chat.
+ */
+function refuseDuringGuestTurn(
+  catalog: PaseoToolCatalog,
+  guestTurn: () => boolean,
+): PaseoToolCatalog {
+  for (const tool of catalog.tools.values()) {
+    const run = tool.handler;
+    tool.handler = async (...args: Parameters<typeof run>) => {
+      if (guestTurn())
+        throw new Error(
+          "Amble tools are unavailable while a shared-chat guest's message is being answered.",
+        );
+      return run(...args);
+    };
+  }
+  return catalog;
 }
 
 function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
@@ -1028,6 +1082,19 @@ function createToolCatalog(
   const callerContext = callerAgentId ? (resolveCallerContext?.(callerAgentId) ?? null) : null;
   // An agent caller is held to its own permission tier; top-level callers act as the owner.
   const modeActor = actorForToolCaller(callerAgentId);
+  // Switchable protections layered over the guard above; they never replace it.
+  const protect = createAgentProtectionGate({
+    callerAgentId,
+    serverId: options.serverId,
+    protections: options.agentProtections,
+    agentManager,
+    agentStorage,
+    providerSnapshotManager,
+    lookupRemoteLabels: async ({ serverId, agentId }) =>
+      options.hosts?.().use(serverId, async (client) => {
+        return (await client.fetchAgent(agentId))?.agent.labels;
+      }),
+  });
 
   const parseToolInput = async (tool: PaseoToolDefinition, input: unknown): Promise<unknown> => {
     const inputSchema = tool.inputSchema;
@@ -1178,6 +1245,7 @@ function createToolCatalog(
   const hostResolver = createHostResolver({
     serverId: options.serverId ?? "self",
     callerAgentId,
+    callerPolicy: protect.callerPolicy,
     caller: () => resolveCallerAgent(),
     lockedCwd: callerContext?.lockedCwd,
     hosts: () => {
@@ -1405,6 +1473,32 @@ function createToolCatalog(
       throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
     }
     return parentAgent;
+  };
+
+  /** Self-scoped tools refuse a session with no caller rather than acting as the owner. */
+  const requireCallerAgent = (toolName: string) => {
+    if (!callerAgentId) {
+      throw new PaseoToolInputError(`${toolName} requires an agent-scoped session`);
+    }
+    const caller = resolveCallerAgent();
+    if (!caller) {
+      throw new PaseoToolInputError(`${toolName} requires an agent-scoped session`);
+    }
+    return { caller, agentId: callerAgentId };
+  };
+
+  /** An agent names the caller or nothing; it never reaches another agent's schedules or usage. */
+  const assertSelfAgentId = (toolName: string, requestedAgentId: string | undefined) => {
+    if (requestedAgentId !== undefined && requestedAgentId !== callerAgentId) {
+      throw new PaseoToolInputError(`${toolName} can only act for the calling agent`);
+    }
+  };
+
+  const callerSelfSchedules = async () => {
+    if (!scheduleService) throw new Error("Schedule service is not configured");
+    return (await scheduleService.list()).filter(
+      (schedule) => schedule.target.type === "agent" && schedule.target.agentId === callerAgentId,
+    );
   };
 
   const workspaceBackgroundIntent = (background: boolean | undefined) => {
@@ -2353,7 +2447,7 @@ function createToolCatalog(
     {
       title: "Create agent",
       description:
-        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. Select a supported launch mode with settings.modeId from inspect_provider; omission is accepted for targets with no modes and for unattended execution supported by the target. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider, no freer than your own mode; while this computer's agent protections are on, omitting it or choosing a provider without modes requires an unattended caller. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
       inputSchema: createAgentInputSchema,
       outputSchema: {
         agentId: z.string(),
@@ -2368,8 +2462,7 @@ function createToolCatalog(
     },
     async (args: unknown) => {
       if (callerAgentId) assertIndividualCreationAllowed(agentManager, callerAgentId);
-      const resolved = await resolveCreateAgentToolArgs(args);
-      return executeCreateAgent({ ...resolved, allowProviderLaunchMode: Boolean(callerAgentId) });
+      return executeCreateAgent(await resolveCreateAgentToolArgs(args));
     },
   );
 
@@ -2378,7 +2471,6 @@ function createToolCatalog(
     input: Pick<
       CreateAgentFromMcpInput,
       | "provider"
-      | "allowProviderLaunchMode"
       | "config"
       | "notifyOnFinish"
       | "onCreated"
@@ -2394,6 +2486,16 @@ function createToolCatalog(
       throw new PaseoToolInputError(
         "automaticSwitching cannot be combined with provider amble-routing: a chat uses Amble Routing or Automatic switching, never both.",
       );
+    // A child starts with the caller's limit policy, Automatic switching and backup list unless
+    // it sets its own. These labels only narrow or configure limits; they grant no connection.
+    const caller = callerAgentId ? resolveCallerAgent() : null;
+    const inheritedLabels: Record<string, string> = {};
+    const callerPolicy = caller?.labels?.[LIMIT_POLICY_LABEL];
+    if (callerPolicy) inheritedLabels[LIMIT_POLICY_LABEL] = callerPolicy;
+    if (caller?.labels?.["lyre.keys.autoFailover"] === "true")
+      inheritedLabels["lyre.keys.autoFailover"] = "true";
+    const callerBackups = caller?.labels?.[LYRE_ROUTING_BACKUPS_LABEL];
+    if (callerBackups) inheritedLabels[LYRE_ROUTING_BACKUPS_LABEL] = callerBackups;
     return {
       kind: "mcp",
       ...input,
@@ -2404,6 +2506,7 @@ function createToolCatalog(
       thinking: parsedArgs.settings?.thinkingOptionId,
       providerOptions: parsedArgs.settings?.features,
       labels: {
+        ...inheritedLabels,
         ...parsedArgs.labels,
         ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
         ...(callerAgentId && !resolvedArgs.detached && options.serverId
@@ -2415,12 +2518,16 @@ function createToolCatalog(
       detached: resolvedArgs.detached,
       callerAgentId,
       modeActor,
+      ...(scope === "top-level" && options.routingEntryOwner
+        ? { routingEntryOwner: true as const }
+        : {}),
+      ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
       callerContext,
     };
   }
 
   async function executeCreateAgent(
-    resolvedArgs: ResolvedCreateAgentToolArgs & { allowProviderLaunchMode?: boolean },
+    resolvedArgs: ResolvedCreateAgentToolArgs,
     preparedDispatch?: ReturnType<typeof prepareCreateAgentDispatch>,
     onCreated?: CreateAgentFromMcpInput["onCreated"],
     assertCanRun?: () => void,
@@ -2446,12 +2553,24 @@ function createToolCatalog(
         assertCanRun,
         ...(assertAdmissionCurrent ? { assertAdmissionCurrent } : {}),
         provider: providerModel,
-        allowProviderLaunchMode: resolvedArgs.allowProviderLaunchMode,
         config: botInstructions
           ? { ...createConfig, systemPrompt: botsAssistantSystemPrompt(botInstructions) }
           : createConfig,
         notifyOnFinish,
         onCreated,
+      });
+      // A routed request is judged on the connection it will really start on.
+      await protect.assertHelperFreedom({
+        provider: resolveRequiredProviderModel(
+          routeMcpCreation({ provider: providerModel }, (strategy) =>
+            agentManager.resolveRoutingStart(strategy),
+          ).input.provider,
+        ).provider,
+        cwd: resolvedArgs.cwd,
+        modeId: parsedArgs.settings?.modeId,
+        inheritedProviderOptions: createConfig?.providerOptions,
+        providerOptions: parsedArgs.settings?.features,
+        inheritFromSameProvider: true,
       });
       const commandDependencies = {
         agentManager,
@@ -2953,6 +3072,8 @@ function createToolCatalog(
       };
 
   async function resolveCreateAgentToolArgs(args: unknown): Promise<ResolvedCreateAgentToolArgs> {
+    // Only what the caller supplied; labels Amble adds later are not the caller's.
+    protect.assertLabels((args as { labels?: Record<string, string> } | undefined)?.labels);
     const placement = args as {
       worktreeName?: unknown;
       branchName?: unknown;
@@ -3151,7 +3272,7 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Caller agent ${callerAgentId} has no current workspace`);
       }
       return {
-        cwd: workspace.cwd,
+        cwd: resolveScopedCwd(workspace.cwd),
         workspaceId: callerAgent.workspaceId,
       };
     }
@@ -3239,7 +3360,11 @@ function createToolCatalog(
         throw new PaseoToolInputError(`Agent ${agentId} not found`);
       }
       // A mode change riding on a prompt is a permission change like any other.
-      if (sessionMode) assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+      if (sessionMode) {
+        await protect.assertMayManage(agentId, "change the mode of");
+        await protect.assertHelperFreedom({ agentId, modeId: sessionMode });
+        assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+      }
       // `/btw` and `/busy` answer in this response and never create a turn.
       const assist = await prepareAssistRpc({
         params: {
@@ -3305,21 +3430,26 @@ function createToolCatalog(
       }
 
       if (callerAgentId) {
-        const receipt = await agentMessages()
-          .enqueue({
-            recipientId: agentId,
-            messageId,
-            text: prompt,
-            source: {
-              kind: "agent-message",
-              agentId: callerAgentId,
-              title: resolveCallerAgent()?.config.title ?? undefined,
-            },
-            sessionMode,
-            modeActor,
-            activeTurnBehavior,
-            onDispatch: confirmDispatch,
-          })
+        // The queue delivers without a sender check, so the sender is admitted here.
+        const receipt = await Promise.resolve(
+          agentManager.authorizeAgentMessage?.(callerAgentId, agentId),
+        )
+          .then(() =>
+            agentMessages().enqueue({
+              recipientId: agentId,
+              messageId,
+              text: prompt,
+              source: {
+                kind: "agent-message",
+                agentId: callerAgentId,
+                title: resolveCallerAgent()?.config.title ?? undefined,
+              },
+              sessionMode,
+              modeActor,
+              activeTurnBehavior,
+              onDispatch: confirmDispatch,
+            }),
+          )
           .catch((error) => {
             rejectNotification();
             throw error;
@@ -3343,6 +3473,7 @@ function createToolCatalog(
         agentId,
         prompt,
         source: undefined,
+        runOptions: { routingEntryBlocked: !options.routingEntryOwner },
         sessionMode,
         modeActor,
         activeTurnBehavior,
@@ -3462,6 +3593,7 @@ function createToolCatalog(
           resolveCaller: resolveCallerAgent,
           assertMayCreate: ({ provider, modeId }) =>
             assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+          checkRequest: protect.checkCrossHostRequest,
         }
       : undefined,
     registerTool,
@@ -3635,6 +3767,13 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, name, labels, settings }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      protect.assertLabels(labels);
+      await protect.assertMayManage(agentId, "update");
+      await protect.assertHelperFreedom({
+        agentId,
+        modeId: settings?.modeId,
+        featurePatch: settings?.features,
+      });
       if (settings?.modeId !== undefined) {
         await agentManager.setAgentMode(agentId, settings.modeId, modeActor);
       }
@@ -3662,6 +3801,7 @@ function createToolCatalog(
     manager: agentManager,
     callerAgentId,
     logger: childLogger,
+    assertMayManage: (id) => protect.assertMayManage(id, "move"),
     ensureLoaded: (id) =>
       ensureAgentLoaded(id, { agentManager, agentStorage, logger: childLogger }),
     listProviders: async () =>
@@ -3675,6 +3815,7 @@ function createToolCatalog(
           status: summary.status,
         };
       }),
+    usageForProvider: (providerId) => options.routingUsageForProvider?.(providerId),
   });
 
   registerTool(
@@ -4150,7 +4291,18 @@ function createToolCatalog(
         modeCeiling !== undefined
           ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
           : baseTarget;
+      await protect.assertHelperFreedom({
+        provider: baseTarget.config.provider,
+        cwd: baseTarget.config.cwd,
+        modeId: "modeId" in baseTarget.config ? baseTarget.config.modeId : undefined,
+        providerOptions:
+          "providerOptions" in baseTarget.config
+            ? (baseTarget.config.providerOptions as Record<string, unknown> | undefined)
+            : undefined,
+        resolveUnattended: true,
+      });
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4263,6 +4415,7 @@ function createToolCatalog(
 
       const expiresAt = buildScheduleExpiry(expiresIn);
       const schedule = await scheduleService.createOrReplace({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
         prompt: prompt.trim(),
         cadence: buildCronScheduleCadence({
           cron,
@@ -4274,6 +4427,99 @@ function createToolCatalog(
         ...(expiresAt === undefined ? {} : { expiresAt }),
       });
 
+      return {
+        content: [],
+        structuredContent: ensureValidJson(toScheduleSummary(schedule)),
+      };
+    },
+  );
+
+  registerTool(
+    "schedule_message",
+    {
+      title: "Schedule a message",
+      description:
+        "Send yourself a message later: at a time, after a delay, or when this chat's usage window resets. The message runs as your next turn, once.",
+      inputSchema: z
+        .object({
+          message: z
+            .string()
+            .trim()
+            .min(1, "message is required")
+            .max(
+              SCHEDULE_MESSAGE_MAX_CHARS,
+              `message must be at most ${SCHEDULE_MESSAGE_MAX_CHARS} characters`,
+            ),
+          at: z.iso
+            .datetime({ offset: true })
+            .optional()
+            .describe("ISO 8601 time to send it, for example 2026-12-05T09:30:00Z."),
+          delay: scheduleDurationInputSchema
+            .optional()
+            .describe("Wait this long first, for example 2h, 45m or 2h30m."),
+          reset: z
+            .boolean()
+            .optional()
+            .describe("Send when this chat's connection has usage again."),
+          agentId: z
+            .string()
+            .optional()
+            .describe("Your own agent id; naming another agent is refused."),
+        })
+        .superRefine((value, context) => {
+          const chosen = [value.at !== undefined, value.delay !== undefined, value.reset === true];
+          if (chosen.filter(Boolean).length !== 1) {
+            context.addIssue({
+              code: "custom",
+              message: "Choose exactly one of at, delay or reset",
+              path: ["at"],
+            });
+          }
+        }),
+      outputSchema: ScheduleSummarySchema.shape,
+    },
+    async ({ message, at, delay, reset, agentId }) => {
+      const { caller, agentId: callerId } = requireCallerAgent("schedule_message");
+      assertSelfAgentId("schedule_message", agentId);
+      if (!scheduleService) throw new Error("Schedule service is not configured");
+      const pending = (await callerSelfSchedules()).filter(
+        (schedule) => schedule.status === "active",
+      );
+      if (pending.length >= SCHEDULE_MESSAGE_MAX_PENDING) {
+        throw new PaseoToolInputError(
+          `You already have ${pending.length} pending schedules; wait for one to run or delete one with delete_heartbeat.`,
+        );
+      }
+
+      const now = Date.now();
+      let cadence: ScheduleCadence;
+      if (reset === true) {
+        // The host reconciles this anchor with the live window on every tick; a reading it
+        // cannot resolve holds the schedule rather than firing at a guessed time.
+        cadence = {
+          type: "atReset",
+          connectionId: caller.provider,
+          anchorResetsAt: new Date(now).toISOString(),
+        };
+      } else if (delay !== undefined) {
+        cadence = {
+          type: "at",
+          at: new Date(now + parseDurationString(delay)).toISOString(),
+        };
+      } else if (at !== undefined) {
+        cadence = { type: "at", at: new Date(Date.parse(at)).toISOString() };
+      } else {
+        throw new PaseoToolInputError("Choose exactly one of at, delay or reset");
+      }
+
+      const schedule = await scheduleService.create({
+        ...(scope === "top-level" ? { routingEntryBlocked: !options.routingEntryOwner } : {}),
+        prompt: message,
+        cadence,
+        target: { type: "agent", agentId: callerId },
+        name: SCHEDULED_MESSAGE_NAME,
+        maxRuns: 1,
+      });
       return {
         content: [],
         structuredContent: ensureValidJson(toScheduleSummary(schedule)),
@@ -4330,6 +4576,92 @@ function createToolCatalog(
       return {
         content: [],
         structuredContent: ensureValidJson({ schedules }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_scheduled_messages",
+    {
+      title: "List scheduled messages",
+      description:
+        "List the schedules that will wake you: messages, heartbeats and usage-reset waits aimed at this chat.",
+      inputSchema: z.object({
+        agentId: z
+          .string()
+          .optional()
+          .describe("Your own agent id; naming another agent is refused."),
+      }),
+      outputSchema: { messages: z.array(ScheduleSummarySchema) },
+    },
+    async ({ agentId }) => {
+      requireCallerAgent("list_scheduled_messages");
+      assertSelfAgentId("list_scheduled_messages", agentId);
+      const messages = (await callerSelfSchedules())
+        .filter((schedule) => schedule.status === "active")
+        .sort(
+          (left, right) =>
+            (left.nextRunAt ?? "").localeCompare(right.nextRunAt ?? "") ||
+            left.id.localeCompare(right.id),
+        )
+        .map(toScheduleSummary);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ messages }),
+      };
+    },
+  );
+
+  registerTool(
+    "get_usage_status",
+    {
+      title: "Get usage status",
+      description:
+        "Read the usage windows and next reset for this chat's current connection and model. Read-only: it never contacts the provider.",
+      inputSchema: z.object({
+        agentId: z
+          .string()
+          .optional()
+          .describe("Your own agent id; naming another agent is refused."),
+      }),
+      outputSchema: {
+        connectionId: z.string(),
+        model: z.string().nullable(),
+        windows: z.array(
+          z.object({
+            id: z.string(),
+            label: z.string(),
+            shortLabel: z.string().optional(),
+            usedPct: z.number().nullable().optional(),
+            remainingPct: z.number().nullable().optional(),
+            resetsAt: z.string().nullable().optional(),
+            durationSeconds: z.number().optional(),
+            runsOutAt: z.string().nullable().optional(),
+            tone: z.enum(["default", "ok", "warning", "danger"]).optional(),
+          }),
+        ),
+        resetsAt: z.string().nullable(),
+      },
+    },
+    async ({ agentId }) => {
+      const { caller, agentId: callerId } = requireCallerAgent("get_usage_status");
+      assertSelfAgentId("get_usage_status", agentId);
+      if (!options.usageStatus) {
+        throw new PaseoToolInputError("Usage status is unavailable on this host.");
+      }
+      const reported = await options.usageStatus(callerId);
+      const now = Date.now();
+      const resets = reported
+        .map((window) => Date.parse(window.resetsAt ?? ""))
+        .filter((at) => Number.isFinite(at) && at > now);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          connectionId: caller.provider,
+          model: caller.config?.model ?? null,
+          windows: reported,
+          resetsAt: resets.length > 0 ? new Date(Math.min(...resets)).toISOString() : null,
+        }),
       };
     },
   );
@@ -4400,7 +4732,7 @@ function createToolCatalog(
         throw new Error("Schedule service is not configured");
       }
 
-      await requireManagedSchedule(id);
+      await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
       await runScheduleAction(() => scheduleService.resume(id));
       return {
         content: [],
@@ -4508,7 +4840,15 @@ function createToolCatalog(
           "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
         );
       }
-      const schedule = await scheduleService.update(updateInput);
+      await protect.assertMayRunSchedule(
+        existing.target.type === "new-agent" && updateInput.newAgentConfig
+          ? applyNewAgentConfig(existing.target, updateInput.newAgentConfig)
+          : existing.target,
+      );
+      const schedule = await scheduleService.update(
+        updateInput,
+        scope === "top-level" && !options.routingEntryOwner,
+      );
 
       return {
         content: [],
@@ -4555,7 +4895,7 @@ function createToolCatalog(
       if (!scheduleService) {
         throw new Error("Schedule service is not configured");
       }
-      await requireManagedSchedule(id);
+      await protect.assertMayRunSchedule((await requireManagedSchedule(id)).target);
       const schedule = await runScheduleAction(() => scheduleService.runOnce(id));
       return {
         content: [],
@@ -4830,6 +5170,8 @@ function createToolCatalog(
     async ({ agentId: requestedAgentId, modeId }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
       // Checked here as well as in AgentManager.setAgentMode so a refusal never loads the target.
+      await protect.assertMayManage(agentId, "change the mode of");
+      await protect.assertHelperFreedom({ agentId, modeId });
       assertActorMayChangeMode(modeActor, agentManager, agentId, modeId);
       const result = await setAgentModeCommand(
         { agentManager },
@@ -4860,7 +5202,11 @@ function createToolCatalog(
       },
     },
     async () => {
-      const permissions = agentManager.listAgents().flatMap((agent) => {
+      const visible: ReturnType<typeof agentManager.listAgents> = [];
+      for (const agent of agentManager.listAgents()) {
+        if (await protect.canSeeRequestsOf(agent)) visible.push(agent);
+      }
+      const permissions = visible.flatMap((agent) => {
         const payload = toAgentPayload(agent);
         return payload.pendingPermissions.map((request) => ({
           agentId: agent.id,
@@ -4893,6 +5239,7 @@ function createToolCatalog(
     },
     async ({ agentId: requestedAgentId, requestId, response }) => {
       const agentId = await resolveToolAgentId(requestedAgentId);
+      await protect.assertMayRespond(agentId, requestId, response);
       await respondToAgentPermission({
         agentManager,
         agentId,
@@ -4939,11 +5286,6 @@ function createToolCatalog(
   registerAgentEngineeringToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
     options.agentEngineering,
-    registerTool,
-  );
-  registerChatShareToolsInScope(
-    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.chatShare,
     registerTool,
   );
   registerBotsPageToolsInScope(
@@ -5132,6 +5474,14 @@ function createToolCatalog(
     })) {
       registerTool(binding.name, binding.config, binding.handler);
     }
+  }
+
+  if (options.chatArtifacts && callerAgentId) {
+    const binding = createChatArtifactsToolBinding({
+      service: options.chatArtifacts,
+      callerAgentId,
+    });
+    registerTool(binding.name, binding.config, binding.handler);
   }
 
   if (options.messageReactions && callerAgentId) {

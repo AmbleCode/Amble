@@ -885,10 +885,60 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
             agentMessageQueueSchema.name,
           ),
         ),
-      ).toEqual({ version: 2 });
+      ).toEqual({ version: 3 });
       database.close();
       openDatabases.pop();
     }
+  });
+
+  test("v2 queue migration protects unattributed rows and preserves agent attribution", async () => {
+    const home = await createTempHome();
+    const legacy = openDaemonDatabase({
+      path: join(home, "paseo.db"),
+      modules: [
+        { ...agentMessageQueueSchema, migrations: agentMessageQueueSchema.migrations.slice(0, 2) },
+      ],
+      logger: createTestLogger(),
+    });
+    const source = { kind: "agent-message", agentId: "sender" };
+    try {
+      legacy.write((sql) => {
+        sql.run(
+          "INSERT INTO agent_message_queue_recipients (recipient_id, next_seq) VALUES (?, ?)",
+          "agent-1",
+          3,
+        );
+        for (const row of [
+          { id: "unattributed", seq: 1, sourceJson: null },
+          { id: "agent-message", seq: 2, sourceJson: JSON.stringify(source) },
+        ]) {
+          sql.run(
+            "INSERT INTO agent_message_queue_items (recipient_id, id_json, seq, enqueued_at, text_json, " +
+              "attachments_json, source_json, unarchive, clear_pending_permissions, held, state) " +
+              "VALUES (?, ?, ?, ?, ?, '[]', ?, 1, 0, 0, 'queued')",
+            "agent-1",
+            JSON.stringify(row.id),
+            row.seq,
+            "2026-11-30T07:00:00.000Z",
+            JSON.stringify("saved in v2"),
+            row.sourceJson,
+          );
+        }
+      });
+    } finally {
+      legacy.close();
+    }
+
+    const database = openQueueDatabase(home);
+    const store = createSqliteAgentMessageQueueStore(database);
+    const [unattributed, agent] = await store.listAll();
+    expect(unattributed).toMatchObject({
+      id: "unattributed",
+      source: null,
+      routingEntryBlocked: true,
+    });
+    expect(agent).toMatchObject({ id: "agent-message", source });
+    expect(agent).not.toHaveProperty("routingEntryBlocked");
   });
 
   test("registers agent_message_queues schema alongside timelineSchema and leaves empty recipients untouched", async () => {
@@ -906,7 +956,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
         "agent_message_queues",
       ),
     );
-    expect(version).toEqual({ version: 2, min_reader_version: 1 });
+    expect(version).toEqual({ version: 3, min_reader_version: 1 });
 
     const store = createSqliteAgentMessageQueueStore(database);
     expect(await store.listByRecipient("agent-1")).toEqual([]);

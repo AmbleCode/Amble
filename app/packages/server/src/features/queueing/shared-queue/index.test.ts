@@ -29,6 +29,37 @@ function publish(queue: SharedPendingQueue, attachmentCount = 0) {
 }
 
 describe("SharedPendingQueue", () => {
+  test("a republished publisher order is the order the host sends offline", async () => {
+    const sent: string[] = [];
+    const dispatch = vi.fn(async (entry: { id: string }) => {
+      sent.push(entry.id);
+      return true;
+    });
+    const queue = new SharedPendingQueue(undefined, dispatch);
+    const publishItems = (sourceId: string, ids: string[]) =>
+      queue.publish({
+        sourceId,
+        sourceLabel: sourceId,
+        notificationSource: { principalId: "owner", clientId: sourceId },
+        agentId: "agent",
+        workspaceId: "workspace",
+        agentLabel: "Conversation",
+        items: ids.map((id) => ({ id, text: id, attachmentCount: 0 })),
+        mode: "merge",
+      });
+    try {
+      publishItems("phone", ["a", "b"]);
+      publishItems("tablet", ["other"]);
+      const reordered = publishItems("phone", ["b", "a", "c"]);
+      // The other device keeps its place between the two this one swapped.
+      expect(reordered.entries.map((entry) => entry.id)).toEqual(["b", "a", "other", "c"]);
+      queue.removeSource("phone");
+      await vi.waitFor(() => expect(sent).toEqual(["b"]));
+    } finally {
+      queue.close();
+    }
+  });
+
   test("composer drafts survive disconnect and restart without dispatch, then requeue in place", async () => {
     const root = mkdtempSync(join(tmpdir(), "queue-composer-hold-"));
     const persisted = new SharedQueuePersistence(join(root, "queue.json"));

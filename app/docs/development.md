@@ -62,6 +62,15 @@ PASEO_DEV_SEED_HOME=/path/to/home npm run dev # seed from a different source hom
 PASEO_DEV_RESET_HOME=1 npm run dev            # clear and reseed the derived worktree home
 ```
 
+### Example data for the Bots layout
+
+`npm run dev:seed` empties and refills the managed development home (`.dev/amble-home`) with four example projects, five Bots (idle, with a routine, with memory, waiting on you, and out of usage), two Bots projects and a few chats. The example repositories are throwaway Git repos in `LyreEngineering/tmp/amble-test-projects` (or `.dev/test-projects` outside that layout) plus `examples/file-readers`. It writes records only, through the daemon's own storage modules, and uses no provider, key or network; the sample chats name a provider that no daemon registers, so they show as unavailable rather than able to run.
+
+- It only rebuilds a home directly under this checkout's `.dev`. It refuses when `AMBLE_HOME`, `LYRE_HOME` or `PASEO_HOME` points anywhere else, and when the home's pid file names a live daemon. Stop the daemon first.
+- To rebuild the home a desktop dev run on Windows is using, stop that run, then `npm run dev:seed`. The daemon service (and the app that connects to it) reads `.dev/paseo-home`: stop it, then `npm run dev:seed -- --home .dev/paseo-home`. To try it without touching that home, `npm run dev:seed -- --home .dev/seed-try` and start a daemon with `PASEO_HOME` set to that folder.
+- The dev daemon and desktop services seed the home they read when it has not been used yet. A used home is never reseeded implicitly. The services drop the installed app's home settings, even when started from inside Amble (`AMBLE_DEV_KEEP_ENV=1` keeps them). `AMBLE_DEV_NO_SEED=1` keeps a first run empty.
+- Some Bot states are live, not stored: a question or approval waiting on you and a usage hold exist only while the daemon holds them in memory. The seed gives the waiting Bot a chat marked as needing attention and the held Bot a usage-limit error in its chat; the Needs you list and the hold banner appear only when a real run raises them. Ordinary chats show their title and project but no transcript, because transcripts come from the provider.
+
 ### Daemon endpoints
 
 - Stable daemon launched by the desktop app: `localhost:6777`.
@@ -376,7 +385,7 @@ the daemon-global Git process limits in `$PASEO_HOME/config.json`:
 }
 ```
 
-Reload the daemon with `paseo reload`. Environment-variable overrides still require a restart because
+Reload the daemon with `amble reload`. Environment-variable overrides still require a restart because
 the launch environment remains authoritative. Lower values reduce machine pressure but make Git-backed workspace state and
 Git RPCs wait longer. See [Git process limits](data-model.md#git-process-limits) for defaults,
 semantics, and environment-variable overrides.
@@ -476,21 +485,21 @@ so the port may already be bound. `portScript` takes precedence when both values
 
 ## Bundled daemon web UI
 
-> The user-facing guide for this feature (enabling it, reverse proxy, TLS, tunnels, security) lives at [public-docs/web-ui.md](../public-docs/web-ui.md). This section is the contributor/build reference: how the artifact is produced, bundled, and excluded from desktop packaging.
+> The user-facing guide for this feature (enabling it, reverse proxy, TLS, tunnels, security) lives at public-docs/web-ui.md. This section is the contributor/build reference: how the artifact is produced, bundled, and excluded from desktop packaging.
 
 The daemon can optionally serve the browser web client from the same HTTP server. This is disabled by default.
 
 Enable it in persistent configuration:
 
 ```bash
-paseo daemon config set features.webUi.enabled true
-paseo daemon start
+amble daemon config set features.webUi.enabled true
+amble daemon start
 ```
 
 Or set the environment variable:
 
 ```bash
-PASEO_WEB_UI_ENABLED=true paseo daemon run
+PASEO_WEB_UI_ENABLED=true amble daemon run
 ```
 
 Or persist it in `config.json`:
@@ -629,7 +638,7 @@ install.
 
 Use `npm run cli` to run the in-repo CLI from source (`npx tsx packages/cli/src/index.ts`). The script wraps the CLI with `scripts/dev-home.sh`, so it automatically uses this checkout's `.dev/paseo-home` and dev daemon endpoint unless you pass an explicit override. The globally installed `paseo` binary on macOS is a symlink into the installed Amble desktop app, not this checkout — use it to drive the desktop's built-in daemon, but use `npm run cli` when you want to talk to the CLI you are editing.
 
-Canonical automation uses `paseo project create/ls/rename/delete`, `paseo workspace create/ls/rename/archive`, `paseo heartbeat create/update/delete`, and the full `paseo schedule` group. MCP heartbeat automation is intentionally smaller: create and delete only. Detach remains an explicit user lifecycle action rather than an agent tool. `paseo run --new-workspace local|worktree` composes workspace creation with agent creation. The old `paseo worktree` and `paseo run --worktree` forms are hidden compatibility aliases.
+Canonical automation uses `amble project create/ls/rename/delete`, `amble workspace create/ls/rename/archive`, `amble heartbeat create/update/delete`, and the full `amble schedule` group. MCP heartbeat automation is intentionally smaller: create and delete only. Detach remains an explicit user lifecycle action rather than an agent tool. `amble run --new-workspace local|worktree` composes workspace creation with agent creation. The old `paseo worktree` and `amble run --worktree` forms are hidden compatibility aliases.
 
 ```bash
 npm run cli -- ls -a -g              # List all agents globally
@@ -649,13 +658,13 @@ npm run cli -- --host ssh://user@host ls -a
 ```
 
 Set `PASEO_HOST` to use the same target across invocations. An explicit
-selector overrides both environment selectors. With both `PASEO_HOME` and `PASEO_HOST` set, pass an explicit selector. See [CLI target selection](../public-docs/cli.md#select-one-daemon).
+selector overrides both environment selectors. With both `PASEO_HOME` and `PASEO_HOST` set, pass an explicit selector. See CLI target selection.
 
-In an SSH URI, the URL port is the SSH server port. The remote daemon defaults to `127.0.0.1:6767`; use `?daemonPort=7777` to override it. The transport runs non-interactively through the local OpenSSH client and never installs, starts, or configures the remote daemon. User-facing setup and troubleshooting live in [public-docs/connectivity.md](../public-docs/connectivity.md#ssh).
+In an SSH URI, the URL port is the SSH server port. The remote daemon defaults to `127.0.0.1:6767`; use `?daemonPort=7777` to override it. The transport runs non-interactively through the local OpenSSH client and never installs, starts, or configures the remote daemon. User-facing setup and troubleshooting live in public-docs/connectivity.md.
 
 Desktop integrations can focus an existing agent without creating one or
 sending a message. Use `paseo://h/<server-id>/agent/<agent-id>`, or run
-`paseo agent open <agent-id>`. The CLI reads the local daemon's server ID by
+`amble agent open <agent-id>`. The CLI reads the local daemon's server ID by
 default; pass `--server <server-id>` when targeting another server.
 
 ## Agent state

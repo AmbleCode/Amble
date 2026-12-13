@@ -5,7 +5,8 @@ import { PreviewTargetSchema } from "./preview-target.js";
 /** Versioned extension of the authenticated preview channel, never an HTTP URL. */
 export const NATIVE_PREVIEW_CHANNEL_VERSION = 2;
 export const NATIVE_PREVIEW_MAX_INPUT_BYTES = 16 * 1024;
-export const NATIVE_PREVIEW_MAX_FRAME_BYTES = 4 * 1024 * 1024;
+// A 13-inch iPad home screen is a 5 MB PNG, so 4 MiB ended the session there.
+export const NATIVE_PREVIEW_MAX_FRAME_BYTES = 16 * 1024 * 1024;
 export const NATIVE_PREVIEW_FRAME_CHUNK_RECORD_BYTES = 60 * 1024;
 export const NATIVE_PREVIEW_FRAME_CHUNK_HEADER_BYTES = 16;
 export const NATIVE_PREVIEW_FRAME_CHUNK_BYTES =
@@ -156,6 +157,9 @@ export const NativePreviewInputSchema = z.discriminatedUnion("kind", [
     .strict(),
   z.object({ kind: z.literal("text"), text: z.string().min(1).max(4096) }).strict(),
   z.object({ kind: z.literal("orientation"), value: z.enum(["portrait", "landscape"]) }).strict(),
+  // Sent only to hosts that advertise `features.nativePreviewDeviceInput`.
+  z.object({ kind: z.literal("button"), value: z.enum(["home", "action"]) }).strict(),
+  z.object({ kind: z.literal("crown"), delta: z.number().min(-10).max(10) }).strict(),
 ]);
 export type NativePreviewInput = z.infer<typeof NativePreviewInputSchema>;
 const RequestBinding = {

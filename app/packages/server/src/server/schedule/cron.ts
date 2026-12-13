@@ -83,6 +83,12 @@ export function validateScheduleCadence(cadence: ScheduleCadence): void {
     if (!Number.isFinite(Date.parse(cadence.at))) throw new Error("SCHEDULE_AT_INVALID");
     return;
   }
+  if (cadence.type === "atReset") {
+    if (!cadence.connectionId.trim()) throw new Error("SCHEDULE_ATRESET_CONNECTION_REQUIRED");
+    if (!Number.isFinite(Date.parse(cadence.anchorResetsAt)))
+      throw new Error("SCHEDULE_ATRESET_ANCHOR_INVALID");
+    return;
+  }
   if (cadence.type === "cron") {
     const error = validateCronExpression(cadence.expression);
     if (error) {
@@ -94,9 +100,17 @@ export function validateScheduleCadence(cadence: ScheduleCadence): void {
   }
 }
 
+function offsetReaderFor(timeZone: string | undefined) {
+  return timeZone === undefined || timeZone === "UTC"
+    ? undefined
+    : createCronOffsetReader(timeZone);
+}
+
 export function computeNextRunAt(cadence: ScheduleCadence, after: Date): Date {
   // This is the sole eligibility timestamp; the service never asks for a successor.
   if (cadence.type === "at") return new Date(cadence.at);
+  // The anchor is the best known end; a tick reconciles it with the live usage window.
+  if (cadence.type === "atReset") return new Date(cadence.anchorResetsAt);
   if (cadence.type === "every") {
     // COMPAT(scheduleEveryMs): execute legacy persisted rolling intervals until the
     // compatibility floor reaches v0.2.0. Added in v0.2.0; remove after 2027-01-17.
@@ -122,10 +136,7 @@ export function computeNextRunAt(cadence: ScheduleCadence, after: Date): Date {
   const firstMinute = (Math.floor(after.getTime() / MINUTE_MS) + 1) * MINUTE_MS;
   const firstDay = Math.floor(firstMinute / DAY_MS) * DAY_MS;
   const limit = firstDay + (GREGORIAN_CYCLE_DAYS + 2) * DAY_MS;
-  const readOffset =
-    cadence.timezone === undefined || cadence.timezone === "UTC"
-      ? undefined
-      : createCronOffsetReader(cadence.timezone);
+  const readOffset = offsetReaderFor(cadence.timezone);
   const matchingMinutes = getMatchingMinutes(cron);
 
   const findMatch = (start: number, end: number, offset: number): number | undefined => {

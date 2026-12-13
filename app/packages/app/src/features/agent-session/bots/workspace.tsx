@@ -7,17 +7,20 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { ScrollView, Text, View, useWindowDimensions } from "react-native";
+import { useStableEvent } from "@/hooks/use-stable-event";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { ArrowLeft, Menu, PanelLeft, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useBotScopeView, type BotScope } from "./use-bot-scope";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { WindowChromeRegion } from "@/utils/desktop-window";
 import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsOverview } from "./bots-overview";
 import { moveBotsProject } from "./project-headings/model";
 import { dotsRepository } from "./device-store";
-import { BotsHostLinks, BotsHostSync } from "./host-sync";
+import { BotsHostSync, BotsHostSyncOwner } from "./host-sync";
 import { ProjectBoard } from "./project-board";
 import {
   ProjectSettingsToggle,
@@ -30,6 +33,7 @@ import { useBotSettingsPane } from "./use-bot-settings-pane";
 import { BotSettingsSwipeSurface } from "./settings-swipe";
 import { MascotChoiceProvider } from "./mascot-choice";
 import { NotificationAvatarCopies } from "./notification-avatar-copies";
+import { BotsSaveRecovery } from "./save-recovery";
 import { MascotStatusProvider } from "./mascot-status";
 import {
   LookPreferenceProvider,
@@ -105,12 +109,6 @@ function workspaceSaveLabel(status: DotsSnapshot["status"]): string {
   if (status === "saving") return "Saving…";
   if (status === "loading") return "Loading…";
   return "Changes need attention";
-}
-function workspaceSaveNotice(status: DotsSnapshot["status"], ready: boolean): string {
-  if (status === "conflict")
-    return "Bots changed in another window. Your edits are still here. Copy a backup before loading the saved version.";
-  if (ready) return "Could not save Bots. Your edits are still here. Retry or copy a backup.";
-  return "Could not load saved Bots. Existing data has been kept. Retry to load it.";
 }
 function useCloseDrawerOnEscape(enabled: boolean, close: () => void) {
   useEffect(() => {
@@ -320,6 +318,7 @@ export function DotsWorkspace({
   pages,
   pagesOpen = false,
   pagesBeside = false,
+  sidePane,
 }: {
   navigationDrawer?: boolean; // PROTOTYPE (phase A screenshots only)
   snapshot: DotsSnapshot;
@@ -337,6 +336,11 @@ export function DotsWorkspace({
   pagesOpen?: boolean;
   /** Show the pages beside the main area instead of replacing it (wide screens). */
   pagesBeside?: boolean;
+  /**
+   * What the caller shows on the right-hand side (the Computer pane, a page beside the chat). It
+   * and the Bot settings pane take turns: opening either one closes the other.
+   */
+  sidePane?: { open: boolean; close(): void };
   retry(): void;
   copyBackup(): void;
   reloadSaved(): void;
@@ -701,6 +705,18 @@ export function DotsWorkspace({
     closeProjectPane,
   });
   showBotPaneRef.current = botPane.show;
+  const sidePaneOpen = sidePane?.open ?? false;
+  // Stable, so the effect below runs only when the settings pane docks, not when the caller's
+  // side pane changes.
+  const closeSidePane = useStableEvent(() => sidePane?.close());
+  const closeBotSettingsPane = botPane.close;
+  useEffect(() => {
+    if (sidePaneOpen) closeBotSettingsPane();
+  }, [sidePaneOpen, closeBotSettingsPane]);
+  const dockedBotId = botPane.docked?.id;
+  useEffect(() => {
+    if (dockedBotId) closeSidePane();
+  }, [dockedBotId, closeSidePane]);
   useEffect(() => {
     // Wait until the requested Bot is the open one, so the bar (not the sheet) shows it.
     if (!active || !settingsRequest || botPane.dot?.id !== settingsRequest.dotId) return;
@@ -898,43 +914,44 @@ export function DotsWorkspace({
     ],
   );
   const content = (
-    <MascotChoiceProvider dots={data.dots}>
-      <MascotStatusProvider dots={data.dots} chats={data.chats}>
-        <PetLibraryHosts />
-        <NotificationAvatarCopies dots={data.dots} ready={ready} />
-        <BotsHostLinks repository={dotsRepository} />
-        <BotPetHost
-          dots={data.dots}
-          selectedDotId={data.tab === "dots" ? data.selectedDotId : null}
-        />
-        <PetCommandCenter
-          dot={
-            data.tab === "dots"
-              ? data.dots.find((entry) => entry.id === data.selectedDotId)
-              : undefined
-          }
-          setMascot={setBotMascot}
-        />
-        <BotSettingsSwipeSurface
-          enabled={compact && presentation.contentActive && !creatingBot && Boolean(botPane.dot)}
-          onOpen={botPane.toggle}
-        >
-          <View style={styles.root}>
-            {renderHeader ? (
-              renderHeader(header)
-            ) : (
-              <View style={styles.topbar}>
-                {header.navigation}
-                {header.breadcrumb}
-                {header.status}
-              </View>
-            )}
-            <WorkspaceSaveRecovery
-              snapshot={snapshot}
-              retry={retry}
-              copyBackup={copyBackup}
-              reloadSaved={reloadSaved}
-            />
+    <>
+      <PetLibraryHosts />
+      <NotificationAvatarCopies dots={data.dots} ready={ready} />
+      <BotsHostSyncOwner repository={dotsRepository} />
+      <BotPetHost
+        dots={data.dots}
+        selectedDotId={data.tab === "dots" ? data.selectedDotId : null}
+      />
+      <PetCommandCenter
+        dot={
+          data.tab === "dots"
+            ? data.dots.find((entry) => entry.id === data.selectedDotId)
+            : undefined
+        }
+        setMascot={setBotMascot}
+      />
+      <BotSettingsSwipeSurface
+        enabled={compact && presentation.contentActive && !creatingBot && Boolean(botPane.dot)}
+        onOpen={botPane.toggle}
+      >
+        <View style={styles.root}>
+          {renderHeader ? (
+            renderHeader(header)
+          ) : (
+            <View style={styles.topbar}>
+              {header.navigation}
+              {header.breadcrumb}
+              {header.status}
+            </View>
+          )}
+          <BotsSaveRecovery
+            snapshot={snapshot}
+            retry={retry}
+            copyBackup={copyBackup}
+            reloadSaved={reloadSaved}
+          />
+          {/* Below the header, so nothing here is under the window controls. */}
+          <WindowChromeRegion corners="none">
             <WorkspaceBody
               ready={ready}
               destination={destination}
@@ -983,52 +1000,54 @@ export function DotsWorkspace({
                 {navigation}
               </BotsNavigationArea>
             </WorkspaceBody>
-            <CreateBotSheet
-              key={createSession}
-              visible={active && creatingBot}
-              onClose={closeCreateBot}
-              create={createBot}
-              hosts={actions.hosts}
-              spaces={data.spaces}
-              defaultPolicy={data.policy}
+          </WindowChromeRegion>
+          <CreateBotSheet
+            key={createSession}
+            visible={active && creatingBot}
+            onClose={closeCreateBot}
+            create={createBot}
+            hosts={actions.hosts}
+            spaces={data.spaces}
+            defaultPolicy={data.policy}
+          />
+          {editingDot && (
+            <DotSettings
+              key={editingDot.id}
+              dot={editingDot}
+              data={data}
+              actions={actions}
+              close={closeDotSettings}
+              visible={presentation.editingVisible}
+              initialGroup={editing?.group}
+              tools={editingTools}
             />
-            {editingDot && (
-              <DotSettings
-                key={editingDot.id}
-                dot={editingDot}
+          )}
+          <AdaptiveModalSheet
+            visible={presentation.editingVisible && !!editingSpace}
+            onClose={handlers.closeEditing}
+            header={presentation.editingHeader}
+          >
+            {editingSpace && (
+              <SpaceSettings
+                key={editingSpace.id}
+                space={editingSpace}
                 data={data}
                 actions={actions}
-                close={closeDotSettings}
-                visible={presentation.editingVisible}
-                initialGroup={editing?.group}
-                tools={editingTools}
+                close={handlers.closeEditing}
               />
             )}
-            <AdaptiveModalSheet
-              visible={presentation.editingVisible && !!editingSpace}
-              onClose={handlers.closeEditing}
-              header={presentation.editingHeader}
-            >
-              {editingSpace && (
-                <SpaceSettings
-                  key={editingSpace.id}
-                  space={editingSpace}
-                  data={data}
-                  actions={actions}
-                  close={handlers.closeEditing}
-                />
-              )}
-            </AdaptiveModalSheet>
-          </View>
-        </BotSettingsSwipeSurface>
-      </MascotStatusProvider>
-    </MascotChoiceProvider>
+          </AdaptiveModalSheet>
+        </View>
+      </BotSettingsSwipeSurface>
+    </>
   );
   return (
     <BotLookFrame
       look={{ host: lookHost, active }}
       preference={{ preference: lookPreference }}
       mention={{ router: mentionRouter }}
+      choice={{ dots: data.dots }}
+      status={{ dots: data.dots, chats: data.chats }}
     >
       {content}
     </BotLookFrame>
@@ -1039,17 +1058,25 @@ function BotLookFrame({
   look,
   preference,
   mention,
+  choice,
+  status,
   children,
 }: {
   look: Omit<ComponentProps<typeof HostBotLookProvider>, "children">;
   preference: Omit<ComponentProps<typeof LookPreferenceProvider>, "children">;
   mention: Omit<ComponentProps<typeof BotMentionProvider>, "children">;
+  choice: Omit<ComponentProps<typeof MascotChoiceProvider>, "children">;
+  status: Omit<ComponentProps<typeof MascotStatusProvider>, "children">;
   children: ReactNode;
 }) {
   return (
     <HostBotLookProvider {...look}>
       <LookPreferenceProvider {...preference}>
-        <BotMentionProvider {...mention}>{children}</BotMentionProvider>
+        <BotMentionProvider {...mention}>
+          <MascotChoiceProvider {...choice}>
+            <MascotStatusProvider {...status}>{children}</MascotStatusProvider>
+          </MascotChoiceProvider>
+        </BotMentionProvider>
       </LookPreferenceProvider>
     </HostBotLookProvider>
   );
@@ -1467,50 +1494,6 @@ function WorkspaceContent({
           settings={settings}
         />
       )}
-    </View>
-  );
-}
-
-function WorkspaceSaveRecovery({
-  snapshot,
-  retry,
-  copyBackup,
-  reloadSaved,
-}: {
-  snapshot: DotsSnapshot;
-  retry(): void;
-  copyBackup(): void;
-  reloadSaved(): void;
-}) {
-  const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const { status, ready, code } = snapshot;
-  if (status !== "error" && status !== "conflict") return null;
-  return (
-    <View style={styles.notice}>
-      <Text accessibilityRole="alert" style={styles.error}>
-        {t(workspaceSaveNotice(status, ready))}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {code}
-      </Text>
-      <View style={styles.row}>
-        {status !== "conflict" && (
-          <Button size="sm" variant="outline" onPress={retry}>
-            {t("Retry")}
-          </Button>
-        )}
-        {ready && (
-          <Button size="sm" variant="outline" onPress={copyBackup}>
-            {t("Copy all Bots data")}
-          </Button>
-        )}
-        {status === "conflict" && (
-          <Button size="sm" variant="outline" onPress={reloadSaved}>
-            {t("Load saved version")}
-          </Button>
-        )}
-      </View>
     </View>
   );
 }

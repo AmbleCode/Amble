@@ -9,6 +9,8 @@ const composerHostEdges = vi.hoisted(() => ({
   features: new Set<string>(),
   /** Saved computers. The real new-chat screen selects its route's computer only from these. */
   hosts: [] as unknown[],
+  /** The model saved for a draft; null reads the fixture's usual choice. */
+  launchModel: null as string | null,
   /** Bot run schedules as the computer keeps them; "unreadable" makes its reads fail. */
   schedules: new Map<string, unknown>(),
 }));
@@ -116,7 +118,10 @@ vi.mock("@/hooks/use-providers-snapshot", () => {
         enabled: true,
         status: "ready",
         notInstalled: false,
-        models: [{ id: "gpt-6.1-sol", label: "GPT-6.1 Sol", provider: "codex" }],
+        models: [
+          { id: "gpt-6.1-sol", label: "GPT-6.1 Sol", provider: "codex" },
+          { id: "gpt-6.1-mini", label: "GPT-6.1 Mini", provider: "codex" },
+        ],
       },
     ],
     isLoading: false,
@@ -130,6 +135,7 @@ vi.mock("@/hooks/use-providers-snapshot", () => {
 });
 vi.mock("@/agent-profiles", () => {
   const intent = { ready: true, error: null, setup: { provider: "codex", model: "gpt-6.1-sol" } };
+  let chosen: typeof intent | undefined;
   return {
     useAgentProfiles: () => ({ profiles: [], isLoading: false, error: null }),
     saveAgentProfileDraftIntent: async () => {},
@@ -138,7 +144,12 @@ vi.mock("@/agent-profiles", () => {
     AgentProfilesSection: () => {
       throw new Error("Profile settings are outside this host-edge fixture");
     },
-    useAgentProfileDraftIntent: () => intent,
+    useAgentProfileDraftIntent: () => {
+      const model = composerHostEdges.launchModel;
+      if (!model) return intent;
+      chosen ??= { ready: true, error: null, setup: { provider: "codex", model } };
+      return chosen;
+    },
     useAgentProfilePicker: () => null,
     useAgentProfileEditor: () => ({ element: null }),
     useAgentProfileApply: () => null,

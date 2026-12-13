@@ -110,6 +110,8 @@ async function seedCompleted(page: Page, pending = false) {
     };
     target.__downloadFixture = fixture;
     target.ambleDesktop = {
+      // The real preload always exposes events; app overlays subscribe as soon as it exists.
+      events: { on: async () => () => {} },
       fileDownloadActions: async (input) => {
         fixture.calls.push(input);
         if (input.action === "open" && fixture.pending)

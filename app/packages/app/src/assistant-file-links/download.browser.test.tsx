@@ -24,7 +24,10 @@ vi.mock("@/hooks/use-file-download", () => ({
     return downloads.download;
   },
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => desktop.local }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useIsLocalDaemon: () => desktop.local,
+}));
 vi.mock("@/desktop/host", async () => ({
   ...(await vi.importActual("@/desktop/host")),
   getDesktopHost: () => ({
@@ -73,7 +76,8 @@ vi.mock("lucide-react-native", async () => {
   );
   return { ...original, ...Object.fromEntries(icons) };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-svg")>()),
   default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),
@@ -189,7 +193,9 @@ for (const width of [390, 1200]) {
     await defaultApplication.click();
     await expect
       .poll(() => showError.mock.calls)
-      .toEqual([["Couldn't open the file or folder. (DESKTOP_OPEN_FAILED)", { variant: "error" }]]);
+      .toEqual([
+        ["Couldn't open the file in its default app (DESKTOP_OPEN_FAILED)", { variant: "error" }],
+      ]);
   });
 
   test(`chat file download is reachable at ${width}px with existing actions retained`, async () => {

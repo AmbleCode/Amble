@@ -2604,3 +2604,21 @@ test("#11529: selectProviderUsageEnv keeps stock binaries with harmless flags an
   expect(SERVER_CLAUDE_ISOLATING_FLAGS).toEqual(PLUGIN_CLAUDE_ISOLATING_FLAGS);
   expect(SERVER_CODEX_ISOLATING_FLAGS).toEqual(PLUGIN_CODEX_ISOLATING_FLAGS);
 });
+
+test("an agent's cached windows are read without discovering or fetching", async () => {
+  const { registry, fetched } = observedUsageRegistry(() => 1_000);
+  expect(await registry.cachedAgentWindows("working")).toEqual([]);
+  expect(await registry.cachedAgentWindows("gone")).toEqual([]);
+  expect(fetched).toEqual([]);
+
+  await registry.listReports({ agentId: "working" });
+  expect(fetched).toEqual(["work"]);
+  expect((await registry.cachedAgentWindows("working")).map((window) => window.id)).toEqual([
+    "five_hour",
+    "weekly",
+    "weekly_model_fable",
+  ]);
+  // Another agent's account is not borrowed.
+  expect(await registry.cachedAgentWindows("codex-agent")).toEqual([]);
+  expect(fetched).toEqual(["work"]);
+});

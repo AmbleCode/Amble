@@ -4,6 +4,7 @@ import { hostDisplayName } from "@/types/host-connection";
 export const ADD_HOST_OPTION_ID = "__add_host__";
 export const ALL_HOSTS_OPTION_ID = "__all_hosts__";
 export const ENABLE_BUILT_IN_DAEMON_OPTION_ID = "__enable_built_in_daemon__";
+export const MANAGE_HOSTS_OPTION_ID = "__manage_hosts__";
 
 export function getHostPickerLabel(
   hosts: Array<{ label: string; hostname?: string | null; serverId: string }>,

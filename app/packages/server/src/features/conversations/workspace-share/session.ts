@@ -60,7 +60,10 @@ export function createWorkspaceShareSessionHandler(input: {
         return;
       case "workspace.share.create.request": {
         const { value, error } = await guarded((s) =>
-          s.create(message.agentId, message.acceptedRisk),
+          s.create(message.agentId, message.acceptedRisk, {
+            mode: message.mode,
+            durationMs: message.durationMs,
+          }),
         );
         emit({
           type: "workspace.share.create.response",

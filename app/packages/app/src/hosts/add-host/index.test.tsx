@@ -11,6 +11,8 @@ import { afterEach, expect, it, vi } from "vitest";
 const seen = vi.hoisted(() => ({
   visible: {} as Record<string, boolean>,
   props: {} as Record<string, Record<string, unknown>>,
+  hosts: [] as unknown[],
+  saved: [] as unknown[],
 }));
 function stub(name: string) {
   return (props: { visible?: boolean }) => {
@@ -29,11 +31,19 @@ vi.mock("./internal/scan", () => ({ PairScanContent: () => null }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({ AdaptiveModalSheet: () => null }));
 vi.mock("@/features/pairing/pair-device", () => ({ BrowserAccountComputers: () => null }));
 vi.mock("@/features/conversations/workspace-share/intake", () => ({
-  useOpenSharedChats: () => () => {},
   useOpenJoinedChat: () => () => {},
 }));
 vi.mock("@/features/conversations/workspace-share/add-computer/index", () => ({
   JoinSharedChatModal: stub("sharedChat"),
+}));
+vi.mock("@/runtime/host-runtime", () => ({ useHosts: () => seen.hosts }));
+vi.mock("@/features/conversations/workspace-share/use-saved-chats", () => ({
+  useSavedSharedChats: () => ({
+    chats: seen.saved,
+    loaded: true,
+    reload: vi.fn(),
+    remove: vi.fn(),
+  }),
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 import { AddHostFlowHost, AddHostProvider, useAddHost } from "./index";
@@ -42,6 +52,8 @@ afterEach(() => {
   cleanup();
   seen.visible = {};
   seen.props = {};
+  seen.hosts = [];
+  seen.saved = [];
 });
 
 function Opener({ method }: { method?: "link" | "sharedChat" }) {
@@ -104,4 +116,27 @@ it("Cancel in a join dialog opened without a pasted link returns to the chooser"
   act(() => (seen.props.sharedChat.onCancel as () => void)());
   expect(seen.visible.method).toBe(true);
   expect(seen.visible.link).toBe(false);
+});
+
+// Rule SC-U1 (docs/shared-chat.md): "Join a shared chat" is offered once there is a computer or a
+// saved shared chat; a brand-new person is not shown it.
+it("offers no Join a shared chat choice to someone with no computers and no saved chats", () => {
+  const view = mount();
+  act(() => view.getByTestId("open").click());
+  expect(seen.visible.method).toBe(true);
+  expect(seen.props.method.onJoinSharedChat).toBeUndefined();
+});
+
+it("offers Join a shared chat once a computer is connected", () => {
+  seen.hosts = [{ serverId: "s1" }];
+  const view = mount();
+  act(() => view.getByTestId("open").click());
+  expect(typeof seen.props.method.onJoinSharedChat).toBe("function");
+});
+
+it("offers Join a shared chat to someone who already has a saved shared chat", () => {
+  seen.saved = [{ shareId: "x" }];
+  const view = mount();
+  act(() => view.getByTestId("open").click());
+  expect(typeof seen.props.method.onJoinSharedChat).toBe("function");
 });

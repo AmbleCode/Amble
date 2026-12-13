@@ -6,7 +6,6 @@ import { ScreenTitle } from "./screen-title";
 import { CompactHeader } from "./compact-header";
 import { SidebarMenuToggle } from "./sidebar-menu-toggle";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { WindowChromeSafeArea } from "@/utils/desktop-window";
 
 interface MenuHeaderProps {
   title?: string;
@@ -19,11 +18,13 @@ interface MenuHeaderProps {
 export function MenuHeader({ title, compactTitle, rightContent, borderless }: MenuHeaderProps) {
   const isCompact = useIsCompactFormFactor();
   if (isCompact) {
-    // A narrow desktop window still has its window buttons; keep the header actions clear of them.
     return (
-      <WindowChromeSafeArea placement="inline">
-        <CompactHeader navigation="menu" title={title ?? compactTitle} actions={rightContent} />
-      </WindowChromeSafeArea>
+      <CompactHeader
+        navigation="menu"
+        standalone
+        title={title ?? compactTitle}
+        actions={rightContent}
+      />
     );
   }
   return (

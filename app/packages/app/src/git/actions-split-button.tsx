@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, type ReactElement } from "react";
 import { View, Text, Pressable, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { ChevronDown, GitBranch, MoreVertical } from "lucide-react-native";
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Shortcut } from "@/components/ui/shortcut";
 import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { inlineUnistylesStyle } from "@/styles/unistyles-inline-style";
@@ -122,6 +123,18 @@ export function GitActionMenuItems({ gitActions }: { gitActions: GitActions }) {
   );
 }
 
+function ActionTooltip({ text, children }: { text?: string; children: ReactElement }) {
+  if (!text) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom">
+        <Text style={styles.tooltipText}>{text}</Text>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function GitActionsSplitButton({
   gitActions,
   hideLabels,
@@ -227,31 +240,33 @@ export function GitActionsSplitButton({
     <View style={styles.row}>
       {gitActions.primary ? (
         <View style={styles.splitButton}>
-          <Pressable
-            testID="changes-primary-cta"
-            style={primaryPressableStyle}
-            onPress={handlePrimaryPress}
-            disabled={gitActions.primary.disabled}
-            accessibilityRole="button"
-            accessibilityLabel={gitActions.primary.label}
-          >
-            {gitActions.primary.status === "pending" ? (
-              <LoadingSpinner
-                size="small"
-                color={theme.colors.foreground}
-                style={styles.splitButtonSpinnerOnly}
-              />
-            ) : (
-              <View style={styles.splitButtonContent}>
-                {gitActions.primary.icon}
-                {!hideLabels && (
-                  <Text style={styles.splitButtonText}>
-                    {getActionDisplayLabel(gitActions.primary)}
-                  </Text>
-                )}
-              </View>
-            )}
-          </Pressable>
+          <ActionTooltip text={gitActions.primary.tooltip}>
+            <Pressable
+              testID="changes-primary-cta"
+              style={primaryPressableStyle}
+              onPress={handlePrimaryPress}
+              disabled={gitActions.primary.disabled}
+              accessibilityRole="button"
+              accessibilityLabel={gitActions.primary.label}
+            >
+              {gitActions.primary.status === "pending" ? (
+                <LoadingSpinner
+                  size="small"
+                  color={theme.colors.foreground}
+                  style={styles.splitButtonSpinnerOnly}
+                />
+              ) : (
+                <View style={styles.splitButtonContent}>
+                  {gitActions.primary.icon}
+                  {!hideLabels && (
+                    <Text style={styles.splitButtonText}>
+                      {getActionDisplayLabel(gitActions.primary)}
+                    </Text>
+                  )}
+                </View>
+              )}
+            </Pressable>
+          </ActionTooltip>
           {gitActions.secondary.length > 0 ? (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -351,6 +366,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   splitButtonPrimaryDisabled: {
     opacity: 0.6,
+  },
+  tooltipText: {
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foreground,
   },
   splitButtonText: {
     fontSize: theme.fontSize.base,

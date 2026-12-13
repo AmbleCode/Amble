@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "../support/fixtures";
 import { expectComposerVisible } from "../support/helpers/composer";
+import {
+  closeContextWindowSheet,
+  contextWindowDetails,
+  saveContextOnlyIndicator,
+} from "../support/helpers/context-window";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { installProviderUsageFixture } from "../support/helpers/provider-usage";
 
@@ -7,6 +12,8 @@ const MOBILE_VIEWPORT = { width: 390, height: 844 };
 
 async function openMockAgent(page: Page) {
   await page.setViewportSize(MOBILE_VIEWPORT);
+  // These cases cover usage loaded when the details open, so they start from "context only".
+  await saveContextOnlyIndicator(page);
   const session = await seedMockAgentWorkspace({
     repoPrefix: "provider-usage-tooltip-",
     title: "Provider usage tooltip e2e",
@@ -16,6 +23,14 @@ async function openMockAgent(page: Page) {
   await expectComposerVisible(page);
   await expect(page.getByTestId("context-window-meter")).toBeVisible({ timeout: 30_000 });
   return session;
+}
+
+/** A phone opens the meter's details in a sheet, so press it rather than hovering. */
+async function openContextWindowDetails(page: Page) {
+  await page.getByTestId("context-window-meter").click();
+  const details = contextWindowDetails(page);
+  await expect(details).toBeVisible();
+  return details;
 }
 
 test.describe("provider usage tooltip", () => {
@@ -47,17 +62,18 @@ test.describe("provider usage tooltip", () => {
     ]);
     const session = await openMockAgent(page);
     try {
-      expect(usageFixture.requestCount()).toBe(0);
+      // Only the details fetch agent usage; host surfaces may have asked for their own reports.
+      expect(usageFixture.agentRequestCount()).toBe(0);
 
-      await page.getByTestId("context-window-meter").hover();
-      await usageFixture.waitForRequestCount(1);
+      const details = await openContextWindowDetails(page);
+      await usageFixture.waitForAgentRequestCount(1);
 
-      await expect(page.getByText("Mock provider", { exact: true })).toBeVisible({
+      await expect(details.getByText("Mock provider", { exact: true })).toBeVisible({
         timeout: 10_000,
       });
-      await expect(page.getByText("Test plan")).toBeVisible();
-      await expect(page.getByText("Session", { exact: true })).toBeVisible();
-      await expect(page.getByText("42%")).toBeVisible();
+      await expect(details.getByText("Test plan")).toBeVisible();
+      await expect(details.getByText("Session", { exact: true })).toBeVisible();
+      await expect(details.getByText("42%")).toBeVisible();
     } finally {
       await session.cleanup();
     }
@@ -93,19 +109,20 @@ test.describe("provider usage tooltip", () => {
     ]);
     const session = await openMockAgent(page);
     try {
-      const meter = page.getByTestId("context-window-meter");
+      const firstBefore = usageFixture.agentRequestCount();
+      const first = await openContextWindowDetails(page);
+      await usageFixture.waitForAgentRequestCount(firstBefore + 1);
+      await expect(first.getByText("41%")).toBeVisible({ timeout: 10_000 });
 
-      await meter.hover();
-      await usageFixture.waitForRequestCount(1);
-      await expect(page.getByText("41%")).toBeVisible({ timeout: 10_000 });
+      await closeContextWindowSheet(page);
+      await expect(contextWindowDetails(page)).toHaveCount(0);
 
-      await page.mouse.move(0, 0);
-      await expect(page.getByText("Mock provider", { exact: true })).toHaveCount(0);
-
-      await meter.hover();
-      await usageFixture.waitForRequestCount(2);
-      expect(usageFixture.requestCount()).toBe(2);
-      await expect(page.getByText("64%")).toBeVisible();
+      // Each open asks the host again instead of reusing the first answer.
+      const secondBefore = usageFixture.agentRequestCount();
+      const second = await openContextWindowDetails(page);
+      await usageFixture.waitForAgentRequestCount(secondBefore + 1);
+      expect(usageFixture.agentRequestCount()).toBe(secondBefore + 1);
+      await expect(second.getByText("64%")).toBeVisible();
     } finally {
       await session.cleanup();
     }

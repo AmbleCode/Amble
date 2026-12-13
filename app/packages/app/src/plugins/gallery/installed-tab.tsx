@@ -111,6 +111,7 @@ function UpdateRow({
     <PluginRow
       name={name}
       icon={listing?.icon}
+      installedId={plugin.id}
       description={plugin.description ?? listing?.description}
       meta={current && target ? `${current} → ${target}` : target}
       error={operation?.status === "failed" ? operation.error : undefined}
@@ -175,6 +176,7 @@ function InstalledRow({
     <PluginRow
       name={name}
       icon={listing?.icon}
+      installedId={plugin.id}
       badge={badge}
       description={plugin.description ?? listing?.description}
       meta={installedMeta(plugin, listing)}

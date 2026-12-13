@@ -269,12 +269,17 @@ test("a remote client sees the setup path without local management authority", a
 });
 
 test.each([false, true])(
-  "Wake setup reveals the right host instructions without starting wake (modern: %s)",
+  "Offline Wake stays available with the correct setup placement (modern: %s)",
   async (modern) => {
     buildPolicy.accessLevels = modern;
     const wake = composition({ signedIn: true, target: true });
     const view = await renderCard({ composition: wake, isConnected: false });
     try {
+      if (modern) {
+        expect(view.container.querySelector('[data-testid="host-wake-setup-toggle"]')).toBeNull();
+        await expect.element(page.getByRole("button", { name: "Wake Studio Mac" })).toBeEnabled();
+        return;
+      }
       const toggle = page.getByRole("button", { name: "Wake setup" });
       await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
       expect(view.container.textContent).not.toContain("firmware");
@@ -282,7 +287,7 @@ test.each([false, true])(
       await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
       expect(view.container.textContent).toContain("Settings → Overview");
       expect(view.container.textContent).toContain("turns on Allow remote wake");
-      if (!modern) expect(view.container.textContent).toContain("Update Amble on the computer");
+      expect(view.container.textContent).toContain("Update Amble on the computer");
       expect(view.container.textContent).not.toContain("Allow wake from this device");
       expect(view.container.textContent).toContain("Setup survives app restarts.");
       expect(view.container.textContent).toContain(

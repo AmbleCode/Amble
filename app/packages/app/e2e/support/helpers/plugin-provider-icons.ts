@@ -113,7 +113,7 @@ export async function verifyProviderSettings({
       name: "Direct provider example provider details",
       exact: true,
     });
-    await expectProviderIcon(page.getByTestId(/^provider-row-/).filter({ has: opener }), iconPaths);
+    await expectProviderIcon(page.getByTestId(/^provider-row-/).and(opener), iconPaths);
     await capture(page, testInfo, "provider-settings");
     await page.getByTestId("settings-back-to-workspace").click();
   });

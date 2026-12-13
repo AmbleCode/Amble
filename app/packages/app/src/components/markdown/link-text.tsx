@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { Pressable, Text, type StyleProp, type TextStyle } from "react-native";
+import { Text, type StyleProp, type TextStyle } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { markdownLinkTextStyle } from "./link-children";
 import { isWeb } from "@/constants/platform";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { renderPromptAttachmentAsText } from "../prompt-attachments.js";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
@@ -334,6 +335,11 @@ function projectAgentMessage(
           label: source.title ?? source.agentId,
           text: message.text,
           icon: "bot",
+        },
+        // Who sent it, so an app can name the row after the sender's current Bot.
+        metadata: {
+          senderAgentId: source.agentId,
+          ...(source.serverId ? { senderServerId: source.serverId } : {}),
         },
       };
     case "agent-message":

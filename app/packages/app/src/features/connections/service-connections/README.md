@@ -37,11 +37,16 @@ editor, sign-in progress, account identity and disconnect.
    page; the row sits where Integrations used to be.
 2. Choose a category or filter to **Connected**. The installed count comes from the
    host's reported status, never from local state.
-3. Select a card to open its sheet.
+3. Select a card to open its sheet. A card for an app that is not connected says **Connect**;
+   while nothing is connected, a **Popular** row above the categories suggests the usual first
+   apps. An agent app's sheet has one main action for its state (see the
+   [connectors README](../connectors/README.md)); the account connection's sheet is unchanged.
    - **Token applications** show an inline access-token field. The token goes to the
      selected computer; only connection status returns.
    - **Authorized applications** start the host's loopback OAuth flow on this
-     computer. A remote client can view and disconnect but cannot start sign-in.
+     computer. A remote client can view and disconnect but cannot start sign-in. Sign-in is
+     the sheet's main action; pasting an access token sits below it in a collapsed
+     **Advanced** section.
 4. **Amble in your chat apps** keeps the Slack and channel-agent setup sections at the
    bottom of the page.
 5. **Read-only tool setup** (`tool-setup.tsx`, composed by the Settings page on every plan)
@@ -104,11 +109,14 @@ need no host configuration beyond an updated host that advertises
 
 ## Edge Cases & Limitations
 
-- Authorized apps currently store a read-only authorization and report status.
-  Reading their content from an agent is not implemented; the detail sheet says so.
-  Token apps read the exact links a person shares.
+- Agents read authorized apps through the host's read tools. The host reports
+  `contentReadable` per service from the same adapter lookup `connections_read` uses; the
+  detail sheet says reading is not available only when that is `false`. Hosts that omit it
+  show no note. Token apps read the exact links a person shares.
 - A remote client cannot complete the loopback OAuth callback. The sheet disables
-  Connect and explains that sign-in must run on the computer.
+  Connect and a warning at the top of the sheet names the computer to sign in on, and
+  says whether this app reaches it over relay, over the network, or is on that computer
+  without using its local connection. The route is read from the saved connection type.
 - Hosts without `serviceConnections` keep the unsupported state; hosts without
   `integrationsConnections` show the update-host hint instead of a token field.
 - Browser fixtures prove presentation and interaction against synthetic host data.

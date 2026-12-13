@@ -8,7 +8,6 @@ import {
   darkTealTheme,
   darkPlumTheme,
   darkRoseTheme,
-  darkAmberTheme,
   FONT_SIZE,
   getNextThemePreference,
   lightTheme,
@@ -46,11 +45,10 @@ describe("Theme catalog", () => {
       "teal",
       "plum",
       "rose",
-      "amber",
     ]);
     expect(getNextThemePreference("dark")).toBe("auto");
     expect(getNextThemePreference("pureBlack")).toBe("forest");
-    expect(getNextThemePreference("amber")).toBe("light");
+    expect(getNextThemePreference("rose")).toBe("light");
   });
 });
 
@@ -142,7 +140,6 @@ describe("Additional colour palettes", () => {
     ["teal", darkTealTheme],
     ["plum", darkPlumTheme],
     ["rose", darkRoseTheme],
-    ["amber", darkAmberTheme],
   ] as const) {
     it(`${name} keeps labels, action text and focus visible on working surfaces`, () => {
       for (const surface of [

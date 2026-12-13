@@ -429,6 +429,8 @@ export interface DaemonServerInfo {
   hostTier?: ServerInfoStatusPayload["hostTier"];
   /** Present only when the daemon reports it is a Amble Cloud VM (display-only). */
   cloudComputer?: ServerInfoStatusPayload["cloudComputer"];
+  /** Present only after the host replaced an unreadable database; shown once until dismissed. */
+  recoveredDatabase?: ServerInfoStatusPayload["recoveredDatabase"];
   /** Display-only host OS, or null/absent when the daemon did not report one. */
   platform?: ServerInfoStatusPayload["platform"];
 }
@@ -448,6 +450,7 @@ export function toDaemonServerInfo(serverInfo: ServerInfoStatusPayload): DaemonS
     ...(serverInfo.permissions ? { permissions: serverInfo.permissions } : {}),
     ...(serverInfo.hostTier ? { hostTier: serverInfo.hostTier } : {}),
     ...(serverInfo.cloudComputer ? { cloudComputer: serverInfo.cloudComputer } : {}),
+    ...(serverInfo.recoveredDatabase ? { recoveredDatabase: serverInfo.recoveredDatabase } : {}),
   };
 }
 
@@ -1019,6 +1022,7 @@ function isSessionServerInfoUnchanged(input: {
   nextHostTier: ServerInfoStatusPayload["hostTier"];
   nextPlatform: ServerInfoStatusPayload["platform"];
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
+  nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
   nextServerId: string;
 }): boolean {
   const { currentServerInfo, nextCapabilities, nextFeatures, nextPermissions, nextPlatform } =
@@ -1040,6 +1044,7 @@ function isServerInfoIdentityUnchanged(input: {
   nextDesktopManaged: boolean | undefined;
   nextHostTier: ServerInfoStatusPayload["hostTier"];
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
+  nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
   nextServerId: string;
 }): boolean {
   const { currentServerInfo } = input;
@@ -1050,8 +1055,21 @@ function isServerInfoIdentityUnchanged(input: {
     normalizeServerInfoText(currentServerInfo?.machineKind) === input.nextMachineKind &&
     currentServerInfo?.desktopManaged === input.nextDesktopManaged &&
     currentServerInfo?.hostTier === input.nextHostTier &&
-    currentServerInfo?.cloudComputer?.id === input.nextCloudComputer?.id &&
-    currentServerInfo?.cloudComputer?.name === input.nextCloudComputer?.name
+    areServerInfoNoticesUnchanged(input)
+  );
+}
+
+/** The display-only objects a host may report about itself. */
+function areServerInfoNoticesUnchanged(input: {
+  currentServerInfo: SessionState["serverInfo"] | undefined;
+  nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
+  nextRecoveredDatabase: ServerInfoStatusPayload["recoveredDatabase"];
+}): boolean {
+  const { currentServerInfo, nextCloudComputer, nextRecoveredDatabase } = input;
+  return (
+    currentServerInfo?.cloudComputer?.id === nextCloudComputer?.id &&
+    currentServerInfo?.cloudComputer?.name === nextCloudComputer?.name &&
+    currentServerInfo?.recoveredDatabase?.recoveredAt === nextRecoveredDatabase?.recoveredAt
   );
 }
 
@@ -1196,6 +1214,7 @@ export const useSessionStore = create<SessionStore>()(
           const nextHostTier = info.hostTier;
           const nextPlatform = info.platform ?? null;
           const nextCloudComputer = info.cloudComputer;
+          const nextRecoveredDatabase = info.recoveredDatabase;
 
           if (
             isSessionServerInfoUnchanged({
@@ -1210,6 +1229,7 @@ export const useSessionStore = create<SessionStore>()(
               nextHostTier,
               nextPlatform,
               nextCloudComputer,
+              nextRecoveredDatabase,
               nextServerId: info.serverId,
             })
           ) {
@@ -1236,6 +1256,7 @@ export const useSessionStore = create<SessionStore>()(
                   ...(nextHostTier ? { hostTier: nextHostTier } : {}),
                   ...(nextPlatform ? { platform: nextPlatform } : {}),
                   ...(nextCloudComputer ? { cloudComputer: nextCloudComputer } : {}),
+                  ...(nextRecoveredDatabase ? { recoveredDatabase: nextRecoveredDatabase } : {}),
                 },
               },
             },

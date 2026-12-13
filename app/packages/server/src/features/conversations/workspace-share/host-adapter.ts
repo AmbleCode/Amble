@@ -184,6 +184,7 @@ export function createWorkspaceShareHost(
   input: ChatSources & {
     workspaces: Pick<WorkspaceRegistry, "get" | "subscribeToMutations">;
     routes: WorkspaceShareHost["routes"];
+    paid: WorkspaceShareHost["paid"];
   },
 ): WorkspaceShareHost {
   const { agentManager, agentStorage, logger } = input;
@@ -199,6 +200,7 @@ export function createWorkspaceShareHost(
   });
 
   return {
+    paid: input.paid,
     async workspace(id) {
       const record = await input.workspaces.get(id);
       if (!record) return null;

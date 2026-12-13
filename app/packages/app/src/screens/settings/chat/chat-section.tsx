@@ -13,7 +13,6 @@ import { useAppSettings, type ChatDisplay } from "@/hooks/use-settings";
 import { AccountHandoffSetting } from "@/features/providers/harness-experiments";
 import { ReasoningVisibilitySettings } from "@/features/conversations/reasoning-visibility/settings/index";
 import { ReplySpeedSetting } from "@/features/agent-session/reply-speed";
-import { TerminalSection } from "@/screens/settings/terminal/terminal-section";
 
 const CHAT_DISPLAYS: readonly ChatDisplay[] = ["full", "collapseToolCalls", "collapseTurns"];
 
@@ -63,7 +62,6 @@ export function ChatSection() {
           <AccountHandoffSetting />
         </SettingsCard>
       </SettingsSection>
-      <TerminalSection />
     </View>
   );
 }

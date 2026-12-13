@@ -44,6 +44,11 @@ describe("compact sidebar footer layout", () => {
     }
   });
 
+  it("sends the computer card behind the caret when the line cannot hold it", () => {
+    expect(compact(220)).toEqual({ inline: ["settings"], overflow: ["usage", "hosts", "help"] });
+    expect(compact(180)).toEqual({ inline: [], overflow: ["usage", "hosts", "help", "settings"] });
+  });
+
   it("places nothing before the row has been measured", () => {
     expect(
       resolveCompactSidebarFooterLayout({

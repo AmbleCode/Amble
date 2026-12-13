@@ -1,5 +1,3 @@
-Amble (formerly Amble) is the current product name.
-
 # Diagnostic code reference
 
 The optional watch companion uses local iPhone/watch codes, without changing host

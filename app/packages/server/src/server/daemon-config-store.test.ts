@@ -12,6 +12,7 @@ import {
 import { loadConfig } from "./config.js";
 import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
 import { loadPersistedConfig } from "./persisted-config.js";
+import { resolveInitialOrchestrationConfig } from "./orchestration-config.js";
 import { readSpeechSettings } from "./speech/speech-settings.js";
 import type { PersistedConfig } from "./persisted-config.js";
 import type { MutableDaemonConfig } from "@getpaseo/protocol/messages";
@@ -788,9 +789,14 @@ describe("DaemonConfigStore", () => {
       loadOnlyVisibleChats: false,
       autoUnloadHiddenChats: true,
       idleChatUnloadAfterMinutes: 2,
+      chatArtifactRetentionDays: 5,
     });
 
-    await store.patch({ loadOnlyVisibleChats: true, idleChatUnloadAfterMinutes: 0 });
+    await store.patch({
+      loadOnlyVisibleChats: true,
+      idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
+    });
     expect(store.get().loadOnlyVisibleChats).toBe(true);
     expect(loadPersistedConfig(paseoHome).daemon).toMatchObject({
       loadOnlyVisibleChats: true,
@@ -801,6 +807,7 @@ describe("DaemonConfigStore", () => {
     expect(restarted.get()).toMatchObject({
       loadOnlyVisibleChats: true,
       idleChatUnloadAfterMinutes: 0,
+      chatArtifactRetentionDays: 90,
     });
   });
 
@@ -2351,4 +2358,71 @@ test("usage policy persists across restart and live reload", async () => {
   } finally {
     rmSync(paseoHome, { recursive: true, force: true });
   }
+});
+
+describe("model orchestration settings", () => {
+  const homes: string[] = [];
+  afterEach(() => {
+    for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  });
+
+  function setup(home = mkdtempSync(path.join(tmpdir(), "paseo-orchestration-"))) {
+    homes.push(home);
+    const initial = {
+      ...reloadableConfig(loadPersistedConfig(home)),
+      orchestration: resolveInitialOrchestrationConfig(loadConfig(home, { env: {} })),
+    };
+    return { home, store: new DaemonConfigStore(home, initial, undefined) };
+  }
+  const saved = (home: string) => loadPersistedConfig(home).agents?.orchestration;
+  const codex = { provider: "codex", model: "gpt-5.4" };
+  const opus = { provider: "claude", model: "opus" };
+
+  test("turning it on is kept in the reply, on disk and after a restart", async () => {
+    const { home, store } = setup();
+    const next = await store.patch({ orchestration: { enabled: true } });
+    expect(next.orchestration).toMatchObject({ enabled: true, subAgents: [] });
+    expect(saved(home)).toMatchObject({ enabled: true });
+    expect(setup(home).store.get().orchestration?.enabled).toBe(true);
+  });
+
+  test("model choices and the worker limit survive the switch and a restart", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { orchestrator: codex, subAgents: [opus] } });
+    await store.patch({ orchestration: { maxConcurrentWorkers: 3, autoSelectModels: true } });
+    await store.patch({ orchestration: { enabled: true } });
+    const expected = {
+      enabled: true,
+      orchestrator: codex,
+      subAgents: [opus],
+      maxConcurrentWorkers: 3,
+      autoSelectModels: true,
+    };
+    expect(saved(home)).toEqual(expected);
+    expect(setup(home).store.get().orchestration).toEqual(expected);
+  });
+
+  test("a choice made while off is saved with the switch, which earlier releases require", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { orchestrator: codex } });
+    expect(saved(home)).toMatchObject({ enabled: false, orchestrator: codex });
+  });
+
+  test("the orchestrator can be cleared", async () => {
+    const { home, store } = setup();
+    await store.patch({ orchestration: { enabled: true, orchestrator: codex } });
+    const cleared = await store.patch({ orchestration: { orchestrator: null } });
+    expect(cleared.orchestration?.orchestrator).toBeNull();
+    expect(setup(home).store.get().orchestration?.orchestrator).toBeUndefined();
+  });
+
+  test("removing a provider drops its models from the choices", async () => {
+    const { home, store } = setup();
+    await store.patch({
+      orchestration: { enabled: true, orchestrator: codex, subAgents: [codex, opus] },
+    });
+    const next = await store.patch({ removeProviders: ["codex"] });
+    expect(next.orchestration).toMatchObject({ orchestrator: null, subAgents: [opus] });
+    expect(saved(home)).toMatchObject({ orchestrator: null, subAgents: [opus] });
+  });
 });

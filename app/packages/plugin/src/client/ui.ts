@@ -258,7 +258,7 @@ export type HtmlFrameErrorEvent =
     };
 
 export interface HtmlFrameProps {
-  /** A full document or a fragment. Paseo adds the doctype, CSP, viewport and a bootstrap script first. */
+  /** A full document or a fragment. Amble adds the doctype, CSP, viewport and a bootstrap script first. */
   html: string;
   csp?: HtmlFrameCsp;
   /**

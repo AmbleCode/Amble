@@ -4,6 +4,11 @@ import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
+import {
+  allowGithubPanel,
+  installGithubPanel,
+  selectRepositorySection,
+} from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
 function panel(page: Page) {
@@ -15,15 +20,13 @@ async function openRepository(page: Page) {
   await expect(panel(page)).toBeVisible();
 }
 
-async function selectSection(page: Page, section: "gitTools" | "history") {
-  const destination = page
-    .getByTestId(`repository-section-${section}`)
-    .filter({ visible: true })
-    .last();
-  const picker = panel(page).getByTestId("repository-section-trigger").filter({ visible: true });
-  await destination.or(picker).first().click();
-  await destination.click();
-}
+let githubPanel: Awaited<ReturnType<typeof installGithubPanel>>;
+test.beforeEach(async () => {
+  githubPanel = await installGithubPanel();
+});
+test.afterEach(async () => {
+  await githubPanel.dispose();
+});
 
 test("Native Git commits only selected files and preserves drafts across History and compact navigation", async ({
   page,
@@ -52,8 +55,9 @@ test("Native Git commits only selected files and preserves drafts across History
     });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoWorkspace(page, workspace.workspaceId);
+    await allowGithubPanel(page);
     await openRepository(page);
-    await selectSection(page, "gitTools");
+    await selectRepositorySection(page, "changes");
     const tools = page.getByTestId("git-tools-panel").filter({ visible: true }).last();
     // Metro compiles this lazy destination separately on its first request.
     await expect(tools).toBeVisible({ timeout: 60_000 });
@@ -64,8 +68,8 @@ test("Native Git commits only selected files and preserves drafts across History
     await tools.getByTestId("git-tools-summary").fill("Commit the selected app change");
     await tools.getByRole("button", { name: "Add description", exact: true }).click();
     await tools.getByTestId("git-tools-body").fill("Keep the other file as an uncommitted draft.");
-    await selectSection(page, "history");
-    await selectSection(page, "gitTools");
+    await selectRepositorySection(page, "history");
+    await selectRepositorySection(page, "changes");
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Commit the selected app change",
     );
@@ -74,10 +78,11 @@ test("Native Git commits only selected files and preserves drafts across History
     await expect(tools.getByTestId("git-tools-summary")).toHaveValue(
       "Commit the selected app change",
     );
-    await expect(tools.getByTestId("git-tools-refresh").locator("svg")).toBeVisible();
+    const refresh = page.getByTestId("repository-refresh").filter({ visible: true }).last();
+    await expect(refresh.locator("svg")).toBeVisible();
     await test.info().attach("native-git-compact-controls", {
       body: JSON.stringify({
-        refresh: await tools.getByTestId("git-tools-refresh").boundingBox(),
+        refresh: await refresh.boundingBox(),
         commit: await tools.getByTestId("git-tools-commit").boundingBox(),
       }),
       contentType: "application/json",

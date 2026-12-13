@@ -1,13 +1,14 @@
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 
-test("keeps Settings labeled while the footer has room during sidebar resizing", async ({
+test("keeps Settings labeled and the bar in place during sidebar resizing", async ({
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await gotoAppShell(page);
   const handle = page.getByTestId("left-sidebar-resize-handle");
   const settings = page.getByTestId("sidebar-settings").filter({ visible: true });
+  const account = page.getByTestId("sidebar-account-menu");
   await expect(handle).toBeVisible();
   const resizeTo = async (width: number) => {
     const box = await handle.boundingBox();
@@ -19,12 +20,16 @@ test("keeps Settings labeled while the footer has room during sidebar resizing",
     await page.mouse.move(900, 100);
   };
   await resizeTo(248);
-  await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
-  for (const id of ["sidebar-usage-icon", "sidebar-help"]) {
-    await expect(page.getByTestId(id).filter({ visible: true })).toBeInViewport();
+  for (const id of ["sidebar-usage-icon", "sidebar-account-menu"]) {
+    await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
   }
+  await account.click();
+  await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("sidebar-help")).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: testInfo.outputPath("settings-label-narrow.png") });
+  await page.keyboard.press("Escape");
   await resizeTo(340);
+  await account.click();
   await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
   await settings.click();
   await expect(page).toHaveURL(/\/settings/);

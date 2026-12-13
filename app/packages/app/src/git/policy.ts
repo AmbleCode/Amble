@@ -36,6 +36,8 @@ export interface GitAction {
   disabled: boolean;
   status: ActionStatus;
   unavailableMessage?: string;
+  /** What pressing the primary button does beyond what its label says. */
+  tooltip?: string;
   icon?: ReactElement;
   /** When true, a menu separator should be rendered before this item. */
   startsGroup: boolean;
@@ -313,6 +315,7 @@ export function buildGitActions(input: BuildGitActionsInput): GitActions {
     label: i18n.t("workspace.git.actions.commit.label"),
     pendingLabel: i18n.t("workspace.git.actions.commit.pending"),
     successLabel: i18n.t("workspace.git.actions.commit.success"),
+    tooltip: i18n.t("workspace.git.actions.commit.tooltip"),
     disabled: input.runtime.commit.disabled,
     status: input.runtime.commit.status,
     icon: input.runtime.commit.icon,

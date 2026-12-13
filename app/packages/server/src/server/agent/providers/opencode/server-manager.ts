@@ -12,6 +12,8 @@ import type { LaunchWrap } from "../../../../utils/launch-wrap.js";
 import { spawnProcess, type SpawnProcessOptions } from "../../../../utils/spawn.js";
 import { terminateWithTreeKill, type ProcessTerminator } from "../../../../utils/tree-kill.js";
 import type { ManagedProcessRegistry } from "../../../managed-processes/managed-processes.js";
+import { stopWithDaemon } from "../../../managed-processes/exit-guard.js";
+import { resolveOpenCodeShimTarget } from "./windows-shim.js";
 import {
   defaultProviderExecutableError,
   createProviderEnv,
@@ -170,6 +172,8 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
   private readonly resolveCommandPrefix: OpenCodeCommandPrefixResolver;
   private readonly resolveHomeDir: () => string;
   private readonly spawnServerProcess: OpenCodeServerProcessSpawner;
+  /** Injected spawners return stand-ins whose PIDs must never be signalled. */
+  private readonly ownsRealProcesses: boolean;
   private readonly createEventSource: OpenCodeEventConsumerFactory;
   private readonly decorateServerEnv?: (env: Record<string, string>) => Record<string, string>;
 
@@ -186,6 +190,7 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
       (() => resolveProviderCommandPrefix(this.runtimeSettings?.command, resolveOpenCodeBinary));
     this.resolveHomeDir = options.resolveHomeDir ?? resolveOpenCodeHomeDir;
     this.spawnServerProcess = options.spawnServerProcess ?? spawnProcess;
+    this.ownsRealProcesses = !options.spawnServerProcess;
     this.createEventSource =
       options.createEventSource ?? ((input) => new OpenCodeEventConsumer(input));
     this.decorateServerEnv = options.decorateServerEnv;
@@ -500,6 +505,7 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
         baseEnv: environment,
         wrap: options.launch?.wrap,
       });
+      if (this.ownsRealProcesses) stopWithDaemon(serverProcess);
       const managedProcessRecord = this.recordManagedServerProcess({
         process: serverProcess,
         command: launchPrefix.command,
@@ -606,6 +612,7 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
             settled = true;
             clearTimeout(timeout);
             resolveListening();
+            this.recordServerDescendants(managedProcessRecord);
           }
         });
 
@@ -780,6 +787,14 @@ export class OpenCodeServerManager implements OpenCodeServerManagerLike {
     }
   }
 
+  private recordServerDescendants(record: Promise<{ id: string } | null>): void {
+    void record
+      .then((resolved) =>
+        resolved ? this.managedProcesses?.captureDescendants?.(resolved.id) : undefined,
+      )
+      .catch((err) => this.logger.warn({ err }, "Failed to record OpenCode server processes"));
+  }
+
   private removeManagedProcessRecordWhenResolved(record: Promise<{ id: string } | null>): void {
     void record.then((resolved) => {
       if (resolved) {
@@ -852,6 +867,9 @@ async function resolveOpenCodeBinary(): Promise<string> {
   }
 
   if (process.platform === "win32" && path.extname(found).toLowerCase() === ".cmd") {
+    const target = await resolveOpenCodeShimTarget(found);
+    if (target) return target;
+
     const packageDirectories = [
       path.join(path.dirname(found), "node_modules", "opencode-ai"),
       path.join(path.dirname(found), "..", "opencode-ai"),

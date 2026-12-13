@@ -35,7 +35,7 @@ export {
   type AmbleRoutingSession,
   type AmbleRoutingSessionPorts,
 } from "./session.js";
-export { formatResetTime, switchFailedNotice } from "./notices.js";
+export { FORK_LOST_LINE, formatResetTime, switchFailedNotice } from "./notices.js";
 export { parseLimitInfo, type LimitInfo } from "./limit-info.js";
 export { copyAside, readJsonFileTolerant, writeJsonFileAtomic } from "./json-file.js";
 export {

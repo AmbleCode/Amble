@@ -120,7 +120,11 @@ export function MobilePanelOverlay({
             <Animated.View pointerEvents="none" style={backdropStyle} />
           </Pressable>
 
-          <Animated.View pointerEvents={isOpen ? "auto" : "none"} style={combinedPanelStyle}>
+          <Animated.View
+            pointerEvents={isOpen ? "auto" : "none"}
+            style={combinedPanelStyle}
+            testID={`${panel}-panel`}
+          >
             <WindowChromeRootRegion corners="both">{children}</WindowChromeRootRegion>
           </Animated.View>
         </Animated.View>

@@ -8,6 +8,7 @@ import { gotoAppShell } from "../support/helpers/app";
 import { openCommandCenter } from "../support/helpers/command-center";
 import { buildAgentRoute } from "../support/helpers/mock-agent";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 import { seedWorkspace } from "../support/helpers/seed-client";
 
@@ -656,6 +657,7 @@ test("declarative addComposerPillItem + ComposerPill and imperative pill fixes w
     await page.setViewportSize(WIDE);
     await gotoAppShell(page);
     await page.goto(buildAgentRoute(workspace.workspaceId, agent.id));
+    await approveClientPluginsInUi(page, [PLUGIN_ID]);
 
     const actionPill = page.getByRole("button", { name: "Run check action", exact: true });
     const inboxPill = page.getByRole("button", { name: "2 decisions", exact: true });

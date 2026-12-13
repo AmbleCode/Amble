@@ -67,6 +67,12 @@ export interface ReflectionMountPorts {
     prompt: string;
     clientMessageId: string;
   }): Promise<void>;
+  /**
+   * Optional. Puts the Bot on its upkeep model for the reflection turn and returns what undoes it,
+   * or null when the Bot has none (or it cannot apply). The mount undoes it when the reflection
+   * turn ends or its send fails, so the Bot's chosen model is never left changed.
+   */
+  useUpkeepModel?(agentId: string): Promise<(() => Promise<void>) | null>;
   ledger: ReflectionLedger;
   now(): number;
   diagnostic(code: string, detail?: Record<string, unknown>): void;
@@ -142,7 +148,20 @@ export function createRunReflectionMount(
   const finished = new Map<string, RunRecord>();
   const reflectionTurns = new Set<string>();
   const pending = new Map<string, { expires: number; confirm: () => void }>();
+  // Undo for an upkeep model in force, by agent; run when the reflection turn ends.
+  const upkeepRestores = new Map<string, () => Promise<void>>();
   let disposed = false;
+
+  async function restoreUpkeep(agentId: string): Promise<void> {
+    const restore = upkeepRestores.get(agentId);
+    if (!restore) return;
+    upkeepRestores.delete(agentId);
+    try {
+      await restore();
+    } catch {
+      ports.diagnostic("BOT_RUN_REFLECTION_UPKEEP_RESTORE_FAILED");
+    }
+  }
 
   const service = createRunReflectionService({
     readConfig: async () => ports.readSettings() ?? {},
@@ -183,6 +202,13 @@ export function createRunReflectionMount(
       pending.set(agentId, mark);
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
+        try {
+          const restore = (await ports.useUpkeepModel?.(agentId)) ?? null;
+          if (restore) upkeepRestores.set(agentId, restore);
+        } catch {
+          // An upkeep model that cannot be applied never blocks the reflection.
+          ports.diagnostic("BOT_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
+        }
         await ports.sendReflectionTurn({
           agentId,
           prompt,
@@ -201,6 +227,7 @@ export function createRunReflectionMount(
         ]);
       } catch (error) {
         if (pending.get(agentId) === mark) pending.delete(agentId);
+        await restoreUpkeep(agentId);
         await ports.audit.failRun(auditId, error).catch(() => undefined);
         throw error;
       } finally {
@@ -307,6 +334,7 @@ export function createRunReflectionMount(
       const startedAtMs = starts.get(id) ?? null;
       starts.delete(id);
       const isReflection = reflectionTurns.delete(id);
+      if (isReflection) await restoreUpkeep(signal.agentId);
       // Cheap exit: nothing is read or recorded while the owner setting is off.
       if (ports.readSettings()?.enabled !== true) return null;
       const outcome: RunOutcome = signal.kind === "completed" ? "settled" : signal.kind;
@@ -353,6 +381,7 @@ export function createRunReflectionMount(
       finished.clear();
       reflectionTurns.clear();
       pending.clear();
+      for (const agentId of upkeepRestores.keys()) void restoreUpkeep(agentId);
     },
   };
 }

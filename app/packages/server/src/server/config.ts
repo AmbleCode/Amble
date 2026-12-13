@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolvePaseoNodeEnv } from "./paseo-env.js";
 import { z } from "zod";
+import { readAmbleEnv } from "../utils/amble-env.js";
 import { expandTilde } from "../utils/path.js";
 
 import type { PaseoDaemonConfig } from "./bootstrap.js";
@@ -651,6 +652,7 @@ export type ResolvedDaemonSettings = Pick<
   | "peerCoordination"
   | "remoteAccess"
   | "skillSelection"
+  | "orchestration"
   | "pluginsEnabled"
   | "plugins"
   | "relayEnabled"
@@ -766,6 +768,7 @@ export function resolveReloadableConfig(
     git: resolveGitProcessConfig(env, persisted),
     enableTerminalAgentHooks: persisted.daemon?.enableTerminalAgentHooks ?? false,
     skillSelection: persisted.agents?.skills?.selection,
+    orchestration: persisted.agents?.orchestration,
     pluginsEnabled: persisted.pluginsEnabled ?? false,
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,
@@ -799,7 +802,10 @@ export function loadConfig(
   paseoHome: string,
   options?: Omit<ResolveConfigFromPersistedOptions, "relayEnabledFallback">,
 ): PaseoDaemonConfig {
-  const persisted = loadPersistedConfig(paseoHome);
+  // A desktop-managed home that has no config yet starts on its local owner pipe.
+  const persisted = loadPersistedConfig(paseoHome, undefined, {
+    desktopManaged: readAmbleEnv(options?.env ?? process.env, "DESKTOP_MANAGED") === "1",
+  });
   return resolveConfigFromPersisted(paseoHome, persisted, options);
 }
 

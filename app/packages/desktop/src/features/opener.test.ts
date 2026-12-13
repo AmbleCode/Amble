@@ -17,6 +17,19 @@ describe("desktop opener", () => {
     expect(opened).toEqual(["https://example.com/docs#install"]);
   });
 
+  it("passes a mail link to its external owner", async () => {
+    const opened: string[] = [];
+    const { open } = createExternalUrlOpener({
+      open: async (url) => {
+        opened.push(url);
+      },
+    });
+
+    await open("mailto:support@lyrestudio.net?subject=Account%20deletion");
+
+    expect(opened).toEqual(["mailto:support@lyrestudio.net?subject=Account%20deletion"]);
+  });
+
   it("does not hand non-web or relative URLs to the external owner", async () => {
     const opened: string[] = [];
     const { open } = createExternalUrlOpener({
@@ -32,7 +45,7 @@ describe("desktop opener", () => {
       "/docs",
       null,
     ]) {
-      await expect(open(input)).rejects.toThrow("Only HTTP(S) URLs can open externally.");
+      await expect(open(input)).rejects.toThrow("Only web and mail links can open externally.");
     }
 
     expect(opened).toEqual([]);
@@ -48,6 +61,7 @@ describe("desktop opener", () => {
       },
     },
     { scenario: "a non-web popup", url: "about:blank" },
+    { scenario: "a mail popup", url: "mailto:someone@example.com" },
   ])("refuses $scenario without handing it to the system browser", ({ url, postBody }) => {
     const opened: string[] = [];
     const { handleWindowOpen } = createExternalUrlOpener({

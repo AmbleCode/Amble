@@ -4,6 +4,7 @@ import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
+import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
 import type { AttachmentMetadata } from "@/attachments/types";
 import { renderSentFileAttachment } from "@/features/agent-session/agent-artifacts";
@@ -16,6 +17,7 @@ import {
   AttachmentLabel,
   AttachmentThumbnail,
 } from "@/components/attachment-pill";
+import { AppearanceText } from "@/appearance/text";
 import { MarkdownRenderer } from "@/components/markdown/renderer";
 import {
   isRewindableMessage,
@@ -385,7 +387,7 @@ export const UserMessage = memo(function UserMessage({
   messageId,
   message,
   images = [],
-  attachments = [],
+  attachments: storedAttachments = [],
   onOpenWorkspaceFile,
   chatHistoryMessageKey,
   onOpenChatHistory,
@@ -413,6 +415,8 @@ export const UserMessage = memo(function UserMessage({
   const taskPrompt = useMemo(() => parseTaskModePrompt(message), [message]);
   const hasText = taskPrompt.text.trim().length > 0;
   const hasImages = images.length > 0;
+  // Chats switched before the host stopped storing the handoff still carry it on a message.
+  const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
   const showTrailingRow = !isPending && hasText && (revealsWithoutHover || isHovered);
   const formattedTimestamp = useMemo(
@@ -467,12 +471,16 @@ export const UserMessage = memo(function UserMessage({
   );
 
   return (
-    <View style={containerStyle} testID="user-message" aria-busy={isPending}>
-      <View
-        style={userMessageStylesheet.content}
-        onPointerEnter={handlePointerEnter}
-        onPointerLeave={handlePointerLeave}
-      >
+    <View
+      style={containerStyle}
+      testID="user-message"
+      aria-busy={isPending}
+      // The trailing actions are part of this message, so the pointer moving onto them must not
+      // count as leaving it. Otherwise the row hides and the actions become unreachable.
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+    >
+      <View style={userMessageStylesheet.content}>
         {sender ? <MessageSender sender={sender} serverId={serverId} /> : null}
         <View style={userMessageStylesheet.bubble}>
           <MessagePreview itemId={itemId}>
@@ -517,9 +525,13 @@ export const UserMessage = memo(function UserMessage({
               </View>
             ) : null}
             {hasText ? (
-              <Text selectable style={userMessageStylesheet.text} dataSet={MESSAGE_TEXT_DATASET}>
+              <AppearanceText
+                selectable
+                style={userMessageStylesheet.text}
+                dataSet={MESSAGE_TEXT_DATASET}
+              >
                 {taskPrompt.text}
-              </Text>
+              </AppearanceText>
             ) : null}
           </MessagePreview>
         </View>

@@ -4969,6 +4969,29 @@ test("isProviderActiveForUsage rechecks on forceRefresh and enforces a real time
   }
 });
 
+test("isProviderActiveForUsage treats a switched-off provider as inactive though it is installed", async () => {
+  let checks = 0;
+  const manager = new ProviderSnapshotManager({
+    logger: createTestLogger(),
+    providerOverrides: { codex: { enabled: false } },
+    extraClients: {
+      codex: createExtraClient("codex", {
+        async isAvailable() {
+          checks += 1;
+          return true;
+        },
+      }),
+    },
+  });
+  try {
+    expect(await manager.isProviderActiveForUsage("codex", { forceRefresh: true })).toBe(false);
+    expect(checks).toBe(0);
+  } finally {
+    await manager.shutdown();
+    manager.destroy();
+  }
+});
+
 test("listProviderEnvironments returns enabled env-configured providers with base ID and configuredEnvKeys", async () => {
   const manager = new ProviderSnapshotManager({
     logger: createTestLogger(),

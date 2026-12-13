@@ -4,7 +4,11 @@ import { cleanup, fireEvent, render } from "@testing-library/react";
 import { NATIVE_ACCOUNT_PROVIDERS } from "@getpaseo/protocol/native-cli-accounts";
 import { afterEach, expect, test, vi } from "vitest";
 import { multiAccountNoticeResources } from "../../../i18n/resources/multi-account-notice";
-import { MultiAccountNotice } from "./multi-account-notice";
+import {
+  MultiAccountCaution,
+  MultiAccountNotice,
+  ProviderGroupFooter,
+} from "./multi-account-notice";
 import { PROVIDER_TERMS_URLS } from "@/utils/provider-terms";
 
 const opened = vi.hoisted(() => vi.fn(async () => {}));
@@ -42,6 +46,39 @@ test.each(["codex", "claude", "opencode", "gemini", "copilot"])(
     expect(opened).toHaveBeenCalledWith(PROVIDER_TERMS_URLS[p as keyof typeof PROVIDER_TERMS_URLS]);
   },
 );
+
+const SHARED = multiAccountNoticeResources.en.notice;
+const LISTED = ["claude", "codex", "gemini", "copilot", "opencode", "cursor"];
+
+test("the caution is written once for a list of providers, not under each one", () => {
+  const view = render(
+    <>
+      <MultiAccountCaution />
+      {LISTED.map((p) => (
+        <ProviderGroupFooter key={p} provider={p} />
+      ))}
+    </>,
+  );
+  const text = view.container.textContent ?? "";
+  expect(text.split(SHARED)).toHaveLength(2);
+  expect(view.getAllByTestId("multi-account-caution")).toHaveLength(1);
+  // OpenCode's own terms forbid this outright, so it keeps its stricter statement.
+  expect(text).toContain(multiAccountNoticeResources.en.noticeStrict);
+  expect(text.split("never share them")).toHaveLength(3);
+});
+
+test("a provider's footer holds only a right-aligned terms link", () => {
+  const view = render(<ProviderGroupFooter provider="codex" />);
+  expect(view.container.textContent).toBe("Provider terms");
+  const link = view.getByTestId("codex-provider-terms-link");
+  expect(link.getAttribute("aria-label") ?? link.getAttribute("accessibilityLabel")).toMatch(
+    /terms of service/,
+  );
+  const holder = view.getByTestId("codex-provider-terms");
+  expect(holder.contains(link)).toBe(true);
+  expect(getComputedStyle(holder).alignSelf).toBe("flex-end");
+  expect(getComputedStyle(holder).maxWidth).toBe("100%");
+});
 
 test("providers without terms of their own show the caution only", () => {
   const view = render(<MultiAccountNotice provider="pi" />);

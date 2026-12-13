@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { FlatList, Pressable, ScrollView, Text, View, type ListRenderItemInfo } from "react-native";
+import { FlatList, ScrollView, Text, View, type ListRenderItemInfo } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { WorkSheet } from "xlsx";

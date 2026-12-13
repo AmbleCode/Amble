@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { getBrowserPartition, parseBrowserPartition } from "./browser-partition.js";
 
@@ -11,6 +12,18 @@ describe("browser partition naming", () => {
     expect(getBrowserPartition(host("srv_alpha_123"), "default")).toMatch(
       /^persist:paseo-browser-host-[0-9a-f]{16}$/,
     );
+  });
+
+  // Saved sign-ins live in the partition directory, so this exact name must never change.
+  test("derives the same host default partition from a server id as earlier releases", () => {
+    const first = getBrowserPartition(host("srv_alpha_123"), "default");
+
+    expect(first).toBe("persist:paseo-browser-host-e25d4b956297fee0");
+    expect(getBrowserPartition(host("srv_alpha_123"), "default")).toBe(first);
+    expect(getBrowserPartition(host("  srv_alpha_123  "), "default")).toBe(first);
+    const other = getBrowserPartition(host("srv_beta_456"), "default");
+    expect(other).not.toBe(first);
+    expect(parseBrowserPartition(other)).toEqual({ route: "host", profileSlug: "default" });
   });
 
   test("composes a host route with a named profile into its own deterministic partition", () => {
@@ -63,6 +76,7 @@ describe("browser partition naming", () => {
       "persist:paseo-browser-host-0123456789abcde",
       "persist:paseo-browser-host-0123456789ABCDEF",
       "persist:paseo-browser-host-0123456789abcdef0",
+      "persist:paseo-browser-host-zzzzzzzzzzzzzzzz",
       "persist:paseo-browser-host-0123456789abcdef-profile-",
       "persist:paseo-browser-host-0123456789abcdef-profile-default",
       "persist:paseo-browser-host-0123456789abcdef-profile-Work",

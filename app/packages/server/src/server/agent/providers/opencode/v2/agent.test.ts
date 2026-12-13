@@ -1514,6 +1514,46 @@ describe("OpenCode v2 session lifecycle", () => {
     }
   });
 
+  test.each([
+    ["live", true],
+    ["recovered", false],
+  ])("a %s failure carries OpenCode's structured limit", async (_how, publish) => {
+    const harness = new V2Harness();
+    harness.autoComplete = false;
+    const client = new OpenCodeV2AgentClient({
+      logger: createTestLogger(),
+      runtime: harness.runtime,
+    });
+    const session = await client.createSession({ provider: "opencode", cwd: "/tmp/project" });
+    const events: AgentStreamEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    try {
+      await session.startTurn("spend the plan");
+      await expect.poll(() => harness.prompts).toHaveLength(1);
+      const before = Date.now();
+      harness.finishExecution("failed", publish, {
+        type: "provider.go-limit",
+        message: "OpenCode Go monthly usage limit reached.",
+        retryAfterMs: 25 * 86_400_000,
+      });
+      if (!publish)
+        harness.push({ id: "reconnect-1", created: 10, type: "server.connected", data: {} });
+      await expect.poll(() => terminalEvents(events)).toHaveLength(1);
+      const failed = terminalEvents(events)[0];
+      expect(failed).toMatchObject({
+        type: "turn_failed",
+        limit: { kind: "usage", source: "opencode", window: "monthly" },
+      });
+      // A recovered failure counts from when OpenCode recorded it, not from when it was read.
+      const resetsAt = failed.type === "turn_failed" ? failed.limit?.resetsAt : undefined;
+      const from = publish ? before : harness.info.time.idle!;
+      expect(resetsAt).toBeGreaterThanOrEqual(from + 25 * 86_400_000);
+      expect(resetsAt).toBeLessThanOrEqual((publish ? Date.now() : from) + 25 * 86_400_000);
+    } finally {
+      await session.close();
+    }
+  });
+
   test("settles missed completions on OpenCode 2.0.10-2.2.1 without time.busy", async () => {
     const harness = new V2Harness();
     harness.autoComplete = false;

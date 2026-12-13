@@ -20,6 +20,7 @@ import {
 } from "../support/helpers/composer";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { confirmRewind } from "../support/helpers/rewind";
 import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
 import { userScrollsTimelineToHistoryStart } from "../support/helpers/timeline-pagination";
@@ -221,7 +222,7 @@ async function stageDirectProviderCompact(page: Page): Promise<void> {
 async function rewindConversation(page: Page, userMessage: Locator, prompt: string): Promise<void> {
   await userMessage.getByText(prompt, { exact: true }).hover();
   await userMessage.getByRole("button", { name: "Rewind to this message", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Rewind conversation", exact: true }).click();
+  await confirmRewind(page, "conversation");
 }
 
 test.describe.serial("Provider switching in chat", () => {
@@ -342,6 +343,9 @@ test.describe.serial("Provider switching in chat", () => {
         // Clean display text: handoff summary must never leak into the visible user bubble.
         await expect(switchedMessage).toContainText(postSwitchPrompt);
         await expect(switchedMessage).not.toContainText("<chat-history-summary>");
+        // The carried history is not shown as an attachment either.
+        await expect(switchedMessage).not.toContainText("Chat history");
+        await expect(page.getByTestId("user-message-chat-history-attachment")).toHaveCount(0);
 
         // Direct provider echoes its prompt, proving bounded pre-switch context was attached.
         const directReply = page
@@ -441,6 +445,48 @@ test.describe.serial("Provider switching in chat", () => {
           reloadedDirect.getByRole("button", { name: "Rewind to this message", exact: true }),
         ).toHaveCount(0);
       });
+    } finally {
+      await workspace.cleanup();
+    }
+  });
+
+  test("carries a failed turn on by itself when another model is picked", async ({ page }) => {
+    test.setTimeout(150_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    const failingPrompt = "Please emit a synthetic turn failure.";
+    const workspace = await seedMockAgentWorkspace({
+      repoPrefix: "provider-switch-cut-off-",
+      title: "Provider switch cut off",
+      model: "e2e-fast-stream",
+      modeId: "load-test",
+    });
+
+    try {
+      await openAgentRoute(page, workspace);
+      await expectComposerVisible(page);
+      await submitMessage(page, failingPrompt);
+      const failed = await workspace.client.waitForFinish(workspace.agentId, 30_000);
+      expect(failed.status).toBe("error");
+
+      await openModelPicker(page);
+      const picker = page.getByTestId("combobox-desktop-container");
+      const backButton = picker.getByTestId("sheet-header-back");
+      if (await backButton.isVisible()) {
+        await backButton.click();
+      }
+      await drillIntoProvider(page, "mock");
+      await selectModelRow(page, { provider: "mock", modelId: "ten-second-stream" });
+
+      await expect(page.getByText("Picking up the interrupted work.")).toBeVisible({
+        timeout: 30_000,
+      });
+      await expectAgentReadyToInterrupt(page);
+      const finish = await workspace.client.waitForFinish(workspace.agentId, 45_000);
+      expect(finish.status).toBe("idle");
+      await expectAgentIdle(page);
+      // Nobody typed "Continue".
+      await expect(page.getByTestId("user-message")).toHaveCount(1);
     } finally {
       await workspace.cleanup();
     }

@@ -1,9 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { en, type TranslationResources } from "./en";
+import { fileSearchResources } from "./file-search";
+import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
 import { pluginSettings } from "./plugin-settings";
 
 export const zhCN: TranslationResources = {
+  dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],
   pluginCombobox: {
     searching: "搜索中…",
@@ -236,6 +239,7 @@ export const zhCN: TranslationResources = {
     clientCommands: {
       archiveAgent: "归档当前 Agent",
       freshDraft: "归档此 Agent 并开始新的草稿",
+      sendLater: "按指定时间或用量恢复时发送此消息",
     },
     github: {
       searching: "正在搜索...",
@@ -342,6 +346,21 @@ export const zhCN: TranslationResources = {
       clearSearch: "清除搜索",
     },
   },
+  waiting: {
+    title: "等待中",
+    subtitle: "等待时间或用量恢复的聊天",
+  },
+  sendLater: {
+    title: "稍后发送",
+    cancel: "取消",
+    submit: "安排",
+    scheduling: "正在安排...",
+    whenLabel: "何时",
+    whenHint: "延迟（2h、45m）、时间（9:30 pm）、日期（2026-12-10）或 reset。",
+    whenPlaceholder: "2h、9:30 pm、2026-12-10 或 reset",
+    whenInvalid: "请使用 2h、9:30 pm、2026-12-10 或 reset。",
+    open: "稍后发送",
+  },
   agentList: {
     fallbackTitle: "新会话",
     dateSections: {
@@ -429,6 +448,11 @@ export const zhCN: TranslationResources = {
       insertAndSend: "插入转写并发送",
       failed: "听写失败：{{error}}",
       failedRetry: "听写失败。点按重试。",
+      liveStarted: "Dictating. Words appear in the message as they are recognised.",
+      liveDone: "Dictation added {{count}} words.",
+      liveDone_one: "Dictation added {{count}} word.",
+      liveDone_other: "Dictation added {{count}} words.",
+      liveFailedKept: "Dictation failed. The words recognised so far are kept in the message.",
     },
     question: {
       responseFailed: "未能发送你的回复，请重试。",
@@ -598,6 +622,7 @@ export const zhCN: TranslationResources = {
       },
     },
     fileExplorer: {
+      ...fileSearchResources["zh-CN"],
       filter: {
         placeholder: "搜索文件",
         clear: "清除搜索",
@@ -2261,7 +2286,7 @@ export const zhCN: TranslationResources = {
     empty: "没有可显示的变更",
   },
   serviceUrl: {
-    title: "打开服务 URL",
+    title: "打开链接",
     message: "打开 {{url}}？",
     inPaseo: "在 Amble 中",
     externalBrowser: "外部浏览器",
@@ -2766,9 +2791,16 @@ export const zhCN: TranslationResources = {
       title: "通用",
       sending: "发送",
       setup: {
-        label: "设置",
-        description: "重新打开欢迎指南",
-        action: "显示",
+        label: "首次设置",
+        description: "重新设置外观、提供方、项目和手机配对",
+        action: "再次显示设置",
+      },
+      botsLayout: {
+        label: "Bot 布局",
+        description:
+          "“新版”是重新设计的 Bot，包含看板、磁贴、空间和工具。“旧版”是之前的布局。在此设备上立即生效。",
+        new: "新版",
+        legacy: "旧版",
       },
       pluginExecutionBypass: {
         label: "无需询问直接运行插件",
@@ -3013,6 +3045,10 @@ export const zhCN: TranslationResources = {
         contentWidthWide: "宽版",
         contentWidthFull: "全宽",
         contentWidthCustom: "自定义宽度 · {{width}} px",
+        pillsPosition: "标签位置",
+        pillsPositionHint: "任务、子智能体和更改显示的位置：消息输入框上方或聊天顶部",
+        pillsPositionBottom: "输入框上方",
+        pillsPositionTop: "聊天顶部",
       },
       syntax: {
         title: "语法",
@@ -3177,6 +3213,9 @@ export const zhCN: TranslationResources = {
         },
         preview: {
           workspaceName: "my-workspace",
+          hidden: "已隐藏：侧边栏中不显示徽章。",
+          rowOff: "侧边栏行的电脑标签已关闭。",
+          singleHost: "侧边栏中有第二台电脑时显示。",
         },
       },
       notFound: "Host 未找到",

@@ -75,3 +75,14 @@ test("the outer operation cannot report success after retirement during HostRunt
   await expect(pairAccountHostOffer(offer)).rejects.toThrow("ACCOUNT_AUTH_REQUIRED");
   expect(account.enroll).toHaveBeenCalledOnce();
 });
+
+test("the computer's listed name travels with the admission", async () => {
+  await pairAccountHostOffer({ ...offer, hostname: "Office PC", platform: "windows" });
+  expect(account.enroll).toHaveBeenCalledExactlyOnceWith({
+    offer,
+    accessToken: "account-owned-test-token",
+    isCurrent: expect.any(Function),
+    hostname: "Office PC",
+    platform: "windows",
+  });
+});

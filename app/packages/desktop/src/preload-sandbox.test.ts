@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "./features/browser-profile.js";
+import { PASEO_BROWSER_PROFILE_PARTITION } from "./features/browser-partition.js";
 import { APP_VERSION_ARGUMENT_PREFIX } from "./product-identity.js";
 
 // The preload runs inside Electron's sandbox and is tsc-compiled (not bundled), so at

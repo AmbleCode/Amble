@@ -3,6 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
 const uuid = "12345678-1234-4123-8123-123456789abc";
 const roots: string[] = [];
@@ -62,7 +63,7 @@ test("denies symlink output and bounds files", async () => {
     env: {},
     platform: "darwin",
     runCommand: async (_file, args) => {
-      await writeFile(args.at(-1)!, new Uint8Array(4 * 1024 * 1024 + 1));
+      await writeFile(args.at(-1)!, new Uint8Array(NATIVE_PREVIEW_MAX_FRAME_BYTES + 1));
       return { exitCode: 0, stdout: "", stderr: "" };
     },
   });
@@ -72,6 +73,21 @@ test("denies symlink output and bounds files", async () => {
   });
   expect(bounded.exitCode).toBe(1);
   expect(bounded.bytes).toHaveLength(0);
+  // A 13-inch iPad home screen: larger than the old 4 MiB limit.
+  const tablet = await createSystemIosCaptureOperations({
+    scratchRoot: scratch,
+    env: {},
+    platform: "darwin",
+    runCommand: async (_file, args) => {
+      await writeFile(args.at(-1)!, new Uint8Array(5_027_363));
+      return { exitCode: 0, stdout: "", stderr: "" };
+    },
+  });
+  const large = await tablet.screenshot(uuid, {
+    signal: new AbortController().signal,
+    timeoutMs: 1000,
+  });
+  expect(large.bytes).toHaveLength(5_027_363);
 });
 
 test("does not create scratch state when already canceled and fails closed off Mac", async () => {
@@ -93,4 +109,64 @@ test("does not create scratch state when already canceled and fails closed off M
   await expect(
     createSystemIosCaptureOperations({ scratchRoot: scratch, env: {}, platform: "win32" }),
   ).rejects.toThrow();
+});
+
+test("names the primary screen when a device with two screens asks for one", async () => {
+  const scratch = await root();
+  const calls: string[][] = [];
+  const operations = await createSystemIosCaptureOperations({
+    scratchRoot: scratch,
+    env: {},
+    platform: "darwin",
+    runCommand: async (_file, args) => {
+      calls.push([...args]);
+      if (args[0] === "devicectl") return { exitCode: 1, stdout: "", stderr: "" };
+      if (!args.includes("--display=1"))
+        return {
+          exitCode: 22,
+          stdout: "",
+          stderr: [
+            "Cannot choose between 2 displays. Specify one with --display:",
+            "    --display=3  LCD-1 (primary-1) 2007x2853",
+            "    --display=1  LCD (primary) 1398x2034",
+          ].join("\n"),
+        };
+      await writeFile(args.at(-1)!, png);
+      return { exitCode: 0, stdout: "", stderr: "" };
+    },
+  });
+  const result = await operations.screenshot(uuid, {
+    signal: new AbortController().signal,
+    timeoutMs: 1000,
+  });
+  expect(result.bytes).toEqual(png);
+  expect(calls).toHaveLength(3);
+  expect(calls[1]?.[0]).toBe("devicectl");
+  expect(calls[2]).toContain("--display=1");
+});
+
+test("follows the lit screen of an opened folding device", async () => {
+  const scratch = await root();
+  const calls: string[][] = [];
+  const operations = await createSystemIosCaptureOperations({
+    scratchRoot: scratch,
+    env: {},
+    platform: "darwin",
+    runCommand: async (_file, args) => {
+      calls.push([...args]);
+      if (args[0] === "devicectl") {
+        const displays = [
+          { displayId: 1, active: false },
+          { displayId: 3, active: true },
+        ];
+        return { exitCode: 0, stdout: JSON.stringify({ result: { displays } }), stderr: "" };
+      }
+      if (!args.some((arg) => arg.startsWith("--display=")))
+        return { exitCode: 22, stdout: "", stderr: "    --display=1  LCD (primary) 1398x2034" };
+      await writeFile(args.at(-1)!, png);
+      return { exitCode: 0, stdout: "", stderr: "" };
+    },
+  });
+  await operations.screenshot(uuid, { signal: new AbortController().signal, timeoutMs: 1000 });
+  expect(calls.at(-1)).toContain("--display=3");
 });

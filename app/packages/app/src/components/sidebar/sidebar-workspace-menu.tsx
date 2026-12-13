@@ -16,12 +16,15 @@ import {
   CirclePlay,
   Copy,
   MoreVertical,
+  PanelLeft,
+  PanelRight,
   Pencil,
   Pin,
   PinOff,
   Tag,
 } from "lucide-react-native";
 import { PressHighlight } from "@/components/ui/press-highlight";
+import { useOpenBesideActions } from "@/screens/workspace/workspace-pair-deck";
 import { isWeb } from "@/constants/platform";
 import { getForgePresentation, normalizeForge } from "@/git/forge";
 import type { SidebarWorkspaceEntry } from "@/hooks/use-sidebar-workspaces-list";
@@ -74,7 +77,15 @@ const ThemedCircleCheck = withUnistyles(CircleCheck);
 const ThemedPin = withUnistyles(Pin);
 const ThemedPinOff = withUnistyles(PinOff);
 const ThemedTag = withUnistyles(Tag);
+const ThemedPanelLeft = withUnistyles(PanelLeft);
+const ThemedPanelRight = withUnistyles(PanelRight);
 
+const openBesideLeftLeadingIcon = (
+  <ThemedPanelLeft size={14} uniProps={foregroundMutedColorMapping} />
+);
+const openBesideRightLeadingIcon = (
+  <ThemedPanelRight size={14} uniProps={foregroundMutedColorMapping} />
+);
 const copyLeadingIcon = <ThemedCopy size={14} uniProps={foregroundMutedColorMapping} />;
 const renameLeadingIcon = <ThemedPencil size={14} uniProps={foregroundMutedColorMapping} />;
 const markAsReadLeadingIcon = (
@@ -215,6 +226,42 @@ function OpenRunningChatsMenuItem({
   );
 }
 
+/** Amble: Open beside, offered on the row's context menu only. */
+function OpenBesideMenuItems({
+  surface,
+  workspaceKey,
+  serverId,
+  workspaceId,
+}: {
+  surface: MenuSurface;
+  workspaceKey: string;
+  serverId?: string;
+  workspaceId?: string;
+}) {
+  const actions = useOpenBesideActions({ serverId, workspaceId });
+  if (!actions) return null;
+  return (
+    <>
+      <WorkspaceMenuItem
+        surface={surface}
+        testID={`sidebar-workspace-menu-open-beside-right-${workspaceKey}`}
+        leading={openBesideRightLeadingIcon}
+        onSelect={actions.openRight}
+      >
+        Open beside on right
+      </WorkspaceMenuItem>
+      <WorkspaceMenuItem
+        surface={surface}
+        testID={`sidebar-workspace-menu-open-beside-left-${workspaceKey}`}
+        leading={openBesideLeftLeadingIcon}
+        onSelect={actions.openLeft}
+      >
+        Open beside on left
+      </WorkspaceMenuItem>
+    </>
+  );
+}
+
 function SidebarWorkspaceMenuItems({
   surface,
   workspaceKey,
@@ -251,6 +298,14 @@ function SidebarWorkspaceMenuItems({
 
   return (
     <>
+      {surface === "context" ? (
+        <OpenBesideMenuItems
+          surface={surface}
+          workspaceKey={workspaceKey}
+          serverId={serverId}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       {onCopyPath ? (
         <WorkspaceMenuItem
           surface={surface}

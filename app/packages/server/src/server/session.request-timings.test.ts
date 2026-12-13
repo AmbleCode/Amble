@@ -114,9 +114,12 @@ test.each([
         resolveAgentIdentifier: async () => ({ ok: true, agentId: "fixture" }),
         // Structural base: the send handler reads these Session members. Developer
         // resource checks (assertAgentMessageResources, assertDeveloperActive) are not carried.
+        noteBrowserRequester: vi.fn(),
         admitLockedHostPrompt: vi.fn(),
         assertRemoteMessageAllowed: async () => {},
         remoteTurnRunOptions: () => ({}),
+        // The fixture sender is this computer's owner, so saved routing modes are not blocked.
+        isRoutingEntryOwner: () => true,
         // No Manager host is composed here, so ordinary sends need no Manager admission.
         managerHostContext: () => ({ delivery: { requestSignal: new AbortController().signal } }),
         remoteProviderInitializationAdmission: () => undefined,

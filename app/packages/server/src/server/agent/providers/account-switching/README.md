@@ -72,7 +72,7 @@ Send acknowledgement waits through recoverable pre-acceptance failures so the
 composer does not offer a duplicate retry during recovery. Final failures remain
 visible with the existing recovery/diagnostic owners.
 
-See the [implementation and validation record](../../../../../../../../docs/implementation/automatic-account-continuation-20261015.md).
+See the implementation and validation record.
 Source and local-stub acceptance do not update installed hosts or public downloads.
 
 ## Codex account history
@@ -85,7 +85,7 @@ saved with its existing owner. Native historical images retain their separate
 validation and injection path. The account selection, finite continuation policy,
 permissions and original conversation identity are unchanged.
 
-See the [fix and recovery record](../../../../../../../../docs/implementation/account-transfer-fork-context-20261022.md).
+See the fix and recovery record.
 
 ## Same-chat account Fork (2026-10-23)
 
@@ -100,7 +100,7 @@ permission mode) and one result. An agent may move another agent or itself; movi
 itself waits for its reply to end and is dropped by Stop. Same-provider model changes
 stay with `update_agent`. The tools return no credentials and leave the
 `lyre.keys.autoFailover` opt-in alone. See the
-[tool record](../../../../../../../../docs/implementation/agent-switch-account-tool-20261117.md).
+tool record.
 The manager closes the original writer, reads committed canonical history and
 creates a fresh provider session. It keeps the Amble agent ID, timeline/epoch,
 workspace, labels, title, selected model/mode/thinking and Goal authority. It sends
@@ -130,8 +130,8 @@ arbitrary ACP wrappers remain unsupported; no handoff creates no temporary files
 The ACP session retains directory cleanup and the existing history/permission owners.
 
 Detailed `AGENT_ACCOUNT_FORK:` info notices remain saved and are hidden by default.
-Settings > Add-ons > Experiments > Show account handoff messages reveals them on
+Settings > Extend > Experiments > Show account handoff messages reveals them on
 that device. Warnings, errors, exhaustion and failed-switch recovery stay visible.
 Successful switches remain visible as ordinary notification banners regardless of
-that setting. See [the implementation record](../../../../../../../../docs/implementation/account-switch-fork-20261023.md)
-and the [banner correction](../../../../../../../../docs/implementation/account-switch-banner-20261027.md).
+that setting. See the implementation record
+and the banner correction.

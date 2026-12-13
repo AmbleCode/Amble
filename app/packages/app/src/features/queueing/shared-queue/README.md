@@ -152,6 +152,16 @@ and developer checks, locked-host policy, remote-provider authority and image re
 Existing cancellation RPCs remain available to older clients and synchronization owners;
 the shared row's second button sends once its attachments are staged.
 
+## Reordering
+
+With two or more requests from this device, each of its rows has Move up and Move down
+buttons (`move-buttons.tsx`), usable from the keyboard; focus follows the moved row and there
+is no motion. The order is the order of `session-store.queuedMessages`, which is also the
+send order. Publishing carries that order to the host, which lets a publisher's rows trade
+places among the order numbers they already hold, so other devices' rows do not move and an
+offline drain follows the new order. A sharing host without `sharedPendingQueueReorder`
+gets no buttons. Rows from other devices and host-owned replacements cannot be reordered.
+
 `sync/index.ts` owns the stable publisher ID even when list/cancel responses contain a
 transport-session ID. It applies host retirement acknowledgements before republishing
 on reconnect. `device-label/index.ts` resolves the local desktop daemon's server ID

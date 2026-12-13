@@ -67,6 +67,11 @@ import { useSidebarCollapsedSectionsStore } from "@/stores/sidebar-collapsed-sec
 import { useHostFeatureMap } from "@/runtime/host-features";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
+import {
+  useSplitWorkspaceRowDrags,
+  useWorkspaceRowPairDrag,
+  WorkspaceRowReorderHandle,
+} from "@/components/sidebar/workspace-row-drag-handles";
 import { useProjectIcons } from "@/projects/icons";
 import {
   buildNewWorkspaceRoute,
@@ -1300,6 +1305,19 @@ function WorkspaceRowInner({
   );
   const isEditingTitle = titleEditor !== null;
   const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragRef = useWorkspaceRowPairDrag({
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  });
+  const containerDragProps = splitDrags
+    ? null
+    : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };
+  const containerRef = splitDrags
+    ? pairDragRef
+    : (dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>);
 
   return (
     <SidebarWorkspaceRowFrame
@@ -1326,12 +1344,17 @@ function WorkspaceRowInner({
         });
         return (
           <View
-            {...dragAttributes}
-            {...(disableDrag ? null : dragHandleProps?.listeners)}
-            ref={dragHandleProps?.setActivatorNodeRef as unknown as Ref<View>}
+            {...containerDragProps}
+            ref={containerRef}
             style={styles.workspaceRowContainer}
             {...hoverHandlers}
           >
+            <WorkspaceRowReorderHandle
+              enabled={splitDrags && !disableDrag}
+              dragHandleProps={dragHandleProps}
+              workspaceName={workspace.name}
+              visible={isHovered || Boolean(isDragging)}
+            />
             <SidebarWorkspaceContextMenu
               contextMenuOpen={contextMenuOpen}
               onContextMenuOpenChange={onContextMenuOpenChange}
@@ -2292,11 +2315,13 @@ export function SidebarWorkspaceList({
   const hosts = useHosts();
   const rowItems = useSidebarRowItems();
   // Host badge visibility is a lattice, not three competing switches: this gate is the global
-  // "off", `shouldShowSidebarHostLabels` is the automatic "there is only one host so it says
-  // nothing", and each host's own `badgeDisplay` decides name vs icon vs hidden. Turning the
-  // item off here removes the badge everywhere; leaving it on defers to the per-host setting.
+  // "off", and each host's own `badgeDisplay` decides name vs icon vs hidden. With only one
+  // computer in view an automatic badge says nothing, so `shouldShowSidebarHostLabels` limits the
+  // badges to computers whose badge the person chose. Turning the item off here removes the badge
+  // everywhere.
   const hostBadgeByServerId = useHostBadges({
-    enabled: rowItems.host && shouldShowSidebarHostLabels(projects),
+    enabled: rowItems.host,
+    chosenOnly: !shouldShowSidebarHostLabels(projects),
   });
   const serverIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
   const supportsMultiplicityByServerId = useHostFeatureMap(serverIds, "workspaceMultiplicity");

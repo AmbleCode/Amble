@@ -5,6 +5,8 @@ import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { Shortcut } from "@/components/ui/shortcut";
+import { useShortcutKeys } from "@/hooks/use-shortcut-keys";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
@@ -22,6 +24,7 @@ import { buildSettingsSectionRoute } from "@/utils/host-routes";
  */
 export function SidebarAddProject({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
+  const shortcutKeys = useShortcutKeys("new-agent");
   return (
     <Tooltip delayDuration={300}>
       <TooltipTrigger asChild>
@@ -39,8 +42,9 @@ export function SidebarAddProject({ onPress }: { onPress: () => void }) {
           {t("sidebar.actions.addProject")}
         </Button>
       </TooltipTrigger>
-      <TooltipContent side="top" offset={8}>
+      <TooltipContent side="top" offset={8} testID="sidebar-add-project-tooltip">
         <Text style={styles.tooltipText}>{t("sidebar.tooltips.addProject")}</Text>
+        {shortcutKeys ? <Shortcut chord={shortcutKeys} /> : null}
       </TooltipContent>
     </Tooltip>
   );

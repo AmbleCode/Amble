@@ -59,9 +59,14 @@ A link in a reply is the agent curating a result, so it only promotes a document
 `src/app.tsx` does not claim authorship of it. Editing an existing file alone adds nothing.
 An already collected deliverable stays in the list when revised.
 
-The saved timeline owns the references; the host filesystem owns the bytes. Reopening loaded
-history reconstructs the list without a separate client-only index. This is not a backup:
-moving or deleting the original file makes it unavailable. Shell-created files must be linked
+On a host that advertises `features.chatArtifacts`, the sheet and the pill show the host's
+saved record ([chat artifacts](../../../../../server/src/features/agent-session/chat-artifacts/README.md)):
+`use-host-artifacts.ts` reads and deletes it, `host-list.ts` maps it onto the sections below.
+Originals open as before; a file that is gone opens from the host's copy. Entries can be
+deleted from their row. `retention-settings.tsx` is the host's setting for archived chats.
+
+On older hosts the loaded timeline owns the references, so the list covers only the history
+the app has loaded, and the host filesystem owns the bytes. Shell-created files must be linked
 in the reply to be discovered; commands and arbitrary terminal output are not file manifests.
 
 Workspace output — terminal logs, test runs and working diffs — is deliberately not an
@@ -90,11 +95,17 @@ old sheet; the preview owner cancels obsolete reads.
   Windows image and file links include Markdown-encoded drive paths (`C:%5C...`), as well
   as ordinary paths and file URIs. These resolve to the same artifact identity and authorized
   preview/download target, including when restored from chat history.
-- `view.tsx` renders every bucket as a grid of tiles with the name underneath. Image
-  artifacts resolve through the host download-token path and render as thumbnails; screenshots
-  open the attachment lightbox, while other files, recordings and non-image documents show a
-  file-type placeholder icon and open `upload-viewer.tsx`. The sheet header already names the
-  surface, so the view renders no second title.
+- `view.tsx` renders each bucket as a heading with its count over plain list rows, on the
+  sheet's own content inset: no card inside the sheet. A row is a 48px preview, the file
+  name, and one line of type, size and time. Image artifacts resolve through the host
+  download-token path and render as thumbnails; screenshots open the attachment lightbox,
+  while other files, recordings and non-image documents show a file-type icon and open
+  `upload-viewer.tsx`. The sheet header already names the surface, so the view renders no
+  second title.
+- `row-details.ts` is pure. It splits a name so a long one is shortened before its
+  extension, and builds the detail line only from what the conversation already carries:
+  no host call. Shared uploads carry no time, generated files no size; missing parts are
+  left out.
 - `download.ts` sends both agent-created tiers through the existing workspace download-token
   API; uploads use the separate `uploadDownload` capability. A refusal never falls back between
   authorities. Provider images saved outside the workspace use the same read target as chat
@@ -107,7 +118,7 @@ old sheet; the preview owner cancels obsolete reads.
   saved to the app cache or an object URL and played with `expo-audio`, so a recording also
   plays over relay. Video previews on updated direct hosts use bounded authorized ranges
   through `local-video-preview`; older hosts retain the HTTP path.
-  `preview-cache.ts` shares one resolved preview per artifact, so a tile and the viewer
+  `preview-cache.ts` shares one resolved preview per artifact, so a row and the viewer
   opened from it, and a reopened sheet, do not download the file again. Entries expire after
   a short window so a rewritten file is not served stale. Spreadsheet bytes remain owned
   by the open viewer and bypass this cache.
@@ -135,7 +146,7 @@ old sheet; the preview owner cancels obsolete reads.
   does the host own it — so a new format is classified once.
   `upload-preview-source.ts` and its `.web.ts` variant fetch the bytes into a cache file or
   an object URL. An image that still fails to decode falls back to the file-type icon instead
-  of an empty tile.
+  of an empty preview.
 - `composer-pill.tsx` owns availability and the sheet, titled "Artifacts" for both user-shared
   and agent-created files. `AgentTracks` mounts it.
 - `file-tab-request.ts` maps artifacts to a main workspace file target through
@@ -172,8 +183,9 @@ host update. Generated files use the existing workspace API independently of tha
   single-shot; do not route streaming media through it.
 - Recording classification is the mime-type prefix (`audio/`, `video/`). The app has no
   recorder, so a recording appears only when a file of that type is shared.
-- Stream reads use `agentStreamTail` and `agentStreamHead`. Artifacts from turns outside the
-  loaded window are not listed until that history is loaded.
+- Never make the sheet's list depend on `agentStreamTail`/`agentStreamHead` where the host
+  keeps a record: the loaded window changes on reload, reconnect and provider switch. Stream
+  reads remain for older hosts, where turns outside the loaded window are not listed.
 - External URLs and inline data URLs are not imported into host storage. Fenced code examples,
   reads, pending/failed writes and ordinary source-code changes do not create artifact entries.
 - A `Shell` command that creates a file produces no write tool call, so nothing discovers it.

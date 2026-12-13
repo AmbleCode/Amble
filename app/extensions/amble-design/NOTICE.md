@@ -51,7 +51,9 @@ The `presets/` folder bundles reference material. Each preset is one JSON file
 lists metadata only. `presets/provenance.json` records every file, digest,
 licence, skipped item and the reason. Regenerate everything with
 `node scripts/import-open-design-presets.mjs --source <open-design checkout> --codesign <open-codesign checkout>`
-at the pinned commits. The importer, the wrapper JSON, the index and the
+at the pinned commits, then derive the recorded digests from the resulting files
+with `node scripts/stamp-preset-provenance.mjs` (`--check` fails when they are
+stale). The importer, the stamp step, the wrapper JSON, the index and the
 provenance file are original Amble work.
 
 ### Sources and licences
@@ -113,8 +115,10 @@ reproduced.
 
 The 37 `marketplace-<id>` templates are the Amble Marketplace app and template
 listings (`apps/marketing/public/marketplace/catalog-v4.json`, revision
-2026101404), converted by `scripts/import-marketplace-templates.mjs` on
-November 5, 2026. Each is one self-contained HTML document of at most 300,000
+2026101404), converted by the reviewed Amble recipe pipeline on November 5, 2026. `scripts/import-marketplace-templates.mjs` imports the reviewed bundle of
+preset documents, verifies the marketplace contract and re-derives provenance;
+the conversion itself needs the marketing catalogue and the network and is not
+part of this tree. Each is one self-contained HTML document of at most 300,000
 characters. Every upstream file and Amble adapter was checked against the sha256
 pinned in the desktop app's reviewed recipes before use, and the commits are in
 `presets/provenance.json` (`marketplace.sources`). All are MIT; the upstream
@@ -236,6 +240,19 @@ EDITMODE / TWEAK-SCHEMA marker format and kinds (`packages/shared/src/editmode.t
 written fresh for stored HTML designs (shadow-root overlay, nonce-authenticated messages, strict
 validation); no upstream logo, branding or UI component is included.
 
+## Re-derived from Open CoDesign 0.4.0 (MIT): in-frame editing
+
+`client/comments/overlay-runtime.ts` (selection box-model HUD, floating quick-edit toolbar and
+double-click text editor) and the `edit-text` / `edit-style` message validation in
+`client/comments/bridge-protocol.ts` re-implement the HTML-preview half of the element editor
+released in Open CoDesign 0.4.0 (reviewed at `c9b36cc9`, same MIT text as
+`LICENSE-open-codesign`). No upstream file is copied. The frame keeps its shadow-root overlay and
+nonce-authenticated messages; it never changes the document itself. Text and style actions travel
+to the host as untrusted data, are validated against the existing allow-lists, and are applied
+through `shared/direct-edit.ts` and the same revision path as the panel and agent edits. The
+JSX/TSX half and the separate per-file inspector rail are not implemented: this add-on stores one
+self-contained HTML document per artifact, so they have no source to edit.
+
 ## Runtime and dependencies
 
 The package has no runtime dependency. Preview, source editing and download use
@@ -315,3 +332,11 @@ reviewed-through pin in `docs/architecture/upstream-dependencies.json` is `38e21
 file changed in the range falls in the declined application, package, plugin, test or repository
 areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
 for each area.
+
+## Preview of the Open CoDesign interface (local builds only)
+
+`ui-src/`, `client/codesign/` and `tools/codesign-ui/` are Amble code that mounts Open CoDesign's own
+interface (v0.4.0, MIT, Copyright (c) 2026 OpenCoworkAI Contributors). Its source is not in this
+repository and no release contains it. `tools/codesign-ui/build.mjs` builds it from a separate
+checkout into `client/codesign/generated/`, and writes the licence texts of everything bundled there
+(MIT, ISC, Apache-2.0 and OFL-1.1 fonts) to `THIRD-PARTY-NOTICES.txt` beside it.

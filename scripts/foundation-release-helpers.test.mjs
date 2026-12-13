@@ -9,12 +9,17 @@ import {
   parseReleaseArguments,
   stageInstaller,
   assertWindowsProductName,
+  assertWindowsSignatureStatus,
   assertWindowsUnsignedStatus,
   releaseArguments,
   assertPublicReleaseRepository,
   releaseRepository,
   windowsPowerShellEnvironment,
 } from './foundation-release-helpers.mjs';
+import windowsSigning from '../app/packages/desktop/scripts/windows-signing.cjs';
+import { selectDesktopArtifacts } from './resolve-desktop-release-artifacts.mjs';
+
+const { resolveWindowsSigning, electronBuilderSigning } = windowsSigning;
 
 test('a Windows executable must carry the Amble display name, not a legacy one', () => {
   assert.doesNotThrow(() =>
@@ -38,6 +43,28 @@ test('unsigned audit accepts only the safe Authenticode NotSigned status', () =>
   assert.doesNotThrow(() => assertWindowsUnsignedStatus('NotSigned'));
   assert.throws(() => assertWindowsUnsignedStatus('Valid'), /status was Valid/);
   assert.throws(() => assertWindowsUnsignedStatus('secret path'), /status was Unrecognized/);
+});
+
+test('a signed audit requires a valid signature from the exact expected subject', () => {
+  const subject = 'CN=AmbleCode LLC, O=AmbleCode LLC, C=US';
+  assert.doesNotThrow(() => assertWindowsSignatureStatus('Valid', subject, subject));
+  assert.throws(
+    () => assertWindowsSignatureStatus('NotSigned', undefined, subject),
+    /status was NotSigned/,
+  );
+  assert.throws(
+    () =>
+      assertWindowsSignatureStatus(
+        'Valid',
+        'CN=Somebody Else, O=Somebody Else, C=US',
+        subject,
+      ),
+    /differs from the expected certificate subject/,
+  );
+  assert.throws(
+    () => assertWindowsSignatureStatus('Valid', subject, 'CN=AmbleCode LLC'),
+    /differs from the expected certificate subject/,
+  );
 });
 
 async function fixture(t) {
@@ -251,5 +278,205 @@ test('Windows PowerShell does not inherit the caller module path', () => {
   assert.deepEqual(
     windowsPowerShellEnvironment({ PSModulePath: 'a', psmodulepath: 'b', SystemRoot: 'c' }),
     { SystemRoot: 'c' },
+  );
+});
+
+// Windows signing is opt-in. These cases pin the boundary between an unsigned
+// release (the default) and a release that must be signed.
+
+const SIGN_PUBLISHER = 'AmbleCode LLC';
+const SIGN_SUBJECT = 'CN=AmbleCode LLC, O=AmbleCode LLC, C=US';
+
+function pfxEnvironment() {
+  return {
+    WIN_CSC_LINK: 'base64-pfx',
+    WIN_CSC_KEY_PASSWORD: 'password',
+    AMBLE_WINDOWS_PUBLISHER: SIGN_PUBLISHER,
+    AMBLE_WINDOWS_SIGNER_SUBJECT: SIGN_SUBJECT,
+  };
+}
+
+function azureEnvironment() {
+  return {
+    AMBLE_AZURE_SIGNING_ENDPOINT: 'https://eus.codesigning.azure.net',
+    AMBLE_AZURE_SIGNING_ACCOUNT: 'amblecode',
+    AMBLE_AZURE_SIGNING_PROFILE: 'amble-release',
+    AMBLE_AZURE_TENANT_ID: 'tenant',
+    AMBLE_AZURE_CLIENT_ID: 'client',
+    AMBLE_AZURE_CLIENT_SECRET: 'secret',
+    AMBLE_WINDOWS_PUBLISHER: SIGN_PUBLISHER,
+    AMBLE_WINDOWS_SIGNER_SUBJECT: SIGN_SUBJECT,
+  };
+}
+
+test('no signing variables keeps the unsigned Windows build', () => {
+  assert.deepEqual(resolveWindowsSigning({}), { mode: 'none', native: false });
+  assert.deepEqual(electronBuilderSigning({}), {});
+  assert.deepEqual(resolveWindowsSigning({ AMBLE_WINDOWS_PUBLISHER: SIGN_PUBLISHER }), {
+    mode: 'none',
+    native: false,
+  });
+});
+
+test('a PFX build signs with the published identity only', () => {
+  const plan = resolveWindowsSigning(pfxEnvironment());
+  assert.equal(plan.mode, 'pfx');
+  assert.equal(plan.native, true);
+  assert.equal(plan.subject, SIGN_SUBJECT);
+  assert.deepEqual(electronBuilderSigning(pfxEnvironment()), {
+    signtoolOptions: { publisherName: SIGN_PUBLISHER },
+  });
+});
+
+test('a partial PFX configuration fails instead of shipping unsigned', () => {
+  const env = pfxEnvironment();
+  delete env.WIN_CSC_KEY_PASSWORD;
+  assert.throws(() => resolveWindowsSigning(env), /incomplete; set WIN_CSC_KEY_PASSWORD/);
+});
+
+test('Azure Artifact Signing maps onto electron-builder azureSignOptions', () => {
+  const plan = resolveWindowsSigning(azureEnvironment());
+  assert.equal(plan.mode, 'azure');
+  assert.equal(plan.native, true);
+  assert.deepEqual(electronBuilderSigning(azureEnvironment()), {
+    azureSignOptions: {
+      endpoint: 'https://eus.codesigning.azure.net',
+      codeSigningAccountName: 'amblecode',
+      certificateProfileName: 'amble-release',
+      publisherName: SIGN_PUBLISHER,
+      fileDigest: 'SHA256',
+      timestampDigest: 'SHA256',
+      timestampRfc3161: 'http://timestamp.acs.microsoft.com',
+    },
+  });
+  const incomplete = azureEnvironment();
+  delete incomplete.AMBLE_AZURE_SIGNING_PROFILE;
+  assert.throws(() => resolveWindowsSigning(incomplete), /AMBLE_AZURE_SIGNING_PROFILE/);
+});
+
+test('a certificate in the runner store is selected by SHA-1 or subject name', () => {
+  const bySha1 = {
+    ...pfxEnvironment(),
+    WIN_CSC_LINK: undefined,
+    WIN_CSC_KEY_PASSWORD: undefined,
+    AMBLE_WINDOWS_CERT_SHA1: 'a'.repeat(40),
+  };
+  assert.equal(resolveWindowsSigning(bySha1).mode, 'store');
+  assert.deepEqual(electronBuilderSigning(bySha1), {
+    signtoolOptions: { certificateSha1: 'a'.repeat(40), publisherName: SIGN_PUBLISHER },
+  });
+  const bySubject = {
+    ...bySha1,
+    AMBLE_WINDOWS_CERT_SHA1: undefined,
+    AMBLE_WINDOWS_CERT_SUBJECT_NAME: SIGN_PUBLISHER,
+  };
+  assert.equal(resolveWindowsSigning(bySubject).mode, 'store');
+  assert.deepEqual(electronBuilderSigning(bySubject), {
+    signtoolOptions: { certificateSubjectName: SIGN_PUBLISHER, publisherName: SIGN_PUBLISHER },
+  });
+  assert.throws(
+    () =>
+      resolveWindowsSigning({
+        AMBLE_WINDOWS_CERT_SHA1: 'a'.repeat(40),
+        AMBLE_WINDOWS_CERT_SUBJECT_NAME: SIGN_PUBLISHER,
+        AMBLE_WINDOWS_PUBLISHER: SIGN_PUBLISHER,
+        AMBLE_WINDOWS_SIGNER_SUBJECT: SIGN_SUBJECT,
+      }),
+    /exactly one of/,
+  );
+});
+
+test('two signing modes, a missing identity or a non-DN subject are refused', () => {
+  assert.throws(
+    () => resolveWindowsSigning({ ...pfxEnvironment(), ...azureEnvironment() }),
+    /exactly one Windows signing mode; found azure, pfx/,
+  );
+  const noPublisher = pfxEnvironment();
+  delete noPublisher.AMBLE_WINDOWS_PUBLISHER;
+  assert.throws(() => resolveWindowsSigning(noPublisher), /AMBLE_WINDOWS_PUBLISHER/);
+  const shortSubject = pfxEnvironment();
+  shortSubject.AMBLE_WINDOWS_SIGNER_SUBJECT = SIGN_PUBLISHER;
+  assert.throws(() => resolveWindowsSigning(shortSubject), /starting with CN=/);
+});
+
+test('SignPath is refused because it cannot sign the app before it is embedded', () => {
+  assert.throws(
+    () =>
+      resolveWindowsSigning({
+        SIGNPATH_API_TOKEN: 'token',
+        SIGNPATH_ORGANIZATION_ID: 'organization',
+        AMBLE_WINDOWS_PUBLISHER: SIGN_PUBLISHER,
+        AMBLE_WINDOWS_SIGNER_SUBJECT: SIGN_SUBJECT,
+      }),
+    /SignPath signs a finished artifact/,
+  );
+});
+
+// Release artifact selection: the newest attempt wins, and a signed Windows
+// artifact is preferred over an unsigned one from the same attempt.
+
+const RELEASE_COMMIT = 'a'.repeat(40);
+const RELEASE_RUN = 42;
+
+function releaseArtifact(name, { id = 1, expired = false } = {}) {
+  return { name, id, expired, workflow_run: { id: RELEASE_RUN, head_sha: RELEASE_COMMIT } };
+}
+
+function selectReleaseArtifacts(artifacts, attempt = 1) {
+  return selectDesktopArtifacts(
+    [
+      ...artifacts,
+      releaseArtifact(`signed-macos-arm64-${RELEASE_COMMIT}-${attempt}`, { id: 97 }),
+      releaseArtifact(`signed-macos-x64-${RELEASE_COMMIT}-${attempt}`, { id: 98 }),
+      releaseArtifact(`release-linux-x64-${RELEASE_COMMIT}-${attempt}`, { id: 99 }),
+    ],
+    { commit: RELEASE_COMMIT, runId: RELEASE_RUN, attempt },
+  );
+}
+
+test('an unsigned Windows producer keeps the release working', () => {
+  const result = selectReleaseArtifacts([
+    releaseArtifact(`experimental-windows-x64-${RELEASE_COMMIT}-1`, { id: 10 }),
+  ]);
+  assert.equal(result.selected.windows, 10);
+  assert.equal(result.windowsSigned, false);
+});
+
+test('a signed Windows producer is selected and reported', () => {
+  const result = selectReleaseArtifacts([
+    releaseArtifact(`signed-windows-x64-${RELEASE_COMMIT}-1`, { id: 20 }),
+  ]);
+  assert.equal(result.selected.windows, 20);
+  assert.equal(result.windowsSigned, true);
+});
+
+test('the newest attempt wins even when only the older attempt was signed', () => {
+  const result = selectReleaseArtifacts(
+    [
+      releaseArtifact(`signed-windows-x64-${RELEASE_COMMIT}-1`, { id: 30 }),
+      releaseArtifact(`experimental-windows-x64-${RELEASE_COMMIT}-2`, { id: 31 }),
+    ],
+    2,
+  );
+  assert.equal(result.selected.windows, 31);
+  assert.equal(result.windowsSigned, false);
+});
+
+test('two Windows producers at one attempt, a missing or an expired artifact are refused', () => {
+  assert.throws(
+    () =>
+      selectReleaseArtifacts([
+        releaseArtifact(`signed-windows-x64-${RELEASE_COMMIT}-1`, { id: 40 }),
+        releaseArtifact(`experimental-windows-x64-${RELEASE_COMMIT}-1`, { id: 41 }),
+      ]),
+    /Ambiguous windows artifact attempt/,
+  );
+  assert.throws(() => selectReleaseArtifacts([]), /Missing same-run windows artifact/);
+  assert.throws(
+    () =>
+      selectReleaseArtifacts([
+        releaseArtifact(`experimental-windows-x64-${RELEASE_COMMIT}-1`, { expired: true }),
+      ]),
+    /has expired/,
   );
 });

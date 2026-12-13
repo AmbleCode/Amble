@@ -23,6 +23,7 @@ function fixture() {
     }),
   } satisfies BotsRuntimePersistence;
   const isBotAgent = vi.fn(async (_owner: string, id: string) => id === "bot-agent");
+  const recordedDotIds = vi.fn(async (_owner: string, _id: string): Promise<string[]> => []);
   const activeOperations = vi.fn(
     async () =>
       [] as Array<{ id: string; kind: "turn"; stop(): Promise<"stopped" | "not_current"> }>,
@@ -31,6 +32,7 @@ function fixture() {
   const ports = {
     persistence,
     isBotAgent,
+    recordedDotIds,
     activeOperations,
     now: () => 100,
     newId: () => `lease-${++sequence}`,
@@ -279,6 +281,17 @@ test("enrollment cannot nominate another principal's agent or reassign a special
   await expect(f.service.enrollAgent(owner, "plain-bot-chat", "scout")).rejects.toThrow(
     "BOT_RUNTIME_CONFLICT",
   );
+});
+
+test("a Bot id the computer's own records contradict is refused and nothing is kept", async () => {
+  const f = fixture();
+  f.ports.recordedDotIds.mockResolvedValue(["researcher"]);
+  await expect(f.service.enrollAgent(owner, "linked-chat", "scout")).rejects.toThrow(
+    "BOT_RUNTIME_CONFLICT",
+  );
+  expect(await f.service.enrolledDotId("linked-chat")).toBeNull();
+  await f.service.enrollAgent(owner, "linked-chat", "researcher");
+  expect(await f.service.enrolledDotId("linked-chat")).toBe("researcher");
 });
 
 test("revoked enrollment does not leave an in-memory or durable member", async () => {

@@ -260,10 +260,26 @@ const catalog: ServiceConnectionSummary[] = [
   }),
 ];
 
-function settle(): Promise<void> {
-  return new Promise((resolve) =>
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-  );
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+const MAX_LAYOUT_FRAMES = 120;
+
+/**
+ * Waits for fonts, then for a card grid to lay its cards out in `columns` columns. The grid only
+ * knows its width after its first layout event, so until then it renders one column; two fixed
+ * frames can end before that event under load. Polls once per frame, up to a fixed frame count.
+ */
+async function gridColumnsSettled(
+  findGrid: () => HTMLElement | null,
+  columns: number,
+): Promise<void> {
+  await document.fonts.ready;
+  for (let frame = 0; frame < MAX_LAYOUT_FRAMES; frame += 1) {
+    await nextFrame();
+    const cards = Array.from(findGrid()?.children ?? []) as HTMLElement[];
+    const lefts = new Set(cards.map((card) => Math.round(card.getBoundingClientRect().left)));
+    if (lefts.size === columns) return;
+  }
+  throw new Error(`The card grid did not reach ${columns} columns in ${MAX_LAYOUT_FRAMES} frames`);
 }
 
 function cardRects(container: HTMLElement): DOMRect[] {
@@ -321,7 +337,11 @@ describe("ServiceConnectionsPage layout", () => {
         <ServiceConnectionsPage serverId="host" />
       </div>,
     );
-    await settle();
+    const findGrid = () =>
+      view
+        .queryByTestId("service-connections-group-email")
+        ?.querySelector<HTMLElement>('[data-testid="service-connections-grid"]') ?? null;
+    await gridColumnsSettled(findGrid, 2);
     const group = view.getByTestId("service-connections-group-email");
     const grid = group.querySelector<HTMLElement>('[data-testid="service-connections-grid"]');
     const cards = Array.from(grid?.children ?? []) as HTMLElement[];

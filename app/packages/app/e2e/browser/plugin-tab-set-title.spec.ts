@@ -7,6 +7,7 @@ import { expect, test, type Page } from "../support/fixtures";
 import { openCommandCenter } from "../support/helpers/command-center";
 import { openFileExplorer, openFileFromExplorer } from "../support/helpers/file-explorer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { connectNewWorkspaceDaemonClient } from "../support/helpers/new-workspace";
 import { pluginRequirements } from "../support/helpers/plugin-fixture";
 
@@ -190,6 +191,7 @@ test("PluginTab.setTitle updates and resets tab labels in main pane, Explorer, a
       workspaceId: workspace.workspaceId,
       agentId: workspace.agentId,
     });
+    await approveClientPluginsInUi(page, [PLUGIN_ID]);
 
     await test.step("main pane workspace panel sets, trims, clears, and resets title + tooltip", async () => {
       await runCommand(page, "Open status panel");

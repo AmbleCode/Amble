@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { openCustomModels, removeCustomModel } from "../support/helpers/custom-models";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
@@ -5,6 +6,15 @@ import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-
 // A pressed control shows its own progress while the daemon answers, the way Button's `loading`
 // does: a spinner in place of its icon, no further presses and, on a labelled button, a
 // present-participle label.
+
+// The runner has no Claude CLI, and a provider that is not installed lists no models. Point Claude
+// at an executable that exists so its page can be driven.
+test.use({
+  e2eDaemonConfig: {
+    version: 1,
+    agents: { providers: { claude: { command: [process.execPath] } } },
+  },
+});
 
 const MODEL_ID = "in-flight-model";
 

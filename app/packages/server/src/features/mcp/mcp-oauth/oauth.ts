@@ -6,7 +6,9 @@ export type McpOauthCode =
   | "MCP_OAUTH_PKCE_UNSUPPORTED"
   | "MCP_OAUTH_REGISTRATION_FAILED"
   | "MCP_OAUTH_TOKEN_FAILED"
-  | "MCP_OAUTH_CLIENT_REQUIRED";
+  | "MCP_OAUTH_CLIENT_REQUIRED"
+  | "MCP_OAUTH_PORT_BUSY"
+  | "MCP_OAUTH_PORT_INVALID";
 
 /** Codes only. Server bodies, codes and tokens are never copied into an error. */
 export class McpOauthError extends Error {

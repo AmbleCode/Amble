@@ -71,10 +71,16 @@ export interface WatchPorts {
   liveCall?: Pick<WatchLiveCallController, "start" | "answer" | "decline" | "end" | "current">;
   /** False while Amble on this iPhone is not in front. Absent means it is. */
   phoneActive?(): boolean;
-  /** Fresh permission to answer or publish anything. Absent means allowed. */
-  admit?(): Promise<boolean>;
-  /** Reconnects and syncs before a status refresh served while the phone is not in front. */
-  prepareRefresh?(): Promise<boolean>;
+  /**
+   * Permission to answer or publish anything. `fresh` asks again instead of reusing a recent
+   * answer. Absent means allowed.
+   */
+  admit?(fresh?: boolean): Promise<boolean>;
+  /**
+   * Verifies the connection and agent list before a request served while the phone is not in
+   * front, for one computer or all of them.
+   */
+  prepareRefresh?(serverId?: string): Promise<boolean>;
   now(): number;
   uuid(): string;
 }
@@ -103,6 +109,15 @@ const WITHDRAWALS = new Set<WatchRequest["action"]>([
   "cancelQueued",
   "callEnd",
   "callDecline",
+]);
+/** Requests that start something on the computer. Away from the front they verify it first. */
+const CONNECTS = new Set<WatchRequest["action"]>([
+  "refresh",
+  "send",
+  "respond",
+  "voiceStart",
+  "callStart",
+  "callAnswer",
 ]);
 const key = (target: WatchTarget) => JSON.stringify([target.serverId, target.agentId]);
 const bounded = (text: string, limit: number) => Array.from(text).slice(0, limit).join("");
@@ -134,6 +149,7 @@ export function createWatchController(ports: WatchPorts) {
     clearTimeout(voice.timer);
     const id = voice.id;
     voice = null;
+    reportPending();
     if (!cancelPort) return;
     try {
       ports.voice?.cancel(id);
@@ -173,6 +189,7 @@ export function createWatchController(ports: WatchPorts) {
         timer: setTimeout(() => endVoice(), WATCH_VOICE_IDLE_MS),
       };
       voice = started;
+      reportPending();
       try {
         await port.start(live, request.voiceId);
       } catch {
@@ -231,8 +248,9 @@ export function createWatchController(ports: WatchPorts) {
     ports.canSendQueued ? ports.canSendQueued(target) : ports.canSend(target);
   let queuedInFlight = 0;
   let reportedPending = false;
-  function reportQueue() {
-    const pending = !disposed && (queue.size() > 0 || queuedInFlight > 0);
+  /** A waiting note or a recording needs the phone to stay awake a little longer. */
+  function reportPending() {
+    const pending = !disposed && (queue.size() > 0 || queuedInFlight > 0 || voice !== null);
     // Repeated while pending, so time that ran out is asked for again.
     if (!pending && !reportedPending) return;
     reportedPending = pending;
@@ -293,14 +311,17 @@ export function createWatchController(ports: WatchPorts) {
         })
         .finally(() => {
           queuedInFlight -= 1;
-          reportQueue();
+          reportPending();
         });
     }
-    reportQueue();
+    reportPending();
   }
 
-  /** Tells the watch when Amble on this iPhone is not in front. */
-  const phoneState = () => (ports.phoneActive?.() === false ? { phoneActive: false as const } : {});
+  /** Tells the watch when Amble on this iPhone is not in front, and that it still takes actions. */
+  const phoneState = () =>
+    ports.phoneActive?.() === false
+      ? { phoneActive: false as const, awayActions: true as const }
+      : {};
 
   function snapshot(): WatchSnapshot {
     const now = ports.now();
@@ -428,18 +449,19 @@ export function createWatchController(ports: WatchPorts) {
   }
 
   /**
-   * The refusal to send, or null to proceed. A phone that is not in front answers status
-   * refreshes only, after reconnecting to the computer.
+   * The refusal to send, or null to proceed. A phone that is not in front needs Apple's access
+   * check to pass, then verifies the computer before anything new starts there.
    */
-  async function refusal(refresh: boolean): Promise<WatchReply | null> {
+  async function refusal(request: WatchRequest): Promise<WatchReply | null> {
     const unavailable: WatchReply = { ok: false, code: "WATCH_PHONE_UNAVAILABLE" };
     try {
       if (ports.admit && !(await ports.admit())) return unavailable;
-      if (ports.phoneActive?.() === false) {
-        if (!refresh) return unavailable;
-        if (ports.prepareRefresh && !(await ports.prepareRefresh())) return unavailable;
-        // Access can change while the computer reconnects.
-        if (ports.admit && !(await ports.admit())) return unavailable;
+      if (ports.phoneActive?.() === false && CONNECTS.has(request.action)) {
+        const serverId =
+          "targetId" in request ? shown.get(request.targetId)?.target.serverId : undefined;
+        if (ports.prepareRefresh && !(await ports.prepareRefresh(serverId))) return unavailable;
+        // Access can change while the computer reconnects; an action asks again.
+        if (ports.admit && !(await ports.admit(request.action !== "refresh"))) return unavailable;
       }
     } catch {
       return unavailable;
@@ -466,7 +488,7 @@ export function createWatchController(ports: WatchPorts) {
     shown.clear();
     ids.clear();
     approvalIds.clear();
-    reportQueue();
+    reportPending();
     return { version: WATCH_VERSION, sessionId, updatedAt: 0, expiresAt: 0, total: 0, agents: [] };
   }
 
@@ -477,7 +499,7 @@ export function createWatchController(ports: WatchPorts) {
     const request = parsed.data;
     // Awaited only when a gate applies, so an ungated request is checked in one turn.
     if (!WITHDRAWALS.has(request.action) && (ports.admit || ports.phoneActive?.() === false)) {
-      const refused = await refusal(request.action === "refresh");
+      const refused = await refusal(request);
       if (refused) return refused;
     }
     return act(request);
@@ -492,7 +514,7 @@ export function createWatchController(ports: WatchPorts) {
       const cancelled = queue.cancel(request.queueId);
       if (!cancelled) return { ok: false, code: "WATCH_INVALID_REQUEST" };
       queueResults.set(cancelled.targetKey, { result: "cancelled", at: ports.now() });
-      reportQueue();
+      reportPending();
       return { ok: true, messageId: request.queueId };
     }
     if (request.action === "callStart") {
@@ -582,7 +604,7 @@ export function createWatchController(ports: WatchPorts) {
         queued: { id: entry.id, expiresAt: entry.expiresAt },
       };
       attempts.set(request.messageId, { fingerprint, reply: Promise.resolve(queued) });
-      reportQueue();
+      reportPending();
       return queued;
     }
     // Retain receipts for this entire phone lifetime. Never evict and replay an old ID.
@@ -619,7 +641,7 @@ export function createWatchController(ports: WatchPorts) {
     dispose() {
       endVoice();
       disposed = true;
-      reportQueue();
+      reportPending();
       shown.clear();
       ids.clear();
       approvalIds.clear();

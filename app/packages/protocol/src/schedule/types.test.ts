@@ -24,6 +24,32 @@ describe("ScheduleCadenceSchema", () => {
       timezone: "America/New_York",
     });
   });
+
+  test("accepts a usage-reset cadence with a connection and an anchor", () => {
+    const cadence = {
+      type: "atReset" as const,
+      connectionId: "claude-work",
+      anchorResetsAt: "2026-02-01T05:00:00.000Z",
+    };
+    expect(ScheduleCadenceSchema.parse(cadence)).toEqual(cadence);
+  });
+
+  test("rejects a usage-reset cadence with no connection or no anchor", () => {
+    expect(
+      ScheduleCadenceSchema.safeParse({
+        type: "atReset",
+        connectionId: " ",
+        anchorResetsAt: "2026-02-01T05:00:00.000Z",
+      }).success,
+    ).toBe(false);
+    expect(
+      ScheduleCadenceSchema.safeParse({
+        type: "atReset",
+        connectionId: "claude-work",
+        anchorResetsAt: "not-a-time",
+      }).success,
+    ).toBe(false);
+  });
 });
 
 describe("schedule provider options", () => {

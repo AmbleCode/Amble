@@ -21,17 +21,17 @@ import {
   clearSearch,
   closePluginLogs,
   expectGalleryMenuWithoutSourceInstall,
+  expectNoPluginsSwitch,
   expectPluginActionPending,
   expectPluginFailed,
   expectPluginHealthy,
   expectPluginOff,
   expectPluginOn,
   expectPluginRemoved,
-  expectPluginsOff,
   expectPluginsOn,
   expectPluginsRoute,
   expectSourceInstallFailed,
-  expectSourceInstallTurnsPluginsOn,
+  expectSourceInstallWarnsWithoutSandbox,
   expectSourceInstalled,
   expectToast,
   expectUpdateAvailable,
@@ -47,9 +47,6 @@ import {
   selectInstalledTab,
   selectPluginPageAction,
   submitSourceInstall,
-  turnOffPluginsFromMenu,
-  turnOnPluginsFromAlert,
-  turnOnPluginsFromMenu,
   turnPluginOff,
   turnPluginOn,
   updatePlugin,
@@ -204,13 +201,15 @@ async function openPluginSettings(page: Page): Promise<void> {
   await openSettingsHost(page, serverId);
   await openHostSection(page, serverId, "plugins");
   await expectSettingsHeader(page, "Plugins");
+  // Plugins always opens on Browse; installed rows are on the Installed tab.
+  await selectInstalledTab(page);
 }
 
 async function openCompactPluginSettings(page: Page): Promise<void> {
   const serverId = getServerId();
   await openCompactSettings(page, buildOpenProjectRoute());
   await openHostSection(page, serverId, "plugins");
-  await expect(page.getByRole("button", { name: /^Installed/ })).toBeVisible();
+  await selectInstalledTab(page);
 }
 
 async function openPluginPageFromSettings(page: Page, name: string): Promise<void> {
@@ -460,11 +459,8 @@ async function expectSourceHierarchy(
   source: string,
 ) {
   const row = pluginRow(page, pluginId);
-  await expect(row.getByText(description, { exact: true })).toHaveCSS(
-    "color",
-    "rgb(113, 113, 122)",
-  );
-  await expect(row.getByText(source, { exact: true })).toHaveCSS("color", "rgb(161, 161, 170)");
+  await expect(row.getByText(description, { exact: true })).toHaveCSS("color", "rgb(98, 98, 94)");
+  await expect(row.getByText(source, { exact: true })).toHaveCSS("color", "rgb(112, 112, 108)");
 }
 
 async function installLocalPluginWithStatusExamples(
@@ -507,12 +503,9 @@ async function installLocalPluginWithStatusExamples(
   await catalog.waitForInitialFetch();
   await expectPluginFailed(page, "failed-preview-plugin");
 
-  // Plugins off on the host: the Installed tab says so and turns them back on.
+  // A saved off switch is not reported to the app, so nothing offers to turn add-ons back on.
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectPluginsOff(page);
-  await turnOnPluginsFromAlert(page);
-  await turnOffPluginsFromMenu(page);
-  await turnOnPluginsFromMenu(page);
+  await expectNoPluginsSwitch(page);
 
   await openSourceInstall(page);
   await expectPluginSourceDocsOpen(page);
@@ -638,9 +631,10 @@ async function prepareCompactGitInstall(page: Page, pluginEnvironment: PluginEnv
   await client.installPluginSource({ source: disabledDirectory });
   await client.disablePlugin("compact-disabled-plugin");
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["compact-plugin-with-a-realistically-long-name"]);
   await openCompactPluginSettings(page);
   await client.patchDaemonConfig({ pluginsEnabled: false });
-  await expectPluginsOff(page);
+  await expectPluginsOn(page);
 
   return { repository, missingSource };
 }
@@ -653,8 +647,7 @@ async function retryGitInstallAndInspectRows(
   const { repository, missingSource } = source;
 
   await openSourceInstall(page);
-  // Plugins are off, so the confirmation says installing turns them on.
-  await expectSourceInstallTurnsPluginsOn(page);
+  await expectSourceInstallWarnsWithoutSandbox(page);
   await submitSourceInstall(page, missingSource);
   await expectSourceInstallFailed(
     page,
@@ -664,10 +657,7 @@ async function retryGitInstallAndInspectRows(
   await capturePluginInstallForm(page, testInfo, "compact-error");
 
   await submitSourceInstall(page, pathToFileURL(repository).href);
-  await approveClientPluginsInUi(page, [
-    "compact-plugin-with-a-realistically-long-name",
-    "git-e2e-plugin",
-  ]);
+  await approveClientPluginsInUi(page, ["git-e2e-plugin"]);
   await expectSourceInstalled(page, "git-e2e-plugin");
   await expectPluginsOn(page);
   await expectPluginOn(page, "git-e2e-plugin");
@@ -682,6 +672,7 @@ async function updateGitPlugin(page: Page, repository: string) {
   await publishGitPluginChange(repository, "Git plugin v2");
   // Updates are checked when Plugins opens.
   await page.reload();
+  await selectInstalledTab(page);
   await expectUpdateAvailable(page, "git-e2e-plugin");
   await updatePlugin(page, "git-e2e-plugin");
   await expectPluginOn(page, "git-e2e-plugin");
@@ -797,6 +788,7 @@ test("renders installed-plugin descriptions as plain text", async ({ page, plugi
   const description = overviewCorpus.map(({ markdown }) => markdown).join("\n\n");
   await installPluginWithUntrustedDescription(pluginEnvironment, description);
   await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["plain-text-plugin"]);
   await openPluginSettings(page);
   const text = page.getByText(description, { exact: true });
   await expect(text).toBeVisible();
@@ -921,7 +913,6 @@ test("keeps Reload pending past a minute while the plugin queue is busy", async 
   await client.patchDaemonConfig({ pluginsEnabled: true });
   await client.installPluginSource({ source: pluginDirectory });
   await approveClientPluginsInUi(page, ["e2e-plugin"]);
-  // Installed before Plugins opens, so it opens on the Installed tab.
   await openPluginSettings(page);
   await expectPluginOn(page, "e2e-plugin");
   await openPluginPage(page, "e2e-plugin");

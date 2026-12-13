@@ -10,9 +10,20 @@ import { DotsScreen } from "./screen";
 
 const fixture = vi.hoisted(() => ({
   access: "allowed" as "loading" | "allowed" | "viewer" | "unavailable",
+  layout: "current" as "current" | "next",
+  loadNext: vi.fn(),
 }));
 
 vi.mock("./access", () => ({ useDotsAccess: () => fixture.access }));
+// The layout choice and the new layout's chunk: the new layout loads only when asked for.
+vi.mock("./next/switch", () => ({ useChosenBotsLayout: () => fixture.layout }));
+vi.mock("./screen-loader", () => ({ loadNextBotsScreen: fixture.loadNext }));
+vi.mock("@/components/deferred-content", () => ({
+  DeferredContent: ({ load, testID }: { load: () => unknown; testID?: string }) => {
+    load();
+    return <div data-testid={testID} />;
+  },
+}));
 vi.mock("expo-router", () => ({
   Redirect: ({ href }: { href: string }) => <div data-testid="redirect" data-href={href} />,
   router: { push: vi.fn() },
@@ -98,6 +109,8 @@ vi.mock("./start-composer", () => ({ BotsStartComposer: () => null }));
 
 beforeEach(() => {
   fixture.access = "allowed";
+  fixture.layout = "current";
+  fixture.loadNext.mockClear();
 });
 afterEach(cleanup);
 
@@ -128,4 +141,24 @@ test("a repeated check still sends saved-app viewers to the restricted viewer", 
   const view = render(<DotsScreen />);
 
   expect(redirectHref(view)).toBe("/viewer");
+});
+
+test.each(["loading", "unavailable", "viewer"] as const)(
+  "the new layout is not loaded while access is %s",
+  (access) => {
+    fixture.access = access;
+    fixture.layout = "next";
+
+    const view = render(<DotsScreen />);
+
+    expect(view.queryByTestId("bots-next-screen")).toBeNull();
+    expect(fixture.loadNext).not.toHaveBeenCalled();
+  },
+);
+
+test("the new layout loads once access is allowed and this device previews it", () => {
+  fixture.layout = "next";
+  const view = render(<DotsScreen />);
+  expect(view.getByTestId("bots-next-screen")).toBeTruthy();
+  expect(fixture.loadNext).toHaveBeenCalled();
 });

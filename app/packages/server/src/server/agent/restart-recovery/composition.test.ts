@@ -549,3 +549,30 @@ test.each(["stop", "revoke", "retarget", "intent"])(
     if (change === "intent") expect(f.failed).not.toHaveBeenCalled();
   },
 );
+
+test.each([
+  { recovery: {}, expected: undefined },
+  { recovery: { principalId: "paired", routingEntryBlocked: false }, expected: false },
+  { recovery: { principalId: "paired", routingEntryBlocked: true }, expected: true },
+  { recovery: { principalId: "legacy-pairing" }, expected: true },
+])(
+  "restart restores routing sender restrictions from $recovery",
+  async ({ recovery, expected }) => {
+    const f = await fixture();
+    const streamAgent = vi.fn(async function* () {});
+    const resume = createRestartRecoveryContinuation({
+      getRecord: async () => ({ ...f.record, restartRecovery: recovery, owner: undefined }),
+      manager: { streamAgent },
+      warn: vi.fn(),
+    });
+    await resume(f.record.id, "Continue", {
+      assertCanRun() {},
+      async assertAdmissionCurrent() {},
+    });
+    expect(streamAgent).toHaveBeenCalledWith(
+      f.record.id,
+      "Continue",
+      expect.objectContaining({ routingEntryBlocked: expected }),
+    );
+  },
+);

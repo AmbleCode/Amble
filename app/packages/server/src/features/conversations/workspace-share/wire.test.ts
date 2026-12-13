@@ -3,10 +3,37 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { createDaemonTestContext } from "../../../server/test-utils/daemon-test-context.js";
 
 const MANAGED = "WORKSPACE_SHARE_AGENT_MANAGED";
+
+/** What the desktop app sends its own computer once the account is known to be paid. */
+async function deliverPaidLease(daemon: { paseoHome: string; port: number }) {
+  // Loaded by path so the server's type check does not pull in the desktop's sources.
+  const file = path.resolve(__dirname, "../../../../../desktop/src/daemon/local-owner-http.ts");
+  const { requestLocalOwnerForCapturedDaemon } = (await import(
+    /* @vite-ignore */ pathToFileURL(file).href
+  )) as {
+    requestLocalOwnerForCapturedDaemon(
+      feature: string,
+      route: string,
+      target: object,
+      body: object,
+    ): Promise<unknown>;
+  };
+  await requestLocalOwnerForCapturedDaemon(
+    "client-preview",
+    "/entitlement",
+    { home: daemon.paseoHome, listen: `127.0.0.1:${daemon.port}`, desktopManaged: true },
+    {
+      tier: "business",
+      expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
+      membershipExpiresAt: new Date(Date.now() + 24 * 60 * 60_000).toISOString(),
+    },
+  );
+}
 
 test("the running computer shares an ordinary chat and refuses a Bot or service chat", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "amble-share-wire-"));
@@ -15,6 +42,7 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
     mcpEnabled: false,
     relayEnabled: false,
     autoArchiveAfterMerge: false,
+    desktopManaged: true,
   });
   try {
     const created = await ctx.client.createWorkspace({
@@ -30,6 +58,11 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
 
     // Every Bots record is read on a computer that has never had a Bot.
     const ordinary = await chat();
+    await expect(inspect(ordinary.id)).resolves.toEqual({
+      eligible: false,
+      code: "WORKSPACE_SHARE_PLAN_REQUIRED",
+    });
+    await deliverPaidLease(ctx.daemon);
     await expect(inspect(ordinary.id)).resolves.toEqual({ eligible: true, code: null });
 
     // A chat made a Bot's in the app is enrolled and carries no descriptor.

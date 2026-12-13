@@ -11,6 +11,7 @@ import {
 } from "@/features/connections/direct-provider-connections";
 import type { KeyboardInputEvent } from "@/keyboard";
 import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
+import { connectionUsageLabel } from "@/usage/connection-usage";
 import {
   buildPickerEntries,
   findConnectionMatches,
@@ -100,8 +101,11 @@ export function useModelPickerPages(
       : source.keySelection;
   const notCheckedReason = t("providerSelection.notCheckedReason");
   const { entries, details } = useMemo(
-    () => buildPickerEntries(providers, notCheckedReason),
-    [notCheckedReason, providers],
+    () =>
+      buildPickerEntries(providers, notCheckedReason, (usage) =>
+        connectionUsageLabel(usage, Date.now(), t),
+      ),
+    [notCheckedReason, providers, t],
   );
   const effectiveProvider = useMemo(() => {
     if (!autoKeyFailover) return selectedProvider;

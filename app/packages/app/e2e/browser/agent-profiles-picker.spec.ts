@@ -91,8 +91,8 @@ test.describe("Agent profiles in the model picker", () => {
     page,
   }) => {
     const seed = await seedAgentProfiles([PROFILE]);
-    // With only the mock provider enabled on this host, the picker opens
-    // directly into its models and shows its pinned profile.
+    // With only the mock provider enabled on this host, the picker lists it beside Amble Routing,
+    // opens on its models and offers the pinned profile.
     const workspace = await seedMockAgentWorkspace({
       repoPrefix: "agent-profiles-picker-",
       title: "Agent profiles picker",
@@ -108,10 +108,11 @@ test.describe("Agent profiles in the model picker", () => {
         await expectComposerMode(page, "Load test");
       });
 
-      await test.step("the single-provider picker lists Profiles above the agent's models without a rail", async () => {
+      await test.step("the picker opens on the agent's models and offers its Profiles", async () => {
         await openModelPicker(page);
         await expect(page.getByTestId("model-search-input").first()).toBeFocused();
-        await expect(page.getByTestId("model-picker-rail")).toHaveCount(0);
+        const rail = page.getByTestId("model-picker-rail");
+        await expect(rail.getByTestId("model-provider-mock")).toBeVisible();
         await expectModelRowSelected(page, { provider: "mock", modelId: "ten-second-stream" });
         await expectPickerProfile(page, {
           name: PROFILE.name,

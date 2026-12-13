@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Image } from "react-native";
 import { isWeb } from "@/constants/platform";
 import { useMemo, useEffect, useId } from "react";
@@ -13,7 +14,11 @@ import { retainAttachmentForGarbageCollection } from "@/attachments/gc-retention
 import { resolveAssistantImageSource } from "@/utils/assistant-image-source";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { AttachmentMetadata } from "@/attachments/types";
-import { resolveMarkdownPreviewImageSource } from "./image-source";
+import {
+  isRemoteImageSource,
+  resolveMarkdownPreviewImageSource,
+  type MarkdownRemoteImages,
+} from "./image-source";
 import { prepareMarkdownSource, type MarkdownDestinations } from "./source";
 import { decodeMarkdownImage, getMarkdownImageStatus } from "./image-decoding";
 
@@ -33,6 +38,13 @@ export interface MarkdownImageContext {
   workspaceRoot?: string;
   serverId?: string;
   filePath?: string;
+  /**
+   * `"block"` keeps web (http and https) images from loading, so opening a document sends no
+   * request. Defaults to `"allow"`. Data, blob and workspace images are never blocked.
+   */
+  remoteImages?: MarkdownRemoteImages;
+  /** Text of the placeholder that stands in for a blocked image. */
+  blockedImageLabel?: string;
 }
 
 export function useMarkdownSource(
@@ -62,12 +74,17 @@ export function useMarkdownSource(
     [text, workspaceRoot, commandNames, forgeReferencePattern, destinations],
   );
   const sources = [...new Set(prepared.images.map((image) => image.source))];
+  const blockRemote = context.remoteImages === "block";
+  const blockedSources = new Set(
+    blockRemote ? sources.filter((source) => isRemoteImageSource(source)) : [],
+  );
   const acquisitions = sources.map((source) => {
-    if (httpsOnly) return null;
+    if (httpsOnly || blockedSources.has(source)) return null;
     const resolved = resolveMarkdownPreviewImageSource({
       source,
       markdownPath: context.filePath ?? "",
       workspaceRoot: context.workspaceRoot,
+      remoteImages: context.remoteImages,
     });
     return createAssistantImageFileAcquisition({
       port: context.client
@@ -119,7 +136,8 @@ export function useMarkdownSource(
   });
   const displayUrls = sources.map(
     (source) =>
-      resolved.get(source) ?? (/^(https?:|data:|blob:)/i.test(source) ? source : undefined),
+      resolved.get(source) ??
+      (!blockedSources.has(source) && /^(https?:|data:|blob:)/i.test(source) ? source : undefined),
   );
   const decoded = useFetchQueries(
     displayUrls.map((uri, index) => ({
@@ -145,11 +163,24 @@ export function useMarkdownSource(
     }),
   );
   const unavailableImages = new Set(
-    sources.filter((_source, index) => statuses[index] === "unavailable"),
+    sources.filter(
+      (source, index) => !blockedSources.has(source) && statuses[index] === "unavailable",
+    ),
   );
-  const pendingImages = new Set(sources.filter((_source, index) => statuses[index] === "pending"));
+  const pendingImages = new Set(
+    sources.filter((source, index) => !blockedSources.has(source) && statuses[index] === "pending"),
+  );
   return {
-    markdown: prepared.render(resolved, unavailableImages, pendingImages),
+    markdown: prepared.render(
+      resolved,
+      unavailableImages,
+      pendingImages,
+      blockRemote
+        ? { sources: blockedSources, label: context.blockedImageLabel ?? "Remote image blocked" }
+        : undefined,
+    ),
+    /** How many distinct web images were held back. */
+    blockedRemoteImageCount: blockedSources.size,
     linkRecognition: prepared.linkRecognition,
     linkSource: prepared.linkSource,
     imageSources: Object.fromEntries([...resolved].map(([source, url]) => [url, source])),

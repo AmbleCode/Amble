@@ -1,10 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import {
+  getBrowserPartition,
+  parseBrowserPartition,
   PASEO_BROWSER_PROFILE_PARTITION,
-  isPaseoBrowserProfilePartition,
-} from "../../browser-profile.js";
-import { getHostBrowserProxyPartition } from "../../browser-proxy/partition.js";
+} from "../../browser-partition.js";
 import {
   getPaseoBrowserIdForWebContents,
   getPaseoBrowserWorkspaceId,
@@ -14,6 +14,14 @@ import {
   unregisterPaseoBrowser,
   unregisterPaseoBrowserFromHost,
 } from "./index.js";
+
+function getHostBrowserProxyPartition(serverId: string, profileSlug = "default"): string {
+  return getBrowserPartition({ kind: "host", serverId }, profileSlug);
+}
+
+function isPaseoBrowserProfilePartition(partition: string): boolean {
+  return parseBrowserPartition(partition)?.route === "local";
+}
 
 class FakeRenderer {
   public constructor(public readonly id: number) {}
@@ -72,6 +80,21 @@ describe("browser webview attachment", () => {
         allowed,
       ),
     ).toBe(false);
+  });
+  test("admits a host-proxied named profile only once its session is bound to the host proxy", () => {
+    const boundWork = getHostBrowserProxyPartition("remote-host-a", "work");
+    const unboundWork = getHostBrowserProxyPartition("remote-host-b", "work");
+    const attach = (partition: string, isAllowedHostPartition?: (value: string) => boolean) =>
+      isPaseoBrowserWebviewAttach({
+        src: "http://localhost:3000",
+        partition,
+        isAllowedHostPartition,
+      });
+    const isBound = (partition: string) => partition === boundWork;
+
+    expect(attach(boundWork, isBound)).toBe(true);
+    expect(attach(unboundWork, isBound)).toBe(false);
+    expect(attach(boundWork)).toBe(false);
   });
   test("accepts only allowed URLs on the shared profile or registered host proxy partitions", () => {
     const hostPartition = getHostBrowserProxyPartition("remote-host-a");

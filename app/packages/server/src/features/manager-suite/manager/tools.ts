@@ -133,8 +133,22 @@ export function createManagerToolCatalog(
           bound.managerId,
           bound.authority,
         );
-        await ports!.service.adaptApproved(input.adaptation!, bound.authority);
-        return ports!.service.snapshot(bound.managerId, bound.authority);
+        const adaptation = input.adaptation!;
+        await ports!.service.adaptApproved(adaptation, bound.authority);
+        try {
+          return await ports!.service.snapshot(bound.managerId, bound.authority);
+        } catch (error) {
+          if (!(error instanceof ManagerError) || error.code !== "MANAGER_REVISION_CONFLICT") {
+            throw error;
+          }
+          // Dispatch can advance the snapshot while it is being read. The adaptation has committed.
+          return {
+            status: "accepted",
+            taskId: adaptation.taskId,
+            executionGeneration: adaptation.expectedGeneration + 1,
+            snapshot: "changed",
+          };
+        }
       },
     );
   return {

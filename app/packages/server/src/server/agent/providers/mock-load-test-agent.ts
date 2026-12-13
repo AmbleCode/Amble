@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type {
@@ -1206,6 +1207,11 @@ export class MockLoadTestAgentSession implements AgentSession {
     this.validateRewindTarget(input.messageId);
     this.keepHistoryBefore(input.messageId);
     return { kind: "at_target" };
+  }
+
+  async previewRewindFiles(): Promise<{ files: []; insertions: number; deletions: number }> {
+    this.failConfiguredRewind();
+    return { files: [], insertions: 0, deletions: 0 };
   }
 
   async revertFiles(input: { messageId: string }): Promise<void> {

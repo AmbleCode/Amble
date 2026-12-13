@@ -12,6 +12,12 @@ function fakeChannel(label = "amble-input-v1") {
     send: vi.fn(),
     onopen: null as null | (() => void),
     onclose: null as null | (() => void),
+    onmessage: null as null | ((event: { data: unknown }) => void),
+    // The browser peer subscribes; the authored phone page assigns `onmessage`.
+    listener: null as null | ((event: { data: unknown }) => void),
+    addEventListener(type: string, listener: (event: { data: unknown }) => void) {
+      if (type === "message") this.listener = listener;
+    },
   };
 }
 
@@ -39,6 +45,21 @@ describe("viewer direct input channel", () => {
     });
     expect(peer.sendInput!("y")).toBe(false);
     expect(other.send).not.toHaveBeenCalled();
+  });
+
+  test("the browser peer reports the host's protected window notices", () => {
+    const browserPeer = { ondatachannel: null as null | ((event: unknown) => void) };
+    vi.stubGlobal("RTCPeerConnection", function FakeRTCPeerConnection() {
+      return browserPeer;
+    });
+    const peer = createWebRtcPeer()!;
+    const seen = vi.fn();
+    peer.setInputProtectedHandler!(seen);
+    const channel = fakeChannel();
+    browserPeer.ondatachannel?.({ channel });
+    channel.listener!({ data: JSON.stringify({ type: "input-protected", protected: true }) });
+    channel.listener!({ data: "noise" });
+    expect(seen.mock.calls).toEqual([[true]]);
   });
 
   test("the phone page reports the channel, sends on it and hands back what it cannot send", () => {
@@ -80,6 +101,8 @@ describe("viewer direct input channel", () => {
     expect(messages().at(-1)).toEqual({ type: "input-channel", open: true });
     runInNewContext(encodeNativePeerInput(key), context);
     expect(JSON.parse(channel.send.mock.calls[0]![0] as string)).toEqual(key);
+    channel.onmessage?.({ data: JSON.stringify({ type: "input-protected", protected: true }) });
+    expect(messages().at(-1)).toEqual({ type: "input-protected", protected: true });
     channel.readyState = "closed";
     channel.onclose?.();
     expect(messages().at(-1)).toEqual({ type: "input-channel", open: false });

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
+import { openSidebarSearch } from "./quick-access";
 
 export type CommandCenterTabName = "All" | "Workspaces" | "Files" | "Actions";
 
@@ -18,7 +19,7 @@ const TAB_PLACEHOLDERS_WITHOUT_WORKSPACE: Record<CommandCenterTabName, string> =
 
 // Opens the command center / global search palette from the sidebar and returns its panel.
 export async function openCommandCenter(page: Page): Promise<Locator> {
-  await page.keyboard.press("ControlOrMeta+K");
+  await openSidebarSearch(page);
   const panel = page.getByTestId("command-center-panel");
   await expect(panel).toBeVisible({ timeout: 30_000 });
   return panel;

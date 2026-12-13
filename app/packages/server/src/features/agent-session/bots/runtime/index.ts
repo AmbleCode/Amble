@@ -1,7 +1,8 @@
 export { BotsRuntimeService } from "./service.js";
 export { createBotsScheduleAdmission } from "./schedule-admission.js";
-export { BotsUsageHold } from "./usage-hold.js";
+export { BOTS_USAGE_HOLD_KIND, BotsUsageHold, usageHoldDescription } from "./usage-hold.js";
 export type { BotsUsageHoldPorts } from "./usage-hold.js";
+export { FileBotsUsageHoldStore } from "./usage-hold-store.js";
 export { FileBotsRuntimePersistence } from "./persistence.js";
 export { BotsRuntimeError } from "./contracts.js";
 export type {

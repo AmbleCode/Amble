@@ -1,6 +1,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
 import { Flag } from "lucide-react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";

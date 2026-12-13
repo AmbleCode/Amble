@@ -5,6 +5,13 @@ import type { FoldLayout } from "@/features/app-development/app-preview";
 const RETRY_DELAY_MS = 250;
 const MAX_ATTEMPTS = 8;
 
+let lastDisplayFeatureSend: Promise<unknown> = Promise.resolve();
+
+/** Resolves once the latest split-display request has reached the desktop host. */
+export function whenDisplayFeatureSettled(): Promise<unknown> {
+  return lastDisplayFeatureSend;
+}
+
 /**
  * Applies a split-display fold to the browser's page so apps can read it through viewport-segment
  * CSS and `visualViewport.segments`. Cleared when the fold goes away. An older desktop host has no
@@ -39,7 +46,9 @@ export function useDisplayFeature({
         browserId,
         feature: orientation ? { width, height, orientation, offset, maskLength } : null,
       };
-      send(request)
+      const pending = send(request);
+      lastDisplayFeatureSend = pending.catch(() => undefined);
+      pending
         .then((result) => {
           // The guest registers with the desktop host after it attaches; retry briefly until then.
           const notYet = result?.ok === false && result.code === "browser_not_found";

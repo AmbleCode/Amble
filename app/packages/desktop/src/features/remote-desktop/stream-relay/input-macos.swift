@@ -62,9 +62,12 @@ let codes: [String: CGKeyCode] = [
   "F8": 100, "F9": 101, "F10": 109, "F11": 103, "F12": 111,
   "NumpadAdd": 69, "NumpadSubtract": 78, "NumpadMultiply": 67,
   "NumpadDivide": 75, "NumpadDecimal": 65,
+  // Punctuation: `kVK_ANSI_*`, and `kVK_ISO_Section` for IntlBackslash.
+  "Period": 47, "Slash": 44, "Comma": 43, "Semicolon": 41, "Quote": 39,
+  "BracketLeft": 33, "BracketRight": 30, "Backslash": 42, "Minus": 27,
+  "Equal": 24, "Backquote": 50, "IntlBackslash": 10,
 ]
-// US-layout physical positions used by games that poll key state. Text-only
-// characters still use the Unicode path below.
+// US-layout physical positions used by games that poll key state.
 let gameKeys: [Character: CGKeyCode] = [
   "a": 0, "b": 11, "c": 8, "d": 2, "e": 14, "f": 3, "g": 5,
   "h": 4, "i": 34, "j": 38, "k": 40, "l": 37, "m": 46,
@@ -72,6 +75,15 @@ let gameKeys: [Character: CGKeyCode] = [
   "t": 17, "u": 32, "v": 9, "w": 13, "x": 7, "y": 16, "z": 6,
   "0": 29, "1": 18, "2": 19, "3": 20, "4": 21,
   "5": 23, "6": 22, "7": 26, "8": 28, "9": 25,
+]
+// The US-layout key for each symbol, shifted ones included, for a sender that
+// reports only the character. The character itself is attached to the event.
+let symbolKeys: [Character: CGKeyCode] = [
+  ".": 47, ">": 47, "/": 44, "?": 44, ",": 43, "<": 43, ";": 41, ":": 41,
+  "'": 39, "\"": 39, "[": 33, "{": 33, "]": 30, "}": 30, "\\": 42, "|": 42,
+  "-": 27, "_": 27, "=": 24, "+": 24, "`": 50, "~": 50,
+  "!": 18, "@": 19, "#": 20, "$": 21, "%": 23, "^": 22, "&": 26, "*": 28,
+  "(": 25, ")": 29,
 ]
 func string(_ value: Any?) -> String? { value as? String }
 func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
@@ -193,22 +205,38 @@ func text(_ value: [String: Any]) {
   }
 }
 
+/** One visible character, as opposed to a key name or a control code. */
+func isPrintable(_ name: String) -> Bool {
+  name.count == 1 && name.unicodeScalars.allSatisfy { $0.properties.generalCategory != .control }
+}
+
 func key(_ value: [String: Any]) {
   guard let name = string(value["key"]), name.count <= 64 else { return }
   let id = string(value["sessionId"]) ?? ""
   let down = value["down"] as? Bool ?? true
   // A placed physical code wins: it is layout-independent and separates left
   // from right. An unlisted code falls back to the original key-name mapping.
-  let code = codes[string(value["code"]) ?? ""] ?? keys[name]
-    ?? (name.count == 1 ? gameKeys[Character(name.lowercased())] : nil)
-  guard let keyCode = code else { return }
+  let placed = codes[string(value["code"]) ?? ""]
+  var code = placed ?? keys[name]
+  if code == nil && name.count == 1 {
+    code = gameKeys[Character(name.lowercased())] ?? symbolKeys[Character(name)]
+  }
   // Only a bound session may inject: a retired session, or one whose bind has
   // not landed yet, must never reach the operator's desktop.
   guard !id.isEmpty, screens[id] != nil else { return }
+  guard let keyCode = code else {
+    // No key to hold for this character, so the press types it and the release
+    // has nothing to do.
+    if down && isPrintable(name) { text(["text": name]) }
+    return
+  }
   // A release that is not ours to make is not posted at all.
   guard holdKey(keyCode, id: id, down: down) else { return }
   guard let event = CGEvent(keyboardEventSource: source, virtualKey: keyCode, keyDown: down) else { return }
-  if keys[name] == nil && (name.count != 1 || gameKeys[Character(name.lowercased())] == nil) {
+  // A sender with no physical code has no Shift to go with a capital letter, so
+  // the character has to travel with the event.
+  if name.count == 1 && keys[name] == nil &&
+    (gameKeys[Character(name.lowercased())] == nil || (placed == nil && name != name.lowercased())) {
     var units = Array(name.utf16)
     event.keyboardSetUnicodeString(stringLength: units.count, unicodeString: &units)
   }

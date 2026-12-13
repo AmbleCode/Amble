@@ -15,6 +15,8 @@ import { createAddHostFlow, type AddHostOptions, type AddHostSession } from "./i
 import { useOpenJoinedChat } from "@/features/conversations/workspace-share/links/index";
 import { JoinSharedChatModal } from "@/features/conversations/workspace-share/add-computer/index";
 import type { SavedSharedChat } from "@/features/conversations/workspace-share/saved-chats";
+import { useSavedSharedChats } from "@/features/conversations/workspace-share/use-saved-chats";
+import { useHosts } from "@/runtime/host-runtime";
 
 const Context = createContext<ReturnType<typeof createAddHostFlow> | null>(null);
 
@@ -51,6 +53,11 @@ function AddHostSessionView({ session }: { session: AddHostSession }) {
   // Join a shared chat is a dialog of its own. The step's `code` carries a link pasted elsewhere.
   const openJoinedChat = useOpenJoinedChat();
   const joinSharedChat = useCallback(() => session.choose("sharedChat"), [session]);
+  // A new person has no computers and no shared chats, so the choice is not offered yet. A pasted
+  // link still reaches the join dialog through "Paste pairing link" (rule SC-U1 in the Shared chat spec).
+  const hasComputers = useHosts().length > 0;
+  const hasSavedChats = useSavedSharedChats().chats.length > 0;
+  const offerJoinSharedChat = hasComputers || hasSavedChats;
   const pastedSharedChatLink = useCallback(
     (link: string) => session.choose("sharedChat", link),
     [session],
@@ -88,7 +95,7 @@ function AddHostSessionView({ session }: { session: AddHostSession }) {
         onScanQr={scan}
         onNearby={nearby}
         onYourComputers={computers}
-        onJoinSharedChat={joinSharedChat}
+        onJoinSharedChat={offerJoinSharedChat ? joinSharedChat : undefined}
       />
       <NearbySearchModal
         visible={method === "nearby"}

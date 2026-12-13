@@ -65,7 +65,8 @@ function observeSubscriptionReleases(page: Page, port: number) {
 }
 
 export async function openHostClients(page: Page) {
-  await page.getByRole("button", { name: "Host clients", exact: true }).click();
+  // A wide window lists a plugin's entry in the rail and again in the open sidebar.
+  await page.getByRole("button", { name: "Host clients", exact: true }).first().click();
 }
 export async function readHost(page: Page, label: string, result: string) {
   await page.getByRole("button", { name: `Read ${label}`, exact: true }).click();
