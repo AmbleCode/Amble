@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { HostMemorySession } from "../features/agent-tools/host-memory/index.js";
 import { parseSideQuestion } from "../features/queueing/side-questions/index.js";
 import {
   allowsFileTransfer as fileTransferAllowed,
@@ -1098,6 +1099,7 @@ export interface SessionOptions {
   accountTransferTransport?: (source: object) => "local" | "relay" | null;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
+  hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
   /** The per-chat artifact record, for `agent.artifacts.*`. */
   chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
   /** Host-owned desktop control, for `computer.control.*`. */
@@ -2074,6 +2076,7 @@ export class Session {
   private readonly backgroundProcessSession: BackgroundProcessSession;
   private readonly computerControlSession: ComputerControlSession;
   private readonly messageReactionsSession: MessageReactionsSession;
+  private readonly hostMemorySession: HostMemorySession;
   private readonly chatArtifactsSession: ChatArtifactsSession;
   private readonly sidebarSync: SessionOptions["sidebarSync"];
   private readonly ownerAccountTransferHost?: OwnerAccountTransferHost;
@@ -2418,6 +2421,11 @@ export class Session {
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: (agentId) => !!agentManager.getAgent(agentId),
       emitForSource: (message, source) => this.emitForSource(message, source),
+    });
+    this.hostMemorySession = new HostMemorySession({
+      memory: options.hostMemory,
+      allowed: () => !this.isCleanedUp && this.authorization.allowsPermission("daemon.manage"),
+      emit: (message, source) => this.emitForSource(message, source),
     });
     this.messageReactionsSession = new MessageReactionsSession({
       service: options.messageReactions,
@@ -5145,6 +5153,7 @@ export class Session {
       this.dispatchAgentRewindMessage(msg, source) ??
       this.dispatchAgentRelationshipMessage(msg) ??
       this.messageReactionsSession.dispatch(msg, source) ??
+      this.hostMemorySession.dispatch(msg, source) ??
       this.chatArtifactsSession.dispatch(msg, source) ??
       this.computerControlSession.dispatch(msg, source) ??
       this.dispatchAgentTimelineMessage(msg, source)

@@ -1,4 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  registerHostMemoryTool,
+  type HostMemory,
+} from "../../../features/agent-tools/host-memory/index.js";
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
@@ -375,6 +379,8 @@ export interface PaseoToolHostDependencies {
     memory?: BotsAgentToolsPort["memory"];
   };
   chatUnloading?: UnloadAgentToolPort;
+  /** This computer's memory, offered to the owner's own chats. */
+  hostMemory?: HostMemory;
   /** Set only by the authenticated top-level MCP request composition, never a native manifest. */
   unloadOwnerEndpoint?: boolean;
   manager?: ManagerToolPorts;
@@ -3817,6 +3823,17 @@ function createToolCatalog(
       }),
     usageForProvider: (providerId) => options.routingUsageForProvider?.(providerId),
   });
+
+  const hostMemory = options.hostMemory;
+  if (
+    hostMemory &&
+    !options.voiceOnly &&
+    !managerCoordinator &&
+    (callerAgentId || scope === "agent")
+  )
+    registerHostMemoryTool(registerTool, hostMemory, async () =>
+      callerAgentId ? agentManager.allowsHostMemory(callerAgentId) : false,
+    );
 
   registerTool(
     "rename_workspace",

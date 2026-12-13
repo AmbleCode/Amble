@@ -76,7 +76,7 @@ export const HOST_TASK_GROUPS: readonly SettingsTaskGroup<HostSectionSlug>[] = [
     labelKey: "settings.hostGroups.apps",
     // AI & agents composes Connections, Agent software, Orchestration, Routing and Usage, so the
     // legacy providers/usage/model-connections/omniroute slugs resolve there instead of a row.
-    ids: ["projects", "containers", "ai", "bots", "tools", "terminals"],
+    ids: ["projects", "containers", "ai", "bots", "memory", "tools", "terminals"],
   },
   {
     id: "add-ons",

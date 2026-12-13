@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { HostMemory } from "../features/agent-tools/host-memory/index.js";
 import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
@@ -2987,6 +2988,8 @@ async function assemblePaseoDaemon({
     agentStorage,
     logger,
   });
+  const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
+  agentManager.setHostMemory(hostMemory);
   const {
     botsPagesHost,
     botsRuntime,
@@ -3711,6 +3714,7 @@ async function assemblePaseoDaemon({
   ): PaseoToolHostDependencies => ({
     routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
+    hostMemory,
     crossHostAgentBridge: crossHostAgents.bridge,
     finishSubscriptions: () => finishSubscriptions,
     // Without this the desktop_* tools never register, even when the owner has Computer use on.
@@ -4372,6 +4376,7 @@ async function assemblePaseoDaemon({
                 webAccess,
                 computerUse,
                 messageReactions,
+                hostMemory,
                 chatArtifacts: chatArtifacts.service,
                 authenticatedRoutes: () => ({
                   authenticatedLanOffer: ownerLanOffer(),

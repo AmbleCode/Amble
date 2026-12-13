@@ -161,6 +161,10 @@ import {
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
+  renderMemoryPrompt,
+  type HostMemory,
+} from "../../features/agent-tools/host-memory/index.js";
+import {
   BotsNativeMcpAuthority,
   assertBotsNativeMcpClient,
 } from "../../features/agent-session/bots/native-mcp/index.js";
@@ -246,7 +250,7 @@ import {
   promptHasChatHistoryAttachment,
   renderProviderPromptText,
 } from "./provider-switch/index.js";
-import type { AgentOwner } from "./agent-owner.js";
+import { pairedDeviceOwner, type AgentOwner } from "./agent-owner.js";
 import type {
   AgentCompletionCursor,
   AgentTimelineFetchOptions,
@@ -1710,6 +1714,7 @@ export class AgentManager {
   private hostMcpServers: McpServerRegistry = {};
   private botNativeMcp: BotsNativeMcpAuthority | null = null;
   private workspaceShare: WorkspaceShareAuthority | null = null;
+  private hostMemory: HostMemory | null = null;
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
@@ -1989,6 +1994,38 @@ export class AgentManager {
 
   setAgentAttentionCallback(callback: AgentAttentionCallback): void {
     this.onAgentAttention = callback;
+  }
+
+  setHostMemory(memory: HostMemory): void {
+    this.hostMemory = memory;
+  }
+
+  /**
+   * The owner's memory stays with the owner's own chats: not internal helpers, not Bots, not chats
+   * opened by a paired device, and not chats shared with other people.
+   */
+  async allowsHostMemory(
+    agentId: string,
+    facts?: { internal?: boolean; owner?: AgentOwner; labels?: Record<string, string> },
+  ): Promise<boolean> {
+    const known = facts ?? this.agents.get(agentId);
+    if (!known || known.internal) return false;
+    if (pairedDeviceOwner(known.owner) || readBotAgentDescriptor(known.labels)) return false;
+    if (this.workspaceShare?.isShared(agentId) || this.isGuestTurn(agentId)) return false;
+    return !(await this.isHostMetadataProtectedAgent(agentId));
+  }
+
+  private async hostMemoryPrompt(
+    agentId: string,
+    opening: { internal?: boolean; owner?: AgentOwner; labels?: Record<string, string> },
+  ): Promise<string> {
+    if (!this.hostMemory || !(await this.allowsHostMemory(agentId, opening))) return "";
+    try {
+      return renderMemoryPrompt(await this.hostMemory.state());
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Memory could not be loaded for this session");
+      return "";
+    }
   }
 
   setAgentArchivedCallback(callback: AgentArchivedCallback): void {
@@ -12517,6 +12554,10 @@ export class AgentManager {
       }
       // launchAgent discards this open when the wrap is refused, so a running session keeps its tools.
       if (wrap) await requireLaunchWrap(client);
+    }
+    if (opening && (opening.purpose ?? "interactive") === "interactive") {
+      const memory = await this.hostMemoryPrompt(agentId, opening);
+      if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
     }
     const context: AgentLaunchContext = {
       agentId,
