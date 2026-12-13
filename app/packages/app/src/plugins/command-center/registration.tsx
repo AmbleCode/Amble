@@ -1,6 +1,7 @@
 import { usePathname } from "expo-router";
 import { useEffect, useMemo } from "react";
 import { useCommandCenterActions } from "@/command-center/provider";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { useToast } from "@/contexts/toast-context";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
@@ -10,6 +11,7 @@ import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { normalizeWorkspaceOpaqueId } from "@/utils/workspace-identity";
 import { createPluginClientStateSource } from "../client-state/source";
 import { publishFocusedAgent } from "../focused-agent";
+import { pluginsOfferedInLayout } from "../phone-layout";
 import { hostIdFromPathname } from "../routes";
 import { useInstalledPlugins } from "../registry";
 import { buildPluginCommandCenterContributions } from "./contributions";
@@ -49,9 +51,11 @@ export function PluginCommandCenterActions() {
   }, [handedAgentId, serverId]);
   const client = useHostRuntimeClient(serverId ?? "");
   const installed = useInstalledPlugins();
+  const compact = useIsCompactFormFactor();
   const plugins = useMemo(
-    () => installed.filter((plugin) => plugin.serverId === serverId),
-    [installed, serverId],
+    () =>
+      pluginsOfferedInLayout(installed, compact).filter((plugin) => plugin.serverId === serverId),
+    [compact, installed, serverId],
   );
   const stateSource = useMemo(
     () => (serverId ? createPluginClientStateSource(serverId) : null),
