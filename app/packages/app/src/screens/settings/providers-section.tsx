@@ -278,6 +278,28 @@ function providerRowStyle(isFirst: boolean, hovered: boolean, pressed: boolean) 
   ];
 }
 
+/**
+ * What the row says is wrong. A failed update leaves the provider's snapshot healthy, so the row
+ * reads that one from the installation.
+ */
+function useProviderRowError(
+  serverId: string,
+  provider: string,
+  entry: Parameters<typeof readRowSummary>[0],
+): { rowError: string | null; updateFailed: boolean } {
+  const { t } = useTranslation();
+  const installation = useProviderInstallation({ serverId, provider, visible: true });
+  const summary = readRowSummary(entry, installation);
+  if (entry.status === "error" && typeof entry.error === "string" && entry.error.trim()) {
+    return { rowError: entry.error.trim(), updateFailed: false };
+  }
+  if (summary.kind !== "failing") return { rowError: null, updateFailed: false };
+  return {
+    rowError: summary.message ?? t("settings.providers.diagnostic.unknownError"),
+    updateFailed: true,
+  };
+}
+
 function ProviderRow({
   serverId,
   def,
@@ -298,10 +320,6 @@ function ProviderRow({
   const isCompact = useIsCompactFormFactor();
   const ProviderIcon = useProviderIcon(isCodexKey ? "codex" : def.id, serverId);
   const label = isCodexKey ? `Codex - Key: ${def.label}` : def.label;
-  const providerError =
-    entry.status === "error" && typeof entry.error === "string" && entry.error.trim().length > 0
-      ? entry.error.trim()
-      : null;
   const modelCount = filterSelectableModels(entry.models ?? null)?.length ?? 0;
   // Amble Routing is a routing list over other connections; it has no enabled state of its own.
   const isRoutingProvider = def.id === LYRE_ROUTING_PROVIDER_ID;
@@ -313,14 +331,7 @@ function ProviderRow({
     entry.notInstalled,
   );
 
-  // A failed update leaves the provider's snapshot healthy, so the row reads it from the install.
-  const installation = useProviderInstallation({ serverId, provider: def.id, visible: true });
-  const summary = readRowSummary(entry, installation);
-  const updateError =
-    providerError === null && summary.kind === "failing"
-      ? (summary.message ?? t("settings.providers.diagnostic.unknownError"))
-      : null;
-  const rowError = providerError ?? updateError;
+  const { rowError, updateFailed } = useProviderRowError(serverId, def.id, entry);
 
   const handlePress = useCallback(() => {
     onPress(def.id);
@@ -384,7 +395,7 @@ function ProviderRow({
               ) : null}
               {!isCompact ? <Text style={styles.separator}>·</Text> : null}
               <StatusIndicator status={providerStatus} />
-              {updateError ? (
+              {updateFailed ? (
                 <View style={styles.errorDot} testID="settings-row-error-dot" />
               ) : null}
             </View>
