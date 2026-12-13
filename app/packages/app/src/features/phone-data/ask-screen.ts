@@ -1,13 +1,25 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Linking from "expo-linking";
 import { useCallback, useEffect, useState } from "react";
+import { Platform } from "react-native";
 import type { SharedImage } from "@/features/mobile-viewer/share-in/model";
 import { phoneDataBuilt } from "./build";
 import { parseAskScreenLink } from "./links";
-import { usePhoneDataStore } from "./store";
+import { askScreenActive, usePhoneDataStore } from "./store";
 
 /** The folder the "Ask about my screen" action writes its screenshot to. */
 const FOLDER = "AskScreen/";
+
+/**
+ * iOS lists the "Ask about my screen" action in Shortcuts even without the add-on. The action
+ * saves a screenshot only while this file exists.
+ */
+export async function syncAskScreenMarker(): Promise<void> {
+  if (Platform.OS !== "ios" || !phoneDataBuilt()) return;
+  const marker = `${FileSystem.documentDirectory}ask-screen-enabled`;
+  if (askScreenActive()) await FileSystem.writeAsStringAsync(marker, "");
+  else await FileSystem.deleteAsync(marker, { idempotent: true });
+}
 
 export interface ScreenRequest {
   kind: "screen";
@@ -28,7 +40,7 @@ export function useAskScreenRequest(): [ScreenRequest | null, () => void] {
       if (!parsed || url === handled) return;
       handled = url!;
       if (!usePhoneDataStore.persist.hasHydrated()) await usePhoneDataStore.persist.rehydrate();
-      if (!active || !usePhoneDataStore.getState().askAboutScreen) return;
+      if (!active || !askScreenActive()) return;
       const uri = `${FileSystem.cacheDirectory}${FOLDER}${parsed.fileName}`;
       if (!(await FileSystem.getInfoAsync(uri)).exists) return;
       if (active) setRequest({ kind: "screen", image: { uri, ...parsed } });

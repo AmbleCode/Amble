@@ -3344,27 +3344,6 @@ export class DaemonClientCore extends AmbleClientHost {
     );
   }
 
-  /** Offers this phone's opted-in data to the host until released. Gate on `features.phoneData`. */
-  registerPhoneData(
-    registration: Omit<
-      Extract<SessionInboundMessage, { type: "phone.data.register.request" }>,
-      "type" | "requestId"
-    >,
-    options?: { signal?: AbortSignal },
-  ): OwnedSubscription<CorrelatedResponsePayload<"phone.data.register.response">> {
-    return this.observe(
-      "phone.data.register.response",
-      { type: "phone.data.register.request", ...registration },
-      options,
-    );
-  }
-
-  sendPhoneDataResponse(
-    payload: Extract<SessionInboundMessage, { type: "phone.data.execute.response" }>["payload"],
-  ): void {
-    this.sendSessionMessageStrict({ type: "phone.data.execute.response", payload });
-  }
-
   observeEvents(
     events: SessionEventSubscription[],
     options?: { signal?: AbortSignal; notifications?: boolean },

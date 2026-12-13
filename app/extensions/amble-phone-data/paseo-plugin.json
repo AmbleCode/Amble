@@ -1,0 +1,8 @@
+{
+  "id": "amble-phone-data",
+  "name": "Amble Phone Data",
+  "category": "addon",
+  "description": "Let your agents use the phone information you choose to share, one type at a time.",
+  "icon": "assets/icon.png",
+  "requirements": { "paseo": ">=0.11.2 <1.0.0", "lyre": ">=0.2.6 <1.0.0 || 0.2.6-test" }
+}

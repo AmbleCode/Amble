@@ -203,10 +203,6 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "daemon.clients.list.request",
-    // Sent only when the host advertises features.phoneData; the response answers that host's
-    // execute request.
-    "phone.data.execute.response",
-    "phone.data.register.request",
     "plugin.trust.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
@@ -228,9 +224,6 @@ describe("current -> previous release", () => {
     "agent.timeline.rewind",
     "daemon.clients.changed",
     "daemon.clients.list.response",
-    // Sent only to a client that registered what it shares, which 0.2.3 cannot do.
-    "phone.data.execute.request",
-    "phone.data.register.response",
     "plugin.trust.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",

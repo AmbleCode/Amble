@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createPeopleClient } from "@/features/account-billing/teams-people";
 import { createPlayAudio, type AudioEngine } from "@/audio";
+import { pluginDeviceData } from "@/features/phone-data/bridge";
 import { getPluginClientApi } from "./client-state/api";
 import type { PluginClientOpenPanelOptions } from "@getpaseo/plugin/client";
 import { subscribePluginRpc } from "@getpaseo/plugin/client/host";
@@ -25,8 +26,10 @@ export function createPluginClientRuntime(
     installation,
     createPluginNavigation({ serverId: installation.serverId, workspaceId: null }),
   );
+  const deviceData = pluginDeviceData(installation);
   return {
     ...capabilities,
+    ...(deviceData ? { deviceData } : {}),
     i18n: installation.i18n,
     playAudio: createPlayAudio(audio, installation.lifetime.signal),
     hosts: getPluginClientApi(installation).hosts,

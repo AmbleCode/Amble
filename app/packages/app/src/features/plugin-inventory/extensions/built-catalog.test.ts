@@ -14,12 +14,13 @@ test("every built product stays discoverable without host compatibility or regis
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
+    "amble-phone-data",
   ]);
   expect(new Set(builtExtensions.map((entry) => entry.id)).size).toBe(builtExtensions.length);
 });
 
 test("every curated product declares a valid category and only capability packs are add-ons", () => {
-  const addons = new Set(["video-editor", "amble-design"]);
+  const addons = new Set(["video-editor", "amble-design", "amble-phone-data"]);
   for (const entry of builtExtensions) {
     expect(entry).toHaveProperty("category");
     expect(PluginCategorySchema.parse(entry.category)).toBe(
@@ -45,6 +46,7 @@ test("product search and desktop platform filters retain package identity and li
     "amble-notebooks",
     "craft-anything",
     "amble-organization",
+    "amble-phone-data",
   ]);
   expect(filterBuiltExtensions("reactive python", "macos").map((entry) => entry.id)).toEqual([
     "research-marimo",
@@ -66,11 +68,12 @@ test("unpublished and held products retain concrete setup and release limits", (
     expect(["source", "held"]).toContain(entry.status);
     expect(entry).not.toHaveProperty("download");
   }
-  // Only marimo Notebooks is held: its package is published, installed acceptance is pending
+  // marimo Notebooks is held: its package is published, installed acceptance is pending
   // (acdb9273 holds it in both catalogues; the curated add-on list excludes it too).
+  // Phone data is held because it is not published; its entry explains it before anyone can.
   expect(
     builtExtensions.filter((entry) => entry.status === "held").map((entry) => entry.id),
-  ).toEqual(["research-marimo"]);
+  ).toEqual(["research-marimo", "amble-phone-data"]);
 });
 
 test("every non-held product declares an exact published release tag", () => {

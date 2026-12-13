@@ -6,6 +6,7 @@ import type { PluginPaseoApi } from "./reference-api.js";
 import type { AgentTimelineItem, JsonValue } from "@getpaseo/protocol/agent-types";
 import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 import type { PluginFile } from "./file.js";
+import type { PluginDeviceData } from "./device-data.js";
 import type { PluginPanelTargetParams, PluginWorkspaceLayout } from "./workspace-layout.js";
 import type {
   PluginComposer,
@@ -329,6 +330,11 @@ export interface PluginClientContext extends PluginCommandCapabilities, PluginCl
   readonly i18n: import("./translations.js").PluginI18n;
   /** Play a base64-encoded audio file on this client; resolves when playback ends. */
   playAudio(source: { base64: string; mimeType: string }): Promise<void>;
+  /**
+   * Phone data on this device. Present only for the `amble-phone-data` add-on, on a phone whose
+   * build of Amble includes it. Added in 0.2.6.
+   */
+  readonly deviceData?: PluginDeviceData;
   addSettingsScreen(contribution: PluginSettingsScreenContribution<PluginText>): PluginCleanup;
   addScreen(contribution: PluginScreenContribution<PluginText>): PluginCleanup;
   addSidebarView(contribution: PluginSidebarViewContribution<PluginText>): PluginCleanup;

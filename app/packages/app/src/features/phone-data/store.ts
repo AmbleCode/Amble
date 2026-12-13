@@ -26,14 +26,20 @@ export interface PhoneDataActivity {
 
 interface PhoneDataState {
   sharing: Record<string, PhoneDataSharing>;
-  askAboutScreen: boolean;
+  /** Computers where the add-on is installed but not running: nothing is shared with them. */
+  suspended: Record<string, boolean>;
+  /** Whether the system was asked to watch places, so it can be told to stop. */
+  watching: boolean;
   people: PickedPerson[];
   shortcuts: SavedShortcut[];
   places: SavedPlace[];
   rules: PlaceRule[];
   activity: PhoneDataActivity[];
   setSharing(serverId: string, change: Partial<PhoneDataSharing>): void;
-  setAskAboutScreen(on: boolean): void;
+  setSuspended(serverId: string, suspended: boolean): void;
+  setWatching(watching: boolean): void;
+  /** Drops everything shared with one computer: the add-on is gone from it. */
+  forgetComputer(serverId: string): void;
   setPeople(people: PickedPerson[]): void;
   setShortcuts(shortcuts: SavedShortcut[]): void;
   setPlaces(places: SavedPlace[]): void;
@@ -46,7 +52,8 @@ export const usePhoneDataStore = create<PhoneDataState>()(
   persist(
     (set) => ({
       sharing: {},
-      askAboutScreen: false,
+      suspended: {},
+      watching: false,
       people: [],
       shortcuts: [],
       places: [],
@@ -59,7 +66,24 @@ export const usePhoneDataStore = create<PhoneDataState>()(
             [serverId]: { ...NOTHING_SHARED, ...state.sharing[serverId], ...change },
           },
         })),
-      setAskAboutScreen: (askAboutScreen) => set({ askAboutScreen }),
+      setSuspended: (serverId, suspended) =>
+        set((state) =>
+          Boolean(state.suspended[serverId]) === suspended
+            ? state
+            : { suspended: { ...state.suspended, [serverId]: suspended } },
+        ),
+      setWatching: (watching) => set({ watching }),
+      forgetComputer: (serverId) =>
+        set((state) => {
+          const { [serverId]: _sharing, ...sharing } = state.sharing;
+          const { [serverId]: _suspended, ...suspended } = state.suspended;
+          return {
+            sharing,
+            suspended,
+            rules: state.rules.filter((rule) => rule.serverId !== serverId),
+            activity: state.activity.filter((entry) => entry.serverId !== serverId),
+          };
+        }),
       setPeople: (people) => set({ people: people.slice(0, MAX_PEOPLE) }),
       setShortcuts: (shortcuts) => set({ shortcuts: shortcuts.slice(0, MAX_SHORTCUTS) }),
       setPlaces: (places) =>
@@ -82,5 +106,14 @@ export const usePhoneDataStore = create<PhoneDataState>()(
 );
 
 export function sharingFor(serverId: string): PhoneDataSharing {
-  return { ...NOTHING_SHARED, ...usePhoneDataStore.getState().sharing[serverId] };
+  const { sharing, suspended } = usePhoneDataStore.getState();
+  return suspended[serverId] ? NOTHING_SHARED : { ...NOTHING_SHARED, ...sharing[serverId] };
+}
+
+/** "Ask about my screen" works only while some computer still runs the add-on. */
+export function askScreenActive(): boolean {
+  const { sharing, suspended } = usePhoneDataStore.getState();
+  return Object.entries(sharing).some(
+    ([id, grant]) => grant.askAboutScreen === true && !suspended[id],
+  );
 }

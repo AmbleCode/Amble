@@ -16,7 +16,9 @@
       "Teams keeps its records locally on the computer doing the work. It reads the status of the conversations you link to a team.",
       "People tasks need the Amble account service, which enforces membership and roles, and a host and client that both advertise the people capability. Plugins are trusted, unsandboxed code, so review the source first."
     ],
-    "credits": ["Built by Amble. Original Amble code under the Apache-2.0 licence."],
+    "credits": [
+      "Built by Amble. Original Amble code under the Apache-2.0 licence."
+    ],
     "status": "source",
     "reason": "People tasks preview.6 and agent Teams preview.3 are published. The package download is available; installed-build and service acceptance remain pending.",
     "requirements": [
@@ -114,7 +116,9 @@
     "dataAccess": [
       "Git and GitHub operations keep their existing owners and approvals; this plugin adds no separate access of its own. Plugins must be enabled on the selected computer, and installing, enabling and trust review happen in Settings > Plugins."
     ],
-    "credits": ["Built by Amble."],
+    "credits": [
+      "Built by Amble."
+    ],
     "status": "source",
     "manualSteps": 2,
     "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. The package is prepared as github-panel-v0.1.0-preview.1 and ready to publish; installed-build acceptance is pending.",
@@ -689,7 +693,9 @@
       "Roles grant nothing. A Bot keeps its own computer, tools, projects and permissions, and delegation still goes through the host-enforced hand-off limits.",
       "Budgets are advisory: usage comes from each provider's reported usage after a turn, a missing cost shows as unpriced rather than zero, and a limit warns without stopping a Bot. The plugin stores one organizations.json file on the computer and cannot edit Bots or Bots projects."
     ],
-    "credits": ["Built by Amble. See ADR-0158 for the design."],
+    "credits": [
+      "Built by Amble. See ADR-0158 for the design."
+    ],
     "reason": "Download published as the amble-organization-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP has no dependencies and was installed and run from an extracted copy with no node_modules; the add-on's own 26 tests pass. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",
@@ -700,5 +706,39 @@
       "Enable it, then open Amble Organization from the Command Center. Create an Organization and give an existing Bot the CEO role by its Bot id.",
       "Add coordinators and workers under it. The CEO and coordinators get tools to read the chart, set goals and report; every Bot keeps its own computer, tools and grants."
     ]
+  },
+  {
+    "id": "amble-phone-data",
+    "category": "addon",
+    "name": "Amble Phone Data",
+    "version": "0.1.0",
+    "directory": "extensions/amble-phone-data",
+    "license": "Apache-2.0",
+    "summary": "Connect and manage your own health and phone information with your agent. Optional, and off until you turn it on.",
+    "overview": [
+      "Why this exists: an agent can do more for you when it can see what you see on your phone, such as what is on your calendar today, what you meant to remember and how you have been sleeping. This add-on lets you connect and manage your own health and phone information with your own agent.",
+      "It is optional. It is not installed with Amble, every type of information is off until you turn it on from your phone, and you can remove it. It is not a medical product.",
+      "You choose per computer: calendar, reminders, contacts you pick, photo search, location and place rules, alarms and timers, listed Shortcuts and Apple Health. Changes show a card on your phone first, unless you choose to let new items or listed Shortcuts through."
+    ],
+    "dataAccess": [
+      "What is read is only what you turned on: calendar events, reminders, the contacts you picked, photo dates and a photo you allow, your location or saved place names, and Health daily totals, sleep and workouts for the categories you chose. Health data is never changed.",
+      "Where it goes: to the computer you shared it with, to the agent that asked, to the AI provider that agent uses, and into that chat's history. The provider may keep it under its own terms.",
+      "Who can ask: only a turn you started yourself as the computer's owner, while Amble is open on your phone. Schedules, other agents and shared-chat guests get nothing.",
+      "Turn a type off in that computer's Phone data settings on your phone. Remove the add-on in Settings > Plugins; your phone then forgets what it shared with that computer the next time it connects. Delete a chat to remove what was already sent.",
+      "Add-ons are not sandboxed, so the app's switches and cards cannot protect you from a computer you do not control. Connect your phone only to computers you trust.",
+      "The full description and the source are public: app/docs/phone-data.md in AmbleCode/Amble."
+    ],
+    "credits": [
+      "Phone data handling includes MIT-licensed work, Copyright (c) 2026 kaishi00; the notice ships with the Amble app."
+    ],
+    "status": "held",
+    "reason": "Not released yet. It needs an Amble phone app built with phone data, which the store apps are not, and it has not been tried on a device.",
+    "requirements": [
+      "Requires Amble 0.2.6 or newer on the computer, Owner access, and an Amble phone app built with phone data."
+    ],
+    "setup": [
+      "Once released: install it on the computer in Settings > Plugins, approve it on your phone, then open that computer's Phone data settings and turn on the types you want."
+    ],
+    "demoUnavailable": "No demo available yet"
   }
 ]

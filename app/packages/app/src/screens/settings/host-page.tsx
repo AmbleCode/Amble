@@ -54,7 +54,6 @@ import {
 import { HostOptionsCard } from "./host-options-card";
 import { HostPermissionOptionsCard } from "./host-permission-options";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
-import { PhoneDataSettingsSection } from "@/features/phone-data";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
 import {
@@ -490,8 +489,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostPermissionOptionsCard serverId={serverId} />
 
       <AgentProtectionsSettingsSection serverId={serverId} />
-
-      <PhoneDataSettingsSection serverId={serverId} />
 
       {isLocalDaemon ? <LocalDaemonSection /> : null}
 

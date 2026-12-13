@@ -11,7 +11,8 @@ import {
   SettingsSwitch,
 } from "@/components/settings";
 import { useToast } from "@/contexts/toast-context";
-import { useHostFeature } from "@/runtime/host-features";
+import { useHosts } from "@/runtime/host-runtime";
+import { confirmDialog } from "@/utils/confirm-dialog";
 import { phoneDataBuilt, phoneDataSupport } from "./build";
 import { DEFAULT_RADIUS_M, type PlaceRule, type SavedPlace } from "./places";
 import { allowPlaceMonitoring } from "./place-monitor";
@@ -38,13 +39,28 @@ const TOGGLE_KINDS: readonly ToggleKind[] = [
 ];
 
 /**
- * Settings > this computer: what this phone shares with it. Only in a phone build made with
- * phone data, against a computer that can ask for it.
+ * What this phone shares with one computer. The add-on shows these controls, but the app draws
+ * them and keeps the choices.
  */
 export function PhoneDataSettingsSection({ serverId }: { serverId: string }) {
-  const supported = useHostFeature(serverId, "phoneData");
-  if (!phoneDataBuilt() || !supported) return null;
+  if (!phoneDataBuilt()) return null;
   return <Content key={serverId} serverId={serverId} />;
+}
+
+/** The app's own question before a computer may ask for a type of information. */
+function useTurnOn(serverId: string) {
+  const { t } = useTranslation();
+  const hosts = useHosts();
+  const computer = hosts.find((host) => host.serverId === serverId)?.label ?? serverId;
+  return useCallback(
+    (kind: string) =>
+      confirmDialog({
+        title: t("phoneData.turnOn.title", { kind }),
+        message: t("phoneData.turnOn.message", { computer }),
+        confirmLabel: t("phoneData.turnOn.confirm"),
+      }),
+    [computer, t],
+  );
 }
 
 /** Runs a permission question or a system picker and says so when the answer is no. */
@@ -82,15 +98,28 @@ function Content({ serverId }: { serverId: string }) {
     >
       <SettingsCard>
         {LEVEL_KINDS.filter((kind) => support[kind]).map((kind) => (
-          <LevelRow key={kind} kind={kind} level={sharing[kind]} onChange={change} />
+          <LevelRow
+            key={kind}
+            serverId={serverId}
+            kind={kind}
+            level={sharing[kind]}
+            onChange={change}
+          />
         ))}
         {TOGGLE_KINDS.filter((kind) => support[kind]).map((kind) => (
-          <ToggleRow key={kind} kind={kind} on={sharing[kind]} onChange={change} />
+          <ToggleRow
+            key={kind}
+            serverId={serverId}
+            kind={kind}
+            on={sharing[kind]}
+            onChange={change}
+          />
         ))}
         {support.health
           ? HEALTH_CATEGORIES.map((category) => (
               <HealthRow
                 key={category}
+                serverId={serverId}
                 category={category}
                 chosen={sharing.health}
                 onChange={change}
@@ -107,7 +136,7 @@ function Content({ serverId }: { serverId: string }) {
       {(sharing.location || sharing.placeRules) && support.location ? (
         <Places serverId={serverId} />
       ) : null}
-      <AskScreen />
+      <AskScreen on={sharing.askAboutScreen === true} onChange={change} />
       <Activity serverId={serverId} />
     </SettingsSection>
   );
@@ -116,16 +145,19 @@ function Content({ serverId }: { serverId: string }) {
 type Change = (next: Partial<PhoneDataSharing>) => void;
 
 function LevelRow({
+  serverId,
   kind,
   level,
   onChange,
 }: {
+  serverId: string;
   kind: LevelKind;
   level: ShareLevel;
   onChange: Change;
 }) {
   const { t } = useTranslation();
   const allowed = useAllowed();
+  const turnOn = useTurnOn(serverId);
   const options = useMemo(
     () =>
       (["off", "read", "change"] as const).map((value) => ({
@@ -136,10 +168,12 @@ function LevelRow({
   );
   const select = useCallback(
     async (next: ShareLevel) => {
+      const more = next === "change" ? level !== "change" : next === "read" && level === "off";
+      if (more && !(await turnOn(t(`phoneData.kinds.${kind}`)))) return;
       if (next !== "off" && !(await allowed(() => requestKindPermission(kind)))) return;
       onChange({ [kind]: next });
     },
-    [allowed, kind, onChange],
+    [allowed, kind, level, onChange, t, turnOn],
   );
   return (
     <SettingsSelect
@@ -153,17 +187,29 @@ function LevelRow({
   );
 }
 
-function ToggleRow({ kind, on, onChange }: { kind: ToggleKind; on: boolean; onChange: Change }) {
+function ToggleRow({
+  serverId,
+  kind,
+  on,
+  onChange,
+}: {
+  serverId: string;
+  kind: ToggleKind;
+  on: boolean;
+  onChange: Change;
+}) {
   const { t } = useTranslation();
   const allowed = useAllowed();
+  const turnOn = useTurnOn(serverId);
   const toggle = useCallback(
     async (next: boolean) => {
       const ask = () =>
         kind === "placeRules" ? allowPlaceMonitoring() : requestKindPermission(kind);
+      if (next && !(await turnOn(t(`phoneData.kinds.${kind}`)))) return;
       if (next && !(await allowed(ask))) return;
       onChange({ [kind]: next });
     },
-    [allowed, kind, onChange],
+    [allowed, kind, onChange, t, turnOn],
   );
   return (
     <SettingsSwitch
@@ -176,25 +222,29 @@ function ToggleRow({ kind, on, onChange }: { kind: ToggleKind; on: boolean; onCh
 }
 
 function HealthRow({
+  serverId,
   category,
   chosen,
   onChange,
 }: {
+  serverId: string;
   category: HealthCategory;
   chosen: HealthCategory[];
   onChange: Change;
 }) {
   const { t } = useTranslation();
   const allowed = useAllowed();
+  const turnOn = useTurnOn(serverId);
   const toggle = useCallback(
     async (next: boolean) => {
       const health = HEALTH_CATEGORIES.filter((entry) =>
         entry === category ? next : chosen.includes(entry),
       );
+      if (next && !(await turnOn(t(`phoneData.health.${category}`)))) return;
       if (next && !(await allowed(() => requestKindPermission("health", health)))) return;
       onChange({ health });
     },
-    [allowed, category, chosen, onChange],
+    [allowed, category, chosen, onChange, t, turnOn],
   );
   return (
     <SettingsSwitch
@@ -428,10 +478,15 @@ function Places({ serverId }: { serverId: string }) {
   );
 }
 
-function AskScreen() {
+function AskScreen({
+  on,
+  onChange,
+}: {
+  on: boolean;
+  onChange: (next: Partial<PhoneDataSharing>) => void;
+}) {
   const { t } = useTranslation();
-  const on = usePhoneDataStore((state) => state.askAboutScreen);
-  const set = usePhoneDataStore((state) => state.setAskAboutScreen);
+  const set = useCallback((value: boolean) => onChange({ askAboutScreen: value }), [onChange]);
   if (!phoneDataSupport().shortcuts) return null;
   return (
     <SettingsCard>

@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type {
+  AgentToolRequester,
   PluginHookAgent,
   PluginNotificationSendResult,
   TunnelEvent,
@@ -143,7 +144,14 @@ export const TunnelEventSchema: z.ZodType<TunnelEvent> = z.discriminatedUnion("t
 ]);
 
 export type PluginProcessRequest =
-  | { type: "tool.call"; requestId: string; agent: PluginHookAgent; name: string; input: unknown }
+  | {
+      type: "tool.call";
+      requestId: string;
+      agent: PluginHookAgent;
+      name: string;
+      input: unknown;
+      requestedBy?: AgentToolRequester;
+    }
   | { type: "tool.cancel"; requestId: string }
   | { type: "tools.detach"; agentId: string }
   | {
@@ -370,6 +378,7 @@ export const PluginProcessRequestSchema: z.ZodType<PluginProcessRequest> = z.dis
           })
           .strict(),
         name: z.string(),
+        requestedBy: z.enum(["owner", "other", "unknown"]).optional(),
         input: z.unknown(),
       })
       .strict(),

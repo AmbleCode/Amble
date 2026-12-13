@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { PhoneDataExecuteRequest } from "@getpaseo/protocol/phone-data";
+import type { PluginDeviceDataRequest } from "@getpaseo/plugin/client";
 import { executePhoneData, type PhoneDataContext, type PhoneDataPrompt } from "./executor";
 import type { SavedPlace } from "./places";
 import { NOTHING_SHARED, type PhoneDataSharing } from "./settings";
@@ -51,8 +51,7 @@ function setup(sharing: Partial<PhoneDataSharing>, allow = true) {
     createId: () => "id",
   };
   const run = (op: string, args: Record<string, unknown> = {}) => {
-    const request: PhoneDataExecuteRequest = {
-      type: "phone.data.execute.request",
+    const request: PluginDeviceDataRequest = {
       requestId: "r1",
       agentId: "agent",
       op,

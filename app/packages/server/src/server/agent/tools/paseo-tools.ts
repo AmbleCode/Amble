@@ -292,10 +292,6 @@ import {
   createPaseoWorktreeCommand,
 } from "../../worktree/commands.js";
 import { registerBrowserTools } from "../../browser-tools/tools.js";
-import {
-  registerPhoneDataTools,
-  type PhoneDataBroker,
-} from "../../../features/phone-data/index.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
   registerCodeIntelligenceToolsInScope,
@@ -490,7 +486,6 @@ export interface PaseoToolHostDependencies {
   // COMPAT(legacyBrowserToolsOption): added in v0.18.2, prefer toolsConfig.groups.browser.
   browserToolsEnabled?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
-  phoneData?: PhoneDataBroker | null;
   paseoToolPolicy?: ProviderPaseoToolsPolicy;
   paseoHome?: string;
   worktreesRoot?: string;
@@ -2168,16 +2163,6 @@ function createToolCatalog(
   const managerCoordinator = Boolean(
     callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId),
   );
-  if (options.phoneData && callerAgentId && !managerCoordinator) {
-    registerPhoneDataTools({
-      registerTool,
-      broker: options.phoneData,
-      resolveCallerAgent: () => {
-        const agent = resolveCallerAgent();
-        return agent ? { id: agent.id, title: agent.config.title } : null;
-      },
-    });
-  }
   if (options.integrationContext && !options.voiceOnly && !managerCoordinator) {
     registerIntegrationContextTools({ registerTool, service: options.integrationContext });
   }

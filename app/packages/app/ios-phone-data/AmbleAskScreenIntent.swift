@@ -16,6 +16,13 @@ struct AmbleAskScreenIntent: AppIntent {
 
   @MainActor
   func perform() async throws -> some IntentResult {
+    // iOS lists this action even without the phone data add-on. The app writes this file only
+    // while the person has it turned on; without it nothing is read or saved.
+    let documents = try FileManager.default.url(
+      for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: false)
+    guard FileManager.default.fileExists(
+      atPath: documents.appendingPathComponent("ask-screen-enabled").path)
+    else { throw AmbleAskScreenError.turnedOff }
     guard let image = UIImage(data: screenshot.data), let data = image.jpegData(compressionQuality: 0.85)
     else { throw AmbleAskScreenError.notAnImage }
     let caches = try FileManager.default.url(
@@ -37,5 +44,11 @@ struct AmbleAskScreenIntent: AppIntent {
 
 enum AmbleAskScreenError: Error, CustomLocalizedStringResourceConvertible {
   case notAnImage
-  var localizedStringResource: LocalizedStringResource { "That is not a picture." }
+  case turnedOff
+  var localizedStringResource: LocalizedStringResource {
+    switch self {
+    case .notAnImage: "That is not a picture."
+    case .turnedOff: "Turn on Ask about my screen in Amble first. It needs the Phone Data add-on."
+    }
+  }
 }

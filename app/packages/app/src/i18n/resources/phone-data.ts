@@ -63,6 +63,12 @@ const en = {
   remove: "Remove",
   add: "Add",
   permissionDenied: "Allow access in the phone’s settings, then turn this on again.",
+  turnOn: {
+    title: "Share {{kind}}?",
+    message:
+      "{{computer}} will be able to ask this phone for it while Amble is open. What it gets goes to that computer and to the AI provider the agent uses, and stays in the chat history. You can turn it off here at any time.",
+    confirm: "Turn on",
+  },
   confirm: {
     title: "Allow this?",
     from: "{{agent}} on {{computer}} is asking",
@@ -154,6 +160,12 @@ const es: Copy = {
   remove: "Quitar",
   add: "Añadir",
   permissionDenied: "Permite el acceso en los ajustes del teléfono y vuelve a activarlo.",
+  turnOn: {
+    title: "¿Compartir {{kind}}?",
+    message:
+      "{{computer}} podrá pedírselo a este teléfono mientras Amble esté abierta. Lo que reciba va a ese ordenador y al proveedor de IA del agente, y queda en el historial del chat. Puedes desactivarlo aquí cuando quieras.",
+    confirm: "Activar",
+  },
   confirm: {
     title: "¿Permitirlo?",
     from: "{{agent}} en {{computer}} lo pide",
@@ -243,6 +255,12 @@ const fr: Copy = {
   remove: "Retirer",
   add: "Ajouter",
   permissionDenied: "Autorisez l’accès dans les réglages du téléphone, puis réactivez.",
+  turnOn: {
+    title: "Partager {{kind}} ?",
+    message:
+      "{{computer}} pourra le demander à ce téléphone tant qu’Amble est ouverte. Ce qu’il reçoit va à cet ordinateur et au fournisseur d’IA de l’agent, et reste dans l’historique de la conversation. Vous pouvez le désactiver ici à tout moment.",
+    confirm: "Activer",
+  },
   confirm: {
     title: "Autoriser ?",
     from: "{{agent}} sur {{computer}} le demande",
@@ -332,6 +350,12 @@ const ja: Copy = {
   remove: "削除",
   add: "追加",
   permissionDenied: "端末の設定でアクセスを許可してから、もう一度オンにしてください。",
+  turnOn: {
+    title: "{{kind}}を共有しますか？",
+    message:
+      "Amble を開いている間、{{computer}} がこのスマートフォンに要求できるようになります。取得した内容はそのコンピュータとエージェントが使う AI プロバイダーに送られ、チャット履歴に残ります。ここでいつでもオフにできます。",
+    confirm: "オンにする",
+  },
   confirm: {
     title: "許可しますか？",
     from: "{{computer}} の {{agent}} からの依頼",
@@ -421,6 +445,12 @@ const ko: Copy = {
   remove: "삭제",
   add: "추가",
   permissionDenied: "휴대폰 설정에서 접근을 허용한 뒤 다시 켜세요.",
+  turnOn: {
+    title: "{{kind}}을(를) 공유할까요?",
+    message:
+      "Amble이 열려 있는 동안 {{computer}}에서 이 휴대전화에 요청할 수 있습니다. 받은 내용은 그 컴퓨터와 에이전트가 사용하는 AI 제공업체로 전달되며 채팅 기록에 남습니다. 여기에서 언제든 끌 수 있습니다.",
+    confirm: "켜기",
+  },
   confirm: {
     title: "허용할까요?",
     from: "{{computer}}의 {{agent}} 요청",
@@ -510,6 +540,12 @@ const ptBR: Copy = {
   remove: "Remover",
   add: "Adicionar",
   permissionDenied: "Permita o acesso nos ajustes do celular e ative novamente.",
+  turnOn: {
+    title: "Compartilhar {{kind}}?",
+    message:
+      "{{computer}} poderá pedir isso a este telefone enquanto o Amble estiver aberto. O que receber vai para esse computador e para o provedor de IA do agente, e fica no histórico do chat. Você pode desativar aqui quando quiser.",
+    confirm: "Ativar",
+  },
   confirm: {
     title: "Permitir?",
     from: "{{agent}} em {{computer}} está pedindo",
@@ -599,6 +635,12 @@ const ru: Copy = {
   remove: "Удалить",
   add: "Добавить",
   permissionDenied: "Разрешите доступ в настройках телефона и включите снова.",
+  turnOn: {
+    title: "Открыть доступ: {{kind}}?",
+    message:
+      "{{computer}} сможет запрашивать это у телефона, пока Amble открыт. Полученное передаётся на этот компьютер и провайдеру ИИ, которым пользуется агент, и остаётся в истории чата. Отключить можно здесь в любой момент.",
+    confirm: "Включить",
+  },
   confirm: {
     title: "Разрешить?",
     from: "Просит {{agent}} на {{computer}}",
@@ -688,6 +730,12 @@ const uk: Copy = {
   remove: "Вилучити",
   add: "Додати",
   permissionDenied: "Дозвольте доступ у налаштуваннях телефону й увімкніть знову.",
+  turnOn: {
+    title: "Надати доступ: {{kind}}?",
+    message:
+      "{{computer}} зможе запитувати це в телефона, поки Amble відкрито. Отримане передається на цей комп’ютер і провайдеру ШІ, яким користується агент, і залишається в історії чату. Вимкнути можна тут будь-коли.",
+    confirm: "Увімкнути",
+  },
   confirm: {
     title: "Дозволити?",
     from: "Просить {{agent}} на {{computer}}",
@@ -777,6 +825,12 @@ const zhCN: Copy = {
   remove: "移除",
   add: "添加",
   permissionDenied: "请在手机设置中允许访问，然后重新开启。",
+  turnOn: {
+    title: "要共享{{kind}}吗？",
+    message:
+      "当 Amble 打开时，{{computer}} 可以向这部手机请求它。获取的内容会发送到该电脑和代理使用的 AI 提供商，并保留在聊天记录中。你可以随时在这里关闭。",
+    confirm: "开启",
+  },
   confirm: {
     title: "是否允许？",
     from: "{{computer}} 上的{{agent}}请求",
@@ -866,6 +920,12 @@ const ar: Copy = {
   remove: "إزالة",
   add: "إضافة",
   permissionDenied: "اسمح بالوصول من إعدادات الهاتف ثم فعّله من جديد.",
+  turnOn: {
+    title: "مشاركة {{kind}}؟",
+    message:
+      "سيتمكن {{computer}} من طلبه من هذا الهاتف ما دام Amble مفتوحًا. ما يحصل عليه يذهب إلى ذلك الكمبيوتر وإلى مزود الذكاء الاصطناعي الذي يستخدمه الوكيل، ويبقى في سجل المحادثة. يمكنك إيقافه من هنا في أي وقت.",
+    confirm: "تشغيل",
+  },
   confirm: {
     title: "هل تسمح؟",
     from: "يطلب ذلك {{agent}} على {{computer}}",

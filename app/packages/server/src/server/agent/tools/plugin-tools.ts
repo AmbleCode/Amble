@@ -28,6 +28,27 @@ export function isReservedBuiltinToolName(name: string): boolean {
 
 const PLUGIN_TOOL_PERMISSION: DaemonPermission = "workspace.write";
 
+const MAX_PLUGIN_IMAGES = 4;
+const MAX_PLUGIN_IMAGE_CHARS = 2_000_000;
+
+/** Pictures from a plugin's own process, so their shape is checked rather than trusted. */
+function pluginImages(images: unknown) {
+  return z
+    .array(z.unknown())
+    .catch([])
+    .parse(images ?? [])
+    .flatMap((image) => {
+      const parsed = PluginImageSchema.safeParse(image);
+      return parsed.success ? [{ type: "image" as const, ...parsed.data }] : [];
+    })
+    .slice(0, MAX_PLUGIN_IMAGES);
+}
+
+const PluginImageSchema = z.object({
+  data: z.string().min(1).max(MAX_PLUGIN_IMAGE_CHARS),
+  mimeType: z.enum(["image/png", "image/jpeg"]),
+});
+
 export function registerPluginTools(options: {
   agentManager: AgentManager;
   callerAgentId?: string;
@@ -82,11 +103,14 @@ export function registerPluginTools(options: {
           input,
           signal,
         });
-        return addModelVisibleStructuredContent({
+        const visible = addModelVisibleStructuredContent({
           content: result.text === undefined ? [] : [{ type: "text", text: result.text }],
           structuredContent: result.structuredContent,
           isError: result.isError,
         });
+        const images = pluginImages(result.images);
+        // Appended afterwards, so a picture never replaces the structured text the model reads.
+        return images.length ? { ...visible, content: [...visible.content, ...images] } : visible;
       },
     });
   }

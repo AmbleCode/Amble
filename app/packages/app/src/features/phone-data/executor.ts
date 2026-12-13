@@ -1,11 +1,6 @@
 import { z } from "zod";
-import {
-  isPhoneDataOperation,
-  PHONE_DATA_OPERATIONS,
-  type PhoneDataExecuteRequest,
-  type PhoneDataOperation,
-  type PhoneDataResult,
-} from "@getpaseo/protocol/phone-data";
+import type { PluginDeviceDataRequest, PluginDeviceDataResult } from "@getpaseo/plugin/client";
+import { isPhoneDataOperation, PHONE_DATA_OPERATIONS, type PhoneDataOperation } from "./operations";
 import { describeFix, MAX_RULES, type PlaceRule, type SavedPlace } from "./places";
 import { HEALTH_CATEGORIES, shareLevel, type PhoneDataSharing } from "./settings";
 import { PhoneDataError, type PhoneDataSources } from "./sources";
@@ -93,7 +88,7 @@ interface PreparedChange {
 
 interface Outcome {
   data: unknown;
-  image?: PhoneDataResult["image"];
+  image?: PluginDeviceDataResult["image"];
 }
 
 type Read = (context: PhoneDataContext, args: Args) => Promise<unknown>;
@@ -455,8 +450,8 @@ function assertShared(context: PhoneDataContext, op: PhoneDataOperation): void {
 /** Runs one request from a computer against this phone. Never throws. */
 export async function executePhoneData(
   context: PhoneDataContext,
-  request: PhoneDataExecuteRequest,
-): Promise<PhoneDataResult> {
+  request: PluginDeviceDataRequest,
+): Promise<PluginDeviceDataResult> {
   const { requestId, op } = request;
   try {
     if (!isPhoneDataOperation(op)) {
