@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { planCardResources } from "@/i18n/resources/plan-card";
 import {
   PLAN_FACTS,
   normalizeTierId,
@@ -10,8 +11,17 @@ import {
   monthlyPriceParts,
   planAction,
   planFeatures,
+  planHighlights,
   sharedPlanFeatures,
+  type PlanFeature,
 } from "./plans";
+
+/** The English line a buyer reads for one feature. */
+function english({ key, values }: PlanFeature): string {
+  let text: unknown = planCardResources.en;
+  for (const part of key.split(".")) text = (text as Record<string, unknown>)[part];
+  return String(text).replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(values?.[name]));
+}
 
 test("only the two self-serve tiers are offered, under their canonical public names", () => {
   // Wire ids are unchanged: `premium` is Amble Premium and `ai` is Amble Pro.
@@ -58,25 +68,29 @@ test("Pro quotes the owner relay, video fallback and voice allowances and adds A
 
 test("the top tier quotes strictly more implemented capacity and includes Amble Cloud", () => {
   const copy = Object.fromEntries(
-    UPGRADE_PLANS.map((plan) => [plan.tier, plan.features.map((f) => f.label).join("\n")]),
+    UPGRADE_PLANS.map((plan) => [plan.tier, plan.features.map(english).join("\n")]),
   );
-  expect(copy.ai).toContain("Amble Cloud included: 100 running hours and 10 GiB of storage");
-  expect(copy.premium).not.toContain("Amble Cloud included");
+  expect(copy.ai).toContain("Amble Cloud: 100 running hours and 10 GiB of storage");
+  expect(copy.premium).not.toContain("Amble Cloud:");
   // Hosted AI is gone from every plan.
   expect(copy.ai).not.toMatch(/Amble AI/);
   expect(copy.premium).not.toMatch(/Amble AI/);
-  expect(copy.ai).toContain("40 concurrent clients per host");
-  expect(copy.premium).toContain("25 concurrent clients per host");
-  expect(copy.ai).toContain("100 saved pairings per host");
-  expect(copy.premium).toContain("30 saved pairings per host");
+  expect(copy.ai).toContain("40 devices connected to each computer at once");
+  expect(copy.premium).toContain("25 devices connected to each computer at once");
+  expect(copy.ai).toContain("100 saved device pairings per computer");
+  expect(copy.premium).toContain("30 saved device pairings per computer");
   for (const plan of UPGRADE_PLANS)
-    expect(plan.features.map((f) => f.label)).toContain("Remote app previews and desktop");
-  expect(copy.premium).toContain("15 minutes of cloud transcription per day");
-  expect(copy.ai).toContain("15 minutes of cloud transcription per day");
-  expect(copy.premium).toContain("50 GB of application relay traffic per account per month");
-  expect(copy.ai).toContain("100 GB of application relay traffic per account per month");
-  expect(copy.premium).toContain("10 GB/month of hosted video fallback (estimated)");
-  expect(copy.ai).toContain("20 GB/month of hosted video fallback (estimated)");
+    expect(plan.features.map(english)).toContain("Remote app previews and desktop");
+  expect(copy.premium).toContain("Speak your messages instead of typing, 15 minutes a day");
+  expect(copy.ai).toContain("Speak your messages instead of typing, 15 minutes a day");
+  expect(copy.premium).toContain("50 GB of app relay data a month per account");
+  expect(copy.ai).toContain("100 GB of app relay data a month per account");
+  expect(copy.premium).toContain(
+    "10 GB a month of backup video, when a direct connection fails (estimated)",
+  );
+  expect(copy.ai).toContain(
+    "20 GB a month of backup video, when a direct connection fails (estimated)",
+  );
 });
 
 test("free-tier limits keep local/LAN viewing and show hosted voice as not included", () => {
@@ -97,14 +111,12 @@ test("free-tier limits keep local/LAN viewing and show hosted voice as not inclu
     teamFeatures: true,
     connections: false,
   });
-  const labels = features.map((feature) => feature.label);
-  expect(
-    features.find((feature) => feature.label === "Cloud transcription is not included")?.included,
-  ).toBe(false);
-  expect(labels).toContain("Hosted video fallback is not included");
-  expect(labels).toContain("Remote viewing off your local network is not included");
+  const labels = features.map(english);
+  expect(features.find((feature) => feature.key === "limit.voiceNone")?.included).toBe(false);
+  expect(labels).toContain("Backup video is not included");
+  expect(labels).toContain("Remote viewing outside your local network is not included");
   expect(labels).not.toContain("Remote app previews");
-  expect(labels).toContain("10 concurrent clients per host");
+  expect(labels).toContain("10 devices connected to each computer at once");
   expect(labels.join(" ")).not.toContain("Amble AI");
   expect(labels.join(" ")).not.toContain("Amble Cloud");
   expect(labels.join(" ")).not.toContain("GB");
@@ -114,11 +126,11 @@ test("free-tier limits keep local/LAN viewing and show hosted voice as not inclu
 test("every feature row marks whether the tier includes it", () => {
   const premium = UPGRADE_PLANS.find((plan) => plan.tier === "premium")!;
   const ai = UPGRADE_PLANS.find((plan) => plan.tier === "ai")!;
-  expect(ai.features.find((f) => f.label.startsWith("Amble Cloud included"))?.included).toBe(true);
-  expect(premium.features.some((f) => f.label.startsWith("Amble Cloud"))).toBe(false);
+  expect(ai.features.find((f) => f.key === "limit.cloud")?.included).toBe(true);
+  expect(premium.features.some((f) => f.key === "limit.cloud")).toBe(false);
   for (const plan of UPGRADE_PLANS) {
     for (const feature of plan.features) {
-      expect(feature.label.length).toBeGreaterThan(0);
+      expect(english(feature)).not.toMatch(/undefined|\{\{/);
       expect(typeof feature.included).toBe("boolean");
     }
   }
@@ -139,19 +151,32 @@ test("the top tier names the tier below it so upgrade copy can lead in", () => {
   expect(withLeadIn[0]!.lowerTierName).toBe("Amble Premium");
 });
 
-test("each plan carries a short headline and a one-line description", () => {
-  expect(UPGRADE_PLANS.map((plan) => plan.headline)).toEqual([
-    "Expanded access",
-    "Amble Cloud included",
+test("the cards say only what matters, and Pro does not repeat what Premium gives", () => {
+  const lines = Object.fromEntries(
+    UPGRADE_PLANS.map((plan) => [plan.tier, plan.highlights.map(english)]),
+  );
+  expect(lines.premium).toEqual([
+    "Your apps and desktop away from home, up to 20 hours a month",
+    "25 devices connected to a computer at once",
+    "Connect Google, Microsoft, Slack and more",
+    "Speak your messages instead of typing, 15 minutes a day",
   ]);
-  expect(UPGRADE_PLANS.map((plan) => plan.description)).toEqual([
-    "More capacity for everyday work across your computers and devices.",
-    "Hosted Amble Cloud computers and higher limits for demanding work.",
+  expect(lines.ai).toEqual([
+    "A cloud computer: 100 running hours and 10 GiB of storage",
+    "Your apps and desktop away from home, up to 45 hours a month",
+    "40 devices connected to a computer at once",
   ]);
-  for (const plan of UPGRADE_PLANS) {
-    expect(plan.description.length).toBeGreaterThan(0);
-    expect(plan.description.startsWith(plan.headline)).toBe(false);
-  }
+});
+
+test("a higher tier's short list follows the limits, not fixed copy", () => {
+  const [premium, pro] = PLAN_FACTS;
+  const keys = planHighlights(
+    { ...pro!.limits, voiceDailySeconds: 3_600 },
+    null,
+    premium!.limits,
+  ).map((feature) => feature.key);
+  expect(keys).toContain("short.voice");
+  expect(keys).not.toContain("short.connections");
 });
 
 test("a held business tier outranks both sold tiers for plan changes", () => {
@@ -179,14 +204,19 @@ test("a monthly price formats as dollars per month, split for display", () => {
 
 test("customer-facing plan copy never mentions hosted AI or a usage cap", () => {
   const rendered = UPGRADE_PLANS.map((plan) =>
-    [plan.name, plan.headline, plan.description, ...plan.features.map((f) => f.label)].join(" "),
+    [
+      plan.name,
+      planCardResources.en.headline[plan.tier],
+      ...plan.highlights.map(english),
+      ...plan.features.map(english),
+    ].join(" "),
   ).join(" ");
   expect(rendered).not.toMatch(/Amble AI|hosted AI|usage cap/i);
 });
 
 test("the shared capabilities both paid tiers carry are grounded in the facts", () => {
   const shared = sharedPlanFeatures();
-  expect(shared.map((feature) => feature.label)).toEqual([
+  expect(shared.map(english)).toEqual([
     "End-to-end encrypted relay messaging",
     "Team features under User access",
   ]);
@@ -206,8 +236,6 @@ test("shared capabilities are omitted when the facts do not support them", () =>
       {
         tier: "premium",
         name: "Fixture",
-        headline: "Fixture",
-        description: "Fixture",
         estimatedTurnMonthlyBytes: 0,
         limits: {
           activeClients: 3,
