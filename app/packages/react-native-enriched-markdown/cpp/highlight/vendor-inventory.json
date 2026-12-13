@@ -8,7 +8,7 @@
     {
       "path": "grammars/.stamp",
       "bytes": 65,
-      "sha256": "564e4ed6affc7ab13b41f2ad0f51b32345d8add2fb006bd8ca1c732f2c00aef6"
+      "sha256": "fc91abfa551902980c6754d047df8d58c2dc91883c7d2e9d91878a12d5818416"
     },
     {
       "path": "grammars/bash/LICENSE",
