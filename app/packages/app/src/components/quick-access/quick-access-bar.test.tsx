@@ -30,7 +30,10 @@ vi.mock("@/components/sidebar/sidebar-header-row", async () => {
   };
 });
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
-  useSidebarNavActions: () => ({}),
+  useSidebarNavActions: () => ({
+    "new-workspace": { id: "new-workspace", testID: "sidebar-global-new-workspace" },
+    library: { id: "library", testID: "sidebar-library" },
+  }),
 }));
 vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
   useSharedAppsNavState: () => ({ available: false, count: 0 }),
@@ -103,4 +106,16 @@ test("Design stays an icon on the rail while the project sidebar is docked", () 
   ] satisfies unknown[] as SidebarNavItem<"header">[];
   render(<QuickAccessBar sidebarDocked />);
   expect(screen.getAllByTestId("plugin-sidebar-amble-design-design")).toHaveLength(1);
+});
+
+test("Home is the rail's only way to New Chat", () => {
+  state.items = [
+    { kind: "builtin", key: "new-workspace", id: "new-workspace", visible: true },
+    { kind: "builtin", key: "library", id: "library", visible: true },
+  ] satisfies unknown[] as SidebarNavItem<"header">[];
+  render(<QuickAccessBar sidebarDocked />);
+  expect(screen.getByTestId("quick-access-home")).toBeTruthy();
+  expect(screen.getByTestId("quick-access-library")).toBeTruthy();
+  expect(screen.queryByTestId("quick-access-new-workspace")).toBeNull();
+  expect(screen.queryByTestId("sidebar-global-new-workspace")).toBeNull();
 });
