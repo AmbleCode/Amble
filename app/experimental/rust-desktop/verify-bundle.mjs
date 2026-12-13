@@ -23,3 +23,10 @@ for (const source of sources) {
     /\/(react-native-webview|expo-secure-store|electron)\/|\/src\/app\/.*\.test\.tsx$/,
   );
 }
+
+for (const file of ["keyboard-root.gpui.tsx", "sources/hardware.gpui.ts"]) {
+  assert.ok(
+    sources.some((source) => source.endsWith("src/keyboard/internal/" + file)),
+    file,
+  );
+}

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See experimental/rust-desktop/NOTICE.md.
 import type { ClaimedShortcut, HardwareKeyboardEvent } from "./hardware";
 
 /**
@@ -12,6 +13,8 @@ export interface GpuiKeyEvent {
   ctrlKey: boolean;
   metaKey: boolean;
   shiftKey: boolean;
+  isComposing?: boolean;
+  keyCode?: number;
 }
 
 // GPUI sends a key to the focused view and it bubbles through React to the
@@ -28,7 +31,7 @@ export function forwardGpuiKeyEvent(event: GpuiKeyEvent, phase: "down" | "up"): 
     ctrlKey: event.ctrlKey,
     metaKey: event.metaKey,
     shiftKey: event.shiftKey,
-    isComposing: false,
+    isComposing: event.isComposing === true || event.keyCode === 229 || event.key === "Process",
     phase,
   };
   for (const handler of handlers) handler(input);

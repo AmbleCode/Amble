@@ -5,6 +5,7 @@ import "../src/styles/unistyles";
 import React from "react";
 import { AppRegistry } from "react-native";
 import { UnistylesProvider } from "./adapters/unistyles";
+import { KeyboardRoot } from "../src/keyboard/internal/keyboard-root";
 import { RootApp } from "../src/root-app";
 import { hydrateLastWorkspaceSelection } from "../src/stores/navigation-active-workspace-store";
 
@@ -12,7 +13,11 @@ import { hydrateLastWorkspaceSelection } from "../src/stores/navigation-active-w
 void hydrateLastWorkspaceSelection();
 
 function GpuiRoot() {
-  return React.createElement(UnistylesProvider, null, React.createElement(RootApp));
+  return React.createElement(
+    UnistylesProvider,
+    null,
+    React.createElement(KeyboardRoot, null, React.createElement(RootApp)),
+  );
 }
 
 // GPUI owns the native surface. Keep Amble's full router and providers, while

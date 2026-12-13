@@ -79,3 +79,32 @@ test("remote desktop and app auto-open cannot mount native capture clients", () 
     /useEffect|useHost|WebView|requestStream/,
   );
 });
+
+test("desktop shortcuts retain modifiers, IME state and listener lifetime", async () => {
+  const { forwardGpuiKeyEvent, subscribeHardwareKeyboard } =
+    await import("./packages/app/src/keyboard/internal/sources/hardware.gpui.ts");
+  const seen = [];
+  const detach = subscribeHardwareKeyboard((input) => seen.push(input));
+  const key = {
+    key: "k",
+    code: "KeyK",
+    repeat: false,
+    altKey: false,
+    ctrlKey: true,
+    metaKey: false,
+    shiftKey: true,
+  };
+  forwardGpuiKeyEvent(key, "down");
+  forwardGpuiKeyEvent(key, "up");
+  forwardGpuiKeyEvent({ ...key, isComposing: true }, "down");
+  forwardGpuiKeyEvent({ ...key, keyCode: 229 }, "down");
+  forwardGpuiKeyEvent({ ...key, key: "Process" }, "down");
+  detach();
+  forwardGpuiKeyEvent(key, "down");
+  assert.deepEqual(seen[0], { ...key, phase: "down", isComposing: false });
+  assert.deepEqual(seen[1], { ...key, phase: "up", isComposing: false });
+  assert.deepEqual(
+    seen.slice(2).map((input) => input.isComposing),
+    [true, true, true],
+  );
+});
