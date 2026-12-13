@@ -21,6 +21,8 @@ import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+import { useProviderInstallation } from "@/components/provider-installation";
+import { readRowSummary } from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -311,6 +313,15 @@ function ProviderRow({
     entry.notInstalled,
   );
 
+  // A failed update leaves the provider's snapshot healthy, so the row reads it from the install.
+  const installation = useProviderInstallation({ serverId, provider: def.id, visible: true });
+  const summary = readRowSummary(entry, installation);
+  const updateError =
+    providerError === null && summary.kind === "failing"
+      ? (summary.message ?? t("settings.providers.diagnostic.unknownError"))
+      : null;
+  const rowError = providerError ?? updateError;
+
   const handlePress = useCallback(() => {
     onPress(def.id);
   }, [def.id, onPress]);
@@ -373,10 +384,13 @@ function ProviderRow({
               ) : null}
               {!isCompact ? <Text style={styles.separator}>·</Text> : null}
               <StatusIndicator status={providerStatus} />
+              {updateError ? (
+                <View style={styles.errorDot} testID="settings-row-error-dot" />
+              ) : null}
             </View>
-            {providerError && !isCompact ? (
+            {rowError && !isCompact ? (
               <Text style={styles.errorText} numberOfLines={3}>
-                {providerError}
+                {rowError}
               </Text>
             ) : null}
           </View>
@@ -1153,6 +1167,12 @@ const styles = StyleSheet.create((theme) => ({
     width: 8,
     height: 8,
     borderRadius: 4,
+  },
+  errorDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.colors.statusDanger,
   },
   statusLabel: {
     color: theme.colors.foregroundMuted,

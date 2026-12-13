@@ -415,6 +415,14 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
     ),
 }));
 
+vi.mock("@/components/provider-installation", () => ({
+  useProviderInstallation: () => ({
+    state: { status: "loading" },
+    updates: { status: "loading" },
+    action: null,
+  }),
+}));
+
 vi.mock("@/components/provider-icons", () => ({
   getProviderIcon: (provider: string, _serverId?: string | null) => () =>
     React.createElement("span", { "data-icon": `provider-${provider}` }),
