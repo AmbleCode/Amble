@@ -7,7 +7,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePaseo, useRpc } from "@amble/plugin/client";
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import {
   decideDesignReview,
   getDesignReview,
@@ -82,7 +82,7 @@ function Reason({
           <Button label={t("comments.cancel")} variant="ghost" onPress={onCancel} />
           <Button
             label={t(asking === "changes" ? "review.confirmChanges" : "review.confirmReject")}
-            variant="primary"
+            variant={asking === "changes" ? "primary" : "default"}
             disabled={disabled || (asking === "changes" && !text.trim())}
             onPress={() => onSubmit(text.trim())}
           />
@@ -115,30 +115,35 @@ function NoteRow({
   return <ListRow title={note.text} meta={`#${note.number}`} trailing={remove} />;
 }
 
-/** The notes waiting to be sent, who to send them to, and one button for the lot. */
-function Notes({
+/** Choose a recipient and send the queue without scrolling past the review. */
+function SendNotes({
   notes,
   busy,
-  onRemove,
   onSend,
+  status,
 }: {
   notes: readonly DesignComment[];
   busy: boolean;
-  onRemove(id: string): void;
   onSend(agent: { id: string; title: string }): void;
+  status: string | null;
 }) {
-  const { styles, data } = useStudio();
+  const { styles, theme, data } = useStudio();
   const agents = useWorkspaceAgents();
   const [agentId, setAgentId] = useState<string | null>(null);
   const list = agents.data ?? [];
   const agent = list.find((candidate) => candidate.id === agentId) ?? list[0] ?? null;
+  if (!notes.length && !status) return null;
   return (
-    <PanelSection title={t("review.notes")}>
-      {notes.length === 0 ? <Text style={styles.notice}>{t("review.noNotes")}</Text> : null}
-      {notes.map((note) => (
-        <NoteRow key={note.id} note={note} disabled={busy} onRemove={onRemove} />
-      ))}
-      {list.length > 1 ? (
+    <View
+      style={{
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border,
+        backgroundColor: theme.colors.surface1,
+        padding: SPACE.lg,
+        gap: SPACE.sm,
+      }}
+    >
+      {notes.length > 0 && list.length > 1 ? (
         <View style={styles.wrap}>
           <Text style={styles.caption}>{t("review.agent")}</Text>
           {list.map((candidate) => (
@@ -151,19 +156,30 @@ function Notes({
           ))}
         </View>
       ) : null}
-      {agents.isSuccess && !agent ? (
+      {notes.length > 0 && agents.isSuccess && !agent ? (
         <Text style={styles.notice}>{t("review.noAgents")}</Text>
       ) : null}
-      {agents.isError ? <Text style={styles.danger}>{errorText(agents.error)}</Text> : null}
-      <View style={styles.wrap}>
-        <Button
-          label={t("review.send", { count: notes.length })}
-          variant="primary"
-          disabled={busy || !agent || notes.length === 0 || !data.document}
-          onPress={() => onSend(agent!)}
-        />
-      </View>
-    </PanelSection>
+      {notes.length > 0 && agents.isError ? (
+        <Text accessibilityRole="alert" style={styles.danger}>
+          {errorText(agents.error)}
+        </Text>
+      ) : null}
+      {notes.length > 0 ? (
+        <View style={styles.wrap}>
+          <Button
+            label={t("review.send", { count: notes.length })}
+            variant="primary"
+            disabled={busy || !agent || !data.document}
+            onPress={() => onSend(agent!)}
+          />
+        </View>
+      ) : null}
+      {status ? (
+        <Text accessibilityLiveRegion="polite" style={styles.notice}>
+          {status}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -176,15 +192,39 @@ function Verdict({
 }: {
   review: DesignReview;
   locked: boolean;
-  onDecide(decision: ReviewDecision, reason: string): void;
+  onDecide(decision: ReviewDecision, reason: string): Promise<boolean>;
   onRestore(): void;
 }) {
-  const { styles, data, draft } = useStudio();
+  const { styles, theme, data, draft } = useStudio();
   const [asking, setAsking] = useState<"changes" | "rejected" | null>(null);
   const approved = review.approved;
+  const stateColor = {
+    waiting: theme.colors.foregroundMuted,
+    approved: theme.colors.statusSuccess,
+    changes: theme.colors.statusWarning,
+    rejected: theme.colors.statusDanger,
+  }[review.state];
   return (
-    <PanelSection title={t("review.version", { revision: review.revision })}>
-      <Text style={styles.body}>{t(`review.state.${review.state}`)}</Text>
+    <PanelSection
+      title={t("review.version", { revision: review.revision })}
+      actions={
+        <Text
+          style={[
+            styles.caption,
+            {
+              color: stateColor,
+              backgroundColor: theme.colors.surface2,
+              borderRadius: SPACE.sm,
+              paddingHorizontal: SPACE.sm,
+              paddingVertical: SPACE.xs,
+              fontWeight: "600",
+            },
+          ]}
+        >
+          {t(`review.state.${review.state}`)}
+        </Text>
+      }
+    >
       <Text style={styles.caption}>
         {approved
           ? t("review.approvedKept", { revision: approved.revision })
@@ -196,7 +236,7 @@ function Verdict({
           label={t("review.approve")}
           variant="primary"
           disabled={locked || review.state === "approved"}
-          onPress={() => onDecide("approved", "")}
+          onPress={() => void onDecide("approved", "")}
         />
         <Button
           label={t("review.requestChanges")}
@@ -205,6 +245,7 @@ function Verdict({
         />
         <Button
           label={t("review.reject")}
+          variant="ghost"
           disabled={locked}
           onPress={() => setAsking("rejected")}
         />
@@ -224,8 +265,9 @@ function Verdict({
           disabled={locked}
           onCancel={() => setAsking(null)}
           onSubmit={(reason) => {
-            setAsking(null);
-            onDecide(asking, reason);
+            void onDecide(asking, reason).then((saved) => {
+              if (saved) setAsking(null);
+            });
           }}
         />
       ) : null}
@@ -235,7 +277,7 @@ function Verdict({
 
 function ReviewBody() {
   const studio = useStudio();
-  const { styles, data, draft, session } = studio;
+  const { styles, theme, data, draft, session } = studio;
   const artifactId = session.activeDesignId!;
   const { scope } = data;
   const paseo = usePaseo();
@@ -273,11 +315,18 @@ function ReviewBody() {
       <View style={{ padding: SPACE.md, gap: SPACE.sm }}>
         {query.isError ? (
           <>
-            <Text style={styles.danger}>{errorText(query.error)}</Text>
+            <Text style={styles.danger} accessibilityRole="alert">
+              {errorText(query.error)}
+            </Text>
             <Button label={t("common.retry")} onPress={() => void query.refetch()} />
           </>
         ) : (
-          <Text style={styles.notice}>{t("stage.loading")}</Text>
+          <View style={styles.wrap}>
+            <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
+            <Text style={styles.notice} accessibilityLiveRegion="polite">
+              {t("stage.loading")}
+            </Text>
+          </View>
         )}
       </View>
     );
@@ -293,9 +342,11 @@ function ReviewBody() {
     setStatus(null);
     try {
       await action();
+      return true;
     } catch (cause) {
       setError(errorText(cause));
       void query.refetch();
+      return false;
     } finally {
       setBusy(false);
     }
@@ -349,27 +400,41 @@ function ReviewBody() {
     });
 
   return (
-    <ScrollView contentContainerStyle={{ paddingVertical: SPACE.sm, gap: SPACE.sm }}>
-      <Verdict
-        key={artifactId}
-        review={review}
-        locked={busy || draft.dirty}
-        onDecide={(decision, reason) => void choose(decision, reason)}
-        onRestore={() => void bringBack()}
-      />
+    <View style={{ flex: 1, minHeight: 0 }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: SPACE.sm }}>
+        <Verdict
+          key={artifactId}
+          review={review}
+          locked={busy || draft.dirty}
+          onDecide={choose}
+          onRestore={() => void bringBack()}
+        />
+        <View style={{ borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+          <PanelSection title={t("review.notes")}>
+            {notes.length === 0 ? <Text style={styles.notice}>{t("review.noNotes")}</Text> : null}
+            {notes.map((note) => (
+              <NoteRow
+                key={note.id}
+                note={note}
+                disabled={busy || comments.busy}
+                onRemove={(id) => void comments.remove(id)}
+              />
+            ))}
+          </PanelSection>
+        </View>
+      </ScrollView>
       {failure ? (
-        <Text style={[styles.danger, { paddingHorizontal: SPACE.lg }]}>{failure}</Text>
+        <Text accessibilityRole="alert" style={[styles.danger, { padding: SPACE.md }]}>
+          {failure}
+        </Text>
       ) : null}
-      <Notes
+      <SendNotes
         notes={notes}
         busy={busy || comments.busy}
-        onRemove={(id) => void comments.remove(id)}
         onSend={(agent) => void send(agent)}
+        status={status}
       />
-      {status ? (
-        <Text style={[styles.notice, { paddingHorizontal: SPACE.lg }]}>{status}</Text>
-      ) : null}
-    </ScrollView>
+    </View>
   );
 }
 

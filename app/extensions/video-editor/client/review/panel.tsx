@@ -8,7 +8,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePaseo } from "@amble/plugin/client";
 import { useRef, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import type { ExportJobView, ExportOutput } from "../../shared/editor";
 import {
   REVIEW_MAX_TEXT,
@@ -37,6 +37,32 @@ export const REVIEW_STATE_LABELS: Record<ReviewState, string> = {
   changes: "Changes requested",
   rejected: "Rejected",
 };
+
+function StateBadge({ state }: { state: ReviewState }) {
+  const theme = useEditorTheme();
+  const color = {
+    waiting: theme.colors.foregroundMuted,
+    approved: theme.colors.statusSuccess,
+    changes: theme.colors.statusWarning,
+    rejected: theme.colors.statusDanger,
+  }[state];
+  return (
+    <Text
+      style={{
+        alignSelf: "flex-start",
+        backgroundColor: theme.colors.surface2,
+        borderRadius: 6,
+        paddingHorizontal: 7,
+        paddingVertical: 4,
+        color,
+        fontSize: 11,
+        fontWeight: "600",
+      }}
+    >
+      {REVIEW_STATE_LABELS[state]}
+    </Text>
+  );
+}
 
 type Version = ExportJobView & { output: ExportOutput };
 
@@ -146,7 +172,7 @@ function NoteRow({
     note.status === "sent" ? "Sent" : note.status === "resolved" ? "Done" : "Not sent",
   ].join(" · ");
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
       <Pressable accessibilityRole="button" accessibilityLabel={meta} onPress={onShow}>
         <Text style={styles.muted}>{meta}</Text>
         <Text style={styles.text}>{note.text}</Text>
@@ -250,12 +276,14 @@ function VersionList({
   versions,
   review,
   approved,
+  compact,
   selected,
   onSelect,
 }: {
   versions: readonly Version[];
   review: VideoReview;
   approved: boolean;
+  compact: boolean;
   selected: string;
   onSelect(id: string): void;
 }) {
@@ -268,29 +296,37 @@ function VersionList({
           ? "Newer versions do not replace the approved one."
           : "No version is approved yet."}
       </Text>
-      {versions.map((job) => {
-        const active = job.id === selected;
-        const state = REVIEW_STATE_LABELS[reviewStateOf(review, job.id)];
-        return (
-          <Pressable
-            key={job.id}
-            accessibilityRole="button"
-            accessibilityLabel={`Revision ${job.revision}, ${state}`}
-            accessibilityState={{ selected: active }}
-            onPress={() => onSelect(job.id)}
-            style={{
-              padding: 8,
-              borderRadius: 8,
-              borderLeftWidth: 3,
-              borderLeftColor: active ? theme.colors.accent : "transparent",
-              backgroundColor: active ? theme.colors.surface2 : "transparent",
-            }}
-          >
-            <Text style={styles.text}>Revision {job.revision}</Text>
-            <Text style={styles.muted}>{state}</Text>
-          </Pressable>
-        );
-      })}
+      <ScrollView
+        horizontal={compact}
+        contentContainerStyle={{ gap: 6 }}
+        style={compact ? { flexGrow: 0 } : undefined}
+      >
+        {versions.map((job) => {
+          const active = job.id === selected;
+          const state = reviewStateOf(review, job.id);
+          return (
+            <Pressable
+              key={job.id}
+              accessibilityRole="button"
+              accessibilityLabel={`Revision ${job.revision}, ${REVIEW_STATE_LABELS[state]}`}
+              accessibilityState={{ selected: active }}
+              onPress={() => onSelect(job.id)}
+              style={{
+                minWidth: compact ? 122 : undefined,
+                gap: 4,
+                padding: 8,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: active ? theme.colors.accent : theme.colors.border,
+                backgroundColor: active ? theme.colors.surface0 : "transparent",
+              }}
+            >
+              <Text style={styles.cardTitle}>Revision {job.revision}</Text>
+              <StateBadge state={state} />
+            </Pressable>
+          );
+        })}
+      </ScrollView>
     </>
   );
 }
@@ -373,7 +409,7 @@ function Composer({
           disabled={busy || !text.trim()}
           onPress={() => void choose("changes")}
         />
-        <Action label="Reject" disabled={busy} onPress={() => void choose("rejected")} />
+        <Action label="Reject" ghost disabled={busy} onPress={() => void choose("rejected")} />
       </View>
     </>
   );
@@ -389,7 +425,8 @@ function SendBar({
   data: ReviewData;
   drafts: readonly ReviewNote[];
 }) {
-  const styles = useStyles(useEditorTheme());
+  const theme = useEditorTheme();
+  const styles = useStyles(theme);
   const paseo = usePaseo();
   const agents = useWorkspaceAgents(api.scope.workspaceId);
   const [agentId, setAgentId] = useState<string | null>(null);
@@ -430,9 +467,18 @@ function SendBar({
       setStatus(`Sent ${drafts.length} note${drafts.length === 1 ? "" : "s"} to ${to.title}.`);
   };
 
+  if (!drafts.length && !status) return null;
   return (
-    <>
-      {list.length > 1 ? (
+    <View
+      style={{
+        borderTopWidth: 1,
+        borderTopColor: theme.colors.border,
+        backgroundColor: theme.colors.surface1,
+        padding: 12,
+        gap: 6,
+      }}
+    >
+      {drafts.length > 0 && list.length > 1 ? (
         <View style={styles.wrap}>
           <Text style={styles.muted}>Send to</Text>
           {list.map((candidate) => (
@@ -445,19 +491,25 @@ function SendBar({
           ))}
         </View>
       ) : null}
-      {agents.isSuccess && !agent ? (
+      {drafts.length > 0 && agents.isSuccess && !agent ? (
         <Text style={styles.muted}>Start an agent in this workspace to send notes.</Text>
       ) : null}
-      <View style={styles.wrap}>
-        <Action
-          label={`Send notes (${drafts.length})`}
-          primary
-          disabled={data.busy || !agent || drafts.length === 0}
-          onPress={() => void send(agent!)}
-        />
-      </View>
-      {status ? <Text style={styles.muted}>{status}</Text> : null}
-    </>
+      {drafts.length > 0 ? (
+        <View style={styles.wrap}>
+          <Action
+            label={`Send notes (${drafts.length})`}
+            primary
+            disabled={data.busy || !agent}
+            onPress={() => void send(agent!)}
+          />
+        </View>
+      ) : null}
+      {status ? (
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>
+          {status}
+        </Text>
+      ) : null}
+    </View>
   );
 }
 
@@ -497,14 +549,18 @@ function VersionReview({
           versions={data.versions}
           review={review}
           approved={data.approved !== null}
+          compact={api.compact}
           selected={version.id}
           onSelect={onSelect}
         />
       </View>
-      <View style={{ flex: api.compact ? undefined : 1, gap: 8 }}>
-        <Text style={styles.text}>
-          Revision {version.revision} · {REVIEW_STATE_LABELS[reviewStateOf(review, version.id)]}
-        </Text>
+      <View style={{ flex: api.compact ? undefined : 1, minWidth: 0, gap: 8 }}>
+        <View style={styles.wrap}>
+          <Text accessibilityRole="header" style={styles.title}>
+            Revision {version.revision}
+          </Text>
+          <StateBadge state={reviewStateOf(review, version.id)} />
+        </View>
         <View style={styles.wrap}>
           <Text style={styles.muted}>{describeJob(version)}</Text>
           <Action label="Save file" ghost onPress={() => void api.exports.save(version)} />
@@ -522,7 +578,16 @@ function VersionReview({
           version={version}
           player={player}
         />
-        {notes.map((note) => noteRow(note, player.current))}
+        {notes.length ? (
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole="header" style={styles.cardTitle}>
+              Notes
+            </Text>
+            {notes.map((note) => noteRow(note, player.current))}
+          </View>
+        ) : (
+          <Text style={styles.muted}>No notes on this version yet.</Text>
+        )}
       </View>
     </View>
   );
@@ -573,9 +638,17 @@ export function ReviewPanel({ api, onClose }: { api: EditorApi; onClose(): void 
         <Text style={styles.cardTitle}>Review</Text>
         <Action label="Close review" onPress={onClose} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: 12, gap: 10 }}>
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ padding: 12, gap: 12 }}>
         <RenderingLine api={api} />
-        {!current ? (
+        {data.query.isPending ? (
+          <View style={styles.wrap}>
+            <ActivityIndicator size="small" color={theme.colors.foregroundMuted} />
+            <Text accessibilityLiveRegion="polite" style={styles.muted}>
+              Loading review…
+            </Text>
+          </View>
+        ) : null}
+        {!current && review ? (
           <Text style={styles.muted}>
             No versions yet. Export the video, or ask an agent to, and review it here.
           </Text>
@@ -596,13 +669,16 @@ export function ReviewPanel({ api, onClose }: { api: EditorApi; onClose(): void 
             {elsewhere.map((note) => noteRow(note))}
           </View>
         ) : null}
-        {data.error ? (
+      </ScrollView>
+      {data.error ? (
+        <View style={[styles.wrap, { padding: 12 }]}>
           <Text accessibilityRole="alert" style={styles.danger}>
             {data.error}
           </Text>
-        ) : null}
-        {review ? <SendBar api={api} data={data} drafts={drafts} /> : null}
-      </ScrollView>
+          {!review ? <Action label="Retry" onPress={() => void data.query.refetch()} /> : null}
+        </View>
+      ) : null}
+      {review && current ? <SendBar api={api} data={data} drafts={drafts} /> : null}
     </View>
   );
 }
