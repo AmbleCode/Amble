@@ -183,6 +183,14 @@ waiting on you outranks working, which outranks paused, which outranks idle.
 - Reading older messages never jumps to the newest; a "latest" control returns.
 - Tool results that are content (a page, an email, a file, a table) draw as result cards in the
   transcript. A Bot's computer use is a card that opens the computer.
+- **Delegate to…** sits in a Bot's message box: it lists the other Bots with their one-line
+  hand-off note, and sends what the person types to that Bot's own chat as their own message. It is
+  the same delivery as `@Name`, and the card under it says the hand-off started with a way to follow
+  it. A hand-off is text only and grants nothing.
+- **A proposal card** draws under the Bot's `propose_bot_learning` call: the proposed title, whether
+  it is waiting, approved or declined, **View changes** (a line diff of what would be added or
+  replaced) and **Review**, which opens the Bot's Memory and skills place. The card never approves,
+  applies or publishes; that answer stays where it already lives.
 - A new Bot's empty chat shows its identity and starter requests that fill the unsent draft.
 
 ### Approvals

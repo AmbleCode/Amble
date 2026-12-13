@@ -1,4 +1,5 @@
 import type { TeamMemberAccessCommand } from "@getpaseo/protocol/team-member";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { assertHostAnswered } from "./host-answered.js";
 import type { AgentProtections } from "@getpaseo/protocol/agent-protections";
 import type {
@@ -1008,18 +1009,30 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // COMPAT(botSync): absent/false hosts keep device-local Bot through 2027-10-31.
     if (this.getLastServerInfoMessage()?.features?.botSync !== true)
       throw new Error("BOTS_UNAVAILABLE");
-    const { BotsRequestSchema, BotsResultSchema, downgradeHostBrowserSources, downgradeMascots } =
-      await import("@getpaseo/protocol/bots");
+    const {
+      BotsRequestSchema,
+      BotsResultSchema,
+      downgradeHostBrowserSources,
+      downgradeMascots,
+      downgradeHandoffNotes,
+    } = await import("@getpaseo/protocol/bots");
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
     const needed = botsActionFeature(request.action);
     if (needed && features?.[needed] !== true) throw new Error("BOTS_UNAVAILABLE");
     // COMPAT(botHostBrowser): a host without the flag would reject the whole document.
     // COMPAT(botPetLibrary): likewise for a bot carrying `mascot`.
+    // COMPAT(botHandoffNote): likewise for a bot carrying the note; it stays on this device.
     let document = request.action === "save" ? request.document : null;
-    if (document && features?.botHostBrowser !== true)
-      document = downgradeHostBrowserSources(document);
-    if (document && features?.botPetLibrary !== true) document = downgradeMascots(document);
+    if (document) {
+      const downgrades: Array<[boolean | undefined, (value: BotDocument) => BotDocument]> = [
+        [features?.botHostBrowser, downgradeHostBrowserSources],
+        [features?.botPetLibrary, downgradeMascots],
+        [features?.botHandoffNote, downgradeHandoffNotes],
+      ];
+      for (const [supported, downgrade] of downgrades)
+        if (supported !== true) document = downgrade(document);
+    }
     const outbound = request.action === "save" && document ? { ...request, document } : request;
     const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bots.response">({
       message: { type: "bot.bots.request", request: BotsRequestSchema.parse(outbound) },

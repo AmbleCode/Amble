@@ -6336,6 +6336,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
         // Bot `mascot` choice. Absent hosts keep imported pets on the importing device.
         botPetLibrary: z.boolean().optional(),
+        // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
+        // reject a bot carrying it, so the note stays on the device that wrote it.
+        botHandoffNote: z.boolean().optional(),
         // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.

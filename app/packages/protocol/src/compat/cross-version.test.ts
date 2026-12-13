@@ -121,6 +121,10 @@ describe("current -> previous release", () => {
       "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refused list_skill_grants as no switched-on skills",
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
+    // COMPAT(botHandoffNote): the app sends a bot's hand-off note only to a host that advertises
+    // features.botHandoffNote (client rpc-settings-bot-tools.ts downgrades the document otherwise).
+    "bot.bots.request":
+      "COMPAT(botHandoffNote): client rpc-settings-bot-tools.ts downgradeHandoffNotes unless features.botHandoffNote",
     // COMPAT(browserDeviceEmulation): the app registers `emulate_device` only on a host that
     // advertises features.browserDeviceEmulation, and answers it only when that host asks.
     "browser.host.register.request":
@@ -129,6 +133,10 @@ describe("current -> previous release", () => {
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(botHandoffNote): the host projects a bot's hand-off note away for a client that does
+    // not advertise the capability (server bots/session/index.ts projectBotsResult).
+    "bot.bots.response":
+      "COMPAT(botHandoffNote): server bots/session/index.ts projectBotsResult without the capability",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
