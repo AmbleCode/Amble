@@ -36,6 +36,8 @@ jobs:
         run: node scripts/check-change-notices.mjs
       - name: Check licences
         run: node scripts/check-licences.mjs
+      - name: Check the notices the apps ship
+        run: node app/scripts/sync-legal-notices.mjs --check
 
   verify:
     name: Build, typecheck, lint, format and focused tests
