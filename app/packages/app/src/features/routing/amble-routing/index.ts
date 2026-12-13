@@ -7,7 +7,13 @@ export {
 } from "./routing-section";
 export { AmbleRoutingSettingsAction } from "./settings-action";
 export { routingTabsFromPlugins, usePluginRoutingTabs } from "./plugin-routing-tabs";
-export { RoutingHealthBadge, useRoutingSelectorState } from "./routing-health-badge";
+export {
+  RoutedChatServingContext,
+  RoutingHealthBadge,
+  useRoutingSelectorState,
+  type RoutedChatServing,
+} from "./routing-health-badge";
+export { useRoutingHealth } from "./use-routing-health";
 export { RoutingHealthIndicator } from "./routing-health-indicator";
 export { deriveRoutingHealth, type RoutingHealthStatus } from "./routing-health";
 export { RoutingPickerView } from "./routing-picker-view";

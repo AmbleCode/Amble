@@ -35,7 +35,9 @@ export const gotoHome = async (page: Page) => {
 export const openSettings = async (page: Page) => {
   // Navigate through the real app control so route changes stay aligned with UI behavior.
   await openSidebarSettings(page);
-  await expect(page).toHaveURL(/\/settings\/general$/);
+  // A compact window opens Settings on its menu; a wide one goes on to General.
+  const compact = (page.viewportSize()?.width ?? Number.POSITIVE_INFINITY) < 600;
+  await expect(page).toHaveURL(compact ? /\/settings$/ : /\/settings\/general$/);
 };
 
 export async function openSettingsWithShortcut(page: Page): Promise<void> {

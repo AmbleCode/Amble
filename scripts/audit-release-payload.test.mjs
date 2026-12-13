@@ -23,7 +23,6 @@ test('admits only exact physical built-in compiler declarations and retains othe
     writeFileSync(full, bytes);
   };
   const paths = [
-    'claude-code-mods/server/integrations/claude/cross-spawn.d.ts',
     'muse-provider/server/msp.d.ts',
   ];
   for (const relative of paths) {

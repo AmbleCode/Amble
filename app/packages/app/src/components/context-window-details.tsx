@@ -27,7 +27,6 @@ interface ContextWindowDetailsProps {
   /** Whether the usage cards have a Refresh button; without one they show their freshness. */
   refreshable: boolean;
   tracking?: ComposerUsageTracking;
-  contextControls?: ReactNode;
 }
 
 /**
@@ -43,7 +42,6 @@ export function ContextWindowDetails({
   showTitle,
   refreshable,
   tracking,
-  contextControls,
 }: ContextWindowDetailsProps) {
   const { t } = useTranslation();
   const providerReportsCost = sessionMetrics.some(
@@ -116,7 +114,6 @@ export function ContextWindowDetails({
           )}
         </View>
       </ContextTrackingSelection>
-      {contextControls}
       {sessionMetrics.length > 0 ? <MetricsList metrics={sessionMetrics} /> : null}
       {(serverId && agentId) || (sessionCost && !providerReportsCost) ? (
         <View testID="context-window-usage" style={styles.usageSection}>

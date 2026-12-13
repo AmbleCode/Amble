@@ -652,6 +652,7 @@ export type ResolvedDaemonSettings = Pick<
   | "peerCoordination"
   | "remoteAccess"
   | "skillSelection"
+  | "orchestration"
   | "pluginsEnabled"
   | "plugins"
   | "relayEnabled"
@@ -767,6 +768,7 @@ export function resolveReloadableConfig(
     git: resolveGitProcessConfig(env, persisted),
     enableTerminalAgentHooks: persisted.daemon?.enableTerminalAgentHooks ?? false,
     skillSelection: persisted.agents?.skills?.selection,
+    orchestration: persisted.agents?.orchestration,
     pluginsEnabled: persisted.pluginsEnabled ?? false,
     plugins: persisted.plugins,
     relayEnabled: relay.enabled,

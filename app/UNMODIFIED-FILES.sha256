@@ -51,7 +51,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 8a4ae1862a48aa8ca15602c62389a1aef3dc59cfc3a608c257a29983315f5312  app/packages/app/babel.config.js
 0d0a8f3bd7a265d0209763c6c1168e92ce89c54186e0874230be337ce1c01158  app/packages/app/e2e/browser/acp-permission-choices.real.spec.ts
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
-6525d19f4cbb76957adc4c225bb107fa5023114ca73a57695fe4674d28413593  app/packages/app/e2e/browser/agent-message-rewind.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
@@ -68,7 +67,6 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
-1e2a22389d23ad6f00cb51ce20c08f26f99796746994249e18fe2082d0106038  app/packages/app/e2e/browser/assistant-selection-copy.spec.ts
 34056283b05603a5c1c8c6ea7603240fe9e8c22960b5f1be030cd68ebf71dc8f  app/packages/app/e2e/browser/background-agents.spec.ts
 3e2c812f6570d3b12c9c9dd3b7c109dd159334682f685c3083df7e7b0f6dadb1  app/packages/app/e2e/browser/bottom-sheet-reopen.spec.ts
 07ad1361d6aba8b4d8ce3e9baea2f9ddfb78be936049ca9f4f5c37ba0b119c55  app/packages/app/e2e/browser/branch-switcher.spec.ts
@@ -161,7 +159,6 @@ e6cda7bb1a85b123a14e0fbc09cadcb6c31618a79f9b2fb5fadb969e39d151bc  app/packages/a
 a2bb084f3e315e5a073c57f87c4ec82415b0cc3b13bb8d2b03f402aeafb618a7  app/packages/app/e2e/browser/rewind-flow.opencode.real.spec.ts
 d40681f80a0b15c56a1e852c50cc0ca2c30e675607fa116f2a4ede4642b5798b  app/packages/app/e2e/browser/rewind-flow.pi.real.spec.ts
 1a44896f9cbfcd736a40affa9ac5e633683b525895e646c701d4ff55296030a3  app/packages/app/e2e/browser/rewind-flow.shared.ts
-fa3314b18c97eb4c14dd2933e615896b5cabeb8dccb104d15b09f562d383ea59  app/packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts
 af779f753b949fdaf320392980ba53915b30e80d458f493cdfb79d1001a5cd00  app/packages/app/e2e/browser/running-indicators.spec.ts
 5f6ac4270ce8a803f106072e614d56b3016617eaf27c643583495a2be3bda186  app/packages/app/e2e/browser/same-directory-workspaces.spec.ts
 b2619862ad1b45fcc92b4451a716df2c1288194115215042ad1319884139535a  app/packages/app/e2e/browser/saved-host-registry.spec.ts
@@ -378,7 +375,6 @@ d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/a
 ca374976b90c6c25036fc196e9b53d2757f10019c49fe2a33d038b6f45b4bc34  app/packages/app/e2e/support/helpers/paseo-home-fork.ts
 9777cb5e9f25d63bf89939f34ef8b2bd11eb44bc5a792dd0cd6e1d5fb4a78b84  app/packages/app/e2e/support/helpers/permissions.ts
 047319ea7aad631064945556cafd2f9be042f2eed656c0efded89fe8895f4c1e  app/packages/app/e2e/support/helpers/plugin-fixture.ts
-fc7d8509aac7fd757f8bf83c78be4456e5202ae4022251299c08217faac7a17c  app/packages/app/e2e/support/helpers/plugin-gallery.ts
 0c03f00eb8f4f0823abfee99ad332ec6b42c72e10ed5c57ecd77a03438dab767  app/packages/app/e2e/support/helpers/pr-pane.ts
 539d27ad1d59a3d886376137894f67184d8de82453ec3f6c434610cf9766261b  app/packages/app/e2e/support/helpers/project-picker-fixture.ts
 55ebcb9895843b59b175c0bef750c0611302c8a8c10ece068916c94484f70dbc  app/packages/app/e2e/support/helpers/project-picker-ui.ts
@@ -1545,7 +1541,6 @@ dedebc738842d92f77216e5a53366dbf327f8e3bbac67c55a69d1f62d5e18588  app/packages/a
 dfa305cb263920545766a616029d8cba5e26c1844597c506f9cf49135080e76c  app/packages/app/src/file-panels/source/readonly/view.native.tsx
 2a1244ca07fe9b3cbaded43fd2fd0f0a9a72ae33f8a4ce21214bac070b260dc6  app/packages/app/src/file-panels/source/readonly/view.tsx
 3f4145584d7e7f8fb33e7b388c3e703fae6fd5c51773f7693ddeed5de85f2c3a  app/packages/app/src/file-panels/source/readonly/view.web.tsx
-39dcda7ef600459f2f7553bee0b72fa7759f30a9a2e50350ad0585456f942b0a  app/packages/app/src/file-panels/source/toolbar.tsx
 32903070c0c204c13c2e2c5b30bcff7ffe80ebc6ca8485d30a40c9dbb75b468e  app/packages/app/src/file-panels/view.tsx
 ab4391a22a2b263a4c1358bf17e05e3549b78f077da80bdaee93d6aac43899a8  app/packages/app/src/git/action-icons.tsx
 4c9f6bc04cef349e7ca5253824aeee71509dc7d2770e91832e81342977b93605  app/packages/app/src/git/actions-store.test.ts
@@ -4882,7 +4877,6 @@ c165dc251d5d320227f49e1f1cab6b53886c1c19b0a5a24f35a00037b82dee3e  app/packages/s
 be44970c4167108d13e847ac499611505d1c7abae323ad9465fd283ae0e234c8  app/packages/server/src/server/orchestration-skills/internal/sync.ts
 d73b3bcf165d41d567620c15c74fa65fb34f850ab6a4233746a7abe7a5ae7d70  app/packages/server/src/server/owned-subscriptions-client.e2e.test.ts
 8d23126196c295cf7cb7d8c08762b319064e1e063e3c2396714e311b43e82a10  app/packages/server/src/server/owned-subscriptions.e2e.test.ts
-8c5c24d01eb9c749dc2cfabcb61a29320334a96d44551a94506dc99b7e3efc5a  app/packages/server/src/server/package-version.ts
 ddd676463400e81c0f6e200cab4da020eb108e7a9a389b1add9db94a894cec30  app/packages/server/src/server/pagination/cursor.test.ts
 b3af4d05d1d811424ba6ca48cbba80a8afaed0e3ceac8166708476a9502ba2a9  app/packages/server/src/server/pagination/cursor.ts
 d035f0d6727884bc20b8ec3b77fea5091e35eca2000e89fc969a2f698a090d47  app/packages/server/src/server/pagination/sortable-pager.test.ts

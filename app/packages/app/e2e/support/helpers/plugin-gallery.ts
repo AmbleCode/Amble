@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { expect, type Page } from "../fixtures";
 import { getServerId } from "./server-id";
@@ -106,17 +107,8 @@ function pluginsOffAlert(page: Page) {
   return page.getByRole("alert").filter({ hasText: "Plugins are off on" });
 }
 
-export async function expectPluginsOff(page: Page): Promise<void> {
-  await expect(pluginsOffAlert(page)).toBeVisible();
-}
-
 export async function expectPluginsOn(page: Page): Promise<void> {
   await expect(pluginsOffAlert(page)).toHaveCount(0);
-}
-
-export async function turnOnPluginsFromAlert(page: Page): Promise<void> {
-  await pluginsOffAlert(page).getByRole("button", { name: "Turn on", exact: true }).click();
-  await expectPluginsOn(page);
 }
 
 // The page menu
@@ -134,25 +126,21 @@ async function openGalleryMenu(page: Page): Promise<void> {
 
 export async function expectGalleryMenuWithoutSourceInstall(page: Page): Promise<void> {
   await openGalleryMenu(page);
-  await expect(page.getByRole("menuitem", { name: "Turn off plugins", exact: true })).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Submit a plugin", exact: true })).toBeVisible();
   await expect(
     page.getByRole("menuitem", { name: "Install from source", exact: true }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
 }
 
-export async function turnOffPluginsFromMenu(page: Page): Promise<void> {
-  await openGalleryMenu(page);
-  await page.getByRole("menuitem", { name: "Turn off plugins", exact: true }).click();
-  await expectToast(page, "Plugins disabled");
-  await expectPluginsOff(page);
-}
-
-export async function turnOnPluginsFromMenu(page: Page): Promise<void> {
-  await openGalleryMenu(page);
-  await page.getByRole("menuitem", { name: "Turn on plugins", exact: true }).click();
-  await expectToast(page, "Plugins enabled");
+/** Add-ons are always on, so neither the page nor its menu offers a host-wide switch. */
+export async function expectNoPluginsSwitch(page: Page): Promise<void> {
   await expectPluginsOn(page);
+  await openGalleryMenu(page);
+  for (const name of ["Turn off plugins", "Turn on plugins"]) {
+    await expect(page.getByRole("menuitem", { name, exact: true })).toHaveCount(0);
+  }
+  await page.keyboard.press("Escape");
 }
 
 // Install from source
@@ -167,11 +155,9 @@ export async function openSourceInstall(page: Page): Promise<void> {
   await expect(sourceField(page)).toBeVisible();
 }
 
-export async function expectSourceInstallTurnsPluginsOn(page: Page): Promise<void> {
+export async function expectSourceInstallWarnsWithoutSandbox(page: Page): Promise<void> {
   await expect(
-    page.getByText("Plugins are not sandboxed. Installing also turns plugins on.", {
-      exact: true,
-    }),
+    page.getByText("Plugins are not sandboxed. Install only code you trust.", { exact: true }),
   ).toBeVisible();
 }
 

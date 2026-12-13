@@ -498,7 +498,27 @@ test("the model picker says when a model is back and how much its connection use
     const picker = page.getByTestId("combobox-desktop-container");
     // The model the provider reported a limit for says when it is back; the others do not.
     const limited = picker.getByTestId("model-row-mock-ten-second-stream");
-    await expect(limited).toContainText(/Back at \d{1,2}[:.]\d{2}/);
+    // The app names a clock time today, and adds the weekday once the reset is after
+    // midnight. Compute the exact wording in the same browser clock and locale the app
+    // uses, so the assertion holds whatever hour of the day the suite runs.
+    const expectedBackAt = await page.evaluate((iso) => {
+      const at = new Date(iso);
+      const now = new Date();
+      const resolved = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      }).resolvedOptions();
+      const time = new Intl.DateTimeFormat(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+        hourCycle: resolved.hourCycle,
+      }).format(at);
+      const sameDay = now.toDateString() === at.toDateString();
+      // The app names the weekday in its own language, which defaults to English.
+      const weekday = at.toLocaleDateString("en", { weekday: "short" });
+      return sameDay ? `Back at ${time}` : `Back at ${weekday} ${time}`;
+    }, backAt);
+    await expect(limited).toContainText(expectedBackAt);
     await expect(
       picker.locator('[data-testid^="model-row-mock-"]').filter({ hasText: "Back at" }),
     ).toHaveCount(1);

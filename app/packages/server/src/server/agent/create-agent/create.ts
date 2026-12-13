@@ -71,7 +71,9 @@ export interface CreateAgentCommandDependencies {
   worktreesRoot?: string;
   terminalManager?: TerminalManager | null;
   providerSnapshotManager: Pick<ProviderSnapshotManager, "resolveCreateConfig"> &
-    Partial<Pick<ProviderSnapshotManager, "listModes" | "getSnapshot">>;
+    Partial<
+      Pick<ProviderSnapshotManager, "listModes" | "getSnapshot" | "validateAgentConfiguration">
+    >;
   createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
   // Mints a fresh directory workspace for a cwd and returns its id.
   ensureWorkspaceForCreate?: EnsureWorkspaceForCreate;
@@ -449,7 +451,47 @@ async function routeRoutingCreation(
     isOwnerHeld(dependencies, input.owner)
       ? routed.input
       : await keepValidRoutingDefaultMode(dependencies, routed.input);
-  return { ...routedInput, routing: routed.routing };
+  const chosen =
+    input.source?.kind !== "agent-message" && isOwnerHeld(dependencies, input.owner)
+      ? await applyRequestedRoutingSettings(dependencies, input.config, routedInput)
+      : routedInput;
+  return { ...chosen, routing: routed.routing };
+}
+
+/**
+ * A new chat's picker shows the starting connection's own thinking, permission mode and options.
+ * Each choice applies only if that connection still supports it; otherwise its default stands, so
+ * a list that moved on since the picker was drawn never fails the chat.
+ */
+async function applyRequestedRoutingSettings(
+  dependencies: CreateAgentCommandDependencies,
+  requested: CreateAgentFromSessionInput["config"],
+  routed: CreateAgentFromSessionInput,
+): Promise<CreateAgentFromSessionInput> {
+  const { modeId, thinkingOptionId, providerOptions } = requested;
+  if (!modeId && !thinkingOptionId && !providerOptions) return routed;
+  const { provider, cwd, model } = routed.config;
+  const issues = await dependencies.providerSnapshotManager
+    .validateAgentConfiguration?.({
+      provider,
+      cwd,
+      model,
+      modeId,
+      thinkingOptionId,
+      providerOptions,
+    })
+    .catch(() => undefined);
+  const rejected = new Set(issues?.map((issue) => issue.path[0]));
+  const usable = (field: string) => issues !== undefined && !rejected.has(field);
+  return {
+    ...routed,
+    config: {
+      ...routed.config,
+      ...(modeId && usable("modeId") ? { modeId } : {}),
+      ...(thinkingOptionId && usable("thinkingOptionId") ? { thinkingOptionId } : {}),
+      providerOptions: usable("providerOptions") ? providerOptions : undefined,
+    },
+  };
 }
 
 /**

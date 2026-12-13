@@ -24,7 +24,7 @@ import { useOpenSidebarUsage, useSidebarUsageOpen, UsageSidebarRoot } from "@/us
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
 import { QuickAccessAccountMenu } from "./account-menu";
 import { QuickAccessComputers } from "./computers-button";
-import { QUICK_ACCESS_BAR_WIDTH } from "./layout";
+import { QUICK_ACCESS_BAR_WIDTH, QUICK_ACCESS_PLUGIN_IDS } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
 
 // The project sidebar beside the bar has its own New chat button and Projects heading under these
@@ -78,9 +78,10 @@ function UsageButton() {
 
 /**
  * The icon-only bar on the far left of wide layouts. It stays when the project sidebar is
- * collapsed.
+ * collapsed. Design is always an icon here. Other plugin items have their own rows in the docked
+ * sidebar, so the bar carries them only while the sidebar is not docked.
  */
-export function QuickAccessBar() {
+export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
@@ -101,8 +102,13 @@ export function QuickAccessBar() {
   );
   // Plugin rows come from the same saved list, so the rail and the sidebar agree on what exists.
   const pluginItems = useMemo(
-    () => navItems.filter((item): item is PluginSidebarNavItem => item.kind === "plugin"),
-    [navItems],
+    () =>
+      navItems.filter(
+        (item): item is PluginSidebarNavItem =>
+          item.kind === "plugin" &&
+          (!sidebarDocked || QUICK_ACCESS_PLUGIN_IDS.has(item.group.pluginId)),
+      ),
+    [navItems, sidebarDocked],
   );
   const upperGroupRef = useRef<View | null>(null);
   // An overlaid project sidebar closes when the bar takes the person elsewhere.

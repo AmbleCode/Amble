@@ -48,8 +48,10 @@ const AI_TAB_DESTINATIONS: readonly { id: HostSectionSlug; labelKey: string }[] 
   { id: "amble-tools", labelKey: "settings.ambleTools.title" },
 ];
 
-function desktopBrowserKeysToExclude(isDesktopApp?: boolean): readonly string[] {
-  return isDesktopApp ? [] : DESKTOP_BROWSER_ROW_KEYS;
+/** Rows only the desktop app renders: its browser settings and the Open location choices. */
+function desktopOnlyKeysToExclude(isDesktopApp?: boolean): readonly string[] {
+  if (isDesktopApp) return [];
+  return [...DESKTOP_BROWSER_ROW_KEYS, ...(APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED.chat ?? [])];
 }
 
 function hasCopy(t: TFunction, key: string): boolean {
@@ -66,7 +68,7 @@ export function buildSettingsSearchIndex(
   input: BuildSettingsSearchIndexInput,
 ): SettingsSearchIndex {
   const { t, isNative } = input;
-  const desktopOnly = desktopBrowserKeysToExclude(input.isDesktopApp);
+  const desktopOnly = desktopOnlyKeysToExclude(input.isDesktopApp);
   const nativeExcluded = isNative ? APP_SECTION_ROW_KEYS_NATIVE_EXCLUDED : null;
   const rowTextBySection: Record<string, string[]> = {};
   const rowIconBySection: Record<string, Record<string, SettingsSearchResultIcon>> = {};

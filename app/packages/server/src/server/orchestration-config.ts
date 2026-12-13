@@ -46,14 +46,12 @@ function toValidRef(ref: OrchestrationModelRef | null | undefined): Orchestratio
 export function resolveInitialOrchestrationConfig(config: {
   orchestration?: Partial<NonNullable<MutableDaemonConfig["orchestration"]>>;
 }): MutableDaemonConfig["orchestration"] {
+  // Everything saved is kept, the worker limit included; only a cleared orchestrator is dropped.
+  const { orchestrator, ...saved } = config.orchestration ?? {};
   return {
-    enabled: config.orchestration?.enabled ?? false,
-    ...(config.orchestration?.autoSelectModels !== undefined
-      ? { autoSelectModels: config.orchestration.autoSelectModels }
-      : {}),
-    ...(config.orchestration?.orchestrator
-      ? { orchestrator: config.orchestration.orchestrator }
-      : {}),
-    subAgents: config.orchestration?.subAgents ?? [],
+    ...saved,
+    enabled: saved.enabled ?? false,
+    ...(orchestrator ? { orchestrator } : {}),
+    subAgents: saved.subAgents ?? [],
   };
 }

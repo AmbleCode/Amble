@@ -13,6 +13,12 @@ import {
 } from "@/hooks/use-agent-form-state";
 import { useDraftProviderOptions } from "@/hooks/use-draft-provider-options";
 import {
+  resolveDraftControlsTarget,
+  useRoutedDraftSettings,
+  useRoutedProviderGetter,
+  withRoutedSettings,
+} from "@/composer/draft/use-routed-draft-settings";
+import {
   buildDraftAgentControls,
   resolveDraftKey,
   type DraftKeyInput,
@@ -316,6 +322,21 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     [effectiveModelId, providerSelection],
   );
 
+  // Under Amble Routing, the controls are the ones of the connection the chat would start on.
+  const routed = useRoutedDraftSettings({
+    serverId: formState.selectedServerId,
+    selectedProvider: formState.selectedProvider,
+    cwd: workingDir,
+  });
+  const getOptionsProvider = useRoutedProviderGetter(routed, formState.getSelectedProvider);
+
+  const controlsTarget = resolveDraftControlsTarget(routed, {
+    provider: formState.selectedProvider,
+    modeId: formState.selectedMode,
+    modelId: effectiveModelId,
+    thinkingOptionId: effectiveThinkingOptionId,
+  });
+
   const {
     optionControls: draftOptionControls,
     options: draftOptions,
@@ -325,12 +346,12 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     applyProfile: applyProfileOptions,
   } = useDraftProviderOptions({
     serverId: formState.selectedServerId,
-    provider: formState.selectedProvider,
-    getProvider: formState.getSelectedProvider,
+    provider: controlsTarget.provider,
+    getProvider: getOptionsProvider,
     cwd: workingDir,
-    modeId: formState.selectedMode,
-    modelId: effectiveModelId,
-    thinkingOptionId: effectiveThinkingOptionId,
+    modeId: controlsTarget.modeId,
+    modelId: controlsTarget.modelId,
+    thinkingOptionId: controlsTarget.thinkingOptionId,
     initialOptions: composerOptions?.initialProviderOptions,
   });
 
@@ -380,21 +401,24 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     }
 
     // COMPAT(claudeUltracodePreference): added in v0.17.0, remove after 2027-05-18.
-    const draftForm = {
-      ...formState,
-      selectedThinkingOptionId:
-        findThinkingOptionReplacement(
-          formState.availableThinkingOptions,
-          formState.selectedThinkingOptionId,
-        ) ?? formState.selectedThinkingOptionId,
-      setThinkingOptionFromUser: setDraftThinking,
-    };
+    const draftForm = withRoutedSettings(
+      {
+        ...formState,
+        selectedThinkingOptionId:
+          findThinkingOptionReplacement(
+            formState.availableThinkingOptions,
+            formState.selectedThinkingOptionId,
+          ) ?? formState.selectedThinkingOptionId,
+        setThinkingOptionFromUser: setDraftThinking,
+      },
+      routed,
+    );
     return {
       ...draftForm,
       workingDir,
-      effectiveModeId,
+      effectiveModeId: controlsTarget.createModeId ?? effectiveModeId,
       effectiveModelId,
-      effectiveThinkingOptionId,
+      effectiveThinkingOptionId: controlsTarget.createThinkingOptionId ?? effectiveThinkingOptionId,
       providerOptions: draftOptions,
       metadata,
       initialProfileReady,
@@ -428,6 +452,9 @@ export function useAgentInputDraft(input: UseAgentInputDraftInput): AgentInputDr
     metadata,
     setMetadata,
     workingDir,
+    routed,
+    controlsTarget.createModeId,
+    controlsTarget.createThinkingOptionId,
   ]);
 
   return {

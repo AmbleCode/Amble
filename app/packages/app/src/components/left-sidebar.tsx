@@ -1128,6 +1128,8 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 0,
   },
   mobileNavRowsGroup: {
+    // A definite width lets the first row give up room to the close controls beside it.
+    width: "100%",
     paddingTop: theme.spacing[2],
     gap: 2,
     paddingBottom: theme.spacing[1.5],

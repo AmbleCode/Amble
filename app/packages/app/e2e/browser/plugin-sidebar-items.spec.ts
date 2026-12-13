@@ -396,8 +396,18 @@ test.describe("Plugin sidebar items", () => {
     await expect(headerRow(page, SHOWCASE_PLUGIN_ID, "deploys")).toBeVisible({ timeout: 30_000 });
     await runCommand(page, "Open plugin workspaces");
     await expect(screenTitle(page)).toHaveText("Workspaces");
+    const entry = `plugin-sidebar-${SHOWCASE_PLUGIN_ID}-deploys`;
+    const everyCopy = page.locator(`[data-testid="${entry}"]:visible`);
+    const railCopy = page.getByTestId("quick-access-bar").getByTestId(entry);
+    // Docked, the sidebar's own row is the only copy.
+    await expect(everyCopy).toHaveCount(1);
+    await expect(railCopy).toHaveCount(0);
+
     await page.keyboard.press("ControlOrMeta+b");
     await expect(page.getByTestId("sidebar-global-new-workspace")).not.toBeVisible();
+    // Collapsed, the rail takes it over.
+    await expect(everyCopy).toHaveCount(1);
+    await expect(railCopy).toBeVisible();
 
     await expect(visibleTestId(page, "menu-button")).toBeVisible();
     const toggle = await boxOf(visibleTestId(page, "menu-button"));
@@ -407,6 +417,8 @@ test.describe("Plugin sidebar items", () => {
 
     await visibleTestId(page, "menu-button").click();
     await expect(page.getByTestId("sidebar-global-new-workspace")).toBeVisible();
+    await expect(everyCopy).toHaveCount(1);
+    await expect(railCopy).toHaveCount(0);
   });
 
   test("a header row's shortcut hint presses the row", async ({ page }) => {

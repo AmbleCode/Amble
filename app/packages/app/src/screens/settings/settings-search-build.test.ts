@@ -152,6 +152,15 @@ describe("settings search index", () => {
     );
   });
 
+  it("leaves Open location out of an ordinary browser, which does not render it", () => {
+    const browser = build({
+      appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
+    });
+    for (const query of ["Open location", "pull request", "subagent"]) {
+      expect(searchSettings(browser, query).some((result) => result.id === "chat")).toBe(false);
+    }
+  });
+
   it("finds the opening links row under Chat", () => {
     const index = build({
       appDestinations: [{ id: "chat", labelKey: "settings.sections.chatAndPanes" }],
