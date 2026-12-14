@@ -12,6 +12,7 @@ import {
   type SheetHeader,
   type SheetKeyboard,
 } from "@/components/adaptive-modal-sheet";
+import { ToolbarNote } from "@/composer/agent-controls/toolbar-notes";
 import { ModelProviderGlyph, useModelBrowser } from "@/components/model-browser";
 import { MODEL_BROWSER_KEYBOARD_KEYS } from "@/components/model-browser-view";
 import { DesktopModelPicker, type ModelPickerActions } from "@/components/model-browser-panes";
@@ -88,6 +89,8 @@ interface CombinedModelSelectorProps extends Omit<ModelPickerSwitching, "onCreat
     glyph: ToolbarGlyph;
     showCaret: boolean;
     tooltip?: ReactNode;
+    /** The toolbar row that takes this control's status note; see `ToolbarWithNotes`. */
+    noteHost?: string | null;
   };
 }
 
@@ -188,7 +191,11 @@ function DesktopCombinedModelSelector(props: CombinedModelSelectorProps) {
         triggerFill={triggerFill}
         toolbar={toolbar}
       />
-      {serverId ? <RoutingHealthBadge state={routing} /> : null}
+      {serverId ? (
+        <ToolbarNote host={toolbar?.noteHost}>
+          <RoutingHealthBadge state={routing} />
+        </ToolbarNote>
+      ) : null}
       <DesktopModelPicker
         open={isOpen}
         onOpenChange={handleOpenChange}
@@ -359,7 +366,11 @@ function CompactCombinedModelSelector(props: CombinedModelSelectorProps) {
         triggerFill={triggerFill}
         toolbar={toolbar}
       />
-      {serverId ? <RoutingHealthBadge state={routing} /> : null}
+      {serverId ? (
+        <ToolbarNote host={toolbar?.noteHost}>
+          <RoutingHealthBadge state={routing} />
+        </ToolbarNote>
+      ) : null}
       <AdaptiveModalSheet
         header={header}
         visible={isOpen}

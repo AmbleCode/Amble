@@ -96,6 +96,7 @@ import { composerMinInputHeight } from "@/constants/presentation";
 import { supportsTouchHaptics } from "@/constants/touch-timing";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
+import { ToolbarWithNotes } from "@/composer/agent-controls/toolbar-notes";
 import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
 import { ComposerInputPresentation } from "./presentation";
@@ -2418,55 +2419,57 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
               {t(`message.dictation.${dictationStartError}`)}
             </Text>
           ) : null}
-          <View
-            testID="message-input-controls-bar"
-            style={isFullscreen ? styles.hiddenToolbar : buttonRowStyle}
-            onLayout={handleRowLayout}
-          >
-            {/* Toolbar left: attachment button + agent controls */}
-            <View style={styles.leftButtonGroup}>
-              {!isFullscreen && (
-                <AttachmentDropdown
-                  visible={mode.showAttachments}
-                  isConnected={isConnected}
-                  disabled={disabled}
-                  attachButtonStyle={attachButtonStyle}
-                  renderAttachButtonIcon={renderAttachButtonIcon}
-                  attachmentMenuItems={attachmentMenuItems}
-                  addAttachmentLabel={t("composer.input.addAttachment")}
-                />
-              )}
-              {leftContent}
-            </View>
-
-            {/* Right: dictation, then the trailing action (voice mode, send or stop) */}
-            {!isFullscreen && (
-              <View style={styles.rightButtonGroup}>
-                {beforeVoiceContent}
-                <FittingVoiceControls
-                  condensed={condenseVoiceControls}
-                  label={voiceMenuLabel}
-                  icon={voiceMenuIcon}
-                  style={voiceButtonStyle}
-                >
-                  <VoiceButtonTooltip
-                    visible={mode.showVoice}
-                    onVoicePress={handleVoicePress}
-                    isDictationStartEnabled={isDictationStartEnabled}
-                    voiceButtonAccessibilityLabel={voiceButtonAccessibilityLabel}
-                    voiceButtonStyle={voiceButtonStyle}
-                    renderVoiceButtonIcon={renderVoiceButtonIcon}
-                    voiceTooltipText={voiceTooltipText}
-                    isRealtimeVoiceForCurrentAgent={isRealtimeVoiceForCurrentAgent}
-                    voiceMuteToggleKeys={voiceMuteToggleKeys}
-                    dictationToggleKeys={dictationToggleKeys}
+          <ToolbarWithNotes style={isFullscreen ? styles.hiddenToolbar : undefined}>
+            <View
+              testID="message-input-controls-bar"
+              style={buttonRowStyle}
+              onLayout={handleRowLayout}
+            >
+              {/* Toolbar left: attachment button + agent controls */}
+              <View style={styles.leftButtonGroup}>
+                {!isFullscreen && (
+                  <AttachmentDropdown
+                    visible={mode.showAttachments}
+                    isConnected={isConnected}
+                    disabled={disabled}
+                    attachButtonStyle={attachButtonStyle}
+                    renderAttachButtonIcon={renderAttachButtonIcon}
+                    attachmentMenuItems={attachmentMenuItems}
+                    addAttachmentLabel={t("composer.input.addAttachment")}
                   />
-                  {inlineVoiceModeContent}
-                </FittingVoiceControls>
-                <View style={styles.trailingDisc}>{sendButton}</View>
+                )}
+                {leftContent}
               </View>
-            )}
-          </View>
+
+              {/* Right: dictation, then the trailing action (voice mode, send or stop) */}
+              {!isFullscreen && (
+                <View style={styles.rightButtonGroup}>
+                  {beforeVoiceContent}
+                  <FittingVoiceControls
+                    condensed={condenseVoiceControls}
+                    label={voiceMenuLabel}
+                    icon={voiceMenuIcon}
+                    style={voiceButtonStyle}
+                  >
+                    <VoiceButtonTooltip
+                      visible={mode.showVoice}
+                      onVoicePress={handleVoicePress}
+                      isDictationStartEnabled={isDictationStartEnabled}
+                      voiceButtonAccessibilityLabel={voiceButtonAccessibilityLabel}
+                      voiceButtonStyle={voiceButtonStyle}
+                      renderVoiceButtonIcon={renderVoiceButtonIcon}
+                      voiceTooltipText={voiceTooltipText}
+                      isRealtimeVoiceForCurrentAgent={isRealtimeVoiceForCurrentAgent}
+                      voiceMuteToggleKeys={voiceMuteToggleKeys}
+                      dictationToggleKeys={dictationToggleKeys}
+                    />
+                    {inlineVoiceModeContent}
+                  </FittingVoiceControls>
+                  <View style={styles.trailingDisc}>{sendButton}</View>
+                </View>
+              )}
+            </View>
+          </ToolbarWithNotes>
         </>
       ),
       [
