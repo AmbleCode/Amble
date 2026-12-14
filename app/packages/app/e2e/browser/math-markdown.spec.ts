@@ -212,7 +212,7 @@ for (const width of [1100, 390])
         repoPrefix: "math-markdown-",
         title: "Math Markdown",
         featureValues: streaming
-          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 50 }
+          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 100 }
           : { mockAssistantResponse: RESPONSE },
       });
       const stream = await holdMathStream(page, agent.agentId);
@@ -252,7 +252,7 @@ for (const width of [1100, 390])
         );
         const svg = inline.locator("svg");
         await expect(svg.locator("path").first()).toBeAttached();
-        const prose = messages.locator('[data-paseo-markdown-tag="strong"]').first();
+        const prose = messages.locator("strong").first();
         expect(await svg.evaluate((el) => getComputedStyle(el).color)).toBe(
           await prose.evaluate((el) => {
             // A non-leaf formatting wrapper has no inherited text style; the
@@ -262,7 +262,7 @@ for (const width of [1100, 390])
             return getComputedStyle(node.parentElement).color;
           }),
         );
-        const paragraph = messages.filter({ hasText: "Cost" }).first();
+        const paragraph = messages.locator("p").filter({ hasText: "Cost" }).first();
         await paragraph.scrollIntoViewIfNeeded();
         expect(await paragraph.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
         await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -283,7 +283,7 @@ for (const width of [1100, 390])
         for (const source of SCREENSHOT_FORMULAS) {
           await expect.poll(() => renderedMathSources(page)).toContain(source);
         }
-        await expect(messages.locator('[data-paseo-markdown-tag="h1"]')).toHaveCount(0);
+        await expect(messages.locator("h1")).toHaveCount(0);
         const matrixSource = SCREENSHOT_FORMULAS.at(-1)!;
         const matrix = messages
           .locator("[data-paseo-markdown-math-source]")
@@ -307,7 +307,15 @@ for (const width of [1100, 390])
           selection.removeAllRanges();
           selection.addRange(range);
         });
+        console.log("PROBE", JSON.stringify(await matrix.evaluate((el) => {
+          const sel = window.getSelection()!;
+          const w = window as unknown as { probe: unknown[] };
+          w.probe = [];
+          document.addEventListener("copy", (e) => w.probe.push({ target: (e.target as Element).outerHTML?.slice(0, 200) ?? e.target?.toString(), prevented: e.defaultPrevented }), { once: true });
+          return { collapsed: sel.isCollapsed, type: sel.type, text: sel.toString(), ranges: sel.rangeCount, anchor: (sel.anchorNode as Element)?.outerHTML?.slice(0, 200), us: getComputedStyle(el).userSelect, html: el.innerHTML.slice(0, 600), parents: el.parentElement?.parentElement?.outerHTML.slice(0, 300) };
+        })));
         await page.keyboard.press("ControlOrMeta+c");
+        console.log("PROBE2", JSON.stringify(await page.evaluate(() => (window as unknown as { probe: unknown[] }).probe)));
         await expect
           .poll(async () =>
             (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n"),
