@@ -24,6 +24,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ScrollView } from "@/components/ui/scroll-view";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
 import { BrowserPane } from "@/desktop/browser/pane";
+import { useAgentBrowserView } from "../../agent-browser-preview";
 import { DotMascot } from "../mascot";
 import {
   computerScreenModel,
@@ -239,6 +240,19 @@ function BotChip({ dotId, name }: { dotId: string; name: string }) {
   );
 }
 
+/**
+ * Null while the browser grant holds. Without one, what can still be watched: the tab the agent is
+ * driving (ADR-0362), which needs no grant, adds none and never offers control.
+ */
+function useGrantlessWatch(props: BotsComputerPaneProps, noGrant: boolean) {
+  const view = useAgentBrowserView(props.serverId, props.agentId ?? "", noGrant && props.onscreen);
+  if (!noGrant) return null;
+  let watched: "frame" | "paused" | null = null;
+  if (view?.paused === "secret") watched = "paused";
+  else if (view?.frame) watched = "frame";
+  return { watched, frame: view?.frame ?? null };
+}
+
 /** The live controller: one state machine shared with the transcript card. */
 function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) {
   const localWebview = props.deviceBrowser !== undefined;
@@ -248,6 +262,7 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
     focused: props.focused,
     embedded: localWebview,
   });
+  const grantless = useGrantlessWatch(props, live.frameErrorCode === "BOT_LIVE_REVOKED");
   const model = computerScreenModel({
     hasChat: true,
     hostOnline: true,
@@ -258,6 +273,8 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
     busyAction: live.busyAction,
     paused: live.paused,
     localWebview,
+    noGrant: grantless !== null,
+    watched: grantless?.watched ?? null,
   });
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
@@ -302,10 +319,10 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
         compact={props.compact}
         deviceBrowser={otherBrowser ? undefined : props.deviceBrowser}
         focused={props.focused}
-        frame={live.frame}
-        paused={live.paused}
+        frame={grantless ? grantless.frame : live.frame}
+        paused={grantless ? grantless.watched === "paused" : live.paused}
         unavailable={live.unavailable}
-        inputEnabled={live.model?.inputEnabled ?? false}
+        inputEnabled={!grantless && (live.model?.inputEnabled ?? false)}
         send={live.send}
       />
     </ScreenView>

@@ -90,6 +90,7 @@ export const botsComputerPaneKeys = {
     noGrant: `${root}.detail.noGrant`,
     failed: `${root}.detail.failed`,
     screenshots: `${root}.detail.screenshots`,
+    watching: `${root}.detail.watching`,
     helpDefault: `${root}.detail.helpDefault`,
     youPaused: `${root}.detail.youPaused`,
     youTab: `${root}.detail.youTab`,
