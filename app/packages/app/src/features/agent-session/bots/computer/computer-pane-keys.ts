@@ -27,6 +27,8 @@ const settingsKeys = {
   runningOn: `${root}.settings.runningOn`,
   startChat: `${root}.settings.startChat`,
   useThisMac: `${root}.settings.useThisMac`,
+  useThisPc: `${root}.settings.useThisPc`,
+  useThisComputer: `${root}.settings.useThisComputer`,
   useThisMacNote: `${root}.settings.useThisMacNote`,
   staleBinding: `${root}.settings.staleBinding`,
   connected: `${root}.settings.connected`,

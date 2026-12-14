@@ -52,7 +52,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "New Bot was closed. Open it again to make a Bot.":
     "Окно «Новый бот» закрыто. Откройте его снова, чтобы создать бота.",
   "Connecting…": "Подключение…",
-  Offline: "Не в сети",
   "Update Amble on this computer to use Bots.":
     "Обновите Amble на этом компьютере, чтобы использовать ботов.",
   "Needs Full Access to use Bots.": "Для использования ботов нужен полный доступ.",

@@ -56,7 +56,6 @@ export const SOURCES = [
   "You can change these later.",
   "Create",
   "Connecting…",
-  "Offline",
   "Update Amble on this computer to use Bots.",
   "Needs Full Access to use Bots.",
   "The Bot's chats, files and schedules stay on this computer.",

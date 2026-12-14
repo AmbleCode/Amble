@@ -50,7 +50,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Couldn't create the Bot. Try again.": "تعذّر إنشاء Bot. حاول مرة أخرى.",
   "New Bot was closed. Open it again to make a Bot.": "تم إغلاق Bot جديد. افتحه مرة أخرى لإنشاء Bot.",
   "Connecting…": "جارٍ الاتصال…",
-  Offline: "غير متصل",
   "Update Amble on this computer to use Bots.": "حدّث Amble على هذا الكمبيوتر لاستخدام Bots.",
   "Needs Full Access to use Bots.": "يلزم وصول كامل لاستخدام Bots.",
   "The Bot's chats, files and schedules stay on this computer.":

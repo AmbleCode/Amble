@@ -148,9 +148,7 @@ export function EditBotProjects({
       description={joined.length ? joined.join(", ") : t("botsHeadings.none")}
       testID="bot-settings-projects"
     >
-      <RetainedPanelActivity active={visible}>
-        {fields}
-      </RetainedPanelActivity>
+      <RetainedPanelActivity active={visible}>{fields}</RetainedPanelActivity>
     </SettingsDisclosureRow>
   );
 }

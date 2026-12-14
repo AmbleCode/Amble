@@ -98,7 +98,6 @@ const DeleteBotIcon = withUnistyles(Trash2, (theme) => ({
  */
 const cardContent = StyleSheet.create((theme) => ({
   inset: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[2] },
-  done: { alignItems: "flex-end" },
 }));
 
 const SHEET_SNAP_POINTS = ["100%"];
@@ -251,14 +250,15 @@ function DotSettingsFooter({
   close,
   remove,
   busy,
-  showDelete,
+  actions,
 }: {
   deleteNotice: string;
   accessNotice: string;
   close(): void;
   remove(): void;
   busy: boolean;
-  showDelete: boolean;
+  /** Done and Delete; the grouped panel has neither here. */
+  actions: boolean;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
@@ -274,11 +274,11 @@ function DotSettingsFooter({
           {accessNotice}
         </Text>
       )}
-      <View style={showDelete ? styles.between : cardContent.done}>
-        <Button variant="default" onPress={close}>
-          {t("Done")}
-        </Button>
-        {showDelete ? (
+      {actions ? (
+        <View style={styles.between}>
+          <Button variant="default" onPress={close}>
+            {t("Done")}
+          </Button>
           <ToolbarButton
             label={t("bots.deleteBot", { defaultValue: "Delete bot" })}
             onPress={remove}
@@ -288,8 +288,8 @@ function DotSettingsFooter({
           >
             <DeleteBotIcon />
           </ToolbarButton>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -570,16 +570,17 @@ export function DotSettings({
   if (accessNotice) spacesDescription = t("Needs attention");
   else if (space) spacesDescription = t("Default: {{space}}", { space: displays.space.label });
   const footer = useMemo(
-    () => (
-      <DotSettingsFooter
-        deleteNotice={deleteNotice}
-        accessNotice={accessNotice}
-        close={close}
-        remove={handlers.remove}
-        busy={deleting || changingAccess}
-        showDelete={!grouped}
-      />
-    ),
+    () =>
+      grouped && !deleteNotice && !accessNotice ? undefined : (
+        <DotSettingsFooter
+          deleteNotice={deleteNotice}
+          accessNotice={accessNotice}
+          close={close}
+          remove={handlers.remove}
+          busy={deleting || changingAccess}
+          actions={!grouped}
+        />
+      ),
     [deleteNotice, accessNotice, close, handlers.remove, deleting, changingAccess, grouped],
   );
   const modelsFields = (

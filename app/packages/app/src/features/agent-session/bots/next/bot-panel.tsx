@@ -20,7 +20,6 @@ import { botsColor } from "../kit/tokens";
 import { chatToOpen } from "../bot-dock/data";
 import type { Dot, DotChat, DotsData } from "../model";
 import { botPlaces, type UpkeepThing } from "./bot-panel-model";
-import { BotCallButton } from "./call-button";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
 
 type Place = "routines" | "activity" | "memory" | "skills" | "apps";
@@ -169,14 +168,6 @@ export function BotPanel({
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
   const { t } = useBotsStrings();
   // Calling from here reaches the chat shown beside the panel, or else the Bot's newest one.
-  const callChat = useMemo(() => {
-    const started = data.chats.filter(
-      (chat) => chat.dotId === dot.id && chat.agentId && chat.serverId,
-    );
-    return (
-      started.find((chat) => chat.draftId === shownDraftId) ?? chatToOpen(started, dot.id, null)
-    );
-  }, [data.chats, dot.id, shownDraftId]);
   // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =
@@ -203,16 +194,6 @@ export function BotPanel({
   return (
     <View style={styles.root} testID="bots-next-bot-panel">
       {top}
-      <View style={styles.call}>
-        <BotCallButton
-          dot={dot}
-          serverId={callChat?.serverId ?? ""}
-          agentId={callChat?.agentId ?? null}
-          label={t("Call {{name}}", { name: dot.name.trim() || t("Specialist") })}
-          variant="outline"
-          testID="bots-next-bot-panel-call"
-        />
-      </View>
       <View style={styles.fill}>
         <DotSettings
           key={dot.id}
@@ -235,5 +216,4 @@ export function BotPanel({
 const styles = StyleSheet.create((theme) => ({
   root: { flex: 1, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   fill: { flex: 1, minHeight: 0 },
-  call: { alignItems: "center", paddingVertical: theme.spacing[2] },
 }));
