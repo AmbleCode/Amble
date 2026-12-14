@@ -17,6 +17,42 @@ codec binary is imported. See the research
 record and _OpenReel UI port_
 below.
 
+## The desktop editor
+
+`index.client.tsx` registers `client/editor-panel.tsx`. When the desktop app answers
+`/addon-web-status/video-editor`, the panel frames `editor-web/` (served by the app from
+`paseo://addon-video-editor`, no network). Otherwise it shows the previous editor described below.
+
+| Part                                               | Where                                                                                  |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Serving the built files (size and SHA-256 checked) | `packages/desktop/src/features/plugin-inventory/addon-web`                             |
+| Panel side: files, saving, agent calls             | `client/editor-frame.tsx`, `client/editor-host.ts`                                     |
+| Frame side, compiled into the editor               | `editor-ui-src/`                                                                       |
+| Storage and agent operations                       | `server/actions/editor.ts`, `server/editor-project-store.ts`, `server/editor-calls.ts` |
+| Bringing over earlier projects                     | `shared/editor-import.ts`                                                              |
+| Building `editor-web/`                             | `tools/editor-ui/build.mjs`                                                            |
+
+Build before packaging (the output is never committed):
+
+```sh
+git -C <checkout> checkout <commit in tools/editor-ui/upstream.json>
+pnpm --dir <checkout> install --frozen-lockfile --ignore-scripts
+node tools/editor-ui/build.mjs --upstream <checkout>
+```
+
+Saved editor projects live in `<data>/editor/`, keyed by workspace; the previous editor's files in
+`<data>/projects/` are only read. Once the desktop editor has saved a project, the previous editor
+shows its earlier copy read-only (`VIDEO_EDITOR_MOVED`). Agents use `find_video_editor_tools`,
+`run_video_editor_tool` and `get_video_editor_result`; they need the panel open.
+
+Switched off, because each would download code or a model or needs a provider account: automatic
+captions, background removal, face-reaction multicam switching, stabilisation, the fallback decoder
+for less common formats, online fonts that are not bundled, AI generation, stock footage, online
+templates and collaboration. 3D text has no typeface here, and the desktop app refuses microphone,
+camera and screen recording from framed pages. Some of these controls are still visible and report
+an error when used. Undo history is not kept after a project is closed. The animation library gsap
+is not built in (its licence is not an open-source one); the motion-path panel works without it.
+
 ## What is implemented
 
 - Import a local video, audio or image into the plugin's host-owned data directory in
