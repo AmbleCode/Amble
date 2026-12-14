@@ -838,7 +838,7 @@ function FrameBody({
     openRoom,
     newBot,
     newProject,
-    openHome,
+    openHome: size === "compact" ? undefined : openHome,
     openChats,
   };
   const homePage = {
