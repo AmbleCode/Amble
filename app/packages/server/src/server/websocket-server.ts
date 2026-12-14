@@ -3868,6 +3868,8 @@ export class VoiceAssistantWebSocketServer {
         siteLogins: session.allowsOwnerAccountTransfer(),
         // COMPAT(passwordManagers): owner-only password manager control (ADR-0127).
         passwordManagers: session.allowsOwnerAccountTransfer(),
+        // COMPAT(apiKeys): owner-only API key setup (ADR-0425).
+        apiKeys: session.allowsOwnerAccountTransfer(),
         // COMPAT(localFileImport): the host accepts local-only file imports.
         localFileImport: true,
         // COMPAT(workspaceNotificationPreferences): the host filters push by per-workspace mutes.

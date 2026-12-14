@@ -66,6 +66,7 @@ vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
     refresh: vi.fn(),
   }),
 }));
+vi.mock("./api-keys", () => ({ ApiKeys: () => null }));
 vi.mock("./password-managers", () => ({
   PasswordManagers: () => <div data-testid="password-managers" />,
 }));
