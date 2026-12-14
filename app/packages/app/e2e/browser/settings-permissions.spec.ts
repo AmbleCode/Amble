@@ -139,12 +139,9 @@ for (const width of [1280, 390]) {
     await expect(
       page.getByRole("switch", { name: "Enable nearby full host access" }),
     ).toBeEnabled();
-    await expect(
-      page.getByText(
-        "This connection can't manage viewer desktop access. Use a Full Access connection. (OWNER_ACCOUNT_DENIED)",
-        { exact: true },
-      ),
-    ).toBeVisible();
+    // Viewers never control a computer's screens (ADR-0031), so no grant control is offered.
+    await expect(page.getByTestId("viewer-desktop-grants")).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: /desktop access/i })).toHaveCount(0);
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

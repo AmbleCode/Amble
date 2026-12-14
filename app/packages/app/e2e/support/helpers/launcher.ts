@@ -230,7 +230,8 @@ export async function expectAgentTabActive(page: Page, agentId: string): Promise
     "aria-selected",
     "true",
   );
-  await expect(getActiveTabTestId(page)).resolves.toBe(tabTestId);
+  // The strip can remount between the two reads, so wait for the first selected tab to be this one.
+  await expect.poll(() => getActiveTabTestId(page)).toBe(tabTestId);
 }
 
 // ─── Workspace setup ───────────────────────────────────────────────────────
