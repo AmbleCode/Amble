@@ -38,12 +38,12 @@ const relativePath = z
   );
 const namespace = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/u);
 
-const AgentSetupOriginSchema = z.strictObject({
+const AgentSetupOriginSchema = z.object({
   /** Path relative to the source's own folder, never an absolute home path. */
   path: relativePath,
   heading: z.string().min(1).max(120).nullable(),
 });
-export const AgentSetupMemoryEntrySchema = z.strictObject({
+export const AgentSetupMemoryEntrySchema = z.object({
   id,
   title: z.string().min(1).max(120),
   /** Final entry text including its provenance line, as the person will review it. */
@@ -53,14 +53,14 @@ export const AgentSetupMemoryEntrySchema = z.strictObject({
 });
 export type AgentSetupMemoryEntry = z.infer<typeof AgentSetupMemoryEntrySchema>;
 
-export const AgentSetupSkillFileSchema = z.strictObject({
+export const AgentSetupSkillFileSchema = z.object({
   /** Relative to the skill folder: `SKILL.md`, `references/guide.md`. */
   path: relativePath,
   content: z.string().max(AGENT_SETUP_LIMITS.maxFileBytes),
 });
 export type AgentSetupSkillFile = z.infer<typeof AgentSetupSkillFileSchema>;
 
-export const AgentSetupSkillSchema = z.strictObject({
+export const AgentSetupSkillSchema = z.object({
   id,
   /** The reviewed destination name. SKILL.md frontmatter was normalised to match it. */
   name: namespace,
@@ -75,12 +75,12 @@ export const AgentSetupSkillSchema = z.strictObject({
 });
 export type AgentSetupSkill = z.infer<typeof AgentSetupSkillSchema>;
 
-const AgentSetupSkipSchema = z.strictObject({
+const AgentSetupSkipSchema = z.object({
   kind: z.enum(["memory", "skill", "file"]),
   path: relativePath,
   reason: z.string().min(1).max(200),
 });
-export const AgentSetupSourceReportSchema = z.strictObject({
+export const AgentSetupSourceReportSchema = z.object({
   source: AgentSetupSourceSchema,
   found: z.boolean(),
   /** Display location, for example `~/.claude`. */
@@ -91,20 +91,20 @@ export const AgentSetupSourceReportSchema = z.strictObject({
 });
 export type AgentSetupSourceReport = z.infer<typeof AgentSetupSourceReportSchema>;
 
-export const AgentSetupScanRequestSchema = z.strictObject({
+export const AgentSetupScanRequestSchema = z.object({
   type: z.literal("agent.setup.scan.request"),
   requestId: z.string().max(200),
   sources: z.array(AgentSetupSourceSchema).min(1).max(3),
 });
-export const AgentSetupScanResponseSchema = z.strictObject({
+export const AgentSetupScanResponseSchema = z.object({
   type: z.literal("agent.setup.scan.response"),
-  payload: z.strictObject({
+  payload: z.object({
     requestId: z.string(),
     sources: z.array(AgentSetupSourceReportSchema).max(3),
     notices: z.array(z.string().min(1).max(200)).max(8),
   }),
 });
-export const AgentSetupScanResultSchema = z.strictObject({
+export const AgentSetupScanResultSchema = z.object({
   sources: z.array(AgentSetupSourceReportSchema).max(3),
   notices: z.array(z.string().min(1).max(200)).max(8),
 });

@@ -70,6 +70,8 @@ const held: Record<string, readonly string[]> = {
   "app/packages/app/src/utils/open-service-url.ts": ["serviceUrl.inPaseo"],
   // Desktop entry names written by upstream builds, matched to clean the environment.
   "app/packages/server/src/server/paseo-env.ts": ["Paseo.desktop"],
+  // A field of the stash list on the wire, which the generated validator spells as a string.
+  "app/packages/protocol/src/generated/validation/ws-outbound.aot.ts": ["isPaseo"],
   // HTTP header the plugin registry reads.
   "app/packages/server/src/server/plugins/managed-source/registry.ts": ["X-Paseo-Install"],
   "app/packages/cli/src/utils/desktop-app-paths.ts": [

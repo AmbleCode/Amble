@@ -1295,6 +1295,7 @@
     "|session.message|event.triggers.manage.request.request|create",
     "|session.message|event.triggers.manage.request.request|create.source|vendor",
     "|session.message|event.triggers.manage.request.request|create.source|vendor.filters",
+    "|session.message|event.triggers.manage.request.request|create.source|vendor.senders",
     "|session.message|event.triggers.manage.request.request|create.source|webhook",
     "|session.message|event.triggers.manage.request.request|delete",
     "|session.message|event.triggers.manage.request.request|list",

@@ -124,11 +124,9 @@ export const ArtifactsActionSchema = z.discriminatedUnion("op", [
     .strict(),
   z.object({ op: z.literal("delete"), artifactId: ArtifactId }).strict(),
   // Page data. Sent only to hosts that advertise `features.artifactPageData`.
-  z.object({ op: z.literal("data.get"), artifactId: ArtifactId }).strict(),
-  z
-    .object({ op: z.literal("data.set"), artifactId: ArtifactId, key: PageKey, value: PageValue })
-    .strict(),
-  z.object({ op: z.literal("data.remove"), artifactId: ArtifactId, key: PageKey }).strict(),
+  z.object({ op: z.literal("data.get"), artifactId: ArtifactId }),
+  z.object({ op: z.literal("data.set"), artifactId: ArtifactId, key: PageKey, value: PageValue }),
+  z.object({ op: z.literal("data.remove"), artifactId: ArtifactId, key: PageKey }),
 ]);
 export type ArtifactsAction = z.infer<typeof ArtifactsActionSchema>;
 
@@ -170,16 +168,12 @@ export const ArtifactsResultSchema = z.discriminatedUnion("kind", [
     .strict(),
   z.object({ kind: z.literal("archived"), artifact: ArtifactSchema }).strict(),
   z.object({ kind: z.literal("deleted"), artifactId: ArtifactId }).strict(),
-  z
-    .object({
-      kind: z.literal("data"),
-      artifactId: ArtifactId,
-      entries: z
-        .array(z.object({ key: PageKey, value: PageValue }).strict())
-        .max(ARTIFACT_PAGE_DATA_MAX_KEYS),
-    })
-    .strict(),
-  z.object({ kind: z.literal("data_changed"), artifactId: ArtifactId }).strict(),
+  z.object({
+    kind: z.literal("data"),
+    artifactId: ArtifactId,
+    entries: z.array(z.object({ key: PageKey, value: PageValue })).max(ARTIFACT_PAGE_DATA_MAX_KEYS),
+  }),
+  z.object({ kind: z.literal("data_changed"), artifactId: ArtifactId }),
   z
     .object({
       kind: z.literal("error"),
