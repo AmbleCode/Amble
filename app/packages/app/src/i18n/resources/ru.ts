@@ -1368,6 +1368,13 @@ export const ru: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Рабочие пространства",
+      new: "Новый",
+      more: "Ещё",
+      activity: "Работа и активность",
+      manage: "Управление",
+    },
     view: {
       failed: "Не удалось загрузить вид боковой панели.",
       useDefault: "Использовать стандартный вид",
@@ -1447,6 +1454,7 @@ export const ru: TranslationResources = {
       searchPlaceholder: "Поиск хостов...",
     },
     actions: {
+      recentProjects: "Недавние проекты",
       addProject: "Добавить проект",
       newWorkspace: "Новое рабочее пространство",
       hosts: "Хосты",
@@ -1503,6 +1511,8 @@ export const ru: TranslationResources = {
         updateHostToRemove: "Обновите хост, чтобы удалять проекты.",
       },
       empty: {
+        addProjectDescription: "Открыть папку или репозиторий",
+        importSessionDescription: "Продолжить прошлую сессию агента",
         title: "Пока нет проектов",
         description: "Добавьте проект, чтобы начать работу",
       },

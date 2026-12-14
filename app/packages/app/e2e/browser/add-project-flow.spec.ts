@@ -35,6 +35,7 @@ import {
 import { expectOpenedProject } from "../support/helpers/project-picker-ui";
 import { connectSeedClient } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
+import { revealSidebarAction } from "../support/helpers/sidebar";
 
 const MOD = process.platform === "darwin" ? "Meta" : "Control";
 
@@ -78,7 +79,7 @@ test.describe("Add project sheet", () => {
   test("Add host replaces the project sheet when no hosts are connected", async ({ page }) => {
     await gotoAppShell(page);
     await disconnectAllHostsAndReload(page);
-    await page.locator('[data-testid="sidebar-add-project"]:visible').click();
+    await (await revealSidebarAction(page, "sidebar-add-project")).click();
     await expect(addProjectFlow(page)).toContainText("No connected hosts");
     const originalUrl = page.url();
     await chooseAddHostFromProjectFlow(page);

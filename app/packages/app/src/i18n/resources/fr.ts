@@ -1376,6 +1376,13 @@ export const fr: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Espaces de travail",
+      new: "Nouveau",
+      more: "Plus",
+      activity: "Travail et activité",
+      manage: "Gérer",
+    },
     view: {
       failed: "Impossible de charger la vue de la barre latérale.",
       useDefault: "Utiliser la vue par défaut",
@@ -1455,6 +1462,7 @@ export const fr: TranslationResources = {
       searchPlaceholder: "Rechercher des hôtes…",
     },
     actions: {
+      recentProjects: "Projets récents",
       addProject: "Ajouter un projet",
       newWorkspace: "Nouvel espace de travail",
       hosts: "Hôtes",
@@ -1511,6 +1519,8 @@ export const fr: TranslationResources = {
         updateHostToRemove: "Mettez à jour l’hôte pour retirer des projets.",
       },
       empty: {
+        addProjectDescription: "Ouvrir un dossier ou dépôt",
+        importSessionDescription: "Reprendre une session d’agent passée",
         title: "Aucun projet pour l’instant",
         description: "Ajoutez un projet pour commencer",
       },

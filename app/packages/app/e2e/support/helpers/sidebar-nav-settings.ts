@@ -145,6 +145,36 @@ export async function expectSidebarNavSettingsOrder(
     .toEqual(keys.map((key) => `sidebar-nav-item-${key}`));
 }
 
+/**
+ * The phone sidebar draws Search and New in its bottom bar and Bots as its first row; the other rows
+ * are in the More sheet, in the saved order. Exactly `keys` are offered, and no others.
+ */
+export async function expectPhoneSidebarRows(page: Page, keys: SidebarNavKey[]): Promise<void> {
+  const fixed: SidebarNavKey[] = ["search", "new-workspace", "dots"];
+  for (const key of fixed) {
+    await expect(page.locator(`[data-testid="${SHELL_ROW_TEST_IDS[key]}"]:visible`)).toHaveCount(
+      keys.includes(key) ? 1 : 0,
+    );
+  }
+  await page.locator('[data-testid="sidebar-more"]:visible').click();
+  const sheet = page.getByTestId("sidebar-mobile-more");
+  await expect(sheet).toBeVisible();
+  const inSheet = (Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[]).filter(
+    (key) => !fixed.includes(key),
+  );
+  await expect
+    .poll(
+      () =>
+        sheet
+          .locator(inSheet.map((key) => `[data-testid="${SHELL_ROW_TEST_IDS[key]}"]`).join(","))
+          .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-testid"))),
+      { message: "Expected More sheet rows in order", timeout: 15_000 },
+    )
+    .toEqual(keys.filter((key) => !fixed.includes(key)).map((key) => SHELL_ROW_TEST_IDS[key]));
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+}
+
 /** The navigation rows the app shell shows, top to bottom: exactly these and no others. */
 export async function expectSidebarOrder(page: Page, keys: SidebarNavKey[]): Promise<void> {
   const all = Object.keys(SHELL_ROW_TEST_IDS) as SidebarNavKey[];
@@ -278,21 +308,7 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
 // A wide window keeps only Add project (under any footer rows) in the sidebar footer; the computer
-// switcher, Usage and the account menu are in the Quick Access Bar. A phone puts everything on one
-// line, with Usage and Help behind the caret.
-const COMPACT_LINE = [
-  "sidebar-hosts-trigger",
-  "sidebar-settings",
-  "sidebar-add-project",
-  "sidebar-more",
-  "sidebar-footer-overflow",
-];
-const COMPACT_ICONS = new Set([
-  "sidebar-settings",
-  "sidebar-add-project",
-  "sidebar-more",
-  "sidebar-footer-overflow",
-]);
+// switcher, Usage and the account menu are in the Quick Access Bar. A phone has no footer.
 /** The bar mirrors the fresh-install header rows under Home. */
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
@@ -321,54 +337,28 @@ function visibleSelector(testIDs: string[], scope = ""): string {
   return testIDs.map((testID) => `${scope}[data-testid="${testID}"]:visible`).join(",");
 }
 
-/** The footer's exact controls, their order and geometry. */
-export async function expectFooter(page: Page, form: "docked" | "compact"): Promise<void> {
-  if (form === "docked") {
-    await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCount(0);
-    const stackIDs = ["sidebar-footer-separator", "sidebar-add-project"];
-    const stack = await footerBoxes(page, visibleSelector(stackIDs));
-    expect(stack.map((box) => box.testID)).toEqual(stackIDs);
-    expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
-    for (const [group, testIDs] of [
-      ["quick-access-upper", BAR_UPPER_CONTROLS],
-      ["quick-access-lower", BAR_LOWER_CONTROLS],
-    ] as const) {
-      const bar = await footerBoxes(page, visibleSelector(testIDs, `[data-testid="${group}"] `));
-      expect(bar.map((box) => box.testID)).toEqual(testIDs);
-      expect(bar.map((box) => box.y)).toEqual(bar.map((box) => box.y).sort((a, b) => a - b));
-      for (const box of bar) {
-        expect(Math.abs(box.width - bar[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
-        expect(Math.abs(box.x - bar[0]!.x)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
-      }
+/** The docked footer's exact controls, their order and geometry. */
+export async function expectFooter(page: Page): Promise<void> {
+  const stackIDs = ["sidebar-footer-separator", "sidebar-add-project"];
+  const stack = await footerBoxes(page, visibleSelector(stackIDs));
+  expect(stack.map((box) => box.testID)).toEqual(stackIDs);
+  expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
+  for (const [group, testIDs] of [
+    ["quick-access-upper", BAR_UPPER_CONTROLS],
+    ["quick-access-lower", BAR_LOWER_CONTROLS],
+  ] as const) {
+    const bar = await footerBoxes(page, visibleSelector(testIDs, `[data-testid="${group}"] `));
+    expect(bar.map((box) => box.testID)).toEqual(testIDs);
+    expect(bar.map((box) => box.y)).toEqual(bar.map((box) => box.y).sort((a, b) => a - b));
+    for (const box of bar) {
+      expect(Math.abs(box.width - bar[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
+      expect(Math.abs(box.x - bar[0]!.x)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
     }
-    return;
-  }
-  const inLine = visibleSelector(COMPACT_LINE, '[data-testid="sidebar-footer-bottom-line"] ');
-  await expect
-    .poll(async () => (await footerBoxes(page, inLine)).map((box) => box.testID))
-    .toEqual(COMPACT_LINE);
-  const boxes = await footerBoxes(page, inLine);
-  const [first] = boxes;
-  for (const box of boxes) {
-    expect(Math.abs(box.y + box.height / 2 - first!.y - first!.height / 2)).toBeLessThan(2);
-  }
-  const iconBoxes = boxes.filter((box) => COMPACT_ICONS.has(box.testID!));
-  for (const [index, box] of iconBoxes.entries()) {
-    expect(Math.abs(box.width - iconBoxes[0]!.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
-    if (index === 0) continue;
-    const before = iconBoxes[index - 1]!;
-    expect(Math.abs(box.x - before.x - before.width)).toBeLessThan(FOOTER_GEOMETRY_TOLERANCE);
   }
 }
 
-/** A docked footer draws one separator above Add project; a phone footer has none. */
+/** A docked footer draws one separator above Add project. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
-  if (!shown) {
-    await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
-      "border-top-width",
-      "0px",
-    );
-  }
   const separator = page.locator('[data-testid="sidebar-footer-separator"]:visible');
   await expect(separator).toHaveCount(shown ? 1 : 0);
   expect(

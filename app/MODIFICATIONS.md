@@ -214,6 +214,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/mobile/terminal-rendering/render.mjs`
 - `packages/app/e2e/support/fixtures.ts`
 - `packages/app/e2e/support/global-setup.ts`
+- `packages/app/e2e/support/helpers/add-project-flow.ts`
 - `packages/app/e2e/support/helpers/agent-profiles.ts`
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
@@ -269,6 +270,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/sidebar-footer-overflow.ts`
 - `packages/app/e2e/support/helpers/sidebar-nav-settings.ts`
 - `packages/app/e2e/support/helpers/sidebar-views.ts`
+- `packages/app/e2e/support/helpers/sidebar.ts`
 - `packages/app/e2e/support/helpers/spawn-node.ts`
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
 - `packages/app/e2e/support/helpers/subagents.ts`

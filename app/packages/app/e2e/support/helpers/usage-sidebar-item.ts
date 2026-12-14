@@ -261,13 +261,13 @@ export async function expectPinnedUsage(page: Page, windows: string[]): Promise<
 /** Without a summary window with data the footer has no Usage item, only the Usage icon. */
 export async function expectNoUsageItem(page: Page): Promise<void> {
   await expect(page.locator('[data-testid="sidebar-usage"]:visible')).toHaveCount(0);
-  // Below 600 points Usage sits behind the footer's caret; wider, it is an icon in the rail.
+  // Below 600 points Usage is in the More sheet; wider, it is an icon in the rail.
   if ((page.viewportSize()?.width ?? 600) >= 600) {
     await expect(page.locator('[data-testid="sidebar-usage-icon"]:visible')).toBeVisible();
     return;
   }
-  await page.getByTestId("sidebar-footer-overflow").filter({ visible: true }).click();
-  const usage = page.getByRole("menuitem", { name: "Usage", exact: true });
+  await page.getByTestId("sidebar-more").filter({ visible: true }).click();
+  const usage = page.getByTestId("sidebar-usage-icon").filter({ visible: true });
   await expect(usage).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(usage).toHaveCount(0);
@@ -304,10 +304,10 @@ export async function togglePin(scope: Locator, source: string, window: string) 
  * sidebar drawer has to be open.
  */
 export async function openUsageFromIcon(page: Page): Promise<void> {
-  // Below 600 points the footer is one line, and Usage sits behind its caret.
+  // Below 600 points Usage is in the More sheet.
   if ((page.viewportSize()?.width ?? 600) < 600) {
-    await page.getByTestId("sidebar-footer-overflow").filter({ visible: true }).click();
-    await page.getByRole("menuitem", { name: "Usage", exact: true }).click();
+    await page.getByTestId("sidebar-more").filter({ visible: true }).click();
+    await page.getByTestId("sidebar-usage-icon").filter({ visible: true }).click();
   } else {
     await page.getByRole("button", { name: "Usage", exact: true }).click({ timeout: 30_000 });
   }

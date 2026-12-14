@@ -167,19 +167,18 @@ class StartupAssertions {
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
     // The mobile panel slides in; its rows are on top of the footer until the animation settles.
-    // History is off the rows of a new install; Schedules is among them.
-    await expect(this.page.getByTestId("sidebar-schedules")).toBeInViewport({
+    await expect(this.page.getByTestId("sidebar-close")).toBeInViewport({
       ratio: 1,
       timeout: 15_000,
     });
-    // The page behind the drawer can carry a computers button with the same test id.
-    await this.page.getByTestId("agent-list-panel").getByTestId("sidebar-hosts-trigger").click();
+    await expect(this.page.getByTestId("sidebar-settings")).toBeVisible();
+    // The phone sidebar keeps Add project and the computers in its More sheet.
+    await this.page.getByTestId("sidebar-more").filter({ visible: true }).click();
+    await expect(this.page.getByTestId("sidebar-add-project")).toBeVisible();
+    await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);
-    await expect(this.page.getByTestId("sidebar-add-project")).toBeVisible();
-    await expect(this.page.getByTestId("sidebar-more")).toBeVisible();
-    await expect(this.page.getByTestId("sidebar-settings")).toBeVisible();
     await expect(this.page.getByTestId("welcome-screen")).toHaveCount(0);
     return this;
   }

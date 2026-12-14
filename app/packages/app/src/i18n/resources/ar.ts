@@ -1347,6 +1347,13 @@ export const ar: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "مساحات العمل",
+      new: "جديد",
+      more: "المزيد",
+      activity: "العمل والنشاط",
+      manage: "إدارة",
+    },
     view: {
       failed: "تعذر تحميل عرض الشريط الجانبي.",
       useDefault: "استخدام العرض الافتراضي",
@@ -1425,6 +1432,7 @@ export const ar: TranslationResources = {
       searchPlaceholder: "بحث عن المضيفين...",
     },
     actions: {
+      recentProjects: "المشاريع الأخيرة",
       addProject: "إضافة مشروع",
       newWorkspace: "مساحة عمل جديدة",
       hosts: "المضيفون",
@@ -1481,6 +1489,8 @@ export const ar: TranslationResources = {
         updateHostToRemove: "قم بتحديث Host لإزالة المشاريع.",
       },
       empty: {
+        addProjectDescription: "افتح مجلدًا أو مستودعًا",
+        importSessionDescription: "تابع جلسة وكيل سابقة",
         title: "لا توجد مشاريع حتى الآن",
         description: "أضف مشروعًا للبدء",
       },

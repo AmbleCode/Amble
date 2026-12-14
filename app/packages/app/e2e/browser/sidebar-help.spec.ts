@@ -24,8 +24,8 @@ async function openHelpMenu(page: Page): Promise<void> {
 
 /** A phone keeps Help behind the footer's caret, where it opens as a page of that menu. */
 async function openCompactHelpMenu(page: Page): Promise<void> {
-  await page.getByTestId("sidebar-footer-overflow").click();
-  await page.getByRole("menuitem", { name: "Help and support" }).click();
+  await page.getByTestId("sidebar-more").filter({ visible: true }).click();
+  await page.getByTestId("sidebar-help").filter({ visible: true }).click();
   await expect(page.getByTestId("sidebar-help-diagnostics")).toBeVisible();
 }
 
@@ -230,16 +230,15 @@ test.describe("compact sidebar help", () => {
     await expectDiagnosticReport(page);
   });
 
-  test("footer buttons provide finger-sized targets and accept taps beyond the glyph", async ({
-    page,
-  }) => {
+  test("bottom bar buttons provide finger-sized targets", async ({ page }) => {
     await gotoAppShell(page);
     await openCompactSidebar(page);
-    await expectFingerSizedFooterTargets(page);
-    await tapHelpNearTargetEdge(page);
-    await expect(page.getByTestId("sidebar-footer-overflow-menu")).toBeVisible();
-    await page.getByTestId("sidebar-help-diagnostics").click();
-    await expectDiagnosticReport(page);
+    for (const testID of ["sidebar-search", "sidebar-settings", "sidebar-global-new-workspace"]) {
+      const bounds = await page.getByTestId(testID).filter({ visible: true }).boundingBox();
+      // Layout can report a 44pt box as 43.99999, so compare at a hundredth of a point.
+      expect(bounds?.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE - 0.01);
+      expect(bounds?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE - 0.01);
+    }
   });
 
   test("offers diagnostics without advertising disabled keyboard shortcuts", async ({ page }) => {
@@ -256,27 +255,7 @@ test.describe("compact sidebar help", () => {
 
 async function openCompactSidebar(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Open menu", exact: true }).click();
-  await expect(page.getByTestId("sidebar-footer-bottom-line")).toBeVisible();
+  await expect(page.getByTestId("sidebar-more").filter({ visible: true })).toBeVisible();
 }
 
 const MIN_TARGET_SIZE = 44;
-
-async function expectFingerSizedFooterTargets(page: Page): Promise<void> {
-  const buttons = page.getByTestId("sidebar-footer-bottom-line").getByRole("button");
-  await expect(buttons).toHaveCount(5);
-  for (const button of await buttons.all()) {
-    const bounds = await button.boundingBox();
-    // Layout can report a 44pt box as 43.99999, so compare at a hundredth of a point.
-    expect(bounds?.width).toBeGreaterThanOrEqual(MIN_TARGET_SIZE - 0.01);
-    expect(bounds?.height).toBeGreaterThanOrEqual(MIN_TARGET_SIZE - 0.01);
-    // Glyphs stay at the composer toolbar size (some optically smaller); only the target grows.
-    const glyphWidth = await button.locator("svg").first().getAttribute("width");
-    expect(Number(glyphWidth)).toBeLessThanOrEqual(20);
-  }
-}
-
-async function tapHelpNearTargetEdge(page: Page): Promise<void> {
-  // A phone keeps Help behind the line's caret.
-  await page.getByTestId("sidebar-footer-overflow").tap({ position: { x: 40, y: 40 } });
-  await page.getByRole("menuitem", { name: "Help and support" }).tap();
-}

@@ -1358,6 +1358,13 @@ export const en = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Workspaces",
+      new: "New",
+      more: "More",
+      activity: "Work and activity",
+      manage: "Manage",
+    },
     view: {
       failed: "Sidebar view failed to load.",
       useDefault: "Use default view",
@@ -1436,6 +1443,7 @@ export const en = {
       searchPlaceholder: "Search hosts...",
     },
     actions: {
+      recentProjects: "Recent projects",
       addProject: "Add project",
       newWorkspace: "New workspace",
       hosts: "Hosts",
@@ -1492,6 +1500,8 @@ export const en = {
         updateHostToRemove: "Update the host to remove projects.",
       },
       empty: {
+        addProjectDescription: "Open a folder or repo",
+        importSessionDescription: "Continue a past agent session",
         title: "No projects yet",
         description: "Add a project to get started",
       },
