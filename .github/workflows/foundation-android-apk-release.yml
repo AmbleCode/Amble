@@ -1,0 +1,226 @@
+# Direct-download Android APK. Paseo publishes its Android APK on every release tag;
+# Amble does the same, but from a standard (non-Play) build signed with an Amble APK
+# release key that this workflow can read only through the AMBLE_APK_* environment
+# inputs. The Play upload key lives in android-signing and is never read here.
+#
+# Run by hand on main while main still reports the version being released, after the desktop
+# release for that version exists on AmbleCode/amble-releases. attach=false is a dry run: build,
+# sign, stage and report SHA-256 without touching a GitHub release. Everything that holds a secret
+# runs in the android-apk-release environment, which accepts only main.
+name: Amble Android APK release (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      public_tag:
+        description: Published release tag on AmbleCode/amble-releases (vX.Y.Z)
+        type: string
+        required: true
+      attach:
+        description: Attach the signed APK to that release (false builds and verifies only)
+        type: boolean
+        default: false
+      play_upload_cert_sha256:
+        description: Optional Play upload certificate SHA-256; the run refuses to ship an APK signed with it
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-android-apk-${{ inputs.public_tag }}
+  cancel-in-progress: false
+
+env:
+  PUBLIC_TAG: ${{ inputs.public_tag }}
+  PUBLIC_REPOSITORY: AmbleCode/amble-releases
+
+jobs:
+  verify:
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      apk: ${{ steps.release.outputs.apk }}
+      checksums: ${{ steps.release.outputs.checksums }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - name: Resolve the public release tag, asset names and shipped versions
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/amble-android-apk-release.mjs check --tag "$PUBLIC_TAG" \
+            | tee "$RUNNER_TEMP/apk-release-env.txt" >> "$GITHUB_OUTPUT"
+
+  release-checks:
+    needs: verify
+    uses: ./.github/workflows/release-checks.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  android-build:
+    needs: [verify, release-checks]
+    uses: ./.github/workflows/foundation-android-build.yml
+    with:
+      lane: mobile
+
+  android-sign:
+    needs: [verify, android-build]
+    runs-on: ubuntu-24.04
+    environment: android-apk-release
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      APK_UPLOAD: ${{ github.workspace }}/apk-upload
+    steps:
+      - name: Select isolated signing paths
+        run: |
+          echo "ANDROID_UNSIGNED=$RUNNER_TEMP/amble-android-unsigned" >> "$GITHUB_ENV"
+          echo "ANDROID_SIGNED=$RUNNER_TEMP/amble-android-apk-signed" >> "$GITHUB_ENV"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare pinned signing tools from the runner SDK
+        run: |
+          set -euo pipefail
+          sdkmanager_path="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" 'build-tools;36.0.0'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ needs.android-build.outputs.artifact_name }}
+          path: ${{ env.ANDROID_UNSIGNED }}
+      - name: Check dependency-free Android signing imports before credentials
+        run: node --test scripts/android-release-preflight.test.mjs
+      - name: Sign and verify the exact audited APK with the Amble APK release key
+        env:
+          ANDROID_SIGNING_ENV_PREFIX: AMBLE_APK_
+          AMBLE_APK_KEYSTORE_BASE64: ${{ secrets.AMBLE_APK_KEYSTORE_BASE64 }}
+          AMBLE_APK_KEYSTORE_PASSWORD: ${{ secrets.AMBLE_APK_KEYSTORE_PASSWORD }}
+          AMBLE_APK_KEY_ALIAS: ${{ vars.AMBLE_APK_KEY_ALIAS }}
+          AMBLE_APK_KEY_PASSWORD: ${{ secrets.AMBLE_APK_KEY_PASSWORD }}
+          AMBLE_APK_SIGNING_CERT_SHA256: ${{ vars.AMBLE_APK_SIGNING_CERT_SHA256 }}
+        run: node scripts/sign-foundation-android.mjs
+      - name: Refuse the Play upload identity for direct distribution
+        if: inputs.play_upload_cert_sha256 != ''
+        shell: bash
+        env:
+          PLAY_CERT: ${{ inputs.play_upload_cert_sha256 }}
+        run: |
+          set -euo pipefail
+          play="$(tr -d ':' <<< "${PLAY_CERT,,}")"
+          apk="$(node -p "require('$ANDROID_SIGNED/signing.json').certificateSha256")"
+          if [[ "$apk" == "$play" ]]; then
+            echo "::error::This APK is signed with the Play upload identity. Direct-download APKs ship from the AMBLE_APK key only; store that identity in a separate keystore."
+            exit 1
+          fi
+      - name: Stage the permanent public name, bytes and SHA-256
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/amble-android-apk-release.mjs stage \
+            --signed "$ANDROID_SIGNED" --output "$APK_UPLOAD" \
+            --version "$VERSION" --tag "$PUBLIC_TAG" | tee "$RUNNER_TEMP/apk-release.json"
+      - name: Record the artifact, signer and digest in the run summary
+        shell: bash
+        env:
+          ATTACH: ${{ inputs.attach }}
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync, statSync } from "node:fs";
+            const record = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/apk-release.json", "utf8"));
+            const apk = process.env.APK_UPLOAD + "/" + record.apk;
+            const lines = [
+              "### Amble Android APK",
+              "",
+              `- Release: \`${record.tag}\``,
+              `- File: \`${record.apk}\``,
+              `- Bytes: \`${statSync(apk).size}\``,
+              `- SHA-256: \`${record.sha256}\``,
+              `- Signer certificate SHA-256: \`${record.certificateSha256}\``,
+              `- Signing inputs: \`${record.keyEnvironmentPrefix}\``,
+              `- Attach: ${process.env.ATTACH === "true" ? "requested" : "dry run only"}`,
+              "",
+            ];
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n"));
+          '
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: apk-release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.APK_UPLOAD }}/*
+          if-no-files-found: error
+          retention-days: 7
+
+  android-attach:
+    needs: [verify, android-sign]
+    if: inputs.attach
+    runs-on: ubuntu-24.04
+    environment: android-apk-release
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: apk-release-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/apk-upload
+      - name: Require the existing public release and a stable (non-prerelease) channel
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          release="$(gh release view "$PUBLIC_TAG" --repo "$PUBLIC_REPOSITORY" \
+            --json tagName,isDraft,isPrerelease)"
+          node -e '
+            const release = JSON.parse(process.argv[1]);
+            if (release.isPrerelease) {
+              console.error("Direct-download APKs attach to stable releases only.");
+              process.exit(1);
+            }
+            if (release.isDraft) console.log("::warning::The release is still a draft; the APK becomes public when it is published.");
+            console.log(`release ${release.tagName} accepted`);
+          ' "$release"
+      - name: Attach the APK and its SHA-256 manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          upload="$RUNNER_TEMP/apk-upload"
+          gh release upload "$PUBLIC_TAG" \
+            "$upload/${{ needs.verify.outputs.apk }}" \
+            "$upload/${{ needs.verify.outputs.checksums }}" \
+            --clobber --repo "$PUBLIC_REPOSITORY"
+          assets="$(gh release view "$PUBLIC_TAG" --repo "$PUBLIC_REPOSITORY" --json assets)"
+          node -e '
+            const assets = JSON.parse(process.argv[1]).assets;
+            const wanted = [process.argv[2], process.argv[3]];
+            for (const name of wanted) {
+              if (!assets.some((asset) => asset.name === name)) {
+                console.error(`Missing release asset: ${name}`);
+                process.exit(1);
+              }
+            }
+            console.log(`attached ${wanted.join(" and ")}`);
+          ' "$assets" "${{ needs.verify.outputs.apk }}" "${{ needs.verify.outputs.checksums }}"
+          cat "$upload/${{ needs.verify.outputs.checksums }}"
