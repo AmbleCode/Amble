@@ -223,6 +223,7 @@ export function BotsKnowledgePanel({
             <KnowledgeContent
               target={entry.target}
               dot={data.dots.find((item) => item.id === entry.target.dotId) ?? entry.dot}
+              data={data}
               ports={ports}
               supported={ports.supports(entry.target.serverId)}
               active={active && selectedInstance && ports.supports(entry.target.serverId)}
@@ -242,7 +243,9 @@ function KnowledgeContent({
   active,
   supported,
   initialTab,
+  data,
 }: {
+  data: DotsData;
   target: BotsKnowledgeTarget;
   dot: Dot;
   ports: BotsKnowledgePanelPorts;
@@ -251,6 +254,15 @@ function KnowledgeContent({
   initialTab: "research" | "memories" | "learning";
 }) {
   const { t } = useTranslation();
+  // What the person calls a conversation and a Bot, where a record only holds its id.
+  const chatTitle = useCallback(
+    (agentId: string) => data.chats.find((chat) => chat.agentId === agentId)?.title || undefined,
+    [data.chats],
+  );
+  const botName = useCallback(
+    (dotId: string) => data.dots.find((item) => item.id === dotId)?.name.trim() || undefined,
+    [data.dots],
+  );
   const latest = useRef(ports);
   latest.current = ports;
   const alive = useRef(true);
@@ -463,6 +475,7 @@ function KnowledgeContent({
             notify={notify}
           />
           <LearningSection
+            chatTitle={chatTitle}
             target={target}
             model={model}
             ports={ports}
@@ -488,6 +501,7 @@ function KnowledgeContent({
           )}
         </View>
         <BotsKnowledgeCleanup
+          botName={botName}
           target={target}
           model={model}
           ports={ports}
@@ -927,6 +941,12 @@ function ResearchSaved({
     </>
   );
 }
+const failureKey = {
+  SEARCH_UNAVAILABLE: "researchFailedSearch",
+  SOURCE_DENIED: "researchFailedDenied",
+  SOURCE_FAILED: "researchFailedSource",
+  CANCELLED: "researchFailedCancelled",
+} as const;
 const outcomeKey = {
   complete: "outcomeComplete",
   partial: "outcomePartial",
@@ -991,7 +1011,7 @@ function ResearchCaptureCard({
       {open && (
         <>
           <Text selectable style={styles.text}>
-            {capture.draft.title} · {capture.draft.status}
+            {capture.draft.title}
           </Text>
           <Text selectable style={styles.text}>
             {capture.draft.brief}
@@ -1009,10 +1029,11 @@ function ResearchCaptureCard({
               {t("Limitation")}: {item}
             </Text>
           ))}
-          {!!capture.draft.errorCode && <Text style={styles.error}>{capture.draft.errorCode}</Text>}
+          {!!capture.draft.errorCode && (
+            <Text style={styles.error}>{k(failureKey[capture.draft.errorCode])}</Text>
+          )}
           <Text selectable style={styles.muted}>
-            {t("Agent-reported evidence")}: {capture.origin.agentId} ·{" "}
-            {new Date(capture.origin.createdAt).toLocaleString()} · {capture.id}
+            {t("Agent-reported evidence")} · {new Date(capture.origin.createdAt).toLocaleString()}
           </Text>
           <View style={styles.row}>
             <Button variant="outline" onPress={exportCapture}>
@@ -1693,7 +1714,14 @@ function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
     eligible: !!snapshot?.latestCapture?.learningEligible,
   };
 }
-function LearningSection({ target, model, ports, disabled, notify }: SectionProps) {
+function LearningSection({
+  target,
+  model,
+  ports,
+  disabled,
+  notify,
+  chatTitle,
+}: SectionProps & { chatTitle(agentId: string): string | undefined }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
@@ -1722,6 +1750,8 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
   const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
   const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
   const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
+  const skillNames = useAppliedSkillNames(target, ports, snapshot?.proposals, !disabled);
+  const captureName = useCaptureName(evidence, snapshot);
   const proposalDisplay = useMemo(
     () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
     [proposalKind, t],
@@ -1882,6 +1912,9 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
             onPrepareNew={prepareNew}
             preparingNewSkill={preparingNewSkill}
             canDeliver={learning && skillDelivery}
+            source={chatTitle(proposal.origin.agentId)}
+            captureName={captureName}
+            appliedName={skillNames.get(proposal.appliedSkill?.id ?? "")}
           />
         </Fragment>
       ))}
@@ -1910,6 +1943,10 @@ interface ProposalProps extends SectionProps {
   onPrepareNew(proposal: BotLearningProposal): Promise<void>;
   preparingNewSkill: boolean;
   canDeliver: boolean;
+  /** The title of the conversation that proposed it, when this device knows it. */
+  source?: string;
+  captureName(id: string): string | undefined;
+  appliedName?: string;
 }
 function LearningProposalCard({
   proposal,
@@ -1924,6 +1961,9 @@ function LearningProposalCard({
   onPrepareNew,
   preparingNewSkill,
   canDeliver,
+  source,
+  captureName,
+  appliedName,
 }: ProposalProps) {
   const { t } = useTranslation();
   const skillReady =
@@ -1988,13 +2028,14 @@ function LearningProposalCard({
         {proposal.content}
       </Text>
       <Text selectable style={styles.muted}>
-        {t("Evidence capture IDs")}: {proposal.captureIds.join(", ")} · {t("Source conversation")}:{" "}
-        {proposal.origin.agentId}
+        {source ? `${t("Source conversation")}: ${source} · ` : ""}
+        {new Date(proposal.origin.createdAt).toLocaleString()}
       </Text>
-      {proposal.captureIds.map((id) => (
+      {proposal.captureIds.map((id, index) => (
         <ProposalEvidence
           key={id}
           id={id}
+          name={captureName(id) ?? (proposal.captureIds.length > 1 ? String(index + 1) : undefined)}
           capture={evidence[id]}
           disabled={disabled}
           onRead={readEvidence}
@@ -2042,12 +2083,53 @@ function LearningProposalCard({
       )}
       {proposal.appliedSkill && (
         <Text selectable style={styles.muted}>
-          {t("Applied to existing skill")}: {proposal.appliedSkill.id} ·{" "}
-          {proposal.appliedSkill.revision}
+          {appliedName ? `${t("Applied to existing skill")}: ${appliedName}` : k("proposalApplied")}
         </Text>
       )}
     </View>
   );
+}
+/** A record already read, the newest or an archived one names its evidence before it is opened. */
+function useCaptureName(
+  evidence: Record<string, BotResearchCapture>,
+  snapshot: BotsKnowledgeModelState["snapshot"],
+) {
+  return useCallback(
+    (id: string) =>
+      [evidence[id], snapshot?.latestCapture, ...(snapshot?.archive ?? [])].find(
+        (row) => row?.id === id,
+      )?.draft.title,
+    [evidence, snapshot],
+  );
+}
+/** The names of the skills that approved drafts were applied to, read only when one was. */
+function useAppliedSkillNames(
+  target: BotsKnowledgeTarget,
+  ports: BotsKnowledgePanelPorts,
+  proposals: BotLearningProposal[] | undefined,
+  active: boolean,
+): ReadonlyMap<string, string> {
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const applied = (proposals ?? []).flatMap((row) => row.appliedSkill?.id ?? []).join("\n");
+  const latest = useRef(ports);
+  latest.current = ports;
+  useEffect(() => {
+    if (!applied || !active) return;
+    let current = true;
+    // A plain read beside the panel's own requests; without it the card just says it was applied.
+    void latest.current
+      .request(target.serverId, { action: "list_skills", agentId: target.agentId })
+      .then((result) => {
+        if (current && result.type === "skills")
+          setNames(new Map(result.skills.map((skill) => [skill.id, skill.name])));
+        return null;
+      })
+      .catch(() => null);
+    return () => {
+      current = false;
+    };
+  }, [applied, active, target.serverId, target.agentId]);
+  return names;
 }
 function SkillReadyNotes({ hasPrepare, canDeliver }: { hasPrepare: boolean; canDeliver: boolean }) {
   const { t } = useTranslation();
@@ -2111,28 +2193,31 @@ function ApprovalConsequence({ kind }: { kind: BotLearningProposal["kind"] }) {
 }
 function ProposalEvidence({
   id,
+  name,
   capture,
   disabled,
   onRead,
 }: {
   id: string;
+  name?: string;
   capture?: BotResearchCapture;
   disabled: boolean;
   onRead(id: string): Promise<void>;
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
   const read = useCallback(() => {
     void onRead(id);
   }, [onRead, id]);
   return (
     <View style={styles.section}>
       <Button variant="outline" disabled={disabled} onPress={read}>
-        {t("Review evidence")} · {id}
+        {name ? `${t("Review evidence")} · ${name}` : t("Review evidence")}
       </Button>
       {capture && (
         <>
           <Text selectable style={styles.text}>
-            {capture.draft.title} · {capture.draft.status}
+            {capture.draft.title} · {k(outcomeKey[capture.draft.status])}
           </Text>
           <Text selectable style={styles.muted}>
             {capture.draft.query}
