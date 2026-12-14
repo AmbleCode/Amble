@@ -206,6 +206,7 @@ import { OpenInFileManagerMenuItem } from "@/workspace/open-in-file-manager/menu
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import type { HostBadgeModel } from "@/hosts/appearance";
 import { useHostBadges } from "@/hosts/use-host-badges";
+import { CHAT_PROJECT_VIEW_KEY } from "@/projects/chat-project";
 import { useSidebarRowItems } from "@/components/sidebar/display-preferences/model";
 import { PullRequestStateIcon } from "@/git/pull-request-state-icon";
 import { bySizing } from "@/components/ui/control-geometry";
@@ -2776,6 +2777,16 @@ function ProjectModeList({
     );
   }, []);
 
+  // The shared Chats group mixes computers, so this one is named there like the others.
+  const rowItems = useSidebarRowItems();
+  const chatsSpanComputers = projects.some(
+    (project) => project.viewKey === CHAT_PROJECT_VIEW_KEY && project.hosts.length > 1,
+  );
+  const chatHostBadgeByServerId = useHostBadges({
+    enabled: rowItems.host && chatsSpanComputers,
+    labelThisComputer: true,
+  });
+
   const renderProjectBlock = useCallback(
     (
       item: SidebarProjectEntry,
@@ -2811,7 +2822,11 @@ function ProjectModeList({
           dragHandleProps={dragState.dragHandleProps}
           creatingWorkspaceIds={creatingWorkspaceIds}
           activeWorkspaceSelection={activeWorkspaceSelection}
-          hostBadgeByServerId={hostBadgeByServerId}
+          hostBadgeByServerId={
+            item.viewKey === CHAT_PROJECT_VIEW_KEY && chatsSpanComputers
+              ? chatHostBadgeByServerId
+              : hostBadgeByServerId
+          }
           supportsMultiplicityByServerId={supportsMultiplicityByServerId}
           supportsPinningByServerId={supportsPinningByServerId}
           onToggleWorkspacePin={onToggleWorkspacePin}
@@ -2829,6 +2844,8 @@ function ProjectModeList({
       dragGestureHostActive,
       handleWorkspaceReorder,
       hostBadgeByServerId,
+      chatHostBadgeByServerId,
+      chatsSpanComputers,
       supportsMultiplicityByServerId,
       supportsPinningByServerId,
       onToggleWorkspacePin,

@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
+import { CHAT_PROJECT_VIEW_KEY } from "./chat-project";
 import { buildWorkspaceStructureProjects, createProjectViewKey } from "./workspace-structure";
 
 function project(input: {
@@ -302,4 +303,37 @@ test("time ties use workspace identity so renaming cannot move Created rows", ()
   expect(
     buildWorkspaceStructureProjects({ sessions, workspaceSort: "created" })[0].workspaceKeys,
   ).toEqual(["h:a", "h:b"]);
+});
+
+test("shares one Chats header across computers and remembers each computer's old key", () => {
+  const chats = (id: string, root: string): ProjectDescriptor => ({
+    ...project({ id, key: null, root, name: "Chats" }),
+    projectKind: "non_git",
+  });
+  const result = buildWorkspaceStructureProjects({
+    sessions: [
+      {
+        serverId: "host-a",
+        projects: [chats("prj_a", "C:\\home\\chat-workspaces\\Chats")],
+        workspaces: [workspace("ws-a", "prj_a", "C:/home/chat-workspaces/Chats/one")],
+      },
+      {
+        serverId: "host-b",
+        projects: [chats("prj_b", "/home/b/chat-workspaces/Chats")],
+        workspaces: [workspace("ws-b", "prj_b", "/home/b/chat-workspaces/Chats/two")],
+      },
+    ],
+  });
+
+  expect(result).toHaveLength(1);
+  expect(result[0]?.viewKey).toBe(CHAT_PROJECT_VIEW_KEY);
+  expect(result[0]?.hosts.map((host) => [host.serverId, host.projectId])).toEqual([
+    ["host-a", "prj_a"],
+    ["host-b", "prj_b"],
+  ]);
+  expect(result[0]?.workspaceKeys.toSorted()).toEqual(["host-a:ws-a", "host-b:ws-b"]);
+  expect(result[0]?.previousViewKeys).toEqual([
+    createProjectViewKey({ kind: "placement", serverId: "host-a", projectId: "prj_a" }),
+    createProjectViewKey({ kind: "placement", serverId: "host-b", projectId: "prj_b" }),
+  ]);
 });

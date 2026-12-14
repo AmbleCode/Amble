@@ -15,9 +15,11 @@ import { useSessionStore } from "@/stores/session-store";
 export function useHostBadges({
   enabled,
   chosenOnly = false,
+  labelThisComputer = false,
 }: {
   enabled: boolean;
   chosenOnly?: boolean;
+  labelThisComputer?: boolean;
 }): ReadonlyMap<string, HostBadgeModel> {
   const hosts = useHosts();
   const localServerId = useLocalDaemonServerId();
@@ -42,6 +44,15 @@ export function useHostBadges({
       detectedMachineKindByServerId,
       enabled,
       chosenOnly,
+      labelThisComputer,
     });
-  }, [hosts, localDaemon.status, localServerId, detectedMachineKinds, enabled, chosenOnly]);
+  }, [
+    hosts,
+    localDaemon.status,
+    localServerId,
+    detectedMachineKinds,
+    enabled,
+    chosenOnly,
+    labelThisComputer,
+  ]);
 }
