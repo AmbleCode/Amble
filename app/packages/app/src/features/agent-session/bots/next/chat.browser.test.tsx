@@ -5,6 +5,7 @@
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { View } from "react-native";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -12,6 +13,8 @@ import type { Theme } from "@/styles/theme";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { BotsChat, type BotsChatRequest } from "./chat";
+import { DesktopWindowControls } from "@/components/desktop/window-controls";
+import { WindowChromeProvider, WindowChromeRegion } from "@/utils/desktop-window";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 const start = vi.hoisted(() => ({ dot: "", text: "", disabled: false, calls: 0 }));
@@ -207,9 +210,23 @@ async function mount(input: {
   textRequest?: { key: string; text: string };
   openInCurrent?: (botId?: string) => void;
   chatRequest?: BotsChatRequest;
+  /** The desktop window around the chat: its button style and whether the chat ends it. */
+  desktop?: { mode: "custom-windows" | "native-mac"; rightPane?: boolean };
 }) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(1440, 900);
+  const desktop = input.desktop;
+  if (desktop) {
+    vi.stubGlobal("paseoDesktop", {
+      windowChromeMode: desktop.mode,
+      window: {
+        getCurrentWindow: () => ({
+          isFullscreen: async () => false,
+          onResized: async () => () => undefined,
+        }),
+      },
+    });
+  }
   const container = document.createElement("div");
   container.style.height = "900px";
   container.style.display = "flex";
@@ -224,18 +241,20 @@ async function mount(input: {
     <QueryClientProvider client={client}>
       <ReducedMotionConfig mode={ReduceMotion.Always} />
       <SharedScreenTheme>
-        <BotsChat
-          data={input.data ?? device()}
-          dot={input.dot ?? writer}
-          hostId={input.hostId ?? null}
-          size="wide"
-          openInCurrent={openInCurrent}
-          showBotPanel={showBotPanel}
-          chatRequest={chatRequest}
-          onChatRequestApplied={onChatRequestApplied}
-          onShownChat={onShownChat}
-          textRequest={input.textRequest}
-        />
+        <InWindow desktop={desktop}>
+          <BotsChat
+            data={input.data ?? device()}
+            dot={input.dot ?? writer}
+            hostId={input.hostId ?? null}
+            size="wide"
+            openInCurrent={openInCurrent}
+            showBotPanel={showBotPanel}
+            chatRequest={chatRequest}
+            onChatRequestApplied={onChatRequestApplied}
+            onShownChat={onShownChat}
+            textRequest={input.textRequest}
+          />
+        </InWindow>
       </SharedScreenTheme>
     </QueryClientProvider>
   );
@@ -247,6 +266,26 @@ async function mount(input: {
   const request = async (chatRequest: BotsChatRequest) =>
     act(async () => root.render(render(chatRequest)));
   return { openInCurrent, showBotPanel, onShownChat, onChatRequestApplied, request };
+}
+
+function InWindow({
+  desktop,
+  children,
+}: {
+  desktop?: { rightPane?: boolean };
+  children: React.ReactNode;
+}) {
+  if (!desktop) return children;
+  return (
+    <WindowChromeProvider>
+      <View style={{ flex: 1 }}>
+        <WindowChromeRegion corners={desktop.rightPane ? "top-left" : "both"}>
+          {children}
+        </WindowChromeRegion>
+      </View>
+      <DesktopWindowControls />
+    </WindowChromeProvider>
+  );
 }
 
 function testId(id: string): HTMLElement | null {
@@ -374,6 +413,25 @@ describe("a Bot's chat in the new layout", () => {
     });
     expect(testId("conversation-panel")).toBeNull();
     expect(start.dot).toBe("scout");
+  });
+
+  it("starts the header below the window buttons where the chat ends the window", async () => {
+    await mount({ desktop: { mode: "custom-windows" } });
+    await expect.element(page.getByTestId("desktop-window-controls")).toBeVisible();
+    const buttons = testId("desktop-window-controls")!.getBoundingClientRect();
+    const actions = testId("bots-next-chat-actions")!.getBoundingClientRect();
+    expect(actions.top).toBeGreaterThanOrEqual(buttons.bottom);
+    await page.screenshot({ path: "window-controls-after.png" });
+  });
+
+  it.each([
+    ["a right pane holds the corner", { mode: "custom-windows", rightPane: true }],
+    ["macOS draws its own buttons on the left", { mode: "native-mac" }],
+  ] as const)("adds no strip when %s", async (_name, desktop) => {
+    await mount({ desktop });
+    await expect.element(page.getByTestId("bots-next-chat-header")).toBeVisible();
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(testId("bots-next-chat-window-strip")).toBeNull();
   });
 
   it("R12 shows the Bot's face, name, status and actions; New chat returns to the composer", async () => {
