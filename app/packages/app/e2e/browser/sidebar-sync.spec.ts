@@ -13,8 +13,7 @@ import {
   toggleProjectFilter,
 } from "../support/helpers/sidebar";
 
-const description =
-  "Project and workspace order, expanded sections, grouping and filters follow you between connected devices. Offline edits sync after reconnection. Requires the updated Host daemon.";
+const description = "Syncs your chats, pins and sidebar layout across devices.";
 const projectList = (page: Page) => page.getByTestId("sidebar-project-workspace-list-scroll");
 const statusList = (page: Page) => page.getByTestId("sidebar-status-list-scroll");
 

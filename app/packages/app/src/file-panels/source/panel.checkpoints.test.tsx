@@ -76,8 +76,9 @@ const props = {
 it.each([
   ["read-only", false],
   ["editable", true],
-])("offers file checkpoints on the %s source view", async (_name, web) => {
+])("does not show file checkpoints on the %s source view", async (_name, web) => {
   host.web = web;
   render(<TextFilePanel {...props} />);
-  expect(await screen.findByText("File checkpoints")).toBeTruthy();
+  await Promise.resolve();
+  expect(screen.queryByText("File checkpoints")).toBeNull();
 });

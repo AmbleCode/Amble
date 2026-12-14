@@ -1209,6 +1209,11 @@ export class MockLoadTestAgentSession implements AgentSession {
     return { kind: "at_target" };
   }
 
+  async previewRewindFiles(): Promise<{ files: []; insertions: number; deletions: number }> {
+    this.failConfiguredRewind();
+    return { files: [], insertions: 0, deletions: 0 };
+  }
+
   async revertFiles(input: { messageId: string }): Promise<void> {
     this.failConfiguredRewind();
     this.validateRewindTarget(input.messageId);

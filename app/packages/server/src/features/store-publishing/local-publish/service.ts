@@ -634,8 +634,13 @@ export function createLocalPublishManager(
     assertAuthorized?: () => void,
   ): Promise<string> {
     if (active) {
-      if (active.workspaceId === workspaceId && active.appId === appId) return active.runId;
-      throw new LocalPublishError(LOCAL_PUBLISH_CODES.BUSY);
+      if (active.workspaceId !== workspaceId || active.appId !== appId)
+        throw new LocalPublishError(LOCAL_PUBLISH_CODES.BUSY);
+      const attempt = attempts.get(key(workspaceId, appId));
+      if (attempt?.runId !== active.runId || attempt.status === "building") return active.runId;
+      // That run already reported its result and is only cleaning up. Joining it
+      // would answer this request without building anything.
+      await active.done;
     }
     const scope = await executionScope(workspaceId);
     await pruneUnusedArtifacts();

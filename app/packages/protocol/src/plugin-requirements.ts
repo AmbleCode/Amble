@@ -58,8 +58,9 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
     declared === undefined
       ? "This plugin has no requirements.paseo and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.paseo range."
       : `Use a compatible plugin version or update the ${input.runtime}.`;
+  const displayVersion = input.productVersion?.trim() || input.version;
   throw new Error(
-    `Plugin "${input.id}" requires ${appRange === undefined ? "runtime" : "app runtime"} ${range}. Your ${input.runtime} is ${input.version}. ${action} Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-compatibility`,
+    `Plugin "${input.id}" requires ${appRange === undefined ? "runtime" : "app runtime"} ${range}. Your ${input.runtime} is ${displayVersion}. ${action} Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-compatibility`,
   );
 }
 
