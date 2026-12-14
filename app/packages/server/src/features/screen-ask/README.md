@@ -7,5 +7,6 @@ Answers one question about text or a picture the person selected in the desktop 
   or chat history.
 - Only a connection made on this computer may ask. Paired devices and the relay are refused.
 - The capture is not written or logged here. Claude Code writes its own session transcript
-  while the turn runs; it is deleted when the session closes (see `providers/claude`).
+  while the turn runs; its one-time transcript folder is removed when the session closes,
+  also after an error or cancel. A killed or crashed host can leave it behind.
 - The capture side lives in `packages/desktop/src/features/screen-ask/`.

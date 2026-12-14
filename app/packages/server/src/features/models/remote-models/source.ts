@@ -9,6 +9,7 @@ import type {
   AgentSession,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
+import { SCRATCH_CWD_PREFIX } from "../../../server/agent/providers/claude/scratch-transcript.js";
 import {
   RemoteModelInputSchema,
   RemoteModelOutputSchema,
@@ -819,7 +820,7 @@ export async function completeSourceInference(
     return completeLocalSourceInference(request, deps, admission, startedAt);
   let scratch = "";
   try {
-    scratch = await mkdtemp(join(tmpdir(), "amble-remote-source-"));
+    scratch = await mkdtemp(join(tmpdir(), SCRATCH_CWD_PREFIX));
   } catch {
     fail("SOURCE_FAILED", "scratch");
   }

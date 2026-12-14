@@ -141,6 +141,7 @@ import {
 } from "./rewind.js";
 import { normalizeProviderReplayTimestamp } from "../../provider-history-timestamps.js";
 import { claudeConfigDir, claudeProjectDirSync, claudeTranscriptPath } from "./project-dir.js";
+import { removeScratchTranscriptDir, scratchTranscriptDir } from "./scratch-transcript.js";
 import {
   classifyProviderAccountFailure,
   readClaudeRateLimitSignal,
@@ -3942,6 +3943,26 @@ class ClaudeAgentSession implements AgentSession {
   }
 
   async close(): Promise<void> {
+    // Resolved before anything can remove the one-time folder.
+    const scratch =
+      this.persistSession === false && this.config.remoteInference
+        ? scratchTranscriptDir(this.config.cwd, claudeConfigDir(this.harnessEnvironment))
+        : null;
+    try {
+      await this.closeRuntime();
+    } finally {
+      if (scratch) {
+        await removeScratchTranscriptDir(scratch).catch((error: unknown) => {
+          this.logger.warn(
+            { err: error, path: scratch },
+            "Failed to delete one-time Claude transcript",
+          );
+        });
+      }
+    }
+  }
+
+  private async closeRuntime(): Promise<void> {
     this.logger.trace(
       {
         agentId: this.agentId,
