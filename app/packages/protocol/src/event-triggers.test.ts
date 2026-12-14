@@ -139,3 +139,26 @@ describe("event trigger management messages (ADR-0184)", () => {
     ).toBe(true);
   });
 });
+
+describe("who may start a trigger", () => {
+  const vendor = {
+    kind: "vendor",
+    provider: "github",
+    secret: "12345678",
+    events: ["issues.opened"],
+    filters: {},
+  };
+
+  it("is optional on create and update, so an earlier app still parses", () => {
+    for (const request of [
+      { ...create, source: vendor },
+      { ...create, source: { ...vendor, senders: { users: ["*"] } } },
+      { action: "update", id: "t", senders: { associations: ["OWNER"] } },
+    ])
+      expect(EventTriggersRequestSchema.safeParse(request).success).toBe(true);
+    for (const senders of [{ associations: [] }, { associations: ["ADMIN"] }, { teams: ["a"] }])
+      expect(
+        EventTriggersRequestSchema.safeParse({ action: "update", id: "t", senders }).success,
+      ).toBe(false);
+  });
+});

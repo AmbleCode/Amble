@@ -1115,6 +1115,15 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     // trigger picker keeps its hand-off to Tasks there. Nothing is sent.
     if (this.getLastServerInfoMessage()?.features?.eventTriggers !== true)
       throw new Error("EVENT_TRIGGER_UNAVAILABLE");
+    // COMPAT(eventTriggerSenders): added in 0.2.6. Never send a sender limit to a host that would
+    // not enforce it.
+    const limitsSenders =
+      (request.action === "create" &&
+        request.source.kind === "vendor" &&
+        request.source.senders !== undefined) ||
+      (request.action === "update" && request.senders !== undefined);
+    if (limitsSenders && this.getLastServerInfoMessage()?.features?.eventTriggerSenders !== true)
+      throw new Error("EVENT_TRIGGER_UNAVAILABLE");
     const { EventTriggersRequestSchema, EventTriggersResultSchema } =
       await import("@getpaseo/protocol/event-triggers");
     const response =

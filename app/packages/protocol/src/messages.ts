@@ -6388,6 +6388,8 @@ export const ServerInfoStatusPayloadSchema = z
         botRoomTranscript: z.boolean().optional(),
         // COMPAT(eventTriggers, ADR-0184): Owner-only event triggers. Absent hosts keep the Tasks hand-off.
         eventTriggers: z.boolean().optional(),
+        // COMPAT(eventTriggerSenders): added in 0.2.6. The host limits who may start a trigger.
+        eventTriggerSenders: z.boolean().optional(),
         // COMPAT(botIsolation): optional; absent hosts run Chords bots on the host and the
         // Performance switch is disabled with an explanation. Older clients ignore it.
         botIsolation: z.boolean().optional(),

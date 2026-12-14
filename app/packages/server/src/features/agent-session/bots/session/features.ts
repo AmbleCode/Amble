@@ -23,6 +23,8 @@ export function botsSessionFeatureFlags(session: {
     botRoomTranscript: session.allowsBotCapability("roomTranscript"),
     // COMPAT(eventTriggers, ADR-0184): the host manages the Owner's event triggers.
     eventTriggers: session.allowsBotCapability("eventTriggers"),
+    // COMPAT(eventTriggerSenders): added in 0.2.6. The same service holds and enforces the list.
+    eventTriggerSenders: session.allowsBotCapability("eventTriggers"),
     botSpecialists: session.allowsBotCapability("specialists"),
     botAccountSpecialists: session.allowsBotCapability("accountSpecialists"),
     botKnowledge: session.allowsBotCapability("knowledge"),

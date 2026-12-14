@@ -79,6 +79,7 @@ const client = {
                   provider: request.source.provider,
                   events: request.source.events,
                   filters: request.source.filters,
+                  senders: request.source.senders,
                   hasSecret: true,
                 },
         }),
@@ -365,8 +366,11 @@ test.each(WIDTHS)(
       secret: VENDOR_SECRET,
       events: ["pull_request.opened"],
       filters: { repo: "acme/app" },
+      // A pull request event starts at repository members.
+      senders: { associations: ["OWNER", "MEMBER", "COLLABORATOR"] },
     });
     expect(sent!.mode).toBe("act");
+    expect(text(container)).toContain(EN.audienceMembers);
     // The vendor secret is not on the page, in the one-time block or in the card.
     expect(container.innerHTML).not.toContain(VENDOR_SECRET);
     expect(text(container)).toContain(EN.issuedVendorNote);
@@ -501,6 +505,39 @@ test.each(WIDTHS)(
     expect(text(container)).toContain("Expired");
     expect(text(container)).not.toContain(EN.turnOn);
     expect(text(container)).toContain(EN.edit);
+    noOverflow(container);
+  },
+);
+
+test.each(WIDTHS)(
+  "a trigger nobody was chosen for asks for a choice before it can run at %ipx",
+  async (width) => {
+    const container = await mount(width, [
+      view({
+        state: "review",
+        source: {
+          kind: "vendor",
+          provider: "github",
+          events: ["issues.opened"],
+          filters: {},
+          hasSecret: true,
+        },
+      }),
+    ]);
+    await settle();
+    expect(text(container)).toContain(EN.sendersMissing);
+    expect(text(container)).not.toContain(EN.review);
+    await page.getByRole("button", { name: EN.chooseSenders }).click();
+    await page.getByRole("button", { name: EN.saveChanges }).click();
+    expect(text(container)).toContain(EN.errSenders);
+    expect(calls("update")).toHaveLength(0);
+    await choose("event-trigger-audience-button", EN.audienceSpecific);
+    await userEvent.fill(page.getByLabelText(EN.fieldPeopleGithub), "@octo, dev");
+    await page.getByRole("button", { name: EN.saveChanges }).click();
+    await settle();
+    expect(calls("update")).toEqual([
+      { action: "update", id: "t-existing", senders: { users: ["octo", "dev"] } },
+    ]);
     noOverflow(container);
   },
 );

@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { EventTriggerViewWire } from "@getpaseo/protocol/event-triggers";
 import {
+  audienceChoices,
+  audienceOf,
   classifyFailure,
   createRequest,
   daysLeft,
   draftError,
   draftFromView,
   emptyEventTriggerDraft,
+  needsSenders,
+  shownAudience,
   updateRequest,
   type EventTriggerDraft,
 } from "./model";
@@ -32,6 +36,7 @@ const vendorView: EventTriggerViewWire = {
     provider: "github",
     events: ["pull_request.opened"],
     filters: { repo: "a/b" },
+    senders: { associations: ["OWNER", "MEMBER", "COLLABORATOR"] },
     hasSecret: true,
   },
   state: "on",
@@ -52,6 +57,8 @@ describe("event trigger draft", () => {
       events: [],
       filters: {},
       expiresInDays: null,
+      audience: null,
+      people: "",
     });
     expect(createRequest(AGENT, draft)).toBeNull();
   });
@@ -96,6 +103,7 @@ describe("event trigger draft", () => {
         events: ["issues.opened"],
         // Only this provider's filters, trimmed, none empty.
         filters: { repo: "a/b" },
+        senders: { associations: ["OWNER", "MEMBER", "COLLABORATOR"] },
       },
     });
   });
@@ -130,6 +138,74 @@ describe("event trigger draft", () => {
       expiresInDays: 14,
     });
     expect(updateRequest(vendorView, { ...draft, events: [] })).toBeNull();
+  });
+});
+
+describe("who can start a trigger", () => {
+  const github = (patch: Partial<EventTriggerDraft> = {}) =>
+    filled({ source: "github", secret: "long-enough-secret", events: ["issues.opened"], ...patch });
+  const sent = (draft: EventTriggerDraft) => {
+    const source = createRequest(AGENT, draft)?.source;
+    return source?.kind === "vendor" ? source.senders : undefined;
+  };
+
+  it("starts repository events at members and writes Everyone out", () => {
+    expect(shownAudience(github())).toBe("members");
+    expect(sent(github({ audience: "everyone" }))).toEqual({ users: ["*"] });
+    expect(sent(github({ events: ["push"] }))).toEqual({ users: ["*"] });
+    expect(sent(github({ source: "linear", events: ["issue.created"] }))).toEqual({ users: ["*"] });
+  });
+
+  it("never widens on its own when an event without an author is added", () => {
+    expect(draftError(github({ events: ["issues.opened", "push"] }))).toBe("errSenders");
+    expect(draftError(github({ audience: "members", events: ["issues.opened", "push"] }))).toBe(
+      "errSenders",
+    );
+    expect(audienceChoices("github", ["issues.opened", "push"])).toEqual(["everyone", "specific"]);
+  });
+
+  it("takes named people, and needs at least one", () => {
+    expect(draftError(github({ audience: "specific", people: " , * " }))).toBe("errPeople");
+    expect(sent(github({ audience: "specific", people: "@octo, dev octo" }))).toEqual({
+      users: ["octo", "dev"],
+    });
+  });
+
+  it("asks before saving a trigger nobody was chosen for", () => {
+    const legacy: EventTriggerViewWire = {
+      ...vendorView,
+      state: "review",
+      source: {
+        kind: "vendor",
+        provider: "github",
+        events: ["pull_request.opened"],
+        filters: { repo: "a/b" },
+        hasSecret: true,
+      },
+    };
+    expect(needsSenders(legacy)).toBe(true);
+    const draft = draftFromView(legacy);
+    expect(shownAudience(draft)).toBeNull();
+    expect(draftError(draft, true)).toBe("errSenders");
+    expect(updateRequest(legacy, { ...draft, audience: "everyone" })).toEqual({
+      action: "update",
+      id: "t1",
+      senders: { users: ["*"] },
+    });
+  });
+
+  it("leaves a list it cannot show as it is", () => {
+    const custom = audienceOf({ associations: ["OWNER"] });
+    expect(custom.audience).toBe("keep");
+    const draft = { ...draftFromView(vendorView), ...custom };
+    expect(updateRequest(vendorView, draft)).toEqual({ action: "update", id: "t1" });
+  });
+
+  it("asks for nothing on a computer that cannot hold a list", () => {
+    const draft = github({ events: ["issues.opened", "push"] });
+    expect(draftError(draft, false, false)).toBeNull();
+    const source = createRequest(AGENT, draft, false)?.source;
+    expect(source && "senders" in source).toBe(false);
   });
 });
 
