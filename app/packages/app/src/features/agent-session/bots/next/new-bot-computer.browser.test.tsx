@@ -8,6 +8,12 @@ import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { type Theme } from "@/styles/theme";
+import {
+  type HostRuntimeConnectionStatus,
+  useHostRuntimeConnectionStatus,
+  useHostRuntimeConnectionStatuses,
+  useHosts,
+} from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { dotsRepository } from "../device-store";
@@ -16,35 +22,9 @@ import { bindSeamHost, type SeamClient } from "../seams/host";
 import { NewBotModal } from "./create-modals";
 import { createNamedBot } from "./new-bot";
 
-const computers = vi.hoisted(() => ({
-  list: [] as { serverId: string; label: string; status: string }[],
-}));
-
-vi.mock("@/runtime/host-runtime", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@/runtime/host-runtime")>();
-  let hosts: unknown;
-  let statuses: unknown;
-  let seen: unknown;
-  const refresh = () => {
-    if (seen === computers.list) return;
-    seen = computers.list;
-    hosts = computers.list.map(({ serverId, label }) => ({
-      serverId,
-      label,
-      appearance: { icon: "auto", color: null },
-      connections: [],
-      preferredConnectionId: null,
-    }));
-    statuses = new Map(computers.list.map((entry) => [entry.serverId, entry.status]));
-  };
-  return {
-    ...original,
-    useHosts: () => (refresh(), hosts),
-    useHostRuntimeConnectionStatuses: () => (refresh(), statuses),
-    useHostRuntimeConnectionStatus: (serverId: string) =>
-      computers.list.find((entry) => entry.serverId === serverId)?.status ?? "offline",
-  };
-});
+// Spies, not a factory: a factory that imports the original never finishes, because the original's
+// own imports lead back to the module being mocked, and the file hangs before its first test.
+vi.mock("@/runtime/host-runtime", { spy: true });
 vi.mock("react-native-unistyles", async (importOriginal) => {
   const original = await importOriginal<typeof import("react-native-unistyles")>();
   const palettes = await import("@/styles/theme");
@@ -104,8 +84,25 @@ vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/mod
 
 let cleanup: (() => Promise<void>) | null = null;
 
-function computer(serverId: string, label: string, status = "online") {
+function computer(serverId: string, label: string, status: HostRuntimeConnectionStatus = "online") {
   return { serverId, label, status };
+}
+
+/** The computers this device has saved, held still between renders as the real store holds them. */
+function saveComputers(...saved: ReturnType<typeof computer>[]) {
+  const hosts = saved.map(({ serverId, label }) => ({
+    serverId,
+    label,
+    appearance: { icon: "auto", color: null },
+    connections: [],
+    preferredConnectionId: null,
+  })) as unknown as ReturnType<typeof useHosts>;
+  const statuses = new Map(saved.map((entry) => [entry.serverId, entry.status]));
+  vi.mocked(useHosts).mockReturnValue(hosts);
+  vi.mocked(useHostRuntimeConnectionStatuses).mockReturnValue(statuses);
+  vi.mocked(useHostRuntimeConnectionStatus).mockImplementation(
+    (serverId) => statuses.get(serverId) ?? "offline",
+  );
 }
 
 function answers(serverId: string, botSync: boolean | undefined) {
@@ -150,12 +147,12 @@ const made = () => dotsRepository.getSnapshot().data.dots.at(-1);
 beforeEach(async () => {
   await dotsRepository.load();
   dotsRepository.change(() => emptyDotsData());
-  computers.list = [
+  saveComputers(
     computer("desk", "Desk PC"),
     computer("laptop", "Laptop"),
     computer("old", "Old server"),
     computer("studio", "Studio Mac", "offline"),
-  ];
+  );
   useSessionStore.setState({
     sessions: Object.fromEntries([
       answers("desk", true),
@@ -197,7 +194,7 @@ describe("New Bot's computer", () => {
   });
 
   it("only names a single computer", async () => {
-    computers.list = [computer("desk", "Desk PC")];
+    saveComputers(computer("desk", "Desk PC"));
     await open();
     await expect
       .element(page.getByTestId("bots-new-bot-computer-only"))
@@ -206,7 +203,7 @@ describe("New Bot's computer", () => {
   });
 
   it("says why, and does not create, when no computer can take a Bot", async () => {
-    computers.list = [computer("studio", "Studio Mac", "offline")];
+    saveComputers(computer("studio", "Studio Mac", "offline"));
     await open();
     await page.getByPlaceholder("Research").fill("Planner");
     await expect.element(page.getByText("Offline", { exact: true })).toBeVisible();
