@@ -1644,6 +1644,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/prompt-attachments.ts`
 - `packages/server/src/server/agent/provider-catalog-cache.ts`
 - `packages/server/src/server/agent/provider-installation/provider-installations.test.ts`
+- `packages/server/src/server/agent/provider-installation/provider-installations.ts`
 - `packages/server/src/server/agent/provider-launch-config.test.ts`
 - `packages/server/src/server/agent/provider-launch-config.ts`
 - `packages/server/src/server/agent/provider-options.test.ts`

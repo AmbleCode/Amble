@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION } from "../../../server/agent/providers/claude/model-manifest.js";
 import { createProviderInstallManifest } from "./manifest/index.mjs";
 import { LEGACY_OPENCODE_INSTALL_RECIPE, PROVIDER_INSTALL_RECIPES } from "./recipes.js";
 
@@ -36,6 +37,17 @@ test.each([...PROVIDER_INSTALL_RECIPES, LEGACY_OPENCODE_INSTALL_RECIPE])(
     }
   },
 );
+
+// The host refuses to start an older Claude Code, so Amble's own setup must never install one.
+// The desktop installer re-exports these recipes, and the lock test above ties both locks to them.
+test("the Claude Code that Amble installs is new enough for the host to start it", () => {
+  const recipe = PROVIDER_INSTALL_RECIPES.find((item) => item.id === "claude")!;
+  for (const version of [recipe.version, recipe.dependencies["@anthropic-ai/claude-code"]]) {
+    expect(
+      version.localeCompare(CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION, "en", { numeric: true }),
+    ).toBeGreaterThanOrEqual(0);
+  }
+});
 
 test("OpenCode defaults to v2 while retaining a fixed v1 update lock and managed-copy recognition", async () => {
   const recipe = PROVIDER_INSTALL_RECIPES.find((item) => item.id === "opencode")!;
