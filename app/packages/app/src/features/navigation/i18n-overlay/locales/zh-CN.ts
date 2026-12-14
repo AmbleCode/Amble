@@ -12,6 +12,7 @@ import { zhCN as paseoZhCN } from "@/i18n/resources/zh-CN";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -58,6 +59,7 @@ export const zhCNDelta = {
   sharedChat: sharedChatResources["zh-CN"],
   dangerousCommands: dangerousCommandsResources["zh-CN"],
   agentProtections: agentProtectionsResources["zh-CN"],
+  agentMemory: agentMemoryResources["zh-CN"],
   credentialPool: credentialPoolResources["zh-CN"],
   heartbeatTiming: heartbeatTimingResources["zh-CN"],
   documentTools: documentToolsResources["zh-CN"],

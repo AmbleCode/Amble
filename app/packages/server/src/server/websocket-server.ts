@@ -368,6 +368,7 @@ interface WebSocketServerConfig {
   computerUse?: ComputerUseService;
   /** ADR-0361: chat reactions, for `agent.reactions.*`. */
   messageReactions?: import("../features/agent-session/message-reactions/index.js").MessageReactionsService;
+  hostMemory?: import("../features/agent-tools/host-memory/index.js").HostMemory;
   /** The per-chat artifact record, for `agent.artifacts.*`. */
   chatArtifacts?: import("../features/agent-session/chat-artifacts/index.js").ChatArtifactsService;
   /** Live direct routes disclosed inside authenticated server_info only. */
@@ -918,6 +919,7 @@ export class VoiceAssistantWebSocketServer {
   private readonly webAccess: WebAccessService | undefined;
   private readonly computerUse: ComputerUseService | undefined;
   private readonly messageReactions: WebSocketServerConfig["messageReactions"];
+  private readonly hostMemory: WebSocketServerConfig["hostMemory"];
   private readonly chatArtifacts: WebSocketServerConfig["chatArtifacts"];
   private readonly authenticatedRoutes: (() => OwnerRoutes) | undefined;
   private readonly recoveredDatabase: RecoveredDatabaseNotice | undefined;
@@ -1109,6 +1111,7 @@ export class VoiceAssistantWebSocketServer {
     this.webAccess = wsConfig.webAccess;
     this.computerUse = wsConfig.computerUse;
     this.messageReactions = wsConfig.messageReactions;
+    this.hostMemory = wsConfig.hostMemory;
     this.chatArtifacts = wsConfig.chatArtifacts;
     this.authenticatedRoutes = wsConfig.authenticatedRoutes;
     this.storageDiagnostics = wsConfig.storageDiagnostics;
@@ -3053,6 +3056,7 @@ export class VoiceAssistantWebSocketServer {
       browserToolsBroker: this.browserToolsBroker,
       computerUse: this.computerUse,
       messageReactions: this.messageReactions,
+      hostMemory: this.hostMemory,
       chatArtifacts: this.chatArtifacts,
       clientId: options.clientId,
       appVersion: options.appVersion,
@@ -3757,6 +3761,8 @@ export class VoiceAssistantWebSocketServer {
         ...(this.computerUse ? { computerControlStop: true } : {}),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
+        // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
+        ...(this.hostMemory ? { agentMemory: true } : {}),
         // COMPAT(chatArtifacts): added in Amble 0.2.5.
         ...(this.chatArtifacts ? { chatArtifacts: true } : {}),
         // COMPAT(relayProtectedSecurity): added in v0.13.0, remove gate after 2027-04-21.

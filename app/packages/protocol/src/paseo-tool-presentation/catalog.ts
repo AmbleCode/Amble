@@ -244,6 +244,18 @@ export const PASEO_TOOL_CATALOG = {
   },
   list_hosts: { label: "List hosts", completedLabel: "Listed hosts" },
   list_workspaces: { label: "List workspaces", completedLabel: "Listed workspaces" },
+  memory: {
+    label: "Update memory",
+    completedLabel: "Updated memory",
+    context: field("target"),
+    detail: { inputOrder: ["target", "action", "content", "old_text", "operations"] },
+  },
+  session_search: {
+    label: "Search past chats",
+    completedLabel: "Searched past chats",
+    context: field("query"),
+    detail: { inputOrder: ["query", "chat_id", "around", "limit"] },
+  },
   rename_workspace: {
     label: "Rename workspace",
     completedLabel: "Renamed workspace",

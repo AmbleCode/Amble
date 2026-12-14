@@ -56,6 +56,8 @@ export const BUILTIN_TOOL_METADATA = {
   browser_close_tab: { group: "browser", scope: "agent", permission: "workspace.write" },
 
   // Orchestration (hosts, workspaces, agents, prompts, permissions, providers, scripts, terminals)
+  memory: { group: "orchestration", scope: "agent", permission: "workspace.write" },
+  session_search: { group: "orchestration", scope: "agent", permission: "workspace.read" },
   list_hosts: { group: "orchestration", scope: "both", permission: "daemon.read" },
   create_workspace: { group: "orchestration", scope: "both", permission: "workspace.manage" },
   list_workspaces: { group: "orchestration", scope: "both", permission: "workspace.read" },

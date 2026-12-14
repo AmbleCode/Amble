@@ -13,7 +13,10 @@ import { createChannelBotTargetBinding } from "./late-binding.js";
  */
 export function composeChannelBotTarget(input: {
   base: ChannelExecution;
-  agentManager: Pick<AgentManager, "getAgent" | "hasInFlightRun" | "streamAgent"> & {
+  agentManager: Pick<
+    AgentManager,
+    "getAgent" | "hasInFlightRun" | "streamAgent" | "retireMemory"
+  > & {
     loadStoredAgentHistory(agentId: string): Promise<unknown>;
   };
   providerDefinition?: (provider: string) => ProviderAccountSharingMetadata | undefined;
@@ -24,6 +27,7 @@ export function composeChannelBotTarget(input: {
       getAgent: (agentId) => input.agentManager.getAgent(agentId),
       hasInFlightRun: (agentId) => input.agentManager.hasInFlightRun(agentId),
       loadStoredAgentHistory: (agentId) => input.agentManager.loadStoredAgentHistory(agentId),
+      outsideMessage: (agentId) => input.agentManager.retireMemory(agentId),
       streamAgent: (agentId, prompt, options) =>
         input.agentManager.streamAgent(agentId, prompt, options),
     },

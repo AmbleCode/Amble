@@ -193,6 +193,9 @@ describe("current -> previous release", () => {
   const NEW_INBOUND = [
     // Sent only when the host advertises features.teamMemberAccess.
     "team.member_access.request",
+    // Sent only when the host advertises features.agentMemory.
+    "agent_memory.apply_change.request",
+    "agent_memory.get_state.request",
     "agent.artifacts.delete.request",
     "agent.artifacts.list.request",
     // Sent only when the host advertises features.agentProtections.
@@ -220,6 +223,8 @@ describe("current -> previous release", () => {
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
     "team.member_access.response",
+    "agent_memory.apply_change.response",
+    "agent_memory.get_state.response",
     "agent.artifacts.delete.response",
     "agent.artifacts.list.response",
     "agent.protections.get.response",

@@ -12,6 +12,7 @@ import { ja as paseoJa } from "@/i18n/resources/ja";
 import { shareInResources } from "@/i18n/resources/share-in";
 import { sharedChatResources } from "@/i18n/resources/shared-chat";
 import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { agentMemoryResources } from "@/i18n/resources/agent-memory";
 import { agentProtectionsResources } from "@/i18n/resources/agent-protections";
 import { credentialPoolResources } from "@/i18n/resources/credential-pool";
 import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
@@ -58,6 +59,7 @@ export const jaDelta = {
   sharedChat: sharedChatResources["ja"],
   dangerousCommands: dangerousCommandsResources["ja"],
   agentProtections: agentProtectionsResources["ja"],
+  agentMemory: agentMemoryResources["ja"],
   credentialPool: credentialPoolResources["ja"],
   heartbeatTiming: heartbeatTimingResources.ja,
   documentTools: documentToolsResources.ja,

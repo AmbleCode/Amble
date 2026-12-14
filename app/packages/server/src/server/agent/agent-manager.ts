@@ -161,6 +161,14 @@ import {
 } from "@getpaseo/protocol/agent-labels";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
+  renderMemoryPrompt,
+  resolveChatMemory,
+  type HostMemory,
+  type MemoryChatFacts,
+  type PastChat,
+  type PastChatMessage,
+} from "../../features/agent-tools/host-memory/index.js";
+import {
   BotsNativeMcpAuthority,
   assertBotsNativeMcpClient,
 } from "../../features/agent-session/bots/native-mcp/index.js";
@@ -934,6 +942,12 @@ export type AttentionState =
     };
 
 /** Private helpers and background agents report to their creator, never to the user. */
+interface HostMemoryOwners {
+  isOwnerDevice(principalId: string): boolean;
+  /** The Bot a chat was enrolled as, if it was. */
+  enrolledBot(agentId: string): Promise<string | null>;
+}
+
 function raisesAttention(agent: Pick<ManagedAgent, "internal" | "background">): boolean {
   return !agent.internal && !agent.background;
 }
@@ -1747,6 +1761,11 @@ export class AgentManager {
   private hostMcpServers: McpServerRegistry = {};
   private botNativeMcp: BotsNativeMcpAuthority | null = null;
   private workspaceShare: WorkspaceShareAuthority | null = null;
+  private hostMemory: HostMemory | null = null;
+  private memoryOwners: HostMemoryOwners | null = null;
+  private readonly plannedBotChats = new Map<string, string>();
+  private readonly memoryLoaded = new Set<string>();
+  private readonly memoryReloads = new Set<string>();
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
@@ -2073,6 +2092,114 @@ export class AgentManager {
     this.onAgentAttention = callback;
   }
 
+  setHostMemory(memory: HostMemory, owners: HostMemoryOwners): void {
+    this.hostMemory = memory;
+    this.memoryOwners = owners;
+    this.subscribe(
+      (event) => {
+        if (event.type !== "agent_stream" || !this.memoryReloads.has(event.agentId)) return;
+        if (!["turn_completed", "turn_failed", "turn_canceled"].includes(event.event.type)) return;
+        // After the turn has finished settling.
+        setImmediate(() => {
+          this.retireMemory(event.agentId).catch((error) =>
+            this.logger.warn({ err: error, agentId: event.agentId }, "Memory was not withdrawn"),
+          );
+        });
+      },
+      { replayState: false },
+    );
+  }
+
+  /** A Bot chat that is about to be created, before it carries anything that says so. */
+  noteBotChat(agentId: string, botId: string): void {
+    this.plannedBotChats.set(agentId, botId);
+  }
+
+  private async botOfChat(agentId: string, facts: MemoryChatFacts): Promise<string | null> {
+    return (
+      readBotAgentDescriptor(facts.labels)?.dotId ??
+      this.plannedBotChats.get(agentId) ??
+      (await this.memoryOwners?.enrolledBot(agentId)) ??
+      null
+    );
+  }
+
+  /** Which memory a chat reads and writes; the rule is in `host-memory/access.ts`. */
+  async memoryForAgent(agentId: string, facts?: MemoryChatFacts): Promise<HostMemory | null> {
+    const memory = this.hostMemory;
+    const owners = this.memoryOwners;
+    if (!memory || !owners) return null;
+    return resolveChatMemory(
+      {
+        memory,
+        facts: async (id) => this.agents.get(id) ?? (await this.registry?.get(id)) ?? null,
+        isShared: (id) => this.workspaceShare?.isShared(id) === true || this.isGuestTurn(id),
+        botOf: (id, chat) => this.botOfChat(id, chat),
+        isBotHelper: (id) => this.isHostMetadataProtectedAgent(id),
+        isOwnerDevice: (principalId) => owners.isOwnerDevice(principalId),
+      },
+      agentId,
+      facts,
+    );
+  }
+
+  /**
+   * Somebody else can now write into this chat. It loses memory for good, and a running session
+   * that already holds a copy is reopened without it, at once or when its turn ends.
+   */
+  async retireMemory(agentId: string): Promise<void> {
+    if (!this.hostMemory) return;
+    await this.hostMemory.markShared(agentId);
+    if (!this.memoryLoaded.has(agentId) || !this.agents.has(agentId)) return;
+    if (this.hasInFlightRun(agentId)) {
+      this.memoryReloads.add(agentId);
+      return;
+    }
+    this.memoryLoaded.delete(agentId);
+    this.memoryReloads.delete(agentId);
+    await this.reloadAgentSession(agentId);
+  }
+
+  async listPastChats(): Promise<PastChat[]> {
+    return (await this.registry?.listAll()) ?? [];
+  }
+
+  /** What was said in a stored chat, without loading it. */
+  async readPastChat(agentId: string): Promise<PastChatMessage[]> {
+    if (!(await this.timeline.describe({ agentId }))) return [];
+    const { rows } = await this.timeline.fetch({ agentId }, { direction: "tail", limit: 2000 });
+    return rows.flatMap((row) =>
+      row.item.type === "user_message" || row.item.type === "assistant_message"
+        ? [
+            {
+              seq: row.seq,
+              role: row.item.type === "user_message" ? ("user" as const) : ("assistant" as const),
+              text: row.item.text,
+              timestamp: row.timestamp,
+            },
+          ]
+        : [],
+    );
+  }
+
+  private async hostMemoryPrompt(
+    agentId: string,
+    opening: MemoryChatFacts & { title?: string | null },
+  ): Promise<string> {
+    try {
+      const memory = await this.memoryForAgent(agentId, opening);
+      if (!memory) return "";
+      this.memoryLoaded.add(agentId);
+      if (memory === this.hostMemory) return renderMemoryPrompt(await memory.state());
+      const name = readBotAgentDescriptor(opening.labels)?.name ?? opening.title;
+      if (name) await memory.rememberName(name);
+      return renderMemoryPrompt(await memory.state(), "yours alone as this Bot");
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Memory could not be loaded for this session");
+      return "";
+    }
+  }
+
   setAgentArchivedCallback(callback: AgentArchivedCallback): void {
     this.onAgentArchived = callback;
   }
@@ -2293,9 +2420,12 @@ export class AgentManager {
 
   /** Marks requests already waiting in a chat that has just been shared (ADR-0357). */
   markSharedPermissions(agentId: string): void {
+    if (!this.workspaceShare?.isShared(agentId)) return;
+    this.retireMemory(agentId).catch((error) =>
+      this.logger.warn({ err: error, agentId }, "Memory was not withdrawn from a shared chat"),
+    );
     const agent = this.agents.get(agentId);
-    if (!agent || agent.pendingPermissions.size === 0 || !this.workspaceShare?.isShared(agentId))
-      return;
+    if (!agent || agent.pendingPermissions.size === 0) return;
     for (const request of agent.pendingPermissions.values())
       request.metadata = { ...request.metadata, workspaceShare: true };
     this.emitState(agent);
@@ -12976,6 +13106,10 @@ export class AgentManager {
       }
       // launchAgent discards this open when the wrap is refused, so a running session keeps its tools.
       if (wrap) await requireLaunchWrap(client);
+    }
+    if (opening && (opening.purpose ?? "interactive") === "interactive") {
+      const memory = await this.hostMemoryPrompt(agentId, opening);
+      if (memory) appendSystemPrompt = [...(appendSystemPrompt ?? []), memory];
     }
     const context: AgentLaunchContext = {
       agentId,
