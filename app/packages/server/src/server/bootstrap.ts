@@ -3622,6 +3622,8 @@ async function assemblePaseoDaemon({
     serviceProxy,
     terminalManager,
     scripts: privatePreviewScripts,
+    sharedContentHostName: () =>
+      resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName) ?? getHostName(),
     sharedContentAddons: {
       isRunning: (addonId) => pluginRuntime.isPluginRunning(addonId),
       list: (addonId, scope) =>

@@ -40,6 +40,15 @@ import { ViewerAppMenu } from "./viewer-app-menu";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { useAgentWorkflowTarget } from "@/features/agent-session/agent-workflow-navigation";
 import { shareAppPreparation } from "@/features/agent-session/agent-app-actions";
+import { confirmDialog } from "@/utils/confirm-dialog";
+import { SharedContentSheet } from "./shared-content-sheet";
+import {
+  shareInventoryRows,
+  withoutRevokedDevice,
+  type SharedContentRow,
+  type SharedDevice,
+  type SharedTarget,
+} from "./shared-content-model";
 import type { TFunction } from "i18next";
 import type { Theme } from "@/styles/theme";
 
@@ -59,13 +68,23 @@ interface ShareAppProps {
   compact?: boolean;
   /** Overrides the visible label as the control's accessible name, such as "Share Preview". */
   accessibilityLabel?: string;
+  hostName?: string;
+  /** Workspace sharing includes all the workspace's content. A target-specific entry keeps its form. */
+  sharedContent?: boolean;
 }
 
 type LoadState =
   | { status: "idle" }
   | { status: "loading" }
   | { status: "error" }
-  | { status: "ready"; target: ShareAppTarget | null; targets?: ShareAppTarget[] };
+  | {
+      status: "ready";
+      target: SharedTarget | null;
+      targets?: SharedTarget[];
+      rows?: SharedContentRow[];
+      remotePreview?: boolean;
+      itemsFailed?: boolean;
+    };
 
 /** App-only recipients are users; the invitation is a single-use link. */
 function resolveSavedShareTarget(
@@ -82,6 +101,8 @@ interface ShareInvitation {
   mode: "viewer";
   title: string;
   shareLink: string;
+  expiresAt?: number;
+  recipient?: string;
 }
 
 interface ScopedValue<T> {
@@ -125,7 +146,7 @@ type PreviewInvitation = Parameters<typeof clientPreviewInvitationLink>[0];
  */
 function buildShareRequest(input: {
   name: string;
-  target: ShareAppTarget | null;
+  target: SharedTarget | null;
   /** An explicit owner choice of live stream source for an app-only share; empty means none. */
   streamSourceId?: string;
   approveApp?: (input: {
@@ -137,8 +158,9 @@ function buildShareRequest(input: {
 }): Promise<ShareInvitation> | null {
   const { name, target, streamSourceId } = input;
   const approveApp = input.approveApp;
-  if (!approveApp || !target) return null;
+  if (!approveApp || !target || target.missing) return null;
   const app = target;
+  const expiresAt = Date.now() + 5 * 60_000;
   return callSafely(() =>
     approveApp({
       workspaceId: app.workspaceId,
@@ -146,13 +168,17 @@ function buildShareRequest(input: {
       label: name,
       // An explicit owner choice, never inferred. Without it the share stays
       // web-service only, which the viewer can open solely on this computer.
-      ...(streamSourceId ? { streamScope: { sourceId: streamSourceId, grant: "control" } } : {}),
+      ...(streamSourceId && !app.item && !app.publishedBuild
+        ? { streamScope: { sourceId: streamSourceId, grant: "control" } }
+        : {}),
     }),
   ).then(
     (preview): ShareInvitation => ({
       mode: "viewer",
       title: app.title,
       shareLink: shareableInvitationLink(clientPreviewInvitationLink(preview)),
+      expiresAt,
+      recipient: name,
     }),
   );
 }
@@ -191,8 +217,8 @@ function scopeKeyFor(serverId: string, workspaceId: string, scriptName?: string)
   }`;
 }
 
-function shareStreams(target: ShareAppTarget | null, streams: readonly StreamSourceOption[]) {
-  return target?.publishedBuild ? NO_STREAM_SOURCES : streams;
+function shareStreams(target: SharedTarget | null, streams: readonly StreamSourceOption[]) {
+  return target?.publishedBuild || target?.item ? NO_STREAM_SOURCES : streams;
 }
 function shareFormReady(input: boolean, target: ShareAppTarget | null) {
   return input && target !== null && target.available !== false;
@@ -266,25 +292,22 @@ function useShareWorkflowTarget(input: {
   appSharingAllowed: boolean;
   connected: boolean;
   busy: boolean;
+  sharedContent: boolean;
   openReview(): boolean;
 }) {
+  const { t } = useTranslation();
   useAgentWorkflowTarget({
     serverId: input.serverId,
     workspaceId: input.workspaceId,
     kind: "share-app",
-    title: "Share app",
+    title: t(input.sharedContent ? "sharedContent.title" : "phoneAudit.share.titleApp"),
     active: input.active,
     status: input.appSharingAllowed && input.connected && !input.busy ? "available" : "unavailable",
     open: input.openReview,
   });
 }
 
-export function useShareAppSheet({
-  serverId,
-  workspaceId,
-  scriptName,
-  agentWorkflowActive = false,
-}: Omit<ShareAppProps, "label">) {
+function useShareAccess(serverId: string, workspaceId: string, useInventory: boolean) {
   const localServerId = useLocalDaemonServerId();
   const desktopHost = getDesktopHost();
   const localBridge = getClientPreviewBridge();
@@ -304,6 +327,15 @@ export function useShareAppSheet({
     (state) => state.sessions[boundServerId]?.serverInfo?.features?.shareAppAllowed !== false,
   );
   const bridge = localOwnerBound ? localBridge : remoteSharing;
+  const hostInfo = useSessionStore((state) => state.sessions[boundServerId]?.serverInfo);
+  const canManageAccess = hostInfo?.permissions?.includes("access.manage") === true;
+  const canManage = localOwnerBound || canManageAccess;
+  const supportsItems =
+    useInventory && canManageAccess && hostInfo?.features?.sharedContent === true;
+  const workspaceName = useSessionStore((state) => {
+    const entry = state.sessions[boundServerId]?.workspaces?.get(workspaceId);
+    return entry?.projectCustomName || entry?.projectDisplayName || entry?.name;
+  });
   const canShareApp = canCreateAppInvitation(
     localOwnerBound,
     Boolean(desktopHost?.clientPreview && bridge),
@@ -315,16 +347,59 @@ export function useShareAppSheet({
       state.sessions[boundServerId]?.serverInfo?.features?.viewerAppSelection === true &&
       state.sessions[boundServerId]?.serverInfo?.permissions?.includes("workspace.write") === true,
   );
-  const canShare = canShareApp;
   // Gates only the offer to start sharing, never `canShare`: a dropped connection or a stopped
   // script must not close a sheet that holds a freshly created invitation.
   const hasServiceScript = useSessionStore((state) =>
     hasShareableService(state.sessions[boundServerId]?.workspaces?.get(workspaceId)?.scripts),
   );
-  const hasApp = hostConnected && hasServiceScript;
   const localBuilds = useSessionStore(
     (state) => state.sessions[boundServerId]?.serverInfo?.features?.localPublish === true,
   );
+  const hasApp =
+    hostConnected && (hasServiceScript || supportsItems || (useInventory && localBuilds));
+  return {
+    bridge,
+    boundServerId,
+    canManage,
+    canSelect,
+    canShareApp,
+    client,
+    hasApp,
+    hostConnected,
+    localBridge,
+    localBuilds,
+    localOwnerBound,
+    supportsItems,
+    workspaceName,
+  };
+}
+
+export function useShareAppSheet({
+  serverId,
+  workspaceId,
+  scriptName,
+  agentWorkflowActive = false,
+  hostName,
+  sharedContent = false,
+}: Omit<ShareAppProps, "label">) {
+  const { t } = useTranslation();
+  const useInventory = sharedContent && scriptName === undefined;
+  const {
+    bridge,
+    boundServerId,
+    canManage,
+    canSelect,
+    canShareApp,
+    client,
+    hasApp,
+    hostConnected,
+    localBridge,
+    localBuilds,
+    localOwnerBound,
+    supportsItems,
+    workspaceName,
+  } = useShareAccess(serverId, workspaceId, useInventory);
+  const canShare = canShareApp;
   // Uncertain grants stay blocked across presentations; only the open form gets a new identity.
   const scopeKey = scopeKeyFor(boundServerId, workspaceId, scriptName);
 
@@ -351,6 +426,8 @@ export function useShareAppSheet({
     scopeKey,
     value: false,
   });
+  const [revokeBusy, setRevokeBusy] = useState(false);
+  const revokeGeneration = useRef<number | null>(null);
   const unknownCodesRef = useRef(new Map<string, string>());
 
   const epochRef = useRef(0);
@@ -420,10 +497,12 @@ export function useShareAppSheet({
   const pickedScriptValue = scopedValue(pickedScript, scopeKey, "");
   // Several prepared apps resolve to none; an explicit pick in this form chooses one of them.
   const loadValue = useMemo<LoadState>(() => {
-    if (rawLoadValue.status !== "ready" || rawLoadValue.target || !pickedScriptValue) {
+    if (rawLoadValue.status !== "ready" || !pickedScriptValue) {
       return rawLoadValue;
     }
-    const picked = rawLoadValue.targets?.find((entry) => entry.scriptName === pickedScriptValue);
+    const picked = (rawLoadValue.rows?.map(({ target }) => target) ?? rawLoadValue.targets)?.find(
+      (entry) => entry.scriptName === pickedScriptValue,
+    );
     return picked ? { ...rawLoadValue, target: picked } : rawLoadValue;
   }, [rawLoadValue, pickedScriptValue]);
   const invitation = scopedValue(invite, scopeKey, null);
@@ -435,7 +514,8 @@ export function useShareAppSheet({
     scopeKey,
     NO_STREAM_SOURCES as StreamSourceOption[],
   );
-  const busy = busyToken?.scopeKey === scopeKey;
+  const busy =
+    busyToken?.scopeKey === scopeKey || (revokeBusy && revokeGeneration.current === generation);
   const unknown = scopedValue(unknownResult, scopeKey, false);
 
   // Synchronous actions can be invoked from a callback captured in an earlier render (a stale DOM
@@ -470,10 +550,10 @@ export function useShareAppSheet({
       setUnknownResult({ scopeKey, value: true });
       setStatusMessage({
         scopeKey,
-        value: unknownMessage(unknownCode),
+        value: useInventory ? t("sharedContent.unknown") : unknownMessage(unknownCode),
       });
     }
-  }, [bumpEpoch, bumpGeneration, canShare, clearInFlight, scopeKey]);
+  }, [bumpEpoch, bumpGeneration, canShare, clearInFlight, scopeKey, t, useInventory]);
 
   const closeSheet = useCallback(() => {
     bumpEpoch();
@@ -488,13 +568,22 @@ export function useShareAppSheet({
 
   const handlePickApp = useCallback(
     (pickedName: string) => {
-      if (busyToken?.scopeKey === scopeKey || inFlightGenerationRef.current !== null) return;
+      if (
+        !mountedRef.current ||
+        generationRef.current !== generation ||
+        busy ||
+        inFlightGenerationRef.current !== null ||
+        revokeGeneration.current === generation
+      )
+        return;
       setPickedScript({ scopeKey, value: pickedName });
       // A stream choice and invitation belong to the app they were made for.
       setStreamChoice({ scopeKey, value: "" });
       setInvite({ scopeKey, value: null });
+      if (!unknownCodesRef.current.has(scopeKey)) setStatusMessage({ scopeKey, value: "" });
+      bumpGeneration();
     },
-    [busyToken, scopeKey],
+    [bumpGeneration, busy, generation, scopeKey],
   );
 
   const prepareAppReview = useCallback(() => {
@@ -519,6 +608,7 @@ export function useShareAppSheet({
     appSharingAllowed: canShareApp && hasApp,
     connected: hostConnected,
     busy,
+    sharedContent: useInventory,
     openReview: prepareAppReview,
   });
 
@@ -550,13 +640,30 @@ export function useShareAppSheet({
     setInvite({ scopeKey: requestScope, value: null });
     if (!unknownCodesRef.current.has(requestScope))
       setStatusMessage({ scopeKey: requestScope, value: "" });
-    bridge
-      .hostState(localBuilds ? { includeBuildDownloads: true } : undefined)
-      .then(async (hostState) => ({
-        hostState,
-        viewerApps: await bridge.viewerApps?.().catch(() => null),
-      }))
-      .then(({ hostState, viewerApps }) => {
+    const getItems =
+      supportsItems && client
+        ? client.getPreviewSharedContent(workspaceId).then(
+            (items) => ({ items, failed: false }),
+            () => ({ items: [], failed: true }),
+          )
+        : Promise.resolve({ items: [], failed: false });
+    Promise.all([
+      bridge
+        .hostState(
+          localBuilds
+            ? {
+                includeBuildDownloads: true,
+                ...(useInventory && { includeBuildVersions: true as const }),
+              }
+            : undefined,
+        )
+        .then(async (hostState) => ({
+          hostState,
+          viewerApps: await bridge.viewerApps?.().catch(() => null),
+        })),
+      getItems,
+    ])
+      .then(([{ hostState, viewerApps }, { items, failed }]) => {
         if (epochRef.current !== epoch || scopeKeyRef.current !== requestScope) return;
         setLoad({
           scopeKey: requestScope,
@@ -573,6 +680,21 @@ export function useShareAppSheet({
                 target.workspaceId === workspaceId &&
                 (scriptName === undefined || target.scriptName === scriptName),
             ),
+            ...(useInventory && {
+              rows: shareInventoryRows(
+                workspaceId,
+                hostState,
+                items,
+                canManage,
+                viewerApps?.selections.find((selection) => selection.workspaceId === workspaceId)
+                  ?.scriptName,
+              ),
+              remotePreview:
+                "remotePreview" in hostState && typeof hostState.remotePreview === "boolean"
+                  ? hostState.remotePreview
+                  : undefined,
+              itemsFailed: failed,
+            }),
           },
         });
         // Stream sources are read after the target resolves; a failure here fails the load
@@ -597,6 +719,10 @@ export function useShareAppSheet({
     workspaceId,
     scriptName,
     localBuilds,
+    client,
+    supportsItems,
+    useInventory,
+    canManage,
   ]);
 
   /**
@@ -629,7 +755,8 @@ export function useShareAppSheet({
           unknownCodesRef.current.delete(requestScope);
           setUnknownResult({ scopeKey: requestScope, value: false });
           setInvite({ scopeKey: requestScope, value: result });
-          setStatusMessage({ scopeKey: requestScope, value: readyMessage(result.title) });
+          if (!useInventory)
+            setStatusMessage({ scopeKey: requestScope, value: readyMessage(result.title) });
           return undefined;
         })
         .catch((error: unknown) => {
@@ -641,12 +768,18 @@ export function useShareAppSheet({
             // The host answered and declined: nothing was created, so the form stays usable.
             unknownCodesRef.current.delete(requestScope);
             setUnknownResult({ scopeKey: requestScope, value: false });
-            setStatusMessage({ scopeKey: requestScope, value: failure.message });
+            setStatusMessage({
+              scopeKey: requestScope,
+              value: useInventory ? t("sharedContent.webAccess") : failure.message,
+            });
             return;
           }
           unknownCodesRef.current.set(requestScope, failure.code);
           setUnknownResult({ scopeKey: requestScope, value: true });
-          setStatusMessage({ scopeKey: requestScope, value: unknownMessage(failure.code) });
+          setStatusMessage({
+            scopeKey: requestScope,
+            value: useInventory ? t("sharedContent.unknown") : unknownMessage(failure.code),
+          });
         })
         .finally(() => {
           // Clear only this generation's lock; a replacement request owns its own.
@@ -659,7 +792,7 @@ export function useShareAppSheet({
           setBusyToken((current) => (current?.id === requestId ? null : current));
         });
     },
-    [bumpEpoch, isCurrent],
+    [bumpEpoch, isCurrent, t, useInventory],
   );
 
   const createInvitation = useCallback(() => {
@@ -674,10 +807,16 @@ export function useShareAppSheet({
         shareable: canShareRef.current,
         open: openRef.current,
         sameScope: scopeKeyRef.current === requestScope,
-        inFlight: inFlightGenerationRef.current === requestGeneration,
+        inFlight:
+          inFlightGenerationRef.current === requestGeneration ||
+          revokeGeneration.current === requestGeneration,
         named: name.length > 0,
         uncertain: unknownCodesRef.current.has(requestScope),
-        hasTarget: target !== null && target.available !== false,
+        hasTarget:
+          target !== null &&
+          target.available !== false &&
+          !target.needsViewerSelection &&
+          (!target.item || supportsItems),
       })
     ) {
       return;
@@ -685,8 +824,9 @@ export function useShareAppSheet({
     if (!hostConnected) {
       setStatusMessage({
         scopeKey: requestScope,
-        value:
-          "The selected computer is unavailable. Reconnect it before creating an invitation. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+        value: useInventory
+          ? t("sharedContent.offline")
+          : "The selected computer is unavailable. Reconnect it before creating an invitation. (PAIR_DEVICE_HOST_UNAVAILABLE)",
       });
       return;
     }
@@ -696,7 +836,10 @@ export function useShareAppSheet({
       name,
       target,
       streamSourceId: streamChoiceValue,
-      approveApp: bridge?.approve.bind(bridge),
+      // Add-on items use the negotiated owner session. Older desktop IPC only approves apps.
+      approveApp: target?.item
+        ? client?.approvePreviewAccess.bind(client)
+        : bridge?.approve.bind(bridge),
     });
     if (!request) {
       return;
@@ -704,6 +847,7 @@ export function useShareAppSheet({
     runShareRequest(requestScope, requestGeneration, request, true);
   }, [
     bridge,
+    client,
     hostConnected,
     labelValue,
     loadValue,
@@ -711,6 +855,9 @@ export function useShareAppSheet({
     streamChoiceValue,
     generation,
     runShareRequest,
+    supportsItems,
+    t,
+    useInventory,
   ]);
 
   const copyInvitation = useCallback(() => {
@@ -722,7 +869,8 @@ export function useShareAppSheet({
       !canShareRef.current ||
       !openRef.current ||
       scopeKeyRef.current !== requestScope ||
-      !invitation
+      !invitation ||
+      (useInventory && invitation.expiresAt !== undefined && Date.now() >= invitation.expiresAt)
     ) {
       return;
     }
@@ -735,7 +883,7 @@ export function useShareAppSheet({
         }
         setStatusMessage({
           scopeKey: requestScope,
-          value: "Invitation link copied.",
+          value: useInventory ? t("sharedContent.copied") : "Invitation link copied.",
         });
         return undefined;
       })
@@ -743,9 +891,86 @@ export function useShareAppSheet({
         if (!isCurrent(epoch, requestScope, requestGeneration)) {
           return;
         }
-        setStatusMessage({ scopeKey: requestScope, value: "Couldn't copy the invitation link." });
+        setStatusMessage({
+          scopeKey: requestScope,
+          value: useInventory ? t("sharedContent.copyError") : "Couldn't copy the invitation link.",
+        });
       });
-  }, [invitation, scopeKey, generation, isCurrent]);
+  }, [invitation, scopeKey, generation, isCurrent, t, useInventory]);
+
+  const resetInvitation = useCallback(() => {
+    if (generationRef.current !== generation || busy || !openRef.current) return;
+    setInvite({ scopeKey, value: null });
+    setLabel({ scopeKey, value: "" });
+    setStatusMessage({ scopeKey, value: "" });
+  }, [busy, generation, scopeKey]);
+
+  const revoke = useCallback(
+    async (device: SharedDevice) => {
+      const remove = localOwnerBound
+        ? localBridge?.revoke.bind(localBridge)
+        : client?.revokePreviewAccess.bind(client);
+      const epoch = epochRef.current;
+      const stillCurrent = () =>
+        mountedRef.current &&
+        isCurrent(epoch, scopeKey, generation) &&
+        canShareRef.current &&
+        openRef.current;
+      if (
+        !remove ||
+        !canManage ||
+        !hostConnected ||
+        !stillCurrent() ||
+        revokeGeneration.current !== null ||
+        inFlightGenerationRef.current !== null
+      )
+        return;
+      revokeGeneration.current = generation;
+      setRevokeBusy(true);
+      try {
+        const confirmed = await confirmDialog({
+          title: t("sharedContent.revokeTitle"),
+          message: t("sharedContent.revokeMessage", { device: device.label }),
+          confirmLabel: t("sharedContent.revoke"),
+          cancelLabel: t("common.actions.cancel"),
+          destructive: true,
+        });
+        if (!confirmed || !stillCurrent()) return;
+        await remove({ deviceId: device.id });
+        if (!isCurrent(epoch, scopeKey, generation)) return;
+        setLoad((current) =>
+          current.scopeKey === scopeKey && current.value.status === "ready"
+            ? {
+                ...current,
+                value: {
+                  ...current.value,
+                  rows: withoutRevokedDevice(current.value.rows ?? [], device.id),
+                },
+              }
+            : current,
+        );
+      } catch {
+        if (isCurrent(epoch, scopeKey, generation))
+          setStatusMessage({ scopeKey, value: t("sharedContent.revokeError") });
+      } finally {
+        if (revokeGeneration.current === generation) {
+          revokeGeneration.current = null;
+          if (mountedRef.current) setRevokeBusy(false);
+        }
+      }
+    },
+    [
+      canManage,
+      client,
+      generation,
+      hostConnected,
+      isCurrent,
+      localBridge,
+      localOwnerBound,
+      scopeKey,
+      t,
+    ],
+  );
 
   const openSharingSettings = useCallback(() => {
     bumpEpoch();
@@ -765,9 +990,37 @@ export function useShareAppSheet({
         serverId={boundServerId}
         workspaceId={workspaceId}
         onInvite={canShare ? openSheet : undefined}
+        sharedContent={useInventory}
       />
     ),
-    sheet: (
+    sheet: useInventory ? (
+      <SharedContentSheet
+        key={scopeKey}
+        visible={open}
+        onClose={closeSheet}
+        context={[hostName, workspaceName].filter(Boolean).join(" · ")}
+        state={loadValue}
+        label={labelValue}
+        onLabel={handleLabelChange}
+        busy={busy}
+        unknown={unknown}
+        status={status}
+        invitation={invitation}
+        onCreate={createInvitation}
+        onCopy={copyInvitation}
+        onResetInvitation={resetInvitation}
+        onOpenSettings={openSharingSettings}
+        streamChoice={streamChoiceValue}
+        streamSources={
+          canManage
+            ? shareStreams(loadValue.status === "ready" ? loadValue.target : null, streamOptions)
+            : NO_STREAM_SOURCES
+        }
+        onStreamChoice={handleStreamChoice}
+        onSelect={handlePickApp}
+        onRevoke={canManage ? revoke : undefined}
+      />
+    ) : (
       <ShareAppSheet
         visible={open}
         onClose={closeSheet}
@@ -1242,10 +1495,12 @@ export function ShareAppButton({
   label,
   compact = false,
   accessibilityLabel,
+  hostName,
+  sharedContent = false,
 }: ShareAppProps) {
   const { t } = useTranslation();
   const compactForm = useIsCompactFormFactor();
-  const share = useShareAppSheet({ serverId, workspaceId, scriptName });
+  const share = useShareAppSheet({ serverId, workspaceId, scriptName, hostName, sharedContent });
   const triggerStyle = useCallback(
     ({ pressed, hovered = false }: PressableStateCallbackType & { hovered?: boolean }) => [
       compact ? styles.rowTrigger : styles.trigger,
@@ -1277,11 +1532,12 @@ export function ShareAppButton({
             width={320}
             fullWidth={compactForm}
             scrollable
-            sheetTitle={t("phoneAudit.share.titleApp")}
+            sheetTitle={t(sharedContent ? "sharedContent.title" : "phoneAudit.share.titleApp")}
           >
             <ViewerAppMenu
               serverId={serverId}
               workspaceId={workspaceId}
+              sharedContent={sharedContent}
               onInvite={share.canShare ? share.openSheet : undefined}
             />
           </DropdownMenuContent>

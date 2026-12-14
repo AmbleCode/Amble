@@ -117,6 +117,7 @@ export interface PreviewCompositionDeps {
   scripts: Pick<WorkspaceScriptsService, "isConfiguredService" | "launch" | "list">;
   /** Add-ons that may offer finished items for watch-only sharing. */
   sharedContentAddons?: Pick<SharedContentAddons, "isRunning" | "list" | "onChange">;
+  sharedContentHostName?: () => string | undefined;
   /** Idle stop for shared workspace services; per-viewer instances follow the same settings. */
   appIdle?: SharedAppIdle;
   /** Relay and direct routes the next invitation may carry. */
@@ -255,11 +256,15 @@ function resolveSharedPreviewRuntime(
 }
 
 function createSharedContentItems(
-  deps: Pick<PreviewCompositionDeps, "paseoHome" | "workspaceRegistry" | "projectRegistry">,
+  deps: Pick<
+    PreviewCompositionDeps,
+    "paseoHome" | "workspaceRegistry" | "projectRegistry" | "sharedContentHostName"
+  >,
   addons: NonNullable<PreviewCompositionDeps["sharedContentAddons"]>,
 ): SharedContentItems {
   return new SharedContentItems({
     home: deps.paseoHome,
+    hostName: deps.sharedContentHostName,
     projectIdFor: async (workspaceId) => {
       const workspace = await deps.workspaceRegistry.get(workspaceId);
       if (!workspace || workspace.archivedAt || workspace.untrustedSource) return null;
