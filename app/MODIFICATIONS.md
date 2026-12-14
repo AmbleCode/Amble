@@ -852,6 +852,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/install-sheet.tsx`
 - `packages/app/src/plugins/gallery/installed-tab.tsx`
 - `packages/app/src/plugins/gallery/menus.tsx`
+- `packages/app/src/plugins/gallery/media-strip.tsx`
+- `packages/app/src/plugins/gallery/media-strip.browser.test.tsx`
 - `packages/app/src/plugins/gallery/plugin-page.tsx`
 - `packages/app/src/plugins/gallery/plugin-row.tsx`
 - `packages/app/src/plugins/gallery/plugin-sidebar.tsx`
