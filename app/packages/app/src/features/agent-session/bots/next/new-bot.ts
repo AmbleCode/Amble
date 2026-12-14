@@ -1,5 +1,6 @@
 // New Bot in the new layout. The form is the shared New Bot screen in a modal; Create makes the Bot
-// with the name, title line and instructions typed and the look picked, on this device and with no access to anything.
+// with the name, title line and instructions typed, the look and computer picked, and no access to
+// anything.
 // Opening or closing the form makes nothing.
 import { generateDraftId } from "@/stores/draft-keys";
 import { addDot } from "../actions";
@@ -17,9 +18,9 @@ function tooLong(field: keyof typeof LIMITS): ApiError {
 }
 
 /**
- * Makes a Bot with its name, title line (kept only when given), instructions and picked look, and
- * nothing else:
- * no Space, computer, profile or capability settings. A Bot is never made without a name.
+ * Makes a Bot with its name, title line (kept only when given), instructions, picked look and
+ * picked computer, and nothing else: no Space, workspace, profile or capability settings. A Bot is
+ * never made without a name.
  */
 export async function createNamedBot(fields: SeamNewBotFields): Promise<SeamNamedBot> {
   const name = fields.name.trim();
@@ -38,7 +39,15 @@ export async function createNamedBot(fields: SeamNewBotFields): Promise<SeamName
   }
   const id = generateDraftId();
   const saved = repository.change((current) => {
-    const added = addDot(current, id, { name, instructions, mascot: fields.mascot });
+    const added = addDot(current, id, {
+      name,
+      instructions,
+      mascot: fields.mascot,
+      // Where its chats start and which computer keeps it. No workspace or source: no access.
+      ...(fields.runsOn
+        ? { computerBinding: { serverId: fields.runsOn, workspaceId: null, source: null } }
+        : {}),
+    });
     return title
       ? {
           ...added,

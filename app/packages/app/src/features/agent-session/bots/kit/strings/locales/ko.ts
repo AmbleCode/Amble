@@ -50,6 +50,13 @@ export const ko: Readonly<Record<Source, string>> = {
   "Couldn't create the Bot. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
   "New Bot was closed. Open it again to make a Bot.":
     "새 Bot 창이 닫혔습니다. 다시 열어 Bot을 만드세요.",
+  "Connecting…": "연결 중…",
+  Offline: "오프라인",
+  "Update Amble on this computer to use Bots.":
+    "Bot을 사용하려면 이 컴퓨터의 Amble을 업데이트하세요.",
+  "Needs Full Access to use Bots.": "Bot을 사용하려면 전체 액세스 권한이 필요합니다.",
+  "The Bot's chats, files and schedules stay on this computer.":
+    "Bot의 채팅, 파일, 일정은 이 컴퓨터에 남습니다.",
   "The Bot could not be saved.": "Bot을 저장하지 못했습니다.",
   "The Bot could not be made. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
 

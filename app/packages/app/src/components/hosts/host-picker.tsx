@@ -59,6 +59,8 @@ const mutedIconMapping = (theme: Theme) => ({ color: theme.colors.foregroundMute
 export interface HostPickerHost {
   serverId: string;
   label: string;
+  /** Amble: why this computer cannot be picked here; its row says so and takes no press. */
+  unavailableReason?: string;
 }
 
 export interface HostPickerOptionProps {
@@ -71,6 +73,7 @@ export interface HostPickerOptionProps {
   active: boolean;
   onPress: () => void;
   testID?: string;
+  unavailableReason?: string;
 }
 
 export function HostPickerOption({
@@ -82,6 +85,7 @@ export function HostPickerOption({
   active,
   onPress,
   testID,
+  unavailableReason,
 }: HostPickerOptionProps): ReactElement {
   const status = useHostRuntimeConnectionStatus(serverId);
   const detectedMachineKind = useSessionStore(
@@ -93,6 +97,8 @@ export function HostPickerOption({
   const handlePointerEnter = useCallback(() => setHovered(true), []);
   const handlePointerLeave = useCallback(() => setHovered(false), []);
   const isOffline = status === "offline" || status === "error";
+  const unavailable = Boolean(unavailableReason);
+  const accessibilityState = useMemo(() => ({ disabled: unavailable }), [unavailable]);
 
   return (
     <View
@@ -103,10 +109,12 @@ export function HostPickerOption({
       <PressHighlight
         testID={testID}
         onPress={onPress}
+        disabled={unavailable}
         highlightStyle={styles.rowHighlighted}
-        style={[styles.hostRow, (hovered || active) && styles.rowHighlighted]}
+        style={[styles.hostRow, !unavailable && (hovered || active) && styles.rowHighlighted]}
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={unavailableReason ? `${label}. ${unavailableReason}` : label}
+        accessibilityState={accessibilityState}
       >
         <View style={styles.leadingRailSlot}>
           <HostStatusDot serverId={serverId} />
@@ -119,14 +127,21 @@ export function HostPickerOption({
               size={HOST_ROW_ICON_SIZE}
               style={styles.hostGlyph}
             />
-            <Text style={[styles.hostName, isOffline && styles.hostNameMuted]} numberOfLines={1}>
+            <Text
+              style={[styles.hostName, (isOffline || unavailable) && styles.hostNameMuted]}
+              numberOfLines={1}
+            >
               {label}
             </Text>
           </View>
-          <HostPickerConnectionLine
-            serverId={serverId}
-            showActiveConnection={showActiveConnection}
-          />
+          {unavailableReason ? (
+            <Text style={styles.hostReason}>{unavailableReason}</Text>
+          ) : (
+            <HostPickerConnectionLine
+              serverId={serverId}
+              showActiveConnection={showActiveConnection}
+            />
+          )}
         </View>
         <View style={styles.hostTrailing}>
           <HostLatencyLabel serverId={serverId} />
@@ -349,8 +364,15 @@ export function HostPicker({
   const isSearchable = searchable === true && orderedHosts.length > SEARCHABLE_THRESHOLD;
   const resolvedTitle = title ?? t("sidebar.actions.hosts");
 
+  const unavailableReasons = useMemo(
+    () => new Map(hosts.map((host) => [host.serverId, host.unavailableReason])),
+    [hosts],
+  );
+
   const handleSelect = useCallback(
     (id: string) => {
+      // Amble: the keyboard reaches rows that take no press.
+      if (unavailableReasons.get(id)) return;
       if (id === ADD_HOST_OPTION_ID) {
         onOpenChange(false);
         onAddHost?.();
@@ -369,7 +391,7 @@ export function HostPicker({
       onSelect(id);
       onOpenChange(false);
     },
-    [onAddHost, onEnableBuiltInDaemon, onManageHosts, onOpenChange, onSelect],
+    [onAddHost, onEnableBuiltInDaemon, onManageHosts, onOpenChange, onSelect, unavailableReasons],
   );
 
   const renderOption = useCallback<RenderHostOption>(
@@ -430,6 +452,7 @@ export function HostPicker({
           active={active}
           onPress={onPress}
           testID={hostOptionTestID?.(option.id)}
+          unavailableReason={unavailableReasons.get(option.id)}
         />
       );
     },
@@ -440,6 +463,7 @@ export function HostPicker({
       hostOptionTestID,
       orderedHosts.length,
       showActiveConnection,
+      unavailableReasons,
     ],
   );
 
@@ -512,6 +536,10 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foreground,
   },
   hostNameMuted: {
+    color: theme.colors.foregroundMuted,
+  },
+  hostReason: {
+    fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
   },
   hostTrailing: {

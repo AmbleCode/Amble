@@ -50,6 +50,12 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Couldn't create the Bot. Try again.": "Não foi possível criar o Bot. Tente novamente.",
   "New Bot was closed. Open it again to make a Bot.":
     "Novo Bot foi fechado. Abra de novo para criar um Bot.",
+  "Connecting…": "Conectando…",
+  Offline: "Offline",
+  "Update Amble on this computer to use Bots.": "Atualize o Amble neste computador para usar Bots.",
+  "Needs Full Access to use Bots.": "É preciso ter Acesso total para usar Bots.",
+  "The Bot's chats, files and schedules stay on this computer.":
+    "As conversas, os arquivos e os agendamentos do Bot ficam neste computador.",
   "The Bot could not be saved.": "Não foi possível salvar o Bot.",
   "The Bot could not be made. Try again.": "Não foi possível criar o Bot. Tente novamente.",
 
