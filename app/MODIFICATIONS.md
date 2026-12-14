@@ -1657,6 +1657,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-snapshot-manager.background-refresh.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.ts`
+- `packages/server/src/server/agent/provider-subagents/store.test.ts`
 - `packages/server/src/server/agent/provider-subagents/store.ts`
 - `packages/server/src/server/agent/provider-switch-turn.ts`
 - `packages/server/src/server/agent/provider-switch/handoff-context.ts`
@@ -1740,10 +1741,17 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/agent.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/agent.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/api.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/background-inventory.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/bridge-plugin.mjs`
 - `packages/server/src/server/agent/providers/opencode/v2/bridge-provisioning.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/children.test.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/children.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/configuration.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/external-runtime.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/external-server.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/history.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/metrics.test.ts`
+- `packages/server/src/server/agent/providers/opencode/v2/metrics.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/owned-runtime.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/permissions.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/permissions.ts`
