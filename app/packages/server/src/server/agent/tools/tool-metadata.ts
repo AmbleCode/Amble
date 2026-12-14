@@ -55,6 +55,18 @@ export const BUILTIN_TOOL_METADATA = {
   browser_emulate_device: { group: "browser", scope: "agent", permission: "workspace.write" },
   browser_close_tab: { group: "browser", scope: "agent", permission: "workspace.write" },
 
+  // App previews (same opt-in group as browser automation, bound to the agent workspace)
+  preview_list: { group: "browser", scope: "agent", permission: "workspace.read" },
+  preview_start: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_stop: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_screenshot: { group: "browser", scope: "agent", permission: "workspace.read" },
+  preview_tap: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_swipe: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_type: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_press_button: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_rotate: { group: "browser", scope: "agent", permission: "workspace.write" },
+  preview_logs: { group: "browser", scope: "agent", permission: "workspace.read" },
+
   // Orchestration (hosts, workspaces, agents, prompts, permissions, providers, scripts, terminals)
   memory: { group: "orchestration", scope: "agent", permission: "workspace.write" },
   session_search: { group: "orchestration", scope: "agent", permission: "workspace.read" },

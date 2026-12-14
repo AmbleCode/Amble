@@ -204,6 +204,10 @@ import {
   type PrivatePreviewHost,
 } from "../features/mobile-viewer/client-preview/index.js";
 import { createPreviewComposition } from "./preview-composition.js";
+import {
+  connectAgentPreviewLifecycle,
+  createAgentPreviewService,
+} from "../features/app-development/agent-preview-tools/index.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
 import { isLocalOwnerPrincipalId } from "./authorization/local-owner.js";
 import {
@@ -3634,6 +3638,22 @@ async function assemblePaseoDaemon({
   });
   const privatePreview = previewComposition.privatePreview;
   directPreviewHost = privatePreview;
+  // Agents see and drive app previews through the same host and grants, under the browser switch.
+  const agentPreview = createAgentPreviewService({
+    resolveAccess: (agentId) =>
+      wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??
+      Promise.resolve(null),
+    previews: previewComposition.nativePreviews,
+    enabled: () => browserToolsPolicy.isEnabled(),
+    decide: (caller, command) => browserAccess.decide(caller, command),
+    listServices: (workspaceId) => privatePreviewScripts.list(workspaceId),
+    logger,
+  });
+  const disconnectAgentPreview = connectAgentPreviewLifecycle(agentPreview, {
+    agents: agentManager,
+    onSettingsChange: (listener) => daemonConfigStore.onChange(listener),
+    enabled: () => browserToolsPolicy.isEnabled(),
+  });
   // Anyone who joined through a team invitation can never enrol as an Owner.
   remoteOwner.access.setTeamGuard(privatePreview.teams);
   connectHostAgentMessageAuthority({
@@ -3890,6 +3910,7 @@ async function assemblePaseoDaemon({
         return projectId ? { agentId, projectId } : null;
       },
     },
+    agentPreview,
     nativeBuildStatus: {
       resolveAccess: (agentId) =>
         wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
@@ -5254,6 +5275,8 @@ async function assemblePaseoDaemon({
       lanPreviewAvailable = false;
       await lanPreviewDirect?.close().catch(() => undefined);
       lanPreviewDirect = undefined;
+      disconnectAgentPreview();
+      await agentPreview.dispose().catch(() => undefined);
       await previewComposition.dispose().catch(() => undefined);
       await listeners.stop();
       if (wsServer) {

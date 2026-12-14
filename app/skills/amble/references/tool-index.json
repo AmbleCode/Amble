@@ -236,6 +236,23 @@
       ]
     },
     {
+      "id": "app-preview",
+      "intent": "See, start, stop and operate a native app preview (iOS Simulator, Android emulator) and read why it failed.",
+      "availability": "Registered with the browser tools and under the same switch and agent list; the person who started the agent must be connected, with their view or control grant on the target. Web previews use the browser family.",
+      "tools": [
+        "preview_list",
+        "preview_logs",
+        "preview_press_button",
+        "preview_rotate",
+        "preview_screenshot",
+        "preview_start",
+        "preview_stop",
+        "preview_swipe",
+        "preview_tap",
+        "preview_type"
+      ]
+    },
+    {
       "id": "view-focus",
       "intent": "Show an existing preview or frame an already visible live desktop viewer.",
       "availability": "Opt-in browser catalog, exact discovered target/client and current viewer grant; cannot open a desktop session, capture, click or type.",

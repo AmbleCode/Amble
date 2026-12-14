@@ -501,6 +501,18 @@ export const PASEO_TOOL_CATALOG = {
   request_code: browser("Ask you for a code", "Asked you for a code", field("reason")),
   browser_logs: browser("Read browser logs", "Read browser logs"),
   browser_evaluate: browser("Run JavaScript", "Ran JavaScript", field("function")),
+
+  // App previews
+  preview_list: browser("List app previews", "Listed app previews"),
+  preview_start: browser("Start app preview", "Started app preview", field("targetId")),
+  preview_stop: browser("Stop app preview", "Stopped app preview", field("preview")),
+  preview_screenshot: browser("Screenshot app preview", "Screenshotted app preview"),
+  preview_tap: browser("Tap app preview", "Tapped app preview"),
+  preview_swipe: browser("Swipe app preview", "Swiped app preview"),
+  preview_type: browser("Type into app preview", "Typed into app preview", field("text")),
+  preview_press_button: browser("Press device button", "Pressed device button", field("button")),
+  preview_rotate: browser("Rotate app preview", "Rotated app preview", field("orientation")),
+  preview_logs: browser("Read app preview logs", "Read app preview logs"),
 } satisfies Record<string, PaseoToolEntry>;
 
 export type PaseoToolName = keyof typeof PASEO_TOOL_CATALOG;
