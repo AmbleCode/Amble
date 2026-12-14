@@ -171,9 +171,9 @@ jobs:
     if: needs.plan.outputs.release == 'true' && inputs.android_only != true
     outputs:
       artifact_id: ${{ steps.ipa.outputs.artifact-id }}
-    # macos-26 ships Xcode 26.5 and later; macos-15 stops at Xcode 26.3 (iPhoneOS SDK 26.2), below
-    # the age-assurance SDK minimum checked below.
-    runs-on: macos-26
+    # The xcode-27 image is the standard arm64 runner that carries Xcode 27; the macos-26 image stops
+    # at Xcode 26.
+    runs-on: xcode-27
     environment: apple-signing
     timeout-minutes: 100
     defaults:
@@ -193,9 +193,9 @@ jobs:
       LYRE_WATCH_COMPANION: ${{ inputs.watch_companion && '1' || '' }}
       # Read by prebuild, signing, configure and both iOS checks. Empty unless asked for by hand.
       LYRE_WIDGETS: ${{ inputs.home_widgets && '1' || '' }}
-      # Xcode 26.5 is pinned; the repository variable can select another installed compiler.
-      # The iPhoneOS SDK gate below is mandatory either way.
-      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_26.5.app/Contents/Developer' }}
+      # Xcode 27.2 is pinned; the repository variable can select another installed compiler.
+      # The iPhoneOS SDK gates below are mandatory either way.
+      AMBLE_IOS_DEVELOPER_DIR: ${{ vars.AMBLE_IOS_DEVELOPER_DIR || '/Applications/Xcode_27.2.app/Contents/Developer' }}
       EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       NODE_ENV: production
@@ -227,6 +227,8 @@ jobs:
           xcodebuild -version > "$RUNNER_TEMP/amble-ios-evidence/xcode.log"
           xcodebuild -showsdks >> "$RUNNER_TEMP/amble-ios-evidence/xcode.log"
           node scripts/check-ios-age-assurance-sdk.mjs "$(xcrun --sdk iphoneos --show-sdk-version)" > "$RUNNER_TEMP/amble-ios-evidence/age-sdk.json"
+          # The app is built for the iOS 27 SDK; an older compiler would silently drop its iOS 27 code.
+          [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == 27.* ]]
           if [ -n "$AMBLE_IOS_DEVELOPER_DIR" ]; then echo "DEVELOPER_DIR=$AMBLE_IOS_DEVELOPER_DIR" >> "$GITHUB_ENV"; fi
           test "$(node -p process.arch)" = arm64
       - name: Import the App Store distribution signer
