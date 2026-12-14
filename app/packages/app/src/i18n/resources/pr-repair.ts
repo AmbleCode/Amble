@@ -1,7 +1,8 @@
 export const prRepairEnglish = {
   deliveryRejected:
     "Assignment rejected. Your selection is kept. Check access, then retry explicitly.",
-  issuesNeedRefresh: "Load issues again before triage. The previous page is no longer current.",
+  issuesNeedRefresh:
+    "Load issues again before triage. The previous page is no longer current.",
   checkAssignment: "Check assignment",
   title: "Repair feedback",
   agent: "Workspace agent",
@@ -14,40 +15,47 @@ export const prRepairEnglish = {
   verified: "Verified",
   failed: "Failed",
   assigning: "Assigning…",
-  deliveryUnknown: "Assignment not confirmed. Open the agent before taking further action.",
+  deliveryUnknown:
+    "Assignment not confirmed. Open the agent before taking further action.",
   turn: "Assignment message: {{id}}",
   openAgent: "Open agent",
   source: "View source",
   markProposed: "Mark fix proposed",
   linkRun: "Check and link test run",
   reopen: "Reopen feedback",
-  runHelp: "Run Tests and check tested content in Review result, then link the later run here.",
+  runHelp:
+    "Run Tests and check tested content in Review result, then link the later run here.",
   recordedOutcome:
     "Recorded test outcome only. Review comments and remote CI need separate review; later edits may invalidate this evidence.",
   openRun: "Open test terminal",
   optional: "Review and issue triage",
-  draftsOnly: "Results are drafts in the agent chat. Review and post them manually.",
+  draftsOnly:
+    "Results are drafts in the agent chat. Review and post them manually.",
   draftReady: "Draft task assigned. Open the agent for its result.",
   anotherDraft: "Prepare another draft",
   review: "Review this PR",
   loadIssues: "Load issues",
   loading: "Loading feedback…",
   denied: "Access denied.",
-  failedLoad: "PR_REPAIR_UNAVAILABLE: Could not load feedback. Refresh GitHub to retry.",
+  failedLoad:
+    "PR_REPAIR_UNAVAILABLE: Could not load feedback. Refresh GitHub to retry.",
   emptyIssues: "No open issues found in the loaded page.",
   triage: "Triage issues",
   revision: "Local revision: {{revision}} · Remote head freshness unverified",
   empty: "No actionable feedback.",
   offline: "Offline — showing last-known feedback. Connect to assign work.",
-  branchMismatch: "Open the PR’s worktree and refresh GitHub before assigning work.",
+  branchMismatch:
+    "Open the PR’s worktree and refresh GitHub before assigning work.",
   updateHost: "Update Amble on this computer to assign feedback safely.",
 };
 
 type Copy = { [K in keyof typeof prRepairEnglish]: string };
 export const prRepairLocales: Record<string, Copy> = {
   ar: {
-    deliveryRejected: "رُفض الإسناد. حُفظ اختيارك. تحقق من الوصول ثم أعد المحاولة صراحةً.",
-    issuesNeedRefresh: "أعد تحميل المشكلات قبل فرزها. لم تعد الصفحة السابقة حديثة.",
+    deliveryRejected:
+      "رُفض الإسناد. حُفظ اختيارك. تحقق من الوصول ثم أعد المحاولة صراحةً.",
+    issuesNeedRefresh:
+      "أعد تحميل المشكلات قبل فرزها. لم تعد الصفحة السابقة حديثة.",
     checkAssignment: "التحقق من الإسناد",
     title: "إصلاح الملاحظات",
     agent: "وكيل مساحة العمل",
@@ -67,7 +75,8 @@ export const prRepairLocales: Record<string, Copy> = {
     markProposed: "تسجيل إصلاح مقترح",
     linkRun: "ربط تشغيل اختبار",
     reopen: "إعادة فتح الملاحظة",
-    runHelp: "شغّل الاختبارات وتحقق من المحتوى المختبر في نتيجة المراجعة ثم اربط التشغيل اللاحق هنا.",
+    runHelp:
+      "شغّل الاختبارات وتحقق من المحتوى المختبر في نتيجة المراجعة ثم اربط التشغيل اللاحق هنا.",
     recordedOutcome:
       "نتيجة الاختبار المسجلة فقط. تتطلب الملاحظات وفحوص CI مراجعة منفصلة؛ قد تُبطل التعديلات اللاحقة هذا الدليل.",
     openRun: "فتح طرفية الاختبار",
@@ -79,10 +88,12 @@ export const prRepairLocales: Record<string, Copy> = {
     loadIssues: "تحميل المشكلات",
     loading: "جارٍ تحميل الملاحظات…",
     denied: "الوصول مرفوض.",
-    failedLoad: "PR_REPAIR_UNAVAILABLE: تعذر تحميل الملاحظات. حدّث GitHub للمحاولة مجدداً.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: تعذر تحميل الملاحظات. حدّث GitHub للمحاولة مجدداً.",
     emptyIssues: "لا توجد مشكلات مفتوحة في الصفحة المحملة.",
     triage: "فرز المشكلات",
-    revision: "المراجعة المحلية: {{revision}} · لم يتم التحقق من أحدث مراجعة بعيدة",
+    revision:
+      "المراجعة المحلية: {{revision}} · لم يتم التحقق من أحدث مراجعة بعيدة",
     empty: "لا توجد ملاحظات قابلة للتنفيذ.",
     offline: "غير متصل — تُعرض آخر الملاحظات المعروفة. اتصل لإسناد العمل.",
     branchMismatch: "افتح شجرة عمل طلب السحب وحدّث GitHub قبل إسناد العمل.",
@@ -105,7 +116,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "Verificado",
     failed: "Fallido",
     assigning: "Asignando…",
-    deliveryUnknown: "Asignación sin confirmar. Abre el agente antes de continuar.",
+    deliveryUnknown:
+      "Asignación sin confirmar. Abre el agente antes de continuar.",
     turn: "Mensaje de asignación: {{id}}",
     openAgent: "Abrir agente",
     source: "Ver origen",
@@ -120,7 +132,8 @@ export const prRepairLocales: Record<string, Copy> = {
     optional: "Revisión y clasificación de incidencias",
     draftsOnly:
       "Los resultados son borradores en el chat del agente. Revísalos y publícalos manualmente.",
-    draftReady: "Tarea de borrador asignada. Abre el agente para ver el resultado.",
+    draftReady:
+      "Tarea de borrador asignada. Abre el agente para ver el resultado.",
     anotherDraft: "Preparar otro borrador",
     review: "Revisar esta PR",
     loadIssues: "Cargar incidencias",
@@ -130,18 +143,21 @@ export const prRepairLocales: Record<string, Copy> = {
       "PR_REPAIR_UNAVAILABLE: No se pudieron cargar los comentarios. Actualiza GitHub para reintentar.",
     emptyIssues: "No hay incidencias abiertas en la página cargada.",
     triage: "Clasificar incidencias",
-    revision: "Revisión local: {{revision}} · Actualidad del extremo remoto sin verificar",
+    revision:
+      "Revisión local: {{revision}} · Actualidad del extremo remoto sin verificar",
     empty: "No hay comentarios pendientes de acción.",
     offline:
       "Sin conexión: se muestran los últimos comentarios conocidos. Conéctate para asignar trabajo.",
     branchMismatch:
       "Abre el árbol de trabajo de la PR y actualiza GitHub antes de asignar trabajo.",
-    updateHost: "Actualiza Amble en este equipo para asignar comentarios con seguridad.",
+    updateHost:
+      "Actualiza Amble en este equipo para asignar comentarios con seguridad.",
   },
   fr: {
     deliveryRejected:
       "Attribution refusée. Votre sélection est conservée. Vérifiez l’accès, puis réessayez explicitement.",
-    issuesNeedRefresh: "Rechargez les tickets avant le tri. La page précédente n’est plus à jour.",
+    issuesNeedRefresh:
+      "Rechargez les tickets avant le tri. La page précédente n’est plus à jour.",
     checkAssignment: "Vérifier l’attribution",
     title: "Corriger les retours",
     agent: "Agent de l’espace de travail",
@@ -154,7 +170,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "Vérifié",
     failed: "Échec",
     assigning: "Attribution…",
-    deliveryUnknown: "Attribution non confirmée. Ouvrez l’agent avant de continuer.",
+    deliveryUnknown:
+      "Attribution non confirmée. Ouvrez l’agent avant de continuer.",
     turn: "Message d’attribution : {{id}}",
     openAgent: "Ouvrir l’agent",
     source: "Voir la source",
@@ -169,7 +186,8 @@ export const prRepairLocales: Record<string, Copy> = {
     optional: "Revue et tri des tickets",
     draftsOnly:
       "Les résultats sont des brouillons dans la discussion. Relisez et publiez manuellement.",
-    draftReady: "Tâche de brouillon attribuée. Ouvrez l’agent pour voir son résultat.",
+    draftReady:
+      "Tâche de brouillon attribuée. Ouvrez l’agent pour voir son résultat.",
     anotherDraft: "Préparer un autre brouillon",
     review: "Examiner cette PR",
     loadIssues: "Charger les tickets",
@@ -179,17 +197,21 @@ export const prRepairLocales: Record<string, Copy> = {
       "PR_REPAIR_UNAVAILABLE : Impossible de charger les retours. Actualisez GitHub pour réessayer.",
     emptyIssues: "Aucun ticket ouvert dans la page chargée.",
     triage: "Trier les tickets",
-    revision: "Révision locale : {{revision}} · Actualité de la tête distante non vérifiée",
+    revision:
+      "Révision locale : {{revision}} · Actualité de la tête distante non vérifiée",
     empty: "Aucun retour à traiter.",
     offline:
       "Hors ligne — derniers retours connus affichés. Connectez-vous pour attribuer le travail.",
-    branchMismatch: "Ouvrez l’arbre de la PR et actualisez GitHub avant d’attribuer le travail.",
-    updateHost: "Mettez Amble à jour sur cet ordinateur pour attribuer les retours en sécurité.",
+    branchMismatch:
+      "Ouvrez l’arbre de la PR et actualisez GitHub avant d’attribuer le travail.",
+    updateHost:
+      "Mettez Amble à jour sur cet ordinateur pour attribuer les retours en sécurité.",
   },
   ja: {
     deliveryRejected:
       "割り当てが拒否されました。選択は保持されています。アクセスを確認し、明示的に再試行してください。",
-    issuesNeedRefresh: "分類する前に課題を再読み込みしてください。前のページは最新ではありません。",
+    issuesNeedRefresh:
+      "分類する前に課題を再読み込みしてください。前のページは最新ではありません。",
     checkAssignment: "割り当てを確認",
     title: "フィードバックを修正",
     agent: "ワークスペースのエージェント",
@@ -202,7 +224,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "検証済み",
     failed: "失敗",
     assigning: "割り当て中…",
-    deliveryUnknown: "割り当てを確認できません。次の操作の前にエージェントを開いてください。",
+    deliveryUnknown:
+      "割り当てを確認できません。次の操作の前にエージェントを開いてください。",
     turn: "割り当てメッセージ：{{id}}",
     openAgent: "エージェントを開く",
     source: "ソースを表示",
@@ -215,8 +238,10 @@ export const prRepairLocales: Record<string, Copy> = {
       "記録されたテスト結果のみです。コメントとリモートCIは別途確認が必要です。後の変更で証拠が無効になる場合があります。",
     openRun: "テスト端末を開く",
     optional: "レビューと課題の分類",
-    draftsOnly: "結果はエージェントチャットの下書きです。確認して手動で投稿してください。",
-    draftReady: "下書きタスクを割り当てました。結果はエージェントで確認してください。",
+    draftsOnly:
+      "結果はエージェントチャットの下書きです。確認して手動で投稿してください。",
+    draftReady:
+      "下書きタスクを割り当てました。結果はエージェントで確認してください。",
     anotherDraft: "別の下書きを作成",
     review: "このPRをレビュー",
     loadIssues: "課題を読み込む",
@@ -228,9 +253,12 @@ export const prRepairLocales: Record<string, Copy> = {
     triage: "課題を分類",
     revision: "ローカルリビジョン：{{revision}} · リモート先端の最新性は未確認",
     empty: "対応が必要な指摘はありません。",
-    offline: "オフライン — 最後に取得した指摘を表示しています。割り当てるには接続してください。",
-    branchMismatch: "PRの作業ツリーを開き、GitHubを更新してから割り当ててください。",
-    updateHost: "安全に割り当てるには、このコンピューターのAmbleを更新してください。",
+    offline:
+      "オフライン — 最後に取得した指摘を表示しています。割り当てるには接続してください。",
+    branchMismatch:
+      "PRの作業ツリーを開き、GitHubを更新してから割り当ててください。",
+    updateHost:
+      "安全に割り当てるには、このコンピューターのAmbleを更新してください。",
   },
   ko: {
     deliveryRejected:
@@ -249,7 +277,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "검증됨",
     failed: "실패",
     assigning: "할당 중…",
-    deliveryUnknown: "할당을 확인하지 못했습니다. 다음 작업 전에 에이전트를 여세요.",
+    deliveryUnknown:
+      "할당을 확인하지 못했습니다. 다음 작업 전에 에이전트를 여세요.",
     turn: "할당 메시지: {{id}}",
     openAgent: "에이전트 열기",
     source: "원본 보기",
@@ -275,9 +304,11 @@ export const prRepairLocales: Record<string, Copy> = {
     triage: "이슈 분류",
     revision: "로컬 리비전: {{revision}} · 원격 헤드 최신 여부 미확인",
     empty: "처리할 피드백이 없습니다.",
-    offline: "오프라인 — 마지막 피드백을 표시합니다. 작업을 할당하려면 연결하세요.",
+    offline:
+      "오프라인 — 마지막 피드백을 표시합니다. 작업을 할당하려면 연결하세요.",
     branchMismatch: "PR의 작업 트리를 열고 GitHub를 새로 고친 후 할당하세요.",
-    updateHost: "안전하게 피드백을 할당하려면 이 컴퓨터의 Amble를 업데이트하세요.",
+    updateHost:
+      "안전하게 피드백을 할당하려면 이 컴퓨터의 Amble를 업데이트하세요.",
   },
   "pt-BR": {
     deliveryRejected:
@@ -296,7 +327,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "Verificado",
     failed: "Falhou",
     assigning: "Atribuindo…",
-    deliveryUnknown: "Atribuição não confirmada. Abra o agente antes de continuar.",
+    deliveryUnknown:
+      "Atribuição não confirmada. Abra o agente antes de continuar.",
     turn: "Mensagem de atribuição: {{id}}",
     openAgent: "Abrir agente",
     source: "Ver origem",
@@ -309,8 +341,10 @@ export const prRepairLocales: Record<string, Copy> = {
       "Apenas o resultado registrado. Comentários e CI remoto exigem revisão separada; alterações posteriores podem invalidar esta evidência.",
     openRun: "Abrir terminal de testes",
     optional: "Revisão e triagem de issues",
-    draftsOnly: "Os resultados são rascunhos no chat do agente. Revise e publique manualmente.",
-    draftReady: "Tarefa de rascunho atribuída. Abra o agente para ver o resultado.",
+    draftsOnly:
+      "Os resultados são rascunhos no chat do agente. Revise e publique manualmente.",
+    draftReady:
+      "Tarefa de rascunho atribuída. Abra o agente para ver o resultado.",
     anotherDraft: "Preparar outro rascunho",
     review: "Revisar este PR",
     loadIssues: "Carregar issues",
@@ -320,12 +354,15 @@ export const prRepairLocales: Record<string, Copy> = {
       "PR_REPAIR_UNAVAILABLE: Não foi possível carregar o feedback. Atualize o GitHub para tentar novamente.",
     emptyIssues: "Nenhuma issue aberta na página carregada.",
     triage: "Fazer triagem de issues",
-    revision: "Revisão local: {{revision}} · Atualidade da ponta remota não verificada",
+    revision:
+      "Revisão local: {{revision}} · Atualidade da ponta remota não verificada",
     empty: "Nenhum feedback a tratar.",
-    offline: "Offline — mostrando o último feedback conhecido. Conecte-se para atribuir trabalho.",
+    offline:
+      "Offline — mostrando o último feedback conhecido. Conecte-se para atribuir trabalho.",
     branchMismatch:
       "Abra a árvore de trabalho do PR e atualize o GitHub antes de atribuir trabalho.",
-    updateHost: "Atualize o Amble neste computador para atribuir feedback com segurança.",
+    updateHost:
+      "Atualize o Amble neste computador para atribuir feedback com segurança.",
   },
   ru: {
     deliveryRejected:
@@ -344,7 +381,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "Проверено",
     failed: "Ошибка",
     assigning: "Назначение…",
-    deliveryUnknown: "Назначение не подтверждено. Откройте агента перед следующим действием.",
+    deliveryUnknown:
+      "Назначение не подтверждено. Откройте агента перед следующим действием.",
     turn: "Сообщение назначения: {{id}}",
     openAgent: "Открыть агента",
     source: "Открыть источник",
@@ -357,8 +395,10 @@ export const prRepairLocales: Record<string, Copy> = {
       "Только записанный результат тестов. Замечания и удалённый CI требуют отдельной проверки; последующие изменения могут сделать эти данные неактуальными.",
     openRun: "Открыть терминал тестов",
     optional: "Обзор PR и разбор задач",
-    draftsOnly: "Результаты — черновики в чате агента. Проверьте и опубликуйте вручную.",
-    draftReady: "Задача черновика назначена. Откройте агента для просмотра результата.",
+    draftsOnly:
+      "Результаты — черновики в чате агента. Проверьте и опубликуйте вручную.",
+    draftReady:
+      "Задача черновика назначена. Откройте агента для просмотра результата.",
     anotherDraft: "Подготовить другой черновик",
     review: "Проверить этот PR",
     loadIssues: "Загрузить задачи",
@@ -368,12 +408,15 @@ export const prRepairLocales: Record<string, Copy> = {
       "PR_REPAIR_UNAVAILABLE: Не удалось загрузить замечания. Обновите GitHub и повторите попытку.",
     emptyIssues: "На загруженной странице нет открытых задач.",
     triage: "Разобрать задачи",
-    revision: "Локальная ревизия: {{revision}} · Актуальность удалённой вершины не проверена",
+    revision:
+      "Локальная ревизия: {{revision}} · Актуальность удалённой вершины не проверена",
     empty: "Нет замечаний для обработки.",
     offline:
       "Нет подключения — показаны последние известные замечания. Подключитесь для назначения работы.",
-    branchMismatch: "Откройте рабочее дерево PR и обновите GitHub перед назначением работы.",
-    updateHost: "Обновите Amble на этом компьютере для безопасного назначения замечаний.",
+    branchMismatch:
+      "Откройте рабочее дерево PR и обновите GitHub перед назначением работы.",
+    updateHost:
+      "Обновите Amble на этом компьютере для безопасного назначения замечаний.",
   },
   uk: {
     deliveryRejected:
@@ -392,7 +435,8 @@ export const prRepairLocales: Record<string, Copy> = {
     verified: "Перевірено",
     failed: "Помилка",
     assigning: "Призначення…",
-    deliveryUnknown: "Призначення не підтверджено. Відкрийте агента перед наступною дією.",
+    deliveryUnknown:
+      "Призначення не підтверджено. Відкрийте агента перед наступною дією.",
     turn: "Повідомлення призначення: {{id}}",
     openAgent: "Відкрити агента",
     source: "Відкрити джерело",
@@ -405,8 +449,10 @@ export const prRepairLocales: Record<string, Copy> = {
       "Лише записаний результат тестів. Зауваження та віддалений CI потребують окремої перевірки; пізніші зміни можуть зробити ці дані неактуальними.",
     openRun: "Відкрити термінал тестів",
     optional: "Огляд PR і розбір завдань",
-    draftsOnly: "Результати — чернетки в чаті агента. Перевірте й опублікуйте вручну.",
-    draftReady: "Завдання чернетки призначено. Відкрийте агента для перегляду результату.",
+    draftsOnly:
+      "Результати — чернетки в чаті агента. Перевірте й опублікуйте вручну.",
+    draftReady:
+      "Завдання чернетки призначено. Відкрийте агента для перегляду результату.",
     anotherDraft: "Підготувати іншу чернетку",
     review: "Перевірити цей PR",
     loadIssues: "Завантажити завдання",
@@ -416,15 +462,19 @@ export const prRepairLocales: Record<string, Copy> = {
       "PR_REPAIR_UNAVAILABLE: Не вдалося завантажити зауваження. Оновіть GitHub і спробуйте знову.",
     emptyIssues: "На завантаженій сторінці немає відкритих завдань.",
     triage: "Розібрати завдання",
-    revision: "Локальна ревізія: {{revision}} · Актуальність віддаленої вершини не перевірено",
+    revision:
+      "Локальна ревізія: {{revision}} · Актуальність віддаленої вершини не перевірено",
     empty: "Немає зауважень для обробки.",
     offline:
       "Немає з’єднання — показано останні відомі зауваження. Підключіться для призначення роботи.",
-    branchMismatch: "Відкрийте робоче дерево PR та оновіть GitHub перед призначенням роботи.",
-    updateHost: "Оновіть Amble на цьому комп’ютері для безпечного призначення зауважень.",
+    branchMismatch:
+      "Відкрийте робоче дерево PR та оновіть GitHub перед призначенням роботи.",
+    updateHost:
+      "Оновіть Amble на цьому комп’ютері для безпечного призначення зауважень.",
   },
   "zh-CN": {
-    deliveryRejected: "分配已被拒绝。所选内容已保留。请检查访问权限，然后手动重试。",
+    deliveryRejected:
+      "分配已被拒绝。所选内容已保留。请检查访问权限，然后手动重试。",
     issuesNeedRefresh: "分类前请重新加载问题。上一页已不再是当前数据。",
     checkAssignment: "检查分配",
     title: "修复反馈",
@@ -465,5 +515,323 @@ export const prRepairLocales: Record<string, Copy> = {
     offline: "离线 — 显示上次已知的反馈。请连接后分配工作。",
     branchMismatch: "请打开 PR 的工作树并刷新 GitHub，再分配工作。",
     updateHost: "请更新此电脑上的 Amble，以安全地分配反馈。",
+  },
+  de: {
+    deliveryRejected:
+      "Auftrag abgelehnt. Ihre Auswahl bleibt erhalten. Überprüfen Sie den Zugriff und versuchen Sie es dann explizit erneut.",
+    issuesNeedRefresh:
+      "Laden Sie die Vorgänge vor der Triage erneut. Die vorherige Seite ist nicht mehr aktuell.",
+    checkAssignment: "Zuordnung prüfen",
+    title: "Feedback zur Reparatur",
+    agent: "Workspace-Agent",
+    chooseAgent:
+      "Wählen Sie in diesem Arbeitsbaum einen inaktiven Agenten aus.",
+    noAgents:
+      "Starten Sie einen Chat in diesem Arbeitsbereich und kehren Sie dann hierher zurück.",
+    fix: "Ausgewähltes Feedback korrigieren",
+    open: "Öffnen",
+    assigned: "Zugewiesen",
+    fixProposed: "Fix vorgeschlagen",
+    verified: "Verifiziert",
+    failed: "fehlgeschlagen",
+    assigning: "Zuweisen…",
+    deliveryUnknown:
+      "Zuordnung nicht bestätigt. Öffnen Sie den Agenten, bevor Sie weitere Maßnahmen ergreifen.",
+    turn: "Zuweisungsnachricht: {{id}}",
+    openAgent: "Offener Agent",
+    source: "Quelle ansehen",
+    markProposed: "Markieren Sie den vorgeschlagenen Fix",
+    linkRun: "Testlauf prüfen und verknüpfen",
+    reopen: "Feedback erneut öffnen",
+    runHelp:
+      "Führen Sie Tests durch und überprüfen Sie die getesteten Inhalte unter „Review-Ergebnis“. Verknüpfen Sie dann die spätere Ausführung hier.",
+    recordedOutcome:
+      "Nur aufgezeichnetes Testergebnis. Überprüfungskommentare und Remote-CI erfordern eine separate Überprüfung. Spätere Änderungen können diese Beweise ungültig machen.",
+    openRun: "Prüfterminal öffnen",
+    optional: "Überprüfung und Problemtriage",
+    draftsOnly:
+      "Ergebnisse sind Entwürfe im Agenten-Chat. Überprüfen und veröffentlichen Sie sie manuell.",
+    draftReady:
+      "Entwurfsaufgabe zugewiesen. Öffnen Sie den Agenten, um das Ergebnis anzuzeigen.",
+    anotherDraft: "Bereiten Sie einen weiteren Entwurf vor",
+    review: "Überprüfen Sie dies PR",
+    loadIssues: "Ladeprobleme",
+    loading: "Feedback wird geladen…",
+    denied: "Zugriff verweigert.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: Feedback konnte nicht geladen werden. Aktualisieren Sie GitHub, um es erneut zu versuchen.",
+    emptyIssues:
+      "Auf der geladenen Seite wurden keine offenen Probleme gefunden.",
+    triage: "Triage-Probleme",
+    revision:
+      "Lokale Revision: {{revision}} · Frische des Remote-Heads nicht überprüft",
+    empty: "Kein umsetzbares Feedback.",
+    offline:
+      "Offline – Anzeige des zuletzt bekannten Feedbacks. Stellen Sie eine Verbindung her, um Arbeit zuzuweisen.",
+    branchMismatch:
+      "Öffnen Sie den Arbeitsbaum von PR und aktualisieren Sie GitHub, bevor Sie Arbeit zuweisen.",
+    updateHost:
+      "Aktualisieren Sie Amble auf diesem Computer, um Feedback sicher zuzuweisen.",
+  },
+  id: {
+    deliveryRejected:
+      "Penugasan ditolak. Pilihan Anda disimpan. Periksa akses, lalu coba lagi secara eksplisit.",
+    issuesNeedRefresh:
+      "Muat masalah lagi sebelum melakukan triase. Halaman sebelumnya sudah tidak berlaku lagi.",
+    checkAssignment: "Periksa tugas",
+    title: "Perbaiki umpan balik",
+    agent: "Agen ruang kerja",
+    chooseAgent: "Pilih agen yang menganggur di pohon kerja ini.",
+    noAgents: "Mulai obrolan di ruang kerja ini, lalu kembali ke sini.",
+    fix: "Perbaiki masukan yang dipilih",
+    open: "Buka",
+    assigned: "Ditugaskan",
+    fixProposed: "Perbaiki diusulkan",
+    verified: "Terverifikasi",
+    failed: "gagal",
+    assigning: "Menugaskan…",
+    deliveryUnknown:
+      "Penugasan tidak dikonfirmasi. Buka agen sebelum mengambil tindakan lebih lanjut.",
+    turn: "Pesan tugas: {{id}}",
+    openAgent: "Agen terbuka",
+    source: "Lihat sumber",
+    markProposed: "Tandai perbaikan diusulkan",
+    linkRun: "Periksa dan uji tautan dijalankan",
+    reopen: "Buka kembali masukan",
+    runHelp:
+      "Jalankan Pengujian dan periksa konten yang diuji di hasil Tinjauan, lalu tautkan pengujian selanjutnya di sini.",
+    recordedOutcome:
+      "Hanya hasil tes yang dicatat. Tinjau komentar dan CI jarak jauh memerlukan tinjauan terpisah; pengeditan selanjutnya dapat membatalkan bukti ini.",
+    openRun: "Buka terminal pengujian",
+    optional: "Tinjau dan keluarkan triase",
+    draftsOnly:
+      "Hasil adalah draft di chat agen. Tinjau dan posting secara manual.",
+    draftReady: "Draf tugas ditugaskan. Buka agen untuk hasilnya.",
+    anotherDraft: "Siapkan draf lain",
+    review: "Tinjau ini PR",
+    loadIssues: "Masalah beban",
+    loading: "Memuat masukan…",
+    denied: "Akses ditolak.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: Tidak dapat memuat masukan. Segarkan GitHub untuk mencoba lagi.",
+    emptyIssues: "Tidak ditemukan masalah terbuka pada halaman yang dimuat.",
+    triage: "Masalah triase",
+    revision:
+      "Revisi lokal: {{revision}} · Kesegaran head jarak jauh tidak terverifikasi",
+    empty: "Tidak ada masukan yang dapat ditindaklanjuti.",
+    offline:
+      "Offline — menampilkan masukan terakhir yang diketahui. Hubungkan untuk menugaskan pekerjaan.",
+    branchMismatch:
+      "Buka pohon kerja PR dan segarkan GitHub sebelum menugaskan pekerjaan.",
+    updateHost:
+      "Perbarui Amble di komputer ini untuk memberikan masukan dengan aman.",
+  },
+  it: {
+    deliveryRejected:
+      "Assegnazione rifiutata. La tua selezione viene mantenuta. Controlla l'accesso, quindi riprova esplicitamente.",
+    issuesNeedRefresh:
+      "Caricare nuovamente i problemi prima della valutazione. La pagina precedente non è più attuale.",
+    checkAssignment: "Controlla l'assegnazione",
+    title: "Riparare il feedback",
+    agent: "Agente dell'area di lavoro",
+    chooseAgent: "Scegli un agente inattivo in questo albero di lavoro.",
+    noAgents: "Avvia una chat in quest'area di lavoro, quindi torna qui.",
+    fix: "Correggi il feedback selezionato",
+    open: "Apri",
+    assigned: "Assegnato",
+    fixProposed: "Correzione proposta",
+    verified: "Verificato",
+    failed: "non riuscito",
+    assigning: "Assegnazione…",
+    deliveryUnknown:
+      "Assegnazione non confermata. Aprire l'agente prima di intraprendere ulteriori azioni.",
+    turn: "Messaggio di assegnazione: {{id}}",
+    openAgent: "Agente aperto",
+    source: "Visualizza fonte",
+    markProposed: "Contrassegnare la correzione proposta",
+    linkRun: "Controllare e collegare l'esecuzione del test",
+    reopen: "Riapri il feedback",
+    runHelp:
+      "Esegui i test e controlla il contenuto testato nel risultato della revisione, quindi collega qui l'esecuzione successiva.",
+    recordedOutcome:
+      "Solo risultato del test registrato. I commenti di revisione e l'elemento della configurazione remoto necessitano di una revisione separata; modifiche successive potrebbero invalidare questa prova.",
+    openRun: "Terminale di prova aperto",
+    optional: "Rivedere ed emettere triage",
+    draftsOnly:
+      "I risultati sono bozze nella chat dell'agente. Controllali e pubblicali manualmente.",
+    draftReady:
+      "Bozza di compito assegnato. Apri l'agente per il suo risultato.",
+    anotherDraft: "Prepara un'altra bozza",
+    review: "Rivedi questo PR",
+    loadIssues: "Problemi di caricamento",
+    loading: "Caricamento feedback...",
+    denied: "Accesso negato.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: impossibile caricare il feedback. Aggiorna GitHub per riprovare.",
+    emptyIssues: "Nessun problema aperto trovato nella pagina caricata.",
+    triage: "Problemi di triage",
+    revision:
+      "Revisione locale: {{revision}} · Freschezza della testa remota non verificata",
+    empty: "Nessun feedback utilizzabile.",
+    offline:
+      "Offline: mostra l'ultimo feedback noto. Connettiti per assegnare il lavoro.",
+    branchMismatch:
+      "Apri l'albero di lavoro di PR e aggiorna GitHub prima di assegnare il lavoro.",
+    updateHost:
+      "Aggiorna Amble su questo computer per assegnare il feedback in modo sicuro.",
+  },
+  pl: {
+    deliveryRejected:
+      "Zadanie odrzucone. Twój wybór zostanie zachowany. Sprawdź dostęp, a następnie spróbuj ponownie jawnie.",
+    issuesNeedRefresh:
+      "Załaduj problemy ponownie przed segregacją. Poprzednia strona jest już nieaktualna.",
+    checkAssignment: "Sprawdź zadanie",
+    title: "Napraw informację zwrotną",
+    agent: "Agent obszaru roboczego",
+    chooseAgent: "Wybierz bezczynnego agenta w tym drzewie roboczym.",
+    noAgents:
+      "Rozpocznij czat w tym obszarze roboczym, a następnie wróć tutaj.",
+    fix: "Napraw wybrane opinie",
+    open: "Otwórz",
+    assigned: "Przydzielony",
+    fixProposed: "Zaproponowano poprawkę",
+    verified: "Zweryfikowane",
+    failed: "nie powiodło się",
+    assigning: "Przypisywanie…",
+    deliveryUnknown:
+      "Przypisanie nie zostało potwierdzone. Otwórz agenta przed podjęciem dalszych działań.",
+    turn: "Wiadomość o przypisaniu: {{id}}",
+    openAgent: "Otwarty agent",
+    source: "Zobacz źródło",
+    markProposed: "Zaznacz zaproponowaną poprawkę",
+    linkRun: "Sprawdź i połącz uruchomienie testowe",
+    reopen: "Otwórz ponownie opinię",
+    runHelp:
+      "Uruchom testy i sprawdź przetestowaną zawartość w wyniku przeglądu, a następnie połącz tutaj późniejsze uruchomienie.",
+    recordedOutcome:
+      "Tylko zarejestrowany wynik testu. Przejrzyj komentarze i zdalny CI wymagają osobnego przeglądu; późniejsze zmiany mogą unieważnić ten dowód.",
+    openRun: "Otwórz terminal testowy",
+    optional: "Przejrzyj i wyślij segregację",
+    draftsOnly:
+      "Wynikiem są wersje robocze na czacie agenta. Przejrzyj i opublikuj je ręcznie.",
+    draftReady:
+      "Przydzielono wersję roboczą zadania. Otwórz agenta, aby zobaczyć jego wynik.",
+    anotherDraft: "Przygotuj kolejny projekt",
+    review: "Przejrzyj to PR",
+    loadIssues: "Problemy z ładowaniem",
+    loading: "Ładowanie opinii…",
+    denied: "Odmowa dostępu.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: Nie można załadować opinii. Odśwież GitHub, aby spróbować ponownie.",
+    emptyIssues:
+      "Na załadowanej stronie nie znaleziono żadnych otwartych problemów.",
+    triage: "Kwestie segregacji",
+    revision:
+      "Wersja lokalna: {{revision}} · Zdalna świeżość głowicy niezweryfikowana",
+    empty: "Brak praktycznych informacji zwrotnych.",
+    offline:
+      "Offline — wyświetlanie ostatniej znanej opinii. Połącz się, aby przypisać pracę.",
+    branchMismatch:
+      "Otwórz drzewo robocze PR i odśwież GitHub przed przypisaniem pracy.",
+    updateHost:
+      "Zaktualizuj Amble na tym komputerze, aby bezpiecznie przypisywać opinie.",
+  },
+  tr: {
+    deliveryRejected:
+      "Ödev reddedildi. Seçiminiz saklanıyor. Erişimi kontrol edin ve ardından açıkça yeniden deneyin.",
+    issuesNeedRefresh:
+      "Sorunları önceliklendirmeden önce tekrar yükleyin. Önceki sayfa artık güncel değil.",
+    checkAssignment: "Ödevi kontrol et",
+    title: "Onarım geri bildirimi",
+    agent: "Çalışma alanı temsilcisi",
+    chooseAgent: "Bu çalışma ağacında boşta olan bir aracı seçin.",
+    noAgents:
+      "Bu çalışma alanında bir sohbet başlatın ve ardından buraya geri dönün.",
+    fix: "Seçili geri bildirimi düzeltin",
+    open: "Aç",
+    assigned: "Atandı",
+    fixProposed: "Önerilen düzeltme",
+    verified: "Doğrulanmış",
+    failed: "başarısız",
+    assigning: "Atanıyor…",
+    deliveryUnknown:
+      "Atama onaylanmadı. Daha fazla işlem yapmadan önce aracıyı açın.",
+    turn: "Atama mesajı: {{id}}",
+    openAgent: "Temsilciyi aç",
+    source: "Kaynağı görüntüle",
+    markProposed: "Düzeltme önerildi olarak işaretle",
+    linkRun: "Test çalıştırmasını kontrol edin ve bağlayın",
+    reopen: "Geri bildirimi yeniden aç",
+    runHelp:
+      "Testleri çalıştırın ve İnceleme sonucunda test edilen içeriği kontrol edin, ardından daha sonraki çalıştırmayı buraya bağlayın.",
+    recordedOutcome:
+      "Yalnızca kaydedilen test sonucu. İnceleme yorumları ve uzak CI'nın ayrı olarak incelenmesi gerekir; daha sonraki düzenlemeler bu kanıtı geçersiz kılabilir.",
+    openRun: "Test terminalini aç",
+    optional: "Triyajı inceleyin ve sorun",
+    draftsOnly:
+      "Sonuçlar temsilci sohbetindeki taslaklardır. Bunları manuel olarak inceleyin ve yayınlayın.",
+    draftReady: "Taslak görevi atandı. Sonucu için aracıyı açın.",
+    anotherDraft: "Başka bir taslak hazırla",
+    review: "Bunu inceleyin PR",
+    loadIssues: "Yükleme sorunları",
+    loading: "Geri bildirim yükleniyor…",
+    denied: "Erişim engellendi.",
+    failedLoad:
+      "PR_REPAIR_UNAVAILABLE: Geri bildirim yüklenemedi. Yeniden denemek için GitHub öğesini yenileyin.",
+    emptyIssues: "Yüklenen sayfada açık sorun bulunamadı.",
+    triage: "Triyaj sorunları",
+    revision: "Yerel revizyon: {{revision}} · Uzak kafa yeniliği doğrulanmadı",
+    empty: "Uygulanabilir geri bildirim yok.",
+    offline:
+      "Çevrimdışı — bilinen son geri bildirimi gösterir. İş atamak için bağlanın.",
+    branchMismatch:
+      "PR'in çalışma ağacını açın ve işi atamadan önce GitHub'ü yenileyin.",
+    updateHost:
+      "Geri bildirimi güvenli bir şekilde atamak için bu bilgisayarda Amble güncellemesini yapın.",
+  },
+  "zh-TW": {
+    deliveryRejected:
+      "作業被拒絕。您的選擇將被保留。檢查存取權限，然後明確重試。",
+    issuesNeedRefresh: "在分類之前再次載入問題。上一頁不再是目前頁面。",
+    checkAssignment: "檢查作業",
+    title: "修復回饋",
+    agent: "工作區代理",
+    chooseAgent: "在此工作樹中選擇一個空閒代理。",
+    noAgents: "在此工作區中開始聊天，然後返回此處。",
+    fix: "修復選定的回饋",
+    open: "打開",
+    assigned: "已分配",
+    fixProposed: "修復建議",
+    verified: "已驗證",
+    failed: "失敗",
+    assigning: "分配...",
+    deliveryUnknown: "分配未確認。在採取進一步操作之前打開代理。",
+    turn: "分配訊息：{{id}}",
+    openAgent: "開放代理",
+    source: "查看原始碼",
+    markProposed: "標記修復建議",
+    linkRun: "檢查並鏈接測試運行",
+    reopen: "重新開放回饋",
+    runHelp:
+      "執行測試並在查看結果中檢查測試的內容，然後將稍後的運行連結到此處。",
+    recordedOutcome:
+      "僅記錄測試結果。審核意見和遠端CI需要單獨審核；稍後的編輯可能會使該證據無效。",
+    openRun: "打開測試終端",
+    optional: "審查並發出分類",
+    draftsOnly: "結果就是代理聊天中的草稿。手動查看並發布它們。",
+    draftReady: "分配的草稿任務。打開代理以獲取其結果。",
+    anotherDraft: "準備另一份草稿",
+    review: "回顧一下PR",
+    loadIssues: "負載問題",
+    loading: "正在加載反饋...",
+    denied: "拒絕訪問。",
+    failedLoad: "PR_REPAIR_UNAVAILABLE：無法載入回饋。刷新 GitHub 重試。",
+    emptyIssues: "在載入的頁面中未發現未解決的問題。",
+    triage: "分診問題",
+    revision: "本地修訂：{{revision}}·遠程頭部新鮮度未經驗證",
+    empty: "沒有可操作的回饋。",
+    offline: "離線 — 顯示最後已知的回饋。連接以分配工作。",
+    branchMismatch: "在分配工作之前打開 PR 的工作樹並刷新 GitHub。",
+    updateHost: "更新此電腦上的 Amble 以安全地分配回饋。",
   },
 };

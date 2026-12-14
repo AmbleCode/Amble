@@ -658,4 +658,383 @@ export const botsComputerSettingsResources = {
         "Цей комп’ютер не підтримує дозволи браузера для Bot. Оновіть його, щоб використовувати автоматизацію браузера.",
     },
   },
+  de: {
+    desktop: {
+      title: "Cloud-Desktop",
+      preview: "Live-Desktop-Vorschau",
+      open: "Desktop öffnen",
+      unsupported:
+        "Dieser Computer kann Bots noch keinen Cloud-Desktop bereitstellen. Aktualisieren Sie Amble darauf.",
+      offline:
+        "Computer offline. Stellen Sie die Verbindung erneut her, um den Desktop von Bot zu starten oder anzuzeigen.",
+      starting: "Starten des Cloud-Desktops von Bot…",
+      unreachable: "Der Cloud-Desktop von Bot konnte nicht erreicht werden. Amble prüft ständig.",
+      running: "Der Cloud-Desktop von Bot läuft.",
+      notRunning: "Der Cloud-Desktop läuft noch nicht.",
+      reason: {
+        NO_ENTITLEMENT:
+          "Ihr Plan umfasst keine Amble Cloud Computer. Das Bot läuft weiterhin auf diesem Computer.",
+        WEB_ACCESS_OFF:
+          "Aktivieren Sie den Webzugriff auf diesem Computer, um dem Bot einen Cloud-Desktop zu geben. Der Bot läuft hier weiter.",
+        NO_CAPACITY:
+          "Derzeit ist keine Cloud-Kapazität verfügbar. Das Bot läuft weiterhin auf diesem Computer.",
+        NO_RUNTIME:
+          "Es ist noch keine Cloud-Desktop-Laufzeit verfügbar. Das Bot läuft weiterhin auf diesem Computer.",
+        REVOKED:
+          "Der Cloud-Zugriff wurde widerrufen, daher wurde der Desktop gestoppt. Der Bot läuft hier weiter.",
+        BACKEND_ERROR:
+          "Der Cloud-Desktop konnte nicht gestartet werden. Versuchen Sie es erneut; die Bot läuft hier weiter.",
+      },
+    },
+    settings: {
+      selectBot: "Wählen Sie zunächst ein Bot aus.",
+      runningOn: "Läuft auf {{name}}",
+      startChat: "Starten Sie einen Chat mit diesem Bot, um dessen Computer auszuwählen",
+      useThisMac: "Verwenden Sie stattdessen diesen Mac",
+      useThisMacNote: "Öffnet Remote Desktop und fragt zunächst nach Zugriff.",
+      staleBinding:
+        "Der gespeicherte Arbeitsbereich befindet sich auf einem anderen Computer. Wählen Sie hier eines aus.",
+      connected: "Computer angeschlossen",
+      unavailable:
+        "Ausgewählter Computer nicht verfügbar. Die gespeicherte Auswahl bleibt erhalten.",
+      refresh: "Aktualisieren Sie Quellen und Arbeitsbereiche",
+      workspace: "Arbeitsbereich: {{name}}",
+      workspaceAuto: "Automatisch aus dem Chat dieses Bot ausgewählt",
+      browser: "Browser: {{name}}",
+      sourceMissing:
+        "Gespeicherter Browser nicht verfügbar. Aktualisieren Sie die Datei, um eine erneute Überprüfung durchzuführen.",
+      chromiumDesktop: "Bots verwenden Sie den integrierten Browser von Amble.",
+      chromiumOther: "Bots benötigt die Amble Desktop-App auf diesem Computer.",
+      hostBrowser: "Dieser Browser läuft auf dem Computer.",
+      openBrowser: "Öffnen Sie den Browser Amble auf diesem Gerät",
+      filesTitle: "Dateien und Terminals",
+      chooseWorkspace: "Wählen Sie zunächst einen Arbeitsbereich.",
+      openFiles: "Ausgewählte Arbeitsbereichsdateien öffnen",
+      listTerminals: "Liste ausgewählter Arbeitsbereichsterminals auf",
+      noTerminals: "Keine offenen Terminals.",
+      history: "Konversationsverlauf öffnen",
+      savedComputerUnavailable: "Der gespeicherte Computer ist nicht verfügbar",
+      savedWorkspace: "Gespeicherter Arbeitsbereich – zur Überprüfung aktualisieren",
+      noWorkspace: "Kein Arbeitsbereich ausgewählt",
+      savedSource: "Gespeicherte Quelle – zur Überprüfung aktualisieren",
+      noSource: "Keine Quelle ausgewählt",
+      saveRequired:
+        "Ihre Bots-Änderungen konnten noch nicht gespeichert werden, daher können Computer-Tools nicht geöffnet werden. Versuchen Sie es gleich noch einmal.",
+      actionFailed:
+        "Computeraktion konnte nicht beendet werden. Aktualisieren Sie den ausgewählten Computer und die Quelle, bevor Sie es erneut versuchen. {{code}}",
+      grantsUnsupported:
+        "Dieser Computer unterstützt keine Bot Browsergewährungen. Aktualisieren Sie es, um die Browser-Automatisierung zu verwenden.",
+    },
+  },
+  id: {
+    desktop: {
+      title: "Desktop awan",
+      preview: "Pratinjau desktop langsung",
+      open: "Buka desktop",
+      unsupported:
+        "Komputer ini belum dapat memberikan Bots desktop cloud. Perbarui Amble di atasnya.",
+      offline: "Komputer offline. Sambungkan kembali untuk memulai atau melihat desktop Bot.",
+      starting: "Memulai desktop cloud Bot…",
+      unreachable: "Desktop cloud Bot tidak dapat dijangkau. Amble terus memeriksa.",
+      running: "Desktop cloud Bot sedang berjalan.",
+      notRunning: "Desktop cloud belum berjalan.",
+      reason: {
+        NO_ENTITLEMENT:
+          "Paket Anda tidak termasuk Amble Cloud komputer. Bot terus berjalan di komputer ini.",
+        WEB_ACCESS_OFF:
+          "Aktifkan Akses Web di komputer ini untuk memberikan Bot desktop cloud. Bot terus berjalan di sini.",
+        NO_CAPACITY:
+          "Tidak ada kapasitas cloud yang tersedia saat ini. Bot terus berjalan di komputer ini.",
+        NO_RUNTIME:
+          "Belum ada runtime desktop cloud yang tersedia. Bot terus berjalan di komputer ini.",
+        REVOKED: "Akses cloud dicabut, sehingga desktop dihentikan. Bot terus berjalan di sini.",
+        BACKEND_ERROR: "Desktop cloud tidak dapat dimulai. Coba lagi; Bot terus berjalan di sini.",
+      },
+    },
+    settings: {
+      selectBot: "Pilih Bot terlebih dahulu.",
+      runningOn: "Berjalan pada {{name}}",
+      startChat: "Mulai obrolan dengan Bot ini untuk memilih komputernya",
+      useThisMac: "Gunakan Mac ini sebagai gantinya",
+      useThisMacNote: "Membuka Remote Desktop dan meminta akses terlebih dahulu.",
+      staleBinding: "Ruang kerja yang disimpan ada di komputer lain. Pilih satu di sini.",
+      connected: "Komputer terhubung",
+      unavailable:
+        "Komputer yang dipilih tidak tersedia. Pilihan yang disimpan akan dipertahankan.",
+      refresh: "Segarkan sumber dan ruang kerja",
+      workspace: "Ruang Kerja: {{name}}",
+      workspaceAuto: "Dipilih secara otomatis dari obrolan Bot ini",
+      browser: "Peramban: {{name}}",
+      sourceMissing: "Browser yang disimpan tidak tersedia. Segarkan untuk memeriksa lagi.",
+      chromiumDesktop: "Bots gunakan browser bawaan Amble.",
+      chromiumOther: "Bots memerlukan aplikasi desktop Amble di komputer ini.",
+      hostBrowser: "Browser ini berjalan di komputer.",
+      openBrowser: "Buka browser Amble di perangkat ini",
+      filesTitle: "File dan terminal",
+      chooseWorkspace: "Pilih ruang kerja terlebih dahulu.",
+      openFiles: "Buka file ruang kerja yang dipilih",
+      listTerminals: "Daftar terminal ruang kerja yang dipilih",
+      noTerminals: "Tidak ada terminal terbuka.",
+      history: "Buka riwayat percakapan",
+      savedComputerUnavailable: "Komputer yang disimpan tidak tersedia",
+      savedWorkspace: "Ruang kerja tersimpan — segarkan untuk memverifikasi",
+      noWorkspace: "Tidak ada ruang kerja yang dipilih",
+      savedSource: "Sumber tersimpan — segarkan untuk memverifikasi",
+      noSource: "Tidak ada sumber yang dipilih",
+      saveRequired:
+        "Belum dapat menyimpan perubahan Bots Anda, sehingga alat komputer tidak dapat dibuka. Coba lagi sebentar lagi.",
+      actionFailed:
+        "Tindakan komputer tidak dapat diselesaikan. Refresh komputer dan sumber yang dipilih sebelum mencoba lagi. {{code}}",
+      grantsUnsupported:
+        "Komputer ini tidak mendukung Bot hibah browser. Perbarui untuk menggunakan otomatisasi browser.",
+    },
+  },
+  it: {
+    desktop: {
+      title: "Desktop cloud",
+      preview: "Anteprima sul desktop dal vivo",
+      open: "Apri scrivania",
+      unsupported:
+        "Questo computer non può ancora fornire a Bots un desktop cloud. Aggiorna Amble su di esso.",
+      offline: "Computer non in linea. Riconnettiti per avviare o visualizzare il desktop di Bot.",
+      starting: "Avvio del desktop cloud di Bot…",
+      unreachable: "Impossibile raggiungere il desktop cloud di Bot. Amble continua a controllare.",
+      running: "Il desktop cloud di Bot è in esecuzione.",
+      notRunning: "Il desktop cloud non è ancora in esecuzione.",
+      reason: {
+        NO_ENTITLEMENT:
+          "Il tuo piano non include Amble Cloud computer. Il Bot continua a funzionare su questo computer.",
+        WEB_ACCESS_OFF:
+          "Attiva Accesso Web su questo computer per fornire a Bot un desktop cloud. Il Bot continua a funzionare qui.",
+        NO_CAPACITY:
+          "Al momento non è disponibile capacità cloud. Il Bot continua a funzionare su questo computer.",
+        NO_RUNTIME:
+          "Non è ancora disponibile alcun runtime desktop cloud. Il Bot continua a funzionare su questo computer.",
+        REVOKED:
+          "L'accesso al cloud è stato revocato, quindi il desktop è stato arrestato. Il Bot continua a correre qui.",
+        BACKEND_ERROR:
+          "Impossibile avviare il desktop cloud. Riprova; il Bot continua a correre qui.",
+      },
+    },
+    settings: {
+      selectBot: "Selezionare prima un Bot.",
+      runningOn: "In esecuzione su {{name}}",
+      startChat: "Avvia una chat con questo Bot per scegliere il suo computer",
+      useThisMac: "Usa invece questo Mac",
+      useThisMacNote: "Apre Desktop remoto e richiede prima l'accesso.",
+      staleBinding: "L'area di lavoro salvata si trova su un altro computer. Scegline uno qui.",
+      connected: "Computer collegato",
+      unavailable:
+        "Computer selezionato non disponibile. La sua selezione salvata viene mantenuta.",
+      refresh: "Aggiorna origini e aree di lavoro",
+      workspace: "Spazio di lavoro: {{name}}",
+      workspaceAuto: "Scelto automaticamente dalla chat di questo Bot.",
+      browser: "Browser: {{name}}",
+      sourceMissing: "Browser salvato non disponibile. Aggiorna per controllare di nuovo.",
+      chromiumDesktop: "Bots utilizza il browser integrato di Amble.",
+      chromiumOther: "Bots necessita dell'app desktop Amble su questo computer.",
+      hostBrowser: "Questo browser viene eseguito sul computer.",
+      openBrowser: "Apri il browser Amble su questo dispositivo",
+      filesTitle: "File e terminali",
+      chooseWorkspace: "Scegli prima uno spazio di lavoro.",
+      openFiles: "Apri i file dell'area di lavoro selezionati",
+      listTerminals: "Elenca i terminali dell'area di lavoro selezionati",
+      noTerminals: "Nessun terminale aperto.",
+      history: "Apri la cronologia delle conversazioni",
+      savedComputerUnavailable: "Computer salvato non disponibile",
+      savedWorkspace: "Area di lavoro salvata: aggiorna per verificare",
+      noWorkspace: "Nessuna area di lavoro selezionata",
+      savedSource: "Origine salvata: aggiorna per verificare",
+      noSource: "Nessuna fonte selezionata",
+      saveRequired:
+        "Impossibile salvare le modifiche Bots ancora, quindi gli strumenti del computer non possono essere aperti. Riprova tra un attimo.",
+      actionFailed:
+        "Impossibile terminare l'azione del computer. Aggiorna il computer e la sorgente selezionati prima di riprovare. {{code}}",
+      grantsUnsupported:
+        "Questo computer non supporta le Bot concessioni del browser. Aggiornalo per utilizzare l'automazione del browser.",
+    },
+  },
+  pl: {
+    desktop: {
+      title: "Pulpit w chmurze",
+      preview: "Podgląd na żywo na pulpicie",
+      open: "Otwórz pulpit",
+      unsupported:
+        "Ten komputer nie może jeszcze udostępnić Bots pulpitu w chmurze. Zaktualizuj Amble na ten temat.",
+      offline: "Komputer offline. Połącz się ponownie, aby uruchomić lub wyświetlić pulpit Bot.",
+      starting: "Uruchamiam pulpit w chmurze Bot…",
+      unreachable: "Nie można uzyskać dostępu do pulpitu w chmurze Bot. Amble sprawdza dalej.",
+      running: "Pulpit w chmurze Bot jest uruchomiony.",
+      notRunning: "Pulpit w chmurze jeszcze nie działa.",
+      reason: {
+        NO_ENTITLEMENT:
+          "Twój plan nie obejmuje Amble Cloud komputerów. Bot nadal działa na tym komputerze.",
+        WEB_ACCESS_OFF:
+          "Włącz dostęp do Internetu na tym komputerze, aby udostępnić Bot pulpit w chmurze. Bot działa tutaj.",
+        NO_CAPACITY:
+          "Obecnie nie jest dostępna żadna pojemność chmury. Bot nadal działa na tym komputerze.",
+        NO_RUNTIME:
+          "Żadne środowisko wykonawcze w chmurze nie jest jeszcze dostępne. Bot nadal działa na tym komputerze.",
+        REVOKED:
+          "Dostęp do chmury został odwołany, więc pulpit został zatrzymany. Bot działa tutaj.",
+        BACKEND_ERROR: "Nie można uruchomić pulpitu w chmurze. Spróbuj ponownie; Bot działa tutaj.",
+      },
+    },
+    settings: {
+      selectBot: "Najpierw wybierz Bot.",
+      runningOn: "Działa na {{name}}",
+      startChat: "Rozpocznij czat z tym Bot, aby wybrać jego komputer",
+      useThisMac: "Zamiast tego użyj tego Maca",
+      useThisMacNote: "Otwiera Pulpit zdalny i najpierw prosi o dostęp.",
+      staleBinding:
+        "Zapisany obszar roboczy znajduje się na innym komputerze. Wybierz jeden tutaj.",
+      connected: "Komputer podłączony",
+      unavailable: "Wybrany komputer jest niedostępny. Zapisany wybór zostanie zachowany.",
+      refresh: "Odśwież źródła i obszary robocze",
+      workspace: "Obszar roboczy: {{name}}",
+      workspaceAuto: "Wybrany automatycznie z czatu tego Bot.",
+      browser: "Przeglądarka: {{name}}",
+      sourceMissing: "Zapisana przeglądarka jest niedostępna. Odśwież, aby sprawdzić ponownie.",
+      chromiumDesktop: "Bots użyj wbudowanej przeglądarki Amble.",
+      chromiumOther: "Bots potrzebuje aplikacji komputerowej Amble na tym komputerze.",
+      hostBrowser: "Ta przeglądarka działa na komputerze.",
+      openBrowser: "Otwórz przeglądarkę Amble na tym urządzeniu",
+      filesTitle: "Pliki i terminale",
+      chooseWorkspace: "Najpierw wybierz przestrzeń roboczą.",
+      openFiles: "Otwórz wybrane pliki obszaru roboczego",
+      listTerminals: "Wyświetl listę wybranych terminali obszaru roboczego",
+      noTerminals: "Brak otwartych terminali.",
+      history: "Otwórz historię rozmów",
+      savedComputerUnavailable: "Zapisany komputer jest niedostępny",
+      savedWorkspace: "Zapisany obszar roboczy — odśwież, aby zweryfikować",
+      noWorkspace: "Nie wybrano obszaru roboczego",
+      savedSource: "Zapisane źródło — odśwież, aby zweryfikować",
+      noSource: "Nie wybrano źródła",
+      saveRequired:
+        "Nie udało się jeszcze zapisać zmian Bots, więc narzędzia komputerowe nie mogą otworzyć. Spróbuj ponownie za chwilę.",
+      actionFailed:
+        "Nie można zakończyć działania komputera. Przed ponowną próbą odśwież wybrany komputer i źródło. {{code}}",
+      grantsUnsupported:
+        "Ten komputer nie obsługuje Bot przeglądarek. Zaktualizuj go, aby móc korzystać z automatyzacji przeglądarki.",
+    },
+  },
+  tr: {
+    desktop: {
+      title: "Bulut masaüstü",
+      preview: "Canlı masaüstü önizlemesi",
+      open: "Masaüstünü aç",
+      unsupported:
+        "Bu bilgisayar henüz Bots'ye bir bulut masaüstü sağlayamıyor. Amble'i güncelleyin.",
+      offline:
+        "Bilgisayar çevrimdışı. Bot'un masaüstünü başlatmak veya görüntülemek için yeniden bağlanın.",
+      starting: "Bot bulut masaüstü başlatılıyor…",
+      unreachable: "Bot'un bulut masaüstüne ulaşılamadı. Amble kontrol etmeye devam ediyor.",
+      running: "Bot’un bulut masaüstü çalışıyor.",
+      notRunning: "Bulut masaüstü henüz çalışmıyor.",
+      reason: {
+        NO_ENTITLEMENT:
+          "Planınız Amble Cloud bilgisayarı içermiyor. Bot bu bilgisayarda çalışmaya devam ediyor.",
+        WEB_ACCESS_OFF:
+          "Bot cihazına bir bulut masaüstü kazandırmak için bu bilgisayarda Web Erişimini açın. Bot burada çalışmaya devam ediyor.",
+        NO_CAPACITY:
+          "Şu anda bulut kapasitesi mevcut değil. Bot bu bilgisayarda çalışmaya devam ediyor.",
+        NO_RUNTIME:
+          "Henüz bulut masaüstü çalışma zamanı mevcut değil. Bot bu bilgisayarda çalışmaya devam ediyor.",
+        REVOKED:
+          "Bulut erişimi iptal edildi, dolayısıyla masaüstü durduruldu. Bot burada çalışmaya devam ediyor.",
+        BACKEND_ERROR:
+          "Bulut masaüstü başlatılamadı. Tekrar deneyin; Bot burada çalışmaya devam ediyor.",
+      },
+    },
+    settings: {
+      selectBot: "Önce bir Bot seçin.",
+      runningOn: "{{name}} üzerinde çalışıyor",
+      startChat: "Bilgisayarını seçmek için bu Bot ile sohbet başlatın",
+      useThisMac: "Bunun yerine bu Mac'i kullanın",
+      useThisMacNote: "Uzak Masaüstü'nü açar ve önce erişim ister.",
+      staleBinding: "Kaydedilen çalışma alanı başka bir bilgisayarda. Buradan birini seçin.",
+      connected: "Bilgisayar bağlı",
+      unavailable: "Seçilen bilgisayar kullanılamıyor. Kaydedilen seçimi korunur.",
+      refresh: "Kaynakları ve çalışma alanlarını yenileyin",
+      workspace: "Çalışma alanı: {{name}}",
+      workspaceAuto: "Bu Bot'un sohbetinden otomatik olarak seçildi",
+      browser: "Tarayıcı: {{name}}",
+      sourceMissing: "Kayıtlı tarayıcı kullanılamıyor. Tekrar kontrol etmek için yenileyin.",
+      chromiumDesktop: "Bots, Amble'nin yerleşik tarayıcısını kullanır.",
+      chromiumOther: "Bots bu bilgisayarda Amble masaüstü uygulamasına ihtiyaç duyuyor.",
+      hostBrowser: "Bu tarayıcı bilgisayarda çalışır.",
+      openBrowser: "Bu cihazda Amble tarayıcıyı aç",
+      filesTitle: "Dosyalar ve terminaller",
+      chooseWorkspace: "Önce bir çalışma alanı seçin.",
+      openFiles: "Seçilen çalışma alanı dosyalarını aç",
+      listTerminals: "Seçilen çalışma alanı terminallerini listele",
+      noTerminals: "Açık terminal yok.",
+      history: "Konuşma geçmişini aç",
+      savedComputerUnavailable: "Kayıtlı bilgisayar kullanılamıyor",
+      savedWorkspace: "Kaydedilen çalışma alanı — doğrulamak için yenileyin",
+      noWorkspace: "Çalışma alanı seçilmedi",
+      savedSource: "Kaydedilen kaynak — doğrulamak için yenileyin",
+      noSource: "Kaynak seçilmedi",
+      saveRequired:
+        "Bots değişiklikleriniz henüz kaydedilemediğinden bilgisayar araçları açılamıyor. Birazdan tekrar deneyin.",
+      actionFailed:
+        "Bilgisayar işlemi tamamlanamadı. Yeniden denemeden önce seçilen bilgisayarı ve kaynağı yenileyin. {{code}}",
+      grantsUnsupported:
+        "Bu bilgisayar Bot tarayıcı yetkilerini desteklemiyor. Tarayıcı otomasyonunu kullanmak için güncelleyin.",
+    },
+  },
+  "zh-TW": {
+    desktop: {
+      title: "雲端桌面",
+      preview: "即時桌面預覽",
+      open: "開啟桌面",
+      unsupported: "該計算機尚無法提供Bots雲端桌面。更新Amble。",
+      offline: "電腦離線。重新連線以啟動或檢視 Bot 的桌面。",
+      starting: "正在啟動Bot的雲端桌面...",
+      unreachable: "無法存取Bot的雲端桌面。 Amble不斷檢查。",
+      running: "Bot的雲端桌面正在運作。",
+      notRunning: "雲端桌面尚未運作。",
+      reason: {
+        NO_ENTITLEMENT: "您的計劃不包括 Amble Cloud 台計算機。 Bot 在此電腦上繼續運作。",
+        WEB_ACCESS_OFF: "在此電腦上開啟 Web 訪問，為 Bot 提供雲端桌面。 Bot 繼續在這裡運行。",
+        NO_CAPACITY: "目前沒有可用的雲端容量。 Bot 在此電腦上繼續運作。",
+        NO_RUNTIME: "尚無可用的雲端桌面運行時。 Bot 在此電腦上繼續運作。",
+        REVOKED: "雲端存取被撤銷，因此桌面已停止。 Bot 繼續在這裡運行。",
+        BACKEND_ERROR: "雲端桌面無法啟動。再試一次； Bot 繼續在這裡運行。",
+      },
+    },
+    settings: {
+      selectBot: "首先選擇Bot。",
+      runningOn: "正在 {{name}} 上運行",
+      startChat: "與此 Bot 開始聊天以選擇其計算機",
+      useThisMac: "改用這台 Mac",
+      useThisMacNote: "打開遠端桌面並首先請求存取。",
+      staleBinding: "保存的工作區位於另一台電腦上。在這裡選擇一個。",
+      connected: "電腦已連線",
+      unavailable: "所選計算機不可用。其保存的選擇將被保留。",
+      refresh: "刷新來源和工作區",
+      workspace: "工作區：{{name}}",
+      workspaceAuto: "從此 Bot 的聊天中自動選擇",
+      browser: "瀏覽器：{{name}}",
+      sourceMissing: "已儲存的瀏覽器不可用。刷新一下再檢查一下。",
+      chromiumDesktop: "Bots使用Amble的內建瀏覽器。",
+      chromiumOther: "Bots 需要此電腦上的 Amble 桌面應用程式。",
+      hostBrowser: "該瀏覽器在計算機上運行。",
+      openBrowser: "在此裝置上開啟 Amble 瀏覽器",
+      filesTitle: "文件和終端",
+      chooseWorkspace: "首先選擇一個工作空間。",
+      openFiles: "開啟選定的工作區文件",
+      listTerminals: "列出選定的工作區終端",
+      noTerminals: "沒有開放的終端。",
+      history: "開啟對話歷史記錄",
+      savedComputerUnavailable: "保存的計算機不可用",
+      savedWorkspace: "已儲存的工作區 — 重新整理以驗證",
+      noWorkspace: "未選擇工作區",
+      savedSource: "儲存的來源 - 刷新以驗證",
+      noSource: "未選擇來源",
+      saveRequired: "尚無法儲存您的 Bots 更改，因此電腦工具無法開啟。稍後再試一次。",
+      actionFailed: "計算機操作無法完成。在重試之前刷新所選的計算機和來源。 {{code}}",
+      grantsUnsupported: "此計算機不支援 Bot 瀏覽器授權。更新它以使用瀏覽器自動化。",
+    },
+  },
 } as const;

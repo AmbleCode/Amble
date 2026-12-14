@@ -308,6 +308,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+HERMES CONDUIT TRANSLATIONS — MIT License
+Source: https://github.com/kaishi00/hermes-conduit
+Revision: d5fb400c
+Copyright (c) 2026 kaishi00
+German, Indonesian, Italian, Polish, Turkish and Traditional Chinese interface
+translations whose English source text matches Amble's catalog are reused from
+this revision and changed where Amble's wording differs. The files name the
+source. The MIT notice is reproduced in legal/licenses/hermes-conduit-d5fb400c-MIT.txt.
+
 OPENBOT, OPENDOTS AND OPENFUSE — MIT License
 Sources: https://github.com/CopilotKit/OpenBot,
 https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse

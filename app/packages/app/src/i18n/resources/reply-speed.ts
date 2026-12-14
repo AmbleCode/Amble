@@ -60,4 +60,40 @@ export const replySpeedResources = {
     value: "约 {{rate}} tok/s",
     spoken: "生成速度约为每秒 {{rate}} 个令牌",
   },
+  de: {
+    setting: "Antwortgeschwindigkeit anzeigen",
+    hint: "Zeigt Token pro Sekunde unter einer Antwort an, wenn die Agent-Software diese meldet (Pi, OMP und OpenCode 2). Auf diesem Gerät gespeichert.",
+    value: "~{{rate}} tok/s",
+    spoken: "Geschrieben mit etwa {{rate}} Token pro Sekunde",
+  },
+  id: {
+    setting: "Tampilkan kecepatan balasan",
+    hint: "Menampilkan token per detik di bawah balasan ketika perangkat lunak agen melaporkannya (Pi, OMP dan OpenCode 2). Disimpan di perangkat ini.",
+    value: "~{{rate}} tok/dtk",
+    spoken: "Ditulis dengan kecepatan sekitar {{rate}} token per detik",
+  },
+  it: {
+    setting: "Mostra la velocità di risposta",
+    hint: "Mostra i token al secondo sotto una risposta quando il software dell'agente lo segnala (Pi, OMP e OpenCode 2). Conservato su questo dispositivo.",
+    value: "~{{rate}} tok/s",
+    spoken: "Scritto a circa {{rate}} token al secondo",
+  },
+  pl: {
+    setting: "Pokaż szybkość odpowiedzi",
+    hint: "Pokazuje tokeny na sekundę w ramach odpowiedzi, gdy oprogramowanie agenta zgłasza to (Pi, OMP i OpenCode 2). Przechowywane na tym urządzeniu.",
+    value: "~{{rate}} tok/s",
+    spoken: "Zapisywane z szybkością około {{rate}} tokenów na sekundę",
+  },
+  tr: {
+    setting: "Yanıt hızını göster",
+    hint: "Aracı yazılımı bunu bildirdiğinde yanıtın altında saniye başına belirteçleri gösterir (Pi, OMP ve OpenCode 2). Bu cihazda tutuldu.",
+    value: "~{{rate}} tok/sn",
+    spoken: "Saniyede yaklaşık {{rate}} jetonla yazıldı",
+  },
+  "zh-TW": {
+    setting: "顯示回復速度",
+    hint: "當代理軟體報告時，在回復下顯示每秒的令牌數（Pi、OMP 和 OpenCode 2）。保留在此設備上。",
+    value: "~{{rate}} 托克/秒",
+    spoken: "每秒寫入約 {{rate}} 個令牌",
+  },
 } as const;

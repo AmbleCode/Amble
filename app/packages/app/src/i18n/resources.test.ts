@@ -3,14 +3,20 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ar } from "@/features/navigation/i18n-overlay/locales/ar";
+import { de } from "@/features/navigation/i18n-overlay/locales/de";
 import { en } from "@/features/navigation/i18n-overlay/locales/en";
 import { es } from "@/features/navigation/i18n-overlay/locales/es";
 import { fr } from "@/features/navigation/i18n-overlay/locales/fr";
+import { id } from "@/features/navigation/i18n-overlay/locales/id";
+import { it as itLocale } from "@/features/navigation/i18n-overlay/locales/it";
 import { ja } from "@/features/navigation/i18n-overlay/locales/ja";
 import { ko } from "@/features/navigation/i18n-overlay/locales/ko";
+import { pl } from "@/features/navigation/i18n-overlay/locales/pl";
 import { ptBR } from "@/features/navigation/i18n-overlay/locales/pt-BR";
 import { ru } from "@/features/navigation/i18n-overlay/locales/ru";
+import { tr } from "@/features/navigation/i18n-overlay/locales/tr";
 import { zhCN } from "@/features/navigation/i18n-overlay/locales/zh-CN";
+import { zhTW } from "@/features/navigation/i18n-overlay/locales/zh-TW";
 
 function flattenKeys(value: unknown, prefix = ""): string[] {
   if (typeof value !== "object" || value === null) {
@@ -18,11 +24,20 @@ function flattenKeys(value: unknown, prefix = ""): string[] {
   }
 
   const entries = Object.entries(value);
-  return entries.flatMap(([key, child]) => flattenKeys(child, prefix ? `${prefix}.${key}` : key));
+  return entries.flatMap(([key, child]) =>
+    flattenKeys(child, prefix ? `${prefix}.${key}` : key),
+  );
 }
 
 const pluralSuffixPattern = /_(zero|one|two|few|many|other)$/;
-const arabicPluralSuffixes = ["zero", "one", "two", "few", "many", "other"] as const;
+const arabicPluralSuffixes = [
+  "zero",
+  "one",
+  "two",
+  "few",
+  "many",
+  "other",
+] as const;
 const arabicProviderUsagePluralKeys = [
   "providerUsage.duration.days",
   "providerUsage.duration.hours",
@@ -60,20 +75,43 @@ function flattenStrings(value: unknown, prefix = ""): Record<string, string> {
   );
 }
 
+const englishStrings = flattenStrings(en);
+
 function countMatchingEnglishStrings(resource: unknown): number {
-  const englishStrings = flattenStrings(en);
-  const localeStrings = flattenStrings(resource);
-  return Object.entries(englishStrings).filter(([key, value]) => localeStrings[key] === value)
-    .length;
+  let count = 0;
+  const visit = (value: unknown, source: unknown) => {
+    if (typeof value === "string") {
+      if (value === source) count++;
+      return;
+    }
+    if (
+      value &&
+      typeof value === "object" &&
+      source &&
+      typeof source === "object"
+    ) {
+      for (const key of Object.keys(value)) {
+        visit(
+          (value as Record<string, unknown>)[key],
+          (source as Record<string, unknown>)[key],
+        );
+      }
+    }
+  };
+  visit(resource, en);
+  return count;
 }
 
 function findInterpolationMismatches(resource: unknown): string[] {
   const interpolationPattern = /\{\{[^}]+\}\}/g;
-  const englishStrings = flattenStrings(en);
   const localeStrings = flattenStrings(resource);
   return Object.entries(englishStrings).flatMap(([key, value]) => {
-    const expected = [...value.matchAll(interpolationPattern)].map((match) => match[0]).sort();
-    const actual = [...(localeStrings[key] ?? "").matchAll(interpolationPattern)]
+    const expected = [...value.matchAll(interpolationPattern)]
+      .map((match) => match[0])
+      .sort();
+    const actual = [
+      ...(localeStrings[key] ?? "").matchAll(interpolationPattern),
+    ]
       .map((match) => match[0])
       .sort();
     return expected.join("|") === actual.join("|")
@@ -129,7 +167,9 @@ function findUntranslatedPullRequestPanelLabels(): string[] {
   return pullRequestPanelSources.flatMap((source) => {
     const contents = readFileSync(join(appSourceRoot, source), "utf8");
     const matches: string[] = untranslatedPullRequestPanelLabels.filter(
-      (text) => contents.includes(`"${text}"`) || new RegExp(`>\\s*${text}\\s*<`).test(contents),
+      (text) =>
+        contents.includes(`"${text}"`) ||
+        new RegExp(`>\\s*${text}\\s*<`).test(contents),
     );
     if (contents.includes("} group`")) {
       matches.push("group");
@@ -157,8 +197,12 @@ function collectSourceFiles(directory: string): string[] {
 function findUntranslatedConnectionErrors(): string[] {
   return collectSourceFiles(appSourceRoot).flatMap((path) => {
     const contents = readFileSync(path, "utf8");
-    const matches = [...untranslatedConnectionErrors, ...untranslatedLocalFallbacks].filter(
-      (text) => contents.includes(`"${text}"`) || contents.includes(`\`${text}`),
+    const matches = [
+      ...untranslatedConnectionErrors,
+      ...untranslatedLocalFallbacks,
+    ].filter(
+      (text) =>
+        contents.includes(`"${text}"`) || contents.includes(`\`${text}`),
     );
     if (matches.length === 0) {
       return [];
@@ -171,13 +215,19 @@ describe("translation resources", () => {
   it("keeps all supported language keys in sync with English", () => {
     const englishKeys = canonicalKeys(en);
     expect(canonicalKeys(ar)).toEqual(englishKeys);
+    expect(canonicalKeys(de)).toEqual(englishKeys);
     expect(canonicalKeys(es)).toEqual(englishKeys);
     expect(canonicalKeys(fr)).toEqual(englishKeys);
+    expect(canonicalKeys(id)).toEqual(englishKeys);
+    expect(canonicalKeys(itLocale)).toEqual(englishKeys);
     expect(canonicalKeys(ja)).toEqual(englishKeys);
     expect(canonicalKeys(ko)).toEqual(englishKeys);
+    expect(canonicalKeys(pl)).toEqual(englishKeys);
     expect(canonicalKeys(ptBR)).toEqual(englishKeys);
     expect(canonicalKeys(ru)).toEqual(englishKeys);
+    expect(canonicalKeys(tr)).toEqual(englishKeys);
     expect(canonicalKeys(zhCN)).toEqual(englishKeys);
+    expect(canonicalKeys(zhTW)).toEqual(englishKeys);
   });
 
   it("includes every Arabic form for provider-usage durations", () => {
@@ -193,18 +243,43 @@ describe("translation resources", () => {
     const totalStrings = Object.keys(flattenStrings(en)).length;
     const maxFallbackStrings = Math.floor(totalStrings * 0.25);
     expect(countMatchingEnglishStrings(ar)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(de)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(es)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(fr)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(id)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(itLocale)).toBeLessThan(
+      maxFallbackStrings,
+    );
     expect(countMatchingEnglishStrings(ja)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(ko)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(pl)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(ptBR)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(ru)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(tr)).toBeLessThan(maxFallbackStrings);
     expect(countMatchingEnglishStrings(zhCN)).toBeLessThan(maxFallbackStrings);
+    expect(countMatchingEnglishStrings(zhTW)).toBeLessThan(maxFallbackStrings);
   });
 
   it("localizes the pull request empty state in every supported language", () => {
-    for (const resource of [ar, es, fr, ja, ko, ptBR, ru, zhCN]) {
-      expect(resource.panels.pullRequest.emptyTitle).not.toBe(en.panels.pullRequest.emptyTitle);
+    for (const resource of [
+      ar,
+      de,
+      es,
+      fr,
+      id,
+      itLocale,
+      ja,
+      ko,
+      pl,
+      ptBR,
+      ru,
+      tr,
+      zhCN,
+      zhTW,
+    ]) {
+      expect(resource.panels.pullRequest.emptyTitle).not.toBe(
+        en.panels.pullRequest.emptyTitle,
+      );
       expect(resource.panels.pullRequest.emptyDescription).not.toBe(
         en.panels.pullRequest.emptyDescription,
       );
@@ -213,24 +288,36 @@ describe("translation resources", () => {
 
   it("preserves interpolation placeholders in every language", () => {
     expect(findInterpolationMismatches(ar)).toEqual([]);
+    expect(findInterpolationMismatches(de)).toEqual([]);
     expect(findInterpolationMismatches(es)).toEqual([]);
     expect(findInterpolationMismatches(fr)).toEqual([]);
+    expect(findInterpolationMismatches(id)).toEqual([]);
+    expect(findInterpolationMismatches(itLocale)).toEqual([]);
     expect(findInterpolationMismatches(ja)).toEqual([]);
     expect(findInterpolationMismatches(ko)).toEqual([]);
+    expect(findInterpolationMismatches(pl)).toEqual([]);
     expect(findInterpolationMismatches(ptBR)).toEqual([]);
     expect(findInterpolationMismatches(ru)).toEqual([]);
+    expect(findInterpolationMismatches(tr)).toEqual([]);
     expect(findInterpolationMismatches(zhCN)).toEqual([]);
+    expect(findInterpolationMismatches(zhTW)).toEqual([]);
   });
 
   it("keeps reported Spanish settings and scripts labels clean", () => {
     expect(es.workspace.scripts.title).toBe("Scripts");
-    expect(es.settings.general.terminalScrollback.label).toBe("Historial de terminal");
+    expect(es.settings.general.terminalScrollback.label).toBe(
+      "Historial de terminal",
+    );
     expect(es.settings.project.scripts.title).toBe("Scripts");
   });
 
   it("uses the Russian term for continuing a session in copied commands", () => {
-    expect(ru.workspace.tabs.menu.copyResumeCommand).toBe("Копировать команду продолжения");
-    expect(ru.workspace.tabs.toasts.resumeCommandCopiedLabel).toBe("команда продолжения");
+    expect(ru.workspace.tabs.menu.copyResumeCommand).toBe(
+      "Копировать команду продолжения",
+    );
+    expect(ru.workspace.tabs.toasts.resumeCommandCopiedLabel).toBe(
+      "команда продолжения",
+    );
   });
 
   it("keeps model count labels spaced around the count", () => {
@@ -278,7 +365,9 @@ describe("translation resources", () => {
       expect(korean[key], key).not.toBe(english[key]);
       expect(korean[key], key).toMatch(/[가-힣]/);
     }
-    expect(ko.desktop.daemon.lifecycle.stopMessage).toContain("에이전트 작업이 중단");
+    expect(ko.desktop.daemon.lifecycle.stopMessage).toContain(
+      "에이전트 작업이 중단",
+    );
     expect(ko.desktop.daemon.lifecycle.stopMessage.split("\n")).toHaveLength(4);
   });
 
@@ -305,7 +394,22 @@ describe("translation resources", () => {
 
   it("keeps pull request panel and sidebar status group labels translated", () => {
     expect(findUntranslatedPullRequestPanelLabels()).toEqual([]);
-    for (const resource of [ar, es, fr, ja, ko, ptBR, ru, zhCN]) {
+    for (const resource of [
+      ar,
+      de,
+      es,
+      fr,
+      id,
+      itLocale,
+      ja,
+      ko,
+      pl,
+      ptBR,
+      ru,
+      tr,
+      zhCN,
+      zhTW,
+    ]) {
       const pr = resource.workspace.git.pr;
       const englishPr = en.workspace.git.pr;
       expect(pr.sections.activity).not.toBe(englishPr.sections.activity);
@@ -313,12 +417,20 @@ describe("translation resources", () => {
       expect(pr.actions.addToChat).not.toBe(englishPr.actions.addToChat);
       expect(pr.actions.addAllToChat).not.toBe(englishPr.actions.addAllToChat);
       expect(pr.actions.addingToChat).not.toBe(englishPr.actions.addingToChat);
-      expect(pr.accessibility.commentActions).not.toBe(englishPr.accessibility.commentActions);
-      expect(pr.accessibility.threadActions).not.toBe(englishPr.accessibility.threadActions);
-      for (const verb of Object.keys(englishPr.activity) as (keyof typeof englishPr.activity)[]) {
+      expect(pr.accessibility.commentActions).not.toBe(
+        englishPr.accessibility.commentActions,
+      );
+      expect(pr.accessibility.threadActions).not.toBe(
+        englishPr.accessibility.threadActions,
+      );
+      for (const verb of Object.keys(
+        englishPr.activity,
+      ) as (keyof typeof englishPr.activity)[]) {
         expect(pr.activity[verb]).not.toBe(englishPr.activity[verb]);
       }
-      for (const state of Object.keys(englishPr.states) as (keyof typeof englishPr.states)[]) {
+      for (const state of Object.keys(
+        englishPr.states,
+      ) as (keyof typeof englishPr.states)[]) {
         expect(pr.states[state]).not.toBe(englishPr.states[state]);
       }
       expect(pr.thread.resolved).not.toBe(englishPr.thread.resolved);
@@ -346,8 +458,12 @@ describe("translation resources", () => {
     expect(en.shell.menu.toggleSidebar).toBe("Toggle sidebar");
     expect(en.shell.menu.open).toBe("Open menu");
     expect(en.shell.menu.close).toBe("Close menu");
-    expect(en.shell.commandCenter.placeholder).toBe("Search workspaces, files, and actions...");
-    expect(en.shell.commandCenter.placeholderWithoutFiles).toBe("Search workspaces and actions...");
+    expect(en.shell.commandCenter.placeholder).toBe(
+      "Search workspaces, files, and actions...",
+    );
+    expect(en.shell.commandCenter.placeholderWithoutFiles).toBe(
+      "Search workspaces and actions...",
+    );
     expect(en.shell.commandCenter.filePlaceholder).toBe("Search files...");
     expect(en.shell.commandCenter.files).toBe("Files");
     expect(en.shell.commandCenter.noMatches).toBe("No matches");
@@ -381,7 +497,9 @@ describe("translation resources", () => {
     expect(en.composer.attachments.addIssueOrPr_mr).toBe("Add issue or MR");
     expect(en.composer.github.title).toBe("Attach issue or PR");
     expect(en.composer.github.title_mr).toBe("Attach issue or MR");
-    expect(en.composer.github.searchPlaceholder_mr).toBe("Search issues and MRs...");
+    expect(en.composer.github.searchPlaceholder_mr).toBe(
+      "Search issues and MRs...",
+    );
     expect(en.agentControls.provider.fallback).toBe("Provider");
     expect(en.agentControls.hints.model).toBe("Change model");
     expect(en.agentControls.hints.mode).toBe("Change mode");
@@ -403,7 +521,9 @@ describe("translation resources", () => {
     expect(en.settings.shortcuts.actions.rebind).toBe("Rebind");
     expect(en.settings.integrations.commandLine.title).toBe("Command line");
     expect(en.settings.notifications.playSound).toBe("Play sound");
-    expect(en.settings.notifications.permission).toBe("Notification permission");
+    expect(en.settings.notifications.permission).toBe(
+      "Notification permission",
+    );
     expect(en.settings.notifications.sentTitle).toBe("Test notification sent");
     expect(en.settings.permissions.actions.request).toBe("Request");
   });
@@ -412,7 +532,9 @@ describe("translation resources", () => {
     expect(en.settings.host.notFound).toBe("Host not found");
     expect(en.settings.host.connections.title).toBe("Connections");
     expect(en.settings.host.daemon.restart.title).toBe("Restart daemon");
-    expect(en.settings.host.orchestration.enableTools.title).toBe("Enable Amble tools");
+    expect(en.settings.host.orchestration.enableTools.title).toBe(
+      "Enable Amble tools",
+    );
     expect(en.settings.providers.title).toBe("Providers");
     expect(en.settings.providers.models.addModel).toBe("Add model");
     expect(en.settings.providers.diagnostic.title).toBe("Diagnostic");
@@ -425,19 +547,35 @@ describe("translation resources", () => {
   it("includes workspace and panel keys for the Batch 4A migration", () => {
     expect(en.importSession.title).toBe("Import session");
     expect(en.importSession.chooseHostTitle).toBe("Import from host");
-    expect(en.importSession.status.connectHost).toBe("Connect to a host to import sessions");
+    expect(en.importSession.status.connectHost).toBe(
+      "Connect to a host to import sessions",
+    );
     expect(en.importSession.actions.refresh).toBe("Refresh sessions");
     expect(en.workspace.fileExplorer.sort.name).toBe("Name");
-    expect(en.workspace.fileExplorer.actions.hideHiddenFiles).toBe("Hide hidden files");
-    expect(en.workspace.fileExplorer.actions.showHiddenFiles).toBe("Show hidden files");
+    expect(en.workspace.fileExplorer.actions.hideHiddenFiles).toBe(
+      "Hide hidden files",
+    );
+    expect(en.workspace.fileExplorer.actions.showHiddenFiles).toBe(
+      "Show hidden files",
+    );
     expect(en.workspace.fileExplorer.empty.noFiles).toBe("No files");
-    expect(en.workspace.fileExplorer.empty.noVisibleFiles).toBe("No visible files");
+    expect(en.workspace.fileExplorer.empty.noVisibleFiles).toBe(
+      "No visible files",
+    );
     expect(en.workspace.setup.status.running).toBe("Running");
-    expect(en.workspace.setup.empty.noCommands).toBe("No setup commands ran for this workspace.");
-    expect(en.workspace.browser.unavailable.title).toBe("Browser is desktop-only");
+    expect(en.workspace.setup.empty.noCommands).toBe(
+      "No setup commands ran for this workspace.",
+    );
+    expect(en.workspace.browser.unavailable.title).toBe(
+      "Browser is desktop-only",
+    );
     expect(en.workspace.browser.controls.enterUrl).toBe("Enter URL");
-    expect(en.workspace.terminal.hostDisconnected).toBe("Host is not connected");
-    expect(en.panels.file.directoryMissing).toBe("Workspace directory not found.");
+    expect(en.workspace.terminal.hostDisconnected).toBe(
+      "Host is not connected",
+    );
+    expect(en.panels.file.directoryMissing).toBe(
+      "Workspace directory not found.",
+    );
     expect(en.openProject.tiles.importSession.description).toBe(
       "Open a Claude Code, Codex or other session you started in a terminal",
     );
@@ -455,9 +593,13 @@ describe("translation resources", () => {
     expect(en.workspace.git.pr.actions.openOn).toBe("Open on {{brand}}");
     expect(en.workspace.git.pr.empty.noJobs).toBe("No jobs");
     expect(en.workspace.git.pr.empty.loadingPipeline).toBe("Loading pipeline…");
-    expect(en.workspace.git.pr.empty.pipelineJobsLoadFailed).toBe("Could not load pipeline jobs");
+    expect(en.workspace.git.pr.empty.pipelineJobsLoadFailed).toBe(
+      "Could not load pipeline jobs",
+    );
     expect(en.workspace.git.pr.empty.allowedToFail).toBe("allowed to fail");
-    expect(en.workspace.git.pr.approvals).toBe("{{given}} of {{required}} approvals");
+    expect(en.workspace.git.pr.approvals).toBe(
+      "{{given}} of {{required}} approvals",
+    );
     expect(en.workspace.git.pr.accessibility.checkStatus).toEqual({
       passed: "Passed",
       failed: "Failed",
@@ -473,7 +615,9 @@ describe("translation resources", () => {
 
   it("includes sidebar and workspace creation keys for the Batch 4C migration", () => {
     expect(en.sidebar.workspace.actions.copyPath).toBe("Copy path");
-    expect(en.sidebar.project.confirmations.removeTitle).toBe("Remove project?");
+    expect(en.sidebar.project.confirmations.removeTitle).toBe(
+      "Remove project?",
+    );
     expect(en.sidebar.project.toasts.updateHostToRemove).toBe(
       "Update the host to remove projects.",
     );
@@ -486,7 +630,9 @@ describe("translation resources", () => {
     expect(en.modelSelector.title).toBe("Select provider");
     expect(en.modelSelector.profiles).toBe("Profiles");
     expect(en.providerCatalog.title).toBe("Add provider");
-    expect(en.providerCatalog.actions.installInstructions).toBe("Install instructions");
+    expect(en.providerCatalog.actions.installInstructions).toBe(
+      "Install instructions",
+    );
     expect(en.pairing.link.title).toBe("Paste pairing link");
     expect(en.pairing.connectionMethods.direct.title).toBe("Direct connection");
   });
@@ -511,7 +657,9 @@ describe("translation resources", () => {
   it("includes keyboard shortcut help keys for the Batch 4G migration", () => {
     expect(en.settings.shortcuts.dialogTitle).toBe("Shortcuts");
     expect(en.settings.shortcuts.sections.tabsPanes).toBe("Tabs & Panes");
-    expect(en.settings.shortcuts.help.toggleCommandCenter).toBe("Toggle command center");
+    expect(en.settings.shortcuts.help.toggleCommandCenter).toBe(
+      "Toggle command center",
+    );
     expect(en.settings.shortcuts.help.newWorkspace).toBe("New");
     expect(en.settings.shortcuts.help.cycleAgentMode).toBe("Cycle agent mode");
     expect(en.settings.shortcuts.helpNotes.showKeyboardShortcuts).toBe(
@@ -551,9 +699,13 @@ describe("translation resources", () => {
     expect(en.message.dictation.cancel).toBe("Cancel dictation");
     expect(en.message.dictation.retry).toBe("Retry dictation");
     expect(en.message.dictation.insert).toBe("Insert transcription");
-    expect(en.message.dictation.insertAndSend).toBe("Insert transcription and send");
+    expect(en.message.dictation.insertAndSend).toBe(
+      "Insert transcription and send",
+    );
     expect(en.message.dictation.failed).toBe("Dictation failed: {{error}}");
-    expect(en.message.dictation.failedRetry).toBe("Dictation failed. Tap retry.");
+    expect(en.message.dictation.failedRetry).toBe(
+      "Dictation failed. Tap retry.",
+    );
     expect(en.message.question.submit).toBe("Submit");
     expect(en.message.question.answerPlaceholder).toBe("Type your answer...");
     expect(en.message.question.otherPlaceholder).toBe("Other...");
@@ -571,14 +723,26 @@ describe("translation resources", () => {
   it("includes workspace tab toast keys for the Batch 4J migration", () => {
     expect(en.workspace.tabs.toasts.copyFailed).toBe("Copy failed");
     expect(en.workspace.tabs.toasts.agentIdCopiedLabel).toBe("Agent ID");
-    expect(en.workspace.tabs.toasts.resumeCommandCopiedLabel).toBe("resume command");
-    expect(en.workspace.tabs.toasts.resumeIdUnavailable).toBe("Resume ID not available");
-    expect(en.workspace.tabs.toasts.resumeCommandUnavailable).toBe("Resume command not available");
+    expect(en.workspace.tabs.toasts.resumeCommandCopiedLabel).toBe(
+      "resume command",
+    );
+    expect(en.workspace.tabs.toasts.resumeIdUnavailable).toBe(
+      "Resume ID not available",
+    );
+    expect(en.workspace.tabs.toasts.resumeCommandUnavailable).toBe(
+      "Resume command not available",
+    );
     expect(en.workspace.tabs.toasts.reloadingAgent).toBe("Reloading agent...");
     expect(en.workspace.tabs.toasts.reloadedAgent).toBe("Reloaded agent");
-    expect(en.workspace.tabs.toasts.failedToReloadAgent).toBe("Failed to reload agent");
-    expect(en.workspace.header.toasts.workspacePathCopiedLabel).toBe("Workspace path");
-    expect(en.workspace.header.toasts.branchNameCopiedLabel).toBe("Branch name");
+    expect(en.workspace.tabs.toasts.failedToReloadAgent).toBe(
+      "Failed to reload agent",
+    );
+    expect(en.workspace.header.toasts.workspacePathCopiedLabel).toBe(
+      "Workspace path",
+    );
+    expect(en.workspace.header.toasts.branchNameCopiedLabel).toBe(
+      "Branch name",
+    );
   });
 
   it("includes sidebar project list keys for the Batch 4K migration", () => {
@@ -603,7 +767,9 @@ describe("translation resources", () => {
       pending: "Pending: {{count}}",
     });
     expect(en.sidebar.project.empty.title).toBe("No projects yet");
-    expect(en.sidebar.project.empty.description).toBe("Add a project to get started");
+    expect(en.sidebar.project.empty.description).toBe(
+      "Add a project to get started",
+    );
     expect(en.settings.projectList.hostLoadFailed).toBe(
       "Couldn't load projects from host {{hostName}}: {{message}}",
     );
@@ -623,7 +789,9 @@ describe("translation resources", () => {
     expect(en.branchSwitcher.title).toBe("Switch branch");
     expect(en.panels.file.loading).toBe("Loading file...");
     expect(en.panels.file.noPreview).toBe("No preview available");
-    expect(en.panels.file.binaryPreviewUnavailable).toBe("Binary preview unavailable");
+    expect(en.panels.file.binaryPreviewUnavailable).toBe(
+      "Binary preview unavailable",
+    );
     expect(en.panels.file.failedToLoad).toBe("Failed to load file");
     expect(en.toolCallDetails.error).toBe("Error");
     expect(en.toolCallDetails.empty).toBe("No additional details available");
@@ -631,12 +799,16 @@ describe("translation resources", () => {
   });
 
   it("includes hook and modal utility keys for the Batch 4M migration", () => {
-    expect(en.imageAttachmentPicker.permissionTitle).toBe("Permission required");
+    expect(en.imageAttachmentPicker.permissionTitle).toBe(
+      "Permission required",
+    );
     expect(en.imageAttachmentPicker.permissionMessage).toBe(
       "Please allow access to your photo library to attach images.",
     );
     expect(en.imageAttachmentPicker.errorTitle).toBe("Error");
-    expect(en.imageAttachmentPicker.failedToSelect).toBe("Failed to select image");
+    expect(en.imageAttachmentPicker.failedToSelect).toBe(
+      "Failed to select image",
+    );
     expect(en.imageAttachmentPicker.dialogTitle).toBe("Attach images");
     expect(en.imageAttachmentPicker.dialogFilterName).toBe("Images");
     expect(en.common.states.copied).toBe("Copied");
@@ -644,8 +816,12 @@ describe("translation resources", () => {
     expect(en.common.errors.unableToSave).toBe("Unable to save");
     expect(en.common.errors.nameRequired).toBe("Name is required");
     expect(en.common.errors.daemonUnavailable).toBe("Daemon unavailable");
-    expect(en.common.errors.daemonClientUnavailable).toBe("Daemon client unavailable");
-    expect(en.common.errors.daemonClientDisconnected).toBe("Daemon client is disconnected");
+    expect(en.common.errors.daemonClientUnavailable).toBe(
+      "Daemon client unavailable",
+    );
+    expect(en.common.errors.daemonClientDisconnected).toBe(
+      "Daemon client is disconnected",
+    );
     expect(en.common.errors.noFileFound).toBe("No file found for {{token}}");
     expect(en.common.errors.unexpectedDictationError).toBe(
       "An unexpected error occurred while handling dictation.",
@@ -655,8 +831,12 @@ describe("translation resources", () => {
     expect(en.common.connectionStatus.offline).toBe("Offline");
     expect(en.common.connectionStatus.idle).toBe("Idle");
     expect(en.agentList.dateSections.recent).toBe("Recent");
-    expect(en.message.attachments.imagePreviewUnavailable).toBe("Image preview unavailable.");
-    expect(en.message.attachments.imagePreviewLoadFailed).toBe("Unable to load image preview.");
+    expect(en.message.attachments.imagePreviewUnavailable).toBe(
+      "Image preview unavailable.",
+    );
+    expect(en.message.attachments.imagePreviewLoadFailed).toBe(
+      "Unable to load image preview.",
+    );
     expect(en.workspace.tabs.explorerSidebar.changes).toBe("Changes");
     expect(en.workspace.tabs.explorerSidebar.files).toBe("Files");
     expect(en.workspace.tabs.actions.maximizePane).toBe("Maximize pane");
@@ -669,21 +849,35 @@ describe("translation resources", () => {
     expect(en.branchSwitcher.stashAndSwitch).toBe("Stash & Switch");
     expect(en.branchSwitcher.failedToStash).toBe("Failed to stash changes");
     expect(en.branchSwitcher.failedToSwitch).toBe("Failed to switch branch");
-    expect(en.workspaceSetup.errors.failedCreateWorktree).toBe("Failed to create worktree");
-    expect(en.workspaceSetup.errors.failedOpenProject).toBe("Failed to open project");
+    expect(en.workspaceSetup.errors.failedCreateWorktree).toBe(
+      "Failed to create worktree",
+    );
+    expect(en.workspaceSetup.errors.failedOpenProject).toBe(
+      "Failed to open project",
+    );
     expect(en.workspaceSetup.errors.selectModel).toBe("Select a model");
-    expect(en.workspaceSetup.errors.hostDisconnected).toBe("Host is not connected");
-    expect(en.workspaceSetup.errors.pendingRequired).toBe("No workspace setup is pending");
+    expect(en.workspaceSetup.errors.hostDisconnected).toBe(
+      "Host is not connected",
+    );
+    expect(en.workspaceSetup.errors.pendingRequired).toBe(
+      "No workspace setup is pending",
+    );
     expect(en.workspaceSetup.errors.composerStateRequired).toBe(
       "Workspace setup composer state is required",
     );
     expect(en.workspaceSetup.title).toBe("Create workspace");
-    expect(en.workspace.git.pr.errors.statusLoadFailed).toBe("Unable to load pull request status");
+    expect(en.workspace.git.pr.errors.statusLoadFailed).toBe(
+      "Unable to load pull request status",
+    );
     expect(en.workspace.git.pr.errors.activityLoadFailed).toBe(
       "Unable to load pull request activity",
     );
-    expect(en.desktop.settings.loadFailed).toBe("Unable to load desktop settings.");
-    expect(en.desktop.settings.saveFailed).toBe("Unable to save desktop settings.");
+    expect(en.desktop.settings.loadFailed).toBe(
+      "Unable to load desktop settings.",
+    );
+    expect(en.desktop.settings.saveFailed).toBe(
+      "Unable to save desktop settings.",
+    );
     expect(en.toolCallDetails.input).toBe("Input");
     expect(en.toolCallDetails.output).toBe("Output");
     expect(en.renameModal.rename).toBe("Rename");
@@ -696,30 +890,44 @@ describe("translation resources", () => {
   it("includes view-model and policy utility keys for the Batch 4N migration", () => {
     expect(en.importSession.preview.untitledSession).toBe("Untitled session");
     expect(en.importSession.preview.noPrompt).toBe("No prompt preview");
-    expect(en.importSession.empty.noRecent).toBe("No recent sessions to import.");
+    expect(en.importSession.empty.noRecent).toBe(
+      "No recent sessions to import.",
+    );
     expect(en.importSession.empty.alreadyImported).toBe(
       "All recent sessions are already imported.",
     );
-    expect(en.importSession.empty.noProviderSessions).toBe("No {{provider}} sessions found.");
+    expect(en.importSession.empty.noProviderSessions).toBe(
+      "No {{provider}} sessions found.",
+    );
     expect(en.sidebar.worktreeSetup.title).toBe("Set up worktree scripts");
     expect(en.sidebar.worktreeSetup.description).toBe(
       "Add setup commands so new worktrees can install dependencies and prepare themselves automatically.",
     );
-    expect(en.sidebar.worktreeSetup.openProjectSettings).toBe("Open project settings");
+    expect(en.sidebar.worktreeSetup.openProjectSettings).toBe(
+      "Open project settings",
+    );
   });
 
   it("includes remaining small utility chrome keys for the Batch 4O migration", () => {
     expect(en.workspace.route.loading).toBe("Loading workspace");
     expect(en.workspace.route.connecting).toBe("Connecting");
     expect(en.workspace.route.hostOffline).toBe("{{hostName}} is offline");
-    expect(en.workspace.route.cannotReachHost).toBe("Cannot reach {{hostName}}");
+    expect(en.workspace.route.cannotReachHost).toBe(
+      "Cannot reach {{hostName}}",
+    );
     expect(en.workspace.route.hostStatus).toBe("Host status: {{status}}");
-    expect(en.workspace.route.recovery.archivedTitle).toBe("Workspace archived");
-    expect(en.workspace.route.recovery.unavailableTitle).toBe("Workspace unavailable");
+    expect(en.workspace.route.recovery.archivedTitle).toBe(
+      "Workspace archived",
+    );
+    expect(en.workspace.route.recovery.unavailableTitle).toBe(
+      "Workspace unavailable",
+    );
     expect(en.message.compaction.loading).toBe("Compacting...");
     expect(en.message.compaction.auto).toBe("Context automatically compacted");
     expect(en.message.compaction.manual).toBe("Context manually compacted");
-    expect(en.message.compaction.withTokens).toBe("Context compacted ({{tokens}}K tokens)");
+    expect(en.message.compaction.withTokens).toBe(
+      "Context compacted ({{tokens}}K tokens)",
+    );
     expect(en.message.compaction.completed).toBe("Context compacted");
     expect(en.agentPanel.archived.callout).toBe("This agent is archived");
     expect(en.agentPanel.archived.unarchive).toBe("Unarchive");
@@ -735,7 +943,9 @@ describe("translation resources", () => {
     expect(en.providerSelection.error).toBe("Error");
     expect(en.providerSelection.unavailable).toBe("Unavailable");
     expect(en.providerSelection.unknownError).toBe("Unknown error");
-    expect(en.providerSelection.readiness.initialPromptRequired).toBe("Initial prompt is required");
+    expect(en.providerSelection.readiness.initialPromptRequired).toBe(
+      "Initial prompt is required",
+    );
     expect(en.providerSelection.readiness.noProviders).toBe(
       "No available providers on the selected host",
     );
@@ -745,10 +955,16 @@ describe("translation resources", () => {
   });
 
   it("includes desktop update utility keys for the Batch 4Q migration", () => {
-    expect(en.desktop.updates.status.checking).toBe("Checking for app updates...");
-    expect(en.desktop.updates.status.installing).toBe("Installing app update...");
+    expect(en.desktop.updates.status.checking).toBe(
+      "Checking for app updates...",
+    );
+    expect(en.desktop.updates.status.installing).toBe(
+      "Installing app update...",
+    );
     expect(en.desktop.updates.status.upToDate).toBe("App is up to date.");
-    expect(en.desktop.updates.status.pending).toBe("We'll let you know when the update is ready.");
+    expect(en.desktop.updates.status.pending).toBe(
+      "We'll let you know when the update is ready.",
+    );
     expect(en.desktop.updates.status.pendingWithLastChecked).toBe(
       "We'll let you know when the update is ready. Last checked at {{time}}.",
     );
@@ -758,27 +974,49 @@ describe("translation resources", () => {
     expect(en.desktop.updates.status.pendingWithVersionAndLastChecked).toBe(
       "Update found: {{version}}. Downloading... Last checked at {{time}}.",
     );
-    expect(en.desktop.updates.status.availableWithVersion).toBe("Update ready: {{version}}");
+    expect(en.desktop.updates.status.availableWithVersion).toBe(
+      "Update ready: {{version}}",
+    );
     expect(en.desktop.updates.status.availableWithVersionAndLastChecked).toBe(
       "Update ready: {{version}}. Last checked at {{time}}.",
     );
-    expect(en.desktop.updates.status.available).toBe("An app update is ready to install.");
+    expect(en.desktop.updates.status.available).toBe(
+      "An app update is ready to install.",
+    );
     expect(en.desktop.updates.status.availableWithLastChecked).toBe(
       "An app update is ready to install. Last checked at {{time}}.",
     );
-    expect(en.desktop.updates.status.installed).toBe("App update installed. Restart required.");
+    expect(en.desktop.updates.status.installed).toBe(
+      "App update installed. Restart required.",
+    );
     expect(en.desktop.updates.status.failed).toBe("Failed to update app.");
-    expect(en.desktop.updates.status.idle).toBe("Update status has not been checked yet.");
-    expect(en.desktop.updates.installError).toBe("Unable to install the desktop app update.");
-    expect(en.desktop.updates.callout.installingTitle).toBe("Installing update");
+    expect(en.desktop.updates.status.idle).toBe(
+      "Update status has not been checked yet.",
+    );
+    expect(en.desktop.updates.installError).toBe(
+      "Unable to install the desktop app update.",
+    );
+    expect(en.desktop.updates.callout.installingTitle).toBe(
+      "Installing update",
+    );
     expect(en.desktop.updates.callout.failedTitle).toBe("Update failed");
     expect(en.desktop.updates.callout.availableTitle).toBe("Update available");
-    expect(en.desktop.updates.callout.genericError).toBe("Something went wrong.");
+    expect(en.desktop.updates.callout.genericError).toBe(
+      "Something went wrong.",
+    );
     expect(en.desktop.updates.callout.whatsNew).toBe("What's new");
-    expect(en.desktop.updates.callout.installAndRestart).toBe("Install & restart");
-    expect(en.desktop.updates.callout.installingDescription).toBe("Installing and restarting...");
-    expect(en.desktop.updates.callout.versionReady).toBe("{{version}} is ready to install.");
-    expect(en.desktop.updates.callout.newVersionReady).toBe("A new version is ready to install.");
+    expect(en.desktop.updates.callout.installAndRestart).toBe(
+      "Install & restart",
+    );
+    expect(en.desktop.updates.callout.installingDescription).toBe(
+      "Installing and restarting...",
+    );
+    expect(en.desktop.updates.callout.versionReady).toBe(
+      "{{version}} is ready to install.",
+    );
+    expect(en.desktop.updates.callout.newVersionReady).toBe(
+      "A new version is ready to install.",
+    );
     expect(en.desktop.updates.callout.restartWarning).toBe(
       "Upgrading the app will stop running agents and close terminal sessions.",
     );
@@ -802,7 +1040,9 @@ describe("translation resources", () => {
     expect(en.desktop.permissions.notifications.unexpectedState).toBe(
       "Unexpected notification permission state: {{state}}",
     );
-    expect(en.desktop.permissions.microphone.granted).toBe("Microphone access is granted.");
+    expect(en.desktop.permissions.microphone.granted).toBe(
+      "Microphone access is granted.",
+    );
     expect(en.desktop.permissions.microphone.statusApiUnavailable).toBe(
       "Microphone status API is unavailable in this runtime. Use Request to check access.",
     );
@@ -812,8 +1052,12 @@ describe("translation resources", () => {
     expect(en.desktop.permissions.empty.notifications).toBe(
       "Notification status has not been checked yet.",
     );
-    expect(en.desktop.permissions.testNotification.title).toBe("Amble notification test");
-    expect(en.desktop.permissions.testNotification.failed).toBe("Failed to send notification.");
+    expect(en.desktop.permissions.testNotification.title).toBe(
+      "Amble notification test",
+    );
+    expect(en.desktop.permissions.testNotification.failed).toBe(
+      "Failed to send notification.",
+    );
   });
 
   it("includes desktop daemon settings keys for the Batch 4S migration", () => {
@@ -824,7 +1068,9 @@ describe("translation resources", () => {
     );
     expect(en.desktop.daemon.status.notRunning).toBe("not running");
     expect(en.desktop.daemon.status.pid).toBe("PID {{pid}}");
-    expect(en.desktop.daemon.management.pauseTitle).toBe("Pause built-in daemon");
+    expect(en.desktop.daemon.management.pauseTitle).toBe(
+      "Pause built-in daemon",
+    );
     expect(en.desktop.daemon.management.pauseAndStop).toBe("Pause and stop");
     expect(en.desktop.daemon.logs.modalTitle).toBe("Daemon logs");
     expect(en.desktop.daemon.logs.unavailable).toBe("Log path unavailable");
@@ -832,8 +1078,12 @@ describe("translation resources", () => {
     expect(en.desktop.daemon.fullStatus.fetchFailed).toBe(
       "Failed to fetch daemon status: {{message}}",
     );
-    expect(en.desktop.daemon.loadFailed).toBe("Unable to load desktop daemon status.");
-    expect(en.desktop.integrations.cli.installFailed).toBe("Unable to install the Amble CLI.");
+    expect(en.desktop.daemon.loadFailed).toBe(
+      "Unable to load desktop daemon status.",
+    );
+    expect(en.desktop.integrations.cli.installFailed).toBe(
+      "Unable to install the Amble CLI.",
+    );
   });
 
   it("includes remaining utility chrome keys for the Batch 4T migration", () => {
@@ -842,10 +1092,16 @@ describe("translation resources", () => {
     expect(en.message.attachments.commentsMany).toBe("{{count}} comments");
     expect(en.message.attachments.textAttachment).toBe("Text attachment");
     expect(en.composer.attachments.element).toBe("Element");
-    expect(en.workspace.hoverCard.scriptsAccessibility).toBe("Workspace scripts");
-    expect(en.branchSwitcher.restoreStashTitle).toBe("Restore stashed changes?");
+    expect(en.workspace.hoverCard.scriptsAccessibility).toBe(
+      "Workspace scripts",
+    );
+    expect(en.branchSwitcher.restoreStashTitle).toBe(
+      "Restore stashed changes?",
+    );
     expect(en.branchSwitcher.stashRestored).toBe("Stashed changes restored");
-    expect(en.agentAutocomplete.searchingWorkspace).toBe("Searching workspace...");
+    expect(en.agentAutocomplete.searchingWorkspace).toBe(
+      "Searching workspace...",
+    );
     expect(en.agentAutocomplete.noCommands).toBe("No commands found");
     expect(en.agentAutocomplete.commandsFailed).toBe("Couldn't load commands");
     expect(en.loadOlderHistory.failed).toBe("Couldn't load older history");
@@ -858,14 +1114,22 @@ describe("translation resources", () => {
     expect(en.common.actions.select).toBe("Select");
     expect(en.common.placeholders.search).toBe("Search...");
     expect(en.common.empty.noResults).toBe("No results found");
-    expect(en.common.empty.noOptionsMatchSearch).toBe("No options match your search.");
-    expect(en.panels.file.failedToLoadPreview).toBe("Failed to load file preview");
+    expect(en.common.empty.noOptionsMatchSearch).toBe(
+      "No options match your search.",
+    );
+    expect(en.panels.file.failedToLoadPreview).toBe(
+      "Failed to load file preview",
+    );
   });
 
   it("includes remaining local wrapper keys for the Batch 4W migration", () => {
-    expect(en.workspace.header.toasts.branchNameUnavailable).toBe("Branch name not available");
+    expect(en.workspace.header.toasts.branchNameUnavailable).toBe(
+      "Branch name not available",
+    );
     expect(en.startup.logs.loading).toBe("Loading daemon logs...");
     expect(en.startup.logs.unavailable).toBe("No daemon logs available.");
-    expect(en.startup.logs.loadFailed).toBe("Unable to load daemon logs: {{message}}");
+    expect(en.startup.logs.loadFailed).toBe(
+      "Unable to load daemon logs: {{message}}",
+    );
   });
 });

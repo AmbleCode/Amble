@@ -290,7 +290,25 @@ const StoredAppSettingsSchema = z
       .catch(DEFAULT_THEME_PREFERENCE),
     pluginThemeId: z.string().nullable().catch(null),
     language: z
-      .enum(["system", "ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"])
+      .enum([
+        "system",
+        "ar",
+        "de",
+        "en",
+        "es",
+        "fr",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "pl",
+        "pt-BR",
+        "ru",
+        "tr",
+        "uk",
+        "zh-CN",
+        "zh-TW",
+      ])
       .catch("system"),
     sendBehavior: z.enum(["interrupt", "steer", "queue"]).catch("steer"),
     serviceUrlBehavior: z.enum(["ask", "in-app", "external"]).catch("ask"),
@@ -500,9 +518,11 @@ export async function loadAppSettingsFromStorage(deps: SettingsDeps): Promise<Ap
  * Reads whichever of the settings blobs exists, without migrating. `needsWrite` covers the reads
  * that produce settings the stored blob does not already spell out.
  */
-async function readAppSettings(
-  deps: SettingsDeps,
-): Promise<{ settings: AppSettings; needsWrite: boolean; stored: StoredAppSettings }> {
+async function readAppSettings(deps: SettingsDeps): Promise<{
+  settings: AppSettings;
+  needsWrite: boolean;
+  stored: StoredAppSettings;
+}> {
   const stored = await readSettingsObject(deps.storage, APP_SETTINGS_KEY);
   if (stored) {
     return {
@@ -526,7 +546,11 @@ async function readAppSettings(
   }
 
   const defaultStored = StoredAppSettingsSchema.parse({});
-  return { settings: DEFAULT_CLIENT_SETTINGS, needsWrite: true, stored: defaultStored };
+  return {
+    settings: DEFAULT_CLIENT_SETTINGS,
+    needsWrite: true,
+    stored: defaultStored,
+  };
 }
 
 export async function loadSettingsFromStorage(deps: SettingsDeps): Promise<Settings> {
@@ -729,7 +753,10 @@ async function writeAppSettings(
     JSON.stringify({
       ...persistedStored,
       ...settings,
-      sidebarRowItems: { ...storedSidebarRowItems, ...settings.sidebarRowItems },
+      sidebarRowItems: {
+        ...storedSidebarRowItems,
+        ...settings.sidebarRowItems,
+      },
     }),
   );
 }

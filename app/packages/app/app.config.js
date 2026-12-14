@@ -139,6 +139,26 @@ export default applyAmbleIdentity({
   expo: {
     name: variant.name,
     slug: "lyre-foundation",
+    // System permission prompts follow the device language. English stays in
+    // ios.infoPlist and Android's default resources; these files only override it.
+    locales: {
+      ar: "./locales/ar.json",
+      de: "./locales/de.json",
+      en: "./locales/en.json",
+      es: "./locales/es.json",
+      fr: "./locales/fr.json",
+      id: "./locales/id.json",
+      it: "./locales/it.json",
+      ja: "./locales/ja.json",
+      ko: "./locales/ko.json",
+      pl: "./locales/pl.json",
+      "pt-BR": "./locales/pt-BR.json",
+      ru: "./locales/ru.json",
+      tr: "./locales/tr.json",
+      uk: "./locales/uk.json",
+      "zh-CN": "./locales/zh-CN.json",
+      "zh-TW": "./locales/zh-TW.json",
+    },
     version: ambleAppVersion,
     orientation: "default",
     icon: "./assets/images/icon.png",

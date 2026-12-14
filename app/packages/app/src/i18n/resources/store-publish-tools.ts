@@ -6,21 +6,28 @@ import { storePublishToolsWebResources } from "./store-publish-tools-web";
 
 const locales = [
   "ar",
+  "de",
   "en",
   "es",
   "fr",
+  "id",
+  "it",
   "ja",
   "ko",
+  "pl",
   "pt-BR",
   "ru",
+  "tr",
   "uk",
   "zh-CN",
+  "zh-TW",
 ] as const satisfies readonly SupportedLocale[];
 
-type Merged<L extends SupportedLocale> = (typeof storePublishToolsToolkitResources)[L] &
-  (typeof storePublishToolsWebResources)[L] &
-  (typeof storePublishToolsLocalResources)[L] &
-  (typeof storePublishToolsScriptsResources)[L];
+type Merged<L extends SupportedLocale> =
+  (typeof storePublishToolsToolkitResources)[L] &
+    (typeof storePublishToolsWebResources)[L] &
+    (typeof storePublishToolsLocalResources)[L] &
+    (typeof storePublishToolsScriptsResources)[L];
 
 /** Secondary Publish panels (desktop/custom/tools, web, local), composed from per-panel bundles. */
 export const storePublishToolsResources = Object.fromEntries(

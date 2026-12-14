@@ -12,7 +12,8 @@ export const documentToolsResources = {
       actionLabel: "Ask about the selected passage in a new chat",
       busy: "Starting chat…",
       note: "Sends only the selected passage and this file's path to a new chat when you press the button. Nothing else from the document is shared.",
-      noModel: "No model is available for a new chat. Open a chat in this workspace first.",
+      noModel:
+        "No model is available for a new chat. Open a chat in this workspace first.",
       disconnected: "Not connected to the host. Try again when it is back.",
       failed: "Could not start the chat. Try again.",
     },
@@ -33,7 +34,8 @@ export const documentToolsResources = {
       actionLabel: "اسأل عن المقطع المحدد في دردشة جديدة",
       busy: "جارٍ بدء الدردشة…",
       note: "يرسل المقطع المحدد ومسار هذا الملف فقط إلى دردشة جديدة عند الضغط على الزر. لا تتم مشاركة أي شيء آخر من المستند.",
-      noModel: "لا يتوفر نموذج لدردشة جديدة. افتح دردشة في مساحة العمل هذه أولاً.",
+      noModel:
+        "لا يتوفر نموذج لدردشة جديدة. افتح دردشة في مساحة العمل هذه أولاً.",
       disconnected: "غير متصل بالمضيف. حاول مرة أخرى عند عودته.",
       failed: "تعذر بدء الدردشة. حاول مرة أخرى.",
     },
@@ -56,7 +58,8 @@ export const documentToolsResources = {
       note: "Al pulsar el botón, solo se envían el pasaje seleccionado y la ruta de este archivo a un chat nuevo. No se comparte nada más del documento.",
       noModel:
         "No hay ningún modelo disponible para un chat nuevo. Abre antes un chat en este espacio de trabajo.",
-      disconnected: "Sin conexión con el host. Inténtalo de nuevo cuando vuelva.",
+      disconnected:
+        "Sin conexión con el host. Inténtalo de nuevo cuando vuelva.",
       failed: "No se pudo iniciar el chat. Inténtalo de nuevo.",
     },
     openDocuments: {
@@ -73,7 +76,8 @@ export const documentToolsResources = {
     },
     quoteAsk: {
       action: "Citer et demander",
-      actionLabel: "Poser une question sur le passage sélectionné dans une nouvelle discussion",
+      actionLabel:
+        "Poser une question sur le passage sélectionné dans une nouvelle discussion",
       busy: "Démarrage de la discussion…",
       note: "Seuls le passage sélectionné et le chemin de ce fichier sont envoyés à une nouvelle discussion quand vous appuyez sur le bouton. Rien d'autre du document n'est partagé.",
       noModel:
@@ -100,7 +104,8 @@ export const documentToolsResources = {
       note: "ボタンを押すと、選択した箇所とこのファイルのパスだけが新しいチャットに送られます。ドキュメントのそれ以外の内容は共有されません。",
       noModel:
         "新しいチャットで使えるモデルがありません。先にこのワークスペースでチャットを開いてください。",
-      disconnected: "ホストに接続されていません。復旧後にもう一度お試しください。",
+      disconnected:
+        "ホストに接続されていません。復旧後にもう一度お試しください。",
       failed: "チャットを開始できませんでした。もう一度お試しください。",
     },
     openDocuments: {
@@ -120,8 +125,10 @@ export const documentToolsResources = {
       actionLabel: "선택한 구절에 대해 새 채팅에서 질문하기",
       busy: "채팅을 시작하는 중…",
       note: "버튼을 누르면 선택한 구절과 이 파일의 경로만 새 채팅으로 전송됩니다. 문서의 다른 내용은 공유되지 않습니다.",
-      noModel: "새 채팅에 사용할 수 있는 모델이 없습니다. 먼저 이 작업 공간에서 채팅을 여세요.",
-      disconnected: "호스트에 연결되어 있지 않습니다. 연결이 복구되면 다시 시도하세요.",
+      noModel:
+        "새 채팅에 사용할 수 있는 모델이 없습니다. 먼저 이 작업 공간에서 채팅을 여세요.",
+      disconnected:
+        "호스트에 연결되어 있지 않습니다. 연결이 복구되면 다시 시도하세요.",
       failed: "채팅을 시작할 수 없습니다. 다시 시도하세요.",
     },
     openDocuments: {
@@ -187,7 +194,8 @@ export const documentToolsResources = {
       note: "Після натискання кнопки до нового чату надсилаються лише виділений уривок і шлях до цього файлу. Більше нічого з документа не передається.",
       noModel:
         "Для нового чату немає доступної моделі. Спершу відкрийте чат у цьому робочому просторі.",
-      disconnected: "Немає зв'язку з хостом. Повторіть спробу, коли він повернеться.",
+      disconnected:
+        "Немає зв'язку з хостом. Повторіть спробу, коли він повернеться.",
       failed: "Не вдалося запустити чат. Повторіть спробу.",
     },
     openDocuments: {
@@ -214,6 +222,143 @@ export const documentToolsResources = {
     openDocuments: {
       all: "全部 {{count}}",
       label: "打开的文档：{{count}}",
+    },
+  },
+  de: {
+    remoteImages: {
+      notice: "Webbilder blockiert: {{count}}",
+      load: "Bilder laden",
+      loadLabel: "Laden Sie die blockierten Webbilder in dieses Dokument",
+      blockedLabel: "Remote-Bild blockiert",
+    },
+    quoteAsk: {
+      action: "Zitieren und fragen",
+      actionLabel:
+        "Fragen Sie in einem neuen Chat nach der ausgewählten Passage",
+      busy: "Chat wird gestartet…",
+      note: "Sendet nur die ausgewählte Passage und den Pfad dieser Datei an einen neuen Chat, wenn Sie auf die Schaltfläche klicken. Nichts anderes aus dem Dokument wird geteilt.",
+      noModel:
+        "Für einen neuen Chat ist kein Model verfügbar. Öffnen Sie zunächst einen Chat in diesem Arbeitsbereich.",
+      disconnected:
+        "Keine Verbindung zum Host. Versuchen Sie es erneut, wenn es wieder da ist.",
+      failed:
+        "Der Chat konnte nicht gestartet werden. Versuchen Sie es erneut.",
+    },
+    openDocuments: {
+      all: "Alle {{count}}",
+      label: "Offene Dokumente: {{count}}",
+    },
+  },
+  id: {
+    remoteImages: {
+      notice: "Gambar web diblokir: {{count}}",
+      load: "Muat gambar",
+      loadLabel: "Muat gambar web yang diblokir dalam dokumen ini",
+      blockedLabel: "Gambar jarak jauh diblokir",
+    },
+    quoteAsk: {
+      action: "Kutip dan tanyakan",
+      actionLabel: "Tanyakan tentang bagian yang dipilih dalam obrolan baru",
+      busy: "Memulai obrolan…",
+      note: "Hanya mengirimkan bagian yang dipilih dan jalur file ini ke obrolan baru saat Anda menekan tombol. Tidak ada hal lain dari dokumen yang dibagikan.",
+      noModel:
+        "Tidak ada model yang tersedia untuk obrolan baru. Buka obrolan di ruang kerja ini terlebih dahulu.",
+      disconnected: "Tidak terhubung ke host. Coba lagi ketika sudah kembali.",
+      failed: "Tidak dapat memulai obrolan. Coba lagi.",
+    },
+    openDocuments: {
+      all: "Semua {{count}}",
+      label: "Buka dokumen: {{count}}",
+    },
+  },
+  it: {
+    remoteImages: {
+      notice: "Immagini Web bloccate: {{count}}",
+      load: "Carica immagini",
+      loadLabel: "Carica le immagini web bloccate in questo documento",
+      blockedLabel: "Immagine remota bloccata",
+    },
+    quoteAsk: {
+      action: "Cita e chiedi",
+      actionLabel:
+        "Chiedi informazioni sul passaggio selezionato in una nuova chat",
+      busy: "Avvio della chat…",
+      note: "Invia solo il passaggio selezionato e il percorso di questo file a una nuova chat quando premi il pulsante. Nient'altro del documento viene condiviso.",
+      noModel:
+        "Nessun modello è disponibile per una nuova chat. Apri prima una chat in quest'area di lavoro.",
+      disconnected: "Non connesso all'host. Riprova quando torna.",
+      failed: "Impossibile avviare la chat. Riprova.",
+    },
+    openDocuments: {
+      all: "Tutti {{count}}",
+      label: "Documenti aperti: {{count}}",
+    },
+  },
+  pl: {
+    remoteImages: {
+      notice: "Obrazy internetowe zablokowane: {{count}}",
+      load: "Załaduj obrazy",
+      loadLabel: "Załaduj zablokowane obrazy internetowe do tego dokumentu",
+      blockedLabel: "Zdalny obraz zablokowany",
+    },
+    quoteAsk: {
+      action: "Cytuj i pytaj",
+      actionLabel: "Zapytaj o wybrany fragment na nowym czacie",
+      busy: "Rozpoczynam czat…",
+      note: "Po naciśnięciu przycisku wysyła tylko wybrany fragment i ścieżkę tego pliku do nowego czatu. Nic innego z dokumentu nie jest udostępniane.",
+      noModel:
+        "Żaden model nie jest dostępny dla nowego czatu. Najpierw otwórz czat w tym obszarze roboczym.",
+      disconnected:
+        "Brak połączenia z hostem. Spróbuj ponownie, gdy wszystko wróci.",
+      failed: "Nie można rozpocząć czatu. Spróbuj ponownie.",
+    },
+    openDocuments: {
+      all: "Wszystkie {{count}}",
+      label: "Otwarte dokumenty: {{count}}",
+    },
+  },
+  tr: {
+    remoteImages: {
+      notice: "Web resimleri engellendi: {{count}}",
+      load: "Resimleri yükle",
+      loadLabel: "Engellenen web görsellerini bu belgeye yükleyin",
+      blockedLabel: "Uzak resim engellendi",
+    },
+    quoteAsk: {
+      action: "Alıntı yapın ve sorun",
+      actionLabel: "Yeni bir sohbette seçilen pasaj hakkında soru sorun",
+      busy: "Sohbet başlatılıyor…",
+      note: "Düğmeye bastığınızda yalnızca seçilen pasajı ve bu dosyanın yolunu yeni bir sohbete gönderir. Belgeden başka hiçbir şey paylaşılmaz.",
+      noModel:
+        "Yeni bir sohbet için herhangi bir model mevcut değil. Önce bu çalışma alanında bir sohbet açın.",
+      disconnected:
+        "Ana bilgisayara bağlı değil. Geri döndüğünde tekrar deneyin.",
+      failed: "Sohbet başlatılamadı. Tekrar deneyin.",
+    },
+    openDocuments: {
+      all: "Hepsi {{count}}",
+      label: "Belgeleri aç: {{count}}",
+    },
+  },
+  "zh-TW": {
+    remoteImages: {
+      notice: "被封鎖的網路影像：{{count}}",
+      load: "載入圖片",
+      loadLabel: "載入本文檔中被封鎖的網路圖像",
+      blockedLabel: "遠端影像被屏蔽",
+    },
+    quoteAsk: {
+      action: "報價並詢問",
+      actionLabel: "在新聊天中詢問所選段落",
+      busy: "開始聊天...",
+      note: "當您按下按鈕時，僅將選定的段落和該檔案的路徑傳送至新聊天。該文檔中沒有其他內容被共用。",
+      noModel: "沒有可用於新聊天的模型。首先在此工作區中開啟聊天。",
+      disconnected: "未連接到主機。當它回來時再試一次。",
+      failed: "無法開始聊天。再試一次。",
+    },
+    openDocuments: {
+      all: "所有{{count}}",
+      label: "開啟文件：{{count}}",
     },
   },
 } as const;

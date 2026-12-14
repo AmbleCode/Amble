@@ -84,13 +84,25 @@ export interface ServiceConnectionsCopy {
     "gitlab" | "jira" | "asana" | "trello" | "airtable" | "sentry" | "figma",
     { description: string; tokenHint: string; tokenLabel?: string }
   >;
-  categories: Record<"email" | "calendar" | "files" | "messaging" | "projects", string>;
-  status: Record<"connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting", string>;
-  actions: Record<"connect" | "reconnect" | "disconnect" | "openSignIn", string>;
+  categories: Record<
+    "email" | "calendar" | "files" | "messaging" | "projects",
+    string
+  >;
+  status: Record<
+    "connected" | "needsReauth" | "notConnected" | "unavailable" | "waiting",
+    string
+  >;
+  actions: Record<
+    "connect" | "reconnect" | "disconnect" | "openSignIn",
+    string
+  >;
   hints: Record<"account" | "needsReauth", string>;
   /** Shown when this app cannot receive the provider's redirect. */
   remoteSignIn: Record<"title" | "relay" | "network" | "onComputer", string>;
-  unavailableReasons: Record<"oauthNotConfigured" | "hostUnsupported" | "notImplemented", string>;
+  unavailableReasons: Record<
+    "oauthNotConfigured" | "hostUnsupported" | "notImplemented",
+    string
+  >;
   /** Host-local OAuth client registration, entered by the person who owns the computer. */
   clientSetup: Record<
     | "hint"
@@ -119,7 +131,12 @@ export interface ServiceConnectionsCopy {
     string
   >;
   oauth: Record<
-    "startFailed" | "openFailed" | "alreadyPending" | "denied" | "expired" | "failed",
+    | "startFailed"
+    | "openFailed"
+    | "alreadyPending"
+    | "denied"
+    | "expired"
+    | "failed",
     string
   >;
   disconnect: Record<"title" | "message" | "confirm" | "failed", string>;
@@ -227,12 +244,14 @@ const en: ServiceConnectionsCopy = {
   },
   providers: {
     gitlab: {
-      description: "Read GitLab issue and merge-request discussions from links you share.",
+      description:
+        "Read GitLab issue and merge-request discussions from links you share.",
       tokenHint:
         "Create a gitlab.com personal access token with read_api scope. Paste it here; access is checked when reading a link.",
     },
     jira: {
-      description: "Read Jira issue discussions and comments from links you share.",
+      description:
+        "Read Jira issue discussions and comments from links you share.",
       tokenLabel: "Email and API token",
       tokenHint:
         "Enter your Atlassian account email, a colon, then an API token, or paste a scoped API token that uses Bearer authentication.",
@@ -243,9 +262,11 @@ const en: ServiceConnectionsCopy = {
         "Create an Asana personal access token with task read access. Paste it here; access is checked when reading a link.",
     },
     trello: {
-      description: "Read Trello card details and comments from links you share.",
+      description:
+        "Read Trello card details and comments from links you share.",
       tokenLabel: "API key and token",
-      tokenHint: "Enter the Trello API key, a colon, then the user token (key:token).",
+      tokenHint:
+        "Enter the Trello API key, a colon, then the user token (key:token).",
     },
     airtable: {
       description: "Read Airtable records from links you share.",
@@ -254,11 +275,13 @@ const en: ServiceConnectionsCopy = {
     },
     sentry: {
       description: "Read Sentry issue details and events from links you share.",
-      tokenHint: "Create a Sentry auth token with issue read access. Paste it here.",
+      tokenHint:
+        "Create a Sentry auth token with issue read access. Paste it here.",
     },
     figma: {
       description: "Read Figma file comments from links you share.",
-      tokenHint: "Create a Figma personal access token with file read access. Paste it here.",
+      tokenHint:
+        "Create a Figma personal access token with file read access. Paste it here.",
     },
   },
   categories: {
@@ -291,7 +314,8 @@ const en: ServiceConnectionsCopy = {
       "This app is connected to it over relay, so the sign-in can't come back here. Open Amble on that computer and choose Connect.",
     network:
       "This app is connected to it over the network, so the sign-in can't come back here. Open Amble on that computer and choose Connect.",
-    onComputer: "This app is on {{computer}} but isn't using its local connection.",
+    onComputer:
+      "This app is on {{computer}} but isn't using its local connection.",
   },
   unavailableReasons: {
     oauthNotConfigured: "OAuth credentials are missing on this computer.",
@@ -303,7 +327,8 @@ const en: ServiceConnectionsCopy = {
     clientIdLabel: "Client ID",
     clientIdPlaceholder: "Paste the client ID",
     clientSecretLabel: "Client secret (optional)",
-    clientSecretHint: "Leave this empty for desktop and public clients. Amble signs in with PKCE.",
+    clientSecretHint:
+      "Leave this empty for desktop and public clients. Amble signs in with PKCE.",
     save: "Save",
     saving: "Saving...",
     invalid: "Enter the client ID from the provider console.",
@@ -325,14 +350,16 @@ const en: ServiceConnectionsCopy = {
   oauth: {
     startFailed: "Couldn't start sign-in.",
     openFailed: "Couldn't open the sign-in page.",
-    alreadyPending: "A sign-in is already in progress. Finish it on this computer.",
+    alreadyPending:
+      "A sign-in is already in progress. Finish it on this computer.",
     denied: "Sign-in was cancelled.",
     expired: "Sign-in timed out. Try again.",
     failed: "Sign-in failed. Try again.",
   },
   disconnect: {
     title: "Disconnect {{service}}?",
-    message: "Amble will delete its saved credentials for this service. You can reconnect later.",
+    message:
+      "Amble will delete its saved credentials for this service. You can reconnect later.",
     confirm: "Disconnect",
     failed: "Couldn't disconnect this service.",
   },
@@ -343,7 +370,8 @@ const ar: ServiceConnectionsCopy = {
   tokenSetup: {
     ...en.tokenSetup,
     advanced: "متقدم: استخدام رمز وصول",
-    invalid: "هذا ليس رمز وصول. لن يعمل هنا معرّف العميل أو معرّف التطبيق أو السر أو الرابط.",
+    invalid:
+      "هذا ليس رمز وصول. لن يعمل هنا معرّف العميل أو معرّف التطبيق أو السر أو الرابط.",
   },
   title: "الاتصالات",
   description:
@@ -354,7 +382,8 @@ const ar: ServiceConnectionsCopy = {
   noSearchResults: "لا توجد اتصالات تطابق بحثك.",
   loading: "جارٍ تحميل الاتصالات…",
   emptyTitle: "لا توجد اتصالات متاحة",
-  emptyHint: "لم يبلغ هذا الكمبيوتر عن أي خدمات. تحقق من إعدادات اتصاله ثم حدّث.",
+  emptyHint:
+    "لم يبلغ هذا الكمبيوتر عن أي خدمات. تحقق من إعدادات اتصاله ثم حدّث.",
   unsupportedTitle: "الاتصالات غير متاحة على هذا الكمبيوتر",
   unsupportedHint: "حدّث Amble على هذا الكمبيوتر لإدارة الاتصالات.",
   errorTitle: "تعذر تحميل الاتصالات",
@@ -444,7 +473,8 @@ const ar: ServiceConnectionsCopy = {
   },
   providers: {
     gitlab: {
-      description: "اقرأ مناقشات مشكلات GitLab وطلبات الدمج من الروابط التي تشاركها.",
+      description:
+        "اقرأ مناقشات مشكلات GitLab وطلبات الدمج من الروابط التي تشاركها.",
       tokenHint:
         "أنشئ رمز وصول شخصي من gitlab.com بنطاق read_api. الصقه هنا؛ يُتحقق من الوصول عند قراءة الرابط.",
     },
@@ -460,9 +490,11 @@ const ar: ServiceConnectionsCopy = {
         "أنشئ رمز وصول شخصي من Asana بصلاحية قراءة المهام. الصقه هنا؛ يُتحقق من الوصول عند قراءة الرابط.",
     },
     trello: {
-      description: "اقرأ تفاصيل بطاقات Trello وتعليقاتها من الروابط التي تشاركها.",
+      description:
+        "اقرأ تفاصيل بطاقات Trello وتعليقاتها من الروابط التي تشاركها.",
       tokenLabel: "مفتاح API والرمز",
-      tokenHint: "أدخل مفتاح Trello API، ثم نقطتين، ثم رمز المستخدم (key:token).",
+      tokenHint:
+        "أدخل مفتاح Trello API، ثم نقطتين، ثم رمز المستخدم (key:token).",
     },
     airtable: {
       description: "اقرأ سجلات Airtable من الروابط التي تشاركها.",
@@ -475,7 +507,8 @@ const ar: ServiceConnectionsCopy = {
     },
     figma: {
       description: "اقرأ تعليقات ملفات Figma من الروابط التي تشاركها.",
-      tokenHint: "أنشئ رمز وصول شخصي من Figma بصلاحية قراءة الملفات. الصقه هنا.",
+      tokenHint:
+        "أنشئ رمز وصول شخصي من Figma بصلاحية قراءة الملفات. الصقه هنا.",
     },
   },
   categories: {
@@ -500,7 +533,8 @@ const ar: ServiceConnectionsCopy = {
   },
   hints: {
     account: "مسجّل الدخول باسم {{account}}",
-    needsReauth: "انتهت صلاحية تسجيل الدخول المحفوظ. أعد الاتصال على هذا الكمبيوتر.",
+    needsReauth:
+      "انتهت صلاحية تسجيل الدخول المحفوظ. أعد الاتصال على هذا الكمبيوتر.",
   },
   remoteSignIn: {
     title: "سجّل الدخول على {{computer}}",
@@ -508,7 +542,8 @@ const ar: ServiceConnectionsCopy = {
       "هذا التطبيق متصل به عبر المُرحِّل، لذا لا يمكن أن يعود تسجيل الدخول إلى هنا. افتح Amble على ذلك الكمبيوتر واختر اتصال.",
     network:
       "هذا التطبيق متصل به عبر الشبكة، لذا لا يمكن أن يعود تسجيل الدخول إلى هنا. افتح Amble على ذلك الكمبيوتر واختر اتصال.",
-    onComputer: "هذا التطبيق موجود على {{computer}} لكنه لا يستخدم اتصاله المحلي.",
+    onComputer:
+      "هذا التطبيق موجود على {{computer}} لكنه لا يستخدم اتصاله المحلي.",
   },
   unavailableReasons: {
     oauthNotConfigured: "بيانات اعتماد OAuth مفقودة على هذا الكمبيوتر.",
@@ -525,7 +560,8 @@ const ar: ServiceConnectionsCopy = {
   },
   disconnect: {
     title: "قطع اتصال {{service}}؟",
-    message: "سيحذف Amble بيانات الاعتماد المحفوظة لهذه الخدمة. يمكنك إعادة الاتصال لاحقًا.",
+    message:
+      "سيحذف Amble بيانات الاعتماد المحفوظة لهذه الخدمة. يمكنك إعادة الاتصال لاحقًا.",
     confirm: "قطع الاتصال",
     failed: "تعذر قطع اتصال هذه الخدمة.",
   },
@@ -551,7 +587,8 @@ const es: ServiceConnectionsCopy = {
   emptyHint:
     "Este ordenador no informó de ningún servicio. Revisa su configuración de conexión y actualiza.",
   unsupportedTitle: "Las conexiones no están disponibles en este ordenador",
-  unsupportedHint: "Actualiza Amble en este ordenador para gestionar las conexiones.",
+  unsupportedHint:
+    "Actualiza Amble en este ordenador para gestionar las conexiones.",
   errorTitle: "No se pudieron cargar las conexiones",
   errorHint: "Vuelve a conectarte a este ordenador e inténtalo de nuevo.",
   refresh: "Actualizar",
@@ -664,7 +701,8 @@ const es: ServiceConnectionsCopy = {
       description:
         "Lee los detalles y comentarios de tarjetas de Trello desde los enlaces que compartes.",
       tokenLabel: "Clave de API y token",
-      tokenHint: "Escribe la clave de API de Trello, dos puntos y el token de usuario (key:token).",
+      tokenHint:
+        "Escribe la clave de API de Trello, dos puntos y el token de usuario (key:token).",
     },
     airtable: {
       description: "Lee registros de Airtable desde los enlaces que compartes.",
@@ -678,7 +716,8 @@ const es: ServiceConnectionsCopy = {
         "Crea un token de autenticación de Sentry con acceso de lectura a incidencias. Pégalo aquí.",
     },
     figma: {
-      description: "Lee los comentarios de archivos de Figma desde los enlaces que compartes.",
+      description:
+        "Lee los comentarios de archivos de Figma desde los enlaces que compartes.",
       tokenHint:
         "Crea un token de acceso personal de Figma con acceso de lectura a archivos. Pégalo aquí.",
     },
@@ -705,7 +744,8 @@ const es: ServiceConnectionsCopy = {
   },
   hints: {
     account: "Sesión iniciada como {{account}}",
-    needsReauth: "El inicio de sesión guardado caducó. Vuelve a conectar en este ordenador.",
+    needsReauth:
+      "El inicio de sesión guardado caducó. Vuelve a conectar en este ordenador.",
   },
   remoteSignIn: {
     title: "Inicia sesión en {{computer}}",
@@ -723,7 +763,8 @@ const es: ServiceConnectionsCopy = {
   oauth: {
     startFailed: "No se pudo iniciar la sesión.",
     openFailed: "No se pudo abrir la página de inicio de sesión.",
-    alreadyPending: "Ya hay un inicio de sesión en curso. Termínalo en este ordenador.",
+    alreadyPending:
+      "Ya hay un inicio de sesión en curso. Termínalo en este ordenador.",
     denied: "Se canceló el inicio de sesión.",
     expired: "El inicio de sesión agotó el tiempo. Inténtalo de nuevo.",
     failed: "Falló el inicio de sesión. Inténtalo de nuevo.",
@@ -757,7 +798,8 @@ const fr: ServiceConnectionsCopy = {
   emptyHint:
     "Cet ordinateur n’a signalé aucun service. Vérifiez ses réglages de connexion, puis actualisez.",
   unsupportedTitle: "Les connexions ne sont pas disponibles sur cet ordinateur",
-  unsupportedHint: "Mettez à jour Amble sur cet ordinateur pour gérer les connexions.",
+  unsupportedHint:
+    "Mettez à jour Amble sur cet ordinateur pour gérer les connexions.",
   errorTitle: "Impossible de charger les connexions",
   errorHint: "Reconnectez-vous à cet ordinateur, puis réessayez.",
   refresh: "Actualiser",
@@ -875,7 +917,8 @@ const fr: ServiceConnectionsCopy = {
         "Saisissez la clé d’API Trello, deux-points, puis le jeton utilisateur (key:token).",
     },
     airtable: {
-      description: "Lisez les enregistrements Airtable depuis les liens que vous partagez.",
+      description:
+        "Lisez les enregistrements Airtable depuis les liens que vous partagez.",
       tokenHint:
         "Créez un jeton d’accès personnel Airtable avec data.records:read. Collez-le ici ; l’accès est vérifié à la lecture d’un lien.",
     },
@@ -886,7 +929,8 @@ const fr: ServiceConnectionsCopy = {
         "Créez un jeton d’authentification Sentry avec accès en lecture aux tickets. Collez-le ici.",
     },
     figma: {
-      description: "Lisez les commentaires des fichiers Figma depuis les liens que vous partagez.",
+      description:
+        "Lisez les commentaires des fichiers Figma depuis les liens que vous partagez.",
       tokenHint:
         "Créez un jeton d’accès personnel Figma avec accès en lecture aux fichiers. Collez-le ici.",
     },
@@ -913,7 +957,8 @@ const fr: ServiceConnectionsCopy = {
   },
   hints: {
     account: "Connecté en tant que {{account}}",
-    needsReauth: "La connexion enregistrée a expiré. Reconnectez-vous sur cet ordinateur.",
+    needsReauth:
+      "La connexion enregistrée a expiré. Reconnectez-vous sur cet ordinateur.",
   },
   remoteSignIn: {
     title: "Connectez-vous sur {{computer}}",
@@ -921,7 +966,8 @@ const fr: ServiceConnectionsCopy = {
       "Cette application est reliée à cet ordinateur par le relais : la connexion ne peut donc pas revenir ici. Ouvrez Amble sur cet ordinateur et choisissez Connecter.",
     network:
       "Cette application est reliée à cet ordinateur par le réseau : la connexion ne peut donc pas revenir ici. Ouvrez Amble sur cet ordinateur et choisissez Connecter.",
-    onComputer: "Cette application est sur {{computer}} mais n’utilise pas sa connexion locale.",
+    onComputer:
+      "Cette application est sur {{computer}} mais n’utilise pas sa connexion locale.",
   },
   unavailableReasons: {
     oauthNotConfigured: "Les identifiants OAuth manquent sur cet ordinateur.",
@@ -931,7 +977,8 @@ const fr: ServiceConnectionsCopy = {
   oauth: {
     startFailed: "Impossible de démarrer la connexion.",
     openFailed: "Impossible d’ouvrir la page de connexion.",
-    alreadyPending: "Une connexion est déjà en cours. Terminez-la sur cet ordinateur.",
+    alreadyPending:
+      "Une connexion est déjà en cours. Terminez-la sur cet ordinateur.",
     denied: "La connexion a été annulée.",
     expired: "La connexion a expiré. Réessayez.",
     failed: "La connexion a échoué. Réessayez.",
@@ -965,7 +1012,8 @@ const ja: ServiceConnectionsCopy = {
   emptyHint:
     "このコンピューターからサービスが報告されませんでした。接続設定を確認してから更新してください。",
   unsupportedTitle: "このコンピューターでは接続を利用できません",
-  unsupportedHint: "このコンピューターの Amble を更新して接続を管理してください。",
+  unsupportedHint:
+    "このコンピューターの Amble を更新して接続を管理してください。",
   errorTitle: "接続を読み込めませんでした",
   errorHint: "このコンピューターに再接続してから、もう一度お試しください。",
   refresh: "更新",
@@ -1056,23 +1104,27 @@ const ja: ServiceConnectionsCopy = {
   },
   providers: {
     gitlab: {
-      description: "共有したリンクから GitLab のイシューとマージリクエストの議論を読み取ります。",
+      description:
+        "共有したリンクから GitLab のイシューとマージリクエストの議論を読み取ります。",
       tokenHint:
         "read_api スコープの gitlab.com 個人アクセストークンを作成してください。ここに貼り付けると、リンクを読むときにアクセスを確認します。",
     },
     jira: {
-      description: "共有したリンクから Jira のイシュー議論とコメントを読み取ります。",
+      description:
+        "共有したリンクから Jira のイシュー議論とコメントを読み取ります。",
       tokenLabel: "メールと API トークン",
       tokenHint:
         "Atlassian アカウントのメール、コロン、API トークンの順に入力するか、Bearer 認証を使うスコープ付き API トークンを貼り付けてください。",
     },
     asana: {
-      description: "共有したリンクから Asana のタスク詳細とコメントを読み取ります。",
+      description:
+        "共有したリンクから Asana のタスク詳細とコメントを読み取ります。",
       tokenHint:
         "タスク読み取り権限のある Asana 個人アクセストークンを作成してください。ここに貼り付けると、リンクを読むときにアクセスを確認します。",
     },
     trello: {
-      description: "共有したリンクから Trello カードの詳細とコメントを読み取ります。",
+      description:
+        "共有したリンクから Trello カードの詳細とコメントを読み取ります。",
       tokenLabel: "API キーとトークン",
       tokenHint:
         "Trello の API キー、コロン、ユーザートークンの順に入力してください（key:token）。",
@@ -1083,12 +1135,14 @@ const ja: ServiceConnectionsCopy = {
         "data.records:read 権限のある Airtable 個人アクセストークンを作成してください。ここに貼り付けると、リンクを読むときにアクセスを確認します。",
     },
     sentry: {
-      description: "共有したリンクから Sentry のイシュー詳細とイベントを読み取ります。",
+      description:
+        "共有したリンクから Sentry のイシュー詳細とイベントを読み取ります。",
       tokenHint:
         "イシュー読み取り権限のある Sentry 認証トークンを作成してください。ここに貼り付けてください。",
     },
     figma: {
-      description: "共有したリンクから Figma ファイルのコメントを読み取ります。",
+      description:
+        "共有したリンクから Figma ファイルのコメントを読み取ります。",
       tokenHint:
         "ファイル読み取り権限のある Figma 個人アクセストークンを作成してください。ここに貼り付けてください。",
     },
@@ -1115,7 +1169,8 @@ const ja: ServiceConnectionsCopy = {
   },
   hints: {
     account: "{{account}} でサインイン中",
-    needsReauth: "保存されたサインインの期限が切れました。このコンピューターで再接続してください。",
+    needsReauth:
+      "保存されたサインインの期限が切れました。このコンピューターで再接続してください。",
   },
   remoteSignIn: {
     title: "{{computer}} でサインインしてください",
@@ -1123,7 +1178,8 @@ const ja: ServiceConnectionsCopy = {
       "このアプリはリレー経由でそのコンピューターに接続しているため、サインインの結果はここに戻れません。そのコンピューターで Amble を開き、「接続」を選択してください。",
     network:
       "このアプリはネットワーク経由でそのコンピューターに接続しているため、サインインの結果はここに戻れません。そのコンピューターで Amble を開き、「接続」を選択してください。",
-    onComputer: "このアプリは {{computer}} 上で動作していますが、ローカル接続を使用していません。",
+    onComputer:
+      "このアプリは {{computer}} 上で動作していますが、ローカル接続を使用していません。",
   },
   unavailableReasons: {
     oauthNotConfigured: "このコンピューターに OAuth 認証情報がありません。",
@@ -1133,14 +1189,16 @@ const ja: ServiceConnectionsCopy = {
   oauth: {
     startFailed: "サインインを開始できませんでした。",
     openFailed: "サインインページを開けませんでした。",
-    alreadyPending: "サインインはすでに進行中です。このコンピューターで完了してください。",
+    alreadyPending:
+      "サインインはすでに進行中です。このコンピューターで完了してください。",
     denied: "サインインはキャンセルされました。",
     expired: "サインインがタイムアウトしました。もう一度お試しください。",
     failed: "サインインに失敗しました。もう一度お試しください。",
   },
   disconnect: {
     title: "{{service}} を切断しますか？",
-    message: "Amble はこのサービスの保存済み認証情報を削除します。後で再接続できます。",
+    message:
+      "Amble はこのサービスの保存済み認証情報を削除します。後で再接続できます。",
     confirm: "切断",
     failed: "このサービスを切断できませんでした。",
   },
@@ -1155,14 +1213,16 @@ const ko: ServiceConnectionsCopy = {
       "액세스 토큰이 아닙니다. 클라이언트 ID, 애플리케이션 ID, 시크릿 또는 링크는 여기에서 사용할 수 없습니다.",
   },
   title: "연결",
-  description: "이 컴퓨터에서 이메일, 캘린더, 파일, 메시지, 프로젝트에 사용할 서비스를 연결합니다.",
+  description:
+    "이 컴퓨터에서 이메일, 캘린더, 파일, 메시지, 프로젝트에 사용할 서비스를 연결합니다.",
   signInOnComputer:
     "로그인은 이 컴퓨터에서 실행되고 로컬 콜백으로 돌아옵니다. 다른 기기에서는 연결을 보고 연결을 해제할 수 있습니다.",
   searchPlaceholder: "연결 검색",
   noSearchResults: "검색과 일치하는 연결이 없습니다.",
   loading: "연결을 불러오는 중…",
   emptyTitle: "사용할 수 있는 연결이 없습니다",
-  emptyHint: "이 컴퓨터가 어떤 서비스도 보고하지 않았습니다. 연결 설정을 확인한 뒤 새로 고치세요.",
+  emptyHint:
+    "이 컴퓨터가 어떤 서비스도 보고하지 않았습니다. 연결 설정을 확인한 뒤 새로 고치세요.",
   unsupportedTitle: "이 컴퓨터에서는 연결을 사용할 수 없습니다",
   unsupportedHint: "이 컴퓨터의 Amble를 업데이트하여 연결을 관리하세요.",
   errorTitle: "연결을 불러오지 못했습니다",
@@ -1271,7 +1331,8 @@ const ko: ServiceConnectionsCopy = {
     trello: {
       description: "공유한 링크에서 Trello 카드 세부 정보와 댓글을 읽습니다.",
       tokenLabel: "API 키 및 토큰",
-      tokenHint: "Trello API 키, 콜론, 사용자 토큰 순서로 입력하세요(key:token).",
+      tokenHint:
+        "Trello API 키, 콜론, 사용자 토큰 순서로 입력하세요(key:token).",
     },
     airtable: {
       description: "공유한 링크에서 Airtable 레코드를 읽습니다.",
@@ -1280,11 +1341,13 @@ const ko: ServiceConnectionsCopy = {
     },
     sentry: {
       description: "공유한 링크에서 Sentry 이슈 세부 정보와 이벤트를 읽습니다.",
-      tokenHint: "이슈 읽기 권한이 있는 Sentry 인증 토큰을 만드세요. 여기에 붙여 넣으세요.",
+      tokenHint:
+        "이슈 읽기 권한이 있는 Sentry 인증 토큰을 만드세요. 여기에 붙여 넣으세요.",
     },
     figma: {
       description: "공유한 링크에서 Figma 파일 댓글을 읽습니다.",
-      tokenHint: "파일 읽기 권한이 있는 Figma 개인 액세스 토큰을 만드세요. 여기에 붙여 넣으세요.",
+      tokenHint:
+        "파일 읽기 권한이 있는 Figma 개인 액세스 토큰을 만드세요. 여기에 붙여 넣으세요.",
     },
   },
   categories: {
@@ -1309,7 +1372,8 @@ const ko: ServiceConnectionsCopy = {
   },
   hints: {
     account: "{{account}}(으)로 로그인됨",
-    needsReauth: "저장된 로그인이 만료되었습니다. 이 컴퓨터에서 다시 연결하세요.",
+    needsReauth:
+      "저장된 로그인이 만료되었습니다. 이 컴퓨터에서 다시 연결하세요.",
   },
   remoteSignIn: {
     title: "{{computer}}에서 로그인하세요",
@@ -1317,7 +1381,8 @@ const ko: ServiceConnectionsCopy = {
       "이 앱은 릴레이를 통해 해당 컴퓨터에 연결되어 있어 로그인 결과가 여기로 돌아올 수 없습니다. 해당 컴퓨터에서 Amble을 열고 연결을 선택하세요.",
     network:
       "이 앱은 네트워크를 통해 해당 컴퓨터에 연결되어 있어 로그인 결과가 여기로 돌아올 수 없습니다. 해당 컴퓨터에서 Amble을 열고 연결을 선택하세요.",
-    onComputer: "이 앱은 {{computer}}에 있지만 로컬 연결을 사용하고 있지 않습니다.",
+    onComputer:
+      "이 앱은 {{computer}}에 있지만 로컬 연결을 사용하고 있지 않습니다.",
   },
   unavailableReasons: {
     oauthNotConfigured: "이 컴퓨터에 OAuth 자격 증명이 없습니다.",
@@ -1334,7 +1399,8 @@ const ko: ServiceConnectionsCopy = {
   },
   disconnect: {
     title: "{{service}} 연결을 해제할까요?",
-    message: "Amble가 이 서비스의 저장된 자격 증명을 삭제합니다. 나중에 다시 연결할 수 있습니다.",
+    message:
+      "Amble가 이 서비스의 저장된 자격 증명을 삭제합니다. 나중에 다시 연결할 수 있습니다.",
     confirm: "연결 해제",
     failed: "이 서비스의 연결을 해제하지 못했습니다.",
   },
@@ -1473,10 +1539,12 @@ const ptBR: ServiceConnectionsCopy = {
       description:
         "Leia detalhes e comentários de cartões do Trello a partir dos links que você compartilha.",
       tokenLabel: "Chave de API e token",
-      tokenHint: "Digite a chave de API do Trello, dois-pontos e o token do usuário (key:token).",
+      tokenHint:
+        "Digite a chave de API do Trello, dois-pontos e o token do usuário (key:token).",
     },
     airtable: {
-      description: "Leia registros do Airtable a partir dos links que você compartilha.",
+      description:
+        "Leia registros do Airtable a partir dos links que você compartilha.",
       tokenHint:
         "Crie um token de acesso pessoal do Airtable com data.records:read. Cole-o aqui; o acesso é verificado ao ler um link.",
     },
@@ -1487,7 +1555,8 @@ const ptBR: ServiceConnectionsCopy = {
         "Crie um token de autenticação do Sentry com acesso de leitura a issues. Cole-o aqui.",
     },
     figma: {
-      description: "Leia comentários de arquivos do Figma a partir dos links que você compartilha.",
+      description:
+        "Leia comentários de arquivos do Figma a partir dos links que você compartilha.",
       tokenHint:
         "Crie um token de acesso pessoal do Figma com acesso de leitura a arquivos. Cole-o aqui.",
     },
@@ -1522,7 +1591,8 @@ const ptBR: ServiceConnectionsCopy = {
       "Este app está conectado a esse computador pelo relay, então o login não consegue voltar para cá. Abra o Amble nesse computador e escolha Conectar.",
     network:
       "Este app está conectado a esse computador pela rede, então o login não consegue voltar para cá. Abra o Amble nesse computador e escolha Conectar.",
-    onComputer: "Este app está em {{computer}}, mas não está usando a conexão local.",
+    onComputer:
+      "Este app está em {{computer}}, mas não está usando a conexão local.",
   },
   unavailableReasons: {
     oauthNotConfigured: "Faltam credenciais OAuth neste computador.",
@@ -1532,7 +1602,8 @@ const ptBR: ServiceConnectionsCopy = {
   oauth: {
     startFailed: "Não foi possível iniciar a entrada.",
     openFailed: "Não foi possível abrir a página de entrada.",
-    alreadyPending: "Já há uma entrada em andamento. Conclua-a neste computador.",
+    alreadyPending:
+      "Já há uma entrada em andamento. Conclua-a neste computador.",
     denied: "A entrada foi cancelada.",
     expired: "A entrada expirou. Tente novamente.",
     failed: "A entrada falhou. Tente novamente.",
@@ -1566,7 +1637,8 @@ const ru: ServiceConnectionsCopy = {
   emptyHint:
     "Этот компьютер не сообщил о сервисах. Проверьте его настройки подключения и обновите список.",
   unsupportedTitle: "Подключения недоступны на этом компьютере",
-  unsupportedHint: "Обновите Amble на этом компьютере, чтобы управлять подключениями.",
+  unsupportedHint:
+    "Обновите Amble на этом компьютере, чтобы управлять подключениями.",
   errorTitle: "Не удалось загрузить подключения",
   errorHint: "Переподключитесь к этому компьютеру и повторите попытку.",
   refresh: "Обновить",
@@ -1678,7 +1750,8 @@ const ru: ServiceConnectionsCopy = {
       description:
         "Читайте сведения и комментарии к карточкам Trello по ссылкам, которыми вы делитесь.",
       tokenLabel: "Ключ API и токен",
-      tokenHint: "Введите ключ API Trello, двоеточие и пользовательский токен (key:token).",
+      tokenHint:
+        "Введите ключ API Trello, двоеточие и пользовательский токен (key:token).",
     },
     airtable: {
       description: "Читайте записи Airtable по ссылкам, которыми вы делитесь.",
@@ -1686,12 +1759,14 @@ const ru: ServiceConnectionsCopy = {
         "Создайте личный токен доступа Airtable с data.records:read. Вставьте его здесь; доступ проверяется при чтении ссылки.",
     },
     sentry: {
-      description: "Читайте сведения о задачах и событиях Sentry по ссылкам, которыми вы делитесь.",
+      description:
+        "Читайте сведения о задачах и событиях Sentry по ссылкам, которыми вы делитесь.",
       tokenHint:
         "Создайте токен аутентификации Sentry с доступом на чтение задач. Вставьте его здесь.",
     },
     figma: {
-      description: "Читайте комментарии к файлам Figma по ссылкам, которыми вы делитесь.",
+      description:
+        "Читайте комментарии к файлам Figma по ссылкам, которыми вы делитесь.",
       tokenHint:
         "Создайте личный токен доступа Figma с доступом на чтение файлов. Вставьте его здесь.",
     },
@@ -1718,7 +1793,8 @@ const ru: ServiceConnectionsCopy = {
   },
   hints: {
     account: "Вход выполнен как {{account}}",
-    needsReauth: "Срок сохранённого входа истёк. Переподключитесь на этом компьютере.",
+    needsReauth:
+      "Срок сохранённого входа истёк. Переподключитесь на этом компьютере.",
   },
   remoteSignIn: {
     title: "Войдите на компьютере {{computer}}",
@@ -1771,7 +1847,8 @@ const uk: ServiceConnectionsCopy = {
   emptyHint:
     "Цей комп’ютер не повідомив про сервіси. Перевірте його налаштування підключення й оновіть список.",
   unsupportedTitle: "Підключення недоступні на цьому комп’ютері",
-  unsupportedHint: "Оновіть Amble на цьому комп’ютері, щоб керувати підключеннями.",
+  unsupportedHint:
+    "Оновіть Amble на цьому комп’ютері, щоб керувати підключеннями.",
   errorTitle: "Не вдалося завантажити підключення",
   errorHint: "Підключіться до цього комп’ютера знову й повторіть спробу.",
   refresh: "Оновити",
@@ -1883,7 +1960,8 @@ const uk: ServiceConnectionsCopy = {
       description:
         "Читайте подробиці та коментарі до карток Trello за посиланнями, якими ви ділитеся.",
       tokenLabel: "Ключ API й токен",
-      tokenHint: "Введіть ключ API Trello, двокрапку й токен користувача (key:token).",
+      tokenHint:
+        "Введіть ключ API Trello, двокрапку й токен користувача (key:token).",
     },
     airtable: {
       description: "Читайте записи Airtable за посиланнями, якими ви ділитеся.",
@@ -1891,12 +1969,14 @@ const uk: ServiceConnectionsCopy = {
         "Створіть особистий токен доступу Airtable з data.records:read. Вставте його тут; доступ перевіряється під час читання посилання.",
     },
     sentry: {
-      description: "Читайте подробиці завдань і подій Sentry за посиланнями, якими ви ділитеся.",
+      description:
+        "Читайте подробиці завдань і подій Sentry за посиланнями, якими ви ділитеся.",
       tokenHint:
         "Створіть токен автентифікації Sentry з доступом на читання завдань. Вставте його тут.",
     },
     figma: {
-      description: "Читайте коментарі до файлів Figma за посиланнями, якими ви ділитеся.",
+      description:
+        "Читайте коментарі до файлів Figma за посиланнями, якими ви ділитеся.",
       tokenHint:
         "Створіть особистий токен доступу Figma з доступом на читання файлів. Вставте його тут.",
     },
@@ -1923,7 +2003,8 @@ const uk: ServiceConnectionsCopy = {
   },
   hints: {
     account: "Вхід виконано як {{account}}",
-    needsReauth: "Термін збереженого входу минув. Перепідключіться на цьому комп’ютері.",
+    needsReauth:
+      "Термін збереженого входу минув. Перепідключіться на цьому комп’ютері.",
   },
   remoteSignIn: {
     title: "Увійдіть на комп’ютері {{computer}}",
@@ -1965,7 +2046,8 @@ const zhCN: ServiceConnectionsCopy = {
   },
   title: "连接",
   description: "连接此计算机可用于电子邮件、日历、文件、消息和项目的服务。",
-  signInOnComputer: "登录在此计算机上运行，并通过本地回调返回。其他设备可以查看连接并断开连接。",
+  signInOnComputer:
+    "登录在此计算机上运行，并通过本地回调返回。其他设备可以查看连接并断开连接。",
   searchPlaceholder: "搜索连接",
   noSearchResults: "没有与搜索匹配的连接。",
   loading: "正在加载连接…",
@@ -2043,7 +2125,8 @@ const zhCN: ServiceConnectionsCopy = {
     refresh: "刷新",
   },
   sheet: {
-    authorizationOnly: "Amble 将此授权保存在这台电脑上。目前还无法读取此服务的内容。",
+    authorizationOnly:
+      "Amble 将此授权保存在这台电脑上。目前还无法读取此服务的内容。",
   },
   capabilities: {
     mail: "授予对邮件的只读访问权限。",
@@ -2143,7 +2226,10 @@ const zhCN: ServiceConnectionsCopy = {
   },
 };
 
-export const SERVICE_CONNECTIONS_COPY: Record<SupportedLocale, ServiceConnectionsCopy> = {
+export const SERVICE_CONNECTIONS_COPY: Record<
+  SupportedLocale,
+  ServiceConnectionsCopy
+> = {
   en,
   ar,
   es,
@@ -2154,6 +2240,1013 @@ export const SERVICE_CONNECTIONS_COPY: Record<SupportedLocale, ServiceConnection
   ru,
   uk,
   "zh-CN": zhCN,
+  de: {
+    title: "Verbindungen",
+    description:
+      "Connect-Dienste, die dieser Computer für E-Mail, Kalender, Dateien, Nachrichten und Projekte verwenden kann.",
+    signInOnComputer:
+      "Die Anmeldung wird auf diesem Computer ausgeführt und erfolgt über einen lokalen Rückruf. Andere Geräte können Verbindungen einsehen und trennen.",
+    searchPlaceholder: "Suchverbindungen",
+    noSearchResults: "Zu Ihrer Suche passen keine Verbindungen.",
+    loading: "Verbindungen werden geladen…",
+    emptyTitle: "Keine Verbindungen verfügbar",
+    emptyHint:
+      "Dieser Computer hat keine Dienste gemeldet. Überprüfen Sie die Verbindungseinstellungen und aktualisieren Sie sie anschließend.",
+    unsupportedTitle: "Auf diesem Computer sind keine Verbindungen verfügbar",
+    unsupportedHint:
+      "Aktualisieren Sie Amble auf diesem Computer, um Verbindungen zu verwalten.",
+    errorTitle: "Verbindungen konnten nicht geladen werden",
+    errorHint:
+      "Stellen Sie erneut eine Verbindung zu diesem Computer her und versuchen Sie es erneut.",
+    refresh: "Aktualisieren",
+    filters: {
+      connected: "Verbunden",
+      all: "Alle Verbindungen",
+    },
+    card: {
+      vendorBy: "von {{vendor}}",
+      connectTo: "Verbinden Sie {{service}}",
+    },
+    noInstalled: "Noch keine Verbindungen",
+    sections: {
+      chatApps: "Amble in Ihren Chat-Apps",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble speichert diese Autorisierung auf diesem Computer. Der Inhalt dieses Dienstes kann noch nicht gelesen werden.",
+    },
+    capabilities: {
+      mail: "Autorisieren Sie den schreibgeschützten Zugriff auf Ihre E-Mails.",
+      calendar:
+        "Autorisieren Sie den schreibgeschützten Zugriff auf Ihren Kalender.",
+      files:
+        "Autorisieren Sie den schreibgeschützten Zugriff auf Ihre Dateien.",
+      tasks: "Gewähren Sie den schreibgeschützten Zugriff auf Ihre Aufgaben.",
+      contacts:
+        "Autorisieren Sie den schreibgeschützten Zugriff auf Ihre Kontakte.",
+      notes:
+        "Autorisieren Sie den schreibgeschützten Zugriff auf Ihre Notizen.",
+      sites:
+        "Autorisieren Sie den schreibgeschützten Zugriff auf Ihre Websites.",
+    },
+    providers: {
+      gitlab: {
+        description:
+          "Lesen Sie GitLab Diskussionen zu Problemen und Zusammenführungsanfragen über die von Ihnen geteilten Links.",
+        tokenHint:
+          "Erstellen Sie ein persönliches Zugriffstoken für gitlab.com mit dem Gültigkeitsbereich read_api. Fügen Sie es hier ein. Beim Lesen eines Links wird der Zugriff überprüft.",
+      },
+      jira: {
+        description:
+          "Lesen Sie Jira Diskussionen und Kommentare zu den von Ihnen geteilten Links.",
+        tokenLabel: "E-Mail und API Token",
+        tokenHint:
+          "Geben Sie die E-Mail-Adresse Ihres Atlassian-Kontos, einen Doppelpunkt und dann ein API-Token ein oder fügen Sie ein bereichsbezogenes API-Token ein, das die Bearer-Authentifizierung verwendet.",
+      },
+      asana: {
+        description:
+          "Lesen Sie Asana-Aufgabendetails und Kommentare über die von Ihnen geteilten Links.",
+        tokenHint:
+          "Erstellen Sie ein persönliches Asana-Zugriffstoken mit Lesezugriff auf Aufgaben. Fügen Sie es hier ein. Beim Lesen eines Links wird der Zugriff überprüft.",
+      },
+      trello: {
+        description:
+          "Lesen Sie Details zur Trello-Karte und Kommentare zu den von Ihnen geteilten Links.",
+        tokenLabel: "API Schlüssel und Token",
+        tokenHint:
+          "Geben Sie den Trello-Schlüssel API, einen Doppelpunkt und dann das Benutzertoken (Schlüssel:Token) ein.",
+      },
+      airtable: {
+        description:
+          "Lesen Sie Airtable-Datensätze über die von Ihnen geteilten Links.",
+        tokenHint:
+          "Erstellen Sie mit data.records:read ein persönliches Airtable-Zugriffstoken. Fügen Sie es hier ein; Beim Lesen eines Links wird der Zugriff überprüft.",
+      },
+      sentry: {
+        description:
+          "Lesen Sie Details zu Sentry-Problemen und Ereignisse über die von Ihnen geteilten Links.",
+        tokenHint:
+          "Erstellen Sie ein Sentry-Authentifizierungstoken mit Problem-Lesezugriff. Fügen Sie es hier ein.",
+      },
+      figma: {
+        description:
+          "Lesen Sie Figma Dateikommentare von Links, die Sie teilen.",
+        tokenHint:
+          "Erstellen Sie ein Figma persönliches Zugriffstoken mit Dateilesezugriff. Fügen Sie es hier ein.",
+      },
+    },
+    categories: {
+      email: "E-Mail",
+      calendar: "Kalender",
+      files: "Dateien",
+      messaging: "Nachrichten",
+      projects: "Projekte",
+    },
+    status: {
+      connected: "Verbunden",
+      needsReauth: "Anmeldung nötig",
+      notConnected: "Nicht verbunden",
+      unavailable: "Nicht verfügbar",
+      waiting: "Warten auf die Anmeldung…",
+    },
+    actions: {
+      connect: "Verbinden",
+      reconnect: "Neu verbinden",
+      disconnect: "Trennen",
+      openSignIn: "Anmeldung öffnen",
+    },
+    hints: {
+      account: "Angemeldet als {{account}}",
+      needsReauth:
+        "Die gespeicherte Anmeldung ist abgelaufen. Stellen Sie die Verbindung auf diesem Computer wieder her.",
+    },
+    remoteSignIn: {
+      title: "Anmelden am {{computer}}",
+      relay:
+        "Diese App ist über Relay mit ihr verbunden, daher kann die Anmeldung hier nicht erfolgen. Öffnen Sie Amble auf diesem Computer und wählen Sie „Verbinden“.",
+      network:
+        "Diese App ist über das Netzwerk mit ihr verbunden, sodass die Anmeldung hier nicht möglich ist. Öffnen Sie Amble auf diesem Computer und wählen Sie „Verbinden“.",
+      onComputer:
+        "Diese App ist auf {{computer}}, verwendet jedoch nicht ihre lokale Verbindung.",
+    },
+    unavailableReasons: {
+      oauthNotConfigured:
+        "Auf diesem Computer fehlen OAuth-Anmeldeinformationen.",
+      hostUnsupported: "Dieser Computer unterstützt diesen Dienst nicht.",
+      notImplemented: "Dieser Dienst ist noch nicht verfügbar.",
+    },
+    clientSetup: {
+      hint: "Erstellen Sie in der Konsole des Anbieters einen Desktop-OAuth-Client und fügen Sie dann seine Client-ID ein. Amble speichert es nur auf diesem Computer.",
+      clientIdLabel: "Client-ID",
+      clientIdPlaceholder: "Fügen Sie die Client-ID ein",
+      clientSecretLabel: "Client-Geheimnis (optional)",
+      clientSecretHint:
+        "Lassen Sie dieses Feld für Desktop- und öffentliche Clients leer. Amble meldet sich bei PKCE an.",
+      save: "Sichern",
+      saving: "Sparen...",
+      invalid: "Geben Sie die Client-ID über die Anbieterkonsole ein.",
+      storageFailed:
+        "Der OAuth-Client konnte nicht auf diesem Computer gespeichert werden.",
+      failed: "Der OAuth-Client konnte nicht gespeichert werden.",
+    },
+    tokenSetup: {
+      advanced: "Erweitert: Verwenden Sie ein Zugriffstoken",
+      hint: "Ein eingefügtes Zugriffstoken läuft nach etwa einer Stunde ab. Wenn Lesevorgänge nicht mehr funktionieren, fügen Sie einen neuen hinzu. Verwenden Sie die Amble-Anmeldung für eine dauerhafte Verbindung.",
+      label: "Zugriffstoken",
+      placeholder: "Fügen Sie das Zugriffstoken ein",
+      save: "Token verwenden",
+      saving: "Sparen...",
+      invalid:
+        "Das ist kein Zugriffstoken. Eine Client-ID, Anwendungs-ID, ein Geheimnis oder ein Link funktionieren hier nicht.",
+      storageFailed:
+        "Das Token konnte nicht auf diesem Computer gespeichert werden.",
+      failed: "Das Token konnte nicht gespeichert werden.",
+    },
+    oauth: {
+      startFailed: "Die Anmeldung konnte nicht gestartet werden.",
+      openFailed: "Die Anmeldeseite konnte nicht geöffnet werden.",
+      alreadyPending:
+        "Eine Anmeldung wird bereits durchgeführt. Beenden Sie es auf diesem Computer.",
+      denied: "Die Anmeldung wurde abgebrochen.",
+      expired: "Zeitüberschreitung bei der Anmeldung. Versuchen Sie es erneut.",
+      failed: "Die Anmeldung ist fehlgeschlagen. Versuchen Sie es erneut.",
+    },
+    disconnect: {
+      title: "{{service}} trennen?",
+      message:
+        "Amble löscht seine gespeicherten Anmeldeinformationen für diesen Dienst. Sie können die Verbindung später wieder herstellen.",
+      confirm: "Trennen",
+      failed: "Dieser Dienst konnte nicht getrennt werden.",
+    },
+  },
+  id: {
+    title: "Koneksi",
+    description:
+      "Hubungkan layanan yang dapat digunakan komputer ini untuk email, kalender, file, perpesanan, dan proyek.",
+    signInOnComputer:
+      "Proses masuk berjalan di komputer ini dan kembali melalui panggilan balik lokal. Perangkat lain dapat melihat koneksi dan memutuskan sambungannya.",
+    searchPlaceholder: "Cari koneksi",
+    noSearchResults: "Tidak ada koneksi yang cocok dengan pencarian Anda.",
+    loading: "Memuat koneksi…",
+    emptyTitle: "Tidak ada koneksi yang tersedia",
+    emptyHint:
+      "Komputer ini tidak melaporkan layanan apa pun. Periksa pengaturan koneksinya, lalu segarkan.",
+    unsupportedTitle: "Koneksi tidak tersedia di komputer ini",
+    unsupportedHint: "Perbarui Amble di komputer ini untuk mengelola koneksi.",
+    errorTitle: "Tidak dapat memuat koneksi",
+    errorHint: "Sambungkan kembali ke komputer ini, lalu coba lagi.",
+    refresh: "Muat ulang",
+    filters: {
+      connected: "Terhubung",
+      all: "Semua koneksi",
+    },
+    card: {
+      vendorBy: "oleh {{vendor}}",
+      connectTo: "Hubungkan {{service}}",
+    },
+    noInstalled: "Belum ada koneksi",
+    sections: {
+      chatApps: "Amble di aplikasi obrolan Anda",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble menyimpan otorisasi ini di komputer ini. Membaca konten layanan ini belum tersedia.",
+    },
+    capabilities: {
+      mail: "Otorisasi akses hanya baca ke email Anda.",
+      calendar: "Otorisasi akses hanya baca ke kalender Anda.",
+      files: "Otorisasi akses hanya-baca ke file Anda.",
+      tasks: "Otorisasi akses hanya baca ke tugas Anda.",
+      contacts: "Otorisasi akses hanya baca ke kontak Anda.",
+      notes: "Otorisasi akses hanya baca ke catatan Anda.",
+      sites: "Otorisasi akses hanya baca ke situs Anda.",
+    },
+    providers: {
+      gitlab: {
+        description:
+          "Baca GitLab diskusi masalah dan permintaan penggabungan dari tautan yang Anda bagikan.",
+        tokenHint:
+          "Buat token akses pribadi gitlab.com dengan cakupan read_api. Tempel di sini; akses diperiksa saat membaca tautan.",
+      },
+      jira: {
+        description:
+          "Baca Jira diskusi masalah dan komentar dari tautan yang Anda bagikan.",
+        tokenLabel: "Email dan API token",
+        tokenHint:
+          "Masukkan email akun Atlassian Anda, titik dua, lalu token API, atau tempelkan token cakupan API yang menggunakan autentikasi Pembawa.",
+      },
+      asana: {
+        description:
+          "Baca detail tugas Asana dan komentar dari tautan yang Anda bagikan.",
+        tokenHint:
+          "Buat token akses pribadi Asana dengan akses baca tugas. Tempel di sini; akses diperiksa saat membaca tautan.",
+      },
+      trello: {
+        description:
+          "Baca detail kartu Trello dan komentar dari tautan yang Anda bagikan.",
+        tokenLabel: "API kunci dan token",
+        tokenHint:
+          "Masukkan kunci Trello API, titik dua, lalu token pengguna (kunci:token).",
+      },
+      airtable: {
+        description: "Baca catatan Airtable dari tautan yang Anda bagikan.",
+        tokenHint:
+          "Buat token akses pribadi Airtable dengan data.records:read. Tempel di sini; akses diperiksa saat membaca tautan.",
+      },
+      sentry: {
+        description:
+          "Baca detail dan peristiwa masalah Sentry dari tautan yang Anda bagikan.",
+        tokenHint:
+          "Buat token autentikasi Sentry dengan masalah akses baca. Tempel di sini.",
+      },
+      figma: {
+        description: "Baca Figma komentar file dari link yang Anda bagikan.",
+        tokenHint:
+          "Buat token akses pribadi Figma dengan akses baca file. Tempel di sini.",
+      },
+    },
+    categories: {
+      email: "Email",
+      calendar: "Kalender",
+      files: "File",
+      messaging: "Pesan",
+      projects: "Proyek",
+    },
+    status: {
+      connected: "Terhubung",
+      needsReauth: "Perlu masuk",
+      notConnected: "Tidak terhubung",
+      unavailable: "Tidak tersedia",
+      waiting: "Menunggu masuk…",
+    },
+    actions: {
+      connect: "Menghubungkan",
+      reconnect: "Hubungkan Ulang",
+      disconnect: "Memutuskan",
+      openSignIn: "Buka masuk",
+    },
+    hints: {
+      account: "Masuk sebagai {{account}}",
+      needsReauth:
+        "Masa masuk yang disimpan sudah habis masa berlakunya. Hubungkan kembali di komputer ini.",
+    },
+    remoteSignIn: {
+      title: "Masuk pada {{computer}}",
+      relay:
+        "Aplikasi ini terhubung melalui relai, jadi proses masuk tidak dapat kembali ke sini. Buka Amble di komputer itu dan pilih Hubungkan.",
+      network:
+        "Aplikasi ini terhubung melalui jaringan, jadi proses masuk tidak dapat kembali ke sini. Buka Amble di komputer itu dan pilih Hubungkan.",
+      onComputer:
+        "Aplikasi ini ada di {{computer}} tetapi tidak menggunakan koneksi lokalnya.",
+    },
+    unavailableReasons: {
+      oauthNotConfigured: "Kredensial OAuth tidak ada di komputer ini.",
+      hostUnsupported: "Komputer ini tidak mendukung layanan ini.",
+      notImplemented: "Layanan ini belum tersedia.",
+    },
+    clientSetup: {
+      hint: "Buat klien OAuth desktop di konsol penyedia, lalu tempelkan ID kliennya. Amble menyimpannya di komputer ini saja.",
+      clientIdLabel: "ID Klien",
+      clientIdPlaceholder: "Tempelkan ID klien",
+      clientSecretLabel: "Rahasia klien (opsional)",
+      clientSecretHint:
+        "Biarkan kosong untuk klien desktop dan publik. Amble masuk dengan PKCE.",
+      save: "Simpan",
+      saving: "Penghematan...",
+      invalid: "Masukkan ID klien dari konsol penyedia.",
+      storageFailed: "Tidak dapat menyimpan klien OAuth di komputer ini.",
+      failed: "Tidak dapat menyimpan klien OAuth.",
+    },
+    tokenSetup: {
+      advanced: "Lanjutan: gunakan token akses",
+      hint: "Token akses yang ditempel akan kedaluwarsa setelah sekitar satu jam. Saat pembacaan berhenti berfungsi, tambahkan yang baru. Gunakan proses masuk Amble untuk koneksi yang bertahan lama.",
+      label: "Token akses",
+      placeholder: "Tempelkan token akses",
+      save: "Gunakan token",
+      saving: "Penghematan...",
+      invalid:
+        "Itu bukan token akses. ID klien, ID aplikasi, rahasia, atau tautan tidak akan berfungsi di sini.",
+      storageFailed: "Tidak dapat menyimpan token di komputer ini.",
+      failed: "Tidak dapat menyimpan token.",
+    },
+    oauth: {
+      startFailed: "Tidak dapat memulai proses masuk.",
+      openFailed: "Tidak dapat membuka halaman masuk.",
+      alreadyPending:
+        "Proses masuk sedang berlangsung. Selesaikan di komputer ini.",
+      denied: "Proses masuk dibatalkan.",
+      expired: "Waktu masuk habis. Coba lagi.",
+      failed: "Gagal masuk. Coba lagi.",
+    },
+    disconnect: {
+      title: "Putuskan sambungan {{service}}?",
+      message:
+        "Amble akan menghapus kredensial yang disimpan untuk layanan ini. Anda dapat menyambung kembali nanti.",
+      confirm: "Memutuskan",
+      failed: "Tidak dapat memutuskan sambungan layanan ini.",
+    },
+  },
+  it: {
+    title: "Connessioni",
+    description:
+      "Connetti i servizi che questo computer può utilizzare per posta elettronica, calendario, file, messaggistica e progetti.",
+    signInOnComputer:
+      "L'accesso viene eseguito su questo computer e viene restituito tramite una richiamata locale. Altri dispositivi possono visualizzare le connessioni e disconnetterle.",
+    searchPlaceholder: "Cerca connessioni",
+    noSearchResults: "Nessuna connessione corrisponde alla tua ricerca.",
+    loading: "Caricamento connessioni…",
+    emptyTitle: "Nessuna connessione disponibile",
+    emptyHint:
+      "Questo computer non ha segnalato alcun servizio. Controlla le sue impostazioni di connessione, quindi aggiorna.",
+    unsupportedTitle: "Le connessioni non sono disponibili su questo computer",
+    unsupportedHint:
+      "Aggiorna Amble su questo computer per gestire le connessioni.",
+    errorTitle: "Impossibile caricare le connessioni",
+    errorHint: "Riconnettiti a questo computer e riprova.",
+    refresh: "Aggiorna",
+    filters: {
+      connected: "Connesso",
+      all: "Tutte le connessioni",
+    },
+    card: {
+      vendorBy: "di {{vendor}}",
+      connectTo: "Connetti {{service}}",
+    },
+    noInstalled: "Nessuna connessione ancora",
+    sections: {
+      chatApps: "Amble nelle tue app di chat",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble salva questa autorizzazione su questo computer. La lettura del contenuto di questo servizio non è ancora disponibile.",
+    },
+    capabilities: {
+      mail: "Autorizza l'accesso in sola lettura alla tua posta.",
+      calendar: "Autorizza l'accesso in sola lettura al tuo calendario.",
+      files: "Autorizza l'accesso in sola lettura ai tuoi file.",
+      tasks: "Autorizza l'accesso in sola lettura alle tue attività.",
+      contacts: "Autorizza l'accesso in sola lettura ai tuoi contatti.",
+      notes: "Autorizza l'accesso in sola lettura alle tue note.",
+      sites: "Autorizza l'accesso in sola lettura ai tuoi siti.",
+    },
+    providers: {
+      gitlab: {
+        description:
+          "Leggi le discussioni su GitLab problemi e richieste di fusione dai link che condividi.",
+        tokenHint:
+          "Crea un token di accesso personale gitlab.com con ambito read_api. Incollalo qui; l'accesso viene controllato durante la lettura di un collegamento.",
+      },
+      jira: {
+        description:
+          "Leggi Jira discussioni e commenti sui problemi dai link che condividi.",
+        tokenLabel: "E-mail e token API.",
+        tokenHint:
+          "Inserisci l'e-mail del tuo account Atlassian, due punti, quindi un token API oppure incolla un token API con ambito che utilizza l'autenticazione Bearer.",
+      },
+      asana: {
+        description:
+          "Leggi i dettagli e i commenti delle attività Asana dai link che condividi.",
+        tokenHint:
+          "Crea un token di accesso personale Asana con accesso in lettura all'attività. Incollalo qui; l'accesso viene controllato durante la lettura di un collegamento.",
+      },
+      trello: {
+        description:
+          "Leggi i dettagli della scheda Trello e i commenti dai link che condividi.",
+        tokenLabel: "API chiave e token",
+        tokenHint:
+          "Inserisci la chiave Trello API, i due punti, quindi il token dell'utente (chiave:token).",
+      },
+      airtable: {
+        description: "Leggi i record Airtable dai link che condividi.",
+        tokenHint:
+          "Crea un token di accesso personale Airtable con data.records:read. Incollalo qui; l'accesso viene controllato durante la lettura di un collegamento.",
+      },
+      sentry: {
+        description:
+          "Leggi i dettagli del problema e gli eventi di Sentry dai link che condividi.",
+        tokenHint:
+          "Crea un token di autenticazione Sentry con accesso in lettura problematico. Incollalo qui.",
+      },
+      figma: {
+        description: "Leggi Figma commenti sui file dai link che condividi.",
+        tokenHint:
+          "Crea un Figma token di accesso personale con accesso in lettura file. Incollalo qui.",
+      },
+    },
+    categories: {
+      email: "Email",
+      calendar: "Calendario",
+      files: "File",
+      messaging: "Messaggistica",
+      projects: "Progetti",
+    },
+    status: {
+      connected: "Connesso",
+      needsReauth: "Serve l'accesso",
+      notConnected: "Non connesso",
+      unavailable: "Non disponibile",
+      waiting: "In attesa dell'accesso...",
+    },
+    actions: {
+      connect: "Collegare",
+      reconnect: "Riconnetti",
+      disconnect: "Disconnetti",
+      openSignIn: "Apri l'accesso",
+    },
+    hints: {
+      account: "Accedi come {{account}}",
+      needsReauth:
+        "L'accesso salvato è scaduto. Riconnettiti su questo computer.",
+    },
+    remoteSignIn: {
+      title: "Accedi su {{computer}}",
+      relay:
+        "Questa app è connessa ad essa tramite inoltro, quindi l'accesso non può tornare qui. Apri Amble su quel computer e scegli Connetti.",
+      network:
+        "Questa app è connessa ad essa tramite la rete, quindi l'accesso non può tornare qui. Apri Amble su quel computer e scegli Connetti.",
+      onComputer:
+        "Questa app è su {{computer}} ma non utilizza la connessione locale.",
+    },
+    unavailableReasons: {
+      oauthNotConfigured: "Mancano le credenziali OAuth su questo computer.",
+      hostUnsupported: "Questo computer non supporta questo servizio.",
+      notImplemented: "Questo servizio non è ancora disponibile.",
+    },
+    clientSetup: {
+      hint: "Crea un client OAuth desktop nella console del provider, quindi incolla il relativo ID client. Amble lo memorizza solo su questo computer.",
+      clientIdLabel: "ID client",
+      clientIdPlaceholder: "Incolla l'ID cliente",
+      clientSecretLabel: "Segreto client (facoltativo)",
+      clientSecretHint:
+        "Lascialo vuoto per i client desktop e pubblici. Amble accede con PKCE.",
+      save: "Salva",
+      saving: "Risparmio...",
+      invalid: "Inserisci l'ID client dalla console del provider.",
+      storageFailed: "Impossibile salvare il client OAuth su questo computer.",
+      failed: "Impossibile salvare il client OAuth.",
+    },
+    tokenSetup: {
+      advanced: "Avanzato: utilizza un token di accesso",
+      hint: "Un token di accesso incollato scade dopo circa un'ora. Quando le letture smettono di funzionare, aggiungine una nuova. Utilizza l'accesso Amble per una connessione che duri.",
+      label: "Token di accesso",
+      placeholder: "Incolla il token di accesso",
+      save: "Usa gettone",
+      saving: "Risparmio...",
+      invalid:
+        "Questo non è un token di accesso. Un ID client, un ID applicazione, un segreto o un collegamento non funzioneranno qui.",
+      storageFailed: "Impossibile salvare il token su questo computer.",
+      failed: "Impossibile salvare il token.",
+    },
+    oauth: {
+      startFailed: "Impossibile avviare l'accesso.",
+      openFailed: "Impossibile aprire la pagina di accesso.",
+      alreadyPending:
+        "È già in corso un accesso. Finiscilo su questo computer.",
+      denied: "L'accesso è stato annullato.",
+      expired: "Accesso scaduto. Riprova.",
+      failed: "Accesso non riuscito. Riprova.",
+    },
+    disconnect: {
+      title: "Disconnetti {{service}}?",
+      message:
+        "Amble eliminerà le credenziali salvate per questo servizio. Puoi riconnetterti più tardi.",
+      confirm: "Disconnetti",
+      failed: "Impossibile disconnettere questo servizio.",
+    },
+  },
+  pl: {
+    title: "Znajomości",
+    description:
+      "Połącz usługi, z których ten komputer może korzystać do poczty e-mail, kalendarza, plików, wiadomości i projektów.",
+    signInOnComputer:
+      "Logowanie jest uruchamiane na tym komputerze i powraca poprzez lokalne wywołanie zwrotne. Inne urządzenia mogą przeglądać połączenia i je rozłączać.",
+    searchPlaceholder: "Wyszukaj połączenia",
+    noSearchResults: "Żadne połączenia nie pasują do Twojego wyszukiwania.",
+    loading: "Ładowanie połączeń…",
+    emptyTitle: "Brak dostępnych połączeń",
+    emptyHint:
+      "Ten komputer nie zgłosił żadnych usług. Sprawdź ustawienia połączenia, a następnie odśwież.",
+    unsupportedTitle: "Na tym komputerze połączenia nie są dostępne",
+    unsupportedHint:
+      "Zaktualizuj Amble na tym komputerze, aby zarządzać połączeniami.",
+    errorTitle: "Nie udało się wczytać połączeń",
+    errorHint: "Połącz się ponownie z tym komputerem i spróbuj ponownie.",
+    refresh: "Odśwież",
+    filters: {
+      connected: "Połączono",
+      all: "Wszystkie połączenia",
+    },
+    card: {
+      vendorBy: "przez {{vendor}}",
+      connectTo: "Połącz {{service}}",
+    },
+    noInstalled: "Nie ma jeszcze żadnych połączeń",
+    sections: {
+      chatApps: "Amble w aplikacjach do czatowania",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble zapisuje tę autoryzację na tym komputerze. Odczytywanie zawartości tego serwisu nie jest jeszcze możliwe.",
+    },
+    capabilities: {
+      mail: "Zezwól na dostęp tylko do odczytu do swojej poczty.",
+      calendar: "Zezwól na dostęp tylko do odczytu do swojego kalendarza.",
+      files: "Zezwól na dostęp tylko do odczytu do swoich plików.",
+      tasks: "Autoryzuj dostęp tylko do odczytu do swoich zadań.",
+      contacts: "Zezwól na dostęp tylko do odczytu do swoich kontaktów.",
+      notes: "Zezwól na dostęp tylko do odczytu do swoich notatek.",
+      sites: "Zezwól na dostęp tylko do odczytu do swoich witryn.",
+    },
+    providers: {
+      gitlab: {
+        description:
+          "Przeczytaj dyskusje na temat GitLab problemów i próśb o połączenie z linków, które udostępniasz.",
+        tokenHint:
+          "Utwórz osobisty token dostępu gitlab.com z zakresem read_api. Wklej go tutaj; dostęp jest sprawdzany podczas czytania linku.",
+      },
+      jira: {
+        description:
+          "Przeczytaj Jira dyskusje i komentarze dotyczące udostępnianych linków.",
+        tokenLabel: "E-mail i token API.",
+        tokenHint:
+          "Wprowadź adres e-mail swojego konta Atlassian, dwukropek, a następnie token API lub wklej token o określonym zakresie API, który korzysta z uwierzytelniania okaziciela.",
+      },
+      asana: {
+        description:
+          "Przeczytaj szczegóły zadania Asana i komentarze z udostępnianych linków.",
+        tokenHint:
+          "Utwórz osobisty token dostępu Asana z dostępem do odczytu zadań. Wklej go tutaj; dostęp jest sprawdzany podczas czytania linku.",
+      },
+      trello: {
+        description:
+          "Przeczytaj szczegóły karty Trello i komentarze z udostępnianych linków.",
+        tokenLabel: "API klucz i token",
+        tokenHint:
+          "Wprowadź klucz Trello API, dwukropek, a następnie token użytkownika (klucz:token).",
+      },
+      airtable: {
+        description: "Czytaj zapisy Airtable z udostępnianych linków.",
+        tokenHint:
+          "Utwórz osobisty token dostępu Airtable za pomocą data.records:read. Wklej go tutaj; dostęp jest sprawdzany podczas czytania linku.",
+      },
+      sentry: {
+        description:
+          "Przeczytaj szczegóły problemów Sentry i wydarzenia z linków, które udostępniasz.",
+        tokenHint:
+          "Utwórz token autoryzacji Sentry z dostępem do odczytu problemów. Wklej to tutaj.",
+      },
+      figma: {
+        description:
+          "Przeczytaj Figma komentarze do plików z linków, które udostępniasz.",
+        tokenHint:
+          "Utwórz Figma osobisty token dostępu z dostępem do odczytu plików. Wklej to tutaj.",
+      },
+    },
+    categories: {
+      email: "E-mail",
+      calendar: "Kalendarz",
+      files: "Pliki",
+      messaging: "Wiadomości",
+      projects: "Projekty",
+    },
+    status: {
+      connected: "Połączono",
+      needsReauth: "Wymaga zalogowania",
+      notConnected: "Nie połączono",
+      unavailable: "Niedostępne",
+      waiting: "Oczekiwanie na zalogowanie…",
+    },
+    actions: {
+      connect: "Łączyć",
+      reconnect: "Połącz ponownie",
+      disconnect: "Odłączyć",
+      openSignIn: "Otwórz logowanie",
+    },
+    hints: {
+      account: "Zalogowano jako {{account}}",
+      needsReauth:
+        "Zapisane logowanie wygasło. Połącz się ponownie na tym komputerze.",
+    },
+    remoteSignIn: {
+      title: "Zaloguj się na {{computer}}",
+      relay:
+        "Ta aplikacja jest z nią połączona przez przekaźnik, więc logowanie nie może tu wrócić. Otwórz Amble na tym komputerze i wybierz Połącz.",
+      network:
+        "Ta aplikacja jest z nią połączona przez sieć, więc logowanie nie może tu wrócić. Otwórz Amble na tym komputerze i wybierz Połącz.",
+      onComputer:
+        "Ta aplikacja jest dostępna na {{computer}}, ale nie korzysta z połączenia lokalnego.",
+    },
+    unavailableReasons: {
+      oauthNotConfigured: "Na tym komputerze brakuje poświadczeń OAuth.",
+      hostUnsupported: "Ten komputer nie obsługuje tej usługi.",
+      notImplemented: "Ta usługa nie jest jeszcze dostępna.",
+    },
+    clientSetup: {
+      hint: "Utwórz komputerowego klienta OAuth w konsoli dostawcy, a następnie wklej jego identyfikator klienta. Amble przechowuje go tylko na tym komputerze.",
+      clientIdLabel: "ID klienta",
+      clientIdPlaceholder: "Wklej identyfikator klienta",
+      clientSecretLabel: "Sekret klienta (opcjonalnie)",
+      clientSecretHint:
+        "Pozostaw to pole puste dla klientów stacjonarnych i publicznych. Amble rejestruje się w PKCE.",
+      save: "Zapisz",
+      saving: "Oszczędność...",
+      invalid: "Wprowadź identyfikator klienta z konsoli dostawcy.",
+      storageFailed: "Nie można zapisać klienta OAuth na tym komputerze.",
+      failed: "Nie udało się zapisać klienta OAuth.",
+    },
+    tokenSetup: {
+      advanced: "Zaawansowane: użyj tokena dostępu",
+      hint: "Wklejony token dostępu wygasa po około godzinie. Gdy odczyty przestaną działać, dodaj nowy. Użyj logowania Amble, aby uzyskać trwałe połączenie.",
+      label: "Token dostępu",
+      placeholder: "Wklej token dostępu",
+      save: "Użyj tokena",
+      saving: "Oszczędność...",
+      invalid:
+        "To nie jest token dostępu. Identyfikator klienta, identyfikator aplikacji, sekret lub łącze nie będą tutaj działać.",
+      storageFailed: "Nie można zapisać tokena na tym komputerze.",
+      failed: "Nie udało się zapisać tokena.",
+    },
+    oauth: {
+      startFailed: "Nie udało się rozpocząć logowania.",
+      openFailed: "Nie można otworzyć strony logowania.",
+      alreadyPending: "Logowanie już trwa. Dokończ to na tym komputerze.",
+      denied: "Logowanie zostało anulowane.",
+      expired: "Upłynął limit czasu logowania. Spróbuj ponownie.",
+      failed: "Logowanie nie powiodło się. Spróbuj ponownie.",
+    },
+    disconnect: {
+      title: "Odłączyć {{service}}?",
+      message:
+        "Amble usunie zapisane dane uwierzytelniające dla tej usługi. Możesz połączyć się ponownie później.",
+      confirm: "Odłączyć",
+      failed: "Nie udało się odłączyć tej usługi.",
+    },
+  },
+  tr: {
+    title: "Bağlantılar",
+    description:
+      "Bu bilgisayarın e-posta, takvim, dosyalar, mesajlaşma ve projeler için kullanabileceği bağlantı hizmetleri.",
+    signInOnComputer:
+      "Oturum açma bu bilgisayarda çalışır ve yerel bir geri arama yoluyla geri döner. Diğer cihazlar bağlantıları görüntüleyebilir ve bağlantılarını kesebilir.",
+    searchPlaceholder: "Bağlantıları arayın",
+    noSearchResults: "Aramanızla eşleşen bağlantı yok.",
+    loading: "Bağlantılar yükleniyor…",
+    emptyTitle: "Bağlantı yok",
+    emptyHint:
+      "Bu bilgisayar herhangi bir hizmet bildirmedi. Bağlantı ayarlarını kontrol edin ve ardından yenileyin.",
+    unsupportedTitle: "Bu bilgisayarda bağlantı kullanılamıyor",
+    unsupportedHint:
+      "Bağlantıları yönetmek için bu bilgisayardaki Amble dosyasını güncelleyin.",
+    errorTitle: "Bağlantılar yüklenemedi",
+    errorHint: "Bu bilgisayara yeniden bağlanın ve tekrar deneyin.",
+    refresh: "Yenile",
+    filters: {
+      connected: "Bağlandı",
+      all: "Tüm bağlantılar",
+    },
+    card: {
+      vendorBy: "tarafından {{vendor}}",
+      connectTo: "{{service}}'a bağlan",
+    },
+    noInstalled: "Henüz bağlantı yok",
+    sections: {
+      chatApps: "Amble sohbet uygulamalarınızda",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble bu yetkilendirmeyi bu bilgisayara kaydeder. Bu hizmetin içeriğinin okunması henüz kullanılamıyor.",
+    },
+    capabilities: {
+      mail: "Postanıza salt okunur erişim izni verin.",
+      calendar: "Takviminize salt okunur erişime izin verin.",
+      files: "Dosyalarınıza salt okunur erişime izin verin.",
+      tasks: "Görevlerinize salt okunur erişim izni verin.",
+      contacts: "Kişilerinize salt okunur erişim izni verin.",
+      notes: "Notlarınıza salt okunur erişim izni verin.",
+      sites: "Sitelerinize salt okunur erişime izin verin.",
+    },
+    providers: {
+      gitlab: {
+        description:
+          "Paylaştığınız bağlantılardan GitLab sayısını ve birleştirme isteği tartışmalarını okuyun.",
+        tokenHint:
+          "Read_api kapsamına sahip bir gitlab.com kişisel erişim belirteci oluşturun. Buraya yapıştırın; Bir bağlantı okunurken erişim kontrol edilir.",
+      },
+      jira: {
+        description:
+          "Paylaştığınız bağlantılardaki Jira sayıdaki tartışmaları ve yorumları okuyun.",
+        tokenLabel: "E-posta ve API belirteci",
+        tokenHint:
+          "Atlassian hesabınızın e-postasını, iki nokta üst üste işaretini ve ardından API belirtecini girin veya Taşıyıcı kimlik doğrulamasını kullanan kapsamlı bir API belirtecini yapıştırın.",
+      },
+      asana: {
+        description:
+          "Paylaştığınız bağlantılardan Asana görev ayrıntılarını ve yorumlarını okuyun.",
+        tokenHint:
+          "Görev okuma erişimine sahip bir Asana kişisel erişim belirteci oluşturun. Buraya yapıştırın; Bir bağlantı okunurken erişim kontrol edilir.",
+      },
+      trello: {
+        description:
+          "Paylaştığınız bağlantılardaki Trello kartı ayrıntılarını ve yorumlarını okuyun.",
+        tokenLabel: "API anahtarı ve jetonu",
+        tokenHint:
+          "Trello API anahtarını, iki nokta üst üste işaretini ve ardından kullanıcı belirtecini (anahtar:belirteç) girin.",
+      },
+      airtable: {
+        description:
+          "Paylaştığınız bağlantılardan Airtable kayıtlarını okuyun.",
+        tokenHint:
+          "data.records:read ile bir Airtable kişisel erişim belirteci oluşturun. Buraya yapıştırın; Bir bağlantı okunurken erişim kontrol edilir.",
+      },
+      sentry: {
+        description:
+          "Paylaştığınız bağlantılardan Sentry sorununun ayrıntılarını ve etkinliklerini okuyun.",
+        tokenHint:
+          "Okuma erişimi sorunu olan bir Sentry kimlik doğrulama belirteci oluşturun. Buraya yapıştırın.",
+      },
+      figma: {
+        description:
+          "Paylaştığınız bağlantılardan Figma dosya yorumlarını okuyun.",
+        tokenHint:
+          "Dosya okuma erişimine sahip bir Figma kişisel erişim belirteci oluşturun. Buraya yapıştırın.",
+      },
+    },
+    categories: {
+      email: "E-posta",
+      calendar: "Takvim",
+      files: "Dosyalar",
+      messaging: "Mesajlaşma",
+      projects: "Projeler",
+    },
+    status: {
+      connected: "Bağlandı",
+      needsReauth: "Oturum açma gerekli",
+      notConnected: "Bağlı değil",
+      unavailable: "Kullanılamıyor",
+      waiting: "Oturum açma bekleniyor…",
+    },
+    actions: {
+      connect: "Bağlamak",
+      reconnect: "Yeniden Bağlan",
+      disconnect: "Bağlantıyı kes",
+      openSignIn: "Oturum açmayı aç",
+    },
+    hints: {
+      account: "{{account}} olarak oturum açıldı",
+      needsReauth:
+        "Kaydedilen oturum açma işleminin süresi doldu. Bu bilgisayara yeniden bağlanın.",
+    },
+    remoteSignIn: {
+      title: "{{computer}}'da oturum açın",
+      relay:
+        "Bu uygulama aktarma yoluyla ona bağlı olduğundan oturum açma işlemi buraya geri getirilemez. Bu bilgisayarda Amble'yi açın ve Bağlan'ı seçin.",
+      network:
+        "Bu uygulama ağ üzerinden ona bağlı olduğundan oturum açma işlemi buraya geri getirilemez. Bu bilgisayarda Amble'yi açın ve Bağlan'ı seçin.",
+      onComputer:
+        "Bu uygulama {{computer}} üzerinde ancak yerel bağlantısını kullanmıyor.",
+    },
+    unavailableReasons: {
+      oauthNotConfigured: "Bu bilgisayarda OAuth kimlik bilgileri eksik.",
+      hostUnsupported: "Bu bilgisayar bu hizmeti desteklemiyor.",
+      notImplemented: "Bu hizmet henüz mevcut değil.",
+    },
+    clientSetup: {
+      hint: "Sağlayıcının konsolunda bir masaüstü OAuth istemcisi oluşturun ve ardından istemci kimliğini yapıştırın. Amble bunu yalnızca bu bilgisayarda saklıyor.",
+      clientIdLabel: "İstemci Kimliği",
+      clientIdPlaceholder: "İstemci kimliğini yapıştırın",
+      clientSecretLabel: "İstemci sırrı (isteğe bağlı)",
+      clientSecretHint:
+        "Masaüstü ve genel istemciler için bunu boş bırakın. Amble PKCE ile oturum açıyor.",
+      save: "Kaydet",
+      saving: "Kaydediliyor...",
+      invalid: "Sağlayıcı konsolundan istemci kimliğini girin.",
+      storageFailed: "OAuth istemcisi bu bilgisayara kaydedilemedi.",
+      failed: "OAuth istemcisi kaydedilemedi.",
+    },
+    tokenSetup: {
+      advanced: "Gelişmiş: erişim belirteci kullanın",
+      hint: "Yapıştırılan erişim belirtecinin süresi yaklaşık bir saat sonra dolar. Okumalar çalışmayı bıraktığında yeni bir tane ekleyin. Uzun süreli bir bağlantı için Amble oturum açmayı kullanın.",
+      label: "Erişim jetonu",
+      placeholder: "Erişim belirtecini yapıştırın",
+      save: "Jeton kullan",
+      saving: "Kaydediliyor...",
+      invalid:
+        "Bu bir erişim belirteci değil. İstemci kimliği, uygulama kimliği, sır veya bağlantı burada çalışmaz.",
+      storageFailed: "Belirteç bu bilgisayara kaydedilemedi.",
+      failed: "Jeton kaydedilemedi.",
+    },
+    oauth: {
+      startFailed: "Oturum açma işlemi başlatılamadı.",
+      openFailed: "Oturum açma sayfası açılamadı.",
+      alreadyPending:
+        "Oturum açma işlemi zaten devam ediyor. Bu bilgisayarda bitirin.",
+      denied: "Oturum açma işlemi iptal edildi.",
+      expired: "Oturum açma zaman aşımına uğradı. Tekrar deneyin.",
+      failed: "Oturum açma başarısız oldu. Tekrar deneyin.",
+    },
+    disconnect: {
+      title: "{{service}} bağlantısı kesilsin mi?",
+      message:
+        "Amble bu hizmet için kayıtlı kimlik bilgilerini silecek. Daha sonra yeniden bağlanabilirsiniz.",
+      confirm: "Bağlantıyı kes",
+      failed: "Bu hizmetin bağlantısı kesilemedi.",
+    },
+  },
+  "zh-TW": {
+    title: "連接",
+    description:
+      "此計算機可用於電子郵件、日曆、文件、訊息傳遞和項目的連接服務。",
+    signInOnComputer:
+      "登入在此電腦上運行並透過本機回調返回。其他裝置可以查看連接並斷開連接。",
+    searchPlaceholder: "搜尋聯絡人",
+    noSearchResults: "沒有與您的搜尋相符的連線。",
+    loading: "正在加載連接...",
+    emptyTitle: "沒有可用的連接",
+    emptyHint: "這台計算機沒有報告任何服務。檢查其連接設置，然後刷新。",
+    unsupportedTitle: "此電腦上的連線不可用",
+    unsupportedHint: "更新此電腦上的 Amble 以管理連線。",
+    errorTitle: "無法載入連接",
+    errorHint: "重新連接到此計算機，然後重試。",
+    refresh: "重新整理",
+    filters: {
+      connected: "已連線",
+      all: "所有連接",
+    },
+    card: {
+      vendorBy: "透過 {{vendor}}",
+      connectTo: "連接 {{service}}",
+    },
+    noInstalled: "還沒有連接",
+    sections: {
+      chatApps: "Amble 在您的聊天應用程式中",
+    },
+    sheet: {
+      authorizationOnly:
+        "Amble 將此授權保存在此電腦上。尚無法讀取該服務的內容。",
+    },
+    capabilities: {
+      mail: "授權對您的郵件進行唯讀存取。",
+      calendar: "授權對您的日曆的唯讀存取。",
+      files: "授權對您的文件進行唯讀存取。",
+      tasks: "授予對您的任務的唯讀存取權限。",
+      contacts: "授權對您的聯絡人進行唯讀存取。",
+      notes: "授權對您的筆記進行唯讀存取。",
+      sites: "授權對您網站的唯讀存取。",
+    },
+    providers: {
+      gitlab: {
+        description: "從您共享的連結中閱讀 GitLab 問題和合併請求討論。",
+        tokenHint:
+          "建立具有 read_api 範圍的 gitlab.com 個人存取權令牌。貼到這裡；讀取連結時會檢查存取權限。",
+      },
+      jira: {
+        description: "透過您分享的連結閱讀 Jira 問題討論和評論。",
+        tokenLabel: "電子郵件和 API 令牌",
+        tokenHint:
+          "輸入您的 Atlassian 帳戶電子郵件、冒號，然後輸入 API 令牌，或貼上使用不記名身份驗證的範圍 API 令牌。",
+      },
+      asana: {
+        description: "從您分享的連結中閱讀 Asana 任務詳細資訊和評論。",
+        tokenHint:
+          "建立具有任務讀取存取權限的 Asana 個人存取權令牌。貼到這裡；讀取連結時會檢查存取權限。",
+      },
+      trello: {
+        description: "閱讀 Trello 卡片詳細資訊以及您分享的連結中的評論。",
+        tokenLabel: "API 密鑰與令牌",
+        tokenHint: "輸入 Trello API 鍵、冒號，然後輸入使用者令牌 (key:token)。",
+      },
+      airtable: {
+        description: "從您分享的連結中讀取 Airtable 記錄。",
+        tokenHint:
+          "使用 data.records:read 建立 Airtable 個人存取權令牌。貼到這裡；讀取連結時會檢查存取權限。",
+      },
+      sentry: {
+        description: "從您共享的連結中閱讀 Sentry 問題詳細資訊和事件。",
+        tokenHint: "建立具有讀取存取權限的 Sentry 驗證令牌。將其貼到此處。",
+      },
+      figma: {
+        description: "閱讀您分享的連結中的 Figma 文件評論。",
+        tokenHint:
+          "建立具有檔案讀取存取權限的 Figma 個人存取權杖。將其貼到此處。",
+      },
+    },
+    categories: {
+      email: "郵件",
+      calendar: "行事曆",
+      files: "檔案",
+      messaging: "訊息傳遞",
+      projects: "專案",
+    },
+    status: {
+      connected: "已連線",
+      needsReauth: "需要登入",
+      notConnected: "未連線",
+      unavailable: "無法使用",
+      waiting: "等待登入...",
+    },
+    actions: {
+      connect: "連接",
+      reconnect: "重新連線",
+      disconnect: "斷開",
+      openSignIn: "開啟登入",
+    },
+    hints: {
+      account: "登入身分為 {{account}}",
+      needsReauth: "儲存的登入資訊已過期。在此電腦上重新連線。",
+    },
+    remoteSignIn: {
+      title: "登入 {{computer}}",
+      relay:
+        "此應用程式透過中繼連接到它，因此登入無法返回此處。在該電腦上開啟 Amble 並選擇「連線」。",
+      network:
+        "此應用程式透過網路連接到它，因此登入無法返回此處。在該電腦上開啟 Amble 並選擇「連線」。",
+      onComputer: "此應用程式位於 {{computer}}，但未使用其本地連線。",
+    },
+    unavailableReasons: {
+      oauthNotConfigured: "此計算機上缺少 OAuth 憑證。",
+      hostUnsupported: "此計算機不支援此服務。",
+      notImplemented: "該服務尚不可用。",
+    },
+    clientSetup: {
+      hint: "在提供者的控制台中建立桌面 OAuth 用戶端，然後貼上其客戶端 ID。 Amble 僅將其儲存在此電腦上。",
+      clientIdLabel: "用戶端 ID",
+      clientIdPlaceholder: "貼上客戶端 ID",
+      clientSecretLabel: "客戶端密碼（可選）",
+      clientSecretHint:
+        "對於桌面和公共用戶端，請將此項目留空。 Amble 使用 PKCE 登入。",
+      save: "儲存",
+      saving: "儲存...",
+      invalid: "從提供者控制台輸入客戶端 ID。",
+      storageFailed: "無法在此電腦上儲存 OAuth 用戶端。",
+      failed: "無法儲存 OAuth 客戶端。",
+    },
+    tokenSetup: {
+      advanced: "進階：使用存取令牌",
+      hint: "貼上的訪問令牌將在大約一小時後過期。當讀取停止工作時，添加新的。使用 Amble 登入以獲得持久的連線。",
+      label: "訪問令牌",
+      placeholder: "貼上訪問令牌",
+      save: "使用代幣",
+      saving: "儲存...",
+      invalid:
+        "那不是訪問令牌。客戶端 ID、應用程式 ID、機密或連結在此處不起作用。",
+      storageFailed: "無法在此計算機上保存令牌。",
+      failed: "無法保存令牌。",
+    },
+    oauth: {
+      startFailed: "無法開始登入。",
+      openFailed: "無法開啟登入頁面。",
+      alreadyPending: "登入已在進行中。在這台電腦上完成。",
+      denied: "登入已取消。",
+      expired: "登入超時。再試一次。",
+      failed: "登入失敗。再試一次。",
+    },
+    disconnect: {
+      title: "斷開 {{service}} 連線？",
+      message: "Amble 將刪除其為此服務所儲存的憑證。您可以稍後重新連線。",
+      confirm: "斷開",
+      failed: "無法斷開此服務。",
+    },
+  },
 };
 
 export function withServiceConnections<Resource extends object>(

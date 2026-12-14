@@ -10,16 +10,29 @@ describe("web bundled overlay locale", () => {
     expect(english).not.toBeInstanceOf(Promise);
   });
 
-  it.each(["ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "zh-CN", "uk"])(
-    "loads %s through an asynchronous catalog",
-    async (locale) => {
-      const pending = readBundledOverlayLocale(locale);
-      expect(pending).toBeInstanceOf(Promise);
-      expect(await pending).toBeTruthy();
-    },
-  );
+  it.each([
+    "ar",
+    "de",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-BR",
+    "ru",
+    "tr",
+    "zh-CN",
+    "zh-TW",
+    "uk",
+  ])("loads %s through an asynchronous catalog", async (locale) => {
+    const pending = readBundledOverlayLocale(locale);
+    expect(pending).toBeInstanceOf(Promise);
+    expect(await pending).toBeTruthy();
+  });
 
   it("returns undefined for an unknown language", () => {
-    expect(readBundledOverlayLocale("de")).toBeUndefined();
+    expect(readBundledOverlayLocale("nl")).toBeUndefined();
   });
 });

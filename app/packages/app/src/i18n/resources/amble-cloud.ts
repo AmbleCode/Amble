@@ -404,4 +404,355 @@ export const ambleCloudResources = {
     botsHint:
       "从这台电脑的聊天中启动的机器人会在其运行期间在此运行。已停止的电脑不会执行计划任务。",
   },
+  de: {
+    executionLocation: "Amble Cloud: {{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "Upgrade zur Nutzung von Amble Cloud",
+    upgradeRequiredHint:
+      "Gehostete Amble Cloud-Computer sind in Amble Pro und höher enthalten. Sie können unten weiterhin Ihre eigene Cloud einrichten.",
+    webAccessRequired: "Webzugriff ist erforderlich für Amble Cloud",
+    webAccessHint:
+      "Öffnen Sie auf diesem Computer „Einstellungen“ > „Computer“ > „Berechtigungen“, aktivieren Sie den Webzugriff und prüfen Sie die Einstellungen erneut.",
+    checkWebAccess: "Überprüfen Sie den Webzugriff",
+    byoc: {
+      title: "Bringen Sie Ihre eigene Cloud mit",
+      notRequired: "Amble Cloud ist nicht erforderlich",
+      intro:
+        "Führen Sie Amble auf einem von Ihnen kontrollierten Linux-Server aus. Ihre Repositorys und Agentenanmeldungen bleiben auf diesem Server und Sie erreichen ihn von Ihren anderen Geräten über das Relay.",
+      stepInstall: "1. Installieren Sie Amble auf dem Server",
+      stepInstallHint: "Benötigt Node.js 20 oder neuer.",
+      stepStart: "2. Starten Sie den Host",
+      stepStartHint:
+        "Startet den Host und verbindet ihn mit dem Relay. Es ist kein Eingangsport geöffnet.",
+      stepApprove: "3. Genehmigen Sie diesen Computer",
+      stepApproveHint:
+        "Auf dem Server ausführen. Überprüfen Sie den angeforderten vollständigen Host-Zugriff, bevor Sie ihn genehmigen.",
+      stepConnect: "4. Schließen Sie es hier an",
+      stepConnectHint: "Fügen Sie den vom Server gedruckten Kopplungslink ein.",
+      connect: "Verbinden Sie einen Server",
+      copy: "Kopieren",
+    },
+    instances: "Cloud-Instanzen",
+    subscription: "Cloud-Abonnement",
+    allowance:
+      "100 Betriebsstunden und 10 GiB Speicher pro bezahlter Laufzeit, wobei ausgehende Daten fair gemessen werden (Zuschuss wird bei der Messung des Versands bekannt gegeben).",
+    includedInPro: "Im Lieferumfang von Amble Pro und höher enthalten.",
+    planName: "Amble Cloud",
+    upgradeToPro: "Upgrade auf Amble Pro",
+    opening: "Öffnung…",
+    manage: "Abonnement verwalten",
+    subscriptionLoading: "Überprüfen von Amble Cloud…",
+    signInRequired:
+      "Melden Sie sich bei Ihrem Amble-Konto an, um gehostetes Amble Cloud zu verwenden. Es gehört zum Konto, nicht zu diesem Computer.",
+    purchaseUnavailable: "Amble Cloud kann derzeit nicht hinzugefügt werden",
+    purchaseUnavailableHint:
+      "Die Abrechnung konnte nicht erreicht werden. Es wurde nichts berechnet. Versuchen Sie es später noch einmal.",
+    awaitingPayment:
+      "Schließen Sie die Zahlung im Kassenfenster ab. Amble Cloud wird hier aktiviert, sobald die Zahlung bestätigt wurde.",
+    includedLabel: "In Amble Pro enthalten",
+    includedHint: "Ihr Plan beinhaltet Amble Cloud, es gibt also nichts zu kaufen.",
+    includedOverlap:
+      "Ihr separates Cloud-Add-on wird nicht mehr erneuert und bleibt bis zum {{date}} aktiv.",
+    activeLabel: "Amble Cloud ist aktiv",
+    activeHint:
+      "Erneuert {{date}}. Cloud-Rechner und deren Daten bleiben bei einer Kündigung erhalten.",
+    activeHintNoDate: "Cloud-Rechner und deren Daten bleiben bei einer Kündigung erhalten.",
+    endingLabel: "Amble Cloud endet {{date}}",
+    endingHint:
+      "Bis dahin behalten Sie den Zugriff. Danach bleiben Ihre Cloud-Computer und Daten erhalten, das Erstellen oder Starten eines solchen ist jedoch erforderlich Amble Cloud.",
+    botsLabel: "Bots in der Cloud",
+    botsHint:
+      "Bots wurde von einem Chat auf diesem Computer gestartet und läuft hier, während er läuft. Ein angehaltener Computer führt keine geplante Arbeit aus.",
+  },
+  id: {
+    executionLocation: "Amble Cloud: {{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "Tingkatkan untuk menggunakan Amble Cloud",
+    upgradeRequiredHint:
+      "Komputer Amble Cloud yang dihosting disertakan dengan Amble Pro dan yang lebih baru. Anda masih dapat mengatur cloud Anda sendiri di bawah.",
+    webAccessRequired: "Akses Web diperlukan untuk Amble Cloud",
+    webAccessHint:
+      "Di komputer ini, buka Pengaturan > Komputer > Izin dan nyalakan Akses Web, lalu periksa lagi.",
+    checkWebAccess: "Periksa Akses Web",
+    byoc: {
+      title: "Bawalah cloud Anda sendiri",
+      notRequired: "Amble Cloud tidak diperlukan",
+      intro:
+        "Jalankan Amble pada server Linux yang Anda kendalikan. Repositori dan proses masuk agen Anda tetap berada di server tersebut, dan Anda menjangkaunya dari perangkat Anda yang lain melalui relai.",
+      stepInstall: "1. Instal Amble di server",
+      stepInstallHint: "Membutuhkan Node.js 20 atau lebih baru.",
+      stepStart: "2. Mulai hostnya",
+      stepStartHint:
+        "Memulai host dan menghubungkannya ke relai. Tidak ada port masuk yang dibuka.",
+      stepApprove: "3. Setujui komputer ini",
+      stepApproveHint:
+        "Jalankan di server. Tinjau akses host penuh yang diminta sebelum Anda menyetujuinya.",
+      stepConnect: "4. Hubungkan di sini",
+      stepConnectHint: "Tempel tautan pemasangan yang dicetak server.",
+      connect: "Hubungkan server",
+      copy: "Salin",
+    },
+    instances: "Contoh awan",
+    subscription: "Berlangganan awan",
+    allowance:
+      "100 jam berjalan dan penyimpanan 10 GiB per jangka waktu berbayar, dengan data keluar diukur secara wajar (penyisihan diumumkan saat pengukuran dikirimkan).",
+    includedInPro: "Disertakan dengan Amble Pro dan yang lebih baru.",
+    planName: "Amble Cloud",
+    upgradeToPro: "Tingkatkan ke Amble Pro",
+    opening: "Pembukaan…",
+    manage: "Kelola langganan",
+    subscriptionLoading: "Memeriksa Amble Cloud…",
+    signInRequired:
+      "Masuk ke akun Amble Anda untuk menggunakan Amble Cloud yang dihosting. Itu milik akun, bukan komputer ini.",
+    purchaseUnavailable: "Amble Cloud tidak dapat ditambahkan saat ini",
+    purchaseUnavailableHint:
+      "Penagihan tidak dapat dihubungi. Tidak ada yang dikenakan biaya. Coba lagi nanti.",
+    awaitingPayment:
+      "Selesaikan pembayaran di jendela checkout. Amble Cloud menyala di sini setelah pembayaran dikonfirmasi.",
+    includedLabel: "Termasuk dalam Amble Pro",
+    includedHint: "Paket Anda mencakup Amble Cloud, jadi tidak ada yang perlu dibeli.",
+    includedOverlap:
+      "Add-on Cloud terpisah Anda berhenti diperbarui dan tetap aktif hingga {{date}}.",
+    activeLabel: "Amble Cloud aktif",
+    activeHint: "Memperbarui {{date}}. Komputer cloud dan datanya disimpan jika Anda membatalkan.",
+    activeHintNoDate: "Komputer cloud dan datanya disimpan jika Anda membatalkan.",
+    endingLabel: "Amble Cloud berakhir {{date}}",
+    endingHint:
+      "Anda tetap memiliki akses sampai saat itu. Setelah itu komputer dan data cloud Anda disimpan, tetapi membuat atau memulainya memerlukan Amble Cloud.",
+    botsLabel: "Bots di Awan",
+    botsHint:
+      "Bots dimulai dari obrolan di komputer ini yang dijalankan di sini saat sedang berjalan. Komputer yang berhenti tidak menjalankan pekerjaan terjadwal.",
+  },
+  it: {
+    executionLocation: "Amble Cloud: {{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "Aggiorna per utilizzare Amble Cloud",
+    upgradeRequiredHint:
+      "I computer ospitati Amble Cloud sono inclusi con Amble Pro e versioni successive. Puoi comunque configurare il tuo cloud qui sotto.",
+    webAccessRequired: "È richiesto l'accesso Web per Amble Cloud",
+    webAccessHint:
+      "Su questo computer, apri Impostazioni > Computer > Autorizzazioni e attiva Accesso Web, quindi controlla di nuovo.",
+    checkWebAccess: "Controlla l'accesso al Web",
+    byoc: {
+      title: "Porta la tua nuvola",
+      notRequired: "Amble Cloud non è obbligatorio",
+      intro:
+        "Esegui Amble su un server Linux che controlli. I tuoi repository e gli accessi agli agenti rimangono su quel server e puoi raggiungerlo dagli altri dispositivi tramite il relè.",
+      stepInstall: "1. Installare Amble sul server",
+      stepInstallHint: "Richiede Node.js 20 o versione successiva.",
+      stepStart: "2. Avviare l'host",
+      stepStartHint: "Avvia l'host e lo collega al relè. Nessuna porta in entrata è aperta.",
+      stepApprove: "3. Approva questo computer",
+      stepApproveHint:
+        "Esegui sul server. Controlla l'accesso completo dell'host richiesto prima di approvare.",
+      stepConnect: "4. Collegalo qui",
+      stepConnectHint: "Incolla il collegamento di accoppiamento stampato dal server.",
+      connect: "Connetti un server",
+      copy: "Copia",
+    },
+    instances: "Istanze cloud",
+    subscription: "Abbonamento al cloud",
+    allowance:
+      "100 ore di funzionamento e 10 GiB di spazio di archiviazione per periodo pagato, con dati in uscita misurati in modo equo (indennità annunciata durante la misurazione delle navi).",
+    includedInPro: "Incluso con Amble Pro e versioni successive.",
+    planName: "Amble Cloud",
+    upgradeToPro: "Passa a Amble Pro",
+    opening: "Apertura…",
+    manage: "Gestisci l'abbonamento",
+    subscriptionLoading: "Controllo Amble Cloud...",
+    signInRequired:
+      "Accedi al tuo account Amble per utilizzare l'hosting Amble Cloud. Appartiene all'account, non a questo computer.",
+    purchaseUnavailable: "Amble Cloud non può essere aggiunto in questo momento",
+    purchaseUnavailableHint:
+      "Impossibile raggiungere la fatturazione. Non è stato addebitato nulla. Riprova più tardi.",
+    awaitingPayment:
+      "Completa il pagamento nella finestra di pagamento. Amble Cloud si attiva qui una volta confermato il pagamento.",
+    includedLabel: "Incluso in Amble Pro",
+    includedHint: "Il tuo piano include Amble Cloud, quindi non c'è nulla da acquistare.",
+    includedOverlap:
+      "Il tuo componente aggiuntivo Cloud separato interrompe il rinnovo e rimane attivo fino al {{date}}.",
+    activeLabel: "Amble Cloud è attivo",
+    activeHint:
+      "Rinnova {{date}}. I computer cloud e i relativi dati vengono conservati in caso di annullamento.",
+    activeHintNoDate:
+      "I computer cloud e i relativi dati vengono conservati in caso di annullamento.",
+    endingLabel: "Amble Cloud termina {{date}}",
+    endingHint:
+      "Mantieni l'accesso fino ad allora. Successivamente i tuoi computer e dati cloud vengono conservati, ma è necessario crearne o avviarne uno Amble Cloud.",
+    botsLabel: "Bots su Cloud",
+    botsHint:
+      "Bots è iniziato da una chat su questo computer eseguita qui mentre è in esecuzione. Un computer arrestato non esegue il lavoro pianificato.",
+  },
+  pl: {
+    executionLocation: "Amble Cloud: {{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "Uaktualnij, aby używać Amble Cloud",
+    upgradeRequiredHint:
+      "Hostowane komputery Amble Cloud są dołączone do wersji Amble Pro i nowszych. Nadal możesz skonfigurować własną chmurę poniżej.",
+    webAccessRequired: "Dostęp do Internetu jest wymagany do Amble Cloud",
+    webAccessHint:
+      "Na tym komputerze otwórz Ustawienia > Komputer > Uprawnienia i włącz Dostęp do Internetu, a następnie sprawdź ponownie.",
+    checkWebAccess: "Sprawdź dostęp do Internetu",
+    byoc: {
+      title: "Przynieś własną chmurę",
+      notRequired: "Amble Cloud nie jest wymagane",
+      intro:
+        "Uruchom Amble na serwerze Linux, który kontrolujesz. Twoje repozytoria i logowania agentów pozostają na tym serwerze, a dostęp do nich można uzyskać z innych urządzeń za pośrednictwem przekaźnika.",
+      stepInstall: "1. Zainstaluj Amble na serwerze",
+      stepInstallHint: "Potrzebuje Node.js 20 lub nowszego.",
+      stepStart: "2. Uruchom hosta",
+      stepStartHint:
+        "Uruchamia hosta i łączy go z przekaźnikiem. Żaden port wejściowy nie jest otwarty.",
+      stepApprove: "3. Zatwierdź ten komputer",
+      stepApproveHint:
+        "Uruchom na serwerze. Przed zatwierdzeniem przejrzyj żądany dostęp pełnego hosta.",
+      stepConnect: "4. Podłącz go tutaj",
+      stepConnectHint: "Wklej link parujący wydrukowany na serwerze.",
+      connect: "Podłącz serwer",
+      copy: "Kopiuj",
+    },
+    instances: "Instancje w chmurze",
+    subscription: "Subskrypcja w chmurze",
+    allowance:
+      "100 godzin pracy i 10 GiB przestrzeni dyskowej na płatny okres, z rzetelnym pomiarem danych wychodzących (limit ogłaszany podczas pomiaru statków).",
+    includedInPro: "Dołączone do wersji Amble Pro i nowszych.",
+    planName: "Amble Cloud",
+    upgradeToPro: "Uaktualnij do wersji Amble Pro",
+    opening: "Otwór…",
+    manage: "Zarządzaj subskrypcją",
+    subscriptionLoading: "Sprawdzanie Amble Cloud…",
+    signInRequired:
+      "Zaloguj się na swoje konto Amble, aby korzystać z hosta Amble Cloud. Należy do konta, a nie do tego komputera.",
+    purchaseUnavailable: "Amble Cloud nie można teraz dodać",
+    purchaseUnavailableHint:
+      "Nie można było uzyskać płatności. Nic nie zostało naliczone. Spróbuj ponownie później.",
+    awaitingPayment:
+      "Zakończ płatność w oknie kasy. Amble Cloud włącza się tutaj po potwierdzeniu płatności.",
+    includedLabel: "Zawarte w Amble Pro",
+    includedHint: "Twój plan obejmuje Amble Cloud, więc nie ma nic do kupienia.",
+    includedOverlap:
+      "Twój oddzielny dodatek do chmury przestaje się odnawiać i pozostaje aktywny do {{date}}.",
+    activeLabel: "Amble Cloud jest aktywne",
+    activeHint:
+      "Odnawia {{date}}. Komputery w chmurze i ich dane zostaną zachowane, jeśli anulujesz subskrypcję.",
+    activeHintNoDate:
+      "Komputery w chmurze i ich dane zostaną zachowane, jeśli anulujesz subskrypcję.",
+    endingLabel: "Amble Cloud kończy się {{date}}",
+    endingHint:
+      "Do tego czasu zachowujesz dostęp. Następnie Twoje komputery i dane w chmurze zostaną zachowane, ale ich utworzenie lub uruchomienie wymaga Amble Cloud.",
+    botsLabel: "Bots w chmurze",
+    botsHint:
+      "Bots rozpoczęło się od czatu na tym komputerze, uruchomionego tutaj, gdy jest on uruchomiony. Zatrzymany komputer nie wykonuje zaplanowanej pracy.",
+  },
+  tr: {
+    executionLocation: "Amble Cloud: {{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "Amble Cloud kullanmak için yükseltin",
+    upgradeRequiredHint:
+      "Barındırılan Amble Cloud bilgisayarlar, Amble Pro ve üzeri sürümlere dahildir. Yine de aşağıda kendi bulutunuzu kurabilirsiniz.",
+    webAccessRequired: "Amble Cloud için Web Erişimi gereklidir",
+    webAccessHint:
+      "Bu bilgisayarda Ayarlar > Bilgisayar > İzinler'i açın ve Web Erişimi'ni açın, ardından tekrar kontrol edin.",
+    checkWebAccess: "Web Erişimini Kontrol Edin",
+    byoc: {
+      title: "Kendi bulutunuzu getirin",
+      notRequired: "Amble Cloud gerekli değil",
+      intro:
+        "Kontrol ettiğiniz bir Linux sunucuda Amble çalıştırın. Depolarınız ve aracı oturum açma işlemleriniz bu sunucuda kalır ve siz de geçiş aracılığıyla diğer cihazlarınızdan bu sunucuya ulaşırsınız.",
+      stepInstall: "1. Sunucuya Amble yükleyin",
+      stepInstallHint: "Node.js 20 veya daha yenisine ihtiyaç var.",
+      stepStart: "2. Ana bilgisayarı başlatın",
+      stepStartHint:
+        "Ana bilgisayarı başlatır ve röleye bağlar. Hiçbir gelen bağlantı noktası açılmadı.",
+      stepApprove: "3. Bu bilgisayarı onaylayın",
+      stepApproveHint:
+        "Sunucuda çalıştırın. Onaylamadan önce istediği tam ana bilgisayar erişimini inceleyin.",
+      stepConnect: "4. Buraya bağlayın",
+      stepConnectHint: "Sunucunun yazdırdığı eşleştirme bağlantısını yapıştırın.",
+      connect: "Bir sunucuya bağlanın",
+      copy: "Kopyala",
+    },
+    instances: "Bulut örnekleri",
+    subscription: "Bulut aboneliği",
+    allowance:
+      "Giden veriler adil bir şekilde ölçülerek, ücretli dönem başına 100 çalışma saati ve 10 GiB depolama alanı (gemiler ölçülürken duyurulur).",
+    includedInPro: "Amble Pro ve üzeri sürümlere dahildir.",
+    planName: "Amble Cloud",
+    upgradeToPro: "Amble Pro'ya yükseltin",
+    opening: "Açılıyor…",
+    manage: "Aboneliği yönet",
+    subscriptionLoading: "Amble Cloud kontrol ediliyor…",
+    signInRequired:
+      "Barındırılan Amble Cloud'ı kullanmak için Amble hesabınızda oturum açın. Bu bilgisayara değil, hesaba ait.",
+    purchaseUnavailable: "Amble Cloud şu anda eklenemiyor",
+    purchaseUnavailableHint:
+      "Faturalandırmaya ulaşılamadı. Hiçbir şey tahsil edilmedi. Daha sonra tekrar deneyin.",
+    awaitingPayment:
+      "Ödeme penceresinde ödemeyi tamamlayın. Ödeme onaylandıktan sonra Amble Cloud burada açılır.",
+    includedLabel: "Amble Pro'ya dahil",
+    includedHint: "Planınız Amble Cloud içeriyor, dolayısıyla satın alınacak hiçbir şey yok.",
+    includedOverlap:
+      "Ayrı Bulut eklentiniz yenilenmeyi durdurur ve {{date}} tarihine kadar etkin kalır.",
+    activeLabel: "Amble Cloud aktif",
+    activeHint:
+      "{{date}} yenilenir. İptal etmeniz durumunda bulut bilgisayarlar ve verileri saklanır.",
+    activeHintNoDate: "İptal etmeniz durumunda bulut bilgisayarlar ve verileri saklanır.",
+    endingLabel: "Amble Cloud biter {{date}}",
+    endingHint:
+      "O zamana kadar erişiminiz devam eder. Daha sonra bulut bilgisayarlarınız ve verileriniz tutulur, ancak bir tane oluşturmak veya başlatmak için Amble Cloud gerekir.",
+    botsLabel: "Bots Bulutta",
+    botsHint:
+      "Bots bu bilgisayar çalışırken burada çalıştırılan bir sohbetten başladı. Durdurulan bir bilgisayar zamanlanmış çalışmayı çalıştırmaz.",
+  },
+  "zh-TW": {
+    executionLocation: "Amble Cloud：{{name}}",
+    title: "Amble Cloud",
+    upgradeRequired: "升級即可使用Amble Cloud",
+    upgradeRequiredHint:
+      "託管 Amble Cloud 電腦包含在 Amble Pro 及更高版本中。您仍然可以在下面設定自己的雲端。",
+    webAccessRequired: "Amble Cloud 需要 Web 訪問",
+    webAccessHint: "在此電腦上，開啟“設定”>“電腦”>“權限”並開啟“Web 存取”，然後再次檢查。",
+    checkWebAccess: "檢查網路存取",
+    byoc: {
+      title: "自帶雲",
+      notRequired: "Amble Cloud 並非必需的",
+      intro:
+        "在您控制的 Linux 伺服器上執行 Amble。您的儲存庫和代理登入保留在該伺服器上，您可以透過中繼從其他裝置存取它。",
+      stepInstall: "1. 在伺服器上安裝Amble",
+      stepInstallHint: "需要 Node.js 20 或更新版本。",
+      stepStart: "2.啟動主機",
+      stepStartHint: "啟動主機並將其連接到繼電器。沒有開啟入站連接埠。",
+      stepApprove: "3. 批准這台計算機",
+      stepApproveHint: "在伺服器上運行。在批准之前，請查看其要求的完整主機存取權限。",
+      stepConnect: "4.在這裡連接",
+      stepConnectHint: "貼上伺服器列印的配對連結。",
+      connect: "連接伺服器",
+      copy: "拷貝",
+    },
+    instances: "雲端實例",
+    subscription: "雲端訂閱",
+    allowance:
+      "每個付費期限 100 個運行小時和 10 GiB 儲存空間，公平計量出站資料（計量出貨時公佈津貼）。",
+    includedInPro: "包含在 Amble Pro 及更高版本中。",
+    planName: "Amble Cloud",
+    upgradeToPro: "升級到 Amble 專業版",
+    opening: "開幕…",
+    manage: "管理訂閱",
+    subscriptionLoading: "正在檢查 Amble Cloud...",
+    signInRequired: "登入您的 Amble 帳戶以使用託管 Amble Cloud。它屬於該帳戶，而不屬於這台電腦。",
+    purchaseUnavailable: "目前無法新增 Amble Cloud",
+    purchaseUnavailableHint: "無法聯絡帳單。沒有收取任何費用。稍後再試。",
+    awaitingPayment: "在結帳窗口完成付款。付款確認後，Amble Cloud 在此開啟。",
+    includedLabel: "包含在 Amble Pro 中",
+    includedHint: "您的計劃包括 Amble Cloud，因此無需購買任何東西。",
+    includedOverlap: "您的單獨雲端附加元件將停止更新並保持活動狀態直至 {{date}}。",
+    activeLabel: "Amble Cloud 處於活動狀態",
+    activeHint: "更新{{date}}。如果您取消，雲端計算機及其資料將被保留。",
+    activeHintNoDate: "如果您取消，雲端計算機及其資料將被保留。",
+    endingLabel: "Amble Cloud結束{{date}}",
+    endingHint:
+      "在此之前您可以保留存取權限。之後您的雲端電腦和資料將被保留，但創建或啟動需要Amble Cloud。",
+    botsLabel: "Bots 在雲端",
+    botsHint: "Bots 從此電腦上的聊天開始，在其運行時在此處運行。已停止的計算機不會運行計劃的工作。",
+  },
 } as const;

@@ -72,8 +72,28 @@ function expectRowsInsideList(list: HTMLElement) {
 }
 
 describe("SidebarProjectEmptyState", () => {
-  const cases = ["en", "ru", "fr", "ja", "es", "pt-BR", "ar", "ko", "zh-CN", "uk"].flatMap(
-    (language) => [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({ language, width })),
+  const cases = [
+    "ar",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "pl",
+    "pt-BR",
+    "ru",
+    "tr",
+    "uk",
+    "zh-CN",
+    "zh-TW",
+  ].flatMap((language) =>
+    [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({
+      language,
+      width,
+    })),
   );
   it.each(cases)(
     "keeps both rows readable ($language, $width px sidebar)",

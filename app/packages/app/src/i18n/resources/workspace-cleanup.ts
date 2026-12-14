@@ -44,4 +44,28 @@ export const workspaceCleanupResources = {
     reasonBotRun: "Bot 运行",
     reasonAutomationRun: "计划运行",
   },
+  de: {
+    reasonBotRun: "Bot laufen",
+    reasonAutomationRun: "Lauf planen",
+  },
+  id: {
+    reasonBotRun: "Bot lari",
+    reasonAutomationRun: "Jadwal dijalankan",
+  },
+  it: {
+    reasonBotRun: "Bot correre",
+    reasonAutomationRun: "Pianificazione dell'esecuzione",
+  },
+  pl: {
+    reasonBotRun: "Bot biegnij",
+    reasonAutomationRun: "Zaplanuj bieg",
+  },
+  tr: {
+    reasonBotRun: "Bot koş",
+    reasonAutomationRun: "Çalıştırmayı planla",
+  },
+  "zh-TW": {
+    reasonBotRun: "Bot 運行",
+    reasonAutomationRun: "安排運行",
+  },
 } as const;

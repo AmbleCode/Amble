@@ -11,7 +11,8 @@ export const botsLiveVoiceResources = {
       "This computer cannot speak this bot's voice live, so the call uses its default voice.",
   },
   ar: {
-    deviceOnly: "صوت هذا الروبوت مثبّت على هذا الجهاز فقط، لذلك تستخدم المكالمة صوت الكمبيوتر.",
+    deviceOnly:
+      "صوت هذا الروبوت مثبّت على هذا الجهاز فقط، لذلك تستخدم المكالمة صوت الكمبيوتر.",
     hostDefault:
       "لا يستطيع هذا الكمبيوتر نطق صوت هذا الروبوت مباشرة، لذلك تستخدم المكالمة صوته الافتراضي.",
   },
@@ -34,8 +35,10 @@ export const botsLiveVoiceResources = {
       "このコンピューターはこのボットの音声でライブ通話できないため、既定の音声を使います。",
   },
   ko: {
-    deviceOnly: "이 봇의 음성은 이 기기에만 설치되어 있어 통화에서는 컴퓨터의 음성을 사용합니다.",
-    hostDefault: "이 컴퓨터는 이 봇의 음성으로 실시간 통화를 할 수 없어 기본 음성을 사용합니다.",
+    deviceOnly:
+      "이 봇의 음성은 이 기기에만 설치되어 있어 통화에서는 컴퓨터의 음성을 사용합니다.",
+    hostDefault:
+      "이 컴퓨터는 이 봇의 음성으로 실시간 통화를 할 수 없어 기본 음성을 사용합니다.",
   },
   "pt-BR": {
     deviceOnly:
@@ -58,5 +61,40 @@ export const botsLiveVoiceResources = {
   "zh-CN": {
     deviceOnly: "此机器人的语音仅安装在本设备上，因此通话使用电脑的语音。",
     hostDefault: "这台电脑无法实时使用此机器人的语音，因此通话使用其默认语音。",
+  },
+  de: {
+    deviceOnly:
+      "Die Stimme dieses Bots ist nur auf diesem Gerät installiert, sodass der Anruf die Stimme des Computers verwendet.",
+    hostDefault:
+      "Dieser Computer kann die Stimme dieses Bots nicht live sprechen, daher wird für den Anruf seine Standardstimme verwendet.",
+  },
+  id: {
+    deviceOnly:
+      "Suara bot ini dipasang di perangkat ini saja, jadi panggilannya menggunakan suara komputer.",
+    hostDefault:
+      "Komputer ini tidak dapat mengucapkan suara bot ini secara langsung, sehingga panggilan menggunakan suara defaultnya.",
+  },
+  it: {
+    deviceOnly:
+      "La voce di questo bot è installata solo su questo dispositivo, quindi la chiamata utilizza la voce del computer.",
+    hostDefault:
+      "Questo computer non può riprodurre la voce di questo bot dal vivo, quindi la chiamata utilizza la sua voce predefinita.",
+  },
+  pl: {
+    deviceOnly:
+      "Głos tego bota jest zainstalowany tylko na tym urządzeniu, więc w połączeniu używany jest głos komputera.",
+    hostDefault:
+      "Ten komputer nie może mówić na żywo głosem tego bota, dlatego w połączeniu używany jest głos domyślny.",
+  },
+  tr: {
+    deviceOnly:
+      "Bu botun sesi yalnızca bu cihaza yüklendiğinden aramada bilgisayarın sesi kullanılır.",
+    hostDefault:
+      "Bu bilgisayar, bu botun sesini canlı olarak konuşamadığından çağrı, varsayılan sesini kullanır.",
+  },
+  "zh-TW": {
+    deviceOnly: "該機器人的語音僅安裝在此裝置上，因此呼叫使用電腦的語音。",
+    hostDefault:
+      "這台計算機無法即時說出該機器人的聲音，因此呼叫使用其預設語音。",
   },
 } as const;

@@ -23,7 +23,8 @@ export const sidebarTooltipResources = {
   es: {
     search: "Busca proyectos, chats, ajustes y comandos.",
     library: "Explora proyectos y retoma tu trabajo.",
-    activity: "Consulta el trabajo que necesita tu atención o está listo para revisar.",
+    activity:
+      "Consulta el trabajo que necesita tu atención o está listo para revisar.",
     artifacts: "Explora archivos y otros artefactos guardados en tus chats.",
     "shared-apps": "Abre apps compartidas con este dispositivo.",
     history: "Busca y vuelve a abrir chats anteriores.",
@@ -32,7 +33,8 @@ export const sidebarTooltipResources = {
       "Inicia un chat, una vista previa de app o un terminal en un espacio de trabajo.",
     dots: "Bots: los agentes siempre activos de Amble. Asigna una tarea a un agente y él divide el trabajo y lo gestiona automáticamente en segundo plano.",
     customize: "Gestiona habilidades, plugins, integraciones y extensiones.",
-    sidebarLayout: "Elige qué elementos aparecen en la barra lateral y su orden.",
+    sidebarLayout:
+      "Elige qué elementos aparecen en la barra lateral y su orden.",
     settings: "Gestiona preferencias, cuentas y equipos conectados.",
     usage: "Consulta los límites de tu cuenta y el uso de proveedores.",
     help: "Encuentra ayuda, atajos de teclado y herramientas de diagnóstico.",
@@ -46,20 +48,25 @@ export const sidebarTooltipResources = {
     search: "Recherchez des projets, des chats, des réglages et des commandes.",
     library: "Parcourez vos projets et reprenez votre travail.",
     activity: "Consultez le travail qui attend votre réponse ou votre avis.",
-    artifacts: "Parcourez les fichiers et autres artefacts enregistrés dans vos chats.",
+    artifacts:
+      "Parcourez les fichiers et autres artefacts enregistrés dans vos chats.",
     "shared-apps": "Ouvrez les apps partagées avec cet appareil.",
     history: "Retrouvez et rouvrez vos anciens chats.",
     schedules: "Planifiez des tâches et gérez le travail récurrent.",
-    "new-workspace": "Démarrez un chat, un aperçu d’app ou un terminal dans un espace de travail.",
+    "new-workspace":
+      "Démarrez un chat, un aperçu d’app ou un terminal dans un espace de travail.",
     dots: "Bots : les agents toujours actifs de Amble. Confiez une tâche à un agent : il répartit le travail et le traite automatiquement en arrière-plan.",
     customize: "Gérez les compétences, plugins, intégrations et extensions.",
-    sidebarLayout: "Choisissez les éléments de la barre latérale et leur ordre.",
+    sidebarLayout:
+      "Choisissez les éléments de la barre latérale et leur ordre.",
     settings: "Gérez les préférences, comptes et ordinateurs connectés.",
-    usage: "Consultez les quotas de votre compte et l’utilisation des fournisseurs.",
+    usage:
+      "Consultez les quotas de votre compte et l’utilisation des fournisseurs.",
     help: "Trouvez de l’aide, des raccourcis clavier et des outils de diagnostic.",
     more: "Accédez aux espaces de travail, au compte, au marketplace et à l’import de chats.",
     addProject: "Créez un projet ou ajoutez un projet existant.",
-    toggle: "Affichez ou masquez la barre latérale pour agrandir votre espace de travail.",
+    toggle:
+      "Affichez ou masquez la barre latérale pour agrandir votre espace de travail.",
     importSession: "Importez un ancien chat d’agent dans Amble.",
     plugin: "Actions et vues proposées par {{name}}.",
   },
@@ -71,7 +78,8 @@ export const sidebarTooltipResources = {
     "shared-apps": "このデバイスに共有されたアプリを開きます。",
     history: "過去のチャットを検索して開き直します。",
     schedules: "タスクを予約し、定期的な作業を管理します。",
-    "new-workspace": "ワークスペースでチャット、アプリのプレビュー、ターミナルを開始します。",
+    "new-workspace":
+      "ワークスペースでチャット、アプリのプレビュー、ターミナルを開始します。",
     dots: "Bots：Amble の常時稼働エージェント。エージェントにタスクを任せると、作業を分割してバックグラウンドで自動的に処理します。",
     customize: "スキル、プラグイン、連携、拡張機能を管理します。",
     sidebarLayout: "サイドバーに表示する項目と順序を選びます。",
@@ -92,7 +100,8 @@ export const sidebarTooltipResources = {
     "shared-apps": "이 기기와 공유된 앱을 엽니다.",
     history: "이전 채팅을 찾아 다시 엽니다.",
     schedules: "작업을 예약하고 반복 작업을 관리합니다.",
-    "new-workspace": "작업 공간에서 채팅, 앱 미리 보기 또는 터미널을 시작합니다.",
+    "new-workspace":
+      "작업 공간에서 채팅, 앱 미리 보기 또는 터미널을 시작합니다.",
     dots: "Bots: Amble의 상시 실행 에이전트입니다. 에이전트에게 작업을 맡기면 작업을 나누어 백그라운드에서 자동으로 처리합니다.",
     customize: "스킬, 플러그인, 연동 및 확장 기능을 관리합니다.",
     sidebarLayout: "사이드바에 표시할 항목과 순서를 선택합니다.",
@@ -108,12 +117,14 @@ export const sidebarTooltipResources = {
   "pt-BR": {
     search: "Encontre projetos, chats, configurações e comandos.",
     library: "Explore projetos e retome seu trabalho.",
-    activity: "Veja trabalhos que precisam da sua resposta ou estão prontos para revisão.",
+    activity:
+      "Veja trabalhos que precisam da sua resposta ou estão prontos para revisão.",
     artifacts: "Explore arquivos e outros artefatos salvos nos seus chats.",
     "shared-apps": "Abra apps compartilhados com este dispositivo.",
     history: "Encontre e reabra chats anteriores.",
     schedules: "Agende tarefas e gerencie trabalhos recorrentes.",
-    "new-workspace": "Inicie um chat, uma prévia de app ou um terminal em um espaço de trabalho.",
+    "new-workspace":
+      "Inicie um chat, uma prévia de app ou um terminal em um espaço de trabalho.",
     dots: "Bots: os agentes sempre ativos do Amble. Dê uma tarefa a um agente e ele divide o trabalho e o executa automaticamente em segundo plano.",
     customize: "Gerencie habilidades, plugins, integrações e extensões.",
     sidebarLayout: "Escolha quais itens aparecem na barra lateral e sua ordem.",
@@ -122,7 +133,8 @@ export const sidebarTooltipResources = {
     help: "Encontre ajuda, atalhos de teclado e ferramentas de diagnóstico.",
     more: "Acesse espaços de trabalho, conta, marketplace e importação de chats.",
     addProject: "Crie um projeto ou adicione um existente.",
-    toggle: "Mostre ou oculte a barra lateral para ampliar sua área de trabalho.",
+    toggle:
+      "Mostre ou oculte a barra lateral para ampliar sua área de trabalho.",
     importSession: "Importe um chat anterior de agente para o Amble.",
     plugin: "Ações e visualizações fornecidas por {{name}}.",
   },
@@ -134,16 +146,19 @@ export const sidebarTooltipResources = {
     "shared-apps": "Открывайте приложения, доступные этому устройству.",
     history: "Находите и открывайте предыдущие чаты.",
     schedules: "Планируйте задачи и управляйте повторяющейся работой.",
-    "new-workspace": "Начните чат, предпросмотр приложения или терминал в рабочей области.",
+    "new-workspace":
+      "Начните чат, предпросмотр приложения или терминал в рабочей области.",
     dots: "Bots: всегда активные агенты Amble. Поручите задачу агенту — он разделит работу и выполнит её автоматически в фоновом режиме.",
     customize: "Управляйте навыками, плагинами, интеграциями и расширениями.",
     sidebarLayout: "Выберите элементы боковой панели и их порядок.",
-    settings: "Управляйте настройками, аккаунтами и подключёнными компьютерами.",
+    settings:
+      "Управляйте настройками, аккаунтами и подключёнными компьютерами.",
     usage: "Проверяйте квоты аккаунта и использование провайдеров.",
     help: "Найдите справку, сочетания клавиш и инструменты диагностики.",
     more: "Откройте действия рабочих областей, аккаунта, магазина и импорта чатов.",
     addProject: "Создайте проект или добавьте существующий.",
-    toggle: "Покажите или скройте боковую панель, чтобы освободить место для работы.",
+    toggle:
+      "Покажите или скройте боковую панель, чтобы освободить место для работы.",
     importSession: "Импортируйте предыдущий чат агента в Amble.",
     plugin: "Действия и представления от {{name}}.",
   },
@@ -188,5 +203,154 @@ export const sidebarTooltipResources = {
     toggle: "أظهر الشريط الجانبي أو أخفه لتوسيع مساحة العمل.",
     importSession: "استورد محادثة سابقة لوكيل إلى Amble.",
     plugin: "إجراءات وعروض يقدمها {{name}}.",
+  },
+  de: {
+    search: "Finden Sie Projekte, Chats, Einstellungen und Befehle.",
+    library: "Durchsuchen Sie Projekte und kehren Sie zu Ihrer Arbeit zurück.",
+    activity:
+      "Sehen Sie sich Arbeiten an, die Ihren Input benötigen oder zur Überprüfung bereit sind.",
+    artifacts:
+      "Durchsuchen Sie gespeicherte Dateien und andere Artefakte aus Ihren Chats.",
+    "shared-apps": "Öffnen Sie Apps, die mit diesem Gerät geteilt wurden.",
+    history: "Frühere Chats finden und erneut öffnen.",
+    schedules: "Planen Sie Aufgaben und verwalten Sie wiederkehrende Arbeiten.",
+    "new-workspace":
+      "Starten Sie einen Chat, eine App-Vorschau oder ein Terminal in einem Arbeitsbereich.",
+    dots: "Bots: Die ständig aktiven Agenten von Amble. Geben Sie einem Agenten eine Aufgabe, dieser teilt die Arbeit auf und erledigt sie automatisch im Hintergrund.",
+    customize:
+      "Verwalten Sie Fähigkeiten, Plugins, Integrationen und Erweiterungen.",
+    sidebarLayout:
+      "Wählen Sie aus, welche Seitenleistenelemente angezeigt werden und in welcher Reihenfolge.",
+    settings: "Verwalten Sie Einstellungen, Konten und verbundene Computer.",
+    usage: "Überprüfen Sie Kontoguthaben und Anbieternutzung.",
+    help: "Hier finden Sie Hilfe, Tastaturkürzel und Tools zur Fehlerbehebung.",
+    more: "Öffnen Sie Arbeitsbereich-, Konto-, Marktplatz- und Chat-Importaktionen.",
+    addProject:
+      "Erstellen Sie ein Projekt oder fügen Sie ein vorhandenes hinzu.",
+    toggle:
+      "Blenden Sie die Seitenleiste ein oder aus, um Platz für Ihre Arbeit zu schaffen.",
+    importSession: "Bringen Sie einen früheren Agenten-Chat in Amble.",
+    plugin: "Von {{name}} bereitgestellte Aktionen und Ansichten.",
+  },
+  id: {
+    search: "Temukan proyek, obrolan, pengaturan, dan perintah.",
+    library: "Telusuri proyek dan kembali ke pekerjaan Anda.",
+    activity: "Lihat karya yang memerlukan masukan Anda atau siap ditinjau.",
+    artifacts: "Telusuri file tersimpan dan artefak lain dari obrolan Anda.",
+    "shared-apps": "Buka aplikasi yang dibagikan dengan perangkat ini.",
+    history: "Temukan dan buka kembali obrolan sebelumnya.",
+    schedules: "Jadwalkan tugas dan kelola pekerjaan berulang.",
+    "new-workspace":
+      "Mulai obrolan, pratinjau aplikasi, atau terminal di ruang kerja.",
+    dots: "Bots: Agen Amble yang selalu aktif. Berikan tugas kepada agen dan agen akan membagi pekerjaan dan menanganinya secara otomatis di latar belakang.",
+    customize: "Kelola keterampilan, plugin, integrasi, dan ekstensi.",
+    sidebarLayout: "Pilih item sidebar mana yang muncul dan urutannya.",
+    settings: "Kelola preferensi, akun, dan komputer yang terhubung.",
+    usage: "Periksa tunjangan akun dan penggunaan penyedia.",
+    help: "Temukan bantuan, pintasan keyboard, dan alat pemecahan masalah.",
+    more: "Buka tindakan impor ruang kerja, akun, pasar, dan obrolan.",
+    addProject: "Buat proyek atau tambahkan yang sudah ada.",
+    toggle:
+      "Tampilkan atau sembunyikan bar samping untuk memberikan ruang bagi pekerjaan Anda.",
+    importSession: "Bawa obrolan agen sebelumnya ke Amble.",
+    plugin: "Tindakan dan pandangan disediakan oleh {{name}}.",
+  },
+  it: {
+    search: "Trova progetti, chat, impostazioni e comandi.",
+    library: "Sfoglia i progetti e torna al tuo lavoro.",
+    activity:
+      "Visualizza il lavoro che richiede il tuo input o che è pronto per la revisione.",
+    artifacts: "Sfoglia i file salvati e altri elementi dalle tue chat.",
+    "shared-apps": "Apri le app condivise con questo dispositivo.",
+    history: "Trova e riapri le chat precedenti.",
+    schedules: "Pianifica le attività e gestisci il lavoro ricorrente.",
+    "new-workspace":
+      "Avvia una chat, un'anteprima dell'app o un terminale in un'area di lavoro.",
+    dots: "Bots: agenti sempre attivi di Amble. Assegna un compito a un agente e suddivide il lavoro e lo gestisce automaticamente in background.",
+    customize: "Gestisci competenze, plugin, integrazioni ed estensioni.",
+    sidebarLayout:
+      "Scegli quali elementi della barra laterale visualizzare e il loro ordine.",
+    settings: "Gestisci preferenze, account e computer collegati.",
+    usage:
+      "Controlla le disponibilità dell'account e l'utilizzo del fornitore.",
+    help: "Trova assistenza, scorciatoie da tastiera e strumenti per la risoluzione dei problemi.",
+    more: "Apri azioni di importazione di spazio di lavoro, account, marketplace e chat.",
+    addProject: "Crea un progetto o aggiungine uno esistente.",
+    toggle:
+      "Mostra o nascondi la barra laterale per fare spazio al tuo lavoro.",
+    importSession: "Porta una chat precedente dell'agente in Amble.",
+    plugin: "Azioni e visualizzazioni fornite da {{name}}.",
+  },
+  pl: {
+    search: "Znajdź projekty, czaty, ustawienia i polecenia.",
+    library: "Przeglądaj projekty i wróć do swojej pracy.",
+    activity:
+      "Zobacz pracę, która wymaga Twojego wkładu lub jest gotowa do przejrzenia.",
+    artifacts: "Przeglądaj zapisane pliki i inne artefakty z czatów.",
+    "shared-apps": "Otwórz aplikacje udostępnione temu urządzeniu.",
+    history: "Znajdź i ponownie otwórz poprzednie czaty.",
+    schedules: "Planuj zadania i zarządzaj pracą cykliczną.",
+    "new-workspace":
+      "Rozpocznij czat, podgląd aplikacji lub terminal w obszarze roboczym.",
+    dots: "Bots: Zawsze aktywni agenci Amble. Daj zadanie agentowi, a on podzieli pracę i zajmie się nią automatycznie w tle.",
+    customize:
+      "Zarządzaj umiejętnościami, wtyczkami, integracjami i rozszerzeniami.",
+    sidebarLayout:
+      "Wybierz, które elementy paska bocznego będą wyświetlane i ich kolejność.",
+    settings: "Zarządzaj preferencjami, kontami i podłączonymi komputerami.",
+    usage: "Sprawdź uprawnienia konta i wykorzystanie dostawcy.",
+    help: "Znajdź pomoc, skróty klawiaturowe i narzędzia do rozwiązywania problemów.",
+    more: "Otwórz obszar roboczy, konto, rynek i akcje importowania czatu.",
+    addProject: "Utwórz projekt lub dodaj istniejący.",
+    toggle: "Pokaż lub ukryj pasek boczny, aby zwolnić miejsce na swoją pracę.",
+    importSession: "Przenieś poprzedni czat agenta do Amble.",
+    plugin: "Działania i widoki dostarczone przez {{name}}.",
+  },
+  tr: {
+    search: "Projeleri, sohbetleri, ayarları ve komutları bulun.",
+    library: "Projelere göz atın ve işinize geri dönün.",
+    activity:
+      "Girişinize ihtiyaç duyan veya incelemeye hazır çalışmaları görün.",
+    artifacts:
+      "Sohbetlerinizdeki kayıtlı dosyalara ve diğer yapılara göz atın.",
+    "shared-apps": "Bu cihazla paylaşılan uygulamaları açın.",
+    history: "Önceki sohbetleri bulun ve yeniden açın.",
+    schedules: "Görevleri zamanlayın ve yinelenen işleri yönetin.",
+    "new-workspace":
+      "Çalışma alanında bir sohbet, uygulama önizlemesi veya terminal başlatın.",
+    dots: "Bots: Amble'nin her zaman açık temsilcileri. Bir temsilciye bir görev verirseniz, o da işi böler ve arka planda otomatik olarak halleder.",
+    customize:
+      "Becerileri, eklentileri, entegrasyonları ve uzantıları yönetin.",
+    sidebarLayout:
+      "Hangi kenar çubuğu öğelerinin görüneceğini ve bunların sırasını seçin.",
+    settings: "Tercihleri, hesapları ve bağlı bilgisayarları yönetin.",
+    usage: "Hesap ödeneklerini ve sağlayıcı kullanımını kontrol edin.",
+    help: "Yardım, klavye kısayolları ve sorun giderme araçlarını bulun.",
+    more: "Çalışma alanı, hesap, pazar yeri ve sohbet içe aktarma işlemlerini açın.",
+    addProject: "Bir proje oluşturun veya mevcut bir projeyi ekleyin.",
+    toggle: "Çalışmanıza yer açmak için kenar çubuğunu gösterin veya gizleyin.",
+    importSession: "Önceki bir temsilci sohbetini Amble'ye getirin.",
+    plugin: "{{name}} tarafından sağlanan eylemler ve görünümler.",
+  },
+  "zh-TW": {
+    search: "尋找專案、聊天、設定和命令。",
+    library: "瀏覽項目並返回您的工作。",
+    activity: "查看需要您輸入或準備審核的工作。",
+    artifacts: "瀏覽聊天中儲存的檔案和其他工件。",
+    "shared-apps": "開啟與此裝置共用的應用程式。",
+    history: "尋找並重新開啟先前的聊天記錄。",
+    schedules: "安排任務並管理重複性工作。",
+    "new-workspace": "在工作區中開始聊天、應用程式預覽或終端機。",
+    dots: "Bots：Amble永遠在線的代理人。將任務交給代理，代理會分解工作並在後台自動處理。",
+    customize: "管理技能、插件、整合和擴充。",
+    sidebarLayout: "選擇顯示哪些側邊欄項目及其順序。",
+    settings: "管理首選項、帳戶和連接的電腦。",
+    usage: "檢查帳戶津貼和提供者使用情況。",
+    help: "尋找幫助、鍵盤快速鍵和故障排除工具。",
+    more: "開啟工作區、帳戶、市場和聊天匯入操作。",
+    addProject: "建立一個項目或新增現有項目。",
+    toggle: "顯示或隱藏側邊欄，為您的工作騰出空間。",
+    importSession: "將先前的代理聊天記錄帶入 Amble。",
+    plugin: "{{name}} 提供的行動和觀點。",
   },
 } as const;

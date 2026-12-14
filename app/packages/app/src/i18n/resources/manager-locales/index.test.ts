@@ -16,17 +16,27 @@ const placeholders = (value: string) =>
 
 test("Manager locale leaves widen English literals while retaining every nested key", () => {
   expectTypeOf<ManagerLocale["startTask"]>().toEqualTypeOf<string>();
-  expectTypeOf<ManagerLocale["state"]["awaiting_approval"]>().toEqualTypeOf<string>();
-  expectTypeOf<ManagerLocale["reviewState"]["needs_rework"]>().toEqualTypeOf<string>();
+  expectTypeOf<
+    ManagerLocale["state"]["awaiting_approval"]
+  >().toEqualTypeOf<string>();
+  expectTypeOf<
+    ManagerLocale["reviewState"]["needs_rework"]
+  >().toEqualTypeOf<string>();
   expect(Object.keys(managerLocales).sort()).toEqual([
     "ar",
+    "de",
     "es",
     "fr",
+    "id",
+    "it",
     "ja",
     "ko",
+    "pl",
     "pt-BR",
     "ru",
+    "tr",
     "zh-CN",
+    "zh-TW",
   ]);
 });
 test.each(Object.entries(managerLocales))(
@@ -39,7 +49,9 @@ test.each(Object.entries(managerLocales))(
       expect(typeof value, key).toBe("string");
       const text = value as string;
       expect(text.trim(), key).not.toBe("");
-      expect(placeholders(text), key).toEqual(placeholders(english[key] as string));
+      expect(placeholders(text), key).toEqual(
+        placeholders(english[key] as string),
+      );
     }
   },
 );
