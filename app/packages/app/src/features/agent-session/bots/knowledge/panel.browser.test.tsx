@@ -127,8 +127,8 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       data,
       dot,
       chat: chatA,
-      onClose: () => undefined,
       ports: {
+        computerName: (serverId) => serverId,
         request,
         supports: () => online,
         createId: () => `retained-${++id}`,
@@ -514,7 +514,6 @@ test.each([
         data,
         dot,
         chat,
-        onClose: () => undefined,
         ports: {
           request,
           supports: () => true,
@@ -538,7 +537,7 @@ test.each([
       expect(prepareResearch).not.toHaveBeenCalled();
       expect(addContext).not.toHaveBeenCalled();
       expect(container.textContent).toContain("The actual source excerpt is retained.");
-      expect(container.textContent).toContain("SOURCE_FAILED");
+      expect(container.textContent).toContain("A source could not be read.");
       await page
         .getByRole("textbox", { name: "Research question", exact: true })
         .fill("Keep this unsent research draft.");
@@ -576,7 +575,7 @@ test.each([
         reviewText.indexOf("Reviewed project skill"),
       );
       await page
-        .getByRole("button", { name: "Review evidence · capture", exact: true })
+        .getByRole("button", { name: /^Review evidence/ })
         .first()
         .click();
       await expect
@@ -692,7 +691,6 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
     createId: () => "id",
     confirm: vi.fn(async () => true),
   };
-  const close = () => undefined;
   const data = { ...emptyDotsData(), dots: [dot], chats: [chat] };
   function ShortcutFixture() {
     const [props] = useState<React.ComponentProps<typeof BotsKnowledgePanel>>(() => ({
@@ -700,7 +698,6 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
       dot,
       chat,
       ports,
-      onClose: close,
       initialTab: "learning",
     }));
     return <BotsKnowledgePanel {...props} />;
@@ -769,7 +766,6 @@ test("Teach this Bot in the Learning tab stages into the unsent composer and iss
       dot,
       chat,
       ports: withPort ? ports : { ...ports, addContext: undefined },
-      onClose: () => undefined,
       initialTab: "learning",
     }));
     return <BotsKnowledgePanel {...props} />;
@@ -887,7 +883,6 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
       dot,
       chat,
       ports,
-      onClose: () => undefined,
       initialTab: "memories",
     }));
     return <BotsKnowledgePanel {...props} />;
@@ -1002,7 +997,6 @@ async function mount(scenario: Scenario) {
       data,
       dot,
       chat,
-      onClose: () => undefined,
       ports,
     }));
     return <BotsKnowledgePanel {...props} />;

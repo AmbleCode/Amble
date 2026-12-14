@@ -213,6 +213,18 @@ export const es: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Tus Bots usan estos datos cuando trabajan para ti. Desactiva uno para dejar de usarlo sin eliminarlo.",
   "Edit or delete this memory": "Editar o eliminar este recuerdo",
+  "All · {0}": "Todos · {0}",
+  "Pinned · {0}": "Fijados · {0}",
+  "Written by you · {0}": "Escritos por ti · {0}",
+  "Learned · {0}": "Aprendidos · {0}",
+  "Archived · {0}": "Archivados · {0}",
+  Pinned: "Fijado",
+  Archived: "Archivado",
+  Pin: "Fijar",
+  Unpin: "Dejar de fijar",
+  Archive: "Archivar",
+  Restore: "Restaurar",
+  "No memories in this view.": "No hay recuerdos en esta vista.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "Sin revisar. Tus Bots lo usan cuando lo confirmes.",
   Confirm: "Confirmar",
@@ -397,7 +409,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Revisar lo que aprendió este Bot",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot.",
-  "{{name}}'s memories and research": "Recuerdos e investigación de {{name}}",
   Spaces: "Espacios",
   "Close Spaces": "Cerrar Espacios",
   Space: "Espacio",

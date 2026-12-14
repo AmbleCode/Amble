@@ -298,20 +298,17 @@ async function openPlace(row: "memory" | "skills", width = 1440) {
   await expect.element(page.getByTestId("bots-next-upkeep-place")).toBeVisible();
 }
 
-function testId(id: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-}
-
 describe("Memories and research", () => {
   for (const width of [1440, 390]) {
     it(`${width}px: opens in place from Memory for the Bot's newest chat`, async () => {
       await openPlace("memory", width);
       await page.getByTestId("bots-next-memory-research").click();
+      // A modal over the place (a bottom sheet on a phone), which keeps its own heading.
+      await expect.element(page.getByText(/^Writer · /)).toBeVisible();
       await expect
         .element(page.getByTestId("bots-next-upkeep-heading"))
-        .toHaveTextContent("Writer's memories and research");
-      await expect.element(page.getByTestId("bots-next-knowledge")).toBeVisible();
-      await expect.element(page.getByText("Computer: host")).toBeVisible();
+        .toHaveTextContent("Writer's memory");
+      await expect.element(page.getByText(/^Computer: /)).toBeVisible();
       // The host is asked for the newest chat's agent, never the older one.
       await expect.poll(() => knowledgeRequests().length).toBeGreaterThan(0);
       const agents = new Set(knowledgeRequests().map((request) => request.agentId));
@@ -322,17 +319,15 @@ describe("Memories and research", () => {
   it("opens what the Bot learned from Skills, in place", async () => {
     await openPlace("skills");
     await page.getByTestId("bots-next-skills-review").click();
-    await expect
-      .element(page.getByTestId("bots-next-upkeep-heading"))
-      .toHaveTextContent("Writer's memories and research");
+    await expect.element(page.getByRole("dialog")).toBeVisible();
   });
 
   it("goes back to Memory when closed", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
-    await expect.element(page.getByTestId("bots-next-knowledge")).toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
-    expect(testId("bots-next-knowledge")).toBeNull();
+    await expect.element(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("button", { name: "common.actions.close" }).click();
+    await expect.poll(() => document.querySelector('[role="dialog"]')).toBeNull();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
       .toHaveTextContent("Writer's memory");

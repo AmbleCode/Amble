@@ -6,7 +6,7 @@
 import { router } from "expo-router";
 import { randomUUID } from "expo-crypto";
 import { useCallback, useMemo, type ComponentProps } from "react";
-import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
+import { getHostRuntimeStore, isHostRuntimeConnected, useHosts } from "@/runtime/host-runtime";
 import { buildNewWorkspaceDraftKey, generateDraftId } from "@/stores/draft-keys";
 import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -20,6 +20,7 @@ import {
   requestBotsResearch,
   requestBotsTeachDraft,
   supportsBotsKnowledge,
+  supportsBotsMemoryCuration,
   supportsBotsResearch,
   supportsBotsTeachDrafts,
 } from "../host-capabilities";
@@ -62,6 +63,11 @@ export function useKnowledgeHost({
   knowledgeReviews,
   startNewConversation,
 }: KnowledgeHostInput) {
+  const hosts = useHosts();
+  const computerName = useCallback(
+    (serverId: string) => hosts.find((host) => host.serverId === serverId)?.label || undefined,
+    [hosts],
+  );
   const prepareLearning = useCallback(
     async (target: BotsKnowledgeTarget, task: string) => {
       await prepareBotsLearningDraft(
@@ -138,8 +144,10 @@ export function useKnowledgeHost({
   );
   const knowledgePorts = useMemo<ComponentProps<typeof BotsKnowledgePanel>["ports"]>(
     () => ({
+      computerName,
       request: requestBotsKnowledge,
       supports: supportsBotsKnowledge,
+      curates: supportsBotsMemoryCuration,
       createId: generateDraftId,
       confirm: confirmDialog,
       addContext: async (target, text) => {
@@ -202,6 +210,7 @@ export function useKnowledgeHost({
       },
     }),
     [
+      computerName,
       addContext,
       knowledgeReviews.reviewProjectMemory,
       knowledgeReviews.prepareNewSkill,

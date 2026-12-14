@@ -212,6 +212,18 @@ export const ko: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Bot은 나를 위해 일할 때 이 정보를 사용합니다. 항목을 끄면 삭제하지 않고 사용을 중지할 수 있습니다.",
   "Edit or delete this memory": "이 기억 편집 또는 삭제",
+  "All · {0}": "전체 · {0}",
+  "Pinned · {0}": "고정됨 · {0}",
+  "Written by you · {0}": "직접 작성 · {0}",
+  "Learned · {0}": "학습됨 · {0}",
+  "Archived · {0}": "보관됨 · {0}",
+  Pinned: "고정됨",
+  Archived: "보관됨",
+  Pin: "고정",
+  Unpin: "고정 해제",
+  Archive: "보관",
+  Restore: "복원",
+  "No memories in this view.": "이 보기에는 메모리가 없습니다.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "검토되지 않았습니다. 확인하면 Bot이 사용합니다.",
   Confirm: "확인",
@@ -392,7 +404,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "이 Bot이 학습한 내용 검토",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
-  "{{name}}'s memories and research": "{{name}}의 기억과 리서치",
   Spaces: "스페이스",
   "Close Spaces": "스페이스 닫기",
   Space: "스페이스",

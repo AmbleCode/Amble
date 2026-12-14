@@ -801,6 +801,8 @@ describe("memories", () => {
       ["m-1", "person", "Keep it plain."],
       ["m-2", "person", "Keep it plain."],
     ]);
+    // Who it came from is the person or the Bot, never the memory's own title.
+    expect(memories.map((memory) => memory.provenance)).toEqual(["You", "You"]);
     expect(calls).toContain(`botKnowledge:snapshot:${AGENT_A}`);
   });
 

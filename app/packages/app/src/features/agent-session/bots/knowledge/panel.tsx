@@ -52,13 +52,18 @@ import { botToolRef } from "../bot-tool-names";
 import { BotsSkillPublication } from "./skill-publication";
 import { BotsTeachSection } from "./teach";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
+import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict, MemoryConsent } from "./memory-notices";
 import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface BotsKnowledgePanelPorts {
+  /** The name the person knows a computer by; absent or unknown reads as a saved computer. */
+  computerName?(serverId: string): string | undefined;
   request(serverId: string, request: BotKnowledgeRequest): Promise<BotKnowledgeResult>;
   supports(serverId: string): boolean;
+  /** COMPAT(botMemoryCuration): whether that computer can pin and archive memories. */
+  curates?(serverId: string): boolean;
   createId(): string;
   confirm(input: {
     title: string;
@@ -127,7 +132,6 @@ export function BotsKnowledgePanel({
   chat,
   dot,
   ports,
-  onClose,
   active = true,
   initialTab = "research",
 }: {
@@ -135,11 +139,11 @@ export function BotsKnowledgePanel({
   chat: DotChat | null;
   dot: Dot | null;
   ports: BotsKnowledgePanelPorts;
-  onClose(): void;
   active?: boolean;
   initialTab?: "research" | "memories" | "learning";
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
   const [draftId, setDraftId] = useState(chat?.draftId ?? "");
   const chats = data.chats.filter(
     (entry) => entry.dotId === dot?.id && entry.serverId && entry.agentId && entry.workspaceId,
@@ -189,7 +193,7 @@ export function BotsKnowledgePanel({
         options={chats.map((entry) => ({
           id: entry.draftId,
           value: entry.draftId,
-          label: `${entry.title || t("Conversation")} · ${entry.serverId}`,
+          label: `${entry.title || t("Conversation")} · ${ports.computerName?.(entry.serverId ?? "") ?? k("computerSaved")}`,
         }))}
         onChange={setDraftId}
       />
@@ -219,25 +223,17 @@ export function BotsKnowledgePanel({
             <KnowledgeContent
               target={entry.target}
               dot={data.dots.find((item) => item.id === entry.target.dotId) ?? entry.dot}
+              data={data}
               ports={ports}
+              supported={ports.supports(entry.target.serverId)}
               active={active && selectedInstance && ports.supports(entry.target.serverId)}
               initialTab={initialTab}
             />
           </View>
         );
       })}
-      <View style={styles.footer}>
-        <Button variant="outline" onPress={onClose}>
-          {t("Close")}
-        </Button>
-      </View>
     </View>
   );
-}
-
-function accessSummary(policy: BotKnowledgePolicy, loaded: boolean) {
-  const enabled = Object.values(policy).filter(Boolean).length;
-  return { enabled, open: !loaded || enabled === 0 };
 }
 
 function KnowledgeContent({
@@ -245,15 +241,28 @@ function KnowledgeContent({
   dot,
   ports,
   active,
+  supported,
   initialTab,
+  data,
 }: {
+  data: DotsData;
   target: BotsKnowledgeTarget;
   dot: Dot;
   ports: BotsKnowledgePanelPorts;
   active: boolean;
+  supported: boolean;
   initialTab: "research" | "memories" | "learning";
 }) {
   const { t } = useTranslation();
+  // What the person calls a conversation and a Bot, where a record only holds its id.
+  const chatTitle = useCallback(
+    (agentId: string) => data.chats.find((chat) => chat.agentId === agentId)?.title || undefined,
+    [data.chats],
+  );
+  const botName = useCallback(
+    (dotId: string) => data.dots.find((item) => item.id === dotId)?.name.trim() || undefined,
+    [data.dots],
+  );
   const latest = useRef(ports);
   latest.current = ports;
   const alive = useRef(true);
@@ -263,6 +272,7 @@ function KnowledgeContent({
     createBotsKnowledgeModel(target, {
       request: (serverId, request) => latest.current.request(serverId, request),
       isCurrent: () => alive.current && current.current && latest.current.supports(target.serverId),
+      curates: (serverId) => !!latest.current.curates?.(serverId),
     }),
   );
   useEffect(() => {
@@ -276,7 +286,12 @@ function KnowledgeContent({
   }, [model, active]);
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const [tab, setTab] = useState<"research" | "memories" | "learning">(initialTab);
-  const [feedback, setFeedback] = useState("");
+  // A message belongs to the tab it was raised on, so one tab's failure never shows on another.
+  const [feedback, setFeedback] = useState<{ tab: string; text: string } | null>(null);
+  const shownTab = useRef(tab);
+  shownTab.current = tab;
+  const [accessTouched, setAccessTouched] = useState(false);
+  const k = useBotsKnowledgeText();
   const binding = state.snapshot?.binding;
   const policy = binding?.policy ?? disabledPolicy;
   const disabled = !active || state.busy || !!state.pending;
@@ -294,6 +309,7 @@ function KnowledgeContent({
         }))
       )
         return;
+      setAccessTouched(true);
       const result = await model.execute({
         action: "bind_policy",
         agentId: target.agentId,
@@ -313,12 +329,18 @@ function KnowledgeContent({
     void changePolicy("memory", true);
   }, [changePolicy]);
   const notify = useCallback((message: string) => {
-    if (alive.current && current.current) setFeedback(message);
+    if (alive.current && current.current) setFeedback({ tab: shownTab.current, text: message });
+  }, []);
+  const notifyLearning = useCallback((message: string) => {
+    if (alive.current && current.current) setFeedback({ tab: "learning", text: message });
   }, []);
   const refresh = useCallback(() => {
     void model.refresh();
   }, [model]);
-  const access = accessSummary(policy, !!state.snapshot);
+  const enabled = Object.values(policy).filter(Boolean).length;
+  const allOff = !!state.snapshot && enabled === 0;
+  // Nothing was read at all: the notice and the switches are all there is to show.
+  const blocked = !state.snapshot && !!state.error && !state.pending;
   const tabOptions = useMemo(
     () => [
       { value: "research" as const, label: t("Research") },
@@ -327,18 +349,21 @@ function KnowledgeContent({
     ],
     [t],
   );
+  const switches = (
+    <AccessSwitches
+      policy={policy}
+      disabled={disabled || !state.snapshot}
+      onChange={changePolicy}
+    />
+  );
   return (
     <View style={styles.section}>
       <View style={styles.headerRow}>
-        <View style={styles.headerText}>
-          <Text style={styles.headerTitle} numberOfLines={1}>
-            {dot.name.trim() || t("Unnamed bot")}
-          </Text>
-          <Text style={styles.muted} numberOfLines={1}>
-            {t("Computer")}: {target.serverId}
-          </Text>
-        </View>
+        <Text style={styles.headerText} numberOfLines={1}>
+          {t("Computer")}: {ports.computerName?.(target.serverId) ?? k("computerSaved")}
+        </Text>
         <Button
+          size="sm"
           variant="ghost"
           leftIcon={RefreshCw}
           accessibilityLabel={t("Refresh records")}
@@ -348,118 +373,175 @@ function KnowledgeContent({
           {state.busy ? t("Working…") : undefined}
         </Button>
       </View>
-      <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
-      <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
-      <LoadingNotice state={state} />
-      {!!feedback && (
-        <Text accessibilityLiveRegion="polite" style={styles.muted}>
-          {feedback}
-        </Text>
+      {blocked ? (
+        <View style={styles.accessNotice} accessibilityRole="alert" testID="knowledge-state">
+          <View style={styles.noticeText}>
+            <Text style={styles.text}>{k(stateHeadline(state.error ?? "", false))}</Text>
+            <Text style={styles.muted}>
+              {k(stateNextStep(state.error ?? "", false))} ({state.error})
+            </Text>
+          </View>
+          {switches}
+        </View>
+      ) : (
+        <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
       )}
-      {/* Keep forms mounted across tabs so a disclosure cannot discard a draft. */}
-      <View style={tab !== "research" ? hiddenStyle : undefined}>
-        <ResearchWorkflowEntry
-          render={ports.renderResearch}
-          target={target}
-          active={active}
-          disabled={disabled}
-          selected={tab === "research"}
-          onCaptured={refresh}
-        />
-        <ResearchSection
-          target={target}
-          dot={dot}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-        />
-      </View>
-      <View style={tab !== "memories" ? hiddenStyle : undefined}>
-        <MemoriesSection
-          target={target}
-          dot={dot}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-          onTurnOnMemory={enableMemory}
-        />
-      </View>
-      <View style={tab !== "learning" ? hiddenStyle : undefined}>
-        <LearningStatusCard
-          snapshot={state.snapshot}
-          error={state.error}
-          start={startLearning}
-          notify={notify}
-        />
-        <TeachWorkflow
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled || tab !== "learning"}
-          notify={notify}
-        />
-        {ports.learning && (
-          <BotsLearningSetup
+      {supported && <LoadingNotice state={state} />}
+      {allOff && (
+        <View style={styles.accessNotice} testID="bot-knowledge-access">
+          <View style={styles.noticeText}>
+            <Text style={styles.text}>{k("accessOffTitle")}</Text>
+            <Text style={styles.muted}>{k("accessOffHint")}</Text>
+          </View>
+          {switches}
+        </View>
+      )}
+      {!!state.snapshot && !allOff && (
+        <SettingsDisclosureRow
+          title={t("Access & permissions")}
+          description={t("{{count}} of 4 enabled", { count: enabled })}
+          defaultOpen={accessTouched}
+          testID="bot-knowledge-access"
+        >
+          <View style={styles.accessBody}>
+            {switches}
+            <Text style={styles.muted}>
+              {t("Enrollment")}:{" "}
+              {binding?.enrollment.enabled
+                ? t(
+                    "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
+                  )
+                : t(
+                    "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
+                  )}
+            </Text>
+          </View>
+        </SettingsDisclosureRow>
+      )}
+      {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
+      <View style={state.snapshot ? styles.section : hiddenStyle}>
+        <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+        {feedback?.tab === tab && (
+          <Text accessibilityLiveRegion="polite" style={styles.muted}>
+            {feedback.text}
+          </Text>
+        )}
+        <View style={tab !== "research" ? hiddenStyle : undefined}>
+          <ResearchSection
             target={target}
-            ports={ports.learning}
-            active={active && tab === "learning" && !disabled}
-            confirm={ports.confirm}
+            dot={dot}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+          >
+            {ports.renderResearch && (
+              <DedicatedResearch
+                hidden={!policy.research}
+                render={ports.renderResearch}
+                target={target}
+                active={active}
+                disabled={disabled}
+                selected={tab === "research"}
+                onCaptured={refresh}
+              />
+            )}
+          </ResearchSection>
+        </View>
+        <View style={tab !== "memories" ? hiddenStyle : undefined}>
+          <MemoriesSection
+            target={target}
+            dot={dot}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+            onTurnOnMemory={enableMemory}
+            allOff={allOff}
+          />
+        </View>
+        <View style={tab !== "learning" ? hiddenStyle : styles.section}>
+          <LearningStatusCard
+            snapshot={state.snapshot}
+            error={state.error}
+            start={startLearning}
             notify={notify}
           />
-        )}
-        <LearningSection
+          <TeachWorkflow
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled || tab !== "learning"}
+            notify={notify}
+          />
+          <LearningSection
+            chatTitle={chatTitle}
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled || tab !== "learning"}
+            notify={notify}
+          />
+          {ports.learning && (
+            <SettingsDisclosureRow
+              title={t("Learning model and schedule")}
+              testID="bot-learning-setup"
+            >
+              <View style={styles.accessBody}>
+                <BotsLearningSetup
+                  bare
+                  target={target}
+                  ports={ports.learning}
+                  active={active && tab === "learning" && !disabled}
+                  confirm={ports.confirm}
+                  notify={notifyLearning}
+                />
+              </View>
+            </SettingsDisclosureRow>
+          )}
+        </View>
+        <BotsKnowledgeCleanup
+          botName={botName}
           target={target}
           model={model}
           ports={ports}
-          disabled={disabled || tab !== "learning"}
+          disabled={disabled}
           notify={notify}
         />
       </View>
-      <SettingsDisclosureRow
-        title={t("Access & permissions")}
-        description={t("{{count}} of 4 enabled", { count: access.enabled })}
-        defaultOpen={access.open}
-        testID="bot-knowledge-access"
-      >
-        <View style={styles.accessBody}>
-          {(
-            [
-              ["research", t("Research records")],
-              ["memory", t("Explicit specialist memories")],
-              ["learning", t("Reviewed learning proposals")],
-              ["skillDelivery", t("Apply approved skills")],
-            ] as const
-          ).map(([key, label]) => (
-            <CapabilitySwitch
-              key={key}
-              capability={key}
-              label={label}
-              value={policy[key]}
-              disabled={disabled || !state.snapshot}
-              onChange={changePolicy}
-            />
-          ))}
-          <Text style={styles.muted}>
-            {t("Enrollment")}:{" "}
-            {binding?.enrollment.enabled
-              ? t(
-                  "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
-                )
-              : t(
-                  "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
-                )}
-          </Text>
-        </View>
-      </SettingsDisclosureRow>
-      <BotsKnowledgeCleanup
-        target={target}
-        model={model}
-        ports={ports}
-        disabled={disabled}
-        notify={notify}
-      />
+    </View>
+  );
+}
+
+function AccessSwitches({
+  policy,
+  disabled,
+  onChange,
+}: {
+  policy: BotKnowledgePolicy;
+  disabled: boolean;
+  onChange(key: keyof BotKnowledgePolicy, value: boolean): Promise<void>;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.section}>
+      {(
+        [
+          ["research", t("Research records")],
+          ["memory", t("Explicit specialist memories")],
+          ["learning", t("Reviewed learning proposals")],
+          ["skillDelivery", t("Apply approved skills")],
+        ] as const
+      ).map(([key, label]) => (
+        <CapabilitySwitch
+          key={key}
+          capability={key}
+          label={label}
+          value={policy[key]}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      ))}
     </View>
   );
 }
@@ -656,6 +738,26 @@ function LoadingNotice({ state }: { state: BotsKnowledgeModelState }) {
     </Text>
   );
 }
+/** The separate research run, collapsed under the chat form that is the primary way. */
+function DedicatedResearch({
+  hidden,
+  ...entry
+}: Parameters<typeof ResearchWorkflowEntry>[0] & { hidden: boolean }) {
+  const k = useBotsKnowledgeText();
+  return (
+    <View style={hidden ? hiddenStyle : undefined}>
+      <SettingsDisclosureRow
+        title={k("researchDedicatedTitle")}
+        description={k("researchDedicatedHint")}
+        testID="bot-research-dedicated"
+      >
+        <View style={styles.accessBody}>
+          <ResearchWorkflowEntry {...entry} />
+        </View>
+      </SettingsDisclosureRow>
+    </View>
+  );
+}
 function ResearchSection({
   target,
   dot,
@@ -663,7 +765,8 @@ function ResearchSection({
   ports,
   disabled,
   notify,
-}: SectionProps & { dot: Dot }) {
+  children,
+}: SectionProps & { dot: Dot; children?: ReactNode }) {
   const { t } = useTranslation();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const { snapshot } = state;
@@ -673,8 +776,6 @@ function ResearchSection({
   const [urls, setUrls] = useState("");
   const [archiveQuery, setArchiveQuery] = useState("");
   const [preparing, setPreparing] = useState(false);
-  const [showChatSetup, setShowChatSetup] = useState(!ports.renderResearch);
-  const toggleChatSetup = useCallback(() => setShowChatSetup((value) => !value), []);
   const shown = (snapshot?.archive ?? []).filter((row) =>
     `${row.draft.title} ${row.draft.query} ${row.draft.brief}`
       .toLocaleLowerCase()
@@ -720,84 +821,77 @@ function ResearchSection({
     [model, target, disabled, notify],
   );
   return (
-    <SettingsSection title={t("Research")}>
-      <Text style={styles.muted}>{k("researchSourcesNote")}</Text>
-      <Text accessibilityRole="header" style={styles.text}>
-        {k("researchStartTitle")}
-      </Text>
-      <Text style={styles.muted}>{k("researchStartHint")}</Text>
-      <Button
-        variant="outline"
-        accessibilityState={showChatSetup ? expandedState : collapsedState}
-        onPress={toggleChatSetup}
-      >
-        {t("Prepare in chat")}
-      </Button>
-      <View style={showChatSetup ? styles.section : hiddenStyle}>
+    <View style={styles.section}>
+      {!snapshot?.binding?.policy.research && !!snapshot && (
         <Text style={styles.muted}>
-          {t(
-            "An Amble agent researches through its available permitted tools and records its actual sources. No new search service is activated.",
-          )}
+          {t("Allow Research records above before preparing research.")}
         </Text>
-        <Field label={t(ports.renderResearch ? "Agent research question" : "Research question")}>
-          <FormTextInput
-            accessibilityLabel={t(
-              ports.renderResearch ? "Agent research question" : "Research question",
-            )}
-            initialValue={task}
-            onChangeText={setTask}
-            maxLength={4000}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Field label={t("Topic queries (optional, up to three)")}>
-          <FormTextInput
-            accessibilityLabel={t("Topic queries")}
-            initialValue={queries}
-            onChangeText={setQueries}
-            maxLength={3004}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Field label={t("Public source URLs (optional, up to five)")}>
-          <FormTextInput
-            accessibilityLabel={t("Public source URLs")}
-            initialValue={urls}
-            onChangeText={setUrls}
-            maxLength={20500}
-            multiline
-            style={styles.editor}
-          />
-        </Field>
-        <Button
-          disabled={
-            disabled ||
-            preparing ||
-            !task.trim() ||
-            !ports.prepareResearch ||
-            !snapshot?.binding?.policy.research
-          }
-          onPress={prepare}
-        >
-          {t("Prepare research task")}
-        </Button>
-        {!snapshot?.binding?.policy.research && (
-          <Text style={styles.muted}>
-            {t("Allow Research records above before preparing research.")}
+      )}
+      {!!snapshot?.binding?.policy.research && (
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.text}>
+            {k("researchStartTitle")}
           </Text>
-        )}
-      </View>
-      <ResearchSaved
-        state={state}
-        shown={shown}
-        archiveQuery={archiveQuery}
-        onArchiveQuery={setArchiveQuery}
-        renderCapture={renderCapture}
-      />
-    </SettingsSection>
+          <Text style={styles.muted}>{k("researchStartHint")}</Text>
+          <Field label={t(ports.renderResearch ? "Agent research question" : "Research question")}>
+            <FormTextInput
+              accessibilityLabel={t(
+                ports.renderResearch ? "Agent research question" : "Research question",
+              )}
+              initialValue={task}
+              onChangeText={setTask}
+              maxLength={4000}
+              multiline
+              style={styles.editor}
+            />
+          </Field>
+          <SettingsDisclosureRow title={k("researchMoreTitle")} testID="research-more">
+            <View style={styles.accessBody}>
+              <Field label={t("Topic queries (optional, up to three)")}>
+                <FormTextInput
+                  accessibilityLabel={t("Topic queries")}
+                  initialValue={queries}
+                  onChangeText={setQueries}
+                  maxLength={3004}
+                  multiline
+                />
+              </Field>
+              <Field label={t("Public source URLs (optional, up to five)")}>
+                <FormTextInput
+                  accessibilityLabel={t("Public source URLs")}
+                  initialValue={urls}
+                  onChangeText={setUrls}
+                  maxLength={20500}
+                  multiline
+                />
+              </Field>
+            </View>
+          </SettingsDisclosureRow>
+          <View style={styles.actions}>
+            <Button
+              disabled={disabled || preparing || !task.trim() || !ports.prepareResearch}
+              onPress={prepare}
+            >
+              {t("Prepare research task")}
+            </Button>
+          </View>
+        </View>
+      )}
+      {children}
+      {(!!snapshot?.binding?.policy.research || hasSaved(snapshot)) && (
+        <ResearchSaved
+          state={state}
+          shown={shown}
+          archiveQuery={archiveQuery}
+          onArchiveQuery={setArchiveQuery}
+          renderCapture={renderCapture}
+        />
+      )}
+    </View>
   );
+}
+function hasSaved(snapshot: BotsKnowledgeModelState["snapshot"]) {
+  return !!snapshot && (!!snapshot.latestCapture || snapshot.archive.length > 0);
 }
 function ResearchSaved({
   state,
@@ -815,12 +909,13 @@ function ResearchSaved({
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = state;
-  const hasRecords = !!snapshot && (!!snapshot.latestCapture || snapshot.archive.length > 0);
+  const hasRecords = hasSaved(snapshot);
   return (
     <>
       <Text accessibilityRole="header" style={styles.text}>
         {k("researchSavedTitle")}
       </Text>
+      {hasRecords && <Text style={styles.muted}>{k("researchSourcesNote")}</Text>}
       {!snapshot && !state.error && <Text style={styles.muted}>{k("stateLoading")}</Text>}
       {snapshot && !hasRecords && <Text style={styles.muted}>{k("researchEmpty")}</Text>}
       {snapshot?.latestCapture && (
@@ -846,6 +941,12 @@ function ResearchSaved({
     </>
   );
 }
+const failureKey = {
+  SEARCH_UNAVAILABLE: "researchFailedSearch",
+  SOURCE_DENIED: "researchFailedDenied",
+  SOURCE_FAILED: "researchFailedSource",
+  CANCELLED: "researchFailedCancelled",
+} as const;
 const outcomeKey = {
   complete: "outcomeComplete",
   partial: "outcomePartial",
@@ -910,7 +1011,7 @@ function ResearchCaptureCard({
       {open && (
         <>
           <Text selectable style={styles.text}>
-            {capture.draft.title} · {capture.draft.status}
+            {capture.draft.title}
           </Text>
           <Text selectable style={styles.text}>
             {capture.draft.brief}
@@ -928,10 +1029,11 @@ function ResearchCaptureCard({
               {t("Limitation")}: {item}
             </Text>
           ))}
-          {!!capture.draft.errorCode && <Text style={styles.error}>{capture.draft.errorCode}</Text>}
+          {!!capture.draft.errorCode && (
+            <Text style={styles.error}>{k(failureKey[capture.draft.errorCode])}</Text>
+          )}
           <Text selectable style={styles.muted}>
-            {t("Agent-reported evidence")}: {capture.origin.agentId} ·{" "}
-            {new Date(capture.origin.createdAt).toLocaleString()} · {capture.id}
+            {t("Agent-reported evidence")} · {new Date(capture.origin.createdAt).toLocaleString()}
           </Text>
           <View style={styles.row}>
             <Button variant="outline" onPress={exportCapture}>
@@ -979,6 +1081,65 @@ function ResearchSource({
   );
 }
 
+const VIEW_LABELS = {
+  all: "memoryViewAll",
+  pinned: "memoryViewPinned",
+  written: "memoryViewWritten",
+  learned: "memoryViewLearned",
+  archived: "memoryViewArchived",
+} as const;
+function MemoryViews({
+  value,
+  counts,
+  curates,
+  onChange,
+}: {
+  value: MemoryView;
+  counts: Record<MemoryView, number>;
+  curates: boolean;
+  onChange(value: MemoryView): void;
+}) {
+  return (
+    <View style={styles.row} testID="memory-views">
+      {MEMORY_VIEWS.filter((name) => curates || (name !== "pinned" && name !== "archived")).map(
+        (name) => (
+          <MemoryViewButton
+            key={name}
+            name={name}
+            count={counts[name]}
+            selected={name === value}
+            onChange={onChange}
+          />
+        ),
+      )}
+    </View>
+  );
+}
+function MemoryViewButton({
+  name,
+  count,
+  selected,
+  onChange,
+}: {
+  name: MemoryView;
+  count: number;
+  selected: boolean;
+  onChange(value: MemoryView): void;
+}) {
+  const k = useBotsKnowledgeText();
+  const press = useCallback(() => onChange(name), [onChange, name]);
+  const state = useMemo(() => ({ selected }), [selected]);
+  return (
+    <Button
+      size="sm"
+      variant={selected ? "secondary" : "ghost"}
+      accessibilityState={state}
+      onPress={press}
+    >
+      {`${k(VIEW_LABELS[name])} · ${count}`}
+    </Button>
+  );
+}
 function MemoryFilter({
   count,
   value,
@@ -1082,7 +1243,8 @@ function MemoriesSection({
   disabled,
   notify,
   onTurnOnMemory,
-}: SectionProps & { dot: Dot; onTurnOnMemory(): void }) {
+  allOff,
+}: SectionProps & { dot: Dot; onTurnOnMemory(): void; allOff: boolean }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
@@ -1095,6 +1257,7 @@ function MemoriesSection({
     enabled: true,
   }));
   const [filter, setFilter] = useState("");
+  const [view, setView] = useState<MemoryView>("all");
   const createId = ports.createId;
   const {
     conflict,
@@ -1104,7 +1267,20 @@ function MemoriesSection({
     dismiss: dismissConflict,
   } = useMemoryConflict({ state, model, setDraft, createId, notify });
   const memories = snapshot?.memories ?? [];
-  const shownMemories = filterMemories(memories, filter);
+  const marks = state.marks;
+  const markOf = (memory: BotSpecialistMemory) => marks?.find((row) => row.memoryId === memory.id);
+  // Without pins and archive (an older computer) those two views do not exist.
+  const shownView = !marks && (view === "pinned" || view === "archived") ? "all" : view;
+  const curated = curateMemories(
+    memories,
+    (memory) => ({
+      written: memory.origin.method === "explicit-save",
+      pinned: !!markOf(memory)?.pinned,
+      archived: !!markOf(memory)?.archived,
+    }),
+    shownView,
+  );
+  const shownMemories = filterMemories(curated.shown, filter);
   const [projectOpen, setProjectOpen] = useState(false);
   const [projectBusy, setProjectBusy] = useState(false);
   const legacyProjectMemory =
@@ -1185,7 +1361,9 @@ function MemoriesSection({
   const bot = dot.name.trim() || t("Unnamed bot");
   return (
     <SettingsSection title={t("Explicit specialist memories")}>
-      <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
+      {!allOff && (
+        <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
+      )}
       <Text style={styles.muted}>{k("memoryWhat")}</Text>
       {conflict && (
         <MemoryConflict
@@ -1198,53 +1376,66 @@ function MemoriesSection({
           onDismiss={dismissConflict}
         />
       )}
-      <Text accessibilityRole="header" style={styles.text}>
-        {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
-      </Text>
-      {editing && (
-        <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+      {(!!snapshot?.binding?.policy.memory || editing) && (
+        <View style={styles.section}>
+          <Text accessibilityRole="header" style={styles.text}>
+            {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
+          </Text>
+          {editing && (
+            <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+          )}
+          <Field label={t("Memory title")}>
+            <FormTextInput
+              key={`${draft.id}:title`}
+              accessibilityLabel={t("Memory title")}
+              initialValue={draft.title}
+              onChangeText={changeTitle}
+              maxLength={160}
+            />
+          </Field>
+          <Field label={t("Memory text")}>
+            <FormTextInput
+              key={`${draft.id}:text`}
+              accessibilityLabel={t("Memory text")}
+              initialValue={draft.text}
+              onChangeText={changeText}
+              maxLength={4000}
+              multiline
+              style={styles.editor}
+            />
+          </Field>
+          <View style={styles.row}>
+            <Button
+              disabled={
+                disabled ||
+                !draft.title.trim() ||
+                !draft.text.trim() ||
+                !snapshot?.binding?.policy.memory
+              }
+              onPress={save}
+            >
+              {editing ? k("memorySaveChanges") : k("memoryAdd")}
+            </Button>
+            {editing && (
+              <Button variant="ghost" disabled={disabled} onPress={newMemory}>
+                {k("memoryCancelEdit")}
+              </Button>
+            )}
+          </View>
+        </View>
       )}
-      <Field label={t("Memory title")}>
-        <FormTextInput
-          key={`${draft.id}:title`}
-          accessibilityLabel={t("Memory title")}
-          initialValue={draft.title}
-          onChangeText={changeTitle}
-          maxLength={160}
-        />
-      </Field>
-      <Field label={t("Memory text")}>
-        <FormTextInput
-          key={`${draft.id}:text`}
-          accessibilityLabel={t("Memory text")}
-          initialValue={draft.text}
-          onChangeText={changeText}
-          maxLength={4000}
-          multiline
-          style={styles.editor}
-        />
-      </Field>
-      <View style={styles.row}>
-        <Button
-          disabled={
-            disabled ||
-            !draft.title.trim() ||
-            !draft.text.trim() ||
-            !snapshot?.binding?.policy.memory
-          }
-          onPress={save}
-        >
-          {editing ? k("memorySaveChanges") : k("memoryAdd")}
-        </Button>
-        {editing && (
-          <Button variant="ghost" disabled={disabled} onPress={newMemory}>
-            {k("memoryCancelEdit")}
-          </Button>
-        )}
-      </View>
       <Text accessibilityRole="header" style={styles.text}>
-        {k("memorySavedTitle", { count: memories.length })}
+        {/* The same number as "All": an archived memory is counted under Archived only. */}
+        {k("memorySavedTitle", { count: curated.counts.all })}
       </Text>
+      {memories.length > 0 && (
+        <MemoryViews
+          value={shownView}
+          counts={curated.counts}
+          curates={!!marks}
+          onChange={setView}
+        />
+      )}
       <MemoryFilter count={memories.length} value={filter} onChange={setFilter} />
       {shownMemories.map((memory) => (
         <MemoryCard
@@ -1261,6 +1452,9 @@ function MemoriesSection({
           projectBusy={projectBusy}
           canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
           canRecall={!!snapshot?.binding?.policy.memory}
+          curates={!!marks}
+          pinned={!!markOf(memory)?.pinned}
+          archived={!!markOf(memory)?.archived}
         />
       ))}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
@@ -1290,6 +1484,9 @@ function MemoryCard({
   projectBusy,
   canReview,
   canRecall,
+  curates,
+  pinned,
+  archived,
 }: SectionProps & {
   memory: BotSpecialistMemory;
   bot: string;
@@ -1298,6 +1495,9 @@ function MemoryCard({
   projectBusy: boolean;
   canReview: boolean;
   canRecall: boolean;
+  curates: boolean;
+  pinned: boolean;
+  archived: boolean;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
@@ -1354,18 +1554,18 @@ function MemoryCard({
         {memory.title}
       </Text>
       <View style={styles.row}>
-        <StatusBadge
-          label={memory.enabled ? t("Recall enabled") : t("Recall disabled")}
-          variant={memory.enabled ? "success" : "muted"}
-        />
+        <MemoryBadges enabled={memory.enabled} pinned={pinned} archived={archived} />
         <Text style={styles.muted}>{k("memoryScope", { bot })}</Text>
       </View>
       <Text selectable numberOfLines={3} style={styles.text}>
         {memory.text}
       </Text>
       <Text selectable style={styles.muted}>
-        {memory.origin.method} · {memory.origin.agentId} · {t("Changed")}{" "}
-        {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")} {memory.revision}
+        {memory.origin.method === "explicit-save"
+          ? k("memoryByYou")
+          : k("memoryLearnedBy", { bot })}{" "}
+        · {t("Changed")} {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")}{" "}
+        {memory.revision}
       </Text>
       <View style={styles.row}>
         <Button
@@ -1376,14 +1576,27 @@ function MemoryCard({
         >
           {k("memoryEdit")}
         </Button>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
-          onPress={toggle}
-        >
-          {memory.enabled ? t("Disable recall") : t("Enable recall")}
-        </Button>
+        {/* An archived memory comes back with Restore, which puts its recall back as it was. */}
+        {!archived && (
+          <Button
+            variant="outline"
+            disabled={disabled}
+            accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
+            onPress={toggle}
+          >
+            {memory.enabled ? t("Disable recall") : t("Enable recall")}
+          </Button>
+        )}
+        {curates && (
+          <MemoryCurateButtons
+            memory={memory}
+            model={model}
+            target={target}
+            disabled={disabled || !canRecall}
+            pinned={pinned}
+            archived={archived}
+          />
+        )}
         <Button
           variant="outline"
           disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
@@ -1415,6 +1628,84 @@ function MemoryCard({
   );
 }
 
+function MemoryBadges({
+  enabled,
+  pinned,
+  archived,
+}: {
+  enabled: boolean;
+  pinned: boolean;
+  archived: boolean;
+}) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  if (archived) return <StatusBadge label={k("memoryArchived")} variant="muted" />;
+  return (
+    <>
+      <StatusBadge
+        label={enabled ? t("Recall enabled") : t("Recall disabled")}
+        variant={enabled ? "success" : "muted"}
+      />
+      {pinned && <StatusBadge label={k("memoryPinned")} variant="success" />}
+    </>
+  );
+}
+
+function MemoryCurateButtons({
+  memory,
+  model,
+  target,
+  disabled,
+  pinned,
+  archived,
+}: {
+  memory: BotSpecialistMemory;
+  model: BotsKnowledgeModel;
+  target: BotsKnowledgeTarget;
+  disabled: boolean;
+  pinned: boolean;
+  archived: boolean;
+}) {
+  const k = useBotsKnowledgeText();
+  const mark = useCallback(
+    (change: { pinned?: boolean; archived?: boolean }) =>
+      void model.execute({
+        action: "set_memory_mark",
+        agentId: target.agentId,
+        memoryId: memory.id,
+        expectedRevision: memory.revision,
+        ...change,
+      }),
+    [model, target.agentId, memory.id, memory.revision],
+  );
+  const pin = useCallback(() => mark({ pinned: !pinned }), [mark, pinned]);
+  const archive = useCallback(() => mark({ archived: !archived }), [mark, archived]);
+  const pinLabel = pinned ? k("memoryUnpin") : k("memoryPin");
+  const archiveLabel = archived ? k("memoryRestore") : k("memoryArchive");
+  return (
+    <>
+      {!archived && (
+        <Button
+          variant="outline"
+          disabled={disabled}
+          accessibilityLabel={`${pinLabel}: ${memory.title}`}
+          onPress={pin}
+        >
+          {pinLabel}
+        </Button>
+      )}
+      <Button
+        variant="outline"
+        disabled={disabled}
+        accessibilityLabel={`${archiveLabel}: ${memory.title}`}
+        onPress={archive}
+      >
+        {archiveLabel}
+      </Button>
+    </>
+  );
+}
+
 function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
   return {
     learning: !!snapshot?.binding?.policy.learning,
@@ -1423,7 +1714,14 @@ function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
     eligible: !!snapshot?.latestCapture?.learningEligible,
   };
 }
-function LearningSection({ target, model, ports, disabled, notify }: SectionProps) {
+function LearningSection({
+  target,
+  model,
+  ports,
+  disabled,
+  notify,
+  chatTitle,
+}: SectionProps & { chatTitle(agentId: string): string | undefined }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
@@ -1452,6 +1750,8 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
   const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
   const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
   const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
+  const skillNames = useAppliedSkillNames(target, ports, snapshot, !disabled);
+  const captureName = useCaptureName(evidence, snapshot);
   const proposalDisplay = useMemo(
     () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
     [proposalKind, t],
@@ -1558,21 +1858,27 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
         "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
       )}
     >
-      <SelectField
-        label={t("Proposal type")}
-        value={proposalKind}
-        selectedDisplay={proposalDisplay}
-        placeholder={t("Choose a proposal type")}
-        emptyText={t("No proposal types")}
-        options={proposalOptions}
-        onChange={changeKind}
-      />
-      <Button
-        disabled={disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible}
-        onPress={prepare}
-      >
-        {t("Prepare learning proposal")}
-      </Button>
+      {learning && enrolled && eligible && (
+        <View style={styles.section}>
+          <SelectField
+            label={t("Proposal type")}
+            value={proposalKind}
+            selectedDisplay={proposalDisplay}
+            placeholder={t("Choose a proposal type")}
+            emptyText={t("No proposal types")}
+            options={proposalOptions}
+            onChange={changeKind}
+          />
+          <Button
+            disabled={
+              disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible
+            }
+            onPress={prepare}
+          >
+            {t("Prepare learning proposal")}
+          </Button>
+        </View>
+      )}
       {(!enrolled || !eligible) && (
         <Text style={styles.muted}>
           {t(
@@ -1606,6 +1912,9 @@ function LearningSection({ target, model, ports, disabled, notify }: SectionProp
             onPrepareNew={prepareNew}
             preparingNewSkill={preparingNewSkill}
             canDeliver={learning && skillDelivery}
+            source={chatTitle(proposal.origin.agentId)}
+            captureName={captureName}
+            appliedName={appliedSkillName(skillNames, proposal)}
           />
         </Fragment>
       ))}
@@ -1634,6 +1943,10 @@ interface ProposalProps extends SectionProps {
   onPrepareNew(proposal: BotLearningProposal): Promise<void>;
   preparingNewSkill: boolean;
   canDeliver: boolean;
+  /** The title of the conversation that proposed it, when this device knows it. */
+  source?: string;
+  captureName(id: string): string | undefined;
+  appliedName?: string;
 }
 function LearningProposalCard({
   proposal,
@@ -1648,6 +1961,9 @@ function LearningProposalCard({
   onPrepareNew,
   preparingNewSkill,
   canDeliver,
+  source,
+  captureName,
+  appliedName,
 }: ProposalProps) {
   const { t } = useTranslation();
   const skillReady =
@@ -1712,13 +2028,14 @@ function LearningProposalCard({
         {proposal.content}
       </Text>
       <Text selectable style={styles.muted}>
-        {t("Evidence capture IDs")}: {proposal.captureIds.join(", ")} · {t("Source conversation")}:{" "}
-        {proposal.origin.agentId}
+        {source ? `${t("Source conversation")}: ${source} · ` : ""}
+        {new Date(proposal.origin.createdAt).toLocaleString()}
       </Text>
-      {proposal.captureIds.map((id) => (
+      {proposal.captureIds.map((id, index) => (
         <ProposalEvidence
           key={id}
           id={id}
+          name={captureName(id) ?? (proposal.captureIds.length > 1 ? String(index + 1) : undefined)}
           capture={evidence[id]}
           disabled={disabled}
           onRead={readEvidence}
@@ -1766,12 +2083,58 @@ function LearningProposalCard({
       )}
       {proposal.appliedSkill && (
         <Text selectable style={styles.muted}>
-          {t("Applied to existing skill")}: {proposal.appliedSkill.id} ·{" "}
-          {proposal.appliedSkill.revision}
+          {appliedName ? `${t("Applied to existing skill")}: ${appliedName}` : k("proposalApplied")}
         </Text>
       )}
     </View>
   );
+}
+/** A record already read, the newest or an archived one names its evidence before it is opened. */
+function useCaptureName(
+  evidence: Record<string, BotResearchCapture>,
+  snapshot: BotsKnowledgeModelState["snapshot"],
+) {
+  return useCallback(
+    (id: string) =>
+      [evidence[id], snapshot?.latestCapture, ...(snapshot?.archive ?? [])].find(
+        (row) => row?.id === id,
+      )?.draft.title,
+    [evidence, snapshot],
+  );
+}
+function appliedSkillName(names: ReadonlyMap<string, string>, proposal: BotLearningProposal) {
+  return names.get(proposal.appliedSkill?.id ?? "");
+}
+/** The names of the skills that approved drafts were applied to, read only when one was. */
+function useAppliedSkillNames(
+  target: BotsKnowledgeTarget,
+  ports: BotsKnowledgePanelPorts,
+  snapshot: BotsKnowledgeModelState["snapshot"],
+  active: boolean,
+): ReadonlyMap<string, string> {
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const applied = (snapshot?.proposals ?? [])
+    .flatMap((row) => row.appliedSkill?.id ?? [])
+    .join("\n");
+  const latest = useRef(ports);
+  latest.current = ports;
+  useEffect(() => {
+    if (!applied || !active) return;
+    let current = true;
+    // A plain read beside the panel's own requests; without it the card just says it was applied.
+    void latest.current
+      .request(target.serverId, { action: "list_skills", agentId: target.agentId })
+      .then((result) => {
+        if (current && result.type === "skills")
+          setNames(new Map(result.skills.map((skill) => [skill.id, skill.name])));
+        return null;
+      })
+      .catch(() => null);
+    return () => {
+      current = false;
+    };
+  }, [applied, active, target.serverId, target.agentId]);
+  return names;
 }
 function SkillReadyNotes({ hasPrepare, canDeliver }: { hasPrepare: boolean; canDeliver: boolean }) {
   const { t } = useTranslation();
@@ -1835,28 +2198,31 @@ function ApprovalConsequence({ kind }: { kind: BotLearningProposal["kind"] }) {
 }
 function ProposalEvidence({
   id,
+  name,
   capture,
   disabled,
   onRead,
 }: {
   id: string;
+  name?: string;
   capture?: BotResearchCapture;
   disabled: boolean;
   onRead(id: string): Promise<void>;
 }) {
   const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
   const read = useCallback(() => {
     void onRead(id);
   }, [onRead, id]);
   return (
     <View style={styles.section}>
       <Button variant="outline" disabled={disabled} onPress={read}>
-        {t("Review evidence")} · {id}
+        {name ? `${t("Review evidence")} · ${name}` : t("Review evidence")}
       </Button>
       {capture && (
         <>
           <Text selectable style={styles.text}>
-            {capture.draft.title} · {capture.draft.status}
+            {capture.draft.title} · {k(outcomeKey[capture.draft.status])}
           </Text>
           <Text selectable style={styles.muted}>
             {capture.draft.query}

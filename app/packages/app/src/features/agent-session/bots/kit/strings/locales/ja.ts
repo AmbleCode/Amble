@@ -215,6 +215,18 @@ export const ja: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Bot はあなたのために作業するときにこれらの情報を使います。オフにすると、削除せずに使用を止められます。",
   "Edit or delete this memory": "この記憶を編集または削除",
+  "All · {0}": "すべて · {0}",
+  "Pinned · {0}": "固定 · {0}",
+  "Written by you · {0}": "自分で記入 · {0}",
+  "Learned · {0}": "学習 · {0}",
+  "Archived · {0}": "アーカイブ · {0}",
+  Pinned: "固定済み",
+  Archived: "アーカイブ済み",
+  Pin: "固定",
+  Unpin: "固定を解除",
+  Archive: "アーカイブ",
+  Restore: "復元",
+  "No memories in this view.": "この表示にはメモリーがありません。",
   "Not reviewed. Your Bots use it once you confirm it.":
     "未確認です。確認すると Bot が使用します。",
   Confirm: "確認",
@@ -397,7 +409,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "この Bot が学んだことを確認",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
-  "{{name}}'s memories and research": "{{name}} の記憶とリサーチ",
   Spaces: "スペース",
   "Close Spaces": "スペースを閉じる",
   Space: "スペース",

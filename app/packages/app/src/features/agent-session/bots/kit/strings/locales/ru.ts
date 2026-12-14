@@ -215,6 +215,18 @@ export const ru: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "Ваши боты используют эти сведения, когда работают для вас. Выключите запись, чтобы не использовать её, но не удалять.",
   "Edit or delete this memory": "Изменить или удалить эту запись",
+  "All · {0}": "Все · {0}",
+  "Pinned · {0}": "Закреплённые · {0}",
+  "Written by you · {0}": "Написанные вами · {0}",
+  "Learned · {0}": "Выученные · {0}",
+  "Archived · {0}": "Архив · {0}",
+  Pinned: "Закреплено",
+  Archived: "В архиве",
+  Pin: "Закрепить",
+  Unpin: "Открепить",
+  Archive: "В архив",
+  Restore: "Восстановить",
+  "No memories in this view.": "В этом списке нет воспоминаний.",
   "Not reviewed. Your Bots use it once you confirm it.":
     "Не проверено. Ваши боты будут использовать это после вашего подтверждения.",
   Confirm: "Подтвердить",
@@ -399,7 +411,6 @@ export const ru: Readonly<Record<Source, string>> = {
   "Review what this Bot learned": "Просмотреть, чему научился этот бот",
   "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
     "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот.",
-  "{{name}}'s memories and research": "Память и исследования: {{name}}",
   Spaces: "Пространства",
   "Close Spaces": "Закрыть Пространства",
   Space: "Пространство",
