@@ -41,12 +41,19 @@ test("failed service output remains visible and a retry replaces it", async ({ p
     await waitForWorkspaceTabsVisible(page);
     await openWorkspaceScriptsMenu(page);
     await startWorkspaceScriptFromMenu(page, "broken");
+    // Retained output is a disclosure that rests closed, showing its last line.
+    await page.getByTestId("script-output-toggle-broken").click();
     await expect(page.getByTestId("script-output-broken")).toContainText("FIRST_FAILURE", {
       timeout: 30000,
     });
     await expect(page.getByTestId("workspace-scripts-item-broken")).toContainText("exit 23");
     await writeFile(filename, 'console.error("SECOND_FAILURE"); process.exit(24);');
     await startWorkspaceScriptFromMenu(page, "broken");
+    // A new exit closes the disclosure again, so open it once the retry has exited.
+    await expect(page.getByTestId("workspace-scripts-item-broken")).toContainText("exit 24", {
+      timeout: 30000,
+    });
+    await page.getByTestId("script-output-toggle-broken").click();
     await expect(page.getByTestId("script-output-broken")).toContainText("SECOND_FAILURE", {
       timeout: 30000,
     });
