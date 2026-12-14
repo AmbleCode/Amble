@@ -343,6 +343,8 @@ for (const [width, theme] of [
       await waitForBotsHost(page, serverId);
       await page.setViewportSize({ width, height: 900 });
       await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
+      // A wide window comes back on the Bot last open, its draft included.
+      if (width >= 900) await expect(composer).toHaveValue("Keep this unsent specialist draft");
       // Reopen the bot whose retained chat and draft survived the reload.
       await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Keep this unsent specialist draft");

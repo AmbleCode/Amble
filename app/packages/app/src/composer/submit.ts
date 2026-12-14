@@ -59,6 +59,8 @@ export interface AgentInputSubmitActionInput<TAttachment> {
   /** Puts attachments back ahead of the ones added since they were sent. */
   prependAttachments?: (attachments: TAttachment[]) => void;
   getDraftRevision: () => number;
+  /** False once the composer has moved to another draft; a late failure then shows no error. */
+  isCurrent?: () => boolean;
   setSendError: (message: string | null) => void;
   setIsProcessing: (isProcessing: boolean) => void;
   onSubmitError?: (error: unknown) => void;
@@ -79,6 +81,27 @@ function restoreUnsent<TAttachment>(
     input.setUserInput(unsent.message);
     input.prependAttachments?.(unsent.attachments);
   }
+}
+
+function submissionErrorMessage(error: unknown, fallback?: string): string {
+  return error instanceof Error
+    ? error.message
+    : (fallback ?? i18n.t("composer.errors.failedToSend"));
+}
+
+/**
+ * A processing setter owned by one submission: once a newer one has claimed the composer, the
+ * older one can no longer unlock it.
+ */
+export function claimProcessing(
+  latest: { current: number },
+  setIsProcessing: (isProcessing: boolean) => void,
+): (isProcessing: boolean) => void {
+  latest.current += 1;
+  const own = latest.current;
+  return (isProcessing) => {
+    if (latest.current === own) setIsProcessing(isProcessing);
+  };
 }
 
 export async function submitAgentInput<TAttachment>(
@@ -133,11 +156,9 @@ export async function submitAgentInput<TAttachment>(
       if (shouldClearOnSubmit) {
         restoreUnsent(input, { message: trimmedMessage, attachments }, submittedRevision);
       }
-      input.setSendError(
-        error instanceof Error
-          ? error.message
-          : (input.failedToSendMessage ?? i18n.t("composer.errors.failedToSend")),
-      );
+      if (input.isCurrent?.() !== false) {
+        input.setSendError(submissionErrorMessage(error, input.failedToSendMessage));
+      }
       input.setIsProcessing(false);
       return "failed";
     }

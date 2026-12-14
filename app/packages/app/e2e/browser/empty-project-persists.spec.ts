@@ -118,13 +118,12 @@ test.describe("Project with no workspaces persists", () => {
   test("adding a project starts with only a new-workspace child row", async ({ page }) => {
     const repo = await createTempGitRepo("empty-project-add-");
     const client = await connectSeedClient();
-    let projectId: string | null = null;
 
     try {
       await gotoAppShell(page);
       await waitForSidebarProjectListReady(page);
 
-      projectId = await addProjectFromPicker(page, repo.path);
+      const projectId = await addProjectFromPicker(page, repo.path);
       const projectRow = page.getByTestId(`sidebar-project-row-${projectId}`);
       await expect(projectRow).toBeVisible({ timeout: 30_000 });
       await expect(projectRow).toContainText(path.basename(repo.path));
@@ -137,9 +136,10 @@ test.describe("Project with no workspaces persists", () => {
       const workspaces = await client.fetchWorkspaces({ filter: { projectId } });
       expect(workspaces.entries).toEqual([]);
     } finally {
-      if (projectId) {
-        await client.removeProject(projectId).catch(() => undefined);
-      }
+      // The sidebar row is keyed by the project's view key, not the host's id. Ask the host for
+      // the id, so this project does not stay behind for later specs.
+      const { project } = await client.addProject(repo.path);
+      if (project) await client.removeProject(project.projectId);
       await client.close().catch(() => undefined);
       await repo.cleanup().catch(() => undefined);
     }

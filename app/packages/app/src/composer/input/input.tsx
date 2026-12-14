@@ -96,7 +96,6 @@ import { composerMinInputHeight } from "@/constants/presentation";
 import { supportsTouchHaptics } from "@/constants/touch-timing";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useComposerKeyboardScope } from "@/composer/keyboard-scope";
-import { useSendBehaviorToolbarPlacement } from "@/composer/send-behavior";
 import { RenderProfile } from "@/utils/render-profiler";
 import { useComposerHeight } from "./height";
 import { ComposerInputPresentation } from "./presentation";
@@ -200,8 +199,6 @@ export interface MessageInputProps {
   leftContent?: React.ReactNode;
   /** Content to render on the right side before the voice button (e.g., context window meter) */
   beforeVoiceContent?: React.ReactNode;
-  /** Same controlled send-behavior selector, in its legacy slot or the measured toolbar space. */
-  sendBehaviorContent?: (presentation: "legacy" | "inline" | "menu") => React.ReactNode;
   /** The realtime voice mode button, which takes the trailing disc while there is nothing to send. */
   voiceModeContent?: React.ReactNode;
   /** Primary action to render when the agent is active and the composer has no sendable content. */
@@ -1269,7 +1266,6 @@ interface ResolvedMessageInputProps {
   disabled: boolean;
   leftContent: React.ReactNode;
   beforeVoiceContent: React.ReactNode;
-  sendBehaviorContent: MessageInputProps["sendBehaviorContent"];
   voiceModeContent: React.ReactNode;
   activeActionContent: React.ReactNode;
   voiceServerId: string | undefined;
@@ -1319,7 +1315,6 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     disabled: props.disabled ?? false,
     leftContent: props.leftContent,
     beforeVoiceContent: props.beforeVoiceContent,
-    sendBehaviorContent: props.sendBehaviorContent,
     voiceModeContent: props.voiceModeContent,
     activeActionContent: props.activeActionContent,
     voiceServerId: props.voiceServerId,
@@ -1340,14 +1335,6 @@ function resolveMessageInputProps(props: MessageInputProps): ResolvedMessageInpu
     textReplacement: props.textReplacement,
     submitLabel: props.submitLabel,
   };
-}
-
-function shouldMeasureSendBehaviorPlacement(
-  content: MessageInputProps["sendBehaviorContent"],
-  isCompact: boolean,
-  isFullscreen: boolean,
-): boolean {
-  return Boolean(content) && !isCompact && !isFullscreen;
 }
 
 function extractErrorMessage(error: unknown): string | null {
@@ -1419,7 +1406,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
       disabled,
       leftContent,
       beforeVoiceContent,
-      sendBehaviorContent,
       voiceModeContent,
       activeActionContent,
       voiceServerId,
@@ -1447,20 +1433,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     const { height: windowHeight } = useWindowDimensions();
     const editingSession = useComposerEditingSession(inputMode, props.editingSession);
     const isFullscreen = useComposerFullscreen(editingSession);
-    const {
-      barRef: sendBehaviorBarRef,
-      leftRef: sendBehaviorLeftRef,
-      rightRef: sendBehaviorRightRef,
-      editorRef: sendBehaviorEditorRef,
-      candidateRef: sendBehaviorCandidateRef,
-      menuRef: sendBehaviorMenuRef,
-      legacyRef: sendBehaviorLegacyRef,
-      visible: sendBehaviorVisible,
-      placement: sendBehaviorPlacement,
-      right: sendBehaviorRight,
-    } = useSendBehaviorToolbarPlacement(
-      shouldMeasureSendBehaviorPlacement(sendBehaviorContent, isCompact, isFullscreen),
-    );
     const [renderedLines, setRenderedLines] = useState(1);
     const maxInputHeight = resolveMaxInputHeight(windowHeight, isCompact);
     const controlSizing = controlSizingForLayout(isCompact);
@@ -2438,17 +2410,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
     });
     const voiceMenuLabel = t("composer.voice.voiceMode");
     const voiceMenuIcon = renderVoiceButtonIcon({ hovered: false });
-    // The collapsed selector sits on the editor surface only when neither bottom-bar
-    // presentation fits. The measured inputs stay mounted so no sibling changes density.
-    const sendBehaviorOverlay = useMemo(
-      () =>
-        !isCompact && !isFullscreen && sendBehaviorContent && !sendBehaviorVisible ? (
-          <View ref={sendBehaviorLegacyRef} style={styles.sendBehaviorSlot}>
-            {sendBehaviorContent("legacy")}
-          </View>
-        ) : null,
-      [isCompact, isFullscreen, sendBehaviorContent, sendBehaviorLegacyRef, sendBehaviorVisible],
-    );
     const toolbar = useMemo(
       () => (
         <>
@@ -2458,13 +2419,11 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             </Text>
           ) : null}
           <View
-            ref={sendBehaviorBarRef}
-            testID="message-input-controls-bar"
             style={isFullscreen ? styles.hiddenToolbar : buttonRowStyle}
             onLayout={handleRowLayout}
           >
             {/* Toolbar left: attachment button + agent controls */}
-            <View ref={sendBehaviorLeftRef} style={styles.leftButtonGroup}>
+            <View style={styles.leftButtonGroup}>
               {!isFullscreen && (
                 <AttachmentDropdown
                   visible={mode.showAttachments}
@@ -2481,8 +2440,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
 
             {/* Right: dictation, then the trailing action (voice mode, send or stop) */}
             {!isFullscreen && (
-              <View ref={sendBehaviorRightRef} style={styles.rightButtonGroup}>
-                {isCompact ? sendBehaviorContent?.("legacy") : null}
+              <View style={styles.rightButtonGroup}>
                 {beforeVoiceContent}
                 <FittingVoiceControls
                   condensed={condenseVoiceControls}
@@ -2507,39 +2465,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
                 <View style={styles.trailingDisc}>{sendButton}</View>
               </View>
             )}
-            {!isFullscreen && isWeb && sendBehaviorContent && !isCompact ? (
-              <View
-                ref={sendBehaviorCandidateRef}
-                testID="message-input-send-behavior-toolbar"
-                aria-hidden={sendBehaviorPlacement !== "inline"}
-                style={[
-                  styles.toolbarSendBehaviorSlot,
-                  {
-                    right: sendBehaviorRight,
-                    visibility: sendBehaviorPlacement === "inline" ? "visible" : "hidden",
-                  },
-                ]}
-              >
-                {sendBehaviorContent("inline")}
-              </View>
-            ) : null}
-            {!isFullscreen && isWeb && sendBehaviorContent && !isCompact ? (
-              <View
-                ref={sendBehaviorMenuRef}
-                testID="message-input-send-behavior-menu"
-                aria-hidden={sendBehaviorPlacement !== "menu"}
-                style={[
-                  styles.toolbarSendBehaviorSlot,
-                  styles.toolbarSendBehaviorMenuMeasure,
-                  {
-                    right: sendBehaviorRight,
-                    visibility: sendBehaviorPlacement === "menu" ? "visible" : "hidden",
-                  },
-                ]}
-              >
-                {sendBehaviorPlacement === "menu" ? sendBehaviorContent("menu") : null}
-              </View>
-            ) : null}
           </View>
         </>
       ),
@@ -2559,15 +2484,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
         t,
         leftContent,
         beforeVoiceContent,
-        isCompact,
-        sendBehaviorContent,
-        sendBehaviorBarRef,
-        sendBehaviorCandidateRef,
-        sendBehaviorLeftRef,
-        sendBehaviorMenuRef,
-        sendBehaviorPlacement,
-        sendBehaviorRight,
-        sendBehaviorRightRef,
         mode.showVoice,
         showOverlay,
         dictationStartError,
@@ -2654,8 +2570,6 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
           fullscreen={isFullscreen}
           controlSizing={controlSizing}
           surface={textSurface}
-          surfaceOverlay={sendBehaviorOverlay}
-          editorRef={sendBehaviorEditorRef}
           toolbar={toolbar}
           send={sendButton}
           error={props.submissionError}
@@ -2779,26 +2693,6 @@ const styles = StyleSheet.create((theme: Theme) => ({
   readOnlyText: {
     minHeight: MIN_INPUT_HEIGHT,
     color: theme.colors.foregroundMuted,
-  },
-  // The collapsed selector sits over the editor surface when neither bottom-bar
-  // presentation fits; its trailing inset matches the toolbar's Send disc.
-  sendBehaviorSlot: {
-    position: "absolute",
-    bottom: 0,
-    zIndex: 1,
-    backgroundColor: theme.colors.surface1,
-    borderRadius: theme.borderRadius.lg,
-    right: -theme.spacing[1.5],
-  },
-  toolbarSendBehaviorMenuMeasure: {
-    width: TOOLBAR_CONTROL_HEIGHT,
-    height: TOOLBAR_CONTROL_HEIGHT,
-  },
-  toolbarSendBehaviorSlot: {
-    position: "absolute",
-    bottom: 0,
-    zIndex: 1,
-    backgroundColor: theme.colors.surface1,
   },
   hiddenToolbar: { display: "none" },
   // The row keeps a full touch target's height; its disc-sized controls centre in it.

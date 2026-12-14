@@ -53,6 +53,7 @@ for (const theme of ["light", "dark"] as const) {
     e2eWorkerClient,
     e2eWorker,
   }, info) => {
+    // Each theme reloads four times and takes 44-50 s on CI, too close to the 60 s default.
     test.setTimeout(150_000);
     await isolate(page);
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -130,8 +131,11 @@ for (const theme of ["light", "dark"] as const) {
         await expect(panel).toBeVisible({ timeout: 30_000 });
         await selectCommitted();
       };
+      // The base chooser belongs to the Committed view, so the default view offers none.
+      // Choosing a base leaves the chosen view alone.
+      await expect(comparison).toContainText("All changes");
+      await expect(baseTrigger).toHaveCount(0);
       await selectCommitted();
-      // Choosing a base leaves the chosen view untouched.
       await choose("refs/heads/main");
       await expect(comparison).toContainText("Committed");
       const body = panel.getByTestId("diff-file-0-body");

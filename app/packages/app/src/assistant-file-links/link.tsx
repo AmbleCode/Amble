@@ -221,7 +221,7 @@ function AssistantMarkdownLinkContent({
 
   return (
     <>
-      <FileLinkHoverTooltip filePath={tooltipPath}>
+      <FileLinkHoverTooltip filePath={tooltipPath} inlineText={inlineText}>
         {hasMenu ? (
           <ContextMenuTrigger contextOnly style={CONTEXT_MENU_TRIGGER_STYLE}>
             {anchor}
@@ -307,11 +307,19 @@ const FILE_LINK_TOOLTIP_TRIGGER_STYLE: ViewStyle = {
   display: "inline-flex" as ViewStyle["display"],
 };
 
+const INLINE_TEXT_TOOLTIP_TRIGGER_STYLE: ViewStyle = {
+  // A flex wrapper turns the anchor into a block, so selected plain text would copy with a
+  // line break around every link.
+  display: "inline" as ViewStyle["display"],
+};
+
 function FileLinkHoverTooltip({
   filePath,
+  inlineText,
   children,
 }: {
   filePath: string | null;
+  inlineText?: boolean;
   children: ReactNode;
 }) {
   if (!isWeb) {
@@ -320,7 +328,11 @@ function FileLinkHoverTooltip({
   return (
     <Tooltip delayDuration={400}>
       <TooltipTrigger asChild>
-        <View style={FILE_LINK_TOOLTIP_TRIGGER_STYLE}>{children}</View>
+        <View
+          style={inlineText ? INLINE_TEXT_TOOLTIP_TRIGGER_STYLE : FILE_LINK_TOOLTIP_TRIGGER_STYLE}
+        >
+          {children}
+        </View>
       </TooltipTrigger>
       {filePath ? (
         <TooltipContent side="top" align="start" maxWidth={520}>
