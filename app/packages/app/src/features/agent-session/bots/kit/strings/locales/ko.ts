@@ -347,6 +347,9 @@ export const ko: Readonly<Record<Source, string>> = {
   "Create project": "프로젝트 만들기",
   "This creates a new project with its own new Space.":
     "자체 새 Space가 있는 새 프로젝트를 만듭니다.",
+  "Skills & learning": "스킬 및 학습",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
+    "이 Bot의 프로젝트를 변경하지 못했습니다. 변경된 것은 없습니다. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
     "프로젝트를 만들 수 없습니다. DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":

@@ -351,6 +351,9 @@ export const ja: Readonly<Record<Source, string>> = {
   "Create project": "プロジェクトを作成",
   "This creates a new project with its own new Space.":
     "専用の新しい Space を持つプロジェクトを作成します。",
+  "Skills & learning": "スキルと学習",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
+    "この Bot のプロジェクトを変更できませんでした。何も変更されていません。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
     "プロジェクトを作成できませんでした。DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":

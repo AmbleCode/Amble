@@ -352,6 +352,9 @@ export const es: Readonly<Record<Source, string>> = {
   "Create project": "Crear proyecto",
   "This creates a new project with its own new Space.":
     "Esto crea un proyecto nuevo con su propio Space nuevo.",
+  "Skills & learning": "Habilidades y aprendizaje",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
+    "No se pudieron cambiar los proyectos de este Bot. No se cambió nada. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
     "No se pudo crear el proyecto. DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":

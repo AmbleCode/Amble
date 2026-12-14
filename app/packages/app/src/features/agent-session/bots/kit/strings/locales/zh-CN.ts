@@ -335,6 +335,9 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "New project": "新建项目",
   "Create project": "创建项目",
   "This creates a new project with its own new Space.": "这会创建一个带有专属新 Space 的新项目。",
+  "Skills & learning": "技能与学习",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
+    "无法更改此 Bot 的项目。未做任何更改。DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED": "无法创建项目。DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":
     "项目数量已达上限。请先删除一个项目再添加。",
