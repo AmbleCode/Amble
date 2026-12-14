@@ -87,6 +87,8 @@ interface ComposerTrackBarProps {
    * on top of the list, so the host reserves no overlay clearance for it.
    */
   placement?: ComposerPillsPosition;
+  /** The rail's laid-out height, which the host reserves under the transcript. */
+  onHeightChange?: (height: number) => void;
 }
 interface ComposerTrackLayoutProps extends ComposerTrackBarProps {
   themeMeasureKey: string;
@@ -110,6 +112,7 @@ function ComposerTrackLayout({
   onTrailingVisibilityChange,
   trackViewportRef,
   placement = "bottom",
+  onHeightChange,
   themeMeasureKey,
   gap,
 }: ComposerTrackLayoutProps): ReactElement {
@@ -147,6 +150,10 @@ function ComposerTrackLayout({
     (event: LayoutChangeEvent) => setIntrinsic({ key, width: event.nativeEvent.layout.width }),
     [key],
   );
+  const handleBarLayout = useCallback(
+    (event: LayoutChangeEvent) => onHeightChange?.(event.nativeEvent.layout.height),
+    [onHeightChange],
+  );
   const scrollBoundary = useHorizontalScrollBoundary();
   const fit = useMemo<ComposerTrackFit>(
     () => ({ viewportWidth: rail, contentWidth: leading }),
@@ -157,6 +164,7 @@ function ComposerTrackLayout({
       style={placement === "top" ? styles.barTop : styles.bar}
       dataSet={trackBarDataSet(placement)}
       pointerEvents="box-none"
+      onLayout={handleBarLayout}
     >
       <View
         ref={trackViewportRef}

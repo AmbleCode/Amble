@@ -43,11 +43,11 @@ const EMPTY_PERMISSIONS = new Map<string, PendingPermission>();
 const EMPTY_STREAM_ITEMS: StreamItem[] = [];
 const NOOP_SUBAGENT = () => undefined;
 
-function resolveChildTrackClearance(childCount: number, isCompact: boolean) {
+function resolveChildTrackClearance(childCount: number, isCompact: boolean, barHeight: number) {
   if (childCount === 0) return { tail: 0, controls: 0 };
   return {
-    tail: resolveComposerTrackTailClearance(isCompact),
-    controls: resolveComposerTrackControlClearance(isCompact),
+    tail: resolveComposerTrackTailClearance(isCompact, barHeight),
+    controls: resolveComposerTrackControlClearance(isCompact, barHeight),
   };
 }
 
@@ -56,15 +56,17 @@ function ProviderSubagentChildTrack({
   rows,
   onOpenProviderSubagent,
   sheetTabFor,
+  onHeightChange,
 }: {
   serverId: string;
   rows: ReturnType<typeof useSubagentsForParent>;
   onOpenProviderSubagent: (parentAgentId: string, subagentId: string) => void;
   sheetTabFor: (row: SubagentRow) => SheetTab | null;
+  onHeightChange: (height: number) => void;
 }) {
   if (rows.length === 0) return null;
   return (
-    <ComposerTrackBar>
+    <ComposerTrackBar onHeightChange={onHeightChange}>
       <SubagentsTrack
         serverId={serverId}
         rows={rows}
@@ -144,7 +146,12 @@ function ProviderSubagentPanel() {
     parentAgentId: target.parentAgentId,
     providerParentSubagentId: target.subagentId,
   });
-  const childTrackClearance = resolveChildTrackClearance(childRows.length, isCompact);
+  const [trackBarHeight, setTrackBarHeight] = useState(0);
+  const childTrackClearance = resolveChildTrackClearance(
+    childRows.length,
+    isCompact,
+    trackBarHeight,
+  );
   const sheetTabFor = useSubagentSheetTab(
     buildWorkspaceTabPersistenceKey({ serverId, workspaceId }),
     tabId,
@@ -275,6 +282,7 @@ function ProviderSubagentPanel() {
           rows={childRows}
           onOpenProviderSubagent={openProviderChild}
           sheetTabFor={sheetTabFor}
+          onHeightChange={setTrackBarHeight}
         />
       </View>
       <ParentAgentCallout serverId={serverId} parentAgentId={target.parentAgentId} />

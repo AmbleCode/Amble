@@ -1297,6 +1297,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     return false;
   }, [onAttentionInputFocus]);
   const pillsPosition = useSettings((settings) => settings.composerPillsPosition);
+  const [trackBarHeight, setTrackBarHeight] = useState(0);
   const agentTracks =
     hasActiveComposer && !draft ? (
       <AgentTracks
@@ -1305,6 +1306,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         agentId={agentId}
         parentAgentId={parentPillAgentId}
         placement={pillsPosition}
+        onHeightChange={setTrackBarHeight}
       />
     ) : null;
   const streamSection = (
@@ -1321,6 +1323,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         revealInitialHistory={hasCachedHistory || showHistorySyncError}
         onInitialHistoryVisibilityChange={handleInitialHistoryVisibilityChange}
         hasActiveComposer={hasActiveComposer}
+        trackBarHeight={trackBarHeight}
         toast={toastApi}
         onOpenWorkspaceFile={onOpenWorkspaceFile}
       />
@@ -1561,6 +1564,7 @@ const AgentStreamSection = memo(function AgentStreamSection({
   revealInitialHistory,
   onInitialHistoryVisibilityChange,
   hasActiveComposer,
+  trackBarHeight,
   toast,
   onOpenWorkspaceFile,
 }: {
@@ -1575,6 +1579,7 @@ const AgentStreamSection = memo(function AgentStreamSection({
   revealInitialHistory: boolean;
   onInitialHistoryVisibilityChange?: (visible: boolean) => void;
   hasActiveComposer: boolean;
+  trackBarHeight: number;
   toast: ReturnType<typeof useToastHost>["api"];
   onOpenWorkspaceFile?: (request: WorkspaceFileOpenRequest) => void;
 }) {
@@ -1585,10 +1590,12 @@ const AgentStreamSection = memo(function AgentStreamSection({
   // Pills on top of the list sit in the layout, so nothing floats over the transcript's tail.
   const pillsAtBottom = useSettings((settings) => settings.composerPillsPosition === "bottom");
   const bottomOverlayTailClearance =
-    hasActiveComposer && pillsAtBottom ? resolveComposerTrackTailClearance(isCompactFormFactor) : 0;
+    hasActiveComposer && pillsAtBottom
+      ? resolveComposerTrackTailClearance(isCompactFormFactor, trackBarHeight)
+      : 0;
   const bottomOverlayControlClearance =
     hasActiveComposer && pillsAtBottom
-      ? resolveComposerTrackControlClearance(isCompactFormFactor)
+      ? resolveComposerTrackControlClearance(isCompactFormFactor, trackBarHeight)
       : 0;
   const streamItemsRaw = useAgentStreamTail(serverId, agentId);
   const pendingMessageSubmissions = useSessionStore(
