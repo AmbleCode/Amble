@@ -121,8 +121,9 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
-  // Home holds Needs you beside the column.
+  // Home's row for what waits opens Needs you beside the column.
   await page.getByTestId("bot-board-overview").click();
+  await page.getByTestId("bot-hub-approvals-open").click();
   const needsYou = page.getByTestId("bots-next-needs-you");
   await expect(needsYou.getByText("Which surface should this apply to?")).toBeVisible({
     timeout: 45_000,
@@ -146,6 +147,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     await page.reload();
     await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
     await page.getByTestId("bot-board-overview").click();
+    await page.getByTestId("bot-hub-approvals-open").click();
     await expect(
       needsYou.getByText("Which surface should this apply to?"),
       `listed after reload ${reload}`,
@@ -169,6 +171,7 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   await page.goto("/dots?view=approvals");
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   const home = page.getByTestId("bots-next-home");
+  await home.getByRole("button", { name: "Bots", exact: true }).click();
   await expect(home.getByTestId("bot-home-continue")).toBeDisabled();
   await home.getByTestId("bot-home-input").fill("@Planner Draft the launch note");
   await expect(home.getByTestId("bot-home-continue")).toBeEnabled();

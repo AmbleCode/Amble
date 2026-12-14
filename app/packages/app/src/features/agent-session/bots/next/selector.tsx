@@ -3,7 +3,7 @@
 // role, next run, cost, paused schedule) and its menu, through the tile details `bot-tiles.tsx`
 // provides. Nothing here changes what a Bot may do.
 import { useFetchQuery } from "@/data/query";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { setMessageOrder } from "../actions";
@@ -27,8 +27,6 @@ export interface BotsSelectorProps {
   hostId: string | null;
   /** The host's first list of agents has not arrived yet. */
   loading: boolean;
-  /** On a phone the selector is the whole Bots tab. */
-  full: boolean;
   /** The device holds as many Bots as it can (64). */
   atLimit: boolean;
   selectedDotId: string | null;
@@ -38,14 +36,12 @@ export interface BotsSelectorProps {
   openRoom(projectId: string): void;
   newBot(): void;
   newProject(): void;
-  /** Opens Home beside the selector; on a phone the message box and Needs you tab are Home. */
+  /** Opens Home beside the selector. */
   openHome?: () => void;
-  /** Home's message box, which leads the Bots tab on a phone. */
-  message?: ReactNode;
 }
 
 /** The Bots this device pins to the top and the ones it hides. */
-function useDeviceRoster(enabled: boolean) {
+export function useDeviceRoster(enabled: boolean) {
   const listed = useFetchQuery({
     dataShape: "list",
     staleTimeMs: 0,
@@ -66,7 +62,6 @@ export function BotsSelector({
   data,
   hostId,
   loading,
-  full,
   atLimit,
   selectedDotId,
   notify,
@@ -75,7 +70,6 @@ export function BotsSelector({
   newBot,
   newProject,
   openHome,
-  message,
 }: BotsSelectorProps) {
   const { t } = useBotsStrings();
   const { pinned, hidden } = useDeviceRoster(Boolean(hostId));
@@ -95,7 +89,7 @@ export function BotsSelector({
     [],
   );
   return (
-    <View style={full ? styles.full : styles.column} testID="bots-next-column">
+    <View style={styles.column} testID="bots-next-column">
       {atLimit ? (
         <View style={styles.notice}>
           <Notice
@@ -112,7 +106,6 @@ export function BotsSelector({
           />
         </View>
       )}
-      {full && message ? <View style={styles.notice}>{message}</View> : null}
       <View style={styles.fill}>
         <DotsNavigation
           data={data}
@@ -142,7 +135,6 @@ const styles = StyleSheet.create((theme) => ({
     borderRightColor: botsColor(theme, "border"),
     backgroundColor: botsColor(theme, "background"),
   },
-  full: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   fill: { flex: 1, minHeight: 0 },
   notice: { padding: theme.spacing[2] },
   hidden: { paddingHorizontal: theme.spacing[2] },

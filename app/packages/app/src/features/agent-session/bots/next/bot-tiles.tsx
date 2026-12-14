@@ -72,6 +72,21 @@ function workspaceOf(data: DotsData, botId: string) {
   return dot ? botsWorkspaceTarget(data, dot) : null;
 }
 
+/** Goes to the workspace of a Bot's chat, when it has one. */
+export function viewBotWorkspace(data: DotsData, botId: string): void {
+  const target = workspaceOf(data, botId);
+  if (!target) return;
+  const { serverId, workspaceId, agentId } = target;
+  void repository.flush().then(() =>
+    navigateToWorkspace({
+      serverId,
+      workspaceId,
+      target: agentId ? { kind: "agent", agentId } : undefined,
+      preserveFocusedTab: true,
+    }),
+  );
+}
+
 export function BotTilesProvider({
   data,
   hostId,
@@ -139,19 +154,7 @@ export function BotTilesProvider({
     () => ({
       ...roster,
       hasWorkspace: (id) => workspaceOf(data, id) !== null,
-      viewWorkspace: (id) => {
-        const target = workspaceOf(data, id);
-        if (!target) return;
-        const { serverId, workspaceId, agentId } = target;
-        void repository.flush().then(() =>
-          navigateToWorkspace({
-            serverId,
-            workspaceId,
-            target: agentId ? { kind: "agent", agentId } : undefined,
-            preserveFocusedTab: true,
-          }),
-        );
-      },
+      viewWorkspace: (id) => viewBotWorkspace(data, id),
       isPinned: (id) => pinned.has(id),
       togglePin: (id) =>
         onRoster(

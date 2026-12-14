@@ -1,6 +1,6 @@
 // The new Bots layout at its three widths, light and dark: the Bots column and the chat, with the
 // right pane while it has something to show, on a wide window, the column and the chat in between, and the tabs on a phone. Home takes
-// the chat's place while no Bot is open; on a phone its message box leads the Bots tab. The Bot
+// the chat's place while no Bot is open; on a phone it is the Bots tab. The Bot
 // panel opens in the right pane, or in the chat's place where there is none.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
@@ -286,12 +286,10 @@ describe("the new Bots layout", () => {
         tab.getAttribute("aria-label"),
       );
       expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on the list, not on a chat it was not asked for, with Home's message box
-      // leading it; Needs you is its own tab.
-      expect(testId("bots-next-column")).not.toBeNull();
+      // A phone opens on Home, not on a chat it was not asked for; Needs you is its own tab.
+      expect(testId("bots-next-column")).toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
-      const column = testId("bots-next-column")!;
-      expect(column.contains(testId("bot-home-start"))).toBe(true);
+      expect(testId("bots-next-home-page")!.contains(testId("bot-home-start"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
       // The Chats tab is the shared Chats list (its search field), no longer a placeholder.
@@ -301,46 +299,43 @@ describe("the new Bots layout", () => {
       // With no computer that keeps Bots, Needs you says so rather than asking one.
       await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Bots" }).click();
-      await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+      await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
     });
   }
 
   for (const width of [1440, 390]) {
-    it(`${width}px: the column's foot holds exactly Chats, Scheduled & activity and Memories & research`, async () => {
+    it(`${width}px: the foot holds Amble's own places`, async () => {
       const showBotsSettings = vi.fn();
       await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
       const foot = testId("bot-navigation-footer")!;
       const entries = [...foot.querySelectorAll<HTMLElement>("button")];
+      // A phone has Chats as a tab, and its Home has no add menu: the gear opens Amble tools.
       expect(entries.map((node) => node.dataset.testid)).toEqual(
         width < 600
-          ? ["bot-footer-schedules", "bot-footer-knowledge"]
+          ? ["bot-footer-schedules", "bot-footer-knowledge", "bot-footer-settings"]
           : ["bot-footer-chats", "bot-footer-schedules", "bot-footer-knowledge"],
       );
       expect(entries.map((node) => node.getAttribute("aria-label"))).toEqual(
         width < 600
-          ? ["Scheduled & activity", "Memories & research"]
+          ? ["Scheduled & activity", "Memories & research", "Bots settings"]
           : ["Chats", "Scheduled & activity", "Memories & research"],
       );
-      expect(testId("bot-footer-settings")).toBeNull();
       expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
     });
-
-    it(`${width}px: Amble tools open from the add menu once Bots settings can be opened`, async () => {
-      await mount({ data: saved({ selectedDotId: "writer" }) }, width);
-      expect(testId("bots-next-open-amble-tools")).toBeNull();
-      await cleanup?.();
-      cleanup = null;
-      const showBotsSettings = vi.fn();
-      await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
-      await page.getByTestId("bot-board-add").click();
-      // The list is a bottom sheet on a phone, which the test runner does not draw; the wide
-      // window's list is.
-      await page.getByTestId("bots-next-open-amble-tools").click();
-      if (width < 600) return;
-      await page.getByTestId("bots-next-amble-tool-settings").click();
-      expect(showBotsSettings).toHaveBeenCalledTimes(1);
-    });
   }
+
+  it("1440px: Amble tools open from the add menu once Bots settings can be opened", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+    expect(testId("bots-next-open-amble-tools")).toBeNull();
+    await cleanup?.();
+    cleanup = null;
+    const showBotsSettings = vi.fn();
+    await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, 1440);
+    await page.getByTestId("bot-board-add").click();
+    await page.getByTestId("bots-next-open-amble-tools").click();
+    await page.getByTestId("bots-next-amble-tool-settings").click();
+    expect(showBotsSettings).toHaveBeenCalledTimes(1);
+  });
 
   const rightEdge = (id: string) => testId(id)!.getBoundingClientRect().right;
 
@@ -533,7 +528,7 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
     await page.getByRole("button", { name: "Back" }).click();
-    await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+    await expect.element(page.getByTestId("bots-next-home-page")).toBeVisible();
   });
 
   it("says so when a shared screen asks for a place Bots does not have", async () => {
@@ -572,9 +567,10 @@ describe("the new Bots layout", () => {
     cleanup = null;
     await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
     await act(async () => router.push("/approvals"));
-    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
-    // With no computer that keeps Bots, Home's Needs you says so rather than asking one.
+    // With no computer that keeps Bots, Needs you says so rather than asking one.
     await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    await page.getByTestId("bots-next-home").getByRole("button", { name: "Bots" }).click();
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
     await page.getByRole("button", { name: "Back to chat" }).click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     expect(testId("bots-next-home")).toBeNull();
@@ -663,9 +659,9 @@ describe("the new Bots layout in another language, and without a mouse", () => {
     }
   }
 
-  it("390px at one and a half times the text size: the column still fits", async () => {
+  it("390px at one and a half times the text size: Home still fits", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
-    const column = testId("bots-next-column")!;
+    const column = testId("bots-next-home-page")!;
     const holder = column.parentElement!;
     holder.style.zoom = "1.5";
     expect(holder.scrollWidth).toBeLessThanOrEqual(holder.clientWidth + 1);

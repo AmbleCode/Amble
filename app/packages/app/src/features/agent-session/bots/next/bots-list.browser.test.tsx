@@ -246,6 +246,11 @@ function tileNames(): string[] {
 }
 
 async function openNewBot() {
+  // A phone's Home has its own New bot button; beside the chat it is under the selector's +.
+  if (window.innerWidth < 600) {
+    await page.getByRole("button", { name: "New bot" }).click();
+    return;
+  }
   await page.getByTestId("bot-board-add").click();
   await page.getByTestId("bot-board-new-bot").click();
 }
@@ -260,7 +265,7 @@ function computed(color: string): string {
 }
 
 describe("the Bot selector in the new layout", () => {
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 800]) {
     it(`${width}px: shows each Bot as a row with its status line, dot and roster menu`, async () => {
       await mount(device(), width);
       await expect.element(page.getByText("Ready to review · 1 approval")).toBeVisible();
@@ -494,13 +499,14 @@ describe("New bot and New project in the new layout", () => {
   const modal = () => page.getByTestId("bots-next-new-bot").query();
 
   for (const width of [1440, 390]) {
-    it(`${width}px: New bot opens a modal over the selector and Close makes nothing`, async () => {
+    it(`${width}px: New bot opens a modal and Close makes nothing`, async () => {
       await mount(device(), width);
       const before = savedDots().length;
       await openNewBot();
       await expect.element(page.getByPlaceholder("Research")).toBeVisible();
       await expect.element(page.getByRole("button", { name: "Create" })).toBeDisabled();
-      expect(document.querySelector('[data-testid="bots-next-column"]')).not.toBeNull();
+      const under = width < 600 ? "bots-next-home-page" : "bots-next-column";
+      expect(document.querySelector(`[data-testid="${under}"]`)).not.toBeNull();
       expect(savedDots()).toHaveLength(before);
       // The test translator returns keys: this is the sheet header's Close.
       await page.getByRole("button", { name: "common.actions.close" }).click();
