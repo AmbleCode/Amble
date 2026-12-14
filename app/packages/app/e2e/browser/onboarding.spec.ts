@@ -19,7 +19,7 @@ import {
   closeRelayPairing,
   emptyHome,
   loadingScreen,
-  expectTailscaleSwitchDisabled,
+  expectNoTailscaleSwitch,
   paseoToolsSwitch,
   pickTheme,
   projectSuggestion,
@@ -420,10 +420,10 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
       await leaveAddonsStep(setupModal(page), "Continue");
     });
 
-    await test.step("Phone shows a disabled Tailscale switch and pairs over relay", async () => {
+    await test.step("Phone offers no Tailscale switch and pairs over relay", async () => {
       await expectSetupStep(page, "Take your agents with you");
       await page.screenshot({ path: testInfo.outputPath("5-phone.png") });
-      await expectTailscaleSwitchDisabled(page);
+      await expectNoTailscaleSwitch(page);
       const pairing = await openRelayPairingFromSetup(page);
       await expect(pairing.getByText("Enable relay?", { exact: true })).toBeVisible();
       await enableRelayAndExpectOffer(page);

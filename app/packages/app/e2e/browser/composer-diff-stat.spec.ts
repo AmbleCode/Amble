@@ -516,6 +516,11 @@ test.describe("send review feedback", () => {
         await openReviewDiff(page, workspace);
         await closeAgentTab(page, historical.id);
         await openAgentRoute(page, { workspaceId: workspace.workspaceId, agentId: second.id });
+        // The route opens its agent once the workspace has loaded, over any tab picked before that.
+        await expect(page.getByTestId(`workspace-tab-agent_${second.id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
         await selectDiffTab(page);
         await addSavedReview(page, "Review for second agent");
       });

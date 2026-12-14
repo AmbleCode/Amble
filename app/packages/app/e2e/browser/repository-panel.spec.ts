@@ -72,29 +72,24 @@ async function setAppearance(page: Page, theme: "dark" | "light") {
 }
 
 async function expectHistoryHeaderAboveRows(page: Page) {
-  await expect(
-    repositoryPanel(page)
-      .getByTestId("repository-history")
-      .locator('[data-testid^="commit-row-"]')
-      .first(),
-  ).toBeVisible();
-  const geometry = await repositoryPanel(page)
-    .getByTestId("repository-history")
-    .evaluate((panel) => {
-      const input = panel.querySelector("input")!;
-      let field = input.parentElement!;
-      // Native Unistyles' web adapter can insert display:contents wrappers.
-      while (field.getBoundingClientRect().height === 0) field = field.parentElement!;
-      let header = field.parentElement!;
-      while (header.getBoundingClientRect().height === 0) header = header.parentElement!;
-      const row = panel.querySelector('[data-testid^="commit-row-"]')!;
-      return {
-        fieldBottom: field.getBoundingClientRect().bottom,
-        fieldHeight: field.getBoundingClientRect().height,
-        headerBottom: header.getBoundingClientRect().bottom,
-        rowTop: row.getBoundingClientRect().top,
-      };
-    });
+  // Both history scopes stay mounted; only the chosen one is on screen.
+  const history = repositoryPanel(page).getByTestId("repository-history").filter({ visible: true });
+  await expect(history.locator('[data-testid^="commit-row-"]').first()).toBeVisible();
+  const geometry = await history.evaluate((panel) => {
+    const input = panel.querySelector("input")!;
+    let field = input.parentElement!;
+    // Native Unistyles' web adapter can insert display:contents wrappers.
+    while (field.getBoundingClientRect().height === 0) field = field.parentElement!;
+    let header = field.parentElement!;
+    while (header.getBoundingClientRect().height === 0) header = header.parentElement!;
+    const row = panel.querySelector('[data-testid^="commit-row-"]')!;
+    return {
+      fieldBottom: field.getBoundingClientRect().bottom,
+      fieldHeight: field.getBoundingClientRect().height,
+      headerBottom: header.getBoundingClientRect().bottom,
+      rowTop: row.getBoundingClientRect().top,
+    };
+  });
   expect(geometry.fieldHeight).toBeGreaterThan(0);
   expect(geometry.fieldBottom).toBeLessThan(geometry.headerBottom);
   expect(geometry.headerBottom).toBeLessThanOrEqual(geometry.rowTop);
@@ -797,7 +792,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       }).trim(),
     ).toBe("main");
 
-    await openRepositoryInMainPane(page);
+    await moveRepositoryTabToMainPane(page);
     await selectSection(page, "history");
     await expect(page.getByTestId("repository-commit-detail")).toBeVisible();
     await expect(
@@ -1015,7 +1010,7 @@ for (const theme of ["dark", "light"] as const) {
       await expect(summary).toHaveValue("Keep my main worktree draft");
       await expect(repositoryPanel(page).getByTestId("git-tools-diff")).toBeVisible();
 
-      await openRepositoryInMainPane(page);
+      await moveRepositoryTabToMainPane(page);
       await expect(
         repositoryPanel(page).getByTestId("git-tools-file-working-README.md"),
       ).toBeVisible();
@@ -1078,12 +1073,23 @@ for (const theme of ["dark", "light"] as const) {
   });
 }
 
-// The app has no "Move to main panel" action (0.2.5 had none either). Choosing GitHub from the
-// main pane's New tab menu brings the Explorer's tab over, state included.
-async function openRepositoryInMainPane(page: Page) {
-  await page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first().click();
-  await page.getByTestId("workspace-new-tab-menu-repository").filter({ visible: true }).click();
-  await expect(
-    page.getByTestId("explorer-sidebar-tab-rail").getByTestId("workspace-tab-repository"),
-  ).toHaveCount(0);
+// The app has no "Move to main panel" action (0.2.5 had none either), and the New tab menu opens a
+// second, independent GitHub tab. Dragging the Explorer's tab over moves it, state included.
+async function moveRepositoryTabToMainPane(page: Page) {
+  const inRail = page
+    .getByTestId("explorer-sidebar-tab-rail")
+    .getByTestId("workspace-tab-repository");
+  const mainPane = page.getByTestId("workspace-pane-main").filter({ visible: true });
+  const source = await inRail.boundingBox();
+  const target = await mainPane.boundingBox();
+  if (!source || !target) throw new Error("Tab drag requires a visible tab and main pane");
+  const start = { x: source.x + 12, y: source.y + source.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  // Exceed the drag activation distance before heading to the pane.
+  await page.mouse.move(start.x - 12, start.y + 4);
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 20 });
+  await page.mouse.up();
+  await expect(inRail).toHaveCount(0);
+  await expect(mainPane.getByTestId("workspace-tab-repository")).toBeVisible();
 }

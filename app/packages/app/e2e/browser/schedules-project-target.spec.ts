@@ -352,6 +352,10 @@ test.describe("Schedules project target", () => {
     await page.screenshot({ path: testInfo.outputPath("agent-model-desktop.png") });
     await page.setViewportSize(MOBILE_SHEET_VIEWPORT);
     await expectStableHeight(formSheet);
+    // The phone sheet mounts the form anew: the choices are kept, the disclosure starts closed.
+    await expect(page.getByTestId("schedule-agent-trigger")).toHaveCount(0);
+    await page.getByTestId("schedule-agent-workspace-toggle").click();
+    await expect(modelTrigger).toContainText("Ten second stream");
     await expectNoTruncation(agentWorkspace);
     await page.getByTestId("schedule-agent-trigger").scrollIntoViewIfNeeded();
     await page.screenshot({ path: testInfo.outputPath("agent-model-compact.png") });
