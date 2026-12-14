@@ -3049,7 +3049,6 @@ e53d946f61420b14cb65372efc0f422df5ec5b693ab376f71e80b4cd7f880016  app/packages/e
 d82533a2f8d49bf85363ba6fbadc5b86eca989d851bd45492705c3dc5348d5cd  app/packages/expo-two-way-audio/ios/ExpoTwoWayAudio.podspec
 da91d056ee7cbcef654fb754f508237dc8a09bb4760b5ff0c1519b23cfb75a96  app/packages/expo-two-way-audio/ios/ExpoTwoWayAudioModule.swift
 d0f3d7cc30a110f64263a23241fb666ea648e596467170e007c86ebf5537ea3d  app/packages/expo-two-way-audio/ios/MicrophonePermissionRequester.swift
-3a009b337e925027a75ad1c5c37aa607faddc33b1ab52505e07bef0cc93119d3  app/packages/expo-two-way-audio/package-lock.json
 a094bd74391e5e0b4bc0f6641921d944646f9c0338a47b092250036aa581f327  app/packages/expo-two-way-audio/package.json
 bb54cd528b74748ff377c677334fbb8f7ac95e5e88cbb97d93c0f08a056b285a  app/packages/expo-two-way-audio/src/ExpoTwoWayAudioModule.ts
 dca5e100d2735897031cfb0d425b6ee68314cf4d65cbc5c65af728d591fe996f  app/packages/expo-two-way-audio/src/core.ts
