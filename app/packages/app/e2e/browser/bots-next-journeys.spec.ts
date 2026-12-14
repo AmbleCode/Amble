@@ -278,7 +278,7 @@ test("new layout: on a phone, a swipe from the right edge opens the open Bot's s
   });
   await page.goto("/dots");
   await openBots(page, 390);
-  await showBot(page, width, "Writer");
+  await showBot(page, 390, "Writer");
   await expect(composer(page)).toBeVisible({ timeout: 45_000 });
   await expect(page.getByTestId("bots-next-bot-panel")).toHaveCount(0);
   await swipeOpenMobileExplorer(page);
