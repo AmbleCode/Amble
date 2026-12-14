@@ -23,6 +23,7 @@ import { Settings2 } from "lucide-react-native";
 import { readSelectOption, type ComposerOptionControls } from "@/agent-controls/option-controls";
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
+import { useToolbarNoteHost } from "@/composer/agent-controls/toolbar-notes";
 import {
   buildSelectableProviderSelectorProviders,
   type ProviderSelectorProvider,
@@ -894,13 +895,15 @@ function DesktopAgentControlsContent(props: DesktopAgentControlsContentProps) {
   } = props;
   const { action: toggleAction, keys: modelKeys } = useModelPickerShortcut(disabled);
   const modelTooltipLabel = t(getAgentControlHintKey("model"));
+  const noteHost = useToolbarNoteHost();
   const modelToolbar = useMemo(
     () => ({
       glyph: glyphs.label,
       showCaret: presentation.showCarets,
       tooltip: <ControlTooltipHint label={modelTooltipLabel} shortcutKeys={modelKeys} />,
+      noteHost,
     }),
-    [glyphs.label, presentation.showCarets, modelTooltipLabel, modelKeys],
+    [glyphs.label, presentation.showCarets, modelTooltipLabel, modelKeys, noteHost],
   );
   const featuresSheetHeader = useMemo<SheetHeader>(
     () => ({ title: t("agentControls.features.title") }),
