@@ -56,7 +56,6 @@ cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/a
 295ad90b39279c30cd482589ddc8ae3abc7b5651bd4e77f9f39bf49784165a07  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
-99d32fa8ddc039fd865046e96f70f8f368a1dca3f128fbec23913acb9e824b05  app/packages/app/e2e/browser/agent-timeline-pagination.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
 2b55510114154bbe0f194e2fdf57c68f0364676908dd1add8260c8bd62847086  app/packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts
 84067ae935fbea72626630c9116b8610703dc9eba949984b357a3f3c5899b25a  app/packages/app/e2e/browser/agent-timeline-sync-retry.spec.ts

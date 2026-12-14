@@ -30,11 +30,15 @@ export function applyHostChatVisibility({
       if (tab.target.kind !== "draft") return false;
       const pending = pendingByDraftId[tab.target.draftId];
       return Boolean(
-        pending?.workspaceId &&
-        buildWorkspaceTabPersistenceKey({
-          serverId: pending.serverId,
-          workspaceId: pending.workspaceId,
-        }) === workspaceKey &&
+        pending &&
+        // The draft tab already sits in this workspace, and a draft composed here records no
+        // workspace of its own, so without one only the host has to match.
+        (pending.workspaceId
+          ? buildWorkspaceTabPersistenceKey({
+              serverId: pending.serverId,
+              workspaceId: pending.workspaceId,
+            }) === workspaceKey
+          : workspaceKey.startsWith(`${pending.serverId}:`)) &&
         isCreateFlowAwaitingDraftHandoff({
           pending,
           serverId: pending.serverId,

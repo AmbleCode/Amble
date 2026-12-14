@@ -775,9 +775,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       .getByTestId("repository-actions")
       .getByRole("button", { name: "Refresh", exact: true })
       .click();
+    // With the changed-file count known, the Changes tab carries it in place of the header chip.
     await expect(
-      page.getByText("Uncommitted changes", { exact: true }).filter({ visible: true }).first(),
-    ).toBeVisible();
+      repositoryPanel(page).getByTestId("repository-section-changes").filter({ visible: true }),
+    ).toHaveText("Changes1");
     await page.getByTestId("repository-branch-switcher").filter({ visible: true }).click();
     await page.getByPlaceholder("Filter branches...").fill(branch);
     const cancelledConfirmation = new Promise<string>((resolve) => {
