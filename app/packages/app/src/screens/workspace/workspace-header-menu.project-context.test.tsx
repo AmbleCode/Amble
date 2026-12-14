@@ -17,6 +17,8 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenuSeparator: () => null,
   DropdownMenuItem: ({ testID }: { testID?: string }) => <div data-testid={testID} />,
 }));
+// Release build: the entry switches are read without loading the Expo runtime.
+vi.mock("@/constants/build-profile", () => ({ isDevelopmentBuild: false }));
 vi.mock("react-native", () => ({ View: Passthrough }));
 vi.mock("react-native-unistyles", () => ({
   StyleSheet: { create: () => ({}) },

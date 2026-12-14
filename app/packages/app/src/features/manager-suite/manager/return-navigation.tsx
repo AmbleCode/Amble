@@ -6,6 +6,7 @@ import type { ManagerIdentity } from "@getpaseo/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/stores/session-store";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { MANAGER_ENABLED } from "./availability";
 
 interface ReturnTarget {
   serverId: string;
@@ -48,7 +49,7 @@ export function ManagerReturn({ serverId, agentId }: { serverId: string; agentId
         workspaceId: target.manager.workspaceId,
       });
   }, [router, target]);
-  if (!target || !allowed) return null;
+  if (!MANAGER_ENABLED || !target || !allowed) return null;
   return (
     <Button size="sm" variant="ghost" onPress={goBack}>
       {t("manager.back")} · {t("manager.title")}
