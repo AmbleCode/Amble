@@ -5,15 +5,21 @@ import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { TextQuote, X } from "lucide-react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
 import { Button } from "@/components/ui/button";
 
+const ThemedTextQuote = withUnistyles(TextQuote);
+const quoteIconMapping = (theme: Theme) => ({
+  size: theme.iconSize.md,
+  color: theme.colors.foregroundMuted,
+});
+
 export function ComposerQuotePreview({ compact }: { compact: boolean }) {
   const composer = useRewindComposerRestore();
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const preview = composer?.quotePreview;
   const active = () =>
     Boolean(
@@ -24,7 +30,7 @@ export function ComposerQuotePreview({ compact }: { compact: boolean }) {
 
   return (
     <View style={styles.row} testID="composer-quote-preview">
-      <TextQuote size={theme.iconSize.md} color={theme.colors.foregroundMuted} />
+      <ThemedTextQuote uniProps={quoteIconMapping} />
       <View style={styles.copy}>
         <Text style={styles.label}>{t("phone.quote")}</Text>
         <Text style={styles.excerpt} numberOfLines={compact ? 1 : 2}>

@@ -223,7 +223,6 @@ export const ru: Readonly<Record<Source, string>> = {
   Pinned: "Закреплено",
   Archived: "В архиве",
   Pin: "Закрепить",
-  Unpin: "Открепить",
   Archive: "В архив",
   Restore: "Восстановить",
   "No memories in this view.": "В этом списке нет воспоминаний.",

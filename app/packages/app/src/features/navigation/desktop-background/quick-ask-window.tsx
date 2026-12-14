@@ -5,17 +5,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { View, type NativeSyntheticEvent, type TextInputKeyPressEventData } from "react-native";
 import { ArrowUp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { AppearanceText as Text } from "@/appearance/text";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
 import { isWeb } from "@/constants/platform";
 import { getQuickAskBridge } from "./bridge";
 
+const QuickAskInput = withUnistyles(EditingTextInput, (theme: Theme) => ({
+  placeholderTextColor: theme.colors.foregroundMuted,
+}));
+
 /** The whole renderer of the Quick Ask window. It connects to no host; the main window sends. */
 export function QuickAskWindow() {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const input = useRef<EditingTextInputHandle | null>(null);
   const text = useRef("");
   const sending = useRef(false);
@@ -68,13 +72,12 @@ export function QuickAskWindow() {
     <View style={styles.window} testID="quick-ask-window">
       <View style={styles.panel}>
         <View style={[styles.inputRow, focused && styles.focused]}>
-          <EditingTextInput
+          <QuickAskInput
             ref={input}
             autoFocus
             editable={!pending}
             // The row carries the focus border. `outlineWidth` alone leaves the browser's own ring.
             style={[styles.field, isWeb && { outlineStyle: "none" }]}
-            placeholderTextColor={theme.colors.foregroundMuted}
             placeholder={t("desktopBackground.quickAsk.placeholder")}
             accessibilityLabel={t("desktopBackground.quickAsk.placeholder")}
             onChangeText={change}

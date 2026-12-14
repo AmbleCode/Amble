@@ -247,6 +247,14 @@ function resolvePermissionFeedback(
   return null;
 }
 
+function resolvePermissionTitle(
+  request: PermissionRequestCardProps["permission"]["request"],
+  t: ReturnType<typeof useTranslation>["t"],
+): string {
+  if (request.kind === "plan") return t("agentStream.permission.plan");
+  return request.title ?? request.name ?? t("agentStream.permission.required");
+}
+
 function PermissionRequestCardContent(props: PermissionRequestCardProps) {
   const { serverId, permission, client } = props;
   const armed = useCardArmed(props);
@@ -255,9 +263,7 @@ function PermissionRequestCardContent(props: PermissionRequestCardProps) {
 
   const { request } = permission;
   const isPlanRequest = request.kind === "plan";
-  const title = isPlanRequest
-    ? t("agentStream.permission.plan")
-    : (request.title ?? request.name ?? t("agentStream.permission.required"));
+  const title = resolvePermissionTitle(request, t);
   const description = request.description ?? "";
   const resolvedToolCallDetail = useMemo(
     () =>

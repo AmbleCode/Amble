@@ -223,7 +223,6 @@ export const ja: Readonly<Record<Source, string>> = {
   Pinned: "固定済み",
   Archived: "アーカイブ済み",
   Pin: "固定",
-  Unpin: "固定を解除",
   Archive: "アーカイブ",
   Restore: "復元",
   "No memories in this view.": "この表示にはメモリーがありません。",

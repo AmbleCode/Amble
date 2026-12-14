@@ -24,6 +24,10 @@ export interface PastChatMessage {
   timestamp?: string;
 }
 
+function clipMessage(message: PastChatMessage): PastChatMessage {
+  return { ...message, text: message.text.slice(0, READ_CHARS) };
+}
+
 export interface PastChatPorts {
   memoryFor(agentId: string, facts?: MemoryChatFacts): Promise<HostMemory | null>;
   chats(): Promise<PastChat[]>;
@@ -96,9 +100,7 @@ export async function searchPastChats(
     return {
       ...summary(chat),
       earlier_messages: start,
-      messages: messages
-        .slice(start, start + READ_MESSAGES)
-        .map((m) => ({ ...m, text: m.text.slice(0, READ_CHARS) })),
+      messages: messages.slice(start, start + READ_MESSAGES).map(clipMessage),
     };
   }
 

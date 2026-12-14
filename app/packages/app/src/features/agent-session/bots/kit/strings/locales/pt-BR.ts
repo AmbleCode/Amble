@@ -221,7 +221,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   Pinned: "Fixada",
   Archived: "Arquivada",
   Pin: "Fixar",
-  Unpin: "Desafixar",
   Archive: "Arquivar",
   Restore: "Restaurar",
   "No memories in this view.": "Nenhuma memória nesta visualização.",

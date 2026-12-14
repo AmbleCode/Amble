@@ -4,11 +4,19 @@ import { LockKeyhole } from "lucide-react-native";
 import { AppearanceText as Text } from "@/appearance/text";
 import { useTranslation } from "react-i18next";
 import { FullWindowOverlay } from "react-native-screens";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Button } from "@/components/ui/button";
 import { appLock } from "./app-lock";
+
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
+const foregroundMutedColorMapping = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
+const ThemedLockKeyhole = withUnistyles(LockKeyhole);
+const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 
 /**
  * Covers Amble while it is locked. The app stays mounted underneath, so chats, drafts and
@@ -16,7 +24,6 @@ import { appLock } from "./app-lock";
  */
 export function AppLockGate() {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const state = useSyncExternalStore(appLock.subscribe, appLock.getState);
   // iOS keeps a picture of the app for the switcher; cover it while inactive.
   const [obscured, setObscured] = useState(false);
@@ -51,7 +58,7 @@ export function AppLockGate() {
         {state.locked ? (
           <View style={styles.content}>
             <View style={styles.mark} accessible={false} importantForAccessibility="no">
-              <LockKeyhole size={24} color={theme.colors.foreground} />
+              <ThemedLockKeyhole size={24} uniProps={foregroundColorMapping} />
             </View>
             <Text style={styles.title} accessibilityRole="header">
               {t("phone.lock.locked")}
@@ -67,7 +74,7 @@ export function AppLockGate() {
             </Button>
           </View>
         ) : !state.loaded ? (
-          <LoadingSpinner color={theme.colors.foregroundMuted} />
+          <ThemedLoadingSpinner uniProps={foregroundMutedColorMapping} />
         ) : null}
       </SafeAreaView>
     </View>

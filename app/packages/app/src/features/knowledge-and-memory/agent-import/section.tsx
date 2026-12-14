@@ -2,7 +2,8 @@
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -35,6 +36,11 @@ import {
   type SkillPlanRow,
 } from "./model";
 
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
+const foregroundMutedColorMapping = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
+
 const SOURCE_LABEL: Record<AgentSetupSource, string> = {
   "claude-code": "Claude Code",
   codex: "Codex",
@@ -44,10 +50,9 @@ const SOURCE_LABEL: Record<AgentSetupSource, string> = {
 const skillCountLabel = (count: number) => `${count} skill${count === 1 ? "" : "s"}`;
 
 function ImportProgress({ children }: { children: string }) {
-  const { theme } = useUnistyles();
   return (
     <View style={styles.progress} accessibilityLiveRegion="polite">
-      <LoadingSpinner color={theme.colors.foregroundMuted} />
+      <ThemedLoadingSpinner uniProps={foregroundMutedColorMapping} />
       <Text style={settingsStyles.rowHint}>{children}</Text>
     </View>
   );

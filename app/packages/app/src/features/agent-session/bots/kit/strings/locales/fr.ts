@@ -225,7 +225,6 @@ export const fr: Readonly<Record<Source, string>> = {
   Pinned: "Épinglé",
   Archived: "Archivé",
   Pin: "Épingler",
-  Unpin: "Désépingler",
   Archive: "Archiver",
   Restore: "Restaurer",
   "No memories in this view.": "Aucun souvenir dans cette vue.",

@@ -1211,7 +1211,10 @@ interface AgentMetadataPatch {
   metadata?: Record<string, JsonValue | null>;
 }
 
-type SessionEventQueueItem = { kind: "event"; event: AgentStreamEvent };
+interface SessionEventQueueItem {
+  kind: "event";
+  event: AgentStreamEvent;
+}
 
 const MAX_PROVIDER_SUBAGENT_TIMELINE_BATCH = 256;
 

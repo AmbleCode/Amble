@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import type { Artifact, ArtifactsAction, ArtifactVersion } from "@getpaseo/protocol/artifacts";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { ArtifactActions, type ArtifactActionName } from "./actions";
 import { sendArtifactsAction, type ArtifactsPorts } from "./client";
 import { mergeVersions } from "./model";
 import { ArtifactViewer } from "./viewer";
+
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
+const foregroundMutedColorMapping = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
 
 export interface ArtifactDetailProps {
   ports: ArtifactsPorts;
@@ -27,7 +33,6 @@ interface OpenArtifact {
 /** One published item: its versions, content, archive, restore and delete. Owns no route. */
 export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: ArtifactDetailProps) {
   const { t } = useTranslation();
-  const { theme } = useUnistyles();
   const [isReading, setIsReading] = useState(false);
   const [open, setOpen] = useState<OpenArtifact | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
@@ -131,21 +136,53 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
     [change, artifactId],
   );
 
-  const problem = openError ? (
-    <View style={styles.status}>
-      <Text accessibilityRole="alert" style={styles.error}>
-        {openError}
-      </Text>
-      <Button variant="outline" size="sm" onPress={retry}>
-        {t("artifactsLibrary.retry")}
-      </Button>
-    </View>
-  ) : null;
+  const problem = useMemo(
+    () =>
+      openError ? (
+        <View style={styles.status}>
+          <Text accessibilityRole="alert" style={styles.error}>
+            {openError}
+          </Text>
+          <Button variant="outline" size="sm" onPress={retry}>
+            {t("artifactsLibrary.retry")}
+          </Button>
+        </View>
+      ) : null,
+    [openError, retry, t],
+  );
+  const artifact = open?.artifact;
+  const actions = useMemo(
+    () =>
+      artifact ? (
+        <ArtifactActions
+          artifact={artifact}
+          busy={busy}
+          confirmingDelete={confirmingDelete}
+          error={actionError}
+          onArchive={archive}
+          onRestore={restore}
+          onRequestDelete={requestDelete}
+          onConfirmDelete={confirmDelete}
+          onCancelDelete={cancelDelete}
+        />
+      ) : null,
+    [
+      artifact,
+      busy,
+      confirmingDelete,
+      actionError,
+      archive,
+      restore,
+      requestDelete,
+      confirmDelete,
+      cancelDelete,
+    ],
+  );
   if (!open)
     return (
       problem ?? (
         <View style={styles.status}>
-          <LoadingSpinner color={theme.colors.foregroundMuted} />
+          <ThemedLoadingSpinner uniProps={foregroundMutedColorMapping} />
           <Text accessibilityLiveRegion="polite" style={styles.message}>
             {t("artifactsLibrary.opening")}
           </Text>
@@ -163,19 +200,7 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       reloadKey={reloads}
       reading={isReading}
       problem={problem}
-      actions={
-        <ArtifactActions
-          artifact={open.artifact}
-          busy={busy}
-          confirmingDelete={confirmingDelete}
-          error={actionError}
-          onArchive={archive}
-          onRestore={restore}
-          onRequestDelete={requestDelete}
-          onConfirmDelete={confirmDelete}
-          onCancelDelete={cancelDelete}
-        />
-      }
+      actions={actions}
     />
   );
 }

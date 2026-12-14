@@ -214,7 +214,6 @@ export const ar: Readonly<Record<Source, string>> = {
   Pinned: "مثبتة",
   Archived: "مؤرشفة",
   Pin: "تثبيت",
-  Unpin: "إلغاء التثبيت",
   Archive: "أرشفة",
   Restore: "استعادة",
   "No memories in this view.": "لا توجد ذكريات في هذا العرض.",

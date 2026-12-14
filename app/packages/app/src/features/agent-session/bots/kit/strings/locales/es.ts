@@ -221,7 +221,6 @@ export const es: Readonly<Record<Source, string>> = {
   Pinned: "Fijado",
   Archived: "Archivado",
   Pin: "Fijar",
-  Unpin: "Dejar de fijar",
   Archive: "Archivar",
   Restore: "Restaurar",
   "No memories in this view.": "No hay recuerdos en esta vista.",

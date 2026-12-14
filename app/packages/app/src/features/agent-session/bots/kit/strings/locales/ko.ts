@@ -220,7 +220,6 @@ export const ko: Readonly<Record<Source, string>> = {
   Pinned: "고정됨",
   Archived: "보관됨",
   Pin: "고정",
-  Unpin: "고정 해제",
   Archive: "보관",
   Restore: "복원",
   "No memories in this view.": "이 보기에는 메모리가 없습니다.",

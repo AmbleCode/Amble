@@ -194,6 +194,8 @@ const mutedForegroundColorMapping = (theme: Theme) => ({
 const destructiveColorMapping = (theme: Theme) => ({ color: theme.colors.destructive });
 const infoColorMapping = (theme: Theme) => ({ color: theme.colors.palette.blue[300] });
 const warningColorMapping = (theme: Theme) => ({ color: theme.colors.palette.amber[500] });
+const ThemedCopy = withUnistyles(Copy);
+const copyImageLeading = <ThemedCopy size={ICON_SIZE.sm} uniProps={foregroundMutedColorMapping} />;
 const SCROLL_EDGE_EPSILON = 0.5;
 
 // Font size for stream metadata (timestamps, durations, live elapsed timer).
@@ -444,7 +446,7 @@ function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProp
         {url ? (
           <ContextMenuItem
             onSelect={handleCopy}
-            leading={<Copy size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />}
+            leading={copyImageLeading}
             testID="message-image-copy"
           >
             {t("phone.copyImage")}
@@ -518,6 +520,52 @@ function UserMessageImages({
 }
 
 const MESSAGE_TEXT_DATASET = { messageText: "true" };
+
+function UserMessageAttachments({
+  attachments,
+  style,
+  serverId,
+  chatHistoryMessageKey,
+  onOpenChatHistory,
+  onOpenWorkspaceFile,
+}: Pick<
+  UserMessageProps,
+  "serverId" | "chatHistoryMessageKey" | "onOpenChatHistory" | "onOpenWorkspaceFile"
+> & {
+  attachments: NonNullable<UserMessageProps["attachments"]>;
+  style: StyleProp<ViewStyle>;
+}) {
+  const { t } = useTranslation();
+  if (attachments.length === 0) return null;
+  return (
+    <View style={style}>
+      {attachments.map((attachment, index) => {
+        const chatHistoryPill = renderSentChatHistoryPill({
+          attachment,
+          index,
+          messageKey: chatHistoryMessageKey,
+          onOpen: onOpenChatHistory,
+        });
+        if (chatHistoryPill) return chatHistoryPill;
+        const filePill = { attachment, serverId, onOpenWorkspaceFile };
+        const sentFile = renderSentFileAttachment(filePill);
+        if (sentFile) return sentFile;
+        const content = getAgentAttachmentPillContent(attachment, t);
+        return (
+          <AttachmentFrame
+            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
+          >
+            <AttachmentLabel
+              icon={content.icon}
+              title={content.title}
+              subtitle={content.subtitle}
+            />
+          </AttachmentFrame>
+        );
+      })}
+    </View>
+  );
+}
 
 export const UserMessage = memo(function UserMessage({
   itemId,
@@ -628,34 +676,14 @@ export const UserMessage = memo(function UserMessage({
               style={imagePreviewContainerStyle}
               onOpen={setLightboxSource}
             />
-            {hasAttachments ? (
-              <View style={attachmentPreviewContainerStyle}>
-                {attachments.map((attachment, index) => {
-                  const chatHistoryPill = renderSentChatHistoryPill({
-                    attachment,
-                    index,
-                    messageKey: chatHistoryMessageKey,
-                    onOpen: onOpenChatHistory,
-                  });
-                  if (chatHistoryPill) return chatHistoryPill;
-                  const filePill = { attachment, serverId, onOpenWorkspaceFile };
-                  const sentFile = renderSentFileAttachment(filePill);
-                  if (sentFile) return sentFile;
-                  const content = getAgentAttachmentPillContent(attachment, t);
-                  return (
-                    <AttachmentFrame
-                      key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
-                    >
-                      <AttachmentLabel
-                        icon={content.icon}
-                        title={content.title}
-                        subtitle={content.subtitle}
-                      />
-                    </AttachmentFrame>
-                  );
-                })}
-              </View>
-            ) : null}
+            <UserMessageAttachments
+              attachments={attachments}
+              style={attachmentPreviewContainerStyle}
+              serverId={serverId}
+              chatHistoryMessageKey={chatHistoryMessageKey}
+              onOpenChatHistory={onOpenChatHistory}
+              onOpenWorkspaceFile={onOpenWorkspaceFile}
+            />
             {hasText ? (
               <AppearanceText
                 selectable

@@ -211,7 +211,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   Pinned: "已置顶",
   Archived: "已归档",
   Pin: "置顶",
-  Unpin: "取消置顶",
   Archive: "归档",
   Restore: "恢复",
   "No memories in this view.": "此视图中没有记忆。",

@@ -6,10 +6,17 @@
 import { useCallback } from "react";
 import { View } from "react-native";
 import { TriangleAlert } from "lucide-react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
 import type { AgentPermissionAction } from "@getpaseo/protocol/agent-types";
 import { AppearanceText as Text } from "@/appearance/text";
 import { Button } from "@/components/ui/button";
+
+const ThemedTriangleAlert = withUnistyles(TriangleAlert);
+const warningIconMapping = (theme: Theme) => ({
+  size: theme.iconSize.md,
+  color: theme.colors.statusWarning,
+});
 
 export interface BrowserPressCardProps {
   title: string;
@@ -34,12 +41,11 @@ export function BrowserPressCard({
   feedback,
   onPress,
 }: BrowserPressCardProps) {
-  const { theme } = useUnistyles();
   return (
     <View style={styles.card} testID="browser-press-card">
       <View style={styles.head}>
         <View style={styles.icon}>
-          <TriangleAlert size={theme.iconSize.md} color={theme.colors.statusWarning} />
+          <ThemedTriangleAlert uniProps={warningIconMapping} />
         </View>
         <Text accessibilityRole="header" style={styles.title}>
           {title}

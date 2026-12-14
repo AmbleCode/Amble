@@ -397,6 +397,10 @@ function resolveSuspendGapDetector(
   return sharedSuspendGapDetector;
 }
 
+function resolveMonotonicNow(wsConfig: WebSocketServerConfig): () => number {
+  return wsConfig.monotonicNow ?? (() => performance.now());
+}
+
 /** A session that may manage the daemon or write to workspaces; it sees host-local details. */
 function isManagingSession(session: Session): boolean {
   const permissions = session.getPermissions();
@@ -1117,7 +1121,7 @@ export class VoiceAssistantWebSocketServer {
     this.recoveredDatabase = wsConfig.recoveredDatabase;
     this.peerRuntime = wsConfig.peerRuntime;
     this.connectionLifecycle = wsConfig.startPaused === true ? "starting" : "accepting";
-    this.monotonicNow = wsConfig.monotonicNow ?? (() => performance.now());
+    this.monotonicNow = resolveMonotonicNow(wsConfig);
     this.suspendGapDetector = resolveSuspendGapDetector(wsConfig, this.monotonicNow);
     this.serverId = serverId;
     if (typeof daemonVersion !== "string" || daemonVersion.trim().length === 0) {
