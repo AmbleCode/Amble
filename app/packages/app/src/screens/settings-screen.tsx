@@ -9,7 +9,14 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Alert, Platform, Pressable, ScrollView, View, type PressableStateCallbackType } from "react-native";
+import {
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type PressableStateCallbackType,
+} from "react-native";
 import { Redirect, useNavigation, useRouter } from "expo-router";
 import {
   isSectionListed,
@@ -77,8 +84,10 @@ import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
 import { SharedChatsSettingsSection } from "@/features/conversations/workspace-share/saved-chats-section";
-import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
-import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
+import {
+  WatchSettingsSection,
+  watchCompanionModule,
+} from "@/features/mobile-viewer/watch-companion/settings/index";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
 import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import {
