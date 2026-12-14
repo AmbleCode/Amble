@@ -45,6 +45,7 @@ import { PetSettings } from "@/features/agent-session/bots/pets";
 import { IncomingCallSettingField } from "./phone-calls/incoming-setting";
 import { useIncomingCallPrefsStore } from "./phone-calls/incoming-store";
 import { SettingsSidebarShell } from "./settings-sidebar-shell";
+import { BotSettingsPages, botSettingsPageFor, type BotSettingsPage } from "./settings/pages";
 import { EditBotProjects } from "./project-headings/edit-bot-projects";
 import { BotComputerList } from "./computer-list";
 import { botsComputerSettingsKeys } from "./computer/computer-pane-keys";
@@ -97,6 +98,7 @@ const DeleteBotIcon = withUnistyles(Trash2, (theme) => ({
  */
 const cardContent = StyleSheet.create((theme) => ({
   inset: { paddingHorizontal: theme.spacing[4], paddingVertical: theme.spacing[2] },
+  done: { alignItems: "flex-end" },
 }));
 
 const SHEET_SNAP_POINTS = ["100%"];
@@ -118,13 +120,16 @@ export interface BotSettingsTools {
    * Conversations). Null when the bot has no chat on a connected computer, so the saved
    * bot's rows above stay as the fallback.
    */
-  renderConnected?(input: { openSettings(group: SpecialistSettingsGroup): void }): ReactNode;
+  renderConnected?(input: {
+    openSettings(group: SpecialistSettingsGroup): void;
+    active: boolean;
+  }): ReactNode;
   /**
    * The Bot's computer settings (workspace and browser, browser automation, files and terminals,
    * computer rules, history, Remote Desktop), shown inside the Computer section. Null/absent when
    * the host screen has none. `close` closes the settings bar or sheet before leaving for a workspace.
    */
-  renderComputer?(input: { close(): void }): ReactNode;
+  renderComputer?(input: { close(): void; section?: "rules" | "runtime" }): ReactNode;
   /**
    * The host-owned rows a Bot's own page shows (pause, notifications, activity, reset, grants).
    * Absent on a computer that does not advertise them, so the pane draws none of those rows.
@@ -246,12 +251,14 @@ function DotSettingsFooter({
   close,
   remove,
   busy,
+  showDelete,
 }: {
   deleteNotice: string;
   accessNotice: string;
   close(): void;
   remove(): void;
   busy: boolean;
+  showDelete: boolean;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
@@ -267,19 +274,21 @@ function DotSettingsFooter({
           {accessNotice}
         </Text>
       )}
-      <View style={styles.between}>
+      <View style={showDelete ? styles.between : cardContent.done}>
         <Button variant="default" onPress={close}>
           {t("Done")}
         </Button>
-        <ToolbarButton
-          label={t("bots.deleteBot", { defaultValue: "Delete bot" })}
-          onPress={remove}
-          disabled={busy}
-          style={styles.botDeleteButton}
-          tooltipSide="top"
-        >
-          <DeleteBotIcon />
-        </ToolbarButton>
+        {showDelete ? (
+          <ToolbarButton
+            label={t("bots.deleteBot", { defaultValue: "Delete bot" })}
+            onPress={remove}
+            disabled={busy}
+            style={styles.botDeleteButton}
+            tooltipSide="top"
+          >
+            <DeleteBotIcon />
+          </ToolbarButton>
+        ) : null}
       </View>
     </View>
   );
@@ -368,14 +377,22 @@ export function DotSettings({
   const [deleting, setDeleting] = useState(false);
   const deletePending = useRef(false);
   const header = useMemo(() => ({ title: t("Bot settings") }), [t]);
+  const grouped = placement === "bar";
+  const [settingsPage, setSettingsPage] = useState<BotSettingsPage | null>(() =>
+    grouped && initialGroup ? botSettingsPageFor[initialGroup] : null,
+  );
   const [revealGroup, setRevealGroup] = useState(initialGroup);
   // The task list is not collapsible: asking for it scrolls to it. The count outlives the
   // one-shot group below, which is cleared on the next render.
   const [tasksRequest, setTasksRequest] = useState(0);
-  const showGroup = useCallback((group: SpecialistSettingsGroup) => {
-    setRevealGroup(group);
-    if (group === "conversations") setTasksRequest((count) => count + 1);
-  }, []);
+  const showGroup = useCallback(
+    (group: SpecialistSettingsGroup) => {
+      if (grouped) setSettingsPage(botSettingsPageFor[group]);
+      else setRevealGroup(group);
+      if (group === "conversations") setTasksRequest((count) => count + 1);
+    },
+    [grouped],
+  );
   // A one-shot request permits a later failure to reveal a manually collapsed group.
   useEffect(() => {
     if (initialGroup) showGroup(initialGroup);
@@ -386,12 +403,20 @@ export function DotSettings({
   const tasksRef = useRef<View>(null);
   const contentRef = useRef<View>(null);
   const scrollRef = useRef<NativeScrollView>(null);
+  const navigateSettings = useCallback((page: BotSettingsPage | null) => {
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    setSettingsPage(page);
+  }, []);
   useRevealSection(tasksRequest, { target: tasksRef, content: contentRef, scroll: scrollRef });
   // A phone's sheet keeps its scroll view to itself, so a sheet opened for the tasks brings its own.
   const [ownsSheetScroll] = useState(() => isNative && initialGroup === "conversations");
   const [changingAccess, setChangingAccess] = useState(false);
   const spaceGrants = useSpaceGrants(dot.id, actions.spaceGrants);
-  const connectedSections = tools?.renderConnected?.({ openSettings: showGroup }) ?? null;
+  const connectedSections =
+    tools?.renderConnected?.({
+      openSettings: showGroup,
+      active: visible && (!grouped || settingsPage === "Sharing and work"),
+    }) ?? null;
   const update = useCallback(
     (patch: Partial<Dot>) =>
       actions.change((current) => ({
@@ -552,73 +577,87 @@ export function DotSettings({
         close={close}
         remove={handlers.remove}
         busy={deleting || changingAccess}
+        showDelete={!grouped}
       />
     ),
-    [deleteNotice, accessNotice, close, handlers.remove, deleting, changingAccess],
+    [deleteNotice, accessNotice, close, handlers.remove, deleting, changingAccess, grouped],
   );
-  const modelsRow = (
+  const modelsFields = (
+    <>
+      {" "}
+      <View style={styles.section}>
+        {actions.renderModelPicker?.(dot)}
+        {!!actions.profiles && (
+          <SelectField
+            label={t("Amble profile")}
+            value={
+              dot.profileBinding
+                ? `${dot.profileBinding.serverId}:${dot.profileBinding.profileId}`
+                : ""
+            }
+            selectedDisplay={displays.profile}
+            placeholder={t("Choose an Amble profile")}
+            emptyText={t("No configured profiles")}
+            options={options.profiles}
+            onChange={handlers.profile}
+          />
+        )}
+        {!!actions.profileStatus && <Text style={styles.muted}>{actions.profileStatus}</Text>}
+      </View>
+    </>
+  );
+  const modelsRow = grouped ? (
+    <SettingsSection title={t("Models & profiles")} testID="bot-settings-models">
+      {modelsFields}
+    </SettingsSection>
+  ) : (
     <SettingsDisclosureRow
       title={t("Models & profiles")}
       description={modelSummary}
       initiallyOpen={revealGroup === "models"}
       testID="bot-settings-models"
     >
-      <SettingsGroupActivity>
-        <View style={styles.section}>
-          {actions.renderModelPicker?.(dot)}
-          {!!actions.profiles && (
-            <SelectField
-              label={t("Amble profile")}
-              value={
-                dot.profileBinding
-                  ? `${dot.profileBinding.serverId}:${dot.profileBinding.profileId}`
-                  : ""
-              }
-              selectedDisplay={displays.profile}
-              placeholder={t("Choose an Amble profile")}
-              emptyText={t("No configured profiles")}
-              options={options.profiles}
-              onChange={handlers.profile}
-            />
-          )}
-          {!!actions.profileStatus && <Text style={styles.muted}>{actions.profileStatus}</Text>}
-        </View>
-      </SettingsGroupActivity>
+      <SettingsGroupActivity>{modelsFields}</SettingsGroupActivity>
     </SettingsDisclosureRow>
   );
-  const computerSettings = tools?.renderComputer?.({ close }) ?? null;
+  const computerSettings =
+    tools?.renderComputer?.({ close, section: grouped ? "runtime" : undefined }) ?? null;
   const computerHint = computerServerId
     ? displays.computer.label
     : t(botsComputerSettingsKeys.startChat);
-  const computerRow =
-    actions.selectProfileHost || computerSettings ? (
-      <SettingsDisclosureRow
-        title={t("Computer")}
-        description={computerHint}
-        initiallyOpen={revealGroup === "computer"}
-        testID="bot-settings-computer"
-      >
-        <SettingsGroupActivity>
-          <View style={styles.section}>
-            {actions.selectProfileHost && (
-              <>
-                <Text style={styles.muted}>
-                  {t("Models and profiles for this bot come from the selected computer.")}
-                </Text>
-                <BotComputerList
-                  hosts={options.hosts.map((host) => ({ serverId: host.value, label: host.label }))}
-                  selectedServerId={actions.profileHostId ?? dot.profileBinding?.serverId ?? null}
-                  onSelect={actions.selectProfileHost}
-                />
-              </>
-            )}
-            {computerSettings}
-          </View>
-        </SettingsGroupActivity>
-      </SettingsDisclosureRow>
-    ) : (
-      <SettingsRow label={t("Computer")} hint={computerHint} testID="bot-settings-computer" />
-    );
+  const computerFields = (
+    <View style={styles.section}>
+      {actions.selectProfileHost && (
+        <>
+          <Text style={styles.muted}>
+            {t("Models and profiles for this bot come from the selected computer.")}
+          </Text>
+          <BotComputerList
+            hosts={options.hosts.map((host) => ({ serverId: host.value, label: host.label }))}
+            selectedServerId={actions.profileHostId ?? dot.profileBinding?.serverId ?? null}
+            onSelect={actions.selectProfileHost}
+          />
+        </>
+      )}
+      {computerSettings}
+    </View>
+  );
+  const computerRow = grouped ? (
+    <SettingsSection title={t("Computer")} testID="bot-settings-computer">
+      {computerFields}
+    </SettingsSection>
+  ) : actions.selectProfileHost || computerSettings ? (
+    <SettingsDisclosureRow
+      title={t("Computer")}
+      description={computerHint}
+      initiallyOpen={revealGroup === "computer"}
+      testID="bot-settings-computer"
+    >
+      <SettingsGroupActivity>{computerFields}</SettingsGroupActivity>
+    </SettingsDisclosureRow>
+  ) : (
+    <SettingsRow label={t("Computer")} hint={computerHint} testID="bot-settings-computer" />
+  );
   const openConnections = useCallback(() => {
     if (!botServerId) return;
     close();
@@ -674,7 +713,7 @@ export function DotSettings({
             onChangeText={handlers.instructions}
           />
         </SettingsRow>
-        {placement !== "embedded" && (
+        {placement !== "embedded" && !grouped && (
           <SettingsDisclosureRow
             title={t("Appearance")}
             description={t("Its pet, and how it behaves on this device")}
@@ -688,83 +727,83 @@ export function DotSettings({
       </PaneRows>
     </SettingsSection>
   );
-  const spacesRow = (
+  const spacesFields = (
+    <>
+      {" "}
+      <View style={styles.section}>
+        <SelectField
+          label={t("Default Space")}
+          value={dot.spaceId ?? ""}
+          selectedDisplay={displays.space}
+          placeholder={t("Choose a Space")}
+          emptyText={t("No Spaces")}
+          options={options.spaces}
+          onChange={handlers.space}
+        />
+        <Text style={styles.title}>{t("Authorized Spaces")}</Text>
+        {/* eslint-disable react/jsx-max-depth -- the disclosure body keeps its activity wrapper, view and row together */}
+        {data.spaces.map((item) => (
+          <View key={item.id}>
+            <View style={styles.between}>
+              <Text style={styles.text}>{item.name || t("Unnamed Space")}</Text>
+              <Switch
+                accessibilityLabel={t("Allow Space: {{name}}", {
+                  name: item.name || t("Unnamed Space"),
+                })}
+                value={canUseBotsSpace(dot, item.id)}
+                disabled={changingAccess || spaceGrants.pending.has(item.id)}
+                onValueChange={accessHandlers.get(item.id)}
+              />
+            </View>
+            {spaceGrants.pending.has(item.id) && (
+              <PendingSpaceGrantActions
+                grant={spaceGrants.pending.get(item.id)!}
+                busy={spaceGrants.busy}
+                onDecide={spaceGrants.decide}
+              />
+            )}
+            {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
+              <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
+            )}
+          </View>
+        ))}
+        {/* eslint-enable react/jsx-max-depth */}
+        {spaceGrants.error && (
+          <Text style={styles.muted} accessibilityRole="alert">
+            {t("That request could not be applied. It may have expired or changed.")} (
+            {spaceGrants.error})
+          </Text>
+        )}
+        <Text style={styles.muted}>
+          {t(
+            "The default Space is the save destination. Authorizing a device-only Space does not share it with a computer.",
+          )}
+        </Text>
+        {!data.spaces.length && (
+          <Text style={styles.muted}>
+            {t("Create a Space before choosing a default destination.")}
+          </Text>
+        )}
+      </View>
+    </>
+  );
+  const spacesRow = grouped ? (
+    <SettingsSection title={t("Spaces")} testID="bot-settings-spaces">
+      {spacesFields}
+    </SettingsSection>
+  ) : (
     <SettingsDisclosureRow
       title={t("Spaces")}
       description={spacesDescription}
       initiallyOpen={revealGroup === "spaces"}
       testID="bot-settings-spaces"
     >
-      <SettingsGroupActivity>
-        <View style={styles.section}>
-          <SelectField
-            label={t("Default Space")}
-            value={dot.spaceId ?? ""}
-            selectedDisplay={displays.space}
-            placeholder={t("Choose a Space")}
-            emptyText={t("No Spaces")}
-            options={options.spaces}
-            onChange={handlers.space}
-          />
-          <Text style={styles.title}>{t("Authorized Spaces")}</Text>
-          {/* eslint-disable react/jsx-max-depth -- the disclosure body keeps its activity wrapper, view and row together */}
-          {data.spaces.map((item) => (
-            <View key={item.id}>
-              <View style={styles.between}>
-                <Text style={styles.text}>{item.name || t("Unnamed Space")}</Text>
-                <Switch
-                  accessibilityLabel={t("Allow Space: {{name}}", {
-                    name: item.name || t("Unnamed Space"),
-                  })}
-                  value={canUseBotsSpace(dot, item.id)}
-                  disabled={changingAccess || spaceGrants.pending.has(item.id)}
-                  onValueChange={accessHandlers.get(item.id)}
-                />
-              </View>
-              {spaceGrants.pending.has(item.id) && (
-                <PendingSpaceGrantActions
-                  grant={spaceGrants.pending.get(item.id)!}
-                  busy={spaceGrants.busy}
-                  onDecide={spaceGrants.decide}
-                />
-              )}
-              {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-                <SpaceLinkRow spaceId={item.id} serverId={computerServerId} actions={actions} />
-              )}
-            </View>
-          ))}
-          {/* eslint-enable react/jsx-max-depth */}
-          {spaceGrants.error && (
-            <Text style={styles.muted} accessibilityRole="alert">
-              {t("That request could not be applied. It may have expired or changed.")} (
-              {spaceGrants.error})
-            </Text>
-          )}
-          <Text style={styles.muted}>
-            {t(
-              "The default Space is the save destination. Authorizing a device-only Space does not share it with a computer.",
-            )}
-          </Text>
-          {!data.spaces.length && (
-            <Text style={styles.muted}>
-              {t("Create a Space before choosing a default destination.")}
-            </Text>
-          )}
-        </View>
-      </SettingsGroupActivity>
+      <SettingsGroupActivity>{spacesFields}</SettingsGroupActivity>
     </SettingsDisclosureRow>
   );
-  const voiceRow = (
-    <SettingsDisclosureRow
-      title={t("Voice")}
-      description={voiceSummary({
-        speechAvailable,
-        readAloud: dot.readAloud === true,
-        voiceLabel: voiceDisplay.label,
-        ring,
-      })}
-      testID="bot-settings-voice"
-    >
+  const voiceFields = (
+    <>
+      {" "}
       <SettingsRow
         label={t("Read answers aloud")}
         hint={
@@ -796,6 +835,24 @@ export function DotSettings({
         />
       ) : null}
       <IncomingCallSettingField botId={dot.id} />
+    </>
+  );
+  const voiceRow = grouped ? (
+    <SettingsSection title={t("Voice and calls")} testID="bot-settings-voice">
+      {voiceFields}
+    </SettingsSection>
+  ) : (
+    <SettingsDisclosureRow
+      title={t("Voice")}
+      description={voiceSummary({
+        speechAvailable,
+        readAloud: dot.readAloud === true,
+        voiceLabel: voiceDisplay.label,
+        ring,
+      })}
+      testID="bot-settings-voice"
+    >
+      {voiceFields}
     </SettingsDisclosureRow>
   );
   const chatsSection = connectedSections ? (
@@ -805,6 +862,69 @@ export function DotSettings({
       </SettingsSection>
     </View>
   ) : null;
+  // A grouped page boxes its rows like the overview and the capability switches.
+  const RowGroup = grouped ? SettingsCard : PaneRows;
+  const permissionsSection = (
+    <SettingsSection
+      title={t(grouped ? "Capabilities" : "Permissions")}
+      testID="bot-settings-permissions"
+    >
+      <SettingsCard>
+        <View style={cardContent.inset}>
+          <BotsPolicyControls data={data} actions={actions} dot={dot} heading={false} />
+        </View>
+      </SettingsCard>
+      {grouped ? tools?.renderComputer?.({ close, section: "rules" }) : null}
+      <RowGroup>
+        {!grouped ? (
+          <SettingsDetailRow
+            label={t("Computer rules")}
+            hint={t("What this Bot may do on its computer, and what it must ask first.")}
+            onPress={openComputerSection}
+            testID="bot-settings-rules"
+          />
+        ) : null}
+        {botServerId ? (
+          <SettingsDetailRow
+            label={t("Bot connections")}
+            hint={t("Ask every time, always allow or never, for the apps this computer offers.")}
+            onPress={openConnections}
+            testID="bot-settings-bot-connections"
+          />
+        ) : null}
+      </RowGroup>
+    </SettingsSection>
+  );
+  const routineSection = (
+    <SettingsSection title={t("When it runs without you")} testID="bot-settings-routines">
+      <PaneRows>
+        <View style={cardContent.inset}>
+          <BotRunScheduleSetting
+            dotId={dot.id}
+            serverId={
+              dot.modelBinding?.serverId ??
+              dot.profileBinding?.serverId ??
+              dot.computerBinding?.serverId ??
+              ""
+            }
+          />
+        </View>
+        {places?.routines}
+      </PaneRows>
+    </SettingsSection>
+  );
+  const managementSection = (
+    <PaneRows>
+      <BotManageSection
+        dot={dot}
+        preferences={rosterPreferences}
+        capabilities={capabilities}
+        port={tools?.settingsHost}
+        onDuplicate={duplicate}
+        duplicateResult={duplicateResult}
+      />
+    </PaneRows>
+  );
   const content = (
     <PaneSurfaceProvider>
       <View key={dot.id} ref={contentRef} collapsable={false} style={styles.section}>
@@ -812,31 +932,7 @@ export function DotSettings({
         {places ? chatsSection : null}
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
-        <SettingsSection title={t("Permissions")} testID="bot-settings-permissions">
-          <SettingsCard>
-            <View style={cardContent.inset}>
-              <BotsPolicyControls data={data} actions={actions} dot={dot} heading={false} />
-            </View>
-          </SettingsCard>
-          <PaneRows>
-            <SettingsDetailRow
-              label={t("Computer rules")}
-              hint={t("What this Bot may do on its computer, and what it must ask first.")}
-              onPress={openComputerSection}
-              testID="bot-settings-rules"
-            />
-            {botServerId ? (
-              <SettingsDetailRow
-                label={t("Bot connections")}
-                hint={t(
-                  "Ask every time, always allow or never, for the apps this computer offers.",
-                )}
-                onPress={openConnections}
-                testID="bot-settings-bot-connections"
-              />
-            ) : null}
-          </PaneRows>
-        </SettingsSection>
+        {permissionsSection}
         <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
           <PaneRows>
             {modelsRow}
@@ -864,53 +960,97 @@ export function DotSettings({
             )}
           </PaneRows>
         </SettingsSection>
-        <SettingsSection title={t("When it runs without you")} testID="bot-settings-routines">
-          <PaneRows>
-            <View style={cardContent.inset}>
-              <BotRunScheduleSetting
-                dotId={dot.id}
-                serverId={
-                  dot.modelBinding?.serverId ??
-                  dot.profileBinding?.serverId ??
-                  dot.computerBinding?.serverId ??
-                  ""
-                }
-              />
-            </View>
-            {places?.routines}
-          </PaneRows>
-        </SettingsSection>
+        {routineSection}
         <SettingsSection title={t("How it speaks")} testID="bot-settings-voice-section">
           <PaneRows>{voiceRow}</PaneRows>
         </SettingsSection>
         {places ? null : chatsSection}
-        <PaneRows>
-          <BotManageSection
-            dot={dot}
-            preferences={rosterPreferences}
-            capabilities={capabilities}
-            port={tools?.settingsHost}
-            onDuplicate={duplicate}
-            duplicateResult={duplicateResult}
-          />
-        </PaneRows>
+        {managementSection}
         {trail}
       </View>
     </PaneSurfaceProvider>
   );
   if (placement === "embedded") return content;
-  if (placement === "bar")
+  if (grouped) {
     return (
-      // eslint-disable-next-line react/jsx-max-depth -- the pane body nests plain rows inside its sections
       <SettingsSidebarShell
-        title={t("Bot settings")}
+        title={settingsPage ? t(settingsPage) : t("Bot settings")}
+        back={
+          settingsPage
+            ? { label: t("Back to Bot settings"), onPress: () => navigateSettings(null) }
+            : undefined
+        }
         testID="bot-settings-pane"
         footer={footer}
         scrollRef={scrollRef}
       >
-        {content}
+        <PaneSurfaceProvider>
+          <BotSettingsPages
+            dot={dot}
+            page={settingsPage}
+            onPage={navigateSettings}
+            deleteBot={handlers.remove}
+            busy={deleting || changingAccess}
+            contentRef={contentRef}
+            pages={{
+              Profile: (
+                <>
+                  {identitySection}
+                  <PetSettings choice={dot.mascot} botId={dot.id} />
+                  {voiceRow}
+                  <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
+                </>
+              ),
+              Abilities: (
+                <>
+                  {permissionsSection}
+                  <BotConnectionSection dot={dot} serverId={botServerId} />
+                  <SettingsSection title={t("Memory and research")}>
+                    <SettingsCard>
+                      {places?.knowledge}
+                      {(tools?.memories ?? tools?.research) && (
+                        <SettingsDetailRow
+                          label={t("Memories & research")}
+                          onPress={(tools.memories ?? tools.research) as () => void}
+                          testID="bot-settings-memories-open"
+                        />
+                      )}
+                    </SettingsCard>
+                  </SettingsSection>
+                </>
+              ),
+              "Sharing and work": (
+                <>
+                  {spacesRow}
+                  <EditBotProjects
+                    inline
+                    dotId={dot.id}
+                    data={data}
+                    change={actions.change}
+                    createId={actions.createId}
+                  />
+                  {actions.renderSharingControls?.(
+                    dot,
+                    visible && settingsPage === "Sharing and work",
+                  )}
+                  {chatsSection}
+                  {routineSection}
+                  {managementSection}
+                  {trail}
+                </>
+              ),
+              "Runs on": (
+                <>
+                  {computerRow}
+                  {modelsRow}
+                </>
+              ),
+            }}
+          />
+        </PaneSurfaceProvider>
       </SettingsSidebarShell>
     );
+  }
   return (
     <AdaptiveModalSheet
       visible={visible}

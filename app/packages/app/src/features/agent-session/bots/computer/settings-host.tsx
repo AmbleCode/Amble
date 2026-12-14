@@ -16,6 +16,13 @@ import type { BotComputerRulesPort } from "./rules-model";
 import { createBotAutoReviewPort, type BotAutoReviewPort } from "./autoreview-model";
 import type { router } from "expo-router";
 import { buildSessionsRoute } from "@/utils/host-routes";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { BotComputerRules } from "./rules-editor";
+import { BotAutoReview } from "./auto-review";
+import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { styles } from "../styles";
+import { botsComputerSettingsKeys } from "./computer-pane-keys";
 
 const botsComputerPorts = { supports: supportsBotsComputer, request: requestBotsComputer };
 
@@ -32,6 +39,7 @@ export function BotComputerSettingsHost({
   saveBots,
   leaveToRoute,
   close,
+  section,
 }: {
   dot: Dot;
   /** The open conversation, or the Bot's newest; null when the Bot has none. */
@@ -40,7 +48,10 @@ export function BotComputerSettingsHost({
   saveBots(): Promise<void>;
   leaveToRoute(destination: Parameters<typeof router.push>[0]): Promise<void>;
   close(): void;
+  section?: "rules" | "runtime";
 }) {
+  const active = useRetainedPanelActive();
+  const { t } = useTranslation();
   const dotId = dot.id;
   const getDot = useCallback(
     () => repository.getSnapshot().data.dots.find((entry) => entry.id === dotId) ?? null,
@@ -112,10 +123,8 @@ export function BotComputerSettingsHost({
         : null,
     [autoReviewPorts],
   );
-  const effectiveSource = effectiveComputerBinding(
-    dot,
-    resolveDotComputerServerId(dot, data.chats, data.runsOn),
-  )?.source;
+  const resolvedServerId = resolveDotComputerServerId(dot, data.chats, data.runsOn);
+  const effectiveSource = effectiveComputerBinding(dot, resolvedServerId)?.source;
   const browserId = effectiveSource?.kind === "device-browser" ? effectiveSource.browserId : null;
   const hostBrowser = effectiveSource?.kind === "host-browser";
   const automation = useMemo(
@@ -129,6 +138,25 @@ export function BotComputerSettingsHost({
     ),
     [automationTarget, browserId, hostBrowser],
   );
+  if (section === "rules") {
+    // The host reads and saves rules through a saved chat; without one, say how to get there.
+    if (!resolvedServerId || !automationTarget) {
+      return (
+        <View style={styles.section} testID="bot-settings-rules">
+          <Text accessibilityRole="header" style={styles.title}>
+            {t("Computer rules")}
+          </Text>
+          <Text style={styles.muted}>{t(botsComputerSettingsKeys.startChat)}</Text>
+        </View>
+      );
+    }
+    return (
+      <>
+        <BotComputerRules dotId={dotId} port={rulesPort(resolvedServerId)} active={active} />
+        <BotAutoReview port={autoReviewPort(resolvedServerId)} active={active} />
+      </>
+    );
+  }
   return (
     <BotsComputerSettings
       dot={dot}
@@ -141,8 +169,8 @@ export function BotComputerSettingsHost({
       onClose={close}
       onOpenHistory={openHistory}
       automation={automation}
-      rulesPort={rulesPort}
-      autoReviewPort={autoReviewPort}
+      rulesPort={section === "runtime" ? undefined : rulesPort}
+      autoReviewPort={section === "runtime" ? undefined : autoReviewPort}
     />
   );
 }

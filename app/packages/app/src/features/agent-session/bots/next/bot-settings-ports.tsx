@@ -207,7 +207,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   );
   const tools = useMemo<BotSettingsTools>(
     () => ({
-      renderComputer: ({ close }) => (
+      renderComputer: ({ close, section }) => (
         <BotComputerSettingsHost
           dot={dot}
           chat={currentChat(data.chats, dot.id, shownDraftId)}
@@ -215,9 +215,10 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           saveBots={saveBots}
           leaveToRoute={leaveToRoute}
           close={close}
+          section={section}
         />
       ),
-      renderConnected: ({ openSettings }) => {
+      renderConnected: ({ openSettings, active: settingsActive }) => {
         // An unsent chat has no computer yet: the Bot's chat list still comes from a sent one.
         const chat = taskListChat(data.chats, dot.id, shownDraftId);
         if (!chat?.serverId || !chat.agentId) return null;
@@ -250,7 +251,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
             actions={panel.actions}
             serverId={chat.serverId}
             agentId={chat.agentId}
-            active={active}
+            active={active && settingsActive}
             compact={compact}
           />
         );

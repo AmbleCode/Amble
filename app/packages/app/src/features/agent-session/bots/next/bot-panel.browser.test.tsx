@@ -122,10 +122,12 @@ vi.mock("../model-picker", () => ({
 }));
 // The Bot's computer settings have their own suites; here, which Bot and chat they are given.
 vi.mock("../computer/settings-host", () => ({
-  BotComputerSettingsHost: (props: { dot: Dot; chat: DotChat | null }) =>
+  BotComputerSettingsHost: (props: { dot: Dot; chat: DotChat | null; section?: string }) =>
     React.createElement(
       "div",
-      { "data-testid": "fake-computer-settings" },
+      {
+        "data-testid": props.section === "rules" ? "fake-computer-rules" : "fake-computer-settings",
+      },
       `${props.dot.id}:${props.chat?.draftId ?? "none"}`,
     ),
 }));
@@ -277,11 +279,12 @@ function places(): string[] {
   );
 }
 
-/** Every test id in the sidebar, in the order it is drawn. */
-function drawn(): string[] {
-  return [...testId("bot-settings-pane")!.querySelectorAll<HTMLElement>("[data-testid]")].map(
-    (node) => node.dataset.testid!,
-  );
+async function openPage(name: string) {
+  await page.getByRole("button", { name, exact: true }).click();
+}
+
+async function backToSettings() {
+  await page.getByTestId("bot-settings-back").click();
 }
 
 const remembering: Dot = {
@@ -292,42 +295,50 @@ const remembering: Dot = {
 describe("the Bot panel in the new layout", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
-      it(`${mode} ${width}px: the settings sidebar holds everything a Bot has, with no menu over it`, async () => {
+      it(`${mode} ${width}px: opens all four settings pages and returns to the overview`, async () => {
         await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) }, width, mode);
+        await expect.element(page.getByLabelText("Specialist name")).not.toBeInTheDocument();
+        await openPage("Profile");
         await expect.element(page.getByLabelText("Specialist name")).toHaveValue("Writer");
-        expect(testId("bots-next-bot-things")).toBeNull();
-        expect(places()).toEqual(["memory", "skills", "apps", "routines", "activity"]);
-        // Chats come straight after who the Bot is, not at the foot of the form.
-        const order = drawn();
-        expect(order.indexOf("bot-settings-chats")).toBeGreaterThan(
-          order.indexOf("bot-settings-identity"),
-        );
-        expect(order.indexOf("bot-settings-chats")).toBeLessThan(
-          order.indexOf("bot-settings-permissions"),
-        );
-        // Computer and approvals are sections of this sidebar.
-        await expect.element(page.getByTestId("bot-settings-computer")).toBeInTheDocument();
-        await expect.element(page.getByTestId("bot-settings-rules")).toBeInTheDocument();
-        // Done is the one way to close it, and stays in view; the title row has no X.
+        await backToSettings();
+        await openPage("Abilities");
+        await expect.element(page.getByTestId("bot-settings-permissions")).toBeVisible();
+        await expect.element(page.getByTestId("fake-computer-rules")).toBeVisible();
+        expect(places()).toEqual(["memory", "skills", "apps"]);
+        await backToSettings();
+        await openPage("Sharing and work");
+        await expect.element(page.getByTestId("bot-settings-chats")).toBeVisible();
+        await backToSettings();
+        await openPage("Runs on");
+        await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
+        await expect.element(page.getByTestId("bot-settings-models")).toBeVisible();
         await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
         expect(testId("bot-settings-close")).toBeNull();
+        await backToSettings();
+        await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
       });
     }
   }
 
   it("lists only the places a Bot with nothing sent yet has", async () => {
     await mount();
-    await expect.element(page.getByLabelText("Specialist name")).toBeVisible();
+    await openPage("Abilities");
     expect(places()).toEqual(["apps"]);
+    await backToSettings();
+    await openPage("Sharing and work");
     expect(testId("bot-settings-chats")).toBeNull();
   });
 
-  it("each place opens in one step, by pointer or by keyboard", async () => {
+  it("opens the existing routines and knowledge destinations", async () => {
     const props = await mount({ data: device({ dots: [remembering], chats: [sentChat()] }) });
+    await openPage("Sharing and work");
     await page.getByRole("button", { name: "Routines", exact: true }).click();
     expect(props.showRoutines).toHaveBeenLastCalledWith("writer");
+    await page.getByRole("button", { name: "Activity", exact: true }).click();
+    expect(props.showUpkeep).toHaveBeenLastCalledWith("bot-activity", "writer");
+    await backToSettings();
+    await openPage("Abilities");
     for (const [name, place] of [
-      ["Activity", "bot-activity"],
       ["Memory", "memory"],
       ["Skills", "skills"],
       ["Apps", "plugins"],
@@ -349,6 +360,7 @@ describe("the Bot panel in the new layout", () => {
         ],
       }),
     });
+    await openPage("Sharing and work");
     const form = testId("bot-settings-pane")!;
     // Only this Bot's newest chat is offered to checkpoint, never another Bot's.
     await expect
@@ -378,12 +390,18 @@ describe("the Bot panel in the new layout", () => {
 
   it("R21 autosaves each edit to the device's Bots, and Done closes", async () => {
     const props = await mount();
+    await openPage("Profile");
     const name = page.getByLabelText("Specialist name");
     await name.fill("Writer two");
     await expect.poll(() => (store.data as DotsData).dots[0]?.name).toBe("Writer two");
     expect(store.changes).toBeGreaterThan(0);
     await page.getByLabelText("Specialist instructions").fill("Keep it short.");
     await expect.poll(() => (store.data as DotsData).dots[0]?.instructions).toBe("Keep it short.");
+    await backToSettings();
+    await openPage("Profile");
+    await expect
+      .element(page.getByLabelText("Specialist instructions"))
+      .toHaveValue("Keep it short.");
     await page.getByRole("button", { name: "Done" }).click();
     expect(props.close).toHaveBeenCalledTimes(1);
   });
@@ -474,6 +492,7 @@ describe("the look and pet chooser in the Bot panel", () => {
   for (const width of [1440, 390]) {
     it(`R25 ${width}px: a character is chosen from the palette, saved at once, and Automatic returns to the automatic pick`, async () => {
       await mount({}, width);
+      await openPage("Profile");
       await expect.element(page.getByTestId("bot-icon-picker")).toBeVisible();
       expect(mascotOf()).toBeUndefined();
       await page.getByTestId("bot-icon-picker-toggle").click();
@@ -488,6 +507,7 @@ describe("the look and pet chooser in the Bot panel", () => {
 
   it("R91 offers the pets gallery and the import from the same chooser, and a catalog pet is saved for this Bot", async () => {
     await mount();
+    await openPage("Profile");
     await page.getByTestId("bot-icon-picker-toggle").click();
     await expect.element(page.getByTestId("bot-pet-gallery")).toBeVisible();
     expect(document.querySelector('[data-testid="bot-pet-import-input"]')).not.toBeNull();
