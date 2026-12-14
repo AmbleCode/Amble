@@ -27,7 +27,8 @@ function Studio({ screen, entry }: { screen: PluginScreenProps; entry: Entry }) 
   const name = entry.name ?? t("panel.workspaceFallback");
   return (
     <PreviewSwitch
-      eligible={screen.layout.platform === "web" && !screen.layout.compact}
+      eligible={screen.layout.platform === "web"}
+      compact={screen.layout.compact}
       theme={screen.theme}
       projectId={entry.projectId}
       workspaceId={entry.id}

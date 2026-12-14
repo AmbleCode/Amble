@@ -41,14 +41,16 @@ async function codesignLanguage(): Promise<string | undefined> {
   return host.codesign?.locale.getCurrent();
 }
 
-export function CodesignApp() {
+export function CodesignApp({ compact }: { compact: boolean }) {
+  const [initialCompact] = useState(compact);
   const [ready, setReady] = useState(false);
   useEffect(() => {
     routeGenerationToAmble();
+    if (initialCompact) useCodesignStore.getState().setSidebarCollapsed(true);
     void codesignLanguage()
       .then(initI18n)
       .then(() => setReady(true));
-  }, []);
+  }, [initialCompact]);
   return ready ? (
     <StrictMode>
       <App />

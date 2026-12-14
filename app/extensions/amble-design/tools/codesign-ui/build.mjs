@@ -56,8 +56,46 @@ const rename = (text) =>
 
 /** Small changes to upstream's source: Amble's shape and colours where upstream hardcodes them. */
 const REWRITES = {
+  // Focus the artifact tab when an existing design has a readable preview.
+  "designs.ts": [
+    [
+      /(canvasTabs: source\s+\? \[\.\.\.DEFAULT_CANVAS_TABS, \{ kind: .file., path: source\.path \}\]\s+: DEFAULT_CANVAS_TABS,\s+activeCanvasTab: )0/,
+      "$1source ? 1 : 0",
+    ],
+  ],
+  "App.tsx": [
+    [
+      'className="flex-1 min-h-0 min-w-0 overflow-hidden flex relative"',
+      'className="amble-design-workspace flex-1 min-h-0 min-w-0 overflow-hidden flex relative"',
+    ],
+  ],
+  "FilesTabView.tsx": [
+    [
+      "const [inspectorCollapsed, setInspectorCollapsed] = useState(false);",
+      "const [inspectorCollapsed, setInspectorCollapsed] = useState(true);",
+    ],
+    [
+      'className="relative flex min-h-0 flex-1"',
+      'className="amble-design-file-preview relative flex min-h-0 flex-1"',
+    ],
+    [
+      'className="relative flex h-full min-h-0"',
+      'className="amble-design-files relative flex h-full min-h-0"',
+    ],
+  ],
+  "InspectorPanel.tsx": [
+    [
+      'className="flex h-full w-[40px]',
+      'className="amble-design-inspector amble-design-inspector-collapsed flex h-full w-[40px]',
+    ],
+    [
+      'className="flex h-full min-h-0 w-[300px]',
+      'className="amble-design-inspector flex h-full min-h-0 w-[300px]',
+    ],
+  ],
   "TopBar.tsx": [
     ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],
+    ["paddingLeft: 'var(--size-titlebar-pad-left)',", ""],
     ["'1px solid oklch(0.22 0.025 50 / 0.08)'", "'1px solid var(--color-border)'"],
     [/'oklch\(0\.22 0\.025 50 \/ 0\.2\)'/g, "'var(--color-text-muted)'"],
   ],
@@ -126,7 +164,7 @@ const plugin = {
       contents: existsSync(args.path) ? readFileSync(args.path, "utf8") : "",
       loader: "text",
     }));
-    b.onLoad({ filter: /(?:\.tsx|system-notifications\.ts)$/ }, (args) => {
+    b.onLoad({ filter: /(?:\.tsx|[\\/](?:system-notifications|designs)\.ts)$/ }, (args) => {
       if (!args.path.startsWith(upstream)) return null;
       const source = rewrite(args.path, readFileSync(args.path, "utf8"));
       return {
