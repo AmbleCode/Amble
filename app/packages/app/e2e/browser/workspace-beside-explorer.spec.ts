@@ -36,8 +36,12 @@ test("beside workspaces keep their own files and a way back to the sidebar", asy
     if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
     await pane.getByTestId("workspace-tab-files").first().click();
   };
-  const firstFile = first.getByText("primary-only.txt", { exact: true });
-  const secondFile = second.getByText("secondary-only.txt", { exact: true });
+  const firstFile = first
+    .getByTestId("file-explorer-tree-scroll")
+    .getByText("primary-only.txt", { exact: true });
+  const secondFile = second
+    .getByTestId("file-explorer-tree-scroll")
+    .getByText("secondary-only.txt", { exact: true });
 
   await focusPane(secondHeading);
   await openFiles(second);
