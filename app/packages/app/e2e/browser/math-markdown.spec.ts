@@ -212,7 +212,7 @@ for (const width of [1100, 390])
         repoPrefix: "math-markdown-",
         title: "Math Markdown",
         featureValues: streaming
-          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 100 }
+          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 50 }
           : { mockAssistantResponse: RESPONSE },
       });
       const stream = await holdMathStream(page, agent.agentId);
@@ -307,15 +307,7 @@ for (const width of [1100, 390])
           selection.removeAllRanges();
           selection.addRange(range);
         });
-        console.log("PROBE", JSON.stringify(await matrix.evaluate((el) => {
-          const sel = window.getSelection()!;
-          const w = window as unknown as { probe: unknown[] };
-          w.probe = [];
-          document.addEventListener("copy", (e) => w.probe.push({ target: (e.target as Element).outerHTML?.slice(0, 200) ?? e.target?.toString(), prevented: e.defaultPrevented }), { once: true });
-          return { collapsed: sel.isCollapsed, type: sel.type, text: sel.toString(), ranges: sel.rangeCount, anchor: (sel.anchorNode as Element)?.outerHTML?.slice(0, 200), us: getComputedStyle(el).userSelect, html: el.innerHTML.slice(0, 600), parents: el.parentElement?.parentElement?.outerHTML.slice(0, 300) };
-        })));
         await page.keyboard.press("ControlOrMeta+c");
-        console.log("PROBE2", JSON.stringify(await page.evaluate(() => (window as unknown as { probe: unknown[] }).probe)));
         await expect
           .poll(async () =>
             (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n"),
