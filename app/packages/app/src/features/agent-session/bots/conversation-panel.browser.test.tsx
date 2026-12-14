@@ -33,6 +33,7 @@ const observed = vi.hoisted(() => ({
   prepareTimeline: vi.fn(async () => {}),
   timeline: { replaceVisibleAgentIds: vi.fn() },
   otherTimeline: { replaceVisibleAgentIds: vi.fn() },
+  hostStatus: "online",
   editors: new Map<string, ComposerEditingSession>(),
 }));
 vi.mock("@/runtime/host-runtime", async () => ({
@@ -40,7 +41,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHosts: () => [{ serverId: "host", label: "Test computer" }],
   getHostRuntimeStore: () => ({ prepareAgentTimeline: observed.prepareTimeline }),
   isHostRuntimeConnected: () => true,
-  useHostRuntimeConnectionStatuses: () => new Map([["host", "online"]]),
+  useHostRuntimeConnectionStatuses: () => new Map([["host", observed.hostStatus]]),
 }));
 vi.mock("@/stores/session-store", async (importOriginal) => {
   // One fixed state, readable both as a hook and as a store that selector hooks subscribe to.
@@ -200,6 +201,9 @@ vi.mock("@/panels/agent-panel", async () => {
     },
   };
 });
+
+const isAlwaysCurrent = () => true;
+const ignore = () => {};
 
 test("the app-owned editing registry retains caret and fullscreen across specialist unmount/remount", async () => {
   observed.editors.clear();
@@ -564,6 +568,49 @@ test("the bot browser opens inside its own chat and closes from the view", async
     await page.getByRole("button", { name: "Close computer view", exact: true }).click();
     expect(closeBrowser).toHaveBeenCalledOnce();
   } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("a chat on a switched-off computer says it is offline and loads when the computer returns", async () => {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createFixtureRoot(container);
+  const selection: BotsConversationSelection = {
+    dotId: "dot",
+    draftId: "draft-offline",
+    serverId: "host",
+    workspaceId: "workspace",
+    target: { kind: "agent", agentId: "agent" },
+  };
+  const show = (status: string) =>
+    act(async () => {
+      observed.hostStatus = status;
+      root.render(
+        <BotsConversationPanel
+          selection={{ ...selection }}
+          active
+          isCurrent={isAlwaysCurrent}
+          onDestination={ignore}
+          onClose={ignore}
+          openWorkspace={ignore}
+        />,
+      );
+    });
+  const offline = () => container.querySelector('[data-testid="bot-conversation-offline"]');
+  try {
+    await show("error");
+    expect(offline()?.textContent).toContain("is offline");
+    expect(container.textContent).not.toContain("Conversation active");
+    // A retry against a computer that is still off keeps the message in place.
+    await show("connecting");
+    expect(offline()).not.toBeNull();
+    await show("online");
+    expect(offline()).toBeNull();
+    expect(container.textContent).toContain("host/workspace/agent/main");
+  } finally {
+    observed.hostStatus = "online";
     await act(async () => root.unmount());
     container.remove();
   }
