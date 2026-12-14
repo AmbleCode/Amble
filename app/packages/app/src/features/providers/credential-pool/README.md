@@ -20,10 +20,16 @@ in `packages/server/src/features/providers/credential-pool/README.md`) through `
   a retry.
 - One list (ADR-0341): the Connections screen passes `screen`, its own saved-connection flows.
   When the host sends `describesConnections`, rows also offer on/off, **Edit** or **Rename** and
-  CLI **Sign in**, and **Add account** hands API keys and CLI sign-ins to those flows. Add account
-  offers no CLI sign-in for Claude or Codex, since the pool signs them in itself (owner decision
-  2026-11-27); a saved CLI account for either keeps its row actions, including **Sign in** when it
-  expires. Without `screen` or the flag the list behaves as before.
+  CLI **Sign in**, and **Add account** hands API keys and CLI sign-ins to those flows. Claude and
+  Codex have one row each. Where the computer supports their native accounts, that row asks how to
+  sign in: the agent's own CLI on that computer, or the browser code (owner request 2026-12-12;
+  `sign-in-method.ts`). Otherwise it goes straight to the code. A saved CLI account for either
+  keeps its row actions, including **Sign in** when it expires. Without `screen` or the flag the
+  list behaves as before.
+- Provider terms (read 2026-12-13): Anthropic does not permit third-party developers to offer
+  Claude.ai login or hold its tokens, and does permit a person signing in to the unmodified Claude
+  Code binary (code.claude.com/docs/en/legal-and-compliance). The CLI way is that binary. Do not add
+  another Amble-run Claude sign-in.
 - Add account lists one row per way in: the provider's mark from `components/provider-icons.ts`
   (a key for an API key), the name and what choosing it does. API key comes first, then the
   Claude, Codex and CLI sign-ins (owner decision 2026-11-29). No row is emphasized.

@@ -40,20 +40,20 @@ Connections shows only that list on a current host. Agent status, setup and loca
 **AI & agents > Providers** (owner decision 2026-11-27). The one notice the list cannot show, that
 only an owner can manage keys, stays on Connections.
 
-| Earlier action                                                | Where it is on a current host                                                                                        |
-| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Add provider key, Add API key, Add OpenCode Go or Zen account | **Add account** > **API key** (same form, check before enable)                                                       |
-| Add a CLI sign-in account                                     | **Add account** > **Sign in with the CLI**, for each supported agent except Claude and Codex (`addAccountCliAgents`) |
-| Claude or Codex login                                         | **Add account** > **Claude sign-in** or **Codex sign-in**                                                            |
-| Verify and enable, Disable (keys)                             | Row menu: **Check key and turn on**, **Turn off**                                                                    |
-| Sign in and enable, Manage sign-in, Disable (accounts)        | Row menu: **Sign in**, **Turn on**, **Turn off**                                                                     |
-| Edit, Replace, Rename                                         | Row menu: **Edit** or **Rename**. Environment keys have neither                                                      |
-| Remove                                                        | Row menu: **Remove**                                                                                                 |
-| Unverified, inactive and copied-login notes                   | Lines under the row                                                                                                  |
-| Multiple-account notice                                       | Under each provider's accounts                                                                                       |
-| Agent status and setup                                        | **Providers**: each agent's row and its **Set up**                                                                   |
-| Local endpoint models, **Manage endpoint**                    | **Providers**: the endpoint's row, and **Local models** (the same sheet)                                             |
-| Import from Hermes                                            | Removed. Existing logins already appear in the list                                                                  |
+| Earlier action                                                | Where it is on a current host                                                                       |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Add provider key, Add API key, Add OpenCode Go or Zen account | **Add account** > **API key** (same form, check before enable)                                      |
+| Add a CLI sign-in account                                     | **Add account** > the agent's sign-in row; Claude and Codex then ask: their CLI or the browser code |
+| Claude or Codex login                                         | **Add account** > **Claude sign-in** or **Codex sign-in**                                           |
+| Verify and enable, Disable (keys)                             | Row menu: **Check key and turn on**, **Turn off**                                                   |
+| Sign in and enable, Manage sign-in, Disable (accounts)        | Row menu: **Sign in**, **Turn on**, **Turn off**                                                    |
+| Edit, Replace, Rename                                         | Row menu: **Edit** or **Rename**. Environment keys have neither                                     |
+| Remove                                                        | Row menu: **Remove**                                                                                |
+| Unverified, inactive and copied-login notes                   | Lines under the row                                                                                 |
+| Multiple-account notice                                       | Under each provider's accounts                                                                      |
+| Agent status and setup                                        | **Providers**: each agent's row and its **Set up**                                                  |
+| Local endpoint models, **Manage endpoint**                    | **Providers**: the endpoint's row, and **Local models** (the same sheet)                            |
+| Import from Hermes                                            | Removed. Existing logins already appear in the list                                                 |
 
 The model picker still groups existing connections under their provider.
 Choose one manually, or choose **Automatic account switching**, with a separate
