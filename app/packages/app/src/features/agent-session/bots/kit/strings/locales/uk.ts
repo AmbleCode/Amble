@@ -9,6 +9,7 @@ export const uk: Readonly<Record<Source, string>> = {
   Specialist: "Спеціаліст",
   Chats: "Чати",
   "New chat": "Новий чат",
+  Offline: "Не в мережі",
   "Search chats": "Пошук у чатах",
   "No matches": "Нічого не знайдено",
   "No chats yet": "Чатів ще немає",

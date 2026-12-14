@@ -329,6 +329,31 @@ test("deleting a Bot refuses when a computer that owns it is unreachable", async
   expect(ops.getData().dots).toHaveLength(1);
 });
 
+test("a switched-off computer holding another Bot's Space blocks neither removal nor access", async () => {
+  const { ops } = workflowFixture();
+  ops.change((current) => ({
+    ...current,
+    spaces: [
+      ...current.spaces,
+      {
+        id: "other",
+        name: "Other",
+        description: "",
+        hostBinding: { serverId: "laptop", spaceId: "other" },
+      },
+    ],
+  }));
+  ops.request.mockImplementation(async (serverId) => {
+    if (serverId === "laptop") throw new Error("unavailable");
+    return { type: "bindings", bindings: [] };
+  });
+  const actions = createPageActions({ ...ops, supports: (serverId) => serverId !== "laptop" });
+  await actions.setSpaceAccess(ops.getData().dots[0]!, "s", false);
+  await actions.setSpaceAccess(ops.getData().dots[0]!, "s", true);
+  await actions.deleteSpecialist(ops.getData().dots[0]!);
+  expect(ops.getData().dots).toEqual([]);
+});
+
 test("offline grant revocation never changes local scope or reports success", async () => {
   const { ops, actions } = workflowFixture();
   await expect(actions.setSpaceAccess(ops.getData().dots[0], "s", false)).rejects.toThrow(
