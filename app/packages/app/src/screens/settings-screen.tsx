@@ -8,7 +8,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { Alert, Pressable, ScrollView, View, type PressableStateCallbackType } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, View, type PressableStateCallbackType } from "react-native";
 import { Redirect, useNavigation, useRouter } from "expo-router";
 import {
   isSectionListed,
@@ -496,6 +496,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
             </DropdownMenu>
           </View>
           {isNative ? null : <ShowSetupAgainRow />}
+          <SidebarHapticsRow />
           <PluginExecutionBypassRow />
           <BotsLayoutSettingRow />
         </View>
@@ -506,6 +507,27 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
         </View>
       </SettingsSection>
     </>
+  );
+}
+
+/** Only phones on iOS tick, so nothing else is offered the switch. */
+function SidebarHapticsRow() {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const { settings, updateSettings } = useAppSettings();
+  const change = useCallback(
+    (sidebarHaptics: boolean) => void updateSettings({ sidebarHaptics }),
+    [updateSettings],
+  );
+  if (Platform.OS !== "ios" || !isCompact) return null;
+  return (
+    <SettingsSwitch
+      testID="settings-sidebar-haptics"
+      label={t("settings.general.sidebarHaptics.label")}
+      hint={t("settings.general.sidebarHaptics.description")}
+      value={settings.sidebarHaptics}
+      onValueChange={change}
+    />
   );
 }
 

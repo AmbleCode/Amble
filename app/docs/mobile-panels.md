@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Mobile panels
 
 Compact layouts have three mutually exclusive destinations:
@@ -167,3 +169,14 @@ definition, no longer eligible to begin.
 `packages/app/src/mobile-panels/model.test.ts` exercises command, drag, cancellation, interruption,
 rapid-command, position-settlement, and width-projection sequences through the transition model. Add
 a sequence there whenever ownership or ordering changes.
+
+## Sidebar haptic
+
+`sidebar-haptics.ts` gives one light impact when the compact sidebar opens or closes. It watches the
+committed `mobilePanel.target`, so every way of moving the sidebar counts once, and a redesigned
+sidebar keeps it as long as the store still owns open and closed. Layout changes, launch, wide
+screens and Settings suspension are silent. Device setting `sidebarHaptics` (Settings > General, on
+by default) turns it off. iOS only: Android's `impactAsync` is a vibrator pulse, not a tick.
+
+Source for the behaviour: [Bluesky social-app](https://github.com/bluesky-social/social-app) (MIT),
+`src/lib/haptics`, light haptics with a user opt-out. No code is copied.

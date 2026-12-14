@@ -5257,6 +5257,10 @@ const ukBase = {
         accessibilityLabel: "Кількість рядків буфера прокрутки терміналу",
         error: "Введіть цілу кількість рядків від {{min}} до {{max}}.",
       },
+      sidebarHaptics: {
+        label: "Тактильний відгук бічної панелі",
+        description: "Легкий відгук під час відкриття та закриття бічної панелі.",
+      },
       autoExpandReasoning: {
         label: "Завжди розгортати міркування",
         description:

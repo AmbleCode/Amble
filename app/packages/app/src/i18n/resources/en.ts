@@ -3062,6 +3062,10 @@ export const en = {
         description: "Lines kept in the built-in terminal buffer",
         accessibilityLabel: "Terminal scrollback lines",
       },
+      sidebarHaptics: {
+        label: "Sidebar haptics",
+        description: "A light tap when the sidebar opens or closes.",
+      },
       autoExpandReasoning: {
         label: "Always expand reasoning",
         description: "Show agent thinking and chain-of-thought blocks fully expanded by default",

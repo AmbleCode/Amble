@@ -2975,6 +2975,10 @@ export const fr: TranslationResources = {
         description: "Lignes conservées dans le tampon du terminal intégré",
         accessibilityLabel: "Lignes d’historique du terminal",
       },
+      sidebarHaptics: {
+        label: "Retour haptique de la barre latérale",
+        description: "Une légère vibration à l’ouverture ou à la fermeture de la barre latérale.",
+      },
       autoExpandReasoning: {
         label: "Toujours afficher le raisonnement",
         description: "Afficher par défaut le raisonnement de l’agent entièrement déplié",

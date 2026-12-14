@@ -2973,6 +2973,10 @@ export const es: TranslationResources = {
         description: "Líneas mantenidas en el búfer de terminal incorporado",
         accessibilityLabel: "Líneas del historial de terminal",
       },
+      sidebarHaptics: {
+        label: "Vibración de la barra lateral",
+        description: "Un toque ligero al abrir o cerrar la barra lateral.",
+      },
       autoExpandReasoning: {
         label: "Siempre expandir razonamiento",
         description:
