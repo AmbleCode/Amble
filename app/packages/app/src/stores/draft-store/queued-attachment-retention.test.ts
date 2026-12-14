@@ -1,11 +1,20 @@
-import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { AttachmentMetadata } from "@/attachments/types";
-import { useSessionStore } from "@/stores/session-store";
+import { holdMessage, releaseHeld } from "@/features/queueing/host-queue/hold";
 import { collectGarbageCollectionReferencedIds } from "./index";
 
-const SERVER_ID = "queued-image-server";
+const storage = vi.hoisted(() => new Map<string, string>());
+vi.mock("@react-native-async-storage/async-storage", () => ({
+  default: {
+    getItem: async (key: string) => storage.get(key) ?? null,
+    setItem: async (key: string, value: string) => void storage.set(key, value),
+    removeItem: async (key: string) => void storage.delete(key),
+    getAllKeys: async () => [...storage.keys()],
+  },
+}));
+
+const target = { serverId: "queued-image-server", agentId: "agent-1" };
 
 function imageMetadata(id: string): AttachmentMetadata {
   return {
@@ -20,36 +29,22 @@ function imageMetadata(id: string): AttachmentMetadata {
 }
 
 describe("attachment cleanup and queued messages", () => {
-  beforeEach(() => {
-    useSessionStore.getState().initializeSession(SERVER_ID, null as unknown as DaemonClient);
-  });
   afterEach(() => {
-    useSessionStore.getState().clearSession(SERVER_ID);
+    releaseHeld(target, "queued-1");
   });
 
   it("keeps the image of a queued message, whose draft was already cleared", () => {
-    useSessionStore.getState().setQueuedMessages(
-      SERVER_ID,
-      new Map([
-        [
-          "agent-1",
-          [
-            {
-              id: "queued-1",
-              text: "look at this",
-              attachments: [{ kind: "image" as const, metadata: imageMetadata("queued-image") }],
-            },
-          ],
-        ],
-      ]),
-    );
+    holdMessage(target, {
+      id: "queued-1",
+      text: "look at this",
+      attachments: [{ kind: "image" as const, metadata: imageMetadata("queued-image") }],
+      taskMode: "agent",
+    });
 
     expect(collectGarbageCollectionReferencedIds().has("queued-image")).toBe(true);
   });
 
   it("lets go of the image once the queued message is gone", () => {
-    useSessionStore.getState().setQueuedMessages(SERVER_ID, new Map());
-
     expect(collectGarbageCollectionReferencedIds().has("queued-image")).toBe(false);
   });
 });

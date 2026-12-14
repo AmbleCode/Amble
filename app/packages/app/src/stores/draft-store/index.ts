@@ -230,10 +230,6 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
   for (const session of Object.values(sessions)) {
     collectStreamUserImageIds(session.agentStreamTail, referencedIds);
     collectStreamUserImageIds(session.agentStreamHead, referencedIds);
-    // A queued message is sent later from its stored files, so they must outlive the cleared draft.
-    for (const queued of session.queuedMessages.values()) {
-      collectQueuedImageIds(queued, referencedIds);
-    }
   }
 
   // Browser-element screenshots live in the workspace attachment store, not in
@@ -249,17 +245,6 @@ export function collectGarbageCollectionReferencedIds(): Set<string> {
   }
 
   return referencedIds;
-}
-
-function collectQueuedImageIds(
-  queued: SessionState["queuedMessages"] extends Map<string, infer Messages> ? Messages : never,
-  referencedIds: Set<string>,
-): void {
-  for (const message of queued) {
-    for (const attachment of message.attachments) {
-      if (attachment.kind === "image") referencedIds.add(attachment.metadata.id);
-    }
-  }
 }
 
 function collectStreamUserImageIds(

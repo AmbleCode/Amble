@@ -3199,16 +3199,10 @@ function ComposerContentImpl({
         onChange={handleSendBehaviorChange}
         iconSize={sendBehaviorIconSize}
         presentation={presentation}
-        disabled={isSubmitLoadingVisible || sharedEdit.pending}
+        disabled={isSubmitLoadingVisible}
       />
     ),
-    [
-      activeSendBehavior,
-      handleSendBehaviorChange,
-      isSubmitLoadingVisible,
-      sendBehaviorIconSize,
-      sharedEdit.pending,
-    ],
+    [activeSendBehavior, handleSendBehaviorChange, isSubmitLoadingVisible, sendBehaviorIconSize],
   );
   const sendBehaviorContent =
     mode.showAgentControls && hasAgent && !readOnly ? renderSendBehavior : undefined;
