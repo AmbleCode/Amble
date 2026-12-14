@@ -1,10 +1,10 @@
 // A Bot's chat in the new Bots layout (`DESIGN.md` §2, §5): the chat's own header (the Bot's face,
-// name and what it is doing, then New chat, its computer and its Bot panel), then Amble's canonical
+// name and what it is doing, then New chat, its live computer view and its Bot panel), then Amble's canonical
 // chat. Before a chat is sent, that is the same start composer the current layout uses; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
-import { ArrowLeft, Monitor, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
+import { ArrowLeft, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
@@ -60,7 +60,6 @@ import { botStatusOf, type BotWaiting } from "./bot-status";
 import type { FrameWidth } from "./frame-model";
 
 const BACK = buttonGlyph(ArrowLeft);
-const ComputerIcon = buttonGlyph(Monitor);
 const WatchIcon = buttonGlyph(MonitorPlay);
 const SettingsIcon = buttonGlyph(PanelRight);
 
@@ -408,7 +407,6 @@ export function BotsChat({
     (group?: SpecialistSettingsGroup) => showBotPanel(dot.id, group),
     [dot.id, showBotPanel],
   );
-  const openComputer = useCallback(() => showBotPanel(dot.id, "computer"), [dot.id, showBotPanel]);
   // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, as the
   // current layout shows it.
   const watch = useWatchComputer(data, dot, selection);
@@ -504,14 +502,6 @@ export function BotsChat({
               testID="bots-next-chat-watch"
             />
           ) : null}
-          <Button
-            size="sm"
-            variant="ghost"
-            leftIcon={ComputerIcon}
-            onPress={openComputer}
-            accessibilityLabel={t("Open computer")}
-            testID="bots-next-chat-computer"
-          />
           <Button
             size="sm"
             variant="ghost"

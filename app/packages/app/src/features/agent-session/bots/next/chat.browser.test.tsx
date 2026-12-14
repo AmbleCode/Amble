@@ -453,12 +453,11 @@ describe("a Bot's chat in the new layout", () => {
     });
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
     expect(testId("bots-next-chat-status")).not.toBeNull();
-    // Computer opens this Bot's panel at its Computer settings; settings opens or closes the panel.
-    await page.getByTestId("bots-next-chat-computer").click();
-    expect(showBotPanel).toHaveBeenLastCalledWith("writer", "computer");
+    // The panel button is the one way from the header into the panel, computer settings included.
+    expect(testId("bots-next-chat-computer")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
     expect(showBotPanel).toHaveBeenLastCalledWith("writer");
-    expect(showBotPanel).toHaveBeenCalledTimes(2);
+    expect(showBotPanel).toHaveBeenCalledTimes(1);
     expect(openInCurrent).not.toHaveBeenCalled();
     // New chat closes the conversation and comes back to the same Bot's composer.
     await page.getByTestId("bots-next-chat-new").click();
