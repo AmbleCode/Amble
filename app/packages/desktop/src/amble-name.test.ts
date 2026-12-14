@@ -12,7 +12,7 @@ const formerName = /\bLyre\b/;
 // storage or API identifiers keep it, so they are removed before the check.
 const upstreamName = /Paseo/;
 const upstreamIdentifiers = [
-  /\bPaseo(?=[A-Z])(?!CLI)[A-Za-z]*\b/g,
+  /\bPaseo(?=[A-Z])(?!CLI)[A-Za-z0-9]*\b/g,
   /(?<=[a-z])Paseo(?=[A-Z])/g,
   /\busePaseo\b/g,
   /\bpaseo\.json\b/g,
@@ -41,11 +41,37 @@ const groups = {
     "app/packages/vscode-agents/package.json",
   ],
   examples: ["examples"],
+  server: ["app/packages/server/src"],
+  protocol: ["app/packages/protocol/src"],
+  client: ["app/packages/client/src"],
+  relay: ["app/packages/relay/src"],
+  app: ["app/packages/app/src"],
+  addons: ["app/extensions", "app/plugins", "app/plugin-examples"],
 };
+
+// These groups joined the guard for the upstream name only. They still carry the former name in
+// wire headers, install paths and other identities that other builds read.
+const upstreamOnly = new Set(["server", "protocol", "client", "relay", "app", "addons"]);
 
 // Exact held literals, scoped to their owners. New display copy is never exempted
 // just because another literal in the same file contains an installation name.
+// Names other authors gave their own plugins.
+const communityPluginNames = ["Paseo", "Paseo Accounts", "Paseo Buddy", "Paseo Mesh", "Paseo SLP"];
+
 const held: Record<string, readonly string[]> = {
+  "app/packages/server/src/features/plugin-inventory/curated-plugins/catalog.json":
+    communityPluginNames,
+  "app/packages/app/src/features/plugin-inventory/plugin-directory/catalog.json":
+    communityPluginNames,
+  // Translation keys, which hold the displayed text "Open in Amble" and "In Amble".
+  "app/packages/app/src/components/markdown/link-menu/internal/surface.tsx": [
+    "workspace.linkActions.openInPaseo",
+  ],
+  "app/packages/app/src/utils/open-service-url.ts": ["serviceUrl.inPaseo"],
+  // Desktop entry names written by upstream builds, matched to clean the environment.
+  "app/packages/server/src/server/paseo-env.ts": ["Paseo.desktop"],
+  // HTTP header the plugin registry reads.
+  "app/packages/server/src/server/plugins/managed-source/registry.ts": ["X-Paseo-Install"],
   "app/packages/cli/src/utils/desktop-app-paths.ts": [
     "Lyre Foundation",
     "/opt/Lyre/lyre",
@@ -80,6 +106,9 @@ const held: Record<string, readonly string[]> = {
 function filesIn(path: string): string[] {
   return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
     if (["node_modules", "dist", "build", ".git", "design"].includes(entry.name)) return [];
+    // Test support and the generated legal text, which quotes licence notices.
+    if (/^(?:test-utils|test-support|tests|fixtures|e2e)$|\.generated\./.test(entry.name))
+      return [];
     const file = join(path, entry.name);
     if (entry.isDirectory()) return filesIn(file);
     if (/(?:[.-](?:tests?|spec))\./.test(entry.name)) return [];
@@ -140,12 +169,15 @@ for (const [group, paths] of Object.entries(groups)) {
   const files = paths.flatMap((path) =>
     /\.[a-z]+$/.test(path) ? [join(root, path)] : filesIn(join(root, path)),
   );
-  test(`Amble ${group} display text keeps the current name`, () => {
-    expect(files.flatMap((file) => visibleHits(file, hasFormerName))).toEqual([]);
-  });
+  if (!upstreamOnly.has(group)) {
+    test(`Amble ${group} display text keeps the current name`, () => {
+      expect(files.flatMap((file) => visibleHits(file, hasFormerName))).toEqual([]);
+    });
+  }
   test(`Amble ${group} display text does not show the upstream name`, () => {
     expect(files.flatMap((file) => visibleHits(file, hasUpstreamName))).toEqual([]);
-  });
+    // Parsing the app and server trees takes a while on a small runner.
+  }, 300_000);
 }
 
 // Line-based prose that people and agents read outside string literals: package READMEs,
@@ -221,6 +253,49 @@ for (const [group, paths] of Object.entries(prose)) {
     expect(files.flatMap((file) => proseHits(file, hasUpstreamName))).toEqual([]);
   });
 }
+
+// Translations name commands too. The installed command is `amble`; `paseo.json` is a file name.
+const upstreamCommand = /(?<![-.@_/~\w])paseo(?![-._/\w])/;
+
+test("translations name the amble command", () => {
+  const files = filesIn(join(root, "app/packages/app/src/i18n/resources"));
+  expect(
+    files.flatMap((file) => visibleHits(file, (value) => upstreamCommand.test(value))),
+  ).toEqual([]);
+}, 120_000);
+
+// Native sources, installer scripts and packaging: quoted text on a line that is not a comment.
+const nativeRoots = [
+  "app/packages/app/modules",
+  "app/packages/app/ios-notification-service",
+  "app/packages/app/android-notification-avatars",
+  "app/packages/desktop/scripts/nsis",
+];
+
+function nativeFiles(path: string): string[] {
+  return readdirSync(path, { withFileTypes: true }).flatMap((entry) => {
+    if (["node_modules", "build", "androidTest"].includes(entry.name)) return [];
+    const file = join(path, entry.name);
+    if (entry.isDirectory()) return nativeFiles(file);
+    return /\.(?:swift|kt|java|m|mm|xml|plist|nsh|nix)$/.test(entry.name) ? [file] : [];
+  });
+}
+
+test("Amble native and installer text does not show the upstream name", () => {
+  const hits = nativeRoots
+    .flatMap((path) => nativeFiles(join(root, path)))
+    .flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split(/\r?\n/)
+        .flatMap((line, index) =>
+          !/^\s*(?:\/\/|\*|\/\*|#|;)/.test(line) &&
+          (line.match(/"[^"]*"/g) ?? []).some(hasUpstreamName)
+            ? [`${relative(root, file)}:${index + 1}: ${line.trim()}`]
+            : [],
+        ),
+    );
+  expect(hits).toEqual([]);
+}, 120_000);
 
 test("the guard distinguishes display text from compatibility names", () => {
   expect(hasFormerName("Open Lyre")).toBe(true);

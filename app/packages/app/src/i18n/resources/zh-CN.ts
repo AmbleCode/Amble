@@ -1656,7 +1656,7 @@ export const zhCN: TranslationResources = {
       fullStatus: {
         title: "完整状态",
         modalTitle: "Daemon 状态",
-        hint: "运行 `paseo daemon status` 并显示输出",
+        hint: "运行 `amble daemon status` 并显示输出",
         view: "查看状态",
         copied: "状态已复制到剪贴板。",
         fetchFailed: "获取 daemon 状态失败：{{message}}",
@@ -1774,7 +1774,7 @@ export const zhCN: TranslationResources = {
         statusFailed: "无法检查 CLI 安装状态。",
         installFailed: "无法安装 Amble CLI。",
         uninstallFailed: "无法卸载 Amble CLI。",
-        keptForeign: "已保留一个不是由 Amble 安装的 paseo 命令。如需卸载，请手动删除。",
+        keptForeign: "已保留一个不是由 Amble 安装的 amble 命令。如需卸载，请手动删除。",
       },
     },
   },
@@ -3250,8 +3250,8 @@ export const zhCN: TranslationResources = {
         title: "编排 skills",
         description: "教你的代理如何使用 Amble 工具",
         updateAvailable: "有更新可用",
-        updateTitle: "更新 Paseo skills？",
-        uninstallTitle: "卸载 Paseo skills？",
+        updateTitle: "更新 Amble skills？",
+        uninstallTitle: "卸载 Amble skills？",
         uninstallMessage:
           "会从 ~/.agents、~/.claude、~/.codex、~/.gemini/config 移除所有 Amble 编排 skills。",
         choose: "选择 skills",

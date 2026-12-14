@@ -2085,7 +2085,7 @@ export class ClaudeAgentClient implements AgentClient {
     const version = (await this.resolveLaunchVersion(launch).catch(() => null)) ?? undefined;
     if (!supportsClaudeMcpServersViaInitialize(version)) {
       throw new Error(
-        `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with Paseo (found ${version}).`,
+        `Update Claude Code to ${CLAUDE_MCP_SERVERS_VIA_INITIALIZE_MIN_VERSION} or later to use MCP servers with Amble (found ${version}). On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run \`claude update\`.`,
       );
     }
   }

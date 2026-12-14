@@ -139,7 +139,7 @@ These check that React Native sizes text at the window's density when the window
 
 ### Diagnostic logs without ADB
 
-In a dogfood build, open Android's Files app → Downloads → **`Paseo diagnostics`** (the folder keeps its earlier name) and share all
+In a dogfood build, open Android's Files app → Downloads → **`Amble diagnostics`** and share all
 retained `.jsonl` files. No app screen, storage permission, or attached debugger is required.
 The recorder retains eight files of about 5 MiB each across reconnects and app restarts. Rotation
 replaces the oldest files, so collect them soon after reproducing a freeze. Uninstall/reinstall

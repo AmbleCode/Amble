@@ -1695,7 +1695,7 @@ export const en = {
       fullStatus: {
         title: "Full status",
         modalTitle: "Daemon status",
-        hint: "Runs `paseo daemon status` and shows the output",
+        hint: "Runs `amble daemon status` and shows the output",
         view: "View status",
         copied: "Status copied to clipboard.",
         fetchFailed: "Failed to fetch daemon status: {{message}}",
@@ -1806,7 +1806,7 @@ export const en = {
         microphone: "Microphone status has not been checked yet.",
       },
       testNotification: {
-        title: "Paseo notification test",
+        title: "Amble notification test",
         body: "If you can see this, desktop notifications work.",
         notDelivered: "Notification was not delivered. Check System Settings > Notifications.",
         failed: "Failed to send notification.",
@@ -1818,12 +1818,12 @@ export const en = {
         installFailed: "Unable to install the Amble CLI.",
         uninstallFailed: "Unable to uninstall the Amble CLI.",
         keptForeign:
-          "Kept a paseo command that Amble didn't install. Remove it yourself to uninstall it.",
+          "Kept a amble command that Amble didn't install. Remove it yourself to uninstall it.",
       },
     },
   },
   rootError: {
-    title: "Paseo ran into a problem.",
+    title: "Amble ran into a problem.",
     body: "Try again to reload the app. If this keeps happening, include the details below when you report it.",
     details: "Details",
   },
@@ -1934,7 +1934,7 @@ export const en = {
       steps: {
         appearance: {
           label: "Appearance",
-          title: "Welcome to Paseo",
+          title: "Welcome to Amble",
           description: "Let's start by picking a look",
         },
         providers: {
@@ -1960,7 +1960,7 @@ export const en = {
         },
         orchestration: {
           label: "Orchestration",
-          title: "Let agents use Paseo",
+          title: "Let agents use Amble",
           description: "Let your agents create workspaces and talk to other agents",
         },
         phone: {
@@ -1973,7 +1973,7 @@ export const en = {
         },
       },
     },
-    title: "Welcome to Paseo",
+    title: "Welcome to Amble",
     subtitle: "Connect your computer to get started",
     actions: {
       settings: "Settings",
@@ -3434,7 +3434,7 @@ export const en = {
       },
       skills: {
         sectionTitle: "Skills",
-        title: "Paseo skills",
+        title: "Amble skills",
         description: "Install bundled help, plugin, and orchestration skills",
         docs: "Skills",
         openDocs: "Open skills documentation",
@@ -3445,8 +3445,8 @@ export const en = {
         uninstallFailed: "Unable to uninstall orchestration skills.",
         saveSelectionFailed: "Unable to save the orchestration skills selection.",
         updateAvailable: "Update available",
-        updateTitle: "Update Paseo skills?",
-        uninstallTitle: "Uninstall Paseo skills?",
+        updateTitle: "Update Amble skills?",
+        uninstallTitle: "Uninstall Amble skills?",
         uninstallMessage:
           "Removes all Amble orchestration skills from ~/.agents, ~/.claude, ~/.codex, and ~/.gemini/config on this host.",
         choose: "Choose skills",

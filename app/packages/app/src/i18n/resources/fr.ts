@@ -1698,7 +1698,7 @@ export const fr: TranslationResources = {
       fullStatus: {
         title: "Statut complet",
         modalTitle: "Statut du daemon",
-        hint: "Exécute `paseo daemon status` et affiche la sortie",
+        hint: "Exécute `amble daemon status` et affiche la sortie",
         view: "Afficher le statut",
         copied: "Statut copié dans le presse-papiers.",
         fetchFailed: "Impossible de récupérer le statut du daemon : {{message}}",
@@ -1834,7 +1834,7 @@ export const fr: TranslationResources = {
         installFailed: "Impossible d’installer la CLI Amble.",
         uninstallFailed: "Impossible de désinstaller la CLI Amble.",
         keptForeign:
-          "Une commande paseo qui n’a pas été installée par Amble a été conservée. Supprimez-la vous-même pour la désinstaller.",
+          "Une commande amble qui n’a pas été installée par Amble a été conservée. Supprimez-la vous-même pour la désinstaller.",
       },
     },
   },

@@ -284,6 +284,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/modules/paseo-hardware-keyboard/ios/PaseoHardwareKeyboard.podspec`
 - `packages/app/modules/paseo-hardware-keyboard/package.json`
 - `packages/app/modules/paseo-native-trace/android/build.gradle`
+- `packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/DiagnosticRecorder.kt`
+- `packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/DownloadsLogStorage.kt`
 - `packages/app/modules/paseo-native-trace/package.json`
 - `packages/app/modules/paseo-press-feedback/ios/PaseoPressFeedback.podspec`
 - `packages/app/modules/paseo-press-feedback/package.json`
@@ -1173,6 +1175,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/send.ts`
 - `packages/cli/src/commands/agent/stop.ts`
 - `packages/cli/src/commands/agent/update.ts`
+- `packages/cli/src/commands/agent/wait.test.ts`
 - `packages/cli/src/commands/agent/wait.ts`
 - `packages/cli/src/commands/clone.ts`
 - `packages/cli/src/commands/daemon/config.ts`
@@ -1256,6 +1259,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/tests/03-daemon.test.ts`
 - `packages/cli/tests/07-agent-stop.test.ts`
 - `packages/cli/tests/11-agent-archive.test.ts`
+- `packages/cli/tests/11-agent-wait.test.ts`
 - `packages/cli/tests/14-worktree.test.ts`
 - `packages/cli/tests/15-provider.test.ts`
 - `packages/cli/tests/17-onboard.test.ts`
@@ -1670,6 +1674,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/omp/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/omp/host-tools.ts`
 - `packages/server/src/server/agent/providers/omp/html-form.ts`
+- `packages/server/src/server/agent/providers/omp/integration-extension.ts`
 - `packages/server/src/server/agent/providers/omp/mcp-bridge.ts`
 - `packages/server/src/server/agent/providers/omp/metrics.test.ts`
 - `packages/server/src/server/agent/providers/omp/provider-config.ts`
@@ -1739,10 +1744,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/respectful-acp-probing.test.ts`
 - `packages/server/src/server/agent/restart-recovery/index.ts`
 - `packages/server/src/server/agent/rewind/rewind.test.ts`
+- `packages/server/src/server/agent/rewind/rewind.ts`
 - `packages/server/src/server/agent/runtime-mcp-config.test.ts`
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
+- `packages/server/src/server/agent/timeline/agent-timeline.test.ts`
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`
@@ -1775,6 +1782,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
+- `packages/server/src/server/connected-clients.test.ts`
+- `packages/server/src/server/connected-clients.ts`
 - `packages/server/src/server/connected-hosts/hosts.e2e.test.ts`
 - `packages/server/src/server/connection-offer.ts`
 - `packages/server/src/server/creation/creation.e2e.test.ts`
@@ -1806,9 +1815,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-files.ts`
 - `packages/server/src/server/daemon-instance.test.ts`
 - `packages/server/src/server/daemon-instance.ts`
+- `packages/server/src/server/daemon-state-guard.ts`
 - `packages/server/src/server/daemon-version.test.ts`
 - `packages/server/src/server/daemon-version.ts`
 - `packages/server/src/server/daemon-worker.ts`
+- `packages/server/src/server/database/internal/daemon-database.ts`
 - `packages/server/src/server/dictation/dictation-stream-manager.ts`
 - `packages/server/src/server/diff/index.ts`
 - `packages/server/src/server/directory-sync/index.ts`
@@ -1825,6 +1836,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
+- `packages/server/src/server/hub/relationship-controller.ts`
 - `packages/server/src/server/hub/relationship-remote.ts`
 - `packages/server/src/server/hub/test-utils/relationship-harness.ts`
 - `packages/server/src/server/listeners.ts`
@@ -1953,6 +1965,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/usage/usage-session.test.ts`
 - `packages/server/src/server/session/usage/usage-session.ts`
 - `packages/server/src/server/session/voice/index.ts`
+- `packages/server/src/server/session/voice/voice-session.test.ts`
 - `packages/server/src/server/session/voice/voice-session.ts`
 - `packages/server/src/server/session/workspace-base-branch/service.ts`
 - `packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.ts`
@@ -2096,6 +2109,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/markdown-panel/package.json`
 - `plugin-examples/media-stream/README.md`
 - `plugin-examples/modal-ui/README.md`
+- `plugin-examples/modal-ui/client/examples.tsx`
 - `plugin-examples/modal-ui/package.json`
 - `plugin-examples/new-workspace-issues/README.md`
 - `plugin-examples/notifications/README.md`
@@ -2130,6 +2144,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugins/tailscale-funnel/test/tailscale.test.ts`
 - `plugins/tsconfig.json`
 - `release-tools/app-store/fastlane/Appfile`
+- `scripts/build-apk.mjs`
 - `scripts/build-daemon-web-ui.mjs`
 - `scripts/builtin-plugins-dist.test.mjs`
 - `scripts/changelog-utils.test.mjs`

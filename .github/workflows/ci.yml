@@ -98,6 +98,10 @@ jobs:
           ')
           [ -n "$others" ]
           npm run typecheck $others
+      # Fails when text people or agents read carries an earlier product name.
+      - name: Product name check
+        working-directory: app/packages/desktop
+        run: npx --no-install vitest run src/amble-name.test.ts
       - name: Protocol tests
         run: npm run test --workspace=@getpaseo/protocol -- --maxWorkers=1
       - name: Highlighter tests
