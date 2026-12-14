@@ -323,6 +323,7 @@ drops `Beat n` markers through `add_marker`, 20 per batch (more than 20 beats ta
 follows hits such as drums and claps; it does not estimate tempo or find the beat of music without clear
 transients. Limited to clips the silence finder accepts (has audio, not reversed, not too large) and to the free
 marker slots (500 total).
+Applied from chat instead, all the markers are one undo step (see _Detection from workspace chat_).
 
 ## Local auto-captions
 
@@ -336,7 +337,8 @@ No audio is uploaded and nothing is downloaded without a click.
   checks every file's size and SHA-256 before moving it into place, shows progress, can cancel
   (nothing half-written is kept) and resumes from the verified files after a failure.
   **Remove model** deletes it. The agent-visible `get_caption_status` reports the state; agents
-  cannot download the model or start recognition.
+  cannot download the model. They can start recognition once it is there (see
+  _Detection from workspace chat_).
 - **Runtime (shipped, not downloaded).** `vendor/` holds the browser build of transformers.js and
   onnxruntime-web's CPU WebAssembly with their licences and provenance (see `NOTICE.md`; there is no npm
   dependency). The server hands these files to the panel in bounded chunks (`read_caption_asset`,
@@ -362,8 +364,7 @@ No audio is uploaded and nothing is downloaded without a click.
   missing or damaged, model missing, downloading, download failed (network, checksum), cancelled, model
   deleted while in use, clip not eligible (image, reversed, too long, too large), recognition failed.
   Each has a message and a next step; none adds anything to the project.
-- **Not done:** other languages or model sizes, word-level timing, speaker labels, a `start`
-  operation for agents, and acceptance in an installed Amble build. The loading path is tested under
+- **Not done:** other languages or model sizes, word-level timing, speaker labels, and acceptance in an installed Amble build. The loading path is tested under
   the packaged content policy (`packages/app/src/features/plugin-inventory/extensions/*-csp.browser.test.ts`),
   but recognition has not been run in an installed app. A desktop app too old to serve the runtime
   reports `VIDEO_EDITOR_CAPTION_RUNTIME_BLOCKED` ("update the Amble app").
@@ -371,6 +372,35 @@ No audio is uploaded and nothing is downloaded without a click.
   its name through the product rename. The formatter and line-ending conversion skip
   `extensions/*/vendor/`, and `server/vendor-runtime.test.ts` fails when any vendored file drifts
   from `vendor/PROVENANCE.json`.
+
+## Detection from workspace chat
+
+The workspace's Amble agent can start the three detections that the panel has buttons for, using
+the same detector code, through the ordinary `list_extensions` / `call_extension` tools. There is
+no second chat, no new service and no upload.
+
+| Operation               | What it does                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `start_video_analysis`  | `captions`, `silence` or `beats` on one media clip, at the current revision. Optional finder settings. |
+| `get_video_analysis`    | Status, phase, progress, whether a panel is open, and the result of a completed job.                   |
+| `cancel_video_analysis` | Cancels a queued or running job.                                                                       |
+| `apply_video_analysis`  | Adds the result as one undo step on the shared history. `exclude` skips positions in the result.       |
+
+- **The open panel runs it.** Detection needs decoded audio, so the panel (desktop or browser app)
+  asks for queued jobs every 2 seconds while visible. With no panel showing that video project the
+  job says so (`editorOpen: false`), waits up to 30 minutes and starts when one opens. A running
+  job carries on if the panel is hidden; closing the panel or switching video project fails it,
+  and a panel that stops reporting for 2 minutes counts as interrupted.
+- **Revision-checked.** Starting and applying need the current revision. A result is refused once
+  the clip's timing, source or media changed. Captions and beat markers already present are not
+  added again, so retrying an apply after an uncertain outcome is safe.
+- **Jobs are not stored.** They live in the server's memory (at most 4 waiting or running per
+  workspace, 20 kept), so the project file and snapshot are unchanged and older builds read them.
+  After a restart, start the detection again.
+- **Captions need the model.** The person still downloads it with consent in the Captions tool;
+  without it the start is refused with `VIDEO_EDITOR_CAPTION_MODEL_MISSING`.
+- **Panel-only calls** (`claim_`, `heartbeat_`, `complete_` and `fail_video_analysis`) are not
+  advertised to agents.
 
 ## Silence removal (auto-cut)
 
@@ -390,9 +420,8 @@ clip edges so no piece shorter than 0.05 s remains. By default each gap is close
 clips on the same track earlier (`ripple: false` leaves gaps); other tracks are not touched. It
 refuses a span wholly outside the clip, a backwards span, cuts that cover the whole clip, a
 reversed clip, an image and a non-media clip. At most 200 spans per operation; the panel splits a
-larger result into a batch, last span first. An agent that has no spans cannot detect silence
-through `apply_video_edit`; it can use spans from a transcript or ask for the Silence section to
-be run.
+larger result into a batch, last span first. `apply_video_edit` does not detect silence; an agent
+with no spans starts the finder through `start_video_analysis` (below).
 
 ## Text, captions, shapes and SVG
 

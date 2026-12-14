@@ -83,6 +83,8 @@ Range-limited export, master loudness and limiter, silence removal and the MP4 f
 original code written for this package and import nothing from OpenReel or any other project.
 `client/audio/master.ts` implements ITU-R BS.1770 loudness from the public filter definition;
 `client/export/mp4-muxer.ts` writes ISO base media files from ISO/IEC 14496-12 and 14496-14.
+Starting captions, silence and beat detection from workspace chat (2026-12-14, owner request) is also
+original code; it runs this package's own detectors and adds no model, service or dependency.
 No codec, FFmpeg, GPL/LGPL or other third-party code is used. During development the output was
 cross-checked with locally installed ffprobe/ffmpeg and the installed Chrome and Edge; none of
 those is part of this package or distributed with it.

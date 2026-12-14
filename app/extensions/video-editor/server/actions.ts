@@ -2,6 +2,7 @@ import type { PluginServerContext } from "@amble/plugin/server";
 import type { CaptionModelStore } from "./captions-store";
 import type { VideoEditorService } from "./editor-service";
 import { registerCaptionActions } from "./actions/captions";
+import { registerAnalysisActions } from "./actions/analysis";
 import { registerAnimationActions } from "./actions/animation";
 import { registerAudioActions } from "./actions/audio";
 import { registerCapabilityActions } from "./actions/capabilities";
@@ -32,5 +33,6 @@ export function registerVideoEditorActions(
   registerAudioActions(server, service);
   registerTextActions(server, service);
   registerProjectActions(server, service);
+  registerAnalysisActions(server, service, captions);
   if (captions) registerCaptionActions(server, service, captions);
 }

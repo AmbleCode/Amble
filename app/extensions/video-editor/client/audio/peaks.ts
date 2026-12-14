@@ -5,6 +5,7 @@
 // time and lets a component cancel its interest on unmount. The decode itself is lazy: it
 // happens only when a clip with that asset is on screen.
 
+import { AUDIO_DECODE_MAX_BYTES, AUDIO_DECODE_MAX_SECONDS } from "../../shared/analysis";
 import type { VideoAsset } from "../../shared/editor";
 import type { BrowserWindow } from "../dom";
 import { decodeUrl } from "./decode";
@@ -14,8 +15,8 @@ export const PEAK_BINS = 2048;
 /** Decoding rate for waveforms. Peaks need no more, and it keeps memory low. */
 export const PEAK_SAMPLE_RATE = 8000;
 /** Assets above these limits get no waveform (flat line) rather than a long decode. */
-export const PEAK_MAX_BYTES = 96 * 1024 * 1024;
-export const PEAK_MAX_SECONDS = 1200;
+export const PEAK_MAX_BYTES = AUDIO_DECODE_MAX_BYTES;
+export const PEAK_MAX_SECONDS = AUDIO_DECODE_MAX_SECONDS;
 
 /** Largest absolute sample (across channels) in each of `bins` equal slices, 0 to 1. */
 export function computePeaks(channels: readonly Float32Array[], bins = PEAK_BINS): Float32Array {
