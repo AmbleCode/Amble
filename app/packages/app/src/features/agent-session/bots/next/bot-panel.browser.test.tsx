@@ -308,7 +308,9 @@ describe("the Bot panel in the new layout", () => {
         // Computer and approvals are sections of this sidebar.
         await expect.element(page.getByTestId("bot-settings-computer")).toBeInTheDocument();
         await expect.element(page.getByTestId("bot-settings-rules")).toBeInTheDocument();
+        // Done is the one way to close it, and stays in view; the title row has no X.
         await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
+        expect(testId("bot-settings-close")).toBeNull();
       });
     }
   }

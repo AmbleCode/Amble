@@ -904,10 +904,7 @@ export function DotSettings({
       // eslint-disable-next-line react/jsx-max-depth -- the pane body nests plain rows inside its sections
       <SettingsSidebarShell
         title={t("Bot settings")}
-        closeLabel={t("Close bot settings")}
         testID="bot-settings-pane"
-        closeTestID="bot-settings-close"
-        close={close}
         footer={footer}
         scrollRef={scrollRef}
       >
