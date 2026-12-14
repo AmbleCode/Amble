@@ -5297,6 +5297,7 @@ describe("exact GitHub pull request observations", () => {
       comments: empty,
       reviews: empty,
       reviewThreads: empty,
+      timelineItems: { nodes: [] },
     };
     const paged = {
       pullRequest: {
@@ -5358,7 +5359,7 @@ describe("exact GitHub pull request observations", () => {
     }
   });
 
-  async function observeChecks(rollup: { state: string; contexts: unknown[] }) {
+  async function observePullRequest(fields: Record<string, unknown>) {
     vi.useFakeTimers();
     const empty = { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } };
     const runner = createRunner([
@@ -5374,13 +5375,12 @@ describe("exact GitHub pull request observations", () => {
               state: "OPEN",
               headRefOid: "abc",
               reviewDecision: null,
-              statusCheckRollup: {
-                state: rollup.state,
-                contexts: { ...empty, nodes: rollup.contexts },
-              },
+              statusCheckRollup: null,
               comments: empty,
               reviews: empty,
               reviewThreads: empty,
+              timelineItems: { nodes: [] },
+              ...fields,
             },
           },
         },
@@ -5403,6 +5403,18 @@ describe("exact GitHub pull request observations", () => {
       service.dispose?.();
       vi.useRealTimers();
     }
+  }
+
+  function observeChecks(rollup: { state: string; contexts: unknown[] }) {
+    return observePullRequest({
+      statusCheckRollup: {
+        state: rollup.state,
+        contexts: {
+          nodes: rollup.contexts,
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      },
+    });
   }
 
   function checkRun(input: { id: string; name: string; conclusion: string; workflowRun: number }) {
@@ -5457,6 +5469,30 @@ describe("exact GitHub pull request observations", () => {
       }),
     ]);
   });
+
+  it("reports a removal from the merge queue as new activity, except the one for a merge", async () => {
+    const snapshots = await observePullRequest({
+      timelineItems: {
+        nodes: [
+          { id: "RFMQE_1", reason: "failed_checks" },
+          { id: "RFMQE_2", reason: "merged" },
+        ],
+      },
+    });
+
+    expect(snapshots).toEqual([
+      expect.objectContaining({
+        activity: [
+          {
+            id: "RFMQE_1",
+            kind: "merge queue removal",
+            url: "https://github.com/acme/widgets/pull/41",
+            message: "Removed from the merge queue (failed_checks).",
+          },
+        ],
+      }),
+    ]);
+  });
 });
 
 it("batches co-due workspace discovery and exact PR reads with one check rollup", async () => {
@@ -5506,6 +5542,7 @@ it("batches co-due workspace discovery and exact PR reads with one check rollup"
           comments: { nodes: [], pageInfo },
           reviews: { nodes: [], pageInfo },
           reviewThreads: { nodes: [], pageInfo },
+          timelineItems: { nodes: [] },
         },
       },
     }),
@@ -5595,6 +5632,7 @@ it("skips pagination after the last exact observer releases its PR", async () =>
             comments: { nodes: [], pageInfo: { hasNextPage: true, endCursor: "more-comments" } },
             reviews: empty,
             reviewThreads: empty,
+            timelineItems: { nodes: [] },
           },
         },
       }),
