@@ -47,7 +47,10 @@ const madeChats = (document: BotDocument, serverId: string) =>
  * chat the person made for that Bot here. Agent labels are never read, because labels never
  * establish grants (protocol `bot-creation.ts`) and agent tools can set them.
  */
-async function botConversations(ports: SpaceAccessFollowPorts, document: BotDocument) {
+export async function botConversations(
+  ports: Pick<SpaceAccessFollowPorts, "serverId" | "enrollments">,
+  document: BotDocument,
+) {
   const rows = [...madeChats(document, ports.serverId), ...(await ports.enrollments())];
   // Enrollment comes last, so it wins over a saved chat that names another Bot.
   return new Map(rows.map((row) => [row.agentId, row.dotId]));

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BotResearchDraftSchema } from "@getpaseo/protocol/bot-knowledge";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsKnowledgeError, type BotsKnowledgeAccess } from "./contracts.js";
+import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import type { BotsKnowledgeService } from "./service.js";
 
 export interface BotsKnowledgeToolPort {
@@ -104,7 +105,8 @@ export function registerBotsKnowledgeToolsInScope(
           const code =
             error instanceof BotsKnowledgeError ? error.code : "BOT_KNOWLEDGE_UNAVAILABLE";
           const reason = error instanceof BotsKnowledgeError ? error.reason : undefined;
-          const message = reason ? limitMessage(code, reason) : code;
+          let message: string = reason ? limitMessage(code, reason) : code;
+          if (code === "BOT_KNOWLEDGE_DENIED") message = `${code}: ${SPACE_ACCESS_NEEDED}`;
           return {
             content: [{ type: "text", text: message }],
             structuredContent: reason ? { code, reason, message } : { code },
@@ -144,8 +146,10 @@ export function registerBotsKnowledgeToolsInScope(
         };
       } catch (error) {
         const code = error instanceof BotsKnowledgeError ? error.code : "BOT_KNOWLEDGE_UNAVAILABLE";
+        const text =
+          code === "BOT_KNOWLEDGE_DENIED" ? `${code}: ${SPACE_ACCESS_NEEDED}` : String(code);
         return {
-          content: [{ type: "text", text: code }],
+          content: [{ type: "text", text }],
           structuredContent: { code },
           isError: true,
         };

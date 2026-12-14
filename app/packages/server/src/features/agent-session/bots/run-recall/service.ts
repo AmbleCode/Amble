@@ -1,3 +1,4 @@
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { createConversationSearch } from "../../../conversations/conversation-search/index.js";
 import type { ConversationSearchOptions } from "../../../conversations/conversation-search/index.js";
 import type { AgentHistoryCacheRecord } from "../../../agent-tools/agent-history-cache/index.js";
@@ -39,6 +40,25 @@ export interface ChordsRunRecallDeps {
 
 export interface ChordsRunRecall {
   search(botId: string, input: unknown, signal?: AbortSignal): Promise<ChordsRunRecallResult>;
+}
+
+/**
+ * Who may search their own conversation: a live Bot. A project Coordinator or a Bot made in the
+ * app carries no Bots label and is known only from the host's own records (`isHostBot`).
+ */
+export function createRunRecallBotAuthority(deps: {
+  readAgent(
+    agentId: string,
+  ): Promise<{ labels: Record<string, string>; archivedAt?: string | null } | null>;
+  isHostBot(agentId: string): Promise<boolean>;
+  authorize(agentId: string): Promise<boolean>;
+}): ChordsRunRecallDeps["authorizeBot"] {
+  return async (botId) => {
+    const agent = await deps.readAgent(botId);
+    if (!agent || agent.archivedAt) return false;
+    if (!readBotAgentDescriptor(agent.labels) && !(await deps.isHostBot(botId))) return false;
+    return deps.authorize(botId);
+  };
 }
 
 /** Throws the paused or denied error when the Chords runtime is no longer running. */

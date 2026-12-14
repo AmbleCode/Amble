@@ -153,6 +153,7 @@ import {
 } from "../../../features/agent-session/bots/learning/index.js";
 import {
   registerBotsComputerToolsInScope,
+  callableToolNames,
   type BotsComputerToolPort,
 } from "../../../features/agent-session/bots/computer-actions/index.js";
 import type { BotsRuntimeService } from "../../../features/agent-session/bots/runtime/index.js";
@@ -2108,7 +2109,8 @@ function createToolCatalog(
     broker: options.browserToolsEnabled ? (options.browserToolsBroker ?? undefined) : undefined,
     callerAgentId,
     resolveCallerAgent,
-    getSessionToolNames: () => [...tools.keys()],
+    getSessionToolNames: () =>
+      callableToolNames([...tools.keys()], options.botComputer, callerAgentId),
   });
   registerAgentPublishToolsInScope(
     {

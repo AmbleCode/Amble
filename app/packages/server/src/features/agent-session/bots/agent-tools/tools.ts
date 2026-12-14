@@ -32,6 +32,7 @@ import { registerGenerativeResultTools } from "../generative-results/index.js";
 import { registerChordsControlTools, type ChordsControlPort } from "./control.js";
 import type { SpaceCreatorStore } from "./space-creators.js";
 import { registerChordsStructureTools } from "./structure.js";
+import { withRecordedBots } from "./recorded-bots.js";
 import { registerCoordinatorTools, type CoordinatorHost } from "../coordinator/index.js";
 import { BotsPetsError, type BotsPetsService } from "../pet-library/index.js";
 import type { ChordsCallerIdentity, ChordsProjectMemberRow } from "./structure.js";
@@ -71,11 +72,20 @@ function assertBotAssignmentScope(input: ChordsBotAssignmentInput, ownedSpaceIds
     throw new Error("CHORDS_BOT_ASSIGNMENT_INVALID");
   }
 }
+const botDescriptor = (agent: Candidate) => agent.recorded ?? readBotAgentDescriptor(agent.labels);
+/** One entry per Bot: extra chats the host records for a listed Bot are not separate Bots. */
+function repeatedBot(listed: Set<string>, agent: Candidate, dotId: string) {
+  if (agent.recorded && listed.has(dotId)) return true;
+  listed.add(dotId);
+  return false;
+}
 interface Candidate {
   agentId: string;
   workspaceId?: string;
   labels: Record<string, string>;
   archived?: boolean;
+  /** Set for a Bot chat without a descriptor label, known from the host's own records. */
+  recorded?: BotAgentDescriptor;
   title?: string | null;
   status: string;
   provider: string;
@@ -100,6 +110,8 @@ export interface BotsAgentToolsPort {
   publish: BotsAgentSetupPorts["publish"];
   schedule?: BotsAgentSetupPorts["schedule"];
   candidates(): Promise<{ workspaceId?: string; agents: Candidate[] }>;
+  /** Bot chats the host records that carry no descriptor label (`recorded-bots.ts`). */
+  recordedBots?(): Promise<ReadonlyMap<string, BotAgentDescriptor>>;
   /** Host-owned Chords definitions and project/Space assignments from `bot.bots`. */
   assignments?: BotAssignmentStore;
   /** Real removal only: delete the removed Bot's schedules. Never called for archive/pause. */
@@ -146,10 +158,19 @@ export interface BotsAgentToolsPort {
 /** Registration adds no authority. Host admission and the canonical creation path remain owners. */
 export function registerBotsAgentToolsInScope(
   scope: { callerAgentId?: string; agentSchemas: boolean; voiceOnly?: boolean },
-  port: BotsAgentToolsPort | undefined,
+  host: BotsAgentToolsPort | undefined,
   register: Register,
 ) {
-  if (!scope.agentSchemas || !port || scope.voiceOnly) return;
+  if (!scope.agentSchemas || !host || scope.voiceOnly) return;
+  const port: BotsAgentToolsPort = {
+    ...host,
+    candidates: async () => {
+      const listed = await host.candidates();
+      // Listing still works from labels if the records cannot be read; owner-only tools refuse.
+      const recorded = await host.recordedBots?.().catch(() => undefined);
+      return recorded ? { ...listed, agents: withRecordedBots(listed.agents, recorded) } : listed;
+    },
+  };
   const caller = () => {
     if (!scope.callerAgentId) throw new Error("BOT_AGENT_SETUP_DENIED");
     return scope.callerAgentId;
@@ -161,7 +182,7 @@ export function registerBotsAgentToolsInScope(
   async function resolveBot(callerAgentId: string, agentId: string) {
     const { agents } = await port!.candidates();
     const target = agents.find((agent) => agent.agentId === agentId && !agent.archived);
-    const descriptor = target ? readBotAgentDescriptor(target.labels) : null;
+    const descriptor = target ? botDescriptor(target) : null;
     if (!target || !descriptor) throw new ChordsBotAssignmentError("CHORDS_BOT_NOT_FOUND");
     if (!(await port!.authorize(callerAgentId, agentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
     return { target, dotId: descriptor.dotId };
@@ -220,7 +241,10 @@ export function registerBotsAgentToolsInScope(
     async (raw, context) => {
       const agentId = caller();
       // A Coordinator proposes roles and asks the person; it never creates a bot itself.
-      if (await isCoordinator(agentId)) throw new Error("BOT_AGENT_SETUP_DENIED");
+      if (await isCoordinator(agentId))
+        throw new Error(
+          "BOT_AGENT_SETUP_DENIED: a project Coordinator cannot create a Bot. Propose the role; the person creates it, or ask an ordinary chat.",
+        );
       const receipt = await port.service.create(
         agentId,
         raw,
@@ -243,7 +267,7 @@ export function registerBotsAgentToolsInScope(
     {
       title: "List Bots",
       description:
-        "Find Bots on this computer and reuse their ordinary agentId for update_agent, send_agent_prompt, status, activity, cancel, close and archive. Bots are not scoped to a workspace, so results include every bot the caller may access. Metadata grants no capabilities. Archived agents remain in ordinary Amble history.",
+        "Find Bots on this computer and reuse their ordinary agentId for update_agent, send_agent_prompt, status, activity, cancel, close and archive. Bots are not scoped to a workspace, so results include every bot the caller may access on this computer; a Bot kept on another of the owner's computers is not listed here. Metadata grants no capabilities. Archived agents remain in ordinary Amble history.",
       inputSchema: z.strictObject({}),
     },
     async () => {
@@ -251,9 +275,11 @@ export function registerBotsAgentToolsInScope(
       if (!(await port.authorize(source))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const { agents } = await port.candidates();
       const bots = [];
+      const listed = new Set<string>();
       for (const agent of agents) {
-        const descriptor = readBotAgentDescriptor(agent.labels);
+        const descriptor = botDescriptor(agent);
         if (!descriptor || agent.archived) continue;
+        if (repeatedBot(listed, agent, descriptor.dotId)) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
         bots.push({
           ...descriptor,
@@ -280,7 +306,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
     if (!self) throw new Error("BOT_AGENT_SETUP_DENIED");
-    if (!readBotAgentDescriptor(self.labels) && !(await isCoordinator(callerAgentId)))
+    if (!botDescriptor(self) && !(await isCoordinator(callerAgentId)))
       throw new Error("BOT_AGENT_SETUP_DENIED");
     return callerAgentId;
   }
@@ -430,8 +456,14 @@ export function registerBotsAgentToolsInScope(
     if (!(await port!.authorize(callerAgentId))) throw new Error("BOT_AGENT_SETUP_DENIED");
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId);
-    if (!self || readBotAgentDescriptor(self.labels) || (await isCoordinator(callerAgentId)))
-      throw new Error("BOT_AGENT_SETUP_DENIED");
+    if (!self) throw new Error("BOT_AGENT_SETUP_DENIED");
+    // Fails closed: an unreadable record must not turn an app-made Bot into an owner agent.
+    await host!.recordedBots?.();
+    const coordinator = await isCoordinator(callerAgentId);
+    if (coordinator || botDescriptor(self))
+      throw new Error(
+        `BOT_AGENT_SETUP_DENIED: this is for an ordinary chat only, and this conversation is a ${coordinator ? "project Coordinator" : "Bot"}. A Bot never reads or changes runtime, computer or approval controls, or removes Bots.`,
+      );
     return callerAgentId;
   }
   /** ADR-0118: project grouping is metadata; a Bot may create and join projects, never grant. */
@@ -441,7 +473,7 @@ export function registerBotsAgentToolsInScope(
     const { agents } = await port!.candidates();
     const self = agents.find((agent) => agent.agentId === callerAgentId && !agent.archived);
     if (!self) throw new Error("BOT_AGENT_SETUP_DENIED");
-    const descriptor = readBotAgentDescriptor(self.labels);
+    const descriptor = botDescriptor(self);
     const coordinator = descriptor ? null : await port!.coordinator?.identify(callerAgentId);
     if (coordinator) {
       const row = (await port!.assignments?.read())?.document.bots.find(
@@ -453,6 +485,7 @@ export function registerBotsAgentToolsInScope(
         dotId: coordinator.dotId,
         name: row?.name ?? null,
         instructions: row?.instructions ?? null,
+        coordinatesProjectId: coordinator.projectId,
       };
     }
     return {
@@ -466,9 +499,11 @@ export function registerBotsAgentToolsInScope(
   async function listProjectBots(callerAgentId: string): Promise<ChordsProjectMemberRow[]> {
     const { agents } = await port!.candidates();
     const rows: ChordsProjectMemberRow[] = [];
+    const listed = new Set<string>();
     for (const agent of agents) {
-      const descriptor = readBotAgentDescriptor(agent.labels);
+      const descriptor = botDescriptor(agent);
       if (!descriptor || agent.archived) continue;
+      if (repeatedBot(listed, agent, descriptor.dotId)) continue;
       if (!(await port!.authorize(callerAgentId, agent.agentId))) continue;
       rows.push({
         agentId: agent.agentId,
@@ -536,9 +571,11 @@ export function registerBotsAgentToolsInScope(
       }
       const { agents } = await port.candidates();
       const bots = [];
+      const listed = new Set<string>();
       for (const agent of agents) {
-        const descriptor = readBotAgentDescriptor(agent.labels);
+        const descriptor = botDescriptor(agent);
         if (!descriptor || agent.archived) continue;
+        if (repeatedBot(listed, agent, descriptor.dotId)) continue;
         if (!(await port.authorize(source, agent.agentId))) continue;
         bots.push({
           agentId: agent.agentId,
@@ -597,7 +634,7 @@ export function registerBotsAgentToolsInScope(
         ownGrants = input.authorizeSpaceIds ?? [];
       }
       const { dotId, target } = await resolveBot(source, input.agentId);
-      const descriptor = readBotAgentDescriptor(target.labels);
+      const descriptor = botDescriptor(target);
       const seed = descriptor
         ? {
             id: descriptor.dotId,
@@ -724,7 +761,7 @@ export function registerBotsAgentToolsInScope(
             throw error;
           }
         }
-        const descriptor = readBotAgentDescriptor(target.labels);
+        const descriptor = botDescriptor(target);
         const seed = descriptor
           ? { id: descriptor.dotId, name: descriptor.name, instructions: descriptor.instructions }
           : null;
@@ -794,9 +831,7 @@ export function registerBotsAgentToolsInScope(
       }
       const dotId = parsed.data.botId!;
       const { agents } = await port!.candidates();
-      const live = agents.some(
-        (agent) => !agent.archived && readBotAgentDescriptor(agent.labels)?.dotId === dotId,
-      );
+      const live = agents.some((agent) => !agent.archived && botDescriptor(agent)?.dotId === dotId);
       if (live) throw new ChordsBotAssignmentError("CHORDS_BOT_STILL_ACTIVE");
       await requireSyncedBot(dotId);
       const scheduleRemoval = await port!.removeBotSchedules?.(dotId);

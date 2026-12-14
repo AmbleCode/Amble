@@ -35,7 +35,7 @@ export interface RegisterBrowserToolsOptions {
     Partial<Pick<BrowserToolsBroker, "requesterHostId">>;
   callerAgentId?: string;
   resolveCallerAgent: () => CallerAgentContext | null;
-  getSessionToolNames?: () => readonly string[];
+  getSessionToolNames?: () => readonly string[] | Promise<readonly string[]>;
 }
 
 const HTTP_URL_ONLY_MESSAGE = "URL must use http/https only";

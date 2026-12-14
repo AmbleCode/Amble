@@ -64,6 +64,7 @@ import {
   createFileSpaceCreatorStore,
   createPageBindingSync,
   createSpaceAccessFollow,
+  readRecordedBots,
   watchTurnEnds,
   createResumeRuntimeApplier,
   applyChatRunSchedule,
@@ -127,7 +128,7 @@ import {
 import { createChordsMemoryMount, createChordsMemoryReviewRpc } from "../memory-mount/index.js";
 import { FileUserMemoryStorage } from "../../../agent-tools/agent-memory/index.js";
 import { createPersonMemory } from "../person-memory/index.js";
-import { createChordsRunRecall } from "../run-recall/index.js";
+import { createChordsRunRecall, createRunRecallBotAuthority } from "../run-recall/index.js";
 import { BotsMemorySourceService, FileMemorySourcePersistence } from "../memory-source/index.js";
 import { createReplyHandoff, createRoomTranscript, watchReplies } from "../room/index.js";
 import { FileBotsPersistence, BotsService } from "../bot-sync/index.js";
@@ -1467,6 +1468,12 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     diagnose: (code, detail) => logger.info({ code, ...detail }, "Bot Space page access"),
   });
+  const botsRecordedChats = () =>
+    readRecordedBots({
+      serverId,
+      document: async () => (await chordsBotAssignmentStore.read()).document,
+      enrollments: () => botsRuntime.enrollments(),
+    });
   const stopSpaceAccessWatch = watchTurnEnds(agentManager, (agentId) => {
     void botSpaceAccess.follow(agentId);
   });
@@ -1545,11 +1552,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       })
     : undefined;
   const chordsRunRecall = createChordsRunRecall({
-    authorizeBot: async (botId) => {
-      const agent = await agentStorage.get(botId);
-      if (!agent || agent.archivedAt || !readBotAgentDescriptor(agent.labels)) return false;
-      return authorizeBotsAgentSetup(botId);
-    },
+    authorizeBot: createRunRecallBotAuthority({
+      readAgent: (botId) => agentStorage.get(botId),
+      isHostBot: async (botId) =>
+        (await botsCoordinator.identify(botId).catch(() => null)) !== null ||
+        (await botsRecordedChats().catch(() => null))?.has(botId) === true,
+      authorize: authorizeBotsAgentSetup,
+    }),
     // Pause is a safety stop: recall fails closed while it holds.
     assertRuntimeRunning: () => botsRuntime.assertOwnerRunning("owner"),
     describeBot: async (botId) => {
@@ -1994,6 +2003,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     authorizeBotsAgentSetup,
     chordsHardening,
     botsCoordinator,
+    botsRecordedChats,
     botsLiveBrowser,
     botsComputerPolicy,
     botsComputerHost,
