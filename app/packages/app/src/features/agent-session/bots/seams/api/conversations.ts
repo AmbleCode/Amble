@@ -10,6 +10,7 @@ import type {
   SendConversationMessageRequest,
   SentConversationMessage,
 } from "../../upstream/base/mobile/src/api/generated/model";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
 import { ApiError, declined, notAvailable } from "../errors";
 import { currentSeamHost, requireHost, sendToHost, type SeamAgent, type SeamRoom } from "../host";
 import { principal } from "../principal";
@@ -166,6 +167,7 @@ export async function sendConversationMessage(
     (client) => client.sendAgentMessage(agentId, request.text, { messageId: request.id }),
     host,
   );
+  void dismissChatNotifications({ serverId: host.serverId, agentId });
   return { id: request.id, queued: receipt.deliveryStatus === "queued" };
 }
 

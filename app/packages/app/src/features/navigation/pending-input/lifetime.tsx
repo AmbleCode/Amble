@@ -7,12 +7,14 @@ import {
   subscribeAccountSession,
 } from "@/features/account-billing/account/session/index";
 import { isWeb } from "@/constants/platform";
+import { approvalArrivalGuard } from "@/features/safety/approval-arrival";
 import { getHostRuntimeStore, type HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore, type SessionState } from "@/stores/session-store";
 import type { HostProfile } from "@/types/host-connection";
 import { getIsAppActivelyVisible } from "@/utils/app-visibility";
 import {
   getPendingInputModel,
+  pendingInputIdentity,
   reconcilePendingInputModels,
   retirePendingInputModels,
 } from "./model";
@@ -87,6 +89,25 @@ function pairingScope(
   );
 }
 
+/**
+ * Records when the app first learns of each request, drawn or not, so a card opened later on
+ * purpose is live at once.
+ */
+function useNoteArrivals(serverId: string): void {
+  useEffect(() => {
+    let seen: SessionState["pendingPermissions"] | undefined;
+    const note = () => {
+      const pending = useSessionStore.getState().sessions[serverId]?.pendingPermissions;
+      if (pending === seen) return;
+      seen = pending;
+      for (const permission of pending?.values() ?? [])
+        approvalArrivalGuard.noteKnown(pendingInputIdentity(serverId, permission));
+    };
+    note();
+    return useSessionStore.subscribe(note);
+  }, [serverId]);
+}
+
 /** Session lifetime, independent of which conversation/card is visible. */
 export function PendingInputDraftLifetime({
   serverId,
@@ -95,6 +116,7 @@ export function PendingInputDraftLifetime({
   serverId: string;
   client: DaemonClient | null;
 }) {
+  useNoteArrivals(serverId);
   useEffect(() => {
     if (!shared) {
       observedHosts = null;

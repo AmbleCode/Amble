@@ -26,6 +26,8 @@ import type {
   QuestionPage,
   RespondToQuestionRequest,
 } from "../../upstream/base/mobile/src/api/generated/model";
+import { dismissChatNotifications } from "@/features/navigation/notifications/delivered";
+import { approvalArrivalGuard } from "@/features/safety/approval-arrival";
 import { ApiError, declined } from "../errors";
 import {
   askHost,
@@ -167,6 +169,7 @@ export async function listApprovals(
   const drawn = approvals.filter(offersOnce);
   inChat = approvals.filter((row) => !offersOnce(row)).map(toApproval);
   for (const row of drawn) {
+    approvalArrivalGuard.noteKnown(`bot-approval:${OWNER_APPROVAL}${row.id}`);
     offered.set(`${OWNER_APPROVAL}${row.id}`, decisionsOf(row));
     listed.set(`${OWNER_APPROVAL}${row.id}`, row);
     listedBots.set(`${OWNER_APPROVAL}${row.id}`, botOf(row.targetBotId));
@@ -420,6 +423,7 @@ export async function respondToQuestion(
       ),
     host,
   );
+  void dismissChatNotifications({ serverId: host.serverId, agentId: question.agentId });
   return { id: question.id, continueHere: false };
 }
 
@@ -448,6 +452,7 @@ export async function dismissQuestion(
       ),
     host,
   );
+  void dismissChatNotifications({ serverId: host.serverId, agentId: question.agentId });
 }
 
 // Plain-language approval rules and a global approval mode are not offered: Amble asks before

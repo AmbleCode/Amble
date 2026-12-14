@@ -59,10 +59,15 @@ export function PendingInputInbox({
         </Text>
       </Pressable>
       {expanded
-        ? permissions.map((permission) => {
+        ? permissions.map((permission, index) => {
             const label = session?.agents.get(permission.agentId)?.title ?? permission.agentId;
             const card = (
-              <PermissionRequestCard serverId={serverId} permission={permission} client={client} />
+              <PermissionRequestCard
+                serverId={serverId}
+                permission={permission}
+                client={client}
+                place={{ list: `inbox:${serverId}`, index, count: permissions.length }}
+              />
             );
             return (
               <View key={pendingInputIdentity(serverId, permission)} style={styles.request}>

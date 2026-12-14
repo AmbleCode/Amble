@@ -64,6 +64,10 @@ import { COMPACT_CONTENT_WIDTH, useIsCompactFormFactor } from "@/constants/layou
 import { isWeb } from "@/constants/platform";
 import { hasSoftwareKeyboard } from "@/keyboard";
 import { useAgentAttentionClear } from "@/hooks/use-agent-attention-clear";
+import {
+  dismissChatNotifications,
+  useDismissWhileViewing,
+} from "@/features/navigation/notifications/delivered";
 import { useAgentInputDraft, type AgentInputDraft } from "@/composer/draft/input-draft";
 import {
   type AgentScreenAgent,
@@ -857,6 +861,12 @@ function ChatAgentContent({
     focusRequest,
     onError: reportAttentionError,
   });
+  useDismissWhileViewing(serverId, agentId, isPaneFocused);
+  const { clearOnPromptSend } = attentionController;
+  const handlePromptSend = useCallback(() => {
+    clearOnPromptSend();
+    if (agentId) void dismissChatNotifications({ serverId, agentId });
+  }, [clearOnPromptSend, serverId, agentId]);
   const isArchivingCurrentAgent = Boolean(agentId && isArchivingAgent({ serverId, agentId }));
 
   const isInitializing = agentId ? isInitializingFromMap : false;
@@ -1106,7 +1116,7 @@ function ChatAgentContent({
       cwd={agentState.cwd ?? ""}
       retryTimelineSync={retryTimelineSync}
       onAttentionInputFocus={attentionController.clearOnInputFocus}
-      onAttentionPromptSend={attentionController.clearOnPromptSend}
+      onAttentionPromptSend={handlePromptSend}
       onOpenWorkspaceFile={onOpenWorkspaceFile}
     />
   );
