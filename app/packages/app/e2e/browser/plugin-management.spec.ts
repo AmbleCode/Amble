@@ -406,14 +406,46 @@ async function installFailedPlugin(
   await client.reloadPlugin("failed-preview-plugin");
 }
 
-test("installs, reloads, recovers, disables, and removes a trusted local plugin", async ({
+// Two tests, because one journey through both does not fit the test timeout.
+test("installs, reloads, and recovers a trusted local plugin", async ({
   page,
   pluginEnvironment,
 }, testInfo) => {
   const directory = await installLocalPluginWithStatusExamples(page, pluginEnvironment, testInfo);
   await reloadAndRecoverLocalPlugin(page, pluginEnvironment.client, directory);
+});
+
+test("disables, removes, and reinstalls a trusted local plugin", async ({
+  page,
+  pluginEnvironment,
+}) => {
+  const directory = await installRunningLocalPlugin(page, pluginEnvironment);
   await toggleRemoveAndReinstallLocalPlugin(page, directory);
 });
+
+async function writeLocalPlugin(directory: string, title: string): Promise<void> {
+  await writeFile(
+    path.join(directory, "paseo-plugin.json"),
+    JSON.stringify({
+      id: "e2e-plugin",
+      description: "Exercises the complete local plugin lifecycle",
+      requirements: pluginRequirements,
+    }),
+  );
+  await writeFile(path.join(directory, "index.client.tsx"), pluginSource(title));
+}
+
+async function installRunningLocalPlugin(page: Page, pluginEnvironment: PluginEnvironment) {
+  const directory = await mkdtemp(path.join(pluginEnvironment.directory, "local-"));
+  await writeLocalPlugin(directory, "Plugin v3");
+  const { client } = pluginEnvironment;
+  await client.patchDaemonConfig({ pluginsEnabled: true });
+  await client.installPluginSource({ source: directory });
+  await gotoAppShell(page);
+  await approveClientPluginsInUi(page, ["e2e-plugin"]);
+  await openContribution(page, "Plugin v3", "Plugin v3 cleanup 0");
+  return directory;
+}
 
 test("installs a Git source after a failed source remains editable, then updates it", async ({
   page,
@@ -486,15 +518,7 @@ async function installLocalPluginWithStatusExamples(
     "Failed preview plugin",
   );
   const { client } = pluginEnvironment;
-  await writeFile(
-    path.join(directory, "paseo-plugin.json"),
-    JSON.stringify({
-      id: "e2e-plugin",
-      description: "Exercises the complete local plugin lifecycle",
-      requirements: pluginRequirements,
-    }),
-  );
-  await writeFile(path.join(directory, "index.client.tsx"), pluginSource("Plugin v1"));
+  await writeLocalPlugin(directory, "Plugin v1");
   await client.patchDaemonConfig({ pluginsEnabled: true });
   await client.installPluginSource({ source: disabledDirectory });
   await client.disablePlugin("disabled-preview-plugin-with-a-long-name");
@@ -598,7 +622,7 @@ async function toggleRemoveAndReinstallLocalPlugin(page: Page, directory: string
 
   await openPluginSettings(page);
   await turnPluginOn(page, "e2e-plugin");
-  await openContributionFromSettings(page, "Plugin v3", "Plugin v3 cleanup 6");
+  await openContributionFromSettings(page, "Plugin v3", "Plugin v3 cleanup 1");
 
   await openPluginPageFromSettings(page, "e2e-plugin");
   await removePluginFromPage(page, "e2e-plugin");
@@ -609,7 +633,7 @@ async function toggleRemoveAndReinstallLocalPlugin(page: Page, directory: string
   await approveClientPluginsInUi(page, ["e2e-plugin"]);
   await expectPluginOn(page, "e2e-plugin");
   await gotoAppShell(page);
-  await openContribution(page, "Plugin v3", "Plugin v3 cleanup 7");
+  await openContribution(page, "Plugin v3", "Plugin v3 cleanup 2");
 }
 
 async function prepareCompactGitInstall(page: Page, pluginEnvironment: PluginEnvironment) {
