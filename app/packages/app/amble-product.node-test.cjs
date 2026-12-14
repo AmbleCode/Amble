@@ -66,35 +66,6 @@ test("Expo loads the Amble identity from the actual application configuration", 
   );
 });
 
-test("localizes system permission prompts for every supported language", () => {
-  const { exp } = getConfig(__dirname, { skipSDKVersionRequirement: true });
-  const locales = exp.locales;
-  assert.equal(Object.keys(locales).length, 16);
-  const required = [
-    "app_name",
-    "CFBundleDisplayName",
-    "NSCameraUsageDescription",
-    "NSMicrophoneUsageDescription",
-    "NSLocationWhenInUseUsageDescription",
-    "NSLocalNetworkUsageDescription",
-  ];
-  for (const [locale, relativePath] of Object.entries(locales)) {
-    const copy = JSON.parse(fs.readFileSync(path.resolve(__dirname, relativePath), "utf8"));
-    for (const key of required) {
-      assert.equal(typeof copy[key], "string", `${locale} ${key}`);
-      assert.ok(copy[key].trim().length > 0, `${locale} ${key}`);
-    }
-    assert.equal(copy.app_name, "Amble");
-    assert.equal(copy.CFBundleDisplayName, "Amble");
-  }
-  const german = JSON.parse(fs.readFileSync(path.resolve(__dirname, locales.de), "utf8"));
-  assert.match(german.NSCameraUsageDescription, /Amble/);
-  assert.notEqual(
-    german.NSCameraUsageDescription,
-    exp.ios.infoPlist.NSMicrophoneUsageDescription,
-  );
-});
-
 test("Amble Play counter uses its reviewed floor independently of upstream native versions", () => {
   assert.equal(MIN_REVIEWED_LYRE_PLAY_VERSION_CODE, 9004);
   assert.equal(isValidAmblePlayVersionCode(9004), true);

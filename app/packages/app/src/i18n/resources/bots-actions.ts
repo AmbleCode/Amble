@@ -68,8 +68,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "No está vinculado a ningún ordenador, así que los chats de este Bot aún no pueden abrir sus páginas. Abre los ajustes de este Space y elige vincularlo. ({{code}})",
     spaceWaiting: "Esperando tu aprobación",
-    spaceRequested:
-      "Solicitado en los ajustes del Bot. Al aprobarlo se aplica una vez.",
+    spaceRequested: "Solicitado en los ajustes del Bot. Al aprobarlo se aplica una vez.",
   },
   fr: {
     approve: "Approuver",
@@ -91,8 +90,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Cet espace n’est lié à aucun ordinateur : les discussions de ce Bot ne peuvent pas encore ouvrir ses pages. Ouvrez les réglages de l’espace et liez-le. ({{code}})",
     spaceWaiting: "En attente de votre approbation",
-    spaceRequested:
-      "Demandé dans les réglages du Bot. L’approbation l’applique une seule fois.",
+    spaceRequested: "Demandé dans les réglages du Bot. L’approbation l’applique une seule fois.",
   },
   ja: {
     approve: "承認",
@@ -114,8 +112,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "どのコンピューターにもリンクされていないため、このBotのチャットはまだページを開けません。このスペースの設定を開いてリンクしてください。（{{code}}）",
     spaceWaiting: "承認待ち",
-    spaceRequested:
-      "Bot の設定からのリクエストです。承認すると一度だけ適用されます。",
+    spaceRequested: "Bot の設定からのリクエストです。承認すると一度だけ適用されます。",
   },
   ko: {
     approve: "승인",
@@ -159,8 +156,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Não está vinculado a um computador, então as conversas deste Bot ainda não podem abrir as páginas. Abra as configurações deste Space e vincule-o. ({{code}})",
     spaceWaiting: "Aguardando sua aprovação",
-    spaceRequested:
-      "Solicitado nas configurações do Bot. A aprovação aplica uma única vez.",
+    spaceRequested: "Solicitado nas configurações do Bot. A aprovação aplica uma única vez.",
   },
   ru: {
     approve: "Одобрить",
@@ -182,8 +178,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Пространство не привязано к компьютеру, поэтому чаты этого Bot пока не могут открывать его страницы. Откройте настройки пространства и привяжите его. ({{code}})",
     spaceWaiting: "Ожидает вашего одобрения",
-    spaceRequested:
-      "Запрошено в настройках Bot. После одобрения применяется один раз.",
+    spaceRequested: "Запрошено в настройках Bot. После одобрения применяется один раз.",
   },
   uk: {
     approve: "Схвалити",
@@ -205,8 +200,7 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Простір не прив’язано до комп’ютера, тому чати цього Bot поки не можуть відкривати його сторінки. Відкрийте налаштування простору та прив’яжіть його. ({{code}})",
     spaceWaiting: "Очікує вашого схвалення",
-    spaceRequested:
-      "Запитано в налаштуваннях Bot. Після схвалення застосовується один раз.",
+    spaceRequested: "Запитано в налаштуваннях Bot. Після схвалення застосовується один раз.",
   },
   "zh-CN": {
     approve: "批准",
@@ -229,141 +223,5 @@ export const botsActionsResources = {
       "未关联到任何电脑，因此此 Bot 的聊天还无法打开其中的页面。请打开该空间的设置并进行关联。（{{code}}）",
     spaceWaiting: "等待你的批准",
     spaceRequested: "来自 Bot 设置的请求。批准后仅应用一次。",
-  },
-  de: {
-    approve: "Freigeben",
-    decline: "Ablehnen",
-    approved: "Genehmigt",
-    apps: "Apps",
-    setUpInTools: "In „Verbindungen“ einrichten",
-    tryAgain: "Erneut versuchen",
-    turnOff: "Ausschalten",
-    turningOff: "Ausschalten…",
-    allow: "Erlauben",
-    allowedWithoutAsking: "Ohne Nachfrage erlaubt",
-    deleteSpecialistTitle: "Fachkraft löschen?",
-    deleteSpecialistMessage:
-      "Dadurch werden dieser Spezialist, sein lokaler Aufgabenentwurf und seine Zeitpläne entfernt. Bestehende Amble Gespräche bleiben im Verlauf.",
-    deleteSpecialistConfirm: "Fachkraft löschen",
-    deleteSpecialistFailed:
-      "Der bestehende Chat-Zugriff konnte nicht widerrufen oder die Zeitpläne dieses Spezialisten gelöscht werden. Verbinden Sie die verbundenen Computer erneut und versuchen Sie es erneut. DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "Nicht mit einem Computer verknüpft, daher können die Chats dieses Bot seine Seiten noch nicht öffnen. Öffnen Sie die Einstellungen dieses Space und wählen Sie Link Space. ({{code}})",
-    spaceWaiting: "Wartet auf deine Freigabe",
-    spaceRequested:
-      "Wird in den Bot-Einstellungen angefordert. Durch die Genehmigung wird es einmal angewendet.",
-  },
-  id: {
-    approve: "Setujui",
-    decline: "Tolak",
-    approved: "Disetujui",
-    apps: "Aplikasi",
-    setUpInTools: "Atur di Koneksi",
-    tryAgain: "Coba lagi",
-    turnOff: "Matikan",
-    turningOff: "Mematikan…",
-    allow: "Izinkan",
-    allowedWithoutAsking: "Diizinkan tanpa diminta",
-    deleteSpecialistTitle: "Hapus pakar?",
-    deleteSpecialistMessage:
-      "Tindakan ini akan menghapus spesialis ini, draf tugas lokalnya, dan jadwalnya. Percakapan Amble yang ada tetap ada di Riwayat.",
-    deleteSpecialistConfirm: "Hapus spesialis",
-    deleteSpecialistFailed:
-      "Tidak dapat mencabut akses chat yang ada atau menghapus jadwal spesialis ini. Sambungkan kembali komputer yang tertaut dan coba lagi. DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "Tidak tertaut ke komputer, jadi chat Bot ini belum bisa membuka halamannya. Buka pengaturan Space ini dan pilih Tautan Space. ({{code}})",
-    spaceWaiting: "Menunggu persetujuan Anda",
-    spaceRequested:
-      "Diminta di pengaturan Bot. Menyetujui menerapkannya satu kali.",
-  },
-  it: {
-    approve: "Approva",
-    decline: "Rifiuta",
-    approved: "Approvato",
-    apps: "App",
-    setUpInTools: "Configurato in Connessioni",
-    tryAgain: "Riprova",
-    turnOff: "Disattiva",
-    turningOff: "Spegnimento...",
-    allow: "Consenti",
-    allowedWithoutAsking: "Consentito senza chiedere",
-    deleteSpecialistTitle: "Eliminare lo specialista?",
-    deleteSpecialistMessage:
-      "Verranno rimossi lo specialista, la bozza dell'attività locale e le relative pianificazioni. Le conversazioni esistenti Amble rimangono nella Cronologia.",
-    deleteSpecialistConfirm: "Elimina specialista",
-    deleteSpecialistFailed:
-      "Impossibile revocare l'accesso alla chat esistente o eliminare le pianificazioni di questo specialista. Ricollegare i computer collegati e riprovare. DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "Non collegato a un computer, quindi le chat di questo Bot non possono ancora aprire le sue pagine. Apri le impostazioni di questo Space e scegli Link Space. ({{code}})",
-    spaceWaiting: "In attesa della tua approvazione",
-    spaceRequested:
-      "Richiesto nelle impostazioni Bot. L'approvazione lo applica una volta.",
-  },
-  pl: {
-    approve: "Zatwierdź",
-    decline: "Odmów",
-    approved: "Zatwierdzony",
-    apps: "Aplikacje",
-    setUpInTools: "Skonfiguruj w Połączeniach",
-    tryAgain: "Spróbuj ponownie",
-    turnOff: "Wyłącz",
-    turningOff: "Wyłączam…",
-    allow: "Zezwól",
-    allowedWithoutAsking: "Dozwolone bez pytania",
-    deleteSpecialistTitle: "Usunąć specjalistę?",
-    deleteSpecialistMessage:
-      "Spowoduje to usunięcie tego specjalisty, jego lokalnej wersji roboczej zadania i harmonogramów. Istniejące Amble rozmowy pozostają w Historii.",
-    deleteSpecialistConfirm: "Usuń specjalistę",
-    deleteSpecialistFailed:
-      "Nie można odwołać istniejącego dostępu do czatu ani usunąć harmonogramów tego specjalisty. Podłącz ponownie połączone komputery i spróbuj ponownie. DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "Nie jest połączony z komputerem, więc czaty tego Bot nie mogą jeszcze otwierać jego stron. Otwórz ustawienia tego Space i wybierz Link Space. ({{code}})",
-    spaceWaiting: "Czeka na Twoją zgodę",
-    spaceRequested:
-      "Wymagane w ustawieniach Bot. Zatwierdzenie powoduje jednorazowe zastosowanie.",
-  },
-  tr: {
-    approve: "Onayla",
-    decline: "Reddet",
-    approved: "Onaylı",
-    apps: "Uygulamalar",
-    setUpInTools: "Connections'da kurulum",
-    tryAgain: "Yeniden Dene",
-    turnOff: "Kapat",
-    turningOff: "Kapatılıyor…",
-    allow: "İzin Ver",
-    allowedWithoutAsking: "Sormadan izin verildi",
-    deleteSpecialistTitle: "Uzman silinsin mi?",
-    deleteSpecialistMessage:
-      "Bu, bu uzmanı, yerel görev taslağını ve zamanlamalarını kaldırır. Mevcut Amble görüşme Geçmiş'te kalır.",
-    deleteSpecialistConfirm: "Uzmanı sil",
-    deleteSpecialistFailed:
-      "Mevcut sohbet erişimi iptal edilemedi veya bu uzmanın programları silinemedi. Bağlı bilgisayarları yeniden bağlayın ve tekrar deneyin. DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "Bir bilgisayara bağlı değil, dolayısıyla bu Bot'in sohbetleri henüz sayfalarını açamıyor. Bu Space'in ayarlarını açın ve Bağlantı Space'u seçin. ({{code}})",
-    spaceWaiting: "Onayınızı bekliyor",
-    spaceRequested: "Bot ayarlarında istendi. Onaylamak bir kez uygulanır.",
-  },
-  "zh-TW": {
-    approve: "核准",
-    decline: "拒絕",
-    approved: "得到正式認可的",
-    apps: "應用程式",
-    setUpInTools: "在連線中設定",
-    tryAgain: "再試一次",
-    turnOff: "關閉",
-    turningOff: "正在關閉…",
-    allow: "允許",
-    allowedWithoutAsking: "無需詢問即可允許",
-    deleteSpecialistTitle: "刪除專家？",
-    deleteSpecialistMessage:
-      "這會刪除該專家、其本地任務草案及其時間表。現有的 Amble 對話仍保留在歷史記錄中。",
-    deleteSpecialistConfirm: "刪除專家",
-    deleteSpecialistFailed:
-      "無法撤銷現有的聊天存取權限或刪除該專家的日程安排。重新連接已連結的電腦並重試。 DOTS_GRANT_FAILED",
-    spaceNotLinked:
-      "未連結到計算機，因此此 Bot 的聊天還無法開啟其頁面。開啟此 Space 的設定並選擇連結 Space。 ({{code}})",
-    spaceWaiting: "正在等待你的核准",
-    spaceRequested: "在 Bot 設定中請求。批准後應用一次。",
   },
 };

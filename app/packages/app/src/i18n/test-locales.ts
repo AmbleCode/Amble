@@ -6,20 +6,4 @@ import { i18n } from "./i18next";
  * synchronously, so every locale is registered before the importing test module evaluates.
  * Import this for its side effect from such tests; production code never needs it.
  */
-await i18n.loadLanguages([
-  "ar",
-  "de",
-  "es",
-  "fr",
-  "id",
-  "it",
-  "ja",
-  "ko",
-  "pl",
-  "pt-BR",
-  "ru",
-  "tr",
-  "uk",
-  "zh-CN",
-  "zh-TW",
-]);
+await i18n.loadLanguages(["ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"]);

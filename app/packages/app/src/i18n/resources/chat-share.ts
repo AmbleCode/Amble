@@ -29,16 +29,13 @@ const en = {
   done: "Done",
   unavailable:
     "Chat sharing needs a newer version on this computer. Update it to share chats. (CHAT_SHARE_UNAVAILABLE)",
-  limit:
-    "This chat already has the most active codes. Stop sharing one first. (CHAT_SHARE_LIMIT)",
-  failed:
-    "Could not update sharing. Your chat is unchanged. (CHAT_SHARE_FAILED)",
+  limit: "This chat already has the most active codes. Stop sharing one first. (CHAT_SHARE_LIMIT)",
+  failed: "Could not update sharing. Your chat is unchanged. (CHAT_SHARE_FAILED)",
   hostedLabel: "Also let my other computers read it",
   hostedDetail:
     "Uploads an encrypted copy to your account's service so a computer that isn't connected to this one can read it. Only the code opens it. The copy is a snapshot and is deleted when the code ends.",
   hostedBadge: "Other computers",
-  signIn:
-    "Sign in to your account to share with other computers. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+  signIn: "Sign in to your account to share with other computers. (CHAT_SHARE_SIGN_IN_REQUIRED)",
 };
 
 type Copy = typeof en;
@@ -74,15 +71,13 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     done: "تم",
     unavailable:
       "تتطلب مشاركة المحادثة إصدارًا أحدث على هذا الكمبيوتر. حدّثه لمشاركة المحادثات. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "لدى هذه المحادثة أقصى عدد من الرموز النشطة. أوقف مشاركة أحدها أولًا. (CHAT_SHARE_LIMIT)",
+    limit: "لدى هذه المحادثة أقصى عدد من الرموز النشطة. أوقف مشاركة أحدها أولًا. (CHAT_SHARE_LIMIT)",
     failed: "تعذر تحديث المشاركة. لم تتغير المحادثة. (CHAT_SHARE_FAILED)",
     hostedLabel: "السماح لأجهزتي الأخرى بقراءتها أيضًا",
     hostedDetail:
       "يرفع نسخة مشفّرة إلى خدمة حسابك ليتمكن كمبيوتر غير متصل بهذا الكمبيوتر من قراءتها. لا يفتحها إلا الرمز. النسخة لقطة وتُحذف عند انتهاء الرمز.",
     hostedBadge: "أجهزة أخرى",
-    signIn:
-      "سجّل الدخول إلى حسابك للمشاركة مع أجهزة أخرى. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn: "سجّل الدخول إلى حسابك للمشاركة مع أجهزة أخرى. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   es: {
     menu: "Compartir chat",
@@ -115,8 +110,7 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "Compartir chats requiere una versión más reciente en este equipo. Actualízalo para compartir. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Este chat ya tiene el máximo de códigos activos. Deja de compartir uno primero. (CHAT_SHARE_LIMIT)",
-    failed:
-      "No se pudo actualizar el uso compartido. Tu chat no cambió. (CHAT_SHARE_FAILED)",
+    failed: "No se pudo actualizar el uso compartido. Tu chat no cambió. (CHAT_SHARE_FAILED)",
     hostedLabel: "Permitir también que mis otros equipos lo lean",
     hostedDetail:
       "Sube una copia cifrada al servicio de tu cuenta para que un equipo no conectado a este pueda leerla. Solo el código la abre. La copia es una instantánea y se elimina cuando termina el código.",
@@ -195,8 +189,7 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "チャットの共有には、このコンピュータのより新しいバージョンが必要です。更新してください。(CHAT_SHARE_UNAVAILABLE)",
     limit:
       "このチャットの有効なコードは上限に達しています。先に1つ共有を停止してください。(CHAT_SHARE_LIMIT)",
-    failed:
-      "共有を更新できませんでした。チャットは変更されていません。(CHAT_SHARE_FAILED)",
+    failed: "共有を更新できませんでした。チャットは変更されていません。(CHAT_SHARE_FAILED)",
     hostedLabel: "他のコンピュータからも読めるようにする",
     hostedDetail:
       "暗号化したコピーをアカウントのサービスにアップロードし、このコンピュータと接続していないコンピュータでも読めるようにします。開けるのはコードだけです。コピーはスナップショットで、コードの終了時に削除されます。",
@@ -233,16 +226,13 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     done: "완료",
     unavailable:
       "채팅 공유에는 이 컴퓨터의 더 최신 버전이 필요합니다. 업데이트한 뒤 공유하세요. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "이 채팅의 활성 코드가 최대치입니다. 먼저 하나의 공유를 중지하세요. (CHAT_SHARE_LIMIT)",
-    failed:
-      "공유를 업데이트할 수 없습니다. 채팅은 변경되지 않았습니다. (CHAT_SHARE_FAILED)",
+    limit: "이 채팅의 활성 코드가 최대치입니다. 먼저 하나의 공유를 중지하세요. (CHAT_SHARE_LIMIT)",
+    failed: "공유를 업데이트할 수 없습니다. 채팅은 변경되지 않았습니다. (CHAT_SHARE_FAILED)",
     hostedLabel: "내 다른 컴퓨터에서도 읽을 수 있게 하기",
     hostedDetail:
       "암호화된 사본을 계정 서비스에 업로드하여 이 컴퓨터와 연결되지 않은 컴퓨터도 읽을 수 있게 합니다. 코드로만 열 수 있습니다. 사본은 스냅샷이며 코드가 끝나면 삭제됩니다.",
     hostedBadge: "다른 컴퓨터",
-    signIn:
-      "다른 컴퓨터와 공유하려면 계정에 로그인하세요. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn: "다른 컴퓨터와 공유하려면 계정에 로그인하세요. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   "pt-BR": {
     menu: "Compartilhar chat",
@@ -369,8 +359,7 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "以代码发送的只读副本",
     inviteTitle: "邀请加入此聊天",
     inviteHint: "实时：对方在 Amble 中加入并参与",
-    chooserUnavailable:
-      "此处不可用：此聊天无法以这种方式共享，或这台电脑需要更新。",
+    chooserUnavailable: "此处不可用：此聊天无法以这种方式共享，或这台电脑需要更新。",
     title: "共享此聊天",
     intro:
       "允许此电脑上的另一个聊天读取本聊天。对方只能看到消息和回复，看不到工具输出、文件或附件。只读，并会自动结束。",
@@ -389,8 +378,7 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     detail: "{{time}} 结束 · 已使用 {{reads}}/{{max}} 次读取",
     revoke: "停止共享",
     done: "完成",
-    unavailable:
-      "共享聊天需要此电脑上更新的版本。请先更新。(CHAT_SHARE_UNAVAILABLE)",
+    unavailable: "共享聊天需要此电脑上更新的版本。请先更新。(CHAT_SHARE_UNAVAILABLE)",
     limit: "此聊天的有效代码已达上限。请先停止共享其中一个。(CHAT_SHARE_LIMIT)",
     failed: "无法更新共享。你的聊天未更改。(CHAT_SHARE_FAILED)",
     hostedLabel: "同时允许我的其他电脑读取",
@@ -398,243 +386,5 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "将加密副本上传到你账户的服务，使未与此电脑连接的电脑也能读取。只有代码能打开它。副本是快照，代码结束时会被删除。",
     hostedBadge: "其他电脑",
     signIn: "登录账户后才能与其他电脑共享。(CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  de: {
-    menu: "Chat teilen",
-    shareEntry: "Teilen",
-    snapshotTitle: "Teilen Sie einen Schnappschuss",
-    snapshotHint: "Schreibgeschützte Kopie, die Sie als Code senden",
-    inviteTitle: "Zu diesem Chat einladen",
-    inviteHint: "Live: Menschen machen mit Amble und machen mit",
-    chooserUnavailable:
-      "Hier nicht verfügbar: Dieser Chat kann auf diese Weise nicht geteilt werden oder dieser Computer benötigt ein Update.",
-    title: "Teilen Sie diesen Chat",
-    intro:
-      "Lassen Sie einen anderen Chat auf diesem Computer diesen lesen. Es sieht nur die Nachrichten und Antworten, nicht die Tool-Ausgabe, Dateien oder Anhänge. Schreibgeschützt und endet von selbst.",
-    lasts: "Hält",
-    minutes15: "15 Minuten",
-    hour1: "1 Stunde",
-    hours4: "4 Stunden",
-    create: "Chat-Code erstellen",
-    creating: "Code erstellen...",
-    codeLabel: "Chat-Code",
-    copyPrompt: "Prompt kopieren",
-    copied: "Prompt kopiert",
-    how: "Fügen Sie die Eingabeaufforderung in den anderen Chat ein. Dieser Code wird einmal angezeigt.",
-    active: "Aktive Codes",
-    none: "Keine aktiven Codes.",
-    detail: "Endet {{time}} · {{reads}} von {{max}} verwendeten Lesevorgängen",
-    revoke: "Hören Sie auf zu teilen",
-    done: "Fertig",
-    unavailable:
-      "Für die Chatfreigabe ist eine neuere Version auf diesem Computer erforderlich. Aktualisieren Sie es, um Chats zu teilen. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "Dieser Chat hat bereits die aktivsten Codes. Hören Sie zuerst auf, eines zu teilen. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Die Freigabe konnte nicht aktualisiert werden. Ihr Chat bleibt unverändert. (CHAT_SHARE_FAILED)",
-    hostedLabel: "Lassen Sie es auch von meinen anderen Computern lesen",
-    hostedDetail:
-      "Lädt eine verschlüsselte Kopie in den Dienst Ihres Kontos hoch, damit ein Computer, der nicht mit diesem verbunden ist, sie lesen kann. Nur der Code öffnet es. Die Kopie ist ein Snapshot und wird gelöscht, wenn der Code endet.",
-    hostedBadge: "Andere Computer",
-    signIn:
-      "Melden Sie sich bei Ihrem Konto an, um es mit anderen Computern zu teilen. (CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  id: {
-    menu: "Bagikan obrolan",
-    shareEntry: "Bagikan",
-    snapshotTitle: "Bagikan cuplikan",
-    snapshotHint: "Salinan hanya-baca yang Anda kirim sebagai kode",
-    inviteTitle: "Undang ke obrolan ini",
-    inviteHint: "Langsung: orang-orang bergabung dalam Amble dan ambil bagian",
-    chooserUnavailable:
-      "Tidak tersedia di sini: obrolan ini tidak dapat dibagikan dengan cara ini, atau komputer ini memerlukan pembaruan.",
-    title: "Bagikan obrolan ini",
-    intro:
-      "Biarkan obrolan lain di komputer ini membaca yang ini. Ia melihat pesan dan balasan saja, bukan keluaran alat, file, atau lampiran. Hanya baca, dan berakhir dengan sendirinya.",
-    lasts: "Berlangsung",
-    minutes15: "15 menit",
-    hour1: "1 jam",
-    hours4: "4 jam",
-    create: "Buat kode obrolan",
-    creating: "Membuat kode...",
-    codeLabel: "Kode obrolan",
-    copyPrompt: "Salin Prompt",
-    copied: "Prompt disalin",
-    how: "Tempel perintah tersebut ke obrolan lain. Kode ini ditampilkan satu kali.",
-    active: "Kode aktif",
-    none: "Tidak ada kode aktif.",
-    detail: "Berakhir {{time}} · {{reads}} dari {{max}} bacaan yang digunakan",
-    revoke: "Berhenti berbagi",
-    done: "Selesai",
-    unavailable:
-      "Berbagi obrolan memerlukan versi yang lebih baru di komputer ini. Perbarui untuk berbagi obrolan. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "Obrolan ini sudah memiliki kode paling aktif. Berhenti membagikannya dulu. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Tidak dapat memperbarui berbagi. Obrolan Anda tidak berubah. (CHAT_SHARE_FAILED)",
-    hostedLabel: "Biarkan juga komputer saya yang lain membacanya",
-    hostedDetail:
-      "Mengunggah salinan terenkripsi ke layanan akun Anda sehingga komputer yang tidak tersambung ke layanan ini dapat membacanya. Hanya kode yang membukanya. Salinannya adalah cuplikan dan dihapus ketika kode berakhir.",
-    hostedBadge: "Komputer lain",
-    signIn:
-      "Masuk ke akun Anda untuk berbagi dengan komputer lain. (CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  it: {
-    menu: "Condividi chat",
-    shareEntry: "Condividi",
-    snapshotTitle: "Condividi un'istantanea",
-    snapshotHint: "Copia di sola lettura inviata come codice",
-    inviteTitle: "Invita a questa chat",
-    inviteHint: "Dal vivo: le persone si uniscono a Amble e prendono parte",
-    chooserUnavailable:
-      "Non disponibile qui: questa chat non può essere condivisa in questo modo o questo computer necessita di un aggiornamento.",
-    title: "Condividi questa chat",
-    intro:
-      "Lascia che un'altra chat su questo computer legga questo. Vede solo i messaggi e le risposte, non l'output dello strumento, i file o gli allegati. Di sola lettura e termina da solo.",
-    lasts: "Dura",
-    minutes15: "15 minuti",
-    hour1: "1 ora",
-    hours4: "4 ore",
-    create: "Crea codice chat",
-    creating: "Creazione del codice...",
-    codeLabel: "Codice chat",
-    copyPrompt: "Copia prompt",
-    copied: "Richiesta copiata",
-    how: "Incolla il messaggio nell'altra chat. Questo codice viene mostrato una volta.",
-    active: "Codici attivi",
-    none: "Nessun codice attivo.",
-    detail: "Termina {{time}} · {{reads}} di {{max}} letture utilizzate",
-    revoke: "Smetti di condividere",
-    done: "Fatto",
-    unavailable:
-      "Per la condivisione della chat è necessaria una versione più recente su questo computer. Aggiornalo per condividere le chat. (CHAT_SHARE_UNAVAILABLE DISPONIBILE)",
-    limit:
-      "Questa chat ha già i codici più attivi. Prima smetti di condividerne uno. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Impossibile aggiornare la condivisione. La tua chat è rimasta invariata. (CHAT_SHARE_FAILED)",
-    hostedLabel: "Lascia che lo leggano anche gli altri miei computer",
-    hostedDetail:
-      "Carica una copia crittografata sul servizio del tuo account in modo che un computer non connesso a questo possa leggerla. Solo il codice lo apre. La copia è un'istantanea e viene eliminata al termine del codice.",
-    hostedBadge: "Altri computer",
-    signIn:
-      "Accedi al tuo account per condividere con altri computer. (CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  pl: {
-    menu: "Udostępnij czat",
-    shareEntry: "Udostępniaj",
-    snapshotTitle: "Udostępnij migawkę",
-    snapshotHint: "Kopia tylko do odczytu, którą wysyłasz jako kod",
-    inviteTitle: "Zaproś do tego czatu",
-    inviteHint: "Na żywo: ludzie przyłączają się Amble i biorą udział",
-    chooserUnavailable:
-      "Niedostępne tutaj: tego czatu nie można udostępniać w ten sposób lub ten komputer wymaga aktualizacji.",
-    title: "Udostępnij ten czat",
-    intro:
-      "Niech inny czat na tym komputerze przeczyta ten. Widzi tylko wiadomości i odpowiedzi, a nie dane wyjściowe narzędzia, pliki czy załączniki. Tylko do odczytu i kończy się samoistnie.",
-    lasts: "Trwa",
-    minutes15: "15 minut",
-    hour1: "1 godzina",
-    hours4: "4 godziny",
-    create: "Utwórz kod czatu",
-    creating: "Tworzenie kodu...",
-    codeLabel: "Kod czatu",
-    copyPrompt: "Kopiuj prompt",
-    copied: "Monit skopiowany",
-    how: "Wklej monit do drugiego czatu. Ten kod jest wyświetlany raz.",
-    active: "Aktywne kody",
-    none: "Brak aktywnych kodów.",
-    detail: "Kończy się {{time}} · {{reads}} z {{max}} wykorzystanych odczytów",
-    revoke: "Przestań się dzielić",
-    done: "Gotowe",
-    unavailable:
-      "Udostępnianie czatu wymaga nowszej wersji na tym komputerze. Zaktualizuj go, aby udostępniać czaty. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "Na tym czacie jest już najwięcej aktywnych kodów. Najpierw przestań udostępniać jeden. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Nie udało się zaktualizować udostępniania. Twój czat pozostaje niezmieniony. (CHAT_SHARE_FAILED)",
-    hostedLabel: "Niech też przeczytają to inne moje komputery",
-    hostedDetail:
-      "Przesyła zaszyfrowaną kopię do usługi Twojego konta, aby komputer, który nie jest z nią połączony, mógł ją odczytać. Otwiera go tylko kod. Kopia jest migawką i jest usuwana po zakończeniu kodu.",
-    hostedBadge: "Inne komputery",
-    signIn:
-      "Zaloguj się na swoje konto, aby udostępnić innym komputerom. (CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  tr: {
-    menu: "Sohbeti paylaş",
-    shareEntry: "Paylaş",
-    snapshotTitle: "Anlık görüntü paylaşın",
-    snapshotHint: "Kod olarak gönderdiğiniz salt okunur kopya",
-    inviteTitle: "Bu sohbete davet et",
-    inviteHint: "Canlı: insanlar Amble'e katılıyor ve katılıyor",
-    chooserUnavailable:
-      "Burada mevcut değil: Bu sohbet bu şekilde paylaşılamaz veya bu bilgisayarın güncellenmesi gerekiyor.",
-    title: "Bu sohbeti paylaş",
-    intro:
-      "Bu bilgisayardaki başka bir sohbetin bunu okumasına izin verin. Araç çıktısını, dosyaları veya ekleri değil, yalnızca mesajları ve yanıtları görür. Salt okunurdur ve kendi kendine sona erer.",
-    lasts: "sürer",
-    minutes15: "15 dakika",
-    hour1: "1 saat",
-    hours4: "4 saat",
-    create: "Sohbet kodu oluştur",
-    creating: "Kod oluşturuluyor...",
-    codeLabel: "Sohbet kodu",
-    copyPrompt: "İstemi Kopyala",
-    copied: "İstem kopyalandı",
-    how: "İstemi diğer sohbete yapıştırın. Bu kod bir kez gösterilir.",
-    active: "Aktif kodlar",
-    none: "Aktif kod yok.",
-    detail: "Kullanılan {{time}} · {{reads}} / {{max}} okumanın sonu",
-    revoke: "Paylaşımı durdur",
-    done: "Bitti",
-    unavailable:
-      "Bu bilgisayarda sohbet paylaşımının daha yeni bir sürüme ihtiyacı var. Sohbetleri paylaşmak için güncelleyin. (CHAT_SHARE_UNAVAILABLE)",
-    limit:
-      "Bu sohbet zaten en aktif kodlara sahip. Önce bir tanesini paylaşmayı bırakın. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Paylaşım güncellenemedi. Sohbetiniz değişmedi. (CHAT_SHARE_FAILED)",
-    hostedLabel: "Ayrıca diğer bilgisayarlarımın da okumasına izin ver",
-    hostedDetail:
-      "Hesabınızın hizmetine şifrelenmiş bir kopya yükler, böylece buna bağlı olmayan bir bilgisayar bunu okuyabilir. Yalnızca kod onu açar. Kopya bir anlık görüntüdür ve kod sona erdiğinde silinir.",
-    hostedBadge: "Diğer bilgisayarlar",
-    signIn:
-      "Diğer bilgisayarlarla paylaşmak için hesabınızda oturum açın. (CHAT_SHARE_SIGN_IN_REQUIRED)",
-  },
-  "zh-TW": {
-    menu: "分享聊天",
-    shareEntry: "分享",
-    snapshotTitle: "分享快照",
-    snapshotHint: "您作為代碼發送的唯讀副本",
-    inviteTitle: "邀請加入此聊天",
-    inviteHint: "直播：人們加入 Amble 並參與",
-    chooserUnavailable:
-      "這裡不可用：無法以這種方式共享此聊天，或此電腦需要更新。",
-    title: "分享此聊天記錄",
-    intro:
-      "讓這台電腦上的另一位聊天者閱讀此內容。它只能看到訊息和回复，不能看到工具輸出、文件或附件。只讀，並且它會自行結束。",
-    lasts: "持續",
-    minutes15: "15分鐘",
-    hour1: "1小時",
-    hours4: "4小時",
-    create: "建立聊天程式碼",
-    creating: "建立代碼...",
-    codeLabel: "聊天碼",
-    copyPrompt: "拷貝提示詞",
-    copied: "提示已複製",
-    how: "將提示貼到其他聊天中。此代碼僅顯示一次。",
-    active: "活動代碼",
-    none: "沒有有效代碼。",
-    detail: "結束 {{time}} · 使用 {{max}} 個讀數的 {{reads}}",
-    revoke: "停止分享",
-    done: "完成",
-    unavailable:
-      "聊天共享需要此電腦上的較新版本。更新它以共享聊天。 (CHAT_SHARE_UNAVAILABLE)",
-    limit: "該聊天室已經擁有最活躍的程式碼。先別再分享了。 (CHAT_SHARE_LIMIT)",
-    failed:
-      "無法更新共享。您的聊天內容沒有改變。 (聊天_分享_失敗) (CHAT_SHARE_FAILED)",
-    hostedLabel: "也讓我的其他電腦讀取它",
-    hostedDetail:
-      "將加密副本上傳到您帳戶的服務，以便未連接到該帳戶的電腦可以讀取它。只有代碼才能打開它。該副本是快照，並在程式碼結束時被刪除。",
-    hostedBadge: "其他電腦",
-    signIn: "登入您的帳戶以與其他電腦共用。 （CHAT_SHARE_SIGN_IN_REQUIRED）",
   },
 };

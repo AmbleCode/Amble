@@ -13,10 +13,8 @@ export const botsSettingsResources = {
     modeAsk: "Ask every time",
     modeAllowed: "Always allow",
     hostOffHint: "Bots can't use connections through Bot tools",
-    hostAskHint:
-      "Every use waits for your approval, even ones you allowed before",
-    hostAllowedHint:
-      "Each Bot uses only what you turned on for it. Sensitive actions still ask",
+    hostAskHint: "Every use waits for your approval, even ones you allowed before",
+    hostAllowedHint: "Each Bot uses only what you turned on for it. Sensitive actions still ask",
     scopeNote:
       "Covers connections Bots use through Amble's Bot tools, including new Bot chats, watches and linked Slack threads. A Bot chat can also use its agent software's own tools under that chat's permission mode. These settings don't change that.",
     available: "Available to Bots",
@@ -27,8 +25,7 @@ export const botsSettingsResources = {
     open: "Open",
     computer: "Computer",
     browser: "Browser access",
-    browserOn:
-      "On for every agent. Bots browse only in Amble's built-in browser",
+    browserOn: "On for every agent. Bots browse only in Amble's built-in browser",
     browserOff: "Off for every agent",
     eachBot: "Each Bot",
     noBots: "No Bots yet",
@@ -38,14 +35,12 @@ export const botsSettingsResources = {
     summary: "Connections: {{mode}}. Turned on: {{count}}",
     botOffHint: "This Bot can't use connections through Bot tools",
     botAskHint: "Every use by this Bot waits for your approval",
-    botAllowedHint:
-      "This Bot uses what you turned on for it. Sensitive actions still ask",
+    botAllowedHint: "This Bot uses what you turned on for it. Sensitive actions still ask",
     computerOff: "This computer is set to Never, so this Bot can't use them",
     computerAsk: "This computer asks every time, whatever this Bot allows",
     botServerOn: "On for this Bot",
     botServerOff: "Off for this Bot",
-    botServerNotSetUp:
-      "Not set up for this Bot. Add it from the Bot's Connections page",
+    botServerNotSetUp: "Not set up for this Bot. Add it from the Bot's Connections page",
     openBotSettings: "Open Bot settings",
     openBotSettingsHint: "Computer rules, schedules, Spaces, memory and more",
     defaults: "Defaults on this device",
@@ -56,10 +51,8 @@ export const botsSettingsResources = {
     update: "Update Amble on this computer to set Bot connections here",
     failed: "Bot connection settings could not be read ({{code}})",
     retry: "Try again",
-    conflict:
-      "These settings changed elsewhere. Review them and try again ({{code}})",
-    saveFailed:
-      "Could not save. The computer's current settings are shown ({{code}})",
+    conflict: "These settings changed elsewhere. Review them and try again ({{code}})",
+    saveFailed: "Could not save. The computer's current settings are shown ({{code}})",
   },
   ar: {
     title: "Bots",
@@ -72,8 +65,7 @@ export const botsSettingsResources = {
     modeAllowed: "السماح دائمًا",
     hostOffHint: "لا يمكن لـ Bots استخدام الاتصالات عبر أدوات Bot",
     hostAskHint: "ينتظر كل استخدام موافقتك، حتى ما سمحت به من قبل",
-    hostAllowedHint:
-      "يستخدم كل Bot ما فعّلته له فقط. تظل الإجراءات الحساسة تطلب الموافقة",
+    hostAllowedHint: "يستخدم كل Bot ما فعّلته له فقط. تظل الإجراءات الحساسة تطلب الموافقة",
     scopeNote:
       "يشمل الاتصالات التي تستخدمها Bots عبر أدوات Bot في Amble، ومنها محادثات Bot الجديدة والمراقبة وسلاسل Slack المرتبطة. يمكن لمحادثة Bot أيضًا استخدام أدوات برنامج الوكيل نفسه وفق وضع الأذونات لتلك المحادثة. هذه الإعدادات لا تغيّر ذلك.",
     available: "متاح لـ Bots",
@@ -94,8 +86,7 @@ export const botsSettingsResources = {
     summary: "الاتصالات: {{mode}}. المفعّلة: {{count}}",
     botOffHint: "لا يمكن لهذا Bot استخدام الاتصالات عبر أدوات Bot",
     botAskHint: "ينتظر كل استخدام من هذا Bot موافقتك",
-    botAllowedHint:
-      "يستخدم هذا Bot ما فعّلته له. تظل الإجراءات الحساسة تطلب الموافقة",
+    botAllowedHint: "يستخدم هذا Bot ما فعّلته له. تظل الإجراءات الحساسة تطلب الموافقة",
     computerOff: "هذا الكمبيوتر مضبوط على أبدًا، لذا لا يمكن لهذا Bot استخدامها",
     computerAsk: "يسأل هذا الكمبيوتر في كل مرة مهما سمح به هذا Bot",
     botServerOn: "مفعّل لهذا Bot",
@@ -111,8 +102,7 @@ export const botsSettingsResources = {
     update: "حدّث Amble على هذا الكمبيوتر لضبط اتصالات Bot هنا",
     failed: "تعذرت قراءة إعدادات اتصالات Bot ({{code}})",
     retry: "إعادة المحاولة",
-    conflict:
-      "تغيّرت هذه الإعدادات من مكان آخر. راجعها وحاول مرة أخرى ({{code}})",
+    conflict: "تغيّرت هذه الإعدادات من مكان آخر. راجعها وحاول مرة أخرى ({{code}})",
     saveFailed: "تعذر الحفظ. تظهر الإعدادات الحالية للكمبيوتر ({{code}})",
   },
   es: {
@@ -124,10 +114,8 @@ export const botsSettingsResources = {
     modeOff: "Nunca",
     modeAsk: "Preguntar siempre",
     modeAllowed: "Permitir siempre",
-    hostOffHint:
-      "Los Bots no pueden usar conexiones con las herramientas de Bot",
-    hostAskHint:
-      "Cada uso espera tu aprobación, incluso lo que permitiste antes",
+    hostOffHint: "Los Bots no pueden usar conexiones con las herramientas de Bot",
+    hostAskHint: "Cada uso espera tu aprobación, incluso lo que permitiste antes",
     hostAllowedHint:
       "Cada Bot usa solo lo que activaste para él. Las acciones delicadas siguen preguntando",
     scopeNote:
@@ -153,30 +141,23 @@ export const botsSettingsResources = {
     botAskHint: "Cada uso de este Bot espera tu aprobación",
     botAllowedHint:
       "Este Bot usa lo que activaste para él. Las acciones delicadas siguen preguntando",
-    computerOff:
-      "Este ordenador está en Nunca, así que este Bot no puede usarlas",
-    computerAsk:
-      "Este ordenador pregunta siempre, permita lo que permita este Bot",
+    computerOff: "Este ordenador está en Nunca, así que este Bot no puede usarlas",
+    computerAsk: "Este ordenador pregunta siempre, permita lo que permita este Bot",
     botServerOn: "Activada para este Bot",
     botServerOff: "Desactivada para este Bot",
-    botServerNotSetUp:
-      "Sin configurar para este Bot. Añádela desde la página Conexiones del Bot",
+    botServerNotSetUp: "Sin configurar para este Bot. Añádela desde la página Conexiones del Bot",
     openBotSettings: "Abrir ajustes del Bot",
-    openBotSettingsHint:
-      "Reglas del ordenador, programaciones, Spaces, memoria y más",
+    openBotSettingsHint: "Reglas del ordenador, programaciones, Spaces, memoria y más",
     defaults: "Valores predeterminados en este dispositivo",
     newChats: "Chats nuevos desde este dispositivo",
     loading: "Cargando…",
     saving: "Guardando…",
     offline: "Conéctate a este ordenador para cambiar sus ajustes de Bot",
-    update:
-      "Actualiza Amble en este ordenador para configurar aquí las conexiones de Bot",
+    update: "Actualiza Amble en este ordenador para configurar aquí las conexiones de Bot",
     failed: "No se pudieron leer los ajustes de conexiones de Bot ({{code}})",
     retry: "Reintentar",
-    conflict:
-      "Estos ajustes cambiaron en otro lugar. Revísalos e inténtalo de nuevo ({{code}})",
-    saveFailed:
-      "No se pudo guardar. Se muestran los ajustes actuales del ordenador ({{code}})",
+    conflict: "Estos ajustes cambiaron en otro lugar. Revísalos e inténtalo de nuevo ({{code}})",
+    saveFailed: "No se pudo guardar. Se muestran los ajustes actuales del ordenador ({{code}})",
   },
   fr: {
     title: "Bots",
@@ -187,8 +168,7 @@ export const botsSettingsResources = {
     modeOff: "Jamais",
     modeAsk: "Demander à chaque fois",
     modeAllowed: "Toujours autoriser",
-    hostOffHint:
-      "Les Bots ne peuvent pas utiliser de connexions avec les outils Bot",
+    hostOffHint: "Les Bots ne peuvent pas utiliser de connexions avec les outils Bot",
     hostAskHint:
       "Chaque utilisation attend votre accord, même ce que vous aviez autorisé auparavant",
     hostAllowedHint:
@@ -216,29 +196,22 @@ export const botsSettingsResources = {
     botAskHint: "Chaque utilisation par ce Bot attend votre accord",
     botAllowedHint:
       "Ce Bot utilise ce que vous avez activé pour lui. Les actions sensibles demandent toujours",
-    computerOff:
-      "Cet ordinateur est réglé sur Jamais, ce Bot ne peut donc pas les utiliser",
-    computerAsk:
-      "Cet ordinateur demande à chaque fois, quoi qu'autorise ce Bot",
+    computerOff: "Cet ordinateur est réglé sur Jamais, ce Bot ne peut donc pas les utiliser",
+    computerAsk: "Cet ordinateur demande à chaque fois, quoi qu'autorise ce Bot",
     botServerOn: "Activée pour ce Bot",
     botServerOff: "Désactivée pour ce Bot",
-    botServerNotSetUp:
-      "Non configurée pour ce Bot. Ajoutez-la depuis la page Connexions du Bot",
+    botServerNotSetUp: "Non configurée pour ce Bot. Ajoutez-la depuis la page Connexions du Bot",
     openBotSettings: "Ouvrir les réglages du Bot",
-    openBotSettingsHint:
-      "Règles de l'ordinateur, planifications, Spaces, mémoire et plus",
+    openBotSettingsHint: "Règles de l'ordinateur, planifications, Spaces, mémoire et plus",
     defaults: "Valeurs par défaut sur cet appareil",
     newChats: "Nouvelles discussions depuis cet appareil",
     loading: "Chargement…",
     saving: "Enregistrement…",
-    offline:
-      "Connectez-vous à cet ordinateur pour modifier ses réglages de Bot",
-    update:
-      "Mettez à jour Amble sur cet ordinateur pour régler ici les connexions des Bots",
+    offline: "Connectez-vous à cet ordinateur pour modifier ses réglages de Bot",
+    update: "Mettez à jour Amble sur cet ordinateur pour régler ici les connexions des Bots",
     failed: "Impossible de lire les réglages de connexion des Bots ({{code}})",
     retry: "Réessayer",
-    conflict:
-      "Ces réglages ont changé ailleurs. Vérifiez-les puis réessayez ({{code}})",
+    conflict: "Ces réglages ont changé ailleurs. Vérifiez-les puis réessayez ({{code}})",
     saveFailed:
       "Enregistrement impossible. Les réglages actuels de l'ordinateur sont affichés ({{code}})",
   },
@@ -265,8 +238,7 @@ export const botsSettingsResources = {
     open: "開く",
     computer: "コンピュータ",
     browser: "ブラウザーアクセス",
-    browserOn:
-      "すべてのエージェントでオン。Bots は Amble の内蔵ブラウザーだけを使います",
+    browserOn: "すべてのエージェントでオン。Bots は Amble の内蔵ブラウザーだけを使います",
     browserOff: "すべてのエージェントでオフ",
     eachBot: "Bot ごと",
     noBots: "Bots はまだありません",
@@ -276,32 +248,24 @@ export const botsSettingsResources = {
     summary: "接続: {{mode}}。有効: {{count}}",
     botOffHint: "この Bot は Bot ツールで接続を使えません",
     botAskHint: "この Bot の使用は毎回あなたの承認を待ちます",
-    botAllowedHint:
-      "この Bot はあなたが有効にしたものを使います。重要な操作は引き続き確認します",
-    computerOff:
-      "このコンピュータは「許可しない」に設定されているため、この Bot は使用できません",
-    computerAsk:
-      "この Bot の設定にかかわらず、このコンピュータは毎回確認します",
+    botAllowedHint: "この Bot はあなたが有効にしたものを使います。重要な操作は引き続き確認します",
+    computerOff: "このコンピュータは「許可しない」に設定されているため、この Bot は使用できません",
+    computerAsk: "この Bot の設定にかかわらず、このコンピュータは毎回確認します",
     botServerOn: "この Bot でオン",
     botServerOff: "この Bot でオフ",
-    botServerNotSetUp:
-      "この Bot には未設定です。Bot の接続ページから追加してください",
+    botServerNotSetUp: "この Bot には未設定です。Bot の接続ページから追加してください",
     openBotSettings: "Bot の設定を開く",
-    openBotSettingsHint:
-      "コンピュータのルール、スケジュール、Spaces、メモリなど",
+    openBotSettingsHint: "コンピュータのルール、スケジュール、Spaces、メモリなど",
     defaults: "このデバイスの既定値",
     newChats: "このデバイスからの新しいチャット",
     loading: "読み込み中…",
     saving: "保存中…",
     offline: "Bot の設定を変更するには、このコンピュータに接続してください",
-    update:
-      "ここで Bot の接続を設定するには、このコンピュータの Amble を更新してください",
+    update: "ここで Bot の接続を設定するには、このコンピュータの Amble を更新してください",
     failed: "Bot の接続設定を読み込めませんでした（{{code}}）",
     retry: "再試行",
-    conflict:
-      "設定が別の場所で変更されました。確認してもう一度お試しください（{{code}}）",
-    saveFailed:
-      "保存できませんでした。コンピュータの現在の設定を表示しています（{{code}}）",
+    conflict: "設定が別の場所で変更されました。確認してもう一度お試しください（{{code}}）",
+    saveFailed: "保存できませんでした。コンピュータの現在の設定を表示しています（{{code}}）",
   },
   ko: {
     title: "Bots",
@@ -314,8 +278,7 @@ export const botsSettingsResources = {
     modeAllowed: "항상 허용",
     hostOffHint: "Bots는 Bot 도구로 연결을 사용할 수 없습니다",
     hostAskHint: "이전에 허용한 항목도 매번 승인을 기다립니다",
-    hostAllowedHint:
-      "각 Bot은 켜 둔 항목만 사용합니다. 민감한 작업은 계속 확인합니다",
+    hostAllowedHint: "각 Bot은 켜 둔 항목만 사용합니다. 민감한 작업은 계속 확인합니다",
     scopeNote:
       "새 Bot 채팅, 감시, 연결된 Slack 스레드를 포함해 Bots가 Amble의 Bot 도구로 사용하는 연결에 적용됩니다. Bot 채팅은 해당 채팅의 권한 모드에 따라 에이전트 소프트웨어 자체 도구도 사용할 수 있으며, 이 설정은 이를 바꾸지 않습니다.",
     available: "Bots에서 사용 가능",
@@ -326,8 +289,7 @@ export const botsSettingsResources = {
     open: "열기",
     computer: "컴퓨터",
     browser: "브라우저 접근",
-    browserOn:
-      "모든 에이전트에 켜짐. Bots는 Amble 내장 브라우저에서만 탐색합니다",
+    browserOn: "모든 에이전트에 켜짐. Bots는 Amble 내장 브라우저에서만 탐색합니다",
     browserOff: "모든 에이전트에 꺼짐",
     eachBot: "Bot별",
     noBots: "아직 Bots가 없습니다",
@@ -337,15 +299,12 @@ export const botsSettingsResources = {
     summary: "연결: {{mode}}. 켜짐: {{count}}",
     botOffHint: "이 Bot은 Bot 도구로 연결을 사용할 수 없습니다",
     botAskHint: "이 Bot의 모든 사용은 승인을 기다립니다",
-    botAllowedHint:
-      "이 Bot은 켜 둔 항목을 사용합니다. 민감한 작업은 계속 확인합니다",
-    computerOff:
-      "이 컴퓨터가 허용 안 함으로 설정되어 있어 이 Bot은 사용할 수 없습니다",
+    botAllowedHint: "이 Bot은 켜 둔 항목을 사용합니다. 민감한 작업은 계속 확인합니다",
+    computerOff: "이 컴퓨터가 허용 안 함으로 설정되어 있어 이 Bot은 사용할 수 없습니다",
     computerAsk: "이 Bot의 설정과 관계없이 이 컴퓨터는 매번 확인합니다",
     botServerOn: "이 Bot에서 켜짐",
     botServerOff: "이 Bot에서 꺼짐",
-    botServerNotSetUp:
-      "이 Bot에 설정되지 않았습니다. Bot의 연결 페이지에서 추가하세요",
+    botServerNotSetUp: "이 Bot에 설정되지 않았습니다. Bot의 연결 페이지에서 추가하세요",
     openBotSettings: "Bot 설정 열기",
     openBotSettingsHint: "컴퓨터 규칙, 일정, Spaces, 메모리 등",
     defaults: "이 기기의 기본값",
@@ -356,8 +315,7 @@ export const botsSettingsResources = {
     update: "여기서 Bot 연결을 설정하려면 이 컴퓨터의 Amble을 업데이트하세요",
     failed: "Bot 연결 설정을 읽을 수 없습니다({{code}})",
     retry: "다시 시도",
-    conflict:
-      "다른 곳에서 설정이 바뀌었습니다. 확인한 뒤 다시 시도하세요({{code}})",
+    conflict: "다른 곳에서 설정이 바뀌었습니다. 확인한 뒤 다시 시도하세요({{code}})",
     saveFailed: "저장할 수 없습니다. 컴퓨터의 현재 설정을 표시합니다({{code}})",
   },
   "pt-BR": {
@@ -370,8 +328,7 @@ export const botsSettingsResources = {
     modeAsk: "Perguntar sempre",
     modeAllowed: "Sempre permitir",
     hostOffHint: "Os Bots não podem usar conexões pelas ferramentas de Bot",
-    hostAskHint:
-      "Cada uso espera sua aprovação, mesmo o que você permitiu antes",
+    hostAskHint: "Cada uso espera sua aprovação, mesmo o que você permitiu antes",
     hostAllowedHint:
       "Cada Bot usa só o que você ativou para ele. Ações sensíveis continuam perguntando",
     scopeNote:
@@ -384,8 +341,7 @@ export const botsSettingsResources = {
     open: "Abrir",
     computer: "Computador",
     browser: "Acesso ao navegador",
-    browserOn:
-      "Ativado para todos os agentes. Os Bots navegam só no navegador integrado do Amble",
+    browserOn: "Ativado para todos os agentes. Os Bots navegam só no navegador integrado do Amble",
     browserOff: "Desativado para todos os agentes",
     eachBot: "Cada Bot",
     noBots: "Ainda não há Bots",
@@ -397,29 +353,22 @@ export const botsSettingsResources = {
     botAskHint: "Cada uso por este Bot espera sua aprovação",
     botAllowedHint:
       "Este Bot usa o que você ativou para ele. Ações sensíveis continuam perguntando",
-    computerOff:
-      "Este computador está em Nunca, então este Bot não pode usá-las",
-    computerAsk:
-      "Este computador pergunta sempre, não importa o que este Bot permita",
+    computerOff: "Este computador está em Nunca, então este Bot não pode usá-las",
+    computerAsk: "Este computador pergunta sempre, não importa o que este Bot permita",
     botServerOn: "Ativada para este Bot",
     botServerOff: "Desativada para este Bot",
-    botServerNotSetUp:
-      "Não configurada para este Bot. Adicione-a pela página Conexões do Bot",
+    botServerNotSetUp: "Não configurada para este Bot. Adicione-a pela página Conexões do Bot",
     openBotSettings: "Abrir configurações do Bot",
-    openBotSettingsHint:
-      "Regras do computador, agendamentos, Spaces, memória e mais",
+    openBotSettingsHint: "Regras do computador, agendamentos, Spaces, memória e mais",
     defaults: "Padrões neste dispositivo",
     newChats: "Novos chats deste dispositivo",
     loading: "Carregando…",
     saving: "Salvando…",
     offline: "Conecte-se a este computador para mudar as configurações de Bot",
-    update:
-      "Atualize o Amble neste computador para configurar aqui as conexões de Bot",
-    failed:
-      "Não foi possível ler as configurações de conexão de Bot ({{code}})",
+    update: "Atualize o Amble neste computador para configurar aqui as conexões de Bot",
+    failed: "Não foi possível ler as configurações de conexão de Bot ({{code}})",
     retry: "Tentar novamente",
-    conflict:
-      "Estas configurações mudaram em outro lugar. Revise e tente de novo ({{code}})",
+    conflict: "Estas configurações mudaram em outro lugar. Revise e tente de novo ({{code}})",
     saveFailed:
       "Não foi possível salvar. As configurações atuais do computador são exibidas ({{code}})",
   },
@@ -433,8 +382,7 @@ export const botsSettingsResources = {
     modeAsk: "Спрашивать каждый раз",
     modeAllowed: "Всегда разрешать",
     hostOffHint: "Bots не могут использовать подключения через инструменты Bot",
-    hostAskHint:
-      "Каждое использование ждёт вашего одобрения, даже разрешённое ранее",
+    hostAskHint: "Каждое использование ждёт вашего одобрения, даже разрешённое ранее",
     hostAllowedHint:
       "Каждый Bot использует только то, что вы для него включили. Важные действия всё равно требуют одобрения",
     scopeNote:
@@ -447,8 +395,7 @@ export const botsSettingsResources = {
     open: "Открыть",
     computer: "Компьютер",
     browser: "Доступ к браузеру",
-    browserOn:
-      "Включён для всех агентов. Bots работают только во встроенном браузере Amble",
+    browserOn: "Включён для всех агентов. Bots работают только во встроенном браузере Amble",
     browserOff: "Выключен для всех агентов",
     eachBot: "Каждый Bot",
     noBots: "Bots пока нет",
@@ -456,35 +403,27 @@ export const botsSettingsResources = {
     unnamed: "Новый Bot",
     unknownBot: "Bot, сохранённый на этом компьютере",
     summary: "Подключения: {{mode}}. Включено: {{count}}",
-    botOffHint:
-      "Этот Bot не может использовать подключения через инструменты Bot",
+    botOffHint: "Этот Bot не может использовать подключения через инструменты Bot",
     botAskHint: "Каждое использование этим Bot ждёт вашего одобрения",
     botAllowedHint:
       "Этот Bot использует то, что вы для него включили. Важные действия всё равно требуют одобрения",
-    computerOff:
-      "На этом компьютере выбрано «Никогда», поэтому этот Bot не может их использовать",
-    computerAsk:
-      "Этот компьютер спрашивает каждый раз, что бы ни разрешал этот Bot",
+    computerOff: "На этом компьютере выбрано «Никогда», поэтому этот Bot не может их использовать",
+    computerAsk: "Этот компьютер спрашивает каждый раз, что бы ни разрешал этот Bot",
     botServerOn: "Включено для этого Bot",
     botServerOff: "Выключено для этого Bot",
-    botServerNotSetUp:
-      "Не настроено для этого Bot. Добавьте на странице подключений этого Bot",
+    botServerNotSetUp: "Не настроено для этого Bot. Добавьте на странице подключений этого Bot",
     openBotSettings: "Открыть настройки Bot",
-    openBotSettingsHint:
-      "Правила компьютера, расписания, Spaces, память и другое",
+    openBotSettingsHint: "Правила компьютера, расписания, Spaces, память и другое",
     defaults: "Значения по умолчанию на этом устройстве",
     newChats: "Новые чаты с этого устройства",
     loading: "Загрузка…",
     saving: "Сохранение…",
     offline: "Подключитесь к этому компьютеру, чтобы изменить настройки Bot",
-    update:
-      "Обновите Amble на этом компьютере, чтобы настраивать подключения Bot здесь",
+    update: "Обновите Amble на этом компьютере, чтобы настраивать подключения Bot здесь",
     failed: "Не удалось прочитать настройки подключений Bot ({{code}})",
     retry: "Повторить",
-    conflict:
-      "Настройки изменены в другом месте. Проверьте их и повторите ({{code}})",
-    saveFailed:
-      "Не удалось сохранить. Показаны текущие настройки компьютера ({{code}})",
+    conflict: "Настройки изменены в другом месте. Проверьте их и повторите ({{code}})",
+    saveFailed: "Не удалось сохранить. Показаны текущие настройки компьютера ({{code}})",
   },
   uk: {
     title: "Bots",
@@ -495,10 +434,8 @@ export const botsSettingsResources = {
     modeOff: "Ніколи",
     modeAsk: "Питати щоразу",
     modeAllowed: "Завжди дозволяти",
-    hostOffHint:
-      "Bots не можуть використовувати підключення через інструменти Bot",
-    hostAskHint:
-      "Кожне використання чекає на ваше схвалення, навіть дозволене раніше",
+    hostOffHint: "Bots не можуть використовувати підключення через інструменти Bot",
+    hostAskHint: "Кожне використання чекає на ваше схвалення, навіть дозволене раніше",
     hostAllowedHint:
       "Кожен Bot використовує лише те, що ви для нього ввімкнули. Важливі дії все одно потребують схвалення",
     scopeNote:
@@ -511,8 +448,7 @@ export const botsSettingsResources = {
     open: "Відкрити",
     computer: "Комп'ютер",
     browser: "Доступ до браузера",
-    browserOn:
-      "Увімкнено для всіх агентів. Bots працюють лише у вбудованому браузері Amble",
+    browserOn: "Увімкнено для всіх агентів. Bots працюють лише у вбудованому браузері Amble",
     browserOff: "Вимкнено для всіх агентів",
     eachBot: "Кожен Bot",
     noBots: "Bots ще немає",
@@ -520,34 +456,27 @@ export const botsSettingsResources = {
     unnamed: "Новий Bot",
     unknownBot: "Bot, збережений на цьому комп'ютері",
     summary: "Підключення: {{mode}}. Увімкнено: {{count}}",
-    botOffHint:
-      "Цей Bot не може використовувати підключення через інструменти Bot",
+    botOffHint: "Цей Bot не може використовувати підключення через інструменти Bot",
     botAskHint: "Кожне використання цим Bot чекає на ваше схвалення",
     botAllowedHint:
       "Цей Bot використовує те, що ви для нього ввімкнули. Важливі дії все одно потребують схвалення",
-    computerOff:
-      "На цьому комп'ютері вибрано «Ніколи», тому цей Bot не може їх використовувати",
+    computerOff: "На цьому комп'ютері вибрано «Ніколи», тому цей Bot не може їх використовувати",
     computerAsk: "Цей комп'ютер питає щоразу, хай що дозволяє цей Bot",
     botServerOn: "Увімкнено для цього Bot",
     botServerOff: "Вимкнено для цього Bot",
-    botServerNotSetUp:
-      "Не налаштовано для цього Bot. Додайте на сторінці підключень цього Bot",
+    botServerNotSetUp: "Не налаштовано для цього Bot. Додайте на сторінці підключень цього Bot",
     openBotSettings: "Відкрити налаштування Bot",
-    openBotSettingsHint:
-      "Правила комп'ютера, розклади, Spaces, пам'ять та інше",
+    openBotSettingsHint: "Правила комп'ютера, розклади, Spaces, пам'ять та інше",
     defaults: "Типові значення на цьому пристрої",
     newChats: "Нові чати з цього пристрою",
     loading: "Завантаження…",
     saving: "Збереження…",
     offline: "Підключіться до цього комп'ютера, щоб змінити налаштування Bot",
-    update:
-      "Оновіть Amble на цьому комп'ютері, щоб налаштовувати підключення Bot тут",
+    update: "Оновіть Amble на цьому комп'ютері, щоб налаштовувати підключення Bot тут",
     failed: "Не вдалося прочитати налаштування підключень Bot ({{code}})",
     retry: "Спробувати ще",
-    conflict:
-      "Налаштування змінено в іншому місці. Перегляньте їх і повторіть ({{code}})",
-    saveFailed:
-      "Не вдалося зберегти. Показано поточні налаштування комп'ютера ({{code}})",
+    conflict: "Налаштування змінено в іншому місці. Перегляньте їх і повторіть ({{code}})",
+    saveFailed: "Не вдалося зберегти. Показано поточні налаштування комп'ютера ({{code}})",
   },
   "zh-CN": {
     title: "Bots",
@@ -599,368 +528,5 @@ export const botsSettingsResources = {
     retry: "重试",
     conflict: "设置已在别处更改。请检查后重试（{{code}}）",
     saveFailed: "无法保存。当前显示的是电脑上的设置（{{code}}）",
-  },
-  de: {
-    title: "Bots",
-    scope: "Diese Einstellungen gelten für Bot Gespräche am {{host}}",
-    activity: "Alle Bots auf diesem Computer",
-    connections: "Verbindungen",
-    botConnections: "Bot Verbindungen",
-    modeOff: "Niemals",
-    modeAsk: "Fragen Sie jedes Mal",
-    modeAllowed: "Immer erlauben",
-    hostOffHint: "Bots kann keine Verbindungen über Bot-Tools verwenden",
-    hostAskHint:
-      "Jede Nutzung wartet auf Ihre Genehmigung, auch die, die Sie zuvor genehmigt haben",
-    hostAllowedHint:
-      "Jedes Bot verwendet nur das, was Sie dafür aktiviert haben. Sensible Aktionen fragen immer noch",
-    scopeNote:
-      "Deckt die Nutzung von Verbindungen Bots über die Bot Tools von Amble ab, einschließlich neuer Bot Chats, Überwachungen und verknüpfter Slack Threads. Ein Bot-Chat kann im Berechtigungsmodus dieses Chats auch die eigenen Tools seiner Agentensoftware verwenden. Daran ändern diese Einstellungen nichts.",
-    available: "Verfügbar für Bots",
-    blocked: "Niemals, für jeden Bot",
-    unsupported: "Bots kann diese Art der Verbindung noch nicht nutzen",
-    noConnections: "Keine Verbindungen auf diesem Computer",
-    manageConnections: "Verbindungen verwalten",
-    open: "Öffnen",
-    computer: "Computer",
-    browser: "Browserzugriff",
-    browserOn:
-      "Für jeden Agenten aktiviert. Bots nur im integrierten Browser von Amble durchsuchen",
-    browserOff: "Aus für jeden Agenten",
-    eachBot: "Jeder Bot",
-    noBots: "Noch kein Bots.",
-    openBots: "Öffnen Sie Bots",
-    unnamed: "Neu Bot",
-    unknownBot: "Bot auf diesem Computer gespeichert",
-    summary: "Verbindungen: {{mode}}. Eingeschaltet: {{count}}",
-    botOffHint: "Dieses Bot kann keine Verbindungen über Bot-Tools verwenden",
-    botAskHint: "Jede Nutzung durch diesen Bot bedarf Ihrer Zustimmung",
-    botAllowedHint:
-      "Dieses Bot verwendet das, was Sie dafür aktiviert haben. Sensible Aktionen fragen immer noch",
-    computerOff:
-      "Dieser Computer ist auf „Nie“ eingestellt, daher kann dieser Bot sie nicht verwenden",
-    computerAsk:
-      "Dieser Computer fragt jedes Mal, was auch immer dieser Bot zulässt",
-    botServerOn: "Hierfür Bot",
-    botServerOff: "Aus für dieses Bot",
-    botServerNotSetUp:
-      "Nicht dafür eingerichtet Bot. Fügen Sie es über die Seite „Verbindungen“ von Bot hinzu",
-    openBotSettings: "Öffnen Sie die Bot-Einstellungen",
-    openBotSettingsHint: "Computerregeln, Zeitpläne, Spaces, Speicher und mehr",
-    defaults: "Standardeinstellungen auf diesem Gerät",
-    newChats: "Neue Chats von diesem Gerät",
-    loading: "Wird geladen …",
-    saving: "Wird gespeichert …",
-    offline:
-      "Stellen Sie eine Verbindung zu diesem Computer her, um dessen Bot-Einstellungen zu ändern",
-    update:
-      "Aktualisieren Sie Amble auf diesem Computer, um hier Bot Verbindungen einzurichten",
-    failed:
-      "Bot Verbindungseinstellungen konnten nicht gelesen werden ({{code}})",
-    retry: "Erneut versuchen",
-    conflict:
-      "Diese Einstellungen wurden an anderer Stelle geändert. Überprüfen Sie sie und versuchen Sie es erneut ({{code}})",
-    saveFailed:
-      "Konnte nicht gespeichert werden. Die aktuellen Einstellungen des Computers werden angezeigt ({{code}})",
-  },
-  id: {
-    title: "Bot",
-    scope: "Pengaturan ini berlaku untuk Bot percakapan di {{host}}",
-    activity: "Semua Bots di komputer ini",
-    connections: "Koneksi",
-    botConnections: "Bot koneksi",
-    modeOff: "Tidak pernah",
-    modeAsk: "Tanyakan setiap saat",
-    modeAllowed: "Selalu izinkan",
-    hostOffHint: "Bots tidak dapat menggunakan koneksi melalui alat Bot.",
-    hostAskHint:
-      "Setiap penggunaan menunggu persetujuan Anda, bahkan penggunaan yang Anda izinkan sebelumnya",
-    hostAllowedHint:
-      "Setiap Bot hanya menggunakan apa yang Anda aktifkan. Tindakan sensitif masih bertanya",
-    scopeNote:
-      "Meliputi penggunaan koneksi Bots melalui alat Bot Amble, termasuk obrolan Bot baru, jam tangan, dan rangkaian pesan Slack yang ditautkan. Obrolan Bot juga dapat menggunakan alat perangkat lunak agennya sendiri dalam mode izin obrolan tersebut. Pengaturan ini tidak mengubah hal itu.",
-    available: "Tersedia untuk Bots",
-    blocked: "Tidak pernah, untuk setiap Bot",
-    unsupported: "Bots belum dapat menggunakan koneksi seperti ini",
-    noConnections: "Tidak ada koneksi di komputer ini",
-    manageConnections: "Kelola koneksi",
-    open: "Buka",
-    computer: "Komputer",
-    browser: "Akses peramban",
-    browserOn:
-      "Aktif untuk setiap agen. Bots menjelajah hanya di browser bawaan Amble",
-    browserOff: "Off untuk setiap agen",
-    eachBot: "Masing-masing Bot",
-    noBots: "Belum Bots",
-    openBots: "Buka Bots",
-    unnamed: "Baru Bot",
-    unknownBot: "Bot disimpan di komputer ini",
-    summary: "Koneksi: {{mode}}. Diaktifkan: {{count}}",
-    botOffHint: "Bot ini tidak dapat menggunakan koneksi melalui alat Bot.",
-    botAskHint: "Setiap penggunaan Bot ini menunggu persetujuan Anda",
-    botAllowedHint:
-      "Bot ini menggunakan apa yang Anda aktifkan. Tindakan sensitif masih bertanya",
-    computerOff:
-      "Komputer ini disetel ke Never, jadi Bot ini tidak dapat menggunakannya",
-    computerAsk:
-      "Komputer ini bertanya setiap saat, apa pun yang diizinkan Bot ini",
-    botServerOn: "Aktif untuk ini Bot",
-    botServerOff: "Nonaktif untuk ini Bot",
-    botServerNotSetUp:
-      "Tidak diatur untuk ini Bot. Tambahkan dari halaman Koneksi Bot",
-    openBotSettings: "Buka pengaturan Bot",
-    openBotSettingsHint: "Aturan komputer, jadwal, Spaces, memori, dan lainnya",
-    defaults: "Default pada perangkat ini",
-    newChats: "Obrolan baru dari perangkat ini",
-    loading: "Memuat…",
-    saving: "Menyimpan…",
-    offline: "Hubungkan ke komputer ini untuk mengubah pengaturan Bot-nya",
-    update: "Perbarui Amble di komputer ini untuk mengatur koneksi Bot di sini",
-    failed: "Bot pengaturan koneksi tidak dapat dibaca ({{code}})",
-    retry: "Coba lagi",
-    conflict:
-      "Pengaturan ini diubah di tempat lain. Tinjau dan coba lagi ({{code}})",
-    saveFailed:
-      "Tidak dapat menyimpan. Pengaturan komputer saat ini ditampilkan ({{code}})",
-  },
-  it: {
-    title: "Bot",
-    scope:
-      "Queste impostazioni si applicano alle Bot conversazioni su {{host}}",
-    activity: "Tutti i Bots su questo computer",
-    connections: "Connessioni",
-    botConnections: "Bot collegamenti",
-    modeOff: "Mai",
-    modeAsk: "Chiedi ogni volta",
-    modeAllowed: "Consenti sempre",
-    hostOffHint:
-      "Bots non può utilizzare le connessioni tramite gli strumenti Bot.",
-    hostAskHint:
-      "Ogni utilizzo attende la tua approvazione, anche quelli consentiti in precedenza",
-    hostAllowedHint:
-      "Ciascun Bot utilizza solo ciò che hai attivato per esso. Le azioni sensibili chiedono ancora",
-    scopeNote:
-      "Copre le connessioni utilizzate da Bots tramite gli strumenti Bot di Amble, incluse le nuove chat Bot, gli orologi e i thread collegati a Slack. Una chat Bot può anche utilizzare gli strumenti del proprio software agente nella modalità di autorizzazione di quella chat. Queste impostazioni non lo cambiano.",
-    available: "Disponibile per Bots",
-    blocked: "Mai, per ogni Bot",
-    unsupported: "Bots non può ancora utilizzare questo tipo di connessione",
-    noConnections: "Nessuna connessione su questo computer",
-    manageConnections: "Gestisci le connessioni",
-    open: "Apri",
-    computer: "Computer",
-    browser: "Accesso al browser",
-    browserOn:
-      "Attivo per ogni agente. Bots naviga solo nel browser integrato di Amble.",
-    browserOff: "Off per ogni agente",
-    eachBot: "Ciascuno Bot",
-    noBots: "Nessun Bots ancora",
-    openBots: "Apri Bots",
-    unnamed: "Nuovo Bot",
-    unknownBot: "Bot salvato su questo computer",
-    summary: "Connessioni: {{mode}}. Acceso: {{count}}",
-    botOffHint:
-      "Questo Bot non può utilizzare le connessioni tramite gli strumenti Bot.",
-    botAskHint:
-      "Ogni utilizzo da parte di questo Bot attende la tua approvazione",
-    botAllowedHint:
-      "Questo Bot utilizza ciò che hai attivato per esso. Le azioni sensibili chiedono ancora",
-    computerOff:
-      "Questo computer è impostato su Mai, quindi questo Bot non può utilizzarli",
-    computerAsk:
-      "Questo computer chiede ogni volta, qualunque cosa questo Bot consenta",
-    botServerOn: "Avanti per questo Bot",
-    botServerOff: "Fuori per questo Bot",
-    botServerNotSetUp:
-      "Non impostato per questo Bot. Aggiungilo dalla pagina Connessioni di Bot.",
-    openBotSettings: "Aprire le impostazioni Bot.",
-    openBotSettingsHint:
-      "Regole del computer, orari, Spaces, memoria e altro ancora",
-    defaults: "Impostazioni predefinite su questo dispositivo",
-    newChats: "Nuove chat da questo dispositivo",
-    loading: "Caricamento…",
-    saving: "Salvataggio…",
-    offline:
-      "Connettersi a questo computer per modificarne le impostazioni Bot.",
-    update:
-      "Aggiorna Amble su questo computer per impostare le connessioni Bot qui",
-    failed: "Impossibile leggere le impostazioni di connessione Bot ({{code}})",
-    retry: "Riprova",
-    conflict:
-      "Queste impostazioni sono cambiate altrove. Controllali e riprova ({{code}})",
-    saveFailed:
-      "Impossibile salvare. Vengono visualizzate le impostazioni attuali del computer ({{code}})",
-  },
-  pl: {
-    title: "Boty",
-    scope: "Te ustawienia dotyczą Bot rozmów w {{host}}",
-    activity: "Wszystko Bots na tym komputerze",
-    connections: "Znajomości",
-    botConnections: "Bot połączeń",
-    modeOff: "Nigdy",
-    modeAsk: "Zapytaj za każdym razem",
-    modeAllowed: "Zawsze zezwalaj",
-    hostOffHint: "Bots nie może używać połączeń poprzez Bot narzędzia",
-    hostAskHint:
-      "Każde użycie czeka na Twoją zgodę, nawet to, na które wcześniej wyraziłeś zgodę",
-    hostAllowedHint:
-      "Każdy Bot używa tylko tego, co dla niego włączyłeś. Wrażliwe działania wciąż wymagają",
-    scopeNote:
-      "Obejmuje połączenia Bots używane za pośrednictwem narzędzi Amble Bot, w tym nowe Bot czaty, zegarki i powiązane Slack wątki. Czat Bot może także korzystać z narzędzi swojego oprogramowania agenta w trybie uprawnień tego czatu. Te ustawienia tego nie zmieniają.",
-    available: "Dostępne dla Bots",
-    blocked: "Nigdy, za każdym Bot",
-    unsupported: "Bots nie może jeszcze korzystać z tego rodzaju połączenia",
-    noConnections: "Brak połączeń na tym komputerze",
-    manageConnections: "Zarządzaj połączeniami",
-    open: "Otwórz",
-    computer: "Komputer",
-    browser: "Dostęp przez przeglądarkę",
-    browserOn:
-      "Włączone dla każdego agenta. Bots przeglądaj tylko w przeglądarce wbudowanej w Amble.",
-    browserOff: "Wyłączone dla każdego agenta",
-    eachBot: "Każdy Bot",
-    noBots: "Jeszcze nie Bots.",
-    openBots: "Otwórz Bots",
-    unnamed: "Nowy Bot",
-    unknownBot: "Bot zapisane na tym komputerze",
-    summary: "Połączenia: {{mode}}. Włączono: {{count}}",
-    botOffHint: "To Bot nie może używać połączeń poprzez Bot narzędzia",
-    botAskHint: "Każde użycie tego Bot czeka na Twoją zgodę",
-    botAllowedHint:
-      "To Bot wykorzystuje to, co dla niego włączyłeś. Wrażliwe działania wciąż wymagają",
-    computerOff:
-      "Ten komputer jest ustawiony na Nigdy, więc ten Bot nie może z nich korzystać",
-    computerAsk: "Ten komputer pyta za każdym razem, na co pozwala Bot.",
-    botServerOn: "W tym celu Bot",
-    botServerOff: "Wyłączone za to Bot",
-    botServerNotSetUp:
-      "Nie skonfigurowano do tego Bot. Dodaj go ze strony Połączenia Bot.",
-    openBotSettings: "Otwórz ustawienia Bot.",
-    openBotSettingsHint:
-      "Reguły komputerowe, harmonogramy, Spaces, pamięć i inne",
-    defaults: "Wartości domyślne na tym urządzeniu",
-    newChats: "Nowe czaty z tego urządzenia",
-    loading: "Wczytywanie…",
-    saving: "Zapisywanie…",
-    offline: "Połącz się z tym komputerem, aby zmienić jego ustawienia Bot.",
-    update:
-      "Zaktualizuj Amble na tym komputerze, aby ustawić tutaj połączenia Bot.",
-    failed: "Bot nie udało się odczytać ustawień połączenia ({{code}})",
-    retry: "Spróbuj ponownie",
-    conflict:
-      "Ustawienia te zostały zmienione w innym miejscu. Przejrzyj je i spróbuj ponownie ({{code}})",
-    saveFailed:
-      "Nie udało się zapisać. Wyświetlone zostaną aktualne ustawienia komputera ({{code}})",
-  },
-  tr: {
-    title: "Botlar",
-    scope: "Bu ayarlar {{host}} üzerindeki Bot görüşmeye uygulanır",
-    activity: "Bu bilgisayardaki tümü Bots",
-    connections: "Bağlantılar",
-    botConnections: "Bot bağlantı",
-    modeOff: "Asla",
-    modeAsk: "Her zaman sor",
-    modeAllowed: "Her zaman izin ver",
-    hostOffHint: "Bots, Bot araçları aracılığıyla bağlantıları kullanamıyor",
-    hostAskHint:
-      "Daha önce izin verdiğiniz kullanımlar da dahil olmak üzere her kullanım onayınızı bekler",
-    hostAllowedHint:
-      "Her Bot yalnızca kendisi için etkinleştirdiğiniz şeyi kullanır. Hassas eylemler hala soruyor",
-    scopeNote:
-      "Yeni Bot sohbetler, saatler ve bağlantılı Slack ileti dizileri de dahil olmak üzere, Amble'nin Bot araçları aracılığıyla Bots kullandığı bağlantıları kapsar. Bir Bot sohbet, o sohbetin izin modu altında kendi aracı yazılımının kendi araçlarını da kullanabilir. Bu ayarlar bunu değiştirmez.",
-    available: "Bots'de mevcut",
-    blocked: "Hiçbir zaman, her Bot",
-    unsupported: "Bots henüz bu tür bir bağlantıyı kullanamıyor",
-    noConnections: "Bu bilgisayarda bağlantı yok",
-    manageConnections: "Bağlantıları yönet",
-    open: "Aç",
-    computer: "Bilgisayar",
-    browser: "Tarayıcı erişimi",
-    browserOn:
-      "Her temsilci için açık. Bots yalnızca Amble'nin yerleşik tarayıcısında göz atın",
-    browserOff: "Her temsilci için kapalı",
-    eachBot: "Her biri Bot",
-    noBots: "Henüz Bots yok",
-    openBots: "Bots'yi aç",
-    unnamed: "Yeni Bot",
-    unknownBot: "Bot bu bilgisayarda kayıtlı",
-    summary: "Bağlantılar: {{mode}}. Açık: {{count}}",
-    botOffHint: "Bu Bot, Bot araçları aracılığıyla bağlantıları kullanamaz",
-    botAskHint: "Bunun Bot tarafından her kullanımı onayınızı bekliyor",
-    botAllowedHint:
-      "Bu Bot, onun için açtığınız şeyi kullanır. Hassas eylemler hala soruyor",
-    computerOff:
-      "Bu bilgisayar Hiçbir zaman olarak ayarlı olduğundan bu Bot onları kullanamaz",
-    computerAsk: "Bu bilgisayar her zaman, Bot neye izin veriyorsa onu soruyor",
-    botServerOn: "Bunun için açık Bot",
-    botServerOff: "Bunun için kapalı Bot",
-    botServerNotSetUp:
-      "Bunun için ayarlanmadı Bot. Bunu Bot'un Bağlantılar sayfasından ekleyin",
-    openBotSettings: "Bot ayarlarını aç",
-    openBotSettingsHint:
-      "Bilgisayar kuralları, programlar, Spaces, hafıza ve daha fazlası",
-    defaults: "Bu cihazdaki varsayılanlar",
-    newChats: "Bu cihazdan yeni sohbetler",
-    loading: "Yükleniyor…",
-    saving: "Kaydediliyor…",
-    offline: "Bot ayarlarını değiştirmek için bu bilgisayara bağlanın",
-    update:
-      "Burada Bot bağlantı kurmak için bu bilgisayardaki Amble'yi güncelleyin",
-    failed: "Bot bağlantı ayarları okunamadı ({{code}})",
-    retry: "Yeniden Dene",
-    conflict:
-      "Bu ayarlar başka yerde değişti. Bunları inceleyin ve tekrar deneyin ({{code}})",
-    saveFailed:
-      "Kaydedilemedi. Bilgisayarın mevcut ayarları gösterilir ({{code}})",
-  },
-  "zh-TW": {
-    title: "機器人",
-    scope: "這些設定適用於 {{host}} 上的 Bot 對話",
-    activity: "此計算機上的所有 Bots",
-    connections: "連接",
-    botConnections: "Bot 連接",
-    modeOff: "絕不",
-    modeAsk: "每次都問",
-    modeAllowed: "一律允許",
-    hostOffHint: "Bots 無法透過 Bot 工具使用連接",
-    hostAskHint: "每次使用都要等待您的批准，即使是您之前允許的",
-    hostAllowedHint: "每個 Bot 僅使用您為其開啟的內容。敏感動作仍需詢問",
-    scopeNote:
-      "涵蓋透過 Amble 的 Bot 工具使用的連接 Bots，包括新的 Bot 聊天、監視和連結的 Slack 線程。 Bot聊天也可以在該聊天的權限模式下使用其代理軟體自己的工具。這些設定不會改變這一點。",
-    available: "可供 Bots",
-    blocked: "永遠不會，對於每個 Bot",
-    unsupported: "Bots 還不能使用這種連接",
-    noConnections: "此電腦上沒有連接",
-    manageConnections: "管理連線",
-    open: "打開",
-    computer: "電腦",
-    browser: "瀏覽器訪問",
-    browserOn: "為每個代理開啟。 Bots僅在Amble的內建瀏覽器中瀏覽",
-    browserOff: "每個代理均關閉",
-    eachBot: "每個Bot",
-    noBots: "還沒有 Bots",
-    openBots: "開啟Bots",
-    unnamed: "新Bot",
-    unknownBot: "Bot 已儲存在此電腦上",
-    summary: "連接：{{mode}}。已開啟：{{count}}",
-    botOffHint: "此 Bot 無法透過 Bot 工具使用連接",
-    botAskHint: "此Bot的每次使用都等待您的批准",
-    botAllowedHint: "此 Bot 使用您為其開啟的內容。敏感動作仍需詢問",
-    computerOff: "此計算機設定為從不，因此此 Bot 無法使用它們",
-    computerAsk: "無論Bot允許什麼，這台計算機每次都會詢問",
-    botServerOn: "為此 Bot",
-    botServerOff: "為此關閉 Bot",
-    botServerNotSetUp: "沒有為此設定Bot。從 Bot 的連接頁面添加它",
-    openBotSettings: "開啟Bot設定",
-    openBotSettingsHint: "電腦規則、時間表、Spaces、記憶體等等",
-    defaults: "該設備上的預設設定",
-    newChats: "來自此設備的新聊天",
-    loading: "正在載入⋯",
-    saving: "正在儲存…",
-    offline: "連接到此電腦以變更其 Bot 設置",
-    update: "更新此電腦上的 Amble 以在此處設定 Bot 連接",
-    failed: "無法讀取 Bot 連線設定 ({{code}})",
-    retry: "再試一次",
-    conflict: "這些設置在其他地方發生了變化。檢查它們並重試 ({{code}})",
-    saveFailed: "無法保存。顯示計算機的目前設定 ({{code}})",
   },
 } as const;

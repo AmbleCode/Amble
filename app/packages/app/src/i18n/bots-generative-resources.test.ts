@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { botsGenerativeResources } from "./resources/bots-generative";
 
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("Bot card strings", () => {
   const english = Object.entries(botsGenerativeResources.en);
@@ -13,39 +12,26 @@ describe("Bot card strings", () => {
   it("covers every supported locale", () => {
     expect([...locales].sort()).toEqual([
       "ar",
-      "de",
       "en",
       "es",
       "fr",
-      "id",
-      "it",
       "ja",
       "ko",
-      "pl",
       "pt-BR",
       "ru",
-      "tr",
       "uk",
       "zh-CN",
-      "zh-TW",
     ]);
   });
 
-  it.each(locales)(
-    "%s has the same nonempty keys and fields as English",
-    (locale) => {
-      const entries = Object.entries(botsGenerativeResources[locale]) as Array<
-        [string, string]
-      >;
-      expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
-      for (const [index, [key, text]] of entries.entries()) {
-        expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
-      }
-    },
-  );
+  it.each(locales)("%s has the same nonempty keys and fields as English", (locale) => {
+    const entries = Object.entries(botsGenerativeResources[locale]) as Array<[string, string]>;
+    expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
+    for (const [index, [key, text]] of entries.entries()) {
+      expect(text.trim(), `${locale} ${key}`).not.toBe("");
+      expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
+    }
+  });
 
   it("is composed into every locale catalog", async () => {
     const catalogs = await Promise.all([
@@ -62,9 +48,7 @@ describe("Bot card strings", () => {
     ]);
     const hasNamespace = (value: unknown) =>
       typeof value === "object" && value !== null && "botsGenerative" in value;
-    const composed = catalogs.flatMap((module) =>
-      Object.values(module).filter(hasNamespace),
-    );
+    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasNamespace));
     expect(composed).toHaveLength(10);
   });
 });

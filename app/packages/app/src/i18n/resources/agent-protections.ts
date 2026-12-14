@@ -76,8 +76,7 @@ const ar: Copy = {
     protectOwnerSchedules: {
       title: "حماية جداولك",
       hint: "لا يمكن للوكيل تعديل جدول أو استئنافه أو تشغيله إذا كان سيعمل بموافقات أقل من الوكيل نفسه.",
-      warning:
-        "سيتمكّن الوكلاء من تغيير جداولك واستئنافها وتشغيلها، بما فيها التي تعمل دون سؤال.",
+      warning: "سيتمكّن الوكلاء من تغيير جداولك واستئنافها وتشغيلها، بما فيها التي تعمل دون سؤال.",
     },
     protectInternalLabels: {
       title: "حماية تسميات Amble",
@@ -187,10 +186,8 @@ const fr: Copy = {
   },
   status: {
     loading: "Chargement des réglages de cet ordinateur…",
-    failed:
-      "Impossible de lire les réglages de cet ordinateur. Reconnectez-vous et réessayez.",
-    saveFailed:
-      "Enregistrement impossible. Le réglage précédent reste en vigueur.",
+    failed: "Impossible de lire les réglages de cet ordinateur. Reconnectez-vous et réessayez.",
+    saveFailed: "Enregistrement impossible. Le réglage précédent reste en vigueur.",
   },
   retry: "Réessayer",
 };
@@ -236,8 +233,7 @@ const ja: Copy = {
   },
   status: {
     loading: "このコンピュータの設定を読み込み中…",
-    failed:
-      "このコンピュータの設定を読み取れませんでした。再接続して再試行してください。",
+    failed: "このコンピュータの設定を読み取れませんでした。再接続して再試行してください。",
     saveFailed: "保存できませんでした。以前の設定が引き続き有効です。",
   },
   retry: "再試行",
@@ -331,8 +327,7 @@ const ptBR: Copy = {
   },
   status: {
     loading: "Carregando os ajustes deste computador…",
-    failed:
-      "Não foi possível ler os ajustes deste computador. Reconecte e tente de novo.",
+    failed: "Não foi possível ler os ajustes deste computador. Reconecte e tente de novo.",
     saveFailed: "Não foi possível salvar. O ajuste anterior continua valendo.",
   },
   retry: "Tentar de novo",
@@ -379,8 +374,7 @@ const ru: Copy = {
   },
   status: {
     loading: "Загрузка настроек этого компьютера…",
-    failed:
-      "Не удалось прочитать настройки этого компьютера. Переподключитесь и повторите.",
+    failed: "Не удалось прочитать настройки этого компьютера. Переподключитесь и повторите.",
     saveFailed: "Не удалось сохранить. Действует прежняя настройка.",
   },
   retry: "Повторить",
@@ -427,8 +421,7 @@ const uk: Copy = {
   },
   status: {
     loading: "Завантаження налаштувань цього комп’ютера…",
-    failed:
-      "Не вдалося прочитати налаштування цього комп’ютера. Підключіться знову й повторіть.",
+    failed: "Не вдалося прочитати налаштування цього комп’ютера. Підключіться знову й повторіть.",
     saveFailed: "Не вдалося зберегти. Діє попереднє налаштування.",
   },
   retry: "Повторити",
@@ -447,8 +440,7 @@ const zhCN: Copy = {
     manageOwnAgentsOnly: {
       title: "智能体只能修改自己的助手",
       hint: "智能体只能修改自身及其启动的智能体的设置，不能修改你的其他对话。",
-      warning:
-        "任何智能体都能重命名和重新配置你的其他对话，并将它们移到其他账户或提供方。",
+      warning: "任何智能体都能重命名和重新配置你的其他对话，并将它们移到其他账户或提供方。",
     },
     approveOwnAgentsOnly: {
       title: "智能体只能回应自己助手的请求",
@@ -458,8 +450,7 @@ const zhCN: Copy = {
     protectOwnerSchedules: {
       title: "保护你的定时任务",
       hint: "智能体无法编辑、恢复或运行所需批准比自己更少的定时任务。",
-      warning:
-        "智能体将能够修改、恢复和运行你的定时任务，包括无需询问即可运行的任务。",
+      warning: "智能体将能够修改、恢复和运行你的定时任务，包括无需询问即可运行的任务。",
     },
     protectInternalLabels: {
       title: "保护 Amble 的标签",
@@ -491,289 +482,4 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
   ru,
   uk,
   "zh-CN": zhCN,
-  de: {
-    title: "Sicherheit",
-    info: "Was Agenten auf diesem Computer möglicherweise mit anderen Agenten und deren Einstellungen tun. Alle sind eingeschaltet, es sei denn, Sie schalten sie aus.",
-    items: {
-      limitHelperFreedom: {
-        title: "Helfer erhalten nicht mehr Freiheit als ihr Schöpfer",
-        hint: "Ein Agent kann einen Helfer weder hier noch auf einem anderen Computer starten oder ändern, sodass er weniger Genehmigungen einholt als der Agent.",
-        warning:
-          "Agenten können Helfer auf angeschlossenen Computern oder bei anderen Anbietern starten, die mit weniger Genehmigungen arbeiten als sie. Die anderen Genehmigungsprüfungen von Amble bleiben bestehen.",
-      },
-      manageOwnAgentsOnly: {
-        title: "Agenten ändern nur ihre eigenen Helfer",
-        hint: "Ein Agent kann die Einstellungen für sich selbst und die von ihm gestarteten Agenten ändern, nicht jedoch für Ihre anderen Chats.",
-        warning:
-          "Jeder Agent kann Ihre anderen Chats umbenennen, neu konfigurieren und auf ein anderes Konto oder einen anderen Anbieter verschieben.",
-      },
-      approveOwnAgentsOnly: {
-        title: "Agenten beantworten nur die Anfragen ihrer eigenen Helfer",
-        hint: "Ein Agent kann nur Berechtigungsanfragen von Agenten beantworten, die er gestartet hat, und kann nicht mehr Freiheiten genehmigen, als er hat.",
-        warning:
-          "Jeder Agent kann die Anfragen anderer Agenten genehmigen, einschließlich dauerhafter Pläne und Berechtigungen.",
-      },
-      protectOwnerSchedules: {
-        title: "Schützen Sie Ihre Zeitpläne",
-        hint: "Ein Agent kann keinen Zeitplan bearbeiten, fortsetzen oder ausführen, der mit weniger Genehmigungen auskommen würde als der Agent.",
-        warning:
-          "Agenten können Ihre Zeitpläne ändern, fortsetzen und ausführen, auch solche, die ohne Aufforderung ausgeführt werden.",
-      },
-      protectInternalLabels: {
-        title: "Schützen Sie die eigenen Etiketten von Amble.",
-        hint: "Agenten können die Etiketten, die Amble verwendet, um Zeitpläne, Kontowechsel und wer wen gestartet hat, nicht schreiben.",
-        warning:
-          "Agenten können die internen Labels von Amble schreiben, die die Art und Weise ändern können, wie Chats gruppiert, eingeschränkt oder umgeschaltet werden. Beschriftungen dafür, wer wen gestartet hat, bleiben geschützt, solange eine Hilfseinstellung oben aktiviert ist.",
-      },
-    },
-    confirm: {
-      title: "Diesen Schutz ausschalten?",
-      action: "Ausschalten",
-    },
-    status: {
-      loading: "Die Einstellungen dieses Computers werden geladen…",
-      failed:
-        "Die Einstellungen dieses Computers konnten nicht gelesen werden. Stellen Sie die Verbindung wieder her und versuchen Sie es erneut.",
-      saveFailed:
-        "Konnte nicht gespeichert werden. Die vorherige Einstellung ist weiterhin wirksam.",
-    },
-    retry: "Erneut versuchen",
-  },
-  id: {
-    title: "Keamanan",
-    info: "Apa yang mungkin dilakukan agen di komputer ini terhadap agen lain dan pengaturannya. Semua aktif kecuali Anda mematikannya.",
-    items: {
-      limitHelperFreedom: {
-        title: "Pembantu tidak mendapatkan kebebasan lebih dari penciptanya",
-        hint: "Agen tidak dapat memulai atau mengubah helper, di sini atau di komputer lain, sehingga permintaan persetujuannya lebih sedikit dibandingkan yang diminta agen.",
-        warning:
-          "Agen akan dapat memulai pembantu pada komputer yang terhubung, atau pada penyedia lain, yang bertindak dengan persetujuan lebih sedikit dibandingkan yang mereka lakukan. Pemeriksaan persetujuan lainnya Amble tetap berjalan.",
-      },
-      manageOwnAgentsOnly: {
-        title: "Agen hanya mengubah pembantunya sendiri",
-        hint: "Agen dapat mengubah pengaturan dirinya dan agen yang memulainya, bukan pengaturan obrolan Anda yang lain.",
-        warning:
-          "Agen mana pun akan dapat mengganti nama dan mengkonfigurasi ulang obrolan Anda yang lain, dan memindahkannya ke akun atau penyedia lain.",
-      },
-      approveOwnAgentsOnly: {
-        title: "Agen hanya menjawab permintaan pembantu mereka sendiri",
-        hint: "Agen hanya dapat menjawab permintaan izin dari agen yang memulainya, dan tidak dapat menyetujui kebebasan lebih dari yang dimilikinya.",
-        warning:
-          "Agen mana pun akan dapat menyetujui permintaan agen lain, termasuk rencana dan izin yang berlaku.",
-      },
-      protectOwnerSchedules: {
-        title: "Lindungi jadwal Anda",
-        hint: "Agen tidak dapat mengedit, melanjutkan, atau menjalankan jadwal yang akan berlaku dengan persetujuan lebih sedikit dibandingkan yang dilakukan agen.",
-        warning:
-          "Agen akan dapat mengubah, melanjutkan, dan menjalankan jadwal Anda, termasuk jadwal yang berjalan tanpa diminta.",
-      },
-      protectInternalLabels: {
-        title: "Lindungi label Amble sendiri",
-        hint: "Agen tidak dapat menulis label yang Amble gunakan untuk melacak jadwal, peralihan akun, dan siapa yang memulai siapa.",
-        warning:
-          "Agen akan dapat menulis label internal Amble, yang dapat mengubah cara obrolan dikelompokkan, dibatasi, atau dialihkan. Label untuk siapa yang memulai dan siapa yang tetap terlindungi selama pengaturan pembantu di atas aktif.",
-      },
-    },
-    confirm: {
-      title: "Matikan perlindungan ini?",
-      action: "Matikan",
-    },
-    status: {
-      loading: "Memuat pengaturan komputer ini…",
-      failed:
-        "Tidak dapat membaca pengaturan komputer ini. Hubungkan kembali dan coba lagi.",
-      saveFailed: "Tidak dapat menyimpan. Pengaturan sebelumnya masih berlaku.",
-    },
-    retry: "Coba lagi",
-  },
-  it: {
-    title: "Sicurezza",
-    info: "Cosa possono fare gli agenti su questo computer ad altri agenti e le relative impostazioni. Sono tutti accesi a meno che non li spegni.",
-    items: {
-      limitHelperFreedom: {
-        title: "Gli aiutanti non ottengono più libertà del loro creatore",
-        hint: "Un agente non può avviare o modificare un helper, qui o su un altro computer, quindi richiede meno approvazioni rispetto all'agente.",
-        warning:
-          "Gli agenti potranno avviare helper su computer connessi o su altri provider che agiscono con meno approvazioni di loro. Gli altri controlli di approvazione di Amble rimangono attivi.",
-      },
-      manageOwnAgentsOnly: {
-        title: "Gli agenti cambiano solo i propri aiutanti",
-        hint: "Un agente può modificare le impostazioni proprie e degli agenti che ha avviato, non delle altre chat.",
-        warning:
-          "Qualsiasi agente sarà in grado di rinominare e riconfigurare le altre tue chat e spostarle su un altro account o provider.",
-      },
-      approveOwnAgentsOnly: {
-        title: "Gli agenti rispondono solo alle richieste dei propri aiutanti",
-        hint: "Un agente può rispondere alle richieste di autorizzazione solo dagli agenti che ha avviato e non può approvare più libertà di quella di cui dispone.",
-        warning:
-          "Qualsiasi agente sarà in grado di approvare le richieste di altri agenti, inclusi piani e autorizzazioni che durano.",
-      },
-      protectOwnerSchedules: {
-        title: "Proteggi i tuoi programmi",
-        hint: "Un agente non può modificare, riprendere o eseguire una pianificazione che agirebbe con meno approvazioni rispetto all'agente.",
-        warning:
-          "Gli agenti saranno in grado di modificare, riprendere ed eseguire i tuoi programmi, compresi quelli che vengono eseguiti senza chiedere.",
-      },
-      protectInternalLabels: {
-        title: "Proteggi le etichette di Amble.",
-        hint: "Gli agenti non possono scrivere le etichette che Amble utilizza per tenere traccia delle pianificazioni, del cambio di account e di chi ha avviato chi.",
-        warning:
-          "Gli agenti potranno scrivere le etichette interne di Amble, che possono modificare il modo in cui le chat vengono raggruppate, limitate o scambiate. Le etichette per chi ha avviato chi rimane protetto mentre è attiva un'impostazione di supporto sopra.",
-      },
-    },
-    confirm: {
-      title: "Disattivare questa protezione?",
-      action: "Disattiva",
-    },
-    status: {
-      loading: "Caricamento delle impostazioni di questo computer…",
-      failed:
-        "Impossibile leggere le impostazioni di questo computer. Riconnettiti e riprova.",
-      saveFailed:
-        "Impossibile salvare. L'impostazione precedente è ancora in vigore.",
-    },
-    retry: "Riprova",
-  },
-  pl: {
-    title: "Bezpieczeństwo",
-    info: "Co agenci na tym komputerze mogą zrobić z innymi agentami i ich ustawieniami. Wszystkie są włączone, chyba że je wyłączysz.",
-    items: {
-      limitHelperFreedom: {
-        title: "Pomocnicy nie mają większej wolności niż ich twórca",
-        hint: "Agent nie może uruchomić ani zmienić pomocnika ani tutaj, ani na innym komputerze, dlatego prosi o mniejszą liczbę zatwierdzeń niż agent.",
-        warning:
-          "Agenci będą mogli uruchamiać pomocników na podłączonych komputerach lub u innych dostawców, którzy działają z mniejszą liczbą zatwierdzeń niż oni. Inne kontrole zatwierdzające Amble pozostają włączone.",
-      },
-      manageOwnAgentsOnly: {
-        title: "Agenci zmieniają tylko swoich pomocników",
-        hint: "Agent może zmienić ustawienia siebie i agentów, których uruchomił, a nie innych Twoich czatów.",
-        warning:
-          "Każdy agent będzie mógł zmienić nazwę i konfigurację innych czatów oraz przenieść je na inne konto lub dostawcę.",
-      },
-      approveOwnAgentsOnly: {
-        title: "Agenci odpowiadają tylko na prośby swoich pomocników",
-        hint: "Agent może odpowiadać na prośby o uprawnienia tylko od agentów, których uruchomił i nie może zatwierdzać większej swobody, niż ma.",
-        warning:
-          "Każdy agent będzie mógł zatwierdzać żądania innych agentów, w tym plany i uprawnienia, które będą obowiązywać przez dłuższy czas.",
-      },
-      protectOwnerSchedules: {
-        title: "Chroń swoje harmonogramy",
-        hint: "Agent nie może edytować, wznawiać ani uruchamiać harmonogramu, który wymagałby mniejszej liczby zatwierdzeń niż agent.",
-        warning:
-          "Agenci będą mogli zmieniać, wznawiać i uruchamiać Twoje harmonogramy, w tym te, które działają bez pytania.",
-      },
-      protectInternalLabels: {
-        title: "Chroń własne etykiety Amble.",
-        hint: "Agenci nie mogą zapisywać etykiet, których Amble używa do śledzenia harmonogramów, przełączania kont i tego, kto zaczął kogo.",
-        warning:
-          "Agenci będą mogli pisać wewnętrzne etykiety Amble, które mogą zmieniać sposób grupowania, ograniczania lub przełączania czatów. Etykiety określające, kto zaczął, kogo są chronione, gdy powyższe ustawienie pomocnika jest włączone.",
-      },
-    },
-    confirm: {
-      title: "Wyłączyć tę ochronę?",
-      action: "Wyłącz",
-    },
-    status: {
-      loading: "Ładowanie ustawień tego komputera…",
-      failed:
-        "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
-      saveFailed:
-        "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
-    },
-    retry: "Spróbuj ponownie",
-  },
-  tr: {
-    title: "Güvenlik",
-    info: "Bu bilgisayardaki aracıların diğer aracılara ve ayarlarına yapabilecekleri. Siz kapatmadığınız sürece hepsi açıktır.",
-    items: {
-      limitHelperFreedom: {
-        title:
-          "Yardımcılar yaratıcılarından daha fazla özgürlüğe sahip değiller",
-        hint: "Bir aracı, burada veya başka bir bilgisayarda bir yardımcıyı başlatamaz veya değiştiremez; dolayısıyla, aracının istediğinden daha az onay ister.",
-        warning:
-          "Aracılar, bağlı bilgisayarlarda veya kendilerinden daha az onayla hareket eden diğer sağlayıcılarda yardımcıları başlatabilecektir. Amble'nin diğer onay kontrolleri devam ediyor.",
-      },
-      manageOwnAgentsOnly: {
-        title: "Temsilciler yalnızca kendi yardımcılarını değiştirir",
-        hint: "Bir temsilci, diğer sohbetlerinizin değil, kendisinin ve başlattığı temsilcilerin ayarlarını değiştirebilir.",
-        warning:
-          "Herhangi bir temsilci diğer sohbetlerinizi yeniden adlandırabilir, yeniden yapılandırabilir ve bunları başka bir hesaba veya sağlayıcıya taşıyabilir.",
-      },
-      approveOwnAgentsOnly: {
-        title:
-          "Temsilciler yalnızca kendi yardımcılarının isteklerine yanıt verir",
-        hint: "Bir temsilci yalnızca kendi başlattığı aracılardan gelen izin isteklerine yanıt verebilir ve sahip olduğundan daha fazla özgürlüğü onaylayamaz.",
-        warning:
-          "Herhangi bir temsilci, kalıcı planlar ve izinler dahil olmak üzere diğer temsilcilerin isteklerini onaylayabilecektir.",
-      },
-      protectOwnerSchedules: {
-        title: "Programlarınızı koruyun",
-        hint: "Bir temsilci, aracının yaptığından daha az onayla hareket edecek bir zamanlamayı düzenleyemez, devam ettiremez veya çalıştıramaz.",
-        warning:
-          "Temsilciler, sormadan çalıştırılanlar da dahil olmak üzere programlarınızı değiştirebilir, devam ettirebilir ve çalıştırabilir.",
-      },
-      protectInternalLabels: {
-        title: "Amble'nin kendi etiketlerini koruyun",
-        hint: "Temsilciler Amble'in programları, hesap değiştirmeyi ve kimin kimi başlattığını takip etmek için kullandığı etiketleri yazamaz.",
-        warning:
-          "Temsilciler, Amble'in dahili etiketlerini yazabilecek ve bu da sohbetlerin nasıl gruplandırılacağını, sınırlandırılacağını veya değiştirileceğini değiştirebilecek. Yukarıdaki yardımcı ayar açıkken kimin başlattığını kimin korunacağını gösteren etiketler.",
-      },
-    },
-    confirm: {
-      title: "Bu koruma kapatılsın mı?",
-      action: "Kapat",
-    },
-    status: {
-      loading: "Bu bilgisayarın ayarları yükleniyor…",
-      failed:
-        "Bu bilgisayarın ayarları okunamadı. Yeniden bağlanın ve tekrar deneyin.",
-      saveFailed: "Kaydedilemedi. Önceki ayar hâlâ geçerlidir.",
-    },
-    retry: "Yeniden Dene",
-  },
-  "zh-TW": {
-    title: "安全",
-    info: "此電腦上的代理程式可能會對其他代理程式及其設定執行哪些操作。除非您將其關閉，否則所有這些都處於開啟狀態。",
-    items: {
-      limitHelperFreedom: {
-        title: "幫助者並不比他們的創造者獲得更多的自由",
-        hint: "代理無法在此處或另一台電腦上啟動或更改助手，因此它需要的批准比代理少。",
-        warning:
-          "代理將能夠在連接的電腦或其他提供者上啟動助手，這些助手的批准次數比他們少。 Amble 的其他核准檢查仍然有效。",
-      },
-      manageOwnAgentsOnly: {
-        title: "代理只改變自己的助手",
-        hint: "代理可以更改其自身及其啟動的代理的設置，但不能更改其他聊天的設置。",
-        warning:
-          "任何代理程式都可以重新命名和重新配置您的其他聊天，並將它們移至另一個帳戶或提供者。",
-      },
-      approveOwnAgentsOnly: {
-        title: "代理人只回答自己助手的請求",
-        hint: "代理只能回答其啟動的代理的權限請求，並且不能批准比它擁有的更多的自由。",
-        warning: "任何代理人都可以批准其他代理人的請求，包括持續的計劃和權限。",
-      },
-      protectOwnerSchedules: {
-        title: "保護您的日程安排",
-        hint: "客服人員無法編輯、恢復或運行需要比客服人員更少的批准才能執行操作的計劃。",
-        warning:
-          "客服人員將能夠更改、恢復和運行您的日程安排，包括無需詢問即可運行的日程安排。",
-      },
-      protectInternalLabels: {
-        title: "保護Amble自己的標籤",
-        hint: "代理無法編寫標籤 Amble 用於追蹤日程安排、帳戶切換以及誰啟動了誰。",
-        warning:
-          "代理將能夠編寫 Amble 的內部標籤，這可以改變聊天的分組、限製或切換方式。當上面的輔助設定打開時，誰啟動誰的標籤將受到保護。",
-      },
-    },
-    confirm: {
-      title: "關閉這個保護嗎？",
-      action: "關閉",
-    },
-    status: {
-      loading: "正在載入這台計算機的設定...",
-      failed: "無法讀取這台計算機的設定。重新連線並重試。",
-      saveFailed: "無法保存。之前的設定仍然有效。",
-    },
-    retry: "再試一次",
-  },
 };

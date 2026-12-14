@@ -3,37 +3,28 @@ import { agUiSettingsResources } from "./resources/ag-ui-settings";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(
-    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+    flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("Remote agent (AG-UI) settings strings", () => {
   const english = flatten(agUiSettingsResources.en);
-  const locales = Object.keys(agUiSettingsResources) as Array<
-    keyof typeof agUiSettingsResources
-  >;
+  const locales = Object.keys(agUiSettingsResources) as Array<keyof typeof agUiSettingsResources>;
 
   it("covers every supported locale", () => {
     expect([...locales].sort()).toEqual([
       "ar",
-      "de",
       "en",
       "es",
       "fr",
-      "id",
-      "it",
       "ja",
       "ko",
-      "pl",
       "pt-BR",
       "ru",
-      "tr",
       "uk",
       "zh-CN",
-      "zh-TW",
     ]);
   });
 
@@ -44,9 +35,7 @@ describe("Remote agent (AG-UI) settings strings", () => {
       expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of entries.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
       }
     },
   );
@@ -77,17 +66,11 @@ describe("Remote agent (AG-UI) settings strings", () => {
     ]);
     const hasStrings = (value: unknown): value is { agUiSettings: unknown } =>
       typeof value === "object" && value !== null && "agUiSettings" in value;
-    const composed = catalogs.flatMap((module) =>
-      Object.values(module).filter(hasStrings),
-    );
+    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasStrings));
     expect(composed.length).toBeGreaterThanOrEqual(10);
-    const composedTitles = composed.map(
-      (entry) => (entry.agUiSettings as { title: string }).title,
-    );
+    const composedTitles = composed.map((entry) => (entry.agUiSettings as { title: string }).title);
     for (const locale of locales) {
-      expect(composedTitles, locale).toContain(
-        agUiSettingsResources[locale].title,
-      );
+      expect(composedTitles, locale).toContain(agUiSettingsResources[locale].title);
     }
   });
 });

@@ -3,39 +3,29 @@ import { botsTeachResources } from "./resources/bots-teach";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(
-    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+    flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
-const codes = (text: string) =>
-  [...text.matchAll(/\(([A-Z_]{6,})\)/g)].map((m) => m[1]);
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const codes = (text: string) => [...text.matchAll(/\(([A-Z_]{6,})\)/g)].map((m) => m[1]);
 
 describe("Teach a Bot strings", () => {
   const english = flatten(botsTeachResources.en);
-  const locales = Object.keys(botsTeachResources) as Array<
-    keyof typeof botsTeachResources
-  >;
+  const locales = Object.keys(botsTeachResources) as Array<keyof typeof botsTeachResources>;
 
   it("covers every supported locale", () => {
     expect([...locales].sort()).toEqual([
       "ar",
-      "de",
       "en",
       "es",
       "fr",
-      "id",
-      "it",
       "ja",
       "ko",
-      "pl",
       "pt-BR",
       "ru",
-      "tr",
       "uk",
       "zh-CN",
-      "zh-TW",
     ]);
   });
 
@@ -46,12 +36,8 @@ describe("Teach a Bot strings", () => {
       expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of entries.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
-        expect(codes(text), `${locale} ${key}`).toEqual(
-          codes(english[index]![1]),
-        );
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
+        expect(codes(text), `${locale} ${key}`).toEqual(codes(english[index]![1]));
       }
     },
   );
@@ -71,9 +57,7 @@ describe("Teach a Bot strings", () => {
     ]);
     const hasNamespace = (value: unknown): value is { botsTeach: unknown } =>
       typeof value === "object" && value !== null && "botsTeach" in value;
-    const composed = catalogs.flatMap((module) =>
-      Object.values(module).filter(hasNamespace),
-    );
+    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasNamespace));
     expect(composed.length).toBeGreaterThanOrEqual(10);
   });
 });

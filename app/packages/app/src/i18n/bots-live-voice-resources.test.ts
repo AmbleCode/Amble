@@ -8,21 +8,15 @@ describe("Live call voice notes", () => {
   it("covers all ten supported locales", () => {
     expect([...locales].sort()).toEqual([
       "ar",
-      "de",
       "en",
       "es",
       "fr",
-      "id",
-      "it",
       "ja",
       "ko",
-      "pl",
       "pt-BR",
       "ru",
-      "tr",
       "uk",
       "zh-CN",
-      "zh-TW",
     ]);
   });
 

@@ -36,19 +36,14 @@ test.each(["codex", "claude", "opencode", "gemini", "copilot"])(
     expect(node.textContent).toContain(
       p === "opencode" ? "expressly prohibited" : "more than one account",
     );
-    expect(node.textContent).not.toMatch(
-      /\b(is allowed|are allowed|is permitted)\b/,
-    );
+    expect(node.textContent).not.toMatch(/\b(is allowed|are allowed|is permitted)\b/);
     expect(node.textContent).toContain("never share");
     const link = view.getByTestId(`${p}-provider-terms-link`);
-    expect(
-      link.getAttribute("aria-label") ??
-        link.getAttribute("accessibilityLabel"),
-    ).toMatch(/terms of service/);
-    fireEvent.click(link);
-    expect(opened).toHaveBeenCalledWith(
-      PROVIDER_TERMS_URLS[p as keyof typeof PROVIDER_TERMS_URLS],
+    expect(link.getAttribute("aria-label") ?? link.getAttribute("accessibilityLabel")).toMatch(
+      /terms of service/,
     );
+    fireEvent.click(link);
+    expect(opened).toHaveBeenCalledWith(PROVIDER_TERMS_URLS[p as keyof typeof PROVIDER_TERMS_URLS]);
   },
 );
 
@@ -76,9 +71,9 @@ test("a provider's footer holds only a right-aligned terms link", () => {
   const view = render(<ProviderGroupFooter provider="codex" />);
   expect(view.container.textContent).toBe("Provider terms");
   const link = view.getByTestId("codex-provider-terms-link");
-  expect(
-    link.getAttribute("aria-label") ?? link.getAttribute("accessibilityLabel"),
-  ).toMatch(/terms of service/);
+  expect(link.getAttribute("aria-label") ?? link.getAttribute("accessibilityLabel")).toMatch(
+    /terms of service/,
+  );
   const holder = view.getByTestId("codex-provider-terms");
   expect(holder.contains(link)).toBe(true);
   expect(getComputedStyle(holder).alignSelf).toBe("flex-end");
@@ -103,8 +98,7 @@ test("every locale provides every line", () => {
   const keys = Object.keys(multiAccountNoticeResources.en).sort();
   for (const [locale, value] of Object.entries(multiAccountNoticeResources)) {
     expect(Object.keys(value).sort(), locale).toEqual(keys);
-    for (const text of Object.values(value))
-      expect(text.trim().length).toBeGreaterThan(3);
+    for (const text of Object.values(value)) expect(text.trim().length).toBeGreaterThan(3);
   }
-  expect(Object.keys(multiAccountNoticeResources)).toHaveLength(16);
+  expect(Object.keys(multiAccountNoticeResources)).toHaveLength(10);
 });

@@ -11,8 +11,7 @@ export const botsPetsResources = {
       pet: "Pet",
       petHint: "Each Bot shows its pet or character.",
       orb: "Orb",
-      orbHint:
-        "Each Bot shows a coloured orb that stays the same for that Bot.",
+      orbHint: "Each Bot shows a coloured orb that stays the same for that Bot.",
       unknown:
         "A look saved by another version of Amble is not available here. Bots show as Pet until you choose one.",
       pickerNote:
@@ -54,8 +53,7 @@ export const botsPetsResources = {
       pet: "Mascota",
       petHint: "Cada Bot muestra su mascota o personaje.",
       orb: "Esfera",
-      orbHint:
-        "Cada Bot muestra una esfera de color que siempre es la misma para ese Bot.",
+      orbHint: "Cada Bot muestra una esfera de color que siempre es la misma para ese Bot.",
       unknown:
         "Un aspecto guardado por otra versión de Amble no está disponible aquí. Los Bots se muestran como Mascota hasta que elijas uno.",
       pickerNote:
@@ -76,8 +74,7 @@ export const botsPetsResources = {
       pet: "Mascotte",
       petHint: "Chaque Bot affiche sa mascotte ou son personnage.",
       orb: "Orbe",
-      orbHint:
-        "Chaque Bot affiche une orbe colorée qui reste la même pour ce Bot.",
+      orbHint: "Chaque Bot affiche une orbe colorée qui reste la même pour ce Bot.",
       unknown:
         "Une apparence enregistrée par une autre version d’Amble n’est pas disponible ici. Les Bots s’affichent en Mascotte tant que vous n’en choisissez pas une.",
       pickerNote:
@@ -140,8 +137,7 @@ export const botsPetsResources = {
       pet: "Mascote",
       petHint: "Cada Bot mostra seu mascote ou personagem.",
       orb: "Esfera",
-      orbHint:
-        "Cada Bot mostra uma esfera colorida que continua a mesma para esse Bot.",
+      orbHint: "Cada Bot mostra uma esfera colorida que continua a mesma para esse Bot.",
       unknown:
         "Uma aparência salva por outra versão do Amble não está disponível aqui. Os Bots aparecem como Mascote até você escolher uma.",
       pickerNote:
@@ -162,8 +158,7 @@ export const botsPetsResources = {
       pet: "Питомец",
       petHint: "Каждый Bot показывается как питомец или персонаж.",
       orb: "Шар",
-      orbHint:
-        "Каждый Bot показывается цветным шаром, который для этого Bot всегда один и тот же.",
+      orbHint: "Каждый Bot показывается цветным шаром, который для этого Bot всегда один и тот же.",
       unknown:
         "Вид, сохранённый другой версией Amble, здесь недоступен. Bot показываются как питомцы, пока вы не выберете вид.",
       pickerNote:
@@ -184,8 +179,7 @@ export const botsPetsResources = {
       pet: "Улюбленець",
       petHint: "Кожен Bot показується як улюбленець або персонаж.",
       orb: "Куля",
-      orbHint:
-        "Кожен Bot показується кольоровою кулею, яка для цього Bot завжди та сама.",
+      orbHint: "Кожен Bot показується кольоровою кулею, яка для цього Bot завжди та сама.",
       unknown:
         "Вигляд, збережений іншою версією Amble, тут недоступний. Bot показуються як улюбленці, доки ви не виберете вигляд.",
       pickerNote:
@@ -207,10 +201,8 @@ export const botsPetsResources = {
       petHint: "每个 Bot 显示自己的宠物或角色。",
       orb: "球体",
       orbHint: "每个 Bot 显示一个彩色球体，同一个 Bot 的球体始终不变。",
-      unknown:
-        "其他版本的 Amble 保存的外观在此不可用。在你选择之前，Bot 会显示为宠物。",
-      pickerNote:
-        "此设备上的 Bot 显示为球体。在 Bots 设置中将外观设为宠物后，将显示此宠物。",
+      unknown: "其他版本的 Amble 保存的外观在此不可用。在你选择之前，Bot 会显示为宠物。",
+      pickerNote: "此设备上的 Bot 显示为球体。在 Bots 设置中将外观设为宠物后，将显示此宠物。",
     },
     roster: {
       show: "显示 {{name}}。{{status}}",
@@ -218,136 +210,6 @@ export const botsPetsResources = {
       current: "当前 Bot",
       teamChats: "团队聊天",
       yourBots: "你的 Bot",
-    },
-  },
-  de: {
-    look: {
-      title: "Wie Bots aussieht",
-      hint: "Ein Blick für jedes Bot auf diesem Gerät. Ein Bot behält sein eigenes Haustier und holt es wieder hoch, wenn der Look „Haustier“ ist.",
-      pet: "Haustier",
-      petHint: "Jedes Bot zeigt sein Haustier oder seinen Charakter.",
-      orb: "Kugel",
-      orbHint:
-        "Jedes Bot zeigt eine farbige Kugel, die für dieses Bot gleich bleibt.",
-      unknown:
-        "Ein von einer anderen Version von Amble gespeicherter Look ist hier nicht verfügbar. Bots als Haustier anzeigen, bis Sie eines auswählen.",
-      pickerNote:
-        "Bots werden auf diesem Gerät als Kugeln angezeigt. Dieses Haustier erscheint, wenn das Aussehen in den Bots-Einstellungen auf „Haustier“ eingestellt ist.",
-    },
-    roster: {
-      show: "{{name}} anzeigen. {{status}}",
-      showPlain: "Zeige {{name}}",
-      current: "Aktueller Bot",
-      teamChats: "Team-Chats",
-      yourBots: "Ihr Bots",
-    },
-  },
-  id: {
-    look: {
-      title: "Bagaimana Bots terlihat",
-      hint: "Satu pencarian untuk setiap Bot di perangkat ini. A Bot memelihara hewan peliharaannya sendiri dan mengambilnya kembali ketika tampilannya adalah Hewan Peliharaan.",
-      pet: "Peliharaan",
-      petHint: "Setiap Bot menunjukkan hewan peliharaan atau karakternya.",
-      orb: "Bola",
-      orbHint:
-        "Setiap Bot menunjukkan bola berwarna yang tetap sama untuk Bot itu.",
-      unknown:
-        "Tampilan yang disimpan oleh versi lain Amble tidak tersedia di sini. Bots tampilkan sebagai Hewan Peliharaan hingga Anda memilih salah satu.",
-      pickerNote:
-        "Bots ditampilkan sebagai bola di perangkat ini. Hewan peliharaan ini muncul ketika tampilan diatur ke Hewan Peliharaan di pengaturan Bots.",
-    },
-    roster: {
-      show: "Tampilkan {{name}}. {{status}}",
-      showPlain: "Tampilkan {{name}}",
-      current: "Bot saat ini",
-      teamChats: "Obrolan tim",
-      yourBots: "Bots Anda",
-    },
-  },
-  it: {
-    look: {
-      title: "Come appaiono Bots.",
-      hint: "Uno sguardo per ogni Bot su questo dispositivo. Un Bot tiene il proprio animale domestico e lo riprende quando l'aspetto è Animale domestico.",
-      pet: "Animale domestico",
-      petHint: "Ogni Bot mostra il suo animale domestico o personaggio.",
-      orb: "Sfera",
-      orbHint:
-        "Ciascuna Bot mostra una sfera colorata che rimane la stessa per quella Bot.",
-      unknown:
-        "Un look salvato da un'altra versione di Amble non è disponibile qui. Bots viene visualizzato come Animale domestico finché non ne scegli uno.",
-      pickerNote:
-        "Bots vengono visualizzati come sfere su questo dispositivo. Questo animale domestico viene visualizzato quando l'aspetto è impostato su Animale domestico nelle impostazioni Bots.",
-    },
-    roster: {
-      show: "Mostra {{name}}. {{status}}",
-      showPlain: "Mostra {{name}}",
-      current: "Bot attuale",
-      teamChats: "Chat di squadra",
-      yourBots: "Il tuo Bots",
-    },
-  },
-  pl: {
-    look: {
-      title: "Jak Bots wygląda",
-      hint: "Jedno spojrzenie na każde Bot na tym urządzeniu. Bot trzyma swojego zwierzaka i podnosi go, gdy jego wygląd to Pet.",
-      pet: "Zwierzak domowy",
-      petHint: "Każde Bot pokazuje swojego zwierzaka lub postać.",
-      orb: "Kula",
-      orbHint:
-        "Każde Bot przedstawia kolorową kulę, która pozostaje taka sama dla tej Bot.",
-      unknown:
-        "Wygląd zapisany przez inną wersję Amble nie jest tutaj dostępny. Bots pokazuj jako zwierzak, dopóki go nie wybierzesz.",
-      pickerNote:
-        "Bots są wyświetlane jako kule na tym urządzeniu. Ten zwierzak pojawia się, gdy jego wygląd jest ustawiony na Zwierzę w ustawieniach Bots.",
-    },
-    roster: {
-      show: "Pokaż {{name}}. {{status}}",
-      showPlain: "Pokaż {{name}}",
-      current: "Aktualny bot",
-      teamChats: "Czaty zespołowe",
-      yourBots: "Twoje Bots",
-    },
-  },
-  tr: {
-    look: {
-      title: "Bots nasıl görünüyor?",
-      hint: "Bu cihazdaki her Bot için bir arama. Bir Bot kendi evcil hayvanını tutar ve görünüm Pet olduğunda onu geri alır.",
-      pet: "Evcil Hayvan",
-      petHint: "Her Bot kendi evcil hayvanını veya karakterini gösterir.",
-      orb: "Küre",
-      orbHint: "Her Bot, o Bot için aynı kalan renkli bir küreyi gösterir.",
-      unknown:
-        "Amble'nin başka bir sürümü tarafından kaydedilen bir görünüm burada mevcut değil. Bots siz bir tanesini seçinceye kadar Evcil Hayvan olarak gösterilecektir.",
-      pickerNote:
-        "Bots bu cihazda küreler halinde gösteriliyor. Bu evcil hayvan, Bots ayarlarında görünüm Evcil Hayvan olarak ayarlandığında görünür.",
-    },
-    roster: {
-      show: "{{name}}'ı göster. {{status}}",
-      showPlain: "{{name}}'ı göster",
-      current: "Mevcut bot",
-      teamChats: "Takım sohbetleri",
-      yourBots: "Senin Bots",
-    },
-  },
-  "zh-TW": {
-    look: {
-      title: "Bots 看起來如何",
-      hint: "在此裝置上查看每個 Bot。 Bot 擁有自己的寵物，並在外觀為寵物時將其撿起。",
-      pet: "寵物",
-      petHint: "每個 Bot 顯示其寵物或角色。",
-      orb: "寶珠",
-      orbHint: "每個 Bot 顯示一個彩色球體，該球體與 Bot 保持相同。",
-      unknown:
-        "A look saved by another version of Amble is not available here. Bots show as Pet until you choose one.",
-      pickerNote:
-        "Bots show as orbs on this device. This pet appears when the look is set to Pet in Bots settings.",
-    },
-    roster: {
-      show: "顯示{{name}}。 {{status}}",
-      showPlain: "顯示 {{name}}",
-      current: "當前機器人",
-      teamChats: "團隊聊天",
-      yourBots: "你的Bots",
     },
   },
 } as const;

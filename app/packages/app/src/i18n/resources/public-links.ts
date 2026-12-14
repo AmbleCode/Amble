@@ -20,8 +20,7 @@ export const publicLinkResources = {
   },
   es: {
     sectionTitle: "Enlaces de servicio públicos",
-    notMountedTitle:
-      "Los enlaces públicos no están disponibles en este ordenador",
+    notMountedTitle: "Los enlaces públicos no están disponibles en este ordenador",
     notMountedListener:
       "Añade un listener serviceProxy.listen dedicado y mantén el listener del daemon solo en loopback o protegido con contraseña.",
     notMountedPassword:
@@ -30,8 +29,7 @@ export const publicLinkResources = {
   },
   fr: {
     sectionTitle: "Liens de service publics",
-    notMountedTitle:
-      "Les liens publics ne sont pas disponibles sur cet ordinateur",
+    notMountedTitle: "Les liens publics ne sont pas disponibles sur cet ordinateur",
     notMountedListener:
       "Ajoutez un listener serviceProxy.listen dédié, puis gardez le listener du daemon en loopback ou protégé par mot de passe.",
     notMountedPassword:
@@ -88,64 +86,7 @@ export const publicLinkResources = {
     notMountedTitle: "此计算机上无法使用公共链接",
     notMountedListener:
       "添加专用的 serviceProxy.listen 监听器，然后让守护进程监听器仅限 loopback 或受密码保护。",
-    notMountedPassword:
-      "设置守护进程密码或让监听器仅限 loopback，然后重新打开此面板。",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  de: {
-    sectionTitle: "Links zum öffentlichen Dienst",
-    notMountedTitle:
-      "Auf diesem Computer sind keine öffentlichen Links verfügbar",
-    notMountedListener:
-      "Fügen Sie einen dedizierten serviceProxy.listen-Listener hinzu und behalten Sie dann bei, dass der Daemon-Listener nur Loopback oder passwortgeschützt ist.",
-    notMountedPassword:
-      "Legen Sie ein Daemon-Passwort fest oder behalten Sie bei, dass der Daemon-Listener nur Loopback verwendet, und öffnen Sie dann dieses Fenster erneut.",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  id: {
-    sectionTitle: "Tautan layanan publik",
-    notMountedTitle: "Tautan publik tidak tersedia di komputer ini",
-    notMountedListener:
-      "Tambahkan pendengar serviceProxy.listen khusus, lalu biarkan pendengar daemon hanya loopback atau dengan gerbang kata sandi.",
-    notMountedPassword:
-      "Tetapkan kata sandi daemon atau pertahankan loopback pendengar daemon saja, lalu buka kembali panel ini.",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  it: {
-    sectionTitle: "Collegamenti di servizio pubblico",
-    notMountedTitle:
-      "I collegamenti pubblici non sono disponibili su questo computer",
-    notMountedListener:
-      "Aggiungi un ascoltatore serviceProxy.listen dedicato, quindi mantieni l'ascoltatore daemon di solo loopback o protetto da password.",
-    notMountedPassword:
-      "Imposta una password del demone o mantieni il solo loopback del listener del demone, quindi riapri questo pannello.",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  pl: {
-    sectionTitle: "Linki do usług publicznych",
-    notMountedTitle: "Łącza publiczne nie są dostępne na tym komputerze",
-    notMountedListener:
-      "Dodaj dedykowany odbiornik serviceProxy.listen, a następnie zachowaj odbiornik demona obsługujący tylko pętlę zwrotną lub bramkowany hasłem.",
-    notMountedPassword:
-      "Ustaw hasło demona lub pozostaw słuchacza demona tylko w trybie pętli zwrotnej, a następnie ponownie otwórz ten panel.",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  tr: {
-    sectionTitle: "Kamu hizmeti bağlantıları",
-    notMountedTitle: "Bu bilgisayarda herkese açık bağlantılar mevcut değil",
-    notMountedListener:
-      "Özel bir serviceProxy.listen dinleyicisi ekleyin, ardından daemon dinleyicisini yalnızca geri döngülü veya parola korumalı tutun.",
-    notMountedPassword:
-      "Bir daemon parolası belirleyin veya daemon dinleyicisini yalnızca geri döngüde tutun, ardından bu paneli yeniden açın.",
-    notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
-  },
-  "zh-TW": {
-    sectionTitle: "公共服務連結",
-    notMountedTitle: "公共連結在此電腦上不可用",
-    notMountedListener:
-      "新增專用的 serviceProxy.listen 偵聽器，然後使守護程式偵聽器保持僅環回或密碼閘控。",
-    notMountedPassword:
-      "設定守護程序密碼或將守護程序偵聽器保留為僅環回，然後重新開啟此面板。",
+    notMountedPassword: "设置守护进程密码或让监听器仅限 loopback，然后重新打开此面板。",
     notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
   },
 } as const;

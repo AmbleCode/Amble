@@ -1,8 +1,0 @@
-{
-  "CFBundleDisplayName": "Amble",
-  "app_name": "Amble",
-  "NSCameraUsageDescription": "允許 Amble 使用您的相機來配對 QR 碼和您明確批准的應用程式預覽。",
-  "NSMicrophoneUsageDescription": "允許 Amble 使用您的麥克風進行語音輸入和您明確批准的應用程式預覽。",
-  "NSLocationWhenInUseUsageDescription": "允許 Amble 使用您的位置來預覽您明確批准的應用程式。",
-  "NSLocalNetworkUsageDescription": "Amble 使用您的本機網路連線到您的計算機，並在您允許的情況下喚醒電腦。"
-}

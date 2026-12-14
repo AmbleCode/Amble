@@ -120,8 +120,7 @@ export const remoteViewingAllowanceResources = {
       "Le bureau à distance hors de votre réseau local est disponible avec Amble Premium et les offres supérieures. Connectez-vous depuis le même réseau ou passez à une offre supérieure sur l’ordinateur.",
     desktopOffNetworkWithoutPurchases:
       "Le bureau à distance hors de votre réseau local n’est pas disponible avec l’offre de cet ordinateur. Vous pouvez toujours vous connecter via le réseau local.",
-    localOnlyTitle:
-      "La visualisation à distance est réservée à Premium et au-dessus",
+    localOnlyTitle: "La visualisation à distance est réservée à Premium et au-dessus",
     localOnlyBody:
       "La visualisation à distance hors de votre réseau local est disponible avec Amble Premium et les offres supérieures. Le réseau local fonctionne toujours. Connectez-vous depuis le même réseau, ou faites évoluer l’offre de l’ordinateur.",
     localOnlyBodyWithoutPurchases:
@@ -151,8 +150,7 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Fermer",
     code: "Code : {{code}}",
     selfConnect: "Configurer votre propre connexion",
-    selfConnectAccessibility:
-      "Lire comment se connecter sans le relais d’Amble",
+    selfConnectAccessibility: "Lire comment se connecter sans le relais d’Amble",
   },
   ja: {
     desktopOffNetwork:
@@ -300,8 +298,7 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Закрыть",
     code: "Код: {{code}}",
     selfConnect: "Настроить собственное подключение",
-    selfConnectAccessibility:
-      "Прочитать, как подключиться без ретранслятора Amble",
+    selfConnectAccessibility: "Прочитать, как подключиться без ретранслятора Amble",
   },
   uk: {
     desktopOffNetwork:
@@ -338,8 +335,7 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Закрити",
     code: "Код: {{code}}",
     selfConnect: "Налаштувати власне підключення",
-    selfConnectAccessibility:
-      "Прочитати, як підключитися без ретранслятора Amble",
+    selfConnectAccessibility: "Прочитати, як підключитися без ретранслятора Amble",
   },
   "zh-CN": {
     desktopOffNetwork:
@@ -349,25 +345,20 @@ export const remoteViewingAllowanceResources = {
     localOnlyTitle: "远程查看需要 Premium 及以上套餐",
     localOnlyBody:
       "本地网络之外的远程查看在 Amble Premium 及以上套餐中提供。本地网络仍可使用。请从同一网络连接，或升级这台电脑的套餐。",
-    localOnlyBodyWithoutPurchases:
-      "这台电脑的套餐不提供本地网络之外的远程查看。本地网络仍可使用。",
+    localOnlyBodyWithoutPurchases: "这台电脑的套餐不提供本地网络之外的远程查看。本地网络仍可使用。",
     unavailableWithoutPurchases:
       "远程查看不可用。请检查电脑上的登录状态和剩余时间，或通过本地网络连接。",
-    exhaustedWithoutPurchases:
-      "此电脑账户本月的远程查看时间已用完。您仍可通过本地网络连接。",
+    exhaustedWithoutPurchases: "此电脑账户本月的远程查看时间已用完。您仍可通过本地网络连接。",
     exhaustedWithoutPurchasesReset:
       "此电脑账户本月的远程查看时间已用完。时间将于 {{date}} 重置。您仍可通过本地网络连接。",
     exhaustedTitle: "远程查看时间已用完",
-    exhaustedBody:
-      "本月 30 分钟的远程查看时间已用完。升级到 Premium 即可继续。",
+    exhaustedBody: "本月 30 分钟的远程查看时间已用完。升级到 Premium 即可继续。",
     exhaustedBodyReset:
       "本月 30 分钟的远程查看时间已用完。将于 {{date}} 重置，或升级到 Premium 继续使用。",
-    ownerBody:
-      "此电脑账户本月的远程查看时间已用完。账户所有者可以升级到 Premium 继续使用。",
+    ownerBody: "此电脑账户本月的远程查看时间已用完。账户所有者可以升级到 Premium 继续使用。",
     hoursUsedTitle: "本月远程查看时长已用完",
     hoursUsedBody: "您已用完套餐本月的远程查看时长。本地网络仍可使用。",
-    hoursUsedBodyReset:
-      "您已用完套餐本月的远程查看时长。将于 {{date}} 重置。本地网络仍可使用。",
+    hoursUsedBodyReset: "您已用完套餐本月的远程查看时长。将于 {{date}} 重置。本地网络仍可使用。",
     probableTitle: "无法使用远程查看",
     probableBody:
       "此电脑的账户本月的 30 分钟免费远程查看时间可能已用完，或未登录 Amble。账户所有者可以升级到 Premium 继续使用。",
@@ -376,229 +367,5 @@ export const remoteViewingAllowanceResources = {
     code: "代码：{{code}}",
     selfConnect: "设置你自己的连接",
     selfConnectAccessibility: "阅读如何不使用 Amble 中继进行连接",
-  },
-  de: {
-    desktopOffNetwork:
-      "Remote-Desktop außerhalb Ihres lokalen Netzwerks ist ab Amble Premium verfügbar. Stellen Sie eine Verbindung über dasselbe Netzwerk her oder aktualisieren Sie den Plan des Computers.",
-    desktopOffNetworkWithoutPurchases:
-      "Remote-Desktop außerhalb Ihres lokalen Netzwerks ist im Plan dieses Computers nicht verfügbar. Sie können weiterhin eine Verbindung über das lokale Netzwerk herstellen.",
-    localOnlyTitle: "Remote Viewing ist ab Premium verfügbar",
-    localOnlyBody:
-      "Die Fernanzeige außerhalb Ihres lokalen Netzwerks ist auf Amble Premium und höher verfügbar. Das lokale Netzwerk funktioniert weiterhin. Stellen Sie eine Verbindung über dasselbe Netzwerk her oder aktualisieren Sie den Plan des Computers.",
-    localOnlyBodyWithoutPurchases:
-      "Die Remote-Anzeige außerhalb Ihres lokalen Netzwerks ist im Plan dieses Computers nicht verfügbar. Das lokale Netzwerk funktioniert weiterhin.",
-    unavailableWithoutPurchases:
-      "Die Fernanzeige ist nicht verfügbar. Überprüfen Sie die Anmeldung des Computers und das verbleibende Kontingent oder stellen Sie eine Verbindung über das lokale Netzwerk her.",
-    exhaustedWithoutPurchases:
-      "Die Remote-Anzeigezeit für das Konto dieses Computers ist für diesen Monat aufgebraucht. Sie können weiterhin eine Verbindung über das lokale Netzwerk herstellen.",
-    exhaustedWithoutPurchasesReset:
-      "Die Remote-Anzeigezeit für das Konto dieses Computers ist für diesen Monat aufgebraucht. Es setzt {{date}} zurück. Sie können weiterhin eine Verbindung über das lokale Netzwerk herstellen.",
-    exhaustedTitle: "Die Remote-Viewing-Zeit ist aufgebraucht",
-    exhaustedBody:
-      "Sie haben Ihre 30 Minuten Remote Viewing für diesen Monat genutzt. Upgraden Sie auf Premium, um fortzufahren.",
-    exhaustedBodyReset:
-      "Sie haben Ihre 30 Minuten Remote Viewing für diesen Monat genutzt. Es setzt {{date}} zurück oder führt ein Upgrade auf Premium durch, um fortzufahren.",
-    ownerBody:
-      "Die Remote-Anzeigezeit für das Konto dieses Computers ist für diesen Monat aufgebraucht. Der Kontoinhaber kann auf Premium upgraden, um fortzufahren.",
-    hoursUsedTitle: "Monatliche Fernanzeige aufgebraucht",
-    hoursUsedBody:
-      "Sie haben die Remote Viewing-Stunden dieses Monats in Ihrem Plan verwendet. Das lokale Netzwerk funktioniert weiterhin.",
-    hoursUsedBodyReset:
-      "Sie haben die Remote Viewing-Stunden dieses Monats in Ihrem Plan verwendet. Sie setzen {{date}} zurück. Das lokale Netzwerk funktioniert weiterhin.",
-    probableTitle: "Fernanzeige nicht verfügbar",
-    probableBody:
-      "Möglicherweise sind für das Konto dieses Computers in diesem Monat keine 30 kostenlosen Minuten für die Remote-Anzeige mehr verfügbar oder es ist von Amble abgemeldet. Der Kontoinhaber kann auf Premium upgraden, um fortzufahren.",
-    upgrade: "Upgrade auf Premium",
-    dismiss: "Schließen",
-    code: "Code: {{code}}",
-    selfConnect: "Richten Sie Ihre eigene Verbindung ein",
-    selfConnectAccessibility:
-      "Lesen Sie, wie Sie eine Verbindung ohne das Relais von Amble herstellen",
-  },
-  id: {
-    desktopOffNetwork:
-      "Desktop jarak jauh dari jaringan lokal Anda tersedia di Amble Premium dan lebih tinggi. Hubungkan dari jaringan yang sama, atau tingkatkan paket komputer.",
-    desktopOffNetworkWithoutPurchases:
-      "Desktop jarak jauh dari jaringan lokal Anda tidak tersedia pada paket komputer ini. Anda masih dapat terhubung melalui jaringan lokal.",
-    localOnlyTitle: "Tampilan jarak jauh ada di Premium dan lebih tinggi",
-    localOnlyBody:
-      "Menonton jarak jauh dari jaringan lokal Anda tersedia di Amble Premium dan lebih tinggi. Jaringan lokal masih berfungsi. Hubungkan dari jaringan yang sama, atau tingkatkan paket komputer.",
-    localOnlyBodyWithoutPurchases:
-      "Melihat jarak jauh dari jaringan lokal Anda tidak tersedia pada paket komputer ini. Jaringan lokal masih berfungsi.",
-    unavailableWithoutPurchases:
-      "Tampilan jarak jauh tidak tersedia. Periksa waktu masuk komputer dan sisa kuota, atau sambungkan melalui jaringan lokal.",
-    exhaustedWithoutPurchases:
-      "Waktu menonton jarak jauh untuk akun komputer ini telah habis untuk bulan ini. Anda masih dapat terhubung melalui jaringan lokal.",
-    exhaustedWithoutPurchasesReset:
-      "Waktu menonton jarak jauh untuk akun komputer ini telah habis untuk bulan ini. Ini mengatur ulang {{date}}. Anda masih dapat terhubung melalui jaringan lokal.",
-    exhaustedTitle: "Waktu menonton jarak jauh habis",
-    exhaustedBody:
-      "Anda telah menggunakan 30 menit menonton jarak jauh untuk bulan ini. Tingkatkan ke Premium untuk melanjutkan.",
-    exhaustedBodyReset:
-      "Anda telah menggunakan 30 menit menonton jarak jauh untuk bulan ini. Ini akan menyetel ulang {{date}}, atau meningkatkan ke Premium untuk melanjutkan.",
-    ownerBody:
-      "Waktu menonton jarak jauh untuk akun komputer ini telah habis untuk bulan ini. Pemilik akun dapat meningkatkan ke Premium untuk melanjutkan.",
-    hoursUsedTitle: "Penglihatan jarak jauh bulanan sudah habis",
-    hoursUsedBody:
-      "Anda telah menggunakan jam menonton jarak jauh bulan ini pada paket Anda. Jaringan lokal masih berfungsi.",
-    hoursUsedBodyReset:
-      "Anda telah menggunakan jam menonton jarak jauh bulan ini pada paket Anda. Mereka mengatur ulang {{date}}. Jaringan lokal masih berfungsi.",
-    probableTitle: "Tampilan jarak jauh tidak tersedia",
-    probableBody:
-      "Akun komputer ini mungkin tidak dapat mengakses 30 menit waktu luangnya dari jarak jauh bulan ini, atau keluar dari Amble. Pemilik akun dapat meningkatkan ke Premium untuk melanjutkan.",
-    upgrade: "Tingkatkan ke Premium",
-    dismiss: "Tutup",
-    code: "Kode: {{code}}",
-    selfConnect: "Siapkan koneksi Anda sendiri",
-    selfConnectAccessibility: "Baca cara menghubungkan tanpa relai Amble",
-  },
-  it: {
-    desktopOffNetwork:
-      "Il desktop remoto lontano dalla rete locale è disponibile su Amble Premium e versioni successive. Connettiti dalla stessa rete o aggiorna il piano del computer.",
-    desktopOffNetworkWithoutPurchases:
-      "Il desktop remoto lontano dalla rete locale non è disponibile nel piano di questo computer. È comunque possibile connettersi tramite la rete locale.",
-    localOnlyTitle:
-      "La visualizzazione remota è disponibile su Premium e versioni successive",
-    localOnlyBody:
-      "La visualizzazione remota lontano dalla rete locale è disponibile su Amble Premium e versioni successive. La rete locale funziona ancora. Connettiti dalla stessa rete o aggiorna il piano del computer.",
-    localOnlyBodyWithoutPurchases:
-      "La visualizzazione remota lontano dalla rete locale non è disponibile sul piano di questo computer. La rete locale funziona ancora.",
-    unavailableWithoutPurchases:
-      "La visualizzazione remota non è disponibile. Controlla l'accesso del computer e la disponibilità rimanente oppure connettiti tramite la rete locale.",
-    exhaustedWithoutPurchases:
-      "Il tempo di visualizzazione remota per l'account di questo computer è esaurito per questo mese. È comunque possibile connettersi tramite la rete locale.",
-    exhaustedWithoutPurchasesReset:
-      "Il tempo di visualizzazione remota per l'account di questo computer è esaurito per questo mese. Reimposta {{date}}. È comunque possibile connettersi tramite la rete locale.",
-    exhaustedTitle: "Tempo di visione remota esaurito",
-    exhaustedBody:
-      "Hai utilizzato i tuoi 30 minuti di visione remota per questo mese. Passa a Premium per continuare.",
-    exhaustedBodyReset:
-      "Hai utilizzato i tuoi 30 minuti di visione remota per questo mese. Si reimposta {{date}} o passa a Premium per continuare.",
-    ownerBody:
-      "Il tempo di visualizzazione remota per l'account di questo computer è esaurito per questo mese. Il proprietario dell'account può passare a Premium per continuare.",
-    hoursUsedTitle: "Visualizzazione remota mensile esaurita",
-    hoursUsedBody:
-      "Hai utilizzato le ore di visione remota di questo mese nel tuo piano. La rete locale funziona ancora.",
-    hoursUsedBodyReset:
-      "Hai utilizzato le ore di visione remota di questo mese nel tuo piano. Reimpostano {{date}}. La rete locale funziona ancora.",
-    probableTitle: "Visualizzazione remota non disponibile",
-    probableBody:
-      "L'account di questo computer potrebbe aver esaurito i 30 minuti gratuiti di visualizzazione remota questo mese o essere disconnesso da Amble. Il proprietario dell'account può passare a Premium per continuare.",
-    upgrade: "Passa a Premium",
-    dismiss: "Chiudi",
-    code: "Codice: {{code}}",
-    selfConnect: "Configura la tua connessione",
-    selfConnectAccessibility: "Leggi come connettersi senza il relè di Amble.",
-  },
-  pl: {
-    desktopOffNetwork:
-      "Zdalny pulpit poza siecią lokalną jest dostępny w wersji Amble Premium i nowszej. Połącz się z tej samej sieci lub uaktualnij plan komputera.",
-    desktopOffNetworkWithoutPurchases:
-      "Pulpit zdalny poza siecią lokalną nie jest dostępny w planie tego komputera. Nadal możesz łączyć się przez sieć lokalną.",
-    localOnlyTitle: "Zdalny podgląd jest dostępny w wersji Premium i wyższej",
-    localOnlyBody:
-      "Zdalny podgląd poza siecią lokalną jest dostępny w wersji Amble Premium i nowszej. Sieć lokalna nadal działa. Połącz się z tej samej sieci lub uaktualnij plan komputera.",
-    localOnlyBodyWithoutPurchases:
-      "Zdalny podgląd poza siecią lokalną nie jest dostępny w abonamencie tego komputera. Sieć lokalna nadal działa.",
-    unavailableWithoutPurchases:
-      "Zdalny podgląd jest niedostępny. Sprawdź logowanie komputera i pozostały limit lub połącz się przez sieć lokalną.",
-    exhaustedWithoutPurchases:
-      "Czas zdalnego przeglądania konta tego komputera został wykorzystany w tym miesiącu. Nadal możesz łączyć się przez sieć lokalną.",
-    exhaustedWithoutPurchasesReset:
-      "Czas zdalnego przeglądania konta tego komputera został wykorzystany w tym miesiącu. Resetuje {{date}}. Nadal możesz łączyć się przez sieć lokalną.",
-    exhaustedTitle: "Wykorzystano czas zdalnego podglądu",
-    exhaustedBody:
-      "Wykorzystałeś 30 minut zdalnego podglądu w tym miesiącu. Aby kontynuować, przejdź na wersję Premium.",
-    exhaustedBodyReset:
-      "Wykorzystałeś 30 minut zdalnego podglądu w tym miesiącu. Resetuje {{date}} lub uaktualnia do wersji Premium, aby kontynuować.",
-    ownerBody:
-      "Czas zdalnego przeglądania konta tego komputera został wykorzystany w tym miesiącu. Właściciel konta może przejść na wersję Premium, aby kontynuować.",
-    hoursUsedTitle: "Miesięczny zdalny podgląd został wykorzystany",
-    hoursUsedBody:
-      "Wykorzystałeś godziny zdalnego oglądania w tym miesiącu w ramach swojego planu. Sieć lokalna nadal działa.",
-    hoursUsedBodyReset:
-      "Wykorzystałeś godziny zdalnego oglądania w tym miesiącu w ramach swojego planu. Resetują {{date}}. Sieć lokalna nadal działa.",
-    probableTitle: "Zdalny podgląd niedostępny",
-    probableBody:
-      "Konto tego komputera może nie mieć już 30 bezpłatnych minut zdalnego przeglądania w tym miesiącu lub może zostać wylogowane z Amble. Właściciel konta może przejść na wersję Premium, aby kontynuować.",
-    upgrade: "Uaktualnij do wersji Premium",
-    dismiss: "Zamknij",
-    code: "Kod: {{code}}",
-    selfConnect: "Skonfiguruj własne połączenie",
-    selfConnectAccessibility:
-      "Przeczytaj jak połączyć się bez przekaźnika Amble.",
-  },
-  tr: {
-    desktopOffNetwork:
-      "Yerel ağınızdan uzaktaki uzak masaüstü, Amble Premium ve üzeri sürümlerde mevcuttur. Aynı ağdan bağlanın veya bilgisayarın planını yükseltin.",
-    desktopOffNetworkWithoutPurchases:
-      "Yerel ağınızdan uzaktaki uzak masaüstü bu bilgisayarın planında mevcut değil. Hala yerel ağ üzerinden bağlanabilirsiniz.",
-    localOnlyTitle: "Uzaktan izleme Premium ve üzeri sürümlerdedir",
-    localOnlyBody:
-      "Yerel ağınızdan uzakta uzaktan görüntüleme, Amble Premium ve üzeri sürümlerde mevcuttur. Yerel ağ hala çalışıyor. Aynı ağdan bağlanın veya bilgisayarın planını yükseltin.",
-    localOnlyBodyWithoutPurchases:
-      "Yerel ağınızdan uzakta uzaktan görüntüleme bu bilgisayarın planında mevcut değildir. Yerel ağ hala çalışıyor.",
-    unavailableWithoutPurchases:
-      "Uzaktan görüntüleme kullanılamıyor. Bilgisayarın oturum açma ve kalan izinlerini kontrol edin veya yerel ağ üzerinden bağlanın.",
-    exhaustedWithoutPurchases:
-      "Bu ay boyunca bu bilgisayarın hesabının uzaktan görüntüleme süresi doldu. Hala yerel ağ üzerinden bağlanabilirsiniz.",
-    exhaustedWithoutPurchasesReset:
-      "Bu ay boyunca bu bilgisayarın hesabının uzaktan görüntüleme süresi doldu. {{date}}'ı sıfırlar. Hala yerel ağ üzerinden bağlanabilirsiniz.",
-    exhaustedTitle: "Uzaktan izleme süresi doldu",
-    exhaustedBody:
-      "Bu ay için 30 dakikalık uzaktan izleme hakkınızı kullandınız. Devam etmek için Premium'a yükseltin.",
-    exhaustedBodyReset:
-      "Bu ay için 30 dakikalık uzaktan izleme hakkınızı kullandınız. {{date}} sıfırlanır veya devam etmek için Premium'a yükseltilir.",
-    ownerBody:
-      "Bu ay boyunca bu bilgisayarın hesabının uzaktan görüntüleme süresi doldu. Hesap sahibi devam etmek için Premium'a yükseltebilir.",
-    hoursUsedTitle: "Aylık uzaktan görüntüleme kullanıldı",
-    hoursUsedBody:
-      "Planınızda bu ayın uzaktan izleme saatlerini kullandınız. Yerel ağ hala çalışıyor.",
-    hoursUsedBodyReset:
-      "Planınızda bu ayın uzaktan izleme saatlerini kullandınız. {{date}}'ı sıfırladılar. Yerel ağ hala çalışıyor.",
-    probableTitle: "Uzaktan görüntüleme kullanılamıyor",
-    probableBody:
-      "Bu bilgisayarın hesabının bu ayki 30 ücretsiz dakikalık uzaktan görüntüleme süresi dolmuş veya Amble oturumu kapatılmış olabilir. Hesap sahibi devam etmek için Premium'a yükseltebilir.",
-    upgrade: "Premium'a Yükselt",
-    dismiss: "Kapat",
-    code: "Kod: {{code}}",
-    selfConnect: "Kendi bağlantınızı kurun",
-    selfConnectAccessibility:
-      "Amble rölesi olmadan nasıl bağlanacağınızı okuyun",
-  },
-  "zh-TW": {
-    desktopOffNetwork:
-      "Amble Premium 及更高版本提供遠離本地網路的遠端桌面。從同一網路連接，或升級電腦的套餐。",
-    desktopOffNetworkWithoutPurchases:
-      "此電腦的計劃不提供遠離本機網路的遠端桌面。您仍可透過本機網路進行連線。",
-    localOnlyTitle: "遠端觀看適用於進階版以上版本",
-    localOnlyBody:
-      "Amble Premium 及以上版本支援遠離本地網路的遠端檢視。本地網路仍然有效。從同一網路連接，或升級電腦的套餐。",
-    localOnlyBodyWithoutPurchases:
-      "此電腦的計劃不支援遠離本地網路的遠端查看。本地網路仍然有效。",
-    unavailableWithoutPurchases:
-      "遠端查看不可用。檢查電腦的登入狀況和剩餘電量，或透過本地網路連線。",
-    exhaustedWithoutPurchases:
-      "該計算機帳戶本月的遠端查看時間已用完。您仍可透過本機網路進行連線。",
-    exhaustedWithoutPurchasesReset:
-      "該計算機帳戶本月的遠端查看時間已用完。它重置{{date}}。您仍可透過本機網路進行連線。",
-    exhaustedTitle: "遠端查看時間已用完",
-    exhaustedBody: "您本月已使用 30 分鐘的遠端查看時間。升級到高級版以繼續。",
-    exhaustedBodyReset:
-      "您本月已使用 30 分鐘的遠端查看時間。它會重置 {{date}}，或升級到高級版以繼續。",
-    ownerBody:
-      "該計算機帳戶本月的遠端查看時間已用完。帳戶擁有者可以升級到高級版以繼續。",
-    hoursUsedTitle: "每月遠端查看已用完",
-    hoursUsedBody: "您已在計劃中使用了本月的遠端查看時間。本地網路仍然有效。",
-    hoursUsedBodyReset:
-      "您已在計劃中使用了本月的遠端查看時間。他們重置了{{date}}。本地網路仍然有效。",
-    probableTitle: "無法遠端查看",
-    probableBody:
-      "該電腦的帳戶本月可能不再有 30 分鐘免費遠端查看時間，或已登出 Amble。帳戶擁有者可以升級到高級版以繼續。",
-    upgrade: "升級至高級版",
-    dismiss: "關閉",
-    code: "代碼：{{code}}",
-    selfConnect: "設定您自己的連接",
-    selfConnectAccessibility: "了解如何在沒有 Amble 繼電器的情況下進行連接",
   },
 };

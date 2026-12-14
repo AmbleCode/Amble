@@ -70,48 +70,4 @@ export const modelCatalogueResources = {
     retired: "已停用",
     remapped: "{{from}} 已停用，Amble 改用 {{to}}。",
   },
-  de: {
-    costLow: "Niedrigere Kosten",
-    costHigh: "Höhere Kosten",
-    retiresOn: "Geht in den Ruhestand {{date}}",
-    retired: "Im Ruhestand",
-    remapped: "{{from}} ist im Ruhestand, daher verwendet Amble {{to}}.",
-  },
-  id: {
-    costLow: "Biaya lebih rendah",
-    costHigh: "Biaya lebih tinggi",
-    retiresOn: "Pensiun {{date}}",
-    retired: "Pensiun",
-    remapped: "{{from}} telah dihentikan, jadi Amble menggunakan {{to}}.",
-  },
-  it: {
-    costLow: "Costo inferiore",
-    costHigh: "Costo più elevato",
-    retiresOn: "Va in pensione {{date}}",
-    retired: "Pensionato",
-    remapped:
-      "{{from}} è andato in pensione, quindi Amble sta utilizzando {{to}}.",
-  },
-  pl: {
-    costLow: "Niższy koszt",
-    costHigh: "Wyższy koszt",
-    retiresOn: "Odchodzi na emeryturę {{date}}",
-    retired: "Emerytowany",
-    remapped: "{{from}} przeszedł na emeryturę, więc Amble używa {{to}}.",
-  },
-  tr: {
-    costLow: "Daha düşük maliyet",
-    costHigh: "Daha yüksek maliyet",
-    retiresOn: "Emekli oluyor {{date}}",
-    retired: "Emekli",
-    remapped:
-      "{{from}} kullanımdan kaldırıldı, dolayısıyla Amble, {{to}} kullanıyor.",
-  },
-  "zh-TW": {
-    costLow: "成本更低",
-    costHigh: "成本較高",
-    retiresOn: "退休 {{date}}",
-    retired: "退休",
-    remapped: "{{from}} 已停用，因此 Amble 正在使用 {{to}}。",
-  },
 } as const;

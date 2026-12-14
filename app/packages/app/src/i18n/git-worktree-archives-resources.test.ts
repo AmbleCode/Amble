@@ -15,39 +15,18 @@ const keys = [
   "archivesArchiveUnavailable",
 ];
 test("Worktrees archive and explicit recovery controls have translated copy in every locale", () => {
-  for (const locale of [
-    "ar",
-    "de",
-    "en",
-    "es",
-    "fr",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "pl",
-    "pt-BR",
-    "ru",
-    "tr",
-    "zh-CN",
-    "zh-TW",
-  ]) {
+  for (const locale of ["en", "es", "fr", "ja", "ko", "pt-BR", "ru", "zh-CN", "ar"]) {
     for (const key of keys) {
       const path = `panels.repository.${key}`;
-      expect(i18n.getResource(locale, "translation", path)).toEqual(
-        expect.any(String),
-      );
+      expect(i18n.getResource(locale, "translation", path)).toEqual(expect.any(String));
       if (locale !== "en")
         expect(i18n.getResource(locale, "translation", path)).not.toBe(
           i18n.getResource("en", "translation", path),
         );
     }
-    const translated = i18n.getFixedT(locale)(
-      "panels.repository.archivesOpenNamed",
-      {
-        name: "Saved work",
-      },
-    );
+    const translated = i18n.getFixedT(locale)("panels.repository.archivesOpenNamed", {
+      name: "Saved work",
+    });
     expect(translated).toContain("Saved work");
     expect(translated).not.toContain("{{");
   }

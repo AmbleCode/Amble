@@ -1,8 +1,0 @@
-{
-  "CFBundleDisplayName": "Amble",
-  "app_name": "Amble",
-  "NSCameraUsageDescription": "Izinkan Amble menggunakan kamera Anda untuk memasangkan kode QR dan pratinjau aplikasi yang Anda setujui secara eksplisit.",
-  "NSMicrophoneUsageDescription": "Izinkan Amble menggunakan mikrofon Anda untuk masukan suara dan pratinjau aplikasi yang Anda setujui secara eksplisit.",
-  "NSLocationWhenInUseUsageDescription": "Izinkan Amble menggunakan lokasi Anda untuk pratinjau aplikasi yang Anda setujui secara eksplisit.",
-  "NSLocalNetworkUsageDescription": "Amble menggunakan jaringan lokal Anda untuk menyambung ke komputer Anda dan, jika Anda mengizinkannya, untuk membangunkan komputer tersebut."
-}

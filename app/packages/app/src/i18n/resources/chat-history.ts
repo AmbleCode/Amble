@@ -17,8 +17,7 @@ export const chatHistoryResources: Record<SupportedLocale, Copy> = {
   ar: {
     open: "فتح سجل الدردشة",
     title: "سجل الدردشة",
-    snapshot:
-      "المحادثة الأصلية لم تعد متاحة. يتم عرض النسخة المحفوظة مع هذه الرسالة.",
+    snapshot: "المحادثة الأصلية لم تعد متاحة. يتم عرض النسخة المحفوظة مع هذه الرسالة.",
     unavailable: "سجل الدردشة هذا لم يعد متاحًا.",
   },
   es: {
@@ -45,8 +44,7 @@ export const chatHistoryResources: Record<SupportedLocale, Copy> = {
   ko: {
     open: "채팅 기록 열기",
     title: "채팅 기록",
-    snapshot:
-      "원래 대화를 더 이상 사용할 수 없습니다. 이 메시지와 함께 저장된 사본을 표시합니다.",
+    snapshot: "원래 대화를 더 이상 사용할 수 없습니다. 이 메시지와 함께 저장된 사본을 표시합니다.",
     unavailable: "이 채팅 기록을 더 이상 사용할 수 없습니다.",
   },
   "pt-BR": {
@@ -59,8 +57,7 @@ export const chatHistoryResources: Record<SupportedLocale, Copy> = {
   ru: {
     open: "Открыть историю чата",
     title: "История чата",
-    snapshot:
-      "Исходный разговор больше недоступен. Показана копия, сохранённая с этим сообщением.",
+    snapshot: "Исходный разговор больше недоступен. Показана копия, сохранённая с этим сообщением.",
     unavailable: "Эта история чата больше недоступна.",
   },
   "zh-CN": {
@@ -75,46 +72,5 @@ export const chatHistoryResources: Record<SupportedLocale, Copy> = {
     snapshot:
       "Оригінальна розмова більше недоступна. Показано копію, збережену разом із цим повідомленням.",
     unavailable: "Ця історія чату більше недоступна.",
-  },
-  de: {
-    open: "Öffnen Sie den Anhang zum Chatverlauf",
-    title: "Chatverlauf",
-    snapshot:
-      "Die ursprüngliche Konversation ist nicht mehr verfügbar. Zeigt die mit dieser Nachricht gespeicherte Kopie.",
-    unavailable: "Dieser Chatverlauf ist nicht mehr verfügbar.",
-  },
-  id: {
-    open: "Buka lampiran riwayat obrolan",
-    title: "Riwayat obrolan",
-    snapshot:
-      "Percakapan asli tidak lagi tersedia. Menampilkan salinan yang disimpan dengan pesan ini.",
-    unavailable: "Riwayat obrolan ini tidak lagi tersedia.",
-  },
-  it: {
-    open: "Apri l'allegato della cronologia chat",
-    title: "Cronologia chat",
-    snapshot:
-      "La conversazione originale non è più disponibile. Mostra la copia salvata con questo messaggio.",
-    unavailable: "Questa cronologia chat non è più disponibile.",
-  },
-  pl: {
-    open: "Otwórz załącznik historii czatów",
-    title: "Historia czatów",
-    snapshot:
-      "Oryginalna rozmowa nie jest już dostępna. Wyświetlam kopię zapisaną z tą wiadomością.",
-    unavailable: "Ta historia czatów nie jest już dostępna.",
-  },
-  tr: {
-    open: "Sohbet geçmişi ekini aç",
-    title: "Sohbet geçmişi",
-    snapshot:
-      "Orijinal görüşme artık mevcut değil. Bu mesajla kaydedilen kopya gösteriliyor.",
-    unavailable: "Bu sohbet geçmişi artık kullanılamıyor.",
-  },
-  "zh-TW": {
-    open: "開啟聊天記錄附件",
-    title: "聊天記錄",
-    snapshot: "原來的對話已經不存在了。顯示與此訊息一起儲存的副本。",
-    unavailable: "此聊天記錄不再可用。",
   },
 };

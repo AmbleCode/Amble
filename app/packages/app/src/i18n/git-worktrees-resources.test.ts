@@ -22,28 +22,10 @@ test("worktree counts select real locale plural forms", () => {
 });
 
 test("worktree lock scope and unavailable-state explanations resolve for every locale", () => {
-  for (const locale of [
-    "ar",
-    "de",
-    "en",
-    "es",
-    "fr",
-    "id",
-    "it",
-    "ja",
-    "ko",
-    "pl",
-    "pt-BR",
-    "ru",
-    "tr",
-    "zh-CN",
-    "zh-TW",
-  ]) {
+  for (const locale of ["en", "fr", "es", "ru", "ar", "pt-BR", "ja", "ko", "zh-CN"]) {
     const t = i18n.getFixedT(locale);
     for (const key of ["worktreesLockEffect", "worktreesUnlockEffect"]) {
-      const result = t(`panels.repository.gitTools.${key}`, {
-        name: "café+作業",
-      });
+      const result = t(`panels.repository.gitTools.${key}`, { name: "café+作業" });
       expect(result).toContain("café+作業");
       expect(result).not.toContain("{{");
     }
@@ -60,17 +42,13 @@ test("worktree lock scope and unavailable-state explanations resolve for every l
       "worktreesAmbiguous",
       "worktreesCommitUnavailable",
     ]) {
-      expect(t(`panels.repository.gitTools.${key}`)).not.toContain(
-        "panels.repository",
-      );
+      expect(t(`panels.repository.gitTools.${key}`)).not.toContain("panels.repository");
     }
   }
   expect(
-    i18n.getFixedT("en")("panels.repository.gitTools.worktreesUnlockEffect", {
-      name: "linked",
-    }),
+    i18n.getFixedT("en")("panels.repository.gitTools.worktreesUnlockEffect", { name: "linked" }),
   ).toContain("does not remove the worktree or change its files");
-  expect(
-    i18n.getFixedT("en")("panels.repository.gitTools.worktreesManagedOnly"),
-  ).toBe("Only registered linked worktrees support lock changes here.");
+  expect(i18n.getFixedT("en")("panels.repository.gitTools.worktreesManagedOnly")).toBe(
+    "Only registered linked worktrees support lock changes here.",
+  );
 });

@@ -77,56 +77,7 @@ export const recoveredDatabaseResources = {
     title: "Amble 已恢复其保存的数据",
     partial:
       "Amble 无法读取其数据库，因此新建了一个。已恢复：{{restored}}。无法读取：{{unreadable}}。",
-    nothing:
-      "Amble 无法读取其数据库，因此新建了一个。旧文件中没有任何内容可读取。",
+    nothing: "Amble 无法读取其数据库，因此新建了一个。旧文件中没有任何内容可读取。",
     copy: "未改动的副本位于 {{path}}。Amble 绝不会删除它。",
-  },
-  de: {
-    title: "Amble hat seine gespeicherten Daten wiederhergestellt",
-    partial:
-      "Amble konnte seine Datenbank nicht lesen und hat daher eine neue gestartet. Wiederhergestellt: {{restored}}. Konnte nicht gelesen werden: {{unreadable}}.",
-    nothing:
-      "Amble konnte seine Datenbank nicht lesen und hat daher eine neue gestartet. In der alten Datei konnte nichts gelesen werden.",
-    copy: "Eine unberührte Kopie befindet sich bei {{path}}. Amble löscht es nie.",
-  },
-  id: {
-    title: "Amble memulihkan data yang disimpannya",
-    partial:
-      "Amble tidak dapat membaca database-nya, jadi ia memulai database baru. Dipulihkan: {{restored}}. Tidak dapat dibaca: {{unreadable}}.",
-    nothing:
-      "Amble tidak dapat membaca database-nya, jadi ia memulai database baru. Tidak ada apa pun di file lama yang dapat dibaca.",
-    copy: "Salinan yang belum tersentuh ada di {{path}}. Amble tidak pernah menghapusnya.",
-  },
-  it: {
-    title: "Amble ha recuperato i dati salvati",
-    partial:
-      "Amble non è riuscito a leggere il suo database, quindi ne ha avviato uno nuovo. Restaurato: {{restored}}. Impossibile leggere: {{unreadable}}.",
-    nothing:
-      "Amble non è riuscito a leggere il suo database, quindi ne ha avviato uno nuovo. Non è stato possibile leggere nulla nel vecchio file.",
-    copy: "Una copia intatta si trova in {{path}}. Amble non lo elimina mai.",
-  },
-  pl: {
-    title: "Amble odzyskał zapisane dane",
-    partial:
-      "Amble nie mógł odczytać swojej bazy danych, więc uruchomił nową. Przywrócono: {{restored}}. Nie można odczytać: {{unreadable}}.",
-    nothing:
-      "Amble nie mógł odczytać swojej bazy danych, więc uruchomił nową. Nie można było odczytać niczego ze starego pliku.",
-    copy: "Nietknięta kopia znajduje się w {{path}}. Amble nigdy go nie usuwa.",
-  },
-  tr: {
-    title: "Amble kayıtlı verilerini kurtardı",
-    partial:
-      "Amble veritabanını okuyamadı, bu yüzden yeni bir tane başlattı. Geri yüklendi: {{restored}}. Okunamadı: {{unreadable}}.",
-    nothing:
-      "Amble veritabanını okuyamadı, bu yüzden yeni bir tane başlattı. Eski dosyadaki hiçbir şey okunamadı.",
-    copy: "El değmemiş bir kopya {{path}} konumundadır. Amble onu asla silmez.",
-  },
-  "zh-TW": {
-    title: "Amble恢復了其保存的數據",
-    partial:
-      "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。已恢復：{{restored}}。無法讀取：{{unreadable}}。",
-    nothing:
-      "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。舊文件中的任何內容都無法讀取。",
-    copy: "未觸及的副本位於 {{path}}。 Amble 永遠不會刪除它。",
   },
 } as const;

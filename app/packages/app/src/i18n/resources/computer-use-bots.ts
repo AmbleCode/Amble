@@ -21,8 +21,7 @@ export const computerUseBotsResources = {
     computerOff: "استخدام الكمبيوتر متوقف، لذا لا تأثير لهذه المفاتيح بعد.",
     empty: "لا يوجد روبوت بحسابات متصلة على هذا الكمبيوتر.",
     loading: "جارٍ تحميل الروبوتات...",
-    failed:
-      "تعذّر تحميل الروبوتات. أعد المحاولة أو حدّث Amble على هذا الكمبيوتر.",
+    failed: "تعذّر تحميل الروبوتات. أعد المحاولة أو حدّث Amble على هذا الكمبيوتر.",
     saveFailed: "تعذّر الحفظ. تعرض المفاتيح ما هو محفوظ.",
     retry: "إعادة المحاولة",
     unnamed: "روبوت بلا اسم {{id}}",
@@ -38,8 +37,7 @@ export const computerUseBotsResources = {
       "El uso del ordenador está desactivado, así que estos interruptores aún no tienen efecto.",
     empty: "No hay ningún Bot con cuentas conectadas en este ordenador.",
     loading: "Cargando Bots...",
-    failed:
-      "No se pudieron cargar los Bots. Reintenta o actualiza Amble en este ordenador.",
+    failed: "No se pudieron cargar los Bots. Reintenta o actualiza Amble en este ordenador.",
     saveFailed: "No se pudo guardar. Los interruptores muestran lo guardado.",
     retry: "Reintentar",
     unnamed: "Bot sin nombre {{id}}",
@@ -55,10 +53,8 @@ export const computerUseBotsResources = {
       "L’utilisation de l’ordinateur est désactivée : ces interrupteurs sont encore sans effet.",
     empty: "Aucun Bot avec des comptes connectés sur cet ordinateur.",
     loading: "Chargement des Bots...",
-    failed:
-      "Impossible de charger les Bots. Réessayez ou mettez à jour Amble sur cet ordinateur.",
-    saveFailed:
-      "Enregistrement impossible. Les interrupteurs montrent ce qui est enregistré.",
+    failed: "Impossible de charger les Bots. Réessayez ou mettez à jour Amble sur cet ordinateur.",
+    saveFailed: "Enregistrement impossible. Les interrupteurs montrent ce qui est enregistré.",
     retry: "Réessayer",
     unnamed: "Bot sans nom {{id}}",
     confirmTitle: "Autoriser {{name}} à utiliser cet ordinateur ?",
@@ -69,14 +65,12 @@ export const computerUseBotsResources = {
   ja: {
     title: "このコンピューターのBot",
     hint: "接続済みアカウントを持つBotは、オンにしない限りこのコンピューターの操作ツールを使えません。その他のBotは上のスイッチに従います。Windowsではアプリ名がウィンドウのタイトルにも一致するため、オンにしたBotはAmbleを含む許可していないアプリに到達でき、承認の要求にも回答できます。",
-    computerOff:
-      "コンピューター操作がオフのため、これらのスイッチはまだ効果がありません。",
+    computerOff: "コンピューター操作がオフのため、これらのスイッチはまだ効果がありません。",
     empty: "このコンピューターに接続済みアカウントを持つBotはありません。",
     loading: "Botを読み込み中...",
     failed:
       "Botを読み込めませんでした。再試行するか、このコンピューターのAmbleを更新してください。",
-    saveFailed:
-      "保存できませんでした。スイッチは保存済みの状態を示しています。",
+    saveFailed: "保存できませんでした。スイッチは保存済みの状態を示しています。",
     retry: "再試行",
     unnamed: "名前のないBot {{id}}",
     confirmTitle: "{{name}}にこのコンピューターの使用を許可しますか？",
@@ -90,8 +84,7 @@ export const computerUseBotsResources = {
     computerOff: "컴퓨터 사용이 꺼져 있어 이 스위치는 아직 효과가 없습니다.",
     empty: "이 컴퓨터에는 연결된 계정이 있는 Bot이 없습니다.",
     loading: "Bot 불러오는 중...",
-    failed:
-      "Bot을 불러오지 못했습니다. 다시 시도하거나 이 컴퓨터의 Amble을 업데이트하세요.",
+    failed: "Bot을 불러오지 못했습니다. 다시 시도하거나 이 컴퓨터의 Amble을 업데이트하세요.",
     saveFailed: "저장하지 못했습니다. 스위치는 저장된 상태를 보여줍니다.",
     retry: "다시 시도",
     unnamed: "이름 없는 Bot {{id}}",
@@ -103,8 +96,7 @@ export const computerUseBotsResources = {
   "pt-BR": {
     title: "Bots neste computador",
     hint: "Bots com contas conectadas não podem usar as ferramentas de uso do computador sem que você os ative. Os outros Bots seguem a chave acima. No Windows um nome de aplicativo também corresponde a títulos de janela, então um Bot ativado pode alcançar aplicativos que você nunca permitiu, incluindo o Amble, e então responder pedidos de aprovação.",
-    computerOff:
-      "O uso do computador está desligado, então estas chaves ainda não têm efeito.",
+    computerOff: "O uso do computador está desligado, então estas chaves ainda não têm efeito.",
     empty: "Nenhum Bot com contas conectadas neste computador.",
     loading: "Carregando Bots...",
     failed:
@@ -120,14 +112,11 @@ export const computerUseBotsResources = {
   ru: {
     title: "Боты на этом компьютере",
     hint: "Боты с подключёнными аккаунтами не могут пользоваться инструментами управления этим компьютером, пока вы их не включите. Остальные боты следуют переключателю выше. В Windows имя приложения совпадает и с заголовками окон, поэтому включённый бот может получить доступ к приложениям, которые вы не разрешали, включая Amble, и затем отвечать на запросы подтверждения.",
-    computerOff:
-      "Управление компьютером выключено, поэтому эти переключатели пока не действуют.",
+    computerOff: "Управление компьютером выключено, поэтому эти переключатели пока не действуют.",
     empty: "На этом компьютере нет ботов с подключёнными аккаунтами.",
     loading: "Загрузка ботов...",
-    failed:
-      "Не удалось загрузить ботов. Повторите попытку или обновите Amble на этом компьютере.",
-    saveFailed:
-      "Не удалось сохранить. Переключатели показывают сохранённое состояние.",
+    failed: "Не удалось загрузить ботов. Повторите попытку или обновите Amble на этом компьютере.",
+    saveFailed: "Не удалось сохранить. Переключатели показывают сохранённое состояние.",
     retry: "Повторить",
     unnamed: "Бот без имени {{id}}",
     confirmTitle: "Разрешить {{name}} использовать этот компьютер?",
@@ -138,13 +127,10 @@ export const computerUseBotsResources = {
   uk: {
     title: "Боти на цьому комп’ютері",
     hint: "Боти з підключеними обліковими записами не можуть користуватися інструментами керування цим комп’ютером, доки ви їх не ввімкнете. Інші боти підкоряються перемикачу вище. У Windows назва програми збігається також із заголовками вікон, тож увімкнений бот може дістатися програм, яких ви не дозволяли, зокрема Amble, і потім відповідати на запити схвалення.",
-    computerOff:
-      "Керування комп’ютером вимкнено, тому ці перемикачі поки не діють.",
-    empty:
-      "На цьому комп’ютері немає ботів із підключеними обліковими записами.",
+    computerOff: "Керування комп’ютером вимкнено, тому ці перемикачі поки не діють.",
+    empty: "На цьому комп’ютері немає ботів із підключеними обліковими записами.",
     loading: "Завантаження ботів...",
-    failed:
-      "Не вдалося завантажити ботів. Спробуйте ще раз або оновіть Amble на цьому комп’ютері.",
+    failed: "Не вдалося завантажити ботів. Спробуйте ще раз або оновіть Amble на цьому комп’ютері.",
     saveFailed: "Не вдалося зберегти. Перемикачі показують збережений стан.",
     retry: "Повторити",
     unnamed: "Бот без назви {{id}}",
@@ -167,108 +153,5 @@ export const computerUseBotsResources = {
     confirmMessage:
       "此 Bot 会读取其已连接账户中的内容，并能以你的身份点击和输入。在 Windows 上，允许应用列表无法限制它：应用名称还会匹配窗口标题，因此它可以访问你从未允许的应用（包括 Amble），进而回应批准请求。允许的浏览器可以访问任何网站。目前还没有接管按钮。关闭后，它之后的电脑操作调用会被拒绝；正在进行的调用会完成。",
     confirmAction: "开启",
-  },
-  de: {
-    title: "Bots auf diesem Computer",
-    hint: "Bots mit verbundenen Konten können die Computernutzungstools dieses Computers nicht verwenden, es sei denn, Sie schalten sie ein. Andere Bots folgen dem Schalter oben. Ein eingeschalteter Bot kann nur die erlaubten Apps nutzen; Amble selbst und seine Genehmigungskarten werden stets abgelehnt.",
-    computerOff:
-      "Die Computernutzung ist deaktiviert, daher haben diese Schalter noch keine Wirkung.",
-    empty: "Nein Bot mit verbundenen Konten auf diesem Computer.",
-    loading: "Laden Bots...",
-    failed:
-      "Bots konnte nicht geladen werden. Versuchen Sie es erneut oder aktualisieren Sie Amble auf diesem Computer.",
-    saveFailed:
-      "Konnte nicht gespeichert werden. Die Schalter zeigen an, was gespeichert wird.",
-    retry: "Erneut versuchen",
-    unnamed: "Unbenannt Bot {{id}}",
-    confirmTitle: "{{name}} diesen Computer benutzen lassen?",
-    confirmMessage:
-      "Dieser Bot liest Inhalte aus seinen verbundenen Konten und kann nur in den zugelassenen Apps klicken und tippen, während Sie möchten. Amble selbst und seine Genehmigungsaufforderungen können niemals kontrolliert werden, und wenn man Bot ausschaltet, wird eine bereits offene Anfrage zurückgezogen. Ein zugelassener Browser kann jede Site erreichen. Es gibt noch keine Schaltfläche „Übernehmen“. Durch das Ausschalten werden spätere Computernutzungsaufrufe verweigert; einer, der bereits läuft, endet.",
-    confirmAction: "Einschalten",
-  },
-  id: {
-    title: "Bots di komputer ini",
-    hint: "Bots dengan akun yang terhubung tidak dapat menggunakan alat penggunaan komputer ini kecuali Anda mengaktifkannya. Lainnya Bots ikuti tombol di atas. Bot yang diaktifkan hanya dapat menggunakan aplikasi yang diizinkan; Amble sendiri dan kartu persetujuannya selalu ditolak.",
-    computerOff:
-      "Penggunaan komputer tidak aktif, jadi tombol-tombol ini belum berpengaruh.",
-    empty: "Tidak ada Bot dengan akun yang terhubung di komputer ini.",
-    loading: "Memuat Bots...",
-    failed:
-      "Tidak dapat memuat Bots. Coba lagi, atau perbarui Amble di komputer ini.",
-    saveFailed: "Tidak dapat menyimpan. Sakelar menunjukkan apa yang disimpan.",
-    retry: "Coba Lagi",
-    unnamed: "Tanpa nama Bot {{id}}",
-    confirmTitle: "Izinkan {{name}} menggunakan komputer ini?",
-    confirmMessage:
-      "Bot ini membaca konten dari akun yang terhubung dan akan dapat mengeklik dan mengetik sesuai keinginan Anda, hanya di aplikasi yang diizinkan. Amble itu sendiri dan permintaan persetujuannya tidak akan pernah dapat dikontrol, dan menonaktifkan Bot akan menarik permintaan yang sudah dibuka. Browser yang diizinkan dapat menjangkau situs mana pun. Belum ada tombol Take over. Mematikannya akan menolak panggilan penggunaan komputer di kemudian hari; yang sudah berjalan selesai.",
-    confirmAction: "Menghidupkan",
-  },
-  it: {
-    title: "Bots su questo computer",
-    hint: "Bots con account collegati non può utilizzare gli strumenti di utilizzo del computer di questo computer a meno che non li attivi. Altri Bots seguono l'interruttore sopra. Un Bot acceso può utilizzare solo le app consentite; Amble stesso e le sue carte di approvazione vengono sempre rifiutati.",
-    computerOff:
-      "L'uso del computer è disattivato, quindi queste opzioni non hanno ancora alcun effetto.",
-    empty: "Nessun Bot con account collegati su questo computer.",
-    loading: "Caricamento Bots...",
-    failed:
-      "Impossibile caricare Bots. Riprova o aggiorna Amble su questo computer.",
-    saveFailed:
-      "Impossibile salvare. Gli interruttori mostrano ciò che è stato salvato.",
-    retry: "Riprova",
-    unnamed: "Senza nome Bot {{id}}",
-    confirmTitle: "Lasciare che {{name}} usi questo computer?",
-    confirmMessage:
-      "Questo Bot legge i contenuti dai suoi account collegati e sarà in grado di fare clic e digitare come te, solo nelle app consentite. Amble stesso e le sue richieste di approvazione non possono mai essere controllati e lo spegnimento di Bot ritira una richiesta che ha già aperto. Un browser consentito può raggiungere qualsiasi sito. Non esiste ancora alcun pulsante Prendi il controllo. Spegnendolo si rifiutano le successive chiamate di utilizzo del computer; uno già in esecuzione finisce.",
-    confirmAction: "Accendi",
-  },
-  pl: {
-    title: "Bots na tym komputerze",
-    hint: "Bots z połączonymi kontami nie może korzystać z narzędzi do obsługi komputera na tym komputerze, chyba że je włączysz. Inne Bots skorzystaj z przełącznika powyżej. Włączony Bot może korzystać tylko z dozwolonych aplikacji; Amble sam i jego karty akceptacji są zawsze odrzucane.",
-    computerOff:
-      "Korzystanie z komputera jest wyłączone, więc te przełączniki jeszcze nie działają.",
-    empty: "Nie Bot z podłączonymi kontami na tym komputerze.",
-    loading: "Ładowanie Bots...",
-    failed:
-      "Nie można załadować Bots. Spróbuj ponownie lub zaktualizuj Amble na tym komputerze.",
-    saveFailed:
-      "Nie udało się zapisać. Przełączniki pokazują, co zostało zapisane.",
-    retry: "Spróbuj ponownie",
-    unnamed: "Bez nazwy Bot {{id}}",
-    confirmTitle: "Zezwolić {{name}} na korzystanie z tego komputera?",
-    confirmMessage:
-      "To Bot odczytuje zawartość z połączonych kont i będzie mogło klikać i pisać tak jak Ty, tylko w dozwolonych aplikacjach. Sam Amble i jego monity o zatwierdzenie nigdy nie mogą być kontrolowane, a wyłączenie Bot wycofuje już otwarte żądanie. Dozwolona przeglądarka może uzyskać dostęp do dowolnej witryny. Nie ma jeszcze przycisku Przejmij. Wyłączenie powoduje odrzucenie późniejszych połączeń z komputerem; jeden już uruchomiony kończy się.",
-    confirmAction: "Włączać",
-  },
-  tr: {
-    title: "Bots bu bilgisayarda",
-    hint: "Bağlı hesaplara sahip Bots, siz onları açmadığınız sürece bu bilgisayarın bilgisayar kullanım araçlarını kullanamaz. Diğer Bots yukarıdaki anahtarı takip eder. Açılan Bot yalnızca izin verilen uygulamaları kullanabilir; Amble'in kendisi ve onay kartları her zaman reddedilir.",
-    computerOff:
-      "Bilgisayar kullanımı kapalı olduğundan bu anahtarların henüz bir etkisi yoktur.",
-    empty: "Bu bilgisayarda bağlı hesap olan Bot yok.",
-    loading: "Bots yükleniyor...",
-    failed:
-      "Bots yüklenemedi. Bu bilgisayarda Amble dosyasını yeniden deneyin veya güncelleyin.",
-    saveFailed: "Kaydedilemedi. Anahtarlar neyin kaydedildiğini gösterir.",
-    retry: "Yeniden Dene",
-    unnamed: "İsimsiz Bot {{id}}",
-    confirmTitle: "{{name}} bu bilgisayarı kullansın mı?",
-    confirmMessage:
-      "Bu Bot, bağlı hesaplarındaki içeriği okur ve yalnızca izin verilen uygulamalarda sizin adınıza tıklayıp yazabilir. Amble'nin kendisi ve onay istemleri asla kontrol edilemez ve Bot'un kapatılması, halihazırda açık olan bir isteği geri çeker. İzin verilen bir tarayıcı herhangi bir siteye erişebilir. Henüz Devralma butonu yok. Kapatılması, daha sonraki bilgisayar kullanım çağrılarının reddedilmesini sağlar; zaten çalışan biri bitiyor.",
-    confirmAction: "Açma",
-  },
-  "zh-TW": {
-    title: "Bots在此計算機上",
-    hint: "Bots 連線的帳戶無法使用這台電腦的電腦使用工具，除非您將其開啟。其他Bots遵循上面的開關。開啟的Bot只能使用允許的應用程式； Amble 本身及其批准卡總是被拒絕。",
-    computerOff: "電腦使用已關閉，因此這些開關尚未生效。",
-    empty: "此電腦上沒有已連線的帳戶 Bot。",
-    loading: "正在載入 Bots...",
-    failed: "無法載入 Bots。重試或更新此計算機上的 Amble。",
-    saveFailed: "無法保存。開關顯示已儲存的內容。",
-    retry: "重試",
-    unnamed: "未命名 Bot {{id}}",
-    confirmTitle: "讓{{name}}使用這台電腦？",
-    confirmMessage:
-      "此 Bot 從其連接的帳戶中讀取內容，並且只能在允許的應用程式中按一下並輸入內容。 Amble 本身及其批准提示永遠無法控制，關閉 Bot 會撤回已開啟的請求。允許的瀏覽器可以存取任何網站。目前還沒有「接管」按鈕。將其關閉會拒絕其以後使用計算機的呼叫；一個已經運行完畢。",
-    confirmAction: "打開",
   },
 };

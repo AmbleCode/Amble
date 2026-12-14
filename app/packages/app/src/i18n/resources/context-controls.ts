@@ -135,8 +135,7 @@ export const contextControlsResources: Record<SupportedLocale, Copy> = {
       "不覆盖其他提供商、Shell 命令、辅助代理、未跟踪/新增/删除/链接/排除文件、外部操作及没有观察证据的历史。",
     editorCoverage:
       "文件检查点：适用于任何提供商，涵盖符合条件的编辑器保存、手动里程碑和恢复前内容。可在源码面板检查各版本。",
-    protection:
-      "较新的手动工作将阻止恢复。请保留并比较两个版本后再编辑；不提供强制覆盖。",
+    protection: "较新的手动工作将阻止恢复。请保留并比较两个版本后再编辑；不提供强制覆盖。",
     limits:
       "仅限本地主机和项目。消息证据：当前会话、32 个锚点、64 次编辑/文件、每文件 128 KiB、预览 256 KiB；一次性审查在 2 分钟后失效。编辑器历史：每文件 20 个快照或 4 MiB。",
   },
@@ -154,95 +153,5 @@ export const contextControlsResources: Record<SupportedLocale, Copy> = {
       "يمنع العمل اليدوي الأحدث الاستعادة. احتفظ بالنسختين وقارنهما قبل اختيار تعديل؛ لا استبدال قسري.",
     limits:
       "محلية للمضيف ومرتبطة بالمشروع. أدلة الرسائل: الجلسة الحالية، 32 مرساة، 64 تعديلًا/ملفًا، 128 KiB للملف، معاينة 256 KiB؛ مراجعة لمرة واحدة تنتهي بعد دقيقتين. المحرر: 20 لقطة أو 4 MiB للملف.",
-  },
-  de: {
-    restoreStopped:
-      "Die Wiederherstellung wurde gestoppt. Die folgenden Versionen stammen aus der früheren Rezension; Die aktuellen Dateien haben sich möglicherweise geändert. Behalten Sie beide Versionen, überprüfen Sie die aktuellen Dateien und gehen Sie für eine neue Überprüfung zurück. (REWIND_REVIEW_REQUIRED)",
-    coverage: "Was ist geschützt?",
-    messageCoverage:
-      "Nachricht rückgängig machen: Vordergrund beobachtet Claude Änderungen nur an vorhandener verfolgter Quelle schreiben/bearbeiten. Bereits bestehende manuelle Änderungen in anderen nachverfolgten Dateien bleiben ausgeschlossen und müssen unverändert bleiben.",
-    notCovered:
-      "Andere Anbieter, Shell-Befehle, Hilfsprogramme, nicht verfolgte/neue/gelöschte/verknüpfte/ausgeschlossene Dateien, externe Aktionen und Verlauf ohne beobachtete Beweise werden nicht durch die geschützte Nachricht „Rückgängig“ abgedeckt.",
-    editorCoverage:
-      "Dateiprüfpunkte: berechtigte Editor-Speicherungen, manuelle Meilensteine ​​und Inhalte vor der Wiederherstellung, bei jedem Anbieter. Öffnen Sie Dateiprüfpunkte im Quellbereich, um Versionen zu überprüfen.",
-    protection:
-      "Neuere Handarbeit blockiert Restaurierung. Behalten Sie beide Versionen und vergleichen Sie sie, bevor Sie eine Bearbeitung auswählen. kein erzwungenes Überschreiben.",
-    limits:
-      "Hostlokal und projektgebunden. Nachrichtennachweis: aktuelle Sitzung, 32 Anker, 64 Bearbeitungen/Dateien, 128 KiB/Datei, 256 KiB Vorschau; Die einmalige Überprüfung läuft in 2 Minuten ab. Editor-Verlauf: 20 Snapshots oder 4 MiB/Datei.",
-  },
-  id: {
-    restoreStopped:
-      "Restorasi terhenti. Versi di bawah ini berasal dari tinjauan sebelumnya; file saat ini mungkin telah berubah. Simpan kedua versi, periksa file saat ini dan kembali untuk tinjauan baru. (REWIND_REVIEW_REQUIRED)",
-    coverage: "Apa yang dilindungi?",
-    messageCoverage:
-      "Pesan Undo: observasi latar depan Claude Tulis/Edit perubahan hanya pada sumber terlacak yang ada. Perubahan manual yang sudah ada sebelumnya pada file lain yang dilacak tetap dikecualikan dan tidak boleh diubah.",
-    notCovered:
-      "Penyedia lain, perintah shell, pembantu, file yang tidak terlacak/baru/dihapus/tertaut/dikecualikan, tindakan eksternal dan riwayat tanpa bukti yang diamati tidak tercakup dalam pesan yang dilindungi Undo.",
-    editorCoverage:
-      "Pos pemeriksaan file: penyimpanan editor yang memenuhi syarat, pencapaian manual, dan konten pra-pemulihan, dengan penyedia mana pun. Buka Pos pemeriksaan file di panel sumber untuk memeriksa versi.",
-    protection:
-      "Pekerjaan manual yang lebih baru menghalangi restorasi. Simpan kedua versi dan bandingkan sebelum memilih pengeditan; tidak ada penimpaan paksa.",
-    limits:
-      "Host-lokal dan terikat proyek. Bukti pesan: sesi saat ini, 32 jangkar, 64 suntingan/file, 128 KiB/file, 256 pratinjau KiB; ulasan sekali pakai berakhir dalam 2 menit. Riwayat editor: 20 snapshot atau 4 MiB/file.",
-  },
-  it: {
-    restoreStopped:
-      "Il restauro si è fermato. Le versioni seguenti provengono dalla recensione precedente; i file correnti potrebbero essere cambiati. Conserva entrambe le versioni, esamina i file correnti e torna indietro per una nuova revisione. (REWIND_REVIEW_REQUIRED)",
-    coverage: "Cosa è protetto?",
-    messageCoverage:
-      "Messaggio Annulla: primo piano osservato Claude Scrivi/modifica le modifiche solo nella sorgente tracciata esistente. Le modifiche manuali preesistenti in altri file tracciati rimangono escluse e devono rimanere invariate.",
-    notCovered:
-      "Altri provider, comandi shell, helper, file non tracciati/nuovi/eliminati/collegati/esclusi, azioni esterne e cronologia senza prove osservate non sono coperti dal messaggio protetto Annulla.",
-    editorCoverage:
-      "Punti di controllo dei file: salvataggi idonei dell'editor, tappe manuali e contenuti pre-ripristino, con qualsiasi provider. Apri checkpoint file nel riquadro origine per controllare le versioni.",
-    protection:
-      "Il lavoro manuale più recente blocca il restauro. Conserva entrambe le versioni e confrontale prima di scegliere una modifica; nessuna sovrascrittura forzata.",
-    limits:
-      "Host locale e legato al progetto. Prova del messaggio: sessione corrente, 32 ancore, 64 modifiche/file, 128 KiB/file, anteprima 256 KiB; la revisione monouso scade tra 2 minuti. Cronologia dell'editor: 20 istantanee o 4 MiB/file.",
-  },
-  pl: {
-    restoreStopped:
-      "Przywracanie zatrzymane. Poniższe wersje pochodzą z wcześniejszej recenzji; bieżące pliki mogły ulec zmianie. Zachowaj obie wersje, sprawdź bieżące pliki i wróć do nowej recenzji. (REWIND_REVIEW_REQUIRED)",
-    coverage: "Co jest chronione?",
-    messageCoverage:
-      "Wiadomość Cofnij: zaobserwowany pierwszy plan Claude Zapisz/edytuj zmiany tylko w istniejącym śledzonym źródle. Istniejące wcześniej ręczne zmiany w innych śledzonych plikach pozostają wykluczone i muszą pozostać niezmienione.",
-    notCovered:
-      "Inni dostawcy, polecenia powłoki, pomocnicy, nieśledzone/nowe/usunięte/połączone/wykluczone pliki, działania zewnętrzne i historia bez zaobserwowanych dowodów nie są objęte chronioną wiadomością Cofnij.",
-    editorCoverage:
-      "Punkty kontrolne plików: zapisywanie kwalifikujących się edytorów, ręczne kamienie milowe i wstępne przywracanie zawartości u dowolnego dostawcy. Otwórz punkty kontrolne pliku w panelu źródłowym, aby sprawdzić wersje.",
-    protection:
-      "Nowsze ręczne przywracanie bloków roboczych. Zachowaj obie wersje i porównaj je przed wybraniem edycji; bez wymuszonego nadpisywania.",
-    limits:
-      "Host lokalny i związany z projektem. Dowody wiadomości: bieżąca sesja, 32 kotwice, 64 edycje/pliki, 128 KiB/plik, 256 KiB podglądu; jednorazowa recenzja wygasa za 2 minuty. Historia edytora: 20 migawek lub 4 MiB/plik.",
-  },
-  tr: {
-    restoreStopped:
-      "Restorasyon durduruldu. Aşağıdaki sürümler önceki incelemeden alınmıştır; mevcut dosyalar değişmiş olabilir. Her iki sürümü de saklayın, mevcut dosyaları inceleyin ve yeni bir inceleme için Geri dönün. (REWIND_REVIEW_REQUIRED)",
-    coverage: "Ne korunuyor?",
-    messageCoverage:
-      "Mesaj Geri Al: gözlemlenen ön plan Claude Değişiklikleri yalnızca mevcut izlenen kaynağa yazın/düzenleyin. İzlenen diğer dosyalardaki önceden mevcut manuel değişiklikler hariç tutulur ve değiştirilmeden kalmalıdır.",
-    notCovered:
-      "Diğer sağlayıcılar, kabuk komutları, yardımcılar, izlenmeyen/yeni/silinmiş/bağlantılı/hariç tutulan dosyalar, harici eylemler ve gözlemlenen kanıtların bulunmadığı geçmiş, korumalı Geri Al mesajı kapsamında değildir.",
-    editorCoverage:
-      "Dosya kontrol noktaları: herhangi bir sağlayıcıyla uygun düzenleyici kayıtları, manuel kilometre taşları ve ön geri yükleme içerikleri. Sürümleri incelemek için kaynak bölmesinde Dosya denetim noktalarını açın.",
-    protection:
-      "Daha yeni manuel çalışma bloklarının restorasyonu. Her iki sürümü de saklayın ve bir düzenleme seçmeden önce bunları karşılaştırın; zorla üzerine yazma yok.",
-    limits:
-      "Yerel ana makine ve projeye bağlı. Mesaj kanıtı: mevcut oturum, 32 bağlantı, 64 düzenleme/dosya, 128 KiB/dosya, 256 KiB önizleme; Tek kullanımlık incelemenin süresi 2 dakika içinde dolar. Düzenleyici geçmişi: 20 anlık görüntü veya 4 MiB/dosya.",
-  },
-  "zh-TW": {
-    restoreStopped:
-      "恢復停止了。以下版本來自早期的評論；目前文件可能已更改。保留兩個版本，檢查目前文件並返回進行新的審查。 （REWIND_REVIEW_REQUIRED）",
-    coverage: "什麼受到保護？",
-    messageCoverage:
-      "訊息撤銷：觀察到的前台 Claude 僅寫入/編輯現有追蹤來源的變更。其他追蹤文件中預先存在的手動變更將被排除，並且必須保持不變。",
-    notCovered:
-      "受保護的訊息撤銷不涵蓋其他提供者、shell 命令、幫助程式、未追蹤/新建/刪除/連結/排除的檔案、外部操作和沒有觀察到證據的歷史記錄。",
-    editorCoverage:
-      "文件檢查點：合格的編輯器保存、手動里程碑和預恢復內容，與任何提供者一起。在來源窗格中開啟檔案檢查點以檢查版本。",
-    protection:
-      "較新的手動工作區塊恢復。保留兩個版本並在選擇編輯之前進行比較；沒有強制覆蓋。",
-    limits:
-      "主機本地和專案綁定。訊息證據：當前會話，32 個錨點，64 個編輯/文件，128 KiB/文件，256 KiB 預覽；一次性審核將在 2 分鐘後過期。編輯器歷史記錄：20 個快照或 4 MiB/檔案。",
   },
 };

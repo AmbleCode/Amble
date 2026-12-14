@@ -8,17 +8,14 @@ export const botsCheckInsResources = {
     title: "Check-ins",
     hint: "A check-in looks at one thing for you and leaves a short note. It only looks and reports, and nothing starts until you choose when.",
     loading: "Reading check-ins…",
-    unavailable:
-      "Check-ins are unavailable until this computer is connected and up to date.",
+    unavailable: "Check-ins are unavailable until this computer is connected and up to date.",
     denied: "Only the owner of this computer can manage check-ins.",
     loadError: "Couldn't read check-ins.",
     retry: "Try again",
-    empty:
-      "No check-ins yet. Add one to have this Bot look at something and report back.",
+    empty: "No check-ins yet. Add one to have this Bot look at something and report back.",
     add: "New check-in",
     subject: "What to check on",
-    subjectHint:
-      "A few words, for example Launch brief in Notion or Your inbox.",
+    subjectHint: "A few words, for example Launch brief in Notion or Your inbox.",
     focus: "What to look for",
     focusHint: "Optional. Say what counts as worth telling you.",
     trigger: "When to check in",
@@ -58,8 +55,7 @@ export const botsCheckInsResources = {
     more: "{{count}} more in Scheduled & activity",
     errSubject: "Say what to check on.",
     errTooLong: "That text is too long.",
-    errSecret:
-      "Remove passwords, keys and tokens from the text. A check-in never needs them.",
+    errSecret: "Remove passwords, keys and tokens from the text. A check-in never needs them.",
     errTrigger: "Choose when to check in.",
     errCadence: "Choose how often.",
     errBusy: "This chat is busy. Try again when it is idle.",
@@ -75,17 +71,14 @@ export const botsCheckInsResources = {
     offerDecline: "Not now",
     offerDeclined: "No check-in on {{subject}}. You can add one in Check-ins.",
     offerOn: "A check-in on {{subject}} is set up. Change it in Check-ins.",
-    errDuplicate:
-      "You already have “{{name}}”. Change or remove it instead of adding another.",
+    errDuplicate: "You already have “{{name}}”. Change or remove it instead of adding another.",
     itemsTitle: "Needs you",
     itemFrom: "From the check-in on {{subject}}",
     itemWork: "Work on it",
     itemHide: "Hide",
-    itemStaged:
-      "Added to your message box. Review it and send when you are ready.",
+    itemStaged: "Added to your message box. Review it and send when you are ready.",
     itemStagedAlready: "That is already in your message box.",
-    errStage:
-      "Couldn't add it to your message box. Open this chat and try again. ({{code}})",
+    errStage: "Couldn't add it to your message box. Open this chat and try again. ({{code}})",
     itemFromBot: "From {{bot}}'s check-in on {{subject}}",
   },
   es: {
@@ -94,12 +87,10 @@ export const botsCheckInsResources = {
     loading: "Leyendo revisiones…",
     unavailable:
       "Las revisiones no están disponibles hasta que este ordenador esté conectado y actualizado.",
-    denied:
-      "Solo el propietario de este ordenador puede gestionar las revisiones.",
+    denied: "Solo el propietario de este ordenador puede gestionar las revisiones.",
     loadError: "No se pudieron leer las revisiones.",
     retry: "Reintentar",
-    empty:
-      "Aún no hay revisiones. Añade una para que este Bot mire algo e informe.",
+    empty: "Aún no hay revisiones. Añade una para que este Bot mire algo e informe.",
     add: "Nueva revisión",
     subject: "Qué revisar",
     subjectHint:
@@ -143,15 +134,13 @@ export const botsCheckInsResources = {
     more: "{{count}} más en Programado y actividad",
     errSubject: "Indica qué revisar.",
     errTooLong: "Ese texto es demasiado largo.",
-    errSecret:
-      "Quita contraseñas, claves y tokens del texto. Una revisión nunca los necesita.",
+    errSecret: "Quita contraseñas, claves y tokens del texto. Una revisión nunca los necesita.",
     errTrigger: "Elige cuándo revisar.",
     errCadence: "Elige la frecuencia.",
     errBusy: "Este chat está ocupado. Inténtalo de nuevo cuando esté libre.",
     errPaused: "Los Bots están en pausa en este ordenador. Reanúdalos primero.",
     errFloor: "Eso es más a menudo que el mínimo de 15 minutos.",
-    errCap:
-      "Has alcanzado el límite de ejecuciones programadas. Pausa una primero.",
+    errCap: "Has alcanzado el límite de ejecuciones programadas. Pausa una primero.",
     errFailed: "No se pudo completar. No se cambió nada. ({{code}})",
     offerTitle: "¿Vigilar {{subject}}?",
     offerBody:
@@ -159,17 +148,14 @@ export const botsCheckInsResources = {
     offerFocus: "Qué buscar: {{focus}}",
     offerAccept: "Activar",
     offerDecline: "Ahora no",
-    offerDeclined:
-      "No hay revisión de {{subject}}. Puedes añadir una en Revisiones.",
+    offerDeclined: "No hay revisión de {{subject}}. Puedes añadir una en Revisiones.",
     offerOn: "Ya hay una revisión de {{subject}}. Cámbiala en Revisiones.",
-    errDuplicate:
-      "Ya tienes «{{name}}». Cámbiala o elimínala en lugar de añadir otra.",
+    errDuplicate: "Ya tienes «{{name}}». Cámbiala o elimínala en lugar de añadir otra.",
     itemsTitle: "Necesita tu atención",
     itemFrom: "De la revisión de {{subject}}",
     itemWork: "Trabajar en ello",
     itemHide: "Ocultar",
-    itemStaged:
-      "Añadido a tu cuadro de mensaje. Revísalo y envíalo cuando quieras.",
+    itemStaged: "Añadido a tu cuadro de mensaje. Revísalo y envíalo cuando quieras.",
     itemStagedAlready: "Eso ya está en tu cuadro de mensaje.",
     errStage:
       "No se pudo añadir a tu cuadro de mensaje. Abre este chat e inténtalo de nuevo. ({{code}})",
@@ -181,8 +167,7 @@ export const botsCheckInsResources = {
     loading: "Lecture des points de suivi…",
     unavailable:
       "Les points de suivi sont indisponibles tant que cet ordinateur n'est pas connecté et à jour.",
-    denied:
-      "Seul le propriétaire de cet ordinateur peut gérer les points de suivi.",
+    denied: "Seul le propriétaire de cet ordinateur peut gérer les points de suivi.",
     loadError: "Impossible de lire les points de suivi.",
     retry: "Réessayer",
     empty:
@@ -236,11 +221,9 @@ export const botsCheckInsResources = {
     errTrigger: "Choisissez quand faire le point.",
     errCadence: "Choisissez la fréquence.",
     errBusy: "Cette conversation est occupée. Réessayez quand elle sera libre.",
-    errPaused:
-      "Les Bots sont en pause sur cet ordinateur. Reprenez-les d'abord.",
+    errPaused: "Les Bots sont en pause sur cet ordinateur. Reprenez-les d'abord.",
     errFloor: "C'est plus fréquent que le minimum de 15 minutes.",
-    errCap:
-      "Vous avez atteint la limite d'exécutions planifiées. Mettez-en une en pause d'abord.",
+    errCap: "Vous avez atteint la limite d'exécutions planifiées. Mettez-en une en pause d'abord.",
     errFailed: "Impossible de terminer. Rien n'a été modifié. ({{code}})",
     offerTitle: "Surveiller {{subject}} ?",
     offerBody:
@@ -250,16 +233,14 @@ export const botsCheckInsResources = {
     offerDecline: "Pas maintenant",
     offerDeclined:
       "Aucun point de suivi sur {{subject}}. Vous pouvez en ajouter un dans Points de suivi.",
-    offerOn:
-      "Un point de suivi sur {{subject}} est en place. Modifiez-le dans Points de suivi.",
+    offerOn: "Un point de suivi sur {{subject}} est en place. Modifiez-le dans Points de suivi.",
     errDuplicate:
       "Vous avez déjà « {{name}} ». Modifiez-le ou supprimez-le plutôt que d'en ajouter un autre.",
     itemsTitle: "Attend votre réponse",
     itemFrom: "Du point de suivi sur {{subject}}",
     itemWork: "S'en occuper",
     itemHide: "Masquer",
-    itemStaged:
-      "Ajouté à votre zone de message. Relisez-le et envoyez-le quand vous voulez.",
+    itemStaged: "Ajouté à votre zone de message. Relisez-le et envoyez-le quand vous voulez.",
     itemStagedAlready: "C'est déjà dans votre zone de message.",
     errStage:
       "Impossible de l'ajouter à votre zone de message. Ouvrez cette conversation et réessayez. ({{code}})",
@@ -271,12 +252,10 @@ export const botsCheckInsResources = {
     loading: "Lendo verificações…",
     unavailable:
       "As verificações ficam indisponíveis até este computador estar conectado e atualizado.",
-    denied:
-      "Somente o proprietário deste computador pode gerenciar verificações.",
+    denied: "Somente o proprietário deste computador pode gerenciar verificações.",
     loadError: "Não foi possível ler as verificações.",
     retry: "Tentar de novo",
-    empty:
-      "Ainda não há verificações. Adicione uma para este Bot olhar algo e informar.",
+    empty: "Ainda não há verificações. Adicione uma para este Bot olhar algo e informar.",
     add: "Nova verificação",
     subject: "O que verificar",
     subjectHint:
@@ -320,8 +299,7 @@ export const botsCheckInsResources = {
     more: "Mais {{count}} em Agendado e atividade",
     errSubject: "Diga o que verificar.",
     errTooLong: "Esse texto é longo demais.",
-    errSecret:
-      "Tire senhas, chaves e tokens do texto. Uma verificação nunca precisa deles.",
+    errSecret: "Tire senhas, chaves e tokens do texto. Uma verificação nunca precisa deles.",
     errTrigger: "Escolha quando verificar.",
     errCadence: "Escolha a frequência.",
     errBusy: "Esta conversa está ocupada. Tente de novo quando estiver livre.",
@@ -335,17 +313,14 @@ export const botsCheckInsResources = {
     offerFocus: "O que procurar: {{focus}}",
     offerAccept: "Ativar",
     offerDecline: "Agora não",
-    offerDeclined:
-      "Nenhuma verificação de {{subject}}. Você pode adicionar uma em Verificações.",
+    offerDeclined: "Nenhuma verificação de {{subject}}. Você pode adicionar uma em Verificações.",
     offerOn: "Há uma verificação de {{subject}}. Altere-a em Verificações.",
-    errDuplicate:
-      "Você já tem “{{name}}”. Altere ou remova em vez de adicionar outra.",
+    errDuplicate: "Você já tem “{{name}}”. Altere ou remova em vez de adicionar outra.",
     itemsTitle: "Precisa de você",
     itemFrom: "Da verificação de {{subject}}",
     itemWork: "Trabalhar nisso",
     itemHide: "Ocultar",
-    itemStaged:
-      "Adicionado à sua caixa de mensagem. Revise e envie quando quiser.",
+    itemStaged: "Adicionado à sua caixa de mensagem. Revise e envie quando quiser.",
     itemStagedAlready: "Isso já está na sua caixa de mensagem.",
     errStage:
       "Não foi possível adicionar à sua caixa de mensagem. Abra este chat e tente de novo. ({{code}})",
@@ -355,17 +330,14 @@ export const botsCheckInsResources = {
     title: "Проверки",
     hint: "Проверка смотрит за одной вещью и оставляет короткую заметку. Она только смотрит и сообщает, и ничего не начинается, пока вы не выберете когда.",
     loading: "Чтение проверок…",
-    unavailable:
-      "Проверки недоступны, пока этот компьютер не подключён и не обновлён.",
+    unavailable: "Проверки недоступны, пока этот компьютер не подключён и не обновлён.",
     denied: "Управлять проверками может только владелец этого компьютера.",
     loadError: "Не удалось прочитать проверки.",
     retry: "Повторить",
-    empty:
-      "Проверок пока нет. Добавьте одну, чтобы этот Bot посмотрел что-то и сообщил.",
+    empty: "Проверок пока нет. Добавьте одну, чтобы этот Bot посмотрел что-то и сообщил.",
     add: "Новая проверка",
     subject: "За чем следить",
-    subjectHint:
-      "Несколько слов, например Бриф запуска в Notion или Ваши входящие.",
+    subjectHint: "Несколько слов, например Бриф запуска в Notion или Ваши входящие.",
     focus: "Что искать",
     focusHint: "Необязательно. Укажите, о чём стоит сообщать.",
     trigger: "Когда проверять",
@@ -376,8 +348,7 @@ export const botsCheckInsResources = {
     cadence: "Как часто",
     cadencePlaceholder: "Выберите частоту",
     cadenceFloor: "Не чаще, чем раз в 15 минут.",
-    manualNote:
-      "Сама ничего не запускается. Нажмите «Проверить сейчас», когда нужно.",
+    manualNote: "Сама ничего не запускается. Нажмите «Проверить сейчас», когда нужно.",
     sourceNote:
       "Проверка, реагирующая на подключённый источник, настраивается в разделе «Задачи», где вы сначала проверяете точный источник.",
     sourceOpen: "Настроить в задачах",
@@ -406,16 +377,13 @@ export const botsCheckInsResources = {
     more: "Ещё {{count}} в разделе «По расписанию и активность»",
     errSubject: "Укажите, за чем следить.",
     errTooLong: "Текст слишком длинный.",
-    errSecret:
-      "Уберите из текста пароли, ключи и токены. Проверке они не нужны.",
+    errSecret: "Уберите из текста пароли, ключи и токены. Проверке они не нужны.",
     errTrigger: "Выберите, когда проверять.",
     errCadence: "Выберите частоту.",
     errBusy: "Этот чат занят. Повторите, когда он освободится.",
-    errPaused:
-      "Bots на этом компьютере приостановлены. Сначала возобновите их.",
+    errPaused: "Bots на этом компьютере приостановлены. Сначала возобновите их.",
     errFloor: "Это чаще минимума в 15 минут.",
-    errCap:
-      "Достигнут предел запусков по расписанию. Сначала приостановите один.",
+    errCap: "Достигнут предел запусков по расписанию. Сначала приостановите один.",
     errFailed: "Не удалось выполнить. Ничего не изменилось. ({{code}})",
     offerTitle: "Следить за «{{subject}}»?",
     offerBody:
@@ -423,38 +391,30 @@ export const botsCheckInsResources = {
     offerFocus: "Что искать: {{focus}}",
     offerAccept: "Включить",
     offerDecline: "Не сейчас",
-    offerDeclined:
-      "Проверки «{{subject}}» нет. Её можно добавить в разделе «Проверки».",
-    offerOn:
-      "Проверка «{{subject}}» настроена. Измените её в разделе «Проверки».",
-    errDuplicate:
-      "У вас уже есть «{{name}}». Измените или удалите её, а не добавляйте ещё одну.",
+    offerDeclined: "Проверки «{{subject}}» нет. Её можно добавить в разделе «Проверки».",
+    offerOn: "Проверка «{{subject}}» настроена. Измените её в разделе «Проверки».",
+    errDuplicate: "У вас уже есть «{{name}}». Измените или удалите её, а не добавляйте ещё одну.",
     itemsTitle: "Нужно ваше внимание",
     itemFrom: "Из проверки «{{subject}}»",
     itemWork: "Заняться этим",
     itemHide: "Скрыть",
-    itemStaged:
-      "Добавлено в поле сообщения. Проверьте и отправьте, когда будете готовы.",
+    itemStaged: "Добавлено в поле сообщения. Проверьте и отправьте, когда будете готовы.",
     itemStagedAlready: "Это уже в поле сообщения.",
-    errStage:
-      "Не удалось добавить в поле сообщения. Откройте этот чат и повторите. ({{code}})",
+    errStage: "Не удалось добавить в поле сообщения. Откройте этот чат и повторите. ({{code}})",
     itemFromBot: "Из проверки «{{subject}}» у {{bot}}",
   },
   uk: {
     title: "Перевірки",
     hint: "Перевірка стежить за однією річчю й залишає коротку нотатку. Вона лише дивиться й повідомляє, і нічого не починається, доки ви не оберете коли.",
     loading: "Читання перевірок…",
-    unavailable:
-      "Перевірки недоступні, доки цей комп'ютер не підключено й не оновлено.",
+    unavailable: "Перевірки недоступні, доки цей комп'ютер не підключено й не оновлено.",
     denied: "Керувати перевірками може лише власник цього комп'ютера.",
     loadError: "Не вдалося прочитати перевірки.",
     retry: "Повторити",
-    empty:
-      "Перевірок поки немає. Додайте одну, щоб цей Bot подивився на щось і повідомив.",
+    empty: "Перевірок поки немає. Додайте одну, щоб цей Bot подивився на щось і повідомив.",
     add: "Нова перевірка",
     subject: "За чим стежити",
-    subjectHint:
-      "Кілька слів, наприклад Бриф запуску в Notion або Ваші вхідні.",
+    subjectHint: "Кілька слів, наприклад Бриф запуску в Notion або Ваші вхідні.",
     focus: "Що шукати",
     focusHint: "Необов'язково. Вкажіть, про що варто повідомляти.",
     trigger: "Коли перевіряти",
@@ -465,8 +425,7 @@ export const botsCheckInsResources = {
     cadence: "Як часто",
     cadencePlaceholder: "Оберіть частоту",
     cadenceFloor: "Не частіше, ніж раз на 15 хвилин.",
-    manualNote:
-      "Сама нічого не запускається. Натисніть «Перевірити зараз», коли потрібно.",
+    manualNote: "Сама нічого не запускається. Натисніть «Перевірити зараз», коли потрібно.",
     sourceNote:
       "Перевірка, що реагує на підключене джерело, налаштовується в розділі «Завдання», де ви спочатку переглядаєте точне джерело.",
     sourceOpen: "Налаштувати в завданнях",
@@ -495,8 +454,7 @@ export const botsCheckInsResources = {
     more: "Ще {{count}} у розділі «За розкладом і активність»",
     errSubject: "Вкажіть, за чим стежити.",
     errTooLong: "Текст задовгий.",
-    errSecret:
-      "Приберіть із тексту паролі, ключі й токени. Перевірці вони не потрібні.",
+    errSecret: "Приберіть із тексту паролі, ключі й токени. Перевірці вони не потрібні.",
     errTrigger: "Оберіть, коли перевіряти.",
     errCadence: "Оберіть частоту.",
     errBusy: "Цей чат зайнятий. Повторіть, коли він звільниться.",
@@ -510,18 +468,14 @@ export const botsCheckInsResources = {
     offerFocus: "Що шукати: {{focus}}",
     offerAccept: "Увімкнути",
     offerDecline: "Не зараз",
-    offerDeclined:
-      "Перевірки «{{subject}}» немає. Її можна додати в розділі «Перевірки».",
-    offerOn:
-      "Перевірку «{{subject}}» налаштовано. Змініть її в розділі «Перевірки».",
-    errDuplicate:
-      "У вас уже є «{{name}}». Змініть або видаліть її, а не додавайте ще одну.",
+    offerDeclined: "Перевірки «{{subject}}» немає. Її можна додати в розділі «Перевірки».",
+    offerOn: "Перевірку «{{subject}}» налаштовано. Змініть її в розділі «Перевірки».",
+    errDuplicate: "У вас уже є «{{name}}». Змініть або видаліть її, а не додавайте ще одну.",
     itemsTitle: "Потрібна ваша увага",
     itemFrom: "З перевірки «{{subject}}»",
     itemWork: "Зайнятися цим",
     itemHide: "Приховати",
-    itemStaged:
-      "Додано в поле повідомлення. Перегляньте й надішліть, коли будете готові.",
+    itemStaged: "Додано в поле повідомлення. Перегляньте й надішліть, коли будете готові.",
     itemStagedAlready: "Це вже в полі повідомлення.",
     errStage:
       "Не вдалося додати в поле повідомлення. Відкрийте цей чат і спробуйте ще раз. ({{code}})",
@@ -550,11 +504,9 @@ export const botsCheckInsResources = {
     cadencePlaceholder: "اختر التكرار",
     cadenceFloor: "ليس أكثر من مرة كل 15 دقيقة.",
     manualNote: "لا شيء يعمل من تلقاء نفسه. استخدم «تابع الآن» عندما تريد.",
-    sourceNote:
-      "المتابعة التي تتفاعل مع مصدر متصل تُعدّ ضمن المهام، حيث تراجع المصدر بدقة أولًا.",
+    sourceNote: "المتابعة التي تتفاعل مع مصدر متصل تُعدّ ضمن المهام، حيث تراجع المصدر بدقة أولًا.",
     sourceOpen: "الإعداد في المهام",
-    safety:
-      "يُطلب من المتابعة أن تنظر وتُبلغ لا أن تغيّر شيئًا. وإذا احتاجت إلى موافقتك فإنها تنتظرك.",
+    safety: "يُطلب من المتابعة أن تنظر وتُبلغ لا أن تغيّر شيئًا. وإذا احتاجت إلى موافقتك فإنها تنتظرك.",
     save: "حفظ المتابعة",
     cancel: "إلغاء",
     working: "جارٍ العمل…",
@@ -578,8 +530,7 @@ export const botsCheckInsResources = {
     more: "{{count}} أخرى في المجدولة والنشاط",
     errSubject: "اذكر ما تريد متابعته.",
     errTooLong: "هذا النص طويل جدًا.",
-    errSecret:
-      "أزل كلمات المرور والمفاتيح والرموز من النص. المتابعة لا تحتاج إليها أبدًا.",
+    errSecret: "أزل كلمات المرور والمفاتيح والرموز من النص. المتابعة لا تحتاج إليها أبدًا.",
     errTrigger: "اختر متى تتم المتابعة.",
     errCadence: "اختر التكرار.",
     errBusy: "هذه المحادثة مشغولة. حاول مرة أخرى عندما تتفرغ.",
@@ -593,8 +544,7 @@ export const botsCheckInsResources = {
     offerFocus: "ما الذي يجب البحث عنه: {{focus}}",
     offerAccept: "تفعيل",
     offerDecline: "ليس الآن",
-    offerDeclined:
-      "لا توجد متابعة لـ {{subject}}. يمكنك إضافة واحدة من المتابعات.",
+    offerDeclined: "لا توجد متابعة لـ {{subject}}. يمكنك إضافة واحدة من المتابعات.",
     offerOn: "تم إعداد متابعة لـ {{subject}}. عدّلها من المتابعات.",
     errDuplicate: "لديك بالفعل «{{name}}». عدّلها أو احذفها بدلًا من إضافة أخرى.",
     itemsTitle: "يحتاج إلى انتباهك",
@@ -603,22 +553,18 @@ export const botsCheckInsResources = {
     itemHide: "إخفاء",
     itemStaged: "أُضيف إلى مربع رسالتك. راجعه وأرسله عندما تكون مستعدًا.",
     itemStagedAlready: "هذا موجود بالفعل في مربع رسالتك.",
-    errStage:
-      "تعذّرت إضافته إلى مربع رسالتك. افتح هذه المحادثة وحاول مرة أخرى. ({{code}})",
+    errStage: "تعذّرت إضافته إلى مربع رسالتك. افتح هذه المحادثة وحاول مرة أخرى. ({{code}})",
     itemFromBot: "من متابعة {{bot}} الخاصة بـ {{subject}}",
   },
   ja: {
     title: "チェックイン",
     hint: "チェックインは、ひとつの対象を代わりに確認して短いメモを残します。確認して報告するだけで、いつ行うかを選ぶまで何も始まりません。",
     loading: "チェックインを読み込み中…",
-    unavailable:
-      "このコンピューターが接続され最新になるまで、チェックインは使えません。",
-    denied:
-      "チェックインを管理できるのは、このコンピューターのオーナーだけです。",
+    unavailable: "このコンピューターが接続され最新になるまで、チェックインは使えません。",
+    denied: "チェックインを管理できるのは、このコンピューターのオーナーだけです。",
     loadError: "チェックインを読み込めませんでした。",
     retry: "もう一度試す",
-    empty:
-      "チェックインはまだありません。追加すると、この Bot が何かを確認して報告します。",
+    empty: "チェックインはまだありません。追加すると、この Bot が何かを確認して報告します。",
     add: "新しいチェックイン",
     subject: "確認する対象",
     subjectHint: "短い言葉で。例: Notion のローンチ概要、受信トレイ。",
@@ -632,8 +578,7 @@ export const botsCheckInsResources = {
     cadence: "頻度",
     cadencePlaceholder: "頻度を選択",
     cadenceFloor: "15 分より短い間隔にはできません。",
-    manualNote:
-      "自動では何も実行されません。必要なときに「今すぐ確認」を使ってください。",
+    manualNote: "自動では何も実行されません。必要なときに「今すぐ確認」を使ってください。",
     sourceNote:
       "接続したソースに反応するチェックインは、タスクで設定します。そこで正確なソースを先に確認できます。",
     sourceOpen: "タスクで設定",
@@ -667,11 +612,9 @@ export const botsCheckInsResources = {
     errTrigger: "いつ確認するかを選んでください。",
     errCadence: "頻度を選んでください。",
     errBusy: "このチャットは処理中です。空いてからもう一度お試しください。",
-    errPaused:
-      "このコンピューターでは Bots が一時停止中です。先に再開してください。",
+    errPaused: "このコンピューターでは Bots が一時停止中です。先に再開してください。",
     errFloor: "最小間隔の 15 分より短くなっています。",
-    errCap:
-      "スケジュール実行の上限に達しました。先にひとつ一時停止してください。",
+    errCap: "スケジュール実行の上限に達しました。先にひとつ一時停止してください。",
     errFailed: "完了できませんでした。何も変更されていません。({{code}})",
     offerTitle: "{{subject}} を見守りますか？",
     offerBody:
@@ -679,18 +622,14 @@ export const botsCheckInsResources = {
     offerFocus: "確認する点：{{focus}}",
     offerAccept: "オンにする",
     offerDecline: "今はしない",
-    offerDeclined:
-      "{{subject}} のチェックインはありません。チェックインから追加できます。",
-    offerOn:
-      "{{subject}} のチェックインを設定しました。チェックインで変更できます。",
-    errDuplicate:
-      "「{{name}}」はすでにあります。別のものを追加せず、変更または削除してください。",
+    offerDeclined: "{{subject}} のチェックインはありません。チェックインから追加できます。",
+    offerOn: "{{subject}} のチェックインを設定しました。チェックインで変更できます。",
+    errDuplicate: "「{{name}}」はすでにあります。別のものを追加せず、変更または削除してください。",
     itemsTitle: "対応が必要",
     itemFrom: "{{subject}} のチェックインから",
     itemWork: "対応する",
     itemHide: "非表示",
-    itemStaged:
-      "メッセージ欄に追加しました。内容を確認して、準備ができたら送信してください。",
+    itemStaged: "メッセージ欄に追加しました。内容を確認して、準備ができたら送信してください。",
     itemStagedAlready: "すでにメッセージ欄に入っています。",
     errStage:
       "メッセージ欄に追加できませんでした。このチャットを開いてもう一度お試しください。（{{code}}）",
@@ -700,13 +639,11 @@ export const botsCheckInsResources = {
     title: "체크인",
     hint: "체크인은 한 가지를 대신 살펴보고 짧은 메모를 남깁니다. 살펴보고 알려 주기만 하며, 언제 할지 고르기 전에는 아무것도 시작되지 않습니다.",
     loading: "체크인을 읽는 중…",
-    unavailable:
-      "이 컴퓨터가 연결되고 최신 상태가 될 때까지 체크인을 사용할 수 없습니다.",
+    unavailable: "이 컴퓨터가 연결되고 최신 상태가 될 때까지 체크인을 사용할 수 없습니다.",
     denied: "이 컴퓨터의 소유자만 체크인을 관리할 수 있습니다.",
     loadError: "체크인을 읽을 수 없습니다.",
     retry: "다시 시도",
-    empty:
-      "아직 체크인이 없습니다. 추가하면 이 Bot이 무언가를 살펴보고 알려 줍니다.",
+    empty: "아직 체크인이 없습니다. 추가하면 이 Bot이 무언가를 살펴보고 알려 줍니다.",
     add: "새 체크인",
     subject: "확인할 대상",
     subjectHint: "짧게 적어 주세요. 예: Notion의 출시 브리프, 받은편지함.",
@@ -749,13 +686,11 @@ export const botsCheckInsResources = {
     more: "예약 및 활동에 {{count}}개 더 있음",
     errSubject: "확인할 대상을 입력하세요.",
     errTooLong: "텍스트가 너무 깁니다.",
-    errSecret:
-      "텍스트에서 비밀번호, 키, 토큰을 지우세요. 체크인에는 필요하지 않습니다.",
+    errSecret: "텍스트에서 비밀번호, 키, 토큰을 지우세요. 체크인에는 필요하지 않습니다.",
     errTrigger: "체크인 시점을 고르세요.",
     errCadence: "빈도를 고르세요.",
     errBusy: "이 채팅은 사용 중입니다. 한가해지면 다시 시도하세요.",
-    errPaused:
-      "이 컴퓨터에서 Bots가 일시 중지되었습니다. 먼저 다시 시작하세요.",
+    errPaused: "이 컴퓨터에서 Bots가 일시 중지되었습니다. 먼저 다시 시작하세요.",
     errFloor: "최소 간격인 15분보다 짧습니다.",
     errCap: "예약 실행 한도에 도달했습니다. 먼저 하나를 일시 중지하세요.",
     errFailed: "완료하지 못했습니다. 아무것도 변경되지 않았습니다. ({{code}})",
@@ -765,21 +700,16 @@ export const botsCheckInsResources = {
     offerFocus: "살펴볼 내용: {{focus}}",
     offerAccept: "켜기",
     offerDecline: "나중에",
-    offerDeclined:
-      "{{subject}}에 대한 체크인이 없습니다. 체크인에서 추가할 수 있습니다.",
-    offerOn:
-      "{{subject}}에 대한 체크인이 설정되었습니다. 체크인에서 변경할 수 있습니다.",
-    errDuplicate:
-      "이미 “{{name}}”이(가) 있습니다. 새로 추가하지 말고 변경하거나 삭제하세요.",
+    offerDeclined: "{{subject}}에 대한 체크인이 없습니다. 체크인에서 추가할 수 있습니다.",
+    offerOn: "{{subject}}에 대한 체크인이 설정되었습니다. 체크인에서 변경할 수 있습니다.",
+    errDuplicate: "이미 “{{name}}”이(가) 있습니다. 새로 추가하지 말고 변경하거나 삭제하세요.",
     itemsTitle: "확인 필요",
     itemFrom: "{{subject}} 체크인에서",
     itemWork: "처리하기",
     itemHide: "숨기기",
-    itemStaged:
-      "메시지 입력란에 추가했습니다. 내용을 확인하고 준비되면 보내세요.",
+    itemStaged: "메시지 입력란에 추가했습니다. 내용을 확인하고 준비되면 보내세요.",
     itemStagedAlready: "이미 메시지 입력란에 있습니다.",
-    errStage:
-      "메시지 입력란에 추가하지 못했습니다. 이 채팅을 열고 다시 시도하세요. ({{code}})",
+    errStage: "메시지 입력란에 추가하지 못했습니다. 이 채팅을 열고 다시 시도하세요. ({{code}})",
     itemFromBot: "{{bot}}의 {{subject}} 체크인에서",
   },
   "zh-CN": {
@@ -805,11 +735,9 @@ export const botsCheckInsResources = {
     cadencePlaceholder: "选择频率",
     cadenceFloor: "间隔不会短于 15 分钟。",
     manualNote: "不会自行运行。需要时使用“立即检查”。",
-    sourceNote:
-      "对已连接来源作出反应的检查在“任务”中设置，你会先在那里审核确切的来源。",
+    sourceNote: "对已连接来源作出反应的检查在“任务”中设置，你会先在那里审核确切的来源。",
     sourceOpen: "在任务中设置",
-    safety:
-      "系统会要求检查只查看和报告，不更改任何内容。如果需要你批准，它会等你。",
+    safety: "系统会要求检查只查看和报告，不更改任何内容。如果需要你批准，它会等你。",
     save: "保存检查",
     cancel: "取消",
     working: "处理中…",
@@ -858,524 +786,5 @@ export const botsCheckInsResources = {
     itemStagedAlready: "它已在你的消息框中。",
     errStage: "无法添加到你的消息框。请打开此聊天后重试。（{{code}}）",
     itemFromBot: "来自 {{bot}} 对 {{subject}} 的检查",
-  },
-  de: {
-    title: "Check-ins",
-    hint: "Ein Check-in schaut sich eine Sache für Sie an und hinterlässt eine kurze Notiz. Es sieht nur nach und berichtet, und nichts startet, bis Sie den Zeitpunkt auswählen.",
-    loading: "Check-ins lesen…",
-    unavailable:
-      "Check-ins sind erst möglich, wenn dieser Computer angeschlossen und auf dem neuesten Stand ist.",
-    denied: "Nur der Besitzer dieses Computers kann Check-ins verwalten.",
-    loadError: "Check-ins konnten nicht gelesen werden.",
-    retry: "Erneut versuchen",
-    empty:
-      "Noch keine Check-ins. Fügen Sie eine hinzu, damit sich dieser Bot etwas ansieht und darüber Bericht erstattet.",
-    add: "Neuer Check-in",
-    subject: "Was Sie überprüfen sollten",
-    subjectHint:
-      "Ein paar Worte, zum Beispiel Einführungsbrief in Notion oder Ihr Posteingang.",
-    focus: "Worauf Sie achten sollten",
-    focusHint: "Optional. Sagen Sie, was es wert ist, Ihnen erzählt zu werden.",
-    trigger: "Wann Sie einchecken sollten",
-    triggerPlaceholder: "Wählen Sie wann",
-    trigger_schedule: "Nach einem Zeitplan",
-    trigger_source: "Wenn sich etwas ändert",
-    trigger_manual: "Nur wenn ich frage",
-    cadence: "Wie oft",
-    cadencePlaceholder: "Wählen Sie, wie oft",
-    cadenceFloor: "Nie öfter als alle 15 Minuten.",
-    manualNote:
-      "Nichts läuft von alleine. Nutzen Sie „Jetzt einchecken“, wann immer Sie möchten.",
-    sourceNote:
-      "Ein Check-in, der auf eine verbundene Quelle reagiert, wird unter Aufgaben eingerichtet, wo Sie zunächst die genaue Quelle überprüfen.",
-    sourceOpen: "In Aufgaben einrichten",
-    safety:
-      "Ein Check-in wird gebeten, nachzuschauen und sich zu melden, nichts zu ändern. Wenn es Ihre Zustimmung benötigt, wartet es auf Sie.",
-    save: "Check-in sparen",
-    cancel: "Abbrechen",
-    working: "Arbeitet …",
-    statusOn: "Ein",
-    statusPaused: "Pausiert",
-    statusManual: "Nur wenn du fragst",
-    customSchedule: "Benutzerdefinierter Zeitplan",
-    next: "Weiter: {{when}}",
-    noRun: "Es ist noch nichts gelaufen.",
-    resultUnknown: "Der Laufverlauf konnte nicht gelesen werden.",
-    resultRunning: "Läuft seit {{when}}",
-    resultFinished: "Zuletzt fertig {{when}}",
-    resultFailed: "Letzter Lauf fehlgeschlagen {{when}}",
-    now: "Checken Sie jetzt ein",
-    pause: "Pausieren",
-    resume: "Fortsetzen",
-    remove: "Entfernen",
-    removeAsk: "Diesen Check-in entfernen?",
-    removeYes: "Ja, entfernen",
-    keep: "Halten",
-    more: "{{count}} mehr in Geplant & Aktivität",
-    errSubject: "Sagen Sie, was überprüft werden soll.",
-    errTooLong: "Der Text ist zu lang.",
-    errSecret:
-      "Entfernen Sie Passwörter, Schlüssel und Token aus dem Text. Ein Check-in braucht sie nie.",
-    errTrigger: "Wählen Sie, wann Sie einchecken möchten.",
-    errCadence: "Wählen Sie, wie oft.",
-    errBusy:
-      "Dieser Chat ist beschäftigt. Versuchen Sie es erneut, wenn es im Leerlauf ist.",
-    errPaused:
-      "Bots sind auf diesem Computer angehalten. Nehmen Sie sie zunächst wieder auf.",
-    errFloor: "Das ist häufiger als das 15-Minuten-Minimum.",
-    errCap:
-      "Sie haben das Limit der geplanten Ausführungen erreicht. Halten Sie zuerst einen an.",
-    errFailed:
-      "Das konnte nicht abgeschlossen werden. Es wurde nichts geändert. ({{code}})",
-    offerTitle: "{{subject}} im Auge behalten?",
-    offerBody:
-      "Dieser Bot würde es sich ansehen und dir sagen, wann etwas dich braucht. Es sieht nur nach und meldet Berichte, und nichts wird geplant, bis Sie es einschalten.",
-    offerFocus: "Suchen Sie nach: {{focus}}",
-    offerAccept: "Einschalten",
-    offerDecline: "Nicht jetzt",
-    offerDeclined:
-      "Kein Check-in am {{subject}}. Sie können einen unter „Check-ins“ hinzufügen.",
-    offerOn:
-      "Ein Check-in am {{subject}} ist eingerichtet. Ändern Sie es unter Check-ins.",
-    errDuplicate:
-      "Sie haben bereits „{{name}}“. Ändern oder entfernen Sie es, anstatt ein anderes hinzuzufügen.",
-    itemsTitle: "Braucht dich",
-    itemFrom: "Ab dem Check-in am {{subject}}",
-    itemWork: "Arbeite daran",
-    itemHide: "Verstecken",
-    itemStaged:
-      "Zu Ihrem Nachrichtenfeld hinzugefügt. Überprüfen Sie es und senden Sie es, wenn Sie bereit sind.",
-    itemStagedAlready: "Das steht bereits in Ihrem Nachrichtenfeld.",
-    errStage:
-      "Es konnte nicht zu Ihrem Nachrichtenfeld hinzugefügt werden. Öffnen Sie diesen Chat und versuchen Sie es erneut. ({{code}})",
-    itemFromBot: "Ab dem Check-in von {{bot}} am {{subject}}",
-  },
-  id: {
-    title: "Check-in",
-    hint: "Check-in melihat satu hal untuk Anda dan meninggalkan catatan singkat. Itu hanya terlihat dan dilaporkan, dan tidak ada yang dimulai sampai Anda memilih waktunya.",
-    loading: "Membaca check-in…",
-    unavailable:
-      "Check-in tidak tersedia hingga komputer ini tersambung dan diperbarui.",
-    denied: "Hanya pemilik komputer ini yang dapat mengelola check-in.",
-    loadError: "Tidak dapat membaca check-in.",
-    retry: "Coba lagi",
-    empty:
-      "Belum ada check-in. Tambahkan satu agar Bot ini melihat sesuatu dan melaporkan kembali.",
-    add: "Check-in baru",
-    subject: "Apa yang harus diperiksa",
-    subjectHint:
-      "Beberapa kata, misalnya Luncurkan secara singkat di Notion atau Kotak masuk Anda.",
-    focus: "Apa yang harus dicari",
-    focusHint:
-      "Opsional. Katakan apa yang dianggap layak untuk diberitahukan kepada Anda.",
-    trigger: "Kapan harus check-in",
-    triggerPlaceholder: "Pilih kapan",
-    trigger_schedule: "Sesuai jadwal",
-    trigger_source: "Ketika sesuatu berubah",
-    trigger_manual: "Hanya ketika saya bertanya",
-    cadence: "seberapa sering",
-    cadencePlaceholder: "Pilih seberapa sering",
-    cadenceFloor: "Jangan pernah lebih sering dari setiap 15 menit.",
-    manualNote:
-      "Tidak ada yang berjalan dengan sendirinya. Gunakan Check in sekarang kapan pun Anda menginginkannya.",
-    sourceNote:
-      "Check-in yang bereaksi terhadap sumber yang terhubung diatur di bawah Tugas, tempat Anda meninjau sumber sebenarnya terlebih dahulu.",
-    sourceOpen: "Siapkan di Tugas",
-    safety:
-      "Check-in diminta untuk melihat dan melaporkan, tidak mengubah apa pun. Jika memerlukan persetujuan Anda, ia menunggu Anda.",
-    save: "Simpan check-in",
-    cancel: "Batalkan",
-    working: "Bekerja…",
-    statusOn: "Nyala",
-    statusPaused: "Dijeda",
-    statusManual: "Hanya ketika Anda bertanya",
-    customSchedule: "Jadwal khusus",
-    next: "Berikutnya: {{when}}",
-    noRun: "Belum ada yang berjalan.",
-    resultUnknown: "Riwayat pengoperasian tidak dapat dibaca.",
-    resultRunning: "Berjalan sejak {{when}}",
-    resultFinished: "Terakhir selesai {{when}}",
-    resultFailed: "Proses terakhir gagal {{when}}",
-    now: "Periksa sekarang",
-    pause: "Jeda",
-    resume: "Lanjutkan",
-    remove: "Hapus",
-    removeAsk: "Hapus lapor masuk ini?",
-    removeYes: "Ya, hapus",
-    keep: "Menyimpan",
-    more: "{{count}} selengkapnya di Terjadwal & aktivitas",
-    errSubject: "Katakan apa yang harus diperiksa.",
-    errTooLong: "Teks itu terlalu panjang.",
-    errSecret:
-      "Hapus kata sandi, kunci, dan token dari teks. Check-in tidak pernah membutuhkannya.",
-    errTrigger: "Pilih waktu untuk check-in.",
-    errCadence: "Pilih seberapa sering.",
-    errBusy: "Obrolan ini sedang sibuk. Coba lagi saat idle.",
-    errPaused: "Bots dijeda di komputer ini. Lanjutkan terlebih dahulu.",
-    errFloor: "Itu lebih sering daripada minimum 15 menit.",
-    errCap: "Anda telah mencapai batas jadwal berjalan. Jeda dulu.",
-    errFailed:
-      "Tidak dapat menyelesaikannya. Tidak ada yang berubah. ({{code}})",
-    offerTitle: "Awasi {{subject}}?",
-    offerBody:
-      "Bot ini akan melihatnya dan memberi tahu Anda ketika ada sesuatu yang membutuhkan Anda. Itu hanya melihat dan melaporkan, dan tidak ada yang dijadwalkan sampai Anda menyalakannya.",
-    offerFocus: "Cari: {{focus}}",
-    offerAccept: "Nyalakan",
-    offerDecline: "Jangan sekarang",
-    offerDeclined:
-      "Tidak ada check-in pada {{subject}}. Anda dapat menambahkannya di Check-in.",
-    offerOn: "Check-in pada {{subject}} telah diatur. Ubah di Check-in.",
-    errDuplicate:
-      "Anda sudah memiliki “{{name}}”. Ubah atau hapus alih-alih menambahkan yang lain.",
-    itemsTitle: "Perlu kamu",
-    itemFrom: "Dari check-in pada {{subject}}",
-    itemWork: "Kerjakan itu",
-    itemHide: "Bersembunyi",
-    itemStaged:
-      "Ditambahkan ke kotak pesan Anda. Tinjau dan kirimkan ketika Anda siap.",
-    itemStagedAlready: "Itu sudah ada di kotak pesan Anda.",
-    errStage:
-      "Tidak dapat menambahkannya ke kotak pesan Anda. Buka obrolan ini dan coba lagi. ({{code}})",
-    itemFromBot: "Dari check-in {{bot}} pada {{subject}}",
-  },
-  it: {
-    title: "Check-in",
-    hint: "Un addetto al check-in controlla una cosa per te e lascia una breve nota. Si limita a eseguire ricerche e report e non viene avviato nulla finché non scegli quando.",
-    loading: "Leggendo i check-in...",
-    unavailable:
-      "I check-in non saranno disponibili finché il computer non sarà connesso e aggiornato.",
-    denied: "Solo il proprietario di questo computer può gestire i check-in.",
-    loadError: "Impossibile leggere i check-in.",
-    retry: "Riprova",
-    empty:
-      "Nessun check-in ancora. Aggiungine uno per far sì che questo Bot guardi qualcosa e riferisca.",
-    add: "Nuovo check-in",
-    subject: "Cosa controllare",
-    subjectHint:
-      "Poche parole, ad esempio Avvia brief in Notion o La tua casella di posta.",
-    focus: "Cosa cercare",
-    focusHint: "Opzionale. Di' ciò che conta che valga la pena dirtelo.",
-    trigger: "Quando effettuare il check-in",
-    triggerPlaceholder: "Scegli quando",
-    trigger_schedule: "Secondo un programma",
-    trigger_source: "Quando qualcosa cambia",
-    trigger_manual: "Solo quando lo chiedo",
-    cadence: "Quante volte",
-    cadencePlaceholder: "Scegli quanto spesso",
-    cadenceFloor: "Mai più spesso di ogni 15 minuti.",
-    manualNote:
-      "Niente funziona da solo. Utilizza Check in now quando lo desideri.",
-    sourceNote:
-      "Un check-in che reagisce a una fonte connessa viene impostato in Attività, dove controlli prima la fonte esatta.",
-    sourceOpen: "Configura in Attività",
-    safety:
-      "A un check-in viene chiesto di guardare e segnalare, di non cambiare nulla. Se ha bisogno della tua approvazione, ti aspetta.",
-    save: "Salva il check-in",
-    cancel: "Annulla",
-    working: "Al lavoro…",
-    statusOn: "Attivato",
-    statusPaused: "In pausa",
-    statusManual: "Solo quando lo chiedi",
-    customSchedule: "Programma personalizzato",
-    next: "Successivo: {{when}}",
-    noRun: "Non è ancora stato eseguito nulla.",
-    resultUnknown: "Impossibile leggere la cronologia delle corse.",
-    resultRunning: "In esecuzione dal {{when}}",
-    resultFinished: "Ultimo finito {{when}}",
-    resultFailed: "L'ultima esecuzione non è riuscita {{when}}",
-    now: "Effettua il check-in adesso",
-    pause: "Pausa",
-    resume: "Riprendi",
-    remove: "Rimuovi",
-    removeAsk: "Rimuovere questo check-in?",
-    removeYes: "Sì, rimuovi",
-    keep: "Mantenere",
-    more: "{{count}} altro in Programmazione e attività",
-    errSubject: "Di' cosa controllare.",
-    errTooLong: "Quel testo è troppo lungo.",
-    errSecret:
-      "Rimuovi password, chiavi e token dal testo. Un check-in non ne ha mai bisogno.",
-    errTrigger: "Scegli quando effettuare il check-in.",
-    errCadence: "Scegli quanto spesso.",
-    errBusy: "Questa chat è occupata. Riprovare quando è inattivo.",
-    errPaused: "Bots sono in pausa su questo computer. Riprenderli prima.",
-    errFloor: "Questo è più spesso del minimo di 15 minuti.",
-    errCap:
-      "Hai raggiunto il limite delle corse programmate. Mettine prima in pausa uno.",
-    errFailed: "Impossibile completarlo. Niente è stato cambiato. ({{code}})",
-    offerTitle: "Tieni d'occhio {{subject}}?",
-    offerBody:
-      "Questo Bot lo guarderà e ti dirà quando qualcosa ha bisogno di te. Si limita a osservare e segnalare e non è pianificato nulla finché non lo accendi.",
-    offerFocus: "Cerca: {{focus}}",
-    offerAccept: "Attiva",
-    offerDecline: "Non ora",
-    offerDeclined:
-      "Nessun check-in il {{subject}}. Puoi aggiungerne uno in Check-in.",
-    offerOn: "È impostato un check-in su {{subject}}. Modificalo in Check-in.",
-    errDuplicate:
-      'Hai già "{{name}}". Modificalo o rimuovilo invece di aggiungerne un altro.',
-    itemsTitle: "Ha bisogno di te",
-    itemFrom: "Dal check-in il {{subject}}",
-    itemWork: "Lavoraci sopra",
-    itemHide: "Nascondere",
-    itemStaged:
-      "Aggiunto alla tua casella di messaggio. Controllalo e invialo quando sei pronto.",
-    itemStagedAlready: "Questo è già nella tua casella di messaggio.",
-    errStage:
-      "Impossibile aggiungerlo alla tua casella di messaggio. Apri questa chat e riprova. ({{code}})",
-    itemFromBot: "Dal check-in di {{bot}} il {{subject}}",
-  },
-  pl: {
-    title: "Zameldowania",
-    hint: "Osoba meldująca sprawdza jedną rzecz za Ciebie i zostawia krótką notatkę. To tylko wygląda i raportuje, i nic się nie zaczyna, dopóki nie wybierzesz, kiedy.",
-    loading: "Czytanie meldunków…",
-    unavailable:
-      "Zameldowania są niedostępne, dopóki ten komputer nie zostanie podłączony i zaktualizowany.",
-    denied: "Tylko właściciel tego komputera może zarządzać meldowaniami.",
-    loadError: "Nie udało się odczytać meldowań.",
-    retry: "Spróbuj ponownie",
-    empty:
-      "Nie ma jeszcze żadnych meldowań. Dodaj jednego, aby ten Bot mógł na coś spojrzeć i zdać raport.",
-    add: "Nowe zameldowanie",
-    subject: "Co sprawdzić",
-    subjectHint:
-      "Kilka słów, np. Launch brief w Notion lub Twoja skrzynka odbiorcza.",
-    focus: "Czego szukać",
-    focusHint: "Fakultatywny. Powiedz, co jest warte powiedzenia.",
-    trigger: "Kiedy się meldować",
-    triggerPlaceholder: "Wybierz kiedy",
-    trigger_schedule: "Według harmonogramu",
-    trigger_source: "Kiedy coś się zmieni",
-    trigger_manual: "Tylko wtedy, gdy o to poproszę",
-    cadence: "Jak często",
-    cadencePlaceholder: "Wybierz, jak często",
-    cadenceFloor: "Nigdy częściej niż co 15 minut.",
-    manualNote:
-      "Nic nie działa samo. Skorzystaj z opcji Sprawdź teraz, kiedy chcesz.",
-    sourceNote:
-      "Meldowanie reagujące na podłączone źródło jest konfigurowane w obszarze Zadania, gdzie najpierw sprawdzane jest dokładne źródło.",
-    sourceOpen: "Skonfiguruj w Zadaniach",
-    safety:
-      "Meldujący proszony jest o obejrzenie i zgłoszenie, a nie o zmianę czegokolwiek. Jeśli potrzebuje Twojej zgody, czeka na Ciebie.",
-    save: "Zapisz zameldowanie",
-    cancel: "Anuluj",
-    working: "Pracuje…",
-    statusOn: "Włączone",
-    statusPaused: "Wstrzymane",
-    statusManual: "Tylko wtedy, gdy zapytasz",
-    customSchedule: "Niestandardowy harmonogram",
-    next: "Dalej: {{when}}",
-    noRun: "Nic jeszcze nie ruszyło.",
-    resultUnknown: "Nie można odczytać historii uruchomień.",
-    resultRunning: "Działa od {{when}}",
-    resultFinished: "Ostatnio ukończono {{when}}",
-    resultFailed: "Ostatnie uruchomienie nie powiodło się {{when}}",
-    now: "Zamelduj się teraz",
-    pause: "Wstrzymaj",
-    resume: "Wznów",
-    remove: "Usuń",
-    removeAsk: "Usunąć to zameldowanie?",
-    removeYes: "Tak, usuń",
-    keep: "Trzymać",
-    more: "{{count}} więcej w Zaplanowane i aktywność",
-    errSubject: "Powiedz, co sprawdzić.",
-    errTooLong: "Ten tekst jest za długi.",
-    errSecret:
-      "Usuń hasła, klucze i tokeny z tekstu. Zameldowanie nigdy ich nie potrzebuje.",
-    errTrigger: "Wybierz, kiedy chcesz się zameldować.",
-    errCadence: "Wybierz, jak często.",
-    errBusy: "Ten czat jest zajęty. Spróbuj ponownie, gdy będzie bezczynny.",
-    errPaused: "Bots są wstrzymane na tym komputerze. Najpierw je wznów.",
-    errFloor: "To częściej niż minimum 15 minut.",
-    errCap:
-      "Osiągnąłeś limit zaplanowanych uruchomień. Najpierw zatrzymaj jeden.",
-    errFailed:
-      "Nie udało się tego dokończyć. Nic nie zostało zmienione. ({{code}})",
-    offerTitle: "Miej oko na {{subject}}?",
-    offerBody:
-      "Ten Bot by na to spojrzał i powiedział ci, kiedy coś cię potrzebuje. Tylko wygląda i raportuje, a nic nie jest zaplanowane, dopóki go nie włączysz.",
-    offerFocus: "Poszukaj: {{focus}}",
-    offerAccept: "Włącz",
-    offerDecline: "Nie teraz",
-    offerDeclined:
-      "Brak zameldowania w dniu {{subject}}. Możesz je dodać w sekcji Zameldowania.",
-    offerOn:
-      "Ustawiono zameldowanie w dniu {{subject}}. Zmień to w obszarze odpraw.",
-    errDuplicate:
-      "Masz już „{{name}}”. Zmień lub usuń go zamiast dodawać kolejny.",
-    itemsTitle: "Czeka na ciebie",
-    itemFrom: "Od zameldowania w dniu {{subject}}",
-    itemWork: "Pracuj nad tym",
-    itemHide: "Ukrywać",
-    itemStaged:
-      "Dodano do Twojej skrzynki wiadomości. Przejrzyj go i wyślij, gdy będziesz gotowy.",
-    itemStagedAlready: "To już jest w Twojej skrzynce wiadomości.",
-    errStage:
-      "Nie udało się dodać go do skrzynki wiadomości. Otwórz ten czat i spróbuj ponownie. ({{code}})",
-    itemFromBot: "Od zameldowania {{bot}} w dniu {{subject}}",
-  },
-  tr: {
-    title: "Girişler",
-    hint: "Check-in işlemi sizin için bir şeye bakar ve kısa bir not bırakır. Yalnızca bakar ve rapor verir ve siz ne zaman olacağını seçene kadar hiçbir şey başlamaz.",
-    loading: "Check-in'ler okunuyor…",
-    unavailable:
-      "Bu bilgisayar bağlanana ve güncellenene kadar check-in yapılamaz.",
-    denied: "Yalnızca bu bilgisayarın sahibi check-in'leri yönetebilir.",
-    loadError: "Check-in'ler okunamadı.",
-    retry: "Yeniden Dene",
-    empty:
-      "Henüz giriş yapılmadı. Bunun Bot bir şeye bakması ve rapor vermesi için bir tane ekleyin.",
-    add: "Yeni giriş",
-    subject: "Ne kontrol edilmeli",
-    subjectHint:
-      "Birkaç kelime, örneğin Notion'daki Başlatma özeti veya Gelen kutunuz.",
-    focus: "Ne aranmalı?",
-    focusHint: "İsteğe bağlı. Size anlatmaya değer olanı söyleyin.",
-    trigger: "Ne zaman check-in yapılmalı",
-    triggerPlaceholder: "Ne zaman olacağını seçin",
-    trigger_schedule: "bir programa göre",
-    trigger_source: "Bir şey değiştiğinde",
-    trigger_manual: "Sadece sorduğumda",
-    cadence: "Ne sıklıkta",
-    cadencePlaceholder: "Ne sıklıkta olacağını seçin",
-    cadenceFloor: "Hiçbir zaman 15 dakikadan daha sık değil.",
-    manualNote:
-      "Hiçbir şey kendi başına yürümez. İstediğiniz zaman Şimdi Giriş Yap'ı kullanın.",
-    sourceNote:
-      "Bağlı bir kaynağa tepki veren bir check-in, önce tam kaynağı inceleyeceğiniz Görevler altında ayarlanır.",
-    sourceOpen: "Görevler'de kurulum",
-    safety:
-      "Check-in, hiçbir şeyi değiştirmek için değil, bakmak ve raporlamak için istenir. Onayınıza ihtiyacı varsa sizi bekler.",
-    save: "Girişi kaydet",
-    cancel: "Vazgeç",
-    working: "Çalışıyor…",
-    statusOn: "Açık",
-    statusPaused: "Duraklatıldı",
-    statusManual: "Sadece sen sorduğunda",
-    customSchedule: "Özel program",
-    next: "Sonraki: {{when}}",
-    noRun: "Henüz hiçbir şey çalışmadı.",
-    resultUnknown: "Çalıştırma geçmişi okunamadı.",
-    resultRunning: "{{when}} tarihinden beri çalışıyor",
-    resultFinished: "Son tamamlanan {{when}}",
-    resultFailed: "Son çalıştırma başarısız oldu {{when}}",
-    now: "Şimdi giriş yapın",
-    pause: "Duraklat",
-    resume: "Sürdür",
-    remove: "Kaldır",
-    removeAsk: "Bu check-in kaldırılsın mı?",
-    removeYes: "Evet, kaldır",
-    keep: "Kale",
-    more: "Planlanmış ve etkinlikte {{count}} tane daha var",
-    errSubject: "Neyi kontrol edeceğinizi söyleyin.",
-    errTooLong: "Bu metin çok uzun.",
-    errSecret:
-      "Metinden şifreleri, anahtarları ve belirteçleri kaldırın. Bir check-in'in asla bunlara ihtiyacı yoktur.",
-    errTrigger: "Ne zaman check-in yapacağınızı seçin.",
-    errCadence: "Ne sıklıkta olacağını seçin.",
-    errBusy: "Bu sohbet meşgul. Boştayken tekrar deneyin.",
-    errPaused: "Bots bu bilgisayarda duraklatıldı. Önce onları devam ettirin.",
-    errFloor: "Bu, minimum 15 dakikalık süreden daha sıktır.",
-    errCap: "Planlanan çalıştırma sınırına ulaştınız. Önce birini duraklatın.",
-    errFailed: "Bunu tamamlayamadım. Hiçbir şey değişmedi. ({{code}})",
-    offerTitle: "{{subject}}'a göz kulak olmak ister misiniz?",
-    offerBody:
-      "Bu Bot ona bakar ve bir şeyin sana ihtiyacı olduğunda sana söylerdi. Yalnızca bakar ve rapor verir ve siz onu açana kadar hiçbir şey planlanmaz.",
-    offerFocus: "Şunu arayın: {{focus}}",
-    offerAccept: "Aç",
-    offerDecline: "Şimdi değil",
-    offerDeclined:
-      "{{subject}} tarihinde giriş yok. Check-in'lerde bir tane ekleyebilirsiniz.",
-    offerOn:
-      "{{subject}} üzerinde bir check-in ayarlandı. Bunu Check-in'lerde değiştirin.",
-    errDuplicate:
-      "Zaten “{{name}}” var. Başka bir tane eklemek yerine değiştirin veya kaldırın.",
-    itemsTitle: "Seni bekliyor",
-    itemFrom: "{{subject}} tarihindeki check-in işleminden",
-    itemWork: "Üzerinde çalış",
-    itemHide: "Saklamak",
-    itemStaged:
-      "Mesaj kutunuza eklendi. İnceleyin ve hazır olduğunuzda gönderin.",
-    itemStagedAlready: "Bu zaten mesaj kutunuzda.",
-    errStage:
-      "Mesaj kutunuza eklenemedi. Bu sohbeti açın ve tekrar deneyin. ({{code}})",
-    itemFromBot: "{{bot}}'ın {{subject}} tarihindeki girişinden",
-  },
-  "zh-TW": {
-    title: "簽到",
-    hint: "簽到會為您查看一件事並留下一條簡短的訊息。它只是查看和報告，在您選擇時間之前不會開始任何操作。",
-    loading: "正在閱讀簽到...",
-    unavailable: "在這台電腦連接並更新之前，無法辦理登機手續。",
-    denied: "只有該電腦的所有者才能管理簽到。",
-    loadError: "無法讀取簽到資訊。",
-    retry: "再試一次",
-    empty: "還沒辦理登機手續。新增一個可以讓這個 Bot 查看某些內容並返回報告。",
-    add: "新簽到",
-    subject: "需要檢查什麼",
-    subjectHint: "幾句話，例如在 Notion 或您的收件匣中啟動簡介。",
-    focus: "尋找什麼",
-    focusHint: "選修的。說出值得告訴你的事。",
-    trigger: "何時辦理入住",
-    triggerPlaceholder: "選擇何時",
-    trigger_schedule: "按計劃進行",
-    trigger_source: "當事情發生變化時",
-    trigger_manual: "只有當我問",
-    cadence: "多常",
-    cadencePlaceholder: "選擇頻率",
-    cadenceFloor: "頻率不得超過每 15 分鐘一次。",
-    manualNote: "沒有什麼是獨立運作的。當您需要時，請使用「立即簽入」。",
-    sourceNote:
-      "在「任務」下設定對連接的來源做出反應的簽入，您首先在其中查看確切的來源。",
-    sourceOpen: "在任務中設定",
-    safety:
-      "簽到時要求查看並報告，而不是更改任何內容。如果需要您的批准，它會等您。",
-    save: "儲存簽到",
-    cancel: "取消",
-    working: "處理中…",
-    statusOn: "開啟",
-    statusPaused: "已暫停",
-    statusManual: "只有當你問的時候",
-    customSchedule: "客製化時間表",
-    next: "下一頁： {{when}}",
-    noRun: "還沒有運行任何東西。",
-    resultUnknown: "無法讀取運行歷史記錄。",
-    resultRunning: "自 {{when}} 起運行",
-    resultFinished: "最後完成{{when}}",
-    resultFailed: "上次運行失敗 {{when}}",
-    now: "立即入住",
-    pause: "暫停",
-    resume: "繼續",
-    remove: "移除",
-    removeAsk: "刪除此簽到嗎？",
-    removeYes: "是的，刪除",
-    keep: "保持",
-    more: "{{count}} 計劃和活動中的更多內容",
-    errSubject: "說一下要檢查什麼。",
-    errTooLong: "那個文字太長了。",
-    errSecret: "從文字中刪除密碼、金鑰和令牌。辦理登機手續從來不需要它們。",
-    errTrigger: "選擇何時辦理入住。",
-    errCadence: "選擇頻率。",
-    errBusy: "這次聊天很忙。空閒時再試一次。",
-    errPaused: "Bots 已在此計算機上暫停。首先恢復它們。",
-    errFloor: "這通常比最少 15 分鐘的時間要長。",
-    errCap: "您已達到計劃運行的限制。先暫停一個。",
-    errFailed: "無法完成那個。一切都沒有改變。 ({{code}})",
-    offerTitle: "關注{{subject}}？",
-    offerBody:
-      "這個 Bot 會查看它並告訴你什麼時候有東西需要你。它只是查看和報告，在您打開它之前不會安排任何內容。",
-    offerFocus: "尋找：{{focus}}",
-    offerAccept: "開啟",
-    offerDecline: "以後再說",
-    offerDeclined: "{{subject}} 沒有簽到。您可以在簽到中新增一項。",
-    offerOn: "已在 {{subject}} 上設定簽到。在簽到中更改它。",
-    errDuplicate: "您已經有“{{name}}”。更改或刪除它而不是添加另一個。",
-    itemsTitle: "需要你處理",
-    itemFrom: "從 {{subject}} 辦理登機手續開始",
-    itemWork: "努力吧",
-    itemHide: "隱藏",
-    itemStaged: "新增到您的訊息框。檢查並在準備好後發送。",
-    itemStagedAlready: "這已經在您的訊息框中了。",
-    errStage: "無法將其新增至您的訊息框。打開此聊天並重試。 ({{code}})",
-    itemFromBot: "從 {{bot}} 在 {{subject}} 簽到",
   },
 } as const;

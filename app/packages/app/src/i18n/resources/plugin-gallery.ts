@@ -2,16 +2,8 @@
 /** Settings → Plugins: the installed list, the directory and a plugin's page. */
 export const pluginGallery = {
   en: {
-    tabs: {
-      installed: "Installed",
-      installedCount: "Installed · {{count}}",
-      browse: "Browse",
-    },
-    search: {
-      installed: "Search installed",
-      browse: "Search plugins",
-      clear: "Clear search",
-    },
+    tabs: { installed: "Installed", installedCount: "Installed · {{count}}", browse: "Browse" },
+    search: { installed: "Search installed", browse: "Search plugins", clear: "Clear search" },
     filters: {
       category: "Category",
       allCategories: "All categories",
@@ -75,16 +67,12 @@ export const pluginGallery = {
       source: "Source",
       version: "Version",
       warningTitle: "Runs with your access on {{host}}",
-      warningDescription:
-        "Plugins are not sandboxed. Install only code you trust.",
+      warningDescription: "Plugins are not sandboxed. Install only code you trust.",
       turnsOn: "Plugins are not sandboxed. Installing also turns plugins on.",
       reviewNotesWarning:
         "This version has {{count}} review notes. Check Scorecard before installing.",
     },
-    update: {
-      updated: "{{name}} updated",
-      updatedMany: "{{count}} plugins updated",
-    },
+    update: { updated: "{{name}} updated", updatedMany: "{{count}} plugins updated" },
     details: {
       license: "License",
       updated: "Updated",
@@ -113,8 +101,7 @@ export const pluginGallery = {
         updatesCount: "Updates · {{count}}",
         details: "Details",
       },
-      updateHostRequired:
-        "Update your Amble host to view plugin scorecards and revision history.",
+      updateHostRequired: "Update your Amble host to view plugin scorecards and revision history.",
       scorecard: {
         notice:
           "Automated and AI-assisted review of version {{version}}. A passing review is not a security guarantee.",
@@ -145,8 +132,7 @@ export const pluginGallery = {
         },
         noIssues: "No issues found in review of version {{version}}.",
         notesCount: "{{count}} review notes found for version {{version}}.",
-        unreviewedSummary:
-          "This version has not completed a full structured review yet.",
+        unreviewedSummary: "This version has not completed a full structured review yet.",
         reviewPr: "Review PR",
         baselineTitle: "Reviewed on {{date}}",
         baselineBody:
@@ -167,16 +153,8 @@ export const pluginGallery = {
     missing: "This plugin is not installed or listed",
   },
   ar: {
-    tabs: {
-      installed: "المثبّتة",
-      installedCount: "المثبّتة · {{count}}",
-      browse: "تصفّح",
-    },
-    search: {
-      installed: "ابحث في المثبّتة",
-      browse: "ابحث عن إضافات",
-      clear: "مسح البحث",
-    },
+    tabs: { installed: "المثبّتة", installedCount: "المثبّتة · {{count}}", browse: "تصفّح" },
+    search: { installed: "ابحث في المثبّتة", browse: "ابحث عن إضافات", clear: "مسح البحث" },
     filters: {
       category: "الفئة",
       allCategories: "كل الفئات",
@@ -240,16 +218,12 @@ export const pluginGallery = {
       source: "المصدر",
       version: "الإصدار",
       warningTitle: "تعمل بصلاحياتك على {{host}}",
-      warningDescription:
-        "الإضافات غير معزولة. ثبّت فقط التعليمات البرمجية التي تثق بها.",
+      warningDescription: "الإضافات غير معزولة. ثبّت فقط التعليمات البرمجية التي تثق بها.",
       turnsOn: "الإضافات غير معزولة. يؤدي التثبيت أيضًا إلى تشغيل الإضافات.",
       reviewNotesWarning:
         "يحتوي هذا الإصدار على {{count}} ملاحظات مراجعة. تحقق من بطاقة التقييم قبل التثبيت.",
     },
-    update: {
-      updated: "تم تحديث {{name}}",
-      updatedMany: "تم تحديث {{count}} إضافات",
-    },
+    update: { updated: "تم تحديث {{name}}", updatedMany: "تم تحديث {{count}} إضافات" },
     details: {
       license: "الترخيص",
       updated: "آخر تحديث",
@@ -285,12 +259,7 @@ export const pluginGallery = {
         reviewPolicy: "سياسة المراجعة",
         health: "الصحة",
         review: "المراجعة",
-        healthGrades: {
-          excellent: "ممتاز",
-          good: "جيد",
-          fair: "متوسط",
-          low: "منخفض",
-        },
+        healthGrades: { excellent: "ممتاز", good: "جيد", fair: "متوسط", low: "منخفض" },
         reviewStatuses: {
           passed: "ناجحة",
           passed_with_notes: "ناجحة مع ملاحظات",
@@ -308,13 +277,11 @@ export const pluginGallery = {
           capabilities: "القدرات والوصول",
         },
         noIssues: "لم يتم العثور على مشكلات في مراجعة الإصدار {{version}}.",
-        notesCount:
-          "تم العثور على {{count}} ملاحظات مراجعة للإصدار {{version}}.",
+        notesCount: "تم العثور على {{count}} ملاحظات مراجعة للإصدار {{version}}.",
         unreviewedSummary: "لم يكمل هذا الإصدار مراجعة منظّمة كاملة بعد.",
         reviewPr: "طلب المراجعة",
         baselineTitle: "تمت المراجعة في {{date}}",
-        baselineBody:
-          "اجتازت هذه الإضافة مراجعة السجل قبل تفعيل بطاقات التقييم المنظمة.",
+        baselineBody: "اجتازت هذه الإضافة مراجعة السجل قبل تفعيل بطاقات التقييم المنظمة.",
       },
       updates: {
         currentPin: "الإصدار الحالي",
@@ -329,16 +296,8 @@ export const pluginGallery = {
     missing: "هذه الإضافة غير مثبّتة وغير مدرجة",
   },
   es: {
-    tabs: {
-      installed: "Instalados",
-      installedCount: "Instalados · {{count}}",
-      browse: "Explorar",
-    },
-    search: {
-      installed: "Buscar instalados",
-      browse: "Buscar plugins",
-      clear: "Borrar búsqueda",
-    },
+    tabs: { installed: "Instalados", installedCount: "Instalados · {{count}}", browse: "Explorar" },
+    search: { installed: "Buscar instalados", browse: "Buscar plugins", clear: "Borrar búsqueda" },
     filters: {
       category: "Categoría",
       allCategories: "Todas las categorías",
@@ -402,17 +361,12 @@ export const pluginGallery = {
       source: "Fuente",
       version: "Versión",
       warningTitle: "Se ejecuta con tu acceso en {{host}}",
-      warningDescription:
-        "Los plugins no están aislados. Instala solo código de confianza.",
-      turnsOn:
-        "Los plugins no están aislados. Instalar también activa los plugins.",
+      warningDescription: "Los plugins no están aislados. Instala solo código de confianza.",
+      turnsOn: "Los plugins no están aislados. Instalar también activa los plugins.",
       reviewNotesWarning:
         "Esta versión tiene {{count}} notas de revisión. Revisa la evaluación antes de instalar.",
     },
-    update: {
-      updated: "{{name}} actualizado",
-      updatedMany: "{{count}} plugins actualizados",
-    },
+    update: { updated: "{{name}} actualizado", updatedMany: "{{count}} plugins actualizados" },
     details: {
       license: "Licencia",
       updated: "Actualizado",
@@ -449,12 +403,7 @@ export const pluginGallery = {
         reviewPolicy: "Política de revisión",
         health: "Salud",
         review: "Revisión",
-        healthGrades: {
-          excellent: "Excelente",
-          good: "Buena",
-          fair: "Aceptable",
-          low: "Baja",
-        },
+        healthGrades: { excellent: "Excelente", good: "Buena", fair: "Aceptable", low: "Baja" },
         reviewStatuses: {
           passed: "Aprobada",
           passed_with_notes: "Aprobada con notas",
@@ -471,12 +420,9 @@ export const pluginGallery = {
           passed: "Comprobaciones aprobadas",
           capabilities: "Capacidades y acceso",
         },
-        noIssues:
-          "No se encontraron problemas al revisar la versión {{version}}.",
-        notesCount:
-          "Se encontraron {{count}} notas al revisar la versión {{version}}.",
-        unreviewedSummary:
-          "Esta versión aún no tiene una revisión estructurada completa.",
+        noIssues: "No se encontraron problemas al revisar la versión {{version}}.",
+        notesCount: "Se encontraron {{count}} notas al revisar la versión {{version}}.",
+        unreviewedSummary: "Esta versión aún no tiene una revisión estructurada completa.",
         reviewPr: "PR de revisión",
         baselineTitle: "Revisado el {{date}}",
         baselineBody:
@@ -495,11 +441,7 @@ export const pluginGallery = {
     missing: "Este plugin no está instalado ni publicado",
   },
   fr: {
-    tabs: {
-      installed: "Installés",
-      installedCount: "Installés · {{count}}",
-      browse: "Parcourir",
-    },
+    tabs: { installed: "Installés", installedCount: "Installés · {{count}}", browse: "Parcourir" },
     search: {
       installed: "Rechercher dans les installés",
       browse: "Rechercher des plugins",
@@ -568,17 +510,12 @@ export const pluginGallery = {
       source: "Source",
       version: "Version",
       warningTitle: "S’exécute avec vos accès sur {{host}}",
-      warningDescription:
-        "Les plugins ne sont pas isolés. N’installez que du code de confiance.",
-      turnsOn:
-        "Les plugins ne sont pas isolés. L’installation active aussi les plugins.",
+      warningDescription: "Les plugins ne sont pas isolés. N’installez que du code de confiance.",
+      turnsOn: "Les plugins ne sont pas isolés. L’installation active aussi les plugins.",
       reviewNotesWarning:
         "Cette version comporte {{count}} notes de revue. Consultez la fiche avant d’installer.",
     },
-    update: {
-      updated: "{{name}} mis à jour",
-      updatedMany: "{{count}} plugins mis à jour",
-    },
+    update: { updated: "{{name}} mis à jour", updatedMany: "{{count}} plugins mis à jour" },
     details: {
       license: "Licence",
       updated: "Mis à jour",
@@ -615,12 +552,7 @@ export const pluginGallery = {
         reviewPolicy: "Politique de revue",
         health: "Santé",
         review: "Revue",
-        healthGrades: {
-          excellent: "Excellente",
-          good: "Bonne",
-          fair: "Correcte",
-          low: "Faible",
-        },
+        healthGrades: { excellent: "Excellente", good: "Bonne", fair: "Correcte", low: "Faible" },
         reviewStatuses: {
           passed: "Validée",
           passed_with_notes: "Validée avec notes",
@@ -637,15 +569,12 @@ export const pluginGallery = {
           passed: "Vérifications validées",
           capabilities: "Capacités et accès",
         },
-        noIssues:
-          "Aucun problème détecté lors de la revue de la version {{version}} .",
+        noIssues: "Aucun problème détecté lors de la revue de la version {{version}} .",
         notesCount: "{{count}} notes de revue pour la version {{version}} .",
-        unreviewedSummary:
-          "Cette version n’a pas encore fait l’objet d’une revue structurée.",
+        unreviewedSummary: "Cette version n’a pas encore fait l’objet d’une revue structurée.",
         reviewPr: "PR de revue",
         baselineTitle: "Vérifié le {{date}}",
-        baselineBody:
-          "Ce plugin a passé la revue du registre avant les fiches détaillées.",
+        baselineBody: "Ce plugin a passé la revue du registre avant les fiches détaillées.",
       },
       updates: {
         currentPin: "Version épinglée",
@@ -775,17 +704,11 @@ export const pluginGallery = {
       updateHostRequired:
         "プラグインのスコアカードと更新履歴を表示するには、Amble ホストを更新してください。",
       scorecard: {
-        notice:
-          "バージョン {{version}} の自動・AI補助レビューです。通過は安全保証ではありません。",
+        notice: "バージョン {{version}} の自動・AI補助レビューです。通過は安全保証ではありません。",
         reviewPolicy: "レビューポリシー",
         health: "健全性",
         review: "レビュー",
-        healthGrades: {
-          excellent: "優秀",
-          good: "良好",
-          fair: "普通",
-          low: "低",
-        },
+        healthGrades: { excellent: "優秀", good: "良好", fair: "普通", low: "低" },
         reviewStatuses: {
           passed: "通過",
           passed_with_notes: "注記付きで通過",
@@ -802,16 +725,12 @@ export const pluginGallery = {
           passed: "通過したチェック",
           capabilities: "機能とアクセス",
         },
-        noIssues:
-          "バージョン {{version}} のレビューで問題は見つかりませんでした。",
-        notesCount:
-          "バージョン {{version}} のレビューに {{count}} 件の注記があります。",
-        unreviewedSummary:
-          "このバージョンの構造化レビューはまだ完了していません。",
+        noIssues: "バージョン {{version}} のレビューで問題は見つかりませんでした。",
+        notesCount: "バージョン {{version}} のレビューに {{count}} 件の注記があります。",
+        unreviewedSummary: "このバージョンの構造化レビューはまだ完了していません。",
         reviewPr: "レビュー PR",
         baselineTitle: "{{date}} にレビュー済み",
-        baselineBody:
-          "このプラグインはスコアカード導入前にレジストリレビューを通過しています。",
+        baselineBody: "このプラグインはスコアカード導入前にレジストリレビューを通過しています。",
       },
       updates: {
         currentPin: "現在のピン",
@@ -826,16 +745,8 @@ export const pluginGallery = {
     missing: "このプラグインはインストールも公開もされていません",
   },
   ko: {
-    tabs: {
-      installed: "설치됨",
-      installedCount: "설치됨 · {{count}}",
-      browse: "찾아보기",
-    },
-    search: {
-      installed: "설치된 항목 검색",
-      browse: "플러그인 검색",
-      clear: "검색 지우기",
-    },
+    tabs: { installed: "설치됨", installedCount: "설치됨 · {{count}}", browse: "찾아보기" },
+    search: { installed: "설치된 항목 검색", browse: "플러그인 검색", clear: "검색 지우기" },
     filters: {
       category: "카테고리",
       allCategories: "모든 카테고리",
@@ -899,16 +810,11 @@ export const pluginGallery = {
       source: "소스",
       version: "버전",
       warningTitle: "{{host}}에서 사용자 권한으로 실행됩니다",
-      warningDescription:
-        "플러그인은 격리되지 않습니다. 신뢰하는 코드만 설치하세요.",
+      warningDescription: "플러그인은 격리되지 않습니다. 신뢰하는 코드만 설치하세요.",
       turnsOn: "플러그인은 격리되지 않습니다. 설치하면 플러그인도 켜집니다.",
-      reviewNotesWarning:
-        "이 버전에 검토 참고 사항 {{count}}건이 있습니다. 설치 전 확인하세요.",
+      reviewNotesWarning: "이 버전에 검토 참고 사항 {{count}}건이 있습니다. 설치 전 확인하세요.",
     },
-    update: {
-      updated: "{{name}} 업데이트됨",
-      updatedMany: "플러그인 {{count}}개 업데이트됨",
-    },
+    update: { updated: "{{name}} 업데이트됨", updatedMany: "플러그인 {{count}}개 업데이트됨" },
     details: {
       license: "라이선스",
       updated: "업데이트",
@@ -937,20 +843,14 @@ export const pluginGallery = {
         updatesCount: "업데이트 · {{count}}",
         details: "세부 정보",
       },
-      updateHostRequired:
-        "플러그인 스코어카드와 버전 기록을 보려면 Amble 호스트를 업데이트하세요.",
+      updateHostRequired: "플러그인 스코어카드와 버전 기록을 보려면 Amble 호스트를 업데이트하세요.",
       scorecard: {
         notice:
           "버전 {{version}}의 자동 및 AI 보조 검토 결과입니다. 통과가 보안 보장을 의미하지는 않습니다.",
         reviewPolicy: "검토 정책",
         health: "상태",
         review: "검토",
-        healthGrades: {
-          excellent: "우수",
-          good: "양호",
-          fair: "보통",
-          low: "낮음",
-        },
+        healthGrades: { excellent: "우수", good: "양호", fair: "보통", low: "낮음" },
         reviewStatuses: {
           passed: "통과",
           passed_with_notes: "참고 사항 있음",
@@ -968,14 +868,11 @@ export const pluginGallery = {
           capabilities: "기능 및 접근 권한",
         },
         noIssues: "버전 {{version}} 검토에서 문제가 발견되지 않았습니다.",
-        notesCount:
-          "버전 {{version}} 검토에서 참고 사항 {{count}}건이 있습니다.",
-        unreviewedSummary:
-          "이 버전의 구조화된 검토가 아직 완료되지 않았습니다.",
+        notesCount: "버전 {{version}} 검토에서 참고 사항 {{count}}건이 있습니다.",
+        unreviewedSummary: "이 버전의 구조화된 검토가 아직 완료되지 않았습니다.",
         reviewPr: "검토 PR",
         baselineTitle: "{{date}} 검토 완료",
-        baselineBody:
-          "이 플러그인은 구조화된 점수표 도입 전에 레지스트리 검토를 통과했습니다.",
+        baselineBody: "이 플러그인은 구조화된 점수표 도입 전에 레지스트리 검토를 통과했습니다.",
       },
       updates: {
         currentPin: "현재 고정 버전",
@@ -990,16 +887,8 @@ export const pluginGallery = {
     missing: "이 플러그인은 설치되지 않았고 등록되어 있지도 않습니다",
   },
   "pt-BR": {
-    tabs: {
-      installed: "Instalados",
-      installedCount: "Instalados · {{count}}",
-      browse: "Explorar",
-    },
-    search: {
-      installed: "Buscar instalados",
-      browse: "Buscar plugins",
-      clear: "Limpar busca",
-    },
+    tabs: { installed: "Instalados", installedCount: "Instalados · {{count}}", browse: "Explorar" },
+    search: { installed: "Buscar instalados", browse: "Buscar plugins", clear: "Limpar busca" },
     filters: {
       category: "Categoria",
       allCategories: "Todas as categorias",
@@ -1063,16 +952,12 @@ export const pluginGallery = {
       source: "Fonte",
       version: "Versão",
       warningTitle: "Roda com o seu acesso em {{host}}",
-      warningDescription:
-        "Plugins não são isolados. Instale apenas código confiável.",
+      warningDescription: "Plugins não são isolados. Instale apenas código confiável.",
       turnsOn: "Plugins não são isolados. Instalar também ativa os plugins.",
       reviewNotesWarning:
         "Esta versão tem {{count}} notas de revisão. Confira a avaliação antes de instalar.",
     },
-    update: {
-      updated: "{{name}} atualizado",
-      updatedMany: "{{count}} plugins atualizados",
-    },
+    update: { updated: "{{name}} atualizado", updatedMany: "{{count}} plugins atualizados" },
     details: {
       license: "Licença",
       updated: "Atualizado",
@@ -1109,12 +994,7 @@ export const pluginGallery = {
         reviewPolicy: "Política de revisão",
         health: "Saúde",
         review: "Revisão",
-        healthGrades: {
-          excellent: "Excelente",
-          good: "Boa",
-          fair: "Regular",
-          low: "Baixa",
-        },
+        healthGrades: { excellent: "Excelente", good: "Boa", fair: "Regular", low: "Baixa" },
         reviewStatuses: {
           passed: "Aprovada",
           passed_with_notes: "Aprovada com notas",
@@ -1131,12 +1011,9 @@ export const pluginGallery = {
           passed: "Verificações aprovadas",
           capabilities: "Capacidades e acesso",
         },
-        noIssues:
-          "Nenhum problema encontrado na revisão da versão {{version}}.",
-        notesCount:
-          "{{count}} notas encontradas na revisão da versão {{version}}.",
-        unreviewedSummary:
-          "Esta versão ainda não concluiu uma revisão estruturada.",
+        noIssues: "Nenhum problema encontrado na revisão da versão {{version}}.",
+        notesCount: "{{count}} notas encontradas na revisão da versão {{version}}.",
+        unreviewedSummary: "Esta versão ainda não concluiu uma revisão estruturada.",
         reviewPr: "PR da revisão",
         baselineTitle: "Revisado em {{date}}",
         baselineBody:
@@ -1228,16 +1105,12 @@ export const pluginGallery = {
       source: "Источник",
       version: "Версия",
       warningTitle: "Работает с вашим доступом на {{host}}",
-      warningDescription:
-        "Плагины не изолированы. Устанавливайте только код, которому доверяете.",
+      warningDescription: "Плагины не изолированы. Устанавливайте только код, которому доверяете.",
       turnsOn: "Плагины не изолированы. Установка также включит плагины.",
       reviewNotesWarning:
         "У этой версии есть замечания проверки ({{count}}). Проверьте карточку перед установкой.",
     },
-    update: {
-      updated: "{{name}} обновлён",
-      updatedMany: "Обновлено плагинов: {{count}}",
-    },
+    update: { updated: "{{name}} обновлён", updatedMany: "Обновлено плагинов: {{count}}" },
     details: {
       license: "Лицензия",
       updated: "Обновлён",
@@ -1274,12 +1147,7 @@ export const pluginGallery = {
         reviewPolicy: "Политика проверки",
         health: "Состояние",
         review: "Проверка",
-        healthGrades: {
-          excellent: "Отличное",
-          good: "Хорошее",
-          fair: "Среднее",
-          low: "Низкое",
-        },
+        healthGrades: { excellent: "Отличное", good: "Хорошее", fair: "Среднее", low: "Низкое" },
         reviewStatuses: {
           passed: "Пройдена",
           passed_with_notes: "Пройдена с замечаниями",
@@ -1297,14 +1165,11 @@ export const pluginGallery = {
           capabilities: "Возможности и доступ",
         },
         noIssues: "При проверке версии {{version}} проблем не найдено.",
-        notesCount:
-          "При проверке версии {{version}} найдено замечаний: {{count}}.",
-        unreviewedSummary:
-          "Полная структурированная проверка этой версии ещё не завершена.",
+        notesCount: "При проверке версии {{version}} найдено замечаний: {{count}}.",
+        unreviewedSummary: "Полная структурированная проверка этой версии ещё не завершена.",
         reviewPr: "PR проверки",
         baselineTitle: "Проверено {{date}}",
-        baselineBody:
-          "Плагин прошёл проверку реестра до включения подробных карточек оценки.",
+        baselineBody: "Плагин прошёл проверку реестра до включения подробных карточек оценки.",
       },
       updates: {
         currentPin: "Текущая версия",
@@ -1319,11 +1184,7 @@ export const pluginGallery = {
     missing: "Этот плагин не установлен и не опубликован",
   },
   "zh-CN": {
-    tabs: {
-      installed: "已安装",
-      installedCount: "已安装 · {{count}}",
-      browse: "浏览",
-    },
+    tabs: { installed: "已安装", installedCount: "已安装 · {{count}}", browse: "浏览" },
     search: { installed: "搜索已安装", browse: "搜索插件", clear: "清除搜索" },
     filters: {
       category: "分类",
@@ -1390,13 +1251,9 @@ export const pluginGallery = {
       warningTitle: "以你在 {{host}} 上的权限运行",
       warningDescription: "插件没有沙箱隔离。只安装你信任的代码。",
       turnsOn: "插件没有沙箱隔离。安装后也会开启插件。",
-      reviewNotesWarning:
-        "此版本包含 {{count}} 条审核提示，建议安装前查看评分卡。",
+      reviewNotesWarning: "此版本包含 {{count}} 条审核提示，建议安装前查看评分卡。",
     },
-    update: {
-      updated: "已更新 {{name}}",
-      updatedMany: "已更新 {{count}} 个插件",
-    },
+    update: { updated: "已更新 {{name}}", updatedMany: "已更新 {{count}} 个插件" },
     details: {
       license: "许可证",
       updated: "更新于",
@@ -1427,17 +1284,11 @@ export const pluginGallery = {
       },
       updateHostRequired: "更新 Amble 主机以查看插件评分卡和更新记录。",
       scorecard: {
-        notice:
-          "版本 {{version}} 经过自动化与 AI 辅助审核。通过审核不代表安全担保。",
+        notice: "版本 {{version}} 经过自动化与 AI 辅助审核。通过审核不代表安全担保。",
         reviewPolicy: "审核政策",
         health: "健康度",
         review: "审核结果",
-        healthGrades: {
-          excellent: "优秀",
-          good: "良好",
-          fair: "一般",
-          low: "偏低",
-        },
+        healthGrades: { excellent: "优秀", good: "良好", fair: "一般", low: "偏低" },
         reviewStatuses: {
           passed: "已通过",
           passed_with_notes: "附注通过",
@@ -1472,1014 +1323,5 @@ export const pluginGallery = {
       related: { title: "相关插件" },
     },
     missing: "此插件既未安装也未上架",
-  },
-  de: {
-    tabs: {
-      installed: "Installiert",
-      installedCount: "Installiert · {{count}}",
-      browse: "Durchsuchen",
-    },
-    search: {
-      installed: "Suche installiert",
-      browse: "Plugins durchsuchen",
-      clear: "Suche löschen",
-    },
-    filters: {
-      category: "Kategorie",
-      allCategories: "Alle Kategorien",
-      sort: "Sortieren",
-      popular: "Die meisten installiert",
-      recent: "Kürzlich aktualisiert",
-      name: "Name",
-    },
-    sections: {
-      updates: "Aktualisierungen",
-      installed: "Installiert",
-      featured: "Hervorgehoben",
-      all: "Alle Plugins",
-      overview: "Übersicht",
-      details: "Details",
-    },
-    installs: "{{installs}} wird installiert",
-    installs_one: "{{installs}} installieren",
-    menu: "Weitere Plugin-Aktionen",
-    actions: {
-      install: "Installieren",
-      installing: "Installieren…",
-      installed: "Installiert",
-      retry: "Erneut versuchen",
-      update: "Aktualisieren",
-      updating: "Wird aktualisiert …",
-      autoUpdate: "Automatisch aktualisieren",
-      updateAll: "Alles aktualisieren",
-      turnOn: "Einschalten",
-      turnOnAll: "Plugins aktivieren",
-      turnOff: "Schalten Sie Plugins aus",
-      installFromSource: "Von der Quelle installieren",
-      submit: "Senden Sie ein Plugin",
-      repository: "Repository",
-      showMore: "Mehr anzeigen",
-      browse: "Durchsuchen Sie Plugins",
-      reportBug: "Melden Sie einen Fehler",
-      viewOnNpm: "Anzeigen auf npm",
-      sponsor: "Sponsor",
-      sponsorPlatforms: {
-        github: "Sponsor am GitHub",
-        kofi: "Unterstützung für Ko-Fi",
-        buymeacoffee: "Kauf mir einen Kaffee",
-        opencollective: "Sponsor bei Open Collective",
-        patreon: "Unterstützung auf Patreon",
-        polar: "Sponsor auf Polar",
-        liberapay: "Spenden Sie auf Liberapay",
-        paypal: "Spenden Sie über PayPal",
-      },
-    },
-    off: {
-      title: "Plugins sind am {{host}} deaktiviert",
-    },
-    empty: {
-      noMatches: "Es stimmen keine Plugins überein",
-    },
-    directory: {
-      errorTitle: "Das Plugin-Verzeichnis kann nicht geladen werden",
-      update: "Aktualisieren Sie diesen Host, um Plugins zu durchsuchen",
-    },
-    install: {
-      title: "{{name}} installieren?",
-      sourceTitle: "Von der Quelle installieren",
-      author: "Autor",
-      source: "Quelle",
-      version: "Version",
-      warningTitle: "Läuft mit Ihrem Zugriff auf {{host}}",
-      warningDescription:
-        "Plugins unterliegen keiner Sandbox. Installieren Sie nur Code, dem Sie vertrauen.",
-      turnsOn:
-        "Plugins unterliegen keiner Sandbox. Durch die Installation werden auch Plugins aktiviert.",
-      reviewNotesWarning:
-        "Diese Version enthält {{count}} Rezensionsnotizen. Überprüfen Sie die Scorecard vor der Installation.",
-    },
-    update: {
-      updated: "{{name}} aktualisiert",
-      updatedMany: "{{count}} Plugins aktualisiert",
-    },
-    details: {
-      license: "Lizenz",
-      updated: "Aktualisiert",
-      published: "Veröffentlicht",
-      compatibility: "Kompatibilität",
-      platforms: "Plattformen",
-      platformNames: {
-        desktop: "Desktop",
-        web: "Web",
-        mobile: "Mobile",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "Bild öffnen",
-      author: "Autor",
-      morePlugins: "{{count}} Plugins",
-    },
-    page: {
-      tabs: {
-        settings: "Einstellungen",
-        overview: "Übersicht",
-        scorecard: "Scorecard",
-        updates: "Aktualisierungen",
-        updatesCount: "Aktualisierungen · {{count}}",
-        details: "Details",
-      },
-      updateHostRequired:
-        "Aktualisieren Sie Ihren Amble-Host, um Plugin-Scorecards und den Revisionsverlauf anzuzeigen.",
-      scorecard: {
-        notice:
-          "Automatisierte und KI-gestützte Überprüfung der Version {{version}}. Eine bestandene Bewertung ist keine Sicherheitsgarantie.",
-        reviewPolicy: "Überprüfungsrichtlinie",
-        health: "Health",
-        review: "Überprüfung",
-        healthGrades: {
-          excellent: "Exzellent",
-          good: "Gut",
-          fair: "Gerecht",
-          low: "Niedrig",
-        },
-        reviewStatuses: {
-          passed: "bestanden",
-          passed_with_notes: "Mit Notizen bestanden",
-          unreviewed: "Nicht rezensiert",
-        },
-        signals: {
-          hygiene: "Hygiene",
-          maintenance: "Wartung",
-          responsiveness: "Reaktionsfähigkeit",
-          adoption: "Annahme",
-        },
-        groups: {
-          notes: "Überprüfen Sie die Notizen",
-          passed: "bestanden",
-          capabilities: "Funktionen und Zugriff",
-        },
-        noIssues:
-          "Bei der Überprüfung der Version {{version}} wurden keine Probleme gefunden.",
-        notesCount:
-          "{{count}} Rezensionsnotizen für Version {{version}} gefunden.",
-        unreviewedSummary:
-          "Diese Version hat noch keine vollständige strukturierte Überprüfung abgeschlossen.",
-        reviewPr: "Rezension PR",
-        baselineTitle: "Bewertet am {{date}}",
-        baselineBody:
-          "Dieser Eintrag hat die Registrierungsprüfung bestanden, bevor strukturierte Scorecards aktiviert wurden.",
-      },
-      updates: {
-        currentPin: "Aktueller Pin",
-        githubRelease: "GitHub Veröffentlichung",
-        commitSnapshot: "Snapshot festschreiben",
-        npmPackage: "npm Paket",
-        viewAllReleases: "Alle Veröffentlichungen anzeigen auf GitHub",
-        viewRepository: "Repository anzeigen",
-      },
-      related: {
-        title: "Verwandte Plugins",
-      },
-    },
-    missing: "Dieses Plugin ist nicht installiert oder aufgeführt",
-  },
-  id: {
-    tabs: {
-      installed: "Terpasang",
-      installedCount: "Terpasang · {{count}}",
-      browse: "Jelajahi",
-    },
-    search: {
-      installed: "Pencarian diinstal",
-      browse: "Cari plugin",
-      clear: "Hapus pencarian",
-    },
-    filters: {
-      category: "Kategori",
-      allCategories: "Semua kategori",
-      sort: "Urutkan",
-      popular: "Paling banyak diinstal",
-      recent: "Baru-baru ini diperbarui",
-      name: "Nama",
-    },
-    sections: {
-      updates: "Pembaruan",
-      installed: "Terpasang",
-      featured: "Unggulan",
-      all: "Semua plugin",
-      overview: "Ringkasan",
-      details: "Detail",
-    },
-    installs: "{{installs}} pemasangan",
-    installs_one: "{{installs}} pasang",
-    menu: "Tindakan plugin lainnya",
-    actions: {
-      install: "Pasang",
-      installing: "Memasang…",
-      installed: "Terpasang",
-      retry: "Coba Lagi",
-      update: "Perbarui",
-      updating: "Memperbarui…",
-      autoUpdate: "Perbarui secara otomatis",
-      updateAll: "Perbarui semua",
-      turnOn: "Nyalakan",
-      turnOnAll: "Aktifkan plugin",
-      turnOff: "Matikan plugin",
-      installFromSource: "Instal dari sumber",
-      submit: "Kirimkan plugin",
-      repository: "Gudang",
-      showMore: "Tampilkan lebih banyak",
-      browse: "Jelajahi plugin",
-      reportBug: "Laporkan bug",
-      viewOnNpm: "Lihat pada npm",
-      sponsor: "Sponsor",
-      sponsorPlatforms: {
-        github: "Mensponsori pada GitHub",
-        kofi: "Dukungan pada Ko-fi",
-        buymeacoffee: "Belikan Aku Kopi",
-        opencollective: "Sponsor di Kolektif Terbuka",
-        patreon: "Dukungan pada Patreon",
-        polar: "Sponsor di Polar",
-        liberapay: "Donasi di Liberapay",
-        paypal: "Donasi melalui PayPal",
-      },
-    },
-    off: {
-      title: "Plugin tidak aktif pada {{host}}",
-    },
-    empty: {
-      noMatches: "Tidak ada plugin yang cocok",
-    },
-    directory: {
-      errorTitle: "Tidak dapat memuat direktori plugin",
-      update: "Perbarui host ini untuk menjelajahi plugin",
-    },
-    install: {
-      title: "Instal {{name}}?",
-      sourceTitle: "Instal dari sumber",
-      author: "Pengarang",
-      source: "Sumber",
-      version: "Versi",
-      warningTitle: "Berjalan dengan akses Anda di {{host}}",
-      warningDescription:
-        "Plugin tidak di-sandbox. Instal hanya kode yang Anda percayai.",
-      turnsOn:
-        "Plugin tidak di-sandbox. Penginstalan juga mengaktifkan plugin.",
-      reviewNotesWarning:
-        "Versi ini memiliki {{count}} catatan ulasan. Periksa Scorecard sebelum menginstal.",
-    },
-    update: {
-      updated: "{{name}} diperbarui",
-      updatedMany: "{{count}} plugin diperbarui",
-    },
-    details: {
-      license: "Lisensi",
-      updated: "Diperbarui",
-      published: "Diterbitkan",
-      compatibility: "Kesesuaian",
-      platforms: "Platform",
-      platformNames: {
-        desktop: "Desktop",
-        web: "jaring",
-        mobile: "Seluler",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "Buka gambar",
-      author: "Pengarang",
-      morePlugins: "{{count}} plugin",
-    },
-    page: {
-      tabs: {
-        settings: "Pengaturan",
-        overview: "Ringkasan",
-        scorecard: "Kartu catatan angka",
-        updates: "Pembaruan",
-        updatesCount: "Pembaruan · {{count}}",
-        details: "Detail",
-      },
-      updateHostRequired:
-        "Perbarui host Amble Anda untuk melihat kartu skor plugin dan riwayat revisi.",
-      scorecard: {
-        notice:
-          "Peninjauan versi {{version}} secara otomatis dan dibantu AI. Tinjauan yang lewat bukanlah jaminan keamanan.",
-        reviewPolicy: "Tinjau kebijakan",
-        health: "Kesehatan",
-        review: "Tinjauan",
-        healthGrades: {
-          excellent: "Bagus sekali",
-          good: "Bagus",
-          fair: "Adil",
-          low: "Rendah",
-        },
-        reviewStatuses: {
-          passed: "berhasil",
-          passed_with_notes: "Lulus dengan catatan",
-          unreviewed: "Belum ditinjau",
-        },
-        signals: {
-          hygiene: "Kebersihan",
-          maintenance: "Pemeliharaan",
-          responsiveness: "Daya tanggap",
-          adoption: "Adopsi",
-        },
-        groups: {
-          notes: "Tinjau catatan",
-          passed: "berhasil",
-          capabilities: "Kemampuan & Akses",
-        },
-        noIssues: "Tidak ditemukan masalah dalam peninjauan versi {{version}}.",
-        notesCount:
-          "{{count}} catatan ulasan ditemukan untuk versi {{version}}.",
-        unreviewedSummary:
-          "Versi ini belum menyelesaikan tinjauan terstruktur penuh.",
-        reviewPr: "Tinjau PR",
-        baselineTitle: "Ditinjau pada {{date}}",
-        baselineBody:
-          "Listingan ini lolos tinjauan registri sebelum kartu skor terstruktur diaktifkan.",
-      },
-      updates: {
-        currentPin: "Pin saat ini",
-        githubRelease: "GitHub rilis",
-        commitSnapshot: "Komit snapshot",
-        npmPackage: "npm paket",
-        viewAllReleases: "Lihat semua rilis di GitHub",
-        viewRepository: "Lihat repositori",
-      },
-      related: {
-        title: "Plugin terkait",
-      },
-    },
-    missing: "Plugin ini tidak diinstal atau terdaftar",
-  },
-  it: {
-    tabs: {
-      installed: "Installato",
-      installedCount: "Installato · {{count}}",
-      browse: "Sfoglia",
-    },
-    search: {
-      installed: "Ricerca installata",
-      browse: "Cerca plugin",
-      clear: "Cancella ricerca",
-    },
-    filters: {
-      category: "Categoria",
-      allCategories: "Tutte le categorie",
-      sort: "Ordina",
-      popular: "La maggior parte installata",
-      recent: "Aggiornato di recente",
-      name: "Nome",
-    },
-    sections: {
-      updates: "Aggiornamenti",
-      installed: "Installato",
-      featured: "In primo piano",
-      all: "Tutti i plugin",
-      overview: "Panoramica",
-      details: "Dettagli",
-    },
-    installs: "{{installs}} si installa",
-    installs_one: "{{installs}} installa",
-    menu: "Altre azioni del plugin",
-    actions: {
-      install: "Installa",
-      installing: "Installazione…",
-      installed: "Installato",
-      retry: "Riprova",
-      update: "Aggiorna",
-      updating: "Aggiornamento…",
-      autoUpdate: "Aggiorna automaticamente",
-      updateAll: "Aggiorna tutto",
-      turnOn: "Attiva",
-      turnOnAll: "Attiva i plugin",
-      turnOff: "Disattiva i plugin",
-      installFromSource: "Installa dal sorgente",
-      submit: "Invia un plug-in",
-      repository: "Deposito",
-      showMore: "Mostra altro",
-      browse: "Sfoglia i plugin",
-      reportBug: "Segnala un bug",
-      viewOnNpm: "Visualizza su npm",
-      sponsor: "Sponsor",
-      sponsorPlatforms: {
-        github: "Sponsor su GitHub",
-        kofi: "Supporto su Ko-fi",
-        buymeacoffee: "Comprami un caffè",
-        opencollective: "Sponsor su Open Collective",
-        patreon: "Supporto su Patreon",
-        polar: "Sponsor su Polar",
-        liberapay: "Dona su Liberapay",
-        paypal: "Dona tramite PayPal",
-      },
-    },
-    off: {
-      title: "I plugin sono disattivati ​​su {{host}}",
-    },
-    empty: {
-      noMatches: "Nessun plugin corrisponde",
-    },
-    directory: {
-      errorTitle: "Impossibile caricare la directory del plugin",
-      update: "Aggiorna questo host per sfogliare i plugin",
-    },
-    install: {
-      title: "Installare {{name}}?",
-      sourceTitle: "Installa dal sorgente",
-      author: "Autore",
-      source: "Fonte",
-      version: "Versione",
-      warningTitle: "Funziona con il tuo accesso su {{host}}",
-      warningDescription:
-        "I plugin non sono sandbox. Installa solo il codice di cui ti fidi.",
-      turnsOn:
-        "I plugin non sono sandbox. L'installazione attiva anche i plugin.",
-      reviewNotesWarning:
-        "Questa versione contiene {{count}} note di revisione. Controllare la scorecard prima dell'installazione.",
-    },
-    update: {
-      updated: "{{name}} aggiornato",
-      updatedMany: "{{count}} plugin aggiornati",
-    },
-    details: {
-      license: "Licenza",
-      updated: "Aggiornato",
-      published: "Pubblicato",
-      compatibility: "Compatibilità",
-      platforms: "Piattaforme",
-      platformNames: {
-        desktop: "Desktop",
-        web: "Rete",
-        mobile: "Mobile",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "Apri l'immagine",
-      author: "Autore",
-      morePlugins: "{{count}} plugin",
-    },
-    page: {
-      tabs: {
-        settings: "Impostazioni",
-        overview: "Panoramica",
-        scorecard: "Scheda segnapunti",
-        updates: "Aggiornamenti",
-        updatesCount: "Aggiornamenti · {{count}}",
-        details: "Dettagli",
-      },
-      updateHostRequired:
-        "Aggiorna il tuo host Amble per visualizzare le scorecard dei plugin e la cronologia delle revisioni.",
-      scorecard: {
-        notice:
-          "Revisione automatizzata e assistita dall'intelligenza artificiale della versione {{version}}. Una revisione positiva non è una garanzia di sicurezza.",
-        reviewPolicy: "Rivedere la politica",
-        health: "Salute",
-        review: "Revisione",
-        healthGrades: {
-          excellent: "Eccellente",
-          good: "Bene",
-          fair: "Giusto",
-          low: "Bassa",
-        },
-        reviewStatuses: {
-          passed: "superato",
-          passed_with_notes: "Superato con appunti",
-          unreviewed: "Non revisionato",
-        },
-        signals: {
-          hygiene: "Igiene",
-          maintenance: "Manutenzione",
-          responsiveness: "Reattività",
-          adoption: "Adozione",
-        },
-        groups: {
-          notes: "Rivedere le note",
-          passed: "superato",
-          capabilities: "Funzionalità e accesso",
-        },
-        noIssues:
-          "Nessun problema riscontrato nella revisione della versione {{version}}.",
-        notesCount:
-          "{{count}} note di revisione trovate per la versione {{version}}.",
-        unreviewedSummary:
-          "Questa versione non ha ancora completato una revisione strutturata completa.",
-        reviewPr: "Recensione PR",
-        baselineTitle: "Recensito su {{date}}",
-        baselineBody:
-          "Questo elenco ha superato la revisione del registro prima che le scorecard strutturate fossero abilitate.",
-      },
-      updates: {
-        currentPin: "Perno corrente",
-        githubRelease: "GitHub rilascio",
-        commitSnapshot: "Conferma istantanea",
-        npmPackage: "Pacchetto npm.",
-        viewAllReleases: "Visualizza tutte le versioni su GitHub",
-        viewRepository: "Visualizza archivio",
-      },
-      related: {
-        title: "Plugin correlati",
-      },
-    },
-    missing: "Questo plugin non è installato o elencato",
-  },
-  pl: {
-    tabs: {
-      installed: "Zainstalowane",
-      installedCount: "Zainstalowano · {{count}}",
-      browse: "Przeglądać",
-    },
-    search: {
-      installed: "Wyszukiwanie zainstalowane",
-      browse: "Szukaj wtyczek",
-      clear: "Wyczyść wyszukiwanie",
-    },
-    filters: {
-      category: "Kategoria",
-      allCategories: "Wszystkie kategorie",
-      sort: "Sortuj",
-      popular: "Większość zainstalowana",
-      recent: "Niedawno zaktualizowany",
-      name: "Nazwa",
-    },
-    sections: {
-      updates: "Aktualizacje",
-      installed: "Zainstalowane",
-      featured: "Wyróżniony",
-      all: "Wszystkie wtyczki",
-      overview: "Przegląd",
-      details: "Szczegóły",
-    },
-    installs: "{{installs}} instaluje",
-    installs_one: "{{installs}} zainstaluj",
-    menu: "Więcej działań wtyczek",
-    actions: {
-      install: "Zainstaluj",
-      installing: "Instaluję…",
-      installed: "Zainstalowane",
-      retry: "Spróbuj ponownie",
-      update: "Aktualizuj",
-      updating: "Aktualizowanie…",
-      autoUpdate: "Aktualizuj automatycznie",
-      updateAll: "Zaktualizuj wszystko",
-      turnOn: "Włącz",
-      turnOnAll: "Włącz wtyczki",
-      turnOff: "Wyłącz wtyczki",
-      installFromSource: "Zainstaluj ze źródła",
-      submit: "Prześlij wtyczkę",
-      repository: "Magazyn",
-      showMore: "Pokaż więcej",
-      browse: "Przeglądaj wtyczki",
-      reportBug: "Zgłoś błąd",
-      viewOnNpm: "Zobacz na npm",
-      sponsor: "Sponsor",
-      sponsorPlatforms: {
-        github: "Sponsoruj na GitHub",
-        kofi: "Wsparcie dla Ko-fi",
-        buymeacoffee: "Kup mi kawę",
-        opencollective: "Sponsor w Open Collective",
-        patreon: "Wsparcie na Patreonie",
-        polar: "Sponsoruj na Polar",
-        liberapay: "Przekaż darowiznę na Liberapay",
-        paypal: "Przekaż darowiznę za pośrednictwem PayPal",
-      },
-    },
-    off: {
-      title: "Wtyczki są wyłączone w dniu {{host}}",
-    },
-    empty: {
-      noMatches: "Żadne wtyczki nie pasują",
-    },
-    directory: {
-      errorTitle: "Nie można załadować katalogu wtyczki",
-      update: "Zaktualizuj tego hosta, aby przeglądać wtyczki",
-    },
-    install: {
-      title: "Zainstalować {{name}}?",
-      sourceTitle: "Zainstaluj ze źródła",
-      author: "Autor",
-      source: "Źródło",
-      version: "Wersja",
-      warningTitle: "Działa z Twoim dostępem w {{host}}",
-      warningDescription:
-        "Wtyczki nie są piaskownicą. Instaluj tylko zaufany kod.",
-      turnsOn: "Wtyczki nie są piaskownicą. Instalacja włącza także wtyczki.",
-      reviewNotesWarning:
-        "Ta wersja zawiera {{count}} uwagi do recenzji. Sprawdź kartę wyników przed instalacją.",
-    },
-    update: {
-      updated: "{{name}} zaktualizowano",
-      updatedMany: "{{count}} wtyczki zaktualizowane",
-    },
-    details: {
-      license: "Licencja",
-      updated: "Zaktualizowano",
-      published: "Opublikowany",
-      compatibility: "Zgodność",
-      platforms: "Platformy",
-      platformNames: {
-        desktop: "Komputer",
-        web: "Sieć",
-        mobile: "Przenośny",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "Otwórz obraz",
-      author: "Autor",
-      morePlugins: "{{count}} wtyczki",
-    },
-    page: {
-      tabs: {
-        settings: "Ustawienia",
-        overview: "Przegląd",
-        scorecard: "Karta wyników",
-        updates: "Aktualizacje",
-        updatesCount: "Aktualizacje · {{count}}",
-        details: "Szczegóły",
-      },
-      updateHostRequired:
-        "Zaktualizuj swojego hosta Amble, aby wyświetlić karty wyników wtyczek i historię wersji.",
-      scorecard: {
-        notice:
-          "Zautomatyzowany i wspomagany sztuczną inteligencją przegląd wersji {{version}}. Pozytywna recenzja nie jest gwarancją bezpieczeństwa.",
-        reviewPolicy: "Przejrzyj zasady",
-        health: "Zdrowie",
-        review: "Przegląd",
-        healthGrades: {
-          excellent: "Doskonały",
-          good: "Dobry",
-          fair: "Sprawiedliwy",
-          low: "Niski",
-        },
-        reviewStatuses: {
-          passed: "zakończono pomyślnie",
-          passed_with_notes: "Przekazano z notatkami",
-          unreviewed: "Nierecenzowane",
-        },
-        signals: {
-          hygiene: "Higiena",
-          maintenance: "Konserwacja",
-          responsiveness: "Reakcja na coś",
-          adoption: "Przyjęcie",
-        },
-        groups: {
-          notes: "Przejrzyj notatki",
-          passed: "zakończono pomyślnie",
-          capabilities: "Możliwości i dostęp",
-        },
-        noIssues:
-          "Podczas przeglądu wersji {{version}} nie znaleziono żadnych problemów.",
-        notesCount:
-          "{{count}} Znaleziono notatki kontrolne dla wersji {{version}}.",
-        unreviewedSummary:
-          "Ta wersja nie przeszła jeszcze pełnej, ustrukturyzowanej recenzji.",
-        reviewPr: "Recenzja PR",
-        baselineTitle: "Zrecenzowano w dniu {{date}}",
-        baselineBody:
-          "Ten wpis przeszedł kontrolę rejestru przed włączeniem strukturalnych kart wyników.",
-      },
-      updates: {
-        currentPin: "Aktualny pin",
-        githubRelease: "GitHub wydanie",
-        commitSnapshot: "Zatwierdź migawkę",
-        npmPackage: "npm pakiet",
-        viewAllReleases: "Wyświetl wszystkie wydania na GitHub",
-        viewRepository: "Zobacz repozytorium",
-      },
-      related: {
-        title: "Powiązane wtyczki",
-      },
-    },
-    missing: "Ta wtyczka nie jest zainstalowana ani wymieniona",
-  },
-  tr: {
-    tabs: {
-      installed: "Yüklü",
-      installedCount: "Yüklendi · {{count}}",
-      browse: "Göz at",
-    },
-    search: {
-      installed: "Arama yüklendi",
-      browse: "Eklentilerde ara",
-      clear: "Aramayı temizle",
-    },
-    filters: {
-      category: "Kategori",
-      allCategories: "Tüm kategoriler",
-      sort: "Sırala",
-      popular: "En çok yüklü",
-      recent: "Yakın zamanda güncellendi",
-      name: "Ad",
-    },
-    sections: {
-      updates: "Güncellemeler",
-      installed: "Yüklü",
-      featured: "Öne Çıkanlar",
-      all: "Tüm eklentiler",
-      overview: "Genel Bakış",
-      details: "Ayrıntılar",
-    },
-    installs: "{{installs}} yükleme",
-    installs_one: "{{installs}} yükleme",
-    menu: "Daha fazla eklenti eylemi",
-    actions: {
-      install: "Yükle",
-      installing: "Yükleniyor…",
-      installed: "Yüklü",
-      retry: "Yeniden Dene",
-      update: "Güncelle",
-      updating: "Güncelleniyor…",
-      autoUpdate: "Otomatik olarak güncelle",
-      updateAll: "Tümünü güncelle",
-      turnOn: "Aç",
-      turnOnAll: "Eklentileri etkinleştir",
-      turnOff: "Eklentileri kapat",
-      installFromSource: "Kaynaktan yükle",
-      submit: "Bir eklenti gönderin",
-      repository: "Depo",
-      showMore: "Daha fazla göster",
-      browse: "Eklentilere göz atın",
-      reportBug: "Hata bildir",
-      viewOnNpm: "npm tarihinde görüntüle",
-      sponsor: "Sponsor",
-      sponsorPlatforms: {
-        github: "GitHub tarihinde sponsor olun",
-        kofi: "Ko-fi desteği",
-        buymeacoffee: "Bana Bir Kahve Al",
-        opencollective: "Open Collective'e sponsor olun",
-        patreon: "Patreon'da destek",
-        polar: "Polar'da sponsor",
-        liberapay: "Liberapay'de bağış yapın",
-        paypal: "PayPal aracılığıyla bağış yapın",
-      },
-    },
-    off: {
-      title: "Eklentiler {{host}} tarihinde kapalı",
-    },
-    empty: {
-      noMatches: "Hiçbir eklenti eşleşmiyor",
-    },
-    directory: {
-      errorTitle: "Eklenti dizini yüklenemiyor",
-      update: "Eklentilere göz atmak için bu ana bilgisayarı güncelleyin",
-    },
-    install: {
-      title: "{{name}} yüklensin mi?",
-      sourceTitle: "Kaynaktan yükle",
-      author: "Yazar",
-      source: "Kaynak",
-      version: "Sürüm",
-      warningTitle: "{{host}} üzerinde erişiminizle çalışır",
-      warningDescription:
-        "Eklentiler korumalı alana alınmamıştır. Yalnızca güvendiğiniz kodu yükleyin.",
-      turnsOn:
-        "Eklentiler korumalı alana alınmamıştır. Yükleme aynı zamanda eklentileri de açar.",
-      reviewNotesWarning:
-        "Bu sürümde {{count}} inceleme notu var. Kurulumdan önce Puan Kartını kontrol edin.",
-    },
-    update: {
-      updated: "{{name}} güncellendi",
-      updatedMany: "{{count}} eklenti güncellendi",
-    },
-    details: {
-      license: "Lisans",
-      updated: "Güncellendi",
-      published: "Yayınlandı",
-      compatibility: "Uyumluluk",
-      platforms: "Platformlar",
-      platformNames: {
-        desktop: "Masaüstü",
-        web: "ağ",
-        mobile: "Mobil",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "Resmi aç",
-      author: "Yazar",
-      morePlugins: "{{count}} eklenti",
-    },
-    page: {
-      tabs: {
-        settings: "Ayarlar",
-        overview: "Genel Bakış",
-        scorecard: "Puan kartı",
-        updates: "Güncellemeler",
-        updatesCount: "Güncellemeler · {{count}}",
-        details: "Ayrıntılar",
-      },
-      updateHostRequired:
-        "Eklenti puan kartlarını ve revizyon geçmişini görüntülemek için Amble ana makinenizi güncelleyin.",
-      scorecard: {
-        notice:
-          "{{version}} sürümünün otomatik ve yapay zeka destekli incelemesi. Başarılı bir inceleme bir güvenlik garantisi değildir.",
-        reviewPolicy: "Politikayı inceleyin",
-        health: "Sağlık",
-        review: "İnceleme",
-        healthGrades: {
-          excellent: "Harika",
-          good: "İyi",
-          fair: "Adil",
-          low: "Düşük",
-        },
-        reviewStatuses: {
-          passed: "başarılı",
-          passed_with_notes: "Notlarla geçti",
-          unreviewed: "İncelenmedi",
-        },
-        signals: {
-          hygiene: "Hijyen",
-          maintenance: "Bakım",
-          responsiveness: "Duyarlılık",
-          adoption: "Evlat edinme",
-        },
-        groups: {
-          notes: "Notları inceleyin",
-          passed: "başarılı",
-          capabilities: "Yetenekler ve Erişim",
-        },
-        noIssues: "{{version}} sürümünün incelenmesinde sorun bulunamadı.",
-        notesCount:
-          "{{count}} sürüm {{version}} için inceleme notları bulundu.",
-        unreviewedSummary:
-          "Bu sürüm henüz tam yapılandırılmış incelemeyi tamamlamadı.",
-        reviewPr: "PR'u İncele",
-        baselineTitle: "{{date}} tarihinde incelendi",
-        baselineBody:
-          "Bu liste, yapılandırılmış puan kartları etkinleştirilmeden önce kayıt defteri incelemesinden geçti.",
-      },
-      updates: {
-        currentPin: "Geçerli pin",
-        githubRelease: "GitHub yayın",
-        commitSnapshot: "Anlık görüntüyü kaydet",
-        npmPackage: "npm paket",
-        viewAllReleases: "GitHub tarihindeki tüm yayınları görüntüle",
-        viewRepository: "Depoyu görüntüle",
-      },
-      related: {
-        title: "İlgili eklentiler",
-      },
-    },
-    missing: "Bu eklenti yüklü değil veya listelenmemiş",
-  },
-  "zh-TW": {
-    tabs: {
-      installed: "已安裝",
-      installedCount: "已安裝·{{count}}",
-      browse: "瀏覽",
-    },
-    search: {
-      installed: "搜尋已安裝",
-      browse: "搜尋外掛",
-      clear: "清除搜尋",
-    },
-    filters: {
-      category: "類別",
-      allCategories: "所有類別",
-      sort: "排序",
-      popular: "安裝最多的",
-      recent: "最近更新",
-      name: "名稱",
-    },
-    sections: {
-      updates: "更新",
-      installed: "已安裝",
-      featured: "精選",
-      all: "所有插件",
-      overview: "概覽",
-      details: "詳細資訊",
-    },
-    installs: "{{installs}} 安裝",
-    installs_one: "{{installs}}安裝",
-    menu: "更多插件操作",
-    actions: {
-      install: "安裝",
-      installing: "正在安裝...",
-      installed: "已安裝",
-      retry: "重試",
-      update: "更新",
-      updating: "正在更新…",
-      autoUpdate: "自動更新",
-      updateAll: "全部更新",
-      turnOn: "開啟",
-      turnOnAll: "開啟插件",
-      turnOff: "關閉插件",
-      installFromSource: "從來源安裝",
-      submit: "提交插件",
-      repository: "儲存庫",
-      showMore: "顯示更多",
-      browse: "瀏覽插件",
-      reportBug: "報告錯誤",
-      viewOnNpm: "查看 npm",
-      sponsor: "贊助",
-      sponsorPlatforms: {
-        github: "贊助GitHub",
-        kofi: "支持 Ko-fi",
-        buymeacoffee: "請我喝杯咖啡",
-        opencollective: "開放集體贊助商",
-        patreon: "對 Patreon 的支持",
-        polar: "Polar 贊助商",
-        liberapay: "在 Liberapay 上捐款",
-        paypal: "透過 PayPal 捐贈",
-      },
-    },
-    off: {
-      title: "插件已在 {{host}} 上關閉",
-    },
-    empty: {
-      noMatches: "沒有匹配的插件",
-    },
-    directory: {
-      errorTitle: "無法載入插件目錄",
-      update: "更新此主機以瀏覽插件",
-    },
-    install: {
-      title: "安裝{{name}}？",
-      sourceTitle: "從來源安裝",
-      author: "作者",
-      source: "來源",
-      version: "版本",
-      warningTitle: "使用您對 {{host}} 的存取權限執行",
-      warningDescription: "插件不是沙盒的。僅安裝您信任的代碼。",
-      turnsOn: "插件不是沙盒的。安裝還會開啟插件。",
-      reviewNotesWarning: "此版本有 {{count}} 審閱筆記。安裝前檢查記分卡。",
-    },
-    update: {
-      updated: "{{name}} 已更新",
-      updatedMany: "{{count}} 外掛程式已更新",
-    },
-    details: {
-      license: "執照",
-      updated: "已更新",
-      published: "已發表",
-      compatibility: "相容性",
-      platforms: "平台",
-      platformNames: {
-        desktop: "桌面",
-        web: "網路",
-        mobile: "移動的",
-        ios: "iOS",
-        android: "Android",
-      },
-      openImage: "打開圖片",
-      author: "作者",
-      morePlugins: "{{count}} 插件",
-    },
-    page: {
-      tabs: {
-        settings: "設定",
-        overview: "概覽",
-        scorecard: "記分卡",
-        updates: "更新",
-        updatesCount: "更新·{{count}}",
-        details: "詳細資訊",
-      },
-      updateHostRequired: "更新您的 Amble 主機以查看外掛程式記分卡和修訂記錄。",
-      scorecard: {
-        notice:
-          "版本 {{version}} 的自動化和人工智慧輔助審查。通過審查並不能保證安全。",
-        reviewPolicy: "審查政策",
-        health: "健康",
-        review: "檢閱",
-        healthGrades: {
-          excellent: "出色的",
-          good: "好的",
-          fair: "公平的",
-          low: "低",
-        },
-        reviewStatuses: {
-          passed: "已通過",
-          passed_with_notes: "透過註釋",
-          unreviewed: "未經審查",
-        },
-        signals: {
-          hygiene: "衛生",
-          maintenance: "維護",
-          responsiveness: "反應能力",
-          adoption: "採用",
-        },
-        groups: {
-          notes: "複習筆記",
-          passed: "已通過",
-          capabilities: "能力和存取權限",
-        },
-        noIssues: "審核版本 {{version}} 時未發現問題。",
-        notesCount: "{{count}} 找到版本 {{version}} 的審閱註釋。",
-        unreviewedSummary: "該版本尚未完成完整的結構化審查。",
-        reviewPr: "回顧PR",
-        baselineTitle: "評論於 {{date}}",
-        baselineBody: "此清單在啟用結構化記分卡之前通過了註冊表審核。",
-      },
-      updates: {
-        currentPin: "目前引腳",
-        githubRelease: "GitHub 發布",
-        commitSnapshot: "提交快照",
-        npmPackage: "npm 包",
-        viewAllReleases: "查看 GitHub 上的所有版本",
-        viewRepository: "查看儲存庫",
-      },
-      related: {
-        title: "相關插件",
-      },
-    },
-    missing: "該插件未安裝或列出",
   },
 } as const;

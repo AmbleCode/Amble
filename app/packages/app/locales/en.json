@@ -1,8 +1,0 @@
-{
-  "CFBundleDisplayName": "Amble",
-  "app_name": "Amble",
-  "NSCameraUsageDescription": "Allow Amble to use your camera for pairing QR codes and app previews you explicitly approve.",
-  "NSMicrophoneUsageDescription": "Allow Amble to use your microphone for voice input and app previews you explicitly approve.",
-  "NSLocationWhenInUseUsageDescription": "Allow Amble to use your location for app previews you explicitly approve.",
-  "NSLocalNetworkUsageDescription": "Amble uses your local network to connect to your computer and, when you allow it, to wake that computer."
-}

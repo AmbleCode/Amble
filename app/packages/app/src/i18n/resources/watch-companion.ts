@@ -26,14 +26,10 @@ export const watchCompanionResources = {
       hints: {
         voiceNotes:
           "Records on the watch and transcribes on the phone. Nothing sends without review.",
-        approvals:
-          "Allow once or Deny, with the request rechecked when you answer.",
-        fullCommand:
-          "The whole redacted command, scrollable. Allow is disabled when it was cut.",
-        queuedSend:
-          "One note can wait for a busy chat, with Cancel and a 10-minute expiry.",
-        liveCalls:
-          "Foreground two-way voice through your own provider, when enabled.",
+        approvals: "Allow once or Deny, with the request rechecked when you answer.",
+        fullCommand: "The whole redacted command, scrollable. Allow is disabled when it was cut.",
+        queuedSend: "One note can wait for a busy chat, with Cancel and a 10-minute expiry.",
+        liveCalls: "Foreground two-way voice through your own provider, when enabled.",
       },
     },
     ring: {
@@ -57,8 +53,7 @@ export const watchCompanionResources = {
       installMessage:
         "Installs the optional runtime on {{host}} from its pinned release. It can be removed later.",
       removeTitle: "Remove the watch voice runtime?",
-      removeMessage:
-        "Watch calls fall back to the unavailable state until it is installed again.",
+      removeMessage: "Watch calls fall back to the unavailable state until it is installed again.",
       installed: "Watch voice runtime installed.",
       removed: "Watch voice runtime removed.",
       failed: "The watch voice runtime request failed.",
@@ -114,10 +109,8 @@ export const watchCompanionResources = {
       hints: {
         voiceNotes: "تسجّل على الساعة وتُنسخ على الهاتف. لا يُرسل شيء دون مراجعة.",
         approvals: "السماح مرة واحدة أو الرفض، مع إعادة فحص الطلب عند الإجابة.",
-        fullCommand:
-          "الأمر الكامل بعد الحجب، قابل للتمرير. يُعطّل السماح إذا جرى اقتطاعه.",
-        queuedSend:
-          "يمكن لملاحظة واحدة انتظار محادثة مشغولة، مع إلغاء وانتهاء بعد 10 دقائق.",
+        fullCommand: "الأمر الكامل بعد الحجب، قابل للتمرير. يُعطّل السماح إذا جرى اقتطاعه.",
+        queuedSend: "يمكن لملاحظة واحدة انتظار محادثة مشغولة، مع إلغاء وانتهاء بعد 10 دقائق.",
         liveCalls: "صوت ثنائي الاتجاه في المقدمة عبر مزوّدك، عند تفعيله.",
       },
     },
@@ -139,8 +132,7 @@ export const watchCompanionResources = {
       install: "تثبيت",
       remove: "إزالة",
       installTitle: "تثبيت بيئة صوت الساعة؟",
-      installMessage:
-        "يثبّت المكوّن الاختياري على {{host}} من إصداره المثبّت. يمكن إزالته لاحقًا.",
+      installMessage: "يثبّت المكوّن الاختياري على {{host}} من إصداره المثبّت. يمكن إزالته لاحقًا.",
       removeTitle: "إزالة بيئة صوت الساعة؟",
       removeMessage: "تعود مكالمات الساعة إلى حالة عدم التوفر حتى يُثبّت مجددًا.",
       installed: "تم تثبيت بيئة صوت الساعة.",
@@ -182,8 +174,7 @@ export const watchCompanionResources = {
       never: "Todavía no hay instantánea",
       yes: "Sí",
       no: "No",
-      unavailable:
-        "El complemento del reloj no está incluido en esta compilación.",
+      unavailable: "El complemento del reloj no está incluido en esta compilación.",
     },
     background: {
       title: "Ejecutar en segundo plano",
@@ -197,10 +188,8 @@ export const watchCompanionResources = {
       queuedSend: "Esperar a un chat ocupado",
       liveCalls: "Llamadas en vivo",
       hints: {
-        voiceNotes:
-          "Graba en el reloj y transcribe en el teléfono. Nada se envía sin revisión.",
-        approvals:
-          "Permitir una vez o Denegar, con la solicitud revisada al responder.",
+        voiceNotes: "Graba en el reloj y transcribe en el teléfono. Nada se envía sin revisión.",
+        approvals: "Permitir una vez o Denegar, con la solicitud revisada al responder.",
         fullCommand:
           "El comando completo y redactado, desplazable. Permitir se desactiva si se recortó.",
         queuedSend:
@@ -230,8 +219,7 @@ export const watchCompanionResources = {
       installMessage:
         "Instala el componente opcional en {{host}} desde su versión fijada. Se puede quitar después.",
       removeTitle: "¿Quitar el entorno de voz del reloj?",
-      removeMessage:
-        "Las llamadas del reloj vuelven al estado no disponible hasta reinstalarlo.",
+      removeMessage: "Las llamadas del reloj vuelven al estado no disponible hasta reinstalarlo.",
       installed: "Entorno de voz del reloj instalado.",
       removed: "Entorno de voz del reloj quitado.",
       failed: "Falló la solicitud del entorno de voz del reloj.",
@@ -378,10 +366,8 @@ export const watchCompanionResources = {
         approvals: "1回だけ許可または拒否。回答時にリクエストを再確認します。",
         fullCommand:
           "秘匿情報を伏せたコマンド全体をスクロール表示します。切り詰めた場合は許可を無効にします。",
-        queuedSend:
-          "1件のメモが使用中のチャットを待てます。キャンセルと10分の期限付きです。",
-        liveCalls:
-          "有効な場合、自分のプロバイダー経由で前面の双方向音声通話を行います。",
+        queuedSend: "1件のメモが使用中のチャットを待てます。キャンセルと10分の期限付きです。",
+        liveCalls: "有効な場合、自分のプロバイダー経由で前面の双方向音声通話を行います。",
       },
     },
     ring: {
@@ -405,8 +391,7 @@ export const watchCompanionResources = {
       installMessage:
         "固定されたリリースから {{host}} に任意コンポーネントをインストールします。後で削除できます。",
       removeTitle: "ウォッチ音声ランタイムを削除しますか？",
-      removeMessage:
-        "再インストールするまで、ウォッチ通話は利用不可の状態に戻ります。",
+      removeMessage: "再インストールするまで、ウォッチ通話は利用不可の状態に戻ります。",
       installed: "ウォッチ音声ランタイムをインストールしました。",
       removed: "ウォッチ音声ランタイムを削除しました。",
       failed: "ウォッチ音声ランタイムの要求に失敗しました。",
@@ -460,15 +445,12 @@ export const watchCompanionResources = {
       queuedSend: "사용 중인 채팅 기다리기",
       liveCalls: "실시간 통화",
       hints: {
-        voiceNotes:
-          "워치에서 녹음하고 iPhone에서 전사합니다. 검토 없이 전송되지 않습니다.",
+        voiceNotes: "워치에서 녹음하고 iPhone에서 전사합니다. 검토 없이 전송되지 않습니다.",
         approvals: "한 번 허용 또는 거부하며, 답할 때 요청을 다시 확인합니다.",
         fullCommand:
           "가림 처리된 전체 명령을 스크롤해 표시합니다. 잘린 경우 허용이 비활성화됩니다.",
-        queuedSend:
-          "메모 하나가 사용 중인 채팅을 기다릴 수 있으며, 취소와 10분 만료가 있습니다.",
-        liveCalls:
-          "활성화되면 내 제공자를 통해 전면에서 양방향 음성 통화를 합니다.",
+        queuedSend: "메모 하나가 사용 중인 채팅을 기다릴 수 있으며, 취소와 10분 만료가 있습니다.",
+        liveCalls: "활성화되면 내 제공자를 통해 전면에서 양방향 음성 통화를 합니다.",
       },
     },
     ring: {
@@ -492,8 +474,7 @@ export const watchCompanionResources = {
       installMessage:
         "고정된 릴리스에서 {{host}}에 선택 구성 요소를 설치합니다. 나중에 제거할 수 있습니다.",
       removeTitle: "워치 음성 런타임을 제거할까요?",
-      removeMessage:
-        "다시 설치할 때까지 워치 통화는 사용할 수 없는 상태로 돌아갑니다.",
+      removeMessage: "다시 설치할 때까지 워치 통화는 사용할 수 없는 상태로 돌아갑니다.",
       installed: "워치 음성 런타임을 설치했습니다.",
       removed: "워치 음성 런타임을 제거했습니다.",
       failed: "워치 음성 런타임 요청이 실패했습니다.",
@@ -533,8 +514,7 @@ export const watchCompanionResources = {
       never: "Nenhum instantâneo ainda",
       yes: "Sim",
       no: "Não",
-      unavailable:
-        "O complemento do relógio não está incluído nesta compilação.",
+      unavailable: "O complemento do relógio não está incluído nesta compilação.",
     },
     background: {
       title: "Executar em segundo plano",
@@ -548,16 +528,13 @@ export const watchCompanionResources = {
       queuedSend: "Aguardar um chat ocupado",
       liveCalls: "Chamadas ao vivo",
       hints: {
-        voiceNotes:
-          "Grava no relógio e transcreve no telefone. Nada é enviado sem revisão.",
-        approvals:
-          "Permitir uma vez ou Negar, com a solicitação verificada ao responder.",
+        voiceNotes: "Grava no relógio e transcreve no telefone. Nada é enviado sem revisão.",
+        approvals: "Permitir uma vez ou Negar, com a solicitação verificada ao responder.",
         fullCommand:
           "O comando completo e redigido, rolável. Permitir fica desativado se foi cortado.",
         queuedSend:
           "Uma nota pode aguardar um chat ocupado, com Cancelar e validade de 10 minutos.",
-        liveCalls:
-          "Voz bidirecional em primeiro plano pelo seu próprio provedor, quando ativado.",
+        liveCalls: "Voz bidirecional em primeiro plano pelo seu próprio provedor, quando ativado.",
       },
     },
     ring: {
@@ -638,14 +615,11 @@ export const watchCompanionResources = {
       hints: {
         voiceNotes:
           "Запись на часах, расшифровка на телефоне. Ничего не отправляется без проверки.",
-        approvals:
-          "Разрешить один раз или отклонить; запрос перепроверяется при ответе.",
+        approvals: "Разрешить один раз или отклонить; запрос перепроверяется при ответе.",
         fullCommand:
           "Полная команда с скрытыми секретами, с прокруткой. Если она обрезана, разрешение недоступно.",
-        queuedSend:
-          "Одна заметка может ждать занятый чат; есть отмена и срок 10 минут.",
-        liveCalls:
-          "Двусторонний голос на переднем плане через своего провайдера, если включено.",
+        queuedSend: "Одна заметка может ждать занятый чат; есть отмена и срок 10 минут.",
+        liveCalls: "Двусторонний голос на переднем плане через своего провайдера, если включено.",
       },
     },
     ring: {
@@ -669,8 +643,7 @@ export const watchCompanionResources = {
       installMessage:
         "Устанавливает необязательный компонент на {{host}} из закреплённого выпуска. Его можно удалить позже.",
       removeTitle: "Удалить голосовую среду часов?",
-      removeMessage:
-        "Звонки часов вернутся в состояние недоступности до повторной установки.",
+      removeMessage: "Звонки часов вернутся в состояние недоступности до повторной установки.",
       installed: "Голосовая среда часов установлена.",
       removed: "Голосовая среда часов удалена.",
       failed: "Запрос голосовой среды часов не выполнен.",
@@ -726,12 +699,10 @@ export const watchCompanionResources = {
       hints: {
         voiceNotes:
           "Запис на годиннику, розшифрування на телефоні. Нічого не надсилається без перегляду.",
-        approvals:
-          "Дозволити один раз або відхилити; запит перевіряється під час відповіді.",
+        approvals: "Дозволити один раз або відхилити; запит перевіряється під час відповіді.",
         fullCommand:
           "Повна команда з прихованими секретами, з прокруткою. Якщо її обрізано, дозвіл вимкнено.",
-        queuedSend:
-          "Одна нотатка може чекати на зайнятий чат; є скасування й термін 10 хвилин.",
+        queuedSend: "Одна нотатка може чекати на зайнятий чат; є скасування й термін 10 хвилин.",
         liveCalls:
           "Двосторонній голос на передньому плані через вашого провайдера, якщо ввімкнено.",
       },
@@ -762,8 +733,7 @@ export const watchCompanionResources = {
       installed: "Голосове середовище годинника встановлено.",
       removed: "Голосове середовище годинника видалено.",
       failed: "Запит голосового середовища годинника не виконано.",
-      unavailable:
-        "Підключіться до цього комп'ютера, щоб перевірити середовище.",
+      unavailable: "Підключіться до цього комп'ютера, щоб перевірити середовище.",
       loading: "Перевірка…",
       statusInstalled: "Встановлено ({{version}})",
       statusAbsent: "Не встановлено",
@@ -815,8 +785,7 @@ export const watchCompanionResources = {
       hints: {
         voiceNotes: "在手表上录音，在手机上转写。未查看前不会发送。",
         approvals: "仅允许一次或拒绝，回答时会重新检查请求。",
-        fullCommand:
-          "显示已遮蔽敏感信息的完整命令，可滚动。若被截断则禁用允许。",
+        fullCommand: "显示已遮蔽敏感信息的完整命令，可滚动。若被截断则禁用允许。",
         queuedSend: "一条备忘录可以等待忙碌的聊天，支持取消和 10 分钟过期。",
         liveCalls: "启用后，通过你自己的提供商在前台进行双向语音通话。",
       },
@@ -869,500 +838,6 @@ export const watchCompanionResources = {
       shared: "已共享手表问题日志。",
       shareFailed: "无法共享手表问题日志。",
       cleared: "已清除手表问题日志。",
-    },
-  },
-  de: {
-    title: "Apple Watch",
-    status: {
-      paired: "Gepaart",
-      installed: "Watch-App installiert",
-      reachable: "Jetzt erreichbar",
-      lastSnapshot: "Letzter Schnappschuss",
-      never: "Noch kein Schnappschuss",
-      yes: "Ja",
-      no: "NEIN",
-      unavailable: "Der Uhrenbegleiter ist in diesem Build nicht enthalten.",
-    },
-    background: {
-      title: "Im Hintergrund ausführen",
-      hint: "Wählen Sie dies auf der Uhr aus. Standardmäßig deaktiviert. Während die Uhr eingeschaltet ist, kann sie den Status aktualisieren, Anrufe entgegennehmen und ihr Protokoll übermitteln, während die App geschlossen ist. Das Senden und Genehmigen muss noch Amble auf diesem iPhone geöffnet werden.",
-    },
-    capabilities: {
-      title: "Was die Uhr kann",
-      voiceNotes: "Sprachnotizen",
-      approvals: "Genehmigen Sie eine Warteanfrage",
-      fullCommand: "Den vollständigen Befehl anzeigen",
-      queuedSend: "Warten Sie auf einen geschäftigen Chat",
-      liveCalls: "Live-Anrufe",
-      hints: {
-        voiceNotes:
-          "Aufzeichnungen auf der Uhr und Transkriptionen am Telefon. Nichts wird ohne Überprüfung gesendet.",
-        approvals:
-          "Einmal zulassen oder ablehnen, wobei die Anfrage erneut überprüft wird, wenn Sie antworten.",
-        fullCommand:
-          "Der gesamte redigierte Befehl, scrollbar. Zulassen war beim Ausschneiden deaktiviert.",
-        queuedSend:
-          "Eine Notiz kann auf einen besetzten Chat warten, mit Abbrechen und einem Ablauf von 10 Minuten.",
-        liveCalls:
-          "Zwei-Wege-Sprachübertragung im Vordergrund über Ihren eigenen Anbieter, sofern aktiviert.",
-      },
-    },
-    ring: {
-      title: "Läuten Sie Ihre Uhr",
-      agent: "Fordern",
-      hint: "Läutet die gekoppelte Uhr für diesen Agenten. Der Anruf beginnt erst, wenn Sie auf der Uhr antworten.",
-      action: "Ringuhr",
-      none: "Öffnen Sie einen Chat mit einem verbundenen Computer, um die Uhr anzurufen.",
-      sent: "Die Uhr klingelt für {{title}}.",
-      failed:
-        "Die Uhr konnte nicht klingeln. Überprüfen Sie die Verbindung der Uhr.",
-    },
-    runtime: {
-      title: "Host-Sprachlaufzeit",
-      host: "Computer",
-      status: "Status",
-      action: "Optionale Komponente",
-      hint: "Gepinnt von SHA-256. Wird erst nach Ihrer Bestätigung installiert und kann jederzeit entfernt werden.",
-      install: "Installieren",
-      remove: "Entfernen",
-      installTitle: "Watch Voice Runtime installieren?",
-      installMessage:
-        "Installiert die optionale Laufzeit auf {{host}} aus der angehefteten Version. Es kann später entfernt werden.",
-      removeTitle: "Watch Voice Runtime entfernen?",
-      removeMessage:
-        "Watch Calls fallen bis zur erneuten Installation in den Status „Nicht verfügbar“ zurück.",
-      installed: "Watch Voice Runtime installiert.",
-      removed: "Sprachlaufzeit ansehen entfernt.",
-      failed: "Die Watch-Voice-Laufzeitanforderung ist fehlgeschlagen.",
-      unavailable:
-        "Stellen Sie eine Verbindung zu diesem Computer her, um die Laufzeit zu überprüfen.",
-      loading: "Wird geprüft …",
-      statusInstalled: "Installiert ({{version}})",
-      statusAbsent: "Nicht installiert",
-    },
-    log: {
-      title: "Sehen Sie sich das Problemprotokoll an",
-      hint: "Nur Veranstaltungen und Uhrzeiten. Keine Notizen, Titel, Pfade oder Audio.",
-      empty: "Es wurden keine Probleme mit der Uhr registriert.",
-      summary: "{{events}} Ereignisse, {{size}}",
-      share: "Protokoll teilen",
-      clear: "Protokoll löschen",
-      clearTitle: "Problemprotokoll der Uhr löschen?",
-      clearMessage:
-        "Dadurch werden die aufgezeichneten Ereignisse von diesem Telefon entfernt.",
-      shared: "Sehen Sie sich das freigegebene Problemprotokoll an.",
-      shareFailed:
-        "Das Überwachungsproblemprotokoll konnte nicht geteilt werden.",
-      cleared: "Watch-Problemprotokoll gelöscht.",
-    },
-  },
-  id: {
-    title: "jam apel",
-    status: {
-      paired: "Dipasangkan",
-      installed: "Aplikasi jam tangan terpasang",
-      reachable: "Dapat dijangkau sekarang",
-      lastSnapshot: "Cuplikan terakhir",
-      never: "Belum ada cuplikan",
-      yes: "Ya",
-      no: "TIDAK",
-      unavailable: "Pendamping jam tangan tidak termasuk dalam build ini.",
-    },
-    background: {
-      title: "Jalankan di latar belakang",
-      hint: "Pilih ini di jam tangan. Mati secara default. Saat aktif, jam tangan dapat menyegarkan status, menerima panggilan, dan mengirimkan lognya saat aplikasi ditutup. Mengirim dan menyetujui masih perlu Amble dibuka di iPhone ini.",
-    },
-    capabilities: {
-      title: "Apa yang bisa dilakukan jam tangan",
-      voiceNotes: "Catatan suara",
-      approvals: "Setujui satu permintaan tunggu",
-      fullCommand: "Tunjukkan perintah lengkapnya",
-      queuedSend: "Tunggu obrolan yang sibuk",
-      liveCalls: "Panggilan langsung",
-      hints: {
-        voiceNotes:
-          "Merekam di jam tangan dan menyalinnya di telepon. Tidak ada yang dikirim tanpa ulasan.",
-        approvals:
-          "Izinkan sekali atau Tolak, dengan permintaan diperiksa ulang saat Anda menjawab.",
-        fullCommand:
-          "Seluruh perintah yang disunting, dapat digulir. Izinkan dinonaktifkan saat dipotong.",
-        queuedSend:
-          "Satu catatan dapat menunggu obrolan yang sibuk, dengan Batal dan masa berlakunya 10 menit.",
-        liveCalls:
-          "Suara dua arah latar depan melalui penyedia Anda sendiri, bila diaktifkan.",
-      },
-    },
-    ring: {
-      title: "Deringkan jam tangan Anda",
-      agent: "Panggilan untuk",
-      hint: "Membunyikan jam tangan yang dipasangkan untuk agen ini. Panggilan dimulai hanya ketika Anda menjawab di jam tangan.",
-      action: "Jam tangan",
-      none: "Buka obrolan dengan komputer yang terhubung untuk membunyikan jam tangan.",
-      sent: "Menderingkan jam tangan untuk {{title}}.",
-      failed:
-        "Tidak dapat membunyikan jam tangan. Periksa sambungan jam tangan.",
-    },
-    runtime: {
-      title: "Waktu proses suara host",
-      host: "Komputer",
-      status: "Status",
-      action: "Komponen opsional",
-      hint: "Disematkan oleh SHA-256. Pemasangan hanya setelah Anda mengonfirmasi, dan dapat dihapus kapan saja.",
-      install: "Pasang",
-      remove: "Hapus",
-      installTitle: "Instal runtime suara jam tangan?",
-      installMessage:
-        "Menginstal runtime opsional pada {{host}} dari rilis yang dipasangi pin. Itu bisa dihapus nanti.",
-      removeTitle: "Hapus runtime suara jam tangan?",
-      removeMessage:
-        "Panggilan jam tangan akan kembali ke status tidak tersedia hingga dipasang kembali.",
-      installed: "Tonton runtime suara yang diinstal.",
-      removed: "Tonton waktu proses suara dihapus.",
-      failed: "Permintaan runtime suara jam tangan gagal.",
-      unavailable: "Hubungkan ke komputer ini untuk memeriksa runtime.",
-      loading: "Memeriksa…",
-      statusInstalled: "Terpasang ({{version}})",
-      statusAbsent: "Belum terpasang",
-    },
-    log: {
-      title: "Perhatikan log masalah",
-      hint: "Acara dan waktu saja. Tidak ada catatan, judul, jalur atau audio.",
-      empty: "Tidak ada masalah jam tangan yang tercatat.",
-      summary: "{{events}} acara, {{size}}",
-      share: "Bagikan catatan",
-      clear: "Hapus Log",
-      clearTitle: "Hapus log masalah jam tangan?",
-      clearMessage:
-        "Tindakan ini akan menghapus rekaman peristiwa dari ponsel ini.",
-      shared: "Tonton log masalah yang dibagikan.",
-      shareFailed: "Tidak dapat membagikan log masalah jam tangan.",
-      cleared: "Perhatikan log masalah yang dihapus.",
-    },
-  },
-  it: {
-    title: "Apple Osservare",
-    status: {
-      paired: "Accoppiato",
-      installed: "Guarda l'app installata",
-      reachable: "Raggiungibile ora",
-      lastSnapshot: "L'ultima istantanea",
-      never: "Nessuna istantanea ancora",
-      yes: "SÌ",
-      no: "NO",
-      unavailable: "Il compagno dell'orologio non è incluso in questa build.",
-    },
-    background: {
-      title: "Esegui in background",
-      hint: "Scegli questo sull'orologio. Disattivato per impostazione predefinita. Mentre è acceso, l'orologio può aggiornare lo stato, rispondere alle chiamate e fornire il registro mentre l'app è chiusa. L'invio e l'approvazione devono ancora essere aperti su Amble su questo iPhone.",
-    },
-    capabilities: {
-      title: "Cosa può fare l'orologio",
-      voiceNotes: "Note vocali",
-      approvals: "Approva una richiesta in attesa",
-      fullCommand: "Mostra il comando completo",
-      queuedSend: "Aspetta una chat impegnativa",
-      liveCalls: "Chiamate dal vivo",
-      hints: {
-        voiceNotes:
-          "Registra sull'orologio e trascrive al telefono. Niente viene inviato senza revisione.",
-        approvals:
-          "Consenti una volta o Nega, con la richiesta ricontrollata quando rispondi.",
-        fullCommand:
-          "L'intero comando redatto, scorrevole. Consenti è disabilitato quando è stato tagliato.",
-        queuedSend:
-          "Una nota può attendere una chat impegnativa, con Annulla e una scadenza di 10 minuti.",
-        liveCalls:
-          "Voce bidirezionale in primo piano tramite il proprio provider, se abilitato.",
-      },
-    },
-    ring: {
-      title: "Suona l'orologio",
-      agent: "Chiama per",
-      hint: "Fa suonare l'orologio associato per questo agente. La chiamata inizia solo quando rispondi sull'orologio.",
-      action: "Orologio ad anello",
-      none: "Apri una chat con un computer connesso per far suonare l'orologio.",
-      sent: "Suona l'orologio per {{title}}.",
-      failed:
-        "Impossibile suonare l'orologio. Controlla la connessione dell'orologio.",
-    },
-    runtime: {
-      title: "Runtime vocale host",
-      host: "Computer",
-      status: "Stato",
-      action: "Componente opzionale",
-      hint: "Appuntato da SHA-256. Si installa solo dopo la conferma e può essere rimosso in qualsiasi momento.",
-      install: "Installa",
-      remove: "Rimuovi",
-      installTitle: "Installare il runtime vocale dell'orologio?",
-      installMessage:
-        "Installa il runtime facoltativo su {{host}} dalla versione aggiunta. Può essere rimosso in seguito.",
-      removeTitle: "Rimuovere il runtime vocale dell'orologio?",
-      removeMessage:
-        "Le chiamate di controllo tornano allo stato non disponibile finché non vengono installate nuovamente.",
-      installed: "Guarda il runtime vocale installato.",
-      removed: "Guarda il runtime vocale rimosso.",
-      failed: "La richiesta di runtime di Watch Voice non è riuscita.",
-      unavailable: "Connettiti a questo computer per verificare il runtime.",
-      loading: "Verifica…",
-      statusInstalled: "Installato ({{version}})",
-      statusAbsent: "Non installato",
-    },
-    log: {
-      title: "Guarda il registro dei problemi",
-      hint: "Solo eventi e orari. Nessuna nota, titolo, percorso o audio.",
-      empty: "Nessun problema con l'orologio registrato.",
-      summary: "{{events}} eventi, {{size}}",
-      share: "Condividi registro",
-      clear: "Cancella registro",
-      clearTitle: "Cancellare il registro dei problemi dell'orologio?",
-      clearMessage:
-        "Gli eventi registrati verranno rimossi da questo telefono.",
-      shared: "Guarda il registro dei problemi condiviso.",
-      shareFailed:
-        "Impossibile condividere il registro dei problemi dell'orologio.",
-      cleared: "Il registro dei problemi dell'orologio è stato cancellato.",
-    },
-  },
-  pl: {
-    title: "Zegarek Apple",
-    status: {
-      paired: "Sparowane",
-      installed: "Oglądaj zainstalowaną aplikację",
-      reachable: "Osiągalne teraz",
-      lastSnapshot: "Ostatnia migawka",
-      never: "Nie ma jeszcze migawki",
-      yes: "Tak",
-      no: "NIE",
-      unavailable: "Ta wersja nie obejmuje zegarka towarzyszącego.",
-    },
-    background: {
-      title: "Uruchom w tle",
-      hint: "Wybierz tę opcję na zegarku. Domyślnie wyłączone. Gdy jest włączony, zegarek może odświeżać status, odbierać połączenia i dostarczać dziennik, gdy jego aplikacja jest zamknięta. Wysyłanie i zatwierdzanie nadal wymaga otwarcia Amble na tym iPhonie.",
-    },
-    capabilities: {
-      title: "Co potrafi zegarek",
-      voiceNotes: "Notatki głosowe",
-      approvals: "Zatwierdź jedno oczekujące żądanie",
-      fullCommand: "Pokaż całe polecenie",
-      queuedSend: "Poczekaj na zajętą ​​pogawędkę",
-      liveCalls: "Połączenia na żywo",
-      hints: {
-        voiceNotes:
-          "Nagrywa na zegarku i transkrybuje na telefonie. Nic nie jest wysyłane bez sprawdzenia.",
-        approvals:
-          "Zezwól raz lub Odmów, a żądanie zostanie ponownie sprawdzone po udzieleniu odpowiedzi.",
-        fullCommand:
-          "Całość zredagowana, możliwość przewijania. Zezwalaj jest wyłączone, gdy zostało wycięte.",
-        queuedSend:
-          "Jedna notatka może poczekać na zajęty czat z opcją Anuluj i 10-minutowym wygaśnięciem.",
-        liveCalls:
-          "Dwukierunkowy głos na pierwszym planie za pośrednictwem własnego dostawcy, jeśli jest włączony.",
-      },
-    },
-    ring: {
-      title: "Zadzwoń na zegarek",
-      agent: "Wymagać",
-      hint: "Dzwoni sparowany zegarek dla tego agenta. Połączenie rozpoczyna się dopiero po odebraniu na zegarku.",
-      action: "Zegarek pierścionkowy",
-      none: "Otwórz czat z podłączonym komputerem, aby zadzwonić na zegarek.",
-      sent: "Dzwonię na zegarek przez {{title}}.",
-      failed:
-        "Nie można było zadzwonić na zegarek. Sprawdź połączenie zegarka.",
-    },
-    runtime: {
-      title: "Środowisko wykonawcze głosu hosta",
-      host: "Komputer",
-      status: "Stan",
-      action: "Komponent opcjonalny",
-      hint: "Przesłane przez SHA-256. Instaluje się dopiero po potwierdzeniu i można go usunąć w dowolnym momencie.",
-      install: "Zainstaluj",
-      remove: "Usuń",
-      installTitle: "Zainstalować środowisko wykonawcze głosu zegarka?",
-      installMessage:
-        "Instaluje opcjonalne środowisko wykonawcze na {{host}} z przypiętej wersji. Można go później usunąć.",
-      removeTitle: "Usunąć środowisko wykonawcze głosu zegarka?",
-      removeMessage:
-        "Obserwuj, jak połączenia wracają do stanu niedostępnego, dopóki nie zostaną ponownie zainstalowane.",
-      installed: "Zobacz, jak zainstalowane jest środowisko wykonawcze głosu.",
-      removed: "Usunięto środowisko wykonawcze głosu.",
-      failed: "Żądanie dotyczące uruchomienia głosu zegarka nie powiodło się.",
-      unavailable: "Połącz się z tym komputerem, aby sprawdzić czas działania.",
-      loading: "Sprawdzanie…",
-      statusInstalled: "Zainstalowano ({{version}})",
-      statusAbsent: "Nie zainstalowano",
-    },
-    log: {
-      title: "Obejrzyj dziennik problemów",
-      hint: "Tylko wydarzenia i terminy. Żadnych notatek, tytułów, ścieżek ani dźwięku.",
-      empty: "Nie zarejestrowano żadnych problemów z zegarkiem.",
-      summary: "{{events}} zdarzenia, {{size}}",
-      share: "Udostępnij dziennik",
-      clear: "Wyczyść dziennik",
-      clearTitle: "Wyczyścić dziennik problemów z zegarkiem?",
-      clearMessage:
-        "Spowoduje to usunięcie zarejestrowanych zdarzeń z tego telefonu.",
-      shared: "Obejrzyj udostępniony dziennik problemów.",
-      shareFailed: "Nie można udostępnić dziennika problemów z zegarkiem.",
-      cleared: "Dziennik problemów zegarka został usunięty.",
-    },
-  },
-  tr: {
-    title: "Apple Watch",
-    status: {
-      paired: "Eşleştirilmiş",
-      installed: "Yüklenen uygulamayı izle",
-      reachable: "Şimdi ulaşılabilir",
-      lastSnapshot: "Son anlık görüntü",
-      never: "Henüz anlık görüntü yok",
-      yes: "Evet",
-      no: "HAYIR",
-      unavailable: "Saat arkadaşı bu yapıya dahil değildir.",
-    },
-    background: {
-      title: "Arka planda çalıştır",
-      hint: "Saatte bunu seçin. Varsayılan olarak kapalıdır. Saat açıkken uygulama kapalıyken durumu yenileyebilir, aramaları yanıtlayabilir ve günlüğünü iletebilir. Gönderme ve onaylama işlemlerinin bu iPhone'da hâlâ Amble açık olması gerekiyor.",
-    },
-    capabilities: {
-      title: "Saatin yapabilecekleri",
-      voiceNotes: "Sesli notlar",
-      approvals: "Bir bekleme isteğini onayla",
-      fullCommand: "Komutun tamamını göster",
-      queuedSend: "Yoğun bir sohbeti bekleyin",
-      liveCalls: "Canlı aramalar",
-      hints: {
-        voiceNotes:
-          "Saatte kayıt yapar ve telefonda yazıya döker. İncelenmeden hiçbir şey gönderilmez.",
-        approvals:
-          "Bir kez izin ver veya Reddet; yanıtladığınızda istek yeniden kontrol edilir.",
-        fullCommand:
-          "Düzenlenmiş komutun tamamı kaydırılabilir. İzin ver kesildiğinde devre dışı bırakılır.",
-        queuedSend:
-          "Bir not, İptal ve 10 dakikalık süre sonu ile yoğun bir sohbeti bekleyebilir.",
-        liveCalls:
-          "Etkinleştirildiğinde, kendi sağlayıcınız aracılığıyla ön plandaki iki yönlü ses.",
-      },
-    },
-    ring: {
-      title: "Saatinizi çaldırın",
-      agent: "Arayın",
-      hint: "Bu temsilcinin eşleştirilmiş saati çalıyor. Arama yalnızca saat üzerinden cevap verdiğinizde başlar.",
-      action: "Yüzük izle",
-      none: "Saati çalmak için bağlı bilgisayarla bir sohbet açın.",
-      sent: "Saat {{title}} için çalıyor.",
-      failed: "Saat çalınamadı. Saat bağlantısını kontrol edin.",
-    },
-    runtime: {
-      title: "Ana bilgisayar sesi çalışma zamanı",
-      host: "Bilgisayar",
-      status: "Durum",
-      action: "İsteğe bağlı bileşen",
-      hint: "SHA-256 tarafından sabitlendi. Yalnızca siz onayladıktan sonra yüklenir ve istediğiniz zaman kaldırılabilir.",
-      install: "Yükle",
-      remove: "Kaldır",
-      installTitle: "Saat sesi çalışma zamanı yüklensin mi?",
-      installMessage:
-        "İsteğe bağlı çalışma zamanını sabitlenmiş sürümünden {{host}} üzerine yükler. Daha sonra kaldırılabilir.",
-      removeTitle: "Saat sesi çalışma zamanı kaldırılsın mı?",
-      removeMessage:
-        "İzleme çağrıları, tekrar yüklenene kadar kullanılamaz duruma geri döner.",
-      installed: "Sesli çalışma zamanının yüklü olduğunu izleyin.",
-      removed: "İzleme sesi çalışma zamanı kaldırıldı.",
-      failed: "İzleme sesi çalışma zamanı isteği başarısız oldu.",
-      unavailable:
-        "Çalışma zamanını kontrol etmek için bu bilgisayara bağlanın.",
-      loading: "Denetleniyor…",
-      statusInstalled: "Yüklendi ({{version}})",
-      statusAbsent: "Yüklü değil",
-    },
-    log: {
-      title: "Sorun günlüğünü izle",
-      hint: "Yalnızca olaylar ve zamanlamalar. Not, başlık, yol veya ses yok.",
-      empty: "Hiçbir izleme sorunu kaydedilmedi.",
-      summary: "{{events}} olaylar, {{size}}",
-      share: "Günlüğü paylaş",
-      clear: "Günlüğü Temizle",
-      clearTitle: "Saat sorun günlüğü temizlensin mi?",
-      clearMessage: "Bu, kaydedilen etkinlikleri bu telefondan kaldırır.",
-      shared: "Paylaşılan sorun günlüğünü izleyin.",
-      shareFailed: "Saat sorun günlüğü paylaşılamadı.",
-      cleared: "Sorun günlüğünün temizlenmesini izleyin.",
-    },
-  },
-  "zh-TW": {
-    title: "蘋果手錶",
-    status: {
-      paired: "配對",
-      installed: "手錶應用程式已安裝",
-      reachable: "現在可以聯繫",
-      lastSnapshot: "最後快照",
-      never: "還沒有快照",
-      yes: "是的",
-      no: "不",
-      unavailable: "手錶伴侶不包含在此版本中。",
-    },
-    background: {
-      title: "在背景運行",
-      hint: "在手錶上選擇此項目。預設關閉。當手錶打開時，它可以刷新狀態、接聽電話並在應用程式關閉時發送日誌。發送和批准仍然需要在此 iPhone 上開啟 Amble。",
-    },
-    capabilities: {
-      title: "手錶能做什麼",
-      voiceNotes: "語音筆記",
-      approvals: "批准一項等待請求",
-      fullCommand: "顯示完整命令",
-      queuedSend: "等待繁忙的聊天",
-      liveCalls: "即時通話",
-      hints: {
-        voiceNotes:
-          "在手錶上錄音並在手機上轉錄。沒有經過審核就不會發送任何內容。",
-        approvals: "允許一次或拒絕，並在您回答時重新檢查請求。",
-        fullCommand: "整個命令經過編輯，可滾動。剪切時允許被禁用。",
-        queuedSend:
-          "一條註釋可以等待忙碌的聊天，可以取消並有 10 分鐘的有效期。",
-        liveCalls: "啟用後，透過您自己的提供者提供前台雙向語音。",
-      },
-    },
-    ring: {
-      title: "敲響你的手錶",
-      agent: "呼籲",
-      hint: "為該客服人員響鈴配對手錶。只有當您在手錶上接聽時，通話才會開始。",
-      action: "戒指表",
-      none: "開啟與連接的電腦的聊天以使手錶響鈴。",
-      sent: "按下手錶 {{title}}。",
-      failed: "手錶無法響鈴。檢查手錶連接。",
-    },
-    runtime: {
-      title: "主機語音運作時間",
-      host: "電腦",
-      status: "狀態",
-      action: "可選組件",
-      hint: "由 SHA-256 固定。僅在您確認後安裝，並且可以隨時刪除。",
-      install: "安裝",
-      remove: "移除",
-      installTitle: "安裝手錶語音運作時？",
-      installMessage:
-        "從其固定版本在 {{host}} 上安裝可選運行時。稍後可以將其刪除。",
-      removeTitle: "刪除手錶語音運行時？",
-      removeMessage: "手錶呼叫會回退到不可用狀態，直到再次安裝為止。",
-      installed: "觀看已安裝的語音運作時。",
-      removed: "手錶語音運作時間已刪除。",
-      failed: "手錶語音運行時請求失敗。",
-      unavailable: "連接到這台電腦以檢查運行時間。",
-      loading: "檢查中…",
-      statusInstalled: "已安裝（{{version}}）",
-      statusAbsent: "未安裝",
-    },
-    log: {
-      title: "觀看問題日誌",
-      hint: "僅事件和時間安排。沒有註釋、標題、路徑或音訊。",
-      empty: "沒有記錄手錶問題。",
-      summary: "{{events}} 事件，{{size}}",
-      share: "分享日誌",
-      clear: "清除記錄",
-      clearTitle: "清除手錶問題日誌？",
-      clearMessage: "這將從該手機中刪除已記錄的事件。",
-      shared: "觀看共享的問題日誌。",
-      shareFailed: "無法共享手錶問題日誌。",
-      cleared: "觀察問題日誌已清除。",
     },
   },
 } as const;

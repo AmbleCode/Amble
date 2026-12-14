@@ -29,8 +29,7 @@ const modeEn = {
   providerDefault: "Provider default",
   unknown: "{{mode}} (not offered)",
   acceptDefault: "Allow its own approvals",
-  acceptDefaultLabel:
-    "Allow {{model}} to use its own approvals when Amble switches a chat here",
+  acceptDefaultLabel: "Allow {{model}} to use its own approvals when Amble switches a chat here",
   acceptDefaultHint:
     "This provider has no permission modes. Off, Amble will not switch a chat onto it. On, the chat runs with the provider's own default approvals.",
 };
@@ -113,8 +112,7 @@ export const ambleRoutingResources = {
       conflict: "The list changed somewhere else. It was reloaded; try again.",
       dismiss: "Dismiss",
       unknown: "Couldn't confirm the save. Showing what this computer has now.",
-      consent:
-        "Added, but switching to its service isn't allowed yet. Remove it and add it again.",
+      consent: "Added, but switching to its service isn't allowed yet. Remove it and add it again.",
     },
     state: {
       retry: "Retry",
@@ -123,8 +121,7 @@ export const ambleRoutingResources = {
       deniedTitle: "Routing is managed by people with Full Access",
       deniedBody: "Ask someone with Full Access to change this list.",
       unsupportedTitle: "Update this computer to use Amble Routing",
-      unsupportedBody:
-        "This computer's Amble doesn't include Amble Routing yet.",
+      unsupportedBody: "This computer's Amble doesn't include Amble Routing yet.",
       failedTitle: "Couldn't load routing",
       failedBody: "Nothing was changed. Try again.",
       detail: "Details: {{detail}}",
@@ -160,8 +157,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "اختر مفتاحًا أو تسجيل دخول",
       model: "النموذج",
       modelPlaceholder: "اختر نموذجًا",
-      noConnections:
-        "لا توجد مفاتيح أو تسجيلات دخول محفوظة جاهزة على هذا الكمبيوتر.",
+      noConnections: "لا توجد مفاتيح أو تسجيلات دخول محفوظة جاهزة على هذا الكمبيوتر.",
       openConnections: "فتح الاتصالات",
       noModels: "لا توجد نماذج",
       submit: "إضافة إلى القائمة",
@@ -171,8 +167,7 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "اختر مفتاحًا أو تسجيل دخول.",
         missing_model: "اختر نموذجًا.",
-        duplicate:
-          "هذا النموذج موجود بالفعل في القائمة لهذا المفتاح أو تسجيل الدخول.",
+        duplicate: "هذا النموذج موجود بالفعل في القائمة لهذا المفتاح أو تسجيل الدخول.",
         unknown: "لم يعد هذا الخيار متاحًا.",
         full: "القائمة ممتلئة.",
       },
@@ -212,8 +207,7 @@ export const ambleRoutingResources = {
       conflict: "تغيّرت القائمة في مكان آخر وأُعيد تحميلها؛ حاول مرة أخرى.",
       dismiss: "تجاهل",
       unknown: "تعذّر تأكيد الحفظ. يتم عرض ما يملكه هذا الكمبيوتر الآن.",
-      consent:
-        "تمت الإضافة، لكن التبديل إلى خدمتها غير مسموح بعد. أزلها وأضفها مجددًا.",
+      consent: "تمت الإضافة، لكن التبديل إلى خدمتها غير مسموح بعد. أزلها وأضفها مجددًا.",
     },
     state: {
       retry: "إعادة المحاولة",
@@ -222,8 +216,7 @@ export const ambleRoutingResources = {
       deniedTitle: "يدير مالك الكمبيوتر التوجيه",
       deniedBody: "اطلب من المالك تغيير هذه القائمة.",
       unsupportedTitle: "حدّث هذا الكمبيوتر لاستخدام Amble Routing",
-      unsupportedBody:
-        "لا يتضمن Amble على هذا الكمبيوتر ميزة Amble Routing بعد.",
+      unsupportedBody: "لا يتضمن Amble على هذا الكمبيوتر ميزة Amble Routing بعد.",
       failedTitle: "تعذّر تحميل التوجيه",
       failedBody: "لم يتغيّر شيء. حاول مرة أخرى.",
       detail: "التفاصيل: {{detail}}",
@@ -254,8 +247,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Elige una clave o inicio de sesión",
       model: "Modelo",
       modelPlaceholder: "Elige un modelo",
-      noConnections:
-        "No hay claves ni inicios de sesión guardados listos en este equipo.",
+      noConnections: "No hay claves ni inicios de sesión guardados listos en este equipo.",
       openConnections: "Abrir Conexiones",
       noModels: "No hay modelos",
       submit: "Añadir a la lista",
@@ -265,8 +257,7 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "Elige una clave o inicio de sesión.",
         missing_model: "Elige un modelo.",
-        duplicate:
-          "Ese modelo ya está en la lista para esta clave o inicio de sesión.",
+        duplicate: "Ese modelo ya está en la lista para esta clave o inicio de sesión.",
         unknown: "Esa opción ya no está disponible.",
         full: "La lista está llena.",
       },
@@ -294,22 +285,18 @@ export const ambleRoutingResources = {
       coolingUnknown: "En pausa",
       attention: "Requiere atención",
       attentionSignIn: "Requiere atención: inicia sesión de nuevo",
-      attentionMissing:
-        "Requiere atención: clave o inicio de sesión no disponible",
+      attentionMissing: "Requiere atención: clave o inicio de sesión no disponible",
       off: "Desactivado",
       stale: "El estado puede estar desactualizado.",
     },
     saving: "Guardando…",
     saveError: {
       failed: "No se pudo guardar. La lista volvió a como estaba.",
-      denied:
-        "No se guardó. Solo el propietario de este equipo puede cambiar el enrutamiento.",
+      denied: "No se guardó. Solo el propietario de este equipo puede cambiar el enrutamiento.",
       offline: "No se guardó. Este equipo está sin conexión.",
-      conflict:
-        "La lista cambió en otro lugar. Se recargó; inténtalo de nuevo.",
+      conflict: "La lista cambió en otro lugar. Se recargó; inténtalo de nuevo.",
       dismiss: "Descartar",
-      unknown:
-        "No se pudo confirmar el guardado. Se muestra lo que tiene este equipo ahora.",
+      unknown: "No se pudo confirmar el guardado. Se muestra lo que tiene este equipo ahora.",
       consent:
         "Añadido, pero aún no se permite cambiar a su servicio. Quítalo y vuelve a añadirlo.",
     },
@@ -351,8 +338,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Choisir une clé ou une connexion",
       model: "Modèle",
       modelPlaceholder: "Choisir un modèle",
-      noConnections:
-        "Aucune clé ni connexion enregistrée n'est prête sur cet ordinateur.",
+      noConnections: "Aucune clé ni connexion enregistrée n'est prête sur cet ordinateur.",
       openConnections: "Ouvrir Connexions",
       noModels: "Aucun modèle",
       submit: "Ajouter à la liste",
@@ -362,8 +348,7 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "Choisissez une clé ou une connexion.",
         missing_model: "Choisissez un modèle.",
-        duplicate:
-          "Ce modèle figure déjà dans la liste pour cette clé ou connexion.",
+        duplicate: "Ce modèle figure déjà dans la liste pour cette clé ou connexion.",
         unknown: "Ce choix n'est plus disponible.",
         full: "La liste est pleine.",
       },
@@ -391,17 +376,14 @@ export const ambleRoutingResources = {
       coolingUnknown: "En pause",
       attention: "Nécessite votre attention",
       attentionSignIn: "Nécessite votre attention : reconnectez-vous",
-      attentionMissing:
-        "Nécessite votre attention : clé ou connexion indisponible",
+      attentionMissing: "Nécessite votre attention : clé ou connexion indisponible",
       off: "Désactivé",
       stale: "L'état peut être obsolète.",
     },
     saving: "Enregistrement…",
     saveError: {
-      failed:
-        "Enregistrement impossible. La liste est revenue à son état précédent.",
-      denied:
-        "Non enregistré. Seul le propriétaire de cet ordinateur peut modifier le routage.",
+      failed: "Enregistrement impossible. La liste est revenue à son état précédent.",
+      denied: "Non enregistré. Seul le propriétaire de cet ordinateur peut modifier le routage.",
       offline: "Non enregistré. Cet ordinateur est hors ligne.",
       conflict: "La liste a changé ailleurs. Elle a été rechargée ; réessayez.",
       dismiss: "Ignorer",
@@ -416,10 +398,8 @@ export const ambleRoutingResources = {
       offlineBody: "Reconnectez-vous pour voir et modifier le routage.",
       deniedTitle: "Le routage est géré par le propriétaire de l'ordinateur",
       deniedBody: "Demandez au propriétaire de modifier cette liste.",
-      unsupportedTitle:
-        "Mettez à jour cet ordinateur pour utiliser Amble Routing",
-      unsupportedBody:
-        "Le Amble de cet ordinateur n'inclut pas encore Amble Routing.",
+      unsupportedTitle: "Mettez à jour cet ordinateur pour utiliser Amble Routing",
+      unsupportedBody: "Le Amble de cet ordinateur n'inclut pas encore Amble Routing.",
       failedTitle: "Impossible de charger le routage",
       failedBody: "Rien n'a été modifié. Réessayez.",
       detail: "Détails : {{detail}}",
@@ -450,8 +430,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "キーまたはログインを選択",
       model: "モデル",
       modelPlaceholder: "モデルを選択",
-      noConnections:
-        "このコンピューターには使用可能な保存済みキーやログインがありません。",
+      noConnections: "このコンピューターには使用可能な保存済みキーやログインがありません。",
       openConnections: "接続を開く",
       noModels: "モデルがありません",
       submit: "リストに追加",
@@ -461,8 +440,7 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "キーまたはログインを選択してください。",
         missing_model: "モデルを選択してください。",
-        duplicate:
-          "このキーまたはログインでは、そのモデルは既にリストにあります。",
+        duplicate: "このキーまたはログインでは、そのモデルは既にリストにあります。",
         unknown: "その選択は利用できなくなりました。",
         full: "リストがいっぱいです。",
       },
@@ -500,11 +478,9 @@ export const ambleRoutingResources = {
       denied:
         "保存されていません。ルーティングを変更できるのはこのコンピューターの所有者のみです。",
       offline: "保存されていません。このコンピューターはオフラインです。",
-      conflict:
-        "リストが別の場所で変更されたため、再読み込みしました。もう一度お試しください。",
+      conflict: "リストが別の場所で変更されたため、再読み込みしました。もう一度お試しください。",
       dismiss: "閉じる",
-      unknown:
-        "保存を確認できませんでした。このコンピューターの現在の内容を表示しています。",
+      unknown: "保存を確認できませんでした。このコンピューターの現在の内容を表示しています。",
       consent:
         "追加しましたが、そのサービスへの切り替えはまだ許可されていません。削除してもう一度追加してください。",
     },
@@ -514,10 +490,8 @@ export const ambleRoutingResources = {
       offlineBody: "再接続してルーティングを表示・編集してください。",
       deniedTitle: "ルーティングはコンピューターの所有者が管理しています",
       deniedBody: "所有者にこのリストの変更を依頼してください。",
-      unsupportedTitle:
-        "Amble Routing を使うには、このコンピューターを更新してください",
-      unsupportedBody:
-        "このコンピューターの Amble にはまだ Amble Routing が含まれていません。",
+      unsupportedTitle: "Amble Routing を使うには、このコンピューターを更新してください",
+      unsupportedBody: "このコンピューターの Amble にはまだ Amble Routing が含まれていません。",
       failedTitle: "ルーティングを読み込めませんでした",
       failedBody: "何も変更されていません。もう一度お試しください。",
       detail: "詳細: {{detail}}",
@@ -548,8 +522,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "키 또는 로그인 선택",
       model: "모델",
       modelPlaceholder: "모델 선택",
-      noConnections:
-        "이 컴퓨터에 사용할 수 있는 저장된 키나 로그인이 없습니다.",
+      noConnections: "이 컴퓨터에 사용할 수 있는 저장된 키나 로그인이 없습니다.",
       openConnections: "연결 열기",
       noModels: "모델 없음",
       submit: "목록에 추가",
@@ -594,14 +567,11 @@ export const ambleRoutingResources = {
     saving: "저장 중…",
     saveError: {
       failed: "저장하지 못했습니다. 목록이 이전 상태로 돌아갔습니다.",
-      denied:
-        "저장되지 않았습니다. 라우팅은 이 컴퓨터의 소유자만 변경할 수 있습니다.",
+      denied: "저장되지 않았습니다. 라우팅은 이 컴퓨터의 소유자만 변경할 수 있습니다.",
       offline: "저장되지 않았습니다. 이 컴퓨터가 오프라인입니다.",
-      conflict:
-        "다른 곳에서 목록이 변경되어 다시 불러왔습니다. 다시 시도하세요.",
+      conflict: "다른 곳에서 목록이 변경되어 다시 불러왔습니다. 다시 시도하세요.",
       dismiss: "닫기",
-      unknown:
-        "저장을 확인하지 못했습니다. 이 컴퓨터의 현재 상태를 표시합니다.",
+      unknown: "저장을 확인하지 못했습니다. 이 컴퓨터의 현재 상태를 표시합니다.",
       consent:
         "추가했지만 해당 서비스로의 전환이 아직 허용되지 않았습니다. 제거한 뒤 다시 추가하세요.",
     },
@@ -643,8 +613,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Escolha uma chave ou login",
       model: "Modelo",
       modelPlaceholder: "Escolha um modelo",
-      noConnections:
-        "Nenhuma chave ou login salvo está pronto neste computador.",
+      noConnections: "Nenhuma chave ou login salvo está pronto neste computador.",
       openConnections: "Abrir Conexões",
       noModels: "Nenhum modelo",
       submit: "Adicionar à lista",
@@ -689,11 +658,9 @@ export const ambleRoutingResources = {
     saving: "Salvando…",
     saveError: {
       failed: "Não foi possível salvar. A lista voltou ao estado anterior.",
-      denied:
-        "Não salvo. Somente o proprietário deste computador pode alterar o roteamento.",
+      denied: "Não salvo. Somente o proprietário deste computador pode alterar o roteamento.",
       offline: "Não salvo. Este computador está offline.",
-      conflict:
-        "A lista mudou em outro lugar. Ela foi recarregada; tente novamente.",
+      conflict: "A lista mudou em outro lugar. Ela foi recarregada; tente novamente.",
       dismiss: "Dispensar",
       unknown:
         "Não foi possível confirmar o salvamento. Mostrando o que este computador tem agora.",
@@ -707,8 +674,7 @@ export const ambleRoutingResources = {
       deniedTitle: "O roteamento é gerenciado pelo proprietário do computador",
       deniedBody: "Peça ao proprietário para alterar esta lista.",
       unsupportedTitle: "Atualize este computador para usar o Amble Routing",
-      unsupportedBody:
-        "O Amble deste computador ainda não inclui o Amble Routing.",
+      unsupportedBody: "O Amble deste computador ainda não inclui o Amble Routing.",
       failedTitle: "Não foi possível carregar o roteamento",
       failedBody: "Nada foi alterado. Tente novamente.",
       detail: "Detalhes: {{detail}}",
@@ -739,8 +705,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Выберите ключ или вход",
       model: "Модель",
       modelPlaceholder: "Выберите модель",
-      noConnections:
-        "На этом компьютере нет готовых сохранённых ключей или входов.",
+      noConnections: "На этом компьютере нет готовых сохранённых ключей или входов.",
       openConnections: "Открыть «Подключения»",
       noModels: "Моделей нет",
       submit: "Добавить в список",
@@ -785,14 +750,11 @@ export const ambleRoutingResources = {
     saving: "Сохранение…",
     saveError: {
       failed: "Не удалось сохранить. Список возвращён к прежнему виду.",
-      denied:
-        "Не сохранено. Менять маршрутизацию может только владелец этого компьютера.",
+      denied: "Не сохранено. Менять маршрутизацию может только владелец этого компьютера.",
       offline: "Не сохранено. Компьютер не в сети.",
-      conflict:
-        "Список изменился в другом месте. Он перезагружен; повторите попытку.",
+      conflict: "Список изменился в другом месте. Он перезагружен; повторите попытку.",
       dismiss: "Закрыть",
-      unknown:
-        "Не удалось подтвердить сохранение. Показано текущее состояние этого компьютера.",
+      unknown: "Не удалось подтвердить сохранение. Показано текущее состояние этого компьютера.",
       consent:
         "Добавлено, но переключение на его сервис пока не разрешено. Удалите запись и добавьте её снова.",
     },
@@ -802,8 +764,7 @@ export const ambleRoutingResources = {
       offlineBody: "Подключитесь снова, чтобы видеть и менять маршрутизацию.",
       deniedTitle: "Маршрутизацией управляет владелец компьютера",
       deniedBody: "Попросите владельца изменить этот список.",
-      unsupportedTitle:
-        "Обновите этот компьютер, чтобы использовать Amble Routing",
+      unsupportedTitle: "Обновите этот компьютер, чтобы использовать Amble Routing",
       unsupportedBody: "В Amble на этом компьютере пока нет Amble Routing.",
       failedTitle: "Не удалось загрузить маршрутизацию",
       failedBody: "Ничего не изменено. Повторите попытку.",
@@ -835,8 +796,7 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Виберіть ключ або вхід",
       model: "Модель",
       modelPlaceholder: "Виберіть модель",
-      noConnections:
-        "На цьому комп'ютері немає готових збережених ключів чи входів.",
+      noConnections: "На цьому комп'ютері немає готових збережених ключів чи входів.",
       openConnections: "Відкрити «Підключення»",
       noModels: "Моделей немає",
       submit: "Додати до списку",
@@ -881,14 +841,11 @@ export const ambleRoutingResources = {
     saving: "Збереження…",
     saveError: {
       failed: "Не вдалося зберегти. Список повернуто до попереднього вигляду.",
-      denied:
-        "Не збережено. Змінювати маршрутизацію може лише власник цього комп'ютера.",
+      denied: "Не збережено. Змінювати маршрутизацію може лише власник цього комп'ютера.",
       offline: "Не збережено. Комп'ютер не в мережі.",
-      conflict:
-        "Список змінився деінде. Його перезавантажено; спробуйте ще раз.",
+      conflict: "Список змінився деінде. Його перезавантажено; спробуйте ще раз.",
       dismiss: "Закрити",
-      unknown:
-        "Не вдалося підтвердити збереження. Показано поточний стан цього комп'ютера.",
+      unknown: "Не вдалося підтвердити збереження. Показано поточний стан цього комп'ютера.",
       consent:
         "Додано, але перемикання на його сервіс ще не дозволено. Видаліть запис і додайте його знову.",
     },
@@ -898,8 +855,7 @@ export const ambleRoutingResources = {
       offlineBody: "Підключіться знову, щоб бачити й змінювати маршрутизацію.",
       deniedTitle: "Маршрутизацією керує власник комп'ютера",
       deniedBody: "Попросіть власника змінити цей список.",
-      unsupportedTitle:
-        "Оновіть цей комп'ютер, щоб використовувати Amble Routing",
+      unsupportedTitle: "Оновіть цей комп'ютер, щоб використовувати Amble Routing",
       unsupportedBody: "У Amble на цьому комп'ютері ще немає Amble Routing.",
       failedTitle: "Не вдалося завантажити маршрутизацію",
       failedBody: "Нічого не змінено. Спробуйте ще раз.",
@@ -922,8 +878,7 @@ export const ambleRoutingResources = {
     mode: modeEn,
     loading: "正在加载路由…",
     emptyTitle: "添加你的第一个模型",
-    emptyBody:
-      "选择一个已保存的密钥或登录以及模型，然后多添加几个，让 Amble 有地方继续。",
+    emptyBody: "选择一个已保存的密钥或登录以及模型，然后多添加几个，让 Amble 有地方继续。",
     add: {
       open: "添加模型",
       title: "添加模型",
@@ -1005,869 +960,5 @@ export const ambleRoutingResources = {
       body: "Amble 以空列表启动，并保持损坏的文件不变。在修复之前可能无法保存。",
     },
     disclosure: ambleRoutingDisclosure,
-  },
-  de: {
-    tab: "Amble Routing",
-    loading: "Route wird geladen…",
-    emptyTitle: "Fügen Sie Ihr erstes Modell hinzu",
-    emptyBody:
-      "Wählen Sie einen gespeicherten Schlüssel oder Login und ein Modell aus und fügen Sie dann weitere hinzu, damit Amble irgendwo weitermachen kann.",
-    add: {
-      open: "Modell hinzufügen",
-      title: "Fügen Sie ein Modell hinzu",
-      connection: "Schlüssel oder Login",
-      connectionPlaceholder: "Wählen Sie einen Schlüssel oder ein Login",
-      model: "Modell",
-      modelPlaceholder: "Wählen Sie ein Modell",
-      noConnections:
-        "Auf diesem Computer sind keine gespeicherten Schlüssel oder Anmeldungen verfügbar.",
-      openConnections: "Offene Verbindungen",
-      noModels: "Keine Modelle aufgeführt",
-      submit: "Zur Liste hinzufügen",
-      cancel: "Abbrechen",
-      allowNewService: "Wechseln zu {{service}} zulassen",
-      notNow: "Nicht jetzt",
-      validation: {
-        missing_connection: "Wählen Sie einen Schlüssel oder ein Login.",
-        missing_model: "Wählen Sie ein Modell.",
-        duplicate:
-          "Dieses Modell ist bereits für diesen Schlüssel oder Login aufgeführt.",
-        unknown: "Diese Wahl ist nicht mehr verfügbar.",
-        full: "Die Liste ist voll.",
-      },
-    },
-    returnToTop: {
-      label: "Beim Zurücksetzen nach oben zurückkehren",
-      hint: "Kehren Sie zum ersten Eintrag zurück, sobald das Limit erreicht ist.",
-    },
-    row: {
-      position: "Position {{index}}",
-      moveUp: "Bewegen Sie {{model}} nach oben",
-      moveDown: "Bewegen Sie {{model}} nach unten",
-      remove: "{{model}} entfernen",
-      use: "Verwenden Sie {{model}}",
-      reorder: "{{model}} neu anordnen",
-      subscription: "Abonnement-Login",
-      manualOnly: "Nur manuell",
-      defaultModel: "Standardmodell",
-      missingConnection: "Nicht verfügbar",
-    },
-    health: {
-      running: "Amble Routing läuft",
-      runningOn: "Amble Routing läuft · {{name}}",
-      movedTo: "Amble Routing verschoben auf {{name}} · {{reason}}",
-      moved:
-        "Amble Weiterleitung auf das nächste Konto verschoben · {{reason}}",
-      exhausted: "Amble Routing: Jedes Konto ist an seiner Grenze",
-      paused: "Amble Routing ist ausgeschaltet",
-      reason: {
-        usage: "Sitzungslimit erreicht",
-        rate: "Ratenlimit erreicht",
-        authentication: "Anmeldung erforderlich",
-        error: "Anbieterfehler",
-      },
-      unavailable: {
-        unsupported: "Amble Routing-Status auf diesem Computer nicht verfügbar",
-        stale: "Amble Der Routing-Status ist veraltet",
-        unreachable: "Amble Routing-Status nicht verfügbar",
-        error: "Amble Routing erfordert Aufmerksamkeit",
-      },
-    },
-    mode: {
-      short: "Beginnt in",
-      label: "Startmodus für {{model}}",
-      providerDefault: "Anbietervorgabe",
-      unknown: "{{mode}} (nicht angeboten)",
-      acceptDefault: "Eigene Genehmigungen zulassen",
-      acceptDefaultLabel:
-        "Erlauben Sie {{model}}, seine eigenen Genehmigungen zu verwenden, wenn Amble hier einen Chat wechselt",
-      acceptDefaultHint:
-        "Dieser Anbieter verfügt über keine Berechtigungsmodi. Ausgeschaltet, Amble schaltet keinen Chat darauf um. Der Chat läuft mit den eigenen Standardgenehmigungen des Anbieters.",
-    },
-    status: {
-      ready: "Bereit",
-      active: "Aktiv",
-      cooling: "Abkühlen bis {{time}}",
-      coolingUnknown: "Abkühlung",
-      attention: "Bitte prüfen",
-      attentionSignIn: "Benötigt Aufmerksamkeit: Melden Sie sich erneut an",
-      attentionMissing:
-        "Benötigt Aufmerksamkeit: Schlüssel oder Login nicht verfügbar",
-      off: "Aus",
-      stale: "Der Status ist möglicherweise veraltet.",
-    },
-    saving: "Wird gespeichert …",
-    saveError: {
-      failed:
-        "Konnte nicht gespeichert werden. Die Liste ist wieder so, wie sie war.",
-      denied:
-        "Nicht gespeichert. Nur Personen mit Vollzugriff können das Routing ändern.",
-      offline: "Nicht gespeichert. Dieser Computer ist offline.",
-      conflict:
-        "Die Liste wurde an anderer Stelle geändert. Es wurde neu geladen; versuchen Sie es erneut.",
-      dismiss: "Schließen",
-      unknown:
-        "Das Speichern konnte nicht bestätigt werden. Zeigt, was dieser Computer jetzt hat.",
-      consent:
-        "Hinzugefügt, aber der Wechsel zu seinem Dienst ist noch nicht erlaubt. Entfernen Sie es und fügen Sie es erneut hinzu.",
-    },
-    state: {
-      retry: "Erneut versuchen",
-      offlineTitle: "Dieser Computer kann nicht erreicht werden",
-      offlineBody:
-        "Stellen Sie die Verbindung erneut her, um die Route anzuzeigen und zu bearbeiten.",
-      deniedTitle: "Das Routing wird von Personen mit Vollzugriff verwaltet",
-      deniedBody: "Bitten Sie jemanden mit Vollzugriff, diese Liste zu ändern.",
-      unsupportedTitle:
-        "Aktualisieren Sie diesen Computer, um Amble Routing zu verwenden",
-      unsupportedBody:
-        "Amble dieses Computers enthält noch kein Amble Routing.",
-      failedTitle: "Routing konnte nicht geladen werden",
-      failedBody: "Es wurde nichts geändert. Versuchen Sie es erneut.",
-      detail: "Einzelheiten: {{detail}}",
-    },
-    picker: {
-      unavailable: "Amble Routing kann noch nicht ausgeführt werden.",
-      openSettings: "Öffnen Sie die Routing-Einstellungen",
-      listLabel: "Amble Konten in Prioritätsreihenfolge weiterleiten",
-      serving: "Wird jetzt serviert",
-      standby: "Als nächstes dran",
-      off: "Aus",
-      atLimit: "Am Limit",
-      atLimitUntil: "Am Limit: {{reason}}, zurück bei {{time}}",
-    },
-    diagnostic: {
-      title: "Die gespeicherte Routingliste konnte nicht gelesen werden",
-      body: "Amble begann mit einer leeren Liste und ließ die beschädigte Datei unberührt. Das Speichern ist möglicherweise nicht verfügbar, bis das Problem behoben ist.",
-    },
-    disclosure: {
-      notice:
-        "Verwenden Sie nur Konten, die Sie besitzen und für die Sie bezahlen. Wenn einer einen Fehler zurückgibt, fährt Amble mit dem nächsten fort. Dies ist für Personen mit mehreren kostenpflichtigen Konten gedacht und nicht für den Wechsel zwischen kostenlosen Konten oder kostenlosen Stufen. Einige Anbieter beschränken die Anzahl der Konten, die eine Person besitzen darf, oder erlauben keine zusätzlichen Konten oder Projekte, um die Nutzungsbeschränkungen zu umgehen. Sie sind dafür verantwortlich, die Bedingungen des jeweiligen Anbieters einzuhalten.",
-      header:
-        "Amble probiert diese der Reihe nach aus. Wenn einer fehlschlägt, setzt der nächste Ihren Chat fort. Es gelten weiterhin die eigenen Bedingungen und Beschränkungen jedes Dienstes.",
-      newServiceNote:
-        "Wenn Sie zu {{service}} wechseln, wird der Verlauf dieses Chats, einschließlich Dateiinhalten und Tool-Ergebnissen, an {{service}} gesendet.",
-      separateAccounts:
-        "Ich besitze dieses Konto und die Bedingungen des Anbieters gestatten mir die Nutzung auf diese Weise.",
-      multipleLogins:
-        "Es ist mehr als ein {{service}}-Abonnement-Login aufgeführt. Amble wechselt nicht automatisch zwischen ihnen.",
-      freeTier:
-        "{{service}} kann kostenlose Chats nutzen, um seine Produkte zu verbessern.",
-    },
-  },
-  id: {
-    tab: "Amble Perutean",
-    loading: "Memuat perutean…",
-    emptyTitle: "Tambahkan model pertama Anda",
-    emptyBody:
-      "Pilih kunci atau login yang disimpan dan modelnya, lalu tambahkan lebih banyak sehingga Amble memiliki tempat untuk melanjutkan.",
-    add: {
-      open: "Tambahkan model",
-      title: "Tambahkan model",
-      connection: "Kunci atau login",
-      connectionPlaceholder: "Pilih kunci atau login",
-      model: "Model",
-      modelPlaceholder: "Pilih model",
-      noConnections:
-        "Tidak ada kunci tersimpan atau login yang siap di komputer ini.",
-      openConnections: "Buka Koneksi",
-      noModels: "Tidak ada model yang terdaftar",
-      submit: "Tambahkan ke daftar",
-      cancel: "Batalkan",
-      allowNewService: "Izinkan peralihan ke {{service}}",
-      notNow: "Jangan sekarang",
-      validation: {
-        missing_connection: "Pilih kunci atau login.",
-        missing_model: "Pilih model.",
-        duplicate: "Model tersebut sudah terdaftar untuk kunci atau login ini.",
-        unknown: "Pilihan itu tidak lagi tersedia.",
-        full: "Daftarnya penuh.",
-      },
-    },
-    returnToTop: {
-      label: "Kembali ke atas saat disetel ulang",
-      hint: "Kembali ke entri pertama setelah batasnya tercapai.",
-    },
-    row: {
-      position: "Posisi {{index}}",
-      moveUp: "Pindahkan {{model}} ke atas",
-      moveDown: "Pindahkan {{model}} ke bawah",
-      remove: "Hapus {{model}}",
-      use: "Gunakan {{model}}",
-      reorder: "Susun ulang {{model}}",
-      subscription: "Login berlangganan",
-      manualOnly: "Hanya panduan saja",
-      defaultModel: "Model bawaan",
-      missingConnection: "Tidak tersedia",
-    },
-    health: {
-      running: "Amble Perutean sedang berjalan",
-      runningOn: "Amble Perutean sedang berjalan · {{name}}",
-      movedTo: "Amble Perutean dipindahkan ke {{name}} · {{reason}}",
-      moved: "Amble Perutean dipindahkan ke akun berikutnya · {{reason}}",
-      exhausted: "Amble Perutean: setiap akun berada pada batasnya",
-      paused: "Amble Perutean tidak aktif",
-      reason: {
-        usage: "batas sesi tercapai",
-        rate: "batas kecepatan tercapai",
-        authentication: "diperlukan proses masuk",
-        error: "kesalahan penyedia",
-      },
-      unavailable: {
-        unsupported: "Amble Status perutean tidak tersedia di komputer ini",
-        stale: "Amble Status perutean sudah kedaluwarsa",
-        unreachable: "Amble Status perutean tidak tersedia",
-        error: "Amble Perutean perlu diperhatikan",
-      },
-    },
-    mode: {
-      short: "Mulai masuk",
-      label: "Mode awal untuk {{model}}",
-      providerDefault: "Default penyedia",
-      unknown: "{{mode}} (tidak ditawarkan)",
-      acceptDefault: "Izinkan persetujuannya sendiri",
-      acceptDefaultLabel:
-        "Izinkan {{model}} menggunakan persetujuannya sendiri ketika Amble mengalihkan obrolan di sini",
-      acceptDefaultHint:
-        "Penyedia ini tidak memiliki mode izin. Mati, Amble tidak akan mengalihkan obrolan ke dalamnya. Aktif, obrolan berjalan dengan persetujuan default penyedia sendiri.",
-    },
-    status: {
-      ready: "Siap",
-      active: "Aktif",
-      cooling: "Pendinginan hingga {{time}}",
-      coolingUnknown: "Pendinginan",
-      attention: "Perlu perhatian",
-      attentionSignIn: "Perlu perhatian: masuk lagi",
-      attentionMissing: "Perlu perhatian: kunci atau login tidak tersedia",
-      off: "Mati",
-      stale: "Status mungkin kedaluwarsa.",
-    },
-    saving: "Menyimpan…",
-    saveError: {
-      failed: "Tidak dapat menyimpan. Daftarnya kembali seperti semula.",
-      denied:
-        "Tidak disimpan. Hanya orang dengan Akses Penuh yang dapat mengubah perutean.",
-      offline: "Tidak disimpan. Komputer ini sedang offline.",
-      conflict:
-        "Daftarnya berubah di tempat lain. Itu telah dimuat ulang; coba lagi.",
-      dismiss: "Tutup",
-      unknown:
-        "Tidak dapat mengonfirmasi penyimpanan. Menampilkan apa yang dimiliki komputer ini sekarang.",
-      consent:
-        "Ditambahkan, namun beralih ke layanannya belum diperbolehkan. Hapus dan tambahkan lagi.",
-    },
-    state: {
-      retry: "Coba Lagi",
-      offlineTitle: "Tidak dapat menjangkau komputer ini",
-      offlineBody: "Sambungkan kembali untuk melihat dan mengedit perutean.",
-      deniedTitle: "Perutean dikelola oleh orang-orang dengan Akses Penuh",
-      deniedBody:
-        "Minta seseorang dengan Akses Penuh untuk mengubah daftar ini.",
-      unsupportedTitle:
-        "Perbarui komputer ini untuk menggunakan Amble Perutean",
-      unsupportedBody: "Amble komputer ini belum menyertakan Amble Perutean.",
-      failedTitle: "Tidak dapat memuat perutean",
-      failedBody: "Tidak ada yang berubah. Coba lagi.",
-      detail: "Detail: {{detail}}",
-    },
-    picker: {
-      unavailable: "Amble Perutean belum dapat berjalan.",
-      openSettings: "Buka pengaturan Perutean",
-      listLabel: "Amble Merutekan akun dalam urutan prioritas",
-      serving: "Melayani sekarang",
-      standby: "Baris berikutnya",
-      off: "Mati",
-      atLimit: "Pada batasnya",
-      atLimitUntil: "Pada batas: {{reason}}, kembali pada {{time}}",
-    },
-    diagnostic: {
-      title: "Daftar perutean yang disimpan tidak dapat dibaca",
-      body: "Amble memulai dengan daftar kosong dan membiarkan file yang rusak tidak tersentuh. Penyimpanan mungkin tidak tersedia sampai masalah tersebut diperbaiki.",
-    },
-    disclosure: {
-      notice:
-        "Gunakan hanya akun yang Anda miliki dan bayar. Ketika seseorang mengembalikan kesalahan, Amble melanjutkan yang berikutnya. Ini untuk orang-orang yang memiliki beberapa akun berbayar, bukan untuk beralih antara akun gratis atau tingkatan gratis. Beberapa penyedia membatasi jumlah akun yang dapat dimiliki oleh satu orang, atau tidak mengizinkan akun atau proyek tambahan untuk melampaui batas penggunaan. Anda bertanggung jawab untuk mengikuti ketentuan masing-masing penyedia.",
-      header:
-        "Amble mencobanya secara berurutan. Jika salah satu gagal, yang berikutnya melanjutkan obrolan Anda. Syarat dan batasan masing-masing layanan masih berlaku.",
-      newServiceNote:
-        "Beralih ke {{service}} mengirimkan riwayat obrolan ini, termasuk konten file dan hasil alat, ke {{service}}.",
-      separateAccounts:
-        "Saya pemilik akun ini dan ketentuan penyedianya mengizinkan saya menggunakannya dengan cara ini.",
-      multipleLogins:
-        "Lebih dari satu login langganan {{service}} terdaftar. Amble tidak akan beralih di antara keduanya secara otomatis.",
-      freeTier:
-        "{{service}} dapat menggunakan obrolan tingkat gratis untuk meningkatkan produknya.",
-    },
-  },
-  it: {
-    tab: "Amble Itinerario",
-    loading: "Caricamento percorso…",
-    emptyTitle: "Aggiungi il tuo primo modello",
-    emptyBody:
-      "Scegli una chiave salvata o un login e un modello, quindi aggiungine altri in modo che Amble abbia un posto dove continuare.",
-    add: {
-      open: "Aggiungi modello",
-      title: "Aggiungi un modello",
-      connection: "Chiave o login",
-      connectionPlaceholder: "Scegli una chiave o accedi",
-      model: "Modello",
-      modelPlaceholder: "Scegli un modello",
-      noConnections:
-        "Nessuna chiave o accesso salvato è pronto su questo computer.",
-      openConnections: "Apri Connessioni",
-      noModels: "Nessun modello elencato",
-      submit: "Aggiungi all'elenco",
-      cancel: "Annulla",
-      allowNewService: "Consenti il ​​passaggio a {{service}}",
-      notNow: "Non ora",
-      validation: {
-        missing_connection: "Scegli una chiave o accedi.",
-        missing_model: "Scegli un modello.",
-        duplicate: "Quel modello è già elencato per questa chiave o login.",
-        unknown: "Quella scelta non è più disponibile.",
-        full: "L'elenco è pieno.",
-      },
-    },
-    returnToTop: {
-      label: "Torna all'inizio una volta ripristinato",
-      hint: "Torna alla prima voce una volta cancellato il limite.",
-    },
-    row: {
-      position: "Posizione {{index}}",
-      moveUp: "Sposta {{model}} in alto",
-      moveDown: "Sposta {{model}} in basso",
-      remove: "Rimuovi {{model}}",
-      use: "Utilizza {{model}}",
-      reorder: "Riordina {{model}}",
-      subscription: "Accesso all'abbonamento",
-      manualOnly: "Solo manuale",
-      defaultModel: "Modello predefinito",
-      missingConnection: "Non disponibile",
-    },
-    health: {
-      running: "Amble Il routing è in esecuzione",
-      runningOn: "Amble Il routing è in esecuzione · {{name}}",
-      movedTo: "Amble Rotta spostata in {{name}} · {{reason}}",
-      moved: "Amble Routing spostato all'account successivo · {{reason}}",
-      exhausted: "Amble Routing: ogni account è al limite",
-      paused: "Amble Il routing è disattivato",
-      reason: {
-        usage: "limite della sessione raggiunto",
-        rate: "limite di tariffa raggiunto",
-        authentication: "è necessario effettuare l'accesso",
-        error: "errore del fornitore",
-      },
-      unavailable: {
-        unsupported:
-          "Amble Stato del routing non disponibile su questo computer",
-        stale: "Amble Lo stato del routing non è aggiornato",
-        unreachable: "Amble Stato del percorso non disponibile",
-        error: "Amble Il routing richiede attenzione",
-      },
-    },
-    mode: {
-      short: "Inizia tra",
-      label: "Modalità di avvio per {{model}}",
-      providerDefault: "Impostazione predefinita del fornitore",
-      unknown: "{{mode}} (non offerto)",
-      acceptDefault: "Consentire le proprie approvazioni",
-      acceptDefaultLabel:
-        "Consenti a {{model}} di utilizzare le proprie approvazioni quando Amble cambia una chat qui",
-      acceptDefaultHint:
-        "Questo provider non ha modalità di autorizzazione. Se disattivato, Amble non attiverà alcuna chat su di esso. Su, la chat viene eseguita con le approvazioni predefinite del provider.",
-    },
-    status: {
-      ready: "Pronto",
-      active: "Attivo",
-      cooling: "Raffreddamento fino al {{time}}",
-      coolingUnknown: "Raffreddamento",
-      attention: "Richiede attenzione",
-      attentionSignIn: "Richiede attenzione: accedi di nuovo",
-      attentionMissing: "Richiede attenzione: chiave o login non disponibili",
-      off: "Disattivato",
-      stale: "Lo stato potrebbe non essere aggiornato.",
-    },
-    saving: "Salvataggio…",
-    saveError: {
-      failed: "Impossibile salvare. La lista è tornata com'era.",
-      denied:
-        "Non salvato. Solo le persone con accesso completo possono modificare il percorso.",
-      offline: "Non salvato. Questo computer è offline.",
-      conflict:
-        "L'elenco è cambiato da qualche altra parte. È stato ricaricato; riprova.",
-      dismiss: "Chiudi",
-      unknown:
-        "Impossibile confermare il salvataggio. Mostra ciò che ha questo computer adesso.",
-      consent:
-        "Aggiunto, ma il passaggio al suo servizio non è ancora consentito. Rimuovilo e aggiungilo di nuovo.",
-    },
-    state: {
-      retry: "Riprova",
-      offlineTitle: "Impossibile raggiungere questo computer",
-      offlineBody: "Riconnettiti per visualizzare e modificare il percorso.",
-      deniedTitle: "Il routing è gestito da persone con accesso completo",
-      deniedBody:
-        "Chiedi a qualcuno con accesso completo di modificare questo elenco.",
-      unsupportedTitle: "Aggiorna questo computer per utilizzare Amble Routing",
-      unsupportedBody:
-        "Il Amble di questo computer non include ancora il Amble Routing.",
-      failedTitle: "Impossibile caricare il percorso",
-      failedBody: "Niente è stato cambiato. Riprova.",
-      detail: "Dettagli: {{detail}}",
-    },
-    picker: {
-      unavailable: "Amble Il routing non può ancora essere eseguito.",
-      openSettings: "Apri le impostazioni del percorso",
-      listLabel: "Amble Account di routing in ordine di priorità",
-      serving: "Serviamo adesso",
-      standby: "Il prossimo in fila",
-      off: "Disattivato",
-      atLimit: "Al suo limite",
-      atLimitUntil: "Al limite: {{reason}}, di nuovo a {{time}}",
-    },
-    diagnostic: {
-      title: "Impossibile leggere l'elenco di routing salvato",
-      body: "Amble ha iniziato con un elenco vuoto e ha mantenuto intatto il file danneggiato. Il salvataggio potrebbe non essere disponibile finché il problema non viene risolto.",
-    },
-    disclosure: {
-      notice:
-        "Utilizza solo gli account che possiedi e per i quali paghi. Quando uno restituisce un errore, Amble continua con quello successivo. Questo è per le persone con più account a pagamento, non per saltare tra account gratuiti o livelli gratuiti. Alcuni fornitori limitano il numero di account che una persona può detenere o non consentono account o progetti aggiuntivi per aggirare i limiti di utilizzo. Sei responsabile del rispetto dei termini di ciascun fornitore.",
-      header:
-        "Amble li prova in ordine. Se uno fallisce, quello successivo continua la chat. Si applicano comunque i termini e i limiti di ciascun servizio.",
-      newServiceNote:
-        "Il passaggio a {{service}} invia la cronologia di questa chat, inclusi i contenuti del file e i risultati dello strumento, a {{service}}.",
-      separateAccounts:
-        "Possiedo questo account e i termini del suo fornitore mi consentono di utilizzarlo in questo modo.",
-      multipleLogins:
-        "È elencato più di un {{service}} accesso all'abbonamento. Amble non passerà da uno all'altro automaticamente.",
-      freeTier:
-        "{{service}} può utilizzare le chat di livello gratuito per migliorare i propri prodotti.",
-    },
-  },
-  pl: {
-    tab: "Amble Trasowanie",
-    loading: "Ładowanie tras…",
-    emptyTitle: "Dodaj swój pierwszy model",
-    emptyBody:
-      "Wybierz zapisany klucz lub login i model, a następnie dodaj więcej, aby Amble miał gdzie kontynuować.",
-    add: {
-      open: "Dodaj model",
-      title: "Dodaj model",
-      connection: "Klucz lub login",
-      connectionPlaceholder: "Wybierz klucz lub login",
-      model: "Model",
-      modelPlaceholder: "Wybierz model",
-      noConnections:
-        "Na tym komputerze nie są gotowe żadne zapisane klucze ani loginy.",
-      openConnections: "Otwórz Połączenia",
-      noModels: "Brak modeli na liście",
-      submit: "Dodaj do listy",
-      cancel: "Anuluj",
-      allowNewService: "Zezwól na przełączanie na {{service}}",
-      notNow: "Nie teraz",
-      validation: {
-        missing_connection: "Wybierz klucz lub login.",
-        missing_model: "Wybierz model.",
-        duplicate: "Ten model jest już wymieniony dla tego klucza lub loginu.",
-        unknown: "Ten wybór nie jest już dostępny.",
-        full: "Lista jest pełna.",
-      },
-    },
-    returnToTop: {
-      label: "Wróć do góry po zresetowaniu",
-      hint: "Wróć do pierwszego wpisu, gdy jego limit zostanie wyczyszczony.",
-    },
-    row: {
-      position: "Pozycja {{index}}",
-      moveUp: "Przesuń {{model}} w górę",
-      moveDown: "Przesuń {{model}} w dół",
-      remove: "Usuń {{model}}",
-      use: "Użyj {{model}}",
-      reorder: "Zmień kolejność {{model}}",
-      subscription: "Logowanie do subskrypcji",
-      manualOnly: "Tylko ręczne",
-      defaultModel: "Domyślny model",
-      missingConnection: "Niedostępne",
-    },
-    health: {
-      running: "Amble Routing jest uruchomiony",
-      runningOn: "Amble Routing jest uruchomiony · {{name}}",
-      movedTo: "Amble Trasa przeniesiona do {{name}} · {{reason}}",
-      moved: "Amble Trasowanie przeniesione na następne konto · {{reason}}",
-      exhausted: "Amble Routing: każde konto ma swój limit",
-      paused: "Amble Routing wyłączony",
-      reason: {
-        usage: "osiągnięto limit sesji",
-        rate: "osiągnięto limit stawki",
-        authentication: "potrzebne logowanie",
-        error: "błąd dostawcy",
-      },
-      unavailable: {
-        unsupported: "Amble Stan routingu niedostępny na tym komputerze",
-        stale: "Amble Stan routingu jest nieaktualny",
-        unreachable: "Amble Stan routingu niedostępny",
-        error: "Amble Routing wymaga uwagi",
-      },
-    },
-    mode: {
-      short: "Zaczyna się w",
-      label: "Tryb uruchamiania dla {{model}}",
-      providerDefault: "Domyślny dostawca",
-      unknown: "{{mode}} (nieoferowane)",
-      acceptDefault: "Zezwalaj na własne zatwierdzenia",
-      acceptDefaultLabel:
-        "Zezwalaj {{model}} na używanie własnych zatwierdzeń, gdy Amble przełącza tutaj czat",
-      acceptDefaultHint:
-        "Ten dostawca nie ma trybów uprawnień. Wyłączone, Amble nie przełączy na niego czatu. Włączone, czat działa z domyślnymi zatwierdzeniami dostawcy.",
-    },
-    status: {
-      ready: "W gotowości",
-      active: "Aktywne",
-      cooling: "Chłodzenie do {{time}}",
-      coolingUnknown: "Ochładzanie",
-      attention: "Wymaga uwagi",
-      attentionSignIn: "Wymaga uwagi: zaloguj się ponownie",
-      attentionMissing: "Wymaga uwagi: klucz lub login są niedostępne",
-      off: "Wyłączone",
-      stale: "Stan może być nieaktualny.",
-    },
-    saving: "Zapisywanie…",
-    saveError: {
-      failed: "Nie udało się zapisać. Lista wróciła do stanu poprzedniego.",
-      denied:
-        "Nie zapisano. Tylko osoby z pełnym dostępem mogą zmieniać routing.",
-      offline: "Nie zapisano. Ten komputer jest offline.",
-      conflict:
-        "Lista została zmieniona w innym miejscu. Został ponownie załadowany; spróbuj ponownie.",
-      dismiss: "Zamknij",
-      unknown:
-        "Nie udało się potwierdzić zapisu. Pokazuje co ma teraz ten komputer.",
-      consent:
-        "Dodano, ale przejście do jego usługi nie jest jeszcze dozwolone. Usuń go i dodaj ponownie.",
-    },
-    state: {
-      retry: "Spróbuj ponownie",
-      offlineTitle: "Nie można połączyć się z tym komputerem",
-      offlineBody: "Połącz się ponownie, aby zobaczyć i edytować trasy.",
-      deniedTitle: "Routingiem zarządzają osoby z pełnym dostępem",
-      deniedBody: "Poproś osobę z pełnym dostępem o zmianę tej listy.",
-      unsupportedTitle:
-        "Zaktualizuj ten komputer, aby móc korzystać z Amble Routingu",
-      unsupportedBody:
-        "Amble tego komputera nie obsługuje jeszcze Amble routingu.",
-      failedTitle: "Nie udało się wczytać tras",
-      failedBody: "Nic nie zostało zmienione. Spróbuj ponownie.",
-      detail: "Szczegóły: {{detail}}",
-    },
-    picker: {
-      unavailable: "Amble Nie można jeszcze uruchomić routingu.",
-      openSettings: "Otwórz ustawienia routingu",
-      listLabel: "Amble Routing kont w kolejności priorytetów",
-      serving: "Serwuję teraz",
-      standby: "Następny w kolejce",
-      off: "Wyłączone",
-      atLimit: "Na granicy",
-      atLimitUntil: "Na granicy: {{reason}}, z powrotem na {{time}}",
-    },
-    diagnostic: {
-      title: "Nie można odczytać zapisanej listy tras",
-      body: "Amble zaczął od pustej listy i pozostawił uszkodzony plik nietknięty. Zapisywanie może być niedostępne, dopóki nie zostanie to naprawione.",
-    },
-    disclosure: {
-      notice:
-        "Korzystaj tylko z kont, które posiadasz i za które płacisz. Kiedy jeden zwróci błąd, Amble kontynuuje następny. To jest dla osób posiadających wiele płatnych kont, a nie do przeskakiwania między bezpłatnymi kontami lub bezpłatnymi poziomami. Niektórzy dostawcy ograniczają liczbę kont, jakie może posiadać jedna osoba, lub nie zezwalają na dodatkowe konta lub projekty w celu obejścia limitów użytkowania. Jesteś odpowiedzialny za przestrzeganie warunków każdego dostawcy.",
-      header:
-        "Amble próbuje je w kolejności. Jeśli jeden się nie powiedzie, następny kontynuuje rozmowę. Nadal obowiązują własne warunki i ograniczenia każdej usługi.",
-      newServiceNote:
-        "Przełączenie na {{service}} powoduje wysłanie historii tego czatu, w tym zawartości plików i wyników narzędzi, do {{service}}.",
-      separateAccounts:
-        "Jestem właścicielem tego konta i warunki jego dostawcy pozwalają mi korzystać z niego w ten sposób.",
-      multipleLogins:
-        "Na liście znajduje się więcej niż jeden login subskrypcji {{service}}. Amble nie będzie przełączać się między nimi automatycznie.",
-      freeTier:
-        "{{service}} może korzystać z darmowych czatów w celu ulepszania swoich produktów.",
-    },
-  },
-  tr: {
-    tab: "Amble Yönlendirme",
-    loading: "Yönlendirme yükleniyor…",
-    emptyTitle: "İlk modelinizi ekleyin",
-    emptyBody:
-      "Kaydedilmiş bir anahtar veya oturum açma adı ve bir model seçin, ardından daha fazlasını ekleyin, böylece Amble'nin devam edecek bir yeri olur.",
-    add: {
-      open: "Model ekle",
-      title: "Model ekle",
-      connection: "Anahtar veya giriş yapın",
-      connectionPlaceholder: "Bir anahtar seçin veya giriş yapın",
-      model: "Model",
-      modelPlaceholder: "Bir model seçin",
-      noConnections:
-        "Bu bilgisayarda kayıtlı anahtar veya oturum açma bilgileri hazır değil.",
-      openConnections: "Bağlantıları Aç",
-      noModels: "Listelenen model yok",
-      submit: "Listeye ekle",
-      cancel: "Vazgeç",
-      allowNewService: "{{service}}'a geçişe izin ver",
-      notNow: "Şimdi değil",
-      validation: {
-        missing_connection: "Bir anahtar seçin veya giriş yapın.",
-        missing_model: "Bir model seçin.",
-        duplicate: "Bu model, bu anahtar veya giriş için zaten listelenmiş.",
-        unknown: "Bu seçenek artık mevcut değil.",
-        full: "Liste dolu.",
-      },
-    },
-    returnToTop: {
-      label: "Sıfırlandığında başa dön",
-      hint: "Limiti temizlendiğinde ilk girişe geri dönün.",
-    },
-    row: {
-      position: "Konum {{index}}",
-      moveUp: "{{model}}'u yukarı taşı",
-      moveDown: "{{model}} aşağı taşı",
-      remove: "{{model}}'ı kaldır",
-      use: "{{model}} kullan",
-      reorder: "{{model}}'ı yeniden sırala",
-      subscription: "Abonelik girişi",
-      manualOnly: "Yalnızca manuel",
-      defaultModel: "Varsayılan model",
-      missingConnection: "Müsait değil",
-    },
-    health: {
-      running: "Amble Yönlendirme çalışıyor",
-      runningOn: "Amble Yönlendirme çalışıyor · {{name}}",
-      movedTo: "Amble Yönlendirme {{name}}'a taşındı · {{reason}}",
-      moved: "Amble Yönlendirme sonraki hesaba taşındı · {{reason}}",
-      exhausted: "Amble Yönlendirme: her hesabın sınırı vardır",
-      paused: "Amble Yönlendirme kapalı",
-      reason: {
-        usage: "oturum sınırına ulaşıldı",
-        rate: "oran sınırına ulaşıldı",
-        authentication: "oturum açmanız gerekiyor",
-        error: "sağlayıcı hatası",
-      },
-      unavailable: {
-        unsupported: "Amble Bu bilgisayarda yönlendirme durumu mevcut değil",
-        stale: "Amble Yönlendirme durumu güncel değil",
-        unreachable: "Amble Yönlendirme durumu mevcut değil",
-        error: "Amble Yönlendirmeye dikkat edilmesi gerekiyor",
-      },
-    },
-    mode: {
-      short: "Başlıyor",
-      label: "{{model}} için başlangıç ​​modu",
-      providerDefault: "Sağlayıcı varsayılanı",
-      unknown: "{{mode}} (teklif edilmiyor)",
-      acceptDefault: "Kendi onaylarına izin ver",
-      acceptDefaultLabel:
-        "Amble burada bir sohbeti değiştirdiğinde, {{model}} adlı kişinin kendi onaylarını kullanmasına izin ver",
-      acceptDefaultHint:
-        "Bu sağlayıcının izin modu yok. Kapalıysa, Amble sohbeti buna değiştirmez. Açık olduğunda sohbet, sağlayıcının kendi varsayılan onaylarıyla çalışır.",
-    },
-    status: {
-      ready: "Hazır",
-      active: "Etkin",
-      cooling: "{{time}}'a kadar soğuyor",
-      coolingUnknown: "Soğutma",
-      attention: "İlgilenmeniz gerekiyor",
-      attentionSignIn: "Dikkat edilmesi gerekiyor: Tekrar oturum açın",
-      attentionMissing:
-        "Dikkat edilmesi gerekiyor: anahtar veya oturum açma bilgisi mevcut değil",
-      off: "Kapalı",
-      stale: "Durum güncel olmayabilir.",
-    },
-    saving: "Kaydediliyor…",
-    saveError: {
-      failed: "Kaydedilemedi. Liste eski haline döndü.",
-      denied:
-        "Kaydedilmedi. Yalnızca Tam Erişime sahip kişiler yönlendirmeyi değiştirebilir.",
-      offline: "Kaydedilmedi. Bu bilgisayar çevrimdışı.",
-      conflict:
-        "Liste başka bir yerde değişti. Yeniden yüklendi; tekrar deneyin.",
-      dismiss: "Kapat",
-      unknown:
-        "Kaydetme onaylanamadı. Bu bilgisayarın şu anda sahip olduğu şey gösteriliyor.",
-      consent:
-        "Eklendi ancak hizmetine geçişe henüz izin verilmiyor. Kaldırıp tekrar ekleyin.",
-    },
-    state: {
-      retry: "Yeniden Dene",
-      offlineTitle: "Bu bilgisayara erişilemiyor",
-      offlineBody: "Yönlendirmeyi görmek ve düzenlemek için yeniden bağlanın.",
-      deniedTitle:
-        "Yönlendirme, Tam Erişime sahip kişiler tarafından yönetilir",
-      deniedBody:
-        "Tam Erişimi olan birinden bu listeyi değiştirmesini isteyin.",
-      unsupportedTitle:
-        "Bu bilgisayarı Amble Yönlendirmeyi kullanacak şekilde güncelleyin",
-      unsupportedBody:
-        "Bu bilgisayarın Amble'si henüz Amble Yönlendirmeyi içermiyor.",
-      failedTitle: "Yönlendirme yüklenemedi",
-      failedBody: "Hiçbir şey değişmedi. Tekrar deneyin.",
-      detail: "Ayrıntılar: {{detail}}",
-    },
-    picker: {
-      unavailable: "Amble Yönlendirme henüz çalıştırılamıyor.",
-      openSettings: "Yönlendirme ayarlarını aç",
-      listLabel: "Amble Hesapları öncelik sırasına göre yönlendirme",
-      serving: "Şu anda hizmet veriyor",
-      standby: "Sıradaki",
-      off: "Kapalı",
-      atLimit: "Sınırında",
-      atLimitUntil: "Sınırda: {{reason}}, {{time}}'e geri dön",
-    },
-    diagnostic: {
-      title: "Kaydedilen yönlendirme listesi okunamadı",
-      body: "Amble boş bir listeyle başladı ve hasarlı dosyaya dokunulmadı. Sorun düzeltilene kadar kaydetme kullanılamayabilir.",
-    },
-    disclosure: {
-      notice:
-        "Yalnızca sahip olduğunuz ve ödemesini yaptığınız hesapları kullanın. Biri hata döndürdüğünde, Amble bir sonrakine devam eder. Bu, birden fazla ücretli hesaba sahip kişiler içindir; ücretsiz hesaplar veya ücretsiz katmanlar arasında geçiş yapmak için değildir. Bazı sağlayıcılar, bir kişinin sahip olabileceği hesap sayısını sınırlar veya ekstra hesapların veya projelerin kullanım sınırlarını aşmasına izin vermez. Her sağlayıcının şartlarına uymak sizin sorumluluğunuzdadır.",
-      header:
-        "Amble bunları sırayla dener. Biri başarısız olursa, bir sonraki sohbetinize devam eder. Her hizmetin kendi şartları ve sınırları hâlâ geçerlidir.",
-      newServiceNote:
-        "{{service}}'a geçmek, dosya içerikleri ve araç sonuçları da dahil olmak üzere bu sohbetin geçmişini {{service}}'e gönderir.",
-      separateAccounts:
-        "Bu hesap bana ait ve sağlayıcısının şartları hesabı bu şekilde kullanmama izin veriyor.",
-      multipleLogins:
-        "Birden fazla {{service}} abonelik girişi listeleniyor. Amble bunlar arasında otomatik olarak geçiş yapmayacak.",
-      freeTier:
-        "{{service}}, ürünlerini geliştirmek için ücretsiz katmanlı sohbetleri kullanabilir.",
-    },
-  },
-  "zh-TW": {
-    tab: "Amble 路由",
-    loading: "正在加載路由...",
-    emptyTitle: "新增您的第一個模型",
-    emptyBody:
-      "選擇一個已儲存的金鑰或登入名稱和一個模型，然後添加更多，以便 Amble 有地方可以繼續。",
-    add: {
-      open: "新增型號",
-      title: "新增型號",
-      connection: "密鑰或登入",
-      connectionPlaceholder: "選擇密鑰或登入",
-      model: "模型",
-      modelPlaceholder: "選擇型號",
-      noConnections: "此計算機上尚未準備好已儲存的金鑰或登入資訊。",
-      openConnections: "開啟連接",
-      noModels: "未列出型號",
-      submit: "添加到列表",
-      cancel: "取消",
-      allowNewService: "允許切換到 {{service}}",
-      notNow: "以後再說",
-      validation: {
-        missing_connection: "選擇密鑰或登入。",
-        missing_model: "選擇型號。",
-        duplicate: "此型號已為此密鑰或登入名稱列出。",
-        unknown: "該選擇不再可用。",
-        full: "名單已滿。",
-      },
-    },
-    returnToTop: {
-      label: "重置後回到頂部",
-      hint: "限制清除後，返回第一個條目。",
-    },
-    row: {
-      position: "位置 {{index}}",
-      moveUp: "向上移動 {{model}}",
-      moveDown: "向下移動 {{model}}",
-      remove: "刪除 {{model}}",
-      use: "使用{{model}}",
-      reorder: "重新排序 {{model}}",
-      subscription: "訂閱登入",
-      manualOnly: "僅手動",
-      defaultModel: "預設型號",
-      missingConnection: "無法使用",
-    },
-    health: {
-      running: "Amble 路由正在運行",
-      runningOn: "Amble 路由正在運行 · {{name}}",
-      movedTo: "Amble 路由移至 {{name}} · {{reason}}",
-      moved: "Amble 路由移至下一個帳戶 · {{reason}}",
-      exhausted: "Amble 路由：每個帳戶均已達到極限",
-      paused: "Amble 路由已關閉",
-      reason: {
-        usage: "達到會話限制",
-        rate: "達到速率限制",
-        authentication: "需要登入",
-        error: "提供者錯誤",
-      },
-      unavailable: {
-        unsupported: "Amble 此計算機上的路由狀態不可用",
-        stale: "Amble 路由狀態已過時",
-        unreachable: "Amble 路由狀態不可用",
-        error: "Amble路由需要注意",
-      },
-    },
-    mode: {
-      short: "開始於",
-      label: "{{model}} 的啟動模式",
-      providerDefault: "提供者預設值",
-      unknown: "{{mode}}（未提供）",
-      acceptDefault: "允許自己批准",
-      acceptDefaultLabel:
-        "當 Amble 在此切換聊天時，允許 {{model}} 使用自己的批准",
-      acceptDefaultHint:
-        "該提供者沒有權限模式。關閉時，Amble 不會將聊天切換到它上面。打開後，聊天將在提供者自己的預設批准下運行。",
-    },
-    status: {
-      ready: "就緒",
-      active: "啟用中",
-      cooling: "冷卻至 {{time}}",
-      coolingUnknown: "冷卻",
-      attention: "需要注意",
-      attentionSignIn: "需要注意：重新登入",
-      attentionMissing: "需要注意：密鑰或登入不可用",
-      off: "關閉",
-      stale: "狀態可能已過時。",
-    },
-    saving: "正在儲存…",
-    saveError: {
-      failed: "無法保存。該列表又恢復到原來的樣子。",
-      denied: "沒有保存。只有擁有完全存取權限的人才能更改路由。",
-      offline: "沒有保存。這台計算機處於離線狀態。",
-      conflict: "該列表在其他地方發生了變化。它被重新裝載；再試一次。",
-      dismiss: "關閉",
-      unknown: "無法確認保存。顯示這台計算機現在有什麼。",
-      consent: "已添加，但尚不允許切換到其服務。將其刪除並再次新增。",
-    },
-    state: {
-      retry: "重試",
-      offlineTitle: "無法連接到這台計算機",
-      offlineBody: "重新連接以查看和編輯路由。",
-      deniedTitle: "路由由具有完全存取權限的人員管理",
-      deniedBody: "請具有完全存取權限的人變更此清單。",
-      unsupportedTitle: "更新此計算機以使用 Amble 路由",
-      unsupportedBody: "此計算機的 Amble 尚不包括 Amble 路由。",
-      failedTitle: "無法載入路由",
-      failedBody: "一切都沒有改變。再試一次。",
-      detail: "詳細資料：{{detail}}",
-    },
-    picker: {
-      unavailable: "Amble 路由尚無法運作。",
-      openSettings: "開啟路由設定",
-      listLabel: "Amble 依優先順序路由帳戶",
-      serving: "現在服務",
-      standby: "下一個排隊",
-      off: "關閉",
-      atLimit: "已達極限",
-      atLimitUntil: "到達極限：{{reason}}，返回{{time}}",
-    },
-    diagnostic: {
-      title: "無法讀取已儲存的路由列表",
-      body: "Amble 從空列表開始，並保持損壞的檔案不變。在修復之前可能無法保存。",
-    },
-    disclosure: {
-      notice:
-        "僅使用您擁有並付款的帳戶。當一個錯誤返回時，Amble 繼續執行下一個錯誤。這適用於擁有多個付費帳戶的用戶，而不是用於在免費帳戶或免費方案之間跳轉。一些提供者限制一個人可以擁有的帳戶數量，或不允許額外的帳戶或項目來繞過使用限制。您有責任遵守每個提供者的條款。",
-      header:
-        "Amble 按順序嘗試這些。如果其中一個失敗，下一個將繼續您的聊天。每項服務各自的條款和限制仍然適用。",
-      newServiceNote:
-        "切換到 {{service}} 會將該聊天的歷史記錄（包括文件內容和工具結果）傳送到 {{service}}。",
-      separateAccounts: "我擁有此帳戶，其提供者的條款允許我以這種方式使用它。",
-      multipleLogins:
-        "列出了多個 {{service}} 訂閱登入資訊。 Amble 不會自動在它們之間切換。",
-      freeTier: "{{service}} 可能會使用免費聊天來改進其產品。",
-    },
   },
 } as const;

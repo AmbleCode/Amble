@@ -52,8 +52,7 @@ export const providerRestrictionsResources = {
     title: "Aplicam-se restrições do provedor",
     body: "Alguns provedores restringem o compartilhamento ou o empréstimo de acesso. Não compartilhe modelos de provedores com restrições: sua conta pode ser banida. Confira os termos de cada provedor.",
     restricted: "Restrito",
-    restrictedHint:
-      "{{provider}} restringe o compartilhamento ou o empréstimo de acesso.",
+    restrictedHint: "{{provider}} restringe o compartilhamento ou o empréstimo de acesso.",
     termsLink: "Termos do provedor",
     termsLabel: "Termos de serviço de {{provider}}",
   },
@@ -61,8 +60,7 @@ export const providerRestrictionsResources = {
     title: "Действуют ограничения провайдеров",
     body: "Некоторые провайдеры ограничивают передачу или предоставление доступа. Не делитесь моделями провайдеров с ограничениями: ваша учётная запись может быть заблокирована. Изучите условия каждого провайдера.",
     restricted: "Ограничено",
-    restrictedHint:
-      "{{provider}} ограничивает передачу или предоставление доступа.",
+    restrictedHint: "{{provider}} ограничивает передачу или предоставление доступа.",
     termsLink: "Условия провайдера",
     termsLabel: "Условия использования {{provider}}",
   },
@@ -81,57 +79,5 @@ export const providerRestrictionsResources = {
     restrictedHint: "{{provider}} 限制共享或出借访问权限。",
     termsLink: "提供商条款",
     termsLabel: "{{provider}} 服务条款",
-  },
-  de: {
-    title: "Es gelten Anbieterbeschränkungen",
-    body: "Einige Anbieter schränken das Teilen oder Verleihen des Zugriffs ein. Geben Sie keine Modelle von Anbietern weiter, für die Einschränkungen gelten. Dies kann dazu führen, dass Ihr Konto gesperrt wird. Überprüfen Sie die Bedingungen jedes Anbieters.",
-    restricted: "Eingeschränkt",
-    restrictedHint:
-      "{{provider}} schränkt den Zugriff auf das Teilen oder Verleihen ein.",
-    termsLink: "Bedingungen des Anbieters",
-    termsLabel: "{{provider}} Nutzungsbedingungen",
-  },
-  id: {
-    title: "Pembatasan penyedia berlaku",
-    body: "Beberapa penyedia membatasi akses berbagi atau meminjamkan. Jangan membagikan model dari penyedia yang memiliki batasan: akun Anda dapat diblokir. Periksa persyaratan masing-masing penyedia.",
-    restricted: "Terbatas",
-    restrictedHint: "{{provider}} membatasi akses berbagi atau meminjamkan.",
-    termsLink: "Ketentuan penyedia",
-    termsLabel: "{{provider}} persyaratan layanan",
-  },
-  it: {
-    title: "Si applicano restrizioni del fornitore",
-    body: "Alcuni fornitori limitano l'accesso alla condivisione o al prestito. Non condividere modelli di fornitori che hanno restrizioni: il tuo account potrebbe essere bannato. Controlla i termini di ciascun fornitore.",
-    restricted: "Limitato",
-    restrictedHint:
-      "{{provider}} limita l'accesso alla condivisione o al prestito.",
-    termsLink: "Termini del fornitore",
-    termsLabel: "{{provider}} termini di servizio",
-  },
-  pl: {
-    title: "Obowiązują ograniczenia dostawcy",
-    body: "Niektórzy dostawcy ograniczają udostępnianie lub wypożyczanie dostępu. Nie udostępniaj modeli od dostawców, którzy mają ograniczenia: może to spowodować zablokowanie Twojego konta. Sprawdź warunki każdego dostawcy.",
-    restricted: "Ograniczony",
-    restrictedHint:
-      "{{provider}} ogranicza udostępnianie lub pożyczanie dostępu.",
-    termsLink: "Warunki dostawcy",
-    termsLabel: "{{provider}} warunki korzystania z usługi",
-  },
-  tr: {
-    title: "Sağlayıcı kısıtlamaları geçerlidir",
-    body: "Bazı sağlayıcılar erişimi paylaşmayı veya ödünç vermeyi kısıtlar. Kısıtlamaları olan sağlayıcıların modellerini paylaşmayın: hesabınızın yasaklanmasına neden olabilir. Her sağlayıcının şartlarını kontrol edin.",
-    restricted: "Sınırlı",
-    restrictedHint:
-      "{{provider}} paylaşımı veya erişimi ödünç vermeyi kısıtlar.",
-    termsLink: "Sağlayıcı şartları",
-    termsLabel: "{{provider}} hizmet şartları",
-  },
-  "zh-TW": {
-    title: "供應商限制適用",
-    body: "一些提供者限制共享或借出存取。不要分享來自有限制的提供者的模型：這可能會導致您的帳戶被禁止。檢查每個提供者的條款。",
-    restricted: "受限制的",
-    restrictedHint: "{{provider}} 限制共用或借出存取權限。",
-    termsLink: "提供者條款",
-    termsLabel: "{{provider}} 服務條款",
   },
 };
