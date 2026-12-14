@@ -21,6 +21,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   @Published private(set) var snapshot: WatchSnapshot?
   @Published private(set) var reachable = false
+  /// Latest replies of the Bots that were opened, by Bot key.
+  @Published private(set) var botDetails: [String: WatchBotDetail] = [:]
   /// The iPhone took back what it shared and has not shared again.
   @Published private(set) var contentHidden = false
   @Published private(set) var refreshing = false
@@ -289,6 +291,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       return
     case .clear:
       snapshot = nil
+      botDetails = [:]
       contentHidden = true
       clearGlance()
     case .replace:
@@ -373,8 +376,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private func checkQueues() {
     guard let snapshot, snapshot.isFresh() else { return }
     for conversation in awaitedQueue {
-      guard let agent = snapshot.agents.first(where: { $0.conversationId == conversation }),
-            agent.pendingSend == nil else { continue }
+      guard let agent = snapshot.conversation(conversation), agent.pendingSend == nil else { continue }
       awaitedQueue.remove(conversation)
       switch agent.queueResult {
       case "sent":
@@ -414,6 +416,16 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
+  /// Reads one Bot's latest reply. Nothing is kept on disk.
+  func openBot(_ bot: WatchBot) {
+    guard reachable, bot.chat != nil, let snapshot else { return }
+    request(["version": 1, "action": "bot", "sessionId": snapshot.sessionId, "botId": bot.id]) { [weak self] reply in
+      guard let self, let reply, reply.ok, let detail = reply.bot, detail.id == bot.id,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else { return }
+      self.botDetails[bot.key] = detail
+    }
+  }
+
   /// Reading works from the last snapshot. Acting needs a fresh one from a reachable iPhone.
   var canAct: Bool {
     guard reachable, let snapshot else { return false }
@@ -424,7 +436,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     let conversation = agent.conversationId
     var note = draft(conversation)
     guard note.canSend, !sending.contains(conversation), canAct,
-          let snapshot, snapshot.agents.contains(where: { $0.id == agent.id }) else { return }
+          let snapshot, snapshot.holds(agent) else { return }
     // A request made during a call waits its turn when the chat is busy, and goes on waiting
     // after hang-up. Outside a call the person chooses to wait.
     let duringCall = call != nil && callConversation == conversation
@@ -525,7 +537,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   func startCall(for agent: WatchAgent) {
     guard call == nil, incomingCall == nil, canLiveCall, canAct,
-          let snapshot, snapshot.agents.contains(where: { $0.id == agent.id }) else { return }
+          let snapshot, snapshot.holds(agent) else { return }
     startingCall = true
     failure = nil
     endedCall = nil
@@ -651,8 +663,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   // failure discards the recording and the person records again. The text only fills the draft.
 
   func startVoice(for agent: WatchAgent) {
-    guard !voiceState.isBusy, canAct, let snapshot,
-          snapshot.agents.contains(where: { $0.id == agent.id }),
+    guard !voiceState.isBusy, canAct, let snapshot, snapshot.holds(agent),
           !draft(agent.conversationId).attempted, !draft(agent.conversationId).sent else { return }
     // Talking over the reply: starting to record cuts the speech off first.
     speaker.stop()

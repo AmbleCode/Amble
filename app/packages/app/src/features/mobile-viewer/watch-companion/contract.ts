@@ -6,6 +6,7 @@ export const WATCH_MAX_AGENTS = 20;
 export const WATCH_MAX_NOTE = 2000;
 export const WATCH_MAX_BOTS = 24;
 export const WATCH_MAX_BOT_NAME = 40;
+export const WATCH_MAX_REPLY = 1200;
 export const WATCH_FRESH_MS = 60_000;
 export const WATCH_MAX_BYTES = 48_000;
 
@@ -23,6 +24,15 @@ const voiceBase = {
 
 export const WatchRequestSchema = z.discriminatedUnion("action", [
   z.object({ version: z.literal(1), action: z.literal("refresh") }).strict(),
+  // One Bot's own screen. Sent only after a snapshot carried Bots, so an older phone never sees it.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("bot"),
+      sessionId: z.string().uuid(),
+      botId: z.string().uuid(),
+    })
+    .strict(),
   // Phone-relayed voice note. One recording at a time, strictly ordered, never replayed.
   z.object({ ...voiceBase, action: z.literal("voiceStart"), targetId: z.string().uuid() }).strict(),
   z
@@ -187,7 +197,21 @@ export interface WatchBot {
   waiting: number;
   computer: string;
   /** Where a message goes. Absent without a chat on a connected computer. */
-  chat?: { targetId: string; conversationId: string };
+  chat?: WatchBotChat;
+}
+export interface WatchBotChat {
+  targetId: string;
+  conversationId: string;
+  /** The same waiting note an agent row carries, for a chat that is not in the agent list. */
+  pendingSend?: WatchAgent["pendingSend"];
+  queueResult?: WatchAgent["queueResult"];
+}
+/** What is read only when a Bot is opened. */
+export interface WatchBotDetail {
+  id: string;
+  chatTitle: string;
+  reply: string;
+  updatedAt: number;
 }
 /** Additive snapshot fields. An older watch ignores them; an older phone omits them. */
 export interface WatchCapabilities {
@@ -231,6 +255,7 @@ export type WatchCode =
 export type WatchReply =
   | { ok: true; voiceId: string; text?: string }
   | { ok: true; snapshot: WatchSnapshot }
+  | { ok: true; bot: WatchBotDetail }
   | { ok: true; messageId: string; resolved?: "allow" | "deny" }
   | { ok: true; messageId: string; queued?: { id: string; expiresAt: number } }
   | { ok: true; call: { id: string; state: "ringing" | "active" } }

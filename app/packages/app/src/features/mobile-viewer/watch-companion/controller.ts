@@ -6,6 +6,7 @@ import {
   WATCH_MAX_BYTES,
   WATCH_ACCENT,
   WATCH_MAX_NOTE,
+  WATCH_MAX_REPLY,
   WATCH_VERSION,
   WATCH_VOICE_IDLE_MS,
   WatchRequestSchema,
@@ -118,6 +119,7 @@ const WITHDRAWALS = new Set<WatchRequest["action"]>([
 /** Requests that start something on the computer. Away from the front they verify it first. */
 const CONNECTS = new Set<WatchRequest["action"]>([
   "refresh",
+  "bot",
   "send",
   "respond",
   "voiceStart",
@@ -336,6 +338,35 @@ export function createWatchController(ports: WatchPorts) {
   }
 
   const botIds = new Map<string, string>();
+  /** The chat each listed Bot's screen reads, by this session's Bot id. */
+  let shownBots = new Map<string, string>();
+
+  /** The waiting note for a chat and what became of the last one. */
+  function queueState(targetKey: string, now: number) {
+    const waiting = queue.forTarget(targetKey);
+    const outcome = queueResults.get(targetKey);
+    return {
+      ...(waiting ? { pendingSend: { id: waiting.id, expiresAt: waiting.expiresAt } } : {}),
+      ...(outcome && now - outcome.at <= 60_000 ? { queueResult: outcome.result } : {}),
+    };
+  }
+
+  /** The latest reply of one listed Bot, read from the chat as it is now. */
+  function botDetail(botId: string): WatchReply {
+    const targetKey = shownBots.get(botId);
+    const live = targetKey && ports.readTargets().find((row) => key(row) === targetKey);
+    if (!live) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    const reply = bounded(live.latestReply, WATCH_MAX_REPLY);
+    return {
+      ok: true,
+      bot: {
+        id: botId,
+        chatTitle: bounded(live.title, 100),
+        reply,
+        updatedAt: live.updatedAt,
+      },
+    };
+  }
 
   function addBots(
     result: WatchSnapshot,
@@ -343,6 +374,7 @@ export function createWatchController(ports: WatchPorts) {
     nextShown: Map<string, Shown>,
   ) {
     const bots = disposed ? undefined : ports.readBots?.(targets);
+    shownBots = new Map();
     if (!bots) return;
     result.bots = [];
     result.botsTotal = bots.length;
@@ -363,14 +395,25 @@ export function createWatchController(ports: WatchPorts) {
         state: bot.state,
         waiting: bot.waiting,
         computer: bounded(bot.computer, 60),
-        ...(target && chatId ? { chat: { targetId: chatId, conversationId: key(target) } } : {}),
+        ...(target && chatId
+          ? {
+              chat: {
+                targetId: chatId,
+                conversationId: key(target),
+                ...queueState(key(target), result.updatedAt),
+              },
+            }
+          : {}),
       });
       if (watchJsonBytes(JSON.stringify(result)) > WATCH_MAX_BYTES) {
         result.bots.pop();
         break;
       }
       // An agent row for the same chat replaces this and adds what may be answered.
-      if (target && chatId) nextShown.set(chatId, { target, expiresAt: result.expiresAt });
+      if (target && chatId) {
+        nextShown.set(chatId, { target, expiresAt: result.expiresAt });
+        shownBots.set(id, key(target));
+      }
     }
   }
 
@@ -430,10 +473,7 @@ export function createWatchController(ports: WatchPorts) {
           ...(pending.commandRedacted ? { commandRedacted: true } : {}),
         };
       } else approvalIds.delete(key(target));
-      const waiting = queue.forTarget(key(target));
-      if (waiting) row.pendingSend = { id: waiting.id, expiresAt: waiting.expiresAt };
-      const outcome = queueResults.get(key(target));
-      if (outcome && now - outcome.at <= 60_000) row.queueResult = outcome.result;
+      Object.assign(row, queueState(key(target), now));
       result.agents.push(row);
       if (watchJsonBytes(JSON.stringify(result)) > WATCH_MAX_BYTES) {
         result.agents.pop();
@@ -539,6 +579,7 @@ export function createWatchController(ports: WatchPorts) {
     shown.clear();
     ids.clear();
     botIds.clear();
+    shownBots.clear();
     approvalIds.clear();
     reportPending();
     return { version: WATCH_VERSION, sessionId, updatedAt: 0, expiresAt: 0, total: 0, agents: [] };
@@ -561,6 +602,7 @@ export function createWatchController(ports: WatchPorts) {
   async function act(request: WatchRequest): Promise<WatchReply> {
     if (request.action === "refresh") return { ok: true, snapshot: snapshot() };
     if (request.sessionId !== sessionId) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    if (request.action === "bot") return botDetail(request.botId);
     if (request.action === "respond") return respond(request);
     if (request.action === "cancelQueued") {
       const cancelled = queue.cancel(request.queueId);
@@ -697,6 +739,7 @@ export function createWatchController(ports: WatchPorts) {
       shown.clear();
       ids.clear();
       botIds.clear();
+      shownBots.clear();
       approvalIds.clear();
       queue.clear();
       queueResults.clear();

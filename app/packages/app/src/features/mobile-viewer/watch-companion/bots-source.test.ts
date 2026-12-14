@@ -240,6 +240,65 @@ describe("watch snapshot with Bots", () => {
     ).resolves.toEqual({ ok: true, messageId: "10000000-0000-4000-8000-000000000001" });
   });
 
+  it("reads a Bot's latest reply only when the Bot is opened", async () => {
+    const targets = [target("chat", { latestReply: "r".repeat(2000), updatedAt: 7 })];
+    const controller = controllerFor(targets, 2);
+    const snapshot = controller.snapshot();
+    expect(JSON.stringify(snapshot.bots)).not.toContain("rrrr");
+    const open = (botId: string) =>
+      controller.handle({ version: 1, action: "bot", sessionId: snapshot.sessionId, botId });
+    const reply = await open(snapshot.bots![0].id);
+    expect(reply).toMatchObject({ ok: true, bot: { chatTitle: "chat", updatedAt: 7 } });
+    expect("bot" in reply && reply.bot.reply).toHaveLength(1200);
+    await expect(open(snapshot.bots![1].id)).resolves.toEqual({
+      ok: false,
+      code: "WATCH_TARGET_UNAVAILABLE",
+    });
+    targets.length = 0;
+    await expect(open(snapshot.bots![0].id)).resolves.toEqual({
+      ok: false,
+      code: "WATCH_TARGET_UNAVAILABLE",
+    });
+  });
+
+  it("shows a waiting note on a Bot whose chat is not in the agent list", async () => {
+    let id = 0;
+    const targets = Array.from({ length: 25 }, (_, index) =>
+      target(index === 24 ? "chat" : `agent-${index}`, { updatedAt: 100 - index }),
+    );
+    const controller = createWatchController({
+      readTargets: () => targets.slice(),
+      readBots: () => [
+        {
+          botId: "bot",
+          name: "Bot",
+          look: { kind: "orb", color: 0 },
+          state: "idle",
+          waiting: 0,
+          computer: "My Mac",
+          chat: { serverId: "host", agentId: "chat" },
+        },
+      ],
+      busy: () => true,
+      send: async () => {},
+      canSend: () => true,
+      now: () => 100,
+      uuid: () => `00000000-0000-4000-8000-${String(++id).padStart(12, "0")}`,
+    });
+    const snapshot = controller.snapshot();
+    await controller.handle({
+      version: 1,
+      action: "send",
+      sessionId: snapshot.sessionId,
+      targetId: snapshot.bots![0].chat!.targetId,
+      messageId: "10000000-0000-4000-8000-000000000002",
+      text: "Later",
+      queueIfBusy: true,
+    });
+    expect(controller.snapshot().bots![0].chat?.pendingSend).toBeDefined();
+    controller.dispose();
+  });
+
   it("sends no Bots field until the phone has read them", () => {
     const controller = createWatchController({
       readTargets: () => [],

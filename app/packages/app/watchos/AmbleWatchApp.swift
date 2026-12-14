@@ -54,7 +54,7 @@ private struct CallClock: View {
 }
 
 /// Says why a shown snapshot can only be read.
-private struct SnapshotNotice: View {
+struct SnapshotNotice: View {
   let snapshot: WatchSnapshot
   var reachable = true
 
@@ -155,8 +155,7 @@ private struct AgentsView: View {
       .navigationDestination(for: WatchRoute.self) { route in
         switch route {
         case .bot(let botKey):
-          let bot = client.snapshot?.bots?.first { $0.key == botKey }
-          AgentView(client: client, conversation: bot?.chat?.conversationId ?? "")
+          BotView(client: client, botKey: botKey)
         case .requests:
           AgentListView(client: client)
         case .agents:

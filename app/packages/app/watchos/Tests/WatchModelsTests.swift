@@ -320,4 +320,20 @@ final class WatchModelsTests: XCTestCase {
     snapshot.bots = Array(bots.prefix(watchMaxBots))
     XCTAssertTrue(snapshot.isFresh(at: now))
   }
+
+  func testABotChatOutsideTheAgentListCanStillBeSentTo() {
+    var snapshot = WatchSnapshot(version: 1, sessionId: UUID().uuidString, updatedAt: 1, expiresAt: 2,
+                                 total: 1, agents: [agent("listed", "idle")])
+    snapshot.bots = [WatchBot(id: "b", key: "bot", name: "Scout", look: WatchBotLook(kind: "orb", color: 1),
+                              state: "working", waiting: 0, computer: "Mac",
+                              chat: WatchBotChat(targetId: "t", conversationId: "c",
+                                                 pendingSend: WatchQueuedSend(id: "q", expiresAt: 3)))]
+    let chat = snapshot.conversation("c")
+    XCTAssertEqual(chat?.id, "t")
+    XCTAssertEqual(chat?.status, "working")
+    XCTAssertEqual(chat?.pendingSend?.id, "q")
+    XCTAssertTrue(snapshot.holds(chat!))
+    XCTAssertEqual(snapshot.conversation("listed")?.id, "listed")
+    XCTAssertNil(snapshot.conversation("gone"))
+  }
 }

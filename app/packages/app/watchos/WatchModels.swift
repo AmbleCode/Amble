@@ -156,6 +156,16 @@ struct WatchBotLook: Codable, Equatable {
 struct WatchBotChat: Codable, Equatable {
   let targetId: String
   let conversationId: String
+  var pendingSend: WatchQueuedSend? = nil
+  var queueResult: String? = nil
+}
+
+/// Read from the iPhone only when a Bot is opened.
+struct WatchBotDetail: Codable, Equatable {
+  let id: String
+  let chatTitle: String
+  let reply: String
+  let updatedAt: Double
 }
 
 struct WatchBot: Codable, Equatable, Identifiable {
@@ -198,7 +208,6 @@ struct WatchBot: Codable, Equatable, Identifiable {
 }
 
 let watchMaxBots = 24
-
 struct WatchSnapshot: Codable {
   let version: Int
   let sessionId: String
@@ -220,6 +229,26 @@ struct WatchSnapshot: Codable {
 
   var allowsActions: Bool { phoneActive != false || awayActions == true }
   let agents: [WatchAgent]
+
+  /// The chat a note goes to: its agent row, or a Bot's chat that is older than the agent list
+  /// holds. Both are sent the same way and the iPhone checks them the same way.
+  func conversation(_ id: String) -> WatchAgent? {
+    if let agent = agents.first(where: { $0.conversationId == id }) { return agent }
+    guard let bot = bots?.first(where: { $0.chat?.conversationId == id }), let chat = bot.chat else { return nil }
+    let status: String
+    switch bot.state {
+    case "needsYou": status = "needsInput"
+    case "attention": status = "error"
+    case "ready": status = "ready"
+    case "working": status = "working"
+    default: status = "idle"
+    }
+    return WatchAgent(id: chat.targetId, conversationId: chat.conversationId, title: bot.name,
+                      computer: bot.computer, project: "", status: status, latestReply: "",
+                      pendingSend: chat.pendingSend, queueResult: chat.queueResult)
+  }
+
+  func holds(_ agent: WatchAgent) -> Bool { conversation(agent.conversationId)?.id == agent.id }
 
   /// Attention first, then the phone's own (recency) order; stable within a status.
   var ordered: [WatchAgent] {
@@ -343,6 +372,7 @@ struct WatchReply: Decodable {
   var text: String? = nil
   var queued: WatchQueuedSend? = nil
   var call: WatchCallSummary? = nil
+  var bot: WatchBotDetail? = nil
 }
 
 struct WatchDraft: Codable {
