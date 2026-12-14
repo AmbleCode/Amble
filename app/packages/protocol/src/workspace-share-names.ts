@@ -1,11 +1,11 @@
 // Copied from bendavid/paseo-collab bc58ca1bdd, shared/guest-name.ts.
 // MIT License, Copyright (c) 2026 Josh Bendavid.
-// Modified for Amble: none beyond formatting.
+// Modified for Amble: "Owner" and "Agent", the labels the Amble app uses, are reserved too.
 /** Longest guest name, in characters. */
 export const MAX_GUEST_NAME_LENGTH = 40;
 
 /** Labels the page gives prompts that are not another guest's; a guest cannot take them. */
-const RESERVED_NAMES = new Set(["host", "you"]);
+const RESERVED_NAMES = new Set(["host", "you", "owner", "agent"]);
 
 /** Strips control characters and collapses whitespace. Empty means "keep the current name". */
 export function normalizeGuestName(name: string): string {

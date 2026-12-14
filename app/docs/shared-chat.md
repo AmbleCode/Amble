@@ -61,7 +61,7 @@ What a guest can do:
 - **SL-6 Messages are attributed to the guest.** Every guest message reaches the agent inside a
   wrapper that says a guest sent it and that they are not the owner. The guest's name and text
   are escaped, so they cannot close the wrapper, open another, or pose as the owner. The names
-  `Host` and `You` cannot be taken. Guests cannot start a message with a command or pose as a
+  `Host`, `You`, `Owner` and `Agent` cannot be taken. Guests cannot start a message with a command or pose as a
   note from the computer.
 
 When it ends:
