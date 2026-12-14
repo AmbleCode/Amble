@@ -179,12 +179,14 @@ const TOAST = { show: noop, error: noop, copied: noop } as unknown as ToastApi;
 const accept = () => true;
 const EMPTY = {};
 const ATTACHMENTS: never[] = [];
-const REPLACEMENT = { key: 0, text: "", selection: { start: 0, end: 0 } };
+const REPLACEMENT = { kind: "initial" as const, key: "draft", text: "" };
 
 function Composer({ width }: { width: number }) {
   const controls = useMemo(
     () => (
       <DraftAgentControls
+        draftId="draft"
+        serverId="server"
         providerDefinitions={[]}
         selectedProvider={LYRE_ROUTING_PROVIDER_ID}
         modeOptions={MODES}
