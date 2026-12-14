@@ -856,7 +856,7 @@ function AboutSection({ appVersionText, isDesktopApp, serverId, diagnostics }: A
     <>
       <SettingsSection title={t("settings.about.title")} heading={false}>
         <View style={settingsStyles.card}>
-          <View style={settingsStyles.row}>
+          <View style={settingsStyles.row} testID="settings-about-app-version">
             <View style={settingsStyles.rowContent}>
               <Text style={settingsStyles.rowTitle}>{t("settings.about.appVersion")}</Text>
               <Text style={settingsStyles.rowHint}>{t("settings.about.thisDevice")}</Text>
@@ -1163,6 +1163,7 @@ function SidebarSectionButton({
     <Pressable
       accessibilityRole="button"
       accessibilityState={accessibilityState}
+      aria-current={isSelected ? "location" : undefined}
       onPress={handlePress}
       testID={`settings-section-${itemId}`}
       style={isSelected ? selectedSidebarItemStyle : sidebarItemStyle}
@@ -1207,6 +1208,7 @@ function SidebarHostSectionButton({
     <Pressable
       accessibilityRole="button"
       accessibilityState={accessibilityState}
+      aria-current={isSelected ? "location" : undefined}
       onPress={handlePress}
       testID={`settings-host-section-${itemId}`}
       style={isSelected ? selectedSidebarItemStyle : sidebarItemStyle}

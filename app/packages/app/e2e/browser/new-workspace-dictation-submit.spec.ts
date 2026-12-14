@@ -65,6 +65,19 @@ function enableDictationCapability(message: WebSocketMessage): WebSocketMessage 
   }
 
   (payload as Record<string, unknown>).capabilities = {
+    // Recording also needs the computer's own voice allowance; capabilities alone do not grant it.
+    ambleVoice: {
+      version: 1,
+      code: "ready",
+      usage: {
+        tier: "pro",
+        remainingMs: null,
+        resetAt: new Date(Date.now() + 3_600_000).toISOString(),
+        expiresAt: new Date(Date.now() + 600_000).toISOString(),
+        maxAudioMs: 120_000,
+        allowed: true,
+      },
+    },
     voice: {
       dictation: { enabled: true, reason: "" },
       voice: { enabled: false, reason: "Realtime voice is disabled in this test." },

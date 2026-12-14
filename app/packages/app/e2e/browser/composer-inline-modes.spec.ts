@@ -4,7 +4,7 @@ import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-
 import { en } from "../../src/i18n/resources/en";
 
 for (const theme of ["dark", "light"] as const) {
-  test(`send modes expand inline and stay aligned (${theme})`, async ({ page }, testInfo) => {
+  test(`send modes stay inline and keep the draft (${theme})`, async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     const agent = await seedMockAgentWorkspace({
       repoPrefix: "inline-send-modes-",
@@ -30,33 +30,21 @@ for (const theme of ["dark", "light"] as const) {
       const draft = "Keep this draft while I choose how to send the next message. ".repeat(12);
       await input.fill(draft);
       const composer = page.getByTestId("message-input-root").filter({ visible: true }).first();
-      const trigger = composer.getByTestId("composer-send-behavior-overflow");
-      const selector = composer.getByTestId("composer-send-behavior");
-      const send = composer.getByRole("button", { name: "Send message", exact: true });
-      await trigger.hover();
-      await expect(page.getByTestId("send-behavior-steer-tooltip")).toContainText(
-        en.settings.general.defaultSend.descriptions.steer,
-      );
-      await page.mouse.move(0, 0);
+      const selector = composer.getByRole("radiogroup", {
+        name: en.settings.general.defaultSend.label,
+      });
+      const radio = (behavior: "interrupt" | "steer" | "queue") =>
+        composer.getByTestId(`send-behavior-${behavior}-radio`);
+      await expect(radio("steer")).toBeChecked();
       for (const width of [1440, 720, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        await expect(trigger).toBeVisible();
-        const triggerRect = (await trigger.boundingBox())!;
-        const sendRect = (await send.boundingBox())!;
-        const collapsedText = (await input.boundingBox())!;
-        if (width >= 720) {
-          expect(
-            Math.abs(triggerRect.x + triggerRect.width / 2 - sendRect.x - sendRect.width / 2),
-          ).toBeLessThan(0.5);
-        }
-        await trigger.click();
-        await expect(page.getByRole("dialog")).toHaveCount(0);
-        const options = selector.getByRole("button");
+        const options = selector.getByRole("radio");
         await expect(options).toHaveCount(3);
+        await expect(options.first()).toBeVisible();
         if (width === 1440) {
           for (const behavior of ["interrupt", "steer", "queue"] as const) {
-            await composer.getByTestId(`send-behavior-${behavior}`).hover();
-            const tooltip = page.getByTestId(`send-behavior-${behavior}-tooltip`);
+            await radio(behavior).hover();
+            const tooltip = page.getByTestId(`send-behavior-${behavior}-inline-tooltip`);
             await expect(tooltip).toContainText(en.settings.general.defaultSend.options[behavior]);
             await expect(tooltip).toContainText(
               en.settings.general.defaultSend.descriptions[behavior],
@@ -71,7 +59,6 @@ for (const theme of ["dark", "light"] as const) {
               left: r.left,
               right: r.right,
               top: r.top,
-              bottom: r.bottom,
               icons: button.querySelectorAll("svg").length,
             };
           }),
@@ -83,43 +70,17 @@ for (const theme of ["dark", "light"] as const) {
           expect(bounds[i].left).toBeGreaterThanOrEqual(0);
           if (i > 0) expect(bounds[i].left).toBeGreaterThanOrEqual(bounds[i - 1].right);
         }
-        if (width >= 720) {
-          const text = (await input.boundingBox())!;
-          for (const dimension of ["x", "y", "width", "height"] as const) {
-            expect(text[dimension]).toBeCloseTo(collapsedText[dimension], 1);
-          }
-          expect(bounds[0].left).toBeLessThan(text.x + text.width);
-          expect(bounds[0].top).toBeLessThan(text.y + text.height);
-          expect(bounds[0].bottom).toBeGreaterThan(text.y);
-          const expandedSend = (await send.boundingBox())!;
-          expect(
-            Math.abs(
-              (bounds[2].left + bounds[2].right) / 2 - expandedSend.x - expandedSend.width / 2,
-            ),
-          ).toBeLessThan(0.5);
-        }
-        await page.mouse.move(0, 0);
-        await page.waitForFunction(() =>
-          document.getAnimations().every((animation) => {
-            const iterations = animation.effect?.getTiming().iterations;
-            return (
-              iterations === Infinity || (!animation.pending && animation.playState !== "running")
-            );
-          }),
-        );
         await page.screenshot({ path: testInfo.outputPath(`inline-modes-${theme}-${width}.png`) });
-        await composer.getByTestId("send-behavior-queue").click();
-        await expect(trigger).toHaveAttribute("aria-label", "Mode: Queue");
+        await radio("queue").click();
+        await expect(radio("queue")).toBeChecked();
         await expect(input).toHaveValue(draft);
-        await trigger.click();
-        await composer.getByTestId("send-behavior-steer").click();
-        await expect(trigger).toHaveAttribute("aria-label", "Mode: Steer");
+        await radio("steer").click();
+        await expect(radio("steer")).toBeChecked();
       }
-      await trigger.click();
-      await composer.getByTestId("send-behavior-interrupt").click();
-      await expect(trigger).toHaveAttribute("aria-label", "Mode: Interrupt");
+      await radio("interrupt").click();
+      await expect(radio("interrupt")).toBeChecked();
       await page.reload();
-      await expect(trigger).toHaveAttribute("aria-label", "Mode: Interrupt");
+      await expect(radio("interrupt")).toBeChecked();
       await expect(input).toHaveValue(draft);
     } finally {
       await agent.cleanup();

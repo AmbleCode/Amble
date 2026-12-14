@@ -333,6 +333,8 @@ function PermissionRequestCardContent({
   const feedback = resolvePermissionFeedback(canRespond, waitingForSync, state.response, t);
 
   if (request.kind === "question") {
+    // A failed answer is said inside the card, beside the answers it kept.
+    const failed = canRespond && !waitingForSync && state.response === "failed";
     return (
       <View style={permissionStyles.section}>
         <QuestionFormCard
@@ -341,8 +343,9 @@ function PermissionRequestCardContent({
           onRespond={handleResponse}
           isResponding={isResponding}
           draftModel={model}
+          responseError={failed ? t("message.question.responseFailed") : null}
         />
-        {feedback ? (
+        {feedback && !failed ? (
           <Text accessibilityRole="alert" style={permissionStyles.description}>
             {feedback}
           </Text>

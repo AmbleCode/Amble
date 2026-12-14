@@ -1,4 +1,5 @@
 import { fileSearchResources } from "./file-search";
+import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
 import { extensionDemoResources } from "./extension-demo";
@@ -157,6 +158,7 @@ const ukBase = {
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   publicLinks: publicLinkResources["uk"],
+  heldQueue: heldQueueResources.uk,
   agUiSettings: agUiSettingsResources["uk"],
   eventTriggers: eventTriggersResources["uk"],
   botsPresets: botsPresetsResources["uk"],

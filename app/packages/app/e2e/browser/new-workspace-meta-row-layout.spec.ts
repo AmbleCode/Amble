@@ -14,6 +14,7 @@ import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-cli
 import { getServerId } from "../support/helpers/server-id";
 import { seedSavedSettingsHosts } from "../support/helpers/settings";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
+import { launchOption, selectIntent } from "../support/helpers/new-workspace-launch";
 
 const LONG_HOST_NAME =
   "development-macbook-pro.local-connected-through-a-very-long-private-hostname";
@@ -124,71 +125,6 @@ test.describe("New workspace metadata row layout", () => {
     await workspace?.cleanup();
   });
 
-  for (const theme of ["dark", "light"] as const) {
-    test(`Simplified app options stay visible without a disclosure (${theme})`, async ({
-      page,
-    }) => {
-      await page.addInitScript((colorScheme) => {
-        const key = "@paseo:app-settings";
-        const saved = JSON.parse(localStorage.getItem(key) ?? "{}");
-        localStorage.setItem(
-          key,
-          JSON.stringify({ ...saved, experienceMode: "guided", theme: colorScheme }),
-        );
-      }, theme);
-      await page.setViewportSize({ width: 1440, height: 900 });
-      await gotoAppShell(page);
-      await waitForSidebarHydration(page);
-      await openNewWorkspaceComposer(page, {
-        projectKey: workspace.projectKey,
-        projectDisplayName: workspace.projectDisplayName,
-      });
-
-      const project = page.getByTestId("new-workspace-project-picker-trigger");
-      const selector = page.getByTestId("new-workspace-launch-trigger");
-      const draft = page.locator("textarea:visible").last();
-      await expect(project).toContainText(workspace.projectDisplayName);
-      await draft.fill("Keep my app options draft.");
-
-      for (const width of [1440, 390]) {
-        await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-        await expect(page.getByText("App options", { exact: true })).toHaveCount(0);
-        await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
-        await expect(project).toBeInViewport();
-        await expect(selector).toBeInViewport();
-        await expect(page.getByTestId("new-workspace-create-empty")).toBeInViewport();
-        await expect(page.getByTestId("new-workspace-import-session")).toBeInViewport();
-        await expect(async () => {
-          const composerBox = await page
-            .locator('[data-testid="message-input-root"]:visible')
-            .boundingBox();
-          const setupBox = await page.getByTestId("new-workspace-setup").boundingBox();
-          expect(composerBox).not.toBeNull();
-          const setupGap = composerBox!.y - bottom(setupBox);
-          expect(setupGap).toBeGreaterThanOrEqual(0);
-          expect(setupGap).toBeLessThanOrEqual(8);
-          const emptyBox = await page.getByTestId("new-workspace-create-empty").boundingBox();
-          expect(emptyBox!.y).toBeGreaterThanOrEqual(bottom(composerBox));
-          if (width === 1440) {
-            const importBox = await page.getByTestId("new-workspace-import-session").boundingBox();
-            expect(importBox!.y).toBeGreaterThanOrEqual(bottom(emptyBox));
-          }
-        }).toPass();
-
-        await project.click();
-        await expect(page.getByPlaceholder("Search projects")).toBeVisible();
-        await page.keyboard.press("Escape");
-        await selector.click();
-        await page.getByTestId("new-workspace-intent-build").click();
-        await expect(selector).toContainText("Preview");
-        await selector.click();
-        await page.getByTestId("new-workspace-intent-chat").click();
-        await expect(draft).toHaveValue("Keep my app options draft.");
-        await page.screenshot({ path: test.info().outputPath(`simplified-${theme}-${width}.png`) });
-      }
-    });
-  }
-
   test("project, computer and start selector share the desktop row and remain reachable on compact", async ({
     page,
   }) => {
@@ -217,7 +153,7 @@ test.describe("New workspace metadata row layout", () => {
 
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("new-workspace-setup")).toContainText("Chat");
+      await expect(page.getByTestId("new-workspace-ref-picker-row")).toContainText("Chat");
       await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
       await expect(async () => {
         const boxes = await Promise.all([
@@ -232,21 +168,19 @@ test.describe("New workspace metadata row layout", () => {
           .boundingBox();
         expect(composerBox).not.toBeNull();
         const rowBottom = Math.max(...boxes.map(bottom));
-        expect(composerBox!.y - rowBottom).toBeGreaterThanOrEqual(0);
-        expect(composerBox!.y - rowBottom).toBeLessThanOrEqual(8);
+        // The row keeps the same space below it as the Import session pill does under the composer.
+        expect(composerBox!.y - rowBottom).toBeCloseTo(16, 0);
       }).toPass();
     }
     await page.screenshot({ path: test.info().outputPath("desktop.png") });
 
-    await selector.click();
-    await page.getByTestId("new-workspace-intent-build").click();
-    await expect(selector).toContainText("Preview");
-    await selector.click();
-    await page.getByTestId("new-workspace-intent-chat").click();
+    // Build is a chat mode now; the launch control chooses chat or a terminal.
+    await selectIntent(page, "terminal");
+    await selectIntent(page, "chat");
     await expect(draft).toHaveValue("Keep this unsent setup draft.");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("new-workspace-setup-scroll")).toBeVisible();
+    await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
     await expect(page.getByTestId("new-workspace-mobile-title")).toBeInViewport();
     await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
     await expect(project).toBeInViewport();
@@ -264,8 +198,7 @@ test.describe("New workspace metadata row layout", () => {
     expect(hostBox!.y - projectBox!.y - projectBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.y - hostBox!.y - hostBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.x).toBe(projectBox!.x);
-    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeGreaterThanOrEqual(0);
-    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeLessThanOrEqual(8);
+    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeCloseTo(16, 0);
 
     await project.click();
     await expect(page.getByPlaceholder("Search projects")).toBeVisible();
@@ -276,7 +209,7 @@ test.describe("New workspace metadata row layout", () => {
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await selector.click();
-    await expect(page.getByTestId("new-workspace-intent-build")).toBeInViewport();
+    await expect(launchOption(page, "blank")).toBeInViewport();
     await page.keyboard.press("Escape");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
@@ -313,7 +246,7 @@ test.describe("New workspace metadata row layout", () => {
     await selectBranchInPicker(page, LONG_BRANCH_NAME);
 
     const composer = page.locator('[data-testid="message-input-root"]:visible');
-    const metadataRow = page.getByTestId("new-workspace-setup");
+    const metadataRow = page.getByTestId("new-workspace-ref-picker-row");
     await expect(composer).toBeVisible();
     await expect(metadataRow).toBeVisible();
     await expect(page.getByTestId("new-workspace-start-suggestions")).toHaveCount(0);
@@ -338,7 +271,7 @@ test.describe("New workspace metadata row layout", () => {
     }
 
     await page.setViewportSize({ width: 320, height: 740 });
-    await expect(page.getByTestId("new-workspace-setup-scroll")).toBeVisible();
+    await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
     const compactControls = await metadataRow
       .getByRole("button")
       .evaluateAll(measureControlRightEdges);

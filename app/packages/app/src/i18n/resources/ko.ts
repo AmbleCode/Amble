@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { heldQueueResources } from "./held-queue";
 import { en, type TranslationResources } from "./en";
 import { fileSearchResources } from "./file-search";
 import { dependencyAlertsResources } from "./dependency-alerts";
@@ -8,6 +9,7 @@ import { pluginSettings } from "./plugin-settings";
 export const ko: TranslationResources = {
   dependencyAlerts: dependencyAlertsResources["ko"],
   publicLinks: publicLinkResources["ko"],
+  heldQueue: heldQueueResources.ko,
   pluginCombobox: {
     searching: "검색 중…",
     empty: "결과 없음",

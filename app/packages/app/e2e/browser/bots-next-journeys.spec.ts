@@ -72,10 +72,11 @@ for (const [width, theme] of SIZES) {
     await page.getByTestId("bot-board-add").click();
     await page.getByTestId("bot-board-new-bot").click();
     const place = page.getByTestId("bots-next-new-bot");
-    const create = place.getByRole("button", { name: "Create", exact: true });
+    // A phone's sheet puts the test id on its header only, so the form is found on the page.
+    const create = page.getByRole("button", { name: "Create", exact: true });
     await expect(create).toBeDisabled({ timeout: 30_000 });
-    await place.getByPlaceholder("Research", { exact: true }).fill("Researcher");
-    await place.getByPlaceholder("Finds and sums up what's out there").fill("Researches");
+    await page.getByPlaceholder("Research", { exact: true }).fill("Researcher");
+    await page.getByPlaceholder("Finds and sums up what's out there").fill("Researches");
     await expect(create).toBeEnabled();
     await create.click();
     await expect(place).toHaveCount(0);
@@ -223,8 +224,7 @@ for (const [width, theme] of SIZES) {
     const scheduleId = created.schedule.id;
     try {
       if (width < 900) await page.getByTestId("bots-next-chat-back").click();
-      await page.getByTestId("bots-next-open-amble-tools").click();
-      await page.getByTestId("bots-next-amble-tool-activity").click();
+      await page.getByTestId("bot-footer-schedules").click();
       const controls = page.getByTestId(`bot-activity-schedule-controls-${scheduleId}`);
       await expect(controls).toBeVisible({ timeout: 45_000 });
       await controls.getByRole("button", { name: "Pause", exact: true }).click();

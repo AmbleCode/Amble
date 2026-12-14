@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentQueueCollection, type PaseoAgentQueueItem, type SyncStatus } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { ActiveTurnBehavior } from "@getpaseo/protocol/messages";
@@ -7,10 +8,14 @@ import {
   hostRuntimeSyncHost,
   type SyncClient,
 } from "@/sync";
-import { optimisticPromoteAgentQueueItem, optimisticRemoveAgentQueueItem } from "./overlays";
+import {
+  optimisticMoveAgentQueueItem,
+  optimisticPromoteAgentQueueItem,
+  optimisticRemoveAgentQueueItem,
+} from "./overlays";
 
 type AgentQueueClient = SyncClient &
-  Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem">;
+  Pick<DaemonClient, "withdrawAgentQueueItem" | "promoteAgentQueueItem" | "moveAgentQueueItem">;
 
 export interface AgentQueueSnapshot {
   status: SyncStatus;
@@ -129,6 +134,25 @@ export function createAgentQueueModel({
         if (result.withdrawn) optimisticRemoveAgentQueueItem(client, agentId, messageId).commit();
         return result;
       }),
+    /**
+     * Sends `messageId` before `beforeMessageId`, or last when that is null. Rows stay usable
+     * while it is in flight, so it does not mark one busy. Null when the row cannot move.
+     */
+    move: async (messageId: string, beforeMessageId: string | null) => {
+      const row = getSnapshot().items.find((entry) => entry.id === messageId);
+      if (!row || row.state === "dispatching") return null;
+      const client = connected();
+      const overlay = optimisticMoveAgentQueueItem(client, agentId, messageId, beforeMessageId);
+      try {
+        const result = await client.moveAgentQueueItem(agentId, messageId, beforeMessageId);
+        if (result.moved) overlay.commit();
+        else overlay.rollback();
+        return result;
+      } catch (error) {
+        overlay.rollback();
+        throw error;
+      }
+    },
     promote: (messageId: string, activeTurnBehavior: ActiveTurnBehavior) =>
       command(messageId, async (client) => {
         const overlay = optimisticPromoteAgentQueueItem(client, agentId, messageId);

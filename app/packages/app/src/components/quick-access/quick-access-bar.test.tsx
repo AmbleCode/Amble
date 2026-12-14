@@ -8,6 +8,7 @@ import { QuickAccessBar } from "./quick-access-bar";
 const state = vi.hoisted(() => ({ items: [] as unknown[] }));
 
 vi.mock("react-native", () => ({
+  ScrollView: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
   View: ({ children, testID }: { children?: ReactNode; testID?: string }) => (
     <div data-testid={testID}>{children}</div>
   ),

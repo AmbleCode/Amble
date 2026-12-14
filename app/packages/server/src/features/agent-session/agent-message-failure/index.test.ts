@@ -6,10 +6,22 @@ import {
 } from "../../../server/agent/agent-messages/index.js";
 import { reportFailedAgentMessage } from "./index.js";
 
-async function harness(failure: unknown) {
+/**
+ * A refused command can never be delivered, so the queue drops it. A refused prompt is kept and
+ * held instead.
+ */
+async function harness(failure: unknown, text = "/report") {
   const sent: { recipientId: string; prompt: unknown }[] = [];
   const delivery = createAgentMessageDelivery({
     store: createMemoryAgentMessageQueueStore(),
+    // Commands are offered beside a running turn.
+    isRunning: (recipientId) => recipientId === "recipient" && text.startsWith("/"),
+    tryRunOutOfBand: async (batch) => {
+      if (batch.recipientId === "recipient" && String(batch.prompt).includes("/report")) {
+        throw failure;
+      }
+      return false;
+    },
     dispatch: async (batch) => {
       if (batch.recipientId === "recipient") throw failure;
       sent.push({ recipientId: batch.recipientId, prompt: batch.prompt });
@@ -23,7 +35,7 @@ async function harness(failure: unknown) {
   });
   const receipt = await delivery.enqueue({
     recipientId: "recipient",
-    text: "Do the report",
+    text,
     source: { kind: "agent-message", agentId: "sender" },
   });
   reportFailedAgentMessage({
@@ -46,6 +58,21 @@ describe("reportFailedAgentMessage", () => {
     expect(sent[0]!.prompt).toContain('event="errored"');
     expect(sent[0]!.prompt).toContain(`Your message ${receipt.messageId} to agent recipient`);
     expect(sent[0]!.prompt).toContain("provider refused the resume");
+  });
+
+  test("says nothing about a message kept for later after a refused delivery", async () => {
+    const { delivery, receipt, sent } = await harness(
+      new Error("provider refused the resume"),
+      "Do the report",
+    );
+    await vi.waitFor(async () =>
+      expect(await delivery.list("recipient")).toMatchObject({
+        held: true,
+        items: [{ id: receipt.messageId }],
+      }),
+    );
+    await delivery.close();
+    expect(sent).toEqual([]);
   });
 
   test("says nothing about a withdrawn message", async () => {

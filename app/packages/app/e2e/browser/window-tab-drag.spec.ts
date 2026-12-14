@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "../support/fixtures";
 import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
 
-const dragType = "application/x-amble-workspace-tab";
+const dragType = "application/x-lyre-workspace-tab";
 const eventName = "window-tab-drag-test";
 
 // Real workspace UI, layout, drafts and native drag handlers. Only window IPC is substituted.

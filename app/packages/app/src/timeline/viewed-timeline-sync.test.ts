@@ -12,6 +12,9 @@ import {
   type ViewedTimelineSyncPorts,
 } from "./viewed-timeline-sync";
 
+// Loaded with the file: a cold load inside the test would spend the connection attempt's deadline.
+await import("@getpaseo/protocol/validation/ws-outbound");
+
 interface Deferred<T> {
   promise: Promise<T>;
   resolve(value: T): void;

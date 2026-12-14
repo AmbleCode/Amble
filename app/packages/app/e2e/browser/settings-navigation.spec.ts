@@ -184,8 +184,10 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettings(page);
     await openSettingsSection(page, "appearance");
     await scrollSettingsSidebarToEnd(page);
-    const offset = await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
-    await openSettingsHostSection(page, getServerId(), "ai");
+    await changeSettingsInterfaceFontSizeKeepingSidebarPosition(page, 20);
+    // The position holds across sections of one scope; the other scope starts collapsed.
+    const offset = await revealSettingsSidebarSection(page, "about");
+    await openSettingsSection(page, "about");
     await expectSettingsSidebarScrollOffset(page, offset);
   });
 
@@ -196,6 +198,8 @@ test.describe("Settings sidebar scroll position", () => {
     await openSettings(page);
 
     await test.step("scrolls the sidebar and detail pane independently", async () => {
+      // The position holds within one scope, so take it on a computer page.
+      await openSettingsHostSection(page, getServerId(), "terminals");
       const sidebarOffset = await scrollSettingsSidebarToEnd(page);
       await openSettingsHostSection(page, getServerId(), "ai");
       await expect(page.getByTestId("host-page-providers-card")).toBeVisible();
@@ -229,10 +233,13 @@ test.describe("Settings sidebar scroll position", () => {
       }
 
       const sidebar = page.getByTestId("settings-sidebar");
+      await openSettingsSection(page, "about");
+      await expect(page.getByTestId("settings-scope-computer")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
       const appScrollTop = await revealSettingsSidebarSection(page, "about");
       await expect(sidebar.getByRole("button", { name: "About", exact: true })).toBeInViewport();
-
-      await openSettingsSection(page, "about");
       await expectAboutContent(page);
       await expectDiagnosticsContent(page);
       await expectSettingsSidebarScrollOffset(page, appScrollTop);

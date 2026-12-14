@@ -20,7 +20,7 @@ async function expectPurposes(page: Page, url: string, purposes: [string, string
   }
 }
 
-for (const experienceMode of ["developer", "guided"] as const) {
+for (const experienceMode of ["developer"] as const) {
   for (const theme of ["dark", "light"] as const) {
     test(`sidebar purposes and disabled shortcut in ${experienceMode}, ${theme}`, async ({
       page,

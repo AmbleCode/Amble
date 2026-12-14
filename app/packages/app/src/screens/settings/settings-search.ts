@@ -188,9 +188,9 @@ function hostResults(index: SettingsSearchIndex, terms: readonly string[]): Sett
 export function searchSettings(index: SettingsSearchIndex, query: string): SettingsSearchResult[] {
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return [];
+  const sectionResults = [...appSectionResults(index, terms), ...hostSectionResults(index, terms)];
   return [
-    ...appSectionResults(index, terms),
-    ...hostSectionResults(index, terms),
+    ...sectionResults,
     ...hostResults(index, terms),
     ...(index.targets ?? [])
       .filter(
@@ -198,6 +198,12 @@ export function searchSettings(index: SettingsSearchIndex, query: string): Setti
           (target.kind !== "host-section" || target.serverId === index.hostServerId) &&
           [target.matchText ?? target.label, ...(target.aliases ?? [])].some((text) =>
             matchesTerms(terms, text),
+          ),
+      )
+      .filter(
+        (target) =>
+          !sectionResults.some(
+            (result) => result.id === target.id && result.matchText === target.matchText,
           ),
       )
       .map(({ aliases: _aliases, ...result }) => result),

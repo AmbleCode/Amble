@@ -46,17 +46,13 @@ async function waitForBotsHost(page: Page, serverId: string) {
   await expect(host).not.toBeVisible();
 }
 
-async function openBotsOverview(page: Page, width: number) {
-  const overview = page.getByTestId("bots-overview");
-  if (await overview.isVisible()) return;
-  if (width < 900) {
-    // A phone has no sidebar: the header toggle shows the Bots overview.
-    await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-  } else {
-    // A wide layout shows the open bot's messages; its header returns to the overview.
-    await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-  }
-  await expect(overview).toBeVisible({ timeout: 45_000 });
+/** Opens a Bot from the Bots list: beside the chat on a wide window, its own tab on a phone. */
+async function openBot(page: Page, width: number, name: string) {
+  const back = page.getByTestId("bots-next-chat-back");
+  // A phone's chat covers the list.
+  if (width < 900 && (await back.isVisible())) await back.click();
+  await page.getByTestId("bots-next-column").getByText(name, { exact: true }).click();
+  await expect(page.getByTestId("bots-next-chat")).toBeVisible();
 }
 
 async function expectCenteredBotsComposer(page: Page) {
@@ -64,7 +60,7 @@ async function expectCenteredBotsComposer(page: Page) {
     .getByRole("textbox", { name: "Source page URL", exact: true })
     .locator("xpath=ancestor::*[@tabindex='0'][1]");
   const editor = page.getByTestId("message-input-root").filter({ visible: true });
-  const landing = page.getByTestId("bot-conversation-landing");
+  const landing = page.getByTestId("bots-next-chat");
   await expect
     .poll(async () => {
       const [reference, message, panel] = await Promise.all([
@@ -200,6 +196,8 @@ for (const [width, theme] of [
     try {
       await page.goto("/dots");
       // The Bots home asks for a Bot and a message, then Continue stages it in that Bot's composer.
+      // A wide window opens on the Bot last open here; Home is the list's heading.
+      await page.getByTestId("bot-board-overview").click();
       await page.getByRole("button", { name: "Choose a Bot", exact: true }).click();
       await page.getByTestId("bot-selector-option-researcher").click();
       await page
@@ -245,8 +243,8 @@ for (const [width, theme] of [
           .every((id) => beforeProjects.has(id)),
       ).toBe(true);
       await page.reload();
-      // A reload returns to the Bots home; reopen the Bot to reach its retained draft.
-      await page.getByRole("button", { name: /^Open bot: Researcher/ }).click();
+      // Reopen the Bot to reach its retained draft.
+      await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Bot continuity first request", { timeout: 45_000 });
       await expect(page.getByRole("textbox", { name: "Source page URL", exact: true })).toHaveValue(
         "https://example.com/research",
@@ -326,12 +324,10 @@ for (const [width, theme] of [
         fullPage: true,
       });
 
-      await openBotsOverview(page, width);
-      await page.getByRole("button", { name: "Open bot: Writer", exact: true }).click();
+      await openBot(page, width, "Writer");
       await expect(task).toBeVisible();
       await task.fill("Keep this separate writer task");
-      await openBotsOverview(page, width);
-      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
+      await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
 
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
@@ -347,12 +343,14 @@ for (const [width, theme] of [
       await waitForBotsHost(page, serverId);
       await page.setViewportSize({ width, height: 900 });
       await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
+      // A wide window comes back on the Bot last open, its draft included.
+      if (width >= 900) await expect(composer).toHaveValue("Keep this unsent specialist draft");
+      // Reopen the bot whose retained chat and draft survived the reload.
+      await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page.getByText(/DOTS_CHAT_UNAVAILABLE/)).not.toBeVisible();
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
-      // Reopen the bot whose retained chat and draft survived the reload.
-      await openBotsOverview(page, width);
-      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
+      await openBot(page, width, "Researcher");
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await composer.fill("Bot continuity follow-up request");

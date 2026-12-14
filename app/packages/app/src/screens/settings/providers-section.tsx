@@ -21,6 +21,8 @@ import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
+import { useProviderInstallation } from "@/components/provider-installation";
+import { readRowSummary } from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -276,6 +278,28 @@ function providerRowStyle(isFirst: boolean, hovered: boolean, pressed: boolean) 
   ];
 }
 
+/**
+ * What the row says is wrong. A failed update leaves the provider's snapshot healthy, so the row
+ * reads that one from the installation.
+ */
+function useProviderRowError(
+  serverId: string,
+  provider: string,
+  entry: Parameters<typeof readRowSummary>[0],
+): { rowError: string | null; updateFailed: boolean } {
+  const { t } = useTranslation();
+  const installation = useProviderInstallation({ serverId, provider, visible: true });
+  const summary = readRowSummary(entry, installation);
+  if (entry.status === "error" && typeof entry.error === "string" && entry.error.trim()) {
+    return { rowError: entry.error.trim(), updateFailed: false };
+  }
+  if (summary.kind !== "failing") return { rowError: null, updateFailed: false };
+  return {
+    rowError: summary.message ?? t("settings.providers.diagnostic.unknownError"),
+    updateFailed: true,
+  };
+}
+
 function ProviderRow({
   serverId,
   def,
@@ -296,10 +320,6 @@ function ProviderRow({
   const isCompact = useIsCompactFormFactor();
   const ProviderIcon = useProviderIcon(isCodexKey ? "codex" : def.id, serverId);
   const label = isCodexKey ? `Codex - Key: ${def.label}` : def.label;
-  const providerError =
-    entry.status === "error" && typeof entry.error === "string" && entry.error.trim().length > 0
-      ? entry.error.trim()
-      : null;
   const modelCount = filterSelectableModels(entry.models ?? null)?.length ?? 0;
   // Amble Routing is a routing list over other connections; it has no enabled state of its own.
   const isRoutingProvider = def.id === LYRE_ROUTING_PROVIDER_ID;
@@ -310,6 +330,8 @@ function ProviderRow({
     t,
     entry.notInstalled,
   );
+
+  const { rowError, updateFailed } = useProviderRowError(serverId, def.id, entry);
 
   const handlePress = useCallback(() => {
     onPress(def.id);
@@ -373,10 +395,13 @@ function ProviderRow({
               ) : null}
               {!isCompact ? <Text style={styles.separator}>·</Text> : null}
               <StatusIndicator status={providerStatus} />
+              {updateFailed ? (
+                <View style={styles.errorDot} testID="settings-row-error-dot" />
+              ) : null}
             </View>
-            {providerError && !isCompact ? (
+            {rowError && !isCompact ? (
               <Text style={styles.errorText} numberOfLines={3}>
-                {providerError}
+                {rowError}
               </Text>
             ) : null}
           </View>
@@ -1153,6 +1178,12 @@ const styles = StyleSheet.create((theme) => ({
     width: 8,
     height: 8,
     borderRadius: 4,
+  },
+  errorDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: theme.colors.statusDanger,
   },
   statusLabel: {
     color: theme.colors.foregroundMuted,

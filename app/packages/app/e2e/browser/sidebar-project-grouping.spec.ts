@@ -1,6 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { test as base } from "../support/fixtures";
+import { expect, test as base } from "../support/fixtures";
 import {
   beginWorkspaceFromProject,
   createWorkspaceWithoutAgent,
@@ -378,15 +379,15 @@ test.describe("Sidebar project grouping", () => {
     });
   });
 
-  test("keeps two clones of the same repository on one host separate", async ({
-    page,
-    sameHostClones,
-  }) => {
+  // Projects that share a repository are one sidebar project, on a host as across hosts. The
+  // group takes the first clone's name, whose folder path is the shorter one.
+  test("groups two clones of the same repository on one host", async ({ page, sameHostClones }) => {
     await openScenario(page, sameHostClones);
-    await expectSeparateProjects(page, [
-      { projectName: "First clone", workspaceName: "First clone workspace" },
-      { projectName: "Second clone", workspaceName: "Second clone workspace" },
-    ]);
+    await expectProjectContainsWorkspaces(page, {
+      projectName: "First clone",
+      workspaceNames: ["First clone workspace", "Second clone workspace"],
+    });
+    await expect(page.getByRole("group", { name: "Second clone", exact: true })).toHaveCount(0);
   });
 
   test("renames only the selected host's grouped project", async ({ page, crossHostProject }) => {

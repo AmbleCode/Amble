@@ -167,12 +167,13 @@ class StartupAssertions {
   async expectsSavedHostShell(input: { serverId: string; label: string }): Promise<this> {
     await this.page.getByRole("button", { name: "Open menu", exact: true }).click();
     // The mobile panel slides in; its rows are on top of the footer until the animation settles.
-    await expect(this.page.getByTestId("sidebar-sessions")).toBeInViewport({
+    // History is off the rows of a new install; Schedules is among them.
+    await expect(this.page.getByTestId("sidebar-schedules")).toBeInViewport({
       ratio: 1,
       timeout: 15_000,
     });
-    // The desktop computers button and the mobile card share the test id; the drawer is visible.
-    await this.page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).first().click();
+    // The page behind the drawer can carry a computers button with the same test id.
+    await this.page.getByTestId("agent-list-panel").getByTestId("sidebar-hosts-trigger").click();
     const hostRow = this.page.getByTestId(`sidebar-host-row-${input.serverId}`);
     await expect(hostRow).toBeVisible({ timeout: 15_000 });
     await expect(hostRow).toContainText(input.label);

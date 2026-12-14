@@ -27,6 +27,7 @@ import {
   startRunningMockAgent,
   submitMessage,
 } from "../support/helpers/composer";
+import { queuedRow } from "../support/helpers/composer-queue";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
@@ -189,14 +190,9 @@ async function submitMessageWithImage(page: Page, prompt: string): Promise<Locat
       }),
     prompt,
   );
-  // The row is on screen at once; the composer keeps the draft until the host accepts the send.
+  // The row is on screen at once, and the composer has cleared with it.
   expect(nextFrame).toEqual({ rowPresent: true, workingPresent: true });
   return page.getByTestId("user-message").filter({ hasText: prompt }).last();
-}
-
-async function expectDraftKeptUntilAccepted(page: Page, prompt: string): Promise<void> {
-  await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue(prompt);
-  await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(1);
 }
 
 async function expectDraftConsumed(page: Page): Promise<void> {
@@ -408,6 +404,25 @@ async function expectFailedSubmissionRestored(page: Page, prompt: string): Promi
   await expect(page.getByTestId("user-message").filter({ hasText: prompt })).toHaveCount(0);
 }
 
+/** A queue send that loses its connection waits on this device, then reaches the host once. */
+async function expectHeldThenQueuedOnHost(
+  page: Page,
+  gate: Awaited<ReturnType<typeof gateNextAgentMessage>>,
+  prompt: string,
+): Promise<void> {
+  const waiting = page.getByRole("list", { name: "Waiting on this device" });
+  await expect(waiting.getByRole("listitem").filter({ hasText: prompt })).toBeVisible();
+  await expectComposerDraft(page, "");
+  await expectComposerEditable(page);
+  await expect(page.getByTestId("user-message").filter({ hasText: prompt })).toHaveCount(0);
+  const retried = await gate.waitForRequest(2);
+  expect(retried).toMatchObject({ text: prompt, activeTurnBehavior: "queue" });
+  gate.accept(1);
+  await expect(waiting).toHaveCount(0);
+  await expect(queuedRow(page, prompt)).toHaveCount(1);
+  expect(gate.requestCount()).toBe(2);
+}
+
 async function expectInterruptedTurnOrderAfterReconnect(
   page: Page,
   testInfo: { workerIndex: number },
@@ -577,7 +592,7 @@ async function expectCompletedSubmissionClearsAfterMissedRunningTransition(
     gate.holdNextClientRequest("send_agent_message_request");
     const userMessage = await submitImageOnlyMessage(page);
     await gate.waitForHeldClientRequest();
-    await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(1);
+    await expectDraftConsumed(page);
     gate.setServerMessageSuppressed("agent_status", true);
     gate.setServerMessageSuppressed("agent_update", true);
     gate.releaseHeldClientRequest();
@@ -622,7 +637,7 @@ async function expectProviderAcknowledgementBeforeRpcAcceptanceSettlesSubmission
     await gate.waitForHeldServerMessage();
     await gate.waitForAgentStreamItem("user_message");
     await gate.waitForAgentStreamEvent("turn_started");
-    await expectDraftKeptUntilAccepted(page, prompt);
+    await expectDraftConsumed(page);
     gate.releaseHeldServerMessage();
     await expectDraftConsumed(page);
     await expect(userMessage).toHaveAttribute("aria-busy", "false");
@@ -743,7 +758,7 @@ async function expectCanonicalOrderWinsAcrossOverlappingClients(
     await expect(remoteRow).toBeVisible();
 
     const userMessageCount = gate.getAgentStreamItemCount("user_message");
-    await expectDraftKeptUntilAccepted(page, localPrompt);
+    await expectDraftConsumed(page);
     gate.releaseHeldClientRequest();
     await gate.waitForAgentStreamItem("user_message", userMessageCount + 1);
     await expectDraftConsumed(page);
@@ -903,7 +918,7 @@ async function beginDraftCreateSubmission(
   await scenario.agentCreatedDelay.waitForCreateRequest();
   await scenario.agentCreatedDelay.waitForDelayedCreatedStatus();
   await expectPendingSubmission(page, userMessage);
-  await expectDraftKeptUntilAccepted(page, prompt);
+  await expectDraftConsumed(page);
   return { prompt, userMessage };
 }
 
@@ -1411,7 +1426,9 @@ test.describe("Agent message submission", () => {
     await replaySteeredSleepTurnInBrowser(page, testInfo, "codex");
   });
 
-  test("restores the draft when queueing loses the connection", async ({ page }, testInfo) => {
+  test("keeps a message on this device when queueing loses the connection", async ({
+    page,
+  }, testInfo) => {
     test.setTimeout(120_000);
     const gate = await gateNextAgentMessage(page);
     const agent = await startRunningMockAgent(page, {
@@ -1419,13 +1436,13 @@ test.describe("Agent message submission", () => {
       model: "one-minute-stream",
       prompt: "Keep the agent running while a message queues.",
     });
-    const prompt = "Keep this draft if queueing fails.";
+    const prompt = "Keep this message if queueing fails.";
     try {
       await fillComposerDraft(page, prompt);
       await sendDraftToQueue(page);
       await gate.waitForRequest();
       await gate.disconnect();
-      await expectFailedSubmissionRestored(page, prompt);
+      await expectHeldThenQueuedOnHost(page, gate, prompt);
     } finally {
       await agent.cleanup();
     }

@@ -267,22 +267,26 @@ async function capturePluginInstallForm(
   });
 }
 
+const DOCS_HOSTS = new Set(["amblecode.com", "www.amblecode.com"]);
+
 async function expectPluginSourceDocsOpen(page: Page): Promise<void> {
   const requestedPage = page
     .context()
     .waitForEvent(
       "request",
-      (request) => request.isNavigationRequest() && request.url().startsWith("https://paseo.sh/"),
+      (request) =>
+        request.isNavigationRequest() &&
+        new URL(request.url()).origin === "https://www.amblecode.com",
     );
   const docsPagePromise = page.context().waitForEvent("page");
   await page.getByRole("link", { name: "Docs", exact: true }).click();
   const request = await requestedPage;
   const docsPage = await docsPagePromise;
   try {
-    expect(new URL(request.url()).pathname).toBe("/docs/plugins/reference");
+    expect(new URL(request.url()).pathname).toBe("/docs/plugins/index.html");
     // The deployed site can redirect while the matching website change is still in this PR.
     await docsPage.waitForURL(
-      (url) => url.origin === "https://paseo.sh" && url.hash === "#plugin-sources",
+      (url) => DOCS_HOSTS.has(url.hostname) && url.hash === "#plugin-sources",
       { waitUntil: "commit" },
     );
   } finally {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
@@ -102,10 +103,12 @@ async function expectFirstVisibleHintHasSpace(page: Page): Promise<void> {
 }
 
 const FRENCH_LAYOUTS = [
-  { name: "phone width", width: 390, placeholder: "Message, @fichiers, /commandes" },
+  // Phones have no such keys, so they get the placeholder and no shortcut hint.
+  { name: "phone width", width: 390, hinted: false, placeholder: "Message, @fichiers, /commandes" },
   {
     name: "desktop width",
     width: 1024,
+    hinted: true,
     placeholder:
       "Écrivez à l’agent, mentionnez des @fichiers ou utilisez les /commandes et /skills",
   },
@@ -115,7 +118,10 @@ for (const layout of FRENCH_LAYOUTS) {
   test.describe(`French composer at ${layout.name}`, () => {
     test.use({ viewport: { width: layout.width, height: 844 } });
 
-    test("the focus hint does not cover the placeholder", async ({ page }) => {
+    const title = layout.hinted
+      ? "the focus hint does not cover the placeholder"
+      : "the placeholder is not crowded by a focus hint";
+    test(title, async ({ page }) => {
       const agent = await seedMockAgentWorkspace({
         repoPrefix: "composer-focus-hint-",
         title: "Composer focus hint",
@@ -131,6 +137,11 @@ for (const layout of FRENCH_LAYOUTS) {
         await input.blur();
 
         const hint = page.getByText(/pour saisir$/).first();
+        if (!layout.hinted) {
+          await expect(input).not.toBeFocused();
+          await expect(hint).toHaveCount(0);
+          return;
+        }
         await expect(hint).toBeVisible();
         // The input takes the hint's width on the render after the hint lays out.
         await expect.poll(() => placeholderOverlaps(input, hint)).toBe(false);

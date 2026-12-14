@@ -183,6 +183,7 @@ import { usePanelStore, type LeftSidebarPresentation } from "@/stores/panel-stor
 import { flushDraftPersistStorage } from "@/stores/draft-store";
 import { getNextThemePreference, ICON_STROKE_WIDTH } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
+import { sweepOrphanedWorkspaceDrafts } from "@/workspace-tabs/sweep-orphaned-drafts";
 import { WorkspaceLayoutModePublisher } from "@/workspace-tabs/layout-mode-publisher";
 import {
   isDetachedPanelWindow,
@@ -345,6 +346,11 @@ function HostRuntimeBootstrapProvider({ children }: { children: ReactNode }) {
       stopRecovery();
       unbindAppState();
     };
+  }, []);
+
+  // Once per device: drafts left by versions that closed New Agent tabs without discarding them.
+  useEffect(() => {
+    void sweepOrphanedWorkspaceDrafts();
   }, []);
 
   const [isWaitingForHost, setIsWaitingForHost] = useState(true);
@@ -1076,7 +1082,6 @@ function RootStack() {
         <Stack.Screen name="viewer" />
         <Stack.Screen name="remote-desktop" />
         <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/[section]" />
         <Stack.Screen name="settings/hosts/index" />
         <Stack.Screen name="new" />
         <Stack.Screen name="open-project" />
@@ -1088,6 +1093,9 @@ function RootStack() {
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />
       </Stack.Protected>
+      {/* Unguarded so a reload stays on the section while the desktop host starts; the route
+          itself holds the splash until then. */}
+      <Stack.Screen name="settings/[section]" />
       <Stack.Screen name="h/[serverId]" />
       <Stack.Screen name="settings/device-hosts/[serverId]" />
       <Stack.Screen name="settings/hosts/[serverId]/index" />

@@ -11,7 +11,7 @@ import {
 // The quick-access rail and sidebar take part of the window, so these are the window widths
 // that leave the toolbar the widths each case asserts.
 const ROOMY_WINDOW = 1140;
-const TIGHT_WINDOW = 990;
+const TIGHT_WINDOW = 920;
 
 test("a narrow composer's overflow sheet shows a plugin item's row", async ({ page }) => {
   test.setTimeout(120_000);

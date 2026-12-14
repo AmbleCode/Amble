@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import {
   chatOutlineRail,
@@ -17,7 +18,8 @@ import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-
 
 const ULTRAWIDE_VIEWPORT = { width: 2560, height: 1080 };
 const DESKTOP_VIEWPORT = { width: 1440, height: 900 };
-const TRANSITION_VIEWPORT = { width: 1250, height: 900 };
+// The extra 45px is the Quick Access Bar, which takes its width from the pane.
+const TRANSITION_VIEWPORT = { width: 1295, height: 900 };
 const DEFAULT_COLUMN = { min: 800, max: 820 };
 const WIDE_COLUMN = { min: 1180, max: 1200 };
 const FULL_COLUMN = { min: 2000, max: ULTRAWIDE_VIEWPORT.width };
@@ -57,7 +59,7 @@ test("resizes mounted chat content and keeps timeline and composer on one rail b
     await expectContentColumnWidth(composer, WIDE_COLUMN);
     await expectSharedHorizontalRail(turnFooter, composer);
 
-    // At 1440px (pane ~1120px < 1200 + 120), Wide clears the outline and keeps timeline and composer aligned.
+    // At 1440px (pane ~1075px < 1200 + 120), Wide clears the outline and keeps timeline and composer aligned.
     await page.setViewportSize(DESKTOP_VIEWPORT);
     await expectColumnClearOfOutline(composer, chatOutlineRail(page));
     await expectSharedHorizontalRail(turnFooter, composer);
