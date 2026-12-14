@@ -327,6 +327,8 @@ export const SOURCES = [
   "New project",
   "Create project",
   "This creates a new project with its own new Space.",
+  "Skills & learning",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.",
   "Loading",

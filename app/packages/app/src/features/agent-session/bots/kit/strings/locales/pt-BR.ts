@@ -361,6 +361,9 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Create project": "Criar projeto",
   "This creates a new project with its own new Space.":
     "Isto cria um novo projeto com um Space novo próprio.",
+  "Skills & learning": "Habilidades e aprendizado",
+  "Could not change this Bot's projects. Nothing changed. DOTS_PROJECT_UNSAVED":
+    "Não foi possível alterar os projetos deste Bot. Nada mudou. DOTS_PROJECT_UNSAVED",
   "Could not create the project. DOTS_PROJECT_UNSAVED":
     "Não foi possível criar o projeto. DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":

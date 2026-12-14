@@ -204,7 +204,7 @@ function ChatLearningButton({
   chat,
   startChat,
 }: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat">) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const [open, setOpen] = useState(false);
   const show = useCallback(() => setOpen(true), []);
