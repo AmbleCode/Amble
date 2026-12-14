@@ -42,11 +42,17 @@ function writeCharacters(catalog, appRoot) {
   for (const [id, file] of Object.entries(characters)) {
     const imageset = path.join(catalog, `face-${id}.imageset`);
     fs.mkdirSync(imageset, { recursive: true });
-    copyCharacter(path.join(appRoot, "assets", "dots", `${file}.png`), path.join(imageset, "face.png"));
+    copyCharacter(
+      path.join(appRoot, "assets", "dots", `${file}.png`),
+      path.join(imageset, "face.png"),
+    );
     fs.writeFileSync(
       path.join(imageset, "Contents.json"),
       JSON.stringify(
-        { images: [{ filename: "face.png", idiom: "universal" }], info: { author: "xcode", version: 1 } },
+        {
+          images: [{ filename: "face.png", idiom: "universal" }],
+          info: { author: "xcode", version: 1 },
+        },
         null,
         2,
       ),

@@ -54,6 +54,14 @@ export function createWatchPictures(ports: WatchPicturePorts) {
     return false;
   }
 
+  async function prepare(choice: string) {
+    const made = await make(choice).catch(() => false);
+    pending.delete(choice);
+    if (!made) return void failed.set(choice, ports.now());
+    failed.delete(choice);
+    ports.ready();
+  }
+
   return {
     /** The picture for a choice if it is ready. Otherwise starts making it and returns null. */
     look(choice: string): WatchPetPicture | null {
@@ -62,17 +70,13 @@ export function createWatchPictures(ports: WatchPicturePorts) {
         return { rev: ready.rev, ...(ready.credit ? { credit: ready.credit } : {}) };
       }
       const failedAt = failed.get(choice);
-      if (pending.has(choice) || (failedAt !== undefined && ports.now() - failedAt < RETRY_AFTER_MS))
+      if (
+        pending.has(choice) ||
+        (failedAt !== undefined && ports.now() - failedAt < RETRY_AFTER_MS)
+      )
         return null;
       pending.add(choice);
-      void make(choice)
-        .catch(() => false)
-        .then((made) => {
-          pending.delete(choice);
-          if (!made) return void failed.set(choice, ports.now());
-          failed.delete(choice);
-          ports.ready();
-        });
+      void prepare(choice);
       return null;
     },
     data(rev: string): string | null {

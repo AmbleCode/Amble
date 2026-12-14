@@ -680,9 +680,7 @@ export function createWatchController(ports: WatchPorts) {
     return reply;
   }
 
-  async function answer(
-    request: Extract<WatchRequest, { action: "answer" }>,
-  ): Promise<WatchReply> {
+  async function answer(request: Extract<WatchRequest, { action: "answer" }>): Promise<WatchReply> {
     const fingerprint = JSON.stringify(request);
     const previous = attempts.get(request.messageId);
     if (previous)
@@ -691,8 +689,7 @@ export function createWatchController(ports: WatchPorts) {
         : { ok: false, code: "WATCH_INVALID_REQUEST" };
     const unavailable: WatchReply = { ok: false, code: "WATCH_APPROVAL_UNAVAILABLE" };
     const original = shownAsks.get(request.askId);
-    const offered = (ask: WatchAskSource) =>
-      request.decision === "allow" ? ask.allow : ask.deny;
+    const offered = (ask: WatchAskSource) => (request.decision === "allow" ? ask.allow : ask.deny);
     if (
       !ports.answer ||
       !ports.readRequests ||
@@ -712,9 +709,9 @@ export function createWatchController(ports: WatchPorts) {
     const reply: Promise<WatchReply> = Promise.resolve().then(async () => {
       try {
         // The exact request, under the same connection and access, must still be waiting.
-        const live = ports
-          .readRequests!(ports.readTargets())
-          .find((ask) => ask.key === askKey && ask.identity === identity);
+        const live = ports.readRequests!(ports.readTargets()).find(
+          (ask) => ask.key === askKey && ask.identity === identity,
+        );
         if (disposed || !live || !offered(live)) return unavailable;
         if (route.type === "agent") {
           const target = ports

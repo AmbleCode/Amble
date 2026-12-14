@@ -182,9 +182,7 @@ export function WatchCompanionHost() {
       },
       ring(call) {
         const saved = dotsRepository.getSnapshot();
-        const botKey = saved.ready
-          ? watchCallBot(saved.data.chats, call.targetKey)
-          : undefined;
+        const botKey = saved.ready ? watchCallBot(saved.data.chats, call.targetKey) : undefined;
         void bridge.ring?.({
           ...(botKey ? { botKey } : {}),
           id: call.id,
@@ -228,7 +226,8 @@ export function WatchCompanionHost() {
         ? runtime.getHosts().flatMap((host) => {
             const connection = connectionFor(host.serverId);
             const client = runtime.getClient(host.serverId);
-            const features = useSessionStore.getState().sessions[host.serverId]?.serverInfo?.features;
+            const features =
+              useSessionStore.getState().sessions[host.serverId]?.serverInfo?.features;
             if (!client || !connection?.online || features?.botOwnerApprovals !== true) return [];
             if (!writableTarget(host.serverId)) return [];
             return [
@@ -257,46 +256,42 @@ export function WatchCompanionHost() {
     // Pins and hidden Bots are saved apart from the list and have no change event.
     const reloadRoster = () =>
       readRoster()
-        .then((next) => {
-          const changed = JSON.stringify(next) !== JSON.stringify(roster);
-          roster = next;
+        .then((saved) => {
+          const changed = JSON.stringify(saved) !== JSON.stringify(roster);
+          roster = saved;
           return changed;
         })
         .catch(() => false);
-    async function respond(
-      target: WatchTarget,
-      requestId: string,
-      decision: "allow" | "deny",
-    ) {
-        const client = runtime.getClient(target.serverId);
-        const session = useSessionStore.getState().sessions[target.serverId];
-        const live = session?.agents.get(target.agentId);
-        if (!client || !live || session?.client !== client) return false;
-        // Allow names the one-time action the phone chose; it is never a lasting allow.
-        const { allowActionId, denyActionId } = target.approval ?? {};
-        const answer: CrossHostAgentPermissionResponse =
-          decision === "allow"
-            ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
-            : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
-        // The same validator the controller used, against the live request list.
-        const response = prepareCrossHostPermissionResponse(
-          pendingRequestsFor(session, live),
-          requestId,
-          answer,
-        );
-        const resolved = await client.respondToPermissionAndWait(
-          target.agentId,
-          requestId,
-          response,
-          15000,
-          { answeredBy: "person" },
-        );
-        return (
-          resolved.agentId === target.agentId &&
-          resolved.requestId === requestId &&
-          matchesCrossHostPermissionResolution(resolved.resolution, answer)
-        );
-      }
+    async function respond(target: WatchTarget, requestId: string, decision: "allow" | "deny") {
+      const client = runtime.getClient(target.serverId);
+      const session = useSessionStore.getState().sessions[target.serverId];
+      const live = session?.agents.get(target.agentId);
+      if (!client || !live || session?.client !== client) return false;
+      // Allow names the one-time action the phone chose; it is never a lasting allow.
+      const { allowActionId, denyActionId } = target.approval ?? {};
+      const answer: CrossHostAgentPermissionResponse =
+        decision === "allow"
+          ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
+          : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
+      // The same validator the controller used, against the live request list.
+      const response = prepareCrossHostPermissionResponse(
+        pendingRequestsFor(session, live),
+        requestId,
+        answer,
+      );
+      const resolved = await client.respondToPermissionAndWait(
+        target.agentId,
+        requestId,
+        response,
+        15000,
+        { answeredBy: "person" },
+      );
+      return (
+        resolved.agentId === target.agentId &&
+        resolved.requestId === requestId &&
+        matchesCrossHostPermissionResolution(resolved.resolution, answer)
+      );
+    }
     const routines = createWatchRoutines({
       chats(botId) {
         const saved = dotsRepository.getSnapshot();
@@ -357,9 +352,9 @@ export function WatchCompanionHost() {
       async sha256(base64) {
         const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
         const digest = await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes);
-        return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(
-          "",
-        );
+        return Array.from(new Uint8Array(digest), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
       },
       ready: () => picturesReady?.(),
     });

@@ -45,11 +45,7 @@ const target = (patch: Partial<WatchTarget> = {}): WatchTarget => ({
   updatedAt: 5,
   ...patch,
 });
-const read = (input: {
-  rows?: BotOwnerApprovalRow[];
-  targets?: WatchTarget[];
-  now?: number;
-}) =>
+const read = (input: { rows?: BotOwnerApprovalRow[]; targets?: WatchTarget[]; now?: number }) =>
   readWatchRequests({
     data,
     targets: input.targets ?? [],
@@ -234,14 +230,17 @@ describe("watch requests: answering", () => {
     await expect(failed.controller.handle(failed.request("deny"))).resolves.toEqual(unknown);
   });
 
+  const twelveOf = <T extends object>(ask: T) =>
+    Array.from({ length: 12 }, (_, index) => ({ ...ask, key: `${index}` }));
+
   it("never offers Allow for a command that did not fit the message", () => {
     const test = fixture({
       readRequests: () =>
         read({
-          targets: [target({ ...plain, approval: { ...plain.approval, command: "x".repeat(6000) } })],
-        }).flatMap((ask) =>
-          Array.from({ length: 12 }, (_, index) => ({ ...ask, key: `${index}` })),
-        ),
+          targets: [
+            target({ ...plain, approval: { ...plain.approval, command: "x".repeat(6000) } }),
+          ],
+        }).flatMap(twelveOf),
     });
     const rows = test.snapshot.requests!;
     expect(rows).toHaveLength(8);

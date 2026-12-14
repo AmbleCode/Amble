@@ -79,9 +79,7 @@ export function createWatchRoutines(ports: WatchRoutinePorts) {
     return { serverId, client, schedule, chat, token };
   }
 
-  function detailOf(
-    found: NonNullable<Awaited<ReturnType<typeof inspect>>>,
-  ): WatchRoutineDetail {
+  function detailOf(found: NonNullable<Awaited<ReturnType<typeof inspect>>>): WatchRoutineDetail {
     const { schedule, serverId } = found;
     const last = [...schedule.runs].sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0];
     const at = last ? millis(last.endedAt ?? last.startedAt) : undefined;

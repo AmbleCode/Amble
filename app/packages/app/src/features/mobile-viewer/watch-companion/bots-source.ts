@@ -4,10 +4,7 @@ import {
   mascotAssetForIdentity,
 } from "@/features/agent-session/bots/mascot-characters";
 import type { Dot, DotChat, DotsData } from "@/features/agent-session/bots/model";
-import {
-  orbPaletteIndex,
-  readBotLook,
-} from "@/features/agent-session/bots/pets/look/bot-look";
+import { orbPaletteIndex, readBotLook } from "@/features/agent-session/bots/pets/look/bot-look";
 import { customIdOfChoice } from "@/features/agent-session/bots/pets/custom-pets";
 import { petSlugOfChoice } from "@/features/agent-session/bots/pets/petdex";
 import type { WatchBotLook, WatchBotState } from "./contract";
@@ -128,7 +125,5 @@ export function watchCallBot(
   chats: readonly { dotId: string; serverId?: string | null; agentId?: string | null }[],
   targetKey: string,
 ): string | undefined {
-  return chats.find(
-    (chat) => JSON.stringify([chat.serverId, chat.agentId]) === targetKey,
-  )?.dotId;
+  return chats.find((chat) => JSON.stringify([chat.serverId, chat.agentId]) === targetKey)?.dotId;
 }

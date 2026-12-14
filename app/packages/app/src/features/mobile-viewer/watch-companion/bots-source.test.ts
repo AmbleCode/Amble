@@ -80,10 +80,7 @@ describe("watch Bot list", () => {
 
   it("follows pins and leaves hidden Bots out", () => {
     const rows = readWatchBots(
-      input(
-        { dots: [dot("a"), dot("b"), dot("c")] },
-        { roster: { pinned: ["c"], hidden: ["a"] } },
-      ),
+      input({ dots: [dot("a"), dot("b"), dot("c")] }, { roster: { pinned: ["c"], hidden: ["a"] } }),
     )!;
     expect(rows.map((row) => row.botId)).toEqual(["c", "b"]);
   });

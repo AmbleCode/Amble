@@ -30,6 +30,8 @@ export function WatchSettingsSection() {
   return <WatchSettingsContent module={module} />;
 }
 
+const QUICK_ASK_PLACES = Array.from({ length: WATCH_MAX_QUICK_ASKS }, (_, place) => place);
+
 /** Up to six sentences the watch can send to a Bot after showing them for review. */
 function QuickAsksSection() {
   const { t } = useTranslation();
@@ -40,9 +42,9 @@ function QuickAsksSection() {
     <SettingsSection title={t("watchCompanion.quickAsks.title")} testID="watch-quick-asks">
       <SettingsCard>
         <SettingsRow label={t("watchCompanion.quickAsks.hint")} />
-        {drafts.map((draft, index) => (
-          // Lines are only removed when the page closes, so the position names each one.
-          <QuickAskRow key={index} index={index} initialValue={draft} />
+        {/* Lines are only removed when the page closes, so each keeps its place. */}
+        {QUICK_ASK_PLACES.slice(0, drafts.length).map((place) => (
+          <QuickAskRow key={place} index={place} initialValue={drafts[place]!} />
         ))}
         {drafts.length < WATCH_MAX_QUICK_ASKS ? (
           <SettingsAddRow label={t("watchCompanion.quickAsks.add")} onPress={add} />
