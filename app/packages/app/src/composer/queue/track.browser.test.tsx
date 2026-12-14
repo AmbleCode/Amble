@@ -115,7 +115,7 @@ async function withQueue(
 
 test("a queued image opens by click and keyboard without expanding the message", async () => {
   await withQueue({ imageId: "shot" }, async () => {
-    const thumbnail = page.getByRole("button", { name: "Open image attachment" });
+    const thumbnail = page.getByRole("button", { name: "Open image", exact: true });
     await expect.element(thumbnail).toBeVisible();
     expect(thumbnail.element().querySelector("img")).not.toBeNull();
     const expanded = page.getByTestId("queued-message-expanded");
@@ -135,7 +135,7 @@ test("a queued image opens by click and keyboard without expanding the message",
 
 test("a queued image that cannot be read shows a placeholder, not a broken image", async () => {
   await withQueue({ imageId: "missing" }, async () => {
-    const thumbnail = page.getByRole("button", { name: "Open image attachment" });
+    const thumbnail = page.getByRole("button", { name: "Open image", exact: true });
     await expect.element(thumbnail).toBeVisible();
     expect(thumbnail.element().querySelector("img")).toBeNull();
   });
@@ -158,6 +158,6 @@ test("restricted access shows the queued message with no control that changes it
 test("write access offers the queued message's controls", async () => {
   await withQueue({ imageId: "shot" }, async () => {
     await page.getByRole("button", { name: "Cancel queued message" }).click();
-    expect(mocks.withdraw).toHaveBeenCalledWith("queued");
+    expect(mocks.withdraw).toHaveBeenCalledWith("queued", { optimistic: true });
   });
 });
