@@ -297,7 +297,6 @@ const COMPACT_ICONS = new Set([
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
   "sidebar-search",
-  "quick-access-new-workspace",
   "quick-access-library",
   "sidebar-schedules",
   "sidebar-dots",

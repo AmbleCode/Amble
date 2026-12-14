@@ -359,6 +359,11 @@ test("a wide window's sidebar is New Chat, Projects and Add project", async () =
   fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
   await render(1440, "dark");
   expect(navOrder()).toEqual(["sidebar-global-new-workspace", "sidebar-library"]);
+  // New sits on the sidebar like its neighbours, with no fill until hovered or pressed.
+  const newButton = page.getByTestId("sidebar-global-new-workspace").element();
+  for (const layer of [newButton, newButton.parentElement!]) {
+    expect(getComputedStyle(layer).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  }
   await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
   expect(page.getByTestId("sidebar-library").element().getAttribute("aria-current")).toBe("page");
   await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();

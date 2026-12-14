@@ -33,9 +33,7 @@ test("Home and New Chat open the same flow", async ({ page }) => {
   try {
     const workspaceUrl = page.url();
     await page.getByTestId("sidebar-global-new-workspace").hover();
-    await expect(
-      page.getByTestId("sidebar-global-new-workspace-tooltip").getByText("Ctrl+N", { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByText("Ctrl+N", { exact: true }).locator("visible=true")).toBeVisible();
     await page.getByTestId("sidebar-global-new-workspace").click();
     await expect(page).toHaveURL(/\/new/);
     const newChatUrl = page.url();
@@ -46,6 +44,10 @@ test("Home and New Chat open the same flow", async ({ page }) => {
     await page.getByTestId("quick-access-home").click();
     await expect(page).toHaveURL(newChatUrl);
     await expect(page.getByTestId("quick-access-home")).toHaveAttribute("aria-current", "page");
+    // Home is the bar's only way there; New stays in the project sidebar.
+    await expect(
+      page.getByTestId("quick-access-bar").getByRole("button", { name: "New", exact: true }),
+    ).toHaveCount(0);
   } finally {
     await seeded.cleanup();
   }

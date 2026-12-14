@@ -27,10 +27,9 @@ import { QuickAccessComputers } from "./computers-button";
 import { QUICK_ACCESS_BAR_WIDTH, QUICK_ACCESS_PLUGIN_IDS } from "./layout";
 import { useNewChatRoute } from "./use-new-chat-route";
 
-// The project sidebar beside the bar has its own New chat button and Projects heading under these
-// destinations' usual ids, so the bar's copies take their own.
+// The project sidebar beside the bar has its own Projects heading under this destination's usual
+// id, so the bar's copy takes its own.
 const BAR_TEST_IDS: Partial<Record<SidebarNavAction["id"], string>> = {
-  "new-workspace": "quick-access-new-workspace",
   library: "quick-access-library",
 };
 
@@ -95,6 +94,8 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
       navItems.filter(
         (item): item is BuiltinSidebarNavItem<"header"> =>
           item.kind === "builtin" &&
+          // Home already opens New Chat.
+          item.id !== "new-workspace" &&
           !(item.id === "shared-apps" && !sharedApps.available) &&
           Boolean(actions[item.id]),
       ),
