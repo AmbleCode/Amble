@@ -503,6 +503,7 @@ function MobileSidebar({
           closeSidebar={closeSidebar}
           closeLabel={labels.closeSidebar}
           target={blurTarget}
+          handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}

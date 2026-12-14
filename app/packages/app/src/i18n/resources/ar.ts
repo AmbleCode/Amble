@@ -2396,6 +2396,7 @@ export const ar: TranslationResources = {
           html: "HTML",
           image: "صورة",
           source: "المصدر",
+          video: "فيديو",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",

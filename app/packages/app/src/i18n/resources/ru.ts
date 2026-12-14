@@ -2438,6 +2438,7 @@ export const ru: TranslationResources = {
           html: "HTML",
           image: "Изображение",
           source: "Исходный текст",
+          video: "Видео",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",

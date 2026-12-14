@@ -6,7 +6,7 @@ import {
   useEffect,
   useMemo,
   useRef,
-  type ComponentType,
+  type FunctionComponent,
   useState,
   type ReactElement,
   type ReactNode,
@@ -146,7 +146,7 @@ export interface MenuSurfaceProps {
   pages?: readonly MenuPageDefinition[];
   /** Title shown on the sheet's root page. Sheets always have a header; popovers never do. */
   sheetTitle?: string;
-  sheetBackgroundComponent?: ComponentType<BottomSheetBackgroundProps>;
+  sheetBackgroundComponent?: FunctionComponent<BottomSheetBackgroundProps>;
   /** Controls on the right of the sheet's root title. */
   sheetTrailing?: ReactNode;
   side?: Placement;

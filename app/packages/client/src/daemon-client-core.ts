@@ -1298,7 +1298,15 @@ export class DaemonConnectionError extends Error {
   }
 }
 
-class DaemonRpcError extends Error {
+function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    void work.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
+export class DaemonRpcError extends Error {
   readonly requestId: string;
   readonly requestType?: string;
   readonly code?: string;
@@ -4466,14 +4474,18 @@ export class DaemonClientCore extends AmbleClientHost {
       includeBackground?: boolean;
       /** Rows archived before this one. Only a host with `features.archiveHeads` honours it. */
       before?: { archivedAt: string; workspaceId: string };
+      /** Stops waiting for the reply. */
+      signal?: AbortSignal;
     },
     requestId?: string,
   ): Promise<{ workspaces: ArchivedWorkspacePayload[]; hasMore: boolean }> {
-    const payload =
-      await this.sendNamespacedCorrelatedSessionRequest<"workspace.archive.list.response">({
-        requestId,
-        message: { type: "workspace.archive.list.request", ...options },
-      });
+    const { signal, ...query } = options;
+    signal?.throwIfAborted();
+    const reply = this.sendNamespacedCorrelatedSessionRequest<"workspace.archive.list.response">({
+      requestId,
+      message: { type: "workspace.archive.list.request", ...query },
+    });
+    const payload = await (signal ? untilAborted(reply, signal) : reply);
     return { workspaces: payload.workspaces, hasMore: payload.hasMore };
   }
 

@@ -2366,6 +2366,7 @@ export const zhCN: TranslationResources = {
           html: "HTML",
           image: "图片",
           source: "源代码",
+          video: "视频",
         },
       },
       directoryMissing: "未找到 workspace 目录。",

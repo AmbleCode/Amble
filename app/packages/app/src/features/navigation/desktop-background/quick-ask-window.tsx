@@ -76,8 +76,7 @@ export function QuickAskWindow() {
             ref={input}
             autoFocus
             editable={!pending}
-            // The row carries the focus border. `outlineWidth` alone leaves the browser's own ring.
-            style={[styles.field, isWeb && { outlineStyle: "none" }]}
+            style={styles.field}
             placeholder={t("desktopBackground.quickAsk.placeholder")}
             accessibilityLabel={t("desktopBackground.quickAsk.placeholder")}
             onChangeText={change}
@@ -143,6 +142,8 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.lg,
     paddingStart: theme.spacing[1],
     paddingVertical: theme.spacing[2],
+    // The row carries the focus border. `outlineWidth` alone leaves the browser's own ring.
+    ...(isWeb ? { outlineStyle: "none" } : null),
   },
   hint: {
     paddingStart: theme.spacing[1],

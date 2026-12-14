@@ -717,7 +717,9 @@ const styles = StyleSheet.create((theme) => ({
   // The card keeps its surface so the name field inside it stays visible.
   selected: { borderColor: theme.colors.borderAccent },
   // Text waiting for approval wraps, so none of it sits off screen on a phone.
-  wrapped: isWeb ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : {},
+  wrapped: {
+    ...(isWeb ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : null),
+  },
   sources: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   sourceCard: { flexBasis: 150, flexGrow: 1 },
   path: {

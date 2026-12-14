@@ -19,6 +19,7 @@ import {
   FRESH_INSTALL_HIDDEN_ROWS,
   FRESH_INSTALL_ROWS,
   expectFooter,
+  expectFooterSeparator,
   hoverAddProject,
   footerScreenshot,
   expectFooterItemHidden,

@@ -2452,6 +2452,7 @@ export const es: TranslationResources = {
           html: "HTML",
           image: "Imagen",
           source: "Código fuente",
+          video: "Video",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",

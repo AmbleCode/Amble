@@ -686,7 +686,7 @@ function ScriptRow({
 
   return (
     <EventResponsibilityDisclosure
-      serverId={actions.serverId}
+      serverId={actions.serverId ?? ""}
       workspaceId={workspaceId}
       scriptName={script.scriptName}
       executionId={script.executionId}

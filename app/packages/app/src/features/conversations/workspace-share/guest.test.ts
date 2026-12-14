@@ -5,7 +5,7 @@ import {
   workspaceShareLanProofMessage,
 } from "@getpaseo/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
-import { openGuestSession } from "./guest-client";
+import { openGuestSession, type GuestPorts } from "./guest-client";
 import { createGuestChat, joinSharedChat, type GuestChatState } from "./guest-controller";
 import { guestLanProof } from "./guest-lan-proof";
 import { memory, relay, secret, stand } from "./guest-test-host";

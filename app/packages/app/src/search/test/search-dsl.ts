@@ -321,7 +321,8 @@ export function openSearch(...sources: SearchSource<TestScope, TestValue>[]): Op
         if (index > 0) assertNothingMoved(since[index - 1], snapshot, gone);
       }
     },
-    layout(direction) {
+    // Both directions measure from the field: the rows are projected the same way for each.
+    layout() {
       const metrics = COMMAND_CENTER_LIST_METRICS.desktop;
       const project = () =>
         projectCommandCenterRows(
@@ -346,7 +347,6 @@ export function openSearch(...sources: SearchSource<TestScope, TestValue>[]): Op
             titles: TITLES,
           }),
           metrics,
-          direction,
         );
       function rowOf(key: string) {
         const projection = project();

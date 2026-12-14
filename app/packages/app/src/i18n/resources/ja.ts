@@ -2419,6 +2419,7 @@ export const ja: TranslationResources = {
           html: "HTML",
           image: "画像",
           source: "ソース",
+          video: "動画",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",

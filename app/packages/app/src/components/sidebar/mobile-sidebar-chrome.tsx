@@ -1,5 +1,13 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useEffect, useMemo, useState, type ReactNode, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   AccessibilityInfo,
   Platform,
@@ -276,11 +284,13 @@ export function MobileSidebarNavigation({
   closeLabel,
   target,
   theme,
+  handleOpenProject,
   handleImportSession,
   handleAddHost,
   handleOpenHostSettings,
   hostsLabel,
 }: Pick<ChromeProps, "closeSidebar" | "closeLabel" | "target" | "theme"> & {
+  handleOpenProject: () => void;
   handleImportSession: () => void;
   handleAddHost: () => void;
   handleOpenHostSettings: (serverId: string) => void;
@@ -288,6 +298,8 @@ export function MobileSidebarNavigation({
 }) {
   const { t } = useTranslation();
   const [moreOpen, setMoreOpen] = useState(false);
+  // A plugin row's popover lands here once the More sheet holding the row has gone.
+  const navigationRef = useRef<View | null>(null);
   const [displayOpen, setDisplayOpen] = useState(false);
   const { reduceTransparency } = useAccessibilityPreferences();
   const { items } = useSidebarNavItems("header");
@@ -355,6 +367,7 @@ export function MobileSidebarNavigation({
       ),
       computers: <Server size={18} color={muted} />,
       preferences: <Settings2 size={18} color={muted} />,
+      add: <Plus size={18} color={muted} />,
       importSession: <Import size={18} color={muted} />,
       usage: <CircleGauge size={18} color={muted} />,
       archived: <Archive size={18} color={muted} />,
@@ -364,7 +377,7 @@ export function MobileSidebarNavigation({
     [closeMore, muted, t, theme.colors.foreground],
   );
   return (
-    <View style={styles.navigation}>
+    <View ref={navigationRef} collapsable={false} style={styles.navigation}>
       <View style={styles.firstRow}>
         {visibleBots ? (
           <PressHighlight
@@ -419,6 +432,7 @@ export function MobileSidebarNavigation({
                   key={item.key}
                   group={item.group}
                   section="header"
+                  fallbackAnchorRef={navigationRef}
                   onBeforeNavigate={closeSidebar}
                 />
               ) : null;
@@ -452,6 +466,13 @@ export function MobileSidebarNavigation({
             {t("sidebar.display.heading")}
           </MenuItem>
           <MenuItem
+            testID="sidebar-add-project"
+            leading={controls.add}
+            onSelect={handleOpenProject}
+          >
+            {t("sidebar.actions.addProject")}
+          </MenuItem>
+          <MenuItem
             testID="sidebar-import-session"
             leading={controls.importSession}
             onSelect={handleImportSession}
@@ -467,6 +488,7 @@ export function MobileSidebarNavigation({
                 key={item.key}
                 group={item.group}
                 section="footer"
+                fallbackAnchorRef={navigationRef}
                 onBeforeNavigate={closeSidebar}
               />
             ) : null,

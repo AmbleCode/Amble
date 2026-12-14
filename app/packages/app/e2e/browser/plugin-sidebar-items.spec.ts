@@ -50,6 +50,12 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
+ * Docked footer rows sit above the footer's separator, so they are measured against the footer's
+ * 8px row rail. A phone lists them in the More sheet, which needs no rail check.
+ */
+async function expectFooterRow(page: Page, row: Locator) {
+  await expect
+    .poll(async () => {
       const below = visibleTestId(page, "sidebar-footer-separator");
       const rail = visibleTestId(page, "sidebar-footer");
       const inset = 8;
