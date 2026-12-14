@@ -50,9 +50,8 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
- * Footer rows span the footer's width above its fixed controls: the icon line on a phone, Add
- * project on a wide window. A wide footer has no icon line to match, and Add project sits a step
- * inside the rows, so there the rows are measured against the footer's 8px row rail.
+ * Footer rows span the footer's width, above the icon line on a phone. A wide footer has no icon
+ * line to match, so there the rows are measured against the footer's 8px row rail.
  */
 async function expectFooterRow(page: Page, row: Locator) {
   const bottomLine = page.locator('[data-testid="sidebar-footer-bottom-line"]:visible');
@@ -60,13 +59,15 @@ async function expectFooterRow(page: Page, row: Locator) {
   await expect
     .poll(async () => {
       const compact = (await bottomLine.count()) > 0;
-      const below = compact ? bottomLine : visibleTestId(page, "sidebar-add-project");
       const rail = compact ? bottomLine : visibleTestId(page, "sidebar-footer");
       const inset = compact ? 0 : 8;
       const line = (await rail.boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= (await below.boundingBox())!.y,
+        // A wide window's footer ends with its rows; a phone's ends with the icon line.
+        aboveBottomLine: compact
+          ? box.y + box.height <= line.y
+          : box.y + box.height <= line.y + line.height,
         alignedLeft: Math.abs(box.x - (line.x + inset)) < 1,
         alignedRight: Math.abs(box.x + box.width - (line.x + line.width - inset)) < 1,
       };
@@ -144,7 +145,7 @@ async function nextAlertsObservation(page: Page, previous: string | null): Promi
 }
 
 function sidebarFooter(page: Page): Locator {
-  return visibleTestId(page, "sidebar-add-project").locator("xpath=..");
+  return visibleTestId(page, "sidebar-footer");
 }
 
 function isPluginCatalogResponse(message: string | Buffer): boolean {

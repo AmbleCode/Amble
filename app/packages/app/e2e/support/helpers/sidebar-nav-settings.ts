@@ -277,22 +277,17 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-// A wide window keeps only Add project (under any footer rows) in the sidebar footer; the computer
-// switcher, Usage and the account menu are in the Quick Access Bar. A phone puts everything on one
-// line, with Usage and Help behind the caret.
+// A wide window's sidebar footer holds only the footer rows; the computer switcher, Usage and the
+// account menu are in the Quick Access Bar. A phone adds one line that holds them all. Add project is
+// in the Projects header on both.
 const COMPACT_LINE = [
   "sidebar-hosts-trigger",
   "sidebar-settings",
-  "sidebar-add-project",
   "sidebar-more",
-  "sidebar-footer-overflow",
+  "sidebar-usage-icon",
+  "sidebar-help",
 ];
-const COMPACT_ICONS = new Set([
-  "sidebar-settings",
-  "sidebar-add-project",
-  "sidebar-more",
-  "sidebar-footer-overflow",
-]);
+const COMPACT_ICONS = new Set(COMPACT_LINE.slice(1));
 /** The bar mirrors the fresh-install header rows under Home. */
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
@@ -326,10 +321,10 @@ function visibleSelector(testIDs: string[], scope = ""): string {
 export async function expectFooter(page: Page, form: "docked" | "compact"): Promise<void> {
   if (form === "docked") {
     await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCount(0);
-    const stackIDs = ["sidebar-footer-separator", "sidebar-add-project"];
-    const stack = await footerBoxes(page, visibleSelector(stackIDs));
-    expect(stack.map((box) => box.testID)).toEqual(stackIDs);
-    expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
+    await expect(page.locator('[data-testid="sidebar-add-project"]:visible')).toHaveCount(1);
+    await expect(
+      page.locator('[data-testid="sidebar-footer"] [data-testid="sidebar-add-project"]'),
+    ).toHaveCount(0);
     for (const [group, testIDs] of [
       ["quick-access-upper", BAR_UPPER_CONTROLS],
       ["quick-access-lower", BAR_LOWER_CONTROLS],
@@ -362,24 +357,7 @@ export async function expectFooter(page: Page, form: "docked" | "compact"): Prom
   }
 }
 
-/** A docked footer draws one separator above Add project; a phone footer has none. */
-export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
-  if (!shown) {
-    await expect(page.locator('[data-testid="sidebar-footer-bottom-line"]:visible')).toHaveCSS(
-      "border-top-width",
-      "0px",
-    );
-  }
-  const separator = page.locator('[data-testid="sidebar-footer-separator"]:visible');
-  await expect(separator).toHaveCount(shown ? 1 : 0);
-  expect(
-    await separator.evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).borderBottomWidth),
-    ),
-  ).toEqual(shown ? ["1px"] : []);
-}
-
-export async function hoverFooterAddProject(page: Page): Promise<void> {
+export async function hoverAddProject(page: Page): Promise<void> {
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   const tooltip = page.getByTestId("sidebar-add-project-tooltip");
   await expect(

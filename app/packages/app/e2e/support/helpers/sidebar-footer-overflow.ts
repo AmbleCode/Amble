@@ -5,7 +5,6 @@ import { expect, type Locator, type Page } from "@playwright/test";
 const FOOTER_LINE_TEST_IDS = [
   "sidebar-hosts-trigger",
   "sidebar-settings",
-  "sidebar-add-project",
   "sidebar-more",
   "sidebar-usage-icon",
   "sidebar-help",

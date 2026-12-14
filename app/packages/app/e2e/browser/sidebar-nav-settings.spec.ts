@@ -19,8 +19,7 @@ import {
   FRESH_INSTALL_HIDDEN_ROWS,
   FRESH_INSTALL_ROWS,
   expectFooter,
-  expectFooterSeparator,
-  hoverFooterAddProject,
+  hoverAddProject,
   footerScreenshot,
   expectFooterItemHidden,
   expectFooterOrder,
@@ -100,10 +99,9 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await gotoAppShell(page);
   await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
   await expectFooter(page, "docked");
-  await expectFooterSeparator(page, true);
   await footerScreenshot(page, "footer-desktop-with-rows");
-  await hoverFooterAddProject(page);
-  await footerScreenshot(page, "footer-desktop-add-project-tooltip");
+  await hoverAddProject(page);
+  await footerScreenshot(page, "header-desktop-add-project-tooltip");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();
@@ -112,18 +110,16 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await setFooterItemVisible(page, "usage", false);
   await leaveSettings(page);
   await expectFooterItemHidden(page, "usage");
-  await expectFooterSeparator(page, true);
   await expectFooter(page, "docked");
   await footerScreenshot(page, "footer-desktop-without-rows");
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
   await expectFooterItemHidden(page, "usage");
-  await expectFooterSeparator(page, false);
   await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-without-rows");
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   await expect(page.getByTestId("sidebar-add-project-tooltip")).toHaveCount(0);
-  await footerScreenshot(page, "footer-compact-add-project-hover");
+  await footerScreenshot(page, "header-compact-add-project-hover");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();
@@ -135,7 +131,6 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
   await expectCompactSidebarOpen(page);
-  await expectFooterSeparator(page, false);
   await expectFooter(page, "compact");
   await footerScreenshot(page, "footer-compact-with-rows");
 });
@@ -287,7 +282,6 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       await leaveSettings(page);
       await expectFooterOrder(page, ["usage", syncKey]);
       await expectFooter(page, "docked");
-      await expectFooterSeparator(page, true);
     });
 
     await test.step("moving Sync up and hiding the Usage item changes the rows", async () => {
@@ -301,7 +295,6 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
         page.locator(`[data-testid="plugin-sidebar-footer-${SHOWCASE_PLUGIN_ID}-sync"]:visible`),
       ).toBeVisible();
       await expectFooter(page, "docked");
-      await expectFooterSeparator(page, true);
     });
 
     await test.step("the rows keep that shape across a reload", async () => {
@@ -311,7 +304,6 @@ test.describe("Sidebar footer rows in Appearance settings", () => {
       ).toBeVisible({ timeout: 30_000 });
       await expectFooterItemHidden(page, "usage");
       await expectFooter(page, "docked");
-      await expectFooterSeparator(page, true);
       await openSidebarNavSettings(page);
       await expectFooterSettingsKeys(page, [syncKey, "usage", brokenKey]);
     });

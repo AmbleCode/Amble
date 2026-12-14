@@ -66,21 +66,21 @@ test.describe("Sidebar footer in a compact overlay narrower than the footer", ()
     await expectFooterLine(page, {
       testIDs: [
         "sidebar-settings",
-        "sidebar-add-project",
         "sidebar-more",
+        "sidebar-usage-icon",
         "sidebar-footer-overflow",
       ],
       controlSize: TOUCH_CONTROL,
     });
     await expectFooterNeverClipped(page);
     await openFooterOverflow(page);
-    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Help and support"]);
+    await expectFooterOverflowActions(page, ["Hosts", "Help and support"]);
     await expectFooterMenusInsideViewport(page);
   });
 });
 
 test.describe("Sidebar footer on a short, narrow phone", () => {
-  // 164pt holds Add project, More and the caret, so Hosts and Settings move behind it.
+  // 164pt holds Settings, More and the caret, so Usage, Hosts and Help move behind it.
   test.use({ viewport: { width: 180, height: 360 }, hasTouch: true });
 
   test("the overflow Hosts page scrolls to its last host and Add host", async ({ page }) => {
@@ -94,11 +94,11 @@ test.describe("Sidebar footer on a short, narrow phone", () => {
     );
     await openCompactSidebar(page);
     await expectFooterLine(page, {
-      testIDs: ["sidebar-add-project", "sidebar-more", "sidebar-footer-overflow"],
+      testIDs: ["sidebar-settings", "sidebar-more", "sidebar-footer-overflow"],
       controlSize: TOUCH_CONTROL,
     });
     await openFooterOverflow(page);
-    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Help and support", "Settings"]);
+    await expectFooterOverflowActions(page, ["Usage", "Hosts", "Help and support"]);
     await expectFooterMenusInsideViewport(page);
     await chooseFooterOverflowAction(page, "Hosts");
     await expectFooterMenusInsideViewport(page);
@@ -112,7 +112,8 @@ test.describe("Sidebar footer on a short, narrow phone", () => {
 });
 
 test.describe("Sidebar footer menu on a phone", () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  // Narrow enough that Usage and Help sit behind the caret.
+  test.use({ viewport: { width: 320, height: 844 }, hasTouch: true });
 
   test("a page replaces the overflow menu instead of covering it", async ({ page }) => {
     await gotoAppShell(page);

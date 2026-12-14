@@ -12,7 +12,6 @@ import { getServerId } from "../support/helpers/server-id";
 import { openCompactSettings, openSettingsHostSection } from "../support/helpers/settings";
 import {
   expectFooterItemSetting,
-  expectFooterSeparator,
   leaveSettings,
   openSidebarNavSettings,
   setFooterItemVisible,
@@ -488,12 +487,11 @@ test("without summary data the footer drops the Usage item and keeps the Usage i
   await expectNoUsageItem(page);
   await openUsageFromIcon(page);
 
-  // Only the phone sidebar has a footer: with no row above its icon line, it draws no separator.
+  // With no summary the phone footer is just its icon line.
   await page.setViewportSize(COMPACT);
   await page.reload();
   await openCompactSidebar(page);
   await expectNoUsageItem(page);
-  await expectFooterSeparator(page, false);
   await qaScreenshot(page, "compact-footer-no-summary", { kind: "footer" });
 });
 

@@ -3115,8 +3115,7 @@ export const fr: TranslationResources = {
         },
         footer: {
           title: "Pied de page",
-          description:
-            "Choisissez les lignes affichées en bas de la barre latérale et leur ordre. « Ajouter un projet » et la rangée d’icônes restent toujours visibles",
+          description: "Choisissez les lignes affichées en bas de la barre latérale et leur ordre.",
         },
         moveUp: "Monter",
         moveDown: "Descendre",

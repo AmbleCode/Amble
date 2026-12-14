@@ -4,7 +4,8 @@
  * original Amble sidebar; the assertions pin the ordering, grouping and states they show.
  *
  * The phone sidebar carries the header rows and the full footer. A wide window keeps those in the
- * Quick Access Bar and account menu, so its sidebar is New Chat, Projects and Add project.
+ * Quick Access Bar and account menu, so its sidebar is New
+ * Chat and Projects, with Add project in the Projects header.
  */
 import { createElement, type ElementType } from "react";
 import { flushSync } from "react-dom";
@@ -338,24 +339,22 @@ test("the attention count rides the Activity row only, in the accent pill", asyn
   expect(page.getByTestId("sidebar-library-badge").query()).toBeNull();
 });
 
-test("footer keeps Add project, the computer card, Settings, More, Usage and Help reachable", async () => {
+test("the phone keeps Add project, the computer card, Settings, More, Usage and Help in view", async () => {
   await render(PHONE, "dark");
   for (const id of [
     "sidebar-add-project",
     "sidebar-hosts-trigger",
     "sidebar-settings",
     "sidebar-more",
+    "sidebar-usage-icon",
+    "sidebar-help",
   ]) {
     await expect.element(page.getByTestId(id)).toBeVisible();
   }
   await expect.element(page.getByTestId("sidebar-host-connection-status")).toBeVisible();
-  // Usage and Help sit behind the caret at this width.
-  await page.getByTestId("sidebar-footer-overflow").click();
-  await expect.element(page.getByRole("menuitem", { name: "Usage" })).toBeVisible();
-  await expect.element(page.getByRole("menuitem", { name: "Help and support" })).toBeVisible();
 });
 
-test("a wide window's sidebar is New Chat, Projects and Add project", async () => {
+test("a wide window's sidebar is New Chat and Projects with Add project", async () => {
   fixture.settings.sidebarNavItems = [{ key: "activity", visible: true }];
   await render(1440, "dark");
   expect(navOrder()).toEqual(["sidebar-global-new-workspace", "sidebar-library"]);

@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
 import { useAddHost } from "@/hosts/add-host";
-import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
+import { CircleGauge, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
   memo,
@@ -53,7 +53,8 @@ import {
 } from "@/components/sidebar-resize-handle-layout";
 import { HostPicker } from "@/components/hosts/host-picker";
 import { SidebarHostCard } from "@/features/host-presence/hosts";
-import { SidebarAddProject, SidebarMoreMenu } from "@/components/sidebar/sidebar-footer-actions";
+import { SidebarAddProjectButton } from "@/components/sidebar/add-project-button";
+import { SidebarMoreMenu } from "@/components/sidebar/sidebar-footer-actions";
 import { useLibraryView } from "@/components/sidebar/library-view";
 import { SidebarDisplayPreferencesMenu } from "@/components/sidebar/display-preferences/menu";
 import { SidebarSeparator } from "@/components/sidebar/sidebar-separator";
@@ -135,7 +136,6 @@ interface SidebarSharedProps {
   pinnedGroups: PinnedSidebarGroups;
   projects: SidebarProjectEntry[];
   hasProjectsBeforeFilter: boolean;
-  hasActiveProjectFilter: boolean;
   workspaceEntriesByKey: ReadonlyMap<string, SidebarWorkspaceEntry>;
   isInitialLoad: boolean;
   isRevalidating: boolean;
@@ -193,7 +193,6 @@ export const LeftSidebar = memo(function LeftSidebar({
   const {
     projects,
     hasProjectsBeforeFilter,
-    resolvedProjectFilters,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -265,7 +264,6 @@ export const LeftSidebar = memo(function LeftSidebar({
     pinnedGroups,
     projects,
     hasProjectsBeforeFilter,
-    hasActiveProjectFilter: resolvedProjectFilters.length > 0,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -442,7 +440,7 @@ function IconTooltipContent({
   );
 }
 
-/** The actions on the footer's icon line. Add project and the computer card are full rows above it. */
+/** The actions on the footer's icon line, beside the computer card. */
 const FOOTER_LINE_ACTIONS: readonly SidebarFooterAction[] = ["usage", "help", "settings"];
 
 function SidebarFooter({
@@ -474,8 +472,8 @@ function SidebarFooter({
     setRowWidth(event.nativeEvent.layout.width);
   }, []);
   const controlSize = TOOLBAR_CONTROL_SIZES[controlSizingForLayout(true)];
-  // The More menu always takes one slot of the line, Add project a second, and the computer card
-  // shares the line instead of sitting on a row of its own.
+  // The More menu always takes one slot of the line, and the computer card shares the line
+  // instead of sitting on a row of its own.
   const { inline, overflow } = useMemo(
     () =>
       resolveCompactSidebarFooterLayout({
@@ -483,7 +481,7 @@ function SidebarFooter({
         controlSize,
         rowPadding: FOOTER_ROW_PADDING,
         actions: FOOTER_LINE_ACTIONS,
-        fixedSlots: 2,
+        fixedSlots: 1,
       }),
     [rowWidth, controlSize],
   );
@@ -515,14 +513,6 @@ function SidebarFooter({
       ) : null}
     </>
   );
-  const addProjectControl = (
-    <FooterIconButton
-      onPress={handleOpenProject}
-      testID="sidebar-add-project"
-      label={labels.addProject}
-      icon={FolderPlus}
-    />
-  );
 
   // The phone footer: the Usage and plugin rows, then one line where the computer card takes the
   // width the icons leave, with Usage and Help behind the caret when the width needs it.
@@ -549,7 +539,6 @@ function SidebarFooter({
               </View>
             )}
             {settingsControl}
-            {addProjectControl}
             {trailingControls}
           </View>
         </View>
@@ -559,24 +548,14 @@ function SidebarFooter({
 }
 
 /**
- * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then Add
- * project. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
+ * The wide sidebar's footer: the Usage summary and plugin rows when there are any. Computers,
+ * Usage, Settings and Help live in the Quick Access Bar and account menu.
  */
-function DesktopSidebarFooter({
-  handleOpenProject,
-  onBeforeNavigate,
-}: {
-  handleOpenProject: () => void;
-  onBeforeNavigate: () => void;
-}) {
+function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   return (
     <UsageSidebarRoot>
       <View testID="sidebar-footer">
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
-        <SidebarSeparator testID="sidebar-footer-separator" />
-        <View style={styles.footerAddProject}>
-          <SidebarAddProject onPress={handleOpenProject} />
-        </View>
       </View>
     </UsageSidebarRoot>
   );
@@ -633,7 +612,6 @@ function MobileSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -728,7 +706,6 @@ function MobileSidebar({
                 pinnedGroups={pinnedGroups}
                 projects={projects}
                 hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                hasActiveProjectFilter={hasActiveProjectFilter}
                 workspaceEntriesByKey={workspaceEntriesByKey}
                 isRefreshing={isManualRefresh && isRevalidating}
                 onRefresh={handleRefresh}
@@ -806,7 +783,6 @@ function DesktopSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -985,7 +961,6 @@ function DesktopSidebar({
                     pinnedGroups={pinnedGroups}
                     projects={projects}
                     hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                    hasActiveProjectFilter={hasActiveProjectFilter}
                     workspaceEntriesByKey={workspaceEntriesByKey}
                     isRefreshing={isManualRefresh && isRevalidating}
                     onRefresh={handleRefresh}
@@ -1008,10 +983,7 @@ function DesktopSidebar({
           <SidebarCliUpdateNotice />
           <SidebarCalloutSlot />
 
-          <DesktopSidebarFooter
-            handleOpenProject={handleOpenProject}
-            onBeforeNavigate={closeSidebar}
-          />
+          <DesktopSidebarFooter onBeforeNavigate={closeSidebar} />
 
           {!overlay && divisionLayout === null ? (
             <SidebarResizeHandle
@@ -1040,6 +1012,7 @@ function SectionHeaderActions() {
           <IconTooltipContent label="Display preferences" />
         </TooltipContent>
       </Tooltip>
+      <SidebarAddProjectButton />
     </View>
   );
 }
@@ -1200,13 +1173,6 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   footerSettingsGrow: { flexShrink: 0 },
-  // Add project leads the footer. It sits a step inside the rows' rail so the outline does not
-  // crowd the sidebar edges.
-  footerAddProject: {
-    paddingHorizontal: theme.spacing[3],
-    paddingTop: theme.spacing[2],
-    paddingBottom: theme.spacing[2],
-  },
   // The computer card and the icon line stack with the sidebar's row rhythm.
   sidebarFooter: {
     flexDirection: "column",
@@ -1238,8 +1204,7 @@ const styles = StyleSheet.create((theme) => ({
   footerSpacer: {
     flex: 1,
   },
-  // Usage and plugin rows sit between Add project and the computer card, spaced like the header
-  // nav rows.
+  // Usage and plugin rows, spaced like the header nav rows.
   footerRows: {
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1.5],
