@@ -446,7 +446,7 @@ describe("the new Bots layout", () => {
     expect(openInCurrent).not.toHaveBeenCalled();
   });
 
-  it("1440px: settings opens and closes the Bot panel beside the chat; computer opens it at Computer", async () => {
+  it("1440px: settings opens and closes the Bot panel beside the chat", async () => {
     const { openInCurrent } = await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     // Nothing is beside the chat until the panel is asked for.
@@ -461,11 +461,7 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     await settings.click();
     expect(testId("fake-bot-panel")).toBeNull();
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
-    // Asking for Computer again keeps the panel open rather than closing it.
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    await settings.click();
     await page.getByTestId("fake-bot-panel-close").click();
     expect(testId("fake-bot-panel")).toBeNull();
     expect(openInCurrent).not.toHaveBeenCalled();
@@ -488,8 +484,8 @@ describe("the new Bots layout", () => {
   it("390px: a pushed chat's settings open the Bot panel over it, with Back to chat", async () => {
     await mount({ linkedBotId: "writer" }, 390);
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
-    await page.getByTestId("bots-next-chat-computer").click();
-    await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
+    await page.getByTestId("bots-next-chat-settings").click();
+    await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
     expect(document.querySelector('[role="tablist"]')).toBeNull();
     await page.getByTestId("bots-next-bot-panel-back").click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
