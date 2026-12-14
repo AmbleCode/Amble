@@ -212,7 +212,7 @@ for (const width of [1100, 390])
         repoPrefix: "math-markdown-",
         title: "Math Markdown",
         featureValues: streaming
-          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 50 }
+          ? { mockStreamingAssistantResponse: RESPONSE, mockStreamingAssistantIntervalMs: 100 }
           : { mockAssistantResponse: RESPONSE },
       });
       const stream = await holdMathStream(page, agent.agentId);
