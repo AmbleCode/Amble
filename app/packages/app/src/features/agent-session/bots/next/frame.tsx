@@ -185,7 +185,7 @@ interface ColumnProps {
   tools?: Omit<ComponentProps<typeof AmbleTools>, "trigger">;
 }
 
-/** The Bot selector, its foot opening Amble's own tools. */
+/** The Bot selector, its foot opening Amble's own tools one by one. */
 function BotsColumn({
   full,
   openHome,
@@ -206,7 +206,9 @@ function BotsColumn({
         chats: full ? undefined : openChats,
         schedules: open?.activity,
         knowledge: open?.memories,
-        menu: open?.menu,
+        spaces: open?.spaces,
+        call: open?.call,
+        backups: open?.backups,
       }}
     />
   );
@@ -835,7 +837,6 @@ function FrameBody({
           showBot,
           showMemory,
           showBotsSettings,
-          openInCurrent: toCurrent,
           hosts: hosts ?? NO_HOSTS,
           openChat: openBotChat,
           notify: setNotice,

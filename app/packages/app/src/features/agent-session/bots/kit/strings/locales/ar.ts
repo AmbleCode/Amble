@@ -297,12 +297,10 @@ export const ar: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "تعذّر إكمال هذا الإجراء.",
   "Could not load this screen.": "تعذّر تحميل هذه الشاشة.",
 
-  "Amble tools": "أدوات Amble",
   "Live call": "مكالمة مباشرة",
   "Scheduled & activity": "المجدول والنشاط",
   "Memories & research": "الذكريات والبحث",
   "Call {{name}}": "اتصل بـ {{name}}",
-  "Bots settings, runtime and sharing": "إعدادات Bots والتشغيل والمشاركة",
   "Open {{name}}": "افتح {{name}}",
   Routines: "الروتينات",
   Conversations: "المحادثات",
@@ -380,7 +378,6 @@ export const ar: Readonly<Record<Source, string>> = {
   "Close Spaces": "إغلاق المساحات",
   Space: "مساحة",
   "New Space": "مساحة جديدة",
-  "More in the current layout": "المزيد في التخطيط الحالي",
   Projects: "المشاريع",
   "This conversation is not on this device.": "هذه المحادثة غير موجودة على هذا الجهاز.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

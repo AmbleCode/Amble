@@ -292,12 +292,10 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "无法完成此操作。",
   "Could not load this screen.": "无法加载此屏幕。",
 
-  "Amble tools": "Amble 工具",
   "Live call": "实时通话",
   "Scheduled & activity": "计划与活动",
   "Memories & research": "记忆与研究",
   "Call {{name}}": "呼叫 {{name}}",
-  "Bots settings, runtime and sharing": "Bot 设置、运行和共享",
   "Open {{name}}": "打开 {{name}}",
   Routines: "例行任务",
   Conversations: "对话",
@@ -373,7 +371,6 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Close Spaces": "关闭空间",
   Space: "空间",
   "New Space": "新建空间",
-  "More in the current layout": "更多内容在当前布局中",
   Projects: "项目",
   "This conversation is not on this device.": "此对话不在此设备上。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

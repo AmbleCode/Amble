@@ -151,7 +151,7 @@
         "bots:next/upkeep.browser.test.tsx"
       ],
       "missing": "",
-      "caveat": "The current layout's footer scope rule is not reused: in the new layout the scope is the open Bot. The Bot panel's rows open that Bot's routines, memory, skills and apps, and Amble tools' call row names the Bot in view (and is absent with none)."
+      "caveat": "The current layout's footer scope rule is not reused: in the new layout the scope is the open Bot. The Bot panel's rows open that Bot's routines, memory, skills and apps, and the foot's Live call button calls the Bot in view (and is absent with none)."
     },
     {
       "id": "R9",
@@ -231,7 +231,7 @@
       "basis": "new-side",
       "tests": ["bots:next/frame.browser.test.tsx", "bots:settings-swipe/index.test.tsx"],
       "missing": "",
-      "caveat": "The phone's three tabs (Bots, Chats, Needs you) and Amble tools at the Bots tab's foot replace the current layout's one-button Main menu by design; a Bot's chat header keeps its settings button. Proposed default, owner can overrule."
+      "caveat": "The phone's three tabs (Bots, Chats, Needs you) and the tool buttons at the Bots tab's foot replace the current layout's one-button Main menu by design; a Bot's chat header keeps its settings button. Proposed default, owner can overrule."
     },
     {
       "id": "R16a",
@@ -427,7 +427,7 @@
         "bots:next/backups.browser.test.tsx"
       ],
       "missing": "",
-      "caveat": "Bots settings, runtime and sharing opens the computer's Bots page in Settings, which holds the runtime, connections, defaults and look (layout independent). Backups, connections and advanced is a new Amble tools place in the new layout with the same blocks: Backup & restore with its review, Clear chat links with its question, the computer Spaces import, and the two Connections buttons."
+      "caveat": "The computer's Bots page in Settings (also reached from Backups, connections and advanced) which holds the runtime, connections, defaults and look (layout independent). Backups, connections and advanced is a place in the new layout, opened from the selector's foot, with the same blocks: Backup & restore with its review, Clear chat links with its question, the computer Spaces import, and the two Connections buttons."
     },
     {
       "id": "R28",
@@ -611,7 +611,7 @@
           "has": "BotsPersonFacts"
         }
       ],
-      "caveat": "Person memory is the Owner's own list on the Memories & research page the Amble tools sheet opens. No test drives it under the new frame."
+      "caveat": "Person memory is the Owner's own list on the Memories & research page the selector's foot opens. No test drives it under the new frame."
     },
     {
       "id": "R41",

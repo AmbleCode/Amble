@@ -307,12 +307,10 @@ export const uk: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "Не вдалося виконати цю дію.",
   "Could not load this screen.": "Не вдалося завантажити цей екран.",
 
-  "Amble tools": "Інструменти Amble",
   "Live call": "Живий дзвінок",
   "Scheduled & activity": "Заплановане та активність",
   "Memories & research": "Пам'ять і дослідження",
   "Call {{name}}": "Зателефонувати: {{name}}",
-  "Bots settings, runtime and sharing": "Налаштування ботів, виконання та спільний доступ",
   "Open {{name}}": "Відкрити: {{name}}",
   Routines: "Рутини",
   Conversations: "Розмови",
@@ -393,7 +391,6 @@ export const uk: Readonly<Record<Source, string>> = {
   "Close Spaces": "Закрити Простори",
   Space: "Простір",
   "New Space": "Новий простір",
-  "More in the current layout": "Ще в поточному макеті",
   Projects: "Проєкти",
   "This conversation is not on this device.": "Цієї розмови немає на цьому пристрої.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
