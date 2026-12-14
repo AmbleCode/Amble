@@ -54,11 +54,31 @@ export interface AgentInputSubmitActionInput<TAttachment> {
   clearDraft: (lifecycle: "sent" | "abandoned") => void;
   setUserInput: (text: string) => void;
   setAttachments: (attachments: TAttachment[]) => void;
+  /** The text now in the composer. With it, a failed message returns beside new attachments. */
+  readUserInput?: () => string;
+  /** Puts attachments back ahead of the ones added since they were sent. */
+  prependAttachments?: (attachments: TAttachment[]) => void;
   getDraftRevision: () => number;
   setSendError: (message: string | null) => void;
   setIsProcessing: (isProcessing: boolean) => void;
   onSubmitError?: (error: unknown) => void;
   failedToSendMessage?: string;
+}
+
+/** Puts a message that failed to send back, without overwriting anything typed since. */
+function restoreUnsent<TAttachment>(
+  input: AgentInputSubmitActionInput<TAttachment>,
+  unsent: { message: string; attachments: TAttachment[] },
+  submittedRevision: number | null,
+): void {
+  if (input.getDraftRevision() === submittedRevision) {
+    input.setUserInput(unsent.message);
+    input.setAttachments(unsent.attachments);
+  } else if (input.readUserInput?.() === "") {
+    // Only attachments changed while the send was pending: no newer text to overwrite.
+    input.setUserInput(unsent.message);
+    input.prependAttachments?.(unsent.attachments);
+  }
 }
 
 export async function submitAgentInput<TAttachment>(
@@ -110,9 +130,8 @@ export async function submitAgentInput<TAttachment>(
       return shouldQueue ? "queued" : "submitted";
     } catch (error) {
       input.onSubmitError?.(error);
-      if (shouldClearOnSubmit && input.getDraftRevision() === submittedRevision) {
-        input.setUserInput(trimmedMessage);
-        input.setAttachments(attachments);
+      if (shouldClearOnSubmit) {
+        restoreUnsent(input, { message: trimmedMessage, attachments }, submittedRevision);
       }
       input.setSendError(
         error instanceof Error

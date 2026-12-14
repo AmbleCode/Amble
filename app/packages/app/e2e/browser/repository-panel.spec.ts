@@ -44,6 +44,17 @@ async function selectSection(page: Page, section: string) {
     repositoryPanel(page).getByTestId(`repository-retained-${section}`).filter({ visible: true }),
   ).toBeVisible();
 }
+/** Git tools is reached from the panel's views menu. */
+async function expectGitToolsEntry(page: Page) {
+  const menu = repositoryPanel(page).getByTestId("repository-views-menu");
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await menu.click();
+  await expect(
+    page.getByTestId("repository-section-gitTools").filter({ visible: true }),
+  ).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+}
+
 async function openRepositoryHelp(page: Page) {
   await repositoryPanel(page).getByTestId("repository-views-menu").click();
   await page.getByTestId("repository-help-open").filter({ visible: true }).click();
@@ -219,8 +230,8 @@ async function expectToolbarRow(page: Page, theme: string) {
         "repository-worktree-switcher",
         "changes-actions-menu-trigger",
         "repository-refresh",
+        // Git tools is an entry of the views menu, not a toolbar button of its own.
         "repository-views-menu",
-        "repository-section-gitTools",
       ].map((id) => Object.assign({ id }, rect(toolbar.querySelector(`[data-testid="${id}"]`)!))),
     };
   });
@@ -313,7 +324,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
         await expect(panel.getByTestId("repository-section-branches")).toHaveCount(0);
         await expect(panel.getByTestId("repository-branches")).toHaveCount(0);
         const search = panel.getByRole("textbox", {
-          name: "Search commits by message, author or SHA",
+          name: "Search history",
         });
         await search.fill("Initial");
         await expectHistoryHeaderAboveRows(page);
@@ -396,7 +407,7 @@ test("GitHub horizontal toolbar keeps one branch selector and reachable controls
     await openRepository(page);
     await expect(
       repositoryPanel(page).getByRole("textbox", {
-        name: "Search commits by message, author or SHA",
+        name: "Search history",
       }),
     ).toHaveValue("Initial");
     await writeFile(
@@ -679,7 +690,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     const history = page.getByTestId("repository-history").filter({ visible: true }).last();
     await expect(history.getByText("Initial commit", { exact: true })).toBeVisible();
     const search = history.getByRole("textbox", {
-      name: "Search commits by message, author or SHA",
+      name: "Search history",
     });
     await search.fill("Initial");
     await filterBranches(page, "long-branch");
@@ -915,9 +926,10 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     await allowGithubPanel(page);
     await openRepository(page);
     const panel = repositoryPanel(page);
-    for (const section of ["changes", "history", "gitTools"]) {
+    for (const section of ["changes", "history"]) {
       await expect(panel.getByTestId(`repository-section-${section}`)).toBeInViewport({ ratio: 1 });
     }
+    await expectGitToolsEntry(page);
     await selectSection(page, "history");
     const history = panel.getByTestId("repository-history");
     await expect(history.getByText("Initial commit", { exact: true })).toBeVisible();
@@ -1014,9 +1026,7 @@ for (const theme of ["dark", "light"] as const) {
         await expect(
           repositoryPanel(page).getByTestId("repository-branch-switcher"),
         ).toBeInViewport({ ratio: 1 });
-        await expect(
-          repositoryPanel(page).getByTestId("repository-section-gitTools"),
-        ).toBeInViewport({ ratio: 1 });
+        await expectGitToolsEntry(page);
         await expect(repositoryPanel(page).getByTestId("git-tools-summary")).toHaveValue(
           "Keep my main worktree draft",
         );

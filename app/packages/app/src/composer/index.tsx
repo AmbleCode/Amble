@@ -2161,9 +2161,16 @@ function ComposerContentImpl({
         },
         clearDraft,
         getDraftRevision,
+        readUserInput: () => textSource.getSnapshot(),
         setUserInput: replaceUserInput,
         setAttachments: (nextAttachments) => {
           setSelectedAttachments(composerWorkspaceAttachment.userAttachmentsOnly(nextAttachments));
+        },
+        prependAttachments: (sent) => {
+          setSelectedAttachments((current) => [
+            ...composerWorkspaceAttachment.userAttachmentsOnly(sent),
+            ...current,
+          ]);
         },
         setSendError,
         setIsProcessing,
@@ -2193,6 +2200,7 @@ function ComposerContentImpl({
       submitBehavior,
       submitMessage,
       t,
+      textSource,
     ],
   );
 

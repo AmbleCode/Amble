@@ -34,6 +34,8 @@ test.afterAll(async () => {
 test("a pairing link asks before saving a host and reconnects without asking again", async ({
   page,
 }) => {
+  // Six loads of the app from scratch, more than the default time allows on a busy runner.
+  test.setTimeout(120_000);
   const { host } = pairable;
   const link = await pairable.issueLink();
 

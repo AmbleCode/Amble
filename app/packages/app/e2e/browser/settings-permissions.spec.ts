@@ -96,7 +96,15 @@ for (const width of [1280, 390]) {
     ]) {
       await expect(page.getByRole("button", { name: removed, exact: true })).toHaveCount(0);
     }
-    await page.goto(buildSettingsHostSectionRoute(serverId, "tools"));
+    // Models across computers is under AI & agents, Orchestration, Remote agent.
+    await page.goto(buildSettingsHostSectionRoute(serverId, "ai"));
+    if (width > 600) {
+      await page.getByTestId("ai-agents-tab-orchestration").click();
+    } else {
+      await page.getByTestId("ai-agents-page-chooser").click();
+      await page.getByTestId("ai-agents-chooser-orchestration").click();
+    }
+    await page.getByTestId("orchestration-nav-remote-agent").click();
     await expect(page.getByTestId("remote-models-section")).toBeVisible();
     await expect(page.getByTestId("host-permissions-open")).toBeVisible();
     await page.getByTestId("host-permissions-open").click();

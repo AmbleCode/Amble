@@ -2,7 +2,7 @@ import { router, usePathname } from "expo-router";
 import { CircleGauge, House } from "lucide-react-native";
 import { useCallback, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
@@ -134,37 +134,40 @@ export function QuickAccessBar({ sidebarDocked }: { sidebarDocked: boolean }) {
           <TitlebarDragRegion />
           <WindowChromeSafeArea placement="below" />
         </View>
-        <View
-          ref={upperGroupRef}
-          collapsable={false}
-          style={styles.group}
-          testID="quick-access-upper"
-        >
-          <SidebarHeaderRow
-            icon={House}
-            label={t("quickAccess.home")}
-            onPress={openHome}
-            isActive={pathname === "/new"}
-            testID="quick-access-home"
-            variant="compact"
-          />
-          {destinations.map((item) => (
-            <DestinationButton
-              key={item.key}
-              action={actions[item.id]}
-              onBeforeNavigate={closeOverlay}
+        {/* A short window scrolls the destinations instead of pushing the page taller. */}
+        <ScrollView style={styles.upper} showsVerticalScrollIndicator={false}>
+          <View
+            ref={upperGroupRef}
+            collapsable={false}
+            style={styles.group}
+            testID="quick-access-upper"
+          >
+            <SidebarHeaderRow
+              icon={House}
+              label={t("quickAccess.home")}
+              onPress={openHome}
+              isActive={pathname === "/new"}
+              testID="quick-access-home"
+              variant="compact"
             />
-          ))}
-          {pluginItems.map((item) => (
-            <PluginSidebarItem
-              key={item.key}
-              group={item.group}
-              section="header"
-              fallbackAnchorRef={upperGroupRef}
-              onBeforeNavigate={closeOverlay}
-            />
-          ))}
-        </View>
+            {destinations.map((item) => (
+              <DestinationButton
+                key={item.key}
+                action={actions[item.id]}
+                onBeforeNavigate={closeOverlay}
+              />
+            ))}
+            {pluginItems.map((item) => (
+              <PluginSidebarItem
+                key={item.key}
+                group={item.group}
+                section="header"
+                fallbackAnchorRef={upperGroupRef}
+                onBeforeNavigate={closeOverlay}
+              />
+            ))}
+          </View>
+        </ScrollView>
         <View style={styles.spacer} />
         <View style={styles.group} testID="quick-access-lower">
           <QuickAccessComputers onBeforeNavigate={closeOverlay} />
@@ -188,6 +191,7 @@ const styles = StyleSheet.create((theme) => ({
     userSelect: "none",
   },
   dragArea: { position: "relative", alignSelf: "stretch", minHeight: theme.spacing[2] },
+  upper: { alignSelf: "stretch", flexGrow: 0, flexShrink: 1, minHeight: 0 },
   group: { alignItems: "center", gap: theme.spacing[1], paddingBottom: theme.spacing[2] },
   spacer: { flex: 1, minHeight: theme.spacing[2] },
 }));

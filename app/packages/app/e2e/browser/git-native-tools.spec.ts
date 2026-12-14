@@ -66,7 +66,8 @@ test("Native Git commits only selected files and preserves drafts across History
     await tools.getByTestId("git-tools-stage-toggle-working-app.txt").click();
     await expect.poll(() => git(["diff", "--cached", "--name-only"]).trim()).toBe("app.txt");
     await tools.getByTestId("git-tools-summary").fill("Commit the selected app change");
-    await tools.getByRole("button", { name: "Add description", exact: true }).click();
+    // The wide composer shows the description field; only the compact one hides it behind a button.
+    await expect(tools.getByTestId("git-tools-body")).toBeVisible();
     await tools.getByTestId("git-tools-body").fill("Keep the other file as an uncommitted draft.");
     await selectRepositorySection(page, "history");
     await selectRepositorySection(page, "changes");

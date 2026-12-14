@@ -99,15 +99,12 @@ e53721355a71544c5857d1798e51cdd3a68a8de4e491b87b44eb186aaf52cdbd  app/packages/a
 af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/app/e2e/browser/empty-pane-keyboard.spec.ts
 01266de68afe2f8425c7be8b1c824de9b5eacc8a628ebc5f9f1c401b74550321  app/packages/app/e2e/browser/explorer-plugin-menu.spec.ts
 1993df64f91f1e2a69aca8888bdd2ea2d13ef58bc7f7880072d761b9fc776e47  app/packages/app/e2e/browser/explorer-resize-performance.spec.ts
-c7bee506160d83468283558eee6c6c57b2f98a401efda94acd860da6bb687501  app/packages/app/e2e/browser/explorer-sidebar.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
-b9548c3cbf45f4c1259e6df0f8813b0211ef3fc289b9ed80c14bed1025c76d5d  app/packages/app/e2e/browser/file-explorer-context-actions.spec.ts
 c3aca6f05ff4844e58ee3d5a95851507481f2a719ff03c6dd56cee5c56e45ba9  app/packages/app/e2e/browser/file-explorer-filter.spec.ts
 eb43bea58646fc5acc75cadaff82ccab8557e5d8324450535f857aac24bbe17a  app/packages/app/e2e/browser/file-link-context-menu.spec.ts
 b64325ce704ae02cbe1b07712ceb14d1402184c65f93750a1ea1f5953373a912  app/packages/app/e2e/browser/file-transition.spec.ts
 9e7249980afa519841bf87c8bdec5104bfbde7bc7272ed87105495cd45512ab1  app/packages/app/e2e/browser/file-view-scroll.spec.ts
 8b17bcf710d636fd3cb1ff19f5962e234c608dd96152413710457eb565263c44  app/packages/app/e2e/browser/folder-links.spec.ts
-b2f68d222d03282b4e8f5f58de5344bdcc77e7f261832de3997e2344053469ca  app/packages/app/e2e/browser/fork-workspace-setup-gate.spec.ts
 e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/app/e2e/browser/hoplite-model-discovery.real.spec.ts
 7adea4c73995e5319c4319f4a8b6c2693ce3ab458d7d5f7a585b81918e1a8573  app/packages/app/e2e/browser/icon-button-focus-ring.spec.ts
 7db21b39059dca4fe9caa9ec45d6cf693046ea3f396bece8426171d1f542e59b  app/packages/app/e2e/browser/import-session.opencode.real.spec.ts
@@ -117,12 +114,10 @@ e5ff9310f6d10313f9a75a53098bf758e03753f27ef4af12e92008f56c4ff487  app/packages/a
 77ddfa7ba2da495adc0f64a3c55ad7f87e33aafeb42f9c91f5117cdc216c0f36  app/packages/app/e2e/browser/mermaid-streaming.spec.ts
 42651b0cfbdb02022660025bd642854cb3f9c5fe72b0884232c3e63bd418172f  app/packages/app/e2e/browser/new-agent-draft-close.spec.ts
 5030d8377cc23d7d65a92b17e4d057e775ec56fb58fa1d50b770cff94316aa6a  app/packages/app/e2e/browser/new-tab-startup.spec.ts
-7c949c1ff6b04d24935256a9a9f3f7cb2a5cf2fcfd226135cf0990196b644d37  app/packages/app/e2e/browser/new-workspace-codex-mode-preferences.spec.ts
 335833979b9a6b9336bf4f9ffa0a8d678f4d652e926c0bae4739fc37223f0349  app/packages/app/e2e/browser/new-workspace-composer-draft.spec.ts
 c5426bedcbe5fa7028c99a65f1d33c9291a10dcc70281eac876bbb88b1a8d3c1  app/packages/app/e2e/browser/new-workspace-entry.spec.ts
 ed71713f31af419f0bd688bc5664c1a0dbce648893dbb3329dc2744610dcbc60  app/packages/app/e2e/browser/new-workspace-isolation-memory.spec.ts
 024d8001772d555c3c853335dfc1a09646e3a5e46ee4f7cb9e33f3db989c26ef  app/packages/app/e2e/browser/new-workspace-live-pin.spec.ts
-b04d3d26a9fb72696ec70dc1390a69e1429880cdbf70f4e163fad941f4337890  app/packages/app/e2e/browser/new-workspace-mode-cycle-safety.spec.ts
 20d1a6306282d85ca5c7d1c6f4393efc2408697f081bdb002cb1cf80a4505f24  app/packages/app/e2e/browser/new-workspace-model-memory.real.spec.ts
 4770474110240e2e9132f956c36b6a49353bffafdd7e26334f700d2ffbc849d6  app/packages/app/e2e/browser/new-workspace-model-memory.spec.ts
 d26432b05b1e276c29f4ba87b6187a2a709ba8bf6de3aa79ce6617522a7718c6  app/packages/app/e2e/browser/new-workspace-model-recovery.spec.ts
@@ -1368,8 +1363,6 @@ dce69392a8dcd820a71cc3c2322eff4674b864bd86150c180b9ade13b5571615  app/packages/a
 847bd05f36f04c509f3b7de23e5b4c5193757a82288beb2ce6b9f299cfcf48a3  app/packages/app/src/composer/provider-switch/provider-switch.test.ts
 4c6110a9e10200d0d148e0385832ce33013a096d56a1312ef0b0174a2f1c1abc  app/packages/app/src/composer/provider-switch/store.test.ts
 fc88104ce02a21fa0e0d12a9feb72280eb706f05896564b3e080a9b9a21122b8  app/packages/app/src/composer/provider-switch/store.ts
-5b0b7e30226d3abc40b5bdfc878f9934c672221dffcd4bf1951c3b33057c203e  app/packages/app/src/composer/queue/actions.test.ts
-a9698358cd47a0d2ecf68b48410601510980be55dbbcaeeb8d5ef46611be68c9  app/packages/app/src/composer/queue/actions.ts
 42af60671b466319d541104e2f6076996ef9171dab541ce522092fe7a29628b0  app/packages/app/src/composer/recall.test.ts
 1eedd14a70869f52e4fe76642732aeca044f6d1aece876775e94fecaa3921593  app/packages/app/src/composer/recall.ts
 c549cdbec8487fe49a20d7e0b20024c296c6501edf33c800efc266ee052a0d1c  app/packages/app/src/composer/session.tsx
@@ -2199,9 +2192,7 @@ fe896a6c77611359f1402f5617eb6a9e46c4e4ed08c426a9610fc9fc49c92916  app/packages/a
 c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/app/src/screens/new-workspace/existing-worktrees.ts
 844f8be6038171af6cb7bc2d95cf2dbabebbf6217c3ca9ebb4f2adc2e091ed77  app/packages/app/src/screens/new-workspace/form/field-trigger.tsx
 b71a6ecb19dd82212db059a37aefc06ec9fab90b09806ae731d417758fc0eb71  app/packages/app/src/screens/new-workspace/form/icons.tsx
-7fd64bae5136e5c0ad8bd4a2585dd497daa6fbdbb73aa10a9d3946f5ce1681ff  app/packages/app/src/screens/new-workspace/form/index.tsx
 ba6a4219cc84478953e405262ca896319622ff470c6553e54b75c6a61b668e60  app/packages/app/src/screens/new-workspace/form/launch-control.tsx
-80c9cc8ac94bbadc320879a3027285284891ee27c58440b3c165af1b20372dd2  app/packages/app/src/screens/new-workspace/form/options.tsx
 8b5310de7696af9acbf4801975790c9e325cf0039c0d88eedf6182f47f193e8c  app/packages/app/src/screens/new-workspace/form/ref-picker-toolbar.tsx
 65fbe9891247afa6c5681226fdefa371a07e121e2915f0e9377739f779fb2c22  app/packages/app/src/screens/new-workspace/import-session-button.tsx
 1bf1a3e5c5757c44a4601f3b0fea5ccd090ce1da80f51714388477552a5cd51a  app/packages/app/src/screens/new-workspace/project-icon-targets.test.ts

@@ -152,7 +152,7 @@ test.describe("New workspace metadata row layout", () => {
 
     for (const width of [1440, 1100]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("new-workspace-setup")).toContainText("Chat");
+      await expect(page.getByTestId("new-workspace-ref-picker-row")).toContainText("Chat");
       await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
       await expect(async () => {
         const boxes = await Promise.all([
@@ -181,7 +181,7 @@ test.describe("New workspace metadata row layout", () => {
     await expect(draft).toHaveValue("Keep this unsent setup draft.");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await expect(page.getByTestId("new-workspace-setup-scroll")).toBeVisible();
+    await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
     await expect(page.getByTestId("new-workspace-mobile-title")).toBeInViewport();
     await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
     await expect(project).toBeInViewport();
@@ -248,7 +248,7 @@ test.describe("New workspace metadata row layout", () => {
     await selectBranchInPicker(page, LONG_BRANCH_NAME);
 
     const composer = page.locator('[data-testid="message-input-root"]:visible');
-    const metadataRow = page.getByTestId("new-workspace-setup");
+    const metadataRow = page.getByTestId("new-workspace-ref-picker-row");
     await expect(composer).toBeVisible();
     await expect(metadataRow).toBeVisible();
     await expect(page.getByTestId("new-workspace-start-suggestions")).toHaveCount(0);
@@ -273,7 +273,7 @@ test.describe("New workspace metadata row layout", () => {
     }
 
     await page.setViewportSize({ width: 320, height: 740 });
-    await expect(page.getByTestId("new-workspace-setup-scroll")).toBeVisible();
+    await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
     const compactControls = await metadataRow
       .getByRole("button")
       .evaluateAll(measureControlRightEdges);

@@ -3223,7 +3223,9 @@ async function longPressFileHeader(page: Page, header: Locator): Promise<void> {
   if (!bounds) throw new Error("File header has no bounds");
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(600);
+  // Release only once the long press has selected the file. A fixed hold races the app's long
+  // press timer on a loaded runner and ends as a click, which toggles the file.
+  await expect(header).toHaveAttribute("aria-selected", "true");
   await page.mouse.up();
 }
 

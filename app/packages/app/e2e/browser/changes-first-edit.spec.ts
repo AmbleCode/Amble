@@ -44,7 +44,8 @@ async function expectReadmeDiff(page: Page, additions: number) {
 async function openDiffFromNewTabPanel(page: Page) {
   const add = page.getByTestId("workspace-new-tab-button").filter({ visible: true }).first();
   await expect(add).toBeVisible({ timeout: 30_000 });
-  for (const width of [1400, 800]) {
+  // Below 900px the center column is narrow enough to swap the tab row for the compact header.
+  for (const width of [1400, 900]) {
     await page.setViewportSize({ width, height: 900 });
     await add.click();
     await page.screenshot({ path: test.info().outputPath(`add-menu-${width}.png`) });

@@ -117,9 +117,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/custom-model-removal.spec.ts`
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
+- `packages/app/e2e/browser/explorer-sidebar.spec.ts`
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
 - `packages/app/e2e/browser/file-editing.spec.ts`
 - `packages/app/e2e/browser/file-explorer-collapse.spec.ts`
+- `packages/app/e2e/browser/file-explorer-context-actions.spec.ts`
+- `packages/app/e2e/browser/fork-workspace-setup-gate.spec.ts`
 - `packages/app/e2e/browser/host-appearance.spec.ts`
 - `packages/app/e2e/browser/host-confirmation.spec.ts`
 - `packages/app/e2e/browser/host-version-after-daemon-restart.spec.ts`
@@ -128,12 +131,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/launcher-tab.spec.ts`
 - `packages/app/e2e/browser/metadata-generation-settings.spec.ts`
 - `packages/app/e2e/browser/model-search-across-providers.spec.ts`
+- `packages/app/e2e/browser/new-workspace-codex-mode-preferences.spec.ts`
 - `packages/app/e2e/browser/new-workspace-dictation-submit.spec.ts`
 - `packages/app/e2e/browser/new-workspace-host-project-preservation.spec.ts`
 - `packages/app/e2e/browser/new-workspace-launch-composer.spec.ts`
 - `packages/app/e2e/browser/new-workspace-launch-memory.spec.ts`
 - `packages/app/e2e/browser/new-workspace-launch-terminal.spec.ts`
 - `packages/app/e2e/browser/new-workspace-meta-row-layout.spec.ts`
+- `packages/app/e2e/browser/new-workspace-mode-cycle-safety.spec.ts`
 - `packages/app/e2e/browser/new-workspace.spec.ts`
 - `packages/app/e2e/browser/notification-settings.spec.ts`
 - `packages/app/e2e/browser/onboarding.spec.ts`
@@ -569,6 +574,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/input/state.test.ts`
 - `packages/app/src/composer/input/state.ts`
 - `packages/app/src/composer/pill-styles.ts`
+- `packages/app/src/composer/queue/actions.test.ts`
+- `packages/app/src/composer/queue/actions.ts`
 - `packages/app/src/composer/queue/track.tsx`
 - `packages/app/src/composer/queue/view.test.ts`
 - `packages/app/src/composer/queue/view.ts`
@@ -941,6 +948,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/schedules/use-schedule-form-model.test.tsx`
 - `packages/app/src/screens/new-workspace-initial-context.ts`
 - `packages/app/src/screens/new-workspace-screen.tsx`
+- `packages/app/src/screens/new-workspace/form/index.tsx`
+- `packages/app/src/screens/new-workspace/form/options.tsx`
 - `packages/app/src/screens/new-workspace/project-picker.ts`
 - `packages/app/src/screens/new-workspace/screen-presence.test.ts`
 - `packages/app/src/screens/new-workspace/screen-presence.ts`

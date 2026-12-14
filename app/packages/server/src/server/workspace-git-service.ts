@@ -1070,6 +1070,12 @@ export class WorkspaceGitServiceImpl implements WorkspaceGitService {
     this.assertNotDisposed();
     cwd = resolve(cwd);
     const request = this.normalizeRefreshRequest(options, "getSnapshot");
+    // Refresh asks for what is on disk now, so branch lists must not answer from their cache.
+    if (options?.force && options.reason === "manual-refresh") {
+      this.branchSuggestionsCache.clear();
+      this.localBranchCache.clear();
+      this.branchValidationCache.clear();
+    }
     const target = this.ensureWorkspaceTarget(cwd);
     // Restoration clears folderMissing before the fresh snapshot is ready.
     if (target.folderRestorePromise) {

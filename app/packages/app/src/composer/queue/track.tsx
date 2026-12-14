@@ -26,6 +26,7 @@ import { COMPOSER_PADDING_HORIZONTAL } from "@/composer/input/toolbar-rails";
 import { placeOfRow, rememberEditPlace } from "@/features/queueing/host-queue/edit-place";
 import { QueuedImages } from "@/features/queueing/host-queue/images";
 import { QueueMessageText } from "@/features/queueing/host-queue/message";
+import { useQueuedImages } from "@/features/queueing/host-queue/previews";
 import { QueueReorderList, type QueuePlace } from "@/features/queueing/reorder";
 import { QueueScroll } from "@/features/queueing/reorder/queue-scroll";
 import { QueueCard } from "@/features/queueing/reorder/row";
@@ -96,6 +97,7 @@ export function ComposerQueueTrack({
       editQueuedMessage({
         model,
         messageId,
+        localImages: useQueuedImages.getState().images.get(messageId),
         restore: (message) => {
           onRestore(message);
           rememberEditPlace(serverId, agentId, placeOfRow(queue.items, messageId));

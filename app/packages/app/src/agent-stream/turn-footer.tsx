@@ -223,7 +223,10 @@ function CompletedTurnFooter({
       />
       <ReplyReactions messageId={getAssistantReply(items[startIndex])?.messageId} />
       <ReplySpeedLabel metrics={turnMetrics} />
-      <SafetyReportButton getContent={getContent} />
+      {/* Its touch target is taller than the row, so it overflows the row instead of growing it. */}
+      <View style={stylesheet.turnFooterAction}>
+        <SafetyReportButton getContent={getContent} />
+      </View>
     </View>
   );
 }
@@ -258,6 +261,10 @@ const stylesheet = StyleSheet.create((theme) => ({
     alignSelf: "stretch",
     minHeight: TURN_FOOTER_CONTENT_HEIGHT + TURN_FOOTER_BOTTOM_SPACING,
     paddingBottom: TURN_FOOTER_BOTTOM_SPACING,
+  },
+  turnFooterAction: {
+    height: TURN_FOOTER_CONTENT_HEIGHT,
+    justifyContent: "center",
   },
   turnFooterContent: {
     height: TURN_FOOTER_CONTENT_HEIGHT,

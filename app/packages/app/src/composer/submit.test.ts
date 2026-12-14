@@ -148,6 +148,42 @@ describe("submitAgentInput", () => {
     },
   );
 
+  it("returns a failed message beside an attachment added while it was pending", async () => {
+    let revision = 0;
+    let text = "first message";
+    let attachments = ["first.txt"];
+    const setUserInput = (next: string) => {
+      text = next;
+      revision++;
+    };
+    const setAttachments = (next: string[]) => {
+      attachments = next;
+      revision++;
+    };
+    const deferred = createDeferredPromise<void>();
+    const result = submitAgentInput({
+      message: text,
+      attachments,
+      isAgentRunning: false,
+      canSubmit: true,
+      queueMessage: vi.fn(),
+      submitMessage: () => deferred.promise,
+      clearDraft: vi.fn(),
+      setUserInput,
+      setAttachments,
+      readUserInput: () => text,
+      prependAttachments: (sent) => setAttachments([...sent, ...attachments]),
+      getDraftRevision: () => revision,
+      setSendError: vi.fn(),
+      setIsProcessing: vi.fn(),
+    });
+    setAttachments(["second.txt"]);
+    deferred.reject(new Error("offline"));
+    expect(await result).toBe("failed");
+    expect(text).toBe("first message");
+    expect(attachments).toEqual(["first.txt", "second.txt"]);
+  });
+
   it("preserves the composer before an in-flight submit resolves when requested", async () => {
     const deferred = createDeferredPromise<void>();
     const attachments = [{ id: "img-1" }];

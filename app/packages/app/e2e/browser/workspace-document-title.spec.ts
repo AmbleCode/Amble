@@ -8,6 +8,7 @@ import {
 } from "../support/helpers/file-explorer";
 import { openSettingsSection } from "../support/helpers/settings";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
+import { setupModal } from "../support/helpers/onboarding";
 import { openSidebarSettings } from "../support/helpers/quick-access";
 
 test("file title retires across Settings and guide while its tab and unsaved draft survive", async ({
@@ -59,18 +60,18 @@ test("file title retires across Settings and guide while its tab and unsaved dra
   await openSettingsSection(page, "about");
   await expect(page).toHaveTitle("Amble");
   await page.getByTestId("product-walkthrough-open").click();
-  await expect(page).toHaveURL(/\/walkthrough(?:\?|$)/);
-  const skip = page.getByRole("button", { name: "Skip to video", exact: true });
-  await expect(skip).toBeVisible();
+  // The guide is setup, shown as a modal over Settings rather than its own route.
+  const guide = setupModal(page);
+  await expect(guide).toBeVisible();
+  await expect(page).toHaveURL(/\/settings\/about(?:\?|$)/);
   await expect(page).toHaveTitle("Amble");
-  await skip.click();
-  const close = page.getByRole("button", { name: "Close guide", exact: true });
+  const close = guide.getByRole("button", { name: "Skip setup", exact: true });
   await expect(close).toBeVisible();
-  await expect(page).toHaveTitle("Amble");
   await close.focus();
   await expect(close).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath("guide-title.png"), animations: "disabled" });
   await page.keyboard.press("Enter");
+  await expect(guide).toHaveCount(0);
   await expect(page).toHaveURL(/\/settings\/about(?:\?|$)/);
   await expect(page).toHaveTitle("Amble");
   await page.getByRole("button", { name: "Back to workspace", exact: true }).click();

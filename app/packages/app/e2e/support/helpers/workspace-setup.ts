@@ -11,6 +11,7 @@ import { getServerId } from "./server-id";
 import { withProjectOwnership } from "./project-ownership";
 import { switchWorkspaceViaSidebar } from "./workspace-ui";
 import { openMobileAgentSidebar } from "./sidebar";
+import { openSidebarHistory } from "./quick-access";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 type WorkspaceSetupDaemonClient = Pick<
@@ -297,7 +298,7 @@ export async function navigateToWorkspaceViaSidebar(
 }
 
 export async function leaveWorkspaceViaHistory(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await openSidebarHistory(page);
   await expect(page).toHaveURL(/\/sessions$/, { timeout: 30_000 });
 }
 

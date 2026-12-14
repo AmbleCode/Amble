@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
@@ -506,7 +507,10 @@ test("keeps the app open and shows the error when the host rejects a download", 
   await page.getByRole("menuitem", { name: "Download", exact: true }).click();
 
   await expect(
-    page.getByText("Failed to download file (HTTP 404).", { exact: true }),
+    page.getByText(
+      "The computer could not send the file (HTTP 404). Try Download again. (FILE_DOWNLOAD_HTTP_FAILED)",
+      { exact: true },
+    ),
   ).toBeVisible();
   expect(page.url()).toBe(workspaceUrl);
 

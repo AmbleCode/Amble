@@ -106,8 +106,13 @@ test.describe("Composer queue", () => {
 
       await test.step("the keyboard moves it back down a place", async () => {
         await queueGrip(page, third).focus();
+        // Each key waits for the drag to take in the one before it, as its announcement says.
+        const announced = page.getByRole("status").filter({ hasText: /draggable item/i });
         await page.keyboard.press("Space");
+        await expect(announced).toContainText("was moved over droppable area");
+        const pickedUp = await announced.innerText();
         await page.keyboard.press("ArrowDown");
+        await expect(announced).not.toHaveText(pickedUp);
         await page.keyboard.press("Space");
         await expectQueueOrder(page, [first, third, second]);
       });
