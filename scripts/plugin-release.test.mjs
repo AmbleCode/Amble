@@ -4,7 +4,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
+  assertReleasedHere,
   APP_CATALOG,
   bump,
   check,
@@ -214,4 +216,11 @@ test('catalogue edits find fields before the id and ignore nested ones', async (
   assert.equal(parsed[0].demo.license, 'nested');
   assert.equal(parsed[1].license, 'MIT');
   assert.equal(next, text.replace('"license": "MIT",\n    "id": "org"', '"license": "Apache-2.0",\n    "id": "org"'));
+});
+
+test('add-ons with their own release are refused here', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  for (const id of ['amble-design', 'video-editor'])
+    assert.throws(() => assertReleasedHere(root, id), /released from/);
+  assert.doesNotThrow(() => assertReleasedHere(root, 'github-panel'));
 });

@@ -9,6 +9,8 @@
 //       list changes so the pull request shows what the release will ship.
 //   node scripts/plugin-release.mjs check <id> <version>
 //       Every pin agrees with <version>, the release tag matches, and the plugin may be listed.
+//   node scripts/plugin-release.mjs released-here <id>
+//       Fails for add-ons that are released from their own repository.
 //   node scripts/plugin-release.mjs feed --file <addons.json> --id <id> --version <v> --zip <zip>
 //       Writes the next revision of the public add-on feed (AmbleCode/extensions) with this release.
 //   node scripts/plugin-release.mjs catalogue --file <addons.json> --id <id>
@@ -136,6 +138,12 @@ function tracked(root, directory) {
     .split('\0')
     .filter(Boolean)
     .map((name) => name.slice(directory.length + 1));
+}
+
+/** Add-ons that are released from their own repository are never released from here. */
+export function assertReleasedHere(root, id) {
+  const standalone = standaloneOf(root, id);
+  assert.ok(!standalone?.releasesItself, `${id} is released from ${standalone?.repository}, not from here.`);
 }
 
 /** Sets one string field of the catalogue entry with this id, leaving the rest of the text as it is. */
@@ -353,6 +361,8 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     for (const name of added) console.log(`  + ${name}`);
     for (const name of removed) console.log(`  - ${name}`);
     console.log(`After review and merge, tag the exported public commit ${sourceTag(id, version)}.`);
+  } else if (command === 'released-here') {
+    assertReleasedHere(root, id);
   } else if (command === 'check') {
     check(root, id, version);
     console.log(`${id} ${version} is ready to release as ${releaseTag(id, version)}.`);
@@ -399,7 +409,7 @@ export function main(args = process.argv.slice(2), root = ROOT) {
     console.log(`copied=${result.copied.length}\nremoved=${result.removed.length}`);
     for (const name of result.removed) console.log(`  - ${name}`);
   } else {
-    throw new Error('Use bump, check, feed, catalogue or standalone. See the header of scripts/plugin-release.mjs.');
+    throw new Error('Use bump, check, released-here, feed, catalogue or standalone. See the header of scripts/plugin-release.mjs.');
   }
 }
 

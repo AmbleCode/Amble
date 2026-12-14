@@ -3,6 +3,7 @@
   "addons": {
     "amble-design": {
       "repository": "AmbleCode/amble-design",
+      "releasesItself": true,
       "keep": [
         ".github/**",
         ".gitignore",
@@ -15,6 +16,7 @@
     },
     "video-editor": {
       "repository": "AmbleCode/amble-video-editor",
+      "releasesItself": true,
       "keep": [
         ".github/**",
         ".gitignore",
