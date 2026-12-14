@@ -99,6 +99,6 @@ describe("capability switches", () => {
     const view = render(<BotsPolicyControls data={base} actions={actions} />);
     for (const input of view.getAllByRole("checkbox"))
       expect((input as HTMLInputElement).disabled).toBe(true);
-    expect(view.getByText(/unavailable until the durable chat handoff is ready/)).toBeTruthy();
+    expect(view.getByText("Not available yet. Choices are kept.")).toBeTruthy();
   });
 });

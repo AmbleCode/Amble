@@ -245,13 +245,11 @@ test.each([
 ])("the Bots page and one Bot's overrides at %ipx", async (width, height) => {
   await page.viewport(width, height);
   await show();
-  await expect
-    .element(page.getByText("These settings apply to Bot conversations on Studio PC"))
-    .toBeVisible();
+  await expect.element(page.getByText("For Bot chats on Studio PC")).toBeVisible();
   await expect.element(page.getByTestId("bots-connection-calendar")).toBeVisible();
   await expect
     .element(page.getByTestId("bots-settings-scope-note"))
-    .toHaveTextContent("These settings don't change that.");
+    .toHaveTextContent("A chat's own agent tools follow its permission mode.");
   await expect.element(page.getByText("Connections: Ask every time. Turned on: 1")).toBeVisible();
   await expect.element(page.getByText("Run Bots on their own computer")).toBeVisible();
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);

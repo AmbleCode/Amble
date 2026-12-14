@@ -560,7 +560,8 @@ export const botsStandingResources = {
       manualHint: "すべて確認（初期設定）。",
       smart: "Smart",
       warningGeneral: "モデルは間違えます。判断は記録します。",
-      warningSmart: "低リスクは一度だけ承認、危険は拒否、不明やエラーは確認します。金銭、認証情報、削除、送信、共有、投稿は必ず確認します。モデルには渡りません。",
+      warningSmart:
+        "低リスクは一度だけ承認、危険は拒否、不明やエラーは確認します。金銭、認証情報、削除、送信、共有、投稿は必ず確認します。モデルには渡りません。",
       chainBad: "記録の検証に失敗。すべて確認します。({{code}})",
       modelHint: "設定済みのプロバイダーのみです。",
       noModels: "利用できるプロバイダーがありません。",
@@ -693,7 +694,8 @@ export const botsStandingResources = {
       manualHint: "모든 동작 확인(기본).",
       smart: "Smart",
       warningGeneral: "모델은 틀릴 수 있습니다. 결정은 기록됩니다.",
-      warningSmart: "위험이 낮으면 한 번 승인, 위험하면 거부, 불확실하거나 오류면 묻습니다. 돈, 자격 증명, 삭제, 전송, 공유, 게시는 항상 묻습니다. 모델에 전달되지 않습니다.",
+      warningSmart:
+        "위험이 낮으면 한 번 승인, 위험하면 거부, 불확실하거나 오류면 묻습니다. 돈, 자격 증명, 삭제, 전송, 공유, 게시는 항상 묻습니다. 모델에 전달되지 않습니다.",
       chainBad: "기록 검증 실패. 모든 동작을 확인합니다. ({{code}})",
       modelHint: "직접 설정한 제공업체만 사용합니다.",
       noModels: "준비된 제공업체가 없습니다.",
@@ -1243,7 +1245,8 @@ export const botsStandingResources = {
       manualHint: "每个操作都询问（默认）。",
       smart: "Smart",
       warningGeneral: "模型可能出错。决定会记录。",
-      warningSmart: "低风险批准一次，危险则拒绝，不确定或出错时询问你。金钱、凭据、删除、发送、分享和发布总是询问。这些不会发给模型。",
+      warningSmart:
+        "低风险批准一次，危险则拒绝，不确定或出错时询问你。金钱、凭据、删除、发送、分享和发布总是询问。这些不会发给模型。",
       chainBad: "日志校验失败。每个操作都询问。({{code}})",
       modelHint: "仅限你已设置的提供商。",
       noModels: "没有可用的提供商。",

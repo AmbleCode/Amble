@@ -327,12 +327,6 @@ function useComputerSettings({
   };
 }
 
-/**
- * The Bot's computer settings, shown in the Computer section of the Bot settings sidebar (it was
- * the standalone `BotsComputerPanel` until 2026-11-22). Presentation consumes the same
- * epoch-fenced controller and saved destination. The Bot's cloud desktop is not here: it is on the
- * Computer pane's Screen tab.
- */
 /** Only a Bot in Amble Cloud has somewhere to move back from. */
 function MoveBackRow({ serverId, onPress }: { serverId: string | null; onPress(): void }) {
   const { t } = useTranslation();
@@ -348,6 +342,12 @@ function MoveBackRow({ serverId, onPress }: { serverId: string | null; onPress()
   );
 }
 
+/**
+ * The Bot's computer settings, shown in the Computer section of the Bot settings sidebar (it was
+ * the standalone `BotsComputerPanel` until 2026-11-22). Presentation consumes the same
+ * epoch-fenced controller and saved destination. The Bot's cloud desktop is not here: it is on the
+ * Computer pane's Screen tab.
+ */
 export function BotsComputerSettings(props: BotsComputerSettingsProps) {
   const model = useComputerSettings(props);
   const desktopServerId = model.resolvedServerId;

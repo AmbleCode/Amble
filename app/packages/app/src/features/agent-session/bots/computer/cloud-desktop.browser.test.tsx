@@ -81,11 +81,7 @@ const port = (over: Partial<BotCloudDesktopPort> = {}): BotCloudDesktopPort => {
 test("unsupported host never claims a desktop and makes no request", async () => {
   const p = port();
   const un = mount(<BotCloudDesktop supported={false} online active port={p} />);
-  await expect
-    .element(
-      page.getByText("Update Amble here for cloud desktops."),
-    )
-    .toBeVisible();
+  await expect.element(page.getByText("Update Amble here for cloud desktops.")).toBeVisible();
   expect(p.ensure).not.toHaveBeenCalled();
   expect(page.getByText("Open desktop").elements()).toHaveLength(0);
   un();
