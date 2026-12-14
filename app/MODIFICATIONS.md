@@ -1107,6 +1107,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/meter.tsx`
 - `packages/app/src/usage/model.test.ts`
 - `packages/app/src/usage/model.ts`
+- `packages/app/src/usage/pinned.test.ts`
+- `packages/app/src/usage/pinned.ts`
 - `packages/app/src/usage/preferences.test.ts`
 - `packages/app/src/usage/preferences.ts`
 - `packages/app/src/usage/queries.ts`
