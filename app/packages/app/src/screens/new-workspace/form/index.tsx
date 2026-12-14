@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   useCallback,
   useMemo,
@@ -163,9 +162,7 @@ function useProjectPicker(
           project={item}
           iconDataUri={item ? (iconDataByProjectViewKey.get(item.viewKey) ?? null) : null}
           selectedServerId={selectedServerId}
-          disabled={
-            isPending || Boolean(item && !isProjectSelectable(item, supportsWorkspaceMultiplicity))
-          }
+          disabled={isPending || !item || !isProjectSelectable(item, supportsWorkspaceMultiplicity)}
         />
       );
     },

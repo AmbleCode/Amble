@@ -560,7 +560,7 @@ test("GitHub horizontal toolbar branch selector preserves switch, stash and rest
       branch,
     );
     await expect(
-      repositoryPanel(page).getByText("No uncommitted changes.", { exact: true }),
+      repositoryPanel(page).getByText("No local changes", { exact: true }),
     ).toBeVisible();
     const later = confirmNext(false);
     await chooseBranch(page, "main");

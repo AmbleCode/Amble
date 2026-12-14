@@ -108,8 +108,15 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId("remote-models-section")).toBeVisible();
     await expect(page.getByTestId("host-permissions-open")).toBeVisible();
     await page.getByTestId("host-permissions-open").click();
-    if (width > 600) await expectSettingsHeader(page, "Tools & prompts");
-    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
+    // The page the link was pressed on stays mounted, hidden, underneath the one it opens.
+    if (width > 600) {
+      await expect(page.getByTestId("page-title").filter({ visible: true })).toHaveText(
+        "Tools & prompts",
+      );
+    }
+    await expect(
+      page.getByTestId("host-remote-access-enabled-models").filter({ visible: true }),
+    ).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
     await expect(page.getByTestId("host-pair-device-page")).toBeVisible();

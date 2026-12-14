@@ -84,7 +84,6 @@ ed7ad81e7ee846377eefb36531425c500c6e1f9c135beaa9e49431298fc0bbda  app/packages/a
 bf4529e8b9e11e48a1bfc1fbec736e7d06419063b9fbcbaaa1a2b657a1bd9644  app/packages/app/e2e/browser/composer-bottom-spacing.spec.ts
 bde948c3f1ae99828c83fc939a1fd34435e3120b59bfc71a0bb28d2542fad8aa  app/packages/app/e2e/browser/composer-control-density.spec.ts
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
-c6b2123eddda2393aac95f639779485a8162525af3b8bdc59c16cf05f9f2909c  app/packages/app/e2e/browser/composer-focus-hint.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
 553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts
 4cf935bad0f88b4541b2212da671b9a7a12f88588ad8922178c98ea86003bf1b  app/packages/app/e2e/browser/content-width.spec.ts
@@ -2192,7 +2191,9 @@ fe896a6c77611359f1402f5617eb6a9e46c4e4ed08c426a9610fc9fc49c92916  app/packages/a
 c69d69711f95f8a837d4a6c5e537e2ac24ed33f8c7c1e76fb55bd10ef8384a97  app/packages/app/src/screens/new-workspace/existing-worktrees.ts
 844f8be6038171af6cb7bc2d95cf2dbabebbf6217c3ca9ebb4f2adc2e091ed77  app/packages/app/src/screens/new-workspace/form/field-trigger.tsx
 b71a6ecb19dd82212db059a37aefc06ec9fab90b09806ae731d417758fc0eb71  app/packages/app/src/screens/new-workspace/form/icons.tsx
+7fd64bae5136e5c0ad8bd4a2585dd497daa6fbdbb73aa10a9d3946f5ce1681ff  app/packages/app/src/screens/new-workspace/form/index.tsx
 ba6a4219cc84478953e405262ca896319622ff470c6553e54b75c6a61b668e60  app/packages/app/src/screens/new-workspace/form/launch-control.tsx
+80c9cc8ac94bbadc320879a3027285284891ee27c58440b3c165af1b20372dd2  app/packages/app/src/screens/new-workspace/form/options.tsx
 8b5310de7696af9acbf4801975790c9e325cf0039c0d88eedf6182f47f193e8c  app/packages/app/src/screens/new-workspace/form/ref-picker-toolbar.tsx
 65fbe9891247afa6c5681226fdefa371a07e121e2915f0e9377739f779fb2c22  app/packages/app/src/screens/new-workspace/import-session-button.tsx
 1bf1a3e5c5757c44a4601f3b0fea5ccd090ce1da80f51714388477552a5cd51a  app/packages/app/src/screens/new-workspace/project-icon-targets.test.ts

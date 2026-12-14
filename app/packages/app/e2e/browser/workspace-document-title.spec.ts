@@ -74,7 +74,7 @@ test("file title retires across Settings and guide while its tab and unsaved dra
   await expect(guide).toHaveCount(0);
   await expect(page).toHaveURL(/\/settings\/about(?:\?|$)/);
   await expect(page).toHaveTitle("Amble");
-  await page.getByRole("button", { name: "Back to workspace", exact: true }).click();
+  await page.getByTestId("settings-back-to-workspace").click();
   await expect(page).toHaveURL(workspaceUrl);
   await expectFileTabOpen(page, name);
   await expect(editor).toHaveText(draft.trim());

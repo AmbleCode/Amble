@@ -42,7 +42,7 @@ import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
 import { BotsStartComposer } from "../start-composer";
-import { BotsComposerSource } from "../composer-source-row";
+import { BotsComposerSource, BotsComposerSourceError } from "../composer-source-row";
 import { BotQuickActions, useQuickDraft } from "./quick-actions";
 import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
 import { prepareBotsCreationDraft } from "../creation-receipts";
@@ -431,7 +431,12 @@ export function BotsChat({
   const closeChat = useCallback(() => setSelection(null), []);
   const openCurrent = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
   const header = useMemo(
-    () => <BotsComposerSource value={source} onChange={changeSource} />,
+    () => (
+      <>
+        <BotsComposerSource value={source} onChange={changeSource} />
+        <BotsComposerSourceError value={source} />
+      </>
+    ),
     [changeSource, source],
   );
   return (

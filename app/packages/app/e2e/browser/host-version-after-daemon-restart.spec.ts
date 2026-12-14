@@ -72,7 +72,8 @@ test("host page shows the restarted daemon's version without reloading", async (
 async function readHelpHostVersion(page: Page, serverId: string): Promise<string> {
   await openSidebarHelp(page);
   const row = page.getByTestId(`sidebar-help-host-version-${serverId}`);
-  await expect(row).toBeVisible();
+  // The row reads Offline until the host connects, which is not a version to compare against.
+  await expect(row).toContainText(/v\d+\.\d+\.\d+/);
   const text = await row.innerText();
   await page.keyboard.press("Escape");
   return text;

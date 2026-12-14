@@ -265,6 +265,10 @@ export async function expectSettingsHeader(page: Page, title: string): Promise<v
 export async function openAddHostFlow(page: Page): Promise<void> {
   // "Add host" is now an item inside the host picker (a Combobox); open the
   // picker first, then pick it. The picker renders whenever a host exists.
+  // The scope header can still be loading; opening it before it renders would do nothing.
+  await expect(
+    page.locator('[data-testid="settings-scope-computer"]:visible').first(),
+  ).toBeVisible();
   await ensureSettingsScopeOpen(page, "computer");
   await page.getByTestId("settings-host-picker").click();
   await page.getByTestId("settings-add-host").click();

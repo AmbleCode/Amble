@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ReactElement } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -61,19 +60,7 @@ export function ProjectOption({
       ) : undefined,
     [iconDataUri, project],
   );
-  // The one row that is not a project: starting a chat with no workspace.
-  if (!project) {
-    return (
-      <ComboboxItem
-        testID="new-workspace-project-picker-no-project"
-        label={option.label}
-        selected={selected}
-        active={active}
-        disabled={disabled}
-        onPress={onPress}
-      />
-    );
-  }
+  if (!project) return <View key={option.id} />;
   return (
     <ComboboxItem
       testID={`new-workspace-project-picker-option-${project.viewKey}`}

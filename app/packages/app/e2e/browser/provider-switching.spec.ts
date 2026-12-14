@@ -466,6 +466,9 @@ test.describe.serial("Provider switching in chat", () => {
       await openAgentRoute(page, workspace);
       await expectComposerVisible(page);
       await submitMessage(page, failingPrompt);
+      // The composer clears before the host has the message, and until it does the chat is
+      // still idle and would pass for finished.
+      await expect(page.getByTestId("user-message")).toHaveAttribute("aria-busy", "false");
       const failed = await workspace.client.waitForFinish(workspace.agentId, 30_000);
       expect(failed.status).toBe("error");
 

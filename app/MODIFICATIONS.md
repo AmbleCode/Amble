@@ -109,6 +109,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
 - `packages/app/e2e/browser/composer-autocomplete.spec.ts`
 - `packages/app/e2e/browser/composer-diff-stat.spec.ts`
+- `packages/app/e2e/browser/composer-focus-hint.spec.ts`
 - `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/composer-queue.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
@@ -948,8 +949,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/schedules/use-schedule-form-model.test.tsx`
 - `packages/app/src/screens/new-workspace-initial-context.ts`
 - `packages/app/src/screens/new-workspace-screen.tsx`
-- `packages/app/src/screens/new-workspace/form/index.tsx`
-- `packages/app/src/screens/new-workspace/form/options.tsx`
 - `packages/app/src/screens/new-workspace/project-picker.ts`
 - `packages/app/src/screens/new-workspace/screen-presence.test.ts`
 - `packages/app/src/screens/new-workspace/screen-presence.ts`

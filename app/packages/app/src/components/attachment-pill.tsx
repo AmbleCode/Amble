@@ -155,6 +155,12 @@ export function AttachmentThumbnail({
   return <Image source={source} style={[styles.thumbnail, dimensions]} onError={onError} />;
 }
 
+/** The same preview for an image that arrived with its bytes, such as a host's copy. */
+export function AttachmentUriThumbnail({ uri }: { uri: string }) {
+  const source = useMemo(() => ({ uri }), [uri]);
+  return <Image source={source} style={styles.thumbnail} />;
+}
+
 const ThemedX = withUnistyles(X);
 const iconForegroundMutedMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 

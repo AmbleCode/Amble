@@ -79,6 +79,8 @@ export function QueuePanel({
 
 const styles = StyleSheet.create((theme) => ({
   controls: { alignItems: "flex-start" },
-  content: { gap: theme.spacing[2] },
+  // Web views do not shrink unless told to. Without this the queue keeps its full height and
+  // pushes the message input out of a short composer.
+  content: { flexShrink: 1000, minHeight: 0, gap: theme.spacing[2] },
   hidden: { display: "none" },
 }));
