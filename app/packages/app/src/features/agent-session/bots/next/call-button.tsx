@@ -8,7 +8,7 @@ import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
-import { useOptionalToast } from "@/contexts/toast-context";
+import { useOptionalToast } from "@/contexts/toast-api-context";
 import { BotsCallPanel } from "../call-panel";
 import { buttonGlyph } from "../kit/components/icon";
 import { useBotsStrings } from "../kit/strings";

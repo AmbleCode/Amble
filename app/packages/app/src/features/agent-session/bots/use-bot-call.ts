@@ -3,7 +3,7 @@
 // nothing; the call runs with that chat's instructions, history and permissions.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { useOptionalToast } from "@/contexts/toast-context";
+import { useOptionalToast } from "@/contexts/toast-api-context";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { liveCallVoiceFor } from "@/features/voice/reply-speech";
 import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
