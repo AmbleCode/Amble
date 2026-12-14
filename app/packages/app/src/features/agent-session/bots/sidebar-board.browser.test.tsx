@@ -307,9 +307,9 @@ test("project room shows the org chart in the sidebar and keeps the main sidebar
     await expect.element(page.getByTestId("bot-project-org-bot-seo")).toBeVisible();
     await expect.element(page.getByTestId("bot-project-org-bot-videos")).toBeVisible();
     // The org chart already lists the members, so the sidebar has no separate member list,
-    // and the org chart comes before the project name and the Pages row.
+    // and the org chart comes before the Space row and the project name.
     await expect.element(page.getByTestId("bot-project-room-bots")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("bot-project-pages-row")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-space-row")).toBeVisible();
     await shot("2-project-room");
 
     // The main sidebar stays; no per-bot chat list replaces it, and no Back is needed.
@@ -321,7 +321,7 @@ test("project room shows the org chart in the sidebar and keeps the main sidebar
   }
 });
 
-test("project sidebar opens Pages from a row and Back returns to settings", async () => {
+test("project sidebar's Space row opens the project Space and its pages", async () => {
   const cleanup = await mount(1440);
   try {
     await page.getByRole("button", { name: "Open project Growth", exact: true }).click();
@@ -333,28 +333,20 @@ test("project sidebar opens Pages from a row and Back returns to settings", asyn
     // Bots look pages up with tools; there is no per-chat page picker.
     await expect.element(page.getByText("Page to include")).not.toBeInTheDocument();
     await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("bot-project-pages")).not.toBeInTheDocument();
-
-    await page.getByTestId("bot-project-pages-row").click();
-    await expect.element(page.getByTestId("bot-project-pages")).toBeVisible();
-    await expect.element(page.getByText("Editorial calendar")).toBeVisible();
-    await shot("8-coordinator-and-pages");
-
-    await page.getByTestId("bot-project-pages-back").click();
-    await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
-    await expect.element(page.getByTestId("bot-project-pages")).not.toBeInTheDocument();
+    const row = page.getByTestId("bot-project-space-row");
+    await expect.element(row).toHaveTextContent("Space1 page");
 
     await page.getByTestId("bot-project-sidebar-close").click();
     await expect.element(page.getByTestId("bot-project-sidebar")).not.toBeInTheDocument();
     await expect.element(page.getByTestId("bot-conversation-landing")).toBeVisible();
     await page.getByTestId("bot-project-settings-toggle").click();
     await expect.element(page.getByTestId("bot-project-sidebar")).toBeVisible();
+    await shot("8-space-row");
 
-    await page.getByTestId("bot-project-pages-row").click();
-    await page.getByTestId("bot-project-page-calendar").click();
+    await row.click();
+    await expect.element(page.getByText("Editorial calendar").first()).toBeVisible();
     await expect.element(page.getByTestId("bot-conversation-landing")).not.toBeInTheDocument();
-    await expect.element(page.getByTestId("bot-project-pages")).toBeVisible();
-    await shot("9-page-open");
+    await shot("9-space-open");
   } finally {
     await cleanup();
   }

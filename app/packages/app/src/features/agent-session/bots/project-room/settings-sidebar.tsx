@@ -1,23 +1,15 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
-import { StyleSheet, withUnistyles } from "react-native-unistyles";
-import { ChevronRight, Settings2 } from "lucide-react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { Settings2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { PressHighlight } from "@/components/ui/press-highlight";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData, BotsProject } from "../model";
 import { BotsProjectSettings, type ProjectBoardProps } from "../project-board";
-import { projectPages } from "./coordinator";
 import { SettingsSidebarShell } from "../settings-sidebar-shell";
-import { ProjectPagesList } from "./pages-sidebar";
 import { RoomItems } from "./room-items";
-
-const MutedChevron = withUnistyles(ChevronRight, (theme) => ({
-  color: theme.colors.foregroundMuted,
-  size: theme.iconSize.md,
-}));
 
 const EXPANDED = { expanded: true };
 const COLLAPSED = { expanded: false };
@@ -52,47 +44,15 @@ export function ProjectSettingsToggle({ open, toggle }: { open: boolean; toggle(
   );
 }
 
-function SidebarRow({
-  label,
-  value,
-  onPress,
-  testID,
-}: {
-  label: string;
-  value: string;
-  onPress(): void;
-  testID: string;
-}) {
-  return (
-    <PressHighlight
-      accessibilityRole="button"
-      accessibilityLabel={`${label}, ${value}`}
-      onPress={onPress}
-      style={styles.row}
-      testID={testID}
-    >
-      <Text style={styles.rowLabel}>{label}</Text>
-      <View style={styles.rowTrailing}>
-        <Text style={styles.rowValue} numberOfLines={1}>
-          {value}
-        </Text>
-        <MutedChevron />
-      </View>
-    </PressHighlight>
-  );
-}
-
 /**
- * The room's right-hand sidebar. Its first view holds the project's settings (name, Space, org
- * chart and removal, from the existing project settings owner) and a Pages row; Pages opens a
- * second view with a Back button. Both views edit the same saved project data as the Projects list.
+ * The room's right-hand sidebar: the project's settings (org chart, Space, name and removal, from
+ * the existing project settings owner). Its Space row opens the Space, where the pages are. It
+ * edits the same saved project data as the Projects list.
  */
 export function ProjectSidebar({
   data,
   project,
   board,
-  openPage,
-  newPage,
   chats,
   close,
 }: {
@@ -101,38 +61,11 @@ export function ProjectSidebar({
   /** The Coordinator's chats, shown as a regular bot's Chats group is. */
   chats?: ReactNode;
   board: Omit<ProjectBoardProps, "data" | "settingsRequest" | "settingsRequestHandled">;
-  openPage(pageId: string): void;
-  newPage(): void;
   /** Kept for callers; the org chart replaced the member list. */
   openBot?(dotId: string): void;
   close(): void;
 }) {
   const { t } = useTranslation();
-  const [view, setView] = useState<"settings" | "pages">("settings");
-  const showPages = useCallback(() => setView("pages"), []);
-  const showSettings = useCallback(() => setView("settings"), []);
-  const count = projectPages(data, project).length;
-  const afterOrgChart = useMemo(
-    () => (
-      <SidebarRow
-        label={t("Pages")}
-        value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
-        onPress={showPages}
-        testID="bot-project-pages-row"
-      />
-    ),
-    [count, showPages, t],
-  );
-  if (view === "pages")
-    return (
-      <ProjectPagesList
-        data={data}
-        project={project}
-        openPage={openPage}
-        newPage={newPage}
-        back={showSettings}
-      />
-    );
   return (
     <SettingsSidebarShell
       title={t("Project settings")}
@@ -141,13 +74,7 @@ export function ProjectSidebar({
       closeTestID="bot-project-sidebar-close"
       close={close}
     >
-      <BotsProjectSettings
-        {...board}
-        data={data}
-        project={project}
-        close={close}
-        afterOrgChart={afterOrgChart}
-      />
+      <BotsProjectSettings {...board} data={data} project={project} close={close} spaceRow />
       <RoomItems data={data} project={project} />
       {chats ? (
         <View testID="bot-project-chats">
@@ -170,19 +97,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingTop: theme.spacing[4],
     paddingBottom: theme.spacing[2],
   },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: theme.spacing[2],
-    minHeight: 44,
-    paddingHorizontal: theme.spacing[2],
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  rowLabel: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
-  rowTrailing: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
-  rowValue: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   toggle: { flexShrink: 1, minWidth: 0 },
   tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
 }));

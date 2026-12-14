@@ -68,7 +68,6 @@ import { BotMentionProvider, useBotMentionRouter } from "./mentions";
 import { useBotRosterActions } from "./roster-menu";
 import {
   addDot,
-  addPage,
   addBotsProject,
   addSpace,
   assignProjectBot,
@@ -542,34 +541,6 @@ export function DotsWorkspace({
         // running Coordinator opened as an empty new-chat composer.
         actions.selectSpecialist?.(projectCoordinatorId(projectId));
       },
-      openProjectPage: (projectId: string, pageId: string) => {
-        const project = (data.projects ?? []).find((entry) => entry.id === projectId);
-        if (!project?.spaceId) return;
-        const spaceId = project.spaceId;
-        actions.change((current) => ({
-          ...current,
-          selectedProjectId: projectId,
-          selectedSpaceId: spaceId,
-          selectedPageId: pageId,
-        }));
-        showRoom();
-      },
-      newProjectPage: (projectId: string) => {
-        const project = (data.projects ?? []).find((entry) => entry.id === projectId);
-        if (!project?.spaceId) return;
-        const spaceId = project.spaceId;
-        const id = actions.createId();
-        const created = actions.change((current) =>
-          addPage(
-            { ...current, selectedProjectId: projectId, selectedSpaceId: spaceId },
-            id,
-            spaceId,
-            null,
-            Date.now(),
-          ),
-        );
-        if (created) showRoom();
-      },
       newProject: async () => {
         const confirmed = await actions.confirm({
           title: t("Create project?"),
@@ -672,7 +643,7 @@ export function DotsWorkspace({
     [actions, selectDot],
   );
   const openBotInProject = useBotScopeView({ data, handlers });
-  // The project whose pages sit beside the work: the open room, or the project a bot or its
+  // The project whose pane sits beside the work: the open room, or the project a bot or its
   // Coordinator is working in.
   const pagesProject = useMemo(() => {
     const projects = data.projects ?? [];
@@ -981,8 +952,6 @@ export function DotsWorkspace({
               botPaneTools={botPaneTools}
               renderCoordinatorChats={renderCoordinatorChats}
               closeBotPane={botPane.close}
-              openProjectPage={handlers.openProjectPage}
-              newProjectPage={handlers.newProjectPage}
               pendingProjectSettings={pendingProjectSettings}
               clearPendingProjectSettings={clearPendingProjectSettings}
               pages={pages}
@@ -1112,8 +1081,6 @@ function WorkspaceBody({
   botPaneTools,
   renderCoordinatorChats,
   closeBotPane,
-  openProjectPage,
-  newProjectPage,
   pendingProjectSettings,
   clearPendingProjectSettings,
   pages,
@@ -1142,8 +1109,6 @@ function WorkspaceBody({
     botPaneTools: ComponentProps<typeof DotSettings>["tools"];
     renderCoordinatorChats(project: BotsProject): ReactNode;
     closeBotPane(): void;
-    openProjectPage(projectId: string, pageId: string): void;
-    newProjectPage(projectId: string): void;
     pendingProjectSettings: string | null;
     clearPendingProjectSettings(): void;
     pages: ReactNode;
@@ -1260,8 +1225,6 @@ function WorkspaceBody({
                   openProject,
                   openProjectRoom,
                 }}
-                openPage={openProjectPage}
-                newPage={newProjectPage}
                 openBot={openBotInProject}
                 renderChats={renderCoordinatorChats}
               />
@@ -1299,8 +1262,6 @@ function ProjectSidePane({
   open,
   close,
   board,
-  openPage,
-  newPage,
   openBot,
   renderChats,
 }: {
@@ -1311,25 +1272,16 @@ function ProjectSidePane({
   open: boolean;
   close(): void;
   board: ComponentProps<typeof ProjectSidebar>["board"];
-  openPage(projectId: string, pageId: string): void;
-  newPage(projectId: string): void;
   openBot(dotId: string): void;
 }) {
   const styles = useChordsStyles();
   const { t } = useTranslation();
   const sheetHeader = useMemo(() => ({ title: t("Project settings") }), [t]);
-  const selectPage = useCallback(
-    (pageId: string) => openPage(project.id, pageId),
-    [openPage, project.id],
-  );
-  const create = useCallback(() => newPage(project.id), [newPage, project.id]);
   const sidebar = (
     <ProjectSidebar
       data={data}
       project={project}
       board={board}
-      openPage={selectPage}
-      newPage={create}
       openBot={openBot}
       chats={renderChats?.(project)}
       close={close}
