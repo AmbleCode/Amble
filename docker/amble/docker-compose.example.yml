@@ -1,0 +1,21 @@
+# Amble daemon plus the bundled browser web UI.
+#
+# Open http://localhost:6767 after `docker compose up -d`.
+# Set PASEO_PASSWORD before publishing the port or exposing this container to a network.
+services:
+  amble:
+    image: ghcr.io/amblecode/amble:latest
+    container_name: amble
+    restart: unless-stopped
+    ports:
+      - '6767:6767'
+    environment:
+      PASEO_PASSWORD: 'change-me'
+      # Add DNS names you use to reach this container. IPs and localhost are
+      # allowed by default.
+      # PASEO_HOSTNAMES: "amble.example.com,.lan"
+    volumes:
+      # Persistent daemon state and agent credentials/config.
+      - ./amble-home:/home/amble
+      # Code that Amble and the agents it launches can read and write.
+      - ./workspace:/workspace

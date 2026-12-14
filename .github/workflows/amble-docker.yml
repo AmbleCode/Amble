@@ -1,0 +1,194 @@
+name: Amble container image
+
+# Dry run (default): build the image from the selected ref and smoke it.
+# Publish: requires a reviewed desktop-vX.Y.Z tag, so an unpublished ref can
+# never produce a public image, and waits for the owner to approve the
+# `amble-container-release` environment (required reviewer, desktop-v* tags).
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the image to GHCR (requires a reviewed desktop-vX.Y.Z tag)
+        type: boolean
+        default: false
+      publish_latest:
+        description: Also move the latest tag (stable versions only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amble-container-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  verify:
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      image: ${{ steps.values.outputs.image }}
+      version: ${{ steps.values.outputs.version }}
+      publish: ${{ steps.values.outputs.publish }}
+      tags: ${{ steps.values.outputs.tags }}
+      check_tag: ${{ steps.values.outputs.check_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - id: values
+        env:
+          INPUT_PUBLISH: ${{ inputs.publish }}
+          INPUT_PUBLISH_LATEST: ${{ inputs.publish_latest }}
+          CONTAINER_IMAGE: ${{ vars.AMBLE_CONTAINER_IMAGE }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          owner="$(printf '%s' "${GITHUB_REPOSITORY_OWNER}" | tr '[:upper:]' '[:lower:]')"
+          image="${CONTAINER_IMAGE:-ghcr.io/${owner}/amble}"
+          package_version="$(node -p "require('./app/packages/desktop/package.json').version")"
+          version="${package_version}"
+          publish=false
+          publish_latest=false
+
+          if [[ "${INPUT_PUBLISH:-false}" == "true" ]]; then
+            if [[ ! "${GITHUB_REF}" =~ ^refs/tags/desktop-v([0-9]+\.[0-9]+\.[0-9]+)(-test\.[1-9][0-9]*)?$ ]]; then
+              echo '::error::Container publication requires a reviewed desktop-vX.Y.Z tag.'
+              exit 1
+            fi
+            version="${GITHUB_REF#refs/tags/desktop-v}"
+            test "$(node -p "require('./app/packages/desktop/package.json').version")" = "${version%%-*}"
+            publish=true
+            if [[ "${version}" != *-* && "${INPUT_PUBLISH_LATEST:-false}" == "true" ]]; then
+              publish_latest=true
+            fi
+          fi
+
+          tags="${image}:${version}"
+          if [[ "${publish}" != "true" ]]; then
+            tags="${image}:check-${GITHUB_SHA::12}"
+          elif [[ "${publish_latest}" == "true" ]]; then
+            tags="${tags}"$'\n'"${image}:latest"
+          fi
+
+          {
+            echo "image=${image}"
+            echo "version=${version}"
+            echo "publish=${publish}"
+            echo "tags<<EOF"
+            echo "${tags}"
+            echo "EOF"
+            echo "check_tag=${image}:check-${GITHUB_SHA::12}"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Resolved image=${image} version=${version} publish=${publish}"
+
+  build:
+    needs: verify
+    if: needs.verify.outputs.publish != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build the image for the local runner
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: docker/amble/Dockerfile
+          platforms: linux/amd64
+          build-args: |
+            AMBLE_VERSION=${{ needs.verify.outputs.version }}
+          tags: ${{ needs.verify.outputs.check_tag }}
+          load: true
+          push: false
+          cache-from: type=gha,scope=amble-container
+          cache-to: type=gha,scope=amble-container,mode=max
+
+      - name: Smoke the daemon and bundled web UI on an isolated port
+        env:
+          IMAGE: ${{ needs.verify.outputs.check_tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          network="amble-smoke-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          docker network create "$network"
+          docker run -d --name amble-smoke --network "$network" \
+            -e PASEO_PASSWORD=smoke-secret "${IMAGE}"
+          for attempt in $(seq 1 60); do
+            if docker run --rm --network "$network" \
+              -e PASEO_PASSWORD=smoke-secret "${IMAGE}" \
+              node -e 'const http=require("http");http.get({hostname:"amble-smoke",port:6767,path:"/api/health"},r=>process.exit(r.statusCode===200?0:1)).on("error",()=>process.exit(1))'; then
+              break
+            fi
+            test "$attempt" -lt 60
+            sleep 2
+          done
+          docker run --rm "${IMAGE}" amble --version
+          docker run --rm "${IMAGE}" id -u | grep -qx 1000
+          docker inspect --format '{{.Config.User}}' "${IMAGE}" | grep -qE '^(amble|1000)(:1000)?$'
+          docker rm -f amble-smoke
+          docker network rm "$network"
+
+      - name: Report the dry run
+        shell: bash
+        run: |
+          {
+            echo '### Amble container image dry run'
+            echo ''
+            echo "- Image: \`${{ needs.verify.outputs.check_tag }}\`"
+            echo "- Version: \`${{ needs.verify.outputs.version }}\`"
+            echo '- Built and smoked locally. Nothing was pushed to a registry.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.publish == 'true'
+    environment: amble-container-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish the image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: .
+          file: docker/amble/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          build-args: |
+            AMBLE_VERSION=${{ needs.verify.outputs.version }}
+          tags: ${{ needs.verify.outputs.tags }}
+          push: true
+          cache-from: type=gha,scope=amble-container
+          cache-to: type=gha,scope=amble-container,mode=max

@@ -1,0 +1,24 @@
+# Build context is the repository root. Keep the context to source inputs.
+**/node_modules
+**/dist
+**/build
+**/.cache
+**/.expo
+**/.dev
+**/.paseo
+**/.wrangler
+**/artifacts
+**/test-results
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+**/*.pem
+**/.secrets
+.claude
+.debug
+.debug.conversations
+.plans
+.tasks
+output
+ui-scrapbook
+*.log
