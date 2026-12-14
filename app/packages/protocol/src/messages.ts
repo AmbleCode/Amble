@@ -274,6 +274,7 @@ import {
   SetupImportPreviewResponseSchema,
   SetupImportApplyResponseSchema,
 } from "./setup-import.js";
+import { AgentSetupScanRequestSchema, AgentSetupScanResponseSchema } from "./agent-setup-import.js";
 import { SkillProposalsRequestSchema, SkillProposalsResponseSchema } from "./skill-proposals.js";
 import {
   ConfigurationPreflightRequestSchema,
@@ -5477,6 +5478,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   ManagedAiScreeningConsentRequestSchema,
   SetupImportPreviewRequestSchema,
   SetupImportApplyRequestSchema,
+  AgentSetupScanRequestSchema,
   SkillProposalsRequestSchema,
   TaskBudgetGetRequestSchema,
   TaskBudgetSetRequestSchema,
@@ -6695,6 +6697,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(setupImportTargets): added in v0.1.10, remove after 2027-05-01.
         // Older hosts accept one skill destination, so the marketplace install waits.
         setupImportTargets: z.boolean().optional(),
+        // COMPAT(agentSetupImport): added 2026-12-12, remove after 2027-06-12.
+        // The host can list memory and text-only skills found in Claude Code, Codex and Cursor folders.
+        agentSetupImport: z.boolean().optional(),
         safeRewindPreview: z.boolean().optional(),
         semanticSearch: z.boolean().optional(),
         workspaceFileCheckpoints: z.boolean().optional(),
@@ -11177,6 +11182,7 @@ type SessionOutboundMessageOptions = [
   typeof ConfigurationPreflightResponseSchema,
   typeof SetupImportPreviewResponseSchema,
   typeof SetupImportApplyResponseSchema,
+  typeof AgentSetupScanResponseSchema,
   typeof SkillProposalsResponseSchema,
   typeof TaskBudgetGetResponseSchema,
   typeof TaskBudgetSetResponseSchema,
@@ -11825,6 +11831,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ConfigurationPreflightResponseSchema,
   SetupImportPreviewResponseSchema,
   SetupImportApplyResponseSchema,
+  AgentSetupScanResponseSchema,
   SkillProposalsResponseSchema,
   TaskBudgetGetResponseSchema,
   TaskBudgetSetResponseSchema,

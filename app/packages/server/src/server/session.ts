@@ -386,6 +386,7 @@ import {
   handleSetupImport,
   setupImportProjectAuthorizer,
 } from "../features/knowledge-and-memory/setup-import-session/index.js";
+import { handleAgentSetupScan } from "../features/knowledge-and-memory/agent-setup-import/session.js";
 import {
   createSetupImportService,
   listCatalogProjects,
@@ -5132,6 +5133,7 @@ export class Session {
       this.dispatchWorkspaceFileMessage(msg, source) ??
       this.dispatchProviderMessage(msg, source) ??
       this.dispatchOrchestrationSkillsMessage(msg) ??
+      this.dispatchAgentSetupMessage(msg) ??
       this.dispatchPluginDirectoryMessage(msg) ??
       this.dispatchPluginMessage(msg) ??
       this.dispatchPluginRpcMessage(msg) ??
@@ -6909,6 +6911,14 @@ export class Session {
       default:
         return undefined;
     }
+  }
+
+  private dispatchAgentSetupMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    if (msg.type !== "agent.setup.scan.request") return undefined;
+    return handleAgentSetupScan(msg, {
+      allowed: () => this.allowsOwnerAccountTransfer(),
+      emit: (message) => this.emit(message),
+    });
   }
 
   private dispatchOrchestrationSkillsMessage(

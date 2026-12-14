@@ -23,6 +23,7 @@ import type {
   SetupImportPreview,
   SetupImportResult,
 } from "@getpaseo/protocol/setup-import";
+import type { AgentSetupScanResult, AgentSetupSource } from "@getpaseo/protocol/agent-setup-import";
 import {
   BotKnowledgeAnyRequestSchema,
   BotKnowledgeResultSchema,
@@ -2308,6 +2309,27 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     if (this.getLastServerInfoMessage()?.features?.setupImport !== true) {
       throw new Error("SETUP_IMPORT_UNSUPPORTED");
     }
+  }
+
+  protected assertAgentSetupImport(): void {
+    if (this.getLastServerInfoMessage()?.features?.agentSetupImport !== true) {
+      throw new Error("AGENT_SETUP_UNSUPPORTED");
+    }
+  }
+
+  /**
+   * Read-only plan of memory entries and text-only skills found in this computer's
+   * Claude Code, Codex and Cursor folders. Writes stay with the existing Memory and
+   * reviewed setup-import owners.
+   */
+  async scanAgentSetup(sources: readonly AgentSetupSource[]): Promise<AgentSetupScanResult> {
+    this.assertAgentSetupImport();
+    const requestId = this.createRequestId();
+    const response = await this.sendCorrelatedSessionRequest({
+      message: { type: "agent.setup.scan.request", requestId, sources: [...sources] },
+      responseType: "agent.setup.scan.response",
+    });
+    return { sources: response.sources, notices: response.notices };
   }
 
   async previewSetupImport(request: SetupImportRequest): Promise<SetupImportPreview> {
