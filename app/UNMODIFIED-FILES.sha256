@@ -2331,8 +2331,8 @@ c67efda8c89c3110a99e6cfcb07984fff28329267b151059ed9cfe6e6c7378f2  app/packages/a
 0b951034e68d315794136e272aa3ae7a0f33e3eafc5a41c3e9c6887c81753c83  app/packages/app/src/stores/workspace-setup-store.test.ts
 dec6c82dafef2e09086d18abf2729c0894a0a76cf42395eff97382d67df930a3  app/packages/app/src/stores/workspace-setup-store.ts
 8346de4ecbd99535b7fb7fd55b8ab062912b9c9bcd060434b34e9e7b72e23f0c  app/packages/app/src/stores/workspace-subagents-integration.test.ts
-bfce61fcc91dd33091608cc5925dbb658763b6eab422923674cfaf4426660b49  app/packages/app/src/stores/workspace-tab-focus-policy.test.ts
-801d4c06fb6963e1a99ae8b6b9e56e3c8ba4f607b919d8a6f9f54c9ea1e0b469  app/packages/app/src/stores/workspace-tab-focus-policy.ts
+8ba30dd969a16e1280b371c943779b2002a16f538743c2b897e584679a43abaf  app/packages/app/src/stores/workspace-tab-focus-policy.test.ts
+eee9bc041e4d0f4d1f58c7ab4acbd0d6764243d5c83c0d574d7141c6fc75c45a  app/packages/app/src/stores/workspace-tab-focus-policy.ts
 f9e46b4c4a91c315ae2160992b83b93d012f3791cc5bc393d3ea67ae1afcfb24  app/packages/app/src/styles/code-surface.ts
 7c6d3f0501b43f859003ef639a1b43b2d7df2321c782b23271869e6b1ff3d3e9  app/packages/app/src/styles/density.ts
 d97182dffe6197abadb476a7efed57d17335fb26d80e9db7a30615e5dc36dd4b  app/packages/app/src/styles/identity-colors.test.ts
