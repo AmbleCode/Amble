@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { PreviewLeaseSchema, PreviewLeaseStatusSchema } from "@getpaseo/protocol/preview-idle";
+import {
+  PreviewLeaseSchema,
+  PreviewLeaseStatusSchema,
+  previewLeaseDeadline,
+} from "@getpaseo/protocol/preview-idle";
 import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
 import { PreviewAuthResponseSchema } from "@getpaseo/protocol/preview-authentication";
 import type { HostedPreviewAuthControl as PreviewAuthControl } from "../contracts";
@@ -197,6 +201,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
     } finally {
       opening.close();
     }
+    if (lease.renewable) lease.expiresAt = previewLeaseDeadline(lease.expiresAt, Date.now());
     if (lease.expiresAt <= Date.now()) throw new Error("PREVIEW_SESSION_EXPIRED");
     let closed = false;
     let idleStatusSupported = true;
@@ -269,8 +274,7 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
         const status = admitted(ordinary, PreviewLeaseStatusSchema);
         active();
         if (lease.renewable && status.expiresAt !== undefined) {
-          if (status.expiresAt <= Date.now()) throw new Error("PREVIEW_SESSION_EXPIRED");
-          lease.expiresAt = status.expiresAt;
+          lease.expiresAt = previewLeaseDeadline(status.expiresAt, Date.now());
           lease.idleSettings = status.idleSettings ?? lease.idleSettings;
         }
         let idle = status;

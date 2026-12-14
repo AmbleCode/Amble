@@ -411,6 +411,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
       }
       return deps.scripts.launch({ ...target, requireService: true });
     },
+    onLeaseEnded: (ended) => deps.logger.info(ended, "Preview viewing session ended"),
     onLeaseRevoked: (principalId, target, remaining) => {
       // Stop a per-client instance only when its last viewer has gone.
       if (remaining !== 0) return;

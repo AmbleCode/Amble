@@ -39,6 +39,24 @@ test("renewal retains live stream authority, replaces one timer, and ignores a s
   expect(timers.size).toBe(0);
 });
 
+test("reports why a lease ended without naming the viewer", () => {
+  const ended: unknown[] = [];
+  const { sessions, input, state } = fixture((end) => ended.push(end));
+  sessions.issue(input);
+  state.now += 300_000;
+  sessions.issue(input);
+  expect(ended).toEqual([
+    {
+      reason: "lease_expired",
+      route: "unknown",
+      target: input.target,
+      ageMs: 300_000,
+      silentMs: 300_000,
+    },
+  ]);
+  sessions.close();
+});
+
 test.each(["wrong-principal", "wrong-target", "revoked", "replaced-runtime", "stopped", "expired"])(
   "renewal rejects %s authority",
   (reason) => {
@@ -56,7 +74,7 @@ test.each(["wrong-principal", "wrong-target", "revoked", "replaced-runtime", "st
   },
 );
 
-function fixture() {
+function fixture(onEnded?: (end: unknown) => void) {
   const state = {
     allowed: true,
     now: 1000,
@@ -67,6 +85,7 @@ function fixture() {
     allows: () => state.allowed,
     resolve: () => state.runtime,
     now: () => state.now,
+    onEnded,
     schedule: (expire) => {
       timers.add(expire);
       return () => {

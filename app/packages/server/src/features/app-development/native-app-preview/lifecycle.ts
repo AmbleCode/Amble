@@ -67,6 +67,7 @@ export interface NativePreviewLifecycleDependencies {
   inactivityRoute?(): "local" | "relay" | "unknown";
   idleSettings?(): PreviewIdleSettings;
   previousBuildTimeline?: NativeBuildTimeline;
+  logger?: { warn(fields: Record<string, unknown>, message: string): void };
   /** Host resource identity; never supplied by a remote request. */
   attemptPrefix?: string;
   settled?(): void;
@@ -261,6 +262,15 @@ export function createNativePreviewLifecycle(deps: NativePreviewLifecycleDepende
       // Keep the disposer before checking staleness, so a late completion cannot leak.
       const runtimeAborted = () => {
         if (current !== revision || signal.aborted || !allowed()) return;
+        const cause: unknown = resource.leaseSignal?.reason;
+        deps.logger?.warn(
+          {
+            code: "NATIVE_PREVIEW_FAILED",
+            targetId,
+            reason: (cause instanceof Error ? cause.message : String(cause)).slice(0, 512),
+          },
+          "Native preview runtime ended on its own",
+        );
         timeline.finish("failed");
         controller?.abort();
         idle?.dispose();

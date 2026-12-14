@@ -4,6 +4,7 @@ import {
   PREVIEW_IDLE_MINUTES,
   PreviewIdleSettingsSchema,
   previewIdleTimeoutMs,
+  previewLeaseDeadline,
 } from "./preview-idle.js";
 
 test("matches the requested duration menu and preserves route defaults", () => {
@@ -31,3 +32,8 @@ test.each([-1, 1, 35, 301, 1.5, Infinity, "120", null])(
     ).toBe(false);
   },
 );
+
+test("a fast viewer clock cannot end a lease the host has just answered", () => {
+  expect(previewLeaseDeadline(1_000, 500_000)).toBe(620_000);
+  expect(previewLeaseDeadline(900_000, 500_000)).toBe(900_000);
+});

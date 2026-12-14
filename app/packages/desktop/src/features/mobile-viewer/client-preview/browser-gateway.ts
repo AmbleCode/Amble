@@ -8,6 +8,7 @@ import {
   PreviewLeaseSchema,
   PreviewLeaseStatusSchema,
   type PreviewIdleSettings,
+  previewLeaseDeadline,
 } from "@getpaseo/protocol/preview-idle";
 import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
 import { PreviewTargetSchema, PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
@@ -117,6 +118,7 @@ export function createBrowserPreviewGateway(
     const openDenial = PreviewDenialSchema.safeParse(leaseResponse);
     if (openDenial.success) throw new Error(openDenial.data.code);
     const lease = PreviewLeaseSchema.parse(leaseResponse);
+    if (lease.renewable) lease.expiresAt = previewLeaseDeadline(lease.expiresAt, Date.now());
     if (lease.expiresAt <= Date.now()) throw new Error("PREVIEW_SESSION_EXPIRED");
     const id = key();
     const hostname = `${key()}.localhost`;
@@ -443,11 +445,11 @@ export function createBrowserPreviewGateway(
             return;
           }
           if (lease.renewable && activeStatus.data.expiresAt !== undefined) {
-            if (Date.now() >= lease.expiresAt || activeStatus.data.expiresAt <= Date.now()) {
+            if (Date.now() >= lease.expiresAt) {
               viewer.close("PREVIEW_SESSION_EXPIRED");
               return;
             }
-            lease.expiresAt = activeStatus.data.expiresAt;
+            lease.expiresAt = previewLeaseDeadline(activeStatus.data.expiresAt, Date.now());
           }
           viewer.idleSettings = activeStatus.data.idleSettings ?? lease.idleSettings;
           if (await checkIdleStatus()) return;

@@ -23,6 +23,16 @@ export const PreviewLeaseSchema = z.object({
   renewable: z.literal(true).optional(),
   idleSettings: PreviewIdleSettingsSchema.optional(),
 });
+/**
+ * `expiresAt` is read from the host's clock. A host leaves a renewable lease at least 150s of
+ * life when it answers it, so a viewer whose own clock runs fast must not end it sooner.
+ * The host still enforces the real expiry.
+ */
+const PREVIEW_LEASE_ANSWERED_MS = 120_000;
+export function previewLeaseDeadline(expiresAt: number, now: number): number {
+  return Math.max(expiresAt, now + PREVIEW_LEASE_ANSWERED_MS);
+}
+
 export const PreviewLeaseStatusSchema = z
   .object({
     active: z.literal(true),

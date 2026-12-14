@@ -285,6 +285,32 @@ it("renews only an advertised live lease and keeps policy polling separate from 
   }
 });
 
+it("keeps a renewable session open when this computer's clock is ahead of the host's", async () => {
+  vi.useFakeTimers();
+  try {
+    // Six minutes ahead: every host timestamp already looks past.
+    const hostNow = Date.now() - 360_000;
+    const replies = {
+      "lyre.preview.open": { token: "lease", expiresAt: hostNow + 300_000, renewable: true },
+      "lyre.preview.status": { active: true, expiresAt: hostNow + 300_000 },
+      "lyre.preview.idle-status": { active: true, appRunning: true },
+      "lyre.preview.close": { closed: true },
+    };
+    const f = fixture(replies);
+    const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
+    for (let elapsed = 0; elapsed < 600_000; elapsed += 60_000) {
+      vi.advanceTimersByTime(60_000);
+      expect(await session.state()).toMatchObject({ state: "ready" });
+    }
+    // Without any answer from the host the local deadline still ends it.
+    vi.advanceTimersByTime(180_000);
+    await expect(session.state()).rejects.toThrow("PREVIEW_SESSION_EXPIRED");
+    await session.close();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("app-only rendered opening uses exact credential lease without a remote/desktop grant", async () => {
   const renderId = "a".repeat(32);
   const f = fixture({

@@ -26,6 +26,7 @@ import {
   PreviewLeaseStatusSchema,
   previewIdleTimeoutMs,
   type PreviewIdleSettings,
+  previewLeaseDeadline,
 } from "@getpaseo/protocol/preview-idle";
 import {
   PREVIEW_CREDIT_WINDOW as WINDOW,
@@ -594,6 +595,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     }
     owner.token = lease.token;
     owner.renewable = lease.renewable === true && typeof native!.updateLeaseExpiry === "function";
+    ownClockDeadline(lease);
     owner.idleSettings = lease.idleSettings;
     owner.idle?.sync([
       {
@@ -663,13 +665,19 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     return true;
   }
 
+  /** Only a lease this viewer can renew is safe to judge on this device's clock. */
+  function ownClockDeadline(lease: z.infer<typeof PreviewLeaseSchema>) {
+    if (lease.renewable === true && typeof native!.updateLeaseExpiry === "function")
+      lease.expiresAt = previewLeaseDeadline(lease.expiresAt, Date.now());
+  }
+
   /** Apply a renewable lease answer: its expiry and the idle policy the host now wants. */
   function applyLeaseStatus(owner: Viewer, statusReply: z.infer<typeof PreviewLeaseStatusSchema>) {
     if (!owner.renewable || statusReply.expiresAt === undefined) return;
-    if (Date.now() >= owner.expiresAt || statusReply.expiresAt <= Date.now())
-      throw new Error("PREVIEW_SESSION_EXPIRED");
-    if (statusReply.expiresAt !== owner.expiresAt) {
-      owner.expiresAt = statusReply.expiresAt;
+    if (Date.now() >= owner.expiresAt) throw new Error("PREVIEW_SESSION_EXPIRED");
+    const expiresAt = previewLeaseDeadline(statusReply.expiresAt, Date.now());
+    if (expiresAt !== owner.expiresAt) {
+      owner.expiresAt = expiresAt;
       clearTimeout(owner.expiry);
       owner.expiry = setTimeout(
         () => {
@@ -1187,6 +1195,7 @@ export function getClientPreviewBridge(): ClientPreviewBridge | undefined {
     initialPath?: string,
   ) {
     const id = Crypto.randomUUID();
+    ownClockDeadline(lease);
     viewer = {
       id,
       connection,

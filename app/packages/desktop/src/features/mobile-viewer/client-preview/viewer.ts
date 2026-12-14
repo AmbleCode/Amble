@@ -8,6 +8,7 @@ import {
   PreviewLeaseSchema,
   PreviewLeaseStatusSchema,
   type PreviewIdleSettings,
+  previewLeaseDeadline,
 } from "@getpaseo/protocol/preview-idle";
 import { previewRequest, previewRequestWithRoute, previewStream } from "./transport.js";
 import { logPreviewViewerStopped } from "./route-diagnostics.js";
@@ -196,6 +197,7 @@ async function openViewerForAuthority(
   const openDenial = PreviewDenialSchema.safeParse(leaseResponse);
   if (openDenial.success) throw new Error(openDenial.data.code);
   const lease = PreviewLeaseSchema.parse(leaseResponse);
+  if (lease.renewable) lease.expiresAt = previewLeaseDeadline(lease.expiresAt, Date.now());
   if (authority && !authority.isCurrent()) {
     void previewRequest(route, {
       type: "lyre.preview.close",
@@ -752,9 +754,8 @@ async function openViewerForAuthority(
       const activeStatus = PreviewLeaseStatusSchema.safeParse(status);
       if (!activeStatus.success) throw new Error("PREVIEW_STATUS_UNAVAILABLE");
       if (lease.renewable && activeStatus.data.expiresAt !== undefined) {
-        const nextExpiry = activeStatus.data.expiresAt;
-        if (nextExpiry <= Date.now() || Date.now() >= lease.expiresAt)
-          throw new Error("PREVIEW_SESSION_EXPIRED");
+        const nextExpiry = previewLeaseDeadline(activeStatus.data.expiresAt, Date.now());
+        if (Date.now() >= lease.expiresAt) throw new Error("PREVIEW_SESSION_EXPIRED");
         if (nextExpiry !== lease.expiresAt) {
           lease.expiresAt = nextExpiry;
           clearTimeout(expiry);

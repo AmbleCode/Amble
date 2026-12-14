@@ -13,7 +13,12 @@ import { setTimeout as delay } from "node:timers/promises";
 import { PreviewAccess, type PreviewLaunchPolicy } from "./access.js";
 import { TeamAccess } from "./teams.js";
 import { ViewerAppSelection } from "./viewer-app-selection.js";
-import { PreviewSessions, type PreviewRuntime, type PreviewTarget } from "./sessions.js";
+import {
+  PreviewSessions,
+  type PreviewRuntime,
+  type PreviewTarget,
+  type PreviewLeaseEnd,
+} from "./sessions.js";
 import { RenderedPreviewSessions, type RenderedPreviewEngine } from "./rendered-sessions.js";
 import {
   RenderedPreviewRequestSchema,
@@ -351,6 +356,7 @@ export interface PreviewHostDependencies {
   onLeaseRevoked?(principalId: string, target: PreviewTarget, remaining: number): void;
   onInactivityChanged?(target: PreviewTarget, runtimeId: string): boolean | void;
   idleSettings?(): PreviewIdleSettings;
+  onLeaseEnded?(ended: PreviewLeaseEnd): void;
   /** Accepted input only; status, capture, lease and connection probes never call this. */
   onInteraction?(
     principalId: string,
@@ -602,6 +608,7 @@ export class PrivatePreviewHost {
       allows: (id, target) => this.allows(id, target),
       resolve: dependencies.resolve,
       onRevoke: dependencies.onLeaseRevoked,
+      onEnded: dependencies.onLeaseEnded,
       onChanged: dependencies.onInactivityChanged,
       reserveClient: dependencies.reserveClient
         ? (id, target) =>

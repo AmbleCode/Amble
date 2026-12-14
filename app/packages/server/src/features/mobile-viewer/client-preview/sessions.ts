@@ -32,6 +32,22 @@ interface Dependencies {
    */
   onRevoke?(principalId: string, target: PreviewTarget, remaining: number): void;
   onChanged?(target: PreviewTarget, runtimeId: string): boolean | void;
+  /** Diagnostics only: why a lease ended. Carries no token or principal. */
+  onEnded?(ended: PreviewLeaseEnd): void;
+}
+
+export interface PreviewLeaseEnd {
+  reason:
+    | "lease_expired"
+    | "released_or_revoked"
+    | "access_removed"
+    | "app_restarted"
+    | "viewing_time_used_up";
+  route: "local" | "relay" | "unknown";
+  target: PreviewTarget;
+  ageMs: number;
+  /** How long the viewer had been silent when the lease ended. */
+  silentMs: number;
 }
 
 const LEASE_MS = 300_000;
@@ -56,6 +72,7 @@ interface Session {
   target: PreviewTarget;
   runtime: PreviewRuntime;
   expiresAt: number;
+  issuedAt: number;
   lastContactAt: number;
   controller: AbortController;
   cancelExpiry(): void;
@@ -63,6 +80,11 @@ interface Session {
   viewingAllowed?(): boolean;
   /** Present only while this lease has the longer direct Owner window. */
   directOwner?(): boolean;
+}
+
+function lostAccessReason(allowed: boolean, sameRuntime: boolean): PreviewLeaseEnd["reason"] {
+  if (!allowed) return "access_removed";
+  return sameRuntime ? "lease_expired" : "app_restarted";
 }
 
 export class PreviewAccessDenied extends Error {
@@ -107,7 +129,7 @@ export class PreviewSessions {
     expiresAt: number;
   } {
     for (const [token, session] of this.sessions)
-      if (this.dependencies.now() >= session.expiresAt) this.revoke(token);
+      if (this.dependencies.now() >= session.expiresAt) this.expire(token);
     if (this.closed || this.sessions.size >= 256) throw new PreviewAccessDenied();
     const target = Object.freeze({ ...input.target });
     if (!this.dependencies.allows(input.principalId, target)) throw new PreviewAccessDenied();
@@ -123,7 +145,7 @@ export class PreviewSessions {
     let cancelExpiry: () => void;
     try {
       cancelExpiry = this.dependencies.schedule(() => {
-        if (this.sessions.get(token)?.expiresAt === expiresAt) this.revoke(token);
+        if (this.sessions.get(token)?.expiresAt === expiresAt) this.expire(token);
       }, duration);
     } catch (error) {
       releaseClient();
@@ -136,6 +158,7 @@ export class PreviewSessions {
       target,
       runtime: Object.freeze({ ...runtime }),
       expiresAt,
+      issuedAt: this.dependencies.now(),
       lastContactAt: this.dependencies.now(),
       controller: new AbortController(),
       cancelExpiry,
@@ -178,7 +201,7 @@ export class PreviewSessions {
     const sameRuntime =
       runtime?.runtimeId === session.runtime.runtimeId && runtime?.port === session.runtime.port;
     if (!allowed || !sameRuntime || this.dependencies.now() >= session.expiresAt) {
-      this.revoke(input.token);
+      this.revoke(input.token, false, lostAccessReason(allowed, sameRuntime));
       throw new PreviewAccessDenied();
     }
     if (session.viewingAllowed?.() === false) {
@@ -219,7 +242,7 @@ export class PreviewSessions {
       return session.expiresAt;
     const expiresAt = this.dependencies.now() + duration;
     const cancelExpiry = this.dependencies.schedule(() => {
-      if (this.sessions.get(input.token)?.expiresAt === expiresAt) this.revoke(input.token);
+      if (this.sessions.get(input.token)?.expiresAt === expiresAt) this.expire(input.token);
     }, duration);
     session.cancelExpiry();
     session.cancelExpiry = cancelExpiry;
@@ -258,9 +281,30 @@ export class PreviewSessions {
     return relay ? "relay" : "unknown";
   }
 
-  revoke(token: string, timeExpired = false): void {
+  private expire(token: string): void {
+    this.revoke(token, false, "lease_expired");
+  }
+
+  revoke(
+    token: string,
+    timeExpired = false,
+    reason: PreviewLeaseEnd["reason"] = timeExpired
+      ? "viewing_time_used_up"
+      : "released_or_revoked",
+  ): void {
     const session = this.sessions.get(token);
     if (!session) return;
+    try {
+      this.dependencies.onEnded?.({
+        reason,
+        route: session.inactivityRoute,
+        target: session.target,
+        ageMs: this.dependencies.now() - session.issuedAt,
+        silentMs: this.dependencies.now() - session.lastContactAt,
+      });
+    } catch {
+      // Diagnostics must never block revocation.
+    }
     if (timeExpired) {
       for (const [key, entry] of this.changed)
         if (entry.expiresAt <= this.dependencies.now()) this.changed.delete(key);
