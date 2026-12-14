@@ -5,6 +5,7 @@ import {
   Boxes,
   Bot,
   BotMessageSquare,
+  Brain,
   Cloud,
   Container,
   Cpu,
@@ -105,6 +106,7 @@ export const HOST_SETTINGS_ACTIONS = {
   mcp: "hostAdministration",
   usage: "hostAdministration",
   terminals: "hostAdministration",
+  memory: "hostAdministration",
   containers: "hostAdministration",
   plugins: "hostAdministration",
   addons: "hostAdministration",
@@ -297,6 +299,7 @@ export const HOST_SETTINGS_DESTINATIONS: HostSettingsDestinationItem[] = [
   { id: "mcp", labelKey: "settings.hostSections.tools", icon: Wrench, sidebar: false },
   { id: "usage", labelKey: "settings.hostSections.usage", icon: Gauge, sidebar: false },
   { id: "terminals", labelKey: "settings.hostSections.terminals", icon: SquareTerminal },
+  { id: "memory", labelKey: "agentMemory.title", icon: Brain },
   { id: "containers", labelKey: "settings.hostSections.containers", icon: Container },
   { id: "plugins", labelKey: "settings.hostSections.plugins", icon: Blocks },
   // Add-ons are plugins in the gallery now; the slug stays so old links open Plugins.

@@ -1,5 +1,6 @@
 // Amble-owned chat RPCs: message reactions, chat artifacts and the desktop-control line with Stop.
 // DaemonClient extends this class through AmbleClientRpc.
+import type { AgentMemoryChange } from "@getpaseo/protocol/agent-memory";
 import { AmbleClientSettingsBotRpc } from "./rpc-settings-bot-tools.js";
 
 export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc {
@@ -22,6 +23,28 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     this.requireMessageReactions();
     return this.sendNamespacedCorrelatedSessionRequest<"agent.reactions.set.response">({
       message: { type: "agent.reactions.set.request", agentId, messageId, emoji },
+    });
+  }
+
+  private requireAgentMemory(): void {
+    if (this.lastServerInfoMessage?.features?.agentMemory !== true) {
+      throw new Error("AGENT_MEMORY_UNAVAILABLE");
+    }
+  }
+
+  /** What this computer remembers, with the owner's memory settings. */
+  async getAgentMemory() {
+    this.requireAgentMemory();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent_memory.get_state.response">({
+      message: { type: "agent_memory.get_state.request" },
+    });
+  }
+
+  /** An owner edit, setting change or approval; returns the state after it. */
+  async applyAgentMemoryChange(change: AgentMemoryChange) {
+    this.requireAgentMemory();
+    return this.sendNamespacedCorrelatedSessionRequest<"agent_memory.apply_change.response">({
+      message: { type: "agent_memory.apply_change.request", change },
     });
   }
 

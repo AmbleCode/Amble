@@ -420,6 +420,12 @@ import {
   BotChordsMemoryCallRequestSchema,
   BotChordsMemoryCallResponseSchema,
 } from "./bot-chords-memory.js";
+import {
+  AgentMemoryApplyChangeRequestSchema,
+  AgentMemoryApplyChangeResponseSchema,
+  AgentMemoryGetStateRequestSchema,
+  AgentMemoryGetStateResponseSchema,
+} from "./agent-memory.js";
 // COMPAT(botRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
   BotRunReflectionCallRequestSchema,
@@ -5490,6 +5496,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   BotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
   BotOwnerApprovalsCallRequestSchema,
   BotChordsMemoryCallRequestSchema,
+  AgentMemoryGetStateRequestSchema,
+  AgentMemoryApplyChangeRequestSchema,
   BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
   BotResearchCallRequestSchema,
   BotSlackToolsCallRequestSchema,
@@ -6395,6 +6403,8 @@ export const ServerInfoStatusPayloadSchema = z
         botOwnerApprovals: z.boolean().optional(),
         // COMPAT(botChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
         botChordsMemory: z.boolean().optional(),
+        // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.
+        agentMemory: z.boolean().optional(),
         // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
         botHostBrowser: z.boolean().optional(),
         botSpecialists: z.boolean().optional(),
@@ -11165,6 +11175,8 @@ type SessionOutboundMessageOptions = [
   typeof BotDesktopCallResponseSchema,
   typeof BotOwnerApprovalsCallResponseSchema,
   typeof BotChordsMemoryCallResponseSchema,
+  typeof AgentMemoryGetStateResponseSchema,
+  typeof AgentMemoryApplyChangeResponseSchema,
   typeof BotRunReflectionCallResponseSchema,
   typeof BotResearchCallResponseSchema,
   typeof BotSlackToolsCallResponseSchema,
@@ -11811,6 +11823,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   BotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
   BotOwnerApprovalsCallResponseSchema,
   BotChordsMemoryCallResponseSchema,
+  AgentMemoryGetStateResponseSchema,
+  AgentMemoryApplyChangeResponseSchema,
   BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
   BotResearchCallResponseSchema,
   BotSlackToolsCallResponseSchema,

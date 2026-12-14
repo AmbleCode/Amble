@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
 import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
@@ -312,7 +313,10 @@ import { getHostName } from "./host-name.js";
 import path from "node:path";
 import { authorizeManagedGoal } from "../features/agent-session/agent-goals/index.js";
 import { createBusyBehaviorFileStore } from "../features/queueing/side-questions/index.js";
-import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
+import {
+  completeSourceInference,
+  createConfiguredSourceWorker,
+} from "../features/models/remote-models/index.js";
 import { toStoredAgentRecord } from "./agent/agent-projections.js";
 import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
@@ -2987,6 +2991,60 @@ async function assemblePaseoDaemon({
     agentStorage,
     logger,
   });
+  const hostMemory = new HostMemory(path.join(config.paseoHome, "memory"));
+  agentManager.setHostMemory(hostMemory, {
+    isOwnerDevice: (principalId) =>
+      isLocalOwnerPrincipalId(principalId) ||
+      remoteOwner.access.requirePrincipal(principalId).permissions.includes("daemon.manage"),
+    enrolledBot: (agentId) => botsRuntime.enrolledDotId(agentId),
+  });
+  const memoryReview = new HostMemoryReview({
+    memoryFor: (agentId) => agentManager.memoryForAgent(agentId),
+    model: (agentId) => {
+      const agent = agentManager.getAgent(agentId);
+      const model = agent?.config.model ?? agent?.runtimeInfo?.model;
+      return agent && !agent.internal && model ? { provider: agent.provider, model } : null;
+    },
+    turns: async (agentId) => (await agentManager.getTimelinePrompts(agentId)).rows.length,
+    recent: async (agentId) =>
+      (await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 200 })).rows.map(
+        (row) => row.item,
+      ),
+    // The same tool-free inference the goal judge uses, on the chat's own provider and model.
+    complete: async ({ provider, model, system, user, signal }) => {
+      const result = await completeSourceInference(
+        {
+          provider,
+          model,
+          signal,
+          input: {
+            tools: [],
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: user },
+            ],
+          },
+        },
+        createConfiguredSourceWorker({
+          providers: providerSnapshotManager,
+          store: daemonConfigStore,
+          owner: () => true,
+          assertAuthorized: () => assertCloudNewWork(),
+        }),
+      );
+      if (result.toolCalls?.length || !result.text) throw new Error("MEMORY_REVIEW_NO_ANSWER");
+      return result.text;
+    },
+    onError: (error, agentId) =>
+      logger.debug({ err: error, agentId }, "Memory review did not save anything"),
+  });
+  agentManager.subscribe(
+    (event) => {
+      if (event.type === "agent_stream" && event.event.type === "turn_completed")
+        void memoryReview.turnCompleted(event.agentId);
+    },
+    { replayState: false },
+  );
   const {
     botsPagesHost,
     botsRuntime,
@@ -3711,6 +3769,7 @@ async function assemblePaseoDaemon({
   ): PaseoToolHostDependencies => ({
     routingEntryOwner: runtime.routingEntryOwner,
     changeRequestWatches,
+    hostMemory,
     crossHostAgentBridge: crossHostAgents.bridge,
     finishSubscriptions: () => finishSubscriptions,
     // Without this the desktop_* tools never register, even when the owner has Computer use on.
@@ -4372,6 +4431,7 @@ async function assemblePaseoDaemon({
                 webAccess,
                 computerUse,
                 messageReactions,
+                hostMemory,
                 chatArtifacts: chatArtifacts.service,
                 authenticatedRoutes: () => ({
                   authenticatedLanOffer: ownerLanOffer(),
@@ -5033,6 +5093,7 @@ async function assemblePaseoDaemon({
       });
       detachAgentStoragePersistence();
       await agentStorage.flush().catch(() => undefined);
+      memoryReview.close();
       await agentHistoryCacheRuntime
         .dispose()
         .catch(() =>
