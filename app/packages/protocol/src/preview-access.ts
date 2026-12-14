@@ -87,19 +87,15 @@ export const SharedContentItemSchema = z.object({
   createdAt: z.string().max(40).optional(),
 });
 export type SharedContentItem = z.infer<typeof SharedContentItemSchema>;
-export const PreviewAccessContentRequestSchema = z
-  .object({
-    type: z.literal("preview.access.content.request"),
-    requestId: Id,
-    workspaceId: Id,
-  })
-  .strict();
-export const PreviewAccessContentResponseSchema = z
-  .object({
-    type: z.literal("preview.access.content.response"),
-    payload: z.object({ requestId: Id, items: z.array(SharedContentItemSchema).max(1024) }),
-  })
-  .strict();
+export const PreviewAccessContentRequestSchema = z.object({
+  type: z.literal("preview.access.content.request"),
+  requestId: Id,
+  workspaceId: Id,
+});
+export const PreviewAccessContentResponseSchema = z.object({
+  type: z.literal("preview.access.content.response"),
+  payload: z.object({ requestId: Id, items: z.array(SharedContentItemSchema).max(1024) }),
+});
 
 export type PreviewAccessRequest =
   | z.infer<typeof PreviewAccessContentRequestSchema>

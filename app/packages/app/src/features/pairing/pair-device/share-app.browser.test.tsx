@@ -32,17 +32,12 @@ const fixture = vi.hoisted(() => ({
   getItems: vi.fn(),
   streamSources: vi.fn(),
   inventory: false,
-  mobileCapture: false,
 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
   useIsCompactFormFactor: () => fixture.compact,
 }));
-vi.mock("@/constants/platform", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/constants/platform")>();
-  return { ...actual, getIsElectron: () => !fixture.mobileCapture && actual.getIsElectron() };
-});
 vi.mock("@/desktop/host", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => ({ clientPreview: fixture }),
@@ -235,7 +230,6 @@ function ShareButtonHarness({ serverId = "local" }: { serverId?: string }) {
 beforeEach(() => {
   fixture.shareAllowed = true;
   fixture.inventory = false;
-  fixture.mobileCapture = false;
   fixture.streamSources.mockResolvedValue([]);
 });
 
@@ -329,7 +323,6 @@ test.each([
     fixture.mode = mode;
     fixture.compact = width < 500;
     fixture.inventory = true;
-    fixture.mobileCapture = fixture.compact;
     const live = { ...target, title: "Bookshelf" };
     const video = {
       workspaceId: "ws-1",

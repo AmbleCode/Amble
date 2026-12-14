@@ -130,6 +130,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "botsHandoffCard",
   "botsActions",
   "scheduleRunOn",
+  "sharedContent",
   "botCheckpoints",
   "botCurator",
   "botImport",

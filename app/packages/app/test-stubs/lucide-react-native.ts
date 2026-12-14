@@ -306,3 +306,5 @@ export const Key = StubIcon;
 export const ListTree = StubIcon;
 export const LogOut = StubIcon;
 export const UsersRound = StubIcon;
+export const Film = StubIcon;
+export const Globe2 = StubIcon;
