@@ -33,6 +33,10 @@ export const styles = StyleSheet.create((theme) => ({
   muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
   editor: { minHeight: 120, textAlignVertical: "top" },
+  recordRow: { gap: theme.spacing[2], padding: theme.spacing[4] },
+  formRow: { gap: theme.spacing[3], padding: theme.spacing[4] },
+  summaryRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  summaryText: { flex: 1, minWidth: 0, gap: 2 },
   record: {
     gap: theme.spacing[2],
     padding: theme.spacing[3],

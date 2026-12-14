@@ -146,6 +146,14 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       .getByRole("textbox", { name: "Research question", exact: true })
       .fill("Question belonging to A");
     await click("Memories");
+    const tab = page.getByRole("button", { name: "Memories", exact: true }).element();
+    const label = tab.firstElementChild!;
+    const center = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return (rect.left + rect.right) / 2;
+    };
+    expect(Math.abs(center(tab) - center(label))).toBeLessThanOrEqual(1);
+    await click("Add memory");
     await page.getByRole("textbox", { name: "Memory title", exact: true }).fill("Memory A");
     await page
       .getByRole("textbox", { name: "Memory text", exact: true })
@@ -157,7 +165,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
     const original = structuredClone(
       request.mock.calls.find(([, input]) => input.action === "save_memory")![1],
     );
-    await click("Bots conversation (Conversation A)");
+    await click("Conversation (Conversation A)");
     await click("Conversation B · computer-b");
     await page
       .getByRole("textbox", { name: "Research question", exact: true })
@@ -174,7 +182,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       dot,
       expect.stringContaining("Question belonging to B"),
     );
-    await click("Bots conversation (Conversation B)");
+    await click("Conversation (Conversation B)");
     await click("Conversation A · computer-a");
     await expect
       .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
@@ -542,6 +550,7 @@ test.each([
         .getByRole("textbox", { name: "Research question", exact: true })
         .fill("Keep this unsent research draft.");
       await page.getByRole("button", { name: "Memories", exact: true }).click();
+      await page.getByRole("button", { name: "Add memory", exact: true }).click();
       await page
         .getByRole("textbox", { name: "Memory title", exact: true })
         .fill("Keep this memory draft");
@@ -575,6 +584,9 @@ test.each([
         reviewText.indexOf("Reviewed project skill"),
       );
       await page
+        .getByRole("button", { name: "Review: Prefer documented behavior", exact: true })
+        .click();
+      await page
         .getByRole("button", { name: /^Review evidence/ })
         .first()
         .click();
@@ -583,6 +595,9 @@ test.each([
         .toBeVisible();
       await page.getByRole("button", { name: /^Approve: Prefer documented behavior/ }).click();
       expect(confirm).toHaveBeenCalled();
+      await page
+        .getByRole("button", { name: "Details: Reviewed project skill", exact: true })
+        .click();
       expect(request).toHaveBeenCalledWith(
         "computer",
         expect.objectContaining({
@@ -621,6 +636,7 @@ test.each([
       await expect
         .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
         .toHaveValue("Keep this memory draft");
+      await page.getByRole("button", { name: /^More: / }).click();
       await page.getByRole("button", { name: /^Add to request/ }).click();
       expect(addContext).toHaveBeenCalledWith(
         {
@@ -1256,6 +1272,7 @@ for (const [width, mode] of [
       await shot("memories");
       expect(ui.container.scrollWidth).toBeLessThanOrEqual(width);
       await ui.tab("Learning");
+      await page.getByRole("button", { name: "Review: Proposed memory", exact: true }).click();
       await expect
         .element(page.getByRole("button", { name: /^Approve: Proposed memory/ }))
         .toBeVisible();

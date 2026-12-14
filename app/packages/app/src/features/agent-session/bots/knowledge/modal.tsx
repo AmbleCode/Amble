@@ -3,6 +3,12 @@ import { AdaptiveModalSheet, FULL_SHEET_SNAP_POINTS } from "@/components/adaptiv
 import { BotsKnowledgePanel } from "./panel";
 import { useBotsKnowledgeText } from "./strings";
 
+const PLACES = {
+  research: "placeMemories",
+  memories: "placeMemory",
+  learning: "placeSkills",
+} as const;
+
 /**
  * Memories and research for one Bot, over the work: a centred card on desktop and web, a bottom
  * sheet on phones. A closed modal stays mounted, so the forms keep their drafts.
@@ -17,7 +23,7 @@ export function BotsKnowledgeModal({
 }) {
   const k = useBotsKnowledgeText();
   const name = panel.dot?.name.trim();
-  const place = k(panel.initialTab === "learning" ? "placeLearning" : "placeMemories");
+  const place = k(PLACES[panel.initialTab ?? "research"]);
   const header = useMemo(() => ({ title: name ? `${name} · ${place}` : place }), [name, place]);
   return (
     <AdaptiveModalSheet

@@ -8,7 +8,12 @@ export type ConversationBotPanel = Pick<
   "dot" | "data" | "chat" | "hostLabel" | "actions"
 >;
 
-export type FooterPanelKind = "knowledge" | "schedules" | "responsibilities" | "connections";
+export type FooterPanelKind =
+  | "memories"
+  | "learning"
+  | "schedules"
+  | "responsibilities"
+  | "connections";
 
 /**
  * Connects the panel's controls to the owners that already exist: Specialist settings groups,
@@ -30,6 +35,8 @@ export function conversationBotPanel(input: {
   const { dot, chat } = input;
   const deleteChat = input.deleteChat;
   const archiveChat = input.archiveChat;
+  const linkedChatId =
+    chat?.serverId && chat.workspaceId && chat.agentId ? chat.draftId : undefined;
   return {
     dot,
     data: input.data,
@@ -41,10 +48,11 @@ export function conversationBotPanel(input: {
         group === "all" ? input.editDot(dot.id) : input.editDot(dot.id, group),
       openActivity: (kind: BotPanelActivityKind) => {
         if (kind === "responsibilities") input.openPanel("responsibilities", dot.id, chat?.draftId);
-        else if (kind === "memories") input.openPanel("knowledge", dot.id);
+        else if (kind === "memories") input.openPanel("memories", dot.id, linkedChatId);
         else input.openPanel("schedules", dot.id);
       },
-      openConnections: () => input.openPanel("connections", dot.id),
+      openLearning: () => input.openPanel("learning", dot.id, linkedChatId),
+      openConnections: () => input.openPanel("connections", dot.id, linkedChatId),
       openChat: input.openChat,
       ...(deleteChat ? { deleteChat: (target: DotChat) => void deleteChat(target) } : {}),
       ...(archiveChat ? { archiveChat } : {}),

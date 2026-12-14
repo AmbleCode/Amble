@@ -1,8 +1,10 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { BotConnectionAction, BotConnectionCatalog } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
+import { SettingsCard, SettingsRow, SettingsSection, SettingsSwitch } from "@/components/settings";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
 import type { ConnectionPresentation } from "./panel-state";
@@ -16,7 +18,7 @@ interface SectionProps {
 
 export function ConnectionStatus({ view }: SectionProps) {
   const { t } = useTranslation();
-  const { target, state, active, disabled, model, scope, confirm } = view;
+  const { state, active, disabled, model, scope, confirm } = view;
   const snapshot = state.snapshot;
   const rebind = useCallback(async () => {
     if (
@@ -38,15 +40,6 @@ export function ConnectionStatus({ view }: SectionProps) {
   }, [snapshot, confirm, model, scope, t]);
   return (
     <>
-      <Text selectable style={styles.muted}>
-        {t("Computer")}: {target.serverId} · {t("Workspace")}: {target.workspaceId} ·{" "}
-        {t("Conversation")}: {target.agentId}
-      </Text>
-      <Text style={styles.muted}>
-        {t(
-          "Credentials stay in this computer’s Tools settings. These controls govern Bots-mediated MCP calls; they do not restrict arbitrary provider shell or network access.",
-        )}
-      </Text>
       {active && !snapshot && !state.error && (
         <Text accessibilityLiveRegion="polite" style={styles.muted}>
           {t("Loading connection policy…")}
@@ -117,35 +110,66 @@ export function ConnectionPolicies({ view }: SectionProps) {
   );
   return (
     <>
-      <View style={styles.row}>
-        <Switch
-          value={snapshot?.global.enabled ?? false}
-          disabled={
-            disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.global.enabled)
-          }
-          accessibilityLabel={t("Allow Bots connections on this computer")}
-          onValueChange={toggleGlobal}
-        />
-        <Text style={styles.text}>{t("Allow Bots connections on this computer")}</Text>
-      </View>
-      <View style={styles.row}>
-        <Switch
-          value={snapshot?.specialist.enabled ?? false}
-          disabled={
-            disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.specialist.enabled)
-          }
-          accessibilityLabel={t("Allow connections for this specialist")}
-          onValueChange={toggleSpecialist}
-        />
-        <Text style={styles.text}>{t("Allow connections for this specialist")}</Text>
-      </View>
+      <SettingsSwitch
+        label={t("Allow Bots connections on this computer")}
+        value={snapshot?.global.enabled ?? null}
+        disabled={
+          disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.global.enabled)
+        }
+        onValueChange={toggleGlobal}
+      />
+      <SettingsSwitch
+        label={t("Allow connections for this specialist")}
+        value={snapshot?.specialist.enabled ?? null}
+        disabled={
+          disabled || !snapshot || (!snapshot.nativeMcpSuppressed && !snapshot.specialist.enabled)
+        }
+        onValueChange={toggleSpecialist}
+      />
     </>
+  );
+}
+
+export function ConnectionPolicySection({ view }: SectionProps) {
+  const { t } = useTranslation();
+  const { state, target, active, refresh } = view;
+  const snapshot = state.snapshot;
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const needsPerson = snapshot
+    ? !snapshot.global.enabled || !snapshot.specialist.enabled
+    : !!state.error;
+  return (
+    <SettingsDisclosureRow
+      title={t("Connection policy")}
+      open={chosen ?? needsPerson}
+      onOpenChange={setChosen}
+      testID="bot-connection-policy"
+    >
+      <View style={styles.section}>
+        <ConnectionPolicies view={view} />
+        <View style={styles.row}>
+          <Button variant="outline" disabled={!active || state.busy} onPress={refresh}>
+            {state.busy ? t("Working…") : t("Refresh status")}
+          </Button>
+        </View>
+        <ConnectionRecovery view={view} />
+        <Text style={styles.muted}>
+          {t(
+            "Credentials stay in this computer’s Connections settings. These controls govern Bots-mediated MCP calls; they do not restrict arbitrary provider shell or network access.",
+          )}
+        </Text>
+        <Text selectable style={styles.muted}>
+          {t("Computer")}: {target.serverId} · {t("Workspace")}: {target.workspaceId} ·{" "}
+          {t("Conversation")}: {target.agentId}
+        </Text>
+      </View>
+    </SettingsDisclosureRow>
   );
 }
 
 export function ConnectionFeedback({ view }: SectionProps) {
   const { t } = useTranslation();
-  const { state, active, notice, hasManageTools, retryDecision, refresh, manageTools } = view;
+  const { state, active, notice, retryDecision, refresh } = view;
   const disabled = !active || state.busy;
   return (
     <>
@@ -180,21 +204,11 @@ export function ConnectionFeedback({ view }: SectionProps) {
           {notice}
         </Text>
       )}
-      <View style={styles.row}>
-        <Button variant="outline" disabled={disabled} onPress={refresh}>
-          {state.busy ? t("Working…") : t("Refresh status")}
-        </Button>
-        {hasManageTools && (
-          <Button variant="ghost" disabled={!active} onPress={manageTools}>
-            {t("Manage registered tools")}
-          </Button>
-        )}
-      </View>
     </>
   );
 }
 
-export function ConnectionRecovery({ view }: SectionProps) {
+function ConnectionRecovery({ view }: SectionProps) {
   const { t } = useTranslation();
   const { state, active, disabled, model, scope, confirm, recoverBinding } = view;
   const cleanup = state.recovery?.cleanup;
@@ -292,81 +306,105 @@ export function ConnectionServer({ view }: SectionProps) {
     },
     [server, catalog, model, scope],
   );
+  const supported = !!server?.supported;
+  return (
+    <SettingsSection title={t("botsActions.apps")} flush>
+      <SettingsCard>
+        <View style={styles.cardRow}>
+          <SelectField
+            label={t("Registered server")}
+            value={state.serverName}
+            selectedDisplay={selectedDisplay}
+            placeholder={t("Choose a server")}
+            emptyText={t("No registered servers")}
+            disabled={disabled}
+            options={options}
+            triggerLeading={serverMark}
+            onChange={selectServer}
+          />
+        </View>
+        {server ? <ServerIdentity server={server} /> : null}
+        {server && supported ? (
+          <SettingsRow label={t("Enable this server")}>
+            <Switch
+              value={catalog?.enabled ?? server.enabled}
+              disabled={disabled || !enabled || !catalog || server.stale}
+              accessibilityLabel={t("Enable server {{name}}", { name: server.name })}
+              onValueChange={toggleServer}
+            />
+          </SettingsRow>
+        ) : null}
+        {server && supported ? (
+          <View style={[styles.cardRow, styles.row]}>
+            <Button variant="outline" disabled={disabled || !enabled} onPress={refresh}>
+              {t("Discover / refresh tools")}
+            </Button>
+          </View>
+        ) : null}
+      </SettingsCard>
+      {view.hasManageTools ? (
+        <View style={styles.row}>
+          <Button size="sm" variant="outline" disabled={!view.active} onPress={view.manageTools}>
+            {t("botsActions.setUpInTools")}
+          </Button>
+        </View>
+      ) : null}
+      {server && supported ? <ServerTools view={view} server={server} /> : null}
+    </SettingsSection>
+  );
+}
+
+type ConnectionServerRow = NonNullable<
+  ConnectionPresentation["state"]["snapshot"]
+>["servers"][number];
+
+function ServerIdentity({ server }: { server: ConnectionServerRow }) {
+  const { t } = useTranslation();
+  let detail = t("Catalog loaded. Server read-only hints do not grant authority.");
+  if (server.stale) detail = t("Discover the current catalog before enabling tools.");
+  if (!server.supported)
+    detail = t(
+      "Bots mediates registered HTTP tools. Native stdio and SSE remain in their existing Tools owner; this panel does not execute them.",
+    );
+  return (
+    <View style={styles.brandRow} testID="bots-connection-server-header">
+      <ConnectionBrandTile name={server.name} />
+      <View style={styles.cardBody}>
+        <Text style={styles.title} numberOfLines={1}>
+          {server.name}
+        </Text>
+        <Text style={styles.muted}>{detail}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** The discovered tools and resources of the selected HTTP server. */
+function ServerTools({ view, server }: SectionProps & { server: ConnectionServerRow }) {
+  const { t } = useTranslation();
+  const catalog = view.state.catalog;
   return (
     <>
-      <SelectField
-        label={t("Registered server")}
-        value={state.serverName}
-        selectedDisplay={selectedDisplay}
-        placeholder={t("Choose a server")}
-        emptyText={t("No registered servers")}
-        disabled={disabled}
-        options={options}
-        triggerLeading={serverMark}
-        onChange={selectServer}
-      />
-      {server && (
-        <View style={styles.section}>
-          <View style={styles.card} testID="bots-connection-server-header">
-            <ConnectionBrandTile name={server.name} />
-            <View style={styles.cardBody}>
-              <Text style={styles.title} numberOfLines={1}>
-                {server.name}
-              </Text>
-              <Text style={styles.muted} numberOfLines={1}>
-                {server.transport}
-              </Text>
-            </View>
-          </View>
-          {!server.supported ? (
-            <Text style={styles.muted}>
-              {t(
-                "Bots mediates registered HTTP tools. Native stdio and SSE remain in their existing Tools owner; this panel does not execute them.",
-              )}
-            </Text>
-          ) : (
-            <>
-              <Text style={styles.muted}>
-                {server.stale
-                  ? t("Discover the current catalog before enabling tools.")
-                  : t("Catalog loaded. Server read-only hints do not grant authority.")}
-              </Text>
-              <Button variant="outline" disabled={disabled || !enabled} onPress={refresh}>
-                {t("Discover / refresh tools")}
-              </Button>
-              <View style={styles.row}>
-                <Switch
-                  value={catalog?.enabled ?? server.enabled}
-                  disabled={disabled || !enabled || !catalog || server.stale}
-                  accessibilityLabel={t("Enable server {{name}}", { name: server.name })}
-                  onValueChange={toggleServer}
-                />
-                <Text style={styles.text}>{t("Enable this server")}</Text>
-              </View>
-              <ConnectionTools view={view} />
-              {view.sourcesSupported && server.capabilities && (
-                <>
-                  <Text style={styles.muted}>
-                    {server.capabilities.status === "supported"
-                      ? t(
-                          "Exact HTTP tools and resources are supported with registered authentication. OAuth, resource templates, subscriptions and device events are unavailable.",
-                        )
-                      : t("This transport or authentication is unqualified for Bots sources")}
-                  </Text>
-                  {server.capabilities.resources &&
-                    catalog?.resources?.map((resource) => (
-                      <ConnectionResource
-                        key={resource.uri}
-                        view={view}
-                        catalog={catalog}
-                        resource={resource}
-                      />
-                    ))}
-                </>
-              )}
-            </>
-          )}
-        </View>
+      <ConnectionTools view={view} />
+      {view.sourcesSupported && server.capabilities && (
+        <>
+          <Text style={styles.muted}>
+            {server.capabilities.status === "supported"
+              ? t(
+                  "Exact HTTP tools and resources are supported with registered authentication. OAuth, resource templates, subscriptions and device events are unavailable.",
+                )
+              : t("This transport or authentication is unqualified for Bots sources")}
+          </Text>
+          {server.capabilities.resources &&
+            catalog?.resources?.map((resource) => (
+              <ConnectionResource
+                key={resource.uri}
+                view={view}
+                catalog={catalog}
+                resource={resource}
+              />
+            ))}
+        </>
       )}
     </>
   );
@@ -440,9 +478,13 @@ function ConnectionTools({ view }: SectionProps) {
       {catalog && !catalog.tools.length && (
         <Text style={styles.muted}>{t("No supported tools were discovered.")}</Text>
       )}
-      {catalog?.tools.map((tool) => (
-        <ConnectionTool key={tool.name} view={view} catalog={catalog} tool={tool} />
-      ))}
+      {catalog?.tools.length ? (
+        <SettingsCard>
+          {catalog.tools.map((tool) => (
+            <ConnectionTool key={tool.name} view={view} catalog={catalog} tool={tool} />
+          ))}
+        </SettingsCard>
+      ) : null}
     </>
   );
 }
@@ -497,7 +539,7 @@ function ConnectionTool({
     [confirm, model, scope, catalog.serverName, catalog.revision, tool.name, tool.enabled, t],
   );
   return (
-    <View style={styles.record}>
+    <View style={styles.cardRow}>
       <Text style={styles.title}>{tool.title || tool.name}</Text>
       <Text selectable style={styles.muted}>
         {tool.description}
@@ -530,29 +572,40 @@ function ConnectionTool({
 
 export function ConnectionHistory({ view }: SectionProps) {
   const { t } = useTranslation();
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const unresolved = view.state.history.some((row) =>
+    ["pending", "ready", "running", "unknown"].includes(row.status),
+  );
   return (
-    <>
-      <Text style={styles.title}>{t("Actions")}</Text>
-      <Button
-        size="sm"
-        variant="ghost"
-        disabled={!view.active || view.state.busy}
-        onPress={view.recoverHistory}
-      >
-        {t("Review retained action history")}
-      </Button>
-      {!view.state.history.length && (
-        <Text style={styles.muted}>{t("No retained actions for this conversation.")}</Text>
-      )}
-      {view.state.history.map((row) => (
-        <ConnectionHistoryRow
-          key={row.id}
-          row={row}
-          disabled={view.disabled}
-          onSelect={view.selectAction}
-        />
-      ))}
-    </>
+    <SettingsDisclosureRow
+      title={t("Actions")}
+      open={chosen ?? unresolved}
+      onOpenChange={setChosen}
+      testID="bot-connection-actions"
+    >
+      <View style={styles.section}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={!view.active || view.state.busy}
+          onPress={view.recoverHistory}
+        >
+          {t("Review retained action history")}
+        </Button>
+        {!view.state.history.length && (
+          <Text style={styles.muted}>{t("No retained actions for this conversation.")}</Text>
+        )}
+        {view.state.history.map((row) => (
+          <ConnectionHistoryRow
+            key={row.id}
+            row={row}
+            disabled={view.disabled}
+            onSelect={view.selectAction}
+          />
+        ))}
+        <ConnectionRecords view={view} />
+      </View>
+    </SettingsDisclosureRow>
   );
 }
 function ConnectionHistoryRow({
@@ -730,7 +783,7 @@ function ConnectionActionResult({ action }: { action: BotConnectionAction }) {
   );
 }
 
-export function ConnectionRecords({ view }: SectionProps) {
+function ConnectionRecords({ view }: SectionProps) {
   const { t } = useTranslation();
   const { state, disabled, model, scope, confirm, setNotice } = view;
   const snapshot = state.snapshot;

@@ -1827,12 +1827,12 @@ interface VisitedBotsPanel {
 }
 const panelTitles = {
   knowledge: "Memories & research",
-  memories: "Memories & research",
-  learning: "Skills & learning",
+  memories: "Memory",
+  learning: "Skills",
   schedules: "Schedules",
   call: "Live call",
   transcript: "Room transcript",
-  connections: "Connections",
+  connections: "Apps",
   responsibilities: "Responsibilities",
 };
 interface RetainedBotsPanelProps {

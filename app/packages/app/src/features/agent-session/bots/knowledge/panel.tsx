@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -25,9 +24,9 @@ import { Field, FormTextInput } from "@/components/ui/form-field";
 import { SelectField } from "@/components/ui/select-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
-import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsCard, SettingsDetailRow, SettingsSection } from "@/components/settings";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
-import { RefreshCw } from "lucide-react-native";
+import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react-native";
 import {
   ProjectMemoryPanel,
   type ProjectMemoryModel,
@@ -185,7 +184,7 @@ export function BotsKnowledgePanel({
   return (
     <View style={styles.root}>
       <SelectField
-        label={t("Bots conversation")}
+        label={t("Conversation")}
         value={draftId}
         selectedDisplay={selectedDisplay}
         placeholder={t("Choose a conversation")}
@@ -349,6 +348,30 @@ function KnowledgeContent({
     ],
     [t],
   );
+  // "Memories & research" keeps its three tabs. Memory and Skills are each one page.
+  const combined = initialTab === "research";
+  const research = (
+    <ResearchSection
+      target={target}
+      dot={dot}
+      model={model}
+      ports={ports}
+      disabled={disabled}
+      notify={notify}
+    >
+      {ports.renderResearch && (
+        <DedicatedResearch
+          hidden={!policy.research}
+          render={ports.renderResearch}
+          target={target}
+          active={active}
+          disabled={disabled}
+          selected={!combined || tab === "research"}
+          onCaptured={refresh}
+        />
+      )}
+    </ResearchSection>
+  );
   const switches = (
     <AccessSwitches
       policy={policy}
@@ -396,59 +419,24 @@ function KnowledgeContent({
           {switches}
         </View>
       )}
-      {!!state.snapshot && !allOff && (
-        <SettingsDisclosureRow
-          title={t("Access & permissions")}
-          description={t("{{count}} of 4 enabled", { count: enabled })}
-          defaultOpen={accessTouched}
-          testID="bot-knowledge-access"
-        >
-          <View style={styles.accessBody}>
-            {switches}
-            <Text style={styles.muted}>
-              {t("Enrollment")}:{" "}
-              {binding?.enrollment.enabled
-                ? t(
-                    "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
-                  )
-                : t(
-                    "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
-                  )}
-            </Text>
-          </View>
-        </SettingsDisclosureRow>
-      )}
       {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
       <View style={state.snapshot ? styles.section : hiddenStyle}>
-        <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+        {combined && (
+          <SegmentedControl
+            variant="grouped"
+            fill
+            value={tab}
+            onValueChange={setTab}
+            options={tabOptions}
+          />
+        )}
         {feedback?.tab === tab && (
           <Text accessibilityLiveRegion="polite" style={styles.muted}>
             {feedback.text}
           </Text>
         )}
-        <View style={tab !== "research" ? hiddenStyle : undefined}>
-          <ResearchSection
-            target={target}
-            dot={dot}
-            model={model}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-          >
-            {ports.renderResearch && (
-              <DedicatedResearch
-                hidden={!policy.research}
-                render={ports.renderResearch}
-                target={target}
-                active={active}
-                disabled={disabled}
-                selected={tab === "research"}
-                onCaptured={refresh}
-              />
-            )}
-          </ResearchSection>
-        </View>
-        <View style={tab !== "memories" ? hiddenStyle : undefined}>
+        {combined && <View style={tab !== "research" ? hiddenStyle : undefined}>{research}</View>}
+        <View style={tab !== "memories" ? hiddenStyle : styles.section}>
           <MemoriesSection
             target={target}
             dot={dot}
@@ -459,8 +447,21 @@ function KnowledgeContent({
             onTurnOnMemory={enableMemory}
             allOff={allOff}
           />
+          {!combined && initialTab === "memories" && (
+            <SettingsDisclosureRow title={t("Research")} testID="bot-research-row">
+              <View style={styles.accessBody}>{research}</View>
+            </SettingsDisclosureRow>
+          )}
         </View>
         <View style={tab !== "learning" ? hiddenStyle : styles.section}>
+          <LearningSection
+            chatTitle={chatTitle}
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled || tab !== "learning"}
+            notify={notify}
+          />
           <LearningStatusCard
             snapshot={state.snapshot}
             error={state.error}
@@ -468,14 +469,6 @@ function KnowledgeContent({
             notify={notify}
           />
           <TeachWorkflow
-            target={target}
-            model={model}
-            ports={ports}
-            disabled={disabled || tab !== "learning"}
-            notify={notify}
-          />
-          <LearningSection
-            chatTitle={chatTitle}
             target={target}
             model={model}
             ports={ports}
@@ -500,6 +493,28 @@ function KnowledgeContent({
             </SettingsDisclosureRow>
           )}
         </View>
+        {!!state.snapshot && !allOff && (
+          <SettingsDisclosureRow
+            title={t("Access & permissions")}
+            description={t("{{count}} of 4 enabled", { count: enabled })}
+            defaultOpen={accessTouched}
+            testID="bot-knowledge-access"
+          >
+            <View style={styles.accessBody}>
+              {switches}
+              <Text style={styles.muted}>
+                {t("Enrollment")}:{" "}
+                {binding?.enrollment.enabled
+                  ? t(
+                      "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
+                    )
+                  : t(
+                      "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
+                    )}
+              </Text>
+            </View>
+          </SettingsDisclosureRow>
+        )}
         <BotsKnowledgeCleanup
           botName={botName}
           target={target}
@@ -1258,6 +1273,7 @@ function MemoriesSection({
   }));
   const [filter, setFilter] = useState("");
   const [view, setView] = useState<MemoryView>("all");
+  const [adding, setAdding] = useState(false);
   const createId = ports.createId;
   const {
     conflict,
@@ -1304,7 +1320,7 @@ function MemoriesSection({
   );
   const changeText = useCallback((text: string) => setDraft((value) => ({ ...value, text })), []);
   const save = useCallback(async () => {
-    const adding = draft.revision === 0;
+    const added = draft.revision === 0;
     const result = await model.execute({
       action: "save_memory",
       agentId: target.agentId,
@@ -1315,17 +1331,19 @@ function MemoriesSection({
       enabled: draft.enabled,
     });
     if (result?.type === "memory") {
-      // An added memory clears the form for the next one; an edit stays open at its new revision.
-      if (adding)
+      // An added memory closes its form; an edit stays open at its new revision.
+      if (added) {
         setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true });
-      else edit(result.memory);
-      notify(adding ? k("memoryAdded") : k("memorySaved"));
+        setAdding(false);
+      } else edit(result.memory);
+      notify(added ? k("memoryAdded") : k("memorySaved"));
     }
   }, [model, target.agentId, draft, edit, notify, ports, k]);
-  const newMemory = useCallback(
-    () => setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true }),
-    [ports],
-  );
+  const newMemory = useCallback(() => {
+    setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true });
+    setAdding(false);
+  }, [ports]);
+  const openForm = useCallback(() => setAdding(true), []);
   const reviewMemory = useCallback(
     async (memory: BotSpecialistMemory) => {
       setProjectBusy(true);
@@ -1358,13 +1376,68 @@ function MemoriesSection({
     [ports, target],
   );
   const editing = draft.revision > 0;
+  const canWrite = !!snapshot?.binding?.policy.memory;
+  // Typed text always has a form to show it, such as a conflict saved as a new memory.
+  const formOpen = editing || ((adding || !!draft.title || !!draft.text) && canWrite);
+  const editingInPlace = editing && shownMemories.some((memory) => memory.id === draft.id);
   const bot = dot.name.trim() || t("Unnamed bot");
+  const form = (
+    <View style={styles.formRow}>
+      <Text accessibilityRole="header" style={styles.text}>
+        {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
+      </Text>
+      {editing && (
+        <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+      )}
+      <Field label={t("Memory title")}>
+        <FormTextInput
+          key={`${draft.id}:title`}
+          accessibilityLabel={t("Memory title")}
+          initialValue={draft.title}
+          onChangeText={changeTitle}
+          maxLength={160}
+        />
+      </Field>
+      <Field label={t("Memory text")}>
+        <FormTextInput
+          key={`${draft.id}:text`}
+          accessibilityLabel={t("Memory text")}
+          initialValue={draft.text}
+          onChangeText={changeText}
+          maxLength={4000}
+          multiline
+          style={styles.editor}
+        />
+      </Field>
+      <View style={styles.row}>
+        <Button
+          disabled={
+            disabled ||
+            !draft.title.trim() ||
+            !draft.text.trim() ||
+            !snapshot?.binding?.policy.memory
+          }
+          onPress={save}
+        >
+          {editing ? k("memorySaveChanges") : k("memoryAdd")}
+        </Button>
+        {(editing || adding) && (
+          <Button variant="ghost" disabled={disabled} onPress={newMemory}>
+            {k("memoryCancelEdit")}
+          </Button>
+        )}
+      </View>
+    </View>
+  );
   return (
-    <SettingsSection title={t("Explicit specialist memories")}>
-      {!allOff && (
+    <SettingsSection
+      title={k("memorySavedTitle", { count: curated.counts.all })}
+      info={k("memoryWhat")}
+      flush
+    >
+      {!allOff && !canWrite && (
         <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
       )}
-      <Text style={styles.muted}>{k("memoryWhat")}</Text>
       {conflict && (
         <MemoryConflict
           action={conflict.action}
@@ -1376,58 +1449,6 @@ function MemoriesSection({
           onDismiss={dismissConflict}
         />
       )}
-      {(!!snapshot?.binding?.policy.memory || editing) && (
-        <View style={styles.section}>
-          <Text accessibilityRole="header" style={styles.text}>
-            {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
-          </Text>
-          {editing && (
-            <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
-          )}
-          <Field label={t("Memory title")}>
-            <FormTextInput
-              key={`${draft.id}:title`}
-              accessibilityLabel={t("Memory title")}
-              initialValue={draft.title}
-              onChangeText={changeTitle}
-              maxLength={160}
-            />
-          </Field>
-          <Field label={t("Memory text")}>
-            <FormTextInput
-              key={`${draft.id}:text`}
-              accessibilityLabel={t("Memory text")}
-              initialValue={draft.text}
-              onChangeText={changeText}
-              maxLength={4000}
-              multiline
-              style={styles.editor}
-            />
-          </Field>
-          <View style={styles.row}>
-            <Button
-              disabled={
-                disabled ||
-                !draft.title.trim() ||
-                !draft.text.trim() ||
-                !snapshot?.binding?.policy.memory
-              }
-              onPress={save}
-            >
-              {editing ? k("memorySaveChanges") : k("memoryAdd")}
-            </Button>
-            {editing && (
-              <Button variant="ghost" disabled={disabled} onPress={newMemory}>
-                {k("memoryCancelEdit")}
-              </Button>
-            )}
-          </View>
-        </View>
-      )}
-      <Text accessibilityRole="header" style={styles.text}>
-        {/* The same number as "All": an archived memory is counted under Archived only. */}
-        {k("memorySavedTitle", { count: curated.counts.all })}
-      </Text>
       {memories.length > 0 && (
         <MemoryViews
           value={shownView}
@@ -1437,27 +1458,44 @@ function MemoriesSection({
         />
       )}
       <MemoryFilter count={memories.length} value={filter} onChange={setFilter} />
-      {shownMemories.map((memory) => (
-        <MemoryCard
-          key={memory.id}
-          memory={memory}
-          bot={bot}
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          notify={notify}
-          onEdit={edit}
-          onReview={reviewMemory}
-          projectBusy={projectBusy}
-          canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
-          canRecall={!!snapshot?.binding?.policy.memory}
-          curates={!!marks}
-          pinned={!!markOf(memory)?.pinned}
-          archived={!!markOf(memory)?.archived}
-        />
-      ))}
+      {shownMemories.length > 0 && (
+        <SettingsCard>
+          {shownMemories.map((memory) =>
+            editingInPlace && draft.id === memory.id ? (
+              <View key={memory.id}>{form}</View>
+            ) : (
+              <MemoryCard
+                key={memory.id}
+                memory={memory}
+                bot={bot}
+                target={target}
+                model={model}
+                ports={ports}
+                disabled={disabled}
+                notify={notify}
+                onEdit={edit}
+                onReview={reviewMemory}
+                projectBusy={projectBusy}
+                canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
+                canRecall={!!snapshot?.binding?.policy.memory}
+                curates={!!marks}
+                pinned={!!markOf(memory)?.pinned}
+                archived={!!markOf(memory)?.archived}
+              />
+            ),
+          )}
+        </SettingsCard>
+      )}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
+      {!!snapshot && memories.length === 0 && <Text style={styles.muted}>{k("memoryWhat")}</Text>}
+      {formOpen && !editingInPlace && <SettingsCard>{form}</SettingsCard>}
+      {!formOpen && canWrite && (
+        <View style={styles.row}>
+          <Button variant="outline" disabled={disabled} onPress={openForm}>
+            {k("memoryAdd")}
+          </Button>
+        </View>
+      )}
       {legacyProjectMemory && (
         <Button variant="outline" onPress={toggleProject}>
           {projectOpen ? t("Hide project brief") : t("Open project brief")}
@@ -1501,6 +1539,8 @@ function MemoryCard({
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
+  const [open, setOpen] = useState(false);
+  const toggleOpen = useCallback(() => setOpen((value) => !value), []);
   const edit = useCallback(() => onEdit(memory), [onEdit, memory]);
   const toggle = useCallback(() => {
     void model.execute({
@@ -1548,82 +1588,105 @@ function MemoryCard({
       });
   }, [ports, k, model, target.agentId, memory.id, memory.revision, memory.title]);
   const named = (label: string) => `${label}: ${memory.title}`;
+  const state = [
+    memory.origin.method === "explicit-save" ? k("memoryByYou") : k("memoryLearnedBy", { bot }),
+    ...(archived ? [k("memoryArchived")] : []),
+    ...(!archived && !memory.enabled ? [t("Recall disabled")] : []),
+    ...(!archived && pinned ? [k("memoryPinned")] : []),
+  ].join(" · ");
   return (
-    <View style={styles.record} testID="memory-record">
-      <Text selectable style={styles.text}>
-        {memory.title}
-      </Text>
-      <View style={styles.row}>
-        <MemoryBadges enabled={memory.enabled} pinned={pinned} archived={archived} />
-        <Text style={styles.muted}>{k("memoryScope", { bot })}</Text>
-      </View>
-      <Text selectable numberOfLines={3} style={styles.text}>
-        {memory.text}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {memory.origin.method === "explicit-save"
-          ? k("memoryByYou")
-          : k("memoryLearnedBy", { bot })}{" "}
-        · {t("Changed")} {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")}{" "}
-        {memory.revision}
-      </Text>
-      <View style={styles.row}>
+    <View style={styles.recordRow} testID="memory-record">
+      <View style={styles.summaryRow}>
+        <View style={styles.summaryText}>
+          <Text selectable style={styles.text}>
+            {memory.title}
+          </Text>
+          <Text selectable numberOfLines={open ? undefined : 2} style={styles.muted}>
+            {memory.text}
+          </Text>
+          <Text style={styles.muted}>{state}</Text>
+        </View>
         <Button
-          variant="outline"
+          size="sm"
+          variant="ghost"
           disabled={disabled}
           accessibilityLabel={named(k("memoryEdit"))}
           onPress={edit}
         >
           {k("memoryEdit")}
         </Button>
-        {/* An archived memory comes back with Restore, which puts its recall back as it was. */}
-        {!archived && (
-          <Button
-            variant="outline"
-            disabled={disabled}
-            accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
-            onPress={toggle}
-          >
-            {memory.enabled ? t("Disable recall") : t("Enable recall")}
-          </Button>
-        )}
-        {curates && (
-          <MemoryCurateButtons
-            memory={memory}
-            model={model}
-            target={target}
-            disabled={disabled || !canRecall}
-            pinned={pinned}
-            archived={archived}
-          />
-        )}
         <Button
-          variant="outline"
-          disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
-          accessibilityLabel={named(t("Add to request"))}
-          onPress={recall}
-        >
-          {t("Add to request")}
-        </Button>
-        {canReview && (
-          <Button
-            variant="outline"
-            disabled={disabled || projectBusy}
-            accessibilityLabel={named(t("Review in project brief"))}
-            onPress={review}
-          >
-            {t("Review in project brief")}
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          disabled={disabled}
-          accessibilityLabel={named(k("memoryRemove"))}
-          onPress={remove}
-        >
-          {k("memoryRemove")}
-        </Button>
+          size="sm"
+          variant="ghost"
+          leftIcon={open ? ChevronUp : ChevronDown}
+          accessibilityLabel={named(k("memoryMore"))}
+          aria-expanded={open}
+          onPress={toggleOpen}
+        />
       </View>
+      {open && (
+        <>
+          <View style={styles.row}>
+            <MemoryBadges enabled={memory.enabled} pinned={pinned} archived={archived} />
+            <Text style={styles.muted}>{k("memoryScope", { bot })}</Text>
+          </View>
+          <Text selectable style={styles.muted}>
+            {t("Changed")} {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")}{" "}
+            {memory.revision}
+          </Text>
+          <View style={styles.row}>
+            {/* An archived memory comes back with Restore, which puts its recall back as it was. */}
+            {!archived && (
+              <Button
+                variant="outline"
+                disabled={disabled}
+                accessibilityLabel={named(
+                  memory.enabled ? t("Disable recall") : t("Enable recall"),
+                )}
+                onPress={toggle}
+              >
+                {memory.enabled ? t("Disable recall") : t("Enable recall")}
+              </Button>
+            )}
+            {curates && (
+              <MemoryCurateButtons
+                memory={memory}
+                model={model}
+                target={target}
+                disabled={disabled || !canRecall}
+                pinned={pinned}
+                archived={archived}
+              />
+            )}
+            <Button
+              variant="outline"
+              disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
+              accessibilityLabel={named(t("Add to request"))}
+              onPress={recall}
+            >
+              {t("Add to request")}
+            </Button>
+            {canReview && (
+              <Button
+                variant="outline"
+                disabled={disabled || projectBusy}
+                accessibilityLabel={named(t("Review in project brief"))}
+                onPress={review}
+              >
+                {t("Review in project brief")}
+              </Button>
+            )}
+            <Button
+              variant="outline"
+              disabled={disabled}
+              accessibilityLabel={named(k("memoryRemove"))}
+              onPress={remove}
+            >
+              {k("memoryRemove")}
+            </Button>
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -1744,7 +1807,6 @@ function LearningSection({
     [model, target.agentId],
   );
   const [evidence, setEvidence] = useState<Record<string, BotResearchCapture>>({});
-  const [proposalKind, setProposalKind] = useState<"memory" | "skill">("memory");
   const [preparing, setPreparing] = useState(false);
   const [preparingNewSkill, setPreparingNewSkill] = useState(false);
   const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
@@ -1752,48 +1814,38 @@ function LearningSection({
   const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
   const skillNames = useAppliedSkillNames(target, ports, snapshot, !disabled);
   const captureName = useCaptureName(evidence, snapshot);
-  const proposalDisplay = useMemo(
-    () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
-    [proposalKind, t],
+  const prepare = useCallback(
+    (proposalKind: "memory" | "skill") => {
+      const capture = snapshot?.latestCapture;
+      if (!capture) return;
+      setPreparing(true);
+      const kind =
+        proposalKind === "memory" ? "memory of at most 4000 characters" : "complete SKILL.md draft";
+      void ports
+        .addContext?.(
+          target,
+          "Prepare a reusable " +
+            kind +
+            " from Bots research capture " +
+            capture.id +
+            ". Read its actual evidence through " +
+            botToolRef("read_bot_research") +
+            " and use " +
+            botToolRef("propose_bot_learning") +
+            " with captureIds [" +
+            JSON.stringify(capture.id) +
+            "]. Explain uncertainty and propose only guidance supported by that evidence. The proposal must wait for owner review; do not save a memory, install a skill, or change instructions yourself.",
+        )
+        .then(() =>
+          notify(t("Learning task added to the unsent request. Review and send it in Amble.")),
+        )
+        .catch(() => notify(t("Could not prepare the learning task. (BOT_KNOWLEDGE_UNAVAILABLE)")))
+        .finally(() => setPreparing(false));
+    },
+    [snapshot?.latestCapture, ports, target, notify, t],
   );
-  const proposalOptions = useMemo(
-    () => [
-      { id: "memory", value: "memory", label: t("Memory") },
-      { id: "skill", value: "skill", label: t("Skill draft") },
-    ],
-    [t],
-  );
-  const changeKind = useCallback(
-    (value: string) => setProposalKind(value === "skill" ? "skill" : "memory"),
-    [],
-  );
-  const prepare = useCallback(() => {
-    const capture = snapshot?.latestCapture;
-    if (!capture) return;
-    setPreparing(true);
-    const kind =
-      proposalKind === "memory" ? "memory of at most 4000 characters" : "complete SKILL.md draft";
-    void ports
-      .addContext?.(
-        target,
-        "Prepare a reusable " +
-          kind +
-          " from Bots research capture " +
-          capture.id +
-          ". Read its actual evidence through " +
-          botToolRef("read_bot_research") +
-          " and use " +
-          botToolRef("propose_bot_learning") +
-          " with captureIds [" +
-          JSON.stringify(capture.id) +
-          "]. Explain uncertainty and propose only guidance supported by that evidence. The proposal must wait for owner review; do not save a memory, install a skill, or change instructions yourself.",
-      )
-      .then(() =>
-        notify(t("Learning task added to the unsent request. Review and send it in Amble.")),
-      )
-      .catch(() => notify(t("Could not prepare the learning task. (BOT_KNOWLEDGE_UNAVAILABLE)")))
-      .finally(() => setPreparing(false));
-  }, [snapshot?.latestCapture, proposalKind, ports, target, notify, t]);
+  const suggestMemory = useCallback(() => prepare("memory"), [prepare]);
+  const suggestSkill = useCallback(() => prepare("skill"), [prepare]);
   const readEvidence = useCallback(
     async (id: string) => {
       const result = await model.execute({
@@ -1858,27 +1910,6 @@ function LearningSection({
         "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
       )}
     >
-      {learning && enrolled && eligible && (
-        <View style={styles.section}>
-          <SelectField
-            label={t("Proposal type")}
-            value={proposalKind}
-            selectedDisplay={proposalDisplay}
-            placeholder={t("Choose a proposal type")}
-            emptyText={t("No proposal types")}
-            options={proposalOptions}
-            onChange={changeKind}
-          />
-          <Button
-            disabled={
-              disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible
-            }
-            onPress={prepare}
-          >
-            {t("Prepare learning proposal")}
-          </Button>
-        </View>
-      )}
       {(!enrolled || !eligible) && (
         <Text style={styles.muted}>
           {t(
@@ -1886,39 +1917,56 @@ function LearningSection({
           )}
         </Text>
       )}
-      {pendingProposals.length > 0 && (
-        <Text accessibilityRole="header" style={styles.text}>
-          {k("proposalsWaitingTitle")}
-        </Text>
+      {!!snapshot && !snapshot.proposals.length && (
+        <SettingsCard>
+          <Text style={[styles.recordRow, styles.muted]}>{k("proposalsEmpty")}</Text>
+        </SettingsCard>
       )}
-      {[...pendingProposals, ...closedProposals].map((proposal) => (
-        <Fragment key={proposal.id}>
-          {proposal === closedProposals[0] && (
-            <Text accessibilityRole="header" style={styles.text}>
-              {k("proposalsHistoryTitle")}
-            </Text>
-          )}
-
-          <LearningProposalCard
-            proposal={proposal}
-            target={target}
-            model={model}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-            evidence={evidence}
-            readEvidence={readEvidence}
-            onReviewDestination={reviewDestination}
-            onPrepareNew={prepareNew}
-            preparingNewSkill={preparingNewSkill}
-            canDeliver={learning && skillDelivery}
-            source={chatTitle(proposal.origin.agentId)}
-            captureName={captureName}
-            appliedName={appliedSkillName(skillNames, proposal)}
+      {[
+        { title: k("proposalsWaitingTitle"), proposals: pendingProposals },
+        { title: k("proposalsHistoryTitle"), proposals: closedProposals },
+      ].map(({ title, proposals }) =>
+        proposals.length > 0 ? (
+          <SettingsSection key={title} title={title} flush>
+            <SettingsCard>
+              {proposals.map((proposal) => (
+                <LearningProposalCard
+                  key={proposal.id}
+                  proposal={proposal}
+                  target={target}
+                  model={model}
+                  ports={ports}
+                  disabled={disabled}
+                  notify={notify}
+                  evidence={evidence}
+                  readEvidence={readEvidence}
+                  onReviewDestination={reviewDestination}
+                  onPrepareNew={prepareNew}
+                  preparingNewSkill={preparingNewSkill}
+                  canDeliver={learning && skillDelivery}
+                  source={chatTitle(proposal.origin.agentId)}
+                  captureName={captureName}
+                  appliedName={appliedSkillName(skillNames, proposal)}
+                />
+              ))}
+            </SettingsCard>
+          </SettingsSection>
+        ) : null,
+      )}
+      {learning && enrolled && eligible && (
+        <SettingsCard>
+          <SettingsDetailRow
+            label={k("suggestMemory")}
+            disabled={disabled || preparing || !ports.addContext}
+            onPress={suggestMemory}
           />
-        </Fragment>
-      ))}
-      {!snapshot?.proposals.length && <Text style={styles.muted}>{k("proposalsEmpty")}</Text>}
+          <SettingsDetailRow
+            label={k("suggestSkill")}
+            disabled={disabled || preparing || !ports.addContext}
+            onPress={suggestSkill}
+          />
+        </SettingsCard>
+      )}
       {selected && (
         <SkillDestination
           selected={selected}
@@ -1947,6 +1995,39 @@ interface ProposalProps extends SectionProps {
   source?: string;
   captureName(id: string): string | undefined;
   appliedName?: string;
+}
+/** The closed proposal row: what it is, where it stands, and the button that opens it. */
+function ProposalSummary({
+  proposal,
+  open,
+  onPress,
+}: {
+  proposal: BotLearningProposal;
+  open: boolean;
+  onPress(): void;
+}) {
+  const k = useBotsKnowledgeText();
+  const label = proposal.decision === "pending" ? k("proposalReview") : k("proposalDetails");
+  return (
+    <View style={styles.summaryRow}>
+      <View style={styles.summaryText}>
+        <Text style={styles.text}>{proposal.title}</Text>
+        <Text style={styles.muted}>
+          {proposal.kind === "memory" ? k("kindMemory") : k("kindSkill")} ·{" "}
+          {decisionLabel(proposal.decision, k)}
+        </Text>
+      </View>
+      <Button
+        size="sm"
+        variant="ghost"
+        accessibilityLabel={`${label}: ${proposal.title}`}
+        aria-expanded={open}
+        onPress={onPress}
+      >
+        {label}
+      </Button>
+    </View>
+  );
 }
 function LearningProposalCard({
   proposal,
@@ -2011,80 +2092,83 @@ function LearningProposalCard({
     void onPrepareNew(proposal);
   }, [onPrepareNew, proposal]);
   const k = useBotsKnowledgeText();
+  const [open, setOpen] = useState(false);
+  // Once shown, the details stay mounted so a publication draft survives closing the row.
+  const visited = useRef(false);
+  if (open) visited.current = true;
+  const toggleOpen = useCallback(() => setOpen((value) => !value), []);
   return (
-    <View style={styles.record} testID="learning-proposal">
-      <Text style={styles.text}>{proposal.title}</Text>
-      <View style={styles.row}>
-        <StatusBadge
-          label={proposal.kind === "memory" ? k("kindMemory") : k("kindSkill")}
-          variant="muted"
-        />
-        <StatusBadge
-          label={decisionLabel(proposal.decision, k)}
-          variant={proposal.decision === "approved" ? "success" : "muted"}
-        />
-      </View>
-      <Text selectable style={styles.text}>
-        {proposal.content}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {source ? `${t("Source conversation")}: ${source} · ` : ""}
-        {new Date(proposal.origin.createdAt).toLocaleString()}
-      </Text>
-      {proposal.captureIds.map((id, index) => (
-        <ProposalEvidence
-          key={id}
-          id={id}
-          name={captureName(id) ?? (proposal.captureIds.length > 1 ? String(index + 1) : undefined)}
-          capture={evidence[id]}
-          disabled={disabled}
-          onRead={readEvidence}
-        />
-      ))}
-      {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
-      <View style={styles.row}>
-        {proposal.decision === "pending" && (
-          <DecisionButtons
-            title={proposal.title}
-            disabled={disabled}
-            onApprove={approve}
-            onReject={decline}
-          />
-        )}
-        <Button variant="outline" onPress={exportDraft}>
-          {t("Export draft")}
-        </Button>
-        {skillReady && (
-          <Button variant="outline" disabled={disabled} onPress={reviewDestination}>
-            {t("Review skill destination")}
-          </Button>
-        )}
-        {skillReady && ports.prepareNewSkill && (
-          <Button
-            variant="outline"
-            disabled={disabled || preparingNewSkill || !canDeliver}
-            onPress={prepareNew}
-          >
-            {t("Review new project skill")}
-          </Button>
-        )}
-        {proposal.kind === "skill" && proposal.decision === "approved" && ports.learning && (
-          <BotsSkillPublication
-            proposal={proposal}
-            target={target}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-          />
-        )}
-      </View>
-      {skillReady && (
-        <SkillReadyNotes hasPrepare={!!ports.prepareNewSkill} canDeliver={canDeliver} />
-      )}
-      {proposal.appliedSkill && (
-        <Text selectable style={styles.muted}>
-          {appliedName ? `${t("Applied to existing skill")}: ${appliedName}` : k("proposalApplied")}
-        </Text>
+    <View style={styles.recordRow} testID="learning-proposal">
+      <ProposalSummary proposal={proposal} open={open} onPress={toggleOpen} />
+      {visited.current && (
+        <View style={open ? styles.section : hiddenStyle}>
+          <Text selectable style={styles.text}>
+            {proposal.content}
+          </Text>
+          <Text selectable style={styles.muted}>
+            {source ? `${t("Source conversation")}: ${source} · ` : ""}
+            {new Date(proposal.origin.createdAt).toLocaleString()}
+          </Text>
+          {proposal.captureIds.map((id, index) => (
+            <ProposalEvidence
+              key={id}
+              id={id}
+              name={
+                captureName(id) ?? (proposal.captureIds.length > 1 ? String(index + 1) : undefined)
+              }
+              capture={evidence[id]}
+              disabled={disabled}
+              onRead={readEvidence}
+            />
+          ))}
+          {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
+          <View style={styles.row}>
+            {proposal.decision === "pending" && (
+              <DecisionButtons
+                title={proposal.title}
+                disabled={disabled}
+                onApprove={approve}
+                onReject={decline}
+              />
+            )}
+            <Button variant="outline" onPress={exportDraft}>
+              {t("Export draft")}
+            </Button>
+            {skillReady && (
+              <Button variant="outline" disabled={disabled} onPress={reviewDestination}>
+                {t("Review skill destination")}
+              </Button>
+            )}
+            {skillReady && ports.prepareNewSkill && (
+              <Button
+                variant="outline"
+                disabled={disabled || preparingNewSkill || !canDeliver}
+                onPress={prepareNew}
+              >
+                {t("Review new project skill")}
+              </Button>
+            )}
+            {proposal.kind === "skill" && proposal.decision === "approved" && ports.learning && (
+              <BotsSkillPublication
+                proposal={proposal}
+                target={target}
+                ports={ports}
+                disabled={disabled}
+                notify={notify}
+              />
+            )}
+          </View>
+          {skillReady && (
+            <SkillReadyNotes hasPrepare={!!ports.prepareNewSkill} canDeliver={canDeliver} />
+          )}
+          {proposal.appliedSkill && (
+            <Text selectable style={styles.muted}>
+              {appliedName
+                ? `${t("Applied to existing skill")}: ${appliedName}`
+                : k("proposalApplied")}
+            </Text>
+          )}
+        </View>
       )}
     </View>
   );

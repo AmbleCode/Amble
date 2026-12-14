@@ -756,7 +756,7 @@ test("reports unsupported native sessions explicitly and cannot enable or discov
     await expect
       .element(page.getByRole("button", { name: "Discover / refresh tools", exact: true }))
       .toBeDisabled();
-    await page.getByRole("button", { name: "Manage registered tools", exact: true }).click();
+    await page.getByRole("button", { name: "botsActions.setUpInTools", exact: true }).click();
     expect(manageTools).toHaveBeenCalledWith("computer");
     expect(confirm).not.toHaveBeenCalled();
     expect(

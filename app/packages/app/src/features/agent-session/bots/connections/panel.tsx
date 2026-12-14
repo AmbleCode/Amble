@@ -8,19 +8,18 @@ import type {
 } from "@getpaseo/protocol/bot-connections";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
 import { RetainedPanelActivity, useRetainedPanelActive } from "@/components/retained-panel";
 import type { Dot, DotChat, DotsData } from "../model";
 import type { BotsConnectionsTarget } from "./model";
 import { useConnectionPresentation } from "./panel-state";
 import {
   ConnectionStatus,
-  ConnectionPolicies,
+  ConnectionPolicySection,
   ConnectionFeedback,
-  ConnectionRecovery,
   ConnectionServer,
   ConnectionHistory,
   ConnectionAction,
-  ConnectionRecords,
 } from "./panel-sections";
 import { ConnectionStanding } from "./standing-section";
 import { BotsSlackAssociation } from "./slack-association";
@@ -138,23 +137,6 @@ export function BotsConnectionsPanel({
       style={[styles.root, !panelActive && styles.hidden]}
       pointerEvents={panelActive ? "auto" : "none"}
     >
-      <Text style={styles.title}>{t("Connections")}</Text>
-      {onResponsibilities && (
-        <>
-          <Button
-            variant="outline"
-            disabled={!panelActive || !target}
-            onPress={openResponsibilities}
-          >
-            {t("Responsibilities")}
-          </Button>
-          {!target && (
-            <Text style={styles.muted}>
-              {t("Choose an existing saved conversation for responsibilities")}
-            </Text>
-          )}
-        </>
-      )}
       <SelectField
         label={t("Conversation")}
         value={selected?.draftId ?? ""}
@@ -192,6 +174,18 @@ export function BotsConnectionsPanel({
           </RetainedPanelActivity>
         );
       })}
+      {onResponsibilities && (
+        <SettingsCard>
+          <SettingsDetailRow
+            label={t("Responsibilities")}
+            hint={
+              target ? undefined : t("Choose an existing saved conversation for responsibilities")
+            }
+            disabled={!panelActive || !target}
+            onPress={openResponsibilities}
+          />
+        </SettingsCard>
+      )}
       {dot?.computerBinding?.serverId && (
         <BotsSlackAssociation
           key={`${dot.computerBinding.serverId}:${dot.id}`}
@@ -215,7 +209,6 @@ function ConnectionsContent({
   ports: BotsConnectionsPanelPorts;
   active: boolean;
 }) {
-  const { t } = useTranslation();
   const view = useConnectionPresentation(target, ports, active);
   const { appMemory, request } = ports;
   const memoryPorts = useMemo(
@@ -225,24 +218,9 @@ function ConnectionsContent({
   return (
     <View style={styles.root}>
       <ConnectionStatus view={view} />
-      <ConnectionPolicies view={view} />
       <ConnectionFeedback view={view} />
-      <ConnectionRecovery view={view} />
       {/* Apps connect once in the computer's Connections page; this panel governs this
           conversation's tool switches, not a second app catalogue. */}
-      {ports.manageTools && (
-        <View style={styles.section}>
-          <Text style={styles.title}>{t("botsActions.apps")}</Text>
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={!active}
-            onPress={() => ports.manageTools?.(target.serverId)}
-          >
-            {t("botsActions.setUpInTools")}
-          </Button>
-        </View>
-      )}
       <ConnectionServer view={view} />
       {memoryPorts?.supports(target.serverId) ? (
         <BotAppMemorySection
@@ -255,9 +233,9 @@ function ConnectionsContent({
         />
       ) : null}
       <ConnectionStanding view={view} />
-      <ConnectionHistory view={view} />
       <ConnectionAction view={view} />
-      <ConnectionRecords view={view} />
+      <ConnectionHistory view={view} />
+      <ConnectionPolicySection view={view} />
     </View>
   );
 }
