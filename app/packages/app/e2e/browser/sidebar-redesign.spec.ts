@@ -1,6 +1,10 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
-import { openMobileAgentSidebar } from "../support/helpers/sidebar";
+import {
+  expectWorkspaceHoverCardClosed,
+  movePointerAwayFromWorkspaceHoverCard,
+  openMobileAgentSidebar,
+} from "../support/helpers/sidebar";
 import { chooseFromAccountMenu } from "../support/helpers/quick-access";
 
 test.use({ e2eSidebarRows: ["activity", "history"] });
@@ -187,6 +191,9 @@ test("light theme, reduced motion, resizing and a short window", async ({
   );
   await row.click();
   await expect(page).toHaveURL(new RegExp(`/workspace/${workspace.workspaceId}`));
+  // The pointer still rests on the clicked row, whose hover card opens over the resize handle.
+  await movePointerAwayFromWorkspaceHoverCard(page);
+  await expectWorkspaceHoverCardClosed(page);
   const handle = page.getByTestId("left-sidebar-resize-handle");
   const before = await handle.boundingBox();
   if (!before) throw new Error("Missing resize handle");
