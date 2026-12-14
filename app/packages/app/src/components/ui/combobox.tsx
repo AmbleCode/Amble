@@ -46,7 +46,11 @@ import {
 } from "@floating-ui/react-native";
 import { getNextActiveIndex } from "./combobox-keyboard";
 import { FlatList as SheetFlatList } from "./scroll-view";
-import { useRevealActiveItem, type RevealActiveItemHandlers } from "./scroll-reveal";
+import {
+  getScrollOffsetToRevealItem,
+  useRevealActiveItem,
+  type RevealActiveItemHandlers,
+} from "./scroll-reveal";
 import { shouldFlipDesktopPlacement, type ComboboxDesktopPlacement } from "./combobox-placement";
 import {
   buildVisibleComboboxOptions,
@@ -1484,6 +1488,37 @@ function DesktopComboboxChildrenBody(props: {
   );
 }
 
+/**
+ * The keyboard selection is set in an effect and measured asynchronously, which paints one frame
+ * at the top of the list first. When the rows first appear, the web scrolls to the selection here.
+ */
+function useRevealSelectionBeforePaint({
+  selectedIndex,
+  contentRef,
+  scrollRef,
+}: {
+  selectedIndex: number;
+  contentRef: React.RefObject<View | null>;
+  scrollRef: React.RefObject<ScrollView | null>;
+}) {
+  const revealed = useRef(false);
+  useLayoutEffect(() => {
+    if (!IS_WEB || revealed.current || selectedIndex < 0) return;
+    const content = contentRef.current as unknown as HTMLElement | null;
+    const row = content?.querySelector(`[data-combobox-option-index="${selectedIndex}"]`);
+    const scroller = scrollRef.current?.getScrollableNode() as unknown as HTMLElement | undefined;
+    if (!content || !row || !scroller) return;
+    revealed.current = true;
+    const box = row.getBoundingClientRect();
+    scroller.scrollTop = getScrollOffsetToRevealItem({
+      currentOffset: scroller.scrollTop,
+      viewportHeight: scroller.clientHeight,
+      itemTop: box.top - content.getBoundingClientRect().top,
+      itemHeight: box.height,
+    });
+  }, [selectedIndex, contentRef, scrollRef]);
+}
+
 function DesktopBelowSearchOptions(props: OptionsListProps): ReactElement {
   const scrollRef = useRef<ScrollView>(null);
   const listKey = useMemo(
@@ -1494,6 +1529,11 @@ function DesktopBelowSearchOptions(props: OptionsListProps): ReactElement {
     [props.options],
   );
   const reveal = useRevealActiveItem({ activeIndex: props.activeIndex, listKey, scrollRef });
+  useRevealSelectionBeforePaint({
+    selectedIndex: props.options.findIndex((option) => option.id === props.value),
+    contentRef: reveal.contentRef,
+    scrollRef,
+  });
   if (props.options.length > VIRTUALIZE_OPTIONS_AFTER) return <OptionsList {...props} />;
   return (
     <ScrollView
