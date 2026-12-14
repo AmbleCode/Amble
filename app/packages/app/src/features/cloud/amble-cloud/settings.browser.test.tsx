@@ -299,12 +299,20 @@ test("bring your own cloud names the steps and opens Add computer, independent o
   await mount(null);
   await expect.element(page.getByText("Bring your own cloud", { exact: true })).toBeVisible();
   await expect
-    .element(page.getByText("Amble Cloud is not required", { exact: true }))
+    .element(page.getByText("No cloud subscription required.", { exact: true }))
     .toBeVisible();
   await expect
     .element(page.getByText("npm install -g @amblecode/cli", { exact: true }))
     .toBeVisible();
   await expect.element(page.getByText("amble onboard --relay", { exact: true })).toBeVisible();
+  await expect
+    .element(
+      page.getByText('amble daemon pair --full-host --relay --device-name "My computer"', {
+        exact: true,
+      }),
+    )
+    .toBeVisible();
+  await expect.element(page.getByText("full-host access", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Connect a server", exact: true }).click();
   expect(addHost).toHaveBeenCalledTimes(1);
 });
