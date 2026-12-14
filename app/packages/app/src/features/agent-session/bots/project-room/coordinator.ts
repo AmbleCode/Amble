@@ -1,4 +1,4 @@
-import type { Dot, DotsData, BotsProject } from "../model";
+import type { Dot, DotsData } from "../model";
 import { projectCoordinatorId } from "../project-board/model";
 import { botToolRef } from "../bot-tool-names";
 import { isFormerDefaultInstructions } from "./former-instructions";
@@ -57,10 +57,4 @@ export function selectProjectCoordinator(data: DotsData, projectId: string): Dot
     selectedPageId: null,
     dots: [...data.dots, coordinator],
   };
-}
-
-/** Pages the Coordinator's project owns, for the sidebar. */
-export function projectPages(data: DotsData, project: BotsProject) {
-  if (!project.spaceId) return [];
-  return data.pages.filter((page) => page.spaceId === project.spaceId);
 }

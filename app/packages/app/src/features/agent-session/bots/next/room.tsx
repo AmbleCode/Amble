@@ -1,18 +1,17 @@
 // A project's shared room in the new Bots layout. The chat is the Coordinator's, under the room's
-// header, and the project's own pane (settings, pages, what its Bots' check-ins say needs the
+// header, and the project's own pane (settings, what its Bots' check-ins say needs the
 // person) sits beside it on a wide window and takes its place on a narrower one. Every part is the
 // one the current layout mounts, so opening a room adds nobody to a project and grants nothing.
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { addPage } from "../actions";
 import { dotsRepository as repository } from "../device-store";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import { coordinatedProject } from "../project-board/model";
 import { useBotsStrings } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
-import { selectBotsLocation, type BotsProject, type DotChat, type DotsData } from "../model";
+import { type BotsProject, type DotChat, type DotsData } from "../model";
 import { BotsProjectRoom, ProjectSettingsToggle, ProjectSidebar } from "../project-room";
 import type { FrameWidth } from "./frame-model";
 import { useProjectActions } from "./projects-place";
@@ -107,7 +106,7 @@ export interface RoomPaneProps {
   close(): void;
 }
 
-/** The project's pane. A page or the project's Space opens over the room, and closing returns. */
+/** The project's pane. The project's Space opens over the room, and closing returns. */
 export function RoomPane({
   data,
   project,
@@ -139,29 +138,6 @@ export function RoomPane({
     }));
     setSpaceOpen(true);
   }, []);
-  const spaceId = project.spaceId;
-  const openPage = useCallback(
-    (pageId: string) => {
-      if (!spaceId) return;
-      repository.change((current) => selectBotsLocation(current, { spaceId, pageId }));
-      setSpaceOpen(true);
-    },
-    [spaceId],
-  );
-  const newPage = useCallback(() => {
-    if (!spaceId) return;
-    const id = actions.createId();
-    const created = actions.change((current) =>
-      addPage(
-        { ...current, selectedProjectId: project.id, selectedSpaceId: spaceId },
-        id,
-        spaceId,
-        null,
-        Date.now(),
-      ),
-    );
-    if (created) setSpaceOpen(true);
-  }, [actions, project.id, spaceId]);
   const board = useMemo(
     () => ({
       actions,
@@ -178,15 +154,7 @@ export function RoomPane({
   const header = useMemo(() => ({ title: t("Spaces") }), [t]);
   return (
     <View style={styles.pane} testID="bots-next-room-pane">
-      <ProjectSidebar
-        key={project.id}
-        data={data}
-        project={project}
-        board={board}
-        openPage={openPage}
-        newPage={newPage}
-        close={close}
-      />
+      <ProjectSidebar key={project.id} data={data} project={project} board={board} close={close} />
       {spaceOpen ? (
         <AdaptiveModalSheet
           visible
