@@ -84,6 +84,7 @@ import {
 } from "./uk-catalog-gaps";
 import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
 import { helpCenterForLocale } from "./help-center";
+import { archivedViewResources } from "./archived-view";
 
 const ukrainianHelp = helpCenterForLocale("uk");
 
@@ -7915,6 +7916,7 @@ export const uk = mergeResources(
       appBadge: appBadgeResources.uk,
       desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
+      ...archivedViewResources.uk,
     },
   ),
 );

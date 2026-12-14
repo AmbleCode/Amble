@@ -32,6 +32,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -208,21 +209,24 @@ const frBase = mergeResources(paseoFr, frDelta);
 export const fr: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      frNavPorted,
       mergeResources(
-        frWiringPorted,
+        mergeResources(mergeResources(frBase, frLocalePorted), frPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        frNavPorted,
         mergeResources(
-          mergeResources(frRestored, {
-            settings: { host: { orchestration: frOrchestrationPorted } },
-          }),
-          frRepositoryPorted,
+          frWiringPorted,
+          mergeResources(
+            mergeResources(frRestored, {
+              settings: { host: { orchestration: frOrchestrationPorted } },
+            }),
+            frRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.fr,
   ),
 );
 

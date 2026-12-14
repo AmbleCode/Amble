@@ -32,6 +32,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -197,21 +198,24 @@ const arBase = mergeResources(paseoAr, arDelta);
 export const ar: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      arNavPorted,
       mergeResources(
-        arWiringPorted,
+        mergeResources(mergeResources(arBase, arLocalePorted), arPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        arNavPorted,
         mergeResources(
-          mergeResources(arRestored, {
-            settings: { host: { orchestration: arOrchestrationPorted } },
-          }),
-          arRepositoryPorted,
+          arWiringPorted,
+          mergeResources(
+            mergeResources(arRestored, {
+              settings: { host: { orchestration: arOrchestrationPorted } },
+            }),
+            arRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources.ar,
   ),
 );
 

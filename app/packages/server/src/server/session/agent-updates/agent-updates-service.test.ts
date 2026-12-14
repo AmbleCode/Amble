@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import type pino from "pino";
 import { createAgentUpdatesService, matchesAgentUpdatesFilter } from "./agent-updates-service.js";
@@ -243,6 +244,14 @@ describe("matchesAgentUpdatesFilter", () => {
     expect(matchesAgentUpdatesFilter({ agent, project, filter: { includeArchived: true } })).toBe(
       true,
     );
+  });
+
+  test("archivedOnly keeps archived agents and drops active ones, as the listing does", () => {
+    const archived = makeAgentPayload({ id: "a", archivedAt: "2026-03-02T00:00:00.000Z" });
+    const active = makeAgentPayload({ id: "b" });
+    const filter = { archivedOnly: true };
+    expect(matchesAgentUpdatesFilter({ agent: archived, project, filter })).toBe(true);
+    expect(matchesAgentUpdatesFilter({ agent: active, project, filter })).toBe(false);
   });
 
   test("internal agents are excluded unless includeInternal", () => {

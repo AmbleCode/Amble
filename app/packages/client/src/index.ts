@@ -91,7 +91,12 @@ import type {
   WorkspaceCreateRequest,
 } from "@getpaseo/protocol/messages";
 import { DaemonClient, type CreateAgentRequestOptions } from "./daemon-client.js";
-export { AgentQueueCollection } from "@getpaseo/protocol/sync/resources";
+export {
+  AgentQueueCollection,
+  ARCHIVE_HEAD_LIMIT,
+  ArchivedAgentHead,
+  ArchivedWorkspaceHead,
+} from "@getpaseo/protocol/sync/resources";
 export type {
   SyncCollectionDescriptor,
   SyncCursor,

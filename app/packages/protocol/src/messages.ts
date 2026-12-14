@@ -13,7 +13,11 @@ import {
   SidebarSyncExchangeResponseSchema,
 } from "./sidebar-sync.js";
 import { AgentMessageSchema } from "./agent-message.js";
-import { AgentQueueCollection } from "./sync/resources.js";
+import {
+  AgentQueueCollection,
+  ArchivedAgentHead,
+  ArchivedWorkspaceHead,
+} from "./sync/resources.js";
 import { DaemonPermissionSchema } from "./daemon-permissions.js";
 import {
   HelloClientInfoSchema,
@@ -2357,6 +2361,12 @@ const AgentDirectoryFilterSchema = z.object({
   projectKeys: z.array(z.string()).optional(),
   statuses: z.array(AgentStatusSchema).optional(),
   includeArchived: z.boolean().optional(),
+  // Only archived agents. Implies includeArchived. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it and return active agents too.
+  archivedOnly: z.boolean().optional(),
+  // Leaves out subagents: agents labelled with a parent agent. Detached agents stay. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it.
+  excludeSubagents: z.boolean().optional(),
   requiresAttention: z.boolean().optional(),
   thinkingOptionId: z.string().nullable().optional(),
   // Retained for wire parsing; private helpers are excluded from public discovery.
@@ -2514,6 +2524,20 @@ export const WorkspaceRecoveryRestoreRequestSchema = z.object({
   type: z.literal("workspace.recovery.restore.request"),
   workspaceId: z.string(),
   requestId: z.string(),
+});
+
+// Archived workspaces, latest archive first. `query` searches all of them by workspace name,
+// project, branch and agent title; `workspaceId` asks about one, however old its archive is.
+export const WorkspaceArchiveListRequestSchema = z.object({
+  type: z.literal("workspace.archive.list.request"),
+  requestId: z.string(),
+  limit: z.number().int().positive().max(200),
+  query: z.string().optional(),
+  workspaceId: z.string().optional(),
+  includeBackground: z.boolean().optional(),
+  // Only rows archived before this one, latest archive first. Needs
+  // `server_info.features.archiveHeads`; an older host ignores it.
+  before: z.object({ archivedAt: z.string(), workspaceId: z.string() }).optional(),
 });
 
 // Undoes the latest archive of a workspace: cancels it if it is still running, otherwise
@@ -2777,7 +2801,8 @@ export const FetchAgentsRequestMessageSchema = z.object({
   sort: z
     .array(
       z.object({
-        key: z.enum(["status_priority", "created_at", "updated_at", "title"]),
+        // `archived_at` needs `server_info.features.archivedAgentsFilter`.
+        key: z.enum(["status_priority", "created_at", "updated_at", "title", "archived_at"]),
         direction: z.enum(["asc", "desc"]),
       }),
     )
@@ -2853,12 +2878,15 @@ export const FetchAgentHistoryRequestMessageSchema = z.object({
   requestId: z.string(),
   filter: AgentDirectoryFilterSchema.optional(),
   // A free-text filter over agent title, workspace name, branch, and project name.
+  // With `filter.workspaceId` it matches titles only, since the other names are the same on
+  // every row (hosts with `server_info.features.archivedAgentsFilter`).
   // Matching rows follow the requested sort and cursor pagination.
   search: z.string().optional(),
   sort: z
     .array(
       z.object({
-        key: z.enum(["status_priority", "created_at", "updated_at", "title"]),
+        // `archived_at` needs `server_info.features.archivedAgentsFilter`.
+        key: z.enum(["status_priority", "created_at", "updated_at", "title", "archived_at"]),
         direction: z.enum(["asc", "desc"]),
       }),
     )
@@ -4025,6 +4053,77 @@ export const WorkspaceRecoveryRestoreResponseSchema = z.object({
     workspaceId: z.string(),
     accepted: z.boolean(),
     error: z.string().nullable(),
+  }),
+});
+
+export const ArchivedWorkspacePayloadSchema = z.object({
+  workspaceId: z.string(),
+  projectId: z.string(),
+  projectName: z.string(),
+  name: z.string(),
+  branch: z.string().nullable(),
+  archivedAt: z.string(),
+  // The agent used last, then the agents whose title matched the query.
+  agents: z.array(z.object({ id: z.string(), title: z.string().nullable(), provider: z.string() })),
+});
+
+// A head row carries every titled agent of the workspace, last used first, cut at 50, so the app
+// matches a query on the same fields the host does. The agent used last is first, titled or not.
+export const ArchivedWorkspaceHeadItemSchema = ArchivedWorkspacePayloadSchema.extend({
+  background: z.boolean(),
+});
+
+export const ArchivedAgentHeadItemSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  provider: z.string(),
+  archivedAt: z.string(),
+});
+
+export const ArchiveHeadMetaSchema = z.object({
+  // The host holds archives older than the head.
+  hasOlder: z.boolean(),
+  // The head is everything a search could match: nothing older, no agent list cut.
+  complete: z.boolean(),
+});
+
+export type ArchivedWorkspaceHeadItem = z.infer<typeof ArchivedWorkspaceHeadItemSchema>;
+export type ArchivedAgentHeadItem = z.infer<typeof ArchivedAgentHeadItemSchema>;
+export type ArchiveHeadMeta = z.infer<typeof ArchiveHeadMetaSchema>;
+
+export { ArchivedWorkspaceHead, ArchivedAgentHead };
+
+const ArchivedWorkspaceHeadSyncSchemas = defineSyncCollectionSchemas({
+  resource: ArchivedWorkspaceHead,
+  args: z.object({}),
+  item: ArchivedWorkspaceHeadItemSchema,
+  meta: ArchiveHeadMetaSchema,
+});
+
+export const ArchivedWorkspaceHeadSyncRequestMessageSchema =
+  ArchivedWorkspaceHeadSyncSchemas.request;
+export const ArchivedWorkspaceHeadSyncResponseMessageSchema =
+  ArchivedWorkspaceHeadSyncSchemas.response;
+export const ArchivedWorkspaceHeadUpdateMessageSchema = ArchivedWorkspaceHeadSyncSchemas.update;
+
+const ArchivedAgentHeadSyncSchemas = defineSyncCollectionSchemas({
+  resource: ArchivedAgentHead,
+  args: z.object({ workspaceId: z.string() }),
+  item: ArchivedAgentHeadItemSchema,
+  meta: ArchiveHeadMetaSchema,
+});
+
+export const ArchivedAgentHeadSyncRequestMessageSchema = ArchivedAgentHeadSyncSchemas.request;
+export const ArchivedAgentHeadSyncResponseMessageSchema = ArchivedAgentHeadSyncSchemas.response;
+export const ArchivedAgentHeadUpdateMessageSchema = ArchivedAgentHeadSyncSchemas.update;
+
+export const WorkspaceArchiveListResponseSchema = z.object({
+  type: z.literal("workspace.archive.list.response"),
+  payload: z.object({
+    requestId: z.string(),
+    workspaces: z.array(ArchivedWorkspacePayloadSchema),
+    // The list was cut at `limit`.
+    hasMore: z.boolean(),
   }),
 });
 
@@ -5594,6 +5693,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WorkspaceLabelDeleteInspectRequestSchema,
   WorkspaceRecoveryInspectRequestSchema,
   WorkspaceRecoveryRestoreRequestSchema,
+  WorkspaceArchiveListRequestSchema,
   WorkspaceArchiveUndoRequestSchema,
   SetVoiceModeMessageSchema,
   SendAgentMessageRequestSchema,
@@ -5682,6 +5782,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   AgentBackgroundWorkListRequestMessageSchema,
   AgentBackgroundWorkStopRequestMessageSchema,
   AgentQueueSyncRequestMessageSchema,
+  ArchivedWorkspaceHeadSyncRequestMessageSchema,
+  ArchivedAgentHeadSyncRequestMessageSchema,
   AgentQueueWithdrawRequestMessageSchema,
   AgentQueueImageRequestMessageSchema,
   AgentQueuePromoteRequestMessageSchema,
@@ -6747,6 +6849,8 @@ export const ServerInfoStatusPayloadSchema = z
         sidebarSync: z.boolean().optional(),
         // COMPAT(workspaceLabels): added in v0.5.0, remove after 2027-08-14.
         workspaceLabels: z.boolean().optional(),
+        // COMPAT(archivedAgentsFilter): added in v0.21.0, remove gate after 2027-06-08.
+        archivedAgentsFilter: z.boolean().optional(),
         terminalCollection: z.boolean().optional(),
         // COMPAT(workspaceBaseBranch): added after v0.11.2, remove gate after 2027-10-14.
         workspaceBaseBranch: z.boolean().optional(),
@@ -6995,6 +7099,10 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceRecovery: z.boolean().optional(),
         // COMPAT(workspaceArchiveUndo): added in v0.15.3, remove gate after 2027-05-06.
         workspaceArchiveUndo: z.boolean().optional(),
+        // COMPAT(workspaceArchiveList): added in v0.21.0, remove gate after 2027-06-07.
+        workspaceArchiveList: z.boolean().optional(),
+        // COMPAT(archiveHeads): added in v0.21.3, remove gate after 2027-06-13.
+        archiveHeads: z.boolean().optional(),
         // COMPAT(workspaceFileEditing): added in v0.2.0, remove after 2027-01-18 once daemon floor >= v0.2.0.
         workspaceFileEditing: z.boolean().optional(),
         workspaceSpreadsheetEditing: z.boolean().optional(),
@@ -11379,6 +11487,10 @@ type SessionOutboundMessageOptions = [
   typeof AgentQueuePromoteResponseMessageSchema,
   typeof AgentQueueMoveResponseMessageSchema,
   typeof AgentQueueUpdateMessageSchema,
+  typeof ArchivedWorkspaceHeadSyncResponseMessageSchema,
+  typeof ArchivedWorkspaceHeadUpdateMessageSchema,
+  typeof ArchivedAgentHeadSyncResponseMessageSchema,
+  typeof ArchivedAgentHeadUpdateMessageSchema,
   typeof SetAgentTimelineSubscriptionResponseMessageSchema,
   typeof AgentAttentionRequiredMessageSchema,
   typeof AgentForkContextResponseMessageSchema,
@@ -11426,6 +11538,7 @@ type SessionOutboundMessageOptions = [
   typeof WorkspaceBaseBranchSetResponseSchema,
   typeof WorkspaceRecoveryInspectResponseSchema,
   typeof WorkspaceRecoveryRestoreResponseSchema,
+  typeof WorkspaceArchiveListResponseSchema,
   typeof WorkspaceArchiveUndoResponseSchema,
   typeof WaitForFinishResponseMessageSchema,
   typeof AgentPermissionRequestMessageSchema,
@@ -12029,6 +12142,10 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   AgentQueuePromoteResponseMessageSchema,
   AgentQueueMoveResponseMessageSchema,
   AgentQueueUpdateMessageSchema,
+  ArchivedWorkspaceHeadSyncResponseMessageSchema,
+  ArchivedWorkspaceHeadUpdateMessageSchema,
+  ArchivedAgentHeadSyncResponseMessageSchema,
+  ArchivedAgentHeadUpdateMessageSchema,
   SetAgentTimelineSubscriptionResponseMessageSchema,
   AgentAttentionRequiredMessageSchema,
   AgentForkContextResponseMessageSchema,
@@ -12076,6 +12193,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WorkspaceBaseBranchSetResponseSchema,
   WorkspaceRecoveryInspectResponseSchema,
   WorkspaceRecoveryRestoreResponseSchema,
+  WorkspaceArchiveListResponseSchema,
   WorkspaceArchiveUndoResponseSchema,
   WaitForFinishResponseMessageSchema,
   AgentPermissionRequestMessageSchema,
@@ -12489,6 +12607,8 @@ export type WorkspaceRecoveryInspectResponse = z.infer<
 export type WorkspaceRecoveryRestoreResponse = z.infer<
   typeof WorkspaceRecoveryRestoreResponseSchema
 >;
+export type ArchivedWorkspacePayload = z.infer<typeof ArchivedWorkspacePayloadSchema>;
+export type WorkspaceArchiveListResponse = z.infer<typeof WorkspaceArchiveListResponseSchema>;
 export type WorkspaceArchiveUndoResponse = z.infer<typeof WorkspaceArchiveUndoResponseSchema>;
 export type WorkspaceCreateRequest = z.infer<typeof WorkspaceCreateRequestSchema>;
 export type WorkspaceCreateResponse = z.infer<typeof WorkspaceCreateResponseSchema>;
@@ -12700,6 +12820,7 @@ export type WorkspaceMetadataUpdateResponse = z.infer<typeof WorkspaceMetadataUp
 export type WorkspaceBaseBranchSetRequest = z.infer<typeof WorkspaceBaseBranchSetRequestSchema>;
 export type WorkspaceRecoveryInspectRequest = z.infer<typeof WorkspaceRecoveryInspectRequestSchema>;
 export type WorkspaceRecoveryRestoreRequest = z.infer<typeof WorkspaceRecoveryRestoreRequestSchema>;
+export type WorkspaceArchiveListRequest = z.infer<typeof WorkspaceArchiveListRequestSchema>;
 export type WorkspaceArchiveUndoRequest = z.infer<typeof WorkspaceArchiveUndoRequestSchema>;
 export type SetAgentModeRequestMessage = z.infer<typeof SetAgentModeRequestMessageSchema>;
 export type SetAgentModelRequestMessage = z.infer<typeof SetAgentModelRequestMessageSchema>;

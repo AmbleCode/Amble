@@ -32,6 +32,7 @@ import { appBadgeResources } from "@/i18n/resources/app-badge";
 import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
+import { archivedViewResources } from "@/i18n/resources/archived-view";
 import { mergeResources } from "../merge";
 import { brandResources } from "@/features/navigation/product-name";
 import { localizeResources } from "../localize";
@@ -209,21 +210,24 @@ const ptBRBase = mergeResources(paseoPtBR, ptBRDelta);
 export const ptBR: AmbleResources = brandResources(
   mergeResources(
     mergeResources(
-      mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
-      terminalAppearanceResources,
-    ),
-    mergeResources(
-      ptBRNavPorted,
       mergeResources(
-        ptBRWiringPorted,
+        mergeResources(mergeResources(ptBRBase, ptBRLocalePorted), ptBRPorted),
+        terminalAppearanceResources,
+      ),
+      mergeResources(
+        ptBRNavPorted,
         mergeResources(
-          mergeResources(ptBRRestored, {
-            settings: { host: { orchestration: ptBROrchestrationPorted } },
-          }),
-          ptBRRepositoryPorted,
+          ptBRWiringPorted,
+          mergeResources(
+            mergeResources(ptBRRestored, {
+              settings: { host: { orchestration: ptBROrchestrationPorted } },
+            }),
+            ptBRRepositoryPorted,
+          ),
         ),
       ),
     ),
+    archivedViewResources["pt-BR"],
   ),
 );
 
