@@ -9,6 +9,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   Specialist: "专员",
   Chats: "聊天",
   "New chat": "新聊天",
+  Offline: "离线",
   "Search chats": "搜索聊天",
   "No matches": "没有匹配项",
   "No chats yet": "还没有聊天",

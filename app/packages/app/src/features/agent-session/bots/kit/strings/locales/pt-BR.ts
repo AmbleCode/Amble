@@ -9,6 +9,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   Specialist: "Especialista",
   Chats: "Conversas",
   "New chat": "Nova conversa",
+  Offline: "Offline",
   "Search chats": "Buscar conversas",
   "No matches": "Nenhum resultado",
   "No chats yet": "Ainda não há conversas",

@@ -9,6 +9,7 @@ export const ja: Readonly<Record<Source, string>> = {
   Specialist: "スペシャリスト",
   Chats: "チャット",
   "New chat": "新しいチャット",
+  Offline: "オフライン",
   "Search chats": "チャットを検索",
   "No matches": "一致するものはありません",
   "No chats yet": "チャットはまだありません",

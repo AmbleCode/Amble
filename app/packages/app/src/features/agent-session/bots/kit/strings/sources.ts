@@ -19,6 +19,7 @@ export const SOURCES = [
   "Specialist",
   "Chats",
   "New chat",
+  "Offline",
   "Search chats",
   "No matches",
   "No chats yet",

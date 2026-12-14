@@ -9,6 +9,7 @@ export const ko: Readonly<Record<Source, string>> = {
   Specialist: "전문가",
   Chats: "채팅",
   "New chat": "새 채팅",
+  Offline: "오프라인",
   "Search chats": "채팅 검색",
   "No matches": "일치하는 항목 없음",
   "No chats yet": "아직 채팅이 없습니다",
