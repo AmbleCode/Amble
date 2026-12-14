@@ -7,6 +7,7 @@ export type SharedDevice = Awaited<ReturnType<ClientPreviewBridge["hostState"]>>
 export type SharedTarget = ShareAppTarget & {
   item?: SharedContentItem;
   missing?: true;
+  needsViewerSelection?: true;
 };
 
 export interface SharedContentRow {
@@ -21,6 +22,7 @@ export function shareInventoryRows(
   state: HostSnapshot,
   items: SharedContentItem[],
   canManage: boolean,
+  selectedApp?: string,
 ): SharedContentRow[] {
   const native = new Set(
     state.nativeTargets
@@ -33,7 +35,16 @@ export function shareInventoryRows(
           !("nativeScope" in device && device.nativeScope) && !native.has(device.scriptName),
       )
     : [];
-  return groupSharedContent(workspaceId, state.targets, items, grants);
+  // A saved viewer-app choice retargets legacy app grants for the workspace. The sheet must
+  // never create a link for a different app or silently move the workspace's existing viewers.
+  const targets = selectedApp
+    ? state.targets.map((target) =>
+        target.workspaceId === workspaceId && target.scriptName !== selectedApp
+          ? { ...target, needsViewerSelection: true as const }
+          : target,
+      )
+    : state.targets;
+  return groupSharedContent(workspaceId, targets, items, grants);
 }
 
 export function withoutRevokedDevice(

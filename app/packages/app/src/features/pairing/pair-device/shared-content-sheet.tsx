@@ -175,11 +175,13 @@ function ExpiringInvitation({
   onCopy,
   onReset,
   busy,
+  relayUnavailable,
 }: {
   invitation: NonNullable<SharedContentSheetProps["invitation"]>;
   onCopy(): void;
   onReset(): void;
   busy: boolean;
+  relayUnavailable: boolean;
 }) {
   const { t } = useTranslation();
   const [showQr, setShowQr] = useState(false);
@@ -221,12 +223,13 @@ function ExpiringInvitation({
               />
               <Button
                 variant="default"
+                shape="round"
                 leftIcon={Copy}
                 disabled={busy}
                 onPress={onCopy}
                 testID="workspace-share-app-copy"
               >
-                {t("sharedContent.copyRelay")}
+                {t(relayUnavailable ? "phoneAudit.share.copyLink" : "sharedContent.copyRelay")}
               </Button>
             </View>
             <Button
@@ -255,6 +258,7 @@ function InvitationForm({ props, onCancel }: { props: SharedContentSheetProps; o
   const { t } = useTranslation();
   const options = props.streamSources;
   const activeStream = options.find((entry) => entry.id === props.streamChoice);
+  const relayUnavailable = props.state.status === "ready" && props.state.remotePreview === false;
   return (
     <View style={styles.group}>
       <Text style={styles.heading}>{t("sharedContent.newInvitation")}</Text>
@@ -322,13 +326,14 @@ function InvitationForm({ props, onCancel }: { props: SharedContentSheetProps; o
           </Button>
           <Button
             variant="default"
+            shape="round"
             leftIcon={Link2}
             testID="workspace-share-app-create"
             disabled={props.busy || props.unknown || !props.label.trim()}
             loading={props.busy}
             onPress={props.onCreate}
           >
-            {t("sharedContent.createRelay")}
+            {t(relayUnavailable ? "phoneAudit.share.createFirst" : "sharedContent.createRelay")}
           </Button>
         </View>
       </View>
@@ -388,6 +393,7 @@ function ItemDetail({
                 {props.onRevoke ? (
                   <Button
                     variant="outline"
+                    shape="round"
                     disabled={props.busy}
                     onPress={() => props.onRevoke?.(device)}
                   >
@@ -401,13 +407,16 @@ function ItemDetail({
           <Hint>{t("sharedContent.noDevices")}</Hint>
         )}
       </View>
-      {unavailable ? (
+      {target.needsViewerSelection ? (
+        <Hint>{t("sharedContent.selectViewerApp")}</Hint>
+      ) : unavailable ? (
         <Hint>{t("sharedContent.invitesUnavailable")}</Hint>
       ) : props.invitation ? (
         <ExpiringInvitation
           key={props.invitation.shareLink}
           invitation={props.invitation}
           busy={props.busy}
+          relayUnavailable={props.state.status === "ready" && props.state.remotePreview === false}
           onCopy={props.onCopy}
           onReset={props.onResetInvitation}
         />
@@ -705,15 +714,12 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
   },
   footer: {
+    flex: 1,
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: theme.spacing[6],
-    paddingVertical: theme.spacing[3],
     gap: theme.spacing[2],
-    borderTopWidth: 1,
-    borderColor: theme.colors.border,
   },
   footerCompact: { flexDirection: "column", alignItems: "flex-start" },
 }));

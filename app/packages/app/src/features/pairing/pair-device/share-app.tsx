@@ -649,7 +649,14 @@ export function useShareAppSheet({
         : Promise.resolve({ items: [], failed: false });
     Promise.all([
       bridge
-        .hostState(localBuilds ? { includeBuildDownloads: true } : undefined)
+        .hostState(
+          localBuilds
+            ? {
+                includeBuildDownloads: true,
+                ...(useInventory && { includeBuildVersions: true as const }),
+              }
+            : undefined,
+        )
         .then(async (hostState) => ({
           hostState,
           viewerApps: await bridge.viewerApps?.().catch(() => null),
@@ -674,7 +681,14 @@ export function useShareAppSheet({
                 (scriptName === undefined || target.scriptName === scriptName),
             ),
             ...(useInventory && {
-              rows: shareInventoryRows(workspaceId, hostState, items, canManage),
+              rows: shareInventoryRows(
+                workspaceId,
+                hostState,
+                items,
+                canManage,
+                viewerApps?.selections.find((selection) => selection.workspaceId === workspaceId)
+                  ?.scriptName,
+              ),
               remotePreview:
                 "remotePreview" in hostState && typeof hostState.remotePreview === "boolean"
                   ? hostState.remotePreview
@@ -798,7 +812,11 @@ export function useShareAppSheet({
           revokeGeneration.current === requestGeneration,
         named: name.length > 0,
         uncertain: unknownCodesRef.current.has(requestScope),
-        hasTarget: target !== null && target.available !== false && (!target.item || supportsItems),
+        hasTarget:
+          target !== null &&
+          target.available !== false &&
+          !target.needsViewerSelection &&
+          (!target.item || supportsItems),
       })
     ) {
       return;
