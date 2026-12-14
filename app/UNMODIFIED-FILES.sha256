@@ -101,7 +101,6 @@ af0fc6012bb58e0f76b744b09d5612f4c62099e1be6d810756dbfd9a225c6a66  app/packages/a
 1993df64f91f1e2a69aca8888bdd2ea2d13ef58bc7f7880072d761b9fc776e47  app/packages/app/e2e/browser/explorer-resize-performance.spec.ts
 c7bee506160d83468283558eee6c6c57b2f98a401efda94acd860da6bb687501  app/packages/app/e2e/browser/explorer-sidebar.spec.ts
 edb9037ff2bb3ce50a99f32b81cd341f54e3b0c093967410d785742ba3fd86ba  app/packages/app/e2e/browser/file-change-conflicts.spec.ts
-330f87a038b3ddcd75f92680f0d0d864305a4cdb7ebac2d9cff4763417ae1760  app/packages/app/e2e/browser/file-editing.spec.ts
 b9548c3cbf45f4c1259e6df0f8813b0211ef3fc289b9ed80c14bed1025c76d5d  app/packages/app/e2e/browser/file-explorer-context-actions.spec.ts
 c3aca6f05ff4844e58ee3d5a95851507481f2a719ff03c6dd56cee5c56e45ba9  app/packages/app/e2e/browser/file-explorer-filter.spec.ts
 eb43bea58646fc5acc75cadaff82ccab8557e5d8324450535f857aac24bbe17a  app/packages/app/e2e/browser/file-link-context-menu.spec.ts
@@ -1351,7 +1350,6 @@ cb452590f2f0b79f19faef8735c24cb7d6d48d412d88557478e54cc4015593a8  app/packages/a
 992079d63f9129ceede675b2aabdf6f56206d6b05e02b59da5ebc42fe4452b70  app/packages/app/src/composer/input/height.web.ts
 d6ca36861dd5dbc970fa3c7340a15fb70dc3cbc507a2c8b7183cb30cfb7f3f7e  app/packages/app/src/composer/input/labels.test.ts
 03376595bc6bed2b1c312eedd7375bfe8d54dc3557e403f8c6e9a193aa9f710c  app/packages/app/src/composer/input/labels.ts
-f31e3eb3e78f47910e23f34defbda897338dea75ab28b5f4c55a579b5669bfd2  app/packages/app/src/composer/input/presentation.tsx
 75393ee0e04818c9b2965c44f8c4c3ccaca867a6ec8f4d39cd175893c77948af  app/packages/app/src/composer/input/text-input.web.browser.test.tsx
 e3793a3256442f71593c7f73d578e78aa643d6e829a48c40b7a50770dc3986d5  app/packages/app/src/composer/input/toolbar-rails.test.ts
 7c43c689ee1c81d50da8b38687f4ceb3b01361cc157d22d143f8cb444063a889  app/packages/app/src/composer/input/toolbar-rails.ts
@@ -2108,7 +2106,6 @@ a520d569c15895b2a321e4f2edb9de38395e15801e3e9b1185d16d94f3d2bbd2  app/packages/a
 ef3afea6ba0852cfaec649f2f31b594063430e3a613243ad7057ad3231abf82d  app/packages/app/src/provider-selection/model-catalog.ts
 f9bb02d86c00737864acdc32f2fdaf1cd26ced84479c62be7e26294c3b5cf4b7  app/packages/app/src/provider-selection/model-curation.test.ts
 1adbad841ba917aeb39840e5de38eb44b824bf3b6bbfa32f72cf99d583301ce0  app/packages/app/src/provider-selection/model-curation.ts
-5d384d4873d8c84edccef130ebe51d6a8d35ca4e036f4a92d186aa1d31c74ce0  app/packages/app/src/provider-settings/index.ts
 0c61ec90f66ff29304a2fb3cfa2c3d2ea27dfb1ce1c72caa83aa1e26b317d5b1  app/packages/app/src/provider-settings/internal/add-provider-sheet.tsx
 6d37b636eae66d8103f87f904a8646cc20d92a66e29fda6d5033106240e2aaf8  app/packages/app/src/provider-settings/internal/detail-sections.test.ts
 40a987728ccbe24e6a44eb59ac0cbf0cefd9da8f2da750da4f5f19924aa0d934  app/packages/app/src/provider-settings/internal/detail-sections.ts

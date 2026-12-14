@@ -118,6 +118,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/empty-project-persists.spec.ts`
 - `packages/app/e2e/browser/explorer-pane-placement.spec.ts`
 - `packages/app/e2e/browser/explorer-surface-upgrade.spec.ts`
+- `packages/app/e2e/browser/file-editing.spec.ts`
 - `packages/app/e2e/browser/file-explorer-collapse.spec.ts`
 - `packages/app/e2e/browser/host-appearance.spec.ts`
 - `packages/app/e2e/browser/host-confirmation.spec.ts`
@@ -564,6 +565,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/index.tsx`
 - `packages/app/src/composer/input-mode.ts`
 - `packages/app/src/composer/input/input.tsx`
+- `packages/app/src/composer/input/presentation.tsx`
 - `packages/app/src/composer/input/state.test.ts`
 - `packages/app/src/composer/input/state.ts`
 - `packages/app/src/composer/pill-styles.ts`
@@ -902,6 +904,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/provider-selection/provider-selection.ts`
 - `packages/app/src/provider-selection/resolve-agent-form.test.ts`
 - `packages/app/src/provider-selection/resolve-agent-form.ts`
+- `packages/app/src/provider-settings/index.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`
 - `packages/app/src/push-notifications/internal/subscriptions.test.ts`
