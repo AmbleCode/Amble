@@ -363,6 +363,8 @@ export interface PaseoToolHostDependencies {
     /** Chords bot safe exit and handoff; registered with the bot tools so exclusions apply. */
     /** Project Coordinators: Bot-caller identity, the roster tool and the schedule scope. */
     coordinator?: BotsAgentToolsPort["coordinator"];
+    /** Bot chats the host records that carry no descriptor label (app-made Bots). */
+    recordedBots?: BotsAgentToolsPort["recordedBots"];
     escalation?: BotsAgentToolsPort["escalation"];
     callRequest?: BotsAgentToolsPort["callRequest"];
     handoff?: BotsAgentToolsPort["handoff"];
