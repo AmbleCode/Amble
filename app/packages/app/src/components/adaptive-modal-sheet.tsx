@@ -86,6 +86,11 @@ export interface SheetHeader {
   leading?: ReactNode;
   actions?: ReactNode;
   search?: SheetHeaderSearch;
+  /**
+   * Controls that stay put under the title, on the content rail. They end the header with a
+   * rule inset to that rail, in place of the full-width border.
+   */
+  below?: ReactNode;
 }
 
 const SCROLL_CONTENT_GROW = { flexGrow: 1 };
@@ -124,6 +129,16 @@ const styles = StyleSheet.create((theme) => ({
   headerContainer: {
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.surface2,
+  },
+  headerContainerBelow: {
+    borderBottomWidth: 0,
+  },
+  headerBelow: {
+    paddingHorizontal: theme.spacing[SHEET_HORIZONTAL_PADDING_SCALE],
+  },
+  headerBelowRule: {
+    height: 1,
+    backgroundColor: theme.colors.surface2,
   },
   // One height for every sheet header whatever its buttons; a hung 44pt touch frame fits inside it.
   headerRow: {
@@ -489,7 +504,10 @@ export function SheetHeaderView({
   );
 
   return (
-    <View style={styles.headerContainer} testID={testID}>
+    <View
+      style={[styles.headerContainer, header.below ? styles.headerContainerBelow : null]}
+      testID={testID}
+    >
       <IconButtonChromeProvider value="header-island">
         <View style={styles.headerRow}>
           {header.back ? <SheetHeaderBackButton back={header.back} /> : null}
@@ -530,6 +548,12 @@ export function SheetHeaderView({
             autoFocus={search.autoFocus}
             testID={search.testID}
           />
+        </View>
+      ) : null}
+      {header.below ? (
+        <View style={styles.headerBelow}>
+          {header.below}
+          <View style={styles.headerBelowRule} />
         </View>
       ) : null}
     </View>
