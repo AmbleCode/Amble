@@ -167,7 +167,7 @@ test("signed in, the account menu names the account and offers no team switching
   await gotoAppShell(page);
   await openAccountMenu(page);
   await expect(page.getByTestId("quick-access-account-identity")).toHaveText("alex@example.com");
-  await expect(page.getByTestId("sidebar-account")).toHaveText("Account settings");
+  await expect(page.getByTestId("sidebar-account")).toHaveText("Account");
   await expect(page.getByTestId("quick-access-account-menu").getByText(/team/i)).toHaveCount(0);
   await footerScreenshot(page, "account-menu");
 });
