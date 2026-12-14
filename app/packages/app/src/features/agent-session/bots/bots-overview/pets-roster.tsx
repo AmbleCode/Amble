@@ -1,8 +1,7 @@
 import { ChordsBotBadges } from "../extensions/index";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View, type PressableStateCallbackType, type View as ViewType } from "react-native";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings, type BotsT } from "../kit/strings";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { botsWorkspaceTarget, type DotsData } from "../model";
 import { DotMascot } from "../mascot";
@@ -95,7 +94,7 @@ function botName(dot: HubItem["dot"], unnamed: string): string {
   return dot.name.trim() || unnamed;
 }
 
-function summaryLines(t: TFunction, item: HubItem, name: string) {
+function summaryLines(t: BotsT, item: HubItem, name: string) {
   const chatTitle = item.chat ? botChatLabel(item.chat.title, name, t) : null;
   const secondary = item.draft
     ? t("Draft: {{text}}", { text: item.draft })
@@ -129,7 +128,7 @@ function PetCard({
   onKeyDown: KeyFactory;
 }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const { dot } = item;
   const [keyboard, setKeyboard] = useState(false);
   const name = botName(dot, t("Unnamed bot"));
@@ -324,7 +323,7 @@ export function PetsRoster({
   toggleSchedule,
   headingActions,
 }: RosterProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const workingEnd = hub.needs.length + hub.working.length;
   const headings = useMemo(
     () => projectHeadings(hub.ready, data.projects ?? []),

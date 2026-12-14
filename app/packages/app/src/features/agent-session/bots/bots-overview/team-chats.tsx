@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
@@ -13,7 +13,7 @@ import type { TeamChat } from "./team-chats-model";
 const SHOWN_MEMBERS = 7;
 
 function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string): void }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const { project, coordinator, members, draft, chat } = team;
   const name = project.name.trim() || t("Untitled project");
@@ -80,7 +80,7 @@ export function TeamChats({
   teams: readonly TeamChat[];
   open(projectId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   if (!teams.length) return null;
   return (
     <View style={hubStyles.section} testID="bot-overview-projects">

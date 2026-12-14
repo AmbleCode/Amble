@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { StyleSheet } from "react-native-unistyles";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
@@ -26,7 +26,7 @@ function ProjectRow({
   member: boolean;
   change(projectId: string, assigned: boolean): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const name = project.name.trim() || t("Untitled project");
   const toggle = useCallback((value: boolean) => change(project.id, value), [change, project.id]);
   return (
@@ -44,7 +44,7 @@ function ProjectRow({
 }
 
 function NewProject({ full, create }: { full: boolean; create(name: string): boolean }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [name, setName] = useState("");
   // The input keeps its own text; a new key empties it after the project is added.
   const [round, setRound] = useState(0);
@@ -100,7 +100,7 @@ export function EditBotProjects({
   createId(): string;
   inline?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const visible = usePanelVisible();
   const projects = data.projects ?? [];
   const assign = useCallback(

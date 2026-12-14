@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronDown } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import {
@@ -47,7 +47,7 @@ export function BotSelector({
   onSelect(id: string | null): void;
   onNewBot?(): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const anchorRef = useRef<View>(null);
   const [open, setOpen] = useState(false);

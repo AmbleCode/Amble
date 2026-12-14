@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { CircleCheck } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import type { DotChat } from "../model";
 import { DotMascot } from "../mascot";
@@ -28,7 +28,7 @@ interface NeedsEntry {
 }
 
 function NeedsRow({ entry, chats }: { entry: NeedsEntry; chats: readonly DotChat[] }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const { item, name } = entry;
   const reason = reasonText(t, item);
@@ -71,7 +71,7 @@ export interface PendingApprovals {
 }
 
 function ApprovalsRow({ approvals }: { approvals: PendingApprovals }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   return (
     <View style={hubStyles.clear} testID="bot-hub-approvals">
@@ -113,7 +113,7 @@ export function NeedsYou({
   selectDot(id: string): void;
   openProject?(id: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const styles = useChordsStyles();
   const select = useCallback((id: string) => () => selectDot(id), [selectDot]);
   const entries = useMemo((): NeedsEntry[] => {
@@ -159,9 +159,7 @@ export function NeedsYou({
         <ClearIcon size={22} />
         <View style={hubStyles.clearText}>
           <Text style={styles.botRowName}>{t("You're all caught up")}</Text>
-          <Text style={styles.botRowSecondary}>
-            {t("Bots will appear here when they need an approval or hit a problem.")}
-          </Text>
+          <Text style={styles.botRowSecondary}>{t("Approvals and problems show here.")}</Text>
         </View>
       </View>
     );

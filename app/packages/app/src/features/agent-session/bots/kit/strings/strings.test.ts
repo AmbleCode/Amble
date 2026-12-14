@@ -220,10 +220,22 @@ function copyOf(node: ts.Node): string | null {
 }
 
 describe("Bots strings: the code shows only listed phrases", () => {
-  it("lists every phrase passed to t() by the new layout and its kit", () => {
+  it("lists every phrase passed to t() by the new layout, its kit and Home", () => {
     const missing: string[] = [];
-    for (const folder of ["next", "kit"]) {
-      for (const file of sourceFiles(join(BOTS_ROOT, folder))) {
+    // Home also draws these, outside those two folders.
+    const home = [
+      ...sourceFiles(join(BOTS_ROOT, "bots-overview")),
+      ...sourceFiles(join(BOTS_ROOT, "project-headings")),
+      ...sourceFiles(join(BOTS_ROOT, "roster-menu")),
+      join(BOTS_ROOT, "mentions", "mention-suggestions.tsx"),
+      join(BOTS_ROOT, "navigation.tsx"),
+    ];
+    for (const files of [
+      sourceFiles(join(BOTS_ROOT, "next")),
+      sourceFiles(join(BOTS_ROOT, "kit")),
+      home,
+    ]) {
+      for (const file of files) {
         visit(parse(file), (node) => {
           if (!ts.isCallExpression(node) || !ts.isIdentifier(node.expression)) return;
           if (node.expression.text !== "t") return;
