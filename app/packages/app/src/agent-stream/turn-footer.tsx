@@ -21,7 +21,8 @@ import type { TurnFooterHost } from "./layout";
 import { AssistantForkMenu } from "@/components/assistant-fork-menu";
 import { SyncedLoader } from "@/components/synced-loader";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { SafetyReportButton } from "@/features/safety/safety-reporting";
+import { isNative } from "@/constants/platform";
+import { ResponseReportButton } from "@/features/safety/safety-reporting";
 import { ReplySpeedLabel } from "@/features/agent-session/reply-speed";
 import { ReplyReactions } from "@/features/agent-session/message-reactions";
 
@@ -223,10 +224,12 @@ function CompletedTurnFooter({
       />
       <ReplyReactions messageId={getAssistantReply(items[startIndex])?.messageId} />
       <ReplySpeedLabel metrics={turnMetrics} />
-      {/* Its touch target is taller than the row, so it overflows the row instead of growing it. */}
-      <View style={stylesheet.turnFooterAction}>
-        <SafetyReportButton getContent={getContent} />
-      </View>
+      {/* Phones only. Its touch target is taller than the row, so it overflows instead of growing it. */}
+      {isNative ? (
+        <View style={stylesheet.turnFooterAction}>
+          <ResponseReportButton getContent={getContent} />
+        </View>
+      ) : null}
     </View>
   );
 }
