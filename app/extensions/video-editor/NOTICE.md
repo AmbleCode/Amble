@@ -71,6 +71,16 @@ and top bar would be a visible change with no benefit. Other upstream changes in
 engine behaviour, the i18n catalogue, e2e suites and desktop packaging, none of which is ported.
 Licence unchanged (MIT, `LICENSE-openreel`, same text and hash at both revisions).
 
+**2026-12-14 review through OpenReel 2.0.1** (tag `v2.0.1`, commit
+`d6bbac4ff99ed810877aaaea314d58042a3733c8`, 4 commits after the 1.2.5 review). Nothing was copied
+or imported. The range changes no stylesheet, so the layout numbers and token names above still
+apply. Its timeline clips now mark hover and drag with an outline instead of a shadow or a
+brightness change; those clip components are not among the files adapted here. The mobile blocker
+removal, desktop startup and timeline performance work, translated-Mac warning, frame-aware editing
+agents, reusable effects and compact MCP are engine, shell or agent behaviour and are not ported.
+This was a comparison of source, not of rendered screens. Licence unchanged (MIT,
+`LICENSE-openreel`; the licence file is the same at both revisions).
+
 Field names, ranges and enumerations (blend modes, easing names and similar) are common
 graphics terms chosen independently. The candidate review, licence texts and hashes are in
 `docs/research/agent-video-editing-20261024/` of the Amble repository. Importing any upstream
