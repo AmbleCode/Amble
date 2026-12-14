@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, readdir, rm } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { Logger } from "pino";
 import {
@@ -150,6 +150,27 @@ async function readScheduleFile(filePath: string): Promise<string | null> {
   }
 }
 
+type ParsedScheduleFile = ReturnType<typeof parseStoredSchedule>;
+
+interface CachedScheduleFile {
+  version: string;
+  parsed: ParsedScheduleFile;
+}
+
+// Identifies one version of a file. Every write replaces the file through a rename,
+// so a changed schedule gets a new inode, and the modification time and size cover the rest.
+async function readFileVersion(filePath: string): Promise<string | null> {
+  try {
+    const { ino, size, mtimeNs } = await stat(filePath, { bigint: true });
+    return `${ino}:${size}:${mtimeNs}`;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return null;
+    }
+    throw error;
+  }
+}
+
 export class ScheduleStore {
   private unloadRevision = 0;
   private unloadWrites = 0;
@@ -173,6 +194,7 @@ export class ScheduleStore {
       this.identityMutations.size === 0;
   }
   private readonly resolvedDir: string;
+  private cachedFiles = new Map<string, CachedScheduleFile>();
   private readonly scheduleMutations = new Map<string, Promise<unknown>>();
   private readonly identityMutations = new Map<string, Promise<unknown>>();
   private reportedInvalidFiles = new Set<string>();
@@ -205,16 +227,26 @@ export class ScheduleStore {
     await mkdir(this.dir, { recursive: true });
   }
 
-  // The service lists schedules on every tick, so a file that is not a valid schedule is
+  // The service lists schedules on every tick, and finished schedules are kept, so a file is
+  // read and parsed only when its version changes. A file that is not a valid schedule is
   // reported when it first appears rather than once per second.
   async list(): Promise<StoredSchedule[]> {
     await this.ensureDir();
     const entries = await readdir(this.dir, { withFileTypes: true });
+    const previousFiles = this.cachedFiles;
     const files = await Promise.all(
       entries
         .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
         .map(async (entry) => {
           const filePath = join(this.dir, entry.name);
+          const version = await readFileVersion(filePath);
+          if (version === null) {
+            return null;
+          }
+          const cached = previousFiles.get(filePath);
+          if (cached?.version === version) {
+            return { filePath, version, parsed: cached.parsed };
+          }
           const content = await readScheduleFile(filePath);
           if (content === null) return null;
           const parsed = parseStoredSchedule(content);
@@ -230,18 +262,20 @@ export class ScheduleStore {
             this.quarantinedFileCount += 1;
             return null;
           }
-          return { filePath, parsed };
+          return { filePath, version, parsed };
         }),
     ).then((items) => items.filter((item) => item !== null));
     const schedules: StoredSchedule[] = [];
     const invalidFiles = new Set<string>();
+    const cachedFiles = new Map<string, CachedScheduleFile>();
     for (const file of files) {
       if (!file) {
         continue;
       }
-      const { filePath, parsed } = file;
+      const { filePath, version, parsed } = file;
+      cachedFiles.set(filePath, { version, parsed });
       if (parsed.success) {
-        schedules.push(parsed.data);
+        schedules.push(structuredClone(parsed.data));
         continue;
       }
       invalidFiles.add(filePath);
@@ -249,6 +283,7 @@ export class ScheduleStore {
         this.logger.error({ err: parsed.error, filePath }, "Skipping invalid schedule file");
       }
     }
+    this.cachedFiles = cachedFiles;
     this.reportedInvalidFiles = invalidFiles;
     return schedules.sort((left, right) => left.createdAt.localeCompare(right.createdAt));
   }
