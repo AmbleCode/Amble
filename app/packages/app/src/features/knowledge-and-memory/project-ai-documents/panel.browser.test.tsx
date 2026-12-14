@@ -123,6 +123,12 @@ const SURFACE_STYLES = {
   dark: { ...SURFACE, background: "#141619" },
   light: { ...SURFACE, background: "#ffffff" },
 };
+// The space between the search field and the list card under it.
+function searchToCardGap() {
+  const field = page.getByTestId("ai-documents-search").element();
+  const card = page.getByTestId("ai-documents-list").element().parentElement!;
+  return card.getBoundingClientRect().top - field.getBoundingClientRect().bottom;
+}
 function clientFixture(paths = documents) {
   const client: DocumentClient = {
     listDirectory: vi.fn().mockResolvedValue({ path: ".", entries: [] }),
@@ -186,6 +192,10 @@ test.each([
     await expect
       .element(page.getByRole("button", { name: "Edit AGENTS.md", exact: true }))
       .toBeVisible();
+    expect(searchToCardGap()).toBe(12);
+    await page.getByTestId("ai-documents-search").fill("no such document");
+    await expect.element(page.getByText("No matching AI documents.")).toBeVisible();
+    expect(searchToCardGap()).toBe(12);
     await page.getByTestId("ai-documents-search").fill("mobile");
     await expect
       .element(page.getByRole("button", { name: "Edit AGENTS.md", exact: true }))
@@ -256,6 +266,7 @@ test("empty, denied and partial results have distinct feedback", async () => {
   await expect
     .element(page.getByText("No AI instruction documents found in this project."))
     .toBeVisible();
+  expect(searchToCardGap()).toBe(12);
   vi.mocked(client.searchFiles).mockRejectedValueOnce(new Error("private/path"));
   await page.getByRole("button", { name: "Refresh", exact: true }).click();
   await expect.element(page.getByText(/Some locations could not be checked/)).toBeVisible();
