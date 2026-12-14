@@ -147,6 +147,8 @@ test("generated sources, resources and Xcode project survive a write/parse round
       "RequestsView.swift",
       "RequestDetailView.swift",
       "BotPictures.swift",
+      "QuickAsksView.swift",
+      "RoutineView.swift",
       "PrivacyInfo.xcprivacy",
       "AmbleWatchAssets.xcassets/AppIcon.appiconset/icon.png",
       ...Object.keys(require("./watch-characters.json")).map(

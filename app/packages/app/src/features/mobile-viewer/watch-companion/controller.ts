@@ -1,3 +1,4 @@
+import type { createWatchRoutines } from "./routines-source";
 import {
   WATCH_FRESH_MS,
   WATCH_MAX_AGENTS,
@@ -75,6 +76,8 @@ export interface WatchPorts {
   refreshRequests?(): Promise<void>;
   /** Resolves true only when the computer confirmed this exact answer. */
   answer?(ask: WatchAskSource, decision: "allow" | "deny"): Promise<boolean>;
+  readQuickAsks?(): string[];
+  routines?: ReturnType<typeof createWatchRoutines>;
   /** A ready pet picture as base64 PNG. */
   picture?(rev: string): string | null;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
@@ -133,6 +136,9 @@ const WITHDRAWALS = new Set<WatchRequest["action"]>([
 const CONNECTS = new Set<WatchRequest["action"]>([
   "refresh",
   "bot",
+  "routines",
+  "routine",
+  "runRoutine",
   "send",
   "respond",
   "answer",
@@ -429,6 +435,58 @@ export function createWatchController(ports: WatchPorts) {
     return { ok: true, picture: { rev, data } };
   }
 
+  /** Routines of a listed Bot, read from its computer now. */
+  async function routine(
+    request: Extract<WatchRequest, { action: "routines" | "routine" | "runRoutine" }>,
+  ): Promise<WatchReply> {
+    const unavailable: WatchReply = { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    const botId = [...botIds].find(([, id]) => id === request.botId)?.[0];
+    const port = ports.routines;
+    if (!botId || !port) return unavailable;
+    try {
+      if (request.action === "routines") return { ok: true, routines: await port.list(botId) };
+      if (request.action === "routine") {
+        const detail = await port.detail(botId, request.routineId);
+        return detail ? { ok: true, routine: detail } : unavailable;
+      }
+      return await runRoutine(request, botId);
+    } catch {
+      return unavailable;
+    }
+  }
+
+  /** One Run now per message: a repeat of the same message gets the first answer. */
+  async function runRoutine(
+    request: Extract<WatchRequest, { action: "runRoutine" }>,
+    botId: string,
+  ): Promise<WatchReply> {
+    const fingerprint = JSON.stringify(request);
+    const previous = attempts.get(request.messageId);
+    if (previous)
+      return previous.fingerprint === fingerprint
+        ? previous.reply
+        : { ok: false, code: "WATCH_INVALID_REQUEST" };
+    if (attempts.size >= 256) return { ok: false, code: "WATCH_LIMIT_REACHED" };
+    const lock = JSON.stringify(["routine", botId, request.routineId]);
+    if (busy.has(lock)) return { ok: false, code: "WATCH_BUSY" };
+    busy.add(lock);
+    const reply: Promise<WatchReply> = Promise.resolve().then(async () => {
+      try {
+        const result = await ports.routines!.run(botId, request.routineId);
+        if (result === "started") return { ok: true, messageId: request.messageId };
+        if (result === "running") return { ok: false, code: "WATCH_ROUTINE_RUNNING" };
+        if (result === "unconfirmed") return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+      } catch {
+        return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+      } finally {
+        busy.delete(lock);
+      }
+    });
+    attempts.set(request.messageId, { fingerprint, reply });
+    return reply;
+  }
+
   /** The latest reply of one listed Bot, read from the chat as it is now. */
   function botDetail(botId: string): WatchReply {
     const targetKey = shownBots.get(botId);
@@ -524,6 +582,8 @@ export function createWatchController(ports: WatchPorts) {
       ...phoneState(),
       agents: [],
     };
+    const quickAsks = disposed ? [] : (ports.readQuickAsks?.() ?? []);
+    if (quickAsks.length) result.quickAsks = quickAsks;
     // Bots go in first, so a long command can never push them out.
     addBots(result, targets, nextShown);
     addRequests(result, targets);
@@ -750,6 +810,12 @@ export function createWatchController(ports: WatchPorts) {
     }
     if (request.sessionId !== sessionId) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
     if (request.action === "bot") return botDetail(request.botId);
+    if (
+      request.action === "routines" ||
+      request.action === "routine" ||
+      request.action === "runRoutine"
+    )
+      return routine(request);
     if (request.action === "picture") return picture(request.rev);
     if (request.action === "answer") return answer(request);
     if (request.action === "respond") return respond(request);

@@ -37,10 +37,15 @@ import {
   useBotLookStore,
 } from "@/features/agent-session/bots/pets/look-store/look-store";
 import { EMPTY_ROSTER, readRoster, type Roster } from "@/features/agent-session/bots/seams/storage";
+import { validateBotsConversationTarget } from "@/features/agent-session/bots/amble-workflows/target";
+import { prepareBotsSchedule } from "@/features/agent-session/bots/amble-workflows/schedule-enrollment";
+import { uncertainSchedules } from "@/features/agent-session/bots/utility-pages/schedule-uncertainty";
 import { renderWatchPicture } from "./bot-picture-render";
 import { createWatchPictures } from "./bot-pictures";
 import { readWatchBots } from "./bots-source";
 import { createWatchOwnerRequests } from "./owner-requests";
+import { useWatchQuickAsks, watchQuickAsks } from "./quick-asks";
+import { createWatchRoutines } from "./routines-source";
 import { ownerWaitingByBot, readWatchRequests } from "./requests-source";
 import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
@@ -287,6 +292,43 @@ export function WatchCompanionHost() {
           matchesCrossHostPermissionResolution(resolved.resolution, answer)
         );
       }
+    const routines = createWatchRoutines({
+      chats(botId) {
+        const saved = dotsRepository.getSnapshot();
+        if (!saved.ready) return [];
+        return saved.data.chats.flatMap((chat) =>
+          chat.dotId === botId && chat.serverId && chat.workspaceId && chat.agentId
+            ? [
+                {
+                  serverId: chat.serverId,
+                  workspaceId: chat.workspaceId,
+                  agentId: chat.agentId,
+                  draftId: chat.draftId,
+                  dotId: chat.dotId,
+                },
+              ]
+            : [],
+        );
+      },
+      client: (serverId) =>
+        presence.permitted() && writableTarget(serverId) ? runtime.getClient(serverId) : null,
+      computer: (serverId) =>
+        runtime.getHosts().find((host) => host.serverId === serverId)?.label ?? "",
+      async prepare(target) {
+        const client = runtime.getClient(target.serverId);
+        const current = () =>
+          presence.permitted() &&
+          writableTarget(target.serverId) &&
+          runtime.getClient(target.serverId) === client;
+        const validated = await validateBotsConversationTarget(target, {
+          getClient: () => client,
+          isConnected: current,
+          isCurrent: current,
+        });
+        await prepareBotsSchedule(target, { validate: async () => validated });
+      },
+      uncertain: uncertainSchedules,
+    });
     let picturesReady: (() => void) | null = null;
     const pictures = createWatchPictures({
       now: Date.now,
@@ -334,6 +376,9 @@ export function WatchCompanionHost() {
       onPublish: publishRingSource,
       heard: () => setWatchInUse(true),
       readRequests,
+      routines,
+      readQuickAsks: () =>
+        presence.permitted() ? watchQuickAsks(useWatchQuickAsks.getState().drafts) : [],
       picture: (rev) => (presence.permitted() ? pictures.data(rev) : null),
       refreshRequests: () => ownerRequests.refresh(),
       async answer(ask, decision) {
@@ -485,6 +530,7 @@ export function WatchCompanionHost() {
         accessChanged.current = () => listener(true, true);
         const stopBots = dotsRepository.subscribe(() => listener(true));
         const stopLooks = useBotLookStore.subscribe(() => listener(false));
+        const stopAsks = useWatchQuickAsks.subscribe(() => listener(false));
         picturesReady = () => listener(true);
         // An imported pet can be replaced on a computer: make its picture again.
         const revisions = new Map<string, string>();
@@ -505,6 +551,7 @@ export function WatchCompanionHost() {
           stopBots();
           stopLooks();
           stopPets();
+          stopAsks();
           picturesReady = null;
           stopSession();
           stopRuntime();

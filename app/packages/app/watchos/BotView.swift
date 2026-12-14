@@ -61,6 +61,13 @@ struct BotView: View {
 
     if let chat = bot.chat, let agent = snapshot.conversation(chat.conversationId) {
       talk(snapshot, agent)
+      if let asks = snapshot.quickAsks, !asks.isEmpty {
+        NavigationLink {
+          QuickAsksView(client: client, botKey: botKey)
+        } label: {
+          Label("Quick asks", systemImage: "text.bubble")
+        }
+      }
       footer(bot)
     } else if bot.state == "offline" {
       Text("\(bot.computer.isEmpty ? "Its computer" : bot.computer) is not connected. Nothing can be sent to \(bot.name) until it is.")
@@ -68,7 +75,23 @@ struct BotView: View {
     } else {
       Text("Start a chat with this Bot on iPhone.").font(.footnote)
     }
+    if let list = client.routines[bot.key], !list.isEmpty { routines(list) }
     if let text = bot.look.credit { credit(text) }
+  }
+
+  private func routines(_ list: [WatchRoutine]) -> some View {
+    Section("Routines") {
+      ForEach(list) { routine in
+        NavigationLink {
+          RoutineView(client: client, botKey: botKey, routineId: routine.id)
+        } label: {
+          VStack(alignment: .leading) {
+            Text(routine.name).lineLimit(2).privacySensitive()
+            WatchRoutineNext(paused: routine.paused, nextRunAt: routine.nextRunAt)
+          }
+        }
+      }
+    }
   }
 
   private func credit(_ text: String) -> some View {

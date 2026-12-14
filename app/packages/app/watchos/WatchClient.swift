@@ -25,6 +25,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var askOutcomes: [String: WatchAskOutcome] = [:]
   @Published private(set) var askSending: Set<String> = []
   @Published private(set) var askFeedback: [String: String] = [:]
+  /// Routines of the Bots opened this session, by Bot key, and the ones opened by id.
+  @Published private(set) var routines: [String: [WatchRoutine]] = [:]
+  @Published private(set) var routineDetails: [String: WatchRoutineDetail] = [:]
+  @Published private(set) var routineRunning: Set<String> = []
+  @Published private(set) var routineUnconfirmed: Set<String> = []
+  @Published private(set) var routineFeedback: [String: String] = [:]
   /// Pet pictures kept in Caches. The count changes when one arrives, so faces redraw.
   let pictures = BotPictures()
   @Published private(set) var picturesVersion = 0
@@ -300,6 +306,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     case .clear:
       snapshot = nil
       botDetails = [:]
+      routines = [:]
+      routineDetails = [:]
+      routineUnconfirmed = []
+      routineFeedback = [:]
       pictures.removeAll()
       askOutcomes = [:]
       askFeedback = [:]
@@ -447,8 +457,60 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     }
   }
 
+  private func listRoutines(_ bot: WatchBot) {
+    guard reachable, let snapshot else { return }
+    request(["version": 1, "action": "routines", "sessionId": snapshot.sessionId, "botId": bot.id]) { [weak self] reply in
+      guard let self, let reply, reply.ok, let list = reply.routines, list.count <= watchMaxRoutines,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else { return }
+      self.routines[bot.key] = list
+    }
+  }
+
+  /// Reads one routine's last run. This is also the check an unconfirmed Run now waits for.
+  func openRoutine(_ bot: WatchBot, _ routineId: String) {
+    guard reachable, let snapshot else { return }
+    request(["version": 1, "action": "routine", "sessionId": snapshot.sessionId, "botId": bot.id,
+             "routineId": routineId]) { [weak self] reply in
+      guard let self else { return }
+      guard let reply, reply.ok, let detail = reply.routine, detail.id == routineId,
+            self.snapshot?.bots?.contains(where: { $0.key == bot.key }) == true else {
+        self.routineFeedback[routineId] = watchRecovery(reply?.code)
+        return
+      }
+      self.routineDetails[routineId] = detail
+      if self.routineUnconfirmed.remove(routineId) != nil { self.routineFeedback[routineId] = nil }
+    }
+  }
+
+  func runRoutine(_ bot: WatchBot, _ routineId: String) {
+    guard canAct, let snapshot, !routineRunning.contains(routineId),
+          !routineUnconfirmed.contains(routineId), routineDetails[routineId]?.running == false else { return }
+    let messageId = UUID().uuidString
+    routineRunning.insert(routineId)
+    routineFeedback[routineId] = nil
+    request(["version": 1, "action": "runRoutine", "sessionId": snapshot.sessionId, "botId": bot.id,
+             "routineId": routineId, "messageId": messageId]) { [weak self] reply in
+      guard let self else { return }
+      self.routineRunning.remove(routineId)
+      switch watchRunOutcome(reply: reply, messageId: messageId) {
+      case .started:
+        self.routineFeedback[routineId] = "Started."
+        self.haptic(.success)
+        self.openRoutine(bot, routineId)
+      case .unconfirmed:
+        self.routineUnconfirmed.insert(routineId)
+        self.routineFeedback[routineId] = "Not confirmed. Check the runs before running it again."
+        self.haptic(.failure)
+      case nil:
+        self.routineFeedback[routineId] = watchRecovery(reply?.code)
+        self.haptic(.failure)
+      }
+    }
+  }
+
   /// Reads one Bot's latest reply. Nothing is kept on disk.
   func openBot(_ bot: WatchBot) {
+    listRoutines(bot)
     guard reachable, bot.chat != nil, let snapshot else { return }
     request(["version": 1, "action": "bot", "sessionId": snapshot.sessionId, "botId": bot.id]) { [weak self] reply in
       guard let self, let reply, reply.ok, let detail = reply.bot, detail.id == bot.id,

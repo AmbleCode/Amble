@@ -8,6 +8,9 @@ export const WATCH_MAX_BOTS = 24;
 export const WATCH_MAX_BOT_NAME = 40;
 export const WATCH_MAX_REPLY = 1200;
 export const WATCH_MAX_ASKS = 8;
+export const WATCH_MAX_QUICK_ASKS = 6;
+export const WATCH_MAX_QUICK_ASK = 200;
+export const WATCH_MAX_ROUTINES = 8;
 export const WATCH_FRESH_MS = 60_000;
 export const WATCH_MAX_BYTES = 48_000;
 
@@ -43,6 +46,34 @@ export const WatchRequestSchema = z.discriminatedUnion("action", [
       action: z.literal("picture"),
       sessionId: z.string().uuid(),
       rev: z.string().regex(/^[0-9a-f]{16}$/),
+    })
+    .strict(),
+  // A Bot's routines, one routine, and Run now. Read only when the Bot is opened.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("routines"),
+      sessionId: z.string().uuid(),
+      botId: z.string().uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("routine"),
+      sessionId: z.string().uuid(),
+      botId: z.string().uuid(),
+      routineId: z.string().min(1).max(200),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("runRoutine"),
+      sessionId: z.string().uuid(),
+      botId: z.string().uuid(),
+      routineId: z.string().min(1).max(200),
+      messageId: z.string().uuid(),
     })
     .strict(),
   // One Bot's own screen. Sent only after a snapshot carried Bots, so an older phone never sees it.
@@ -285,6 +316,8 @@ export interface WatchSnapshot {
   /** This iPhone also takes actions then. Absent from an older phone app, which only reads. */
   awayActions?: true;
   /** Absent from an older phone app, and until this iPhone has read its Bots. */
+  /** The sentences written on the iPhone for one-tap asking. */
+  quickAsks?: string[];
   bots?: WatchBot[];
   /** Bots on the iPhone, which can be more than the list holds. */
   botsTotal?: number;
@@ -303,11 +336,25 @@ export type WatchCode =
   | "WATCH_PHONE_UNAVAILABLE"
   | "WATCH_APPROVAL_UNAVAILABLE"
   | "WATCH_VOICE_UNAVAILABLE"
-  | "WATCH_VOICE_FAILED";
+  | "WATCH_VOICE_FAILED"
+  | "WATCH_ROUTINE_RUNNING";
+export interface WatchRoutine {
+  id: string;
+  name: string;
+  nextRunAt?: number;
+  paused: boolean;
+}
+export interface WatchRoutineDetail extends WatchRoutine {
+  computer: string;
+  running: boolean;
+  lastRun?: { status: "running" | "succeeded" | "failed"; at: number };
+}
 export type WatchReply =
   | { ok: true; voiceId: string; text?: string }
   | { ok: true; snapshot: WatchSnapshot }
   | { ok: true; bot: WatchBotDetail }
+  | { ok: true; routines: WatchRoutine[] }
+  | { ok: true; routine: WatchRoutineDetail }
   /** A PNG in base64. */
   | { ok: true; picture: { rev: string; data: string } }
   | { ok: true; messageId: string; resolved?: "allow" | "deny" }

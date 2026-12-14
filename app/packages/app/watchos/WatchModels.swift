@@ -321,6 +321,8 @@ struct WatchSnapshot: Codable {
   var awayActions: Bool? = nil
 
   /// The phone's Bots. Absent from an older phone app, which gets the agent list alone.
+  /// Sentences written on the iPhone. Each is reviewed here before it is sent.
+  var quickAsks: [String]? = nil
   var bots: [WatchBot]? = nil
   var botsTotal: Int? = nil
   /// The requests inbox. Sent with the Bots.
@@ -371,7 +373,8 @@ struct WatchSnapshot: Codable {
     let list = bots ?? []
     return agents.count <= 20 && Set(agents.map(\.id)).count == agents.count &&
       list.count <= watchMaxBots && Set(list.map(\.id)).count == list.count &&
-      (requests?.count ?? 0) <= watchMaxAsks
+      (requests?.count ?? 0) <= watchMaxAsks &&
+      (quickAsks?.count ?? 0) <= 6 && (quickAsks ?? []).allSatisfy { $0.utf16.count <= 200 }
   }
 
   /// A snapshot worth showing, read-only, even after it stops being fresh.
@@ -475,6 +478,43 @@ struct WatchReply: Decodable {
   var call: WatchCallSummary? = nil
   var bot: WatchBotDetail? = nil
   var picture: WatchPictureReply? = nil
+  var routines: [WatchRoutine]? = nil
+  var routine: WatchRoutineDetail? = nil
+}
+
+let watchMaxRoutines = 8
+
+struct WatchRoutine: Codable, Equatable, Identifiable {
+  let id: String
+  let name: String
+  var nextRunAt: Double? = nil
+  let paused: Bool
+}
+
+struct WatchRoutineRun: Codable, Equatable {
+  let status: String
+  let at: Double
+}
+
+struct WatchRoutineDetail: Codable, Equatable {
+  let id: String
+  let name: String
+  var nextRunAt: Double? = nil
+  let paused: Bool
+  let computer: String
+  let running: Bool
+  var lastRun: WatchRoutineRun? = nil
+}
+
+enum WatchRunOutcome: Equatable { case started, unconfirmed }
+
+/// Nil when the iPhone said nothing was started. No answer at all leaves the run unconfirmed.
+func watchRunOutcome(reply: WatchReply?, messageId: String) -> WatchRunOutcome? {
+  if let reply, reply.ok, reply.messageId == messageId { return .started }
+  let refused = ["WATCH_ROUTINE_RUNNING", "WATCH_TARGET_UNAVAILABLE", "WATCH_CONSENT_REQUIRED", "WATCH_BUSY",
+                 "WATCH_INVALID_REQUEST", "WATCH_LIMIT_REACHED", "WATCH_PHONE_UNAVAILABLE"]
+  if let code = reply?.code, refused.contains(code) { return nil }
+  return .unconfirmed
 }
 
 struct WatchDraft: Codable {
@@ -496,6 +536,7 @@ func watchRecovery(_ code: String?) -> String {
   case "WATCH_BUSY": return "Another note is being sent. Wait, then try again."
   case "WATCH_INVALID_REQUEST": return "Keep your note under 2,000 characters. Update Amble on both devices if this continues."
   case "WATCH_LIMIT_REACHED": return "Open Amble on your iPhone to continue messaging."
+  case "WATCH_ROUTINE_RUNNING": return "This routine is still running."
   case "WATCH_APPROVAL_UNAVAILABLE": return "Refresh agents. This request was answered or changed. Review it on your iPhone."
   case "WATCH_VOICE_UNAVAILABLE": return "Voice notes are unavailable right now. Check Voice and AI consent in Amble on your iPhone, or type your note."
   case "WATCH_VOICE_FAILED": return "Could not turn that into text. Record again or type your note."

@@ -372,4 +372,13 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxFiles: 2), ["a"])
     XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxBytes: 10), ["a", "b"])
   }
+
+  func testRoutineRunOutcome() {
+    let started = WatchReply(ok: true, snapshot: nil, messageId: "one", code: nil)
+    XCTAssertEqual(watchRunOutcome(reply: started, messageId: "one"), .started)
+    let running = WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_ROUTINE_RUNNING")
+    XCTAssertNil(watchRunOutcome(reply: running, messageId: "one"))
+    XCTAssertEqual(watchRunOutcome(reply: nil, messageId: "one"), .unconfirmed)
+    XCTAssertEqual(watchRecovery(running.code), "This routine is still running.")
+  }
 }

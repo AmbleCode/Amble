@@ -57,6 +57,7 @@ export function mountWatchCompanion(
       snapshot.accent,
       snapshot.capabilities,
       snapshot.phoneActive,
+      snapshot.quickAsks,
       snapshot.bots,
       snapshot.botsTotal,
       snapshot.requests,
