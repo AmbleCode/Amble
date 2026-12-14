@@ -1049,9 +1049,7 @@ be74d6be16668343e41a07863de37a8eb41c260295a57d04481fe2f4c960f5bf  app/packages/a
 4df7b7d121eea9e70ccf73c106762a15f15f8698eb1270635d2dbec68cfe8825  app/packages/app/src/components/settings/notifications-model.test.ts
 3bea8aa61ca50a6dfacd020e0398a8410f640e0052610853231362a8bd0efb27  app/packages/app/src/components/settings/notifications-model.ts
 1c3d868b14031da727a110ffa3f56fb24e78951f2edf905467b9d21fa406dd3e  app/packages/app/src/components/settings/row-children.tsx
-acb12703ba69f0fb8ec9bb2678695d64bbc532c0ac0e0b5252363870b5288858  app/packages/app/src/components/settings/row-density.browser.test.tsx
 6728d5d6a5e12d2fc4cf04815124780d89ec7380e7e8e7c20479c6b54b8ea78e  app/packages/app/src/components/settings/row-density.tsx
-8ca4e8f23c14e6035aff44aecfc8172b69bcec35174ea06c4fcf0ab0fd1d55d5  app/packages/app/src/components/settings/row-header.tsx
 f764d8dd17ce7be6f00b43dd8ee1909a121ff93325780689c40c56dff3893d6c  app/packages/app/src/components/settings/row-label.tsx
 6943c24765251a65db8754e275217aadc91c895398e3bd41a74c525403c0b8b8  app/packages/app/src/components/sidebar-agent-list-skeleton.tsx
 72d4060c9390df5e8f5bc302be5962b7df31a954906bf505d7f48223f833e030  app/packages/app/src/components/sidebar-callout-slot.d.ts
@@ -2296,8 +2294,8 @@ c67efda8c89c3110a99e6cfcb07984fff28329267b151059ed9cfe6e6c7378f2  app/packages/a
 0b951034e68d315794136e272aa3ae7a0f33e3eafc5a41c3e9c6887c81753c83  app/packages/app/src/stores/workspace-setup-store.test.ts
 dec6c82dafef2e09086d18abf2729c0894a0a76cf42395eff97382d67df930a3  app/packages/app/src/stores/workspace-setup-store.ts
 8346de4ecbd99535b7fb7fd55b8ab062912b9c9bcd060434b34e9e7b72e23f0c  app/packages/app/src/stores/workspace-subagents-integration.test.ts
-bfce61fcc91dd33091608cc5925dbb658763b6eab422923674cfaf4426660b49  app/packages/app/src/stores/workspace-tab-focus-policy.test.ts
-801d4c06fb6963e1a99ae8b6b9e56e3c8ba4f607b919d8a6f9f54c9ea1e0b469  app/packages/app/src/stores/workspace-tab-focus-policy.ts
+8ba30dd969a16e1280b371c943779b2002a16f538743c2b897e584679a43abaf  app/packages/app/src/stores/workspace-tab-focus-policy.test.ts
+eee9bc041e4d0f4d1f58c7ab4acbd0d6764243d5c83c0d574d7141c6fc75c45a  app/packages/app/src/stores/workspace-tab-focus-policy.ts
 f9e46b4c4a91c315ae2160992b83b93d012f3791cc5bc393d3ea67ae1afcfb24  app/packages/app/src/styles/code-surface.ts
 7c6d3f0501b43f859003ef639a1b43b2d7df2321c782b23271869e6b1ff3d3e9  app/packages/app/src/styles/density.ts
 d97182dffe6197abadb476a7efed57d17335fb26d80e9db7a30615e5dc36dd4b  app/packages/app/src/styles/identity-colors.test.ts
@@ -4363,6 +4361,8 @@ c65a4160ab90890668a8e34770a757740c3a6a5fe50e01d23bfb1162b246f4ea  app/packages/s
 e23efb40a11a284ed2ce08ce12a3adaa456db9272456d270598068b654a936f7  app/packages/server/src/server/agent/providers/codex-history-string-limit.real.e2e.test.ts
 9bf2e87ed32ffb986dced8476ac619aeedb73b0700ae35216fe0f2f0faa31b68  app/packages/server/src/server/agent/providers/codex-interrupted-turn-terminals.test.ts
 d6c8ab842ecbde32a27a6e2a0d782a6c6ac109d5eb161bfb5783ef3fd9288c50  app/packages/server/src/server/agent/providers/codex-mcp-agent-commands.e2e.test.ts
+b8482047fa5892ab0b36e6e42974a6d9c22209b414f58e5fe974db377d7dfe16  app/packages/server/src/server/agent/providers/codex-model-pages.test.ts
+a73420338e8be9d9a8a4257849f919f98695674c13d3e6d66084c3479a54b4f1  app/packages/server/src/server/agent/providers/codex-model-pages.ts
 1008feca27ad390b63a8db5b38dc24307d0c7a251d34be04200b45a41303d923  app/packages/server/src/server/agent/providers/codex-plan-mode.real.e2e.test.ts
 2dca001e66abf7c27029d8e9052145a5220bf45eca86d7e6d2aa825dda205aa4  app/packages/server/src/server/agent/providers/codex/app-server-startup.test.ts
 6af526037db85e46abff76b0c64d997ffdfebfa292b76f5435470735fe0ae5a8  app/packages/server/src/server/agent/providers/codex/app-server-startup.ts
@@ -4493,7 +4493,6 @@ dbe8f5784fe92cb907af5d194c00c0750d808494e3a12456cb983ca7055b2e6b  app/packages/s
 9b8dfaafca3f40aa37320dcf34dabb0143353e97c655d7c55bb7eacaebd35343  app/packages/server/src/server/agent/providers/opencode/v2/streaming.test.ts
 6dbbb4b1ab4ee1c15cd14902379ed9bd2f8590d6872ade8a5decf8c4b4b59f2e  app/packages/server/src/server/agent/providers/opencode/v2/usage.test.ts
 916707722e8f3b273c1017aea81b80d7a8feef884956a13965e3d593da4b677b  app/packages/server/src/server/agent/providers/opencode/v2/usage.ts
-0d42f1b3ba1a76fc91e0fd06f5904ab0827855c7f65960ebedd6915f75342ba2  app/packages/server/src/server/agent/providers/pi/agent.test.ts
 0f3258467c5f7a63611096d8d231ee1c1e0488e6a1817fe50825ae45ebbccd22  app/packages/server/src/server/agent/providers/pi/cli-runtime.test.ts
 54cffec3234f5abf91d88ac7f1eb55d152199e1b5ede62494323f3e2c4087f2c  app/packages/server/src/server/agent/providers/pi/extension-ui-answer.ts
 3978c708b8090ed8702a2aaa30a9ce1a3188754d20ea04ec1a9ad28593e3ed05  app/packages/server/src/server/agent/providers/pi/extensions/child-session.ts
@@ -4824,7 +4823,6 @@ faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/s
 94938124c435cb1ed61e03baa39bec2c54750766305695b7c999888668aa64e3  app/packages/server/src/server/plugins/internal-child.ts
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
-907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
@@ -5009,7 +5007,7 @@ aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/s
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
 fc8004cdffd75be2babe7968791a8249d3bf3399e394b6640a6c90f491e68f6e  app/packages/server/src/services/change-request-router.test.ts
 ab68cdf0fafe283173a82df6b74fddf3ca715b69eb121302fbbc930c5f81db1f  app/packages/server/src/services/change-request-router.ts
-d9ea205b7b461bc74bece1404e44b775509137713700fcece509c89ebe7e1183  app/packages/server/src/services/change-request-source.ts
+28ab1b0d183684698b9584ee20ddff686fb5f20d4f17302c255658ac99b981de  app/packages/server/src/services/change-request-source.ts
 a625d630c42446c637e38112728118d3a6e07ec1eb049a3faf553590f246bed8  app/packages/server/src/services/forge-cli-command.test.ts
 ca220ce49a9c71bb72eceb0f15d2d229736ef5bc3801c86eb1c56cc09bf9400a  app/packages/server/src/services/forge-cli-command.ts
 9efce60b5ccdb16914926ff64f7d4e11e43c9c1cbb0af0317ac2b1c4189dc803  app/packages/server/src/services/forge-registry.test.ts
@@ -5020,7 +5018,7 @@ fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/s
 8531de42d78812ee96c8a1d46ac4c5a91bdc44ae1ad7623191375ac881673dff  app/packages/server/src/services/gitea-checks.ts
 40d51e8e9a0465a6b4332b5e1a30130ca1f46e02fbdd99229ba6b56c2bb684b2  app/packages/server/src/services/gitea-facts.ts
 5e78a93d100767387a2c1e6393ffaf6886a06e975537b912a4ad9ae5eb634d13  app/packages/server/src/services/gitea-service.test.ts
-9bb43188d5edbe4db3cf5c1038fe30fdbcade26ecd1752264f0e761d54457b30  app/packages/server/src/services/github-change-requests.ts
+aab76e7693168321b592fd5e745eb3522524e1909cfbfc5ce7f4a19d29d5ed1d  app/packages/server/src/services/github-change-requests.ts
 a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/server/src/services/github-enterprise-auth.test.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
 b93a899362f618b69a9cbdcb847392b184dbe4e92e6edd7f98f3450a18eff32c  app/packages/server/src/services/github-repository-search.test.ts

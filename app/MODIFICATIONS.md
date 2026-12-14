@@ -483,6 +483,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
 - `packages/app/src/components/settings/panel-visibility.tsx`
+- `packages/app/src/components/settings/row-density.browser.test.tsx`
+- `packages/app/src/components/settings/row-header.tsx`
 - `packages/app/src/components/sidebar-footer-layout.ts`
 - `packages/app/src/components/sidebar-workspace-list.tsx`
 - `packages/app/src/components/sidebar/display-preferences/menu.tsx`
@@ -1781,6 +1783,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/timeline.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/timeline.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/turns.ts`
+- `packages/server/src/server/agent/providers/pi/agent.test.ts`
 - `packages/server/src/server/agent/providers/pi/agent.ts`
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
@@ -1948,6 +1951,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/plugins/lifecycle/handlers.test.ts`
 - `packages/server/src/server/plugins/lifecycle/index.ts`
 - `packages/server/src/server/plugins/managed-source.posix.test.ts`
+- `packages/server/src/server/plugins/managed-source.ts`
 - `packages/server/src/server/plugins/managed-source/registry.ts`
 - `packages/server/src/server/plugins/managed-update.e2e.test.ts`
 - `packages/server/src/server/plugins/manifest.test.ts`

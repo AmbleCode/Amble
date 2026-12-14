@@ -1597,6 +1597,7 @@ export class AgentManager {
     string,
     RetiredInternalAgent & { expiresAt: number }
   >();
+  private readonly sessionStoreProviders = new Map<AgentProvider, readonly AgentProvider[]>();
   private readonly clients = new Map<AgentProvider, AgentClient>();
   /** Host-owned cleanup of provider processes whose startup did not finish registering. */
   private readonly startupCleanup = new StartupCleanupOwner((operation) =>
@@ -2026,10 +2027,22 @@ export class AgentManager {
     }
 
     this.clients.clear();
+    this.sessionStoreProviders.clear();
+    const stores = new Map<string, AgentProvider[]>();
     for (const [provider, client] of Object.entries(input.clients)) {
       if (client) {
         this.clients.set(provider, client);
+        const key = client.nativeSessionStoreKey?.();
+        if (!key) continue;
+        const group = stores.get(key) ?? [];
+        group.push(provider);
+        stores.set(key, group);
       }
+    }
+    for (const group of stores.values()) {
+      // The first id represents this store for import filtering and serialization.
+      group.sort();
+      for (const provider of group) this.sessionStoreProviders.set(provider, group);
     }
     this.warmedProviders.clear();
     this.warmEnabledProviders();
@@ -2046,6 +2059,10 @@ export class AgentManager {
         });
       }
     }
+  }
+
+  getSessionStoreProviders(provider: AgentProvider): readonly AgentProvider[] {
+    return this.sessionStoreProviders.get(provider) ?? [provider];
   }
 
   getRegisteredProviderIds(): AgentProvider[] {
@@ -7163,13 +7180,23 @@ export class AgentManager {
     agentId: string,
     item: AgentTimelineItem,
   ): Promise<{ seq: number; epoch: string; retirementCount: number }> {
-    const agent = this.requireAgent(agentId);
+    const id = validateAgentId(agentId, "appendTimelineItem");
+    return this.runLifecycleMutation(id, () => this.appendTimelineItemUnlocked(id, item));
+  }
+
+  private async appendTimelineItemUnlocked(agentId: string, item: AgentTimelineItem) {
+    const agent = this.agents.get(agentId);
+    const stored = !agent && item.type === "plugin" ? await this.registry?.get(agentId) : null;
+    const provider = agent?.provider ?? stored?.provider;
+    if (!provider || stored?.archivedAt || stored?.internal) {
+      throw new Error(`Unknown agent '${agentId}'`);
+    }
     item = limitAgentTimelineItemContent(item);
-    this.touchUpdatedAt(agent);
-    const event: AgentStreamEvent = { type: "timeline", item, provider: agent.provider };
+    if (agent) this.touchUpdatedAt(agent);
+    const event: AgentStreamEvent = { type: "timeline", item, provider };
     const result = await this.timeline.ingest(
       { agentId },
-      { item, provider: agent.provider },
+      { item, provider },
       { publish: (commit) => this.publishTimelineEvent(agentId, event, commit) },
     );
     if (result.kind === "dropped") {
@@ -7177,7 +7204,12 @@ export class AgentManager {
     }
     this.reportUnpublished(agentId, result);
     this.rememberTurnRow(agentId, result.row);
-    await this.persistSnapshot(agent);
+    if (agent) {
+      await this.persistSnapshot(agent);
+    } else if (stored) {
+      const updated = await this.writeStoredMetadata(agentId, {});
+      this.dispatchStoredAgentState(updated);
+    }
     return { seq: result.row.seq, epoch: result.epoch, retirementCount: result.retirementCount };
   }
 
@@ -13132,6 +13164,16 @@ export class AgentManager {
       return;
     }
     try {
+      // Both archive paths have already marked this owner archived. Older imports
+      // may still reference the same native thread through another profile.
+      const providers = this.getSessionStoreProviders(provider);
+      if (providers.length > 1 && this.registry) {
+        const owners = await this.registry.listByProviderSession(
+          providers,
+          persistence.nativeHandle ?? persistence.sessionId,
+        );
+        if (owners.some((owner) => !owner.archivedAt)) return;
+      }
       await sync.call(client, persistence);
     } catch (error) {
       this.logger.warn(
