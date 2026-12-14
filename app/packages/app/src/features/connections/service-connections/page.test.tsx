@@ -28,6 +28,12 @@ const fixture = vi.hoisted(() => ({
     code?: string;
   } | null,
   confirm: true,
+  others: {
+    items: [] as import("./connected-model").ConnectedItem[],
+    checking: false,
+    unchecked: false,
+    refresh: vi.fn(),
+  },
   startOAuth: vi.fn(async () => undefined),
   reopenSignIn: vi.fn(async () => undefined),
   disconnect: vi.fn(async (_connection: ServiceConnectionSummary) => undefined),
@@ -59,7 +65,10 @@ vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
     refresh: vi.fn(),
   }),
 }));
-vi.mock("./password-managers", () => ({ PasswordManagers: () => null }));
+vi.mock("./password-managers", () => ({
+  PasswordManagers: () => <div data-testid="password-managers" />,
+}));
+vi.mock("./use-connected-items", () => ({ useConnectedItems: () => fixture.others }));
 vi.mock("./saved-sign-ins", () => ({ SavedSignIns: () => null }));
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
@@ -72,10 +81,25 @@ vi.mock("react-native", async (importOriginal) => {
     (tag: string) =>
     ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
       ReactModule.createElement(tag, { "data-testid": testID }, children);
+  // The Connected tab hides setup with a style, so the test DOM has to carry it.
+  const view = ({
+    children,
+    testID,
+    style,
+  }: {
+    children?: React.ReactNode;
+    testID?: string;
+    style?: { display?: string };
+  }) =>
+    ReactModule.createElement(
+      "div",
+      { "data-testid": testID, hidden: style?.display === "none" },
+      children,
+    );
   return {
     ...actual,
     Platform: { OS: "web", select: (spec: Record<string, unknown>) => spec.web ?? spec.default },
-    View: passthrough("div"),
+    View: view,
     Text: passthrough("span"),
     Pressable: ({
       children,
@@ -140,10 +164,22 @@ vi.mock("@/components/settings", () => ({
   SettingsCard: ({ testID, children }: { testID?: string; children?: React.ReactNode }) => (
     <div data-testid={testID}>{children}</div>
   ),
-  SettingsRow: ({ label, hint }: { label: string; hint?: string }) => (
+  SettingsRow: ({
+    label,
+    hint,
+    labelAccessory,
+    children,
+  }: {
+    label: string;
+    hint?: string;
+    labelAccessory?: React.ReactNode;
+    children?: React.ReactNode;
+  }) => (
     <div>
       <span>{label}</span>
+      {labelAccessory}
       {hint ? <span>{hint}</span> : null}
+      {children}
     </div>
   ),
 }));
@@ -392,6 +428,10 @@ beforeEach(() => {
   fixture.startingProviderId = null;
   fixture.attempt = null;
   fixture.confirm = true;
+  fixture.others.items = [];
+  fixture.others.checking = false;
+  fixture.others.unchecked = false;
+  fixture.others.refresh.mockReset();
   fixture.startOAuth.mockReset();
   fixture.reopenSignIn.mockReset();
   fixture.disconnect.mockReset();
@@ -874,5 +914,70 @@ describe("one app list", () => {
     expect(view.getByTestId("service-connections-paid-required")).toBeTruthy();
     expect(view.getByTestId("service-connection-stripe")).toBeTruthy();
     expect(view.queryByTestId("service-connection-slack")).toBeNull();
+  });
+});
+
+const toolSetup = <div data-testid="tool-setup" />;
+
+describe("what the Connected tab holds", () => {
+  const bitwarden = {
+    key: "password-manager-bitwarden",
+    group: "passwordManagers" as const,
+    name: "Bitwarden",
+    detail: { kind: "unlocked" as "unlocked" | "locked" },
+  };
+
+  const hidden = (element: HTMLElement) => element.closest("[hidden]") !== null;
+  const count = (view: ReturnType<typeof render>) =>
+    view.getByTestId("service-connections-view-connected").textContent;
+
+  test("counts and lists what has no app card, beside the connected apps", () => {
+    fixture.others.items = [bitwarden];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toContain("3");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(fixture.others.refresh).toHaveBeenCalled();
+    expect(view.getByText("Bitwarden")).toBeTruthy();
+  });
+
+  test("tags a locked password manager, and Manage leads to its unlock", () => {
+    fixture.others.items = [{ ...bitwarden, detail: { kind: "locked" } }];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toContain("3");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.connected.lockedTag")).toBeTruthy();
+    fireEvent.click(view.getByLabelText("serviceConnections.connected.manage Bitwarden"));
+    expect(hidden(view.getByTestId("password-managers"))).toBe(false);
+  });
+
+  test("leaves every setup section to All connections", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" setup={toolSetup} />);
+    const setup = ["slack-agent", "channel-agent", "password-managers", "tool-setup"];
+    expect(setup.map((id) => hidden(view.getByTestId(id)))).toEqual([false, false, false, false]);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(setup.map((id) => hidden(view.getByTestId(id)))).toEqual([true, true, true, true]);
+  });
+
+  test("does not say there is nothing when only other connections exist", () => {
+    fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
+    fixture.others.items = [bitwarden];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();
+  });
+
+  test("shows no count until every source has answered", () => {
+    fixture.others.checking = true;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(count(view)).toBe("serviceConnections.filters.connected");
+  });
+
+  test("says what could not be read instead of claiming there is nothing", () => {
+    fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
+    fixture.others.unchecked = true;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.connected.unchecked")).toBeTruthy();
+    expect(view.queryByText("serviceConnections.noInstalled")).toBeNull();
   });
 });

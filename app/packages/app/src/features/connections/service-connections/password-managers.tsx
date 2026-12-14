@@ -156,30 +156,40 @@ function ManagerRows({ manager, busy, onAction }: ManagerRowsProps) {
   );
 }
 
+/** The computer's password managers as it reports them. Shared with the Connected list. */
+export function usePasswordManagerStatus(serverId: string, refetchInterval?: number) {
+  const { t } = useTranslation();
+  const visible = usePanelVisible();
+  const client = useHostRuntimeClient(serverId);
+  const isConnected = useHostRuntimeIsConnected(serverId);
+  const supported = useHostFeature(serverId, "passwordManagers");
+  const query = useFetchQuery({
+    queryKey: managersQueryKey(serverId),
+    enabled: Boolean(visible && client && isConnected && supported),
+    dataShape: "value",
+    staleTimeMs: 5_000,
+    refetchInterval,
+    queryFn: async () => {
+      if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
+      const result = await client.managePasswordManagers({ action: "status" });
+      // A refused or failed read is not the same as having no password manager.
+      if (result.error && result.managers.length === 0) throw new Error(result.error.message);
+      return result.managers;
+    },
+  });
+  return { client, supported, query };
+}
+
 /**
  * Settings > Passwords & Logins > Password managers. Detected managers are on by default. The
  * master password goes to the host once and is not stored; the agent never sees a login.
  */
 export function PasswordManagers({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
-  const visible = usePanelVisible();
-  const client = useHostRuntimeClient(serverId);
-  const isConnected = useHostRuntimeIsConnected(serverId);
-  const supported = useHostFeature(serverId, "passwordManagers");
+  const { client, supported, query } = usePasswordManagerStatus(serverId);
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const query = useFetchQuery({
-    queryKey: managersQueryKey(serverId),
-    enabled: Boolean(visible && client && isConnected && supported),
-    dataShape: "value",
-    staleTimeMs: 5_000,
-    queryFn: async () => {
-      if (!client) throw new Error(t("workspace.terminal.hostDisconnected"));
-      return (await client.managePasswordManagers({ action: "status" })).managers;
-    },
-  });
 
   const run = useCallback(
     async (action: ManagerAction): Promise<boolean> => {

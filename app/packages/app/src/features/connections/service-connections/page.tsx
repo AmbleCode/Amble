@@ -33,6 +33,9 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
+import { ConnectedList } from "./connected-list";
+import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
+import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
 import { SavedSignIns } from "./saved-sign-ins";
 import { PasswordManagers } from "./password-managers";
 import type { Theme } from "@/styles/theme";
@@ -1017,16 +1020,36 @@ function ConnectionViewButton({
   );
 }
 
-export function ServiceConnectionsPage({ serverId }: { serverId: string }) {
+export function ServiceConnectionsPage({
+  serverId,
+  setup,
+}: {
+  serverId: string;
+  /** Setup sections composed by Settings; listed under All connections only. */
+  setup?: ReactNode;
+}) {
   const hostTier = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.hostTier ?? null,
   );
-  if (hostTier === "free") return <ServiceConnectionsGate serverId={serverId} />;
-  return <ServiceConnectionsContent serverId={serverId} />;
+  const [view, setView] = useState<ConnectionView>("all");
+  const Content = hostTier === "free" ? ServiceConnectionsGate : ServiceConnectionsContent;
+  return <Content serverId={serverId} view={view} onView={setView} setup={setup} />;
+}
+
+interface ServiceConnectionsViewProps {
+  serverId: string;
+  view: ConnectionView;
+  onView: (view: ConnectionView) => void;
+  setup: ReactNode;
+}
+
+/** Hidden rather than unmounted, so a half-filled form survives a look at Connected. */
+function AllOnly({ view, children }: { view: ConnectionView; children: ReactNode }) {
+  return <View style={view === "all" ? undefined : styles.hidden}>{children}</View>;
 }
 
 /** Account connections are paid. Apps that agents use are not, so they stay listed. */
-function ServiceConnectionsGate({ serverId }: { serverId: string }) {
+function ServiceConnectionsGate({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const agentApps = useAgentApps(serverId);
@@ -1036,27 +1059,35 @@ function ServiceConnectionsGate({ serverId }: { serverId: string }) {
   );
   return (
     <View testID="service-connections-page">
-      <SettingsSection title={t("serviceConnections.title")} heading={false}>
-        <SettingsCard testID="service-connections-paid-required">
-          <SettingsRow
-            label={t("serviceConnections.paidRequiredTitle", {
-              defaultValue: "Connections are included in Amble Premium and above",
-            })}
-            hint={t("serviceConnections.paidRequiredHint", {
-              defaultValue:
-                "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
-            })}
-            stackOnCompact
-          >
-            <Button variant="outline" size="sm" onPress={openAccount}>
-              {t("serviceConnections.paidRequiredAction", {
-                defaultValue: "Open Account settings",
+      <AllOnly view={view}>
+        <SettingsSection title={t("serviceConnections.title")} heading={false}>
+          <SettingsCard testID="service-connections-paid-required">
+            <SettingsRow
+              label={t("serviceConnections.paidRequiredTitle", {
+                defaultValue: "Connections are included in Amble Premium and above",
               })}
-            </Button>
-          </SettingsRow>
-        </SettingsCard>
-      </SettingsSection>
-      <AppDirectory connections={NO_CONNECTIONS} agentApps={agentApps} />
+              hint={t("serviceConnections.paidRequiredHint", {
+                defaultValue:
+                  "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
+              })}
+              stackOnCompact
+            >
+              <Button variant="outline" size="sm" onPress={openAccount}>
+                {t("serviceConnections.paidRequiredAction", {
+                  defaultValue: "Open Account settings",
+                })}
+              </Button>
+            </SettingsRow>
+          </SettingsCard>
+        </SettingsSection>
+      </AllOnly>
+      <AppDirectory
+        view={view}
+        onView={onView}
+        connections={NO_CONNECTIONS}
+        agentApps={agentApps}
+      />
+      <AllOnly view={view}>{setup}</AllOnly>
     </View>
   );
 }
@@ -1082,9 +1113,11 @@ function DirectoryToolbar({
   onQuery: (query: string) => void;
   view: ConnectionView;
   onView: (view: ConnectionView) => void;
-  installedCount: number;
+  /** Null until every source has answered, so no short count is shown. */
+  installedCount: number | null;
 }) {
   const { t } = useTranslation();
+  const connectedLabel = t("serviceConnections.filters.connected");
   return (
     <View style={styles.toolbar}>
       {searchable ? (
@@ -1110,7 +1143,7 @@ function DirectoryToolbar({
             selected={view === candidate}
             label={
               candidate === "connected"
-                ? `${t("serviceConnections.filters.connected")} · ${installedCount}`
+                ? [connectedLabel, installedCount].filter((part) => part !== null).join(" · ")
                 : t("serviceConnections.filters.all")
             }
             onSelect={onView}
@@ -1194,30 +1227,23 @@ function PopularRow({
 
 function DirectoryGroups({
   groups,
-  hasEntries,
-  nothingConnected,
+  emptyText,
   collapsible,
   onOpen,
 }: {
   groups: readonly ConnectionEntryGroup[];
-  hasEntries: boolean;
-  nothingConnected: boolean;
+  /** Shown instead of the groups when the view has nothing at all to list. */
+  emptyText: string | null;
   /** False while searching or filtering: every match is shown. */
   collapsible: boolean;
   onOpen: (entry: ConnectionEntry) => void;
 }) {
   const { t } = useTranslation();
-  if (hasEntries && groups.length === 0) {
+  if (emptyText !== null) {
     return (
       <SettingsSection title={t("serviceConnections.title")} heading={false}>
-        <SettingsCard>
-          <SettingsRow
-            label={
-              nothingConnected
-                ? t("serviceConnections.noInstalled")
-                : t("serviceConnections.noSearchResults")
-            }
-          />
+        <SettingsCard testID="service-connections-no-results">
+          <SettingsRow label={emptyText} />
         </SettingsCard>
       </SettingsSection>
     );
@@ -1304,34 +1330,11 @@ function SelectedSheet({
   });
 }
 
-/** The one app list: search, filter, categories and whichever sheet the selected app needs. */
-function AppDirectory({
-  connections,
-  agentApps,
-  renderAccountSheet,
-}: {
-  connections: readonly ServiceConnectionSummary[];
-  agentApps: AgentApps;
-  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
-}) {
-  const [query, setQuery] = useState("");
-  const [view, setView] = useState<ConnectionView>("all");
+/** Which app's sheet is open, and on which of its two surfaces. */
+function useSheetSelection() {
   const [selection, setSelection] = useState<{ id: string; surface: "agent" | "account" } | null>(
     null,
   );
-
-  const entries = useMemo(
-    () => mergeConnectionEntries(connections, agentApps.rows),
-    [connections, agentApps.rows],
-  );
-  const installedCount = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
-  const groups = useMemo(
-    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
-    [entries, query, view],
-  );
-  const popular = useMemo(() => popularEntries(entries), [entries]);
-  const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
-
   const open = useCallback((entry: ConnectionEntry) => {
     setSelection({ id: entry.id, surface: initialSurface(entry) });
   }, []);
@@ -1344,21 +1347,102 @@ function AppDirectory({
     () => setSelection((current) => (current ? { ...current, surface: "account" } : current)),
     [],
   );
+  return { selection, open, close, showAgent, showAccount };
+}
+
+/** What to say instead of the list; null when there is something to show. */
+function emptyListKey(input: {
+  listed: number;
+  total: number;
+  view: ConnectionView;
+  installedCount: number;
+  checking: boolean;
+  unchecked: boolean;
+}): string | null {
+  if (input.listed > 0) return null;
+  if (input.view === "connected" && input.installedCount === 0) {
+    return connectedEmptyKey(input.checking, input.unchecked);
+  }
+  return input.total > 0 ? "serviceConnections.noSearchResults" : null;
+}
+
+/** The one app list: search, filter, categories and whichever sheet the selected app needs. */
+function AppDirectory({
+  connections,
+  agentApps,
+  renderAccountSheet,
+  view,
+  onView,
+  others,
+  accountChecking = false,
+  accountUnchecked = false,
+}: {
+  connections: readonly ServiceConnectionSummary[];
+  agentApps: AgentApps;
+  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
+  view: ConnectionView;
+  onView: (view: ConnectionView) => void;
+  /** What is connected besides apps; absent where the page holds nothing else. */
+  others?: ConnectedItems;
+  accountChecking?: boolean;
+  accountUnchecked?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [query, setQuery] = useState("");
+  const { selection, open, close, showAgent, showAccount } = useSheetSelection();
+
+  const entries = useMemo(
+    () => mergeConnectionEntries(connections, agentApps.rows),
+    [connections, agentApps.rows],
+  );
+  const installedApps = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
+  const { items, shownItems, installedCount, checking, unchecked, selectView, manage } =
+    useConnectedView({
+      installedApps,
+      view,
+      onView,
+      query,
+      agentApps,
+      others,
+      accountChecking,
+      accountUnchecked,
+    });
+  const groups = useMemo(
+    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
+    [entries, query, view],
+  );
+  const popular = useMemo(() => popularEntries(entries), [entries]);
+  const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
+
+  const emptyKey = emptyListKey({
+    listed: groups.length + shownItems.length,
+    total: entries.length + items.length,
+    view,
+    installedCount,
+    checking,
+    unchecked,
+  });
 
   return (
     <>
-      {entries.length > 0 ? (
+      {entries.length > 0 || items.length > 0 ? (
         <DirectoryToolbar
-          searchable={entries.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+          searchable={entries.length + items.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
           query={query}
           onQuery={setQuery}
           view={view}
-          onView={setView}
-          installedCount={installedCount}
+          onView={selectView}
+          installedCount={checking ? null : installedCount}
         />
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
+
+      {view === "connected" && unchecked && !checking && installedCount > 0 ? (
+        <SettingsCard testID="service-connections-unchecked">
+          <SettingsRow label={t("serviceConnections.connected.unchecked")} />
+        </SettingsCard>
+      ) : null}
 
       {view === "all" && !query.trim() && installedCount === 0 ? (
         <PopularRow entries={popular} onOpen={open} />
@@ -1366,11 +1450,12 @@ function AppDirectory({
 
       <DirectoryGroups
         groups={groups}
-        hasEntries={entries.length > 0}
-        nothingConnected={view === "connected" && installedCount === 0}
+        emptyText={emptyKey ? t(emptyKey) : null}
         collapsible={view === "all" && !query.trim()}
         onOpen={open}
       />
+
+      <ConnectedList items={shownItems} onManage={manage} />
 
       {selected && selection ? (
         <SelectedSheet
@@ -1387,7 +1472,7 @@ function AppDirectory({
   );
 }
 
-function ServiceConnectionsContent({ serverId }: { serverId: string }) {
+function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceConnectionsViewProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const controlSize = isCompact ? "md" : "sm";
@@ -1410,6 +1495,7 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
   } = useServiceConnections(serverId);
   const tokenConnections = useIntegrationConnections(serverId);
   const agentApps = useAgentApps(serverId);
+  const others = useConnectedItems(serverId);
   const all = useMemo(() => connections ?? [], [connections]);
 
   const saveToken = useCallback(
@@ -1564,23 +1650,34 @@ function ServiceConnectionsContent({ serverId }: { serverId: string }) {
     );
   }
 
+  // Connected keeps only the notices that explain a missing answer.
+  const accountNotice = view === "all" || isLoading || isError || !isConnected;
+
   return (
     <View testID="service-connections-page">
-      {accountState}
+      {accountNotice ? accountState : null}
       <AppDirectory
+        view={view}
+        onView={onView}
         connections={accountState ? NO_CONNECTIONS : all}
         agentApps={agentApps}
         renderAccountSheet={renderAccountSheet}
+        others={others}
+        accountChecking={supported && isLoading}
+        accountUnchecked={supported && (isError || !isConnected)}
       />
 
-      {chatApps}
+      <AllOnly view={view}>
+        {chatApps}
 
-      {accountState ? null : (
-        <>
-          <PasswordManagers serverId={serverId} />
-          <SavedSignIns serverId={serverId} />
-        </>
-      )}
+        {accountState ? null : (
+          <>
+            <PasswordManagers serverId={serverId} />
+            <SavedSignIns serverId={serverId} />
+          </>
+        )}
+        {setup}
+      </AllOnly>
     </View>
   );
 }
@@ -1614,6 +1711,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
+  hidden: { display: "none" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GRID_GAP },
   card: {
     flexDirection: "row",

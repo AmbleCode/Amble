@@ -35,8 +35,24 @@ editor, sign-in progress, account identity and disconnect.
 1. Open **Customize → Connections**, or **Settings → computer → Add-ons →
    Connections**. Both routes (`integrations` and `service-connections`) render this
    page; the row sits where Integrations used to be.
-2. Choose a category or filter to **Connected**. The installed count comes from the
-   host's reported status, never from local state.
+2. Choose a category or filter to **Connected**. The count and the list come from the
+   host's reported state, never from a switch or a detected tool. **Connected** shows no setup
+   section; each row without an app card has **Manage**, which returns to **All connections**.
+
+   | Kind             | Counted when the host reports                                    |
+   | ---------------- | ---------------------------------------------------------------- |
+   | Account or app   | the service or agent app is connected                            |
+   | Password manager | it is on and detected; a locked one carries a **Locked** tag     |
+   | Saved sign-in    | a site sign-in is saved                                          |
+   | Slack            | the connection is enabled (the host reports no live state)       |
+   | Other chat apps  | the connection is `online`                                       |
+   | Agent peer       | A2A is on and the peer exists                                    |
+   | Saved MCP tool   | it is signed in, or holds a key or environment value and has no  |
+   |                  | failed or expired sign-in; app servers are counted by their card |
+
+   The count is left off while a source has not answered. A source that cannot be read is named
+   as unchecked instead of counted as nothing.
+
 3. Select a card to open its sheet. A card for an app that is not connected says **Connect**;
    while nothing is connected, a **Popular** row above the categories suggests the usual first
    apps. An agent app's sheet has one main action for its state (see the
@@ -88,6 +104,8 @@ editor, sign-in progress, account identity and disconnect.
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | [Public entry](index.ts)                                                | `ServiceConnectionsPage`                                                                                            | Feature export used by Settings and Customize                        |
 | [Page](page.tsx)                                                        | `ServiceConnectionsPage`, `ConnectionCard`, `ConnectionSheet`                                                       | Grid, filter, search, detail sheet                                   |
+| [Connected model](connected-model.ts)                                   | `connectedItems`                                                                                                    | What counts as connected besides app cards                           |
+| [Connected reads](use-connected-items.ts)                               | `useConnectedItems`                                                                                                 | One host read per kind                                               |
 | [Directory model](directory-model.ts)                                   | `mergeConnectionEntries`, `groupConnectionEntries`                                                                  | One card per app across both catalogs                                |
 | [Model](model.ts)                                                       | `groupServiceConnections`, `filterServiceConnectionsByView`, `countInstalledConnections`, `serviceConnectionAction` | Pure presentation logic                                              |
 | [Provider metadata](providers.ts)                                       | `CONNECTED_APPLICATION_META`, `connectedApplicationTokenCopy`                                                       | Vendor, description keys, setup links, token copy                    |
