@@ -251,3 +251,25 @@ test("a historical report with another source revision cannot open or prepare a 
   expect(h.onDraftFix).not.toHaveBeenCalled();
   expect(h.client.getCheckoutDiff).not.toHaveBeenCalled();
 });
+
+test("a branch review compares against the full local ref, then the remote one", async () => {
+  const h = fixture();
+  vi.mocked(h.client.getCheckoutDiff!).mockResolvedValueOnce({
+    requestId: "test",
+    cwd: "/project",
+    files: [],
+    error: { code: "NOT_ALLOWED", message: "Choose an available comparison branch." },
+  });
+  mount(
+    <NativeReviewFindingsPanel
+      {...h.props}
+      report={{ ...report, target: { type: "baseBranch", branch: "origin/main" } }}
+    />,
+  );
+  await page.getByRole("button", { name: "Check reviewed changes" }).click();
+  await expect.element(page.getByRole("button", { name: "Open finding" })).toBeEnabled();
+  expect(vi.mocked(h.client.getCheckoutDiff!).mock.calls).toEqual([
+    ["/project", { mode: "base", comparisonBaseRef: "refs/heads/origin/main" }],
+    ["/project", { mode: "base", comparisonBaseRef: "refs/remotes/origin/main" }],
+  ]);
+});
