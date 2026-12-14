@@ -29,6 +29,7 @@ import { messageReactionsResources } from "./message-reactions";
 import { phoneActionsResources } from "./phone-actions";
 import { computerControlResources } from "./computer-control";
 import { appBadgeResources } from "./app-badge";
+import { desktopBackgroundResources } from "./desktop-background";
 import { desktopKeyBarResources } from "./desktop-key-bar";
 import { recoveredDatabaseResources } from "./recovered-database";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -7906,6 +7907,7 @@ export const uk = mergeResources(
       watchCompanion: watchCompanionResources.uk,
       voicePreview: voicePreviewResources.uk,
       appBadge: appBadgeResources.uk,
+      desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
     },
   ),

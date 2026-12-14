@@ -1449,6 +1449,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/main.ts`
 - `packages/desktop/src/preload-sandbox.test.ts`
 - `packages/desktop/src/preload.ts`
+- `packages/desktop/src/settings/desktop-settings-commands.test.ts`
 - `packages/desktop/src/settings/desktop-settings-commands.ts`
 - `packages/desktop/src/settings/desktop-settings.test.ts`
 - `packages/desktop/src/settings/desktop-settings.ts`

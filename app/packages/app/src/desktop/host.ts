@@ -832,7 +832,27 @@ export interface StoreRecipientDisclosure {
   granted: boolean;
 }
 
+export interface DesktopShortcutStatus {
+  accelerator: string | null;
+  /** False when another application holds the keys. */
+  registered: boolean;
+}
+
+export interface DesktopQuickAskBridge {
+  isQuickAskWindow: boolean;
+  status: () => Promise<DesktopShortcutStatus>;
+  setShortcut: (
+    accelerator: string | null,
+  ) => Promise<DesktopShortcutStatus & { accepted: boolean }>;
+  captureShortcut: (capturing: boolean) => Promise<void>;
+  submit: (text: string) => Promise<void>;
+  hide: () => Promise<void>;
+  take: () => Promise<string | null>;
+  onShown: (handler: () => void) => () => void;
+}
+
 export interface DesktopHostBridge {
+  quickAsk?: DesktopQuickAskBridge;
   recipientConsent?: (
     input:
       | { action: "list" }

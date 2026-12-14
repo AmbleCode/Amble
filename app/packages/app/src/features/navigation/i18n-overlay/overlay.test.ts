@@ -116,6 +116,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "heldQueue",
   "voicePreview",
   "appBadge",
+  "desktopBackground",
   "desktopKeyBar",
   "shareIn",
   "documentTools",

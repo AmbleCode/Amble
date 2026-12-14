@@ -46,6 +46,7 @@ const DEFAULT_DESKTOP: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
+  background: { keepRunningWhenClosed: true, quickAskShortcut: null },
   interfaceZoom: 100,
 };
 

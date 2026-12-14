@@ -2977,7 +2977,6 @@ bb657ffb91566d50a8b47fafcdc54d4a6afc6f00091b8064aad19bc98e5d8197  app/packages/d
 8962f8f401d1f572264d57ff50905df2fbf0c457f6a4109873dc8c31bca5db78  app/packages/desktop/src/open-project-routing.ts
 757437a4adee6530b5e71cd5098eb0badd2a39c5047ba3315d468cc2fd0d0f85  app/packages/desktop/src/pending-open-project-store.test.ts
 a662716a53d01eab241a56dd21d8b83923f6b0238d03a53b153a5a5c2a37bf14  app/packages/desktop/src/pending-open-project-store.ts
-b778fdb94f62f020f2fa2b82d2874cc1405bd4c286620a4a20ccde0f623cca8a  app/packages/desktop/src/settings/desktop-settings-commands.test.ts
 5de0f82f1e84d95ac25a336cc30c46e2671194b2304d36a443b8200dd7d11691  app/packages/desktop/src/settings/desktop-settings-electron.ts
 72ce00913d3c29d29bebfbadec40ce77385adca43e009d8616c2254dad60640a  app/packages/desktop/src/settings/window-state.test.ts
 ab72d9dccadc3526919a6544668808c3364a36b08b0ec18c4ffc055bcb240da4  app/packages/desktop/src/settings/window-state.ts

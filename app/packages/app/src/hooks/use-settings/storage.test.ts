@@ -700,6 +700,7 @@ describe("loadSettingsFromStorage", () => {
         notifications: { playSound: true },
         daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true },
         browser: { useRealProfile: false },
+        background: { keepRunningWhenClosed: true, quickAskShortcut: null },
         interfaceZoom: 110,
       },
     });

@@ -148,6 +148,11 @@ import { resolveAppIconPath } from "./features/stamped-icon.js";
 import { setupApplicationMenu } from "./features/menu.js";
 import { startPostWindowServices } from "./post-window-services.js";
 import { registerDetachedPanels } from "./features/navigation/detached-panels/index.js";
+import {
+  createDesktopBackground,
+  type DesktopBackground,
+} from "./features/navigation/background/index.js";
+import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
@@ -270,6 +275,9 @@ const isTrustedAppRequest = (event: Electron.IpcMainInvokeEvent | Electron.IpcMa
 const requireAppRequest = (event: Electron.IpcMainInvokeEvent | Electron.IpcMainEvent) =>
   requireTrustedAppIpc(event, expectedAppUrl);
 const profileOwnerWindows = new Set<number>();
+/** App windows that are popped-out panels rather than a full Amble window. */
+const poppedOutWindows = new Set<number>();
+let desktopBackground: DesktopBackground | null = null;
 const requireBrowserProfilesCaller = createBrowserProfilesCallerGate({
   expectedAppUrl,
   isOwnedWindow: (id) => profileOwnerWindows.has(id),
@@ -1084,11 +1092,35 @@ const browserHostComputerName =
 const browserHostSessionCode = randomBytes(3).toString("hex").toUpperCase();
 let browserHostWindowNumber = 0;
 
+/** The saved geometry to open at, kept on a connected display. */
+async function loadWindowPlacement(
+  store: ReturnType<typeof createWindowStateStore> | null,
+  bounds: Electron.Rectangle | undefined,
+) {
+  const saved = store ? await store.load() : null;
+  const requested = saved ?? (bounds ? { ...bounds, isMaximized: false } : null);
+  return requested ? clampWindowStateToWorkAreas(requested, getWorkAreasPrimaryFirst()) : null;
+}
+
+/** Records what kind of app window this is. Returns what to run when it closes. */
+function trackAppWindow(win: BrowserWindow, detached: boolean): () => void {
+  const webContentsId = win.webContents.id;
+  profileOwnerWindows.add(webContentsId);
+  if (detached) poppedOutWindows.add(webContentsId);
+  else desktopBackground?.attachMainWindow(win);
+  return () => {
+    profileOwnerWindows.delete(webContentsId);
+    if (!poppedOutWindows.delete(webContentsId)) desktopBackground?.mainWindowClosed();
+  };
+}
+
 async function createWindow(
   options: {
     initialRoute?: string | null;
     detachedTabToken?: string | null;
     restoreWindowState?: boolean;
+    /** Where a reopened popped-out window was. */
+    bounds?: Electron.Rectangle;
     onCreated?: (webContentsId: number) => void;
     onClosed?: (webContentsId: number) => void;
   } = {},
@@ -1104,10 +1136,7 @@ async function createWindow(
   const windowStateStore = restoreWindowState
     ? createWindowStateStore({ userDataPath: app.getPath("userData") })
     : null;
-  const savedWindowState = windowStateStore ? await windowStateStore.load() : null;
-  const restoredWindowState = savedWindowState
-    ? clampWindowStateToWorkAreas(savedWindowState, getWorkAreasPrimaryFirst())
-    : null;
+  const restoredWindowState = await loadWindowPlacement(windowStateStore, options.bounds);
 
   const title = devWorktreeName
     ? `${productIdentity.displayName} (${devWorktreeName})`
@@ -1151,12 +1180,12 @@ async function createWindow(
   const recovery = desktopRecovery.attachWindow(mainWindow, initialUrl);
 
   const webContentsId = mainWindow.webContents.id;
-  profileOwnerWindows.add(webContentsId);
+  const untrackWindow = trackAppWindow(mainWindow, Boolean(options.detachedTabToken));
   desktopAttachments.registerWindow(webContentsId);
   try {
     options.onCreated?.(webContentsId);
   } catch (error) {
-    profileOwnerWindows.delete(webContentsId);
+    untrackWindow();
     desktopAttachments.unregisterWindow(webContentsId);
     mainWindow.destroy();
     throw error;
@@ -1175,7 +1204,7 @@ async function createWindow(
   mainWindow.on("closed", () => {
     browserProfilesRuntime?.manager.forgetCaller(webContentsId);
     profileGuestSwitches.forgetCaller(webContentsId);
-    profileOwnerWindows.delete(webContentsId);
+    untrackWindow();
     options.onClosed?.(webContentsId);
     agentNavigationInbox.removeWindow(webContentsId);
     desktopAttachments.unregisterWindow(webContentsId);
@@ -1259,6 +1288,24 @@ async function createWindow(
   return mainWindow;
 }
 
+/** Windows made by createWindow. The pet, Quick Ask and browser pop-ups are not among them. */
+function appWindows(): BrowserWindow[] {
+  return BrowserWindow.getAllWindows().filter(
+    (win) => !win.isDestroyed() && profileOwnerWindows.has(win.webContents.id),
+  );
+}
+
+function mainAppWindows(): BrowserWindow[] {
+  return appWindows().filter((win) => !poppedOutWindows.has(win.webContents.id));
+}
+
+/** Shows the main window, making one when only popped-out panels are left. */
+function focusMainWindow(): Promise<void> {
+  return mainAppWindows().length > 0
+    ? desktopWindowOwner.focusPrimary()
+    : desktopWindowOwner.openPrimary();
+}
+
 function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLinkTarget> {
   return {
     webContentsId: win.webContents.id,
@@ -1272,6 +1319,12 @@ function ownedDesktopWindow(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLin
   };
 }
 
+function pickableWhileHidden(win: BrowserWindow): OwnedDesktopWindow<AgentDeepLinkTarget> {
+  const owned = ownedDesktopWindow(win);
+  owned.isVisible = () => true;
+  return owned;
+}
+
 desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
   async create(input) {
     const win = await createWindow({
@@ -1282,10 +1335,17 @@ desktopWindowOwner = createDesktopWindowOwner<AgentDeepLinkTarget>({
     });
     return ownedDesktopWindow(win);
   },
-  windows: () => BrowserWindow.getAllWindows().map(ownedDesktopWindow),
+  // A hidden main window comes back before a popped-out panel is chosen.
+  windows: () => [
+    // A main window counts as pickable while hidden in the tray: picking it shows it.
+    ...mainAppWindows().map(pickableWhileHidden),
+    ...appWindows()
+      .filter((win) => poppedOutWindows.has(win.webContents.id))
+      .map(ownedDesktopWindow),
+  ],
   focusedWindow: () => {
     const win = BrowserWindow.getFocusedWindow();
-    if (!win) return null;
+    if (!win || !profileOwnerWindows.has(win.webContents.id)) return null;
     return ownedDesktopWindow(win);
   },
   agentRoute: buildAgentDeepLinkRoute,
@@ -1325,8 +1385,10 @@ function receiveAgentDeepLink(input: string): void {
 
 function invitationTargetWindow(): BrowserWindow | null {
   const focused = BrowserWindow.getFocusedWindow();
-  if (focused && !focused.isDestroyed()) return focused;
-  return BrowserWindow.getAllWindows().find((win) => !win.isDestroyed()) ?? null;
+  if (focused && !focused.isDestroyed() && profileOwnerWindows.has(focused.webContents.id)) {
+    return focused;
+  }
+  return mainAppWindows()[0] ?? appWindows()[0] ?? null;
 }
 
 function deliverInvitationLink(link: string): void {
@@ -1335,6 +1397,8 @@ function deliverInvitationLink(link: string): void {
     pendingInvitationLink = link;
     return;
   }
+  // The window may be hidden in the tray.
+  win.show();
   win.webContents.send("paseo:event:invitation-link", { url: link });
 }
 
@@ -1664,7 +1728,30 @@ async function bootstrap(): Promise<void> {
     });
   });
 
-  registerDetachedPanels({
+  desktopBackground = createDesktopBackground({
+    settingsStore: getDesktopSettingsStore(),
+    requireAppRequest,
+    isQuitting: () => desktopRecovery.isQuitting(),
+    mainWindows: mainAppWindows,
+    focusMainWindow,
+    iconPath: getEffectiveAppIconPath,
+    preloadPath: getPreloadPath(),
+    additionalArguments: [
+      `--amble-host-edition=${hostDistribution.edition}`,
+      windowChromeModeArgument(DESKTOP_WINDOW_CHROME_MODE),
+      appVersionArgument(resolveDesktopAppVersion()),
+    ],
+    appUrl: app.isPackaged ? `${APP_SCHEME}://app/` : DEV_SERVER_URL,
+    warn: (message, details) => log.warn(message, details),
+  });
+  // Settings and the tray are ready before the first window, whose close it guards.
+  await desktopBackground.start().catch((error) => {
+    log.warn("[background] failed to start", error);
+  });
+
+  const detachedPanels = registerDetachedPanels({
+    remembered: createPoppedOutWindowStore(app.getPath("userData")),
+    isQuitting: () => desktopRecovery.isQuitting(),
     handle: (channel, listener) => ipcMain.handle(channel, listener),
     requireAppRequest,
     createWindow,
@@ -1696,6 +1783,13 @@ async function bootstrap(): Promise<void> {
     pendingProjectPath: pendingOpenProjectPath,
   });
   pendingOpenProjectPath = null;
+  app.on("before-quit", detachedPanels.remember);
+  const originWindow = mainAppWindows()[0];
+  if (originWindow) {
+    void detachedPanels.restore(originWindow).catch((error) => {
+      log.warn("[window] failed to reopen popped-out windows", error);
+    });
+  }
 
   // Nothing in the first window waits on these, so they start after it is shown. Each one
   // only begins background work (power events, passive mDNS, a timer-driven peer poll); the
@@ -1740,7 +1834,8 @@ async function bootstrap(): Promise<void> {
   }
 
   app.on("activate", () => {
-    void desktopWindowOwner.restoreWhenActivated().catch((error) => {
+    // The Dock brings a hidden window back; a new one is made only when there is none.
+    void desktopWindowOwner.focusPrimary().catch((error) => {
       console.error("Failed to restore a desktop window after activation", error);
     });
   });

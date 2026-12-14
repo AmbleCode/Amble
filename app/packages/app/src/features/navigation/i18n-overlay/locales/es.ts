@@ -29,6 +29,7 @@ import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { phoneActionsResources } from "@/i18n/resources/phone-actions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { desktopBackgroundResources } from "@/i18n/resources/desktop-background";
 import { desktopKeyBarResources } from "@/i18n/resources/desktop-key-bar";
 import { recoveredDatabaseResources } from "@/i18n/resources/recovered-database";
 import { mergeResources } from "../merge";
@@ -49,6 +50,7 @@ export const esDelta = {
   computerControl: computerControlResources.es,
   phone: phoneActionsResources.es,
   appBadge: appBadgeResources.es,
+  desktopBackground: desktopBackgroundResources.es,
   desktopKeyBar: desktopKeyBarResources.es,
   recoveredDatabase: recoveredDatabaseResources.es,
   shareIn: shareInResources["es"],
