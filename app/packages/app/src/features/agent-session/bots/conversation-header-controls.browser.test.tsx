@@ -27,7 +27,10 @@ function setServerInfo(serverInfo: ServerInfoStub) {
 const OUT = "../../../../../../../output/bot-header-controls-20261117";
 
 vi.mock("@/contexts/voice-context", () => ({ useVoiceOptional: () => voiceState.value }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: vi.fn() }) }));
+vi.mock("@/contexts/toast-context", () => ({
+  useToast: () => ({ error: vi.fn() }),
+  useOptionalToast: () => ({ error: vi.fn() }),
+}));
 vi.mock("@/features/safety/third-party-ai-consent", () => ({
   useThirdPartyAiAllowed: () => voiceState.consent,
 }));

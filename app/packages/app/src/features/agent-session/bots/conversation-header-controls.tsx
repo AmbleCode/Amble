@@ -7,17 +7,13 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { useToast } from "@/contexts/toast-context";
-import { useVoiceOptional } from "@/contexts/voice-context";
 import { useExecutionLocation } from "@/features/agent-session/execution-location";
-import { liveCallVoiceFor } from "@/features/voice/reply-speech";
-import { useThirdPartyAiAllowed } from "@/features/safety/third-party-ai-consent";
 import { useSessionStore } from "@/stores/session-store";
 import { useBrowserStore } from "@/desktop/browser/store";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { findAgentBrowser, type OpenAgentBrowserPorts } from "./computer/open-agent-browser";
 import { useBotTerminal } from "./computer/use-bot-terminal";
-import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
+import { useBotCall } from "./use-bot-call";
 import { tx, useRoomTranscriptAvailable } from "./project-room/transcript-access";
 
 const ComputerIcon = withUnistyles(Monitor, (theme) => ({
@@ -40,21 +36,6 @@ const EndCallIcon = withUnistyles(PhoneOff, (theme) => ({
   color: theme.colors.statusDanger,
   size: theme.iconSize.md,
 }));
-
-/** Why a call cannot start from here, or null when it can. Pure so it can be tested. */
-export function callUnavailableReason(input: {
-  hasVoice: boolean;
-  agentId: string | null;
-  consent: boolean;
-  otherCall: boolean;
-  readiness: string | null;
-}): string | null {
-  if (!input.hasVoice) return "Voice is unavailable on this device.";
-  if (!input.agentId) return "Send a message first, then call this bot.";
-  if (input.otherCall) return "End the active call before calling this bot.";
-  if (!input.consent) return "Allow managed voice in Settings before starting a call.";
-  return input.readiness;
-}
 
 /**
  * Header controls for one bot conversation: start a new task, call the
@@ -107,27 +88,10 @@ export function BotsConversationHeaderControls({
   workspaceId?: string | null;
 }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const compact = useIsCompactFormFactor();
   const retainedActive = useRetainedPanelActive();
   const interactive = active && retainedActive;
-  const voice = useVoiceOptional();
-  const consent = useThirdPartyAiAllowed("managed-voice");
   const serverInfo = useSessionStore((state) => state.sessions[serverId]?.serverInfo);
-  const inCall =
-    !!voice &&
-    voice.phase !== "disabled" &&
-    voice.activeServerId === serverId &&
-    voice.activeAgentId === agentId;
-  const otherCall = !!voice && voice.phase !== "disabled" && !inCall;
-  const reason = callUnavailableReason({
-    hasVoice: !!voice,
-    agentId,
-    consent,
-    otherCall,
-    readiness: resolveVoiceUnavailableMessage({ serverInfo, mode: "voice" }),
-  });
-
   const newTask = useCallback(() => {
     if (interactive && isCurrent()) onNewTask();
   }, [interactive, isCurrent, onNewTask]);
@@ -177,40 +141,16 @@ export function BotsConversationHeaderControls({
     hasCloudDesktop,
     hasLiveScreen,
   ]);
+  const showCall = useCallback(() => openPanel("call", dotId), [openPanel, dotId]);
+  // The live call panel opens with the call: beside the conversation on a wide screen, over it on
+  // a compact one.
+  const call = useBotCall({ serverId, agentId, savedVoice, onStart: showCall });
+  const { inCall, reason, start, end } = call;
   const toggleCall = useCallback(() => {
-    if (!interactive || !isCurrent() || !voice || !agentId) return;
-    if (inCall) {
-      void voice.stopVoice().catch((error: unknown) => {
-        toast.error(error instanceof Error ? error.message : t("Could not end the call."));
-      });
-      return;
-    }
-    if (reason || voice.isVoiceSwitching || voice.isVoiceMode) return;
-    // The live call panel opens with the call: beside the conversation on a wide screen, over it on
-    // a compact one.
-    openPanel("call", dotId);
-    const botVoice = liveCallVoiceFor(savedVoice).voice;
-    void (
-      botVoice
-        ? voice.startVoice(serverId, agentId, { voice: botVoice })
-        : voice.startVoice(serverId, agentId)
-    ).catch((error: unknown) => {
-      toast.error(error instanceof Error ? error.message : t("Could not start the call."));
-    });
-  }, [
-    interactive,
-    isCurrent,
-    voice,
-    agentId,
-    inCall,
-    reason,
-    serverId,
-    toast,
-    t,
-    openPanel,
-    dotId,
-    savedVoice,
-  ]);
+    if (!interactive || !isCurrent()) return;
+    if (inCall) end();
+    else start();
+  }, [interactive, isCurrent, inCall, end, start]);
 
   const callLabel = inCall ? t("End call") : t("Call this bot");
   let callTooltip = t("Talk with this bot live");

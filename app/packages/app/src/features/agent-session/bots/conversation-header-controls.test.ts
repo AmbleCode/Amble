@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callUnavailableReason } from "./conversation-header-controls";
+import { callUnavailableReason } from "./use-bot-call";
 
 const ready = { hasVoice: true, agentId: "a1", consent: true, otherCall: false, readiness: null };
 

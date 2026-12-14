@@ -80,6 +80,22 @@ vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
     React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
 }));
+const voice = vi.hoisted(() => ({
+  value: null as null | Record<string, unknown>,
+  toasts: [] as string[],
+}));
+vi.mock("@/contexts/voice-context", () => ({
+  useVoiceOptional: () => voice.value,
+  useVoiceTelemetryOptional: () => null,
+}));
+vi.mock("@/contexts/toast-context", () => ({
+  useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
+  useToast: () => ({ show: vi.fn(), error: vi.fn() }),
+}));
+vi.mock("@/features/safety/third-party-ai-consent", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/safety/third-party-ai-consent")>()),
+  useThirdPartyAiAllowed: () => true,
+}));
 vi.mock("../start-composer", () => ({
   BotsStartComposer: (props: {
     dot: Dot;
@@ -187,6 +203,8 @@ afterEach(async () => {
   start.text = "";
   start.disabled = false;
   start.calls = 0;
+  voice.value = null;
+  voice.toasts = [];
   vi.unstubAllGlobals();
 });
 
@@ -525,5 +543,59 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("panel-draft")?.textContent).toBe("draft-new");
     expect(testId("panel-target")?.textContent).toBe("draft");
     expect(testId("panel-server")?.textContent).toBe("host");
+  });
+
+  it("calls the Bot from its header on the shown chat, and hangs up", async () => {
+    const startVoice = vi.fn(async () => undefined);
+    const stopVoice = vi.fn(async () => undefined);
+    const idle = {
+      phase: "disabled",
+      activeServerId: null,
+      activeAgentId: null,
+      callStartedAt: null,
+      isVoiceMode: false,
+      isVoiceSwitching: false,
+      isMuted: false,
+      startVoice,
+      stopVoice,
+    };
+    voice.value = idle;
+    const chat = {
+      draftId: "writer-chat",
+      dotId: "writer",
+      pageId: null,
+      title: "Writer",
+      createdAt: 1,
+      serverId: "host",
+      workspaceId: "workspace",
+      agentId: "agent-1",
+    };
+    const { request } = await mount({ data: device({ chats: [chat] }) });
+    await page.getByTestId("bots-next-chat-call").click();
+    expect(startVoice).toHaveBeenCalledWith("host", "agent-1");
+    await expect.element(page.getByTestId("bot-call-panel")).toBeVisible();
+    // The call is now live: the next render offers End call, which stops it.
+    voice.value = {
+      ...idle,
+      phase: "listening",
+      activeServerId: "host",
+      activeAgentId: "agent-1",
+      callStartedAt: Date.now(),
+      isVoiceMode: true,
+    };
+    await request({ key: "rerender", action: "open", chat });
+    await expect.element(page.getByRole("button", { name: "Mute" })).toBeVisible();
+    testId("bots-next-chat-call-end")!.click();
+    expect(stopVoice).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why a Bot with no chat yet cannot be called, and starts nothing", async () => {
+    const startVoice = vi.fn(async () => undefined);
+    voice.value = { phase: "disabled", isVoiceMode: false, isVoiceSwitching: false, startVoice };
+    await mount({});
+    await page.getByTestId("bots-next-chat-call").click();
+    expect(voice.toasts).toEqual(["Send a message first, then call this bot."]);
+    expect(startVoice).not.toHaveBeenCalled();
+    expect(testId("bot-call-panel")).toBeNull();
   });
 });
