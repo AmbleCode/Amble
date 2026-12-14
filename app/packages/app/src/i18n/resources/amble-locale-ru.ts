@@ -23,6 +23,8 @@ import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
+import { browserPressGuardResources } from "./browser-press-guard";
+import { browserPageResources } from "./browser-page";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { botsStandingResources } from "./bots-standing";
@@ -66,6 +68,8 @@ export const ruLocalePorted = {
   botsTeach: botsTeachResources["ru"],
   agentBrowserPreview: agentBrowserPreviewResources["ru"],
   browserAgentAccess: browserAgentAccessResources["ru"],
+  browserPressGuard: browserPressGuardResources["ru"],
+  browserPage: browserPageResources["ru"],
   botsKnowledge: botsKnowledgeResources["ru"],
   botsSettings: botsSettingsResources["ru"],
   helpCenter: {

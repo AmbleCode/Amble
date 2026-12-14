@@ -483,6 +483,12 @@ import {
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserAccessStore } from "./browser-tools/access-policy.js";
 import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
+import {
+  BrowserPressGuard,
+  createBrowserPressGuardRoutes,
+  PressGuardBook,
+  PressPrompts,
+} from "../features/browser-access/press-guard/index.js";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
@@ -1193,12 +1199,24 @@ async function assemblePaseoDaemon({
   // client can patch; only the host owner's local route changes it.
   const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
   await browserAccess.load();
+  const pressGuardBook = new PressGuardBook(path.join(config.paseoHome, "browser-access"));
+  await pressGuardBook.load();
+  // Asks in the agent's chat before its browser press buys, sends or deletes. The chat lives in the
+  // agent manager, which is built later; until then nothing can be asked and held presses are refused.
+  let pressPrompts: PressPrompts | null = null;
+  let isAgentRunning: (agentId: string) => boolean = () => false;
+  const browserPressGuard = new BrowserPressGuard({
+    book: pressGuardBook,
+    prompts: { ask: async (agentId, card) => pressPrompts?.ask(agentId, card) ?? null },
+    isLive: (agentId) => isAgentRunning(agentId),
+  });
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     resolveParentAgentId: (agentId) =>
       getParentAgentIdFromLabels(agentManager.getAgent(agentId)?.labels),
     maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
     authorizeAgentTool: (caller, command) => browserAccess.decide(caller, command),
+    guardPress: (press) => browserPressGuard.check(press),
     onAvailabilityChanged: () => {
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
       browserHostAnnounceTimer = setTimeout(() => {
@@ -1728,6 +1746,7 @@ async function assemblePaseoDaemon({
       "/api/locked-host",
       "/api/web-access",
       "/api/browser-access",
+      "/api/browser-press-guard",
       "/api/computer-use",
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
@@ -1817,6 +1836,7 @@ async function assemblePaseoDaemon({
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
   app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
+  app.use("/api/browser-press-guard", createBrowserPressGuardRoutes({ book: pressGuardBook }));
   app.use(
     "/api/computer-use",
     createComputerUseRoutes({
@@ -3275,11 +3295,16 @@ async function assemblePaseoDaemon({
     list: () => siteLogins.list(),
     forget: (origin) => siteLogins.forget(origin),
   });
-  // Answers the desktop-control card as well; every other host prompt is a site sign-in.
+  const browserPressPrompts = new PressPrompts(agentManager);
+  pressPrompts = browserPressPrompts;
+  isAgentRunning = (agentId) => agentManager.getAgent(agentId)?.lifecycle === "running";
+  // Answers the desktop-control and browser press cards as well; every other host prompt is a site
+  // sign-in.
   emitAppAccessEvent = connectComputerUsePrompts({
     manager: agentManager,
     requests: computerUse.accessRequests,
-    otherwise: (agentId, requestId, response) =>
+    otherwise: async (agentId, requestId, response, responder) =>
+      browserPressPrompts.respond(agentId, requestId, response, responder) ??
       handleSitePromptResponse(
         { manager: agentManager, service: siteLogins },
         agentId,

@@ -64,6 +64,10 @@ import {
   BROWSER_PROFILES_CHANNEL,
 } from "./features/browser-access/browser-profiles/index.js";
 import {
+  BROWSER_ASK_EVENT,
+  buildBrowserAskMenuItems,
+} from "./features/browser-access/browser-ask/index.js";
+import {
   startDesktopManagerPeerEnrollment,
   type ManagerPeerEnrollmentHandle,
 } from "./features/manager-suite/manager-peer-enrollment/index.js";
@@ -363,7 +367,20 @@ function showBrowserWebviewContextMenu(
     openExternal: (url) => void shell.openExternal(url),
     copy: (text) => clipboard.writeText(text),
   });
+  // Only a page in one of the app's own browser tabs has a message box to send it to.
+  const askBrowserId = getPaseoBrowserIdForWebContents(contents);
+  const askItems = askBrowserId
+    ? [
+        ...buildBrowserAskMenuItems({
+          click: params,
+          page: { browserId: askBrowserId, url: contents.getURL(), title: contents.getTitle() },
+          send: (ask) => win.webContents.send(BROWSER_ASK_EVENT, ask),
+        }),
+        { type: "separator" as const },
+      ]
+    : [];
   const menu = Menu.buildFromTemplate([
+    ...askItems,
     ...buildStandardContextMenuItems(contents, params, linkItems),
     ...(app.isPackaged
       ? []

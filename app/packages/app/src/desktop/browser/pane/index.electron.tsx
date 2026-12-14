@@ -1,4 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { buildBrowserPageAttachment, READ_SELECTION_SCRIPT } from "@/attachments/browser-page";
+import { useStableEvent } from "@/hooks/use-stable-event";
 import {
   ExpandedPreviewControls,
   PreviewCustomDimensions,
@@ -176,6 +178,7 @@ type ElectronWebview = HTMLElement & {
   stop?: () => void;
   loadURL?: (url: string) => Promise<void>;
   getURL?: () => string;
+  getTitle?: () => string;
   isLoading?: () => boolean;
   executeJavaScript?: (code: string) => Promise<unknown>;
   focus?: () => void;
@@ -874,6 +877,7 @@ interface BrowserPaneChromeProps {
   handleToggleElementSelector: () => void;
   handleToggleScreenshot: () => void;
   handleOpenVisualControls: () => void;
+  handleAttachPage: () => void;
   selectorMode: "annotate" | "screenshot" | null;
 }
 
@@ -1063,6 +1067,7 @@ export function BrowserPaneChrome({
   handleToggleElementSelector,
   handleToggleScreenshot,
   handleOpenVisualControls,
+  handleAttachPage,
   selectorMode,
 }: BrowserPaneChromeProps) {
   const { theme } = useUnistyles();
@@ -1184,6 +1189,9 @@ export function BrowserPaneChrome({
                     </DropdownMenuItem>
                   </>
                 )}
+                <DropdownMenuItem testID="browser-tools-add-page" onSelect={handleAttachPage}>
+                  {t("browserPage.add")}
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   testID="browser-tools-visual-controls"
                   onSelect={handleOpenVisualControls}
@@ -2179,6 +2187,59 @@ export function BrowserPane({
     [setWorkspaceAttachments, workspaceAttachmentScopeKey, workspaceAttachments],
   );
 
+  const addPageAttachment = useCallback(
+    (input: Parameters<typeof buildBrowserPageAttachment>[0]) => {
+      const page = buildBrowserPageAttachment(input);
+      if (!workspaceAttachmentScopeKey || !page) {
+        return;
+      }
+      setWorkspaceAttachments({
+        scopeKey: workspaceAttachmentScopeKey,
+        // One page at a time: what was asked about last is what goes with the message.
+        attachments: [
+          ...workspaceAttachments.filter((attachment) => attachment.kind !== "browser_page"),
+          { kind: "browser_page", attachment: page },
+        ],
+      });
+    },
+    [setWorkspaceAttachments, workspaceAttachmentScopeKey, workspaceAttachments],
+  );
+
+  const handleAttachPage = useCallback(() => {
+    const webview = webviewRef.current;
+    if (!webview) {
+      return;
+    }
+    const url = webview.getURL?.();
+    const title = webview.getTitle?.();
+    // A page that will not answer still goes, without a selection.
+    void Promise.resolve(webview.executeJavaScript?.(READ_SELECTION_SCRIPT))
+      .catch(() => "")
+      .then((selection) => addPageAttachment({ url, title, selection }));
+  }, [addPageAttachment]);
+
+  const handleBrowserAsk = useStableEvent((payload: unknown) => {
+    const ask = payload as { browserId?: unknown } & Parameters<
+      typeof buildBrowserPageAttachment
+    >[0];
+    if (ask?.browserId === browserIdRef.current) {
+      addPageAttachment(ask);
+    }
+  });
+
+  useEffect(() => {
+    if (!isElectronRuntime()) {
+      return;
+    }
+    const unsubscribe = getDesktopHost()?.events?.on?.("browser-ask", handleBrowserAsk);
+    if (typeof unsubscribe === "function") {
+      return unsubscribe;
+    }
+    return () => {
+      void unsubscribe?.then((dispose) => dispose());
+    };
+  }, [handleBrowserAsk]);
+
   const captureElementScreenshot = useCallback(
     async (selection: BrowserElementSelection): Promise<AttachmentMetadata | undefined> => {
       const captureElement = getDesktopHost()?.browser?.captureElement;
@@ -2817,6 +2878,7 @@ export function BrowserPane({
       handleToggleElementSelector={handleToggleElementSelector}
       handleToggleScreenshot={handleToggleScreenshot}
       handleOpenVisualControls={handleOpenVisualControls}
+      handleAttachPage={handleAttachPage}
       selectorMode={selectorMode}
     />
   );

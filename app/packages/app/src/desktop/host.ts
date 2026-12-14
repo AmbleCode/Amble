@@ -956,6 +956,12 @@ export interface DesktopHostBridge {
       mode: "all" | "listed";
       grants: Array<{ kind: "agent" | "workspace"; id: string }>;
     }>;
+    /** How much the browser asks before an agent's press; host-local route only. */
+    browserPressGuard?(
+      input?: import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardChange,
+    ): Promise<
+      import("@/features/browser-access/browser-press-guard/model").BrowserPressGuardSettings
+    >;
     computerUse?(input?: { enabled: boolean; appAllowlist?: string[] }): Promise<{
       enabled: boolean;
       appAllowlist: string[];

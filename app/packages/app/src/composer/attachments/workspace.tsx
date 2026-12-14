@@ -56,6 +56,9 @@ function getOpenAccessibilityLabel(
   attachment: WorkspaceComposerAttachment,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
+  if (attachment.kind === "browser_page") {
+    return t("browserPage.open");
+  }
   if (attachment.kind === "browser_element") {
     return t("workspaceChrome.composer.attachments.openBrowserElement");
   }
@@ -72,6 +75,9 @@ function getRemoveAccessibilityLabel(
   attachment: WorkspaceComposerAttachment,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
+  if (attachment.kind === "browser_page") {
+    return t("browserPage.remove");
+  }
   if (attachment.kind === "browser_element") {
     return t("workspaceChrome.composer.attachments.removeBrowserElement");
   }
@@ -87,6 +93,9 @@ function getRemoveAccessibilityLabel(
 function getPillTestID(attachment: WorkspaceComposerAttachment): string {
   if (attachment.kind === "chat_history") {
     return "composer-chat-history-attachment-pill";
+  }
+  if (attachment.kind === "browser_page") {
+    return "composer-browser-page-attachment-pill";
   }
   return "composer-review-attachment-pill";
 }
@@ -168,6 +177,7 @@ function useWorkspaceAttachmentBinding({
       if (isWorkspaceAttachment(selected)) {
         if (
           selected.kind === "browser_element" ||
+          selected.kind === "browser_page" ||
           selected.kind === "chat_history" ||
           isPullRequestContextAttachment(selected)
         ) {

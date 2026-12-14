@@ -11,6 +11,11 @@ import type {
   BrowserAutomationExecuteRequest,
   BrowserAutomationNetworkLogEntry,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import {
+  buildPressProbeExpression,
+  readPressProbeAnswer,
+  type BrowserAutomationPressInput,
+} from "@getpaseo/protocol/browser-automation/press-guard";
 import { waitForActionableTarget, type ActionabilityResult } from "./actionability.js";
 import type { PointerFocusGuardResult } from "./focus-guard.js";
 import { BrowserSnapshotEngine } from "./snapshot-engine.js";
@@ -323,6 +328,17 @@ const commandHandlers: Record<BrowserAutomationCommand["command"], CommandHandle
     fail(requestId, "browser_unsupported", "View focus is handled by the app runtime."),
   focus_view: ({ requestId }) =>
     fail(requestId, "browser_unsupported", "View focus is handled by the app runtime."),
+  probe_press: ({ command, requestId, workspaceId, registry, snapshotEngine }) => {
+    const probeCommand = command as Extract<BrowserAutomationCommand, { command: "probe_press" }>;
+    return executeProbePress(
+      requestId,
+      workspaceId,
+      probeCommand.args.browserId,
+      probeCommand.args.input,
+      registry,
+      snapshotEngine,
+    );
+  },
   list_tabs: ({ requestId, workspaceId, registry }) =>
     executeListTabs(requestId, workspaceId, registry),
   new_tab: ({ requestId }) =>
@@ -632,6 +648,45 @@ async function executeSnapshot(
       },
     };
   });
+}
+
+/** Says what a press would land on, so the daemon can ask the person first. Presses nothing. */
+async function executeProbePress(
+  requestId: string,
+  workspaceId: string | undefined,
+  browserId: string,
+  input: BrowserAutomationPressInput,
+  registry: BrowserRegistry,
+  snapshotEngine: BrowserSnapshotEngine,
+): Promise<AutomationCommandPayload> {
+  const target = resolveTabTarget({ requestId, workspaceId, browserId, registry });
+  if ("ok" in target) {
+    return target;
+  }
+  let expression = buildPressProbeExpression("null", input);
+  if (input.ref) {
+    const element = snapshotEngine.runtimeElementExpression({
+      browserId: target.browserId,
+      ref: input.ref,
+    });
+    if (typeof element !== "string") {
+      return staleRefFailure(requestId, input.ref);
+    }
+    expression = `(() => { const element = ${element}; return element ? ${buildPressProbeExpression("element", input)} : null; })()`;
+  }
+  const raw = await target.contents.executeJavaScript(expression);
+  if (raw === null && input.ref) {
+    return staleRefFailure(requestId, input.ref);
+  }
+  return {
+    requestId,
+    ok: true,
+    result: {
+      command: "probe_press",
+      browserId: target.browserId,
+      ...readPressProbeAnswer(raw),
+    },
+  };
 }
 
 async function executeClick(
