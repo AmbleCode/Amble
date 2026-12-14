@@ -88,6 +88,9 @@ vi.mock("@/contexts/voice-context", () => ({
   useVoiceOptional: () => voice.value,
   useVoiceTelemetryOptional: () => null,
 }));
+vi.mock("@/contexts/toast-api-context", () => ({
+  useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
+}));
 vi.mock("@/contexts/toast-context", () => ({
   useOptionalToast: () => ({ show: (text: string) => voice.toasts.push(text), error: vi.fn() }),
   useToast: () => ({ show: vi.fn(), error: vi.fn() }),
