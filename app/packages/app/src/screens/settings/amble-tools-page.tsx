@@ -20,6 +20,7 @@ import { useHosts, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
 import { buildSettingsHostSectionRoute, type HostSectionSlug } from "@/utils/host-routes";
 import { RealBrowserProfileCard } from "./real-browser-profile-card";
+import { ScreenAskCard } from "./screen-ask-card";
 import { MetadataGenerationPage } from "./metadata-generation-page";
 
 const RELATED_TOOLS = [
@@ -89,6 +90,9 @@ export function HostAmbleToolsSection({ serverId }: { serverId: string }) {
           />
           <View style={settingsStyles.section}>
             <RealBrowserProfileCard />
+          </View>
+          <View style={settingsStyles.section}>
+            <ScreenAskCard />
           </View>
           <View style={settingsStyles.section}>
             <ComputerUseSettingsSection serverId={serverId} />

@@ -7,6 +7,27 @@ identified third-party material, which keeps its own license. Amble is not
 affiliated with or endorsed by the projects named below. Project names identify
 provenance; no trademark rights are granted.
 
+SCREEN SELECTION LIBRARIES, used by the desktop app's "Ask about your screen"
+electron-screenshots 0.6.2 and react-screenshots 0.6.1 (https://github.com/nashaofu/screenshots),
+MIT License, Copyright (c) 2019 nashaofu.
+node-screenshots 0.2.8 (https://github.com/nashaofu/node-screenshots), Copyright (c) nashaofu.
+Its package manifest declares Apache-2.0 and its LICENSE file is the MIT License,
+Copyright (c) 2020 N-API for Rust. It contains XCap (https://github.com/nashaofu/xcap),
+Apache-2.0.
+selection-hook 2.1.2 (https://github.com/0xfullex/selection-hook), MIT License,
+Copyright (c) 2025 0xfullex.
+Platform packages of node-screenshots 0.2.8, same terms as node-screenshots:
+node-screenshots-darwin-arm64, node-screenshots-darwin-x64, node-screenshots-linux-arm64-gnu,
+node-screenshots-linux-loong64-gnu, node-screenshots-linux-x64-gnu,
+node-screenshots-linux-x64-musl, node-screenshots-win32-arm64-msvc,
+node-screenshots-win32-ia32-msvc, node-screenshots-win32-x64-msvc.
+Installed with them: node-addon-api 8.9.2 (MIT License, Copyright (c) 2017 Node.js API collaborators)
+and sumchecker 3.0.1 (Apache-2.0).
+fs-extra 11.4.1 and node-gyp-build 4.8.4 (MIT License). @types/node 24.13.3 and
+undici-types 7.18.2 (MIT License) are listed by npm with them and are not used at run time.
+Likewise listed, and left out of the app package: electron@44.11.6, @electron/get@5.1.0 and
+env-paths@3.0.0 (MIT License), @electron-internal/extract-zip@1.0.5 (BSD-2-Clause).
+
 CONTRIBUTIONS FROM APACHE-2.0 FORKS
 Notification reliability by MMMohebi (MrMohebi/paseo) and math parsing, SVG
 rendering and copy handling by derrickzhde (derrickzhde/paseo) are included under

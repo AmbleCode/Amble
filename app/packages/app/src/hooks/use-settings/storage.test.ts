@@ -701,6 +701,11 @@ describe("loadSettingsFromStorage", () => {
         daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true },
         browser: { useRealProfile: false },
         background: { keepRunningWhenClosed: true, quickAskShortcut: null },
+        screenAsk: {
+          enabled: false,
+          shortcut: "CommandOrControl+Shift+Space",
+          excludedApps: [],
+        },
         interfaceZoom: 110,
       },
     });

@@ -988,6 +988,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     });
   }
 
+  /** Desktop "Ask about your screen": models that can answer without tools. */
+  async screenAskTargets() {
+    return this.sendNamespacedCorrelatedSessionRequest<"screen_ask.targets.list.response">({
+      message: { type: "screen_ask.targets.list.request" },
+      timeout: 60_000,
+    });
+  }
+
+  async screenAsk(
+    input: Omit<import("@getpaseo/protocol/screen-ask").ScreenAskRequest, "type" | "requestId">,
+  ) {
+    return this.sendNamespacedCorrelatedSessionRequest<"screen_ask.ask.response">({
+      message: { type: "screen_ask.ask.request", ...input },
+      timeout: 130_000,
+    });
+  }
+
   /** Credential pool (ADR-0208). Gate on `server_info.features.credentialPool`. */
   async providerPool(input: import("@getpaseo/protocol/credential-pool").ProviderPoolInput) {
     return this.sendNamespacedCorrelatedSessionRequest<"provider.pool.response">({

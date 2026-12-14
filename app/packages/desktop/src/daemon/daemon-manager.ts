@@ -60,6 +60,7 @@ import {
 import type { DesktopSettings } from "../settings/desktop-settings.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
 import { createRealProfileCommandHandlers } from "../features/browser-access/real-browser-profile/index.js";
+import { createScreenAskCommandHandlers } from "../features/screen-ask/commands.js";
 import { createOpenOnStartupCommandHandlers } from "../features/navigation/open-on-startup/index.js";
 import { isRunningUnderARM64Translation } from "../system/arm64-translation.js";
 import { readSandboxStatus } from "../diagnostics/sandbox.js";
@@ -971,9 +972,11 @@ export function createDaemonCommandHandlers(options?: {
   const settingsHandlers = createDesktopSettingsCommandHandlers({
     settingsStore: getDesktopSettingsStore(),
   });
+  const profileHandlers = createRealProfileCommandHandlers(settingsHandlers);
   return {
     ...settingsHandlers,
-    ...createRealProfileCommandHandlers(settingsHandlers),
+    ...profileHandlers,
+    ...createScreenAskCommandHandlers({ ...settingsHandlers, ...profileHandlers }),
     ...createOpenOnStartupCommandHandlers({
       platform: process.platform,
       isPackaged: app.isPackaged,

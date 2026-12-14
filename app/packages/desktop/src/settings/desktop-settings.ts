@@ -7,6 +7,12 @@ import { z } from "zod";
 
 import { migrateAutomaticDownload } from "../features/amble-update-policy.js";
 import type { AppReleaseChannel } from "../features/auto-updater.js";
+import {
+  coerceScreenAskPatch,
+  DEFAULT_SCREEN_ASK_SETTINGS,
+  ScreenAskSettingsSchema,
+  type ScreenAskSettings,
+} from "../features/screen-ask/settings.js";
 import { DEFAULT_INTERFACE_ZOOM, isInterfaceZoomLevel } from "./interface-zoom.js";
 import {
   defaultQuickAskShortcut,
@@ -37,10 +43,12 @@ export interface DesktopSettings {
     /** The global Quick Ask keys; null turns the shortcut off. */
     quickAskShortcut: string | null;
   };
+  screenAsk: ScreenAskSettings;
   interfaceZoom: number;
 }
 
 interface DesktopSettingsPatch {
+  screenAsk?: Partial<ScreenAskSettings>;
   releaseChannel?: AppReleaseChannel;
   updates?: Partial<DesktopSettings["updates"]>;
   notifications?: Partial<DesktopSettings["notifications"]>;
@@ -78,6 +86,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
     keepRunningWhenClosed: true,
     quickAskShortcut: defaultQuickAskShortcut(),
   },
+  screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
 };
 
@@ -139,6 +148,7 @@ const DesktopSettingsSchema = z
     daemon: DaemonSchema,
     browser: BrowserSchema,
     background: BackgroundSchema,
+    screenAsk: ScreenAskSettingsSchema,
     interfaceZoom: InterfaceZoomSchema,
   })
   .catch(() => buildDefaultSettings());
@@ -194,6 +204,7 @@ function buildDefaultSettings(): StoredDesktopSettings {
     daemon: { ...DEFAULT_DESKTOP_SETTINGS.daemon },
     browser: { ...DEFAULT_DESKTOP_SETTINGS.browser },
     background: { ...DEFAULT_DESKTOP_SETTINGS.background },
+    screenAsk: { ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] },
     interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
   };
 }
@@ -222,6 +233,13 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
     background: {
       keepRunningWhenClosed: stored.background.keepRunningWhenClosed,
       quickAskShortcut: stored.background.quickAskShortcut,
+    },
+    screenAsk: {
+      enabled: stored.screenAsk.enabled,
+      shortcut: stored.screenAsk.shortcut,
+      excludedApps: [...stored.screenAsk.excludedApps],
+      provider: stored.screenAsk.provider,
+      model: stored.screenAsk.model,
     },
     interfaceZoom: stored.interfaceZoom,
   };
@@ -288,6 +306,10 @@ function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
   if (background) {
     patch.background = background;
   }
+  if (isRecord(input.screenAsk)) {
+    const screenAsk = coerceScreenAskPatch(input.screenAsk);
+    if (Object.keys(screenAsk).length > 0) patch.screenAsk = screenAsk;
+  }
 
   if (isInterfaceZoomLevel(input.interfaceZoom)) {
     patch.interfaceZoom = input.interfaceZoom;
@@ -329,6 +351,7 @@ function mergeDesktopSettings(
     daemon: { ...current.daemon, ...patch.daemon },
     browser: { ...current.browser, ...patch.browser },
     background: { ...current.background, ...patch.background },
+    screenAsk: { ...current.screenAsk, ...patch.screenAsk },
     interfaceZoom: patch.interfaceZoom ?? current.interfaceZoom,
   };
 }

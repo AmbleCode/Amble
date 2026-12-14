@@ -47,6 +47,11 @@ const DEFAULT_DESKTOP: DesktopSettings = {
     useRealProfile: false,
   },
   background: { keepRunningWhenClosed: true, quickAskShortcut: null },
+  screenAsk: {
+    enabled: false,
+    shortcut: "CommandOrControl+Shift+Space",
+    excludedApps: [],
+  },
   interfaceZoom: 100,
 };
 

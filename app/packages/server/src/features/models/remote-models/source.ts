@@ -5,9 +5,11 @@ import type {
   AgentClient,
   AgentModelDefinition,
   AgentPermissionResponse,
+  AgentPromptInput,
   AgentSession,
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
+import { SCRATCH_CWD_PREFIX } from "../../../server/agent/providers/claude/scratch-transcript.js";
 import {
   RemoteModelInputSchema,
   RemoteModelOutputSchema,
@@ -94,6 +96,8 @@ export interface SourceInferenceRequest {
   provider: string;
   model: string;
   input: RemoteModelInput;
+  /** Pictures for the last user message; only adapters that prove picture input accept them. */
+  images?: readonly { mimeType: string; data: string }[];
   signal?: AbortSignal;
 }
 
@@ -461,6 +465,7 @@ async function resolveAdmission(
   }
   if (!config) fail("SOURCE_DENIED", "configuration");
   validateInferenceConfig(config, request.model);
+  validateImages(request.images, config.isolation);
   assertAuthorized(deps);
   return {
     input,
@@ -510,6 +515,27 @@ function validateLocalInferenceConfig(
     config.localModel.contextLength < 1
   )
     fail("SOURCE_DENIED", "configuration");
+}
+
+const SOURCE_MAX_IMAGE = 7_000_000;
+
+function validateImages(
+  images: SourceInferenceRequest["images"],
+  isolation: SourceAdmission["isolation"],
+): void {
+  if (images === undefined) return;
+  if (isolation !== "claude" && isolation !== "openai-api") fail("SOURCE_DENIED", "configuration");
+  if (
+    !Array.isArray(images) ||
+    images.length > 4 ||
+    images.some(
+      (image) =>
+        (image?.mimeType !== "image/png" && image?.mimeType !== "image/jpeg") ||
+        typeof image.data !== "string" ||
+        image.data.length > SOURCE_MAX_IMAGE,
+    )
+  )
+    fail("SOURCE_DENIED");
 }
 
 /** Adapters that enforce their source configuration from the internal flag. */
@@ -575,6 +601,14 @@ async function closeSourceSession(session: AgentSession): Promise<void> {
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+function sessionPrompt(prompt: string, images: SourceInferenceRequest["images"]): AgentPromptInput {
+  if (!images?.length) return prompt;
+  return [
+    { type: "text", text: prompt },
+    ...images.map((image) => ({ type: "image" as const, ...image })),
+  ];
 }
 
 async function executeSourceSession(
@@ -660,7 +694,7 @@ async function executeSourceSession(
         if (remainingMs <= 0) fail("SOURCE_FAILED", "model_turn", "timeout");
         stage = "model_turn";
         const result = await boundedOperation(
-          activeSession.run(prompt, {
+          activeSession.run(sessionPrompt(prompt, request.images), {
             assertCanRun: deps.assertAuthorized,
             ...(sourceTurn.outputSchema ? { outputSchema: sourceTurn.outputSchema } : {}),
           }),
@@ -766,6 +800,7 @@ export async function completeSourceInference(
         apiKey: admission.apiKey!,
         model: request.model,
         request: admission.input,
+        ...(request.images ? { images: request.images } : {}),
         signal: request.signal,
         assertAuthorized: () => assertAuthorized(deps),
         reportUsage: deps.reportUsage,
@@ -785,7 +820,7 @@ export async function completeSourceInference(
     return completeLocalSourceInference(request, deps, admission, startedAt);
   let scratch = "";
   try {
-    scratch = await mkdtemp(join(tmpdir(), "amble-remote-source-"));
+    scratch = await mkdtemp(join(tmpdir(), SCRATCH_CWD_PREFIX));
   } catch {
     fail("SOURCE_FAILED", "scratch");
   }

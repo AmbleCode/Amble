@@ -157,6 +157,7 @@ import {
   type DesktopBackground,
 } from "./features/navigation/background/index.js";
 import { createPoppedOutWindowStore } from "./features/navigation/background/popped-out-windows.js";
+import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
@@ -1779,6 +1780,7 @@ async function bootstrap(): Promise<void> {
     movePrivateViewer: movePrivatePreviewViewer,
   });
 
+  app.once("will-quit", registerScreenAsk());
   registerDesktopPetOverlay({
     preloadPath: getPreloadPath,
     additionalArguments: () => [
