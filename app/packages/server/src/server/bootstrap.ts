@@ -3,6 +3,10 @@ import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
+import {
+  ContextHandoffAuthority,
+  ContextHandoffService,
+} from "../features/conversations/context-handoff/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
 import { startPluginsInBackground } from "../features/plugin-inventory/curated-plugins/index.js";
@@ -1567,6 +1571,8 @@ async function assemblePaseoDaemon({
     webAccess.requireInvitationRelay();
     return buildRemoteOffer();
   };
+  // Built once the agent, workspace and schedule owners below are ready.
+  let contextHandoff: ContextHandoffService | undefined;
   const remoteOwner: RemoteOwnerAdmission = new RemoteOwnerAdmission(
     pairings,
     serverId,
@@ -1575,6 +1581,7 @@ async function assemblePaseoDaemon({
       // in-flight reads, then end its live sessions.
       downloadTokenStore.revokeForPrincipal(principalId);
       harnessExperiments.revokePrincipal(principalId);
+      contextHandoff?.revokePrincipal(principalId);
       // The relay door shares this pairing authority: a revoked device's grants,
       // leases and engine sessions end with it.
       streamRelayHost?.revokeDevice(principalId);
@@ -2091,6 +2098,7 @@ async function assemblePaseoDaemon({
     agentOwnerCheck: createAgentOwnerCheck(remoteOwner.access),
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
+    deferGoalContinuation: (agentId) => contextHandoff?.isTransitioning(agentId) ?? false,
     idleRuntimeScheduleGuard: (agentId) =>
       chatUnloadWork?.scheduleGuard(agentId) ?? Promise.resolve(() => false),
     onTimelineSnapshot: agentHistoryCacheRuntime.onTimelineSnapshot,
@@ -3062,6 +3070,36 @@ async function assemblePaseoDaemon({
   shareBotChats.bind(isBotChat);
   // Composition has installed Bot admission, the wake observer and the Chords schedule guard.
   await scheduleService.start();
+  const contextHandoffAuthority = new ContextHandoffAuthority({
+    workspaces: workspaceRegistry,
+    projects: projectRegistry,
+    requirePrincipal: (id) => remoteOwner.access.requirePrincipal(id),
+    isRemoteModelProvider: (provider) => agentManager.isRemoteModelProvider(provider),
+  });
+  contextHandoff = new ContextHandoffService({
+    manager: agentManager,
+    enabled: () => !previewTestSecretFile && daemonConfigStore.get().autoContextHandoff === true,
+    reuseChat: () => true,
+    authorize: contextHandoffAuthority.authorize,
+    assertAuthority: contextHandoffAuthority.assert,
+    runOptions: contextHandoffAuthority.runOptions,
+    report: (code, agentId) => logger.warn({ code, agentId }, "Automatic context handoff stopped"),
+    transferGoal: (sourceId, targetId, options) =>
+      agentManager.transferGoalForContextHandoff(sourceId, targetId, options),
+    sourceGoalOptions: (agentId, options) =>
+      agentManager.goalOptionsForContextHandoffSource(agentId, options),
+    releaseContinuation: (agentId, failedGoal) =>
+      agentManager.wakeGoalContinuation(agentId, failedGoal),
+  });
+  const unsubscribeContextHandoffConfig = daemonConfigStore.onChange(() =>
+    contextHandoff?.configurationChanged(),
+  );
+  const unsubscribeContextHandoffWorkspaces = workspaceRegistry.subscribeToMutations((mutation) =>
+    contextHandoffAuthority.invalidateWorkspace(mutation.workspaceId),
+  );
+  const unsubscribeContextHandoffProjects = projectRegistry.subscribeToMutations((mutation) =>
+    contextHandoffAuthority.invalidateProject(mutation.projectId),
+  );
   await autoRestart.service
     .recover()
     .catch((err) => logger.warn({ err }, "Could not recover pending automatic restarts"));
@@ -5008,6 +5046,7 @@ async function assemblePaseoDaemon({
       }).catch((error) =>
         logger.warn({ err: error }, "Agent message dispatches did not finish before shutdown"),
       );
+      contextHandoff?.close();
       finishedSubagentCleanup.close();
       await withTimeout({
         promise: finishedSubagentCleanup.settled(),
@@ -5089,6 +5128,9 @@ async function assemblePaseoDaemon({
       await localPublish.dispose().catch(() => undefined);
       await mediaRelay.close(null).catch(() => undefined);
       unsubscribeHarnessProjects();
+      unsubscribeContextHandoffConfig();
+      unsubscribeContextHandoffWorkspaces();
+      unsubscribeContextHandoffProjects();
       scheduleWebhooks?.close();
       await channelAgentService?.dispose();
       await a2aService?.dispose();

@@ -62,6 +62,7 @@ const HOST_PREFERENCE_DEFAULTS = {
   // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
   autoUpdateProviderClis: true,
   autoArchiveFinishedSubagents: false,
+  autoContextHandoff: false,
   chatArtifactRetentionDays: CHAT_ARTIFACTS_DEFAULT_RETENTION_DAYS,
   loadOnlyVisibleChats: false,
   autoUnloadHiddenChats: true,
@@ -421,6 +422,7 @@ const RELOADABLE_PATHS = [
   "daemon.enableTerminalAgentHooks",
   "daemon.autoUpdateProviderClis",
   "daemon.autoArchiveFinishedSubagents",
+  "daemon.autoContextHandoff",
   "daemon.chatArtifactRetentionDays",
   "daemon.loadOnlyVisibleChats",
   "daemon.autoUnloadHiddenChats",
@@ -469,6 +471,7 @@ const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
   ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
   ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
   ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.autoContextHandoff", "autoContextHandoff"],
   ["daemon.chatArtifactRetentionDays", "chatArtifactRetentionDays"],
   ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
   ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
