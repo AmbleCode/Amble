@@ -184,15 +184,19 @@ async function renderPane(
 const openPage = (name: string) =>
   act(async () => page.getByRole("button", { name, exact: true }).click());
 
-test("the overview names the Bot above four rows, with Delete apart", async () => {
+test("the overview names the Bot above a two-by-two grid, with Delete apart", async () => {
   await renderPane(actions());
   await expect.element(page.getByText("Launch scout", { exact: true })).toBeVisible();
   const rows = ["Profile", "Abilities", "Sharing and work", "Runs on", "Delete bot"];
-  const tops = rows.map(
-    (name) => page.getByRole("button", { name, exact: true }).element().getBoundingClientRect().top,
+  const [profile, abilities, sharing, runsOn, deleteBot] = rows.map((name) =>
+    page.getByRole("button", { name, exact: true }).element().getBoundingClientRect(),
   );
-  for (let index = 1; index < tops.length; index += 1)
-    expect(tops[index]!).toBeGreaterThan(tops[index - 1]!);
+  expect(abilities!.top).toBe(profile!.top);
+  expect(abilities!.left).toBeGreaterThan(profile!.left);
+  expect(sharing!.top).toBeGreaterThan(profile!.bottom);
+  expect(runsOn!.top).toBe(sharing!.top);
+  expect(runsOn!.left).toBeGreaterThan(sharing!.left);
+  expect(deleteBot!.top).toBeGreaterThan(runsOn!.bottom);
 });
 
 test("Abilities shows the capability switches in their card without another step", async () => {
