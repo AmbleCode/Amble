@@ -11,8 +11,7 @@ export const botsLiveVoiceResources = {
       "This computer cannot speak this bot's voice live, so the call uses its default voice.",
   },
   ar: {
-    deviceOnly:
-      "صوت هذا الروبوت مثبّت على هذا الجهاز فقط، لذلك تستخدم المكالمة صوت الكمبيوتر.",
+    deviceOnly: "صوت هذا الروبوت مثبّت على هذا الجهاز فقط، لذلك تستخدم المكالمة صوت الكمبيوتر.",
     hostDefault:
       "لا يستطيع هذا الكمبيوتر نطق صوت هذا الروبوت مباشرة، لذلك تستخدم المكالمة صوته الافتراضي.",
   },
@@ -35,10 +34,8 @@ export const botsLiveVoiceResources = {
       "このコンピューターはこのボットの音声でライブ通話できないため、既定の音声を使います。",
   },
   ko: {
-    deviceOnly:
-      "이 봇의 음성은 이 기기에만 설치되어 있어 통화에서는 컴퓨터의 음성을 사용합니다.",
-    hostDefault:
-      "이 컴퓨터는 이 봇의 음성으로 실시간 통화를 할 수 없어 기본 음성을 사용합니다.",
+    deviceOnly: "이 봇의 음성은 이 기기에만 설치되어 있어 통화에서는 컴퓨터의 음성을 사용합니다.",
+    hostDefault: "이 컴퓨터는 이 봇의 음성으로 실시간 통화를 할 수 없어 기본 음성을 사용합니다.",
   },
   "pt-BR": {
     deviceOnly:
@@ -94,7 +91,6 @@ export const botsLiveVoiceResources = {
   },
   "zh-TW": {
     deviceOnly: "該機器人的語音僅安裝在此裝置上，因此呼叫使用電腦的語音。",
-    hostDefault:
-      "這台計算機無法即時說出該機器人的聲音，因此呼叫使用其預設語音。",
+    hostDefault: "這台計算機無法即時說出該機器人的聲音，因此呼叫使用其預設語音。",
   },
 } as const;

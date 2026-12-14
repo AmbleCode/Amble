@@ -28,20 +28,16 @@ describe("buildRecoveredDatabaseCallout", () => {
       unreadable: 0,
       tables: [],
     });
-    expect(callout.description).toContain(
-      "Nothing in the old file could be read",
-    );
+    expect(callout.description).toContain("Nothing in the old file could be read");
     expect(callout.description).toContain(notice.quarantinedTo);
   });
 
   it("is dismissed per computer and per recovery", () => {
     const first = buildRecoveredDatabaseCallout("host-1", notice);
-    expect(buildRecoveredDatabaseCallout("host-1", notice).dismissalKey).toBe(
+    expect(buildRecoveredDatabaseCallout("host-1", notice).dismissalKey).toBe(first.dismissalKey);
+    expect(buildRecoveredDatabaseCallout("host-2", notice).dismissalKey).not.toBe(
       first.dismissalKey,
     );
-    expect(
-      buildRecoveredDatabaseCallout("host-2", notice).dismissalKey,
-    ).not.toBe(first.dismissalKey);
     expect(
       buildRecoveredDatabaseCallout("host-1", {
         ...notice,
@@ -72,16 +68,12 @@ describe("recoveredDatabaseResources", () => {
   ] as const;
   const keys = ["title", "partial", "nothing", "copy"] as const;
 
-  it.each(locales)(
-    "%s has every string and keeps the placeholders",
-    (locale) => {
-      const strings = recoveredDatabaseResources[locale];
-      for (const key of keys)
-        expect(strings[key].trim().length).toBeGreaterThan(0);
-      expect(strings.partial).toContain("{{restored}}");
-      expect(strings.partial).toContain("{{unreadable}}");
-      expect(strings.copy).toContain("{{path}}");
-      expect(strings.title).toContain("Amble");
-    },
-  );
+  it.each(locales)("%s has every string and keeps the placeholders", (locale) => {
+    const strings = recoveredDatabaseResources[locale];
+    for (const key of keys) expect(strings[key].trim().length).toBeGreaterThan(0);
+    expect(strings.partial).toContain("{{restored}}");
+    expect(strings.partial).toContain("{{unreadable}}");
+    expect(strings.copy).toContain("{{path}}");
+    expect(strings.title).toContain("Amble");
+  });
 });

@@ -12,8 +12,7 @@ export const documentToolsResources = {
       actionLabel: "Ask about the selected passage in a new chat",
       busy: "Starting chat…",
       note: "Sends only the selected passage and this file's path to a new chat when you press the button. Nothing else from the document is shared.",
-      noModel:
-        "No model is available for a new chat. Open a chat in this workspace first.",
+      noModel: "No model is available for a new chat. Open a chat in this workspace first.",
       disconnected: "Not connected to the host. Try again when it is back.",
       failed: "Could not start the chat. Try again.",
     },
@@ -34,8 +33,7 @@ export const documentToolsResources = {
       actionLabel: "اسأل عن المقطع المحدد في دردشة جديدة",
       busy: "جارٍ بدء الدردشة…",
       note: "يرسل المقطع المحدد ومسار هذا الملف فقط إلى دردشة جديدة عند الضغط على الزر. لا تتم مشاركة أي شيء آخر من المستند.",
-      noModel:
-        "لا يتوفر نموذج لدردشة جديدة. افتح دردشة في مساحة العمل هذه أولاً.",
+      noModel: "لا يتوفر نموذج لدردشة جديدة. افتح دردشة في مساحة العمل هذه أولاً.",
       disconnected: "غير متصل بالمضيف. حاول مرة أخرى عند عودته.",
       failed: "تعذر بدء الدردشة. حاول مرة أخرى.",
     },
@@ -58,8 +56,7 @@ export const documentToolsResources = {
       note: "Al pulsar el botón, solo se envían el pasaje seleccionado y la ruta de este archivo a un chat nuevo. No se comparte nada más del documento.",
       noModel:
         "No hay ningún modelo disponible para un chat nuevo. Abre antes un chat en este espacio de trabajo.",
-      disconnected:
-        "Sin conexión con el host. Inténtalo de nuevo cuando vuelva.",
+      disconnected: "Sin conexión con el host. Inténtalo de nuevo cuando vuelva.",
       failed: "No se pudo iniciar el chat. Inténtalo de nuevo.",
     },
     openDocuments: {
@@ -76,8 +73,7 @@ export const documentToolsResources = {
     },
     quoteAsk: {
       action: "Citer et demander",
-      actionLabel:
-        "Poser une question sur le passage sélectionné dans une nouvelle discussion",
+      actionLabel: "Poser une question sur le passage sélectionné dans une nouvelle discussion",
       busy: "Démarrage de la discussion…",
       note: "Seuls le passage sélectionné et le chemin de ce fichier sont envoyés à une nouvelle discussion quand vous appuyez sur le bouton. Rien d'autre du document n'est partagé.",
       noModel:
@@ -104,8 +100,7 @@ export const documentToolsResources = {
       note: "ボタンを押すと、選択した箇所とこのファイルのパスだけが新しいチャットに送られます。ドキュメントのそれ以外の内容は共有されません。",
       noModel:
         "新しいチャットで使えるモデルがありません。先にこのワークスペースでチャットを開いてください。",
-      disconnected:
-        "ホストに接続されていません。復旧後にもう一度お試しください。",
+      disconnected: "ホストに接続されていません。復旧後にもう一度お試しください。",
       failed: "チャットを開始できませんでした。もう一度お試しください。",
     },
     openDocuments: {
@@ -125,10 +120,8 @@ export const documentToolsResources = {
       actionLabel: "선택한 구절에 대해 새 채팅에서 질문하기",
       busy: "채팅을 시작하는 중…",
       note: "버튼을 누르면 선택한 구절과 이 파일의 경로만 새 채팅으로 전송됩니다. 문서의 다른 내용은 공유되지 않습니다.",
-      noModel:
-        "새 채팅에 사용할 수 있는 모델이 없습니다. 먼저 이 작업 공간에서 채팅을 여세요.",
-      disconnected:
-        "호스트에 연결되어 있지 않습니다. 연결이 복구되면 다시 시도하세요.",
+      noModel: "새 채팅에 사용할 수 있는 모델이 없습니다. 먼저 이 작업 공간에서 채팅을 여세요.",
+      disconnected: "호스트에 연결되어 있지 않습니다. 연결이 복구되면 다시 시도하세요.",
       failed: "채팅을 시작할 수 없습니다. 다시 시도하세요.",
     },
     openDocuments: {
@@ -194,8 +187,7 @@ export const documentToolsResources = {
       note: "Після натискання кнопки до нового чату надсилаються лише виділений уривок і шлях до цього файлу. Більше нічого з документа не передається.",
       noModel:
         "Для нового чату немає доступної моделі. Спершу відкрийте чат у цьому робочому просторі.",
-      disconnected:
-        "Немає зв'язку з хостом. Повторіть спробу, коли він повернеться.",
+      disconnected: "Немає зв'язку з хостом. Повторіть спробу, коли він повернеться.",
       failed: "Не вдалося запустити чат. Повторіть спробу.",
     },
     openDocuments: {
@@ -233,16 +225,13 @@ export const documentToolsResources = {
     },
     quoteAsk: {
       action: "Zitieren und fragen",
-      actionLabel:
-        "Fragen Sie in einem neuen Chat nach der ausgewählten Passage",
+      actionLabel: "Fragen Sie in einem neuen Chat nach der ausgewählten Passage",
       busy: "Chat wird gestartet…",
       note: "Sendet nur die ausgewählte Passage und den Pfad dieser Datei an einen neuen Chat, wenn Sie auf die Schaltfläche klicken. Nichts anderes aus dem Dokument wird geteilt.",
       noModel:
         "Für einen neuen Chat ist kein Model verfügbar. Öffnen Sie zunächst einen Chat in diesem Arbeitsbereich.",
-      disconnected:
-        "Keine Verbindung zum Host. Versuchen Sie es erneut, wenn es wieder da ist.",
-      failed:
-        "Der Chat konnte nicht gestartet werden. Versuchen Sie es erneut.",
+      disconnected: "Keine Verbindung zum Host. Versuchen Sie es erneut, wenn es wieder da ist.",
+      failed: "Der Chat konnte nicht gestartet werden. Versuchen Sie es erneut.",
     },
     openDocuments: {
       all: "Alle {{count}}",
@@ -280,8 +269,7 @@ export const documentToolsResources = {
     },
     quoteAsk: {
       action: "Cita e chiedi",
-      actionLabel:
-        "Chiedi informazioni sul passaggio selezionato in una nuova chat",
+      actionLabel: "Chiedi informazioni sul passaggio selezionato in una nuova chat",
       busy: "Avvio della chat…",
       note: "Invia solo il passaggio selezionato e il percorso di questo file a una nuova chat quando premi il pulsante. Nient'altro del documento viene condiviso.",
       noModel:
@@ -308,8 +296,7 @@ export const documentToolsResources = {
       note: "Po naciśnięciu przycisku wysyła tylko wybrany fragment i ścieżkę tego pliku do nowego czatu. Nic innego z dokumentu nie jest udostępniane.",
       noModel:
         "Żaden model nie jest dostępny dla nowego czatu. Najpierw otwórz czat w tym obszarze roboczym.",
-      disconnected:
-        "Brak połączenia z hostem. Spróbuj ponownie, gdy wszystko wróci.",
+      disconnected: "Brak połączenia z hostem. Spróbuj ponownie, gdy wszystko wróci.",
       failed: "Nie można rozpocząć czatu. Spróbuj ponownie.",
     },
     openDocuments: {
@@ -331,8 +318,7 @@ export const documentToolsResources = {
       note: "Düğmeye bastığınızda yalnızca seçilen pasajı ve bu dosyanın yolunu yeni bir sohbete gönderir. Belgeden başka hiçbir şey paylaşılmaz.",
       noModel:
         "Yeni bir sohbet için herhangi bir model mevcut değil. Önce bu çalışma alanında bir sohbet açın.",
-      disconnected:
-        "Ana bilgisayara bağlı değil. Geri döndüğünde tekrar deneyin.",
+      disconnected: "Ana bilgisayara bağlı değil. Geri döndüğünde tekrar deneyin.",
       failed: "Sohbet başlatılamadı. Tekrar deneyin.",
     },
     openDocuments: {

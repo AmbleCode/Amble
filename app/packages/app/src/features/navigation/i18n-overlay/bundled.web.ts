@@ -5,9 +5,7 @@ import { enLocalized } from "./locales/en";
 // saved non-English locale swaps in after the chunk arrives; until then the
 // English resources remain the fallback. A failed fetch keeps English rather
 // than blocking startup.
-export function readBundledOverlayLocale(
-  language: string,
-): unknown | Promise<unknown> {
+export function readBundledOverlayLocale(language: string): unknown | Promise<unknown> {
   switch (language) {
     case "en":
       return enLocalized;

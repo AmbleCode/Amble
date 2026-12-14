@@ -6,8 +6,7 @@ export const appBadgeResources = {
     caption: {
       unread:
         "Counts the chats with a reply you haven't seen or an approval or question waiting on you.",
-      needsYou:
-        "Counts the chats that need your input: approvals, questions and unseen failures.",
+      needsYou: "Counts the chats that need your input: approvals, questions and unseen failures.",
       off: "Amble's icon shows no number.",
     },
     closed: {
@@ -22,8 +21,7 @@ export const appBadgeResources = {
       android:
         "This launcher doesn't show numbers on app icons, or Amble's notifications are turned off.",
     },
-    oldHost:
-      "Update Amble on this computer so its alerts can update the number.",
+    oldHost: "Update Amble on this computer so its alerts can update the number.",
   },
   ar: {
     title: "شارة أيقونة التطبيق",
@@ -34,21 +32,18 @@ export const appBadgeResources = {
     },
     caption: {
       unread: "تحصي المحادثات التي فيها رد لم تره أو موافقة أو سؤال بانتظارك.",
-      needsYou:
-        "تحصي المحادثات التي تحتاج إلى إدخالك: الموافقات والأسئلة والإخفاقات غير المقروءة.",
+      needsYou: "تحصي المحادثات التي تحتاج إلى إدخالك: الموافقات والأسئلة والإخفاقات غير المقروءة.",
       off: "لا تعرض أيقونة Amble أي رقم.",
     },
     closed: {
       title: "عندما يكون Amble مغلقًا",
       ios: "تنبيهات الحاسوب تحدّث الرقم. التغييرات الأخرى، وكل شيء عند إيقاف التنبيهات، تظهر عند فتح Amble.",
-      android:
-        "يضع Android علامة على الأيقونة ما دام تنبيه بانتظارك. يتحدّث الرقم عند فتح Amble.",
+      android: "يضع Android علامة على الأيقونة ما دام تنبيه بانتظارك. يتحدّث الرقم عند فتح Amble.",
     },
     blocked: {
       title: "تعذّر عرض الرقم",
       ios: "اسمح لـ Amble بالإشعارات والشارات في إعدادات iOS.",
-      android:
-        "هذا المشغّل لا يعرض أرقامًا على أيقونات التطبيقات، أو أن إشعارات Amble متوقفة.",
+      android: "هذا المشغّل لا يعرض أرقامًا على أيقونات التطبيقات، أو أن إشعارات Amble متوقفة.",
     },
     oldHost: "حدّث Amble على هذا الحاسوب لكي تحدّث تنبيهاته الرقم.",
   },
@@ -78,8 +73,7 @@ export const appBadgeResources = {
       android:
         "Este lanzador no muestra números en los iconos o las notificaciones de Amble están desactivadas.",
     },
-    oldHost:
-      "Actualiza Amble en este equipo para que sus avisos actualicen el número.",
+    oldHost: "Actualiza Amble en este equipo para que sus avisos actualicen el número.",
   },
   fr: {
     title: "Pastille de l’icône",
@@ -118,8 +112,7 @@ export const appBadgeResources = {
       off: "オフ",
     },
     caption: {
-      unread:
-        "未確認の返信がある、または承認や質問があなたを待っているチャットを数えます。",
+      unread: "未確認の返信がある、または承認や質問があなたを待っているチャットを数えます。",
       needsYou: "入力が必要なチャット（承認、質問、未確認の失敗）を数えます。",
       off: "Amble のアイコンに数字は表示されません。",
     },
@@ -132,11 +125,9 @@ export const appBadgeResources = {
     blocked: {
       title: "数字を表示できません",
       ios: "iOS の設定で Amble の通知とバッジを許可してください。",
-      android:
-        "このランチャーはアイコンに数字を表示しないか、Amble の通知がオフになっています。",
+      android: "このランチャーはアイコンに数字を表示しないか、Amble の通知がオフになっています。",
     },
-    oldHost:
-      "このコンピューターの Amble を更新すると、通知で数字が更新されます。",
+    oldHost: "このコンピューターの Amble を更新すると、通知で数字が更新されます。",
   },
   ko: {
     title: "앱 아이콘 배지",
@@ -146,8 +137,7 @@ export const appBadgeResources = {
       off: "끄기",
     },
     caption: {
-      unread:
-        "확인하지 않은 답변이 있거나 승인 또는 질문이 기다리는 채팅을 셉니다.",
+      unread: "확인하지 않은 답변이 있거나 승인 또는 질문이 기다리는 채팅을 셉니다.",
       needsYou: "입력이 필요한 채팅(승인, 질문, 확인하지 않은 실패)을 셉니다.",
       off: "Amble 아이콘에 숫자를 표시하지 않습니다.",
     },
@@ -160,8 +150,7 @@ export const appBadgeResources = {
     blocked: {
       title: "숫자를 표시할 수 없음",
       ios: "iOS 설정에서 Amble의 알림과 배지를 허용하세요.",
-      android:
-        "이 런처는 아이콘에 숫자를 표시하지 않거나 Amble 알림이 꺼져 있습니다.",
+      android: "이 런처는 아이콘에 숫자를 표시하지 않거나 Amble 알림이 꺼져 있습니다.",
     },
     oldHost: "알림이 숫자를 갱신하도록 이 컴퓨터의 Amble을 업데이트하세요.",
   },
@@ -191,8 +180,7 @@ export const appBadgeResources = {
       android:
         "Este launcher não mostra números nos ícones, ou as notificações do Amble estão desativadas.",
     },
-    oldHost:
-      "Atualize o Amble neste computador para que os alertas dele atualizem o número.",
+    oldHost: "Atualize o Amble neste computador para que os alertas dele atualizem o número.",
   },
   ru: {
     title: "Значок на иконке приложения",
@@ -217,11 +205,9 @@ export const appBadgeResources = {
     blocked: {
       title: "Не удаётся показать число",
       ios: "Разрешите уведомления и значки для Amble в настройках iOS.",
-      android:
-        "Этот лаунчер не показывает числа на иконках, или уведомления Amble выключены.",
+      android: "Этот лаунчер не показывает числа на иконках, или уведомления Amble выключены.",
     },
-    oldHost:
-      "Обновите Amble на этом компьютере, чтобы его уведомления обновляли число.",
+    oldHost: "Обновите Amble на этом компьютере, чтобы его уведомления обновляли число.",
   },
   uk: {
     title: "Позначка на значку застосунку",
@@ -246,11 +232,9 @@ export const appBadgeResources = {
     blocked: {
       title: "Не вдається показати число",
       ios: "Дозвольте сповіщення та позначки для Amble в налаштуваннях iOS.",
-      android:
-        "Цей лаунчер не показує чисел на значках, або сповіщення Amble вимкнено.",
+      android: "Цей лаунчер не показує чисел на значках, або сповіщення Amble вимкнено.",
     },
-    oldHost:
-      "Оновіть Amble на цьому комп’ютері, щоб його сповіщення оновлювали число.",
+    oldHost: "Оновіть Amble на цьому комп’ютері, щоб його сповіщення оновлювали число.",
   },
   "zh-CN": {
     title: "应用图标角标",
@@ -263,8 +247,7 @@ export const appBadgeResources = {
     closed: {
       title: "Amble 关闭时",
       ios: "电脑发来的提醒会更新数字。其他变化，以及关闭提醒时的所有变化，会在打开 Amble 后显示。",
-      android:
-        "有提醒待处理时，Android 会在图标上做标记。数字在打开 Amble 后更新。",
+      android: "有提醒待处理时，Android 会在图标上做标记。数字在打开 Amble 后更新。",
     },
     blocked: {
       title: "无法显示数字",
@@ -386,8 +369,7 @@ export const appBadgeResources = {
       android:
         "Ten program uruchamiający nie wyświetla liczb na ikonach aplikacji lub powiadomienia Amble są wyłączone.",
     },
-    oldHost:
-      "Zaktualizuj Amble na tym komputerze, aby jego alerty mogły aktualizować numer.",
+    oldHost: "Zaktualizuj Amble na tym komputerze, aby jego alerty mogły aktualizować numer.",
   },
   tr: {
     title: "Uygulama simgesi rozeti",
@@ -433,8 +415,7 @@ export const appBadgeResources = {
     closed: {
       title: "當 Amble 關閉時",
       ios: "計算機的警報會更新該數字。其他變更以及任何警報關閉的內容都會在您開啟 Amble 時顯示。",
-      android:
-        "Android 標記等待警報時的圖示。當您開啟 Amble 時，該數字會更新。",
+      android: "Android 標記等待警報時的圖示。當您開啟 Amble 時，該數字會更新。",
     },
     blocked: {
       title: "號碼無法顯示",

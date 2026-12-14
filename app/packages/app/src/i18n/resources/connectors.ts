@@ -9,17 +9,14 @@ export const connectorsResources = {
     hint: "Connect an app's own server to the agents on this computer. Sign in or add a key. Every tool asks first, and change actions stay off until you allow them.",
     search: "Search apps",
     empty: "No apps match your search.",
-    offline:
-      "App connections are unavailable until this computer is connected.",
-    olderHost:
-      "Update the Amble app on this computer to connect apps from this list.",
+    offline: "App connections are unavailable until this computer is connected.",
+    olderHost: "Update the Amble app on this computer to connect apps from this list.",
     denied: "Only the owner of this computer can connect apps.",
     loading: "Reading the app catalogue…",
     loadError: "Couldn't read the app catalogue. ({{code}})",
     retry: "Try again",
     refresh: "Refresh",
-    preview:
-      "{{name}} is in the vendor's preview. Its server may change or stop working.",
+    preview: "{{name}} is in the vendor's preview. Its server may change or stop working.",
     appRegistration:
       "{{name}} requires an app you register with the vendor before sign-in can work.",
     keyAt: "Create a key at {{host}}.",
@@ -46,8 +43,7 @@ export const connectorsResources = {
       "This deletes the saved key or token and removes the server this screen added. A server you registered by hand is kept.",
     actionDone: "{{name}}: {{state}}",
     errorWithCode: "Something went wrong ({{code}}).",
-    testUnsupported:
-      "This app has no documented test address. A saved key is not verified.",
+    testUnsupported: "This app has no documented test address. A saved key is not verified.",
     testFailed: "The test did not succeed.",
     openAccount: "Account and shared links",
     openAgentTools: "Agent tools",
@@ -70,20 +66,16 @@ export const connectorsResources = {
     toolsLoading: "Reading the tools from {{name}}…",
     toolsEmpty: "{{name}}'s server reports no tools.",
     toolsNoMatch: "No tools match your search.",
-    toolsPartial:
-      "Showing {{count}} tools. The server has more, or some could not be shown.",
+    toolsPartial: "Showing {{count}} tools. The server has more, or some could not be shown.",
     toolsOffline: "The tool list is available when {{computer}} is connected.",
     toolsOlderHost: "Update Amble on {{computer}} to see this app's tools.",
     toolsError: "Couldn't list the tools. ({{code}})",
     modeOauth: "Sign in",
     modeKey: "Use a key",
     modeLabel: "How to connect",
-    waitingHint:
-      "Finish signing in in the browser on {{computer}}. This page updates by itself.",
-    reconnectOauth:
-      "Your sign-in to {{name}} ended or failed. Sign in again to keep using it.",
-    reconnectKey:
-      "{{name}} did not accept the saved key. Replace it to keep using this app.",
+    waitingHint: "Finish signing in in the browser on {{computer}}. This page updates by itself.",
+    reconnectOauth: "Your sign-in to {{name}} ended or failed. Sign in again to keep using it.",
+    reconnectKey: "{{name}} did not accept the saved key. Replace it to keep using this app.",
     connectedHint:
       "Connected. Agents on {{computer}} can use {{name}}, and Amble asks before each action.",
     checkSignIn: "Check sign-in",
@@ -151,18 +143,15 @@ export const connectorsResources = {
     useDifferentClient: "Use a different client",
     errors_MCP_OAUTH_PORT_BUSY:
       "That return port is already in use. Close what is using it, or choose another port and update the address with the vendor.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "The return port must be a whole number from 1024 to 65535.",
+    errors_MCP_OAUTH_PORT_INVALID: "The return port must be a whole number from 1024 to 65535.",
   },
   es: {
     title: "Conexiones de apps",
     hint: "Conecta el servidor propio de una app con los agentes de este ordenador. Inicia sesión o añade una clave. Cada herramienta pregunta antes, y las acciones de cambio siguen desactivadas hasta que las permitas.",
     search: "Buscar apps",
     empty: "Ninguna app coincide con tu búsqueda.",
-    offline:
-      "Las conexiones de apps no están disponibles hasta que este ordenador esté conectado.",
-    olderHost:
-      "Actualiza la app Amble de este ordenador para conectar apps desde esta lista.",
+    offline: "Las conexiones de apps no están disponibles hasta que este ordenador esté conectado.",
+    olderHost: "Actualiza la app Amble de este ordenador para conectar apps desde esta lista.",
     denied: "Solo el propietario de este ordenador puede conectar apps.",
     loading: "Leyendo el catálogo de apps…",
     loadError: "No se pudo leer el catálogo de apps. ({{code}})",
@@ -184,8 +173,7 @@ export const connectorsResources = {
     connect: "Conectar",
     connectOAuth: "Iniciar sesión con {{name}}",
     keyLabel: "Clave de {{name}}",
-    keyHint:
-      "La clave se guarda en este ordenador y nunca se vuelve a mostrar.",
+    keyHint: "La clave se guarda en este ordenador y nunca se vuelve a mostrar.",
     clientId: "ID de cliente OAuth",
     clientSecret: "Secreto de cliente OAuth",
     test: "Probar",
@@ -223,10 +211,8 @@ export const connectorsResources = {
     toolsNoMatch: "Ninguna herramienta coincide con tu búsqueda.",
     toolsPartial:
       "Se muestran {{count}} herramientas. El servidor tiene más, o algunas no se pudieron mostrar.",
-    toolsOffline:
-      "La lista de herramientas está disponible cuando {{computer}} está conectado.",
-    toolsOlderHost:
-      "Actualiza Amble en {{computer}} para ver las herramientas de esta app.",
+    toolsOffline: "La lista de herramientas está disponible cuando {{computer}} está conectado.",
+    toolsOlderHost: "Actualiza Amble en {{computer}} para ver las herramientas de esta app.",
     toolsError: "No se pudieron listar las herramientas. ({{code}})",
     modeOauth: "Iniciar sesión",
     modeKey: "Usar una clave",
@@ -235,8 +221,7 @@ export const connectorsResources = {
       "Termina de iniciar sesión en el navegador en {{computer}}. Esta página se actualiza sola.",
     reconnectOauth:
       "Tu inicio de sesión en {{name}} terminó o falló. Inicia sesión de nuevo para seguir usándola.",
-    reconnectKey:
-      "{{name}} no aceptó la clave guardada. Sustitúyela para seguir usando esta app.",
+    reconnectKey: "{{name}} no aceptó la clave guardada. Sustitúyela para seguir usando esta app.",
     connectedHint:
       "Conectada. Los agentes de {{computer}} pueden usar {{name}}, y Amble pregunta antes de cada acción.",
     checkSignIn: "Comprobar inicio de sesión",
@@ -312,8 +297,7 @@ export const connectorsResources = {
     hint: "Connectez le serveur propre à une app aux agents de cet ordinateur. Connectez-vous ou ajoutez une clé. Chaque outil demande d'abord, et les actions de modification restent désactivées jusqu'à votre autorisation.",
     search: "Rechercher des apps",
     empty: "Aucune app ne correspond à votre recherche.",
-    offline:
-      "Les connexions d'apps sont indisponibles tant que cet ordinateur n'est pas connecté.",
+    offline: "Les connexions d'apps sont indisponibles tant que cet ordinateur n'est pas connecté.",
     olderHost:
       "Mettez à jour l'app Amble sur cet ordinateur pour connecter des apps depuis cette liste.",
     denied: "Seul le propriétaire de cet ordinateur peut connecter des apps.",
@@ -337,8 +321,7 @@ export const connectorsResources = {
     connect: "Connecter",
     connectOAuth: "Se connecter avec {{name}}",
     keyLabel: "Clé {{name}}",
-    keyHint:
-      "La clé est stockée sur cet ordinateur et n'est plus jamais affichée.",
+    keyHint: "La clé est stockée sur cet ordinateur et n'est plus jamais affichée.",
     clientId: "ID client OAuth",
     clientSecret: "Secret client OAuth",
     test: "Tester",
@@ -376,10 +359,8 @@ export const connectorsResources = {
     toolsNoMatch: "Aucun outil ne correspond à votre recherche.",
     toolsPartial:
       "{{count}} outils affichés. Le serveur en a davantage, ou certains n'ont pas pu être affichés.",
-    toolsOffline:
-      "La liste des outils est disponible quand {{computer}} est connecté.",
-    toolsOlderHost:
-      "Mettez à jour Amble sur {{computer}} pour voir les outils de cette app.",
+    toolsOffline: "La liste des outils est disponible quand {{computer}} est connecté.",
+    toolsOlderHost: "Mettez à jour Amble sur {{computer}} pour voir les outils de cette app.",
     toolsError: "Impossible de lister les outils. ({{code}})",
     modeOauth: "Se connecter",
     modeKey: "Utiliser une clé",
@@ -414,8 +395,7 @@ export const connectorsResources = {
     copy: "Copier",
     copied: "Copié",
     stepCredentialsTitle: "Collez l'ID client",
-    clientSecretHint:
-      "Ajoutez le secret seulement si l'éditeur en a fourni un.",
+    clientSecretHint: "Ajoutez le secret seulement si l'éditeur en a fourni un.",
     stepSignInTitle: "Connectez-vous",
     stepKeyCreateTitle: "Créez une clé",
     stepKeyPasteTitle: "Collez la clé",
@@ -466,17 +446,14 @@ export const connectorsResources = {
     hint: "Conecte o servidor próprio de um app aos agentes deste computador. Entre ou adicione uma chave. Cada ferramenta pergunta antes, e as ações de alteração ficam desativadas até você permitir.",
     search: "Pesquisar apps",
     empty: "Nenhum app corresponde à sua pesquisa.",
-    offline:
-      "As conexões de apps ficam indisponíveis até este computador estar conectado.",
-    olderHost:
-      "Atualize o app Amble neste computador para conectar apps desta lista.",
+    offline: "As conexões de apps ficam indisponíveis até este computador estar conectado.",
+    olderHost: "Atualize o app Amble neste computador para conectar apps desta lista.",
     denied: "Somente o proprietário deste computador pode conectar apps.",
     loading: "Lendo o catálogo de apps…",
     loadError: "Não foi possível ler o catálogo de apps. ({{code}})",
     retry: "Tentar novamente",
     refresh: "Atualizar",
-    preview:
-      "{{name}} está na prévia do fornecedor. O servidor pode mudar ou parar de funcionar.",
+    preview: "{{name}} está na prévia do fornecedor. O servidor pode mudar ou parar de funcionar.",
     appRegistration:
       "{{name}} exige um app que você registra no fornecedor para o login funcionar.",
     keyAt: "Crie uma chave em {{host}}.",
@@ -529,20 +506,15 @@ export const connectorsResources = {
     toolsNoMatch: "Nenhuma ferramenta corresponde à sua busca.",
     toolsPartial:
       "Mostrando {{count}} ferramentas. O servidor tem mais, ou algumas não puderam ser mostradas.",
-    toolsOffline:
-      "A lista de ferramentas fica disponível quando {{computer}} está conectado.",
-    toolsOlderHost:
-      "Atualize o Amble em {{computer}} para ver as ferramentas deste app.",
+    toolsOffline: "A lista de ferramentas fica disponível quando {{computer}} está conectado.",
+    toolsOlderHost: "Atualize o Amble em {{computer}} para ver as ferramentas deste app.",
     toolsError: "Não foi possível listar as ferramentas. ({{code}})",
     modeOauth: "Entrar",
     modeKey: "Usar uma chave",
     modeLabel: "Como conectar",
-    waitingHint:
-      "Conclua o login no navegador em {{computer}}. Esta página se atualiza sozinha.",
-    reconnectOauth:
-      "Seu login em {{name}} expirou ou falhou. Entre de novo para continuar usando.",
-    reconnectKey:
-      "{{name}} não aceitou a chave salva. Substitua-a para continuar usando este app.",
+    waitingHint: "Conclua o login no navegador em {{computer}}. Esta página se atualiza sozinha.",
+    reconnectOauth: "Seu login em {{name}} expirou ou falhou. Entre de novo para continuar usando.",
+    reconnectKey: "{{name}} não aceitou a chave salva. Substitua-a para continuar usando este app.",
     connectedHint:
       "Conectado. Os agentes em {{computer}} podem usar {{name}}, e o Amble pergunta antes de cada ação.",
     checkSignIn: "Verificar login",
@@ -618,8 +590,7 @@ export const connectorsResources = {
     hint: "Подключите собственный сервер приложения к агентам на этом компьютере. Войдите или добавьте ключ. Каждый инструмент сначала спрашивает, а изменения выключены, пока вы их не разрешите.",
     search: "Поиск приложений",
     empty: "Нет приложений, подходящих под запрос.",
-    offline:
-      "Подключения приложений недоступны, пока этот компьютер не подключён.",
+    offline: "Подключения приложений недоступны, пока этот компьютер не подключён.",
     olderHost:
       "Обновите приложение Amble на этом компьютере, чтобы подключать приложения из списка.",
     denied: "Подключать приложения может только владелец этого компьютера.",
@@ -682,16 +653,13 @@ export const connectorsResources = {
     toolsPartial:
       "Показано инструментов: {{count}}. На сервере их больше, или некоторые не удалось показать.",
     toolsOffline: "Список инструментов доступен, когда {{computer}} подключён.",
-    toolsOlderHost:
-      "Обновите Amble на {{computer}}, чтобы увидеть инструменты этого приложения.",
+    toolsOlderHost: "Обновите Amble на {{computer}}, чтобы увидеть инструменты этого приложения.",
     toolsError: "Не удалось получить список инструментов. ({{code}})",
     modeOauth: "Войти",
     modeKey: "Использовать ключ",
     modeLabel: "Способ подключения",
-    waitingHint:
-      "Завершите вход в браузере на {{computer}}. Эта страница обновится сама.",
-    reconnectOauth:
-      "Вход в {{name}} истёк или не удался. Войдите снова, чтобы продолжить работу.",
+    waitingHint: "Завершите вход в браузере на {{computer}}. Эта страница обновится сама.",
+    reconnectOauth: "Вход в {{name}} истёк или не удался. Войдите снова, чтобы продолжить работу.",
     reconnectKey:
       "{{name}} не принял сохранённый ключ. Замените его, чтобы продолжить пользоваться приложением.",
     connectedHint:
@@ -761,18 +729,15 @@ export const connectorsResources = {
     useDifferentClient: "Другой клиент",
     errors_MCP_OAUTH_PORT_BUSY:
       "Этот порт возврата уже занят. Закройте то, что его использует, или выберите другой порт и обновите адрес у поставщика.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "Порт возврата должен быть целым числом от 1024 до 65535.",
+    errors_MCP_OAUTH_PORT_INVALID: "Порт возврата должен быть целым числом от 1024 до 65535.",
   },
   uk: {
     title: "Підключення застосунків",
     hint: "Підключіть власний сервер застосунку до агентів на цьому комп'ютері. Увійдіть або додайте ключ. Кожен інструмент спершу питає, а зміни вимкнені, доки ви їх не дозволите.",
     search: "Пошук застосунків",
     empty: "Немає застосунків, що відповідають запиту.",
-    offline:
-      "Підключення застосунків недоступні, доки цей комп'ютер не підключено.",
-    olderHost:
-      "Оновіть застосунок Amble на цьому комп'ютері, щоб підключати застосунки зі списку.",
+    offline: "Підключення застосунків недоступні, доки цей комп'ютер не підключено.",
+    olderHost: "Оновіть застосунок Amble на цьому комп'ютері, щоб підключати застосунки зі списку.",
     denied: "Підключати застосунки може лише власник цього комп'ютера.",
     loading: "Читання каталогу застосунків…",
     loadError: "Не вдалося прочитати каталог застосунків. ({{code}})",
@@ -832,18 +797,14 @@ export const connectorsResources = {
     toolsNoMatch: "Немає інструментів, що відповідають запиту.",
     toolsPartial:
       "Показано інструментів: {{count}}. На сервері їх більше, або деякі не вдалося показати.",
-    toolsOffline:
-      "Список інструментів доступний, коли {{computer}} підключено.",
-    toolsOlderHost:
-      "Оновіть Amble на {{computer}}, щоб побачити інструменти цього застосунку.",
+    toolsOffline: "Список інструментів доступний, коли {{computer}} підключено.",
+    toolsOlderHost: "Оновіть Amble на {{computer}}, щоб побачити інструменти цього застосунку.",
     toolsError: "Не вдалося отримати список інструментів. ({{code}})",
     modeOauth: "Увійти",
     modeKey: "Використати ключ",
     modeLabel: "Спосіб підключення",
-    waitingHint:
-      "Завершіть вхід у браузері на {{computer}}. Ця сторінка оновиться сама.",
-    reconnectOauth:
-      "Вхід у {{name}} завершився або не вдався. Увійдіть знову, щоб продовжити.",
+    waitingHint: "Завершіть вхід у браузері на {{computer}}. Ця сторінка оновиться сама.",
+    reconnectOauth: "Вхід у {{name}} завершився або не вдався. Увійдіть знову, щоб продовжити.",
     reconnectKey:
       "{{name}} не прийняв збережений ключ. Замініть його, щоб і далі користуватися застосунком.",
     connectedHint:
@@ -913,8 +874,7 @@ export const connectorsResources = {
     useDifferentClient: "Інший клієнт",
     errors_MCP_OAUTH_PORT_BUSY:
       "Цей порт повернення вже зайнятий. Закрийте те, що його використовує, або виберіть інший порт і оновіть адресу в постачальника.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "Порт повернення має бути цілим числом від 1024 до 65535.",
+    errors_MCP_OAUTH_PORT_INVALID: "Порт повернення має бути цілим числом від 1024 до 65535.",
   },
   ar: {
     title: "اتصالات التطبيقات",
@@ -922,17 +882,14 @@ export const connectorsResources = {
     search: "البحث في التطبيقات",
     empty: "لا توجد تطبيقات تطابق بحثك.",
     offline: "اتصالات التطبيقات غير متاحة حتى يتصل هذا الكمبيوتر.",
-    olderHost:
-      "حدّث تطبيق Amble على هذا الكمبيوتر لربط التطبيقات من هذه القائمة.",
+    olderHost: "حدّث تطبيق Amble على هذا الكمبيوتر لربط التطبيقات من هذه القائمة.",
     denied: "يمكن لمالك هذا الكمبيوتر فقط ربط التطبيقات.",
     loading: "جارٍ قراءة كتالوج التطبيقات…",
     loadError: "تعذّرت قراءة كتالوج التطبيقات. ({{code}})",
     retry: "حاول مرة أخرى",
     refresh: "تحديث",
-    preview:
-      "{{name}} في المعاينة لدى المزوّد. قد يتغير خادمه أو يتوقف عن العمل.",
-    appRegistration:
-      "يتطلب {{name}} تطبيقًا تسجّله لدى المزوّد حتى يعمل تسجيل الدخول.",
+    preview: "{{name}} في المعاينة لدى المزوّد. قد يتغير خادمه أو يتوقف عن العمل.",
+    appRegistration: "يتطلب {{name}} تطبيقًا تسجّله لدى المزوّد حتى يعمل تسجيل الدخول.",
     keyAt: "أنشئ مفتاحًا على {{host}}.",
     oauthOn: "تُكمل تسجيل الدخول في متصفح على {{computer}}.",
     endpoint: "الخادم: {{host}}",
@@ -957,8 +914,7 @@ export const connectorsResources = {
       "سيحذف هذا المفتاح أو الرمز المحفوظ ويزيل الخادم الذي أضافته هذه الشاشة. يبقى الخادم الذي سجّلته يدويًا.",
     actionDone: "{{name}}: {{state}}",
     errorWithCode: "حدث خطأ ما ({{code}}).",
-    testUnsupported:
-      "لا يملك هذا التطبيق عنوان اختبار موثقًا. المفتاح المحفوظ غير مُتحقق منه.",
+    testUnsupported: "لا يملك هذا التطبيق عنوان اختبار موثقًا. المفتاح المحفوظ غير مُتحقق منه.",
     testFailed: "لم ينجح الاختبار.",
     openAccount: "الحساب والروابط المشتركة",
     openAgentTools: "أدوات الوكلاء",
@@ -974,27 +930,22 @@ export const connectorsResources = {
     appCommandNotRunningError:
       "هذه المحادثة لا تعمل، لذا لا يستطيع Amble معرفة ما إذا كانت تملك {{name}}. أرسل أي رسالة لبدئها، ثم استخدم /{{command}} مرة أخرى. تم الاحتفاظ برسالتك. ({{code}})",
     toolsHeading: "الأدوات",
-    toolsListOnly:
-      "ما يقدّمه خادم {{name}} للوكلاء. لا تشغّل هذه القائمة أي شيء ولا تغيّر أي موافقات.",
+    toolsListOnly: "ما يقدّمه خادم {{name}} للوكلاء. لا تشغّل هذه القائمة أي شيء ولا تغيّر أي موافقات.",
     toolsSearch: "البحث في الأدوات",
     toolsSearchClear: "مسح البحث في الأدوات",
     toolsLoading: "جارٍ قراءة أدوات {{name}}…",
     toolsEmpty: "لا يُبلغ خادم {{name}} عن أي أدوات.",
     toolsNoMatch: "لا توجد أدوات تطابق بحثك.",
-    toolsPartial:
-      "يتم عرض {{count}} أداة. لدى الخادم المزيد، أو تعذّر عرض بعضها.",
+    toolsPartial: "يتم عرض {{count}} أداة. لدى الخادم المزيد، أو تعذّر عرض بعضها.",
     toolsOffline: "تتوفر قائمة الأدوات عندما يكون {{computer}} متصلاً.",
     toolsOlderHost: "حدّث Amble على {{computer}} لرؤية أدوات هذا التطبيق.",
     toolsError: "تعذّر سرد الأدوات. ({{code}})",
     modeOauth: "تسجيل الدخول",
     modeKey: "استخدام مفتاح",
     modeLabel: "طريقة الاتصال",
-    waitingHint:
-      "أكمل تسجيل الدخول في المتصفح على {{computer}}. تتحدّث هذه الصفحة تلقائيًا.",
-    reconnectOauth:
-      "انتهى تسجيل الدخول إلى {{name}} أو فشل. سجّل الدخول مجددًا لمواصلة الاستخدام.",
-    reconnectKey:
-      "لم يقبل {{name}} المفتاح المحفوظ. استبدله لمواصلة استخدام هذا التطبيق.",
+    waitingHint: "أكمل تسجيل الدخول في المتصفح على {{computer}}. تتحدّث هذه الصفحة تلقائيًا.",
+    reconnectOauth: "انتهى تسجيل الدخول إلى {{name}} أو فشل. سجّل الدخول مجددًا لمواصلة الاستخدام.",
+    reconnectKey: "لم يقبل {{name}} المفتاح المحفوظ. استبدله لمواصلة استخدام هذا التطبيق.",
     connectedHint:
       "تم الاتصال. يمكن للوكلاء على {{computer}} استخدام {{name}}، ويسأل Amble قبل كل إجراء.",
     checkSignIn: "التحقق من تسجيل الدخول",
@@ -1025,8 +976,7 @@ export const connectorsResources = {
     stepKeyPasteTitle: "الصق المفتاح",
     openConsole: "فتح {{host}}",
     permissionsHeading: "ما يمكن للوكلاء فعله",
-    permissionsAsk:
-      "يسأل Amble قبل كل إجراء. تبقى الإجراءات التي تغيّر الأشياء متوقفة حتى تسمح بها.",
+    permissionsAsk: "يسأل Amble قبل كل إجراء. تبقى الإجراءات التي تغيّر الأشياء متوقفة حتى تسمح بها.",
     perm_read: "القراءة والبحث",
     perm_write: "الإنشاء والتعديل",
     perm_delete: "الحذف",
@@ -1062,8 +1012,7 @@ export const connectorsResources = {
     useDifferentClient: "استخدام عميل آخر",
     errors_MCP_OAUTH_PORT_BUSY:
       "منفذ العودة هذا مستخدم بالفعل. أغلق ما يستخدمه، أو اختر منفذًا آخر وحدّث العنوان لدى المورّد.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "يجب أن يكون منفذ العودة عددًا صحيحًا من 1024 إلى 65535.",
+    errors_MCP_OAUTH_PORT_INVALID: "يجب أن يكون منفذ العودة عددًا صحيحًا من 1024 إلى 65535.",
   },
   ja: {
     title: "アプリの接続",
@@ -1071,8 +1020,7 @@ export const connectorsResources = {
     search: "アプリを検索",
     empty: "検索に一致するアプリはありません。",
     offline: "このコンピュータが接続されるまで、アプリの接続は利用できません。",
-    olderHost:
-      "このコンピュータの Amble アプリを更新して、この一覧からアプリを接続してください。",
+    olderHost: "このコンピュータの Amble アプリを更新して、この一覧からアプリを接続してください。",
     denied: "アプリを接続できるのは、このコンピュータの所有者だけです。",
     loading: "アプリのカタログを読み込み中…",
     loadError: "アプリのカタログを読み込めませんでした。({{code}})",
@@ -1080,8 +1028,7 @@ export const connectorsResources = {
     refresh: "更新",
     preview:
       "{{name}} は提供元のプレビュー段階です。サーバーが変更または停止する可能性があります。",
-    appRegistration:
-      "{{name}} は、提供元に登録したアプリがないとサインインできません。",
+    appRegistration: "{{name}} は、提供元に登録したアプリがないとサインインできません。",
     keyAt: "{{host}} でキーを作成してください。",
     oauthOn: "{{computer}} のブラウザでサインインを完了します。",
     endpoint: "サーバー: {{host}}",
@@ -1116,8 +1063,7 @@ export const connectorsResources = {
     appCommandTag: "アプリ",
     appCommandHint: "<やりたいこと>",
     appCommandReady: "このチャットで{{name}}を使う",
-    appCommandReload:
-      "{{name}}を使うにはこのエージェントを再読み込みしてください",
+    appCommandReload: "{{name}}を使うにはこのエージェントを再読み込みしてください",
     appCommandNotRunning: "{{name}}を使うにはこのチャットを開始してください",
     appCommandReloadError:
       "このチャットは{{name}}を接続する前に始まりました。タブのメニューからエージェントを再読み込みしてから、もう一度送信してください。メッセージは残っています。({{code}})",
@@ -1133,10 +1079,8 @@ export const connectorsResources = {
     toolsNoMatch: "検索に一致するツールはありません。",
     toolsPartial:
       "{{count}}個のツールを表示しています。サーバーにはさらにあるか、一部を表示できませんでした。",
-    toolsOffline:
-      "ツール一覧は{{computer}}が接続されているときに表示できます。",
-    toolsOlderHost:
-      "このアプリのツールを見るには{{computer}}のAmbleを更新してください。",
+    toolsOffline: "ツール一覧は{{computer}}が接続されているときに表示できます。",
+    toolsOlderHost: "このアプリのツールを見るには{{computer}}のAmbleを更新してください。",
     toolsError: "ツールを一覧表示できませんでした。({{code}})",
     modeOauth: "サインイン",
     modeKey: "キーを使う",
@@ -1171,8 +1115,7 @@ export const connectorsResources = {
     copy: "コピー",
     copied: "コピーしました",
     stepCredentialsTitle: "クライアント ID を貼り付け",
-    clientSecretHint:
-      "ベンダーがシークレットを発行した場合のみ入力してください。",
+    clientSecretHint: "ベンダーがシークレットを発行した場合のみ入力してください。",
     stepSignInTitle: "サインイン",
     stepKeyCreateTitle: "キーを作成",
     stepKeyPasteTitle: "キーを貼り付け",
@@ -1215,8 +1158,7 @@ export const connectorsResources = {
     useDifferentClient: "別のクライアントを使う",
     errors_MCP_OAUTH_PORT_BUSY:
       "その戻りポートはすでに使用中です。使用しているものを閉じるか、別のポートを選んでベンダー側のアドレスを更新してください。",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "戻りポートは 1024 から 65535 までの整数にしてください。",
+    errors_MCP_OAUTH_PORT_INVALID: "戻りポートは 1024 から 65535 までの整数にしてください。",
   },
   ko: {
     title: "앱 연결",
@@ -1224,17 +1166,14 @@ export const connectorsResources = {
     search: "앱 검색",
     empty: "검색과 일치하는 앱이 없습니다.",
     offline: "이 컴퓨터가 연결되기 전에는 앱 연결을 사용할 수 없습니다.",
-    olderHost:
-      "이 컴퓨터의 Amble 앱을 업데이트하여 이 목록에서 앱을 연결하세요.",
+    olderHost: "이 컴퓨터의 Amble 앱을 업데이트하여 이 목록에서 앱을 연결하세요.",
     denied: "이 컴퓨터의 소유자만 앱을 연결할 수 있습니다.",
     loading: "앱 카탈로그를 읽는 중…",
     loadError: "앱 카탈로그를 읽을 수 없습니다. ({{code}})",
     retry: "다시 시도",
     refresh: "새로 고침",
-    preview:
-      "{{name}}은(는) 공급업체 미리보기 단계입니다. 서버가 변경되거나 중단될 수 있습니다.",
-    appRegistration:
-      "{{name}}은(는) 공급업체에 등록한 앱이 있어야 로그인이 작동합니다.",
+    preview: "{{name}}은(는) 공급업체 미리보기 단계입니다. 서버가 변경되거나 중단될 수 있습니다.",
+    appRegistration: "{{name}}은(는) 공급업체에 등록한 앱이 있어야 로그인이 작동합니다.",
     keyAt: "{{host}}에서 키를 만드세요.",
     oauthOn: "{{computer}}의 브라우저에서 로그인을 마칩니다.",
     endpoint: "서버: {{host}}",
@@ -1259,8 +1198,7 @@ export const connectorsResources = {
       "저장된 키 또는 토큰을 삭제하고 이 화면이 추가한 서버를 제거합니다. 직접 등록한 서버는 유지됩니다.",
     actionDone: "{{name}}: {{state}}",
     errorWithCode: "문제가 발생했습니다 ({{code}}).",
-    testUnsupported:
-      "이 앱에는 문서화된 테스트 주소가 없습니다. 저장된 키는 검증되지 않았습니다.",
+    testUnsupported: "이 앱에는 문서화된 테스트 주소가 없습니다. 저장된 키는 검증되지 않았습니다.",
     testFailed: "테스트가 실패했습니다.",
     openAccount: "계정 및 공유 링크",
     openAgentTools: "에이전트 도구",
@@ -1283,12 +1221,9 @@ export const connectorsResources = {
     toolsLoading: "{{name}}의 도구를 읽는 중…",
     toolsEmpty: "{{name}} 서버가 보고한 도구가 없습니다.",
     toolsNoMatch: "검색과 일치하는 도구가 없습니다.",
-    toolsPartial:
-      "도구 {{count}}개를 표시합니다. 서버에 더 있거나 일부를 표시할 수 없었습니다.",
-    toolsOffline:
-      "{{computer}}이(가) 연결되어 있을 때 도구 목록을 볼 수 있습니다.",
-    toolsOlderHost:
-      "이 앱의 도구를 보려면 {{computer}}의 Amble을 업데이트하세요.",
+    toolsPartial: "도구 {{count}}개를 표시합니다. 서버에 더 있거나 일부를 표시할 수 없었습니다.",
+    toolsOffline: "{{computer}}이(가) 연결되어 있을 때 도구 목록을 볼 수 있습니다.",
+    toolsOlderHost: "이 앱의 도구를 보려면 {{computer}}의 Amble을 업데이트하세요.",
     toolsError: "도구 목록을 가져오지 못했습니다. ({{code}})",
     modeOauth: "로그인",
     modeKey: "키 사용",
@@ -1329,8 +1264,7 @@ export const connectorsResources = {
     stepKeyPasteTitle: "키 붙여넣기",
     openConsole: "{{host}} 열기",
     permissionsHeading: "에이전트가 할 수 있는 일",
-    permissionsAsk:
-      "Amble은 작업마다 먼저 묻습니다. 변경 작업은 허용하기 전까지 꺼져 있습니다.",
+    permissionsAsk: "Amble은 작업마다 먼저 묻습니다. 변경 작업은 허용하기 전까지 꺼져 있습니다.",
     perm_read: "읽기 및 검색",
     perm_write: "만들기 및 변경",
     perm_delete: "삭제",
@@ -1366,8 +1300,7 @@ export const connectorsResources = {
     useDifferentClient: "다른 클라이언트 사용",
     errors_MCP_OAUTH_PORT_BUSY:
       "이 반환 포트는 이미 사용 중입니다. 사용 중인 항목을 닫거나, 다른 포트를 고르고 공급업체의 주소를 업데이트하세요.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "반환 포트는 1024에서 65535 사이의 정수여야 합니다.",
+    errors_MCP_OAUTH_PORT_INVALID: "반환 포트는 1024에서 65535 사이의 정수여야 합니다.",
   },
   "zh-CN": {
     title: "应用连接",
@@ -1440,8 +1373,7 @@ export const connectorsResources = {
     waitingHint: "请在 {{computer}} 的浏览器中完成登录。此页面会自动更新。",
     reconnectOauth: "{{name}} 的登录已失效或失败。请重新登录以继续使用。",
     reconnectKey: "{{name}} 未接受已保存的密钥。请更换密钥以继续使用此应用。",
-    connectedHint:
-      "已连接。{{computer}} 上的智能体可以使用 {{name}}，Amble 会在每个操作前询问。",
+    connectedHint: "已连接。{{computer}} 上的智能体可以使用 {{name}}，Amble 会在每个操作前询问。",
     checkSignIn: "检查登录",
     signInAgain: "重新登录",
     replaceKey: "更换密钥",
@@ -1459,8 +1391,7 @@ export const connectorsResources = {
     stepClientGeneric:
       "在服务商处注册 OAuth 应用。如需选择类型，请选桌面或本地地址类型，并允许下方的重定向地址。",
     redirectLabel: "重定向地址",
-    redirectNote:
-      "Amble 会在登录时选择一个空闲的本地端口。接受本地地址的服务商会忽略端口。",
+    redirectNote: "Amble 会在登录时选择一个空闲的本地端口。接受本地地址的服务商会忽略端口。",
     copy: "复制",
     copied: "已复制",
     stepCredentialsTitle: "粘贴客户端 ID",
@@ -1470,8 +1401,7 @@ export const connectorsResources = {
     stepKeyPasteTitle: "粘贴密钥",
     openConsole: "打开 {{host}}",
     permissionsHeading: "智能体可以做什么",
-    permissionsAsk:
-      "Amble 会在每个操作前询问。会更改内容的操作在你允许之前保持关闭。",
+    permissionsAsk: "Amble 会在每个操作前询问。会更改内容的操作在你允许之前保持关闭。",
     perm_read: "读取和搜索",
     perm_write: "创建和修改",
     perm_delete: "删除",
@@ -1497,11 +1427,9 @@ export const connectorsResources = {
     popular: "热门",
     stepClientGoogleFixed:
       "在 Google Cloud Console 中，创建类型为“Web 应用”或“桌面应用”的 OAuth 客户端。如果是 Web 应用，请将下面的地址添加为已获授权的重定向 URI。",
-    redirectFixedNote:
-      "请在服务商处登记这个确切的地址。登录时 {{computer}} 上的该端口必须空闲。",
+    redirectFixedNote: "请在服务商处登记这个确切的地址。登录时 {{computer}} 上的该端口必须空闲。",
     callbackPortLabel: "固定返回端口（可选）",
-    callbackPortHint:
-      "留空则由 Amble 选择空闲端口。服务商要求确切的返回地址时再填写。",
+    callbackPortHint: "留空则由 Amble 选择空闲端口。服务商要求确切的返回地址时再填写。",
     callbackPortInvalid: "请输入 1024 到 65535 之间的整数。",
     keptClient: "正在使用你之前输入的客户端 {{clientId}}。",
     useDifferentClient: "使用其他客户端",
@@ -1514,8 +1442,7 @@ export const connectorsResources = {
     hint: "Verbinden Sie den eigenen Server einer App mit den Agenten auf diesem Computer. Melden Sie sich an oder fügen Sie einen Schlüssel hinzu. Jedes Tool fragt zuerst nach und Änderungsaktionen bleiben deaktiviert, bis Sie sie zulassen.",
     search: "Apps suchen",
     empty: "Keine Apps entsprechen Ihrer Suche.",
-    offline:
-      "App-Verbindungen sind erst verfügbar, wenn dieser Computer verbunden ist.",
+    offline: "App-Verbindungen sind erst verfügbar, wenn dieser Computer verbunden ist.",
     olderHost:
       "Aktualisieren Sie die Amble-App auf diesem Computer, um Apps aus dieser Liste zu verbinden.",
     denied: "Nur der Besitzer dieses Computers kann Apps verbinden.",
@@ -1528,8 +1455,7 @@ export const connectorsResources = {
     appRegistration:
       "{{name}} erfordert eine App, die Sie beim Anbieter registrieren müssen, bevor die Anmeldung funktionieren kann.",
     keyAt: "Erstellen Sie einen Schlüssel bei {{host}}.",
-    oauthOn:
-      "Sie haben die Anmeldung in einem Browser am {{computer}} abgeschlossen.",
+    oauthOn: "Sie haben die Anmeldung in einem Browser am {{computer}} abgeschlossen.",
     endpoint: "Server: {{host}}",
     "state_not-connected": "Nicht verbunden",
     state_pending: "Warten auf die Anmeldung",
@@ -1540,8 +1466,7 @@ export const connectorsResources = {
     connect: "Verbinden",
     connectOAuth: "Anmelden mit {{name}}",
     keyLabel: "{{name}}-Taste",
-    keyHint:
-      "Der Schlüssel wird auf diesem Computer gespeichert und nie wieder angezeigt.",
+    keyHint: "Der Schlüssel wird auf diesem Computer gespeichert und nie wieder angezeigt.",
     clientId: "OAuth-Client-ID",
     clientSecret: "OAuth-Client-Geheimnis",
     test: "Prüfen",
@@ -1579,10 +1504,8 @@ export const connectorsResources = {
     toolsNoMatch: "Zu Ihrer Suche passen keine Tools.",
     toolsPartial:
       "Es werden {{count}} Werkzeuge angezeigt. Der Server hat mehr oder einige konnten nicht angezeigt werden.",
-    toolsOffline:
-      "Die Werkzeugliste ist verfügbar, wenn {{computer}} verbunden ist.",
-    toolsOlderHost:
-      "Aktualisieren Sie Amble auf {{computer}}, um die Tools dieser App anzuzeigen.",
+    toolsOffline: "Die Werkzeugliste ist verfügbar, wenn {{computer}} verbunden ist.",
+    toolsOlderHost: "Aktualisieren Sie Amble auf {{computer}}, um die Tools dieser App anzuzeigen.",
     toolsError: "Die Tools konnten nicht aufgelistet werden. ({{code}})",
     modeOauth: "Anmelden",
     modeKey: "Benutzen Sie einen Schlüssel",
@@ -1617,8 +1540,7 @@ export const connectorsResources = {
     copy: "Kopieren",
     copied: "Kopiert",
     stepCredentialsTitle: "Fügen Sie die Client-ID ein",
-    clientSecretHint:
-      "Fügen Sie das Geheimnis nur hinzu, wenn der Anbieter eines ausgegeben hat.",
+    clientSecretHint: "Fügen Sie das Geheimnis nur hinzu, wenn der Anbieter eines ausgegeben hat.",
     stepSignInTitle: "Anmelden",
     stepKeyCreateTitle: "Erstellen Sie einen Schlüssel",
     stepKeyPasteTitle: "Fügen Sie den Schlüssel ein",
@@ -1643,10 +1565,8 @@ export const connectorsResources = {
     scope_gmail_modify: "Etiketten ändern und Post verschieben",
     scope_drive_readonly: "Sehen Sie sich Ihre Drive-Dateien an",
     scope_drive_file: "Dateien, die diese App erstellt oder öffnet",
-    scope_calendar_calendarlist_readonly:
-      "Sehen Sie sich Ihre Kalenderliste an",
-    scope_calendar_events_freebusy:
-      "Sehen Sie, wann Sie frei oder beschäftigt sind",
+    scope_calendar_calendarlist_readonly: "Sehen Sie sich Ihre Kalenderliste an",
+    scope_calendar_events_freebusy: "Sehen Sie, wann Sie frei oder beschäftigt sind",
     scope_calendar_events_readonly: "Lesen Sie Ihre Ereignisse",
     scope_calendar_events: "Ereignisse erstellen und ändern",
     cardConnect: "Verbinden",
@@ -1659,8 +1579,7 @@ export const connectorsResources = {
     callbackPortHint:
       "Lassen Sie es leer und Amble wählt einen freien Port aus. Legen Sie eine fest, wenn der Anbieter eine genaue Rücksendeadresse benötigt.",
     callbackPortInvalid: "Verwenden Sie eine ganze Zahl von 1024 bis 65535.",
-    keptClient:
-      "Verwenden Sie den Client {{clientId}}, den Sie zuvor eingegeben haben.",
+    keptClient: "Verwenden Sie den Client {{clientId}}, den Sie zuvor eingegeben haben.",
     useDifferentClient: "Verwenden Sie einen anderen Client",
     errors_MCP_OAUTH_PORT_BUSY:
       "Dieser Rücklaufanschluss wird bereits verwendet. Schließen Sie, was ihn verwendet, oder wählen Sie einen anderen Port und aktualisieren Sie die Adresse beim Anbieter.",
@@ -1680,8 +1599,7 @@ export const connectorsResources = {
     loadError: "Tidak dapat membaca katalog aplikasi. ({{code}})",
     retry: "Coba lagi",
     refresh: "Muat ulang",
-    preview:
-      "{{name}} ada di pratinjau vendor. Servernya mungkin berubah atau berhenti bekerja.",
+    preview: "{{name}} ada di pratinjau vendor. Servernya mungkin berubah atau berhenti bekerja.",
     appRegistration:
       "{{name}} memerlukan aplikasi yang Anda daftarkan ke vendor agar proses masuk dapat berfungsi.",
     keyAt: "Buat kunci di {{host}}.",
@@ -1696,8 +1614,7 @@ export const connectorsResources = {
     connect: "Menghubungkan",
     connectOAuth: "Masuk dengan {{name}}",
     keyLabel: "tombol {{name}}",
-    keyHint:
-      "Kuncinya disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
+    keyHint: "Kuncinya disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
     clientId: "ID klien OAuth",
     clientSecret: "Rahasia klien OAuth",
     test: "Tes",
@@ -1736,8 +1653,7 @@ export const connectorsResources = {
     toolsPartial:
       "Menampilkan alat {{count}}. Server memiliki lebih banyak, atau beberapa tidak dapat ditampilkan.",
     toolsOffline: "Daftar alat tersedia ketika {{computer}} terhubung.",
-    toolsOlderHost:
-      "Perbarui Amble pada {{computer}} untuk melihat alat aplikasi ini.",
+    toolsOlderHost: "Perbarui Amble pada {{computer}} untuk melihat alat aplikasi ini.",
     toolsError: "Tidak dapat mencantumkan alatnya. ({{code}})",
     modeOauth: "Masuk",
     modeKey: "Gunakan kunci",
@@ -1825,8 +1741,7 @@ export const connectorsResources = {
     empty: "Nessuna app corrisponde alla tua ricerca.",
     offline:
       "Le connessioni alle app non sono disponibili finché questo computer non viene connesso.",
-    olderHost:
-      "Aggiorna l'app Amble su questo computer per connettere le app da questo elenco.",
+    olderHost: "Aggiorna l'app Amble su questo computer per connettere le app da questo elenco.",
     denied: "Solo il proprietario di questo computer può connettere le app.",
     loading: "Leggendo il catalogo delle app...",
     loadError: "Impossibile leggere il catalogo delle app. ({{code}})",
@@ -1848,8 +1763,7 @@ export const connectorsResources = {
     connect: "Collegare",
     connectOAuth: "Accedi con {{name}}",
     keyLabel: "tasto {{name}}.",
-    keyHint:
-      "La chiave è memorizzata su questo computer e non verrà mai più mostrata.",
+    keyHint: "La chiave è memorizzata su questo computer e non verrà mai più mostrata.",
     clientId: "ID client OAuth",
     clientSecret: "Segreto client OAuth",
     test: "Test",
@@ -1887,10 +1801,8 @@ export const connectorsResources = {
     toolsNoMatch: "Nessuno strumento corrisponde alla tua ricerca.",
     toolsPartial:
       "Visualizzazione di {{count}} strumenti. Il server ne ha di più oppure non è stato possibile mostrarne alcuni.",
-    toolsOffline:
-      "L'elenco degli strumenti è disponibile quando {{computer}} è connesso.",
-    toolsOlderHost:
-      "Aggiorna Amble il {{computer}} per vedere gli strumenti di questa app.",
+    toolsOffline: "L'elenco degli strumenti è disponibile quando {{computer}} è connesso.",
+    toolsOlderHost: "Aggiorna Amble il {{computer}} per vedere gli strumenti di questa app.",
     toolsError: "Impossibile elencare gli strumenti. ({{code}})",
     modeOauth: "Accedi",
     modeKey: "Usa una chiave",
@@ -1925,8 +1837,7 @@ export const connectorsResources = {
     copy: "Copia",
     copied: "Copiato",
     stepCredentialsTitle: "Incolla l'ID cliente",
-    clientSecretHint:
-      "Aggiungi il segreto solo se il fornitore ne ha rilasciato uno.",
+    clientSecretHint: "Aggiungi il segreto solo se il fornitore ne ha rilasciato uno.",
     stepSignInTitle: "Accedi",
     stepKeyCreateTitle: "Crea una chiave",
     stepKeyPasteTitle: "Incolla la chiave",
@@ -1951,8 +1862,7 @@ export const connectorsResources = {
     scope_gmail_modify: "Modifica le etichette e sposta la posta",
     scope_drive_readonly: "Visualizza i tuoi file di Drive",
     scope_drive_file: "File creati o aperti da questa app",
-    scope_calendar_calendarlist_readonly:
-      "Visualizza l'elenco del tuo calendario",
+    scope_calendar_calendarlist_readonly: "Visualizza l'elenco del tuo calendario",
     scope_calendar_events_freebusy: "Scopri quando sei libero o occupato",
     scope_calendar_events_readonly: "Leggi i tuoi eventi",
     scope_calendar_events: "Creare e modificare eventi",
@@ -1978,10 +1888,8 @@ export const connectorsResources = {
     hint: "Połącz własny serwer aplikacji z agentami na tym komputerze. Zaloguj się lub dodaj klucz. Każde narzędzie najpierw pyta, a zmiany pozostają wyłączone, dopóki im nie pozwolisz.",
     search: "Wyszukaj aplikacje",
     empty: "Żadna aplikacja nie pasuje do Twojego wyszukiwania.",
-    offline:
-      "Połączenia aplikacji są niedostępne, dopóki ten komputer nie zostanie podłączony.",
-    olderHost:
-      "Zaktualizuj aplikację Amble na tym komputerze, aby łączyć aplikacje z tej listy.",
+    offline: "Połączenia aplikacji są niedostępne, dopóki ten komputer nie zostanie podłączony.",
+    olderHost: "Zaktualizuj aplikację Amble na tym komputerze, aby łączyć aplikacje z tej listy.",
     denied: "Tylko właściciel tego komputera może łączyć aplikacje.",
     loading: "Czytając katalog aplikacji…",
     loadError: "Nie można odczytać katalogu aplikacji. ({{code}})",
@@ -2003,8 +1911,7 @@ export const connectorsResources = {
     connect: "Łączyć",
     connectOAuth: "Zaloguj się za pomocą {{name}}",
     keyLabel: "klawisz {{name}}.",
-    keyHint:
-      "Klucz jest przechowywany na tym komputerze i nigdy więcej nie będzie pokazywany.",
+    keyHint: "Klucz jest przechowywany na tym komputerze i nigdy więcej nie będzie pokazywany.",
     clientId: "Identyfikator klienta OAuth",
     clientSecret: "Sekret klienta OAuth",
     test: "Test",
@@ -2042,10 +1949,8 @@ export const connectorsResources = {
     toolsNoMatch: "Żadne narzędzia nie pasują do Twojego wyszukiwania.",
     toolsPartial:
       "Wyświetlanie {{count}} narzędzi. Na serwerze jest ich więcej lub niektórych nie można było wyświetlić.",
-    toolsOffline:
-      "Lista narzędzi jest dostępna, gdy podłączone jest {{computer}}.",
-    toolsOlderHost:
-      "Zaktualizuj Amble na {{computer}}, aby zobaczyć narzędzia tej aplikacji.",
+    toolsOffline: "Lista narzędzi jest dostępna, gdy podłączone jest {{computer}}.",
+    toolsOlderHost: "Zaktualizuj Amble na {{computer}}, aby zobaczyć narzędzia tej aplikacji.",
     toolsError: "Nie udało się wyświetlić listy narzędzi. ({{code}})",
     modeOauth: "Zaloguj się",
     modeKey: "Użyj klucza",
@@ -2106,8 +2011,7 @@ export const connectorsResources = {
     scope_drive_readonly: "Zobacz swoje pliki na Dysku",
     scope_drive_file: "Pliki tworzone lub otwierane przez tę aplikację",
     scope_calendar_calendarlist_readonly: "Zobacz listę swoich kalendarzy",
-    scope_calendar_events_freebusy:
-      "Zobacz, kiedy jesteś wolny, a kiedy zajęty",
+    scope_calendar_events_freebusy: "Zobacz, kiedy jesteś wolny, a kiedy zajęty",
     scope_calendar_events_readonly: "Przeczytaj swoje wydarzenia",
     scope_calendar_events: "Twórz i zmieniaj wydarzenia",
     cardConnect: "Łączyć",
@@ -2120,8 +2024,7 @@ export const connectorsResources = {
     callbackPortHint:
       "Pozostaw puste, a Amble wybierze wolny port. Ustaw tę opcję, jeśli sprzedawca potrzebuje dokładnego adresu zwrotnego.",
     callbackPortInvalid: "Użyj liczby całkowitej od 1024 do 65535.",
-    keptClient:
-      "Korzystanie z klienta {{clientId}}, który wprowadziłeś wcześniej.",
+    keptClient: "Korzystanie z klienta {{clientId}}, który wprowadziłeś wcześniej.",
     useDifferentClient: "Użyj innego klienta",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ten port zwrotny jest już używany. Zamknij to, co go używa, lub wybierz inny port i zaktualizuj adres u dostawcy.",
@@ -2133,8 +2036,7 @@ export const connectorsResources = {
     hint: "Bir uygulamanın kendi sunucusunu bu bilgisayardaki aracılara bağlayın. Oturum açın veya bir anahtar ekleyin. Her araç önce sorar ve değişiklik eylemleri siz izin verene kadar kapalı kalır.",
     search: "Uygulamaları arayın",
     empty: "Aramanızla eşleşen uygulama yok.",
-    offline:
-      "Bu bilgisayar bağlanana kadar uygulama bağlantıları kullanılamaz.",
+    offline: "Bu bilgisayar bağlanana kadar uygulama bağlantıları kullanılamaz.",
     olderHost:
       "Bu listedeki uygulamalara bağlanmak için bu bilgisayardaki Amble uygulamasını güncelleyin.",
     denied: "Yalnızca bu bilgisayarın sahibi uygulamalara bağlanabilir.",
@@ -2142,8 +2044,7 @@ export const connectorsResources = {
     loadError: "Uygulama kataloğu okunamadı. ({{code}})",
     retry: "Yeniden Dene",
     refresh: "Yenile",
-    preview:
-      "{{name}} satıcının önizlemesinde. Sunucusu değişebilir veya çalışmayı durdurabilir.",
+    preview: "{{name}} satıcının önizlemesinde. Sunucusu değişebilir veya çalışmayı durdurabilir.",
     appRegistration:
       "{{name}}, oturum açmanın çalışabilmesi için satıcıya kaydettiğiniz bir uygulamayı gerektirir.",
     keyAt: "{{host}} konumunda bir anahtar oluşturun.",
@@ -2197,8 +2098,7 @@ export const connectorsResources = {
     toolsPartial:
       "{{count}} araç gösteriliyor. Sunucuda daha fazlası var veya bazıları gösterilemedi.",
     toolsOffline: "Takım listesi {{computer}} bağlandığında kullanılabilir.",
-    toolsOlderHost:
-      "Bu uygulamanın araçlarını görmek için {{computer}}'da Amble'ü güncelleyin.",
+    toolsOlderHost: "Bu uygulamanın araçlarını görmek için {{computer}}'da Amble'ü güncelleyin.",
     toolsError: "Araçlar listelenemedi. ({{code}})",
     modeOauth: "Giriş yap",
     modeKey: "Bir anahtar kullanın",
@@ -2276,8 +2176,7 @@ export const connectorsResources = {
     useDifferentClient: "Farklı bir istemci kullan",
     errors_MCP_OAUTH_PORT_BUSY:
       "Bu dönüş portu zaten kullanımda. Onu kullananı kapatın veya başka bir bağlantı noktası seçin ve adresi satıcıyla güncelleyin.",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "Dönüş portu 1024 ila 65535 arasında bir tam sayı olmalıdır.",
+    errors_MCP_OAUTH_PORT_INVALID: "Dönüş portu 1024 ila 65535 arasında bir tam sayı olmalıdır.",
   },
   "zh-TW": {
     title: "應用程式連接",
@@ -2292,8 +2191,7 @@ export const connectorsResources = {
     retry: "再試一次",
     refresh: "重新整理",
     preview: "{{name}} 位於供應商預覽中。其伺服器可能會更改或停止工作。",
-    appRegistration:
-      "{{name}} 需要您在登入之前向供應商註冊的應用程式才能運作。",
+    appRegistration: "{{name}} 需要您在登入之前向供應商註冊的應用程式才能運作。",
     keyAt: "在 {{host}} 處建立一個密鑰。",
     oauthOn: "您在 {{computer}} 上完成在瀏覽器中的登入。",
     endpoint: "伺服器：{{host}}",
@@ -2334,8 +2232,7 @@ export const connectorsResources = {
     appCommandNotRunningError:
       "此聊天未運行，因此 Amble 無法判斷它是否有 {{name}}。發送任何訊息來啟動它，然後再次使用 /{{command}}。您的留言將會保留。 ({{code}})",
     toolsHeading: "工具",
-    toolsListOnly:
-      "{{name}}的伺服器提供什麼代理程式。該清單不運行任何內容，也不會更改任何批准。",
+    toolsListOnly: "{{name}}的伺服器提供什麼代理程式。該清單不運行任何內容，也不會更改任何批准。",
     toolsSearch: "搜尋工具",
     toolsSearchClear: "清除工具搜尋",
     toolsLoading: "從 {{name}} 讀取工具...",
@@ -2370,8 +2267,7 @@ export const connectorsResources = {
     stepClientGeneric:
       "向供應商註冊 OAuth 應用程式。如果詢問，請選擇桌面或本機位址類型，並允許下面的重新導向位址。",
     redirectLabel: "重定向地址",
-    redirectNote:
-      "Amble 在您登入時選擇一個空閒的本機連接埠。接受本機位址的供應商會忽略該連接埠。",
+    redirectNote: "Amble 在您登入時選擇一個空閒的本機連接埠。接受本機位址的供應商會忽略該連接埠。",
     copy: "拷貝",
     copied: "已拷貝",
     stepCredentialsTitle: "貼上客戶端 ID",
@@ -2381,8 +2277,7 @@ export const connectorsResources = {
     stepKeyPasteTitle: "貼上金鑰",
     openConsole: "打開{{host}}",
     permissionsHeading: "代理可以做什麼",
-    permissionsAsk:
-      "Amble 在每個操作之前詢問。在您允許之前，不會採取任何改變事物的行動。",
+    permissionsAsk: "Amble 在每個操作之前詢問。在您允許之前，不會採取任何改變事物的行動。",
     perm_read: "閱讀和搜尋",
     perm_write: "創建和改變",
     perm_delete: "刪除",
@@ -2408,17 +2303,14 @@ export const connectorsResources = {
     popular: "受歡迎的",
     stepClientGoogleFixed:
       "在 Google Cloud Console 中，建立 Web 應用程式或桌面應用程式類型的 OAuth 用戶端。對於 Web 應用程序，請新增以下位址作為授權重定向 URI。",
-    redirectFixedNote:
-      "向供應商註冊該確切地址。當您登入時，{{computer}} 上的連接埠必須空閒。",
+    redirectFixedNote: "向供應商註冊該確切地址。當您登入時，{{computer}} 上的連接埠必須空閒。",
     callbackPortLabel: "固定回流口（選購）",
-    callbackPortHint:
-      "留空，Amble 選擇一個空閒連接埠。當供應商需要準確的退貨地址時設定一。",
+    callbackPortHint: "留空，Amble 選擇一個空閒連接埠。當供應商需要準確的退貨地址時設定一。",
     callbackPortInvalid: "使用 1024 到 65535 之間的整數。",
     keptClient: "使用您先前輸入的客戶端{{clientId}}。",
     useDifferentClient: "使用不同的客戶端",
     errors_MCP_OAUTH_PORT_BUSY:
       "該返回連接埠已被使用。關閉正在使用它的端口，或選擇另一個端口並向供應商更新地址。",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "返回連接埠必須是 1024 到 65535 之間的整數。",
+    errors_MCP_OAUTH_PORT_INVALID: "返回連接埠必須是 1024 到 65535 之間的整數。",
   },
 } as const;

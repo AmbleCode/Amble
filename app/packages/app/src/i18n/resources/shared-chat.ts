@@ -46,8 +46,7 @@ const en = {
   bannerEnded: "Sharing ended.",
   manage: "Manage",
   closeTitle: "End sharing?",
-  closeMessage:
-    "This chat is shared. Closing it ends sharing and disconnects anyone who joined.",
+  closeMessage: "This chat is shared. Closing it ends sharing and disconnects anyone who joined.",
   archiveMessage:
     "This chat is shared. Archiving it ends sharing and disconnects anyone who joined.",
   workspaceMessage:
@@ -62,8 +61,7 @@ const en = {
   reasonManaged: "Bot and Manager chats can't be shared.",
   reasonShared: "This chat is already shared.",
   reasonWorkspace: "The workspace isn't available.",
-  reasonNoRoute:
-    "Turn on local network or remote access on this computer first.",
+  reasonNoRoute: "Turn on local network or remote access on this computer first.",
   reasonPlan: "Sharing a chat needs a paid plan on this computer.",
   reasonLimit: "Too many chats are shared. Stop sharing one first.",
   failed: "Sharing could not be updated. ({{code}})",
@@ -114,10 +112,8 @@ const en = {
   expiredMessage: "Ask the owner for a new link.",
   invalidInvitation:
     "This link doesn't work. It may be incomplete or no longer exist. (WORKSPACE_SHARE_INVITATION_INVALID)",
-  guestsFull:
-    "This link already has 8 people connected. (WORKSPACE_SHARE_GUESTS_FULL)",
-  sendWaiting:
-    "The agent is waiting for the owner to answer a request. Send again afterwards.",
+  guestsFull: "This link already has 8 people connected. (WORKSPACE_SHARE_GUESTS_FULL)",
+  sendWaiting: "The agent is waiting for the owner to answer a request. Send again afterwards.",
   sendLimited: "Too many messages. Wait a minute.",
   unreachable:
     "Could not reach the other computer. Check that it is on and online. (WORKSPACE_SHARE_UNAVAILABLE)",
@@ -126,8 +122,7 @@ const en = {
   viewOnly: "View only",
   viewOnlyHint: "They can read this chat live. They can't send messages.",
   canSend: "Can send messages",
-  canSendHint:
-    "They can message the agent. They can't approve requests or change settings.",
+  canSendHint: "They can message the agent. They can't approve requests or change settings.",
   durationLabel: "Link lasts",
   durationHour: "1 hour",
   durationDay: "1 day",
@@ -140,8 +135,7 @@ const en = {
   onlyYouApprove: "Only you, in your own Amble app, can allow a request.",
   cannotDo:
     "They can't answer permission requests, change the model, mode or settings, or open other chats, files or terminals.",
-  limitsLine:
-    "Up to 8 people at once. Closing or archiving this chat ends sharing.",
+  limitsLine: "Up to 8 people at once. Closing or archiving this chat ends sharing.",
   modeBadge: "Permission mode: {{mode}}. The agent may act without asking.",
   viewOnlyNotice: "View only. You can read this chat but not send messages.",
   renewLink: "Renew link",
@@ -207,16 +201,12 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     stop: "Hören Sie auf zu teilen",
     done: "Fertig",
     ended: "Die Freigabe wurde beendet.",
-    bannerLink:
-      "Jeder mit dem Link kann bis zum {{time}} diesem Chat beitreten.",
+    bannerLink: "Jeder mit dem Link kann bis zum {{time}} diesem Chat beitreten.",
     bannerShared: "Geteilt mit {{names}}. Der Link endet {{time}}.",
-    bannerEnding:
-      "Der Freigabelink endet bald, {{time}}. Erneuern, um es zu behalten.",
+    bannerEnding: "Der Freigabelink endet bald, {{time}}. Erneuern, um es zu behalten.",
     bannerExpired: "Der Freigabelink ist abgelaufen.",
-    bannerClosed:
-      "Die Freigabe wurde beendet, da dieser Chat geschlossen wurde.",
-    bannerAttempts:
-      "Die Freigabe wurde nach zu vielen falschen Beitrittsversuchen beendet.",
+    bannerClosed: "Die Freigabe wurde beendet, da dieser Chat geschlossen wurde.",
+    bannerAttempts: "Die Freigabe wurde nach zu vielen falschen Beitrittsversuchen beendet.",
     bannerEnded: "Die Freigabe wurde beendet.",
     manage: "Verwalten",
     closeTitle: "Teilen beenden?",
@@ -241,13 +231,11 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
       "Aktivieren Sie zuerst das lokale Netzwerk oder den Fernzugriff auf diesem Computer.",
     reasonPlan:
       "Für das Teilen eines Chats ist ein kostenpflichtiger Plan auf diesem Computer erforderlich.",
-    reasonLimit:
-      "Es werden zu viele Chats geteilt. Hören Sie zuerst auf, eines zu teilen.",
+    reasonLimit: "Es werden zu viele Chats geteilt. Hören Sie zuerst auf, eines zu teilen.",
     failed: "Die Freigabe konnte nicht aktualisiert werden. ({{code}})",
     guestTitle: "Geteilter Chat",
     joinOption: "Nehmen Sie an einem gemeinsamen Chat teil",
-    joinOptionHint:
-      "Fügen Sie einen Link zu einem Chat auf dem Computer einer anderen Person ein.",
+    joinOptionHint: "Fügen Sie einen Link zu einem Chat auf dem Computer einer anderen Person ein.",
     joinIntro: "Fügen Sie den Link ein, den Sie erhalten haben.",
     joinPlaceholder: "Geteilter Chat-Link",
     yourName: "Ihr Name (optional)",
@@ -293,8 +281,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     expiredMessage: "Bitten Sie den Eigentümer um einen neuen Link.",
     invalidInvitation:
       "Dieser Link funktioniert nicht. Möglicherweise ist es unvollständig oder existiert nicht mehr. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Mit diesem Link sind bereits 8 Personen verbunden. (WORKSPACE_SHARE_GUESTS_FULL)",
+    guestsFull: "Mit diesem Link sind bereits 8 Personen verbunden. (WORKSPACE_SHARE_GUESTS_FULL)",
     sendWaiting:
       "Der Agent wartet darauf, dass der Eigentümer eine Anfrage beantwortet. Anschließend noch einmal senden.",
     sendLimited: "Zu viele Nachrichten. Warten Sie eine Minute.",
@@ -303,8 +290,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     guestFailed: "Etwas ist schief gelaufen. ({{code}})",
     accessLabel: "Zugang",
     viewOnly: "Nur ansehen",
-    viewOnlyHint:
-      "Sie können diesen Chat live lesen. Sie können keine Nachrichten senden.",
+    viewOnlyHint: "Sie können diesen Chat live lesen. Sie können keine Nachrichten senden.",
     canSend: "Kann Nachrichten senden",
     canSendHint:
       "Sie können dem Agenten eine Nachricht senden. Sie können keine Anfragen genehmigen oder Einstellungen ändern.",
@@ -317,16 +303,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
       "Lesen Sie den gesamten Verlauf dieses Chats live, einschließlich Befehlen, deren Ausgabe und Dateiinhalten. Diese können Geheimnisse enthalten.",
     canRunCommands:
       "Senden Sie Nachrichten, die den Agent dazu veranlassen können, Befehle auszuführen und Dateien auf diesem Computer zu lesen oder zu ändern.",
-    onlyYouApprove:
-      "Nur Sie können in Ihrer eigenen Amble-App eine Anfrage zulassen.",
+    onlyYouApprove: "Nur Sie können in Ihrer eigenen Amble-App eine Anfrage zulassen.",
     cannotDo:
       "Sie können keine Berechtigungsanfragen beantworten, das Modell, den Modus oder die Einstellungen nicht ändern oder andere Chats, Dateien oder Terminals öffnen.",
     limitsLine:
       "Bis zu 8 Personen gleichzeitig. Durch das Schließen oder Archivieren dieses Chats wird die Freigabe beendet.",
-    modeBadge:
-      "Berechtigungsmodus: {{mode}}. Der Agent kann ohne Aufforderung handeln.",
-    viewOnlyNotice:
-      "Nur ansehen. Sie können diesen Chat lesen, aber keine Nachrichten senden.",
+    modeBadge: "Berechtigungsmodus: {{mode}}. Der Agent kann ohne Aufforderung handeln.",
+    viewOnlyNotice: "Nur ansehen. Sie können diesen Chat lesen, aber keine Nachrichten senden.",
     renewLink: "Link erneuern",
     viewOnlyUnsupported:
       "Amble dieses Computers ist zu alt, um schreibgeschützte Links zu erstellen. Aktualisieren Sie es zuerst. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -368,15 +351,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     stop: "Berhenti berbagi",
     done: "Selesai",
     ended: "Berbagi berakhir.",
-    bannerLink:
-      "Siapa pun yang memiliki tautan dapat bergabung dalam obrolan ini hingga {{time}}.",
+    bannerLink: "Siapa pun yang memiliki tautan dapat bergabung dalam obrolan ini hingga {{time}}.",
     bannerShared: "Dibagikan dengan {{names}}. Tautan berakhir {{time}}.",
     bannerEnding:
       "Tautan berbagi akan segera berakhir, {{time}}. Perbarui untuk mempertahankannya.",
     bannerExpired: "Tautan berbagi telah kedaluwarsa.",
     bannerClosed: "Berbagi berakhir karena obrolan ini ditutup.",
-    bannerAttempts:
-      "Berbagi berakhir setelah terlalu banyak upaya yang salah untuk bergabung.",
+    bannerAttempts: "Berbagi berakhir setelah terlalu banyak upaya yang salah untuk bergabung.",
     bannerEnded: "Berbagi berakhir.",
     manage: "Mengelola",
     closeTitle: "Akhiri berbagi?",
@@ -392,16 +373,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     cancel: "Batalkan",
     closeFailed:
       "Berbagi tidak bisa diakhiri, jadi tidak ada yang ditutup. Periksa koneksi komputer ini. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent:
-      "Obrolan ini melapor ke agen lain, jadi tidak bisa dibagikan.",
+    reasonParent: "Obrolan ini melapor ke agen lain, jadi tidak bisa dibagikan.",
     reasonManaged: "Bot dan Obrolan Manajer tidak dapat dibagikan.",
     reasonShared: "Obrolan ini sudah dibagikan.",
     reasonWorkspace: "Ruang kerja tidak tersedia.",
-    reasonNoRoute:
-      "Nyalakan jaringan lokal atau akses jarak jauh di komputer ini terlebih dahulu.",
+    reasonNoRoute: "Nyalakan jaringan lokal atau akses jarak jauh di komputer ini terlebih dahulu.",
     reasonPlan: "Berbagi obrolan memerlukan paket berbayar di komputer ini.",
-    reasonLimit:
-      "Terlalu banyak obrolan yang dibagikan. Berhenti membagikannya dulu.",
+    reasonLimit: "Terlalu banyak obrolan yang dibagikan. Berhenti membagikannya dulu.",
     failed: "Berbagi tidak dapat diperbarui. ({{code}})",
     guestTitle: "Obrolan bersama",
     joinOption: "Bergabunglah dengan obrolan bersama",
@@ -414,8 +392,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     openBefore: "Tautan ini disetel ke akhir {{time}}.",
     saved: "Obrolan bersama Anda",
     sectionTitle: "Obrolan bersama",
-    empty:
-      "Belum ada obrolan bersama. Bergabunglah dengan salah satu yang memiliki tautan.",
+    empty: "Belum ada obrolan bersama. Bergabunglah dengan salah satu yang memiliki tautan.",
     open: "Buka",
     remove: "Hapus",
     back: "Kembali",
@@ -446,16 +423,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     send: "Kirim",
     guestEnding: "Tautan ini segera berakhir, {{time}}.",
     endedTitle: "Obrolan bersama ini telah berakhir",
-    endedMessage:
-      "Pemiliknya berhenti berbagi, atau menutup atau mengarsipkan obrolan.",
+    endedMessage: "Pemiliknya berhenti berbagi, atau menutup atau mengarsipkan obrolan.",
     expiredTitle: "Tautan ini telah kedaluwarsa",
     expiredMessage: "Mintalah tautan baru kepada pemiliknya.",
     invalidInvitation:
       "Tautan ini tidak berfungsi. Mungkin tidak lengkap atau sudah tidak ada lagi. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Tautan ini sudah menghubungkan 8 orang. (WORKSPACE_SHARE_GUESTS_FULL)",
-    sendWaiting:
-      "Agen sedang menunggu pemilik untuk menjawab permintaan. Kirim lagi setelahnya.",
+    guestsFull: "Tautan ini sudah menghubungkan 8 orang. (WORKSPACE_SHARE_GUESTS_FULL)",
+    sendWaiting: "Agen sedang menunggu pemilik untuk menjawab permintaan. Kirim lagi setelahnya.",
     sendLimited: "Terlalu banyak pesan. Tunggu sebentar.",
     unreachable:
       "Tidak dapat menjangkau komputer lain. Periksa apakah itu aktif dan online. (WORKSPACE_SHARE_UNAVAILABLE)",
@@ -483,8 +457,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     limitsLine:
       "Maksimal 8 orang sekaligus. Menutup atau mengarsipkan obrolan ini mengakhiri pembagian.",
     modeBadge: "Mode izin: {{mode}}. Agen dapat bertindak tanpa diminta.",
-    viewOnlyNotice:
-      "Lihat saja. Anda dapat membaca obrolan ini tetapi tidak dapat mengirim pesan.",
+    viewOnlyNotice: "Lihat saja. Anda dapat membaca obrolan ini tetapi tidak dapat mengirim pesan.",
     renewLink: "Perbarui tautan",
     viewOnlyUnsupported:
       "Amble komputer ini terlalu tua untuk membuat tautan hanya lihat. Perbarui terlebih dahulu. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -532,10 +505,8 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     bannerEnding:
       "Il collegamento di condivisione terminerà a breve, {{time}}. Rinnovare per mantenerlo.",
     bannerExpired: "Il collegamento di condivisione è scaduto.",
-    bannerClosed:
-      "La condivisione è terminata perché questa chat è stata chiusa.",
-    bannerAttempts:
-      "La condivisione è terminata dopo troppi tentativi errati di adesione.",
+    bannerClosed: "La condivisione è terminata perché questa chat è stata chiusa.",
+    bannerAttempts: "La condivisione è terminata dopo troppi tentativi errati di adesione.",
     bannerEnded: "La condivisione è terminata.",
     manage: "Maneggio",
     closeTitle: "Terminare la condivisione?",
@@ -551,22 +522,17 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     cancel: "Annulla",
     closeFailed:
       "Non è stato possibile terminare la condivisione, quindi non è stato chiuso nulla. Controlla la connessione di questo computer. (WORKSPACE_SHARE_UNAVAILABLE DISPONIBILE)",
-    reasonParent:
-      "Questa chat fa capo a un altro agente, quindi non può essere condivisa.",
+    reasonParent: "Questa chat fa capo a un altro agente, quindi non può essere condivisa.",
     reasonManaged: "Le chat Bot e Manager non possono essere condivise.",
     reasonShared: "Questa chat è già condivisa.",
     reasonWorkspace: "L'area di lavoro non è disponibile.",
-    reasonNoRoute:
-      "Attiva prima la rete locale o l'accesso remoto su questo computer.",
-    reasonPlan:
-      "La condivisione di una chat richiede un piano a pagamento su questo computer.",
-    reasonLimit:
-      "Sono condivise troppe chat. Prima smetti di condividerne uno.",
+    reasonNoRoute: "Attiva prima la rete locale o l'accesso remoto su questo computer.",
+    reasonPlan: "La condivisione di una chat richiede un piano a pagamento su questo computer.",
+    reasonLimit: "Sono condivise troppe chat. Prima smetti di condividerne uno.",
     failed: "Impossibile aggiornare la condivisione. ({{code}})",
     guestTitle: "Chiacchierata condivisa",
     joinOption: "Partecipa a una chat condivisa",
-    joinOptionHint:
-      "Incolla un collegamento a una chat sul computer di qualcuno.",
+    joinOptionHint: "Incolla un collegamento a una chat sul computer di qualcuno.",
     joinIntro: "Incolla il link che ti è stato inviato.",
     joinPlaceholder: "Collegamento alla chat condivisa",
     yourName: "Il tuo nome (facoltativo)",
@@ -575,8 +541,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     openBefore: "Questo collegamento è stato impostato per terminare {{time}}.",
     saved: "Le tue chat condivise",
     sectionTitle: "Chat condivise",
-    empty:
-      "Nessuna chat condivisa ancora. Partecipa a uno con un collegamento.",
+    empty: "Nessuna chat condivisa ancora. Partecipa a uno con un collegamento.",
     open: "Apri",
     remove: "Rimuovi",
     back: "Indietro",
@@ -613,8 +578,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     expiredMessage: "Chiedi al proprietario un nuovo collegamento.",
     invalidInvitation:
       "Questo collegamento non funziona. Potrebbe essere incompleto o non esistere più. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Questo collegamento ha già 8 persone collegate. (WORKSPACE_SHARE_GUESTS_FULL)",
+    guestsFull: "Questo collegamento ha già 8 persone collegate. (WORKSPACE_SHARE_GUESTS_FULL)",
     sendWaiting:
       "L'agente sta aspettando che il proprietario risponda a una richiesta. Invia di nuovo in seguito.",
     sendLimited: "Troppi messaggi. Apetta un minuto.",
@@ -623,8 +587,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     guestFailed: "Qualcosa è andato storto. ({{code}})",
     accessLabel: "Accesso",
     viewOnly: "Visualizza solo",
-    viewOnlyHint:
-      "Possono leggere questa chat dal vivo. Non possono inviare messaggi.",
+    viewOnlyHint: "Possono leggere questa chat dal vivo. Non possono inviare messaggi.",
     canSend: "Può inviare messaggi",
     canSendHint:
       "Possono inviare un messaggio all'agente. Non possono approvare richieste o modificare impostazioni.",
@@ -637,16 +600,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
       "Leggi l'intera cronologia di questa chat, dal vivo, inclusi i comandi, il loro output e il contenuto dei file. Questi possono contenere segreti.",
     canRunCommands:
       "Invia messaggi che possono far sì che l'agente esegua comandi e legga o modifichi file su questo computer.",
-    onlyYouApprove:
-      "Solo tu, nella tua Amble app, puoi consentire una richiesta.",
+    onlyYouApprove: "Solo tu, nella tua Amble app, puoi consentire una richiesta.",
     cannotDo:
       "Non possono rispondere alle richieste di autorizzazione, modificare il modello, la modalità o le impostazioni o aprire altre chat, file o terminali.",
     limitsLine:
       "Fino a 8 persone contemporaneamente. La chiusura o l'archiviazione di questa chat termina la condivisione.",
-    modeBadge:
-      "Modalità di autorizzazione: {{mode}}. L'agente può agire senza chiedere.",
-    viewOnlyNotice:
-      "Visualizza solo. Puoi leggere questa chat ma non inviare messaggi.",
+    modeBadge: "Modalità di autorizzazione: {{mode}}. L'agente può agire senza chiedere.",
+    viewOnlyNotice: "Visualizza solo. Puoi leggere questa chat ma non inviare messaggi.",
     renewLink: "Rinnova collegamento",
     viewOnlyUnsupported:
       "Il Amble di questo computer è troppo vecchio per creare collegamenti di sola visualizzazione. Aggiornalo prima. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -688,16 +648,12 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     stop: "Przestań się dzielić",
     done: "Gotowe",
     ended: "Udostępnianie zakończone.",
-    bannerLink:
-      "Każda osoba mająca link może dołączyć do tego czatu do {{time}}.",
+    bannerLink: "Każda osoba mająca link może dołączyć do tego czatu do {{time}}.",
     bannerShared: "Udostępniono {{names}}. Link kończy się {{time}}.",
-    bannerEnding:
-      "Link do udostępniania wkrótce się zakończy, {{time}}. Odnów, aby zachować.",
+    bannerEnding: "Link do udostępniania wkrótce się zakończy, {{time}}. Odnów, aby zachować.",
     bannerExpired: "Link do udostępniania wygasł.",
-    bannerClosed:
-      "Udostępnianie zakończyło się, ponieważ ten czat został zamknięty.",
-    bannerAttempts:
-      "Udostępnianie zakończyło się po zbyt wielu błędnych próbach dołączenia.",
+    bannerClosed: "Udostępnianie zakończyło się, ponieważ ten czat został zamknięty.",
+    bannerAttempts: "Udostępnianie zakończyło się po zbyt wielu błędnych próbach dołączenia.",
     bannerEnded: "Udostępnianie zakończone.",
     manage: "Zarządzać",
     closeTitle: "Zakończyć udostępnianie?",
@@ -713,16 +669,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     cancel: "Anuluj",
     closeFailed:
       "Nie można było zakończyć udostępniania, więc nic nie zostało zamknięte. Sprawdź połączenie tego komputera. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent:
-      "Ten czat podlega innemu agentowi, więc nie można go udostępnić.",
+    reasonParent: "Ten czat podlega innemu agentowi, więc nie można go udostępnić.",
     reasonManaged: "Bot i czaty menedżera nie mogą być udostępniane.",
     reasonShared: "Ten czat jest już udostępniony.",
     reasonWorkspace: "Obszar roboczy jest niedostępny.",
-    reasonNoRoute:
-      "Najpierw włącz sieć lokalną lub dostęp zdalny na tym komputerze.",
+    reasonNoRoute: "Najpierw włącz sieć lokalną lub dostęp zdalny na tym komputerze.",
     reasonPlan: "Udostępnianie czatu wymaga płatnego planu na tym komputerze.",
-    reasonLimit:
-      "Udostępniono zbyt wiele czatów. Najpierw przestań udostępniać jeden.",
+    reasonLimit: "Udostępniono zbyt wiele czatów. Najpierw przestań udostępniać jeden.",
     failed: "Nie udało się zaktualizować udostępniania. ({{code}})",
     guestTitle: "Wspólny czat",
     joinOption: "Dołącz do udostępnionego czatu",
@@ -735,8 +688,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     openBefore: "To łącze miało się zakończyć {{time}}.",
     saved: "Twoje udostępnione czaty",
     sectionTitle: "Wspólne czaty",
-    empty:
-      "Nie ma jeszcze żadnych udostępnionych czatów. Dołącz do jednego za pomocą linku.",
+    empty: "Nie ma jeszcze żadnych udostępnionych czatów. Dołącz do jednego za pomocą linku.",
     open: "Otwórz",
     remove: "Usuń",
     back: "Wstecz",
@@ -767,16 +719,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     send: "Wyślij",
     guestEnding: "Ten link wkrótce się zakończy, {{time}}.",
     endedTitle: "Ten udostępniony czat dobiegł końca",
-    endedMessage:
-      "Właściciel przestał udostępniać lub zamknął lub zarchiwizował czat.",
+    endedMessage: "Właściciel przestał udostępniać lub zamknął lub zarchiwizował czat.",
     expiredTitle: "Ten link wygasł",
     expiredMessage: "Poproś właściciela o nowy link.",
     invalidInvitation:
       "Ten link nie działa. Może być niekompletny lub już nie istnieć. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Z tym linkiem połączonych jest już 8 osób. (WORKSPACE_SHARE_GUESTS_FULL)",
-    sendWaiting:
-      "Agent czeka na odpowiedź właściciela na zapytanie. Wyślij ponownie później.",
+    guestsFull: "Z tym linkiem połączonych jest już 8 osób. (WORKSPACE_SHARE_GUESTS_FULL)",
+    sendWaiting: "Agent czeka na odpowiedź właściciela na zapytanie. Wyślij ponownie później.",
     sendLimited: "Za dużo wiadomości. Poczekaj chwilę.",
     unreachable:
       "Nie można połączyć się z drugim komputerem. Sprawdź, czy jest on włączony i online. (WORKSPACE_SHARE_UNAVAILABLE)",
@@ -796,15 +745,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
       "Przeczytaj na żywo całą historię tego czatu, łącznie z poleceniami, ich wynikami i zawartością plików. Mogą one zawierać tajemnice.",
     canRunCommands:
       "Wysyłaj wiadomości, które mogą zmusić agenta do uruchamiania poleceń oraz odczytywania lub zmiany plików na tym komputerze.",
-    onlyYouApprove:
-      "Tylko Ty w swojej aplikacji Amble możesz zezwolić na żądanie.",
+    onlyYouApprove: "Tylko Ty w swojej aplikacji Amble możesz zezwolić na żądanie.",
     cannotDo:
       "Nie mogą odpowiadać na prośby o uprawnienia, zmieniać modelu, trybu lub ustawień, ani otwierać innych czatów, plików ani terminali.",
     limitsLine:
       "Do 8 osób jednocześnie. Zamknięcie lub zarchiwizowanie tego czatu kończy udostępnianie.",
     modeBadge: "Tryb uprawnień: {{mode}}. Agent może działać bez pytania.",
-    viewOnlyNotice:
-      "Tylko przeglądaj. Możesz czytać ten czat, ale nie możesz wysyłać wiadomości.",
+    viewOnlyNotice: "Tylko przeglądaj. Możesz czytać ten czat, ale nie możesz wysyłać wiadomości.",
     renewLink: "Odnów łącze",
     viewOnlyUnsupported:
       "Amble tego komputera jest zbyt stary, aby tworzyć łącza tylko do przeglądania. Najpierw zaktualizuj. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -846,15 +793,12 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     stop: "Paylaşımı durdur",
     done: "Bitti",
     ended: "Paylaşım sona erdi.",
-    bannerLink:
-      "Bağlantıya sahip olan herkes {{time}} tarihine kadar bu sohbete katılabilir.",
+    bannerLink: "Bağlantıya sahip olan herkes {{time}} tarihine kadar bu sohbete katılabilir.",
     bannerShared: "{{names}} ile paylaşıldı. Bağlantı {{time}} ile biter.",
-    bannerEnding:
-      "Paylaşım bağlantısı yakında sona erecek, {{time}}. Bunu korumak için yenileyin.",
+    bannerEnding: "Paylaşım bağlantısı yakında sona erecek, {{time}}. Bunu korumak için yenileyin.",
     bannerExpired: "Paylaşım bağlantısının süresi doldu.",
     bannerClosed: "Bu sohbet kapatıldığı için paylaşım sona erdi.",
-    bannerAttempts:
-      "Çok sayıda yanlış katılma girişiminden sonra paylaşım sona erdi.",
+    bannerAttempts: "Çok sayıda yanlış katılma girişiminden sonra paylaşım sona erdi.",
     bannerEnded: "Paylaşım sona erdi.",
     manage: "Üstesinden gelmek",
     closeTitle: "Paylaşım sonlandırılsın mı?",
@@ -870,22 +814,17 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     cancel: "Vazgeç",
     closeFailed:
       "Paylaşım sonlandırılamadığı için hiçbir şey kapatılmadı. Bu bilgisayarın bağlantısını kontrol edin. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent:
-      "Bu sohbet başka bir temsilciye rapor verdiğinden paylaşılamaz.",
+    reasonParent: "Bu sohbet başka bir temsilciye rapor verdiğinden paylaşılamaz.",
     reasonManaged: "Bot ve Yönetici sohbetleri paylaşılamaz.",
     reasonShared: "Bu sohbet zaten paylaşılıyor.",
     reasonWorkspace: "Çalışma alanı kullanılamıyor.",
-    reasonNoRoute:
-      "Öncelikle bu bilgisayarda yerel ağı veya uzaktan erişimi açın.",
-    reasonPlan:
-      "Bu bilgisayarda sohbet paylaşmak için ücretli bir plan gerekiyor.",
-    reasonLimit:
-      "Çok fazla sohbet paylaşılıyor. Önce bir tanesini paylaşmayı bırakın.",
+    reasonNoRoute: "Öncelikle bu bilgisayarda yerel ağı veya uzaktan erişimi açın.",
+    reasonPlan: "Bu bilgisayarda sohbet paylaşmak için ücretli bir plan gerekiyor.",
+    reasonLimit: "Çok fazla sohbet paylaşılıyor. Önce bir tanesini paylaşmayı bırakın.",
     failed: "Paylaşım güncellenemedi. ({{code}})",
     guestTitle: "Paylaşılan sohbet",
     joinOption: "Paylaşılan bir sohbete katılın",
-    joinOptionHint:
-      "Birinin bilgisayarındaki bir sohbetin bağlantısını yapıştırın.",
+    joinOptionHint: "Birinin bilgisayarındaki bir sohbetin bağlantısını yapıştırın.",
     joinIntro: "Size gönderilen bağlantıyı yapıştırın.",
     joinPlaceholder: "Paylaşılan sohbet bağlantısı",
     yourName: "Adınız (isteğe bağlı)",
@@ -925,14 +864,12 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     send: "Gönder",
     guestEnding: "Bu bağlantı yakında sona erecek, {{time}}.",
     endedTitle: "Bu paylaşılan sohbet sona erdi",
-    endedMessage:
-      "Sahibi paylaşımı durdurdu veya sohbeti kapattı ya da arşivledi.",
+    endedMessage: "Sahibi paylaşımı durdurdu veya sohbeti kapattı ya da arşivledi.",
     expiredTitle: "Bu bağlantının süresi doldu",
     expiredMessage: "Sahibinden yeni bir bağlantı isteyin.",
     invalidInvitation:
       "Bu bağlantı çalışmıyor. Eksik olabilir veya artık mevcut olmayabilir. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Bu bağlantıya zaten 8 kişi bağlı. (WORKSPACE_SHARE_GUESTS_FULL)",
+    guestsFull: "Bu bağlantıya zaten 8 kişi bağlı. (WORKSPACE_SHARE_GUESTS_FULL)",
     sendWaiting:
       "Temsilci, sahibinin bir isteğe yanıt vermesini bekliyor. Daha sonra tekrar gönderin.",
     sendLimited: "Çok fazla mesaj var. Bir dakika bekle.",
@@ -954,15 +891,13 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
       "Komutlar, çıktıları ve dosya içerikleri de dahil olmak üzere bu sohbetin tüm geçmişini canlı olarak okuyun. Bunlar sırlar içerebilir.",
     canRunCommands:
       "Aracının komutları çalıştırmasını ve bu bilgisayardaki dosyaları okumasını veya değiştirmesini sağlayabilecek mesajlar gönderin.",
-    onlyYouApprove:
-      "Yalnızca siz, kendi Amble uygulamanızda bir isteğe izin verebilirsiniz.",
+    onlyYouApprove: "Yalnızca siz, kendi Amble uygulamanızda bir isteğe izin verebilirsiniz.",
     cannotDo:
       "İzin isteklerine cevap veremez, modeli, modu veya ayarları değiştiremez veya diğer sohbetleri, dosyaları veya terminalleri açamazlar.",
     limitsLine:
       "Aynı anda 8 kişiye kadar. Bu sohbetin kapatılması veya arşivlenmesi paylaşımın sona ermesine neden olur.",
     modeBadge: "İzin modu: {{mode}}. Acente sormadan hareket edebilir.",
-    viewOnlyNotice:
-      "Yalnızca görüntüle. Bu sohbeti okuyabilir ancak mesaj gönderemezsiniz.",
+    viewOnlyNotice: "Yalnızca görüntüle. Bu sohbeti okuyabilir ancak mesaj gönderemezsiniz.",
     renewLink: "Bağlantıyı yenile",
     viewOnlyUnsupported:
       "Bu bilgisayarın Amble salt görüntüleme bağlantıları oluşturmak için çok eski. Önce onu güncelleyin. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -992,12 +927,10 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     create: "建立連結",
     creating: "創造...",
     link: "關聯",
-    linkHint:
-      "私發吧。顯示一次。要加入，請將其貼到「新增電腦」、「加入共享聊天」下的 Amble。",
+    linkHint: "私發吧。顯示一次。要加入，請將其貼到「新增電腦」、「加入共享聊天」下的 Amble。",
     copy: "拷貝連結",
     copied: "連結已複製",
-    lanOnly:
-      "人們必須在您的本地網路上。打開遠端訪問，以便他們從其他地方進行連接。",
+    lanOnly: "人們必須在您的本地網路上。打開遠端訪問，以便他們從其他地方進行連接。",
     nobody: "沒有人連接。連結結束{{time}}。",
     here: "已連接：{{names}}。連結結束{{time}}。",
     renew: "續訂7天",
@@ -1014,12 +947,9 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     manage: "管理",
     closeTitle: "結束分享？",
     closeMessage: "此聊天是共享的。關閉它會結束共享並斷開所有加入的人的連接。",
-    archiveMessage:
-      "此聊天是共享的。將其存檔會結束共享並斷開所有加入者的連線。",
-    workspaceMessage:
-      "這裡的聊天內容是共享的。歸檔工作區會結束共享並中斷所有加入者的連線。",
-    manyMessage:
-      "其中 {{count}} 個聊天已被分享。繼續會結束分享並中斷所有加入者的連線。",
+    archiveMessage: "此聊天是共享的。將其存檔會結束共享並斷開所有加入者的連線。",
+    workspaceMessage: "這裡的聊天內容是共享的。歸檔工作區會結束共享並中斷所有加入者的連線。",
+    manyMessage: "其中 {{count}} 個聊天已被分享。繼續會結束分享並中斷所有加入者的連線。",
     confirmEnd: "結束分享並繼續",
     cancel: "取消",
     closeFailed:
@@ -1082,8 +1012,7 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     guestsFull: "此連結已有 8 人連線。 (WORKSPACE_SHARE_GUESTS_FULL)",
     sendWaiting: "代理人正在等待業主答覆請求。之後再發送。",
     sendLimited: "訊息太多。等一下。",
-    unreachable:
-      "無法連接到另一台電腦。檢查它是否已打開並在線。 （WORKSPACE_SHARE_UNAVAILABLE）",
+    unreachable: "無法連接到另一台電腦。檢查它是否已打開並在線。 （WORKSPACE_SHARE_UNAVAILABLE）",
     guestFailed: "出了點問題。 ({{code}})",
     accessLabel: "使用權",
     viewOnly: "僅供查看",
@@ -1095,13 +1024,10 @@ export const sharedChatResources: Record<SupportedLocale, SharedChatCopy> = {
     durationDay: "1天",
     durationWeek: "7 天",
     detailsTitle: "他們能看到什麼和做什麼",
-    seesHistory:
-      "即時閱讀此聊天的整個歷史記錄，包括命令、其輸出和檔案內容。這些可能包含秘密。",
-    canRunCommands:
-      "發送可以使代理程式運行命令並讀取或更改此電腦上的檔案的訊息。",
+    seesHistory: "即時閱讀此聊天的整個歷史記錄，包括命令、其輸出和檔案內容。這些可能包含秘密。",
+    canRunCommands: "發送可以使代理程式運行命令並讀取或更改此電腦上的檔案的訊息。",
     onlyYouApprove: "只有您在您自己的 Amble 應用程式中才能允許請求。",
-    cannotDo:
-      "他們無法回答權限請求，更改模型、模式或設置，或打開其他聊天、文件或終端。",
+    cannotDo: "他們無法回答權限請求，更改模型、模式或設置，或打開其他聊天、文件或終端。",
     limitsLine: "最多同時容納 8 人。關閉或存檔此聊天即可結束共享。",
     modeBadge: "權限模式：{{mode}}。代理人無需詢問即可採取行動。",
     viewOnlyNotice: "僅供查看。您可以閱讀此聊天內容，但不能傳送訊息。",

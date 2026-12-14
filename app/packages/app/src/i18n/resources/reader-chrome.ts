@@ -185,8 +185,7 @@ export const readerChromeResources = {
     copy: {
       action: "Copier",
       copied: "Copié",
-      truncated:
-        "Début du texte copié. Le texte est trop long pour être copié entièrement",
+      truncated: "Début du texte copié. Le texte est trop long pour être copié entièrement",
       empty: "Rien à copier",
       failed: "Impossible de copier",
     },
@@ -267,8 +266,7 @@ export const readerChromeResources = {
     copy: {
       action: "Copiar",
       copied: "Copiado",
-      truncated:
-        "Se copió la primera parte. El texto es demasiado largo para copiarlo entero",
+      truncated: "Se copió la primera parte. El texto es demasiado largo para copiarlo entero",
       empty: "Nada que copiar",
       failed: "No se pudo copiar",
     },
@@ -349,8 +347,7 @@ export const readerChromeResources = {
     copy: {
       action: "Copiar",
       copied: "Copiado",
-      truncated:
-        "A primeira parte foi copiada. O texto é longo demais para copiar por inteiro",
+      truncated: "A primeira parte foi copiada. O texto é longo demais para copiar por inteiro",
       empty: "Nada para copiar",
       failed: "Não foi possível copiar",
     },
@@ -431,8 +428,7 @@ export const readerChromeResources = {
     copy: {
       action: "Копировать",
       copied: "Скопировано",
-      truncated:
-        "Скопировано начало. Текст слишком длинный для полного копирования",
+      truncated: "Скопировано начало. Текст слишком длинный для полного копирования",
       empty: "Нечего копировать",
       failed: "Не удалось скопировать",
     },
@@ -675,8 +671,7 @@ export const readerChromeResources = {
     copy: {
       action: "복사",
       copied: "복사됨",
-      truncated:
-        "앞부분을 복사했습니다. 전체를 복사하기에는 텍스트가 너무 깁니다",
+      truncated: "앞부분을 복사했습니다. 전체를 복사하기에는 텍스트가 너무 깁니다",
       empty: "복사할 내용 없음",
       failed: "복사할 수 없습니다",
     },
@@ -884,8 +879,7 @@ export const readerChromeResources = {
     status: {
       loading: "Laden...",
       empty: "Nichts zu zeigen",
-      unavailable:
-        "Diese Datei kann hier nicht in der Vorschau angezeigt werden",
+      unavailable: "Diese Datei kann hier nicht in der Vorschau angezeigt werden",
       disconnected: "Verbindung zum Host getrennt",
       denied: "Diese Datei ist nicht verfügbar",
       failed: "Diese Datei kann nicht gelesen werden",
@@ -921,8 +915,7 @@ export const readerChromeResources = {
     copy: {
       action: "Salin",
       copied: "Disalin",
-      truncated:
-        "Menyalin bagian pertama. Teksnya terlalu besar untuk disalin secara keseluruhan",
+      truncated: "Menyalin bagian pertama. Teksnya terlalu besar untuk disalin secara keseluruhan",
       empty: "Tidak ada yang perlu disalin",
       failed: "Tidak dapat menyalin",
     },
@@ -1003,8 +996,7 @@ export const readerChromeResources = {
     copy: {
       action: "Copia",
       copied: "Copiato",
-      truncated:
-        "Copiato la prima parte. Il testo è troppo grande per essere copiato intero",
+      truncated: "Copiato la prima parte. Il testo è troppo grande per essere copiato intero",
       empty: "Niente da copiare",
       failed: "Impossibile copiare",
     },
@@ -1085,8 +1077,7 @@ export const readerChromeResources = {
     copy: {
       action: "Kopiuj",
       copied: "Skopiowano",
-      truncated:
-        "Skopiowałem pierwszą część. Tekst jest zbyt duży, aby skopiować go w całości",
+      truncated: "Skopiowałem pierwszą część. Tekst jest zbyt duży, aby skopiować go w całości",
       empty: "Nie ma nic do skopiowania",
       failed: "Nie można skopiować",
     },
@@ -1167,8 +1158,7 @@ export const readerChromeResources = {
     copy: {
       action: "Kopyala",
       copied: "Kopyalandı",
-      truncated:
-        "İlk kısmı kopyaladım. Metin tamamı kopyalanamayacak kadar büyük",
+      truncated: "İlk kısmı kopyaladım. Metin tamamı kopyalanamayacak kadar büyük",
       empty: "Kopyalanacak hiçbir şey yok",
       failed: "Kopyalanamıyor",
     },

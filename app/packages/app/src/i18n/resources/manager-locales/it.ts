@@ -64,8 +64,7 @@ export const managerIt = {
   maxWorkers: "Lavoratori contemporanei",
   runningSeconds: "Tempo di esecuzione (secondi)",
   costLimit: "Limite di costo segnalato (USD)",
-  limitsHint:
-    "Possono essere applicati solo i limiti supportati dal provider selezionato",
+  limitsHint: "Possono essere applicati solo i limiti supportati dal provider selezionato",
   projectContext: "Descrizione e fonti del progetto",
   description: "Descrizione del progetto",
   noSources: "Nessuna fonte selezionata",

@@ -11,15 +11,12 @@ export const botsAskLogResources = {
     placeholder: "What failed yesterday?",
     model: "Model to ask",
     modelPlaceholder: "Choose a model",
-    noModels:
-      "No model on this computer can be asked. Set one up in Settings > AI & agents.",
+    noModels: "No model on this computer can be asked. Set one up in Settings > AI & agents.",
     modelsFailed: "Couldn't load the models.",
-    sends:
-      "Your question and your Bots' names are sent to this model. No log rows are sent.",
+    sends: "Your question and your Bots' names are sent to this model. No log rows are sent.",
     ask: "Ask",
     asking: "Asking…",
-    failed:
-      "Couldn't turn that question into filters. Try again, or ask another way.",
+    failed: "Couldn't turn that question into filters. Try again, or ask another way.",
     showing: "Showing rows for your question: {{filters}}",
     showingAll: "Your question selects every row.",
     partly: "The rows answer only part of this.",
@@ -104,12 +101,10 @@ export const botsAskLogResources = {
     noModels:
       "このコンピューターには質問できるモデルがありません。設定 > AI とエージェントで追加してください。",
     modelsFailed: "モデルを読み込めませんでした。",
-    sends:
-      "質問と Bot の名前がこのモデルに送信されます。ログの行は送信されません。",
+    sends: "質問と Bot の名前がこのモデルに送信されます。ログの行は送信されません。",
     ask: "質問",
     asking: "質問中…",
-    failed:
-      "この質問をフィルターに変換できませんでした。もう一度試すか、聞き方を変えてください。",
+    failed: "この質問をフィルターに変換できませんでした。もう一度試すか、聞き方を変えてください。",
     showing: "質問に該当する行: {{filters}}",
     showingAll: "この質問はすべての行が対象です。",
     partly: "行は質問の一部にのみ答えます。",
@@ -131,15 +126,12 @@ export const botsAskLogResources = {
     placeholder: "어제 실패한 작업은?",
     model: "질문할 모델",
     modelPlaceholder: "모델 선택",
-    noModels:
-      "이 컴퓨터에는 질문할 수 있는 모델이 없습니다. 설정 > AI 및 에이전트에서 추가하세요.",
+    noModels: "이 컴퓨터에는 질문할 수 있는 모델이 없습니다. 설정 > AI 및 에이전트에서 추가하세요.",
     modelsFailed: "모델을 불러오지 못했습니다.",
-    sends:
-      "질문과 Bot 이름이 이 모델로 전송됩니다. 로그 행은 전송되지 않습니다.",
+    sends: "질문과 Bot 이름이 이 모델로 전송됩니다. 로그 행은 전송되지 않습니다.",
     ask: "질문",
     asking: "질문 중…",
-    failed:
-      "질문을 필터로 바꾸지 못했습니다. 다시 시도하거나 다르게 질문하세요.",
+    failed: "질문을 필터로 바꾸지 못했습니다. 다시 시도하거나 다르게 질문하세요.",
     showing: "질문에 해당하는 행: {{filters}}",
     showingAll: "이 질문은 모든 행을 선택합니다.",
     partly: "행은 질문의 일부에만 답합니다.",
@@ -194,12 +186,10 @@ export const botsAskLogResources = {
     noModels:
       "На этом компьютере нет модели, которую можно спросить. Настройте её в «Настройки > ИИ и агенты».",
     modelsFailed: "Не удалось загрузить модели.",
-    sends:
-      "Ваш вопрос и имена ваших Bot отправляются этой модели. Строки журнала не отправляются.",
+    sends: "Ваш вопрос и имена ваших Bot отправляются этой модели. Строки журнала не отправляются.",
     ask: "Спросить",
     asking: "Спрашиваем…",
-    failed:
-      "Не удалось превратить этот вопрос в фильтры. Повторите или спросите иначе.",
+    failed: "Не удалось превратить этот вопрос в фильтры. Повторите или спросите иначе.",
     showing: "Строки по вашему вопросу: {{filters}}",
     showingAll: "Ваш вопрос выбирает все строки.",
     partly: "Строки отвечают только на часть вопроса.",
@@ -228,8 +218,7 @@ export const botsAskLogResources = {
       "Ваше запитання та імена ваших Bot надсилаються цій моделі. Рядки журналу не надсилаються.",
     ask: "Запитати",
     asking: "Запитуємо…",
-    failed:
-      "Не вдалося перетворити це запитання на фільтри. Повторіть або запитайте інакше.",
+    failed: "Не вдалося перетворити це запитання на фільтри. Повторіть або запитайте інакше.",
     showing: "Рядки за вашим запитанням: {{filters}}",
     showingAll: "Ваше запитання вибирає всі рядки.",
     partly: "Рядки відповідають лише на частину запитання.",
@@ -281,12 +270,10 @@ export const botsAskLogResources = {
     noModels:
       "لا يوجد على هذا الكمبيوتر نموذج يمكن سؤاله. أضف نموذجاً من الإعدادات > الذكاء الاصطناعي والوكلاء.",
     modelsFailed: "تعذر تحميل النماذج.",
-    sends:
-      "يُرسل سؤالك وأسماء Bot لديك إلى هذا النموذج. لا تُرسل أي صفوف من السجل.",
+    sends: "يُرسل سؤالك وأسماء Bot لديك إلى هذا النموذج. لا تُرسل أي صفوف من السجل.",
     ask: "اسأل",
     asking: "جارٍ السؤال…",
-    failed:
-      "تعذر تحويل هذا السؤال إلى عوامل تصفية. أعد المحاولة أو اسأل بطريقة أخرى.",
+    failed: "تعذر تحويل هذا السؤال إلى عوامل تصفية. أعد المحاولة أو اسأل بطريقة أخرى.",
     showing: "صفوف سؤالك: {{filters}}",
     showingAll: "سؤالك يحدد كل الصفوف.",
     partly: "تجيب الصفوف عن جزء من السؤال فقط.",
@@ -375,8 +362,7 @@ export const botsAskLogResources = {
       "La tua domanda e i tuoi nomi Bots vengono inviati a questa modella. Non viene inviata alcuna riga di log.",
     ask: "Chiedere",
     asking: "Chiedendo…",
-    failed:
-      "Impossibile trasformare la domanda in filtri. Riprova o chiedi in un altro modo.",
+    failed: "Impossibile trasformare la domanda in filtri. Riprova o chiedi in un altro modo.",
     showing: "Visualizzazione delle righe per la tua domanda: {{filters}}",
     showingAll: "La tua domanda seleziona ogni riga.",
     partly: "Le righe rispondono solo in parte.",
@@ -405,10 +391,8 @@ export const botsAskLogResources = {
       "Twoje pytanie i Twoje Bots' imiona i nazwiska zostały wysłane do tego modelu. Żadne wiersze dziennika nie są wysyłane.",
     ask: "Zapytać",
     asking: "Pytanie…",
-    failed:
-      "Nie można zamienić tego pytania w filtry. Spróbuj ponownie lub zapytaj w inny sposób.",
-    showing:
-      "Wyświetlanie wierszy odpowiadających Twojemu pytaniu: {{filters}}",
+    failed: "Nie można zamienić tego pytania w filtry. Spróbuj ponownie lub zapytaj w inny sposób.",
+    showing: "Wyświetlanie wierszy odpowiadających Twojemu pytaniu: {{filters}}",
     showingAll: "Twoje pytanie wybiera każdy wiersz.",
     partly: "Wiersze odpowiadają tylko na część tego.",
     cannot: "Dziennik nie może na to odpowiedzieć.",
@@ -432,12 +416,10 @@ export const botsAskLogResources = {
     noModels:
       "Bu bilgisayarda herhangi bir model sorulamaz. Ayarlar > AI ve aracılar bölümünden bir tane ayarlayın.",
     modelsFailed: "Modeller yüklenemedi.",
-    sends:
-      "Sorunuz ve Bots' adlarınız bu modele gönderiliyor. Hiçbir günlük satırı gönderilmez.",
+    sends: "Sorunuz ve Bots' adlarınız bu modele gönderiliyor. Hiçbir günlük satırı gönderilmez.",
     ask: "Sormak",
     asking: "Soruluyor…",
-    failed:
-      "Bu soruyu filtrelere dönüştüremedim. Tekrar deneyin veya başka bir şekilde sorun.",
+    failed: "Bu soruyu filtrelere dönüştüremedim. Tekrar deneyin veya başka bir şekilde sorun.",
     showing: "Sorunuz için satırlar gösteriliyor: {{filters}}",
     showingAll: "Sorunuz her satırı seçiyor.",
     partly: "Satırlar bunun yalnızca bir kısmına cevap veriyor.",

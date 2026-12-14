@@ -25,15 +25,12 @@ export const botsPersonMemoryResources = {
     count: "{{count}} of {{limit}} facts",
     loading: "Loading shared facts…",
     empty: "No shared facts yet. Add one with Remember a fact.",
-    unavailable:
-      "Shared facts are unavailable until this computer is connected and up to date.",
+    unavailable: "Shared facts are unavailable until this computer is connected and up to date.",
     denied: "Only the owner of this computer can see or change shared facts.",
     loadError: "Couldn't load shared facts.",
     retry: "Try again",
-    conflict:
-      "This fact changed somewhere else. The list was refreshed. Try again.",
-    limit:
-      "You can keep up to {{limit}} shared facts. Forget one to add another.",
+    conflict: "This fact changed somewhere else. The list was refreshed. Try again.",
+    limit: "You can keep up to {{limit}} shared facts. Forget one to add another.",
     invalid: "That fact can't be saved. Check the text and try again.",
     forbidden: "Only the owner can change shared facts.",
     failed: "Couldn't save the change. Try again.",
@@ -47,8 +44,7 @@ export const botsPersonMemoryResources = {
     computer: "على {{name}}",
     add: "تذكّر حقيقة",
     fieldLabel: "الحقيقة",
-    fieldHint:
-      "تُعطى لكل Bot عند بدء محادثة جديدة. تحتفظ المحادثات الأقدم بما كان لديها.",
+    fieldHint: "تُعطى لكل Bot عند بدء محادثة جديدة. تحتفظ المحادثات الأقدم بما كان لديها.",
     save: "حفظ",
     cancel: "إلغاء",
     edit: "تعديل",
@@ -61,15 +57,12 @@ export const botsPersonMemoryResources = {
     count: "{{count}} من {{limit}} حقيقة",
     loading: "جارٍ تحميل الحقائق المشتركة…",
     empty: "لا توجد حقائق مشتركة بعد. أضف واحدة بالزر «تذكّر حقيقة».",
-    unavailable:
-      "الحقائق المشتركة غير متاحة حتى يتصل هذا الكمبيوتر ويكون محدّثًا.",
+    unavailable: "الحقائق المشتركة غير متاحة حتى يتصل هذا الكمبيوتر ويكون محدّثًا.",
     denied: "مالك هذا الكمبيوتر وحده يمكنه رؤية الحقائق المشتركة أو تغييرها.",
     loadError: "تعذّر تحميل الحقائق المشتركة.",
     retry: "حاول مرة أخرى",
-    conflict:
-      "تغيّرت هذه الحقيقة في مكان آخر. جرى تحديث القائمة. حاول مرة أخرى.",
-    limit:
-      "يمكنك الاحتفاظ بما يصل إلى {{limit}} حقيقة مشتركة. انسَ واحدة لإضافة أخرى.",
+    conflict: "تغيّرت هذه الحقيقة في مكان آخر. جرى تحديث القائمة. حاول مرة أخرى.",
+    limit: "يمكنك الاحتفاظ بما يصل إلى {{limit}} حقيقة مشتركة. انسَ واحدة لإضافة أخرى.",
     invalid: "لا يمكن حفظ هذه الحقيقة. تحقق من النص وحاول مرة أخرى.",
     forbidden: "المالك وحده يمكنه تغيير الحقائق المشتركة.",
     failed: "تعذّر حفظ التغيير. حاول مرة أخرى.",
@@ -99,16 +92,12 @@ export const botsPersonMemoryResources = {
     empty: "Aún no hay datos compartidos. Añade uno con Recordar un dato.",
     unavailable:
       "Los datos compartidos no están disponibles hasta que este ordenador esté conectado y actualizado.",
-    denied:
-      "Solo el propietario de este ordenador puede ver o cambiar los datos compartidos.",
+    denied: "Solo el propietario de este ordenador puede ver o cambiar los datos compartidos.",
     loadError: "No se pudieron cargar los datos compartidos.",
     retry: "Reintentar",
-    conflict:
-      "Este dato cambió en otro lugar. Se actualizó la lista. Inténtalo de nuevo.",
-    limit:
-      "Puedes guardar hasta {{limit}} datos compartidos. Olvida uno para añadir otro.",
-    invalid:
-      "No se puede guardar ese dato. Revisa el texto e inténtalo de nuevo.",
+    conflict: "Este dato cambió en otro lugar. Se actualizó la lista. Inténtalo de nuevo.",
+    limit: "Puedes guardar hasta {{limit}} datos compartidos. Olvida uno para añadir otro.",
+    invalid: "No se puede guardar ese dato. Revisa el texto e inténtalo de nuevo.",
     forbidden: "Solo el propietario puede cambiar los datos compartidos.",
     failed: "No se pudo guardar el cambio. Inténtalo de nuevo.",
     botOnly: "Solo este Bot",
@@ -142,12 +131,10 @@ export const botsPersonMemoryResources = {
       "Seul le propriétaire de cet ordinateur peut voir ou modifier les informations partagées.",
     loadError: "Impossible de charger les informations partagées.",
     retry: "Réessayer",
-    conflict:
-      "Cette information a changé ailleurs. La liste a été actualisée. Réessayez.",
+    conflict: "Cette information a changé ailleurs. La liste a été actualisée. Réessayez.",
     limit:
       "Vous pouvez garder jusqu’à {{limit}} informations partagées. Oubliez-en une pour en ajouter une autre.",
-    invalid:
-      "Cette information ne peut pas être enregistrée. Vérifiez le texte et réessayez.",
+    invalid: "Cette information ne peut pas être enregistrée. Vérifiez le texte et réessayez.",
     forbidden: "Seul le propriétaire peut modifier les informations partagées.",
     failed: "Impossible d’enregistrer la modification. Réessayez.",
     botOnly: "Ce Bot uniquement",
@@ -174,18 +161,13 @@ export const botsPersonMemoryResources = {
     count: "{{limit}} 件中 {{count}} 件",
     loading: "共有情報を読み込み中…",
     empty: "共有情報はまだありません。「情報を覚えさせる」で追加できます。",
-    unavailable:
-      "このコンピュータが接続され最新になるまで、共有情報は利用できません。",
-    denied:
-      "共有情報を表示・変更できるのは、このコンピュータの所有者だけです。",
+    unavailable: "このコンピュータが接続され最新になるまで、共有情報は利用できません。",
+    denied: "共有情報を表示・変更できるのは、このコンピュータの所有者だけです。",
     loadError: "共有情報を読み込めませんでした。",
     retry: "再試行",
-    conflict:
-      "この情報は別の場所で変更されました。一覧を更新しました。もう一度お試しください。",
-    limit:
-      "共有情報は最大 {{limit}} 件まで保存できます。追加するには 1 件忘れさせてください。",
-    invalid:
-      "この情報は保存できません。テキストを確認してもう一度お試しください。",
+    conflict: "この情報は別の場所で変更されました。一覧を更新しました。もう一度お試しください。",
+    limit: "共有情報は最大 {{limit}} 件まで保存できます。追加するには 1 件忘れさせてください。",
+    invalid: "この情報は保存できません。テキストを確認してもう一度お試しください。",
     forbidden: "共有情報を変更できるのは所有者だけです。",
     failed: "変更を保存できませんでした。もう一度お試しください。",
     botOnly: "この Bot のみ",
@@ -212,15 +194,12 @@ export const botsPersonMemoryResources = {
     count: "{{limit}}개 중 {{count}}개",
     loading: "공유 정보를 불러오는 중…",
     empty: "아직 공유 정보가 없습니다. '정보 기억시키기'로 추가하세요.",
-    unavailable:
-      "이 컴퓨터가 연결되고 최신 상태가 될 때까지 공유 정보를 사용할 수 없습니다.",
+    unavailable: "이 컴퓨터가 연결되고 최신 상태가 될 때까지 공유 정보를 사용할 수 없습니다.",
     denied: "이 컴퓨터의 소유자만 공유 정보를 보거나 변경할 수 있습니다.",
     loadError: "공유 정보를 불러오지 못했습니다.",
     retry: "다시 시도",
-    conflict:
-      "이 정보가 다른 곳에서 변경되었습니다. 목록을 새로 고쳤습니다. 다시 시도하세요.",
-    limit:
-      "공유 정보는 최대 {{limit}}개까지 보관할 수 있습니다. 하나를 잊게 한 뒤 추가하세요.",
+    conflict: "이 정보가 다른 곳에서 변경되었습니다. 목록을 새로 고쳤습니다. 다시 시도하세요.",
+    limit: "공유 정보는 최대 {{limit}}개까지 보관할 수 있습니다. 하나를 잊게 한 뒤 추가하세요.",
     invalid: "이 정보를 저장할 수 없습니다. 텍스트를 확인하고 다시 시도하세요.",
     forbidden: "소유자만 공유 정보를 변경할 수 있습니다.",
     failed: "변경 사항을 저장하지 못했습니다. 다시 시도하세요.",
@@ -247,20 +226,15 @@ export const botsPersonMemoryResources = {
     paused: "Pausado",
     count: "{{count}} de {{limit}} fatos",
     loading: "Carregando os fatos compartilhados…",
-    empty:
-      "Ainda não há fatos compartilhados. Adicione um com Lembrar um fato.",
+    empty: "Ainda não há fatos compartilhados. Adicione um com Lembrar um fato.",
     unavailable:
       "Os fatos compartilhados ficam indisponíveis até que este computador esteja conectado e atualizado.",
-    denied:
-      "Somente o proprietário deste computador pode ver ou alterar os fatos compartilhados.",
+    denied: "Somente o proprietário deste computador pode ver ou alterar os fatos compartilhados.",
     loadError: "Não foi possível carregar os fatos compartilhados.",
     retry: "Tentar novamente",
-    conflict:
-      "Este fato foi alterado em outro lugar. A lista foi atualizada. Tente novamente.",
-    limit:
-      "Você pode manter até {{limit}} fatos compartilhados. Esqueça um para adicionar outro.",
-    invalid:
-      "Não foi possível salvar esse fato. Verifique o texto e tente novamente.",
+    conflict: "Este fato foi alterado em outro lugar. A lista foi atualizada. Tente novamente.",
+    limit: "Você pode manter até {{limit}} fatos compartilhados. Esqueça um para adicionar outro.",
+    invalid: "Não foi possível salvar esse fato. Verifique o texto e tente novamente.",
     forbidden: "Somente o proprietário pode alterar os fatos compartilhados.",
     failed: "Não foi possível salvar a alteração. Tente novamente.",
     botOnly: "Somente este Bot",
@@ -287,16 +261,12 @@ export const botsPersonMemoryResources = {
     count: "{{count}} из {{limit}} фактов",
     loading: "Загрузка общих фактов…",
     empty: "Общих фактов пока нет. Добавьте первый кнопкой «Запомнить факт».",
-    unavailable:
-      "Общие факты недоступны, пока этот компьютер не подключён и не обновлён.",
-    denied:
-      "Видеть и менять общие факты может только владелец этого компьютера.",
+    unavailable: "Общие факты недоступны, пока этот компьютер не подключён и не обновлён.",
+    denied: "Видеть и менять общие факты может только владелец этого компьютера.",
     loadError: "Не удалось загрузить общие факты.",
     retry: "Повторить",
-    conflict:
-      "Этот факт изменили в другом месте. Список обновлён. Повторите попытку.",
-    limit:
-      "Можно хранить не более {{limit}} общих фактов. Забудьте один, чтобы добавить другой.",
+    conflict: "Этот факт изменили в другом месте. Список обновлён. Повторите попытку.",
+    limit: "Можно хранить не более {{limit}} общих фактов. Забудьте один, чтобы добавить другой.",
     invalid: "Этот факт нельзя сохранить. Проверьте текст и повторите попытку.",
     forbidden: "Менять общие факты может только владелец.",
     failed: "Не удалось сохранить изменение. Повторите попытку.",
@@ -323,18 +293,13 @@ export const botsPersonMemoryResources = {
     paused: "Призупинено",
     count: "{{count}} із {{limit}} фактів",
     loading: "Завантаження спільних фактів…",
-    empty:
-      "Спільних фактів поки немає. Додайте перший кнопкою «Запам’ятати факт».",
-    unavailable:
-      "Спільні факти недоступні, доки цей комп’ютер не підключено й не оновлено.",
-    denied:
-      "Бачити й змінювати спільні факти може лише власник цього комп’ютера.",
+    empty: "Спільних фактів поки немає. Додайте перший кнопкою «Запам’ятати факт».",
+    unavailable: "Спільні факти недоступні, доки цей комп’ютер не підключено й не оновлено.",
+    denied: "Бачити й змінювати спільні факти може лише власник цього комп’ютера.",
     loadError: "Не вдалося завантажити спільні факти.",
     retry: "Повторити",
-    conflict:
-      "Цей факт змінили в іншому місці. Список оновлено. Спробуйте ще раз.",
-    limit:
-      "Можна зберігати не більше {{limit}} спільних фактів. Забудьте один, щоб додати інший.",
+    conflict: "Цей факт змінили в іншому місці. Список оновлено. Спробуйте ще раз.",
+    limit: "Можна зберігати не більше {{limit}} спільних фактів. Забудьте один, щоб додати інший.",
     invalid: "Цей факт не можна зберегти. Перевірте текст і спробуйте ще раз.",
     forbidden: "Змінювати спільні факти може лише власник.",
     failed: "Не вдалося зберегти зміну. Спробуйте ще раз.",
@@ -393,12 +358,10 @@ export const botsPersonMemoryResources = {
     paused: "Pausiert",
     count: "{{count}} von {{limit}} Fakten",
     loading: "Geteilte Fakten werden geladen…",
-    empty:
-      "Noch keine geteilten Fakten. Fügen Sie eine mit „Eine Tatsache merken“ hinzu.",
+    empty: "Noch keine geteilten Fakten. Fügen Sie eine mit „Eine Tatsache merken“ hinzu.",
     unavailable:
       "Freigegebene Fakten sind erst verfügbar, wenn dieser Computer angeschlossen und auf dem neuesten Stand ist.",
-    denied:
-      "Nur der Besitzer dieses Computers kann freigegebene Fakten sehen oder ändern.",
+    denied: "Nur der Besitzer dieses Computers kann freigegebene Fakten sehen oder ändern.",
     loadError: "Geteilte Fakten konnten nicht geladen werden.",
     retry: "Erneut versuchen",
     conflict:
@@ -408,8 +371,7 @@ export const botsPersonMemoryResources = {
     invalid:
       "Diese Tatsache kann nicht gerettet werden. Überprüfen Sie den Text und versuchen Sie es erneut.",
     forbidden: "Nur der Eigentümer kann geteilte Fakten ändern.",
-    failed:
-      "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    failed: "Die Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     botOnly: "Nur dieses Bot.",
     botSourceOwner: "Von Ihnen hinzugefügt",
     botSourceBot: "Aufgegriffen von der Bot",
@@ -436,16 +398,13 @@ export const botsPersonMemoryResources = {
     empty: "Belum ada fakta yang dibagikan. Tambahkan satu dengan Ingat fakta.",
     unavailable:
       "Fakta yang dibagikan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
-    denied:
-      "Hanya pemilik komputer ini yang dapat melihat atau mengubah fakta yang dibagikan.",
+    denied: "Hanya pemilik komputer ini yang dapat melihat atau mengubah fakta yang dibagikan.",
     loadError: "Tidak dapat memuat fakta yang dibagikan.",
     retry: "Coba lagi",
-    conflict:
-      "Fakta ini berubah di tempat lain. Daftarnya telah disegarkan. Coba lagi.",
+    conflict: "Fakta ini berubah di tempat lain. Daftarnya telah disegarkan. Coba lagi.",
     limit:
       "Anda dapat terus mengetahui {{limit}} fakta yang dibagikan. Lupakan satu untuk menambahkan yang lain.",
-    invalid:
-      "Fakta itu tidak bisa diselamatkan. Periksa teksnya dan coba lagi.",
+    invalid: "Fakta itu tidak bisa diselamatkan. Periksa teksnya dan coba lagi.",
     forbidden: "Hanya pemilik yang dapat mengubah fakta yang dibagikan.",
     failed: "Tidak dapat menyimpan kembaliannya. Coba lagi.",
     botOnly: "Ini Bot saja",
@@ -471,20 +430,16 @@ export const botsPersonMemoryResources = {
     paused: "In pausa",
     count: "{{count}} di {{limit}} fatti",
     loading: "Caricamento fatti condivisi…",
-    empty:
-      "Nessun fatto condiviso ancora. Aggiungine uno con Ricorda un fatto.",
+    empty: "Nessun fatto condiviso ancora. Aggiungine uno con Ricorda un fatto.",
     unavailable:
       "I fatti condivisi non saranno disponibili finché il computer non sarà connesso e aggiornato.",
-    denied:
-      "Solo il proprietario di questo computer può vedere o modificare i fatti condivisi.",
+    denied: "Solo il proprietario di questo computer può vedere o modificare i fatti condivisi.",
     loadError: "Impossibile caricare i fatti condivisi.",
     retry: "Riprova",
-    conflict:
-      "Questo fatto è cambiato altrove. L'elenco è stato aggiornato. Riprova.",
+    conflict: "Questo fatto è cambiato altrove. L'elenco è stato aggiornato. Riprova.",
     limit:
       "Puoi conservare fino a {{limit}} fatti condivisi. Dimenticatene uno per aggiungerne un altro.",
-    invalid:
-      "Questo fatto non può essere salvato. Controlla il testo e riprova.",
+    invalid: "Questo fatto non può essere salvato. Controlla il testo e riprova.",
     forbidden: "Solo il proprietario può modificare i fatti condivisi.",
     failed: "Impossibile salvare la modifica. Riprova.",
     botOnly: "Solo questo Bot.",
@@ -510,20 +465,15 @@ export const botsPersonMemoryResources = {
     paused: "Wstrzymane",
     count: "{{count}} z {{limit}} faktów",
     loading: "Ładowanie udostępnionych faktów…",
-    empty:
-      "Nie ma jeszcze żadnych wspólnych faktów. Dodaj jeden z Zapamiętaj fakt.",
+    empty: "Nie ma jeszcze żadnych wspólnych faktów. Dodaj jeden z Zapamiętaj fakt.",
     unavailable:
       "Udostępniane fakty są niedostępne, dopóki ten komputer nie zostanie podłączony i zaktualizowany.",
-    denied:
-      "Tylko właściciel tego komputera może wyświetlać i zmieniać udostępnione fakty.",
+    denied: "Tylko właściciel tego komputera może wyświetlać i zmieniać udostępnione fakty.",
     loadError: "Nie udało się wczytać udostępnionych faktów.",
     retry: "Spróbuj ponownie",
-    conflict:
-      "Fakt ten zmienił się gdzie indziej. Lista została odświeżona. Spróbuj ponownie.",
-    limit:
-      "Możesz zachować do {{limit}} udostępnionych faktów. Zapomnij o jednym, aby dodać inny.",
-    invalid:
-      "Tego faktu nie da się uratować. Sprawdź tekst i spróbuj ponownie.",
+    conflict: "Fakt ten zmienił się gdzie indziej. Lista została odświeżona. Spróbuj ponownie.",
+    limit: "Możesz zachować do {{limit}} udostępnionych faktów. Zapomnij o jednym, aby dodać inny.",
+    invalid: "Tego faktu nie da się uratować. Sprawdź tekst i spróbuj ponownie.",
     forbidden: "Tylko właściciel może zmieniać udostępnione fakty.",
     failed: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
     botOnly: "Tylko to Bot.",
@@ -549,16 +499,12 @@ export const botsPersonMemoryResources = {
     paused: "Duraklatıldı",
     count: "{{count}} / {{limit}} olgu",
     loading: "Paylaşılan gerçekler yükleniyor…",
-    empty:
-      "Henüz paylaşılan bir gerçek yok. Bir gerçeği hatırla ile bir tane ekleyin.",
-    unavailable:
-      "Bu bilgisayar bağlanana ve güncellenene kadar paylaşılan bilgiler kullanılamaz.",
-    denied:
-      "Paylaşılan gerçekleri yalnızca bu bilgisayarın sahibi görebilir veya değiştirebilir.",
+    empty: "Henüz paylaşılan bir gerçek yok. Bir gerçeği hatırla ile bir tane ekleyin.",
+    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar paylaşılan bilgiler kullanılamaz.",
+    denied: "Paylaşılan gerçekleri yalnızca bu bilgisayarın sahibi görebilir veya değiştirebilir.",
     loadError: "Paylaşılan bilgiler yüklenemedi.",
     retry: "Yeniden Dene",
-    conflict:
-      "Bu gerçek başka bir yerde değişti. Liste yenilendi. Tekrar deneyin.",
+    conflict: "Bu gerçek başka bir yerde değişti. Liste yenilendi. Tekrar deneyin.",
     limit:
       "En fazla {{limit}} paylaşılan bilgiyi saklayabilirsiniz. Birini unutup diğerini ekleyin.",
     invalid: "Bu gerçek kurtarılamaz. Metni kontrol edip tekrar deneyin.",

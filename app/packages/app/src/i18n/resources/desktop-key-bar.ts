@@ -16,8 +16,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Applies to the next key only.",
-    metaHint:
-      "Windows key on Windows, Command on a Mac. Applies to the next key only.",
+    metaHint: "Windows key on Windows, Command on a Mac. Applies to the next key only.",
     pending: "Next key: {{keys}}",
     paste: "Paste",
     pasteLabel: "Paste on the computer",
@@ -29,11 +28,9 @@ export const desktopKeyBarResources = {
     showKeyboard: "Show keyboard",
     hideKeyboard: "Hide keyboard",
     needsControl: "Take control to use the keyboard bar.",
-    needsConnection:
-      "The keyboard bar is available when the desktop is connected and ready.",
+    needsConnection: "The keyboard bar is available when the desktop is connected and ready.",
     sendFailed: "Keyboard input could not be sent. Reconnect to try again.",
-    sendDenied:
-      "The keyboard bar is unavailable. Check the connection and control permission.",
+    sendDenied: "The keyboard bar is unavailable. Check the connection and control permission.",
   },
   ar: {
     name: "شريط لوحة المفاتيح",
@@ -49,21 +46,18 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "يُطبَّق على المفتاح التالي فقط.",
-    metaHint:
-      "مفتاح Windows في Windows وCommand في Mac. يُطبَّق على المفتاح التالي فقط.",
+    metaHint: "مفتاح Windows في Windows وCommand في Mac. يُطبَّق على المفتاح التالي فقط.",
     pending: "المفتاح التالي: {{keys}}",
     paste: "لصق",
     pasteLabel: "اللصق على الحاسوب",
-    pasteHint:
-      "يرسل اختصار اللصق في الحاسوب. يلصق محتوى حافظة الحاسوب، لا حافظة هذا الجهاز.",
+    pasteHint: "يرسل اختصار اللصق في الحاسوب. يلصق محتوى حافظة الحاسوب، لا حافظة هذا الجهاز.",
     more: "المزيد",
     tools: "أدوات لوحة المفاتيح",
     toolsHint: "مفاتيح الوظائف وHome وEnd وDelete والاختصارات.",
     showKeyboard: "إظهار لوحة المفاتيح",
     hideKeyboard: "إخفاء لوحة المفاتيح",
     needsControl: "تولَّ التحكم لاستخدام شريط لوحة المفاتيح.",
-    needsConnection:
-      "يتوفر شريط لوحة المفاتيح عندما يكون سطح المكتب متصلًا وجاهزًا.",
+    needsConnection: "يتوفر شريط لوحة المفاتيح عندما يكون سطح المكتب متصلًا وجاهزًا.",
     sendFailed: "تعذّر إرسال إدخال لوحة المفاتيح. أعد الاتصال وحاول مرة أخرى.",
     sendDenied: "شريط لوحة المفاتيح غير متاح. تحقق من الاتصال وإذن التحكم.",
   },
@@ -81,8 +75,7 @@ export const desktopKeyBarResources = {
     shift: "Mayús",
     meta: "Meta",
     modifierHint: "Se aplica solo a la siguiente tecla.",
-    metaHint:
-      "Tecla Windows en Windows, Comando en un Mac. Se aplica solo a la siguiente tecla.",
+    metaHint: "Tecla Windows en Windows, Comando en un Mac. Se aplica solo a la siguiente tecla.",
     pending: "Siguiente tecla: {{keys}}",
     paste: "Pegar",
     pasteLabel: "Pegar en el equipo",
@@ -96,8 +89,7 @@ export const desktopKeyBarResources = {
     needsControl: "Toma el control para usar la barra de teclado.",
     needsConnection:
       "La barra de teclado está disponible cuando el escritorio está conectado y listo.",
-    sendFailed:
-      "No se pudo enviar la entrada del teclado. Vuelve a conectar e inténtalo de nuevo.",
+    sendFailed: "No se pudo enviar la entrada del teclado. Vuelve a conectar e inténtalo de nuevo.",
     sendDenied:
       "La barra de teclado no está disponible. Revisa la conexión y el permiso de control.",
   },
@@ -128,10 +120,8 @@ export const desktopKeyBarResources = {
     showKeyboard: "Afficher le clavier",
     hideKeyboard: "Masquer le clavier",
     needsControl: "Prenez le contrôle pour utiliser la barre de clavier.",
-    needsConnection:
-      "La barre de clavier est disponible lorsque le bureau est connecté et prêt.",
-    sendFailed:
-      "La saisie au clavier n’a pas pu être envoyée. Reconnectez-vous et réessayez.",
+    needsConnection: "La barre de clavier est disponible lorsque le bureau est connecté et prêt.",
+    sendFailed: "La saisie au clavier n’a pas pu être envoyée. Reconnectez-vous et réessayez.",
     sendDenied:
       "La barre de clavier n’est pas disponible. Vérifiez la connexion et l’autorisation de contrôle.",
   },
@@ -149,8 +139,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "次のキーにのみ適用されます。",
-    metaHint:
-      "Windows では Windows キー、Mac では Command。次のキーにのみ適用されます。",
+    metaHint: "Windows では Windows キー、Mac では Command。次のキーにのみ適用されます。",
     pending: "次のキー: {{keys}}",
     paste: "貼り付け",
     pasteLabel: "コンピュータに貼り付け",
@@ -162,12 +151,9 @@ export const desktopKeyBarResources = {
     showKeyboard: "キーボードを表示",
     hideKeyboard: "キーボードを非表示",
     needsControl: "キーボードバーを使うには操作を引き継いでください。",
-    needsConnection:
-      "デスクトップが接続され準備ができると、キーボードバーを使用できます。",
-    sendFailed:
-      "キーボード入力を送信できませんでした。再接続してもう一度お試しください。",
-    sendDenied:
-      "キーボードバーを使用できません。接続と操作の権限を確認してください。",
+    needsConnection: "デスクトップが接続され準備ができると、キーボードバーを使用できます。",
+    sendFailed: "キーボード入力を送信できませんでした。再接続してもう一度お試しください。",
+    sendDenied: "キーボードバーを使用できません。接続と操作の権限を確認してください。",
   },
   ko: {
     name: "키보드 막대",
@@ -183,8 +169,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "다음 키에만 적용됩니다.",
-    metaHint:
-      "Windows에서는 Windows 키, Mac에서는 Command입니다. 다음 키에만 적용됩니다.",
+    metaHint: "Windows에서는 Windows 키, Mac에서는 Command입니다. 다음 키에만 적용됩니다.",
     pending: "다음 키: {{keys}}",
     paste: "붙여넣기",
     pasteLabel: "컴퓨터에 붙여넣기",
@@ -196,11 +181,9 @@ export const desktopKeyBarResources = {
     showKeyboard: "키보드 표시",
     hideKeyboard: "키보드 숨기기",
     needsControl: "키보드 막대를 사용하려면 제어권을 가져오세요.",
-    needsConnection:
-      "데스크톱이 연결되어 준비되면 키보드 막대를 사용할 수 있습니다.",
+    needsConnection: "데스크톱이 연결되어 준비되면 키보드 막대를 사용할 수 있습니다.",
     sendFailed: "키보드 입력을 보내지 못했습니다. 다시 연결한 뒤 시도하세요.",
-    sendDenied:
-      "키보드 막대를 사용할 수 없습니다. 연결과 제어 권한을 확인하세요.",
+    sendDenied: "키보드 막대를 사용할 수 없습니다. 연결과 제어 권한을 확인하세요.",
   },
   "pt-BR": {
     name: "Barra de teclado",
@@ -216,8 +199,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Vale apenas para a próxima tecla.",
-    metaHint:
-      "Tecla Windows no Windows, Command em um Mac. Vale apenas para a próxima tecla.",
+    metaHint: "Tecla Windows no Windows, Command em um Mac. Vale apenas para a próxima tecla.",
     pending: "Próxima tecla: {{keys}}",
     paste: "Colar",
     pasteLabel: "Colar no computador",
@@ -231,8 +213,7 @@ export const desktopKeyBarResources = {
     needsControl: "Assuma o controle para usar a barra de teclado.",
     needsConnection:
       "A barra de teclado fica disponível quando a área de trabalho está conectada e pronta.",
-    sendFailed:
-      "Não foi possível enviar a entrada do teclado. Reconecte e tente de novo.",
+    sendFailed: "Não foi possível enviar a entrada do teclado. Reconecte e tente de novo.",
     sendDenied:
       "A barra de teclado não está disponível. Verifique a conexão e a permissão de controle.",
   },
@@ -250,8 +231,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Действует только на следующую клавишу.",
-    metaHint:
-      "Клавиша Windows в Windows, Command на Mac. Действует только на следующую клавишу.",
+    metaHint: "Клавиша Windows в Windows, Command на Mac. Действует только на следующую клавишу.",
     pending: "Следующая клавиша: {{keys}}",
     paste: "Вставить",
     pasteLabel: "Вставить на компьютере",
@@ -263,12 +243,9 @@ export const desktopKeyBarResources = {
     showKeyboard: "Показать клавиатуру",
     hideKeyboard: "Скрыть клавиатуру",
     needsControl: "Возьмите управление, чтобы пользоваться панелью клавиатуры.",
-    needsConnection:
-      "Панель клавиатуры доступна, когда рабочий стол подключён и готов.",
-    sendFailed:
-      "Не удалось отправить ввод с клавиатуры. Подключитесь заново и повторите попытку.",
-    sendDenied:
-      "Панель клавиатуры недоступна. Проверьте подключение и разрешение на управление.",
+    needsConnection: "Панель клавиатуры доступна, когда рабочий стол подключён и готов.",
+    sendFailed: "Не удалось отправить ввод с клавиатуры. Подключитесь заново и повторите попытку.",
+    sendDenied: "Панель клавиатуры недоступна. Проверьте подключение и разрешение на управление.",
   },
   uk: {
     name: "Панель клавіатури",
@@ -284,8 +261,7 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Діє лише на наступну клавішу.",
-    metaHint:
-      "Клавіша Windows у Windows, Command на Mac. Діє лише на наступну клавішу.",
+    metaHint: "Клавіша Windows у Windows, Command на Mac. Діє лише на наступну клавішу.",
     pending: "Наступна клавіша: {{keys}}",
     paste: "Вставити",
     pasteLabel: "Вставити на комп’ютері",
@@ -297,12 +273,10 @@ export const desktopKeyBarResources = {
     showKeyboard: "Показати клавіатуру",
     hideKeyboard: "Сховати клавіатуру",
     needsControl: "Перейміть керування, щоб користуватися панеллю клавіатури.",
-    needsConnection:
-      "Панель клавіатури доступна, коли робочий стіл підключено й готово.",
+    needsConnection: "Панель клавіатури доступна, коли робочий стіл підключено й готово.",
     sendFailed:
       "Не вдалося надіслати введення з клавіатури. Підключіться знову й повторіть спробу.",
-    sendDenied:
-      "Панель клавіатури недоступна. Перевірте з’єднання та дозвіл на керування.",
+    sendDenied: "Панель клавіатури недоступна. Перевірте з’єднання та дозвіл на керування.",
   },
   "zh-CN": {
     name: "键盘栏",
@@ -318,13 +292,11 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "仅作用于下一个按键。",
-    metaHint:
-      "在 Windows 上是 Windows 键，在 Mac 上是 Command。仅作用于下一个按键。",
+    metaHint: "在 Windows 上是 Windows 键，在 Mac 上是 Command。仅作用于下一个按键。",
     pending: "下一个按键：{{keys}}",
     paste: "粘贴",
     pasteLabel: "在电脑上粘贴",
-    pasteHint:
-      "发送电脑的粘贴快捷键。粘贴的是电脑的剪贴板，而不是此设备的剪贴板。",
+    pasteHint: "发送电脑的粘贴快捷键。粘贴的是电脑的剪贴板，而不是此设备的剪贴板。",
     more: "更多",
     tools: "键盘工具",
     toolsHint: "功能键、Home、End、Delete 和快捷键。",
@@ -349,8 +321,7 @@ export const desktopKeyBarResources = {
     shift: "Schicht",
     meta: "Meta",
     modifierHint: "Gilt nur für die nächste Taste.",
-    metaHint:
-      "Windows-Taste auf Windows, Befehl auf einem Mac. Gilt nur für die nächste Taste.",
+    metaHint: "Windows-Taste auf Windows, Befehl auf einem Mac. Gilt nur für die nächste Taste.",
     pending: "Nächster Schlüssel: {{keys}}",
     paste: "Paste",
     pasteLabel: "Auf dem Computer einfügen",
@@ -361,8 +332,7 @@ export const desktopKeyBarResources = {
     toolsHint: "Funktionstasten, Home, Ende, Löschen und Verknüpfungen.",
     showKeyboard: "Tastatur anzeigen",
     hideKeyboard: "Tastatur ausblenden",
-    needsControl:
-      "Übernehmen Sie die Kontrolle, um die Tastaturleiste zu verwenden.",
+    needsControl: "Übernehmen Sie die Kontrolle, um die Tastaturleiste zu verwenden.",
     needsConnection:
       "Die Tastaturleiste ist verfügbar, wenn der Desktop angeschlossen und betriebsbereit ist.",
     sendFailed:
@@ -384,8 +354,7 @@ export const desktopKeyBarResources = {
     shift: "Menggeser",
     meta: "Meta",
     modifierHint: "Berlaku untuk kunci berikutnya saja.",
-    metaHint:
-      "tombol Windows pada Windows, Perintah di Mac. Berlaku untuk kunci berikutnya saja.",
+    metaHint: "tombol Windows pada Windows, Perintah di Mac. Berlaku untuk kunci berikutnya saja.",
     pending: "Kunci berikutnya: {{keys}}",
     paste: "Pasta",
     pasteLabel: "Tempel di komputer",
@@ -398,10 +367,8 @@ export const desktopKeyBarResources = {
     hideKeyboard: "Sembunyikan papan ketik",
     needsControl: "Ambil kendali untuk menggunakan bilah keyboard.",
     needsConnection: "Bilah keyboard tersedia saat desktop terhubung dan siap.",
-    sendFailed:
-      "Masukan keyboard tidak dapat dikirim. Hubungkan kembali untuk mencoba lagi.",
-    sendDenied:
-      "Bilah keyboard tidak tersedia. Periksa koneksi dan izin kontrol.",
+    sendFailed: "Masukan keyboard tidak dapat dikirim. Hubungkan kembali untuk mencoba lagi.",
+    sendDenied: "Bilah keyboard tidak tersedia. Periksa koneksi dan izin kontrol.",
   },
   it: {
     name: "Barra della tastiera",
@@ -417,8 +384,7 @@ export const desktopKeyBarResources = {
     shift: "Spostare",
     meta: "Meta",
     modifierHint: "Si applica solo al tasto successivo.",
-    metaHint:
-      "Tasto Windows su Windows, Comando su Mac. Si applica solo al tasto successivo.",
+    metaHint: "Tasto Windows su Windows, Comando su Mac. Si applica solo al tasto successivo.",
     pending: "Chiave successiva: {{keys}}",
     paste: "Impasto",
     pasteLabel: "Incolla sul computer",
@@ -430,10 +396,8 @@ export const desktopKeyBarResources = {
     showKeyboard: "Mostra tastiera",
     hideKeyboard: "Nascondi tastiera",
     needsControl: "Prendi il controllo per utilizzare la barra della tastiera.",
-    needsConnection:
-      "La barra della tastiera è disponibile quando il desktop è connesso e pronto.",
-    sendFailed:
-      "Impossibile inviare l'input da tastiera. Riconnettiti per riprovare.",
+    needsConnection: "La barra della tastiera è disponibile quando il desktop è connesso e pronto.",
+    sendFailed: "Impossibile inviare l'input da tastiera. Riconnettiti per riprovare.",
     sendDenied:
       "La barra della tastiera non è disponibile. Controlla la connessione e controlla i permessi.",
   },
@@ -468,8 +432,7 @@ export const desktopKeyBarResources = {
       "Pasek klawiatury jest dostępny, gdy komputer stacjonarny jest podłączony i gotowy.",
     sendFailed:
       "Nie można wysłać danych wejściowych z klawiatury. Połącz się ponownie, aby spróbować jeszcze raz.",
-    sendDenied:
-      "Pasek klawiatury jest niedostępny. Sprawdź połączenie i uprawnienia kontrolne.",
+    sendDenied: "Pasek klawiatury jest niedostępny. Sprawdź połączenie i uprawnienia kontrolne.",
   },
   tr: {
     name: "Klavye çubuğu",
@@ -485,8 +448,7 @@ export const desktopKeyBarResources = {
     shift: "Vardiya",
     meta: "Meta",
     modifierHint: "Yalnızca sonraki tuşa uygulanır.",
-    metaHint:
-      "Windows üzerinde Windows tuşu, Mac'te Komut. Yalnızca sonraki tuşa uygulanır.",
+    metaHint: "Windows üzerinde Windows tuşu, Mac'te Komut. Yalnızca sonraki tuşa uygulanır.",
     pending: "Sonraki anahtar: {{keys}}",
     paste: "Yapıştır",
     pasteLabel: "Bilgisayara yapıştır",
@@ -498,12 +460,9 @@ export const desktopKeyBarResources = {
     showKeyboard: "Klavyeyi göster",
     hideKeyboard: "Klavyeyi gizle",
     needsControl: "Klavye çubuğunu kullanmak için kontrolü elinize alın.",
-    needsConnection:
-      "Masaüstü bağlandığında ve hazır olduğunda klavye çubuğu kullanılabilir.",
-    sendFailed:
-      "Klavye girişi gönderilemedi. Tekrar denemek için yeniden bağlanın.",
-    sendDenied:
-      "Klavye çubuğu kullanılamıyor. Bağlantıyı ve kontrol iznini kontrol edin.",
+    needsConnection: "Masaüstü bağlandığında ve hazır olduğunda klavye çubuğu kullanılabilir.",
+    sendFailed: "Klavye girişi gönderilemedi. Tekrar denemek için yeniden bağlanın.",
+    sendDenied: "Klavye çubuğu kullanılamıyor. Bağlantıyı ve kontrol iznini kontrol edin.",
   },
   "zh-TW": {
     name: "鍵盤欄",
@@ -523,8 +482,7 @@ export const desktopKeyBarResources = {
     pending: "下一個鍵：{{keys}}",
     paste: "貼上",
     pasteLabel: "貼到電腦上",
-    pasteHint:
-      "發送計算機的貼上快捷方式。它貼上電腦的剪貼板，而不是此設備的剪貼簿。",
+    pasteHint: "發送計算機的貼上快捷方式。它貼上電腦的剪貼板，而不是此設備的剪貼簿。",
     more: "更多",
     tools: "鍵盤工具",
     toolsHint: "功能鍵、Home、End、Delete 和快速鍵。",

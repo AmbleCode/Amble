@@ -4,10 +4,8 @@
 export const browserAgentAccessResources = {
   en: {
     label: "Only agents I allow can use the browser",
-    hintAll:
-      "Every agent can use the Amble browser while browser tools are on.",
-    hintListed:
-      "Only the agents and workspaces listed below can use the Amble browser.",
+    hintAll: "Every agent can use the Amble browser while browser tools are on.",
+    hintListed: "Only the agents and workspaces listed below can use the Amble browser.",
     listLabel: "Allowed agents and workspaces",
     listHelp:
       "One per line, as agent:ID or workspace:ID. An agent that another agent creates is not allowed unless it or its workspace is listed.",
@@ -26,8 +24,7 @@ export const browserAgentAccessResources = {
   ar: {
     label: "فقط الوكلاء الذين أسمح لهم يمكنهم استخدام المتصفح",
     hintAll: "يمكن لكل وكيل استخدام متصفح Amble ما دامت أدوات المتصفح مفعّلة.",
-    hintListed:
-      "فقط الوكلاء ومساحات العمل المدرجة أدناه يمكنهم استخدام متصفح Amble.",
+    hintListed: "فقط الوكلاء ومساحات العمل المدرجة أدناه يمكنهم استخدام متصفح Amble.",
     listLabel: "الوكلاء ومساحات العمل المسموح بها",
     listHelp:
       "واحد في كل سطر، بصيغة agent:ID أو workspace:ID. الوكيل الذي ينشئه وكيل آخر غير مسموح ما لم يُدرج هو أو مساحة عمله.",
@@ -78,8 +75,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Tous les agents de cet ordinateur pourront utiliser le navigateur Amble, y compris ceux créés par d’autres agents.",
     confirmAction: "Autoriser tous les agents",
-    invalid:
-      "Lecture impossible : {{lines}}. Utilisez agent:ID ou workspace:ID.",
+    invalid: "Lecture impossible : {{lines}}. Utilisez agent:ID ou workspace:ID.",
     status: {
       loading: "Chargement…",
       saved: "Enregistré.",
@@ -88,10 +84,8 @@ export const browserAgentAccessResources = {
   },
   ja: {
     label: "許可したエージェントだけがブラウザを使えます",
-    hintAll:
-      "ブラウザツールがオンの間は、すべてのエージェントが Amble ブラウザを使えます。",
-    hintListed:
-      "下のリストにあるエージェントとワークスペースだけが Amble ブラウザを使えます。",
+    hintAll: "ブラウザツールがオンの間は、すべてのエージェントが Amble ブラウザを使えます。",
+    hintListed: "下のリストにあるエージェントとワークスペースだけが Amble ブラウザを使えます。",
     listLabel: "許可するエージェントとワークスペース",
     listHelp:
       "1 行に 1 件、agent:ID または workspace:ID の形式で入力します。別のエージェントが作成したエージェントは、そのエージェントまたはワークスペースがリストにない限り許可されません。",
@@ -100,8 +94,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "このコンピューター上のすべてのエージェントが、他のエージェントが作成したものも含め、Amble ブラウザを使えるようになります。",
     confirmAction: "すべてのエージェントを許可",
-    invalid:
-      "読み取れませんでした: {{lines}}。agent:ID または workspace:ID を使ってください。",
+    invalid: "読み取れませんでした: {{lines}}。agent:ID または workspace:ID を使ってください。",
     status: {
       loading: "読み込み中…",
       saved: "保存しました。",
@@ -110,10 +103,8 @@ export const browserAgentAccessResources = {
   },
   ko: {
     label: "허용한 에이전트만 브라우저를 사용할 수 있습니다",
-    hintAll:
-      "브라우저 도구가 켜져 있는 동안 모든 에이전트가 Amble 브라우저를 사용할 수 있습니다.",
-    hintListed:
-      "아래 목록에 있는 에이전트와 작업 공간만 Amble 브라우저를 사용할 수 있습니다.",
+    hintAll: "브라우저 도구가 켜져 있는 동안 모든 에이전트가 Amble 브라우저를 사용할 수 있습니다.",
+    hintListed: "아래 목록에 있는 에이전트와 작업 공간만 Amble 브라우저를 사용할 수 있습니다.",
     listLabel: "허용된 에이전트와 작업 공간",
     listHelp:
       "한 줄에 하나씩 agent:ID 또는 workspace:ID 형식으로 입력하세요. 다른 에이전트가 만든 에이전트는 해당 에이전트나 작업 공간이 목록에 없으면 허용되지 않습니다.",
@@ -122,8 +113,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "이 컴퓨터의 모든 에이전트가 다른 에이전트가 만든 에이전트를 포함해 Amble 브라우저를 사용할 수 있게 됩니다.",
     confirmAction: "모든 에이전트 허용",
-    invalid:
-      "읽을 수 없음: {{lines}}. agent:ID 또는 workspace:ID를 사용하세요.",
+    invalid: "읽을 수 없음: {{lines}}. agent:ID 또는 workspace:ID를 사용하세요.",
     status: {
       loading: "불러오는 중…",
       saved: "저장했습니다.",
@@ -153,10 +143,8 @@ export const browserAgentAccessResources = {
   },
   ru: {
     label: "Браузер доступен только разрешённым мной агентам",
-    hintAll:
-      "Пока инструменты браузера включены, браузер Amble доступен всем агентам.",
-    hintListed:
-      "Браузер Amble доступен только агентам и рабочим пространствам из списка ниже.",
+    hintAll: "Пока инструменты браузера включены, браузер Amble доступен всем агентам.",
+    hintListed: "Браузер Amble доступен только агентам и рабочим пространствам из списка ниже.",
     listLabel: "Разрешённые агенты и рабочие пространства",
     listHelp:
       "По одному в строке: agent:ID или workspace:ID. Агент, созданный другим агентом, не получает доступ, пока он сам или его рабочее пространство не внесены в список.",
@@ -165,8 +153,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Все агенты на этом компьютере смогут использовать браузер Amble, включая агентов, созданных другими агентами.",
     confirmAction: "Разрешить всем агентам",
-    invalid:
-      "Не удалось прочитать: {{lines}}. Используйте agent:ID или workspace:ID.",
+    invalid: "Не удалось прочитать: {{lines}}. Используйте agent:ID или workspace:ID.",
     status: {
       loading: "Загрузка…",
       saved: "Сохранено.",
@@ -175,10 +162,8 @@ export const browserAgentAccessResources = {
   },
   uk: {
     label: "Браузер доступний лише дозволеним мною агентам",
-    hintAll:
-      "Поки інструменти браузера ввімкнено, браузер Amble доступний усім агентам.",
-    hintListed:
-      "Браузер Amble доступний лише агентам і робочим просторам зі списку нижче.",
+    hintAll: "Поки інструменти браузера ввімкнено, браузер Amble доступний усім агентам.",
+    hintListed: "Браузер Amble доступний лише агентам і робочим просторам зі списку нижче.",
     listLabel: "Дозволені агенти та робочі простори",
     listHelp:
       "По одному в рядку: agent:ID або workspace:ID. Агент, створений іншим агентом, не отримує доступу, доки він сам або його робочий простір не внесені до списку.",
@@ -187,8 +172,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Усі агенти на цьому комп’ютері зможуть користуватися браузером Amble, зокрема агенти, створені іншими агентами.",
     confirmAction: "Дозволити всім агентам",
-    invalid:
-      "Не вдалося прочитати: {{lines}}. Використовуйте agent:ID або workspace:ID.",
+    invalid: "Не вдалося прочитати: {{lines}}. Використовуйте agent:ID або workspace:ID.",
     status: {
       loading: "Завантаження…",
       saved: "Збережено.",
@@ -204,8 +188,7 @@ export const browserAgentAccessResources = {
       "每行一项，格式为 agent:ID 或 workspace:ID。由其他智能体创建的智能体不被允许，除非它本身或其工作区在列表中。",
     placeholder: "workspace:my-workspace-id",
     confirmTitle: "允许所有智能体使用浏览器？",
-    confirmMessage:
-      "这台电脑上的所有智能体都将能使用 Amble 浏览器，包括由其他智能体创建的智能体。",
+    confirmMessage: "这台电脑上的所有智能体都将能使用 Amble 浏览器，包括由其他智能体创建的智能体。",
     confirmAction: "允许所有智能体",
     invalid: "无法读取：{{lines}}。请使用 agent:ID 或 workspace:ID。",
     status: {
@@ -228,8 +211,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Jeder Agent auf diesem Computer kann den Browser Amble verwenden, einschließlich Agenten, die andere Agenten erstellen.",
     confirmAction: "Alle Agenten zulassen",
-    invalid:
-      "Konnte nicht lesen: {{lines}}. Verwenden Sie agent:ID oder workspace:ID.",
+    invalid: "Konnte nicht lesen: {{lines}}. Verwenden Sie agent:ID oder workspace:ID.",
     status: {
       loading: "Wird geladen …",
       saved: "Gespeichert.",
@@ -238,8 +220,7 @@ export const browserAgentAccessResources = {
   },
   id: {
     label: "Hanya agen yang saya izinkan yang dapat menggunakan browser",
-    hintAll:
-      "Setiap agen dapat menggunakan browser Amble saat alat browser aktif.",
+    hintAll: "Setiap agen dapat menggunakan browser Amble saat alat browser aktif.",
     hintListed:
       "Hanya agen dan ruang kerja yang tercantum di bawah ini yang dapat menggunakan browser Amble.",
     listLabel: "Agen dan ruang kerja yang diizinkan",
@@ -294,8 +275,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Każdy agent na tym komputerze będzie mógł korzystać z przeglądarki Amble, łącznie z agentami utworzonymi przez innych agentów.",
     confirmAction: "Zezwalaj na wszystkich agentów",
-    invalid:
-      "Nie można odczytać: {{lines}}. Użyj agenta:ID lub workspace:ID. agent:ID",
+    invalid: "Nie można odczytać: {{lines}}. Użyj agenta:ID lub workspace:ID. agent:ID",
     status: {
       loading: "Wczytywanie…",
       saved: "Zapisano.",
@@ -304,8 +284,7 @@ export const browserAgentAccessResources = {
   },
   tr: {
     label: "Yalnızca izin verdiğim aracılar tarayıcıyı kullanabilir",
-    hintAll:
-      "Tarayıcı araçları açıkken her temsilci Amble tarayıcısını kullanabilir.",
+    hintAll: "Tarayıcı araçları açıkken her temsilci Amble tarayıcısını kullanabilir.",
     hintListed:
       "Yalnızca aşağıda listelenen aracılar ve çalışma alanları Amble tarayıcısını kullanabilir.",
     listLabel: "İzin verilen aracılar ve çalışma alanları",
@@ -316,8 +295,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "Bu bilgisayardaki her aracı, diğer aracıların oluşturduğu aracılar dahil, Amble tarayıcısını kullanabilecektir.",
     confirmAction: "Tüm aracılara izin ver",
-    invalid:
-      "Okunamadı: {{lines}}. Aracı:ID veya çalışma alanı:ID kullanın. agent:ID workspace:ID",
+    invalid: "Okunamadı: {{lines}}. Aracı:ID veya çalışma alanı:ID kullanın. agent:ID workspace:ID",
     status: {
       loading: "Yükleniyor…",
       saved: "Kaydedildi.",
@@ -336,8 +314,7 @@ export const browserAgentAccessResources = {
     confirmMessage:
       "此電腦上的每個代理程式都將能夠使用 Amble 瀏覽器，包括其他代理程式建立的代理程式。",
     confirmAction: "允許所有代理",
-    invalid:
-      "無法讀取：{{lines}}。使用代理：ID 或工作區：ID。 agent:ID workspace:ID",
+    invalid: "無法讀取：{{lines}}。使用代理：ID 或工作區：ID。 agent:ID workspace:ID",
     status: {
       loading: "正在載入⋯",
       saved: "已儲存。",

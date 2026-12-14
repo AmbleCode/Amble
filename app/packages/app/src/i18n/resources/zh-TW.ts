@@ -61,20 +61,15 @@ export const zhTW = {
         "在此電腦上登入的 GitHub 帳戶無法讀取此儲存庫的警報。使用`gh auth status`檢查帳戶。它需要對儲存庫或安全管理員角色的寫入存取權限；細粒度的令牌還需要「Dependabot警報：讀取」。",
       DEPENDENCY_ALERTS_DISABLED:
         "此儲存庫的 Dependabot 警報已關閉。儲存庫管理員可以在 GitHub 上的儲存庫安全性設定中開啟它們，然後刷新。",
-      DEPENDENCY_ALERTS_ARCHIVED:
-        "此儲存庫已存檔，因此 GitHub 不為其提供 Dependabot 警報。",
-      DEPENDENCY_ALERTS_RATE_LIMITED:
-        "GitHub對此帳戶的請求限制已用完。稍等片刻，然後刷新。",
-      DEPENDENCY_ALERTS_NETWORK:
-        "這台計算機無法從 GitHub 獲得答案。檢查其互聯網連接，然後刷新。",
+      DEPENDENCY_ALERTS_ARCHIVED: "此儲存庫已存檔，因此 GitHub 不為其提供 Dependabot 警報。",
+      DEPENDENCY_ALERTS_RATE_LIMITED: "GitHub對此帳戶的請求限制已用完。稍等片刻，然後刷新。",
+      DEPENDENCY_ALERTS_NETWORK: "這台計算機無法從 GitHub 獲得答案。檢查其互聯網連接，然後刷新。",
       DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY:
         "該專案的原始遠端遺失或不在 github.com 上。依賴警報需要 github.com 儲存庫；檢查`git remote -v`。",
       DEPENDENCY_ALERTS_SCOPE_CHANGED:
         "儲存庫、警報或對話已變更。您的草稿將會保留。在重試之前請檢查來源和目標。",
-      DEPENDENCY_ALERTS_INVALID_RESPONSE:
-        "GitHub 回傳了不受支援或過大的警報響應。刷新再試一次。",
-      DEPENDENCY_ALERTS_NO_REPLY:
-        "運行該項目的計算機沒有返回警報。檢查與其的連接，然後刷新。",
+      DEPENDENCY_ALERTS_INVALID_RESPONSE: "GitHub 回傳了不受支援或過大的警報響應。刷新再試一次。",
+      DEPENDENCY_ALERTS_NO_REPLY: "運行該項目的計算機沒有返回警報。檢查與其的連接，然後刷新。",
       DEPENDENCY_ALERTS_UNAVAILABLE:
         "無法讀取警報。在此計算機上的此項目中，執行 `gh api repos/{owner}/{repo}/dependabot/alerts` 以查看 GitHub 的答案。",
     },
@@ -84,8 +79,7 @@ export const zhTW = {
     notMountedTitle: "公共連結在此電腦上不可用",
     notMountedListener:
       "新增專用的 serviceProxy.listen 偵聽器，然後使守護程式偵聽器保持僅環回或密碼閘控。",
-    notMountedPassword:
-      "設定守護程序密碼或將守護程序偵聽器保留為僅環回，然後重新開啟此面板。",
+    notMountedPassword: "設定守護程序密碼或將守護程序偵聽器保留為僅環回，然後重新開啟此面板。",
     notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
   },
   pluginCombobox: {
@@ -440,8 +434,7 @@ export const zhTW = {
     },
     matchUser: "用戶留言",
     matchAssistant: "助理回复",
-    contentSearchPartial:
-      "{{host}}：搜尋已儲存的訊息快照。一些歷史記錄可能會遺失。",
+    contentSearchPartial: "{{host}}：搜尋已儲存的訊息快照。一些歷史記錄可能會遺失。",
     contentSearchUnavailable: "{{host}}：僅搜尋名稱、標題和分支。",
     contentSearchLimited: "{{host}}：訊息搜尋已達極限。嘗試縮小搜尋範圍。",
   },
@@ -534,8 +527,7 @@ export const zhTW = {
       openInTab: "在選項卡中開啟",
       openChatHistory: "開啟聊天記錄",
       chatHistoryTitle: "聊天記錄",
-      chatHistorySnapshot:
-        "原來的對話已經不存在了。顯示與此訊息一起儲存的副本。",
+      chatHistorySnapshot: "原來的對話已經不存在了。顯示與此訊息一起儲存的副本。",
       chatHistoryUnavailable: "此聊天記錄不再可用。",
     },
     speak: {
@@ -685,8 +677,7 @@ export const zhTW = {
       hideMessage: "隱藏完整訊息",
       contextSource: "上下文來自 {{source}}",
       textOnly: "僅包含對話文字。影像、檔案、工具輸出和備用分支不會被傳輸。",
-      truncated:
-        "此預覽僅包含最新的 {{limit}} 個字元。在繼續之前查看或編輯下面的確切上下文。",
+      truncated: "此預覽僅包含最新的 {{limit}} 個字元。在繼續之前查看或編輯下面的確切上下文。",
       omittedConversations: "{{count}} 對話沒有受支援的文本，因此被跳過。",
       context: "要傳送的上下文",
       contextRequired: "在繼續之前添加對話上下文。",
@@ -702,8 +693,7 @@ export const zhTW = {
       projectUnavailable: "所選項目不可用。重新連接或選擇另一個。",
       nextRequest: "接下來您想做什麼？",
       requestPlaceholder: "描述該項目的下一步",
-      newSession:
-        "這將使用所選代理的配置帳戶和批准建立一個新會話。它不會恢復您原來的網路聊天。",
+      newSession: "這將使用所選代理的配置帳戶和批准建立一個新會話。它不會恢復您原來的網路聊天。",
       continue: "繼續這個上下文",
       creating: "正在創建會話...",
       sources: {
@@ -716,18 +706,14 @@ export const zhTW = {
         fileTooLarge: "該檔案超過 20 MB。選擇較小的匯出或貼上對話。",
         invalidArchive: "無法讀取該 ZIP。 Expo再次開啟或選擇其對話JSON檔案。",
         unsafeArchive: "此 ZIP 包含不支援的路徑或條目。選擇其對話 JSON 文件。",
-        archiveTooLarge:
-          "該 ZIP 超出了導入限制。選擇較小的匯出檔案或對話檔案。",
+        archiveTooLarge: "該 ZIP 超出了導入限制。選擇較小的匯出檔案或對話檔案。",
         unsupportedFile: "選擇一項 JSON、文字或 ZIP 對話匯出。",
         readFailed: "該文件無法開啟。再次選擇它或貼上對話。",
-        tooLarge:
-          "使用較小的匯出或貼上對話（最多 200 萬個字元和 500 個對話）。",
+        tooLarge: "使用較小的匯出或貼上對話（最多 200 萬個字元和 500 個對話）。",
         invalidJson: "此 JSON 不完整或無效。貼上完整的對話 JSON 或聊天文字。",
-        unsupported:
-          "未找到支援的對話文字。貼上聊天文字、ChatGPT 對話 JSON 或 Claude 對話 JSON。",
+        unsupported: "未找到支援的對話文字。貼上聊天文字、ChatGPT 對話 JSON 或 Claude 對話 JSON。",
         ambiguousBranch: "無法確定 ChatGPT 對話分支。請改為貼上對話文字。",
-        createFailed:
-          "無法建立會話。檢查連線並重試；重試未更改的上下文會重複使用相同的請求。",
+        createFailed: "無法建立會話。檢查連線並重試；重試未更改的上下文會重複使用相同的請求。",
         contextTooLarge: "在繼續之前將上下文縮短至 24,000 個字元。",
         requestTooLarge: "將下一個請求縮短為 8,000 個字符，然後再繼續。",
       },
@@ -773,8 +759,7 @@ export const zhTW = {
           "此應用程式不支援此電腦上的已儲存歷史記錄發現。其現有的 Amble 對話在 Amble 歷史記錄中仍然可用。",
         discovery: "歷史無法閱讀。檢查此電腦的連接和應用程式的設置，然後重試。",
         import: "有些對話無法加入。您成功的導入將被保存；重試繼續剩下的事情。",
-        incomplete:
-          "主機傳回已處理的對話。 Discovery 無法確認完成狀況。刷新主機連線並重試。",
+        incomplete: "主機傳回已處理的對話。 Discovery 無法確認完成狀況。刷新主機連線並重試。",
       },
     },
     webApps: {
@@ -800,8 +785,7 @@ export const zhTW = {
       failed_other: "{{count}} 失敗",
       stopped: "已停止",
     },
-    continuationHint:
-      "選擇儲存在此計算機上的會話。繼續使用其原始代理軟體和可用帳戶。",
+    continuationHint: "選擇儲存在此計算機上的會話。繼續使用其原始代理軟體和可用帳戶。",
     fromLink: "來自連結",
     recoveryHint: "再次導入已存檔的會話以恢復其對話。",
   },
@@ -816,11 +800,9 @@ export const zhTW = {
       manageHost: "管理主機",
       recovery: {
         archivedTitle: "工作區已存檔",
-        restoreDescription:
-          "恢復{{workspaceName}}以返回其代理。它的工作樹將使用分支{{branch}}。",
+        restoreDescription: "恢復{{workspaceName}}以返回其代理。它的工作樹將使用分支{{branch}}。",
         restoreWithoutBranchDescription: "恢復{{workspaceName}}以返回其代理。",
-        unarchiveDescription:
-          "{{workspaceName}} 已存檔。取消存檔以再次打開它。",
+        unarchiveDescription: "{{workspaceName}} 已存檔。取消存檔以再次打開它。",
         restoreAction: "恢復",
         unarchiveAction: "取消存檔",
         restoringTitle: "恢復工作區",
@@ -1046,8 +1028,7 @@ export const zhTW = {
         visualControls: "視覺控制",
         visualControlsSurface: "瀏覽器預覽",
         visualControlsCopied: "已複製視覺變更集",
-        visualControlsElementUnavailable:
-          "此處即時預覽無法到達所選元素；更改集保持僅導出狀態。",
+        visualControlsElementUnavailable: "此處即時預覽無法到達所選元素；更改集保持僅導出狀態。",
       },
       annotate: {
         title: "註釋元素",
@@ -1204,8 +1185,7 @@ export const zhTW = {
         closeTerminalTitle: "關閉終端？",
         closeTerminalMessage: "該終端中任何正在運行的進程都將立即停止。",
         archiveRunningAgentTitle: "存檔運行代理？",
-        archiveRunningAgentMessage:
-          "該代理仍在運行。存檔將停止代理並關閉選項卡。",
+        archiveRunningAgentMessage: "該代理仍在運行。存檔將停止代理並關閉選項卡。",
         closeTabsLeftTitle: "關閉左側的選項卡？",
         closeTabsRightTitle: "關閉右側的選項卡？",
         closeOtherTabsTitle: "關閉其他選項卡嗎？",
@@ -1216,8 +1196,7 @@ export const zhTW = {
           terminalsAndTabs:
             "這將關閉 {{terminals}} 終端並關閉 {{tabs}} 選項卡。關閉終端機中任何正在運行的進程都將立即停止。",
           agentsAndTabs: "這將存檔 {{agents}} 代理並關閉 {{tabs}} 選項卡。",
-          terminals:
-            "這將關閉 {{terminals}} 終端。關閉終端機中任何正在運行的進程都將立即停止。",
+          terminals: "這將關閉 {{terminals}} 終端。關閉終端機中任何正在運行的進程都將立即停止。",
           tabs: "這將關閉 {{tabs}} 選項卡。",
           agents: "這將歸檔 {{agents}} 個代理程式。",
         },
@@ -1385,14 +1364,11 @@ export const zhTW = {
           pushBehind: "推送尚不可用，因為有較新的變更需要先引入",
           pushNothing: "推送不可用，因為沒有任何新內容可發送",
           pushUpstreamGone: "推送不可用，因為該分支追蹤的分支不再存在",
-          pullAndPushNoRemote:
-            "拉取和推送在此處不可用，因為該分支尚未連接到遠端",
-          pullAndPushDirty:
-            "當您進行本機變更時，拉取和推送不可用，因此請先提交或儲存它們",
+          pullAndPushNoRemote: "拉取和推送在此處不可用，因為該分支尚未連接到遠端",
+          pullAndPushDirty: "當您進行本機變更時，拉取和推送不可用，因此請先提交或儲存它們",
           pullAndPushNoIncoming: "拉取和推送不可用，因為沒有要先拉取的傳入更改",
           pullAndPushInSync: "拉取和推送不可用，因為該分支已同步",
-          pullAndPushNothingToPush:
-            "拉取和推送不可用，因為拉取後沒有任何新內容可發送",
+          pullAndPushNothingToPush: "拉取和推送不可用，因為拉取後沒有任何新內容可發送",
           createPrNoForge: "建立 {{noun}} 目前不可用，因為 {{brand}} 未連接",
           createPrNoCommits: "建立 PR 不可用，因為該分支尚未有任何新提交",
           mergeNoBase: "合併不可用，因為我們無法確定基礎分支",
@@ -1402,8 +1378,7 @@ export const zhTW = {
           updateDirty: "當您進行本機變更時，更新不可用，因此請先提交或隱藏它們",
           updateCurrent: "更新不可用，因為該分支已經是最新的 {{baseRef}}",
           mergePrNoGithub: "合併 PR 目前不可用，因為 GitHub 未連接",
-          archiveNotWorktree:
-            "存檔在此處不可用，因為該工作區不是作為 Amble 工作樹創建的",
+          archiveNotWorktree: "存檔在此處不可用，因為該工作區不是作為 Amble 工作樹創建的",
           mergePrNoForge: "合併 {{noun}} 目前不可用，因為 {{brand}} 未連接",
           mergePrMissing: "合併 PR 不可用，因為尚未拉取要求",
           mergePrDraft: "合併 PR 不可用，因為拉取請求仍是草稿",
@@ -1411,8 +1386,7 @@ export const zhTW = {
           mergePrClosed: "合併 PR 不可用，因為拉取請求已關閉",
           mergePrConflicts: "合併 PR 不可用，因為拉取請求有衝突",
           mergePrQueue: "合併 PR 此處不可用，因為此儲存庫使用合併佇列",
-          mergePrNotReady:
-            "在 {{brand}} 報告 {{noun}} 已準備好合併之前，合併 {{noun}} 不可用",
+          mergePrNotReady: "在 {{brand}} 報告 {{noun}} 已準備好合併之前，合併 {{noun}} 不可用",
           autoMergeCannotDisable: "自動合併已啟用，但此帳戶無法停用它",
         },
         toasts: {
@@ -1442,8 +1416,7 @@ export const zhTW = {
           deletedLines: "{{count}} 已刪除一行",
           unpushedCommit: "{{count}} 未推送的提交",
           unpushedCommits: "{{count}} 未推送的提交",
-          message:
-            "這會存檔此工作區中的整個聊天和所有其他聊天。正在運作的代理程式和終端將停止。",
+          message: "這會存檔此工作區中的整個聊天和所有其他聊天。正在運作的代理程式和終端將停止。",
         },
       },
       diff: {
@@ -1829,8 +1802,7 @@ export const zhTW = {
       },
       confirmations: {
         removeTitle: "刪除項目？",
-        removeMessage:
-          "從側邊欄中刪除“{{projectName}}”？\n\n磁碟上的檔案不會被更改。",
+        removeMessage: "從側邊欄中刪除“{{projectName}}”？\n\n磁碟上的檔案不會被更改。",
         removeConfirm: "移除",
         cancel: "取消",
       },
@@ -1887,8 +1859,7 @@ export const zhTW = {
       },
       confirmations: {
         hideTitle: "隱藏工作區？",
-        hideMessage:
-          "從側邊欄隱藏“{{workspaceName}}”？\n\n磁碟上的檔案不會被更改。",
+        hideMessage: "從側邊欄隱藏“{{workspaceName}}”？\n\n磁碟上的檔案不會被更改。",
         hideConfirm: "隱藏",
         cancel: "取消",
       },
@@ -2093,8 +2064,7 @@ export const zhTW = {
         title: "管理內建守護程式",
         hint: "讓 Amble 啟動並停止內建守護進程",
         pauseTitle: "暫停內建守護程式",
-        pauseMessage:
-          "這將立即停止內建守護程序。連接到內建守護程序的正在運行的代理和終端將停止。",
+        pauseMessage: "這將立即停止內建守護程序。連接到內建守護程序的正在運行的代理和終端將停止。",
         pauseAndStop: "暫停和停止",
         registrationFailed:
           "內建守護程式已啟動，但 Amble 無法儲存本機主機連線。再次關閉和開啟守護程序管理，或手動新增本機。",
@@ -2125,8 +2095,7 @@ export const zhTW = {
       },
       advancedSettings: "進階設定",
       openAdvancedSettings: "開啟高級守護程序設定",
-      versionMismatch:
-        "應用程式和守護程式版本不符。將兩者更新到相同版本以獲得最佳體驗。",
+      versionMismatch: "應用程式和守護程式版本不符。將兩者更新到相同版本以獲得最佳體驗。",
       loadFailed: "無法載入桌面守護程序狀態。",
     },
     updates: {
@@ -2138,27 +2107,20 @@ export const zhTW = {
         upToDate: "應用程式是最新的。",
         upToDateWithLastChecked: "最新。上次檢查時間為 {{time}}。",
         pending: "更新準備就緒後，我們會通知您。",
-        pendingWithLastChecked:
-          "更新準備就緒後，我們會通知您。上次檢查時間為 {{time}}。",
+        pendingWithLastChecked: "更新準備就緒後，我們會通知您。上次檢查時間為 {{time}}。",
         pendingWithVersion: "發現更新：{{version}}。正在下載...",
-        pendingWithVersionAndLastChecked:
-          "發現更新：{{version}}。正在下載...上次檢查於 {{time}}。",
-        pendingWithVersionProgress:
-          "發現更新：{{version}}。正在下載... {{percent}}%",
+        pendingWithVersionAndLastChecked: "發現更新：{{version}}。正在下載...上次檢查於 {{time}}。",
+        pendingWithVersionProgress: "發現更新：{{version}}。正在下載... {{percent}}%",
         pendingWithVersionProgressAndLastChecked:
           "發現更新：{{version}}。正在下載... {{percent}}% 上次檢查於 {{time}}。",
         downloadAvailableWithVersion: "可用更新：{{version}}",
-        downloadAvailableWithVersionAndLastChecked:
-          "可用更新：{{version}}。上次檢查於 {{time}}。",
+        downloadAvailableWithVersionAndLastChecked: "可用更新：{{version}}。上次檢查於 {{time}}。",
         downloadAvailable: "應用程式更新可用。",
-        downloadAvailableWithLastChecked:
-          "應用程式更新可用。上次檢查時間為 {{time}}。",
+        downloadAvailableWithLastChecked: "應用程式更新可用。上次檢查時間為 {{time}}。",
         availableWithVersion: "更新準備就緒：{{version}}",
-        availableWithVersionAndLastChecked:
-          "更新準備就緒：{{version}}。上次檢查於 {{time}}。",
+        availableWithVersionAndLastChecked: "更新準備就緒：{{version}}。上次檢查於 {{time}}。",
         available: "應用程式更新已準備好安裝。",
-        availableWithLastChecked:
-          "應用程式更新已準備好安裝。上次檢查時間為 {{time}}。",
+        availableWithLastChecked: "應用程式更新已準備好安裝。上次檢查時間為 {{time}}。",
         installed: "已安裝應用程式更新。需要重新啟動。",
         failed: "更新應用程式失敗。",
         idle: "尚未檢查更新狀態。",
@@ -2192,8 +2154,7 @@ export const zhTW = {
     },
     rosetta: {
       title: "下載 Apple Silicon 版本",
-      runningIntel:
-        "您正在 Apple Silicon 上的 Rosetta 下運行 Intel 版本的 Amble。",
+      runningIntel: "您正在 Apple Silicon 上的 Rosetta 下運行 Intel 版本的 Amble。",
       highCpu: "這會導致 CPU 使用率過高。下載 Apple Silicon 版本來修復它。",
       download: "下載",
     },
@@ -2218,8 +2179,7 @@ export const zhTW = {
         denied: "系統設定中拒絕麥克風存取。",
         notGranted: "尚未授予麥克風權限。",
         unexpectedState: "意外的麥克風權限狀態：{{state}}",
-        statusApiUnavailable:
-          "麥克風狀態 API 在此運作時不可用。使用請求來檢查存取權限。",
+        statusApiUnavailable: "麥克風狀態 API 在此運作時不可用。使用請求來檢查存取權限。",
         queryFailed: "查詢麥克風狀態失敗：{{message}}",
         captureUnavailable: "在此環境中麥克風捕獲不可用。",
         permissionApiUnavailable: "權限狀態API不可用。使用請求來檢查存取權限。",
@@ -2281,8 +2241,7 @@ export const zhTW = {
         blocked: {
           startInFlight: "Amble 已經啟動本機。等待它完成，然後再試一次。",
           ownerRunning: "該電腦的 Amble 主機仍在運行，因此啟動檔案保持不變。",
-          ownerUnverified:
-            "Amble 無法確認電腦是否正在執行主機，因此啟動檔案保持不變。",
+          ownerUnverified: "Amble 無法確認電腦是否正在執行主機，因此啟動檔案保持不變。",
           fileChanged: "檢查啟動檔案時發生了變化，因此沒有替換任何內容。",
           unsupportedFile: "Amble 不會取代該檔案。",
           readFailed: "Amble 無法讀取啟動文件，因此沒有替換任何內容。",
@@ -2401,8 +2360,7 @@ export const zhTW = {
         providers: {
           label: "供應商",
           title: "您的代理商",
-          description:
-            "Amble 執行此計算機上已有的代理程式 CLI。在「設定」中連接多個金鑰和帳戶。",
+          description: "Amble 執行此計算機上已有的代理程式 CLI。在「設定」中連接多個金鑰和帳戶。",
         },
         projects: {
           label: "專案",
@@ -2428,8 +2386,7 @@ export const zhTW = {
         phone: {
           label: "移動的",
           title: "帶上您的代理人",
-          description:
-            "功能齊全的本機行動應用程式可讓您透過手機控制任何 Amble 計算機",
+          description: "功能齊全的本機行動應用程式可讓您透過手機控制任何 Amble 計算機",
           appStore: "App Store",
           googlePlay: "Google Play",
           connectTitle: "選擇連接方式",
@@ -2447,8 +2404,7 @@ export const zhTW = {
         plugins: {
           label: "外掛",
           title: "附加元件",
-          description:
-            "選擇要下載的附加元件。您可以稍後在“設定”>“插件”中新增或刪除它們。",
+          description: "選擇要下載的附加元件。您可以稍後在“設定”>“插件”中新增或刪除它們。",
           designHint: "與您的代理商一起設計和模擬介面。",
           videoHint: "在 Amble 代理的幫助下，在主面板中編輯影片。",
           none: "目前沒有可供下載的附加元件。您稍後可以在“設定”>“插件”中找到它們。",
@@ -2517,8 +2473,7 @@ export const zhTW = {
     noMoreSwitchingConnections: "該提供者的所有可用連線均已在清單中。",
     createSwitchingConnection: "建立新連接",
     addConnection: "新增連接",
-    switchingConnectionOwnerOnly:
-      "具有完全存取權限的人可以在「設定」→「連線」中建立新連線。",
+    switchingConnectionOwnerOnly: "具有完全存取權限的人可以在「設定」→「連線」中建立新連線。",
     switchingLimit: "此清單最多可包含 100 個連線。刪除一個以新增另一個。",
     keySelectionUnavailable: "更新此電腦上的 Amble 以新增或刪除自動切換連線。",
     keySelectionSaveFailed: "無法保存清單。之前的選擇仍在使用。",
@@ -2542,11 +2497,9 @@ export const zhTW = {
     noConnectionsMatch: "沒有與您的搜尋相符的連接",
     automaticKeySwitching: "自動按鍵切換",
     automaticAccountSwitching: "自動帳戶切換",
-    automaticAccountSwitchingHint:
-      "達到使用限製或登入失敗後使用下一個登入的帳戶",
+    automaticAccountSwitchingHint: "達到使用限製或登入失敗後使用下一個登入的帳戶",
     automaticConnectionSwitching: "自動切換",
-    automaticConnectionSwitchingHint:
-      "使用限製或身份驗證失敗後使用下一個帳戶或 API 金鑰",
+    automaticConnectionSwitchingHint: "使用限製或身份驗證失敗後使用下一個帳戶或 API 金鑰",
     automaticConnectionScope: "該提供者的登入帳戶和 API 金鑰",
     automaticAccountScope: "僅登入該提供者的帳戶。不包括 API 鍵。",
     noSharedAccountModels: "這些帳戶沒有共同的模型。選擇一個帳戶以使用其模型。",
@@ -2640,8 +2593,7 @@ export const zhTW = {
       updateTitle: "更新此主機以查看連線的用戶端",
       updateHint: "該主機尚未報告已連線的用戶端",
       permissionTitle: "需要存取管理",
-      permissionHint:
-        "Your session does not have permission to view connected clients",
+      permissionHint: "Your session does not have permission to view connected clients",
       errorTitle: "無法載入連線的客戶端",
     },
     hosts: {
@@ -2719,8 +2671,7 @@ export const zhTW = {
         title: "主機身份已更改",
         description:
           "此連結使用與「{{label}}」相同的主機 ID，但使用不同的加密金鑰。如果您在該電腦上重置 Amble，或者有人試圖冒充您的主機，就會發生這種情況。",
-        passwordNote:
-          "替換身分會清除該主機儲存的所有密碼。僅當您自行重設此主機時才能繼續。",
+        passwordNote: "替換身分會清除該主機儲存的所有密碼。僅當您自行重設此主機時才能繼續。",
         savedKeyLabel: "已儲存的密鑰",
         newKeyLabel: "新鑰匙",
         replace: "替換主機身份",
@@ -2782,8 +2733,7 @@ export const zhTW = {
         refused: "連線被拒絕。伺服器是否在該位址運行？",
         hostNotFound: "找不到主機。檢查主機名稱並重試。",
         hostUnreachable: "主機無法存取。檢查您的網路和防火牆。",
-        tlsError:
-          "TLS 錯誤。仅当 TLS 终止符位于守护程序前面时，直接连接才使用 SSL。",
+        tlsError: "TLS 錯誤。仅当 TLS 终止符位于守护程序前面时，直接连接才使用 SSL。",
         unableToConnect: "無法連接。检查主机/端口以及守护程序是否可访问。",
         details: "詳細資料：{{detail}}",
       },
@@ -2838,8 +2788,7 @@ export const zhTW = {
       webUnavailableBody: "QR Web 版本不支援掃描。請改用「貼上連結」。",
       backToSettings: "返回設定",
       cameraPermissionTitle: "相機權限",
-      cameraPermissionBody:
-        "Allow camera access to scan the pairing QR code from your daemon.",
+      cameraPermissionBody: "Allow camera access to scan the pairing QR code from your daemon.",
       grantPermission: "授予權限",
       pairing: "配對...",
       unableToPair: "無法配對主機",
@@ -2852,22 +2801,19 @@ export const zhTW = {
       failedToLoadOffer: "無法加載配對優惠。",
       relayDisabled: "中繼未啟用。啟用中繼以配對裝置。",
       enableTitle: "啟用中繼？",
-      enableDescription:
-        "中繼讓該設備可以從任何地方進行連接。配對流量是端對端加密的。",
+      enableDescription: "中繼讓該設備可以從任何地方進行連接。配對流量是端對端加密的。",
       relayDocs: "繼電器的工作原理",
       relayDocsAccessibility: "了解 Amble 繼電器的工作原理",
       enableRelay: "啟用中繼",
       enablingRelay: "啟用...",
       notNow: "以後再說",
-      directConnectionHint:
-        "无需中继，直接通过 TCP、Tailscale 或其他 VPN 连接。未建立 QR 代碼。",
+      directConnectionHint: "无需中继，直接通过 TCP、Tailscale 或其他 VPN 连接。未建立 QR 代碼。",
       tailscaleDocs: "設定 Tailscale",
       tailscaleDocsAccessibility: "了解如何透過 Tailscale 連接",
       updateRequired: "更新主機以啟用來自 Amble 桌面的中繼。",
       unavailable: "無法提供配對優惠。",
       hint: "使用手機上的 Amble 掃描此 QR 代碼，或複製下面的連結。",
-      securityWarning:
-        "將此配對連結視為密碼。任何擁有它的人都可以存取這個守護進程。",
+      securityWarning: "將此配對連結視為密碼。任何擁有它的人都可以存取這個守護進程。",
       qrUnavailable: "QR 代碼不可用。",
       qrAccessibility: "配對 QR 代碼",
       retry: "重試",
@@ -2917,8 +2863,7 @@ export const zhTW = {
     hostUnavailable: "下載主機無法使用。",
     cancelled: "下載已取消。",
     failed: "下載檔案失敗。",
-    httpFailed:
-      "電腦無法傳送檔案 (HTTP {{status}})。再次嘗試下載。 (FILE_DOWNLOAD_HTTP_失敗)",
+    httpFailed: "電腦無法傳送檔案 (HTTP {{status}})。再次嘗試下載。 (FILE_DOWNLOAD_HTTP_失敗)",
     shareFile: "共享文件",
     shareFileNamed: "分享 {{fileName}}",
     saveOrShare: "儲存或分享",
@@ -2926,18 +2871,14 @@ export const zhTW = {
     shareFailed: "該文件無法共享。再試一次，或重新下載。 （下載_分享_失敗）",
     open: "打開",
     showInFolder: "在資料夾中顯示",
-    openFailed:
-      "無法開啟已儲存的文件。再試一次或將其顯示在其資料夾中。 （下載_開啟_失敗）",
+    openFailed: "無法開啟已儲存的文件。再試一次或將其顯示在其資料夾中。 （下載_開啟_失敗）",
     revealFailed: "無法顯示已儲存的檔案。再試一次。 （下載_發布_失敗）",
     relayWarningTitle: "尚未設定中繼下載",
-    relayWarningMessage:
-      "直接連接到此計算機，然後再次嘗試下載。沒有下載任何文件。",
+    relayWarningMessage: "直接連接到此計算機，然後再次嘗試下載。沒有下載任何文件。",
     directRequired:
       "直接連接到此計算機，然後再次嘗試下載。中繼下載尚不可用。 (FILE_DOWNLOAD_DIRECT_REQUIRED)",
-    connectionChanged:
-      "電腦連線發生變化。再次嘗試下載。 （檔案下載連線已更改）",
-    saveUnavailable:
-      "該設備無法開啟儲存或共享表。 (FILE_DOWNLOAD_SAVE_UNAVAILABLE)",
+    connectionChanged: "電腦連線發生變化。再次嘗試下載。 （檔案下載連線已更改）",
+    saveUnavailable: "該設備無法開啟儲存或共享表。 (FILE_DOWNLOAD_SAVE_UNAVAILABLE)",
     browserStarted: "下載已傳送到您的瀏覽器",
   },
   menu: {
@@ -3046,8 +2987,7 @@ export const zhTW = {
         versionOnComputer: "在這台計算機上",
         versionYourDraft: "您未儲存的草稿",
       },
-      videoLocalOnly:
-        "無法透過遠端連線進行視訊播放。在主機上開啟它或透過 LAN 連線。",
+      videoLocalOnly: "無法透過遠端連線進行視訊播放。在主機上開啟它或透過 LAN 連線。",
       pdf: {
         download: "下載",
         options: "選項",
@@ -3068,8 +3008,7 @@ export const zhTW = {
         password: "PDF密碼",
         unlock: "開啟 PDF",
         wrongPassword: "密碼不正確。再試一次。",
-        unavailable:
-          "該計算機未發送 PDF 內容。在該電腦上下載檔案或更新 Amble。",
+        unavailable: "該計算機未發送 PDF 內容。在該電腦上下載檔案或更新 Amble。",
       },
       videoPlayerLabel: "{{filename}} 的視訊播放器",
     },
@@ -3136,8 +3075,7 @@ export const zhTW = {
         maintenanceRunning: "正在優化...{{total}} 的步驟 {{current}}",
         maintenanceStop: "停止",
         maintenanceDone: "最佳化.條目 {{before}} → {{after}}。正在重新加載...",
-        maintenanceFailed:
-          "維護未完成。什麼都沒有被刪除。重試或在終端機中運行該命令。",
+        maintenanceFailed: "維護未完成。什麼都沒有被刪除。重試或在終端機中運行該命令。",
         maintenanceCancelled: "維護停止了。什麼都沒有被刪除。",
         maintenanceUnavailable: "優化不適用於此儲存庫或電腦。",
         maintenancePruneNote:
@@ -3149,19 +3087,13 @@ export const zhTW = {
           "該本地分支受到保護。在刪除或重新命名之前，請具有完全存取權限的人員檢查其保護情況。",
         localProtectionUnknownReason:
           "在刪除或重新命名之前，此本機分支需要具有完全存取權限的人員做出明確的、不受保護的決定。",
-        localProtectionStale:
-          "本地分支保護發生變化。在再次更改之前再次檢查它。",
-        localProtectionUnavailable:
-          "本地分支保護不可用。驗證所選的計算機和項目，然後再次檢查。",
-        localProtectionOwner:
-          "只有具有完全存取權限的人員才能管理本地分支機構保護。",
-        localProtectionUnknownResult:
-          "保護變更結果未知。在再次更改之前檢查本地保護。",
-        localProtectionBranchUnknownResult:
-          "分支變更結果未知。在再次更改之前刷新並檢查本地分支。",
+        localProtectionStale: "本地分支保護發生變化。在再次更改之前再次檢查它。",
+        localProtectionUnavailable: "本地分支保護不可用。驗證所選的計算機和項目，然後再次檢查。",
+        localProtectionOwner: "只有具有完全存取權限的人員才能管理本地分支機構保護。",
+        localProtectionUnknownResult: "保護變更結果未知。在再次更改之前檢查本地保護。",
+        localProtectionBranchUnknownResult: "分支變更結果未知。在再次更改之前刷新並檢查本地分支。",
         localProtectionTitle: "本地分支保護",
-        localProtectionHelp:
-          "完全存取權決策適用於該項目中的本機刪除和重新命名。遠端保護單獨管理。",
+        localProtectionHelp: "完全存取權決策適用於該項目中的本機刪除和重新命名。遠端保護單獨管理。",
         localProtectionRef: "完整的本地分支參考",
         localProtectionInspect: "檢查當地保護情況",
         localProtectionRetry: "在再次更改之前再次檢查本地保護。",
@@ -3195,8 +3127,7 @@ export const zhTW = {
         remoteDeletionEffect:
           "在不受保護的策略 {{revision}} 下，從遠端 {{remote}}、目標 {{destination}} 刪除 {{ref}} ({{oid}})。這僅刪除遠端分支。本地分支和文件被保留。",
         remoteTagProtectionTitle: "遠端標籤保護",
-        remoteTagProtectionHelp:
-          "標籤決策適用於此遠端目標和完整標籤引用。分支決策不授予標籤權限。",
+        remoteTagProtectionHelp: "標籤決策適用於此遠端目標和完整標籤引用。分支決策不授予標籤權限。",
         remoteTagProtectionSave: "保存遠端標籤保護",
         remoteTagProtectionRetry: "在另一次保護變更之前再次檢查此遠端標籤。",
         remoteTagProtectionEffect:
@@ -3228,8 +3159,7 @@ export const zhTW = {
         remoteProtectionEffect:
           "將遠程 {{remote}}、目標 {{destination}} 上的 {{ref}} ({{oid}}) 標記為 {{status}}。這僅更改對該目標的保護並保留遠端分支。",
         tagPublishTitle: "發布標籤",
-        tagPublishHelp:
-          "在審閱出版品之前檢查所選的遙控器。現有的遠端標籤將被保留。",
+        tagPublishHelp: "在審閱出版品之前檢查所選的遙控器。現有的遠端標籤將被保留。",
         tagPublishRemote: "遠端名稱",
         tagPublishRef: "完整標籤參考",
         tagPublishExample: "例如，refs/tags/v1.0.0",
@@ -3255,8 +3185,7 @@ export const zhTW = {
         renamesNotFollowed: "重命名不被遵循",
         compareReadOnlyExplanation:
           "比較從共同祖先到頭部的變化。這將讀取存儲庫而不更改您的分支或文件。",
-        readConnectRequired:
-          "連接到有權存取此工作區的支援電腦以讀取儲存庫詳細資訊。",
+        readConnectRequired: "連接到有權存取此工作區的支援電腦以讀取儲存庫詳細資訊。",
         readOffline: "離線。顯示先前載入的儲存庫詳細資訊。",
         readDenied: "您無法存取這些存儲庫詳細資訊。",
         readUnsupported: "此計算機不支援這些存儲庫詳細資訊。",
@@ -3278,8 +3207,7 @@ export const zhTW = {
         continueOlderResults: "繼續查看較舊的結果",
         loadMore: "加載更多",
         noMoreResults: "沒有更多結果返回。",
-        retainedWindowFull:
-          "該保留視窗已滿。明確地繼續下一個結果；您選擇的作品將保持選中狀態。",
+        retainedWindowFull: "該保留視窗已滿。明確地繼續下一個結果；您選擇的作品將保持選中狀態。",
         perPathComparison: "每條路徑的比較；未顯示組合的重命名補丁。",
         structuredDiffUnavailable: "該文件的結構化差異在此計算機上不可用。",
         backToCommit: "返回提交",
@@ -3294,15 +3222,12 @@ export const zhTW = {
         showingLoadedCommits: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
         noMatchingLoadedCommits: "沒有匹配的載入提交。",
         continueOlderCommits: "繼續舊的提交",
-        nativeDetailsUpdateRequired:
-          "This computer needs an update to show native commit details.",
+        nativeDetailsUpdateRequired: "This computer needs an update to show native commit details.",
         compareWithCurrentBranch: "與目前分支比較...",
         followNeedsPath: "Choose a file path before following renames.",
-        invalidBlameRange:
-          "Enter a path and a whole-number line range of up to 200 lines.",
+        invalidBlameRange: "Enter a path and a whole-number line range of up to 200 lines.",
         invalidCompareRefs: "輸入兩個有效的 Git 參考文獻。",
-        invalidHistoryRefPath:
-          "Enter a valid Git reference and repository-relative path.",
+        invalidHistoryRefPath: "Enter a valid Git reference and repository-relative path.",
         continueHistoryWindow: "繼續到下一個保留的歷史記錄視窗。",
         continueComparisonWindow: "繼續下一個保留的比較視窗。",
         selectLines: "選擇線路",
@@ -3331,15 +3256,12 @@ export const zhTW = {
         selectChangedLinesHint: "選擇更改的行以選擇操作。上下文行是唯讀的。",
         clearLineSelection: "清除選擇",
         conflictDiscardUnavailable: "對於有衝突的文件，無法放棄。",
-        lineSelectionUnavailable:
-          "此差異無法進行行選擇。使用支援的文件或區塊操作。",
-        nativeOperationUnsupported:
-          "此計算機的 Amble 不支援此 Git 操作。更新一下然後刷新一下。",
+        lineSelectionUnavailable: "此差異無法進行行選擇。使用支援的文件或區塊操作。",
+        nativeOperationUnsupported: "此計算機的 Amble 不支援此 Git 操作。更新一下然後刷新一下。",
         staleDiffRecovery: "這個差異發生了變化。在再次選擇行之前刷新並檢查它。",
         invalidLineRecovery: "所選行不再與此差異相符。刷新並再次選擇它們。",
         unsupportedLineRecovery: "此差異無法進行行操作。使用支援的文件級操作。",
-        unmergedPathRecovery:
-          "對於衝突文件，行選擇和丟棄不可用。開啟該文件即可解決該問題。",
+        unmergedPathRecovery: "對於衝突文件，行選擇和丟棄不可用。開啟該文件即可解決該問題。",
         destructiveConfirmationRequired: "在重試之前檢查並確認此破壞性操作。",
         branchActionsAccessibility: "分支 {{name}} 的操作",
         stashActionsAccessibility: "隱藏操作 {{index}}",
@@ -3348,22 +3270,18 @@ export const zhTW = {
         operationRebase: "變基",
         operationCherryPick: "櫻桃採摘",
         operationRevert: "恢復",
-        networkOwnerRequired:
-          "只有擁有完全存取權限的人才能管理遙控器或使用本機 Git 工具進行取得。",
+        networkOwnerRequired: "只有擁有完全存取權限的人才能管理遙控器或使用本機 Git 工具進行取得。",
         accessDenied: "對該存儲庫的存取被拒絕。檢查所選電腦的項目存取權限。",
         repositoryChangedRetry: "存儲庫已更改。重試之前刷新並查看目前狀態。",
-        repositoryReadChanged:
-          "存儲庫在讀取期間發生了更改。刷新以加載一致的快照。",
-        workspaceChangedRetry:
-          "這個工作區發生了變化。重試之前刷新並驗證所選工作區。",
+        repositoryReadChanged: "存儲庫在讀取期間發生了更改。刷新以加載一致的快照。",
+        workspaceChangedRetry: "這個工作區發生了變化。重試之前刷新並驗證所選工作區。",
         cleanTreeRequired: "在開始此操作之前提交或儲存未完成的變更。",
         unresolvedConflictsRecovery: "在繼續之前解決並安排所有衝突。",
         continueRequired: "對目前的 Git 操作使用“繼續”，而不是建立普通提交。",
         repositoryOutputLimit:
           "儲存庫輸出對於此視圖來說太大。使用較小的文件選擇或現有的“更改”視圖。",
         noMatchingOperation: "Git 操作已變更或已完成。繼續之前先刷新一下。",
-        repositoryRootRequired:
-          "此工作區必須使用核准的儲存庫根來運作本機 Git 工具。",
+        repositoryRootRequired: "此工作區必須使用核准的儲存庫根來運作本機 Git 工具。",
         hostUpdateRequired: "此計算機的 Amble 需要更新才能使用本機 Git 工具。",
         mainlineRequired: "在重播此合併提交之前選擇主線父級。",
         invalidMainline: "選擇此合併提交的實際父級之一。",
@@ -3418,14 +3336,12 @@ export const zhTW = {
         conflicts: "衝突（",
         conflictsNeedYourInputResolveTheFiles:
           "衝突需要您的投入。解析檔案、暫存它們，然後繼續或中止。",
-        connectAndRefreshTheRepositoryBeforeContinuing:
-          "在繼續之前連接並刷新儲存庫。",
+        connectAndRefreshTheRepositoryBeforeContinuing: "在繼續之前連接並刷新儲存庫。",
         connectToAComputerThatSupportsNative: "連接到支援本機 Git 工具的電腦。",
         connectToLoadRepositoryData: "連接以載入儲存庫資料。",
         continue: "繼續",
         copied: "已拷貝",
-        createABranchAtThisReflogCommit:
-          "在此引用日誌提交處建立分支，而不重置目前分支或工作文件。",
+        createABranchAtThisReflogCommit: "在此引用日誌提交處建立分支，而不重置目前分支或工作文件。",
         createANewCommitThatReversesThe:
           "建立一個新的提交來反轉所選的提交。這裡不支援需要主線的合併提交。",
         createBranch: "建立分支",
@@ -3464,8 +3380,7 @@ export const zhTW = {
           "GIT_TOOLS_OPERATION_FAILED：操作失敗或結果未知。重試之前刷新並檢查存儲庫。",
         gitToolsReadFailedRepositoryDataCould:
           "GIT_TOOLS_READ_FAILED：無法刷新儲存庫資料。連接後重試。",
-        gitActionsCommitStagesEverythingAndWrites:
-          "Git 行動 ▸ 提交一切並為您寫一條訊息。",
+        gitActionsCommitStagesEverythingAndWrites: "Git 行動 ▸ 提交一切並為您寫一條訊息。",
         stagingFiles: "暫存 {{count}} 文件...",
         unstagingFiles: "正在取消暫存 {{count}} 檔案...",
         filesStaged: "已暫存 {{count}} 個檔案。",
@@ -3481,14 +3396,11 @@ export const zhTW = {
         gitToolsView: "Git 工具視圖",
         httpsOrSshUrl: "HTTPS 或 SSH URL",
         hideDescription: "隱藏描述",
-        hunkStagingIsNotAvailableForThis:
-          "Hunk 暫存不適用於此文件；使用暫存文件或非暫存文件。",
-        iUnderstandTheRebaseAndEditsMade:
-          "我了解變基和在過程中所做的編輯將被放棄",
+        hunkStagingIsNotAvailableForThis: "Hunk 暫存不適用於此文件；使用暫存文件或非暫存文件。",
+        iUnderstandTheRebaseAndEditsMade: "我了解變基和在過程中所做的編輯將被放棄",
         iUnderstandTrackedEditsWillBeOverwritten:
           "我了解跟踪的編輯將被覆蓋並且無法從引用日誌中恢復",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable:
-          "我了解未合併的提交可能會變得無法訪問",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable: "我了解未合併的提交可能會變得無法訪問",
         includeUntrackedFiles: "包括未追蹤的文件",
         loadingChanges: "正在加載更改...",
         loadingDiff: "加載差異...",
@@ -3538,17 +3450,14 @@ export const zhTW = {
         rename: "重新命名…",
         replayTheCurrentBranchOntoThisReference:
           "將目前分支重播到該引用上。提交身份變更。在重寫共享工作之前進行協調。",
-        repositoryDataCouldNotBeLoadedLast:
-          "無法載入儲存庫資料。最後加載的數據可能已過時。",
+        repositoryDataCouldNotBeLoadedLast: "無法載入儲存庫資料。最後加載的數據可能已過時。",
         repositoryOperationsAreUnavailable: "儲存庫操作不可用。",
         resetBranch: "重置分支",
         resetCurrentBranch: "重置當前分支",
         resetCurrentBranchToHere: "將當前分支重置到此處...",
         resetMode: "復位模式",
-        resolveAndStageAllConflictsBeforeCommitting:
-          "在提交之前解決並暫存所有衝突。",
-        resolveFilesAndStageEveryResolutionBefore:
-          "解決文件並在繼續之前暫存每個解決方案。",
+        resolveAndStageAllConflictsBeforeCommitting: "在提交之前解決並暫存所有衝突。",
+        resolveFilesAndStageEveryResolutionBefore: "解決文件並在繼續之前暫存每個解決方案。",
         retry: "重試",
         revertCommit: "恢復提交",
         revert: "恢復…",
@@ -3556,14 +3465,12 @@ export const zhTW = {
         saveStash: "保存收藏",
         saveTrackedStagedAndWorkingChangesAnd:
           "儲存追蹤的暫存和工作變更並將其從此結帳中刪除。除非選擇“包括未追蹤”，否則未追蹤的檔案將保留。",
-        selectAFileToReviewItsWorking:
-          "Select a file to review its working or staged changes.",
+        selectAFileToReviewItsWorking: "Select a file to review its working or staged changes.",
         selectView: "選擇視圖",
         showingLastLoadedRepositoryData: "顯示上次載入的儲存庫資料。",
         softMovesHeadAndKeepsStagedAnd:
           "Soft 移動 HEAD 並保持上演和工作編輯。混合也會取消暫存編輯。硬替換追蹤的暫存檔案和工作文件；這些編輯可能會永久遺失。",
-        someFilesMayHaveChangedRefreshAnd:
-          "某些文件可能已更改。重試之前刷新並檢查索引。",
+        someFilesMayHaveChangedRefreshAnd: "某些文件可能已更改。重試之前刷新並檢查索引。",
         stage: "階段",
         stageAll: "舞台全部",
         stageAtLeastOneFileBeforeCommitting: "提交前至少暫存一份文件。",
@@ -3608,8 +3515,7 @@ export const zhTW = {
           "透過文件擁有者將審閱的版本套用到 {{path}}。缺席的一方將刪除該文件。這不會暫存或繼續操作。",
         replayBinaryVersion: "二進位版本",
         replayBinaryVersionsCannotBeAppliedByThis: "此視圖無法套用二進位版本。",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
-          "在查看提交之前選擇上游邊界。",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "在查看提交之前選擇上游邊界。",
         replayCommitChanges: "提交更改",
         replayCommitChanges2: "提交更改...",
         replayCommitReplayEdits: "提交重播編輯",
@@ -3620,24 +3526,20 @@ export const zhTW = {
         replayEmptyTextVersion: "空白文字版本",
         replayEnterANonblankSingleLineSummaryOf:
           "輸入最多 500 個字元的非空白單行摘要和最多 20,000 個字元的正文。",
-        replayEnterValidGitReferencesBeforeReviewingCommits:
-          "在查看提交之前輸入有效的 Git 引用。",
+        replayEnterValidGitReferencesBeforeReviewingCommits: "在查看提交之前輸入有效的 Git 引用。",
         replayEveryPreviewedCommitMustAppearExactlyOnce:
           "每個預覽的提交必須恰好出現一次，包括刪除的提交。",
         replayFixup: "修正",
         replayInspectState: "檢查狀態",
-        replayInspectTheReplayStateBeforeChoosingThis:
-          "選擇此操作之前檢查重播狀態。",
-        replayInspectTheReplayStateToObtainFresh:
-          "檢查重播狀態以獲得新的操作防護。",
+        replayInspectTheReplayStateBeforeChoosingThis: "選擇此操作之前檢查重播狀態。",
+        replayInspectTheReplayStateToObtainFresh: "檢查重播狀態以獲得新的操作防護。",
         replayKeepEmptyCommit: "保持空提交...",
         replayMoveDown: "下移",
         replayMoveUp: "上移",
         replayNoReplayInProgress: "沒有正在進行重播",
         replayNothingResumesUntilYouChooseInspectThe:
           "在您做出選擇之前，一切都不會恢復。在繼續之前檢查當前狀態。",
-        replayOnlyTheCurrentIndexIsCommittedThis:
-          "僅提交當前索引。這不會進行其他更改。",
+        replayOnlyTheCurrentIndexIsCommittedThis: "僅提交當前索引。這不會進行其他更改。",
         replayOntoReferenceOptional: "參考（可選）",
         replayPausedToEditACommit: "暫停以編輯提交",
         replayPick: "挑選",
@@ -3652,8 +3554,7 @@ export const zhTW = {
         replayReplaySkip: "重播跳過",
         replayResolveReplayConflicts: "解決重播衝突",
         replayReviewStart: "審核開始",
-        replayReviewACompleteLinearRangePreviewDoes:
-          "查看完整的線性範圍。預覽不會重寫提交或文件。",
+        replayReviewACompleteLinearRangePreviewDoes: "查看完整的線性範圍。預覽不會重寫提交或文件。",
         replayReviewCommitRewrite: "審查提交重寫",
         replayReviewCommits: "審查提交",
         replayReviewSavedRewrite: "看已儲存的重寫",
@@ -3675,24 +3576,17 @@ export const zhTW = {
         replaySquash: "壁球",
         replaySquashAndFixupNeedAPrecedingKept:
           "Squash 和 Fixup 需要預先保留提交，並且不能跨越編輯暫停。",
-        replayStageTheFileToMarkItResolved:
-          "暫存檔案以將其標記為已解決。選擇版本並不會將其暫存。",
+        replayStageTheFileToMarkItResolved: "暫存檔案以將其標記為已解決。選擇版本並不會將其暫存。",
         replayStartTheReviewedSavedPlanOnBranch:
           "從 {{head}} 開始在 {{branch}} 上查看已儲存的計劃。提交身分可能會改變；主機保留一個恢復分支。",
-        replayTheCompletePlanIsTooLargeShorten:
-          "完整的計劃太大了。儲存前縮短其訊息。",
+        replayTheCompletePlanIsTooLargeShorten: "完整的計劃太大了。儲存前縮短其訊息。",
         replayTheLastActionMayOrMayNot: "最後一個操作可能已完成，也可能未完成",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn:
-          "合格的重播運行時在此計算機上不可用。",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn: "合格的重播運行時在此計算機上不可用。",
         replayTheRecoveryBranchIsKeptWhenThe: "重寫完成後，恢復分支將被保留。",
-        replayTheRepositoryChangedOutsideThisRewrite:
-          "存儲庫在此重寫之外發生了更改",
-        replayTheSavedPlanIsUnavailableInspectThe:
-          "保存的計劃不可用。檢查重播狀態。",
-        replayTheStoppedCommitIsUnavailableInspectThe:
-          "停止的提交不可用。檢查重播狀態。",
-        replayThisComputerDoesNotSupportSavedReplay:
-          "此計算機不支援已儲存的重播計劃。",
+        replayTheRepositoryChangedOutsideThisRewrite: "存儲庫在此重寫之外發生了更改",
+        replayTheSavedPlanIsUnavailableInspectThe: "保存的計劃不可用。檢查重播狀態。",
+        replayTheStoppedCommitIsUnavailableInspectThe: "停止的提交不可用。檢查重播狀態。",
+        replayThisComputerDoesNotSupportSavedReplay: "此計算機不支援已儲存的重播計劃。",
         replayThisRewriteWasInterrupted: "這次重寫被中斷了",
         replayThisSideDeletesTheFile: "此方刪除檔案。",
         replayThisVersionIsUnavailable: "該版本不可用。",
@@ -3700,8 +3594,7 @@ export const zhTW = {
         replayUseLabelVersion: "使用{{label}}版本",
         replayStartAcknowledgement: "我了解提交身份或編輯可能會被更改或放棄。",
         replayStepsRemain: "剩餘 {{count}} 步",
-        replayPlanSummary:
-          "{{rewritten}} 提交將被重寫，{{dropped}} 被刪除，{{edited}} 編輯。",
+        replayPlanSummary: "{{rewritten}} 提交將被重寫，{{dropped}} 被刪除，{{edited}} 編輯。",
         operationConflictCount_zero: "{{operation}} · {{count}} 衝突",
         operationConflictCount_one: "{{operation}} · {{count}} 衝突",
         operationConflictCount_two: "{{operation}} · {{count}} 衝突",
@@ -3720,18 +3613,12 @@ export const zhTW = {
         showingChangedFiles_few: "顯示 {{count}} 個已更改的文件",
         showingChangedFiles_many: "顯示 {{count}} 個已更改的文件",
         showingChangedFiles_other: "顯示 {{count}} 個已更改的文件",
-        showingLoadedCommits_zero:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
-        showingLoadedCommits_one:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
-        showingLoadedCommits_two:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
-        showingLoadedCommits_few:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
-        showingLoadedCommits_many:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
-        showingLoadedCommits_other:
-          "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_zero: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_one: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_two: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_few: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_many: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
+        showingLoadedCommits_other: "顯示 {{count}} 提交。搜尋僅涵蓋已載入的提交。",
         replayRewriteCountCommits_zero: "重寫 {{count}} 提交",
         replayRewriteCountCommits_one: "重寫 {{count}} 提交",
         replayRewriteCountCommits_two: "重寫 {{count}} 提交",
@@ -3766,15 +3653,13 @@ export const zhTW = {
         stashDateUnavailable: "日期不詳",
         stashListedIndex: "目前列為藏匿 {{index}}",
         stashNotListed: "該物件目前未列為隱藏物件。",
-        stashAmbiguousMembership:
-          "該物件有多個儲存條目。為隱藏操作選擇一個明確清單項目。",
+        stashAmbiguousMembership: "該物件有多個儲存條目。為隱藏操作選擇一個明確清單項目。",
         stashAbsentUntracked: "該存儲庫沒有未追蹤的文件組件。",
         stashComponentEmpty: "此儲存組件中沒有檔案變更。",
         stashRecoverReference: "恢復隱藏參考",
         stashRecoveryConfirmation:
           "將 {{oid}} 儲存為隱藏引用。這不會套用它、恢復索引或刪除來源物件。",
-        stashRecoveryIntro:
-          "尋找保留的儲存物件並恢復參考。恢復不會應用它們的更改。",
+        stashRecoveryIntro: "尋找保留的儲存物件並恢復參考。恢復不會應用它們的更改。",
         stashScanAgain: "再次掃描",
         stashCandidatesOnPage: "此頁上的 {{count}} 恢復候選者",
         stashScanComplete: "掃描完成。",
@@ -3788,17 +3673,14 @@ export const zhTW = {
         stashPagePrevious: "上一頁",
         stashPageNext: "下一頁",
         stashRecoveryStored: "隱藏的引用已恢復。您的索引和工作文件沒有更改。",
-        stashRecoveryAlreadyListed:
-          "這個收藏已經列出來了。您的索引和工作文件沒有更改。",
-        stashObjectUnavailable:
-          "該儲存物件不再可用。刷新儲存清單或檢查新的恢復掃描。",
+        stashRecoveryAlreadyListed: "這個收藏已經列出來了。您的索引和工作文件沒有更改。",
+        stashObjectUnavailable: "該儲存物件不再可用。刷新儲存清單或檢查新的恢復掃描。",
         stashInvalidTopology: "該物件不是支援的儲存。選擇另一個對象。",
         stashComponentUnavailable: "該藏品不包含該組件。",
         stashScanStale: "此恢復掃描已變更或已過期。在恢復之前檢查新的掃描。",
         stashCursorInvalid: "該頁面遊標不再有效。開始新的掃描。",
         stashCandidateIneligible: "該候選人不符合目前掃描的條件。檢查新掃描。",
-        stashRecoveryUnknown:
-          "恢復結果未知。在重試之前刷新並檢查隱藏成員資格。",
+        stashRecoveryUnknown: "恢復結果未知。在重試之前刷新並檢查隱藏成員資格。",
         stashProjectionUnavailable:
           "目前的儲存條目無法安全地表示。在繼續之前刷新並查看明確的條目。",
         stashCandidatesOnPage_zero: "此頁上的 {{count}} 恢復候選者",
@@ -3830,14 +3712,12 @@ export const zhTW = {
         refsComparedBase: "與 {{oid}} 處的 {{ref}} 相比",
         refsNoTagsOnPage: "此參考頁上沒有標籤。",
         refsNoBranchesOnPage: "此參考頁上沒有分支。",
-        trackingInspectAgain:
-          "在再次嘗試此追蹤變更之前，請檢查新的參考詳細資訊。",
+        trackingInspectAgain: "在再次嘗試此追蹤變更之前，請檢查新的參考詳細資訊。",
         trackingRemove: "刪除上游",
         trackingSet: "設定上游",
         trackingConfigure: "配置上游",
         trackingConfigureMenu: "配置上游...",
-        trackingEffect:
-          "變更此本機分支的上游配置。這不會取得、推送或更改工作文件。",
+        trackingEffect: "變更此本機分支的上游配置。這不會取得、推送或更改工作文件。",
         trackingUpstream: "上游分支",
         trackingSelect: "從此頁面選擇上游",
         trackingNoEligible: "此頁面上沒有符合條件的上游。",
@@ -3873,8 +3753,7 @@ export const zhTW = {
         worktreesManagedOnly: "只有註冊的連結工作樹支援此處的鎖定變更。",
         worktreesInspectionRequired: "在更改其鎖定之前，需要檢查此工作樹。",
         worktreesStale: "工作樹詳細資料已變更。刷新並再次查看此鎖定變更。",
-        worktreesInspectAgain:
-          "在再次嘗試此鎖定變更之前，請檢查新的工作樹詳細資料。",
+        worktreesInspectAgain: "在再次嘗試此鎖定變更之前，請檢查新的工作樹詳細資料。",
         worktreesLockUnsupported: "此電腦不支援工作樹鎖定變更。",
         worktreesUnlockEffect:
           "從 {{name}} 上取下 Git 鎖。這允許以後修剪或移除；它不會刪除工作樹或更改其檔案。",
@@ -3893,36 +3772,25 @@ export const zhTW = {
         worktreesLocked: "已鎖定",
         worktreesUnlocked: "解鎖",
         worktreesMissing: "磁碟中缺少此已註冊的工作樹。",
-        worktreesPrunable:
-          "Git 報告此工作樹是可修剪的。透過工作區管理對其進行檢查。",
+        worktreesPrunable: "Git 報告此工作樹是可修剪的。透過工作區管理對其進行檢查。",
         worktreesScope: "僅顯示該電腦允許的已註冊工作區。",
         worktreesOmitted:
           "其他 Git 工作樹被省略。在此處使用它們之前，請透過現有專案工作流程註冊它們。",
         worktreesEmpty: "此頁面上沒有註冊的工作樹。",
-        worktreesPageCount:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
-        worktreesInvalidMetadata:
-          "工作樹註冊元資料不可用或不一致。透過工作區管理對其進行檢查。",
-        worktreesPageCount_zero:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
-        worktreesPageCount_one:
-          "{{count}} 此頁面上的工作區； {{total}} 在此觀察中承認",
-        worktreesPageCount_two:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
-        worktreesPageCount_few:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
-        worktreesPageCount_many:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
-        worktreesPageCount_other:
-          "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesInvalidMetadata: "工作樹註冊元資料不可用或不一致。透過工作區管理對其進行檢查。",
+        worktreesPageCount_zero: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount_one: "{{count}} 此頁面上的工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount_two: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount_few: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount_many: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
+        worktreesPageCount_other: "此頁上的 {{count}} 工作區； {{total}} 在此觀察中承認",
         worktreesAmbiguous: "該工作樹有多個註冊。更換鎖前檢查其註冊情形。",
         worktreesCommitUnavailable: "提交不可用",
         submodules: "子模組",
-        submodulesScope:
-          "此父儲存庫記錄的子模組。本機結帳使用此電腦上已有的物件。",
+        submodulesScope: "此父儲存庫記錄的子模組。本機結帳使用此電腦上已有的物件。",
         submodulesEmpty: "此頁面上沒有父級記錄的子模組。",
-        submodulesPageCount:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
         submoduleNotInitialized: "未初始化",
         submoduleCheckoutUnavailable: "無法結帳",
         submoduleDefinitionUnavailable: "子模組定義不可用",
@@ -3940,8 +3808,7 @@ export const zhTW = {
         submoduleCheckoutEffect:
           "查看 {{oid}} 處的 {{path}}。這會更改子模組的工作檔案並分離其 HEAD。父存儲庫的 HEAD 和索引將被保留。僅使用本地物件。",
         submoduleResolveIndex: "在簽出此子模組之前解決父索引衝突。",
-        submoduleInitializationUnavailable:
-          "該子模組未初始化。本地結帳無法初始化它。",
+        submoduleInitializationUnavailable: "該子模組未初始化。本地結帳無法初始化它。",
         submoduleCheckoutDenied: "此子模組簽出對該項目不可用。",
         submodulePreserveChanges: "在簽出提交之前保留子模組未提交的變更。",
         submoduleCurrentUnavailable: "子模組的當前提交不可用。",
@@ -3954,21 +3821,14 @@ export const zhTW = {
         submoduleTargetUnavailable: "所選提交在此子模組中本地不可用。",
         submoduleRecursionUnavailable: "遞歸子模組檢出此處不可用。",
         submoduleMetadataDenied: "子模組元資料在此項目的目前存取權限下不可用。",
-        submoduleInvalidObservation:
-          "子模組詳細資訊不一致。查看結帳前刷新一下。",
+        submoduleInvalidObservation: "子模組詳細資訊不一致。查看結帳前刷新一下。",
         submoduleInvalidConfig: "無法安全讀取子模組配置。在繼續之前檢查一下。",
-        submodulesPageCount_zero:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
-        submodulesPageCount_one:
-          "{{count}} 此頁面上的子模組； {{total}} 在此觀察中記錄",
-        submodulesPageCount_two:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
-        submodulesPageCount_few:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
-        submodulesPageCount_many:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
-        submodulesPageCount_other:
-          "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_zero: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_one: "{{count}} 此頁面上的子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_two: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_few: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_many: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
+        submodulesPageCount_other: "此頁面上的 {{count}} 子模組； {{total}} 在此觀察中記錄",
         lfsFileDetails: "LFS 文件詳細信息",
         lfsClose: "關閉",
         lfsScope: "網路未聯繫上。尚未檢查 LFS 工具的可用性。",
@@ -4038,18 +3898,15 @@ export const zhTW = {
           "只有此儲存庫的本機配置才會變更。工作樹覆蓋、包含的檔案和全域配置都會被保留。",
         settingsLocalValue: "儲存庫本地值",
         settingsChoose: "選擇設定值",
-        settingsRemoveScope:
-          "刪除此本地值可能會暴露另一個配置值。全域值和包含值尚未經過檢查。",
+        settingsRemoveScope: "刪除此本地值可能會暴露另一個配置值。全域值和包含值尚未經過檢查。",
         settingsUnset: "該文件中未設定",
         settingsDuplicate: "不可用：多個值",
         settingsInvalidValue: "不可用：無效值",
         settingsWorktreeValue: "工作樹值",
         settingsEdit: "編輯儲存庫本地值",
         settingsWorktreeDisabled: "工作樹配置已停用。",
-        settingsWorktreeOverride:
-          "工作樹值可以覆蓋儲存庫本機值。它們不在此處進行編輯。",
-        settingsObservedScope:
-          "這些是儲存庫和適用的工作樹設定檔中的值，而不是有效的全域設定。",
+        settingsWorktreeOverride: "工作樹值可以覆蓋儲存庫本機值。它們不在此處進行編輯。",
+        settingsObservedScope: "這些是儲存庫和適用的工作樹設定檔中的值，而不是有效的全域設定。",
         settingsIncludes: "偵測到包含的配置文件，但未讀取其值。",
         settingsPending: "儲存庫操作正在進行中。",
         settingsDenied: "儲存庫設定在此項目的目前存取權限下不可用。",
@@ -4137,8 +3994,7 @@ export const zhTW = {
       archivesNext: "下一頁",
       archivesArchive: "存檔工作區...",
       archivesArchiveNamed: "存檔 {{name}}",
-      archivesArchiveUnavailable:
-        "在審核現有的、託管的、解鎖的連結工作樹之前，存檔不可用。",
+      archivesArchiveUnavailable: "在審核現有的、託管的、解鎖的連結工作樹之前，存檔不可用。",
       worktreesTitle: "Amble 工作樹",
       worktreesScope: "此專案的工作空間在此電腦上的 Amble 中註冊。",
       worktree: "工作樹",
@@ -4196,8 +4052,7 @@ export const zhTW = {
     dismiss: "關閉",
     olderRelayDevice: {
       title: "設備需要更新",
-      description:
-        "具有較舊 Amble 的裝置嘗試透過中繼進行連線。更新該裝置上的 Amble。",
+      description: "具有較舊 Amble 的裝置嘗試透過中繼進行連線。更新該裝置上的 Amble。",
     },
   },
   contextWindow: {
@@ -4382,8 +4237,7 @@ export const zhTW = {
       info: "該設備連接到的主機。此處的名稱、圖標、徽章和路線僅影響該設備。",
       backToHosts: "返回主機",
       routesTitle: "該設備如何連接",
-      routesInfo:
-        "該設備用於到達該主機的已保存路由。 Amble 選擇最快的可用路線。",
+      routesInfo: "該設備用於到達該主機的已保存路由。 Amble 選擇最快的可用路線。",
       addRoute: "新增路線",
       activeRoute: "啟用中",
     },
@@ -4501,8 +4355,7 @@ export const zhTW = {
         title: "通知我有關",
         mine: {
           label: "僅我的提示",
-          description:
-            "僅從此裝置發送的提示會提醒您，包括排隊的提示。選擇下面的事件。",
+          description: "僅從此裝置發送的提示會提醒您，包括排隊的提示。選擇下面的事件。",
         },
         all: {
           label: "所有活動",
@@ -4511,8 +4364,7 @@ export const zhTW = {
         },
         off: {
           label: "關閉",
-          description:
-            "關閉該設備上的活動警報。更新、錯誤和權限請求在 Amble 中保持可見。",
+          description: "關閉該設備上的活動警報。更新、錯誤和權限請求在 Amble 中保持可見。",
         },
       },
       sound: {
@@ -4565,8 +4417,7 @@ export const zhTW = {
         approval: "允許 macOS 中的 Amble 系統設定 > 常規 > 登入項目",
         blocked: "在 Windows 設定 > 應用程式 > 啟動中啟用 Amble",
         loadFailed: "無法載入啟動設定。再試一次。 （桌面_啟動_讀取_失敗）",
-        saveFailed:
-          "無法更改啟動設定。再試一次。 (DESKTOP_STARTUP_SAVE_FAILED)",
+        saveFailed: "無法更改啟動設定。再試一次。 (DESKTOP_STARTUP_SAVE_FAILED)",
         retry: "再試一次",
       },
       providerUpdates: {
@@ -4577,25 +4428,20 @@ export const zhTW = {
         saving: "正在儲存…",
         offline: "連接到此電腦以變更自動更新。",
         unavailable: "無法載入這台電腦的更新設定。重新連線再試一次。",
-        failed:
-          "無法儲存自動更新。再試一次。 (PROVIDER_AUTO_UPDATE_SAVE_FAILED)",
+        failed: "無法儲存自動更新。再試一次。 (PROVIDER_AUTO_UPDATE_SAVE_FAILED)",
         lastChecked: "最後檢查{{time}}。",
         status: {
           updated: "更新了{{providers}}。",
           upToDate: "所有受支援的 CLI 都是最新的。",
           noneChecked: "沒有安裝的CLI可以報告更新。",
-          failed:
-            "{{provider}} 無法更新。打開“設定”>“AI 和代理”並在那裡進行更新。 ({{reason}})",
-          failedUnknown:
-            "提供者 CLI 無法更新。打開“設定”>“AI 和代理”並在那裡嘗試其更新。",
+          failed: "{{provider}} 無法更新。打開“設定”>“AI 和代理”並在那裡進行更新。 ({{reason}})",
+          failedUnknown: "提供者 CLI 無法更新。打開“設定”>“AI 和代理”並在那裡嘗試其更新。",
         },
       },
       extensions: "擴充",
       webAccess: {
-        connectionDisabled:
-          "Web 連線已停用。開啟 Web 存取以使用配對連結和帳戶發現。",
-        activationFailed:
-          "無法啟用網路連線。檢查此計算機的繼電器啟動設置，然後重試。",
+        connectionDisabled: "Web 連線已停用。開啟 Web 存取以使用配對連結和帳戶發現。",
+        activationFailed: "無法啟用網路連線。檢查此計算機的繼電器啟動設置，然後重試。",
         on: "允許 Web 存取。中繼可用性取決於該電腦的設定和連接。",
         off: "Web 存取被阻止。 Amble 與此電腦的中繼連線已停用。",
         loading: "正在載入網路存取...",
@@ -4745,11 +4591,9 @@ export const zhTW = {
             updatesCount: "更新·{{count}}",
             details: "詳細資訊",
           },
-          updateHostRequired:
-            "更新您的 Amble 主機以查看外掛程式記分卡和修訂記錄。",
+          updateHostRequired: "更新您的 Amble 主機以查看外掛程式記分卡和修訂記錄。",
           scorecard: {
-            notice:
-              "版本 {{version}} 的自動化和人工智慧輔助審查。通過審查並不能保證安全。",
+            notice: "版本 {{version}} 的自動化和人工智慧輔助審查。通過審查並不能保證安全。",
             reviewPolicy: "審查政策",
             health: "健康",
             review: "檢閱",
@@ -4815,8 +4659,7 @@ export const zhTW = {
         decline: "不允許",
         blockedBadge: "被阻止",
         blockedTitle: "在此設備上被阻止",
-        blockedDescription:
-          "該插件在主機上運行，但其應用程式程式碼在這裡被阻止。",
+        blockedDescription: "該插件在主機上運行，但其應用程式程式碼在這裡被阻止。",
         surfaceBlocked: "此插件的應用程式程式碼在此裝置上被阻止。",
         allowAction: "在此設備上允許",
         blockAction: "在此設備上阻止",
@@ -4824,8 +4667,7 @@ export const zhTW = {
         blockedToast: "已在此裝置上封鎖 {{name}}",
       },
       trustedTitle: "插件是可信程式碼",
-      trustedDescription:
-        "它們在此主機上和應用程式內部運行，無需沙箱。僅安裝您信任的代碼。",
+      trustedDescription: "它們在此主機上和應用程式內部運行，無需沙箱。僅安裝您信任的代碼。",
       globalTitle: "外掛",
       globalHint: "每個配置的插件的全域開關",
       sourceLabel: "插件原始碼",
@@ -4890,8 +4732,7 @@ export const zhTW = {
         interface: "介面插件",
         unknown: "外掛",
       },
-      typeHint:
-        "工具擴充功能新增代理操作。介面插件添加螢幕和控制。 Both 是可信代碼。",
+      typeHint: "工具擴充功能新增代理操作。介面插件添加螢幕和控制。 Both 是可信代碼。",
       filterLabel: "類型",
       discover: {
         title: "發現",
@@ -4902,16 +4743,14 @@ export const zhTW = {
         title: "插件詳細資訊：{{id}}",
         status: "狀態：{{status}}",
         agentTools: "{{count}} 代理操作",
-        ownerOnly:
-          "代理操作使用完全存取權限。開發人員和僅限應用程式的會話仍然被拒絕。",
+        ownerOnly: "代理操作使用完全存取權限。開發人員和僅限應用程式的會話仍然被拒絕。",
         trust: "安裝的插件在此電腦上運行受信任的程式碼。",
       },
       sourceHint: "輸入要安裝的來源。",
     },
     metadataGeneration: {
       title: "元數據生成",
-      description:
-        "選擇用於工作區標題、分支名稱、提交訊息和拉取請求草稿的模型和說明 Amble",
+      description: "選擇用於工作區標題、分支名稱、提交訊息和拉取請求草稿的模型和說明 Amble",
       selection: "選型",
       automatic: "自動",
       preferred: "手動",
@@ -4921,8 +4760,7 @@ export const zhTW = {
       modelHint: "僅使用此模型。如果失敗，Amble不會嘗試其他模型",
       instructions: "指示",
       instructionsHint: "應用於該主機上所有產生的元數據",
-      instructionsPlaceholder:
-        "例：用簡體中文書寫。保持標題和提交的措辭一致。不要使用破折號。",
+      instructionsPlaceholder: "例：用簡體中文書寫。保持標題和提交的措辭一致。不要使用破折號。",
       docs: "文件",
       saveError: "無法更新元資料生成",
     },
@@ -5026,8 +4864,7 @@ export const zhTW = {
       computerSectionNone: "電腦",
       needsUpdate: "這台計算機需要更新",
       ownerRequired: "語音設定需要此電腦上的完全存取權限。",
-      offlineLastKnown:
-        "電腦離線。顯示最後已知的語音設定；重新連接以更改它們。",
+      offlineLastKnown: "電腦離線。顯示最後已知的語音設定；重新連接以更改它們。",
       audioSection: "音訊",
       audioReady: "此設備上提供音訊輸出。",
       audioUnavailable: "音訊輸出在此視窗中不可用。",
@@ -5038,8 +4875,7 @@ export const zhTW = {
       active: "使用中",
       available: "可用的",
       unavailable: "無法使用",
-      deviceNote:
-        "第一次啟動聽寫或語音模式時，系統會要求存取麥克風。沒有任何內容會自動啟用。",
+      deviceNote: "第一次啟動聽寫或語音模式時，系統會要求存取麥克風。沒有任何內容會自動啟用。",
       testAudio: "測試音訊",
       testAudioHint: "透過此裝置的揚聲器播放短音。",
     },
@@ -5060,8 +4896,7 @@ export const zhTW = {
       },
       pluginExecutionBypass: {
         label: "無需詢問即可運行插件",
-        description:
-          "任何連接的主機都可以在 Amble 內運行插件程式碼並到達您的其他主機",
+        description: "任何連接的主機都可以在 Amble 內運行插件程式碼並到達您的其他主機",
         confirmTitle: "不詢問就運行插件？",
         confirmMessage:
           "任何連接的主機都可以在 Amble 內運行插件程式碼並到達其他連接的主機。僅當您信任所連接的每個主機時才開啟此選項。",
@@ -5087,8 +4922,7 @@ export const zhTW = {
         confirmTitle: "清除瀏覽器資料？",
         confirmMessage: "網站將被註銷，打開的瀏覽器選項卡將重新加載。",
         confirmProfileClearTitle: "清除 {{name}} 的資料嗎？",
-        confirmProfileClearMessage:
-          "網站將被註銷，並且使用 {{name}} 開啟的選項卡將重新載入。",
+        confirmProfileClearMessage: "網站將被註銷，並且使用 {{name}} 開啟的選項卡將重新載入。",
         confirmRemoveTitle: "刪除個人資料 {{name}}？",
         confirmRemoveMessage: "這將從磁碟中永久刪除其 cookie、快取和網站資料。",
         confirmRemoveWithTabsMessage:
@@ -5101,17 +4935,13 @@ export const zhTW = {
       defaultSend: {
         label: "預設發送",
         descriptions: {
-          interrupt:
-            "當代理程式運行時，Enter 會中斷。 Command/Ctrl+Enter 佇列。",
-          steer:
-            "當代理程式運作時，Enter 會引導活動轉彎。 Command/Ctrl+Enter 佇列。",
+          interrupt: "當代理程式運行時，Enter 會中斷。 Command/Ctrl+Enter 佇列。",
+          steer: "當代理程式運作時，Enter 會引導活動轉彎。 Command/Ctrl+Enter 佇列。",
           queue: "當代理運行時，進入隊列。 Command/Ctrl+Enter 提交。",
         },
         commandEnterDescriptions: {
-          interrupt:
-            "當代理程式運行時，{{modifier}}+Enter 中斷。 Enter 插入新行。",
-          steer:
-            "當代理程式運作時，{{modifier}}+Enter 將引導活動轉彎。 Enter 插入新行。",
+          interrupt: "當代理程式運行時，{{modifier}}+Enter 中斷。 Enter 插入新行。",
+          steer: "當代理程式運作時，{{modifier}}+Enter 將引導活動轉彎。 Enter 插入新行。",
           queue: "當代理程式運行時，{{modifier}}+進入佇列。 Enter 插入新行。",
         },
         options: {
@@ -5135,8 +4965,7 @@ export const zhTW = {
           external: "外部瀏覽器",
         },
         label: "打開連結",
-        description:
-          "在執行腳本的 URL 以及在 Amble 瀏覽器標籤中開啟新視窗的連結時，請前往",
+        description: "在執行腳本的 URL 以及在 Amble 瀏覽器標籤中開啟新視窗的連結時，請前往",
       },
       terminalScrollback: {
         label: "終端復原",
@@ -5181,8 +5010,7 @@ export const zhTW = {
       syncSection: "同步",
       preview: {
         title: "預覽",
-        scope:
-          "關閉空閒預覽並停止 {{computerName}} 上的託管應用程式。切勿因不活動而停用自動關閉。",
+        scope: "關閉空閒預覽並停止 {{computerName}} 上的託管應用程式。切勿因不活動而停用自動關閉。",
         local: "LAN空閒時間限制",
         localHint: "這台電腦和直接連接。預設值：2 小時。",
         relay: "繼電器空閒時間限制",
@@ -5197,12 +5025,9 @@ export const zhTW = {
         disconnected: "連接到 {{computerName}} 以變更其預覽時間限制。",
         loading: "正在載入預覽時間限制...",
         saving: "儲存預覽時間限制...",
-        updateRequired:
-          "更新 {{computerName}} 上的 Amble 以變更其預覽時間限制。",
-        ownerRequired:
-          "只有具有 {{computerName}} 完全存取權限的人員才能變更其預覽時間限制。",
-        saveFailed:
-          "無法儲存預覽時間限制。檢查電腦連接並重試。 PREVIEW_IDLE_SAVE_FAILED",
+        updateRequired: "更新 {{computerName}} 上的 Amble 以變更其預覽時間限制。",
+        ownerRequired: "只有具有 {{computerName}} 完全存取權限的人員才能變更其預覽時間限制。",
+        saveFailed: "無法儲存預覽時間限制。檢查電腦連接並重試。 PREVIEW_IDLE_SAVE_FAILED",
       },
     },
     diagnostics: {
@@ -5355,8 +5180,7 @@ export const zhTW = {
         alertTitle: "錯誤",
         alertMessage: "無法開啟更新確認對話框。",
         automaticDownload: "自動下載更新",
-        automaticDownloadDescription:
-          "在背景下載更新並在重新啟動時套用它們 Amble",
+        automaticDownloadDescription: "在背景下載更新並在重新啟動時套用它們 Amble",
       },
     },
     appearance: {
@@ -5398,13 +5222,11 @@ export const zhTW = {
         },
         footer: {
           title: "頁尾",
-          description:
-            "選擇側邊欄底部顯示的行以及顯示順序。新增項目，圖示行始終顯示",
+          description: "選擇側邊欄底部顯示的行以及顯示順序。新增項目，圖示行始終顯示",
         },
         moveUp: "上移",
         moveDown: "下移",
-        description:
-          "自訂此裝置上的側邊欄。使用開關顯示或隱藏導覽項目，使用箭頭變更其順序。",
+        description: "自訂此裝置上的側邊欄。使用開關顯示或隱藏導覽項目，使用箭頭變更其順序。",
       },
       fonts: {
         title: "字體",
@@ -5437,8 +5259,7 @@ export const zhTW = {
         contentWidthFull: "滿的",
         contentWidthCustom: "自訂寬度·{{width}} px",
         pillsPosition: "藥丸位置",
-        pillsPositionHint:
-          "任務、子代理程式和變更所在的位置：編輯器上方或聊天頂部",
+        pillsPositionHint: "任務、子代理程式和變更所在的位置：編輯器上方或聊天頂部",
         pillsPositionBottom: "以上作曲家",
         pillsPositionTop: "聊天頂部",
         contentWidthAccessibility: "內容寬度（以像素為單位）",
@@ -5500,8 +5321,7 @@ export const zhTW = {
           saveFailed: "無法保存終端外觀。您的編輯將被保留；再試一次。",
           reviewChanged: "配置文字已更改。申請前再檢查一次。",
           invalidFields: "Fix the marked appearance fields before saving.",
-          fileFailed:
-            "The selected file could not be read. Choose it again or paste the text.",
+          fileFailed: "The selected file could not be read. Choose it again or paste the text.",
           tooLarge: "配置文字必須為 64 KiB 或更小。",
         },
         fields: {
@@ -5731,8 +5551,7 @@ export const zhTW = {
           uploading: "正在上傳...",
           errors: {
             HOST_ICON_INVALID: "Choose one valid .ico file. （主機圖示無效）",
-            HOST_ICON_TOO_LARGE:
-              "選擇小於 1 MB 的 .ico 檔。 (HOST_ICON_TOO_LARGE)",
+            HOST_ICON_TOO_LARGE: "選擇小於 1 MB 的 .ico 檔。 (HOST_ICON_TOO_LARGE)",
             HOST_ICON_UPLOAD_FAILED:
               "Could not upload the icon.再試一次。 (HOST_ICON_UPLOAD_FAILED)",
           },
@@ -5815,8 +5634,7 @@ export const zhTW = {
         updateAvailable: "可用更新",
         updateTitle: "更新Amble技能？",
         uninstallTitle: "卸載Amble技能？",
-        uninstallMessage:
-          "從此主機上的 ~/.agents、~/.claude、~/.codex 中刪除所有 Amble 編排技能。",
+        uninstallMessage: "從此主機上的 ~/.agents、~/.claude、~/.codex 中刪除所有 Amble 編排技能。",
         choose: "選擇技能",
         chooseAll: "所有技能",
         chooseAllHint: "保留安裝的所有捆綁技能，包括後來添加的技能。",
@@ -5845,16 +5663,13 @@ export const zhTW = {
         },
         catalog: {
           title: "技能",
-          scope:
-            "在 {{computer}} 上安裝並捆綁了技能。專案技能資料夾位於該電腦範圍的視圖之外。",
-          scopeProjects:
-            "{{computer}} 及其註冊項目的技能。專案技能適用於在該專案中工作的代理。",
+          scope: "在 {{computer}} 上安裝並捆綁了技能。專案技能資料夾位於該電腦範圍的視圖之外。",
+          scopeProjects: "{{computer}} 及其註冊項目的技能。專案技能適用於在該專案中工作的代理。",
           projectLabel: "項目：{{project}}",
           computerLabel: "計算機：{{computer}}",
           unsupported: "更新此電腦以瀏覽和編輯技能。",
           offline: "連接到這台電腦以查看其技能。",
-          offlineDraft:
-            "這台計算機處於離線狀態。當重新連線時，您未儲存的技能草稿將會返回。",
+          offlineDraft: "這台計算機處於離線狀態。當重新連線時，您未儲存的技能草稿將會返回。",
           ownerOnly: "只有具有完全存取權限的人才能瀏覽其主機範圍的技能。",
           search: "搜尋技能",
           refresh: "重新整理",
@@ -5879,8 +5694,7 @@ export const zhTW = {
           files: "相關文件：{{files}}",
           none: "無",
           readOnlyAccess: "您的連線可以讀取技能，但無法更改它們。",
-          managedHint:
-            "Bun空閒指令由Amble管理。從特務身上刪除此技能或編輯您自己的技能副本。",
+          managedHint: "Bun空閒指令由Amble管理。從特務身上刪除此技能或編輯您自己的技能副本。",
           edit: "編輯說明",
           reload: "重新加載最新的",
           unsavedDraft: "在選擇其他技能之前儲存或取消您的草稿。",
@@ -5989,12 +5803,10 @@ export const zhTW = {
       },
       agentProfiles: {
         sectionTitle: "代理簡介",
-        sectionDescription:
-          "保存代理設置，您可以快速選擇這些設置，代理可以使用這些設置來委派工作",
+        sectionDescription: "保存代理設置，您可以快速選擇這些設置，代理可以使用這些設置來委派工作",
         unavailable: "連接到此主機以管理代理程式設定檔",
         unsupported: "該主機運行的守護程序尚不支援代理配置文件",
-        emptyState:
-          "還沒有個人資料。新增一個以從已儲存的提供者和模型啟動代理程式。",
+        emptyState: "還沒有個人資料。新增一個以從已儲存的提供者和模型啟動代理程式。",
         addProfileTitle: "新增代理設定檔",
         newProfile: "新的個人資料",
         editProfile: "編輯個人資料",
@@ -6063,8 +5875,7 @@ export const zhTW = {
           submit: "重新命名",
           unsupported:
             "此計算機的 Amble 版本無法在網路上重新命名。更新該計算機上的 Amble，然後再試一次。",
-          offlineNote:
-            "此處已更名。該電腦處於離線狀態，因此其在網路上的名稱未變更。",
+          offlineNote: "此處已更名。該電腦處於離線狀態，因此其在網路上的名稱未變更。",
         },
         restart: {
           title: "重新啟動守護程式",
@@ -6075,13 +5886,11 @@ export const zhTW = {
             "這將重新啟動守護程式。在其上運行的代理將繼續運行；該應用程式將自動重新連接。",
           restarting: "正在重新啟動...",
           unableToReconnectTitle: "無法重新連接",
-          unableToReconnectMessage:
-            "{{name}} 沒有重新上線。請確認是否已重新啟動。",
+          unableToReconnectMessage: "{{name}} 沒有重新上線。請確認是否已重新啟動。",
           unavailableTitle: "主機不可用",
           unavailableMessage: "該主機未連線。等待其上線後再重新啟動。",
           offlineTitle: "主機離線",
-          offlineMessage:
-            "該主機已離線。 Amble 自動重新連線 - 等待其重新連線後再重新啟動。",
+          offlineMessage: "該主機已離線。 Amble 自動重新連線 - 等待其重新連線後再重新啟動。",
           requestFailedTitle: "錯誤",
           requestFailedMessage:
             "發送重啟請求失敗。 Amble 自動重新連線 - 一旦主機顯示上線，請重試。",
@@ -6092,22 +5901,19 @@ export const zhTW = {
           dialogFailedMessage: "無法開啟重新啟動確認對話框。",
         },
         update: {
-          desktopManagedHint:
-            "此守護程序由 Amble Desktop 管理。更新主機上的 Amble 桌面。",
+          desktopManagedHint: "此守護程序由 Amble Desktop 管理。更新主機上的 Amble 桌面。",
           title: "更新守護程式",
           hint: "將守護程式更新到最新版本並重新啟動",
           confirm: "更新",
           confirmTitle: "更新{{name}}",
-          confirmMessage:
-            "這會將守護程式更新到最新版本並重新啟動它。正在運行的代理將被短暫中斷。",
+          confirmMessage: "這會將守護程式更新到最新版本並重新啟動它。正在運行的代理將被短暫中斷。",
           updating: "更新中...",
           phaseStarting: "正在準備更新...",
           phaseDownloading: "正在下載套件...",
           phaseInstalling: "正在安裝...",
           phaseComplete: "更新完成，重啟...",
           unableToReconnectTitle: "無法重新連接",
-          unableToReconnectMessage:
-            "{{name}} 更新後未重新上線。請驗證守護程式是否已重新啟動。",
+          unableToReconnectMessage: "{{name}} 更新後未重新上線。請驗證守護程式是否已重新啟動。",
           unavailableTitle: "主機不可用",
           unavailableMessage: "該主機未連線。等待其上線後再更新。",
           offlineTitle: "主機離線",
@@ -6233,8 +6039,7 @@ export const zhTW = {
           dispatched: "代理已啟動",
           coordinatorGroupTitle: "協調員",
           computersGroupTitle: "計算機在做工作",
-          computersGroupHint:
-            "您打開的每台電腦都使用自己的模型和工作區來運行其部分",
+          computersGroupHint: "您打開的每台電腦都使用自己的模型和工作區來運行其部分",
           planningTitle: "如何分割",
           planningHint: "協調器讀取您的任務並將其分配給下面的計算機",
           splitOrchestrate: "協調員計劃",
@@ -6259,10 +6064,8 @@ export const zhTW = {
           mainModelLabel: "協調者模型",
           chooseMainModel: "選擇此計算機上的型號",
           mainModelUnavailable: "此型號在所選計算機上不可用",
-          workerCount_one:
-            "{{computers}} 計算機上的 {{count}} 助手 · 限制 {{limit}}",
-          workerCount_other:
-            "{{computers}} 計算機上的 {{count}} 助手 · 限制 {{limit}}",
+          workerCount_one: "{{computers}} 計算機上的 {{count}} 助手 · 限制 {{limit}}",
+          workerCount_other: "{{computers}} 計算機上的 {{count}} 助手 · 限制 {{limit}}",
           saveToSettings: "儲存為預設值",
           workerDropped: "工人無法啟動；其他設備繼續運作。",
         },
@@ -6363,16 +6166,14 @@ export const zhTW = {
         toolName: "名稱",
         commandPrefix: "命令前綴或可執行路徑",
         nameRequired: "輸入此名稱 CLI（最多 80 個字元）。",
-        commandRequired:
-          "輸入一個命令，例如 codex，或絕對可執行路徑。在終端設定檔中新增參數。",
+        commandRequired: "輸入一個命令，例如 codex，或絕對可執行路徑。在終端設定檔中新增參數。",
         saveFailed: "無法儲存此CLI。您的條目將被保留；再試一次。",
         saving: "正在儲存…",
         saveCli: "保存CLI",
         findTools: "尋找 CLI",
         finding: "尋找…",
         foundTools: "在此計算機上找到·未添加",
-        findScope:
-          "檢查常用的 CLI 命令和您儲存的設定檔。 Found 表示執行檔存在；不檢查登入和準備。",
+        findScope: "檢查常用的 CLI 命令和您儲存的設定檔。 Found 表示執行檔存在；不檢查登入和準備。",
         findCommand: "尋找另一個命令或可執行路徑",
         checkCommand: "尋找命令",
         addFound: "加入",
@@ -6380,12 +6181,10 @@ export const zhTW = {
         noneFound: "未找到其他 CLI。您可以查找另一個命令或手動新增命令。",
         findFailed: "CLI找出失敗。選擇尋找 CLI 重試，或手動新增 CLI。",
         findPartial: "無法檢查某些命令。",
-        findUnsupported:
-          "在此計算機上更新 Amble 以查找 CLI。您仍然可以手動新增命令。",
+        findUnsupported: "在此計算機上更新 Amble 以查找 CLI。您仍然可以手動新增命令。",
         lastConnected: "最後連接 {{time}}",
         otherConnections: "其他 CLI 連接",
-        otherConnectionsHint:
-          "開啟 Amble 終端，先前支援的 AI 工作階段仍可在此處使用。",
+        otherConnectionsHint: "開啟 Amble 終端，先前支援的 AI 工作階段仍可在此處使用。",
         allProfiles: "所有終端配置檔案",
         browseTools: "項目CLI",
         offline: "這台計算機處於離線狀態。",
@@ -6402,8 +6201,7 @@ export const zhTW = {
           "Claude、Codex、OpenCode 和 Pi 會話在其提供者公開本地會話元資料時出現。偵測到的會話並不能證明其 CLI 正在運行。",
         noneDetected: "在此工作區中未偵測到未連線的會話。",
         openTerminals: "打開工作區終端",
-        terminalHint:
-          "選擇此工作區中已開啟的終端。 Amble 分享您的總結；它不會讀取終端輸出或控制。",
+        terminalHint: "選擇此工作區中已開啟的終端。 Amble 分享您的總結；它不會讀取終端輸出或控制。",
         noOpenTerminals: "此工作區中沒有開啟未連線的終端機。",
         discoveryPartial: "無法搜尋到某些提供者。檢查本地安裝後刷新。",
         profile: "端子簡介",
@@ -6411,12 +6209,10 @@ export const zhTW = {
           "選定的已儲存設定檔將在此工作區中啟動。其登入、選項和權限仍保留在該工具中；終端進程並不能證明工作成功。",
         noProfile: "未配置終端模板。",
         setupProvider: "安裝或登入該提供者",
-        installRequiredLocal:
-          "所選計算機上缺少此 CLI。完成 Amble 設置，然後再次選擇“開始”。",
+        installRequiredLocal: "所選計算機上缺少此 CLI。完成 Amble 設置，然後再次選擇“開始”。",
         installRequiredRemote:
           "所選計算機上缺少此 CLI。更新此處的 Amble 以啟用託管安裝，然後再次選擇「開始」。",
-        toolMissing:
-          "所選計算機上缺少此工具。檢查其儲存的終端設定檔和安裝，然後再次選擇「啟動」。",
+        toolMissing: "所選計算機上缺少此工具。檢查其儲存的終端設定檔和安裝，然後再次選擇「啟動」。",
         summary: "與此工作區共享的工作摘要",
         summaryInputLabel: "工作總結",
         summaryPlaceholder: "這個工具的作用是什麼？",
@@ -6452,8 +6248,7 @@ export const zhTW = {
         launchSummaryRequired: "在啟動代理之前新增工作摘要。",
         launchProfileMissing: "此終端設定檔不再可用。選擇另一個設定檔。",
         launchProfileUnsupported: "選擇一個命名的終端設定檔。",
-        launchUncertain:
-          "發射結果不確定。在重試之前，請檢查已連接的工作和工作區終端。",
+        launchUncertain: "發射結果不確定。在重試之前，請檢查已連接的工作和工作區終端。",
         disconnectFailed: "CLI 工作無法斷開。",
         lookupStatus: {
           found: "成立",
@@ -6482,13 +6277,11 @@ export const zhTW = {
         setup: "喚醒設定",
         setupRequired: "允許該設備喚醒 {{computer}}。",
         setupConnect: "1. 在每台裝置上登入。在電腦處於喚醒狀態時進行連線。",
-        setupPermission:
-          "2. 在「設定」→「概述」中，具有完全存取權限的人開啟「允許遠端喚醒」。",
+        setupPermission: "2. 在「設定」→「概述」中，具有完全存取權限的人開啟「允許遠端喚醒」。",
         setupLegacyPermission:
           "2. 更新電腦上的 Amble，然後具有完全存取權限的人在「設定」→「概述」中開啟「允許遠端喚醒」。",
         setupHardware: "3. 在電腦的韌體和網路適配器設定中啟用 LAN 喚醒。",
-        setupRemembered:
-          "安裝程式在應用程式重新啟動後仍然存在。登出或刪除帳戶會將其清除。",
+        setupRemembered: "安裝程式在應用程式重新啟動後仍然存在。登出或刪除帳戶會將其清除。",
         setupSleeping: "睡眠計算機不需要檢查登入。",
       },
       containersUnavailable:
@@ -6680,8 +6473,7 @@ export const zhTW = {
         title: "元數據生成",
         info: "注入 AI 提示中的項目特定指令 Amble 用於產生元資料 - 使用它們來強制執行團隊的約定，例如分支命名、提交樣式或 PR 格式",
         branchName: "分行名稱",
-        branchNamePlaceholder:
-          "在分支上加上前綴 feat/ 或 fix/, mb/ 用於個人分支",
+        branchNamePlaceholder: "在分支上加上前綴 feat/ 或 fix/, mb/ 用於個人分支",
         commitMessage: "提交訊息",
         commitMessagePlaceholder: "使用具有範圍的常規提交",
         pullRequest: "拉取請求",
@@ -6765,8 +6557,7 @@ export const zhTW = {
         resumeDraft: "履歷草稿",
         figmaEligibility: "Figma資格...",
         title: "工具",
-        subtitle:
-          "讓 {{computer}} 上的代理程式透過 MCP 伺服器使用其他應用程式和服務。",
+        subtitle: "讓 {{computer}} 上的代理程式透過 MCP 伺服器使用其他應用程式和服務。",
         appliesAfterSave: "適用於儲存後啟動的代理程式。",
         count: "工具·{{count}}",
         add: "新增工具",
@@ -6911,10 +6702,8 @@ export const zhTW = {
       tabs: {
         running: "貨櫃",
         temporary: "暫時的",
-        runningInfo:
-          "運行時報告此計算機上的每個容器。較新的主機還包括停止的容器和生命週期控制。",
-        temporaryInfo:
-          "在此計算機上建立的一次性容器 Amble。它們會停止並自動移除。",
+        runningInfo: "運行時報告此計算機上的每個容器。較新的主機還包括停止的容器和生命週期控制。",
+        temporaryInfo: "在此計算機上建立的一次性容器 Amble。它們會停止並自動移除。",
       },
       runtime: {
         available: "{{runtime}}可用",
@@ -7036,11 +6825,9 @@ export const zhTW = {
     addons: {
       title: "附加元件",
       trustedTitle: "可信代碼",
-      trustedDescription:
-        "它們在此主機上和應用程式內部運行，無需沙箱。僅安裝您信任的代碼。",
+      trustedDescription: "它們在此主機上和應用程式內部運行，無需沙箱。僅安裝您信任的代碼。",
       empty: "No add-ons configured",
-      discoverHint:
-        "瀏覽新增工作區表面或編輯器的附加元件。列表不安裝或啟用代碼。",
+      discoverHint: "瀏覽新增工作區表面或編輯器的附加元件。列表不安裝或啟用代碼。",
       sourceLabel: "附加來源",
       sourcePlaceholder: "目錄、Git URL 或 npm 包",
       sourceHint: "輸入要安裝的來源。",
@@ -7055,8 +6842,7 @@ export const zhTW = {
         off: "關閉",
         loading: "檢查...",
         failed: "無法讀取設定。從這台計算機重試。",
-        unsupportedOs:
-          "電腦使用需要 macOS {{version}} 或更高版本。更新此计算机以使用它。",
+        unsupportedOs: "電腦使用需要 macOS {{version}} 或更高版本。更新此计算机以使用它。",
         helperMissing:
           "此安裝中缺少捆綁的「開放電腦使用」幫助程式。重新安裝或更新 Amble，然後再試一次。",
         confirmTitle: "開啟電腦使用？",
@@ -7138,12 +6924,10 @@ export const zhTW = {
       queuedSend: "等待繁忙的聊天",
       liveCalls: "即時通話",
       hints: {
-        voiceNotes:
-          "在手錶上錄音並在手機上轉錄。沒有經過審核就不會發送任何內容。",
+        voiceNotes: "在手錶上錄音並在手機上轉錄。沒有經過審核就不會發送任何內容。",
         approvals: "允許一次或拒絕，並在您回答時重新檢查請求。",
         fullCommand: "整個命令經過編輯，可滾動。剪切時允許被禁用。",
-        queuedSend:
-          "一條註釋可以等待忙碌的聊天，可以取消並有 10 分鐘的有效期。",
+        queuedSend: "一條註釋可以等待忙碌的聊天，可以取消並有 10 分鐘的有效期。",
         liveCalls: "啟用後，透過您自己的提供者提供前台雙向語音。",
       },
     },
@@ -7165,8 +6949,7 @@ export const zhTW = {
       install: "安裝",
       remove: "移除",
       installTitle: "安裝手錶語音運作時？",
-      installMessage:
-        "從其固定版本在 {{host}} 上安裝可選運行時。稍後可以將其刪除。",
+      installMessage: "從其固定版本在 {{host}} 上安裝可選運行時。稍後可以將其刪除。",
       removeTitle: "刪除手錶語音運行時？",
       removeMessage: "手錶呼叫會回退到不可用狀態，直到再次安裝為止。",
       installed: "觀看已安裝的語音運作時。",
@@ -7194,8 +6977,7 @@ export const zhTW = {
   voicePreview: {
     label: "語音預覽",
     hint: "以選定的語音和速度聆聽簡短的英語樣本。",
-    openAiHint:
-      "聆聽所選聲音的簡短樣本。它使用保存在該計算機上的 OpenAI 密鑰。",
+    openAiHint: "聆聽所選聲音的簡短樣本。它使用保存在該計算機上的 OpenAI 密鑰。",
     play: "播放",
     stop: "停止",
     loading: "準備樣品...",
@@ -7222,8 +7004,7 @@ export const zhTW = {
       offline: "電腦離線了。重新連線並重試。",
       outdated: "更新該計算機上的 Amble 以聽到聲音。",
       localNotSetUp: "該計算機上未設定本機語音。",
-      openAiNotSetUp:
-        "OpenAI 該計算機上的語音尚未準備好。檢查密鑰是否已儲存且語音模式是否已開啟。",
+      openAiNotSetUp: "OpenAI 該計算機上的語音尚未準備好。檢查密鑰是否已儲存且語音模式是否已開啟。",
       openAiFailed: "OpenAI無法製作樣品。檢查金鑰、地址和型號。",
       addon: "發音外掛無法說出該聲音。在該電腦上重新安裝它。",
       playback: "該設備無法播放樣本。",
@@ -7234,8 +7015,7 @@ export const zhTW = {
       offline: "電腦處於離線狀態。重新連線並重試。",
       outdated: "更新該計算機上的 Amble 以大聲朗讀回應。",
       localNotSetUp: "該計算機上未設定本機語音。",
-      openAiNotSetUp:
-        "OpenAI 該計算機上的語音尚未準備好。檢查密鑰是否已儲存且語音模式是否已開啟。",
+      openAiNotSetUp: "OpenAI 該計算機上的語音尚未準備好。檢查密鑰是否已儲存且語音模式是否已開啟。",
       openAiFailed: "OpenAI 無法說出此回應。檢查金鑰、地址和型號。",
       addon: "發音外掛無法說出該聲音。在該電腦上重新安裝它。",
       playback: "該設備無法播放音訊。",
@@ -7355,8 +7135,7 @@ export const zhTW = {
     closed: {
       title: "當 Amble 關閉時",
       ios: "計算機的警報會更新該數字。其他變更以及任何警報關閉的內容都會在您開啟 Amble 時顯示。",
-      android:
-        "Android 標記等待警報時的圖示。當您開啟 Amble 時，該數字會更新。",
+      android: "Android 標記等待警報時的圖示。當您開啟 Amble 時，該數字會更新。",
     },
     blocked: {
       title: "號碼無法顯示",
@@ -7383,8 +7162,7 @@ export const zhTW = {
     pending: "下一個鍵：{{keys}}",
     paste: "貼上",
     pasteLabel: "貼到電腦上",
-    pasteHint:
-      "發送計算機的貼上快捷方式。它貼上電腦的剪貼板，而不是此設備的剪貼簿。",
+    pasteHint: "發送計算機的貼上快捷方式。它貼上電腦的剪貼板，而不是此設備的剪貼簿。",
     more: "更多",
     tools: "鍵盤工具",
     toolsHint: "功能鍵、Home、End、Delete 和快速鍵。",
@@ -7399,8 +7177,7 @@ export const zhTW = {
     title: "Amble恢復了其保存的數據",
     partial:
       "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。已恢復：{{restored}}。無法讀取：{{unreadable}}。",
-    nothing:
-      "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。舊文件中的任何內容都無法讀取。",
+    nothing: "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。舊文件中的任何內容都無法讀取。",
     copy: "未觸及的副本位於 {{path}}。 Amble 永遠不會刪除它。",
   },
   helpCenter: {
@@ -7588,8 +7365,7 @@ export const zhTW = {
           "選擇“完整”以獲得更密集的工作空間及其可見的支援工具。 Both 簡報使用相同的主機支援的發布目的地。",
           "使用外观和布局调整界面、内容宽度和窗格首选项。儲存的選擇屬於其現有的設定控制項。",
         ],
-        recovery:
-          "缺少的操作可能需要連接的電腦、適用的功能或權限。更改介面無法滿足這些要求。",
+        recovery: "缺少的操作可能需要連接的電腦、適用的功能或權限。更改介面無法滿足這些要求。",
       },
       account: {
         title: "我需要 Amble 帳號嗎？",
@@ -7646,8 +7422,7 @@ export const zhTW = {
           "如果網路、位址或中繼路徑發生更改，請查看已儲存的連線詳細資訊。在建立另一個配對之前，請使用錯誤的重試或連線指南。",
           "重新連線後，刷新受影響的視圖並確認其狀態。恢復的連線本身並不能證明已停止的預覽或失敗的任務已重新啟動。",
         ],
-        recovery:
-          "如果存取被撤銷，重新連線無法恢復。向電腦或應用程式擁有者請求適當的新存取權限。",
+        recovery: "如果存取被撤銷，重新連線無法恢復。向電腦或應用程式擁有者請求適當的新存取權限。",
       },
       viewer: {
         title: "僅限應用程式的檢視器可以做什麼？",
@@ -7715,8 +7490,7 @@ export const zhTW = {
           "使用工作區或託管子項目選單中的「存檔」將其移出活動清單。在接受之前遵循任何正在運行的代理確認。",
           "從專案應用程式中開啟存檔的工作以尋找保留的工作。如果不能立即看到，請檢查正確的計算機和過濾器。",
         ],
-        recovery:
-          "仔細閱讀破壞性確認。歸檔不是 Git 合併、檔案系統備份或刪除分支或專案目錄的權限。",
+        recovery: "仔細閱讀破壞性確認。歸檔不是 Git 合併、檔案系統備份或刪除分支或專案目錄的權限。",
       },
       chat: {
         title: "請求代理更改",
@@ -7772,8 +7546,7 @@ export const zhTW = {
           "如果委派被阻止，請檢查報告的工具、權限或容量限制以及確認的工作人員數量。請求的worker和正在執行的worker是不同的。",
           "管理器是應用程式的一部分，有自己的頁面和對話。它不授予執行或提供者權限。",
         ],
-        recovery:
-          "保存的選擇和現有對話將被保留。主人仍然決定能力、許可和批准。",
+        recovery: "保存的選擇和現有對話將被保留。主人仍然決定能力、許可和批准。",
       },
       subagents: {
         title: "關注子代理的工作",
@@ -8081,8 +7854,7 @@ export const zhTW = {
   },
   projectRemovalSchedules: {
     title: "活動計劃使用此項目",
-    message:
-      "這些計劃的下一次運行可以添加“{{projectName}}”回來。磁碟上的檔案不會被更改。",
+    message: "這些計劃的下一次運行可以添加“{{projectName}}”回來。磁碟上的檔案不會被更改。",
     moveTo: "移到",
     chooseProject: "選擇一個項目",
     noDestination: "此計算機上沒有其他項目可以運行這些計劃。",
@@ -8095,8 +7867,7 @@ export const zhTW = {
   },
   retiredHostedModel: {
     label: "型號不可用",
-    reason:
-      "Amble 不再提供此模型或提供程序（託管模型和 OmniRoute）。選擇其他提供者或模型以繼續。",
+    reason: "Amble 不再提供此模型或提供程序（託管模型和 OmniRoute）。選擇其他提供者或模型以繼續。",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:
@@ -8106,20 +7877,17 @@ export const zhTW = {
     localOnlyTitle: "遠端觀看適用於進階版以上版本",
     localOnlyBody:
       "Amble Premium 及以上版本支援遠離本地網路的遠端檢視。本地網路仍然有效。從同一網路連接，或升級電腦的套餐。",
-    localOnlyBodyWithoutPurchases:
-      "此電腦的計劃不支援遠離本地網路的遠端查看。本地網路仍然有效。",
+    localOnlyBodyWithoutPurchases: "此電腦的計劃不支援遠離本地網路的遠端查看。本地網路仍然有效。",
     unavailableWithoutPurchases:
       "遠端查看不可用。檢查電腦的登入狀況和剩餘電量，或透過本地網路連線。",
-    exhaustedWithoutPurchases:
-      "該計算機帳戶本月的遠端查看時間已用完。您仍可透過本機網路進行連線。",
+    exhaustedWithoutPurchases: "該計算機帳戶本月的遠端查看時間已用完。您仍可透過本機網路進行連線。",
     exhaustedWithoutPurchasesReset:
       "該計算機帳戶本月的遠端查看時間已用完。它重置{{date}}。您仍可透過本機網路進行連線。",
     exhaustedTitle: "遠端查看時間已用完",
     exhaustedBody: "您本月已使用 30 分鐘的遠端查看時間。升級到高級版以繼續。",
     exhaustedBodyReset:
       "您本月已使用 30 分鐘的遠端查看時間。它會重置 {{date}}，或升級到高級版以繼續。",
-    ownerBody:
-      "該計算機帳戶本月的遠端查看時間已用完。帳戶擁有者可以升級到高級版以繼續。",
+    ownerBody: "該計算機帳戶本月的遠端查看時間已用完。帳戶擁有者可以升級到高級版以繼續。",
     hoursUsedTitle: "每月遠端查看已用完",
     hoursUsedBody: "您已在計劃中使用了本月的遠端查看時間。本地網路仍然有效。",
     hoursUsedBodyReset:
@@ -8212,8 +7980,7 @@ export const zhTW = {
       providerDefault: "提供者預設值",
       unknown: "{{mode}}（未提供）",
       acceptDefault: "允許自己批准",
-      acceptDefaultLabel:
-        "當 Amble 在此切換聊天時，允許 {{model}} 使用自己的批准",
+      acceptDefaultLabel: "當 Amble 在此切換聊天時，允許 {{model}} 使用自己的批准",
       acceptDefaultHint:
         "該提供者沒有權限模式。關閉時，Amble 不會將聊天切換到它上面。打開後，聊天將在提供者自己的預設批准下運行。",
     },
@@ -8272,8 +8039,7 @@ export const zhTW = {
       newServiceNote:
         "切換到 {{service}} 會將該聊天的歷史記錄（包括文件內容和工具結果）傳送到 {{service}}。",
       separateAccounts: "我擁有此帳戶，其提供者的條款允許我以這種方式使用它。",
-      multipleLogins:
-        "列出了多個 {{service}} 訂閱登入資訊。 Amble 不會自動在它們之間切換。",
+      multipleLogins: "列出了多個 {{service}} 訂閱登入資訊。 Amble 不會自動在它們之間切換。",
       freeTier: "{{service}} 可能會使用免費聊天來改進其產品。",
     },
   },
@@ -8288,8 +8054,7 @@ export const zhTW = {
     offlineTitle: "這台電腦離線",
     offlineBody: "連接到此電腦以管理其帳戶和金鑰。",
     emptyTitle: "還沒有帳戶或金鑰",
-    emptyBody:
-      "新增帳戶或 API 金鑰，或讓 Amble 使用您已在此電腦上登入的登入名稱。",
+    emptyBody: "新增帳戶或 API 金鑰，或讓 Amble 使用您已在此電腦上登入的登入名稱。",
     kind: {
       apiKey: "API 金鑰",
       signedIn: "已登入",
@@ -8331,15 +8096,13 @@ export const zhTW = {
     remove: {
       cliMessage: "從 Amble 中刪除此連線。其登入和對話文件保留在此電腦上。",
       title: "刪除{{label}}？",
-      message:
-        "這將從該電腦中刪除 {{label}} 儲存的登入名稱或金鑰。它不會讓您退出 {{provider}}。",
+      message: "這將從該電腦中刪除 {{label}} 儲存的登入名稱或金鑰。它不會讓您退出 {{provider}}。",
       confirm: "移除",
     },
     rotation: {
       label: "旋轉 {{provider}}",
       title: "旋轉",
-      cacheNote:
-        "在對話過程中切換帳戶會使提供者以全價重新讀取整個對話，因為快取屬於一個帳戶。",
+      cacheNote: "在對話過程中切換帳戶會使提供者以全價重新讀取整個對話，因為快取屬於一個帳戶。",
       fillFirst: "按順序使用",
       fillFirstHint: "使用第一個帳戶，直到用完為止，然後使用下一個帳戶。",
       roundRobin: "輪流",
@@ -8372,8 +8135,7 @@ export const zhTW = {
     connection: {
       off: "關閉",
       unverified: "密鑰未檢查：該提供者沒有支援檢查",
-      copiedLogin:
-        "從另一台電腦複製並作為純文件儲存在此。將其刪除並改為在此電腦上登入。",
+      copiedLogin: "從另一台電腦複製並作為純文件儲存在此。將其刪除並改為在此電腦上登入。",
     },
     sheet: {
       chooseCli: "{{agent}} 登入",
@@ -8428,8 +8190,7 @@ export const zhTW = {
       status: "此電腦上未安裝 {{agent}}",
       body: "該帳戶已登錄，但在安裝 {{agent}} 之前，無法在其上執行任何程式。",
       setUp: "設定 {{agent}}",
-      beforeSignIn:
-        "此電腦上未安裝 {{agent}}。您現在可以登入；安裝 {{agent}} 後即可使用該帳戶。",
+      beforeSignIn: "此電腦上未安裝 {{agent}}。您現在可以登入；安裝 {{agent}} 後即可使用該帳戶。",
     },
     naming: {
       name: "姓名（可選）",
@@ -8469,8 +8230,7 @@ export const zhTW = {
     upgradeRequiredHint:
       "託管 Amble Cloud 電腦包含在 Amble Pro 及更高版本中。您仍然可以在下面設定自己的雲端。",
     webAccessRequired: "Amble Cloud 需要 Web 訪問",
-    webAccessHint:
-      "在此電腦上，開啟“設定”>“電腦”>“權限”並開啟“Web 存取”，然後再次檢查。",
+    webAccessHint: "在此電腦上，開啟“設定”>“電腦”>“權限”並開啟“Web 存取”，然後再次檢查。",
     checkWebAccess: "檢查網路存取",
     byoc: {
       title: "自帶雲",
@@ -8482,8 +8242,7 @@ export const zhTW = {
       stepStart: "2.啟動主機",
       stepStartHint: "啟動主機並將其連接到繼電器。沒有開啟入站連接埠。",
       stepApprove: "3. 批准這台計算機",
-      stepApproveHint:
-        "在伺服器上運行。在批准之前，請查看其要求的完整主機存取權限。",
+      stepApproveHint: "在伺服器上運行。在批准之前，請查看其要求的完整主機存取權限。",
       stepConnect: "4.在這裡連接",
       stepConnectHint: "貼上伺服器列印的配對連結。",
       connect: "連接伺服器",
@@ -8499,15 +8258,13 @@ export const zhTW = {
     opening: "開幕…",
     manage: "管理訂閱",
     subscriptionLoading: "正在檢查 Amble Cloud...",
-    signInRequired:
-      "登入您的 Amble 帳戶以使用託管 Amble Cloud。它屬於該帳戶，而不屬於這台電腦。",
+    signInRequired: "登入您的 Amble 帳戶以使用託管 Amble Cloud。它屬於該帳戶，而不屬於這台電腦。",
     purchaseUnavailable: "目前無法新增 Amble Cloud",
     purchaseUnavailableHint: "無法聯絡帳單。沒有收取任何費用。稍後再試。",
     awaitingPayment: "在結帳窗口完成付款。付款確認後，Amble Cloud 在此開啟。",
     includedLabel: "包含在 Amble Pro 中",
     includedHint: "您的計劃包括 Amble Cloud，因此無需購買任何東西。",
-    includedOverlap:
-      "您的單獨雲端附加元件將停止更新並保持活動狀態直至 {{date}}。",
+    includedOverlap: "您的單獨雲端附加元件將停止更新並保持活動狀態直至 {{date}}。",
     activeLabel: "Amble Cloud 處於活動狀態",
     activeHint: "更新{{date}}。如果您取消，雲端計算機及其資料將被保留。",
     activeHintNoDate: "如果您取消，雲端計算機及其資料將被保留。",
@@ -8515,8 +8272,7 @@ export const zhTW = {
     endingHint:
       "在此之前您可以保留存取權限。之後您的雲端電腦和資料將被保留，但創建或啟動需要Amble Cloud。",
     botsLabel: "Bots 在雲端",
-    botsHint:
-      "Bots 從此電腦上的聊天開始，在其運行時在此處運行。已停止的計算機不會運行計劃的工作。",
+    botsHint: "Bots 從此電腦上的聊天開始，在其運行時在此處運行。已停止的計算機不會運行計劃的工作。",
   },
   executionLocation: {
     runningOn: "正在 {{where}} 上運行",
@@ -8566,8 +8322,7 @@ export const zhTW = {
     agentUses: "代理可以做什麼",
     walkthrough: "{{name}} 示範演練。使用左、右箭頭鍵改變步長。",
     recorded: "記錄自 {{name}} {{version}}。查看它不會安裝任何內容。",
-    versionMismatch:
-      "記錄自{{name}}{{version}}；列出的版本是{{current}}。查看它不會安裝任何內容。",
+    versionMismatch: "記錄自{{name}}{{version}}；列出的版本是{{current}}。查看它不會安裝任何內容。",
   },
   chatShare: {
     menu: "分享聊天",
@@ -8576,8 +8331,7 @@ export const zhTW = {
     snapshotHint: "您作為代碼發送的唯讀副本",
     inviteTitle: "邀請加入此聊天",
     inviteHint: "直播：人們加入 Amble 並參與",
-    chooserUnavailable:
-      "這裡不可用：無法以這種方式共享此聊天，或此電腦需要更新。",
+    chooserUnavailable: "這裡不可用：無法以這種方式共享此聊天，或此電腦需要更新。",
     title: "分享此聊天記錄",
     intro:
       "讓這台電腦上的另一位聊天者閱讀此內容。它只能看到訊息和回复，不能看到工具輸出、文件或附件。只讀，並且它會自行結束。",
@@ -8596,8 +8350,7 @@ export const zhTW = {
     detail: "結束 {{time}} · 使用 {{max}} 個讀數的 {{reads}}",
     revoke: "停止分享",
     done: "完成",
-    unavailable:
-      "聊天共享需要此電腦上的較新版本。更新它以共享聊天。 (CHAT_SHARE_UNAVAILABLE)",
+    unavailable: "聊天共享需要此電腦上的較新版本。更新它以共享聊天。 (CHAT_SHARE_UNAVAILABLE)",
     limit: "該聊天室已經擁有最活躍的程式碼。先別再分享了。 (CHAT_SHARE_LIMIT)",
     failed: "無法更新共享。您的聊天內容沒有改變。 (聊天_分享_失敗)",
     hostedLabel: "也讓我的其他電腦讀取它",
@@ -8608,12 +8361,9 @@ export const zhTW = {
   },
   shareIn: {
     title: "發送至Amble",
-    intro:
-      "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
-    intro_one:
-      "選擇一個項目以開始與此圖像聊天。在您發送之前，不會發送任何內容。",
-    intro_other:
-      "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
+    intro: "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
+    intro_one: "選擇一個項目以開始與此圖像聊天。在您發送之前，不會發送任何內容。",
+    intro_other: "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
     skipped: "{{count}} 共享項目不是圖像，因此被排除在外。",
     skipped_one: "{{count}} 共享項目不是圖像，因此被排除在外。",
     skipped_other: "{{count}} 共享項目不是圖像，因此被排除在外。",
@@ -8621,10 +8371,8 @@ export const zhTW = {
     failed: "無法準備圖像。沒有發送任何內容。再試一次或取消。 （分享失敗）",
     cancel: "取消",
     linkTitle: "來自連結的新聊天",
-    linkIntro:
-      "選擇一個項目以開始與此文字聊天。在您發送之前，不會發送任何內容。",
-    linkTooLong:
-      "該連結的文字太長，無法開啟。沒有發送任何內容。 (SHARE_IN_LINK_TOO_LONG)",
+    linkIntro: "選擇一個項目以開始與此文字聊天。在您發送之前，不會發送任何內容。",
+    linkTooLong: "該連結的文字太長，無法開啟。沒有發送任何內容。 (SHARE_IN_LINK_TOO_LONG)",
     linkFailed: "無法開始聊天。沒有發送任何內容。再試一次或取消。 （分享失敗）",
     linkNoProjects: "沒有可用的項目。連接電腦並新增項目，然後再次開啟連結。",
   },
@@ -8649,12 +8397,10 @@ export const zhTW = {
     create: "建立連結",
     creating: "創造...",
     link: "關聯",
-    linkHint:
-      "私發吧。顯示一次。要加入，請將其貼到「新增電腦」、「加入共享聊天」下的 Amble。",
+    linkHint: "私發吧。顯示一次。要加入，請將其貼到「新增電腦」、「加入共享聊天」下的 Amble。",
     copy: "拷貝連結",
     copied: "連結已複製",
-    lanOnly:
-      "人們必須在您的本地網路上。打開遠端訪問，以便他們從其他地方進行連接。",
+    lanOnly: "人們必須在您的本地網路上。打開遠端訪問，以便他們從其他地方進行連接。",
     nobody: "沒有人連接。連結結束{{time}}。",
     here: "已連接：{{names}}。連結結束{{time}}。",
     renew: "續訂7天",
@@ -8671,16 +8417,12 @@ export const zhTW = {
     manage: "管理",
     closeTitle: "結束分享？",
     closeMessage: "此聊天是共享的。關閉它會結束共享並斷開所有加入的人的連接。",
-    archiveMessage:
-      "此聊天是共享的。將其存檔會結束共享並斷開所有加入者的連線。",
-    workspaceMessage:
-      "這裡的聊天內容是共享的。歸檔工作區會結束共享並中斷所有加入者的連線。",
-    manyMessage:
-      "其中 {{count}} 個聊天已被分享。繼續會結束分享並中斷所有加入者的連線。",
+    archiveMessage: "此聊天是共享的。將其存檔會結束共享並斷開所有加入者的連線。",
+    workspaceMessage: "這裡的聊天內容是共享的。歸檔工作區會結束共享並中斷所有加入者的連線。",
+    manyMessage: "其中 {{count}} 個聊天已被分享。繼續會結束分享並中斷所有加入者的連線。",
     confirmEnd: "結束分享並繼續",
     cancel: "取消",
-    closeFailed:
-      "共享無法結束，因此沒有任何內容被關閉。檢查這台電腦的連接。 ()",
+    closeFailed: "共享無法結束，因此沒有任何內容被關閉。檢查這台電腦的連接。 ()",
     reasonParent: "此聊天向另一位客服人員報告，因此無法分享。",
     reasonManaged: "Bot 和經理聊天無法分享。",
     reasonShared: "該聊天記錄已被共用。",
@@ -8751,19 +8493,15 @@ export const zhTW = {
     durationDay: "1天",
     durationWeek: "7 天",
     detailsTitle: "他們能看到什麼和做什麼",
-    seesHistory:
-      "即時閱讀此聊天的整個歷史記錄，包括命令、其輸出和檔案內容。這些可能包含秘密。",
-    canRunCommands:
-      "發送可以使代理程式運行命令並讀取或更改此電腦上的檔案的訊息。",
+    seesHistory: "即時閱讀此聊天的整個歷史記錄，包括命令、其輸出和檔案內容。這些可能包含秘密。",
+    canRunCommands: "發送可以使代理程式運行命令並讀取或更改此電腦上的檔案的訊息。",
     onlyYouApprove: "只有您在您自己的 Amble 應用程式中才能允許請求。",
-    cannotDo:
-      "他們無法回答權限請求，更改模型、模式或設置，或打開其他聊天、文件或終端。",
+    cannotDo: "他們無法回答權限請求，更改模型、模式或設置，或打開其他聊天、文件或終端。",
     limitsLine: "最多同時容納 8 人。關閉或存檔此聊天即可結束共享。",
     modeBadge: "權限模式：{{mode}}。代理人無需詢問即可採取行動。",
     viewOnlyNotice: "僅供查看。您可以閱讀此聊天內容，但不能傳送訊息。",
     renewLink: "更新連結",
-    viewOnlyUnsupported:
-      "此計算機的 Amble 太舊，無法建立僅供查看的連結。先更新一下()",
+    viewOnlyUnsupported: "此計算機的 Amble 太舊，無法建立僅供查看的連結。先更新一下()",
     viewOnlyOlder:
       "這台計算機的 Amble 太舊，無法創建僅供查看的鏈接，因此此處的鏈接可以發送訊息。更新它以僅獲取視圖。",
     modeTagView: "僅供查看",
@@ -8778,8 +8516,7 @@ export const zhTW = {
       off: "離開。這些命令會顯示警告，並由您的代理程式的核准模式決定。",
       environmentOff:
         "關閉，在此電腦上透過 AMBLE_DANGEROUS_COMMAND_FLOOR=off 設定。刪除該變數以使用此開關。",
-      unreadable:
-        "Amble 無法在此電腦上讀取危險命令.json，因此檢查保持開啟狀態並且檔案不會更改。",
+      unreadable: "Amble 無法在此電腦上讀取危險命令.json，因此檢查保持開啟狀態並且檔案不會更改。",
       failed: "無法讀取這台計算機的設定。重新連線並重試。",
       saveFailed: "無法保存。之前的設定仍然有效。",
     },
@@ -8815,8 +8552,7 @@ export const zhTW = {
       protectOwnerSchedules: {
         title: "保護您的日程安排",
         hint: "客服人員無法編輯、恢復或運行需要比客服人員更少的批准才能執行操作的計劃。",
-        warning:
-          "客服人員將能夠更改、恢復和運行您的日程安排，包括無需詢問即可運行的日程安排。",
+        warning: "客服人員將能夠更改、恢復和運行您的日程安排，包括無需詢問即可運行的日程安排。",
       },
       protectInternalLabels: {
         title: "保護Amble自己的標籤",
@@ -8837,8 +8573,7 @@ export const zhTW = {
     retry: "再試一次",
   },
   prRepair: {
-    deliveryRejected:
-      "作業被拒絕。您的選擇將被保留。檢查存取權限，然後明確重試。",
+    deliveryRejected: "作業被拒絕。您的選擇將被保留。檢查存取權限，然後明確重試。",
     issuesNeedRefresh: "在分類之前再次載入問題。上一頁不再是目前頁面。",
     checkAssignment: "檢查作業",
     title: "修復回饋",
@@ -8859,10 +8594,8 @@ export const zhTW = {
     markProposed: "標記修復建議",
     linkRun: "檢查並鏈接測試運行",
     reopen: "重新開放回饋",
-    runHelp:
-      "執行測試並在查看結果中檢查測試的內容，然後將稍後的運行連結到此處。",
-    recordedOutcome:
-      "僅記錄測試結果。審核意見和遠端CI需要單獨審核；稍後的編輯可能會使該證據無效。",
+    runHelp: "執行測試並在查看結果中檢查測試的內容，然後將稍後的運行連結到此處。",
+    recordedOutcome: "僅記錄測試結果。審核意見和遠端CI需要單獨審核；稍後的編輯可能會使該證據無效。",
     openRun: "打開測試終端",
     optional: "審查並發出分類",
     draftsOnly: "結果就是代理聊天中的草稿。手動查看並發布它們。",
@@ -8891,8 +8624,7 @@ export const zhTW = {
       "受保護的訊息撤銷不涵蓋其他提供者、shell 命令、幫助程式、未追蹤/新建/刪除/連結/排除的檔案、外部操作和沒有觀察到證據的歷史記錄。",
     editorCoverage:
       "文件檢查點：合格的編輯器保存、手動里程碑和預恢復內容，與任何提供者一起。在來源窗格中開啟檔案檢查點以檢查版本。",
-    protection:
-      "較新的手動工作區塊恢復。保留兩個版本並在選擇編輯之前進行比較；沒有強制覆蓋。",
+    protection: "較新的手動工作區塊恢復。保留兩個版本並在選擇編輯之前進行比較；沒有強制覆蓋。",
     limits:
       "主機本地和專案綁定。訊息證據：當前會話，32 個錨點，64 個編輯/文件，128 KiB/文件，256 KiB 預覽；一次性審核將在 2 分鐘後過期。編輯器歷史記錄：20 個快照或 4 MiB/檔案。",
   },
@@ -8902,8 +8634,7 @@ export const zhTW = {
     worktree: "這個工作樹",
     repository: "這個儲存庫",
     off: "關閉",
-    scopeHint:
-      "儲存庫範圍在此電腦上的連結工作樹之間共享穩定的決策。現有的工作樹條目保留在本地。",
+    scopeHint: "儲存庫範圍在此電腦上的連結工作樹之間共享穩定的決策。現有的工作樹條目保留在本地。",
     offHint: "決策保存和召回已關閉。保存的條目和草稿將被保留。",
     stableHint: "僅保存此儲存庫的穩定決策或約定。不要儲存秘密、草稿或成績單。",
     unavailable: "儲存庫記憶體不可用。檢查對主結帳的訪問，或選擇此工作樹。",
@@ -8936,8 +8667,7 @@ export const zhTW = {
       revokedBody: "此應用程式不再與您共用。向應用程式擁有者要求新的邀請。",
       expiredBody: "此觀看會話已過期。向應用程式擁有者請求新的邀請才能繼續。",
       accessBody: "無法訪問。向應用程式擁有者要求新的邀請。",
-      unsupportedBody:
-        "此裝置上的 Amble 無法顯示此應用程式。更新 Amble 此處以繼續。",
+      unsupportedBody: "此裝置上的 Amble 無法顯示此應用程式。更新 Amble 此處以繼續。",
       unavailableBody: "該應用程式目前不可用。檢查連接並重試。",
       launchFailedBody: "該應用程式無法啟動。檢查主機，然後再試一次。",
       updateRequiredBody: "更新此裝置和主機上的 Amble，然後重試。",
@@ -8967,8 +8697,7 @@ export const zhTW = {
     cancel: "取消安裝",
     keptProgress: "已完成的步驟將保留。重試以繼續。",
     continues: "Amble 完成後將繼續安裝。",
-    found:
-      "npm {{npm}} 在 {{path}} 中找到 (Node.js {{node}})。已經安裝了，所以 Amble 使用它。",
+    found: "npm {{npm}} 在 {{path}} 中找到 (Node.js {{node}})。已經安裝了，所以 Amble 使用它。",
     step: {
       computer: "檢查這台計算機",
       runtime: "設定 Node.js 和 npm",
@@ -9006,8 +8735,7 @@ export const zhTW = {
     consent: {
       title: "為 {{provider}} 安裝 Node.js 和 npm？",
       missing: "此電腦上未安裝 Node.js 和 npm。",
-      tooOld:
-        "此計算機 ({{version}}) 上的 Node.js 比 {{provider}} 需要的 {{minimum}} 舊。",
+      tooOld: "此計算機 ({{version}}) 上的 Node.js 比 {{provider}} 需要的 {{minimum}} 舊。",
       unusable: "Amble 無法在此計算機上運作 Node.js。",
       what: "允許在 Amble 的儲存中安裝私人副本。這台計算機上的其他任何內容都沒有改變。",
       expires: "如果您不回答，則不會安裝任何內容，安裝程式會在幾分鐘後停止。",
@@ -9017,8 +8745,7 @@ export const zhTW = {
     declined: {
       title: "沒有安裝任何東西",
       body: "您選擇不安裝 Node.js 和 npm，因此未設定 {{provider}}。若要自行繼續，請安裝 Node.js {{minimum}} 或更高版本，然後選擇重試安裝。",
-      expiredBody:
-        "沒有給出任何答复，因此沒有安裝任何東西。選擇重試安裝以重新開始。",
+      expiredBody: "沒有給出任何答复，因此沒有安裝任何東西。選擇重試安裝以重新開始。",
       commands: "若要自行安裝 Node.js，請執行下列命令之一：",
       copyCommands: "複製指令",
       linux: "在 Linux 上，使用您的套件管理器或 nodejs.org。",
@@ -9042,8 +8769,7 @@ export const zhTW = {
     previewAnswer:
       "連接電腦並按照預覽設定或重試指示進行操作。對於缺少存取權限的情況，請詢問應用程式擁有者。",
     shareQuestion: "Share Amble 是否共用我的專案？",
-    shareAnswer:
-      "它共享我們的網站。要邀請某人試用您的應用程序，請在專案中使用共享應用程式。",
+    shareAnswer: "它共享我們的網站。要邀請某人試用您的應用程序，請在專案中使用共享應用程式。",
     walkthrough: "可選演練",
     walkthroughHint: "選擇您的工作方式，連接電腦並設定編碼代理。隨時關閉。",
     walkthroughLoadFailed: "無法加載演練。您儲存的連線未變更。",
@@ -9052,14 +8778,12 @@ export const zhTW = {
     rate: "評分 Amble",
     rateHint: "打開{{store}}。",
     ratingOpened: "已請求 {{store}}。在那裡評價Amble。",
-    ratingFailed:
-      "無法開啟 {{store}} (LYRE_PRODUCT_RATE_FAILED)。當商店可用時重試。",
+    ratingFailed: "無法開啟 {{store}} (LYRE_PRODUCT_RATE_FAILED)。當商店可用時重試。",
     developerNoteTitle: "開發商的備註",
     developerNote:
       "Amble 由一位開發人員構建，致力於使網站和應用程式開發更加輕鬆。我希望得到您的評級以及您希望看到的改進的評論。",
     sendComments: "發送評論",
-    feedbackFailed:
-      "無法開啟 Discord (LYRE_PRODUCT_FEEDBACK_FAILED)。檢查您的連線並重試。",
+    feedbackFailed: "無法開啟 Discord (LYRE_PRODUCT_FEEDBACK_FAILED)。檢查您的連線並重試。",
     share: "分享 Amble",
     shareHint: "分享我們的網站或複製訊息和連結。",
     shareLink: "分享連結",
@@ -9071,22 +8795,17 @@ export const zhTW = {
     sharingCancelled: "共享已取消。沒有複製任何內容。",
     sharingUnavailable: "此處無法共享。在共享 Amble 中，選擇複製連結。",
     sharingOpened: "共享表已開啟。 Amble 無法確認送達。",
-    sharingFailed:
-      "無法共享 (LYRE_PRODUCT_SHARE_FAILED)。再試一次或選擇從共享 Amble 複製連結。",
+    sharingFailed: "無法共享 (LYRE_PRODUCT_SHARE_FAILED)。再試一次或選擇從共享 Amble 複製連結。",
     overviewTitle: "Amble如何運作",
     overviewText: "您的計算機運行該應用程式。連接您的裝置以進行並嘗試變更。",
     connectTitle: "連接電腦",
-    connectDefault:
-      "在項目中，選擇連接（新增電腦）。本機使用不需要 Amble 帳戶。",
+    connectDefault: "在項目中，選擇連接（新增電腦）。本機使用不需要 Amble 帳戶。",
     selectedComputer: "您選擇的計算機",
     connectDeveloper: "{{computer}} 已連線。接下來，在專案中選擇一個項目。",
-    connectViewer:
-      "{{computer}} 已連線。接下來，在專案應用程式中選擇一個共用應用程式。",
-    connectOffline:
-      "{{computer}} 未連接。使用“項目”中的“連接”或電腦的連接設定。",
+    connectViewer: "{{computer}} 已連線。接下來，在專案應用程式中選擇一個共用應用程式。",
+    connectOffline: "{{computer}} 未連接。使用“項目”中的“連接”或電腦的連接設定。",
     projectTitle: "在項目中選擇一個項目",
-    projectDeveloper:
-      "在項目中，選擇您的電腦並開啟您有權存取的項目，或選擇新增項目。",
+    projectDeveloper: "在項目中，選擇您的電腦並開啟您有權存取的項目，或選擇新增項目。",
     projectViewer:
       "在專案應用程式中開啟共享應用程式。如需編輯，請向具有完全存取權限的人員詢問專案存取權限。",
     projectOffline: "項目編輯不可用。連接計算機，然後在“項目”中選擇一個項目。",
@@ -9105,8 +8824,7 @@ export const zhTW = {
     shareAppTitle: "分享您的應用程式",
     shareAppDeveloper:
       "選擇在專案中共用應用程序，檢查應用程式和僅限應用程式的存取權限，然後建立邀請。發送其連結或 QR 代碼。接收者有五分鐘的時間進行兌換；之後繼續造訪。刪除共用控制項中的存取權限。如果不可用，請檢查預覽設定和共用權限。",
-    shareAppViewer:
-      "向具有完全存取權限的人請求共享應用程式邀請。僅應用程式存取無法建立邀請。",
+    shareAppViewer: "向具有完全存取權限的人請求共享應用程式邀請。僅應用程式存取無法建立邀請。",
     shareAppOffline: "連接計算機，然後選擇項目中的共享應用程式（如果可用）。",
     computerRowTitle: "您的電腦託管該應用程式",
     computerRowDetail: "您的專案文件和應用程式保留在連接的電腦上。",
@@ -9134,8 +8852,7 @@ export const zhTW = {
     off: "通知已關閉。",
     until: "靜音至 {{time}}",
     offline: "重新連接此電腦以套用推播通知變更。您儲存的選擇已套用至本機警報。",
-    olderHost:
-      "更新此電腦上的 Amble 以將工作區的推播通知靜音。您儲存的選擇僅適用於本地警報。",
+    olderHost: "更新此電腦上的 Amble 以將工作區的推播通知靜音。您儲存的選擇僅適用於本地警報。",
     globalOff: "「設定」中的所有活動警報均已關閉。恢復此工作區會保留該設定。",
     resume: "恢復通知",
     turnOff: "關閉通知",
@@ -9186,8 +8903,7 @@ export const zhTW = {
       openNamed: "打開{{path}}",
       empty: "在檢查的位置中找不到受支援的設定檔。",
       notChecked: "未檢查：{{path}}。存取被拒絕或目錄不可用。 ()",
-      incomplete:
-        "這次檢查已經達到極限了。可能存在其他文件；使用文件來檢查更多。",
+      incomplete: "這次檢查已經達到極限了。可能存在其他文件；使用文件來檢查更多。",
       stale: "之前的檢查。重新連線或返回此工作區後再次檢查。",
       loaded: "未報告運行時加載",
       loadedHint:
@@ -9205,20 +8921,15 @@ export const zhTW = {
     applyFailed: "無法新增參考文獻。您保存的參考文獻仍然可用。",
     close: "關閉",
     tabHelp: {
-      references:
-        "在此裝置上儲存設計說明、連結和專案文件參考，然後選擇要新增至請求的內容。",
-      connections:
-        "為此電腦配置外部工具。在「設定」>「AI 和代理」>「工具」中管理完整清單。",
+      references: "在此裝置上儲存設計說明、連結和專案文件參考，然後選擇要新增至請求的內容。",
+      connections: "為此電腦配置外部工具。在「設定」>「AI 和代理」>「工具」中管理完整清單。",
       compatibility:
         "在使用其他代理程式之前，請檢查此工作區以取得代理說明、規則和設定。找到的文件並不能證明它們已加載。",
       memory: "儲存專案簡介和經過審查的決策，然後選擇要新增到請求中的內容。",
       knowledge: "選擇項目文檔，搜尋其文字並將引用的段落新增至請求中。",
-      semantic:
-        "依意義或確切文字搜尋索引項目來源。需要本地嵌入設定和顯式索引。",
-      inspect:
-        "檢查所選對話的報告上下文和運行時詳細資訊。也可以從上下文表中取得。",
-      automation:
-        "準備可編輯的請求方案並儲存審核預設。向請求添加一個不會運行它。",
+      semantic: "依意義或確切文字搜尋索引項目來源。需要本地嵌入設定和顯式索引。",
+      inspect: "檢查所選對話的報告上下文和運行時詳細資訊。也可以從上下文表中取得。",
+      automation: "準備可編輯的請求方案並儲存審核預設。向請求添加一個不會運行它。",
     },
   },
   designContext: {
@@ -9230,15 +8941,13 @@ export const zhTW = {
     saveFailed: "無法保存參考文獻。您的編輯仍保留在這裡；再次嘗試儲存。",
     retry: "重試",
     emptyTitle: "還沒有參考資料",
-    empty:
-      "將批准的設計說明、連結和專案資產放在一起。在您的請求中新增對重用的參考。",
+    empty: "將批准的設計說明、連結和專案資產放在一起。在您的請求中新增對重用的參考。",
     selectionHint: "選擇已儲存的參考將其新增至您的下一個請求。",
     useAction: "新增到請求",
     name: "名稱",
     fileHint:
       "使用專案相對路徑，例如 design/logo.png。當您的代理程式讀取檔案時，將檢查檔案的可用性和存取權限。",
-    approvalHint:
-      "儲存前請查看此內容。保存的參考僅在您選擇時才會添加；他們不會更改代理指令。",
+    approvalHint: "儲存前請查看此內容。保存的參考僅在您選擇時才會添加；他們不會更改代理指令。",
     approve: "批准此參考",
     approved: "參考核准",
     select: "選擇{{title}}",
@@ -9305,8 +9014,7 @@ export const zhTW = {
     tasks: "{{completed}}/{{total}} 任務",
     liveWire: {
       title: "帶電電線",
-      cacheNotice:
-        "目前分配和任務，以及快取在此裝置上的協調事件。開啟對話了解其完整歷史。",
+      cacheNotice: "目前分配和任務，以及快取在此裝置上的協調事件。開啟對話了解其完整歷史。",
       empty: "此範圍內沒有可用的協調事件或指派的任務。",
       open: "開放對話：{{title}}",
       kind: {
@@ -9338,8 +9046,7 @@ export const zhTW = {
       noMatch: "沒有配對的活動",
       noMatchScope: "{{project}} 中的 {{computer}} 沒有活動",
       showAllComputers: "顯示所有計算機",
-      noMatchBody:
-        "這裡沒有關於這台計算機或專案的資訊。清除過濾器以查看所有活動。",
+      noMatchBody: "這裡沒有關於這台計算機或專案的資訊。清除過濾器以查看所有活動。",
       allProjects: "所有項目",
       clear: "清除過濾器",
       overview: "概覽",
@@ -9371,8 +9078,7 @@ export const zhTW = {
   },
   modelDiscovery: {
     title: "尋找該網路上的伺服器",
-    description:
-      "在此電腦及其本機網路中搜尋您已執行的模型伺服器。沒有任何內容會自動儲存。",
+    description: "在此電腦及其本機網路中搜尋您已執行的模型伺服器。沒有任何內容會自動儲存。",
     search: "搜尋這個網絡",
     searchingAction: "正在尋找...",
     scanAgain: "再次掃描",
@@ -9410,13 +9116,11 @@ export const zhTW = {
   sessionLinks: {
     visibleMessages: "選定的可見訊息",
     browserLink: "瀏覽器連結",
-    chooseHint:
-      "在建立瀏覽器連結之前預覽選定的可見訊息。預覽期間不會上傳任何內容。",
+    chooseHint: "在建立瀏覽器連結之前預覽選定的可見訊息。預覽期間不會上傳任何內容。",
     accessTitle: "連結訪問",
     accessEffect:
       "知道該連結的任何人都可以讀取和複製此選定的快照，直到它過期或您將其撤銷。它與您的 Amble 帳戶一起存儲，並且在該計算機離線時仍然可用。在創建連結之前查看其他敏感資訊。",
-    excluded:
-      "僅共享選定的可見訊息。工具、推理、文件、圖像和電腦存取不包括在內。",
+    excluded: "僅共享選定的可見訊息。工具、推理、文件、圖像和電腦存取不包括在內。",
     oneHour: "1小時",
     oneDay: "1天",
     sevenDays: "7 天",
@@ -9430,8 +9134,7 @@ export const zhTW = {
     viewerTitle: "分享對話",
     viewerScope: "只讀選定的快照。不授予任何電腦或項目存取權限。",
     loading: "正在加載對話...",
-    unavailable:
-      "此連結無效、已過期、已撤銷或無法使用。向寄件者請求新鏈接，或刷新以檢查連接。",
+    unavailable: "此連結無效、已過期、已撤銷或無法使用。向寄件者請求新鏈接，或刷新以檢查連接。",
     refreshViewer: "重新整理對話",
     partial: "這是部分對話。僅包含寄件者選擇的訊息。",
     user: "使用者",
@@ -9466,8 +9169,7 @@ export const zhTW = {
     requirements: {
       github: "需要 GitHub 令牌或提供者支援的 OAuth 流程。",
       linear: "需要 Linear API 金鑰或提供者支援的 OAuth 流程。",
-      figma:
-        "Figma 需要目錄批准的 MCP 用戶端、合格的帳戶存取和身份驗證。 Amble 客戶資格未經驗證。",
+      figma: "Figma 需要目錄批准的 MCP 用戶端、合格的帳戶存取和身份驗證。 Amble 客戶資格未經驗證。",
     },
   },
   botsComputerPane: {
@@ -9506,8 +9208,7 @@ export const zhTW = {
       denied: "只有該電腦的擁有者才能觀看或控制 Bot 的螢幕。",
       noGrant: "Bot 此電腦上沒有瀏覽器存取權限。在 Bot 的計算機設定中允許它。",
       failed: "一切都沒有改變。檢查電腦的連線並重試。",
-      screenshots:
-        "您正在查看螢幕截圖。當您在瀏覽器標籤中工作時，控制權會暫停 Bot。",
+      screenshots: "您正在查看螢幕截圖。當您在瀏覽器標籤中工作時，控制權會暫停 Bot。",
       helpDefault: "控制住去幫忙，然後把手還回去。",
       youPaused: "Bot 將暫停，直到您交回為止。",
       youTab: "在瀏覽器標籤中工作，然後返回。 Bot 已暫停。",
@@ -9563,10 +9264,8 @@ export const zhTW = {
         noChat: "開始與此 Bot 聊天，其終端將顯示在此。",
         offline: "{{name}} 離線。 Bot 的終端在重新連線時傳回。",
         none: "Bot 尚未開啟終端機。它運行的命令仍然出現在“活動”下。",
-        noControl:
-          "這台計算機不提供控制功能。您可以觀看終端；更新Amble以取得控制權。",
-        noGrant:
-          "控制權需要 Bot 的瀏覽器存取權限，瀏覽器權限已關閉。在 Bot 的計算機設定中允許它。",
+        noControl: "這台計算機不提供控制功能。您可以觀看終端；更新Amble以取得控制權。",
+        noGrant: "控制權需要 Bot 的瀏覽器存取權限，瀏覽器權限已關閉。在 Bot 的計算機設定中允許它。",
         denied: "只有該電腦的擁有者才能觀看或控制 Bot 的終端。",
         botHas: "你正在觀看。控制打字； Bot 會等待，直到您交還。",
         youHave: "點擊終端並輸入。在您交回之前，Bot 無法鍵入或使用其瀏覽器。",
@@ -9605,10 +9304,8 @@ export const zhTW = {
       running: "Bot的雲端桌面正在運作。",
       notRunning: "雲端桌面尚未運作。",
       reason: {
-        NO_ENTITLEMENT:
-          "您的計劃不包括 Amble Cloud 台計算機。 Bot 在此電腦上繼續運作。",
-        WEB_ACCESS_OFF:
-          "在此電腦上開啟 Web 訪問，為 Bot 提供雲端桌面。 Bot 繼續在這裡運行。",
+        NO_ENTITLEMENT: "您的計劃不包括 Amble Cloud 台計算機。 Bot 在此電腦上繼續運作。",
+        WEB_ACCESS_OFF: "在此電腦上開啟 Web 訪問，為 Bot 提供雲端桌面。 Bot 繼續在這裡運行。",
         NO_CAPACITY: "目前沒有可用的雲端容量。 Bot 在此電腦上繼續運作。",
         NO_RUNTIME: "尚無可用的雲端桌面運行時。 Bot 在此電腦上繼續運作。",
         REVOKED: "雲端存取被撤銷，因此桌面已停止。 Bot 繼續在這裡運行。",
@@ -9644,12 +9341,9 @@ export const zhTW = {
       noWorkspace: "未選擇工作區",
       savedSource: "儲存的來源 - 刷新以驗證",
       noSource: "未選擇來源",
-      saveRequired:
-        "尚無法儲存您的 Bots 更改，因此電腦工具無法開啟。稍後再試一次。",
-      actionFailed:
-        "計算機操作無法完成。在重試之前刷新所選的計算機和來源。 {{code}}",
-      grantsUnsupported:
-        "此計算機不支援 Bot 瀏覽器授權。更新它以使用瀏覽器自動化。",
+      saveRequired: "尚無法儲存您的 Bots 更改，因此電腦工具無法開啟。稍後再試一次。",
+      actionFailed: "計算機操作無法完成。在重試之前刷新所選的計算機和來源。 {{code}}",
+      grantsUnsupported: "此計算機不支援 Bot 瀏覽器授權。更新它以使用瀏覽器自動化。",
     },
   },
   computerUseBots: {
@@ -9730,12 +9424,9 @@ export const zhTW = {
         "一項批准回應一項行動。模型可能是错误的，自动决策不是安全边界。每个自动决定在生效之前都会写入此计算机上的日志中；控制该计算机帐户的人可以重写该日志。",
       warningSmart:
         "智慧審查使用模型來評估風險。低風險操作僅針對該操作自動核准。真正危險的行為會被自動拒絕。不確定的情況會升級為手動提示。金錢、憑證、刪除、發送、共享和發布總是詢問您，但永遠無法達到模型。任何錯誤、超時或不清楚的答案都會問您。",
-      chainBad:
-        "决策日志未签出，因此自动审核不会执行，并且 Bot 每次都会询问您。 ({{code}})",
-      modelHint:
-        "選擇您自己配置的型號之一。不会向您未设置的提供商发送任何内容。",
-      noModels:
-        "沒有準備好已配置的提供者。首先在“设置”→“AI 和代理”中进行设置。",
+      chainBad: "决策日志未签出，因此自动审核不会执行，并且 Bot 每次都会询问您。 ({{code}})",
+      modelHint: "選擇您自己配置的型號之一。不会向您未设置的提供商发送任何内容。",
+      noModels: "沒有準備好已配置的提供者。首先在“设置”→“AI 和代理”中进行设置。",
       guidanceLabel: "審稿者指導",
       guidanceHint:
         "说出您的组织需要一个人来做什么，或者日常工作是什么。內建安全性仍然是第一位的。儲存前檢查一下。",
@@ -9747,8 +9438,7 @@ export const zhTW = {
       ackHint:
         "打開它會記錄這句話：你選擇的模型可能允許普通行為，它可能拒絕危險行為，每一個決定都會被記錄，任何錯誤、超時或不明確的答案都會詢問你。",
       turnOn: "開啟智慧審核",
-      turnedOn:
-        "已開啟。只有當審閱者回答並記錄決定時它才會起作用；否則它會問你。",
+      turnedOn: "已開啟。只有當審閱者回答並記錄決定時它才會起作用；否則它會問你。",
       on: "開啟：{{provider}}·{{model}}",
       turnOff: "關閉智慧審核",
       turnedOff: "已關閉。它又問你了。",
@@ -9805,8 +9495,7 @@ export const zhTW = {
       turnOffFor: "關閉 {{tool}} 的 {{scope}}",
       turningOff: "正在關閉",
       turnedOff: "已關閉。下次先由Bot詢問。",
-      unavailable:
-        "無法讀取允許的操作清單。在此之前，每項行動都會先詢問。 ({{code}})",
+      unavailable: "無法讀取允許的操作清單。在此之前，每項行動都會先詢問。 ({{code}})",
       failed: "此功能無法關閉 ({{code}})。仍然是允許的。",
       denied: "只有所有者可以在不詢問的情況下更改允許的內容。",
       otherTools: "其他工具",
@@ -9964,11 +9653,9 @@ export const zhTW = {
     cadencePlaceholder: "選擇頻率",
     cadenceFloor: "頻率不得超過每 15 分鐘一次。",
     manualNote: "沒有什麼是獨立運作的。當您需要時，請使用「立即簽入」。",
-    sourceNote:
-      "在「任務」下設定對連接的來源做出反應的簽入，您首先在其中查看確切的來源。",
+    sourceNote: "在「任務」下設定對連接的來源做出反應的簽入，您首先在其中查看確切的來源。",
     sourceOpen: "在任務中設定",
-    safety:
-      "簽到時要求查看並報告，而不是更改任何內容。如果需要您的批准，它會等您。",
+    safety: "簽到時要求查看並報告，而不是更改任何內容。如果需要您的批准，它會等您。",
     save: "儲存簽到",
     cancel: "取消",
     working: "處理中…",
@@ -10044,8 +9731,7 @@ export const zhTW = {
     save: "儲存並立即閱讀",
     saving: "閱讀…",
     saveFailed: "無法保存該來源。再試一次。",
-    notEligible:
-      "這台計算機不會讀取該內容。它只能讀取，並且必須關閉“首先詢問”。",
+    notEligible: "這台計算機不會讀取該內容。它只能讀取，並且必須關閉“首先詢問”。",
     limit: "這台電腦上的應用程式記憶體 Bots 過多。",
     reads: "從 {{app}} 讀取 {{operation}}",
     statusOk: "閱讀{{when}}",
@@ -10127,8 +9813,7 @@ export const zhTW = {
     reportDenied: "只有該計算機的所有者才能看到此報告。",
     reportUnavailable: "此報告需要連接到保存活動記錄的電腦。",
     reportEmpty: "在此期間沒有 Bot 運行。",
-    reportRow:
-      "運行：{{started}} · 無人值守：{{unattended}} · 失敗：{{failed}}",
+    reportRow: "運行：{{started}} · 無人值守：{{unattended}} · 失敗：{{failed}}",
     reportPartial: "計數僅涵蓋最新的 {{count}} 記錄。",
     retry: "再試一次",
   },
@@ -10159,8 +9844,7 @@ export const zhTW = {
   },
   botsLiveVoice: {
     deviceOnly: "該機器人的語音僅安裝在此裝置上，因此呼叫使用電腦的語音。",
-    hostDefault:
-      "這台計算機無法即時說出該機器人的聲音，因此呼叫使用其預設語音。",
+    hostDefault: "這台計算機無法即時說出該機器人的聲音，因此呼叫使用其預設語音。",
   },
   botsTracking: {
     title: "頁面追蹤",
@@ -10172,8 +9856,7 @@ export const zhTW = {
     retry: "再試一次",
     empty: "還沒有追蹤記錄。新增一個來觀看此 Bot 的頁面。",
     add: "新追蹤",
-    safety:
-      "只讀。密碼、cookie 和令牌永遠不會被儲存。如果頁面需要您登錄，您可以自行登入。",
+    safety: "只讀。密碼、cookie 和令牌永遠不會被儲存。如果頁面需要您登錄，您可以自行登入。",
     fieldTitle: "名稱",
     fieldUrl: "頁面位址",
     fieldUrlHint: "以 https://. 開頭的網址",
@@ -10273,8 +9956,7 @@ export const zhTW = {
     title: "技能維持",
     hint: "14 天不變後過時，30 天後存檔審核。永不刪除；存檔的技能可以恢復。",
     enable: "回顧過時的技能",
-    enableHint:
-      "預設關閉。僅考慮業務代表創建的、未固定的、沒有計劃使用的技能。",
+    enableHint: "預設關閉。僅考慮業務代表創建的、未固定的、沒有計劃使用的技能。",
     preview: "預覽",
     run: "發送存檔提案",
     empty: "目前沒有符合條件的技能",
@@ -10309,8 +9991,7 @@ export const zhTW = {
     noTools:
       "Amble does not offer its own tools to a remote agent. Tools the agent runs itself run on its side, and any approval it asks for appears as the usual permission prompt.",
     loading: "讀取遠端代理...",
-    unavailable:
-      "Remote agents are unavailable until this computer is connected and up to date.",
+    unavailable: "Remote agents are unavailable until this computer is connected and up to date.",
     denied: "Only the owner of this computer can manage remote agents.",
     loadError: "無法讀取遠端代理。",
     retry: "再試一次",
@@ -10339,8 +10020,7 @@ export const zhTW = {
     fieldKeyHintEdit: "留空以保留已儲存的密鑰。新鑰匙取代了它。",
     fieldHeader: "攜帶密鑰的標頭（可選）",
     fieldHeaderHint: "留空以將其作為授權：承載者發送。",
-    confirmDisclosure:
-      "I understand this agent is outside Amble and receives my conversation",
+    confirmDisclosure: "I understand this agent is outside Amble and receives my conversation",
     confirmPrivate: "我知道這是在我的網路上",
     privateHint:
       "除非您在此處確認確切的主機和端口，否則家庭或辦公室網路上的地址將被拒絕。他們仍必須使用 https。每次 Amble 連線時都會再次檢查該位址。",
@@ -10362,10 +10042,8 @@ export const zhTW = {
     code_AGUI_UNAUTHORIZED: "代理人拒絕了鑰匙。",
     code_AGUI_UNREACHABLE: "無法聯繫到該代理人。",
     code_AGUI_TIMEOUT: "經紀人沒有及時回覆。",
-    code_AGUI_PROTOCOL_ERROR:
-      "The address answered, but not as an AG-UI agent.",
-    code_AGUI_REDIRECT_REFUSED:
-      "該地址重定向到其他地方。 Amble 不遵循重定向；使用最終位址。",
+    code_AGUI_PROTOCOL_ERROR: "The address answered, but not as an AG-UI agent.",
+    code_AGUI_REDIRECT_REFUSED: "該地址重定向到其他地方。 Amble 不遵循重定向；使用最終位址。",
     code_AGUI_ENDPOINT_BLOCKED:
       "該地址被拒絕。必須是 https 到公共位址或這台電腦；家庭或辦公室網路上的位址需要上述確認。",
     code_AGUI_ENDPOINT_INVALID: "這不是一個可用的地址。",
@@ -10380,8 +10058,7 @@ export const zhTW = {
     title: "事件觸發器",
     hint: "當其他地方發生某些事情時，事件觸發器會喚醒此 Bot：webhook、GitHub 拉取請求、Linear 問題或 Sentry 錯誤。它從不運行在計時器上。如果 Bot 需要您批准某件事，它会等待您。",
     loading: "讀取事件觸發器...",
-    unavailable:
-      "Event triggers are unavailable until this computer is connected and up to date.",
+    unavailable: "Event triggers are unavailable until this computer is connected and up to date.",
     denied: "只有該電腦的擁有者才能管理事件觸發器。",
     loadError: "無法讀取事件觸發器。",
     retry: "再試一次",
@@ -10404,8 +10081,7 @@ export const zhTW = {
     source_linear: "Linear",
     source_sentry: "哨兵",
     fieldSecret: "簽名秘笈",
-    fieldSecretHint:
-      "您使用 {{vendor}} 設定的秘密。它保存在此計算機上並且不再顯示。",
+    fieldSecretHint: "您使用 {{vendor}} 設定的秘密。它保存在此計算機上並且不再顯示。",
     fieldEvents: "活動",
     fieldEventsHint: "至少選擇一項。沒有一個是為您選擇的。",
     filtersHint: "選修的。只有與每個過濾器相符的事件才會喚醒 Bot。",
@@ -10418,8 +10094,7 @@ export const zhTW = {
     expiryPlaceholder: "選擇多長時間",
     expiryOne: "1天",
     expiryMany: "{{count}} 天",
-    expiryHint:
-      "當這個時間耗盡時，觸發器會自行關閉。您可以在這裡續訂。最長的為31天。",
+    expiryHint: "當這個時間耗盡時，觸發器會自行關閉。您可以在這裡續訂。最長的為31天。",
     safety:
       "地址和機密在您建立或替換時顯示一次，無法讀回。每次喚醒都會寫入 Bot 的運行歷史記錄，而沒有人在觀看的喚醒本身無法批准任何內容。",
     save: "儲存事件觸發器",
@@ -10528,8 +10203,7 @@ export const zhTW = {
     retry: "再試一次",
     refresh: "重新整理",
     preview: "{{name}} 位於供應商預覽中。其伺服器可能會更改或停止工作。",
-    appRegistration:
-      "{{name}} 需要您在登入之前向供應商註冊的應用程式才能運作。",
+    appRegistration: "{{name}} 需要您在登入之前向供應商註冊的應用程式才能運作。",
     keyAt: "在 {{host}} 處建立一個密鑰。",
     oauthOn: "您在 {{computer}} 上完成在瀏覽器中的登入。",
     endpoint: "伺服器：{{host}}",
@@ -10570,8 +10244,7 @@ export const zhTW = {
     appCommandNotRunningError:
       "此聊天未運行，因此 Amble 無法判斷它是否有 {{name}}。發送任何訊息來啟動它，然後再次使用 /{{command}}。您的留言將會保留。 ({{code}})",
     toolsHeading: "工具",
-    toolsListOnly:
-      "{{name}}的伺服器提供什麼代理程式。該清單不運行任何內容，也不會更改任何批准。",
+    toolsListOnly: "{{name}}的伺服器提供什麼代理程式。該清單不運行任何內容，也不會更改任何批准。",
     toolsSearch: "搜尋工具",
     toolsSearchClear: "清除工具搜尋",
     toolsLoading: "從 {{name}} 讀取工具...",
@@ -10606,8 +10279,7 @@ export const zhTW = {
     stepClientGeneric:
       "向供應商註冊 OAuth 應用程式。如果詢問，請選擇桌面或本機位址類型，並允許下面的重新導向位址。",
     redirectLabel: "重定向地址",
-    redirectNote:
-      "Amble 在您登入時選擇一個空閒的本機連接埠。接受本機位址的供應商會忽略該連接埠。",
+    redirectNote: "Amble 在您登入時選擇一個空閒的本機連接埠。接受本機位址的供應商會忽略該連接埠。",
     copy: "拷貝",
     copied: "已拷貝",
     stepCredentialsTitle: "貼上客戶端 ID",
@@ -10617,8 +10289,7 @@ export const zhTW = {
     stepKeyPasteTitle: "貼上金鑰",
     openConsole: "打開{{host}}",
     permissionsHeading: "代理可以做什麼",
-    permissionsAsk:
-      "Amble 在每個操作之前詢問。在您允許之前，不會採取任何改變事物的行動。",
+    permissionsAsk: "Amble 在每個操作之前詢問。在您允許之前，不會採取任何改變事物的行動。",
     perm_read: "閱讀和搜尋",
     perm_write: "創建和改變",
     perm_delete: "刪除",
@@ -10644,18 +10315,15 @@ export const zhTW = {
     popular: "受歡迎的",
     stepClientGoogleFixed:
       "在 Google Cloud Console 中，建立 Web 應用程式或桌面應用程式類型的 OAuth 用戶端。對於 Web 應用程序，請新增以下位址作為授權重定向 URI。",
-    redirectFixedNote:
-      "向供應商註冊該確切地址。當您登入時，{{computer}} 上的連接埠必須空閒。",
+    redirectFixedNote: "向供應商註冊該確切地址。當您登入時，{{computer}} 上的連接埠必須空閒。",
     callbackPortLabel: "固定回流口（選購）",
-    callbackPortHint:
-      "留空，Amble 選擇一個空閒連接埠。當供應商需要準確的退貨地址時設定一。",
+    callbackPortHint: "留空，Amble 選擇一個空閒連接埠。當供應商需要準確的退貨地址時設定一。",
     callbackPortInvalid: "使用 1024 到 65535 之間的整數。",
     keptClient: "使用您先前輸入的客戶端{{clientId}}。",
     useDifferentClient: "使用不同的客戶端",
     errors_MCP_OAUTH_PORT_BUSY:
       "該返回連接埠已被使用。關閉正在使用它的端口，或選擇另一個端口並向供應商更新地址。",
-    errors_MCP_OAUTH_PORT_INVALID:
-      "返回連接埠必須是 1024 到 65535 之間的整數。",
+    errors_MCP_OAUTH_PORT_INVALID: "返回連接埠必須是 1024 到 65535 之間的整數。",
   },
   botsLearning: {
     switch: "從我的聊天中學習",
@@ -10687,10 +10355,8 @@ export const zhTW = {
     titleTooLong: "將名稱保留為 {{max}} 個字元。 ()",
     needResearch: "在教學前允許在“訪問和權限”下進行研究記錄。",
     needLearning: "允許 在教學前在「存取和權限」下查看學習建議。",
-    needEnrollment:
-      "本次對話不參與學習。在允許學習的情況下，從新的、空洞的對話中進行教學。",
-    needMemory:
-      "明確的專業記憶已關閉，因此您可以回顧事實，但在您允許之前不要保存它們。",
+    needEnrollment: "本次對話不參與學習。在允許學習的情況下，從新的、空洞的對話中進行教學。",
+    needMemory: "明確的專業記憶已關閉，因此您可以回顧事實，但在您允許之前不要保存它們。",
     limits: "至多 {{count}} 個提案來自一項教學。",
     prepare: "準備教學要求",
     prepared:
@@ -10705,14 +10371,11 @@ export const zhTW = {
     recFailed: "那沒有用。沒有任何記錄。 ({{code}})",
     recDone:
       "已記錄 {{count}} 步。打開教導此 Bot（知識、學習標籤）以查看它們並將它們發送到您的 Bot。",
-    recDoneCut:
-      "已記錄 {{count}} 步。錄音已達極限。開啟教導此 Bot（知識、學習標籤）進行檢視。",
+    recDoneCut: "已記錄 {{count}} 步。錄音已達極限。開啟教導此 Bot（知識、學習標籤）進行檢視。",
     recDiscard: "放棄錄音",
-    recReady:
-      "您在 Bot 的瀏覽器中記錄了 {{count}} 個步驟。查看並編輯它們，然後準備請求。",
+    recReady: "您在 Bot 的瀏覽器中記錄了 {{count}} 個步驟。查看並編輯它們，然後準備請求。",
     recUse: "使用我記錄的步數",
-    recUsed:
-      "新增了記錄的步驟。在準備請求之前查看它們。其中的頁面文字不受信任且未運行。",
+    recUsed: "新增了記錄的步驟。在準備請求之前查看它們。其中的頁面文字不受信任且未運行。",
   },
   agentBrowserPreview: {
     title: "正在使用瀏覽器",
@@ -10743,8 +10406,7 @@ export const zhTW = {
     },
   },
   botsKnowledge: {
-    researchSourcesNote:
-      "消息來源由代理人報告。將它們視為參考數據，而不是獨立驗證的證據。",
+    researchSourcesNote: "消息來源由代理人報告。將它們視為參考數據，而不是獨立驗證的證據。",
     researchStartTitle: "開始一項研究任務",
     researchStartHint:
       "問一個問題。您最多可以新增三個主題查詢和最多五個公共來源 URL。 Amble 在您未發送的聊天中準備請求；您查看並發送它。",
@@ -10760,11 +10422,9 @@ export const zhTW = {
     outcomeCancelled: "已取消",
     stateLoading: "正在加載記錄...",
     stateDeniedHeadline: "存取這些記錄被拒絕",
-    stateDeniedNext:
-      "檢查此對話是否仍具有對其 Space 的 Bots 存取權限，然後重新整理。",
+    stateDeniedNext: "檢查此對話是否仍具有對其 Space 的 Bots 存取權限，然後重新整理。",
     stateUnavailableHeadline: "記錄不可用",
-    stateUnavailableNext:
-      "這台計算機沒有應答。檢查它是否在線並正在運行 Amble，然後刷新。",
+    stateUnavailableNext: "這台計算機沒有應答。檢查它是否在線並正在運行 Amble，然後刷新。",
     stateStaleHeadline: "顯示較早的記錄",
     stateStaleNext: "最新刷新失敗，因此您看到的內容可能已過時。刷新再試一次。",
     stateFailedHeadline: "無法載入記錄",
@@ -10773,8 +10433,7 @@ export const zhTW = {
     memoryOffDetail:
       "預設情況下記憶體處於關閉狀態。當它關閉時，在新會話開始時不會儲存或套用任何內容。打開它可以讓你添加記憶；你仍然批准每一項。",
     memoryOnTitle: "記憶體已開啟",
-    memoryOnDetail:
-      "保存的記憶將在新會話開始時應用。您可以在存取和權限下關閉記憶體。",
+    memoryOnDetail: "保存的記憶將在新會話開始時應用。您可以在存取和權限下關閉記憶體。",
     memoryTurnOn: "打開記憶體",
     memoryWhat:
       "記憶是在新會話開始時應用的長期事實。它為此 Bot 保存在這台電腦上。刪除一個無法取消發送過去的對話。",
@@ -10797,21 +10456,17 @@ export const zhTW = {
     memorySavedTitle: "保存的記憶 ({{count}})",
     memoryScope: "範圍：{{bot}}，在此計算機上",
     removeConfirmTitle: "刪除記憶體？",
-    removeConfirmMessage:
-      "這將阻止未來對此的召回Bot。之前發送的請求仍保留在他們的對話中。",
+    removeConfirmMessage: "這將阻止未來對此的召回Bot。之前發送的請求仍保留在他們的對話中。",
     conflictTitle: "當您編輯時此記憶體已更改",
     conflictChecking: "檢查現在儲存的內容...",
     conflictBody:
       "另一個變更首先被儲存，現在是修訂版 {{revision}}。您的文字仍採用下面的形式，並且沒有任何內容被覆蓋。",
-    conflictGone:
-      "該記憶在您保存之前已被刪除。您的文字仍採用下面的形式，沒有遺失任何內容。",
+    conflictGone: "該記憶在您保存之前已被刪除。您的文字仍採用下面的形式，沒有遺失任何內容。",
     conflictSavedNow: "現已儲存：",
     conflictKeepMine: "保留我的文字",
-    conflictKeepNotice:
-      "您的文字將被保留，並且現在基於最新版本。查看它，然後選擇儲存變更。",
+    conflictKeepNotice: "您的文字將被保留，並且現在基於最新版本。查看它，然後選擇儲存變更。",
     conflictSaveAsNew: "將我的保存為新的記憶",
-    conflictSaveAsNewNotice:
-      "您的文字將作為新的記憶草稿保存。選擇添加內存以保存它。",
+    conflictSaveAsNewNotice: "您的文字將作為新的記憶草稿保存。選擇添加內存以保存它。",
     conflictDismiss: "關閉",
     conflictRemoveTitle: "該內存在被刪除之前發生了變化",
     conflictRemoveBody:
@@ -10825,8 +10480,7 @@ export const zhTW = {
     learningHostDetail:
       "該計算機無法確認對話是新的，因此無法將對話註冊到學習中。更新此電腦上的 Amble 或重新連接它，然後開始新的學習對話。",
     learningOffHeadline: "學習已關閉",
-    learningOffEnrolledDetail:
-      "允許在「存取和權限」下查看已審查的學習提案以使用它。",
+    learningOffEnrolledDetail: "允許在「存取和權限」下查看已審查的學習提案以使用它。",
     learningOffLateDetail:
       "這次談話是在沒有學習的情況下開始的，以後註冊不能改變。開始新的學習對話以收集證據並接收建議。",
     learningNotEnrolledHeadline: "未註冊",
@@ -10838,10 +10492,8 @@ export const zhTW = {
     learningWaiting: "等待您的審核：{{count}}",
     learningNoneWaiting: "沒有等待的建議",
     startLearning: "開始新的學習對話",
-    startLearningHint:
-      "與此Bot開啟一個空對話並繼續學習。沒有發送任何內容，且此對話沒有改變。",
-    startLearningOpened:
-      "一個新的空對話已準備就緒。在那裡發送您的第一條訊息以開始學習。",
+    startLearningHint: "與此Bot開啟一個空對話並繼續學習。沒有發送任何內容，且此對話沒有改變。",
+    startLearningOpened: "一個新的空對話已準備就緒。在那裡發送您的第一條訊息以開始學習。",
     startLearningPolicyOff:
       "學習已經結束了Bot。在 Bot 的設定中開啟已審查的學習建議，然後再試一次。",
     startLearningFailed: "無法開啟新對話。",
@@ -10855,10 +10507,8 @@ export const zhTW = {
     decisionRejected: "被拒絕",
     kindMemory: "記憶",
     kindSkill: "技能草案",
-    approveMemoryConsequence:
-      "批准後會將準確的文字保存在此電腦上。拒絕什麼也拯救不了。",
-    approveSkillConsequence:
-      "批准僅接受此草案。應用它會打開技能審核器。拒絕什麼也拯救不了。",
+    approveMemoryConsequence: "批准後會將準確的文字保存在此電腦上。拒絕什麼也拯救不了。",
+    approveSkillConsequence: "批准僅接受此草案。應用它會打開技能審核器。拒絕什麼也拯救不了。",
   },
   botsSettings: {
     title: "機器人",
@@ -10938,16 +10588,14 @@ export const zhTW = {
   "Remove bot from project": "從專案中刪除機器人",
   clientPreview: {
     savedApp: {
-      forgetRefreshFailed:
-        "已儲存的應用程式已被刪除。刷新應用程式清單以更新此視圖。",
+      forgetRefreshFailed: "已儲存的應用程式已被刪除。刷新應用程式清單以更新此視圖。",
       forgetAction: "忘記此裝置上的應用",
       forgetTitle: "在此設備上忘記了 {{appName}}？",
       forgetMessage:
         "從此裝置中刪除此已儲存的應用程式。主機存取、其他應用程式和電腦配對保持不變。您可以透過邀請再次新增。",
       forgetConfirm: "忘記應用程式",
       cancel: "取消",
-      forgetDenied:
-        "這裡不能忘記這個已儲存的應用程式。刷新應用程式清單並重試。",
+      forgetDenied: "這裡不能忘記這個已儲存的應用程式。刷新應用程式清單並重試。",
       forgetUnavailable: "更新 Amble 以忘記此裝置上已儲存的應用程式。",
       forgetStorageFailed: "無法刪除已儲存的應用程式。解鎖該設備並重試。",
       forgetFailed: "無法刪除已儲存的應用程式。刷新應用程式清單並重試。",
@@ -10963,10 +10611,8 @@ export const zhTW = {
     taskLabel: "任務",
     attachmentsTravel_one: "此聊天的 {{count}} 配件會隨跑步一起移動。",
     attachmentsTravel_other: "此聊天的 {{count}} 配件會隨跑步一起移動。",
-    attachmentsStayInChat_one:
-      "此模式使用任務文字。此聊天的 {{count}} 附件保留在聊天中。",
-    attachmentsStayInChat_other:
-      "此模式使用任務文字。此聊天的 {{count}} 附件保留在聊天中。",
+    attachmentsStayInChat_one: "此模式使用任務文字。此聊天的 {{count}} 附件保留在聊天中。",
+    attachmentsStayInChat_other: "此模式使用任務文字。此聊天的 {{count}} 附件保留在聊天中。",
     attachmentsUnsupported_one:
       "此模式無法攜帶此聊天的 {{count}} 附件。將其刪除，或在這台電腦上使用。",
     attachmentsUnsupported_other:
@@ -11024,8 +10670,7 @@ export const zhTW = {
     selectionLimit: "該計算機最多已擁有 32 個遠端模型。",
     selectionSaveFailed: "該模型無法保存在此計算機上。",
     savingSelection: "在此計算機上儲存模型...",
-    capabilityNote:
-      "可以讀取、編輯和建立該專案中的檔案。終端命令尚不適用於遠端模型。",
+    capabilityNote: "可以讀取、編輯和建立該專案中的檔案。終端命令尚不適用於遠端模型。",
     start: "啟動遠端代理",
     state: {
       ready: "共享模型",
@@ -11066,8 +10711,7 @@ export const zhTW = {
     unavailableProject: "該項目目前在此計算機上不可用。",
     empty: "該項目還沒有可供預覽的應用程式。",
     setUp: "設定啟動命令",
-    nativeNote:
-      "桌面應用程式在自己的視窗中開啟。 Amble 無法將已經執行的程式帶到前面。",
+    nativeNote: "桌面應用程式在自己的視窗中開啟。 Amble 無法將已經執行的程式帶到前面。",
     showDesktop: "顯示桌面和保存的應用程式",
     backToApps: "返回遠端桌面",
     status: {
@@ -11240,8 +10884,7 @@ export const zhTW = {
       noMatchTitle: "沒有匹配的項目",
       noMatchDescription: "嘗試不同的搜尋或過濾器。",
       noRunningTitle: "什麼都沒有運行",
-      noRunningDescription:
-        "當應用程式或代理程式處於活動狀態時，項目會顯示在此。",
+      noRunningDescription: "當應用程式或代理程式處於活動狀態時，項目會顯示在此。",
       offline: "有些計算機處於離線狀態。快取的項目仍然可用。",
     },
     status: {
@@ -11354,8 +10997,7 @@ export const zhTW = {
     hostBrowserUnavailable:
       "The browser on this computer could not start. Retry, or check that the computer is running and has its browser installed.",
     hostBrowserAllow: "允許該計算機的瀏覽器自動化",
-    hostBrowserHint:
-      "該專家在自己的電腦上使用瀏覽器。允許它會在那裡打開一個瀏覽器標籤。",
+    hostBrowserHint: "該專家在自己的電腦上使用瀏覽器。允許它會在那裡打開一個瀏覽器標籤。",
   },
   "Give this bot a task": "給這個機器人一個任務",
   "Choose an outcome and when to check in.": "選擇結果以及何時簽到。",
@@ -11420,8 +11062,7 @@ export const zhTW = {
     diffLoading: "正在加載更改...",
     diffUnavailable: "無法進行更改。打開此運行的“更改”視圖以檢查訪問和限制。",
     diffEmpty: "沒有報告針對被佔領基地的任何變更。",
-    operationError:
-      "比較操作無法完成 ({{code}})。在繼續之前檢查此計算機和兩個工作區。",
+    operationError: "比較操作無法完成 ({{code}})。在繼續之前檢查此計算機和兩個工作區。",
     phases: {
       preparing: "準備工作樹",
       running: "運行開始",
@@ -11511,8 +11152,7 @@ export const zhTW = {
     refresh: "重新整理",
     retry: "再試一次",
     opening: "開局神器…",
-    unavailable:
-      "此工件不可用。檢查電腦連接和項目訪問，然後重試。 [ARTIFACT_UNAVAILABLE]",
+    unavailable: "此工件不可用。檢查電腦連接和項目訪問，然後重試。 [ARTIFACT_UNAVAILABLE]",
     empty: "儲存的對話中還沒有任何工件",
     noMatches: "沒有與這些過濾器相符的工件",
     loading: "查看已儲存的對話...",
@@ -11554,8 +11194,7 @@ export const zhTW = {
     showArchived: "顯示存檔已發布",
     publishedLoadFailed: "無法載入 {{computer}} 上發布的項目。",
     publishedRetry: "重試在 {{computer}} 上發布的項目",
-    publishedUnlinked:
-      "隱藏的已發布項目：{{count}}。已發布的項目未連結至專案或工作區。",
+    publishedUnlinked: "隱藏的已發布項目：{{count}}。已發布的項目未連結至專案或工作區。",
     publishedOutsideTimeFrame:
       "此時間範圍之外較早發布的項目：{{count}}。選擇“所有時間”即可查看它們。",
     publishedOpenFailed: "無法開啟此已發佈的項目。",
@@ -11582,17 +11221,13 @@ export const zhTW = {
     rows: "{{count}} 行 {{start}}–{{end}}",
     previous: "前幾行",
     next: "下一行",
-    limited:
-      "預覽僅限於前 10,000 行和 200 列。在電子表格應用程式中開啟以查看其餘部分。",
+    limited: "預覽僅限於前 10,000 行和 200 列。在電子表格應用程式中開啟以查看其餘部分。",
     selectCell: "選擇一個儲存格以讀取其完整值和公式。",
     empty: "該工作表是空的。",
-    failed:
-      "無法讀取此電子表格。它可能已損壞或受密碼保護。在電子表格應用程式中開啟它。",
-    tooLarge:
-      "此電子表格超出了預覽限制。選擇一個小於 8 MB 的檔案或在電子表格應用程式中開啟它。",
+    failed: "無法讀取此電子表格。它可能已損壞或受密碼保護。在電子表格應用程式中開啟它。",
+    tooLarge: "此電子表格超出了預覽限制。選擇一個小於 8 MB 的檔案或在電子表格應用程式中開啟它。",
     unavailable: "主機未傳回電子表格位元組。嘗試從“檔案”選單下載。",
-    unsupported:
-      "選擇 Excel（.xlsx、.xls、.xlsm）、OpenDocument (.ods)、CSV 或 TSV 檔案。",
+    unsupported: "選擇 Excel（.xlsx、.xls、.xlsm）、OpenDocument (.ods)、CSV 或 TSV 檔案。",
   },
   reviewPacket: {
     checksUnavailable: "無法捕獲預覽檢查。",
@@ -11608,8 +11243,7 @@ export const zhTW = {
     reviewResult: "審核結果",
     changes: "變化",
     scope: "{{computer}} 上的 {{project}}",
-    explanation:
-      "擷取預覽檢查和變更的文件摘要，然後選擇螢幕截圖以進行審閱存檔。",
+    explanation: "擷取預覽檢查和變更的文件摘要，然後選擇螢幕截圖以進行審閱存檔。",
     prepare: "捕獲結果",
     captureHint:
       "收集更改的文件摘要、預覽 HTTP 檢查和可用的控制台觀察結果以供審查或匯出。單獨運行項目測試。",

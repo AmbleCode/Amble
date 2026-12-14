@@ -9,16 +9,13 @@ export const pl = {
       "GitHub Alerty zależnego robota dla tego repozytorium. Wpływ projektu wymaga zbadania.",
     refresh: "Odśwież alerty",
     reading: "Czytanie alertów…",
-    updateHost:
-      "Zaktualizuj Amble na tym komputerze, aby czytać alerty zależności.",
+    updateHost: "Zaktualizuj Amble na tym komputerze, aby czytać alerty zależności.",
     connect: "Połącz się z tym komputerem, aby przeczytać alerty.",
     initial:
       "Odśwież, aby przeczytać alerty przy użyciu istniejącego logowania GitHub CLI tego komputera.",
-    needsFullAccess:
-      "Alerty zależności wymagają pełnego dostępu do tego komputera i projektu.",
+    needsFullAccess: "Alerty zależności wymagają pełnego dostępu do tego komputera i projektu.",
     readAt: "{{repository}} · Przeczytaj {{time}}",
-    partial:
-      "Wyświetlanie 50 ostatnio zaktualizowanych alertów. To jest częściowa lista.",
+    partial: "Wyświetlanie 50 ostatnio zaktualizowanych alertów. To jest częściowa lista.",
     severityLabel: "Poziom",
     chooseSeverity: "Wybierz intensywność",
     noSeverities: "Brak dostępnych poziomów ważności.",
@@ -47,8 +44,7 @@ export const pl = {
     prepare: "Przygotuj projekt naprawy",
     draftField: "Napraw projekt",
     draftAccessibility: "Wersja robocza naprawy zależności",
-    draftHint:
-      "Przejrzyj i edytuj, a następnie dodaj do rozmowy. Wysyłanie pozostaje wyraźne.",
+    draftHint: "Przejrzyj i edytuj, a następnie dodaj do rozmowy. Wysyłanie pozostaje wyraźne.",
     add: "Dodaj do wersji roboczej konwersacji",
     clear: "Wyczyść projekt naprawy",
     notice: {
@@ -57,8 +53,7 @@ export const pl = {
         "Zachowaj lub wyczyść bieżącą wersję roboczą naprawy, zanim wybierzesz więcej alertów.",
     },
     errors: {
-      DEPENDENCY_ALERTS_BUSY:
-        "Trwa odczytywanie innego alertu. Spróbuj ponownie po zakończeniu.",
+      DEPENDENCY_ALERTS_BUSY: "Trwa odczytywanie innego alertu. Spróbuj ponownie po zakończeniu.",
       DEPENDENCY_ALERTS_DENIED:
         "Alerty zależności wymagają bieżącego pełnego dostępu do tego projektu.",
       DEPENDENCY_ALERTS_CLI_MISSING:
@@ -106,8 +101,7 @@ export const pl = {
   paneFind: {
     connectionFailure:
       "Nie można przeszukać tego czatu. Sprawdź połączenie z hostem i spróbuj ponownie.",
-    historyChangedFailure:
-      "Czat zmienił się podczas wyszukiwania. Wyszukaj ponownie.",
+    historyChangedFailure: "Czat zmienił się podczas wyszukiwania. Wyszukaj ponownie.",
     revealFailure: "Nie udało się wyświetlić tego meczu. Spróbować ponownie.",
     searching: "Badawczy…",
     loading: "Wczytywanie…",
@@ -170,10 +164,8 @@ export const pl = {
       daemonClientUnavailable: "Klient Daemon niedostępny",
       daemonClientDisconnected: "Klient Daemon jest odłączony",
       noFileFound: "Nie znaleziono pliku dla {{token}}",
-      folderOutsideWorkspace:
-        "{{path}} znajduje się poza tym obszarem roboczym",
-      unexpectedDictationError:
-        "Wystąpił nieoczekiwany błąd podczas obsługi dyktowania.",
+      folderOutsideWorkspace: "{{path}} znajduje się poza tym obszarem roboczym",
+      unexpectedDictationError: "Wystąpił nieoczekiwany błąd podczas obsługi dyktowania.",
       hostNotConnected: "Host nie jest podłączony",
     },
     connectionStatus: {
@@ -218,11 +210,9 @@ export const pl = {
       groupByStatus: "Grupuj według stanu",
       copyBrowserHostName: "Skopiuj nazwę hosta przeglądarki",
       profileGroupLabel: "Profil",
-      profileSearchKeywords:
-        "profil zastosuj profil agenta wstępnie ustawiony profil",
+      profileSearchKeywords: "profil zastosuj profil agenta wstępnie ustawiony profil",
       modelGroupLabel: "Model",
-      modelSearchKeywords:
-        "przełącz model zmień model ustaw model wybierz model",
+      modelSearchKeywords: "przełącz model zmień model ustaw model wybierz model",
       thinkingGroupLabel: "Myślenie",
       thinkingSearchKeywords: "rozumowanie, wysiłek, myślenie, myślenie",
       modeGroupLabel: "Tryb",
@@ -237,8 +227,7 @@ export const pl = {
   },
   composer: {
     placeholders: {
-      desktop:
-        "Wyślij wiadomość do agenta, oznacz @files lub użyj /commands i /skills",
+      desktop: "Wyślij wiadomość do agenta, oznacz @files lub użyj /commands i /skills",
       mobile: "Wiadomość, @files, /commands",
       fallback: "Wiadomość...",
       terminal: "Prompt",
@@ -275,8 +264,7 @@ export const pl = {
       unmuteVoice: "Wyłącz wyciszenie głosu",
       muteVoice: "Wycisz głos",
       dictation: "Dyktando",
-      interruptBeforeVoice:
-        "Przerwij agentowi przed uruchomieniem trybu głosowego",
+      interruptBeforeVoice: "Przerwij agentowi przed uruchomieniem trybu głosowego",
     },
     queue: {
       title: "Wiadomości w kolejce",
@@ -322,33 +310,28 @@ export const pl = {
       addMedia: "Dodaj zdjęcia lub filmy",
     },
     errors: {
-      removePluginCommandAttachments:
-        "Usuń załączniki, aby uruchomić /{{command}}.",
+      removePluginCommandAttachments: "Usuń załączniki, aby uruchomić /{{command}}.",
       failedToSend: "Nie udało się wysłać wiadomości",
       failedToCreateAgent: "Nie udało się utworzyć agenta",
       noHostSelected: "Nie wybrano hosta",
       initialPromptRequired: "Wymagany jest monit początkowy",
       alreadyLoading: "Już ładuję",
       uploadFailed: "Nie udało się przesłać pliku",
-      noClipboardImage:
-        "Brak obrazu w bieżącym schowku. Spróbuj wkleić z klawiatury.",
+      noClipboardImage: "Brak obrazu w bieżącym schowku. Spróbuj wkleić z klawiatury.",
       pasteImageFailed: "Nie udało się wkleić obrazu",
       fileTooLarge: "{{fileName}} jest za duży (maks. {{size}})",
     },
     providerSwitch: {
-      switchingNextMessage:
-        "Przełączanie na {{provider}} przy następnej wiadomości",
+      switchingNextMessage: "Przełączanie na {{provider}} przy następnej wiadomości",
       switchingAfterTurn: "Po tej turze zmieni się na {{provider}}.",
     },
     clientCommands: {
       archiveAgent: "Zarchiwizuj bieżącego agenta",
       freshDraft: "Zarchiwizuj tego agenta i rozpocznij nową wersję roboczą",
-      sendLater:
-        "Umieść tę wiadomość w kolejce na określony czas lub po zresetowaniu użycia",
+      sendLater: "Umieść tę wiadomość w kolejce na określony czas lub po zresetowaniu użycia",
       togglePet: "Pokaż lub ukryj pływającego zwierzaka",
       hatchPet: "Wykluj nowego zwierzaka z opisu",
-      orchestration:
-        "Uruchom jedno zadanie na modelach tego hosta i innych urządzeniach",
+      orchestration: "Uruchom jedno zadanie na modelach tego hosta i innych urządzeniach",
     },
     github: {
       searching: "Badawczy...",
@@ -444,8 +427,7 @@ export const pl = {
       showSoon: "Za chwilę pokażemy tego agenta.",
       showWhenOnline: "Pokażemy tego agenta, gdy host będzie online.",
       reconnectingTo: "Ponowne łączenie z {{serverLabel}}...",
-      showAgainWhenReachable:
-        "Pokażemy tego agenta ponownie, gdy tylko host będzie osiągalny.",
+      showAgainWhenReachable: "Pokażemy tego agenta ponownie, gdy tylko host będzie osiągalny.",
     },
     archived: {
       callout: "Ten agent jest zarchiwizowany",
@@ -468,8 +450,7 @@ export const pl = {
     matchAssistant: "Odpowiedź asystenta",
     contentSearchPartial:
       "{{host}}: Przeszukuje zapisane migawki wiadomości. Może brakować jakiejś historii.",
-    contentSearchUnavailable:
-      "{{host}}: Wyszukuje tylko nazwy, tytuły i gałęzie.",
+    contentSearchUnavailable: "{{host}}: Wyszukuje tylko nazwy, tytuły i gałęzie.",
     contentSearchLimited:
       "{{host}}: Wyszukiwanie wiadomości osiągnęło limit. Spróbuj węższego wyszukiwania.",
   },
@@ -483,8 +464,7 @@ export const pl = {
     submit: "Harmonogram",
     scheduling: "Planowanie...",
     whenLabel: "Kiedy",
-    whenHint:
-      "Opóźnienie (2h, 45m), godzina (21:30), data (10.12.2026) lub reset.",
+    whenHint: "Opóźnienie (2h, 45m), godzina (21:30), data (10.12.2026) lub reset.",
     whenPlaceholder: "2h, 21:30, 2026-12-10 lub zresetuj",
     whenInvalid: "Użyj 2h, 21:30, 2026-12-10 lub zresetuj.",
     open: "Wyślij później",
@@ -518,8 +498,7 @@ export const pl = {
       title: "Agent archiwalny?",
       message:
         "Archiwizacja zatrzymuje tego agenta i usuwa go z aktywnych list na wszystkich podłączonych urządzeniach. Zarządzani subagenci mogą być również archiwizowani. Rozmowa pozostaje zapisana w Zarchiwizowanych czatach, gdzie możesz ją cofnąć z archiwum.",
-      failed:
-        "Nie można zarchiwizować agenta. Sprawdź połączenie z komputerem i spróbuj ponownie.",
+      failed: "Nie można zarchiwizować agenta. Sprawdź połączenie z komputerem i spróbuj ponownie.",
     },
   },
   message: {
@@ -575,8 +554,7 @@ export const pl = {
       details: "Szczegóły",
     },
     dictation: {
-      insecureContext:
-        "Otwórz Amble przez HTTPS lub localhost, aby użyć mikrofonu.",
+      insecureContext: "Otwórz Amble przez HTTPS lub localhost, aby użyć mikrofonu.",
       unsupported: "Dyktowanie jest niedostępne w tej przeglądarce.",
       noMicrophone: "Podłącz mikrofon i spróbuj ponownie.",
       permissionDenied: "Zezwól na dostęp do mikrofonu i spróbuj ponownie.",
@@ -598,8 +576,7 @@ export const pl = {
         "Dyktowanie nie powiodło się. Rozpoznane dotychczas słowa zostaną zachowane w wiadomości.",
     },
     question: {
-      responseFailed:
-        "Nie udało się wysłać Twojej odpowiedzi. Spróbuj ponownie.",
+      responseFailed: "Nie udało się wysłać Twojej odpowiedzi. Spróbuj ponownie.",
       submit: "Składać",
       next: "Następny",
       answerPlaceholder: "Wpisz swoją odpowiedź...",
@@ -641,8 +618,7 @@ export const pl = {
     },
     providerSwitch: {
       switched: "Przełączono z {{from}} na {{to}}",
-      contextSummary:
-        "{{count}} przesłane elementy ({{chars}} / {{budget}} znaki)",
+      contextSummary: "{{count}} przesłane elementy ({{chars}} / {{budget}} znaki)",
       trimmed: "Przycięty: {{reasons}}",
       reasonTailWindow: "starsza historia za oknem",
       reasonCharBudget: "budżet postaci",
@@ -730,17 +706,14 @@ export const pl = {
       requestRequired: "Zanim przejdziesz dalej, opisz następny krok.",
       project: "Projekt",
       chooseProject: "Wybierz projekt",
-      noProjects:
-        "Dodaj lub otwórz projekt na tym komputerze, aby kontynuować w tym kontekście.",
+      noProjects: "Dodaj lub otwórz projekt na tym komputerze, aby kontynuować w tym kontekście.",
       provider: "Kontynuuj używanie",
       chooseProvider: "Wybierz oprogramowanie agenta",
-      noProviders:
-        "Aby kontynuować, podłącz oprogramowanie agenta w AI i agentach.",
+      noProviders: "Aby kontynuować, podłącz oprogramowanie agenta w AI i agentach.",
       loadingProviders: "Sprawdzam dostępne oprogramowanie agenta…",
       providerUnavailable:
         "Wybrane oprogramowanie agenta jest niedostępne. Połącz się ponownie lub wybierz inny.",
-      projectUnavailable:
-        "Wybrany projekt jest niedostępny. Połącz się ponownie lub wybierz inny.",
+      projectUnavailable: "Wybrany projekt jest niedostępny. Połącz się ponownie lub wybierz inny.",
       nextRequest: "Co chciałbyś zrobić dalej?",
       requestPlaceholder: "Opisz kolejny krok tego projektu",
       newSession:
@@ -763,8 +736,7 @@ export const pl = {
         archiveTooLarge:
           "Ten kod ZIP przekracza limity importu. Wybierz mniejszy eksport lub jeden plik konwersacji.",
         unsupportedFile: "Wybierz jeden eksport konwersacji JSON, SMS lub ZIP.",
-        readFailed:
-          "Nie można otworzyć pliku. Wybierz ponownie lub wklej rozmowę.",
+        readFailed: "Nie można otworzyć pliku. Wybierz ponownie lub wklej rozmowę.",
         tooLarge:
           "Użyj mniejszego eksportu lub wklej jedną rozmowę (do 2 milionów znaków i 500 rozmów).",
         invalidJson:
@@ -775,10 +747,8 @@ export const pl = {
           "Nie można określić gałęzi konwersacji ChatGPT. Zamiast tego wklej tekst konwersacji.",
         createFailed:
           "Nie można utworzyć sesji. Sprawdź połączenie i spróbuj ponownie; ponowna próba niezmienionego kontekstu powoduje ponowne wykorzystanie tego samego żądania.",
-        contextTooLarge:
-          "Zanim przejdziesz dalej, skróć kontekst do 24 000 znaków.",
-        requestTooLarge:
-          "Zanim będziesz kontynuować, skróć następne żądanie do 8 000 znaków.",
+        contextTooLarge: "Zanim przejdziesz dalej, skróć kontekst do 24 000 znaków.",
+        requestTooLarge: "Zanim będziesz kontynuować, skróć następne żądanie do 8 000 znaków.",
       },
     },
     archived: {
@@ -854,8 +824,7 @@ export const pl = {
     continuationHint:
       "Wybierz sesję zapisaną na tym komputerze. Continuing korzysta z oryginalnego oprogramowania agenta i dostępnego konta.",
     fromLink: "Z linku",
-    recoveryHint:
-      "Zaimportuj ponownie zarchiwizowaną sesję, aby przywrócić jej rozmowę.",
+    recoveryHint: "Zaimportuj ponownie zarchiwizowaną sesję, aby przywrócić jej rozmowę.",
   },
   workspace: {
     route: {
@@ -1027,8 +996,7 @@ export const pl = {
       },
     },
     setup: {
-      updateHost:
-        "Zaktualizuj hosta, aby wyświetlić szczegóły konfiguracji obszaru roboczego",
+      updateHost: "Zaktualizuj hosta, aby wyświetlić szczegóły konfiguracji obszaru roboczego",
       descriptor: {
         label: "Konfiguracja",
         completed: "Konfiguracja zakończona",
@@ -1121,17 +1089,13 @@ export const pl = {
       errors: {
         failedToLoad: "Nie udało się załadować strony",
         invalidUrl: "Nieprawidłowa przeglądarka URL",
-        unsupportedProtocol:
-          "Zablokowana nieobsługiwana przeglądarka URL: {{protocol}}",
+        unsupportedProtocol: "Zablokowana nieobsługiwana przeglądarka URL: {{protocol}}",
       },
       routing: {
-        tooltipHost:
-          "Przeglądanie {{hostName}}. Kliknij, aby przeglądać lokalnie.",
-        tooltipLocal:
-          "Przeglądanie lokalne. Kliknij, aby przeglądać {{hostName}}.",
+        tooltipHost: "Przeglądanie {{hostName}}. Kliknij, aby przeglądać lokalnie.",
+        tooltipLocal: "Przeglądanie lokalne. Kliknij, aby przeglądać {{hostName}}.",
         switchToLocal: "Zmień routing przeglądarki z {{hostName}} na lokalny",
-        switchToHost:
-          "Przełącz routing przeglądarki z lokalnego na {{hostName}}",
+        switchToHost: "Przełącz routing przeglądarki z lokalnego na {{hostName}}",
       },
       proxy: {
         connecting: "Łączę z {{hostName}}...",
@@ -1139,16 +1103,14 @@ export const pl = {
         updateTitle: "Zaktualizuj {{hostName}}, aby przeglądać tego hosta",
         updateDescription: "Ten host nie obsługuje jeszcze proxy przeglądarki.",
         offlineTitle: "{{hostName}} jest offline",
-        offlineDescription:
-          "Poczekaj, aż host ponownie się połączy lub przeglądaj lokalnie.",
+        offlineDescription: "Poczekaj, aż host ponownie się połączy lub przeglądaj lokalnie.",
         errorTitle: "Nie można połączyć się z serwerem proxy przeglądarki",
         browseLocally: "Przeglądaj lokalnie",
       },
     },
     terminal: {
       hostDisconnected: "Host nie jest podłączony",
-      updateHost:
-        "Zaktualizuj hosta, aby korzystał z natywnego modułu renderowania terminala.",
+      updateHost: "Zaktualizuj hosta, aby korzystał z natywnego modułu renderowania terminala.",
       restoreRequiresUpdate: "Zaktualizuj hosta, aby wyświetlić terminale.",
       unableToSubscribe: "Nie można zasubskrybować terminala",
       fileUploaded: "Plik przesłany",
@@ -1258,8 +1220,7 @@ export const pl = {
           "Nie można ponownie przymocować paneli. Pozostaw oryginalne okno otwarte i spróbuj ponownie.",
         cannotReattach:
           "Zapisz wszystkie niezapisane panele i zamknij natywne podglądy przed ponownym podłączeniem.",
-        failedToMove:
-          "Nie można przenieść karty. Pozostaje w oryginalnym oknie.",
+        failedToMove: "Nie można przenieść karty. Pozostaje w oryginalnym oknie.",
       },
       confirmations: {
         close: "Zamknij",
@@ -1301,8 +1262,7 @@ export const pl = {
     header: {
       actions: {
         workspaceActions: "Działania w obszarze roboczym",
-        workspaceActionsUnhealthy:
-          "Akcje obszaru roboczego, usługa jest w złej kondycji",
+        workspaceActionsUnhealthy: "Akcje obszaru roboczego, usługa jest w złej kondycji",
         newAgent: "Nowy agent",
         newTerminal: "Nowy terminal",
         newBrowser: "Nowa karta przeglądarki",
@@ -1319,8 +1279,7 @@ export const pl = {
         deploy: "Wdrożyć",
       },
       toasts: {
-        workspacePathUnavailable:
-          "Ścieżka obszaru roboczego nie jest jeszcze dostępna",
+        workspacePathUnavailable: "Ścieżka obszaru roboczego nie jest jeszcze dostępna",
         branchNameUnavailable: "Nazwa oddziału nie jest dostępna",
         terminalQueued:
           "Przygotowanie przestrzeni roboczej, otwarcie terminala, gdy będzie gotowy...",
@@ -1459,14 +1418,12 @@ export const pl = {
             "Funkcja Pull nie jest tutaj dostępna, ponieważ ta gałąź nie jest jeszcze połączona z pilotem",
           pullDirty:
             "Funkcja ściągania nie jest dostępna, jeśli masz zmiany lokalne, więc najpierw je zatwierdź lub ukryj",
-          pullUpToDate:
-            "Funkcja Pull jest niedostępna, ponieważ ta gałąź jest już aktualna",
+          pullUpToDate: "Funkcja Pull jest niedostępna, ponieważ ta gałąź jest już aktualna",
           pushNoRemote:
             "Funkcja Push nie jest tutaj dostępna, ponieważ ta gałąź nie jest jeszcze połączona z pilotem",
           pushBehind:
             "Funkcja Push nie jest jeszcze dostępna, ponieważ najpierw należy wprowadzić nowsze zmiany",
-          pushNothing:
-            "Funkcja Push jest niedostępna, ponieważ nie ma nic nowego do wysłania",
+          pushNothing: "Funkcja Push jest niedostępna, ponieważ nie ma nic nowego do wysłania",
           pushUpstreamGone:
             "Push nie jest dostępny, ponieważ gałąź, którą śledzi, już nie istnieje",
           pullAndPushNoRemote:
@@ -1525,10 +1482,8 @@ export const pl = {
           failedPullAndPush: "Nie udało się ciągnąć i pchać",
           failedCreatePr: "Nie udało się utworzyć PR",
           failedMergePr: "Nie udało się połączyć PR",
-          failedEnableAutoMerge:
-            "Nie udało się włączyć automatycznego scalania",
-          failedDisableAutoMerge:
-            "Nie udało się wyłączyć automatycznego scalania",
+          failedEnableAutoMerge: "Nie udało się włączyć automatycznego scalania",
+          failedDisableAutoMerge: "Nie udało się wyłączyć automatycznego scalania",
           baseRefUnavailable: "Bazowy numer referencyjny niedostępny",
           failedMerge: "Nie udało się połączyć",
           failedMergeFromBase: "Nie udało się połączyć z bazą",
@@ -1563,8 +1518,7 @@ export const pl = {
         },
         binaryFile: "Plik binarny",
         tooLarge: "Różnica jest zbyt duża, aby ją wyświetlić",
-        previewTooLargeTitle:
-          "Ta różnica jest zbyt duża, aby wyświetlić podgląd",
+        previewTooLargeTitle: "Ta różnica jest zbyt duża, aby wyświetlić podgląd",
         previewTooLargeDescription: "Zawęź porównanie, aby wyświetlić je tutaj",
         unified: "Ujednolicona różnica",
         split: "Różnica między sobą",
@@ -1600,8 +1554,7 @@ export const pl = {
         commits: {
           title: "Zatwierdza",
           countLabel: "{{count}} zatwierdzenie obszaru roboczego",
-          noneAhead:
-            "Nie zatwierdzono jeszcze żadnych zatwierdzeń przed {{baseRef}}.",
+          noneAhead: "Nie zatwierdzono jeszcze żadnych zatwierdzeń przed {{baseRef}}.",
           fileDiffEmpty: "Brak zmian do wyświetlenia",
           fileDiffError: "Nie udało się załadować pliku różnicowego",
           loading: "Ładowanie zatwierdzeń…",
@@ -1722,16 +1675,13 @@ export const pl = {
         },
         errors: {
           statusLoadFailed: "Nie można wczytać stanu żądania ściągnięcia",
-          activityLoadFailed:
-            "Nie można załadować działania związanego z żądaniem ściągnięcia",
+          activityLoadFailed: "Nie można załadować działania związanego z żądaniem ściągnięcia",
         },
       },
       forgeSetup: {
-        installCli:
-          "Zainstaluj {{cli}} CLI, aby korzystać z funkcji {{brand}}.",
+        installCli: "Zainstaluj {{cli}} CLI, aby korzystać z funkcji {{brand}}.",
         signIn: "Uruchom {{command}}, aby skorzystać z funkcji {{brand}}.",
-        generic:
-          "Skonfiguruj {{brand}} na tym hoście, aby móc korzystać z jego funkcji.",
+        generic: "Skonfiguruj {{brand}} na tym hoście, aby móc korzystać z jego funkcji.",
       },
     },
   },
@@ -1870,8 +1820,7 @@ export const pl = {
     },
     filterEmpty: {
       title: "Żadne obszary robocze nie pasują",
-      description:
-        "Zmień lub wyczyść filtry na pasku bocznym, aby zobaczyć obszary robocze.",
+      description: "Zmień lub wyczyść filtry na pasku bocznym, aby zobaczyć obszary robocze.",
       clear: "Wyczyść filtry",
     },
     pinned: {
@@ -2022,40 +1971,33 @@ export const pl = {
         hostDisconnected: "Host nie jest podłączony",
         hideFailed: "Nie udało się ukryć obszaru roboczego",
         archiveFailed: "Nie udało się zarchiwizować obszaru roboczego",
-        archiveMultipleFailed:
-          "Nie udało się zarchiwizować {{count}} obszarów roboczych",
+        archiveMultipleFailed: "Nie udało się zarchiwizować {{count}} obszarów roboczych",
         archived: "Obszar roboczy zarchiwizowany",
         archivedCount: "{{count}} zarchiwizowane obszary robocze",
         undoArchive: "Cofnij",
         undoArchiveFailed: "Nie udało się cofnąć archiwum",
         closeFinishedChatsDone: "Zakończone czaty zamknięte ({{count}})",
-        closeFinishedChatsFailed:
-          "Nie można zamknąć zakończonych czatów ({{count}})",
+        closeFinishedChatsFailed: "Nie można zamknąć zakończonych czatów ({{count}})",
       },
     },
     tooltips: {
       search: "Znajdź projekty, czaty, ustawienia i polecenia.",
       library: "Przeglądaj projekty i wróć do swojej pracy.",
-      activity:
-        "Zobacz pracę, która wymaga Twojego wkładu lub jest gotowa do przejrzenia.",
+      activity: "Zobacz pracę, która wymaga Twojego wkładu lub jest gotowa do przejrzenia.",
       artifacts: "Przeglądaj zapisane pliki i inne artefakty z czatów.",
       "shared-apps": "Otwórz aplikacje udostępnione temu urządzeniu.",
       history: "Znajdź i ponownie otwórz poprzednie czaty.",
       schedules: "Planuj zadania i zarządzaj pracą cykliczną.",
-      "new-workspace":
-        "Rozpocznij czat, podgląd aplikacji lub terminal w obszarze roboczym.",
+      "new-workspace": "Rozpocznij czat, podgląd aplikacji lub terminal w obszarze roboczym.",
       dots: "Bots: Zawsze aktywni agenci Amble. Daj zadanie agentowi, a on podzieli pracę i zajmie się nią automatycznie w tle.",
-      customize:
-        "Zarządzaj umiejętnościami, wtyczkami, integracjami i rozszerzeniami.",
-      sidebarLayout:
-        "Wybierz, które elementy paska bocznego będą wyświetlane i ich kolejność.",
+      customize: "Zarządzaj umiejętnościami, wtyczkami, integracjami i rozszerzeniami.",
+      sidebarLayout: "Wybierz, które elementy paska bocznego będą wyświetlane i ich kolejność.",
       settings: "Zarządzaj preferencjami, kontami i podłączonymi komputerami.",
       usage: "Sprawdź uprawnienia konta i wykorzystanie dostawcy.",
       help: "Znajdź pomoc, skróty klawiaturowe i narzędzia do rozwiązywania problemów.",
       more: "Otwórz obszar roboczy, konto, rynek i akcje importowania czatu.",
       addProject: "Utwórz projekt lub dodaj istniejący.",
-      toggle:
-        "Pokaż lub ukryj pasek boczny, aby zwolnić miejsce na swoją pracę.",
+      toggle: "Pokaż lub ukryj pasek boczny, aby zwolnić miejsce na swoją pracę.",
       importSession: "Przenieś poprzedni czat agenta do Amble.",
       plugin: "Działania i widoki dostarczone przez {{name}}.",
     },
@@ -2157,8 +2099,7 @@ export const pl = {
       manageProfiles: "Zarządzaj profilami",
       submit: "Początek",
       promptPlaceholder: "Podpowiedź {{name}}",
-      commandPlaceholder:
-        "Uruchom polecenie lub pozostaw puste, aby zastąpić pusty terminal",
+      commandPlaceholder: "Uruchom polecenie lub pozostaw puste, aby zastąpić pusty terminal",
       profileLabel: "Profil terminala",
       defaultShell: "Domyślna powłoka",
     },
@@ -2172,8 +2113,7 @@ export const pl = {
       terminalDescription: "Uruchom polecenie lub uruchom pustą powłokę.",
     },
     emptyWorkspace: "Utwórz pusty obszar roboczy",
-    together:
-      "Twoja aplikacja, rozmowy i terminale mogą pozostać otwarte razem.",
+    together: "Twoja aplikacja, rozmowy i terminale mogą pozostać otwarte razem.",
   },
   desktop: {
     windowControls: {
@@ -2192,8 +2132,7 @@ export const pl = {
         owned: "Uruchomiony przez tę sesję pulpitu",
         attached: "Dołączony do istniejącego demona",
         ownedMessage: "Ten demon został uruchomiony podczas tej sesji pulpitu.",
-        attachedMessage:
-          "Ten demon nie został uruchomiony w tej sesji pulpitu.",
+        attachedMessage: "Ten demon nie został uruchomiony w tej sesji pulpitu.",
         stopTitle: "Zatrzymać lokalnego demona?",
         stopMessage:
           "{{ownership}}\nDom: {{home}}\nPID nadzorcy: {{pid}}\nPraca agenta zostanie przerwana.",
@@ -2225,8 +2164,7 @@ export const pl = {
           "Wbudowany demon został uruchomiony, ale Amble nie mógł zapisać połączenia z hostem lokalnym. Wyłącz i włącz ponownie zarządzanie demonami lub ręcznie dodaj localhost.",
         pausedStopFailed:
           "Wbudowane zarządzanie demonem zostało wstrzymane, ale Amble nie mogło zatrzymać demona.",
-        updateFailed:
-          "Nie można zaktualizować wbudowanego zarządzania demonami.",
+        updateFailed: "Nie można zaktualizować wbudowanego zarządzania demonami.",
       },
       keepRunning: {
         title: "Po zamknięciu demona pozostaw uruchomiony",
@@ -2267,8 +2205,7 @@ export const pl = {
         pending: "Poinformujemy Cię, gdy aktualizacja będzie gotowa.",
         pendingWithLastChecked:
           "Poinformujemy Cię, gdy aktualizacja będzie gotowa. Ostatnio sprawdzane o {{time}}.",
-        pendingWithVersion:
-          "Znaleziono aktualizację: {{version}}. Ściąganie...",
+        pendingWithVersion: "Znaleziono aktualizację: {{version}}. Ściąganie...",
         pendingWithVersionAndLastChecked:
           "Znaleziono aktualizację: {{version}}. Pobieranie... Ostatnio sprawdzane w {{time}}.",
         pendingWithVersionProgress:
@@ -2287,14 +2224,12 @@ export const pl = {
         available: "Aktualizacja aplikacji jest gotowa do zainstalowania.",
         availableWithLastChecked:
           "Aktualizacja aplikacji jest gotowa do zainstalowania. Ostatnio sprawdzane o {{time}}.",
-        installed:
-          "Zainstalowano aktualizację aplikacji. Wymagane ponowne uruchomienie.",
+        installed: "Zainstalowano aktualizację aplikacji. Wymagane ponowne uruchomienie.",
         failed: "Nie udało się zaktualizować aplikacji.",
         idle: "Stan aktualizacji nie został jeszcze sprawdzony.",
         downloadingWithPercent: "Pobieram aktualizację... {{percent}}%",
       },
-      installError:
-        "Nie można zainstalować aktualizacji aplikacji komputerowej.",
+      installError: "Nie można zainstalować aktualizacji aplikacji komputerowej.",
       callout: {
         downloadingTitle: "Pobieram aktualizację",
         installingTitle: "Instalowanie aktualizacji",
@@ -2336,18 +2271,13 @@ export const pl = {
         webOnly:
           "Stan powiadomień na pulpicie jest dostępny tylko w środowisku wykonawczym sieci Web.",
         supported: "Obsługiwane są powiadomienia na pulpicie.",
-        unsupported:
-          "Powiadomienia na pulpicie nie są obsługiwane na tej platformie.",
-        apiUnavailable:
-          "Powiadomienia internetowe API są niedostępne w tym środowisku.",
+        unsupported: "Powiadomienia na pulpicie nie są obsługiwane na tej platformie.",
+        apiUnavailable: "Powiadomienia internetowe API są niedostępne w tym środowisku.",
         requestsWebOnly:
           "Żądania powiadomień na pulpicie są dostępne tylko w środowisku wykonawczym sieci Web.",
-        requestUnavailable:
-          "Powiadomienie internetowe API requestPermission() jest niedostępne.",
-        requestFailed:
-          "Nie udało się poprosić o pozwolenie na powiadomienie: {{message}}",
-        unexpectedState:
-          "Nieoczekiwany stan pozwolenia na powiadomienie: {{state}}",
+        requestUnavailable: "Powiadomienie internetowe API requestPermission() jest niedostępne.",
+        requestFailed: "Nie udało się poprosić o pozwolenie na powiadomienie: {{message}}",
+        unexpectedState: "Nieoczekiwany stan pozwolenia na powiadomienie: {{state}}",
       },
       microphone: {
         webOnly:
@@ -2355,20 +2285,17 @@ export const pl = {
         navigatorUnavailable: "Nawigator jest niedostępny w tym środowisku.",
         granted: "Dostęp do mikrofonu został przyznany.",
         denied: "Dostęp do mikrofonu jest zabroniony w ustawieniach systemu.",
-        notGranted:
-          "Pozwolenie na korzystanie z mikrofonu nie zostało jeszcze przyznane.",
+        notGranted: "Pozwolenie na korzystanie z mikrofonu nie zostało jeszcze przyznane.",
         unexpectedState: "Nieoczekiwany stan zezwolenia na mikrofon: {{state}}",
         statusApiUnavailable:
           "Stan mikrofonu API jest niedostępny w tym środowisku wykonawczym. Użyj żądania, aby sprawdzić dostęp.",
         queryFailed: "Nie udało się zapytać o stan mikrofonu: {{message}}",
-        captureUnavailable:
-          "Przechwytywanie mikrofonu jest niedostępne w tym środowisku.",
+        captureUnavailable: "Przechwytywanie mikrofonu jest niedostępne w tym środowisku.",
         permissionApiUnavailable:
           "Stan uprawnień API jest niedostępny. Użyj żądania, aby sprawdzić dostęp.",
         requestsWebOnly:
           "Żądania dotyczące mikrofonu stacjonarnego są dostępne tylko w środowisku wykonawczym sieci Web.",
-        captureApiUnavailable:
-          "Przechwytywanie mikrofonu API jest niedostępne w tym środowisku.",
+        captureApiUnavailable: "Przechwytywanie mikrofonu API jest niedostępne w tym środowisku.",
         requestDenied: "Użytkownik lub system odmówił dostępu do mikrofonu.",
         noDevice: "Nie znaleziono żadnego urządzenia z mikrofonem.",
         requestFailed:
@@ -2417,18 +2344,14 @@ export const pl = {
         "Sprawdzanie plików startowych i potwierdzanie, że żaden host Amble nie jest uruchomiony.",
       backupKept: "Oryginalny plik był przechowywany w {{path}}.",
       results: {
-        unavailable:
-          "Ta wersja Amble nie może naprawić plików startowych na podłączonym hoście.",
+        unavailable: "Ta wersja Amble nie może naprawić plików startowych na podłączonym hoście.",
         started: {
           repaired: "Naprawiono plik startowy i uruchomiono hosta lokalnego.",
-          filesValid:
-            "Pliki startowe były już ważne. Rozpoczął się lokalny gospodarz.",
+          filesValid: "Pliki startowe były już ważne. Rozpoczął się lokalny gospodarz.",
         },
         notStarted: {
-          repaired:
-            "Naprawiono plik startowy, ale host lokalny nie uruchomił się.",
-          filesValid:
-            "Pliki startowe były już prawidłowe, a host lokalny nie został uruchomiony.",
+          repaired: "Naprawiono plik startowy, ale host lokalny nie uruchomił się.",
+          filesValid: "Pliki startowe były już prawidłowe, a host lokalny nie został uruchomiony.",
         },
         blocked: {
           startInFlight:
@@ -2440,20 +2363,17 @@ export const pl = {
           fileChanged:
             "Plik startowy zmienił się podczas sprawdzania, więc nic nie zostało zastąpione.",
           unsupportedFile: "Amble nie zastąpi tego pliku.",
-          readFailed:
-            "Amble nie mógł odczytać pliku startowego, więc nic nie zostało zastąpione.",
+          readFailed: "Amble nie mógł odczytać pliku startowego, więc nic nie zostało zastąpione.",
           replaceFailed:
             "Amble nie mógł zastąpić pliku startowego, więc nic nie zostało przeniesione.",
         },
       },
       prerequisites: {
-        stopHost:
-          "Zatrzymaj hosta Amble dla tego komputera, a następnie spróbuj ponownie.",
+        stopHost: "Zatrzymaj hosta Amble dla tego komputera, a następnie spróbuj ponownie.",
         confirmNoHost:
           "Upewnij się, że na tym komputerze nie działa żaden host Amble, a następnie spróbuj ponownie.",
         retryRepair: "Wybierz ponownie opcję Napraw pliki startowe.",
-        inspectFile:
-          "Sprawdź poniższy plik i samodzielnie go usuń lub zmień jego nazwę.",
+        inspectFile: "Sprawdź poniższy plik i samodzielnie go usuń lub zmień jego nazwę.",
         permissions:
           "Sprawdź, czy Amble może zapisywać w tym folderze, a następnie spróbuj ponownie.",
       },
@@ -2467,8 +2387,7 @@ export const pl = {
       },
       importSession: {
         title: "Importuj sesję",
-        description:
-          "Otwórz kod Claude, Codex lub inną sesję rozpoczętą w terminalu",
+        description: "Otwórz kod Claude, Codex lub inną sesję rozpoczętą w terminalu",
       },
       setupProviders: {
         title: "Skonfiguruj dostawców",
@@ -2494,8 +2413,7 @@ export const pl = {
   },
   branchSwitcher: {
     triggerTooltip: "Przełącz gałąź obszaru roboczego",
-    currentBranch:
-      "Obecna gałąź: {{branchName}}. Naciśnij, aby przełączyć oddział.",
+    currentBranch: "Obecna gałąź: {{branchName}}. Naciśnij, aby przełączyć oddział.",
     placeholder: "Zmień oddział...",
     searchPlaceholder: "Filtruj gałęzie...",
     empty: "Nie znaleziono oddziałów.",
@@ -2503,14 +2421,12 @@ export const pl = {
       "Nie można załadować gałęzi. Otwórz ponownie selektor, aby spróbować jeszcze raz.",
     title: "Zmień oddział",
     uncommittedTitle: "Niezatwierdzone zmiany",
-    uncommittedMessage:
-      "Masz niezatwierdzone zmiany. Schować je przed zmianą gałęzi?",
+    uncommittedMessage: "Masz niezatwierdzone zmiany. Schować je przed zmianą gałęzi?",
     stashAndSwitch: "Schowaj i zmień",
     failedToStash: "Nie udało się ukryć zmian",
     failedToSwitch: "Nie udało się przełączyć oddziału",
     restoreStashTitle: "Przywrócić ukryte zmiany?",
-    restoreStashMessage:
-      "Ta gałąź ukryła zmiany z poprzedniej sesji. Czy chcesz je przywrócić?",
+    restoreStashMessage: "Ta gałąź ukryła zmiany z poprzedniej sesji. Czy chcesz je przywrócić?",
     restore: "Przywrócić",
     later: "Później",
     stashRestored: "Przywrócono ukryte zmiany",
@@ -2534,8 +2450,7 @@ export const pl = {
   },
   imageAttachmentPicker: {
     permissionTitle: "Wymagane pozwolenie",
-    permissionMessage:
-      "Aby dołączyć obrazy, zezwól na dostęp do swojej biblioteki zdjęć.",
+    permissionMessage: "Aby dołączyć obrazy, zezwól na dostęp do swojej biblioteki zdjęć.",
     errorTitle: "Błąd",
     failedToSelect: "Nie udało się wybrać obrazu",
     dialogTitle: "Dołącz obrazy",
@@ -2549,8 +2464,7 @@ export const pl = {
       selectModel: "Wybierz model",
       hostDisconnected: "Host nie jest podłączony",
       pendingRequired: "Żadna konfiguracja obszaru roboczego nie oczekuje",
-      composerStateRequired:
-        "Wymagany jest stan kompozytora konfiguracji obszaru roboczego",
+      composerStateRequired: "Wymagany jest stan kompozytora konfiguracji obszaru roboczego",
     },
   },
   onboarding: {
@@ -2591,8 +2505,7 @@ export const pl = {
         orchestration: {
           label: "Orkiestracja",
           title: "Pozwól agentom używać Amble",
-          description:
-            "Pozwól swoim agentom tworzyć obszary robocze i rozmawiać z innymi agentami",
+          description: "Pozwól swoim agentom tworzyć obszary robocze i rozmawiać z innymi agentami",
         },
         phone: {
           label: "Przenośny",
@@ -2618,18 +2531,15 @@ export const pl = {
           title: "Dodatki",
           description:
             "Wybierz dodatki do pobrania. Możesz je później dodać lub usunąć w Ustawieniach > Wtyczki.",
-          designHint:
-            "Projektuj i twórz makiety interfejsów wraz ze swoimi agentami.",
-          videoHint:
-            "Edytuj wideo w panelu głównym, korzystając z pomocy Amble agentów.",
+          designHint: "Projektuj i twórz makiety interfejsów wraz ze swoimi agentami.",
+          videoHint: "Edytuj wideo w panelu głównym, korzystając z pomocy Amble agentów.",
           none: "W tej chwili nie są dostępne żadne dodatki do pobrania. Znajdziesz je później w Ustawieniach > Wtyczki.",
           failed:
             "Niektóre dodatki nie zostały zainstalowane. Spróbuj ponownie lub wyłącz je, aby je pominąć.",
           installed: "Już na tym komputerze",
           installing: "Pobieram i instaluję…",
           done: "Zainstalowane",
-          skipped:
-            "Pominięte. Możesz zainstalować go później w Ustawieniach > Wtyczki.",
+          skipped: "Pominięte. Możesz zainstalować go później w Ustawieniach > Wtyczki.",
           retry: "Spróbuj ponownie",
           later:
             "Ten komputer nie może stąd pobierać dodatków. Zainstaluj je później, wybierając Ustawienia > Wtyczki.",
@@ -2688,8 +2598,7 @@ export const pl = {
     switchingAdded: "{{key}} dodano do automatycznego przełączania",
     switchingRemoved: "{{key}} usunięto z automatycznego przełączania",
     switchingEmpty: "Nie wybrano żadnych połączeń",
-    noMoreSwitchingConnections:
-      "Wszystkie dostępne połączenia dla tego dostawcy są już na liście.",
+    noMoreSwitchingConnections: "Wszystkie dostępne połączenia dla tego dostawcy są już na liście.",
     createSwitchingConnection: "Utwórz nowe połączenie",
     addConnection: "Dodaj połączenie",
     switchingConnectionOwnerOnly:
@@ -2698,8 +2607,7 @@ export const pl = {
       "Lista ta może zawierać maksymalnie 100 połączeń. Usuń jedno, aby dodać kolejne.",
     keySelectionUnavailable:
       "Zaktualizuj Amble na tym komputerze, aby dodać lub usunąć połączenia z automatycznego przełączania.",
-    keySelectionSaveFailed:
-      "Nie udało się zapisać listy. Poprzedni wybór jest nadal w użyciu.",
+    keySelectionSaveFailed: "Nie udało się zapisać listy. Poprzedni wybór jest nadal w użyciu.",
     keyOrder: "Kluczowa kolejność",
     editKeyOrder: "Edytuj zamówienie",
     hideKeyOrder: "Gotowe",
@@ -2708,8 +2616,7 @@ export const pl = {
     keyMoved: "{{key}} przesunięty na pozycję {{position}}",
     keyOrderSaveFailed:
       "Nie udało się zapisać kolejności kluczy. Poprzednie zamówienie jest nadal aktualne.",
-    keyOrderUnavailable:
-      "Zaktualizuj Amble na tym komputerze, aby zmienić kolejność klawiszy",
+    keyOrderUnavailable: "Zaktualizuj Amble na tym komputerze, aby zmienić kolejność klawiszy",
     keyOrderDraftScope: "Używany do nowych rozmów na tym urządzeniu",
     keyOrderAgentScope: "Użyte w tej rozmowie",
     keyCount: "klawisz {{count}}.",
@@ -2727,16 +2634,13 @@ export const pl = {
     automaticConnectionSwitching: "Automatyczne przełączanie",
     automaticConnectionSwitchingHint:
       "Użyj następnego konta lub klucza API po przekroczeniu limitu użycia lub niepowodzeniu uwierzytelnienia",
-    automaticConnectionScope:
-      "Zaloguj się do kont i kluczy API dla tego dostawcy",
+    automaticConnectionScope: "Zaloguj się do kont i kluczy API dla tego dostawcy",
     automaticAccountScope:
       "Zaloguj się na konta tylko dla tego dostawcy. Klucze API nie są dołączone.",
     noSharedAccountModels:
       "Konta te nie mają wspólnych modeli. Wybierz konto, aby korzystać z jego modeli.",
-    switchingEmptyModels:
-      "Dodaj połączenie, aby wybrać model automatycznego przełączania.",
-    switchingRemovalHint:
-      "Usunięcie z tej listy powoduje zachowanie połączenia.",
+    switchingEmptyModels: "Dodaj połączenie, aby wybrać model automatycznego przełączania.",
+    switchingRemovalHint: "Usunięcie z tej listy powoduje zachowanie połączenia.",
     automaticKeySwitchingHint:
       "Użyj następnego zapisanego klucza po przekroczeniu limitu szybkości lub awarii klucza",
     automaticKeysShort: "auto",
@@ -2745,8 +2649,7 @@ export const pl = {
     sharedModels: "Udostępnione modele",
     noSharedModels:
       "Te klucze nie mają wspólnych modeli. Wybierz model z indywidualnego klucza lub zmień zapisane klucze w Connections.",
-    automaticKeyScope:
-      "Tylko zapisane klucze. Połączenia logowania nie są uwzględniane.",
+    automaticKeyScope: "Tylko zapisane klucze. Połączenia logowania nie są uwzględniane.",
   },
   providerCatalog: {
     title: "Dodaj dostawcę",
@@ -2805,8 +2708,7 @@ export const pl = {
       refresh: "Odśwież",
       refreshing: "Orzeźwiający...",
       waiting: "Oczekiwanie na uruchomienie Tailscale na tym hoście",
-      alwaysOn:
-        "Zawsze włączone, ponieważ ten host akceptuje już połączenia Tailscale.",
+      alwaysOn: "Zawsze włączone, ponieważ ten host akceptuje już połączenia Tailscale.",
       socket: "Wyłączone, ponieważ ten host nasłuchuje na gnieździe lokalnym",
       launch: "Kontrolowane przez polecenie uruchamiające ten host",
       update: "Zaktualizuj tego hosta, aby używać Tailscale",
@@ -2816,8 +2718,7 @@ export const pl = {
       turnOnError: "Nie można włączyć Tailscale",
       turnOffError: "Nie można wyłączyć Tailscale",
       confirmTitle: "Wyłączyć Tailscale?",
-      confirmMessage:
-        "To urządzenie jest połączone przez Tailscale i utraci połączenie z hostem.",
+      confirmMessage: "To urządzenie jest połączone przez Tailscale i utraci połączenie z hostem.",
       confirmAction: "Wyłącz",
     },
     connected: {
@@ -2826,12 +2727,10 @@ export const pl = {
       loading: "Ładowanie podłączonych klientów...",
       empty: "Brak podłączonych klientów",
       unavailable: "Nie można załadować podłączonych klientów",
-      updateTitle:
-        "Zaktualizuj tego hosta, aby wyświetlić podłączonych klientów",
+      updateTitle: "Zaktualizuj tego hosta, aby wyświetlić podłączonych klientów",
       updateHint: "Ten host nie zgłasza jeszcze podłączonych klientów",
       permissionTitle: "Wymagane zarządzanie dostępem",
-      permissionHint:
-        "Twoja sesja nie ma uprawnień do przeglądania podłączonych klientów",
+      permissionHint: "Twoja sesja nie ma uprawnień do przeglądania podłączonych klientów",
       errorTitle: "Nie można załadować podłączonych klientów",
     },
     hosts: {
@@ -2887,8 +2786,7 @@ export const pl = {
       hoursAgo: "{{count}}godz. temu",
       daysAgo: "{{count}}d temu",
     },
-    relayPaidHint:
-      "Premium i wyżej. Bezpłatne połączenia przez sieć lokalną lub Tailscale.",
+    relayPaidHint: "Premium i wyżej. Bezpłatne połączenia przez sieć lokalną lub Tailscale.",
   },
   pairing: {
     hostPassword: {
@@ -2969,17 +2867,13 @@ export const pl = {
         failedTitle: "Połączenie nie powiodło się",
         failedToConnect: "Nie udało się połączyć z {{endpoint}}.",
         noAdditionalDetails: "{{detail}} (nie podano dodatkowych szczegółów)",
-        timedOut:
-          "Upłynął limit czasu połączenia. Sprawdź host/port i swoją sieć.",
+        timedOut: "Upłynął limit czasu połączenia. Sprawdź host/port i swoją sieć.",
         refused: "Połączenie odrzucone. Czy serwer działa pod tym adresem?",
-        hostNotFound:
-          "Nie znaleziono hosta. Sprawdź nazwę hosta i spróbuj ponownie.",
-        hostUnreachable:
-          "Host jest nieosiągalny. Sprawdź swoją sieć i zaporę sieciową.",
+        hostNotFound: "Nie znaleziono hosta. Sprawdź nazwę hosta i spróbuj ponownie.",
+        hostUnreachable: "Host jest nieosiągalny. Sprawdź swoją sieć i zaporę sieciową.",
         tlsError:
           "Błąd TLS. Połączenia bezpośrednie korzystają z protokołu SSL tylko wtedy, gdy przed demonem znajduje się terminator TLS.",
-        unableToConnect:
-          "Nie można się połączyć. Sprawdź host/port i czy demon jest osiągalny.",
+        unableToConnect: "Nie można się połączyć. Sprawdź host/port i czy demon jest osiągalny.",
         details: "Szczegóły: {{detail}}",
       },
       helper: "Wprowadź adres serwera Amble.",
@@ -3034,8 +2928,7 @@ export const pl = {
         "QR skanowanie nie jest obsługiwane w wersji internetowej. Zamiast tego użyj opcji „Wklej link”.",
       backToSettings: "Powrót do Ustawień",
       cameraPermissionTitle: "Pozwolenie na kamerę",
-      cameraPermissionBody:
-        "Zezwól na dostęp kamery do skanowania kodu parowania QR z demona.",
+      cameraPermissionBody: "Zezwól na dostęp kamery do skanowania kodu parowania QR z demona.",
       grantPermission: "Udziel pozwolenia",
       pairing: "Łączenie w pary...",
       unableToPair: "Nie można sparować hosta",
@@ -3047,8 +2940,7 @@ export const pl = {
     device: {
       loadingOffer: "Ładowanie oferty parowania...",
       failedToLoadOffer: "Nie udało się załadować oferty parowania.",
-      relayDisabled:
-        "Przekaźnik nie jest włączony. Włącz przekaźnik, aby sparować urządzenie.",
+      relayDisabled: "Przekaźnik nie jest włączony. Włącz przekaźnik, aby sparować urządzenie.",
       enableTitle: "Włączyć przekaźnik?",
       enableDescription:
         "Przekaźnik pozwala temu urządzeniu łączyć się z dowolnego miejsca. Ruch parowania jest szyfrowany od końca do końca.",
@@ -3060,10 +2952,8 @@ export const pl = {
       directConnectionHint:
         "Bez przekaźnika połącz się bezpośrednio przez TCP, Tailscale lub inną sieć VPN. Nie utworzono kodu QR.",
       tailscaleDocs: "Skonfiguruj Tailscale",
-      tailscaleDocsAccessibility:
-        "Przeczytaj, jak połączyć się przez Tailscale",
-      updateRequired:
-        "Zaktualizuj hosta, aby włączyć przekaźnik z Amble Desktop.",
+      tailscaleDocsAccessibility: "Przeczytaj, jak połączyć się przez Tailscale",
+      updateRequired: "Zaktualizuj hosta, aby włączyć przekaźnik z Amble Desktop.",
       unavailable: "Oferta parowania niedostępna.",
       hint: "Zeskanuj ten kod QR za pomocą Amble na swoim telefonie lub skopiuj poniższy link.",
       securityWarning:
@@ -3096,8 +2986,7 @@ export const pl = {
     scopeWarning:
       "Można przywrócić tylko zmiany zapisane przez tego agenta. Polecenia i inne zmiany mogą pozostać.",
     descriptions: {
-      conversation:
-        "Wróć do tej wiadomości. Bieżące pliki pozostają bez zmian.",
+      conversation: "Wróć do tej wiadomości. Bieżące pliki pozostają bez zmian.",
       files:
         "Przywróć prześledzone zmiany w pliku do tego momentu. Czat pozostaje taki, jaki jest.",
       both: "Wróć do tej wiadomości i przywróć prześledzone zmiany w pliku.",
@@ -3134,8 +3023,7 @@ export const pl = {
       "Nie można otworzyć zapisanego pliku. Spróbuj ponownie lub pokaż go w swoim folderze. (POBIERZ_OPEN_FAILED)",
     revealFailed:
       "Nie można wyświetlić zapisanego pliku. Spróbuj ponownie. (DOWNLOAD_REVEAL_FAILED)",
-    relayWarningTitle:
-      "Pobieranie przez przekaźnik nie zostało jeszcze skonfigurowane",
+    relayWarningTitle: "Pobieranie przez przekaźnik nie zostało jeszcze skonfigurowane",
     relayWarningMessage:
       "Połącz się bezpośrednio z tym komputerem, a następnie spróbuj pobrać ponownie. Żaden plik nie został pobrany.",
     directRequired:
@@ -3221,8 +3109,7 @@ export const pl = {
       noPreview: "Brak podglądu",
       binaryPreviewUnavailable: "Podgląd binarny niedostępny",
       tooLargeToDisplay: "Ten plik jest zbyt duży, aby go wyświetlić",
-      documentUnsupported:
-        "{{type}} plików nie może zostać wyświetlonych na tym urządzeniu",
+      documentUnsupported: "{{type}} plików nie może zostać wyświetlonych na tym urządzeniu",
       failedToLoad: "Nie udało się załadować pliku",
       notFound: "Nie znaleziono pliku",
       failedToLoadPreview: "Nie udało się załadować podglądu pliku",
@@ -3263,8 +3150,7 @@ export const pl = {
         single: "Pojedyncza strona",
         print: "Wydrukować",
         preparingPrint: "Przygotowywanie pliku PDF do druku…",
-        printFailed:
-          "Nie można wydrukować tego pliku PDF. Pobierz i wydrukuj w aplikacji PDF.",
+        printFailed: "Nie można wydrukować tego pliku PDF. Pobierz i wydrukuj w aplikacji PDF.",
         zoom: "Brzęczenie",
         title: "Czytnik PDF",
         previous: "Poprzednia strona",
@@ -3306,8 +3192,7 @@ export const pl = {
       directoryMissing: "Nie znaleziono katalogu obszaru roboczego.",
       empty: "Żadnych zmian",
       loadError: "Nie udało się załadować pliku różnicowego",
-      capabilityMissing:
-        "Zaktualizuj hosta, aby wyświetlić różnice zatwierdzeń.",
+      capabilityMissing: "Zaktualizuj hosta, aby wyświetlić różnice zatwierdzeń.",
     },
     repository: {
       currentRepository: "Aktualne repozytorium",
@@ -3319,8 +3204,7 @@ export const pl = {
       selectChangedFile: "Wybierz zmieniony plik",
       cleanWorktreeHint:
         "W tym drzewie roboczym nie ma niezatwierdzonych zmian. Wybierz, co robić dalej.",
-      reviewFilesHint:
-        "Wybierz plik po lewej stronie, aby przejrzeć zmiany robocze i etapowe.",
+      reviewFilesHint: "Wybierz plik po lewej stronie, aby przejrzeć zmiany robocze i etapowe.",
       reviewBranch: "Przejrzyj tę gałąź",
       viewRepositoryFiles: "Wyświetl pliki w swoim repozytorium",
       openRepositoryOnGitHub: "Otwórz stronę repozytorium na GitHub",
@@ -3339,8 +3223,7 @@ export const pl = {
         metadataScanLimit:
           "Git metadane są zbyt duże, aby można je było bezpiecznie przeskanować. Na wybranym komputerze uruchom `git maintenance run` w tym repozytorium (lub przenieś duże dane narzędzia z folderu .git), a następnie spróbuj ponownie.",
         maintenanceOptimize: "Zoptymalizuj repozytorium",
-        maintenanceOrTerminal:
-          "Lub uruchom to w terminalu na wybranym komputerze:",
+        maintenanceOrTerminal: "Lub uruchom to w terminalu na wybranym komputerze:",
         maintenanceCopyCommand: "Kopiuj polecenie",
         maintenanceReviewTitle: "Zoptymalizować to repozytorium?",
         maintenanceReviewBody:
@@ -3350,20 +3233,17 @@ export const pl = {
         maintenancePlanning: "Sprawdzam repozytorium…",
         maintenanceRunning: "Optymalizacja… krok {{current}} z {{total}}",
         maintenanceStop: "Zatrzymaj",
-        maintenanceDone:
-          "Zoptymalizowany. Wpisy {{before}} → {{after}}. Ładuję ponownie…",
+        maintenanceDone: "Zoptymalizowany. Wpisy {{before}} → {{after}}. Ładuję ponownie…",
         maintenanceFailed:
           "Konserwacja nie została zakończona. Nic nie zostało usunięte. Spróbuj ponownie lub uruchom polecenie w terminalu.",
-        maintenanceCancelled:
-          "Konserwacja zatrzymana. Nic nie zostało usunięte.",
+        maintenanceCancelled: "Konserwacja zatrzymana. Nic nie zostało usunięte.",
         maintenanceUnavailable:
           "Optymalizacja nie jest dostępna dla tego repozytorium lub komputera.",
         maintenancePruneNote:
           "git worktree Prune usuwa rejestrację połączonych drzew roboczych, których folderu brakuje. Żadne pliki drzewa roboczego nie są usuwane, a gałęzie pozostają.",
         maintenancePruneCount:
           "Połączone drzewa robocze z brakującym folderem: {{count}}. git worktree Prune usuwa tylko ich rejestrację; żadne pliki drzewa roboczego nie są usuwane, a gałęzie pozostają.",
-        maintenanceSkippedNote:
-          "Krok, który nie dotyczył tego repozytorium, został pominięty.",
+        maintenanceSkippedNote: "Krok, który nie dotyczył tego repozytorium, został pominięty.",
         localProtectionProtectedReason:
           "Ten lokalny oddział jest chroniony. Poproś osobę z pełnym dostępem o sprawdzenie ochrony przed usunięciem lub zmianą nazwy.",
         localProtectionUnknownReason:
@@ -3383,8 +3263,7 @@ export const pl = {
           "Decyzje dotyczące pełnego dostępu dotyczą lokalnego usunięcia i zmiany nazwy w tym projekcie. Zdalna ochrona jest zarządzana oddzielnie.",
         localProtectionRef: "Pełny numer oddziału lokalnego",
         localProtectionInspect: "Sprawdź lokalne zabezpieczenie",
-        localProtectionRetry:
-          "Przed kolejną zmianą sprawdź ponownie lokalne zabezpieczenie.",
+        localProtectionRetry: "Przed kolejną zmianą sprawdź ponownie lokalne zabezpieczenie.",
         localProtectionSave: "Oszczędzaj ochronę lokalnego oddziału",
         localProtectionEffect:
           "Oznacz {{ref}} w projekcie {{project}} jako {{status}}. Chronione lub nieznane decyzje blokują lokalne usuwanie i zmianę nazwy, w tym zmianę nazwy na tę nazwę.",
@@ -3396,12 +3275,10 @@ export const pl = {
         remoteCleanupExample: "Na przykład refs/heads/main",
         remoteCleanupInspect: "Sprawdź scalony oddział zdalny",
         remoteCleanupReview: "Przejrzyj zdalne czyszczenie gałęzi",
-        remoteCleanupRetry:
-          "Przed kolejnym czyszczeniem sprawdź ponownie gałąź i podstawę.",
+        remoteCleanupRetry: "Przed kolejnym czyszczeniem sprawdź ponownie gałąź i podstawę.",
         remoteCleanupEffect:
           "Usuń {{ref}} ({{oid}}), połączono z {{baseRef}} ({{baseOid}}), ze zdalnego {{remote}}, miejsca docelowego {{destination}}, w ramach niezabezpieczonej zasady {{revision}}. Gałąź podstawowa, gałęzie lokalne i pliki zostają zachowane.",
-        remoteCleanupReady:
-          "Oddział ten zostaje połączony z wybraną zdalną bazą.",
+        remoteCleanupReady: "Oddział ten zostaje połączony z wybraną zdalną bazą.",
         remoteCleanupNotMerged:
           "Nie udowodniono, że ta gałąź jest połączona z wybraną odległą bazą.",
         remoteCleanupObjects:
@@ -3414,8 +3291,7 @@ export const pl = {
           "Można usunąć tylko wyraźnie niezabezpieczoną gałąź w tym dokładnie zdalnym miejscu docelowym.",
         remoteDeletionInspect: "Sprawdź usunięcie oddziału zdalnego",
         remoteDeletionReview: "Przejrzyj usuwanie oddziałów zdalnych",
-        remoteDeletionRetry:
-          "Sprawdź ponownie tę zdalną gałąź przed ponownym usunięciem.",
+        remoteDeletionRetry: "Sprawdź ponownie tę zdalną gałąź przed ponownym usunięciem.",
         remoteDeletionAbsent: "Oddział zdalny jest nieobecny.",
         remoteDeletionEffect:
           "Usuń {{ref}} ({{oid}}) ze zdalnego {{remote}}, miejsca docelowego {{destination}}, w ramach niezabezpieczonej zasady {{revision}}. Spowoduje to usunięcie tylko gałęzi zdalnej. Lokalne gałęzie i pliki zostają zachowane.",
@@ -3433,13 +3309,11 @@ export const pl = {
           "Można usunąć tylko wyraźnie niezabezpieczony tag w tym konkretnym zdalnym miejscu docelowym.",
         remoteTagDeletionInspect: "Sprawdź zdalne usunięcie tagu",
         remoteTagDeletionReview: "Przejrzyj zdalne usuwanie tagów",
-        remoteTagDeletionRetry:
-          "Sprawdź ponownie ten zdalny tag przed ponownym usunięciem.",
+        remoteTagDeletionRetry: "Sprawdź ponownie ten zdalny tag przed ponownym usunięciem.",
         remoteTagDeletionAbsent: "Brak tagu zdalnego.",
         remoteTagDeletionEffect:
           "Usuń {{ref}} ({{oid}}) ze zdalnego {{remote}}, miejsca docelowego {{destination}}, w ramach niezabezpieczonej zasady {{revision}}. Spowoduje to usunięcie tylko wybranego zdalnego tagu. Lokalne znaczniki i pliki zostają zachowane.",
-        remoteTagDeletionAcknowledge:
-          "Rozumiem, że powoduje to usunięcie wybranego zdalnego tagu.",
+        remoteTagDeletionAcknowledge: "Rozumiem, że powoduje to usunięcie wybranego zdalnego tagu.",
         remoteProtectionTitle: "Zdalna ochrona oddziałów",
         remoteProtectionHelp:
           "Decyzje dotyczą tego odległego miejsca docelowego i pełnego numeru oddziału. Decyzje oddziałów lokalnych nie przyznają żadnych uprawnień zdalnych.",
@@ -3452,8 +3326,7 @@ export const pl = {
         remoteProtectionObserved: "Zaobserwowana ochrona: {{status}}",
         remoteProtectionInspect: "Sprawdź zdalną ochronę",
         remoteProtectionReview: "Przejrzyj zmianę dotyczącą ochrony",
-        remoteProtectionRetry:
-          "Sprawdź ponownie pilota przed kolejną zmianą zabezpieczenia.",
+        remoteProtectionRetry: "Sprawdź ponownie pilota przed kolejną zmianą zabezpieczenia.",
         remoteProtectionSave: "Zapisz zdalną ochronę",
         remoteProtectionEffect:
           "Oznacz {{ref}} ({{oid}}) na pilocie {{remote}}, miejscu docelowym {{destination}}, jako {{status}}. Zmienia to ochronę tylko dla tego miejsca docelowego i zachowuje zdalną gałąź.",
@@ -3487,12 +3360,9 @@ export const pl = {
           "Porównaj zmiany od wspólnego przodka do Głowy. Spowoduje to odczytanie repozytorium bez zmiany gałęzi lub plików.",
         readConnectRequired:
           "Połącz się z komputerem obsługującym z dostępem do tego obszaru roboczego, aby przeczytać szczegóły repozytorium.",
-        readOffline:
-          "Nieaktywny. Wyświetlanie szczegółów załadowanego wcześniej repozytorium.",
-        readDenied:
-          "Te szczegóły repozytorium nie są dostępne przy Twoim dostępie.",
-        readUnsupported:
-          "Ten komputer nie obsługuje tych szczegółów repozytorium.",
+        readOffline: "Nieaktywny. Wyświetlanie szczegółów załadowanego wcześniej repozytorium.",
+        readDenied: "Te szczegóły repozytorium nie są dostępne przy Twoim dostępie.",
+        readUnsupported: "Ten komputer nie obsługuje tych szczegółów repozytorium.",
         readFailed: "Nie można załadować szczegółów repozytorium.",
         readLoading: "Ładowanie szczegółów repozytorium…",
         rootComparison: "W porównaniu z pustym drzewem",
@@ -3505,8 +3375,7 @@ export const pl = {
         blameAtCommit: "Wiń za to popełnienie",
         noCommitComparisonChanges: "Brak zmian w plikach w tym porównaniu.",
         backToBranches: "‹ Gałęzie",
-        mergeBaseComparison:
-          "Zmiany w {{head}} od podstawy połączenia {{base}}",
+        mergeBaseComparison: "Zmiany w {{head}} od podstawy połączenia {{base}}",
         showingChangedFiles: "Wyświetlanie {{count}} zmienionych plików",
         noComparisonChanges: "Dla tego porównania nie zwrócono żadnych zmian.",
         continueOlderResults: "Przejdź do starszych wyników",
@@ -3534,20 +3403,15 @@ export const pl = {
         nativeDetailsUpdateRequired:
           "Ten komputer wymaga aktualizacji, aby wyświetlać szczegóły zatwierdzeń natywnych.",
         compareWithCurrentBranch: "Porównaj z obecnym oddziałem…",
-        followNeedsPath:
-          "Wybierz ścieżkę pliku przed wykonaniem kolejnych zmian nazw.",
+        followNeedsPath: "Wybierz ścieżkę pliku przed wykonaniem kolejnych zmian nazw.",
         invalidBlameRange:
           "Wprowadź ścieżkę i zakres linii liczb całkowitych składający się z maksymalnie 200 linii.",
         invalidCompareRefs: "Wprowadź dwa prawidłowe Git referencje.",
-        invalidHistoryRefPath:
-          "Wprowadź prawidłowe odwołanie Git i ścieżkę względną repozytorium.",
-        continueHistoryWindow:
-          "Przejdź do następnego okna zachowanej historii.",
-        continueComparisonWindow:
-          "Przejdź do następnego zachowanego okna porównania.",
+        invalidHistoryRefPath: "Wprowadź prawidłowe odwołanie Git i ścieżkę względną repozytorium.",
+        continueHistoryWindow: "Przejdź do następnego okna zachowanej historii.",
+        continueComparisonWindow: "Przejdź do następnego zachowanego okna porównania.",
         selectLines: "Wybierz linie",
-        lineSelectionLimit:
-          "Wybierz maksymalnie 1000 zmienionych wierszy na operację.",
+        lineSelectionLimit: "Wybierz maksymalnie 1000 zmienionych wierszy na operację.",
         selectedPatchTooLarge:
           "Ten wybór jest zbyt duży, aby go zastosować. Wybierz mniej zmienionych linii.",
         finishSelecting: "Zakończ wybieranie",
@@ -3608,8 +3472,7 @@ export const pl = {
           "Ten obszar roboczy uległ zmianie. Odśwież i sprawdź wybrany obszar roboczy przed ponowną próbą.",
         cleanTreeRequired:
           "Zatwierdź lub schowaj niedokończone zmiany przed rozpoczęciem tej operacji.",
-        unresolvedConflictsRecovery:
-          "Rozwiąż i zaaranżuj każdy konflikt przed kontynuowaniem.",
+        unresolvedConflictsRecovery: "Rozwiąż i zaaranżuj każdy konflikt przed kontynuowaniem.",
         continueRequired:
           "Użyj Kontynuuj dla bieżącej operacji Git zamiast tworzyć zwykłe zatwierdzenie.",
         repositoryOutputLimit:
@@ -3622,8 +3485,7 @@ export const pl = {
           "Amble tego komputera wymaga aktualizacji, aby móc korzystać z rodzimych narzędzi Git.",
         mainlineRequired:
           "Wybierz główny element nadrzędny przed ponownym odtworzeniem tego zatwierdzenia scalania.",
-        invalidMainline:
-          "Wybierz jednego z rzeczywistych rodziców tego zatwierdzenia scalania.",
+        invalidMainline: "Wybierz jednego z rzeczywistych rodziców tego zatwierdzenia scalania.",
         fileAccessDenied:
           "Przy bieżących dostępach tego projektu nie można przeglądać ani wystawiać tego pliku. Wybierz inny plik lub sprawdź dostęp do projektu na komputerze.",
         commitStagedFiles: "Zatwierdź {{count}} pliki przygotowane",
@@ -3679,8 +3541,7 @@ export const pl = {
           "Połącz i odśwież repozytorium przed kontynuowaniem.",
         connectToAComputerThatSupportsNative:
           "Podłącz do komputera obsługującego natywne narzędzia Git.",
-        connectToLoadRepositoryData:
-          "Połącz się, aby załadować dane repozytorium.",
+        connectToLoadRepositoryData: "Połącz się, aby załadować dane repozytorium.",
         continue: "Dalej",
         copied: "Skopiowano",
         createABranchAtThisReflogCommit:
@@ -3715,8 +3576,7 @@ export const pl = {
         fetch3: "Aportować…",
         findACommitYouLostAndPut:
           "Znajdź utracone zatwierdzenie i umieść na nim gałąź. Nie powoduje to zmiany bieżącej gałęzi ani plików. Host zwraca do 100 lokalnych wpisów reflogu.",
-        finishOrAbortTheCurrentGitOperation:
-          "Najpierw zakończ lub przerwij bieżącą operację Git.",
+        finishOrAbortTheCurrentGitOperation: "Najpierw zakończ lub przerwij bieżącą operację Git.",
         forceDeleteUnmergedBranch: "Wymuś usunięcie niescalonej gałęzi",
         gitToolsDiffFailedThisDiffCould:
           "GIT_TOOLS_DIFF_FAILED: Nie można załadować tej różnicy. Odśwież i wybierz plik ponownie.",
@@ -3733,12 +3593,10 @@ export const pl = {
         partialFilesProcessed:
           "Przetworzono tylko {{completed}} z {{total}} plików. Odśwież i sprawdź indeks przed ponowną próbą.",
         refreshBeforeCommit: "Odśwież dane repozytorium przed zatwierdzeniem.",
-        mainlineParent:
-          "Element nadrzędny linii głównej (tylko zatwierdzenia scalania)",
+        mainlineParent: "Element nadrzędny linii głównej (tylko zatwierdzenia scalania)",
         mergeRevertCaution:
           "Utwórz nowe zatwierdzenie, które odwraca wybrane zatwierdzenie. W przypadku zatwierdzenia scalającego wybierz element nadrzędny, którego historia powinna pozostać.",
-        branchInOtherWorktree:
-          "Ta gałąź jest sprawdzana w innym drzewie roboczym.",
+        branchInOtherWorktree: "Ta gałąź jest sprawdzana w innym drzewie roboczym.",
         gitTools: "Git narzędzia",
         gitToolsView: "Git widok narzędzi",
         httpsOrSshUrl: "HTTPS lub SSH URL",
@@ -3758,8 +3616,7 @@ export const pl = {
         markResolved: "Marek rozwiązany",
         mergeIntoCurrentBranch: "Połącz się z bieżącym oddziałem",
         mergeIntoCurrentBranch2: "Połącz się z bieżącym oddziałem…",
-        messageOnlyNoStagedChangesIncluded:
-          "Tylko wiadomość — nie uwzględniono zmian etapowych.",
+        messageOnlyNoStagedChangesIncluded: "Tylko wiadomość — nie uwzględniono zmian etapowych.",
         modified: "Zmodyfikowany",
         more: "Więcej",
         name: "Nazwa",
@@ -3804,8 +3661,7 @@ export const pl = {
           "Odtwórz ponownie bieżącą gałąź w tym odwołaniu. Zatwierdź zmianę tożsamości. Skoordynuj pracę przed przepisaniem udostępnionej pracy.",
         repositoryDataCouldNotBeLoadedLast:
           "Nie można załadować danych repozytorium. Ostatnio załadowane dane mogą być nieaktualne.",
-        repositoryOperationsAreUnavailable:
-          "Operacje na repozytorium są niedostępne.",
+        repositoryOperationsAreUnavailable: "Operacje na repozytorium są niedostępne.",
         resetBranch: "Zresetuj oddział",
         resetCurrentBranch: "Zresetuj bieżącą gałąź",
         resetCurrentBranchToHere: "Zresetuj bieżącą gałąź tutaj…",
@@ -3824,8 +3680,7 @@ export const pl = {
         selectAFileToReviewItsWorking:
           "Wybierz plik, aby sprawdzić jego działające lub etapowe zmiany.",
         selectView: "Wybierz widok",
-        showingLastLoadedRepositoryData:
-          "Wyświetlanie ostatnio załadowanych danych repozytorium.",
+        showingLastLoadedRepositoryData: "Wyświetlanie ostatnio załadowanych danych repozytorium.",
         softMovesHeadAndKeepsStagedAnd:
           "Miękkie porusza GŁOWĄ i utrzymuje edycje etapowe i robocze. Mieszane również powodują zmiany w etapach. Twarde zastępuje śledzone pliki tymczasowe i robocze; te zmiany mogą zostać trwale utracone.",
         someFilesMayHaveChangedRefreshAnd:
@@ -3872,8 +3727,7 @@ export const pl = {
           "Jeśli już został wypchnięty, inni mogą go mieć i będziesz musiał wymusić wypchnięcie, co nie jest tutaj dostępne.",
         allFiles: "‹ Wszystkie pliki",
         replayAbortReplay: "Przerwij powtórkę…",
-        replayAnEmptyCommitNeedsYourChoice:
-          "Puste zatwierdzenie wymaga Twojego wyboru",
+        replayAnEmptyCommitNeedsYourChoice: "Puste zatwierdzenie wymaga Twojego wyboru",
         replayApplyTheReviewedVersionToPathThrough:
           "Zastosuj sprawdzoną wersję do {{path}} za pośrednictwem właściciela pliku. Nieobecna strona usuwa plik. Nie inicjuje to ani nie kontynuuje operacji.",
         replayBinaryVersion: "Wersja binarna",
@@ -3952,8 +3806,7 @@ export const pl = {
           "Rozpocznij przeglądany zapisany plan na {{branch}} od {{head}}. Tożsamości zatwierdzeń mogą ulec zmianie; host utrzymuje gałąź odzyskiwania.",
         replayTheCompletePlanIsTooLargeShorten:
           "Cały plan jest za duży. Skróć wiadomości przed zapisaniem.",
-        replayTheLastActionMayOrMayNot:
-          "Ostatnia akcja mogła zostać ukończona lub nie",
+        replayTheLastActionMayOrMayNot: "Ostatnia akcja mogła zostać ukończona lub nie",
         replayTheQualifiedReplayRuntimeIsUnavailableOn:
           "Kwalifikowane środowisko wykonawcze powtórki jest niedostępne na tym komputerze.",
         replayTheRecoveryBranchIsKeptWhenThe:
@@ -4025,18 +3878,12 @@ export const pl = {
           "Gałąź odzyskiwania zachowuje wskazówkę początkową, gdy rozpoczyna się przepisywanie.",
         replayRecoveryBranchLabel: "Oddział odzyskiwania",
         replayCurrentCommit: "Bieżące zatwierdzenie: {{oid}} · {{subject}}",
-        replaySavedCommitCount_one:
-          "{{count}} zatwierdź w tym zapisanym planie",
-        replaySavedCommitCount_other:
-          "{{count}} zatwierdza w tym zapisanym planie",
-        replaySavedCommitCount_zero:
-          "{{count}} zatwierdza w tym zapisanym planie",
-        replaySavedCommitCount_two:
-          "{{count}} zatwierdza w tym zapisanym planie",
-        replaySavedCommitCount_few:
-          "{{count}} zatwierdza w tym zapisanym planie",
-        replaySavedCommitCount_many:
-          "{{count}} zatwierdza w tym zapisanym planie",
+        replaySavedCommitCount_one: "{{count}} zatwierdź w tym zapisanym planie",
+        replaySavedCommitCount_other: "{{count}} zatwierdza w tym zapisanym planie",
+        replaySavedCommitCount_zero: "{{count}} zatwierdza w tym zapisanym planie",
+        replaySavedCommitCount_two: "{{count}} zatwierdza w tym zapisanym planie",
+        replaySavedCommitCount_few: "{{count}} zatwierdza w tym zapisanym planie",
+        replaySavedCommitCount_many: "{{count}} zatwierdza w tym zapisanym planie",
         stashReview: "Przejrzyj skrytkę",
         stashFindLost: "Znajdź zagubione skrytki",
         stashBackToList: "‹ Skrytki",
@@ -4049,8 +3896,7 @@ export const pl = {
         stashNotListed: "Ten obiekt nie jest obecnie wymieniony jako skrytka.",
         stashAmbiguousMembership:
           "Ten obiekt ma wiele wpisów w skrytce. Wybierz jawny wpis na liście dla działań związanych z ukrywaniem.",
-        stashAbsentUntracked:
-          "Ta skrytka nie zawiera komponentu nieśledzonego pliku.",
+        stashAbsentUntracked: "Ta skrytka nie zawiera komponentu nieśledzonego pliku.",
         stashComponentEmpty: "Brak zmian w plikach w tym komponencie skrytki.",
         stashRecoverReference: "Odzyskaj odwołanie do skrytki",
         stashRecoveryConfirmation:
@@ -4058,11 +3904,9 @@ export const pl = {
         stashRecoveryIntro:
           "Znajdź zatrzymane obiekty w skrytce i odzyskaj referencje. Odzyskiwanie nie powoduje zastosowania ich zmian.",
         stashScanAgain: "Zeskanuj ponownie",
-        stashCandidatesOnPage:
-          "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage: "{{count}} kandydaci do odzyskania na tej stronie",
         stashScanComplete: "Skanowanie zakończone.",
-        stashScanPartial:
-          "To skanowanie jest częściowe. Może istnieć więcej zachowanych obiektów.",
+        stashScanPartial: "To skanowanie jest częściowe. Może istnieć więcej zachowanych obiektów.",
         stashScanInspectedCount: "{{count}} sprawdzone obiekty.",
         stashScanExpired:
           "To skanowanie odzyskiwania wygasło. Przed odzyskaniem sprawdź nowy skan.",
@@ -4082,31 +3926,23 @@ export const pl = {
           "Ten schowek jest już wymieniony. Twój indeks i pliki robocze nie zostały zmienione.",
         stashObjectUnavailable:
           "Ten obiekt skrytki nie jest już dostępny. Odśwież listę skrytek lub sprawdź nowy skan odzyskiwania.",
-        stashInvalidTopology:
-          "Ten obiekt nie jest obsługiwaną skrytką. Wybierz inny obiekt.",
+        stashInvalidTopology: "Ten obiekt nie jest obsługiwaną skrytką. Wybierz inny obiekt.",
         stashComponentUnavailable: "Ta skrytka nie zawiera tego komponentu.",
         stashScanStale:
           "To skanowanie odzyskiwania zostało zmienione lub wygasło. Przed odzyskaniem sprawdź nowy skan.",
-        stashCursorInvalid:
-          "Ten kursor strony jest już nieaktualny. Rozpocznij nowe skanowanie.",
+        stashCursorInvalid: "Ten kursor strony jest już nieaktualny. Rozpocznij nowe skanowanie.",
         stashCandidateIneligible:
           "Ten kandydat nie kwalifikuje się do bieżącego skanowania. Sprawdź świeży skan.",
         stashRecoveryUnknown:
           "Wynik wyzdrowienia jest nieznany. Odśwież i sprawdź członkostwo w skrytce, zanim spróbujesz ponownie.",
         stashProjectionUnavailable:
           "Bieżące wpisy skrytki nie mogą być bezpiecznie reprezentowane. Przed kontynuowaniem odśwież i przejrzyj jawne wpisy.",
-        stashCandidatesOnPage_zero:
-          "{{count}} kandydaci do odzyskania na tej stronie",
-        stashCandidatesOnPage_one:
-          "{{count}} kandydat do odzyskania na tej stronie",
-        stashCandidatesOnPage_two:
-          "{{count}} kandydaci do odzyskania na tej stronie",
-        stashCandidatesOnPage_few:
-          "{{count}} kandydaci do odzyskania na tej stronie",
-        stashCandidatesOnPage_many:
-          "{{count}} kandydaci do odzyskania na tej stronie",
-        stashCandidatesOnPage_other:
-          "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage_zero: "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage_one: "{{count}} kandydat do odzyskania na tej stronie",
+        stashCandidatesOnPage_two: "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage_few: "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage_many: "{{count}} kandydaci do odzyskania na tej stronie",
+        stashCandidatesOnPage_other: "{{count}} kandydaci do odzyskania na tej stronie",
         stashScanInspectedCount_zero: "{{count}} sprawdzone obiekty.",
         stashScanInspectedCount_one: "{{count}} obiekt sprawdzony.",
         stashScanInspectedCount_two: "{{count}} sprawdzone obiekty.",
@@ -4120,15 +3956,13 @@ export const pl = {
         refsUpstream: "Wydobycie: {{ref}}",
         refsUpstreamMissing: "Brakuje upstream: {{ref}}",
         refsNoUpstream: "Nie skonfigurowano przesyłania nadrzędnego.",
-        refsUpstreamDivergence:
-          "{{ahead}} z przodu, {{behind}} z tyłu w górę rzeki",
+        refsUpstreamDivergence: "{{ahead}} z przodu, {{behind}} z tyłu w górę rzeki",
         refsBaseDivergence: "{{ahead}} przed, {{behind}} za wybraną bazą",
         refsNoCommonAncestor: "Brak wspólnego przodka",
         refsProtected: "Chronione przez politykę repozytorium",
         refsUnprotected: "Niechroniony polityką repozytorium",
         refsProtectionUnknown: "Ochrona gałęzi nie jest znana.",
-        refsPageCount:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
         refsComparedBase: "W porównaniu z {{ref}} w {{oid}}",
         refsNoTagsOnPage: "Brak tagów na tej stronie referencyjnej.",
         refsNoBranchesOnPage: "Brak oddziałów na tej stronie referencyjnej.",
@@ -4142,20 +3976,15 @@ export const pl = {
           "Zmień konfigurację nadrzędną tego oddziału lokalnego. Nie powoduje to pobierania, wypychania ani zmiany plików roboczych.",
         trackingUpstream: "Oddział górny",
         trackingSelect: "Wybierz upstream z tej strony",
-        trackingNoEligible:
-          "Brak kwalifikujących się upstreamów na tej stronie.",
+        trackingNoEligible: "Brak kwalifikujących się upstreamów na tej stronie.",
         trackingPaging:
           "Wybierz z bieżącej strony referencyjnej. Stronicowanie zachowuje wybrany upstream.",
         trackingStale:
           "Dane referencyjne uległy zmianie. Odśwież i przejrzyj ponownie tę zmianę śledzenia.",
-        trackingLocalRequired:
-          "Wybierz oddział lokalny, aby skonfigurować śledzenie.",
-        trackingUpstreamRequired:
-          "Wybierz oddział nadrzędny z listy referencyjnej.",
-        trackingInvalidUpstream:
-          "Wybierz inną gałąź lokalną lub zdalną z wartością zatwierdzenia.",
-        trackingNoUpstream:
-          "W tej gałęzi nie ma żadnego elementu nadrzędnego do usunięcia.",
+        trackingLocalRequired: "Wybierz oddział lokalny, aby skonfigurować śledzenie.",
+        trackingUpstreamRequired: "Wybierz oddział nadrzędny z listy referencyjnej.",
+        trackingInvalidUpstream: "Wybierz inną gałąź lokalną lub zdalną z wartością zatwierdzenia.",
+        trackingNoUpstream: "W tej gałęzi nie ma żadnego elementu nadrzędnego do usunięcia.",
         refsInvalidQuery: "Wpisz HEAD lub prawidłową pełną nazwę referencyjną.",
         refsBaseLabel: "Baza porównawcza",
         reflogRefLabel: "Odniesienie do refloga",
@@ -4164,21 +3993,14 @@ export const pl = {
         reflogContext: "Refloguj dla {{ref}} w {{oid}}",
         refsUnavailable: "Niedostępne",
         reflogObservedCount: "{{count}} zaobserwowano wpisy reflogu",
-        reflogBounded:
-          "Ta obserwacja reflogu jest ograniczona. Mogą istnieć starsze wpisy.",
+        reflogBounded: "Ta obserwacja reflogu jest ograniczona. Mogą istnieć starsze wpisy.",
         reflogNoEntriesPage: "Brak wpisów na tej stronie reflogu.",
-        refsPageCount_zero:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
-        refsPageCount_one:
-          "{{count}} odniesienie na tej stronie; {{total}} w tej obserwacji",
-        refsPageCount_two:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
-        refsPageCount_few:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
-        refsPageCount_many:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
-        refsPageCount_other:
-          "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_zero: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_one: "{{count}} odniesienie na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_two: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_few: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_many: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
+        refsPageCount_other: "{{count}} odniesienia na tej stronie; {{total}} w tej obserwacji",
         reflogObservedCount_zero: "{{count}} zaobserwowano wpisy reflogu",
         reflogObservedCount_one: "{{count}} zaobserwowano wpis reflog",
         reflogObservedCount_two: "{{count}} zaobserwowano wpisy reflogu",
@@ -4195,8 +4017,7 @@ export const pl = {
           "Zmieniono szczegóły drzewa roboczego. Odśwież i przejrzyj ponownie tę zmianę blokady.",
         worktreesInspectAgain:
           "Przed ponowną próbą zmiany blokady sprawdź szczegóły świeżego drzewa roboczego.",
-        worktreesLockUnsupported:
-          "Ten komputer nie obsługuje zmian blokady drzewa roboczego.",
+        worktreesLockUnsupported: "Ten komputer nie obsługuje zmian blokady drzewa roboczego.",
         worktreesUnlockEffect:
           "Usuń blokadę Git z {{name}}. Umożliwia to późniejsze przycinanie lub usuwanie; nie usuwa drzewa roboczego ani nie zmienia jego plików.",
         worktreesLockEffect:
@@ -4213,8 +4034,7 @@ export const pl = {
         worktreesLinked: "Połączone drzewo robocze",
         worktreesLocked: "Zablokowany",
         worktreesUnlocked: "Odblokowany",
-        worktreesMissing:
-          "Na dysku brakuje tego zarejestrowanego drzewa roboczego.",
+        worktreesMissing: "Na dysku brakuje tego zarejestrowanego drzewa roboczego.",
         worktreesPrunable:
           "Git zgłasza, że ​​to drzewo robocze można wyczyścić. Sprawdź to poprzez zarządzanie obszarem roboczym.",
         worktreesScope:
@@ -4252,18 +4072,14 @@ export const pl = {
         submoduleCheckoutUnavailable: "Zamówienie niedostępne",
         submoduleDefinitionUnavailable: "Definicja podmodułu niedostępna",
         submoduleCurrentCommit: "Bieżące zatwierdzenie: {{oid}}",
-        submoduleRecordedCommit:
-          "Zatwierdzenie zarejestrowane przez rodzica: {{oid}}",
+        submoduleRecordedCommit: "Zatwierdzenie zarejestrowane przez rodzica: {{oid}}",
         submoduleIndexCommit: "Zatwierdzenie indeksu gitlink: {{oid}}",
-        submoduleIndexConflict:
-          "Indeks nadrzędny ma nierozwiązane etapy dla tego podmodułu.",
+        submoduleIndexConflict: "Indeks nadrzędny ma nierozwiązane etapy dla tego podmodułu.",
         submoduleConfiguredBranch: "Skonfigurowana gałąź: {{ref}}",
         submoduleReviewRecorded: "Przejrzyj zarejestrowane zatwierdzenie",
         submoduleReviewIndex: "Przejrzyj zatwierdzenie indeksu",
-        submoduleReviewRecordedPath:
-          "Przejrzyj zarejestrowane zatwierdzenie dla {{path}}",
-        submoduleReviewIndexPath:
-          "Przejrzyj zatwierdzenie indeksu dla {{path}}",
+        submoduleReviewRecordedPath: "Przejrzyj zarejestrowane zatwierdzenie dla {{path}}",
+        submoduleReviewIndexPath: "Przejrzyj zatwierdzenie indeksu dla {{path}}",
         submoduleCheckoutRecorded: "Sprawdź zarejestrowane zatwierdzenie",
         submoduleCheckoutIndex: "Sprawdź zatwierdzenie indeksu",
         submoduleCheckoutEffect:
@@ -4272,28 +4088,23 @@ export const pl = {
           "Przed sprawdzeniem tego podmodułu rozwiąż konflikt indeksu nadrzędnego.",
         submoduleInitializationUnavailable:
           "Ten podmoduł nie jest zainicjowany. Kasa lokalna nie może jej zainicjować.",
-        submoduleCheckoutDenied:
-          "To zamówienie podmodułu jest niedostępne dla tego projektu.",
+        submoduleCheckoutDenied: "To zamówienie podmodułu jest niedostępne dla tego projektu.",
         submodulePreserveChanges:
           "Zachowaj niezatwierdzone zmiany submodułu przed sprawdzeniem zatwierdzenia.",
-        submoduleCurrentUnavailable:
-          "Bieżące zatwierdzenie submodułu jest niedostępne.",
-        submoduleNoTarget:
-          "Ta obserwacja nie ma kwalifikującego się zatwierdzenia dla tego celu.",
+        submoduleCurrentUnavailable: "Bieżące zatwierdzenie submodułu jest niedostępne.",
+        submoduleNoTarget: "Ta obserwacja nie ma kwalifikującego się zatwierdzenia dla tego celu.",
         submoduleStale:
           "Zmieniono szczegóły podmodułu. Odśwież i przejrzyj ponownie tę transakcję.",
         submoduleInspectAgain:
           "Zanim ponownie spróbujesz tego dokonać, sprawdź szczegóły nowego podmodułu.",
         submoduleUnknown:
           "Wynik realizacji transakcji jest nieznany. Przed ponowną próbą sprawdź submoduł.",
-        submoduleUnsupported:
-          "Ten komputer nie obsługuje lokalnego sprawdzania submodułów.",
+        submoduleUnsupported: "Ten komputer nie obsługuje lokalnego sprawdzania submodułów.",
         submoduleDirty:
           "Zachowaj niezatwierdzone zmiany submodułu i rozwiąż konflikty indeksów przed sprawdzeniem zatwierdzenia.",
         submoduleTargetUnavailable:
           "Wybrane zatwierdzenie nie jest dostępne lokalnie w tym podmodule.",
-        submoduleRecursionUnavailable:
-          "Rekurencyjne sprawdzanie submodułu jest tutaj niedostępne.",
+        submoduleRecursionUnavailable: "Rekurencyjne sprawdzanie submodułu jest tutaj niedostępne.",
         submoduleMetadataDenied:
           "Metadane podmodułu nie są dostępne przy bieżącym dostępie tego projektu.",
         submoduleInvalidObservation:
@@ -4314,11 +4125,9 @@ export const pl = {
           "{{count}} podmoduły na tej stronie; {{total}} zarejestrowane w tej obserwacji",
         lfsFileDetails: "Szczegóły pliku LFS",
         lfsClose: "Zamknij",
-        lfsScope:
-          "Brak kontaktu z siecią. Nie sprawdzono dostępności narzędzia LFS.",
+        lfsScope: "Brak kontaktu z siecią. Nie sprawdzono dostępności narzędzia LFS.",
         lfsOrdinary: "Zwykła treść",
-        lfsPointerLike:
-          "Treść przypominająca wskaźnik bez atrybutu indeksu LFS",
+        lfsPointerLike: "Treść przypominająca wskaźnik bez atrybutu indeksu LFS",
         lfsPointerContent: "Zawartość wskaźnika LFS",
         lfsHydrated: "Treść zweryfikowana względem obiektu indeksowego LFS",
         lfsModified: "Treść różni się od indeksu obiektu LFS",
@@ -4363,22 +4172,18 @@ export const pl = {
         settingsAutoCrlf: "Konwersja zakończenia linii",
         settingsSafeCrlf: "Bezpieczeństwo zakończenia linii",
         settingsDefaultBranch: "Domyślna gałąź dla nowych repozytoriów",
-        settingsInspectAgain:
-          "Sprawdź świeże ustawienia repozytorium przed kolejną zmianą.",
+        settingsInspectAgain: "Sprawdź świeże ustawienia repozytorium przed kolejną zmianą.",
         settingsStale:
           "Ustawienia repozytorium zostały zmienione. Odśwież i przejrzyj tę zmianę ponownie.",
-        settingsExpired:
-          "Ta obserwacja ustawień wygasła. Odśwież przed sprawdzeniem zmiany.",
+        settingsExpired: "Ta obserwacja ustawień wygasła. Odśwież przed sprawdzeniem zmiany.",
         settingsUnavailable:
           "Ta wartość lokalna w repozytorium jest niejednoznaczna lub nieprawidłowa i nie można jej tutaj zmienić.",
         settingsWorktreeUnavailable:
           "Nie można było bezpiecznie obserwować ustawień drzewa roboczego. Edycja jest niedostępna.",
         settingsInvalid:
           "Wprowadź poprawną wartość tego ustawienia lub jawnie usuń wartość lokalną w repozytorium.",
-        settingsUnchanged:
-          "Wybierz inną wartość lub usuń ustawienie lokalne w repozytorium.",
-        settingsUnsupported:
-          "Ten komputer nie obsługuje zmian ustawień lokalnych w repozytorium.",
+        settingsUnchanged: "Wybierz inną wartość lub usuń ustawienie lokalne w repozytorium.",
+        settingsUnsupported: "Ten komputer nie obsługuje zmian ustawień lokalnych w repozytorium.",
         settingsRemove: "Usuń wartość lokalną repozytorium",
         settingsSave: "Zapisz wartość lokalną w repozytorium",
         settingsRemoveEffect:
@@ -4399,8 +4204,7 @@ export const pl = {
         settingsInvalidValue: "Niedostępne: nieprawidłowa wartość",
         settingsWorktreeValue: "Wartość drzewa roboczego",
         settingsEdit: "Edytuj wartość lokalną w repozytorium",
-        settingsWorktreeDisabled:
-          "Konfiguracja drzewa roboczego jest wyłączona.",
+        settingsWorktreeDisabled: "Konfiguracja drzewa roboczego jest wyłączona.",
         settingsWorktreeOverride:
           "Wartości drzewa roboczego mogą przesłaniać wartości lokalne w repozytorium. Nie są one tutaj edytowane.",
         settingsObservedScope:
@@ -4414,8 +4218,7 @@ export const pl = {
           "Wynik zmiany ustawień jest nieznany. Sprawdź świeże ustawienia repozytorium przed kolejną zmianą.",
       },
       label: "GitHub",
-      subtitle:
-        "Zmiany, historia, gałęzie, drzewa robocze i żądania ściągnięcia",
+      subtitle: "Zmiany, historia, gałęzie, drzewa robocze i żądania ściągnięcia",
       section: "GitHub widok",
       notGit:
         "Kontrole GitHub wymagają repozytorium Git. Pliki pozostają dostępne w Eksploratorze.",
@@ -4434,8 +4237,7 @@ export const pl = {
       currentBranch: "Obecny oddział",
       upToDate: "Na bieżąco z {{upstream}}",
       selectCommit: "Wybierz zatwierdzenie",
-      selectCommitHint:
-        "Wybierz zatwierdzenie z historii, aby przejrzeć zmiany w nim zawarte.",
+      selectCommitHint: "Wybierz zatwierdzenie z historii, aby przejrzeć zmiany w nim zawarte.",
       loading: "Ładowanie repozytorium…",
       retry: "Spróbuj ponownie",
       refresh: "Odśwież",
@@ -4446,8 +4248,7 @@ export const pl = {
         back: "Powrót do repozytorium",
         allTopics: "Wszystkie tematy",
         search: "Wyszukaj Git pomoc",
-        noResults:
-          "Żaden temat nie pasuje. Wypróbuj polecenie Git lub krótszą frazę.",
+        noResults: "Żaden temat nie pasuje. Wypróbuj polecenie Git lub krótszą frazę.",
         language:
           "Git przewodniki są obecnie w języku angielskim. Przykłady wyjaśniają polecenia terminala; nie prowadzą ich.",
         inAmble: "W Amble",
@@ -4460,8 +4261,7 @@ export const pl = {
         related: "Powiązane tematy",
         loading: "Ładowanie Git pomocy…",
       },
-      offline:
-        "Komputer odłączony. Wyświetlanie ostatnich znanych danych repozytorium.",
+      offline: "Komputer odłączony. Wyświetlanie ostatnich znanych danych repozytorium.",
       statusError:
         "Nie można wczytać stanu repozytorium. Użyj opcji Odśwież, aby spróbować ponownie.",
       detachedHead: "Odłączona GŁOWA",
@@ -4483,10 +4283,8 @@ export const pl = {
       remote: "Zdalny",
       branchSync: "{{ahead}} przed nami · {{behind}} za pilotem",
       noCommits: "Żadne zatwierdzenia nie pasują do tego widoku.",
-      historyLimit:
-        "Zatwierdzenia przed bazą i 10 najnowszych zatwierdzeń bazowych.",
-      historyUnsupported:
-        "Zaktualizuj komputer, aby wyświetlić historię zatwierdzeń.",
+      historyLimit: "Zatwierdzenia przed bazą i 10 najnowszych zatwierdzeń bazowych.",
+      historyUnsupported: "Zaktualizuj komputer, aby wyświetlić historię zatwierdzeń.",
       historyError: "Nie można wczytać historii zatwierdzeń.",
       switchBranch: "Zmień oddział",
       searchBranches: "Przeszukuj oddziały lokalne i zdalne",
@@ -4508,8 +4306,7 @@ export const pl = {
       archivesArchiveUnavailable:
         "Archiwizacja jest niedostępna do czasu sprawdzenia obecnego, zarządzanego i odblokowanego połączonego drzewa roboczego.",
       worktreesTitle: "Amble drzewa robocze",
-      worktreesScope:
-        "Obszary robocze dla tego projektu zarejestrowane w Amble na tym komputerze.",
+      worktreesScope: "Obszary robocze dla tego projektu zarejestrowane w Amble na tym komputerze.",
       worktree: "Drzewo pracy",
       localCheckout: "Lokalny obszar roboczy",
       newWorkspace: "Nowe",
@@ -4584,8 +4381,7 @@ export const pl = {
       sending: "Wysyłam opinię ({{count}})",
       chooseAgent: "Wybierz agenta",
       sent: "Opinia wysłana do {{recipient}}",
-      "no-agents":
-        "Otwórz kartę agenta w tym obszarze roboczym, aby wysłać opinię.",
+      "no-agents": "Otwórz kartę agenta w tym obszarze roboczym, aby wysłać opinię.",
       disconnected: "Połącz się z gospodarzem, aby przesłać opinię.",
       "no-context": "Zapisane komentarze nie pasują już do tej różnicy.",
       failed: "Nie udało się wysłać opinii. Spróbuj ponownie.",
@@ -4611,8 +4407,7 @@ export const pl = {
     options: "Ustawienia",
     host: "Gospodarz",
     refreshFailed: "Nie można odświeżyć użycia",
-    notFetched:
-      "Jeszcze nie sprawdzone. {{source}} aktualizacje użytkowania tylko po odświeżeniu.",
+    notFetched: "Jeszcze nie sprawdzone. {{source}} aktualizacje użytkowania tylko po odświeżeniu.",
     noHosts: "Brak podłączonych hostów",
     agentError: "Nie można załadować wykorzystania: {{reason}}",
     pin: "Przypnij",
@@ -4718,8 +4513,7 @@ export const pl = {
     enableBuiltInDaemon: "Włącz wbudowanego demona",
     projects: "Projekty",
     projectList: {
-      hostLoadFailed:
-        "Nie można załadować projektów z hosta {{hostName}}: {{message}}",
+      hostLoadFailed: "Nie można załadować projektów z hosta {{hostName}}: {{message}}",
       editProject: "Edytuj {{projectName}}",
     },
     groupInfo: "O {{title}}",
@@ -4770,32 +4564,26 @@ export const pl = {
         sources: {
           explorerFiles: {
             label: "Kliknięcie pliku na pasku bocznym Eksploratora",
-            description:
-              "Otwórz pliki wybrane na pasku bocznym Eksploratora obok swojej pracy",
+            description: "Otwórz pliki wybrane na pasku bocznym Eksploratora obok swojej pracy",
           },
           diffs: {
-            label:
-              "Kliknięcie zmiany na pasku bocznym Eksploratora lub na czacie",
-            description:
-              "Otwórz różnice z rozmów Eksploratora i agentów obok swojej pracy",
+            label: "Kliknięcie zmiany na pasku bocznym Eksploratora lub na czacie",
+            description: "Otwórz różnice z rozmów Eksploratora i agentów obok swojej pracy",
           },
           chatFiles: {
             label: "Kliknięcie pliku na czacie agenta",
-            description:
-              "Otwórz łącza do plików i pliki wywołań narzędzi obok konwersacji",
+            description: "Otwórz łącza do plików i pliki wywołań narzędzi obok konwersacji",
           },
           diffFiles: {
             label: "Kliknięcie pliku w pliku różnicowym",
-            description:
-              "Pliki open source wybrane z znajdującego się obok pliku różnicowego",
+            description: "Pliki open source wybrane z znajdującego się obok pliku różnicowego",
           },
           subagents: {
             label: "Kliknięcie subagenta na czacie agenta",
             description: "Otwórz podagentów obok swojego agenta nadrzędnego",
           },
           pullRequests: {
-            label:
-              "Kliknięcie żądania ściągnięcia na pasku bocznym Eksploratora",
+            label: "Kliknięcie żądania ściągnięcia na pasku bocznym Eksploratora",
             description: "Otwórz szczegóły żądania ściągnięcia obok zmian",
           },
           serviceUrls: {
@@ -4821,8 +4609,7 @@ export const pl = {
       title: "Powiadomienia",
       enabled: {
         label: "Włącz powiadomienia",
-        description:
-          "Otrzymuj powiadomienia od agentów, terminali i wtyczek na tym urządzeniu",
+        description: "Otrzymuj powiadomienia od agentów, terminali i wtyczek na tym urządzeniu",
         pausedDescription:
           "Wszystkie powiadomienia, łącznie z wtyczkami, są wstrzymane na tym urządzeniu",
       },
@@ -4853,11 +4640,9 @@ export const pl = {
         title: "Wtyczki",
         enabled: {
           label: "Powiadomienia o wtyczkach",
-          description:
-            "Zezwalaj zainstalowanym wtyczkom na wysyłanie powiadomień",
+          description: "Zezwalaj zainstalowanym wtyczkom na wysyłanie powiadomień",
         },
-        empty:
-          "Zainstalowane wtyczki pojawiają się tutaj, więc możesz je wyciszyć indywidualnie",
+        empty: "Zainstalowane wtyczki pojawiają się tutaj, więc możesz je wyciszyć indywidualnie",
       },
       legacyHostTitle: "Zaktualizuj hosta, aby uzyskać preferencje push",
       legacyHostHint:
@@ -4904,8 +4689,7 @@ export const pl = {
       },
       delivery: {
         title: "Stan dostawy",
-        disconnected:
-          "Podłącz ponownie ten komputer, aby zastosować zmiany w powiadomieniach.",
+        disconnected: "Podłącz ponownie ten komputer, aby zastosować zmiany w powiadomieniach.",
         oldHost:
           "Zaktualizuj hosta Amble tego komputera, aby móc korzystać z ustawień powiadomień.",
       },
@@ -4949,8 +4733,7 @@ export const pl = {
         loading: "Ładowanie ustawień uruchamiania...",
         saving: "Oszczędność...",
         development: "Dostępne w zainstalowanej aplikacji komputerowej",
-        approval:
-          "Zezwól na Amble w macOS Ustawienia systemowe > Ogólne > Elementy logowania",
+        approval: "Zezwól na Amble w macOS Ustawienia systemowe > Ogólne > Elementy logowania",
         blocked: "Włącz Amble w Windows Ustawienia > Aplikacje > Uruchamianie",
         loadFailed:
           "Nie można wczytać ustawień uruchamiania. Spróbuj ponownie. (DESKTOP_STARTUP_READ_FAILED)",
@@ -4964,8 +4747,7 @@ export const pl = {
         hint: "Sprawdzaj co 5 godzin i instaluj na tym komputerze aktualizacje obsługiwane przez Amble. Uruchamianie sesji i niestandardowe CLI polecenia pozostają niezmienione.",
         loading: "Ładowanie ustawień aktualizacji tego komputera…",
         saving: "Zapisywanie…",
-        offline:
-          "Połącz się z tym komputerem, aby zmienić automatyczne aktualizacje.",
+        offline: "Połącz się z tym komputerem, aby zmienić automatyczne aktualizacje.",
         unavailable:
           "Nie można załadować ustawień aktualizacji tego komputera. Połącz się ponownie, aby spróbować jeszcze raz.",
         failed:
@@ -5102,10 +4884,8 @@ export const pl = {
           source: "Źródło",
           version: "Wersja",
           warningTitle: "Działa z Twoim dostępem w {{host}}",
-          warningDescription:
-            "Wtyczki nie są piaskownicą. Instaluj tylko zaufany kod.",
-          turnsOn:
-            "Wtyczki nie są piaskownicą. Instalacja włącza także wtyczki.",
+          warningDescription: "Wtyczki nie są piaskownicą. Instaluj tylko zaufany kod.",
+          turnsOn: "Wtyczki nie są piaskownicą. Instalacja włącza także wtyczki.",
           reviewNotesWarning:
             "Ta wersja zawiera {{count}} uwagi do recenzji. Sprawdź kartę wyników przed instalacją.",
         },
@@ -5169,12 +4949,9 @@ export const pl = {
               passed: "zakończono pomyślnie",
               capabilities: "Możliwości i dostęp",
             },
-            noIssues:
-              "Podczas przeglądu wersji {{version}} nie znaleziono żadnych problemów.",
-            notesCount:
-              "{{count}} Znaleziono notatki kontrolne dla wersji {{version}}.",
-            unreviewedSummary:
-              "Ta wersja nie przeszła jeszcze pełnej, ustrukturyzowanej recenzji.",
+            noIssues: "Podczas przeglądu wersji {{version}} nie znaleziono żadnych problemów.",
+            notesCount: "{{count}} Znaleziono notatki kontrolne dla wersji {{version}}.",
+            unreviewedSummary: "Ta wersja nie przeszła jeszcze pełnej, ustrukturyzowanej recenzji.",
             reviewPr: "Recenzja PR",
             baselineTitle: "Zrecenzowano w dniu {{date}}",
             baselineBody:
@@ -5215,8 +4992,7 @@ export const pl = {
         blockedTitle: "Zablokowano na tym urządzeniu",
         blockedDescription:
           "Ta wtyczka działa na hoście, ale jej kod aplikacji jest tutaj zablokowany.",
-        surfaceBlocked:
-          "Kod aplikacji dla tej wtyczki jest zablokowany na tym urządzeniu.",
+        surfaceBlocked: "Kod aplikacji dla tej wtyczki jest zablokowany na tym urządzeniu.",
         allowAction: "Zezwól na tym urządzeniu",
         blockAction: "Zablokuj na tym urządzeniu",
         allowedToast: "Dozwolone {{name}} na tym urządzeniu",
@@ -5269,14 +5045,12 @@ export const pl = {
         globalDisabled: "Wtyczki wyłączone",
       },
       removeConfirmTitle: "Odinstalować {{name}}?",
-      removeConfirmMessage:
-        "Pobrane pliki i ustawienia na tym hoście zostaną usunięte.",
+      removeConfirmMessage: "Pobrane pliki i ustawienia na tym hoście zostaną usunięte.",
       removeConfirmLocalMessage:
         "Jego ustawienia zostały usunięte. Jego folder pozostaje na dysku.",
       states: {
         offlineTitle: "Host wtyczki jest offline",
-        offlineDescription:
-          "Połącz się ponownie z tym hostem, aby zarządzać jego wtyczkami.",
+        offlineDescription: "Połącz się ponownie z tym hostem, aby zarządzać jego wtyczkami.",
         updateTitle: "Zaktualizuj tego hosta, aby zarządzać wtyczkami",
         sourceUpdateTitle: "Zaktualizuj tego hosta, aby zainstalować wtyczki",
         loading: "Ładowanie wtyczek…",
@@ -5306,8 +5080,7 @@ export const pl = {
         agentTools: "{{count}} działania agenta",
         ownerOnly:
           "Działania agenta korzystają z uprawnień Pełny dostęp. Sesje programistów i tylko aplikacji pozostają odrzucane.",
-        trust:
-          "Zainstalowane wtyczki uruchamiają zaufany kod na tym komputerze.",
+        trust: "Zainstalowane wtyczki uruchamiają zaufany kod na tym komputerze.",
       },
       sourceHint: "Wprowadź źródło do zainstalowania.",
     },
@@ -5324,8 +5097,7 @@ export const pl = {
       modelHint:
         "Używany jest tylko ten model. Jeśli się nie powiedzie, Amble nie próbuje innego modelu",
       instructions: "Instrukcje",
-      instructionsHint:
-        "Stosowane do wszystkich wygenerowanych metadanych na tym hoście",
+      instructionsHint: "Stosowane do wszystkich wygenerowanych metadanych na tym hoście",
       instructionsPlaceholder:
         "Przykład: napisz w języku chińskim uproszczonym. Zachowaj spójność fraz w tytułach i zatwierdzeniach. Nie używaj myślników.",
       docs: "Dokumenty",
@@ -5372,8 +5144,7 @@ export const pl = {
         savedKeyPlaceholder: "Zapisano",
         missingKey: "Brak klucza API.",
         baseUrl: "Baza URL",
-        baseUrlHint:
-          "Dla serwerów zgodnych z OpenAI. Pozostaw puste, aby użyć OpenAI.",
+        baseUrlHint: "Dla serwerów zgodnych z OpenAI. Pozostaw puste, aby użyć OpenAI.",
       },
       models: {
         loading: "Ładowanie modeli głosu...",
@@ -5390,8 +5161,7 @@ export const pl = {
         delete: "Usuń",
         deleteAction: "Usuń {{label}}",
         deleteTitle: "Usunąć {{label}}?",
-        deleteMessage:
-          "To zwalnia {{size}}. Możesz pobrać go ponownie później.",
+        deleteMessage: "To zwalnia {{size}}. Możesz pobrać go ponownie później.",
         languages: "{{label}} języki",
         moreLanguages: "{{languages}} i {{count}} więcej",
       },
@@ -5419,8 +5189,7 @@ export const pl = {
         },
       },
       hostedSection: "Hostowany głos",
-      hostedNoComputer:
-        "Podłącz komputer, aby zobaczyć limit udostępnianego głosu.",
+      hostedNoComputer: "Podłącz komputer, aby zobaczyć limit udostępnianego głosu.",
       hostedUnknown: "Ten komputer nie zgłasza limitu hostowanego głosu.",
       hostedUnlimited: "Uwzględnione w Twoim planie na {{computerName}}.",
       hostedRemaining: "{{minutes}} pozostało min dla {{computerName}}.",
@@ -5434,8 +5203,7 @@ export const pl = {
       computerSection: "Komputer: {{computerName}}",
       computerSectionNone: "Komputer",
       needsUpdate: "Ten komputer wymaga aktualizacji",
-      ownerRequired:
-        "Ustawienia głosu wymagają pełnego dostępu na tym komputerze.",
+      ownerRequired: "Ustawienia głosu wymagają pełnego dostępu na tym komputerze.",
       offlineLastKnown:
         "Komputer offline. Wyświetlanie ostatnich znanych ustawień głosu; połącz się ponownie, aby je zmienić.",
       audioSection: "Audio",
@@ -5458,8 +5226,7 @@ export const pl = {
       sending: "WYSYŁANIE",
       setup: {
         label: "Konfiguracja pierwszego uruchomienia",
-        description:
-          "Przejdź jeszcze raz przez wygląd, dostawców, projekty i parowanie telefonów",
+        description: "Przejdź jeszcze raz przez wygląd, dostawców, projekty i parowanie telefonów",
         action: "Pokaż konfigurację ponownie",
       },
       botsLayout: {
@@ -5485,8 +5252,7 @@ export const pl = {
         description:
           "Karty korzystające z tego samego profilu udostępniają dane logowania i dane witryn",
         defaultHint: "Używany przez nowe karty przeglądarki",
-        defaultWithTabsHint:
-          "Używane przez nowe karty przeglądarki · {{count}} otwarte",
+        defaultWithTabsHint: "Używane przez nowe karty przeglądarki · {{count}} otwarte",
         openTabs: "{{count}} otwarte",
         clear: "Wyczyść dane przeglądarki",
         clearData: "Wyczyść dane",
@@ -5520,8 +5286,7 @@ export const pl = {
             "Gdy agent jest uruchomiony, klawisz Enter przerywa. Kolejki Command/Ctrl+Enter.",
           steer:
             "Gdy agent jest uruchomiony, Enter steruje aktywnym zakrętem. Kolejki Command/Ctrl+Enter.",
-          queue:
-            "Gdy agent jest uruchomiony, wprowadź kolejki. Command/Ctrl+Enter przesyła.",
+          queue: "Gdy agent jest uruchomiony, wprowadź kolejki. Command/Ctrl+Enter przesyła.",
         },
         commandEnterDescriptions: {
           interrupt:
@@ -5604,8 +5369,7 @@ export const pl = {
         scope:
           "Zamknij bezczynne podglądy i zatrzymaj hostowane aplikacje na {{computerName}}. Nigdy nie wyłącza automatycznego zamykania w przypadku braku aktywności.",
         local: "Limit czasu bezczynności sieci LAN",
-        localHint:
-          "Ten komputer i bezpośrednie połączenia. Wartość domyślna: 2 godziny.",
+        localHint: "Ten komputer i bezpośrednie połączenia. Wartość domyślna: 2 godziny.",
         relay: "Limit czasu bezczynności przekaźnika",
         relayHint: "Połączenia poprzez przekaźnik. Wartość domyślna: 30 minut.",
         compatibility: "Kompatybilność przeglądarki",
@@ -5615,8 +5379,7 @@ export const pl = {
         minutes: "{{count}} minut",
         hours_one: "{{count}} godzina",
         hours_other: "{{count}} godzin",
-        disconnected:
-          "Połącz się z {{computerName}}, aby zmienić limity czasowe podglądu.",
+        disconnected: "Połącz się z {{computerName}}, aby zmienić limity czasowe podglądu.",
         loading: "Ładowanie limitów czasowych podglądu…",
         saving: "Zapisywanie limitów czasowych podglądu…",
         updateRequired:
@@ -5636,8 +5399,7 @@ export const pl = {
       app: {
         title: "Diagnostyka aplikacji",
         rowTitle: "Diagnostyka aplikacji",
-        rowHint:
-          "Zbierz szczegóły połączenia, demona, dostawcy, pulpitu i dziennika",
+        rowHint: "Zbierz szczegóły połączenia, demona, dostawcy, pulpitu i dziennika",
         run: "Uruchom",
         running: "Uruchamiam diagnostykę...",
         copyLabel: "diagnostyczny",
@@ -5706,19 +5468,14 @@ export const pl = {
           reopen: "Otworzyć na nowo",
         },
         followUpRetry: "Ponów działanie, które się nie powiodło.",
-        followUpRegrant:
-          "Przyznaj dostęp ponownie w sekcji Urządzenia i dostęp.",
-        followUpRestart:
-          "Uruchom ponownie aplikację lub usługę, która uległa awarii.",
+        followUpRegrant: "Przyznaj dostęp ponownie w sekcji Urządzenia i dostęp.",
+        followUpRestart: "Uruchom ponownie aplikację lub usługę, która uległa awarii.",
         recentTitle: "Najnowsze problemy",
-        recentSubtitle:
-          "Przeglądaj i rozwiązuj problemy z połączeniem i dostępem.",
+        recentSubtitle: "Przeglądaj i rozwiązuj problemy z połączeniem i dostępem.",
         quickAll: "Wszystkie problemy",
         quickUnresolved: "Nie rozwiązany",
-        localSource:
-          "Nagrano na tym urządzeniu. Amble nie zbiera logów z innych komputerów.",
-        scopedSource:
-          "Wyświetlane są tylko problemy z udostępnionych aplikacji.",
+        localSource: "Nagrano na tym urządzeniu. Amble nie zbiera logów z innych komputerów.",
+        scopedSource: "Wyświetlane są tylko problemy z udostępnionych aplikacji.",
         whatToDoNext: "Co dalej robić",
         technicalDetails: "Szczegóły techniczne",
         techCode: "Kod",
@@ -5763,8 +5520,7 @@ export const pl = {
         },
         descriptions: {
           automatic: "Sprawdzaj i pobieraj aktualizacje w tle",
-          notify:
-            "Sprawdź dostępność aktualizacji, ale pobieraj tylko wtedy, gdy tak zdecydujesz",
+          notify: "Sprawdź dostępność aktualizacji, ale pobieraj tylko wtedy, gdy tak zdecydujesz",
           off: "Nigdy nie sprawdzaj automatycznie. Sprawdź tylko po kliknięciu przycisku Sprawdź",
         },
       },
@@ -5787,8 +5543,7 @@ export const pl = {
         check: "Sprawdzać",
         checking: "Kontrola...",
         alertTitle: "Błąd",
-        alertMessage:
-          "Nie można otworzyć okna dialogowego potwierdzenia aktualizacji.",
+        alertMessage: "Nie można otworzyć okna dialogowego potwierdzenia aktualizacji.",
         automaticDownload: "Pobierz aktualizacje automatycznie",
         automaticDownloadDescription:
           "Pobierz aktualizacje w tle i zastosuj je po ponownym uruchomieniu Amble",
@@ -5818,16 +5573,14 @@ export const pl = {
       },
       chatOutline: {
         title: "Nawigacja na czacie",
-        description:
-          "Wyświetl podgląd monitów i przejdź do wcześniejszych wiadomości",
+        description: "Wyświetl podgląd monitów i przejdź do wcześniejszych wiadomości",
       },
       sidebar: {
         view: {
           title: "Widok paska bocznego",
           label: "Pogląd",
           default: "Widok domyślny",
-          unavailable:
-            "Wybrany widok jest niedostępny lub wyłączony. Wyświetlam widok domyślny.",
+          unavailable: "Wybrany widok jest niedostępny lub wyłączony. Wyświetlam widok domyślny.",
         },
         header: {
           title: "Chodnikowiec",
@@ -5852,8 +5605,7 @@ export const pl = {
           "Używane w całej aplikacji. Pozostaw puste dla ustawień domyślnych systemu",
         interfaceFontAccessibility: "Rodzina czcionek interfejsu",
         interfaceSize: "Rozmiar interfejsu",
-        interfaceSizeHint:
-          "Używany do nawigacji, elementów sterujących i etykiet",
+        interfaceSizeHint: "Używany do nawigacji, elementów sterujących i etykiet",
         interfaceSizeAccessibility: "Rozmiar czcionki interfejsu",
         contentSize: "Rozmiar treści",
         contentSizeHint: "Używany do tekstu czatu i renderowany Markdown",
@@ -5885,16 +5637,14 @@ export const pl = {
         contentWidthAccessibility: "Szerokość treści w pikselach",
         reset: "Resetuj",
         resetAccessibility: "Zresetuj szerokość zawartości do domyślnej",
-        contentWidthError:
-          "Wprowadź numeryczną szerokość treści od {{min}} do {{max}} pikseli.",
+        contentWidthError: "Wprowadź numeryczną szerokość treści od {{min}} do {{max}} pikseli.",
       },
       syntax: {
         title: "Składnia",
         highlightTheme: "Zaznacz motyw",
         highlightThemeHint: "Kolory kodu, niezależne od motywu aplikacji",
         highlightThemeAccessibility: "Wyróżnij motyw: {{value}}",
-        previewAccessibility:
-          "Podgląd na żywo typografii treści, motywu składni i czcionki kodu",
+        previewAccessibility: "Podgląd na żywo typografii treści, motywu składni i czcionki kodu",
         previewContent: "Czytelna treść i podgląd kodu",
       },
       composerIndicator: {
@@ -5906,8 +5656,7 @@ export const pl = {
           usage: "Stosowanie",
         },
         descriptions: {
-          "context-and-usage":
-            "Pierścień: użyty kontekst. Numer: wybrane użycie konta.",
+          "context-and-usage": "Pierścień: użyty kontekst. Numer: wybrane użycie konta.",
           context: "Pierścień i numer: użyty kontekst.",
           usage: "Dzwonek i numer: wybrane użycie konta.",
         },
@@ -5924,14 +5673,12 @@ export const pl = {
         reset: "Zresetuj wygląd terminala",
         importTitle: "Importuj wygląd Ghostty",
         chooseFile: "Wybierz plik konfiguracyjny",
-        pasteOnDevice:
-          "Wklej poniżej tekst konfiguracji, aby zaimportować go na to urządzenie.",
+        pasteOnDevice: "Wklej poniżej tekst konfiguracji, aby zaimportować go na to urządzenie.",
         configText: "Ghostty tekst konfiguracji",
         review: "Przejrzyj import",
         changes: "Zmiany do zastosowania",
         noChanges: "Nie znaleziono obsługiwanych ustawień wyglądu.",
-        unsupported:
-          "Linia {{line}}: {{key}} nie jest obsługiwana i zostanie pominięta.",
+        unsupported: "Linia {{line}}: {{key}} nie jest obsługiwana i zostanie pominięta.",
         applyImport: "Zastosuj sprawdzony wygląd",
         preview: "Podgląd wyglądu terminala",
         invalidField:
@@ -5949,8 +5696,7 @@ export const pl = {
           reviewChanged:
             "Tekst konfiguracji został zmieniony. Przejrzyj go ponownie przed złożeniem wniosku.",
           invalidFields: "Napraw zaznaczone pola wyglądu przed zapisaniem.",
-          fileFailed:
-            "Nie można odczytać wybranego pliku. Wybierz ponownie lub wklej tekst.",
+          fileFailed: "Nie można odczytać wybranego pliku. Wybierz ponownie lub wklej tekst.",
           tooLarge: "Tekst konfiguracji musi mieć rozmiar 64 KiB lub mniejszy.",
         },
         fields: {
@@ -5984,8 +5730,7 @@ export const pl = {
     shortcuts: {
       dialogTitle: "Skróty",
       searchPlaceholder: "Wyszukaj skróty",
-      unavailableOnMobile:
-        "Skróty klawiaturowe są dostępne tylko na komputerze",
+      unavailableOnMobile: "Skróty klawiaturowe są dostępne tylko na komputerze",
       capturePrompt: "Naciśnij skrót...",
       captureIndexPrompt: "Zakończ cyfrą od 1 do 9.",
       unassigned: "Nie ustawiono",
@@ -6017,8 +5762,7 @@ export const pl = {
         closeCurrentTab: "Zamknij bieżącą kartę",
         jumpToWorkspace: "Przejdź do obszaru roboczego",
         switchRecentWorkspace: "Przełącz ostatni obszar roboczy",
-        switchRecentWorkspaceReverse:
-          "Przełącz ostatni obszar roboczy (odwrotnie)",
+        switchRecentWorkspaceReverse: "Przełącz ostatni obszar roboczy (odwrotnie)",
         jumpToTab: "Przejdź do zakładki",
         previousWorkspace: "Poprzedni obszar roboczy",
         nextWorkspace: "Następny obszar roboczy",
@@ -6063,8 +5807,7 @@ export const pl = {
         showKeyboardShortcuts:
           "Dostępne, gdy fokus nie znajduje się w polu tekstowym lub terminalu.",
         closeRemoteDesktop: "Rozłącza aktywną sesję pulpitu zdalnego.",
-        exitRemoteDesktopFullscreen:
-          "Pozostawia połączoną sesję pulpitu zdalnego.",
+        exitRemoteDesktopFullscreen: "Pozostawia połączoną sesję pulpitu zdalnego.",
       },
     },
     integrations: {
@@ -6083,8 +5826,7 @@ export const pl = {
         description: "Przeczytaj Slack wątki, do których linkujesz",
       },
       teams: {
-        description:
-          "Przeczytaj wątki Microsoft Teams, do których prowadzi link",
+        description: "Przeczytaj wątki Microsoft Teams, do których prowadzi link",
       },
       discord: {
         description:
@@ -6121,8 +5863,7 @@ export const pl = {
         tokenPlaceholder: "Wklej swój token dostępu",
         showToken: "Pokaż token",
         hideToken: "Ukryj token",
-        tokenHint:
-          "Wklej token, którego host może użyć do odczytania wiadomości.",
+        tokenHint: "Wklej token, którego host może użyć do odczytania wiadomości.",
         save: "Zapisz",
         saving: "Oszczędność...",
         saveFailed: "Nie udało się zapisać tokena.",
@@ -6153,8 +5894,7 @@ export const pl = {
     },
     host: {
       password: {
-        guidance:
-          "Usuń tego hosta i dodaj go ponownie, podając hasło, o które prosi ten demon.",
+        guidance: "Usuń tego hosta i dodaj go ponownie, podając hasło, o które prosi ten demon.",
       },
       appearance: {
         title: "Wygląd",
@@ -6190,10 +5930,8 @@ export const pl = {
           uploaded: "Przesłana ikona",
           uploading: "Przesyłanie…",
           errors: {
-            HOST_ICON_INVALID:
-              "Wybierz jeden prawidłowy plik .ico. (HOST_ICON_INVALID)",
-            HOST_ICON_TOO_LARGE:
-              "Wybierz plik .ico mniejszy niż 1 MB. (HOST_ICON_TOO_LARGE)",
+            HOST_ICON_INVALID: "Wybierz jeden prawidłowy plik .ico. (HOST_ICON_INVALID)",
+            HOST_ICON_TOO_LARGE: "Wybierz plik .ico mniejszy niż 1 MB. (HOST_ICON_TOO_LARGE)",
             HOST_ICON_UPLOAD_FAILED:
               "Nie można przesłać ikony. Spróbuj ponownie. (HOST_ICON_UPLOAD_FAILED)",
           },
@@ -6227,10 +5965,8 @@ export const pl = {
         preview: {
           workspaceName: "mój obszar roboczy",
           hidden: "Ukryty: brak plakietki na pasku bocznym.",
-          rowOff:
-            "Etykiety komputerów są wyłączone dla wierszy paska bocznego.",
-          singleHost:
-            "Pokazuje się, gdy na pasku bocznym znajduje się drugi komputer.",
+          rowOff: "Etykiety komputerów są wyłączone dla wierszy paska bocznego.",
+          singleHost: "Pokazuje się, gdy na pasku bocznym znajduje się drugi komputer.",
           label: "Zapowiedź",
         },
       },
@@ -6261,25 +5997,20 @@ export const pl = {
       pairDevices: {
         rowTitle: "Sparuj urządzenie",
         title: "Sparuj urządzenia",
-        rowHint:
-          "Zeskanuj kod QR lub skopiuj link, aby połączyć telefon z tym hostem",
+        rowHint: "Zeskanuj kod QR lub skopiuj link, aby połączyć telefon z tym hostem",
       },
       skills: {
         sectionTitle: "Umiejętności",
         title: "Amble umiejętności",
-        description:
-          "Zainstaluj dołączoną pomoc, wtyczki i umiejętności orkiestracji",
+        description: "Zainstaluj dołączoną pomoc, wtyczki i umiejętności orkiestracji",
         docs: "Umiejętności",
         openDocs: "Otwarta dokumentacja umiejętności",
-        unavailable:
-          "Połącz się z tym hostem, aby zarządzać umiejętnościami orkiestracji",
-        unsupported:
-          "Zaktualizuj tego hosta, aby zarządzać umiejętnościami orkiestracji",
+        unavailable: "Połącz się z tym hostem, aby zarządzać umiejętnościami orkiestracji",
+        unsupported: "Zaktualizuj tego hosta, aby zarządzać umiejętnościami orkiestracji",
         statusFailed: "Nie można sprawdzić stanu umiejętności orkiestracji.",
         updateFailed: "Nie można zaktualizować umiejętności orkiestracji.",
         uninstallFailed: "Nie można odinstalować umiejętności orkiestracji.",
-        saveSelectionFailed:
-          "Nie można zapisać wybranych umiejętności orkiestracji.",
+        saveSelectionFailed: "Nie można zapisać wybranych umiejętności orkiestracji.",
         updateAvailable: "Dostępna aktualizacja",
         updateTitle: "Zaktualizować Amble umiejętności?",
         uninstallTitle: "Odinstalować Amble umiejętności?",
@@ -6320,10 +6051,8 @@ export const pl = {
             "Umiejętności w {{computer}} i zarejestrowanych projektach. Umiejętności projektowe dotyczą agentów pracujących w tym projekcie.",
           projectLabel: "Projekt: {{project}}",
           computerLabel: "Komputer: {{computer}}",
-          unsupported:
-            "Zaktualizuj ten komputer, aby przeglądać i edytować umiejętności.",
-          offline:
-            "Połącz się z tym komputerem, aby zobaczyć jego umiejętności.",
+          unsupported: "Zaktualizuj ten komputer, aby przeglądać i edytować umiejętności.",
+          offline: "Połącz się z tym komputerem, aby zobaczyć jego umiejętności.",
           offlineDraft:
             "Ten komputer jest offline. Twój niezapisany projekt umiejętności powróci, gdy ponownie się połączy.",
           ownerOnly:
@@ -6338,8 +6067,7 @@ export const pl = {
           noResults: "Żadne umiejętności nie pasują do tych filtrów.",
           loading: "Ładowanie umiejętności…",
           loadFailed: "Nie można załadować umiejętności z tego komputera.",
-          missing:
-            "Ta umiejętność nie jest już dostępna na tym komputerze. Odśwież listę.",
+          missing: "Ta umiejętność nie jest już dostępna na tym komputerze. Odśwież listę.",
           empty: "Brak pasujących umiejętności na tym komputerze.",
           choose: "Wybierz umiejętność, aby przeczytać jej instrukcje.",
           bundled: "Amble w pakiecie",
@@ -6357,8 +6085,7 @@ export const pl = {
             "BunInstrukcje dled są zarządzane przez Amble. Usuń tę umiejętność z agentów lub edytuj własną kopię umiejętności.",
           edit: "Edytuj instrukcje",
           reload: "Załaduj najnowsze",
-          unsavedDraft:
-            "Zapisz lub anuluj wersję roboczą przed wybraniem innej umiejętności.",
+          unsavedDraft: "Zapisz lub anuluj wersję roboczą przed wybraniem innej umiejętności.",
           saveFailed:
             "Nie można zapisać instrukcji umiejętności. Twoja wersja robocza nadal tu jest.",
           conflict:
@@ -6372,18 +6099,15 @@ export const pl = {
             "Usuń SKILL.md {{name}} na {{computer}}. Jego pliki towarzyszące pozostają w folderze umiejętności.",
           removeProjectEffect:
             "Usuń SKILL.md użytkownika {{name}} z projektu {{project}} na {{computer}}. Jego pliki towarzyszące pozostają w folderze umiejętności.",
-          removeFailed:
-            "Nie można usunąć umiejętności. Odśwież i spróbuj ponownie.",
+          removeFailed: "Nie można usunąć umiejętności. Odśwież i spróbuj ponownie.",
         },
         updateFallback: "Zsynchronizuj dołączone umiejętności z tym hostem.",
       },
       tools: {
         instructionsTitle: "Instrukcje",
         toolsTitle: "Narzędzia agenta",
-        pluginNote:
-          "Narzędzia dodane przez wtyczki również podążają za narzędziami Włącz",
-        updateHostForGroups:
-          "Zaktualizuj ten host, aby skonfigurować poszczególne grupy narzędzi",
+        pluginNote: "Narzędzia dodane przez wtyczki również podążają za narzędziami Włącz",
+        updateHostForGroups: "Zaktualizuj ten host, aby skonfigurować poszczególne grupy narzędzi",
         groups: {
           orchestration: {
             title: "Orkiestracja",
@@ -6441,12 +6165,10 @@ export const pl = {
         },
       },
       workspaces: {
-        unavailable:
-          "Połącz się z tym hostem, aby zarządzać obszarami roboczymi",
+        unavailable: "Połącz się z tym hostem, aby zarządzać obszarami roboczymi",
       },
       terminalProfiles: {
-        unavailable:
-          "Połącz się z tym hostem, aby zarządzać profilami terminali",
+        unavailable: "Połącz się z tym hostem, aby zarządzać profilami terminali",
         sectionTitle: "Profile terminali",
         editProfile: "Edytuj profil",
         addProfileTitle: "Dodaj profil terminala",
@@ -6475,8 +6197,7 @@ export const pl = {
         sectionDescription:
           "Zapisz ustawienia agenta, które możesz szybko wybrać i których agenci mogą używać do delegowania pracy",
         unavailable: "Połącz się z tym hostem, aby zarządzać profilami agentów",
-        unsupported:
-          "Na tym hoście działa demon, który nie obsługuje jeszcze profili agentów",
+        unsupported: "Na tym hoście działa demon, który nie obsługuje jeszcze profili agentów",
         emptyState:
           "Nie ma jeszcze profili. Dodaj jednego, aby uruchomić agentów od zapisanego dostawcy i modelu.",
         addProfileTitle: "Dodaj profil agenta",
@@ -6573,8 +6294,7 @@ export const pl = {
           requestFailedMessage:
             "Nie udało się wysłać żądania ponownego uruchomienia. Amble automatycznie łączy się ponownie. Spróbuj ponownie, gdy host wyświetli się jako online.",
           closeTerminals: "Uruchom ponownie i zamknij terminale",
-          closeTerminalsHint:
-            "Uruchom ponownie i zamknij każdy terminal działający na tym hoście.",
+          closeTerminalsHint: "Uruchom ponownie i zamknij każdy terminal działający na tym hoście.",
           closeTerminalsConfirmMessage:
             "Spowoduje to ponowne uruchomienie demona i zamknięcie wszystkich terminali, kończąc działające w nich programy. Aplikacja połączy się ponownie automatycznie.",
           dialogFailedMessage:
@@ -6605,19 +6325,16 @@ export const pl = {
             "Ten host jest offline. Przed aktualizacją poczekaj, aż urządzenie znów będzie online.",
           requestFailedTitle: "Aktualizacja nie powiodła się",
           requestFailedMessage: "Nie udało się zaktualizować demona: {{error}}",
-          dialogFailedMessage:
-            "Nie można otworzyć okna dialogowego potwierdzenia aktualizacji.",
+          dialogFailedMessage: "Nie można otworzyć okna dialogowego potwierdzenia aktualizacji.",
         },
         dangerZone: "Strefa niebezpieczeństwa",
         remove: {
           title: "Usuń hosta",
           localTitle: "Usuń połączenie localhost",
           hint: "Usuwa tego hosta i jego zapisane połączenia z tego urządzenia",
-          localHint:
-            "Usuwa localhost z tego urządzenia i zatrzymuje wbudowanego demona",
+          localHint: "Usuwa localhost z tego urządzenia i zatrzymuje wbudowanego demona",
           localConfirmTitle: "Usunąć połączenie localhost i zatrzymać demona?",
-          confirmMessage:
-            "Usunąć {{name}}? Spowoduje to usunięcie zapisanych połączeń.",
+          confirmMessage: "Usunąć {{name}}? Spowoduje to usunięcie zapisanych połączeń.",
           localConfirmMessage:
             "Spowoduje to usunięcie połączenia hosta lokalnego, wyłączenie wbudowanego zarządzania demonami i zatrzymanie zarządzanego demona. Zdalne hosty pozostają połączone.",
           errorTitle: "Błąd",
@@ -6635,8 +6352,7 @@ export const pl = {
           unknownRoute: "zapisany adres",
           passwordRequired: "Ten komputer potrzebuje hasła do połączenia.",
           incorrectPassword: "Zapisane hasło nie zostało zaakceptowane.",
-          stillOffline:
-            "Nadal offline. Sprawdź, czy komputer jest włączony i czy Amble działa.",
+          stillOffline: "Nadal offline. Sprawdź, czy komputer jest włączony i czy Amble działa.",
           error: "Naprawa nie powiodła się: {{message}}",
         },
       },
@@ -6645,11 +6361,9 @@ export const pl = {
         sectionHint:
           "Domyślnie wyłączone. Połączone komputery mogą koordynować agentów z tym hostem. Potencjalnie niebezpieczne: ich agenci mogą tu działać bez nadzoru, więc podłączaj tylko komputery, które kontrolujesz.",
         enableTitle: "Pozwól na koordynację rówieśniczą",
-        enableHint:
-          "Inne komputery mogą koordynować współpracę z tym hostem po ich zaakceptowaniu",
+        enableHint: "Inne komputery mogą koordynować współpracę z tym hostem po ich zaakceptowaniu",
         devicesTitle: "Urządzenia",
-        devicesEmpty:
-          "Żadne inne komputery nie są jeszcze połączone z tą aplikacją.",
+        devicesEmpty: "Żadne inne komputery nie są jeszcze połączone z tą aplikacją.",
         statusConnected: "Połączono",
         statusPending: "Czekam na Twoją akceptację",
         connect: "Łączyć",
@@ -6660,16 +6374,13 @@ export const pl = {
           "Potencjalnie niebezpieczne: połączone komputery pozwalają agentom na interakcję bez nadzoru. Both komputery muszą zaakceptować połączenie.",
         requestToastTitle: "{{host}} chce się połączyć",
         acceptedTitle: "Połączenie zaakceptowane",
-        acceptedBody:
-          "Zaakceptuj żądanie w dniu {{host}}, aby zakończyć połączenie.",
+        acceptedBody: "Zaakceptuj żądanie w dniu {{host}}, aby zakończyć połączenie.",
         removedTitle: "Połączenie usunięte",
         declined: "Żądanie połączenia zostało odrzucone.",
-        acceptFailed:
-          "Żądanie nie jest już dostępne. Poproś drugi komputer o ponowne połączenie.",
+        acceptFailed: "Żądanie nie jest już dostępne. Poproś drugi komputer o ponowne połączenie.",
         connectFailed:
           "Nie udało się dotrzeć do {{host}}. Aby zaakceptować żądanie, musi być on-line.",
-        saveFailed:
-          "Nie można zaktualizować ustawień koordynacji równorzędnej.",
+        saveFailed: "Nie można zaktualizować ustawień koordynacji równorzędnej.",
         auditTitle: "Aktywność rówieśnicza",
         auditRefresh: "Odśwież",
         auditEmpty: "Nie ma jeszcze żadnej aktywności rówieśniczej.",
@@ -6681,8 +6392,7 @@ export const pl = {
           statusOnline: "Połączono",
           statusOffline: "Nieaktywny",
           sectionTitle: "Podłączone urządzenia",
-          empty:
-            "Sparuj inny komputer, aby delegować pracę pomiędzy urządzeniami",
+          empty: "Sparuj inny komputer, aby delegować pracę pomiędzy urządzeniami",
           approvalRequired: "Potrzebuje dostępu",
           coordinatorBadge: "koordynator",
           enable: "Deleguj do {{host}}",
@@ -6690,11 +6400,9 @@ export const pl = {
           offlineHint: "{{host}} nie jest teraz podłączony",
           addModel: "Dodaj model podagenta",
           removeModel: "Usuń subagenta {{model}} z {{host}}",
-          unavailable:
-            "{{model}} nie znajduje się w katalogu dostawców {{host}}.",
+          unavailable: "{{model}} nie znajduje się w katalogu dostawców {{host}}.",
           workspaceOn: "Obszar roboczy na {{host}}",
-          sectionHint:
-            "Deleguj pracę agentom na innych podłączonych komputerach",
+          sectionHint: "Deleguj pracę agentom na innych podłączonych komputerach",
         },
         saveError: "Nie można zapisać ustawień aranżacji",
         crossHostTask: {
@@ -6705,8 +6413,7 @@ export const pl = {
           running: "Startowy...",
           failed: "Niepowodzenie: {{message}}",
           plannedWork: "Planowana praca",
-          workerLimit:
-            "Usuń modele podagentów, aby nie przekroczyć limitu uruchomienia",
+          workerLimit: "Usuń modele podagentów, aby nie przekroczyć limitu uruchomienia",
           resultsTitle: "Wyniki",
           resultRefresh: "Odśwież wyniki",
           resultStatus: "Stan: {{status}}",
@@ -6756,8 +6463,7 @@ export const pl = {
           runPlan: "Uruchom plan",
           retryFailed: "Spróbuj ponownie dla niedokończonych subagentów",
           runComplete: "Uruchom kompletny",
-          runCompleteHint:
-            "Rozpocznij kolejny przebieg, aby wysłać go ponownie",
+          runCompleteHint: "Rozpocznij kolejny przebieg, aby wysłać go ponownie",
           newRun: "Rozpocznij kolejny bieg",
           clearPlan: "Przejrzysty plan",
           orchestratorUnavailable: "Komputer koordynatora nie jest podłączony",
@@ -6768,19 +6474,14 @@ export const pl = {
           orchestratorHostHint: "Który podłączony komputer planuje pracę",
           mainModelLabel: "Model koordynatora",
           chooseMainModel: "Wybierz model na tym komputerze",
-          mainModelUnavailable:
-            "Ten model jest niedostępny na wybranym komputerze",
-          workerCount_one:
-            "{{count}} pomocnik na {{computers}} komputerze · limit {{limit}}",
-          workerCount_other:
-            "{{count}} pomocnicy na {{computers}} komputerach · limit {{limit}}",
+          mainModelUnavailable: "Ten model jest niedostępny na wybranym komputerze",
+          workerCount_one: "{{count}} pomocnik na {{computers}} komputerze · limit {{limit}}",
+          workerCount_other: "{{count}} pomocnicy na {{computers}} komputerach · limit {{limit}}",
           saveToSettings: "Zapisz jako domyślny",
-          workerDropped:
-            "Pracownik nie mógł rozpocząć; pozostałe urządzenia nadal działają.",
+          workerDropped: "Pracownik nie mógł rozpocząć; pozostałe urządzenia nadal działają.",
         },
         sectionTitle: "Orkiestracja modelu",
-        description:
-          "Jeden model planuje i przekazuje część pracy innym wybranym modelom.",
+        description: "Jeden model planuje i przekazuje część pracy innym wybranym modelom.",
         loading: "Ładowanie ustawień aranżacji...",
         enableTitle: "Użyj aranżacji modelu",
         enableHint: "Koordynator deleguje pracę wybranym modelom podagentów",
@@ -6802,14 +6503,10 @@ export const pl = {
           browseTitle: "Przeglądaj aplikacje",
           browseSearch: "Wyszukaj aplikacje...",
           browseLoading: "Szukam aplikacji na tym hoście...",
-          browseEmpty:
-            "Na tym hoście nie znaleziono żadnych zainstalowanych aplikacji.",
-          browseNoMatches:
-            "Żadna aplikacja nie pasuje do Twojego wyszukiwania.",
-          browseUnsupported:
-            "Przeglądanie aplikacji nie jest dostępne na tym hoście.",
-          browseError:
-            "Nie udało się wyświetlić listy aplikacji na tym hoście.",
+          browseEmpty: "Na tym hoście nie znaleziono żadnych zainstalowanych aplikacji.",
+          browseNoMatches: "Żadna aplikacja nie pasuje do Twojego wyszukiwania.",
+          browseUnsupported: "Przeglądanie aplikacji nie jest dostępne na tym hoście.",
+          browseError: "Nie udało się wyświetlić listy aplikacji na tym hoście.",
           browseRetry: "Spróbuj ponownie",
           title: "Aplikacje nadające się do przesyłania strumieniowego",
           projectsLabel: "Projekty",
@@ -6819,11 +6516,9 @@ export const pl = {
           selectedProjects: "Wybrane projekty",
           searchProjects: "Wyszukaj projekty",
           noProjects: "Brak pasujących projektów na tym komputerze.",
-          chooseProject:
-            "Wybierz co najmniej jeden projekt lub wybierz opcję Wszystkie projekty.",
+          chooseProject: "Wybierz co najmniej jeden projekt lub wybierz opcję Wszystkie projekty.",
           unavailableProjectName: "Niedostępny projekt",
-          unavailableProjectHint:
-            "Zapisany identyfikator {{id}}. Odznacz, aby go usunąć.",
+          unavailableProjectHint: "Zapisany identyfikator {{id}}. Odznacz, aby go usunąć.",
           clearProjectSearch: "Wyczyść wyszukiwanie projektów",
           selectedCount_one: "Wybrano {{count}}.",
           selectedCount_other: "Wybrano {{count}}.",
@@ -6840,8 +6535,7 @@ export const pl = {
           editTitle: "Edytuj aplikację do przesyłania strumieniowego",
           kindLabel: "Rodzaj",
           targetLabel: "Cel",
-          targetHintUnity:
-            "Pakiet aplikacji, program uruchamiający lub plik wykonywalny na hoście",
+          targetHintUnity: "Pakiet aplikacji, program uruchamiający lub plik wykonywalny na hoście",
           targetHintFile: "Cel pliku lub polecenia na hoście",
           browseAction: "Przeglądaj aplikacje",
           labelLabel: "Etykieta",
@@ -6866,10 +6560,8 @@ export const pl = {
           connected: "Połączono",
           offline: "Nieaktywny",
         },
-        unavailableOffline:
-          "Połącz się z tym hostem, aby zarządzać zdalnym pulpitem",
-        unavailableNotInstalled:
-          "Aplikacje zdalne są niedostępne na tym hoście",
+        unavailableOffline: "Połącz się z tym hostem, aby zarządzać zdalnym pulpitem",
+        unavailableNotInstalled: "Aplikacje zdalne są niedostępne na tym hoście",
         errors: {
           saveTitle: "Nie można zapisać ustawień pulpitu zdalnego",
           connectionBusy:
@@ -6883,8 +6575,7 @@ export const pl = {
         configuredTools: "Zapisano CLIs",
         searchTools: "Wyszukaj projekt CLIs",
         noToolMatches: "Żadne zapisane CLI nie pasują do tego wyszukiwania.",
-        noConfiguredTools:
-          "Dodaj CLI według nazwy i polecenia lub znajdź je na tym komputerze.",
+        noConfiguredTools: "Dodaj CLI według nazwy i polecenia lub znajdź je na tym komputerze.",
         addProjectCli: "Dodaj CLI",
         toolName: "Nazwa",
         commandPrefix: "Przedrostek polecenia lub ścieżka pliku wykonywalnego",
@@ -6918,26 +6609,22 @@ export const pl = {
         allProfiles: "Wszystkie profile terminali",
         browseTools: "Projekt CLIs",
         offline: "Ten komputer jest offline.",
-        unsupported:
-          "Ten komputer nie obsługuje jeszcze CLI połączeń służbowych.",
+        unsupported: "Ten komputer nie obsługuje jeszcze CLI połączeń służbowych.",
         ownerOnly: "Tylko osoby z pełnym dostępem mogą łączyć CLI pracę.",
         connectExisting: "Podłącz istniejącego agenta",
         attachTerminal: "Podłącz otwarty terminal",
         refresh: "Odśwież",
         workspace: "Wybierz projekt i obszar roboczy dla tej akcji",
         noWorkspace: "Utwórz obszar roboczy przed podłączeniem agenta.",
-        scope:
-          "Tylko agenci w {{project}} / {{workspace}} mogą przeczytać to podsumowanie.",
+        scope: "Tylko agenci w {{project}} / {{workspace}} mogą przeczytać to podsumowanie.",
         detected: "Wykryte sesje dostawcy",
         discoveryHint:
           "Sesje Claude, Codex, OpenCode i Pi pojawiają się, gdy ich dostawcy ujawniają metadane sesji lokalnej. Wykryta sesja nie jest dowodem na to, że jej CLI działa.",
-        noneDetected:
-          "W tym obszarze roboczym nie wykryto żadnych niepołączonych sesji.",
+        noneDetected: "W tym obszarze roboczym nie wykryto żadnych niepołączonych sesji.",
         openTerminals: "Otwórz terminale obszaru roboczego",
         terminalHint:
           "Wybierz terminal już otwarty w tym obszarze roboczym. Amble udostępnia Twoje podsumowanie; nie czyta danych wyjściowych terminala ani nie przejmuje kontroli.",
-        noOpenTerminals:
-          "W tym obszarze roboczym nie są otwarte żadne niepołączone terminale.",
+        noOpenTerminals: "W tym obszarze roboczym nie są otwarte żadne niepołączone terminale.",
         discoveryPartial:
           "Nie udało się wyszukać niektórych dostawców. Odśwież po sprawdzeniu ich lokalnej instalacji.",
         profile: "Profil terminala",
@@ -6976,8 +6663,7 @@ export const pl = {
         disconnectTitle: "Odłączyć CLI pracę?",
         disconnectEffect:
           "Usunąć „{{task}}” ze współdzielonego kontekstu służbowego? Nie powoduje to zatrzymania ani kontrolowania sesji lub terminala {{provider}}.",
-        discoveryFailed:
-          "CLI odkrycie sesji nie powiodło się. Odśwież, aby spróbować ponownie.",
+        discoveryFailed: "CLI odkrycie sesji nie powiodło się. Odśwież, aby spróbować ponownie.",
         listFailed: "Nie można załadować połączonej pracy CLI.",
         refreshFailed: "CLI praca nie mogła zostać odświeżona.",
         connectFailed: "CLI połączenie agenta nie powiodło się.",
@@ -6986,14 +6672,11 @@ export const pl = {
         terminalMissingError:
           "Ten terminal nie jest już otwarty w wybranym obszarze roboczym. Odśwież listę.",
         connectAlreadyConnected: "Ta sesja jest już połączona. Odśwież listę.",
-        connectAlreadyManaged:
-          "Ta sesja jest już agentem Amble i nie wymaga osobnego połączenia.",
+        connectAlreadyManaged: "Ta sesja jest już agentem Amble i nie wymaga osobnego połączenia.",
         connectWorkspaceUnavailable:
           "Wybrany obszar roboczy jest niedostępny. Wybierz aktywny obszar roboczy.",
-        launchSummaryRequired:
-          "Dodaj podsumowanie pracy przed uruchomieniem agenta.",
-        launchProfileMissing:
-          "Ten profil terminala nie jest już dostępny. Wybierz inny profil.",
+        launchSummaryRequired: "Dodaj podsumowanie pracy przed uruchomieniem agenta.",
+        launchProfileMissing: "Ten profil terminala nie jest już dostępny. Wybierz inny profil.",
         launchProfileUnsupported: "Wybierz nazwany profil terminala.",
         launchUncertain:
           "Wynik uruchomienia jest niepewny. Przed ponowną próbą sprawdź połączoną pracę i terminal w obszarze roboczym.",
@@ -7018,12 +6701,10 @@ export const pl = {
         legacy:
           "Nie zapisano żadnej reguły poziomu dostępu. Istniejące uprawnienia budzenia dla poszczególnych urządzeń nadal obowiązują. Zmiana któregokolwiek elementu sterującego zastępuje je tą regułą obowiązującą na całym komputerze.",
         loading: "Ładuję ustawienia wybudzania…",
-        unavailable:
-          "Ustawienia budzenia są niedostępne. Połącz się ponownie i spróbuj ponownie.",
+        unavailable: "Ustawienia budzenia są niedostępne. Połącz się ponownie i spróbuj ponownie.",
         offline:
           "Ten komputer jest offline. Połącz się ponownie, aby zmienić ustawienia wybudzania.",
-        ownerOnly:
-          "Tylko osoby z pełnym dostępem mogą zmieniać ustawienia wybudzania.",
+        ownerOnly: "Tylko osoby z pełnym dostępem mogą zmieniać ustawienia wybudzania.",
         saveFailed:
           "Nie udało się zapisać ustawień wybudzania. Połącz się ponownie i spróbuj ponownie. ({{code}})",
         description: "Użyj innego urządzenia w tej samej sieci lokalnej.",
@@ -7181,11 +6862,9 @@ export const pl = {
       },
       readFailures: {
         invalidTitle: "Nie można przeanalizować pliku paseo.json",
-        invalidDescription:
-          "Napraw plik na dysku, a następnie załaduj go ponownie.",
+        invalidDescription: "Napraw plik na dysku, a następnie załaduj go ponownie.",
         missingTitle: "Ten host nie ma tego projektu",
-        missingSingleHost:
-          "Wybrany host nie ma żadnych danych o tym projekcie.",
+        missingSingleHost: "Wybrany host nie ma żadnych danych o tym projekcie.",
         transportTitle: "Nie można załadować pliku paseo.json",
         transportFallback: "Gospodarz nie odpowiedział.",
         failedTitle: "Nie można załadować pliku paseo.json",
@@ -7239,19 +6918,16 @@ export const pl = {
         branchNamePlaceholder:
           "Przedrostek gałęzi za pomocą feat/ lub fix/, mb/ dla gałęzi osobistych",
         commitMessage: "Zatwierdź wiadomości",
-        commitMessagePlaceholder:
-          "Użyj konwencjonalnych zatwierdzeń z zakresem",
+        commitMessagePlaceholder: "Użyj konwencjonalnych zatwierdzeń z zakresem",
         pullRequest: "Ściągnij żądania",
-        pullRequestPlaceholder:
-          "Lead z podsumowaniem w jednym akapicie, dołącz sekcję Plan testów",
+        pullRequestPlaceholder: "Lead z podsumowaniem w jednym akapicie, dołącz sekcję Plan testów",
       },
       writeFailures: {
         staleTitle: "Konfiguracja zmieniona na dysku",
         staleDescription:
           "Załaduj ponownie, aby pobrać najnowszy plik paseo.json przed zapisaniem.",
         failedTitle: "Nie udało się zapisać pliku paseo.json",
-        failedDescription:
-          "Spróbuj ponownie lub załaduj ponownie najnowszą wersję z dysku.",
+        failedDescription: "Spróbuj ponownie lub załaduj ponownie najnowszą wersję z dysku.",
       },
       actions: {
         reload: "Przeładować",
@@ -7264,8 +6940,7 @@ export const pl = {
     },
     aiAgents: {
       choosePage: "Wybierz stronę: {{page}}",
-      subtitle:
-        "Połącz konto modelowe. Wybierz agenta, który będzie pracował nad Twoim projektem.",
+      subtitle: "Połącz konto modelowe. Wybierz agenta, który będzie pracował nad Twoim projektem.",
       tabs: {
         connections: "Znajomości",
         agentSoftware: "Dostawcy",
@@ -7277,8 +6952,7 @@ export const pl = {
       },
       agentSoftware: {
         yourAgents: "Twoi agenci",
-        yourAgentsHint:
-          "Agenci to narzędzia wiersza poleceń współpracujące z kodem i plikami.",
+        yourAgentsHint: "Agenci to narzędzia wiersza poleceń współpracujące z kodem i plikami.",
         browseCatalog: "Przeglądaj katalog agentów",
         modelsNote: "W każdej rozmowie wybierane są modele.",
         tools: {
@@ -7295,24 +6969,20 @@ export const pl = {
         },
         metadata: {
           title: "Generowanie metadanych",
-          description:
-            "Generuj metadane projektu za pomocą sztucznej inteligencji",
+          description: "Generuj metadane projektu za pomocą sztucznej inteligencji",
         },
       },
       openToolsAndPrompts: "Otwórz Narzędzia i podpowiedzi",
       readOnlyToolSetup: "Konfiguracja narzędzia tylko do odczytu",
       title: "Sztuczna inteligencja i agenci",
       groupLabel: "Sztuczna inteligencja i agenci",
-      guidedAdvancedHint:
-        "Przełącz na pełny wygląd, aby zobaczyć wszystkie ustawienia AI.",
+      guidedAdvancedHint: "Przełącz na pełny wygląd, aby zobaczyć wszystkie ustawienia AI.",
       orchestration: {
         navigation: {
           heading: "Wybierz sekcję",
           local: "Wybierz modele, pracowników, narzędzia i instrukcje.",
-          "cross-host":
-            "Koordynuj zadania i kontroluj dostęp między komputerami.",
-          "remote-agent":
-            "Używaj modeli z innych komputerów; udostępnij modele tego komputera.",
+          "cross-host": "Koordynuj zadania i kontroluj dostęp między komputerami.",
+          "remote-agent": "Używaj modeli z innych komputerów; udostępnij modele tego komputera.",
         },
         agentSettings: "Narzędzia i instrukcje agenta",
         saveFailed:
@@ -7358,8 +7028,7 @@ export const pl = {
           oauthDisconnect: "Wyloguj się",
           oauthConnected: "Zalogowano",
           oauthPending: "Zakończ logowanie w przeglądarce w dniu {{computer}}…",
-          oauthNeedsSignIn:
-            "Logowanie wygasło. Wybierz opcję Zaloguj się ponownie.",
+          oauthNeedsSignIn: "Logowanie wygasło. Wybierz opcję Zaloguj się ponownie.",
           oauthFailed: "Logowanie nie zostało zakończone ({{code}}).",
           oauthConfirmTitle: "Zalogować się do {{name}}?",
           oauthConfirmBody:
@@ -7416,8 +7085,7 @@ export const pl = {
         advanced: {
           title: "Zaawansowane",
           alwaysLoadLabel: "Zawsze ładuj funkcje tego narzędzia",
-          alwaysLoadHint:
-            "tylko Claude. Pomija wyszukiwanie narzędzi; używa większego kontekstu.",
+          alwaysLoadHint: "tylko Claude. Pomija wyszukiwanie narzędzi; używa większego kontekstu.",
         },
         trust: {
           local:
@@ -7426,14 +7094,12 @@ export const pl = {
         validation: {
           nameRequired: "Wpisz nazwę.",
           nameInvalid: "Używaj tylko liter, cyfr i - i _.",
-          nameReserved:
-            "„{{name}}” jest zarezerwowane dla własnych narzędzi Amble.",
+          nameReserved: "„{{name}}” jest zarezerwowane dla własnych narzędzi Amble.",
           nameDuplicate: "Narzędzie o nazwie „{{name}}” już istnieje.",
           commandRequired: "Wprowadź polecenie uruchomienia.",
           urlRequired: "Wprowadź URL.",
           urlInvalid: "Wprowadź pełne URL, łącznie z https://.",
-          urlInsecure:
-            "Użyj HTTPS. Zwykły HTTP jest dozwolony tylko dla hosta lokalnego.",
+          urlInsecure: "Użyj HTTPS. Zwykły HTTP jest dozwolony tylko dla hosta lokalnego.",
           secretKeyInvalid: "Wprowadź prawidłową nazwę tego wpisu.",
           secretValueRequired: "Wprowadź wartość lub usuń wiersz.",
         },
@@ -7492,8 +7158,7 @@ export const pl = {
         available: "{{runtime}} dostępne",
         checking: "Sprawdzanie…",
         unavailable: "Brak środowiska uruchomieniowego kontenera",
-        unavailableMessage:
-          "Docker lub Podmana brakuje lub jest on zatrzymany na tym komputerze.",
+        unavailableMessage: "Docker lub Podmana brakuje lub jest on zatrzymany na tym komputerze.",
         code: "Kod: {{code}}",
         checkAgain: "Sprawdź ponownie",
         setupDocker: "Skonfiguruj Docker",
@@ -7532,8 +7197,7 @@ export const pl = {
       remove: {
         menu: "Usuń pojemnik…",
         confirmTitle: "Usunąć pojemnik?",
-        confirmMessage:
-          "Spowoduje to zatrzymanie i usunięcie {{name}} z tego komputera.",
+        confirmMessage: "Spowoduje to zatrzymanie i usunięcie {{name}} z tego komputera.",
         action: "Usuń",
       },
       tools: {
@@ -7551,10 +7215,8 @@ export const pl = {
         path: "Ścieżka kontenerowa",
         loading: "Wczytywanie…",
         empty: "Brak wyjścia.",
-        error:
-          "Narzędzie kontenera nie powiodło się. Sprawdź stan kontenera i spróbuj ponownie.",
-        truncated:
-          "Dane wyjściowe zostały skrócone, aby widok był responsywny.",
+        error: "Narzędzie kontenera nie powiodło się. Sprawdź stan kontenera i spróbuj ponownie.",
+        truncated: "Dane wyjściowe zostały skrócone, aby widok był responsywny.",
       },
       manage: {
         start: "Włącz",
@@ -7562,29 +7224,23 @@ export const pl = {
         restart: "Uruchom ponownie",
         pause: "Wstrzymaj",
         unpause: "Wznów",
-        error:
-          "Nie udało się zmienić kontenera. Sprawdź jego aktualny stan i spróbuj ponownie.",
+        error: "Nie udało się zmienić kontenera. Sprawdź jego aktualny stan i spróbuj ponownie.",
       },
       running: {
         empty: "Brak działających kontenerów.",
         loading: "Ładuję działające kontenery…",
-        offline:
-          "Połącz się z tym komputerem, aby zobaczyć działające kontenery.",
-        errorLoad:
-          "Nie można odczytać listy kontenerów z tego komputera. Spróbuj ponownie.",
-        errorDenied:
-          "To urządzenie nie może wyświetlać kontenerów na tym komputerze.",
+        offline: "Połącz się z tym komputerem, aby zobaczyć działające kontenery.",
+        errorLoad: "Nie można odczytać listy kontenerów z tego komputera. Spróbuj ponownie.",
+        errorDenied: "To urządzenie nie może wyświetlać kontenerów na tym komputerze.",
         errorUnavailable:
           "Docker lub Podman nie jest zainstalowany lub dostępny na tym komputerze.",
       },
       temporary: {
         empty: "Brak kontenerów tymczasowych.",
-        offline:
-          "Połącz się z tym komputerem, aby zarządzać kontenerami tymczasowymi.",
+        offline: "Połącz się z tym komputerem, aby zarządzać kontenerami tymczasowymi.",
         errorLoad:
           "Nie udało się wczytać kontenerów tymczasowych. Połącz się ponownie z tym komputerem i spróbuj jeszcze raz.",
-        errorCreate:
-          "Nie udało się utworzyć kontenera. Sprawdź obraz i czas działania komputera.",
+        errorCreate: "Nie udało się utworzyć kontenera. Sprawdź obraz i czas działania komputera.",
         errorRemove: "Nie udało się usunąć kontenera. Spróbuj ponownie.",
         errorUnavailable:
           "Na tym komputerze nie jest dostępne żadne środowisko uruchomieniowe kontenera.",
@@ -7640,8 +7296,7 @@ export const pl = {
         on: "Włączone",
         off: "Wyłączone",
         loading: "Kontrola...",
-        failed:
-          "Nie można odczytać ustawienia. Spróbuj ponownie z tego komputera.",
+        failed: "Nie można odczytać ustawienia. Spróbuj ponownie z tego komputera.",
         unsupportedOs:
           "Potrzeby korzystania z komputera macOS {{version}} lub nowszy. Zaktualizuj ten komputer, aby z niego korzystać.",
         helperMissing:
@@ -7670,8 +7325,7 @@ export const pl = {
         readOnlyOff: "Wyłączone na tym komputerze",
       },
       title: "Amble Narzędzia",
-      description:
-        "Wbudowane narzędzia, instrukcje i umiejętności dla agentów na tym komputerze.",
+      description: "Wbudowane narzędzia, instrukcje i umiejętności dla agentów na tym komputerze.",
       browserAccess: "Narzędzia przeglądarki",
       relatedSettings: "Powiązane narzędzia",
       externalTools: "Narzędzia zewnętrzne (MCP)",
@@ -7746,8 +7400,7 @@ export const pl = {
       action: "Zegarek pierścionkowy",
       none: "Otwórz czat z podłączonym komputerem, aby zadzwonić na zegarek.",
       sent: "Dzwonię na zegarek przez {{title}}.",
-      failed:
-        "Nie można było zadzwonić na zegarek. Sprawdź połączenie zegarka.",
+      failed: "Nie można było zadzwonić na zegarek. Sprawdź połączenie zegarka.",
     },
     runtime: {
       title: "Środowisko wykonawcze głosu hosta",
@@ -7779,8 +7432,7 @@ export const pl = {
       share: "Udostępnij dziennik",
       clear: "Wyczyść dziennik",
       clearTitle: "Wyczyścić dziennik problemów z zegarkiem?",
-      clearMessage:
-        "Spowoduje to usunięcie zarejestrowanych zdarzeń z tego telefonu.",
+      clearMessage: "Spowoduje to usunięcie zarejestrowanych zdarzeń z tego telefonu.",
       shared: "Obejrzyj udostępniony dziennik problemów.",
       shareFailed: "Nie można udostępnić dziennika problemów z zegarkiem.",
       cleared: "Dziennik problemów zegarka został usunięty.",
@@ -7806,40 +7458,33 @@ export const pl = {
       usesDefault: "Zostanie użyty komunikat domyślny.",
     },
     blocked: {
-      offline:
-        "Ten komputer jest offline. Podłącz go ponownie, aby odsłuchać próbkę.",
+      offline: "Ten komputer jest offline. Podłącz go ponownie, aby odsłuchać próbkę.",
       saveModel: "Zapisz, aby usłyszeć głosy z wybranego modelu.",
       saveOpenAi: "Zapisz te OpenAI zmiany, aby usłyszeć ten głos.",
       modelChecking: "Sprawdzanie modelu głosu…",
       modelDownloading: "Trwa pobieranie modelu głosu.",
-      modelMissing:
-        "Model głosu nie został jeszcze pobrany. Pobierz go poniżej.",
+      modelMissing: "Model głosu nie został jeszcze pobrany. Pobierz go poniżej.",
     },
     failed: {
-      offline:
-        "Komputer przeszedł w tryb offline. Podłącz go ponownie i spróbuj ponownie.",
+      offline: "Komputer przeszedł w tryb offline. Podłącz go ponownie i spróbuj ponownie.",
       outdated: "Zaktualizuj Amble na tym komputerze, aby słyszeć głosy.",
       localNotSetUp: "Głos lokalny nie jest skonfigurowany na tym komputerze.",
       openAiNotSetUp:
         "OpenAI głos nie jest gotowy na tym komputerze. Sprawdź, czy klucz został zapisany i czy tryb głosowy jest włączony.",
-      openAiFailed:
-        "OpenAI nie mógł wykonać próbki. Sprawdź klucz, adres i model.",
+      openAiFailed: "OpenAI nie mógł wykonać próbki. Sprawdź klucz, adres i model.",
       addon:
         "Dodatek do wymowy nie mógł mówić tym głosem. Zainstaluj go ponownie na tym komputerze.",
       playback: "To urządzenie nie mogło odtworzyć próbki.",
       host: "Komputer nie mógł wykonać próbki. Spróbuj ponownie.",
     },
     replyFailed: {
-      message:
-        "Nie udało mi się przeczytać tej odpowiedzi na głos. {{reason}} ({{code}})",
+      message: "Nie udało mi się przeczytać tej odpowiedzi na głos. {{reason}} ({{code}})",
       offline: "Komputer jest offline. Podłącz go ponownie i spróbuj ponownie.",
-      outdated:
-        "Zaktualizuj Amble na tym komputerze, aby czytać odpowiedzi na głos.",
+      outdated: "Zaktualizuj Amble na tym komputerze, aby czytać odpowiedzi na głos.",
       localNotSetUp: "Głos lokalny nie jest skonfigurowany na tym komputerze.",
       openAiNotSetUp:
         "OpenAI głos nie jest gotowy na tym komputerze. Sprawdź, czy klucz został zapisany i czy tryb głosowy jest włączony.",
-      openAiFailed:
-        "OpenAI nie mógł wypowiedzieć tej odpowiedzi. Sprawdź klucz, adres i model.",
+      openAiFailed: "OpenAI nie mógł wypowiedzieć tej odpowiedzi. Sprawdź klucz, adres i model.",
       addon:
         "Dodatek do wymowy nie mógł mówić tym głosem. Zainstaluj go ponownie na tym komputerze.",
       playback: "To urządzenie nie mogło odtworzyć dźwięku.",
@@ -7857,8 +7502,7 @@ export const pl = {
     inProject: "W projekcie {{name}}",
     newProject: "Nowy projekt",
     add: "Dodaj",
-    limit:
-      "Masz 64 projekty, najwięcej Amble utrzymuje. Usuń jedno, aby dodać kolejne.",
+    limit: "Masz 64 projekty, najwięcej Amble utrzymuje. Usuń jedno, aby dodać kolejne.",
     none: "W żadnym projekcie",
     hint: "Bot jest wymieniony pod każdym jego projektem. Projekt grupuje boty i nie daje im dostępu.",
   },
@@ -7890,8 +7534,7 @@ export const pl = {
     title: "Amble Cloud użycie",
     runningTime: "Czas pracy",
     storage: "Składowanie",
-    storageHint:
-      "Dysk jest przechowywany teraz, także wtedy, gdy komputery są zatrzymane.",
+    storageHint: "Dysk jest przechowywany teraz, także wtedy, gdy komputery są zatrzymane.",
     hours: "{{used}} godz",
     hoursOfIncluded: "{{used}} z {{included}} godz. wliczony w cenę",
     gib: "{{used}} GiB",
@@ -7908,10 +7551,8 @@ export const pl = {
     notIncluded: "Amble Cloud nie jest uwzględniony w Twoim obecnym planie.",
     loading: "Ładowanie użycia chmury…",
     unavailable: "Korzystanie z chmury jest obecnie niedostępne.",
-    stale:
-      "Odświeżanie nie powiodło się. Wyświetlanie ostatniego znanego użycia.",
-    signedOut:
-      "Zaloguj się na swoje konto Amble, aby zobaczyć wykorzystanie chmury.",
+    stale: "Odświeżanie nie powiodło się. Wyświetlanie ostatniego znanego użycia.",
+    signedOut: "Zaloguj się na swoje konto Amble, aby zobaczyć wykorzystanie chmury.",
     signInAgain: "Zaloguj się ponownie, aby zobaczyć wykorzystanie chmury.",
     refresh: "Odśwież",
     refreshLabel: "Odśwież użycie chmury",
@@ -7975,8 +7616,7 @@ export const pl = {
       android:
         "Ten program uruchamiający nie wyświetla liczb na ikonach aplikacji lub powiadomienia Amble są wyłączone.",
     },
-    oldHost:
-      "Zaktualizuj Amble na tym komputerze, aby jego alerty mogły aktualizować numer.",
+    oldHost: "Zaktualizuj Amble na tym komputerze, aby jego alerty mogły aktualizować numer.",
   },
   desktopKeyBar: {
     name: "Pasek klawiatury",
@@ -8009,8 +7649,7 @@ export const pl = {
       "Pasek klawiatury jest dostępny, gdy komputer stacjonarny jest podłączony i gotowy.",
     sendFailed:
       "Nie można wysłać danych wejściowych z klawiatury. Połącz się ponownie, aby spróbować jeszcze raz.",
-    sendDenied:
-      "Pasek klawiatury jest niedostępny. Sprawdź połączenie i uprawnienia kontrolne.",
+    sendDenied: "Pasek klawiatury jest niedostępny. Sprawdź połączenie i uprawnienia kontrolne.",
   },
   recoveredDatabase: {
     title: "Amble odzyskał zapisane dane",
@@ -8621,8 +8260,7 @@ export const pl = {
           "Jeśli udostępnianie jest niedostępne, wybierz opcję Kopiuj link. Otwarcie arkusza akcji nie stanowi potwierdzenia dostawy; zamiast tego użyj aplikacji Udostępnij w projekcie, aby zaprosić kogoś do aplikacji.",
       },
       unavailable: {
-        title:
-          "Dlaczego aplikacja podglądu lub udostępniania jest niedostępna?",
+        title: "Dlaczego aplikacja podglądu lub udostępniania jest niedostępna?",
         text: "Podgląd i udostępnianie zależą od połączenia komputera, gotowości aplikacji, obsługiwanych możliwości i odpowiedniego dostępu. Każde wymaganie ma swoje własne odzyskiwanie.",
         steps: [
           "Sprawdź, czy wybrany komputer jest podłączony i czy otwierasz zamierzoną aplikację lub projekt.",
@@ -8683,8 +8321,7 @@ export const pl = {
     title: "Obowiązują ograniczenia dostawcy",
     body: "Niektórzy dostawcy ograniczają udostępnianie lub wypożyczanie dostępu. Nie udostępniaj modeli od dostawców, którzy mają ograniczenia: może to spowodować zablokowanie Twojego konta. Sprawdź warunki każdego dostawcy.",
     restricted: "Ograniczony",
-    restrictedHint:
-      "{{provider}} ogranicza udostępnianie lub pożyczanie dostępu.",
+    restrictedHint: "{{provider}} ogranicza udostępnianie lub pożyczanie dostępu.",
     termsLink: "Warunki dostawcy",
     termsLabel: "{{provider}} warunki korzystania z usługi",
   },
@@ -8697,8 +8334,7 @@ export const pl = {
     storeUnavailable:
       "Sklep Twojego urządzenia jest niedostępny. Spróbuj ponownie połączyć się ze sklepem.",
     retry: "Spróbuj ponownie",
-    unavailable:
-      "Stan subskrypcji jest niedostępny. Spróbuj ponownie sprawdzić swój plan.",
+    unavailable: "Stan subskrypcji jest niedostępny. Spróbuj ponownie sprawdzić swój plan.",
   },
   purchaseHostNote: {
     mobileNote:
@@ -8711,8 +8347,7 @@ export const pl = {
       "Przy następnym uruchomieniu tych harmonogramów można ponownie dodać „{{projectName}}”. Pliki na dysku nie zostaną zmienione.",
     moveTo: "Przenieś do",
     chooseProject: "Wybierz projekt",
-    noDestination:
-      "Żaden inny projekt na tym komputerze nie może uruchomić tych harmonogramów.",
+    noDestination: "Żaden inny projekt na tym komputerze nie może uruchomić tych harmonogramów.",
     moveHint:
       "Przeniesione harmonogramy działają w folderze wybranego projektu. Pliki nie są przenoszone.",
     checkFailed:
@@ -8762,8 +8397,7 @@ export const pl = {
     dismiss: "Zamknij",
     code: "Kod: {{code}}",
     selfConnect: "Skonfiguruj własne połączenie",
-    selfConnectAccessibility:
-      "Przeczytaj jak połączyć się bez przekaźnika Amble.",
+    selfConnectAccessibility: "Przeczytaj jak połączyć się bez przekaźnika Amble.",
   },
   multiAccountNotice: {
     notice:
@@ -8788,8 +8422,7 @@ export const pl = {
       connectionPlaceholder: "Wybierz klucz lub login",
       model: "Model",
       modelPlaceholder: "Wybierz model",
-      noConnections:
-        "Na tym komputerze nie są gotowe żadne zapisane klucze ani loginy.",
+      noConnections: "Na tym komputerze nie są gotowe żadne zapisane klucze ani loginy.",
       openConnections: "Otwórz Połączenia",
       noModels: "Brak modeli na liście",
       submit: "Dodaj do listy",
@@ -8865,14 +8498,12 @@ export const pl = {
     saving: "Zapisywanie…",
     saveError: {
       failed: "Nie udało się zapisać. Lista wróciła do stanu poprzedniego.",
-      denied:
-        "Nie zapisano. Tylko osoby z pełnym dostępem mogą zmieniać routing.",
+      denied: "Nie zapisano. Tylko osoby z pełnym dostępem mogą zmieniać routing.",
       offline: "Nie zapisano. Ten komputer jest offline.",
       conflict:
         "Lista została zmieniona w innym miejscu. Został ponownie załadowany; spróbuj ponownie.",
       dismiss: "Zamknij",
-      unknown:
-        "Nie udało się potwierdzić zapisu. Pokazuje co ma teraz ten komputer.",
+      unknown: "Nie udało się potwierdzić zapisu. Pokazuje co ma teraz ten komputer.",
       consent:
         "Dodano, ale przejście do jego usługi nie jest jeszcze dozwolone. Usuń go i dodaj ponownie.",
     },
@@ -8882,10 +8513,8 @@ export const pl = {
       offlineBody: "Połącz się ponownie, aby zobaczyć i edytować trasy.",
       deniedTitle: "Routingiem zarządzają osoby z pełnym dostępem",
       deniedBody: "Poproś osobę z pełnym dostępem o zmianę tej listy.",
-      unsupportedTitle:
-        "Zaktualizuj ten komputer, aby móc korzystać z Amble Routingu",
-      unsupportedBody:
-        "Amble tego komputera nie obsługuje jeszcze Amble routingu.",
+      unsupportedTitle: "Zaktualizuj ten komputer, aby móc korzystać z Amble Routingu",
+      unsupportedBody: "Amble tego komputera nie obsługuje jeszcze Amble routingu.",
       failedTitle: "Nie udało się wczytać tras",
       failedBody: "Nic nie zostało zmienione. Spróbuj ponownie.",
       detail: "Szczegóły: {{detail}}",
@@ -8915,8 +8544,7 @@ export const pl = {
         "Jestem właścicielem tego konta i warunki jego dostawcy pozwalają mi korzystać z niego w ten sposób.",
       multipleLogins:
         "Na liście znajduje się więcej niż jeden login subskrypcji {{service}}. Amble nie będzie przełączać się między nimi automatycznie.",
-      freeTier:
-        "{{service}} może korzystać z darmowych czatów w celu ulepszania swoich produktów.",
+      freeTier: "{{service}} może korzystać z darmowych czatów w celu ulepszania swoich produktów.",
     },
   },
   credentialPool: {
@@ -8928,8 +8556,7 @@ export const pl = {
     retry: "Spróbuj ponownie",
     loadError: "Nie udało się wczytać kont i kluczy.",
     offlineTitle: "Ten komputer jest offline",
-    offlineBody:
-      "Połącz się z tym komputerem, aby zarządzać jego kontami i kluczami.",
+    offlineBody: "Połącz się z tym komputerem, aby zarządzać jego kontami i kluczami.",
     emptyTitle: "Nie ma jeszcze kont ani kluczy",
     emptyBody:
       "Dodaj konto lub klucz API albo pozwól Amble używać loginów, do których jesteś już zalogowany na tym komputerze.",
@@ -8985,11 +8612,9 @@ export const pl = {
       cacheNote:
         "Zmiana konta w trakcie rozmowy powoduje, że dostawca ponownie przeczyta całą rozmowę za pełną cenę, ponieważ pamięci podręczne należą do jednego konta.",
       fillFirst: "Używaj w kolejności",
-      fillFirstHint:
-        "Korzystaj z pierwszego konta aż do jego wyczerpania, potem z kolejnego.",
+      fillFirstHint: "Korzystaj z pierwszego konta aż do jego wyczerpania, potem z kolejnego.",
       roundRobin: "Zmieniać się",
-      roundRobinHint:
-        "Za każdym razem, gdy zostanie użyte, przejdź do następnego konta.",
+      roundRobinHint: "Za każdym razem, gdy zostanie użyte, przejdź do następnego konta.",
       leastUsed: "Najrzadziej używany",
       leastUsedHint: "Użyj konta z jak dotąd najmniejszą liczbą żądań.",
       random: "Losowy",
@@ -9017,19 +8642,16 @@ export const pl = {
     },
     connection: {
       off: "Wyłączone",
-      unverified:
-        "Klucz nie jest sprawdzany: ten dostawca nie obsługuje sprawdzania",
+      unverified: "Klucz nie jest sprawdzany: ten dostawca nie obsługuje sprawdzania",
       copiedLogin:
         "Skopiowane z innego komputera i zapisane tutaj jako zwykły plik. Usuń go i zamiast tego zaloguj się na tym komputerze.",
     },
     sheet: {
       chooseCli: "{{agent}} zaloguj się",
-      chooseCliHint:
-        "Nazwij konto, a następnie zaloguj się za pomocą {{agent}} CLI.",
+      chooseCliHint: "Nazwij konto, a następnie zaloguj się za pomocą {{agent}} CLI.",
       title: "Dodaj konto",
       chooseClaude: "Claude zaloguj się",
-      chooseClaudeHint:
-        "Zatwierdź dostęp w przeglądarce, a następnie wklej kod.",
+      chooseClaudeHint: "Zatwierdź dostęp w przeglądarce, a następnie wklej kod.",
       chooseCodex: "Codex zaloguj się",
       chooseCodexHint: "Wprowadź jednorazowy kod na stronie logowania.",
       chooseKey: "Klucz API",
@@ -9059,13 +8681,11 @@ export const pl = {
       openLink: "Otwórz stronę logowania",
       copyLink: "Kopiuj link",
       copied: "Skopiowano",
-      claudeSteps:
-        "Otwórz stronę logowania, zatwierdź dostęp, a następnie wklej wyświetlony kod.",
+      claudeSteps: "Otwórz stronę logowania, zatwierdź dostęp, a następnie wklej wyświetlony kod.",
       codeLabel: "Kod ze strony logowania",
       codePlaceholder: "Wklej kod",
       finish: "Zakończ logowanie",
-      codexSteps:
-        "Otwórz stronę logowania i wprowadź ten kod. Amble kończy się samo.",
+      codexSteps: "Otwórz stronę logowania i wprowadź ten kod. Amble kończy się samo.",
       userCode: "Twój kod",
       copyCode: "Skopiuj kod",
       waiting: "Oczekiwanie na zatwierdzenie…",
@@ -9106,8 +8726,7 @@ export const pl = {
       note: "Po naciśnięciu przycisku wysyła tylko wybrany fragment i ścieżkę tego pliku do nowego czatu. Nic innego z dokumentu nie jest udostępniane.",
       noModel:
         "Żaden model nie jest dostępny dla nowego czatu. Najpierw otwórz czat w tym obszarze roboczym.",
-      disconnected:
-        "Brak połączenia z hostem. Spróbuj ponownie, gdy wszystko wróci.",
+      disconnected: "Brak połączenia z hostem. Spróbuj ponownie, gdy wszystko wróci.",
       failed: "Nie można rozpocząć czatu. Spróbuj ponownie.",
     },
     openDocuments: {
@@ -9161,8 +8780,7 @@ export const pl = {
     awaitingPayment:
       "Zakończ płatność w oknie kasy. Amble Cloud włącza się tutaj po potwierdzeniu płatności.",
     includedLabel: "Zawarte w Amble Pro",
-    includedHint:
-      "Twój plan obejmuje Amble Cloud, więc nie ma nic do kupienia.",
+    includedHint: "Twój plan obejmuje Amble Cloud, więc nie ma nic do kupienia.",
     includedOverlap:
       "Twój oddzielny dodatek do chmury przestaje się odnawiać i pozostaje aktywny do {{date}}.",
     activeLabel: "Amble Cloud jest aktywne",
@@ -9209,14 +8827,12 @@ export const pl = {
     spaceNotLinked:
       "Nie jest połączony z komputerem, więc czaty tego Bot nie mogą jeszcze otwierać jego stron. Otwórz ustawienia tego Space i wybierz Link Space. ({{code}})",
     spaceWaiting: "Czeka na Twoją zgodę",
-    spaceRequested:
-      "Wymagane w ustawieniach Bot. Zatwierdzenie powoduje jednorazowe zastosowanie.",
+    spaceRequested: "Wymagane w ustawieniach Bot. Zatwierdzenie powoduje jednorazowe zastosowanie.",
   },
   extensionDemo: {
     title: "Demonstracja",
     unavailable: "Nie ma jeszcze dostępnej wersji demonstracyjnej",
-    staticNotice:
-      "Obrazy z prawdziwego rozszerzenia. Przeglądanie nic nie instaluje.",
+    staticNotice: "Obrazy z prawdziwego rozszerzenia. Przeglądanie nic nie instaluje.",
     imageUnavailable: "Ten obraz demonstracyjny jest niedostępny.",
     step: "Krok {{number}} z {{total}}",
     stepButton: "Krok {{number}}: {{caption}}",
@@ -9227,8 +8843,7 @@ export const pl = {
     agentUses: "Co mogą zrobić agenci",
     walkthrough:
       "{{name}} instrukcja demonstracyjna. Aby zmienić krok, użyj klawiszy strzałek w lewo i w prawo.",
-    recorded:
-      "Nagrano z {{name}} {{version}}. Przeglądanie tego nic nie instaluje.",
+    recorded: "Nagrano z {{name}} {{version}}. Przeglądanie tego nic nie instaluje.",
     versionMismatch:
       "Nagrano z {{name}} {{version}}; wymieniona wersja to {{current}}. Przeglądanie tego nic nie instaluje.",
   },
@@ -9280,12 +8895,9 @@ export const pl = {
       "Wybierz projekt, aby rozpocząć czat z tym obrazem. Nic nie zostanie wysłane, dopóki tego nie wyślesz.",
     intro_other:
       "Wybierz projekt, aby rozpocząć czat z tymi {{count}} obrazami. Nic nie zostanie wysłane, dopóki ich nie wyślesz.",
-    skipped:
-      "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
-    skipped_one:
-      "{{count}} udostępniony element nie był obrazem i został pominięty.",
-    skipped_other:
-      "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
+    skipped: "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
+    skipped_one: "{{count}} udostępniony element nie był obrazem i został pominięty.",
+    skipped_other: "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
     noProjects:
       "Brak dostępnych projektów. Otwórz Amble, podłącz komputer i dodaj projekt, a następnie udostępnij ponownie.",
     failed:
@@ -9334,16 +8946,12 @@ export const pl = {
     stop: "Przestań się dzielić",
     done: "Gotowe",
     ended: "Udostępnianie zakończone.",
-    bannerLink:
-      "Każda osoba mająca link może dołączyć do tego czatu do {{time}}.",
+    bannerLink: "Każda osoba mająca link może dołączyć do tego czatu do {{time}}.",
     bannerShared: "Udostępniono {{names}}. Link kończy się {{time}}.",
-    bannerEnding:
-      "Link do udostępniania wkrótce się zakończy, {{time}}. Odnów, aby zachować.",
+    bannerEnding: "Link do udostępniania wkrótce się zakończy, {{time}}. Odnów, aby zachować.",
     bannerExpired: "Link do udostępniania wygasł.",
-    bannerClosed:
-      "Udostępnianie zakończyło się, ponieważ ten czat został zamknięty.",
-    bannerAttempts:
-      "Udostępnianie zakończyło się po zbyt wielu błędnych próbach dołączenia.",
+    bannerClosed: "Udostępnianie zakończyło się, ponieważ ten czat został zamknięty.",
+    bannerAttempts: "Udostępnianie zakończyło się po zbyt wielu błędnych próbach dołączenia.",
     bannerEnded: "Udostępnianie zakończone.",
     manage: "Zarządzać",
     closeTitle: "Zakończyć udostępnianie?",
@@ -9359,16 +8967,13 @@ export const pl = {
     cancel: "Anuluj",
     closeFailed:
       "Nie można było zakończyć udostępniania, więc nic nie zostało zamknięte. Sprawdź połączenie tego komputera. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent:
-      "Ten czat podlega innemu agentowi, więc nie można go udostępnić.",
+    reasonParent: "Ten czat podlega innemu agentowi, więc nie można go udostępnić.",
     reasonManaged: "Bot i czaty menedżera nie mogą być udostępniane.",
     reasonShared: "Ten czat jest już udostępniony.",
     reasonWorkspace: "Obszar roboczy jest niedostępny.",
-    reasonNoRoute:
-      "Najpierw włącz sieć lokalną lub dostęp zdalny na tym komputerze.",
+    reasonNoRoute: "Najpierw włącz sieć lokalną lub dostęp zdalny na tym komputerze.",
     reasonPlan: "Udostępnianie czatu wymaga płatnego planu na tym komputerze.",
-    reasonLimit:
-      "Udostępniono zbyt wiele czatów. Najpierw przestań udostępniać jeden.",
+    reasonLimit: "Udostępniono zbyt wiele czatów. Najpierw przestań udostępniać jeden.",
     failed: "Nie udało się zaktualizować udostępniania. ({{code}})",
     guestTitle: "Wspólny czat",
     joinOption: "Dołącz do udostępnionego czatu",
@@ -9381,8 +8986,7 @@ export const pl = {
     openBefore: "To łącze miało się zakończyć {{time}}.",
     saved: "Twoje udostępnione czaty",
     sectionTitle: "Wspólne czaty",
-    empty:
-      "Nie ma jeszcze żadnych udostępnionych czatów. Dołącz do jednego za pomocą linku.",
+    empty: "Nie ma jeszcze żadnych udostępnionych czatów. Dołącz do jednego za pomocą linku.",
     open: "Otwórz",
     remove: "Usuń",
     back: "Wstecz",
@@ -9413,16 +9017,13 @@ export const pl = {
     send: "Wyślij",
     guestEnding: "Ten link wkrótce się zakończy, {{time}}.",
     endedTitle: "Ten udostępniony czat dobiegł końca",
-    endedMessage:
-      "Właściciel przestał udostępniać lub zamknął lub zarchiwizował czat.",
+    endedMessage: "Właściciel przestał udostępniać lub zamknął lub zarchiwizował czat.",
     expiredTitle: "Ten link wygasł",
     expiredMessage: "Poproś właściciela o nowy link.",
     invalidInvitation:
       "Ten link nie działa. Może być niekompletny lub już nie istnieć. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Z tym linkiem połączonych jest już 8 osób. (WORKSPACE_SHARE_GUESTS_FULL)",
-    sendWaiting:
-      "Agent czeka na odpowiedź właściciela na zapytanie. Wyślij ponownie później.",
+    guestsFull: "Z tym linkiem połączonych jest już 8 osób. (WORKSPACE_SHARE_GUESTS_FULL)",
+    sendWaiting: "Agent czeka na odpowiedź właściciela na zapytanie. Wyślij ponownie później.",
     sendLimited: "Za dużo wiadomości. Poczekaj chwilę.",
     unreachable:
       "Nie można połączyć się z drugim komputerem. Sprawdź, czy jest on włączony i online. (WORKSPACE_SHARE_UNAVAILABLE)",
@@ -9442,15 +9043,13 @@ export const pl = {
       "Przeczytaj na żywo całą historię tego czatu, łącznie z poleceniami, ich wynikami i zawartością plików. Mogą one zawierać tajemnice.",
     canRunCommands:
       "Wysyłaj wiadomości, które mogą zmusić agenta do uruchamiania poleceń oraz odczytywania lub zmiany plików na tym komputerze.",
-    onlyYouApprove:
-      "Tylko Ty w swojej aplikacji Amble możesz zezwolić na żądanie.",
+    onlyYouApprove: "Tylko Ty w swojej aplikacji Amble możesz zezwolić na żądanie.",
     cannotDo:
       "Nie mogą odpowiadać na prośby o uprawnienia, zmieniać modelu, trybu lub ustawień, ani otwierać innych czatów, plików ani terminali.",
     limitsLine:
       "Do 8 osób jednocześnie. Zamknięcie lub zarchiwizowanie tego czatu kończy udostępnianie.",
     modeBadge: "Tryb uprawnień: {{mode}}. Agent może działać bez pytania.",
-    viewOnlyNotice:
-      "Tylko przeglądaj. Możesz czytać ten czat, ale nie możesz wysyłać wiadomości.",
+    viewOnlyNotice: "Tylko przeglądaj. Możesz czytać ten czat, ale nie możesz wysyłać wiadomości.",
     renewLink: "Odnów łącze",
     viewOnlyUnsupported:
       "Amble tego komputera jest zbyt stary, aby tworzyć łącza tylko do przeglądania. Najpierw zaktualizuj. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -9470,10 +9069,8 @@ export const pl = {
         "Wyłączone, ustawione przez AMBLE_DANGEROUS_COMMAND_FLOOR=wyłączone na tym komputerze. Usuń tę zmienną, aby użyć tego przełącznika.",
       unreadable:
         "Amble nie mógł odczytać pliku niebezpieczne-polecenia.json na tym komputerze, więc zaznaczenie pozostaje włączone, a plik nie jest zmieniany.",
-      failed:
-        "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
-      saveFailed:
-        "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
+      failed: "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
+      saveFailed: "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
     },
     confirm: {
       title: "Wyłączyć sprawdzanie niebezpiecznych poleceń?",
@@ -9524,10 +9121,8 @@ export const pl = {
     },
     status: {
       loading: "Ładowanie ustawień tego komputera…",
-      failed:
-        "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
-      saveFailed:
-        "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
+      failed: "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
+      saveFailed: "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
     },
     retry: "Spróbuj ponownie",
   },
@@ -9540,8 +9135,7 @@ export const pl = {
     title: "Napraw informację zwrotną",
     agent: "Agent obszaru roboczego",
     chooseAgent: "Wybierz bezczynnego agenta w tym drzewie roboczym.",
-    noAgents:
-      "Rozpocznij czat w tym obszarze roboczym, a następnie wróć tutaj.",
+    noAgents: "Rozpocznij czat w tym obszarze roboczym, a następnie wróć tutaj.",
     fix: "Napraw wybrane opinie",
     open: "Otwórz",
     assigned: "Przydzielony",
@@ -9563,10 +9157,8 @@ export const pl = {
       "Tylko zarejestrowany wynik testu. Przejrzyj komentarze i zdalny CI wymagają osobnego przeglądu; późniejsze zmiany mogą unieważnić ten dowód.",
     openRun: "Otwórz terminal testowy",
     optional: "Przejrzyj i wyślij segregację",
-    draftsOnly:
-      "Wynikiem są wersje robocze na czacie agenta. Przejrzyj i opublikuj je ręcznie.",
-    draftReady:
-      "Przydzielono wersję roboczą zadania. Otwórz agenta, aby zobaczyć jego wynik.",
+    draftsOnly: "Wynikiem są wersje robocze na czacie agenta. Przejrzyj i opublikuj je ręcznie.",
+    draftReady: "Przydzielono wersję roboczą zadania. Otwórz agenta, aby zobaczyć jego wynik.",
     anotherDraft: "Przygotuj kolejny projekt",
     review: "Przejrzyj to PR",
     loadIssues: "Problemy z ładowaniem",
@@ -9574,18 +9166,13 @@ export const pl = {
     denied: "Odmowa dostępu.",
     failedLoad:
       "PR_REPAIR_UNAVAILABLE: Nie można załadować opinii. Odśwież GitHub, aby spróbować ponownie.",
-    emptyIssues:
-      "Na załadowanej stronie nie znaleziono żadnych otwartych problemów.",
+    emptyIssues: "Na załadowanej stronie nie znaleziono żadnych otwartych problemów.",
     triage: "Kwestie segregacji",
-    revision:
-      "Wersja lokalna: {{revision}} · Zdalna świeżość głowicy niezweryfikowana",
+    revision: "Wersja lokalna: {{revision}} · Zdalna świeżość głowicy niezweryfikowana",
     empty: "Brak praktycznych informacji zwrotnych.",
-    offline:
-      "Offline — wyświetlanie ostatniej znanej opinii. Połącz się, aby przypisać pracę.",
-    branchMismatch:
-      "Otwórz drzewo robocze PR i odśwież GitHub przed przypisaniem pracy.",
-    updateHost:
-      "Zaktualizuj Amble na tym komputerze, aby bezpiecznie przypisywać opinie.",
+    offline: "Offline — wyświetlanie ostatniej znanej opinii. Połącz się, aby przypisać pracę.",
+    branchMismatch: "Otwórz drzewo robocze PR i odśwież GitHub przed przypisaniem pracy.",
+    updateHost: "Zaktualizuj Amble na tym komputerze, aby bezpiecznie przypisywać opinie.",
   },
   contextControls: {
     restoreStopped:
@@ -9620,8 +9207,7 @@ export const pl = {
     author: "Agent autora",
     basedOnRevision: "Na podstawie rewizji",
     repositoryRevision: "Wersja odczytu repozytorium",
-    superseded:
-      "Starsze lub zastąpione lokalnie decyzje pozostają przechowywane: {{total}}.",
+    superseded: "Starsze lub zastąpione lokalnie decyzje pozostają przechowywane: {{total}}.",
   },
   clientErrors: {
     sendToAgent: "Wyślij do agenta",
@@ -9630,10 +9216,8 @@ export const pl = {
     copied: "Skopiowano szczegóły błędu",
     sent: "Raport o błędach wysłany do agenta",
     draftOpened: "Wybierz model i wyślij raport o błędach",
-    unavailable:
-      "Żaden agent programisty nie jest dostępny, aby otrzymać ten błąd.",
-    fallbackCopied:
-      "Agent niedostępny. Zamiast tego skopiowano szczegóły błędu.",
+    unavailable: "Żaden agent programisty nie jest dostępny, aby otrzymać ten błąd.",
+    fallbackCopied: "Agent niedostępny. Zamiast tego skopiowano szczegóły błędu.",
     recovery: {
       interruptedTitle: "Połączenie przerwane",
       revokedTitle: "Ta aplikacja nie jest już Ci udostępniana",
@@ -9644,27 +9228,22 @@ export const pl = {
       launchFailedTitle: "Nie można uruchomić aplikacji",
       unknownTitle: "Połączenie aplikacji nie powiodło się",
       updateRequiredTitle: "Aby kontynuować, zaktualizuj hosta i aplikację",
-      interruptedBody:
-        "Twoje połączenie zostało przerwane. Połącz się ponownie, aby kontynuować.",
+      interruptedBody: "Twoje połączenie zostało przerwane. Połącz się ponownie, aby kontynuować.",
       revokedBody:
         "Ta aplikacja nie jest już Ci udostępniana. Poproś właściciela aplikacji o nowe zaproszenie.",
       expiredBody:
         "Ta sesja oglądania wygasła. Aby kontynuować, poproś właściciela aplikacji o nowe zaproszenie.",
-      accessBody:
-        "Dostęp nie jest możliwy. Poproś właściciela aplikacji o nowe zaproszenie.",
+      accessBody: "Dostęp nie jest możliwy. Poproś właściciela aplikacji o nowe zaproszenie.",
       unsupportedBody:
         "Amble na tym urządzeniu nie może wyświetlić tej aplikacji. Zaktualizuj Amble tutaj, aby kontynuować.",
-      unavailableBody:
-        "Aplikacja jest obecnie niedostępna. Sprawdź połączenie i spróbuj ponownie.",
-      launchFailedBody:
-        "Nie można uruchomić aplikacji. Sprawdź hosta i spróbuj ponownie.",
+      unavailableBody: "Aplikacja jest obecnie niedostępna. Sprawdź połączenie i spróbuj ponownie.",
+      launchFailedBody: "Nie można uruchomić aplikacji. Sprawdź hosta i spróbuj ponownie.",
       updateRequiredBody:
         "Zaktualizuj Amble na tym urządzeniu i hoście, a następnie spróbuj ponownie.",
       unknownBody:
         "Coś poszło nie tak podczas otwierania aplikacji. Sprawdź połączenie i spróbuj ponownie.",
       footerTitle: "Dostęp tylko przez aplikację",
-      footerBody:
-        "Z aplikacji udostępnionych można korzystać wyłącznie w Amble.",
+      footerBody: "Z aplikacji udostępnionych można korzystać wyłącznie w Amble.",
       reconnect: "Spróbuj połączyć się ponownie",
       reconnecting: "Ponowne łączenie…",
       backToApps: "Wróć do aplikacji",
@@ -9677,8 +9256,7 @@ export const pl = {
       scope:
         "Uwagi dotyczące zidentyfikowanych komponentów. Nie jest to pełny wykaz spakowanych zależności.",
       loading: "Ładowanie powiązanych powiadomień…",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: Nie można przeczytać dołączonych powiadomień.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Nie można przeczytać dołączonych powiadomień.",
       privacy: "Polityka prywatności",
     },
   },
@@ -9688,8 +9266,7 @@ export const pl = {
     copy: "Skopiuj szczegóły",
     copied: "Skopiowano",
     cancel: "Anuluj instalację",
-    keptProgress:
-      "Gotowe stopnie zostają zachowane. Spróbuj ponownie, aby kontynuować.",
+    keptProgress: "Gotowe stopnie zostają zachowane. Spróbuj ponownie, aby kontynuować.",
     continues: "Amble będzie kontynuować instalację po jej zakończeniu.",
     found:
       "Znaleziono npm {{npm}} (Node.js {{node}}) w {{path}}. Już zainstalowany, więc Amble z niego korzysta.",
@@ -9714,8 +9291,7 @@ export const pl = {
     },
     detail: {
       computer: "Sprawdzam, czy jest już zainstalowany.",
-      runtime:
-        "Amble używa własnej kopii Node.js i npm. Twoje nie uległy zmianie.",
+      runtime: "Amble używa własnej kopii Node.js i npm. Twoje nie uległy zmianie.",
       provider: "Pobieranie i instalowanie go. Może to potrwać minutę.",
       verify: "Upewniam się, że się zacznie.",
       connect: "Dodanie go do Amble.",
@@ -9745,8 +9321,7 @@ export const pl = {
       body: "Zdecydowałeś się nie instalować Node.js i npm, więc {{provider}} nie zostało skonfigurowane. Aby kontynuować samodzielnie, zainstaluj Node.js {{minimum}} lub nowszą wersję, a następnie wybierz opcję Ponów instalację.",
       expiredBody:
         "Nie otrzymano żadnej odpowiedzi, więc nic nie zostało zainstalowane. Wybierz opcję Ponów instalację, aby rozpocząć od nowa.",
-      commands:
-        "Aby samodzielnie zainstalować Node.js, uruchom jedną z poniższych opcji:",
+      commands: "Aby samodzielnie zainstalować Node.js, uruchom jedną z poniższych opcji:",
       copyCommands: "Kopiuj polecenia",
       linux: "Na Linux użyj menedżera pakietów lub witryny nodejs.org.",
     },
@@ -9765,8 +9340,7 @@ export const pl = {
     viewerQuestion: "Co może zrobić przeglądarka działająca tylko w aplikacji?",
     viewerAnswer:
       "Korzystaj z udostępnionych Ci aplikacji. Aby edytować projekt lub porozmawiać na czacie, poproś osobę z pełnym dostępem o dostęp programistyczny.",
-    previewQuestion:
-      "Dlaczego aplikacja podglądu lub udostępniania jest niedostępna?",
+    previewQuestion: "Dlaczego aplikacja podglądu lub udostępniania jest niedostępna?",
     previewAnswer:
       "Podłącz komputer i postępuj zgodnie ze wskazówkami dotyczącymi konfiguracji podglądu lub ponów próbę. W przypadku braku dostępu zapytaj właściciela aplikacji.",
     shareQuestion: "Czy Share Amble udostępnia mój projekt?",
@@ -9803,8 +9377,7 @@ export const pl = {
     sharingCancelled: "Udostępnianie anulowane. Nic nie zostało skopiowane.",
     sharingUnavailable:
       "Udostępnianie jest tutaj niedostępne. W Udostępnij Amble wybierz opcję Kopiuj link.",
-    sharingOpened:
-      "Otwarto arkusz udostępniania. Amble nie może potwierdzić dostawy.",
+    sharingOpened: "Otwarto arkusz udostępniania. Amble nie może potwierdzić dostawy.",
     sharingFailed:
       "Nie można udostępnić (LYRE_PRODUCT_SHARE_FAILED). Spróbuj ponownie lub wybierz opcję Skopiuj link z udostępniania Amble.",
     overviewTitle: "Jak działa Amble.",
@@ -9814,8 +9387,7 @@ export const pl = {
     connectDefault:
       "W Projektach wybierz Połącz (Dodaj komputer). Do użytku lokalnego nie jest wymagane konto Amble.",
     selectedComputer: "Twój wybrany komputer",
-    connectDeveloper:
-      "{{computer}} jest połączone. Następnie wybierz projekt w Projektach.",
+    connectDeveloper: "{{computer}} jest połączone. Następnie wybierz projekt w Projektach.",
     connectViewer:
       "{{computer}} jest połączone. Następnie wybierz udostępnioną aplikację w Projektach.",
     connectOffline:
@@ -9848,11 +9420,9 @@ export const pl = {
     shareAppOffline:
       "Podłącz komputer, a następnie wybierz opcję Udostępnij aplikację w projekcie, jeśli jest dostępna.",
     computerRowTitle: "Twój komputer obsługuje aplikację",
-    computerRowDetail:
-      "Twoje pliki projektu i aplikacja pozostają na podłączonym komputerze.",
+    computerRowDetail: "Twoje pliki projektu i aplikacja pozostają na podłączonym komputerze.",
     phoneRowTitle: "Twój telefon wypróbuje wynik",
-    phoneRowDetail:
-      "Otwórz i użyj zatwierdzonej wersji zapoznawczej aplikacji.",
+    phoneRowDetail: "Otwórz i użyj zatwierdzonej wersji zapoznawczej aplikacji.",
     aiRowTitle: "Sztuczna inteligencja to Twój wybór",
     aiRowDetail:
       "Wybierz dostawcę kodowania. Może otrzymywać podpowiedzi i wybraną treść projektu.",
@@ -9872,8 +9442,7 @@ export const pl = {
     title: "Powiadomienia",
     muted: "Wyciszony",
     loading: "Ładowanie preferencji powiadomień...",
-    scope:
-      "Ten obszar roboczy na tym urządzeniu. Aktywność pozostaje widoczna w Amble.",
+    scope: "Ten obszar roboczy na tym urządzeniu. Aktywność pozostaje widoczna w Amble.",
     off: "Powiadomienia są wyłączone.",
     until: "Wyciszony do {{time}}",
     offline:
@@ -9910,8 +9479,7 @@ export const pl = {
       providerUnreported: "Gotowość nie zgłoszona",
       toolsSupported:
         "Obsługiwane narzędzia zewnętrzne; połączenie i ładowanie nie są tutaj zgłaszane.",
-      toolsUnsupported:
-        "Ten dostawca nie zgłasza żadnego zewnętrznego wsparcia narzędziowego MCP.",
+      toolsUnsupported: "Ten dostawca nie zgłasza żadnego zewnętrznego wsparcia narzędziowego MCP.",
       toolsUnknown: "Nie zgłoszono obsługi narzędzi zewnętrznych.",
       model: "Model sesji: {{model}}",
       mode: "Tryb sesji: {{mode}}",
@@ -9932,8 +9500,7 @@ export const pl = {
       workspace: "Obszar roboczy",
       open: "Otwórz plik",
       openNamed: "Otwórz {{path}}",
-      empty:
-        "W zaznaczonych lokalizacjach nie znaleziono obsługiwanych plików konfiguracyjnych.",
+      empty: "W zaznaczonych lokalizacjach nie znaleziono obsługiwanych plików konfiguracyjnych.",
       notChecked:
         "Niezaznaczone: {{path}}. Odmówiono dostępu lub katalog był niedostępny. (COMPATIBILITY_DIRECTORY_UNAVAILABLE)",
       incomplete:
@@ -9953,8 +9520,7 @@ export const pl = {
     connections: "Znajomości",
     compatibilityTab: "Zgodność",
     applied: "Referencje dodane do wersji roboczej konwersacji.",
-    applyFailed:
-      "Nie można dodać odnośników. Twoje zapisane referencje pozostają dostępne.",
+    applyFailed: "Nie można dodać odnośników. Twoje zapisane referencje pozostają dostępne.",
     close: "Zamknij",
     tabHelp: {
       references:
@@ -9980,16 +9546,14 @@ export const pl = {
     title: "Referencje projektowe",
     scope: "Zapisano na tym urządzeniu przez {{project}}",
     loading: "Ładowanie referencji…",
-    loadFailed:
-      "Nie można odczytać zapisanych referencji. Spróbuj ponownie bez ich zmiany.",
+    loadFailed: "Nie można odczytać zapisanych referencji. Spróbuj ponownie bez ich zmiany.",
     saveFailed:
       "Nie można zapisać odnośników. Twoje zmiany pozostaną tutaj; spróbuj ponownie zapisać.",
     retry: "Spróbuj ponownie",
     emptyTitle: "Nie ma jeszcze żadnych referencji",
     empty:
       "Przechowuj zatwierdzone uwagi do projektu, łącza i zasoby projektu razem. Dodaj odniesienie do ponownego użycia w swoich żądaniach.",
-    selectionHint:
-      "Wybierz zapisane referencje, aby dodać je do następnego zapytania.",
+    selectionHint: "Wybierz zapisane referencje, aby dodać je do następnego zapytania.",
     useAction: "Dodaj do prośby",
     name: "Nazwa",
     fileHint:
@@ -10029,22 +9593,17 @@ export const pl = {
     errors: {
       titleRequired: "Wpisz nazwę.",
       valueRequired: "Wprowadź treść referencyjną.",
-      invalidLink:
-        "Wprowadź łącze HTTPS bez wbudowanej nazwy użytkownika i hasła.",
-      invalidPath:
-        "Wprowadź względną ścieżkę projektu bez segmentów folderu nadrzędnego.",
+      invalidLink: "Wprowadź łącze HTTPS bez wbudowanej nazwy użytkownika i hasła.",
+      invalidPath: "Wprowadź względną ścieżkę projektu bez segmentów folderu nadrzędnego.",
       tooLong: "Skróć to odniesienie.",
-      approvalRequired:
-        "Przejrzyj i zatwierdź to odniesienie przed zapisaniem.",
-      limitReached:
-        "Zachowaj do 40 referencji na projekt. Edytuj lub usuń istniejący.",
+      approvalRequired: "Przejrzyj i zatwierdź to odniesienie przed zapisaniem.",
+      limitReached: "Zachowaj do 40 referencji na projekt. Edytuj lub usuń istniejący.",
     },
   },
   activity: {
     sectionNeedsInput: "Potrzebuje Twojego wkładu",
     clearNotifications: "Wyczyść powiadomienia",
-    clearNotificationsFailed:
-      "Nie udało się wyczyścić powiadomień. Spróbuj ponownie.",
+    clearNotificationsFailed: "Nie udało się wyczyścić powiadomień. Spróbuj ponownie.",
     sectionReady: "Gotowy do przeglądu",
     title: "Działalność",
     subtitle: "Na wybranych komputerach",
@@ -10060,11 +9619,9 @@ export const pl = {
     },
     sectionWorking: "W trakcie",
     loading: "Sprawdzam komputery…",
-    offline:
-      "Wybrany komputer jest w trybie offline. Pokazuję to, co ostatnio widziałeś.",
+    offline: "Wybrany komputer jest w trybie offline. Pokazuję to, co ostatnio widziałeś.",
     noHosts: "Podłącz komputer, aby zobaczyć aktywność.",
-    stale:
-      "Ten komputer jest offline. Wyświetlanie ostatniej znanej aktywności.",
+    stale: "Ten komputer jest offline. Wyświetlanie ostatniej znanej aktywności.",
     pending_one: "{{count}} żądanie oczekujące",
     pending_other: "{{count}} żądania oczekujące",
     tasks: "{{completed}}/{{total}} zadania",
@@ -10072,8 +9629,7 @@ export const pl = {
       title: "Przewód pod napięciem",
       cacheNotice:
         "Bieżące zadania i zadania oraz zdarzenia koordynacyjne zapisane w pamięci podręcznej na tym urządzeniu. Otwórz rozmowę, aby zobaczyć jej pełną historię.",
-      empty:
-        "Brak wydarzeń koordynacyjnych i przypisanych zadań w tym zakresie.",
+      empty: "Brak wydarzeń koordynacyjnych i przypisanych zadań w tym zakresie.",
       open: "Otwarta rozmowa: {{title}}",
       kind: {
         task: "Zadanie",
@@ -10130,8 +9686,7 @@ export const pl = {
     },
     empty: {
       title: "Wszyscy jesteście zajęci",
-      overview:
-        "Nic nie wymaga uwagi i nic nie działa. Lista działań jest jasna.",
+      overview: "Nic nie wymaga uwagi i nic nie działa. Lista działań jest jasna.",
       needsAttention: "Nic nie wymaga teraz Twojego wkładu.",
       working: "Żaden agent w tej chwili nie pracuje.",
     },
@@ -10144,8 +9699,7 @@ export const pl = {
     searchingAction: "Badawczy…",
     scanAgain: "Zeskanuj ponownie",
     searching: "Przeszukiwanie tej sieci...",
-    searchingHint:
-      "Poszukuję serwerów Ollama, LM Studio i innych lokalnych serwerów modelowych.",
+    searchingHint: "Poszukuję serwerów Ollama, LM Studio i innych lokalnych serwerów modelowych.",
     resultsTitle: "Znaleziono {{count}} serwery",
     modelCount: "{{count}} modele",
     scannedHosts: "Sprawdzono {{count}} adresy",
@@ -10157,8 +9711,7 @@ export const pl = {
     localScanFailed:
       "Odświeżanie modelu lokalnego nie powiodło się. Wyniki sieci są nadal dostępne.",
     timeoutTitle: "Poszukiwania przerwano wcześniej",
-    timeoutDescription:
-      "Niektórzy gospodarze nie odpowiedzieli na czas. Spróbuj ponownie.",
+    timeoutDescription: "Niektórzy gospodarze nie odpowiedzieli na czas. Spróbuj ponownie.",
     truncated: "Niektóre wyniki zostały ukryte, aby lista była ograniczona.",
     use: "Łączyć",
     useAccessibility: "Połącz się z {{address}}",
@@ -10205,8 +9758,7 @@ export const pl = {
     unavailable:
       "Ten link jest nieprawidłowy, wygasł, unieważniony lub niedostępny. Poproś nadawcę o nowy link lub odśwież, aby sprawdzić połączenie.",
     refreshViewer: "Odśwież rozmowę",
-    partial:
-      "To jest częściowa rozmowa. Uwzględniane są tylko wiadomości wybrane przez nadawcę.",
+    partial: "To jest częściowa rozmowa. Uwzględniane są tylko wiadomości wybrane przez nadawcę.",
     user: "Użytkownik",
     assistant: "Asystent",
     copy: "Kopiuj link",
@@ -10231,8 +9783,7 @@ export const pl = {
       offline: "Podłącz ten komputer, aby zobaczyć zapisane narzędzia.",
       olderHost: "Zaktualizuj ten komputer, aby zarządzać narzędziami.",
       denied: "Zarządzanie narzędziami wymaga dostępu do ustawień komputera.",
-      error:
-        "Nie można załadować narzędzi. Otwórz Wszystkie narzędzia, aby spróbować ponownie.",
+      error: "Nie można załadować narzędzi. Otwórz Wszystkie narzędzia, aby spróbować ponownie.",
     },
     descriptions: {
       github: "Repozytoria, problemy, żądania ściągnięcia i kontrole.",
@@ -10240,10 +9791,8 @@ export const pl = {
       figma: "Kontekst projektu z zatwierdzonych plików Figma.",
     },
     requirements: {
-      github:
-        "Wymaga tokena GitHub lub przepływu OAuth obsługiwanego przez dostawcę.",
-      linear:
-        "Wymaga klucza Linear API lub przepływu OAuth obsługiwanego przez dostawcę.",
+      github: "Wymaga tokena GitHub lub przepływu OAuth obsługiwanego przez dostawcę.",
+      linear: "Wymaga klucza Linear API lub przepływu OAuth obsługiwanego przez dostawcę.",
       figma:
         "Figma wymaga zatwierdzonego przez katalog MCP klienta, uprawnionego dostępu do konta i uwierzytelnienia. Amble Kwalifikowalność klienta jest niezweryfikowana.",
     },
@@ -10277,26 +9826,21 @@ export const pl = {
     },
     detail: {
       noChat: "Rozpocznij czat z tym Bot, a jego ekran pojawi się tutaj.",
-      offline:
-        "{{name}} jest offline. Ekran Bot powraca po ponownym podłączeniu.",
+      offline: "{{name}} jest offline. Ekran Bot powraca po ponownym podłączeniu.",
       unsupported:
         "Ten komputer nie oferuje ekranu na żywo. Zaktualizuj Amble, aby oglądać i przejąć kontrolę.",
       unsupportedLocal:
         "Ten komputer nie zgłosił jeszcze swojej przeglądarki. Zamknij i otwórz ponownie Amble, aby przywrócić ekran na żywo. Nadal możesz tutaj korzystać z karty przeglądarki Bot.",
-      denied:
-        "Tylko właściciel tego komputera może oglądać i sterować ekranem Bot.",
+      denied: "Tylko właściciel tego komputera może oglądać i sterować ekranem Bot.",
       noGrant:
         "Bot nie ma dostępu do przeglądarki na tym komputerze. Zezwól na to w ustawieniach komputera Bot.",
-      failed:
-        "Nic się nie zmieniło. Sprawdź połączenie komputera i spróbuj ponownie.",
+      failed: "Nic się nie zmieniło. Sprawdź połączenie komputera i spróbuj ponownie.",
       screenshots:
         "Oglądasz zrzuty ekranu. Przejęcie kontroli wstrzymuje Bot podczas pracy w zakładce przeglądarki.",
       helpDefault: "Przejmij kontrolę, aby pomóc, a następnie oddaj.",
       youPaused: "Bot zostanie wstrzymane do momentu oddania polecenia.",
-      youTab:
-        "Pracuj w zakładce przeglądarki, a następnie oddaj. Bot jest wstrzymane.",
-      otherPaused:
-        "Bot jest wstrzymane. Każdy właściciel może przekazać kontrolę z powrotem.",
+      youTab: "Pracuj w zakładce przeglądarki, a następnie oddaj. Bot jest wstrzymane.",
+      otherPaused: "Bot jest wstrzymane. Każdy właściciel może przekazać kontrolę z powrotem.",
       recovery:
         "Osoba korzystała ze strony, więc Bot potrzebuje od Ciebie potwierdzenia, że ​​jest ona w bezpiecznym stanie.",
       interrupted: "Żądanie Bot zakończyło się, zanim przejąłeś kontrolę.",
@@ -10312,8 +9856,7 @@ export const pl = {
       title: "Działalność",
       empty:
         "Jeszcze nic. Polecenia, które uruchamia Bot i pliki, które odczytuje, pojawiają się tutaj.",
-      emptyNoChat:
-        "Jeszcze nic. Rozpocznij czat, a tutaj pojawią się działania Bot.",
+      emptyNoChat: "Jeszcze nic. Rozpocznij czat, a tutaj pojawią się działania Bot.",
       showAll: "Pokaż wszystko {{count}}",
       showFewer: "Pokaż mniej",
       exit: "Wyjdź {{code}}",
@@ -10349,17 +9892,14 @@ export const pl = {
       },
       detail: {
         noChat: "Rozpocznij czat z tym Bot, a jego terminal pojawi się tutaj.",
-        offline:
-          "{{name}} jest offline. Terminal Bot powraca po ponownym podłączeniu.",
+        offline: "{{name}} jest offline. Terminal Bot powraca po ponownym podłączeniu.",
         none: "Bot nie otworzył terminala. Polecenia, które uruchamia, nadal pojawiają się w obszarze Aktywność.",
         noControl:
           "Ten komputer nie zapewnia kontroli. Możesz oglądać terminal; zaktualizuj Amble, aby przejąć kontrolę.",
         noGrant:
           "Przejęcie kontroli wymaga dostępu do przeglądarki Bot, która jest wyłączona. Zezwól na to w ustawieniach komputera Bot.",
-        denied:
-          "Tylko właściciel tego komputera może oglądać i sterować terminalem Bot.",
-        botHas:
-          "Oglądasz. Przejmij kontrolę nad pisaniem; Bot czeka, aż oddasz.",
+        denied: "Tylko właściciel tego komputera może oglądać i sterować terminalem Bot.",
+        botHas: "Oglądasz. Przejmij kontrolę nad pisaniem; Bot czeka, aż oddasz.",
         youHave:
           "Kliknij terminal i wpisz. Bot nie może pisać ani korzystać z przeglądarki, dopóki jej nie oddasz.",
         recovery:
@@ -10393,11 +9933,9 @@ export const pl = {
       open: "Otwórz pulpit",
       unsupported:
         "Ten komputer nie może jeszcze udostępnić Bots pulpitu w chmurze. Zaktualizuj Amble na ten temat.",
-      offline:
-        "Komputer offline. Połącz się ponownie, aby uruchomić lub wyświetlić pulpit Bot.",
+      offline: "Komputer offline. Połącz się ponownie, aby uruchomić lub wyświetlić pulpit Bot.",
       starting: "Uruchamiam pulpit w chmurze Bot…",
-      unreachable:
-        "Nie można uzyskać dostępu do pulpitu w chmurze Bot. Amble sprawdza dalej.",
+      unreachable: "Nie można uzyskać dostępu do pulpitu w chmurze Bot. Amble sprawdza dalej.",
       running: "Pulpit w chmurze Bot jest uruchomiony.",
       notRunning: "Pulpit w chmurze jeszcze nie działa.",
       reason: {
@@ -10411,8 +9949,7 @@ export const pl = {
           "Żadne środowisko wykonawcze w chmurze nie jest jeszcze dostępne. Bot nadal działa na tym komputerze.",
         REVOKED:
           "Dostęp do chmury został odwołany, więc pulpit został zatrzymany. Bot działa tutaj.",
-        BACKEND_ERROR:
-          "Nie można uruchomić pulpitu w chmurze. Spróbuj ponownie; Bot działa tutaj.",
+        BACKEND_ERROR: "Nie można uruchomić pulpitu w chmurze. Spróbuj ponownie; Bot działa tutaj.",
       },
     },
     settings: {
@@ -10424,17 +9961,14 @@ export const pl = {
       staleBinding:
         "Zapisany obszar roboczy znajduje się na innym komputerze. Wybierz jeden tutaj.",
       connected: "Komputer podłączony",
-      unavailable:
-        "Wybrany komputer jest niedostępny. Zapisany wybór zostanie zachowany.",
+      unavailable: "Wybrany komputer jest niedostępny. Zapisany wybór zostanie zachowany.",
       refresh: "Odśwież źródła i obszary robocze",
       workspace: "Obszar roboczy: {{name}}",
       workspaceAuto: "Wybrany automatycznie z czatu tego Bot.",
       browser: "Przeglądarka: {{name}}",
-      sourceMissing:
-        "Zapisana przeglądarka jest niedostępna. Odśwież, aby sprawdzić ponownie.",
+      sourceMissing: "Zapisana przeglądarka jest niedostępna. Odśwież, aby sprawdzić ponownie.",
       chromiumDesktop: "Bots użyj wbudowanej przeglądarki Amble.",
-      chromiumOther:
-        "Bots potrzebuje aplikacji komputerowej Amble na tym komputerze.",
+      chromiumOther: "Bots potrzebuje aplikacji komputerowej Amble na tym komputerze.",
       hostBrowser: "Ta przeglądarka działa na komputerze.",
       openBrowser: "Otwórz przeglądarkę Amble na tym urządzeniu",
       filesTitle: "Pliki i terminale",
@@ -10463,10 +9997,8 @@ export const pl = {
       "Korzystanie z komputera jest wyłączone, więc te przełączniki jeszcze nie działają.",
     empty: "Nie Bot z podłączonymi kontami na tym komputerze.",
     loading: "Ładowanie Bots...",
-    failed:
-      "Nie można załadować Bots. Spróbuj ponownie lub zaktualizuj Amble na tym komputerze.",
-    saveFailed:
-      "Nie udało się zapisać. Przełączniki pokazują, co zostało zapisane.",
+    failed: "Nie można załadować Bots. Spróbuj ponownie lub zaktualizuj Amble na tym komputerze.",
+    saveFailed: "Nie udało się zapisać. Przełączniki pokazują, co zostało zapisane.",
     retry: "Spróbuj ponownie",
     unnamed: "Bez nazwy Bot {{id}}",
     confirmTitle: "Zezwolić {{name}} na korzystanie z tego komputera?",
@@ -10525,16 +10057,14 @@ export const pl = {
     did: "Zrobiłem to sam",
     decline: "Nie rób tego",
     sent: "Powiedziałem Bot",
-    failed:
-      "Nie można było powiedzieć Bot ({{code}}). Spróbuj ponownie na czacie.",
+    failed: "Nie można było powiedzieć Bot ({{code}}). Spróbuj ponownie na czacie.",
   },
   botsStanding: {
     autoReview: {
       title: "Automatyczna recenzja",
       hint: "Inteligentny przegląd pozwala wybranemu modelowi odpowiedzieć na Bot akcję, o którą w przeciwnym razie byś się zapytał. Dotyczy każdego Bot na tym komputerze. Może zatwierdzić tylko akcję niskiego ryzyka dla tej akcji, odrzucić niebezpieczną lub wysłać do ciebie niepewną. Nigdy nie widzi haseł, plików cookie, tokenów, plików ani wpisanych sekretów. Jest to wygoda, a nie granica bezpieczeństwa, a osoba kontrolująca konto tego komputera może przepisać jego dziennik.",
       manual: "Ręczny",
-      manualHint:
-        "Każde działanie cię o to prosi. To jest ustawienie domyślne.",
+      manualHint: "Każde działanie cię o to prosi. To jest ustawienie domyślne.",
       smart: "Inteligentny",
       warningGeneral:
         "Zatwierdzenie odpowiada na jedną akcję. Model może być błędny, a automatyczna decyzja nie stanowi granicy bezpieczeństwa. Każda automatyczna decyzja jest zapisywana w dzienniku na tym komputerze, zanim zacznie obowiązywać; ktoś, kto kontroluje konto tego komputera, mógłby przepisać ten dziennik.",
@@ -10574,8 +10104,7 @@ export const pl = {
       replaySummary:
         "Zgadzam się z Tobą w dniu {{agreed}} z {{reviewed}}. Przepuściłoby {{letThrough}}, któremu zaprzeczyłeś, zaprzeczyło {{denied}}, na które pozwoliłeś, i zapytało o {{asked}}, na które pozwoliłeś. {{unreviewed}} nie miał użytecznej odpowiedzi.",
       replayNone: "Brak jeszcze decyzji do przetestowania.",
-      replayRow:
-        "{{summary}} — ty: {{owner}}; recenzent: {{would}}. {{reason}}",
+      replayRow: "{{summary}} — ty: {{owner}}; recenzent: {{would}}. {{reason}}",
       replayOwnerAllow: "dozwolony",
       replayOwnerDeny: "zaprzeczony",
       replayWouldProceed: "pobiegłby",
@@ -10620,8 +10149,7 @@ export const pl = {
       unavailable:
         "Nie można odczytać listy dozwolonych działań. Dopóki nie będzie to możliwe, każde działanie najpierw prosi. ({{code}})",
       failed: "Nie można tego wyłączyć ({{code}}). Jest to nadal dozwolone.",
-      denied:
-        "Tylko właściciel może zmienić to, co jest dozwolone, bez pytania.",
+      denied: "Tylko właściciel może zmienić to, co jest dozwolone, bez pytania.",
       otherTools: "Inne narzędzia",
     },
     whatIf: {
@@ -10688,8 +10216,7 @@ export const pl = {
         "Żadna reguła nie pasuje do tej witryny, dlatego obowiązuje ustawienie dla niedopasowanych witryn.",
       notAddress:
         "To nie jest adres internetowy, który może otworzyć Bot. Musi zaczynać się od http:// lub https://, i jest blokowany, gdy istnieją jakiekolwiek reguły.",
-      previewNote:
-        "Pytasz także przed każdą akcją, więc to będzie czekać na Twoją akceptację.",
+      previewNote: "Pytasz także przed każdą akcją, więc to będzie czekać na Twoją akceptację.",
       failed: "Sprawdzanie nie mogło zostać przeprowadzone ({{code}}).",
       unavailable:
         "Na tym komputerze nie można jeszcze edytować reguł komputera. Zaktualizuj Amble, aby z nich skorzystać.",
@@ -10706,8 +10233,7 @@ export const pl = {
       pet: "Zwierzak domowy",
       petHint: "Każde Bot pokazuje swojego zwierzaka lub postać.",
       orb: "Kula",
-      orbHint:
-        "Każde Bot przedstawia kolorową kulę, która pozostaje taka sama dla tej Bot.",
+      orbHint: "Każde Bot przedstawia kolorową kulę, która pozostaje taka sama dla tej Bot.",
       unknown:
         "Wygląd zapisany przez inną wersję Amble nie jest tutaj dostępny. Bots pokazuj jako zwierzak, dopóki go nie wybierzesz.",
       pickerNote:
@@ -10747,20 +10273,15 @@ export const pl = {
     paused: "Wstrzymane",
     count: "{{count}} z {{limit}} faktów",
     loading: "Ładowanie udostępnionych faktów…",
-    empty:
-      "Nie ma jeszcze żadnych wspólnych faktów. Dodaj jeden z Zapamiętaj fakt.",
+    empty: "Nie ma jeszcze żadnych wspólnych faktów. Dodaj jeden z Zapamiętaj fakt.",
     unavailable:
       "Udostępniane fakty są niedostępne, dopóki ten komputer nie zostanie podłączony i zaktualizowany.",
-    denied:
-      "Tylko właściciel tego komputera może wyświetlać i zmieniać udostępnione fakty.",
+    denied: "Tylko właściciel tego komputera może wyświetlać i zmieniać udostępnione fakty.",
     loadError: "Nie udało się wczytać udostępnionych faktów.",
     retry: "Spróbuj ponownie",
-    conflict:
-      "Fakt ten zmienił się gdzie indziej. Lista została odświeżona. Spróbuj ponownie.",
-    limit:
-      "Możesz zachować do {{limit}} udostępnionych faktów. Zapomnij o jednym, aby dodać inny.",
-    invalid:
-      "Tego faktu nie da się uratować. Sprawdź tekst i spróbuj ponownie.",
+    conflict: "Fakt ten zmienił się gdzie indziej. Lista została odświeżona. Spróbuj ponownie.",
+    limit: "Możesz zachować do {{limit}} udostępnionych faktów. Zapomnij o jednym, aby dodać inny.",
+    invalid: "Tego faktu nie da się uratować. Sprawdź tekst i spróbuj ponownie.",
     forbidden: "Tylko właściciel może zmieniać udostępnione fakty.",
     failed: "Nie udało się zapisać zmiany. Spróbuj ponownie.",
     botOnly: "Tylko to Bot.",
@@ -10780,8 +10301,7 @@ export const pl = {
       "Nie ma jeszcze żadnych meldowań. Dodaj jednego, aby ten Bot mógł na coś spojrzeć i zdać raport.",
     add: "Nowe zameldowanie",
     subject: "Co sprawdzić",
-    subjectHint:
-      "Kilka słów, np. Launch brief w Notion lub Twoja skrzynka odbiorcza.",
+    subjectHint: "Kilka słów, np. Launch brief w Notion lub Twoja skrzynka odbiorcza.",
     focus: "Czego szukać",
     focusHint: "Fakultatywny. Powiedz, co jest warte powiedzenia.",
     trigger: "Kiedy się meldować",
@@ -10792,8 +10312,7 @@ export const pl = {
     cadence: "Jak często",
     cadencePlaceholder: "Wybierz, jak często",
     cadenceFloor: "Nigdy częściej niż co 15 minut.",
-    manualNote:
-      "Nic nie działa samo. Skorzystaj z opcji Sprawdź teraz, kiedy chcesz.",
+    manualNote: "Nic nie działa samo. Skorzystaj z opcji Sprawdź teraz, kiedy chcesz.",
     sourceNote:
       "Meldowanie reagujące na podłączone źródło jest konfigurowane w obszarze Zadania, gdzie najpierw sprawdzane jest dokładne źródło.",
     sourceOpen: "Skonfiguruj w Zadaniach",
@@ -10822,35 +10341,28 @@ export const pl = {
     more: "{{count}} więcej w Zaplanowane i aktywność",
     errSubject: "Powiedz, co sprawdzić.",
     errTooLong: "Ten tekst jest za długi.",
-    errSecret:
-      "Usuń hasła, klucze i tokeny z tekstu. Zameldowanie nigdy ich nie potrzebuje.",
+    errSecret: "Usuń hasła, klucze i tokeny z tekstu. Zameldowanie nigdy ich nie potrzebuje.",
     errTrigger: "Wybierz, kiedy chcesz się zameldować.",
     errCadence: "Wybierz, jak często.",
     errBusy: "Ten czat jest zajęty. Spróbuj ponownie, gdy będzie bezczynny.",
     errPaused: "Bots są wstrzymane na tym komputerze. Najpierw je wznów.",
     errFloor: "To częściej niż minimum 15 minut.",
-    errCap:
-      "Osiągnąłeś limit zaplanowanych uruchomień. Najpierw zatrzymaj jeden.",
-    errFailed:
-      "Nie udało się tego dokończyć. Nic nie zostało zmienione. ({{code}})",
+    errCap: "Osiągnąłeś limit zaplanowanych uruchomień. Najpierw zatrzymaj jeden.",
+    errFailed: "Nie udało się tego dokończyć. Nic nie zostało zmienione. ({{code}})",
     offerTitle: "Miej oko na {{subject}}?",
     offerBody:
       "Ten Bot by na to spojrzał i powiedział ci, kiedy coś cię potrzebuje. Tylko wygląda i raportuje, a nic nie jest zaplanowane, dopóki go nie włączysz.",
     offerFocus: "Poszukaj: {{focus}}",
     offerAccept: "Włącz",
     offerDecline: "Nie teraz",
-    offerDeclined:
-      "Brak zameldowania w dniu {{subject}}. Możesz je dodać w sekcji Zameldowania.",
-    offerOn:
-      "Ustawiono zameldowanie w dniu {{subject}}. Zmień to w obszarze odpraw.",
-    errDuplicate:
-      "Masz już „{{name}}”. Zmień lub usuń go zamiast dodawać kolejny.",
+    offerDeclined: "Brak zameldowania w dniu {{subject}}. Możesz je dodać w sekcji Zameldowania.",
+    offerOn: "Ustawiono zameldowanie w dniu {{subject}}. Zmień to w obszarze odpraw.",
+    errDuplicate: "Masz już „{{name}}”. Zmień lub usuń go zamiast dodawać kolejny.",
     itemsTitle: "Czeka na ciebie",
     itemFrom: "Od zameldowania w dniu {{subject}}",
     itemWork: "Pracuj nad tym",
     itemHide: "Ukrywać",
-    itemStaged:
-      "Dodano do Twojej skrzynki wiadomości. Przejrzyj go i wyślij, gdy będziesz gotowy.",
+    itemStaged: "Dodano do Twojej skrzynki wiadomości. Przejrzyj go i wyślij, gdy będziesz gotowy.",
     itemStagedAlready: "To już jest w Twojej skrzynce wiadomości.",
     errStage:
       "Nie udało się dodać go do skrzynki wiadomości. Otwórz ten czat i spróbuj ponownie. ({{code}})",
@@ -10891,10 +10403,8 @@ export const pl = {
     statusFailed: "Ostatni odczyt nie powiódł się",
     statusNeedsReview:
       "Dostęp uległ zmianie, więc kopia została usunięta. Wybierz ponownie źródło.",
-    statusMemoryOff:
-      "Pamięć jest wyłączona lub Bot jest wstrzymane. Nic nie jest czytane.",
-    staleNote:
-      "Kopia ma więcej niż jeden dzień, więc Bot nie jest jej przekazywana.",
+    statusMemoryOff: "Pamięć jest wyłączona lub Bot jest wstrzymane. Nic nie jest czytane.",
+    staleNote: "Kopia ma więcej niż jeden dzień, więc Bot nie jest jej przekazywana.",
     cutNote: "Kopia została obcięta na 4096 bajtów.",
     until: "Zatrzymuje się na {{when}}",
     copy: "Skopiowany tekst (z zewnątrz, niezaufany)",
@@ -10921,10 +10431,8 @@ export const pl = {
       "Twoje pytanie i Twoje Bots' imiona i nazwiska zostały wysłane do tego modelu. Żadne wiersze dziennika nie są wysyłane.",
     ask: "Zapytać",
     asking: "Pytanie…",
-    failed:
-      "Nie można zamienić tego pytania w filtry. Spróbuj ponownie lub zapytaj w inny sposób.",
-    showing:
-      "Wyświetlanie wierszy odpowiadających Twojemu pytaniu: {{filters}}",
+    failed: "Nie można zamienić tego pytania w filtry. Spróbuj ponownie lub zapytaj w inny sposób.",
+    showing: "Wyświetlanie wierszy odpowiadających Twojemu pytaniu: {{filters}}",
     showingAll: "Twoje pytanie wybiera każdy wiersz.",
     partly: "Wiersze odpowiadają tylko na część tego.",
     cannot: "Dziennik nie może na to odpowiedzieć.",
@@ -10974,8 +10482,7 @@ export const pl = {
     reportUnavailable:
       "Ten raport wymaga połączenia z komputerem, który przechowuje zapis aktywności.",
     reportEmpty: "W tym okresie nie działa żaden Bot.",
-    reportRow:
-      "Działa: {{started}} · Bez nadzoru: {{unattended}} · Niepowodzenie: {{failed}}",
+    reportRow: "Działa: {{started}} · Bez nadzoru: {{unattended}} · Niepowodzenie: {{failed}}",
     reportPartial: "Liczenie obejmuje tylko najnowsze rekordy {{count}}.",
     retry: "Spróbuj ponownie",
   },
@@ -10986,12 +10493,9 @@ export const pl = {
     title: "Transkrypcja pokoju",
     hint: "Odpowiedzi z Bots w tym pokoju, w jednym miejscu. Każdy Bot nadal pracuje we własnej rozmowie i zachowuje tylko swój własny dostęp.",
     loading: "Czytanie pokoju…",
-    empty:
-      "Jeszcze nic tu nie ma. Tutaj pojawiają się odpowiedzi i przekazy z tego pokoju Bots.",
-    unavailable:
-      "Transkrypcja pokoju wymaga, aby ten komputer był podłączony i aktualny.",
-    denied:
-      "Tylko właściciel tego komputera może przeczytać transkrypcję pokoju.",
+    empty: "Jeszcze nic tu nie ma. Tutaj pojawiają się odpowiedzi i przekazy z tego pokoju Bots.",
+    unavailable: "Transkrypcja pokoju wymaga, aby ten komputer był podłączony i aktualny.",
+    denied: "Tylko właściciel tego komputera może przeczytać transkrypcję pokoju.",
     notFound: "Tego pokoju nie ma jeszcze na tym komputerze.",
     loadError: "Nie udało się odczytać transkrypcji pokoju.",
     retry: "Spróbuj ponownie",
@@ -11005,8 +10509,7 @@ export const pl = {
     youTo: "Ty do {{bot}}",
     handoff: "{{from}} przekazał pracę {{to}}",
     notice: "Uwaga dla {{bot}}",
-    shortened:
-      "Tutaj skrócone. Pełna wiadomość znajduje się w rozmowie użytkownika {{bot}}.",
+    shortened: "Tutaj skrócone. Pełna wiadomość znajduje się w rozmowie użytkownika {{bot}}.",
     unknownBot: "Bot",
   },
   botsLiveVoice: {
@@ -11024,8 +10527,7 @@ export const pl = {
     denied: "Tylko właściciel tego komputera może zarządzać śledzeniem.",
     loadError: "Nie udało się odczytać śledzenia.",
     retry: "Spróbuj ponownie",
-    empty:
-      "Brak jeszcze śledzenia. Dodaj jedną, aby obejrzeć stronę na ten temat Bot.",
+    empty: "Brak jeszcze śledzenia. Dodaj jedną, aby obejrzeć stronę na ten temat Bot.",
     add: "Nowe śledzenie",
     safety:
       "Tylko czyta. Hasła, pliki cookie i tokeny nigdy nie są przechowywane. Jeśli strona wymaga zalogowania się, logujesz się samodzielnie.",
@@ -11068,8 +10570,7 @@ export const pl = {
     condSummary_change: "Kiedy strona się zmienia",
     condSummary_contains: "Gdy strona zawiera „{{text}}”",
     condSummary_price: "Gdy cena jest niższa niż {{amount}}",
-    out_baseline:
-      "Pierwsze spojrzenie zapisane. Od tego momentu raportowane są zmiany.",
+    out_baseline: "Pierwsze spojrzenie zapisane. Od tego momentu raportowane są zmiany.",
     out_unchanged: "Bez zmian",
     out_quiet: "Tylko niewielkie zmiany, nie zgłaszane",
     out_matched: "Warunek spełniony",
@@ -11084,8 +10585,7 @@ export const pl = {
     signIn: "Zaloguj się",
     signInSent:
       "Twoja przeglądarka Bot czeka na Ciebie. Zaloguj się tam, a następnie wybierz Sprawdź teraz.",
-    signInNone:
-      "Ten Bot nie ma dostępu do przeglądarki, za pomocą której mógłby się zalogować.",
+    signInNone: "Ten Bot nie ma dostępu do przeglądarki, za pomocą której mógłby się zalogować.",
     errTitle: "Wpisz nazwę.",
     errUrl: "Wpisz adres internetowy zaczynający się od https://.",
     errContains: "Wpisz tekst, który chcesz wyszukać.",
@@ -11115,8 +10615,7 @@ export const pl = {
       "Przywróć zastępuje te pliki robocze. Najpierw przeprowadzany jest punkt kontroli bezpieczeństwa.",
     restore: "Przywrócić",
     restoreConfirm: "Przywróć działające pliki",
-    restored:
-      "Przywrócono działające pliki. Zachowano punkt kontroli bezpieczeństwa.",
+    restored: "Przywrócono działające pliki. Zachowano punkt kontroli bezpieczeństwa.",
     cancel: "Anuluj",
     off: "Punkty kontrolne wyłączone. Włącz jeden, aby je nagrać.",
     bot: "Bot",
@@ -11148,8 +10647,7 @@ export const pl = {
       "{{count}} umiejętności pominięte (przypięte, zaplanowane, utworzone przez właściciela lub już zaproponowane).",
     archived: "Zarchiwizowane przez kuratora",
     restore: "Poproś o przywrócenie",
-    restoreQueued:
-      "Przywróć propozycję oczekującą w kolejce do sprawdzenia przez właściciela.",
+    restoreQueued: "Przywróć propozycję oczekującą w kolejce do sprawdzenia przez właściciela.",
     proposed:
       "{{count}} propozycje archiwalne oczekujące w kolejce do sprawdzenia przez właściciela.",
     unavailable: "Kurator jest obecnie niedostępny.",
@@ -11165,8 +10663,7 @@ export const pl = {
     disabled: "wyłączony",
     pendingReview: "w oczekiwaniu na recenzję",
     connectionNeedsOwner: "połączenie potrzebuje Właściciela",
-    excluded:
-      "{{count}} wykluczone pliki wyglądające na dane uwierzytelniające",
+    excluded: "{{count}} wykluczone pliki wyglądające na dane uwierzytelniające",
     nothingCreated: "Podgląd nic nie utworzył.",
   },
   agUiSettings: {
@@ -11180,8 +10677,7 @@ export const pl = {
     denied: "Tylko właściciel tego komputera może zarządzać zdalnymi agentami.",
     loadError: "Nie udało się odczytać agentów zdalnych.",
     retry: "Spróbuj ponownie",
-    empty:
-      "Nie ma jeszcze zdalnych agentów. Dodaj jeden, aby wesprzeć Bot za jego pomocą.",
+    empty: "Nie ma jeszcze zdalnych agentów. Dodaj jeden, aby wesprzeć Bot za jego pomocą.",
     add: "Dodaj zdalnego agenta",
     noHost: "Adres nie do wykorzystania",
     state_untested: "Jeszcze nie przetestowane",
@@ -11190,8 +10686,7 @@ export const pl = {
     keySaved: "Klucz zapisany na tym komputerze",
     noKey: "Żaden klucz nie został zapisany",
     sentIn: "wysłane w {{header}}",
-    privateConfirmed:
-      "Potwierdziłeś, że ten adres znajduje się w Twojej sieci.",
+    privateConfirmed: "Potwierdziłeś, że ten adres znajduje się w Twojej sieci.",
     testedOk: "Test połączenia przeszedł pomyślnie.",
     disclosure:
       "To Bot działa na agencie w {{host}}. Amble wysyła do niego Twoją rozmowę, łącznie z wynikami narzędzia. Amble nie może widzieć ani ograniczać tego, co agent robi samodzielnie.",
@@ -11204,13 +10699,10 @@ export const pl = {
     fieldFramework: "Ramy (opcjonalnie)",
     fieldKey: "Klucz (opcjonalnie)",
     fieldKeyHint: "Zapisano na tym komputerze. Nigdy więcej tego nie pokazano.",
-    fieldKeyHintEdit:
-      "Pozostaw puste, aby zachować zapisany klucz. Zastępuje go nowy klucz.",
+    fieldKeyHintEdit: "Pozostaw puste, aby zachować zapisany klucz. Zastępuje go nowy klucz.",
     fieldHeader: "Nagłówek zawierający klucz (opcjonalnie)",
-    fieldHeaderHint:
-      "Pozostaw puste, aby wysłać je jako Autoryzacja: Nosiciel.",
-    confirmDisclosure:
-      "Rozumiem, że ten agent jest na zewnątrz Amble i odbiera moją rozmowę",
+    fieldHeaderHint: "Pozostaw puste, aby wysłać je jako Autoryzacja: Nosiciel.",
+    confirmDisclosure: "Rozumiem, że ten agent jest na zewnątrz Amble i odbiera moją rozmowę",
     confirmPrivate: "Wiem, że to jest w mojej sieci",
     privateHint:
       "Adresy w sieci domowej lub biurowej są odrzucane, chyba że potwierdzisz tutaj dokładnie tego hosta i port. Muszą nadal używać protokołu https. Adres jest sprawdzany ponownie przy każdym połączeniu Amble.",
@@ -11240,8 +10732,7 @@ export const pl = {
     code_AGUI_ENDPOINT_INVALID: "To nie jest użyteczny adres.",
     code_AGUI_DISCLOSURE_UNCONFIRMED:
       "Potwierdź, że ten agent odebrał Twoją rozmowę, a następnie zapisz ponownie.",
-    code_AGUI_CREDENTIAL_MISSING:
-      "Nie można odczytać zapisanego klucza. Wprowadź go ponownie.",
+    code_AGUI_CREDENTIAL_MISSING: "Nie można odczytać zapisanego klucza. Wprowadź go ponownie.",
     code_AGUI_RESPONSE_TOO_LARGE: "Agent wysłał więcej niż Amble zaakceptuje.",
     code_AGUI_CONFIG_INVALID: "Ustawienia nie zostały zaakceptowane.",
     code_unknown: "Coś poszło nie tak. Spróbuj ponownie.",
@@ -11252,8 +10743,7 @@ export const pl = {
     loading: "Czytanie wyzwalaczy zdarzeń…",
     unavailable:
       "Wyzwalacze zdarzeń są niedostępne, dopóki ten komputer nie zostanie podłączony i zaktualizowany.",
-    denied:
-      "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
+    denied: "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
     loadError: "Nie udało się odczytać wyzwalaczy zdarzeń.",
     retry: "Spróbuj ponownie",
     empty:
@@ -11279,10 +10769,8 @@ export const pl = {
     fieldSecretHint:
       "Sekret, który ustaliłeś z {{vendor}}. Jest on zapisywany na tym komputerze i nigdy więcej nie będzie wyświetlany.",
     fieldEvents: "Wydarzenia",
-    fieldEventsHint:
-      "Wybierz przynajmniej jeden. Żaden nie został dla Ciebie wybrany.",
-    filtersHint:
-      "Fakultatywny. Tylko zdarzenia pasujące do każdego filtra budzą Bot.",
+    fieldEventsHint: "Wybierz przynajmniej jeden. Żaden nie został dla Ciebie wybrany.",
+    filtersHint: "Fakultatywny. Tylko zdarzenia pasujące do każdego filtra budzą Bot.",
     filter_repo: "Repozytorium (właściciel/nazwa)",
     filter_label: "Etykieta",
     filter_project: "Projekt",
@@ -11313,8 +10801,7 @@ export const pl = {
     deliveries: "Otrzymane dostawy: {{count}}",
     lastSettled: "Ostatnią dostawę przekazano Bot.",
     lastAccepted: "Ostatnia dostawa czeka, aż Bot będzie darmowa.",
-    lastUnknown:
-      "Nie udało się potwierdzić ostatniej dostawy. Sprawdź historię uruchomień Bot.",
+    lastUnknown: "Nie udało się potwierdzić ostatniej dostawy. Sprawdź historię uruchomień Bot.",
     lastExpired: "Ostatnia dostawa czekała zbyt długo i nie dotarła.",
     reviewNote:
       "Zadanie stojące za tym wyzwalaczem zostało zmienione poza tym edytorem. Przeczytaj, a następnie wybierz opcję Przejrzyj i skorzystaj z niej ponownie.",
@@ -11333,33 +10820,27 @@ export const pl = {
     secretSave: "Zapisz sekret",
     issuedTitle: "Zapisz to teraz. Jest pokazywany tylko raz.",
     issuedPath: "Ścieżka dostawy",
-    issuedPathHint:
-      "Dodaj go do adresu trasy, którą łączysz się z tym komputerem.",
+    issuedPathHint: "Dodaj go do adresu trasy, którą łączysz się z tym komputerem.",
     issuedToken: "Token okaziciela",
     issuedSigning: "Sekret podpisu",
     issuedVendorNote:
       "Skieruj nadawcę na tę ścieżkę. Wprowadzony sekret pozostaje na tym komputerze.",
-    issuedPaused:
-      "Wyzwalacz jest wstrzymany. Włącz go, gdy nadawca będzie gotowy.",
+    issuedPaused: "Wyzwalacz jest wstrzymany. Włącz go, gdy nadawca będzie gotowy.",
     issuedDone: "Zachowałem to",
     errName: "Nazwij to.",
     errInstruction: "Powiedz, co Bot powinien zrobić.",
     errTooLong: "Ten tekst jest za długi.",
-    errSecretText:
-      "Usuń hasła, klucze i tokeny z tekstu. Wyzwalacz nigdy ich nie potrzebuje.",
+    errSecretText: "Usuń hasła, klucze i tokeny z tekstu. Wyzwalacz nigdy ich nie potrzebuje.",
     errMode: "Wybierz, co się stanie, gdy się obudzi.",
     errSource: "Wybierz, skąd pochodzą wydarzenia.",
     errSecret: "Wprowadź sekret podpisu (od 8 do 256 znaków).",
     errEvents: "Wybierz przynajmniej jedno wydarzenie.",
     errExpiry: "Wybierz, jak długo chcesz to zachować.",
-    failDenied:
-      "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
-    failLimit:
-      "Ten komputer osiągnął limit wyzwalaczy lub harmonogramów zdarzeń.",
+    failDenied: "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
+    failLimit: "Ten komputer osiągnął limit wyzwalaczy lub harmonogramów zdarzeń.",
     failReview:
       "Zadanie zostało zmienione poza tym edytorem. Wybierz opcję Przejrzyj i zachowaj przed włączeniem.",
-    failExpired:
-      "Ten aktywator wygasł. Edytuj go i najpierw wybierz nową długość.",
+    failExpired: "Ten aktywator wygasł. Edytuj go i najpierw wybierz nową długość.",
     failNotFound: "Ten wyzwalacz zdarzenia już nie istnieje.",
     failInvalid: "Komputer nie mógł zaakceptować tych ustawień.",
     failFailed: "Coś poszło nie tak. Kod: {{code}}",
@@ -11407,10 +10888,8 @@ export const pl = {
     hint: "Połącz własny serwer aplikacji z agentami na tym komputerze. Zaloguj się lub dodaj klucz. Każde narzędzie najpierw pyta, a zmiany pozostają wyłączone, dopóki im nie pozwolisz.",
     search: "Wyszukaj aplikacje",
     empty: "Żadna aplikacja nie pasuje do Twojego wyszukiwania.",
-    offline:
-      "Połączenia aplikacji są niedostępne, dopóki ten komputer nie zostanie podłączony.",
-    olderHost:
-      "Zaktualizuj aplikację Amble na tym komputerze, aby łączyć aplikacje z tej listy.",
+    offline: "Połączenia aplikacji są niedostępne, dopóki ten komputer nie zostanie podłączony.",
+    olderHost: "Zaktualizuj aplikację Amble na tym komputerze, aby łączyć aplikacje z tej listy.",
     denied: "Tylko właściciel tego komputera może łączyć aplikacje.",
     loading: "Czytając katalog aplikacji…",
     loadError: "Nie można odczytać katalogu aplikacji. ({{code}})",
@@ -11432,8 +10911,7 @@ export const pl = {
     connect: "Łączyć",
     connectOAuth: "Zaloguj się za pomocą {{name}}",
     keyLabel: "klawisz {{name}}.",
-    keyHint:
-      "Klucz jest przechowywany na tym komputerze i nigdy więcej nie będzie pokazywany.",
+    keyHint: "Klucz jest przechowywany na tym komputerze i nigdy więcej nie będzie pokazywany.",
     clientId: "Identyfikator klienta OAuth",
     clientSecret: "Sekret klienta OAuth",
     test: "Test",
@@ -11471,10 +10949,8 @@ export const pl = {
     toolsNoMatch: "Żadne narzędzia nie pasują do Twojego wyszukiwania.",
     toolsPartial:
       "Wyświetlanie {{count}} narzędzi. Na serwerze jest ich więcej lub niektórych nie można było wyświetlić.",
-    toolsOffline:
-      "Lista narzędzi jest dostępna, gdy podłączone jest {{computer}}.",
-    toolsOlderHost:
-      "Zaktualizuj Amble na {{computer}}, aby zobaczyć narzędzia tej aplikacji.",
+    toolsOffline: "Lista narzędzi jest dostępna, gdy podłączone jest {{computer}}.",
+    toolsOlderHost: "Zaktualizuj Amble na {{computer}}, aby zobaczyć narzędzia tej aplikacji.",
     toolsError: "Nie udało się wyświetlić listy narzędzi. ({{code}})",
     modeOauth: "Zaloguj się",
     modeKey: "Użyj klucza",
@@ -11535,8 +11011,7 @@ export const pl = {
     scope_drive_readonly: "Zobacz swoje pliki na Dysku",
     scope_drive_file: "Pliki tworzone lub otwierane przez tę aplikację",
     scope_calendar_calendarlist_readonly: "Zobacz listę swoich kalendarzy",
-    scope_calendar_events_freebusy:
-      "Zobacz, kiedy jesteś wolny, a kiedy zajęty",
+    scope_calendar_events_freebusy: "Zobacz, kiedy jesteś wolny, a kiedy zajęty",
     scope_calendar_events_readonly: "Przeczytaj swoje wydarzenia",
     scope_calendar_events: "Twórz i zmieniaj wydarzenia",
     cardConnect: "Łączyć",
@@ -11549,8 +11024,7 @@ export const pl = {
     callbackPortHint:
       "Pozostaw puste, a Amble wybierze wolny port. Ustaw tę opcję, jeśli sprzedawca potrzebuje dokładnego adresu zwrotnego.",
     callbackPortInvalid: "Użyj liczby całkowitej od 1024 do 65535.",
-    keptClient:
-      "Korzystanie z klienta {{clientId}}, który wprowadziłeś wcześniej.",
+    keptClient: "Korzystanie z klienta {{clientId}}, który wprowadziłeś wcześniej.",
     useDifferentClient: "Użyj innego klienta",
     errors_MCP_OAUTH_PORT_BUSY:
       "Ten port zwrotny jest już używany. Zamknij to, co go używa, lub wybierz inny port i zaktualizuj adres u dostawcy.",
@@ -11566,8 +11040,7 @@ export const pl = {
     confirmMessage:
       "W swoim harmonogramie oddzielna rozmowa edukacyjna zawiera notatki z badań, które zarchiwizowałeś w tym celu Bot, oraz proponuje wspomnienia i umiejętności. Zatwierdzasz lub odrzucasz każdy z nich. Nic się nie zmieni bez Twojej zgody.",
     confirmOn: "Włącz",
-    failed:
-      "Nie udało się zmienić harmonogramu zajęć. Nic nie zostało zmienione.",
+    failed: "Nie udało się zmienić harmonogramu zajęć. Nic nie zostało zmienione.",
   },
   botsTeach: {
     title: "Naucz tego Bot",
@@ -11586,10 +11059,8 @@ export const pl = {
     secret:
       "Wygląda na to, że zawiera hasło, klucz lub token. Usuń go i powiedz, gdzie Bot powinien cię o to poprosić. (BOT_TEACH_SECRET)",
     tooLong: "Zachowaj nauczanie do {{max}} znaków. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong:
-      "Zachowaj nazwę składającą się z {{max}} znaków. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch:
-      "Zezwól na badania w obszarze Dostęp i uprawnienia przed nauczaniem.",
+    titleTooLong: "Zachowaj nazwę składającą się z {{max}} znaków. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch: "Zezwól na badania w obszarze Dostęp i uprawnienia przed nauczaniem.",
     needLearning:
       "Zezwól na sprawdzone propozycje zajęć w obszarze Dostęp i uprawnienia przed rozpoczęciem nauczania.",
     needEnrollment:
@@ -11662,16 +11133,14 @@ export const pl = {
     researchShowDetails: "Pokaż szczegóły",
     researchHideDetails: "Ukryj szczegóły",
     researchSourceCount: "Źródła: {{count}}",
-    researchSourcesHeading:
-      "Źródła (dane referencyjne przekazane przez agenta)",
+    researchSourcesHeading: "Źródła (dane referencyjne przekazane przez agenta)",
     outcomeComplete: "Kompletny",
     outcomePartial: "Częściowy",
     outcomeFailed: "nie powiodło się",
     outcomeCancelled: "Anulowane",
     stateLoading: "Ładowanie rekordów…",
     stateDeniedHeadline: "Odmówiono dostępu do tych rejestrów",
-    stateDeniedNext:
-      "Sprawdź, czy ta rozmowa nadal ma Bots dostęp do Space, a następnie odśwież.",
+    stateDeniedNext: "Sprawdź, czy ta rozmowa nadal ma Bots dostęp do Space, a następnie odśwież.",
     stateUnavailableHeadline: "Zapisy są niedostępne",
     stateUnavailableNext:
       "Ten komputer nie odpowiedział. Sprawdź, czy jest online i działa Amble, a następnie odśwież.",
@@ -11679,8 +11148,7 @@ export const pl = {
     stateStaleNext:
       "Ostatnie odświeżenie nie powiodło się, więc to, co widzisz, może być nieaktualne. Odśwież, aby spróbować ponownie.",
     stateFailedHeadline: "Nie udało się wczytać rekordów",
-    stateFailedNext:
-      "Nic nie zostało zmienione. Odśwież, aby spróbować ponownie.",
+    stateFailedNext: "Nic nie zostało zmienione. Odśwież, aby spróbować ponownie.",
     memoryOffTitle: "Pamięć jest wyłączona",
     memoryOffDetail:
       "Pamięć jest domyślnie wyłączona. Gdy jest wyłączona, na początku nowych sesji nic nie jest zapisywane ani stosowane. Włączenie tej opcji umożliwia dodawanie wspomnień; nadal zatwierdzasz każdego z nich.",
@@ -11728,8 +11196,7 @@ export const pl = {
     conflictRemoveTitle: "Ta pamięć uległa zmianie, zanim została usunięta",
     conflictRemoveBody:
       "Jest to obecnie wersja {{revision}}, więc nie została usunięta. Przejrzyj bieżącą wersję, a następnie usuń ją ponownie, jeśli nadal chcesz.",
-    conflictRemoveGone:
-      "To wspomnienie zostało już usunięte. Nie ma nic więcej do zrobienia.",
+    conflictRemoveGone: "To wspomnienie zostało już usunięte. Nie ma nic więcej do zrobienia.",
     conflictReview: "Przejrzyj zapisane wspomnienia",
     learningLoading: "Ładowanie stanu nauki…",
     learningUnavailableHeadline: "Stan uczenia się niedostępny",
@@ -11785,8 +11252,7 @@ export const pl = {
     modeAsk: "Zapytaj za każdym razem",
     modeAllowed: "Zawsze zezwalaj",
     hostOffHint: "Bots nie może używać połączeń poprzez Bot narzędzia",
-    hostAskHint:
-      "Każde użycie czeka na Twoją zgodę, nawet to, na które wcześniej wyraziłeś zgodę",
+    hostAskHint: "Każde użycie czeka na Twoją zgodę, nawet to, na które wcześniej wyraziłeś zgodę",
     hostAllowedHint:
       "Każdy Bot używa tylko tego, co dla niego włączyłeś. Wrażliwe działania wciąż wymagają",
     scopeNote:
@@ -11812,23 +11278,19 @@ export const pl = {
     botAskHint: "Każde użycie tego Bot czeka na Twoją zgodę",
     botAllowedHint:
       "To Bot wykorzystuje to, co dla niego włączyłeś. Wrażliwe działania wciąż wymagają",
-    computerOff:
-      "Ten komputer jest ustawiony na Nigdy, więc ten Bot nie może z nich korzystać",
+    computerOff: "Ten komputer jest ustawiony na Nigdy, więc ten Bot nie może z nich korzystać",
     computerAsk: "Ten komputer pyta za każdym razem, na co pozwala Bot.",
     botServerOn: "W tym celu Bot",
     botServerOff: "Wyłączone za to Bot",
-    botServerNotSetUp:
-      "Nie skonfigurowano do tego Bot. Dodaj go ze strony Połączenia Bot.",
+    botServerNotSetUp: "Nie skonfigurowano do tego Bot. Dodaj go ze strony Połączenia Bot.",
     openBotSettings: "Otwórz ustawienia Bot.",
-    openBotSettingsHint:
-      "Reguły komputerowe, harmonogramy, Spaces, pamięć i inne",
+    openBotSettingsHint: "Reguły komputerowe, harmonogramy, Spaces, pamięć i inne",
     defaults: "Wartości domyślne na tym urządzeniu",
     newChats: "Nowe czaty z tego urządzenia",
     loading: "Wczytywanie…",
     saving: "Zapisywanie…",
     offline: "Połącz się z tym komputerem, aby zmienić jego ustawienia Bot.",
-    update:
-      "Zaktualizuj Amble na tym komputerze, aby ustawić tutaj połączenia Bot.",
+    update: "Zaktualizuj Amble na tym komputerze, aby ustawić tutaj połączenia Bot.",
     failed: "Bot nie udało się odczytać ustawień połączenia ({{code}})",
     retry: "Spróbuj ponownie",
     conflict:
@@ -11856,8 +11318,7 @@ export const pl = {
     chooseWorkspace: "Wybierz dostępną przestrzeń do pracy.",
     chooseModel: "Wybierz dostępny model.",
     checkCadence: "Sprawdź rytm harmonogramu.",
-    availability:
-      "Twój komputer musi być dostępny podczas wykonywania zadania.",
+    availability: "Twój komputer musi być dostępny podczas wykonywania zadania.",
   },
   "Add a task": "Dodaj zadanie",
   "Needs attention": "Wymaga uwagi",
@@ -11892,10 +11353,8 @@ export const pl = {
     modeHeading: "Jak to powinno działać?",
     changeMode: "Zmień",
     taskLabel: "Zadanie",
-    attachmentsTravel_one:
-      "Załącznik {{count}} tego czatu jest przesyłany wraz z biegiem.",
-    attachmentsTravel_other:
-      "Załączniki {{count}} tego czatu są przesyłane wraz z przebiegiem.",
+    attachmentsTravel_one: "Załącznik {{count}} tego czatu jest przesyłany wraz z biegiem.",
+    attachmentsTravel_other: "Załączniki {{count}} tego czatu są przesyłane wraz z przebiegiem.",
     attachmentsStayInChat_one:
       "W tym trybie używany jest tekst zadania. Załącznik {{count}} tego czatu pozostaje na czacie.",
     attachmentsStayInChat_other:
@@ -11936,8 +11395,7 @@ export const pl = {
       noModel: "Model, z którego korzysta ten czat.",
       noChatAgent: "Otwórz czat, aby rozpocząć od niego pomocników.",
       taskRequired: "Najpierw opisz zadanie.",
-      agentBusy:
-        "Ten agent jest zajęty. Poczekaj, aż tura się zakończy, lub ją zatrzymaj.",
+      agentBusy: "Ten agent jest zajęty. Poczekaj, aż tura się zakończy, lub ją zatrzymaj.",
       nativeCommandHelpers:
         "Polecenia natywne korzystają z zapisanych modeli pomocniczych. Przywróć te modele, zapisz ten wybór jako domyślny lub zamiast tego opisz zadanie.",
       helperModelsHint: "Pomocnicy zaczynają na tym komputerze od tych modeli.",
@@ -11950,12 +11408,10 @@ export const pl = {
   },
   remoteAgent: {
     modelFromLabel: "Modelka z",
-    modelFromHint:
-      "Model działa na drugim komputerze; jego narzędzia plikowe działają tutaj.",
+    modelFromHint: "Model działa na drugim komputerze; jego narzędzia plikowe działają tutaj.",
     chooseComputer: "Wybierz komputer",
     chooseModelHint: "Wybierz model",
-    noOtherComputer:
-      "Żaden inny komputer nie jest podłączony do tego komputera.",
+    noOtherComputer: "Żaden inny komputer nie jest podłączony do tego komputera.",
     noUsableComputer:
       "Włącz udostępnianie modelu na innym komputerze, aby móc korzystać z jego modeli.",
     noProject: "Najpierw otwórz projekt na tym komputerze.",
@@ -11968,12 +11424,10 @@ export const pl = {
     state: {
       ready: "Udostępnianie modeli",
       loading: "Sprawdzanie modeli…",
-      offline:
-        "Offline · podłącz ponownie ten komputer, aby móc korzystać z jego modeli",
+      offline: "Offline · podłącz ponownie ten komputer, aby móc korzystać z jego modeli",
       unsupported: "Potrzebuje aktualizacji, aby udostępniać modele",
       denied: "Udostępnianie modelu jest wyłączone na tym komputerze",
-      noRunnableModel:
-        "Żaden model na nim nie może jeszcze rozpocząć tutaj agenta.",
+      noRunnableModel: "Żaden model na nim nie może jeszcze rozpocząć tutaj agenta.",
     },
     stateSuffix: {
       ready: "Udostępnianie modeli",
@@ -11983,33 +11437,27 @@ export const pl = {
       denied: "Dzielenie się",
     },
     blocked: {
-      hostUnsupported:
-        "Zaktualizuj ten komputer, aby uruchomić model z innego.",
-      hostDisconnected:
-        "Połącz się z tym komputerem, aby uruchomić agenta zdalnego.",
-      noComputer:
-        "Sparuj inny komputer, aby korzystać z działającego na nim modelu.",
+      hostUnsupported: "Zaktualizuj ten komputer, aby uruchomić model z innego.",
+      hostDisconnected: "Połącz się z tym komputerem, aby uruchomić agenta zdalnego.",
+      noComputer: "Sparuj inny komputer, aby korzystać z działającego na nim modelu.",
       noSharing: "Włącz udostępnianie modelu na drugim komputerze.",
       noTask: "Najpierw opisz zadanie.",
       chooseComputer: "Wybierz komputer, który udostępnia model.",
       chooseModel: "Wybierz model z tego komputera.",
-      modelNotSaved:
-        "Zapisuję ten model na tym komputerze. Spróbuj ponownie za chwilę.",
+      modelNotSaved: "Zapisuję ten model na tym komputerze. Spróbuj ponownie za chwilę.",
     },
     runsOnLabel: "Działa dalej",
     chooseProject: "Wybierz projekt",
     searchProjects: "Wyszukaj projekty",
     noMatchingProjects: "Brak pasujących projektów.",
-    noSharingDetail:
-      "Żaden komputer nie udostępnia jeszcze modeli temu komputerowi.",
+    noSharingDetail: "Żaden komputer nie udostępnia jeszcze modeli temu komputerowi.",
   },
   localApps: {
     open: "Otwórz aplikację",
     start: "Uruchom aplikację",
     actionFor: "{{action}}: {{name}}",
     openInStudio: "Otwórz w Studio",
-    unavailableProject:
-      "Ten projekt nie jest obecnie dostępny na tym komputerze.",
+    unavailableProject: "Ten projekt nie jest obecnie dostępny na tym komputerze.",
     empty: "Ten projekt nie ma jeszcze aplikacji, którą można by wyświetlić.",
     setUp: "Skonfiguruj polecenia startowe",
     nativeNote:
@@ -12042,8 +11490,7 @@ export const pl = {
       workFinished: "Praca skończona",
     },
     newProject: "Utwórz projekt",
-    newProjectApproval:
-      "Uruchom zadanie zatwierdza utworzenie tego projektu i obszaru roboczego.",
+    newProjectApproval: "Uruchom zadanie zatwierdza utworzenie tego projektu i obszaru roboczego.",
     computer: "Komputer",
     plannedWorkspace: "Planowane miejsce pracy",
     title: "Menedżer",
@@ -12068,8 +11515,7 @@ export const pl = {
     stopTask: "Zatrzymaj zadanie",
     saveProposal: "Zapisz propozycję",
     cancelConfirmTitle: "Zatrzymać to zadanie?",
-    cancelConfirmMessage:
-      "Zatrzymaj pozostałą pracę tego zadania. Inne zadania i rozmowy trwają.",
+    cancelConfirmMessage: "Zatrzymaj pozostałą pracę tego zadania. Inne zadania i rozmowy trwają.",
     cancelConfirmAction: "Zatrzymaj zadanie",
     review: "Przegląd",
     reviewer: "Recenzent",
@@ -12094,8 +11540,7 @@ export const pl = {
     maxWorkers: "Pracownicy pracujący jednocześnie",
     runningSeconds: "Czas działania (sekundy)",
     costLimit: "Zgłoszony limit kosztów (USD)",
-    limitsHint:
-      "Można egzekwować tylko limity obsługiwane przez wybranego dostawcę",
+    limitsHint: "Można egzekwować tylko limity obsługiwane przez wybranego dostawcę",
     projectContext: "Opis projektu i źródła",
     description: "Opis projektu",
     noSources: "Brak wybranych źródeł",
@@ -12162,8 +11607,7 @@ export const pl = {
       details: "Szczegóły połączenia",
     },
     title: "Twoje projekty",
-    subtitle:
-      "Kontynuuj od miejsca, w którym przerwałeś, lub rozpocznij coś nowego.",
+    subtitle: "Kontynuuj od miejsca, w którym przerwałeś, lub rozpocznij coś nowego.",
     searchPlaceholder: "Znajdź projekt…",
     searchPlaceholderCompact: "Znajdź projekt…",
     searchClear: "Wyczyść wyszukiwanie",
@@ -12191,8 +11635,7 @@ export const pl = {
       noMatchTitle: "Brak pasujących projektów",
       noMatchDescription: "Wypróbuj inne wyszukiwanie lub filtr.",
       noRunningTitle: "Nic nie działa",
-      noRunningDescription:
-        "Projekty pojawiają się tutaj, gdy aplikacja lub agent jest aktywny.",
+      noRunningDescription: "Projekty pojawiają się tutaj, gdy aplikacja lub agent jest aktywny.",
       offline:
         "Niektóre komputery są offline. Projekty zapisane w pamięci podręcznej pozostają dostępne.",
     },
@@ -12281,11 +11724,9 @@ export const pl = {
   backgroundProcesses: {
     title: "W tle",
     scope: "Natywne polecenia powłoki w tej konwersacji.",
-    unavailable:
-      "Stan procesu w tle jest niedostępny. Sprawdź połączenie, a następnie odśwież.",
+    unavailable: "Stan procesu w tle jest niedostępny. Sprawdź połączenie, a następnie odśwież.",
     unsupported: "Ten dostawca nie obsługuje kontroli procesów w tle.",
-    stopUnsupported:
-      "Zatrzymywanie poszczególnych procesów jest niedostępne dla tego dostawcy.",
+    stopUnsupported: "Zatrzymywanie poszczególnych procesów jest niedostępne dla tego dostawcy.",
     refresh: "Odśwież",
     stateRunning: "W toku",
     stateUnavailable: "Stan niedostępny",
@@ -12304,8 +11745,7 @@ export const pl = {
     accessSaveHint:
       "Zapisz i kontynuuj powoduje zastosowanie zmian w nazwie tego komputera i ustawieniach dostępu.",
     overwriteTitle: "Zastąpić wersję na tym komputerze?",
-    overwriteMessage:
-      "Wersja na tym komputerze zostanie zastąpiona niezapisaną wersją roboczą.",
+    overwriteMessage: "Wersja na tym komputerze zostanie zastąpiona niezapisaną wersją roboczą.",
     addFolderTitle: "Dodaj projekt",
     addFolderMessage: "Dodać ten folder do projektów? {{path}}",
   },
@@ -12319,8 +11759,7 @@ export const pl = {
       "Specjalista ten korzysta z przeglądarki na własnym komputerze. Zezwolenie na to powoduje otwarcie tam karty przeglądarki.",
   },
   "Give this bot a task": "Daj temu botowi zadanie",
-  "Choose an outcome and when to check in.":
-    "Wybierz wynik i kiedy się zgłosić.",
+  "Choose an outcome and when to check in.": "Wybierz wynik i kiedy się zgłosić.",
   "Refreshing tasks…": "Odświeżanie zadań…",
   "{{count}} more tasks": "{{count}} więcej zadań",
   "Active tasks": "Aktywne zadania",
@@ -12347,8 +11786,7 @@ export const pl = {
     taskPlaceholder: "Opisz zadanie, które powinni wykonać obaj agenci",
     profile: "Podejdź do profilu {{side}}.",
     profilePlaceholder: "Wybierz profil agenta",
-    noProfiles:
-      "Skonfiguruj profil agenta w Ustawienia > AI i agenci > Oprogramowanie agenta.",
+    noProfiles: "Skonfiguruj profil agenta w Ustawienia > AI i agenci > Oprogramowanie agenta.",
     cost: "Dwa uruchomienia zużywają mniej więcej dwa razy więcej zasobów dostawcy. Każdy działa w swoim własnym drzewie roboczym.",
     cleanBase:
       "Zacznij od czystej gałęzi z zatwierdzonymi zmianami. Niezatwierdzone pliki nie są kopiowane.",
@@ -12373,10 +11811,8 @@ export const pl = {
       "Otwórz przebiegi, aby sprawdzić nieznane wyniki lub rozwiązać Git konflikty. Żadna akcja nie jest podejmowana automatycznie.",
     refreshFirst:
       "Zatrzymaj oba przebiegi, przejrzyj zmiany i wyniki testów, a następnie Odśwież przebiegi przed dokonaniem wyboru.",
-    historicalTests:
-      "Testy: {{status}} · nagrane {{time}} · aktualna treść niezweryfikowana",
-    noTests:
-      "Testy: niedostępne. Uruchom testy w obszarze roboczym tego uruchomienia.",
+    historicalTests: "Testy: {{status}} · nagrane {{time}} · aktualna treść niezweryfikowana",
+    noTests: "Testy: niedostępne. Uruchom testy w obszarze roboczym tego uruchomienia.",
     needsInput: "Potrzebuje Twojego wkładu",
     testStatuses: {
       running: "W toku",
@@ -12415,10 +11851,8 @@ export const pl = {
   verificationRuns: {
     refresh: "Odśwież historię",
     linkConversation: "Połącz bieżącą rozmowę",
-    offline:
-      "Połącz się z tym komputerem, aby przejrzeć zapisane przebiegi testowe.",
-    denied:
-      "Dostęp do zapisanych przebiegów nie jest już dostępny dla tego obszaru roboczego.",
+    offline: "Połącz się z tym komputerem, aby przejrzeć zapisane przebiegi testowe.",
+    denied: "Dostęp do zapisanych przebiegów nie jest już dostępny dla tego obszaru roboczego.",
     artifactCaptured: "Schwytany {{time}}",
     referenceSaved: "Odniesienie {{time}}",
     title: "Zapisane przebiegi testowe",
@@ -12440,8 +11874,7 @@ export const pl = {
     cancel: "Anuluj",
     openConversation: "Otwarta rozmowa",
     openArtifact: "Podgląd zapisanego artefaktu",
-    refsUnavailable:
-      "Zapisane referencje są niedostępne lub nie są już autoryzowane.",
+    refsUnavailable: "Zapisane referencje są niedostępne lub nie są już autoryzowane.",
     link: "Połącz wybrane zrzuty ekranu",
     linked: "Wybrane zapisane referencje połączone.",
     missing:
@@ -12465,11 +11898,9 @@ export const pl = {
     title: "Artefakty",
     thumbnailLoading: "Ładowanie miniatury...",
     thumbnailUnavailable: "Miniatura niedostępna",
-    search:
-      "Szukaj według nazwy, projektu, obszaru roboczego lub ścieżki pliku",
+    search: "Szukaj według nazwy, projektu, obszaru roboczego lub ścieżki pliku",
     searchMore: "Znajdź więcej",
-    moreAvailable:
-      "Znajdź więcej, aby kontynuować wyszukiwanie zapisanych rozmów.",
+    moreAvailable: "Znajdź więcej, aby kontynuować wyszukiwanie zapisanych rozmów.",
     clearSearch: "Wyczyść wyszukiwanie artefaktów",
     clearFilters: "Wyczyść filtry",
     computer: "Komputer",
@@ -12499,14 +11930,10 @@ export const pl = {
       "Nie można przeszukać niektórych komputerów. Połącz się ponownie i odśwież, aby spróbować ponownie.",
     connect: "Podłącz komputer z Projektów, aby przeglądać jego artefakty",
     openLibrary: "Otwórz projekty",
-    results_one:
-      "{{count}} artefakt · daty pokazują ostatnie zapisane odniesienie",
-    results_other:
-      "{{count}} artefakty · daty pokazują najnowsze zapisane odniesienia",
-    resultsSoFar_one:
-      "{{count}} artefakt dotychczas · wyszukiwanie nie zostało zakończone",
-    resultsSoFar_other:
-      "{{count}} artefakty do tej pory · wyszukiwanie jest niekompletne",
+    results_one: "{{count}} artefakt · daty pokazują ostatnie zapisane odniesienie",
+    results_other: "{{count}} artefakty · daty pokazują najnowsze zapisane odniesienia",
+    resultsSoFar_one: "{{count}} artefakt dotychczas · wyszukiwanie nie zostało zakończone",
+    resultsSoFar_other: "{{count}} artefakty do tej pory · wyszukiwanie jest niekompletne",
     sortOrder: {
       latest: "Najpierw najnowsze",
       oldest: "Najpierw najstarszy",
@@ -12517,8 +11944,7 @@ export const pl = {
     restore: "Przywrócić",
     delete: "Usuń",
     cancel: "Anuluj",
-    deleteConfirm:
-      "Usunąć ten artefakt i wszystkie jego wersje? Tego nie można cofnąć.",
+    deleteConfirm: "Usunąć ten artefakt i wszystkie jego wersje? Tego nie można cofnąć.",
     kind: {
       generated: "Stworzony przez agenta",
       working: "Pliki robocze",
@@ -12537,16 +11963,14 @@ export const pl = {
       diagram: "Diagram",
     },
     showArchived: "Pokaż zarchiwizowane opublikowane",
-    publishedLoadFailed:
-      "Nie można załadować elementów opublikowanych w dniu {{computer}}.",
+    publishedLoadFailed: "Nie można załadować elementów opublikowanych w dniu {{computer}}.",
     publishedRetry: "Spróbuj ponownie opublikować elementy w {{computer}}",
     publishedUnlinked:
       "Ukryte opublikowane elementy: {{count}}. Opublikowane elementy nie są połączone z projektem ani obszarem roboczym.",
     publishedOutsideTimeFrame:
       "Starsze pozycje opublikowane poza tymi ramami czasowymi: {{count}}. Wybierz opcję Cały czas, aby je zobaczyć.",
     publishedOpenFailed: "Nie można otworzyć tego opublikowanego elementu.",
-    publishedNoReply:
-      "Komputer nie odpowiedział. Sprawdź ten element przed ponowną próbą.",
+    publishedNoReply: "Komputer nie odpowiedział. Sprawdź ten element przed ponowną próbą.",
   },
   spreadsheet: {
     editable: "Edytowalne",
@@ -12579,10 +12003,8 @@ export const pl = {
       "Nie można odczytać tego arkusza kalkulacyjnego. Może być uszkodzony lub chroniony hasłem. Otwórz go w aplikacji arkusza kalkulacyjnego.",
     tooLarge:
       "Ten arkusz kalkulacyjny przekracza limit podglądu. Wybierz plik o rozmiarze mniejszym niż 8 MB lub otwórz go w aplikacji arkusza kalkulacyjnego.",
-    unavailable:
-      "Host nie zwrócił bajtów arkusza kalkulacyjnego. Spróbuj pobrać z menu Pliki.",
-    unsupported:
-      "Wybierz plik Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV lub TSV.",
+    unavailable: "Host nie zwrócił bajtów arkusza kalkulacyjnego. Spróbuj pobrać z menu Pliki.",
+    unsupported: "Wybierz plik Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV lub TSV.",
   },
   reviewPacket: {
     checksUnavailable: "Nie udało się przechwycić kontroli podglądu.",
@@ -12626,12 +12048,10 @@ export const pl = {
     failed:
       "Nie można przygotować archiwum recenzji. Spróbuj ponownie, używając mniejszej liczby zrzutów ekranu.",
     share: "Udostępnij aplikację",
-    shareHint:
-      "Udostępnianie korzysta z istniejących kontroli dostępu do aplikacji i zaproszeń.",
+    shareHint: "Udostępnianie korzysta z istniejących kontroli dostępu do aplikacji i zaproszeń.",
     files: "Zmienione pliki (niezatwierdzone)",
     checks: "Kontrole podglądu",
-    partial:
-      "Niektóre wyniki są niedostępne. Ich status pozostanie widoczny w archiwum.",
+    partial: "Niektóre wyniki są niedostępne. Ich status pozostanie widoczny w archiwum.",
     close: "Zamknij",
   },
   linkActions: {

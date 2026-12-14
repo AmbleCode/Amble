@@ -12,8 +12,7 @@ export const managerPl = {
     workFinished: "Praca skończona",
   },
   newProject: "Utwórz projekt",
-  newProjectApproval:
-    "Uruchom zadanie zatwierdza utworzenie tego projektu i obszaru roboczego.",
+  newProjectApproval: "Uruchom zadanie zatwierdza utworzenie tego projektu i obszaru roboczego.",
   computer: "Komputer",
   plannedWorkspace: "Planowane miejsce pracy",
   title: "Manager",
@@ -38,8 +37,7 @@ export const managerPl = {
   stopTask: "Zatrzymaj zadanie",
   saveProposal: "Zapisz propozycję",
   cancelConfirmTitle: "Zatrzymać to zadanie?",
-  cancelConfirmMessage:
-    "Zatrzymaj pozostałą pracę tego zadania. Inne zadania i rozmowy trwają.",
+  cancelConfirmMessage: "Zatrzymaj pozostałą pracę tego zadania. Inne zadania i rozmowy trwają.",
   cancelConfirmAction: "Zatrzymaj zadanie",
   review: "Przegląd",
   reviewer: "Recenzent",
@@ -64,8 +62,7 @@ export const managerPl = {
   maxWorkers: "Pracownicy pracujący jednocześnie",
   runningSeconds: "Czas działania (sekundy)",
   costLimit: "Zgłoszony limit kosztów (USD)",
-  limitsHint:
-    "Można egzekwować tylko limity obsługiwane przez wybranego dostawcę",
+  limitsHint: "Można egzekwować tylko limity obsługiwane przez wybranego dostawcę",
   projectContext: "Opis projektu i źródła",
   description: "Opis projektu",
   noSources: "Brak wybranych źródeł",

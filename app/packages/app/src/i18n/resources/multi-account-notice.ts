@@ -5,8 +5,7 @@ export const multiAccountNoticeResources = {
       "Amble supports connecting more than one account. Holding several accounts isn't always against a provider's rules, but using them to get past usage limits may be, and your provider may flag or suspend them. Use only your own accounts and never share them.",
     noticeStrict:
       "Amble supports connecting more than one account, but using several accounts to get past usage limits is expressly prohibited by this provider, and your accounts may be suspended. Use only your own accounts and never share them.",
-    switching:
-      "Switching accounts to get past usage limits may break your provider's rules.",
+    switching: "Switching accounts to get past usage limits may break your provider's rules.",
     termsLink: "Provider terms",
     termsLabel: "{{provider}} terms of service",
   },
@@ -15,8 +14,7 @@ export const multiAccountNoticeResources = {
       "يدعم Amble ربط أكثر من حساب. امتلاك عدة حسابات ليس دائمًا مخالفًا لقواعد المزوّد، لكن استخدامها لتجاوز حدود الاستخدام قد يكون مخالفًا، وقد يضع مزوّدك علامة على حساباتك أو يعلّقها. استخدم حساباتك الخاصة فقط ولا تشاركها أبدًا.",
     noticeStrict:
       "يدعم Amble ربط أكثر من حساب، لكن استخدام عدة حسابات لتجاوز حدود الاستخدام محظور صراحةً لدى هذا المزوّد، وقد يتم تعليق حساباتك. استخدم حساباتك الخاصة فقط ولا تشاركها أبدًا.",
-    switching:
-      "قد يخالف التبديل بين الحسابات لتجاوز حدود الاستخدام قواعد مزوّدك.",
+    switching: "قد يخالف التبديل بين الحسابات لتجاوز حدود الاستخدام قواعد مزوّدك.",
     termsLink: "شروط المزوّد",
     termsLabel: "شروط خدمة {{provider}}",
   },
@@ -55,8 +53,7 @@ export const multiAccountNoticeResources = {
       "Amble는 둘 이상의 계정 연결을 지원합니다. 여러 계정을 보유하는 것이 항상 제공업체 규정에 위배되는 것은 아니지만, 사용 한도를 우회하려고 사용하면 위배될 수 있으며 제공업체가 계정을 표시하거나 정지할 수 있습니다. 본인 계정만 사용하고 절대 공유하지 마세요.",
     noticeStrict:
       "Amble는 둘 이상의 계정 연결을 지원하지만, 이 제공업체는 사용 한도를 우회하기 위한 다중 계정 사용을 명시적으로 금지하며 계정이 정지될 수 있습니다. 본인 계정만 사용하고 절대 공유하지 마세요.",
-    switching:
-      "사용 한도를 우회하려고 계정을 전환하면 제공업체 규정에 위배될 수 있습니다.",
+    switching: "사용 한도를 우회하려고 계정을 전환하면 제공업체 규정에 위배될 수 있습니다.",
     termsLink: "제공업체 약관",
     termsLabel: "{{provider}} 서비스 약관",
   },
@@ -65,8 +62,7 @@ export const multiAccountNoticeResources = {
       "O Amble permite conectar mais de uma conta. Ter várias contas nem sempre vai contra as regras de um provedor, mas usá-las para superar limites de uso pode ir, e seu provedor pode sinalizá-las ou suspendê-las. Use apenas suas próprias contas e nunca as compartilhe.",
     noticeStrict:
       "O Amble permite conectar mais de uma conta, mas este provedor proíbe expressamente usar várias contas para superar limites de uso, e suas contas podem ser suspensas. Use apenas suas próprias contas e nunca as compartilhe.",
-    switching:
-      "Trocar de conta para superar limites de uso pode violar as regras do seu provedor.",
+    switching: "Trocar de conta para superar limites de uso pode violar as regras do seu provedor.",
     termsLink: "Termos do provedor",
     termsLabel: "Termos de serviço de {{provider}}",
   },

@@ -34,8 +34,7 @@ const en = {
     hostAddress: "Host address",
     pair: "Pair",
     pairing: "Pairing...",
-    nearbyUnavailable:
-      "Nearby search is unavailable. Enter the server address manually.",
+    nearbyUnavailable: "Nearby search is unavailable. Enter the server address manually.",
     enterCode: "Enter the six-digit pairing code.",
     chooseNearby: "Choose a nearby server or enter its address.",
     fullAccessUnavailable: "Full Access pairing is unavailable in this build.",
@@ -54,35 +53,29 @@ const en = {
     retry: "Retry connection",
     introDesktop:
       "Projects can run on this computer in the desktop app. Connect another computer to access its projects and apps.",
-    introDevice:
-      "Connect a computer to access its projects and apps from this device.",
+    introDevice: "Connect a computer to access its projects and apps from this device.",
     later: "You can connect later from Projects.",
     saved: "Saved computers",
     noSaved: "No saved computers yet.",
-    openAmble:
-      "Open Amble on your computer, then choose a way to connect below.",
+    openAmble: "Open Amble on your computer, then choose a way to connect below.",
     otherWays: "Other ways to connect",
     skip: "Or continue without connecting",
     continueHere: "Continue with this computer",
-    saveFailed:
-      "Could not save the selected host. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "Could not save the selected host. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Offline",
     statusNearby: "Nearby",
     statusConnected: "Connected",
   },
   project: {
     connectFirst: "Connect your computer first",
-    waiting:
-      "Waiting for your computer. Your folders will appear once it is online.",
-    goBack:
-      "Go back one step and connect your computer, then pick a folder to open.",
+    waiting: "Waiting for your computer. Your folders will appear once it is online.",
+    goBack: "Go back one step and connect your computer, then pick a folder to open.",
     skip: "Continue without a project",
     ready_one: "✓ {{count}} project ready",
     ready_other: "✓ {{count}} projects ready",
     openMore: "You can open more folders later from the projects list.",
     addFolder: "Add another folder",
-    chooseAny:
-      "Choose any folder with code. Amble opens it as a project you can return to.",
+    chooseAny: "Choose any folder with code. Amble opens it as a project you can return to.",
     choose: "Choose a folder",
   },
   setupGuide: {
@@ -90,8 +83,7 @@ const en = {
     hint: "Connect a device, set up your AI and pick up where you left off.",
     open: "Open",
     openLabel: "Open setup guide",
-    loadFailed:
-      "Setup progress could not be loaded. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    loadFailed: "Setup progress could not be loaded. (ONBOARDING_STORAGE_UNAVAILABLE)",
   },
   invite: {
     hostHeading: "Host invitation",
@@ -120,8 +112,7 @@ const en = {
       "RELAY_LINK_CONNECT_FAILED · This invitation could not be accepted. It may have expired, already been used, or been revoked. Ask the host for a fresh link.",
     openAmble: "Open Amble",
     continueBrowser: "Continue in browser",
-    hintMobile:
-      "Recommended: install the Amble app for your phone, or continue in the browser.",
+    hintMobile: "Recommended: install the Amble app for your phone, or continue in the browser.",
     hintDesktop:
       "Recommended: install Amble to connect this host and keep working on this computer.",
     hideDownloads: "Hide downloads",
@@ -165,10 +156,8 @@ const en = {
     loadingApps: "Loading apps…",
     appsUnreachable:
       "Couldn't reach the built-in host to list apps. Make sure the host shows Connected. (PAIR_DEVICE_HOST_UNAVAILABLE)",
-    chooseApp:
-      "Choose the app for viewers in the Share app dropdown, then reopen this form.",
-    chooseAppHere:
-      "This project has more than one app. Choose the one to share.",
+    chooseApp: "Choose the app for viewers in the Share app dropdown, then reopen this form.",
+    chooseAppHere: "This project has more than one app. Choose the one to share.",
     noApp:
       "This workspace has no prepared app to share. Prepare an app preview in this project, then try again.",
     manage: "Manage devices and apps",
@@ -188,8 +177,7 @@ const en = {
     placeholderApp: "e.g. Alex’s phone",
     hintDeveloper: "Enter a developer name to create an invitation.",
     hintApp: "Enter a person or device name to create an invitation.",
-    lifetimeDeveloper:
-      "Developer invitation works once and expires in 5 minutes.",
+    lifetimeDeveloper: "Developer invitation works once and expires in 5 minutes.",
     lifetimeApp: "Invitation link works once and expires in 5 minutes.",
     streamHeading: "Let them use it from a phone or browser",
     streamBody:
@@ -247,8 +235,7 @@ const es = {
       "La búsqueda cercana no está disponible. Introduce la dirección del servidor manualmente.",
     enterCode: "Introduce el código de vinculación de seis dígitos.",
     chooseNearby: "Elige un servidor cercano o introduce su dirección.",
-    fullAccessUnavailable:
-      "El vínculo de Acceso completo no está disponible en esta versión.",
+    fullAccessUnavailable: "El vínculo de Acceso completo no está disponible en esta versión.",
   },
   connect: {
     yourComputers: "Tus computadoras",
@@ -273,18 +260,15 @@ const es = {
     otherWays: "Otras formas de conectarse",
     skip: "O continuar sin conectar",
     continueHere: "Continuar con esta computadora",
-    saveFailed:
-      "No se pudo guardar el anfitrión seleccionado. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "No se pudo guardar el anfitrión seleccionado. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Sin conexión",
     statusNearby: "Cerca",
     statusConnected: "Conectada",
   },
   project: {
     connectFirst: "Conecta primero tu computadora",
-    waiting:
-      "Esperando a tu computadora. Tus carpetas aparecerán cuando esté en línea.",
-    goBack:
-      "Vuelve un paso, conecta tu computadora y elige una carpeta para abrir.",
+    waiting: "Esperando a tu computadora. Tus carpetas aparecerán cuando esté en línea.",
+    goBack: "Vuelve un paso, conecta tu computadora y elige una carpeta para abrir.",
     skip: "Continuar sin un proyecto",
     ready_one: "✓ {{count}} proyecto listo",
     ready_other: "✓ {{count}} proyectos listos",
@@ -330,8 +314,7 @@ const es = {
       "RELAY_LINK_CONNECT_FAILED · No se pudo aceptar esta invitación. Puede haber caducado, ya haberse usado o haberse revocado. Pide al anfitrión un enlace nuevo.",
     openAmble: "Abrir Amble",
     continueBrowser: "Continuar en el navegador",
-    hintMobile:
-      "Recomendado: instala la app de Amble en tu teléfono o continúa en el navegador.",
+    hintMobile: "Recomendado: instala la app de Amble en tu teléfono o continúa en el navegador.",
     hintDesktop:
       "Recomendado: instala Amble para conectar este anfitrión y seguir trabajando en esta computadora.",
     hideDownloads: "Ocultar descargas",
@@ -362,8 +345,7 @@ const es = {
     scope:
       "Avisos de los componentes identificados. No es un inventario completo de las dependencias incluidas.",
     loading: "Cargando avisos incluidos…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE: No se pudieron leer los avisos incluidos.",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE: No se pudieron leer los avisos incluidos.",
     privacy: "Política de privacidad",
   },
   share: {
@@ -378,8 +360,7 @@ const es = {
       "No se pudo contactar con el anfitrión integrado para listar las apps. Comprueba que el anfitrión aparezca como Conectado. (PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "Elige la app para los espectadores en el menú Compartir app y vuelve a abrir este formulario.",
-    chooseAppHere:
-      "Este proyecto tiene más de una app. Elige la que quieres compartir.",
+    chooseAppHere: "Este proyecto tiene más de una app. Elige la que quieres compartir.",
     noApp:
       "Este espacio de trabajo no tiene ninguna app preparada para compartir. Prepara una vista previa de app en este proyecto e inténtalo de nuevo.",
     manage: "Administrar dispositivos y apps",
@@ -397,14 +378,10 @@ const es = {
     enableHint: "Introduce un nombre para activar {{action}}",
     placeholderDeveloper: "p. ej., Alex",
     placeholderApp: "p. ej., el teléfono de Alex",
-    hintDeveloper:
-      "Introduce el nombre de un desarrollador para crear una invitación.",
-    hintApp:
-      "Introduce el nombre de una persona o dispositivo para crear una invitación.",
-    lifetimeDeveloper:
-      "La invitación de desarrollador funciona una vez y caduca en 5 minutos.",
-    lifetimeApp:
-      "El enlace de invitación funciona una vez y caduca en 5 minutos.",
+    hintDeveloper: "Introduce el nombre de un desarrollador para crear una invitación.",
+    hintApp: "Introduce el nombre de una persona o dispositivo para crear una invitación.",
+    lifetimeDeveloper: "La invitación de desarrollador funciona una vez y caduca en 5 minutos.",
+    lifetimeApp: "El enlace de invitación funciona una vez y caduca en 5 minutos.",
     streamHeading: "Permite que lo usen desde un teléfono o navegador",
     streamBody:
       "Una app compartida se abre en la app de Amble. Elige una transmisión en vivo para que el espectador pueda usarla en su propio dispositivo, desde cualquier lugar.",
@@ -478,8 +455,7 @@ const fr = {
     retry: "Réessayer la connexion",
     introDesktop:
       "Les projets peuvent s’exécuter sur cet ordinateur dans l’app de bureau. Connectez un autre ordinateur pour accéder à ses projets et apps.",
-    introDevice:
-      "Connectez un ordinateur pour accéder à ses projets et apps depuis cet appareil.",
+    introDevice: "Connectez un ordinateur pour accéder à ses projets et apps depuis cet appareil.",
     later: "Vous pourrez vous connecter plus tard depuis Projets.",
     saved: "Ordinateurs enregistrés",
     noSaved: "Aucun ordinateur enregistré pour l’instant.",
@@ -488,23 +464,19 @@ const fr = {
     otherWays: "Autres façons de se connecter",
     skip: "Ou continuer sans se connecter",
     continueHere: "Continuer avec cet ordinateur",
-    saveFailed:
-      "Impossible d’enregistrer l’hôte sélectionné. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "Impossible d’enregistrer l’hôte sélectionné. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Hors ligne",
     statusNearby: "À proximité",
     statusConnected: "Connecté",
   },
   project: {
     connectFirst: "Connectez d’abord votre ordinateur",
-    waiting:
-      "En attente de votre ordinateur. Vos dossiers apparaîtront dès qu’il sera en ligne.",
-    goBack:
-      "Revenez en arrière, connectez votre ordinateur, puis choisissez un dossier à ouvrir.",
+    waiting: "En attente de votre ordinateur. Vos dossiers apparaîtront dès qu’il sera en ligne.",
+    goBack: "Revenez en arrière, connectez votre ordinateur, puis choisissez un dossier à ouvrir.",
     skip: "Continuer sans projet",
     ready_one: "✓ {{count}} projet prêt",
     ready_other: "✓ {{count}} projets prêts",
-    openMore:
-      "Vous pourrez ouvrir d’autres dossiers plus tard depuis la liste des projets.",
+    openMore: "Vous pourrez ouvrir d’autres dossiers plus tard depuis la liste des projets.",
     addFolder: "Ajouter un autre dossier",
     chooseAny:
       "Choisissez n’importe quel dossier contenant du code. Amble l’ouvre comme un projet auquel vous pouvez revenir.",
@@ -578,8 +550,7 @@ const fr = {
     scope:
       "Mentions relatives aux composants identifiés. Il ne s’agit pas d’un inventaire complet des dépendances incluses.",
     loading: "Chargement des mentions incluses…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE : impossible de lire les mentions incluses.",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE : impossible de lire les mentions incluses.",
     privacy: "Politique de confidentialité",
   },
   share: {
@@ -594,8 +565,7 @@ const fr = {
       "Impossible de joindre l’hôte intégré pour lister les apps. Vérifiez que l’hôte affiche Connecté. (PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "Choisissez l’app pour les lecteurs dans le menu Partager l’app, puis rouvrez ce formulaire.",
-    chooseAppHere:
-      "Ce projet contient plusieurs apps. Choisissez celle à partager.",
+    chooseAppHere: "Ce projet contient plusieurs apps. Choisissez celle à partager.",
     noApp:
       "Cet espace de travail n’a aucune app prête à partager. Préparez un aperçu d’app dans ce projet, puis réessayez.",
     manage: "Gérer les appareils et les apps",
@@ -613,16 +583,12 @@ const fr = {
     enableHint: "Saisissez un nom pour activer {{action}}",
     placeholderDeveloper: "p. ex. Alex",
     placeholderApp: "p. ex. le téléphone d’Alex",
-    hintDeveloper:
-      "Saisissez le nom d’un développeur pour créer une invitation.",
-    hintApp:
-      "Saisissez le nom d’une personne ou d’un appareil pour créer une invitation.",
+    hintDeveloper: "Saisissez le nom d’un développeur pour créer une invitation.",
+    hintApp: "Saisissez le nom d’une personne ou d’un appareil pour créer une invitation.",
     lifetimeDeveloper:
       "L’invitation développeur ne fonctionne qu’une fois et expire dans 5 minutes.",
-    lifetimeApp:
-      "Le lien d’invitation ne fonctionne qu’une fois et expire dans 5 minutes.",
-    streamHeading:
-      "Permettre de l’utiliser depuis un téléphone ou un navigateur",
+    lifetimeApp: "Le lien d’invitation ne fonctionne qu’une fois et expire dans 5 minutes.",
+    streamHeading: "Permettre de l’utiliser depuis un téléphone ou un navigateur",
     streamBody:
       "Une app partagée s’ouvre dans l’app Amble. Choisissez un flux en direct pour que le lecteur puisse vraiment l’utiliser sur son propre appareil, où qu’il soit.",
     viewOnly: "Affichage seul dans Amble",
@@ -674,19 +640,16 @@ const ja = {
     hostAddress: "ホストのアドレス",
     pair: "ペアリング",
     pairing: "ペアリング中...",
-    nearbyUnavailable:
-      "近くの検索は利用できません。サーバーのアドレスを手動で入力してください。",
+    nearbyUnavailable: "近くの検索は利用できません。サーバーのアドレスを手動で入力してください。",
     enterCode: "6桁のペアリングコードを入力してください。",
     chooseNearby: "近くのサーバーを選ぶか、アドレスを入力してください。",
-    fullAccessUnavailable:
-      "このビルドではフルアクセスのペアリングは利用できません。",
+    fullAccessUnavailable: "このビルドではフルアクセスのペアリングは利用できません。",
   },
   connect: {
     yourComputers: "お使いのコンピューター",
     accountWaitingForSignOut:
       "以前のサインアウトがこのコンピューターに届くと、Amble はアカウントを接続します。",
-    yourComputersHint:
-      "お使いのアカウントにサインインしているコンピューターを探します。",
+    yourComputersHint: "お使いのアカウントにサインインしているコンピューターを探します。",
     nearbySearch: "近くを検索",
     nearbySearchHint: "ローカルネットワーク上のコンピューターを探します。",
     direct: "直接接続",
@@ -701,23 +664,19 @@ const ja = {
     later: "後でプロジェクトから接続できます。",
     saved: "保存済みのコンピューター",
     noSaved: "保存済みのコンピューターはまだありません。",
-    openAmble:
-      "コンピューターで Amble を開き、下から接続方法を選んでください。",
+    openAmble: "コンピューターで Amble を開き、下から接続方法を選んでください。",
     otherWays: "その他の接続方法",
     skip: "接続せずに続ける",
     continueHere: "このコンピューターで続ける",
-    saveFailed:
-      "選択したホストを保存できませんでした。(ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "選択したホストを保存できませんでした。(ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "オフライン",
     statusNearby: "近く",
     statusConnected: "接続済み",
   },
   project: {
     connectFirst: "まずコンピューターを接続してください",
-    waiting:
-      "コンピューターを待っています。オンラインになるとフォルダーが表示されます。",
-    goBack:
-      "1つ前に戻ってコンピューターを接続し、開くフォルダーを選んでください。",
+    waiting: "コンピューターを待っています。オンラインになるとフォルダーが表示されます。",
+    goBack: "1つ前に戻ってコンピューターを接続し、開くフォルダーを選んでください。",
     skip: "プロジェクトなしで続ける",
     ready_other: "✓ {{count}} 件のプロジェクトの準備完了",
     openMore: "フォルダーは後でプロジェクト一覧から追加できます。",
@@ -731,8 +690,7 @@ const ja = {
     hint: "デバイスを接続し、AI を設定して、続きから再開できます。",
     open: "開く",
     openLabel: "セットアップガイドを開く",
-    loadFailed:
-      "セットアップの進行状況を読み込めませんでした。(ONBOARDING_STORAGE_UNAVAILABLE)",
+    loadFailed: "セットアップの進行状況を読み込めませんでした。(ONBOARDING_STORAGE_UNAVAILABLE)",
   },
   invite: {
     hostHeading: "ホストの招待",
@@ -790,11 +748,9 @@ const ja = {
   },
   legal: {
     licenses: "サードパーティのライセンス",
-    scope:
-      "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
+    scope: "確認済みコンポーネントの通知です。同梱されている依存関係の完全な一覧ではありません。",
     loading: "同梱の通知を読み込み中…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE: 同梱の通知を読み取れませんでした。",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE: 同梱の通知を読み取れませんでした。",
     privacy: "プライバシーポリシー",
   },
   share: {
@@ -809,8 +765,7 @@ const ja = {
       "内蔵ホストに接続してアプリを一覧表示できませんでした。ホストが「接続済み」と表示されていることを確認してください。(PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "「アプリを共有」のドロップダウンで閲覧者向けのアプリを選び、このフォームを開き直してください。",
-    chooseAppHere:
-      "このプロジェクトには複数のアプリがあります。共有するアプリを選んでください。",
+    chooseAppHere: "このプロジェクトには複数のアプリがあります。共有するアプリを選んでください。",
     noApp:
       "このワークスペースには共有できる準備済みのアプリがありません。このプロジェクトでアプリのプレビューを準備してから、もう一度お試しください。",
     manage: "デバイスとアプリを管理",
@@ -830,15 +785,13 @@ const ja = {
     placeholderApp: "例: Alex のスマートフォン",
     hintDeveloper: "招待を作成するには開発者の名前を入力してください。",
     hintApp: "招待を作成するには相手またはデバイスの名前を入力してください。",
-    lifetimeDeveloper:
-      "開発者の招待は1回のみ有効で、5分後に期限切れになります。",
+    lifetimeDeveloper: "開発者の招待は1回のみ有効で、5分後に期限切れになります。",
     lifetimeApp: "招待リンクは1回のみ有効で、5分後に期限切れになります。",
     streamHeading: "スマートフォンやブラウザーから使えるようにする",
     streamBody:
       "共有されたアプリは Amble アプリで開きます。ライブストリームを選ぶと、閲覧者が自分のデバイスでどこからでも実際に操作できます。",
     viewOnly: "Amble での閲覧のみ",
-    streamIncluded:
-      "この招待にはライブストリームが含まれており、閲覧者がアプリを操作できます。",
+    streamIncluded: "この招待にはライブストリームが含まれており、閲覧者がアプリを操作できます。",
     developerScope:
       "この人はこのプロジェクト{{project}}で、ソース、エージェント、ターミナルを含めて作業できます。他のプロジェクトとコンピューターの設定は非公開のままです。",
     loadingProjects: "プロジェクトを読み込み中…",
@@ -847,8 +800,7 @@ const ja = {
     projectUnavailable:
       "このプロジェクトは開発者との共有に利用できません。内蔵ホストを再接続してから、このシートを開き直してください。(PAIR_DEVICE_HOST_UNAVAILABLE)",
     developerInvitation: "開発者の招待",
-    developerResultHint:
-      "このリンクを開発者のデバイスで開いてください。5分以内に1回のみ有効です。",
+    developerResultHint: "このリンクを開発者のデバイスで開いてください。5分以内に1回のみ有効です。",
     developerLinkLabel: "開発者の招待リンク",
     copyLink: "リンクをコピー",
     qrLabel: "{{title}} の招待 QR コード",
@@ -885,17 +837,14 @@ const ko = {
     hostAddress: "호스트 주소",
     pair: "페어링",
     pairing: "페어링 중...",
-    nearbyUnavailable:
-      "근처 검색을 사용할 수 없습니다. 서버 주소를 직접 입력하세요.",
+    nearbyUnavailable: "근처 검색을 사용할 수 없습니다. 서버 주소를 직접 입력하세요.",
     enterCode: "6자리 페어링 코드를 입력하세요.",
     chooseNearby: "근처 서버를 선택하거나 주소를 입력하세요.",
-    fullAccessUnavailable:
-      "이 빌드에서는 전체 액세스 페어링을 사용할 수 없습니다.",
+    fullAccessUnavailable: "이 빌드에서는 전체 액세스 페어링을 사용할 수 없습니다.",
   },
   connect: {
     yourComputers: "내 컴퓨터",
-    accountWaitingForSignOut:
-      "이전 로그아웃이 이 컴퓨터에 전달되면 Amble이 계정을 연결합니다.",
+    accountWaitingForSignOut: "이전 로그아웃이 이 컴퓨터에 전달되면 Amble이 계정을 연결합니다.",
     yourComputersHint: "내 계정에 로그인한 컴퓨터를 찾습니다.",
     nearbySearch: "근처 검색",
     nearbySearchHint: "로컬 네트워크에서 컴퓨터를 찾습니다.",
@@ -906,8 +855,7 @@ const ko = {
     retry: "연결 다시 시도",
     introDesktop:
       "데스크톱 앱에서는 이 컴퓨터에서 프로젝트를 실행할 수 있습니다. 다른 컴퓨터를 연결하면 해당 프로젝트와 앱에 접근할 수 있습니다.",
-    introDevice:
-      "컴퓨터를 연결하면 이 기기에서 해당 프로젝트와 앱에 접근할 수 있습니다.",
+    introDevice: "컴퓨터를 연결하면 이 기기에서 해당 프로젝트와 앱에 접근할 수 있습니다.",
     later: "나중에 프로젝트에서 연결할 수 있습니다.",
     saved: "저장된 컴퓨터",
     noSaved: "저장된 컴퓨터가 아직 없습니다.",
@@ -915,16 +863,14 @@ const ko = {
     otherWays: "다른 연결 방법",
     skip: "연결하지 않고 계속",
     continueHere: "이 컴퓨터로 계속",
-    saveFailed:
-      "선택한 호스트를 저장할 수 없습니다. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "선택한 호스트를 저장할 수 없습니다. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "오프라인",
     statusNearby: "근처",
     statusConnected: "연결됨",
   },
   project: {
     connectFirst: "먼저 컴퓨터를 연결하세요",
-    waiting:
-      "컴퓨터를 기다리는 중입니다. 온라인 상태가 되면 폴더가 표시됩니다.",
+    waiting: "컴퓨터를 기다리는 중입니다. 온라인 상태가 되면 폴더가 표시됩니다.",
     goBack: "한 단계 뒤로 가서 컴퓨터를 연결한 다음 열 폴더를 선택하세요.",
     skip: "프로젝트 없이 계속",
     ready_other: "✓ 프로젝트 {{count}}개 준비됨",
@@ -939,8 +885,7 @@ const ko = {
     hint: "기기를 연결하고 AI를 설정한 뒤 중단한 곳에서 이어가세요.",
     open: "열기",
     openLabel: "설정 가이드 열기",
-    loadFailed:
-      "설정 진행 상황을 불러올 수 없습니다. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    loadFailed: "설정 진행 상황을 불러올 수 없습니다. (ONBOARDING_STORAGE_UNAVAILABLE)",
   },
   invite: {
     hostHeading: "호스트 초대",
@@ -970,8 +915,7 @@ const ko = {
     openAmble: "Amble 열기",
     continueBrowser: "브라우저에서 계속",
     hintMobile: "권장: 휴대폰에 Amble 앱을 설치하거나 브라우저에서 계속하세요.",
-    hintDesktop:
-      "권장: Amble를 설치해 이 호스트에 연결하고 이 컴퓨터에서 계속 작업하세요.",
+    hintDesktop: "권장: Amble를 설치해 이 호스트에 연결하고 이 컴퓨터에서 계속 작업하세요.",
     hideDownloads: "다운로드 숨기기",
     getAmble: "Amble 받기",
     allDownloads: "모든 다운로드 및 릴리스 노트",
@@ -997,8 +941,7 @@ const ko = {
   },
   legal: {
     licenses: "서드파티 라이선스",
-    scope:
-      "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
+    scope: "확인된 구성 요소에 대한 고지입니다. 포함된 종속성의 전체 목록은 아닙니다.",
     loading: "포함된 고지를 불러오는 중…",
     unavailable: "LEGAL_NOTICES_UNAVAILABLE: 포함된 고지를 읽을 수 없습니다.",
     privacy: "개인정보 처리방침",
@@ -1013,10 +956,8 @@ const ko = {
     loadingApps: "앱을 불러오는 중…",
     appsUnreachable:
       "내장 호스트에 연결해 앱 목록을 가져올 수 없습니다. 호스트가 연결됨으로 표시되는지 확인하세요. (PAIR_DEVICE_HOST_UNAVAILABLE)",
-    chooseApp:
-      "앱 공유 드롭다운에서 뷰어용 앱을 선택한 다음 이 양식을 다시 여세요.",
-    chooseAppHere:
-      "이 프로젝트에는 앱이 여러 개 있습니다. 공유할 앱을 선택하세요.",
+    chooseApp: "앱 공유 드롭다운에서 뷰어용 앱을 선택한 다음 이 양식을 다시 여세요.",
+    chooseAppHere: "이 프로젝트에는 앱이 여러 개 있습니다. 공유할 앱을 선택하세요.",
     noApp:
       "이 워크스페이스에는 공유할 준비된 앱이 없습니다. 이 프로젝트에서 앱 미리보기를 준비한 후 다시 시도하세요.",
     manage: "기기 및 앱 관리",
@@ -1036,15 +977,13 @@ const ko = {
     placeholderApp: "예: Alex의 휴대폰",
     hintDeveloper: "초대를 만들려면 개발자 이름을 입력하세요.",
     hintApp: "초대를 만들려면 사람 또는 기기 이름을 입력하세요.",
-    lifetimeDeveloper:
-      "개발자 초대는 한 번만 사용할 수 있으며 5분 후 만료됩니다.",
+    lifetimeDeveloper: "개발자 초대는 한 번만 사용할 수 있으며 5분 후 만료됩니다.",
     lifetimeApp: "초대 링크는 한 번만 사용할 수 있으며 5분 후 만료됩니다.",
     streamHeading: "휴대폰이나 브라우저에서 사용하게 하기",
     streamBody:
       "공유된 앱은 Amble 앱에서 열립니다. 라이브 스트림을 선택하면 뷰어가 어디서든 자신의 기기에서 앱을 실제로 사용할 수 있습니다.",
     viewOnly: "Amble에서 보기만 가능",
-    streamIncluded:
-      "이 초대에는 라이브 스트림이 포함되어 있어 뷰어가 앱과 상호작용할 수 있습니다.",
+    streamIncluded: "이 초대에는 라이브 스트림이 포함되어 있어 뷰어가 앱과 상호작용할 수 있습니다.",
     developerScope:
       "이 사람은 소스, 에이전트, 터미널을 포함해 이 프로젝트{{project}}에서 작업할 수 있습니다. 다른 프로젝트와 컴퓨터 설정은 비공개로 유지됩니다.",
     loadingProjects: "프로젝트를 불러오는 중…",
@@ -1095,8 +1034,7 @@ const ptBR = {
       "A busca por proximidade não está disponível. Insira o endereço do servidor manualmente.",
     enterCode: "Insira o código de pareamento de seis dígitos.",
     chooseNearby: "Escolha um servidor próximo ou insira o endereço dele.",
-    fullAccessUnavailable:
-      "O pareamento de Acesso total não está disponível nesta versão.",
+    fullAccessUnavailable: "O pareamento de Acesso total não está disponível nesta versão.",
   },
   connect: {
     yourComputers: "Seus computadores",
@@ -1112,8 +1050,7 @@ const ptBR = {
     retry: "Tentar conectar novamente",
     introDesktop:
       "Os projetos podem rodar neste computador no app para desktop. Conecte outro computador para acessar os projetos e apps dele.",
-    introDevice:
-      "Conecte um computador para acessar os projetos e apps dele neste dispositivo.",
+    introDevice: "Conecte um computador para acessar os projetos e apps dele neste dispositivo.",
     later: "Você pode conectar depois em Projetos.",
     saved: "Computadores salvos",
     noSaved: "Nenhum computador salvo ainda.",
@@ -1121,18 +1058,15 @@ const ptBR = {
     otherWays: "Outras formas de conectar",
     skip: "Ou continuar sem conectar",
     continueHere: "Continuar com este computador",
-    saveFailed:
-      "Não foi possível salvar o host selecionado. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "Não foi possível salvar o host selecionado. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Offline",
     statusNearby: "Próximo",
     statusConnected: "Conectado",
   },
   project: {
     connectFirst: "Conecte seu computador primeiro",
-    waiting:
-      "Aguardando seu computador. Suas pastas aparecerão quando ele estiver online.",
-    goBack:
-      "Volte um passo, conecte seu computador e escolha uma pasta para abrir.",
+    waiting: "Aguardando seu computador. Suas pastas aparecerão quando ele estiver online.",
+    goBack: "Volte um passo, conecte seu computador e escolha uma pasta para abrir.",
     skip: "Continuar sem um projeto",
     ready_one: "✓ {{count}} projeto pronto",
     ready_other: "✓ {{count}} projetos prontos",
@@ -1178,8 +1112,7 @@ const ptBR = {
       "RELAY_LINK_CONNECT_FAILED · Não foi possível aceitar este convite. Ele pode ter expirado, já ter sido usado ou ter sido revogado. Peça um novo link ao host.",
     openAmble: "Abrir o Amble",
     continueBrowser: "Continuar no navegador",
-    hintMobile:
-      "Recomendado: instale o app do Amble no celular ou continue no navegador.",
+    hintMobile: "Recomendado: instale o app do Amble no celular ou continue no navegador.",
     hintDesktop:
       "Recomendado: instale o Amble para conectar este host e continuar trabalhando neste computador.",
     hideDownloads: "Ocultar downloads",
@@ -1210,8 +1143,7 @@ const ptBR = {
     scope:
       "Avisos dos componentes identificados. Não é um inventário completo das dependências incluídas.",
     loading: "Carregando avisos incluídos…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE: não foi possível ler os avisos incluídos.",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE: não foi possível ler os avisos incluídos.",
     privacy: "Política de privacidade",
   },
   share: {
@@ -1226,8 +1158,7 @@ const ptBR = {
       "Não foi possível alcançar o host integrado para listar os apps. Confirme que o host aparece como Conectado. (PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "Escolha o app para os visualizadores no menu Compartilhar app e reabra este formulário.",
-    chooseAppHere:
-      "Este projeto tem mais de um app. Escolha o que deseja compartilhar.",
+    chooseAppHere: "Este projeto tem mais de um app. Escolha o que deseja compartilhar.",
     noApp:
       "Este espaço de trabalho não tem nenhum app preparado para compartilhar. Prepare uma prévia de app neste projeto e tente novamente.",
     manage: "Gerenciar dispositivos e apps",
@@ -1246,10 +1177,8 @@ const ptBR = {
     placeholderDeveloper: "ex.: Alex",
     placeholderApp: "ex.: celular do Alex",
     hintDeveloper: "Digite o nome de um desenvolvedor para criar um convite.",
-    hintApp:
-      "Digite o nome de uma pessoa ou dispositivo para criar um convite.",
-    lifetimeDeveloper:
-      "O convite de desenvolvedor funciona uma vez e expira em 5 minutos.",
+    hintApp: "Digite o nome de uma pessoa ou dispositivo para criar um convite.",
+    lifetimeDeveloper: "O convite de desenvolvedor funciona uma vez e expira em 5 minutos.",
     lifetimeApp: "O link de convite funciona uma vez e expira em 5 minutos.",
     streamHeading: "Permitir o uso pelo celular ou navegador",
     streamBody:
@@ -1303,19 +1232,16 @@ const ru = {
     hostAddress: "Адрес хоста",
     pair: "Подключить",
     pairing: "Подключение...",
-    nearbyUnavailable:
-      "Поиск поблизости недоступен. Введите адрес сервера вручную.",
+    nearbyUnavailable: "Поиск поблизости недоступен. Введите адрес сервера вручную.",
     enterCode: "Введите шестизначный код подключения.",
     chooseNearby: "Выберите ближайший сервер или введите его адрес.",
-    fullAccessUnavailable:
-      "Подключение с полным доступом недоступно в этой сборке.",
+    fullAccessUnavailable: "Подключение с полным доступом недоступно в этой сборке.",
   },
   connect: {
     yourComputers: "Ваши компьютеры",
     accountWaitingForSignOut:
       "Amble подключит ваш аккаунт, когда предыдущий выход из аккаунта дойдёт до этого компьютера.",
-    yourComputersHint:
-      "Найдите компьютеры, на которых выполнен вход в ваш аккаунт.",
+    yourComputersHint: "Найдите компьютеры, на которых выполнен вход в ваш аккаунт.",
     nearbySearch: "Поиск поблизости",
     nearbySearchHint: "Найдите компьютеры в локальной сети.",
     direct: "Прямое подключение",
@@ -1330,21 +1256,18 @@ const ru = {
     later: "Подключиться можно позже в разделе «Проекты».",
     saved: "Сохранённые компьютеры",
     noSaved: "Сохранённых компьютеров пока нет.",
-    openAmble:
-      "Откройте Amble на компьютере и выберите способ подключения ниже.",
+    openAmble: "Откройте Amble на компьютере и выберите способ подключения ниже.",
     otherWays: "Другие способы подключения",
     skip: "Или продолжить без подключения",
     continueHere: "Продолжить с этим компьютером",
-    saveFailed:
-      "Не удалось сохранить выбранный хост. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "Не удалось сохранить выбранный хост. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Не в сети",
     statusNearby: "Рядом",
     statusConnected: "Подключён",
   },
   project: {
     connectFirst: "Сначала подключите компьютер",
-    waiting:
-      "Ожидание вашего компьютера. Папки появятся, когда он будет в сети.",
+    waiting: "Ожидание вашего компьютера. Папки появятся, когда он будет в сети.",
     goBack: "Вернитесь на шаг назад, подключите компьютер и выберите папку.",
     skip: "Продолжить без проекта",
     ready_one: "✓ {{count}} проект готов",
@@ -1362,8 +1285,7 @@ const ru = {
     hint: "Подключите устройство, настройте ИИ и продолжите с того места, где остановились.",
     open: "Открыть",
     openLabel: "Открыть руководство по настройке",
-    loadFailed:
-      "Не удалось загрузить ход настройки. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    loadFailed: "Не удалось загрузить ход настройки. (ONBOARDING_STORAGE_UNAVAILABLE)",
   },
   invite: {
     hostHeading: "Приглашение хоста",
@@ -1392,8 +1314,7 @@ const ru = {
       "RELAY_LINK_CONNECT_FAILED · Не удалось принять приглашение. Возможно, срок его действия истёк, оно уже использовано или отозвано. Попросите у хоста новую ссылку.",
     openAmble: "Открыть Amble",
     continueBrowser: "Продолжить в браузере",
-    hintMobile:
-      "Рекомендуем: установите приложение Amble на телефон или продолжите в браузере.",
+    hintMobile: "Рекомендуем: установите приложение Amble на телефон или продолжите в браузере.",
     hintDesktop:
       "Рекомендуем: установите Amble, чтобы подключить этот хост и продолжить работу на этом компьютере.",
     hideDownloads: "Скрыть загрузки",
@@ -1424,16 +1345,14 @@ const ru = {
     scope:
       "Уведомления для выявленных компонентов. Это не полный перечень входящих в пакет зависимостей.",
     loading: "Загрузка встроенных уведомлений…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE: не удалось прочитать встроенные уведомления.",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE: не удалось прочитать встроенные уведомления.",
     privacy: "Политика конфиденциальности",
   },
   share: {
     titleProject: "Поделиться проектом",
     titleApp: "Поделиться приложением",
     subtitleProject: "Пригласите кого-нибудь работать над этим проектом.",
-    subtitleApp:
-      "Пригласите кого-нибудь пользоваться приложением на этом компьютере.",
+    subtitleApp: "Пригласите кого-нибудь пользоваться приложением на этом компьютере.",
     modeViewer: "Зритель",
     modeDeveloper: "Разработчик",
     loadingApps: "Загрузка приложений…",
@@ -1441,8 +1360,7 @@ const ru = {
       "Не удалось связаться со встроенным хостом, чтобы получить список приложений. Убедитесь, что хост отображается как «Подключён». (PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "Выберите приложение для зрителей в меню «Поделиться приложением», затем снова откройте эту форму.",
-    chooseAppHere:
-      "В этом проекте несколько приложений. Выберите, каким поделиться.",
+    chooseAppHere: "В этом проекте несколько приложений. Выберите, каким поделиться.",
     noApp:
       "В этом рабочем пространстве нет подготовленного приложения для общего доступа. Подготовьте предпросмотр приложения в этом проекте и повторите попытку.",
     manage: "Управление устройствами и приложениями",
@@ -1462,10 +1380,8 @@ const ru = {
     placeholderApp: "напр., телефон Алекса",
     hintDeveloper: "Введите имя разработчика, чтобы создать приглашение.",
     hintApp: "Введите имя человека или устройства, чтобы создать приглашение.",
-    lifetimeDeveloper:
-      "Приглашение разработчика действует один раз и истекает через 5 минут.",
-    lifetimeApp:
-      "Ссылка-приглашение действует один раз и истекает через 5 минут.",
+    lifetimeDeveloper: "Приглашение разработчика действует один раз и истекает через 5 минут.",
+    lifetimeApp: "Ссылка-приглашение действует один раз и истекает через 5 минут.",
     streamHeading: "Разрешить использовать с телефона или из браузера",
     streamBody:
       "Общее приложение открывается в приложении Amble. Выберите прямую трансляцию, чтобы зритель мог по-настоящему пользоваться им на своём устройстве где угодно.",
@@ -1518,19 +1434,16 @@ const uk = {
     hostAddress: "Адреса хоста",
     pair: "Підключити",
     pairing: "Підключення...",
-    nearbyUnavailable:
-      "Пошук поблизу недоступний. Введіть адресу сервера вручну.",
+    nearbyUnavailable: "Пошук поблизу недоступний. Введіть адресу сервера вручну.",
     enterCode: "Введіть шестизначний код підключення.",
     chooseNearby: "Виберіть найближчий сервер або введіть його адресу.",
-    fullAccessUnavailable:
-      "Підключення з повним доступом недоступне в цій збірці.",
+    fullAccessUnavailable: "Підключення з повним доступом недоступне в цій збірці.",
   },
   connect: {
     yourComputers: "Ваші комп’ютери",
     accountWaitingForSignOut:
       "Amble підключить ваш обліковий запис, щойно попередній вихід дійде до цього комп’ютера.",
-    yourComputersHint:
-      "Знайдіть комп’ютери, на яких виконано вхід у ваш обліковий запис.",
+    yourComputersHint: "Знайдіть комп’ютери, на яких виконано вхід у ваш обліковий запис.",
     nearbySearch: "Пошук поблизу",
     nearbySearchHint: "Знайдіть комп’ютери у своїй локальній мережі.",
     direct: "Пряме підключення",
@@ -1545,21 +1458,18 @@ const uk = {
     later: "Підключитися можна пізніше в розділі «Проєкти».",
     saved: "Збережені комп’ютери",
     noSaved: "Збережених комп’ютерів поки немає.",
-    openAmble:
-      "Відкрийте Amble на комп’ютері та виберіть спосіб підключення нижче.",
+    openAmble: "Відкрийте Amble на комп’ютері та виберіть спосіб підключення нижче.",
     otherWays: "Інші способи підключення",
     skip: "Або продовжити без підключення",
     continueHere: "Продовжити з цим комп’ютером",
-    saveFailed:
-      "Не вдалося зберегти вибраний хост. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    saveFailed: "Не вдалося зберегти вибраний хост. (ONBOARDING_STORAGE_UNAVAILABLE)",
     statusOffline: "Офлайн",
     statusNearby: "Поруч",
     statusConnected: "Підключено",
   },
   project: {
     connectFirst: "Спочатку підключіть комп’ютер",
-    waiting:
-      "Очікування вашого комп’ютера. Папки з’являться, коли він буде онлайн.",
+    waiting: "Очікування вашого комп’ютера. Папки з’являться, коли він буде онлайн.",
     goBack: "Поверніться на крок назад, підключіть комп’ютер і виберіть папку.",
     skip: "Продовжити без проєкту",
     ready_one: "✓ {{count}} проєкт готовий",
@@ -1577,8 +1487,7 @@ const uk = {
     hint: "Підключіть пристрій, налаштуйте ШІ та продовжте з того місця, де зупинилися.",
     open: "Відкрити",
     openLabel: "Відкрити посібник із налаштування",
-    loadFailed:
-      "Не вдалося завантажити перебіг налаштування. (ONBOARDING_STORAGE_UNAVAILABLE)",
+    loadFailed: "Не вдалося завантажити перебіг налаштування. (ONBOARDING_STORAGE_UNAVAILABLE)",
   },
   invite: {
     hostHeading: "Запрошення хоста",
@@ -1607,8 +1516,7 @@ const uk = {
       "RELAY_LINK_CONNECT_FAILED · Не вдалося прийняти запрошення. Можливо, його термін дії минув, воно вже використане або відкликане. Попросіть у хоста нове посилання.",
     openAmble: "Відкрити Amble",
     continueBrowser: "Продовжити в браузері",
-    hintMobile:
-      "Рекомендуємо: встановіть застосунок Amble на телефон або продовжте в браузері.",
+    hintMobile: "Рекомендуємо: встановіть застосунок Amble на телефон або продовжте в браузері.",
     hintDesktop:
       "Рекомендуємо: встановіть Amble, щоб підключити цей хост і продовжити роботу на цьому комп’ютері.",
     hideDownloads: "Сховати завантаження",
@@ -1639,16 +1547,14 @@ const uk = {
     scope:
       "Повідомлення для визначених компонентів. Це не повний перелік залежностей, що входять до пакета.",
     loading: "Завантаження вбудованих повідомлень…",
-    unavailable:
-      "LEGAL_NOTICES_UNAVAILABLE: не вдалося прочитати вбудовані повідомлення.",
+    unavailable: "LEGAL_NOTICES_UNAVAILABLE: не вдалося прочитати вбудовані повідомлення.",
     privacy: "Політика конфіденційності",
   },
   share: {
     titleProject: "Поділитися проєктом",
     titleApp: "Поділитися застосунком",
     subtitleProject: "Запросіть когось працювати над цим проєктом.",
-    subtitleApp:
-      "Запросіть когось користуватися застосунком на цьому комп’ютері.",
+    subtitleApp: "Запросіть когось користуватися застосунком на цьому комп’ютері.",
     modeViewer: "Глядач",
     modeDeveloper: "Розробник",
     loadingApps: "Завантаження застосунків…",
@@ -1656,8 +1562,7 @@ const uk = {
       "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список застосунків. Переконайтеся, що хост показано як «Підключено». (PAIR_DEVICE_HOST_UNAVAILABLE)",
     chooseApp:
       "Виберіть застосунок для глядачів у меню «Поділитися застосунком», а потім знову відкрийте цю форму.",
-    chooseAppHere:
-      "У цьому проєкті кілька застосунків. Виберіть, яким поділитися.",
+    chooseAppHere: "У цьому проєкті кілька застосунків. Виберіть, яким поділитися.",
     noApp:
       "У цьому робочому просторі немає підготовленого застосунку для спільного доступу. Підготуйте попередній перегляд застосунку в цьому проєкті та спробуйте знову.",
     manage: "Керування пристроями та застосунками",
@@ -1677,8 +1582,7 @@ const uk = {
     placeholderApp: "напр., телефон Олекса",
     hintDeveloper: "Введіть ім’я розробника, щоб створити запрошення.",
     hintApp: "Введіть ім’я людини або пристрою, щоб створити запрошення.",
-    lifetimeDeveloper:
-      "Запрошення розробника діє один раз і спливає через 5 хвилин.",
+    lifetimeDeveloper: "Запрошення розробника діє один раз і спливає через 5 хвилин.",
     lifetimeApp: "Посилання-запрошення діє один раз і спливає через 5 хвилин.",
     streamHeading: "Дозволити користуватися з телефона або браузера",
     streamBody:
@@ -1724,8 +1628,7 @@ const zhCN = {
   },
   pairCode: {
     title: "使用六位数代码配对",
-    helper:
-      "输入主机“配对设备”设置中显示的六位数代码。主机和此设备都必须能够连接到 Amble 中继。",
+    helper: "输入主机“配对设备”设置中显示的六位数代码。主机和此设备都必须能够连接到 Amble 中继。",
     code: "配对代码",
     nearby: "附近的电脑",
     refreshNearby: "刷新附近的电脑",
@@ -1739,8 +1642,7 @@ const zhCN = {
   },
   connect: {
     yourComputers: "你的电脑",
-    accountWaitingForSignOut:
-      "之前的退出登录请求送达这台电脑后，Amble 会连接你的账户。",
+    accountWaitingForSignOut: "之前的退出登录请求送达这台电脑后，Amble 会连接你的账户。",
     yourComputersHint: "查找已登录你账户的电脑。",
     nearbySearch: "附近搜索",
     nearbySearchHint: "查找局域网中的电脑。",
@@ -1749,8 +1651,7 @@ const zhCN = {
     offline:
       "此电脑已离线。请在 Amble 中重新连接，或在下方选择其他电脑。(ONBOARDING_HOST_UNAVAILABLE)",
     retry: "重试连接",
-    introDesktop:
-      "在桌面应用中，项目可以在这台电脑上运行。连接另一台电脑即可访问其项目和应用。",
+    introDesktop: "在桌面应用中，项目可以在这台电脑上运行。连接另一台电脑即可访问其项目和应用。",
     introDevice: "连接一台电脑，即可在此设备上访问其项目和应用。",
     later: "你也可以稍后在“项目”中连接。",
     saved: "已保存的电脑",
@@ -1772,8 +1673,7 @@ const zhCN = {
     ready_other: "✓ {{count}} 个项目已就绪",
     openMore: "之后可以在项目列表中打开更多文件夹。",
     addFolder: "添加其他文件夹",
-    chooseAny:
-      "选择任意包含代码的文件夹。Amble 会将其作为可随时返回的项目打开。",
+    chooseAny: "选择任意包含代码的文件夹。Amble 会将其作为可随时返回的项目打开。",
     choose: "选择文件夹",
   },
   setupGuide: {
@@ -1796,15 +1696,11 @@ const zhCN = {
       "接受后即可打开共享应用。请打开 Amble 或 Amble 手机应用来保存它。只有当主机在这台电脑上提供此应用时，浏览器才能打开。",
     teamBody:
       "接受后即可加入此团队的共享应用。请打开 Amble 或 Amble 手机应用来保存。只有当主机在这台电脑上提供这些应用时，浏览器才能打开。",
-    linkInvalid:
-      "RELAY_LINK_INVALID · 邀请链接缺失或无效。请向主机索取新链接并重新打开。",
-    teamExpired:
-      "TEAM_INVITE_EXPIRED · 此团队邀请已过期。请向主机索取新邀请并重新打开。",
+    linkInvalid: "RELAY_LINK_INVALID · 邀请链接缺失或无效。请向主机索取新链接并重新打开。",
+    teamExpired: "TEAM_INVITE_EXPIRED · 此团队邀请已过期。请向主机索取新邀请并重新打开。",
     opening: "正在打开 Amble…",
-    notInstalledMobile:
-      "此设备上似乎没有安装 Amble。请安装 Amble 应用，或继续在浏览器中使用。",
-    notInstalledDesktop:
-      "这台电脑上似乎没有安装 Amble。请在下方下载，或继续在浏览器中使用。",
+    notInstalledMobile: "此设备上似乎没有安装 Amble。请安装 Amble 应用，或继续在浏览器中使用。",
+    notInstalledDesktop: "这台电脑上似乎没有安装 Amble。请在下方下载，或继续在浏览器中使用。",
     connectFailed:
       "RELAY_LINK_CONNECT_FAILED · 无法接受此邀请。它可能已过期、已被使用或已被撤销。请向主机索取新链接。",
     openAmble: "打开 Amble",
@@ -1822,8 +1718,7 @@ const zhCN = {
     saved: "已保存应用访问权限。",
     accept: "接受应用邀请",
     checkSaved: "查看已保存的应用",
-    missing:
-      "PREVIEW_INVITATION_INVALID · 邀请缺失或无效。请向主机索取新的应用邀请并重新打开。",
+    missing: "PREVIEW_INVITATION_INVALID · 邀请缺失或无效。请向主机索取新的应用邀请并重新打开。",
     clientUnavailable:
       "PREVIEW_CLIENT_UNAVAILABLE · 此版本的 Amble 无法在此设备上保存应用访问权限。未发送任何内容。请在电脑上的 Amble 中打开此邀请。",
     uncertain:
@@ -1851,19 +1746,15 @@ const zhCN = {
     loadingApps: "正在加载应用…",
     appsUnreachable:
       "无法连接内置主机以列出应用。请确认主机显示为“已连接”。(PAIR_DEVICE_HOST_UNAVAILABLE)",
-    chooseApp:
-      "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
+    chooseApp: "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
     chooseAppHere: "此项目有多个应用。请选择要共享的应用。",
-    noApp:
-      "此工作区没有可共享的已准备应用。请先在此项目中准备应用预览，然后重试。",
+    noApp: "此工作区没有可共享的已准备应用。请先在此项目中准备应用预览，然后重试。",
     manage: "管理设备和应用",
     badgeDeveloper: "开发者访问权限",
     badgeApp: "仅限应用访问",
     shareAs: "共享身份",
-    appPrivate:
-      "对方可以使用此应用。智能体、源文件、终端和电脑设置仍保持私有。",
-    appUnavailable:
-      "此应用不可用。请在其所在电脑上启动或准备它，然后重新打开“共享应用”。",
+    appPrivate: "对方可以使用此应用。智能体、源文件、终端和电脑设置仍保持私有。",
+    appUnavailable: "此应用不可用。请在其所在电脑上启动或准备它，然后重新打开“共享应用”。",
     nameDeveloper: "开发者名称（必填）",
     nameApp: "人员或设备名称（必填）",
     nameDeveloperA11y: "开发者名称，必填",
@@ -1888,8 +1779,7 @@ const zhCN = {
     projectUnavailable:
       "此项目无法用于开发者共享。请重新连接内置主机，然后重新打开此面板。(PAIR_DEVICE_HOST_UNAVAILABLE)",
     developerInvitation: "开发者邀请",
-    developerResultHint:
-      "请在开发者的设备上打开此链接。它在五分钟内仅可使用一次。",
+    developerResultHint: "请在开发者的设备上打开此链接。它在五分钟内仅可使用一次。",
     developerLinkLabel: "开发者邀请链接",
     copyLink: "复制链接",
     qrLabel: "{{title}} 的邀请二维码",
@@ -1926,16 +1816,14 @@ const ar = {
     hostAddress: "عنوان المضيف",
     pair: "اقتران",
     pairing: "جارٍ الاقتران...",
-    nearbyUnavailable:
-      "البحث عن الأجهزة القريبة غير متاح. أدخل عنوان الخادم يدويًا.",
+    nearbyUnavailable: "البحث عن الأجهزة القريبة غير متاح. أدخل عنوان الخادم يدويًا.",
     enterCode: "أدخل رمز الاقتران المكوّن من ستة أرقام.",
     chooseNearby: "اختر خادمًا قريبًا أو أدخل عنوانه.",
     fullAccessUnavailable: "الاقتران بالوصول الكامل غير متاح في هذا الإصدار.",
   },
   connect: {
     yourComputers: "أجهزة الكمبيوتر الخاصة بك",
-    accountWaitingForSignOut:
-      "سيربط Amble حسابك عندما يصل تسجيل الخروج السابق إلى هذا الكمبيوتر.",
+    accountWaitingForSignOut: "سيربط Amble حسابك عندما يصل تسجيل الخروج السابق إلى هذا الكمبيوتر.",
     yourComputersHint: "ابحث عن أجهزة الكمبيوتر المسجّلة الدخول إلى حسابك.",
     nearbySearch: "البحث عن الأجهزة القريبة",
     nearbySearchHint: "ابحث عن أجهزة الكمبيوتر على شبكتك المحلية.",
@@ -1968,8 +1856,7 @@ const ar = {
     ready_other: "✓ {{count}} مشروع جاهز",
     openMore: "يمكنك فتح مجلدات أخرى لاحقًا من قائمة المشاريع.",
     addFolder: "إضافة مجلد آخر",
-    chooseAny:
-      "اختر أي مجلد يحتوي على كود. يفتحه Amble كمشروع يمكنك العودة إليه.",
+    chooseAny: "اختر أي مجلد يحتوي على كود. يفتحه Amble كمشروع يمكنك العودة إليه.",
     choose: "اختيار مجلد",
     ready_zero: "✓ لا توجد مشاريع جاهزة",
     ready_two: "✓ مشروعان جاهزان",
@@ -1991,8 +1878,7 @@ const ar = {
     linkHeading: "رابط الدعوة",
     ownerBody:
       "اقبل الدعوة لربط Amble بهذا المضيف. تابع في المتصفح لاستخدام Amble فورًا، أو افتح Amble للحصول على وصول محلي كامل.",
-    developerBody:
-      "تابع في المتصفح لقبول وصول المطوّر إلى المشاريع التي اختارها المالك.",
+    developerBody: "تابع في المتصفح لقبول وصول المطوّر إلى المشاريع التي اختارها المالك.",
     viewerBody:
       "اقبل الدعوة لفتح التطبيق المشترك. افتح Amble أو تطبيق Amble للجوال لحفظه. لا يمكن للمتصفح فتحه إلا عندما يقدّم المضيف هذا التطبيق على هذا الكمبيوتر.",
     teamBody:
@@ -2004,15 +1890,13 @@ const ar = {
     opening: "جارٍ فتح Amble…",
     notInstalledMobile:
       "يبدو أن Amble غير مثبّت على هذا الجهاز. ثبّت تطبيق Amble أو تابع في المتصفح.",
-    notInstalledDesktop:
-      "يبدو أن Amble غير مثبّت على هذا الكمبيوتر. نزّله أدناه أو تابع في المتصفح.",
+    notInstalledDesktop: "يبدو أن Amble غير مثبّت على هذا الكمبيوتر. نزّله أدناه أو تابع في المتصفح.",
     connectFailed:
       "RELAY_LINK_CONNECT_FAILED · تعذّر قبول هذه الدعوة. ربما انتهت صلاحيتها أو استُخدمت من قبل أو أُلغيت. اطلب رابطًا جديدًا من المضيف.",
     openAmble: "فتح Amble",
     continueBrowser: "المتابعة في المتصفح",
     hintMobile: "موصى به: ثبّت تطبيق Amble على هاتفك أو تابع في المتصفح.",
-    hintDesktop:
-      "موصى به: ثبّت Amble لربط هذا المضيف ومتابعة العمل على هذا الكمبيوتر.",
+    hintDesktop: "موصى به: ثبّت Amble لربط هذا المضيف ومتابعة العمل على هذا الكمبيوتر.",
     hideDownloads: "إخفاء التنزيلات",
     getAmble: "احصل على Amble",
     allDownloads: "جميع التنزيلات وملاحظات الإصدار",
@@ -2038,8 +1922,7 @@ const ar = {
   },
   legal: {
     licenses: "تراخيص الجهات الخارجية",
-    scope:
-      "إشعارات للمكوّنات المحددة. هذه ليست قائمة كاملة بالاعتمادات المضمّنة.",
+    scope: "إشعارات للمكوّنات المحددة. هذه ليست قائمة كاملة بالاعتمادات المضمّنة.",
     loading: "جارٍ تحميل الإشعارات المضمّنة…",
     unavailable: "LEGAL_NOTICES_UNAVAILABLE: تعذّرت قراءة الإشعارات المضمّنة.",
     privacy: "سياسة الخصوصية",
@@ -2054,10 +1937,8 @@ const ar = {
     loadingApps: "جارٍ تحميل التطبيقات…",
     appsUnreachable:
       "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل. (PAIR_DEVICE_HOST_UNAVAILABLE)",
-    chooseApp:
-      "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
-    chooseAppHere:
-      "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",
+    chooseApp: "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
+    chooseAppHere: "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",
     noApp:
       "لا يحتوي مساحة العمل هذه على تطبيق جاهز للمشاركة. جهّز معاينة تطبيق في هذا المشروع ثم حاول مرة أخرى.",
     manage: "إدارة الأجهزة والتطبيقات",
@@ -2066,8 +1947,7 @@ const ar = {
     shareAs: "المشاركة بصفة",
     appPrivate:
       "يمكنهم استخدام هذا التطبيق. تظل الوكلاء وملفات المصدر والأطراف الطرفية وإعدادات الكمبيوتر خاصة.",
-    appUnavailable:
-      "هذا التطبيق غير متاح. شغّله أو جهّزه على كمبيوتره، ثم أعد فتح مشاركة التطبيق.",
+    appUnavailable: "هذا التطبيق غير متاح. شغّله أو جهّزه على كمبيوتره، ثم أعد فتح مشاركة التطبيق.",
     nameDeveloper: "اسم المطوّر (مطلوب)",
     nameApp: "اسم الشخص أو الجهاز (مطلوب)",
     nameDeveloperA11y: "اسم المطوّر، مطلوب",
@@ -2077,15 +1957,13 @@ const ar = {
     placeholderApp: "مثل: هاتف أليكس",
     hintDeveloper: "أدخل اسم مطوّر لإنشاء دعوة.",
     hintApp: "أدخل اسم شخص أو جهاز لإنشاء دعوة.",
-    lifetimeDeveloper:
-      "دعوة المطوّر تعمل مرة واحدة وتنتهي صلاحيتها بعد 5 دقائق.",
+    lifetimeDeveloper: "دعوة المطوّر تعمل مرة واحدة وتنتهي صلاحيتها بعد 5 دقائق.",
     lifetimeApp: "رابط الدعوة يعمل مرة واحدة وتنتهي صلاحيته بعد 5 دقائق.",
     streamHeading: "اسمح لهم باستخدامه من هاتف أو متصفح",
     streamBody:
       "يُفتح التطبيق المشترك في تطبيق Amble. اختر بثًا مباشرًا ليتمكن المشاهد فعليًا من استخدامه على جهازه الخاص من أي مكان.",
     viewOnly: "عرض فقط في Amble",
-    streamIncluded:
-      "تتضمن هذه الدعوة البث المباشر ليتمكن المشاهد من التفاعل مع التطبيق.",
+    streamIncluded: "تتضمن هذه الدعوة البث المباشر ليتمكن المشاهد من التفاعل مع التطبيق.",
     developerScope:
       "يمكنهم العمل على هذا المشروع{{project}}، بما في ذلك الشيفرة المصدرية والوكلاء والأطراف الطرفية. تظل المشاريع الأخرى وإعدادات الكمبيوتر خاصة.",
     loadingProjects: "جارٍ تحميل المشاريع…",
@@ -2094,8 +1972,7 @@ const ar = {
     projectUnavailable:
       "هذا المشروع غير متاح لمشاركة المطوّرين. أعد توصيل المضيف المدمج ثم أعد فتح هذه الورقة. (PAIR_DEVICE_HOST_UNAVAILABLE)",
     developerInvitation: "دعوة المطوّر",
-    developerResultHint:
-      "افتح هذا الرابط على جهاز المطوّر. يعمل مرة واحدة خلال خمس دقائق.",
+    developerResultHint: "افتح هذا الرابط على جهاز المطوّر. يعمل مرة واحدة خلال خمس دقائق.",
     developerLinkLabel: "رابط دعوة المطوّر",
     copyLink: "نسخ الرابط",
     qrLabel: "رمز QR للدعوة إلى {{title}}",
@@ -2146,17 +2023,14 @@ export const phoneAuditResources = {
       nearbyUnavailable:
         "Die Suche in der Nähe ist nicht verfügbar. Geben Sie die Serveradresse manuell ein.",
       enterCode: "Geben Sie den sechsstelligen Pairing-Code ein.",
-      chooseNearby:
-        "Wählen Sie einen Server in der Nähe oder geben Sie dessen Adresse ein.",
-      fullAccessUnavailable:
-        "Die Kopplung mit Vollzugriff ist in diesem Build nicht verfügbar.",
+      chooseNearby: "Wählen Sie einen Server in der Nähe oder geben Sie dessen Adresse ein.",
+      fullAccessUnavailable: "Die Kopplung mit Vollzugriff ist in diesem Build nicht verfügbar.",
     },
     connect: {
       yourComputers: "Ihre Computer",
       accountWaitingForSignOut:
         "Amble verbindet Ihr Konto, sobald die frühere Abmeldung diesen Computer erreicht.",
-      yourComputersHint:
-        "Suchen Sie nach Computern, die bei Ihrem Konto angemeldet sind.",
+      yourComputersHint: "Suchen Sie nach Computern, die bei Ihrem Konto angemeldet sind.",
       nearbySearch: "Suche in der Nähe",
       nearbySearchHint: "Finden Sie Computer in Ihrem lokalen Netzwerk.",
       direct: "Direkte Verbindung",
@@ -2184,15 +2058,13 @@ export const phoneAuditResources = {
     },
     project: {
       connectFirst: "Schließen Sie zuerst Ihren Computer an",
-      waiting:
-        "Warten auf Ihren Computer. Ihre Ordner werden angezeigt, sobald sie online sind.",
+      waiting: "Warten auf Ihren Computer. Ihre Ordner werden angezeigt, sobald sie online sind.",
       goBack:
         "Gehen Sie einen Schritt zurück, schließen Sie Ihren Computer an und wählen Sie dann einen Ordner zum Öffnen aus.",
       skip: "Ohne Projekt weitermachen",
       ready_one: "✓ {{count}} Projekt bereit",
       ready_other: "✓ {{count}} Projekte bereit",
-      openMore:
-        "Sie können später über die Projektliste weitere Ordner öffnen.",
+      openMore: "Sie können später über die Projektliste weitere Ordner öffnen.",
       addFolder: "Fügen Sie einen weiteren Ordner hinzu",
       chooseAny:
         "Wählen Sie einen beliebigen Ordner mit Code. Amble öffnet es als Projekt, zu dem Sie zurückkehren können.",
@@ -2273,8 +2145,7 @@ export const phoneAuditResources = {
       titleProject: "Projekt teilen",
       titleApp: "App teilen",
       subtitleProject: "Laden Sie jemanden ein, an diesem Projekt zu arbeiten.",
-      subtitleApp:
-        "Laden Sie jemanden ein, eine App auf diesem Computer zu verwenden.",
+      subtitleApp: "Laden Sie jemanden ein, eine App auf diesem Computer zu verwenden.",
       modeViewer: "Zuschauer",
       modeDeveloper: "Entwickler",
       loadingApps: "Apps werden geladen…",
@@ -2301,16 +2172,11 @@ export const phoneAuditResources = {
       enableHint: "Geben Sie einen Namen ein, um {{action}} zu aktivieren.",
       placeholderDeveloper: "z.B. Alex",
       placeholderApp: "z.B. Alex‘ Telefon",
-      hintDeveloper:
-        "Geben Sie einen Entwicklernamen ein, um eine Einladung zu erstellen.",
-      hintApp:
-        "Geben Sie einen Personen- oder Gerätenamen ein, um eine Einladung zu erstellen.",
-      lifetimeDeveloper:
-        "Die Entwicklereinladung funktioniert einmal und läuft in 5 Minuten ab.",
-      lifetimeApp:
-        "Der Einladungslink funktioniert einmal und läuft in 5 Minuten ab.",
-      streamHeading:
-        "Lassen Sie sie es über ein Telefon oder einen Browser verwenden",
+      hintDeveloper: "Geben Sie einen Entwicklernamen ein, um eine Einladung zu erstellen.",
+      hintApp: "Geben Sie einen Personen- oder Gerätenamen ein, um eine Einladung zu erstellen.",
+      lifetimeDeveloper: "Die Entwicklereinladung funktioniert einmal und läuft in 5 Minuten ab.",
+      lifetimeApp: "Der Einladungslink funktioniert einmal und läuft in 5 Minuten ab.",
+      streamHeading: "Lassen Sie sie es über ein Telefon oder einen Browser verwenden",
       streamBody:
         "Eine freigegebene App wird in der Amble-App geöffnet. Wählen Sie einen Live-Stream, damit der Zuschauer ihn tatsächlich überall auf seinem eigenen Gerät nutzen kann.",
       viewOnly: "Nur anzeigen in Amble",
@@ -2361,12 +2227,10 @@ export const phoneAuditResources = {
       hostAddress: "Alamat tuan rumah",
       pair: "Pasangan",
       pairing: "Memasangkan...",
-      nearbyUnavailable:
-        "Pencarian terdekat tidak tersedia. Masukkan alamat server secara manual.",
+      nearbyUnavailable: "Pencarian terdekat tidak tersedia. Masukkan alamat server secara manual.",
       enterCode: "Masukkan kode penyandingan enam digit.",
       chooseNearby: "Pilih server terdekat atau masukkan alamatnya.",
-      fullAccessUnavailable:
-        "Pemasangan Akses Penuh tidak tersedia di build ini.",
+      fullAccessUnavailable: "Pemasangan Akses Penuh tidak tersedia di build ini.",
     },
     connect: {
       yourComputers: "Komputer Anda",
@@ -2382,33 +2246,27 @@ export const phoneAuditResources = {
       retry: "Coba lagi koneksi",
       introDesktop:
         "Proyek dapat dijalankan di komputer ini di aplikasi desktop. Hubungkan komputer lain untuk mengakses proyek dan aplikasinya.",
-      introDevice:
-        "Hubungkan komputer untuk mengakses proyek dan aplikasinya dari perangkat ini.",
+      introDevice: "Hubungkan komputer untuk mengakses proyek dan aplikasinya dari perangkat ini.",
       later: "Anda dapat terhubung nanti dari Projects.",
       saved: "Komputer yang disimpan",
       noSaved: "Belum ada komputer yang disimpan.",
-      openAmble:
-        "Buka Amble di komputer Anda, lalu pilih cara untuk terhubung di bawah.",
+      openAmble: "Buka Amble di komputer Anda, lalu pilih cara untuk terhubung di bawah.",
       otherWays: "Cara lain untuk terhubung",
       skip: "Atau lanjutkan tanpa menghubungkan",
       continueHere: "Lanjutkan dengan komputer ini",
-      saveFailed:
-        "Tidak dapat menyimpan host yang dipilih. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      saveFailed: "Tidak dapat menyimpan host yang dipilih. (ONBOARDING_STORAGE_UNAVAILABLE)",
       statusOffline: "Luring",
       statusNearby: "Di dekat sini",
       statusConnected: "Terhubung",
     },
     project: {
       connectFirst: "Hubungkan komputer Anda terlebih dahulu",
-      waiting:
-        "Menunggu komputer Anda. Folder Anda akan muncul setelah online.",
-      goBack:
-        "Kembali satu langkah dan sambungkan komputer Anda, lalu pilih folder untuk dibuka.",
+      waiting: "Menunggu komputer Anda. Folder Anda akan muncul setelah online.",
+      goBack: "Kembali satu langkah dan sambungkan komputer Anda, lalu pilih folder untuk dibuka.",
       skip: "Lanjutkan tanpa proyek",
       ready_one: "✓ {{count}} proyek siap",
       ready_other: "✓ {{count}} proyek siap",
-      openMore:
-        "Anda dapat membuka lebih banyak folder nanti dari daftar proyek.",
+      openMore: "Anda dapat membuka lebih banyak folder nanti dari daftar proyek.",
       addFolder: "Tambahkan folder lain",
       chooseAny:
         "Pilih folder mana saja dengan kode. Amble membukanya sebagai proyek yang dapat Anda kembalikan.",
@@ -2419,8 +2277,7 @@ export const phoneAuditResources = {
       hint: "Hubungkan perangkat, atur AI Anda, dan lanjutkan dari bagian terakhir yang Anda tinggalkan.",
       open: "Buka",
       openLabel: "Buka panduan pengaturan",
-      loadFailed:
-        "Kemajuan penyiapan tidak dapat dimuat. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      loadFailed: "Kemajuan penyiapan tidak dapat dimuat. (ONBOARDING_STORAGE_UNAVAILABLE)",
     },
     invite: {
       hostHeading: "Undangan tuan rumah",
@@ -2481,16 +2338,14 @@ export const phoneAuditResources = {
       scope:
         "Pemberitahuan untuk komponen yang teridentifikasi. Ini bukan inventaris lengkap dari paket dependensi.",
       loading: "Memuat pemberitahuan yang dibundel…",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: Tidak dapat membaca pemberitahuan yang dibundel.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Tidak dapat membaca pemberitahuan yang dibundel.",
       privacy: "Kebijakan privasi",
     },
     share: {
       titleProject: "Bagikan proyek",
       titleApp: "Bagikan aplikasi",
       subtitleProject: "Undang seseorang untuk mengerjakan proyek ini.",
-      subtitleApp:
-        "Undang seseorang untuk menggunakan aplikasi di komputer ini.",
+      subtitleApp: "Undang seseorang untuk menggunakan aplikasi di komputer ini.",
       modeViewer: "Penonton",
       modeDeveloper: "Pengembang",
       loadingApps: "Memuat aplikasi…",
@@ -2521,8 +2376,7 @@ export const phoneAuditResources = {
       hintApp: "Masukkan nama orang atau perangkat untuk membuat undangan.",
       lifetimeDeveloper:
         "Undangan pengembang berfungsi satu kali dan habis masa berlakunya dalam 5 menit.",
-      lifetimeApp:
-        "Tautan undangan berfungsi satu kali dan habis masa berlakunya dalam 5 menit.",
+      lifetimeApp: "Tautan undangan berfungsi satu kali dan habis masa berlakunya dalam 5 menit.",
       streamHeading: "Biarkan mereka menggunakannya dari ponsel atau browser",
       streamBody:
         "Aplikasi bersama terbuka di aplikasi Amble. Pilih streaming langsung agar pemirsa dapat menggunakannya di perangkat mereka sendiri, di mana saja.",
@@ -2577,8 +2431,7 @@ export const phoneAuditResources = {
       nearbyUnavailable:
         "La ricerca nelle vicinanze non è disponibile. Immettere manualmente l'indirizzo del server.",
       enterCode: "Inserisci il codice di abbinamento a sei cifre.",
-      chooseNearby:
-        "Scegli un server nelle vicinanze o inserisci il suo indirizzo.",
+      chooseNearby: "Scegli un server nelle vicinanze o inserisci il suo indirizzo.",
       fullAccessUnavailable:
         "L'abbinamento con accesso completo non è disponibile in questa build.",
     },
@@ -2586,8 +2439,7 @@ export const phoneAuditResources = {
       yourComputers: "I tuoi computer",
       accountWaitingForSignOut:
         "Amble collegherà il tuo account una volta che la disconnessione precedente avrà raggiunto questo computer.",
-      yourComputersHint:
-        "Trova i computer su cui hai effettuato l'accesso al tuo account.",
+      yourComputersHint: "Trova i computer su cui hai effettuato l'accesso al tuo account.",
       nearbySearch: "Ricerca nelle vicinanze",
       nearbySearchHint: "Trova i computer sulla tua rete locale.",
       direct: "Connessione diretta",
@@ -2597,33 +2449,28 @@ export const phoneAuditResources = {
       retry: "Riprovare la connessione",
       introDesktop:
         "I progetti possono essere eseguiti su questo computer nell'app desktop. Collega un altro computer per accedere ai suoi progetti e app.",
-      introDevice:
-        "Collega un computer per accedere ai suoi progetti e app da questo dispositivo.",
+      introDevice: "Collega un computer per accedere ai suoi progetti e app da questo dispositivo.",
       later: "Puoi connetterti in seguito da Progetti.",
       saved: "Computer salvati",
       noSaved: "Nessun computer ancora salvato.",
-      openAmble:
-        "Apri Amble sul tuo computer, quindi scegli un modo per connetterti di seguito.",
+      openAmble: "Apri Amble sul tuo computer, quindi scegli un modo per connetterti di seguito.",
       otherWays: "Altri modi per connettersi",
       skip: "Oppure continua senza connetterti",
       continueHere: "Continua con questo computer",
-      saveFailed:
-        "Impossibile salvare l'host selezionato. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      saveFailed: "Impossibile salvare l'host selezionato. (ONBOARDING_STORAGE_UNAVAILABLE)",
       statusOffline: "Non in linea",
       statusNearby: "Nelle vicinanze",
       statusConnected: "Connesso",
     },
     project: {
       connectFirst: "Collega prima il tuo computer",
-      waiting:
-        "In attesa del tuo computer. Le tue cartelle appariranno una volta che sarà online.",
+      waiting: "In attesa del tuo computer. Le tue cartelle appariranno una volta che sarà online.",
       goBack:
         "Torna indietro di un passaggio e collega il computer, quindi scegli una cartella da aprire.",
       skip: "Continua senza un progetto",
       ready_one: "✓ {{count}} progetto pronto",
       ready_other: "✓ {{count}} progetti pronti",
-      openMore:
-        "Puoi aprire più cartelle in un secondo momento dall'elenco dei progetti.",
+      openMore: "Puoi aprire più cartelle in un secondo momento dall'elenco dei progetti.",
       addFolder: "Aggiungi un'altra cartella",
       chooseAny:
         "Scegli qualsiasi cartella con codice. Amble lo apre come progetto a cui puoi tornare.",
@@ -2664,8 +2511,7 @@ export const phoneAuditResources = {
         "RELAY_LINK_CONNECT_FAILED · Impossibile accettare questo invito. Potrebbe essere scaduto, già utilizzato o revocato. Chiedi all'host un nuovo collegamento.",
       openAmble: "Apri Amble",
       continueBrowser: "Continua nel browser",
-      hintMobile:
-        "Consigliato: installa l'app Amble per il tuo telefono o continua nel browser.",
+      hintMobile: "Consigliato: installa l'app Amble per il tuo telefono o continua nel browser.",
       hintDesktop:
         "Consigliato: installa Amble per connettere questo host e continuare a lavorare su questo computer.",
       hideDownloads: "Nascondi download",
@@ -2696,8 +2542,7 @@ export const phoneAuditResources = {
       scope:
         "Avvisi per componenti identificati. Questo non è un inventario completo delle dipendenze pacchettizzate.",
       loading: "Caricamento avvisi raggruppati...",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: impossibile leggere gli avvisi raggruppati.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: impossibile leggere gli avvisi raggruppati.",
       privacy: "Informativa sulla privacy",
     },
     share: {
@@ -2712,8 +2557,7 @@ export const phoneAuditResources = {
         "Impossibile raggiungere l'host integrato per elencare le app. Assicurati che l'host mostri Connesso. (PAIR_DEVICE_HOST_UNAVAILABLE)",
       chooseApp:
         "Scegli l'app per gli spettatori nel menu a discesa Condividi app, quindi riapri questo modulo.",
-      chooseAppHere:
-        "Questo progetto ha più di un'app. Scegli quello da condividere.",
+      chooseAppHere: "Questo progetto ha più di un'app. Scegli quello da condividere.",
       noApp:
         "Questa area di lavoro non dispone di app preparate da condividere. Prepara un'anteprima dell'app in questo progetto, quindi riprova.",
       manage: "Gestisci dispositivi e app",
@@ -2732,12 +2576,9 @@ export const phoneAuditResources = {
       placeholderDeveloper: "per esempio. Alex",
       placeholderApp: "per esempio. Il telefono di Alex",
       hintDeveloper: "Inserisci un nome sviluppatore per creare un invito.",
-      hintApp:
-        "Inserisci il nome di una persona o di un dispositivo per creare un invito.",
-      lifetimeDeveloper:
-        "L'invito allo sviluppatore funziona una volta e scade tra 5 minuti.",
-      lifetimeApp:
-        "Il collegamento di invito funziona una volta e scade dopo 5 minuti.",
+      hintApp: "Inserisci il nome di una persona o di un dispositivo per creare un invito.",
+      lifetimeDeveloper: "L'invito allo sviluppatore funziona una volta e scade tra 5 minuti.",
+      lifetimeApp: "Il collegamento di invito funziona una volta e scade dopo 5 minuti.",
       streamHeading: "Lascia che lo usino da un telefono o da un browser",
       streamBody:
         "Un'app condivisa si apre nell'app Amble. Scegli uno streaming live per consentire allo spettatore di utilizzarlo effettivamente sul proprio dispositivo, ovunque.",
@@ -2789,12 +2630,10 @@ export const phoneAuditResources = {
       hostAddress: "Adres hosta",
       pair: "Para",
       pairing: "Łączenie w pary...",
-      nearbyUnavailable:
-        "Wyszukiwanie w pobliżu jest niedostępne. Wprowadź adres serwera ręcznie.",
+      nearbyUnavailable: "Wyszukiwanie w pobliżu jest niedostępne. Wprowadź adres serwera ręcznie.",
       enterCode: "Wprowadź sześciocyfrowy kod parowania.",
       chooseNearby: "Wybierz pobliski serwer lub wprowadź jego adres.",
-      fullAccessUnavailable:
-        "W tej kompilacji nie jest dostępne parowanie z pełnym dostępem.",
+      fullAccessUnavailable: "W tej kompilacji nie jest dostępne parowanie z pełnym dostępem.",
     },
     connect: {
       yourComputers: "Twoje komputery",
@@ -2815,21 +2654,18 @@ export const phoneAuditResources = {
       later: "Możesz połączyć się później z poziomu Projektów.",
       saved: "Zapisane komputery",
       noSaved: "Nie ma jeszcze zapisanych komputerów.",
-      openAmble:
-        "Otwórz Amble na swoim komputerze, a następnie wybierz sposób połączenia poniżej.",
+      openAmble: "Otwórz Amble na swoim komputerze, a następnie wybierz sposób połączenia poniżej.",
       otherWays: "Inne sposoby łączenia",
       skip: "Lub kontynuuj bez łączenia",
       continueHere: "Kontynuuj pracę z tym komputerem",
-      saveFailed:
-        "Nie można zapisać wybranego hosta. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      saveFailed: "Nie można zapisać wybranego hosta. (ONBOARDING_STORAGE_UNAVAILABLE)",
       statusOffline: "Nieaktywny",
       statusNearby: "W pobliżu",
       statusConnected: "Połączono",
     },
     project: {
       connectFirst: "Najpierw podłącz komputer",
-      waiting:
-        "Czekam na Twój komputer. Twoje foldery pojawią się, gdy będą online.",
+      waiting: "Czekam na Twój komputer. Twoje foldery pojawią się, gdy będą online.",
       goBack:
         "Cofnij się o jeden krok i podłącz komputer, a następnie wybierz folder, który chcesz otworzyć.",
       skip: "Kontynuuj bez projektu",
@@ -2846,8 +2682,7 @@ export const phoneAuditResources = {
       hint: "Podłącz urządzenie, skonfiguruj sztuczną inteligencję i kontynuuj od miejsca, w którym przerwałeś.",
       open: "Otwórz",
       openLabel: "Otwórz przewodnik konfiguracji",
-      loadFailed:
-        "Nie udało się wczytać postępu instalacji. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      loadFailed: "Nie udało się wczytać postępu instalacji. (ONBOARDING_STORAGE_UNAVAILABLE)",
     },
     invite: {
       hostHeading: "Zaproszenie gospodarza",
@@ -2908,8 +2743,7 @@ export const phoneAuditResources = {
       scope:
         "Uwagi dotyczące zidentyfikowanych komponentów. Nie jest to pełny wykaz spakowanych zależności.",
       loading: "Ładowanie powiązanych powiadomień…",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: Nie można przeczytać dołączonych powiadomień.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Nie można przeczytać dołączonych powiadomień.",
       privacy: "Polityka prywatności",
     },
     share: {
@@ -2945,10 +2779,8 @@ export const phoneAuditResources = {
       placeholderApp: "np. Telefon Alexa",
       hintDeveloper: "Wpisz nazwę programisty, aby utworzyć zaproszenie.",
       hintApp: "Wprowadź nazwę osoby lub urządzenia, aby utworzyć zaproszenie.",
-      lifetimeDeveloper:
-        "Zaproszenie programisty działa raz i wygasa za 5 minut.",
-      lifetimeApp:
-        "Link z zaproszeniem działa jednorazowo i wygasa po 5 minutach.",
+      lifetimeDeveloper: "Zaproszenie programisty działa raz i wygasa za 5 minut.",
+      lifetimeApp: "Link z zaproszeniem działa jednorazowo i wygasa po 5 minutach.",
       streamHeading: "Pozwól im korzystać z telefonu lub przeglądarki",
       streamBody:
         "Udostępniona aplikacja otwiera się w aplikacji Amble. Wybierz transmisję na żywo, aby widz mógł z niej skorzystać na swoim urządzeniu, w dowolnym miejscu.",
@@ -3000,8 +2832,7 @@ export const phoneAuditResources = {
       hostAddress: "Ana bilgisayar adresi",
       pair: "Çift",
       pairing: "Eşleştiriliyor...",
-      nearbyUnavailable:
-        "Yakınlarda arama kullanılamıyor. Sunucu adresini manuel olarak girin.",
+      nearbyUnavailable: "Yakınlarda arama kullanılamıyor. Sunucu adresini manuel olarak girin.",
       enterCode: "Altı haneli eşleştirme kodunu girin.",
       chooseNearby: "Yakındaki bir sunucuyu seçin veya adresini girin.",
       fullAccessUnavailable: "Bu yapıda Tam Erişim eşleştirmesi kullanılamaz.",
@@ -3025,23 +2856,19 @@ export const phoneAuditResources = {
       later: "Daha sonra Projeler'den bağlanabilirsiniz.",
       saved: "Kayıtlı bilgisayarlar",
       noSaved: "Henüz kayıtlı bilgisayar yok.",
-      openAmble:
-        "Bilgisayarınızda Amble dosyasını açın ve aşağıdan bağlanmanın bir yolunu seçin.",
+      openAmble: "Bilgisayarınızda Amble dosyasını açın ve aşağıdan bağlanmanın bir yolunu seçin.",
       otherWays: "Bağlanmanın diğer yolları",
       skip: "Veya bağlanmadan devam edin",
       continueHere: "Bu bilgisayarla devam et",
-      saveFailed:
-        "Seçilen ana bilgisayar kaydedilemedi. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      saveFailed: "Seçilen ana bilgisayar kaydedilemedi. (ONBOARDING_STORAGE_UNAVAILABLE)",
       statusOffline: "Çevrimdışı",
       statusNearby: "Yakında",
       statusConnected: "Bağlandı",
     },
     project: {
       connectFirst: "Önce bilgisayarınızı bağlayın",
-      waiting:
-        "Bilgisayarınızı bekliyorum. Klasörleriniz çevrimiçi olduğunda görünecektir.",
-      goBack:
-        "Bir adım geri gidin ve bilgisayarınızı bağlayın, ardından açılacak klasörü seçin.",
+      waiting: "Bilgisayarınızı bekliyorum. Klasörleriniz çevrimiçi olduğunda görünecektir.",
+      goBack: "Bir adım geri gidin ve bilgisayarınızı bağlayın, ardından açılacak klasörü seçin.",
       skip: "Projesiz devam",
       ready_one: "✓ {{count}} proje hazır",
       ready_other: "✓ {{count}} proje hazır",
@@ -3056,8 +2883,7 @@ export const phoneAuditResources = {
       hint: "Bir cihaz bağlayın, yapay zekanızı kurun ve kaldığınız yerden devam edin.",
       open: "Aç",
       openLabel: "Kurulum kılavuzunu aç",
-      loadFailed:
-        "Kurulum ilerleme durumu yüklenemedi. (ONBOARDING_STORAGE_UNAVAILABLE)",
+      loadFailed: "Kurulum ilerleme durumu yüklenemedi. (ONBOARDING_STORAGE_UNAVAILABLE)",
     },
     invite: {
       hostHeading: "Toplantı sahibi daveti",
@@ -3118,16 +2944,14 @@ export const phoneAuditResources = {
       scope:
         "Tanımlanan bileşenlere ilişkin bildirimler. Bu, paketlenmiş bağımlılıkların tam bir envanteri değildir.",
       loading: "Paketlenmiş bildirimler yükleniyor…",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: Paketlenmiş bildirimler okunamadı.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Paketlenmiş bildirimler okunamadı.",
       privacy: "Gizlilik politikası",
     },
     share: {
       titleProject: "Projeyi paylaş",
       titleApp: "Uygulamayı paylaş",
       subtitleProject: "Birini bu proje üzerinde çalışmaya davet edin.",
-      subtitleApp:
-        "Birini bu bilgisayardaki bir uygulamayı kullanmaya davet edin.",
+      subtitleApp: "Birini bu bilgisayardaki bir uygulamayı kullanmaya davet edin.",
       modeViewer: "Görüntüleyici",
       modeDeveloper: "Geliştirici",
       loadingApps: "Uygulamalar yükleniyor…",
@@ -3135,8 +2959,7 @@ export const phoneAuditResources = {
         "Uygulamaları listelemek için yerleşik ana bilgisayara ulaşılamadı. Toplantı sahibinin Bağlı gösterdiğinden emin olun. (PAIR_DEVICE_HOST_UNAVAILABLE)",
       chooseApp:
         "Uygulamayı paylaş açılır menüsünde görüntüleyenlere yönelik uygulamayı seçin ve ardından bu formu yeniden açın.",
-      chooseAppHere:
-        "Bu projenin birden fazla uygulaması var. Paylaşılacak olanı seçin.",
+      chooseAppHere: "Bu projenin birden fazla uygulaması var. Paylaşılacak olanı seçin.",
       noApp:
         "Bu çalışma alanında paylaşılacak hazır bir uygulama yok. Bu projede bir uygulama önizlemesi hazırlayın ve tekrar deneyin.",
       manage: "Cihazları ve uygulamaları yönetin",
@@ -3156,12 +2979,9 @@ export const phoneAuditResources = {
       placeholderApp: "örneğin Alex'in telefonu",
       hintDeveloper: "Davetiye oluşturmak için bir geliştirici adı girin.",
       hintApp: "Davetiye oluşturmak için bir kişi veya cihaz adı girin.",
-      lifetimeDeveloper:
-        "Geliştirici daveti bir kez çalışır ve süresi 5 dakika içinde dolar.",
-      lifetimeApp:
-        "Davetiye bağlantısı bir kez çalışır ve 5 dakika içinde sona erer.",
-      streamHeading:
-        "Bunu bir telefondan veya tarayıcıdan kullanmalarına izin verin",
+      lifetimeDeveloper: "Geliştirici daveti bir kez çalışır ve süresi 5 dakika içinde dolar.",
+      lifetimeApp: "Davetiye bağlantısı bir kez çalışır ve 5 dakika içinde sona erer.",
+      streamHeading: "Bunu bir telefondan veya tarayıcıdan kullanmalarına izin verin",
       streamBody:
         "Amble uygulamasında paylaşılan bir uygulama açılır. İzleyicinin canlı yayını kendi cihazında, her yerde kullanabilmesi için bir canlı yayın seçin.",
       viewOnly: "Yalnızca Amble içinde görüntüle",
@@ -3204,8 +3024,7 @@ export const phoneAuditResources = {
     },
     pairCode: {
       title: "與六位數代碼配對",
-      helper:
-        "輸入主機配對裝置設定中顯示的六位數代碼。主機和該設備必須能夠到達 Amble 繼電器。",
+      helper: "輸入主機配對裝置設定中顯示的六位數代碼。主機和該設備必須能夠到達 Amble 繼電器。",
       code: "配對碼",
       nearby: "附近的電腦",
       refreshNearby: "刷新附近的計算機",
@@ -3219,8 +3038,7 @@ export const phoneAuditResources = {
     },
     connect: {
       yourComputers: "你的電腦",
-      accountWaitingForSignOut:
-        "一旦早期註銷到達此計算機，Amble 將連接您的帳戶。",
+      accountWaitingForSignOut: "一旦早期註銷到達此計算機，Amble 將連接您的帳戶。",
       yourComputersHint: "尋找登入您帳戶的電腦。",
       nearbySearch: "附近搜尋",
       nearbySearchHint: "尋找本機網路上的電腦。",
@@ -3253,8 +3071,7 @@ export const phoneAuditResources = {
       ready_other: "✓ {{count}} 專案準備就緒",
       openMore: "您可以稍後從項目清單中開啟更多資料夾。",
       addFolder: "新增另一個資料夾",
-      chooseAny:
-        "選擇任何包含程式碼的資料夾。 Amble 將其作為一個項目打開，您可以返回。",
+      chooseAny: "選擇任何包含程式碼的資料夾。 Amble 將其作為一個項目打開，您可以返回。",
       choose: "選擇一個資料夾",
     },
     setupGuide: {
@@ -3279,13 +3096,10 @@ export const phoneAuditResources = {
         "接受加入該團隊的共享應用程式。開啟 Amble 或 Amble 行動應用程式來儲存它們。只有當主機在此電腦上提供這些應用程式時，瀏覽器才能開啟它們。",
       linkInvalid:
         "RELAY_LINK_INVALID · 此邀請連結遺失或無效。向樓主索取一個新的鏈接，然後再次打開。",
-      teamExpired:
-        "TEAM_INVITE_EXPIRED · 此團隊邀請已過期。向主持人索取新的邀請函並再次開啟。",
+      teamExpired: "TEAM_INVITE_EXPIRED · 此團隊邀請已過期。向主持人索取新的邀請函並再次開啟。",
       opening: "打開Amble…",
-      notInstalledMobile:
-        "該設備上似乎未安裝 Amble。安裝 Amble 應用程序，或繼續在瀏覽器中操作。",
-      notInstalledDesktop:
-        "此計算機上似乎未安裝 Amble。從下面下載，或繼續在瀏覽器中繼續。",
+      notInstalledMobile: "該設備上似乎未安裝 Amble。安裝 Amble 應用程序，或繼續在瀏覽器中操作。",
+      notInstalledDesktop: "此計算機上似乎未安裝 Amble。從下面下載，或繼續在瀏覽器中繼續。",
       connectFailed:
         "RELAY_LINK_CONNECT_FAILED · 無法接受此邀請。它可能已過期、已被使用或已被撤銷。向樓主索取新連結。",
       openAmble: "開啟Amble",
@@ -3332,19 +3146,15 @@ export const phoneAuditResources = {
       loadingApps: "正在載入應用程式...",
       appsUnreachable:
         "無法存取內建主機來列出應用程式。確保主機顯示已連線。 （PAIR_DEVICE_HOST_UNAVAILABLE）",
-      chooseApp:
-        "在「共享應用程式」下拉清單中選擇供檢視者使用的應用程式，然後重新開啟此表單。",
+      chooseApp: "在「共享應用程式」下拉清單中選擇供檢視者使用的應用程式，然後重新開啟此表單。",
       chooseAppHere: "該項目有多個應用程式。選擇要分享的一個。",
-      noApp:
-        "此工作區沒有準備好的應用程式可供共用。在此專案中準備應用程式預覽，然後重試。",
+      noApp: "此工作區沒有準備好的應用程式可供共用。在此專案中準備應用程式預覽，然後重試。",
       manage: "管理設備和應用程式",
       badgeDeveloper: "開發者存取",
       badgeApp: "僅應用程式訪問",
       shareAs: "分享為",
-      appPrivate:
-        "他們可以使用這個應用程式。代理、原始檔、終端機和電腦設定保持私密。",
-      appUnavailable:
-        "該應用程式不可用。在電腦上啟動或準備它，然後重新開啟共用應用程式。",
+      appPrivate: "他們可以使用這個應用程式。代理、原始檔、終端機和電腦設定保持私密。",
+      appUnavailable: "該應用程式不可用。在電腦上啟動或準備它，然後重新開啟共用應用程式。",
       nameDeveloper: "開發商名稱（必填）",
       nameApp: "指定人員或設備的名稱（必填）",
       nameDeveloperA11y: "開發者名稱，必填",

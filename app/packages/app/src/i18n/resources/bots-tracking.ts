@@ -8,8 +8,7 @@ export const botsTrackingResources = {
     title: "Page Trackings",
     hint: "A Tracking looks at one web page on a schedule you choose and tells you in this chat when your condition is met. It only reads the page. Nothing runs until you resume it.",
     loading: "Reading Trackings…",
-    unavailable:
-      "Trackings are unavailable until this computer is connected and up to date.",
+    unavailable: "Trackings are unavailable until this computer is connected and up to date.",
     denied: "Only the owner of this computer can manage Trackings.",
     loadError: "Couldn't read Trackings.",
     retry: "Try again",
@@ -69,8 +68,7 @@ export const botsTrackingResources = {
     needsSignInHint:
       "This page needs you to sign in. Checks are stopped until you do. Sign in yourself in this Bot's browser, then choose Check now.",
     signIn: "Sign in",
-    signInSent:
-      "Your Bot's browser is waiting for you. Sign in there, then choose Check now.",
+    signInSent: "Your Bot's browser is waiting for you. Sign in there, then choose Check now.",
     signInNone: "This Bot has no browser access to sign in with.",
     errTitle: "Enter a name.",
     errUrl: "Enter a web address that starts with https://.",
@@ -168,12 +166,10 @@ export const botsTrackingResources = {
     loading: "Leyendo seguimientos…",
     unavailable:
       "Los seguimientos no están disponibles hasta que este ordenador esté conectado y actualizado.",
-    denied:
-      "Solo el propietario de este ordenador puede gestionar los seguimientos.",
+    denied: "Solo el propietario de este ordenador puede gestionar los seguimientos.",
     loadError: "No se pudieron leer los seguimientos.",
     retry: "Reintentar",
-    empty:
-      "Aún no hay seguimientos. Añade uno para vigilar una página con este Bot.",
+    empty: "Aún no hay seguimientos. Añade uno para vigilar una página con este Bot.",
     add: "Nuevo seguimiento",
     safety:
       "Solo lee. Nunca se guardan contraseñas, cookies ni tokens. Si una página necesita que inicies sesión, lo haces tú.",
@@ -216,8 +212,7 @@ export const botsTrackingResources = {
     condSummary_change: "Cuando la página cambie",
     condSummary_contains: "Cuando la página contenga «{{text}}»",
     condSummary_price: "Cuando un precio sea inferior a {{amount}}",
-    out_baseline:
-      "Primera lectura guardada. Los cambios se avisarán desde ahora.",
+    out_baseline: "Primera lectura guardada. Los cambios se avisarán desde ahora.",
     out_unchanged: "Sin cambios",
     out_quiet: "Solo cambios pequeños, no avisados",
     out_matched: "Condición cumplida",
@@ -232,16 +227,14 @@ export const botsTrackingResources = {
     signIn: "Iniciar sesión",
     signInSent:
       "El navegador de tu Bot te está esperando. Inicia sesión allí y elige Comprobar ahora.",
-    signInNone:
-      "Este Bot no tiene acceso a un navegador con el que iniciar sesión.",
+    signInNone: "Este Bot no tiene acceso a un navegador con el que iniciar sesión.",
     errTitle: "Escribe un nombre.",
     errUrl: "Escribe una dirección web que empiece por https://.",
     errContains: "Escribe el texto que buscar.",
     errPrice: "Escribe una cantidad mayor que cero.",
     errInterval: "Elige la frecuencia de comprobación.",
     errCondition: "Elige una condición.",
-    errLimit:
-      "Este Bot o este ordenador ha alcanzado su límite de seguimientos.",
+    errLimit: "Este Bot o este ordenador ha alcanzado su límite de seguimientos.",
     errBusy: "Ese seguimiento está ocupado. Inténtalo de nuevo en un momento.",
     errFailed: "No funcionó. No se cambió nada.",
     errDenied: "Solo el propietario de este ordenador puede hacerlo.",
@@ -256,8 +249,7 @@ export const botsTrackingResources = {
     denied: "Seul le propriétaire de cet ordinateur peut gérer les suivis.",
     loadError: "Impossible de lire les suivis.",
     retry: "Réessayer",
-    empty:
-      "Aucun suivi pour l’instant. Ajoutez-en un pour surveiller une page avec ce Bot.",
+    empty: "Aucun suivi pour l’instant. Ajoutez-en un pour surveiller une page avec ce Bot.",
     add: "Nouveau suivi",
     safety:
       "Lecture seule. Les mots de passe, cookies et jetons ne sont jamais enregistrés. Si une page exige une connexion, c’est vous qui vous connectez.",
@@ -333,14 +325,11 @@ export const botsTrackingResources = {
     title: "ページのトラッキング",
     hint: "トラッキングは、選んだ間隔で1つのウェブページを確認し、条件に当てはまるとこのチャットでお知らせします。ページを読むだけです。再開するまで何も実行されません。",
     loading: "トラッキングを読み込み中…",
-    unavailable:
-      "このコンピューターが接続され最新になるまで、トラッキングは使えません。",
-    denied:
-      "トラッキングを管理できるのは、このコンピューターの所有者だけです。",
+    unavailable: "このコンピューターが接続され最新になるまで、トラッキングは使えません。",
+    denied: "トラッキングを管理できるのは、このコンピューターの所有者だけです。",
     loadError: "トラッキングを読み込めませんでした。",
     retry: "もう一度試す",
-    empty:
-      "トラッキングはまだありません。この Bot のためにページを見張るには追加してください。",
+    empty: "トラッキングはまだありません。この Bot のためにページを見張るには追加してください。",
     add: "新しいトラッキング",
     safety:
       "読み取りのみです。パスワード、Cookie、トークンは保存されません。ページがサインインを求める場合は、ご自身でサインインしてください。",
@@ -405,10 +394,8 @@ export const botsTrackingResources = {
     errPrice: "0より大きい金額を入力してください。",
     errInterval: "確認の間隔を選んでください。",
     errCondition: "条件を選んでください。",
-    errLimit:
-      "この Bot またはコンピューターのトラッキング数が上限に達しました。",
-    errBusy:
-      "このトラッキングは処理中です。しばらくしてからもう一度お試しください。",
+    errLimit: "この Bot またはコンピューターのトラッキング数が上限に達しました。",
+    errBusy: "このトラッキングは処理中です。しばらくしてからもう一度お試しください。",
     errFailed: "うまくいきませんでした。何も変更されていません。",
     errDenied: "これを行えるのは、このコンピューターの所有者だけです。",
     errNotFound: "このトラッキングはもうありません。",
@@ -417,13 +404,11 @@ export const botsTrackingResources = {
     title: "페이지 트래킹",
     hint: "트래킹은 선택한 주기로 웹 페이지 하나를 확인하고, 조건이 충족되면 이 채팅에서 알려 줍니다. 페이지를 읽기만 합니다. 다시 시작하기 전에는 아무것도 실행되지 않습니다.",
     loading: "트래킹을 읽는 중…",
-    unavailable:
-      "이 컴퓨터가 연결되고 최신 상태가 될 때까지 트래킹을 사용할 수 없습니다.",
+    unavailable: "이 컴퓨터가 연결되고 최신 상태가 될 때까지 트래킹을 사용할 수 없습니다.",
     denied: "이 컴퓨터의 소유자만 트래킹을 관리할 수 있습니다.",
     loadError: "트래킹을 읽을 수 없습니다.",
     retry: "다시 시도",
-    empty:
-      "아직 트래킹이 없습니다. 이 Bot이 페이지를 지켜보게 하려면 추가하세요.",
+    empty: "아직 트래킹이 없습니다. 이 Bot이 페이지를 지켜보게 하려면 추가하세요.",
     add: "새 트래킹",
     safety:
       "읽기만 합니다. 비밀번호, 쿠키, 토큰은 저장되지 않습니다. 페이지가 로그인을 요구하면 직접 로그인하세요.",
@@ -479,8 +464,7 @@ export const botsTrackingResources = {
     needsSignInHint:
       "이 페이지는 로그인이 필요합니다. 로그인할 때까지 확인이 중지됩니다. 이 Bot의 브라우저에서 직접 로그인한 뒤 지금 확인을 선택하세요.",
     signIn: "로그인",
-    signInSent:
-      "Bot의 브라우저가 기다리고 있습니다. 거기서 로그인한 뒤 지금 확인을 선택하세요.",
+    signInSent: "Bot의 브라우저가 기다리고 있습니다. 거기서 로그인한 뒤 지금 확인을 선택하세요.",
     signInNone: "이 Bot에는 로그인에 쓸 브라우저 접근 권한이 없습니다.",
     errTitle: "이름을 입력하세요.",
     errUrl: "https://로 시작하는 웹 주소를 입력하세요.",
@@ -500,12 +484,10 @@ export const botsTrackingResources = {
     loading: "Lendo acompanhamentos…",
     unavailable:
       "Os acompanhamentos ficam indisponíveis até este computador estar conectado e atualizado.",
-    denied:
-      "Somente o proprietário deste computador pode gerenciar acompanhamentos.",
+    denied: "Somente o proprietário deste computador pode gerenciar acompanhamentos.",
     loadError: "Não foi possível ler os acompanhamentos.",
     retry: "Tentar novamente",
-    empty:
-      "Ainda não há acompanhamentos. Adicione um para vigiar uma página com este Bot.",
+    empty: "Ainda não há acompanhamentos. Adicione um para vigiar uma página com este Bot.",
     add: "Novo acompanhamento",
     safety:
       "Somente leitura. Senhas, cookies e tokens nunca são armazenados. Se uma página exigir login, você mesmo faz o login.",
@@ -548,8 +530,7 @@ export const botsTrackingResources = {
     condSummary_change: "Quando a página mudar",
     condSummary_contains: "Quando a página contiver “{{text}}”",
     condSummary_price: "Quando um preço estiver abaixo de {{amount}}",
-    out_baseline:
-      "Primeira leitura salva. As mudanças serão avisadas a partir de agora.",
+    out_baseline: "Primeira leitura salva. As mudanças serão avisadas a partir de agora.",
     out_unchanged: "Sem mudanças",
     out_quiet: "Apenas pequenas mudanças, não avisadas",
     out_matched: "Condição atendida",
@@ -581,13 +562,11 @@ export const botsTrackingResources = {
     title: "Отслеживание страниц",
     hint: "Отслеживание проверяет одну веб-страницу с выбранной вами периодичностью и сообщает в этом чате, когда выполнится ваше условие. Оно только читает страницу. Пока вы не возобновите его, ничего не запускается.",
     loading: "Чтение отслеживаний…",
-    unavailable:
-      "Отслеживания недоступны, пока этот компьютер не подключён и не обновлён.",
+    unavailable: "Отслеживания недоступны, пока этот компьютер не подключён и не обновлён.",
     denied: "Управлять отслеживаниями может только владелец этого компьютера.",
     loadError: "Не удалось прочитать отслеживания.",
     retry: "Повторить",
-    empty:
-      "Отслеживаний пока нет. Добавьте одно, чтобы этот Bot следил за страницей.",
+    empty: "Отслеживаний пока нет. Добавьте одно, чтобы этот Bot следил за страницей.",
     add: "Новое отслеживание",
     safety:
       "Только чтение. Пароли, файлы cookie и токены не сохраняются. Если странице нужен вход, вы входите сами.",
@@ -630,8 +609,7 @@ export const botsTrackingResources = {
     condSummary_change: "Когда страница изменится",
     condSummary_contains: "Когда на странице появится «{{text}}»",
     condSummary_price: "Когда цена окажется ниже {{amount}}",
-    out_baseline:
-      "Первое состояние сохранено. Об изменениях сообщим начиная с этого момента.",
+    out_baseline: "Первое состояние сохранено. Об изменениях сообщим начиная с этого момента.",
     out_unchanged: "Без изменений",
     out_quiet: "Только мелкие изменения, без уведомления",
     out_matched: "Условие выполнено",
@@ -644,8 +622,7 @@ export const botsTrackingResources = {
     needsSignInHint:
       "Для этой страницы нужен вход. Проверки остановлены, пока вы не войдёте. Войдите сами в браузере этого Bot и выберите «Проверить сейчас».",
     signIn: "Войти",
-    signInSent:
-      "Браузер вашего Bot ждёт вас. Войдите там и выберите «Проверить сейчас».",
+    signInSent: "Браузер вашего Bot ждёт вас. Войдите там и выберите «Проверить сейчас».",
     signInNone: "У этого Bot нет доступа к браузеру для входа.",
     errTitle: "Введите название.",
     errUrl: "Введите веб-адрес, начинающийся с https://.",
@@ -663,13 +640,11 @@ export const botsTrackingResources = {
     title: "Відстеження сторінок",
     hint: "Відстеження перевіряє одну вебсторінку з обраною вами періодичністю й повідомляє в цьому чаті, коли виконається ваша умова. Воно лише читає сторінку. Доки ви його не відновите, нічого не запускається.",
     loading: "Читання відстежень…",
-    unavailable:
-      "Відстеження недоступні, доки цей комп’ютер не підключено й не оновлено.",
+    unavailable: "Відстеження недоступні, доки цей комп’ютер не підключено й не оновлено.",
     denied: "Керувати відстеженнями може лише власник цього комп’ютера.",
     loadError: "Не вдалося прочитати відстеження.",
     retry: "Спробувати ще раз",
-    empty:
-      "Відстежень поки немає. Додайте одне, щоб цей Bot стежив за сторінкою.",
+    empty: "Відстежень поки немає. Додайте одне, щоб цей Bot стежив за сторінкою.",
     add: "Нове відстеження",
     safety:
       "Лише читання. Паролі, файли cookie і токени не зберігаються. Якщо сторінці потрібен вхід, ви входите самі.",
@@ -725,8 +700,7 @@ export const botsTrackingResources = {
     needsSignInHint:
       "Для цієї сторінки потрібен вхід. Перевірки зупинено, доки ви не ввійдете. Увійдіть самі в браузері цього Bot і оберіть «Перевірити зараз».",
     signIn: "Увійти",
-    signInSent:
-      "Браузер вашого Bot чекає на вас. Увійдіть там і оберіть «Перевірити зараз».",
+    signInSent: "Браузер вашого Bot чекає на вас. Увійдіть там і оберіть «Перевірити зараз».",
     signInNone: "Цей Bot не має доступу до браузера для входу.",
     errTitle: "Введіть назву.",
     errUrl: "Введіть вебадресу, що починається з https://.",
@@ -750,8 +724,7 @@ export const botsTrackingResources = {
     retry: "重试",
     empty: "还没有跟踪。添加一个，让此 Bot 监视某个页面。",
     add: "新建跟踪",
-    safety:
-      "仅读取。绝不保存密码、Cookie 或令牌。如果页面需要登录，由你自己登录。",
+    safety: "仅读取。绝不保存密码、Cookie 或令牌。如果页面需要登录，由你自己登录。",
     fieldTitle: "名称",
     fieldUrl: "页面地址",
     fieldUrlHint: "以 https:// 开头的网址。",
@@ -827,8 +800,7 @@ export const botsTrackingResources = {
     denied: "Nur der Besitzer dieses Computers kann Trackings verwalten.",
     loadError: "Trackings konnten nicht gelesen werden.",
     retry: "Erneut versuchen",
-    empty:
-      "Noch keine Trackings. Fügen Sie eine hinzu, um eine Seite dafür anzusehen Bot.",
+    empty: "Noch keine Trackings. Fügen Sie eine hinzu, um eine Seite dafür anzusehen Bot.",
     add: "Neues Tracking",
     safety:
       "Nur zum Lesen. Passwörter, Cookies und Token werden niemals gespeichert. Wenn Sie sich für eine Seite anmelden müssen, melden Sie sich selbst an.",
@@ -871,8 +843,7 @@ export const botsTrackingResources = {
     condSummary_change: "Wenn sich die Seite ändert",
     condSummary_contains: "Wenn die Seite „{{text}}“ enthält",
     condSummary_price: "Wenn ein Preis unter {{amount}} liegt",
-    out_baseline:
-      "Erster Blick gespeichert. Änderungen werden ab hier gemeldet.",
+    out_baseline: "Erster Blick gespeichert. Änderungen werden ab hier gemeldet.",
     out_unchanged: "Keine Änderung",
     out_quiet: "Nur kleine Änderungen, nicht gemeldet",
     out_matched: "Bedingung erfüllt",
@@ -895,8 +866,7 @@ export const botsTrackingResources = {
     errInterval: "Wählen Sie aus, wie oft überprüft werden soll.",
     errCondition: "Wählen Sie eine Bedingung.",
     errLimit: "Dieser Bot oder Computer hat sein Tracking-Limit erreicht.",
-    errBusy:
-      "Das Tracking ist beschäftigt. Versuchen Sie es gleich noch einmal.",
+    errBusy: "Das Tracking ist beschäftigt. Versuchen Sie es gleich noch einmal.",
     errFailed: "Das hat nicht funktioniert. Es wurde nichts geändert.",
     errDenied: "Das kann nur der Besitzer dieses Computers.",
     errNotFound: "Dieses Tracking existiert nicht mehr.",
@@ -905,13 +875,11 @@ export const botsTrackingResources = {
     title: "Pelacakan Halaman",
     hint: "Pelacakan melihat satu halaman web pada jadwal yang Anda pilih dan memberi tahu Anda dalam obrolan ini ketika kondisi Anda terpenuhi. Itu hanya membaca halaman. Tidak ada yang berjalan sampai Anda melanjutkannya.",
     loading: "Membaca Pelacakan…",
-    unavailable:
-      "Pelacakan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Pelacakan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola Pelacakan.",
     loadError: "Tidak dapat membaca Pelacakan.",
     retry: "Coba lagi",
-    empty:
-      "Belum ada Pelacakan. Tambahkan satu halaman tontonan untuk ini Bot.",
+    empty: "Belum ada Pelacakan. Tambahkan satu halaman tontonan untuk ini Bot.",
     add: "Pelacakan Baru",
     safety:
       "Hanya membaca. Kata sandi, cookie, dan token tidak pernah disimpan. Jika suatu halaman mengharuskan Anda masuk, Anda harus masuk sendiri.",
@@ -954,8 +922,7 @@ export const botsTrackingResources = {
     condSummary_change: "Saat halaman berubah",
     condSummary_contains: "Ketika halaman berisi “{{text}}”",
     condSummary_price: "Ketika harga di bawah {{amount}}",
-    out_baseline:
-      "Tampilan pertama disimpan. Perubahan dilaporkan mulai saat ini.",
+    out_baseline: "Tampilan pertama disimpan. Perubahan dilaporkan mulai saat ini.",
     out_unchanged: "Tidak ada perubahan",
     out_quiet: "Hanya perubahan kecil, tidak dilaporkan",
     out_matched: "Kondisi terpenuhi",
@@ -989,12 +956,10 @@ export const botsTrackingResources = {
     loading: "Lettura dei tracciamenti…",
     unavailable:
       "Le rilevazioni non saranno disponibili finché il computer non sarà connesso e aggiornato.",
-    denied:
-      "Solo il proprietario di questo computer può gestire i tracciamenti.",
+    denied: "Solo il proprietario di questo computer può gestire i tracciamenti.",
     loadError: "Impossibile leggere i tracciamenti.",
     retry: "Riprova",
-    empty:
-      "Nessun tracciamento ancora. Aggiungine uno per guardare una pagina per questo Bot.",
+    empty: "Nessun tracciamento ancora. Aggiungine uno per guardare una pagina per questo Bot.",
     add: "Nuovo monitoraggio",
     safety:
       "Sola lettura. Password, cookie e token non vengono mai memorizzati. Se una pagina richiede l'accesso, accedi tu stesso.",
@@ -1037,8 +1002,7 @@ export const botsTrackingResources = {
     condSummary_change: "Quando la pagina cambia",
     condSummary_contains: 'Quando la pagina contiene "{{text}}"',
     condSummary_price: "Quando un prezzo è inferiore a {{amount}}",
-    out_baseline:
-      "Primo sguardo salvato. Da qui in poi vengono segnalate le modifiche.",
+    out_baseline: "Primo sguardo salvato. Da qui in poi vengono segnalate le modifiche.",
     out_unchanged: "Nessun cambiamento",
     out_quiet: "Solo piccole modifiche, non segnalate",
     out_matched: "Condizione soddisfatta",
@@ -1075,8 +1039,7 @@ export const botsTrackingResources = {
     denied: "Tylko właściciel tego komputera może zarządzać śledzeniem.",
     loadError: "Nie udało się odczytać śledzenia.",
     retry: "Spróbuj ponownie",
-    empty:
-      "Brak jeszcze śledzenia. Dodaj jedną, aby obejrzeć stronę na ten temat Bot.",
+    empty: "Brak jeszcze śledzenia. Dodaj jedną, aby obejrzeć stronę na ten temat Bot.",
     add: "Nowe śledzenie",
     safety:
       "Tylko czyta. Hasła, pliki cookie i tokeny nigdy nie są przechowywane. Jeśli strona wymaga zalogowania się, logujesz się samodzielnie.",
@@ -1119,8 +1082,7 @@ export const botsTrackingResources = {
     condSummary_change: "Kiedy strona się zmienia",
     condSummary_contains: "Gdy strona zawiera „{{text}}”",
     condSummary_price: "Gdy cena jest niższa niż {{amount}}",
-    out_baseline:
-      "Pierwsze spojrzenie zapisane. Od tego momentu raportowane są zmiany.",
+    out_baseline: "Pierwsze spojrzenie zapisane. Od tego momentu raportowane są zmiany.",
     out_unchanged: "Bez zmian",
     out_quiet: "Tylko niewielkie zmiany, nie zgłaszane",
     out_matched: "Warunek spełniony",
@@ -1135,8 +1097,7 @@ export const botsTrackingResources = {
     signIn: "Zaloguj się",
     signInSent:
       "Twoja przeglądarka Bot czeka na Ciebie. Zaloguj się tam, a następnie wybierz Sprawdź teraz.",
-    signInNone:
-      "Ten Bot nie ma dostępu do przeglądarki, za pomocą której mógłby się zalogować.",
+    signInNone: "Ten Bot nie ma dostępu do przeglądarki, za pomocą której mógłby się zalogować.",
     errTitle: "Wpisz nazwę.",
     errUrl: "Wpisz adres internetowy zaczynający się od https://.",
     errContains: "Wpisz tekst, który chcesz wyszukać.",
@@ -1153,13 +1114,11 @@ export const botsTrackingResources = {
     title: "Sayfa Takipleri",
     hint: "İzleme, seçtiğiniz bir programdaki bir web sayfasına bakar ve bu sohbette koşulunuzun ne zaman karşılandığını size bildirir. Sadece sayfayı okuyor. Siz devam ettirene kadar hiçbir şey çalışmaz.",
     loading: "İzlemeler Okunuyor…",
-    unavailable:
-      "Bu bilgisayar bağlanana ve güncellenene kadar izlemeler kullanılamaz.",
+    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar izlemeler kullanılamaz.",
     denied: "Takipleri yalnızca bu bilgisayarın sahibi yönetebilir.",
     loadError: "İzlemeler okunamadı.",
     retry: "Yeniden Dene",
-    empty:
-      "Henüz Takip Yok. Bunun için bir sayfayı izlemek için bir tane ekleyin Bot.",
+    empty: "Henüz Takip Yok. Bunun için bir sayfayı izlemek için bir tane ekleyin Bot.",
     add: "Yeni Takip",
     safety:
       "Yalnızca okur. Parolalar, çerezler ve belirteçler hiçbir zaman saklanmaz. Bir sayfada oturum açmanız gerekiyorsa kendiniz oturum açarsınız.",
@@ -1202,8 +1161,7 @@ export const botsTrackingResources = {
     condSummary_change: "Sayfa değiştiğinde",
     condSummary_contains: "Sayfa “{{text}}” içerdiğinde",
     condSummary_price: "Bir fiyat {{amount}} değerinin altında olduğunda",
-    out_baseline:
-      "İlk görünüm kaydedildi. Değişiklikler bundan sonra bildirilecektir.",
+    out_baseline: "İlk görünüm kaydedildi. Değişiklikler bundan sonra bildirilecektir.",
     out_unchanged: "Değişiklik yok",
     out_quiet: "Yalnızca küçük değişiklikler, bildirilmedi",
     out_matched: "Koşul karşılandı",
@@ -1241,8 +1199,7 @@ export const botsTrackingResources = {
     retry: "再試一次",
     empty: "還沒有追蹤記錄。新增一個來觀看此 Bot 的頁面。",
     add: "新追蹤",
-    safety:
-      "只讀。密碼、cookie 和令牌永遠不會被儲存。如果頁面需要您登錄，您可以自行登入。",
+    safety: "只讀。密碼、cookie 和令牌永遠不會被儲存。如果頁面需要您登錄，您可以自行登入。",
     fieldTitle: "名稱",
     fieldUrl: "頁面位址",
     fieldUrlHint: "以 https://. 開頭的網址",

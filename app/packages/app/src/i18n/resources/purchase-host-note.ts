@@ -6,8 +6,7 @@ export const purchaseHostNoteResources = {
     note: "Subscribe with the account your Amble Host is signed in to. The upgrade updates that host.",
   },
   ar: {
-    mobileNote:
-      "ينطبق اشتراكك على حسابك. لا تحتاج إلى الاتصال بجهاز كمبيوتر للاشتراك.",
+    mobileNote: "ينطبق اشتراكك على حسابك. لا تحتاج إلى الاتصال بجهاز كمبيوتر للاشتراك.",
     note: "اشترك بالحساب الذي سجّل به مضيف Amble الدخول. تقوم الترقية بتحديث ذلك المضيف.",
   },
   es: {
@@ -26,8 +25,7 @@ export const purchaseHostNoteResources = {
     note: "Amble ホストがサインインしているアカウントで登録してください。アップグレードはそのホストに反映されます。",
   },
   ko: {
-    mobileNote:
-      "구독은 계정에 적용됩니다. 구독하기 위해 컴퓨터에 연결할 필요가 없습니다.",
+    mobileNote: "구독은 계정에 적용됩니다. 구독하기 위해 컴퓨터에 연결할 필요가 없습니다.",
     note: "Amble 호스트가 로그인된 계정으로 구독하세요. 업그레이드는 해당 호스트에 적용됩니다.",
   },
   "pt-BR": {

@@ -3,20 +3,16 @@ import { botsSettingsResources } from "./resources/bots-settings";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(
-    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+    flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
-const codes = (text: string) =>
-  [...text.matchAll(/\(([A-Z_]{6,})\)/g)].map((m) => m[1]);
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const codes = (text: string) => [...text.matchAll(/\(([A-Z_]{6,})\)/g)].map((m) => m[1]);
 
 describe("Settings > Bots strings", () => {
   const english = flatten(botsSettingsResources.en);
-  const locales = Object.keys(botsSettingsResources) as Array<
-    keyof typeof botsSettingsResources
-  >;
+  const locales = Object.keys(botsSettingsResources) as Array<keyof typeof botsSettingsResources>;
 
   it("covers every supported locale", () => {
     expect([...locales].sort()).toEqual([
@@ -46,12 +42,8 @@ describe("Settings > Bots strings", () => {
       expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of entries.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
-        expect(codes(text), `${locale} ${key}`).toEqual(
-          codes(english[index]![1]),
-        );
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
+        expect(codes(text), `${locale} ${key}`).toEqual(codes(english[index]![1]));
       }
     },
   );
@@ -71,9 +63,7 @@ describe("Settings > Bots strings", () => {
     ]);
     const hasNamespace = (value: unknown): value is { botsSettings: unknown } =>
       typeof value === "object" && value !== null && "botsSettings" in value;
-    const composed = catalogs.flatMap((module) =>
-      Object.values(module).filter(hasNamespace),
-    );
+    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasNamespace));
     expect(composed.length).toBeGreaterThanOrEqual(10);
   });
 });

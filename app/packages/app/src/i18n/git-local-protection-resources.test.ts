@@ -47,11 +47,7 @@ test("local protection copy in all nine locales preserves the exact local ref/pr
       "BranchUnknownResult",
     ])
       expect(
-        i18n.getResource(
-          locale,
-          "translation",
-          `panels.repository.gitTools.localProtection${key}`,
-        ),
+        i18n.getResource(locale, "translation", `panels.repository.gitTools.localProtection${key}`),
       ).toEqual(expect.any(String));
   }
 });

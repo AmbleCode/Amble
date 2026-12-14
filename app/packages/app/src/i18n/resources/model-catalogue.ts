@@ -89,8 +89,7 @@ export const modelCatalogueResources = {
     costHigh: "Costo più elevato",
     retiresOn: "Va in pensione {{date}}",
     retired: "Pensionato",
-    remapped:
-      "{{from}} è andato in pensione, quindi Amble sta utilizzando {{to}}.",
+    remapped: "{{from}} è andato in pensione, quindi Amble sta utilizzando {{to}}.",
   },
   pl: {
     costLow: "Niższy koszt",
@@ -104,8 +103,7 @@ export const modelCatalogueResources = {
     costHigh: "Daha yüksek maliyet",
     retiresOn: "Emekli oluyor {{date}}",
     retired: "Emekli",
-    remapped:
-      "{{from}} kullanımdan kaldırıldı, dolayısıyla Amble, {{to}} kullanıyor.",
+    remapped: "{{from}} kullanımdan kaldırıldı, dolayısıyla Amble, {{to}} kullanıyor.",
   },
   "zh-TW": {
     costLow: "成本更低",

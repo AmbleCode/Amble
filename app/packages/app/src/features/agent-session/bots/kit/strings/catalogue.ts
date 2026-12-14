@@ -92,17 +92,12 @@ function compile(source: string): Pattern {
   };
 }
 
-const PATTERNS: readonly Pattern[] = SOURCES.filter((source) =>
-  /\{\d\}/.test(source),
-)
+const PATTERNS: readonly Pattern[] = SOURCES.filter((source) => /\{\d\}/.test(source))
   .map(compile)
   .sort((a, b) => b.weight - a.weight);
 
 function fill(template: string, pieces: readonly string[]): string {
-  return template.replace(
-    GAP,
-    (_match, index: string) => pieces[Number(index)] ?? "",
-  );
+  return template.replace(GAP, (_match, index: string) => pieces[Number(index)] ?? "");
 }
 
 export interface TranslateOptions {
@@ -148,15 +143,11 @@ function translateWith(
     if (pattern.labelOnly && !options.label) continue;
     const match = pattern.expression.exec(text);
     if (!match) continue;
-    const template = (strings as Readonly<Record<string, string>>)[
-      pattern.source
-    ];
+    const template = (strings as Readonly<Record<string, string>>)[pattern.source];
     if (template === undefined) continue;
     const pieces = match
       .slice(1)
-      .map((piece) =>
-        depth > 0 ? translateWith(piece, strings, options, depth - 1) : piece,
-      );
+      .map((piece) => (depth > 0 ? translateWith(piece, strings, options, depth - 1) : piece));
     return fill(template, pieces);
   }
   return text;
@@ -165,10 +156,7 @@ function translateWith(
 const FIELD = /\{\{(\w+)\}\}/g;
 
 /** `{{name}}` fields filled from `values`; a field with no value stays as written. */
-export function interpolate(
-  text: string,
-  values?: Record<string, unknown>,
-): string {
+export function interpolate(text: string, values?: Record<string, unknown>): string {
   if (!values) return text;
   return text.replace(FIELD, (field, name: string) =>
     name in values ? String(values[name]) : field,

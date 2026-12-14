@@ -59,9 +59,7 @@ test("submodule review interpolates the selected path and commit without claimin
       "submoduleInvalidObservation",
       "submoduleInvalidConfig",
     ]) {
-      expect(t(`panels.repository.gitTools.${key}`)).not.toContain(
-        "panels.repository",
-      );
+      expect(t(`panels.repository.gitTools.${key}`)).not.toContain("panels.repository");
     }
   }
   const english = i18n.getFixedT("en");

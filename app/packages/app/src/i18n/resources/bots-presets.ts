@@ -10,8 +10,7 @@ export const botsPresetsResources = {
     search: "Search presets",
     empty: "No presets match your search.",
     state_offline: "Presets are unavailable until this computer is connected.",
-    state_olderHost:
-      "Update the Amble app on this computer to add apps from presets.",
+    state_olderHost: "Update the Amble app on this computer to add apps from presets.",
     state_denied: "Only the owner of this computer can add apps.",
     state_loading: "Reading your saved servers…",
     state_error: "Couldn't read your saved servers.",
@@ -28,8 +27,7 @@ export const botsPresetsResources = {
       "Works without signing in, with the provider's limits. For higher limits, add its API key in the sheet.",
     reads: "Can read: {{list}}.",
     writes: "Can change: {{list}}.",
-    writesOff:
-      "Changes stay off until you turn them on, and each one asks first.",
+    writesOff: "Changes stay off until you turn them on, and each one asks first.",
     readOnly: "Read only. This preset offers no change actions.",
     add: "Add",
     addLabel: "Add {{name}} from a preset",
@@ -55,8 +53,7 @@ export const botsPresetsResources = {
     retry: "Reintentar",
     available: "Disponible",
     unavailable: "No disponible",
-    added:
-      "Añadido como {{server}}. Añadido no demuestra que el inicio de sesión funcione.",
+    added: "Añadido como {{server}}. Añadido no demuestra que el inicio de sesión funcione.",
     server: "Servidor: {{host}}",
     auth_oauth: "Inicias sesión con tu cuenta de {{name}}.",
     "auth_bearer-token": "Necesita un token de acceso que creas en {{name}}.",
@@ -66,10 +63,8 @@ export const botsPresetsResources = {
       "Funciona sin iniciar sesión, con los límites del proveedor. Para límites más altos, añade su clave de API en la hoja.",
     reads: "Puede leer: {{list}}.",
     writes: "Puede cambiar: {{list}}.",
-    writesOff:
-      "Los cambios siguen desactivados hasta que los actives, y cada uno pregunta antes.",
-    readOnly:
-      "Solo lectura. Este ajuste preestablecido no ofrece acciones de cambio.",
+    writesOff: "Los cambios siguen desactivados hasta que los actives, y cada uno pregunta antes.",
+    readOnly: "Solo lectura. Este ajuste preestablecido no ofrece acciones de cambio.",
     add: "Añadir",
     addLabel: "Añadir {{name}} desde un ajuste preestablecido",
     cap_search: "búsqueda",
@@ -84,23 +79,19 @@ export const botsPresetsResources = {
     hint: "Un préréglage renseigne l'adresse du serveur propre à une app. Rien n'est enregistré, connecté ni activé tant que vous n'avez pas vérifié et appuyé sur Enregistrer.",
     search: "Rechercher un préréglage",
     empty: "Aucun préréglage ne correspond à votre recherche.",
-    state_offline:
-      "Les préréglages sont indisponibles tant que cet ordinateur n'est pas connecté.",
+    state_offline: "Les préréglages sont indisponibles tant que cet ordinateur n'est pas connecté.",
     state_olderHost:
       "Mettez à jour l'app Amble sur cet ordinateur pour ajouter des apps depuis des préréglages.",
-    state_denied:
-      "Seul le propriétaire de cet ordinateur peut ajouter des apps.",
+    state_denied: "Seul le propriétaire de cet ordinateur peut ajouter des apps.",
     state_loading: "Lecture de vos serveurs enregistrés…",
     state_error: "Impossible de lire vos serveurs enregistrés.",
     retry: "Réessayer",
     available: "Disponible",
     unavailable: "Indisponible",
-    added:
-      "Ajouté sous le nom {{server}}. Ajouté ne prouve pas que la connexion fonctionne.",
+    added: "Ajouté sous le nom {{server}}. Ajouté ne prouve pas que la connexion fonctionne.",
     server: "Serveur : {{host}}",
     auth_oauth: "Vous vous connectez avec votre compte {{name}}.",
-    "auth_bearer-token":
-      "Nécessite un jeton d'accès que vous créez dans {{name}}.",
+    "auth_bearer-token": "Nécessite un jeton d'accès que vous créez dans {{name}}.",
     "auth_api-key": "Nécessite une clé d'API obtenue auprès de {{name}}.",
     auth_none: "Aucune connexion requise.",
     "auth_optional-key":
@@ -109,8 +100,7 @@ export const botsPresetsResources = {
     writes: "Peut modifier : {{list}}.",
     writesOff:
       "Les modifications restent désactivées jusqu'à ce que vous les activiez, et chacune demande d'abord.",
-    readOnly:
-      "Lecture seule. Ce préréglage ne propose aucune action de modification.",
+    readOnly: "Lecture seule. Ce préréglage ne propose aucune action de modification.",
     add: "Ajouter",
     addLabel: "Ajouter {{name}} depuis un préréglage",
     cap_search: "recherche",
@@ -125,33 +115,27 @@ export const botsPresetsResources = {
     hint: "Uma predefinição preenche o endereço do servidor próprio de um app. Nada é salvo, conectado ou ativado até você revisar e pressionar Salvar.",
     search: "Pesquisar predefinições",
     empty: "Nenhuma predefinição corresponde à sua pesquisa.",
-    state_offline:
-      "As predefinições ficam indisponíveis até este computador estar conectado.",
+    state_offline: "As predefinições ficam indisponíveis até este computador estar conectado.",
     state_olderHost:
       "Atualize o app Amble neste computador para adicionar apps a partir de predefinições.",
-    state_denied:
-      "Somente o proprietário deste computador pode adicionar apps.",
+    state_denied: "Somente o proprietário deste computador pode adicionar apps.",
     state_loading: "Lendo seus servidores salvos…",
     state_error: "Não foi possível ler seus servidores salvos.",
     retry: "Tentar novamente",
     available: "Disponível",
     unavailable: "Indisponível",
-    added:
-      "Adicionado como {{server}}. Adicionado não prova que o login funciona.",
+    added: "Adicionado como {{server}}. Adicionado não prova que o login funciona.",
     server: "Servidor: {{host}}",
     auth_oauth: "Você entra com sua conta do {{name}}.",
-    "auth_bearer-token":
-      "Precisa de um token de acesso que você cria no {{name}}.",
+    "auth_bearer-token": "Precisa de um token de acesso que você cria no {{name}}.",
     "auth_api-key": "Precisa de uma chave de API obtida no {{name}}.",
     auth_none: "Nenhum login necessário.",
     "auth_optional-key":
       "Funciona sem login, com os limites do provedor. Para limites maiores, adicione a chave de API dele na planilha.",
     reads: "Pode ler: {{list}}.",
     writes: "Pode alterar: {{list}}.",
-    writesOff:
-      "As alterações ficam desativadas até você ativá-las, e cada uma pergunta antes.",
-    readOnly:
-      "Somente leitura. Esta predefinição não oferece ações de alteração.",
+    writesOff: "As alterações ficam desativadas até você ativá-las, e cada uma pergunta antes.",
+    readOnly: "Somente leitura. Esta predefinição não oferece ações de alteração.",
     add: "Adicionar",
     addLabel: "Adicionar {{name}} a partir de uma predefinição",
     cap_search: "pesquisa",
@@ -169,15 +153,13 @@ export const botsPresetsResources = {
     state_offline: "Шаблоны недоступны, пока этот компьютер не подключён.",
     state_olderHost:
       "Обновите приложение Amble на этом компьютере, чтобы добавлять приложения из шаблонов.",
-    state_denied:
-      "Добавлять приложения может только владелец этого компьютера.",
+    state_denied: "Добавлять приложения может только владелец этого компьютера.",
     state_loading: "Чтение сохранённых серверов…",
     state_error: "Не удалось прочитать сохранённые серверы.",
     retry: "Повторить",
     available: "Доступно",
     unavailable: "Недоступно",
-    added:
-      "Добавлено как {{server}}. Добавление не доказывает, что вход работает.",
+    added: "Добавлено как {{server}}. Добавление не доказывает, что вход работает.",
     server: "Сервер: {{host}}",
     auth_oauth: "Вы входите в свой аккаунт {{name}}.",
     "auth_bearer-token": "Нужен токен доступа, который вы создаёте в {{name}}.",
@@ -187,10 +169,8 @@ export const botsPresetsResources = {
       "Работает без входа, с лимитами провайдера. Для более высоких лимитов добавьте его ключ API в форме.",
     reads: "Может читать: {{list}}.",
     writes: "Может изменять: {{list}}.",
-    writesOff:
-      "Изменения выключены, пока вы их не включите, и каждое сначала спрашивает.",
-    readOnly:
-      "Только чтение. Этот шаблон не предлагает действий для изменений.",
+    writesOff: "Изменения выключены, пока вы их не включите, и каждое сначала спрашивает.",
+    readOnly: "Только чтение. Этот шаблон не предлагает действий для изменений.",
     add: "Добавить",
     addLabel: "Добавить {{name}} из шаблона",
     cap_search: "поиск",
@@ -217,16 +197,14 @@ export const botsPresetsResources = {
     added: "Додано як {{server}}. Додавання не доводить, що вхід працює.",
     server: "Сервер: {{host}}",
     auth_oauth: "Ви входите у свій обліковий запис {{name}}.",
-    "auth_bearer-token":
-      "Потрібен токен доступу, який ви створюєте в {{name}}.",
+    "auth_bearer-token": "Потрібен токен доступу, який ви створюєте в {{name}}.",
     "auth_api-key": "Потрібен ключ API, який ви отримуєте в {{name}}.",
     auth_none: "Вхід не потрібен.",
     "auth_optional-key":
       "Працює без входу, з лімітами провайдера. Для вищих лімітів додайте його ключ API у формі.",
     reads: "Може читати: {{list}}.",
     writes: "Може змінювати: {{list}}.",
-    writesOff:
-      "Зміни вимкнені, доки ви їх не ввімкнете, і кожна спочатку питає.",
+    writesOff: "Зміни вимкнені, доки ви їх не ввімкнете, і кожна спочатку питає.",
     readOnly: "Лише читання. Цей шаблон не пропонує дій зі змін.",
     add: "Додати",
     addLabel: "Додати {{name}} із шаблону",
@@ -243,8 +221,7 @@ export const botsPresetsResources = {
     search: "البحث في الإعدادات المسبقة",
     empty: "لا توجد إعدادات مسبقة تطابق بحثك.",
     state_offline: "الإعدادات المسبقة غير متاحة حتى يتصل هذا الكمبيوتر.",
-    state_olderHost:
-      "حدّث تطبيق Amble على هذا الكمبيوتر لإضافة التطبيقات من الإعدادات المسبقة.",
+    state_olderHost: "حدّث تطبيق Amble على هذا الكمبيوتر لإضافة التطبيقات من الإعدادات المسبقة.",
     state_denied: "يمكن لمالك هذا الكمبيوتر فقط إضافة التطبيقات.",
     state_loading: "جارٍ قراءة الخوادم المحفوظة…",
     state_error: "تعذّرت قراءة الخوادم المحفوظة.",
@@ -286,8 +263,7 @@ export const botsPresetsResources = {
     retry: "再試行",
     available: "利用可能",
     unavailable: "利用不可",
-    added:
-      "{{server}} として追加済み。追加済みは、サインインが機能することの証明ではありません。",
+    added: "{{server}} として追加済み。追加済みは、サインインが機能することの証明ではありません。",
     server: "サーバー: {{host}}",
     auth_oauth: "{{name}} のアカウントでサインインします。",
     "auth_bearer-token": "{{name}} で作成するアクセストークンが必要です。",
@@ -298,8 +274,7 @@ export const botsPresetsResources = {
     reads: "読み取り可能: {{list}}。",
     writes: "変更可能: {{list}}。",
     writesOff: "変更は、オンにするまでオフのままで、実行のたびに確認します。",
-    readOnly:
-      "読み取り専用です。このプリセットには変更アクションがありません。",
+    readOnly: "読み取り専用です。このプリセットには変更アクションがありません。",
     add: "追加",
     addLabel: "プリセットから {{name}} を追加",
     cap_search: "検索",
@@ -315,16 +290,14 @@ export const botsPresetsResources = {
     search: "프리셋 검색",
     empty: "검색과 일치하는 프리셋이 없습니다.",
     state_offline: "이 컴퓨터가 연결되기 전에는 프리셋을 사용할 수 없습니다.",
-    state_olderHost:
-      "프리셋에서 앱을 추가하려면 이 컴퓨터의 Amble 앱을 업데이트하세요.",
+    state_olderHost: "프리셋에서 앱을 추가하려면 이 컴퓨터의 Amble 앱을 업데이트하세요.",
     state_denied: "이 컴퓨터의 소유자만 앱을 추가할 수 있습니다.",
     state_loading: "저장된 서버를 읽는 중…",
     state_error: "저장된 서버를 읽을 수 없습니다.",
     retry: "다시 시도",
     available: "사용 가능",
     unavailable: "사용 불가",
-    added:
-      "{{server}}(으)로 추가됨. 추가됨은 로그인이 작동한다는 뜻이 아닙니다.",
+    added: "{{server}}(으)로 추가됨. 추가됨은 로그인이 작동한다는 뜻이 아닙니다.",
     server: "서버: {{host}}",
     auth_oauth: "{{name}} 계정으로 로그인합니다.",
     "auth_bearer-token": "{{name}}에서 만든 액세스 토큰이 필요합니다.",
@@ -384,8 +357,7 @@ export const botsPresetsResources = {
     hint: "Eine Voreinstellung füllt die Adresse des eigenen Servers einer App für Sie aus. Es wird nichts gespeichert, angemeldet oder aktiviert, bis Sie es überprüfen und auf Speichern klicken.",
     search: "Suchvoreinstellungen",
     empty: "Keine Voreinstellungen entsprechen Ihrer Suche.",
-    state_offline:
-      "Voreinstellungen sind erst verfügbar, wenn dieser Computer angeschlossen ist.",
+    state_offline: "Voreinstellungen sind erst verfügbar, wenn dieser Computer angeschlossen ist.",
     state_olderHost:
       "Aktualisieren Sie die Amble-App auf diesem Computer, um Apps aus Voreinstellungen hinzuzufügen.",
     state_denied: "Nur der Besitzer dieses Computers kann Apps hinzufügen.",
@@ -398,10 +370,8 @@ export const botsPresetsResources = {
       "Hinzugefügt als {{server}}. Hinzugefügt beweist nicht, dass die Anmeldung funktioniert.",
     server: "Server: {{host}}",
     auth_oauth: "Sie melden sich mit Ihrem {{name}}-Konto an.",
-    "auth_bearer-token":
-      "Benötigt ein Zugriffstoken, das Sie in {{name}} erstellen.",
-    "auth_api-key":
-      "Benötigt einen API-Schlüssel, den Sie von {{name}} erhalten.",
+    "auth_bearer-token": "Benötigt ein Zugriffstoken, das Sie in {{name}} erstellen.",
+    "auth_api-key": "Benötigt einen API-Schlüssel, den Sie von {{name}} erhalten.",
     auth_none: "Keine Anmeldung erforderlich.",
     "auth_optional-key":
       "Funktioniert ohne Anmeldung, mit den Limits des Anbieters. Für höhere Grenzwerte fügen Sie den Schlüssel API in das Blatt ein.",
@@ -433,8 +403,7 @@ export const botsPresetsResources = {
     retry: "Coba lagi",
     available: "Tersedia",
     unavailable: "Tidak tersedia",
-    added:
-      "Ditambahkan sebagai {{server}}. Ditambahkan tidak membuktikan proses masuk berhasil.",
+    added: "Ditambahkan sebagai {{server}}. Ditambahkan tidak membuktikan proses masuk berhasil.",
     server: "Server: {{host}}",
     auth_oauth: "Anda masuk dengan akun {{name}} Anda.",
     "auth_bearer-token": "Membutuhkan token akses yang Anda buat di {{name}}.",
@@ -471,8 +440,7 @@ export const botsPresetsResources = {
     retry: "Riprova",
     available: "Disponibile",
     unavailable: "Non disponibile",
-    added:
-      "Aggiunto come {{server}}. L'aggiunta non dimostra che l'accesso funziona.",
+    added: "Aggiunto come {{server}}. L'aggiunta non dimostra che l'accesso funziona.",
     server: "Server: {{host}}",
     auth_oauth: "Accedi con il tuo account {{name}}.",
     "auth_bearer-token": "È necessario un token di accesso creato in {{name}}.",
@@ -482,10 +450,8 @@ export const botsPresetsResources = {
       "Funziona senza effettuare l'accesso, con i limiti del provider. Per limiti più alti, aggiungi la sua chiave API nel foglio.",
     reads: "Può leggere: {{list}}.",
     writes: "Può cambiare: {{list}}.",
-    writesOff:
-      "Le modifiche rimangono disattivate finché non le attivi e ognuna chiede per prima.",
-    readOnly:
-      "Sola lettura. Questa preimpostazione non offre azioni di modifica.",
+    writesOff: "Le modifiche rimangono disattivate finché non le attivi e ognuna chiede per prima.",
+    readOnly: "Sola lettura. Questa preimpostazione non offre azioni di modifica.",
     add: "Aggiungi",
     addLabel: "Aggiungi {{name}} da una preimpostazione",
     cap_search: "Cerca",
@@ -547,21 +513,17 @@ export const botsPresetsResources = {
     retry: "Yeniden Dene",
     available: "Mevcut",
     unavailable: "Kullanılamıyor",
-    added:
-      "{{server}} olarak eklendi. Eklenmesi oturum açmanın işe yaradığını kanıtlamaz.",
+    added: "{{server}} olarak eklendi. Eklenmesi oturum açmanın işe yaradığını kanıtlamaz.",
     server: "Sunucu: {{host}}",
     auth_oauth: "{{name}} hesabınızla oturum açıyorsunuz.",
-    "auth_bearer-token":
-      "{{name}} içinde oluşturduğunuz bir erişim belirtecine ihtiyaç var.",
-    "auth_api-key":
-      "{{name}}'dan alacağınız bir API anahtarına ihtiyacınız var.",
+    "auth_bearer-token": "{{name}} içinde oluşturduğunuz bir erişim belirtecine ihtiyaç var.",
+    "auth_api-key": "{{name}}'dan alacağınız bir API anahtarına ihtiyacınız var.",
     auth_none: "Oturum açmaya gerek yok.",
     "auth_optional-key":
       "Sağlayıcının sınırları dahilinde, oturum açmadan çalışır. Daha yüksek limitler için, sayfaya API anahtarını ekleyin.",
     reads: "Okunabilir: {{list}}.",
     writes: "Değiştirilebilir: {{list}}.",
-    writesOff:
-      "Değişiklikler siz onları açana kadar kapalı kalır ve her biri önce sorar.",
+    writesOff: "Değişiklikler siz onları açana kadar kapalı kalır ve her biri önce sorar.",
     readOnly: "Salt okunur. Bu ön ayar hiçbir değişiklik eylemi sunmaz.",
     add: "Ekle",
     addLabel: "Bir ön ayardan {{name}} ekleyin",

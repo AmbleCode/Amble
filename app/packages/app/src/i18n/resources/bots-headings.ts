@@ -11,8 +11,7 @@ export const botsHeadingsResources = {
     inProject: "In project {{name}}",
     newProject: "New project",
     add: "Add",
-    limit:
-      "You have 64 projects, the most Amble keeps. Delete one to add another.",
+    limit: "You have 64 projects, the most Amble keeps. Delete one to add another.",
     none: "In no project",
     hint: "The bot is listed under each of its projects. A project groups bots and gives them no access.",
   },
@@ -42,8 +41,7 @@ export const botsHeadingsResources = {
     inProject: "En el proyecto {{name}}",
     newProject: "Proyecto nuevo",
     add: "Añadir",
-    limit:
-      "Tienes 64 proyectos, el máximo que admite Amble. Elimina uno para añadir otro.",
+    limit: "Tienes 64 proyectos, el máximo que admite Amble. Elimina uno para añadir otro.",
     none: "En ningún proyecto",
     hint: "El bot aparece bajo cada uno de sus proyectos. Un proyecto agrupa bots y no les da acceso.",
   },
@@ -58,8 +56,7 @@ export const botsHeadingsResources = {
     inProject: "Dans le projet {{name}}",
     newProject: "Nouveau projet",
     add: "Ajouter",
-    limit:
-      "Vous avez 64 projets, le maximum dans Amble. Supprimez-en un pour en ajouter un autre.",
+    limit: "Vous avez 64 projets, le maximum dans Amble. Supprimez-en un pour en ajouter un autre.",
     none: "Dans aucun projet",
     hint: "Le bot figure sous chacun de ses projets. Un projet regroupe des bots sans leur donner d’accès.",
   },
@@ -74,8 +71,7 @@ export const botsHeadingsResources = {
     inProject: "プロジェクト {{name}} に参加",
     newProject: "新しいプロジェクト",
     add: "追加",
-    limit:
-      "プロジェクトは Amble の上限の 64 件です。追加するには 1 件削除してください。",
+    limit: "プロジェクトは Amble の上限の 64 件です。追加するには 1 件削除してください。",
     none: "どのプロジェクトにも入っていません",
     hint: "ボットは参加している各プロジェクトの下に表示されます。プロジェクトはボットをまとめるだけで、アクセス権は与えません。",
   },
@@ -90,8 +86,7 @@ export const botsHeadingsResources = {
     inProject: "{{name}} 프로젝트에 포함",
     newProject: "새 프로젝트",
     add: "추가",
-    limit:
-      "프로젝트가 Amble의 최대치인 64개입니다. 추가하려면 하나를 삭제하세요.",
+    limit: "프로젝트가 Amble의 최대치인 64개입니다. 추가하려면 하나를 삭제하세요.",
     none: "속한 프로젝트 없음",
     hint: "봇은 속한 프로젝트마다 그 아래에 표시됩니다. 프로젝트는 봇을 묶을 뿐 접근 권한을 주지 않습니다.",
   },
@@ -106,8 +101,7 @@ export const botsHeadingsResources = {
     inProject: "No projeto {{name}}",
     newProject: "Novo projeto",
     add: "Adicionar",
-    limit:
-      "Você tem 64 projetos, o máximo do Amble. Exclua um para adicionar outro.",
+    limit: "Você tem 64 projetos, o máximo do Amble. Exclua um para adicionar outro.",
     none: "Em nenhum projeto",
     hint: "O bot aparece em cada um dos projetos dele. Um projeto agrupa bots e não dá acesso a eles.",
   },
@@ -122,8 +116,7 @@ export const botsHeadingsResources = {
     inProject: "В проекте {{name}}",
     newProject: "Новый проект",
     add: "Добавить",
-    limit:
-      "У вас 64 проекта — это максимум в Amble. Удалите один, чтобы добавить другой.",
+    limit: "У вас 64 проекта — это максимум в Amble. Удалите один, чтобы добавить другой.",
     none: "Ни в одном проекте",
     hint: "Бот показан в каждом своём проекте. Проект объединяет ботов и не даёт им доступа.",
   },
@@ -138,8 +131,7 @@ export const botsHeadingsResources = {
     inProject: "У проєкті {{name}}",
     newProject: "Новий проєкт",
     add: "Додати",
-    limit:
-      "У вас 64 проєкти — це максимум в Amble. Видаліть один, щоб додати інший.",
+    limit: "У вас 64 проєкти — це максимум в Amble. Видаліть один, щоб додати інший.",
     none: "У жодному проєкті",
     hint: "Бот показаний у кожному своєму проєкті. Проєкт об’єднує ботів і не надає їм доступу.",
   },
@@ -217,8 +209,7 @@ export const botsHeadingsResources = {
     inProject: "W projekcie {{name}}",
     newProject: "Nowy projekt",
     add: "Dodaj",
-    limit:
-      "Masz 64 projekty, najwięcej Amble utrzymuje. Usuń jedno, aby dodać kolejne.",
+    limit: "Masz 64 projekty, najwięcej Amble utrzymuje. Usuń jedno, aby dodać kolejne.",
     none: "W żadnym projekcie",
     hint: "Bot jest wymieniony pod każdym jego projektem. Projekt grupuje boty i nie daje im dostępu.",
   },
@@ -233,8 +224,7 @@ export const botsHeadingsResources = {
     inProject: "{{name}} projesinde",
     newProject: "Yeni proje",
     add: "Ekle",
-    limit:
-      "64 projeniz var, en çok Amble tutulur. Başka bir tane eklemek için birini silin.",
+    limit: "64 projeniz var, en çok Amble tutulur. Başka bir tane eklemek için birini silin.",
     none: "hiçbir projede",
     hint: "Bot, her bir projesinin altında listelenir. Bir proje botları gruplandırır ve onlara erişim vermez.",
   },

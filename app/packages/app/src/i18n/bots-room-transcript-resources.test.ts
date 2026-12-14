@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { botsRoomTranscriptResources } from "./resources/bots-room-transcript";
 
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 const entries = (locale: keyof typeof botsRoomTranscriptResources) =>
-  Object.entries(botsRoomTranscriptResources[locale]) as Array<
-    [string, string]
-  >;
+  Object.entries(botsRoomTranscriptResources[locale]) as Array<[string, string]>;
 
 describe("Room transcript strings (ADR-0186)", () => {
   const english = entries("en");
@@ -42,9 +39,7 @@ describe("Room transcript strings (ADR-0186)", () => {
       expect(list.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of list.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
       }
     },
   );
@@ -52,10 +47,7 @@ describe("Room transcript strings (ADR-0186)", () => {
   it("keeps Bot as Bot and carries the names through unchanged", () => {
     for (const locale of locales) {
       expect(botsRoomTranscriptResources[locale].unknownBot).toBe("Bot");
-      expect(fields(botsRoomTranscriptResources[locale].handoff)).toEqual([
-        "from",
-        "to",
-      ]);
+      expect(fields(botsRoomTranscriptResources[locale].handoff)).toEqual(["from", "to"]);
     }
   });
 
@@ -72,15 +64,9 @@ describe("Room transcript strings (ADR-0186)", () => {
       import("./resources/amble-ported"),
       import("./resources/uk"),
     ]);
-    const hasNamespace = (
-      value: unknown,
-    ): value is { botsRoomTranscript: unknown } =>
-      typeof value === "object" &&
-      value !== null &&
-      "botsRoomTranscript" in value;
-    const composed = catalogs.flatMap((module) =>
-      Object.values(module).filter(hasNamespace),
-    );
+    const hasNamespace = (value: unknown): value is { botsRoomTranscript: unknown } =>
+      typeof value === "object" && value !== null && "botsRoomTranscript" in value;
+    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasNamespace));
     expect(composed.length).toBeGreaterThanOrEqual(10);
   });
 });

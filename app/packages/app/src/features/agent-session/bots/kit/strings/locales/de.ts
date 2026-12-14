@@ -4,8 +4,7 @@ import type { Source } from "../sources";
 export const de: Readonly<Record<Source, string>> = {
   Bots: "Bots",
   "No Bots yet": "Noch kein Bots.",
-  "Make your first Bot with the + button.":
-    "Machen Sie Ihr erstes Bot mit der +-Taste.",
+  "Make your first Bot with the + button.": "Machen Sie Ihr erstes Bot mit der +-Taste.",
   Bot: "Bot",
   "A Bot": "Ein Bot",
   Specialist: "Spezialist",
@@ -18,8 +17,7 @@ export const de: Readonly<Record<Source, string>> = {
   "Start one with the + button.": "Starten Sie einen mit der +-Taste.",
   "Older chats": "Ältere Chats",
   Notifications: "Mitteilungen",
-  "Couldn't do that. Try again.":
-    "Konnte das nicht tun. Versuchen Sie es erneut.",
+  "Couldn't do that. Try again.": "Konnte das nicht tun. Versuchen Sie es erneut.",
   "Sign in through your company": "Melden Sie sich über Ihr Unternehmen an",
   "You aren't in an organization": "Sie sind in keiner Organisation",
   "Try again": "Erneut versuchen",
@@ -29,8 +27,7 @@ export const de: Readonly<Record<Source, string>> = {
   "Sign in again": "Erneut anmelden",
   "Talk to one Bot": "Sprich mit einem Bot",
   "New group": "Neue Gruppe",
-  "Pick two or more Bots, then start":
-    "Wählen Sie zwei oder mehr Bots aus und beginnen Sie",
+  "Pick two or more Bots, then start": "Wählen Sie zwei oder mehr Bots aus und beginnen Sie",
   "Pick two or more Bots": "Wählen Sie zwei oder mehr Bots",
   "Several Bots in one chat": "Mehrere Bots in einem Chat",
   "Create a Bot in Amble on your computer, then talk to it here.":
@@ -45,8 +42,7 @@ export const de: Readonly<Record<Source, string>> = {
     "Geben Sie diesem Bot einen Namen, bevor Sie eine Nachricht senden.",
   Research: "Forschung",
   "What it does": "Was es bewirkt",
-  "Finds and sums up what's out there":
-    "Findet und fasst zusammen, was da draußen ist",
+  "Finds and sums up what's out there": "Findet und fasst zusammen, was da draußen ist",
   Instructions: "Anweisungen",
   "How it should work, what to check first, what to leave alone.":
     "Wie es funktionieren soll, was man zuerst prüfen sollte, was man in Ruhe lassen sollte.",
@@ -69,8 +65,7 @@ export const de: Readonly<Record<Source, string>> = {
     "Lassen Sie sich informieren, wenn ein Bot fertig ist oder Sie braucht.",
   "Couldn't turn on notifications. Try again.":
     "Benachrichtigungen konnten nicht aktiviert werden. Versuchen Sie es erneut.",
-  "Could not save your decision.":
-    "Ihre Entscheidung konnte nicht gespeichert werden.",
+  "Could not save your decision.": "Ihre Entscheidung konnte nicht gespeichert werden.",
   "Could not send your answer.": "Ihre Antwort konnte nicht gesendet werden.",
   asks: "fragt",
   "{{name}} asks": "{{name}} fragt",
@@ -84,16 +79,12 @@ export const de: Readonly<Record<Source, string>> = {
   "Your Bot": "Ihr Bot",
   "change your settings": "Ändern Sie Ihre Einstellungen",
   "change a Bot's settings": "die Einstellungen eines Bot ändern",
-  "change your organization's settings":
-    "Ändern Sie die Einstellungen Ihrer Organisation",
-  "invite someone to your organization":
-    "Laden Sie jemanden in Ihre Organisation ein",
+  "change your organization's settings": "Ändern Sie die Einstellungen Ihrer Organisation",
+  "invite someone to your organization": "Laden Sie jemanden in Ihre Organisation ein",
   "change someone's role in your organization":
     "Ändern Sie die Rolle einer Person in Ihrer Organisation",
-  "remove someone from your organization":
-    "Entfernen Sie jemanden aus Ihrer Organisation",
-  "change people in your organization":
-    "Verändern Sie die Menschen in Ihrer Organisation",
+  "remove someone from your organization": "Entfernen Sie jemanden aus Ihrer Organisation",
+  "change people in your organization": "Verändern Sie die Menschen in Ihrer Organisation",
   "create a team": "ein Team bilden",
   "rename a team": "ein Team umbenennen",
   "move a team": "ein Team bewegen",
@@ -172,8 +163,7 @@ export const de: Readonly<Record<Source, string>> = {
   Active: "Aktiv",
   Schedule: "Zeitplan",
   "Reports in": "Berichte in",
-  "A deleted chat. Change it from a chat.":
-    "Ein gelöschter Chat. Ändern Sie es in einem Chat.",
+  "A deleted chat. Change it from a chat.": "Ein gelöschter Chat. Ändern Sie es in einem Chat.",
   "A chat": "Ein Chat",
   "Running…": "Läuft…",
   "Run now": "Lauf jetzt",
@@ -209,8 +199,7 @@ export const de: Readonly<Record<Source, string>> = {
   "Delete this memory?": "Diesen Speicher löschen?",
   "Add a memory": "Fügen Sie eine Erinnerung hinzu",
   "New memory": "Neue Erinnerung",
-  "Something your Bots should remember":
-    "Etwas, an das sich Ihr Bots erinnern sollte",
+  "Something your Bots should remember": "Etwas, an das sich Ihr Bots erinnern sollte",
   "Remembering…": "Erinnern…",
   Remember: "Erinnern",
   "No memories yet": "Noch keine Erinnerungen",
@@ -239,8 +228,7 @@ export const de: Readonly<Record<Source, string>> = {
   "Actions it needs": "Maßnahmen, die es braucht",
   "Delete skill": "Fertigkeit löschen",
   "Delete this skill?": "Diesen Skill löschen?",
-  "Bots that offer it stop offering it.":
-    "Bots die es anbieten, hören auf, es anzubieten.",
+  "Bots that offer it stop offering it.": "Bots die es anbieten, hören auf, es anzubieten.",
   "Use {0}": "Verwenden Sie {0}",
   "A Bot's skills change when it proposes one":
     "Die Fähigkeiten eines Bot ändern sich, wenn er einen vorschlägt",
@@ -283,8 +271,7 @@ export const de: Readonly<Record<Source, string>> = {
     "{0} wird hinzugefügt. Richten Sie die Anmeldung unter Amble auf Ihrem Computer ein und verbinden Sie sie dann hier.",
   "Disconnect {0}": "Trennen Sie {0}",
   "Disconnect {0}?": "{0} trennen?",
-  "Your Bots stop using {0} as you.":
-    "Ihr Bots hört auf, {0} als Sie zu verwenden.",
+  "Your Bots stop using {0} as you.": "Ihr Bots hört auf, {0} als Sie zu verwenden.",
   "Remove {0}": "{0} entfernen",
   "Remove {0}?": "{0} entfernen?",
   "Your Bots stop using {0}.": "Ihr Bots verwendet {0} nicht mehr.",
@@ -317,17 +304,14 @@ export const de: Readonly<Record<Source, string>> = {
   "Connections on this computer": "Verbindungen auf diesem Computer",
   "Change what this Bot may use": "Ändern Sie, was dieses Bot verwenden darf",
   "{{name}}'s apps": "{{name}}s Apps",
-  "Could not complete this action.":
-    "Diese Aktion konnte nicht abgeschlossen werden.",
-  "Could not load this screen.":
-    "Dieser Bildschirm konnte nicht geladen werden.",
+  "Could not complete this action.": "Diese Aktion konnte nicht abgeschlossen werden.",
+  "Could not load this screen.": "Dieser Bildschirm konnte nicht geladen werden.",
   "Amble tools": "Amble Werkzeuge",
   "Live call": "Live-Anruf",
   "Scheduled & activity": "Geplant und Aktivität",
   "Memories & research": "Erinnerungen & Forschung",
   "Call {{name}}": "Rufen Sie {{name}} an",
-  "Bots settings, runtime and sharing":
-    "Bots Einstellungen, Laufzeit und Freigabe",
+  "Bots settings, runtime and sharing": "Bots Einstellungen, Laufzeit und Freigabe",
   "Open {{name}}": "Öffnen Sie {{name}}",
   Conversations: "Gespräche",
   Routines: "Routinen",
@@ -341,8 +325,7 @@ export const de: Readonly<Record<Source, string>> = {
   "{{count}} chats": "{{count}} Chats",
   "Schedules, check-ins, responsibilities and tracked pages":
     "Zeitpläne, Check-ins, Verantwortlichkeiten und nachverfolgte Seiten",
-  "Computer rules and auto-review":
-    "Computerregeln und automatische Überprüfung",
+  "Computer rules and auto-review": "Computerregeln und automatische Überprüfung",
   "Saved computer unavailable": "Der gespeicherte Computer ist nicht verfügbar",
   "No computer selected": "Kein Computer ausgewählt",
   "Saved computer": "Computer gespeichert",
@@ -359,8 +342,7 @@ export const de: Readonly<Record<Source, string>> = {
   "Bot settings": "Bot Einstellungen",
   Close: "Schließen",
   "Open the current layout": "Öffnen Sie das aktuelle Layout",
-  "This part is not in the new layout yet.":
-    "Dieser Teil ist noch nicht im neuen Layout.",
+  "This part is not in the new layout yet.": "Dieser Teil ist noch nicht im neuen Layout.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot Grenzwert erreicht. Löschen Sie einen Bot, bevor Sie einen anderen hinzufügen.",
   "Connect a computer that keeps Bots to see them here.":
@@ -381,15 +363,13 @@ export const de: Readonly<Record<Source, string>> = {
   "This fills in once the computer sends its list.":
     "Dies wird ausgefüllt, sobald der Computer seine Liste sendet.",
   "Back to chat": "Zurück zum Chat",
-  "{{label}}, {{count}} waiting for you":
-    "{{label}}, {{count}} wartet auf dich",
+  "{{label}}, {{count}} waiting for you": "{{label}}, {{count}} wartet auf dich",
   "That is not part of Amble's Bots.": "Das ist nicht Teil von Ambles Bots.",
   Show: "Zeigen",
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Dieses Bot konnte auf diesem Gerät nicht angezeigt werden. DOTS_ROSTER_UNSAVED",
   "Hidden Bots ({{count}})": "Versteckt Bots ({{count}})",
-  "Open {{name}}, {{count}} waiting for you":
-    "Öffnen Sie {{name}}, {{count}} und warten Sie",
+  "Open {{name}}, {{count}} waiting for you": "Öffnen Sie {{name}}, {{count}} und warten Sie",
   "Preview the new Bots layout": "Vorschau des neuen Bots-Layouts",
   "Could not save this on this device. Try again. DOTS_LAYOUT_UNSAVED":
     "Dies konnte auf diesem Gerät nicht gespeichert werden. Versuchen Sie es erneut. DOTS_LAYOUT_UNSAVED",
@@ -428,8 +408,7 @@ export const de: Readonly<Record<Source, string>> = {
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Dadurch werden alle gespeicherten Konversationslinks von Bots entfernt. Amble Gespräche und nicht gesendete Komponistenentwürfe bleiben im Verlauf und in ihren vorhandenen Arbeitsbereichen.",
   "Clear links": "Klare Links",
-  "Responsibilities and tracked pages":
-    "Verantwortlichkeiten und verfolgte Seiten",
+  "Responsibilities and tracked pages": "Verantwortlichkeiten und verfolgte Seiten",
   "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
     "Verantwortlichkeiten und verfolgte Seiten gehören zu einer Konversation. Starten Sie zunächst einen Chat mit diesem Bot auf einem Computer.",
   "Tracked pages": "Verfolgte Seiten",
@@ -463,16 +442,12 @@ export const de: Readonly<Record<Source, string>> = {
     "Erlauben Sie Benachrichtigungen für Amble in den Einstellungen dieses Telefons.",
   "Answer this question in its chat.": "Beantworten Sie diese Frage im Chat.",
   "Check-ins could not be read.": "Check-Ins konnten nicht gelesen werden.",
-  "Confirm deleting this Bot first.":
-    "Bestätigen Sie zunächst das Löschen dieses Bot.",
-  "Connect to a computer to see this.":
-    "Schließen Sie einen Computer an, um dies anzuzeigen.",
-  "Could not add this to your message.":
-    "Dies konnte Ihrer Nachricht nicht hinzugefügt werden.",
+  "Confirm deleting this Bot first.": "Bestätigen Sie zunächst das Löschen dieses Bot.",
+  "Connect to a computer to see this.": "Schließen Sie einen Computer an, um dies anzuzeigen.",
+  "Could not add this to your message.": "Dies konnte Ihrer Nachricht nicht hinzugefügt werden.",
   "Give this routine a schedule.": "Geben Sie dieser Routine einen Zeitplan.",
   "Open this Bot's chat first.": "Öffnen Sie zuerst den Chat dieses Bot.",
-  "Press the answer to send it.":
-    "Drücken Sie auf die Antwort, um sie zu senden.",
+  "Press the answer to send it.": "Drücken Sie auf die Antwort, um sie zu senden.",
   "Run this from the routine's own controls.":
     "Führen Sie dies über die eigenen Steuerelemente der Routine aus.",
   "Send this Bot a message first: it keeps what it remembers with its chat.":
@@ -480,43 +455,35 @@ export const de: Readonly<Record<Source, string>> = {
   "The Bot was kept.": "Das Bot wurde beibehalten.",
   "The Bots changed on this computer at the same time. Check them, then try again.":
     "Die Bots wurde gleichzeitig auf diesem Computer geändert. Überprüfen Sie sie und versuchen Sie es dann erneut.",
-  "The Bots list could not be read.":
-    "Die Liste Bots konnte nicht gelesen werden.",
-  "The Bots list could not be saved.":
-    "Die Liste Bots konnte nicht gespeichert werden.",
+  "The Bots list could not be read.": "Die Liste Bots konnte nicht gelesen werden.",
+  "The Bots list could not be saved.": "Die Liste Bots konnte nicht gespeichert werden.",
   "The computer changed while this was loading.":
     "Der Computer hat sich während des Ladens geändert.",
   "The computer changed. Check, then try again.":
     "Der Computer hat sich verändert. Überprüfen Sie es und versuchen Sie es erneut.",
   "The group could not be made.": "Die Gruppe konnte nicht erstellt werden.",
-  "The memory could not be saved.":
-    "Der Speicher konnte nicht gespeichert werden.",
+  "The memory could not be saved.": "Der Speicher konnte nicht gespeichert werden.",
   "The result is uncertain. Check it before trying again.":
     "Das Ergebnis ist ungewiss. Überprüfen Sie es, bevor Sie es erneut versuchen.",
   "The routine was not made.": "Die Routine wurde nicht gemacht.",
   "The routine was not run.": "Die Routine wurde nicht ausgeführt.",
-  "This approval does not offer that answer.":
-    "Diese Genehmigung bietet diese Antwort nicht.",
+  "This approval does not offer that answer.": "Diese Genehmigung bietet diese Antwort nicht.",
   "This chat has not started yet.": "Dieser Chat wurde noch nicht gestartet.",
   "This chat is on another computer. Open it there.":
     "Dieser Chat findet auf einem anderen Computer statt. Öffnen Sie es dort.",
   "This conversation is not there.": "Dieses Gespräch gibt es nicht.",
-  "This device could not save that.":
-    "Dieses Gerät konnte das nicht speichern.",
+  "This device could not save that.": "Dieses Gerät konnte das nicht speichern.",
   "This is not a question. Answer it in its chat.":
     "Das ist keine Frage. Beantworten Sie es in seinem Chat.",
   "This item is no longer there.": "Dieser Artikel ist nicht mehr da.",
   "This memory is not there.": "Diese Erinnerung ist nicht da.",
-  "This question has already been answered.":
-    "Diese Frage wurde bereits beantwortet.",
+  "This question has already been answered.": "Diese Frage wurde bereits beantwortet.",
   "This routine is not there.": "Diese Routine gibt es nicht.",
   "This routine is still running.": "Diese Routine läuft noch.",
   "This skill could not be read.": "Dieser Skill konnte nicht gelesen werden.",
   "This team chat is not there.": "Dieser Teamchat ist nicht da.",
-  "This work is not in the Bot's chats.":
-    "Dieses Werk befindet sich nicht in den Chats von Bot.",
-  "Write what the Bot should remember.":
-    "Schreiben Sie, woran sich der Bot erinnern soll.",
+  "This work is not in the Bot's chats.": "Dieses Werk befindet sich nicht in den Chats von Bot.",
+  "Write what the Bot should remember.": "Schreiben Sie, woran sich der Bot erinnern soll.",
   "The name is too long.": "Der Name ist zu lang.",
   "The title is too long.": "Der Titel ist zu lang.",
   "The instructions is too long.": "Die Anleitung ist zu lang.",
@@ -524,12 +491,9 @@ export const de: Readonly<Record<Source, string>> = {
   "There is no connection to {0}.": "Es besteht keine Verbindung zu {0}.",
   "There is no Bot {0}.": "Es gibt kein Bot {0}.",
   "There is no skill {0}.": "Es gibt keine Fertigkeit {0}.",
-  "A memory holds up to {0} characters.":
-    "Ein Speicher fasst bis zu {0} Zeichen.",
-  "At most {0} Bots can be pinned.":
-    "Es können höchstens {0} Bots angeheftet werden.",
-  "At most {0} Bots can be hidden.":
-    "Es können höchstens {0} Bots ausgeblendet werden.",
+  "A memory holds up to {0} characters.": "Ein Speicher fasst bis zu {0} Zeichen.",
+  "At most {0} Bots can be pinned.": "Es können höchstens {0} Bots angeheftet werden.",
+  "At most {0} Bots can be hidden.": "Es können höchstens {0} Bots ausgeblendet werden.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "Der Computer antwortete: {0}. Überprüfen Sie die Ausführungen dieser Routine, bevor Sie es erneut versuchen.",
   "Switching an app on from this screen is not available in Amble.":
@@ -538,8 +502,7 @@ export const de: Readonly<Record<Source, string>> = {
     "Das Ausschalten einer App über diesen Bildschirm ist in Amble nicht möglich.",
   "This Bot has no chat on this computer yet. Start one to choose its skills.":
     "Dieser Bot hat noch keinen Chat auf diesem Computer. Starten Sie einen, um seine Fähigkeiten auszuwählen.",
-  "The skill could not be switched.":
-    "Der Skill konnte nicht gewechselt werden.",
+  "The skill could not be switched.": "Der Skill konnte nicht gewechselt werden.",
   "This computer could not say which skills are on.":
     "Dieser Computer konnte nicht sagen, welche Fähigkeiten aktiviert sind.",
   "This Bot is already without it.": "Dieses Bot ist bereits ohne.",

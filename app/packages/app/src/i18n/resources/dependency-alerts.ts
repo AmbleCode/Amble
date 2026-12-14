@@ -1,19 +1,15 @@
 /** Dependency alerts panel strings. `errors` has one entry per host diagnostic code. */
 const en = {
   title: "Dependency alerts",
-  subtitle:
-    "GitHub Dependabot alerts for this repository. Project impact requires investigation.",
+  subtitle: "GitHub Dependabot alerts for this repository. Project impact requires investigation.",
   refresh: "Refresh alerts",
   reading: "Reading alerts…",
   updateHost: "Update Amble on this computer to read dependency alerts.",
   connect: "Connect to this computer to read alerts.",
-  initial:
-    "Refresh to read alerts using this computer’s existing GitHub CLI sign-in.",
-  needsFullAccess:
-    "Dependency alerts require Full Access to this computer and project.",
+  initial: "Refresh to read alerts using this computer’s existing GitHub CLI sign-in.",
+  needsFullAccess: "Dependency alerts require Full Access to this computer and project.",
   readAt: "{{repository}} · Read {{time}}",
-  partial:
-    "Showing 50 of the most recently updated alerts. This is a partial list.",
+  partial: "Showing 50 of the most recently updated alerts. This is a partial list.",
   severityLabel: "Severity",
   chooseSeverity: "Choose severity",
   noSeverities: "No severities available.",
@@ -26,8 +22,7 @@ const en = {
     unknown: "Unknown",
   },
   noMatch: "No alerts match this filter.",
-  noOpen:
-    "GitHub reported no open alerts at this read. This is not a security assessment.",
+  noOpen: "GitHub reported no open alerts at this read. This is not a security assessment.",
   rowLabel: "Alert {{number}}: {{package}}, {{severity}}",
   previousRead: "Previous read; refresh before use.",
   scope: {
@@ -42,20 +37,16 @@ const en = {
   prepare: "Prepare repair draft",
   draftField: "Repair draft",
   draftAccessibility: "Dependency repair draft",
-  draftHint:
-    "Review and edit, then add to your conversation. Sending remains explicit.",
+  draftHint: "Review and edit, then add to your conversation. Sending remains explicit.",
   add: "Add to conversation draft",
   clear: "Clear repair draft",
   notice: {
     added: "Added to an unsent conversation draft.",
-    draftLimit:
-      "Keep or clear your current repair draft before selecting more alerts.",
+    draftLimit: "Keep or clear your current repair draft before selecting more alerts.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "Another alert read is running. Try again when it finishes.",
-    DEPENDENCY_ALERTS_DENIED:
-      "Dependency alerts require current Full Access to this project.",
+    DEPENDENCY_ALERTS_BUSY: "Another alert read is running. Try again when it finishes.",
+    DEPENDENCY_ALERTS_DENIED: "Dependency alerts require current Full Access to this project.",
     DEPENDENCY_ALERTS_CLI_MISSING:
       "GitHub CLI (gh) was not found on this computer. Install it, run `gh auth login`, then refresh.",
     DEPENDENCY_ALERTS_SIGN_IN_REQUIRED:
@@ -89,16 +80,13 @@ type DependencyAlertsStrings = typeof en;
 
 const ar: DependencyAlertsStrings = {
   title: "تنبيهات التبعيات",
-  subtitle:
-    "تنبيهات GitHub Dependabot لهذا المستودع. يلزم التحقق من تأثيرها على المشروع.",
+  subtitle: "تنبيهات GitHub Dependabot لهذا المستودع. يلزم التحقق من تأثيرها على المشروع.",
   refresh: "تحديث التنبيهات",
   reading: "جارٍ قراءة التنبيهات…",
   updateHost: "حدّث Amble على هذا الكمبيوتر لقراءة تنبيهات التبعيات.",
   connect: "اتصل بهذا الكمبيوتر لقراءة التنبيهات.",
-  initial:
-    "حدّث لقراءة التنبيهات باستخدام تسجيل دخول GitHub CLI الموجود على هذا الكمبيوتر.",
-  needsFullAccess:
-    "تتطلب تنبيهات التبعيات وصولًا كاملًا إلى هذا الكمبيوتر والمشروع.",
+  initial: "حدّث لقراءة التنبيهات باستخدام تسجيل دخول GitHub CLI الموجود على هذا الكمبيوتر.",
+  needsFullAccess: "تتطلب تنبيهات التبعيات وصولًا كاملًا إلى هذا الكمبيوتر والمشروع.",
   readAt: "{{repository}} · قُرئت {{time}}",
   partial: "يتم عرض 50 من التنبيهات الأحدث تحديثًا. هذه قائمة جزئية.",
   severityLabel: "الخطورة",
@@ -113,8 +101,7 @@ const ar: DependencyAlertsStrings = {
     unknown: "غير معروفة",
   },
   noMatch: "لا توجد تنبيهات تطابق عامل التصفية هذا.",
-  noOpen:
-    "لم يُبلغ GitHub عن تنبيهات مفتوحة في هذه القراءة. هذا ليس تقييمًا أمنيًا.",
+  noOpen: "لم يُبلغ GitHub عن تنبيهات مفتوحة في هذه القراءة. هذا ليس تقييمًا أمنيًا.",
   rowLabel: "التنبيه {{number}}: {{package}}، {{severity}}",
   previousRead: "قراءة سابقة؛ حدّث قبل الاستخدام.",
   scope: {
@@ -134,14 +121,11 @@ const ar: DependencyAlertsStrings = {
   clear: "مسح مسودة الإصلاح",
   notice: {
     added: "أُضيفت إلى مسودة محادثة غير مرسلة.",
-    draftLimit:
-      "احتفظ بمسودة الإصلاح الحالية أو امسحها قبل تحديد تنبيهات أخرى.",
+    draftLimit: "احتفظ بمسودة الإصلاح الحالية أو امسحها قبل تحديد تنبيهات أخرى.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "هناك قراءة أخرى للتنبيهات قيد التنفيذ. أعد المحاولة بعد انتهائها.",
-    DEPENDENCY_ALERTS_DENIED:
-      "تتطلب تنبيهات التبعيات وصولًا كاملًا حاليًا إلى هذا المشروع.",
+    DEPENDENCY_ALERTS_BUSY: "هناك قراءة أخرى للتنبيهات قيد التنفيذ. أعد المحاولة بعد انتهائها.",
+    DEPENDENCY_ALERTS_DENIED: "تتطلب تنبيهات التبعيات وصولًا كاملًا حاليًا إلى هذا المشروع.",
     DEPENDENCY_ALERTS_CLI_MISSING:
       "لم يُعثر على GitHub CLI (gh) على هذا الكمبيوتر. ثبّته وشغّل `gh auth login` ثم حدّث.",
     DEPENDENCY_ALERTS_SIGN_IN_REQUIRED:
@@ -152,10 +136,8 @@ const ar: DependencyAlertsStrings = {
       "حساب GitHub المسجَّل على هذا الكمبيوتر لا يمكنه قراءة تنبيهات هذا المستودع. تحقق من الحساب باستخدام `gh auth status`. يحتاج إلى صلاحية الكتابة في المستودع أو دور مدير الأمان؛ ويحتاج الرمز المفصَّل أيضًا إلى “Dependabot alerts: Read”.",
     DEPENDENCY_ALERTS_DISABLED:
       "تنبيهات Dependabot متوقفة لهذا المستودع. يمكن لمشرف المستودع تشغيلها من إعدادات الأمان على GitHub، ثم حدّث.",
-    DEPENDENCY_ALERTS_ARCHIVED:
-      "هذا المستودع مؤرشف، لذلك لا يوفر GitHub تنبيهات Dependabot له.",
-    DEPENDENCY_ALERTS_RATE_LIMITED:
-      "استُنفد حد طلبات GitHub لهذا الحساب. انتظر قليلًا ثم حدّث.",
+    DEPENDENCY_ALERTS_ARCHIVED: "هذا المستودع مؤرشف، لذلك لا يوفر GitHub تنبيهات Dependabot له.",
+    DEPENDENCY_ALERTS_RATE_LIMITED: "استُنفد حد طلبات GitHub لهذا الحساب. انتظر قليلًا ثم حدّث.",
     DEPENDENCY_ALERTS_NETWORK:
       "تعذر على هذا الكمبيوتر الحصول على رد من GitHub. تحقق من اتصاله بالإنترنت ثم حدّث.",
     DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY:
@@ -177,16 +159,14 @@ const es: DependencyAlertsStrings = {
     "Alertas de GitHub Dependabot para este repositorio. Hay que investigar su impacto en el proyecto.",
   refresh: "Actualizar alertas",
   reading: "Leyendo alertas…",
-  updateHost:
-    "Actualiza Amble en este ordenador para leer las alertas de dependencias.",
+  updateHost: "Actualiza Amble en este ordenador para leer las alertas de dependencias.",
   connect: "Conéctate a este ordenador para leer las alertas.",
   initial:
     "Actualiza para leer las alertas con el inicio de sesión de GitHub CLI que ya tiene este ordenador.",
   needsFullAccess:
     "Las alertas de dependencias requieren acceso completo a este ordenador y proyecto.",
   readAt: "{{repository}} · Leído {{time}}",
-  partial:
-    "Se muestran las 50 alertas actualizadas más recientemente. La lista es parcial.",
+  partial: "Se muestran las 50 alertas actualizadas más recientemente. La lista es parcial.",
   severityLabel: "Gravedad",
   chooseSeverity: "Elegir gravedad",
   noSeverities: "No hay gravedades disponibles.",
@@ -215,18 +195,15 @@ const es: DependencyAlertsStrings = {
   prepare: "Preparar borrador de reparación",
   draftField: "Borrador de reparación",
   draftAccessibility: "Borrador de reparación de la dependencia",
-  draftHint:
-    "Revisa y edita, y añádelo a tu conversación. Enviar sigue siendo decisión tuya.",
+  draftHint: "Revisa y edita, y añádelo a tu conversación. Enviar sigue siendo decisión tuya.",
   add: "Añadir al borrador de la conversación",
   clear: "Borrar borrador de reparación",
   notice: {
     added: "Añadido a un borrador de conversación sin enviar.",
-    draftLimit:
-      "Conserva o borra el borrador actual antes de seleccionar más alertas.",
+    draftLimit: "Conserva o borra el borrador actual antes de seleccionar más alertas.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "Hay otra lectura de alertas en curso. Inténtalo cuando termine.",
+    DEPENDENCY_ALERTS_BUSY: "Hay otra lectura de alertas en curso. Inténtalo cuando termine.",
     DEPENDENCY_ALERTS_DENIED:
       "Las alertas de dependencias requieren acceso completo vigente a este proyecto.",
     DEPENDENCY_ALERTS_CLI_MISSING:
@@ -260,20 +237,17 @@ const es: DependencyAlertsStrings = {
 
 const fr: DependencyAlertsStrings = {
   title: "Alertes de dépendances",
-  subtitle:
-    "Alertes GitHub Dependabot de ce dépôt. Leur impact sur le projet reste à vérifier.",
+  subtitle: "Alertes GitHub Dependabot de ce dépôt. Leur impact sur le projet reste à vérifier.",
   refresh: "Actualiser les alertes",
   reading: "Lecture des alertes…",
-  updateHost:
-    "Mettez à jour Amble sur cet ordinateur pour lire les alertes de dépendances.",
+  updateHost: "Mettez à jour Amble sur cet ordinateur pour lire les alertes de dépendances.",
   connect: "Connectez-vous à cet ordinateur pour lire les alertes.",
   initial:
     "Actualisez pour lire les alertes avec la connexion GitHub CLI déjà présente sur cet ordinateur.",
   needsFullAccess:
     "Les alertes de dépendances nécessitent un accès complet à cet ordinateur et au projet.",
   readAt: "{{repository}} · Lu {{time}}",
-  partial:
-    "Les 50 alertes les plus récemment modifiées sont affichées. La liste est partielle.",
+  partial: "Les 50 alertes les plus récemment modifiées sont affichées. La liste est partielle.",
   severityLabel: "Gravité",
   chooseSeverity: "Choisir la gravité",
   noSeverities: "Aucune gravité disponible.",
@@ -302,14 +276,12 @@ const fr: DependencyAlertsStrings = {
   prepare: "Préparer un brouillon de correction",
   draftField: "Brouillon de correction",
   draftAccessibility: "Brouillon de correction de la dépendance",
-  draftHint:
-    "Relisez, modifiez, puis ajoutez à votre conversation. L’envoi reste votre choix.",
+  draftHint: "Relisez, modifiez, puis ajoutez à votre conversation. L’envoi reste votre choix.",
   add: "Ajouter au brouillon de conversation",
   clear: "Effacer le brouillon de correction",
   notice: {
     added: "Ajouté à un brouillon de conversation non envoyé.",
-    draftLimit:
-      "Conservez ou effacez le brouillon actuel avant de sélectionner d’autres alertes.",
+    draftLimit: "Conservez ou effacez le brouillon actuel avant de sélectionner d’autres alertes.",
   },
   errors: {
     DEPENDENCY_ALERTS_BUSY:
@@ -351,16 +323,14 @@ const ja: DependencyAlertsStrings = {
     "このリポジトリの GitHub Dependabot アラートです。プロジェクトへの影響は調査が必要です。",
   refresh: "アラートを更新",
   reading: "アラートを読み込み中…",
-  updateHost:
-    "依存関係アラートを読むには、このコンピューターの Amble を更新してください。",
+  updateHost: "依存関係アラートを読むには、このコンピューターの Amble を更新してください。",
   connect: "アラートを読むには、このコンピューターに接続してください。",
   initial:
     "更新すると、このコンピューターの GitHub CLI のサインインを使ってアラートを読み込みます。",
   needsFullAccess:
     "依存関係アラートには、このコンピューターとプロジェクトへのフルアクセスが必要です。",
   readAt: "{{repository}} · {{time}} に取得",
-  partial:
-    "最近更新された 50 件のアラートを表示しています。一覧は一部のみです。",
+  partial: "最近更新された 50 件のアラートを表示しています。一覧は一部のみです。",
   severityLabel: "重大度",
   chooseSeverity: "重大度を選択",
   noSeverities: "選択できる重大度はありません。",
@@ -394,12 +364,10 @@ const ja: DependencyAlertsStrings = {
   clear: "修正の下書きを消去",
   notice: {
     added: "未送信の会話の下書きに追加しました。",
-    draftLimit:
-      "別のアラートを選ぶ前に、現在の下書きを残すか消去してください。",
+    draftLimit: "別のアラートを選ぶ前に、現在の下書きを残すか消去してください。",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "別のアラート読み込みを実行中です。終わってから再試行してください。",
+    DEPENDENCY_ALERTS_BUSY: "別のアラート読み込みを実行中です。終わってから再試行してください。",
     DEPENDENCY_ALERTS_DENIED:
       "依存関係アラートには、このプロジェクトへの現在有効なフルアクセスが必要です。",
     DEPENDENCY_ALERTS_CLI_MISSING:
@@ -433,16 +401,13 @@ const ja: DependencyAlertsStrings = {
 
 const ko: DependencyAlertsStrings = {
   title: "종속성 알림",
-  subtitle:
-    "이 저장소의 GitHub Dependabot 알림입니다. 프로젝트 영향은 조사가 필요합니다.",
+  subtitle: "이 저장소의 GitHub Dependabot 알림입니다. 프로젝트 영향은 조사가 필요합니다.",
   refresh: "알림 새로 고침",
   reading: "알림 읽는 중…",
   updateHost: "종속성 알림을 읽으려면 이 컴퓨터의 Amble을 업데이트하세요.",
   connect: "알림을 읽으려면 이 컴퓨터에 연결하세요.",
-  initial:
-    "새로 고치면 이 컴퓨터의 기존 GitHub CLI 로그인으로 알림을 읽습니다.",
-  needsFullAccess:
-    "종속성 알림에는 이 컴퓨터와 프로젝트에 대한 전체 액세스가 필요합니다.",
+  initial: "새로 고치면 이 컴퓨터의 기존 GitHub CLI 로그인으로 알림을 읽습니다.",
+  needsFullAccess: "종속성 알림에는 이 컴퓨터와 프로젝트에 대한 전체 액세스가 필요합니다.",
   readAt: "{{repository}} · {{time}} 읽음",
   partial: "가장 최근에 업데이트된 알림 50개를 표시합니다. 일부 목록입니다.",
   severityLabel: "심각도",
@@ -457,8 +422,7 @@ const ko: DependencyAlertsStrings = {
     unknown: "알 수 없음",
   },
   noMatch: "이 필터에 맞는 알림이 없습니다.",
-  noOpen:
-    "이번에 GitHub가 보고한 열린 알림이 없습니다. 이는 보안 평가가 아닙니다.",
+  noOpen: "이번에 GitHub가 보고한 열린 알림이 없습니다. 이는 보안 평가가 아닙니다.",
   rowLabel: "알림 {{number}}: {{package}}, {{severity}}",
   previousRead: "이전에 읽은 내용입니다. 사용하기 전에 새로 고치세요.",
   scope: {
@@ -481,10 +445,8 @@ const ko: DependencyAlertsStrings = {
     draftLimit: "알림을 더 선택하기 전에 현재 수정 초안을 유지하거나 지우세요.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "다른 알림 읽기가 실행 중입니다. 끝난 뒤 다시 시도하세요.",
-    DEPENDENCY_ALERTS_DENIED:
-      "종속성 알림에는 이 프로젝트에 대한 현재 전체 액세스가 필요합니다.",
+    DEPENDENCY_ALERTS_BUSY: "다른 알림 읽기가 실행 중입니다. 끝난 뒤 다시 시도하세요.",
+    DEPENDENCY_ALERTS_DENIED: "종속성 알림에는 이 프로젝트에 대한 현재 전체 액세스가 필요합니다.",
     DEPENDENCY_ALERTS_CLI_MISSING:
       "이 컴퓨터에서 GitHub CLI(gh)를 찾을 수 없습니다. 설치하고 `gh auth login`을 실행한 뒤 새로 고치세요.",
     DEPENDENCY_ALERTS_SIGN_IN_REQUIRED:
@@ -520,16 +482,13 @@ const ptBR: DependencyAlertsStrings = {
     "Alertas do GitHub Dependabot deste repositório. O impacto no projeto precisa ser investigado.",
   refresh: "Atualizar alertas",
   reading: "Lendo alertas…",
-  updateHost:
-    "Atualize o Amble neste computador para ler os alertas de dependências.",
+  updateHost: "Atualize o Amble neste computador para ler os alertas de dependências.",
   connect: "Conecte-se a este computador para ler os alertas.",
   initial:
     "Atualize para ler os alertas usando o login do GitHub CLI já existente neste computador.",
-  needsFullAccess:
-    "Os alertas de dependências exigem acesso total a este computador e ao projeto.",
+  needsFullAccess: "Os alertas de dependências exigem acesso total a este computador e ao projeto.",
   readAt: "{{repository}} · Lido {{time}}",
-  partial:
-    "Mostrando os 50 alertas atualizados mais recentemente. A lista é parcial.",
+  partial: "Mostrando os 50 alertas atualizados mais recentemente. A lista é parcial.",
   severityLabel: "Gravidade",
   chooseSeverity: "Escolher gravidade",
   noSeverities: "Nenhuma gravidade disponível.",
@@ -558,18 +517,15 @@ const ptBR: DependencyAlertsStrings = {
   prepare: "Preparar rascunho de correção",
   draftField: "Rascunho de correção",
   draftAccessibility: "Rascunho de correção da dependência",
-  draftHint:
-    "Revise e edite, depois adicione à conversa. O envio continua sendo sua decisão.",
+  draftHint: "Revise e edite, depois adicione à conversa. O envio continua sendo sua decisão.",
   add: "Adicionar ao rascunho da conversa",
   clear: "Limpar rascunho de correção",
   notice: {
     added: "Adicionado a um rascunho de conversa não enviado.",
-    draftLimit:
-      "Mantenha ou limpe o rascunho atual antes de selecionar mais alertas.",
+    draftLimit: "Mantenha ou limpe o rascunho atual antes de selecionar mais alertas.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "Outra leitura de alertas está em andamento. Tente quando terminar.",
+    DEPENDENCY_ALERTS_BUSY: "Outra leitura de alertas está em andamento. Tente quando terminar.",
     DEPENDENCY_ALERTS_DENIED:
       "Os alertas de dependências exigem acesso total atual a este projeto.",
     DEPENDENCY_ALERTS_CLI_MISSING:
@@ -607,8 +563,7 @@ const ru: DependencyAlertsStrings = {
     "Оповещения GitHub Dependabot для этого репозитория. Влияние на проект нужно проверить.",
   refresh: "Обновить оповещения",
   reading: "Чтение оповещений…",
-  updateHost:
-    "Обновите Amble на этом компьютере, чтобы читать оповещения о зависимостях.",
+  updateHost: "Обновите Amble на этом компьютере, чтобы читать оповещения о зависимостях.",
   connect: "Подключитесь к этому компьютеру, чтобы читать оповещения.",
   initial:
     "Обновите, чтобы прочитать оповещения через уже выполненный вход GitHub CLI на этом компьютере.",
@@ -628,8 +583,7 @@ const ru: DependencyAlertsStrings = {
     unknown: "Неизвестная",
   },
   noMatch: "Нет оповещений, соответствующих фильтру.",
-  noOpen:
-    "GitHub не сообщил об открытых оповещениях при этом чтении. Это не оценка безопасности.",
+  noOpen: "GitHub не сообщил об открытых оповещениях при этом чтении. Это не оценка безопасности.",
   rowLabel: "Оповещение {{number}}: {{package}}, {{severity}}",
   previousRead: "Данные прошлого чтения; обновите перед использованием.",
   scope: {
@@ -644,18 +598,15 @@ const ru: DependencyAlertsStrings = {
   prepare: "Подготовить черновик исправления",
   draftField: "Черновик исправления",
   draftAccessibility: "Черновик исправления зависимости",
-  draftHint:
-    "Проверьте и отредактируйте, затем добавьте в разговор. Отправляете вы сами.",
+  draftHint: "Проверьте и отредактируйте, затем добавьте в разговор. Отправляете вы сами.",
   add: "Добавить в черновик разговора",
   clear: "Очистить черновик исправления",
   notice: {
     added: "Добавлено в неотправленный черновик разговора.",
-    draftLimit:
-      "Сохраните или очистите текущий черновик, прежде чем выбирать другие оповещения.",
+    draftLimit: "Сохраните или очистите текущий черновик, прежде чем выбирать другие оповещения.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "Идёт другое чтение оповещений. Повторите, когда оно закончится.",
+    DEPENDENCY_ALERTS_BUSY: "Идёт другое чтение оповещений. Повторите, когда оно закончится.",
     DEPENDENCY_ALERTS_DENIED:
       "Для оповещений о зависимостях нужен действующий полный доступ к проекту.",
     DEPENDENCY_ALERTS_CLI_MISSING:
@@ -693,11 +644,9 @@ const uk: DependencyAlertsStrings = {
     "Сповіщення GitHub Dependabot для цього репозиторію. Вплив на проєкт потрібно перевірити.",
   refresh: "Оновити сповіщення",
   reading: "Читання сповіщень…",
-  updateHost:
-    "Оновіть Amble на цьому комп’ютері, щоб читати сповіщення про залежності.",
+  updateHost: "Оновіть Amble на цьому комп’ютері, щоб читати сповіщення про залежності.",
   connect: "Під’єднайтеся до цього комп’ютера, щоб читати сповіщення.",
-  initial:
-    "Оновіть, щоб прочитати сповіщення через наявний вхід GitHub CLI на цьому комп’ютері.",
+  initial: "Оновіть, щоб прочитати сповіщення через наявний вхід GitHub CLI на цьому комп’ютері.",
   needsFullAccess:
     "Для сповіщень про залежності потрібен повний доступ до цього комп’ютера та проєкту.",
   readAt: "{{repository}} · Прочитано {{time}}",
@@ -730,18 +679,15 @@ const uk: DependencyAlertsStrings = {
   prepare: "Підготувати чернетку виправлення",
   draftField: "Чернетка виправлення",
   draftAccessibility: "Чернетка виправлення залежності",
-  draftHint:
-    "Перегляньте й відредагуйте, потім додайте до розмови. Надсилаєте ви самі.",
+  draftHint: "Перегляньте й відредагуйте, потім додайте до розмови. Надсилаєте ви самі.",
   add: "Додати до чернетки розмови",
   clear: "Очистити чернетку виправлення",
   notice: {
     added: "Додано до ненадісланої чернетки розмови.",
-    draftLimit:
-      "Збережіть або очистьте поточну чернетку, перш ніж вибирати інші сповіщення.",
+    draftLimit: "Збережіть або очистьте поточну чернетку, перш ніж вибирати інші сповіщення.",
   },
   errors: {
-    DEPENDENCY_ALERTS_BUSY:
-      "Триває інше читання сповіщень. Повторіть, коли воно завершиться.",
+    DEPENDENCY_ALERTS_BUSY: "Триває інше читання сповіщень. Повторіть, коли воно завершиться.",
     DEPENDENCY_ALERTS_DENIED:
       "Для сповіщень про залежності потрібен чинний повний доступ до проєкту.",
     DEPENDENCY_ALERTS_CLI_MISSING:
@@ -831,20 +777,15 @@ const zhCN: DependencyAlertsStrings = {
       "这台电脑上登录的 GitHub 账号无法读取此仓库的警报。请用 `gh auth status` 检查账号。它需要仓库的写入权限或安全管理员角色；细粒度令牌还需要“Dependabot alerts: Read”。",
     DEPENDENCY_ALERTS_DISABLED:
       "此仓库已关闭 Dependabot 警报。仓库管理员可在 GitHub 的安全设置中开启，然后刷新。",
-    DEPENDENCY_ALERTS_ARCHIVED:
-      "此仓库已归档，因此 GitHub 不提供它的 Dependabot 警报。",
-    DEPENDENCY_ALERTS_RATE_LIMITED:
-      "此账号的 GitHub 请求限额已用完。请稍后刷新。",
-    DEPENDENCY_ALERTS_NETWORK:
-      "这台电脑未能获得 GitHub 的响应。请检查其网络连接，然后刷新。",
+    DEPENDENCY_ALERTS_ARCHIVED: "此仓库已归档，因此 GitHub 不提供它的 Dependabot 警报。",
+    DEPENDENCY_ALERTS_RATE_LIMITED: "此账号的 GitHub 请求限额已用完。请稍后刷新。",
+    DEPENDENCY_ALERTS_NETWORK: "这台电脑未能获得 GitHub 的响应。请检查其网络连接，然后刷新。",
     DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY:
       "此项目缺少 origin 远程仓库，或它不在 github.com 上。依赖项警报需要 github.com 仓库；请用 `git remote -v` 检查。",
     DEPENDENCY_ALERTS_SCOPE_CHANGED:
       "仓库、警报或对话已发生变化。草稿已保留。请确认来源和目标后重试。",
-    DEPENDENCY_ALERTS_INVALID_RESPONSE:
-      "GitHub 返回了不支持或过大的警报响应。请刷新后重试。",
-    DEPENDENCY_ALERTS_NO_REPLY:
-      "运行此项目的电脑未返回警报。请检查与它的连接，然后刷新。",
+    DEPENDENCY_ALERTS_INVALID_RESPONSE: "GitHub 返回了不支持或过大的警报响应。请刷新后重试。",
+    DEPENDENCY_ALERTS_NO_REPLY: "运行此项目的电脑未返回警报。请检查与它的连接，然后刷新。",
     DEPENDENCY_ALERTS_UNAVAILABLE:
       "无法读取警报。请在该电脑上的此项目中运行 `gh api repos/{owner}/{repo}/dependabot/alerts` 查看 GitHub 的回复。",
   },
@@ -867,17 +808,14 @@ export const dependencyAlertsResources = {
       "GitHub Dependabot-Warnungen für dieses Repository. Die Auswirkungen des Projekts müssen untersucht werden.",
     refresh: "Benachrichtigungen aktualisieren",
     reading: "Benachrichtigungen werden gelesen…",
-    updateHost:
-      "Aktualisieren Sie Amble auf diesem Computer, um Abhängigkeitswarnungen zu lesen.",
-    connect:
-      "Stellen Sie eine Verbindung zu diesem Computer her, um Warnungen zu lesen.",
+    updateHost: "Aktualisieren Sie Amble auf diesem Computer, um Abhängigkeitswarnungen zu lesen.",
+    connect: "Stellen Sie eine Verbindung zu diesem Computer her, um Warnungen zu lesen.",
     initial:
       "Aktualisieren Sie, um Warnungen mit der vorhandenen GitHub CLI-Anmeldung dieses Computers zu lesen.",
     needsFullAccess:
       "Abhängigkeitswarnungen erfordern Vollzugriff auf diesen Computer und dieses Projekt.",
     readAt: "{{repository}} · Lesen Sie {{time}}",
-    partial:
-      "Zeigt 50 der zuletzt aktualisierten Warnungen. Dies ist eine unvollständige Liste.",
+    partial: "Zeigt 50 der zuletzt aktualisierten Warnungen. Dies ist eine unvollständige Liste.",
     severityLabel: "Dringlichkeit",
     chooseSeverity: "Wählen Sie den Schweregrad",
     noSeverities: "Keine Schweregrade verfügbar.",
@@ -954,16 +892,13 @@ export const dependencyAlertsResources = {
       "GitHub Peringatan Dependabot untuk repositori ini. Dampak proyek memerlukan penyelidikan.",
     refresh: "Segarkan peringatan",
     reading: "Membaca peringatan…",
-    updateHost:
-      "Perbarui Amble di komputer ini untuk membaca peringatan ketergantungan.",
+    updateHost: "Perbarui Amble di komputer ini untuk membaca peringatan ketergantungan.",
     connect: "Hubungkan ke komputer ini untuk membaca peringatan.",
     initial:
       "Segarkan untuk membaca peringatan menggunakan login GitHub CLI yang ada di komputer ini.",
-    needsFullAccess:
-      "Peringatan ketergantungan memerlukan Akses Penuh ke komputer dan proyek ini.",
+    needsFullAccess: "Peringatan ketergantungan memerlukan Akses Penuh ke komputer dan proyek ini.",
     readAt: "{{repository}} · Baca {{time}}",
-    partial:
-      "Menampilkan 50 lansiran terbaru yang diperbarui. Ini adalah sebagian daftar.",
+    partial: "Menampilkan 50 lansiran terbaru yang diperbarui. Ini adalah sebagian daftar.",
     severityLabel: "Tingkat",
     chooseSeverity: "Pilih tingkat keparahan",
     noSeverities: "Tidak ada tingkat keparahan yang tersedia.",
@@ -992,8 +927,7 @@ export const dependencyAlertsResources = {
     prepare: "Siapkan rancangan perbaikan",
     draftField: "Perbaiki draf",
     draftAccessibility: "Draf perbaikan ketergantungan",
-    draftHint:
-      "Tinjau dan edit, lalu tambahkan ke percakapan Anda. Pengiriman tetap eksplisit.",
+    draftHint: "Tinjau dan edit, lalu tambahkan ke percakapan Anda. Pengiriman tetap eksplisit.",
     add: "Tambahkan ke draf percakapan",
     clear: "Hapus draf perbaikan",
     notice: {
@@ -1040,16 +974,14 @@ export const dependencyAlertsResources = {
       "GitHub Avvisi Dependabot per questo repository. L’impatto del progetto richiede un’indagine.",
     refresh: "Aggiorna avvisi",
     reading: "Lettura degli avvisi...",
-    updateHost:
-      "Aggiorna Amble su questo computer per leggere gli avvisi sulle dipendenze.",
+    updateHost: "Aggiorna Amble su questo computer per leggere gli avvisi sulle dipendenze.",
     connect: "Connettiti a questo computer per leggere gli avvisi.",
     initial:
       "Aggiorna per leggere gli avvisi utilizzando l'accesso GitHub CLI esistente di questo computer.",
     needsFullAccess:
       "Gli avvisi di dipendenza richiedono l'accesso completo a questo computer e progetto.",
     readAt: "{{repository}} · Leggi {{time}}",
-    partial:
-      "Mostra 50 degli avvisi aggiornati più recentemente. Questo è un elenco parziale.",
+    partial: "Mostra 50 degli avvisi aggiornati più recentemente. Questo è un elenco parziale.",
     severityLabel: "Gravità",
     chooseSeverity: "Scegli la gravità",
     noSeverities: "Nessuna gravità disponibile.",
@@ -1078,8 +1010,7 @@ export const dependencyAlertsResources = {
     prepare: "Preparare il progetto di riparazione",
     draftField: "Bozza di riparazione",
     draftAccessibility: "Bozza di riparazione delle dipendenze",
-    draftHint:
-      "Rivedi e modifica, quindi aggiungi alla conversazione. L'invio rimane esplicito.",
+    draftHint: "Rivedi e modifica, quindi aggiungi alla conversazione. L'invio rimane esplicito.",
     add: "Aggiungi alla bozza della conversazione",
     clear: "Cancella progetto di riparazione",
     notice: {
@@ -1088,8 +1019,7 @@ export const dependencyAlertsResources = {
         "Conserva o cancella la bozza di riparazione corrente prima di selezionare altri avvisi.",
     },
     errors: {
-      DEPENDENCY_ALERTS_BUSY:
-        "È in corso un'altra lettura dell'avviso. Riprovare al termine.",
+      DEPENDENCY_ALERTS_BUSY: "È in corso un'altra lettura dell'avviso. Riprovare al termine.",
       DEPENDENCY_ALERTS_DENIED:
         "Gli avvisi di dipendenza richiedono l'accesso completo corrente a questo progetto.",
       DEPENDENCY_ALERTS_CLI_MISSING:
@@ -1126,16 +1056,13 @@ export const dependencyAlertsResources = {
       "GitHub Alerty zależnego robota dla tego repozytorium. Wpływ projektu wymaga zbadania.",
     refresh: "Odśwież alerty",
     reading: "Czytanie alertów…",
-    updateHost:
-      "Zaktualizuj Amble na tym komputerze, aby czytać alerty zależności.",
+    updateHost: "Zaktualizuj Amble na tym komputerze, aby czytać alerty zależności.",
     connect: "Połącz się z tym komputerem, aby przeczytać alerty.",
     initial:
       "Odśwież, aby przeczytać alerty przy użyciu istniejącego logowania GitHub CLI tego komputera.",
-    needsFullAccess:
-      "Alerty zależności wymagają pełnego dostępu do tego komputera i projektu.",
+    needsFullAccess: "Alerty zależności wymagają pełnego dostępu do tego komputera i projektu.",
     readAt: "{{repository}} · Przeczytaj {{time}}",
-    partial:
-      "Wyświetlanie 50 ostatnio zaktualizowanych alertów. To jest częściowa lista.",
+    partial: "Wyświetlanie 50 ostatnio zaktualizowanych alertów. To jest częściowa lista.",
     severityLabel: "Poziom",
     chooseSeverity: "Wybierz intensywność",
     noSeverities: "Brak dostępnych poziomów ważności.",
@@ -1164,8 +1091,7 @@ export const dependencyAlertsResources = {
     prepare: "Przygotuj projekt naprawy",
     draftField: "Napraw projekt",
     draftAccessibility: "Wersja robocza naprawy zależności",
-    draftHint:
-      "Przejrzyj i edytuj, a następnie dodaj do rozmowy. Wysyłanie pozostaje wyraźne.",
+    draftHint: "Przejrzyj i edytuj, a następnie dodaj do rozmowy. Wysyłanie pozostaje wyraźne.",
     add: "Dodaj do wersji roboczej konwersacji",
     clear: "Wyczyść projekt naprawy",
     notice: {
@@ -1174,8 +1100,7 @@ export const dependencyAlertsResources = {
         "Zachowaj lub wyczyść bieżącą wersję roboczą naprawy, zanim wybierzesz więcej alertów.",
     },
     errors: {
-      DEPENDENCY_ALERTS_BUSY:
-        "Trwa odczytywanie innego alertu. Spróbuj ponownie po zakończeniu.",
+      DEPENDENCY_ALERTS_BUSY: "Trwa odczytywanie innego alertu. Spróbuj ponownie po zakończeniu.",
       DEPENDENCY_ALERTS_DENIED:
         "Alerty zależności wymagają bieżącego pełnego dostępu do tego projektu.",
       DEPENDENCY_ALERTS_CLI_MISSING:
@@ -1208,20 +1133,16 @@ export const dependencyAlertsResources = {
   },
   tr: {
     title: "Bağımlılık uyarıları",
-    subtitle:
-      "GitHub Dependabot bu depo için uyarı verir. Proje etkisi araştırma gerektirir.",
+    subtitle: "GitHub Dependabot bu depo için uyarı verir. Proje etkisi araştırma gerektirir.",
     refresh: "Uyarıları yenile",
     reading: "Uyarılar okunuyor…",
-    updateHost:
-      "Bağımlılık uyarılarını okumak için bu bilgisayardaki Amble dosyasını güncelleyin.",
+    updateHost: "Bağımlılık uyarılarını okumak için bu bilgisayardaki Amble dosyasını güncelleyin.",
     connect: "Uyarıları okumak için bu bilgisayara bağlanın.",
     initial:
       "Bu bilgisayarın mevcut GitHub CLI oturum açma özelliğini kullanarak uyarıları okumak için yenileyin.",
-    needsFullAccess:
-      "Bağımlılık uyarıları bu bilgisayara ve projeye Tam Erişim gerektirir.",
+    needsFullAccess: "Bağımlılık uyarıları bu bilgisayara ve projeye Tam Erişim gerektirir.",
     readAt: "{{repository}} · Okumak {{time}}",
-    partial:
-      "En son güncellenen uyarıların 50'si gösteriliyor. Bu kısmi bir listedir.",
+    partial: "En son güncellenen uyarıların 50'si gösteriliyor. Bu kısmi bir listedir.",
     severityLabel: "Önem düzeyi",
     chooseSeverity: "Önem derecesini seçin",
     noSeverities: "Önem derecesi mevcut değil.",
@@ -1250,8 +1171,7 @@ export const dependencyAlertsResources = {
     prepare: "Onarım taslağını hazırlayın",
     draftField: "Taslağı onar",
     draftAccessibility: "Bağımlılık onarım taslağı",
-    draftHint:
-      "İnceleyin ve düzenleyin, ardından görüşmenize ekleyin. Gönderme açık olarak kalır.",
+    draftHint: "İnceleyin ve düzenleyin, ardından görüşmenize ekleyin. Gönderme açık olarak kalır.",
     add: "Konuşma taslağına ekle",
     clear: "Onarım taslağını temizle",
     notice: {
@@ -1260,10 +1180,8 @@ export const dependencyAlertsResources = {
         "Daha fazla uyarı seçmeden önce mevcut onarım taslağınızı saklayın veya temizleyin.",
     },
     errors: {
-      DEPENDENCY_ALERTS_BUSY:
-        "Başka bir uyarı okuması yürütülüyor. Bittiğinde tekrar deneyin.",
-      DEPENDENCY_ALERTS_DENIED:
-        "Bağımlılık uyarıları bu projeye mevcut Tam Erişimi gerektirir.",
+      DEPENDENCY_ALERTS_BUSY: "Başka bir uyarı okuması yürütülüyor. Bittiğinde tekrar deneyin.",
+      DEPENDENCY_ALERTS_DENIED: "Bağımlılık uyarıları bu projeye mevcut Tam Erişimi gerektirir.",
       DEPENDENCY_ALERTS_CLI_MISSING:
         "GitHub CLI (gh) bu bilgisayarda bulunamadı. Kurun, `gh auth login` çalıştırın, ardından yenileyin.",
       DEPENDENCY_ALERTS_SIGN_IN_REQUIRED:
@@ -1350,20 +1268,15 @@ export const dependencyAlertsResources = {
         "在此電腦上登入的 GitHub 帳戶無法讀取此儲存庫的警報。使用`gh auth status`檢查帳戶。它需要對儲存庫或安全管理員角色的寫入存取權限；細粒度的令牌還需要「Dependabot警報：讀取」。",
       DEPENDENCY_ALERTS_DISABLED:
         "此儲存庫的 Dependabot 警報已關閉。儲存庫管理員可以在 GitHub 上的儲存庫安全性設定中開啟它們，然後刷新。",
-      DEPENDENCY_ALERTS_ARCHIVED:
-        "此儲存庫已存檔，因此 GitHub 不為其提供 Dependabot 警報。",
-      DEPENDENCY_ALERTS_RATE_LIMITED:
-        "GitHub對此帳戶的請求限制已用完。稍等片刻，然後刷新。",
-      DEPENDENCY_ALERTS_NETWORK:
-        "這台計算機無法從 GitHub 獲得答案。檢查其互聯網連接，然後刷新。",
+      DEPENDENCY_ALERTS_ARCHIVED: "此儲存庫已存檔，因此 GitHub 不為其提供 Dependabot 警報。",
+      DEPENDENCY_ALERTS_RATE_LIMITED: "GitHub對此帳戶的請求限制已用完。稍等片刻，然後刷新。",
+      DEPENDENCY_ALERTS_NETWORK: "這台計算機無法從 GitHub 獲得答案。檢查其互聯網連接，然後刷新。",
       DEPENDENCY_ALERTS_UNSUPPORTED_REPOSITORY:
         "該專案的原始遠端遺失或不在 github.com 上。依賴警報需要 github.com 儲存庫；檢查`git remote -v`。",
       DEPENDENCY_ALERTS_SCOPE_CHANGED:
         "儲存庫、警報或對話已變更。您的草稿將會保留。在重試之前請檢查來源和目標。",
-      DEPENDENCY_ALERTS_INVALID_RESPONSE:
-        "GitHub 回傳了不受支援或過大的警報響應。刷新再試一次。",
-      DEPENDENCY_ALERTS_NO_REPLY:
-        "運行該項目的計算機沒有返回警報。檢查與其的連接，然後刷新。",
+      DEPENDENCY_ALERTS_INVALID_RESPONSE: "GitHub 回傳了不受支援或過大的警報響應。刷新再試一次。",
+      DEPENDENCY_ALERTS_NO_REPLY: "運行該項目的計算機沒有返回警報。檢查與其的連接，然後刷新。",
       DEPENDENCY_ALERTS_UNAVAILABLE:
         "無法讀取警報。在此計算機上的此項目中，執行 `gh api repos/{owner}/{repo}/dependabot/alerts` 以查看 GitHub 的答案。",
     },

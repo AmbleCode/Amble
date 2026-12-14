@@ -9,16 +9,13 @@ export const id = {
       "GitHub Peringatan Dependabot untuk repositori ini. Dampak proyek memerlukan penyelidikan.",
     refresh: "Segarkan peringatan",
     reading: "Membaca peringatan…",
-    updateHost:
-      "Perbarui Amble di komputer ini untuk membaca peringatan ketergantungan.",
+    updateHost: "Perbarui Amble di komputer ini untuk membaca peringatan ketergantungan.",
     connect: "Hubungkan ke komputer ini untuk membaca peringatan.",
     initial:
       "Segarkan untuk membaca peringatan menggunakan login GitHub CLI yang ada di komputer ini.",
-    needsFullAccess:
-      "Peringatan ketergantungan memerlukan Akses Penuh ke komputer dan proyek ini.",
+    needsFullAccess: "Peringatan ketergantungan memerlukan Akses Penuh ke komputer dan proyek ini.",
     readAt: "{{repository}} · Baca {{time}}",
-    partial:
-      "Menampilkan 50 lansiran terbaru yang diperbarui. Ini adalah sebagian daftar.",
+    partial: "Menampilkan 50 lansiran terbaru yang diperbarui. Ini adalah sebagian daftar.",
     severityLabel: "Tingkat",
     chooseSeverity: "Pilih tingkat keparahan",
     noSeverities: "Tidak ada tingkat keparahan yang tersedia.",
@@ -47,8 +44,7 @@ export const id = {
     prepare: "Siapkan rancangan perbaikan",
     draftField: "Perbaiki draf",
     draftAccessibility: "Draf perbaikan ketergantungan",
-    draftHint:
-      "Tinjau dan edit, lalu tambahkan ke percakapan Anda. Pengiriman tetap eksplisit.",
+    draftHint: "Tinjau dan edit, lalu tambahkan ke percakapan Anda. Pengiriman tetap eksplisit.",
     add: "Tambahkan ke draf percakapan",
     clear: "Hapus draf perbaikan",
     notice: {
@@ -104,8 +100,7 @@ export const id = {
     failed: "Pencarian gagal: {{message}}",
   },
   paneFind: {
-    connectionFailure:
-      "Tidak dapat menelusuri obrolan ini. Periksa koneksi host dan coba lagi.",
+    connectionFailure: "Tidak dapat menelusuri obrolan ini. Periksa koneksi host dan coba lagi.",
     historyChangedFailure: "Obrolan berubah saat mencari. Cari lagi.",
     revealFailure: "Tidak dapat menampilkan pertandingan ini. Mencoba kembali.",
     searching: "Mencari…",
@@ -170,8 +165,7 @@ export const id = {
       daemonClientDisconnected: "Klien Daemon terputus",
       noFileFound: "Tidak ada file yang ditemukan untuk {{token}}",
       folderOutsideWorkspace: "{{path}} berada di luar ruang kerja ini",
-      unexpectedDictationError:
-        "Terjadi kesalahan tak terduga saat menangani dikte.",
+      unexpectedDictationError: "Terjadi kesalahan tak terduga saat menangani dikte.",
       hostNotConnected: "Tuan rumah tidak terhubung",
     },
     connectionStatus: {
@@ -216,8 +210,7 @@ export const id = {
       groupByStatus: "Kelompokkan berdasarkan status",
       copyBrowserHostName: "Salin nama host browser",
       profileGroupLabel: "Profil",
-      profileSearchKeywords:
-        "profil terapkan profil agen profil yang telah ditetapkan sebelumnya",
+      profileSearchKeywords: "profil terapkan profil agen profil yang telah ditetapkan sebelumnya",
       modelGroupLabel: "Model",
       modelSearchKeywords: "ganti model ganti model set model pilih model",
       thinkingGroupLabel: "Berpikir",
@@ -234,8 +227,7 @@ export const id = {
   },
   composer: {
     placeholders: {
-      desktop:
-        "Kirim pesan ke agen, tandai @files, atau gunakan /commands dan /skills",
+      desktop: "Kirim pesan ke agen, tandai @files, atau gunakan /commands dan /skills",
       mobile: "Pesan, @files, /commands",
       fallback: "Pesan...",
       terminal: "Prompt",
@@ -318,16 +310,14 @@ export const id = {
       addMedia: "Tambahkan foto atau video",
     },
     errors: {
-      removePluginCommandAttachments:
-        "Hapus lampiran untuk menjalankan /{{command}}.",
+      removePluginCommandAttachments: "Hapus lampiran untuk menjalankan /{{command}}.",
       failedToSend: "Gagal mengirim pesan",
       failedToCreateAgent: "Gagal membuat agen",
       noHostSelected: "Tidak ada tuan rumah yang dipilih",
       initialPromptRequired: "Perintah awal diperlukan",
       alreadyLoading: "Sudah memuat",
       uploadFailed: "Gagal mengunggah file",
-      noClipboardImage:
-        "Tidak ada gambar di clipboard saat ini. Coba tempel dari keyboard Anda.",
+      noClipboardImage: "Tidak ada gambar di clipboard saat ini. Coba tempel dari keyboard Anda.",
       pasteImageFailed: "Gagal menempelkan gambar",
       fileTooLarge: "{{fileName}} terlalu besar (maks {{size}})",
     },
@@ -338,13 +328,10 @@ export const id = {
     clientCommands: {
       archiveAgent: "Arsipkan agen saat ini",
       freshDraft: "Arsipkan agen ini dan mulai draf baru",
-      sendLater:
-        "Antri pesan ini untuk sementara waktu atau saat penggunaan disetel ulang",
-      togglePet:
-        "Menampilkan atau menyembunyikan hewan peliharaan yang mengambang",
+      sendLater: "Antri pesan ini untuk sementara waktu atau saat penggunaan disetel ulang",
+      togglePet: "Menampilkan atau menyembunyikan hewan peliharaan yang mengambang",
       hatchPet: "Tetaskan hewan peliharaan baru dari deskripsi",
-      orchestration:
-        "Jalankan satu tugas di model host ini dan perangkat Anda yang lain",
+      orchestration: "Jalankan satu tugas di model host ini dan perangkat Anda yang lain",
     },
     github: {
       searching: "Mencari...",
@@ -438,8 +425,7 @@ export const id = {
       preparingSession: "Mempersiapkan sesi {{serverLabel}}...",
       connecting: "Menghubungkan ke {{serverLabel}}...",
       showSoon: "Kami akan menunjukkan agen ini sebentar lagi.",
-      showWhenOnline:
-        "Kami akan menunjukkan agen ini setelah tuan rumah online.",
+      showWhenOnline: "Kami akan menunjukkan agen ini setelah tuan rumah online.",
       reconnectingTo: "Menyambungkan kembali ke {{serverLabel}}...",
       showAgainWhenReachable:
         "Kami akan menunjukkan agen ini lagi segera setelah tuan rumah dapat dihubungi.",
@@ -479,8 +465,7 @@ export const id = {
     submit: "Jadwal",
     scheduling: "Penjadwalan...",
     whenLabel: "Kapan",
-    whenHint:
-      "Penundaan (2 jam, 45 menit), waktu (21:30), tanggal (10-12-2026) atau reset.",
+    whenHint: "Penundaan (2 jam, 45 menit), waktu (21:30), tanggal (10-12-2026) atau reset.",
     whenPlaceholder: "2 jam, 21:30, 10-12-2026 atau reset",
     whenInvalid: "Gunakan 2 jam, 21:30, 10-12-2026 atau setel ulang.",
     open: "Kirim nanti",
@@ -509,14 +494,12 @@ export const id = {
     },
     archiveSheet: {
       hostOffline: "Tuan rumah secara offline",
-      runningAgent:
-        "Agen ini masih berjalan. Mengarsipkannya akan menghentikan agen.",
+      runningAgent: "Agen ini masih berjalan. Mengarsipkannya akan menghentikan agen.",
       archive: "Arsipkan",
       title: "Agen arsip?",
       message:
         "Pengarsipan menghentikan agen ini dan menghapusnya dari daftar aktif di semua perangkat yang terhubung. Subagen yang dikelola juga dapat diarsipkan. Percakapan tetap disimpan di Obrolan yang diarsipkan, tempat Anda dapat membatalkan pengarsipannya.",
-      failed:
-        "Tidak dapat mengarsipkan agen. Periksa koneksi komputer dan coba lagi.",
+      failed: "Tidak dapat mengarsipkan agen. Periksa koneksi komputer dan coba lagi.",
     },
   },
   message: {
@@ -572,8 +555,7 @@ export const id = {
       details: "Detail",
     },
     dictation: {
-      insecureContext:
-        "Buka Amble melalui HTTPS atau localhost untuk menggunakan mikrofon.",
+      insecureContext: "Buka Amble melalui HTTPS atau localhost untuk menggunakan mikrofon.",
       unsupported: "Dikte tidak tersedia di browser ini.",
       noMicrophone: "Hubungkan mikrofon dan coba lagi.",
       permissionDenied: "Izinkan akses mikrofon dan coba lagi.",
@@ -590,8 +572,7 @@ export const id = {
       liveDone: "Dikte menambahkan {{count}} kata.",
       liveDone_one: "Dikte menambahkan {{count}} kata.",
       liveDone_other: "Dikte menambahkan {{count}} kata.",
-      liveFailedKept:
-        "Dikte gagal. Kata-kata yang dikenali sejauh ini disimpan dalam pesan.",
+      liveFailedKept: "Dikte gagal. Kata-kata yang dikenali sejauh ini disimpan dalam pesan.",
     },
     question: {
       responseFailed: "Tidak dapat mengirimkan tanggapan Anda. Coba lagi.",
@@ -636,8 +617,7 @@ export const id = {
     },
     providerSwitch: {
       switched: "Beralih dari {{from}} ke {{to}}",
-      contextSummary:
-        "{{count}} item yang ditransfer ({{chars}} / {{budget}} karakter)",
+      contextSummary: "{{count}} item yang ditransfer ({{chars}} / {{budget}} karakter)",
       trimmed: "Dipangkas: {{reasons}}",
       reasonTailWindow: "sejarah yang lebih tua di luar jendela",
       reasonCharBudget: "anggaran karakter",
@@ -718,19 +698,16 @@ export const id = {
         "Hanya teks percakapan yang disertakan. Gambar, file, keluaran alat, dan cabang alternatif tidak ditransfer.",
       truncated:
         "Pratinjau ini hanya mencakup karakter {{limit}} terbaru. Tinjau atau edit konteks persisnya di bawah sebelum melanjutkan.",
-      omittedConversations:
-        "Percakapan {{count}} tidak memiliki teks yang didukung dan dilewati.",
+      omittedConversations: "Percakapan {{count}} tidak memiliki teks yang didukung dan dilewati.",
       context: "Konteks untuk dikirim",
       contextRequired: "Tambahkan konteks percakapan sebelum melanjutkan.",
       requestRequired: "Jelaskan langkah selanjutnya sebelum melanjutkan.",
       project: "Proyek",
       chooseProject: "Pilih proyek",
-      noProjects:
-        "Tambahkan atau buka proyek di komputer ini untuk melanjutkan konteks ini.",
+      noProjects: "Tambahkan atau buka proyek di komputer ini untuk melanjutkan konteks ini.",
       provider: "Lanjutkan menggunakan",
       chooseProvider: "Pilih perangkat lunak agen",
-      noProviders:
-        "Hubungkan perangkat lunak agen di AI & Agen untuk melanjutkan.",
+      noProviders: "Hubungkan perangkat lunak agen di AI & Agen untuk melanjutkan.",
       loadingProviders: "Memeriksa perangkat lunak agen yang tersedia…",
       providerUnavailable:
         "Perangkat lunak agen yang dipilih tidak tersedia. Hubungkan kembali atau pilih yang lain.",
@@ -758,8 +735,7 @@ export const id = {
         archiveTooLarge:
           "ZIP ini melebihi batas impor. Pilih ekspor yang lebih kecil atau satu file percakapan.",
         unsupportedFile: "Pilih satu JSON, ekspor percakapan teks atau ZIP.",
-        readFailed:
-          "File tidak dapat dibuka. Pilih lagi atau tempel percakapan.",
+        readFailed: "File tidak dapat dibuka. Pilih lagi atau tempel percakapan.",
         tooLarge:
           "Gunakan ekspor yang lebih kecil atau tempel satu percakapan (hingga 2 juta karakter dan 500 percakapan).",
         invalidJson:
@@ -770,8 +746,7 @@ export const id = {
           "Cabang percakapan ChatGPT tidak dapat ditentukan. Tempelkan teks percakapan sebagai gantinya.",
         createFailed:
           "Sesi tidak dapat dibuat. Periksa koneksi dan coba lagi; mencoba kembali konteks yang tidak diubah akan menggunakan kembali permintaan yang sama.",
-        contextTooLarge:
-          "Persingkat konteksnya menjadi 24.000 karakter sebelum melanjutkan.",
+        contextTooLarge: "Persingkat konteksnya menjadi 24.000 karakter sebelum melanjutkan.",
         requestTooLarge:
           "Persingkat permintaan berikutnya menjadi 8.000 karakter sebelum melanjutkan.",
       },
@@ -849,8 +824,7 @@ export const id = {
     continuationHint:
       "Pilih sesi yang disimpan di komputer ini. Melanjutkan menggunakan perangkat lunak agen asli dan akun yang tersedia.",
     fromLink: "Dari tautan",
-    recoveryHint:
-      "Impor kembali sesi yang diarsipkan untuk memulihkan percakapannya.",
+    recoveryHint: "Impor kembali sesi yang diarsipkan untuk memulihkan percakapannya.",
   },
   workspace: {
     route: {
@@ -865,8 +839,7 @@ export const id = {
         archivedTitle: "Ruang kerja diarsipkan",
         restoreDescription:
           "Pulihkan {{workspaceName}} untuk kembali ke agennya. Pohon kerjanya akan menggunakan cabang {{branch}}.",
-        restoreWithoutBranchDescription:
-          "Pulihkan {{workspaceName}} untuk kembali ke agennya.",
+        restoreWithoutBranchDescription: "Pulihkan {{workspaceName}} untuk kembali ke agennya.",
         unarchiveDescription:
           "{{workspaceName}} diarsipkan. Batalkan pengarsipan untuk membukanya lagi.",
         restoreAction: "Memulihkan",
@@ -962,10 +935,8 @@ export const id = {
           chip: "Cakupan: {{path}}",
         },
         states: {
-          namesUnavailable:
-            "Pencarian nama file tidak tersedia. Pencarian konten selesai.",
-          contentsUnavailable:
-            "Pencarian konten tidak tersedia. Pencarian nama file selesai.",
+          namesUnavailable: "Pencarian nama file tidak tersedia. Pencarian konten selesai.",
+          contentsUnavailable: "Pencarian konten tidak tersedia. Pencarian nama file selesai.",
           searching: "Mencari...",
           empty: "Tidak Ada Hasil",
           hostUpdate: "Perbarui host untuk mencari file",
@@ -1046,12 +1017,10 @@ export const id = {
         runFailed: "Gagal menjalankan penyiapan ruang kerja",
       },
       empty: {
-        noCommands:
-          "Tidak ada perintah pengaturan yang dijalankan untuk ruang kerja ini.",
+        noCommands: "Tidak ada perintah pengaturan yang dijalankan untuk ruang kerja ini.",
       },
       accessibility: {
-        noCommands:
-          "Tidak ada perintah pengaturan yang dijalankan untuk ruang kerja ini",
+        noCommands: "Tidak ada perintah pengaturan yang dijalankan untuk ruang kerja ini",
         log: "Log pengaturan ruang kerja",
       },
       log: {
@@ -1061,8 +1030,7 @@ export const id = {
     browser: {
       unavailable: {
         title: "Browser hanya untuk desktop",
-        subtitle:
-          "Buka ruang kerja ini di Electron untuk menggunakan browser bawaan.",
+        subtitle: "Buka ruang kerja ini di Electron untuk menggunakan browser bawaan.",
       },
       session: "Sesi peramban {{browserId}}",
       profiles: {
@@ -1115,14 +1083,11 @@ export const id = {
       errors: {
         failedToLoad: "Gagal memuat halaman",
         invalidUrl: "Peramban tidak valid URL",
-        unsupportedProtocol:
-          "Memblokir browser yang tidak didukung URL: {{protocol}}",
+        unsupportedProtocol: "Memblokir browser yang tidak didukung URL: {{protocol}}",
       },
       routing: {
-        tooltipHost:
-          "Menjelajah melalui {{hostName}}. Klik untuk menjelajah secara lokal.",
-        tooltipLocal:
-          "Menjelajah secara lokal. Klik untuk menelusuri {{hostName}}.",
+        tooltipHost: "Menjelajah melalui {{hostName}}. Klik untuk menjelajah secara lokal.",
+        tooltipLocal: "Menjelajah secara lokal. Klik untuk menelusuri {{hostName}}.",
         switchToLocal: "Alihkan perutean browser dari {{hostName}} ke Lokal",
         switchToHost: "Alihkan perutean browser dari Lokal ke {{hostName}}",
       },
@@ -1132,8 +1097,7 @@ export const id = {
         updateTitle: "Perbarui {{hostName}} untuk menelusuri host ini",
         updateDescription: "Host ini belum mendukung proksi browser.",
         offlineTitle: "{{hostName}} sedang offline",
-        offlineDescription:
-          "Tunggu hingga host terhubung kembali atau menjelajah secara lokal.",
+        offlineDescription: "Tunggu hingga host terhubung kembali atau menjelajah secara lokal.",
         errorTitle: "Tidak dapat menghubungkan proksi browser",
         browseLocally: "Jelajahi secara lokal",
       },
@@ -1250,8 +1214,7 @@ export const id = {
           "Tidak dapat memasang kembali panel. Biarkan jendela asli tetap terbuka dan coba lagi.",
         cannotReattach:
           "Simpan panel yang belum disimpan dan tutup pratinjau asli sebelum memasangkannya kembali.",
-        failedToMove:
-          "Tidak dapat memindahkan tab. Itu tetap berada di jendela asli.",
+        failedToMove: "Tidak dapat memindahkan tab. Itu tetap berada di jendela asli.",
       },
       confirmations: {
         close: "Tutup",
@@ -1265,8 +1228,7 @@ export const id = {
         bulkUnsaved:
           "{{count}} tab memiliki perubahan yang belum disimpan. Penutupan akan membuang draf tersebut.",
         closeTerminalTitle: "Tutup terminalnya?",
-        closeTerminalMessage:
-          "Setiap proses yang berjalan di terminal ini akan segera dihentikan.",
+        closeTerminalMessage: "Setiap proses yang berjalan di terminal ini akan segera dihentikan.",
         archiveRunningAgentTitle: "Agen pengelola arsip?",
         archiveRunningAgentMessage:
           "Agen ini masih berjalan. Mengarsipkannya akan menghentikan agen dan menutup tab.",
@@ -1279,8 +1241,7 @@ export const id = {
             "Ini akan mengarsipkan {{agents}} agen dan menutup {{terminals}} terminal. Setiap proses yang berjalan di terminal tertutup akan segera dihentikan.",
           terminalsAndTabs:
             "Ini akan menutup {{terminals}} terminal dan menutup {{tabs}} tab. Setiap proses yang berjalan di terminal tertutup akan segera dihentikan.",
-          agentsAndTabs:
-            "Ini akan mengarsipkan {{agents}} agen dan menutup {{tabs}} tab.",
+          agentsAndTabs: "Ini akan mengarsipkan {{agents}} agen dan menutup {{tabs}} tab.",
           terminals:
             "Ini akan menutup terminal {{terminals}}. Setiap proses yang berjalan di terminal tertutup akan segera dihentikan.",
           tabs: "Ini akan menutup tab {{tabs}}.",
@@ -1312,8 +1273,7 @@ export const id = {
       toasts: {
         workspacePathUnavailable: "Jalur ruang kerja belum tersedia",
         branchNameUnavailable: "Nama cabang tidak tersedia",
-        terminalQueued:
-          "Mempersiapkan ruang kerja, membuka terminal ketika siap...",
+        terminalQueued: "Mempersiapkan ruang kerja, membuka terminal ketika siap...",
         workspacePathCopiedLabel: "Jalur ruang kerja",
         branchNameCopiedLabel: "Nama cabang",
       },
@@ -1445,17 +1405,14 @@ export const id = {
         unavailable: {
           viewPrNoForge:
             "Tampilan {{noun}} tidak tersedia saat ini karena {{brand}} tidak terhubung",
-          pullNoRemote:
-            "Pull tidak tersedia di sini karena cabang ini belum terhubung ke remote",
+          pullNoRemote: "Pull tidak tersedia di sini karena cabang ini belum terhubung ke remote",
           pullDirty:
             "Pull tidak tersedia saat Anda memiliki perubahan lokal, jadi komit atau simpan terlebih dahulu",
           pullUpToDate: "Pull tidak tersedia karena cabang ini sudah terbaru",
-          pushNoRemote:
-            "Push tidak tersedia di sini karena cabang ini belum terhubung ke remote",
+          pushNoRemote: "Push tidak tersedia di sini karena cabang ini belum terhubung ke remote",
           pushBehind:
             "Push belum tersedia karena ada perubahan baru yang perlu dilakukan terlebih dahulu",
-          pushNothing:
-            "Push tidak tersedia karena tidak ada hal baru yang perlu dikirim",
+          pushNothing: "Push tidak tersedia karena tidak ada hal baru yang perlu dikirim",
           pushUpstreamGone:
             "Push tidak tersedia karena cabang yang dilacak ini sudah tidak ada lagi",
           pullAndPushNoRemote:
@@ -1464,12 +1421,10 @@ export const id = {
             "Tarik dan dorong tidak tersedia saat Anda memiliki perubahan lokal, jadi komit atau simpan terlebih dahulu",
           pullAndPushNoIncoming:
             "Tarik dan dorong tidak tersedia karena tidak ada perubahan masuk untuk ditarik terlebih dahulu",
-          pullAndPushInSync:
-            "Tarik dan dorong tidak tersedia karena cabang ini sudah sinkron",
+          pullAndPushInSync: "Tarik dan dorong tidak tersedia karena cabang ini sudah sinkron",
           pullAndPushNothingToPush:
             "Tarik dan dorong tidak tersedia karena tidak ada hal baru yang dikirim setelah penarikan",
-          createPrNoForge:
-            "Buat {{noun}} tidak tersedia saat ini karena {{brand}} tidak terhubung",
+          createPrNoForge: "Buat {{noun}} tidak tersedia saat ini karena {{brand}} tidak terhubung",
           createPrNoCommits:
             "Buat PR tidak tersedia karena cabang ini belum memiliki komitmen baru",
           mergeNoBase:
@@ -1478,26 +1433,22 @@ export const id = {
             "Penggabungan tidak tersedia saat Anda memiliki perubahan lokal, jadi komit atau sembunyikan terlebih dahulu",
           mergeNothing:
             "Penggabungan tidak tersedia karena cabang ini belum memiliki sesuatu yang baru untuk digabungkan",
-          updateNoBase:
-            "Pembaruan tidak tersedia karena kami tidak dapat menentukan cabang dasar",
+          updateNoBase: "Pembaruan tidak tersedia karena kami tidak dapat menentukan cabang dasar",
           updateDirty:
             "Pembaruan tidak tersedia saat Anda memiliki perubahan lokal, jadi komit atau sembunyikan terlebih dahulu",
           updateCurrent:
             "Pembaruan tidak tersedia karena cabang ini sudah diperbarui dengan {{baseRef}}",
-          mergePrNoGithub:
-            "Penggabungan PR tidak tersedia saat ini karena GitHub tidak terhubung",
+          mergePrNoGithub: "Penggabungan PR tidak tersedia saat ini karena GitHub tidak terhubung",
           archiveNotWorktree:
             "Arsip tidak tersedia di sini karena ruang kerja ini tidak dibuat sebagai pohon kerja Amble.",
           mergePrNoForge:
             "Penggabungan {{noun}} tidak tersedia saat ini karena {{brand}} tidak terhubung",
-          mergePrMissing:
-            "Penggabungan PR tidak tersedia karena belum ada permintaan penarikan",
+          mergePrMissing: "Penggabungan PR tidak tersedia karena belum ada permintaan penarikan",
           mergePrDraft:
             "Penggabungan PR tidak tersedia karena permintaan penarikan masih berupa draf",
           mergePrMerged:
             "Penggabungan PR tidak tersedia karena permintaan penarikan sudah digabungkan",
-          mergePrClosed:
-            "Penggabungan PR tidak tersedia karena permintaan penarikan ditutup",
+          mergePrClosed: "Penggabungan PR tidak tersedia karena permintaan penarikan ditutup",
           mergePrConflicts:
             "Penggabungan PR tidak tersedia karena permintaan penarikan mengalami konflik",
           mergePrQueue:
@@ -1527,8 +1478,7 @@ export const id = {
           confirm: "Arsipkan",
           cancel: "Batalkan",
           uncommittedChanges: "Perubahan yang tidak dikomit",
-          uncommittedChangesWithDiff:
-            "Perubahan yang tidak dikomit ({{diffStat}})",
+          uncommittedChangesWithDiff: "Perubahan yang tidak dikomit ({{diffStat}})",
           addedLine: "{{count}} menambahkan baris",
           addedLines: "{{count}} menambahkan baris",
           deletedLine: "{{count}} baris yang dihapus",
@@ -1552,8 +1502,7 @@ export const id = {
         binaryFile: "File biner",
         tooLarge: "Diff terlalu besar untuk ditampilkan",
         previewTooLargeTitle: "Perbedaan ini terlalu besar untuk dipratinjau",
-        previewTooLargeDescription:
-          "Persempit perbandingan untuk melihat pratinjaunya di sini",
+        previewTooLargeDescription: "Persempit perbandingan untuk melihat pratinjaunya di sini",
         unified: "Perbedaan terpadu",
         split: "Perbedaan yang berdampingan",
         switchToUnified: "Beralih ke perbedaan terpadu",
@@ -1715,8 +1664,7 @@ export const id = {
       forgeSetup: {
         installCli: "Instal {{cli}} CLI untuk menggunakan fitur {{brand}}.",
         signIn: "Jalankan {{command}} untuk menggunakan fitur {{brand}}.",
-        generic:
-          "Siapkan {{brand}} pada host ini untuk menggunakan fitur-fiturnya.",
+        generic: "Siapkan {{brand}} pada host ini untuk menggunakan fitur-fiturnya.",
       },
     },
   },
@@ -1927,8 +1875,7 @@ export const id = {
       },
       confirmations: {
         removeTitle: "Hapus proyek?",
-        removeMessage:
-          'Hapus "{{projectName}}" dari sidebar?\n\nFile di disk tidak akan diubah.',
+        removeMessage: 'Hapus "{{projectName}}" dari sidebar?\n\nFile di disk tidak akan diubah.',
         removeConfirm: "Hapus",
         cancel: "Batalkan",
       },
@@ -1980,8 +1927,7 @@ export const id = {
         agentsNeedingAttention: "Agen membutuhkan perhatian",
         openAllRunningChats: "Buka semua obrolan yang sedang berjalan",
         closeFinishedChats_one: "Tutup obrolan yang sudah selesai ({{count}})",
-        closeFinishedChats_other:
-          "Tutup obrolan yang sudah selesai ({{count}})",
+        closeFinishedChats_other: "Tutup obrolan yang sudah selesai ({{count}})",
         closingFinishedChats: "Menutup obrolan yang sudah selesai...",
       },
       confirmations: {
@@ -2012,10 +1958,8 @@ export const id = {
         archivedCount: "{{count}} ruang kerja diarsipkan",
         undoArchive: "Urungkan",
         undoArchiveFailed: "Tidak dapat mengurungkan arsip",
-        closeFinishedChatsDone:
-          "Obrolan yang sudah selesai ditutup ({{count}})",
-        closeFinishedChatsFailed:
-          "Tidak dapat menutup obrolan yang sudah selesai ({{count}})",
+        closeFinishedChatsDone: "Obrolan yang sudah selesai ditutup ({{count}})",
+        closeFinishedChatsFailed: "Tidak dapat menutup obrolan yang sudah selesai ({{count}})",
       },
     },
     tooltips: {
@@ -2026,8 +1970,7 @@ export const id = {
       "shared-apps": "Buka aplikasi yang dibagikan dengan perangkat ini.",
       history: "Temukan dan buka kembali obrolan sebelumnya.",
       schedules: "Jadwalkan tugas dan kelola pekerjaan berulang.",
-      "new-workspace":
-        "Mulai obrolan, pratinjau aplikasi, atau terminal di ruang kerja.",
+      "new-workspace": "Mulai obrolan, pratinjau aplikasi, atau terminal di ruang kerja.",
       dots: "Bots: Agen Amble yang selalu aktif. Berikan tugas kepada agen dan agen akan membagi pekerjaan dan menanganinya secara otomatis di latar belakang.",
       customize: "Kelola keterampilan, plugin, integrasi, dan ekstensi.",
       sidebarLayout: "Pilih item sidebar mana yang muncul dan urutannya.",
@@ -2036,8 +1979,7 @@ export const id = {
       help: "Temukan bantuan, pintasan keyboard, dan alat pemecahan masalah.",
       more: "Buka tindakan impor ruang kerja, akun, pasar, dan obrolan.",
       addProject: "Buat proyek atau tambahkan yang sudah ada.",
-      toggle:
-        "Tampilkan atau sembunyikan bar samping untuk memberikan ruang bagi pekerjaan Anda.",
+      toggle: "Tampilkan atau sembunyikan bar samping untuk memberikan ruang bagi pekerjaan Anda.",
       importSession: "Bawa obrolan agen sebelumnya ke Amble.",
       plugin: "Tindakan dan pandangan disediakan oleh {{name}}.",
     },
@@ -2139,24 +2081,21 @@ export const id = {
       manageProfiles: "Kelola profil",
       submit: "Meluncurkan",
       promptPlaceholder: "Perintah {{name}}",
-      commandPlaceholder:
-        "Jalankan perintah, atau biarkan kosong untuk terminal kosong",
+      commandPlaceholder: "Jalankan perintah, atau biarkan kosong untuk terminal kosong",
       profileLabel: "Profil terminal",
       defaultShell: "Cangkang bawaan",
     },
     intents: {
       label: "Bagaimana memulainya",
       change: "Obrolan",
-      changeDescription:
-        "Jelaskan ide, perbaiki masalah, atau ajukan pertanyaan.",
+      changeDescription: "Jelaskan ide, perbaiki masalah, atau ajukan pertanyaan.",
       try: "Pratinjau",
       tryDescription: "Buka pratinjau aplikasi tanpa memulai agen.",
       terminal: "Terminal",
       terminalDescription: "Jalankan perintah atau mulai shell kosong.",
     },
     emptyWorkspace: "Buat ruang kerja kosong",
-    together:
-      "Aplikasi, percakapan, dan terminal Anda dapat tetap terbuka bersama-sama.",
+    together: "Aplikasi, percakapan, dan terminal Anda dapat tetap terbuka bersama-sama.",
   },
   desktop: {
     windowControls: {
@@ -2182,8 +2121,7 @@ export const id = {
         stop: "Hentikan daemon",
         stopping: "Henti…",
         stopFailed: "Tidak dapat menghentikan daemon",
-        pauseAttached:
-          "Jeda manajemen daemon otomatis? Daemon yang terlampir akan terus berjalan.",
+        pauseAttached: "Jeda manajemen daemon otomatis? Daemon yang terlampir akan terus berjalan.",
         pause: "Jeda manajemen",
         workerUpdated: "Pekerja diperbarui ke {{version}}",
         supervisorRefresh:
@@ -2251,8 +2189,7 @@ export const id = {
         pendingWithVersion: "Pembaruan ditemukan: {{version}}. Mengunduh...",
         pendingWithVersionAndLastChecked:
           "Pembaruan ditemukan: {{version}}. Mengunduh... Terakhir diperiksa di {{time}}.",
-        pendingWithVersionProgress:
-          "Pembaruan ditemukan: {{version}}. Mengunduh... {{percent}}%",
+        pendingWithVersionProgress: "Pembaruan ditemukan: {{version}}. Mengunduh... {{percent}}%",
         pendingWithVersionProgressAndLastChecked:
           "Pembaruan ditemukan: {{version}}. Mengunduh... {{percent}}% Terakhir diperiksa pada {{time}}.",
         downloadAvailableWithVersion: "Pembaruan tersedia: {{version}}",
@@ -2301,8 +2238,7 @@ export const id = {
     },
     rosetta: {
       title: "Unduh versi Apple Silicon",
-      runningIntel:
-        "Anda menjalankan Intel build Amble di bawah Rosetta di Apple Silicon.",
+      runningIntel: "Anda menjalankan Intel build Amble di bawah Rosetta di Apple Silicon.",
       highCpu:
         "Hal ini menyebabkan penggunaan CPU yang tinggi. Unduh versi Apple Silicon untuk memperbaikinya.",
       download: "Unduh",
@@ -2312,21 +2248,17 @@ export const id = {
         allowed: "Pemberitahuan diizinkan oleh OS.",
         denied: "Pemberitahuan ditolak dalam pengaturan sistem.",
         notGranted: "Pemberitahuan belum diberikan.",
-        webOnly:
-          "Status pemberitahuan desktop hanya tersedia pada waktu proses web.",
+        webOnly: "Status pemberitahuan desktop hanya tersedia pada waktu proses web.",
         supported: "Notifikasi desktop didukung.",
         unsupported: "Notifikasi desktop tidak didukung pada platform ini.",
         apiUnavailable: "Notifikasi Web API tidak tersedia di lingkungan ini.",
-        requestsWebOnly:
-          "Permintaan pemberitahuan desktop hanya tersedia pada waktu proses web.",
-        requestUnavailable:
-          "Pemberitahuan Web API requestPermission() tidak tersedia.",
+        requestsWebOnly: "Permintaan pemberitahuan desktop hanya tersedia pada waktu proses web.",
+        requestUnavailable: "Pemberitahuan Web API requestPermission() tidak tersedia.",
         requestFailed: "Gagal meminta izin notifikasi: {{message}}",
         unexpectedState: "Status izin notifikasi tak terduga: {{state}}",
       },
       microphone: {
-        webOnly:
-          "Status mikrofon desktop hanya tersedia pada waktu proses web.",
+        webOnly: "Status mikrofon desktop hanya tersedia pada waktu proses web.",
         navigatorUnavailable: "Navigator tidak tersedia di lingkungan ini.",
         granted: "Akses mikrofon diberikan.",
         denied: "Akses mikrofon ditolak dalam pengaturan sistem.",
@@ -2335,14 +2267,11 @@ export const id = {
         statusApiUnavailable:
           "Status mikrofon API tidak tersedia pada waktu proses ini. Gunakan Permintaan untuk memeriksa akses.",
         queryFailed: "Gagal menanyakan status mikrofon: {{message}}",
-        captureUnavailable:
-          "Pengambilan mikrofon tidak tersedia di lingkungan ini.",
+        captureUnavailable: "Pengambilan mikrofon tidak tersedia di lingkungan ini.",
         permissionApiUnavailable:
           "Status izin API tidak tersedia. Gunakan Permintaan untuk memeriksa akses.",
-        requestsWebOnly:
-          "Permintaan mikrofon desktop hanya tersedia pada runtime web.",
-        captureApiUnavailable:
-          "Pengambilan mikrofon API tidak tersedia di lingkungan ini.",
+        requestsWebOnly: "Permintaan mikrofon desktop hanya tersedia pada runtime web.",
+        captureApiUnavailable: "Pengambilan mikrofon API tidak tersedia di lingkungan ini.",
         requestDenied: "Izin mikrofon ditolak oleh pengguna atau sistem.",
         noDevice: "Tidak ada perangkat mikrofon yang ditemukan.",
         requestFailed: "Gagal meminta izin mikrofon: {{message}}",
@@ -2354,8 +2283,7 @@ export const id = {
       testNotification: {
         title: "Amble tes pemberitahuan",
         body: "Jika Anda dapat melihatnya, notifikasi desktop berfungsi.",
-        notDelivered:
-          "Pemberitahuan tidak terkirim. Periksa Pengaturan Sistem> Pemberitahuan.",
+        notDelivered: "Pemberitahuan tidak terkirim. Periksa Pengaturan Sistem> Pemberitahuan.",
         failed: "Gagal mengirim pemberitahuan.",
       },
     },
@@ -2386,8 +2314,7 @@ export const id = {
     repair: {
       action: "Perbaiki file startup",
       actionBusy: "Memperbaiki file startup...",
-      busyDetail:
-        "Memeriksa file startup dan memastikan tidak ada Amble host yang berjalan.",
+      busyDetail: "Memeriksa file startup dan memastikan tidak ada Amble host yang berjalan.",
       backupKept: "File asli disimpan di {{path}}.",
       results: {
         unavailable:
@@ -2397,22 +2324,18 @@ export const id = {
           filesValid: "File startup sudah valid. Tuan rumah lokal dimulai.",
         },
         notStarted: {
-          repaired:
-            "Memperbaiki file startup, tetapi host lokal tidak memulai.",
+          repaired: "Memperbaiki file startup, tetapi host lokal tidak memulai.",
           filesValid: "File startup sudah valid, dan host lokal tidak memulai.",
         },
         blocked: {
-          startInFlight:
-            "Amble sudah memulai host lokal. Tunggu hingga selesai, lalu coba lagi.",
+          startInFlight: "Amble sudah memulai host lokal. Tunggu hingga selesai, lalu coba lagi.",
           ownerRunning:
             "Host Amble masih berjalan untuk komputer ini, sehingga file startup tidak tersentuh.",
           ownerUnverified:
             "Amble tidak dapat memastikan apakah suatu host sedang berjalan untuk komputer ini, sehingga file startup tidak tersentuh.",
-          fileChanged:
-            "File startup berubah saat sedang diperiksa, jadi tidak ada yang diganti.",
+          fileChanged: "File startup berubah saat sedang diperiksa, jadi tidak ada yang diganti.",
           unsupportedFile: "Amble tidak akan menggantikan file ini.",
-          readFailed:
-            "Amble tidak dapat membaca file startup, jadi tidak ada yang diganti.",
+          readFailed: "Amble tidak dapat membaca file startup, jadi tidak ada yang diganti.",
           replaceFailed:
             "Amble tidak dapat mengganti file startup, jadi tidak ada yang dipindahkan.",
         },
@@ -2422,10 +2345,8 @@ export const id = {
         confirmNoHost:
           "Konfirmasikan bahwa tidak ada Amble host yang berjalan untuk komputer ini, lalu coba lagi.",
         retryRepair: "Pilih Perbaiki file startup lagi.",
-        inspectFile:
-          "Periksa file di bawah ini dan hapus atau ganti namanya sendiri.",
-        permissions:
-          "Periksa apakah Amble dapat menulis ke folder itu, lalu coba lagi.",
+        inspectFile: "Periksa file di bawah ini dan hapus atau ganti namanya sendiri.",
+        permissions: "Periksa apakah Amble dapat menulis ke folder itu, lalu coba lagi.",
       },
     },
   },
@@ -2437,8 +2358,7 @@ export const id = {
       },
       importSession: {
         title: "Sesi impor",
-        description:
-          "Buka Kode Claude, Codex atau sesi lain yang Anda mulai di terminal",
+        description: "Buka Kode Claude, Codex atau sesi lain yang Anda mulai di terminal",
       },
       setupProviders: {
         title: "Penyedia pengaturan",
@@ -2464,13 +2384,11 @@ export const id = {
   },
   branchSwitcher: {
     triggerTooltip: "Ganti cabang ruang kerja",
-    currentBranch:
-      "Cabang saat ini: {{branchName}}. Tekan untuk berpindah cabang.",
+    currentBranch: "Cabang saat ini: {{branchName}}. Tekan untuk berpindah cabang.",
     placeholder: "Beralih cabang...",
     searchPlaceholder: "Filter cabang...",
     empty: "Tidak ada cabang yang ditemukan.",
-    failedToLoad:
-      "Tidak dapat memuat cabang. Buka kembali alat pilih untuk mencoba lagi.",
+    failedToLoad: "Tidak dapat memuat cabang. Buka kembali alat pilih untuk mencoba lagi.",
     title: "Beralih cabang",
     uncommittedTitle: "Perubahan yang tidak dikomit",
     uncommittedMessage:
@@ -2504,8 +2422,7 @@ export const id = {
   },
   imageAttachmentPicker: {
     permissionTitle: "Izin diperlukan",
-    permissionMessage:
-      "Harap izinkan akses ke perpustakaan foto Anda untuk melampirkan gambar.",
+    permissionMessage: "Harap izinkan akses ke perpustakaan foto Anda untuk melampirkan gambar.",
     errorTitle: "Galat",
     failedToSelect: "Gagal memilih gambar",
     dialogTitle: "Lampirkan gambar",
@@ -2560,8 +2477,7 @@ export const id = {
         orchestration: {
           label: "Orkestrasi",
           title: "Biarkan agen menggunakan Amble",
-          description:
-            "Biarkan agen Anda membuat ruang kerja dan berbicara dengan agen lain",
+          description: "Biarkan agen Anda membuat ruang kerja dan berbicara dengan agen lain",
         },
         phone: {
           label: "Seluler",
@@ -2590,13 +2506,11 @@ export const id = {
           designHint: "Rancang dan buat tiruan antarmuka bersama agen Anda.",
           videoHint: "Edit video di panel utama dengan bantuan agen Amble.",
           none: "Tidak ada add-on yang tersedia untuk diunduh saat ini. Anda dapat menemukannya nanti di Pengaturan > Plugin.",
-          failed:
-            "Beberapa add-on tidak diinstal. Coba lagi, atau matikan untuk melewatinya.",
+          failed: "Beberapa add-on tidak diinstal. Coba lagi, atau matikan untuk melewatinya.",
           installed: "Sudah ada di komputer ini",
           installing: "Mengunduh dan menginstal…",
           done: "Terpasang",
-          skipped:
-            "Dilewati. Anda dapat menginstalnya nanti di Pengaturan > Plugin.",
+          skipped: "Dilewati. Anda dapat menginstalnya nanti di Pengaturan > Plugin.",
           retry: "Coba lagi",
           later:
             "Komputer ini tidak dapat mengunduh add-on dari sini. Instal nanti dari Pengaturan> Plugin.",
@@ -2665,18 +2579,15 @@ export const id = {
       "Daftar ini dapat berisi hingga 100 koneksi. Hapus satu untuk menambahkan yang lain.",
     keySelectionUnavailable:
       "Perbarui Amble di komputer ini untuk menambah atau menghapus koneksi dari peralihan otomatis.",
-    keySelectionSaveFailed:
-      "Tidak dapat menyimpan daftar. Pilihan sebelumnya masih digunakan.",
+    keySelectionSaveFailed: "Tidak dapat menyimpan daftar. Pilihan sebelumnya masih digunakan.",
     keyOrder: "Urutan kunci",
     editKeyOrder: "Sunting pesanan",
     hideKeyOrder: "Selesai",
     moveKeyUp: "Pindahkan {{key}} ke atas",
     moveKeyDown: "Pindahkan {{key}} ke bawah",
     keyMoved: "{{key}} dipindahkan ke posisi {{position}}",
-    keyOrderSaveFailed:
-      "Tidak dapat menyimpan urutan kunci. Pesanan sebelumnya masih digunakan.",
-    keyOrderUnavailable:
-      "Perbarui Amble di komputer ini untuk mengubah urutan kunci",
+    keyOrderSaveFailed: "Tidak dapat menyimpan urutan kunci. Pesanan sebelumnya masih digunakan.",
+    keyOrderUnavailable: "Perbarui Amble di komputer ini untuk mengubah urutan kunci",
     keyOrderDraftScope: "Digunakan untuk percakapan baru di perangkat ini",
     keyOrderAgentScope: "Digunakan untuk percakapan ini",
     keyCount: "tombol {{count}}",
@@ -2695,14 +2606,11 @@ export const id = {
     automaticConnectionSwitchingHint:
       "Gunakan akun berikutnya atau kunci API setelah batas penggunaan atau kegagalan otentikasi",
     automaticConnectionScope: "Akun masuk dan kunci API untuk penyedia ini",
-    automaticAccountScope:
-      "Akun masuk hanya untuk penyedia ini. API kunci tidak disertakan.",
+    automaticAccountScope: "Akun masuk hanya untuk penyedia ini. API kunci tidak disertakan.",
     noSharedAccountModels:
       "Akun-akun ini tidak memiliki model yang sama. Pilih akun untuk menggunakan modelnya.",
-    switchingEmptyModels:
-      "Tambahkan koneksi untuk memilih model peralihan otomatis.",
-    switchingRemovalHint:
-      "Menghapus dari daftar ini akan menjaga koneksi tetap tersimpan.",
+    switchingEmptyModels: "Tambahkan koneksi untuk memilih model peralihan otomatis.",
+    switchingRemovalHint: "Menghapus dari daftar ini akan menjaga koneksi tetap tersimpan.",
     automaticKeySwitchingHint:
       "Gunakan kunci tersimpan berikutnya setelah batas kecepatan atau kegagalan kunci",
     automaticKeysShort: "otomatis",
@@ -2711,8 +2619,7 @@ export const id = {
     sharedModels: "Model bersama",
     noSharedModels:
       "Kunci-kunci ini tidak memiliki model yang sama. Pilih model dari kunci individual atau ubah kunci tersimpan Anda di Koneksi.",
-    automaticKeyScope:
-      "Hanya kunci yang disimpan. Koneksi masuk tidak disertakan.",
+    automaticKeyScope: "Hanya kunci yang disimpan. Koneksi masuk tidak disertakan.",
   },
   providerCatalog: {
     title: "Tambahkan penyedia",
@@ -2746,8 +2653,7 @@ export const id = {
       initialPromptRequired: "Perintah awal diperlukan",
       noProviders: "Tidak ada penyedia yang tersedia pada host yang dipilih",
       modelDefaultsLoading: "Default model masih dimuat",
-      noModelAvailable:
-        "Tidak ada model yang tersedia untuk penyedia yang dipilih",
+      noModelAvailable: "Tidak ada model yang tersedia untuk penyedia yang dipilih",
       workspaceDirectoryNotFound: "Direktori ruang kerja tidak ditemukan",
       hostDisconnected: "Tuan rumah tidak terhubung",
     },
@@ -2772,8 +2678,7 @@ export const id = {
       refresh: "Muat ulang",
       refreshing: "Menyegarkan...",
       waiting: "Menunggu Tailscale untuk memulai di host ini",
-      alwaysOn:
-        "Selalu aktif, karena host ini sudah menerima koneksi Tailscale",
+      alwaysOn: "Selalu aktif, karena host ini sudah menerima koneksi Tailscale",
       socket: "Tidak aktif, karena host ini mendengarkan pada soket lokal",
       launch: "Dikendalikan oleh perintah yang memulai host ini",
       update: "Perbarui host ini untuk menggunakan Tailscale",
@@ -2796,8 +2701,7 @@ export const id = {
       updateTitle: "Perbarui host ini untuk melihat klien yang terhubung",
       updateHint: "Host ini belum melaporkan klien yang terhubung",
       permissionTitle: "Manajemen akses diperlukan",
-      permissionHint:
-        "Sesi Anda tidak memiliki izin untuk melihat klien yang terhubung",
+      permissionHint: "Sesi Anda tidak memiliki izin untuk melihat klien yang terhubung",
       errorTitle: "Tidak dapat memuat klien yang terhubung",
     },
     hosts: {
@@ -2853,8 +2757,7 @@ export const id = {
       hoursAgo: "{{count}}jam yang lalu",
       daysAgo: "{{count}}hari yang lalu",
     },
-    relayPaidHint:
-      "Premium ke atas. Koneksi gratis melalui jaringan lokal Anda atau Tailscale.",
+    relayPaidHint: "Premium ke atas. Koneksi gratis melalui jaringan lokal Anda atau Tailscale.",
   },
   pairing: {
     hostPassword: {
@@ -2902,8 +2805,7 @@ export const id = {
         description: "Koneksi relai terenkripsi.",
       },
       methodsLabel: "Metode koneksi",
-      intentPrompt:
-        "Lanjutkan pekerjaan Anda dengan menghubungkan ke Amble di komputer lain.",
+      intentPrompt: "Lanjutkan pekerjaan Anda dengan menghubungkan ke Amble di komputer lain.",
     },
     direct: {
       title: "Koneksi langsung",
@@ -2935,14 +2837,11 @@ export const id = {
         invalidConnection: "Koneksi tidak valid",
         failedTitle: "Koneksi gagal",
         failedToConnect: "Kami gagal terhubung ke {{endpoint}}.",
-        noAdditionalDetails:
-          "{{detail}} (tidak ada detail tambahan yang diberikan)",
+        noAdditionalDetails: "{{detail}} (tidak ada detail tambahan yang diberikan)",
         timedOut: "Waktu koneksi habis. Periksa host/port dan jaringan Anda.",
         refused: "Koneksi ditolak. Apakah server berjalan di alamat ini?",
-        hostNotFound:
-          "Tuan rumah tidak ditemukan. Periksa nama host dan coba lagi.",
-        hostUnreachable:
-          "Tuan rumah tidak dapat dihubungi. Periksa jaringan dan firewall Anda.",
+        hostNotFound: "Tuan rumah tidak ditemukan. Periksa nama host dan coba lagi.",
+        hostUnreachable: "Tuan rumah tidak dapat dihubungi. Periksa jaringan dan firewall Anda.",
         tlsError:
           "kesalahan TLS. Koneksi langsung menggunakan SSL hanya ketika terminator TLS berada di depan daemon.",
         unableToConnect:
@@ -3014,8 +2913,7 @@ export const id = {
     device: {
       loadingOffer: "Memuat tawaran penyandingan...",
       failedToLoadOffer: "Gagal memuat penawaran penyandingan.",
-      relayDisabled:
-        "Relai tidak diaktifkan. Aktifkan relai untuk memasangkan perangkat.",
+      relayDisabled: "Relai tidak diaktifkan. Aktifkan relai untuk memasangkan perangkat.",
       enableTitle: "Aktifkan relai?",
       enableDescription:
         "Relay memungkinkan perangkat ini terhubung dari mana saja. Lalu lintas penyandingan dienkripsi ujung ke ujung.",
@@ -3028,8 +2926,7 @@ export const id = {
         "Tanpa relai, sambungkan langsung melalui TCP, Tailscale, atau VPN lain. Tidak ada kode QR yang dibuat.",
       tailscaleDocs: "Siapkan Tailscale",
       tailscaleDocsAccessibility: "Baca cara menghubungkan melalui Tailscale",
-      updateRequired:
-        "Perbarui host untuk mengaktifkan relai dari Amble Desktop.",
+      updateRequired: "Perbarui host untuk mengaktifkan relai dari Amble Desktop.",
       unavailable: "Penawaran penyandingan tidak tersedia.",
       hint: "Pindai kode QR ini dengan Amble di ponsel Anda, atau salin tautan di bawah.",
       securityWarning:
@@ -3063,13 +2960,11 @@ export const id = {
       "Hanya hasil edit yang disimpan oleh agen ini yang dapat dipulihkan. Perintah dan pengeditan lainnya mungkin tetap ada.",
     descriptions: {
       conversation: "Kembali ke pesan ini. File saat ini tetap apa adanya.",
-      files:
-        "Kembalikan hasil edit file yang dilacak ke titik ini. Obrolan tetap apa adanya.",
+      files: "Kembalikan hasil edit file yang dilacak ke titik ini. Obrolan tetap apa adanya.",
       both: "Kembali ke pesan ini dan pulihkan hasil edit file yang dilacak.",
     },
     review: "Tinjau perubahan",
-    reviewHint:
-      "Lihat file yang diedit sebelum memutuskan apa yang akan disimpan",
+    reviewHint: "Lihat file yang diedit sebelum memutuskan apa yang akan disimpan",
   },
   diffViewer: {
     empty: "Tidak ada perubahan untuk ditampilkan",
@@ -3092,14 +2987,12 @@ export const id = {
     shareFileNamed: "Bagikan {{fileName}}",
     saveOrShare: "Simpan atau bagikan",
     readyToShare: "Siap untuk disimpan atau dibagikan",
-    shareFailed:
-      "File tidak dapat dibagikan. Coba lagi, atau unduh lagi. (UNDUH_SHARE_FAILED)",
+    shareFailed: "File tidak dapat dibagikan. Coba lagi, atau unduh lagi. (UNDUH_SHARE_FAILED)",
     open: "Buka",
     showInFolder: "Tampilkan di folder",
     openFailed:
       "File yang disimpan tidak dapat dibuka. Coba lagi atau tampilkan di foldernya. (UNDUH_OPEN_GAGAL)",
-    revealFailed:
-      "File yang disimpan tidak dapat ditampilkan. Coba lagi. (UNDUH_REVEAL_FAILED)",
+    revealFailed: "File yang disimpan tidak dapat ditampilkan. Coba lagi. (UNDUH_REVEAL_FAILED)",
     relayWarningTitle: "Pengunduhan relai belum disiapkan",
     relayWarningMessage:
       "Hubungkan langsung ke komputer ini, lalu coba Unduh lagi. Tidak ada file yang diunduh.",
@@ -3144,8 +3037,7 @@ export const id = {
     rowStateReadyToReview: "siap untuk ditinjau",
     rowStateFailed: "gagal",
     modelNotReported: "Model tidak dilaporkan",
-    modelNotReportedExplanation:
-      "Penyedia tidak melaporkan model untuk giliran ini.",
+    modelNotReportedExplanation: "Penyedia tidak melaporkan model untuk giliran ini.",
     rowModelAccessibility: "model {{model}}",
     parentSubagentAction: "Kembali ke subagen induk",
     parentAgentAction: "Kembali ke percakapan orang tua",
@@ -3187,8 +3079,7 @@ export const id = {
       noPreview: "Tidak ada pratinjau yang tersedia",
       binaryPreviewUnavailable: "Pratinjau biner tidak tersedia",
       tooLargeToDisplay: "File ini terlalu besar untuk ditampilkan",
-      documentUnsupported:
-        "File {{type}} tidak dapat ditampilkan di perangkat ini",
+      documentUnsupported: "File {{type}} tidak dapat ditampilkan di perangkat ini",
       failedToLoad: "Gagal memuat file",
       notFound: "Berkas tidak ditemukan",
       failedToLoadPreview: "Gagal memuat pratinjau file",
@@ -3206,8 +3097,7 @@ export const id = {
         cursor: "Baris {{line}}, kolom {{column}}",
         deletedTitle: "File dihapus pada disk",
         preservedDescription: "Salinan terbukanya disimpan.",
-        conflictDescription:
-          "Buffer lokal dipertahankan. Pilih versi mana yang akan disimpan.",
+        conflictDescription: "Buffer lokal dipertahankan. Pilih versi mana yang akan disimpan.",
         overwrite: "Timpa",
         reload: "Muat ulang",
         reloadTitle: "Muat ulang dari disk?",
@@ -3229,8 +3119,7 @@ export const id = {
         single: "Satu halaman",
         print: "Mencetak",
         preparingPrint: "Mempersiapkan PDF untuk dicetak…",
-        printFailed:
-          "PDF ini tidak dapat dicetak. Unduh dan cetak dalam aplikasi PDF.",
+        printFailed: "PDF ini tidak dapat dicetak. Unduh dan cetak dalam aplikasi PDF.",
         zoom: "Perbesar",
         title: "Pembaca PDF",
         previous: "Halaman sebelumnya",
@@ -3239,8 +3128,7 @@ export const id = {
         zoomIn: "Perbesar",
         zoomOut: "Perkecil",
         fit: "Lebar pas",
-        failed:
-          "PDF ini tidak dapat ditampilkan. Coba unduh dan buka di aplikasi PDF.",
+        failed: "PDF ini tidak dapat ditampilkan. Coba unduh dan buka di aplikasi PDF.",
         password: "kata sandi PDF",
         unlock: "Buka PDF",
         wrongPassword: "Kata sandi salah. Coba lagi.",
@@ -3304,8 +3192,7 @@ export const id = {
         metadataScanLimit:
           "Metadata Git terlalu besar untuk dipindai dengan aman. Di komputer yang dipilih, jalankan `git maintenance run` di repositori ini (atau pindahkan data alat berukuran besar dari folder .git), lalu coba lagi.",
         maintenanceOptimize: "Optimalkan repositori",
-        maintenanceOrTerminal:
-          "Atau jalankan ini di terminal pada komputer yang dipilih:",
+        maintenanceOrTerminal: "Atau jalankan ini di terminal pada komputer yang dipilih:",
         maintenanceCopyCommand: "Salin perintah",
         maintenanceReviewTitle: "Optimalkan repositori ini?",
         maintenanceReviewBody:
@@ -3313,17 +3200,13 @@ export const id = {
         maintenanceConfirm: "Jalankan pemeliharaan",
         maintenanceNotNow: "Jangan sekarang",
         maintenancePlanning: "Memeriksa repositori…",
-        maintenanceRunning:
-          "Mengoptimalkan… langkah {{current}} dari {{total}}",
+        maintenanceRunning: "Mengoptimalkan… langkah {{current}} dari {{total}}",
         maintenanceStop: "Hentikan",
-        maintenanceDone:
-          "Dioptimalkan. Entri {{before}} → {{after}}. Memuat ulang…",
+        maintenanceDone: "Dioptimalkan. Entri {{before}} → {{after}}. Memuat ulang…",
         maintenanceFailed:
           "Pemeliharaan belum selesai. Tidak ada yang dihapus. Coba lagi atau jalankan perintah di terminal.",
-        maintenanceCancelled:
-          "Pemeliharaan dihentikan. Tidak ada yang dihapus.",
-        maintenanceUnavailable:
-          "Optimize tidak tersedia untuk repositori atau komputer ini.",
+        maintenanceCancelled: "Pemeliharaan dihentikan. Tidak ada yang dihapus.",
+        maintenanceUnavailable: "Optimize tidak tersedia untuk repositori atau komputer ini.",
         maintenancePruneNote:
           "git worktree prune menghapus registrasi pohon kerja tertaut yang foldernya hilang. Tidak ada file pohon kerja yang dihapus dan cabangnya tetap ada.",
         maintenancePruneCount:
@@ -3349,8 +3232,7 @@ export const id = {
           "Keputusan Akses Penuh berlaku untuk penghapusan lokal dan penggantian nama dalam proyek ini. Perlindungan jarak jauh dikelola secara terpisah.",
         localProtectionRef: "Referensi cabang lokal lengkap",
         localProtectionInspect: "Periksa perlindungan lokal",
-        localProtectionRetry:
-          "Periksa kembali perlindungan lokal sebelum perubahan lainnya.",
+        localProtectionRetry: "Periksa kembali perlindungan lokal sebelum perubahan lainnya.",
         localProtectionSave: "Simpan perlindungan cabang lokal",
         localProtectionEffect:
           "Tandai {{ref}} dalam proyek {{project}} sebagai {{status}}. Keputusan yang dilindungi atau tidak diketahui memblokir penghapusan dan penggantian nama lokal, termasuk penggantian nama menjadi nama ini.",
@@ -3362,27 +3244,23 @@ export const id = {
         remoteCleanupExample: "Misalnya, refs/heads/main",
         remoteCleanupInspect: "Periksa cabang jarak jauh yang digabungkan",
         remoteCleanupReview: "Tinjau pembersihan cabang jarak jauh",
-        remoteCleanupRetry:
-          "Periksa kembali cabang dan pangkalan sebelum pembersihan lainnya.",
+        remoteCleanupRetry: "Periksa kembali cabang dan pangkalan sebelum pembersihan lainnya.",
         remoteCleanupEffect:
           "Hapus {{ref}} ({{oid}}), digabungkan menjadi {{baseRef}} ({{baseOid}}), dari jarak jauh {{remote}}, tujuan {{destination}}, di bawah kebijakan yang tidak dilindungi {{revision}}. Cabang dasar, cabang lokal, dan file dipertahankan.",
-        remoteCleanupReady:
-          "Cabang ini digabungkan ke dalam basis jarak jauh yang dipilih.",
+        remoteCleanupReady: "Cabang ini digabungkan ke dalam basis jarak jauh yang dipilih.",
         remoteCleanupNotMerged:
           "Cabang ini tidak terbukti digabungkan ke dalam basis jarak jauh yang dipilih.",
         remoteCleanupObjects:
           "Objek komit tidak tersedia secara lokal. Periksa lagi setelah mendapatkan komitmen yang diperlukan melalui alur kerja Ambil yang ada.",
         remoteCleanupBaseAbsent: "Cabang basis jarak jauh tidak ada.",
-        remoteCleanupSameBase:
-          "Cabang kandidat tidak dapat menjadi basisnya sendiri.",
+        remoteCleanupSameBase: "Cabang kandidat tidak dapat menjadi basisnya sendiri.",
         remoteDeletionTitle: "Penghapusan cabang jarak jauh",
         remoteDeletionDelete: "Hapus cabang jarak jauh",
         remoteDeletionHelp:
           "Hanya cabang yang secara eksplisit tidak dilindungi pada tujuan jarak jauh ini yang dapat dihapus.",
         remoteDeletionInspect: "Periksa penghapusan cabang jarak jauh",
         remoteDeletionReview: "Tinjau penghapusan cabang jarak jauh",
-        remoteDeletionRetry:
-          "Periksa kembali cabang jarak jauh ini sebelum penghapusan lainnya.",
+        remoteDeletionRetry: "Periksa kembali cabang jarak jauh ini sebelum penghapusan lainnya.",
         remoteDeletionAbsent: "Cabang jarak jauh tidak ada.",
         remoteDeletionEffect:
           "Hapus {{ref}} ({{oid}}) dari jarak jauh {{remote}}, tujuan {{destination}}, berdasarkan kebijakan tidak terlindungi {{revision}}. Ini hanya menghapus cabang jarak jauh. Cabang dan file lokal dipertahankan.",
@@ -3400,8 +3278,7 @@ export const id = {
           "Hanya tag yang secara eksplisit tidak dilindungi pada tujuan jarak jauh ini yang dapat dihapus.",
         remoteTagDeletionInspect: "Periksa penghapusan tag jarak jauh",
         remoteTagDeletionReview: "Tinjau penghapusan tag jarak jauh",
-        remoteTagDeletionRetry:
-          "Periksa kembali tag jarak jauh ini sebelum penghapusan lainnya.",
+        remoteTagDeletionRetry: "Periksa kembali tag jarak jauh ini sebelum penghapusan lainnya.",
         remoteTagDeletionAbsent: "Tag jarak jauh tidak ada.",
         remoteTagDeletionEffect:
           "Hapus {{ref}} ({{oid}}) dari jarak jauh {{remote}}, tujuan {{destination}}, berdasarkan kebijakan tidak terlindungi {{revision}}. Ini hanya menghapus tag jarak jauh yang dipilih. Tag dan file lokal dipertahankan.",
@@ -3419,8 +3296,7 @@ export const id = {
         remoteProtectionObserved: "Perlindungan yang diamati: {{status}}",
         remoteProtectionInspect: "Periksa perlindungan jarak jauh",
         remoteProtectionReview: "Tinjau perubahan perlindungan",
-        remoteProtectionRetry:
-          "Periksa kembali remote ini sebelum perlindungan lainnya diubah.",
+        remoteProtectionRetry: "Periksa kembali remote ini sebelum perlindungan lainnya diubah.",
         remoteProtectionSave: "Simpan perlindungan jarak jauh",
         remoteProtectionEffect:
           "Tandai {{ref}} ({{oid}}) pada jarak jauh {{remote}}, tujuan {{destination}}, sebagai {{status}}. Ini mengubah perlindungan untuk tujuan ini saja dan mempertahankan cabang jarak jauh.",
@@ -3454,29 +3330,24 @@ export const id = {
           "Bandingkan perubahan dari nenek moyang yang sama ke Kepala. Ini membaca repositori tanpa mengubah cabang atau file Anda.",
         readConnectRequired:
           "Hubungkan ke komputer pendukung dengan akses ke ruang kerja ini untuk membaca detail repositori.",
-        readOffline:
-          "Luring. Menampilkan detail repositori yang dimuat sebelumnya.",
+        readOffline: "Luring. Menampilkan detail repositori yang dimuat sebelumnya.",
         readDenied: "Detail repositori ini tidak tersedia dengan akses Anda.",
         readUnsupported: "Komputer ini tidak mendukung rincian repositori ini.",
         readFailed: "Detail repositori tidak dapat dimuat.",
         readLoading: "Memuat detail repositori…",
         rootComparison: "Dibandingkan dengan pohon kosong",
-        firstParentComparison:
-          "Dibandingkan dengan orang tua 1 (orang tua pertama)",
+        firstParentComparison: "Dibandingkan dengan orang tua 1 (orang tua pertama)",
         selectedParentComparison: "Dibandingkan dengan induk {{parent}}",
         compareParent: "Bandingkan dengan orang tua",
         chooseParent: "Pilih orang tua",
         binary: "Biner",
         historyOfFile: "Sejarah berkas ini",
         blameAtCommit: "Salahkan komitmen ini",
-        noCommitComparisonChanges:
-          "Tidak ada perubahan file dalam perbandingan ini.",
+        noCommitComparisonChanges: "Tidak ada perubahan file dalam perbandingan ini.",
         backToBranches: "‹ Cabang",
-        mergeBaseComparison:
-          "Perubahan pada {{head}} sejak penggabungan basis {{base}}",
+        mergeBaseComparison: "Perubahan pada {{head}} sejak penggabungan basis {{base}}",
         showingChangedFiles: "Menampilkan {{count}} file yang diubah",
-        noComparisonChanges:
-          "Tidak ada perubahan yang dikembalikan untuk perbandingan ini.",
+        noComparisonChanges: "Tidak ada perubahan yang dikembalikan untuk perbandingan ini.",
         continueOlderResults: "Lanjutkan ke hasil yang lebih lama",
         loadMore: "Muat lebih banyak",
         noMoreResults: "Tidak ada lagi hasil yang dikembalikan.",
@@ -3503,18 +3374,14 @@ export const id = {
           "Komputer ini memerlukan pembaruan untuk menampilkan detail penerapan asli.",
         compareWithCurrentBranch: "Bandingkan dengan cabang saat ini…",
         followNeedsPath: "Pilih jalur file sebelum mengikuti penggantian nama.",
-        invalidBlameRange:
-          "Masukkan jalur dan rentang garis bilangan bulat hingga 200 baris.",
+        invalidBlameRange: "Masukkan jalur dan rentang garis bilangan bulat hingga 200 baris.",
         invalidCompareRefs: "Masukkan dua referensi Git yang valid.",
-        invalidHistoryRefPath:
-          "Masukkan referensi Git dan jalur relatif repositori yang valid.",
-        continueHistoryWindow:
-          "Lanjutkan ke jendela riwayat yang disimpan berikutnya.",
+        invalidHistoryRefPath: "Masukkan referensi Git dan jalur relatif repositori yang valid.",
+        continueHistoryWindow: "Lanjutkan ke jendela riwayat yang disimpan berikutnya.",
         continueComparisonWindow:
           "Lanjutkan ke jendela perbandingan yang dipertahankan berikutnya.",
         selectLines: "Pilih garis",
-        lineSelectionLimit:
-          "Pilih paling banyak 1.000 baris yang diubah per operasi.",
+        lineSelectionLimit: "Pilih paling banyak 1.000 baris yang diubah per operasi.",
         selectedPatchTooLarge:
           "Pilihan ini terlalu besar untuk diterapkan. Pilih lebih sedikit baris yang diubah.",
         finishSelecting: "Selesai memilih",
@@ -3545,8 +3412,7 @@ export const id = {
           "Pemilihan garis tidak tersedia untuk perbedaan ini. Gunakan tindakan file atau bongkahan yang didukung.",
         nativeOperationUnsupported:
           "Amble komputer ini tidak mendukung operasi Git ini. Perbarui dan segarkan.",
-        staleDiffRecovery:
-          "Perbedaan ini berubah. Segarkan dan tinjau sebelum memilih garis lagi.",
+        staleDiffRecovery: "Perbedaan ini berubah. Segarkan dan tinjau sebelum memilih garis lagi.",
         invalidLineRecovery:
           "Garis yang dipilih tidak lagi cocok dengan perbedaan ini. Segarkan dan pilih lagi.",
         unsupportedLineRecovery:
@@ -3574,8 +3440,7 @@ export const id = {
           "Ruang kerja ini berubah. Segarkan dan verifikasi ruang kerja yang dipilih sebelum mencoba lagi.",
         cleanTreeRequired:
           "Komit atau sembunyikan perubahan yang belum selesai sebelum memulai operasi ini.",
-        unresolvedConflictsRecovery:
-          "Selesaikan dan atur setiap konflik sebelum melanjutkan.",
+        unresolvedConflictsRecovery: "Selesaikan dan atur setiap konflik sebelum melanjutkan.",
         continueRequired:
           "Gunakan Lanjutkan untuk operasi Git saat ini daripada membuat penerapan biasa.",
         repositoryOutputLimit:
@@ -3586,14 +3451,12 @@ export const id = {
           "Ruang kerja ini harus menggunakan root repositori yang disetujui untuk menjalankan alat asli Git.",
         hostUpdateRequired:
           "Amble komputer ini memerlukan pembaruan untuk menggunakan alat Git asli.",
-        mainlineRequired:
-          "Pilih induk jalur utama sebelum memutar ulang komit gabungan ini.",
+        mainlineRequired: "Pilih induk jalur utama sebelum memutar ulang komit gabungan ini.",
         invalidMainline: "Pilih salah satu dari induk komit gabungan ini.",
         fileAccessDenied:
           "File ini tidak dapat dilihat atau dipentaskan dengan akses proyek saat ini. Pilih file lain atau periksa akses proyek komputer.",
         commitStagedFiles: "Komit {{count}} file yang dipentaskan",
-        discardFilesAndReset:
-          "Buang {{count}} file yang diubah dan setel ulang",
+        discardFilesAndReset: "Buang {{count}} file yang diubah dan setel ulang",
         amendCommitWarning:
           "Amandemen menggantikan {{sha}} “{{subject}}”. Jika sudah didorong, orang lain mungkin memilikinya dan Anda perlu menekannya secara paksa, yang tidak tersedia di sini.",
         replaceCommitConfirmation:
@@ -3606,8 +3469,7 @@ export const id = {
         workingFilesCount: "Perubahan ({{count}})",
         conflictFilesCount: "Konflik ({{count}})",
         remoteBranchesCount: "Cabang jarak jauh ({{count}})",
-        uncommittedChangesCount:
-          "Anda memiliki {{count}} perubahan yang belum dikomit.",
+        uncommittedChangesCount: "Anda memiliki {{count}} perubahan yang belum dikomit.",
         applyStashConfirmation:
           "Terapkan stash@{ {{index}} } dan hapus entrinya setelah aplikasi berhasil. Konflik mungkin memerlukan masukan Anda.",
         removeStashConfirmation:
@@ -3644,8 +3506,7 @@ export const id = {
           "Konflik membutuhkan masukan Anda. Selesaikan file, atur tahapannya, lalu lanjutkan atau batalkan.",
         connectAndRefreshTheRepositoryBeforeContinuing:
           "Hubungkan dan segarkan repositori sebelum melanjutkan.",
-        connectToAComputerThatSupportsNative:
-          "Hubungkan ke komputer yang mendukung alat asli Git.",
+        connectToAComputerThatSupportsNative: "Hubungkan ke komputer yang mendukung alat asli Git.",
         connectToLoadRepositoryData: "Hubungkan untuk memuat data repositori.",
         continue: "Lanjutkan",
         copied: "Disalin",
@@ -3722,8 +3583,7 @@ export const id = {
         markResolved: "Mark terselesaikan",
         mergeIntoCurrentBranch: "Gabungkan ke cabang saat ini",
         mergeIntoCurrentBranch2: "Gabungkan ke cabang saat ini…",
-        messageOnlyNoStagedChangesIncluded:
-          "Hanya pesan — tidak termasuk perubahan bertahap.",
+        messageOnlyNoStagedChangesIncluded: "Hanya pesan — tidak termasuk perubahan bertahap.",
         modified: "Dimodifikasi",
         more: "Lainnya",
         name: "Nama",
@@ -3743,8 +3603,7 @@ export const id = {
         operationCompleted: "Operasi selesai.",
         popStash: "Simpanan pop",
         pop: "muncul…",
-        pruneStaleRemoteBranches:
-          "Pangkas cabang-cabang terpencil yang sudah basi",
+        pruneStaleRemoteBranches: "Pangkas cabang-cabang terpencil yang sudah basi",
         push: "Dorongan:",
         rebaseCurrentBranch: "Rebase cabang saat ini",
         rebaseCurrentBranchOntoThis: "Rebase cabang saat ini ke ini…",
@@ -3757,8 +3616,7 @@ export const id = {
         remoteBranches: "Cabang terpencil (",
         remotes: "Remote",
         removeRemote: "Hapus jarak jauh",
-        removeThisLocalTagRemoteTagsAre:
-          "Hapus tag lokal ini. Tag jarak jauh tidak berubah.",
+        removeThisLocalTagRemoteTagsAre: "Hapus tag lokal ini. Tag jarak jauh tidak berubah.",
         removeThisRemoteConfigurationAndItsRemote:
           "Hapus konfigurasi jarak jauh ini dan referensi pelacakan jarak jauhnya. Repositori jarak jauh tidak berubah.",
         remove: "Menghapus…",
@@ -3769,8 +3627,7 @@ export const id = {
           "Putar ulang cabang saat ini ke referensi ini. Komit perubahan identitas. Koordinasikan sebelum menulis ulang pekerjaan bersama.",
         repositoryDataCouldNotBeLoadedLast:
           "Data repositori tidak dapat dimuat. Data yang terakhir dimuat mungkin sudah basi.",
-        repositoryOperationsAreUnavailable:
-          "Operasi repositori tidak tersedia.",
+        repositoryOperationsAreUnavailable: "Operasi repositori tidak tersedia.",
         resetBranch: "Setel ulang cabang",
         resetCurrentBranch: "Setel ulang cabang saat ini",
         resetCurrentBranchToHere: "Setel ulang cabang saat ini ke sini…",
@@ -3789,16 +3646,14 @@ export const id = {
         selectAFileToReviewItsWorking:
           "Pilih file untuk meninjau perubahan yang berfungsi atau bertahap.",
         selectView: "Pilih tampilan",
-        showingLastLoadedRepositoryData:
-          "Menampilkan data repositori yang terakhir dimuat.",
+        showingLastLoadedRepositoryData: "Menampilkan data repositori yang terakhir dimuat.",
         softMovesHeadAndKeepsStagedAnd:
           "Gerakan lembut KEPALA dan terus melakukan pengeditan bertahap dan berfungsi. Campuran juga membatalkan tahapan pengeditan. Hard menggantikan file yang dipentaskan dan berfungsi yang dilacak; hasil edit tersebut mungkin hilang secara permanen.",
         someFilesMayHaveChangedRefreshAnd:
           "Beberapa file mungkin telah berubah. Segarkan dan periksa indeks sebelum mencoba lagi.",
         stage: "Panggung",
         stageAll: "Panggung semua",
-        stageAtLeastOneFileBeforeCommitting:
-          "Tahapkan setidaknya satu file sebelum melakukan.",
+        stageAtLeastOneFileBeforeCommitting: "Tahapkan setidaknya satu file sebelum melakukan.",
         stageFile: "Berkas panggung",
         stageHunk: "Cowok panggung",
         staged: "Dipentaskan",
@@ -3810,13 +3665,11 @@ export const id = {
         tags: "Tag",
         tagsAreLocalToThisComputerS:
           "Tag bersifat lokal pada repositori komputer ini; mendorong tag tidak tersedia di sini.",
-        theCommitMessageIsTooLongOr:
-          "Pesan penerapan terlalu panjang atau berisi karakter nol.",
+        theCommitMessageIsTooLongOr: "Pesan penerapan terlalu panjang atau berisi karakter nol.",
         theCurrentBranchCannotBeDeleted: "Cabang saat ini tidak dapat dihapus.",
         theCurrentBranchReceivesTheSelectedHistory:
           "Cabang saat ini menerima riwayat yang dipilih. Komit atau sembunyikan perubahan yang belum selesai terlebih dahulu. Konflik mungkin memerlukan masukan Anda.",
-        theSummaryMustBeOneLineWithout:
-          "Ringkasan harus berupa satu baris tanpa karakter nol.",
+        theSummaryMustBeOneLineWithout: "Ringkasan harus berupa satu baris tanpa karakter nol.",
         thereIsNoCommitToAmend: "Tidak ada komitmen untuk melakukan perubahan.",
         thisComputerSAmbleNeedsAnUpdate:
           "Amble komputer ini memerlukan pembaruan untuk menggunakan alat Git asli. Riwayat, Pohon Kerja, dan permintaan Tarik tetap tersedia.",
@@ -3837,8 +3690,7 @@ export const id = {
           "”. Jika sudah terdorong, orang lain mungkin memilikinya dan Anda perlu mendorong secara paksa, yang tidak tersedia di sini.",
         allFiles: "‹ Semua file",
         replayAbortReplay: "Batalkan pemutaran ulang…",
-        replayAnEmptyCommitNeedsYourChoice:
-          "Komit kosong membutuhkan pilihan Anda",
+        replayAnEmptyCommitNeedsYourChoice: "Komit kosong membutuhkan pilihan Anda",
         replayApplyTheReviewedVersionToPathThrough:
           "Terapkan versi yang telah ditinjau ke {{path}} melalui pemilik file. Sisi yang tidak ada akan menghapus file tersebut. Ini tidak memulai atau melanjutkan operasi.",
         replayBinaryVersion: "Versi biner",
@@ -3869,8 +3721,7 @@ export const id = {
         replayKeepEmptyCommit: "Biarkan komit kosong…",
         replayMoveDown: "Pindah ke bawah",
         replayMoveUp: "Pindah ke atas",
-        replayNoReplayInProgress:
-          "Tidak ada pemutaran ulang yang sedang berlangsung",
+        replayNoReplayInProgress: "Tidak ada pemutaran ulang yang sedang berlangsung",
         replayNothingResumesUntilYouChooseInspectThe:
           "Tidak ada yang dilanjutkan sampai Anda memilih. Periksa kondisi saat ini sebelum melanjutkan.",
         replayOnlyTheCurrentIndexIsCommittedThis:
@@ -3918,8 +3769,7 @@ export const id = {
           "Mulai rencana tersimpan yang ditinjau pada {{branch}} dari {{head}}. Identitas komitmen dapat berubah; tuan rumah menyimpan cabang pemulihan.",
         replayTheCompletePlanIsTooLargeShorten:
           "Rencana lengkapnya terlalu besar. Persingkat pesannya sebelum disimpan.",
-        replayTheLastActionMayOrMayNot:
-          "Tindakan terakhir mungkin telah selesai atau belum",
+        replayTheLastActionMayOrMayNot: "Tindakan terakhir mungkin telah selesai atau belum",
         replayTheQualifiedReplayRuntimeIsUnavailableOn:
           "Runtime pemutaran ulang yang memenuhi syarat tidak tersedia di komputer ini.",
         replayTheRecoveryBranchIsKeptWhenThe:
@@ -3986,24 +3836,17 @@ export const id = {
         replayStepsRemain_other: "{{count}} langkah tersisa",
         replaySubjectUnavailable: "Subjek tidak tersedia",
         replaySavedOntoContext: "{{branch}} · {{head}} → ke {{onto}}",
-        replaySavedCommitCount:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount: "{{count}} berkomitmen pada rencana tersimpan ini",
         replayRecoveryStartingTip:
           "Cabang pemulihan menyimpan tip awal ketika penulisan ulang dimulai.",
         replayRecoveryBranchLabel: "Cabang pemulihan",
         replayCurrentCommit: "Komit saat ini: {{oid}} · {{subject}}",
-        replaySavedCommitCount_one:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
-        replaySavedCommitCount_other:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
-        replaySavedCommitCount_zero:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
-        replaySavedCommitCount_two:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
-        replaySavedCommitCount_few:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
-        replaySavedCommitCount_many:
-          "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_one: "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_other: "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_zero: "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_two: "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_few: "{{count}} berkomitmen pada rencana tersimpan ini",
+        replaySavedCommitCount_many: "{{count}} berkomitmen pada rencana tersimpan ini",
         stashReview: "Tinjau simpanan",
         stashFindLost: "Temukan simpanan yang hilang",
         stashBackToList: "‹ Simpanan",
@@ -4016,10 +3859,8 @@ export const id = {
         stashNotListed: "Objek ini saat ini tidak terdaftar sebagai simpanan.",
         stashAmbiguousMembership:
           "Objek ini memiliki beberapa entri simpanan. Pilih entri daftar eksplisit untuk tindakan simpanan.",
-        stashAbsentUntracked:
-          "Simpanan ini tidak memiliki komponen file yang tidak terlacak.",
-        stashComponentEmpty:
-          "Tidak ada perubahan file pada komponen simpanan ini.",
+        stashAbsentUntracked: "Simpanan ini tidak memiliki komponen file yang tidak terlacak.",
+        stashComponentEmpty: "Tidak ada perubahan file pada komponen simpanan ini.",
         stashRecoverReference: "Pulihkan referensi simpanan",
         stashRecoveryConfirmation:
           "Simpan {{oid}} sebagai referensi simpanan. Ini tidak berlaku, memulihkan indeks, atau menghapus objek sumber.",
@@ -4033,8 +3874,7 @@ export const id = {
         stashScanInspectedCount: "{{count}} objek diperiksa.",
         stashScanExpired:
           "Pemindaian pemulihan ini sudah habis masa berlakunya. Periksa pindaian baru sebelum memulihkan.",
-        stashScanCandidateMissing:
-          "Kandidat ini tidak ada dalam pemindaian pemulihan saat ini.",
+        stashScanCandidateMissing: "Kandidat ini tidak ada dalam pemindaian pemulihan saat ini.",
         stashRecoveryUnsupported:
           "Komputer ini dapat memeriksa kandidat tetapi tidak mendukung pemulihan simpanan.",
         stashRecoveryEmpty:
@@ -4049,32 +3889,23 @@ export const id = {
           "Simpanan ini sudah terdaftar. Indeks dan file kerja Anda tidak diubah.",
         stashObjectUnavailable:
           "Objek simpanan ini tidak lagi tersedia. Segarkan daftar simpanan atau periksa pemindaian pemulihan baru.",
-        stashInvalidTopology:
-          "Objek ini bukan simpanan yang didukung. Pilih objek lain.",
-        stashComponentUnavailable:
-          "Simpanan ini tidak mengandung komponen itu.",
+        stashInvalidTopology: "Objek ini bukan simpanan yang didukung. Pilih objek lain.",
+        stashComponentUnavailable: "Simpanan ini tidak mengandung komponen itu.",
         stashScanStale:
           "Pemindaian pemulihan ini berubah atau kedaluwarsa. Periksa pindaian baru sebelum memulihkan.",
-        stashCursorInvalid:
-          "Kursor halaman ini tidak valid lagi. Mulai pemindaian baru.",
+        stashCursorInvalid: "Kursor halaman ini tidak valid lagi. Mulai pemindaian baru.",
         stashCandidateIneligible:
           "Kandidat ini tidak memenuhi syarat dalam pemindaian saat ini. Periksa pindaian baru.",
         stashRecoveryUnknown:
           "Hasil pemulihannya tidak diketahui. Segarkan dan periksa keanggotaan simpanan sebelum mencoba lagi.",
         stashProjectionUnavailable:
           "Entri simpanan saat ini tidak dapat direpresentasikan dengan aman. Segarkan dan tinjau entri eksplisit sebelum melanjutkan.",
-        stashCandidatesOnPage_zero:
-          "{{count}} kandidat pemulihan di halaman ini",
-        stashCandidatesOnPage_one:
-          "{{count}} kandidat pemulihan di halaman ini",
-        stashCandidatesOnPage_two:
-          "{{count}} kandidat pemulihan di halaman ini",
-        stashCandidatesOnPage_few:
-          "{{count}} kandidat pemulihan di halaman ini",
-        stashCandidatesOnPage_many:
-          "{{count}} kandidat pemulihan di halaman ini",
-        stashCandidatesOnPage_other:
-          "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_zero: "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_one: "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_two: "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_few: "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_many: "{{count}} kandidat pemulihan di halaman ini",
+        stashCandidatesOnPage_other: "{{count}} kandidat pemulihan di halaman ini",
         stashScanInspectedCount_zero: "{{count}} objek diperiksa.",
         stashScanInspectedCount_one: "{{count}} objek diperiksa.",
         stashScanInspectedCount_two: "{{count}} objek diperiksa.",
@@ -4088,16 +3919,13 @@ export const id = {
         refsUpstream: "Hulu: {{ref}}",
         refsUpstreamMissing: "Hulu hilang: {{ref}}",
         refsNoUpstream: "Tidak ada konfigurasi upstream.",
-        refsUpstreamDivergence:
-          "{{ahead}} di depan, {{behind}} di belakang hulu",
-        refsBaseDivergence:
-          "{{ahead}} di depan, {{behind}} di belakang base yang dipilih",
+        refsUpstreamDivergence: "{{ahead}} di depan, {{behind}} di belakang hulu",
+        refsBaseDivergence: "{{ahead}} di depan, {{behind}} di belakang base yang dipilih",
         refsNoCommonAncestor: "Tidak ada nenek moyang yang sama",
         refsProtected: "Dilindungi oleh kebijakan repositori",
         refsUnprotected: "Tidak dilindungi oleh kebijakan repositori",
         refsProtectionUnknown: "Perlindungan cabang tidak diketahui.",
-        refsPageCount:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
         refsComparedBase: "Dibandingkan dengan {{ref}} di {{oid}}",
         refsNoTagsOnPage: "Tidak ada tag di halaman referensi ini.",
         refsNoBranchesOnPage: "Tidak ada cabang di halaman referensi ini.",
@@ -4111,21 +3939,17 @@ export const id = {
           "Ubah konfigurasi upstream cabang lokal ini. Ini tidak mengambil, mendorong, atau mengubah file yang berfungsi.",
         trackingUpstream: "Cabang hulu",
         trackingSelect: "Pilih upstream dari halaman ini",
-        trackingNoEligible:
-          "Tidak ada upstream yang memenuhi syarat di halaman ini.",
+        trackingNoEligible: "Tidak ada upstream yang memenuhi syarat di halaman ini.",
         trackingPaging:
           "Pilih dari halaman referensi saat ini. Paging mempertahankan upstream yang Anda pilih.",
         trackingStale:
           "Detail referensi diubah. Segarkan dan tinjau kembali perubahan pelacakan ini.",
-        trackingLocalRequired:
-          "Pilih cabang lokal untuk mengonfigurasi pelacakan.",
-        trackingUpstreamRequired:
-          "Pilih cabang upstream dari daftar referensi.",
+        trackingLocalRequired: "Pilih cabang lokal untuk mengonfigurasi pelacakan.",
+        trackingUpstreamRequired: "Pilih cabang upstream dari daftar referensi.",
         trackingInvalidUpstream:
           "Pilih cabang lokal atau jarak jauh dengan nilai commit yang berbeda.",
         trackingNoUpstream: "Cabang ini tidak memiliki hulu untuk dihapus.",
-        refsInvalidQuery:
-          "Masukkan HEAD atau nama referensi lengkap yang valid.",
+        refsInvalidQuery: "Masukkan HEAD atau nama referensi lengkap yang valid.",
         refsBaseLabel: "Basis perbandingan",
         reflogRefLabel: "Referensi reflog",
         refsCompare: "Bandingkan referensi",
@@ -4133,39 +3957,29 @@ export const id = {
         reflogContext: "Reflog untuk {{ref}} di {{oid}}",
         refsUnavailable: "Tidak tersedia",
         reflogObservedCount: "{{count}} entri reflog diamati",
-        reflogBounded:
-          "Pengamatan reflog ini terbatas. Entri lama mungkin ada.",
+        reflogBounded: "Pengamatan reflog ini terbatas. Entri lama mungkin ada.",
         reflogNoEntriesPage: "Tidak ada entri pada halaman reflog ini.",
-        refsPageCount_zero:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
-        refsPageCount_one:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
-        refsPageCount_two:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
-        refsPageCount_few:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
-        refsPageCount_many:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
-        refsPageCount_other:
-          "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_zero: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_one: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_two: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_few: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_many: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
+        refsPageCount_other: "{{count}} referensi di halaman ini; {{total}} dalam pengamatan ini",
         reflogObservedCount_zero: "{{count}} entri reflog diamati",
         reflogObservedCount_one: "{{count}} entri reflog diamati",
         reflogObservedCount_two: "{{count}} entri reflog diamati",
         reflogObservedCount_few: "{{count}} entri reflog diamati",
         reflogObservedCount_many: "{{count}} entri reflog diamati",
         reflogObservedCount_other: "{{count}} entri reflog diamati",
-        refsNameUnsupported:
-          "Tindakan berbasis nama tidak tersedia untuk nama referensi ini.",
+        refsNameUnsupported: "Tindakan berbasis nama tidak tersedia untuk nama referensi ini.",
         worktreesManagedOnly:
           "Hanya pohon kerja tertaut terdaftar yang mendukung perubahan kunci di sini.",
         worktreesInspectionRequired:
           "Pohon kerja ini perlu diperiksa sebelum kuncinya dapat diubah.",
-        worktreesStale:
-          "Detail pohon kerja berubah. Segarkan dan tinjau perubahan kunci ini lagi.",
+        worktreesStale: "Detail pohon kerja berubah. Segarkan dan tinjau perubahan kunci ini lagi.",
         worktreesInspectAgain:
           "Periksa detail pohon kerja baru sebelum mencoba perubahan kunci ini lagi.",
-        worktreesLockUnsupported:
-          "Komputer ini tidak mendukung perubahan kunci worktree.",
+        worktreesLockUnsupported: "Komputer ini tidak mendukung perubahan kunci worktree.",
         worktreesUnlockEffect:
           "Hapus kunci Git dari {{name}}. Hal ini memungkinkan pemangkasan atau pemindahan di kemudian hari; itu tidak menghapus pohon kerja atau mengubah file-filenya.",
         worktreesLockEffect:
@@ -4212,8 +4026,7 @@ export const id = {
         submodules: "Submodul",
         submodulesScope:
           "Submodul direkam oleh repositori induk ini. Pembayaran lokal menggunakan objek yang sudah tersedia di komputer ini.",
-        submodulesEmpty:
-          "Tidak ada submodul yang direkam oleh orang tua di halaman ini.",
+        submodulesEmpty: "Tidak ada submodul yang direkam oleh orang tua di halaman ini.",
         submodulesPageCount:
           "{{count}} submodul di halaman ini; {{total}} tercatat dalam pengamatan ini",
         submoduleNotInitialized: "Tidak diinisialisasi",
@@ -4233,31 +4046,24 @@ export const id = {
         submoduleCheckoutIndex: "Lihat penerapan indeks",
         submoduleCheckoutEffect:
           "Lihat {{path}} di {{oid}}. Ini mengubah file kerja submodul dan melepaskan HEAD-nya. HEAD dan indeks repositori induk dipertahankan. Hanya objek lokal yang digunakan.",
-        submoduleResolveIndex:
-          "Selesaikan konflik indeks induk sebelum memeriksa submodul ini.",
+        submoduleResolveIndex: "Selesaikan konflik indeks induk sebelum memeriksa submodul ini.",
         submoduleInitializationUnavailable:
           "Submodul ini tidak diinisialisasi. Pembayaran lokal tidak dapat menginisialisasinya.",
-        submoduleCheckoutDenied:
-          "Pembayaran submodul ini tidak tersedia untuk proyek ini.",
+        submoduleCheckoutDenied: "Pembayaran submodul ini tidak tersedia untuk proyek ini.",
         submodulePreserveChanges:
           "Pertahankan perubahan submodul yang belum dikomit sebelum memeriksa komit.",
         submoduleCurrentUnavailable: "Komit submodul saat ini tidak tersedia.",
         submoduleNoTarget:
           "Pengamatan ini tidak memiliki komitmen yang memenuhi syarat untuk target tersebut.",
-        submoduleStale:
-          "Detail submodul berubah. Segarkan dan tinjau pembayaran ini lagi.",
-        submoduleInspectAgain:
-          "Periksa detail submodul baru sebelum mencoba checkout ini lagi.",
-        submoduleUnknown:
-          "Hasil checkout tidak diketahui. Periksa submodul sebelum mencoba lagi.",
-        submoduleUnsupported:
-          "Komputer ini tidak mendukung checkout submodul lokal.",
+        submoduleStale: "Detail submodul berubah. Segarkan dan tinjau pembayaran ini lagi.",
+        submoduleInspectAgain: "Periksa detail submodul baru sebelum mencoba checkout ini lagi.",
+        submoduleUnknown: "Hasil checkout tidak diketahui. Periksa submodul sebelum mencoba lagi.",
+        submoduleUnsupported: "Komputer ini tidak mendukung checkout submodul lokal.",
         submoduleDirty:
           "Pertahankan perubahan submodul yang belum dikomit dan selesaikan konflik indeks sebelum memeriksa penerapan.",
         submoduleTargetUnavailable:
           "Komit yang dipilih tidak tersedia secara lokal di submodul ini.",
-        submoduleRecursionUnavailable:
-          "Pembayaran submodul rekursif tidak tersedia di sini.",
+        submoduleRecursionUnavailable: "Pembayaran submodul rekursif tidak tersedia di sini.",
         submoduleMetadataDenied:
           "Metadata submodul tidak tersedia dengan akses proyek ini saat ini.",
         submoduleInvalidObservation:
@@ -4278,8 +4084,7 @@ export const id = {
           "{{count}} submodul di halaman ini; {{total}} tercatat dalam pengamatan ini",
         lfsFileDetails: "Detail berkas LFS",
         lfsClose: "Tutup",
-        lfsScope:
-          "Jaringan tidak dihubungi. Ketersediaan alat LFS belum diperiksa.",
+        lfsScope: "Jaringan tidak dihubungi. Ketersediaan alat LFS belum diperiksa.",
         lfsOrdinary: "Konten biasa",
         lfsPointerLike: "Konten seperti penunjuk tanpa atribut indeks LFS",
         lfsPointerContent: "Konten penunjuk LFS",
@@ -4318,18 +4123,15 @@ export const id = {
         lfsNonregular: "Bukan file biasa",
         lfsWorkingAbsent: "File kerja tidak ada",
         lfsCompleteHash: "Konten lengkap SHA-256: {{hash}}",
-        lfsBoundedHash:
-          "Hashing dibatasi. Identitas konten lengkap belum diverifikasi.",
+        lfsBoundedHash: "Hashing dibatasi. Identitas konten lengkap belum diverifikasi.",
         settings: "Pengaturan repositori",
         settingsAuthorName: "Komit nama penulis",
         settingsAuthorEmail: "Komit email penulis",
         settingsAutoCrlf: "Konversi akhir baris",
         settingsSafeCrlf: "Keamanan akhir jalur",
         settingsDefaultBranch: "Cabang default untuk repositori baru",
-        settingsInspectAgain:
-          "Periksa pengaturan repositori baru sebelum perubahan lainnya.",
-        settingsStale:
-          "Pengaturan repositori berubah. Segarkan dan tinjau perubahan ini lagi.",
+        settingsInspectAgain: "Periksa pengaturan repositori baru sebelum perubahan lainnya.",
+        settingsStale: "Pengaturan repositori berubah. Segarkan dan tinjau perubahan ini lagi.",
         settingsExpired:
           "Pengamatan pengaturan ini telah kedaluwarsa. Segarkan sebelum meninjau perubahan.",
         settingsUnavailable:
@@ -4338,10 +4140,8 @@ export const id = {
           "Pengaturan Worktree tidak dapat diamati dengan aman. Pengeditan tidak tersedia.",
         settingsInvalid:
           "Masukkan nilai yang valid untuk pengaturan ini, atau hapus nilai lokal repositori secara eksplisit.",
-        settingsUnchanged:
-          "Pilih nilai yang berbeda atau hapus pengaturan repositori-lokal.",
-        settingsUnsupported:
-          "Komputer ini tidak mendukung perubahan pengaturan repositori-lokal.",
+        settingsUnchanged: "Pilih nilai yang berbeda atau hapus pengaturan repositori-lokal.",
+        settingsUnsupported: "Komputer ini tidak mendukung perubahan pengaturan repositori-lokal.",
         settingsRemove: "Hapus nilai repositori-lokal",
         settingsSave: "Simpan nilai repositori-lokal",
         settingsRemoveEffect:
@@ -4370,16 +4170,14 @@ export const id = {
         settingsIncludes:
           "File konfigurasi yang disertakan terdeteksi tetapi nilainya tidak terbaca.",
         settingsPending: "Operasi repositori sedang berlangsung.",
-        settingsDenied:
-          "Setelan repositori tidak tersedia dengan akses proyek ini saat ini.",
+        settingsDenied: "Setelan repositori tidak tersedia dengan akses proyek ini saat ini.",
         settingsUnknown:
           "Hasil perubahan pengaturan tidak diketahui. Periksa pengaturan repositori baru sebelum perubahan lainnya.",
       },
       label: "GitHub",
       subtitle: "Perubahan, riwayat, cabang, pohon kerja, dan permintaan tarik",
       section: "GitHub tampilan",
-      notGit:
-        "Kontrol GitHub memerlukan repositori Git. File tetap tersedia di Explorer.",
+      notGit: "Kontrol GitHub memerlukan repositori Git. File tetap tersedia di Explorer.",
       history: "Sejarah",
       branches: "Cabang",
       worktrees: "Pohon kerja",
@@ -4395,8 +4193,7 @@ export const id = {
       currentBranch: "Cabang saat ini",
       upToDate: "Terkini dengan {{upstream}}",
       selectCommit: "Pilih komit",
-      selectCommitHint:
-        "Pilih penerapan dari riwayat untuk meninjau perubahannya.",
+      selectCommitHint: "Pilih penerapan dari riwayat untuk meninjau perubahannya.",
       loading: "Memuat repositori…",
       retry: "Coba Lagi",
       refresh: "Muat ulang",
@@ -4407,8 +4204,7 @@ export const id = {
         back: "Kembali ke repositori",
         allTopics: "Semua topik",
         search: "Cari bantuan Git",
-        noResults:
-          "Tidak ada topik yang cocok. Coba perintah Git atau frasa yang lebih pendek.",
+        noResults: "Tidak ada topik yang cocok. Coba perintah Git atau frasa yang lebih pendek.",
         language:
           "Git panduan saat ini dalam bahasa Inggris. Contoh menjelaskan perintah terminal; mereka tidak menjalankannya.",
         inAmble: "Dalam Amble",
@@ -4421,10 +4217,8 @@ export const id = {
         related: "Topik terkait",
         loading: "Memuat bantuan Git…",
       },
-      offline:
-        "Komputer terputus. Menampilkan data repositori terakhir yang diketahui.",
-      statusError:
-        "Tidak dapat memuat status repositori. Gunakan Refresh untuk mencoba lagi.",
+      offline: "Komputer terputus. Menampilkan data repositori terakhir yang diketahui.",
+      statusError: "Tidak dapat memuat status repositori. Gunakan Refresh untuk mencoba lagi.",
       detachedHead: "KEPALA terpisah",
       uncommitted: "Perubahan yang tidak dikomit",
       syncStatus: "{{ahead}} di depan · {{behind}} di belakang {{upstream}}",
@@ -4467,8 +4261,7 @@ export const id = {
       archivesArchiveUnavailable:
         "Pengarsipan tidak tersedia hingga pohon kerja tertaut yang ada, terkelola, dan tidak terkunci ditinjau.",
       worktreesTitle: "Amble pohon kerja",
-      worktreesScope:
-        "Ruang kerja untuk proyek ini terdaftar di Amble di komputer ini.",
+      worktreesScope: "Ruang kerja untuk proyek ini terdaftar di Amble di komputer ini.",
       worktree: "pohon kerja",
       localCheckout: "Ruang kerja lokal",
       newWorkspace: "Baru",
@@ -4545,8 +4338,7 @@ export const id = {
       sent: "Masukan dikirim ke {{recipient}}",
       "no-agents": "Buka tab agen di ruang kerja ini untuk mengirim masukan.",
       disconnected: "Hubungkan ke host untuk mengirim masukan.",
-      "no-context":
-        "Komentar yang disimpan tidak lagi cocok dengan perbedaan ini.",
+      "no-context": "Komentar yang disimpan tidak lagi cocok dengan perbedaan ini.",
       failed: "Gagal mengirim masukan. Coba lagi.",
       prompt: "Harap atasi tinjauan kode ini.",
     },
@@ -4677,8 +4469,7 @@ export const id = {
     enableBuiltInDaemon: "Aktifkan daemon bawaan",
     projects: "Proyek",
     projectList: {
-      hostLoadFailed:
-        "Tidak dapat memuat proyek dari host {{hostName}}: {{message}}",
+      hostLoadFailed: "Tidak dapat memuat proyek dari host {{hostName}}: {{message}}",
       editProject: "Sunting {{projectName}}",
     },
     groupInfo: "Tentang {{title}}",
@@ -4729,8 +4520,7 @@ export const id = {
         sources: {
           explorerFiles: {
             label: "Mengklik file di sidebar Explorer",
-            description:
-              "Buka file yang dipilih di sidebar Explorer di samping pekerjaan Anda",
+            description: "Buka file yang dipilih di sidebar Explorer di samping pekerjaan Anda",
           },
           diffs: {
             label: "Mengklik perubahan di sidebar Explorer atau obrolan",
@@ -4739,13 +4529,11 @@ export const id = {
           },
           chatFiles: {
             label: "Mengklik file di obrolan agen",
-            description:
-              "Buka tautan file dan file panggilan alat di samping percakapan",
+            description: "Buka tautan file dan file panggilan alat di samping percakapan",
           },
           diffFiles: {
             label: "Mengklik file dalam diff",
-            description:
-              "File sumber terbuka dipilih dari perbedaan di sampingnya",
+            description: "File sumber terbuka dipilih dari perbedaan di sampingnya",
           },
           subagents: {
             label: "Mengklik subagen di obrolan agen",
@@ -4753,8 +4541,7 @@ export const id = {
           },
           pullRequests: {
             label: "Mengklik permintaan tarik di sidebar Explorer",
-            description:
-              "Buka detail permintaan penarikan di samping Perubahan",
+            description: "Buka detail permintaan penarikan di samping Perubahan",
           },
           serviceUrls: {
             label: "Mengklik layanan skrip URL",
@@ -4779,10 +4566,8 @@ export const id = {
       title: "Pemberitahuan",
       enabled: {
         label: "Aktifkan notifikasi",
-        description:
-          "Terima notifikasi dari agen, terminal, dan plugin di perangkat ini",
-        pausedDescription:
-          "Semua notifikasi, termasuk plugin, dijeda di perangkat ini",
+        description: "Terima notifikasi dari agen, terminal, dan plugin di perangkat ini",
+        pausedDescription: "Semua notifikasi, termasuk plugin, dijeda di perangkat ini",
       },
       events: {
         title: "Acara",
@@ -4811,8 +4596,7 @@ export const id = {
         title: "Plugin",
         enabled: {
           label: "Pemberitahuan plugin",
-          description:
-            "Izinkan plugin yang terpasang untuk mengirim pemberitahuan",
+          description: "Izinkan plugin yang terpasang untuk mengirim pemberitahuan",
         },
         empty:
           "Plugin yang terpasang muncul di sini sehingga Anda dapat menonaktifkannya satu per satu",
@@ -4862,10 +4646,8 @@ export const id = {
       },
       delivery: {
         title: "Status pengiriman",
-        disconnected:
-          "Hubungkan kembali komputer ini untuk menerapkan perubahan notifikasi.",
-        oldHost:
-          "Perbarui host Amble komputer ini untuk menggunakan pengaturan notifikasi.",
+        disconnected: "Hubungkan kembali komputer ini untuk menerapkan perubahan notifikasi.",
+        oldHost: "Perbarui host Amble komputer ini untuk menggunakan pengaturan notifikasi.",
       },
       digest: {
         title: "Selesaikan ringkasan",
@@ -4907,8 +4689,7 @@ export const id = {
         loading: "Memuat pengaturan permulaan...",
         saving: "Penghematan...",
         development: "Tersedia di aplikasi desktop yang diinstal",
-        approval:
-          "Izinkan Amble di macOS Pengaturan Sistem > Umum > Item Masuk",
+        approval: "Izinkan Amble di macOS Pengaturan Sistem > Umum > Item Masuk",
         blocked: "Aktifkan Amble di Windows Pengaturan > Aplikasi > Startup",
         loadFailed:
           "Tidak dapat memuat pengaturan startup. Coba lagi. (DESKTOP_STARTUP_READ_FAILED)",
@@ -4931,8 +4712,7 @@ export const id = {
         status: {
           updated: "Diperbarui {{providers}}.",
           upToDate: "Semua CLI yang didukung adalah yang terbaru.",
-          noneChecked:
-            "Tidak ada CLI yang diinstal yang dapat melaporkan pembaruan.",
+          noneChecked: "Tidak ada CLI yang diinstal yang dapat melaporkan pembaruan.",
           failed:
             "{{provider}} tidak dapat memperbarui. Buka Pengaturan > AI & agen dan perbarui di sana. ({{reason}})",
           failedUnknown:
@@ -5060,10 +4840,8 @@ export const id = {
           source: "Sumber",
           version: "Versi",
           warningTitle: "Berjalan dengan akses Anda di {{host}}",
-          warningDescription:
-            "Plugin tidak di-sandbox. Instal hanya kode yang Anda percayai.",
-          turnsOn:
-            "Plugin tidak di-sandbox. Penginstalan juga mengaktifkan plugin.",
+          warningDescription: "Plugin tidak di-sandbox. Instal hanya kode yang Anda percayai.",
+          turnsOn: "Plugin tidak di-sandbox. Penginstalan juga mengaktifkan plugin.",
           reviewNotesWarning:
             "Versi ini memiliki {{count}} catatan ulasan. Periksa Scorecard sebelum menginstal.",
         },
@@ -5127,12 +4905,9 @@ export const id = {
               passed: "berhasil",
               capabilities: "Kemampuan & Akses",
             },
-            noIssues:
-              "Tidak ditemukan masalah dalam peninjauan versi {{version}}.",
-            notesCount:
-              "{{count}} catatan ulasan ditemukan untuk versi {{version}}.",
-            unreviewedSummary:
-              "Versi ini belum menyelesaikan tinjauan terstruktur penuh.",
+            noIssues: "Tidak ditemukan masalah dalam peninjauan versi {{version}}.",
+            notesCount: "{{count}} catatan ulasan ditemukan untuk versi {{version}}.",
+            unreviewedSummary: "Versi ini belum menyelesaikan tinjauan terstruktur penuh.",
             reviewPr: "Tinjau PR",
             baselineTitle: "Ditinjau pada {{date}}",
             baselineBody:
@@ -5173,8 +4948,7 @@ export const id = {
         blockedTitle: "Diblokir di perangkat ini",
         blockedDescription:
           "Plugin ini berjalan di host, tetapi kode aplikasinya diblokir di sini.",
-        surfaceBlocked:
-          "Kode aplikasi untuk plugin ini diblokir di perangkat ini.",
+        surfaceBlocked: "Kode aplikasi untuk plugin ini diblokir di perangkat ini.",
         allowAction: "Izinkan di perangkat ini",
         blockAction: "Blokir di perangkat ini",
         allowedToast: "Diizinkan {{name}} pada perangkat ini",
@@ -5227,14 +5001,11 @@ export const id = {
         globalDisabled: "Plugin dinonaktifkan",
       },
       removeConfirmTitle: "Copot pemasangan {{name}}?",
-      removeConfirmMessage:
-        "Unduhan dan pengaturannya pada host ini telah dihapus.",
-      removeConfirmLocalMessage:
-        "Pengaturannya dihapus. Foldernya tetap ada di disk.",
+      removeConfirmMessage: "Unduhan dan pengaturannya pada host ini telah dihapus.",
+      removeConfirmLocalMessage: "Pengaturannya dihapus. Foldernya tetap ada di disk.",
       states: {
         offlineTitle: "Host plugin sedang offline",
-        offlineDescription:
-          "Hubungkan kembali ke host ini untuk mengelola pluginnya.",
+        offlineDescription: "Hubungkan kembali ke host ini untuk mengelola pluginnya.",
         updateTitle: "Perbarui host ini untuk mengelola plugin",
         sourceUpdateTitle: "Perbarui host ini untuk memasang plugin",
         loading: "Memuat plugin…",
@@ -5264,8 +5035,7 @@ export const id = {
         agentTools: "{{count}} tindakan agen",
         ownerOnly:
           "Tindakan agen menggunakan otoritas Akses Penuh. Sesi khusus pengembang dan aplikasi tetap ditolak.",
-        trust:
-          "Plugin yang diinstal menjalankan kode tepercaya di komputer ini.",
+        trust: "Plugin yang diinstal menjalankan kode tepercaya di komputer ini.",
       },
       sourceHint: "Masukkan sumber untuk menginstal.",
     },
@@ -5279,11 +5049,9 @@ export const id = {
       automaticHint: "Amble memilih model yang tersedia dengan cepat",
       preferredHint: "Pilih model yang Amble gunakan",
       model: "Model",
-      modelHint:
-        "Hanya model ini yang digunakan. Jika gagal, Amble tidak mencoba model lain",
+      modelHint: "Hanya model ini yang digunakan. Jika gagal, Amble tidak mencoba model lain",
       instructions: "instruksi",
-      instructionsHint:
-        "Berlaku untuk semua metadata yang dihasilkan pada host ini",
+      instructionsHint: "Berlaku untuk semua metadata yang dihasilkan pada host ini",
       instructionsPlaceholder:
         "Contoh: Tulis dalam bahasa Cina Sederhana. Jaga agar frasa tetap konsisten di seluruh judul dan komitmen. Jangan gunakan tanda hubung em.",
       docs: "dokumen",
@@ -5348,8 +5116,7 @@ export const id = {
         delete: "Hapus",
         deleteAction: "Hapus {{label}}",
         deleteTitle: "Hapus {{label}}?",
-        deleteMessage:
-          "Ini membebaskan {{size}}. Anda dapat mendownloadnya lagi nanti.",
+        deleteMessage: "Ini membebaskan {{size}}. Anda dapat mendownloadnya lagi nanti.",
         languages: "{{label}} bahasa",
         moreLanguages: "{{languages}} dan {{count}} lainnya",
       },
@@ -5377,16 +5144,12 @@ export const id = {
         },
       },
       hostedSection: "Suara yang dihosting",
-      hostedNoComputer:
-        "Hubungkan komputer untuk melihat tunjangan suara yang dihostingnya.",
-      hostedUnknown:
-        "Komputer ini tidak melaporkan tunjangan suara yang dihosting.",
+      hostedNoComputer: "Hubungkan komputer untuk melihat tunjangan suara yang dihostingnya.",
+      hostedUnknown: "Komputer ini tidak melaporkan tunjangan suara yang dihosting.",
       hostedUnlimited: "Termasuk dalam rencana Anda untuk {{computerName}}.",
       hostedRemaining: "{{minutes}} menit tersisa untuk {{computerName}}.",
-      hostedExhausted:
-        "Tidak ada sisa waktu suara yang dihosting untuk {{computerName}}.",
-      permissionRequired:
-        "Setelan suara memerlukan akses pengelolaan komputer di komputer ini.",
+      hostedExhausted: "Tidak ada sisa waktu suara yang dihosting untuk {{computerName}}.",
+      permissionRequired: "Setelan suara memerlukan akses pengelolaan komputer di komputer ini.",
       loadError: "Tidak dapat memuat setelan suara",
       modeSection: "Mode suara",
       dictationSection: "Dikte",
@@ -5417,8 +5180,7 @@ export const id = {
       sending: "MENGIRIM",
       setup: {
         label: "Penyiapan yang dijalankan pertama kali",
-        description:
-          "Telusuri kembali tampilan, penyedia, proyek, dan pemasangan telepon",
+        description: "Telusuri kembali tampilan, penyedia, proyek, dan pemasangan telepon",
         action: "Tampilkan pengaturan lagi",
       },
       botsLayout: {
@@ -5441,11 +5203,9 @@ export const id = {
         title: "Data peramban",
         profilesTitle: "Profil peramban",
         siteData: "Cookie dan data situs",
-        description:
-          "Tab yang menggunakan profil berbagi info masuk dan data situs yang sama",
+        description: "Tab yang menggunakan profil berbagi info masuk dan data situs yang sama",
         defaultHint: "Digunakan oleh tab browser baru",
-        defaultWithTabsHint:
-          "Digunakan oleh tab browser baru · {{count}} terbuka",
+        defaultWithTabsHint: "Digunakan oleh tab browser baru · {{count}} terbuka",
         openTabs: "{{count}} terbuka",
         clear: "Hapus data peramban",
         clearData: "Hapus data",
@@ -5457,8 +5217,7 @@ export const id = {
         nameLabel: "Nama",
         colorLabel: "Warna",
         confirmTitle: "Hapus data peramban?",
-        confirmMessage:
-          "Situs akan keluar dan tab browser yang terbuka akan dimuat ulang.",
+        confirmMessage: "Situs akan keluar dan tab browser yang terbuka akan dimuat ulang.",
         confirmProfileClearTitle: "Hapus data untuk {{name}}?",
         confirmProfileClearMessage:
           "Situs akan keluar dan tab yang terbuka menggunakan {{name}} akan dimuat ulang.",
@@ -5475,12 +5234,10 @@ export const id = {
       defaultSend: {
         label: "Pengiriman bawaan",
         descriptions: {
-          interrupt:
-            "Saat agen sedang berjalan, Enter menyela. Command/Ctrl+Masukkan antrian.",
+          interrupt: "Saat agen sedang berjalan, Enter menyela. Command/Ctrl+Masukkan antrian.",
           steer:
             "Saat agen sedang berjalan, Enter mengarahkan giliran aktif. Command/Ctrl+Masukkan antrian.",
-          queue:
-            "Saat agen sedang berjalan, Masukkan antrian. Perintah/Ctrl+Enter dikirimkan.",
+          queue: "Saat agen sedang berjalan, Masukkan antrian. Perintah/Ctrl+Enter dikirimkan.",
         },
         commandEnterDescriptions: {
           interrupt:
@@ -5528,8 +5285,7 @@ export const id = {
       },
       chatDisplay: {
         label: "Tampilan obrolan",
-        description:
-          "Berapa banyak pekerjaan agen yang ditampilkan dalam obrolan",
+        description: "Berapa banyak pekerjaan agen yang ditampilkan dalam obrolan",
         options: {
           full: "Penuh",
           collapseToolCalls: "Ciutkan panggilan alat",
@@ -5574,8 +5330,7 @@ export const id = {
         minutes: "{{count}} menit",
         hours_one: "{{count}} jam",
         hours_other: "{{count}} jam",
-        disconnected:
-          "Hubungkan ke {{computerName}} untuk mengubah batas waktu Pratinjaunya.",
+        disconnected: "Hubungkan ke {{computerName}} untuk mengubah batas waktu Pratinjaunya.",
         loading: "Memuat batas waktu Pratinjau…",
         saving: "Menyimpan batas waktu Pratinjau…",
         updateRequired:
@@ -5613,8 +5368,7 @@ export const id = {
         quickAllCount: "Semua masalah ({{count}})",
         title: "Riwayat kesalahan",
         rowTitle: "Riwayat kesalahan per perangkat",
-        rowHint:
-          "Kegagalan dari pemasangan, pembuatan, pratinjau, izin, dan aplikasi itu sendiri",
+        rowHint: "Kegagalan dari pemasangan, pembuatan, pratinjau, izin, dan aplikasi itu sendiri",
         emptyHint:
           "Belum ada kegagalan yang dicatat. Masalah muncul di sini dengan waktu dan kodenya.",
         open: "Melihat",
@@ -5670,10 +5424,8 @@ export const id = {
         recentSubtitle: "Melihat dan menyelesaikan masalah koneksi dan akses.",
         quickAll: "Semua masalah",
         quickUnresolved: "Belum terselesaikan",
-        localSource:
-          "Direkam di perangkat ini. Amble tidak mengumpulkan log dari komputer lain.",
-        scopedSource:
-          "Hanya masalah dari aplikasi bersama Anda yang ditampilkan.",
+        localSource: "Direkam di perangkat ini. Amble tidak mengumpulkan log dari komputer lain.",
+        scopedSource: "Hanya masalah dari aplikasi bersama Anda yang ditampilkan.",
         whatToDoNext: "Apa yang harus dilakukan selanjutnya",
         technicalDetails: "Detail teknis",
         techCode: "Kode",
@@ -5726,8 +5478,7 @@ export const id = {
         label: "Pembaruan aplikasi",
         readyToInstall: "Siap dipasang: {{version}}",
         downloadTitle: "Unduh pembaruan desktop",
-        downloadMessage:
-          "Ini mengunduh dan menginstal pembaruan Amble di komputer ini",
+        downloadMessage: "Ini mengunduh dan menginstal pembaruan Amble di komputer ini",
         downloadConfirm: "Unduh & instal",
         download: "Unduh",
         downloadTo: "Unduh {{version}}",
@@ -5800,8 +5551,7 @@ export const id = {
         title: "font",
         systemDefault: "Bawaan sistem",
         interfaceFont: "Font antarmuka",
-        interfaceFontHint:
-          "Digunakan di seluruh aplikasi. Biarkan kosong untuk default sistem",
+        interfaceFontHint: "Digunakan di seluruh aplikasi. Biarkan kosong untuk default sistem",
         interfaceFontAccessibility: "Keluarga font antarmuka",
         interfaceSize: "Ukuran antarmuka",
         interfaceSizeHint: "Digunakan untuk navigasi, kontrol, dan label",
@@ -5836,17 +5586,14 @@ export const id = {
         contentWidthAccessibility: "Lebar konten dalam piksel",
         reset: "Atur ulang",
         resetAccessibility: "Setel ulang lebar konten ke default",
-        contentWidthError:
-          "Masukkan lebar konten numerik dari {{min}} hingga {{max}} piksel.",
+        contentWidthError: "Masukkan lebar konten numerik dari {{min}} hingga {{max}} piksel.",
       },
       syntax: {
         title: "Sintaksis",
         highlightTheme: "Sorot tema",
-        highlightThemeHint:
-          "Warna untuk kode, tidak bergantung pada tema aplikasi",
+        highlightThemeHint: "Warna untuk kode, tidak bergantung pada tema aplikasi",
         highlightThemeAccessibility: "Tema sorotan: {{value}}",
-        previewAccessibility:
-          "Pratinjau langsung tipografi konten, tema sintaksis, dan font kode",
+        previewAccessibility: "Pratinjau langsung tipografi konten, tema sintaksis, dan font kode",
         previewContent: "Konten yang dapat dibaca dan pratinjau kode",
       },
       composerIndicator: {
@@ -5876,21 +5623,18 @@ export const id = {
         reset: "Setel ulang tampilan terminal",
         importTitle: "Impor penampilan Ghostty",
         chooseFile: "Pilih file konfigurasi",
-        pasteOnDevice:
-          "Tempel teks konfigurasi di bawah untuk mengimpor ke perangkat ini.",
+        pasteOnDevice: "Tempel teks konfigurasi di bawah untuk mengimpor ke perangkat ini.",
         configText: "Teks konfigurasi hantu",
         review: "Tinjau impor",
         changes: "Perubahan untuk diterapkan",
         noChanges: "Tidak ditemukan pengaturan tampilan yang didukung.",
-        unsupported:
-          "Baris {{line}}: {{key}} tidak didukung dan akan dilewati.",
+        unsupported: "Baris {{line}}: {{key}} tidak didukung dan akan dilewati.",
         applyImport: "Terapkan tampilan yang ditinjau",
         preview: "Pratinjau tampilan terminal",
         invalidField:
           "Gunakan nama keluarga font, ukuran dari {{minFontSize}} hingga {{maxFontSize}}, atau warna hex.",
         errors: {
-          invalidValue:
-            "Baris {{line}}: nilai penampilan tidak valid. Perbaiki sebelum melamar.",
+          invalidValue: "Baris {{line}}: nilai penampilan tidak valid. Perbaiki sebelum melamar.",
           invalidLine: "Baris {{line}}: kunci yang diharapkan = nilai.",
           tooLarge: "Teks konfigurasi harus berukuran 64 KiB atau lebih kecil.",
         },
@@ -5898,12 +5642,9 @@ export const id = {
           saved: "Tampilan terminal disimpan.",
           saveFailed:
             "Tampilan terminal tidak dapat disimpan. Hasil edit Anda dipertahankan; coba lagi.",
-          reviewChanged:
-            "Teks konfigurasi berubah. Tinjau lagi sebelum melamar.",
-          invalidFields:
-            "Perbaiki bidang tampilan yang ditandai sebelum menyimpan.",
-          fileFailed:
-            "File yang dipilih tidak dapat dibaca. Pilih lagi atau tempel teksnya.",
+          reviewChanged: "Teks konfigurasi berubah. Tinjau lagi sebelum melamar.",
+          invalidFields: "Perbaiki bidang tampilan yang ditandai sebelum menyimpan.",
+          fileFailed: "File yang dipilih tidak dapat dibaca. Pilih lagi atau tempel teksnya.",
           tooLarge: "Teks konfigurasi harus berukuran 64 KiB atau lebih kecil.",
         },
         fields: {
@@ -6011,12 +5752,9 @@ export const id = {
         exitRemoteDesktopFullscreen: "Keluar dari layar penuh",
       },
       helpNotes: {
-        showKeyboardShortcuts:
-          "Tersedia ketika fokus tidak berada pada bidang teks atau terminal.",
-        closeRemoteDesktop:
-          "Memutuskan sambungan sesi desktop jarak jauh yang terfokus.",
-        exitRemoteDesktopFullscreen:
-          "Membiarkan sesi desktop jarak jauh tetap terhubung.",
+        showKeyboardShortcuts: "Tersedia ketika fokus tidak berada pada bidang teks atau terminal.",
+        closeRemoteDesktop: "Memutuskan sambungan sesi desktop jarak jauh yang terfokus.",
+        exitRemoteDesktopFullscreen: "Membiarkan sesi desktop jarak jauh tetap terhubung.",
       },
     },
     integrations: {
@@ -6038,8 +5776,7 @@ export const id = {
         description: "Baca thread Microsoft Teams yang Anda tautkan",
       },
       discord: {
-        description:
-          "Baca pesan server Discord dan diskusi terdekat dari tautan",
+        description: "Baca pesan server Discord dan diskusi terdekat dari tautan",
         tokenLabel: "Bot tanda",
         tokenHint:
           "Buat bot Discord, aktifkan maksud Konten Pesan, dan instal dengan Lihat Saluran dan Baca Riwayat Pesan. Tempelkan token botnya. Menyimpan menyimpan token; akses diperiksa saat membaca tautan.",
@@ -6052,8 +5789,7 @@ export const id = {
           "Buat kunci API pribadi di Linear Pengaturan → Keamanan & akses dengan izin Baca untuk tim yang Anda perlukan. Menyimpan menyimpan kuncinya; akses diperiksa saat membaca tautan.",
       },
       github: {
-        description:
-          "Baca GitHub diskusi isu dan permintaan tarik dari tautan yang Anda bagikan.",
+        description: "Baca GitHub diskusi isu dan permintaan tarik dari tautan yang Anda bagikan.",
         tokenLabel: "Token akses pribadi",
         tokenHint:
           "Gunakan token terperinci untuk repositori yang Anda perlukan, dengan permintaan Masalah dan Tarik disetel ke hanya-baca. Persetujuan organisasi mungkin diperlukan. Koneksi ini terpisah dari proses masuk GitHub CLI.",
@@ -6072,8 +5808,7 @@ export const id = {
         tokenPlaceholder: "Tempelkan token akses Anda",
         showToken: "Tunjukkan tandanya",
         hideToken: "Sembunyikan token",
-        tokenHint:
-          "Tempelkan token yang dapat digunakan host untuk membaca pesan.",
+        tokenHint: "Tempelkan token yang dapat digunakan host untuk membaca pesan.",
         save: "Simpan",
         saving: "Penghematan...",
         saveFailed: "Tidak dapat menyimpan token.",
@@ -6104,8 +5839,7 @@ export const id = {
     },
     host: {
       password: {
-        guidance:
-          "Hapus host ini dan tambahkan lagi dengan kata sandi yang diminta daemon ini.",
+        guidance: "Hapus host ini dan tambahkan lagi dengan kata sandi yang diminta daemon ini.",
       },
       appearance: {
         title: "Tampilan",
@@ -6141,8 +5875,7 @@ export const id = {
           uploaded: "Ikon yang diunggah",
           uploading: "Mengunggah…",
           errors: {
-            HOST_ICON_INVALID:
-              "Pilih satu file .ico yang valid. (HOST_ICON_INVALID)",
+            HOST_ICON_INVALID: "Pilih satu file .ico yang valid. (HOST_ICON_INVALID)",
             HOST_ICON_TOO_LARGE:
               "Pilih file .ico yang lebih kecil dari 1 MB. (HOST_ICON_TOO_LARGE)",
             HOST_ICON_UPLOAD_FAILED:
@@ -6210,26 +5943,20 @@ export const id = {
       pairDevices: {
         rowTitle: "Pasangkan perangkat",
         title: "Pasangkan perangkat",
-        rowHint:
-          "Pindai kode QR atau salin tautan untuk menghubungkan ponsel Anda ke host ini",
+        rowHint: "Pindai kode QR atau salin tautan untuk menghubungkan ponsel Anda ke host ini",
       },
       skills: {
         sectionTitle: "Skill",
         title: "Amble keterampilan",
-        description:
-          "Instal paket bantuan, plugin, dan keterampilan orkestrasi",
+        description: "Instal paket bantuan, plugin, dan keterampilan orkestrasi",
         docs: "Skill",
         openDocs: "Buka dokumentasi keterampilan",
-        unavailable:
-          "Hubungkan ke host ini untuk mengelola keterampilan orkestrasi",
-        unsupported:
-          "Perbarui host ini untuk mengelola keterampilan orkestrasi",
+        unavailable: "Hubungkan ke host ini untuk mengelola keterampilan orkestrasi",
+        unsupported: "Perbarui host ini untuk mengelola keterampilan orkestrasi",
         statusFailed: "Tidak dapat memeriksa status keterampilan orkestrasi.",
         updateFailed: "Tidak dapat memperbarui keterampilan orkestrasi.",
-        uninstallFailed:
-          "Tidak dapat menghapus instalasi keterampilan orkestrasi.",
-        saveSelectionFailed:
-          "Tidak dapat menyimpan pilihan keterampilan orkestrasi.",
+        uninstallFailed: "Tidak dapat menghapus instalasi keterampilan orkestrasi.",
+        saveSelectionFailed: "Tidak dapat menyimpan pilihan keterampilan orkestrasi.",
         updateAvailable: "Pembaruan tersedia",
         updateTitle: "Perbarui keterampilan Amble?",
         uninstallTitle: "Copot skill Amble?",
@@ -6270,8 +5997,7 @@ export const id = {
             "Keterampilan di {{computer}} dan dalam proyek terdaftarnya. Keterampilan proyek berlaku untuk agen yang bekerja di proyek itu.",
           projectLabel: "Proyek: {{project}}",
           computerLabel: "Komputer: {{computer}}",
-          unsupported:
-            "Perbarui komputer ini untuk menelusuri dan mengedit keterampilan.",
+          unsupported: "Perbarui komputer ini untuk menelusuri dan mengedit keterampilan.",
           offline: "Hubungkan ke komputer ini untuk melihat keahliannya.",
           offlineDraft:
             "Komputer ini sedang offline. Draf keterampilan Anda yang belum disimpan akan dikembalikan saat tersambung kembali.",
@@ -6287,8 +6013,7 @@ export const id = {
           noResults: "Tidak ada keahlian yang cocok dengan filter ini.",
           loading: "Memuat keterampilan…",
           loadFailed: "Tidak dapat memuat keterampilan dari komputer ini.",
-          missing:
-            "Keterampilan ini tidak lagi tersedia di komputer ini. Segarkan daftarnya.",
+          missing: "Keterampilan ini tidak lagi tersedia di komputer ini. Segarkan daftarnya.",
           empty: "Tidak ada keterampilan yang cocok di komputer ini.",
           choose: "Pilih keterampilan untuk membaca instruksinya.",
           bundled: "Amble dibundel",
@@ -6300,20 +6025,16 @@ export const id = {
           instructions: "Instruksi keterampilan",
           files: "File terkait: {{files}}",
           none: "Tidak Ada",
-          readOnlyAccess:
-            "Koneksi Anda dapat membaca keterampilan tetapi tidak dapat mengubahnya.",
+          readOnlyAccess: "Koneksi Anda dapat membaca keterampilan tetapi tidak dapat mengubahnya.",
           managedHint:
             "Buninstruksi yang dipimpin dikelola oleh Amble. Hapus keterampilan ini dari agen atau edit salinan keterampilan Anda sendiri.",
           edit: "Sunting instruksi",
           reload: "Muat ulang terbaru",
-          unsavedDraft:
-            "Simpan atau batalkan draf Anda sebelum memilih keahlian lain.",
-          saveFailed:
-            "Tidak dapat menyimpan instruksi keterampilan. Draf Anda masih ada di sini.",
+          unsavedDraft: "Simpan atau batalkan draf Anda sebelum memilih keahlian lain.",
+          saveFailed: "Tidak dapat menyimpan instruksi keterampilan. Draf Anda masih ada di sini.",
           conflict:
             "Keterampilan ini diubah di komputer. Draf Anda masih ada di sini; Muat ulang yang terbaru akan membuangnya dan membuka versi saat ini.",
-          removeConflict:
-            "Keterampilan ini diubah di komputer. Segarkan sebelum menghapusnya.",
+          removeConflict: "Keterampilan ini diubah di komputer. Segarkan sebelum menghapusnya.",
           removeTitle: "Hapus {{name}}?",
           removeManagedEffect:
             "Hapus {{name}} dari folder keterampilan agen yang dikelola Amble di {{computer}}. Salinan katalog yang dibundel masih ada. Tuan rumah akan mengonfirmasi setiap folder yang akan dihapusnya.",
@@ -6321,18 +6042,15 @@ export const id = {
             "Hapus SKILL.md {{name}} pada {{computer}}. File pendampingnya tetap berada di folder keterampilan.",
           removeProjectEffect:
             "Hapus SKILL.md {{name}} dari proyek {{project}} pada {{computer}}. File pendampingnya tetap berada di folder keterampilan.",
-          removeFailed:
-            "Tidak dapat menghapus keterampilan tersebut. Segarkan dan coba lagi.",
+          removeFailed: "Tidak dapat menghapus keterampilan tersebut. Segarkan dan coba lagi.",
         },
         updateFallback: "Sinkronkan keahlian yang dibundel ke host ini.",
       },
       tools: {
         instructionsTitle: "instruksi",
         toolsTitle: "Alat agen",
-        pluginNote:
-          "Alat yang ditambahkan oleh plugin juga mengikuti alat Aktifkan",
-        updateHostForGroups:
-          "Perbarui host ini untuk mengonfigurasi grup alat individual",
+        pluginNote: "Alat yang ditambahkan oleh plugin juga mengikuti alat Aktifkan",
+        updateHostForGroups: "Perbarui host ini untuk mengonfigurasi grup alat individual",
         groups: {
           orchestration: {
             title: "Orkestrasi",
@@ -6422,8 +6140,7 @@ export const id = {
         sectionDescription:
           "Simpan pengaturan agen yang dapat Anda pilih dengan cepat dan dapat digunakan agen untuk mendelegasikan pekerjaan",
         unavailable: "Hubungkan ke host ini untuk mengelola profil agen",
-        unsupported:
-          "Host ini menjalankan daemon yang belum mendukung profil agen",
+        unsupported: "Host ini menjalankan daemon yang belum mendukung profil agen",
         emptyState:
           "Belum ada profil. Tambahkan satu untuk memulai agen dari penyedia dan model yang disimpan.",
         addProfileTitle: "Tambahkan profil agen",
@@ -6447,12 +6164,10 @@ export const id = {
         featureCount: "{{count}} fitur",
         featureCountOne: "fitur {{count}}",
         systemPromptLabel: "Perintah sistem",
-        systemPromptPlaceholder:
-          "Fokus pada tata letak, aksesibilitas, dan token desain.",
+        systemPromptPlaceholder: "Fokus pada tata letak, aksesibilitas, dan token desain.",
         systemPromptHint: "Hanya berlaku untuk agen baru",
         notesLabel: "Kapan harus digunakan",
-        notesPlaceholder:
-          "Gunakan untuk pekerjaan UI — komponen, tata letak, dan token desain.",
+        notesPlaceholder: "Gunakan untuk pekerjaan UI — komponen, tata letak, dan token desain.",
         notesHint: "Memberi tahu agen kapan harus memilih profil ini",
         save: "Simpan",
         saving: "Penghematan...",
@@ -6524,8 +6239,7 @@ export const id = {
             "Mulai ulang dan tutup juga setiap terminal yang berjalan di host ini.",
           closeTerminalsConfirmMessage:
             "Ini akan memulai ulang daemon dan menutup semua terminal di dalamnya, mengakhiri program yang berjalan di dalamnya. Aplikasi akan terhubung kembali secara otomatis.",
-          dialogFailedMessage:
-            "Tidak dapat membuka dialog konfirmasi mulai ulang.",
+          dialogFailedMessage: "Tidak dapat membuka dialog konfirmasi mulai ulang.",
         },
         update: {
           desktopManagedHint:
@@ -6545,26 +6259,22 @@ export const id = {
           unableToReconnectMessage:
             "{{name}} tidak kembali online setelah memperbarui. Harap verifikasi daemon dimulai ulang.",
           unavailableTitle: "Tuan rumah tidak tersedia",
-          unavailableMessage:
-            "Host ini tidak terhubung. Tunggu hingga online sebelum memperbarui.",
+          unavailableMessage: "Host ini tidak terhubung. Tunggu hingga online sebelum memperbarui.",
           offlineTitle: "Tuan rumah secara offline",
           offlineMessage:
             "Tuan rumah ini sedang offline. Tunggu hingga kembali online sebelum memperbarui.",
           requestFailedTitle: "Pembaruan gagal",
           requestFailedMessage: "Gagal memperbarui daemon: {{error}}",
-          dialogFailedMessage:
-            "Tidak dapat membuka dialog konfirmasi pembaruan.",
+          dialogFailedMessage: "Tidak dapat membuka dialog konfirmasi pembaruan.",
         },
         dangerZone: "Zona bahaya",
         remove: {
           title: "Hapus tuan rumah",
           localTitle: "Hapus koneksi localhost",
           hint: "Menghapus host ini dan koneksi tersimpannya dari perangkat ini",
-          localHint:
-            "Menghapus localhost dari perangkat ini dan menghentikan daemon bawaan",
+          localHint: "Menghapus localhost dari perangkat ini dan menghentikan daemon bawaan",
           localConfirmTitle: "Hapus koneksi localhost dan hentikan daemon?",
-          confirmMessage:
-            "Hapus {{name}}? Ini akan menghapus koneksi tersimpannya.",
+          confirmMessage: "Hapus {{name}}? Ini akan menghapus koneksi tersimpannya.",
           localConfirmMessage:
             "Tindakan ini akan menghapus koneksi localhost, mematikan manajemen daemon bawaan, dan menghentikan daemon terkelola. Host jarak jauh tetap terhubung.",
           errorTitle: "Galat",
@@ -6580,8 +6290,7 @@ export const id = {
           connected: "Terhubung melalui {{route}}.",
           connectedLatency: "Terhubung melalui {{route}} ({{latency}}).",
           unknownRoute: "alamat yang disimpan",
-          passwordRequired:
-            "Komputer ini memerlukan kata sandi untuk terhubung.",
+          passwordRequired: "Komputer ini memerlukan kata sandi untuk terhubung.",
           incorrectPassword: "Kata sandi yang disimpan tidak diterima.",
           stillOffline:
             "Masih offline. Periksa apakah komputer dalam keadaan hidup dan Amble sedang berjalan.",
@@ -6593,8 +6302,7 @@ export const id = {
         sectionHint:
           "Mati secara default. Komputer yang terhubung dapat mengoordinasikan agen dengan host ini. Berpotensi berbahaya: agen mereka dapat bertindak di sini tanpa pengawasan, jadi hanya sambungkan komputer yang Anda kendalikan.",
         enableTitle: "Izinkan koordinasi rekan",
-        enableHint:
-          "Komputer lain dapat berkoordinasi dengan host ini setelah Anda menerimanya",
+        enableHint: "Komputer lain dapat berkoordinasi dengan host ini setelah Anda menerimanya",
         devicesTitle: "Perangkat",
         devicesEmpty: "Belum ada komputer lain yang terhubung ke aplikasi ini.",
         statusConnected: "Terhubung",
@@ -6607,14 +6315,12 @@ export const id = {
           "Berpotensi berbahaya: komputer yang terhubung memungkinkan agen satu sama lain berinteraksi tanpa pengawasan. Botjam komputer harus menerima koneksi.",
         requestToastTitle: "{{host}} ingin terhubung",
         acceptedTitle: "Koneksi diterima",
-        acceptedBody:
-          "Terima permintaan pada {{host}} untuk menyelesaikan koneksi.",
+        acceptedBody: "Terima permintaan pada {{host}} untuk menyelesaikan koneksi.",
         removedTitle: "Koneksi dihapus",
         declined: "Permintaan koneksi ditolak.",
         acceptFailed:
           "Permintaan tidak lagi tersedia. Minta komputer lain untuk terhubung kembali.",
-        connectFailed:
-          "Tidak dapat mencapai {{host}}. Itu harus online untuk menerima permintaan.",
+        connectFailed: "Tidak dapat mencapai {{host}}. Itu harus online untuk menerima permintaan.",
         saveFailed: "Tidak dapat memperbarui pengaturan koordinasi rekan.",
         auditTitle: "Aktivitas teman sebaya",
         auditRefresh: "Muat ulang",
@@ -6627,8 +6333,7 @@ export const id = {
           statusOnline: "Terhubung",
           statusOffline: "Luring",
           sectionTitle: "Perangkat yang terhubung",
-          empty:
-            "Pasangkan komputer lain untuk mendelegasikan pekerjaan di seluruh perangkat",
+          empty: "Pasangkan komputer lain untuk mendelegasikan pekerjaan di seluruh perangkat",
           approvalRequired: "Membutuhkan akses",
           coordinatorBadge: "koordinator",
           enable: "Delegasikan ke {{host}}",
@@ -6638,8 +6343,7 @@ export const id = {
           removeModel: "Hapus sub-agen {{model}} pada {{host}}",
           unavailable: "{{model}} tidak ada dalam katalog penyedia {{host}}",
           workspaceOn: "Ruang kerja di {{host}}",
-          sectionHint:
-            "Delegasikan pekerjaan ke agen di komputer Anda yang lain yang terhubung",
+          sectionHint: "Delegasikan pekerjaan ke agen di komputer Anda yang lain yang terhubung",
         },
         saveError: "Tidak dapat menyimpan pengaturan orkestrasi",
         crossHostTask: {
@@ -6650,8 +6354,7 @@ export const id = {
           running: "Mulai...",
           failed: "Gagal: {{message}}",
           plannedWork: "Pekerjaan yang direncanakan",
-          workerLimit:
-            "Hapus model subagen agar tetap berada dalam batas pengoperasian",
+          workerLimit: "Hapus model subagen agar tetap berada dalam batas pengoperasian",
           resultsTitle: "Hasil",
           resultRefresh: "Segarkan hasil",
           resultStatus: "Status: {{status}}",
@@ -6660,8 +6363,7 @@ export const id = {
           resultOpen: "Buka obrolan",
           resultOffline: "Host offline — hanya status",
           conflictTitle: "Perangkat lain berfungsi di sini",
-          conflictRow:
-            "{{host}} memegang {{claims}} klaim aktif pada repo dan cabang ini",
+          conflictRow: "{{host}} memegang {{claims}} klaim aktif pada repo dan cabang ini",
           conflictHint:
             "Melanjutkan dapat menyebabkan pengeditan yang tumpang tindih. Amble tidak pernah bergabung secara otomatis.",
           conflictConfirm: "Lanjutkan saja",
@@ -6679,8 +6381,7 @@ export const id = {
           noWorkspace: "Tidak ditemukan ruang kerja di perangkat ini",
           noTargets: "Nyalakan setidaknya satu komputer di bawah.",
           taskRequired: "Jelaskan apa yang harus dilakukan komputer",
-          targetsUnavailable:
-            "Hubungkan atau setujui setiap komputer yang Anda nyalakan",
+          targetsUnavailable: "Hubungkan atau setujui setiap komputer yang Anda nyalakan",
           startOnComputers_one: "Mulai di 1 komputer",
           startOnComputers_other: "Mulai di {{count}} komputer",
           dispatched: "Agen dimulai",
@@ -6710,33 +6411,26 @@ export const id = {
           planInvalid: "Rencana koordinator tidak dapat digunakan",
           planUnavailable: "Perencanaan gagal: {{message}}",
           orchestratorHostLabel: "Komputer koordinator",
-          orchestratorHostHint:
-            "Komputer yang terhubung mana yang merencanakan pekerjaan",
+          orchestratorHostHint: "Komputer yang terhubung mana yang merencanakan pekerjaan",
           mainModelLabel: "Model koordinator",
           chooseMainModel: "Pilih model di komputer ini",
-          mainModelUnavailable:
-            "Model ini tidak tersedia pada komputer yang dipilih",
-          workerCount_one:
-            "{{count}} pembantu di {{computers}} komputer · batas {{limit}}",
-          workerCount_other:
-            "{{count}} pembantu di {{computers}} komputer · batas {{limit}}",
+          mainModelUnavailable: "Model ini tidak tersedia pada komputer yang dipilih",
+          workerCount_one: "{{count}} pembantu di {{computers}} komputer · batas {{limit}}",
+          workerCount_other: "{{count}} pembantu di {{computers}} komputer · batas {{limit}}",
           saveToSettings: "Simpan sebagai default",
-          workerDropped:
-            "Seorang pekerja tidak dapat memulai; perangkat lain tetap berjalan.",
+          workerDropped: "Seorang pekerja tidak dapat memulai; perangkat lain tetap berjalan.",
         },
         sectionTitle: "Orkestrasi model",
         description:
           "Satu model merencanakan dan menyerahkan sebagian pekerjaannya ke model lain yang Anda pilih.",
         loading: "Memuat pengaturan orkestrasi...",
         enableTitle: "Gunakan orkestrasi model",
-        enableHint:
-          "Delegasi orkestrator bekerja pada model sub-agen yang dipilih",
+        enableHint: "Delegasi orkestrator bekerja pada model sub-agen yang dipilih",
         autoSelectModelsTitle: "Pilih model per tugas",
         autoSelectModelsHint:
           "Mungkin menggunakan lebih banyak penggunaan orkestra untuk perencanaan ekstra.",
         orchestratorTitle: "Model orkestrator",
-        orchestratorHint:
-          "Merencanakan pekerjaan dan memutuskan apa yang akan diserahkan.",
+        orchestratorHint: "Merencanakan pekerjaan dan memutuskan apa yang akan diserahkan.",
         subAgentsTitle: "Model sub-agen",
         subAgentsHint: "Model yang dapat mengambil bagian dari pekerjaan.",
         noProviders: "Hubungkan penyedia untuk memilih model",
@@ -6750,12 +6444,9 @@ export const id = {
           browseTitle: "Jelajahi Aplikasi",
           browseSearch: "Telusuri aplikasi...",
           browseLoading: "Mencari aplikasi di host ini...",
-          browseEmpty:
-            "Tidak ada aplikasi terpasang yang ditemukan di host ini.",
-          browseNoMatches:
-            "Tidak ada aplikasi yang cocok dengan penelusuran Anda.",
-          browseUnsupported:
-            "Penjelajahan aplikasi tidak tersedia di host ini.",
+          browseEmpty: "Tidak ada aplikasi terpasang yang ditemukan di host ini.",
+          browseNoMatches: "Tidak ada aplikasi yang cocok dengan penelusuran Anda.",
+          browseUnsupported: "Penjelajahan aplikasi tidak tersedia di host ini.",
           browseError: "Tidak dapat mencantumkan aplikasi di host ini.",
           browseRetry: "Coba Lagi",
           title: "Aplikasi yang dapat dialirkan",
@@ -6766,11 +6457,9 @@ export const id = {
           selectedProjects: "Proyek terpilih",
           searchProjects: "Cari proyek",
           noProjects: "Tidak ada proyek yang cocok di komputer ini.",
-          chooseProject:
-            "Pilih setidaknya satu proyek, atau pilih Semua proyek.",
+          chooseProject: "Pilih setidaknya satu proyek, atau pilih Semua proyek.",
           unavailableProjectName: "Proyek tidak tersedia",
-          unavailableProjectHint:
-            "ID Tersimpan {{id}}. Hapus centang untuk menghapusnya.",
+          unavailableProjectHint: "ID Tersimpan {{id}}. Hapus centang untuk menghapusnya.",
           clearProjectSearch: "Hapus pencarian proyek",
           selectedCount_one: "{{count}} dipilih",
           selectedCount_other: "{{count}} dipilih",
@@ -6787,8 +6476,7 @@ export const id = {
           editTitle: "Edit aplikasi yang dapat dialirkan",
           kindLabel: "Jenis",
           targetLabel: "Target",
-          targetHintUnity:
-            "Paket aplikasi, peluncur, atau dapat dieksekusi di host",
+          targetHintUnity: "Paket aplikasi, peluncur, atau dapat dieksekusi di host",
           targetHintFile: "Target file atau perintah pada host",
           browseAction: "Jelajahi Aplikasi",
           labelLabel: "Label",
@@ -6813,10 +6501,8 @@ export const id = {
           connected: "Terhubung",
           offline: "Luring",
         },
-        unavailableOffline:
-          "Hubungkan ke host ini untuk mengelola desktop jarak jauh",
-        unavailableNotInstalled:
-          "Aplikasi jarak jauh tidak tersedia di host ini",
+        unavailableOffline: "Hubungkan ke host ini untuk mengelola desktop jarak jauh",
+        unavailableNotInstalled: "Aplikasi jarak jauh tidak tersedia di host ini",
         errors: {
           saveTitle: "Tidak dapat menyimpan pengaturan desktop jarak jauh",
           connectionBusy:
@@ -6829,8 +6515,7 @@ export const id = {
           "Simpan CLI berdasarkan nama dan perintah, temukan alat di komputer ini, atau tautkan pekerjaan dalam sebuah proyek. Argumen dan opsi lanjutan tersedia di profil Terminal.",
         configuredTools: "Tersimpan CLIs",
         searchTools: "Proyek pencarian CLIs",
-        noToolMatches:
-          "Tidak ada CLI tersimpan yang cocok dengan penelusuran ini.",
+        noToolMatches: "Tidak ada CLI tersimpan yang cocok dengan penelusuran ini.",
         noConfiguredTools:
           "Tambahkan CLI berdasarkan nama dan perintah, atau temukan satu di komputer ini.",
         addProjectCli: "Tambahkan CLI",
@@ -6839,8 +6524,7 @@ export const id = {
         nameRequired: "Masukkan nama untuk CLI ini (hingga 80 karakter).",
         commandRequired:
           "Masukkan satu perintah, seperti kodeks, atau jalur absolut yang dapat dieksekusi. Tambahkan argumen di profil Terminal.",
-        saveFailed:
-          "CLI ini tidak dapat disimpan. Entri Anda disimpan; coba lagi.",
+        saveFailed: "CLI ini tidak dapat disimpan. Entri Anda disimpan; coba lagi.",
         saving: "Menyimpan…",
         saveCli: "Simpan CLI",
         findTools: "Temukan CLIs",
@@ -6867,25 +6551,21 @@ export const id = {
         browseTools: "Proyek CLIs",
         offline: "Komputer ini sedang offline.",
         unsupported: "Komputer ini belum mendukung CLI koneksi kerja.",
-        ownerOnly:
-          "Hanya orang dengan Akses Penuh yang dapat menghubungkan CLI pekerjaan.",
+        ownerOnly: "Hanya orang dengan Akses Penuh yang dapat menghubungkan CLI pekerjaan.",
         connectExisting: "Hubungkan agen yang ada",
         attachTerminal: "Lampirkan terminal terbuka",
         refresh: "Muat ulang",
         workspace: "Pilih proyek dan ruang kerja untuk tindakan ini",
         noWorkspace: "Buat ruang kerja sebelum menghubungkan agen.",
-        scope:
-          "Hanya agen di {{project}} / {{workspace}} yang dapat membaca ringkasan ini.",
+        scope: "Hanya agen di {{project}} / {{workspace}} yang dapat membaca ringkasan ini.",
         detected: "Sesi penyedia terdeteksi",
         discoveryHint:
           "Sesi Claude, Codex, OpenCode dan Pi muncul ketika penyedianya mengekspos metadata sesi lokal. Sesi yang terdeteksi bukan merupakan bukti bahwa CLI sedang berjalan.",
-        noneDetected:
-          "Tidak ada sesi tidak terhubung yang terdeteksi di ruang kerja ini.",
+        noneDetected: "Tidak ada sesi tidak terhubung yang terdeteksi di ruang kerja ini.",
         openTerminals: "Buka terminal ruang kerja",
         terminalHint:
           "Pilih terminal yang sudah terbuka di ruang kerja ini. Amble membagikan ringkasan Anda; itu tidak membaca keluaran terminal atau mengambil kendali.",
-        noOpenTerminals:
-          "Tidak ada terminal yang tidak terhubung yang terbuka di ruang kerja ini.",
+        noOpenTerminals: "Tidak ada terminal yang tidak terhubung yang terbuka di ruang kerja ini.",
         discoveryPartial:
           "Beberapa penyedia tidak dapat dicari. Segarkan setelah memeriksa instalasi lokalnya.",
         profile: "Profil terminal",
@@ -6906,10 +6586,8 @@ export const id = {
         submitAttach: "Lampirkan dan bagikan pekerjaan",
         submitStart: "Mulai dan bagikan pekerjaan",
         connected: "Pekerjaan yang terhubung",
-        noneConnected:
-          "Tidak ada CLI pekerjaan yang terhubung ke komputer ini.",
-        offlineUnavailable:
-          "Pekerjaan yang terhubung tidak tersedia saat komputer ini offline.",
+        noneConnected: "Tidak ada CLI pekerjaan yang terhubung ke komputer ini.",
+        offlineUnavailable: "Pekerjaan yang terhubung tidak tersedia saat komputer ini offline.",
         offlineKnown:
           "Komputer offline. Menampilkan karya terakhir yang diketahui; statusnya mungkin telah berubah.",
         offlineStatus: "Tuan rumah offline · status terakhir yang diketahui",
@@ -6925,8 +6603,7 @@ export const id = {
         disconnectTitle: "Putuskan sambungan CLI berfungsi?",
         disconnectEffect:
           "Hapus “{{task}}” dari konteks pekerjaan bersama? Ini tidak menghentikan atau mengontrol sesi atau terminal {{provider}}.",
-        discoveryFailed:
-          "CLI penemuan sesi gagal. Segarkan untuk mencoba lagi.",
+        discoveryFailed: "CLI penemuan sesi gagal. Segarkan untuk mencoba lagi.",
         listFailed: "Pekerjaan CLI yang terhubung tidak dapat dimuat.",
         refreshFailed: "CLI pekerjaan tidak dapat disegarkan.",
         connectFailed: "CLI koneksi agen gagal.",
@@ -6934,16 +6611,13 @@ export const id = {
           "Sesi ini tidak lagi berada di ruang kerja yang dipilih. Segarkan daftarnya.",
         terminalMissingError:
           "Terminal ini tidak lagi terbuka di ruang kerja yang dipilih. Segarkan daftarnya.",
-        connectAlreadyConnected:
-          "Sesi ini sudah terhubung. Segarkan daftarnya.",
+        connectAlreadyConnected: "Sesi ini sudah terhubung. Segarkan daftarnya.",
         connectAlreadyManaged:
           "Sesi ini sudah menjadi agen Amble dan tidak memerlukan koneksi terpisah.",
         connectWorkspaceUnavailable:
           "Ruang kerja yang dipilih tidak tersedia. Pilih ruang kerja yang aktif.",
-        launchSummaryRequired:
-          "Tambahkan ringkasan pekerjaan sebelum memulai agen.",
-        launchProfileMissing:
-          "Profil terminal ini tidak lagi tersedia. Pilih profil lain.",
+        launchSummaryRequired: "Tambahkan ringkasan pekerjaan sebelum memulai agen.",
+        launchProfileMissing: "Profil terminal ini tidak lagi tersedia. Pilih profil lain.",
         launchProfileUnsupported: "Pilih profil terminal bernama.",
         launchUncertain:
           "Hasil peluncuran tidak pasti. Periksa kantor yang terhubung dan terminal ruang kerja sebelum mencoba lagi.",
@@ -6968,19 +6642,16 @@ export const id = {
         legacy:
           "Tidak ada aturan tingkat akses yang disimpan. Izin bangun per perangkat yang ada masih berlaku. Mengubah salah satu kontrol akan menggantikannya dengan aturan seluruh komputer ini.",
         loading: "Memuat pengaturan bangun…",
-        unavailable:
-          "Pengaturan bangun tidak tersedia. Hubungkan kembali dan coba lagi.",
+        unavailable: "Pengaturan bangun tidak tersedia. Hubungkan kembali dan coba lagi.",
         offline:
           "Komputer ini sedang offline. Sambungkan kembali untuk mengubah pengaturan bangunnya.",
-        ownerOnly:
-          "Hanya orang dengan Akses Penuh yang dapat mengubah pengaturan bangun.",
+        ownerOnly: "Hanya orang dengan Akses Penuh yang dapat mengubah pengaturan bangun.",
         saveFailed:
           "Tidak dapat menyimpan setelan bangun. Hubungkan kembali dan coba lagi. ({{code}})",
         description: "Gunakan perangkat lain di jaringan lokal yang sama.",
         setup: "Pengaturan bangun",
         setupRequired: "Izinkan perangkat ini untuk membangunkan {{computer}}.",
-        setupConnect:
-          "1. Masuk di setiap perangkat. Hubungkan saat komputer dalam keadaan aktif.",
+        setupConnect: "1. Masuk di setiap perangkat. Hubungkan saat komputer dalam keadaan aktif.",
         setupPermission:
           "2. Dalam Pengaturan → Ikhtisar, seseorang dengan Akses Penuh mengaktifkan Izinkan bangun jarak jauh.",
         setupLegacyPermission:
@@ -6989,8 +6660,7 @@ export const id = {
           "3. Aktifkan Wake-on-LAN di pengaturan firmware dan adaptor jaringan komputer.",
         setupRemembered:
           "Penyiapan bertahan saat aplikasi dimulai ulang. Keluar atau menghapus akun akan menghapusnya.",
-        setupSleeping:
-          "Komputer yang sedang tidur tidak perlu memeriksa proses masuk.",
+        setupSleeping: "Komputer yang sedang tidur tidak perlu memeriksa proses masuk.",
       },
       containersUnavailable:
         "Versi Amble komputer ini tidak memiliki layanan kontainer sementara. Perbarui Amble di komputer itu untuk menggunakan container.",
@@ -7134,8 +6804,7 @@ export const id = {
         invalidTitle: "paseo.json tidak dapat diuraikan",
         invalidDescription: "Perbaiki file di disk, lalu muat ulang.",
         missingTitle: "Host ini tidak memiliki proyek ini",
-        missingSingleHost:
-          "Tuan rumah yang dipilih tidak memiliki catatan mengenai proyek ini.",
+        missingSingleHost: "Tuan rumah yang dipilih tidak memiliki catatan mengenai proyek ini.",
         transportTitle: "Tidak dapat memuat paseo.json",
         transportFallback: "Tuan rumah tidak merespons.",
         failedTitle: "Tidak dapat memuat paseo.json",
@@ -7186,22 +6855,17 @@ export const id = {
         title: "Pembuatan metadata",
         info: "Instruksi spesifik proyek dimasukkan ke dalam perintah AI yang Amble gunakan untuk menghasilkan metadata - gunakan instruksi tersebut untuk menerapkan konvensi tim Anda seperti penamaan cabang, gaya penerapan, atau format PR",
         branchName: "Nama cabang",
-        branchNamePlaceholder:
-          "Awali cabang dengan feat/ atau fix/, mb/ untuk cabang pribadi",
+        branchNamePlaceholder: "Awali cabang dengan feat/ atau fix/, mb/ untuk cabang pribadi",
         commitMessage: "Komit pesan",
-        commitMessagePlaceholder:
-          "Gunakan Komitmen Konvensional dengan cakupan",
+        commitMessagePlaceholder: "Gunakan Komitmen Konvensional dengan cakupan",
         pullRequest: "Tarik permintaan",
-        pullRequestPlaceholder:
-          "Awali dengan ringkasan satu paragraf, sertakan bagian rencana Tes",
+        pullRequestPlaceholder: "Awali dengan ringkasan satu paragraf, sertakan bagian rencana Tes",
       },
       writeFailures: {
         staleTitle: "Konfigurasi diubah pada disk",
-        staleDescription:
-          "Muat ulang untuk mengambil paseo.json terbaru sebelum menyimpan.",
+        staleDescription: "Muat ulang untuk mengambil paseo.json terbaru sebelum menyimpan.",
         failedTitle: "Tidak dapat menyimpan paseo.json",
-        failedDescription:
-          "Coba lagi, atau muat ulang versi terbaru dari disk.",
+        failedDescription: "Coba lagi, atau muat ulang versi terbaru dari disk.",
       },
       actions: {
         reload: "Muat ulang",
@@ -7214,8 +6878,7 @@ export const id = {
     },
     aiAgents: {
       choosePage: "Pilih halaman: {{page}}",
-      subtitle:
-        "Hubungkan akun model. Pilih agen yang mengerjakan proyek Anda.",
+      subtitle: "Hubungkan akun model. Pilih agen yang mengerjakan proyek Anda.",
       tabs: {
         connections: "Koneksi",
         agentSoftware: "Penyedia",
@@ -7227,8 +6890,7 @@ export const id = {
       },
       agentSoftware: {
         yourAgents: "Agen Anda",
-        yourAgentsHint:
-          "Agen adalah alat baris perintah yang bekerja dengan kode dan file Anda.",
+        yourAgentsHint: "Agen adalah alat baris perintah yang bekerja dengan kode dan file Anda.",
         browseCatalog: "Telusuri katalog agen",
         modelsNote: "Model dipilih dalam setiap percakapan.",
         tools: {
@@ -7252,20 +6914,16 @@ export const id = {
       readOnlyToolSetup: "Pengaturan alat hanya-baca",
       title: "AI & Agen",
       groupLabel: "AI & Agen",
-      guidedAdvancedHint:
-        "Beralih ke Penampilan Penuh untuk melihat semua pengaturan AI.",
+      guidedAdvancedHint: "Beralih ke Penampilan Penuh untuk melihat semua pengaturan AI.",
       orchestration: {
         navigation: {
           heading: "Pilih satu bagian",
           local: "Pilih model, pekerja, alat dan instruksi.",
-          "cross-host":
-            "Mengkoordinasikan tugas dan mengontrol akses antar komputer.",
-          "remote-agent":
-            "Gunakan model dari komputer lain; berbagi model komputer ini.",
+          "cross-host": "Mengkoordinasikan tugas dan mengontrol akses antar komputer.",
+          "remote-agent": "Gunakan model dari komputer lain; berbagi model komputer ini.",
         },
         agentSettings: "Alat & instruksi agen",
-        saveFailed:
-          "Tidak dapat menyimpan setelan ini. Hasil edit Anda disimpan; coba lagi.",
+        saveFailed: "Tidak dapat menyimpan setelan ini. Hasil edit Anda disimpan; coba lagi.",
       },
       connections: {
         actions: "{{name}} tindakan",
@@ -7283,8 +6941,7 @@ export const id = {
         title: "Alat",
         subtitle:
           "Izinkan agen di {{computer}} menggunakan aplikasi dan layanan lain melalui server MCP.",
-        appliesAfterSave:
-          "Berlaku untuk agen yang dimulai setelah Anda menyimpan.",
+        appliesAfterSave: "Berlaku untuk agen yang dimulai setelah Anda menyimpan.",
         count: "Alat · {{count}}",
         add: "Tambahkan alat",
         addAria: "Tambahkan alat",
@@ -7365,8 +7022,7 @@ export const id = {
         advanced: {
           title: "Lanjutan",
           alwaysLoadLabel: "Selalu muat fungsi alat ini",
-          alwaysLoadHint:
-            "Claude saja. Melewati pencarian alat; menggunakan lebih banyak konteks.",
+          alwaysLoadHint: "Claude saja. Melewati pencarian alat; menggunakan lebih banyak konteks.",
         },
         trust: {
           local:
@@ -7380,8 +7036,7 @@ export const id = {
           commandRequired: "Masukkan perintah untuk dijalankan.",
           urlRequired: "Masukkan URL.",
           urlInvalid: "Masukkan URL lengkap, termasuk https://.",
-          urlInsecure:
-            "Gunakan HTTPS. Biasa HTTP hanya diperbolehkan untuk localhost.",
+          urlInsecure: "Gunakan HTTPS. Biasa HTTP hanya diperbolehkan untuk localhost.",
           secretKeyInvalid: "Masukkan nama yang valid untuk entri ini.",
           secretValueRequired: "Masukkan nilai, atau hapus baris.",
         },
@@ -7419,8 +7074,7 @@ export const id = {
             nameReserved: "Menggunakan nama khusus {{name}}",
             missingCommand: "Perintah hilang",
             missingUrl: "Hilang URL",
-            conflictsExisting:
-              "Akan menggantikan “{{name}}” Anda yang sudah ada",
+            conflictsExisting: "Akan menggantikan “{{name}}” Anda yang sudah ada",
           },
         },
       },
@@ -7441,8 +7095,7 @@ export const id = {
         available: "{{runtime}} tersedia",
         checking: "Memeriksa…",
         unavailable: "Tidak ada waktu proses kontainer",
-        unavailableMessage:
-          "Docker atau Podman hilang atau berhenti di komputer ini.",
+        unavailableMessage: "Docker atau Podman hilang atau berhenti di komputer ini.",
         code: "Kode: {{code}}",
         checkAgain: "Periksa lagi",
         setupDocker: "Siapkan Docker",
@@ -7481,8 +7134,7 @@ export const id = {
       remove: {
         menu: "Hapus wadah…",
         confirmTitle: "Hapus wadah?",
-        confirmMessage:
-          "Ini menghentikan dan menghapus {{name}} dari komputer ini.",
+        confirmMessage: "Ini menghentikan dan menghapus {{name}} dari komputer ini.",
         action: "Hapus",
       },
       tools: {
@@ -7509,32 +7161,24 @@ export const id = {
         restart: "Mulai ulang",
         pause: "Jeda",
         unpause: "Lanjutkan",
-        error:
-          "Tidak dapat mengubah penampung. Periksa statusnya saat ini dan coba lagi.",
+        error: "Tidak dapat mengubah penampung. Periksa statusnya saat ini dan coba lagi.",
       },
       running: {
         empty: "Tidak ada kontainer yang berjalan.",
         loading: "Memuat kontainer yang sedang berjalan…",
-        offline:
-          "Hubungkan ke komputer ini untuk melihat container yang sedang berjalan.",
-        errorLoad:
-          "Tidak dapat membaca daftar kontainer dari komputer ini. Coba lagi.",
-        errorDenied:
-          "Perangkat ini tidak diizinkan melihat container di komputer ini.",
-        errorUnavailable:
-          "Docker atau Podman tidak diinstal atau dijangkau di komputer ini.",
+        offline: "Hubungkan ke komputer ini untuk melihat container yang sedang berjalan.",
+        errorLoad: "Tidak dapat membaca daftar kontainer dari komputer ini. Coba lagi.",
+        errorDenied: "Perangkat ini tidak diizinkan melihat container di komputer ini.",
+        errorUnavailable: "Docker atau Podman tidak diinstal atau dijangkau di komputer ini.",
       },
       temporary: {
         empty: "Tidak ada wadah sementara.",
-        offline:
-          "Hubungkan ke komputer ini untuk mengelola kontainer sementara.",
+        offline: "Hubungkan ke komputer ini untuk mengelola kontainer sementara.",
         errorLoad:
           "Tidak dapat memuat penampung sementara. Sambungkan kembali ke komputer ini dan coba lagi.",
-        errorCreate:
-          "Tidak dapat membuat penampung. Periksa gambar dan runtime komputer.",
+        errorCreate: "Tidak dapat membuat penampung. Periksa gambar dan runtime komputer.",
         errorRemove: "Tidak dapat menghapus penampung. Coba lagi.",
-        errorUnavailable:
-          "Tidak ada waktu proses kontainer yang tersedia di komputer ini.",
+        errorUnavailable: "Tidak ada waktu proses kontainer yang tersedia di komputer ini.",
       },
       list: {
         loading: "Memuat kontainer…",
@@ -7542,8 +7186,7 @@ export const id = {
       create: {
         title: "Buat wadah sementara",
         info: "Lingkungan sekali pakai untuk pengujian di komputer ini.",
-        imageHint:
-          "Gunakan gambar apa pun yang kompatibel dengan Docker atau Podman.",
+        imageHint: "Gunakan gambar apa pun yang kompatibel dengan Docker atau Podman.",
         action: "Buat wadah",
         creating: "Membuat…",
       },
@@ -7563,8 +7206,7 @@ export const id = {
           minutes1440: "24 jam",
         },
       },
-      subtitle:
-        "Periksa dan kendalikan kontainer atau buat lingkungan sementara di komputer ini.",
+      subtitle: "Periksa dan kendalikan kontainer atau buat lingkungan sementara di komputer ini.",
       scope: "{{name}} — perubahan di sini berlaku di komputer ini",
     },
     addons: {
@@ -7588,8 +7230,7 @@ export const id = {
         on: "Nyala",
         off: "Mati",
         loading: "Memeriksa...",
-        failed:
-          "Tidak dapat membaca pengaturannya. Coba lagi dari komputer ini.",
+        failed: "Tidak dapat membaca pengaturannya. Coba lagi dari komputer ini.",
         unsupportedOs:
           "Kebutuhan penggunaan komputer macOS {{version}} atau lebih baru. Perbarui komputer ini untuk menggunakannya.",
         helperMissing:
@@ -7618,8 +7259,7 @@ export const id = {
         readOnlyOff: "Mati di komputer ini",
       },
       title: "Amble Alat",
-      description:
-        "Alat, instruksi, dan keterampilan bawaan untuk agen di komputer ini.",
+      description: "Alat, instruksi, dan keterampilan bawaan untuk agen di komputer ini.",
       browserAccess: "Alat peramban",
       relatedSettings: "Perkakas terkait",
       externalTools: "Alat eksternal (MCP)",
@@ -7683,8 +7323,7 @@ export const id = {
           "Seluruh perintah yang disunting, dapat digulir. Izinkan dinonaktifkan saat dipotong.",
         queuedSend:
           "Satu catatan dapat menunggu obrolan yang sibuk, dengan Batal dan masa berlakunya 10 menit.",
-        liveCalls:
-          "Suara dua arah latar depan melalui penyedia Anda sendiri, bila diaktifkan.",
+        liveCalls: "Suara dua arah latar depan melalui penyedia Anda sendiri, bila diaktifkan.",
       },
     },
     ring: {
@@ -7694,8 +7333,7 @@ export const id = {
       action: "Jam tangan",
       none: "Buka obrolan dengan komputer yang terhubung untuk membunyikan jam tangan.",
       sent: "Menderingkan jam tangan untuk {{title}}.",
-      failed:
-        "Tidak dapat membunyikan jam tangan. Periksa sambungan jam tangan.",
+      failed: "Tidak dapat membunyikan jam tangan. Periksa sambungan jam tangan.",
     },
     runtime: {
       title: "Waktu proses suara host",
@@ -7727,8 +7365,7 @@ export const id = {
       share: "Bagikan catatan",
       clear: "Hapus Log",
       clearTitle: "Hapus log masalah jam tangan?",
-      clearMessage:
-        "Tindakan ini akan menghapus rekaman peristiwa dari ponsel ini.",
+      clearMessage: "Tindakan ini akan menghapus rekaman peristiwa dari ponsel ini.",
       shared: "Tonton log masalah yang dibagikan.",
       shareFailed: "Tidak dapat membagikan log masalah jam tangan.",
       cleared: "Perhatikan log masalah yang dihapus.",
@@ -7754,8 +7391,7 @@ export const id = {
       usesDefault: "Pesan default akan digunakan.",
     },
     blocked: {
-      offline:
-        "Komputer ini sedang offline. Hubungkan kembali untuk mendengarkan sampel.",
+      offline: "Komputer ini sedang offline. Hubungkan kembali untuk mendengarkan sampel.",
       saveModel: "Simpan untuk mendengarkan suara dari model yang Anda pilih.",
       saveOpenAi: "Simpan perubahan OpenAI ini untuk mendengarkan suara ini.",
       modelChecking: "Memeriksa model suara…",
@@ -7768,26 +7404,20 @@ export const id = {
       localNotSetUp: "Suara lokal tidak diatur di komputer itu.",
       openAiNotSetUp:
         "OpenAI suara belum siap di komputer itu. Periksa apakah kunci telah disimpan dan mode suara aktif.",
-      openAiFailed:
-        "OpenAI tidak dapat membuat sampel. Periksa kunci, alamat dan model.",
-      addon:
-        "Pengaya pengucapan tidak dapat mengucapkan suara ini. Instal ulang di komputer itu.",
+      openAiFailed: "OpenAI tidak dapat membuat sampel. Periksa kunci, alamat dan model.",
+      addon: "Pengaya pengucapan tidak dapat mengucapkan suara ini. Instal ulang di komputer itu.",
       playback: "Perangkat ini tidak dapat memutar sampel.",
       host: "Komputer tidak dapat membuat sampel. Coba lagi.",
     },
     replyFailed: {
-      message:
-        "Tidak dapat membaca balasan ini dengan lantang. {{reason}} ({{code}})",
+      message: "Tidak dapat membaca balasan ini dengan lantang. {{reason}} ({{code}})",
       offline: "Komputer sedang offline. Hubungkan kembali dan coba lagi.",
-      outdated:
-        "Perbarui Amble di komputer itu untuk membacakan balasan dengan lantang.",
+      outdated: "Perbarui Amble di komputer itu untuk membacakan balasan dengan lantang.",
       localNotSetUp: "Suara lokal tidak diatur di komputer itu.",
       openAiNotSetUp:
         "OpenAI suara belum siap di komputer itu. Periksa apakah kunci telah disimpan dan mode suara aktif.",
-      openAiFailed:
-        "OpenAI tidak dapat mengucapkan jawaban ini. Periksa kunci, alamat dan model.",
-      addon:
-        "Pengaya pengucapan tidak dapat mengucapkan suara ini. Instal ulang di komputer itu.",
+      openAiFailed: "OpenAI tidak dapat mengucapkan jawaban ini. Periksa kunci, alamat dan model.",
+      addon: "Pengaya pengucapan tidak dapat mengucapkan suara ini. Instal ulang di komputer itu.",
       playback: "Perangkat ini tidak dapat memutar audio.",
       host: "Suara komputer tidak dapat mengucapkan jawaban ini.",
     },
@@ -7935,8 +7565,7 @@ export const id = {
     shift: "Menggeser",
     meta: "Meta",
     modifierHint: "Berlaku untuk kunci berikutnya saja.",
-    metaHint:
-      "tombol Windows pada Windows, Perintah di Mac. Berlaku untuk kunci berikutnya saja.",
+    metaHint: "tombol Windows pada Windows, Perintah di Mac. Berlaku untuk kunci berikutnya saja.",
     pending: "Kunci berikutnya: {{keys}}",
     paste: "Pasta",
     pasteLabel: "Tempel di komputer",
@@ -7949,10 +7578,8 @@ export const id = {
     hideKeyboard: "Sembunyikan papan ketik",
     needsControl: "Ambil kendali untuk menggunakan bilah keyboard.",
     needsConnection: "Bilah keyboard tersedia saat desktop terhubung dan siap.",
-    sendFailed:
-      "Masukan keyboard tidak dapat dikirim. Hubungkan kembali untuk mencoba lagi.",
-    sendDenied:
-      "Bilah keyboard tidak tersedia. Periksa koneksi dan izin kontrol.",
+    sendFailed: "Masukan keyboard tidak dapat dikirim. Hubungkan kembali untuk mencoba lagi.",
+    sendDenied: "Bilah keyboard tidak tersedia. Periksa koneksi dan izin kontrol.",
   },
   recoveredDatabase: {
     title: "Amble memulihkan data yang disimpannya",
@@ -8630,15 +8257,12 @@ export const id = {
   },
   mobileSubscriptionRead: {
     checking: "Memeriksa status berlangganan…",
-    unreachable:
-      "Tidak dapat menjangkau layanan berlangganan. Coba periksa lagi rencana Anda.",
+    unreachable: "Tidak dapat menjangkau layanan berlangganan. Coba periksa lagi rencana Anda.",
     appleUnavailable:
       "App Store tidak dapat memverifikasi status berlangganan saat ini. Coba lagi nanti.",
-    storeUnavailable:
-      "Penyimpanan perangkat Anda tidak tersedia. Coba lagi koneksi toko.",
+    storeUnavailable: "Penyimpanan perangkat Anda tidak tersedia. Coba lagi koneksi toko.",
     retry: "Coba Lagi",
-    unavailable:
-      "Status berlangganan tidak tersedia. Coba periksa lagi rencana Anda.",
+    unavailable: "Status berlangganan tidak tersedia. Coba periksa lagi rencana Anda.",
   },
   purchaseHostNote: {
     mobileNote:
@@ -8651,14 +8275,12 @@ export const id = {
       "Proses berikutnya dari jadwal ini dapat menambahkan “{{projectName}}” kembali. File di disk tidak akan diubah.",
     moveTo: "Pindahkan ke",
     chooseProject: "Pilih proyek",
-    noDestination:
-      "Tidak ada proyek lain di komputer ini yang dapat menjalankan jadwal ini.",
+    noDestination: "Tidak ada proyek lain di komputer ini yang dapat menjalankan jadwal ini.",
     moveHint:
       "Jadwal yang dipindahkan dijalankan di folder proyek yang dipilih. File tidak dipindahkan.",
     checkFailed:
       "Amble tidak dapat memeriksa setiap komputer untuk jadwal yang menggunakan proyek ini.",
-    failed:
-      "Tidak dapat memperbarui: {{names}}. Proyek tersebut tidak dihapus.",
+    failed: "Tidak dapat memperbarui: {{names}}. Proyek tersebut tidak dihapus.",
     pause: "Jeda dan hapus",
     move: "Pindahkan dan hapus",
     keep: "Hapus saja",
@@ -8728,8 +8350,7 @@ export const id = {
       connectionPlaceholder: "Pilih kunci atau login",
       model: "Model",
       modelPlaceholder: "Pilih model",
-      noConnections:
-        "Tidak ada kunci tersimpan atau login yang siap di komputer ini.",
+      noConnections: "Tidak ada kunci tersimpan atau login yang siap di komputer ini.",
       openConnections: "Buka Koneksi",
       noModels: "Tidak ada model yang terdaftar",
       submit: "Tambahkan ke daftar",
@@ -8805,11 +8426,9 @@ export const id = {
     saving: "Menyimpan…",
     saveError: {
       failed: "Tidak dapat menyimpan. Daftarnya kembali seperti semula.",
-      denied:
-        "Tidak disimpan. Hanya orang dengan Akses Penuh yang dapat mengubah perutean.",
+      denied: "Tidak disimpan. Hanya orang dengan Akses Penuh yang dapat mengubah perutean.",
       offline: "Tidak disimpan. Komputer ini sedang offline.",
-      conflict:
-        "Daftarnya berubah di tempat lain. Itu telah dimuat ulang; coba lagi.",
+      conflict: "Daftarnya berubah di tempat lain. Itu telah dimuat ulang; coba lagi.",
       dismiss: "Tutup",
       unknown:
         "Tidak dapat mengonfirmasi penyimpanan. Menampilkan apa yang dimiliki komputer ini sekarang.",
@@ -8821,10 +8440,8 @@ export const id = {
       offlineTitle: "Tidak dapat menjangkau komputer ini",
       offlineBody: "Sambungkan kembali untuk melihat dan mengedit perutean.",
       deniedTitle: "Perutean dikelola oleh orang-orang dengan Akses Penuh",
-      deniedBody:
-        "Minta seseorang dengan Akses Penuh untuk mengubah daftar ini.",
-      unsupportedTitle:
-        "Perbarui komputer ini untuk menggunakan Amble Perutean",
+      deniedBody: "Minta seseorang dengan Akses Penuh untuk mengubah daftar ini.",
+      unsupportedTitle: "Perbarui komputer ini untuk menggunakan Amble Perutean",
       unsupportedBody: "Amble komputer ini belum menyertakan Amble Perutean.",
       failedTitle: "Tidak dapat memuat perutean",
       failedBody: "Tidak ada yang berubah. Coba lagi.",
@@ -8895,8 +8512,7 @@ export const id = {
       billing: "Penagihan",
       signIn: "masa masuk sudah habis",
     },
-    duplicate:
-      "Akun yang sama dengan {{label}}; ini tidak menambah batasan tambahan.",
+    duplicate: "Akun yang sama dengan {{label}}; ini tidak menambah batasan tambahan.",
     menu: {
       turnOn: "Nyalakan",
       checkAndTurnOn: "Periksa kunci dan hidupkan",
@@ -8929,8 +8545,7 @@ export const id = {
       roundRobin: "Bergiliran",
       roundRobinHint: "Pindah ke akun berikutnya setiap kali akun digunakan.",
       leastUsed: "Paling sedikit digunakan",
-      leastUsedHint:
-        "Gunakan akun dengan permintaan paling sedikit sejauh ini.",
+      leastUsedHint: "Gunakan akun dengan permintaan paling sedikit sejauh ini.",
       random: "Acak",
       randomHint: "Pilih akun yang siap.",
     },
@@ -8956,8 +8571,7 @@ export const id = {
     },
     connection: {
       off: "Mati",
-      unverified:
-        "Kunci tidak dicentang: penyedia ini tidak memiliki pemeriksaan yang didukung",
+      unverified: "Kunci tidak dicentang: penyedia ini tidak memiliki pemeriksaan yang didukung",
       copiedLogin:
         "Disalin dari komputer lain dan disimpan sebagai file biasa di sini. Hapus dan masuk ke komputer ini.",
     },
@@ -8966,8 +8580,7 @@ export const id = {
       chooseCliHint: "Beri nama akun, lalu masuk dengan {{agent}} CLI.",
       title: "Tambahkan akun",
       chooseClaude: "Claude masuk",
-      chooseClaudeHint:
-        "Setujui akses di browser Anda, lalu tempelkan kodenya.",
+      chooseClaudeHint: "Setujui akses di browser Anda, lalu tempelkan kodenya.",
       chooseCodex: "Codex masuk",
       chooseCodexHint: "Masukkan kode satu kali pada halaman masuk.",
       chooseKey: "Kunci API",
@@ -8997,13 +8610,11 @@ export const id = {
       openLink: "Buka halaman masuk",
       copyLink: "Salin Tautan",
       copied: "Disalin",
-      claudeSteps:
-        "Buka halaman masuk, setujui akses, lalu tempelkan kode yang ditampilkan.",
+      claudeSteps: "Buka halaman masuk, setujui akses, lalu tempelkan kode yang ditampilkan.",
       codeLabel: "Kode dari halaman masuk",
       codePlaceholder: "Tempelkan kodenya",
       finish: "Selesaikan proses masuk",
-      codexSteps:
-        "Buka halaman masuk dan masukkan kode ini. Amble selesai dengan sendirinya.",
+      codexSteps: "Buka halaman masuk dan masukkan kode ini. Amble selesai dengan sendirinya.",
       userCode: "Kode Anda",
       copyCode: "Salin kode",
       waiting: "Menunggu persetujuan…",
@@ -9098,15 +8709,12 @@ export const id = {
     awaitingPayment:
       "Selesaikan pembayaran di jendela checkout. Amble Cloud menyala di sini setelah pembayaran dikonfirmasi.",
     includedLabel: "Termasuk dalam Amble Pro",
-    includedHint:
-      "Paket Anda mencakup Amble Cloud, jadi tidak ada yang perlu dibeli.",
+    includedHint: "Paket Anda mencakup Amble Cloud, jadi tidak ada yang perlu dibeli.",
     includedOverlap:
       "Add-on Cloud terpisah Anda berhenti diperbarui dan tetap aktif hingga {{date}}.",
     activeLabel: "Amble Cloud aktif",
-    activeHint:
-      "Memperbarui {{date}}. Komputer cloud dan datanya disimpan jika Anda membatalkan.",
-    activeHintNoDate:
-      "Komputer cloud dan datanya disimpan jika Anda membatalkan.",
+    activeHint: "Memperbarui {{date}}. Komputer cloud dan datanya disimpan jika Anda membatalkan.",
+    activeHintNoDate: "Komputer cloud dan datanya disimpan jika Anda membatalkan.",
     endingLabel: "Amble Cloud berakhir {{date}}",
     endingHint:
       "Anda tetap memiliki akses sampai saat itu. Setelah itu komputer dan data cloud Anda disimpan, tetapi membuat atau memulainya memerlukan Amble Cloud.",
@@ -9146,14 +8754,12 @@ export const id = {
     spaceNotLinked:
       "Tidak tertaut ke komputer, jadi chat Bot ini belum bisa membuka halamannya. Buka pengaturan Space ini dan pilih Tautan Space. ({{code}})",
     spaceWaiting: "Menunggu persetujuan Anda",
-    spaceRequested:
-      "Diminta di pengaturan Bot. Menyetujui menerapkannya satu kali.",
+    spaceRequested: "Diminta di pengaturan Bot. Menyetujui menerapkannya satu kali.",
   },
   extensionDemo: {
     title: "Demo",
     unavailable: "Demo belum tersedia",
-    staticNotice:
-      "Gambar dari ekstensi sebenarnya. Melihat tidak menginstal apa pun.",
+    staticNotice: "Gambar dari ekstensi sebenarnya. Melihat tidak menginstal apa pun.",
     imageUnavailable: "Gambar demo ini tidak tersedia.",
     step: "Langkah {{number}} dari {{total}}",
     stepButton: "Langkah {{number}}: {{caption}}",
@@ -9164,8 +8770,7 @@ export const id = {
     agentUses: "Apa yang bisa dilakukan agen",
     walkthrough:
       "{{name}} panduan demo. Gunakan tombol panah kiri dan kanan untuk mengubah langkah.",
-    recorded:
-      "Direkam dari {{name}} {{version}}. Melihatnya tidak menghasilkan apa-apa.",
+    recorded: "Direkam dari {{name}} {{version}}. Melihatnya tidak menghasilkan apa-apa.",
     versionMismatch:
       "Direkam dari {{name}} {{version}}; versi yang terdaftar adalah {{current}}. Melihatnya tidak menghasilkan apa-apa.",
   },
@@ -9200,14 +8805,12 @@ export const id = {
       "Berbagi obrolan memerlukan versi yang lebih baru di komputer ini. Perbarui untuk berbagi obrolan. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Obrolan ini sudah memiliki kode paling aktif. Berhenti membagikannya dulu. (CHAT_SHARE_LIMIT)",
-    failed:
-      "Tidak dapat memperbarui berbagi. Obrolan Anda tidak berubah. (CHAT_SHARE_FAILED)",
+    failed: "Tidak dapat memperbarui berbagi. Obrolan Anda tidak berubah. (CHAT_SHARE_FAILED)",
     hostedLabel: "Biarkan juga komputer saya yang lain membacanya",
     hostedDetail:
       "Mengunggah salinan terenkripsi ke layanan akun Anda sehingga komputer yang tidak tersambung ke layanan ini dapat membacanya. Hanya kode yang membukanya. Salinannya adalah cuplikan dan dihapus ketika kode berakhir.",
     hostedBadge: "Komputer lain",
-    signIn:
-      "Masuk ke akun Anda untuk berbagi dengan komputer lain. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn: "Masuk ke akun Anda untuk berbagi dengan komputer lain. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   shareIn: {
     title: "Kirim ke Amble",
@@ -9219,8 +8822,7 @@ export const id = {
       "Pilih proyek untuk memulai obrolan dengan gambar {{count}} ini. Tidak ada yang dikirim sampai Anda mengirimkannya.",
     skipped: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
     skipped_one: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
-    skipped_other:
-      "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
+    skipped_other: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
     noProjects:
       "Tidak ada proyek yang tersedia. Buka Amble, sambungkan komputer dan tambahkan proyek, lalu bagikan lagi.",
     failed:
@@ -9269,15 +8871,13 @@ export const id = {
     stop: "Berhenti berbagi",
     done: "Selesai",
     ended: "Berbagi berakhir.",
-    bannerLink:
-      "Siapa pun yang memiliki tautan dapat bergabung dalam obrolan ini hingga {{time}}.",
+    bannerLink: "Siapa pun yang memiliki tautan dapat bergabung dalam obrolan ini hingga {{time}}.",
     bannerShared: "Dibagikan dengan {{names}}. Tautan berakhir {{time}}.",
     bannerEnding:
       "Tautan berbagi akan segera berakhir, {{time}}. Perbarui untuk mempertahankannya.",
     bannerExpired: "Tautan berbagi telah kedaluwarsa.",
     bannerClosed: "Berbagi berakhir karena obrolan ini ditutup.",
-    bannerAttempts:
-      "Berbagi berakhir setelah terlalu banyak upaya yang salah untuk bergabung.",
+    bannerAttempts: "Berbagi berakhir setelah terlalu banyak upaya yang salah untuk bergabung.",
     bannerEnded: "Berbagi berakhir.",
     manage: "Mengelola",
     closeTitle: "Akhiri berbagi?",
@@ -9293,16 +8893,13 @@ export const id = {
     cancel: "Batalkan",
     closeFailed:
       "Berbagi tidak bisa diakhiri, jadi tidak ada yang ditutup. Periksa koneksi komputer ini. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent:
-      "Obrolan ini melapor ke agen lain, jadi tidak bisa dibagikan.",
+    reasonParent: "Obrolan ini melapor ke agen lain, jadi tidak bisa dibagikan.",
     reasonManaged: "Bot dan Obrolan Manajer tidak dapat dibagikan.",
     reasonShared: "Obrolan ini sudah dibagikan.",
     reasonWorkspace: "Ruang kerja tidak tersedia.",
-    reasonNoRoute:
-      "Nyalakan jaringan lokal atau akses jarak jauh di komputer ini terlebih dahulu.",
+    reasonNoRoute: "Nyalakan jaringan lokal atau akses jarak jauh di komputer ini terlebih dahulu.",
     reasonPlan: "Berbagi obrolan memerlukan paket berbayar di komputer ini.",
-    reasonLimit:
-      "Terlalu banyak obrolan yang dibagikan. Berhenti membagikannya dulu.",
+    reasonLimit: "Terlalu banyak obrolan yang dibagikan. Berhenti membagikannya dulu.",
     failed: "Berbagi tidak dapat diperbarui. ({{code}})",
     guestTitle: "Obrolan bersama",
     joinOption: "Bergabunglah dengan obrolan bersama",
@@ -9315,8 +8912,7 @@ export const id = {
     openBefore: "Tautan ini disetel ke akhir {{time}}.",
     saved: "Obrolan bersama Anda",
     sectionTitle: "Obrolan bersama",
-    empty:
-      "Belum ada obrolan bersama. Bergabunglah dengan salah satu yang memiliki tautan.",
+    empty: "Belum ada obrolan bersama. Bergabunglah dengan salah satu yang memiliki tautan.",
     open: "Buka",
     remove: "Hapus",
     back: "Kembali",
@@ -9347,16 +8943,13 @@ export const id = {
     send: "Kirim",
     guestEnding: "Tautan ini segera berakhir, {{time}}.",
     endedTitle: "Obrolan bersama ini telah berakhir",
-    endedMessage:
-      "Pemiliknya berhenti berbagi, atau menutup atau mengarsipkan obrolan.",
+    endedMessage: "Pemiliknya berhenti berbagi, atau menutup atau mengarsipkan obrolan.",
     expiredTitle: "Tautan ini telah kedaluwarsa",
     expiredMessage: "Mintalah tautan baru kepada pemiliknya.",
     invalidInvitation:
       "Tautan ini tidak berfungsi. Mungkin tidak lengkap atau sudah tidak ada lagi. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull:
-      "Tautan ini sudah menghubungkan 8 orang. (WORKSPACE_SHARE_GUESTS_FULL)",
-    sendWaiting:
-      "Agen sedang menunggu pemilik untuk menjawab permintaan. Kirim lagi setelahnya.",
+    guestsFull: "Tautan ini sudah menghubungkan 8 orang. (WORKSPACE_SHARE_GUESTS_FULL)",
+    sendWaiting: "Agen sedang menunggu pemilik untuk menjawab permintaan. Kirim lagi setelahnya.",
     sendLimited: "Terlalu banyak pesan. Tunggu sebentar.",
     unreachable:
       "Tidak dapat menjangkau komputer lain. Periksa apakah itu aktif dan online. (WORKSPACE_SHARE_UNAVAILABLE)",
@@ -9384,8 +8977,7 @@ export const id = {
     limitsLine:
       "Maksimal 8 orang sekaligus. Menutup atau mengarsipkan obrolan ini mengakhiri pembagian.",
     modeBadge: "Mode izin: {{mode}}. Agen dapat bertindak tanpa diminta.",
-    viewOnlyNotice:
-      "Lihat saja. Anda dapat membaca obrolan ini tetapi tidak dapat mengirim pesan.",
+    viewOnlyNotice: "Lihat saja. Anda dapat membaca obrolan ini tetapi tidak dapat mengirim pesan.",
     renewLink: "Perbarui tautan",
     viewOnlyUnsupported:
       "Amble komputer ini terlalu tua untuk membuat tautan hanya lihat. Perbarui terlebih dahulu. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -9405,8 +8997,7 @@ export const id = {
         "Nonaktif, disetel pada AMBLE_DANGEROUS_COMMAND_FLOOR=nonaktif pada komputer ini. Hapus variabel itu untuk menggunakan saklar ini.",
       unreadable:
         "Amble tidak dapat membaca berbahaya-commands.json di komputer ini, jadi pemeriksaan tetap aktif dan file tidak diubah.",
-      failed:
-        "Tidak dapat membaca setelan komputer ini. Hubungkan kembali dan coba lagi.",
+      failed: "Tidak dapat membaca setelan komputer ini. Hubungkan kembali dan coba lagi.",
       saveFailed: "Tidak dapat menyimpan. Pengaturan sebelumnya masih berlaku.",
     },
     confirm: {
@@ -9458,8 +9049,7 @@ export const id = {
     },
     status: {
       loading: "Memuat pengaturan komputer ini…",
-      failed:
-        "Tidak dapat membaca pengaturan komputer ini. Hubungkan kembali dan coba lagi.",
+      failed: "Tidak dapat membaca pengaturan komputer ini. Hubungkan kembali dan coba lagi.",
       saveFailed: "Tidak dapat menyimpan. Pengaturan sebelumnya masih berlaku.",
     },
     retry: "Coba lagi",
@@ -9495,8 +9085,7 @@ export const id = {
       "Hanya hasil tes yang dicatat. Tinjau komentar dan CI jarak jauh memerlukan tinjauan terpisah; pengeditan selanjutnya dapat membatalkan bukti ini.",
     openRun: "Buka terminal pengujian",
     optional: "Tinjau dan keluarkan triase",
-    draftsOnly:
-      "Hasil adalah draft di chat agen. Tinjau dan posting secara manual.",
+    draftsOnly: "Hasil adalah draft di chat agen. Tinjau dan posting secara manual.",
     draftReady: "Draf tugas ditugaskan. Buka agen untuk hasilnya.",
     anotherDraft: "Siapkan draf lain",
     review: "Tinjau ini PR",
@@ -9507,15 +9096,12 @@ export const id = {
       "PR_REPAIR_UNAVAILABLE: Tidak dapat memuat masukan. Segarkan GitHub untuk mencoba lagi.",
     emptyIssues: "Tidak ditemukan masalah terbuka pada halaman yang dimuat.",
     triage: "Masalah triase",
-    revision:
-      "Revisi lokal: {{revision}} · Kesegaran head jarak jauh tidak terverifikasi",
+    revision: "Revisi lokal: {{revision}} · Kesegaran head jarak jauh tidak terverifikasi",
     empty: "Tidak ada masukan yang dapat ditindaklanjuti.",
     offline:
       "Offline — menampilkan masukan terakhir yang diketahui. Hubungkan untuk menugaskan pekerjaan.",
-    branchMismatch:
-      "Buka pohon kerja PR dan segarkan GitHub sebelum menugaskan pekerjaan.",
-    updateHost:
-      "Perbarui Amble di komputer ini untuk memberikan masukan dengan aman.",
+    branchMismatch: "Buka pohon kerja PR dan segarkan GitHub sebelum menugaskan pekerjaan.",
+    updateHost: "Perbarui Amble di komputer ini untuk memberikan masukan dengan aman.",
   },
   contextControls: {
     restoreStopped:
@@ -9550,8 +9136,7 @@ export const id = {
     author: "Agen penulis",
     basedOnRevision: "Berdasarkan revisi",
     repositoryRevision: "Revisi pembacaan repositori",
-    superseded:
-      "Keputusan lama atau yang diganti secara lokal tetap disimpan: {{total}}.",
+    superseded: "Keputusan lama atau yang diganti secara lokal tetap disimpan: {{total}}.",
   },
   clientErrors: {
     sendToAgent: "Kirim ke agen",
@@ -9572,24 +9157,18 @@ export const id = {
       launchFailedTitle: "Aplikasi tidak dapat dimulai",
       unknownTitle: "Koneksi aplikasi gagal",
       updateRequiredTitle: "Perbarui host dan aplikasi untuk melanjutkan",
-      interruptedBody:
-        "Koneksi Anda terputus. Hubungkan kembali untuk melanjutkan.",
+      interruptedBody: "Koneksi Anda terputus. Hubungkan kembali untuk melanjutkan.",
       revokedBody:
         "Aplikasi ini tidak lagi dibagikan kepada Anda. Mintalah undangan baru kepada pemilik aplikasi.",
       expiredBody:
         "Sesi menonton ini telah berakhir. Mintalah undangan baru kepada pemilik aplikasi untuk melanjutkan.",
-      accessBody:
-        "Akses tidak tersedia. Mintalah undangan baru kepada pemilik aplikasi.",
+      accessBody: "Akses tidak tersedia. Mintalah undangan baru kepada pemilik aplikasi.",
       unsupportedBody:
         "Amble di perangkat ini tidak dapat menampilkan aplikasi ini. Perbarui Amble di sini untuk melanjutkan.",
-      unavailableBody:
-        "Aplikasi ini tidak tersedia saat ini. Periksa koneksi dan coba lagi.",
-      launchFailedBody:
-        "Aplikasi tidak dapat dimulai. Periksa hostnya, lalu coba lagi.",
-      updateRequiredBody:
-        "Perbarui Amble pada perangkat ini dan hostnya, lalu coba lagi.",
-      unknownBody:
-        "Terjadi masalah saat membuka aplikasi. Periksa koneksi dan coba lagi.",
+      unavailableBody: "Aplikasi ini tidak tersedia saat ini. Periksa koneksi dan coba lagi.",
+      launchFailedBody: "Aplikasi tidak dapat dimulai. Periksa hostnya, lalu coba lagi.",
+      updateRequiredBody: "Perbarui Amble pada perangkat ini dan hostnya, lalu coba lagi.",
+      unknownBody: "Terjadi masalah saat membuka aplikasi. Periksa koneksi dan coba lagi.",
       footerTitle: "Akses hanya aplikasi",
       footerBody: "Anda hanya dapat menggunakan aplikasi bersama di Amble.",
       reconnect: "Coba sambungkan kembali",
@@ -9604,8 +9183,7 @@ export const id = {
       scope:
         "Pemberitahuan untuk komponen yang teridentifikasi. Ini bukan inventaris lengkap dari paket dependensi.",
       loading: "Memuat pemberitahuan yang dibundel…",
-      unavailable:
-        "LEGAL_NOTICES_UNAVAILABLE: Tidak dapat membaca pemberitahuan yang dibundel.",
+      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Tidak dapat membaca pemberitahuan yang dibundel.",
       privacy: "Kebijakan privasi",
     },
   },
@@ -9615,8 +9193,7 @@ export const id = {
     copy: "Salin detailnya",
     copied: "Disalin",
     cancel: "Batalkan instalasi",
-    keptProgress:
-      "Langkah-langkah yang sudah selesai disimpan. Coba lagi untuk melanjutkan.",
+    keptProgress: "Langkah-langkah yang sudah selesai disimpan. Coba lagi untuk melanjutkan.",
     continues: "Amble akan melanjutkan pengaturan setelah selesai.",
     found:
       "npm {{npm}} ditemukan (Node.js {{node}}) di {{path}}. Sudah terinstal, jadi Amble menggunakannya.",
@@ -9641,10 +9218,8 @@ export const id = {
     },
     detail: {
       computer: "Memeriksa apakah sudah diinstal.",
-      runtime:
-        "Amble menggunakan salinannya sendiri dari Node.js dan npm. Milikmu tidak berubah.",
-      provider:
-        "Mengunduh dan menginstalnya. Ini bisa memakan waktu beberapa menit.",
+      runtime: "Amble menggunakan salinannya sendiri dari Node.js dan npm. Milikmu tidak berubah.",
+      provider: "Mengunduh dan menginstalnya. Ini bisa memakan waktu beberapa menit.",
       verify: "Memastikan itu dimulai.",
       connect: "Menambahkannya ke Amble.",
       signin: "Selanjutnya Anda akan masuk.",
@@ -9673,8 +9248,7 @@ export const id = {
       body: "Anda memilih untuk tidak menginstal Node.js dan npm, jadi {{provider}} tidak disiapkan. Untuk melanjutkan sendiri, instal Node.js {{minimum}} atau yang lebih baru, lalu pilih Coba lagi instalasi.",
       expiredBody:
         "Tidak ada jawaban yang diberikan, jadi tidak ada yang dipasang. Pilih Coba lagi instalasi untuk memulai lagi.",
-      commands:
-        "Untuk menginstal Node.js sendiri, jalankan salah satu dari ini:",
+      commands: "Untuk menginstal Node.js sendiri, jalankan salah satu dari ini:",
       copyCommands: "Salin perintah",
       linux: "Pada Linux, gunakan manajer paket Anda atau nodejs.org.",
     },
@@ -9728,10 +9302,8 @@ export const id = {
     copyFailed:
       "Tidak dapat menyalin (LYRE_PRODUCT_COPY_FAILED). Coba lagi atau gunakan Bagikan Amble.",
     sharingCancelled: "Berbagi dibatalkan. Tidak ada yang disalin.",
-    sharingUnavailable:
-      "Berbagi tidak tersedia di sini. Di Bagikan Amble, pilih Salin tautan.",
-    sharingOpened:
-      "Lembar berbagi dibuka. Amble tidak dapat mengkonfirmasi pengiriman.",
+    sharingUnavailable: "Berbagi tidak tersedia di sini. Di Bagikan Amble, pilih Salin tautan.",
+    sharingOpened: "Lembar berbagi dibuka. Amble tidak dapat mengkonfirmasi pengiriman.",
     sharingFailed:
       "Tidak dapat berbagi (LYRE_PRODUCT_SHARE_FAILED). Coba lagi atau pilih Salin tautan dari Bagikan Amble.",
     overviewTitle: "Bagaimana Amble bekerja",
@@ -9741,10 +9313,8 @@ export const id = {
     connectDefault:
       "Di Proyek, pilih Hubungkan (Tambahkan komputer). Penggunaan lokal tidak memerlukan akun Amble.",
     selectedComputer: "Komputer pilihan Anda",
-    connectDeveloper:
-      "{{computer}} terhubung. Selanjutnya, pilih proyek di Proyek.",
-    connectViewer:
-      "{{computer}} terhubung. Selanjutnya, pilih aplikasi bersama di Projects.",
+    connectDeveloper: "{{computer}} terhubung. Selanjutnya, pilih proyek di Proyek.",
+    connectViewer: "{{computer}} terhubung. Selanjutnya, pilih aplikasi bersama di Projects.",
     connectOffline:
       "{{computer}} tidak terhubung. Gunakan Connect di Projects atau pengaturan koneksi komputer.",
     projectTitle: "Pilih proyek di Proyek",
@@ -9772,11 +9342,9 @@ export const id = {
       "Pilih Bagikan aplikasi di proyek, centang aplikasi dan Akses khusus aplikasi, lalu buat undangan. Kirim link atau kode QR nya. Penerima memiliki waktu lima menit untuk menebus; akses berlanjut setelahnya. Hapus akses di kontrol berbagi. Jika tidak tersedia, periksa pengaturan pratinjau dan izin berbagi.",
     shareAppViewer:
       "Tanyakan kepada seseorang dengan Akses Penuh untuk undangan Berbagi aplikasi. Akses hanya aplikasi tidak dapat membuat undangan.",
-    shareAppOffline:
-      "Hubungkan komputer, lalu pilih Bagikan aplikasi di proyek jika tersedia.",
+    shareAppOffline: "Hubungkan komputer, lalu pilih Bagikan aplikasi di proyek jika tersedia.",
     computerRowTitle: "Komputer Anda menghosting aplikasi",
-    computerRowDetail:
-      "File proyek dan aplikasi Anda tetap berada di komputer yang terhubung.",
+    computerRowDetail: "File proyek dan aplikasi Anda tetap berada di komputer yang terhubung.",
     phoneRowTitle: "Ponsel Anda mencoba hasilnya",
     phoneRowDetail: "Buka dan gunakan pratinjau aplikasi yang disetujui.",
     aiRowTitle: "AI adalah pilihan Anda",
@@ -9791,8 +9359,7 @@ export const id = {
     finish: "Selesaikan penelusuran",
     next: "Langkah berikutnya",
     exitTitle: "Keluar Amble?",
-    exitMessage:
-      "Anda dapat kembali bekerja ketika Anda membuka kembali Amble.",
+    exitMessage: "Anda dapat kembali bekerja ketika Anda membuka kembali Amble.",
     exit: "KELUAR",
   },
   workspaceNotifications: {
@@ -9834,10 +9401,8 @@ export const id = {
       providerDisabled: "Dinonaktifkan di komputer ini",
       providerUnavailable: "Saat ini tidak tersedia",
       providerUnreported: "Kesiapan tidak dilaporkan",
-      toolsSupported:
-        "Alat eksternal didukung; koneksi dan pemuatan tidak dilaporkan di sini.",
-      toolsUnsupported:
-        "Penyedia ini melaporkan tidak ada dukungan alat MCP eksternal.",
+      toolsSupported: "Alat eksternal didukung; koneksi dan pemuatan tidak dilaporkan di sini.",
+      toolsUnsupported: "Penyedia ini melaporkan tidak ada dukungan alat MCP eksternal.",
       toolsUnknown: "Dukungan alat eksternal tidak dilaporkan.",
       model: "Model sesi: {{model}}",
       mode: "Mode sesi: {{mode}}",
@@ -9858,8 +9423,7 @@ export const id = {
       workspace: "Ruang kerja",
       open: "Buka berkas",
       openNamed: "Buka {{path}}",
-      empty:
-        "Tidak ada file konfigurasi yang didukung ditemukan di lokasi yang diperiksa.",
+      empty: "Tidak ada file konfigurasi yang didukung ditemukan di lokasi yang diperiksa.",
       notChecked:
         "Tidak dicentang: {{path}}. Akses ditolak atau direktori tidak tersedia. (COMPATIBILITY_DIRECTORY_UNAVAILABLE)",
       incomplete:
@@ -9879,8 +9443,7 @@ export const id = {
     connections: "Koneksi",
     compatibilityTab: "Kesesuaian",
     applied: "Referensi ditambahkan ke draf percakapan Anda.",
-    applyFailed:
-      "Referensi tidak dapat ditambahkan. Referensi yang Anda simpan tetap tersedia.",
+    applyFailed: "Referensi tidak dapat ditambahkan. Referensi yang Anda simpan tetap tersedia.",
     close: "Tutup",
     tabHelp: {
       references:
@@ -9891,8 +9454,7 @@ export const id = {
         "Periksa ruang kerja ini untuk mengetahui instruksi, aturan, dan konfigurasi agen sebelum menggunakan agen lain. File yang ditemukan tidak membuktikan bahwa file tersebut dimuat.",
       memory:
         "Simpan ringkasan proyek dan tinjau keputusan, lalu pilih apa yang akan ditambahkan ke permintaan.",
-      knowledge:
-        "Pilih dokumen proyek, cari teksnya dan tambahkan kutipan ke permintaan.",
+      knowledge: "Pilih dokumen proyek, cari teksnya dan tambahkan kutipan ke permintaan.",
       semantic:
         "Cari sumber proyek yang diindeks berdasarkan makna atau teks persisnya. Penyiapan penyematan lokal dan pengindeksan eksplisit diperlukan.",
       inspect:
@@ -9906,16 +9468,14 @@ export const id = {
     title: "Referensi desain",
     scope: "Disimpan di perangkat ini untuk {{project}}",
     loading: "Memuat referensi…",
-    loadFailed:
-      "Referensi yang disimpan tidak dapat dibaca. Coba lagi tanpa mengubahnya.",
+    loadFailed: "Referensi yang disimpan tidak dapat dibaca. Coba lagi tanpa mengubahnya.",
     saveFailed:
       "Referensi tidak dapat disimpan. Hasil edit Anda tetap ada di sini; coba Simpan lagi.",
     retry: "Coba Lagi",
     emptyTitle: "Belum ada referensi",
     empty:
       "Simpan catatan desain, tautan, dan aset proyek yang disetujui bersama-sama. Tambahkan referensi untuk digunakan kembali dalam permintaan Anda.",
-    selectionHint:
-      "Pilih referensi tersimpan untuk menambahkannya ke permintaan Anda berikutnya.",
+    selectionHint: "Pilih referensi tersimpan untuk menambahkannya ke permintaan Anda berikutnya.",
     useAction: "Tambahkan ke permintaan",
     name: "Nama",
     fileHint:
@@ -9955,13 +9515,11 @@ export const id = {
     errors: {
       titleRequired: "Masukkan nama.",
       valueRequired: "Masukkan konten referensi.",
-      invalidLink:
-        "Masukkan tautan HTTPS tanpa nama pengguna atau kata sandi yang disematkan.",
+      invalidLink: "Masukkan tautan HTTPS tanpa nama pengguna atau kata sandi yang disematkan.",
       invalidPath: "Masukkan jalur proyek relatif tanpa segmen folder induk.",
       tooLong: "Persingkat referensi ini.",
       approvalRequired: "Tinjau dan setujui referensi ini sebelum menyimpan.",
-      limitReached:
-        "Simpan hingga 40 referensi per proyek. Edit atau hapus yang sudah ada.",
+      limitReached: "Simpan hingga 40 referensi per proyek. Edit atau hapus yang sudah ada.",
     },
   },
   activity: {
@@ -9983,11 +9541,9 @@ export const id = {
     },
     sectionWorking: "Sedang Diproses",
     loading: "Memeriksa komputer Anda…",
-    offline:
-      "Komputer pilihan Anda sedang offline. Menampilkan apa yang terakhir Anda lihat.",
+    offline: "Komputer pilihan Anda sedang offline. Menampilkan apa yang terakhir Anda lihat.",
     noHosts: "Hubungkan komputer untuk melihat aktivitas.",
-    stale:
-      "Komputer ini sedang offline. Menampilkan aktivitas terakhir yang diketahui.",
+    stale: "Komputer ini sedang offline. Menampilkan aktivitas terakhir yang diketahui.",
     pending_one: "{{count}} permintaan menunggu",
     pending_other: "{{count}} permintaan menunggu",
     tasks: "{{completed}}/{{total}} tugas",
@@ -9995,8 +9551,7 @@ export const id = {
       title: "Kawat listrik",
       cacheNotice:
         "Tugas dan tugas saat ini, ditambah peristiwa koordinasi yang disimpan dalam cache di perangkat ini. Buka percakapan untuk mengetahui riwayat lengkapnya.",
-      empty:
-        "Tidak ada acara koordinasi atau tugas yang diberikan dalam cakupan ini.",
+      empty: "Tidak ada acara koordinasi atau tugas yang diberikan dalam cakupan ini.",
       open: "Percakapan terbuka: {{title}}",
       kind: {
         task: "Tugas",
@@ -10076,11 +9631,9 @@ export const id = {
       "Pastikan server model Anda berjalan dan perangkat ini berada di jaringan yang sama.",
     errorTitle: "Kami tidak dapat menelusuri jaringan ini",
     errorDescription: "Sambungkan kembali ke host dan coba lagi.",
-    localScanFailed:
-      "Penyegaran model lokal gagal. Hasil jaringan masih tersedia.",
+    localScanFailed: "Penyegaran model lokal gagal. Hasil jaringan masih tersedia.",
     timeoutTitle: "Pencarian dihentikan lebih awal",
-    timeoutDescription:
-      "Beberapa tuan rumah tidak menjawab tepat waktu. Coba lagi.",
+    timeoutDescription: "Beberapa tuan rumah tidak menjawab tepat waktu. Coba lagi.",
     truncated: "Beberapa hasil disembunyikan agar daftar tetap terbatas.",
     use: "Menghubungkan",
     useAccessibility: "Hubungkan ke {{address}}",
@@ -10162,8 +9715,7 @@ export const id = {
     },
     requirements: {
       github: "Memerlukan token GitHub atau alur OAuth yang didukung penyedia.",
-      linear:
-        "Memerlukan kunci Linear API atau alur OAuth yang didukung penyedia.",
+      linear: "Memerlukan kunci Linear API atau alur OAuth yang didukung penyedia.",
       figma:
         "Figma memerlukan klien MCP yang disetujui katalog, akses akun yang memenuhi syarat, dan autentikasi. Amble kelayakan klien belum diverifikasi.",
     },
@@ -10197,14 +9749,12 @@ export const id = {
     },
     detail: {
       noChat: "Mulai obrolan dengan Bot ini dan layarnya muncul di sini.",
-      offline:
-        "{{name}} sedang offline. Layar Bot kembali ketika tersambung kembali.",
+      offline: "{{name}} sedang offline. Layar Bot kembali ketika tersambung kembali.",
       unsupported:
         "Komputer ini tidak menawarkan layar langsung. Perbarui Amble untuk menonton dan mengambil kendali.",
       unsupportedLocal:
         "Komputer ini belum melaporkan browsernya. Tutup dan buka kembali Amble untuk mengembalikan layar langsung. Anda masih dapat menggunakan tab browser Bot di sini.",
-      denied:
-        "Hanya pemilik komputer ini yang dapat menonton atau mengontrol layar Bot.",
+      denied: "Hanya pemilik komputer ini yang dapat menonton atau mengontrol layar Bot.",
       noGrant:
         "Bot tidak memiliki akses browser di komputer ini. Izinkan di pengaturan komputer Bot.",
       failed: "Tidak ada yang berubah. Periksa koneksi komputer dan coba lagi.",
@@ -10229,8 +9779,7 @@ export const id = {
       title: "Aktivitas",
       empty:
         "Belum ada apa-apa. Perintah untuk menjalankan Bot dan file yang dibacanya muncul di sini.",
-      emptyNoChat:
-        "Belum ada apa-apa. Mulai obrolan dan tindakan Bot muncul di sini.",
+      emptyNoChat: "Belum ada apa-apa. Mulai obrolan dan tindakan Bot muncul di sini.",
       showAll: "Tampilkan semua {{count}}",
       showFewer: "Tampilkan lebih sedikit",
       exit: "Keluar {{code}}",
@@ -10266,15 +9815,13 @@ export const id = {
       },
       detail: {
         noChat: "Mulai obrolan dengan Bot ini dan terminalnya muncul di sini.",
-        offline:
-          "{{name}} sedang offline. Terminal Bot kembali ketika terhubung kembali.",
+        offline: "{{name}} sedang offline. Terminal Bot kembali ketika terhubung kembali.",
         none: "Bot belum membuka terminal. Perintah yang dijalankannya masih muncul di bawah Aktivitas.",
         noControl:
           "Komputer ini tidak menawarkan kontrol. Anda dapat menonton terminal; perbarui Amble untuk mengambil kendali.",
         noGrant:
           "Mengambil kendali memerlukan akses browser Bot, yang dinonaktifkan. Izinkan di pengaturan komputer Bot.",
-        denied:
-          "Hanya pemilik komputer ini yang dapat mengawasi atau mengontrol terminal Bot.",
+        denied: "Hanya pemilik komputer ini yang dapat mengawasi atau mengontrol terminal Bot.",
         botHas:
           "Anda sedang menonton. Ambil kendali untuk mengetik; Bot menunggu sampai Anda mengembalikannya.",
         youHave:
@@ -10310,11 +9857,9 @@ export const id = {
       open: "Buka desktop",
       unsupported:
         "Komputer ini belum dapat memberikan Bots desktop cloud. Perbarui Amble di atasnya.",
-      offline:
-        "Komputer offline. Sambungkan kembali untuk memulai atau melihat desktop Bot.",
+      offline: "Komputer offline. Sambungkan kembali untuk memulai atau melihat desktop Bot.",
       starting: "Memulai desktop cloud Bot…",
-      unreachable:
-        "Desktop cloud Bot tidak dapat dijangkau. Amble terus memeriksa.",
+      unreachable: "Desktop cloud Bot tidak dapat dijangkau. Amble terus memeriksa.",
       running: "Desktop cloud Bot sedang berjalan.",
       notRunning: "Desktop cloud belum berjalan.",
       reason: {
@@ -10326,10 +9871,8 @@ export const id = {
           "Tidak ada kapasitas cloud yang tersedia saat ini. Bot terus berjalan di komputer ini.",
         NO_RUNTIME:
           "Belum ada runtime desktop cloud yang tersedia. Bot terus berjalan di komputer ini.",
-        REVOKED:
-          "Akses cloud dicabut, sehingga desktop dihentikan. Bot terus berjalan di sini.",
-        BACKEND_ERROR:
-          "Desktop cloud tidak dapat dimulai. Coba lagi; Bot terus berjalan di sini.",
+        REVOKED: "Akses cloud dicabut, sehingga desktop dihentikan. Bot terus berjalan di sini.",
+        BACKEND_ERROR: "Desktop cloud tidak dapat dimulai. Coba lagi; Bot terus berjalan di sini.",
       },
     },
     settings: {
@@ -10337,10 +9880,8 @@ export const id = {
       runningOn: "Berjalan pada {{name}}",
       startChat: "Mulai obrolan dengan Bot ini untuk memilih komputernya",
       useThisMac: "Gunakan Mac ini sebagai gantinya",
-      useThisMacNote:
-        "Membuka Remote Desktop dan meminta akses terlebih dahulu.",
-      staleBinding:
-        "Ruang kerja yang disimpan ada di komputer lain. Pilih satu di sini.",
+      useThisMacNote: "Membuka Remote Desktop dan meminta akses terlebih dahulu.",
+      staleBinding: "Ruang kerja yang disimpan ada di komputer lain. Pilih satu di sini.",
       connected: "Komputer terhubung",
       unavailable:
         "Komputer yang dipilih tidak tersedia. Pilihan yang disimpan akan dipertahankan.",
@@ -10348,8 +9889,7 @@ export const id = {
       workspace: "Ruang Kerja: {{name}}",
       workspaceAuto: "Dipilih secara otomatis dari obrolan Bot ini",
       browser: "Peramban: {{name}}",
-      sourceMissing:
-        "Browser yang disimpan tidak tersedia. Segarkan untuk memeriksa lagi.",
+      sourceMissing: "Browser yang disimpan tidak tersedia. Segarkan untuk memeriksa lagi.",
       chromiumDesktop: "Bots gunakan browser bawaan Amble.",
       chromiumOther: "Bots memerlukan aplikasi desktop Amble di komputer ini.",
       hostBrowser: "Browser ini berjalan di komputer.",
@@ -10376,12 +9916,10 @@ export const id = {
   computerUseBots: {
     title: "Bots di komputer ini",
     hint: "Bots dengan akun yang terhubung tidak dapat menggunakan alat penggunaan komputer ini kecuali Anda mengaktifkannya. Lainnya Bots ikuti tombol di atas. Bot yang diaktifkan hanya dapat menggunakan aplikasi yang diizinkan; Amble sendiri dan kartu persetujuannya selalu ditolak.",
-    computerOff:
-      "Penggunaan komputer tidak aktif, jadi tombol-tombol ini belum berpengaruh.",
+    computerOff: "Penggunaan komputer tidak aktif, jadi tombol-tombol ini belum berpengaruh.",
     empty: "Tidak ada Bot dengan akun yang terhubung di komputer ini.",
     loading: "Memuat Bots...",
-    failed:
-      "Tidak dapat memuat Bots. Coba lagi, atau perbarui Amble di komputer ini.",
+    failed: "Tidak dapat memuat Bots. Coba lagi, atau perbarui Amble di komputer ini.",
     saveFailed: "Tidak dapat menyimpan. Sakelar menunjukkan apa yang disimpan.",
     retry: "Coba Lagi",
     unnamed: "Tanpa nama Bot {{id}}",
@@ -10487,8 +10025,7 @@ export const id = {
       replaySummary:
         "Setuju dengan Anda pada {{agreed}} dari {{reviewed}}. Itu akan membiarkan {{letThrough}} Anda menolak, menolak {{denied}} Anda mengizinkan, dan menanyakan tentang {{asked}} Anda mengizinkan. {{unreviewed}} tidak punya jawaban yang bisa digunakan.",
       replayNone: "Belum ada keputusan terjawab untuk diuji.",
-      replayRow:
-        "{{summary}} — Anda: {{owner}}; pengulas: {{would}}. {{reason}}",
+      replayRow: "{{summary}} — Anda: {{owner}}; pengulas: {{would}}. {{reason}}",
       replayOwnerAllow: "diizinkan",
       replayOwnerDeny: "ditolak",
       replayWouldProceed: "akan lari",
@@ -10533,8 +10070,7 @@ export const id = {
       unavailable:
         "Daftar tindakan yang diperbolehkan tidak dapat dibaca. Sampai bisa, setiap tindakan diminta terlebih dahulu. ({{code}})",
       failed: "Ini tidak dapat dimatikan ({{code}}). Itu masih diperbolehkan.",
-      denied:
-        "Hanya pemilik yang dapat mengubah apa yang diperbolehkan tanpa diminta.",
+      denied: "Hanya pemilik yang dapat mengubah apa yang diperbolehkan tanpa diminta.",
       otherTools: "Alat lainnya",
     },
     whatIf: {
@@ -10619,8 +10155,7 @@ export const id = {
       pet: "Peliharaan",
       petHint: "Setiap Bot menunjukkan hewan peliharaan atau karakternya.",
       orb: "Bola",
-      orbHint:
-        "Setiap Bot menunjukkan bola berwarna yang tetap sama untuk Bot itu.",
+      orbHint: "Setiap Bot menunjukkan bola berwarna yang tetap sama untuk Bot itu.",
       unknown:
         "Tampilan yang disimpan oleh versi lain Amble tidak tersedia di sini. Bots tampilkan sebagai Hewan Peliharaan hingga Anda memilih salah satu.",
       pickerNote:
@@ -10663,16 +10198,13 @@ export const id = {
     empty: "Belum ada fakta yang dibagikan. Tambahkan satu dengan Ingat fakta.",
     unavailable:
       "Fakta yang dibagikan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
-    denied:
-      "Hanya pemilik komputer ini yang dapat melihat atau mengubah fakta yang dibagikan.",
+    denied: "Hanya pemilik komputer ini yang dapat melihat atau mengubah fakta yang dibagikan.",
     loadError: "Tidak dapat memuat fakta yang dibagikan.",
     retry: "Coba lagi",
-    conflict:
-      "Fakta ini berubah di tempat lain. Daftarnya telah disegarkan. Coba lagi.",
+    conflict: "Fakta ini berubah di tempat lain. Daftarnya telah disegarkan. Coba lagi.",
     limit:
       "Anda dapat terus mengetahui {{limit}} fakta yang dibagikan. Lupakan satu untuk menambahkan yang lain.",
-    invalid:
-      "Fakta itu tidak bisa diselamatkan. Periksa teksnya dan coba lagi.",
+    invalid: "Fakta itu tidak bisa diselamatkan. Periksa teksnya dan coba lagi.",
     forbidden: "Hanya pemilik yang dapat mengubah fakta yang dibagikan.",
     failed: "Tidak dapat menyimpan kembaliannya. Coba lagi.",
     botOnly: "Ini Bot saja",
@@ -10683,8 +10215,7 @@ export const id = {
     title: "Check-in",
     hint: "Check-in melihat satu hal untuk Anda dan meninggalkan catatan singkat. Itu hanya terlihat dan dilaporkan, dan tidak ada yang dimulai sampai Anda memilih waktunya.",
     loading: "Membaca check-in…",
-    unavailable:
-      "Check-in tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Check-in tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola check-in.",
     loadError: "Tidak dapat membaca check-in.",
     retry: "Coba lagi",
@@ -10695,8 +10226,7 @@ export const id = {
     subjectHint:
       "Beberapa kata, misalnya Luncurkan secara singkat di Notion atau Kotak masuk Anda.",
     focus: "Apa yang harus dicari",
-    focusHint:
-      "Opsional. Katakan apa yang dianggap layak untuk diberitahukan kepada Anda.",
+    focusHint: "Opsional. Katakan apa yang dianggap layak untuk diberitahukan kepada Anda.",
     trigger: "Kapan harus check-in",
     triggerPlaceholder: "Pilih kapan",
     trigger_schedule: "Sesuai jadwal",
@@ -10743,16 +10273,14 @@ export const id = {
     errPaused: "Bots dijeda di komputer ini. Lanjutkan terlebih dahulu.",
     errFloor: "Itu lebih sering daripada minimum 15 menit.",
     errCap: "Anda telah mencapai batas jadwal berjalan. Jeda dulu.",
-    errFailed:
-      "Tidak dapat menyelesaikannya. Tidak ada yang berubah. ({{code}})",
+    errFailed: "Tidak dapat menyelesaikannya. Tidak ada yang berubah. ({{code}})",
     offerTitle: "Awasi {{subject}}?",
     offerBody:
       "Bot ini akan melihatnya dan memberi tahu Anda ketika ada sesuatu yang membutuhkan Anda. Itu hanya melihat dan melaporkan, dan tidak ada yang dijadwalkan sampai Anda menyalakannya.",
     offerFocus: "Cari: {{focus}}",
     offerAccept: "Nyalakan",
     offerDecline: "Jangan sekarang",
-    offerDeclined:
-      "Tidak ada check-in pada {{subject}}. Anda dapat menambahkannya di Check-in.",
+    offerDeclined: "Tidak ada check-in pada {{subject}}. Anda dapat menambahkannya di Check-in.",
     offerOn: "Check-in pada {{subject}} telah diatur. Ubah di Check-in.",
     errDuplicate:
       "Anda sudah memiliki “{{name}}”. Ubah atau hapus alih-alih menambahkan yang lain.",
@@ -10760,8 +10288,7 @@ export const id = {
     itemFrom: "Dari check-in pada {{subject}}",
     itemWork: "Kerjakan itu",
     itemHide: "Bersembunyi",
-    itemStaged:
-      "Ditambahkan ke kotak pesan Anda. Tinjau dan kirimkan ketika Anda siap.",
+    itemStaged: "Ditambahkan ke kotak pesan Anda. Tinjau dan kirimkan ketika Anda siap.",
     itemStagedAlready: "Itu sudah ada di kotak pesan Anda.",
     errStage:
       "Tidak dapat menambahkannya ke kotak pesan Anda. Buka obrolan ini dan coba lagi. ({{code}})",
@@ -10795,17 +10322,14 @@ export const id = {
     saveFailed: "Tidak dapat menyimpan sumber itu. Coba lagi.",
     notEligible:
       "Komputer ini tidak akan membacanya. Harusnya hanya dibaca saja, dan Tanya dulu harus dimatikan.",
-    limit:
-      "Terlalu banyak Bots yang menyimpan memori aplikasi di komputer ini.",
+    limit: "Terlalu banyak Bots yang menyimpan memori aplikasi di komputer ini.",
     reads: "Membaca {{operation}} dari {{app}}",
     statusOk: "Baca {{when}}",
     statusWaiting: "Belum dibaca",
     statusFailed: "Pembacaan terakhir gagal",
-    statusNeedsReview:
-      "Akses diubah, jadi salinannya dihapus. Pilih sumbernya lagi.",
+    statusNeedsReview: "Akses diubah, jadi salinannya dihapus. Pilih sumbernya lagi.",
     statusMemoryOff: "Memori mati atau Bot dijeda. Tidak ada yang dibaca.",
-    staleNote:
-      "Salinannya sudah berumur lebih dari satu hari, jadi Bot tidak diberikan.",
+    staleNote: "Salinannya sudah berumur lebih dari satu hari, jadi Bot tidak diberikan.",
     cutNote: "Salinannya dipotong pada 4.096 byte.",
     until: "Berhenti pada {{when}}",
     copy: "Teks yang disalin (dari luar, tidak tepercaya)",
@@ -10813,8 +10337,7 @@ export const id = {
     change: "Ubah",
     remove: "Hapus",
     removeTitle: "Hapus memori aplikasi?",
-    removeMessage:
-      "Salinannya dihapus dan komputer ini berhenti membaca aplikasi untuk ini Bot.",
+    removeMessage: "Salinannya dihapus dan komputer ini berhenti membaca aplikasi untuk ini Bot.",
     cancel: "Batalkan",
     actionFailed: "Itu tidak berhasil. Coba lagi.",
   },
@@ -10884,8 +10407,7 @@ export const id = {
     reportUnavailable:
       "Laporan ini memerlukan koneksi ke komputer yang menyimpan catatan aktivitas.",
     reportEmpty: "Tidak ada Bot yang dijalankan pada periode ini.",
-    reportRow:
-      "Berjalan: {{started}} · Tanpa pengawasan: {{unattended}} · Gagal: {{failed}}",
+    reportRow: "Berjalan: {{started}} · Tanpa pengawasan: {{unattended}} · Gagal: {{failed}}",
     reportPartial: "Hitungan hanya mencakup catatan {{count}} terbaru.",
     retry: "Coba lagi",
   },
@@ -10898,8 +10420,7 @@ export const id = {
     loading: "Membaca ruangan…",
     empty:
       "Belum ada apa pun di sini. Balasan dan penyerahan dari Bots ruangan ini muncul di sini.",
-    unavailable:
-      "Transkrip ruangan memerlukan komputer ini untuk terhubung dan diperbarui.",
+    unavailable: "Transkrip ruangan memerlukan komputer ini untuk terhubung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat membaca transkrip ruangan.",
     notFound: "Ruangan ini belum ada di komputer ini.",
     loadError: "Tidak dapat membaca transkrip ruangan.",
@@ -10909,14 +10430,12 @@ export const id = {
     olderLoading: "Memuat…",
     windowNote:
       "Hanya pesan terbaru dari masing-masing Bot yang dibaca di sini. Yang lebih tua ada dalam percakapan Bot itu sendiri.",
-    membersNote:
-      "Ruangan ini memiliki lebih banyak Bots daripada yang dibaca di sini.",
+    membersNote: "Ruangan ini memiliki lebih banyak Bots daripada yang dibaca di sini.",
     unreadable: "Belum ada percakapan untuk dibaca: {{names}}.",
     youTo: "Anda ke {{bot}}",
     handoff: "{{from}} menyerahkan pekerjaan kepada {{to}}",
     notice: "Catatan untuk {{bot}}",
-    shortened:
-      "Disingkat di sini. Pesan selengkapnya ada di percakapan {{bot}} sendiri.",
+    shortened: "Disingkat di sini. Pesan selengkapnya ada di percakapan {{bot}} sendiri.",
     unknownBot: "Bot",
   },
   botsLiveVoice: {
@@ -10929,13 +10448,11 @@ export const id = {
     title: "Pelacakan Halaman",
     hint: "Pelacakan melihat satu halaman web pada jadwal yang Anda pilih dan memberi tahu Anda dalam obrolan ini ketika kondisi Anda terpenuhi. Itu hanya membaca halaman. Tidak ada yang berjalan sampai Anda melanjutkannya.",
     loading: "Membaca Pelacakan…",
-    unavailable:
-      "Pelacakan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Pelacakan tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola Pelacakan.",
     loadError: "Tidak dapat membaca Pelacakan.",
     retry: "Coba lagi",
-    empty:
-      "Belum ada Pelacakan. Tambahkan satu halaman tontonan untuk ini Bot.",
+    empty: "Belum ada Pelacakan. Tambahkan satu halaman tontonan untuk ini Bot.",
     add: "Pelacakan Baru",
     safety:
       "Hanya membaca. Kata sandi, cookie, dan token tidak pernah disimpan. Jika suatu halaman mengharuskan Anda masuk, Anda harus masuk sendiri.",
@@ -10978,8 +10495,7 @@ export const id = {
     condSummary_change: "Saat halaman berubah",
     condSummary_contains: "Ketika halaman berisi “{{text}}”",
     condSummary_price: "Ketika harga di bawah {{amount}}",
-    out_baseline:
-      "Tampilan pertama disimpan. Perubahan dilaporkan mulai saat ini.",
+    out_baseline: "Tampilan pertama disimpan. Perubahan dilaporkan mulai saat ini.",
     out_unchanged: "Tidak ada perubahan",
     out_quiet: "Hanya perubahan kecil, tidak dilaporkan",
     out_matched: "Kondisi terpenuhi",
@@ -11024,8 +10540,7 @@ export const id = {
       "Pemulihan akan menimpa file-file yang berfungsi ini. Pos pemeriksaan keamanan diambil terlebih dahulu.",
     restore: "Memulihkan",
     restoreConfirm: "Pulihkan file yang berfungsi",
-    restored:
-      "File yang berfungsi dipulihkan. Sebuah pos pemeriksaan keamanan dipertahankan.",
+    restored: "File yang berfungsi dipulihkan. Sebuah pos pemeriksaan keamanan dipertahankan.",
     cancel: "Batalkan",
     off: "Pos pemeriksaan tidak aktif. Aktifkan satu untuk merekamnya.",
     bot: "Bot",
@@ -11057,8 +10572,7 @@ export const id = {
       "{{count}} keterampilan dilewati (disematkan, dijadwalkan, dibuat oleh pemilik, atau sudah diusulkan).",
     archived: "Diarsipkan oleh kurator",
     restore: "Minta pemulihan",
-    restoreQueued:
-      "Pulihkan proposal yang masuk antrean untuk ditinjau pemilik.",
+    restoreQueued: "Pulihkan proposal yang masuk antrean untuk ditinjau pemilik.",
     proposed: "{{count}} proposal arsip masuk antrean untuk ditinjau pemilik.",
     unavailable: "Kurator tidak tersedia saat ini.",
   },
@@ -11082,13 +10596,11 @@ export const id = {
     noTools:
       "Amble tidak menawarkan alatnya sendiri kepada agen jarak jauh. Alat yang dijalankan agen itu sendiri berjalan di sisinya, dan persetujuan apa pun yang diminta akan muncul sebagai perintah izin biasa.",
     loading: "Membaca agen jarak jauh…",
-    unavailable:
-      "Agen jarak jauh tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Agen jarak jauh tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola agen jarak jauh.",
     loadError: "Tidak dapat membaca agen jarak jauh.",
     retry: "Coba lagi",
-    empty:
-      "Belum ada agen jarak jauh. Tambahkan satu untuk mendukung Bot dengannya.",
+    empty: "Belum ada agen jarak jauh. Tambahkan satu untuk mendukung Bot dengannya.",
     add: "Tambahkan agen jarak jauh",
     noHost: "Alamat tidak dapat digunakan",
     state_untested: "Belum diuji",
@@ -11097,8 +10609,7 @@ export const id = {
     keySaved: "Kunci disimpan di komputer ini",
     noKey: "Tidak ada kunci yang disimpan",
     sentIn: "dikirim dalam {{header}}",
-    privateConfirmed:
-      "Anda mengonfirmasi alamat ini ada di jaringan Anda sendiri.",
+    privateConfirmed: "Anda mengonfirmasi alamat ini ada di jaringan Anda sendiri.",
     testedOk: "Uji koneksi berhasil.",
     disclosure:
       "Bot ini berjalan pada agen di {{host}}. Amble mengirimkan percakapan Anda, termasuk hasil alat. Amble tidak dapat melihat atau membatasi apa yang dilakukan agen sendiri.",
@@ -11110,15 +10621,12 @@ export const id = {
     fieldUrlHintEdit: "Tersimpan: {{host}}. Biarkan kosong untuk menyimpannya.",
     fieldFramework: "Kerangka (opsional)",
     fieldKey: "Kunci (opsional)",
-    fieldKeyHint:
-      "Disimpan di komputer ini. Itu tidak pernah ditampilkan lagi.",
+    fieldKeyHint: "Disimpan di komputer ini. Itu tidak pernah ditampilkan lagi.",
     fieldKeyHintEdit:
       "Biarkan kosong untuk menyimpan kunci yang disimpan. Kunci baru menggantikannya.",
     fieldHeader: "Header yang membawa kunci (opsional)",
-    fieldHeaderHint:
-      "Biarkan kosong untuk mengirimkannya sebagai Otorisasi: Pembawa.",
-    confirmDisclosure:
-      "Saya memahami agen ini berada di luar Amble dan menerima percakapan saya",
+    fieldHeaderHint: "Biarkan kosong untuk mengirimkannya sebagai Otorisasi: Pembawa.",
+    confirmDisclosure: "Saya memahami agen ini berada di luar Amble dan menerima percakapan saya",
     confirmPrivate: "Saya tahu ini ada di jaringan saya",
     privateHint:
       "Alamat di jaringan rumah atau kantor ditolak kecuali Anda mengonfirmasi host dan port yang tepat di sini. Mereka tetap harus menggunakan https. Alamat diperiksa lagi setiap kali Amble terhubung.",
@@ -11135,14 +10643,12 @@ export const id = {
     errName: "Masukkan nama.",
     errUrl: "Masukkan alamat yang dimulai dengan https://.",
     errDisclosure: "Konfirmasikan bahwa agen ini menerima percakapan Anda.",
-    errHeader:
-      "Gunakan nama header yang terdiri dari huruf, angka, dan tanda hubung.",
+    errHeader: "Gunakan nama header yang terdiri dari huruf, angka, dan tanda hubung.",
     errKey: "Kunci hanya boleh berisi karakter yang terlihat, tanpa spasi.",
     code_AGUI_UNAUTHORIZED: "Agen menolak kuncinya.",
     code_AGUI_UNREACHABLE: "Agennya tidak dapat dihubungi.",
     code_AGUI_TIMEOUT: "Agen tidak menjawab tepat waktu.",
-    code_AGUI_PROTOCOL_ERROR:
-      "Alamatnya menjawab, tapi bukan sebagai agen AG-UI.",
+    code_AGUI_PROTOCOL_ERROR: "Alamatnya menjawab, tapi bukan sebagai agen AG-UI.",
     code_AGUI_REDIRECT_REFUSED:
       "Alamatnya dialihkan ke tempat lain. Amble tidak mengikuti pengalihan; gunakan alamat akhir.",
     code_AGUI_ENDPOINT_BLOCKED:
@@ -11150,10 +10656,8 @@ export const id = {
     code_AGUI_ENDPOINT_INVALID: "Itu bukan alamat yang bisa digunakan.",
     code_AGUI_DISCLOSURE_UNCONFIRMED:
       "Konfirmasikan bahwa agen ini menerima percakapan Anda, lalu simpan lagi.",
-    code_AGUI_CREDENTIAL_MISSING:
-      "Kunci yang disimpan tidak dapat dibaca. Masukkan lagi.",
-    code_AGUI_RESPONSE_TOO_LARGE:
-      "Agen yang mengirim lebih dari Amble akan menerima.",
+    code_AGUI_CREDENTIAL_MISSING: "Kunci yang disimpan tidak dapat dibaca. Masukkan lagi.",
+    code_AGUI_RESPONSE_TOO_LARGE: "Agen yang mengirim lebih dari Amble akan menerima.",
     code_AGUI_CONFIG_INVALID: "Pengaturannya tidak diterima.",
     code_unknown: "Ada yang tidak beres. Coba lagi.",
   },
@@ -11161,8 +10665,7 @@ export const id = {
     title: "Pemicu peristiwa",
     hint: "Pemicu peristiwa membangunkan Bot ini ketika sesuatu terjadi di tempat lain: webhook, permintaan penarikan GitHub, masalah Linear, atau kesalahan Penjaga. Itu tidak pernah berjalan pada pengatur waktu. Jika Bot memerlukan persetujuan Anda untuk sesuatu, ia menunggu Anda.",
     loading: "Membaca peristiwa memicu…",
-    unavailable:
-      "Pemicu peristiwa tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Pemicu peristiwa tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
     loadError: "Tidak dapat membaca pemicu peristiwa.",
     retry: "Coba lagi",
@@ -11190,10 +10693,8 @@ export const id = {
     fieldSecretHint:
       "Rahasia yang Anda siapkan dengan {{vendor}}. Itu disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
     fieldEvents: "Acara",
-    fieldEventsHint:
-      "Pilih setidaknya satu. Tidak ada yang dipilih untuk Anda.",
-    filtersHint:
-      "Opsional. Hanya peristiwa yang cocok dengan setiap filter yang membangunkan Bot.",
+    fieldEventsHint: "Pilih setidaknya satu. Tidak ada yang dipilih untuk Anda.",
+    filtersHint: "Opsional. Hanya peristiwa yang cocok dengan setiap filter yang membangunkan Bot.",
     filter_repo: "Repositori (pemilik/nama)",
     filter_label: "Label",
     filter_project: "Proyek",
@@ -11224,10 +10725,8 @@ export const id = {
     deliveries: "Pengiriman diterima: {{count}}",
     lastSettled: "Pengiriman terakhir diserahkan kepada Bot.",
     lastAccepted: "Pengiriman terakhir menunggu Bot gratis.",
-    lastUnknown:
-      "Pengiriman terakhir tidak dapat dikonfirmasi. Periksa riwayat pengoperasian Bot.",
-    lastExpired:
-      "Pengiriman terakhir menunggu terlalu lama dan tidak berjalan.",
+    lastUnknown: "Pengiriman terakhir tidak dapat dikonfirmasi. Periksa riwayat pengoperasian Bot.",
+    lastExpired: "Pengiriman terakhir menunggu terlalu lama dan tidak berjalan.",
     reviewNote:
       "Tugas di balik pemicu ini berubah di luar editor ini. Bacalah, lalu pilih Tinjau dan terus gunakan lagi.",
     goneNote: "Tugas di balik pemicu ini telah hilang. Hapus pemicunya.",
@@ -11245,8 +10744,7 @@ export const id = {
     secretSave: "Simpan rahasia",
     issuedTitle: "Simpan ini sekarang. Itu hanya ditampilkan sekali.",
     issuedPath: "Jalur pengiriman",
-    issuedPathHint:
-      "Tambahkan ke alamat rute yang Anda gunakan untuk mencapai komputer ini.",
+    issuedPathHint: "Tambahkan ke alamat rute yang Anda gunakan untuk mencapai komputer ini.",
     issuedToken: "Token pembawa",
     issuedSigning: "Rahasia penandatanganan",
     issuedVendorNote:
@@ -11263,12 +10761,9 @@ export const id = {
     errSecret: "Masukkan rahasia penandatanganan, 8 hingga 256 karakter.",
     errEvents: "Pilih setidaknya satu acara.",
     errExpiry: "Pilih berapa lama untuk menyimpannya.",
-    failDenied:
-      "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
-    failLimit:
-      "Komputer ini telah mencapai batasnya untuk pemicu atau jadwal acara.",
-    failReview:
-      "Tugas berubah di luar editor ini. Pilih Tinjau dan simpan sebelum menyalakannya.",
+    failDenied: "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
+    failLimit: "Komputer ini telah mencapai batasnya untuk pemicu atau jadwal acara.",
+    failReview: "Tugas berubah di luar editor ini. Pilih Tinjau dan simpan sebelum menyalakannya.",
     failExpired:
       "Pemicu ini sudah habis masa berlakunya. Edit dan pilih panjang baru terlebih dahulu.",
     failNotFound: "Pemicu peristiwa itu sudah tidak ada lagi.",
@@ -11289,8 +10784,7 @@ export const id = {
     retry: "Coba lagi",
     available: "Tersedia",
     unavailable: "Tidak tersedia",
-    added:
-      "Ditambahkan sebagai {{server}}. Ditambahkan tidak membuktikan proses masuk berhasil.",
+    added: "Ditambahkan sebagai {{server}}. Ditambahkan tidak membuktikan proses masuk berhasil.",
     server: "Server: {{host}}",
     auth_oauth: "Anda masuk dengan akun {{name}} Anda.",
     "auth_bearer-token": "Membutuhkan token akses yang Anda buat di {{name}}.",
@@ -11325,8 +10819,7 @@ export const id = {
     loadError: "Tidak dapat membaca katalog aplikasi. ({{code}})",
     retry: "Coba lagi",
     refresh: "Muat ulang",
-    preview:
-      "{{name}} ada di pratinjau vendor. Servernya mungkin berubah atau berhenti bekerja.",
+    preview: "{{name}} ada di pratinjau vendor. Servernya mungkin berubah atau berhenti bekerja.",
     appRegistration:
       "{{name}} memerlukan aplikasi yang Anda daftarkan ke vendor agar proses masuk dapat berfungsi.",
     keyAt: "Buat kunci di {{host}}.",
@@ -11341,8 +10834,7 @@ export const id = {
     connect: "Menghubungkan",
     connectOAuth: "Masuk dengan {{name}}",
     keyLabel: "tombol {{name}}",
-    keyHint:
-      "Kuncinya disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
+    keyHint: "Kuncinya disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
     clientId: "ID klien OAuth",
     clientSecret: "Rahasia klien OAuth",
     test: "Tes",
@@ -11381,8 +10873,7 @@ export const id = {
     toolsPartial:
       "Menampilkan alat {{count}}. Server memiliki lebih banyak, atau beberapa tidak dapat ditampilkan.",
     toolsOffline: "Daftar alat tersedia ketika {{computer}} terhubung.",
-    toolsOlderHost:
-      "Perbarui Amble pada {{computer}} untuk melihat alat aplikasi ini.",
+    toolsOlderHost: "Perbarui Amble pada {{computer}} untuk melihat alat aplikasi ini.",
     toolsError: "Tidak dapat mencantumkan alatnya. ({{code}})",
     modeOauth: "Masuk",
     modeKey: "Gunakan kunci",
@@ -11490,12 +10981,9 @@ export const id = {
     counter: "{{count}} dari {{max}} karakter",
     secret:
       "Sepertinya ini berisi kata sandi, kunci, atau token. Hapus dan katakan di mana Bot seharusnya menanyakannya kepada Anda. (BOT_TEACH_SECRET)",
-    tooLong:
-      "Pertahankan pengajaran pada {{max}} karakter. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong:
-      "Pertahankan nama hingga {{max}} karakter. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch:
-      "Izinkan catatan Penelitian di bawah Akses & izin sebelum mengajar.",
+    tooLong: "Pertahankan pengajaran pada {{max}} karakter. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Pertahankan nama hingga {{max}} karakter. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch: "Izinkan catatan Penelitian di bawah Akses & izin sebelum mengajar.",
     needLearning:
       "Izinkan proposal pembelajaran yang ditinjau di bawah Akses & izin sebelum mengajar.",
     needEnrollment:
@@ -11537,8 +11025,7 @@ export const id = {
   },
   browserAgentAccess: {
     label: "Hanya agen yang saya izinkan yang dapat menggunakan browser",
-    hintAll:
-      "Setiap agen dapat menggunakan browser Amble saat alat browser aktif.",
+    hintAll: "Setiap agen dapat menggunakan browser Amble saat alat browser aktif.",
     hintListed:
       "Hanya agen dan ruang kerja yang tercantum di bawah ini yang dapat menggunakan browser Amble.",
     listLabel: "Agen dan ruang kerja yang diizinkan",
@@ -11549,8 +11036,7 @@ export const id = {
     confirmMessage:
       "Setiap agen di komputer ini akan dapat menggunakan browser Amble, termasuk agen yang dibuat oleh agen lain.",
     confirmAction: "Izinkan semua agen",
-    invalid:
-      "Tidak dapat membaca: {{lines}}. Gunakan agen:ID atau ruang kerja:ID.",
+    invalid: "Tidak dapat membaca: {{lines}}. Gunakan agen:ID atau ruang kerja:ID.",
     status: {
       loading: "Memuat…",
       saved: "Disimpan.",
@@ -11633,8 +11119,7 @@ export const id = {
     conflictRemoveTitle: "Memori ini berubah sebelum dihapus",
     conflictRemoveBody:
       "Sekarang revisi {{revision}}, jadi tidak dihapus. Tinjau versi saat ini, lalu hapus lagi jika Anda masih menginginkannya.",
-    conflictRemoveGone:
-      "Memori ini telah dihapus. Tidak ada lagi yang bisa dilakukan.",
+    conflictRemoveGone: "Memori ini telah dihapus. Tidak ada lagi yang bisa dilakukan.",
     conflictReview: "Tinjau kenangan yang disimpan",
     learningLoading: "Memuat status pembelajaran…",
     learningUnavailableHeadline: "Status pembelajaran tidak tersedia",
@@ -11704,8 +11189,7 @@ export const id = {
     open: "Buka",
     computer: "Komputer",
     browser: "Akses peramban",
-    browserOn:
-      "Aktif untuk setiap agen. Bots menjelajah hanya di browser bawaan Amble",
+    browserOn: "Aktif untuk setiap agen. Bots menjelajah hanya di browser bawaan Amble",
     browserOff: "Off untuk setiap agen",
     eachBot: "Masing-masing Bot",
     noBots: "Belum Bots",
@@ -11715,16 +11199,12 @@ export const id = {
     summary: "Koneksi: {{mode}}. Diaktifkan: {{count}}",
     botOffHint: "Bot ini tidak dapat menggunakan koneksi melalui alat Bot.",
     botAskHint: "Setiap penggunaan Bot ini menunggu persetujuan Anda",
-    botAllowedHint:
-      "Bot ini menggunakan apa yang Anda aktifkan. Tindakan sensitif masih bertanya",
-    computerOff:
-      "Komputer ini disetel ke Never, jadi Bot ini tidak dapat menggunakannya",
-    computerAsk:
-      "Komputer ini bertanya setiap saat, apa pun yang diizinkan Bot ini",
+    botAllowedHint: "Bot ini menggunakan apa yang Anda aktifkan. Tindakan sensitif masih bertanya",
+    computerOff: "Komputer ini disetel ke Never, jadi Bot ini tidak dapat menggunakannya",
+    computerAsk: "Komputer ini bertanya setiap saat, apa pun yang diizinkan Bot ini",
     botServerOn: "Aktif untuk ini Bot",
     botServerOff: "Nonaktif untuk ini Bot",
-    botServerNotSetUp:
-      "Tidak diatur untuk ini Bot. Tambahkan dari halaman Koneksi Bot",
+    botServerNotSetUp: "Tidak diatur untuk ini Bot. Tambahkan dari halaman Koneksi Bot",
     openBotSettings: "Buka pengaturan Bot",
     openBotSettingsHint: "Aturan komputer, jadwal, Spaces, memori, dan lainnya",
     defaults: "Default pada perangkat ini",
@@ -11735,10 +11215,8 @@ export const id = {
     update: "Perbarui Amble di komputer ini untuk mengatur koneksi Bot di sini",
     failed: "Bot pengaturan koneksi tidak dapat dibaca ({{code}})",
     retry: "Coba lagi",
-    conflict:
-      "Pengaturan ini diubah di tempat lain. Tinjau dan coba lagi ({{code}})",
-    saveFailed:
-      "Tidak dapat menyimpan. Pengaturan komputer saat ini ditampilkan ({{code}})",
+    conflict: "Pengaturan ini diubah di tempat lain. Tinjau dan coba lagi ({{code}})",
+    saveFailed: "Tidak dapat menyimpan. Pengaturan komputer saat ini ditampilkan ({{code}})",
   },
   idleChatUnload: {
     title: "Bongkar obrolan kosong",
@@ -11778,8 +11256,7 @@ export const id = {
       cancel: "Batalkan",
       forgetDenied:
         "Aplikasi tersimpan ini tidak dapat dilupakan di sini. Segarkan daftar aplikasi dan coba lagi.",
-      forgetUnavailable:
-        "Perbarui Amble untuk melupakan aplikasi tersimpan di perangkat ini.",
+      forgetUnavailable: "Perbarui Amble untuk melupakan aplikasi tersimpan di perangkat ini.",
       forgetStorageFailed:
         "Aplikasi yang disimpan tidak dapat dihapus. Buka kunci perangkat ini dan coba lagi.",
       forgetFailed:
@@ -11795,10 +11272,8 @@ export const id = {
     modeHeading: "Bagaimana cara menjalankannya?",
     changeMode: "Ubah",
     taskLabel: "Tugas",
-    attachmentsTravel_one:
-      "Lampiran {{count}} obrolan ini bergerak seiring proses.",
-    attachmentsTravel_other:
-      "Lampiran {{count}} obrolan ini berjalan seiring dengan proses.",
+    attachmentsTravel_one: "Lampiran {{count}} obrolan ini bergerak seiring proses.",
+    attachmentsTravel_other: "Lampiran {{count}} obrolan ini berjalan seiring dengan proses.",
     attachmentsStayInChat_one:
       "Mode ini menggunakan teks tugas. Lampiran {{count}} obrolan ini tetap ada di obrolan.",
     attachmentsStayInChat_other:
@@ -11831,18 +11306,15 @@ export const id = {
     task: {
       local: "Apa yang harus dilakukan agen obrolan ini dengan pembantu?",
       crossHost: "Apa yang harus dipisahkan oleh koordinator antar komputer?",
-      remoteAgent:
-        "Apa yang harus dikerjakan oleh model jarak jauh dalam proyek ini?",
+      remoteAgent: "Apa yang harus dikerjakan oleh model jarak jauh dalam proyek ini?",
     },
     local: {
       mainAgentLabel: "Agen utama",
-      mainAgentHint:
-        "Obrolan Anda saat ini merencanakan pekerjaan dan memulai pembantu.",
+      mainAgentHint: "Obrolan Anda saat ini merencanakan pekerjaan dan memulai pembantu.",
       noModel: "Model yang digunakan obrolan ini.",
       noChatAgent: "Buka obrolan untuk memulai pembantu darinya.",
       taskRequired: "Jelaskan tugasnya terlebih dahulu.",
-      agentBusy:
-        "Agen ini sedang sibuk. Tunggu hingga giliran selesai, atau hentikan.",
+      agentBusy: "Agen ini sedang sibuk. Tunggu hingga giliran selesai, atau hentikan.",
       nativeCommandHelpers:
         "Perintah asli menggunakan model pembantu yang disimpan. Pulihkan model tersebut, simpan pilihan ini sebagai default, atau jelaskan tugas sebagai gantinya.",
       helperModelsHint: "Pembantu memulai di komputer ini dengan model ini.",
@@ -11855,13 +11327,11 @@ export const id = {
   },
   remoteAgent: {
     modelFromLabel: "Model dari",
-    modelFromHint:
-      "Model ini berjalan di komputer lain; alat filenya dijalankan di sini.",
+    modelFromHint: "Model ini berjalan di komputer lain; alat filenya dijalankan di sini.",
     chooseComputer: "Pilih komputer",
     chooseModelHint: "Pilih model",
     noOtherComputer: "Tidak ada komputer lain yang terhubung ke komputer ini.",
-    noUsableComputer:
-      "Aktifkan berbagi model di komputer lain untuk menggunakan modelnya.",
+    noUsableComputer: "Aktifkan berbagi model di komputer lain untuk menggunakan modelnya.",
     noProject: "Buka proyek di komputer ini terlebih dahulu.",
     selectionLimit: "Komputer ini sudah memiliki maksimal 32 model jarak jauh.",
     selectionSaveFailed: "Model tersebut tidak dapat disimpan di komputer ini.",
@@ -11872,8 +11342,7 @@ export const id = {
     state: {
       ready: "Berbagi model",
       loading: "Memeriksa modelnya…",
-      offline:
-        "Offline · sambungkan kembali komputer ini untuk menggunakan modelnya",
+      offline: "Offline · sambungkan kembali komputer ini untuk menggunakan modelnya",
       unsupported: "Perlu pembaruan untuk berbagi model",
       denied: "Berbagi model dimatikan di komputer itu",
       noRunnableModel: "Belum ada model yang dapat memulai agen di sini.",
@@ -11886,25 +11355,20 @@ export const id = {
       denied: "Berbagi",
     },
     blocked: {
-      hostUnsupported:
-        "Perbarui komputer ini untuk menjalankan model dari komputer lain.",
-      hostDisconnected:
-        "Hubungkan ke komputer ini untuk memulai agen jarak jauh.",
-      noComputer:
-        "Pasangkan komputer lain untuk menggunakan model yang berjalan di sana.",
+      hostUnsupported: "Perbarui komputer ini untuk menjalankan model dari komputer lain.",
+      hostDisconnected: "Hubungkan ke komputer ini untuk memulai agen jarak jauh.",
+      noComputer: "Pasangkan komputer lain untuk menggunakan model yang berjalan di sana.",
       noSharing: "Aktifkan berbagi model di komputer lain.",
       noTask: "Jelaskan tugasnya terlebih dahulu.",
       chooseComputer: "Pilih komputer yang menyediakan model.",
       chooseModel: "Pilih model dari komputer itu.",
-      modelNotSaved:
-        "Menyimpan model itu di komputer ini. Coba lagi sebentar lagi.",
+      modelNotSaved: "Menyimpan model itu di komputer ini. Coba lagi sebentar lagi.",
     },
     runsOnLabel: "Berjalan terus",
     chooseProject: "Pilih proyek",
     searchProjects: "Cari proyek",
     noMatchingProjects: "Tidak ada proyek yang cocok.",
-    noSharingDetail:
-      "Belum ada komputer yang berbagi model dengan komputer ini.",
+    noSharingDetail: "Belum ada komputer yang berbagi model dengan komputer ini.",
   },
   localApps: {
     open: "Buka aplikasi",
@@ -11944,8 +11408,7 @@ export const id = {
       workFinished: "Pekerjaan selesai",
     },
     newProject: "Buat proyek",
-    newProjectApproval:
-      "Mulai tugas menyetujui pembuatan proyek dan ruang kerja ini.",
+    newProjectApproval: "Mulai tugas menyetujui pembuatan proyek dan ruang kerja ini.",
     computer: "Komputer",
     plannedWorkspace: "Ruang kerja yang direncanakan",
     title: "Manajer",
@@ -11996,8 +11459,7 @@ export const id = {
     maxWorkers: "Pekerja serentak",
     runningSeconds: "Waktu berjalan (detik)",
     costLimit: "Batas biaya yang dilaporkan (USD)",
-    limitsHint:
-      "Hanya batasan yang didukung oleh penyedia terpilih yang dapat diterapkan",
+    limitsHint: "Hanya batasan yang didukung oleh penyedia terpilih yang dapat diterapkan",
     projectContext: "Deskripsi & sumber proyek",
     description: "Deskripsi proyek",
     noSources: "Tidak ada sumber yang dipilih",
@@ -12054,8 +11516,7 @@ export const id = {
     connected: "{{n}} terhubung",
     connection: {
       noticeTitle: "{{host}} perlu perhatian",
-      offlineDescription:
-        "Proyek di komputer ini tidak tersedia sampai tersambung kembali.",
+      offlineDescription: "Proyek di komputer ini tidak tersedia sampai tersambung kembali.",
       needsAttentionOne: "{{n}} perlu perhatian",
       needsAttentionMany: "{{n}} perlu perhatian",
       retry: "Coba lagi koneksi",
@@ -12064,8 +11525,7 @@ export const id = {
       details: "Detail koneksi",
     },
     title: "Proyek Anda",
-    subtitle:
-      "Lanjutkan dari bagian terakhir yang Anda tinggalkan, atau mulai sesuatu yang baru.",
+    subtitle: "Lanjutkan dari bagian terakhir yang Anda tinggalkan, atau mulai sesuatu yang baru.",
     searchPlaceholder: "Temukan proyek…",
     searchPlaceholderCompact: "Temukan proyek…",
     searchClear: "Hapus pencarian",
@@ -12093,10 +11553,8 @@ export const id = {
       noMatchTitle: "Tidak ada proyek yang cocok",
       noMatchDescription: "Coba penelusuran atau filter lain.",
       noRunningTitle: "Tidak ada yang berjalan",
-      noRunningDescription:
-        "Proyek muncul di sini ketika aplikasi atau agen aktif.",
-      offline:
-        "Beberapa komputer sedang offline. Proyek yang di-cache tetap tersedia.",
+      noRunningDescription: "Proyek muncul di sini ketika aplikasi atau agen aktif.",
+      offline: "Beberapa komputer sedang offline. Proyek yang di-cache tetap tersedia.",
     },
     status: {
       scripts: "Skrip berjalan",
@@ -12177,18 +11635,15 @@ export const id = {
     workspaceTools: {
       back: "Kembali ke pratinjau dan alat",
       previewErrorsTitle: "Kesalahan pratinjau",
-      previewErrorsSubtitle:
-        "Peringatan dan kesalahan dari aplikasi yang sedang berjalan",
+      previewErrorsSubtitle: "Peringatan dan kesalahan dari aplikasi yang sedang berjalan",
     },
   },
   backgroundProcesses: {
     title: "Latar belakang",
     scope: "Perintah shell asli dalam percakapan ini.",
-    unavailable:
-      "Status proses latar belakang tidak tersedia. Periksa koneksi, lalu segarkan.",
+    unavailable: "Status proses latar belakang tidak tersedia. Periksa koneksi, lalu segarkan.",
     unsupported: "Penyedia ini tidak mendukung kontrol proses latar belakang.",
-    stopUnsupported:
-      "Menghentikan proses individual tidak tersedia untuk penyedia ini.",
+    stopUnsupported: "Menghentikan proses individual tidak tersedia untuk penyedia ini.",
     refresh: "Muat ulang",
     stateRunning: "Berjalan",
     stateUnavailable: "Status tidak tersedia",
@@ -12201,14 +11656,12 @@ export const id = {
     workspaceMissing:
       "Ruang kerja ini tidak lagi terdaftar. Mungkin telah diarsipkan, dihapus, atau tidak dimuat.",
     noMatchingAddons: "Tidak ada add-on yang cocok dengan filter ini.",
-    interfaceSavesImmediately:
-      "Memilih antarmuka akan langsung menyimpannya di perangkat ini.",
+    interfaceSavesImmediately: "Memilih antarmuka akan langsung menyimpannya di perangkat ini.",
     saveAndContinue: "Simpan dan lanjutkan",
     accessSaveHint:
       "Simpan dan lanjutkan menerapkan perubahan pada nama komputer ini dan pengaturan akses.",
     overwriteTitle: "Timpa versi di komputer ini?",
-    overwriteMessage:
-      "Versi di komputer ini akan digantikan oleh draf Anda yang belum disimpan.",
+    overwriteMessage: "Versi di komputer ini akan digantikan oleh draf Anda yang belum disimpan.",
     addFolderTitle: "Tambahkan proyek",
     addFolderMessage: "Tambahkan folder ini ke Proyek? {{path}}",
   },
@@ -12242,15 +11695,13 @@ export const id = {
     back: "Kembali ke ruang kerja",
     readOnly:
       "Eksperimen ini tidak aktif. Perbandingan yang disimpan bersifat hanya-baca; proses tetap berada di ruang kerja mereka.",
-    unavailable:
-      "Untuk menggunakan perbandingan, buka proyek di komputer Anda yang tersambung.",
+    unavailable: "Untuk menggunakan perbandingan, buka proyek di komputer Anda yang tersambung.",
     loading: "Memuat perbandingan yang disimpan…",
     task: "Tugas",
     taskPlaceholder: "Jelaskan tugas yang harus dicoba oleh kedua agen",
     profile: "Pendekatan {{side}} profil",
     profilePlaceholder: "Pilih profil agen",
-    noProfiles:
-      "Konfigurasikan profil agen di Pengaturan > AI & agen > Perangkat lunak agen.",
+    noProfiles: "Konfigurasikan profil agen di Pengaturan > AI & agen > Perangkat lunak agen.",
     cost: "Dua proses menggunakan kira-kira dua kali penggunaan penyedia. Masing-masing berjalan di pohon kerjanya sendiri.",
     cleanBase:
       "Mulai dari cabang yang bersih dengan perubahan yang dilakukan. File yang tidak dikomit tidak disalin.",
@@ -12289,8 +11740,7 @@ export const id = {
     diffLoading: "Memuat perubahan…",
     diffUnavailable:
       "Perubahan tidak tersedia. Buka tampilan Perubahan yang dijalankan ini untuk memeriksa akses dan batasan.",
-    diffEmpty:
-      "Tidak ada perubahan yang dilaporkan terhadap pangkalan yang direbut.",
+    diffEmpty: "Tidak ada perubahan yang dilaporkan terhadap pangkalan yang direbut.",
     operationError:
       "Tindakan perbandingan tidak dapat diselesaikan ({{code}}). Periksa komputer ini dan kedua ruang kerja sebelum melanjutkan.",
     phases: {
@@ -12317,17 +11767,14 @@ export const id = {
   verificationRuns: {
     refresh: "Segarkan sejarah",
     linkConversation: "Tautkan percakapan saat ini",
-    offline:
-      "Hubungkan ke komputer ini untuk meninjau proses pengujian yang disimpan.",
-    denied:
-      "Akses ke proses tersimpan tidak lagi tersedia untuk ruang kerja ini.",
+    offline: "Hubungkan ke komputer ini untuk meninjau proses pengujian yang disimpan.",
+    denied: "Akses ke proses tersimpan tidak lagi tersedia untuk ruang kerja ini.",
     artifactCaptured: "Ditangkap {{time}}",
     referenceSaved: "Direferensikan {{time}}",
     title: "Tes tersimpan berjalan",
     localOnly:
       "Disimpan di perangkat ini. Hasil-hasilnya bersifat historis; konten saat ini tidak diverifikasi.",
-    empty:
-      "Tidak ada pengujian tersimpan yang dijalankan untuk ruang kerja ini.",
+    empty: "Tidak ada pengujian tersimpan yang dijalankan untuk ruang kerja ini.",
     checking: "Memeriksa akses?",
     unavailable:
       "VERIFIKASI_RUNS_UNAVAILABLE ? Proses yang disimpan tidak dapat diakses dengan koneksi ini.",
@@ -12343,8 +11790,7 @@ export const id = {
     cancel: "Batalkan",
     openConversation: "Percakapan terbuka",
     openArtifact: "Pratinjau artefak yang disimpan",
-    refsUnavailable:
-      "Referensi yang disimpan tidak tersedia atau tidak lagi diotorisasi.",
+    refsUnavailable: "Referensi yang disimpan tidak tersedia atau tidak lagi diotorisasi.",
     link: "Tautkan tangkapan layar yang dipilih",
     linked: "Referensi tersimpan yang dipilih ditautkan.",
     missing:
@@ -12370,8 +11816,7 @@ export const id = {
     thumbnailUnavailable: "Gambar kecil tidak tersedia",
     search: "Cari berdasarkan nama, proyek, ruang kerja, atau jalur file",
     searchMore: "Temukan lebih banyak",
-    moreAvailable:
-      "Temukan lebih banyak lagi untuk terus mencari percakapan yang disimpan.",
+    moreAvailable: "Temukan lebih banyak lagi untuk terus mencari percakapan yang disimpan.",
     clearSearch: "Hapus pencarian artefak",
     clearFilters: "Hapus filter",
     computer: "Komputer",
@@ -12401,13 +11846,10 @@ export const id = {
       "Beberapa komputer tidak dapat dicari. Hubungkan kembali dan segarkan untuk mencoba lagi.",
     connect: "Hubungkan komputer dari Projects untuk menelusuri artefaknya",
     openLibrary: "Buka Proyek",
-    results_one:
-      "{{count}} artefak · tanggal menunjukkan referensi tersimpan terbaru",
-    results_other:
-      "{{count}} artefak · tanggal menunjukkan referensi tersimpan terbaru",
+    results_one: "{{count}} artefak · tanggal menunjukkan referensi tersimpan terbaru",
+    results_other: "{{count}} artefak · tanggal menunjukkan referensi tersimpan terbaru",
     resultsSoFar_one: "{{count}} artefak sejauh ini · pencarian belum selesai",
-    resultsSoFar_other:
-      "{{count}} artefak sejauh ini · pencarian belum selesai",
+    resultsSoFar_other: "{{count}} artefak sejauh ini · pencarian belum selesai",
     sortOrder: {
       latest: "Terbaru dulu",
       oldest: "Yang tertua terlebih dahulu",
@@ -12418,8 +11860,7 @@ export const id = {
     restore: "Memulihkan",
     delete: "Hapus",
     cancel: "Batalkan",
-    deleteConfirm:
-      "Hapus artefak ini dan semua versinya? Hal ini tidak dapat dibatalkan.",
+    deleteConfirm: "Hapus artefak ini dan semua versinya? Hal ini tidak dapat dibatalkan.",
     kind: {
       generated: "Dibuat oleh agen",
       working: "File yang berfungsi",
@@ -12438,24 +11879,21 @@ export const id = {
       diagram: "Diagram",
     },
     showArchived: "Tampilkan arsip yang diterbitkan",
-    publishedLoadFailed:
-      "Item yang dipublikasikan pada {{computer}} tidak dapat dimuat.",
+    publishedLoadFailed: "Item yang dipublikasikan pada {{computer}} tidak dapat dimuat.",
     publishedRetry: "Coba lagi item yang diterbitkan pada {{computer}}",
     publishedUnlinked:
       "Item terbitan tersembunyi: {{count}}. Item yang diterbitkan tidak tertaut ke proyek atau ruang kerja.",
     publishedOutsideTimeFrame:
       "Item lama yang diterbitkan di luar jangka waktu ini: {{count}}. Pilih Sepanjang waktu untuk melihatnya.",
     publishedOpenFailed: "Item yang dipublikasikan ini tidak dapat dibuka.",
-    publishedNoReply:
-      "Komputer tidak menjawab. Periksa item ini sebelum mencoba lagi.",
+    publishedNoReply: "Komputer tidak menjawab. Periksa item ini sebelum mencoba lagi.",
   },
   spreadsheet: {
     editable: "Dapat diedit",
     unsaved: "Perubahan yang belum disimpan",
     saveChanges: "Simpan perubahan",
     cellValue: "Nilai atau rumus sel {{address}}",
-    conflict:
-      "File diubah di komputer. Muat ulang untuk meninjaunya sebelum menyimpan.",
+    conflict: "File diubah di komputer. Muat ulang untuk meninjaunya sebelum menyimpan.",
     editFailed:
       "Tidak dapat menyimpan hasil edit ini. Sel yang dilindungi, digabungkan, array, atau rumus bersama mungkin memerlukan Excel. Hasil edit Anda dipertahankan.",
     editNote:
@@ -12464,8 +11902,7 @@ export const id = {
     zoom: "Perbesar",
     download: "Unduh",
     downloadFile: "Unduh {{filename}}",
-    saveFailed:
-      "Tidak dapat menyimpan spreadsheet ini. Coba Unduh lagi. (SPREADSHEET_SAVE_FAILED)",
+    saveFailed: "Tidak dapat menyimpan spreadsheet ini. Coba Unduh lagi. (SPREADSHEET_SAVE_FAILED)",
     shareOpened: "Simpan atau bagikan lembar yang dibuka.",
     open: "Buka spreadsheet",
     readOnly: "Read-only · Rumus menunjukkan hasil yang disimpan",
@@ -12480,10 +11917,8 @@ export const id = {
       "Tidak dapat membaca spreadsheet ini. Mungkin rusak atau dilindungi kata sandi. Buka di aplikasi spreadsheet.",
     tooLarge:
       "Spreadsheet ini melebihi batas pratinjau. Pilih file berukuran kurang dari 8 MB atau buka di aplikasi spreadsheet.",
-    unavailable:
-      "Tuan rumah tidak mengembalikan byte spreadsheet. Coba Unduh dari menu File.",
-    unsupported:
-      "Pilih file Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV, atau TSV.",
+    unavailable: "Tuan rumah tidak mengembalikan byte spreadsheet. Coba Unduh dari menu File.",
+    unsupported: "Pilih file Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV, atau TSV.",
   },
   reviewPacket: {
     checksUnavailable: "Pemeriksaan pratinjau tidak dapat diambil.",
@@ -12524,15 +11959,12 @@ export const id = {
     export: "Export ZIP",
     exporting: "Mempersiapkan arsip…",
     exported: "Arsip ulasan telah disiapkan.",
-    failed:
-      "Arsip ulasan tidak dapat disiapkan. Coba lagi dengan lebih sedikit tangkapan layar.",
+    failed: "Arsip ulasan tidak dapat disiapkan. Coba lagi dengan lebih sedikit tangkapan layar.",
     share: "Bagikan aplikasi",
-    shareHint:
-      "Berbagi menggunakan akses aplikasi dan kontrol undangan yang ada.",
+    shareHint: "Berbagi menggunakan akses aplikasi dan kontrol undangan yang ada.",
     files: "File yang diubah (tidak terikat)",
     checks: "Pemeriksaan pratinjau",
-    partial:
-      "Beberapa hasil tidak tersedia. Statusnya akan tetap terlihat di arsip.",
+    partial: "Beberapa hasil tidak tersedia. Statusnya akan tetap terlihat di arsip.",
     close: "Tutup",
   },
   linkActions: {

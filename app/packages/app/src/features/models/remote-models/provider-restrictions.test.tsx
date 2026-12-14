@@ -3,14 +3,8 @@ import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { providerRestrictionsResources } from "../../../i18n/resources/provider-restrictions";
-import {
-  isSharingRestrictedProvider,
-  sharingTermsUrl,
-} from "@/utils/provider-terms";
-import {
-  ProviderRestrictedTag,
-  ProviderRestrictionsWarning,
-} from "./provider-restrictions";
+import { isSharingRestrictedProvider, sharingTermsUrl } from "@/utils/provider-terms";
+import { ProviderRestrictedTag, ProviderRestrictionsWarning } from "./provider-restrictions";
 
 const opened = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: opened }));
@@ -36,32 +30,22 @@ test("the warning names the restriction and is announced as an alert", () => {
   expect(view.getByTestId("w").getAttribute("role")).toBe("alert");
 });
 
-test.each([
-  "claude",
-  "codex",
-  "gemini",
-  "cursor",
-  "kimi-coding",
-  "openrouter",
-  "opencode",
-])("tags %s as restricted with an https terms link", (p) => {
-  const view = render(<ProviderRestrictedTag provider={p} providerLabel={p} />);
-  expect(view.getByText("Restricted")).toBeTruthy();
-  fireEvent.click(view.getByTestId(`${p}-sharing-terms-link`));
-  expect(opened).toHaveBeenCalledWith(sharingTermsUrl(p));
-  expect(sharingTermsUrl(p)!.startsWith("https://")).toBe(true);
-});
-
-test.each(["deepseek", "amble-ai", "groq", "unknown", "constructor"])(
-  "does not tag %s",
+test.each(["claude", "codex", "gemini", "cursor", "kimi-coding", "openrouter", "opencode"])(
+  "tags %s as restricted with an https terms link",
   (p) => {
-    expect(isSharingRestrictedProvider(p)).toBe(false);
-    const view = render(
-      <ProviderRestrictedTag provider={p} providerLabel={p} />,
-    );
-    expect(view.queryByText("Restricted")).toBeNull();
+    const view = render(<ProviderRestrictedTag provider={p} providerLabel={p} />);
+    expect(view.getByText("Restricted")).toBeTruthy();
+    fireEvent.click(view.getByTestId(`${p}-sharing-terms-link`));
+    expect(opened).toHaveBeenCalledWith(sharingTermsUrl(p));
+    expect(sharingTermsUrl(p)!.startsWith("https://")).toBe(true);
   },
 );
+
+test.each(["deepseek", "amble-ai", "groq", "unknown", "constructor"])("does not tag %s", (p) => {
+  expect(isSharingRestrictedProvider(p)).toBe(false);
+  const view = render(<ProviderRestrictedTag provider={p} providerLabel={p} />);
+  expect(view.queryByText("Restricted")).toBeNull();
+});
 
 test("every restricted provider has an https link and all locales carry every key", () => {
   for (const p of [
@@ -81,8 +65,7 @@ test("every restricted provider has an https link and all locales carry every ke
     "kiro",
     "fireworks",
   ]) {
-    if (isSharingRestrictedProvider(p))
-      expect(sharingTermsUrl(p)).toMatch(/^https:\/\//);
+    if (isSharingRestrictedProvider(p)) expect(sharingTermsUrl(p)).toMatch(/^https:\/\//);
   }
   const keys = Object.keys(providerRestrictionsResources.en).sort();
   expect(Object.keys(providerRestrictionsResources)).toHaveLength(16);

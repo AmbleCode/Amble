@@ -60,9 +60,7 @@ test("worktree lock scope and unavailable-state explanations resolve for every l
       "worktreesAmbiguous",
       "worktreesCommitUnavailable",
     ]) {
-      expect(t(`panels.repository.gitTools.${key}`)).not.toContain(
-        "panels.repository",
-      );
+      expect(t(`panels.repository.gitTools.${key}`)).not.toContain("panels.repository");
     }
   }
   expect(
@@ -70,7 +68,7 @@ test("worktree lock scope and unavailable-state explanations resolve for every l
       name: "linked",
     }),
   ).toContain("does not remove the worktree or change its files");
-  expect(
-    i18n.getFixedT("en")("panels.repository.gitTools.worktreesManagedOnly"),
-  ).toBe("Only registered linked worktrees support lock changes here.");
+  expect(i18n.getFixedT("en")("panels.repository.gitTools.worktreesManagedOnly")).toBe(
+    "Only registered linked worktrees support lock changes here.",
+  );
 });

@@ -75,8 +75,7 @@ export const pluginGallery = {
       source: "Source",
       version: "Version",
       warningTitle: "Runs with your access on {{host}}",
-      warningDescription:
-        "Plugins are not sandboxed. Install only code you trust.",
+      warningDescription: "Plugins are not sandboxed. Install only code you trust.",
       turnsOn: "Plugins are not sandboxed. Installing also turns plugins on.",
       reviewNotesWarning:
         "This version has {{count}} review notes. Check Scorecard before installing.",
@@ -113,8 +112,7 @@ export const pluginGallery = {
         updatesCount: "Updates · {{count}}",
         details: "Details",
       },
-      updateHostRequired:
-        "Update your Amble host to view plugin scorecards and revision history.",
+      updateHostRequired: "Update your Amble host to view plugin scorecards and revision history.",
       scorecard: {
         notice:
           "Automated and AI-assisted review of version {{version}}. A passing review is not a security guarantee.",
@@ -145,8 +143,7 @@ export const pluginGallery = {
         },
         noIssues: "No issues found in review of version {{version}}.",
         notesCount: "{{count}} review notes found for version {{version}}.",
-        unreviewedSummary:
-          "This version has not completed a full structured review yet.",
+        unreviewedSummary: "This version has not completed a full structured review yet.",
         reviewPr: "Review PR",
         baselineTitle: "Reviewed on {{date}}",
         baselineBody:
@@ -240,8 +237,7 @@ export const pluginGallery = {
       source: "المصدر",
       version: "الإصدار",
       warningTitle: "تعمل بصلاحياتك على {{host}}",
-      warningDescription:
-        "الإضافات غير معزولة. ثبّت فقط التعليمات البرمجية التي تثق بها.",
+      warningDescription: "الإضافات غير معزولة. ثبّت فقط التعليمات البرمجية التي تثق بها.",
       turnsOn: "الإضافات غير معزولة. يؤدي التثبيت أيضًا إلى تشغيل الإضافات.",
       reviewNotesWarning:
         "يحتوي هذا الإصدار على {{count}} ملاحظات مراجعة. تحقق من بطاقة التقييم قبل التثبيت.",
@@ -308,13 +304,11 @@ export const pluginGallery = {
           capabilities: "القدرات والوصول",
         },
         noIssues: "لم يتم العثور على مشكلات في مراجعة الإصدار {{version}}.",
-        notesCount:
-          "تم العثور على {{count}} ملاحظات مراجعة للإصدار {{version}}.",
+        notesCount: "تم العثور على {{count}} ملاحظات مراجعة للإصدار {{version}}.",
         unreviewedSummary: "لم يكمل هذا الإصدار مراجعة منظّمة كاملة بعد.",
         reviewPr: "طلب المراجعة",
         baselineTitle: "تمت المراجعة في {{date}}",
-        baselineBody:
-          "اجتازت هذه الإضافة مراجعة السجل قبل تفعيل بطاقات التقييم المنظمة.",
+        baselineBody: "اجتازت هذه الإضافة مراجعة السجل قبل تفعيل بطاقات التقييم المنظمة.",
       },
       updates: {
         currentPin: "الإصدار الحالي",
@@ -402,10 +396,8 @@ export const pluginGallery = {
       source: "Fuente",
       version: "Versión",
       warningTitle: "Se ejecuta con tu acceso en {{host}}",
-      warningDescription:
-        "Los plugins no están aislados. Instala solo código de confianza.",
-      turnsOn:
-        "Los plugins no están aislados. Instalar también activa los plugins.",
+      warningDescription: "Los plugins no están aislados. Instala solo código de confianza.",
+      turnsOn: "Los plugins no están aislados. Instalar también activa los plugins.",
       reviewNotesWarning:
         "Esta versión tiene {{count}} notas de revisión. Revisa la evaluación antes de instalar.",
     },
@@ -471,12 +463,9 @@ export const pluginGallery = {
           passed: "Comprobaciones aprobadas",
           capabilities: "Capacidades y acceso",
         },
-        noIssues:
-          "No se encontraron problemas al revisar la versión {{version}}.",
-        notesCount:
-          "Se encontraron {{count}} notas al revisar la versión {{version}}.",
-        unreviewedSummary:
-          "Esta versión aún no tiene una revisión estructurada completa.",
+        noIssues: "No se encontraron problemas al revisar la versión {{version}}.",
+        notesCount: "Se encontraron {{count}} notas al revisar la versión {{version}}.",
+        unreviewedSummary: "Esta versión aún no tiene una revisión estructurada completa.",
         reviewPr: "PR de revisión",
         baselineTitle: "Revisado el {{date}}",
         baselineBody:
@@ -568,10 +557,8 @@ export const pluginGallery = {
       source: "Source",
       version: "Version",
       warningTitle: "S’exécute avec vos accès sur {{host}}",
-      warningDescription:
-        "Les plugins ne sont pas isolés. N’installez que du code de confiance.",
-      turnsOn:
-        "Les plugins ne sont pas isolés. L’installation active aussi les plugins.",
+      warningDescription: "Les plugins ne sont pas isolés. N’installez que du code de confiance.",
+      turnsOn: "Les plugins ne sont pas isolés. L’installation active aussi les plugins.",
       reviewNotesWarning:
         "Cette version comporte {{count}} notes de revue. Consultez la fiche avant d’installer.",
     },
@@ -637,15 +624,12 @@ export const pluginGallery = {
           passed: "Vérifications validées",
           capabilities: "Capacités et accès",
         },
-        noIssues:
-          "Aucun problème détecté lors de la revue de la version {{version}} .",
+        noIssues: "Aucun problème détecté lors de la revue de la version {{version}} .",
         notesCount: "{{count}} notes de revue pour la version {{version}} .",
-        unreviewedSummary:
-          "Cette version n’a pas encore fait l’objet d’une revue structurée.",
+        unreviewedSummary: "Cette version n’a pas encore fait l’objet d’une revue structurée.",
         reviewPr: "PR de revue",
         baselineTitle: "Vérifié le {{date}}",
-        baselineBody:
-          "Ce plugin a passé la revue du registre avant les fiches détaillées.",
+        baselineBody: "Ce plugin a passé la revue du registre avant les fiches détaillées.",
       },
       updates: {
         currentPin: "Version épinglée",
@@ -775,8 +759,7 @@ export const pluginGallery = {
       updateHostRequired:
         "プラグインのスコアカードと更新履歴を表示するには、Amble ホストを更新してください。",
       scorecard: {
-        notice:
-          "バージョン {{version}} の自動・AI補助レビューです。通過は安全保証ではありません。",
+        notice: "バージョン {{version}} の自動・AI補助レビューです。通過は安全保証ではありません。",
         reviewPolicy: "レビューポリシー",
         health: "健全性",
         review: "レビュー",
@@ -802,16 +785,12 @@ export const pluginGallery = {
           passed: "通過したチェック",
           capabilities: "機能とアクセス",
         },
-        noIssues:
-          "バージョン {{version}} のレビューで問題は見つかりませんでした。",
-        notesCount:
-          "バージョン {{version}} のレビューに {{count}} 件の注記があります。",
-        unreviewedSummary:
-          "このバージョンの構造化レビューはまだ完了していません。",
+        noIssues: "バージョン {{version}} のレビューで問題は見つかりませんでした。",
+        notesCount: "バージョン {{version}} のレビューに {{count}} 件の注記があります。",
+        unreviewedSummary: "このバージョンの構造化レビューはまだ完了していません。",
         reviewPr: "レビュー PR",
         baselineTitle: "{{date}} にレビュー済み",
-        baselineBody:
-          "このプラグインはスコアカード導入前にレジストリレビューを通過しています。",
+        baselineBody: "このプラグインはスコアカード導入前にレジストリレビューを通過しています。",
       },
       updates: {
         currentPin: "現在のピン",
@@ -899,11 +878,9 @@ export const pluginGallery = {
       source: "소스",
       version: "버전",
       warningTitle: "{{host}}에서 사용자 권한으로 실행됩니다",
-      warningDescription:
-        "플러그인은 격리되지 않습니다. 신뢰하는 코드만 설치하세요.",
+      warningDescription: "플러그인은 격리되지 않습니다. 신뢰하는 코드만 설치하세요.",
       turnsOn: "플러그인은 격리되지 않습니다. 설치하면 플러그인도 켜집니다.",
-      reviewNotesWarning:
-        "이 버전에 검토 참고 사항 {{count}}건이 있습니다. 설치 전 확인하세요.",
+      reviewNotesWarning: "이 버전에 검토 참고 사항 {{count}}건이 있습니다. 설치 전 확인하세요.",
     },
     update: {
       updated: "{{name}} 업데이트됨",
@@ -937,8 +914,7 @@ export const pluginGallery = {
         updatesCount: "업데이트 · {{count}}",
         details: "세부 정보",
       },
-      updateHostRequired:
-        "플러그인 스코어카드와 버전 기록을 보려면 Amble 호스트를 업데이트하세요.",
+      updateHostRequired: "플러그인 스코어카드와 버전 기록을 보려면 Amble 호스트를 업데이트하세요.",
       scorecard: {
         notice:
           "버전 {{version}}의 자동 및 AI 보조 검토 결과입니다. 통과가 보안 보장을 의미하지는 않습니다.",
@@ -968,14 +944,11 @@ export const pluginGallery = {
           capabilities: "기능 및 접근 권한",
         },
         noIssues: "버전 {{version}} 검토에서 문제가 발견되지 않았습니다.",
-        notesCount:
-          "버전 {{version}} 검토에서 참고 사항 {{count}}건이 있습니다.",
-        unreviewedSummary:
-          "이 버전의 구조화된 검토가 아직 완료되지 않았습니다.",
+        notesCount: "버전 {{version}} 검토에서 참고 사항 {{count}}건이 있습니다.",
+        unreviewedSummary: "이 버전의 구조화된 검토가 아직 완료되지 않았습니다.",
         reviewPr: "검토 PR",
         baselineTitle: "{{date}} 검토 완료",
-        baselineBody:
-          "이 플러그인은 구조화된 점수표 도입 전에 레지스트리 검토를 통과했습니다.",
+        baselineBody: "이 플러그인은 구조화된 점수표 도입 전에 레지스트리 검토를 통과했습니다.",
       },
       updates: {
         currentPin: "현재 고정 버전",
@@ -1063,8 +1036,7 @@ export const pluginGallery = {
       source: "Fonte",
       version: "Versão",
       warningTitle: "Roda com o seu acesso em {{host}}",
-      warningDescription:
-        "Plugins não são isolados. Instale apenas código confiável.",
+      warningDescription: "Plugins não são isolados. Instale apenas código confiável.",
       turnsOn: "Plugins não são isolados. Instalar também ativa os plugins.",
       reviewNotesWarning:
         "Esta versão tem {{count}} notas de revisão. Confira a avaliação antes de instalar.",
@@ -1131,12 +1103,9 @@ export const pluginGallery = {
           passed: "Verificações aprovadas",
           capabilities: "Capacidades e acesso",
         },
-        noIssues:
-          "Nenhum problema encontrado na revisão da versão {{version}}.",
-        notesCount:
-          "{{count}} notas encontradas na revisão da versão {{version}}.",
-        unreviewedSummary:
-          "Esta versão ainda não concluiu uma revisão estruturada.",
+        noIssues: "Nenhum problema encontrado na revisão da versão {{version}}.",
+        notesCount: "{{count}} notas encontradas na revisão da versão {{version}}.",
+        unreviewedSummary: "Esta versão ainda não concluiu uma revisão estruturada.",
         reviewPr: "PR da revisão",
         baselineTitle: "Revisado em {{date}}",
         baselineBody:
@@ -1228,8 +1197,7 @@ export const pluginGallery = {
       source: "Источник",
       version: "Версия",
       warningTitle: "Работает с вашим доступом на {{host}}",
-      warningDescription:
-        "Плагины не изолированы. Устанавливайте только код, которому доверяете.",
+      warningDescription: "Плагины не изолированы. Устанавливайте только код, которому доверяете.",
       turnsOn: "Плагины не изолированы. Установка также включит плагины.",
       reviewNotesWarning:
         "У этой версии есть замечания проверки ({{count}}). Проверьте карточку перед установкой.",
@@ -1297,14 +1265,11 @@ export const pluginGallery = {
           capabilities: "Возможности и доступ",
         },
         noIssues: "При проверке версии {{version}} проблем не найдено.",
-        notesCount:
-          "При проверке версии {{version}} найдено замечаний: {{count}}.",
-        unreviewedSummary:
-          "Полная структурированная проверка этой версии ещё не завершена.",
+        notesCount: "При проверке версии {{version}} найдено замечаний: {{count}}.",
+        unreviewedSummary: "Полная структурированная проверка этой версии ещё не завершена.",
         reviewPr: "PR проверки",
         baselineTitle: "Проверено {{date}}",
-        baselineBody:
-          "Плагин прошёл проверку реестра до включения подробных карточек оценки.",
+        baselineBody: "Плагин прошёл проверку реестра до включения подробных карточек оценки.",
       },
       updates: {
         currentPin: "Текущая версия",
@@ -1390,8 +1355,7 @@ export const pluginGallery = {
       warningTitle: "以你在 {{host}} 上的权限运行",
       warningDescription: "插件没有沙箱隔离。只安装你信任的代码。",
       turnsOn: "插件没有沙箱隔离。安装后也会开启插件。",
-      reviewNotesWarning:
-        "此版本包含 {{count}} 条审核提示，建议安装前查看评分卡。",
+      reviewNotesWarning: "此版本包含 {{count}} 条审核提示，建议安装前查看评分卡。",
     },
     update: {
       updated: "已更新 {{name}}",
@@ -1427,8 +1391,7 @@ export const pluginGallery = {
       },
       updateHostRequired: "更新 Amble 主机以查看插件评分卡和更新记录。",
       scorecard: {
-        notice:
-          "版本 {{version}} 经过自动化与 AI 辅助审核。通过审核不代表安全担保。",
+        notice: "版本 {{version}} 经过自动化与 AI 辅助审核。通过审核不代表安全担保。",
         reviewPolicy: "审核政策",
         health: "健康度",
         review: "审核结果",
@@ -1618,10 +1581,8 @@ export const pluginGallery = {
           passed: "bestanden",
           capabilities: "Funktionen und Zugriff",
         },
-        noIssues:
-          "Bei der Überprüfung der Version {{version}} wurden keine Probleme gefunden.",
-        notesCount:
-          "{{count}} Rezensionsnotizen für Version {{version}} gefunden.",
+        noIssues: "Bei der Überprüfung der Version {{version}} wurden keine Probleme gefunden.",
+        notesCount: "{{count}} Rezensionsnotizen für Version {{version}} gefunden.",
         unreviewedSummary:
           "Diese Version hat noch keine vollständige strukturierte Überprüfung abgeschlossen.",
         reviewPr: "Rezension PR",
@@ -1721,10 +1682,8 @@ export const pluginGallery = {
       source: "Sumber",
       version: "Versi",
       warningTitle: "Berjalan dengan akses Anda di {{host}}",
-      warningDescription:
-        "Plugin tidak di-sandbox. Instal hanya kode yang Anda percayai.",
-      turnsOn:
-        "Plugin tidak di-sandbox. Penginstalan juga mengaktifkan plugin.",
+      warningDescription: "Plugin tidak di-sandbox. Instal hanya kode yang Anda percayai.",
+      turnsOn: "Plugin tidak di-sandbox. Penginstalan juga mengaktifkan plugin.",
       reviewNotesWarning:
         "Versi ini memiliki {{count}} catatan ulasan. Periksa Scorecard sebelum menginstal.",
     },
@@ -1789,10 +1748,8 @@ export const pluginGallery = {
           capabilities: "Kemampuan & Akses",
         },
         noIssues: "Tidak ditemukan masalah dalam peninjauan versi {{version}}.",
-        notesCount:
-          "{{count}} catatan ulasan ditemukan untuk versi {{version}}.",
-        unreviewedSummary:
-          "Versi ini belum menyelesaikan tinjauan terstruktur penuh.",
+        notesCount: "{{count}} catatan ulasan ditemukan untuk versi {{version}}.",
+        unreviewedSummary: "Versi ini belum menyelesaikan tinjauan terstruktur penuh.",
         reviewPr: "Tinjau PR",
         baselineTitle: "Ditinjau pada {{date}}",
         baselineBody:
@@ -1890,10 +1847,8 @@ export const pluginGallery = {
       source: "Fonte",
       version: "Versione",
       warningTitle: "Funziona con il tuo accesso su {{host}}",
-      warningDescription:
-        "I plugin non sono sandbox. Installa solo il codice di cui ti fidi.",
-      turnsOn:
-        "I plugin non sono sandbox. L'installazione attiva anche i plugin.",
+      warningDescription: "I plugin non sono sandbox. Installa solo il codice di cui ti fidi.",
+      turnsOn: "I plugin non sono sandbox. L'installazione attiva anche i plugin.",
       reviewNotesWarning:
         "Questa versione contiene {{count}} note di revisione. Controllare la scorecard prima dell'installazione.",
     },
@@ -1957,10 +1912,8 @@ export const pluginGallery = {
           passed: "superato",
           capabilities: "Funzionalità e accesso",
         },
-        noIssues:
-          "Nessun problema riscontrato nella revisione della versione {{version}}.",
-        notesCount:
-          "{{count}} note di revisione trovate per la versione {{version}}.",
+        noIssues: "Nessun problema riscontrato nella revisione della versione {{version}}.",
+        notesCount: "{{count}} note di revisione trovate per la versione {{version}}.",
         unreviewedSummary:
           "Questa versione non ha ancora completato una revisione strutturata completa.",
         reviewPr: "Recensione PR",
@@ -2060,8 +2013,7 @@ export const pluginGallery = {
       source: "Źródło",
       version: "Wersja",
       warningTitle: "Działa z Twoim dostępem w {{host}}",
-      warningDescription:
-        "Wtyczki nie są piaskownicą. Instaluj tylko zaufany kod.",
+      warningDescription: "Wtyczki nie są piaskownicą. Instaluj tylko zaufany kod.",
       turnsOn: "Wtyczki nie są piaskownicą. Instalacja włącza także wtyczki.",
       reviewNotesWarning:
         "Ta wersja zawiera {{count}} uwagi do recenzji. Sprawdź kartę wyników przed instalacją.",
@@ -2126,12 +2078,9 @@ export const pluginGallery = {
           passed: "zakończono pomyślnie",
           capabilities: "Możliwości i dostęp",
         },
-        noIssues:
-          "Podczas przeglądu wersji {{version}} nie znaleziono żadnych problemów.",
-        notesCount:
-          "{{count}} Znaleziono notatki kontrolne dla wersji {{version}}.",
-        unreviewedSummary:
-          "Ta wersja nie przeszła jeszcze pełnej, ustrukturyzowanej recenzji.",
+        noIssues: "Podczas przeglądu wersji {{version}} nie znaleziono żadnych problemów.",
+        notesCount: "{{count}} Znaleziono notatki kontrolne dla wersji {{version}}.",
+        unreviewedSummary: "Ta wersja nie przeszła jeszcze pełnej, ustrukturyzowanej recenzji.",
         reviewPr: "Recenzja PR",
         baselineTitle: "Zrecenzowano w dniu {{date}}",
         baselineBody:
@@ -2231,8 +2180,7 @@ export const pluginGallery = {
       warningTitle: "{{host}} üzerinde erişiminizle çalışır",
       warningDescription:
         "Eklentiler korumalı alana alınmamıştır. Yalnızca güvendiğiniz kodu yükleyin.",
-      turnsOn:
-        "Eklentiler korumalı alana alınmamıştır. Yükleme aynı zamanda eklentileri de açar.",
+      turnsOn: "Eklentiler korumalı alana alınmamıştır. Yükleme aynı zamanda eklentileri de açar.",
       reviewNotesWarning:
         "Bu sürümde {{count}} inceleme notu var. Kurulumdan önce Puan Kartını kontrol edin.",
     },
@@ -2297,10 +2245,8 @@ export const pluginGallery = {
           capabilities: "Yetenekler ve Erişim",
         },
         noIssues: "{{version}} sürümünün incelenmesinde sorun bulunamadı.",
-        notesCount:
-          "{{count}} sürüm {{version}} için inceleme notları bulundu.",
-        unreviewedSummary:
-          "Bu sürüm henüz tam yapılandırılmış incelemeyi tamamlamadı.",
+        notesCount: "{{count}} sürüm {{version}} için inceleme notları bulundu.",
+        unreviewedSummary: "Bu sürüm henüz tam yapılandırılmış incelemeyi tamamlamadı.",
         reviewPr: "PR'u İncele",
         baselineTitle: "{{date}} tarihinde incelendi",
         baselineBody:
@@ -2434,8 +2380,7 @@ export const pluginGallery = {
       },
       updateHostRequired: "更新您的 Amble 主機以查看外掛程式記分卡和修訂記錄。",
       scorecard: {
-        notice:
-          "版本 {{version}} 的自動化和人工智慧輔助審查。通過審查並不能保證安全。",
+        notice: "版本 {{version}} 的自動化和人工智慧輔助審查。通過審查並不能保證安全。",
         reviewPolicy: "審查政策",
         health: "健康",
         review: "檢閱",

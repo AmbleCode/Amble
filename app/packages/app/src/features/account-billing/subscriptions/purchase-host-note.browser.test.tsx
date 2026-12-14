@@ -61,22 +61,12 @@ vi.mock("react-native-unistyles", async () => {
           {},
           {
             get: (_target, key: string) =>
-              typeof styles === "function"
-                ? styles(darkTheme)[key]
-                : styles[key],
+              typeof styles === "function" ? styles(darkTheme)[key] : styles[key],
           },
         ),
     },
-    withUnistyles: (
-      Component: React.ElementType,
-      mapping?: (theme: Theme) => object,
-    ) =>
-      function Themed({
-        uniProps,
-        ...props
-      }: {
-        uniProps?: (theme: Theme) => object;
-      }) {
+    withUnistyles: (Component: React.ElementType, mapping?: (theme: Theme) => object) =>
+      function Themed({ uniProps, ...props }: { uniProps?: (theme: Theme) => object }) {
         return React.createElement(Component, {
           ...props,
           ...mapping?.(darkTheme),
@@ -86,8 +76,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("@/components/adaptive-modal-sheet", async () => ({
-  AdaptiveTextInput: (await import("@/components/adaptive-text-input"))
-    .AdaptiveTextInput,
+  AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
 }));
 
 const NOTE =
@@ -117,59 +106,38 @@ async function renderSection(width: number) {
   await act(async () => root.render(<SubscriptionSection summary={summary} />));
 }
 
-test.each([1100, 390])(
-  "signed-in plan page names the host account at %ipx",
-  async (width) => {
-    fixture.connected = true;
-    await renderSection(width);
-    const note = container.querySelector(
-      '[data-testid="account-host-account-note"]',
-    );
-    const phase = note === null ? "before" : "after";
-    await page.screenshot({
-      element: container,
-      path: `../../../../../../../output/v019-release/purchase-note/desktop-${width}-${phase}.png`,
-    });
-    expect(note?.textContent).toBe(NOTE);
-    // The plan cards are still there; the note only sits above them.
-    expect(
-      container.querySelector('[data-testid="account-upgrade-plans"]'),
-    ).not.toBeNull();
-    // The note is the page's only host-account message: no phone-versus-host comparison.
-    expect(
-      container.querySelector('[data-testid="host-subscription-notice"]'),
-    ).toBeNull();
-    expect(container.textContent).not.toMatch(/different account/i);
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-  },
-);
+test.each([1100, 390])("signed-in plan page names the host account at %ipx", async (width) => {
+  fixture.connected = true;
+  await renderSection(width);
+  const note = container.querySelector('[data-testid="account-host-account-note"]');
+  const phase = note === null ? "before" : "after";
+  await page.screenshot({
+    element: container,
+    path: `../../../../../../../output/v019-release/purchase-note/desktop-${width}-${phase}.png`,
+  });
+  expect(note?.textContent).toBe(NOTE);
+  // The plan cards are still there; the note only sits above them.
+  expect(container.querySelector('[data-testid="account-upgrade-plans"]')).not.toBeNull();
+  // The note is the page's only host-account message: no phone-versus-host comparison.
+  expect(container.querySelector('[data-testid="host-subscription-notice"]')).toBeNull();
+  expect(container.textContent).not.toMatch(/different account/i);
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+});
 
 test("the note comes before the plan cards", async () => {
   fixture.connected = true;
   await renderSection(1100);
-  const note = container.querySelector(
-    '[data-testid="account-host-account-note"]',
-  )!;
-  const plans = container.querySelector(
-    '[data-testid="account-upgrade-plans"]',
-  )!;
-  expect(
-    note.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
+  const note = container.querySelector('[data-testid="account-host-account-note"]')!;
+  const plans = container.querySelector('[data-testid="account-upgrade-plans"]')!;
+  expect(note.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
 test("signed-out plan page shows the sign-in reason instead of the note", async () => {
   fixture.connected = false;
   await renderSection(390);
-  expect(
-    container.querySelector('[data-testid="account-host-account-note"]'),
-  ).toBeNull();
-  expect(container.textContent).not.toContain(
-    "Subscribe with the account your Amble Host",
-  );
-  expect(
-    container.querySelector('[data-testid="account-upgrade-sign-in-reason"]'),
-  ).not.toBeNull();
+  expect(container.querySelector('[data-testid="account-host-account-note"]')).toBeNull();
+  expect(container.textContent).not.toContain("Subscribe with the account your Amble Host");
+  expect(container.querySelector('[data-testid="account-upgrade-sign-in-reason"]')).not.toBeNull();
 });
 
 test.each([
@@ -198,9 +166,7 @@ test.each([
     document.body.append(container);
     root = createRoot(container);
     await act(async () => root.render(<SubscriptionSection />));
-    const text = container.querySelector(
-      '[data-testid="account-host-account-note"]',
-    )?.textContent;
+    const text = container.querySelector('[data-testid="account-host-account-note"]')?.textContent;
     expect(text).toBeTruthy();
     expect(text).not.toBe(NOTE);
   } finally {

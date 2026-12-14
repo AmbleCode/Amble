@@ -22,12 +22,8 @@ it("supplies every repair control/state in all supported locales with matching i
     "zh-TW",
   ]) {
     const values = prRepairLocales[locale]!;
-    expect(Object.keys(values).sort()).toEqual(
-      Object.keys(prRepairEnglish).sort(),
-    );
-    for (const key of Object.keys(
-      prRepairEnglish,
-    ) as (keyof typeof prRepairEnglish)[]) {
+    expect(Object.keys(values).sort()).toEqual(Object.keys(prRepairEnglish).sort());
+    for (const key of Object.keys(prRepairEnglish) as (keyof typeof prRepairEnglish)[]) {
       const value = i18n.getFixedT(locale)(`prRepair.${key}`);
       expect(value).not.toBe(`prRepair.${key}`);
       expect(value).not.toBe(prRepairEnglish[key]);

@@ -155,8 +155,7 @@ export const messageReactionsResources = {
     remove: "Entfernt Ihre Reaktion",
     yours: "Ihre Reaktion: {{emoji}}",
     agents: "Die Reaktion des Agenten: {{emoji}}",
-    failed:
-      "Ihre Reaktion konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    failed: "Ihre Reaktion konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     names: {
       thumbsUp: "Daumen hoch",
       thumbsDown: "Daumen runter",

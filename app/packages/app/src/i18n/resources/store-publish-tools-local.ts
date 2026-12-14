@@ -7,15 +7,13 @@ const en = {
       title: "On {{host}}",
       intro:
         "Keep a built version of {{project}} running so it opens without starting development each time. Your computer must stay online.",
-      offline:
-        "Offline · Last known state. Reconnect to {{host}} to change or open apps.",
+      offline: "Offline · Last known state. Reconnect to {{host}} to change or open apps.",
       checking: "Checking local builds...",
       refresh: "Refresh",
       addApp: "Add app",
       limit: "This workspace supports up to eight local apps.",
       reviewed: "I reviewed the current state",
-      openFailed:
-        "Could not open this build. Refresh and check the selected computer.",
+      openFailed: "Could not open this build. Refresh and check the selected computer.",
     },
     choices: {
       none: "No local apps yet. Choose a suggested recipe or add an app. Nothing runs until you save.",
@@ -47,10 +45,8 @@ const en = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "The current build remains available.",
       manual: "Manual builds",
-      every_one:
-        "Every {{count}} minute while {{host}} is awake and Amble is running",
-      every_other:
-        "Every {{count}} minutes while {{host}} is awake and Amble is running",
+      every_one: "Every {{count}} minute while {{host}} is awake and Amble is running",
+      every_other: "Every {{count}} minutes while {{host}} is awake and Amble is running",
       paused: " · Automatic builds paused",
       nextBuild: "Next build: {{date}}",
       resume: "Resume automatic builds",
@@ -99,10 +95,8 @@ const en = {
       outputFolder: "Output folder",
       buildExecutable: "Build executable (optional)",
       buildArgs: "Build arguments (JSON array)",
-      buildInvocation:
-        "Exact build invocation: executable {{command}}; arguments {{args}}",
-      startInvocation:
-        "Exact start invocation: executable {{command}}; arguments {{args}}",
+      buildInvocation: "Exact build invocation: executable {{command}}; arguments {{args}}",
+      startInvocation: "Exact start invocation: executable {{command}}; arguments {{args}}",
       noShell:
         "Amble runs one executable without a shell. Use a package script for multiple steps. An empty command uses existing generated output.",
       startExecutable: "Production start executable",
@@ -118,8 +112,7 @@ const en = {
       minutes: "Every (minutes, 5–10080)",
     },
     messages: {
-      checkFailed:
-        "Could not check builds. Reconnect to the selected computer and refresh.",
+      checkFailed: "Could not check builds. Reconnect to the selected computer and refresh.",
       unknownResult:
         "Result unknown. Refresh to inspect the current app before choosing another action.",
       connectionChanged:
@@ -132,8 +125,7 @@ const en = {
         "Review the current state before choosing an action. The previous request was not retried.",
       invalidFields:
         "Review the app ID, name, relative output folder, command arguments and frequency (5–10080 minutes).",
-      invalidArgs:
-        'Arguments must be a JSON array of strings, for example ["run","build"].',
+      invalidArgs: 'Arguments must be a JSON array of strings, for example ["run","build"].',
       settingsSaved: "Settings saved. {{message}}",
       withCode: "{{message}} ({{code}})",
     },
@@ -150,14 +142,12 @@ const en = {
         "This project does not allow automated commands. Review project setup before building.",
       LOCAL_PUBLISH_CAPACITY:
         "Local publishing reached a storage or resource limit. Review the retained builds on the host.",
-      LOCAL_PUBLISH_BUSY:
-        "Another local build is running. Try again when it finishes.",
+      LOCAL_PUBLISH_BUSY: "Another local build is running. Try again when it finishes.",
       LOCAL_PUBLISH_BUILD_FAILED:
         "The build failed. Check the project's build command and try again.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "The build exceeded its time limit. Check the project's build command before trying again.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "The build stopped. Start another build when you are ready.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "The build stopped. Start another build when you are ready.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "The build output contains an unsupported or private file. Review the output folder.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -170,10 +160,8 @@ const en = {
         "The built app did not pass its availability check. Review its server and health path.",
       LOCAL_PUBLISH_SAVE_FAILED:
         "Build settings or release state could not be saved. Check the host and try again.",
-      LOCAL_PUBLISH_STOPPED:
-        "This app is stopped. Its owner can start the retained build.",
-      LOCAL_PUBLISH_RELEASE_MISSING:
-        "That build or file is unavailable. Refresh the build list.",
+      LOCAL_PUBLISH_STOPPED: "This app is stopped. Its owner can start the retained build.",
+      LOCAL_PUBLISH_RELEASE_MISSING: "That build or file is unavailable. Refresh the build list.",
       LOCAL_PUBLISH_INTERRUPTED:
         "The host stopped before the build finished. Start another build when it is ready.",
     },
@@ -226,10 +214,8 @@ const es = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "La compilación actual sigue disponible.",
       manual: "Compilaciones manuales",
-      every_one:
-        "Cada {{count}} minuto mientras {{host}} esté activo y Amble esté en ejecución",
-      every_other:
-        "Cada {{count}} minutos mientras {{host}} esté activo y Amble esté en ejecución",
+      every_one: "Cada {{count}} minuto mientras {{host}} esté activo y Amble esté en ejecución",
+      every_other: "Cada {{count}} minutos mientras {{host}} esté activo y Amble esté en ejecución",
       paused: " · Compilaciones automáticas en pausa",
       nextBuild: "Próxima compilación: {{date}}",
       resume: "Reanudar compilaciones automáticas",
@@ -253,8 +239,7 @@ const es = {
       previous: "Compilaciones anteriores",
       useBuild: "Usar esta compilación",
       useTitle: "¿Usar esta compilación?",
-      useMessage:
-        "Quienes usan {{name}} se reconectarán a esta compilación.{{note}}",
+      useMessage: "Quienes usan {{name}} se reconectarán a esta compilación.{{note}}",
       replaceNote: " La próxima compilación automática la reemplazará.",
       files_one: "{{count}} archivo",
       files_other: "{{count}} archivos",
@@ -281,8 +266,7 @@ const es = {
       buildArgs: "Argumentos de compilación (matriz JSON)",
       buildInvocation:
         "Invocación exacta de compilación: ejecutable {{command}}; argumentos {{args}}",
-      startInvocation:
-        "Invocación exacta de inicio: ejecutable {{command}}; argumentos {{args}}",
+      startInvocation: "Invocación exacta de inicio: ejecutable {{command}}; argumentos {{args}}",
       noShell:
         "Amble ejecuta un solo ejecutable sin shell. Usa un script de paquete para varios pasos. Si el comando está vacío, se usa la salida generada existente.",
       startExecutable: "Ejecutable de inicio en producción",
@@ -330,14 +314,12 @@ const es = {
         "Este proyecto no permite comandos automatizados. Revisa la configuración del proyecto antes de compilar.",
       LOCAL_PUBLISH_CAPACITY:
         "La publicación local alcanzó un límite de almacenamiento o recursos. Revisa las compilaciones conservadas en el host.",
-      LOCAL_PUBLISH_BUSY:
-        "Hay otra compilación local en curso. Inténtalo de nuevo cuando termine.",
+      LOCAL_PUBLISH_BUSY: "Hay otra compilación local en curso. Inténtalo de nuevo cuando termine.",
       LOCAL_PUBLISH_BUILD_FAILED:
         "La compilación falló. Revisa el comando de compilación del proyecto e inténtalo de nuevo.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "La compilación superó su límite de tiempo. Revisa el comando de compilación del proyecto antes de intentarlo de nuevo.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "La compilación se detuvo. Inicia otra cuando estés listo.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "La compilación se detuvo. Inicia otra cuando estés listo.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "La salida de la compilación contiene un archivo no compatible o privado. Revisa la carpeta de salida.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -373,8 +355,7 @@ const fr = {
       addApp: "Ajouter une app",
       limit: "Cet espace de travail prend en charge jusqu'à huit apps locales.",
       reviewed: "J'ai vérifié l'état actuel",
-      openFailed:
-        "Impossible d'ouvrir ce build. Actualisez et vérifiez l'ordinateur sélectionné.",
+      openFailed: "Impossible d'ouvrir ce build. Actualisez et vérifiez l'ordinateur sélectionné.",
     },
     choices: {
       none: "Aucune app locale pour le moment. Choisissez une recette suggérée ou ajoutez une app. Rien ne s'exécute avant l'enregistrement.",
@@ -433,8 +414,7 @@ const fr = {
       previous: "Builds précédents",
       useBuild: "Utiliser ce build",
       useTitle: "Utiliser ce build ?",
-      useMessage:
-        "Les personnes qui utilisent {{name}} se reconnectent à ce build.{{note}}",
+      useMessage: "Les personnes qui utilisent {{name}} se reconnectent à ce build.{{note}}",
       replaceNote: " Le prochain build automatique le remplacera.",
       files_one: "{{count}} fichier",
       files_other: "{{count}} fichiers",
@@ -459,8 +439,7 @@ const fr = {
       outputFolder: "Dossier de sortie",
       buildExecutable: "Exécutable de build (facultatif)",
       buildArgs: "Arguments de build (tableau JSON)",
-      buildInvocation:
-        "Invocation exacte du build : exécutable {{command}} ; arguments {{args}}",
+      buildInvocation: "Invocation exacte du build : exécutable {{command}} ; arguments {{args}}",
       startInvocation:
         "Invocation exacte du démarrage : exécutable {{command}} ; arguments {{args}}",
       noShell:
@@ -510,8 +489,7 @@ const fr = {
         "Ce projet n'autorise pas les commandes automatisées. Vérifiez la configuration du projet avant de compiler.",
       LOCAL_PUBLISH_CAPACITY:
         "La publication locale a atteint une limite de stockage ou de ressources. Vérifiez les builds conservés sur l'hôte.",
-      LOCAL_PUBLISH_BUSY:
-        "Un autre build local est en cours. Réessayez lorsqu'il sera terminé.",
+      LOCAL_PUBLISH_BUSY: "Un autre build local est en cours. Réessayez lorsqu'il sera terminé.",
       LOCAL_PUBLISH_BUILD_FAILED:
         "Le build a échoué. Vérifiez la commande de build du projet et réessayez.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
@@ -613,8 +591,7 @@ const ptBR = {
       previous: "Builds anteriores",
       useBuild: "Usar este build",
       useTitle: "Usar este build?",
-      useMessage:
-        "As pessoas que usam {{name}} se reconectam a este build.{{note}}",
+      useMessage: "As pessoas que usam {{name}} se reconectam a este build.{{note}}",
       replaceNote: " O próximo build automático o substituirá.",
       files_one: "{{count}} arquivo",
       files_other: "{{count}} arquivos",
@@ -639,10 +616,8 @@ const ptBR = {
       outputFolder: "Pasta de saída",
       buildExecutable: "Executável de build (opcional)",
       buildArgs: "Argumentos do build (array JSON)",
-      buildInvocation:
-        "Invocação exata do build: executável {{command}}; argumentos {{args}}",
-      startInvocation:
-        "Invocação exata de início: executável {{command}}; argumentos {{args}}",
+      buildInvocation: "Invocação exata do build: executável {{command}}; argumentos {{args}}",
+      startInvocation: "Invocação exata de início: executável {{command}}; argumentos {{args}}",
       noShell:
         "O Amble executa um único executável sem shell. Use um script de pacote para várias etapas. Um comando vazio usa a saída gerada existente.",
       startExecutable: "Executável de início em produção",
@@ -672,8 +647,7 @@ const ptBR = {
         "Revise o estado atual antes de escolher uma ação. A solicitação anterior não foi repetida.",
       invalidFields:
         "Revise o ID do app, o nome, a pasta de saída relativa, os argumentos do comando e a frequência (5–10080 minutos).",
-      invalidArgs:
-        'Os argumentos devem ser um array JSON de strings, por exemplo ["run","build"].',
+      invalidArgs: 'Os argumentos devem ser um array JSON de strings, por exemplo ["run","build"].',
       settingsSaved: "Configurações salvas. {{message}}",
       withCode: "{{message}} ({{code}})",
     },
@@ -696,8 +670,7 @@ const ptBR = {
         "O build falhou. Verifique o comando de build do projeto e tente novamente.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "O build excedeu o limite de tempo. Verifique o comando de build do projeto antes de tentar novamente.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "O build foi interrompido. Inicie outro quando estiver pronto.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "O build foi interrompido. Inicie outro quando estiver pronto.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "A saída do build contém um arquivo não compatível ou privado. Revise a pasta de saída.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -710,8 +683,7 @@ const ptBR = {
         "O app compilado não passou na verificação de disponibilidade. Revise o servidor e o caminho de verificação.",
       LOCAL_PUBLISH_SAVE_FAILED:
         "Não foi possível salvar as configurações de build ou o estado da versão. Verifique o host e tente novamente.",
-      LOCAL_PUBLISH_STOPPED:
-        "Este app está parado. O proprietário pode iniciar o build mantido.",
+      LOCAL_PUBLISH_STOPPED: "Este app está parado. O proprietário pode iniciar o build mantido.",
       LOCAL_PUBLISH_RELEASE_MISSING:
         "Esse build ou arquivo não está disponível. Atualize a lista de builds.",
       LOCAL_PUBLISH_INTERRUPTED:
@@ -731,8 +703,7 @@ const ru = {
       checking: "Проверка локальных сборок...",
       refresh: "Обновить",
       addApp: "Добавить приложение",
-      limit:
-        "В этом рабочем пространстве можно разместить до восьми локальных приложений.",
+      limit: "В этом рабочем пространстве можно разместить до восьми локальных приложений.",
       reviewed: "Я проверил текущее состояние",
       openFailed:
         "Не удалось открыть эту сборку. Обновите страницу и проверьте выбранный компьютер.",
@@ -767,14 +738,10 @@ const ru = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "Текущая сборка остаётся доступной.",
       manual: "Сборка вручную",
-      every_one:
-        "Каждую {{count}} минуту, пока {{host}} не в режиме сна и Amble запущен",
-      every_few:
-        "Каждые {{count}} минуты, пока {{host}} не в режиме сна и Amble запущен",
-      every_many:
-        "Каждые {{count}} минут, пока {{host}} не в режиме сна и Amble запущен",
-      every_other:
-        "Каждые {{count}} минуты, пока {{host}} не в режиме сна и Amble запущен",
+      every_one: "Каждую {{count}} минуту, пока {{host}} не в режиме сна и Amble запущен",
+      every_few: "Каждые {{count}} минуты, пока {{host}} не в режиме сна и Amble запущен",
+      every_many: "Каждые {{count}} минут, пока {{host}} не в режиме сна и Amble запущен",
+      every_other: "Каждые {{count}} минуты, пока {{host}} не в режиме сна и Amble запущен",
       paused: " · Автосборка приостановлена",
       nextBuild: "Следующая сборка: {{date}}",
       resume: "Возобновить автосборку",
@@ -798,8 +765,7 @@ const ru = {
       previous: "Предыдущие сборки",
       useBuild: "Использовать эту сборку",
       useTitle: "Использовать эту сборку?",
-      useMessage:
-        "Пользователи {{name}} переподключатся к этой сборке.{{note}}",
+      useMessage: "Пользователи {{name}} переподключатся к этой сборке.{{note}}",
       replaceNote: " Следующая автосборка заменит её.",
       files_one: "{{count}} файл",
       files_few: "{{count}} файла",
@@ -828,10 +794,8 @@ const ru = {
       outputFolder: "Папка вывода",
       buildExecutable: "Исполняемый файл сборки (необязательно)",
       buildArgs: "Аргументы сборки (массив JSON)",
-      buildInvocation:
-        "Точный вызов сборки: исполняемый файл {{command}}; аргументы {{args}}",
-      startInvocation:
-        "Точный вызов запуска: исполняемый файл {{command}}; аргументы {{args}}",
+      buildInvocation: "Точный вызов сборки: исполняемый файл {{command}}; аргументы {{args}}",
+      startInvocation: "Точный вызов запуска: исполняемый файл {{command}}; аргументы {{args}}",
       noShell:
         "Amble запускает один исполняемый файл без оболочки. Для нескольких шагов используйте скрипт пакета. Пустая команда использует уже созданный вывод.",
       startExecutable: "Исполняемый файл запуска в рабочем режиме",
@@ -847,8 +811,7 @@ const ru = {
       minutes: "Каждые (минуты, 5–10080)",
     },
     messages: {
-      checkFailed:
-        "Не удалось проверить сборки. Подключитесь к выбранному компьютеру и обновите.",
+      checkFailed: "Не удалось проверить сборки. Подключитесь к выбранному компьютеру и обновите.",
       unknownResult:
         "Результат неизвестен. Обновите, чтобы проверить текущее приложение, прежде чем выбирать другое действие.",
       connectionChanged:
@@ -861,8 +824,7 @@ const ru = {
         "Проверьте текущее состояние, прежде чем выбирать действие. Предыдущий запрос не повторялся.",
       invalidFields:
         "Проверьте ID приложения, название, относительную папку вывода, аргументы команды и частоту (5–10080 минут).",
-      invalidArgs:
-        'Аргументы должны быть массивом JSON из строк, например ["run","build"].',
+      invalidArgs: 'Аргументы должны быть массивом JSON из строк, например ["run","build"].',
       settingsSaved: "Настройки сохранены. {{message}}",
       withCode: "{{message}} ({{code}})",
     },
@@ -885,8 +847,7 @@ const ru = {
         "Сборка не удалась. Проверьте команду сборки проекта и повторите попытку.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "Сборка превысила лимит времени. Проверьте команду сборки проекта, прежде чем повторять.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "Сборка остановлена. Запустите другую, когда будете готовы.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "Сборка остановлена. Запустите другую, когда будете готовы.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "Вывод сборки содержит неподдерживаемый или закрытый файл. Проверьте папку вывода.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -901,8 +862,7 @@ const ru = {
         "Не удалось сохранить настройки сборки или состояние выпуска. Проверьте хост и повторите попытку.",
       LOCAL_PUBLISH_STOPPED:
         "Это приложение остановлено. Его владелец может запустить сохранённую сборку.",
-      LOCAL_PUBLISH_RELEASE_MISSING:
-        "Эта сборка или файл недоступны. Обновите список сборок.",
+      LOCAL_PUBLISH_RELEASE_MISSING: "Эта сборка или файл недоступны. Обновите список сборок.",
       LOCAL_PUBLISH_INTERRUPTED:
         "Хост остановился до завершения сборки. Запустите другую, когда он будет готов.",
     },
@@ -920,11 +880,9 @@ const uk = {
       checking: "Перевірка локальних збірок...",
       refresh: "Оновити",
       addApp: "Додати застосунок",
-      limit:
-        "У цьому робочому просторі можна мати до восьми локальних застосунків.",
+      limit: "У цьому робочому просторі можна мати до восьми локальних застосунків.",
       reviewed: "Я переглянув поточний стан",
-      openFailed:
-        "Не вдалося відкрити цю збірку. Оновіть і перевірте вибраний комп'ютер.",
+      openFailed: "Не вдалося відкрити цю збірку. Оновіть і перевірте вибраний комп'ютер.",
     },
     choices: {
       none: "Локальних застосунків поки немає. Виберіть запропонований шаблон або додайте застосунок. Нічого не запускається, доки ви не збережете.",
@@ -956,14 +914,10 @@ const uk = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "Поточна збірка залишається доступною.",
       manual: "Ручне збирання",
-      every_one:
-        "Щохвилини ({{count}} хв), поки {{host}} не в режимі сну й Amble запущено",
-      every_few:
-        "Кожні {{count}} хвилини, поки {{host}} не в режимі сну й Amble запущено",
-      every_many:
-        "Кожні {{count}} хвилин, поки {{host}} не в режимі сну й Amble запущено",
-      every_other:
-        "Кожні {{count}} хвилини, поки {{host}} не в режимі сну й Amble запущено",
+      every_one: "Щохвилини ({{count}} хв), поки {{host}} не в режимі сну й Amble запущено",
+      every_few: "Кожні {{count}} хвилини, поки {{host}} не в режимі сну й Amble запущено",
+      every_many: "Кожні {{count}} хвилин, поки {{host}} не в режимі сну й Amble запущено",
+      every_other: "Кожні {{count}} хвилини, поки {{host}} не в режимі сну й Amble запущено",
       paused: " · Автоматичне збирання призупинено",
       nextBuild: "Наступна збірка: {{date}}",
       resume: "Відновити автоматичне збирання",
@@ -987,8 +941,7 @@ const uk = {
       previous: "Попередні збірки",
       useBuild: "Використати цю збірку",
       useTitle: "Використати цю збірку?",
-      useMessage:
-        "Користувачі {{name}} повторно підключаться до цієї збірки.{{note}}",
+      useMessage: "Користувачі {{name}} повторно підключаться до цієї збірки.{{note}}",
       replaceNote: " Наступна автоматична збірка замінить її.",
       files_one: "{{count}} файл",
       files_few: "{{count}} файли",
@@ -1017,10 +970,8 @@ const uk = {
       outputFolder: "Папка виводу",
       buildExecutable: "Виконуваний файл збірки (необов'язково)",
       buildArgs: "Аргументи збірки (масив JSON)",
-      buildInvocation:
-        "Точний виклик збірки: виконуваний файл {{command}}; аргументи {{args}}",
-      startInvocation:
-        "Точний виклик запуску: виконуваний файл {{command}}; аргументи {{args}}",
+      buildInvocation: "Точний виклик збірки: виконуваний файл {{command}}; аргументи {{args}}",
+      startInvocation: "Точний виклик запуску: виконуваний файл {{command}}; аргументи {{args}}",
       noShell:
         "Amble запускає один виконуваний файл без оболонки. Для кількох кроків використовуйте скрипт пакета. Порожня команда використовує наявний згенерований вивід.",
       startExecutable: "Виконуваний файл запуску у виробничому режимі",
@@ -1036,8 +987,7 @@ const uk = {
       minutes: "Кожні (хвилини, 5–10080)",
     },
     messages: {
-      checkFailed:
-        "Не вдалося перевірити збірки. Підключіться до вибраного комп'ютера й оновіть.",
+      checkFailed: "Не вдалося перевірити збірки. Підключіться до вибраного комп'ютера й оновіть.",
       unknownResult:
         "Результат невідомий. Оновіть, щоб перевірити поточний застосунок, перш ніж вибирати іншу дію.",
       connectionChanged:
@@ -1050,8 +1000,7 @@ const uk = {
         "Перегляньте поточний стан, перш ніж вибирати дію. Попередній запит не повторювався.",
       invalidFields:
         "Перевірте ID застосунку, назву, відносну папку виводу, аргументи команди та частоту (5–10080 хвилин).",
-      invalidArgs:
-        'Аргументи мають бути масивом JSON із рядків, наприклад ["run","build"].',
+      invalidArgs: 'Аргументи мають бути масивом JSON із рядків, наприклад ["run","build"].',
       settingsSaved: "Налаштування збережено. {{message}}",
       withCode: "{{message}} ({{code}})",
     },
@@ -1068,14 +1017,12 @@ const uk = {
         "Цей проєкт не дозволяє автоматизовані команди. Перевірте налаштування проєкту перед збиранням.",
       LOCAL_PUBLISH_CAPACITY:
         "Локальна публікація досягла ліміту сховища чи ресурсів. Перегляньте збережені збірки на хості.",
-      LOCAL_PUBLISH_BUSY:
-        "Триває інша локальна збірка. Спробуйте знову, коли вона завершиться.",
+      LOCAL_PUBLISH_BUSY: "Триває інша локальна збірка. Спробуйте знову, коли вона завершиться.",
       LOCAL_PUBLISH_BUILD_FAILED:
         "Збірка не вдалася. Перевірте команду збирання проєкту й спробуйте знову.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "Збірка перевищила ліміт часу. Перевірте команду збирання проєкту, перш ніж пробувати знову.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "Збірку зупинено. Запустіть іншу, коли будете готові.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "Збірку зупинено. Запустіть іншу, коли будете готові.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "Вивід збірки містить непідтримуваний або приватний файл. Перевірте папку виводу.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -1090,8 +1037,7 @@ const uk = {
         "Не вдалося зберегти налаштування збірки або стан випуску. Перевірте хост і спробуйте знову.",
       LOCAL_PUBLISH_STOPPED:
         "Цей застосунок зупинено. Його власник може запустити збережену збірку.",
-      LOCAL_PUBLISH_RELEASE_MISSING:
-        "Ця збірка або файл недоступні. Оновіть список збірок.",
+      LOCAL_PUBLISH_RELEASE_MISSING: "Ця збірка або файл недоступні. Оновіть список збірок.",
       LOCAL_PUBLISH_INTERRUPTED:
         "Хост зупинився до завершення збірки. Запустіть іншу, коли він буде готовий.",
     },
@@ -1104,8 +1050,7 @@ const ar = {
       title: "على {{host}}",
       intro:
         "أبقِ نسخة مبنية من {{project}} قيد التشغيل لفتحها دون بدء التطوير في كل مرة. يجب أن يظل الكمبيوتر متصلاً بالإنترنت.",
-      offline:
-        "غير متصل · آخر حالة معروفة. أعد الاتصال بـ {{host}} لتغيير التطبيقات أو فتحها.",
+      offline: "غير متصل · آخر حالة معروفة. أعد الاتصال بـ {{host}} لتغيير التطبيقات أو فتحها.",
       checking: "جارٍ فحص البنى المحلية...",
       refresh: "تحديث",
       addApp: "إضافة تطبيق",
@@ -1160,8 +1105,7 @@ const ar = {
       stop: "إيقاف",
       remove: "إزالة",
       stopTitle: "إيقاف {{name}}؟",
-      stopMessage:
-        "سيُفصل المستخدمون، وسيتوقف أي بناء قيد التنفيذ، وسيتوقف البناء التلقائي مؤقتًا.",
+      stopMessage: "سيُفصل المستخدمون، وسيتوقف أي بناء قيد التنفيذ، وسيتوقف البناء التلقائي مؤقتًا.",
       stopConfirm: "إيقاف",
       removeTitle: "إزالة التطبيق المحلي؟",
       removeMessage:
@@ -1205,10 +1149,8 @@ const ar = {
       outputFolder: "مجلد الإخراج",
       buildExecutable: "ملف البناء التنفيذي (اختياري)",
       buildArgs: "وسائط البناء (مصفوفة JSON)",
-      buildInvocation:
-        "استدعاء البناء بالضبط: الملف التنفيذي {{command}}؛ الوسائط {{args}}",
-      startInvocation:
-        "استدعاء البدء بالضبط: الملف التنفيذي {{command}}؛ الوسائط {{args}}",
+      buildInvocation: "استدعاء البناء بالضبط: الملف التنفيذي {{command}}؛ الوسائط {{args}}",
+      startInvocation: "استدعاء البدء بالضبط: الملف التنفيذي {{command}}؛ الوسائط {{args}}",
       noShell:
         "يشغّل Amble ملفًا تنفيذيًا واحدًا دون صدفة. استخدم نصًا برمجيًا للحزمة لتنفيذ عدة خطوات. يستخدم الأمر الفارغ المخرجات المولّدة الموجودة.",
       startExecutable: "الملف التنفيذي لبدء الإنتاج",
@@ -1225,62 +1167,46 @@ const ar = {
     },
     messages: {
       checkFailed: "تعذّر فحص البنى. أعد الاتصال بالكمبيوتر المحدد ثم حدّث.",
-      unknownResult:
-        "النتيجة غير معروفة. حدّث لفحص التطبيق الحالي قبل اختيار إجراء آخر.",
-      connectionChanged:
-        "النتيجة غير معروفة بعد تغيّر الاتصال. حدّث لمراجعة الحالة الحالية.",
+      unknownResult: "النتيجة غير معروفة. حدّث لفحص التطبيق الحالي قبل اختيار إجراء آخر.",
+      connectionChanged: "النتيجة غير معروفة بعد تغيّر الاتصال. حدّث لمراجعة الحالة الحالية.",
       staleSaved:
         "تغيّرت الإعدادات المحفوظة. احتفظ بتعديلاتك واحفظ مجددًا بشكل صريح، أو استخدم الإعدادات المحفوظة.",
-      saveUnclear:
-        "نتيجة الحفظ غير واضحة. حدّث وافحص الإعدادات الحالية قبل البناء.",
-      reviewUnknown:
-        "راجع الحالة الحالية قبل اختيار إجراء. لم تُعَد محاولة الطلب السابق.",
+      saveUnclear: "نتيجة الحفظ غير واضحة. حدّث وافحص الإعدادات الحالية قبل البناء.",
+      reviewUnknown: "راجع الحالة الحالية قبل اختيار إجراء. لم تُعَد محاولة الطلب السابق.",
       invalidFields:
         "راجع معرّف التطبيق والاسم ومجلد الإخراج النسبي ووسائط الأمر والتكرار (5–10080 دقيقة).",
-      invalidArgs:
-        'يجب أن تكون الوسائط مصفوفة JSON من السلاسل النصية، مثل ["run","build"].',
+      invalidArgs: 'يجب أن تكون الوسائط مصفوفة JSON من السلاسل النصية، مثل ["run","build"].',
       settingsSaved: "تم حفظ الإعدادات. {{message}}",
       withCode: "{{message}} ({{code}})",
     },
     codes: {
-      LOCAL_PUBLISH_UNAVAILABLE:
-        "النشر المحلي غير متاح. أعد الاتصال بالمضيف وافحص مجددًا.",
-      LOCAL_PUBLISH_INVALID_CONFIG:
-        "إعدادات البناء هذه غير صالحة. راجع الحقول واحفظ مجددًا.",
-      LOCAL_PUBLISH_STALE_CONFIG:
-        "تغيّرت إعدادات البناء. راجع الإعدادات المحفوظة قبل حفظ تعديلاتك.",
+      LOCAL_PUBLISH_UNAVAILABLE: "النشر المحلي غير متاح. أعد الاتصال بالمضيف وافحص مجددًا.",
+      LOCAL_PUBLISH_INVALID_CONFIG: "إعدادات البناء هذه غير صالحة. راجع الحقول واحفظ مجددًا.",
+      LOCAL_PUBLISH_STALE_CONFIG: "تغيّرت إعدادات البناء. راجع الإعدادات المحفوظة قبل حفظ تعديلاتك.",
       LOCAL_PUBLISH_SCOPE_DENIED:
         "المشروع المعتمد لهذا التطبيق غير متاح أو تغيّر. راجع مشروعه واحفظ الإعدادات مجددًا.",
       LOCAL_PUBLISH_AUTOMATION_DENIED:
         "لا يسمح هذا المشروع بالأوامر الآلية. راجع إعداد المشروع قبل البناء.",
       LOCAL_PUBLISH_CAPACITY:
         "بلغ النشر المحلي حدًا للتخزين أو الموارد. راجع البنى المحتفظ بها على المضيف.",
-      LOCAL_PUBLISH_BUSY:
-        "هناك بناء محلي آخر قيد التشغيل. حاول مجددًا عند انتهائه.",
-      LOCAL_PUBLISH_BUILD_FAILED:
-        "فشل البناء. تحقق من أمر البناء في المشروع وحاول مجددًا.",
+      LOCAL_PUBLISH_BUSY: "هناك بناء محلي آخر قيد التشغيل. حاول مجددًا عند انتهائه.",
+      LOCAL_PUBLISH_BUILD_FAILED: "فشل البناء. تحقق من أمر البناء في المشروع وحاول مجددًا.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "تجاوز البناء حده الزمني. تحقق من أمر البناء في المشروع قبل المحاولة مجددًا.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "توقف البناء. ابدأ بناءً آخر عندما تكون جاهزًا.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "توقف البناء. ابدأ بناءً آخر عندما تكون جاهزًا.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "تحتوي مخرجات البناء على ملف غير مدعوم أو خاص. راجع مجلد الإخراج.",
-      LOCAL_PUBLISH_OUTPUT_CHANGED:
-        "تغيّرت ملفات البناء أثناء التحقق. ابنِ مجددًا من مخرجات مستقرة.",
+      LOCAL_PUBLISH_OUTPUT_CHANGED: "تغيّرت ملفات البناء أثناء التحقق. ابنِ مجددًا من مخرجات مستقرة.",
       LOCAL_PUBLISH_OUTPUT_MISSING:
         "مخرجات البناء المتوقعة مفقودة. تحقق من أمر البناء ومجلد الإخراج.",
-      LOCAL_PUBLISH_START_FAILED:
-        "تعذّر بدء التطبيق المبني. راجع أمر بدء الإنتاج الخاص به.",
+      LOCAL_PUBLISH_START_FAILED: "تعذّر بدء التطبيق المبني. راجع أمر بدء الإنتاج الخاص به.",
       LOCAL_PUBLISH_HEALTH_FAILED:
         "لم يجتز التطبيق المبني فحص التوفر. راجع خادمه ومسار فحص الحالة.",
       LOCAL_PUBLISH_SAVE_FAILED:
         "تعذّر حفظ إعدادات البناء أو حالة الإصدار. تحقق من المضيف وحاول مجددًا.",
-      LOCAL_PUBLISH_STOPPED:
-        "هذا التطبيق متوقف. يمكن لمالكه بدء النسخة المحتفظ بها.",
-      LOCAL_PUBLISH_RELEASE_MISSING:
-        "هذه النسخة أو الملف غير متاح. حدّث قائمة البنى.",
-      LOCAL_PUBLISH_INTERRUPTED:
-        "توقف المضيف قبل انتهاء البناء. ابدأ بناءً آخر عندما يكون جاهزًا.",
+      LOCAL_PUBLISH_STOPPED: "هذا التطبيق متوقف. يمكن لمالكه بدء النسخة المحتفظ بها.",
+      LOCAL_PUBLISH_RELEASE_MISSING: "هذه النسخة أو الملف غير متاح. حدّث قائمة البنى.",
+      LOCAL_PUBLISH_INTERRUPTED: "توقف المضيف قبل انتهاء البناء. ابدأ بناءً آخر عندما يكون جاهزًا.",
     },
   },
 } as const;
@@ -1331,8 +1257,7 @@ const ja = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "現在のビルドは引き続き利用できます。",
       manual: "手動ビルド",
-      every_other:
-        "{{host}} がスリープしておらず Amble が実行中の間、{{count}}分ごと",
+      every_other: "{{host}} がスリープしておらず Amble が実行中の間、{{count}}分ごと",
       paused: " · 自動ビルドは一時停止中",
       nextBuild: "次のビルド: {{date}}",
       resume: "自動ビルドを再開",
@@ -1356,8 +1281,7 @@ const ja = {
       previous: "以前のビルド",
       useBuild: "このビルドを使用",
       useTitle: "このビルドを使用しますか？",
-      useMessage:
-        "{{name}} を利用中のユーザーはこのビルドに再接続します。{{note}}",
+      useMessage: "{{name}} を利用中のユーザーはこのビルドに再接続します。{{note}}",
       replaceNote: "次の自動ビルドで置き換えられます。",
       files_other: "{{count}} ファイル",
       bytes_other: "{{formatted}} バイト",
@@ -1380,10 +1304,8 @@ const ja = {
       outputFolder: "出力フォルダー",
       buildExecutable: "ビルド実行ファイル (任意)",
       buildArgs: "ビルド引数 (JSON 配列)",
-      buildInvocation:
-        "ビルドの正確な呼び出し: 実行ファイル {{command}}、引数 {{args}}",
-      startInvocation:
-        "起動の正確な呼び出し: 実行ファイル {{command}}、引数 {{args}}",
+      buildInvocation: "ビルドの正確な呼び出し: 実行ファイル {{command}}、引数 {{args}}",
+      startInvocation: "起動の正確な呼び出し: 実行ファイル {{command}}、引数 {{args}}",
       noShell:
         "Amble はシェルを使わず、1つの実行ファイルを実行します。複数の手順にはパッケージスクリプトを使用してください。コマンドが空の場合は、既存の生成済み出力を使用します。",
       startExecutable: "本番起動の実行ファイル",
@@ -1401,20 +1323,16 @@ const ja = {
     messages: {
       checkFailed:
         "ビルドを確認できませんでした。選択中のコンピューターに再接続して更新してください。",
-      unknownResult:
-        "結果が不明です。別の操作を選ぶ前に、更新して現在のアプリを確認してください。",
-      connectionChanged:
-        "接続の変更後、結果が不明です。更新して現在の状態を確認してください。",
+      unknownResult: "結果が不明です。別の操作を選ぶ前に、更新して現在のアプリを確認してください。",
+      connectionChanged: "接続の変更後、結果が不明です。更新して現在の状態を確認してください。",
       staleSaved:
         "保存済みの設定が変更されました。編集内容を保持して明示的に再保存するか、保存済みの設定を使用してください。",
-      saveUnclear:
-        "保存結果が不明です。ビルドする前に、更新して現在の設定を確認してください。",
+      saveUnclear: "保存結果が不明です。ビルドする前に、更新して現在の設定を確認してください。",
       reviewUnknown:
         "操作を選ぶ前に現在の状態を確認してください。前回のリクエストは再試行されていません。",
       invalidFields:
         "アプリ ID、名前、相対的な出力フォルダー、コマンド引数、頻度 (5～10080分) を確認してください。",
-      invalidArgs:
-        '引数は文字列の JSON 配列にしてください。例: ["run","build"]',
+      invalidArgs: '引数は文字列の JSON 配列にしてください。例: ["run","build"]',
       settingsSaved: "設定を保存しました。{{message}}",
       withCode: "{{message}} ({{code}})",
     },
@@ -1431,8 +1349,7 @@ const ja = {
         "このプロジェクトでは自動コマンドが許可されていません。ビルドする前にプロジェクトの設定を確認してください。",
       LOCAL_PUBLISH_CAPACITY:
         "ローカル公開がストレージまたはリソースの上限に達しました。ホストに保持されているビルドを確認してください。",
-      LOCAL_PUBLISH_BUSY:
-        "別のローカルビルドが実行中です。完了してからもう一度お試しください。",
+      LOCAL_PUBLISH_BUSY: "別のローカルビルドが実行中です。完了してからもう一度お試しください。",
       LOCAL_PUBLISH_BUILD_FAILED:
         "ビルドに失敗しました。プロジェクトのビルドコマンドを確認して、もう一度お試しください。",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
@@ -1451,8 +1368,7 @@ const ja = {
         "ビルド済みのアプリが可用性チェックに合格しませんでした。サーバーとヘルスパスを確認してください。",
       LOCAL_PUBLISH_SAVE_FAILED:
         "ビルド設定またはリリース状態を保存できませんでした。ホストを確認して、もう一度お試しください。",
-      LOCAL_PUBLISH_STOPPED:
-        "このアプリは停止中です。所有者は保持されているビルドを起動できます。",
+      LOCAL_PUBLISH_STOPPED: "このアプリは停止中です。所有者は保持されているビルドを起動できます。",
       LOCAL_PUBLISH_RELEASE_MISSING:
         "そのビルドまたはファイルは利用できません。ビルド一覧を更新してください。",
       LOCAL_PUBLISH_INTERRUPTED:
@@ -1474,8 +1390,7 @@ const ko = {
       addApp: "앱 추가",
       limit: "이 작업 공간에서는 로컬 앱을 최대 8개까지 사용할 수 있습니다.",
       reviewed: "현재 상태를 확인했습니다",
-      openFailed:
-        "이 빌드를 열 수 없습니다. 새로고침한 후 선택한 컴퓨터를 확인하세요.",
+      openFailed: "이 빌드를 열 수 없습니다. 새로고침한 후 선택한 컴퓨터를 확인하세요.",
     },
     choices: {
       none: "아직 로컬 앱이 없습니다. 추천 레시피를 선택하거나 앱을 추가하세요. 저장하기 전에는 아무것도 실행되지 않습니다.",
@@ -1507,8 +1422,7 @@ const ko = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "현재 빌드는 계속 사용할 수 있습니다.",
       manual: "수동 빌드",
-      every_other:
-        "{{host}}이(가) 절전 상태가 아니고 Amble가 실행 중일 때 {{count}}분마다",
+      every_other: "{{host}}이(가) 절전 상태가 아니고 Amble가 실행 중일 때 {{count}}분마다",
       paused: " · 자동 빌드 일시 중지됨",
       nextBuild: "다음 빌드: {{date}}",
       resume: "자동 빌드 다시 시작",
@@ -1532,8 +1446,7 @@ const ko = {
       previous: "이전 빌드",
       useBuild: "이 빌드 사용",
       useTitle: "이 빌드를 사용할까요?",
-      useMessage:
-        "{{name}}을(를) 사용하는 사람들이 이 빌드에 다시 연결됩니다.{{note}}",
+      useMessage: "{{name}}을(를) 사용하는 사람들이 이 빌드에 다시 연결됩니다.{{note}}",
       replaceNote: " 다음 자동 빌드가 이 빌드를 대체합니다.",
       files_other: "파일 {{count}}개",
       bytes_other: "{{formatted}}바이트",
@@ -1573,8 +1486,7 @@ const ko = {
       minutes: "간격 (분, 5–10080)",
     },
     messages: {
-      checkFailed:
-        "빌드를 확인할 수 없습니다. 선택한 컴퓨터에 다시 연결한 후 새로고침하세요.",
+      checkFailed: "빌드를 확인할 수 없습니다. 선택한 컴퓨터에 다시 연결한 후 새로고침하세요.",
       unknownResult:
         "결과를 알 수 없습니다. 다른 작업을 선택하기 전에 새로고침하여 현재 앱을 확인하세요.",
       connectionChanged:
@@ -1585,8 +1497,7 @@ const ko = {
         "저장 결과가 명확하지 않습니다. 빌드하기 전에 새로고침하여 현재 설정을 확인하세요.",
       reviewUnknown:
         "작업을 선택하기 전에 현재 상태를 확인하세요. 이전 요청은 다시 시도되지 않았습니다.",
-      invalidFields:
-        "앱 ID, 이름, 상대 출력 폴더, 명령 인수, 주기(5–10080분)를 확인하세요.",
+      invalidFields: "앱 ID, 이름, 상대 출력 폴더, 명령 인수, 주기(5–10080분)를 확인하세요.",
       invalidArgs: '인수는 문자열 JSON 배열이어야 합니다. 예: ["run","build"]',
       settingsSaved: "설정을 저장했습니다. {{message}}",
       withCode: "{{message}} ({{code}})",
@@ -1604,14 +1515,12 @@ const ko = {
         "이 프로젝트는 자동화된 명령을 허용하지 않습니다. 빌드하기 전에 프로젝트 설정을 확인하세요.",
       LOCAL_PUBLISH_CAPACITY:
         "로컬 게시가 저장소 또는 리소스 한도에 도달했습니다. 호스트에 보관된 빌드를 확인하세요.",
-      LOCAL_PUBLISH_BUSY:
-        "다른 로컬 빌드가 실행 중입니다. 완료된 후 다시 시도하세요.",
+      LOCAL_PUBLISH_BUSY: "다른 로컬 빌드가 실행 중입니다. 완료된 후 다시 시도하세요.",
       LOCAL_PUBLISH_BUILD_FAILED:
         "빌드에 실패했습니다. 프로젝트의 빌드 명령을 확인한 후 다시 시도하세요.",
       LOCAL_PUBLISH_BUILD_TIMEOUT:
         "빌드가 제한 시간을 초과했습니다. 다시 시도하기 전에 프로젝트의 빌드 명령을 확인하세요.",
-      LOCAL_PUBLISH_BUILD_CANCELED:
-        "빌드가 중지되었습니다. 준비되면 다른 빌드를 시작하세요.",
+      LOCAL_PUBLISH_BUILD_CANCELED: "빌드가 중지되었습니다. 준비되면 다른 빌드를 시작하세요.",
       LOCAL_PUBLISH_OUTPUT_DENIED:
         "빌드 출력에 지원되지 않거나 비공개인 파일이 있습니다. 출력 폴더를 확인하세요.",
       LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -1624,8 +1533,7 @@ const ko = {
         "빌드된 앱이 가용성 검사를 통과하지 못했습니다. 서버와 상태 확인 경로를 확인하세요.",
       LOCAL_PUBLISH_SAVE_FAILED:
         "빌드 설정 또는 릴리스 상태를 저장할 수 없습니다. 호스트를 확인한 후 다시 시도하세요.",
-      LOCAL_PUBLISH_STOPPED:
-        "이 앱은 중지되었습니다. 소유자가 보관된 빌드를 시작할 수 있습니다.",
+      LOCAL_PUBLISH_STOPPED: "이 앱은 중지되었습니다. 소유자가 보관된 빌드를 시작할 수 있습니다.",
       LOCAL_PUBLISH_RELEASE_MISSING:
         "해당 빌드 또는 파일을 사용할 수 없습니다. 빌드 목록을 새로고침하세요.",
       LOCAL_PUBLISH_INTERRUPTED:
@@ -1678,8 +1586,7 @@ const zhCN = {
       buildCode: "{{message}} {{note}} ({{code}})",
       currentAvailable: "当前构建仍然可用。",
       manual: "手动构建",
-      every_other:
-        "在 {{host}} 未休眠且 Amble 正在运行时，每 {{count}} 分钟一次",
+      every_other: "在 {{host}} 未休眠且 Amble 正在运行时，每 {{count}} 分钟一次",
       paused: " · 自动构建已暂停",
       nextBuild: "下次构建：{{date}}",
       resume: "恢复自动构建",
@@ -1691,8 +1598,7 @@ const zhCN = {
       stop: "停止",
       remove: "移除",
       stopTitle: "停止 {{name}}？",
-      stopMessage:
-        "正在使用它的用户将断开连接，进行中的构建将停止，自动构建将暂停。",
+      stopMessage: "正在使用它的用户将断开连接，进行中的构建将停止，自动构建将暂停。",
       stopConfirm: "停止",
       removeTitle: "移除本地应用？",
       removeMessage: "此应用的共享链接将失效。运行时创建的数据会保留在电脑上。",
@@ -1745,49 +1651,34 @@ const zhCN = {
       checkFailed: "无法检查构建。请重新连接到所选电脑并刷新。",
       unknownResult: "结果未知。请先刷新以检查当前应用，再选择其他操作。",
       connectionChanged: "连接变化后结果未知。请刷新以查看当前状态。",
-      staleSaved:
-        "已保存的设置已更改。请保留你的修改并明确再次保存，或使用已保存的设置。",
+      staleSaved: "已保存的设置已更改。请保留你的修改并明确再次保存，或使用已保存的设置。",
       saveUnclear: "保存结果不明确。请先刷新并检查当前设置，再进行构建。",
       reviewUnknown: "请先查看当前状态，再选择操作。上一个请求未被重试。",
-      invalidFields:
-        "请检查应用 ID、名称、相对输出文件夹、命令参数和频率（5–10080 分钟）。",
+      invalidFields: "请检查应用 ID、名称、相对输出文件夹、命令参数和频率（5–10080 分钟）。",
       invalidArgs: '参数必须是字符串的 JSON 数组，例如 ["run","build"]。',
       settingsSaved: "设置已保存。{{message}}",
       withCode: "{{message}} ({{code}})",
     },
     codes: {
       LOCAL_PUBLISH_UNAVAILABLE: "本地发布不可用。请重新连接到主机后再检查。",
-      LOCAL_PUBLISH_INVALID_CONFIG:
-        "这些构建设置无效。请检查各字段后重新保存。",
-      LOCAL_PUBLISH_STALE_CONFIG:
-        "构建设置已更改。请先查看已保存的设置，再保存你的修改。",
-      LOCAL_PUBLISH_SCOPE_DENIED:
-        "此应用已批准的项目不可用或已更改。请检查其项目并重新保存设置。",
-      LOCAL_PUBLISH_AUTOMATION_DENIED:
-        "此项目不允许自动化命令。构建前请检查项目设置。",
-      LOCAL_PUBLISH_CAPACITY:
-        "本地发布已达到存储或资源上限。请检查主机上保留的构建。",
+      LOCAL_PUBLISH_INVALID_CONFIG: "这些构建设置无效。请检查各字段后重新保存。",
+      LOCAL_PUBLISH_STALE_CONFIG: "构建设置已更改。请先查看已保存的设置，再保存你的修改。",
+      LOCAL_PUBLISH_SCOPE_DENIED: "此应用已批准的项目不可用或已更改。请检查其项目并重新保存设置。",
+      LOCAL_PUBLISH_AUTOMATION_DENIED: "此项目不允许自动化命令。构建前请检查项目设置。",
+      LOCAL_PUBLISH_CAPACITY: "本地发布已达到存储或资源上限。请检查主机上保留的构建。",
       LOCAL_PUBLISH_BUSY: "另一个本地构建正在运行。请在其完成后重试。",
       LOCAL_PUBLISH_BUILD_FAILED: "构建失败。请检查项目的构建命令后重试。",
-      LOCAL_PUBLISH_BUILD_TIMEOUT:
-        "构建超出时间限制。重试前请检查项目的构建命令。",
+      LOCAL_PUBLISH_BUILD_TIMEOUT: "构建超出时间限制。重试前请检查项目的构建命令。",
       LOCAL_PUBLISH_BUILD_CANCELED: "构建已停止。准备好后请重新开始构建。",
-      LOCAL_PUBLISH_OUTPUT_DENIED:
-        "构建输出包含不受支持或私有的文件。请检查输出文件夹。",
-      LOCAL_PUBLISH_OUTPUT_CHANGED:
-        "验证期间构建文件发生了变化。请从稳定的输出重新构建。",
-      LOCAL_PUBLISH_OUTPUT_MISSING:
-        "缺少预期的构建输出。请检查构建命令和输出文件夹。",
-      LOCAL_PUBLISH_START_FAILED:
-        "已构建的应用无法启动。请检查其生产启动命令。",
-      LOCAL_PUBLISH_HEALTH_FAILED:
-        "已构建的应用未通过可用性检查。请检查其服务器和健康检查路径。",
-      LOCAL_PUBLISH_SAVE_FAILED:
-        "无法保存构建设置或发布状态。请检查主机后重试。",
+      LOCAL_PUBLISH_OUTPUT_DENIED: "构建输出包含不受支持或私有的文件。请检查输出文件夹。",
+      LOCAL_PUBLISH_OUTPUT_CHANGED: "验证期间构建文件发生了变化。请从稳定的输出重新构建。",
+      LOCAL_PUBLISH_OUTPUT_MISSING: "缺少预期的构建输出。请检查构建命令和输出文件夹。",
+      LOCAL_PUBLISH_START_FAILED: "已构建的应用无法启动。请检查其生产启动命令。",
+      LOCAL_PUBLISH_HEALTH_FAILED: "已构建的应用未通过可用性检查。请检查其服务器和健康检查路径。",
+      LOCAL_PUBLISH_SAVE_FAILED: "无法保存构建设置或发布状态。请检查主机后重试。",
       LOCAL_PUBLISH_STOPPED: "此应用已停止。其所有者可以启动保留的构建。",
       LOCAL_PUBLISH_RELEASE_MISSING: "该构建或文件不可用。请刷新构建列表。",
-      LOCAL_PUBLISH_INTERRUPTED:
-        "主机在构建完成前停止。准备好后请重新开始构建。",
+      LOCAL_PUBLISH_INTERRUPTED: "主机在构建完成前停止。准备好后请重新开始构建。",
     },
   },
 } as const;
@@ -1849,10 +1740,8 @@ export const storePublishToolsLocalResources = {
         buildCode: "{{message}} {{note}} ({{code}})",
         currentAvailable: "Der aktuelle Build bleibt verfügbar.",
         manual: "Manuelle Builds",
-        every_one:
-          "Alle {{count}} Minuten, während {{host}} wach ist und Amble läuft",
-        every_other:
-          "Alle {{count}} Minuten, während {{host}} wach ist und Amble läuft",
+        every_one: "Alle {{count}} Minuten, während {{host}} wach ist und Amble läuft",
+        every_other: "Alle {{count}} Minuten, während {{host}} wach ist und Amble läuft",
         paused: "· Automatische Builds angehalten",
         nextBuild: "Nächster Build: {{date}}",
         resume: "Automatische Builds fortsetzen",
@@ -1902,10 +1791,8 @@ export const storePublishToolsLocalResources = {
         outputFolder: "Ausgabeordner",
         buildExecutable: "Ausführbare Datei erstellen (optional)",
         buildArgs: "Argumente erstellen (JSON-Array)",
-        buildInvocation:
-          "Genauer Build-Aufruf: ausführbare Datei {{command}}; Argumente {{args}}",
-        startInvocation:
-          "Genauer Startaufruf: ausführbare Datei {{command}}; Argumente {{args}}",
+        buildInvocation: "Genauer Build-Aufruf: ausführbare Datei {{command}}; Argumente {{args}}",
+        startInvocation: "Genauer Startaufruf: ausführbare Datei {{command}}; Argumente {{args}}",
         noShell:
           "Amble führt eine ausführbare Datei ohne Shell aus. Verwenden Sie ein Paketskript für mehrere Schritte. Ein leerer Befehl verwendet die vorhandene generierte Ausgabe.",
         startExecutable: "Produktionsstart ausführbare Datei",
@@ -1995,8 +1882,7 @@ export const storePublishToolsLocalResources = {
         addApp: "Tambahkan aplikasi",
         limit: "Ruang kerja ini mendukung hingga delapan aplikasi lokal.",
         reviewed: "Saya meninjau keadaan saat ini",
-        openFailed:
-          "Tidak dapat membuka bangunan ini. Refresh dan periksa komputer yang dipilih.",
+        openFailed: "Tidak dapat membuka bangunan ini. Refresh dan periksa komputer yang dipilih.",
       },
       choices: {
         none: "Belum ada aplikasi lokal. Pilih resep yang disarankan atau tambahkan aplikasi. Tidak ada yang berjalan sampai Anda menyimpan.",
@@ -2028,8 +1914,7 @@ export const storePublishToolsLocalResources = {
         buildCode: "{{message}} {{note}} ({{code}})",
         currentAvailable: "Versi saat ini masih tersedia.",
         manual: "Pembuatan manual",
-        every_other:
-          "Setiap {{count}} menit saat {{host}} aktif dan Amble sedang berjalan",
+        every_other: "Setiap {{count}} menit saat {{host}} aktif dan Amble sedang berjalan",
         paused: "· Pembuatan otomatis dijeda",
         nextBuild: "Versi berikutnya: {{date}}",
         resume: "Lanjutkan pembuatan otomatis",
@@ -2053,8 +1938,7 @@ export const storePublishToolsLocalResources = {
         previous: "Bangunan sebelumnya",
         useBuild: "Gunakan bangunan ini",
         useTitle: "Gunakan bangunan ini?",
-        useMessage:
-          "Orang yang menggunakan {{name}} terhubung kembali ke build ini.{{note}}",
+        useMessage: "Orang yang menggunakan {{name}} terhubung kembali ke build ini.{{note}}",
         replaceNote: "Pembuatan otomatis berikutnya akan menggantikannya.",
         files_other: "{{count}} file",
         bytes_other: "{{formatted}} byte",
@@ -2110,8 +1994,7 @@ export const storePublishToolsLocalResources = {
           "Tinjau keadaan saat ini sebelum memilih tindakan. Permintaan sebelumnya tidak dicoba lagi.",
         invalidFields:
           "Tinjau ID aplikasi, nama, folder keluaran relatif, argumen perintah, dan frekuensi (5–10080 menit).",
-        invalidArgs:
-          'Argumen harus berupa array string JSON, misalnya ["run","build"].',
+        invalidArgs: 'Argumen harus berupa array string JSON, misalnya ["run","build"].',
         settingsSaved: "Pengaturan disimpan. {{message}}",
         withCode: "{{message}} ({{code}})",
       },
@@ -2128,14 +2011,12 @@ export const storePublishToolsLocalResources = {
           "Proyek ini tidak mengizinkan perintah otomatis. Tinjau pengaturan proyek sebelum membangun.",
         LOCAL_PUBLISH_CAPACITY:
           "Penerbitan lokal mencapai batas penyimpanan atau sumber daya. Tinjau build yang dipertahankan pada host.",
-        LOCAL_PUBLISH_BUSY:
-          "Pembangunan lokal lainnya sedang berjalan. Coba lagi setelah selesai.",
+        LOCAL_PUBLISH_BUSY: "Pembangunan lokal lainnya sedang berjalan. Coba lagi setelah selesai.",
         LOCAL_PUBLISH_BUILD_FAILED:
           "Pembangunannya gagal. Periksa perintah build proyek dan coba lagi.",
         LOCAL_PUBLISH_BUILD_TIMEOUT:
           "Pembangunannya melampaui batas waktu. Periksa perintah build proyek sebelum mencoba lagi.",
-        LOCAL_PUBLISH_BUILD_CANCELED:
-          "Pembangunannya terhenti. Mulai build lain saat Anda siap.",
+        LOCAL_PUBLISH_BUILD_CANCELED: "Pembangunannya terhenti. Mulai build lain saat Anda siap.",
         LOCAL_PUBLISH_OUTPUT_DENIED:
           "Output build berisi file yang tidak didukung atau bersifat pribadi. Tinjau folder keluaran.",
         LOCAL_PUBLISH_OUTPUT_CHANGED:
@@ -2203,15 +2084,12 @@ export const storePublishToolsLocalResources = {
         buildCode: "{{message}} {{note}} ({{code}})",
         currentAvailable: "La build attuale rimane disponibile.",
         manual: "Costruzioni manuali",
-        every_one:
-          "Ogni {{count}} minuto mentre {{host}} è attivo e Amble è in esecuzione",
-        every_other:
-          "Ogni {{count}} minuti mentre {{host}} è attivo e Amble è in esecuzione",
+        every_one: "Ogni {{count}} minuto mentre {{host}} è attivo e Amble è in esecuzione",
+        every_other: "Ogni {{count}} minuti mentre {{host}} è attivo e Amble è in esecuzione",
         paused: "· Build automatiche sospese",
         nextBuild: "Prossima creazione: {{date}}",
         resume: "Riprendi le build automatiche",
-        every_many:
-          "Ogni {{count}} minuti mentre {{host}} è attivo e Amble è in esecuzione",
+        every_many: "Ogni {{count}} minuti mentre {{host}} è attivo e Amble è in esecuzione",
       },
       actions: {
         share: "Condividi l'app",
@@ -2232,8 +2110,7 @@ export const storePublishToolsLocalResources = {
         previous: "Costruzioni precedenti",
         useBuild: "Usa questa build",
         useTitle: "Utilizzare questa build?",
-        useMessage:
-          "Le persone che utilizzano {{name}} si riconnettono a questa build.{{note}}",
+        useMessage: "Le persone che utilizzano {{name}} si riconnettono a questa build.{{note}}",
         replaceNote: "La prossima build automatica lo sostituirà.",
         files_one: "{{count}}file",
         files_other: "{{count}} file",
@@ -2262,8 +2139,7 @@ export const storePublishToolsLocalResources = {
         buildArgs: "Crea argomenti (array JSON)",
         buildInvocation:
           "Invocazione esatta della build: eseguibile {{command}}; argomenti {{args}}",
-        startInvocation:
-          "Invocazione di avvio esatto: eseguibile {{command}}; argomenti {{args}}",
+        startInvocation: "Invocazione di avvio esatto: eseguibile {{command}}; argomenti {{args}}",
         noShell:
           "Amble esegue un eseguibile senza shell. Utilizzare uno script del pacchetto per più passaggi. Un comando vuoto utilizza l'output generato esistente.",
         startExecutable: "Eseguibile di avvio produzione",
@@ -2311,8 +2187,7 @@ export const storePublishToolsLocalResources = {
           "Questo progetto non consente comandi automatizzati. Rivedi la configurazione del progetto prima di costruirlo.",
         LOCAL_PUBLISH_CAPACITY:
           "La pubblicazione locale ha raggiunto un limite di spazio di archiviazione o di risorse. Esaminare le build conservate sull'host.",
-        LOCAL_PUBLISH_BUSY:
-          "È in esecuzione un'altra build locale. Riprovare al termine.",
+        LOCAL_PUBLISH_BUSY: "È in esecuzione un'altra build locale. Riprovare al termine.",
         LOCAL_PUBLISH_BUILD_FAILED:
           "La costruzione è fallita. Controlla il comando build del progetto e riprova.",
         LOCAL_PUBLISH_BUILD_TIMEOUT:
@@ -2351,11 +2226,9 @@ export const storePublishToolsLocalResources = {
         checking: "Sprawdzam lokalne kompilacje...",
         refresh: "Odśwież",
         addApp: "Dodaj aplikację",
-        limit:
-          "Ten obszar roboczy obsługuje maksymalnie osiem aplikacji lokalnych.",
+        limit: "Ten obszar roboczy obsługuje maksymalnie osiem aplikacji lokalnych.",
         reviewed: "Dokonałem przeglądu obecnego stanu",
-        openFailed:
-          "Nie można otworzyć tej kompilacji. Odśwież i sprawdź wybrany komputer.",
+        openFailed: "Nie można otworzyć tej kompilacji. Odśwież i sprawdź wybrany komputer.",
       },
       choices: {
         none: "Nie ma jeszcze aplikacji lokalnych. Wybierz sugerowany przepis lub dodaj aplikację. Nic nie działa, dopóki nie zapiszesz.",
@@ -2414,8 +2287,7 @@ export const storePublishToolsLocalResources = {
         previous: "Poprzednie kompilacje",
         useBuild: "Użyj tej kompilacji",
         useTitle: "Użyć tej kompilacji?",
-        useMessage:
-          "Osoby korzystające z {{name}} ponownie łączą się z tą kompilacją.{{note}}",
+        useMessage: "Osoby korzystające z {{name}} ponownie łączą się z tą kompilacją.{{note}}",
         replaceNote: "Zastąpi go następna automatyczna kompilacja.",
         files_one: "{{count}} plik",
         files_other: "{{count}} plików",
@@ -2495,8 +2367,7 @@ export const storePublishToolsLocalResources = {
           "Ten projekt nie pozwala na zautomatyzowane polecenia. Przed rozpoczęciem budowy przejrzyj konfigurację projektu.",
         LOCAL_PUBLISH_CAPACITY:
           "Publikacje lokalne osiągnęły limit miejsca lub zasobów. Przejrzyj zachowane kompilacje na hoście.",
-        LOCAL_PUBLISH_BUSY:
-          "Trwa kolejna kompilacja lokalna. Spróbuj ponownie po zakończeniu.",
+        LOCAL_PUBLISH_BUSY: "Trwa kolejna kompilacja lokalna. Spróbuj ponownie po zakończeniu.",
         LOCAL_PUBLISH_BUILD_FAILED:
           "Budowa nie powiodła się. Sprawdź polecenie kompilacji projektu i spróbuj ponownie.",
         LOCAL_PUBLISH_BUILD_TIMEOUT:
@@ -2537,8 +2408,7 @@ export const storePublishToolsLocalResources = {
         addApp: "Uygulama ekle",
         limit: "Bu çalışma alanı en fazla sekiz yerel uygulamayı destekler.",
         reviewed: "Mevcut durumu inceledim",
-        openFailed:
-          "Bu yapı açılamadı. Seçilen bilgisayarı yenileyin ve kontrol edin.",
+        openFailed: "Bu yapı açılamadı. Seçilen bilgisayarı yenileyin ve kontrol edin.",
       },
       choices: {
         none: "Henüz yerel uygulama yok. Önerilen bir tarif seçin veya bir uygulama ekleyin. Siz kaydetmediğiniz sürece hiçbir şey çalışmaz.",
@@ -2570,10 +2440,8 @@ export const storePublishToolsLocalResources = {
         buildCode: "{{message}} {{note}} ({{code}})",
         currentAvailable: "Mevcut yapı kullanılabilir durumda kalır.",
         manual: "Manuel derlemeler",
-        every_one:
-          "{{host}} uyanıkken ve Amble koşarken her {{count}} dakikada bir",
-        every_other:
-          "{{host}} uyanıkken ve Amble koşarken her {{count}} dakikada bir",
+        every_one: "{{host}} uyanıkken ve Amble koşarken her {{count}} dakikada bir",
+        every_other: "{{host}} uyanıkken ve Amble koşarken her {{count}} dakikada bir",
         paused: "· Otomatik derlemeler duraklatıldı",
         nextBuild: "Sonraki yapı: {{date}}",
         resume: "Otomatik derlemeleri devam ettir",
@@ -2597,8 +2465,7 @@ export const storePublishToolsLocalResources = {
         previous: "Önceki yapılar",
         useBuild: "Bu yapıyı kullan",
         useTitle: "Bu yapı kullanılsın mı?",
-        useMessage:
-          "{{name}} kullanan kişiler bu yapıya yeniden bağlanır.{{note}}",
+        useMessage: "{{name}} kullanan kişiler bu yapıya yeniden bağlanır.{{note}}",
         replaceNote: "Bir sonraki otomatik yapı onun yerini alacak.",
         files_one: "{{count}} dosyası",
         files_other: "{{count}} dosya",
@@ -2623,10 +2490,8 @@ export const storePublishToolsLocalResources = {
         outputFolder: "Çıkış klasörü",
         buildExecutable: "Yürütülebilir dosya oluştur (isteğe bağlı)",
         buildArgs: "Bağımsız değişkenler oluşturun (JSON dizi)",
-        buildInvocation:
-          "Tam derleme çağrısı: çalıştırılabilir {{command}}; argümanlar {{args}}",
-        startInvocation:
-          "Tam başlangıç ​​çağrısı: çalıştırılabilir {{command}}; argümanlar {{args}}",
+        buildInvocation: "Tam derleme çağrısı: çalıştırılabilir {{command}}; argümanlar {{args}}",
+        startInvocation: "Tam başlangıç ​​çağrısı: çalıştırılabilir {{command}}; argümanlar {{args}}",
         noShell:
           "Amble bir yürütülebilir dosyayı kabuk olmadan çalıştırıyor. Birden çok adım için bir paket komut dosyası kullanın. Boş bir komut mevcut oluşturulan çıktıyı kullanır.",
         startExecutable: "Üretim başlangıcı çalıştırılabilir",
@@ -2674,8 +2539,7 @@ export const storePublishToolsLocalResources = {
           "Bu proje otomatik komutlara izin vermiyor. İnşa etmeden önce proje kurulumunu gözden geçirin.",
         LOCAL_PUBLISH_CAPACITY:
           "Yerel yayınlama, depolama veya kaynak sınırına ulaştı. Ana bilgisayardaki tutulan yapıları inceleyin.",
-        LOCAL_PUBLISH_BUSY:
-          "Başka bir yerel yapı çalışıyor. Bittiğinde tekrar deneyin.",
+        LOCAL_PUBLISH_BUSY: "Başka bir yerel yapı çalışıyor. Bittiğinde tekrar deneyin.",
         LOCAL_PUBLISH_BUILD_FAILED:
           "Yapı başarısız oldu. Projenin build komutunu kontrol edin ve tekrar deneyin.",
         LOCAL_PUBLISH_BUILD_TIMEOUT:
@@ -2694,8 +2558,7 @@ export const storePublishToolsLocalResources = {
           "Oluşturulan uygulama kullanılabilirlik kontrolünü geçemedi. Sunucusunu ve sağlık yolunu inceleyin.",
         LOCAL_PUBLISH_SAVE_FAILED:
           "Derleme ayarları veya sürüm durumu kaydedilemedi. Ana bilgisayarı kontrol edip tekrar deneyin.",
-        LOCAL_PUBLISH_STOPPED:
-          "Bu uygulama durduruldu. Sahibi, tutulan yapıyı başlatabilir.",
+        LOCAL_PUBLISH_STOPPED: "Bu uygulama durduruldu. Sahibi, tutulan yapıyı başlatabilir.",
         LOCAL_PUBLISH_RELEASE_MISSING:
           "Bu yapı veya dosya kullanılamıyor. Yapı listesini yenileyin.",
         LOCAL_PUBLISH_INTERRUPTED:
@@ -2709,8 +2572,7 @@ export const storePublishToolsLocalResources = {
         title: "關於 {{host}}",
         intro:
           "保持 {{project}} 的建置版本運行，以便每次開啟時無需開始開發。您的計算機必須保持在線狀態。",
-        offline:
-          "離線 · 最後已知狀態。重新連接到 {{host}} 以變更或開啟應用程式。",
+        offline: "離線 · 最後已知狀態。重新連接到 {{host}} 以變更或開啟應用程式。",
         checking: "檢查本地建置...",
         refresh: "重新整理",
         addApp: "新增應用程式",
@@ -2748,8 +2610,7 @@ export const storePublishToolsLocalResources = {
         buildCode: "{{message}} {{note}} ({{code}})",
         currentAvailable: "目前版本仍然可用。",
         manual: "手動建構",
-        every_other:
-          "當 {{host}} 處於喚醒狀態並且 Amble 正在運行時，每隔 {{count}} 分鐘",
+        every_other: "當 {{host}} 處於喚醒狀態並且 Amble 正在運行時，每隔 {{count}} 分鐘",
         paused: "· 自動建置暫停",
         nextBuild: "下一個版本：{{date}}",
         resume: "恢復自動建置",
@@ -2761,12 +2622,10 @@ export const storePublishToolsLocalResources = {
         stop: "停止",
         remove: "移除",
         stopTitle: "停止{{name}}？",
-        stopMessage:
-          "使用它的人會斷開連接，任何正在進行的建置都會停止，自動建置也會暫停。",
+        stopMessage: "使用它的人會斷開連接，任何正在進行的建置都會停止，自動建置也會暫停。",
         stopConfirm: "停止",
         removeTitle: "刪除本機應用程式？",
-        removeMessage:
-          "此應用程式的共享連結停止運作。運行時創建的資料保留在電腦上。",
+        removeMessage: "此應用程式的共享連結停止運作。運行時創建的資料保留在電腦上。",
         removeConfirm: "移除",
       },
       history: {
@@ -2816,12 +2675,10 @@ export const storePublishToolsLocalResources = {
         checkFailed: "無法檢查建置。重新連接到所選電腦並重新整理。",
         unknownResult: "結果未知。在選擇另一個操作之前刷新以檢查當前應用程式。",
         connectionChanged: "連接更改後結果未知。刷新以查看當前狀態。",
-        staleSaved:
-          "已儲存的設定已變更。保留您的編輯並再次明確儲存，或使用已儲存的設定。",
+        staleSaved: "已儲存的設定已變更。保留您的編輯並再次明確儲存，或使用已儲存的設定。",
         saveUnclear: "保存結果不清楚。在建置之前刷新並檢查當前設定。",
         reviewUnknown: "在選擇操作之前查看目前狀態。先前的請求未重試。",
-        invalidFields:
-          "查看應用程式 ID、名稱、相對輸出資料夾、命令參數和頻率（5-10080 分鐘）。",
+        invalidFields: "查看應用程式 ID、名稱、相對輸出資料夾、命令參數和頻率（5-10080 分鐘）。",
         invalidArgs: '參數必須是 JSON 字串數組，例如 ["run","build"]。',
         settingsSaved: "設定已儲存。 {{message}}",
         withCode: "{{message}} ({{code}})",
@@ -2829,36 +2686,24 @@ export const storePublishToolsLocalResources = {
       codes: {
         LOCAL_PUBLISH_UNAVAILABLE: "本地發布不可用。重新連接主機並再次檢查。",
         LOCAL_PUBLISH_INVALID_CONFIG: "這些建置設定無效。檢查欄位並再次儲存。",
-        LOCAL_PUBLISH_STALE_CONFIG:
-          "建置設定已更改。在儲存編輯之前檢查已儲存的設定。",
+        LOCAL_PUBLISH_STALE_CONFIG: "建置設定已更改。在儲存編輯之前檢查已儲存的設定。",
         LOCAL_PUBLISH_SCOPE_DENIED:
           "此應用程式核准的項目不可用或已變更。檢查其項目並再次儲存設定。",
-        LOCAL_PUBLISH_AUTOMATION_DENIED:
-          "該項目不允許自動命令。在建置之前檢查項目設定。",
-        LOCAL_PUBLISH_CAPACITY:
-          "本地發布達到儲存或資源限制。查看主機上保留的版本。",
+        LOCAL_PUBLISH_AUTOMATION_DENIED: "該項目不允許自動命令。在建置之前檢查項目設定。",
+        LOCAL_PUBLISH_CAPACITY: "本地發布達到儲存或資源限制。查看主機上保留的版本。",
         LOCAL_PUBLISH_BUSY: "另一個本地建置正在運行。完成後重試。",
         LOCAL_PUBLISH_BUILD_FAILED: "建置失敗。檢查專案的建置命令並重試。",
-        LOCAL_PUBLISH_BUILD_TIMEOUT:
-          "建置超出了時間限制。在重試之前請檢查項目的建置命令。",
+        LOCAL_PUBLISH_BUILD_TIMEOUT: "建置超出了時間限制。在重試之前請檢查項目的建置命令。",
         LOCAL_PUBLISH_BUILD_CANCELED: "構建停止了。準備好後開始另一個構建。",
-        LOCAL_PUBLISH_OUTPUT_DENIED:
-          "建置輸出包含不支援的檔案或私有檔案。查看輸出資料夾。",
-        LOCAL_PUBLISH_OUTPUT_CHANGED:
-          "驗證期間更改了建置檔案。從穩定的輸出再次建構。",
-        LOCAL_PUBLISH_OUTPUT_MISSING:
-          "缺少預期的建置輸出。檢查建置命令和輸出資料夾。",
-        LOCAL_PUBLISH_START_FAILED:
-          "建置的應用程式無法啟動。檢查其生產啟動命令。",
-        LOCAL_PUBLISH_HEALTH_FAILED:
-          "建置的應用程式未通過可用性檢查。檢查其伺服器和運行狀況路徑。",
-        LOCAL_PUBLISH_SAVE_FAILED:
-          "無法儲存建置設定或發布狀態。檢查主機並重試。",
-        LOCAL_PUBLISH_STOPPED:
-          "該應用程式已停止。它的擁有者可以啟動保留的建置。",
+        LOCAL_PUBLISH_OUTPUT_DENIED: "建置輸出包含不支援的檔案或私有檔案。查看輸出資料夾。",
+        LOCAL_PUBLISH_OUTPUT_CHANGED: "驗證期間更改了建置檔案。從穩定的輸出再次建構。",
+        LOCAL_PUBLISH_OUTPUT_MISSING: "缺少預期的建置輸出。檢查建置命令和輸出資料夾。",
+        LOCAL_PUBLISH_START_FAILED: "建置的應用程式無法啟動。檢查其生產啟動命令。",
+        LOCAL_PUBLISH_HEALTH_FAILED: "建置的應用程式未通過可用性檢查。檢查其伺服器和運行狀況路徑。",
+        LOCAL_PUBLISH_SAVE_FAILED: "無法儲存建置設定或發布狀態。檢查主機並重試。",
+        LOCAL_PUBLISH_STOPPED: "該應用程式已停止。它的擁有者可以啟動保留的建置。",
         LOCAL_PUBLISH_RELEASE_MISSING: "該版本或文件不可用。刷新建置清單。",
-        LOCAL_PUBLISH_INTERRUPTED:
-          "主機在建置完成之前就停止了。準備好後開始另一個構建。",
+        LOCAL_PUBLISH_INTERRUPTED: "主機在建置完成之前就停止了。準備好後開始另一個構建。",
       },
     },
   },

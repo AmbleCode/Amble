@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import type { RemoteViewingDenial } from "./classify";
-import {
-  formatResetDate,
-  remoteViewingNoticeCopy,
-  SELF_HOSTED_REMOTE_DOCS_URL,
-} from "./copy";
+import { formatResetDate, remoteViewingNoticeCopy, SELF_HOSTED_REMOTE_DOCS_URL } from "./copy";
 import { openPlans, registerPlansOpener } from "./open-plans";
 
 const nativePlatform = vi.hoisted(() => ({ os: "android" }));
@@ -37,16 +33,12 @@ const localOnly: RemoteViewingDenial = {
 
 describe("remoteViewingNoticeCopy", () => {
   it("points a Free host's viewer at the own-connection guide, and nobody else", () => {
-    expect(remoteViewingNoticeCopy(localOnly).selfConnectHref).toBe(
-      SELF_HOSTED_REMOTE_DOCS_URL,
-    );
+    expect(remoteViewingNoticeCopy(localOnly).selfConnectHref).toBe(SELF_HOSTED_REMOTE_DOCS_URL);
     expect(SELF_HOSTED_REMOTE_DOCS_URL).toBe(
       "https://www.amblecode.com/docs/self-hosted-remote-access.html",
     );
     expect(remoteViewingNoticeCopy(exhausted).selfConnectHref).toBeNull();
-    expect(i18n.t("remoteViewingAllowance.selfConnect")).toBe(
-      "Set up your own connection",
-    );
+    expect(i18n.t("remoteViewingAllowance.selfConnect")).toBe("Set up your own connection");
   });
 
   it("tells a Free host's viewer remote viewing is Premium and above and the local network works", () => {
@@ -56,10 +48,9 @@ describe("remoteViewingNoticeCopy", () => {
     expect(copy.body).toContain("local network still works");
     expect(copy.body).not.toMatch(/30 minutes|used up|resets/i);
     expect(copy.canUpgradeHere).toBe(true);
-    expect(
-      remoteViewingNoticeCopy({ ...localOnly, relation: "unknown" })
-        .canUpgradeHere,
-    ).toBe(false);
+    expect(remoteViewingNoticeCopy({ ...localOnly, relation: "unknown" }).canUpgradeHere).toBe(
+      false,
+    );
   });
 
   it("omits upgrade guidance and purchase actions where in-app purchases are unavailable", () => {
@@ -85,8 +76,7 @@ describe("remoteViewingNoticeCopy", () => {
       expect(copy.body).toContain("local network");
     }
     expect(
-      remoteViewingNoticeCopy({ ...exhausted, resetAt: "2026-11-01T00:00:00Z" })
-        .body,
+      remoteViewingNoticeCopy({ ...exhausted, resetAt: "2026-11-01T00:00:00Z" }).body,
     ).toContain("Nov 1 UTC");
     const opener = vi.fn();
     const unregister = registerPlansOpener(opener);
@@ -116,9 +106,9 @@ describe("remoteViewingNoticeCopy", () => {
     });
     expect(copy.body).toContain("Nov 1 UTC");
     expect(copy.canUpgradeHere).toBe(true);
-    expect(
-      remoteViewingNoticeCopy({ ...exhausted, resetAt: "not a date" }).body,
-    ).not.toContain("resets");
+    expect(remoteViewingNoticeCopy({ ...exhausted, resetAt: "not a date" }).body).not.toContain(
+      "resets",
+    );
   });
 
   it("does not push this phone's purchase when another account owns the allowance", () => {
@@ -226,9 +216,7 @@ describe("remoteViewingNoticeCopy for a paid plan's hours", () => {
   it("is translated in every supported locale with its reset date placeholder", async () => {
     const { remoteViewingAllowanceResources } =
       await import("@/i18n/resources/remote-viewing-allowance");
-    for (const [locale, strings] of Object.entries(
-      remoteViewingAllowanceResources,
-    )) {
+    for (const [locale, strings] of Object.entries(remoteViewingAllowanceResources)) {
       expect(strings.hoursUsedTitle, locale).toBeTruthy();
       expect(strings.hoursUsedBody, locale).toBeTruthy();
       expect(strings.hoursUsedBodyReset, locale).toContain("{{date}}");

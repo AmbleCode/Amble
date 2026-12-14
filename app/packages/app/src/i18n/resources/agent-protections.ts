@@ -76,8 +76,7 @@ const ar: Copy = {
     protectOwnerSchedules: {
       title: "حماية جداولك",
       hint: "لا يمكن للوكيل تعديل جدول أو استئنافه أو تشغيله إذا كان سيعمل بموافقات أقل من الوكيل نفسه.",
-      warning:
-        "سيتمكّن الوكلاء من تغيير جداولك واستئنافها وتشغيلها، بما فيها التي تعمل دون سؤال.",
+      warning: "سيتمكّن الوكلاء من تغيير جداولك واستئنافها وتشغيلها، بما فيها التي تعمل دون سؤال.",
     },
     protectInternalLabels: {
       title: "حماية تسميات Amble",
@@ -187,10 +186,8 @@ const fr: Copy = {
   },
   status: {
     loading: "Chargement des réglages de cet ordinateur…",
-    failed:
-      "Impossible de lire les réglages de cet ordinateur. Reconnectez-vous et réessayez.",
-    saveFailed:
-      "Enregistrement impossible. Le réglage précédent reste en vigueur.",
+    failed: "Impossible de lire les réglages de cet ordinateur. Reconnectez-vous et réessayez.",
+    saveFailed: "Enregistrement impossible. Le réglage précédent reste en vigueur.",
   },
   retry: "Réessayer",
 };
@@ -236,8 +233,7 @@ const ja: Copy = {
   },
   status: {
     loading: "このコンピュータの設定を読み込み中…",
-    failed:
-      "このコンピュータの設定を読み取れませんでした。再接続して再試行してください。",
+    failed: "このコンピュータの設定を読み取れませんでした。再接続して再試行してください。",
     saveFailed: "保存できませんでした。以前の設定が引き続き有効です。",
   },
   retry: "再試行",
@@ -331,8 +327,7 @@ const ptBR: Copy = {
   },
   status: {
     loading: "Carregando os ajustes deste computador…",
-    failed:
-      "Não foi possível ler os ajustes deste computador. Reconecte e tente de novo.",
+    failed: "Não foi possível ler os ajustes deste computador. Reconecte e tente de novo.",
     saveFailed: "Não foi possível salvar. O ajuste anterior continua valendo.",
   },
   retry: "Tentar de novo",
@@ -379,8 +374,7 @@ const ru: Copy = {
   },
   status: {
     loading: "Загрузка настроек этого компьютера…",
-    failed:
-      "Не удалось прочитать настройки этого компьютера. Переподключитесь и повторите.",
+    failed: "Не удалось прочитать настройки этого компьютера. Переподключитесь и повторите.",
     saveFailed: "Не удалось сохранить. Действует прежняя настройка.",
   },
   retry: "Повторить",
@@ -427,8 +421,7 @@ const uk: Copy = {
   },
   status: {
     loading: "Завантаження налаштувань цього комп’ютера…",
-    failed:
-      "Не вдалося прочитати налаштування цього комп’ютера. Підключіться знову й повторіть.",
+    failed: "Не вдалося прочитати налаштування цього комп’ютера. Підключіться знову й повторіть.",
     saveFailed: "Не вдалося зберегти. Діє попереднє налаштування.",
   },
   retry: "Повторити",
@@ -447,8 +440,7 @@ const zhCN: Copy = {
     manageOwnAgentsOnly: {
       title: "智能体只能修改自己的助手",
       hint: "智能体只能修改自身及其启动的智能体的设置，不能修改你的其他对话。",
-      warning:
-        "任何智能体都能重命名和重新配置你的其他对话，并将它们移到其他账户或提供方。",
+      warning: "任何智能体都能重命名和重新配置你的其他对话，并将它们移到其他账户或提供方。",
     },
     approveOwnAgentsOnly: {
       title: "智能体只能回应自己助手的请求",
@@ -458,8 +450,7 @@ const zhCN: Copy = {
     protectOwnerSchedules: {
       title: "保护你的定时任务",
       hint: "智能体无法编辑、恢复或运行所需批准比自己更少的定时任务。",
-      warning:
-        "智能体将能够修改、恢复和运行你的定时任务，包括无需询问即可运行的任务。",
+      warning: "智能体将能够修改、恢复和运行你的定时任务，包括无需询问即可运行的任务。",
     },
     protectInternalLabels: {
       title: "保护 Amble 的标签",
@@ -580,8 +571,7 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
     },
     status: {
       loading: "Memuat pengaturan komputer ini…",
-      failed:
-        "Tidak dapat membaca pengaturan komputer ini. Hubungkan kembali dan coba lagi.",
+      failed: "Tidak dapat membaca pengaturan komputer ini. Hubungkan kembali dan coba lagi.",
       saveFailed: "Tidak dapat menyimpan. Pengaturan sebelumnya masih berlaku.",
     },
     retry: "Coba lagi",
@@ -627,10 +617,8 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
     },
     status: {
       loading: "Caricamento delle impostazioni di questo computer…",
-      failed:
-        "Impossibile leggere le impostazioni di questo computer. Riconnettiti e riprova.",
-      saveFailed:
-        "Impossibile salvare. L'impostazione precedente è ancora in vigore.",
+      failed: "Impossibile leggere le impostazioni di questo computer. Riconnettiti e riprova.",
+      saveFailed: "Impossibile salvare. L'impostazione precedente è ancora in vigore.",
     },
     retry: "Riprova",
   },
@@ -675,10 +663,8 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
     },
     status: {
       loading: "Ładowanie ustawień tego komputera…",
-      failed:
-        "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
-      saveFailed:
-        "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
+      failed: "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
+      saveFailed: "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
     },
     retry: "Spróbuj ponownie",
   },
@@ -687,8 +673,7 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
     info: "Bu bilgisayardaki aracıların diğer aracılara ve ayarlarına yapabilecekleri. Siz kapatmadığınız sürece hepsi açıktır.",
     items: {
       limitHelperFreedom: {
-        title:
-          "Yardımcılar yaratıcılarından daha fazla özgürlüğe sahip değiller",
+        title: "Yardımcılar yaratıcılarından daha fazla özgürlüğe sahip değiller",
         hint: "Bir aracı, burada veya başka bir bilgisayarda bir yardımcıyı başlatamaz veya değiştiremez; dolayısıyla, aracının istediğinden daha az onay ister.",
         warning:
           "Aracılar, bağlı bilgisayarlarda veya kendilerinden daha az onayla hareket eden diğer sağlayıcılarda yardımcıları başlatabilecektir. Amble'nin diğer onay kontrolleri devam ediyor.",
@@ -700,8 +685,7 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
           "Herhangi bir temsilci diğer sohbetlerinizi yeniden adlandırabilir, yeniden yapılandırabilir ve bunları başka bir hesaba veya sağlayıcıya taşıyabilir.",
       },
       approveOwnAgentsOnly: {
-        title:
-          "Temsilciler yalnızca kendi yardımcılarının isteklerine yanıt verir",
+        title: "Temsilciler yalnızca kendi yardımcılarının isteklerine yanıt verir",
         hint: "Bir temsilci yalnızca kendi başlattığı aracılardan gelen izin isteklerine yanıt verebilir ve sahip olduğundan daha fazla özgürlüğü onaylayamaz.",
         warning:
           "Herhangi bir temsilci, kalıcı planlar ve izinler dahil olmak üzere diğer temsilcilerin isteklerini onaylayabilecektir.",
@@ -725,8 +709,7 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
     },
     status: {
       loading: "Bu bilgisayarın ayarları yükleniyor…",
-      failed:
-        "Bu bilgisayarın ayarları okunamadı. Yeniden bağlanın ve tekrar deneyin.",
+      failed: "Bu bilgisayarın ayarları okunamadı. Yeniden bağlanın ve tekrar deneyin.",
       saveFailed: "Kaydedilemedi. Önceki ayar hâlâ geçerlidir.",
     },
     retry: "Yeniden Dene",
@@ -755,8 +738,7 @@ export const agentProtectionsResources: Record<SupportedLocale, Copy> = {
       protectOwnerSchedules: {
         title: "保護您的日程安排",
         hint: "客服人員無法編輯、恢復或運行需要比客服人員更少的批准才能執行操作的計劃。",
-        warning:
-          "客服人員將能夠更改、恢復和運行您的日程安排，包括無需詢問即可運行的日程安排。",
+        warning: "客服人員將能夠更改、恢復和運行您的日程安排，包括無需詢問即可運行的日程安排。",
       },
       protectInternalLabels: {
         title: "保護Amble自己的標籤",

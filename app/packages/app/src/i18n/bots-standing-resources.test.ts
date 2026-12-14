@@ -3,18 +3,15 @@ import { botsStandingResources } from "./resources/bots-standing";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(
-    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
+    flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
-const fields = (text: string) =>
-  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("Standing approvals and rules check locale composition", () => {
   const english = flatten(botsStandingResources.en);
-  const locales = Object.keys(botsStandingResources) as Array<
-    keyof typeof botsStandingResources
-  >;
+  const locales = Object.keys(botsStandingResources) as Array<keyof typeof botsStandingResources>;
 
   it("covers every supported locale", () => {
     expect(locales.sort()).toEqual([
@@ -44,9 +41,7 @@ describe("Standing approvals and rules check locale composition", () => {
       expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of entries.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(
-          fields(english[index]![1]),
-        );
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
       }
     },
   );
@@ -67,9 +62,7 @@ describe("Standing approvals and rules check locale composition", () => {
     const composed = catalogs.flatMap((module) =>
       Object.values(module).filter(
         (value): value is { botsStanding: unknown } =>
-          typeof value === "object" &&
-          value !== null &&
-          "botsStanding" in value,
+          typeof value === "object" && value !== null && "botsStanding" in value,
       ),
     );
     expect(composed.length).toBeGreaterThanOrEqual(10);

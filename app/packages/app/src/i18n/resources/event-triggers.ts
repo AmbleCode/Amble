@@ -9,13 +9,11 @@ export const eventTriggersResources = {
     title: "Event triggers",
     hint: "An event trigger wakes this Bot when something happens elsewhere: a webhook, a GitHub pull request, a Linear issue or a Sentry error. It never runs on a timer. If the Bot needs your approval for something, it waits for you.",
     loading: "Reading event triggers…",
-    unavailable:
-      "Event triggers are unavailable until this computer is connected and up to date.",
+    unavailable: "Event triggers are unavailable until this computer is connected and up to date.",
     denied: "Only the owner of this computer can manage event triggers.",
     loadError: "Couldn't read event triggers.",
     retry: "Try again",
-    empty:
-      "No event triggers on this Bot yet. Choose When something changes to add one.",
+    empty: "No event triggers on this Bot yet. Choose When something changes to add one.",
     listTitle: "Event triggers on this Bot",
     add: "New event trigger",
     fieldName: "Name",
@@ -91,8 +89,7 @@ export const eventTriggersResources = {
     deliveries: "Deliveries received: {{count}}",
     lastSettled: "The last delivery was handed to the Bot.",
     lastAccepted: "The last delivery is waiting for the Bot to be free.",
-    lastUnknown:
-      "The last delivery could not be confirmed. Check the Bot's run history.",
+    lastUnknown: "The last delivery could not be confirmed. Check the Bot's run history.",
     lastExpired: "The last delivery waited too long and did not run.",
     reviewNote:
       "The task behind this trigger changed outside this editor. Read it, then choose Review and keep to use it again.",
@@ -111,8 +108,7 @@ export const eventTriggersResources = {
     secretSave: "Save secret",
     issuedTitle: "Save this now. It is shown only once.",
     issuedPath: "Delivery path",
-    issuedPathHint:
-      "Add it to the address of the route you use to reach this computer.",
+    issuedPathHint: "Add it to the address of the route you use to reach this computer.",
     issuedToken: "Bearer token",
     issuedSigning: "Signing secret",
     issuedVendorNote:
@@ -122,16 +118,14 @@ export const eventTriggersResources = {
     errName: "Give it a name.",
     errInstruction: "Say what the Bot should do.",
     errTooLong: "That text is too long.",
-    errSecretText:
-      "Remove passwords, keys and tokens from the text. A trigger never needs them.",
+    errSecretText: "Remove passwords, keys and tokens from the text. A trigger never needs them.",
     errMode: "Choose what happens when it wakes.",
     errSource: "Choose where events come from.",
     errSecret: "Enter the signing secret, 8 to 256 characters.",
     errEvents: "Choose at least one event.",
     errExpiry: "Choose how long to keep it on.",
     failDenied: "Only the owner of this computer can manage event triggers.",
-    failLimit:
-      "This computer has reached its limit for event triggers or schedules.",
+    failLimit: "This computer has reached its limit for event triggers or schedules.",
     failReview:
       "The task changed outside this editor. Choose Review and keep before turning it on.",
     failExpired: "This trigger expired. Edit it and choose a new length first.",
@@ -145,8 +139,7 @@ export const eventTriggersResources = {
     loading: "Leyendo disparadores de eventos…",
     unavailable:
       "Los disparadores de eventos no están disponibles hasta que este equipo esté conectado y actualizado.",
-    denied:
-      "Solo el propietario de este equipo puede gestionar los disparadores de eventos.",
+    denied: "Solo el propietario de este equipo puede gestionar los disparadores de eventos.",
     loadError: "No se pudieron leer los disparadores de eventos.",
     retry: "Reintentar",
     empty:
@@ -173,8 +166,7 @@ export const eventTriggersResources = {
       "El secreto que configuraste con {{vendor}}. Se guarda en este equipo y no se vuelve a mostrar.",
     fieldEvents: "Eventos",
     fieldEventsHint: "Elige al menos uno. No se elige ninguno por ti.",
-    filtersHint:
-      "Opcional. Solo los eventos que cumplan todos los filtros despiertan al Bot.",
+    filtersHint: "Opcional. Solo los eventos que cumplan todos los filtros despiertan al Bot.",
     filter_repo: "Repositorio (propietario/nombre)",
     filter_label: "Etiqueta",
     filter_project: "Proyecto",
@@ -234,8 +226,7 @@ export const eventTriggersResources = {
     lastExpired: "La última entrega esperó demasiado y no se ejecutó.",
     reviewNote:
       "La tarea de este disparador cambió fuera de este editor. Léela y elige Revisar y mantener para volver a usarla.",
-    goneNote:
-      "La tarea de este disparador ya no existe. Elimina el disparador.",
+    goneNote: "La tarea de este disparador ya no existe. Elimina el disparador.",
     turnOn: "Activar",
     pause: "Pausar",
     edit: "Editar",
@@ -250,14 +241,12 @@ export const eventTriggersResources = {
     secretSave: "Guardar secreto",
     issuedTitle: "Guárdalo ahora. Solo se muestra una vez.",
     issuedPath: "Ruta de entrega",
-    issuedPathHint:
-      "Añádela a la dirección de la ruta que usas para llegar a este equipo.",
+    issuedPathHint: "Añádela a la dirección de la ruta que usas para llegar a este equipo.",
     issuedToken: "Token de portador",
     issuedSigning: "Secreto de firma",
     issuedVendorNote:
       "Apunta el origen a esta ruta. El secreto que escribiste se queda en este equipo.",
-    issuedPaused:
-      "El disparador está en pausa. Actívalo cuando el origen esté listo.",
+    issuedPaused: "El disparador está en pausa. Actívalo cuando el origen esté listo.",
     issuedDone: "Ya lo guardé",
     errName: "Ponle un nombre.",
     errInstruction: "Indica qué debe hacer el Bot.",
@@ -269,14 +258,11 @@ export const eventTriggersResources = {
     errSecret: "Escribe el secreto de firma, de 8 a 256 caracteres.",
     errEvents: "Elige al menos un evento.",
     errExpiry: "Elige cuánto tiempo mantenerlo activo.",
-    failDenied:
-      "Solo el propietario de este equipo puede gestionar los disparadores de eventos.",
-    failLimit:
-      "Este equipo alcanzó su límite de disparadores de eventos o programaciones.",
+    failDenied: "Solo el propietario de este equipo puede gestionar los disparadores de eventos.",
+    failLimit: "Este equipo alcanzó su límite de disparadores de eventos o programaciones.",
     failReview:
       "La tarea cambió fuera de este editor. Elige Revisar y mantener antes de activarlo.",
-    failExpired:
-      "Este disparador caducó. Edítalo y elige un nuevo plazo primero.",
+    failExpired: "Este disparador caducó. Edítalo y elige un nuevo plazo primero.",
     failNotFound: "Ese disparador de eventos ya no existe.",
     failInvalid: "El equipo no pudo aceptar esos ajustes.",
     failFailed: "Algo salió mal. Código: {{code}}",
@@ -287,8 +273,7 @@ export const eventTriggersResources = {
     loading: "Lecture des déclencheurs d'événements…",
     unavailable:
       "Les déclencheurs d'événements ne sont pas disponibles tant que cet ordinateur n'est pas connecté et à jour.",
-    denied:
-      "Seul le propriétaire de cet ordinateur peut gérer les déclencheurs d'événements.",
+    denied: "Seul le propriétaire de cet ordinateur peut gérer les déclencheurs d'événements.",
     loadError: "Impossible de lire les déclencheurs d'événements.",
     retry: "Réessayer",
     empty:
@@ -376,8 +361,7 @@ export const eventTriggersResources = {
     lastExpired: "Le dernier envoi a trop attendu et ne s'est pas exécuté.",
     reviewNote:
       "La tâche derrière ce déclencheur a changé en dehors de cet éditeur. Lisez-la, puis choisissez Vérifier et garder pour la réutiliser.",
-    goneNote:
-      "La tâche derrière ce déclencheur n'existe plus. Supprimez le déclencheur.",
+    goneNote: "La tâche derrière ce déclencheur n'existe plus. Supprimez le déclencheur.",
     turnOn: "Activer",
     pause: "Mettre en pause",
     edit: "Modifier",
@@ -398,8 +382,7 @@ export const eventTriggersResources = {
     issuedSigning: "Secret de signature",
     issuedVendorNote:
       "Dirigez l'émetteur vers ce chemin. Le secret saisi reste sur cet ordinateur.",
-    issuedPaused:
-      "Le déclencheur est en pause. Activez-le quand l'émetteur est prêt.",
+    issuedPaused: "Le déclencheur est en pause. Activez-le quand l'émetteur est prêt.",
     issuedDone: "Je l'ai enregistré",
     errName: "Donnez-lui un nom.",
     errInstruction: "Dites ce que le Bot doit faire.",
@@ -411,14 +394,12 @@ export const eventTriggersResources = {
     errSecret: "Saisissez le secret de signature, de 8 à 256 caractères.",
     errEvents: "Choisissez au moins un événement.",
     errExpiry: "Choisissez la durée d'activation.",
-    failDenied:
-      "Seul le propriétaire de cet ordinateur peut gérer les déclencheurs d'événements.",
+    failDenied: "Seul le propriétaire de cet ordinateur peut gérer les déclencheurs d'événements.",
     failLimit:
       "Cet ordinateur a atteint sa limite de déclencheurs d'événements ou de planifications.",
     failReview:
       "La tâche a changé en dehors de cet éditeur. Choisissez Vérifier et garder avant de l'activer.",
-    failExpired:
-      "Ce déclencheur a expiré. Modifiez-le et choisissez d'abord une nouvelle durée.",
+    failExpired: "Ce déclencheur a expiré. Modifiez-le et choisissez d'abord une nouvelle durée.",
     failNotFound: "Ce déclencheur d'événements n'existe plus.",
     failInvalid: "L'ordinateur n'a pas pu accepter ces réglages.",
     failFailed: "Une erreur s'est produite. Code : {{code}}",
@@ -429,8 +410,7 @@ export const eventTriggersResources = {
     loading: "Lendo gatilhos de eventos…",
     unavailable:
       "Os gatilhos de eventos ficam indisponíveis até este computador estar conectado e atualizado.",
-    denied:
-      "Somente o proprietário deste computador pode gerenciar gatilhos de eventos.",
+    denied: "Somente o proprietário deste computador pode gerenciar gatilhos de eventos.",
     loadError: "Não foi possível ler os gatilhos de eventos.",
     retry: "Tentar de novo",
     empty:
@@ -445,8 +425,7 @@ export const eventTriggersResources = {
     fieldMode: "Quando ele acorda",
     modePlaceholder: "Escolha o que acontece",
     mode_ask: "Apenas olhar e me avisar",
-    mode_act:
-      "Agir, mas me perguntar antes de qualquer coisa que exija aprovação",
+    mode_act: "Agir, mas me perguntar antes de qualquer coisa que exija aprovação",
     fieldSource: "De onde vêm os eventos",
     sourcePlaceholder: "Escolha uma origem",
     source_webhook: "Qualquer webhook",
@@ -458,8 +437,7 @@ export const eventTriggersResources = {
       "O segredo que você configurou com {{vendor}}. Ele fica salvo neste computador e nunca é mostrado de novo.",
     fieldEvents: "Eventos",
     fieldEventsHint: "Escolha pelo menos um. Nenhum é escolhido por você.",
-    filtersHint:
-      "Opcional. Só eventos que atendam a todos os filtros acordam o Bot.",
+    filtersHint: "Opcional. Só eventos que atendam a todos os filtros acordam o Bot.",
     filter_repo: "Repositório (dono/nome)",
     filter_label: "Etiqueta",
     filter_project: "Projeto",
@@ -533,33 +511,26 @@ export const eventTriggersResources = {
     secretSave: "Salvar segredo",
     issuedTitle: "Salve isto agora. Ele é mostrado só uma vez.",
     issuedPath: "Caminho de entrega",
-    issuedPathHint:
-      "Adicione-o ao endereço da rota que você usa para chegar a este computador.",
+    issuedPathHint: "Adicione-o ao endereço da rota que você usa para chegar a este computador.",
     issuedToken: "Token de portador",
     issuedSigning: "Segredo de assinatura",
     issuedVendorNote:
       "Aponte o remetente para este caminho. O segredo que você digitou fica neste computador.",
-    issuedPaused:
-      "O gatilho está pausado. Ative-o quando o remetente estiver pronto.",
+    issuedPaused: "O gatilho está pausado. Ative-o quando o remetente estiver pronto.",
     issuedDone: "Já salvei",
     errName: "Dê um nome.",
     errInstruction: "Diga o que o Bot deve fazer.",
     errTooLong: "Esse texto é longo demais.",
-    errSecretText:
-      "Remova senhas, chaves e tokens do texto. Um gatilho nunca precisa deles.",
+    errSecretText: "Remova senhas, chaves e tokens do texto. Um gatilho nunca precisa deles.",
     errMode: "Escolha o que acontece quando ele acorda.",
     errSource: "Escolha de onde vêm os eventos.",
     errSecret: "Digite o segredo de assinatura, de 8 a 256 caracteres.",
     errEvents: "Escolha pelo menos um evento.",
     errExpiry: "Escolha por quanto tempo mantê-lo ativo.",
-    failDenied:
-      "Somente o proprietário deste computador pode gerenciar gatilhos de eventos.",
-    failLimit:
-      "Este computador atingiu o limite de gatilhos de eventos ou agendamentos.",
-    failReview:
-      "A tarefa mudou fora deste editor. Escolha Revisar e manter antes de ativá-lo.",
-    failExpired:
-      "Este gatilho expirou. Edite-o e escolha primeiro um novo prazo.",
+    failDenied: "Somente o proprietário deste computador pode gerenciar gatilhos de eventos.",
+    failLimit: "Este computador atingiu o limite de gatilhos de eventos ou agendamentos.",
+    failReview: "A tarefa mudou fora deste editor. Escolha Revisar e manter antes de ativá-lo.",
+    failExpired: "Este gatilho expirou. Edite-o e escolha primeiro um novo prazo.",
     failNotFound: "Esse gatilho de eventos não existe mais.",
     failInvalid: "O computador não conseguiu aceitar essas configurações.",
     failFailed: "Algo deu errado. Código: {{code}}",
@@ -568,10 +539,8 @@ export const eventTriggersResources = {
     title: "Триггеры событий",
     hint: "Триггер событий будит этого Bot, когда где-то что-то происходит: вебхук, pull request в GitHub, задача в Linear или ошибка в Sentry. Он никогда не запускается по таймеру. Если Bot нужно ваше одобрение, он ждёт вас.",
     loading: "Чтение триггеров событий…",
-    unavailable:
-      "Триггеры событий недоступны, пока компьютер не подключён и не обновлён.",
-    denied:
-      "Управлять триггерами событий может только владелец этого компьютера.",
+    unavailable: "Триггеры событий недоступны, пока компьютер не подключён и не обновлён.",
+    denied: "Управлять триггерами событий может только владелец этого компьютера.",
     loadError: "Не удалось прочитать триггеры событий.",
     retry: "Повторить",
     empty:
@@ -586,8 +555,7 @@ export const eventTriggersResources = {
     fieldMode: "Когда он просыпается",
     modePlaceholder: "Выберите, что происходит",
     mode_ask: "Только посмотреть и сообщить мне",
-    mode_act:
-      "Действовать, но спрашивать меня перед всем, что требует одобрения",
+    mode_act: "Действовать, но спрашивать меня перед всем, что требует одобрения",
     fieldSource: "Откуда приходят события",
     sourcePlaceholder: "Выберите источник",
     source_webhook: "Любой вебхук",
@@ -599,8 +567,7 @@ export const eventTriggersResources = {
       "Секрет, настроенный в {{vendor}}. Он хранится на этом компьютере и больше не показывается.",
     fieldEvents: "События",
     fieldEventsHint: "Выберите хотя бы одно. За вас ничего не выбрано.",
-    filtersHint:
-      "Необязательно. Bot будят только события, подходящие под все фильтры.",
+    filtersHint: "Необязательно. Bot будят только события, подходящие под все фильтры.",
     filter_repo: "Репозиторий (владелец/имя)",
     filter_label: "Метка",
     filter_project: "Проект",
@@ -655,8 +622,7 @@ export const eventTriggersResources = {
     deliveries: "Получено доставок: {{count}}",
     lastSettled: "Последняя доставка передана Bot.",
     lastAccepted: "Последняя доставка ждёт, пока Bot освободится.",
-    lastUnknown:
-      "Не удалось подтвердить последнюю доставку. Проверьте историю запусков Bot.",
+    lastUnknown: "Не удалось подтвердить последнюю доставку. Проверьте историю запусков Bot.",
     lastExpired: "Последняя доставка ждала слишком долго и не была выполнена.",
     reviewNote:
       "Задача этого триггера изменилась вне этого редактора. Прочитайте её и выберите «Проверить и оставить», чтобы снова использовать.",
@@ -681,27 +647,22 @@ export const eventTriggersResources = {
     issuedSigning: "Секрет подписи",
     issuedVendorNote:
       "Укажите отправителю этот путь. Введённый вами секрет остаётся на этом компьютере.",
-    issuedPaused:
-      "Триггер на паузе. Включите его, когда отправитель будет готов.",
+    issuedPaused: "Триггер на паузе. Включите его, когда отправитель будет готов.",
     issuedDone: "Я сохранил",
     errName: "Дайте название.",
     errInstruction: "Укажите, что должен сделать Bot.",
     errTooLong: "Текст слишком длинный.",
-    errSecretText:
-      "Уберите из текста пароли, ключи и токены. Триггеру они не нужны.",
+    errSecretText: "Уберите из текста пароли, ключи и токены. Триггеру они не нужны.",
     errMode: "Выберите, что происходит при пробуждении.",
     errSource: "Выберите, откуда приходят события.",
     errSecret: "Введите секрет подписи, от 8 до 256 символов.",
     errEvents: "Выберите хотя бы одно событие.",
     errExpiry: "Выберите, как долго держать включённым.",
-    failDenied:
-      "Управлять триггерами событий может только владелец этого компьютера.",
-    failLimit:
-      "На этом компьютере достигнут предел триггеров событий или расписаний.",
+    failDenied: "Управлять триггерами событий может только владелец этого компьютера.",
+    failLimit: "На этом компьютере достигнут предел триггеров событий или расписаний.",
     failReview:
       "Задача изменилась вне этого редактора. Выберите «Проверить и оставить», прежде чем включать.",
-    failExpired:
-      "Срок триггера истёк. Сначала измените его и выберите новый срок.",
+    failExpired: "Срок триггера истёк. Сначала измените его и выберите новый срок.",
     failNotFound: "Этого триггера событий больше нет.",
     failInvalid: "Компьютер не смог принять эти настройки.",
     failFailed: "Что-то пошло не так. Код: {{code}}",
@@ -710,13 +671,11 @@ export const eventTriggersResources = {
     title: "Тригери подій",
     hint: "Тригер подій будить цього Bot, коли десь щось відбувається: вебхук, pull request у GitHub, задача в Linear або помилка в Sentry. Він ніколи не запускається за таймером. Якщо Bot потрібне ваше схвалення, він чекає на вас.",
     loading: "Читання тригерів подій…",
-    unavailable:
-      "Тригери подій недоступні, доки комп'ютер не підключений і не оновлений.",
+    unavailable: "Тригери подій недоступні, доки комп'ютер не підключений і не оновлений.",
     denied: "Керувати тригерами подій може лише власник цього комп'ютера.",
     loadError: "Не вдалося прочитати тригери подій.",
     retry: "Повторити",
-    empty:
-      "У цього Bot ще немає тригерів подій. Виберіть «Коли щось зміниться», щоб додати.",
+    empty: "У цього Bot ще немає тригерів подій. Виберіть «Коли щось зміниться», щоб додати.",
     listTitle: "Тригери подій цього Bot",
     add: "Новий тригер подій",
     fieldName: "Назва",
@@ -739,8 +698,7 @@ export const eventTriggersResources = {
       "Секрет, налаштований у {{vendor}}. Він зберігається на цьому комп'ютері й більше не показується.",
     fieldEvents: "Події",
     fieldEventsHint: "Виберіть принаймні одну. За вас нічого не вибрано.",
-    filtersHint:
-      "Необов'язково. Bot будять лише події, що відповідають усім фільтрам.",
+    filtersHint: "Необов'язково. Bot будять лише події, що відповідають усім фільтрам.",
     filter_repo: "Репозиторій (власник/назва)",
     filter_label: "Мітка",
     filter_project: "Проєкт",
@@ -794,8 +752,7 @@ export const eventTriggersResources = {
     deliveries: "Отримано доставок: {{count}}",
     lastSettled: "Останню доставку передано Bot.",
     lastAccepted: "Остання доставка чекає, поки Bot звільниться.",
-    lastUnknown:
-      "Не вдалося підтвердити останню доставку. Перегляньте історію запусків Bot.",
+    lastUnknown: "Не вдалося підтвердити останню доставку. Перегляньте історію запусків Bot.",
     lastExpired: "Остання доставка чекала надто довго й не виконалась.",
     reviewNote:
       "Задача цього тригера змінилася поза цим редактором. Прочитайте її й виберіть «Перевірити й залишити», щоб знову використовувати.",
@@ -814,32 +771,27 @@ export const eventTriggersResources = {
     secretSave: "Зберегти секрет",
     issuedTitle: "Збережіть це зараз. Показується лише один раз.",
     issuedPath: "Шлях доставки",
-    issuedPathHint:
-      "Додайте його до адреси маршруту, яким ви звертаєтеся до цього комп'ютера.",
+    issuedPathHint: "Додайте його до адреси маршруту, яким ви звертаєтеся до цього комп'ютера.",
     issuedToken: "Токен доступу",
     issuedSigning: "Секрет підпису",
     issuedVendorNote:
       "Вкажіть відправнику цей шлях. Введений вами секрет залишається на цьому комп'ютері.",
-    issuedPaused:
-      "Тригер на паузі. Увімкніть його, коли відправник буде готовий.",
+    issuedPaused: "Тригер на паузі. Увімкніть його, коли відправник буде готовий.",
     issuedDone: "Я зберіг",
     errName: "Дайте назву.",
     errInstruction: "Вкажіть, що має зробити Bot.",
     errTooLong: "Текст задовгий.",
-    errSecretText:
-      "Приберіть із тексту паролі, ключі й токени. Тригеру вони не потрібні.",
+    errSecretText: "Приберіть із тексту паролі, ключі й токени. Тригеру вони не потрібні.",
     errMode: "Виберіть, що відбувається під час пробудження.",
     errSource: "Виберіть, звідки надходять події.",
     errSecret: "Введіть секрет підпису, від 8 до 256 символів.",
     errEvents: "Виберіть принаймні одну подію.",
     errExpiry: "Виберіть, як довго тримати ввімкненим.",
     failDenied: "Керувати тригерами подій може лише власник цього комп'ютера.",
-    failLimit:
-      "На цьому комп'ютері досягнуто ліміт тригерів подій або розкладів.",
+    failLimit: "На цьому комп'ютері досягнуто ліміт тригерів подій або розкладів.",
     failReview:
       "Задача змінилася поза цим редактором. Виберіть «Перевірити й залишити», перш ніж вмикати.",
-    failExpired:
-      "Строк тригера спливув. Спершу змініть його й виберіть новий строк.",
+    failExpired: "Строк тригера спливув. Спершу змініть його й виберіть новий строк.",
     failNotFound: "Цього тригера подій більше немає.",
     failInvalid: "Комп'ютер не зміг прийняти ці налаштування.",
     failFailed: "Щось пішло не так. Код: {{code}}",
@@ -848,13 +800,11 @@ export const eventTriggersResources = {
     title: "مشغّلات الأحداث",
     hint: "يوقظ مشغّل الأحداث هذا الـ Bot عندما يحدث شيء في مكان آخر: webhook أو pull request في GitHub أو مشكلة في Linear أو خطأ في Sentry. لا يعمل أبدًا بمؤقّت. وإذا احتاج الـ Bot إلى موافقتك على أمر ما فإنه ينتظرك.",
     loading: "جارٍ قراءة مشغّلات الأحداث…",
-    unavailable:
-      "مشغّلات الأحداث غير متاحة حتى يكون هذا الكمبيوتر متصلًا ومحدَّثًا.",
+    unavailable: "مشغّلات الأحداث غير متاحة حتى يكون هذا الكمبيوتر متصلًا ومحدَّثًا.",
     denied: "يمكن لمالك هذا الكمبيوتر فقط إدارة مشغّلات الأحداث.",
     loadError: "تعذّرت قراءة مشغّلات الأحداث.",
     retry: "حاول مرة أخرى",
-    empty:
-      "لا توجد مشغّلات أحداث لهذا الـ Bot بعد. اختر «عندما يتغيّر شيء» لإضافة واحد.",
+    empty: "لا توجد مشغّلات أحداث لهذا الـ Bot بعد. اختر «عندما يتغيّر شيء» لإضافة واحد.",
     listTitle: "مشغّلات الأحداث لهذا الـ Bot",
     add: "مشغّل أحداث جديد",
     fieldName: "الاسم",
@@ -873,8 +823,7 @@ export const eventTriggersResources = {
     source_linear: "Linear",
     source_sentry: "Sentry",
     fieldSecret: "سرّ التوقيع",
-    fieldSecretHint:
-      "السرّ الذي أعددته مع {{vendor}}. يُحفظ على هذا الكمبيوتر ولا يُعرض مرة أخرى.",
+    fieldSecretHint: "السرّ الذي أعددته مع {{vendor}}. يُحفظ على هذا الكمبيوتر ولا يُعرض مرة أخرى.",
     fieldEvents: "الأحداث",
     fieldEventsHint: "اختر حدثًا واحدًا على الأقل. لا يُختار أي حدث نيابة عنك.",
     filtersHint: "اختياري. الأحداث المطابقة لكل المرشِّحات فقط توقظ الـ Bot.",
@@ -949,19 +898,16 @@ export const eventTriggersResources = {
     secretSave: "حفظ السرّ",
     issuedTitle: "احفظ هذا الآن. يُعرض مرة واحدة فقط.",
     issuedPath: "مسار التسليم",
-    issuedPathHint:
-      "أضفه إلى عنوان المسار الذي تستخدمه للوصول إلى هذا الكمبيوتر.",
+    issuedPathHint: "أضفه إلى عنوان المسار الذي تستخدمه للوصول إلى هذا الكمبيوتر.",
     issuedToken: "رمز الحامل",
     issuedSigning: "سرّ التوقيع",
-    issuedVendorNote:
-      "وجّه المُرسِل إلى هذا المسار. السرّ الذي أدخلته يبقى على هذا الكمبيوتر.",
+    issuedVendorNote: "وجّه المُرسِل إلى هذا المسار. السرّ الذي أدخلته يبقى على هذا الكمبيوتر.",
     issuedPaused: "المشغّل متوقف مؤقتًا. شغّله عندما يصبح المُرسِل جاهزًا.",
     issuedDone: "لقد حفظته",
     errName: "أعطه اسمًا.",
     errInstruction: "اذكر ما يجب أن يفعله الـ Bot.",
     errTooLong: "هذا النص طويل جدًا.",
-    errSecretText:
-      "أزل كلمات المرور والمفاتيح والرموز من النص. لا يحتاج المشغّل إليها أبدًا.",
+    errSecretText: "أزل كلمات المرور والمفاتيح والرموز من النص. لا يحتاج المشغّل إليها أبدًا.",
     errMode: "اختر ما يحدث عند الاستيقاظ.",
     errSource: "اختر مصدر الأحداث.",
     errSecret: "أدخل سرّ التوقيع، من 8 إلى 256 حرفًا.",
@@ -979,10 +925,8 @@ export const eventTriggersResources = {
     title: "イベントトリガー",
     hint: "イベントトリガーは、Webhook、GitHub のプルリクエスト、Linear の課題、Sentry のエラーなど、どこかで何かが起きたときにこの Bot を起こします。タイマーでは動きません。Bot があなたの承認を必要とするときは、待機します。",
     loading: "イベントトリガーを読み込んでいます…",
-    unavailable:
-      "このコンピューターが接続され最新になるまで、イベントトリガーは使えません。",
-    denied:
-      "イベントトリガーを管理できるのは、このコンピューターの所有者だけです。",
+    unavailable: "このコンピューターが接続され最新になるまで、イベントトリガーは使えません。",
+    denied: "イベントトリガーを管理できるのは、このコンピューターの所有者だけです。",
     loadError: "イベントトリガーを読み込めませんでした。",
     retry: "再試行",
     empty:
@@ -1009,8 +953,7 @@ export const eventTriggersResources = {
       "{{vendor}} で設定したシークレット。このコンピューターに保存され、二度と表示されません。",
     fieldEvents: "イベント",
     fieldEventsHint: "1 つ以上選んでください。自動では選ばれません。",
-    filtersHint:
-      "任意。すべてのフィルターに一致したイベントだけが Bot を起こします。",
+    filtersHint: "任意。すべてのフィルターに一致したイベントだけが Bot を起こします。",
     filter_repo: "リポジトリ（owner/name）",
     filter_label: "ラベル",
     filter_project: "プロジェクト",
@@ -1065,13 +1008,11 @@ export const eventTriggersResources = {
     deliveries: "受信した配信: {{count}} 件",
     lastSettled: "直近の配信は Bot に渡されました。",
     lastAccepted: "直近の配信は Bot が空くのを待っています。",
-    lastUnknown:
-      "直近の配信を確認できませんでした。Bot の実行履歴を確認してください。",
+    lastUnknown: "直近の配信を確認できませんでした。Bot の実行履歴を確認してください。",
     lastExpired: "直近の配信は待ちすぎて実行されませんでした。",
     reviewNote:
       "このトリガーのタスクがこのエディター外で変更されました。内容を読み、「確認して維持」を選ぶと再び使えます。",
-    goneNote:
-      "このトリガーのタスクはもうありません。トリガーを削除してください。",
+    goneNote: "このトリガーのタスクはもうありません。トリガーを削除してください。",
     turnOn: "オンにする",
     pause: "一時停止",
     edit: "編集",
@@ -1086,33 +1027,27 @@ export const eventTriggersResources = {
     secretSave: "シークレットを保存",
     issuedTitle: "今すぐ保存してください。表示は一度だけです。",
     issuedPath: "配信パス",
-    issuedPathHint:
-      "このコンピューターに到達するルートのアドレスに付け足してください。",
+    issuedPathHint: "このコンピューターに到達するルートのアドレスに付け足してください。",
     issuedToken: "ベアラートークン",
     issuedSigning: "署名シークレット",
     issuedVendorNote:
       "送信元をこのパスに向けてください。入力したシークレットはこのコンピューターに残ります。",
-    issuedPaused:
-      "トリガーは一時停止中です。送信元の準備ができたらオンにしてください。",
+    issuedPaused: "トリガーは一時停止中です。送信元の準備ができたらオンにしてください。",
     issuedDone: "保存しました",
     errName: "名前を付けてください。",
     errInstruction: "Bot にしてほしいことを書いてください。",
     errTooLong: "テキストが長すぎます。",
-    errSecretText:
-      "パスワード、キー、トークンを削除してください。トリガーには不要です。",
+    errSecretText: "パスワード、キー、トークンを削除してください。トリガーには不要です。",
     errMode: "起きたときの動作を選んでください。",
     errSource: "イベントの送信元を選んでください。",
     errSecret: "署名シークレットを 8〜256 文字で入力してください。",
     errEvents: "イベントを 1 つ以上選んでください。",
     errExpiry: "オンにしておく期間を選んでください。",
-    failDenied:
-      "イベントトリガーを管理できるのは、このコンピューターの所有者だけです。",
-    failLimit:
-      "このコンピューターのイベントトリガーまたはスケジュールの上限に達しました。",
+    failDenied: "イベントトリガーを管理できるのは、このコンピューターの所有者だけです。",
+    failLimit: "このコンピューターのイベントトリガーまたはスケジュールの上限に達しました。",
     failReview:
       "タスクがこのエディター外で変更されました。オンにする前に「確認して維持」を選んでください。",
-    failExpired:
-      "このトリガーは期限切れです。先に編集して新しい期間を選んでください。",
+    failExpired: "このトリガーは期限切れです。先に編集して新しい期間を選んでください。",
     failNotFound: "そのイベントトリガーはもうありません。",
     failInvalid: "コンピューターがその設定を受け付けられませんでした。",
     failFailed: "問題が発生しました。コード: {{code}}",
@@ -1121,13 +1056,11 @@ export const eventTriggersResources = {
     title: "이벤트 트리거",
     hint: "이벤트 트리거는 웹훅, GitHub 풀 리퀘스트, Linear 이슈, Sentry 오류처럼 다른 곳에서 무언가 일어났을 때 이 Bot을 깨웁니다. 타이머로는 절대 실행되지 않습니다. Bot이 승인이 필요한 일을 만나면 당신을 기다립니다.",
     loading: "이벤트 트리거를 읽는 중…",
-    unavailable:
-      "이 컴퓨터가 연결되고 최신 상태가 될 때까지 이벤트 트리거를 사용할 수 없습니다.",
+    unavailable: "이 컴퓨터가 연결되고 최신 상태가 될 때까지 이벤트 트리거를 사용할 수 없습니다.",
     denied: "이벤트 트리거는 이 컴퓨터의 소유자만 관리할 수 있습니다.",
     loadError: "이벤트 트리거를 읽지 못했습니다.",
     retry: "다시 시도",
-    empty:
-      "이 Bot에는 아직 이벤트 트리거가 없습니다. '무언가 바뀔 때'를 선택해 추가하세요.",
+    empty: "이 Bot에는 아직 이벤트 트리거가 없습니다. '무언가 바뀔 때'를 선택해 추가하세요.",
     listTitle: "이 Bot의 이벤트 트리거",
     add: "새 이벤트 트리거",
     fieldName: "이름",
@@ -1205,8 +1138,7 @@ export const eventTriggersResources = {
     deliveries: "수신한 전달 {{count}}건",
     lastSettled: "마지막 전달이 Bot에게 넘겨졌습니다.",
     lastAccepted: "마지막 전달이 Bot이 한가해지기를 기다리고 있습니다.",
-    lastUnknown:
-      "마지막 전달을 확인하지 못했습니다. Bot의 실행 기록을 확인하세요.",
+    lastUnknown: "마지막 전달을 확인하지 못했습니다. Bot의 실행 기록을 확인하세요.",
     lastExpired: "마지막 전달이 너무 오래 기다려서 실행되지 않았습니다.",
     reviewNote:
       "이 트리거의 작업이 이 편집기 밖에서 바뀌었습니다. 내용을 읽고 '검토 후 유지'를 선택하면 다시 사용할 수 있습니다.",
@@ -1235,8 +1167,7 @@ export const eventTriggersResources = {
     errName: "이름을 지어 주세요.",
     errInstruction: "Bot이 할 일을 적어 주세요.",
     errTooLong: "텍스트가 너무 깁니다.",
-    errSecretText:
-      "텍스트에서 비밀번호, 키, 토큰을 지우세요. 트리거에는 필요하지 않습니다.",
+    errSecretText: "텍스트에서 비밀번호, 키, 토큰을 지우세요. 트리거에는 필요하지 않습니다.",
     errMode: "깨어났을 때의 동작을 선택하세요.",
     errSource: "이벤트 출처를 선택하세요.",
     errSecret: "서명 시크릿을 8~256자로 입력하세요.",
@@ -1244,10 +1175,8 @@ export const eventTriggersResources = {
     errExpiry: "켜 둘 기간을 선택하세요.",
     failDenied: "이벤트 트리거는 이 컴퓨터의 소유자만 관리할 수 있습니다.",
     failLimit: "이 컴퓨터의 이벤트 트리거 또는 일정 한도에 도달했습니다.",
-    failReview:
-      "작업이 이 편집기 밖에서 바뀌었습니다. 켜기 전에 '검토 후 유지'를 선택하세요.",
-    failExpired:
-      "이 트리거가 만료되었습니다. 먼저 편집해서 새 기간을 선택하세요.",
+    failReview: "작업이 이 편집기 밖에서 바뀌었습니다. 켜기 전에 '검토 후 유지'를 선택하세요.",
+    failExpired: "이 트리거가 만료되었습니다. 먼저 편집해서 새 기간을 선택하세요.",
     failNotFound: "해당 이벤트 트리거가 더 이상 없습니다.",
     failInvalid: "컴퓨터가 해당 설정을 받아들이지 못했습니다.",
     failFailed: "문제가 발생했습니다. 코드: {{code}}",
@@ -1279,8 +1208,7 @@ export const eventTriggersResources = {
     source_linear: "Linear",
     source_sentry: "Sentry",
     fieldSecret: "签名密钥",
-    fieldSecretHint:
-      "你在 {{vendor}} 中设置的密钥。它保存在这台电脑上，不会再次显示。",
+    fieldSecretHint: "你在 {{vendor}} 中设置的密钥。它保存在这台电脑上，不会再次显示。",
     fieldEvents: "事件",
     fieldEventsHint: "至少选择一个。不会替你选择。",
     filtersHint: "可选。只有符合所有筛选条件的事件才会唤醒 Bot。",
@@ -1336,8 +1264,7 @@ export const eventTriggersResources = {
     lastAccepted: "最近一次投递在等 Bot 空闲。",
     lastUnknown: "无法确认最近一次投递。请查看 Bot 的运行历史。",
     lastExpired: "最近一次投递等待过久，没有运行。",
-    reviewNote:
-      "这个触发器背后的任务在此编辑器之外被改动。请阅读后选择“复核并保留”以继续使用。",
+    reviewNote: "这个触发器背后的任务在此编辑器之外被改动。请阅读后选择“复核并保留”以继续使用。",
     goneNote: "这个触发器背后的任务已不存在。请删除该触发器。",
     turnOn: "开启",
     pause: "暂停",
@@ -1382,8 +1309,7 @@ export const eventTriggersResources = {
     loading: "Leseereignis löst aus…",
     unavailable:
       "Ereignisauslöser sind erst verfügbar, wenn dieser Computer angeschlossen und auf dem neuesten Stand ist.",
-    denied:
-      "Nur der Besitzer dieses Computers kann Ereignisauslöser verwalten.",
+    denied: "Nur der Besitzer dieses Computers kann Ereignisauslöser verwalten.",
     loadError: "Ereignisauslöser konnten nicht gelesen werden.",
     retry: "Erneut versuchen",
     empty:
@@ -1398,8 +1324,7 @@ export const eventTriggersResources = {
     fieldMode: "Wenn es aufwacht",
     modePlaceholder: "Wählen Sie, was passiert",
     mode_ask: "Schauen Sie nur und sagen Sie es mir",
-    mode_act:
-      "Handeln Sie, aber fragen Sie mich vor allem, was einer Genehmigung bedarf",
+    mode_act: "Handeln Sie, aber fragen Sie mich vor allem, was einer Genehmigung bedarf",
     fieldSource: "Woher Ereignisse kommen",
     sourcePlaceholder: "Wählen Sie eine Quelle",
     source_webhook: "Jeder Webhook",
@@ -1410,10 +1335,8 @@ export const eventTriggersResources = {
     fieldSecretHint:
       "Das Geheimnis, das Sie mit {{vendor}} eingerichtet haben. Es wird auf diesem Computer gespeichert und nie wieder angezeigt.",
     fieldEvents: "Veranstaltungen",
-    fieldEventsHint:
-      "Wählen Sie mindestens eine aus. Keines ist für Sie ausgewählt.",
-    filtersHint:
-      "Optional. Nur Ereignisse, die mit jedem Filter übereinstimmen, wecken Bot.",
+    fieldEventsHint: "Wählen Sie mindestens eine aus. Keines ist für Sie ausgewählt.",
+    filtersHint: "Optional. Nur Ereignisse, die mit jedem Filter übereinstimmen, wecken Bot.",
     filter_repo: "Repository (Eigentümer/Name)",
     filter_label: "Label",
     filter_project: "Projekt",
@@ -1446,12 +1369,10 @@ export const eventTriggersResources = {
     lastAccepted: "Die letzte Lieferung wartet darauf, dass die Bot frei ist.",
     lastUnknown:
       "Die letzte Lieferung konnte nicht bestätigt werden. Überprüfen Sie den Laufverlauf von Bot.",
-    lastExpired:
-      "Die letzte Lieferung hat zu lange gewartet und ist nicht ausgeführt worden.",
+    lastExpired: "Die letzte Lieferung hat zu lange gewartet und ist nicht ausgeführt worden.",
     reviewNote:
       "Die Aufgabe hinter diesem Trigger hat sich außerhalb dieses Editors geändert. Lesen Sie es, wählen Sie dann „Überprüfen“ und verwenden Sie es erneut.",
-    goneNote:
-      "Die Aufgabe hinter diesem Auslöser ist weg. Löschen Sie den Auslöser.",
+    goneNote: "Die Aufgabe hinter diesem Auslöser ist weg. Löschen Sie den Auslöser.",
     turnOn: "Einschalten",
     pause: "Pausieren",
     edit: "Bearbeiten",
@@ -1472,8 +1393,7 @@ export const eventTriggersResources = {
     issuedSigning: "Unterzeichnungsgeheimnis",
     issuedVendorNote:
       "Richten Sie den Absender auf diesen Pfad. Das von Ihnen eingegebene Geheimnis bleibt auf diesem Computer.",
-    issuedPaused:
-      "Der Auslöser ist pausiert. Schalten Sie es ein, wenn der Sender bereit ist.",
+    issuedPaused: "Der Auslöser ist pausiert. Schalten Sie es ein, wenn der Sender bereit ist.",
     issuedDone: "Ich habe es gespeichert",
     errName: "Geben Sie ihm einen Namen.",
     errInstruction: "Sagen Sie, was die Bot tun soll.",
@@ -1485,10 +1405,8 @@ export const eventTriggersResources = {
     errSecret: "Geben Sie das Signaturgeheimnis ein, 8 bis 256 Zeichen.",
     errEvents: "Wählen Sie mindestens eine Veranstaltung aus.",
     errExpiry: "Wählen Sie, wie lange es eingeschaltet bleiben soll.",
-    failDenied:
-      "Nur der Besitzer dieses Computers kann Ereignisauslöser verwalten.",
-    failLimit:
-      "Dieser Computer hat sein Limit für Ereignisauslöser oder Zeitpläne erreicht.",
+    failDenied: "Nur der Besitzer dieses Computers kann Ereignisauslöser verwalten.",
+    failLimit: "Dieser Computer hat sein Limit für Ereignisauslöser oder Zeitpläne erreicht.",
     failReview:
       "Die Aufgabe wurde außerhalb dieses Editors geändert. Wählen Sie „Überprüfen und behalten“, bevor Sie es aktivieren.",
     failExpired:
@@ -1501,8 +1419,7 @@ export const eventTriggersResources = {
     title: "Pemicu peristiwa",
     hint: "Pemicu peristiwa membangunkan Bot ini ketika sesuatu terjadi di tempat lain: webhook, permintaan penarikan GitHub, masalah Linear, atau kesalahan Penjaga. Itu tidak pernah berjalan pada pengatur waktu. Jika Bot memerlukan persetujuan Anda untuk sesuatu, ia menunggu Anda.",
     loading: "Membaca peristiwa memicu…",
-    unavailable:
-      "Pemicu peristiwa tidak tersedia hingga komputer ini tersambung dan diperbarui.",
+    unavailable: "Pemicu peristiwa tidak tersedia hingga komputer ini tersambung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
     loadError: "Tidak dapat membaca pemicu peristiwa.",
     retry: "Coba lagi",
@@ -1530,10 +1447,8 @@ export const eventTriggersResources = {
     fieldSecretHint:
       "Rahasia yang Anda siapkan dengan {{vendor}}. Itu disimpan di komputer ini dan tidak pernah ditampilkan lagi.",
     fieldEvents: "Acara",
-    fieldEventsHint:
-      "Pilih setidaknya satu. Tidak ada yang dipilih untuk Anda.",
-    filtersHint:
-      "Opsional. Hanya peristiwa yang cocok dengan setiap filter yang membangunkan Bot.",
+    fieldEventsHint: "Pilih setidaknya satu. Tidak ada yang dipilih untuk Anda.",
+    filtersHint: "Opsional. Hanya peristiwa yang cocok dengan setiap filter yang membangunkan Bot.",
     filter_repo: "Repositori (pemilik/nama)",
     filter_label: "Label",
     filter_project: "Proyek",
@@ -1564,10 +1479,8 @@ export const eventTriggersResources = {
     deliveries: "Pengiriman diterima: {{count}}",
     lastSettled: "Pengiriman terakhir diserahkan kepada Bot.",
     lastAccepted: "Pengiriman terakhir menunggu Bot gratis.",
-    lastUnknown:
-      "Pengiriman terakhir tidak dapat dikonfirmasi. Periksa riwayat pengoperasian Bot.",
-    lastExpired:
-      "Pengiriman terakhir menunggu terlalu lama dan tidak berjalan.",
+    lastUnknown: "Pengiriman terakhir tidak dapat dikonfirmasi. Periksa riwayat pengoperasian Bot.",
+    lastExpired: "Pengiriman terakhir menunggu terlalu lama dan tidak berjalan.",
     reviewNote:
       "Tugas di balik pemicu ini berubah di luar editor ini. Bacalah, lalu pilih Tinjau dan terus gunakan lagi.",
     goneNote: "Tugas di balik pemicu ini telah hilang. Hapus pemicunya.",
@@ -1585,8 +1498,7 @@ export const eventTriggersResources = {
     secretSave: "Simpan rahasia",
     issuedTitle: "Simpan ini sekarang. Itu hanya ditampilkan sekali.",
     issuedPath: "Jalur pengiriman",
-    issuedPathHint:
-      "Tambahkan ke alamat rute yang Anda gunakan untuk mencapai komputer ini.",
+    issuedPathHint: "Tambahkan ke alamat rute yang Anda gunakan untuk mencapai komputer ini.",
     issuedToken: "Token pembawa",
     issuedSigning: "Rahasia penandatanganan",
     issuedVendorNote:
@@ -1603,12 +1515,9 @@ export const eventTriggersResources = {
     errSecret: "Masukkan rahasia penandatanganan, 8 hingga 256 karakter.",
     errEvents: "Pilih setidaknya satu acara.",
     errExpiry: "Pilih berapa lama untuk menyimpannya.",
-    failDenied:
-      "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
-    failLimit:
-      "Komputer ini telah mencapai batasnya untuk pemicu atau jadwal acara.",
-    failReview:
-      "Tugas berubah di luar editor ini. Pilih Tinjau dan simpan sebelum menyalakannya.",
+    failDenied: "Hanya pemilik komputer ini yang dapat mengelola pemicu peristiwa.",
+    failLimit: "Komputer ini telah mencapai batasnya untuk pemicu atau jadwal acara.",
+    failReview: "Tugas berubah di luar editor ini. Pilih Tinjau dan simpan sebelum menyalakannya.",
     failExpired:
       "Pemicu ini sudah habis masa berlakunya. Edit dan pilih panjang baru terlebih dahulu.",
     failNotFound: "Pemicu peristiwa itu sudah tidak ada lagi.",
@@ -1621,8 +1530,7 @@ export const eventTriggersResources = {
     loading: "La lettura dell'evento attiva...",
     unavailable:
       "I trigger di eventi non sono disponibili finché il computer non è connesso e aggiornato.",
-    denied:
-      "Solo il proprietario di questo computer può gestire gli attivatori di eventi.",
+    denied: "Solo il proprietario di questo computer può gestire gli attivatori di eventi.",
     loadError: "Impossibile leggere i trigger di evento.",
     retry: "Riprova",
     empty:
@@ -1637,8 +1545,7 @@ export const eventTriggersResources = {
     fieldMode: "Quando si sveglia",
     modePlaceholder: "Scegli cosa succede",
     mode_ask: "Guarda e dimmi soltanto",
-    mode_act:
-      "Agisci, ma chiedimelo prima di tutto ciò che necessita di approvazione",
+    mode_act: "Agisci, ma chiedimelo prima di tutto ciò che necessita di approvazione",
     fieldSource: "Da dove provengono gli eventi",
     sourcePlaceholder: "Scegli una fonte",
     source_webhook: "Qualsiasi webhook",
@@ -1650,8 +1557,7 @@ export const eventTriggersResources = {
       "Il segreto che hai impostato con {{vendor}}. Viene salvato su questo computer e non viene mai più mostrato.",
     fieldEvents: "Eventi",
     fieldEventsHint: "Scegline almeno uno. Nessuno è stato scelto per te.",
-    filtersHint:
-      "Opzionale. Solo gli eventi che corrispondono a ogni filtro riattivano il Bot.",
+    filtersHint: "Opzionale. Solo gli eventi che corrispondono a ogni filtro riattivano il Bot.",
     filter_repo: "Repository (proprietario/nome)",
     filter_label: "Etichetta",
     filter_project: "Progetto",
@@ -1684,12 +1590,10 @@ export const eventTriggersResources = {
     lastAccepted: "L'ultima consegna è in attesa che il Bot sia gratuito.",
     lastUnknown:
       "Non è stato possibile confermare l'ultima consegna. Controlla la cronologia delle corse di Bot.",
-    lastExpired:
-      "L'ultima consegna ha aspettato troppo a lungo e non è stata eseguita.",
+    lastExpired: "L'ultima consegna ha aspettato troppo a lungo e non è stata eseguita.",
     reviewNote:
       "L'attività dietro questo trigger è cambiata al di fuori di questo editor. Leggilo, quindi scegli Rivedi e continua a usarlo di nuovo.",
-    goneNote:
-      "Il compito dietro questo fattore scatenante è svanito. Elimina il trigger.",
+    goneNote: "Il compito dietro questo fattore scatenante è svanito. Elimina il trigger.",
     turnOn: "Attiva",
     pause: "Pausa",
     edit: "Modifica",
@@ -1710,27 +1614,22 @@ export const eventTriggersResources = {
     issuedSigning: "Firma segreta",
     issuedVendorNote:
       "Indirizzare il mittente a questo percorso. Il segreto che hai inserito rimane su questo computer.",
-    issuedPaused:
-      "Il trigger è in pausa. Accendilo quando il mittente è pronto.",
+    issuedPaused: "Il trigger è in pausa. Accendilo quando il mittente è pronto.",
     issuedDone: "L'ho salvato",
     errName: "Dategli un nome.",
     errInstruction: "Dì cosa dovrebbe fare il Bot.",
     errTooLong: "Quel testo è troppo lungo.",
-    errSecretText:
-      "Rimuovi password, chiavi e token dal testo. Un trigger non ne ha mai bisogno.",
+    errSecretText: "Rimuovi password, chiavi e token dal testo. Un trigger non ne ha mai bisogno.",
     errMode: "Scegli cosa succede quando si sveglia.",
     errSource: "Scegli da dove provengono gli eventi.",
     errSecret: "Immettere il segreto della firma, da 8 a 256 caratteri.",
     errEvents: "Scegli almeno un evento.",
     errExpiry: "Scegli per quanto tempo tenerlo acceso.",
-    failDenied:
-      "Solo il proprietario di questo computer può gestire gli attivatori di eventi.",
-    failLimit:
-      "Questo computer ha raggiunto il limite di attivazioni o pianificazioni di eventi.",
+    failDenied: "Solo il proprietario di questo computer può gestire gli attivatori di eventi.",
+    failLimit: "Questo computer ha raggiunto il limite di attivazioni o pianificazioni di eventi.",
     failReview:
       "L'attività è cambiata al di fuori di questo editor. Scegli Rivedi e continua prima di accenderlo.",
-    failExpired:
-      "Questo trigger è scaduto. Modificalo e scegli prima una nuova lunghezza.",
+    failExpired: "Questo trigger è scaduto. Modificalo e scegli prima una nuova lunghezza.",
     failNotFound: "Quel trigger di evento non esiste più.",
     failInvalid: "Il computer non è riuscito ad accettare tali impostazioni.",
     failFailed: "Qualcosa è andato storto. Codice: {{code}}",
@@ -1741,8 +1640,7 @@ export const eventTriggersResources = {
     loading: "Czytanie wyzwalaczy zdarzeń…",
     unavailable:
       "Wyzwalacze zdarzeń są niedostępne, dopóki ten komputer nie zostanie podłączony i zaktualizowany.",
-    denied:
-      "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
+    denied: "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
     loadError: "Nie udało się odczytać wyzwalaczy zdarzeń.",
     retry: "Spróbuj ponownie",
     empty:
@@ -1768,10 +1666,8 @@ export const eventTriggersResources = {
     fieldSecretHint:
       "Sekret, który ustaliłeś z {{vendor}}. Jest on zapisywany na tym komputerze i nigdy więcej nie będzie wyświetlany.",
     fieldEvents: "Wydarzenia",
-    fieldEventsHint:
-      "Wybierz przynajmniej jeden. Żaden nie został dla Ciebie wybrany.",
-    filtersHint:
-      "Fakultatywny. Tylko zdarzenia pasujące do każdego filtra budzą Bot.",
+    fieldEventsHint: "Wybierz przynajmniej jeden. Żaden nie został dla Ciebie wybrany.",
+    filtersHint: "Fakultatywny. Tylko zdarzenia pasujące do każdego filtra budzą Bot.",
     filter_repo: "Repozytorium (właściciel/nazwa)",
     filter_label: "Etykieta",
     filter_project: "Projekt",
@@ -1802,8 +1698,7 @@ export const eventTriggersResources = {
     deliveries: "Otrzymane dostawy: {{count}}",
     lastSettled: "Ostatnią dostawę przekazano Bot.",
     lastAccepted: "Ostatnia dostawa czeka, aż Bot będzie darmowa.",
-    lastUnknown:
-      "Nie udało się potwierdzić ostatniej dostawy. Sprawdź historię uruchomień Bot.",
+    lastUnknown: "Nie udało się potwierdzić ostatniej dostawy. Sprawdź historię uruchomień Bot.",
     lastExpired: "Ostatnia dostawa czekała zbyt długo i nie dotarła.",
     reviewNote:
       "Zadanie stojące za tym wyzwalaczem zostało zmienione poza tym edytorem. Przeczytaj, a następnie wybierz opcję Przejrzyj i skorzystaj z niej ponownie.",
@@ -1822,33 +1717,27 @@ export const eventTriggersResources = {
     secretSave: "Zapisz sekret",
     issuedTitle: "Zapisz to teraz. Jest pokazywany tylko raz.",
     issuedPath: "Ścieżka dostawy",
-    issuedPathHint:
-      "Dodaj go do adresu trasy, którą łączysz się z tym komputerem.",
+    issuedPathHint: "Dodaj go do adresu trasy, którą łączysz się z tym komputerem.",
     issuedToken: "Token okaziciela",
     issuedSigning: "Sekret podpisu",
     issuedVendorNote:
       "Skieruj nadawcę na tę ścieżkę. Wprowadzony sekret pozostaje na tym komputerze.",
-    issuedPaused:
-      "Wyzwalacz jest wstrzymany. Włącz go, gdy nadawca będzie gotowy.",
+    issuedPaused: "Wyzwalacz jest wstrzymany. Włącz go, gdy nadawca będzie gotowy.",
     issuedDone: "Zachowałem to",
     errName: "Nazwij to.",
     errInstruction: "Powiedz, co Bot powinien zrobić.",
     errTooLong: "Ten tekst jest za długi.",
-    errSecretText:
-      "Usuń hasła, klucze i tokeny z tekstu. Wyzwalacz nigdy ich nie potrzebuje.",
+    errSecretText: "Usuń hasła, klucze i tokeny z tekstu. Wyzwalacz nigdy ich nie potrzebuje.",
     errMode: "Wybierz, co się stanie, gdy się obudzi.",
     errSource: "Wybierz, skąd pochodzą wydarzenia.",
     errSecret: "Wprowadź sekret podpisu (od 8 do 256 znaków).",
     errEvents: "Wybierz przynajmniej jedno wydarzenie.",
     errExpiry: "Wybierz, jak długo chcesz to zachować.",
-    failDenied:
-      "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
-    failLimit:
-      "Ten komputer osiągnął limit wyzwalaczy lub harmonogramów zdarzeń.",
+    failDenied: "Tylko właściciel tego komputera może zarządzać wyzwalaczami zdarzeń.",
+    failLimit: "Ten komputer osiągnął limit wyzwalaczy lub harmonogramów zdarzeń.",
     failReview:
       "Zadanie zostało zmienione poza tym edytorem. Wybierz opcję Przejrzyj i zachowaj przed włączeniem.",
-    failExpired:
-      "Ten aktywator wygasł. Edytuj go i najpierw wybierz nową długość.",
+    failExpired: "Ten aktywator wygasł. Edytuj go i najpierw wybierz nową długość.",
     failNotFound: "Ten wyzwalacz zdarzenia już nie istnieje.",
     failInvalid: "Komputer nie mógł zaakceptować tych ustawień.",
     failFailed: "Coś poszło nie tak. Kod: {{code}}",
@@ -1857,10 +1746,8 @@ export const eventTriggersResources = {
     title: "Etkinlik tetikleyicileri",
     hint: "Başka bir yerde bir şey olduğunda bir olay tetikleyicisi bunu Bot uyandırır: bir web kancası, bir GitHub çekme isteği, bir Linear sorunu veya bir Sentry hatası. Asla bir zamanlayıcıyla çalışmaz. Bot bir şey için onayınıza ihtiyaç duyarsa sizi bekler.",
     loading: "Etkinlik tetikleyicileri okunuyor…",
-    unavailable:
-      "Bu bilgisayar bağlanana ve güncellenene kadar olay tetikleyicileri kullanılamaz.",
-    denied:
-      "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
+    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar olay tetikleyicileri kullanılamaz.",
+    denied: "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
     loadError: "Etkinlik tetikleyicileri okunamadı.",
     retry: "Yeniden Dene",
     empty:
@@ -1875,8 +1762,7 @@ export const eventTriggersResources = {
     fieldMode: "Uyandığında",
     modePlaceholder: "Ne olacağını seçin",
     mode_ask: "Sadece bak ve bana söyle",
-    mode_act:
-      "Harekete geç ama onay gerektiren herhangi bir şeyden önce bana sor",
+    mode_act: "Harekete geç ama onay gerektiren herhangi bir şeyden önce bana sor",
     fieldSource: "Olayların nereden geldiği",
     sourcePlaceholder: "Bir kaynak seçin",
     source_webhook: "Herhangi bir web kancası",
@@ -1888,8 +1774,7 @@ export const eventTriggersResources = {
       "{{vendor}} ile ayarladığınız sır. Bu bilgisayara kaydedilir ve bir daha asla gösterilmez.",
     fieldEvents: "Olaylar",
     fieldEventsHint: "En az birini seçin. Hiçbiri sizin için seçilmedi.",
-    filtersHint:
-      "İsteğe bağlı. Yalnızca her filtreyle eşleşen olaylar Bot'u uyandırır.",
+    filtersHint: "İsteğe bağlı. Yalnızca her filtreyle eşleşen olaylar Bot'u uyandırır.",
     filter_repo: "Depo (sahip/ad)",
     filter_label: "Etiket",
     filter_project: "Proje",
@@ -1920,13 +1805,11 @@ export const eventTriggersResources = {
     deliveries: "Alınan teslimatlar: {{count}}",
     lastSettled: "Son teslimat Bot'a teslim edildi.",
     lastAccepted: "Son teslimat Bot'un ücretsiz olmasını bekliyor.",
-    lastUnknown:
-      "Son teslimat onaylanamadı. Bot'un çalıştırma geçmişini kontrol edin.",
+    lastUnknown: "Son teslimat onaylanamadı. Bot'un çalıştırma geçmişini kontrol edin.",
     lastExpired: "Son teslimat çok uzun süre bekledi ve gerçekleşmedi.",
     reviewNote:
       "Bu tetikleyicinin arkasındaki görev bu düzenleyicinin dışında değişti. Okuyun, ardından İncele'yi seçin ve tekrar kullanmaya devam edin.",
-    goneNote:
-      "Bu tetikleyicinin arkasındaki görev sona erdi. Tetikleyiciyi silin.",
+    goneNote: "Bu tetikleyicinin arkasındaki görev sona erdi. Tetikleyiciyi silin.",
     turnOn: "Aç",
     pause: "Duraklat",
     edit: "Düzenle",
@@ -1941,12 +1824,10 @@ export const eventTriggersResources = {
     secretSave: "Sırrı kaydet",
     issuedTitle: "Bunu şimdi kaydet. Yalnızca bir kez gösterilir.",
     issuedPath: "Teslimat yolu",
-    issuedPathHint:
-      "Bu bilgisayara ulaşmak için kullandığınız rotanın adresine ekleyin.",
+    issuedPathHint: "Bu bilgisayara ulaşmak için kullandığınız rotanın adresine ekleyin.",
     issuedToken: "Hamiline ait jeton",
     issuedSigning: "Gizli imza",
-    issuedVendorNote:
-      "Göndereni bu yola yönlendirin. Girdiğiniz sır bu bilgisayarda kalır.",
+    issuedVendorNote: "Göndereni bu yola yönlendirin. Girdiğiniz sır bu bilgisayarda kalır.",
     issuedPaused: "Tetik duraklatıldı. Gönderen hazır olduğunda açın.",
     issuedDone: "onu sakladım",
     errName: "Ona bir isim verin.",
@@ -1959,14 +1840,11 @@ export const eventTriggersResources = {
     errSecret: "İmza sırrını 8 ila 256 karakter arasında girin.",
     errEvents: "En az bir etkinlik seçin.",
     errExpiry: "Ne kadar süre açık kalacağını seçin.",
-    failDenied:
-      "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
-    failLimit:
-      "Bu bilgisayar, etkinlik tetikleyicileri veya zamanlama sınırına ulaştı.",
+    failDenied: "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
+    failLimit: "Bu bilgisayar, etkinlik tetikleyicileri veya zamanlama sınırına ulaştı.",
     failReview:
       "Görev bu düzenleyicinin dışında değişti. Açmadan önce Gözden Geçir'i seçin ve saklayın.",
-    failExpired:
-      "Bu tetikleyicinin süresi doldu. Düzenleyin ve önce yeni bir uzunluk seçin.",
+    failExpired: "Bu tetikleyicinin süresi doldu. Düzenleyin ve önce yeni bir uzunluk seçin.",
     failNotFound: "Bu olay tetikleyicisi artık mevcut değil.",
     failInvalid: "Bilgisayar bu ayarları kabul edemedi.",
     failFailed: "Bir şeyler ters gitti. Kod: {{code}}",
@@ -1975,8 +1853,7 @@ export const eventTriggersResources = {
     title: "事件觸發器",
     hint: "當其他地方發生某些事情時，事件觸發器會喚醒此 Bot：webhook、GitHub 拉取請求、Linear 問題或 Sentry 錯誤。它從不運行在計時器上。如果 Bot 需要您批准某件事，它会等待您。",
     loading: "讀取事件觸發器...",
-    unavailable:
-      "Event triggers are unavailable until this computer is connected and up to date.",
+    unavailable: "Event triggers are unavailable until this computer is connected and up to date.",
     denied: "只有該電腦的擁有者才能管理事件觸發器。",
     loadError: "無法讀取事件觸發器。",
     retry: "再試一次",
@@ -1999,8 +1876,7 @@ export const eventTriggersResources = {
     source_linear: "Linear",
     source_sentry: "哨兵",
     fieldSecret: "簽名秘笈",
-    fieldSecretHint:
-      "您使用 {{vendor}} 設定的秘密。它保存在此計算機上並且不再顯示。",
+    fieldSecretHint: "您使用 {{vendor}} 設定的秘密。它保存在此計算機上並且不再顯示。",
     fieldEvents: "活動",
     fieldEventsHint: "至少選擇一項。沒有一個是為您選擇的。",
     filtersHint: "選修的。只有與每個過濾器相符的事件才會喚醒 Bot。",
@@ -2013,8 +1889,7 @@ export const eventTriggersResources = {
     expiryPlaceholder: "選擇多長時間",
     expiryOne: "1天",
     expiryMany: "{{count}} 天",
-    expiryHint:
-      "當這個時間耗盡時，觸發器會自行關閉。您可以在這裡續訂。最長的為31天。",
+    expiryHint: "當這個時間耗盡時，觸發器會自行關閉。您可以在這裡續訂。最長的為31天。",
     safety:
       "地址和機密在您建立或替換時顯示一次，無法讀回。每次喚醒都會寫入 Bot 的運行歷史記錄，而沒有人在觀看的喚醒本身無法批准任何內容。",
     save: "儲存事件觸發器",
