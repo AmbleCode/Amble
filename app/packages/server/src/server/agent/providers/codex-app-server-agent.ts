@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { readCodexModelPages } from "./codex-model-pages.js";
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
@@ -4511,7 +4512,9 @@ export class CodexAppServerAgentSession implements AgentSession {
         throw new Error("Update Codex to 0.121.0 or newer to apply agent instruction updates.");
       }
 
-      const models = await client.request("model/list", {}, this.accountRecoveryTimeout(recovery));
+      const models = await readCodexModelPages((params) =>
+        client.request("model/list", params, this.accountRecoveryTimeout(recovery)),
+      );
       this.assertAccountRecoveryActive(recovery);
       this.speedModels = CodexModelListResponseSchema.parse(models).data ?? [];
       // An imported thread picks its Speed once its own model is known.
@@ -8282,7 +8285,9 @@ export class CodexAppServerAgentSession implements AgentSession {
     }
 
     if (!model || !thinkingOptionId) {
-      const modelResponse = toObjectRecord(await this.client.request("model/list", {}));
+      const modelResponse = toObjectRecord(
+        await readCodexModelPages((params) => this.client!.request("model/list", params)),
+      );
       const modelData = Array.isArray(modelResponse?.data) ? modelResponse.data : [];
       const models = modelData
         .map((m) => {
@@ -11381,8 +11386,10 @@ export class CodexAppServerAgentClient implements AgentClient {
       });
       if (!client) throw new Error("Codex app-server did not start");
 
-      const rawResponse = await runProviderRefreshActivity(context, "model/list", () =>
-        client!.request("model/list", {}),
+      const rawResponse = await readCodexModelPages((params) =>
+        runProviderRefreshActivity(context, "model/list", () =>
+          client!.request("model/list", params),
+        ),
       );
       const parsedResponse = CodexModelListResponseSchema.safeParse(rawResponse);
       const models = parsedResponse.success ? (parsedResponse.data.data ?? []) : [];
