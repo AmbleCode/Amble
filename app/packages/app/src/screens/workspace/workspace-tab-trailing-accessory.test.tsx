@@ -111,12 +111,7 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
     onSelect?: () => void;
     testID?: string;
   }) => (
-    <button
-      type="button"
-      data-testid={testID}
-      data-has-icon={Boolean(leading)}
-      onClick={onSelect}
-    >
+    <button type="button" data-testid={testID} data-has-icon={Boolean(leading)} onClick={onSelect}>
       {children}
     </button>
   ),
