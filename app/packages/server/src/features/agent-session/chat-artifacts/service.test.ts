@@ -272,6 +272,38 @@ describe("chat artifacts", () => {
     expect(readFileSync(copy, "utf8")).toBe("second");
   });
 
+  it("copies files of chats that work inside the host's own folder, and nothing else there", async () => {
+    const h = host();
+    const { timeline, service } = h.open();
+    const inHome = (...parts: string[]) => {
+      const target = path.join(h.home, ...parts);
+      mkdirSync(path.dirname(target), { recursive: true });
+      writeFileSync(target, parts.at(-1)!);
+      return target;
+    };
+    // Chats without a project, and Amble's worktrees, live under the host's folder.
+    const chat = inHome("chat-workspaces", "Chats", "notes.md");
+    const worktree = inHome("worktrees", "abc", "branch", "plan.md");
+    const state = inHome("config.md");
+    for (const [cwd, target] of [
+      [path.dirname(chat), chat],
+      [path.dirname(worktree), worktree],
+      [h.home, state],
+    ] as const) {
+      h.state.chat = { id: AGENT, cwd, archivedAt: null, internal: false };
+      await h.say(timeline, write(target));
+      await service.list(AGENT);
+    }
+    for (const target of [chat, worktree, state]) unlinkSync(target);
+
+    const { artifacts } = await service.list(AGENT);
+    expect(artifacts.map((a) => [a.label, a.availability])).toEqual([
+      ["notes.md", "copy"],
+      ["plan.md", "copy"],
+      ["config.md", "missing"],
+    ]);
+  });
+
   it("deletes an entry and its copy for good, never the project file", async () => {
     const h = host();
     const { timeline, service } = h.open();
