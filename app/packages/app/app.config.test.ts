@@ -241,6 +241,9 @@ describe("F-Droid shared-root Android autolinking", () => {
   const EXCLUDED_ANDROID_MODULES = [
     "expo-camera",
     "expo-notifications",
+    "expo-iap",
+    "expo-store-review",
+    "react-native-nitro-google-signin",
     "expo-dev-client",
     "expo-dev-launcher",
     "expo-dev-menu",
@@ -278,7 +281,7 @@ describe("F-Droid shared-root Android autolinking", () => {
   });
 
   async function createDisposableAppCopy() {
-    const { copyFileSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } =
+    const { copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } =
       await import("node:fs");
     const { tmpdir } = await import("node:os");
     const { join, resolve } = await import("node:path");
@@ -289,17 +292,27 @@ describe("F-Droid shared-root Android autolinking", () => {
     mkdirSync(join(androidDir, "app/src/main/res/values"), { recursive: true });
     mkdirSync(join(androidDir, "app/src/main/java/sh/paseo"), { recursive: true });
 
-    symlinkSync(resolve(__dirname, "../../node_modules"), join(workspaceRoot, "node_modules"));
-    symlinkSync(resolve(__dirname, "node_modules"), join(appDir, "node_modules"));
-    symlinkSync(resolve(__dirname, "modules"), join(appDir, "modules"));
-    symlinkSync(resolve(__dirname, "assets"), join(appDir, "assets"));
-    symlinkSync(resolve(__dirname, "plugins"), join(appDir, "plugins"));
-    symlinkSync(resolve(__dirname, "app.config.js"), join(appDir, "app.config.js"));
+    for (const directory of ["node_modules", "modules", "plugins", "assets"]) {
+      const source = resolve(__dirname, directory);
+      if (existsSync(source)) symlinkSync(source, join(appDir, directory), "junction");
+    }
     symlinkSync(
-      resolve(__dirname, "native-release-version.js"),
-      join(appDir, "native-release-version.js"),
+      resolve(__dirname, "../../node_modules"),
+      join(workspaceRoot, "node_modules"),
+      "junction",
     );
-    copyFileSync(resolve(__dirname, "package.json"), join(appDir, "package.json"));
+    for (const file of [
+      "app.config.js",
+      "amble-product.cjs",
+      "amble-version.json",
+      "age-assurance-config.cjs",
+      "age-assurance-policy.json",
+      "google-sign-in-config.cjs",
+      "native-release-version.js",
+      "package.json",
+    ]) {
+      copyFileSync(resolve(__dirname, file), join(appDir, file));
+    }
     writeFileSync(join(androidDir, "settings.gradle"), SETTINGS_GRADLE_TEMPLATE);
     writeFileSync(join(androidDir, "app/build.gradle"), APP_BUILD_GRADLE_TEMPLATE);
     writeFileSync(join(androidDir, "app/proguard-rules.pro"), "");
@@ -317,7 +330,7 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   async function runPrebuildAndroidAutolinkingMods(appDir: string, fdroidFlag: string | undefined) {
     const { execFileSync } = await import("node:child_process");
-    const env = { ...process.env };
+    const env = { ...process.env, APP_VARIANT: "development" };
     if (fdroidFlag === undefined) {
       delete env.PASEO_FDROID_BUILD;
     } else {
@@ -328,8 +341,8 @@ describe("F-Droid shared-root Android autolinking", () => {
       const { createRequire } = require("node:module");
       const requireFromExpo = createRequire(require.resolve("expo/package.json"));
       const requireFromExpoCli = createRequire(requireFromExpo.resolve("@expo/cli/package.json"));
-      const { getPrebuildConfigAsync } = requireFromExpoCli("@expo/prebuild-config");
       const { compileModsAsync } = requireFromExpoCli("@expo/config-plugins/build/plugins/mod-compiler.js");
+      const { getPrebuildConfigAsync } = requireFromExpoCli("@expo/prebuild-config");
       (async () => {
         const { exp } = await getPrebuildConfigAsync(process.argv[1], { platforms: ["android"] });
         exp.mods = {
@@ -386,7 +399,14 @@ describe("F-Droid shared-root Android autolinking", () => {
 
     try {
       const localModuleNames = readdirSync(resolve(__dirname, "modules"), { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
+        .filter((entry) => {
+          if (!entry.isDirectory()) return false;
+          const configPath = resolve(__dirname, "modules", entry.name, "expo-module.config.json");
+          return (
+            existsSync(configPath) &&
+            JSON.parse(readFileSync(configPath, "utf8")).platforms.includes("android")
+          );
+        })
         .map((entry) => entry.name)
         .sort();
       expect(localModuleNames.length).toBeGreaterThan(0);

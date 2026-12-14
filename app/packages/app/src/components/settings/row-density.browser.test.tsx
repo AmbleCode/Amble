@@ -58,6 +58,12 @@ function mountRows() {
   );
 }
 
+function chevronOf(testID: string): DOMRect {
+  const chevron = element(testID).querySelector("svg");
+  if (!chevron) throw new Error(`Missing chevron in ${testID}`);
+  return chevron.getBoundingClientRect();
+}
+
 function element(testID: string): HTMLElement {
   const found = document.querySelector(`[data-testid="${testID}"]`);
   if (!(found instanceof HTMLElement)) throw new Error(`Nothing rendered as ${testID}`);
@@ -187,9 +193,7 @@ describe("settings row density", () => {
     const rowEl = element("model-row");
     const labelTextEl = textNode("model-row", "Model");
     // Walk from the label text up to the PressRow content wrapper (direct child of the row).
-    // Under React Native Yoga (YGErrataAll / Errata::StretchFlexBasis), flexGrow: 1 on
-    // labelColumn inside an auto-basis row with flexShrink: 0 and maxWidth: "75%" inflates
-    // labelContent's computed flex-basis to 75% and squeezes trailingRow into 25%.
+    // A growing label wrapper can reserve the full 75% cap under native Yoga.
     const ancestors: HTMLElement[] = [];
     let current = labelTextEl.parentElement;
     while (current && current !== rowEl) {

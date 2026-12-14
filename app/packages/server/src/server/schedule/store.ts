@@ -245,7 +245,7 @@ export class ScheduleStore {
           }
           const cached = previousFiles.get(filePath);
           if (cached?.version === version) {
-            return { filePath, version, parsed: cached.parsed };
+            return { filePath, version, parsed: cached.parsed, retryQuarantine: false };
           }
           const content = await readScheduleFile(filePath);
           if (content === null) return null;
@@ -262,7 +262,7 @@ export class ScheduleStore {
             this.quarantinedFileCount += 1;
             return null;
           }
-          return { filePath, version, parsed };
+          return { filePath, version, parsed, retryQuarantine: /^\0+$/.test(content) };
         }),
     ).then((items) => items.filter((item) => item !== null));
     const schedules: StoredSchedule[] = [];
@@ -273,7 +273,7 @@ export class ScheduleStore {
         continue;
       }
       const { filePath, version, parsed } = file;
-      cachedFiles.set(filePath, { version, parsed });
+      if (!file.retryQuarantine) cachedFiles.set(filePath, { version, parsed });
       if (parsed.success) {
         schedules.push(structuredClone(parsed.data));
         continue;
