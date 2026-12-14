@@ -39,6 +39,7 @@ vi.mock("lucide-react-native", () => {
     Ellipsis: StubIcon,
     ExternalLink: StubIcon,
     Pencil: StubIcon,
+    Power: StubIcon,
     RotateCw: StubIcon,
     X: StubIcon,
   };
@@ -101,14 +102,21 @@ vi.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenuSeparator: () => <div role="separator" />,
   DropdownMenuItem: ({
     children,
+    leading,
     onSelect,
     testID,
   }: {
     children: React.ReactNode;
+    leading?: React.ReactNode;
     onSelect?: () => void;
     testID?: string;
   }) => (
-    <button type="button" data-testid={testID} onClick={onSelect}>
+    <button
+      type="button"
+      data-testid={testID}
+      data-has-icon={Boolean(leading)}
+      onClick={onSelect}
+    >
       {children}
     </button>
   ),
@@ -147,6 +155,9 @@ function renderAccessory(
     onCopyAgentId: vi.fn(),
     onCopyTerminalId: vi.fn(),
     onReloadAgent: vi.fn(),
+    onArchiveAgent: vi.fn(),
+    onUnloadAgent: vi.fn(),
+    onCloseFinishedAgents: vi.fn(),
     onRenameTab,
     onCloseTab: vi.fn(),
     onCloseTabsBefore: vi.fn(),
@@ -204,6 +215,17 @@ describe("MobileTabTrailingAccessory", () => {
     expect(capturedRootProps).toContainEqual({ compactMode: "sheet" });
     expect(capturedContentProps[0]?.sheetTitle).toBe("My session");
     expect(capturedContentProps[0]?.testID).toBe("workspace-tab-menu-agent_123");
+  });
+
+  it("gives every agent session action an icon", () => {
+    const rendered = renderAccessory(agentTab(), vi.fn());
+    current = rendered;
+
+    const items = [...document.querySelectorAll("[data-has-icon]")];
+    const ids = items.map((item) => item.getAttribute("data-testid"));
+    expect(ids).toContain(`${rendered.base}-unload-agent`);
+    expect(ids).toContain(`${rendered.base}-archive-agent`);
+    expect(items.filter((item) => item.getAttribute("data-has-icon") === "false")).toEqual([]);
   });
 
   it("reaches Rename for an agent session", () => {
