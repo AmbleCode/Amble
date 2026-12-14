@@ -1878,6 +1878,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/plugins/lifecycle/handlers.test.ts`
 - `packages/server/src/server/plugins/lifecycle/index.ts`
 - `packages/server/src/server/plugins/managed-source.posix.test.ts`
+- `packages/server/src/server/plugins/managed-source.ts`
 - `packages/server/src/server/plugins/managed-source/registry.ts`
 - `packages/server/src/server/plugins/managed-update.e2e.test.ts`
 - `packages/server/src/server/plugins/manifest.test.ts`

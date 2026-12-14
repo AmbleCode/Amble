@@ -4895,7 +4895,6 @@ faf4a6874e8e6788534ae1842a1759d399efad1e54b171992752f9cd80161bdd  app/packages/s
 94938124c435cb1ed61e03baa39bec2c54750766305695b7c999888668aa64e3  app/packages/server/src/server/plugins/internal-child.ts
 12ebabedf7f61bb8b39f00fe0ca036256b891b72a54d5ad0f2086c3c31709435  app/packages/server/src/server/plugins/lifecycle-archive.e2e.test.ts
 cc1fcb22f4f00134bfc6ad0bda9db09d08899eb8bf29cac4ad17058cdfc68e42  app/packages/server/src/server/plugins/lifecycle.real.e2e.test.ts
-907dd5b2b0dc7d0a7a5d56a4f883bd3d888d0bdbb099bc5935069ee446fcec66  app/packages/server/src/server/plugins/managed-source.ts
 c6360755a6d33d933ffb057e898cf1a61c26a5f90d9f1313a332d9d9c57cfd39  app/packages/server/src/server/plugins/managed-source/npm.ts
 e54550d93c4534dc66edcbf2a2cdca7606daf15376fe41c0aa3a0bf7a5221313  app/packages/server/src/server/plugins/plugin-process.test.ts
 5eab59c1c76b085c93133954a584f0b07a6c37e26fa5f59f7974294bae7ebced  app/packages/server/src/server/plugins/plugin-session-identity.ts
