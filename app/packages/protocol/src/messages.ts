@@ -650,6 +650,8 @@ import {
   PreviewAccessStateResponseSchema,
   PreviewAccessApproveResponseSchema,
   PreviewAccessRevokeResponseSchema,
+  PreviewAccessContentRequestSchema,
+  PreviewAccessContentResponseSchema,
 } from "./preview-access.js";
 import { PairedDeviceRequestSchema, PairedDeviceResponseSchema } from "./paired-devices.js";
 import {
@@ -5486,6 +5488,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   PreviewAccessApproveRequestSchema,
   PreviewAccessRevokeRequestSchema,
   PreviewAccessStateRequestSchema,
+  PreviewAccessContentRequestSchema,
   RenderedPreviewEngineResultSchema,
   ViewerAppRequestSchema,
   StreamDesktopConfigRequestSchema,
@@ -6430,6 +6433,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(previewAccessManagement): added 2026-10-09. Older hosts retain
         // local IPC sharing; remote owners must wait for this optional feature.
         previewAccessManagement: z.boolean().optional(),
+        // COMPAT(sharedContent): added in v0.2.6. Hosts without it offer apps and builds only;
+        // remove after 2027-06-13 once the supported host floor lists shared items.
+        sharedContent: z.boolean().optional(),
         // COMPAT(previewOverlayDirect): added in the v0.2.0 integration build. Advertise only
         // while an owner-overlay direct preview listener is live. A capable client then asks
         // for the overlay direct endpoint; older clients ignore the flag and stay relay-only.
@@ -11209,6 +11215,7 @@ type SessionOutboundMessageOptions = [
   typeof PreviewAccessApproveResponseSchema,
   typeof PreviewAccessRevokeResponseSchema,
   typeof PreviewAccessStateResponseSchema,
+  typeof PreviewAccessContentResponseSchema,
   typeof RenderedPreviewEngineAuthAbortSchema,
   typeof RenderedPreviewEngineAuthCompleteSchema,
   typeof RenderedPreviewEngineAuthStatusSchema,
@@ -11867,6 +11874,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   PreviewAccessApproveResponseSchema,
   PreviewAccessRevokeResponseSchema,
   PreviewAccessStateResponseSchema,
+  PreviewAccessContentResponseSchema,
   RenderedPreviewEngineAuthAbortSchema,
   RenderedPreviewEngineAuthCompleteSchema,
   RenderedPreviewEngineAuthStatusSchema,

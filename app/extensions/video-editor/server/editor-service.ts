@@ -428,6 +428,24 @@ export class VideoEditorService {
     });
   }
 
+  async listSharedContent(scope: VideoEditorProjectScope, context: PluginHandlerContext) {
+    await this.selected(scope, context);
+    const exports = await this.projects.listCompletedExports(scope);
+    return {
+      items: exports.slice(0, 256).map(({ job, output, title }) => ({
+        id: job.id,
+        title: `${title} (${output.name})`.slice(0, 200),
+        kind: "video" as const,
+        // Media keys are relative to the media store, which sits under the data directory.
+        file: `media/${output.key}`,
+        mimeType: output.mime === "video/mp4" ? ("video/mp4" as const) : ("video/webm" as const),
+        bytes: output.bytes,
+        durationSeconds: output.duration,
+        createdAt: job.updatedAt,
+      })),
+    };
+  }
+
   async startExport(
     scope: VideoEditorProjectScope,
     context: PluginHandlerContext,

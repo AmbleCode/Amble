@@ -208,6 +208,7 @@ import {
   connectAgentPreviewLifecycle,
   createAgentPreviewService,
 } from "../features/app-development/agent-preview-tools/index.js";
+import { SHARED_CONTENT_LIST_METHOD } from "../features/mobile-viewer/client-preview/index.js";
 import { createPairedDeviceManagement } from "../features/pairing/paired-device-management/index.js";
 import { isLocalOwnerPrincipalId } from "./authorization/local-owner.js";
 import {
@@ -3615,6 +3616,19 @@ async function assemblePaseoDaemon({
     serviceProxy,
     terminalManager,
     scripts: privatePreviewScripts,
+    sharedContentAddons: {
+      isRunning: (addonId) => pluginRuntime.isPluginRunning(addonId),
+      list: (addonId, scope) =>
+        pluginRuntime.invokePluginRpc(addonId, SHARED_CONTENT_LIST_METHOD, scope),
+      onChange: (listener) => {
+        const stopPlugins = pluginRuntime.subscribe(listener);
+        const stopConfig = daemonConfigStore.onChange(listener);
+        return () => {
+          stopPlugins();
+          stopConfig();
+        };
+      },
+    },
     streamSources: async () => daemonConfigStore.get().remoteDesktop?.streamApps ?? [],
     offerRoute: () => ({
       ...buildRemoteOffer(),

@@ -4965,6 +4965,7 @@ export class Session {
   private dispatchPublishMessage(msg: SessionInboundMessage): Promise<void> | null {
     if (
       msg.type === "preview.access.state.request" ||
+      msg.type === "preview.access.content.request" ||
       msg.type === "preview.access.approve.request" ||
       msg.type === "preview.access.revoke.request"
     )

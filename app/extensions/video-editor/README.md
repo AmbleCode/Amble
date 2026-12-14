@@ -710,10 +710,17 @@ per-extension MCP server.
   (listing is not installation). The catalogue's package icon copy
   `assets/video-editor.png` must be an exact copy of `assets/icon.png`.
 
-## Sharing (not implemented)
+## Sharing a finished video (watch only)
 
-Owner-chosen, watch-only sharing of an edited video through the existing Share app flow
-is designed but not built; it needs host-side changes outside this package. See
-the design and release gates.
-Extension agent tools stay owner-only. Nothing in this extension creates a URL or
-invitation.
+The owner can share one completed export through Amble's app-only invitation, the same link
+a shared app gets. The viewer sees a watch page with that one video. They get no editor, no
+other file and no agent tools.
+
+This add-on only answers `shared_content_list`, which lists completed exports and is not an
+agent tool. Amble's host creates the link, serves the file and ends viewing when the owner
+stops sharing, revokes the viewer or turns this add-on off
+(`app/packages/server/src/features/mobile-viewer/client-preview/shared-content.ts`).
+The host has to be online while someone watches. Choosing a video in the Share sheet is not
+built yet.
+
+Live playback of an unexported project is not shared: the editor renders it in the browser.

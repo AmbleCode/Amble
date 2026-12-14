@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm, writeFile, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
@@ -297,6 +297,22 @@ describe("video editor service", () => {
     const outputKey = completed.job.output?.key ?? "";
     const output = await f.service.readMediaChunk(scope, context(), outputKey, 0, 10);
     expect(output.length).toBe(3);
+
+    // Shared Content offers the finished file, addressed inside the add-on's data directory.
+    const shared = await f.service.listSharedContent(scope, context());
+    expect(shared.items).toEqual([
+      expect.objectContaining({
+        id: started.job.id,
+        kind: "video",
+        mimeType: "video/webm",
+        bytes: 3,
+        file: `media/${outputKey}`,
+      }),
+    ]);
+    expect(await readFile(path.join(f.root, ...shared.items[0]!.file.split("/")))).toHaveLength(3);
+    await expect(
+      f.service.listSharedContent({ ...scope, projectId: "another-project" }, context()),
+    ).rejects.toThrow("VIDEO_EDITOR_SCOPE_DENIED");
 
     const f2 = await fixture();
     const bytes2 = new Uint8Array([1]);
