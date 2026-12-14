@@ -39,7 +39,9 @@ async function refocusConnectedTab(page: Page): Promise<void> {
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
 }
 
-async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
+// The default host is only held back for the one page load after seeding, so each opener below
+// seeds and then loads its page once.
+async function seedReconnectHost(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
   await page.goto("/");
   await seedSavedSettingsHosts(page, [
     {
@@ -48,6 +50,10 @@ async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise
       endpoint: `127.0.0.1:${daemon.port}`,
     },
   ]);
+}
+
+async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
+  await seedReconnectHost(page, daemon);
   await page.goto(`/settings/hosts/${daemon.serverId}/daemon`);
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
 }
@@ -55,7 +61,7 @@ async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise
 // A computer's name is edited on its page under Computers. The route marked active there is the
 // same "online" connection state the daemon page shows as "Online".
 async function openClientHost(page: Page, daemon: IsolatedHostDaemon): Promise<Locator> {
-  await openHostOverview(page, daemon);
+  await seedReconnectHost(page, daemon);
   await page.goto(`/settings/device-hosts/${daemon.serverId}`);
   const activeRoute = page
     .getByTestId("host-page-connections-card")
