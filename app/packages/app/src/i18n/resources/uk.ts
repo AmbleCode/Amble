@@ -53,6 +53,7 @@ import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
@@ -155,6 +156,7 @@ const ukBase = {
   botCurator: botsHermesResources["uk"].curator,
   botImport: botsHermesResources["uk"].import,
   scheduleRunOn: scheduleRunOnResources["uk"],
+  setupWalkthrough: setupWalkthroughResources["uk"],
   botsActions: botsActionsResources["uk"],
   dependencyAlerts: dependencyAlertsResources["uk"],
   publicLinks: publicLinkResources["uk"],

@@ -29,6 +29,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { dependencyAlertsResources } from "./dependency-alerts";
 import { publicLinkResources } from "./public-links";
@@ -55,6 +56,7 @@ export const zhCNLocalePorted = {
   botCurator: botsHermesResources["zh-CN"].curator,
   botImport: botsHermesResources["zh-CN"].import,
   scheduleRunOn: scheduleRunOnResources["zh-CN"],
+  setupWalkthrough: setupWalkthroughResources["zh-CN"],
   botsActions: botsActionsResources["zh-CN"],
   dependencyAlerts: dependencyAlertsResources["zh-CN"],
   publicLinks: publicLinkResources["zh-CN"],

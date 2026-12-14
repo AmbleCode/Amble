@@ -12,6 +12,7 @@ import {
   goToSetupStep,
   hostGivesAgentsPaseoTools,
   hostToolGroups,
+  keepDeviceName,
   leaveAddonsStep,
   openAppAsNewUser,
   openRelayPairingFromSetup,
@@ -72,6 +73,8 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
 
     await test.step("Providers shows the same provider list as Settings", async () => {
       await continueSetup(page);
+      await expectSetupStep(page, "Name this computer");
+      await keepDeviceName(page);
       await expectSetupStep(page, "Your agents");
       await expect(setupModal(page).getByTestId("host-page-providers-card")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("2-providers.png") });
@@ -200,13 +203,15 @@ test("changing the theme keeps the setup window in place on every step", async (
 
     for (const title of [
       "Welcome to Amble",
+      "Name this computer",
       "Your agents",
       "Add your projects",
       "Let agents use Amble",
       "Add-ons",
       "Take your agents with you",
     ]) {
-      if (title === "Take your agents with you") {
+      if (title === "Your agents") await keepDeviceName(page);
+      else if (title === "Take your agents with you") {
         await leaveAddonsStep(setupModal(page), "Continue");
       } else if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
@@ -386,8 +391,9 @@ test("an existing user only sees setup when they ask for it", async ({ page }) =
 
     await showSetupAgainFromSettings(page);
     await expectSetupStep(page, "Welcome to Amble");
-    await expect(setupModal(page).getByRole("tab", { name: "Appearance" })).toHaveAttribute(
-      "aria-selected",
+    await setupModal(page).getByTestId("onboarding-step-menu").click();
+    await expect(page.getByTestId("onboarding-step-appearance")).toHaveAttribute(
+      "aria-checked",
       "true",
     );
   } finally {
@@ -508,6 +514,8 @@ test("in the compact layout, Orchestration applies its switches before setup fin
     await openAppAsNewUser(page, host);
     await step("Welcome to Amble");
     await primary("Continue").click();
+    await step("Name this computer");
+    await primary("Keep current name").click();
     await step("Your agents");
     await primary("Continue").click();
     await step("Add your projects");
