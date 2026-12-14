@@ -135,6 +135,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(comparison).toContainText("Committed");
       const body = panel.getByTestId("diff-file-0-body");
       // The diff is painted on a canvas, so read the base side's removed line through Copy line.
+      const readClipboard = () => page.evaluate(() => navigator.clipboard.readText());
       const expectBaseLine = async (contents: string) => {
         await expect(async () => {
           await page.keyboard.press("Escape");
@@ -149,9 +150,7 @@ for (const theme of ["light", "dark"] as const) {
           const copyLine = page.getByRole("menuitem", { name: "Copy line", exact: true });
           await expect(copyLine).toBeEnabled({ timeout: 1000 });
           await copyLine.click();
-          await expect
-            .poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 1000 })
-            .toBe(contents);
+          await expect.poll(readClipboard, { timeout: 1000 }).toBe(contents);
         }).toPass({ timeout: 30_000 });
       };
       await expectBaseLine("export const value = 0;");
