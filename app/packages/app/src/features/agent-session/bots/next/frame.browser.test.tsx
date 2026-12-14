@@ -303,12 +303,12 @@ describe("the new Bots layout", () => {
         tab.getAttribute("aria-label"),
       );
       expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on the list, not on a chat it was not asked for, with no message box;
-      // Needs you is its own tab.
+      // A phone opens on the list, not on a chat it was not asked for, with Home's message box
+      // leading it; Needs you is its own tab.
       expect(testId("bots-next-column")).not.toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
       const column = testId("bots-next-column")!;
-      expect(testId("bot-home-start")).toBeNull();
+      expect(column.contains(testId("bot-home-start"))).toBe(true);
       expect(column.contains(testId("bot-board-add"))).toBe(true);
       expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
@@ -613,7 +613,7 @@ describe("the new Bots layout", () => {
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
   });
 
-  for (const width of [1440]) {
+  for (const width of [1440, 390]) {
     it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
       const { openInCurrent } = await mount({}, width);
       const input = page.getByTestId("bot-home-input");
@@ -639,6 +639,7 @@ describe("the new Bots layout", () => {
     await mount({ data: saved({ selectedDotId: "writer" }) }, 390, "dark", insets);
     const below = (node: Element) =>
       expect(node.getBoundingClientRect().top).toBeGreaterThanOrEqual(insets.top);
+    below(testId("bot-home-start")!);
     below(testId("bot-board-overview")!);
     for (const tab of document.querySelectorAll('[role="tab"]')) {
       expect(tab.getBoundingClientRect().bottom).toBeLessThanOrEqual(900 - insets.bottom);

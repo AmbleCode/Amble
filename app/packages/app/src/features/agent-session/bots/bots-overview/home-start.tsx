@@ -135,8 +135,8 @@ export function HomeStart({
         </View>
         <Text style={styles.note} testID="bot-home-note">
           {targetName
-            ? t("Opens {{name}}'s chat with this ready. Nothing is sent yet.", { name: targetName })
-            : t("Choose a Bot, then write your message. Nothing is sent yet.")}
+            ? t("Opens {{name}}'s chat. Nothing is sent yet.", { name: targetName })
+            : t("Nothing is sent yet.")}
         </Text>
       </View>
       {suggestions.length > 0 ? (
