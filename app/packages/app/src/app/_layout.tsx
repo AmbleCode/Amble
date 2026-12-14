@@ -93,6 +93,7 @@ import { KeyboardShortcutsDialog } from "@/components/keyboard-shortcuts-dialog"
 import { ChangelogHost } from "@/changelog";
 import { OnboardingHost } from "@/onboarding/onboarding-host";
 import { useIsSetupDecisionPending } from "@/onboarding/use-setup-decision-pending";
+import { SharedChatsHost } from "@/features/conversations/workspace-share/shared-chats-host";
 import { AppDiagnosticHost } from "@/components/app-diagnostic-host";
 import { AppearanceStyleBoundary } from "@/components/appearance-style-boundary";
 import { LeftSidebar } from "@/components/left-sidebar";
@@ -695,6 +696,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         <CommandCenter />
         <WorkspaceSwitcherHud />
         <AddProjectFlowHost />
+        <SharedChatsHost />
         <HostChooserModal />
         <HostConfirmationSheet />
         <PluginExecutionApprovalSheet />

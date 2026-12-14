@@ -113,6 +113,15 @@ When it ends:
   once a computer is connected or a shared chat is already saved. A pasted shared-chat link still
   works from "Paste pairing link", so a person who was sent a link can always join.
 
+- **SC-G1 A joined chat is listed under Shared.** It has a row in the sidebar's Shared group and
+  opens on the standard chat screen. It is a view in the guest's app: no workspace, folder or
+  daemon session is made on either computer, so SL-5 is unchanged.
+- **SC-G2 An ended share leaves by itself.** At expiry or revocation the row closes and the saved
+  link is deleted. A link revoked while the app was closed is deleted at the next start, when the
+  computer answers. A link past its end is deleted unless the computer says it was renewed.
+- **SC-G3 An unsent message is not dropped silently.** The guest is warned before the end and is
+  offered the text to copy after it.
+
 ## Where each rule is proved
 
 Paths are under `packages/server/src/features/conversations/workspace-share/` unless noted.
@@ -127,6 +136,7 @@ rules in more depth.
 | SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
 | SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
 | SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/paseo-tools-registration.test.ts` for the tool refusal                                             |
+| SC-G1, SC-G2, SC-G3          | `packages/app/src/features/conversations/workspace-share/live-chats.test.ts`                                                                |
 | SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 
 ## Compatibility

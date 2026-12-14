@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
+import { SharedSidebarSection } from "@/features/conversations/workspace-share/shared-sidebar-section";
 import { useAddHost } from "@/hosts/add-host";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import {
@@ -756,6 +757,7 @@ function MobileSidebar({
 
         <SidebarViewSlot dismiss={handleWorkspacePress}>
           <SidebarToastRegion active={active}>
+            <SharedSidebarSection />
             {isInitialLoad && !hasActiveHostFilter ? (
               <SidebarAgentListSkeleton />
             ) : (
@@ -1013,6 +1015,7 @@ function DesktopSidebar({
           <View style={styles.workspaceRoom}>
             <SidebarViewSlot dismiss={closeSidebar}>
               <SidebarToastRegion active={active}>
+                <SharedSidebarSection />
                 {isInitialLoad && !hasActiveHostFilter ? (
                   <SidebarAgentListSkeleton />
                 ) : (
