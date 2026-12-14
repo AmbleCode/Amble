@@ -1,0 +1,12 @@
+name = "amble-app"
+compatibility_date = "2026-09-10"
+workers_dev = true
+# COMPAT(ambleDomain): app.lyrestudio.net keeps serving for existing invitation links.
+routes = [
+  { pattern = "app.amblecode.com", custom_domain = true },
+  { pattern = "app.lyrestudio.net", custom_domain = true },
+]
+
+# Pass the validated export directory with --assets.
+[assets]
+not_found_handling = "single-page-application"

@@ -1,0 +1,125 @@
+name: Deploy Web App
+
+# Builds the browser client that talks to a person's own computer through
+# pairing and the relay. The default dispatch is a dry run: build, verify and
+# upload the export. Deployment requires `deploy: true`, a reviewed
+# desktop-vX.Y.Z tag and the owner's approval of the `amble-web-app`
+# environment (required reviewer, desktop-v* tags).
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the verified export to the amble-app Cloudflare Worker
+        type: boolean
+        default: false
+
+concurrency:
+  group: deploy-web-app
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify
+    if: github.repository == 'AmbleCode/Amble'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Install foundation workspace
+        run: npm --prefix app ci --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare locked dependencies
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+
+      - name: Build app dependencies
+        run: npm --prefix app run build:app-deps
+
+      - name: Install Chromium for the export check
+        working-directory: app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+
+      - name: Build browser export
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: node scripts/build-amble-browser.mjs
+
+      - name: Verify browser export
+        run: |
+          set -euo pipefail
+          export_dir="$(find output/amble-browser -maxdepth 1 -mindepth 1 -type d | sort | tail -1)"
+          node scripts/verify-amble-browser.mjs "$export_dir"
+          echo "::group::Export size"
+          du -sh "$export_dir"
+          find "$export_dir" -type f -printf '%s %p\n' | sort -nr | head -5
+          echo "::endgroup::"
+          largest="$(find "$export_dir" -type f -printf '%s %p\n' | sort -nr | head -1)"
+          bytes="${largest%% *}"
+          if (( bytes > 25 * 1024 * 1024 )); then
+            echo "::warning::Largest asset is ${bytes} bytes; Cloudflare rejects assets over 25 MiB. The publish job will refuse this export."
+          fi
+          echo "AMBLE_WEB_EXPORT=$export_dir" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: amble-browser-export
+          path: output/amble-browser
+          retention-days: 7
+
+  deploy:
+    name: Publish to Cloudflare
+    if: inputs.deploy && startsWith(github.ref, 'refs/tags/desktop-v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: amble-web-app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.19.0'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: amble-browser-export
+          path: output/amble-browser
+
+      - name: Publish verified export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          export_dir="$(find output/amble-browser -maxdepth 1 -mindepth 1 -type d | sort | tail -1)"
+          test -f "$export_dir/index.html"
+          largest="$(find "$export_dir" -type f -printf '%s %p\n' | sort -nr | head -1)"
+          bytes="${largest%% *}"
+          if (( bytes > 25 * 1024 * 1024 )); then
+            echo "::error::Largest asset is ${bytes} bytes; Cloudflare rejects assets over 25 MiB."
+            exit 1
+          fi
+          npx --yes wrangler@4.129.0 deploy \
+            --cwd deploy/browser \
+            --config wrangler.toml \
+            --assets "$(realpath "$export_dir")"
