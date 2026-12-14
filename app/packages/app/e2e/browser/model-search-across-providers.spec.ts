@@ -338,7 +338,14 @@ test.describe("Cross-provider model search", () => {
         expect(profilesBox && modelBox && profilesBox.y < modelBox.y).toBe(true);
 
         // Open Model: Profiles is extracted onto Home, and provider headers keep exact geometry when collapsed.
+        // The selection sits in the Claude group, which is a row with its own page, so every
+        // provider section starts closed.
         await modelRowButton.click();
+        await expect(
+          page.getByTestId("model-provider-direct-key-source:connections:claude"),
+        ).toBeVisible();
+        await expect(page.getByTestId("compact-model-list")).toHaveCount(0);
+        await page.getByTestId("model-provider-mock").click();
         await expect(page.getByTestId("compact-model-list")).toBeVisible();
         await expect(page.getByTestId("model-picker-rail-profiles")).toHaveCount(0);
         const expandedHeader = page.locator('[data-testid^="model-provider-section-"]').first();
@@ -459,8 +466,11 @@ test.describe("Cross-provider model search", () => {
         await page.setViewportSize({ width: 390, height: 800 });
         await page.getByTestId("combined-model-selector").filter({ visible: true }).first().click();
         await expect(page.getByTestId("agent-controls-model")).toBeVisible();
-        await startScrollSampling(page, "compact-model-list");
         await page.getByTestId("agent-controls-model").click();
+        // The selection's connection sits in the Claude group, whose page lists its connections.
+        await page.getByTestId("model-provider-direct-key-source:connections:claude").click();
+        await startScrollSampling(page, "compact-model-list");
+        await page.getByTestId(`model-provider-${LARGE_CATALOG.id}`).click();
         const samples = await readScrollSamples(page, "compact-model-list");
         expect(samples[0]).toBeGreaterThan(0);
         const listBox = await page.getByTestId("compact-model-list").boundingBox();

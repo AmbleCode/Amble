@@ -77,10 +77,14 @@ for (const [width, colorScheme] of [
       await expect(keyword).toBeVisible();
       await expect(output).toBeVisible();
       // The compact composer folds the model label away; the selector itself proves this
-      // agent's controls survived the reload at both widths.
+      // agent's controls survived the reload there.
       await expect(
         page.getByTestId("combined-model-selector").filter({ visible: true }).first(),
       ).toBeVisible();
+      if (width >= 900)
+        await expect(
+          page.getByTestId("combined-model-selector").filter({ visible: true }).first(),
+        ).toContainText("e2e-fast-stream");
       await expect(page.getByText("Reconnecting to host", { exact: true })).toBeHidden();
       await expect(page.getByText("Updating messages", { exact: true })).toBeHidden();
       await page.screenshot({ path: testInfo.outputPath(`shell-${colorScheme}-${width}.png`) });

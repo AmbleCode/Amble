@@ -120,6 +120,11 @@ export function ComposerQueueTrack({
     [model, sendBehavior, onError],
   );
 
+  // The host refuses to change its queue without write access, so offer no control that would fail.
+  const canControl = useSessionStore(
+    (state) =>
+      state.sessions[serverId]?.serverInfo?.permissions?.includes("workspace.write") !== false,
+  );
   // COMPAT(agentQueueReorder): added in Amble 0.2.6, remove gate after 2027-12-01.
   const canReorder = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.agentQueueReorder === true,
@@ -145,14 +150,15 @@ export function ComposerQueueTrack({
         agentId={agentId}
         row={row}
         // A row on its way to the agent stays put, and older hosts cannot move any.
-        place={canReorder && row.movable ? place : null}
+        place={canControl && canReorder && row.movable ? place : null}
         isDragging={isDragging}
+        canControl={canControl}
         onEdit={handleEdit}
         onCancel={handleCancel}
         onSendNow={handleSendNow}
       />
     ),
-    [agentId, canReorder, handleCancel, handleEdit, handleSendNow, serverId],
+    [agentId, canControl, canReorder, handleCancel, handleEdit, handleSendNow, serverId],
   );
 
   const failedToLoad = queue.status === "error";
@@ -225,6 +231,7 @@ function QueueRow({
   row,
   place,
   isDragging,
+  canControl,
   onEdit,
   onCancel,
   onSendNow,
@@ -234,6 +241,7 @@ function QueueRow({
   row: QueueRowView;
   place: QueuePlace | null;
   isDragging?: boolean;
+  canControl: boolean;
   onEdit: (messageId: string) => void;
   onCancel: (messageId: string) => void;
   onSendNow: (messageId: string) => void;
@@ -285,37 +293,39 @@ function QueueRow({
           </View>
         ) : null}
       </View>
-      <View style={styles.actions}>
-        {row.canEdit ? (
+      {canControl ? (
+        <View style={styles.actions}>
+          {row.canEdit ? (
+            <ToolbarButton
+              label={t("composer.queue.edit")}
+              tooltipSide="top"
+              compact={isCompact}
+              disabled={row.disabled}
+              onPress={handleEdit}
+            >
+              <ThemedPencil size={iconSize} uniProps={mutedIconColorMapping} />
+            </ToolbarButton>
+          ) : null}
           <ToolbarButton
-            label={t("composer.queue.edit")}
+            label={t("composer.queue.sendNow")}
             tooltipSide="top"
             compact={isCompact}
             disabled={row.disabled}
-            onPress={handleEdit}
+            onPress={handleSendNow}
           >
-            <ThemedPencil size={iconSize} uniProps={mutedIconColorMapping} />
+            <ThemedArrowUp size={iconSize} uniProps={mutedIconColorMapping} />
           </ToolbarButton>
-        ) : null}
-        <ToolbarButton
-          label={t("composer.queue.sendNow")}
-          tooltipSide="top"
-          compact={isCompact}
-          disabled={row.disabled}
-          onPress={handleSendNow}
-        >
-          <ThemedArrowUp size={iconSize} uniProps={mutedIconColorMapping} />
-        </ToolbarButton>
-        <ToolbarButton
-          label={t("composer.queue.cancel")}
-          tooltipSide="top"
-          compact={isCompact}
-          disabled={row.disabled}
-          onPress={handleCancel}
-        >
-          <ThemedX size={iconSize} uniProps={mutedIconColorMapping} />
-        </ToolbarButton>
-      </View>
+          <ToolbarButton
+            label={t("composer.queue.cancel")}
+            tooltipSide="top"
+            compact={isCompact}
+            disabled={row.disabled}
+            onPress={handleCancel}
+          >
+            <ThemedX size={iconSize} uniProps={mutedIconColorMapping} />
+          </ToolbarButton>
+        </View>
+      ) : null}
     </QueueCard>
   );
 }

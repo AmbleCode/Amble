@@ -256,30 +256,6 @@ async function replayMutation(
   }
 }
 
-async function replayStageAndInspect(
-  wire: ReturnType<typeof captureReplayWire>,
-  click: () => Promise<void>,
-) {
-  const waiting = wire.watchStageInspection();
-  try {
-    await click();
-    const stage = await waiting.stage;
-    wire.acknowledgements.push({
-      kind: "stage",
-      elapsedMilliseconds: stage.elapsedMilliseconds,
-      within10SecondTarget: stage.elapsedMilliseconds <= 10000,
-    });
-    const inspection = await waiting.inspection;
-    wire.acknowledgements.push({
-      kind: "replayInspect",
-      elapsedMilliseconds: inspection.elapsedMilliseconds,
-      within10SecondTarget: inspection.elapsedMilliseconds <= 10000,
-    });
-  } finally {
-    waiting.dispose();
-  }
-}
-
 async function plannedJournalEvidence() {
   const home = process.env.E2E_PASEO_HOME;
   const basename = home ? path.basename(home) : "";
@@ -359,7 +335,7 @@ test.afterEach(async () => {
   await githubPanel.dispose();
 });
 
-test("Native guided replay reviews exact host plan, resolves a version without staging, and retains recovery", async ({
+test("Native guided replay reviews and saves the exact host plan without applying it", async ({
   page,
 }) => {
   test.setTimeout(240_000);
@@ -469,120 +445,10 @@ test("Native guided replay reviews exact host plan, resolves a version without s
     });
     expect(git(["rev-parse", "HEAD"]).trim()).toBe(originalHead);
     expect(git(["diff", "--cached"]).trim()).toBe("");
-    await plan.getByTestId("git-replay-start-review").click();
-    const confirmation = page.getByTestId("git-tools-confirm-sheet").filter({ visible: true });
-    await expect(confirmation.getByTestId("git-tools-confirm-submit")).toBeDisabled();
+    // Start is not released (same as 0.2.5), so the reviewed plan stays saved and unapplied.
+    await expect(plan.getByTestId("git-replay-start-review")).toHaveCount(0);
     expect(git(["rev-parse", "HEAD"]).trim()).toBe(originalHead);
-    await confirmation.getByTestId("git-tools-confirm-acknowledge").click();
-    await replayMutation(wire, "replayStart", () =>
-      confirmation.getByTestId("git-tools-confirm-submit").click(),
-    );
-    await expect(tools.getByTestId("git-tools-operation-banner")).toContainText(
-      "Resolve replay conflicts",
-      { timeout: 10_000 },
-    );
-    let paused!: Awaited<ReturnType<ReplayClient["workspaceGitToolsReplayInspect"]>>;
-    await expect
-      .poll(
-        async () => {
-          paused = await client!.workspaceGitToolsReplayInspect(workspace.workspaceId);
-          return paused.phase;
-        },
-        { timeout: 30_000 },
-      )
-      .toBe("conflicts");
-    expect(paused.plan?.revision).toBe(saved.plan?.revision);
-    expect(paused.recovery).toBeDefined();
-    expect(git(["rev-parse", paused.recovery!.name]).trim()).toBe(originalHead);
-    await selectRepositorySection(page, "changes");
-    await tools.getByRole("button", { name: "More \u00b7 conflict.txt", exact: true }).click();
-    await page.getByText("Compare versions", { exact: true }).filter({ visible: true }).click();
-    const versions = page.getByTestId("git-conflict-versions").filter({ visible: true });
-    await expect(versions).toBeVisible();
-    const actualVersions = await client.workspaceGitToolsConflictVersions(workspace.workspaceId, {
-      path: "conflict.txt",
-    });
-    const incoming = actualVersions.versions.find((version) => version.side === "theirs");
-    expect(incoming?.kind).toBe("text");
-    expect(incoming?.text).toBe("Feature content\n");
-    await versions.getByRole("button", { name: actualVersions.labels.theirs, exact: true }).click();
-    const unmergedBefore = git(["ls-files", "-u", "--", "conflict.txt"]);
-    await versions.getByTestId("git-conflict-use-version").click();
-    expect(git(["ls-files", "-u", "--", "conflict.txt"])).toBe(unmergedBefore);
-    await replayMutation(wire, "conflictUseVersion", () =>
-      confirmation.getByTestId("git-tools-confirm-submit").click(),
-    );
-    await expect.poll(async () => readFile(conflictFile, "utf8")).toBe("Feature content\n");
-    expect(git(["ls-files", "-u", "--", "conflict.txt"])).toBe(unmergedBefore);
-    await versions.getByRole("button", { name: "\u2039 All files", exact: true }).click();
-    await replayStageAndInspect(wire, () =>
-      tools.getByTestId("git-tools-stage-toggle-working-conflict.txt").click(),
-    );
-    await expect.poll(() => git(["ls-files", "-u", "--", "conflict.txt"])).toBe("");
-    await replayMutation(wire, "replayContinue", () =>
-      tools.getByTestId("git-replay-action-continue").click(),
-    );
-    await expect(tools.getByTestId("git-tools-operation-banner")).toContainText(
-      "Paused to edit a commit",
-      { timeout: 10_000 },
-    );
-    await expect
-      .poll(
-        async () => (await client!.workspaceGitToolsReplayInspect(workspace.workspaceId)).phase,
-        { timeout: 30_000 },
-      )
-      .toBe("edit");
-    await writeFile(editFile, "Edited staged content\n");
-    await page.getByTestId("repository-refresh").filter({ visible: true }).last().click();
-    await replayStageAndInspect(wire, () =>
-      tools.getByTestId("git-tools-stage-toggle-working-edit.txt").click(),
-    );
-    await expect.poll(() => git(["show", ":edit.txt"])).toBe("Edited staged content\n");
-    await tools.getByTestId("git-replay-action-edit-commit").click();
-    const edit = page.getByTestId("git-replay-edit-sheet").filter({ visible: true });
-    await edit.getByRole("textbox", { name: "Summary", exact: true }).fill("Reviewed edit summary");
-    await edit
-      .getByRole("textbox", { name: "Description", exact: true })
-      .fill("Reviewed edit body");
-    await replayMutation(wire, "replayEditCommit", () =>
-      edit.getByTestId("git-replay-edit-submit").click(),
-    );
-    await expect(tools.getByTestId("git-replay-action-continue")).toBeEnabled({ timeout: 10_000 });
-    let edited!: Awaited<ReturnType<ReplayClient["workspaceGitToolsReplayInspect"]>>;
-    await expect
-      .poll(
-        async () => {
-          edited = await client!.workspaceGitToolsReplayInspect(workspace.workspaceId);
-          return edited.allowedActions.includes("continue");
-        },
-        { timeout: 30_000 },
-      )
-      .toBe(true);
-    expect(edited.phase).toBe("edit");
-    await replayMutation(wire, "replayContinue", () =>
-      tools.getByTestId("git-replay-action-continue").click(),
-    );
-    await expect(tools.getByTestId("git-tools-operation-banner")).toContainText(
-      "Rewrite finished",
-      { timeout: 10_000 },
-    );
-    await expect
-      .poll(
-        async () => (await client!.workspaceGitToolsReplayInspect(workspace.workspaceId)).phase,
-        { timeout: 30_000 },
-      )
-      .toBe("completed");
-    expect(git(["log", "-2", "--format=%B"])).toContain(
-      "Reviewed reword summary\n\nReviewed body\nSecond body line",
-    );
-    expect(git(["log", "-1", "--format=%B"]).trim()).toBe(
-      "Reviewed edit summary\n\nReviewed edit body",
-    );
-    expect(git(["show", "HEAD:conflict.txt"])).toBe("Feature content\n");
-    expect(git(["show", "HEAD:edit.txt"])).toBe("Edited staged content\n");
-    expect(git(["diff", "--cached"]).trim()).toBe("");
-    expect(git(["diff"]).trim()).toBe("");
-    expect(git(["rev-parse", paused.recovery!.name]).trim()).toBe(originalHead);
+    await plan.getByRole("button", { name: "Close", exact: true }).click();
     await page.setViewportSize({ width: 390, height: 844 });
     const compact = await toolsPanel(page);
     await selectRepositorySection(page, "changes");
@@ -590,12 +456,12 @@ test("Native guided replay reviews exact host plan, resolves a version without s
       "Keep this manual draft through replay",
     );
     await test.info().attach("host-replay-review-provenance", {
-      body: JSON.stringify({ hostIds, saved, paused, actualVersions }),
+      body: JSON.stringify({ hostIds, saved }),
       contentType: "application/json",
     });
     await attachReplayWire(wire);
     await compact.screenshot({
-      path: test.info().outputPath("native-replay-completed-compact.png"),
+      path: test.info().outputPath("native-replay-saved-compact.png"),
     });
   } catch (error) {
     await attachReplayWire(wire).catch(() => {});

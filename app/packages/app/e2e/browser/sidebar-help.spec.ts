@@ -4,11 +4,9 @@ import { gotoAppShell, openSettings } from "../support/helpers/app";
 import { openSettingsSection } from "../support/helpers/settings";
 import {
   allChangesToggle,
-  hideAllChanges,
   openWhatsNew,
   release,
   serveChangelog,
-  showAllChanges,
 } from "../support/helpers/changelog";
 import { openSidebarHelp } from "../support/helpers/quick-access";
 
@@ -91,7 +89,7 @@ test("opens troubleshooting and support destinations", async ({ page }) => {
 });
 
 test("renders the changelog in the app and links the website", async ({ page }) => {
-  // Highlights, a section name the app has never seen, a callout, and a fenced
+  // An opening note, a section name the app has never seen, a callout, and a fenced
   // sample whose contents look like a release heading.
   await serveChangelog(page, [
     {
@@ -121,27 +119,17 @@ test("renders the changelog in the app and links the website", async ({ page }) 
   const latest = release(sheet, "9.1.0");
   const older = release(sheet, "9.0.0");
 
-  await test.step("leads a release with its highlights and tucks the rest away", async () => {
+  // A published release record is one card with its notes whole: nothing in the body is
+  // split into highlights and sections, and no heading inside it can start another release.
+  await test.step("shows each published release with its notes whole", async () => {
     await expect(latest.getByText("March 4, 2026", { exact: true })).toBeVisible();
     await expect(latest.getByText("Headline release note.")).toBeVisible();
-    await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
-    await expect(latest.getByText("Fixed a crash")).toHaveCount(0);
-  });
-
-  await test.step("shows every section on request and tucks them away again", async () => {
-    await showAllChanges(latest);
+    await expect(latest.getByText("Read this before upgrading.")).toBeVisible();
     await expect(latest.getByText("Sparkles", { exact: true })).toBeVisible();
     await expect(latest.getByText("Added a brand new thing")).toBeVisible();
-    await expect(latest.getByText("Read this before upgrading.")).toBeVisible();
-    await expect(latest.getByText("Fixed a crash")).toBeVisible();
+    await expect(latest.getByText("## 0.0.0 - 1999-01-01")).toBeVisible();
     await expect(release(sheet, "0.0.0")).toHaveCount(0);
-
-    await hideAllChanges(latest);
-    await expect(latest.getByText("Added a brand new thing")).toHaveCount(0);
-    await expect(latest.getByText("Headline release note.")).toBeVisible();
-  });
-
-  await test.step("shows a release without highlights whole", async () => {
+    await expect(allChangesToggle(latest)).toHaveCount(0);
     await expect(older.getByText("Fixed an older thing")).toBeVisible();
     await expect(allChangesToggle(older)).toHaveCount(0);
   });
