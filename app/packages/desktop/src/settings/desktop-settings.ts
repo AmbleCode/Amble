@@ -7,6 +7,12 @@ import { z } from "zod";
 
 import { migrateAutomaticDownload } from "../features/amble-update-policy.js";
 import type { AppReleaseChannel } from "../features/auto-updater.js";
+import {
+  coerceScreenAskPatch,
+  DEFAULT_SCREEN_ASK_SETTINGS,
+  ScreenAskSettingsSchema,
+  type ScreenAskSettings,
+} from "../features/screen-ask/settings.js";
 import { DEFAULT_INTERFACE_ZOOM, isInterfaceZoomLevel } from "./interface-zoom.js";
 
 export type DesktopUpdateMode = "automatic" | "notify" | "off";
@@ -27,10 +33,12 @@ export interface DesktopSettings {
     /** Off by default. Lets browser_* tools use a managed copy of the default browser's profile. */
     useRealProfile: boolean;
   };
+  screenAsk: ScreenAskSettings;
   interfaceZoom: number;
 }
 
 interface DesktopSettingsPatch {
+  screenAsk?: Partial<ScreenAskSettings>;
   releaseChannel?: AppReleaseChannel;
   updates?: Partial<DesktopSettings["updates"]>;
   notifications?: Partial<DesktopSettings["notifications"]>;
@@ -61,6 +69,7 @@ export const DEFAULT_DESKTOP_SETTINGS: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
+  screenAsk: DEFAULT_SCREEN_ASK_SETTINGS,
   interfaceZoom: DEFAULT_INTERFACE_ZOOM,
 };
 
@@ -110,6 +119,7 @@ const DesktopSettingsSchema = z
     notifications: NotificationsSchema,
     daemon: DaemonSchema,
     browser: BrowserSchema,
+    screenAsk: ScreenAskSettingsSchema,
     interfaceZoom: InterfaceZoomSchema,
   })
   .catch(() => buildDefaultSettings());
@@ -164,6 +174,7 @@ function buildDefaultSettings(): StoredDesktopSettings {
     notifications: { ...DEFAULT_DESKTOP_SETTINGS.notifications },
     daemon: { ...DEFAULT_DESKTOP_SETTINGS.daemon },
     browser: { ...DEFAULT_DESKTOP_SETTINGS.browser },
+    screenAsk: { ...DEFAULT_SCREEN_ASK_SETTINGS, excludedApps: [] },
     interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
   };
 }
@@ -189,6 +200,13 @@ function toDesktopSettings(stored: StoredDesktopSettings): DesktopSettings {
       keepRunningAfterQuit: stored.daemon.keepRunningAfterQuit,
     },
     browser: { useRealProfile: stored.browser.useRealProfile },
+    screenAsk: {
+      enabled: stored.screenAsk.enabled,
+      shortcut: stored.screenAsk.shortcut,
+      excludedApps: [...stored.screenAsk.excludedApps],
+      provider: stored.screenAsk.provider,
+      model: stored.screenAsk.model,
+    },
     interfaceZoom: stored.interfaceZoom,
   };
 }
@@ -240,6 +258,11 @@ function coerceDesktopSettingsPatch(input: unknown): DesktopSettingsPatch {
     }
   }
 
+  if (isRecord(input.screenAsk)) {
+    const screenAsk = coerceScreenAskPatch(input.screenAsk);
+    if (Object.keys(screenAsk).length > 0) patch.screenAsk = screenAsk;
+  }
+
   if (isInterfaceZoomLevel(input.interfaceZoom)) {
     patch.interfaceZoom = input.interfaceZoom;
   }
@@ -279,6 +302,7 @@ function mergeDesktopSettings(
     notifications: { ...current.notifications, ...patch.notifications },
     daemon: { ...current.daemon, ...patch.daemon },
     browser: { ...current.browser, ...patch.browser },
+    screenAsk: { ...current.screenAsk, ...patch.screenAsk },
     interfaceZoom: patch.interfaceZoom ?? current.interfaceZoom,
   };
 }

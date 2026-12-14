@@ -147,6 +147,7 @@ import { resolveAppIconPath } from "./features/stamped-icon.js";
 import { setupApplicationMenu } from "./features/menu.js";
 import { startPostWindowServices } from "./post-window-services.js";
 import { registerDetachedPanels } from "./features/navigation/detached-panels/index.js";
+import { registerScreenAsk } from "./features/screen-ask/index.js";
 import { registerDesktopPetOverlay } from "./features/agent-session/pet-overlay/index.js";
 import { installWebsitePermissions } from "./features/browser-access/website-permissions/index.js";
 import {
@@ -1666,6 +1667,7 @@ async function bootstrap(): Promise<void> {
     movePrivateViewer: movePrivatePreviewViewer,
   });
 
+  app.once("will-quit", registerScreenAsk());
   registerDesktopPetOverlay({
     preloadPath: getPreloadPath,
     additionalArguments: () => [

@@ -98,6 +98,11 @@ files:
   # (pruneOnnxRuntime), the same way node-pty prebuilds are. asarUnpack stays platform-agnostic.
   - "!node_modules/onnxruntime-node/bin/napi-v6/*/!(${arch})/**"
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**/*"
+  # electron-screenshots declares Electron as a peer dependency, so npm counts it as a
+  # production package. The app already is Electron; never pack a second copy.
+  - "!**/node_modules/electron/**"
+  - "!**/node_modules/@electron/get/**"
+  - "!**/node_modules/@electron-internal/**"
   # Keep platform exclusions in this file set: linux.files creates a second set.
   # Electron's Linux build uses glibc, so omit musl before ASAR indexing.
   - "!node_modules/@img/sharp-${os}musl-*/**/*"
@@ -170,6 +175,8 @@ asarUnpack:
   - node_modules/node-pty/**
   - node_modules/fsevents/**
   - node_modules/iconv-corefoundation/**
+  - node_modules/node-screenshots-*/**
+  - node_modules/selection-hook/**
   - node_modules/@getpaseo/server/dist/server/features/file-previews/image-input/native/**/*
   - node_modules/@getpaseo/server/dist/server/utils/native/**/*
   - node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*
@@ -201,6 +208,7 @@ publish: null
 mac:
   executableName: Lyre Foundation
   binaries:
+    - Contents/Resources/native-screen-guard/amble-screen-guard
     - Contents/Resources/native-virtual-display/amble-virtual-display
     - Contents/Resources/native-desktop-audio/amble-audio
     # Bundled computer-use helper. Its accessibility/recording prompts are
@@ -244,6 +252,8 @@ mac:
       to: native-desktop-input
     - from: dist/native-virtual-display
       to: native-virtual-display
+    - from: dist/native-screen-guard
+      to: native-screen-guard
     - from: bin/paseo
       to: bin/paseo
     - from: assets/icon.png

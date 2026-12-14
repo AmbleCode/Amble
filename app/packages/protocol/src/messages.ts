@@ -334,6 +334,12 @@ import {
   OwnerAccountTransferResponseSchema,
 } from "./owner-account-transfer.js";
 import { ProviderKeysRequestSchema, ProviderKeysResponseSchema } from "./provider-keys.js";
+import {
+  ScreenAskRequestSchema,
+  ScreenAskResponseSchema,
+  ScreenAskTargetsRequestSchema,
+  ScreenAskTargetsResponseSchema,
+} from "./screen-ask.js";
 import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
 import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
 import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
@@ -5465,6 +5471,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   CloudCheckpointSessionRequestSchema,
   ConnectedBuildRequestSchema,
   OwnerAccountTransferRequestSchema,
+  ScreenAskTargetsRequestSchema,
+  ScreenAskRequestSchema,
   ProviderKeysRequestSchema,
   ProviderPoolRequestSchema,
   BotPagesSessionRequestSchema,
@@ -6659,6 +6667,8 @@ export const ServerInfoStatusPayloadSchema = z
         agentReasoningSummary: z.boolean().optional(),
         // COMPAT(sideQuestions): added 2026-11-12; /btw replies ride send_agent_message_response.sideAnswer. Remove gate after 2027-11-12.
         sideQuestions: z.boolean().optional(),
+        // COMPAT(screenAsk): added 2026-12-13; remove gate after 2027-12-13.
+        screenAsk: z.boolean().optional(),
         temporaryContainers: z.boolean().optional(),
         // COMPAT(dangerousCommandPolicy): added 2026-11-26 with ADR-0230's Settings switch;
         // remove the gate after 2027-05-26 once the supported host floor reports the policy.
@@ -11138,6 +11148,8 @@ type SessionOutboundMessageOptions = [
   typeof ConnectedBuildResponseSchema,
   typeof ConnectedBuildWatchEventSchema,
   typeof OwnerAccountTransferResponseSchema,
+  typeof ScreenAskTargetsResponseSchema,
+  typeof ScreenAskResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
   typeof BotPagesSessionResponseSchema,
@@ -11784,6 +11796,8 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   ConnectedBuildResponseSchema,
   ConnectedBuildWatchEventSchema,
   OwnerAccountTransferResponseSchema,
+  ScreenAskTargetsResponseSchema,
+  ScreenAskResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
   BotPagesSessionResponseSchema,

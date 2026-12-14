@@ -47,6 +47,8 @@ import {
 import { createEventWorkflowPorts } from "../features/events-and-schedules/event-workflows/index.js";
 import { HostSettingsSession } from "./session/host-settings-session.js";
 import { SharedQueueSession } from "./session/shared-queue-session.js";
+import { ScreenAskSession } from "../features/screen-ask/index.js";
+import { createConfiguredSourceWorker } from "../features/models/remote-models/index.js";
 import { PeerSession } from "./session/peer-session.js";
 import { BackgroundProcessSession } from "./session/background-process-session.js";
 import { ConnectedCliSession } from "./session/connected-cli-session.js";
@@ -2069,6 +2071,7 @@ export class Session {
   private readonly hostSettings: HostSettingsSession;
   private readonly serviceConnections: ServiceConnectionsService;
   private readonly sharedQueueSession: SharedQueueSession;
+  private screenAskSession?: ScreenAskSession;
   private readonly peerSession: PeerSession;
   private readonly connectedCliSession: ConnectedCliSession;
   private readonly backgroundProcessSession: BackgroundProcessSession;
@@ -5126,6 +5129,7 @@ export class Session {
         this.emit(response),
       ) ??
       this.dispatchSharedQueueMessage(msg) ??
+      this.dispatchScreenAskMessage(msg) ??
       this.dispatchMcpAppsMessage(msg, source) ??
       this.dispatchWorkbenchMessage(msg, source) ??
       this.dispatchIntegrationContextMessage(msg) ??
@@ -5166,6 +5170,38 @@ export class Session {
       this.isRemote,
       () => this.daemonConfigStore.get().features?.remoteAccess,
     );
+  }
+
+  private dispatchScreenAskMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    if (!ScreenAskSession.handles(msg.type)) return undefined;
+    this.screenAskSession ??= new ScreenAskSession({
+      isLocalDesktop: () =>
+        !this.isCleanedUp &&
+        !this.isRemote &&
+        !this.viewerDesktop &&
+        this.authorization.allowsPermission("daemon.manage"),
+      emit: (response) => this.emit(response),
+      ports: {
+        source: () =>
+          createConfiguredSourceWorker({
+            providers: this.providerSnapshotManager,
+            store: this.daemonConfigStore,
+            owner: () => true,
+            assertAuthorized: () => {
+              this.admitLockedHostPrompt();
+              if (this.isCleanedUp) throw new Error("SCREEN_ASK_UNAVAILABLE");
+            },
+          }),
+        providers: () =>
+          this.providerSnapshotManager
+            .remoteModelSourceProviders({ owner: true })
+            .map((id) => ({ id, label: this.providerSnapshotManager.getProviderLabel(id) })),
+      },
+    });
+    const request = msg as Parameters<ScreenAskSession["handle"]>[0];
+    // Not awaited: a model turn must not hold back this connection's other messages.
+    void this.screenAskSession.handle(request);
+    return Promise.resolve();
   }
 
   private dispatchSharedQueueMessage(msg: SessionInboundMessage): Promise<void> | undefined {
@@ -16058,6 +16094,7 @@ export class Session {
     const workspaceManagementDisposal = this.retireWorkspaceManagement();
     this.retireEventResponsibilities();
     this.sharedQueueSession.dispose();
+    this.screenAskSession?.close();
     this.workspaceFilesSession.dispose();
     this.voiceSessions.dispose();
     this.streamSession.dispose();
