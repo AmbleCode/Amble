@@ -8,7 +8,10 @@ import {
   orbPaletteIndex,
   readBotLook,
 } from "@/features/agent-session/bots/pets/look/bot-look";
+import { customIdOfChoice } from "@/features/agent-session/bots/pets/custom-pets";
+import { petSlugOfChoice } from "@/features/agent-session/bots/pets/petdex";
 import type { WatchBotLook, WatchBotState } from "./contract";
+import type { WatchPetPicture } from "./bot-pictures";
 import type { WatchTarget } from "./controller";
 
 /** One Bot as the phone knows it, before the controller gives it this session's ids. */
@@ -34,6 +37,8 @@ export interface WatchBotsInput {
   online(serverId: string): boolean;
   /** Requests computers hold for a Bot, by Bot id. They count as waiting on the person. */
   held?: ReadonlyMap<string, number>;
+  /** The still picture of a saved pet choice, once it is ready. */
+  picture?(choice: string): WatchPetPicture | null;
   /** The saved Bots look for a computer, exactly as saved. */
   rawLook(serverId: string | null): string | null;
 }
@@ -44,9 +49,16 @@ export function watchBotCharacter(botId: string, choice: string | undefined): st
   return MASCOT_CHOICES.find((entry) => entry.asset === asset)!.id;
 }
 
-function lookFor(dot: Dot, raw: string | null): WatchBotLook {
+function lookFor(dot: Dot, raw: string | null, picture: WatchBotsInput["picture"]): WatchBotLook {
   if (readBotLook(raw).id === "orb") return { kind: "orb", color: orbPaletteIndex(dot.id) };
-  return { kind: "character", id: watchBotCharacter(dot.id, dot.mascot) };
+  const choice = dot.mascot;
+  const pet = petSlugOfChoice(choice) !== null || customIdOfChoice(choice) !== null;
+  // A pet choice is not a character id: the automatic character stands in until the picture is ready.
+  const character = watchBotCharacter(dot.id, pet ? undefined : choice);
+  const still = pet ? picture?.(choice!) : null;
+  if (!still) return { kind: "character", id: character };
+  const { rev, credit } = still;
+  return { kind: "pet", rev, fallback: character, ...(credit ? { credit } : {}) };
 }
 
 function stateOf(rows: readonly WatchTarget[], newest: WatchTarget): WatchBotState {
@@ -99,7 +111,7 @@ export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefin
       {
         botId: dot.id,
         name: dot.name,
-        look: lookFor(dot, input.rawLook(serverId)),
+        look: lookFor(dot, input.rawLook(serverId), input.picture),
         state,
         waiting: live.filter((row) => row.status === "needsInput").length + held,
         computer: newest?.computer ?? (lastServer ? (labels.get(lastServer) ?? "") : ""),

@@ -68,6 +68,11 @@ struct BotView: View {
     } else {
       Text("Start a chat with this Bot on iPhone.").font(.footnote)
     }
+    if let text = bot.look.credit { credit(text) }
+  }
+
+  private func credit(_ text: String) -> some View {
+    Text(text).font(.caption2).foregroundStyle(.secondary).listRowBackground(Color.clear)
   }
 
   private func reply(_ detail: WatchBotDetail) -> some View {

@@ -36,6 +36,15 @@ export const WatchRequestSchema = z.discriminatedUnion("action", [
       decision: z.enum(["allow", "deny"]),
     })
     .strict(),
+  // One still picture of a pet Bot the watch does not have yet.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("picture"),
+      sessionId: z.string().uuid(),
+      rev: z.string().regex(/^[0-9a-f]{16}$/),
+    })
+    .strict(),
   // One Bot's own screen. Sent only after a snapshot carried Bots, so an older phone never sees it.
   z
     .object({
@@ -189,7 +198,11 @@ export interface WatchCapability {
   reason?: WatchCapabilityReason;
 }
 /** How a Bot is drawn. Bundled characters ship inside the watch app; an orb is only a colour. */
-export type WatchBotLook = { kind: "character"; id: string } | { kind: "orb"; color: number };
+export type WatchBotLook =
+  | { kind: "character"; id: string }
+  | { kind: "orb"; color: number }
+  /** A picture asked for by `rev`; `fallback` is the bundled character shown until it arrives. */
+  | { kind: "pet"; rev: string; fallback: string; credit?: string };
 export type WatchBotState =
   | "needsYou"
   | "attention"
@@ -295,6 +308,8 @@ export type WatchReply =
   | { ok: true; voiceId: string; text?: string }
   | { ok: true; snapshot: WatchSnapshot }
   | { ok: true; bot: WatchBotDetail }
+  /** A PNG in base64. */
+  | { ok: true; picture: { rev: string; data: string } }
   | { ok: true; messageId: string; resolved?: "allow" | "deny" }
   | { ok: true; messageId: string; queued?: { id: string; expiresAt: number } }
   | { ok: true; call: { id: string; state: "ringing" | "active" } }

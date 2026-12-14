@@ -65,7 +65,9 @@ struct WatchBotFace: View {
           Circle().strokeBorder(Color.watchBotState(state), lineWidth: max(2, size / 16))
         }
       }
-    } else if let id = look.id, let image = UIImage(named: "face-\(id)") {
+    } else if let rev = watchPictureRev(look.rev), let image = BotPictures.image(rev) {
+      Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
+    } else if let id = look.id ?? look.fallback, let image = UIImage(named: "face-\(id)") {
       Image(uiImage: image).resizable().interpolation(.high).scaledToFit()
     } else {
       Circle().fill(Color.white.opacity(0.16))

@@ -360,4 +360,16 @@ final class WatchModelsTests: XCTestCase {
     let refused = WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_BUSY")
     XCTAssertNil(watchAskOutcome(reply: refused, messageId: "m", decision: "deny"))
   }
+
+  func testPictureNamesAndCacheLimits() {
+    XCTAssertEqual(watchPictureRev("abcdef0123456789"), "abcdef0123456789")
+    XCTAssertNil(watchPictureRev("../../etc/passwd"))
+    XCTAssertNil(watchPictureRev("ABCDEF0123456789"))
+    let files = ["a", "b", "c"].enumerated().map {
+      WatchPictureFile(rev: $0.element, bytes: 10, modified: Date(timeIntervalSince1970: Double($0.offset)))
+    }
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["b", "c"]), ["a"])
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxFiles: 2), ["a"])
+    XCTAssertEqual(watchPicturesToDelete(files, used: ["a", "b", "c"], maxBytes: 10), ["a", "b"])
+  }
 }

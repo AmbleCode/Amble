@@ -75,6 +75,8 @@ export interface WatchPorts {
   refreshRequests?(): Promise<void>;
   /** Resolves true only when the computer confirmed this exact answer. */
   answer?(ask: WatchAskSource, decision: "allow" | "deny"): Promise<boolean>;
+  /** A ready pet picture as base64 PNG. */
+  picture?(rev: string): string | null;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
@@ -418,6 +420,15 @@ export function createWatchController(ports: WatchPorts) {
     };
   }
 
+  /** The pictures the list on the wrist names. */
+  let shownPictures = new Set<string>();
+
+  function picture(rev: string): WatchReply {
+    const data = shownPictures.has(rev) ? ports.picture?.(rev) : null;
+    if (!data) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
+    return { ok: true, picture: { rev, data } };
+  }
+
   /** The latest reply of one listed Bot, read from the chat as it is now. */
   function botDetail(botId: string): WatchReply {
     const targetKey = shownBots.get(botId);
@@ -442,6 +453,7 @@ export function createWatchController(ports: WatchPorts) {
   ) {
     const bots = disposed ? undefined : ports.readBots?.(targets);
     shownBots = new Map();
+    shownPictures = new Set();
     if (!bots) return;
     result.bots = [];
     result.botsTotal = bots.length;
@@ -476,6 +488,7 @@ export function createWatchController(ports: WatchPorts) {
         result.bots.pop();
         break;
       }
+      if (bot.look.kind === "pet") shownPictures.add(bot.look.rev);
       // An agent row for the same chat replaces this and adds what may be answered.
       if (target && chatId) {
         nextShown.set(chatId, { target, expiresAt: result.expiresAt });
@@ -705,6 +718,7 @@ export function createWatchController(ports: WatchPorts) {
     ids.clear();
     botIds.clear();
     shownBots.clear();
+    shownPictures.clear();
     askIds.clear();
     shownAsks.clear();
     approvalIds.clear();
@@ -736,6 +750,7 @@ export function createWatchController(ports: WatchPorts) {
     }
     if (request.sessionId !== sessionId) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
     if (request.action === "bot") return botDetail(request.botId);
+    if (request.action === "picture") return picture(request.rev);
     if (request.action === "answer") return answer(request);
     if (request.action === "respond") return respond(request);
     if (request.action === "cancelQueued") {
@@ -874,6 +889,7 @@ export function createWatchController(ports: WatchPorts) {
       ids.clear();
       botIds.clear();
       shownBots.clear();
+      shownPictures.clear();
       askIds.clear();
       shownAsks.clear();
       approvalIds.clear();

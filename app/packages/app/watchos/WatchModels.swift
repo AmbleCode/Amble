@@ -150,6 +150,42 @@ struct WatchBotLook: Codable, Equatable {
   let kind: String
   var id: String? = nil
   var color: Int? = nil
+  /// A pet picture, the character shown until it arrives, and who drew it.
+  var rev: String? = nil
+  var fallback: String? = nil
+  var credit: String? = nil
+}
+
+/// A picture name is used as a file name, so only the form the iPhone makes is accepted.
+func watchPictureRev(_ rev: String?) -> String? {
+  guard let rev, rev.utf8.count == 16, rev.allSatisfy({ "0123456789abcdef".contains($0) }) else { return nil }
+  return rev
+}
+
+struct WatchPictureFile: Equatable {
+  let rev: String
+  let bytes: Int
+  let modified: Date
+}
+
+/// Which cached pictures to delete: first those no Bot uses, then the oldest, until the cache is
+/// within 40 files and 2 MB.
+func watchPicturesToDelete(_ files: [WatchPictureFile], used: Set<String>,
+                           maxFiles: Int = 40, maxBytes: Int = 2 * 1024 * 1024) -> [String] {
+  var delete = files.filter { !used.contains($0.rev) }.map(\.rev)
+  var kept = files.filter { used.contains($0.rev) }.sorted { $0.modified < $1.modified }
+  var bytes = kept.reduce(0) { $0 + $1.bytes }
+  while !kept.isEmpty && (kept.count > maxFiles || bytes > maxBytes) {
+    let oldest = kept.removeFirst()
+    bytes -= oldest.bytes
+    delete.append(oldest.rev)
+  }
+  return delete
+}
+
+struct WatchPictureReply: Codable, Equatable {
+  let rev: String
+  let data: String
 }
 
 /// Where a note for a Bot goes: the same ids the agent list uses.
@@ -438,6 +474,7 @@ struct WatchReply: Decodable {
   var queued: WatchQueuedSend? = nil
   var call: WatchCallSummary? = nil
   var bot: WatchBotDetail? = nil
+  var picture: WatchPictureReply? = nil
 }
 
 struct WatchDraft: Codable {

@@ -21,6 +21,7 @@ const sources = [
   "BotView.swift",
   "RequestsView.swift",
   "RequestDetailView.swift",
+  "BotPictures.swift",
 ];
 // The bundled Bot characters, by the id a Bot saves, to their picture in assets/dots.
 const characters = require("./watch-characters.json");

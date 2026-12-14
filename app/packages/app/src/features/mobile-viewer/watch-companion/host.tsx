@@ -26,12 +26,19 @@ import {
 } from "@/features/safety/third-party-ai-consent";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
 import { dotsRepository } from "@/features/agent-session/bots/device-store";
+import { useCustomPetsStore } from "@/features/agent-session/bots/pets/custom-pets-store";
+import { customIdOfChoice } from "@/features/agent-session/bots/pets/custom-pets";
+import { useHostPetsStore } from "@/features/agent-session/bots/pets/host-pets";
+import { PetLibraryHosts } from "@/features/agent-session/bots/pets/host-pets-sync";
+import { petForChoice } from "@/features/agent-session/bots/pets/petdex";
 import { BotsHostSyncOwner } from "@/features/agent-session/bots/host-sync";
 import {
   rawBotLook,
   useBotLookStore,
 } from "@/features/agent-session/bots/pets/look-store/look-store";
 import { EMPTY_ROSTER, readRoster, type Roster } from "@/features/agent-session/bots/seams/storage";
+import { renderWatchPicture } from "./bot-picture-render";
+import { createWatchPictures } from "./bot-pictures";
 import { readWatchBots } from "./bots-source";
 import { createWatchOwnerRequests } from "./owner-requests";
 import { ownerWaitingByBot, readWatchRequests } from "./requests-source";
@@ -280,6 +287,35 @@ export function WatchCompanionHost() {
           matchesCrossHostPermissionResolution(resolved.resolution, answer)
         );
       }
+    let picturesReady: (() => void) | null = null;
+    const pictures = createWatchPictures({
+      now: Date.now,
+      async art(choice) {
+        const custom = customIdOfChoice(choice);
+        if (custom !== null) {
+          const uri =
+            useCustomPetsStore.getState().urls[custom] ??
+            (await useHostPetsStore.getState().ensureSheet(custom));
+          return uri ? { uri } : null;
+        }
+        const pet = petForChoice(choice);
+        return pet
+          ? {
+              uri: pet.spritesheetUrl,
+              credit: `${pet.displayName} by ${pet.creator} (petdex). CC0, CC BY or CC BY-SA.`,
+            }
+          : null;
+      },
+      render: renderWatchPicture,
+      async sha256(base64) {
+        const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+        const digest = await Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, bytes);
+        return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(
+          "",
+        );
+      },
+      ready: () => picturesReady?.(),
+    });
     const cleanup = mountWatchCompanion(bridge, {
       readTargets,
       uuid: Crypto.randomUUID,
@@ -298,6 +334,7 @@ export function WatchCompanionHost() {
       onPublish: publishRingSource,
       heard: () => setWatchInUse(true),
       readRequests,
+      picture: (rev) => (presence.permitted() ? pictures.data(rev) : null),
       refreshRequests: () => ownerRequests.refresh(),
       async answer(ask, decision) {
         if (!presence.permitted()) return false;
@@ -323,6 +360,7 @@ export function WatchCompanionHost() {
           hosts: runtime.getHosts(),
           online: (serverId) => connectionFor(serverId)?.online === true,
           held: ownerWaitingByBot(readRequests(targets)),
+          picture: (choice) => pictures.look(choice),
           rawLook: (serverId) => rawBotLook(looks, serverId ?? looks.lastHost),
         });
       },
@@ -447,12 +485,27 @@ export function WatchCompanionHost() {
         accessChanged.current = () => listener(true, true);
         const stopBots = dotsRepository.subscribe(() => listener(true));
         const stopLooks = useBotLookStore.subscribe(() => listener(false));
+        picturesReady = () => listener(true);
+        // An imported pet can be replaced on a computer: make its picture again.
+        const revisions = new Map<string, string>();
+        const stopPets = useHostPetsStore.subscribe((next, previous) => {
+          if (next.hosts === previous.hosts) return;
+          for (const pet of Object.values(next.hosts).flatMap((library) => library.entries)) {
+            const before = revisions.get(pet.id);
+            if (before && before !== pet.revision) pictures.forget(`mypet:${pet.id}`);
+            revisions.set(pet.id, pet.revision);
+          }
+          pictures.retry();
+          listener(false);
+        });
         void Promise.all([dotsRepository.load(), reloadRoster()])
           .then(() => listener(true))
           .catch(() => {});
         return () => {
           stopBots();
           stopLooks();
+          stopPets();
+          picturesReady = null;
           stopSession();
           stopRuntime();
           appState.remove();
@@ -466,5 +519,11 @@ export function WatchCompanionHost() {
       clearWatchRingSource(ringHandler);
     };
   }, []);
-  return watchInUse && allowed ? <BotsHostSyncOwner repository={dotsRepository} /> : null;
+  if (!watchInUse || !allowed) return null;
+  return (
+    <>
+      <BotsHostSyncOwner repository={dotsRepository} />
+      <PetLibraryHosts />
+    </>
+  );
 }

@@ -134,6 +134,15 @@ describe("watch Bot list", () => {
       kind: "orb",
       color: orbPaletteIndex("auto"),
     });
+    const pets = { dots: [dot("auto", { mascot: "pet:cat" })] };
+    const picture = () => ({ rev: "abcdef0123456789", credit: "Pet by someone" });
+    expect(readWatchBots(input(pets, { picture }))![0].look).toEqual({
+      kind: "pet",
+      rev: "abcdef0123456789",
+      fallback: watchBotCharacter("auto", undefined),
+      credit: "Pet by someone",
+    });
+    expect(readWatchBots(input(pets, { picture, rawLook: () => "orb" }))![0].look.kind).toBe("orb");
     // A pet the phone has not sent a picture for shows the automatic character.
     expect(watchBotCharacter("auto", "petdex:cat")).toBe(watchBotCharacter("auto", undefined));
   });
@@ -297,6 +306,39 @@ describe("watch snapshot with Bots", () => {
     });
     expect(controller.snapshot().bots![0].chat?.pendingSend).toBeDefined();
     controller.dispose();
+  });
+
+  it("sends only a picture the list names", async () => {
+    let id = 0;
+    const controller = createWatchController({
+      readTargets: () => [],
+      readBots: () => [
+        {
+          botId: "bot",
+          name: "Bot",
+          look: { kind: "pet", rev: "abcdef0123456789", fallback: "mint" },
+          state: "noChat",
+          waiting: 0,
+          computer: "",
+        },
+      ],
+      picture: () => "aGk=",
+      send: async () => {},
+      canSend: () => true,
+      now: () => 100,
+      uuid: () => `00000000-0000-4000-8000-${String(++id).padStart(12, "0")}`,
+    });
+    const { sessionId } = controller.snapshot();
+    const ask = (rev: string) =>
+      controller.handle({ version: 1, action: "picture", sessionId, rev });
+    await expect(ask("abcdef0123456789")).resolves.toEqual({
+      ok: true,
+      picture: { rev: "abcdef0123456789", data: "aGk=" },
+    });
+    await expect(ask("0000000000000000")).resolves.toEqual({
+      ok: false,
+      code: "WATCH_TARGET_UNAVAILABLE",
+    });
   });
 
   it("sends no Bots field until the phone has read them", () => {

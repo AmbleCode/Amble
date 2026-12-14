@@ -25,6 +25,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   @Published private(set) var askOutcomes: [String: WatchAskOutcome] = [:]
   @Published private(set) var askSending: Set<String> = []
   @Published private(set) var askFeedback: [String: String] = [:]
+  /// Pet pictures kept in Caches. The count changes when one arrives, so faces redraw.
+  let pictures = BotPictures()
+  @Published private(set) var picturesVersion = 0
+  private var fetchingPicture = false
   /// Latest replies of the Bots that were opened, by Bot key.
   @Published private(set) var botDetails: [String: WatchBotDetail] = [:]
   /// The iPhone took back what it shared and has not shared again.
@@ -296,6 +300,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     case .clear:
       snapshot = nil
       botDetails = [:]
+      pictures.removeAll()
       askOutcomes = [:]
       askFeedback = [:]
       contentHidden = true
@@ -308,6 +313,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       updateGlance(WatchGlance(value))
       checkQueues()
       checkReplies()
+      fetchPictures()
     }
   }
 
@@ -419,6 +425,25 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       let waiters = self.refreshWaiters
       self.refreshWaiters = []
       waiters.forEach { $0() }
+    }
+  }
+
+  /// Asks for the pictures the list names and this watch does not have, one at a time.
+  private func fetchPictures(skipping: Set<String> = []) {
+    guard let snapshot, let bots = snapshot.bots else { return }
+    let used = Set(bots.compactMap { watchPictureRev($0.look.rev) })
+    pictures.prune(used: used)
+    guard reachable, !fetchingPicture,
+          let rev = used.subtracting(skipping).first(where: { !pictures.has($0) }) else { return }
+    fetchingPicture = true
+    request(["version": 1, "action": "picture", "sessionId": snapshot.sessionId, "rev": rev]) { [weak self] reply in
+      guard let self else { return }
+      self.fetchingPicture = false
+      if let reply, reply.ok, let picture = reply.picture, picture.rev == rev,
+         self.snapshot != nil, self.pictures.store(picture) {
+        self.picturesVersion += 1
+      }
+      self.fetchPictures(skipping: skipping.union([rev]))
     }
   }
 
