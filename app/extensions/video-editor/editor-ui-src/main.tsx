@@ -18,6 +18,8 @@ installRawWorker();
 startRawThumbnailSync();
 void initCustomFonts();
 
+// The editor's first-run tour is for its standalone app.
+localStorage.setItem("openreel-onboarding-complete", "true");
 location.hash = "#/editor";
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

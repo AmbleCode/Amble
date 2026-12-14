@@ -122,10 +122,25 @@ async function flush(): Promise<void> {
   saving = null;
 }
 
+/** The editor keeps undo history itself but offers no tool for it, so these two are added here. */
+const HISTORY_TOOLS = (["undo", "redo"] as const).map((name) => ({
+  name,
+  description: `${name === "undo" ? "Undo" : "Redo"} the last editing step of this session.`,
+  inputSchema: { type: "object" as const, properties: {} },
+}));
+
+async function stepHistory(name: "undo" | "redo") {
+  const result = await runExclusive(() => useProjectStore.getState()[name]());
+  await flush();
+  return result.success
+    ? { ok: true, summary: `${name} applied` }
+    : { ok: false, summary: result.error?.message ?? `Nothing to ${name}` };
+}
+
 async function answer(call: EditorAgentCall): Promise<unknown> {
   if (call.kind === "list") {
     const words = (call.query ?? "").toLowerCase().split(/\s+/u).filter(Boolean);
-    const tools = toMcpToolsAnnotated().filter((tool) => {
+    const tools = [...HISTORY_TOOLS, ...toMcpToolsAnnotated()].filter((tool) => {
       const text = `${tool.name} ${tool.description ?? ""}`.toLowerCase();
       return words.every((word) => text.includes(word));
     });
@@ -140,6 +155,7 @@ async function answer(call: EditorAgentCall): Promise<unknown> {
           })),
         };
   }
+  if (call.tool === "undo" || call.tool === "redo") return stepHistory(call.tool);
   await loadEngineModules();
   const result = await runExclusive(() =>
     Promise.resolve(executeTool(call.tool, call.args, getLiveEditorHost())),

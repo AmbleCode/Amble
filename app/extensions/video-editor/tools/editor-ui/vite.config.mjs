@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, mergeConfig } from "vite";
 import base from "../vite.config";
-import { REMOVED_MODULES, REWRITES } from "./changes.mjs";
+import { REMOVED_MODULES, rename, REWRITES } from "./changes.mjs";
 
 const staging = path.dirname(fileURLToPath(import.meta.url));
 const app = path.resolve(staging, "..");
@@ -13,6 +13,7 @@ const checkout = path.resolve(app, "../..");
 const slashed = (value) => value.replaceAll("\\", "/");
 const source = slashed(path.join(app, "src"));
 const removed = slashed(path.join(staging, "src/removed.tsx"));
+const toolGroups = slashed(path.join(checkout, "packages/agent/src/tool-groups.desktop.ts"));
 const noGsap = slashed(path.join(staging, "src/no-gsap.ts"));
 
 // Shared by the main and worker builds; workers are bundled while the main build runs.
@@ -25,6 +26,9 @@ function ambleChanges({ worker = false } = {}) {
     async resolveId(specifier, importer, options) {
       if (!importer || specifier.startsWith("\0")) return null;
       if (specifier === "gsap" || specifier === "gsap/MotionPathPlugin") return noGsap;
+      // The editor's own variant for native bundles: tool groups are imported plainly. Loading them
+      // on demand makes their files wait on the entry script while it waits on them.
+      if (specifier === "./lazy-tool-groups") return toolGroups;
       const found = await this.resolve(specifier, importer, { ...options, skipSelf: true });
       if (!found) return null;
       const file = slashed(found.id).replace(/\.tsx?$/u, "");
@@ -34,13 +38,15 @@ function ambleChanges({ worker = false } = {}) {
     },
     transform(code, id) {
       const file = slashed(path.relative(checkout, id.split("?")[0]));
-      if (!Object.hasOwn(REWRITES, file)) return null;
+      const interfaceFile = file.startsWith("apps/web/src/") && /\.tsx?$/u.test(file);
+      if (!Object.hasOwn(REWRITES, file)) return interfaceFile ? rename(code) : null;
       applied.add(file);
-      return REWRITES[file].reduce((text, [from, to]) => {
+      const changed = REWRITES[file].reduce((text, [from, to]) => {
         const next = text.replace(from, to);
         if (next === text) throw new Error(`${file} no longer contains ${from}`);
         return next;
       }, code);
+      return interfaceFile ? rename(changed) : changed;
     },
     transformIndexHtml: {
       order: "pre",
@@ -61,6 +67,7 @@ function ambleChanges({ worker = false } = {}) {
           throw new Error(`${name} no longer exists`);
         }
       }
+      if (!existsSync(toolGroups)) throw new Error("The plain tool-group loader no longer exists");
       const unused = Object.keys(REWRITES).filter((file) => !applied.has(file));
       if (unused.length) throw new Error(`Changes not applied to: ${unused.join(", ")}`);
     },

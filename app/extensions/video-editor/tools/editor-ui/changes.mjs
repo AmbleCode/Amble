@@ -51,7 +51,22 @@ export const REWRITES = {
       "Configure editor preferences.",
     ],
   ],
+  // The computer's saved project is the only source. Local copies in the frame are shared by every
+  // workspace and could replace it with a stale one, so none are offered.
+  "apps/web/src/services/auto-save.ts": [
+    [
+      /async checkForRecovery\(projectId\?: string\): Promise<AutoSaveMetadata\[\]> \{/,
+      "$&\n    return [];",
+    ],
+  ],
+  // External pages the frame cannot open, and lessons only the standalone app has.
+  "apps/web/src/components/editor/EditorMenuBar.tsx": [
+    [/^\s*\{ label: t\("Documentation"\).*\r?\n/m, ""],
+    [/^\s*\{ label: t\("Report an issue"\).*\r?\n/m, ""],
+    [/^\s*\{ label: t\("About OpenReel"\).*\r?\n/m, ""],
+  ],
   "apps/web/src/components/editor/AssetsPanel.tsx": [
+    [/,\{value:"stock",label:t\("Stock"\)\}/, ""],
     [/item\.type === "image" && onKieAI && \(/g, "false && onKieAI && ("],
   ],
   // The unlicensed second JetBrains Mono file is not shipped.
@@ -66,6 +81,12 @@ export const REWRITES = {
     ],
   ],
 };
+
+/** The editor's product name in interface text. Identifiers such as OpenReelProject are left alone. */
+export const rename = (code) =>
+  code
+    .replace(/\ban OpenReel\b/g, "a video editor")
+    .replace(/OpenReel(?![A-Za-z0-9_])/g, "Video editor");
 
 /** Font files that are not shipped, with their @font-face families when they have one. */
 export const EXCLUDED_FONTS = {

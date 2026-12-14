@@ -43,7 +43,9 @@ node tools/editor-ui/build.mjs --upstream <checkout>
 Saved editor projects live in `<data>/editor/`, keyed by workspace; the previous editor's files in
 `<data>/projects/` are only read. Once the desktop editor has saved a project, the previous editor
 shows its earlier copy read-only (`VIDEO_EDITOR_MOVED`). Agents use `find_video_editor_tools`,
-`run_video_editor_tool` and `get_video_editor_result`; they need the panel open.
+`run_video_editor_tool` and `get_video_editor_result`; they need the panel open. Besides the
+editor's own tools there are `undo` and `redo` for the steps of the current session. The editor's
+local recovery copies are never offered: the computer's saved project is the only source.
 
 Switched off, because each would download code or a model or needs a provider account: automatic
 captions, background removal, face-reaction multicam switching, stabilisation, the fallback decoder
