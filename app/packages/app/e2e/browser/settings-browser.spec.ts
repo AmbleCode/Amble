@@ -133,7 +133,7 @@ for (const { width, largeText, name, mode } of [
     await expect(urls.getByRole("button")).toHaveText("In Amble");
     // A reload stays on this section rather than returning to the app.
     await page.reload({ waitUntil: "domcontentloaded" });
-    await expect(page).toHaveURL(/\/settings\/browser/);
+    await expect(page).toHaveURL(/\/settings\/chat/);
     await expect(visibleId(page, "settings-browser-service-urls").getByRole("button")).toHaveText(
       "In Amble",
     );
