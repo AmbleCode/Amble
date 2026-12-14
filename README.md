@@ -34,10 +34,32 @@
 
 ## 🧭 Why Amble
 
-Your agent says it's done. Open the running app and check, from your desk or your phone.
+### Your workstation and your workspace don't have to be the same machine
 
-Amble is an open-source, maintained and fully customizable ADE. It is built to give you the
-flexibility to use your agents and projects wherever you are:
+Run your agents on a dedicated computer and reach them from whatever you have with you. The
+workstation does the heavy work. Your phone, tablet or laptop is a lightweight window into it.
+
+<table>
+  <tr>
+    <th width="50%">🖥️ Your workstation</th>
+    <th width="50%">📱 Wherever you are</th>
+  </tr>
+  <tr>
+    <td valign="top">
+      Runs the agents, builds, terminals and your app.<br>
+      Holds your code, files and credentials.<br>
+      Keeps working when you walk away or close your laptop.
+    </td>
+    <td valign="top">
+      Start and follow tasks.<br>
+      Answer questions and approve actions.<br>
+      Review changes and try the running app.
+    </td>
+  </tr>
+</table>
+
+Amble is an open-source, maintained and fully customizable ADE, built to give you the flexibility to
+use your agents and projects wherever you are:
 
 - **Your computer, your projects.** Code, files and terminals stay on a machine you own.
 - **Your agents.** Claude Code, Codex, GitHub Copilot, OpenCode and more, signed in with your own
@@ -45,7 +67,9 @@ flexibility to use your agents and projects wherever you are:
 - **Your setup.** Add plugins and extensions, bring custom providers, or fork it and change anything.
 - **Any device.** Desktop, phone, tablet, web and command line.
 
-Your computer needs to stay on. Away from your own network, you connect through a relay or a
+Your agent says it's done? Open the running app and check, from your desk or your phone.
+
+The workstation needs to stay on. Away from your own network, you connect through a relay or a
 network you set up; the hosted relay may need a paid plan.
 
 ## ✨ Features
@@ -105,14 +129,38 @@ network you set up; the hosted relay may need a paid plan.
 
 ### 🧩 And more
 
-| | |
-| --- | --- |
-| 🖥️ **Remote Desktop** | View and control a paired computer's desktop. |
-| 🔑 **Several accounts and keys** | Ordered fallback and automatic switching for each provider. |
-| ⏰ **Schedules** | Start an agent on a schedule, with exact time zones. |
-| 🔗 **Share an app** | Invite a person to use one app of yours, without access to your agents, source or terminals. |
-| 🧰 **Extensions and plugins** | Design, Video Editor and the other add-ons install on demand, and update between app releases. See [plugins](app/docs/plugins.md). |
-| 🛡️ **Permissions** | Owner and Viewer access, checked on the host. See [permissions](app/docs/permissions.md). |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🖥️ Remote Desktop</b><br>
+      View and control a paired computer's desktop.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔑 Several accounts and keys</b><br>
+      Ordered fallback and automatic switching for each provider.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>⏰ Schedules</b><br>
+      Start an agent on a schedule, with exact time zones.
+    </td>
+    <td width="50%" valign="top">
+      <b>🔗 Share an app</b><br>
+      Invite a person to use one app of yours, without access to your agents, source or terminals.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>🧰 Extensions and plugins</b><br>
+      Design, Video Editor and the other add-ons install on demand, and update between app releases. See <a href="app/docs/plugins.md">plugins</a>.
+    </td>
+    <td width="50%" valign="top">
+      <b>🛡️ Permissions</b><br>
+      Owner and Viewer access, checked on the host. See <a href="app/docs/permissions.md">permissions</a>.
+    </td>
+  </tr>
+</table>
 
 Features differ between platforms. Some need extra tools, accounts or a hosted service. You install
 each agent and sign in to it yourself; Amble includes no model access. See
