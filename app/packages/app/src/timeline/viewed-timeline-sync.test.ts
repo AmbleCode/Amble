@@ -1,5 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, vi } from "vitest";
+// Loaded with the file: a cold load inside the test would spend the connection attempt's deadline.
+import "@getpaseo/protocol/validation/ws-outbound";
 import { DaemonClient, type DaemonTransport } from "@getpaseo/client/internal/daemon-client";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { ProjectedTimelineForwardFetchPlan } from "./timeline-sync-plan";
