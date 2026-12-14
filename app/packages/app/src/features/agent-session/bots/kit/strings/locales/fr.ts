@@ -44,9 +44,7 @@ export const fr: Readonly<Record<Source, string>> = {
   "What it does": "Ce qu'il fait",
   "Finds and sums up what's out there": "Trouve et résume ce qui existe",
   Instructions: "Instructions",
-  "How it should work, what to check first, what to leave alone.":
-    "Comment il doit travailler, quoi vérifier d'abord, quoi laisser de côté.",
-  "You can change these later.": "Vous pourrez les modifier plus tard.",
+  "How it should work.": "Comment il doit travailler.",
   Create: "Créer",
   "Couldn't create the Bot. Try again.": "Impossible de créer le Bot. Réessayez.",
   "New Bot was closed. Open it again to make a Bot.":
@@ -55,8 +53,7 @@ export const fr: Readonly<Record<Source, string>> = {
   "Update Amble on this computer to use Bots.":
     "Mettez à jour Amble sur cet ordinateur pour utiliser les Bots.",
   "Needs Full Access to use Bots.": "L’accès complet est nécessaire pour utiliser les Bots.",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "Les discussions, fichiers et planifications du Bot restent sur cet ordinateur.",
+  "Chats, files and schedules stay here.": "Chats, fichiers et planifications restent ici.",
   "The Bot could not be saved.": "Le Bot n'a pas pu être enregistré.",
   "The Bot could not be made. Try again.": "Le Bot n'a pas pu être créé. Réessayez.",
 

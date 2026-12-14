@@ -42,17 +42,14 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "What it does": "它做什么",
   "Finds and sums up what's out there": "查找并总结现有的信息",
   Instructions: "说明",
-  "How it should work, what to check first, what to leave alone.":
-    "它该如何工作、先检查什么、不要动什么。",
-  "You can change these later.": "之后可以修改这些内容。",
+  "How it should work.": "它应如何工作。",
   Create: "创建",
   "Couldn't create the Bot. Try again.": "无法创建 Bot。请重试。",
   "New Bot was closed. Open it again to make a Bot.": "“新建 Bot”已关闭。请重新打开以创建 Bot。",
   "Connecting…": "正在连接…",
   "Update Amble on this computer to use Bots.": "请在此电脑上更新 Amble 以使用 Bots。",
   "Needs Full Access to use Bots.": "需要完全访问权限才能使用 Bots。",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "此 Bot 的聊天、文件和日程都保存在这台电脑上。",
+  "Chats, files and schedules stay here.": "对话、文件和定时任务保存在此。",
   "The Bot could not be saved.": "无法保存此 Bot。",
   "The Bot could not be made. Try again.": "无法创建此 Bot。请重试。",
 

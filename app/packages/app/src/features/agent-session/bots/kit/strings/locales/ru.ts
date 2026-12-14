@@ -44,9 +44,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "What it does": "Что он делает",
   "Finds and sums up what's out there": "Находит и обобщает то, что есть",
   Instructions: "Инструкции",
-  "How it should work, what to check first, what to leave alone.":
-    "Как ему работать, что проверить в первую очередь, чего не трогать.",
-  "You can change these later.": "Это можно изменить позже.",
+  "How it should work.": "Как он должен работать.",
   Create: "Создать",
   "Couldn't create the Bot. Try again.": "Не удалось создать бота. Попробуйте ещё раз.",
   "New Bot was closed. Open it again to make a Bot.":
@@ -55,8 +53,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "Update Amble on this computer to use Bots.":
     "Обновите Amble на этом компьютере, чтобы использовать ботов.",
   "Needs Full Access to use Bots.": "Для использования ботов нужен полный доступ.",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "Чаты, файлы и расписания бота остаются на этом компьютере.",
+  "Chats, files and schedules stay here.": "Чаты, файлы и расписания остаются здесь.",
   "The Bot could not be saved.": "Не удалось сохранить бота.",
   "The Bot could not be made. Try again.": "Не удалось создать бота. Попробуйте ещё раз.",
 

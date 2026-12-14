@@ -9,22 +9,18 @@ export const botsStandingResources = {
   en: {
     autoReview: {
       title: "Auto-review",
-      hint: "Smart review lets a model you choose answer a Bot action that would otherwise ask you. It applies to every Bot on this computer. It can approve a low-risk action for that action only, deny a dangerous one, or send an uncertain one to you. It never sees passwords, cookies, tokens, files or typed secrets. It is a convenience, not a security boundary, and someone who controls this computer's account could rewrite its log.",
+      hint: "A model answers some approvals for all Bots. It is not a security boundary: whoever controls this account could rewrite it.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Every action asks. Default.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Models can be wrong. Decisions are logged.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "The decision log did not check out, so auto-review will not act and the Bot asks you every time. ({{code}})",
-      modelHint:
-        "Choose one of your own configured models. Nothing is sent to a provider you have not set up.",
-      noModels: "No configured provider is ready. Set one up in Settings → AI & agents first.",
+        "Low risk is approved once, dangerous is denied, unsure or errors ask you. Money, credentials, deleting, sending, sharing and posting always ask. They never reach the model.",
+      chainBad: "Log check failed. Every action asks. ({{code}})",
+      modelHint: "Only providers you set up.",
+      noModels: "No provider is ready.",
       guidanceLabel: "Guidance for the reviewer",
-      guidanceHint:
-        "Say what your organization needs a person for, or what is routine. Built-in safety still comes first. Check it before saving.",
+      guidanceHint: "Built-in safety comes first.",
       checkGuidance: "Check guidance",
       saveGuidance: "Save guidance",
       guidanceSaved: "Guidance saved.",
@@ -33,21 +29,19 @@ export const botsStandingResources = {
       ackHint:
         "Turning it on records this sentence: a model you chose may allow ordinary actions, it may deny a dangerous action, every decision is recorded, and any error, timeout or unclear answer asks you.",
       turnOn: "Turn on smart review",
-      turnedOn:
-        "Turned on. It acts only when the reviewer answers and the decision is recorded; otherwise it asks you.",
+      turnedOn: "On. If unsure or unrecorded, it asks.",
       on: "On: {{provider}} · {{model}}",
       turnOff: "Turn off smart review",
       turnedOff: "Turned off. It asks you again.",
       killAll: "Turn off everywhere",
-      killed: "Turned off for every Bot on this computer.",
+      killed: "Off for every Bot here.",
       failed: "This could not be changed ({{code}}).",
       replayTitle: "Test on recent decisions",
-      replayHint:
-        "Runs the reviewer with your current guidance over the last 25 decisions you answered. That makes up to 25 model calls, one for each. Nothing is saved.",
+      replayHint: "Up to 25 model calls. Saves nothing.",
       replayRun: "Test on recent decisions",
       replayDone: "Test finished.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Agreed {{agreed}}/{{reviewed}}. Your denials run: {{letThrough}}. Your allows denied: {{denied}}, asked: {{asked}}. No answer: {{unreviewed}}.",
       replayNone: "No answered decisions to test yet.",
       replayRow: "{{summary}} — you: {{owner}}; reviewer: {{would}}. {{reason}}",
       replayOwnerAllow: "allowed",
@@ -73,8 +67,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Allowed without asking",
-      hint: "These actions run without asking you first. Turn one off and the Bot asks again the next time.",
-      empty: "Nothing is allowed without asking for this Bot.",
+      hint: "Turn one off and the Bot asks again.",
+      empty: "Nothing allowed without asking.",
       scope: { conversation: "For this conversation", always: "Always here" },
       kind: {
         delete: "Deleting",
@@ -87,16 +81,15 @@ export const botsStandingResources = {
       turnOff: "Turn off",
       turnOffFor: "Turn off {{scope}} for {{tool}}",
       turningOff: "Turning off",
-      turnedOff: "Turned off. The Bot asks first the next time.",
-      unavailable:
-        "The list of allowed actions could not be read. Until it can, every action asks first. ({{code}})",
-      failed: "This could not be turned off ({{code}}). It is still allowed.",
-      denied: "Only the owner can change what is allowed without asking.",
+      turnedOff: "Off. Asks first next time.",
+      unavailable: "List unreadable. Every action asks. ({{code}})",
+      failed: "Still allowed. Turn off failed. ({{code}})",
+      denied: "Only the owner can change this.",
       otherTools: "Other tools",
     },
     whatIf: {
       title: "What if",
-      hint: "Describe one action to see each control it would meet. Nothing is opened.",
+      hint: "See which controls an action meets. Nothing is opened.",
       address: "Page address",
       label: "Button or field text (optional)",
       stepLabel: "Step",
@@ -121,15 +114,14 @@ export const botsStandingResources = {
       },
       result: { passes: "Passes", asks: "Asks you", stops: "Stops it", not_reached: "Not reached" },
       rule: "Rule {{n}}",
-      limit: "A saved Always allow answer or auto-review can answer a step that asks.",
+      limit: "Saved approvals or auto-review may answer.",
     },
     rulesCheck: {
       covers:
-        "Choose which sites this Bot's computer actions can open and use. Block rules win. Ordinary browser tools, downloads, uploads, commands and files aren't covered.",
-      notSetUp:
-        "This computer has no saved record of this chat as this Bot's, so rules can't be set for it yet. Start a new chat with this Bot on this computer, then try again. ({{code}})",
+        "For computer actions. Block wins. Not browser tools, downloads, uploads, commands or files.",
+      notSetUp: "Start a new chat with this Bot on this computer first. ({{code}})",
       title: "Try a site",
-      hint: "See what these rules would do with a page before the Bot tries it. Nothing is opened.",
+      hint: "Nothing is opened.",
       address: "Site address",
       kindLabel: "What the Bot would do",
       kind: { navigate: "Open the page", interact: "Click or type on the page" },
@@ -141,33 +133,28 @@ export const botsStandingResources = {
       allowed: "Allowed",
       blocked: "Blocked",
       byRule: "Rule {{n}} decides: {{pattern}}",
-      byDefault: "No rule matches this site, so the setting for unmatched sites applies.",
-      notAddress:
-        "This is not a web address the Bot can open. It must start with http:// or https://, and it is blocked once any rules exist.",
-      previewNote: "You also ask before each action, so this would wait for your approval.",
+      byDefault: "No rule matches. Unmatched setting applies.",
+      notAddress: "Needs http:// or https://. Blocked once rules exist.",
+      previewNote: "Asks first, so it would wait.",
       failed: "The check could not run ({{code}}).",
-      unavailable:
-        "Computer rules cannot be edited on this computer yet. Update Amble on it to use them.",
+      unavailable: "Update Amble on this computer for rules.",
     },
   },
   ar: {
     autoReview: {
       title: "المراجعة التلقائية",
-      hint: "قد يسمح نموذج تختاره لـ Bot بتنفيذ إجراءات عادية دون سؤالك أولاً. يرى نوع الإجراء، والأداة أو الموقع، وملخصاً قصيراً، والعنصر الذي سيستخدمه؛ ولا يرى كلمات المرور أو ملفات تعريف الارتباط أو الرموز أو الملفات أو الأسرار المكتوبة. ما زالت القواعد المدمجة تسأل عن المال وبيانات الاعتماد والحذف والإرسال والمشاركة والنشر. أي خطأ أو مهلة أو إجابة غير واضحة يسألك. يُكتب كل قرار تلقائي في سجل على حاسوبك قبل تنفيذه؛ ويمكن لمن يتحكم في حساب هذا الحاسوب أن يعيد كتابة السجل. إنه تسهيل، وليس حداً أمنياً.",
+      hint: "نموذج يجيب عن بعض الموافقات لكل Bots. ليس حداً أمنياً: يمكن لمن يتحكم في هذا الحساب تغييره.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "كل إجراء يسألك. الافتراضي.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "قد تخطئ النماذج. تُسجَّل القرارات.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "لم يجتز سجل القرارات التحقق، لذا لن تعمل المراجعة التلقائية وسيسألك Bot في كل مرة. ({{code}})",
-      modelHint: "اختر أحد نماذجك المهيأة. لا يُرسل شيء إلى مزود لم تقم بإعداده.",
-      noModels: "لا يوجد مزود مهيأ وجاهز. أعدّ واحداً في الإعدادات ← الذكاء الاصطناعي والوكلاء أولاً.",
+        "منخفض الخطورة يُوافَق عليه مرة، والخطير يُرفض، وعند الشك أو الخطأ تُسأل. المال وبيانات الاعتماد والحذف والإرسال والمشاركة والنشر تسألك دائماً. ولا تصل إلى النموذج.",
+      chainBad: "فشل فحص السجل. كل إجراء يسألك. ({{code}})",
+      modelHint: "المزوّدون الذين أعددتهم فقط.",
+      noModels: "لا يوجد مزوّد جاهز.",
       guidanceLabel: "توجيهات للمراجع",
-      guidanceHint:
-        "قل ما تحتاج مؤسستك إلى شخص من أجله، أو ما هو روتيني. تبقى الحماية المدمجة أولاً. تحقق منها قبل الحفظ.",
+      guidanceHint: "الأمان المدمج أولاً.",
       checkGuidance: "تحقق من التوجيهات",
       saveGuidance: "احفظ التوجيهات",
       guidanceSaved: "تم حفظ التوجيهات.",
@@ -176,20 +163,19 @@ export const botsStandingResources = {
       ackHint:
         "عند التشغيل تُسجَّل هذه الجملة: قد يسمح نموذج اخترته بإجراءات عادية، ويُسجَّل كل قرار، وأي خطأ أو مهلة أو إجابة غير واضحة يسألك.",
       turnOn: "شغّل المراجعة التلقائية",
-      turnedOn: "تم التشغيل. يعمل فقط عندما يجيب المراجع ويُسجَّل القرار؛ وإلا سيسألك.",
+      turnedOn: "مفعّل. عند الشك أو عدم التسجيل يسألك.",
       on: "مشغّل: {{provider}} · {{model}}",
       turnOff: "أوقف المراجعة التلقائية",
       turnedOff: "تم الإيقاف. سيسألك مرة أخرى.",
       killAll: "أوقف في كل مكان",
-      killed: "تم الإيقاف لكل Bot على هذا الحاسوب.",
+      killed: "متوقف لكل Bot هنا.",
       failed: "تعذّر تغيير هذا ({{code}}).",
       replayTitle: "اختبر على القرارات الأخيرة",
-      replayHint:
-        "يشغّل المراجع بتوجيهاتك الحالية على آخر 25 قراراً أجبت عنها. هذا حتى 25 استدعاء نموذج، واحد لكل قرار. لا يُحفظ شيء.",
+      replayHint: "حتى 25 استدعاءً للنموذج. لا يُحفظ شيء.",
       replayRun: "اختبر على القرارات الأخيرة",
       replayDone: "انتهى الاختبار.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "اتفاق {{agreed}}/{{reviewed}}. مرفوضك سيمر: {{letThrough}}. مسموحك يُرفض: {{denied}}، يُسأل: {{asked}}. بلا إجابة: {{unreviewed}}.",
       replayNone: "لا توجد قرارات مجابة للاختبار بعد.",
       replayRow: "{{summary}} — أنت: {{owner}}؛ المراجع: {{would}}. {{reason}}",
       replayOwnerAllow: "سمحت",
@@ -215,8 +201,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "مسموح بدون سؤال",
-      hint: "تُنفَّذ هذه الإجراءات دون أن تُسأل أولاً. أوقف أحدها وسيسألك Bot في المرة القادمة.",
-      empty: "لا شيء مسموح بدون سؤال لهذا Bot.",
+      hint: "أوقف أحدها ليسأل Bot مجدداً.",
+      empty: "لا شيء مسموح دون سؤال.",
       scope: { conversation: "لهذه المحادثة", always: "دائماً هنا" },
       kind: {
         delete: "الحذف",
@@ -229,16 +215,15 @@ export const botsStandingResources = {
       turnOff: "إيقاف",
       turnOffFor: "إيقاف {{scope}} لـ {{tool}}",
       turningOff: "جارٍ الإيقاف",
-      turnedOff: "تم الإيقاف. سيسأل Bot أولاً في المرة القادمة.",
-      unavailable:
-        "تعذّرت قراءة قائمة الإجراءات المسموح بها. إلى أن تُقرأ، يسأل كل إجراء أولاً. ({{code}})",
-      failed: "تعذّر إيقاف هذا ({{code}}). ما زال مسموحاً.",
-      denied: "المالك وحده يستطيع تغيير ما هو مسموح بدون سؤال.",
+      turnedOff: "متوقف. سيسأل في المرة القادمة.",
+      unavailable: "تعذرت قراءة القائمة. كل إجراء يسأل. ({{code}})",
+      failed: "ما زال مسموحاً. فشل الإيقاف. ({{code}})",
+      denied: "المالك فقط يمكنه تغيير هذا.",
       otherTools: "أدوات أخرى",
     },
     whatIf: {
       title: "ماذا لو",
-      hint: "صِف إجراءً واحدًا لترى كل ضابط سيمر به. لن يُفتح شيء.",
+      hint: "اعرف الضوابط التي يمر بها الإجراء. لا يُفتح شيء.",
       address: "عنوان الموقع",
       label: "نص الزر أو الحقل (اختياري)",
       stepLabel: "الخطوة",
@@ -263,16 +248,14 @@ export const botsStandingResources = {
       },
       result: { passes: "يمر", asks: "يسألك", stops: "يوقفه", not_reached: "لم يُبلغ" },
       rule: "القاعدة {{n}}",
-      limit:
-        "يمكن لإجابة «السماح دائمًا» المحفوظة أو المراجعة التلقائية أن تجيب عن خطوة تتطلب السؤال.",
+      limit: "قد تجيب الموافقات المحفوظة أو المراجعة التلقائية.",
     },
     rulesCheck: {
       covers:
-        "اختر المواقع التي يمكن لإجراءات هذا Bot على الكمبيوتر فتحها واستخدامها. الأولوية لقواعد الحظر. لا تشمل القواعد أدوات المتصفح العادية ولا التنزيلات ولا الرفع ولا الأوامر ولا الملفات.",
-      notSetUp:
-        "لا يوجد على هذا الكمبيوتر سجل محفوظ بأن هذه المحادثة تخص هذا Bot، لذا لا يمكن ضبط قواعد لها بعد. ابدأ محادثة جديدة مع هذا Bot على هذا الكمبيوتر ثم أعد المحاولة. ({{code}})",
+        "لإجراءات الكمبيوتر. الحظر يغلب. لا تشمل أدوات المتصفح أو التنزيلات أو الرفع أو الأوامر أو الملفات.",
+      notSetUp: "ابدأ أولاً محادثة جديدة مع هذا الـ Bot على هذا الكمبيوتر. ({{code}})",
       title: "جرّب موقعاً",
-      hint: "اعرف ما ستفعله هذه القواعد بصفحة قبل أن يجرّبها Bot. لا يُفتح شيء.",
+      hint: "لا يُفتح شيء.",
       address: "عنوان الموقع",
       kindLabel: "ما سيفعله Bot",
       kind: { navigate: "فتح الصفحة", interact: "النقر أو الكتابة في الصفحة" },
@@ -284,34 +267,28 @@ export const botsStandingResources = {
       allowed: "مسموح",
       blocked: "محظور",
       byRule: "القاعدة {{n}} تقرّر: {{pattern}}",
-      byDefault: "لا توجد قاعدة تطابق هذا الموقع، لذا يُطبَّق إعداد المواقع غير المطابقة.",
-      notAddress:
-        "هذا ليس عنوان ويب يستطيع Bot فتحه. يجب أن يبدأ بـ http:// أو https://، ويُحظر بمجرد وجود أي قواعد.",
-      previewNote: "أنت تسأل أيضاً قبل كل إجراء، لذا سينتظر هذا موافقتك.",
+      byDefault: "لا قاعدة تطابق. يطبق إعداد غير المطابقة.",
+      notAddress: "يلزم http:// أو https://. يُحظر عند وجود قواعد.",
+      previewNote: "يسأل أولاً، لذا سينتظر.",
       failed: "تعذّر تشغيل التحقق ({{code}}).",
-      unavailable: "لا يمكن تعديل قواعد الكمبيوتر على هذا الكمبيوتر بعد. حدّث Amble عليه لاستخدامها.",
+      unavailable: "حدّث Amble على هذا الكمبيوتر لاستخدام القواعد.",
     },
   },
   es: {
     autoReview: {
       title: "Revisión automática",
-      hint: "Un modelo que elijas puede permitir que las acciones ordinarias del Bot se ejecuten sin preguntarte antes. Ve el tipo de acción, la herramienta o el sitio, un resumen breve, y el elemento que usaría; nunca ve contraseñas, cookies, tokens, archivos ni secretos escritos. Las reglas integradas siguen preguntando por dinero, credenciales, borrar, enviar, compartir y publicar. Cualquier error, tiempo de espera o respuesta poco clara te pregunta. Cada decisión automática se escribe en un registro de tu computadora antes de ejecutarse; quien controle la cuenta de esta computadora podría reescribir ese registro. Es una comodidad, no una barrera de seguridad.",
+      hint: "Un modelo responde algunas aprobaciones de todos los Bots. No es barrera de seguridad: quien controle esta cuenta puede alterarlo.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Todo pregunta. Predeterminado.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Puede equivocarse. Las decisiones se registran.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "El registro de decisiones no superó la verificación, así que la revisión automática no actuará y el Bot te preguntará cada vez. ({{code}})",
-      modelHint:
-        "Elige uno de tus modelos configurados. No se envía nada a un proveedor que no hayas configurado.",
-      noModels:
-        "No hay ningún proveedor configurado listo. Configura uno en Ajustes → IA y agentes primero.",
+        "Bajo riesgo: se aprueba una vez. Peligroso: se deniega. Dudas o errores: te pregunta. Dinero, credenciales, borrar, enviar, compartir y publicar siempre preguntan. Nunca llegan al modelo.",
+      chainBad: "Registro inválido. Todo pregunta. ({{code}})",
+      modelHint: "Solo proveedores que configuraste.",
+      noModels: "No hay proveedor listo.",
       guidanceLabel: "Instrucciones para el revisor",
-      guidanceHint:
-        "Di para qué necesita tu organización a una persona, o qué es rutinario. La seguridad integrada sigue primero. Compruébalo antes de guardar.",
+      guidanceHint: "La seguridad integrada manda.",
       checkGuidance: "Comprobar instrucciones",
       saveGuidance: "Guardar instrucciones",
       guidanceSaved: "Instrucciones guardadas.",
@@ -320,21 +297,19 @@ export const botsStandingResources = {
       ackHint:
         "Al activarlo se registra esta frase: un modelo que elegiste puede permitir acciones ordinarias, cada decisión se registra y cualquier error, tiempo de espera o respuesta poco clara te pregunta.",
       turnOn: "Activar la revisión automática",
-      turnedOn:
-        "Activada. Solo actúa cuando el revisor responde y la decisión queda registrada; si no, te pregunta.",
+      turnedOn: "Activado. Si duda o no registra, pregunta.",
       on: "Activada: {{provider}} · {{model}}",
       turnOff: "Desactivar la revisión automática",
       turnedOff: "Desactivada. Te preguntará de nuevo.",
       killAll: "Desactivar en todas partes",
-      killed: "Desactivada para todos los Bot de esta computadora.",
+      killed: "Desactivado para todos los Bots aquí.",
       failed: "No se pudo cambiar ({{code}}).",
       replayTitle: "Probar con decisiones recientes",
-      replayHint:
-        "Ejecuta el revisor con tus instrucciones actuales sobre las últimas 25 decisiones que respondiste. Son hasta 25 llamadas al modelo, una por decisión. No se guarda nada.",
+      replayHint: "Hasta 25 llamadas al modelo. No guarda nada.",
       replayRun: "Probar con decisiones recientes",
       replayDone: "Prueba terminada.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Coincide {{agreed}}/{{reviewed}}. Denegadas que pasarían: {{letThrough}}. Permitidas denegadas: {{denied}}, preguntadas: {{asked}}. Sin respuesta: {{unreviewed}}.",
       replayNone: "Aún no hay decisiones respondidas que probar.",
       replayRow: "{{summary}} — tú: {{owner}}; revisor: {{would}}. {{reason}}",
       replayOwnerAllow: "permitiste",
@@ -360,8 +335,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Permitido sin preguntar",
-      hint: "Estas acciones se ejecutan sin preguntarte antes. Desactiva una y el Bot volverá a preguntar la próxima vez.",
-      empty: "Nada está permitido sin preguntar para este Bot.",
+      hint: "Desactiva una y el Bot volverá a preguntar.",
+      empty: "Nada permitido sin preguntar.",
       scope: { conversation: "Para esta conversación", always: "Siempre aquí" },
       kind: {
         delete: "Eliminar",
@@ -374,16 +349,15 @@ export const botsStandingResources = {
       turnOff: "Desactivar",
       turnOffFor: "Desactivar {{scope}} para {{tool}}",
       turningOff: "Desactivando",
-      turnedOff: "Desactivado. El Bot preguntará primero la próxima vez.",
-      unavailable:
-        "No se pudo leer la lista de acciones permitidas. Hasta entonces, toda acción pregunta primero. ({{code}})",
-      failed: "No se pudo desactivar ({{code}}). Sigue permitido.",
-      denied: "Solo el propietario puede cambiar lo que se permite sin preguntar.",
+      turnedOff: "Desactivado. La próxima pregunta.",
+      unavailable: "Lista ilegible. Todo pregunta. ({{code}})",
+      failed: "Sigue permitido. No se desactivó. ({{code}})",
+      denied: "Solo el propietario puede cambiarlo.",
       otherTools: "Otras herramientas",
     },
     whatIf: {
       title: "Qué pasaría si",
-      hint: "Describe una acción para ver cada control que encontraría. No se abre nada.",
+      hint: "Mira qué controles encuentra una acción. No se abre nada.",
       address: "Dirección del sitio",
       label: "Texto del botón o campo (opcional)",
       stepLabel: "Paso",
@@ -413,16 +387,14 @@ export const botsStandingResources = {
         not_reached: "No se llega",
       },
       rule: "Regla {{n}}",
-      limit:
-        "Una respuesta guardada de Permitir siempre o la revisión automática puede responder un paso que pregunta.",
+      limit: "Puede responder un permiso guardado o la revisión automática.",
     },
     rulesCheck: {
       covers:
-        "Elige qué sitios pueden abrir y usar las acciones de ordenador de este Bot. Las reglas de bloqueo tienen prioridad. No cubren las herramientas de navegador normales, las descargas, las subidas, los comandos ni los archivos.",
-      notSetUp:
-        "Este ordenador no tiene guardado que este chat sea de este Bot, así que todavía no se le pueden poner reglas. Inicia un chat nuevo con este Bot en este ordenador y vuelve a intentarlo. ({{code}})",
+        "Para acciones del ordenador. Bloquear gana. No cubre herramientas del navegador, descargas, subidas, comandos ni archivos.",
+      notSetUp: "Primero inicia un chat nuevo con este Bot en este ordenador. ({{code}})",
       title: "Probar un sitio",
-      hint: "Mira qué harían estas reglas con una página antes de que el Bot lo intente. No se abre nada.",
+      hint: "No se abre nada.",
       address: "Dirección del sitio",
       kindLabel: "Lo que haría el Bot",
       kind: { navigate: "Abrir la página", interact: "Hacer clic o escribir en la página" },
@@ -434,36 +406,28 @@ export const botsStandingResources = {
       allowed: "Permitido",
       blocked: "Bloqueado",
       byRule: "La regla {{n}} decide: {{pattern}}",
-      byDefault:
-        "Ninguna regla coincide con este sitio, así que se aplica el ajuste para sitios sin coincidencia.",
-      notAddress:
-        "Esta no es una dirección web que el Bot pueda abrir. Debe empezar por http:// o https://, y se bloquea en cuanto hay reglas.",
-      previewNote: "También preguntas antes de cada acción, así que esto esperaría tu aprobación.",
+      byDefault: "Sin regla. Aplica el ajuste general.",
+      notAddress: "Requiere http:// o https://. Con reglas, se bloquea.",
+      previewNote: "Pregunta antes: esperaría.",
       failed: "No se pudo ejecutar la comprobación ({{code}}).",
-      unavailable:
-        "Las reglas del ordenador aún no se pueden editar en este ordenador. Actualiza Amble en él para usarlas.",
+      unavailable: "Actualiza Amble aquí para usar reglas.",
     },
   },
   fr: {
     autoReview: {
       title: "Révision automatique",
-      hint: "Un modèle que vous choisissez peut laisser des actions ordinaires du Bot s'exécuter sans vous demander. Il voit le type d'action, l'outil ou le site, un court résumé, et l'élément qu'il utiliserait ; il ne voit jamais les mots de passe, cookies, jetons, fichiers ni secrets saisis. Les règles intégrées demandent toujours pour l'argent, les identifiants, la suppression, l'envoi, le partage et la publication. Toute erreur, expiration ou réponse peu claire vous demande. Chaque décision automatique est écrite dans un journal sur votre ordinateur avant son exécution ; quelqu'un qui contrôle le compte de cet ordinateur pourrait réécrire ce journal. C'est une commodité, pas une barrière de sécurité.",
+      hint: "Un modèle répond à certaines approbations pour tous les Bots. Pas une barrière de sécurité : ce compte peut tout réécrire.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Tout est demandé. Par défaut.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Peut se tromper. Les décisions sont journalisées.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "Le journal des décisions n'a pas été vérifié, donc la révision automatique n'agira pas et le Bot vous demandera à chaque fois. ({{code}})",
-      modelHint:
-        "Choisissez l'un de vos modèles configurés. Rien n'est envoyé à un fournisseur que vous n'avez pas configuré.",
-      noModels:
-        "Aucun fournisseur configuré n'est prêt. Configurez-en un dans Réglages → IA et agents.",
+        "Risque faible : approuvé une fois. Dangereux : refusé. Doute ou erreur : on vous demande. Argent, identifiants, suppression, envoi, partage et publication demandent toujours. Jamais transmis au modèle.",
+      chainBad: "Journal invalide. Tout est demandé. ({{code}})",
+      modelHint: "Uniquement vos fournisseurs configurés.",
+      noModels: "Aucun fournisseur prêt.",
       guidanceLabel: "Consignes pour le réviseur",
-      guidanceHint:
-        "Dites ce pour quoi votre organisation a besoin d'une personne, ou ce qui est routine. La sécurité intégrée passe toujours en premier. Vérifiez avant d'enregistrer.",
+      guidanceHint: "La sécurité intégrée prime.",
       checkGuidance: "Vérifier les consignes",
       saveGuidance: "Enregistrer les consignes",
       guidanceSaved: "Consignes enregistrées.",
@@ -472,21 +436,19 @@ export const botsStandingResources = {
       ackHint:
         "L'activation enregistre cette phrase : un modèle que vous avez choisi peut autoriser des actions ordinaires, chaque décision est enregistrée, et toute erreur, expiration ou réponse peu claire vous demande.",
       turnOn: "Activer la révision automatique",
-      turnedOn:
-        "Activée. Elle n'agit que si le réviseur répond et que la décision est enregistrée ; sinon, elle vous demande.",
+      turnedOn: "Activé. En cas de doute ou sans journal, on demande.",
       on: "Activée : {{provider}} · {{model}}",
       turnOff: "Désactiver la révision automatique",
       turnedOff: "Désactivée. Elle vous demandera de nouveau.",
       killAll: "Désactiver partout",
-      killed: "Désactivée pour tous les Bot de cet ordinateur.",
+      killed: "Désactivé pour tous les Bots ici.",
       failed: "Impossible de modifier ({{code}}).",
       replayTitle: "Tester sur des décisions récentes",
-      replayHint:
-        "Exécute le réviseur avec vos consignes actuelles sur les 25 dernières décisions auxquelles vous avez répondu. Cela fait jusqu'à 25 appels au modèle, un par décision. Rien n'est enregistré.",
+      replayHint: "Jusqu’à 25 appels au modèle. Rien n’est enregistré.",
       replayRun: "Tester sur des décisions récentes",
       replayDone: "Test terminé.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Accord {{agreed}}/{{reviewed}}. Vos refus exécutés : {{letThrough}}. Vos accords refusés : {{denied}}, demandés : {{asked}}. Sans réponse : {{unreviewed}}.",
       replayNone: "Aucune décision répondue à tester pour l'instant.",
       replayRow: "{{summary}} — vous : {{owner}} ; réviseur : {{would}}. {{reason}}",
       replayOwnerAllow: "autorisé",
@@ -512,8 +474,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Autorisé sans demander",
-      hint: "Ces actions s’exécutent sans vous demander d’abord. Désactivez-en une et le Bot redemandera la prochaine fois.",
-      empty: "Rien n’est autorisé sans demander pour ce Bot.",
+      hint: "Désactivez-en une et le Bot redemandera.",
+      empty: "Rien d’autorisé sans demande.",
       scope: { conversation: "Pour cette conversation", always: "Toujours ici" },
       kind: {
         delete: "Supprimer",
@@ -526,16 +488,15 @@ export const botsStandingResources = {
       turnOff: "Désactiver",
       turnOffFor: "Désactiver {{scope}} pour {{tool}}",
       turningOff: "Désactivation",
-      turnedOff: "Désactivé. Le Bot demandera d’abord la prochaine fois.",
-      unavailable:
-        "La liste des actions autorisées n’a pas pu être lue. D’ici là, chaque action demande d’abord. ({{code}})",
-      failed: "Impossible de le désactiver ({{code}}). Il reste autorisé.",
-      denied: "Seul le propriétaire peut modifier ce qui est autorisé sans demander.",
+      turnedOff: "Désactivé. Demandera la prochaine fois.",
+      unavailable: "Liste illisible. Tout est demandé. ({{code}})",
+      failed: "Toujours autorisé. Échec. ({{code}})",
+      denied: "Réservé au propriétaire.",
       otherTools: "Autres outils",
     },
     whatIf: {
       title: "Et si",
-      hint: "Décrivez une action pour voir chaque contrôle qu'elle rencontrerait. Rien n'est ouvert.",
+      hint: "Voyez les contrôles rencontrés par une action. Rien n’est ouvert.",
       address: "Adresse du site",
       label: "Texte du bouton ou du champ (facultatif)",
       stepLabel: "Étape",
@@ -565,16 +526,14 @@ export const botsStandingResources = {
         not_reached: "Non atteint",
       },
       rule: "Règle {{n}}",
-      limit:
-        "Une réponse « Toujours autoriser » enregistrée ou l'examen automatique peut répondre à une étape qui demande.",
+      limit: "Un accord enregistré ou la révision auto peut répondre.",
     },
     rulesCheck: {
       covers:
-        "Choisissez les sites que les actions de ce Bot sur l’ordinateur peuvent ouvrir et utiliser. Les règles de blocage l’emportent. Les outils de navigateur ordinaires, les téléchargements, les envois, les commandes et les fichiers ne sont pas couverts.",
-      notSetUp:
-        "Cet ordinateur n’a aucune trace indiquant que cette discussion appartient à ce Bot ; impossible d’y définir des règles pour l’instant. Démarrez une nouvelle discussion avec ce Bot sur cet ordinateur, puis réessayez. ({{code}})",
+        "Pour les actions sur l’ordinateur. Bloquer l’emporte. Pas les outils du navigateur, téléchargements, envois, commandes ni fichiers.",
+      notSetUp: "Démarrez d’abord un nouveau chat avec ce Bot sur cet ordinateur. ({{code}})",
       title: "Essayer un site",
-      hint: "Voyez ce que ces règles feraient d’une page avant que le Bot n’essaie. Rien n’est ouvert.",
+      hint: "Rien n’est ouvert.",
       address: "Adresse du site",
       kindLabel: "Ce que ferait le Bot",
       kind: { navigate: "Ouvrir la page", interact: "Cliquer ou saisir sur la page" },
@@ -586,36 +545,27 @@ export const botsStandingResources = {
       allowed: "Autorisé",
       blocked: "Bloqué",
       byRule: "La règle {{n}} décide : {{pattern}}",
-      byDefault:
-        "Aucune règle ne correspond à ce site, donc le réglage des sites sans correspondance s’applique.",
-      notAddress:
-        "Ce n’est pas une adresse web que le Bot peut ouvrir. Elle doit commencer par http:// ou https://, et elle est bloquée dès qu’il existe des règles.",
-      previewNote: "Vous demandez aussi avant chaque action, donc ceci attendrait votre accord.",
+      byDefault: "Aucune règle. Le réglage par défaut s’applique.",
+      notAddress: "http:// ou https:// requis. Bloqué dès qu’il y a des règles.",
+      previewNote: "Demande d’abord : en attente.",
       failed: "La vérification n’a pas pu s’exécuter ({{code}}).",
-      unavailable:
-        "Les règles de l’ordinateur ne peuvent pas encore être modifiées sur cet ordinateur. Mettez Amble à jour dessus pour les utiliser.",
+      unavailable: "Mettez Amble à jour ici pour les règles.",
     },
   },
   ja: {
     autoReview: {
       title: "自動レビュー",
-      hint: "選んだモデルが、通常の Bot の操作を確認なしで実行できるようにすることがあります。モデルが見るのは操作の種類、ツールまたはサイト、短い要約、使用する要素です。パスワード、Cookie、トークン、ファイル、入力した秘密は見ません。組み込みのルールは、お金、認証情報、削除、送信、共有、投稿について引き続き確認します。エラー、タイムアウト、不明瞭な回答はすべてあなたへの確認になります。自動の決定は実行前にこのコンピューターのログに記録されます。このコンピューターのアカウントを管理する人はそのログを書き換えられます。これは利便性であり、セキュリティ境界ではありません。",
+      hint: "モデルが全Botの一部の承認に答えます。セキュリティ境界ではなく、このアカウントを操作できる人は書き換えられます。",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "すべて確認（初期設定）。",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
-      warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "決定ログの検証に失敗したため、自動レビューは動作せず、Bot は毎回あなたに確認します。({{code}})",
-      modelHint:
-        "設定済みのモデルから選んでください。設定していないプロバイダーには何も送られません。",
-      noModels:
-        "利用可能な設定済みプロバイダーがありません。先に設定 → AI とエージェントで設定してください。",
+      warningGeneral: "モデルは間違えます。判断は記録します。",
+      warningSmart: "低リスクは一度だけ承認、危険は拒否、不明やエラーは確認します。金銭、認証情報、削除、送信、共有、投稿は必ず確認します。モデルには渡りません。",
+      chainBad: "記録の検証に失敗。すべて確認します。({{code}})",
+      modelHint: "設定済みのプロバイダーのみです。",
+      noModels: "利用できるプロバイダーがありません。",
       guidanceLabel: "レビュー担当への指示",
-      guidanceHint:
-        "組織が人に確認してほしいこと、または日常的なことを書いてください。組み込みの安全が常に優先されます。保存前に確認してください。",
+      guidanceHint: "組み込みの安全策が優先。",
       checkGuidance: "指示を確認",
       saveGuidance: "指示を保存",
       guidanceSaved: "指示を保存しました。",
@@ -624,21 +574,19 @@ export const botsStandingResources = {
       ackHint:
         "有効にするとこの文が記録されます。選んだモデルが通常の操作を許可することがあり、すべての決定が記録され、エラー、タイムアウト、不明瞭な回答はあなたに確認されます。",
       turnOn: "自動レビューを有効にする",
-      turnedOn:
-        "有効にしました。レビュー担当が回答し決定が記録されたときだけ実行し、それ以外はあなたに確認します。",
+      turnedOn: "オンです。不明や未記録なら確認します。",
       on: "有効: {{provider}} · {{model}}",
       turnOff: "自動レビューを無効にする",
       turnedOff: "無効にしました。次回から確認します。",
       killAll: "すべて無効にする",
-      killed: "このコンピューターのすべての Bot で無効にしました。",
+      killed: "ここの全Botでオフ。",
       failed: "変更できませんでした ({{code}})。",
       replayTitle: "最近の決定で試す",
-      replayHint:
-        "現在の指示で、あなたが回答した直近 25 件の決定をレビュー担当に実行させます。最大 25 回のモデル呼び出しです。何も保存されません。",
+      replayHint: "モデル呼び出し最大25回。保存なし。",
       replayRun: "最近の決定で試す",
       replayDone: "テストが終了しました。",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "一致 {{agreed}}/{{reviewed}}。拒否分の実行: {{letThrough}}。許可分の拒否: {{denied}}、確認: {{asked}}。回答なし: {{unreviewed}}。",
       replayNone: "試せる回答済みの決定はまだありません。",
       replayRow: "{{summary}} — あなた: {{owner}}、レビュー担当: {{would}}。{{reason}}",
       replayOwnerAllow: "許可",
@@ -664,8 +612,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "確認なしで許可",
-      hint: "これらの操作は事前に確認せず実行されます。1 つをオフにすると、次回から Bot は確認します。",
-      empty: "この Bot に確認なしで許可されているものはありません。",
+      hint: "オフにすると、Botはまた確認します。",
+      empty: "確認なしの許可はありません。",
       scope: { conversation: "この会話のみ", always: "ここでは常に" },
       kind: {
         delete: "削除",
@@ -678,16 +626,15 @@ export const botsStandingResources = {
       turnOff: "オフにする",
       turnOffFor: "{{tool}} の「{{scope}}」をオフにする",
       turningOff: "オフにしています",
-      turnedOff: "オフにしました。次回から Bot は先に確認します。",
-      unavailable:
-        "許可した操作の一覧を読み取れませんでした。読み取れるまで、すべての操作で先に確認します。({{code}})",
-      failed: "オフにできませんでした（{{code}}）。引き続き許可されています。",
-      denied: "確認なしで許可する内容を変更できるのはオーナーだけです。",
+      turnedOff: "オフ。次回は確認します。",
+      unavailable: "一覧を読めません。すべて確認します。({{code}})",
+      failed: "まだ許可中。オフにできません。({{code}})",
+      denied: "変更はオーナーのみ。",
       otherTools: "その他のツール",
     },
     whatIf: {
       title: "もしも",
-      hint: "操作を1つ指定すると、通過する各チェックを確認できます。何も開きません。",
+      hint: "操作がどの制限に当たるか確認します。何も開きません。",
       address: "サイトのアドレス",
       label: "ボタンや入力欄の文字（任意）",
       stepLabel: "ステップ",
@@ -712,16 +659,14 @@ export const botsStandingResources = {
       },
       result: { passes: "通過", asks: "確認する", stops: "停止", not_reached: "未到達" },
       rule: "ルール {{n}}",
-      limit:
-        "確認が必要なステップは、保存済みの「常に許可」や自動レビューが回答することがあります。",
+      limit: "保存済み許可や自動レビューが答える場合があります。",
     },
     rulesCheck: {
       covers:
-        "このBotのコンピューター操作で開いて使えるサイトを選びます。ブロックのルールが優先されます。通常のブラウザーツール、ダウンロード、アップロード、コマンド、ファイルは対象外です。",
-      notSetUp:
-        "このコンピューターには、このチャットがこのBotのものだという記録がないため、まだルールを設定できません。このコンピューターでこのBotとの新しいチャットを始めてから、もう一度お試しください。（{{code}}）",
+        "コンピューター操作が対象。ブロックが優先。ブラウザーツール、ダウンロード、アップロード、コマンド、ファイルは対象外です。",
+      notSetUp: "先にこのコンピューターでこのBotと新しいチャットを始めてください。({{code}})",
       title: "サイトを試す",
-      hint: "Bot が試す前に、これらのルールがページをどう扱うかを確認します。何も開きません。",
+      hint: "何も開きません。",
       address: "サイトのアドレス",
       kindLabel: "Bot の操作",
       kind: { navigate: "ページを開く", interact: "ページでクリックまたは入力する" },
@@ -733,34 +678,27 @@ export const botsStandingResources = {
       allowed: "許可",
       blocked: "ブロック",
       byRule: "ルール {{n}} が判断: {{pattern}}",
-      byDefault: "このサイトに一致するルールがないため、一致しないサイトの設定が適用されます。",
-      notAddress:
-        "Bot が開ける Web アドレスではありません。http:// または https:// で始める必要があり、ルールがあるとブロックされます。",
-      previewNote: "各操作の前に確認する設定でもあるため、これはあなたの承認を待ちます。",
+      byDefault: "該当ルールなし。その他の設定を適用。",
+      notAddress: "http:// か https:// が必要。ルールがあるとブロックします。",
+      previewNote: "事前確認のため待機します。",
       failed: "確認を実行できませんでした（{{code}}）。",
-      unavailable:
-        "このコンピュータでは、コンピュータのルールをまだ編集できません。使うには、そのコンピュータの Amble を更新してください。",
+      unavailable: "ルールにはこのコンピューターの更新が必要。",
     },
   },
   ko: {
     autoReview: {
       title: "자동 검토",
-      hint: "선택한 모델이 일반적인 Bot 작업을 먼저 묻지 않고 실행하도록 허용할 수 있습니다. 모델은 작업 종류, 도구 또는 사이트, 짧은 요약, 사용할 요소를 봅니다. 비밀번호, 쿠키, 토큰, 파일, 입력한 비밀은 보지 않습니다. 내장 규칙은 금전, 자격 증명, 삭제, 전송, 공유, 게시에 대해 계속 묻습니다. 오류, 시간 초과, 불명확한 답변은 모두 사용자에게 묻습니다. 모든 자동 결정은 실행 전에 이 컴퓨터의 로그에 기록됩니다. 이 컴퓨터 계정을 관리하는 사람은 로그를 다시 쓸 수 있습니다. 편의 기능이며 보안 경계가 아닙니다.",
+      hint: "모델이 모든 Bot의 일부 승인에 답합니다. 보안 경계가 아니며 이 계정을 제어하는 사람은 바꿀 수 있습니다.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "모든 동작 확인(기본).",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
-      warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "결정 로그 검증에 실패하여 자동 검토가 작동하지 않고 Bot이 매번 묻습니다. ({{code}})",
-      modelHint:
-        "설정된 모델 중 하나를 선택하세요. 설정하지 않은 공급자에게는 아무것도 전송되지 않습니다.",
-      noModels: "준비된 공급자가 없습니다. 먼저 설정 → AI 및 에이전트에서 설정하세요.",
+      warningGeneral: "모델은 틀릴 수 있습니다. 결정은 기록됩니다.",
+      warningSmart: "위험이 낮으면 한 번 승인, 위험하면 거부, 불확실하거나 오류면 묻습니다. 돈, 자격 증명, 삭제, 전송, 공유, 게시는 항상 묻습니다. 모델에 전달되지 않습니다.",
+      chainBad: "기록 검증 실패. 모든 동작을 확인합니다. ({{code}})",
+      modelHint: "직접 설정한 제공업체만 사용합니다.",
+      noModels: "준비된 제공업체가 없습니다.",
       guidanceLabel: "검토자 지침",
-      guidanceHint:
-        "조직이 사람에게 확인해야 하는 일이나 일상적인 일을 적으세요. 내장 안전이 항상 우선합니다. 저장 전에 확인하세요.",
+      guidanceHint: "기본 안전 장치가 우선.",
       checkGuidance: "지침 확인",
       saveGuidance: "지침 저장",
       guidanceSaved: "지침을 저장했습니다.",
@@ -769,20 +707,19 @@ export const botsStandingResources = {
       ackHint:
         "켜면 이 문장이 기록됩니다. 선택한 모델이 일반 작업을 허용할 수 있고, 모든 결정이 기록되며, 오류, 시간 초과, 불명확한 답변은 사용자에게 묻습니다.",
       turnOn: "자동 검토 켜기",
-      turnedOn: "켰습니다. 검토자가 답하고 결정이 기록될 때만 실행하며, 그렇지 않으면 묻습니다.",
+      turnedOn: "켜짐. 불확실하거나 기록 안 되면 묻습니다.",
       on: "켜짐: {{provider}} · {{model}}",
       turnOff: "자동 검토 끄기",
       turnedOff: "껐습니다. 다시 묻습니다.",
       killAll: "모두 끄기",
-      killed: "이 컴퓨터의 모든 Bot에 대해 껐습니다.",
+      killed: "여기의 모든 Bot에서 꺼짐.",
       failed: "변경할 수 없습니다 ({{code}}).",
       replayTitle: "최근 결정으로 시험",
-      replayHint:
-        "현재 지침으로 최근에 답한 25개 결정에 검토자를 실행합니다. 최대 25번의 모델 호출입니다. 아무것도 저장되지 않습니다.",
+      replayHint: "모델 최대 25회 호출. 저장 안 함.",
       replayRun: "최근 결정으로 시험",
       replayDone: "시험이 끝났습니다.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "일치 {{agreed}}/{{reviewed}}. 거부했지만 실행: {{letThrough}}. 허용했지만 거부: {{denied}}, 확인: {{asked}}. 답 없음: {{unreviewed}}.",
       replayNone: "시험할 답변된 결정이 아직 없습니다.",
       replayRow: "{{summary}} — 사용자: {{owner}}; 검토자: {{would}}. {{reason}}",
       replayOwnerAllow: "허용",
@@ -808,8 +745,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "묻지 않고 허용",
-      hint: "이 작업들은 먼저 묻지 않고 실행됩니다. 하나를 끄면 다음부터 Bot이 다시 묻습니다.",
-      empty: "이 Bot에 묻지 않고 허용된 항목이 없습니다.",
+      hint: "끄면 Bot이 다시 묻습니다.",
+      empty: "묻지 않고 허용한 항목 없음.",
       scope: { conversation: "이 대화에서만", always: "여기서는 항상" },
       kind: {
         delete: "삭제",
@@ -822,16 +759,15 @@ export const botsStandingResources = {
       turnOff: "끄기",
       turnOffFor: "{{tool}}의 {{scope}} 끄기",
       turningOff: "끄는 중",
-      turnedOff: "껐습니다. 다음부터 Bot이 먼저 묻습니다.",
-      unavailable:
-        "허용된 작업 목록을 읽을 수 없습니다. 읽을 수 있을 때까지 모든 작업이 먼저 묻습니다. ({{code}})",
-      failed: "끌 수 없습니다({{code}}). 여전히 허용되어 있습니다.",
-      denied: "묻지 않고 허용할 항목은 소유자만 변경할 수 있습니다.",
+      turnedOff: "꺼짐. 다음에는 묻습니다.",
+      unavailable: "목록을 읽을 수 없어 모두 확인합니다. ({{code}})",
+      failed: "아직 허용됨. 끄지 못했습니다. ({{code}})",
+      denied: "소유자만 변경 가능.",
       otherTools: "다른 도구",
     },
     whatIf: {
       title: "만약에",
-      hint: "작업 하나를 설명하면 거치게 될 각 통제를 보여 줍니다. 아무것도 열지 않습니다.",
+      hint: "동작이 어떤 제한을 거치는지 확인합니다. 아무것도 열지 않습니다.",
       address: "사이트 주소",
       label: "버튼 또는 입력란 텍스트(선택)",
       stepLabel: "단계",
@@ -856,15 +792,14 @@ export const botsStandingResources = {
       },
       result: { passes: "통과", asks: "물어봄", stops: "중단", not_reached: "도달하지 않음" },
       rule: "규칙 {{n}}",
-      limit: "묻는 단계는 저장된 '항상 허용' 답변이나 자동 검토가 대신 답할 수 있습니다.",
+      limit: "저장된 허용이나 자동 검토가 답할 수 있습니다.",
     },
     rulesCheck: {
       covers:
-        "이 Bot의 컴퓨터 작업이 열고 사용할 수 있는 사이트를 선택하세요. 차단 규칙이 우선합니다. 일반 브라우저 도구, 다운로드, 업로드, 명령, 파일은 적용되지 않습니다.",
-      notSetUp:
-        "이 컴퓨터에는 이 채팅이 이 Bot의 것이라는 기록이 없어 아직 규칙을 설정할 수 없습니다. 이 컴퓨터에서 이 Bot과 새 채팅을 시작한 뒤 다시 시도하세요. ({{code}})",
+        "컴퓨터 동작에 적용. 차단이 우선. 브라우저 도구, 다운로드, 업로드, 명령, 파일은 제외.",
+      notSetUp: "먼저 이 컴퓨터에서 이 Bot과 새 채팅을 시작하세요. ({{code}})",
       title: "사이트 시험하기",
-      hint: "Bot이 시도하기 전에 이 규칙이 페이지를 어떻게 처리할지 확인합니다. 아무것도 열리지 않습니다.",
+      hint: "아무것도 열지 않습니다.",
       address: "사이트 주소",
       kindLabel: "Bot이 할 일",
       kind: { navigate: "페이지 열기", interact: "페이지에서 클릭하거나 입력하기" },
@@ -876,35 +811,28 @@ export const botsStandingResources = {
       allowed: "허용됨",
       blocked: "차단됨",
       byRule: "규칙 {{n}}이(가) 결정: {{pattern}}",
-      byDefault: "이 사이트와 일치하는 규칙이 없어 일치하지 않는 사이트 설정이 적용됩니다.",
-      notAddress:
-        "Bot이 열 수 있는 웹 주소가 아닙니다. http:// 또는 https://로 시작해야 하며, 규칙이 하나라도 있으면 차단됩니다.",
-      previewNote: "모든 작업 전에 묻도록 설정되어 있으므로 이 작업도 승인을 기다립니다.",
+      byDefault: "일치 규칙 없음. 기타 설정 적용.",
+      notAddress: "http:// 또는 https://가 필요. 규칙이 있으면 차단.",
+      previewNote: "먼저 확인하므로 대기합니다.",
       failed: "확인을 실행할 수 없습니다({{code}}).",
-      unavailable:
-        "이 컴퓨터에서는 컴퓨터 규칙을 아직 편집할 수 없습니다. 사용하려면 해당 컴퓨터의 Amble을 업데이트하세요.",
+      unavailable: "규칙을 쓰려면 이 컴퓨터의 Amble을 업데이트하세요.",
     },
   },
   "pt-BR": {
     autoReview: {
       title: "Revisão automática",
-      hint: "Um modelo que você escolher pode permitir que ações comuns do Bot sejam executadas sem perguntar antes. Ele vê o tipo de ação, a ferramenta ou o site, um resumo curto, e o elemento que usaria; nunca vê senhas, cookies, tokens, arquivos ou segredos digitados. As regras integradas continuam perguntando sobre dinheiro, credenciais, exclusão, envio, compartilhamento e publicação. Qualquer erro, tempo esgotado ou resposta pouco clara pergunta a você. Cada decisão automática é registrada em um log no seu computador antes de ser executada; quem controla a conta deste computador pode reescrever esse log. É uma conveniência, não uma barreira de segurança.",
+      hint: "Um modelo responde algumas aprovações de todos os Bots. Não é barreira de segurança: quem controla esta conta pode alterar.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Tudo pergunta. Padrão.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Pode errar. As decisões são registradas.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "O log de decisões não passou na verificação, então a revisão automática não agirá e o Bot perguntará a você sempre. ({{code}})",
-      modelHint:
-        "Escolha um dos seus modelos configurados. Nada é enviado a um provedor que você não configurou.",
-      noModels:
-        "Nenhum provedor configurado está pronto. Configure um em Ajustes → IA e agentes primeiro.",
+        "Baixo risco: aprovado uma vez. Perigoso: negado. Dúvida ou erro: pergunta a você. Dinheiro, credenciais, excluir, enviar, compartilhar e publicar sempre perguntam. Nunca chegam ao modelo.",
+      chainBad: "Registro inválido. Tudo pergunta. ({{code}})",
+      modelHint: "Só provedores que você configurou.",
+      noModels: "Nenhum provedor pronto.",
       guidanceLabel: "Orientações para o revisor",
-      guidanceHint:
-        "Diga para que sua organização precisa de uma pessoa, ou o que é rotina. A segurança integrada continua primeiro. Verifique antes de salvar.",
+      guidanceHint: "A segurança interna vem primeiro.",
       checkGuidance: "Verificar orientações",
       saveGuidance: "Salvar orientações",
       guidanceSaved: "Orientações salvas.",
@@ -913,21 +841,19 @@ export const botsStandingResources = {
       ackHint:
         "Ao ativar, esta frase é registrada: um modelo que você escolheu pode permitir ações comuns, cada decisão é registrada, e qualquer erro, tempo esgotado ou resposta pouco clara pergunta a você.",
       turnOn: "Ativar a revisão automática",
-      turnedOn:
-        "Ativada. Só age quando o revisor responde e a decisão é registrada; caso contrário, pergunta a você.",
+      turnedOn: "Ativado. Na dúvida ou sem registro, pergunta.",
       on: "Ativada: {{provider}} · {{model}}",
       turnOff: "Desativar a revisão automática",
       turnedOff: "Desativada. Vai perguntar novamente.",
       killAll: "Desativar em todos os lugares",
-      killed: "Desativada para todos os Bots neste computador.",
+      killed: "Desativado para todos os Bots aqui.",
       failed: "Não foi possível alterar ({{code}}).",
       replayTitle: "Testar com decisões recentes",
-      replayHint:
-        "Executa o revisor com suas orientações atuais sobre as últimas 25 decisões que você respondeu. São até 25 chamadas ao modelo, uma por decisão. Nada é salvo.",
+      replayHint: "Até 25 chamadas ao modelo. Nada é salvo.",
       replayRun: "Testar com decisões recentes",
       replayDone: "Teste concluído.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Concordou {{agreed}}/{{reviewed}}. Negadas que rodariam: {{letThrough}}. Permitidas negadas: {{denied}}, perguntadas: {{asked}}. Sem resposta: {{unreviewed}}.",
       replayNone: "Ainda não há decisões respondidas para testar.",
       replayRow: "{{summary}} — você: {{owner}}; revisor: {{would}}. {{reason}}",
       replayOwnerAllow: "permitiu",
@@ -953,8 +879,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Permitido sem perguntar",
-      hint: "Estas ações são executadas sem perguntar antes. Desative uma e o Bot voltará a perguntar na próxima vez.",
-      empty: "Nada é permitido sem perguntar para este Bot.",
+      hint: "Desative uma e o Bot volta a perguntar.",
+      empty: "Nada permitido sem perguntar.",
       scope: { conversation: "Para esta conversa", always: "Sempre aqui" },
       kind: {
         delete: "Excluir",
@@ -967,16 +893,15 @@ export const botsStandingResources = {
       turnOff: "Desativar",
       turnOffFor: "Desativar {{scope}} para {{tool}}",
       turningOff: "Desativando",
-      turnedOff: "Desativado. O Bot perguntará primeiro na próxima vez.",
-      unavailable:
-        "Não foi possível ler a lista de ações permitidas. Até lá, toda ação pergunta primeiro. ({{code}})",
-      failed: "Não foi possível desativar ({{code}}). Continua permitido.",
-      denied: "Somente o proprietário pode alterar o que é permitido sem perguntar.",
+      turnedOff: "Desativado. Perguntará na próxima.",
+      unavailable: "Lista ilegível. Tudo pergunta. ({{code}})",
+      failed: "Ainda permitido. Falha ao desativar. ({{code}})",
+      denied: "Só o proprietário pode mudar.",
       otherTools: "Outras ferramentas",
     },
     whatIf: {
       title: "E se",
-      hint: "Descreva uma ação para ver cada controle que ela encontraria. Nada é aberto.",
+      hint: "Veja quais controles uma ação encontra. Nada é aberto.",
       address: "Endereço do site",
       label: "Texto do botão ou campo (opcional)",
       stepLabel: "Etapa",
@@ -1006,16 +931,14 @@ export const botsStandingResources = {
         not_reached: "Não alcançado",
       },
       rule: "Regra {{n}}",
-      limit:
-        "Uma resposta salva de Sempre permitir ou a revisão automática pode responder uma etapa que pergunta.",
+      limit: "Permissão salva ou revisão automática podem responder.",
     },
     rulesCheck: {
       covers:
-        "Escolha quais sites as ações deste Bot no computador podem abrir e usar. As regras de bloqueio prevalecem. Ferramentas comuns de navegador, downloads, uploads, comandos e arquivos não são cobertos.",
-      notSetUp:
-        "Este computador não tem registro de que esta conversa seja deste Bot, então ainda não é possível definir regras para ela. Inicie uma nova conversa com este Bot neste computador e tente de novo. ({{code}})",
+        "Para ações no computador. Bloquear vence. Não cobre ferramentas do navegador, downloads, uploads, comandos nem arquivos.",
+      notSetUp: "Primeiro inicie um novo chat com este Bot neste computador. ({{code}})",
       title: "Testar um site",
-      hint: "Veja o que estas regras fariam com uma página antes de o Bot tentar. Nada é aberto.",
+      hint: "Nada é aberto.",
       address: "Endereço do site",
       kindLabel: "O que o Bot faria",
       kind: { navigate: "Abrir a página", interact: "Clicar ou digitar na página" },
@@ -1027,36 +950,28 @@ export const botsStandingResources = {
       allowed: "Permitido",
       blocked: "Bloqueado",
       byRule: "A regra {{n}} decide: {{pattern}}",
-      byDefault:
-        "Nenhuma regra corresponde a este site, então vale a configuração para sites sem correspondência.",
-      notAddress:
-        "Este não é um endereço da web que o Bot possa abrir. Ele deve começar com http:// ou https://, e é bloqueado assim que existe qualquer regra.",
-      previewNote: "Você também pergunta antes de cada ação, então isto aguardaria sua aprovação.",
+      byDefault: "Sem regra. Vale o ajuste padrão.",
+      notAddress: "Precisa de http:// ou https://. Com regras, é bloqueado.",
+      previewNote: "Pergunta antes, então esperaria.",
       failed: "Não foi possível executar a verificação ({{code}}).",
-      unavailable:
-        "As regras do computador ainda não podem ser editadas neste computador. Atualize o Amble nele para usá-las.",
+      unavailable: "Atualize o Amble aqui para usar regras.",
     },
   },
   ru: {
     autoReview: {
       title: "Автоматическая проверка",
-      hint: "Выбранная вами модель может разрешать обычные действия Bot без вопроса. Она видит тип действия, инструмент или сайт, краткое описание, и элемент, который будет использован; она никогда не видит пароли, cookie, токены, файлы или введённые секреты. Встроенные правила по-прежнему спрашивают о деньгах, учётных данных, удалении, отправке, публикации и обмене. Любая ошибка, тайм-аут или неясный ответ спрашивает вас. Каждое автоматическое решение записывается в журнал на вашем компьютере до выполнения; тот, кто управляет учётной записью этого компьютера, может переписать журнал. Это удобство, а не граница безопасности.",
+      hint: "Модель отвечает на часть запросов всех Bot. Это не защита: владелец учётной записи может всё переписать.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Всегда спрашивает. По умолчанию.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Возможны ошибки. Решения записываются.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "Журнал решений не прошёл проверку, поэтому автоматическая проверка не будет действовать, и Bot спросит вас каждый раз. ({{code}})",
-      modelHint:
-        "Выберите одну из настроенных моделей. Ничего не отправляется провайдеру, который вы не настроили.",
-      noModels:
-        "Нет готового настроенного провайдера. Сначала настройте его в Настройки → ИИ и агенты.",
+        "Низкий риск одобряется один раз, опасное отклоняется, при сомнениях и ошибках спросят вас. Деньги, учётные данные, удаление, отправка, доступ и публикация — всегда с запросом. Модель их не видит.",
+      chainBad: "Журнал повреждён. Всё с запросом. ({{code}})",
+      modelHint: "Только настроенные вами провайдеры.",
+      noModels: "Нет готового провайдера.",
       guidanceLabel: "Указания для проверяющего",
-      guidanceHint:
-        "Скажите, для чего вашей организации нужен человек, или что является обычным. Встроенная безопасность всегда впереди. Проверьте перед сохранением.",
+      guidanceHint: "Встроенная защита важнее.",
       checkGuidance: "Проверить указания",
       saveGuidance: "Сохранить указания",
       guidanceSaved: "Указания сохранены.",
@@ -1065,21 +980,19 @@ export const botsStandingResources = {
       ackHint:
         "При включении записывается эта фраза: выбранная вами модель может разрешать обычные действия, каждое решение записывается, а любая ошибка, тайм-аут или неясный ответ спрашивает вас.",
       turnOn: "Включить автоматическую проверку",
-      turnedOn:
-        "Включено. Действует только когда проверяющий ответил и решение записано; иначе спрашивает вас.",
+      turnedOn: "Включено. При сомнении или без записи спросит.",
       on: "Включено: {{provider}} · {{model}}",
       turnOff: "Выключить автоматическую проверку",
       turnedOff: "Выключено. Снова будет спрашивать.",
       killAll: "Выключить везде",
-      killed: "Выключено для всех Bot на этом компьютере.",
+      killed: "Выключено для всех Bot здесь.",
       failed: "Не удалось изменить ({{code}}).",
       replayTitle: "Проверить на недавних решениях",
-      replayHint:
-        "Запускает проверяющего с текущими указаниями на последние 25 решений, на которые вы ответили. Это до 25 вызовов модели, по одному на решение. Ничего не сохраняется.",
+      replayHint: "До 25 вызовов модели. Без сохранения.",
       replayRun: "Проверить на недавних решениях",
       replayDone: "Проверка завершена.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Совпало {{agreed}}/{{reviewed}}. Ваши отказы прошли бы: {{letThrough}}. Разрешённое отклонит: {{denied}}, спросит: {{asked}}. Без ответа: {{unreviewed}}.",
       replayNone: "Пока нет отвеченных решений для проверки.",
       replayRow: "{{summary}} — вы: {{owner}}; проверяющий: {{would}}. {{reason}}",
       replayOwnerAllow: "разрешили",
@@ -1105,8 +1018,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Разрешено без вопросов",
-      hint: "Эти действия выполняются без предварительного вопроса. Отключите одно, и в следующий раз Bot спросит снова.",
-      empty: "Для этого Bot нет действий, разрешённых без вопросов.",
+      hint: "Отключите — и Bot снова спросит.",
+      empty: "Без запроса ничего не разрешено.",
       scope: { conversation: "Для этой беседы", always: "Всегда здесь" },
       kind: {
         delete: "Удаление",
@@ -1119,16 +1032,15 @@ export const botsStandingResources = {
       turnOff: "Отключить",
       turnOffFor: "Отключить «{{scope}}» для {{tool}}",
       turningOff: "Отключение",
-      turnedOff: "Отключено. В следующий раз Bot сначала спросит.",
-      unavailable:
-        "Не удалось прочитать список разрешённых действий. Пока это так, каждое действие сначала спрашивает. ({{code}})",
-      failed: "Не удалось отключить ({{code}}). Действие по-прежнему разрешено.",
-      denied: "Только владелец может менять то, что разрешено без вопросов.",
+      turnedOff: "Выключено. Дальше спросит.",
+      unavailable: "Список недоступен. Всё с запросом. ({{code}})",
+      failed: "Всё ещё разрешено. Ошибка. ({{code}})",
+      denied: "Только для владельца.",
       otherTools: "Другие инструменты",
     },
     whatIf: {
       title: "Что если",
-      hint: "Опишите одно действие, чтобы увидеть каждую проверку на его пути. Ничего не открывается.",
+      hint: "Какие проверки пройдёт действие. Ничего не открывается.",
       address: "Адрес сайта",
       label: "Текст кнопки или поля (необязательно)",
       stepLabel: "Шаг",
@@ -1158,15 +1070,14 @@ export const botsStandingResources = {
         not_reached: "Не достигнуто",
       },
       rule: "Правило {{n}}",
-      limit: "На шаг с вопросом может ответить сохранённое «Всегда разрешать» или автопроверка.",
+      limit: "Может ответить сохранённое разрешение или автопроверка.",
     },
     rulesCheck: {
       covers:
-        "Выберите, какие сайты можно открывать и использовать в действиях этого Bot на компьютере. Правила блокировки имеют приоритет. Обычные инструменты браузера, скачивание, отправка файлов, команды и файлы не охватываются.",
-      notSetUp:
-        "На этом компьютере нет записи о том, что этот чат принадлежит этому Bot, поэтому правила для него пока нельзя задать. Начните новый чат с этим Bot на этом компьютере и повторите попытку. ({{code}})",
+        "Для действий на компьютере. Запрет важнее. Не для инструментов браузера, загрузок, отправки, команд и файлов.",
+      notSetUp: "Сначала начните новый чат с этим Bot на этом компьютере. ({{code}})",
       title: "Проверить сайт",
-      hint: "Узнайте, как эти правила поступят со страницей, прежде чем Bot попробует. Ничего не открывается.",
+      hint: "Ничего не открывается.",
       address: "Адрес сайта",
       kindLabel: "Что сделает Bot",
       kind: { navigate: "Открыть страницу", interact: "Нажать или ввести текст на странице" },
@@ -1178,37 +1089,28 @@ export const botsStandingResources = {
       allowed: "Разрешено",
       blocked: "Заблокировано",
       byRule: "Решает правило {{n}}: {{pattern}}",
-      byDefault:
-        "Ни одно правило не подходит к этому сайту, поэтому действует настройка для сайтов без совпадений.",
-      notAddress:
-        "Это не веб-адрес, который Bot может открыть. Он должен начинаться с http:// или https:// и блокируется, как только появляются правила.",
-      previewNote:
-        "Вы также спрашиваете перед каждым действием, поэтому оно будет ждать вашего одобрения.",
+      byDefault: "Нет правила. Действует общая настройка.",
+      notAddress: "Нужен http:// или https://. При правилах блокируется.",
+      previewNote: "Сначала спросит и подождёт.",
       failed: "Не удалось выполнить проверку ({{code}}).",
-      unavailable:
-        "Правила компьютера пока нельзя изменять на этом компьютере. Обновите на нём Amble, чтобы пользоваться ими.",
+      unavailable: "Для правил обновите Amble.",
     },
   },
   uk: {
     autoReview: {
       title: "Автоматичний перегляд",
-      hint: "Обрана вами модель може дозволяти звичайні дії Bot без запитання. Вона бачить тип дії, інструмент або сайт, короткий опис, і елемент, який буде використано; вона ніколи не бачить паролі, cookie, токени, файли або введені секрети. Вбудовані правила й далі запитують про гроші, облікові дані, видалення, надсилання, публікацію та обмін. Будь-яка помилка, тайм-аут або нечітка відповідь запитує вас. Кожне автоматичне рішення записується в журнал на вашому комп'ютері до виконання; той, хто керує обліковим записом цього комп'ютера, може переписати журнал. Це зручність, а не межа безпеки.",
+      hint: "Модель відповідає на частину запитів усіх Bot. Це не захист: власник облікового запису може все переписати.",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "Завжди запитує. Типово.",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
+      warningGeneral: "Можливі помилки. Рішення записуються.",
       warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad:
-        "Журнал рішень не пройшов перевірку, тому автоматичний перегляд не діятиме, і Bot запитуватиме вас щоразу. ({{code}})",
-      modelHint:
-        "Виберіть одну з налаштованих моделей. Нічого не надсилається постачальнику, якого ви не налаштували.",
-      noModels:
-        "Немає готового налаштованого постачальника. Спершу налаштуйте його в Налаштування → ШІ та агенти.",
+        "Низький ризик схвалюється один раз, небезпечне відхиляється, при сумнівах і помилках запитають вас. Гроші, облікові дані, видалення, надсилання, доступ і публікація — завжди із запитом. Модель їх не бачить.",
+      chainBad: "Журнал пошкоджено. Усе із запитом. ({{code}})",
+      modelHint: "Лише налаштовані вами провайдери.",
+      noModels: "Немає готового провайдера.",
       guidanceLabel: "Вказівки для перевіряча",
-      guidanceHint:
-        "Скажіть, для чого вашій організації потрібна людина, або що є звичайним. Вбудована безпека завжди попереду. Перевірте перед збереженням.",
+      guidanceHint: "Вбудований захист важливіший.",
       checkGuidance: "Перевірити вказівки",
       saveGuidance: "Зберегти вказівки",
       guidanceSaved: "Вказівки збережено.",
@@ -1217,21 +1119,19 @@ export const botsStandingResources = {
       ackHint:
         "Під час увімкнення записується ця фраза: обрана вами модель може дозволяти звичайні дії, кожне рішення записується, а будь-яка помилка, тайм-аут або нечітка відповідь запитує вас.",
       turnOn: "Увімкнути автоматичний перегляд",
-      turnedOn:
-        "Увімкнено. Діє лише коли перевіряч відповів і рішення записано; інакше запитує вас.",
+      turnedOn: "Увімкнено. При сумніві чи без запису запитає.",
       on: "Увімкнено: {{provider}} · {{model}}",
       turnOff: "Вимкнути автоматичний перегляд",
       turnedOff: "Вимкнено. Знову запитуватиме.",
       killAll: "Вимкнути всюди",
-      killed: "Вимкнено для всіх Bot на цьому комп'ютері.",
+      killed: "Вимкнено для всіх Bot тут.",
       failed: "Не вдалося змінити ({{code}}).",
       replayTitle: "Перевірити на недавніх рішеннях",
-      replayHint:
-        "Запускає перевіряча з поточними вказівками на останні 25 рішень, на які ви відповіли. Це до 25 викликів моделі, по одному на рішення. Нічого не зберігається.",
+      replayHint: "До 25 викликів моделі. Без збереження.",
       replayRun: "Перевірити на недавніх рішеннях",
       replayDone: "Перевірку завершено.",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "Збіглося {{agreed}}/{{reviewed}}. Ваші відмови пройшли б: {{letThrough}}. Дозволене відхилить: {{denied}}, запитає: {{asked}}. Без відповіді: {{unreviewed}}.",
       replayNone: "Поки немає відповідених рішень для перевірки.",
       replayRow: "{{summary}} — ви: {{owner}}; перевіряч: {{would}}. {{reason}}",
       replayOwnerAllow: "дозволили",
@@ -1257,8 +1157,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "Дозволено без запитів",
-      hint: "Ці дії виконуються без попереднього запиту. Вимкніть одну, і наступного разу Bot запитає знову.",
-      empty: "Для цього Bot немає дій, дозволених без запитів.",
+      hint: "Вимкніть — і Bot знову запитає.",
+      empty: "Без запиту нічого не дозволено.",
       scope: { conversation: "Для цієї розмови", always: "Завжди тут" },
       kind: {
         delete: "Видалення",
@@ -1271,16 +1171,15 @@ export const botsStandingResources = {
       turnOff: "Вимкнути",
       turnOffFor: "Вимкнути «{{scope}}» для {{tool}}",
       turningOff: "Вимикання",
-      turnedOff: "Вимкнено. Наступного разу Bot спершу запитає.",
-      unavailable:
-        "Не вдалося прочитати список дозволених дій. Доки так, кожна дія спершу запитує. ({{code}})",
-      failed: "Не вдалося вимкнути ({{code}}). Дію все ще дозволено.",
-      denied: "Лише власник може змінювати те, що дозволено без запитів.",
+      turnedOff: "Вимкнено. Надалі запитає.",
+      unavailable: "Список недоступний. Усе із запитом. ({{code}})",
+      failed: "Досі дозволено. Помилка. ({{code}})",
+      denied: "Лише для власника.",
       otherTools: "Інші інструменти",
     },
     whatIf: {
       title: "Що якщо",
-      hint: "Опишіть одну дію, щоб побачити кожну перевірку на її шляху. Нічого не відкривається.",
+      hint: "Які перевірки пройде дія. Нічого не відкривається.",
       address: "Адреса сайту",
       label: "Текст кнопки або поля (необов’язково)",
       stepLabel: "Крок",
@@ -1310,16 +1209,14 @@ export const botsStandingResources = {
         not_reached: "Не досягнуто",
       },
       rule: "Правило {{n}}",
-      limit:
-        "На крок із запитанням може відповісти збережене «Завжди дозволяти» або автоперевірка.",
+      limit: "Може відповісти збережений дозвіл або автоперевірка.",
     },
     rulesCheck: {
       covers:
-        "Виберіть, які сайти можуть відкривати й використовувати дії цього Bot на комп’ютері. Правила блокування мають пріоритет. Звичайні інструменти браузера, завантаження, вивантаження, команди та файли не охоплюються.",
-      notSetUp:
-        "На цьому комп’ютері немає запису про те, що цей чат належить цьому Bot, тому правила для нього поки не можна задати. Почніть новий чат із цим Bot на цьому комп’ютері та спробуйте ще раз. ({{code}})",
+        "Для дій на комп’ютері. Заборона важливіша. Не для інструментів браузера, завантажень, вивантажень, команд і файлів.",
+      notSetUp: "Спочатку почніть новий чат із цим Bot на цьому комп’ютері. ({{code}})",
       title: "Перевірити сайт",
-      hint: "Дізнайтеся, як ці правила вчинять зі сторінкою, перш ніж Bot спробує. Нічого не відкривається.",
+      hint: "Нічого не відкривається.",
       address: "Адреса сайту",
       kindLabel: "Що зробить Bot",
       kind: { navigate: "Відкрити сторінку", interact: "Натиснути або ввести текст на сторінці" },
@@ -1331,33 +1228,27 @@ export const botsStandingResources = {
       allowed: "Дозволено",
       blocked: "Заблоковано",
       byRule: "Вирішує правило {{n}}: {{pattern}}",
-      byDefault:
-        "Жодне правило не підходить до цього сайту, тому діє налаштування для сайтів без збігів.",
-      notAddress:
-        "Це не вебадреса, яку Bot може відкрити. Вона має починатися з http:// або https:// і блокується, щойно з’являються правила.",
-      previewNote: "Ви також запитуєте перед кожною дією, тому ця чекатиме вашого схвалення.",
+      byDefault: "Немає правила. Діє загальне налаштування.",
+      notAddress: "Потрібен http:// або https://. За наявності правил блокується.",
+      previewNote: "Спершу запитає й зачекає.",
       failed: "Не вдалося виконати перевірку ({{code}}).",
-      unavailable:
-        "Правила комп’ютера поки не можна змінювати на цьому комп’ютері. Оновіть на ньому Amble, щоб користуватися ними.",
+      unavailable: "Для правил оновіть Amble.",
     },
   },
   "zh-CN": {
     autoReview: {
       title: "自动审核",
-      hint: "你选择的模型可能会允许 Bot 执行普通操作而不再先询问你。它会看到操作类型、工具或站点、简短摘要、以及将使用的元素；它永远不会看到密码、Cookie、令牌、文件或输入的机密。内置规则仍会询问金钱、凭据、删除、发送、分享和发布。任何错误、超时或不清楚的回答都会询问你。每个自动决定都会在执行前写入你电脑上的日志；控制这台电脑账户的人可以改写该日志。这是便利功能，不是安全边界。",
+      hint: "模型代答所有 Bot 的部分批准。这不是安全边界：控制此账户的人可以改写。",
       manual: "Manual",
-      manualHint: "Every action asks you. This is the default.",
+      manualHint: "每个操作都询问（默认）。",
       smart: "Smart",
-      warningGeneral:
-        "An approval answers one action. A model can be wrong, and an automatic decision is not a security boundary. Every automatic decision is written to a log on this computer before it takes effect; someone who controls this computer's account could rewrite that log.",
-      warningSmart:
-        "Smart review uses a model to assess risk. Low-risk actions are auto-approved for that action only. Genuinely dangerous actions are auto-denied. Uncertain cases escalate to a manual prompt. Money, credentials, deletion, sending, sharing and posting always ask you and never reach the model. Any error, timeout or unclear answer asks you instead.",
-      chainBad: "决定日志未通过校验，因此自动审核不会生效，Bot 每次都询问你。({{code}})",
-      modelHint: "从你已配置的模型中选择一个。不会向你尚未设置的提供商发送任何内容。",
-      noModels: "没有已配置且就绪的提供商。请先在设置 → AI 与代理中设置。",
+      warningGeneral: "模型可能出错。决定会记录。",
+      warningSmart: "低风险批准一次，危险则拒绝，不确定或出错时询问你。金钱、凭据、删除、发送、分享和发布总是询问。这些不会发给模型。",
+      chainBad: "日志校验失败。每个操作都询问。({{code}})",
+      modelHint: "仅限你已设置的提供商。",
+      noModels: "没有可用的提供商。",
       guidanceLabel: "给审核者的指引",
-      guidanceHint:
-        "说明你的组织需要人工处理什么，或者什么是常规操作。内置安全始终优先。保存前请先检查。",
+      guidanceHint: "内置安全规则优先。",
       checkGuidance: "检查指引",
       saveGuidance: "保存指引",
       guidanceSaved: "指引已保存。",
@@ -1366,20 +1257,19 @@ export const botsStandingResources = {
       ackHint:
         "开启时会记录这句话：你选择的模型可能允许普通操作，每个决定都会被记录，任何错误、超时或不清楚的回答都会询问你。",
       turnOn: "开启自动审核",
-      turnedOn: "已开启。只有在审核者回答且决定被记录时才会执行；否则会询问你。",
+      turnedOn: "已开启。不确定或未记录时会询问。",
       on: "已开启：{{provider}} · {{model}}",
       turnOff: "关闭自动审核",
       turnedOff: "已关闭。它会再次询问你。",
       killAll: "在所有位置关闭",
-      killed: "已为这台电脑上的所有 Bot 关闭。",
+      killed: "已为此处所有 Bot 关闭。",
       failed: "无法更改 ({{code}})。",
       replayTitle: "用最近的决定测试",
-      replayHint:
-        "用你当前的指引，对最近 25 个你回答过的决定运行审核者。最多进行 25 次模型调用，每个决定一次。不会保存任何内容。",
+      replayHint: "最多调用模型 25 次。不保存。",
       replayRun: "用最近的决定测试",
       replayDone: "测试完成。",
       replaySummary:
-        "Agreed with you on {{agreed}} of {{reviewed}}. It would have let through {{letThrough}} you denied, denied {{denied}} you allowed, and asked about {{asked}} you allowed. {{unreviewed}} had no usable answer.",
+        "一致 {{agreed}}/{{reviewed}}。会放行你拒绝的：{{letThrough}}。拒绝你允许的：{{denied}}，询问：{{asked}}。无结果：{{unreviewed}}。",
       replayNone: "还没有已回答的决定可供测试。",
       replayRow: "{{summary}} — 你：{{owner}}；审核者：{{would}}。{{reason}}",
       replayOwnerAllow: "允许",
@@ -1405,8 +1295,8 @@ export const botsStandingResources = {
     },
     list: {
       title: "无需询问即可执行",
-      hint: "这些操作会在不先询问你的情况下执行。关闭其中一项后，Bot 下次会重新询问。",
-      empty: "此 Bot 没有无需询问即可执行的操作。",
+      hint: "关闭后，Bot 会再次询问。",
+      empty: "没有免询问项目。",
       scope: { conversation: "仅限此对话", always: "在此始终允许" },
       kind: {
         delete: "删除",
@@ -1419,15 +1309,15 @@ export const botsStandingResources = {
       turnOff: "关闭",
       turnOffFor: "关闭 {{tool}} 的“{{scope}}”",
       turningOff: "正在关闭",
-      turnedOff: "已关闭。Bot 下次会先询问。",
-      unavailable: "无法读取已允许操作的列表。在可读取之前，每个操作都会先询问。（{{code}}）",
-      failed: "无法关闭（{{code}}）。它仍然被允许。",
-      denied: "只有所有者可以更改无需询问即可执行的内容。",
+      turnedOff: "已关闭。下次先询问。",
+      unavailable: "无法读取列表。每个操作都询问。({{code}})",
+      failed: "仍然允许。关闭失败。({{code}})",
+      denied: "仅所有者可更改。",
       otherTools: "其他工具",
     },
     whatIf: {
       title: "假设测试",
-      hint: "描述一个操作，查看它会经过的每项控制。不会打开任何内容。",
+      hint: "查看操作会遇到哪些控制。不会打开任何内容。",
       address: "网站地址",
       label: "按钮或输入框文字（可选）",
       stepLabel: "步骤",
@@ -1452,15 +1342,13 @@ export const botsStandingResources = {
       },
       result: { passes: "通过", asks: "询问你", stops: "阻止", not_reached: "未到达" },
       rule: "规则 {{n}}",
-      limit: "需要询问的步骤可能由已保存的“始终允许”或自动审核回答。",
+      limit: "已保存的许可或自动审核可能代答。",
     },
     rulesCheck: {
-      covers:
-        "选择此 Bot 的电脑操作可以打开和使用哪些网站。阻止规则优先。普通浏览器工具、下载、上传、命令和文件不在范围内。",
-      notSetUp:
-        "此电脑没有该聊天属于此 Bot 的记录，因此暂时无法为它设置规则。请在此电脑上与此 Bot 开始新聊天，然后重试。（{{code}}）",
+      covers: "用于电脑操作。阻止优先。不涵盖浏览器工具、下载、上传、命令或文件。",
+      notSetUp: "请先在此电脑上与此 Bot 开始新对话。({{code}})",
       title: "试一试网站",
-      hint: "在 Bot 尝试之前，先看看这些规则会如何处理某个页面。不会打开任何内容。",
+      hint: "不会打开任何内容。",
       address: "网站地址",
       kindLabel: "Bot 将执行的操作",
       kind: { navigate: "打开页面", interact: "在页面上点击或输入" },
@@ -1472,12 +1360,11 @@ export const botsStandingResources = {
       allowed: "允许",
       blocked: "已阻止",
       byRule: "由规则 {{n}} 决定：{{pattern}}",
-      byDefault: "没有规则匹配此网站，因此适用“未匹配网站”的设置。",
-      notAddress:
-        "这不是 Bot 能打开的网址。它必须以 http:// 或 https:// 开头，并且只要存在规则就会被阻止。",
-      previewNote: "你还设置了每个操作前询问，因此这会等待你的批准。",
+      byDefault: "无匹配规则，按未匹配设置处理。",
+      notAddress: "需以 http:// 或 https:// 开头。有规则时会阻止。",
+      previewNote: "需先询问，因此会等待。",
       failed: "无法运行检查（{{code}}）。",
-      unavailable: "此电脑上暂时无法编辑电脑规则。请更新其上的 Amble 后使用。",
+      unavailable: "更新此电脑上的 Amble 后可用规则。",
     },
   },
 } as const;

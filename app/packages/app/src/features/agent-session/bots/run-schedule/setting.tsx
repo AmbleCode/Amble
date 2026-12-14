@@ -31,7 +31,7 @@ export function BotRunScheduleSetting({ dotId, serverId }: { dotId: string; serv
     return (
       <View style={styles.stack} testID="bot-run-schedule-setting">
         <Text accessibilityRole="alert" style={styles.note}>
-          {`${t("This Bot's saved schedule could not be read from this computer.")} (BOT_RUN_SCHEDULE_UNAVAILABLE)`}
+          {`${t("Couldn't read the saved schedule.")} (BOT_RUN_SCHEDULE_UNAVAILABLE)`}
         </Text>
         <Button variant="outline" size="sm" onPress={saved.retry}>
           {t("Retry")}

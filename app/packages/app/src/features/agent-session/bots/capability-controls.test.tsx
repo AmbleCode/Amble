@@ -74,9 +74,7 @@ describe("capability switches", () => {
     const { actions, read } = harness(base);
     const view = render(<BotsPolicyControls data={base} actions={actions} dot={base.dots[0]} />);
     expect(view.queryByText("Capabilities")).toBeNull();
-    expect(
-      view.getByText("Applies to this bot's new chats. Bots defaults also apply."),
-    ).toBeTruthy();
+    expect(view.getByText("New chats only. Bots defaults also apply.")).toBeTruthy();
     fireEvent.click(view.getByLabelText("Specialist Memories"));
     expect(read().dots[0]!.policy).toEqual({ ...emptyBotsPolicy(), memory: true });
     expect(read().dots[1]!.policy).toBeUndefined();

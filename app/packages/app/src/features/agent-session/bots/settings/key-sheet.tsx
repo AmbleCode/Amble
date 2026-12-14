@@ -47,9 +47,7 @@ export default function BotKeySheet({
     <AdaptiveModalSheet visible onClose={onClose} header={header} testID="bot-settings-key-sheet">
       <View style={styles.form}>
         <Text style={settingsStyles.rowHint}>
-          {t(
-            "Write-only: the computer never sends a saved key back. Saving a new one replaces it.",
-          )}
+          {t("Saved keys are never shown. Saving replaces.")}
         </Text>
         <Field label={t("New key")} error={error ?? undefined}>
           <FormTextInput

@@ -188,10 +188,10 @@ test("manual by default, with the warnings and no overflow at both widths", asyn
       await vi.waitFor(() => expect(calls).toContain("load"));
       await vi.waitFor(() => expect(present("auto-review")).toBe(true));
       expect(text("auto-review-mode")).toBe("Manual");
-      expect(text("auto-review-warning")).toContain("A model can be wrong");
-      expect(text("auto-review-warning-smart")).toContain("Low-risk actions are auto-approved");
+      expect(text("auto-review-warning")).toContain("Models can be wrong");
+      expect(text("auto-review-warning-smart")).toContain("Low risk is approved once");
       expect(text("auto-review-warning-smart")).toContain(
-        "always ask you and never reach the model",
+        "They never reach the model",
       );
       await expect.element(page.getByTestId("auto-review-on-button")).toBeDisabled();
       noOverflow(width);
@@ -218,7 +218,7 @@ test("turning smart review on records the acknowledgement and shows the on state
     expect(text("auto-review-mode")).toBe("Smart");
     expect(text("auto-review-on")).toBe("On: claude · claude-sonnet-4");
     expect(text("auto-review-warning-smart")).toContain(
-      "Genuinely dangerous actions are auto-denied",
+      "dangerous is denied",
     );
     await page.screenshot({ path: `${CAPTURES}/auto-review-smart-1440.png`, fullPage: true });
   } finally {

@@ -147,7 +147,7 @@ test("an older computer says the rules are not available there, not that loading
   const view = await mount(port, 1440);
   try {
     await expect.element(page.getByTestId("rules-unsupported")).toBeVisible();
-    expect(text("rules-unsupported")).toContain("Update Amble on it");
+    expect(text("rules-unsupported")).toContain("Update Amble on this computer");
     expect(document.body.textContent).not.toContain("could not be loaded");
     expect(document.querySelector('[data-testid="rules-check-run"]')).toBeNull();
   } finally {
@@ -205,10 +205,8 @@ test.each([1440, 390])(
     const { port } = fakePort();
     const view = await mount(port, width);
     try {
-      await expect
-        .element(page.getByText("Choose which sites this Bot's computer actions", { exact: false }))
-        .toBeVisible();
-      expect(document.body.textContent).toContain("Ordinary browser tools");
+      await expect.element(page.getByText("For computer actions", { exact: false })).toBeVisible();
+      expect(document.body.textContent).toContain("Not browser tools");
       noOverflow(width);
     } finally {
       await view.unmount();
@@ -255,15 +253,11 @@ test("Try a site: default, not-an-address and failed are different answers", asy
     await openSiteTests();
     await page.getByLabelText("Site address").fill("other.org");
     await page.getByTestId("rules-check-run").click();
-    await expect
-      .element(page.getByTestId("rules-check-why"))
-      .toHaveTextContent("No rule matches this site");
+    await expect.element(page.getByTestId("rules-check-why")).toHaveTextContent("No rule matches");
     next = { effect: "deny", reason: "unparseable_url", ruleIndex: null };
     await page.getByLabelText("Site address").fill("ftp://other.org");
     await page.getByTestId("rules-check-run").click();
-    await expect
-      .element(page.getByTestId("rules-check-why"))
-      .toHaveTextContent("not a web address");
+    await expect.element(page.getByTestId("rules-check-why")).toHaveTextContent("Needs http://");
     next = new Error("BOT_COMPUTER_DENIED");
     await page.getByTestId("rules-check-run").click();
     await expect
@@ -286,7 +280,7 @@ test("Try a site: an allowed action says it would still wait when the Owner asks
     await page.getByTestId("rules-check-run").click();
     await expect.element(page.getByTestId("rules-check-verdict")).toHaveTextContent("Allowed");
     expect(text("rules-check-why")).toBe("Rule 2 decides: docs.example.com/guide/*");
-    expect(text("rules-check-result")).toContain("wait for your approval");
+    expect(text("rules-check-result")).toContain("would wait");
   } finally {
     await view.unmount();
   }
@@ -341,9 +335,9 @@ test.each([1440, 390])(
     try {
       await page.getByRole("switch", { name: "Ask me before each action", exact: true }).click();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
-      await expect.element(page.getByText("This loosens the rules, so it waits")).toBeVisible();
+      await expect.element(page.getByText("Loosening waits for your approval")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
-      await expect.element(page.getByText("These rules changed somewhere else")).toBeVisible();
+      await expect.element(page.getByText("Changed elsewhere. Reload")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
       await expect.element(page.getByText("Computer rules saved.")).toBeVisible();
       expect(calls.saves.map(([, expected]) => expected)).toEqual([2, 2, 2]);
@@ -367,7 +361,7 @@ test("a save that fails keeps the edits and says which code failed", async () =>
     await page.getByRole("button", { name: "Remove rule 2", exact: true }).click();
     await page.getByRole("button", { name: "Save rules", exact: true }).click();
     await expect
-      .element(page.getByText("Computer rules could not be saved.", { exact: false }))
+      .element(page.getByText("Not saved. Edits are kept.", { exact: false }))
       .toBeVisible();
     await expect.element(page.getByLabelText("Rule 1 of 1")).toBeVisible();
   } finally {

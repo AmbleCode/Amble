@@ -83,7 +83,7 @@ test("unsupported host never claims a desktop and makes no request", async () =>
   const un = mount(<BotCloudDesktop supported={false} online active port={p} />);
   await expect
     .element(
-      page.getByText("This computer cannot give Bots a cloud desktop yet. Update Amble on it."),
+      page.getByText("Update Amble here for cloud desktops."),
     )
     .toBeVisible();
   expect(p.ensure).not.toHaveBeenCalled();

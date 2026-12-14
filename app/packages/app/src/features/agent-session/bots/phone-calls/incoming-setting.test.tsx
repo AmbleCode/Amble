@@ -61,7 +61,7 @@ describe("When this Bot calls", () => {
     expect(view.getByTestId("selected").textContent).toBe("Don't ring");
     expect(view.getByTestId("bot-settings-incoming-call-off").textContent).toBe("Don't ring");
     expect(view.getByTestId("bot-settings-incoming-call-ring").textContent).toBe("Ring");
-    expect(view.getByText(/Rings on this device only while Amble is open/)).toBeTruthy();
+    expect(view.getByText(/Amble must be open/)).toBeTruthy();
   });
 
   it("rings for this Bot only, and Don't ring removes the saved choice", () => {

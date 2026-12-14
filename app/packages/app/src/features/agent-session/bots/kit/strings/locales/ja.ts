@@ -44,9 +44,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "What it does": "できること",
   "Finds and sums up what's out there": "世の中の情報を探して要約します",
   Instructions: "指示",
-  "How it should work, what to check first, what to leave alone.":
-    "どう動くか、最初に何を確認するか、何に触れないか。",
-  "You can change these later.": "これらは後から変更できます。",
+  "How it should work.": "作業の進め方。",
   Create: "作成",
   "Couldn't create the Bot. Try again.": "Bot を作成できませんでした。もう一度お試しください。",
   "New Bot was closed. Open it again to make a Bot.":
@@ -55,8 +53,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Update Amble on this computer to use Bots.":
     "Bot を使うには、このコンピュータの Amble を更新してください。",
   "Needs Full Access to use Bots.": "Bot を使うにはフルアクセスが必要です。",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "この Bot のチャット、ファイル、スケジュールは、このコンピュータに保存されます。",
+  "Chats, files and schedules stay here.": "チャット、ファイル、予定はここに保存。",
   "The Bot could not be saved.": "Bot を保存できませんでした。",
   "The Bot could not be made. Try again.": "Bot を作成できませんでした。もう一度お試しください。",
 

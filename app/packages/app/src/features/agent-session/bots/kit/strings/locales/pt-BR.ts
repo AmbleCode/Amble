@@ -44,9 +44,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "What it does": "O que ele faz",
   "Finds and sums up what's out there": "Encontra e resume o que existe por aí",
   Instructions: "Instruções",
-  "How it should work, what to check first, what to leave alone.":
-    "Como deve trabalhar, o que conferir primeiro, o que deixar de lado.",
-  "You can change these later.": "Você pode alterar isso depois.",
+  "How it should work.": "Como ele deve trabalhar.",
   Create: "Criar",
   "Couldn't create the Bot. Try again.": "Não foi possível criar o Bot. Tente novamente.",
   "New Bot was closed. Open it again to make a Bot.":
@@ -54,8 +52,7 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Connecting…": "Conectando…",
   "Update Amble on this computer to use Bots.": "Atualize o Amble neste computador para usar Bots.",
   "Needs Full Access to use Bots.": "É preciso ter Acesso total para usar Bots.",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "As conversas, os arquivos e os agendamentos do Bot ficam neste computador.",
+  "Chats, files and schedules stay here.": "Chats, arquivos e agendas ficam aqui.",
   "The Bot could not be saved.": "Não foi possível salvar o Bot.",
   "The Bot could not be made. Try again.": "Não foi possível criar o Bot. Tente novamente.",
 

@@ -260,7 +260,7 @@ test.each([
   await page.getByTestId("bots-host-mode").click();
   await page.getByTestId("bots-host-mode-ask").click();
   await expect
-    .element(page.getByText("Every use waits for your approval, even ones you allowed before"))
+    .element(page.getByText("Every use needs approval, even ones you allowed."))
     .toBeVisible();
   expect(fixture.requests.at(-1)).toEqual({
     action: "access_set_host",

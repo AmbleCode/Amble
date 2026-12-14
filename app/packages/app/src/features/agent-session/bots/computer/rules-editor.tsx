@@ -58,11 +58,9 @@ const codeOf = (error: unknown) =>
     : "BOT_COMPUTER_UNAVAILABLE";
 const NOTICE_COPY = {
   saved: "Computer rules saved.",
-  approval:
-    "This loosens the rules, so it waits for your approval in Bots settings. Your edits are kept here.",
-  conflict:
-    "These rules changed somewhere else. Reload them, then re-apply your edits. Your edits are kept here.",
-  error: "Computer rules could not be saved. Your edits are kept here. {{code}}",
+  approval: "Loosening waits for your approval in Bots settings. Edits are kept.",
+  conflict: "Changed elsewhere. Reload, then re-apply your kept edits.",
+  error: "Not saved. Edits are kept. {{code}}",
 } as const;
 
 /**
@@ -225,7 +223,7 @@ export function BotComputerRules({ dotId, port, active }: Props) {
       )}
       {draft && validation && (
         <>
-          <Text style={styles.muted}>{t(describeRules(draft))}</Text>
+          {draft.rules.length > 0 && <Text style={styles.muted}>{t(describeRules(draft))}</Text>}
           <SettingsCard>
             <SettingsRow label={t("Unmatched sites")}>
               <SegmentedControl
@@ -245,9 +243,7 @@ export function BotComputerRules({ dotId, port, active }: Props) {
           </SettingsCard>
           {draft.preview && (
             <Text style={styles.muted}>
-              {t(
-                "Preview mode: opening a page, clicking, typing and key presses wait for your approval. You see the action and the site, never typed text.",
-              )}
+              {t("Opening, clicking and typing wait for your OK. Typed text is never shown.")}
             </Text>
           )}
           {draft.rules.map((rule, index) => (
@@ -416,11 +412,7 @@ function StandingAnswers({ port, active }: { port: BotComputerRulesPort; active:
       <Text accessibilityRole="header" style={styles.title}>
         {t("botsActions.allowedWithoutAsking")}
       </Text>
-      <Text style={styles.muted}>
-        {t(
-          "Answers you gave to a Bot's computer actions. Turn one off and the next such action asks again.",
-        )}
-      </Text>
+      <Text style={styles.muted}>{t("Turn one off and it asks again.")}</Text>
       {entries.map((entry) => (
         <StandingRow key={entry.id} entry={entry} busy={busy !== null} onTurnOff={turnOff} />
       ))}
@@ -509,7 +501,7 @@ function RuleRow({
       </View>
       <Field
         label={t("Site")}
-        hint={t("For example example.com, *.example.com or example.com/admin/*")}
+        hint={t("e.g. *.example.com/admin/*")}
         error={error ? t(RULE_PATTERN_ERROR_COPY[error]) : null}
       >
         <FormTextInput

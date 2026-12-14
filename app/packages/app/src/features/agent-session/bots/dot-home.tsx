@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
-import { router } from "expo-router";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Globe, MoreHorizontal, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -57,7 +56,6 @@ import { duplicateBot, duplicateName } from "./settings/model";
 import { useBotsRosterPreferences } from "./settings/roster-preferences";
 import { BotStatusSection } from "./settings/status-section";
 import { PaneRows, PaneSurfaceProvider } from "./settings/pane-rows";
-import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { modelSummaryOf, voiceSummary } from "./settings/summaries";
 import {
   canUseBotsSpace,
@@ -479,11 +477,7 @@ export function DotSettings({
         .setSpaceAccess(dot, spaceId, enabled)
         .catch(() => {
           setRevealGroup("spaces");
-          setAccessNotice(
-            t(
-              "Could not update existing chat access. Reconnect the linked computers before retrying. DOTS_GRANT_FAILED",
-            ),
-          );
+          setAccessNotice(t("Access not updated. Reconnect and retry. DOTS_GRANT_FAILED"));
         })
         .finally(() => setChangingAccess(false));
     },
@@ -630,9 +624,7 @@ export function DotSettings({
     <View style={styles.section}>
       {actions.selectProfileHost && (
         <>
-          <Text style={styles.muted}>
-            {t("Models and profiles for this bot come from the selected computer.")}
-          </Text>
+          <Text style={styles.muted}>{t("Models and profiles come from this computer.")}</Text>
           <BotComputerList
             hosts={options.hosts.map((host) => ({ serverId: host.value, label: host.label }))}
             selectedServerId={actions.profileHostId ?? dot.profileBinding?.serverId ?? null}
@@ -659,11 +651,6 @@ export function DotSettings({
   ) : (
     <SettingsRow label={t("Computer")} hint={computerHint} testID="bot-settings-computer" />
   );
-  const openConnections = useCallback(() => {
-    if (!botServerId) return;
-    close();
-    router.push(buildSettingsHostSectionRoute(botServerId, "bots"));
-  }, [botServerId, close]);
   const openComputerSection = useCallback(() => showGroup("computer"), [showGroup]);
   const identitySection = (
     <SettingsSection title={t("This Bot")} heading={false} testID="bot-settings-identity">
@@ -673,9 +660,7 @@ export function DotSettings({
       <PaneRows divided={false}>
         <SettingsRow
           label={t("Name")}
-          hint={
-            !dot.name.trim() ? t("Give this specialist a name before preparing a chat.") : undefined
-          }
+          hint={!dot.name.trim() ? t("Name the Bot first.") : undefined}
           layout="stacked"
           testID="bot-settings-name"
         >
@@ -687,12 +672,7 @@ export function DotSettings({
             onChangeText={handlers.name}
           />
         </SettingsRow>
-        <SettingsRow
-          label={t("Title")}
-          hint={t("What this Bot is for, in one line.")}
-          layout="stacked"
-          testID="bot-settings-title"
-        >
+        <SettingsRow label={t("Title")} layout="stacked" testID="bot-settings-title">
           <FormTextInput
             accessibilityLabel={t("Title")}
             initialValue={dot.identity ?? ""}
@@ -700,11 +680,7 @@ export function DotSettings({
             onChangeText={handlers.identity}
           />
         </SettingsRow>
-        <SettingsRow
-          label={t("Role and instructions")}
-          layout="stacked"
-          testID="bot-settings-instructions"
-        >
+        <SettingsRow label={t("Instructions")} layout="stacked" testID="bot-settings-instructions">
           <FormTextInput
             accessibilityLabel={t("Specialist instructions")}
             initialValue={dot.instructions}
@@ -771,20 +747,13 @@ export function DotSettings({
         {/* eslint-enable react/jsx-max-depth */}
         {spaceGrants.error && (
           <Text style={styles.muted} accessibilityRole="alert">
-            {t("That request could not be applied. It may have expired or changed.")} (
-            {spaceGrants.error})
+            {t("Not applied. It may have expired or changed.")} ({spaceGrants.error})
           </Text>
         )}
         <Text style={styles.muted}>
-          {t(
-            "The default Space is the save destination. Authorizing a device-only Space does not share it with a computer.",
-          )}
+          {t("Saves go to the default Space. Allowing a device-only Space doesn't share it.")}
         </Text>
-        {!data.spaces.length && (
-          <Text style={styles.muted}>
-            {t("Create a Space before choosing a default destination.")}
-          </Text>
-        )}
+        {!data.spaces.length && <Text style={styles.muted}>{t("Create a Space first.")}</Text>}
       </View>
     </>
   );
@@ -808,11 +777,7 @@ export function DotSettings({
       <SettingsRow
         label={t("Read answers aloud")}
         hint={
-          speechAvailable
-            ? t("Speaks new replies from this bot on this device as they arrive.")
-            : t(
-                "Reading aloud is not available on this device. Use the Amble desktop app or a browser.",
-              )
+          speechAvailable ? t("On this device.") : t("Needs the Amble desktop app or a browser.")
         }
         testID="bot-settings-read-aloud"
       >
@@ -883,14 +848,6 @@ export function DotSettings({
             hint={t("What this Bot may do on its computer, and what it must ask first.")}
             onPress={openComputerSection}
             testID="bot-settings-rules"
-          />
-        ) : null}
-        {botServerId ? (
-          <SettingsDetailRow
-            label={t("Bot connections")}
-            hint={t("Ask every time, always allow or never, for the apps this computer offers.")}
-            onPress={openConnections}
-            testID="bot-settings-bot-connections"
           />
         ) : null}
       </RowGroup>

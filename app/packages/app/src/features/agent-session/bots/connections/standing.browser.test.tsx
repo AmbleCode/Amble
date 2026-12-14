@@ -218,7 +218,7 @@ test.each([1440, 390])(
         standingId: "a",
       });
       await expect
-        .element(page.getByText("Turned off. The Bot asks first the next time."))
+        .element(page.getByText("Off. Asks first next time."))
         .toBeVisible();
       expect(document.querySelector('[data-testid="standing-row-a"]')).toBeNull();
       expect(document.querySelector('[data-testid="standing-row-c"]')).not.toBeNull();
@@ -309,10 +309,10 @@ test("turning off shows a pending state and a second press is not possible", asy
 });
 
 test.each([
-  ["BOT_CONNECTIONS_DENIED", "Only the owner can change what is allowed without asking."],
+  ["BOT_CONNECTIONS_DENIED", "Only the owner can change this."],
   [
     "BOT_CONNECTIONS_UNAVAILABLE",
-    "This could not be turned off (BOT_CONNECTIONS_UNAVAILABLE). It is still allowed.",
+    "Still allowed. Turn off failed. (BOT_CONNECTIONS_UNAVAILABLE)",
   ],
 ])("a refused turn off keeps the answer and says why (%s)", async (code, message) => {
   const f = fixture([entry({ id: "a" })], async () => {

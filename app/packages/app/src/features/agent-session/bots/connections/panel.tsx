@@ -148,11 +148,7 @@ export function BotsConnectionsPanel({
           >
             {t("Responsibilities")}
           </Button>
-          {!target && (
-            <Text style={styles.muted}>
-              {t("Choose an existing saved conversation for responsibilities")}
-            </Text>
-          )}
+          {!target && <Text style={styles.muted}>{t("Choose a saved chat")}</Text>}
         </>
       )}
       <SelectField
@@ -168,12 +164,8 @@ export function BotsConnectionsPanel({
       {(!target || !ports.supports(target.serverId)) && (
         <Text style={styles.muted}>
           {target
-            ? t(
-                "Reconnect this computer with Bots connection support. Saved review and exact pending action identities are retained. (BOT_CONNECTIONS_UNAVAILABLE)",
-              )
-            : t(
-                "Prepare and send a Bot conversation on a linked computer before managing its connections.",
-              )}
+            ? t("Reconnect this computer. Pending actions are kept. (BOT_CONNECTIONS_UNAVAILABLE)")
+            : t("Start a Bot chat first.")}
         </Text>
       )}
       {instances.map((entry) => {
