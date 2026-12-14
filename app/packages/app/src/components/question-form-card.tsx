@@ -753,6 +753,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   questionText: {
     flex: 1,
+    // The panel around the card is not selectable; the question itself is for copying.
+    ...(isWeb ? { userSelect: "text" as const } : {}),
   },
   optionsWrap: {
     gap: theme.spacing[1],

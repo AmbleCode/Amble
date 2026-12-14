@@ -740,7 +740,8 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       .filter({ visible: true })
       .last();
     await expect(row).toBeVisible();
-    await expect(row.getByText("Worktree", { exact: true })).toBeVisible();
+    // The kind line gains " · <branch>" once the host reports the worktree's Git state.
+    await expect(row.getByText(/^Worktree( · |$)/)).toBeVisible();
     await row.click();
     await expect(page).toHaveURL(new RegExp(worktreeId));
     await gotoWorkspace(page, workspace.workspaceId);
@@ -751,7 +752,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       page
         .getByTestId("repository-worktrees")
         .filter({ visible: true })
-        .getByRole("button", { name: "New workspace", exact: true }),
+        .getByRole("button", { name: "New", exact: true }),
     ).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath("desktop-worktrees-dark.png") });
 

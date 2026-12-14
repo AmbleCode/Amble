@@ -464,6 +464,8 @@ test.describe.serial("Provider switching in chat", () => {
 
     try {
       await openAgentRoute(page, workspace);
+      // The describe's plugin asks every new browser before it runs, over the whole app.
+      await approveClientPluginsInUi(page, [DIRECT_PROVIDER.pluginId]);
       await expectComposerVisible(page);
       await submitMessage(page, failingPrompt);
       // The composer clears before the host has the message, and until it does the chat is

@@ -47,6 +47,9 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
       window.ambleDesktop = {
         platform: "win32",
         invoke: async (command, args) => {
+          // The test daemon is already running; the app must not try to start its own.
+          if (command === "get_desktop_settings")
+            return { daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true } };
           if (command === "write_attachment_base64") {
             const path = `/screenshot-test/${args!.attachmentId}.png`;
             const base64 = args!.base64 as string;

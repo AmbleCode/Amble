@@ -12,6 +12,7 @@ import {
   goToSetupStep,
   hostGivesAgentsPaseoTools,
   hostToolGroups,
+  leaveAddonsStep,
   openAppAsNewUser,
   openRelayPairingFromSetup,
   closeRelayPairing,
@@ -41,6 +42,7 @@ import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-
 import { enableRelayAndExpectOffer } from "../support/helpers/pair-device";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import {
+  expectProviderInstalledInSettings,
   installAcpCatalogProvider,
   openAddProvider,
   openSettingsHostSection,
@@ -84,8 +86,8 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       await detail.getByRole("button", { name: "Back to providers", exact: true }).click();
       await expect(detail).toHaveCount(0);
 
-      await setupModal(page).getByTestId("provider-list-add").click();
-      const add = setupSheet(page, "add-provider-sheet");
+      await openAddProvider(page);
+      const add = setupSheet(page, "host-page-add-provider-card");
       await expectSheetCoversSetupCard(page, add);
       await page.keyboard.press("Escape");
       await expect(add).toHaveCount(0);
@@ -96,14 +98,21 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
       const detail = setupSheet(page, "provider-settings-sheet");
       const remove = detail.getByRole("button", { name: "Remove", exact: true });
 
-      await openAddProvider(page);
-      await installAcpCatalogProvider(page, "Junie");
+      const addJunie = async () => {
+        await openAddProvider(page);
+        await installAcpCatalogProvider(page, "Junie");
+        await expectProviderInstalledInSettings(page, "Junie");
+        await setupModal(page)
+          .getByRole("button", { name: "Junie provider details", exact: true })
+          .click();
+      };
+
+      await addJunie();
       page.once("dialog", (dialog) => void dialog.accept());
       await remove.click();
       await expect(detail).toHaveCount(0);
 
-      await openAddProvider(page);
-      await installAcpCatalogProvider(page, "Junie");
+      await addJunie();
       await expect(remove).toHaveText("Remove");
       await expect(remove).toBeEnabled();
       await detail.getByRole("button", { name: "Back to providers", exact: true }).click();
@@ -194,9 +203,12 @@ test("changing the theme keeps the setup window in place on every step", async (
       "Your agents",
       "Add your projects",
       "Let agents use Amble",
+      "Add-ons",
       "Take your agents with you",
     ]) {
-      if (title !== "Welcome to Amble") await continueSetup(page);
+      if (title === "Take your agents with you") {
+        await leaveAddonsStep(setupModal(page), "Continue");
+      } else if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
       // The providers step titles the card and the list in it the same way; the card's comes first.
       const heading = setupModal(page).getByRole("heading", { name: title }).first();
@@ -398,6 +410,8 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
       await expectSetupStep(page, "Let agents use Amble");
       await expect(paseoToolsSwitch(setupModal(page))).toBeChecked();
       await continueSetup(page);
+      await expectSetupStep(page, "Add-ons");
+      await leaveAddonsStep(setupModal(page), "Continue");
     });
 
     await test.step("Phone shows a disabled Tailscale switch and pairs over relay", async () => {
@@ -438,6 +452,8 @@ test("setup offers only Enable tools and keeps the host's tool groups", async ({
       setupModal(page).getByRole("switch", { name: "Browser", exact: true }),
     ).toHaveCount(0);
     await continueSetup(page);
+    await expectSetupStep(page, "Add-ons");
+    await leaveAddonsStep(setupModal(page), "Continue");
     await expectSetupStep(page, "Take your agents with you");
 
     await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
@@ -466,17 +482,21 @@ test("with no skills picked, skills read as off and Continue moves on", async ({
     await expect(skillsSwitch).not.toBeChecked();
 
     await continueSetup(page);
+    await expectSetupStep(page, "Add-ons");
+    await leaveAddonsStep(setupModal(page), "Continue");
     await expectSetupStep(page, "Take your agents with you");
   } finally {
     await host.close();
   }
 });
 
-test("in the compact layout, Finish on Orchestration applies its switches", async ({ page }) => {
+test("in the compact layout, Orchestration applies its switches before setup finishes", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const host = await startSetupHost("compact");
   const gate = await installDaemonWebSocketGate(page, { port: host.port });
-  // The compact sheet is the only surface on screen, and Orchestration is its last step.
+  // The compact sheet is the only surface on screen, and Add-ons is its last step.
   const step = (title: string) =>
     expect(page.getByRole("heading", { name: title, exact: true }).first()).toBeVisible({
       timeout: 60_000,
@@ -502,7 +522,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await skillsSwitch.click();
     await expect(skillsSwitch).not.toBeChecked();
     gate.holdNextClientRequest("set_daemon_config_request");
-    await primary("Finish").click();
+    await primary("Continue").click();
 
     // While the choices apply, none of them can change.
     await gate.waitForHeldClientRequest();
@@ -512,6 +532,9 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
 
     await expect.poll(() => hostGivesAgentsPaseoTools(host), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole("heading", { name: "Let agents use Amble" })).toHaveCount(0);
+    await step("Add-ons");
+    await leaveAddonsStep(page, "Finish");
+    await expect(page.getByRole("heading", { name: "Add-ons" })).toHaveCount(0);
   } finally {
     await host.close();
   }

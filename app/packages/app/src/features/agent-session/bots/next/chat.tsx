@@ -202,20 +202,24 @@ export function frameDraftSteps(dot: Dot): FrameDraftSteps {
     },
     saveDraft: async ({ draftId: id, text, instructions }) => {
       await saveBotsDraftContext(id, instructions);
-      const draftKey = buildNewWorkspaceDraftKey(id);
-      if (await useDraftStore.getState().hydrateDraftInput({ draftKey })) return;
-      useDraftStore.getState().saveDraftInput({
-        draftKey,
-        draft: { text, attachments: [] },
-      });
-      await flushDraftPersistStorage();
+      await saveDraftText(id, text);
     },
   };
 }
 
+async function saveDraftText(id: string, text: string): Promise<void> {
+  const draftKey = buildNewWorkspaceDraftKey(id);
+  if (await useDraftStore.getState().hydrateDraftInput({ draftKey })) return;
+  useDraftStore.getState().saveDraftInput({
+    draftKey,
+    draft: { text, attachments: [] },
+  });
+  await flushDraftPersistStorage();
+}
+
 /**
  * Prepare the Bot's composer draft exactly as the current layout does: the reviewed Bot request,
- * the model or profile intent, the instructions and the draft's text, then the Bot's held draft id.
+ * the model or profile intent and the draft's text, then the Bot's held draft id.
  * Called before the composer accepts a Send; a throw leaves the composer saying why.
  */
 export async function prepareFrameChat(
@@ -234,6 +238,9 @@ export async function prepareFrameChat(
       createId: () => draftId,
       saveBot: () => repository.flush(),
       ...frameDraftSteps(dot),
+      // The composer snapshots the instructions at Send, after the Source page can be entered.
+      // Saving them here too would make that later snapshot conflict.
+      saveDraft: ({ draftId: id, text }) => saveDraftText(id, text),
       recordDraft: async (id) => {
         if (
           !repository.change((current) => ({

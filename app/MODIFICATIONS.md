@@ -113,6 +113,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/composer-queue.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
+- `packages/app/e2e/browser/content-width.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`
 - `packages/app/e2e/browser/creation-idempotency.spec.ts`
 - `packages/app/e2e/browser/custom-model-removal.spec.ts`
@@ -558,6 +559,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/composer/attachments/workspace.tsx`
 - `packages/app/src/composer/dock/index.native.tsx`
 - `packages/app/src/composer/dock/index.tsx`
+- `packages/app/src/composer/dock/internal/capacity.test.ts`
+- `packages/app/src/composer/dock/internal/capacity.ts`
 - `packages/app/src/composer/dock/internal/fullscreen.tsx`
 - `packages/app/src/composer/draft/create-agent-request.test.ts`
 - `packages/app/src/composer/draft/create-agent-request.ts`
@@ -1297,6 +1300,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
 - `packages/cli/tests/47-hub-run.test.ts`
 - `packages/cli/tests/e2e/plugin-lifecycle.test.ts`
+- `packages/cli/tests/helpers/network.ts`
 - `packages/cli/tests/helpers/test-daemon.ts`
 - `packages/cli/tests/run-all.ts`
 - `packages/cli/tests/setup.ts`

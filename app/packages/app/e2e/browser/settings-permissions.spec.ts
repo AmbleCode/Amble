@@ -119,7 +119,7 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
-    await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
+    await expect(page.getByTestId("devices-connected-clients-card")).toBeVisible();
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     if (width > 600) {
       await expectSettingsHeader(page, "Devices");
@@ -133,9 +133,7 @@ for (const width of [1280, 390]) {
       ).toBeVisible();
     }
     await expect(page.getByTestId("remote-paired-device-access")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
     await expect(page.getByTestId("pair-device-empty")).toBeVisible();
     await expect(page.getByTestId("connection-settings-panel")).toBeVisible();
     await expect(
@@ -193,26 +191,24 @@ for (const width of [1280, 390]) {
     await expect(page.getByText("Network settings saved.", { exact: true })).toBeVisible();
 
     if (width > 600) {
-      await page.getByTestId("settings-host-section-permissions").click();
+      await page.getByTestId("settings-host-section-tools").click();
     } else {
       await goBackInSettings(page);
-      if (!(await page.getByTestId("settings-host-section-permissions").isVisible())) {
+      if (!(await page.getByTestId("settings-host-section-tools").isVisible())) {
         await page.getByTestId("settings-scope-computer").click();
       }
-      await page.getByTestId("settings-host-section-permissions").click();
+      await page.getByTestId("settings-host-section-tools").click();
     }
-    await expect(page.getByTestId("host-permissions-page")).toBeVisible();
+    await expect(page.getByTestId("host-remote-access-enabled-models")).toBeVisible();
     await expect(page.getByTestId("remote-app-access")).toHaveCount(0);
     if (width < 600) {
       await goBackInSettings(page);
-      if (!(await page.getByTestId("settings-host-section-pair-device").isVisible())) {
+      if (!(await page.getByTestId("settings-host-section-devices").isVisible())) {
         await page.getByTestId("settings-scope-computer").click();
       }
     }
-    await page.getByTestId("settings-host-section-pair-device").click();
-    await expect(page.getByTestId("host-pair-device-page")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Refresh devices and apps", exact: true }),
-    ).toBeVisible();
+    await page.getByTestId("settings-host-section-devices").click();
+    await expect(page.getByTestId("devices-connected-clients-card")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh devices", exact: true })).toBeVisible();
   });
 }

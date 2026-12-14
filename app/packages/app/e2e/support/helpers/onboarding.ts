@@ -93,7 +93,10 @@ export function setupModal(page: Page): Locator {
 }
 
 /** A sheet opened from a setup step, which should sit exactly on the setup card. */
-export function setupSheet(page: Page, testID: "provider-settings-sheet" | "add-provider-sheet") {
+export function setupSheet(
+  page: Page,
+  testID: "provider-settings-sheet" | "host-page-add-provider-card",
+) {
   return page.getByTestId(testID).getByRole("dialog");
 }
 
@@ -117,6 +120,22 @@ export async function pickTheme(page: Page, name: string): Promise<void> {
 
 export async function continueSetup(page: Page): Promise<void> {
   await setupModal(page).getByRole("button", { name: "Continue", exact: true }).click();
+}
+
+/**
+ * Leaves the Add-ons step without downloading anything: an add-on switched off is skipped. The
+ * button reads Finish where the step is the last one.
+ */
+export async function leaveAddonsStep(
+  scope: Page | Locator,
+  button: "Continue" | "Finish",
+): Promise<void> {
+  for (const name of ["Amble Design", "Video Editor"]) {
+    const addon = scope.getByRole("switch", { name, exact: true });
+    await addon.click();
+    await expect(addon).not.toBeChecked();
+  }
+  await scope.getByRole("button", { name: button, exact: true }).click();
 }
 
 export async function skipSetup(page: Page): Promise<void> {

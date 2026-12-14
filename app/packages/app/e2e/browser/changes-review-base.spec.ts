@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { test, expect } from "../support/fixtures";
+import { test, expect, type Locator } from "../support/fixtures";
 import { createTempGitRepo } from "../support/helpers/workspace";
 import { getServerId } from "../support/helpers/server-id";
 import { getE2EDaemonPort } from "../support/helpers/daemon-port";
@@ -39,14 +39,22 @@ async function isolate(page: Page) {
   // Allowed sockets use the real host transport with no rewritten or synthetic frames.
 }
 
+function diffFontSize(panel: Locator): Promise<number> {
+  return panel
+    .getByTestId("git-diff-canvas")
+    .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+}
+
 for (const theme of ["light", "dark"] as const) {
   test(`Changes retains base-scoped feedback and recovers a missing base in ${theme}`, async ({
     page,
+    context,
     e2eWorkerClient,
     e2eWorker,
   }, info) => {
     test.setTimeout(150_000);
     await isolate(page);
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const file = "reviewed.ts";
     const repo = await createTempGitRepo("review-base-", {
       files: [{ path: file, content: "export const value = 0;\n" }],
@@ -126,13 +134,31 @@ for (const theme of ["light", "dark"] as const) {
       await choose("refs/heads/main");
       await expect(comparison).toContainText("Committed");
       const body = panel.getByTestId("diff-file-0-body");
-      await expect(body).toContainText("export const value = 0;", { timeout: 30_000 });
+      // The diff is painted on a canvas, so read the base side's removed line through Copy line.
+      const expectBaseLine = async (contents: string) => {
+        await expect(async () => {
+          await page.keyboard.press("Escape");
+          await page.evaluate(() => navigator.clipboard.writeText(""));
+          const bounds = await body.boundingBox();
+          if (!bounds) throw new Error("Comparison diff did not settle");
+          const fontSize = await diffFontSize(panel);
+          // Rows are the hunk header, the removed line, then the added line.
+          await page.mouse.click(bounds.x + 120, bounds.y + Math.round(fontSize * 1.5) * 1.5, {
+            button: "right",
+          });
+          const copyLine = page.getByRole("menuitem", { name: "Copy line", exact: true });
+          await expect(copyLine).toBeEnabled({ timeout: 1000 });
+          await copyLine.click();
+          await expect
+            .poll(() => page.evaluate(() => navigator.clipboard.readText()), { timeout: 1000 })
+            .toBe(contents);
+        }).toPass({ timeout: 30_000 });
+      };
+      await expectBaseLine("export const value = 0;");
       const addComment = async (comment: string) => {
         const bounds = await body.boundingBox();
         if (!bounds) throw new Error("Comparison diff did not settle");
-        const fontSize = await panel
-          .getByTestId("git-diff-canvas")
-          .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize));
+        const fontSize = await diffFontSize(panel);
         await page.mouse.move(bounds.x + 20, bounds.y + Math.round(fontSize * 1.5) * 2.5);
         await page.getByRole("button", { name: "Add review comment", exact: true }).click();
         // The same accessible controls serve the wide inline editor and compact sheet.
@@ -153,7 +179,7 @@ for (const theme of ["light", "dark"] as const) {
       // This count comes from the real attachment projection. No agent is created or sent a turn.
       await expectFeedback(1);
       await choose("refs/heads/checkpoint");
-      await expect(body).toContainText("export const value = 1;", { timeout: 30_000 });
+      await expectBaseLine("export const value = 1;");
       await expect(panel.getByText("Retain this review for main", { exact: true })).toHaveCount(0);
       await addComment("Retain this review for checkpoint");
       await expectFeedback(1);
@@ -192,13 +218,13 @@ for (const theme of ["light", "dark"] as const) {
       await page.screenshot({ path: info.outputPath(`review-base-${theme}-missing.png`) });
       await choose("workspace-base");
       await expect(baseTrigger).toHaveAccessibleName("Comparison base: main");
-      await expect(body).toContainText("export const value = 0;", { timeout: 30_000 });
+      await expectBaseLine("export const value = 0;");
       await expect(panel.getByText(/The comparison branch is unavailable\./u)).toHaveCount(0);
       // Restoring the fixture ref and explicitly choosing it recovers its own saved feedback.
       git(["branch", "checkpoint", checkpoint]);
       await reopenCommitted();
       await choose("refs/heads/checkpoint");
-      await expect(body).toContainText("export const value = 1;", { timeout: 30_000 });
+      await expectBaseLine("export const value = 1;");
       await expect(
         panel.getByText("Retain this review for checkpoint", { exact: true }),
       ).toBeVisible();

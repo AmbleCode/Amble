@@ -623,7 +623,14 @@ function useAutoFocusOnWebEffect(
   useEffect(() => {
     if (!isWeb || !autoFocus) return;
     return focusWithRetries({
-      focus: () => textInputRef.current?.focus(),
+      focus: () => {
+        // A composer that mounts behind an open sheet leaves the keyboard with the sheet. Taking it
+        // trips the sheet's focus trap, which then parks focus on its Close button.
+        const element = getTextInputNativeElement(textInputRef.current);
+        const modal = document.activeElement?.closest('[aria-modal="true"]');
+        if (modal && !modal.contains(element)) return;
+        textInputRef.current?.focus();
+      },
       isFocused: () => {
         const element = getTextInputNativeElement(textInputRef.current);
         const active = typeof document !== "undefined" ? document.activeElement : null;

@@ -4152,10 +4152,19 @@ export class ManagerExecutionController {
       )
         throw new ManagerError("MANAGER_RESULT_STALE");
     };
-    const evidence = (snapshot: ManagerRemoteSnapshot) => {
+    const evidence = (snapshot: ManagerRemoteSnapshot, role: ManagerRemoteRecord["role"]) => {
       // Target progress counters and normalized remaining runtime are not file/native evidence.
       const { taskRevision: _revision, runningDeadline: _deadline, ...exact } = snapshot;
-      return managerDigest(exact);
+      if (role === "reviewer") return managerDigest(exact);
+      // A target shared with the reviewer reports review progress on producer reads too, and the
+      // review can finish after that read. The reviewer's own record compares and requalifies it.
+      const {
+        reviewer: _reviewer,
+        reviewerWitness: _witness,
+        resumableReviewAttemptId: _resumable,
+        ...produced
+      } = exact;
+      return managerDigest(produced);
     };
     for (const record of records) {
       currentTask();
@@ -4165,7 +4174,7 @@ export class ManagerExecutionController {
       if (!observed) throw new ManagerError("MANAGER_EXECUTION_UNCERTAIN");
       observed.assertCurrent();
       this.validateRemote(observed.snapshot, stored, record);
-      if (evidence(observed.snapshot) !== evidence(record.snapshot!))
+      if (evidence(observed.snapshot, record.role) !== evidence(record.snapshot!, record.role))
         throw new ManagerError("MANAGER_RESULT_STALE");
       this.store.remote.observe(record.id, observed.snapshot);
       this.remoteGuards.set(record.id, observed.assertCurrent);

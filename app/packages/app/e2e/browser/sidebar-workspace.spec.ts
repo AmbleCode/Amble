@@ -725,14 +725,14 @@ test.describe("Half-screen desktop layout", () => {
   test("keeps the left toggle center-owned without left window controls", async ({ page }) => {
     await gotoAppShell(page);
 
-    const openToggle = page.getByTestId("menu-button");
-    const openIcon = openToggle.locator("svg").first();
-    await expect(openIcon).toBeVisible();
-    const openBounds = await openIcon.boundingBox();
-    expect(openBounds).not.toBeNull();
-    expect(openBounds?.x).toBeGreaterThan(12);
+    // An open sidebar owns its close control; the center toggle appears once it is closed.
+    const closeControl = page.getByTestId("sidebar-close");
+    await expect(closeControl).toBeVisible();
+    await expect(page.getByTestId("menu-button")).toHaveCount(0);
+    const closeBounds = await closeControl.boundingBox();
+    expect(closeBounds).not.toBeNull();
 
-    await openToggle.click();
+    await closeControl.click();
     await expect(page.getByTestId("sidebar-global-new-workspace")).not.toBeVisible();
 
     const closedToggle = page.getByTestId("menu-button");
@@ -741,7 +741,11 @@ test.describe("Half-screen desktop layout", () => {
     const closedBounds = await closedIcon.boundingBox();
     expect(closedBounds).not.toBeNull();
     expect(closedBounds?.x).toBeCloseTo(9, 0);
-    expect(closedBounds?.y).toBe(openBounds?.y);
+    // The toggle takes over on the same row the close control was on.
+    expect(closedBounds!.y + closedBounds!.height / 2).toBeCloseTo(
+      closeBounds!.y + closeBounds!.height / 2,
+      0,
+    );
   });
 
   test("yields app navigation to the settings split", async ({ page }) => {

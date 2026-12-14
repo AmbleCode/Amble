@@ -1082,7 +1082,6 @@ function RootStack() {
         <Stack.Screen name="viewer" />
         <Stack.Screen name="remote-desktop" />
         <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/[section]" />
         <Stack.Screen name="settings/hosts/index" />
         <Stack.Screen name="new" />
         <Stack.Screen name="open-project" />
@@ -1094,6 +1093,9 @@ function RootStack() {
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />
       </Stack.Protected>
+      {/* Unguarded so a reload stays on the section while the desktop host starts; the route
+          itself holds the splash until then. */}
+      <Stack.Screen name="settings/[section]" />
       <Stack.Screen name="h/[serverId]" />
       <Stack.Screen name="settings/device-hosts/[serverId]" />
       <Stack.Screen name="settings/hosts/[serverId]/index" />

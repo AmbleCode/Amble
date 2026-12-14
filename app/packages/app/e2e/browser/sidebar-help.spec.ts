@@ -83,8 +83,9 @@ test("opens troubleshooting and support destinations", async ({ page }) => {
   await test.step("keeps the app version in About", async () => {
     await openSettings(page);
     await openSettingsSection(page, "about");
-    const appVersionRow = page.getByText("App version", { exact: true }).locator("../..");
+    const appVersionRow = page.getByTestId("settings-about-app-version");
     await expect(appVersionRow).toBeVisible();
+    await expect(appVersionRow).toContainText("App version");
     await expect(appVersionRow).toContainText(/v\d+\.\d+\.\d+/);
   });
 });
@@ -151,6 +152,8 @@ test("renders the changelog in the app and links the website", async ({ page }) 
 
 test("opens expanded Help & support and returns to the current page", async ({ page }) => {
   await gotoAppShell(page);
+  // Startup settles on the projects page; take the address once it has.
+  await expect(page).toHaveURL(/\/open-project$/);
   const originalUrl = page.url();
   await openHelpMenu(page);
   for (const action of ["shortcuts", "changelog", "diagnostics", "github"]) {
@@ -221,7 +224,7 @@ test.describe("compact sidebar help", () => {
     await openCompactHelpMenu(page);
     await page.getByTestId("sidebar-help-center").click();
     await expect(page.getByTestId("product-help-sheet")).toBeVisible();
-    await page.getByPlaceholder("Search Amble help").fill("DOTS heading");
+    await page.getByPlaceholder("Search Amble help").fill("BOTS heading");
     await expect(page.getByTestId("help-answer-bot")).toContainText("creates a new specialist");
     await page.getByTestId("help-center-diagnostics").click();
     await expectDiagnosticReport(page);

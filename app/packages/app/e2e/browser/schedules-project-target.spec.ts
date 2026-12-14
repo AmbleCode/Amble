@@ -11,7 +11,6 @@ import { expectNoTruncation } from "../support/helpers/no-truncation";
 import { expectSettled, expectStableHeight } from "../support/helpers/settled";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 import { buildSchedulesRoute } from "../../src/utils/host-routes";
-import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 
 const MOBILE_SHEET_VIEWPORT = { width: 390, height: 844 };
 
@@ -69,10 +68,10 @@ async function expectScheduleCreatedForProject(input: {
   const client = input.workspace.client as unknown as ScheduleSeedClient;
   const list = await client.scheduleList();
   const schedule = list.schedules.find((candidate) => candidate.name === input.name);
+  expect(schedule?.taskMode).toBeUndefined();
   expect(schedule).toEqual(
     expect.objectContaining({
       name: input.name,
-      taskMode: "debug",
       cadence: expect.objectContaining({
         type: "cron",
         expression: input.cadenceExpression,
@@ -206,9 +205,11 @@ async function openSchedulesWithConnectingHost(
 }
 
 async function expectPartialEmptySchedules(page: Page): Promise<void> {
-  await expect(page.getByText("No active schedules", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("No tasks available from connected computers", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Connecting host: Still connecting", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "New schedule", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "New task", exact: true })).toBeVisible();
 }
 
 async function expectScheduleCreationAvailable(page: Page): Promise<void> {
@@ -302,15 +303,10 @@ test.describe("Schedules project target", () => {
     await page.getByTestId("schedule-agent-workspace-toggle").click();
     await expect(formSheet.getByText("Agent model", { exact: true })).toBeVisible();
     await expect(formSheet.getByText("Conversation", { exact: true })).toBeVisible();
-    await expect(formSheet.getByText("Task mode", { exact: true })).toBeVisible();
+    // Task modes were removed: the form offers no picker for one.
+    await expect(formSheet.getByText("Task mode", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("schedule-task-mode-trigger")).toHaveCount(0);
     await expect(formSheet.getByText("Provider mode", { exact: true })).toBeVisible();
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Agent");
-    await page.getByTestId("schedule-task-mode-trigger").click();
-    for (const mode of ["agent", "plan", "debug", "multitask", "ask"]) {
-      await expect(page.getByTestId(`schedule-task-mode-${mode}`)).toBeVisible();
-    }
-    await expect(page.getByText("Orchestrate", { exact: true })).toHaveCount(0);
-    await page.getByTestId("schedule-task-mode-debug").click();
     await expect(page.getByTestId("schedule-agent-trigger")).toContainText(
       "New conversation each run",
     );
@@ -348,7 +344,6 @@ test.describe("Schedules project target", () => {
     await expect(modelTrigger).toHaveCount(0);
     await page.getByTestId("schedule-agent-workspace-toggle").click();
     await expect(modelTrigger).toContainText("Ten second stream");
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Debug");
     await expect(page.getByLabel("Prompt")).toHaveValue("Summarize the project status.");
     const agentWorkspace = page.getByTestId("schedule-agent-workspace-toggle").locator("..");
     await expectNoTruncation(agentWorkspace);
@@ -386,24 +381,17 @@ test.describe("Schedules project target", () => {
     const saved = (await client.scheduleList()).schedules.find(
       (item) => item.name === scheduleName,
     )!;
-    expect(parseTaskModePrompt(saved.prompt)).toEqual({
-      text: "Summarize the project status.",
-      mode: "debug",
-    });
+    expect(saved.prompt).toBe("Summarize the project status.");
     await page.getByTestId(`schedule-row-${saved.id}`).click();
     await expectStableHeight(page.getByTestId("schedule-form-sheet"));
     await expect(page.getByLabel("Prompt")).toHaveValue("Summarize the project status.");
     await page.getByTestId("schedule-agent-workspace-toggle").click();
-    await expect(page.getByTestId("schedule-task-mode-trigger")).toContainText("Debug");
     await expect(page.getByTestId("schedule-mode-trigger")).not.toContainText("Default mode");
-    await page.getByTestId("schedule-task-mode-trigger").click();
-    await page.getByTestId("schedule-task-mode-agent").click();
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByTestId("schedule-form-sheet")).toHaveCount(0, { timeout: 30_000 });
     expect(
       (await client.scheduleList()).schedules.find((item) => item.id === saved.id),
     ).toMatchObject({
-      taskMode: "agent",
       prompt: "Summarize the project status.",
       target: { config: { modeId: "load-test" } },
     });

@@ -699,11 +699,9 @@ function dispatchComposerKeyboardAction(args: DispatchComposerKeyboardActionArgs
 
   const passthroughAction = resolveMessageInputPassthroughAction(action.id);
   if (!passthroughAction) return false;
-  const result = messageInputRef.current?.runKeyboardAction(passthroughAction);
-  if (passthroughAction === "send" || passthroughAction === "dictation-confirm") {
-    return result ?? false;
-  }
-  return true;
+  // An action the input does not take is left unhandled, so its key still reaches whatever has
+  // focus: Space on a queued message's grip picks the message up.
+  return messageInputRef.current?.runKeyboardAction(passthroughAction) ?? false;
 }
 
 function ComposerKeyboardRegistration({
