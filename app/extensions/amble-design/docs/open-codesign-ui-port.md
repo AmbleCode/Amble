@@ -1,5 +1,9 @@
 # Open CoDesign UI port: status and retention map
 
+**2026-12-14:** the owner approved the built upstream interface (`ui-src/`, `tools/codesign-ui/`) as
+the only Design screen. The React Native gallery, tab strip and switch described below are removed;
+its stage and side panels remain as the **Design tools** view. Sections below are history.
+
 Owner decision (2026-11-03): the Design UI should feel like Open CoDesign, recoloured to the Amble
 host theme, with no upstream logo, wordmark, fonts or brand colours. Upstream is DOM/Tailwind;
 this plugin renders React Native primitives, so geometry and structure are ported, not code.

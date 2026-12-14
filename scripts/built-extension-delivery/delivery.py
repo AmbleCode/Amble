@@ -220,19 +220,25 @@ def audit(root, policy, target):
         directory = root / safe_name(product["directory"])
         # Held artifacts have no source members, and their embedded WASM is never read.
         names = product["members"] or product["inspectionOnly"]
-        contents = capture(directory, names)
+        # Built by the release from pinned sources, so never tracked. Present only after that step.
+        generated = product.get("generatedMembers", []) if product["members"] else []
+        built = [name for name in generated if (directory / safe_name(name)).is_file()]
+        contents = capture(directory, [*names, *built])
         metadata = json.loads(contents["package.json"])
         manifest_name = "amble-plugin.json" if "amble-plugin.json" in contents else "paseo-plugin.json"
         manifest = json.loads(contents[manifest_name])
         if manifest["id"] != product["id"] or metadata["version"] != product["version"]:
             raise DeliveryError("DELIVERY_IDENTITY_DRIFT: " + product["id"])
         blockers = list(product["blockers"])
+        missing = [name for name in generated if name not in built]
+        if missing:
+            blockers.append({"code": "DELIVERY_GENERATED_MISSING", "files": missing})
         if metadata.get("license") != product["expectedLicense"]:
             blockers.append({"code": "DELIVERY_LICENSE_METADATA_DRIFT"})
         if manifest.get("build"):
             blockers.append({"code": "DELIVERY_PREPARATION_UNQUALIFIED", "reason": "Manifest declares preparation commands."})
         if product["members"]:
-            extra = sorted(set(source_names(directory)) - set(product["members"]))
+            extra = sorted(set(source_names(directory)) - set(product["members"]) - set(generated))
             if extra:
                 blockers.append({"code": "DELIVERY_SOURCE_UNCLASSIFIED", "files": extra})
             for field in ("dependencies", "optionalDependencies"):
