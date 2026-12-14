@@ -138,6 +138,11 @@ export async function leaveAddonsStep(
   await scope.getByRole("button", { name: button, exact: true }).click();
 }
 
+/** Leaves the device name step without renaming the host. */
+export async function keepDeviceName(page: Page): Promise<void> {
+  await setupModal(page).getByRole("button", { name: "Keep current name", exact: true }).click();
+}
+
 export async function skipSetup(page: Page): Promise<void> {
   await setupModal(page).getByRole("button", { name: "Skip setup", exact: true }).click();
   await expect(setupModal(page)).toHaveCount(0);
@@ -158,8 +163,10 @@ export async function showSetupAgainFromSettings(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Show", exact: true }).click();
 }
 
+/** Jumps straight to a step through the desktop step menu. */
 export async function goToSetupStep(page: Page, label: string): Promise<void> {
-  await setupModal(page).getByRole("tab", { name: label, exact: true }).click();
+  await setupModal(page).getByTestId("onboarding-step-menu").click();
+  await page.getByRole("menuitem", { name: label, exact: true }).click();
 }
 
 export function paseoToolsSwitch(scope: Page | Locator): Locator {
