@@ -234,7 +234,6 @@ let schedules: ReturnType<typeof schedule>[] = [];
 let pauseFails = false;
 let confirmRun = vi.fn<(routine: unknown) => Promise<boolean>>(async () => true);
 let cleanup: (() => Promise<void>) | null = null;
-const openInCurrent = vi.fn();
 
 /** Whether the host was sent a request by that method name. */
 function didSend(method: string): boolean {
@@ -252,7 +251,6 @@ beforeEach(() => {
   asked.answer = true;
   asked.titles = [];
   pauseFails = false;
-  openInCurrent.mockReset();
   confirmRun = vi.fn<(routine: unknown) => Promise<boolean>>(async () => true);
   schedules = [schedule("r1"), schedule("ci-1", { name: "Check-in: Prices" })];
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
@@ -443,12 +441,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -503,7 +496,6 @@ describe("the routines place", () => {
     await expect
       .element(page.getByTestId("fake-responsibilities-place"))
       .toHaveTextContent("writer");
-    expect(openInCurrent).not.toHaveBeenCalled();
     await page.getByTestId("fake-responsibilities-close").click();
     expect(testId("fake-responsibilities-place")).toBeNull();
   });

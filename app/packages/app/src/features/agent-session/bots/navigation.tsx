@@ -44,9 +44,9 @@ export const BOTS_BOARD_MIN_WIDTH = 900;
 export interface BotsNavigationTools {
   schedules?(): void;
   knowledge?(): void;
-  /** The current layout's gear; the new layout leaves it out. */
+  /** The settings gear; the Bots selector leaves it out. */
   settings?(): void;
-  /** Every chat, in the new layout. */
+  /** Every chat. */
   chats?(): void;
   /** Opens the Amble tools menu; offered in the board's add menu, not as a footer icon. */
   menu?(): void;

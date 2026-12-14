@@ -60,6 +60,7 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
   const name = botLabel(dot, t("Unnamed bot"));
   const open = useCallback(() => actions.open(dot.id), [actions, dot.id]);
   const newTask = useCallback(() => actions.newTask(dot.id), [actions, dot.id]);
+  const viewWorkspace = useCallback(() => actions.viewWorkspace?.(dot.id), [actions, dot.id]);
   const changePet = useCallback(() => actions.changePet(dot.id), [actions, dot.id]);
   const exportBot = useCallback(() => actions.exportBot(dot.id), [actions, dot.id]);
   const remove = useCallback(() => actions.remove(dot.id), [actions, dot.id]);
@@ -154,6 +155,11 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
       <MenuItem onSelect={newTask} testID={`bot-roster-new-task-${dot.id}`}>
         {t("New task with this bot")}
       </MenuItem>
+      {actions.hasWorkspace?.(dot.id) ? (
+        <MenuItem onSelect={viewWorkspace} testID={`bot-roster-workspace-${dot.id}`}>
+          {t("View {{name}}'s workspace", { name })}
+        </MenuItem>
+      ) : null}
       <MenuSubTrigger id="rename" testID={`bot-roster-rename-${dot.id}`}>
         {t("Rename")}
       </MenuSubTrigger>

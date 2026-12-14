@@ -1,4 +1,4 @@
-// What Amble adds to Bots, kept in the new layout: Scheduled & activity, Memories & research, a
+// What Amble adds to Bots, kept in Bots: Scheduled & activity, Memories & research, a
 // live call with the shown Bot, and the way to Bots settings (runtime pause, where Bots run,
 // sharing). They open from one button at the Bots column's foot. Each is the page the current
 // layout shows, mounted on the same reads; nothing here asks a computer for anything new, grants
@@ -23,10 +23,10 @@ import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "../dot-home"
 export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "call" | "backups";
 
 /** The rows of the list, in order; the call row only shows with a Bot in view. */
-export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings" | "current")[] {
+export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings")[] {
   return hasBot
-    ? ["activity", "memories", "projects", "spaces", "call", "backups", "settings", "current"]
-    : ["activity", "memories", "projects", "spaces", "backups", "settings", "current"];
+    ? ["activity", "memories", "projects", "spaces", "call", "backups", "settings"]
+    : ["activity", "memories", "projects", "spaces", "backups", "settings"];
 }
 
 /** A request to open one tool at a project, such as a project heading's settings. */
@@ -45,8 +45,6 @@ export interface AmbleToolsProps {
   showMemory(id: string): void;
   /** Bots settings: the computer's Bots page in Settings. */
   showBotsSettings(): void;
-  /** The surfaces that stay in the current layout for now. */
-  openInCurrent(): void;
   /** Shows a project's shared room. */
   openRoom(projectId: string): void;
   /** The computers Spaces can sync with. */
@@ -98,7 +96,6 @@ export function AmbleTools({
   showBot,
   showMemory,
   showBotsSettings,
-  openInCurrent,
   openRoom,
   hosts,
   openChat,
@@ -216,7 +213,7 @@ export function AmbleTools({
     () => ({ menu: openMenu, activity: choose("activity"), memories: choose("memories") }),
     [openMenu, choose],
   );
-  const labels: Record<AmbleTool | "settings" | "current", string> = {
+  const labels: Record<AmbleTool | "settings", string> = {
     activity: t("Scheduled & activity"),
     memories: t("Memories & research"),
     call: dot ? t("Call {{name}}", { name: dot.name || t("Specialist") }) : t("Live call"),
@@ -224,11 +221,9 @@ export function AmbleTools({
     spaces: t("Spaces"),
     projects: t("Projects"),
     backups: t("Backups, connections and advanced"),
-    current: t("More in the current layout"),
   };
-  const run = (row: AmbleTool | "settings" | "current") => {
+  const run = (row: AmbleTool | "settings") => {
     if (row === "settings") return leaveTo(showBotsSettings);
-    if (row === "current") return leaveTo(openInCurrent);
     return choose(row);
   };
   return (

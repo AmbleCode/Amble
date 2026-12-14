@@ -1,4 +1,4 @@
-// Needs you in the new layout: the shared screen of what the person's Bots asked, answered in
+// Needs you in Bots: the shared screen of what the person's Bots asked, answered in
 // place. Each answer is sent only by the person's own press, once, and only as an answer the host
 // offered; a question is answered only when the host still lists it as a question, so a tool's
 // permission can never be allowed from here.
@@ -297,8 +297,6 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-const NOTHING = () => undefined;
-
 function device(): DotsData {
   return {
     ...emptyDotsData(),
@@ -352,13 +350,7 @@ async function mountAtNeedsYou(
             <ReducedMotionConfig mode={ReduceMotion.Always} />
             <BottomSheetModalProvider>
               <SharedScreenTheme>
-                <BotsFrame
-                  data={data}
-                  hostId="host"
-                  loading={loading}
-                  linkedBotId={null}
-                  openInCurrent={NOTHING}
-                />
+                <BotsFrame data={data} hostId="host" loading={loading} linkedBotId={null} />
               </SharedScreenTheme>
             </BottomSheetModalProvider>
           </QueryClientProvider>

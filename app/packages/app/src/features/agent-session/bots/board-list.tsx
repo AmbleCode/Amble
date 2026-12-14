@@ -337,7 +337,7 @@ export function BotsBoardList({
   reorderMessages?(order: readonly string[]): void;
   /** Right-click and "More" actions on each bot row; absent keeps rows as plain buttons. */
   roster?: BotRosterActions;
-  /** The new layout's changes to the list; the current layout passes none. */
+  /** The Bots selector's changes to the list. */
   listing?: BoardListing;
   /** Opens the Amble tools menu (projects, spaces, call, backups, settings). */
   openTools?(): void;

@@ -29,7 +29,7 @@ export function boardEntryKeys(entries: readonly BoardEntry[]): string[] {
   return entries.map(boardEntryKey);
 }
 
-/** What the new layout's selector changes about the list; the current layout passes none. */
+/** What the Bots selector changes about the list. */
 export interface BoardListOptions {
   /** Bots hidden from the list on this device. */
   hidden?: ReadonlySet<string>;

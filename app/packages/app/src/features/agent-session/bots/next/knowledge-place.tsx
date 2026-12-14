@@ -1,6 +1,6 @@
 // Memories and research for one Bot, in the new Bots layout: what it remembers and what it has
 // researched, what it learned from its chats and the proposals waiting on the person, teaching,
-// skill publication and clean-up. It is Amble's own panel (the one the current layout mounts),
+// skill publication and clean-up. It is Amble's own panel (the one Bots has always mounted),
 // fed by the same host requests, so a memory, a research source or a learned skill is reviewed and
 // kept exactly as it is everywhere else in Amble.
 import { useEffect, useMemo, useRef } from "react";
@@ -18,6 +18,8 @@ export type KnowledgeTab = "research" | "memories" | "learning";
 export interface KnowledgePlaceProps {
   data: DotsData;
   bot: Dot;
+  /** The chat the panel opens on; absent, the Bot's newest linked chat. */
+  chat?: DotChat;
   tab: KnowledgeTab;
   /** Back to where the place was opened from. */
   close(): void;
@@ -41,7 +43,15 @@ async function saveBots(): Promise<void> {
   if (dotsRepository.getSnapshot().status !== "saved") throw new Error("DOTS_SAVE_REQUIRED");
 }
 
-export function KnowledgePlace({ data, bot, tab, close, notify, startChat }: KnowledgePlaceProps) {
+export function KnowledgePlace({
+  data,
+  bot,
+  chat,
+  tab,
+  close,
+  notify,
+  startChat,
+}: KnowledgePlaceProps) {
   const alive = useRef(true);
   useEffect(() => {
     alive.current = true;
@@ -77,7 +87,7 @@ export function KnowledgePlace({ data, bot, tab, close, notify, startChat }: Kno
         <BotsKnowledgePanel
           data={data}
           dot={bot}
-          chat={newestLinkedChat(data, bot.id)}
+          chat={chat ?? newestLinkedChat(data, bot.id)}
           ports={knowledge.ports}
           onClose={close}
           initialTab={tab}

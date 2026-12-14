@@ -103,9 +103,6 @@ export interface BotsFrameProps {
   linkedChat?: LinkedChat | null;
   /** The computers New Bot can put a Bot on. */
   hosts?: readonly CreateBotHost[];
-  /** Turns the preview off on this device and shows the current layout. */
-  /** Shows the current layout for this app session, opening `botId` there. */
-  openInCurrent(botId?: string): void;
   /** Opens Bots settings (the computer's Bots page in Settings). */
   showBotsSettings?(): void;
 }
@@ -133,34 +130,6 @@ function Place({
   );
 }
 
-function NotInPreview({
-  title,
-  openInCurrent,
-  testID,
-}: {
-  title: string;
-  openInCurrent(): void;
-  testID: string;
-}) {
-  const { t } = useBotsStrings();
-  const action = useMemo(
-    () => (
-      <Button variant="ghost" onPress={openInCurrent}>
-        {t("Open the current layout")}
-      </Button>
-    ),
-    [openInCurrent, t],
-  );
-  return (
-    <EmptyState
-      title={title}
-      description={t("This part is not in the new layout yet.")}
-      testID={testID}
-      action={action}
-    />
-  );
-}
-
 interface ColumnProps {
   data: DotsData;
   hostId: string | null;
@@ -170,7 +139,6 @@ interface ColumnProps {
   atLimit: boolean;
   /** The Bot whose chat is shown. */
   selectedDotId: string | null;
-  openInCurrent(): void;
   notify(message: string): void;
   openRoom(projectId: string): void;
   newBot(): void;
@@ -191,7 +159,6 @@ function BotsColumn({
   openHome,
   openChats,
   tools,
-  openInCurrent: _openInCurrent,
   ...rest
 }: ColumnProps & {
   /** On a phone the selector is the whole Bots tab. */
@@ -379,16 +346,10 @@ function TabBody({
   params,
   ...column
 }: ColumnProps & { tab: SharedView; params?: Readonly<Record<string, string>> }) {
-  const { openInCurrent } = column;
-  const { t } = useBotsStrings();
   if (tab === "conversations") {
     return (
       <Place view="conversations">
-        <NotInPreview
-          title={t("Chats")}
-          openInCurrent={openInCurrent}
-          testID="bots-next-chats-empty"
-        />
+        <View />
       </Place>
     );
   }
@@ -487,7 +448,6 @@ function FrameBody({
   linkedBotId,
   linkedPage,
   linkedChat,
-  openInCurrent,
   showBotsSettings,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
@@ -549,14 +509,14 @@ function FrameBody({
   const showChatRoute = useCallback(
     (route: ChatRoute) => {
       // A team chat is the project's room, which is its Coordinator's chat: opening it makes the
-      // Coordinator the first time, as the current layout does, and adds nothing to the project
+      // Coordinator the first time, and adds nothing to the project
       // and gives no grant.
       const found = resolveChatRoute(route, dataRef.current, BOT_LIMIT);
       if (found.kind !== "show") {
         setNotice(
           found.kind === "limit"
             ? t("Bot limit reached. Delete a bot before adding another.")
-            : t("This part is not in the new layout yet."),
+            : t("This conversation is not on this device."),
         );
         return;
       }
@@ -631,7 +591,7 @@ function FrameBody({
         setPanel({ dotId: route.botId, key: panelSequence.current });
       }
     } else {
-      setNotice(t("This part is not in the new layout yet."));
+      setNotice(t("That is not part of Amble's Bots."));
     }
   }, [closeCreating, newBot, nextChatKey, showChatRoute, size, stack, t]);
   // Until a Bot is chosen here, a wide window shows the one last open on this device.
@@ -639,7 +599,6 @@ function FrameBody({
   const dot = data.dots.find((row) => row.id === shownId) ?? null;
   const shownDotId = dot?.id ?? null;
   const tab = stack[0]?.view ?? "bots";
-  const toCurrent = useCallback(() => openInCurrent(), [openInCurrent]);
   const back = useCallback(() => setChatPushed(false), []);
   // Anything that goes somewhere else leaves the routines and New Bot places, which live on the
   // shared stack. A Bot New Bot made and nobody named stays, as today's New Bot leaves it.
@@ -722,8 +681,8 @@ function FrameBody({
     (projectId: string) => showChatRoute({ kind: "open-room", projectId }),
     [showChatRoute],
   );
-  // A phone's pushed chat: a swipe from the right edge pulls in that Bot's panel, as it does in the
-  // current layout; the chat header's settings button does the same for a person who does not swipe.
+  // A phone's pushed chat: a swipe from the right edge pulls in that Bot's panel; the chat header's
+  // settings button does the same for a person who does not swipe.
   const swipeOpenPanel = useCallback(() => {
     if (dot) showBotPanel(dot.id);
   }, [dot, showBotPanel]);
@@ -835,7 +794,6 @@ function FrameBody({
           showBot,
           showMemory,
           showBotsSettings,
-          openInCurrent: toCurrent,
           hosts: hosts ?? NO_HOSTS,
           openChat: openBotChat,
           notify: setNotice,
@@ -849,7 +807,6 @@ function FrameBody({
     loading,
     atLimit: data.dots.length >= BOT_LIMIT,
     selectedDotId: home ? null : shownDotId,
-    openInCurrent: toCurrent,
     notify: setNotice,
     openRoom,
     newBot,
@@ -869,7 +826,6 @@ function FrameBody({
       loading={loading}
       size={size}
       onBack={onBack}
-      openInCurrent={openInCurrent}
       showBotPanel={showBotPanel}
       panelOpen={Boolean(panelFor(target))}
       chatRequest={chatRequest?.dotId === target.id ? chatRequest : undefined}
@@ -892,7 +848,6 @@ function FrameBody({
       close={closePanel}
       openChat={openChatHere}
       chatGone={leaveChat}
-      openInCurrent={openInCurrent}
       showRoutines={showRoutines}
       showUpkeep={showUpkeep}
       notify={setNotice}
@@ -936,7 +891,6 @@ function FrameBody({
       data={data}
       hostId={hostId}
       botId={shownDotId}
-      openInCurrent={openInCurrent}
       showSettings={showAppSettings}
       notify={setNotice}
       startChat={startChat}

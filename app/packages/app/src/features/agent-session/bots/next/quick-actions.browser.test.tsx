@@ -1,4 +1,4 @@
-// Quick actions in the new layout: an installed extension's actions sit under the start composer
+// Quick actions in Bots: an installed extension's actions sit under the start composer
 // and only fill the draft. A fill reaches the composer as one request it applies once, a draft over
 // 16,000 characters is refused with a notice, and the frame's own request wins while it is open.
 import React, { act } from "react";

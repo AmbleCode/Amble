@@ -117,7 +117,7 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   // The new layout, for this session.
   // Switched in place, as a link inside the app does, so the app keeps what it has loaded.
   await page.evaluate(() => {
-    window.history.pushState({}, "", "/dots?ui=next");
+    window.history.pushState({}, "", "/dots");
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
@@ -166,7 +166,7 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   await seedBots(page, getServerId());
   await page.setViewportSize({ width: 1440, height: 900 });
   // Nothing waits here, so the column's foot has no Home: a Needs you link opens it.
-  await page.goto("/dots?ui=next&view=approvals");
+  await page.goto("/dots?view=approvals");
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   const home = page.getByTestId("bots-next-home");
   await expect(home.getByTestId("bot-home-continue")).toBeDisabled();

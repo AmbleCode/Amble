@@ -17,8 +17,6 @@ import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
-import * as layoutSetting from "./preview-setting";
-import { resetBotsLayoutForTests, useBotsLayoutPreference } from "./switch";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -214,20 +212,13 @@ async function mount(
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const openInCurrent = vi.fn();
   await act(async () =>
     root.render(
       <CommandCenterProvider>
         <QueryClientProvider client={client}>
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <SharedScreenTheme>
-            <BotsFrame
-              data={saved()}
-              hostId={null}
-              linkedBotId={null}
-              openInCurrent={openInCurrent}
-              {...props}
-            />
+            <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
           </SharedScreenTheme>
         </QueryClientProvider>
       </CommandCenterProvider>,
@@ -237,7 +228,6 @@ async function mount(
     await act(async () => root.unmount());
     container.remove();
   };
-  return { openInCurrent };
 }
 
 function testId(id: string): HTMLElement | null {
@@ -378,47 +368,6 @@ describe("the new Bots layout", () => {
     expect(rightEdge("bots-next-chat")).toBeCloseTo(window.innerWidth, 0);
   });
 
-  function LayoutState() {
-    return <div data-testid="layout-state">{String(useBotsLayoutPreference().on)}</div>;
-  }
-
-  for (const width of [1440, 390]) {
-    it(`${width}px: the Settings control goes to Legacy and back to New, New first`, async () => {
-      localStorage.clear();
-      resetBotsLayoutForTests();
-      const Row = layoutSetting.BotsLayoutSettingRow;
-      expect(Row).toBeDefined();
-      await page.viewport(width, 900);
-      const container = document.createElement("div");
-      document.body.append(container);
-      const root = createRoot(container);
-      cleanup = async () => {
-        await act(async () => root.unmount());
-        container.remove();
-        localStorage.clear();
-        resetBotsLayoutForTests();
-      };
-      vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-      await act(async () =>
-        root.render(
-          <>
-            <Row />
-            <LayoutState />
-          </>,
-        ),
-      );
-      const next = page.getByTestId("settings-bots-layout-next");
-      const legacy = page.getByTestId("settings-bots-layout-current");
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
-      await expect.element(next).toHaveAttribute("aria-selected", "true");
-      await legacy.click();
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("false");
-      await expect.element(legacy).toHaveAttribute("aria-selected", "true");
-      await next.click();
-      await expect.element(page.getByTestId("layout-state")).toHaveTextContent("true");
-    });
-  }
-
   it("says when no computer that keeps Bots is connected", async () => {
     await mount({}, 1440);
     await expect
@@ -426,28 +375,22 @@ describe("the new Bots layout", () => {
       .toBeVisible();
   });
 
-  it("a Bot's chat opens its panel here, and the column's foot has no layout switch", async () => {
-    const { openInCurrent } = await mount(
-      { data: saved({ selectedDotId: "writer" }), hostId: "desk" },
-      1440,
-    );
+  it("a Bot's chat opens its panel here", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);
     expect(
       page.getByText("Connect a computer that keeps Bots to see them here.").query(),
     ).toBeNull();
-    expect(testId("bots-next-turn-off")).toBeNull();
-    expect(page.getByText("Turn off the new layout").query()).toBeNull();
-    // The chat's own header opens this Bot's panel in the right pane, not the current layout.
+    // The chat's own header opens this Bot's panel in the right pane.
     expect(testId("fake-bot-panel")).toBeNull();
     await page.getByTestId("bots-next-chat-settings").click();
     await expect.element(page.getByTestId("fake-bot-panel")).toBeVisible();
     expect(testId("bots-next-right")!.contains(testId("fake-bot-panel"))).toBe(true);
     expect(testId("fake-bot-panel-dot")?.textContent).toBe("writer");
     expect(testId("fake-bot-panel-group")?.textContent).toBe("");
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("1440px: settings opens and closes the Bot panel beside the chat; computer opens it at Computer", async () => {
-    const { openInCurrent } = await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
     // Nothing is beside the chat until the panel is asked for.
     expect(testId("bots-next-right")).toBeNull();
@@ -468,7 +411,6 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("fake-bot-panel-group")).toHaveTextContent("computer");
     await page.getByTestId("fake-bot-panel-close").click();
     expect(testId("fake-bot-panel")).toBeNull();
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("800px: the Bot panel takes the chat's place, and Back to chat returns to the same chat", async () => {
@@ -594,18 +536,16 @@ describe("the new Bots layout", () => {
     await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
   });
 
-  it("says so when a shared screen asks for a place the layout does not show yet", async () => {
+  it("says so when a shared screen asks for a place Bots does not have", async () => {
     await mount({}, 1440);
     await act(async () => router.push("/rules"));
-    await expect
-      .element(page.getByText("This part is not in the new layout yet.").first())
-      .toBeVisible();
+    await expect.element(page.getByText("That is not part of Amble's Bots.").first()).toBeVisible();
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
   });
 
   for (const width of [1440, 390]) {
     it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
-      const { openInCurrent } = await mount({}, width);
+      await mount({}, width);
       const input = page.getByTestId("bot-home-input");
       await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
       // Nothing is chosen for the person: a message alone does not go anywhere.
@@ -615,7 +555,6 @@ describe("the new Bots layout", () => {
       await expect.element(page.getByTestId("bot-home-continue")).toBeEnabled();
       await page.getByTestId("bot-home-continue").click();
       // The chat opens here, with the message in its composer and nothing sent.
-      expect(openInCurrent).not.toHaveBeenCalled();
       await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
       await expect
         .element(page.getByTestId("fake-text-request"))

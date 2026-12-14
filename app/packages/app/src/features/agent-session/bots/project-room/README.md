@@ -36,8 +36,7 @@ access is told, in its standing context, to use `list_space_pages` and `read_spa
 `chatProject` therefore attributes a chat to a project through its Coordinator as well as
 through an included page; older page-based links keep working.
 
-Verification: `coordinator.test.ts` and the project room case in
-`../sidebar-board.browser.test.tsx`. Whether a handoff reaches a bot depends on the host wiring
+Verification: `coordinator.test.ts`. Whether a handoff reaches a bot depends on the host wiring
 `createChordsBotHardening`; that was not exercised here.
 
 ## Opening the room (2026-11-22)

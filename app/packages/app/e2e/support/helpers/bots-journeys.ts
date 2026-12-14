@@ -1,7 +1,7 @@
 import { expect, type Page } from "../fixtures";
 import type { SeedDaemonClient } from "./seed-client";
 
-// What the Bots journeys share, in both layouts: the seeded device, the worker's computer and what
+// What the Bots journeys share: the seeded device, the worker's computer and what
 // each journey reads back from them.
 
 export const SIZES = [
@@ -62,17 +62,15 @@ export async function seedBots(
     selectedDotId?: string | null;
     tasks?: Record<string, string>;
     chats?: SeedChat[];
-    layout?: "current" | "next";
   },
 ) {
   // This worker owns its isolated daemon. Keep installed and development hosts out of discovery.
   await page.route(/:(6767|6768|6770)\b/, (route) => route.abort());
   await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
   await page.addInitScript(
-    ({ theme, dots, selectedDotId, tasks, chats, layout }) => {
+    ({ theme, dots, selectedDotId, tasks, chats }) => {
       if (localStorage.getItem("amble.bots-main-paths.e2e")) return;
       localStorage.setItem("amble.bots-main-paths.e2e", "seeded");
-      localStorage.setItem("amble-bots-ui-v1", JSON.stringify({ version: 1, layout }));
       localStorage.setItem(
         "@paseo:app-settings",
         JSON.stringify({ botEnabled: true, theme, experienceMode: "developer" }),
@@ -102,7 +100,6 @@ export async function seedBots(
       selectedDotId: input.selectedDotId ?? null,
       tasks: input.tasks ?? {},
       chats: input.chats ?? [],
-      layout: input.layout ?? "current",
     },
   );
 }

@@ -1,5 +1,5 @@
-// The Bot selector of the new layout: v0.2.4's "Messages" list and icon foot (`../navigation.tsx`),
-// beside the new layout's own chat. Each Bot row also carries what the frame knows about it (status,
+// The Bot selector of Bots: v0.2.4's "Messages" list and icon foot (`../navigation.tsx`),
+// beside the chat. Each Bot row also carries what the frame knows about it (status,
 // role, next run, cost, paused schedule) and its menu, through the tile details `bot-tiles.tsx`
 // provides. Nothing here changes what a Bot may do.
 import { useFetchQuery } from "@/data/query";

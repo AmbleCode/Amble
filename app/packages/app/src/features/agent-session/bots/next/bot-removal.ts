@@ -1,4 +1,4 @@
-// Amble's own Delete bot, for the new layout: the same question Bot settings asks and the same
+// Amble's own Delete bot, for the Bots screen: the same question Bot settings asks and the same
 // guarded removal (`deleteSpecialist`: Space grants revoked on every computer first, each computer's
 // schedules for the Bot deleted with it, and refused when a computer that owns it is unreachable).
 import type { BotsT } from "../kit/strings";
@@ -16,7 +16,7 @@ async function saveBots(): Promise<void> {
 }
 
 /**
- * The page actions the current layout gives Bot settings (Space grants, Bot removal and the rest),
+ * The page actions Bot settings runs (Space grants, Bot removal and the rest),
  * over the device Bots store and each computer's own link. The Bot panel and Delete bot use these.
  */
 export function framePageActions(notify: (message: string) => void) {

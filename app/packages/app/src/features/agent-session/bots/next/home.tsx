@@ -1,5 +1,5 @@
 // Home in the new Bots layout (`DESIGN.md` §2, §5): the message box with its Bot selector, then
-// Needs you, opened with the Bots that wait on the person. The message box is the current layout's
+// Needs you, opened with the Bots that wait on the person. The message box is Amble's own
 // own (nothing is chosen for the person, `@Name` also chooses, Continue opens the Bot's chat with
 // the message ready and sends nothing). Needs you is the shared screen the Needs you tab shows, so
 // everything is answered there, through the same checks; Home only reads what waits.

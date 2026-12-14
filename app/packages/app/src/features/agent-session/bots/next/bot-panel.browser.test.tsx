@@ -1,4 +1,4 @@
-// The Bot panel in the new layout: Amble's long Bot settings form as a sidebar, with the places a
+// The Bot panel in Bots: Amble's long Bot settings form as a sidebar, with the places a
 // Bot has outside it (routines, activity, memory, skills, apps) as rows of its own sections. These
 // cases prove the form autosaves through the device Bots store, Delete keeps its question and its
 // guarded removal, Done closes, and every place opens in one step.
@@ -160,7 +160,7 @@ vi.mock("../device-store", () => ({
   },
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: owners.confirm }));
-// The guarded removal and Space grants are the current layout's own page actions.
+// The guarded removal and Space grants are Amble's own page actions.
 vi.mock("./bot-removal", () => ({
   framePageActions: () => ({
     deleteSpecialist: owners.deleteSpecialist,
@@ -231,7 +231,6 @@ async function mount(
     close: vi.fn(),
     openChat: vi.fn(),
     chatGone: vi.fn(),
-    openInCurrent: vi.fn(),
     showRoutines: vi.fn(),
     showUpkeep: vi.fn(),
     notify: vi.fn(),
@@ -336,7 +335,6 @@ describe("the Bot panel in the new layout", () => {
       await userEvent.keyboard("{Enter}");
       await expect.poll(() => props.showUpkeep.mock.lastCall).toEqual([place, "writer"]);
     }
-    expect(props.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("ends with checkpoints for this Bot's chat and the import preview, on its computer", async () => {

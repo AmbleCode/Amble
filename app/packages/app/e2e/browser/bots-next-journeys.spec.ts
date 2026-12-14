@@ -55,7 +55,6 @@ for (const [width, theme] of SIZES) {
     test.setTimeout(240_000);
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -143,7 +142,6 @@ for (const [width, theme] of SIZES) {
     const client = e2eWorkerClient as unknown as BotsJourneyClient;
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -193,7 +191,6 @@ for (const [width, theme] of SIZES) {
     const client = e2eWorkerClient as unknown as BotsJourneyClient;
     const serverId = getServerId();
     await seedBots(page, {
-      layout: "next",
       theme,
       dots: [
         {
@@ -258,7 +255,6 @@ test("new layout: on a phone, a swipe from the right edge opens the open Bot's s
 }) => {
   test.setTimeout(120_000);
   await seedBots(page, {
-    layout: "next",
     theme: "light",
     dots: [
       {

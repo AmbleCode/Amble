@@ -1,5 +1,5 @@
-// Amble's own tools in the new layout: Scheduled & activity, Memories & research, a live call and
-// the way to Bots settings, opened from one button. Each page is the one the current layout shows,
+// Amble's own tools in Bots: Scheduled & activity, Memories & research, a live call and
+// the way to Bots settings, opened from one button. Each page is the existing one,
 // so only where they open from, what they are given and that nothing else is sent is proved here.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -121,7 +121,6 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
     showBot: vi.fn(),
     showMemory: vi.fn(),
     showBotsSettings: vi.fn(),
-    openInCurrent: vi.fn(),
     openRoom: vi.fn(),
     hosts: [],
     openChat: vi.fn(),
@@ -149,7 +148,6 @@ describe("Amble's tools in the new layout", () => {
       "call",
       "backups",
       "settings",
-      "current",
     ]);
     expect(ambleToolRows(false)).toEqual([
       "activity",
@@ -158,7 +156,6 @@ describe("Amble's tools in the new layout", () => {
       "spaces",
       "backups",
       "settings",
-      "current",
     ]);
   });
 
@@ -200,12 +197,11 @@ describe("Amble's tools in the new layout", () => {
     expect(document.querySelector('[data-testid="bots-next-amble-tool-call"]')).toBeNull();
   });
 
-  it("opens Spaces in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
+  it("opens Spaces in place", async () => {
+    await mount("writer");
     await page.getByTestId("bots-next-open-amble-tools").click();
     await page.getByTestId("bots-next-amble-tool-spaces").click();
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
   it("opens a Space and page a link names in the Spaces place, selecting them first", async () => {
@@ -225,30 +221,25 @@ describe("Amble's tools in the new layout", () => {
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
   });
 
-  it("opens Backups, connections and advanced in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
+  it("opens Backups, connections and advanced in place", async () => {
+    await mount("writer");
     await page.getByTestId("bots-next-open-amble-tools").click();
     await page.getByTestId("bots-next-amble-tool-backups").click();
     await expect.element(page.getByTestId("fake-backups-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
-  it("opens Projects in place, and not in the current layout", async () => {
-    const calls = await mount("writer");
+  it("opens Projects in place", async () => {
+    await mount("writer");
     await page.getByTestId("bots-next-open-amble-tools").click();
     await page.getByTestId("bots-next-amble-tool-projects").click();
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
-    expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 
-  it("sends Bots settings to the computer's Bots page and the rest to the current layout", async () => {
+  it("sends Bots settings to the computer's Bots page", async () => {
     const calls = await mount("writer");
     await page.getByTestId("bots-next-open-amble-tools").click();
     await page.getByTestId("bots-next-amble-tool-settings").click();
     expect(calls.showBotsSettings).toHaveBeenCalledTimes(1);
     expect(document.querySelector('[data-testid="bots-next-amble-tools"]')).toBeNull();
-    await page.getByTestId("bots-next-open-amble-tools").click();
-    await page.getByTestId("bots-next-amble-tool-current").click();
-    expect(calls.openInCurrent).toHaveBeenCalledTimes(1);
   });
 });

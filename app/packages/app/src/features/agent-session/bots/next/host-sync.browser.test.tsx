@@ -1,5 +1,4 @@
-// The new layout keeps the Bots list in step between computers with the same module the current
-// layout uses, and exactly one mount runs it.
+// The new layout keeps the Bots list in step between computers with the same module Amble's own uses, and exactly one mount runs it.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";

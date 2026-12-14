@@ -1,4 +1,4 @@
-// The new Bots layout, as the Bots route shows it when the preview is on. It binds the one host
+// The Bots screen, as the Bots route shows it. It binds the one host
 // shared screens work with (and binds again whenever that host or its connection changes), keeps
 // their reads fresh while the layout is on screen, and gives them Amble's theme and the Bots' look.
 import type { QueryKey } from "@tanstack/react-query";
@@ -45,8 +45,10 @@ import {
   seamQuestionsOf,
   seamRequestsOf,
 } from "./host-binding";
-import { leavePreviewForSession } from "./switch";
 import { keepDeviceWords } from "./device-words";
+import { seedPreviewChatDrafts, seedPreviewSample } from "../preview-sample";
+import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
+import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
 
 const ALL_KINDS = Object.keys(KINDS) as Kind[];
 
@@ -107,7 +109,22 @@ export function NextBotsScreen() {
     repository.getSnapshot,
   );
   useEffect(() => {
-    void repository.load();
+    void repository.load().then(async () => {
+      // Test previews only (see preview-sample.ts).
+      seedPreviewSample(repository);
+      const written = seedPreviewChatDrafts(
+        repository.getSnapshot().data,
+        (draftId) =>
+          Boolean(useDraftStore.getState().getDraftInput(buildNewWorkspaceDraftKey(draftId))),
+        (draft) =>
+          useDraftStore.getState().saveDraftInput({
+            draftKey: buildNewWorkspaceDraftKey(draft.draftId),
+            draft: { text: draft.text, attachments: [] },
+          }),
+      );
+      if (written) await flushDraftPersistStorage();
+      return undefined;
+    });
   }, []);
   // Before the screens below draw it.
   useMemo(() => keepDeviceWords(snapshot.data), [snapshot.data]);
@@ -146,7 +163,7 @@ export function NextBotsScreen() {
   const loading = useSessionStore((state) =>
     serverId ? state.sessions[serverId]?.hasHydratedAgents !== true : false,
   );
-  // The look the current layout draws Bots with: the computer the shown Bot names, else the last
+  // The look Bots are drawn with: the computer the shown Bot names, else the last
   // computer shown, else the first saved one. This grants no access.
   const namedLookHost = useMemo(() => resolveBotsSurfaceServerId(snapshot.data), [snapshot.data]);
   const rememberedLookHost = useBotLookStore((state) => state.lastHost);
@@ -162,9 +179,14 @@ export function NextBotsScreen() {
 
   // `/dots?specialist=` opens that Bot; `/dots?view=` opens a shared screen in its place.
   const params = useLocalSearchParams<Record<string, string>>();
+  // Older links chose a layout with `?ui=`. There is one layout now: drop the parameter.
+  const { ui } = params;
+  useEffect(() => {
+    if (ui !== undefined) appRouter.setParams({ ui: undefined });
+  }, [ui]);
   const linkKey = JSON.stringify(
     Object.entries(params).filter(
-      (entry): entry is [string, string] => typeof entry[1] === "string",
+      (entry): entry is [string, string] => entry[0] !== "ui" && typeof entry[1] === "string",
     ),
   );
   const link = useMemo(() => {
@@ -186,7 +208,7 @@ export function NextBotsScreen() {
   const linkedPage = link?.kind === "bots" && "spaceId" in link.location ? link.location : null;
 
   const showBotsSettings = useCallback(() => appRouter.push("/settings/bots"), []);
-  // Extension slots (`chords-v1`) and their theme work here as they do in the current layout.
+  // Extension slots (`chords-v1`) and their theme.
   const themeScope = useMemo(
     () => ({
       access: "allowed" as const,
@@ -196,10 +218,6 @@ export function NextBotsScreen() {
     }),
     [lookHost, visible],
   );
-  const openInCurrent = useCallback((botId?: string) => {
-    leavePreviewForSession();
-    appRouter.setParams({ ui: undefined, ...(botId ? { specialist: botId } : {}) });
-  }, []);
   return (
     <ChordsExtensionEnvironment access="allowed" visible={visible}>
       <ChordsTheme scope={themeScope}>
@@ -224,7 +242,6 @@ export function NextBotsScreen() {
                   linkedBotId={linkedBot}
                   linkedPage={linkedPage}
                   linkedChat={linkedChat}
-                  openInCurrent={openInCurrent}
                   showBotsSettings={showBotsSettings}
                 />
               </SharedScreenTheme>

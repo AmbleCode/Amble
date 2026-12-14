@@ -1,4 +1,4 @@
-// Responsibilities and tracked pages in the new layout: the place opens on the Bot's newest chat on
+// Responsibilities and tracked pages in Bots: the place opens on the Bot's newest chat on
 // a computer, hands a conversation to the frame, goes to the computer's Connections page, and says
 // what is needed when the Bot has no such chat. The panels it mounts have their own suites.
 import React, { act } from "react";

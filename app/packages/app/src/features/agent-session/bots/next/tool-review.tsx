@@ -1,6 +1,6 @@
 // Each tool of a Bot's connections, in the new Bots layout: Enabled, Ask first, the prepared actions
 // waiting for an answer, receipts and the Slack tools review. It is Amble's own connections panel
-// (the one the current layout mounts), fed by the same host requests and the same Connections
+// (the one Bots has always mounted), fed by the same host requests and the same Connections
 // settings, so a tool is switched and answered for exactly as it is everywhere else in Amble.
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef } from "react";

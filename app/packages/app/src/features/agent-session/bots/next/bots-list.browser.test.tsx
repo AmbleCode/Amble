@@ -1,4 +1,4 @@
-// The Bot selector in the new layout: v0.2.4's "Messages" list of Bots and projects. Each Bot row has
+// The Bot selector in Bots: v0.2.4's "Messages" list of Bots and projects. Each Bot row has
 // its face, status line and dot, what the computer reported about it, and the roster menu, with Pin
 // and Hide kept on this device; the person's pins and this device's own order win. New bot and New
 // project open in a modal, and nothing is made until Create.
@@ -210,7 +210,6 @@ async function mount(
     linkedBotId: link.bot ?? null,
     linkedPage: link.page,
     linkedChat: link.chat,
-    openInCurrent: NOTHING,
     showBotsSettings: NOTHING,
   };
   await act(async () =>
@@ -708,7 +707,7 @@ async function dragWithKeyboard(name: string, steps: number, key: "ArrowUp" | "A
 const savedOrder = () => dotsRepository.getSnapshot().data.messageOrder;
 
 describe("dragging a Bot among the others in the new layout", () => {
-  it("R1 drags a Bot above another and saves this device's order, which the current layout also reads", async () => {
+  it("R1 drags a Bot above another and saves this device's order under its saved key", async () => {
     const seeded = device();
     dotsRepository.change(() => ({ ...emptyDotsData(), ...seeded }));
     await mount(seeded);

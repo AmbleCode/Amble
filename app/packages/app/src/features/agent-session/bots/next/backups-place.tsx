@@ -1,5 +1,5 @@
 // Backups and advanced, in the new Bots layout: the connections note, Backup & restore, Clear chat
-// links and the import of computer Spaces, as Bots settings holds them in the current layout. They
+// links and the import of computer Spaces, as Bots settings holds them in Bots settings. They
 // are the same blocks (`settings-blocks.tsx`) over the same owners: the guarded restore that shows
 // its plan first, the question before saved chat links are cleared, and the computer's own Spaces
 // list. Nothing here is saved without the person pressing the control that owns it.

@@ -2882,13 +2882,6 @@ export const fr: TranslationResources = {
           "Reprendre l'apparence, les fournisseurs, les projets et l'appairage du téléphone",
         action: "Afficher la configuration",
       },
-      botsLayout: {
-        label: "Disposition des Bots",
-        description:
-          "Nouvelle correspond aux Bots repensés, avec tableaux, tuiles, espaces et outils. Ancienne est la disposition précédente. Appliqué immédiatement sur cet appareil.",
-        new: "Nouvelle",
-        legacy: "Ancienne",
-      },
       pluginExecutionBypass: {
         label: "Exécuter les plugins sans demander",
         description:
