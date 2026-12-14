@@ -1725,6 +1725,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/opencode/v2/timeline.test.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/timeline.ts`
 - `packages/server/src/server/agent/providers/opencode/v2/turns.ts`
+- `packages/server/src/server/agent/providers/pi/agent.test.ts`
 - `packages/server/src/server/agent/providers/pi/agent.ts`
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
