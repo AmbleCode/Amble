@@ -164,6 +164,7 @@ import {
   persistAttachmentFromFileUri,
 } from "@/attachments/service";
 import { resolveAgentControlsMode } from "@/composer/agent-controls/mode";
+import { useComposerModelControlsHidden } from "@/composer/purpose";
 import {
   assertManagerCreationSubmission,
   assertManagerSubmission,
@@ -1386,6 +1387,7 @@ function ComposerContentImpl({
   placeholder,
 }: ComposerContentProps) {
   const mode = resolveComposerInputMode(inputMode);
+  const modelControlsHidden = useComposerModelControlsHidden();
   const { t } = useTranslation();
   const client = useHostRuntimeClient(serverId);
   const isConnected = useHostRuntimeIsConnected(serverId);
@@ -3058,7 +3060,7 @@ function ComposerContentImpl({
       serverId,
       focusInput,
       isCompactLayout,
-      showAgentControls: mode.showAgentControls,
+      showAgentControls: mode.showAgentControls && !modelControlsHidden,
       taskControl,
       showToolbar: !isFullscreen,
     });
@@ -3073,6 +3075,7 @@ function ComposerContentImpl({
     isCompactLayout,
     isFullscreen,
     mode.showAgentControls,
+    modelControlsHidden,
     serverId,
     taskControl,
   ]);
