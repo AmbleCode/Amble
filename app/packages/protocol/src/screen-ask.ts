@@ -12,7 +12,7 @@ export const SCREEN_ASK_MAX_IMAGE_BASE64 = 6_800_000;
 const requestId = z.string().min(1).max(200);
 const id = z.string().min(1).max(200);
 
-export const ScreenAskImageSchema = z.strictObject({
+export const ScreenAskImageSchema = z.object({
   mimeType: z.enum(["image/png", "image/jpeg"]),
   data: z.string().min(1).max(SCREEN_ASK_MAX_IMAGE_BASE64),
 });

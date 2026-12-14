@@ -204,6 +204,9 @@ describe("current -> previous release", () => {
     "agent.queue.withdraw.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
+    // Sent only when the host advertises features.screenAsk.
+    "screen_ask.ask.request",
+    "screen_ask.targets.list.request",
     "workspace.script.tunnel.close.request",
     "workspace.script.tunnel.open.request",
   ];
@@ -225,6 +228,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    "screen_ask.ask.response",
+    "screen_ask.targets.list.response",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
