@@ -167,14 +167,30 @@ export async function changeSettingsInterfaceFontSize(page: Page, size: number):
 export async function changeSettingsInterfaceFontSizeKeepingSidebarPosition(
   page: Page,
   size: number,
-): Promise<number> {
+): Promise<void> {
   const scrollBody = page.getByTestId("settings-sidebar-scroll-body");
-  const before = await scrollBody.evaluate((node) => node.scrollTop);
-  expect(before).toBeGreaterThan(0);
+  // The first row that starts inside the viewport is what the reader is looking at.
+  const anchorId = await scrollBody.evaluate((node) => {
+    const edge = node.getBoundingClientRect().top;
+    const row = [...node.querySelectorAll('[role="button"][data-testid]')].find(
+      (candidate) => candidate.getBoundingClientRect().top >= edge,
+    );
+    return row?.getAttribute("data-testid") ?? null;
+  });
+  expect(anchorId).not.toBeNull();
+  const anchor = scrollBody.getByTestId(anchorId!);
+  const before = await anchor.evaluate((node) => ({
+    top: node.getBoundingClientRect().top,
+    height: node.getBoundingClientRect().height,
+  }));
   await changeSettingsInterfaceFontSize(page, size);
-  // Rows reflow at the new size; the sidebar holds its scroll offset.
-  await expectSettingsSidebarScrollOffset(page, before);
-  return before;
+  // Larger fonts reflow rows. The row at the top stays put rather than the old pixel offset.
+  await expect
+    .poll(() =>
+      anchor.evaluate((node, top) => Math.abs(node.getBoundingClientRect().top - top), before.top),
+    )
+    .toBeLessThan(before.height);
+  expect(await scrollBody.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
 }
 
 export async function scrollSettingsSidebarToEnd(page: Page): Promise<number> {
