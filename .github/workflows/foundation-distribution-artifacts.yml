@@ -17,16 +17,14 @@ on:
     secrets:
       NPM_TOKEN:
         required: false
-      VSCE_PAT:
-        required: false
 
 permissions:
   contents: read
 
 jobs:
   npm:
-    # The package lane has not moved yet (phase 5); it stays off until AMBLE_PACKAGE_LANE_READY is set.
-    if: inputs.npm && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && vars.AMBLE_PACKAGE_LANE_READY == 'true'
+    # A dry run is always allowed; publishing waits for AMBLE_PACKAGE_LANE_READY.
+    if: inputs.npm && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && (!inputs.publish || vars.AMBLE_PACKAGE_LANE_READY == 'true')
     # Preserve the initial CLI producer's Windows process/image helpers. A Linux
     # build omits them; npm libraries are shared across installation platforms.
     runs-on: windows-2025
@@ -53,7 +51,6 @@ jobs:
           registry-url: https://registry.npmjs.org
           cache: npm
           cache-dependency-path: app/package-lock.json
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - name: Pin npm workspace installer
         run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
 
@@ -61,7 +58,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pnpm install --frozen-lockfile
           npm --prefix app ci --include=dev --ignore-scripts --no-audit --no-fund
           npm --prefix app run postinstall
           cd app
@@ -105,9 +101,13 @@ jobs:
           retention-days: 7
 
   vscode:
-    if: inputs.vscode && (!inputs.publish || vars.AMBLE_VSCODE_RELEASE_READY == 'true') && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && vars.AMBLE_PACKAGE_LANE_READY == 'true'
+    if: inputs.vscode && (!inputs.publish || vars.AMBLE_VSCODE_RELEASE_READY == 'true') && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && (!inputs.publish || vars.AMBLE_PACKAGE_LANE_READY == 'true')
     runs-on: ubuntu-24.04
     environment: ${{ inputs.publish && 'vscode-release' || '' }}
+    # Marketplace Trusted Publishing: vsce exchanges this run's OIDC token, so no secret is stored.
+    permissions:
+      contents: read
+      id-token: write
     timeout-minutes: 20
     concurrency:
       group: foundation-vscode-publication
@@ -210,13 +210,11 @@ jobs:
       - name: Publish the checked Amble Studio VSIX without rebuilding or changing its version
         if: inputs.publish
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
         run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode --publish
       - name: Publish the checked Amble Agents VSIX after its dependency, without rebuilding or changing its version
         if: inputs.publish
         env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
           AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
         run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish
       # An attempt that stays "attempting" is an uncertain result: reconcile it, do not rerun.
