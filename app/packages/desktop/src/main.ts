@@ -185,6 +185,7 @@ import {
   bundledAddonsDirectory,
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
+import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
 import {
   clearPaseoBrowserProfile,
   deleteBrowserProfilePartitionDirectories,
@@ -1525,8 +1526,20 @@ async function bootstrap(): Promise<void> {
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
   });
+  const addonWeb = createAddonWebServer({
+    addonsDirectory: bundledAddonsDirectory({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+      mainDirectory: __dirname,
+    }),
+    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
+  });
   protocol.handle(APP_SCHEME, (request) => {
-    const { pathname, search, hash } = new URL(request.url);
+    const url = new URL(request.url);
+    const addonPage = addonWeb.respond(url);
+    if (addonPage) return addonPage;
+    const { pathname, search, hash } = url;
     const decodedPath = decodeURIComponent(pathname);
     const runtimeFile = addonRuntime.respond(decodedPath);
     if (runtimeFile) return runtimeFile;
