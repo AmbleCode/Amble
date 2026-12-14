@@ -1241,6 +1241,9 @@ export interface AgentClient {
   ) => import("../../features/providers/provider-setup/index.js").NativeAccountSetup | undefined;
   /** Trusted adapter admission before any managed native initialization; final session proof is still required. */
   assertNativeMcpIsolation?(isolation: NonNullable<AgentLaunchContext["mcpIsolation"]>): void;
+  /** Internal identity of a native session store shared across provider profiles. */
+  nativeSessionStoreKey?(): string;
+
   resolveUsageLaunch?(): Promise<
     import("@getpaseo/plugin/server/provider").ProviderLaunch | undefined
   >;
