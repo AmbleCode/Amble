@@ -56,6 +56,7 @@ function fixture() {
     },
     sessionLogger: { trace: vi.fn() },
     handleAgentRunError: vi.fn(),
+    noteBrowserRequester: vi.fn(),
     emit: (message: SessionOutboundMessage) => replies.push(message),
   };
   // Exercises the real correlated handler with injected admission/provider stubs;

@@ -230,13 +230,11 @@ and the existing profile manager. Search reveals their scoped controls. Native
 phone clients and ordinary web browsers retain the desktop availability gate.
 See the retention record.
 
-General now includes the former Layout controls under **Open location** after
-the existing General controls. The six choices retain
-their existing `openInSidePane` and `pullRequestOpenLocation` owners, saved values
-and Electron-only availability. General is the single navigation entry on both
-desktop and compact layouts; `/settings/layout` remains supported and displays
-General with its selected row and title. Desktop Settings search
-finds Layout, Open location and the individual rows under General and reveals
+**Chat & panes** includes the former Layout controls under **Open location**. The six
+choices retain their existing `openInSidePane` and `pullRequestOpenLocation` owners,
+saved values and Electron-only availability. `/settings/layout` remains supported and
+displays Chat & panes with its selected row and title. Desktop Settings search finds
+Layout, Open location and the individual rows under Chat & panes and reveals
 their actual control anchors. Browser and native clients do not index those
 desktop-only rows. See the retention and verification record.
 

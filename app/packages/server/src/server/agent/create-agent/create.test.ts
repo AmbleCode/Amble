@@ -718,3 +718,67 @@ test.each([
     );
   }
 });
+
+test.each([
+  { name: "keeps choices the starting connection supports", rejected: [], mode: "plan" },
+  {
+    name: "drops choices it does not support",
+    rejected: ["modeId", "thinkingOptionId"],
+    mode: "bypassPermissions",
+  },
+])("a new routed chat $name", async ({ rejected, mode }) => {
+  const snapshot = { id: "child", provider: "codex", cwd: process.cwd() } as ManagedAgent;
+  const createAgent = vi.fn(async () => snapshot);
+  const dependencies: Parameters<typeof createAgentCommand>[0] = {
+    agentManager: {
+      createAgent,
+      getAgent: () => snapshot,
+      getRoutingModeCeiling: () => undefined,
+      isOwnerHeld: () => true,
+      resolveRoutingStart: () => ({
+        providerId: "codex",
+        modelId: "saved-model",
+        modeId: "bypassPermissions",
+        strategy: "priority",
+        enrollment: { entryId: "entry", service: "codex", strategy: "priority" },
+      }),
+    } as unknown as AgentManager,
+    agentStorage: {} as Parameters<typeof createAgentCommand>[0]["agentStorage"],
+    logger,
+    providerSnapshotManager: {
+      async resolveCreateConfig(input) {
+        return { modeId: input.requestedMode, providerOptions: undefined };
+      },
+      async listModes() {
+        return [{ id: "bypassPermissions", label: "Bypass" }];
+      },
+      async validateAgentConfiguration() {
+        return rejected.map((field) => ({ path: [field], message: "unavailable" }));
+      },
+    },
+  };
+
+  await createAgentCommand(dependencies, {
+    kind: "session",
+    workspaceId: "workspace",
+    config: {
+      provider: "amble-routing",
+      cwd: process.cwd(),
+      modeId: "plan",
+      thinkingOptionId: "high",
+    },
+    labels: {},
+    provisionalTitle: null,
+    firstAgentContext: { attachments: [] },
+  });
+
+  expect(createAgent).toHaveBeenCalledWith(
+    expect.objectContaining({
+      provider: "codex",
+      modeId: mode,
+      ...(rejected.length === 0 ? { thinkingOptionId: "high" } : {}),
+    }),
+    undefined,
+    expect.anything(),
+  );
+});

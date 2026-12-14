@@ -3705,6 +3705,7 @@ export class VoiceAssistantWebSocketServer {
         harnessExperiments: !!this.harnessExperiments && session.allowsHarnessExperiments(),
         harnessExperimentSelection: !!this.harnessExperiments && session.allowsHarnessExperiments(),
         ambleRouting: !!this.ambleRouting && session.allowsAmbleRouting(),
+        ambleRoutingChatSettings: !!this.ambleRouting && session.allowsAmbleRouting(),
         credentialPool: !!this.credentialPool && session.allowsCredentialPool(),
         // COMPAT(lyreWireNames): a v0.1.11 client reads `lyreRouting`; remove after 2027-05-16.
         lyreRouting: !!this.ambleRouting && session.allowsAmbleRouting(),

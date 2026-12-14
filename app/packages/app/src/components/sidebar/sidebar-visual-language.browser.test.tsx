@@ -400,7 +400,7 @@ async function renderBar() {
           <QueryClientProvider client={queryClient}>
             <KeyboardActionDispatcherProvider>
               <ToastProvider>
-                <QuickAccessBar />
+                <QuickAccessBar sidebarDocked={false} />
               </ToastProvider>
             </KeyboardActionDispatcherProvider>
           </QueryClientProvider>

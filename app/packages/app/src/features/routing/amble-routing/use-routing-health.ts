@@ -28,7 +28,8 @@ export interface RoutingHealthReading {
   status: RoutingHealthStatus;
   /** The person's name for the entry now serving, when known. */
   entryName: string | null;
-  /** The model and the person's key name for the serving entry, when known. */
+  /** The connection, model and the person's key name for the serving entry, when known. */
+  providerId: string | null;
   modelId: string | null;
   keyLabel: string | null;
   /** The saved list in priority order; null until it has been read. */
@@ -88,6 +89,7 @@ export function useRoutingHealth(
   return {
     status,
     entryName: served ? (served.label ?? served.modelId ?? null) : null,
+    providerId: served?.providerId ?? null,
     modelId: served?.modelId ?? null,
     keyLabel: served?.label ?? null,
     entries: reading.entries,

@@ -451,16 +451,18 @@ function QuickAccessRegion({
   compact,
   chromeEnabled,
   focusMode,
+  sidebarDocked,
 }: {
   compact: boolean;
   chromeEnabled: boolean;
   focusMode: boolean;
+  sidebarDocked: boolean;
 }) {
   if (compact || !chromeEnabled || focusMode) return null;
   return (
     <WindowChromeRegion corners="top-left">
       <AppearanceStyleBoundary>
-        <QuickAccessBar />
+        <QuickAccessBar sidebarDocked={sidebarDocked} />
       </AppearanceStyleBoundary>
     </WindowChromeRegion>
   );
@@ -595,6 +597,7 @@ function AppContainer({ children, chromeEnabled: chromeEnabledOverride }: AppCon
         compact={isCompactLayout}
         chromeEnabled={chromeEnabled}
         focusMode={isWorkspaceFocusModeEnabled}
+        sidebarDocked={desktopSidebarVisible}
       />
       {!isCompactLayout ? (
         <WindowChromeRegion corners={appChromeLayout.sidebarCorners}>

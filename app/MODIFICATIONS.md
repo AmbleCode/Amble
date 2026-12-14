@@ -81,6 +81,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/add-changed-file-to-chat.spec.ts`
 - `packages/app/e2e/browser/add-project-flow.spec.ts`
 - `packages/app/e2e/browser/agent-consecutive-turns.spec.ts`
+- `packages/app/e2e/browser/agent-message-rewind.spec.ts`
 - `packages/app/e2e/browser/agent-message-submission.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-picker.spec.ts`
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`
@@ -90,6 +91,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
 - `packages/app/e2e/browser/archive-tab.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
+- `packages/app/e2e/browser/assistant-selection-copy.spec.ts`
 - `packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts`
 - `packages/app/e2e/browser/background-reconnect.spec.ts`
 - `packages/app/e2e/browser/changes-first-edit.spec.ts`
@@ -163,6 +165,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/provider-switching.spec.ts`
 - `packages/app/e2e/browser/provider-update-failure.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
+- `packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
 - `packages/app/e2e/browser/schedules-edit-model-hydration.spec.ts`
 - `packages/app/e2e/browser/schedules-project-target.spec.ts`
@@ -233,6 +236,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/plugin-composer-items.ts`
 - `packages/app/e2e/support/helpers/plugin-composers-by-reference.ts`
 - `packages/app/e2e/support/helpers/plugin-directory.ts`
+- `packages/app/e2e/support/helpers/plugin-gallery.ts`
 - `packages/app/e2e/support/helpers/plugin-hosts.ts`
 - `packages/app/e2e/support/helpers/plugin-new-workspace-items.ts`
 - `packages/app/e2e/support/helpers/plugin-provider-icons.ts`
@@ -683,6 +687,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-panels/settings/rows.test.ts`
 - `packages/app/src/file-panels/settings/rows.ts`
 - `packages/app/src/file-panels/source/panel.tsx`
+- `packages/app/src/file-panels/source/toolbar.tsx`
 - `packages/app/src/git/actions-split-button.tsx`
 - `packages/app/src/git/check-presentation-copy.ts`
 - `packages/app/src/git/commits-section/commit-row.tsx`
@@ -1841,6 +1846,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/orchestration-skills/internal/selection-store.ts`
 - `packages/server/src/server/orchestration-skills/internal/sync.test.ts`
 - `packages/server/src/server/orchestration-skills/internal/transaction.ts`
+- `packages/server/src/server/package-version.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
 - `packages/server/src/server/paseo-env.ts`

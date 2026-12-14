@@ -20,6 +20,7 @@ import {
 } from "../support/helpers/composer";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { confirmRewind } from "../support/helpers/rewind";
 import { approveClientPluginsInUi } from "../support/helpers/plugin-execution-approval";
 import { copyPluginExample } from "../support/helpers/plugin-fixture";
 import { userScrollsTimelineToHistoryStart } from "../support/helpers/timeline-pagination";
@@ -221,7 +222,7 @@ async function stageDirectProviderCompact(page: Page): Promise<void> {
 async function rewindConversation(page: Page, userMessage: Locator, prompt: string): Promise<void> {
   await userMessage.getByText(prompt, { exact: true }).hover();
   await userMessage.getByRole("button", { name: "Rewind to this message", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Rewind conversation", exact: true }).click();
+  await confirmRewind(page, "conversation");
 }
 
 test.describe.serial("Provider switching in chat", () => {

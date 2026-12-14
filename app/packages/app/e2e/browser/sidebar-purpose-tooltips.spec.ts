@@ -2,7 +2,10 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { openCompactSidebar } from "../support/helpers/usage-sidebar-item";
-import { openSidebarNavSettings } from "../support/helpers/sidebar-nav-settings";
+import {
+  FRESH_INSTALL_ROWS,
+  openSidebarNavSettings,
+} from "../support/helpers/sidebar-nav-settings";
 import { sidebarTooltipResources } from "../../src/i18n/resources/sidebar-tooltips";
 import { openAccountMenu } from "../support/helpers/quick-access";
 import { seedWorkspace } from "../support/helpers/seed-client";
@@ -32,7 +35,15 @@ for (const experienceMode of ["developer", "guided"] as const) {
           const settings = JSON.parse(localStorage.getItem(key) ?? "{}");
           localStorage.setItem(key, JSON.stringify({ ...settings, ...preferences }));
         },
-        { experienceMode, theme },
+        {
+          experienceMode,
+          theme,
+          // A first install keeps Artifacts hidden; show it so its purpose is checked too.
+          sidebarNavItems: [...FRESH_INSTALL_ROWS, "artifacts"].map((key) => ({
+            key,
+            visible: true,
+          })),
+        },
       );
       await page.reload();
       // The root route redirects once the app loads; record the address after that.
@@ -55,9 +66,11 @@ for (const experienceMode of ["developer", "guided"] as const) {
 
       for (const width of [1440, 390, 320]) {
         await page.setViewportSize({ width, height: 900 });
-        const navigation = page
-          .locator('[role="navigation"][aria-label="Main navigation"]:visible')
-          .first();
+        // A wide window navigates from the Quick Access rail, a phone from its sidebar rows.
+        const navigation =
+          width === 1440
+            ? page.getByTestId("quick-access-bar")
+            : page.locator('[role="navigation"][aria-label="Main navigation"]:visible').first();
         if (width === 390) await openCompactSidebar(page);
         await expect(navigation).toBeVisible();
         await expect(navigation.getByTestId("sidebar-customize")).toHaveCount(0);
@@ -70,22 +83,24 @@ for (const experienceMode of ["developer", "guided"] as const) {
             .toBe(width);
         }
         if (width === 390) {
-          // The phone sidebar keeps its header rows, with their purposes.
-          await expectPurposes(page, originalUrl, [
-            ["sidebar-search", sidebarTooltipResources.en.search],
-            ["sidebar-library", sidebarTooltipResources.en.library],
-            ["sidebar-global-new-workspace", sidebarTooltipResources.en["new-workspace"]],
-            ["sidebar-schedules", sidebarTooltipResources.en.schedules],
-            ["sidebar-dots", sidebarTooltipResources.en.dots],
-          ]);
-          await page.mouse.move(width - 1, 450);
+          // The phone sidebar keeps its header rows. A compact layout reveals nothing on hover,
+          // so their tooltips are checked on the rail above.
+          for (const testID of [
+            "sidebar-search",
+            "sidebar-library",
+            "sidebar-global-new-workspace",
+            "sidebar-schedules",
+            "sidebar-dots",
+          ]) {
+            await expect(navigation.getByTestId(testID)).toBeVisible();
+          }
         }
         await page.screenshot({
           path: testInfo.outputPath(`${experienceMode}-${theme}-${width}-sidebar.png`),
         });
       }
       await openSidebarNavSettings(page);
-      await expect(page).toHaveURL(/\/settings\/appearance$/);
+      await expect(page).toHaveURL(/\/settings\/sidebar$/);
       await expect(page.getByTestId("sidebar-nav-section-header")).toBeInViewport();
       await seeded.cleanup();
     });

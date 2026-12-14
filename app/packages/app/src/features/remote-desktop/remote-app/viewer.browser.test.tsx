@@ -122,8 +122,11 @@ vi.mock("react-native-unistyles", async () => {
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 
 const testContainers = new Set<HTMLDivElement>();
+const testRoots = new Set<ReturnType<typeof createRoot>>();
 
-afterEach(() => {
+afterEach(async () => {
+  for (const root of testRoots) await act(async () => root.unmount());
+  testRoots.clear();
   for (const container of testContainers) container.remove();
   testContainers.clear();
 });
@@ -263,6 +266,7 @@ async function render(element: React.ReactElement) {
   testContainers.add(container);
   document.body.appendChild(container);
   const root = createRoot(container);
+  testRoots.add(root);
   await act(async () => {
     root.render(element);
   });
@@ -420,7 +424,7 @@ test("shows the software-fallback badge when the host negotiates software", asyn
 });
 
 test("reconnects with a fresh session when the peer connection drops", async () => {
-  const { container, root, peer } = await openViewer({ reconnectDelayMs: 1 });
+  const { container, root, peer } = await openViewer({ reconnectDelayMs: 50 });
   await act(async () => {
     peer.emitConnectionState("failed");
   });

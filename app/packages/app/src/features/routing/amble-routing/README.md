@@ -56,3 +56,12 @@ cost-optimized are not offered because entries carry no weight or price data.
 Amble Routing is part of the base Routing page; it has no device-local opt-in. Every
 picker and provider list shows the `amble-routing` entry when the host advertises it,
 and the AI & agents Routing tab is always available.
+
+## Composer controls
+
+The model picker shows the Amble mark and the serving model; thinking, permission mode and
+provider options are the serving connection's own. A running chat reads them from the chat
+(`RoutedChatServingContext`, `composer/agent-controls`). A new chat reads them from the next entry
+(`composer/draft/use-routed-draft-settings.ts`), and a host with
+`server_info.features.ambleRoutingChatSettings` applies each choice its starting connection still
+supports. Changing them keeps the chat routed.

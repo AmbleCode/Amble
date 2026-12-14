@@ -11,6 +11,9 @@ interface ProviderUsageFixturePayload {
 export interface ProviderUsageFixture {
   requestCount(): number;
   waitForRequestCount(count: number): Promise<void>;
+  /** Requests scoped to one agent, which are what the details fetch. */
+  agentRequestCount(): number;
+  waitForAgentRequestCount(count: number): Promise<void>;
 }
 
 type WebSocketMessage = string | Buffer;
@@ -110,10 +113,13 @@ export async function installProviderUsageFixture(
   ].map((provider) => ({ provider, enabled: true, status: "ready" })),
 ): Promise<ProviderUsageFixture> {
   let requests = 0;
+  let hostRequests = 0;
+  let agentRequests = 0;
   const switchedOff = new Set<string>(
     entries.filter((entry) => entry.enabled === false).map((entry) => entry.provider),
   );
   const waiters: Array<{ count: number; resolve: () => void }> = [];
+  const agentWaiters: Array<{ count: number; resolve: () => void }> = [];
 
   function notifyWaiters() {
     for (const waiter of waiters.splice(0)) {
@@ -125,8 +131,18 @@ export async function installProviderUsageFixture(
     }
   }
 
-  function payloadForRequest(): ProviderUsageFixturePayload {
-    const index = Math.min(requests - 1, payloads.length - 1);
+  function notifyAgentWaiters() {
+    for (const waiter of agentWaiters.splice(0)) {
+      if (agentRequests >= waiter.count) {
+        waiter.resolve();
+      } else {
+        agentWaiters.push(waiter);
+      }
+    }
+  }
+
+  function payloadForRequest(count: number): ProviderUsageFixturePayload {
+    const index = Math.min(count - 1, payloads.length - 1);
     const payload = payloads[index];
     if (!payload) {
       throw new Error("Provider usage fixture requires at least one payload.");
@@ -158,11 +174,21 @@ export async function installProviderUsageFixture(
       }
       if (sessionMessage?.type === "usage.list_reports.request") {
         requests += 1;
+        // An agent-scoped request is the details' own fetch; host reports come from other surfaces.
+        // Each stream has its own scripted answers, so one surface cannot consume another's.
+        const agentScoped =
+          typeof sessionMessage.agentId === "string" && sessionMessage.agentId.length > 0;
+        if (agentScoped) {
+          agentRequests += 1;
+          notifyAgentWaiters();
+        } else {
+          hostRequests += 1;
+        }
         const requestId = sessionMessage.requestId;
         if (typeof requestId !== "string") {
           throw new Error("usage.list_reports.request missing requestId");
         }
-        const payload = payloadForRequest();
+        const payload = payloadForRequest(agentScoped ? agentRequests : hostRequests);
         notifyWaiters();
         ws.send(
           JSON.stringify({
@@ -201,6 +227,17 @@ export async function installProviderUsageFixture(
       }
       return new Promise<void>((resolve) => {
         waiters.push({ count, resolve });
+      });
+    },
+    agentRequestCount() {
+      return agentRequests;
+    },
+    waitForAgentRequestCount(count: number) {
+      if (agentRequests >= count) {
+        return Promise.resolve();
+      }
+      return new Promise<void>((resolve) => {
+        agentWaiters.push({ count, resolve });
       });
     },
   };

@@ -114,6 +114,7 @@ test.each([
         resolveAgentIdentifier: async () => ({ ok: true, agentId: "fixture" }),
         // Structural base: the send handler reads these Session members. Developer
         // resource checks (assertAgentMessageResources, assertDeveloperActive) are not carried.
+        noteBrowserRequester: vi.fn(),
         admitLockedHostPrompt: vi.fn(),
         assertRemoteMessageAllowed: async () => {},
         remoteTurnRunOptions: () => ({}),
