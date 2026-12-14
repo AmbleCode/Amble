@@ -109,7 +109,8 @@ private struct AgentsView: View {
           if let snapshot = client.snapshot, snapshot.isRetained() {
             SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
             if let bots = snapshot.bots {
-              BotRows(bots: bots, total: snapshot.botsTotal ?? bots.count, agentCount: snapshot.agents.count)
+              BotRows(bots: bots, total: snapshot.botsTotal ?? bots.count, agentCount: snapshot.agents.count,
+                      requestCount: snapshot.requests.map { _ in snapshot.requestsTotal ?? 0 })
             } else {
               // An older iPhone app sends no Bots: the agent list is the home screen.
               AgentRows(snapshot: snapshot)
@@ -157,7 +158,9 @@ private struct AgentsView: View {
         case .bot(let botKey):
           BotView(client: client, botKey: botKey)
         case .requests:
-          AgentListView(client: client)
+          RequestsView(client: client)
+        case .request(let id):
+          RequestDetailView(client: client, askId: id)
         case .agents:
           AgentListView(client: client)
         }
@@ -229,6 +232,8 @@ private struct AgentView: View {
   let conversation: String
   @State private var confirmDiscard = false
   @State private var confirmAllow = false
+  /// Requests whose command has been on screen to its end.
+  @State private var seenEnd: Set<String> = []
 
   /// Record on the watch, transcribe on the iPhone, then review. Nothing is sent from here.
   @ViewBuilder private func voiceControl(_ agent: WatchAgent) -> some View {
@@ -306,13 +311,14 @@ private struct AgentView: View {
     Section("Approval needed") {
       Text(approval.title).font(.headline)
       if let command = approval.command {
-        ScrollView(.vertical) {
-          Text(command)
-            .font(.system(.caption, design: .monospaced))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .privacySensitive()
-        }
-        .frame(maxHeight: 150)
+        Text(command)
+          .font(.system(.caption, design: .monospaced))
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .privacySensitive()
+        Color.clear
+          .frame(height: 1)
+          .listRowBackground(Color.clear)
+          .onAppear { seenEnd.insert(approval.id) }
         if approval.commandRedacted {
           Text("Secrets are hidden.").font(.caption2).foregroundStyle(.secondary)
         }
@@ -338,7 +344,8 @@ private struct AgentView: View {
     Button { confirmAllow = true } label: {
       Label(busy ? "Sending…" : "Allow once", systemImage: "checkmark.circle")
     }
-    .disabled(locked || busy || !client.canAct || approval.commandTruncated)
+    .disabled(locked || busy || !client.canAct || approval.commandTruncated ||
+              (approval.command != nil && !seenEnd.contains(approval.id)))
     Button(role: .destructive) { client.respond(to: agent, decision: "deny") } label: {
       Label("Deny", systemImage: "xmark.circle")
     }

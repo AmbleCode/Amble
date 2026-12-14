@@ -7,6 +7,7 @@ export const WATCH_MAX_NOTE = 2000;
 export const WATCH_MAX_BOTS = 24;
 export const WATCH_MAX_BOT_NAME = 40;
 export const WATCH_MAX_REPLY = 1200;
+export const WATCH_MAX_ASKS = 8;
 export const WATCH_FRESH_MS = 60_000;
 export const WATCH_MAX_BYTES = 48_000;
 
@@ -24,6 +25,17 @@ const voiceBase = {
 
 export const WatchRequestSchema = z.discriminatedUnion("action", [
   z.object({ version: z.literal(1), action: z.literal("refresh") }).strict(),
+  // One answer to one row of the requests inbox.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("answer"),
+      sessionId: z.string().uuid(),
+      askId: z.string().uuid(),
+      messageId: z.string().uuid(),
+      decision: z.enum(["allow", "deny"]),
+    })
+    .strict(),
   // One Bot's own screen. Sent only after a snapshot carried Bots, so an older phone never sees it.
   z
     .object({
@@ -213,6 +225,30 @@ export interface WatchBotDetail {
   reply: string;
   updatedAt: number;
 }
+export type WatchAskKind = "command" | "action" | "access" | "review" | "question";
+/** Why Allow is off. The watch owns the sentence. */
+export type WatchAskBlock = "lasting" | "sensitive" | "long" | "review" | "question";
+/** One row of the requests inbox. */
+export interface WatchAsk {
+  /** Opaque, for this request. */
+  id: string;
+  botKey?: string;
+  botName: string;
+  kind: WatchAskKind;
+  title: string;
+  summary: string;
+  /** After phone-side redaction. */
+  command?: string;
+  commandTruncated?: boolean;
+  commandRedacted?: boolean;
+  computer: string;
+  project?: string;
+  askedAt: number;
+  expiresAt?: number;
+  allow: boolean;
+  deny: boolean;
+  blocked?: WatchAskBlock;
+}
 /** Additive snapshot fields. An older watch ignores them; an older phone omits them. */
 export interface WatchCapabilities {
   voiceNotes: WatchCapability;
@@ -239,6 +275,9 @@ export interface WatchSnapshot {
   bots?: WatchBot[];
   /** Bots on the iPhone, which can be more than the list holds. */
   botsTotal?: number;
+  /** The requests inbox. Sent with the Bots. */
+  requests?: WatchAsk[];
+  requestsTotal?: number;
   agents: WatchAgent[];
 }
 export type WatchCode =

@@ -6,7 +6,7 @@ let package = Package(
   name: "AmbleWatchModels",
   products: [.library(name: "AmbleWatchModels", targets: ["AmbleWatchModels"])],
   targets: [
-    .target(name: "AmbleWatchModels", path: ".", exclude: ["Tests", "AmbleWatchApp.swift", "BotsView.swift", "BotView.swift", "WatchAppDelegate.swift", "WatchClient.swift", "WatchTheme.swift", "WatchIntents.swift", "WatchOpenIntent.swift", "WatchVoiceRecorder.swift", "WatchSpeaker.swift", "WatchAudioSession.swift", "widgets", "PrivacyInfo.xcprivacy"], sources: ["WatchModels.swift", "WatchGlance.swift", "WatchProblemLog.swift"]),
+    .target(name: "AmbleWatchModels", path: ".", exclude: ["Tests", "AmbleWatchApp.swift", "BotsView.swift", "BotView.swift", "RequestsView.swift", "RequestDetailView.swift", "WatchAppDelegate.swift", "WatchClient.swift", "WatchTheme.swift", "WatchIntents.swift", "WatchOpenIntent.swift", "WatchVoiceRecorder.swift", "WatchSpeaker.swift", "WatchAudioSession.swift", "widgets", "PrivacyInfo.xcprivacy"], sources: ["WatchModels.swift", "WatchGlance.swift", "WatchProblemLog.swift"]),
     .testTarget(name: "AmbleWatchModelsTests", dependencies: ["AmbleWatchModels"], path: "Tests")
   ]
 )

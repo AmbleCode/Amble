@@ -21,6 +21,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   @Published private(set) var snapshot: WatchSnapshot?
   @Published private(set) var reachable = false
+  /// Requests answered from this watch, and those being answered.
+  @Published private(set) var askOutcomes: [String: WatchAskOutcome] = [:]
+  @Published private(set) var askSending: Set<String> = []
+  @Published private(set) var askFeedback: [String: String] = [:]
   /// Latest replies of the Bots that were opened, by Bot key.
   @Published private(set) var botDetails: [String: WatchBotDetail] = [:]
   /// The iPhone took back what it shared and has not shared again.
@@ -292,6 +296,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     case .clear:
       snapshot = nil
       botDetails = [:]
+      askOutcomes = [:]
+      askFeedback = [:]
       contentHidden = true
       clearGlance()
     case .replace:
@@ -855,6 +861,32 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
           self.problem("approval", code: "UNCONFIRMED")
         }
       }
+    }
+  }
+
+  /// Answers one row of the inbox. An unconfirmed answer is never sent again.
+  func answer(_ ask: WatchAsk, decision: String) {
+    guard decision == "deny" ? ask.deny : decision == "allow" && ask.canAllow,
+          !askSending.contains(ask.id), askOutcomes[ask.id] == nil, !ask.isExpired(), canAct,
+          let snapshot, snapshot.requests?.contains(where: { $0.id == ask.id }) == true else { return }
+    let messageId = UUID().uuidString
+    askSending.insert(ask.id)
+    askFeedback[ask.id] = nil
+    request(["version": 1, "action": "answer", "sessionId": snapshot.sessionId, "askId": ask.id,
+             "messageId": messageId, "decision": decision]) { [weak self] reply in
+      guard let self else { return }
+      self.askSending.remove(ask.id)
+      if let outcome = watchAskOutcome(reply: reply, messageId: messageId, decision: decision) {
+        self.askOutcomes[ask.id] = outcome
+        self.haptic(outcome == .unconfirmed ? .failure : .success)
+        self.problem("approval", code: outcome == .unconfirmed ? "UNCONFIRMED"
+          : outcome == .allowed ? "ALLOWED_ONCE" : "DENIED")
+      } else {
+        self.askFeedback[ask.id] = watchRecovery(reply?.code)
+        self.haptic(.failure)
+        self.problem("approval", code: "REFUSED")
+      }
+      self.refresh()
     }
   }
 

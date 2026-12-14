@@ -1,6 +1,7 @@
 import {
   WATCH_FRESH_MS,
   WATCH_MAX_AGENTS,
+  WATCH_MAX_ASKS,
   WATCH_MAX_BOT_NAME,
   WATCH_MAX_BOTS,
   WATCH_MAX_BYTES,
@@ -12,6 +13,7 @@ import {
   WatchRequestSchema,
   watchJsonBytes,
   type WatchAgent,
+  type WatchAsk,
   type WatchCapabilities,
   type WatchReply,
   type WatchRequest,
@@ -21,6 +23,7 @@ import {
 import { WATCH_COMMAND_MAX_CHARS } from "./command";
 import { createWatchSendQueue } from "./queue";
 import type { WatchBotSource } from "./bots-source";
+import type { WatchAskSource } from "./requests-source";
 import type { WatchLiveCallController } from "./live-call";
 
 export interface WatchTarget {
@@ -34,6 +37,8 @@ export interface WatchTarget {
   status: WatchStatus;
   latestReply: string;
   updatedAt: number;
+  /** What the chat waits on, whether or not the wrist may answer it. */
+  pending?: { requestId: string; kind: string; count: number; summary: string };
   /** Only a plain, unambiguous tool request. Everything else is answered on the phone. */
   approval?: {
     requestId: string;
@@ -64,6 +69,12 @@ export interface WatchPorts {
   accent?(): string | undefined;
   /** The phone's Bots for these targets, in list order. Absent until it has read them. */
   readBots?(targets: readonly WatchTarget[]): WatchBotSource[] | undefined;
+  /** What the Bots wait on. Read with the Bots. */
+  readRequests?(targets: readonly WatchTarget[]): WatchAskSource[];
+  /** Reads what computers hold again, before the watch is shown it. */
+  refreshRequests?(): Promise<void>;
+  /** Resolves true only when the computer confirmed this exact answer. */
+  answer?(ask: WatchAskSource, decision: "allow" | "deny"): Promise<boolean>;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
@@ -122,6 +133,7 @@ const CONNECTS = new Set<WatchRequest["action"]>([
   "bot",
   "send",
   "respond",
+  "answer",
   "voiceStart",
   "callStart",
   "callAnswer",
@@ -341,6 +353,61 @@ export function createWatchController(ports: WatchPorts) {
   /** The chat each listed Bot's screen reads, by this session's Bot id. */
   let shownBots = new Map<string, string>();
 
+  const askIds = new Map<string, string>();
+  let shownAsks = new Map<string, { ask: WatchAskSource; expiresAt: number }>();
+
+  function askRow(ask: WatchAskSource, id: string): WatchAsk {
+    return {
+      id,
+      ...(ask.botKey ? { botKey: ask.botKey } : {}),
+      botName: bounded(ask.botName, WATCH_MAX_BOT_NAME),
+      kind: ask.kind,
+      title: bounded(ask.title, 80),
+      summary: bounded(ask.summary, 300),
+      ...(ask.command ? { command: bounded(ask.command, WATCH_COMMAND_MAX_CHARS) } : {}),
+      ...(ask.commandTruncated ? { commandTruncated: true } : {}),
+      ...(ask.commandRedacted ? { commandRedacted: true } : {}),
+      computer: bounded(ask.computer, 60),
+      ...(ask.project ? { project: bounded(ask.project, 60) } : {}),
+      askedAt: ask.askedAt,
+      ...(ask.expiresAt ? { expiresAt: ask.expiresAt } : {}),
+      allow: ask.allow && !!ports.answer,
+      deny: ask.deny && !!ports.answer,
+      ...(ask.blocked ? { blocked: ask.blocked } : {}),
+    };
+  }
+
+  function addRequests(result: WatchSnapshot, targets: readonly WatchTarget[]) {
+    shownAsks = new Map();
+    if (!result.bots || !ports.readRequests) return;
+    const asks = ports.readRequests(targets);
+    const present = new Set(asks.map((ask) => ask.key));
+    for (const known of askIds.keys()) if (!present.has(known)) askIds.delete(known);
+    result.requests = [];
+    result.requestsTotal = asks.length;
+    const fits = () => watchJsonBytes(JSON.stringify(result)) <= WATCH_MAX_BYTES;
+    for (const ask of asks.slice(0, WATCH_MAX_ASKS)) {
+      let id = askIds.get(ask.key);
+      if (!id) askIds.set(ask.key, (id = ports.uuid()));
+      let row = askRow(ask, id);
+      result.requests.push(row);
+      if (!fits() && row.command) {
+        // A command that cannot travel whole was not read whole, so it cannot be allowed.
+        const { command: _command, ...rest } = row;
+        row = { ...rest, commandTruncated: true, allow: false, blocked: "long" };
+        result.requests[result.requests.length - 1] = row;
+      }
+      if (!fits()) {
+        result.requests.pop();
+        break;
+      }
+      shownAsks.set(id, {
+        ask: { ...ask, allow: row.allow, deny: row.deny },
+        expiresAt: result.expiresAt,
+      });
+    }
+  }
+
   /** The waiting note for a chat and what became of the last one. */
   function queueState(targetKey: string, now: number) {
     const waiting = queue.forTarget(targetKey);
@@ -446,6 +513,7 @@ export function createWatchController(ports: WatchPorts) {
     };
     // Bots go in first, so a long command can never push them out.
     addBots(result, targets, nextShown);
+    addRequests(result, targets);
     for (const target of targets.slice(0, WATCH_MAX_AGENTS)) {
       const id = targetId(target);
       const row: WatchAgent = {
@@ -539,6 +607,63 @@ export function createWatchController(ports: WatchPorts) {
     return reply;
   }
 
+  async function answer(
+    request: Extract<WatchRequest, { action: "answer" }>,
+  ): Promise<WatchReply> {
+    const fingerprint = JSON.stringify(request);
+    const previous = attempts.get(request.messageId);
+    if (previous)
+      return previous.fingerprint === fingerprint
+        ? previous.reply
+        : { ok: false, code: "WATCH_INVALID_REQUEST" };
+    const unavailable: WatchReply = { ok: false, code: "WATCH_APPROVAL_UNAVAILABLE" };
+    const original = shownAsks.get(request.askId);
+    const offered = (ask: WatchAskSource) =>
+      request.decision === "allow" ? ask.allow : ask.deny;
+    if (
+      !ports.answer ||
+      !ports.readRequests ||
+      !original ||
+      original.expiresAt <= ports.now() ||
+      !offered(original.ask)
+    )
+      return unavailable;
+    if (attempts.size >= 256) return { ok: false, code: "WATCH_LIMIT_REACHED" };
+    const { key: askKey, identity, route } = original.ask;
+    const lock =
+      route.type === "agent"
+        ? JSON.stringify([route.serverId, route.agentId])
+        : JSON.stringify(["owner", askKey]);
+    if (busy.has(lock)) return { ok: false, code: "WATCH_BUSY" };
+    busy.add(lock);
+    const reply: Promise<WatchReply> = Promise.resolve().then(async () => {
+      try {
+        // The exact request, under the same connection and access, must still be waiting.
+        const live = ports
+          .readRequests!(ports.readTargets())
+          .find((ask) => ask.key === askKey && ask.identity === identity);
+        if (disposed || !live || !offered(live)) return unavailable;
+        if (route.type === "agent") {
+          const target = ports
+            .readTargets()
+            .find((row) => row.serverId === route.serverId && row.agentId === route.agentId);
+          if (!target || !ports.canSend(target))
+            return { ok: false, code: "WATCH_CONSENT_REQUIRED" };
+        }
+        const confirmed = await ports.answer!(live, request.decision);
+        if (disposed || !confirmed) return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+        return { ok: true, messageId: request.messageId, resolved: request.decision };
+      } catch {
+        // Raw host errors can carry content. Never forward them.
+        return { ok: false, code: "WATCH_DELIVERY_UNKNOWN" };
+      } finally {
+        busy.delete(lock);
+      }
+    });
+    attempts.set(request.messageId, { fingerprint, reply });
+    return reply;
+  }
+
   /**
    * The refusal to send, or null to proceed. A phone that is not in front needs Apple's access
    * check to pass, then verifies the computer before anything new starts there.
@@ -580,6 +705,8 @@ export function createWatchController(ports: WatchPorts) {
     ids.clear();
     botIds.clear();
     shownBots.clear();
+    askIds.clear();
+    shownAsks.clear();
     approvalIds.clear();
     reportPending();
     return { version: WATCH_VERSION, sessionId, updatedAt: 0, expiresAt: 0, total: 0, agents: [] };
@@ -600,9 +727,16 @@ export function createWatchController(ports: WatchPorts) {
 
   /** Carries out a request that passed the gate. */
   async function act(request: WatchRequest): Promise<WatchReply> {
-    if (request.action === "refresh") return { ok: true, snapshot: snapshot() };
+    if (request.action === "refresh") {
+      // A computer that cannot be read must not hold up the status the watch asked for.
+      await ports.refreshRequests?.().catch(() => {});
+      return disposed
+        ? { ok: false, code: "WATCH_PHONE_UNAVAILABLE" }
+        : { ok: true, snapshot: snapshot() };
+    }
     if (request.sessionId !== sessionId) return { ok: false, code: "WATCH_TARGET_UNAVAILABLE" };
     if (request.action === "bot") return botDetail(request.botId);
+    if (request.action === "answer") return answer(request);
     if (request.action === "respond") return respond(request);
     if (request.action === "cancelQueued") {
       const cancelled = queue.cancel(request.queueId);
@@ -740,6 +874,8 @@ export function createWatchController(ports: WatchPorts) {
       ids.clear();
       botIds.clear();
       shownBots.clear();
+      askIds.clear();
+      shownAsks.clear();
       approvalIds.clear();
       queue.clear();
       queueResults.clear();

@@ -59,6 +59,8 @@ export function mountWatchCompanion(
       snapshot.phoneActive,
       snapshot.bots,
       snapshot.botsTotal,
+      snapshot.requests,
+      snapshot.requestsTotal,
       snapshot.agents,
     ]);
     // Source updates can arrive for every token. Do not transfer every token to a watch.

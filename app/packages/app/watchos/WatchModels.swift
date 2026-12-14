@@ -208,6 +208,67 @@ struct WatchBot: Codable, Equatable, Identifiable {
 }
 
 let watchMaxBots = 24
+let watchMaxAsks = 8
+
+/// One row of the requests inbox. What may be answered is decided on the iPhone.
+struct WatchAsk: Codable, Equatable, Identifiable {
+  let id: String
+  var botKey: String? = nil
+  let botName: String
+  let kind: String
+  let title: String
+  let summary: String
+  var command: String? = nil
+  var commandTruncated: Bool? = nil
+  var commandRedacted: Bool? = nil
+  let computer: String
+  var project: String? = nil
+  let askedAt: Double
+  var expiresAt: Double? = nil
+  let allow: Bool
+  let deny: Bool
+  var blocked: String? = nil
+
+  /// A cut command was not read whole, whatever else the row says.
+  var canAllow: Bool { allow && commandTruncated != true }
+
+  func isExpired(at date: Date = Date()) -> Bool {
+    guard let expiresAt else { return false }
+    return date.timeIntervalSince1970 * 1000 >= expiresAt
+  }
+
+  /// Why Allow is off, in words.
+  var blockedSentence: String? {
+    switch blocked {
+    case "lasting": return "This gives lasting access, so it can only be allowed on your iPhone."
+    case "sensitive": return "Payments, deletes and sign-in changes can only be allowed on your iPhone."
+    case "long": return "The command is too long to show in full. Allow is off here; review it on your iPhone."
+    case "review": return "Review on iPhone."
+    case "question": return "Answer on iPhone."
+    default: return nil
+    }
+  }
+}
+
+/// What became of an answer sent from the wrist.
+enum WatchAskOutcome: Equatable {
+  case allowed
+  case denied
+  case unconfirmed
+}
+
+/// What the watch may claim after an answer: only a matching confirmation counts, a refusal
+/// before anything was sent can be tried again, and everything else is unknown.
+func watchAskOutcome(reply: WatchReply?, messageId: String, decision: String) -> WatchAskOutcome? {
+  if let reply, reply.ok, reply.messageId == messageId, reply.resolved == decision {
+    return decision == "allow" ? .allowed : .denied
+  }
+  let refused = ["WATCH_APPROVAL_UNAVAILABLE", "WATCH_CONSENT_REQUIRED", "WATCH_BUSY",
+                 "WATCH_INVALID_REQUEST", "WATCH_LIMIT_REACHED", "WATCH_PHONE_UNAVAILABLE"]
+  if let code = reply?.code, refused.contains(code) { return nil }
+  return .unconfirmed
+}
+
 struct WatchSnapshot: Codable {
   let version: Int
   let sessionId: String
@@ -226,6 +287,9 @@ struct WatchSnapshot: Codable {
   /// The phone's Bots. Absent from an older phone app, which gets the agent list alone.
   var bots: [WatchBot]? = nil
   var botsTotal: Int? = nil
+  /// The requests inbox. Sent with the Bots.
+  var requests: [WatchAsk]? = nil
+  var requestsTotal: Int? = nil
 
   var allowsActions: Bool { phoneActive != false || awayActions == true }
   let agents: [WatchAgent]
@@ -270,7 +334,8 @@ struct WatchSnapshot: Codable {
   private var hasBoundedRows: Bool {
     let list = bots ?? []
     return agents.count <= 20 && Set(agents.map(\.id)).count == agents.count &&
-      list.count <= watchMaxBots && Set(list.map(\.id)).count == list.count
+      list.count <= watchMaxBots && Set(list.map(\.id)).count == list.count &&
+      (requests?.count ?? 0) <= watchMaxAsks
   }
 
   /// A snapshot worth showing, read-only, even after it stops being fresh.

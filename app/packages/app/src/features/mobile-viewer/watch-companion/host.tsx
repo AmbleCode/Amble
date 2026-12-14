@@ -3,6 +3,7 @@ import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
 import { UnistylesRuntime } from "react-native-unistyles";
+import type { BotOwnerApprovalsRequest } from "@getpaseo/protocol/bot-owner-approvals";
 import type { CrossHostAgentPermissionResponse } from "@getpaseo/protocol/cross-host-agent-bridge";
 import {
   matchesCrossHostPermissionResolution,
@@ -32,10 +33,13 @@ import {
 } from "@/features/agent-session/bots/pets/look-store/look-store";
 import { EMPTY_ROSTER, readRoster, type Roster } from "@/features/agent-session/bots/seams/storage";
 import { readWatchBots } from "./bots-source";
+import { createWatchOwnerRequests } from "./owner-requests";
+import { ownerWaitingByBot, readWatchRequests } from "./requests-source";
 import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
 import { createWatchBridge } from "./platform";
 import { mountWatchCompanion } from "./lifetime";
+import type { WatchTarget } from "./controller";
 import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
 import { watchCapabilities } from "./capabilities";
 import { createWatchLiveCallController } from "./live-call";
@@ -193,6 +197,45 @@ export function WatchCompanionHost() {
       );
     };
     publishRingSource();
+    // The live connection still grants this computer's workspace to this device.
+    const writableTarget = (serverId: string) => {
+      const connection = connectionFor(serverId);
+      return (
+        connection?.online === true &&
+        connection.permissions?.includes("workspace.read") === true &&
+        connection.permissions?.includes("workspace.write") === true
+      );
+    };
+    const ownerRequests = createWatchOwnerRequests(() =>
+      presence.permitted()
+        ? runtime.getHosts().flatMap((host) => {
+            const connection = connectionFor(host.serverId);
+            const client = runtime.getClient(host.serverId);
+            const features = useSessionStore.getState().sessions[host.serverId]?.serverInfo?.features;
+            if (!client || !connection?.online || features?.botOwnerApprovals !== true) return [];
+            if (!writableTarget(host.serverId)) return [];
+            return [
+              {
+                serverId: host.serverId,
+                identity: connection.identity,
+                computer: host.label,
+                send: (request: BotOwnerApprovalsRequest) => client.botOwnerApprovals(request),
+              },
+            ];
+          })
+        : [],
+    );
+    const readRequests = (targets: readonly WatchTarget[]) => {
+      const saved = dotsRepository.getSnapshot();
+      return presence.permitted()
+        ? readWatchRequests({
+            data: saved.ready ? saved.data : null,
+            targets,
+            owners: ownerRequests.current(),
+            now: Date.now(),
+          })
+        : [];
+    };
     let roster: Roster = EMPTY_ROSTER;
     // Pins and hidden Bots are saved apart from the list and have no change event.
     const reloadRoster = () =>
@@ -203,15 +246,40 @@ export function WatchCompanionHost() {
           return changed;
         })
         .catch(() => false);
-    // The live connection still grants this computer's workspace to this device.
-    const writableTarget = (serverId: string) => {
-      const connection = connectionFor(serverId);
-      return (
-        connection?.online === true &&
-        connection.permissions?.includes("workspace.read") === true &&
-        connection.permissions?.includes("workspace.write") === true
-      );
-    };
+    async function respond(
+      target: WatchTarget,
+      requestId: string,
+      decision: "allow" | "deny",
+    ) {
+        const client = runtime.getClient(target.serverId);
+        const session = useSessionStore.getState().sessions[target.serverId];
+        const live = session?.agents.get(target.agentId);
+        if (!client || !live || session?.client !== client) return false;
+        // Allow names the one-time action the phone chose; it is never a lasting allow.
+        const { allowActionId, denyActionId } = target.approval ?? {};
+        const answer: CrossHostAgentPermissionResponse =
+          decision === "allow"
+            ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
+            : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
+        // The same validator the controller used, against the live request list.
+        const response = prepareCrossHostPermissionResponse(
+          pendingRequestsFor(session, live),
+          requestId,
+          answer,
+        );
+        const resolved = await client.respondToPermissionAndWait(
+          target.agentId,
+          requestId,
+          response,
+          15000,
+          { answeredBy: "person" },
+        );
+        return (
+          resolved.agentId === target.agentId &&
+          resolved.requestId === requestId &&
+          matchesCrossHostPermissionResolution(resolved.resolution, answer)
+        );
+      }
     const cleanup = mountWatchCompanion(bridge, {
       readTargets,
       uuid: Crypto.randomUUID,
@@ -229,6 +297,21 @@ export function WatchCompanionHost() {
       liveCall,
       onPublish: publishRingSource,
       heard: () => setWatchInUse(true),
+      readRequests,
+      refreshRequests: () => ownerRequests.refresh(),
+      async answer(ask, decision) {
+        if (!presence.permitted()) return false;
+        const route = ask.route;
+        if (route.type === "owner")
+          return writableTarget(route.serverId)
+            ? ownerRequests.decide(route.serverId, route.approvalId, decision)
+            : false;
+        const target = readTargets().find(
+          (row) => row.serverId === route.serverId && row.agentId === route.agentId,
+        );
+        if (!target || target.approval?.requestId !== route.requestId) return false;
+        return respond(target, route.requestId, decision);
+      },
       readBots(targets) {
         if (!presence.permitted()) return undefined;
         const saved = dotsRepository.getSnapshot();
@@ -239,6 +322,7 @@ export function WatchCompanionHost() {
           targets,
           hosts: runtime.getHosts(),
           online: (serverId) => connectionFor(serverId)?.online === true,
+          held: ownerWaitingByBot(readRequests(targets)),
           rawLook: (serverId) => rawBotLook(looks, serverId ?? looks.lastHost),
         });
       },
@@ -287,36 +371,7 @@ export function WatchCompanionHost() {
           sender?.dispose();
         },
       },
-      async respond(target, requestId, decision) {
-        const client = runtime.getClient(target.serverId);
-        const session = useSessionStore.getState().sessions[target.serverId];
-        const live = session?.agents.get(target.agentId);
-        if (!client || !live || session?.client !== client) return false;
-        // Allow names the one-time action the phone chose; it is never a lasting allow.
-        const { allowActionId, denyActionId } = target.approval ?? {};
-        const answer: CrossHostAgentPermissionResponse =
-          decision === "allow"
-            ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
-            : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
-        // The same validator the controller used, against the live request list.
-        const response = prepareCrossHostPermissionResponse(
-          pendingRequestsFor(session, live),
-          requestId,
-          answer,
-        );
-        const resolved = await client.respondToPermissionAndWait(
-          target.agentId,
-          requestId,
-          response,
-          15000,
-          { answeredBy: "person" },
-        );
-        return (
-          resolved.agentId === target.agentId &&
-          resolved.requestId === requestId &&
-          matchesCrossHostPermissionResolution(resolved.resolution, answer)
-        );
-      },
+      respond,
       async send(target, text, messageId) {
         const client = runtime.getClient(target.serverId);
         const current = readTargets().find(

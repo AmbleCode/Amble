@@ -32,6 +32,8 @@ export interface WatchBotsInput {
   targets: readonly WatchTarget[];
   hosts: readonly { serverId: string; label: string }[];
   online(serverId: string): boolean;
+  /** Requests computers hold for a Bot, by Bot id. They count as waiting on the person. */
+  held?: ReadonlyMap<string, number>;
   /** The saved Bots look for a computer, exactly as saved. */
   rawLook(serverId: string | null): string | null;
 }
@@ -91,13 +93,15 @@ export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefin
     if (newest) state = stateOf(live, newest);
     else if (lastServer && !input.online(lastServer)) state = "offline";
     const serverId = newest?.serverId ?? lastServer;
+    const held = input.held?.get(dot.id) ?? 0;
+    if (held > 0) state = "needsYou";
     return [
       {
         botId: dot.id,
         name: dot.name,
         look: lookFor(dot, input.rawLook(serverId)),
         state,
-        waiting: live.filter((row) => row.status === "needsInput").length,
+        waiting: live.filter((row) => row.status === "needsInput").length + held,
         computer: newest?.computer ?? (lastServer ? (labels.get(lastServer) ?? "") : ""),
         ...(newest ? { chat: { serverId: newest.serverId, agentId: newest.agentId } } : {}),
       },

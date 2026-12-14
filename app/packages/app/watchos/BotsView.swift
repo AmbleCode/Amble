@@ -8,6 +8,7 @@ import UIKit
 enum WatchRoute: Hashable {
   case bot(String)
   case requests
+  case request(String)
   case agents
 }
 
@@ -135,13 +136,16 @@ struct BotRows: View {
   let bots: [WatchBot]
   let total: Int
   let agentCount: Int
+  /// Requests in the inbox, when the iPhone sends one.
+  var requestCount: Int? = nil
 
   private var waiting: [WatchBot] { bots.filter { $0.state == "needsYou" } }
 
   var body: some View {
-    if !waiting.isEmpty {
+    let count = requestCount ?? waiting.reduce(0) { $0 + max($1.waiting, 1) }
+    if count > 0 {
       NavigationLink(value: WatchRoute.requests) {
-        WatchRequestsCard(waiting: waiting, count: waiting.reduce(0) { $0 + max($1.waiting, 1) })
+        WatchRequestsCard(waiting: waiting, count: count)
       }
       .listRowBackground(WatchCard())
     }

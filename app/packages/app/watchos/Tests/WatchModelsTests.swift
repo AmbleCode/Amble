@@ -336,4 +336,28 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertEqual(snapshot.conversation("listed")?.id, "listed")
     XCTAssertNil(snapshot.conversation("gone"))
   }
+
+  private func ask(_ patch: (inout WatchAsk) -> Void = { _ in }) -> WatchAsk {
+    var value = WatchAsk(id: "a", botName: "Scout", kind: "command", title: "Run a command", summary: "Push",
+                         computer: "Mac", askedAt: 1, allow: true, deny: true)
+    patch(&value)
+    return value
+  }
+
+  func testACutCommandIsNeverAllowedAndExpiryCounts() {
+    XCTAssertTrue(ask().canAllow)
+    XCTAssertFalse(ask { $0.commandTruncated = true }.canAllow)
+    XCTAssertTrue(ask { $0.expiresAt = 1_000 }.isExpired(at: Date(timeIntervalSince1970: 1)))
+    XCTAssertFalse(ask { $0.expiresAt = 2_000 }.isExpired(at: Date(timeIntervalSince1970: 1)))
+    XCTAssertNotNil(ask { $0.blocked = "lasting" }.blockedSentence)
+  }
+
+  func testOnlyAMatchingConfirmationCountsAsAnswered() {
+    let confirmed = WatchReply(ok: true, snapshot: nil, messageId: "m", code: nil, resolved: "allow")
+    XCTAssertEqual(watchAskOutcome(reply: confirmed, messageId: "m", decision: "allow"), .allowed)
+    XCTAssertEqual(watchAskOutcome(reply: confirmed, messageId: "other", decision: "allow"), .unconfirmed)
+    XCTAssertEqual(watchAskOutcome(reply: nil, messageId: "m", decision: "allow"), .unconfirmed)
+    let refused = WatchReply(ok: false, snapshot: nil, messageId: nil, code: "WATCH_BUSY")
+    XCTAssertNil(watchAskOutcome(reply: refused, messageId: "m", decision: "deny"))
+  }
 }
