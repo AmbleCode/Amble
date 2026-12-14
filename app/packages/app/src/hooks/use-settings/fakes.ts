@@ -46,6 +46,11 @@ const DEFAULT_DESKTOP: DesktopSettings = {
   browser: {
     useRealProfile: false,
   },
+  screenAsk: {
+    enabled: false,
+    shortcut: "CommandOrControl+Shift+Space",
+    excludedApps: [],
+  },
   interfaceZoom: 100,
 };
 
