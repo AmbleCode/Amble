@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Needed to check that a caller is a system app under Android 11 package visibility. -->
+  <queries>
+    <package android:name="com.android.systemui" />
+    <package android:name="com.android.bluetooth" />
+    <package android:name="com.google.android.bluetooth" />
+    <package android:name="com.android.shell" />
+  </queries>
+  <application>
+    <activity
+      android:name="org.amble.assistant.AssistantGestureActivity"
+      android:enabled="false"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.intent.action.ASSIST" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VOICE_COMMAND" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

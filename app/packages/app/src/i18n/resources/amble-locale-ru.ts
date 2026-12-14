@@ -12,6 +12,7 @@ import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { handsFreeResources } from "./hands-free-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -50,6 +51,7 @@ export const ruLocalePorted = {
   botsGenerative: botsGenerativeResources["ru"],
   botsRoomTranscript: botsRoomTranscriptResources["ru"],
   botsLiveVoice: botsLiveVoiceResources["ru"],
+  handsFree: handsFreeResources["ru"],
   botsTracking: botsTrackingResources["ru"],
   botCheckpoints: botsHermesResources["ru"].checkpoints,
   botCurator: botsHermesResources["ru"].curator,

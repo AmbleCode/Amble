@@ -57,6 +57,7 @@ import { DotsRuntime } from "@/features/agent-session/bots/lifecycle/index";
 import { CloudFailoverWatch } from "@/features/cloud/cloud-failover";
 import { WatchCompanionHost } from "@/features/mobile-viewer/watch-companion";
 import { ShareInHost } from "@/features/mobile-viewer/share-in";
+import { HandsFreeVoiceHost } from "@/features/voice/hands-free";
 import { PreviewRtcHostReporter } from "@/features/app-development/app-preview/rtc-host";
 import { PreviewScreenshotListener } from "@/features/app-development/app-preview/screenshot/index";
 import {
@@ -842,6 +843,7 @@ function ProvidersWrapper({ children }: { children: ReactNode }) {
         <CloudFailoverWatch />
         <WatchCompanionHost />
         <ShareInHost />
+        <HandsFreeVoiceHost />
         <DotsRuntime />
         <PreviewScreenshotListener />
         <FaviconStatusSync />

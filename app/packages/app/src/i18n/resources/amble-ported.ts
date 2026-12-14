@@ -11,6 +11,7 @@ import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { handsFreeResources } from "./hands-free-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -45,6 +46,7 @@ export const enPorted = {
   botsGenerative: botsGenerativeResources["en"],
   botsRoomTranscript: botsRoomTranscriptResources["en"],
   botsLiveVoice: botsLiveVoiceResources["en"],
+  handsFree: handsFreeResources["en"],
   botsTracking: botsTrackingResources["en"],
   botCheckpoints: botsHermesResources["en"].checkpoints,
   botCurator: botsHermesResources["en"].curator,

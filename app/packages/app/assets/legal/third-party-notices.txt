@@ -5,7 +5,7 @@ This notice set covers identified components only. It is not a complete inventor
 Acknowledgments and scope
 
 AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
-Notice revision: 2026-12-13
+Notice revision: 2026-12-14
 
 The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
 and NOTICE in the source repository). The licenses below apply only to the
@@ -18,6 +18,11 @@ Notification reliability by MMMohebi (MrMohebi/paseo) and math parsing, SVG
 rendering and copy handling by derrickzhde (derrickzhde/paseo) are included under
 Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
 reproduced below apply. No additional NOTICE file was identified for these paths.
+
+MNPFLEET/PASEO — Apache License, Version 2.0
+The Android hands-free voice controls adapt the design of the hands-free-voice
+branch of MNPfleet/paseo at ce1bfa76, rewritten by Amble. The Paseo copyright and
+Apache license reproduced below apply. No NOTICE file was identified there.
 
 KEEFEERE/PASEO-APP — Apache License, Version 2.0
 Ukrainian locale strings and console-transcript highlighting by Chechulin Serhii

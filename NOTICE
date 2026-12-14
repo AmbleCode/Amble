@@ -8,6 +8,9 @@ Copyright (c) 2025-present Mohamed Boudra,
 licensed under the Apache License, Version 2.0 (see app/LICENSE).
 Modified files are listed in app/MODIFICATIONS.md.
 
+Hands-free voice on Android adapts the design of the hands-free-voice branch of
+MNPfleet/paseo at ce1bfa76, licensed under the Apache License, Version 2.0.
+
 Sim Studio
 Copyright 2026 Sim Studio
 

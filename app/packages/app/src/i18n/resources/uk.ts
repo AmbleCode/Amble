@@ -38,6 +38,7 @@ import { botsAppMemoryResources } from "./bots-app-memory";
 import { botsAskLogResources } from "./bots-ask-log";
 import { botsGenerativeResources } from "./bots-generative";
 import { botsLiveVoiceResources } from "./bots-live-voice";
+import { handsFreeResources } from "./hands-free-voice";
 import { botsRoomTranscriptResources } from "./bots-room-transcript";
 import { botsTrackingResources } from "./bots-tracking";
 import { botsHermesResources } from "./bots-hermes";
@@ -149,6 +150,7 @@ const ukBase = {
   botsGenerative: botsGenerativeResources["uk"],
   botsRoomTranscript: botsRoomTranscriptResources["uk"],
   botsLiveVoice: botsLiveVoiceResources["uk"],
+  handsFree: handsFreeResources["uk"],
   botsTracking: botsTrackingResources["uk"],
   botCheckpoints: botsHermesResources["uk"].checkpoints,
   botCurator: botsHermesResources["uk"].curator,
