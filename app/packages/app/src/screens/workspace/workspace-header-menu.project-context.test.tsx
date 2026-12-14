@@ -52,6 +52,7 @@ vi.mock("@/hooks/use-daemon-config", () => ({ useDaemonConfig: () => ({ config: 
 vi.mock("@/utils/host-routes", () => ({ buildSettingsHostSectionRoute: () => "/settings" }));
 vi.mock("@/screens/workspace/scripts", () => ({ useWorkspaceScriptsMenuPages: () => null }));
 vi.mock("@/plugins", () => ({ usePluginWorkspaceMenu: () => null }));
+vi.mock("@/git/workspace-actions", () => ({ WorkspaceGitMenuItems: () => null }));
 // A workspace whose computer offers every workspace tool, so only the switch hides the entry.
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>

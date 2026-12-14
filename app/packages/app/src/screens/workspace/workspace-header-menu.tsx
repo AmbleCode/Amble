@@ -48,6 +48,7 @@ import { usePluginWorkspaceMenu } from "@/plugins";
 import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
 import { PROJECT_CONTEXT_SHOWN } from "@/features/knowledge-and-memory/project-context/shown";
 import { WorkspaceToolsMenuItem } from "@/features/workspaces/workspace-management/menu-item";
+import { WorkspaceGitMenuItems } from "@/git/workspace-actions";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -285,6 +286,7 @@ export interface WorkspaceHeaderMenuMobileProps extends WorkspaceHeaderWorkspace
   onExitFocusMode?: () => void;
   normalizedServerId: string;
   normalizedWorkspaceId: string;
+  workspaceDirectory: string | null;
   scripts: UseWorkspaceScriptsMenuPagesInput;
   showCreateBrowserTab: boolean;
   createTerminalDisabled: boolean;
@@ -303,6 +305,7 @@ export interface WorkspaceHeaderMenuMobileProps extends WorkspaceHeaderWorkspace
 export function WorkspaceHeaderMenuMobile({
   normalizedServerId,
   normalizedWorkspaceId,
+  workspaceDirectory,
   scripts,
   showCreateBrowserTab,
   createTerminalDisabled,
@@ -394,6 +397,13 @@ export function WorkspaceHeaderMenuMobile({
                 : "workspace.tabs.actions.maximizePane",
             )}
           </DropdownMenuItem>
+        ) : null}
+        {workspaceDirectory ? (
+          <WorkspaceGitMenuItems
+            serverId={normalizedServerId}
+            workspaceId={normalizedWorkspaceId}
+            cwd={workspaceDirectory}
+          />
         ) : null}
         {scriptsMenu.trigger}
         {pluginMenu.rows}
