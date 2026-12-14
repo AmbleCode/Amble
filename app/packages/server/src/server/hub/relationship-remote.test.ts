@@ -6,6 +6,7 @@ import path from "node:path";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
+import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import type { HubExecutionAgents } from "./daemon-executions.js";
 import {
   HubRelationshipController,
@@ -663,6 +664,7 @@ async function connectController(
     hubUrl: hub.origin,
     token: "enrollment-token",
     permissions: ["hub.execute"],
+    callerPermissions: () => OWNER_PERMISSIONS,
   });
   return controller;
 }
