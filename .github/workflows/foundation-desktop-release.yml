@@ -162,6 +162,7 @@ jobs:
     timeout-minutes: 15
     outputs:
       artifact_id: ${{ steps.packages.outputs.artifact-id }}
+      editor_artifact_id: ${{ steps.video-editor.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,6 +172,19 @@ jobs:
         with:
           node-version: '24.19.0'
       - run: npm --prefix app ci --ignore-scripts --no-audit --no-fund
+      # Built from a pinned commit, never committed. A carried release rebuilds nothing.
+      - name: Build the Video editor's interface
+        if: ${{ !inputs.extensions_from }}
+        run: node app/extensions/video-editor/tools/editor-ui/release-build.mjs
+      # The publish job rechecks every packaged byte, so it gets these files rather than a new build.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: video-editor
+        if: ${{ !inputs.extensions_from }}
+        with:
+          name: amble-video-editor-web-${{ github.sha }}-${{ github.run_attempt }}
+          path: app/extensions/video-editor/editor-web/
+          if-no-files-found: error
+          retention-days: 7
       - name: Prepare every product extension and retain explicit holds
         env:
           VERSION: ${{ needs.verify.outputs.version }}
@@ -336,6 +350,14 @@ jobs:
           merge-multiple: true
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/extensions
+      - name: Download the same-run Video editor interface
+        if: ${{ !inputs.extensions_from }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.extensions.outputs.editor_artifact_id }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: app/extensions/video-editor/editor-web
       - name: Recheck accepted extension bytes and stage public downloads
         id: extension-stage
         env:

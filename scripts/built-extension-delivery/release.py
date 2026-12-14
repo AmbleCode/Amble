@@ -57,7 +57,7 @@ def prepare(root, output, version):
     for product in report["products"]:
         if product["id"] in withheld or product["blockers"] or product["delivery"] != "candidate":
             continue
-        current = delivery.capture(root / product["directory"], snapshots[product["id"]].keys())
+        current = delivery.capture(root / product["directory"], snapshots[product["id"]].keys(), product)
         require(current == snapshots[product["id"]], "Package changed during preparation.")
         archives.append(delivery.create_zip(packages, product, current))
     inputs = {"target": target, "hostInputs": report["hostInputs"], "noticeInputs": report["noticeInputs"],

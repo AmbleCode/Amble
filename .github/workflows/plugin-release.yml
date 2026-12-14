@@ -84,6 +84,10 @@ jobs:
           test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$commit"
           npm ci --prefix "$tool" --workspaces=false --ignore-scripts --no-audit --no-fund
           node "$tool/build.mjs" --upstream "$RUNNER_TEMP/upstream" --esbuild "$PWD/app/node_modules/esbuild/lib/main.js"
+      # The Video editor's interface is built here from a pinned commit; it is never committed.
+      - name: Build the Video editor's interface
+        if: steps.release.outputs.id == 'video-editor'
+        run: node app/extensions/video-editor/tools/editor-ui/release-build.mjs
       - name: Package from the reviewed file list
         env:
           ID: ${{ steps.release.outputs.id }}

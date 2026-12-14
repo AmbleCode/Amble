@@ -130,7 +130,13 @@
         "LICENSE",
         "NOTICE.md",
         "assets/ICONS-LICENSE.txt",
-        "LICENSE-openreel"
+        "LICENSE-openreel",
+        "editor-web/LICENSE.txt",
+        "editor-web/THIRD-PARTY-NOTICES.txt"
+      ],
+      "compression": "deflate",
+      "generatedFolders": [
+        "editor-web"
       ],
       "members": [
         "LICENSE",
@@ -171,6 +177,9 @@
         "client/composition.ts",
         "client/dom.ts",
         "client/draft.ts",
+        "client/editor-frame.tsx",
+        "client/editor-host.ts",
+        "client/editor-panel.tsx",
         "client/export/dialog-model.ts",
         "client/export/dialog.tsx",
         "client/export/fake-browser.test-support.ts",
@@ -304,6 +313,7 @@
         "server/actions/captions.ts",
         "server/actions/clips.ts",
         "server/actions/editing.ts",
+        "server/actions/editor.ts",
         "server/actions/export.ts",
         "server/actions/media.ts",
         "server/actions/project.ts",
@@ -311,6 +321,8 @@
         "server/actions/timeline.ts",
         "server/actions/visual.ts",
         "server/captions-store.ts",
+        "server/editor-calls.ts",
+        "server/editor-project-store.ts",
         "server/editor-service.ts",
         "server/fixtures/project-v1.json",
         "server/media-store.ts",
@@ -323,6 +335,7 @@
         "shared/actions/captions.ts",
         "shared/actions/clips.ts",
         "shared/actions/editing.ts",
+        "shared/actions/editor.ts",
         "shared/actions/export.ts",
         "shared/actions/media.ts",
         "shared/actions/project.ts",
@@ -333,6 +346,8 @@
         "shared/capabilities.ts",
         "shared/captions.ts",
         "shared/color-math.ts",
+        "shared/editor-bridge.ts",
+        "shared/editor-import.ts",
         "shared/editor.ts",
         "shared/export-options.ts",
         "shared/features/audio.ts",
