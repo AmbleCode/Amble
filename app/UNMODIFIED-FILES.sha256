@@ -82,10 +82,8 @@ def54da610aeeef41670761ff2a150b3b913868da1a15e683575ca8c9b8e4c3d  app/packages/a
 83f8748b7979b244eaa47904ba2a09e5421fa082b21d6a4e4991eae9062c19bf  app/packages/app/e2e/browser/compact-workspace-header.spec.ts
 ed7ad81e7ee846377eefb36531425c500c6e1f9c135beaa9e49431298fc0bbda  app/packages/app/e2e/browser/compact-workspace-sheet.spec.ts
 bf4529e8b9e11e48a1bfc1fbec736e7d06419063b9fbcbaaa1a2b657a1bd9644  app/packages/app/e2e/browser/composer-bottom-spacing.spec.ts
-bde948c3f1ae99828c83fc939a1fd34435e3120b59bfc71a0bb28d2542fad8aa  app/packages/app/e2e/browser/composer-control-density.spec.ts
 247c847860a843b4ff5869c2740f5064907e77fc0fabcffb0e9831ae202ec6b9  app/packages/app/e2e/browser/composer-email-mentions.spec.ts
 b7a3e3882ff8b024c7a9a6aabaf95ca04af486e2a37a680626bf78180515f4d5  app/packages/app/e2e/browser/composer-recall.spec.ts
-553e97329bbe472040c31598c1a474dfd4cac8123b1556c2847f66e5927846b0  app/packages/app/e2e/browser/composer-toolbar-tone.spec.ts
 c6a3a4524f584380a75763ee721b4e077333ede08ea8e4bb899debfd7a6a374f  app/packages/app/e2e/browser/creation-old-daemon.spec.ts
 387ac673c98134a440f1a3ee8107ad394b92771e449c59daceca41bb107aa3d5  app/packages/app/e2e/browser/daemon-lifecycle.spec.ts
 6c25b2310868cc7e430f55268b984149d46123a5380b20f899ef4d36f4ff0249  app/packages/app/e2e/browser/developer-ui.spec.ts

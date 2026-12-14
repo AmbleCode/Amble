@@ -1810,6 +1810,35 @@ test("a queue step already in line picks up an interrupt sent after a non-sweepi
   await recipient.delivery.close();
 });
 
+test("a message the provider is only being offered is still listed as queued", async () => {
+  const clock = createClock();
+  const attempted = Promise.withResolvers<void>();
+  const answer = Promise.withResolvers<boolean>();
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    schedule: clock.schedule,
+    isRunning: () => true,
+    tryRunOutOfBand: async () => {
+      attempted.resolve();
+      return answer.promise;
+    },
+    dispatch: async () => "turn_started",
+    onError: (error) => {
+      throw error;
+    },
+  });
+  await delivery.enqueue({
+    recipientId: "parent",
+    text: "ordinary",
+    source: { kind: "agent-message", agentId: "child" },
+  });
+  clock.advance(2000);
+  await attempted.promise;
+  expect((await delivery.list("parent")).items).toMatchObject([{ state: "queued" }]);
+  answer.resolve(false);
+  await delivery.close();
+});
+
 test("Stop holds an interrupt that was still waiting for the provider", async () => {
   const recipient = createRecipient();
   const provider = recipient.holdProviderAnswer();

@@ -45,7 +45,12 @@ export function QueuePanel({
   usePublishQueueCount(scope, count);
   const { closed, hosted } = useQueueDisclosure(scope);
   const handleToggle = useCallback(() => toggleQueueClosed(scope), [scope]);
-  const contentStyle = useMemo(() => [styles.content, closed && styles.hidden], [closed]);
+  // An empty view still takes the composer's gap, which would shorten the transcript by it.
+  const empty = count === 0 && queue.status !== "error";
+  const contentStyle = useMemo(
+    () => [styles.content, (closed || empty) && styles.hidden],
+    [closed, empty],
+  );
   const label = closed ? t("heldQueue.toggle", { count }) : t("heldQueue.close");
   return (
     <>

@@ -2419,6 +2419,7 @@ export const MessageInput = forwardRef<MessageInputRef, MessageInputProps>(
             </Text>
           ) : null}
           <View
+            testID="message-input-controls-bar"
             style={isFullscreen ? styles.hiddenToolbar : buttonRowStyle}
             onLayout={handleRowLayout}
           >

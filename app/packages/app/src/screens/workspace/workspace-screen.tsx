@@ -250,6 +250,7 @@ import {
   classifyBulkClosableTabs,
   closeBulkWorkspaceTabs,
 } from "@/screens/workspace/workspace-bulk-close";
+import { closeClientWhenConnected } from "@/screens/workspace/host-close-client";
 import { resolveCloseAgentTabPolicy } from "@/subagents";
 import {
   getPanelInstanceAttributes,
@@ -2867,7 +2868,7 @@ function WorkspaceScreenContent({
       }
 
       await closeBulkWorkspaceTabs({
-        client,
+        client: client ?? closeClientWhenConnected(normalizedServerId),
         groups,
         closeTab,
         closeLayoutOnlyAgent: async (agentId) => {

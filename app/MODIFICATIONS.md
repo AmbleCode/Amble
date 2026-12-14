@@ -108,10 +108,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
 - `packages/app/e2e/browser/composer-autocomplete.spec.ts`
+- `packages/app/e2e/browser/composer-control-density.spec.ts`
 - `packages/app/e2e/browser/composer-diff-stat.spec.ts`
 - `packages/app/e2e/browser/composer-focus-hint.spec.ts`
 - `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/composer-queue.spec.ts`
+- `packages/app/e2e/browser/composer-toolbar-tone.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
 - `packages/app/e2e/browser/content-width.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`

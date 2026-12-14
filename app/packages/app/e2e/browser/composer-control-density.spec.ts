@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect, type Page } from "../support/fixtures";
 import { openWorkspaceWithAgents } from "../support/helpers/archive-tab";
 import {
@@ -188,8 +189,9 @@ test.describe("Composer controls folding on a touch device", () => {
 });
 
 test.describe("Folded model control on a phone", () => {
-  // Wide enough for "Ten second stream" and "Low" side by side; narrower, they no longer fit.
-  test.use({ viewport: { width: 480, height: 844 }, isMobile: true, hasTouch: true });
+  // Wide enough for "Ten second stream" and "Low" side by side next to the three inline send
+  // modes; narrower, they no longer fit.
+  test.use({ viewport: { width: 560, height: 844 }, isMobile: true, hasTouch: true });
   test.describe.configure({ timeout: 180_000 });
 
   test("hides the thinking label before the model label truncates", async ({ page }) => {
@@ -210,7 +212,7 @@ test.describe("Folded model control on a phone", () => {
       await expectNoFrameTruncatesModelBesideThinking(page);
 
       const sweep = await sweepModelTriggerLabels(page, {
-        from: 480,
+        from: 560,
         to: 280,
         step: 4,
         height: 844,
@@ -383,7 +385,7 @@ test.describe("Composer model and effort shortcuts", () => {
       });
 
       await test.step("Toggle the folded picker and cycle effort in a compact window", async () => {
-        await page.setViewportSize({ width: 480, height: 844 });
+        await page.setViewportSize({ width: 560, height: 844 });
         const effortLabel = page.getByTestId("combined-model-selector-thinking-label");
         await expect(effortLabel).toHaveText("Medium");
         await toggleModelPickerFromComposer(page);
