@@ -181,22 +181,31 @@ test.describe("New workspace metadata row layout", () => {
 
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
-    await expect(page.getByTestId("new-workspace-mobile-title")).toBeInViewport();
+    // Compact has no title: the fields name themselves.
+    await expect(
+      page.getByText("New workspace", { exact: true }).filter({ visible: true }),
+    ).toHaveCount(0);
     await expect(page.getByText("Workspace setup", { exact: true })).toHaveCount(0);
     await expect(project).toBeInViewport();
     await expect(host).toBeInViewport();
     await expect(selector).toBeInViewport();
-    const [projectBox, hostBox, selectorBox, composerBox] = await Promise.all([
+    // A git project also asks for isolation, between the computer and what to launch.
+    const isolation = page.getByTestId("workspace-create-isolation-trigger");
+    await expect(isolation).toBeInViewport();
+    const [projectBox, hostBox, isolationBox, selectorBox, composerBox] = await Promise.all([
       project.boundingBox(),
       host.boundingBox(),
+      isolation.boundingBox(),
       selector.boundingBox(),
       page.locator('[data-testid="message-input-root"]:visible').boundingBox(),
     ]);
     expect(projectBox!.height).toBeGreaterThanOrEqual(44);
     expect(hostBox!.height).toBeGreaterThanOrEqual(44);
+    expect(isolationBox!.height).toBeGreaterThanOrEqual(44);
     expect(selectorBox!.height).toBeGreaterThanOrEqual(44);
     expect(hostBox!.y - projectBox!.y - projectBox!.height).toBeLessThanOrEqual(8);
-    expect(selectorBox!.y - hostBox!.y - hostBox!.height).toBeLessThanOrEqual(8);
+    expect(isolationBox!.y - hostBox!.y - hostBox!.height).toBeLessThanOrEqual(8);
+    expect(selectorBox!.y - isolationBox!.y - isolationBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.x).toBe(projectBox!.x);
     expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeCloseTo(16, 0);
 
@@ -216,7 +225,7 @@ test.describe("New workspace metadata row layout", () => {
     );
     await expect(draft).toHaveValue("Keep this unsent setup draft.");
     await expect(page.getByTestId("new-workspace-import-session")).toBeInViewport();
-    await expect(page.getByTestId("new-workspace-create-empty")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Create", exact: true })).toBeInViewport();
     await page.screenshot({ path: test.info().outputPath("compact.png") });
   });
 
