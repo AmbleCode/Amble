@@ -180,7 +180,6 @@ fadc3300ac5d66635dcd4c3370f7eeae23a2430bd69f751a49a39feee358484d  app/packages/a
 249cf0afc6ce71bef1348aac42617b405c30222650158161d5f66db17778e797  app/packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts
 fcf8d425d3d142c4c986a0abdb3baa5f3a4a58ff7d9cc8675ddc373f3d717f5e  app/packages/app/e2e/browser/terminal-stuck-size.spec.ts
 eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/app/e2e/browser/terminal-tab-title-loading.spec.ts
-8a31276c7581a4f30192b3c70a5631feb7427c7cf2433e2ca91ed3359d8f5884  app/packages/app/e2e/browser/tool-call-overview-sheet.spec.ts
 69eb4b370273244b5603bc86b9a29de937cce910a9173027f9c8809bbe2baa71  app/packages/app/e2e/browser/tool-call-shimmer.spec.ts
 44ce4792ce1194e4c7661f9dbf785bcd4cc369e3bc26ff63c9a30ea5f56288b0  app/packages/app/e2e/browser/usage-off.spec.ts
 01a4d492c9a4bee75fef1b7f3d87aadc0b62c40c924cea4c7544516204cfbaee  app/packages/app/e2e/browser/user-message-preview.spec.ts
@@ -192,7 +191,6 @@ ae246ff41bec8abdbc742e7c8bf9062a0d769578b3809585bb1f4501a99ea55b  app/packages/a
 d5e9f8ad84b8f8a095843189ee0add21a61258f6d13e8745a76f46daadac7ffd  app/packages/app/e2e/browser/workspace-archive-shortcut.spec.ts
 3f7227a901c19a2062737f7fa00017dd1f8d6debbb172165b3ade02d0f4d4e45  app/packages/app/e2e/browser/workspace-labels.spec.ts
 a7aed8df3bf9294ba14967a7cb991d744cca015766aa7d4ae9a2e8cfd67a14e5  app/packages/app/e2e/browser/workspace-lifecycle.spec.ts
-7eb18abdfbdf638a0a53bf7f6204f4596876852f81e192969af3dd6f9f962f57  app/packages/app/e2e/browser/workspace-model-regressions.spec.ts
 32f5bcb944f817d78facf6290a731b158a48c85e93ad6170ce2a26d12a9bb3e8  app/packages/app/e2e/browser/workspace-model-restart.spec.ts
 821e573f9af6b8dd61f05e58a8aaaf3480d14c088a4aa050186704c024488174  app/packages/app/e2e/browser/workspace-multiplicity.spec.ts
 9eb7401591e66c549b33e0438da4c460bd40861e0a6a735dcf453be508eb87c7  app/packages/app/e2e/browser/workspace-pane-remount.spec.ts

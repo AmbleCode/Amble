@@ -38,7 +38,7 @@ export function buildTopLevelAgentActivityBuckets(
     if (isTopLevelActivityAgent(agent, agents)) buckets.set(agent.id, ownBucket(agent));
   }
   for (const candidate of agents.values()) {
-    if (candidate.archivedAt || !candidate.parentAgentId) continue;
+    if (candidate.archivedAt || candidate.background || !candidate.parentAgentId) continue;
     let parentId: string | null | undefined = candidate.parentAgentId;
     const visited = new Set<string>();
     while (parentId && !visited.has(parentId)) {
@@ -61,7 +61,8 @@ export function topLevelAgentActivityBucket(
 ): SidebarStateBucket {
   const buckets: SidebarStateBucket[] = [ownBucket(root)];
   for (const candidate of agents.values()) {
-    if (candidate.id === root.id || candidate.archivedAt) continue;
+    // Background agents work without announcing themselves; the host leaves them out too.
+    if (candidate.id === root.id || candidate.archivedAt || candidate.background) continue;
     let parentId = candidate.parentAgentId;
     const visited = new Set<string>();
     while (parentId && !visited.has(parentId)) {

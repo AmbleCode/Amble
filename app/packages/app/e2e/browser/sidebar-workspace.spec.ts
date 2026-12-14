@@ -744,11 +744,10 @@ test.describe("Half-screen desktop layout", () => {
     const barBounds = await page.getByTestId("quick-access-bar").boundingBox();
     expect(barBounds?.x).toBe(0);
     expect(closedBounds!.x - (barBounds!.x + barBounds!.width)).toBeCloseTo(9, 0);
-    // The toggle takes over on the same row the close control was on.
-    expect(closedBounds!.y + closedBounds!.height / 2).toBeCloseTo(
-      closeBounds!.y + closeBounds!.height / 2,
-      0,
-    );
+    // Each control is centred on its own row: the close control on the sidebar's first row, the
+    // toggle on the window's shorter header row.
+    expect(closeBounds!.y + closeBounds!.height / 2).toBeCloseTo(22, 0);
+    expect(closedBounds!.y + closedBounds!.height / 2).toBeCloseTo(17.5, 0);
   });
 
   test("yields app navigation to the settings split", async ({ page }) => {

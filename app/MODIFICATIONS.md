@@ -200,6 +200,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
+- `packages/app/e2e/browser/tool-call-overview-sheet.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
 - `packages/app/e2e/browser/usage-modal.spec.ts`
 - `packages/app/e2e/browser/usage-settings.spec.ts`
@@ -208,6 +209,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/workspace-archive-undo.spec.ts`
 - `packages/app/e2e/browser/workspace-draft-thinking-preferences.spec.ts`
 - `packages/app/e2e/browser/workspace-focus-mode.spec.ts`
+- `packages/app/e2e/browser/workspace-model-regressions.spec.ts`
 - `packages/app/e2e/browser/workspace-navigation-regression.spec.ts`
 - `packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts`
 - `packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts`

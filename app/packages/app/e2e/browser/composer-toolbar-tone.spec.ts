@@ -91,7 +91,7 @@ test.describe("Composer toolbar glyph tone", () => {
   });
 
   test.describe("on a folded compact non-touch window", () => {
-    test.use({ hasTouch: false, viewport: { width: 560, height: 844 } });
+    test.use({ hasTouch: false, viewport: { width: 492, height: 844 } });
 
     test("the empty composer placeholder is quieter than its labels", async ({ page }) => {
       const agent = await openSeededComposer(page, "composer-tone-placeholder-", COMBINED_MODEL);

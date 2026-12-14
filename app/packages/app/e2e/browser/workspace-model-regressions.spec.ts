@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test, expect } from "../support/fixtures";
 import { expectWorkspaceTabVisible } from "../support/helpers/archive-tab";
 import {
@@ -560,9 +561,11 @@ test.describe("Workspace model regressions", () => {
         rowTestId: childRowTestId,
         indicator: "running",
       });
+      // The child keeps belonging to its parent from another workspace, so its work also counts
+      // as activity on the parent row (utils/top-level-agent-activity).
       await expectWorkspaceRowHasOnlyIndicator(page, {
         rowTestId: parentRowTestId,
-        indicator: "done",
+        indicator: "running",
       });
 
       await gotoWorkspace(page, agents.parent.workspaceId);
