@@ -36,6 +36,7 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/hub.md`
 - `docs/i18n.md`
 - `docs/markdown-renderer.md`
+- `docs/mobile-panels.md`
 - `docs/mobile-testing.md`
 - `docs/notifications.md`
 - `docs/permissions.md`

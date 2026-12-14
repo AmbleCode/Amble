@@ -140,6 +140,8 @@ export interface AppSettings {
   usage: UsagePreferences;
   showThinking: boolean;
   autoExpandReasoning: boolean;
+  /** Device-local: a light tick when the phone sidebar opens or closes (iOS). */
+  sidebarHaptics: boolean;
   chatDisplay: ChatDisplay;
   chatOutlineEnabled: boolean;
   vimKeybindings: boolean;
@@ -216,6 +218,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   usage: DEFAULT_USAGE_PREFERENCES,
   showThinking: true,
   autoExpandReasoning: false,
+  sidebarHaptics: true,
   chatDisplay: "collapseTurns",
   chatOutlineEnabled: true,
   vimKeybindings: false,
@@ -340,6 +343,7 @@ const StoredAppSettingsSchema = z
     usage: UsagePreferencesSchema,
     showThinking: z.boolean().catch(true),
     autoExpandReasoning: z.boolean().catch(false),
+    sidebarHaptics: z.boolean().catch(true),
     chatDisplay: z.enum(["full", "collapseToolCalls", "collapseTurns"]).optional().catch("full"),
     // COMPAT(toolCallDetailLevel): replaced by chatDisplay in v0.13, remove after 2027-04-24.
     toolCallDetailLevel: z

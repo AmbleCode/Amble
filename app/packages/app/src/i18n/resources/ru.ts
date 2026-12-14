@@ -2967,6 +2967,10 @@ export const ru: TranslationResources = {
         description: "Количество строк, сохраняемых во встроенном буфере терминала",
         accessibilityLabel: "Количество строк в буфере прокрутки терминала",
       },
+      sidebarHaptics: {
+        label: "Тактильный отклик боковой панели",
+        description: "Лёгкий отклик при открытии и закрытии боковой панели.",
+      },
       autoExpandReasoning: {
         label: "Всегда разворачивать размышления",
         description:

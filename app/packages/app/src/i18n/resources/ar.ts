@@ -2951,6 +2951,10 @@ export const ar: TranslationResources = {
         description: "يتم الاحتفاظ بالخطوط في المخزن المؤقت الطرفي المدمج",
         accessibilityLabel: "خطوط التمرير Terminal",
       },
+      sidebarHaptics: {
+        label: "اهتزاز الشريط الجانبي",
+        description: "نقرة خفيفة عند فتح الشريط الجانبي أو إغلاقه.",
+      },
       autoExpandReasoning: {
         label: "عرض التفكير دائماً",
         description: "إظهار تفكير الوكيل وخطوات الاستدلال بشكل كامل بشكل افتراضي",

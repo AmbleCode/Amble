@@ -2961,6 +2961,10 @@ export const ptBR: TranslationResources = {
         description: "Linhas mantidas no buffer do terminal integrado",
         accessibilityLabel: "Linhas do scrollback do terminal",
       },
+      sidebarHaptics: {
+        label: "Vibração da barra lateral",
+        description: "Um toque leve ao abrir ou fechar a barra lateral.",
+      },
       autoExpandReasoning: {
         label: "Sempre expandir raciocínio",
         description:
