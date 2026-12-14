@@ -124,11 +124,12 @@ test("Files and Changes stay reachable with a saved replacement main pane", asyn
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press(`${modifier}+Shift+F`);
     await expect(page.getByRole("button", { name: "Exit focus mode" })).toBeVisible();
-    await expect(toggle).toHaveCount(1);
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    // Focus mode hides the Explorer toggle; leaving it brings the toggle and Files back.
+    await expect(toggle).toHaveCount(0);
     await page.getByRole("button", { name: "Exit focus mode" }).click();
     await expect(page.getByRole("button", { name: "Exit focus mode" })).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(explorer).toBeVisible();
   } finally {
     await workspace.cleanup();

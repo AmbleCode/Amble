@@ -5,7 +5,7 @@ import { garbageCollectAttachments, persistAttachmentFromBytes } from "@/attachm
 import { __setAttachmentStoreForTests, getAttachmentStore } from "@/attachments/store";
 import { createTestAttachmentFileSystem } from "@/attachments/test-attachment-file-system";
 import type { AttachmentMetadata, UserComposerAttachment } from "@/attachments/types";
-import { submitAgentInput } from "./submit";
+import { claimProcessing, submitAgentInput } from "./submit";
 
 /** A 1x1 GIF: Amble's image preparation reads real headers, and sends a GIF's own bytes. */
 const gif = (mark: number) => new Uint8Array([71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 0, mark, 0, 59]);
@@ -538,5 +538,85 @@ describe("submitAgentInput", () => {
     } finally {
       __setAttachmentStoreForTests(null);
     }
+  });
+});
+
+describe("a send that resolves late", () => {
+  function composer() {
+    let revision = 0;
+    const state = { text: "first", error: null as string | null, draftCleared: 0 };
+    const type = (text: string) => {
+      state.text = text;
+      revision += 1;
+    };
+    const send = (result: Promise<void>, isCurrent = () => true) =>
+      submitAgentInput({
+        message: state.text,
+        attachments: [],
+        isAgentRunning: false,
+        canSubmit: true,
+        isCurrent,
+        queueMessage: vi.fn(),
+        submitMessage: () => result,
+        clearDraft: () => {
+          state.draftCleared += 1;
+        },
+        setUserInput: type,
+        setAttachments: () => {},
+        readUserInput: () => state.text,
+        getDraftRevision: () => revision,
+        setSendError: (message) => {
+          state.error = message;
+        },
+        setIsProcessing: () => {},
+      });
+    return { state, type, send };
+  }
+
+  it("does not clear a newer draft when it is accepted", async () => {
+    const response = createDeferredPromise<void>();
+    const { state, type, send } = composer();
+    const pending = send(response.promise);
+    type("newer draft");
+    response.resolve();
+    expect(await pending).toBe("submitted");
+    expect(state.draftCleared).toBe(0);
+    expect(state.text).toBe("newer draft");
+  });
+
+  it("does not overwrite a newer draft when it is rejected", async () => {
+    const response = createDeferredPromise<void>();
+    const { state, type, send } = composer();
+    const pending = send(response.promise);
+    type("newer draft");
+    response.reject(new Error("offline"));
+    expect(await pending).toBe("failed");
+    expect(state.text).toBe("newer draft");
+  });
+
+  it("restores its own draft but shows no error once the composer has moved on", async () => {
+    const response = createDeferredPromise<void>();
+    const { state, send } = composer();
+    const pending = send(response.promise, () => false);
+    response.reject(new Error("offline"));
+    expect(await pending).toBe("failed");
+    expect(state.text).toBe("first");
+    expect(state.error).toBeNull();
+  });
+
+  it("cannot unlock a newer submission", () => {
+    const latest = { current: 0 };
+    let processing = false;
+    const set = (value: boolean) => {
+      processing = value;
+    };
+    const first = claimProcessing(latest, set);
+    first(true);
+    const second = claimProcessing(latest, set);
+    second(true);
+    first(false);
+    expect(processing).toBe(true);
+    second(false);
+    expect(processing).toBe(false);
   });
 });

@@ -198,7 +198,7 @@ import { useHostFeature } from "@/runtime/host-features";
 import { useKeyboardActionHandler } from "@/hooks/use-keyboard-action-handler";
 import type { KeyboardActionDefinition } from "@/keyboard/keyboard-action-dispatcher";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
-import { submitAgentInput } from "@/composer/submit";
+import { claimProcessing, submitAgentInput } from "@/composer/submit";
 import { ComposerRecall } from "@/composer/recall";
 import { createMessageSubmissionWriter } from "@/composer/submission/writer";
 import { ComposerKeyboardScopeProvider, useComposerKeyboardScope } from "@/composer/keyboard-scope";
@@ -2122,6 +2122,19 @@ function ComposerContentImpl({
     [appCommands, client, serverId, stagedSwitch, supportsForgeSearch],
   );
 
+  // The mounted flag and the live target keep a send that outlives navigation on the draft it
+  // was started from.
+  const composerMounted = useRef(true);
+  useEffect(() => {
+    composerMounted.current = true;
+    return () => {
+      composerMounted.current = false;
+    };
+  }, []);
+  const submissionTargetRef = useRef({ serverId, agentId, textSource, attachments });
+  submissionTargetRef.current = { serverId, agentId, textSource, attachments };
+  const submissionGeneration = useRef(0);
+
   const sendMessageWithContent = useCallback(
     async (
       outgoingMessage: string,
@@ -2131,6 +2144,8 @@ function ComposerContentImpl({
       /** Queue even though no turn is running, as when the host cannot be reached. */
       queueAnyway = false,
     ) => {
+      const isCurrent = () =>
+        composerMounted.current && submissionTargetRef.current.textSource === textSource;
       const result = await submitAgentInput({
         message: outgoingMessage,
         attachments: outgoingAttachments,
@@ -2160,7 +2175,9 @@ function ComposerContentImpl({
         clearDraft,
         getDraftRevision,
         readUserInput: () => textSource.getSnapshot(),
-        setUserInput: replaceUserInput,
+        isCurrent,
+        // The editor on screen may belong to another draft by now; write to this one instead.
+        setUserInput: (text) => (isCurrent() ? replaceUserInput(text) : onChangeText(text)),
         setAttachments: (nextAttachments) => {
           setSelectedAttachments(composerWorkspaceAttachment.userAttachmentsOnly(nextAttachments));
         },
@@ -2171,7 +2188,7 @@ function ComposerContentImpl({
           ]);
         },
         setSendError,
-        setIsProcessing,
+        setIsProcessing: claimProcessing(submissionGeneration, setIsProcessing),
         onSubmitError: (error) => {
           console.error("[AgentInput] Failed to send message:", error);
         },
@@ -2191,6 +2208,7 @@ function ComposerContentImpl({
       getDraftRevision,
       hasExternalContent,
       isAgentRunning,
+      onChangeText,
       isNativeControl,
       setSelectedAttachments,
       replaceUserInput,
@@ -2219,17 +2237,6 @@ function ComposerContentImpl({
     );
   };
 
-  // The mounted flag and the live target let a tagged message that outlives navigation consume
-  // only the draft it was started from.
-  const composerMounted = useRef(true);
-  useEffect(() => {
-    composerMounted.current = true;
-    return () => {
-      composerMounted.current = false;
-    };
-  }, []);
-  const submissionTargetRef = useRef({ serverId, agentId, textSource, attachments });
-  submissionTargetRef.current = { serverId, agentId, textSource, attachments };
   const captureDraftAcceptance = useCallback(
     (text: string, submitted: ComposerAttachment[]) => {
       const isCurrent = () =>
@@ -2807,6 +2814,14 @@ function ComposerContentImpl({
               <ThemedTimer size={ICON_SIZE.sm} uniProps={iconForegroundMutedMapping} />
             </Pressable>
           ) : null}
+          {mode.showAgentControls && !readOnly ? (
+            <SendBehaviorSelector
+              value={activeSendBehavior}
+              onChange={handleSendBehaviorChange}
+              presentation="inline"
+              disabled={isSubmitLoading}
+            />
+          ) : null}
           <View style={styles.contextWindowMeterRing}>
             <UsageComposerPill serverId={serverId} agentId={agentId} context={usageContext} />
           </View>
@@ -2816,11 +2831,15 @@ function ComposerContentImpl({
       hasAgent,
       hasText,
       offerSendLater,
-      readOnly,
       sendLater.open,
       serverId,
       agentId,
       usageContext,
+      mode.showAgentControls,
+      readOnly,
+      activeSendBehavior,
+      handleSendBehaviorChange,
+      isSubmitLoading,
       t,
     ],
   );
@@ -3197,21 +3216,6 @@ function ComposerContentImpl({
 
   const isSubmitLoadingVisible =
     isProcessing || isSubmitLoading || isUploadingFile || pendingNativeImagePastes > 0;
-  const sendBehaviorIconSize = isWeb ? ICON_SIZE.md : ICON_SIZE.lg;
-  const renderSendBehavior = useCallback(
-    (presentation: "legacy" | "inline" | "menu") => (
-      <SendBehaviorSelector
-        value={activeSendBehavior}
-        onChange={handleSendBehaviorChange}
-        iconSize={sendBehaviorIconSize}
-        presentation={presentation}
-        disabled={isSubmitLoadingVisible}
-      />
-    ),
-    [activeSendBehavior, handleSendBehaviorChange, isSubmitLoadingVisible, sendBehaviorIconSize],
-  );
-  const sendBehaviorContent =
-    mode.showAgentControls && hasAgent && !readOnly ? renderSendBehavior : undefined;
   const isSubmitDisabled =
     isSubmitDisabledByOwner ||
     isSubmitLoadingVisible ||
@@ -3414,7 +3418,6 @@ function ComposerContentImpl({
                   disabled={isSubmitLoading}
                   leftContent={leftContent}
                   beforeVoiceContent={beforeVoiceContent}
-                  sendBehaviorContent={sendBehaviorContent}
                   voiceModeContent={voiceModeContent}
                   activeActionContent={activeActionContent}
                   voiceServerId={serverId}

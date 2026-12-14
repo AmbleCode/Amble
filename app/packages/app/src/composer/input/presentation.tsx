@@ -32,8 +32,6 @@ export function ComposerInputPresentation({
   fullscreen,
   controlSizing,
   surface,
-  surfaceOverlay,
-  editorRef,
   toolbar,
   send,
   error,
@@ -50,10 +48,6 @@ export function ComposerInputPresentation({
   /** The sizing the toolbar's stylesheet resolves to; see `resolveControlSizing`. */
   controlSizing: ControlSizing;
   surface: ReactNode;
-  /** Extra content on the editor surface, such as the collapsed send-behavior selector. */
-  surfaceOverlay?: ReactNode;
-  /** Observed by the send-behavior placement; see `useSendBehaviorToolbarPlacement`. */
-  editorRef?: Ref<View>;
   toolbar: ReactNode;
   send: ReactNode;
   error: ReactNode;
@@ -118,12 +112,8 @@ export function ComposerInputPresentation({
           pointerEvents={inputPointerEvents}
         >
           {fullscreen ? null : attachmentSlot}
-          <View
-            ref={fullscreen ? undefined : editorRef}
-            style={fullscreen ? styles.fullscreenTextSurface : styles.inlineTextSurface}
-          >
+          <View style={fullscreen ? styles.fullscreenTextSurface : styles.inlineTextSurface}>
             {surface}
-            {fullscreen ? null : surfaceOverlay}
             {showFullscreenButton && !fullscreen ? (
               <Button
                 variant="ghost"
