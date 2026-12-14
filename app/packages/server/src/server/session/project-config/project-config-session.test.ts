@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -103,6 +104,36 @@ describe("ProjectConfigSession", () => {
             size: expect.any(Number),
           }),
         },
+      },
+    ]);
+  });
+
+  test("read offers the project's own tasks without saving them", async () => {
+    const repoRoot = makeRoot();
+    const names = ["dev", "build", "test", "lint", "typecheck", "migrate"];
+    writeFileSync(
+      join(repoRoot, "package.json"),
+      JSON.stringify({ scripts: Object.fromEntries(names.map((name) => [name, "echo task"])) }),
+    );
+    const { subsystem, emitted } = makeSubsystem([projectRecord(repoRoot)]);
+
+    await subsystem.handleReadProjectConfigRequest({
+      type: "read_project_config_request",
+      requestId: "read-discovery",
+      repoRoot,
+    });
+
+    expect(emitted).toEqual([
+      {
+        type: "read_project_config_response",
+        payload: expect.objectContaining({
+          ok: true,
+          config: null,
+          scriptDiscovery: {
+            scripts: expect.objectContaining({ migrate: { command: "npm run migrate" } }),
+            suggestedNames: ["dev", "build", "test", "lint", "typecheck"],
+          },
+        }),
       },
     ]);
   });
