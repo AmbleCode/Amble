@@ -45,6 +45,16 @@ describe("attachment cleanup and queued messages", () => {
   });
 
   it("lets go of the image once the queued message is gone", () => {
+    holdMessage(target, {
+      id: "queued-1",
+      text: "look at this",
+      attachments: [{ kind: "image" as const, metadata: imageMetadata("queued-image") }],
+      taskMode: "agent",
+    });
+    expect(collectGarbageCollectionReferencedIds().has("queued-image")).toBe(true);
+
+    releaseHeld(target, "queued-1");
+
     expect(collectGarbageCollectionReferencedIds().has("queued-image")).toBe(false);
   });
 });

@@ -1530,7 +1530,14 @@ test("the provider receives every queued message in admission order while direct
       else if (action === "stop") await recipient.stop();
       else if (action === "person") {
         personPrompts.push(`person-${step}`);
+        const before = [...recipient.received];
         await recipient.person(`person-${step}`, `person-${step}`);
+        // Total order: a direct prompt is the very next thing the provider receives, ahead of
+        // any message still queued.
+        expect(recipient.received.slice(0, before.length + 1), script.join(" → ")).toEqual([
+          ...before,
+          `person-${step}`,
+        ]);
       } else queuedAdmitted.push(recipient.send(action));
       await recipient.settle();
     }
@@ -1605,7 +1612,16 @@ test("order and Stop hold for every short interleaving while the provider is slo
         personPrompts.push(`person-${step}`);
         // A direct human prompt reopens a held queue so remaining items may dispatch after it.
         lastStop = -1;
+        const before = [...recipient.received];
+        const providerFree = provider === undefined;
         void recipient.person(`person-${step}`, `person-${step}`);
+        if (providerFree) {
+          await recipient.settle();
+          expect(recipient.received.slice(0, before.length + 1), script.join(" → ")).toEqual([
+            ...before,
+            `person-${step}`,
+          ]);
+        }
       } else {
         const id = recipient.send(action);
         queuedAdmitted.push(id);
