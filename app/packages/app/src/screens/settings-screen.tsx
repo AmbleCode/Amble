@@ -69,6 +69,7 @@ import { HostPicker as SharedHostPicker } from "@/components/hosts/host-picker";
 import { HostStatusIcon } from "@/hosts/host-status-icon";
 import type { SurfaceBackdrop } from "@/styles/surface-backdrop";
 import { SettingsRow, SettingsSection, SettingsSwitch } from "@/components/settings";
+import { AppLockSetting } from "@/features/safety/app-lock";
 import { AppearanceSection } from "@/screens/settings/appearance/appearance-section";
 import { OpenLocationSection } from "@/screens/settings/open-location/open-location-section";
 import { ChatSection } from "@/screens/settings/chat/chat-section";
@@ -496,6 +497,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           </View>
           {isNative ? null : <ShowSetupAgainRow />}
           <PluginExecutionBypassRow />
+          <AppLockSetting />
         </View>
       </SettingsSection>
       <SettingsSection title={t("settings.general.syncSection")} testID="settings-general-sync">

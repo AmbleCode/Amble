@@ -2,11 +2,11 @@
 import { useOverlayRegistration, type KeyboardInputEvent } from "@/keyboard";
 import { Modal } from "@/components/ui/modal";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { AccessibilityInfo, Pressable, Text, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StyleSheet } from "react-native-unistyles";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ExternalLink, X } from "lucide-react-native";
+import { Check, Copy, ExternalLink, TriangleAlert, X } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { AttachmentMetadata } from "@/attachments/types";
 import {
@@ -14,6 +14,7 @@ import {
   useAttachmentPreviewUrl,
 } from "@/attachments/use-attachment-preview-url";
 import { isNative } from "@/constants/platform";
+import { copyImageToClipboard } from "@/attachments/copy-image";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SPACING } from "@/styles/theme";
 import { WindowChromeRootRegion } from "@/utils/desktop-window";
@@ -112,6 +113,25 @@ export function AttachmentLightbox({
     onKeyDown: handleOverlayKeyDown,
   });
 
+  // Feedback sits on the button itself: a toast would be drawn behind this modal.
+  const [copyState, setCopyState] = useState<"idle" | "done" | "failed">("idle");
+  useEffect(() => setCopyState("idle"), [url]);
+  const handleCopy = useCallback(() => {
+    if (!url) return;
+    copyImageToClipboard(url).then(
+      (copied) => {
+        if (!copied) return undefined;
+        setCopyState("done");
+        AccessibilityInfo.announceForAccessibility(t("phone.imageCopied"));
+        return undefined;
+      },
+      () => {
+        setCopyState("failed");
+        AccessibilityInfo.announceForAccessibility(t("phone.copyImageFailed"));
+      },
+    );
+  }, [t, url]);
+
   const actions = useMemo(
     () => [
       {
@@ -120,6 +140,22 @@ export function AttachmentLightbox({
         onPress: onClose,
         testID: "attachment-lightbox-close",
       },
+      ...(isNative
+        ? [
+            {
+              icon: { idle: Copy, done: Check, failed: TriangleAlert }[copyState],
+              label: t(
+                {
+                  idle: "phone.copyImage",
+                  done: "phone.imageCopied",
+                  failed: "phone.copyImageFailed",
+                }[copyState],
+              ),
+              onPress: handleCopy,
+              testID: "attachment-lightbox-copy",
+            },
+          ]
+        : []),
       ...(onOpenInTab
         ? [
             {
@@ -131,7 +167,7 @@ export function AttachmentLightbox({
           ]
         : []),
     ],
-    [onClose, onOpenInTab, t],
+    [copyState, handleCopy, onClose, onOpenInTab, t],
   );
 
   const handleImageError = useCallback(() => setErrored(true), []);

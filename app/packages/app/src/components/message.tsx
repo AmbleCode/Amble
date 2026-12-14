@@ -51,6 +51,16 @@ import { writeMarkdownToRichClipboard } from "@/utils/rich-clipboard";
 import { getDefaultMarkdownClipboardEnvironment } from "@/utils/rich-clipboard-default-environment";
 import { formatDuration, formatMessageTimestamp } from "@/utils/time";
 import { useReplySpeechOptional } from "@/features/voice/reply-speech";
+import { useRewindComposerRestore } from "@/components/rewind/composer-restore";
+import { useAttachmentPreviewUrl } from "@/attachments/use-attachment-preview-url";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/components/ui/context-menu";
+import { copyImageToClipboard } from "@/attachments/copy-image";
+import { useOptionalToast } from "@/contexts/toast-api-context";
 import { resolveToolCallIcon } from "@/utils/tool-call-icon";
 import { useToolCallExpanded } from "@/tool-calls/expansion-context";
 import { useTargetAgentTitle } from "@/tool-calls/use-target-agent-title";
@@ -82,6 +92,7 @@ import {
   Scissors,
   TriangleAlertIcon,
   XCircle,
+  TextQuote,
 } from "lucide-react-native";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import * as React from "react";
@@ -97,6 +108,8 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AccessibilityInfo,
+  Alert,
   Pressable,
   StyleProp,
   Text,
@@ -367,6 +380,12 @@ const userMessageStylesheet = StyleSheet.create((theme) => ({
   },
 }));
 
+interface CopyableImageProps {
+  image: UserMessageImageAttachment;
+  onPress: () => void;
+  accessibilityLabel: string;
+}
+
 interface UserMessageImagePillProps {
   image: UserMessageImageAttachment;
   onOpen: (source: ImageLightboxSource) => void;
@@ -377,10 +396,62 @@ function UserMessageImagePill({ image, onOpen, accessibilityLabel }: UserMessage
   const handlePress = useCallback(() => {
     onOpen({ type: "attachment", metadata: image });
   }, [onOpen, image]);
-  return (
+  const frame = (
     <AttachmentFrame onPress={handlePress} accessibilityLabel={accessibilityLabel}>
       <AttachmentThumbnail metadata={image} />
     </AttachmentFrame>
+  );
+  // Browsers already offer Copy image on right-click.
+  if (!isNative) return frame;
+  return (
+    <CopyableImage image={image} onPress={handlePress} accessibilityLabel={accessibilityLabel} />
+  );
+}
+
+/** A sent picture on a phone: tap opens it, long-press offers Copy. */
+function CopyableImage({ image, onPress, accessibilityLabel }: CopyableImageProps) {
+  const { t } = useTranslation();
+  const preview = useAttachmentPreviewUrl(image);
+  const url = preview.status === "ready" ? preview.url : null;
+  const toast = useOptionalToast();
+  const handleCopy = useCallback(async () => {
+    if (!url) return;
+    try {
+      if (await copyImageToClipboard(url)) {
+        const label = t("phone.imageCopied");
+        if (toast) toast.copied(label);
+        else AccessibilityInfo.announceForAccessibility(label);
+      }
+    } catch {
+      const label = t("phone.copyImageFailed");
+      if (toast) toast.error(label);
+      else Alert.alert(label);
+    }
+  }, [t, toast, url]);
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger
+        enabled={Boolean(url)}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+      >
+        <AttachmentFrame>
+          <AttachmentThumbnail metadata={image} />
+        </AttachmentFrame>
+      </ContextMenuTrigger>
+      <ContextMenuContent align="end" width={200}>
+        {url ? (
+          <ContextMenuItem
+            onSelect={handleCopy}
+            leading={<Copy size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />}
+            testID="message-image-copy"
+          >
+            {t("phone.copyImage")}
+          </ContextMenuItem>
+        ) : null}
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -493,6 +564,7 @@ export const UserMessage = memo(function UserMessage({
   const handlePointerEnter = useCallback(() => setIsHovered(true), []);
   const handlePointerLeave = useCallback(() => setIsHovered(false), []);
   const getMessageContent = useCallback(() => message, [message]);
+  const getQuoteContent = useCallback(() => taskPrompt.text, [taskPrompt]);
   const handleRewind = useCallback(
     (input: { mode: RewindMode; rewoundText: string; reviewToken?: string }) => {
       return rewindMutation.rewindAgent(input);
@@ -617,6 +689,10 @@ export const UserMessage = memo(function UserMessage({
                 onAlternative={onRewindAlternative}
               />
             ) : null}
+            <QuoteButton
+              getContent={getQuoteContent}
+              containerStyle={userMessageStylesheet.copyButton}
+            />
             <TurnCopyButton
               getContent={getMessageContent}
               containerStyle={userMessageStylesheet.copyButton}
@@ -766,6 +842,12 @@ export const AssistantTurnFooter = memo(function AssistantTurnFooter({
         <View style={assistantTurnFooterStylesheet.actions}>
           {getContent ? (
             <TurnCopyButton
+              getContent={getContent}
+              containerStyle={assistantTurnFooterStylesheet.copyButton}
+            />
+          ) : null}
+          {getContent ? (
+            <QuoteButton
               getContent={getContent}
               containerStyle={assistantTurnFooterStylesheet.copyButton}
             />
@@ -963,6 +1045,38 @@ function TurnActionTooltip({ label, children }: { label: string; children: React
         <Text style={turnCopyButtonStylesheet.tooltipText}>{label}</Text>
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+function QuoteButton({
+  getContent,
+  containerStyle,
+}: {
+  getContent(): string;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  const { t } = useTranslation();
+  const quoteMessage = useRewindComposerRestore()?.quoteMessage;
+  const onPress = useCallback(() => quoteMessage?.(getContent()), [quoteMessage, getContent]);
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  if (!quoteMessage) return null;
+  const label = t("phone.quote");
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID="message-quote"
+        hitSlop={8}
+        onPress={onPress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        <TextQuote size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+      </Pressable>
+    </TurnActionTooltip>
   );
 }
 

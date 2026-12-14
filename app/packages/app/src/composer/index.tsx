@@ -6,6 +6,7 @@ import {
 } from "./editing-session";
 import { FileFreshnessPanel } from "@/features/file-previews/file-freshness";
 import type { ComposerTextSource } from "./text-source";
+import { ComposerQuotePreview } from "./quote-preview";
 import { createStore, type StoreApi } from "zustand/vanilla";
 import { useStore } from "zustand";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -31,6 +32,7 @@ import { resolveProviderLabel } from "@/utils/provider-definitions";
 import {
   View,
   Pressable,
+  Linking,
   Text,
   StyleSheet as RNStyleSheet,
   type PressableStateCallbackType,
@@ -81,6 +83,8 @@ import {
   Paperclip,
   History,
   Timer,
+  Camera,
+  Video,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { FOOTER_HEIGHT } from "@/constants/layout";
@@ -97,7 +101,12 @@ import {
   sendLaterRefusal,
 } from "@/features/queueing/send-later/later";
 import { useAgentCommandsQuery } from "@/hooks/use-agent-commands-query";
-import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
+import {
+  CameraAccessDeniedError,
+  type CameraCaptureKind,
+  useImageAttachmentPicker,
+} from "@/hooks/use-image-attachment-picker";
+import { isFdroidBuild } from "@/constants/build-profile";
 import {
   selectAgentSentMessages,
   selectAgentTurnPresentation,
@@ -1803,7 +1812,7 @@ function ComposerContentImpl({
     [blurOnSubmit, clearDraft, replaceUserInput, resetSuppression, setSelectedAttachments, t],
   );
 
-  const { pickImages } = useImageAttachmentPicker();
+  const { pickImages, captureMedia } = useImageAttachmentPicker();
   const { pickFiles } = useFilePicker();
   const agentIdRef = useRef(agentId);
   const sendAgentMessageRef = useRef<
@@ -2463,6 +2472,40 @@ function ComposerContentImpl({
     }
   }, [client, pickFiles, t, uploadSelectedFiles]);
 
+  const captureInProgress = useRef(false);
+  const [capturePending, setCapturePending] = useState<CameraCaptureKind | null>(null);
+  const [cameraDenied, setCameraDenied] = useState(false);
+  const handleCapture = useCallback(
+    async (kind: CameraCaptureKind) => {
+      if (captureInProgress.current) return;
+      captureInProgress.current = true;
+      setCameraDenied(false);
+      try {
+        const media = await captureMedia(kind);
+        if (!media) return;
+        setCapturePending(kind);
+        try {
+          const images = await pickAndPersistImages({
+            pickImages: async () => media.images,
+            persister: composerImageAttachmentPersister,
+          });
+          if (images.length > 0) addImages(images);
+          await uploadSelectedFiles(media.files);
+        } finally {
+          await media.dispose?.();
+        }
+      } catch (error) {
+        console.error("[Composer] Failed to capture from the camera:", error);
+        if (error instanceof CameraAccessDeniedError) setCameraDenied(true);
+        else toastErrorRef.current(t("phone.captureFailed"));
+      } finally {
+        captureInProgress.current = false;
+        setCapturePending(null);
+      }
+    },
+    [addImages, captureMedia, t, uploadSelectedFiles],
+  );
+
   const handleGenericFilesDropped = useCallback(
     async (items: DroppedItem[]) => {
       try {
@@ -2906,6 +2949,27 @@ function ComposerContentImpl({
         },
       },
     ];
+    // F-Droid builds ship without the camera permission.
+    if (isNative && !isFdroidBuild) {
+      items.push(
+        {
+          id: "take-photo",
+          label: t("phone.takePhoto"),
+          icon: <ThemedCamera size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+          onSelect: () => {
+            void handleCapture("photo");
+          },
+        },
+        {
+          id: "record-video",
+          label: t("phone.recordVideo"),
+          icon: <ThemedVideo size={ICON_SIZE.md} uniProps={iconForegroundMutedMapping} />,
+          onSelect: () => {
+            void handleCapture("video");
+          },
+        },
+      );
+    }
     if (isNative) {
       items.push({
         id: "paste-image",
@@ -2952,6 +3016,7 @@ function ComposerContentImpl({
     return items;
   }, [
     forgePresentation,
+    handleCapture,
     handlePasteImage,
     handlePickFile,
     handlePickImage,
@@ -3348,6 +3413,34 @@ function ComposerContentImpl({
             ) : null}
             {isFullscreen ? null : stagedSwitchBannerNode}
             {!isFullscreen && sendErrorNode}
+            {cameraDenied ? (
+              <Alert variant="warning" size="sm" description={t("phone.cameraDenied")}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onPress={() => {
+                    setCameraDenied(false);
+                    void Linking.openSettings().catch(() =>
+                      toastErrorRef.current(t("phone.cameraDenied")),
+                    );
+                  }}
+                >
+                  {t("phone.openSystemSettings")}
+                </Button>
+              </Alert>
+            ) : null}
+            {capturePending ? (
+              <View style={styles.captureProgress} accessibilityLiveRegion="polite">
+                <AttachmentFrame>
+                  <AttachmentLabel
+                    title={t(capturePending === "photo" ? "phone.takePhoto" : "phone.recordVideo")}
+                    subtitle={t("phone.preparingCapture")}
+                    icon={pendingFilePillIcon}
+                  />
+                </AttachmentFrame>
+              </View>
+            ) : null}
+            <ComposerQuotePreview compact={isCompactLayout} />
             {!isFullscreen && sideAnswer.value ? (
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
@@ -3504,6 +3597,7 @@ const styles = StyleSheet.create((theme: Theme) => ({
     minHeight: 0,
     maxWidth: "100%",
   },
+  captureProgress: { alignSelf: "flex-start" },
   inputAreaContent: {
     flexShrink: 1,
     width: "100%",
@@ -3662,6 +3756,8 @@ const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedCircleDot = withUnistyles(CircleDot);
 const ThemedAudioLines = withUnistyles(AudioLines);
 const ThemedPaperclip = withUnistyles(Paperclip);
+const ThemedCamera = withUnistyles(Camera);
+const ThemedVideo = withUnistyles(Video);
 const ThemedImageIcon = withUnistyles(ImageIcon);
 const ThemedClipboardPaste = withUnistyles(ClipboardPaste);
 const ThemedHistory = withUnistyles(History);

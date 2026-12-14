@@ -162,12 +162,15 @@ test("preview media purpose strings survive actual Expo configuration; location 
   const optionsFor = (name) =>
     exp.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === name)?.[1];
   const microphone = exp.ios.infoPlist.NSMicrophoneUsageDescription;
-  assert.match(microphone, /voice input and app previews you explicitly approve/);
+  assert.match(
+    microphone,
+    /voice input, videos you record to send, and app previews you explicitly approve/,
+  );
   assert.equal(optionsFor("expo-audio").microphonePermission, microphone);
   if (process.env.PASEO_FDROID_BUILD !== "1") {
     assert.match(
       optionsFor("expo-camera").cameraPermission,
-      /pairing QR codes and app previews you explicitly approve/,
+      /pairing QR codes, photos and videos you take to send, and app previews you explicitly approve/,
     );
   }
   // App previews may ask for location while in use (phone preview access, 2026-11-25). Never always-on.
