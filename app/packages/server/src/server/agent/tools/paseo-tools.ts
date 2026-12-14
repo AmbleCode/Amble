@@ -47,6 +47,7 @@ import {
 import {
   describeSetupFailure,
   registerBotsAgentToolsInScope,
+  listBotsElsewhere,
   botsAssistantSystemPrompt,
   type BotsAgentSetupService,
   type BotsAgentToolsPort,
@@ -2659,6 +2660,27 @@ function createToolCatalog(
     registerTool,
   );
 
+  /** Other computers' Bots, asked for as the calling agent through the cross-computer bridge. */
+  function botsElsewherePort() {
+    const bridge = options.crossHostAgentBridge;
+    const ownServerId = options.serverId;
+    // Where the cross-computer tool is turned off, the listing stays on this computer.
+    if (!bridge || !ownServerId) return {};
+    if (!isPaseoToolEnabled(options.paseoToolPolicy, "cross_host_agent")) return {};
+    return {
+      botsElsewhere: async (agentId: string) => {
+        const caller = resolveCallerAgent();
+        if (caller?.id !== agentId || !caller.workspaceId)
+          return { computers: [], unavailable: "CROSS_HOST_CALLER_WORKSPACE_REQUIRED" };
+        const source = { agentId, workspaceId: caller.workspaceId };
+        return listBotsElsewhere({
+          ownServerId,
+          discover: (request) => bridge.requestAgent(request, source),
+        });
+      },
+    };
+  }
+
   registerBotsAgentTools();
   function registerBotsAgentTools() {
     const port = options.botAgentSetups;
@@ -2769,6 +2791,7 @@ function createToolCatalog(
                   },
                 }
               : {}),
+            ...botsElsewherePort(),
             candidates: async () => ({
               workspaceId: resolveCallerAgent()?.workspaceId,
               agents: (await agentStorage.listAll()).map((agent) => {

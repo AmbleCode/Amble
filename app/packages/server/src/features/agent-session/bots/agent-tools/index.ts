@@ -15,6 +15,7 @@ export type {
   BotAssignmentStore,
 } from "./management.js";
 export { registerBotsAgentToolsInScope, botsAssistantSystemPrompt } from "./tools.js";
+export { listBotsElsewhere } from "./other-computers.js";
 export type { BotsAgentToolsPort } from "./tools.js";
 export { redactBotsAgentDiscovery } from "./redaction.js";
 export {
