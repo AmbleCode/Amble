@@ -517,6 +517,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/back-press.ts`
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/host-scope.tsx`
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/index.tsx`
+- `packages/app/src/components/ui/isolated-bottom-sheet-modal/visibility-tracker.test.ts`
 - `packages/app/src/components/ui/isolated-bottom-sheet-modal/visibility-tracker.ts`
 - `packages/app/src/components/ui/loading-spinner.tsx`
 - `packages/app/src/components/ui/menu/menu-context.test.tsx`
