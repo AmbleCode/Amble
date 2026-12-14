@@ -348,13 +348,9 @@ function resolveCheckoutRemoteUrl(
   return checkoutStatus?.remoteUrl ?? null;
 }
 
-function buildCancelButtonStyle(
-  pressed: boolean,
-  isConnected: boolean,
-  isCancellingAgent: boolean,
-): object[] {
+function buildCancelButtonStyle(pressed: boolean, isConnected: boolean): object[] {
   const pressedStyle = pressed ? styles.discPressed : undefined;
-  const disabled = !isConnected || isCancellingAgent ? styles.buttonDisabled : undefined;
+  const disabled = !isConnected ? styles.buttonDisabled : undefined;
   return [styles.cancelButton, pressedStyle, disabled].filter((value): value is object =>
     Boolean(value),
   );
@@ -666,7 +662,6 @@ interface DispatchComposerKeyboardActionArgs {
   isPaneFocused: boolean;
   messageInputRef: { current: MessageInputRef | null };
   isAgentRunning: boolean;
-  isCancellingAgent: boolean;
   isConnected: boolean;
   handleCancelAgent: () => void;
   focusMessageInputForKeyboardAction: () => void;
@@ -678,7 +673,6 @@ function dispatchComposerKeyboardAction(args: DispatchComposerKeyboardActionArgs
     isPaneFocused,
     messageInputRef,
     isAgentRunning,
-    isCancellingAgent,
     isConnected,
     handleCancelAgent,
     focusMessageInputForKeyboardAction,
@@ -687,7 +681,7 @@ function dispatchComposerKeyboardAction(args: DispatchComposerKeyboardActionArgs
 
   if (action.id === "agent.interrupt") {
     if (messageInputRef.current?.runKeyboardAction("dictation-cancel")) return true;
-    if (!isAgentRunning || isCancellingAgent || !isConnected) return false;
+    if (!isAgentRunning || !isConnected) return false;
     handleCancelAgent();
     return true;
   }
@@ -707,7 +701,6 @@ function dispatchComposerKeyboardAction(args: DispatchComposerKeyboardActionArgs
 function ComposerKeyboardRegistration({
   messageInputRef,
   isAgentRunning,
-  isCancellingAgent,
   isConnected,
   handleCancelAgent,
   focusMessageInputForKeyboardAction,
@@ -725,7 +718,6 @@ function ComposerKeyboardRegistration({
         isPaneFocused: isActiveComposer,
         messageInputRef,
         isAgentRunning,
-        isCancellingAgent,
         isConnected,
         handleCancelAgent,
         focusMessageInputForKeyboardAction,
@@ -735,7 +727,6 @@ function ComposerKeyboardRegistration({
       handleCancelAgent,
       isActiveComposer,
       isAgentRunning,
-      isCancellingAgent,
       isConnected,
       messageInputRef,
     ],
@@ -1189,7 +1180,7 @@ function ComposerCancelButton({
     <Tooltip delayDuration={0} enabledOnDesktop enabledOnMobile={false}>
       <TooltipTrigger
         onPress={handleCancelAgent}
-        disabled={!isConnected || isCancellingAgent}
+        disabled={!isConnected}
         accessibilityLabel={accessibilityLabel}
         accessibilityRole="button"
         style={cancelButtonStyle}
@@ -2537,7 +2528,6 @@ function ComposerContentImpl({
       client,
       agentId: targetAgentId,
       isAgentRunning,
-      isCancellingAgent,
       isConnected,
     });
     if (!cancellation) return;
@@ -2553,7 +2543,7 @@ function ComposerContentImpl({
         getHostRuntimeStore().settleAgentCancellation(serverId, targetAgentId, requestId);
       });
     messageInputRef.current?.focus();
-  }, [client, isAgentRunning, isCancellingAgent, isConnected, serverId]);
+  }, [client, isAgentRunning, isConnected, serverId]);
 
   const focusMessageInputForKeyboardAction = useCallback(() => {
     focusMessageInputWithPlatformStrategy(messageInputRef);
@@ -2691,9 +2681,8 @@ function ComposerContentImpl({
   );
 
   const cancelButtonStyle = useCallback(
-    (state: PressableStateCallbackType) =>
-      buildCancelButtonStyle(state.pressed, isConnected, isCancellingAgent),
-    [isConnected, isCancellingAgent],
+    (state: PressableStateCallbackType) => buildCancelButtonStyle(state.pressed, isConnected),
+    [isConnected],
   );
 
   const isVoiceSwitching = voice?.isVoiceSwitching ?? false;
@@ -3309,7 +3298,6 @@ function ComposerContentImpl({
         handlerId={keyboardHandlerIdRef.current}
         messageInputRef={messageInputRef}
         isAgentRunning={isAgentRunning}
-        isCancellingAgent={isCancellingAgent}
         isConnected={isConnected}
         handleCancelAgent={handleCancelAgent}
         focusMessageInputForKeyboardAction={focusMessageInputForKeyboardAction}
