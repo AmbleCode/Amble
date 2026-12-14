@@ -1698,7 +1698,7 @@ export const ko: TranslationResources = {
       fullStatus: {
         title: "전체 상태",
         modalTitle: "데몬 상태",
-        hint: "`paseo daemon status`를 실행하고 출력을 표시합니다",
+        hint: "`amble daemon status`를 실행하고 출력을 표시합니다",
         view: "상태 보기",
         copied: "상태가 클립보드에 복사되었습니다.",
         fetchFailed: "데몬 상태를 가져오지 못했습니다: {{message}}",
@@ -1822,7 +1822,7 @@ export const ko: TranslationResources = {
         installFailed: "Amble CLI를 설치할 수 없습니다.",
         uninstallFailed: "Amble CLI를 제거할 수 없습니다.",
         keptForeign:
-          "Amble가 설치하지 않은 paseo 명령은 그대로 두었습니다. 제거하려면 직접 삭제하세요.",
+          "Amble가 설치하지 않은 amble 명령은 그대로 두었습니다. 제거하려면 직접 삭제하세요.",
       },
     },
   },

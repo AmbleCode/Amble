@@ -1713,7 +1713,7 @@ export const es: TranslationResources = {
       fullStatus: {
         title: "Estado completo",
         modalTitle: "EstadoDaemon",
-        hint: "Ejecuta`paseo daemon status`y muestra la salida.",
+        hint: "Ejecuta`amble daemon status`y muestra la salida.",
         view: "Ver estado",
         copied: "Estado copiado al portapapeles.",
         fetchFailed: "No se pudo recuperar el estado del demonio:{{message}}",
@@ -1847,7 +1847,7 @@ export const es: TranslationResources = {
         installFailed: "No se puede instalar elAmbleCLI.",
         uninstallFailed: "No se pudo desinstalar la CLI de Amble.",
         keptForeign:
-          "Se conservó un comando paseo que Amble no instaló. Elimínalo tú mismo para desinstalarlo.",
+          "Se conservó un comando amble que Amble no instaló. Elimínalo tú mismo para desinstalarlo.",
       },
     },
   },

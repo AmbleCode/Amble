@@ -663,7 +663,7 @@ export class PluginService {
   private assertPluginIdNotReserved(pluginId: string): void {
     // "paseo/<panel>" names Amble's own panels to plugins.
     if (pluginId === "paseo") {
-      throw new Error(`Plugin ID "${pluginId}" is reserved for Paseo`);
+      throw new Error(`Plugin ID "${pluginId}" is reserved for Amble`);
     }
     if (this.builtinPluginIds.has(pluginId) || retiredBuiltinPlugins.includes(pluginId)) {
       throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);

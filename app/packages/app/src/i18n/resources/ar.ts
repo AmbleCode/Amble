@@ -1676,7 +1676,7 @@ export const ar: TranslationResources = {
       fullStatus: {
         title: "الوضع الكامل",
         modalTitle: "حالة Daemon",
-        hint: "يقوم بتشغيل`paseo daemon status`ويظهر الإخراج",
+        hint: "يقوم بتشغيل`amble daemon status`ويظهر الإخراج",
         view: "عرض الحالة",
         copied: "تم نسخ الحالة إلى الحافظة.",
         fetchFailed: "فشل جلب حالة البرنامج الخفي:{{message}}",
@@ -1798,7 +1798,7 @@ export const ar: TranslationResources = {
         statusFailed: "غير قادر على التحقق من حالة تثبيت CLI.",
         installFailed: "غير قادر على تثبيت AmbleCLI.",
         uninstallFailed: "تعذر إلغاء تثبيت Amble CLI.",
-        keptForeign: "تم الإبقاء على أمر paseo لم يثبته Amble. احذفه بنفسك لإلغاء تثبيته.",
+        keptForeign: "تم الإبقاء على أمر amble لم يثبته Amble. احذفه بنفسك لإلغاء تثبيته.",
       },
     },
   },

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -75,7 +76,7 @@ export default function paseoIntegration(pi) {
 
   ${
     systemPrompt
-      ? `// Let OMP discover its own APPEND_SYSTEM.md before adding Paseo's instructions.
+      ? `// Let OMP discover its own APPEND_SYSTEM.md before adding Amble's instructions.
   pi.on("before_agent_start", (event) => {
     const append = ${JSON.stringify(systemPrompt)};
     return {

@@ -41,7 +41,7 @@ export function planProviderHistory(input: {
     return { kind: "diverged", reason: "A prompt has no provider id" };
   }
   if (owned.prompts.length > provider.length) {
-    return { kind: "diverged", reason: "The provider history is missing turns Paseo shows" };
+    return { kind: "diverged", reason: "The provider history is missing turns Amble shows" };
   }
   // Adjacent prompts from one bundled batch share a provider ID across distinct `clientMessageId`s.
   if (

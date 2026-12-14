@@ -528,7 +528,7 @@ const FULL_AGENT_UUID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const AGENT_ID_INPUT_SCHEMA = z
   .string()
   .describe(
-    "Full agent UUID or a unique ID prefix (for example, shortId from list_agents or paseo ls).",
+    "Full agent UUID or a unique ID prefix (for example, shortId from list_agents or amble ls).",
   );
 
 function formatAmbiguousAgentMatches(ids: readonly string[]): string {

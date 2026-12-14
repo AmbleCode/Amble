@@ -1125,7 +1125,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       });
       expect(await timeline.judgeRewind(scope, intent.id, ["a", "x"])).toMatchObject({
         kind: "unknown",
-        reason: "The provider history differs from Paseo's",
+        reason: "The provider history differs from Amble's",
       });
       expect(await timeline.judgeRewind(scope, intent.id, [])).toMatchObject({
         kind: "unknown",
@@ -1459,7 +1459,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)("provider history over a $name backend
     {
       case: "the provider dropped a turn Paseo shows",
       provider: [prompt("a"), reply("A")],
-      reason: "The provider history is missing turns Paseo shows",
+      reason: "The provider history is missing turns Amble shows",
     },
   ])("keeps the owned history when $case", async (example) => {
     const { backend, timeline } = await owned([prompt("a"), reply("A"), prompt("b"), reply("B")]);

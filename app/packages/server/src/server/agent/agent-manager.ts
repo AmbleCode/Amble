@@ -10458,7 +10458,7 @@ export class AgentManager {
       return;
     }
     throw new Error(
-      `Voice mode is unavailable for provider '${launchConfig.provider}': the session does not expose Paseo's 'speak' tool (requires native Paseo tool support or HTTP MCP server support).`,
+      `Voice mode is unavailable for provider '${launchConfig.provider}': the session does not expose Amble's 'speak' tool (requires native Amble tool support or HTTP MCP server support).`,
     );
   }
 

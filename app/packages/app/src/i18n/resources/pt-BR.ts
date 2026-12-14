@@ -1703,7 +1703,7 @@ export const ptBR: TranslationResources = {
       fullStatus: {
         title: "Status completo",
         modalTitle: "Status do daemon",
-        hint: "Executa `paseo daemon status` e mostra a saída",
+        hint: "Executa `amble daemon status` e mostra a saída",
         view: "Ver status",
         copied: "Status copiado para a área de transferência.",
         fetchFailed: "Falha ao buscar status do daemon: {{message}}",
@@ -1831,7 +1831,7 @@ export const ptBR: TranslationResources = {
         installFailed: "Não foi possível instalar a CLI do Amble.",
         uninstallFailed: "Não foi possível desinstalar a CLI do Amble.",
         keptForeign:
-          "Um comando paseo que o Amble não instalou foi mantido. Remova-o manualmente para desinstalar.",
+          "Um comando amble que o Amble não instalou foi mantido. Remova-o manualmente para desinstalar.",
       },
     },
   },
@@ -3349,8 +3349,8 @@ export const ptBR: TranslationResources = {
         title: "Skills de orquestração",
         description: "Ensine seus agentes a usar as ferramentas do Amble",
         updateAvailable: "Atualização disponível",
-        updateTitle: "Atualizar Paseo skills?",
-        uninstallTitle: "Desinstalar Paseo skills?",
+        updateTitle: "Atualizar Amble skills?",
+        uninstallTitle: "Desinstalar Amble skills?",
         uninstallMessage:
           "Remove todas as skills de orquestração do Amble de ~/.agents, ~/.claude, ~/.codex e ~/.gemini/config.",
         choose: "Escolher skills",

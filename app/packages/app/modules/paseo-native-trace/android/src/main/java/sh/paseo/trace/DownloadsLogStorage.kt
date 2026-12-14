@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package sh.paseo.trace
 
 import android.content.ContentUris
@@ -10,7 +11,7 @@ import java.io.OutputStream
 internal class DownloadsLogStorage(private val context: Context, private val session: String) : LogStorage {
   private val resolver = context.contentResolver
   private val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-  private val directory = "Download/Paseo diagnostics/"
+  private val directory = "Download/Amble diagnostics/"
 
   override fun create(part: Int): String {
     val values = ContentValues().apply {

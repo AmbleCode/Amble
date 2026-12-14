@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 package sh.paseo.trace
 
 import android.content.Context
@@ -25,7 +26,7 @@ internal class DiagnosticRecorder(private val context: Context, private val meta
   }, { error ->
     failed = true
     queue.clear()
-    Log.e("PaseoDiagnostics", "Diagnostic recording stopped: storage unavailable", error)
+    Log.e("AmbleDiagnostics", "Diagnostic recording stopped: storage unavailable", error)
   })
 
   init {

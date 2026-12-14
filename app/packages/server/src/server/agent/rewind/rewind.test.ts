@@ -273,7 +273,7 @@ describe("AgentManager conversation rewind", () => {
     await harness.prompt("B");
     session.nextRewind = { kind: "unknown", applied: true };
 
-    const unknown = "Paseo could not confirm whether the conversation was rewound.";
+    const unknown = "Amble could not confirm whether the conversation was rewound.";
     await expect(manager.rewind(agentId, "B", "conversation")).rejects.toThrow(unknown);
     await expect(harness.prompt("C")).rejects.toThrow(unknown);
     await expect(manager.rewind(agentId, "A", "conversation")).rejects.toThrow(unknown);
