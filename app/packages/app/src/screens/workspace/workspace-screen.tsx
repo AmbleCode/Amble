@@ -1252,10 +1252,13 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  // The wide header has a Share app button; compact layouts reach the same sheet from the ⋯ menu.
+  // Compact layouts reach Shared Content from the ⋯ menu.
+  const hostName = useWorkspaceHostName(normalizedServerId);
   const shareApp = useShareAppSheet({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
+    hostName,
+    sharedContent: true,
   });
   const openShareApp =
     isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
@@ -1474,7 +1477,6 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  const hostName = useWorkspaceHostName(normalizedServerId);
   const workspaceRouteState = useResolvedWorkspaceRouteState({
     serverId: normalizedServerId,
     hostName,
@@ -3914,7 +3916,9 @@ function WorkspaceScreenContent({
           <ShareAppButton
             serverId={normalizedServerId}
             workspaceId={normalizedWorkspaceId}
-            label={t("workspace.header.actions.shareApp")}
+            label={t("sharedContent.title")}
+            hostName={hostName}
+            sharedContent
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
@@ -3936,6 +3940,7 @@ function WorkspaceScreenContent({
       explorerControls.headerAction,
       workspaceActionsInBar,
       isMobile,
+      hostName,
       t,
     ],
   );

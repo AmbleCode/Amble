@@ -2,6 +2,7 @@ import { brandResources } from "@/features/navigation/product-name";
 import type { SupportedLocale } from "@/i18n/locales";
 import { withContextTools } from "@/i18n/resources/context-tools";
 import { withPhoneAudit } from "@/i18n/resources/phone-audit";
+import { sharedContentResources } from "@/i18n/resources/shared-content";
 import { withReaderChrome } from "@/i18n/resources/reader-chrome";
 import { withServiceConnections } from "@/i18n/resources/service-connections";
 import { withStorePublish } from "@/i18n/resources/store-publish";
@@ -21,7 +22,13 @@ export function localizeResources<Resource extends object>(
       withServiceConnections(
         withContextTools(
           withPhoneAudit(
-            withWorkspaceChrome(withReaderChrome(brandResources(resource), locale), locale),
+            withWorkspaceChrome(
+              withReaderChrome(
+                { ...brandResources(resource), sharedContent: sharedContentResources[locale] },
+                locale,
+              ),
+              locale,
+            ),
             locale,
           ),
           locale,

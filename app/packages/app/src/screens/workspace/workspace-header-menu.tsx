@@ -183,10 +183,7 @@ function WorkspaceHeaderWorkspaceActionItems({
         </DropdownMenuItem>
       ) : null}
       {onOpenShareApp ? (
-        <ShareAppDropdownItem
-          label={t("workspace.header.actions.shareApp")}
-          onSelect={onOpenShareApp}
-        />
+        <ShareAppDropdownItem label={t("sharedContent.title")} onSelect={onOpenShareApp} />
       ) : null}
       {showWorkspaceSetup ? (
         <>
