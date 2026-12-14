@@ -10,6 +10,8 @@ export const credentialPoolResources = {
     loadError: "Couldn't load accounts and keys.",
     offlineTitle: "This computer is offline",
     offlineBody: "Connect to this computer to manage its accounts and keys.",
+    ownerOnly: "Only an owner of this computer can manage its accounts and keys.",
+    updateHost: "Update Amble on that computer to manage its accounts here.",
     emptyTitle: "No accounts or keys yet",
     emptyBody:
       "Add an account or an API key, or let Amble use the logins you're already signed in to on this computer.",
@@ -159,6 +161,8 @@ export const credentialPoolResources = {
     loadError: "No se pudieron cargar las cuentas y claves.",
     offlineTitle: "Este equipo está sin conexión",
     offlineBody: "Conéctate a este equipo para gestionar sus cuentas y claves.",
+    ownerOnly: "Solo un propietario de este equipo puede gestionar sus cuentas y claves.",
+    updateHost: "Actualiza Amble en ese equipo para gestionar aquí sus cuentas.",
     emptyTitle: "Aún no hay cuentas ni claves",
     emptyBody:
       "Añade una cuenta o una clave de API, o deja que Amble use las sesiones que ya tienes iniciadas en este equipo.",
@@ -316,6 +320,8 @@ export const credentialPoolResources = {
     loadError: "Impossible de charger les comptes et clés.",
     offlineTitle: "Cet ordinateur est hors ligne",
     offlineBody: "Connectez-vous à cet ordinateur pour gérer ses comptes et clés.",
+    ownerOnly: "Seul un propriétaire de cet ordinateur peut gérer ses comptes et ses clés.",
+    updateHost: "Mettez à jour Amble sur cet ordinateur pour gérer ses comptes ici.",
     emptyTitle: "Aucun compte ni clé pour l'instant",
     emptyBody:
       "Ajoutez un compte ou une clé d'API, ou laissez Amble utiliser les connexions déjà ouvertes sur cet ordinateur.",
@@ -468,6 +474,8 @@ export const credentialPoolResources = {
     loadError: "Não foi possível carregar as contas e chaves.",
     offlineTitle: "Este computador está offline",
     offlineBody: "Conecte-se a este computador para gerenciar as contas e chaves dele.",
+    ownerOnly: "Apenas um proprietário deste computador pode gerenciar as contas e chaves dele.",
+    updateHost: "Atualize o Amble nesse computador para gerenciar as contas dele aqui.",
     emptyTitle: "Nenhuma conta ou chave ainda",
     emptyBody:
       "Adicione uma conta ou chave de API, ou deixe o Amble usar os logins que você já fez neste computador.",
@@ -617,6 +625,8 @@ export const credentialPoolResources = {
     loadError: "Не удалось загрузить аккаунты и ключи.",
     offlineTitle: "Этот компьютер не в сети",
     offlineBody: "Подключитесь к этому компьютеру, чтобы управлять его аккаунтами и ключами.",
+    ownerOnly: "Только владелец этого компьютера может управлять его аккаунтами и ключами.",
+    updateHost: "Обновите Amble на том компьютере, чтобы управлять его аккаунтами здесь.",
     emptyTitle: "Аккаунтов и ключей пока нет",
     emptyBody:
       "Добавьте аккаунт или API-ключ либо разрешите Amble использовать входы, уже выполненные на этом компьютере.",
@@ -770,6 +780,8 @@ export const credentialPoolResources = {
     offlineTitle: "Цей комп'ютер не в мережі",
     offlineBody:
       "Під'єднайтеся до цього комп'ютера, щоб керувати його обліковими записами та ключами.",
+    ownerOnly: "Лише власник цього комп’ютера може керувати його обліковими записами та ключами.",
+    updateHost: "Оновіть Amble на тому комп’ютері, щоб керувати його обліковими записами тут.",
     emptyTitle: "Облікових записів і ключів ще немає",
     emptyBody:
       "Додайте обліковий запис або API-ключ чи дозвольте Amble використовувати входи, уже виконані на цьому комп'ютері.",
@@ -923,6 +935,8 @@ export const credentialPoolResources = {
     loadError: "تعذّر تحميل الحسابات والمفاتيح.",
     offlineTitle: "هذا الكمبيوتر غير متصل",
     offlineBody: "اتصل بهذا الكمبيوتر لإدارة حساباته ومفاتيحه.",
+    ownerOnly: "يمكن لمالك هذا الكمبيوتر فقط إدارة حساباته ومفاتيحه.",
+    updateHost: "حدّث Amble على ذلك الكمبيوتر لإدارة حساباته من هنا.",
     emptyTitle: "لا توجد حسابات أو مفاتيح بعد",
     emptyBody:
       "أضف حسابًا أو مفتاح API، أو اسمح لـ Amble باستخدام عمليات تسجيل الدخول الموجودة بالفعل على هذا الكمبيوتر.",
@@ -1070,6 +1084,8 @@ export const credentialPoolResources = {
     loadError: "アカウントとキーを読み込めませんでした。",
     offlineTitle: "このコンピューターはオフラインです",
     offlineBody: "このコンピューターに接続すると、アカウントとキーを管理できます。",
+    ownerOnly: "このコンピューターのアカウントとキーを管理できるのは所有者のみです。",
+    updateHost: "ここでアカウントを管理するには、そのコンピューターの Amble を更新してください。",
     emptyTitle: "アカウントやキーはまだありません",
     emptyBody:
       "アカウントか API キーを追加するか、このコンピューターでサインイン済みのログインを Amble に使わせてください。",
@@ -1224,6 +1240,8 @@ export const credentialPoolResources = {
     loadError: "계정과 키를 불러오지 못했습니다.",
     offlineTitle: "이 컴퓨터가 오프라인입니다",
     offlineBody: "이 컴퓨터에 연결하면 계정과 키를 관리할 수 있습니다.",
+    ownerOnly: "이 컴퓨터의 소유자만 계정과 키를 관리할 수 있습니다.",
+    updateHost: "여기에서 계정을 관리하려면 해당 컴퓨터의 Amble을 업데이트하세요.",
     emptyTitle: "아직 계정이나 키가 없습니다",
     emptyBody:
       "계정이나 API 키를 추가하거나, 이 컴퓨터에 이미 로그인된 계정을 Amble이 사용하도록 하세요.",
@@ -1373,6 +1391,8 @@ export const credentialPoolResources = {
     loadError: "无法加载账号和密钥。",
     offlineTitle: "这台电脑已离线",
     offlineBody: "连接到这台电脑后即可管理它的账号和密钥。",
+    ownerOnly: "只有这台计算机的所有者才能管理其账户和密钥。",
+    updateHost: "请在那台计算机上更新 Amble，以便在此管理其账户。",
     emptyTitle: "还没有账号或密钥",
     emptyBody: "添加账号或 API 密钥，或让 Amble 使用这台电脑上已登录的账号。",
     kind: { apiKey: "API 密钥", signedIn: "已登录", account: "登录账户" },

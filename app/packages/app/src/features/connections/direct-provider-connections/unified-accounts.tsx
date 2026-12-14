@@ -78,9 +78,6 @@ export function useUnifiedAccounts({
   const client = useHostRuntimeClient(serverId);
   const { refresh, entries: providerEntries } = useProvidersSnapshot(serverId);
   const { patchConfig } = useDaemonConfig(serverId);
-  // Which computer described its connections; another computer may still need the older lists.
-  const [unifiedHost, setUnifiedHost] = useState<string | null>(null);
-  const unified = unifiedHost === serverId;
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [changes, setChanges] = useState(0);
   const [failure, setFailure] = useState("");
@@ -181,19 +178,17 @@ export function useUnifiedAccounts({
     return agent ? <ProviderGroupFooter provider={agent} /> : null;
   }, []);
   const header = useMemo(() => <MultiAccountCaution />, []);
-  const onUnified = useCallback(() => setUnifiedHost(serverId), [serverId]);
   const revision = useMemo(() => ({ keys, changes }), [keys, changes]);
   const screen = useCallback(
     (error: string): Screen => ({
       connections,
       flows,
       revision,
-      onUnified,
       notice: failure || error || undefined,
       header,
       groupFooter,
     }),
-    [connections, failure, flows, groupFooter, header, onUnified, revision],
+    [connections, failure, flows, groupFooter, header, revision],
   );
 
   const verify = useCallback(async () => {
@@ -231,7 +226,7 @@ export function useUnifiedAccounts({
   if (sheet?.kind === "add")
     sheets = (
       <AdaptiveModalSheet visible onClose={close} header={addHeader} desktopMaxWidth={520}>
-        <NativeAccounts serverId={serverId} provider={sheet.agent} expandedContract addOnly />
+        <NativeAccounts serverId={serverId} provider={sheet.agent} />
       </AdaptiveModalSheet>
     );
   else if (sheet?.kind === "rename" && renameEntry)
@@ -265,5 +260,5 @@ export function useUnifiedAccounts({
       />
     );
 
-  return { unified, screen, sheets };
+  return { screen, sheets };
 }
