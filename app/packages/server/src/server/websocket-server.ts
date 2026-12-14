@@ -1790,7 +1790,7 @@ export class VoiceAssistantWebSocketServer {
     return {
       ...(this.previewAccessManagement &&
       (session.allowsPermission("access.manage") || session.allowsPermission("app.share"))
-        ? { previewAccessManagement: true }
+        ? { previewAccessManagement: true, sharedContent: true }
         : {}),
       // COMPAT(previewOverlayDirect): host capability, not caller authority. A capable client
       // asks for the overlay direct endpoint; older clients ignore it and stay relay-only.

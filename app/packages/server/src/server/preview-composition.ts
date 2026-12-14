@@ -33,6 +33,8 @@ import {
   PrivatePreviewHost,
   createPreviewAccessManagement,
   createPreviewOwnerRoutes,
+  createSharedContentPreviewAdapters,
+  SharedContentItems,
   createViewerAppControl,
   previewClientKey,
   buildApprovalPreviewOffer,
@@ -43,6 +45,7 @@ import {
   type PreviewInstanceTarget,
   type PreviewRuntime,
   type PreviewTarget,
+  type SharedContentAddons,
 } from "../features/mobile-viewer/client-preview/index.js";
 import {
   createPreviewIdleCallbacks,
@@ -112,6 +115,8 @@ export interface PreviewCompositionDeps {
   serviceProxy: ServiceProxySubsystem;
   terminalManager: TerminalManager;
   scripts: Pick<WorkspaceScriptsService, "isConfiguredService" | "launch" | "list">;
+  /** Add-ons that may offer finished items for watch-only sharing. */
+  sharedContentAddons?: Pick<SharedContentAddons, "isRunning" | "list" | "onChange">;
   /** Idle stop for shared workspace services; per-viewer instances follow the same settings. */
   appIdle?: SharedAppIdle;
   /** Relay and direct routes the next invitation may carry. */
@@ -249,6 +254,96 @@ function resolveSharedPreviewRuntime(
   return route ? { port: route.port, runtimeId: runtime.terminalId } : null;
 }
 
+function createSharedContentItems(
+  deps: Pick<PreviewCompositionDeps, "paseoHome" | "workspaceRegistry" | "projectRegistry">,
+  addons: NonNullable<PreviewCompositionDeps["sharedContentAddons"]>,
+): SharedContentItems {
+  return new SharedContentItems({
+    home: deps.paseoHome,
+    projectIdFor: async (workspaceId) => {
+      const workspace = await deps.workspaceRegistry.get(workspaceId);
+      if (!workspace || workspace.archivedAt || workspace.untrustedSource) return null;
+      const project = await deps.projectRegistry.get(workspace.projectId);
+      return project && !project.archivedAt ? workspace.projectId : null;
+    },
+    addons: {
+      isRunning: (addonId) => addons.isRunning(addonId),
+      list: (addonId, scope) => addons.list(addonId, scope),
+      dataDirectory: (addonId) => path.join(deps.paseoHome, "plugin-data", addonId),
+      onChange: (listener) => {
+        const disposers = [
+          addons.onChange(listener),
+          deps.workspaceRegistry.subscribeToMutations?.(listener),
+          deps.projectRegistry.subscribeToMutations?.(listener),
+        ];
+        return () => {
+          for (const dispose of disposers) dispose?.();
+        };
+      },
+    },
+  });
+}
+
+/** Turning an item off ends its viewers at once; revoking the last viewer stops serving it. */
+function connectSharedContent(host: PrivatePreviewHost, items: SharedContentItems): void {
+  items.onUnavailable((target) => {
+    host.access.cancel(target);
+    host.targetChanged(target, true);
+  });
+  host.access.onRevocation(() =>
+    items.prune(
+      (target) => host.access.grantIdsFor(target).length > 0 || host.access.hasInvitation(target),
+    ),
+  );
+}
+
+/** Workspace services (shared or per viewer), with shared items routed to their own server. */
+function previewSources(
+  deps: Pick<
+    PreviewCompositionDeps,
+    "scripts" | "appIdle" | "scriptRuntimeStore" | "serviceProxy" | "terminalManager" | "logger"
+  >,
+  previewInstances: PreviewInstanceManager,
+  resolvePerClientTarget: ReturnType<typeof createPerClientTargetResolver>,
+  sharedContent: SharedContentItems | undefined,
+) {
+  const development: Parameters<typeof createSharedContentPreviewAdapters>[1] = {
+    isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
+    ...(deps.appIdle
+      ? createPreviewIdleCallbacks({
+          registry: deps.appIdle.registry,
+          runtimes: deps.scriptRuntimeStore,
+          instances: previewInstances,
+          isPerClient: async (target) => (await resolvePerClientTarget(target)) !== null,
+        })
+      : {}),
+    resolve: (principalId, target) =>
+      previewInstances.get(principalId, target) ?? resolveSharedPreviewRuntime(deps, target),
+    launch: async (principalId, target) => {
+      if (!(await deps.scripts.isConfiguredService(target)))
+        throw new Error("PREVIEW_ACCESS_DENIED");
+      const instanceTarget = await resolvePerClientTarget(target);
+      if (instanceTarget) {
+        await previewInstances.open({ principalId, target: instanceTarget });
+        return undefined;
+      }
+      return deps.scripts.launch({ ...target, requireService: true });
+    },
+    onLeaseRevoked: (principalId, target, remaining) => {
+      // Stop a per-client instance only when its last viewer has gone.
+      if (remaining !== 0) return;
+      void previewInstances
+        .close(principalId, target)
+        .catch(() =>
+          deps.logger.warn({ code: "PREVIEW_STOP_FAILED", target }, "Per-client app stop failed"),
+        );
+    },
+  };
+  return sharedContent
+    ? createSharedContentPreviewAdapters(sharedContent, development)
+    : development;
+}
+
 export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewComposition {
   const previewInstances = new PreviewInstanceManager(
     {
@@ -374,6 +469,9 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   const nativeMediaEngine = new NativeMediaEngineBridge();
   let nativeMediaSessions: NativeMediaSessions | null = null;
 
+  const sharedContent = deps.sharedContentAddons
+    ? createSharedContentItems(deps, deps.sharedContentAddons)
+    : undefined;
   const studioLocalAuthorities = new StudioLocalPreviewAuthorities();
   const privatePreview = new PrivatePreviewHost({
     studioLocal: {
@@ -388,38 +486,9 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     onEntitlementChanged: deps.onEntitlementChanged,
     admitExternal: deps.admitExternal,
     ...(deps.remoteAccessTime ? { remoteAccessTime: deps.remoteAccessTime } : {}),
-    isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
     // Without this the host never marks a lease renewable, and every preview ends after 5 minutes.
     idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
-    ...(deps.appIdle
-      ? createPreviewIdleCallbacks({
-          registry: deps.appIdle.registry,
-          runtimes: deps.scriptRuntimeStore,
-          instances: previewInstances,
-          isPerClient: async (target) => (await resolvePerClientTarget(target)) !== null,
-        })
-      : {}),
-    resolve: (principalId, target) =>
-      previewInstances.get(principalId, target) ?? resolveSharedPreviewRuntime(deps, target),
-    launch: async (principalId, target) => {
-      if (!(await deps.scripts.isConfiguredService(target)))
-        throw new Error("PREVIEW_ACCESS_DENIED");
-      const instanceTarget = await resolvePerClientTarget(target);
-      if (instanceTarget) {
-        await previewInstances.open({ principalId, target: instanceTarget });
-        return undefined;
-      }
-      return deps.scripts.launch({ ...target, requireService: true });
-    },
-    onLeaseRevoked: (principalId, target, remaining) => {
-      // Stop a per-client instance only when its last viewer has gone.
-      if (remaining !== 0) return;
-      void previewInstances
-        .close(principalId, target)
-        .catch(() =>
-          deps.logger.warn({ code: "PREVIEW_STOP_FAILED", target }, "Per-client app stop failed"),
-        );
-    },
+    ...previewSources(deps, previewInstances, resolvePerClientTarget, sharedContent),
     remote: {
       authenticate: async (credential, target) => {
         const principal = deps.remoteOwner.access.authenticate(credential);
@@ -460,6 +529,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
   });
 
   privatePreviewRef = privatePreview;
+  if (sharedContent) connectSharedContent(privatePreview, sharedContent);
   const unsubscribeRuntimes = deps.scriptRuntimeStore.onChanged((target) =>
     privatePreview.runtimeChanged(target),
   );
@@ -577,6 +647,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
     available: viewerAppAvailable,
     nativeTargets,
     streamSources,
+    ...(sharedContent ? { sharedContent } : {}),
     offer: () =>
       buildApprovalPreviewOffer({
         ...offerInput(),
@@ -670,6 +741,7 @@ export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewC
       await connectedBuild.close();
       await nativePreviews.dispose();
       await privatePreview.stopActiveSessions();
+      sharedContent?.dispose();
     },
   };
 }

@@ -8,6 +8,7 @@ import {
   finishExportUpload,
   getVideoExport,
   heartbeatVideoExport,
+  listSharedContent,
   startVideoExport,
 } from "../../shared/actions";
 import type { VideoEditorService } from "../editor-service";
@@ -16,6 +17,7 @@ export function registerExportActions(
   server: Pick<PluginServerContext, "handle">,
   service: VideoEditorService,
 ): void {
+  server.handle(listSharedContent, (input, context) => service.listSharedContent(input, context));
   server.handle(startVideoExport, (input, context) => service.startExport(input, context, input));
   server.handle(getVideoExport, (input, context) => service.getExport(input, context, input.jobId));
   server.handle(cancelVideoExport, (input, context) =>

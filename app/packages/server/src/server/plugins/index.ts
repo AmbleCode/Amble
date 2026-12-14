@@ -1074,6 +1074,17 @@ export class PluginService {
     });
   }
 
+  /** Turned on and loaded right now. */
+  isPluginRunning(pluginId: string): boolean {
+    const source = this.configStore.get().plugins?.[pluginId];
+    return (
+      !this.globalStartsBlocked &&
+      !!source &&
+      source.enabled !== false &&
+      this.runtime.catalog().some((plugin) => plugin.id === pluginId)
+    );
+  }
+
   invokePluginRpc(pluginId: string, method: string, input: unknown): Promise<unknown> {
     return this.runtime.invoke(pluginId, method, input);
   }
