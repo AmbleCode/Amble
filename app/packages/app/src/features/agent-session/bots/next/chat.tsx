@@ -1,5 +1,5 @@
 // A Bot's chat in the new Bots layout (`DESIGN.md` §2, §5): the chat's own header (the Bot's face,
-// name and what it is doing, then New chat, its computer and its Bot panel), then Amble's canonical
+// name and what it is doing, then New chat, Call, its computer and its Bot panel), then Amble's canonical
 // chat. Before a chat is sent, that is the Bots start composer; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
@@ -34,6 +34,7 @@ import {
 import { findAgentBrowser, openAgentBrowser } from "../computer";
 import { BotsConversationPanel, type BotsConversationSelection } from "../conversation-panel";
 import { BotFace, Text } from "../kit/components";
+import { BotCallButton } from "./call-button";
 import { buttonGlyph } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
 import { chatToOpen } from "../bot-dock/data";
@@ -276,6 +277,28 @@ export type BotsChatRequest =
   | { key: string; action: "leave"; draftId: string }
   /** Shows the Bot's empty start composer; nothing is sent. */
   | { key: string; action: "new" };
+
+/** Call, on the chat shown here; the start composer has no chat to call yet. */
+function ChatCallButton({
+  dot,
+  selection,
+  size,
+}: {
+  dot: Dot;
+  selection: BotsConversationSelection | null;
+  size: FrameWidth;
+}) {
+  const { t } = useBotsStrings();
+  return (
+    <BotCallButton
+      dot={dot}
+      serverId={selection?.serverId ?? ""}
+      agentId={selection?.target?.kind === "agent" ? selection.target.agentId : null}
+      label={size === "compact" ? null : t("Call")}
+      testID="bots-next-chat-call"
+    />
+  );
+}
 
 export interface BotsChatProps {
   data: DotsData;
@@ -539,6 +562,7 @@ export function BotsChat({
           >
             {size === "compact" ? null : t("New chat")}
           </Button>
+          <ChatCallButton dot={dot} selection={selection} size={size} />
           {watch.started ? (
             <Button
               size="sm"

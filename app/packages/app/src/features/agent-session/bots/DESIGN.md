@@ -42,8 +42,8 @@ Bots has three places. Put new things where they belong instead of adding a four
   menu. A project's Coordinator has no row of its own: the project's team row opens it and carries
   its status dot. New bot and New project open from + in the same kind of modal, as tall as their
   form, and nothing is made until Create. New Bot offers the Bot look picker.
-- **The chat header holds the Bot, its status line and three actions:** New chat, the Bot's computer
-  and the Bot panel. Anything else goes in the panel, the More menu or the command center. On phones
+- **The chat header holds the Bot, its status line and four actions:** New chat, Call, the Bot's
+  computer and the Bot panel. Anything else goes in the panel, the More menu or the command center. On phones
   the extra actions live under More, with their names.
 - **Settings for one Bot live in its panel.** Defaults for every Bot live in Bots settings. The same
   setting never has two homes.
