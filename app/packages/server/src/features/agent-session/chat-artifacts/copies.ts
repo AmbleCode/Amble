@@ -6,6 +6,8 @@ import { PRIVATE_DIRECTORY_MODE, PRIVATE_FILE_MODE } from "../../../server/priva
 
 export const MAX_COPY_BYTES = 20 * 1024 * 1024;
 
+const WORKSPACE_FOLDERS = ["chat-workspaces", "worktrees"];
+
 // Credentials stay with their owner: such files are listed but never copied.
 const SECRET_NAME =
   /^(?:\.env(?:\..+)?|\.npmrc|\.netrc|\.pgpass|id_(?:rsa|dsa|ecdsa|ed25519)|credentials(?:\.json)?|.+\.(?:pem|p12|pfx|jks|keystore))$/i;
@@ -75,8 +77,13 @@ export class ArtifactCopies {
     const roots = await Promise.all([canonical(cwd), canonical(this.temporary)]);
     const inUploads = uploads !== null && isInside(uploads, real);
     // The host's own state is never an artifact, even when a workspace or temp folder holds it.
+    // Chats without a project and worktrees are workspaces that happen to live in that folder.
     if (!inUploads) {
-      if (home !== null && isInside(home, real)) return null;
+      const hostState =
+        home !== null &&
+        isInside(home, real) &&
+        !WORKSPACE_FOLDERS.some((folder) => isInside(path.join(home, folder), real));
+      if (hostState) return null;
       if (!roots.some((root) => root !== null && isInside(root, real))) return null;
     }
     let bytes: Buffer;

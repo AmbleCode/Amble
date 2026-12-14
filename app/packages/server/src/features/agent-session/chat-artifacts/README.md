@@ -38,7 +38,8 @@ copy opens, as of the last time the chat wrote or linked it.
 
 A file is listed without a copy when it is larger than 20 MiB, when the chat's copies
 would pass 500 MiB, when it is outside the chat's workspace, the temporary directory and
-the upload store, or when it looks like a credential (`.env`, keys). A chat holds at most
+the upload store, when it is part of the host's own state (chats without a project and
+worktrees live in the host's folder and are copied like any other workspace), or when it looks like a credential (`.env`, keys). A chat holds at most
 2000 entries.
 
 ## When entries go away
