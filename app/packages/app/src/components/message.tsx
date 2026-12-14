@@ -419,8 +419,9 @@ export const UserMessage = memo(function UserMessage({
   const attachments = storedAttachments.filter((entry) => !isProviderSwitchHandoff(entry));
   const hasAttachments = attachments.length > 0;
   const showTrailingRow = !isPending && hasText && (revealsWithoutHover || isHovered);
+  // Zero means the time is not known, as in another computer's shared chat.
   const formattedTimestamp = useMemo(
-    () => formatMessageTimestamp(new Date(timestamp)),
+    () => (timestamp > 0 ? formatMessageTimestamp(new Date(timestamp)) : ""),
     [timestamp],
   );
   const rewindMutation = useRewindAgentMutation({ serverId, agentId, client, messageId });
@@ -801,6 +802,8 @@ export const LiveElapsed = memo(function LiveElapsed({
 });
 
 interface AssistantMessageProps {
+  /** Text from another computer's chat: web links only, and no image loads by itself. */
+  untrusted?: boolean;
   renderFullContent?: boolean;
   occurrenceKey: string;
   message: string;
@@ -1141,6 +1144,7 @@ export const AssistantMessage = memo(function AssistantMessage({
   workspaceRoot,
   serverId,
   client,
+  untrusted = false,
   spacing = "default",
   phase,
 }: AssistantMessageProps) {
@@ -1204,7 +1208,9 @@ export const AssistantMessage = memo(function AssistantMessage({
     >
       <MarkdownRenderer
         text={revealedMessage}
-        agentCommands
+        agentCommands={!untrusted}
+        destinations={untrusted ? "https" : undefined}
+        remoteImages={untrusted ? "block" : undefined}
         streaming={phase !== "complete" || revealedMessage.length < renderedMessage.text.length}
         client={client}
         workspaceRoot={workspaceRoot}

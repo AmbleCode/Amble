@@ -1,107 +1,14 @@
 // The app's guest connection against a stand-in computer that checks every message it is sent.
-import {
-  encodeWorkspaceShareLink,
-  WorkspaceShareGuestFrameSchema,
-  WorkspaceShareHostFrameSchema,
-  type WorkspaceShareGuestFrame,
-} from "@getpaseo/protocol/workspace-share";
+import { encodeWorkspaceShareLink } from "@getpaseo/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
-import { openGuestSession, type GuestChannel, type GuestPorts } from "./guest-client";
+import { openGuestSession } from "./guest-client";
 import { createGuestChat, joinSharedChat, type GuestChatState } from "./guest-controller";
-import { createSavedChats, type SavedSharedChat } from "./saved-chats";
-import { toolBlocks } from "./tool-view";
+import { memory, relay, secret, stand } from "./guest-test-host";
+import type { SavedSharedChat } from "./saved-chats";
+import { toolDetail } from "./tool-detail";
 
-const relay = {
-  serverId: "host-1",
-  daemonPublicKeyB64: "a".repeat(43) + "=",
-  relayEndpoint: "relay.example:443",
-  relayUseTls: true,
-};
-const secret = "s".repeat(43);
 const link = (expiresAt = Date.now() + 60_000) =>
   encodeWorkspaceShareLink({ shareId: "share", secret, expiresAt, relay });
-
-interface Connection {
-  sent: WorkspaceShareGuestFrame[];
-  push(frame: unknown): void;
-  drop(): void;
-}
-
-/** What the stand-in refuses: the whole connection, or one message. */
-interface Answers {
-  /** What the welcome says about the link; older computers say nothing. */
-  mode?: "view" | "send";
-  refuse?: () => string | undefined;
-  reject?: () => string | undefined;
-}
-
-function stand(answers: Answers = {}) {
-  const connections: Connection[] = [];
-  const open = async (): Promise<GuestChannel> => {
-    let toGuest: (data: string) => void = () => {};
-    let onClose = () => {};
-    const push = (frame: unknown) => queueMicrotask(() => toGuest(JSON.stringify(frame)));
-    const connection: Connection = { sent: [], push, drop: () => onClose() };
-    connections.push(connection);
-    return {
-      message(listener) {
-        toGuest = listener;
-        return () => {};
-      },
-      closed(listener) {
-        onClose = listener;
-        return () => {};
-      },
-      close: vi.fn(),
-      async send(data) {
-        const frame = WorkspaceShareGuestFrameSchema.parse(JSON.parse(data));
-        connection.sent.push(frame);
-        if (frame.type === "amble.workspace-share.hello") {
-          const refused = answers.refuse?.();
-          if (refused) {
-            push({ type: "amble.workspace-share.closed", code: refused });
-            return;
-          }
-          const welcome = WorkspaceShareHostFrameSchema.parse({
-            type: "amble.workspace-share.welcome",
-            workspaceLabel: "My app",
-            title: "Login fix",
-            status: "idle",
-            expiresAt: Date.now() + 60_000,
-            guestName: frame.name ?? "Guest 1",
-            ...(answers.mode ? { mode: answers.mode } : {}),
-          });
-          push(welcome);
-          push({
-            type: "amble.workspace-share.snapshot",
-            items: [{ type: "assistant_message", text: "Hel" }],
-          });
-        }
-        if (frame.type === "amble.workspace-share.prompt") {
-          const rejected = answers.reject?.();
-          push(
-            rejected
-              ? { type: "amble.workspace-share.prompt_rejected", code: rejected }
-              : { type: "amble.workspace-share.prompt_accepted" },
-          );
-        }
-      },
-    };
-  };
-  const ports: GuestPorts = { open };
-  const last = () => connections.at(-1)!;
-  return { ports, connections, last };
-}
-
-function memory() {
-  let value: string | null = null;
-  return createSavedChats({
-    read: async () => value,
-    write: async (next) => {
-      value = next;
-    },
-  });
-}
 
 async function joined(host = stand()) {
   const chats = memory();
@@ -304,32 +211,23 @@ describe("a joined chat", () => {
 });
 
 describe("tool calls", () => {
-  const tool = {
-    type: "tool" as const,
-    callId: "c",
-    name: "Bash",
-    status: "failed" as const,
-    summary: "cat .env",
-  };
-
-  it("show the command, its output and why it failed", () => {
+  it("keep the command, its output and where it was cut", () => {
     expect(
-      toolBlocks({
-        ...tool,
-        detail: {
+      toolDetail(
+        {
           kind: "shell",
           command: "cat .env",
           exitCode: 1,
           output: { lines: ["KEY=value", "more"], truncated: true },
         },
-        error: "boom",
-      }),
-    ).toEqual([
-      { id: "command", lines: ["$ cat .env"], truncated: false },
-      { id: "output", lines: ["KEY=value", "more"], truncated: true },
-      { id: "exit", lines: ["exit 1"], truncated: false },
-      { id: "error", lines: ["boom"], truncated: false },
-    ]);
+        "(cut)",
+      ),
+    ).toEqual({
+      type: "shell",
+      command: "cat .env",
+      exitCode: 1,
+      output: "KEY=value\nmore\n(cut)",
+    });
   });
 
   it.each([
@@ -339,12 +237,11 @@ describe("tool calls", () => {
     [{ kind: "other", output: { lines: ["raw"], truncated: false } }, "raw"],
     [{ kind: "plan", text: "step one" }, "step one"],
   ])("show what a %j call holds", (detail, shown) => {
-    const blocks = toolBlocks({ ...tool, detail: detail as GuestDetail });
-    expect(blocks.flatMap((block) => block.lines)).toContain(shown);
+    expect(Object.values(toolDetail(detail as GuestDetail, "(cut)"))).toContain(shown);
   });
 });
 
-type GuestDetail = Parameters<typeof toolBlocks>[0]["detail"];
+type GuestDetail = Parameters<typeof toolDetail>[0];
 
 // Spec rule SL-13 (app/docs/shared-chat.md): a view-only link reads, and the app sends nothing.
 describe("a view-only link", () => {

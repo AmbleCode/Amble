@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
+import { SharedSidebarSection } from "@/features/conversations/workspace-share/shared-sidebar-section";
 import { useAddHost } from "@/hosts/add-host";
 import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
@@ -715,6 +716,7 @@ function MobileSidebar({
 
         <SidebarViewSlot dismiss={handleWorkspacePress}>
           <SidebarToastRegion active={active}>
+            <SharedSidebarSection />
             {isInitialLoad && !hasActiveHostFilter ? (
               <SidebarAgentListSkeleton />
             ) : (
@@ -972,6 +974,7 @@ function DesktopSidebar({
           <View style={styles.workspaceRoom}>
             <SidebarViewSlot dismiss={closeSidebar}>
               <SidebarToastRegion active={active}>
+                <SharedSidebarSection />
                 {isInitialLoad && !hasActiveHostFilter ? (
                   <SidebarAgentListSkeleton />
                 ) : (

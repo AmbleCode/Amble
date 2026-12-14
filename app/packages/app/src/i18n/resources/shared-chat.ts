@@ -145,6 +145,13 @@ const en = {
     "This computer's Amble is too old to make view-only links, so links here can send messages. Update it to get view only.",
   modeTagView: "View only",
   modeTagSend: "Can send",
+  sidebarGroup: "Shared",
+  leave: "Leave",
+  draftEnding: "This chat ends {{time}}. Copy your unsent message if you want to keep it.",
+  draftKept: "“{{title}}” ended before this message was sent:",
+  copyDraft: "Copy message",
+  draftCopied: "Message copied",
+  endedToast: "“{{title}}” is no longer shared.",
 };
 
 export type SharedChatCopy = typeof en;
