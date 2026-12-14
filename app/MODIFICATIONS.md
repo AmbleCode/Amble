@@ -89,6 +89,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-relative-time.spec.ts`
 - `packages/app/e2e/browser/agent-stream-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
+- `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
 - `packages/app/e2e/browser/archive-tab.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
@@ -109,10 +110,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/commit-diff-panel.spec.ts`
 - `packages/app/e2e/browser/composer-attachments.spec.ts`
 - `packages/app/e2e/browser/composer-autocomplete.spec.ts`
+- `packages/app/e2e/browser/composer-control-density.spec.ts`
 - `packages/app/e2e/browser/composer-diff-stat.spec.ts`
 - `packages/app/e2e/browser/composer-focus-hint.spec.ts`
 - `packages/app/e2e/browser/composer-focus.spec.ts`
 - `packages/app/e2e/browser/composer-queue.spec.ts`
+- `packages/app/e2e/browser/composer-toolbar-tone.spec.ts`
 - `packages/app/e2e/browser/composer-whitespace.spec.ts`
 - `packages/app/e2e/browser/content-width.spec.ts`
 - `packages/app/e2e/browser/context-window-meter.spec.ts`
@@ -189,6 +192,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-help.spec.ts`
 - `packages/app/e2e/browser/sidebar-model-b.spec.ts`
 - `packages/app/e2e/browser/sidebar-nav-settings.spec.ts`
+- `packages/app/e2e/browser/sidebar-project-grouping.spec.ts`
 - `packages/app/e2e/browser/sidebar-project-name-whitespace.spec.ts`
 - `packages/app/e2e/browser/sidebar-reorder.spec.ts`
 - `packages/app/e2e/browser/sidebar-touch-laptop.spec.ts`

@@ -1,12 +1,24 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { openMobileAgentSidebar } from "../support/helpers/sidebar";
-import { FRESH_INSTALL_ROWS, expectSidebarOrder } from "../support/helpers/sidebar-nav-settings";
+import { chooseFromAccountMenu } from "../support/helpers/quick-access";
 
 test.use({ e2eSidebarRows: ["activity", "history"] });
 
 const visible = (page: import("@playwright/test").Page, id: string) =>
   page.locator(`[data-testid="${id}"]:visible`).first();
+
+/** Wide layouts keep the navigation on the Quick Access Bar, top to bottom. */
+const BAR_ROWS = [
+  "quick-access-home",
+  "sidebar-search",
+  "quick-access-new-workspace",
+  "quick-access-library",
+  "sidebar-schedules",
+  "sidebar-dots",
+  "sidebar-activity",
+  "sidebar-sessions",
+];
 
 /**
  * Measure the drawer boundary and retained header controls after the panel settles.
@@ -35,40 +47,38 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(visible(page, "sidebar-library")).toHaveAttribute("aria-current", "page");
   await expect(visible(page, "sidebar-search")).toBeVisible();
   await expect(page.getByTestId("amble-sidebar-identity")).toHaveCount(0);
-  // The default rows plus the two this spec turns on, evenly spaced.
-  await expectSidebarOrder(page, [...FRESH_INSTALL_ROWS, "activity", "history"]);
-  const rows = page.locator(
-    ["search", "global-new-workspace", "library", "schedules", "dots", "activity", "sessions"]
-      .map((id) => `[data-testid="sidebar-${id}"]:visible`)
-      .join(","),
+  // The default rows plus the two this spec turns on, evenly spaced on the bar.
+  const rows = page.getByTestId("quick-access-upper").locator("[data-testid]");
+  const barRows = () =>
+    rows.evaluateAll((found) =>
+      found
+        .map((row) => ({ id: row.getAttribute("data-testid"), box: row.getBoundingClientRect() }))
+        .sort((a, b) => a.box.top - b.box.top)
+        .map(({ id, box }) => ({ id, top: box.top, bottom: box.bottom })),
+    );
+  await expect.poll(async () => (await barRows()).map((row) => row.id)).toEqual(BAR_ROWS);
+  const gaps = (await barRows()).flatMap((row, index, all) =>
+    index ? [row.top - all[index - 1].bottom] : [],
   );
-  const gaps = await rows.evaluateAll((found) =>
-    found
-      .map((row) => row.getBoundingClientRect())
-      .sort((a, b) => a.top - b.top)
-      .flatMap((box, index, boxes) => (index ? [box.top - boxes[index - 1].bottom] : [])),
-  );
-  expect(gaps).toHaveLength(6);
+  expect(gaps).toHaveLength(BAR_ROWS.length - 1);
   expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.5);
-  // Search and collapse share the first row, giving projects the header space.
+  // New and collapse share the project sidebar's first row, giving projects the header space.
   // Footer controls remain at the window bottom.
   const collapseBounds = await visible(page, "sidebar-close").boundingBox();
-  const searchBounds = await visible(page, "sidebar-search").boundingBox();
+  const newBounds = await visible(page, "sidebar-global-new-workspace").boundingBox();
   const projectBounds = await visible(page, "sidebar-project-workspace-list-scroll").boundingBox();
   const footerBounds = await visible(page, "sidebar-footer").boundingBox();
   expect(collapseBounds?.y).toBeGreaterThanOrEqual(0);
   expect(collapseBounds?.y).toBeLessThan(36);
-  expect(searchBounds?.y).toBeLessThan(20);
+  expect(newBounds?.y).toBeLessThan(20);
   expect(
-    searchBounds && collapseBounds
-      ? Math.abs(
-          searchBounds.y + searchBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2,
-        )
+    newBounds && collapseBounds
+      ? Math.abs(newBounds.y + newBounds.height / 2 - collapseBounds.y - collapseBounds.height / 2)
       : Infinity,
   ).toBeLessThan(2);
-  expect(
-    searchBounds && collapseBounds && searchBounds.x + searchBounds.width <= collapseBounds.x,
-  ).toBe(true);
+  expect(newBounds && collapseBounds && newBounds.x + newBounds.width <= collapseBounds.x).toBe(
+    true,
+  );
   expect(projectBounds?.height).toBeGreaterThan(300);
   expect(footerBounds && footerBounds.y + footerBounds.height).toBeGreaterThan(850);
   await expect(visible(page, "sidebar-sessions")).toBeVisible();
@@ -90,41 +100,40 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   // Collapse on Library and reload: the Library route must preserve the saved panel preference
   // instead of force-opening the desktop agent list on mount.
   await visible(page, "sidebar-close").click();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
+  await expect(visible(page, "sidebar-search")).toBeVisible();
   await page.reload();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("collapsed.png") });
 
   // The visible menu toggle is the explicit reopen path while collapsed.
   await visible(page, "menu-button").click();
-  await expect(visible(page, "sidebar-search")).toBeVisible();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeVisible();
 
   // History persistence also holds.
   await visible(page, "sidebar-sessions").click();
   await expect(page).toHaveURL(/\/sessions$/);
   await visible(page, "sidebar-close").click();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await page.reload();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
 
   // Navigating back to Library keeps it collapsed; the route no longer force-opens the panel.
   await page.goto(new URL("/open-project", page.url()).toString());
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
 
   // Reopen for the rest of the flow.
   await visible(page, "menu-button").click();
-  await expect(visible(page, "sidebar-search")).toBeVisible();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeVisible();
 
-  await visible(page, "sidebar-more").click();
-  await page.getByTestId("sidebar-account").click();
+  await chooseFromAccountMenu(page, "sidebar-account");
   await expect(page).toHaveURL(/\/settings\/account$/);
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await visible(page, "sidebar-more").click();
-  await page.getByTestId("sidebar-marketplace").click();
-  await expect(page).toHaveURL(/\/settings\/marketplace$/);
+  await chooseFromAccountMenu(page, "sidebar-settings");
+  await expect(page).toHaveURL(/\/settings\//);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await visible(page, "sidebar-library").click();
   await visible(page, "sidebar-hosts-trigger").click();
@@ -135,8 +144,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(page).toHaveURL(routeBeforeAddHost);
   await expect(visible(page, "sidebar-library")).toBeVisible();
   await page.keyboard.press("Escape");
-  await visible(page, "sidebar-more").click();
-  await page.getByTestId("sidebar-import-session").click();
+  await chooseFromAccountMenu(page, "sidebar-import-session");
   await expect(page.getByTestId("import-session-sheet")).toBeVisible();
   await page.keyboard.press("Escape");
   // A reload dismisses any modal sheet without altering saved navigation preferences.
@@ -144,7 +152,7 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await expect(visible(page, "sidebar-library")).toBeVisible();
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.screenshot({ path: testInfo.outputPath("laptop.png") });
-  await expect(visible(page, "sidebar-settings")).toBeInViewport();
+  await expect(visible(page, "sidebar-account-menu")).toBeInViewport();
   await page.setViewportSize({ width: 768, height: 600 });
   await expect(visible(page, "sidebar-add-project")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("tablet.png") });
@@ -191,20 +199,20 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await visible(page, "sidebar-sessions").hover();
   await page.screenshot({ path: testInfo.outputPath("light-workspace.png") });
   await page.setViewportSize({ width: 1024, height: 400 });
-  await expect(visible(page, "sidebar-settings")).toBeInViewport();
+  await expect(visible(page, "sidebar-account-menu")).toBeInViewport();
   await expect(visible(page, "sidebar-add-project")).toBeInViewport();
   await row.scrollIntoViewIfNeeded();
   await expect(row).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("short-window.png") });
   await visible(page, "sidebar-close").click();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeHidden();
   await expect(visible(page, "menu-button")).toBeVisible();
   await visible(page, "menu-button").click();
-  await expect(visible(page, "sidebar-settings")).toBeVisible();
+  await expect(visible(page, "sidebar-global-new-workspace")).toBeVisible();
   // A 640px CSS viewport is 200% zoom on a 1280px window: still wide enough to dock the sidebar.
   await page.setViewportSize({ width: 640, height: 450 });
   await expect(visible(page, "sidebar-close")).toBeInViewport();
-  await expect(visible(page, "sidebar-settings")).toBeInViewport();
+  await expect(visible(page, "sidebar-account-menu")).toBeInViewport();
   await expect(page.getByRole("button", { name: "Open menu" })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath("zoom-docked.png") });
   // Below 600 points the sidebar becomes an overlay drawer.

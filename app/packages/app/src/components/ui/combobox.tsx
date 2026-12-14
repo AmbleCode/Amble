@@ -1532,6 +1532,15 @@ function DesktopComboboxOptionsBody(props: {
   handleSelect: (id: string) => void;
   renderOption: RenderOptionFn | undefined;
 }): ReactElement {
+  // A list above the search starts at its end. The content-size callback arrives after the first
+  // paint, so new rows are pinned here too and never show a frame scrolled to the top.
+  const { desktopOptionsScrollRef, effectiveOptionsPosition } = props;
+  const optionCount = props.orderedVisibleOptions.length;
+  useLayoutEffect(() => {
+    if (effectiveOptionsPosition !== "above-search") return;
+    desktopOptionsScrollRef.current?.scrollToEnd({ animated: false });
+  }, [desktopOptionsScrollRef, effectiveOptionsPosition, optionCount]);
+
   const list = (
     <OptionsList
       options={props.orderedVisibleOptions}

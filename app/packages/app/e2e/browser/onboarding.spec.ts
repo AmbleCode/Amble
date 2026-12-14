@@ -210,10 +210,10 @@ test("changing the theme keeps the setup window in place on every step", async (
       "Add-ons",
       "Take your agents with you",
     ]) {
-      if (title === "Take your agents with you") {
+      if (title === "Your agents") await keepDeviceName(page);
+      else if (title === "Take your agents with you") {
         await leaveAddonsStep(setupModal(page), "Continue");
-      } else if (title === "Your agents") await keepDeviceName(page);
-      else if (title !== "Welcome to Amble") await continueSetup(page);
+      } else if (title !== "Welcome to Amble") await continueSetup(page);
       await expectSetupStep(page, title);
       // The providers step titles the card and the list in it the same way; the card's comes first.
       const heading = setupModal(page).getByRole("heading", { name: title }).first();

@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test as base } from "../support/fixtures";
-import type { Page, TestInfo, WebSocketRoute } from "@playwright/test";
+import type { Locator, Page, TestInfo, WebSocketRoute } from "@playwright/test";
 import {
   startIsolatedHostDaemon,
   type IsolatedHostDaemon,
@@ -52,6 +52,18 @@ async function openHostOverview(page: Page, daemon: IsolatedHostDaemon): Promise
   await expect(page.getByText("Online", { exact: true })).toBeVisible();
 }
 
+// A computer's name is edited on its page under Computers. The route marked active there is the
+// same "online" connection state the daemon page shows as "Online".
+async function openClientHost(page: Page, daemon: IsolatedHostDaemon): Promise<Locator> {
+  await openHostOverview(page, daemon);
+  await page.goto(`/settings/device-hosts/${daemon.serverId}`);
+  const activeRoute = page
+    .getByTestId("host-page-connections-card")
+    .getByText("Active", { exact: true });
+  await expect(activeRoute).toBeVisible();
+  return activeRoute;
+}
+
 async function restartHostWhileHidden(page: Page, daemon: IsolatedHostDaemon): Promise<void> {
   const reconnectedSocket = page.waitForEvent("websocket", {
     timeout: 30_000,
@@ -95,7 +107,7 @@ test("compact wake-up recovers a silent connection without a bottom strip or los
       if (!suspended.has(browser)) browser.send(message);
     });
   });
-  await openHostOverview(page, reconnectHost);
+  const activeRoute = await openClientHost(page, reconnectHost);
   await expect(page.getByTestId("mobile-connection-notice")).toBeHidden();
   const originalSocketCount = sockets.size;
   await setTabVisibility(page, "hidden");
@@ -114,7 +126,7 @@ test("compact wake-up recovers a silent connection without a bottom strip or los
   await expect(editor).toBeVisible();
   await draft.fill("Unsaved phone draft");
   await expect.poll(() => sockets.size).toBeGreaterThan(originalSocketCount);
-  await expect(page.getByText("Online", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(activeRoute).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("mobile-connection-notice")).toBeHidden({ timeout: 15_000 });
   await expect(draft).toHaveValue("Unsaved phone draft");
   await captureHost({ page, testInfo, name: "compact-reconnected-draft-retained" });

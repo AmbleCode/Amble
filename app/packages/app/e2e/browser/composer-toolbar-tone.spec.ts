@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../support/fixtures";
 import { composerLocator, expectComposerVisible } from "../support/helpers/composer";
 import {
@@ -40,7 +41,8 @@ test.describe("Composer toolbar glyph tone", () => {
   test.describe.configure({ timeout: 180_000 });
 
   test.describe("on a touch screen", () => {
-    test.use({ hasTouch: true, viewport: { width: 1024, height: 1366 } });
+    // Room for the thinking label next to the three inline send modes.
+    test.use({ hasTouch: true, viewport: { width: 1366, height: 1024 } });
 
     test("a glyph beside its label matches the label while an icon-only glyph stays foreground", async ({
       page,
@@ -89,7 +91,7 @@ test.describe("Composer toolbar glyph tone", () => {
   });
 
   test.describe("on a folded compact non-touch window", () => {
-    test.use({ hasTouch: false, viewport: { width: 480, height: 844 } });
+    test.use({ hasTouch: false, viewport: { width: 560, height: 844 } });
 
     test("the empty composer placeholder is quieter than its labels", async ({ page }) => {
       const agent = await openSeededComposer(page, "composer-tone-placeholder-", COMBINED_MODEL);

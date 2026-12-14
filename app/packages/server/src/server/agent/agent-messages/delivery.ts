@@ -519,6 +519,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     });
   const inboxes = new Map<string, Inbox>();
   const releasing = new Map<string, Promise<void>>();
+  /** Offered as a command beside the turn and not taken. Lists still report these as queued. */
+  const offering = new Set<string>();
   /** Store writes that no caller awaits. Shutdown waits for them. */
   const writes = new Set<Promise<void>>();
   const changeListeners = new Set<(recipientId: string) => void>();
@@ -923,8 +925,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       if (!isOfferable(candidate)) continue;
       const prepared = await prepare(recipientId, [candidate]);
       if (!due()) return;
+      offering.add(candidate.id);
       const dispatching = await markDispatching(recipientId, prepared.filter(offerable));
-      if (!dispatching.length) continue;
+      if (!dispatching.length) {
+        offering.delete(candidate.id);
+        continue;
+      }
       const [message] = messagesOf(dispatching) as [Admitted];
       if (!due() || !isQueued(message)) {
         await handBack(recipientId, [message]);
@@ -934,6 +940,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       try {
         const accepted = await tryRunOutOfBand(request, () => {
           if (!request.admit()) throw new Error("Queued agent message was withdrawn");
+          offering.delete(message.id);
+          changed(recipientId);
           message.beforeDispatch?.();
         });
         if (accepted) await complete(recipientId, [message], "out_of_band");
@@ -945,6 +953,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         if (isWithdrawn(message) || (stopped() && isQueued(message)))
           await handBack(recipientId, [message]);
         else await discard(recipientId, [message], error);
+      } finally {
+        offering.delete(message.id);
       }
     }
   }
@@ -1545,7 +1555,10 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       });
     },
     async list(recipientId) {
-      const items = await store.listByRecipient(recipientId);
+      const records = await store.listByRecipient(recipientId);
+      const items = records.map((record) =>
+        offering.has(record.id) ? Object.assign({}, record, { state: "queued" as const }) : record,
+      );
       return { held: isHeld(recipientId), items };
     },
     dispatchOf(recipientId, messageId) {
