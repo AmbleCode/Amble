@@ -2039,6 +2039,7 @@ export class Session {
   private readonly trustedGitReplayRuntime?: SessionOptions["trustedGitReplayRuntime"];
   private readonly gitToolsQualification: SessionOptions["gitToolsQualification"];
   private readonly gitToolsDiffRefresh: (cwd: string) => void;
+  private readonly readNativeReviewDiff: NativeReviewSessionContext["readDiff"];
   private readonly timelineSubscriptions = new Map<
     string,
     { owner: OwnedSubscription; agentIds: Set<string> }
@@ -2541,6 +2542,8 @@ export class Session {
     this.renameCurrentBranch = renameCurrentBranch ?? renameCurrentBranchDefault;
     this.workspaceGitService = workspaceGitService;
     this.gitToolsDiffRefresh = (cwd) => checkoutDiffManager.scheduleRefreshForCwd(cwd);
+    this.readNativeReviewDiff = (cwd, compare) =>
+      checkoutDiffManager.read({ cwd: expandTilde(cwd), compare });
     this.onGitToolsReadinessChanged = options.onGitToolsReadinessChanged;
     this.trustedGitReplayRuntime = options.trustedGitReplayRuntime;
     this.gitToolsQualification = freezeGitToolsQualification(options.gitToolsQualification);
@@ -7706,6 +7709,11 @@ export class Session {
     actor: () => this,
     agentManager: () => this.agentManager,
     emit: (message) => this.emit(message),
+    readDiff: (cwd, compare) => this.readNativeReviewDiff(cwd, compare),
+    isRepositoryRoot: async (cwd) => {
+      const prefix = await runGitCommand(["rev-parse", "--show-prefix"], { cwd: expandTilde(cwd) });
+      return !prefix.stdout.trim();
+    },
   };
   private readonly passwordManagersContext: PasswordManagersSessionContext = {
     allowsOwner: () => this.allowsOwnerAccountTransfer(),

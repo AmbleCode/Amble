@@ -337,7 +337,10 @@ export function ReviewTestEvidence({
   return (
     <View style={styles.section} testID="review-test-evidence">
       {showHeading ? <Text style={styles.heading}>Project tests</Text> : null}
-      <Text style={styles.body}>Run Tests from Development tools.</Text>
+      <Text style={styles.body}>
+        Runs started from Tests in the app preview toolbar appear here. That button is on desktop
+        and tablet screens while a native app preview is open.
+      </Text>
       {!evidence ? (
         <Text style={styles.body}>
           {state.started
