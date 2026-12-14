@@ -16,6 +16,8 @@ import {
   TableCard,
 } from "./cards";
 import { repliedAfter } from "./model";
+import { PageCard } from "./page";
+import { PlacesCard } from "./places/card";
 import { ChoicesCard, FormCard, type AnswerPort } from "./questions";
 import { ActivityReportCard, type ActivityReportPort } from "./report-card";
 
@@ -137,6 +139,10 @@ export function GenerativeResultCard(props: GenerativeRowProps) {
     case "show_choices":
     case "show_form":
       return <Question {...props} />;
+    case "show_places":
+      return <PlacesCard value={result.value} />;
+    case "show_page":
+      return <PageCard value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
     case "show_activity_report":
       return <Report value={result.value} serverId={props.serverId} readOnly={props.readOnly} />;
   }

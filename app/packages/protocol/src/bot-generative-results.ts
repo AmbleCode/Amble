@@ -324,6 +324,100 @@ export const QuoteArgsSchema = z.strictObject({
   context: generativeLine(200).optional().describe("Where it is from, or why it matters here"),
 });
 
+/**
+ * A place a card names. The Bot supplies the facts it has; nothing here is looked up by the app,
+ * so a place without coordinates is still drawn, just without a map pin.
+ */
+export const GENERATIVE_PLACES_MAX = 8;
+export const GENERATIVE_PLACE_NAME_MAX = 120;
+export const GenerativePlaceSchema = z
+  .strictObject({
+    name: generativeLine(GENERATIVE_PLACE_NAME_MAX).describe(
+      "The place, named the way a person would",
+    ),
+    address: generativeLine(200).optional().describe("Its address, when you have it"),
+    lat: figure.min(-90).max(90).optional().describe("Latitude in degrees, with lon"),
+    lon: figure.min(-180).max(180).optional().describe("Longitude in degrees, with lat"),
+    note: generativeParagraph(400).optional().describe("Your own words about it"),
+    rating: z
+      .strictObject({
+        value: figure.min(0).max(10).describe("The score, on the source's own scale"),
+        count: z.number().int().min(0).max(1_000_000_000).optional().describe("How many ratings"),
+        source: generativeLine(80).describe("Where the rating comes from"),
+        url: z
+          .string()
+          .max(GENERATIVE_URL_MAX)
+          .refine(isPlainWebAddress, { message: "Use an http or https address" })
+          .optional()
+          .describe("The rating's page, when it has one"),
+      })
+      .optional(),
+    hours: generativeLine(160).optional().describe("Opening hours, as the source states them"),
+    price: generativeLine(80).optional().describe("A price or price range, already formatted"),
+  })
+  .refine((place) => (place.lat === undefined) === (place.lon === undefined), {
+    message: "Give both lat and lon, or neither",
+    path: ["lat"],
+  });
+
+export const GenerativeTravelModeSchema = z
+  .enum(["driving", "walking", "transit", "cycling"])
+  .describe("How the person would travel");
+export type GenerativeTravelMode = z.infer<typeof GenerativeTravelModeSchema>;
+
+export const PlacesArgsSchema = z
+  .strictObject({
+    ...titled,
+    ...provenance,
+    places: z
+      .array(GenerativePlaceSchema)
+      .min(1)
+      .max(GENERATIVE_PLACES_MAX)
+      .describe("The places, in the order they should be read and numbered on the map"),
+    route: z
+      .strictObject({
+        from: z
+          .number()
+          .int()
+          .min(0)
+          .optional()
+          .describe(
+            "Index into places. Leave it out when the start is not one of these places; the card then draws no route line or directions",
+          ),
+        to: z.number().int().min(0).describe("Index into places"),
+        mode: GenerativeTravelModeSchema.optional(),
+      })
+      .optional()
+      .describe("A journey between two of the places. Nothing is routed or timed by the app"),
+  })
+  .refine(sourcedWhenRead, SOURCES_REQUIRED)
+  .refine((card) => !card.route || card.route.to < card.places.length, {
+    message: "The route must name a place in places",
+    path: ["route", "to"],
+  })
+  .refine(
+    (card) => !card.route || card.route.from === undefined || card.route.from < card.places.length,
+    { message: "The route must name a place in places", path: ["route", "from"] },
+  )
+  .refine(
+    (card) => !card.route || card.route.from === undefined || card.route.from !== card.route.to,
+    { message: "The route needs two different places", path: ["route", "from"] },
+  );
+
+/** A page the Bot already published, shown where the conversation is. */
+export const PageArgsSchema = z.strictObject({
+  artifactId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(200)
+    .regex(/^[A-Za-z0-9_:@.-]+$/, "Use the id publish_artifact returned")
+    .describe("The id publish_artifact returned for the page"),
+  caption: generativeParagraph(GENERATIVE_CAPTION_MAX)
+    .optional()
+    .describe("One line above the page saying what the reader should do with it"),
+});
+
 export const GENERATIVE_CHOICES_MAX = 8;
 export const ChoicesArgsSchema = z
   .strictObject({
@@ -441,6 +535,8 @@ export type NoticeArgs = z.infer<typeof NoticeArgsSchema>;
 export type QuoteArgs = z.infer<typeof QuoteArgsSchema>;
 export type ChoicesArgs = z.infer<typeof ChoicesArgsSchema>;
 export type FormArgs = z.infer<typeof FormArgsSchema>;
+export type PlacesArgs = z.infer<typeof PlacesArgsSchema>;
+export type PageArgs = z.infer<typeof PageArgsSchema>;
 export type ActivityReportArgs = z.infer<typeof ActivityReportArgsSchema>;
 
 /**
@@ -460,6 +556,8 @@ export const GENERATIVE_RESULT_SCHEMAS = {
   show_quote: QuoteArgsSchema,
   show_choices: ChoicesArgsSchema,
   show_form: FormArgsSchema,
+  show_places: PlacesArgsSchema,
+  show_page: PageArgsSchema,
   show_activity_report: ActivityReportArgsSchema,
 } as const;
 export type GenerativeResultTool = keyof typeof GENERATIVE_RESULT_SCHEMAS;
@@ -479,6 +577,8 @@ export type GenerativeResult =
   | { component: "show_quote"; value: QuoteArgs }
   | { component: "show_choices"; value: ChoicesArgs }
   | { component: "show_form"; value: FormArgs }
+  | { component: "show_places"; value: PlacesArgs }
+  | { component: "show_page"; value: PageArgs }
   | { component: "show_activity_report"; value: ActivityReportArgs };
 
 /** What a drawing tool returns: the checked arguments, and a line for the Bot. */

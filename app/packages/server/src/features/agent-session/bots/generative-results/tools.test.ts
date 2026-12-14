@@ -56,6 +56,45 @@ test("a Bot's chart comes back checked, and nothing else is returned or written"
   });
 });
 
+test("a places card comes back checked, and a route must name its places", async () => {
+  const places = {
+    title: "Vienna",
+    basis: "given",
+    places: [
+      { name: "Café Central", lat: 48.2104, lon: 16.3656 },
+      { name: "Albertina", lat: 48.2047, lon: 16.3683 },
+    ],
+  };
+  const result = await tools("bot-a").get("show_places")!.handler(places, {});
+  expect(result.structuredContent).toMatchObject({
+    type: "shown",
+    component: "show_places",
+    value: places,
+  });
+  await expect(
+    tools("bot-a")
+      .get("show_places")!
+      .handler({ ...places, route: { to: 2 } }, {}),
+  ).rejects.toThrow("BOT_GENERATIVE_RESULT_INVALID");
+  await expect(
+    tools("bot-a")
+      .get("show_places")!
+      .handler({ ...places, places: [{ name: "Half", lat: 1 }] }, {}),
+  ).rejects.toThrow("lat");
+});
+
+test("a page card comes back checked and takes only a published id", async () => {
+  const result = await tools("bot-a").get("show_page")!.handler({ artifactId: "art_01J" }, {});
+  expect(result.structuredContent).toMatchObject({
+    type: "shown",
+    component: "show_page",
+    value: { artifactId: "art_01J" },
+  });
+  await expect(
+    tools("bot-a").get("show_page")!.handler({ artifactId: "../etc" }, {}),
+  ).rejects.toThrow("BOT_GENERATIVE_RESULT_INVALID");
+});
+
 test("only a Bot may draw: an ordinary agent is refused before its arguments are read", async () => {
   await expect(tools("owner").get("show_table")!.handler({}, {})).rejects.toThrow(
     "BOT_AGENT_SETUP_DENIED",
