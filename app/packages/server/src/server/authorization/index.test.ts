@@ -9,7 +9,9 @@ import {
 import {
   DAEMON_PERMISSIONS,
   OWNER_PERMISSIONS,
+  PermissionCeilingError,
   SessionAuthorization,
+  assertPermissionsWithinCeiling,
   permissionsForLegacyHubScopes,
   parseDaemonPermissions,
   withLegacyPublishAuthority,
@@ -348,5 +350,29 @@ describe("SessionAuthorization", () => {
     expect(hub.allowsOutbound(outboundMessage("agent.queue.withdraw.response"))).toBe(true);
     expect(hub.allowsOutbound(outboundMessage("agent.queue.move.response"))).toBe(true);
     expect(hub.allowsOutbound(outboundMessage("agent.queue.promote.response"))).toBe(true);
+  });
+
+  test("assertPermissionsWithinCeiling permits subsets and rejects permissions outside the ceiling", () => {
+    expect(() =>
+      assertPermissionsWithinCeiling(["workspace.read"], ["access.manage", "workspace.read"]),
+    ).not.toThrow();
+    expect(() =>
+      assertPermissionsWithinCeiling(OWNER_PERMISSIONS, OWNER_PERMISSIONS),
+    ).not.toThrow();
+
+    let caught: unknown;
+    try {
+      assertPermissionsWithinCeiling(
+        ["workspace.read", "hub.execute", "workspace.write", "hub.execute"],
+        ["access.manage", "workspace.read"],
+      );
+    } catch (error) {
+      caught = error;
+    }
+    expect(caught).toBeInstanceOf(PermissionCeilingError);
+    expect((caught as PermissionCeilingError).missingPermissions).toEqual([
+      "hub.execute",
+      "workspace.write",
+    ]);
   });
 });

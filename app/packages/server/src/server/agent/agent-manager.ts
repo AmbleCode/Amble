@@ -1586,6 +1586,9 @@ function extractSwitchSourceFromStored(storedRecord: StoredAgentRecord) {
   };
 }
 
+const PROVIDER_AVAILABILITY_TTL_MS = 60_000;
+const PROVIDER_AVAILABILITY_ERROR_TTL_MS = 10_000;
+
 export class AgentManager {
   /** Host-only support for trusted per-request admission inside the foreground queue. */
   readonly supportsExpectedRunCancellationAdmission = true;
@@ -1599,6 +1602,17 @@ export class AgentManager {
   private readonly startupCleanup = new StartupCleanupOwner((operation) =>
     this.trackBackgroundTask(operation),
   );
+  private readonly providerAvailabilityCache = new Map<
+    AgentProvider,
+    { result: ProviderAvailability; expiresAtMs: number }
+  >();
+  private readonly providerAvailabilityInFlight = new Map<
+    AgentProvider,
+    { generation: number; promise: Promise<ProviderAvailability> }
+  >();
+  private readonly providerAvailabilityGeneration = new Map<AgentProvider, number>();
+  private readonly draftCommandsInFlight = new Map<string, Promise<AgentSlashCommand[]>>();
+  private readonly draftControlsInFlight = new Map<string, Promise<AgentDraftControls>>();
   private readonly providerEnabled = new Map<AgentProvider, boolean>();
   private readonly warmedProviders = new Set<AgentProvider>();
   private readonly providerDefinitions = new Map<AgentProvider, ProviderEnabledFlag>();
@@ -1967,6 +1981,34 @@ export class AgentManager {
         this.logger.warn({ err: error, provider }, "Provider warm-up failed");
       });
     }
+    this.invalidateProviderAvailability(provider);
+  }
+
+  invalidateProviderAvailability(provider?: AgentProvider): void {
+    if (provider !== undefined) {
+      this.providerAvailabilityGeneration.set(
+        provider,
+        (this.providerAvailabilityGeneration.get(provider) ?? 0) + 1,
+      );
+      this.providerAvailabilityCache.delete(provider);
+      this.providerAvailabilityInFlight.delete(provider);
+      return;
+    }
+
+    const keys = new Set<AgentProvider>([
+      ...this.clients.keys(),
+      ...this.providerAvailabilityCache.keys(),
+      ...this.providerAvailabilityInFlight.keys(),
+      ...this.providerAvailabilityGeneration.keys(),
+    ]);
+    for (const key of keys) {
+      this.providerAvailabilityGeneration.set(
+        key,
+        (this.providerAvailabilityGeneration.get(key) ?? 0) + 1,
+      );
+    }
+    this.providerAvailabilityCache.clear();
+    this.providerAvailabilityInFlight.clear();
   }
 
   updateProviderRegistry(input: {
@@ -1991,6 +2033,7 @@ export class AgentManager {
     }
     this.warmedProviders.clear();
     this.warmEnabledProviders();
+    this.invalidateProviderAvailability();
 
     for (const provider of input.retiredProviders ?? []) {
       for (const agent of this.agents.values()) {
@@ -2914,13 +2957,20 @@ export class AgentManager {
     return true;
   }
 
-  async listProviderAvailability(): Promise<ProviderAvailability[]> {
+  async listProviderAvailability(options?: {
+    forceRefresh?: boolean;
+  }): Promise<ProviderAvailability[]> {
     return Promise.all(
-      Array.from(this.clients.keys()).map((provider) => this.getProviderAvailability(provider)),
+      Array.from(this.clients.keys()).map((provider) =>
+        this.getProviderAvailability(provider, options),
+      ),
     );
   }
 
-  async getProviderAvailability(provider: AgentProvider): Promise<ProviderAvailability> {
+  async getProviderAvailability(
+    provider: AgentProvider,
+    options?: { forceRefresh?: boolean },
+  ): Promise<ProviderAvailability> {
     const client = this.clients.get(provider);
     if (!client) {
       return {
@@ -2930,22 +2980,83 @@ export class AgentManager {
       };
     }
 
-    try {
-      const available = await client.isAvailable();
-      return {
-        provider,
-        available,
-        error: null,
-      };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.logger.warn({ err: error, provider }, "Failed to check provider availability");
-      return {
-        provider,
-        available: false,
-        error: message,
-      };
+    const forceRefresh = options?.forceRefresh === true;
+    if (!forceRefresh) {
+      const cached = this.providerAvailabilityCache.get(provider);
+      if (cached && Date.now() < cached.expiresAtMs) {
+        return cached.result;
+      }
+      const inFlight = this.providerAvailabilityInFlight.get(provider);
+      if (inFlight) {
+        return inFlight.promise;
+      }
+    } else {
+      this.invalidateProviderAvailability(provider);
     }
+
+    const generation = this.providerAvailabilityGeneration.get(provider) ?? 0;
+    const probe = (async (): Promise<ProviderAvailability> => {
+      let result: ProviderAvailability;
+      let ttlMs = PROVIDER_AVAILABILITY_TTL_MS;
+      try {
+        const available = await client.isAvailable();
+        result = {
+          provider,
+          available,
+          error: null,
+        };
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        this.logger.warn({ err: error, provider }, "Failed to check provider availability");
+        result = {
+          provider,
+          available: false,
+          error: message,
+        };
+        ttlMs = PROVIDER_AVAILABILITY_ERROR_TTL_MS;
+      }
+      if ((this.providerAvailabilityGeneration.get(provider) ?? 0) === generation) {
+        this.providerAvailabilityCache.set(provider, {
+          result,
+          expiresAtMs: Date.now() + ttlMs,
+        });
+      }
+      return result;
+    })().finally(() => {
+      const current = this.providerAvailabilityInFlight.get(provider);
+      if (current && current.generation === generation && current.promise === probe) {
+        this.providerAvailabilityInFlight.delete(provider);
+      }
+    });
+
+    this.providerAvailabilityInFlight.set(provider, { generation, promise: probe });
+    return probe;
+  }
+
+  private async requireProviderAvailableForSession(
+    provider: AgentProvider,
+    options?: { recheckIfUnavailable?: boolean },
+  ): Promise<void> {
+    let availability = await this.getProviderAvailability(provider);
+    if (!availability.available && options?.recheckIfUnavailable) {
+      availability = await this.getProviderAvailability(provider, { forceRefresh: true });
+    }
+    if (!availability.available) {
+      throw new Error(
+        `Provider '${provider}' is not available. Please ensure the CLI is installed.`,
+      );
+    }
+  }
+
+  private draftRequestKey(config: AgentSessionConfig): string {
+    return JSON.stringify([
+      config.provider,
+      config.cwd,
+      config.model ?? null,
+      config.modeId ?? null,
+      config.thinkingOptionId ?? null,
+      config.providerOptions ?? null,
+    ]);
   }
 
   async listAgentCommands(agentId: string): Promise<AgentSlashCommand[]> {
@@ -2967,24 +3078,37 @@ export class AgentManager {
     if (!normalizedConfig.model) {
       return [];
     }
-    const available = await client.isAvailable();
-    if (!available) {
-      throw new Error(
-        `Provider '${normalizedConfig.provider}' is not available. Please ensure the CLI is installed.`,
-      );
+    await this.requireProviderAvailableForSession(normalizedConfig.provider);
+
+    const requestKey = this.draftRequestKey(normalizedConfig);
+    const existing = this.draftCommandsInFlight.get(requestKey);
+    if (existing) {
+      return existing;
     }
 
+    const pending = this.readDraftCommands(client, normalizedConfig).finally(() => {
+      if (this.draftCommandsInFlight.get(requestKey) === pending) {
+        this.draftCommandsInFlight.delete(requestKey);
+      }
+    });
+
+    this.draftCommandsInFlight.set(requestKey, pending);
+    return pending;
+  }
+
+  private async readDraftCommands(
+    client: AgentClient,
+    config: AgentSessionConfig,
+  ): Promise<AgentSlashCommand[]> {
     if (client.listCommands) {
-      const commands = await client.listCommands(normalizedConfig);
+      const commands = await client.listCommands(config);
       return this.authorizeManagedGoal ? withGoalCommand(commands) : commands;
     }
 
-    const session = await client.createSession(normalizedConfig);
+    const session = await client.createSession(config);
     try {
       if (!session.listCommands) {
-        throw new Error(
-          `Provider '${normalizedConfig.provider}' does not support listing commands`,
-        );
+        throw new Error(`Provider '${config.provider}' does not support listing commands`);
       }
       const commands = await session.listCommands();
       return this.authorizeManagedGoal ? withGoalCommand(commands) : commands;
@@ -2993,7 +3117,7 @@ export class AgentManager {
         await session.close();
       } catch (error) {
         this.logger.warn(
-          { err: error, provider: normalizedConfig.provider },
+          { err: error, provider: config.provider },
           "Failed to close draft command listing session",
         );
       }
@@ -3011,35 +3135,45 @@ export class AgentManager {
     if (!normalizedConfig.model && !client.listControls) {
       return { controls: [], options };
     }
-    const available = await client.isAvailable();
-    if (!available) {
-      throw new Error(
-        `Provider '${normalizedConfig.provider}' is not available. Please ensure the CLI is installed.`,
-      );
+    await this.requireProviderAvailableForSession(normalizedConfig.provider);
+
+    const requestKey = this.draftRequestKey(normalizedConfig);
+    const existing = this.draftControlsInFlight.get(requestKey);
+    if (existing) {
+      return existing;
     }
 
-    if (client.listControls) {
-      return await client.listControls(normalizedConfig);
-    }
-
-    const session = await client.createSession(normalizedConfig);
-    try {
-      // The options a session opens with, as create would report them, so the controls'
-      // selection matches what the first turn runs with.
-      return {
-        controls: session.controls ?? [],
-        options: this.openedEffectiveOptions({ session, launchedOptions: options }),
-      };
-    } finally {
-      try {
-        await session.close();
-      } catch (error) {
-        this.logger.warn(
-          { err: error, provider: normalizedConfig.provider },
-          "Failed to close draft feature listing session",
-        );
+    const pending = (async (): Promise<AgentDraftControls> => {
+      if (client.listControls) {
+        return await client.listControls(normalizedConfig);
       }
-    }
+
+      const session = await client.createSession(normalizedConfig);
+      try {
+        // The options a session opens with, as create would report them, so the controls'
+        // selection matches what the first turn runs with.
+        return {
+          controls: session.controls ?? [],
+          options: this.openedEffectiveOptions({ session, launchedOptions: options }),
+        };
+      } finally {
+        try {
+          await session.close();
+        } catch (error) {
+          this.logger.warn(
+            { err: error, provider: normalizedConfig.provider },
+            "Failed to close draft feature listing session",
+          );
+        }
+      }
+    })().finally(() => {
+      if (this.draftControlsInFlight.get(requestKey) === pending) {
+        this.draftControlsInFlight.delete(requestKey);
+      }
+    });
+
+    this.draftControlsInFlight.set(requestKey, pending);
+    return pending;
   }
 
   usageSession(id: string) {
@@ -3749,12 +3883,9 @@ export class AgentManager {
     // The original handle may still contain unknown superseded MCP objects.
     const persistence = withReviewedResumeMcp(handle, storedConfig);
     const client = this.requireClient(handle.provider);
-    const available = await client.isAvailable();
-    if (!available) {
-      throw new Error(
-        `Provider '${handle.provider}' is not available. Please ensure the CLI is installed.`,
-      );
-    }
+    await this.requireProviderAvailableForSession(handle.provider, {
+      recheckIfUnavailable: true,
+    });
     this.paseoToolPolicies.set(resolvedAgentId, paseoToolPolicy);
     const launchContext = await this.buildLaunchContext(
       resolvedAgentId,
@@ -12949,15 +13080,14 @@ export class AgentManager {
       );
     }
 
-    let unavailableReason: string | null = null;
-    try {
-      const available = await client.isAvailable();
-      if (available) {
-        return client;
-      }
-    } catch (error) {
-      unavailableReason = error instanceof Error ? error.message : String(error);
+    let availability = await this.getProviderAvailability(options.provider);
+    if (!availability.available) {
+      availability = await this.getProviderAvailability(options.provider, { forceRefresh: true });
     }
+    if (availability.available) {
+      return client;
+    }
+    const unavailableReason = availability.error;
 
     const availableProviders = (await this.listProviderAvailability())
       .filter((entry) => entry.available)

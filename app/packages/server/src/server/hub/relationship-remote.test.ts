@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer } from "node:http";
 import { mkdtemp, rm } from "node:fs/promises";
 import type { AddressInfo, Socket } from "node:net";
@@ -6,6 +7,7 @@ import path from "node:path";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
+import { OWNER_PERMISSIONS } from "../authorization/index.js";
 import type { HubExecutionAgents } from "./daemon-executions.js";
 import {
   HubRelationshipController,
@@ -663,6 +665,7 @@ async function connectController(
     hubUrl: hub.origin,
     token: "enrollment-token",
     permissions: ["hub.execute"],
+    callerPermissions: () => OWNER_PERMISSIONS,
   });
   return controller;
 }

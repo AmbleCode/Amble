@@ -994,6 +994,7 @@ export interface ShutdownServerOptions {
 }
 export interface DaemonStatusOptions {
   includeProviders?: boolean;
+  forceRefresh?: boolean;
   requestId?: string;
   timeout?: number;
 }
@@ -7128,6 +7129,7 @@ export class DaemonClientCore extends AmbleClientHost {
       message: {
         type: "daemon.get_status.request",
         includeProviders: options?.includeProviders,
+        ...(options?.forceRefresh !== undefined ? { forceRefresh: options.forceRefresh } : {}),
       },
       responseType: "daemon.get_status.response",
       timeout: options?.timeout,
