@@ -51,6 +51,7 @@ export const en = {
       search: "Search",
       select: "Select",
       selectAll: "Select all",
+      restart: "Restart",
     },
     placeholders: {
       search: "Search...",
@@ -237,6 +238,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sideQuestion: "Ask a side question without adding it to this conversation",
       sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
@@ -1293,6 +1295,10 @@ export const en = {
         signIn: "Run {{command}} to use {{brand}} features.",
         generic: "Set up {{brand}} on this host to use its features.",
       },
+    },
+    status: {
+      serviceRunning: "Service {{name}} running",
+      serviceUnhealthy: "Service {{name}} unhealthy",
     },
   },
   workspaceLabels: {
@@ -2379,6 +2385,10 @@ export const en = {
     archiveTooltip: "Archive subagent",
     archiveFinishedAction: "Archive finished subagents",
     archiveFinishedRetry: "Retry ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Loading agents on other computers…",
+      settingsFor: "Open settings for {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -3089,6 +3099,7 @@ export const en = {
           ptBR: "Brazilian Portuguese",
           ru: "Russian",
           zhCN: "Simplified Chinese",
+          uk: "Ukrainian",
         },
       },
     },
@@ -3702,6 +3713,7 @@ export const en = {
           localErrorMessage: "Unable to remove localhost connection",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Expires {{time}}" },
     },
     providers: {
       title: "Providers",
@@ -3875,6 +3887,14 @@ export const en = {
           edit: "Edit",
           remove: "Remove",
         },
+        discovery: {
+          title: "Scripts found in this project",
+          info: "Add a script from the project's files to run it from Amble.",
+          search: "Search scripts",
+          empty: "No scripts to add",
+          addNamed: "Add script {{name}}",
+          add: "Add",
+        },
       },
       metadata: {
         title: "Metadata generation",
@@ -3901,6 +3921,7 @@ export const en = {
         cancel: "Cancel",
       },
     },
+    chatContinuity: { performance: "Performance" },
   },
   workspaceSwitcher: {
     title: "Recent workspaces",

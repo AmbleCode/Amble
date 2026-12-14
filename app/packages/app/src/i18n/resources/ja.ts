@@ -54,6 +54,7 @@ export const ja: TranslationResources = {
       search: "検索",
       select: "選択",
       selectAll: "すべて選択",
+      restart: "再起動",
     },
     placeholders: {
       search: "検索...",
@@ -241,6 +242,7 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      sideQuestion: "この会話に追加せずに、ついでの質問をする",
       sendLater: "このメッセージを指定時刻または利用枠の回復時に送信",
     },
     github: {
@@ -1296,6 +1298,10 @@ export const ja: TranslationResources = {
         signIn: "{{brand}} の機能を使うには {{command}} を実行してください。",
         generic: "このホストで {{brand}} をセットアップすると、その機能を使えます。",
       },
+    },
+    status: {
+      serviceRunning: "サービス {{name}} 実行中",
+      serviceUnhealthy: "サービス {{name}} 異常",
     },
   },
   workspaceLabels: {
@@ -2372,6 +2378,10 @@ export const ja: TranslationResources = {
     archiveTooltip: "サブエージェントをアーカイブ",
     archiveFinishedAction: "完了したサブエージェントをアーカイブ",
     archiveFinishedRetry: "再試行 ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "他のコンピューターのエージェントを読み込み中…",
+      settingsFor: "{{computer}} の設定を開く",
+    },
   },
   panels: {
     renderError: {
@@ -2963,6 +2973,7 @@ export const ja: TranslationResources = {
           ptBR: "ブラジルポルトガル語",
           ru: "ロシア語",
           zhCN: "簡体字中国語",
+          uk: "ウクライナ語",
         },
       },
     },
@@ -3583,6 +3594,7 @@ export const ja: TranslationResources = {
           localErrorMessage: "localhost接続を削除できません",
         },
       },
+      peerConsent: { inviteExpiresLabel: "有効期限：{{time}}" },
     },
     providers: {
       title: "プロバイダー",
@@ -3756,6 +3768,14 @@ export const ja: TranslationResources = {
           edit: "編集",
           remove: "削除",
         },
+        discovery: {
+          title: "このプロジェクトで見つかったスクリプト",
+          info: "プロジェクトのファイルにあるスクリプトを追加すると、Amble から実行できます。",
+          search: "スクリプトを検索",
+          empty: "追加できるスクリプトはありません",
+          addNamed: "スクリプト {{name}} を追加",
+          add: "追加",
+        },
       },
       metadata: {
         title: "メタデータ生成",
@@ -3782,6 +3802,7 @@ export const ja: TranslationResources = {
         cancel: "キャンセル",
       },
     },
+    chatContinuity: { performance: "パフォーマンス" },
   },
   workspaceSwitcher: {
     title: "最近のワークスペース",

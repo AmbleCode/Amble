@@ -54,6 +54,7 @@ export const fr: TranslationResources = {
       search: "Rechercher",
       select: "Sélectionner",
       selectAll: "Tout sélectionner",
+      restart: "Redémarrer",
     },
     placeholders: {
       search: "Rechercher…",
@@ -242,6 +243,7 @@ export const fr: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archiver l’agent actuel",
       freshDraft: "Archiver cet agent et démarrer un nouveau brouillon",
+      sideQuestion: "Poser une question en aparté sans l’ajouter à cette conversation",
       sendLater: "Programmer ce message pour une heure ou le retour de l’usage",
     },
     github: {
@@ -1308,6 +1310,10 @@ export const fr: TranslationResources = {
         signIn: "Exécutez {{command}} pour utiliser les fonctionnalités {{brand}}.",
         generic: "Configurez {{brand}} sur cet hôte pour utiliser ses fonctionnalités.",
       },
+    },
+    status: {
+      serviceRunning: "Service {{name}} en cours d’exécution",
+      serviceUnhealthy: "Service {{name}} en échec",
     },
   },
   workspaceLabels: {
@@ -2402,6 +2408,10 @@ export const fr: TranslationResources = {
     archiveTooltip: "Archiver le sous-agent",
     archiveFinishedAction: "Archiver les sous-agents terminés",
     archiveFinishedRetry: "Réessayer ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Chargement des agents des autres ordinateurs…",
+      settingsFor: "Ouvrir les réglages de {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -3002,6 +3012,7 @@ export const fr: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "中文",
+          uk: "Українська",
         },
       },
     },
@@ -3628,6 +3639,7 @@ export const fr: TranslationResources = {
           localErrorMessage: "Impossible de supprimer la connexion localhost",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Expire le {{time}}" },
     },
     providers: {
       title: "Fournisseurs",
@@ -3803,6 +3815,14 @@ export const fr: TranslationResources = {
           edit: "Modifier",
           remove: "Supprimer",
         },
+        discovery: {
+          title: "Scripts trouvés dans ce projet",
+          info: "Ajoutez un script des fichiers du projet pour l’exécuter depuis Amble.",
+          search: "Rechercher des scripts",
+          empty: "Aucun script à ajouter",
+          addNamed: "Ajouter le script {{name}}",
+          add: "Ajouter",
+        },
       },
       metadata: {
         title: "Génération des métadonnées",
@@ -3832,6 +3852,7 @@ export const fr: TranslationResources = {
         cancel: "Annuler",
       },
     },
+    chatContinuity: { performance: "Performances" },
   },
   workspaceSwitcher: {
     title: "Espaces de travail récents",

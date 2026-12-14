@@ -433,7 +433,7 @@ test("a failed save keeps the preview's OS icon and reports the error", async ()
   const before = previewSvg()?.outerHTML;
   await pick("Auto (Windows)", "Laptop");
   await expect.poll(() => fixture.error.mock.calls.length).toBe(1);
-  expect(fixture.error).toHaveBeenCalledWith(i18n.t("errors.unableToSave"));
+  expect(fixture.error).toHaveBeenCalledWith(i18n.t("common.errors.unableToSave"));
   expect(previewSvg()?.outerHTML).toBe(before);
 });
 

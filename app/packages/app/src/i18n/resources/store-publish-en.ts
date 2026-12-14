@@ -1,5 +1,6 @@
 /** English source for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishEn = {
+  loadingLocal: "Loading local build options…",
   title: "Publish",
   unavailable:
     "Publishing isn't available for this connection. Ask the computer's owner to allow Publish.",

@@ -54,6 +54,7 @@ export const es: TranslationResources = {
       search: "Buscar",
       select: "Seleccionar",
       selectAll: "Seleccionar todo",
+      restart: "Reiniciar",
     },
     placeholders: {
       search: "Buscar...",
@@ -241,6 +242,7 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      sideQuestion: "Haz una pregunta aparte sin añadirla a esta conversación",
       sendLater: "Programa este mensaje para una hora o cuando vuelva el uso",
     },
     github: {
@@ -1316,6 +1318,10 @@ export const es: TranslationResources = {
         signIn: "Ejecuta {{command}} para usar las funciones de {{brand}}.",
         generic: "Configura {{brand}} en este host para usar sus funciones.",
       },
+    },
+    status: {
+      serviceRunning: "Servicio {{name}} en ejecución",
+      serviceUnhealthy: "Servicio {{name}} con problemas",
     },
   },
   workspaceLabels: {
@@ -2405,6 +2411,10 @@ export const es: TranslationResources = {
     archiveTooltip: "Subagente de archivo",
     archiveFinishedAction: "Archivar subagentes finalizados",
     archiveFinishedRetry: "Reintentar ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Cargando agentes de otros equipos…",
+      settingsFor: "Abrir ajustes de {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -3001,6 +3011,7 @@ export const es: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "中文",
+          uk: "Українська",
         },
       },
     },
@@ -3619,6 +3630,7 @@ export const es: TranslationResources = {
           localErrorMessage: "Unable to remove localhost connection",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Caduca: {{time}}" },
     },
     providers: {
       title: "Proveedores",
@@ -3793,6 +3805,14 @@ export const es: TranslationResources = {
           edit: "Editar",
           remove: "Eliminar",
         },
+        discovery: {
+          title: "Scripts encontrados en este proyecto",
+          info: "Añade un script de los archivos del proyecto para ejecutarlo desde Amble.",
+          search: "Buscar scripts",
+          empty: "No hay scripts para añadir",
+          addNamed: "Añadir el script {{name}}",
+          add: "Añadir",
+        },
       },
       metadata: {
         title: "Generación de metadatos",
@@ -3820,6 +3840,7 @@ export const es: TranslationResources = {
         cancel: "Cancelar",
       },
     },
+    chatContinuity: { performance: "Rendimiento" },
   },
   workspaceSwitcher: {
     title: "Espacios de trabajo recientes",
