@@ -3432,6 +3432,7 @@ export const jaLocalePorted = {
           ebook: "電子書籍",
           archive: "アーカイブ",
           source: "ソース",
+          video: "動画",
         },
       },
       directoryMissing: "ワークスペースディレクトリが見つかりません。",

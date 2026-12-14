@@ -2425,6 +2425,7 @@ export const esLocalePorted = {
           ebook: "Libro electrónico",
           archive: "Archivo comprimido",
           source: "Código fuente",
+          video: "Vídeo",
         },
       },
       directoryMissing: "No se encontró el directorio de Workspace.",

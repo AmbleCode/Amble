@@ -7,6 +7,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
 import { useSessionStore } from "@/stores/session-store";
 import { PdfFilePane } from "@/file-pane/pdf-preview";
+import { VideoFilePane } from "@/features/file-previews/local-video-preview/panel";
 import { FileReaderPane, FileReaderWithSource } from "@/features/file-previews/file-readers";
 import {
   SpreadsheetFilePane,
@@ -108,6 +109,15 @@ function PdfPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
   return <PdfFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} location={params} />;
 }
 
+function VideoPanel({ params, workspaceId, host }: BuiltinFilePanelProps) {
+  const workspaceRoot = useSessionStore(
+    (state) => state.sessions[host.id]?.workspaces.get(workspaceId)?.workspaceDirectory,
+  );
+  return (
+    <VideoFilePane serverId={host.id} workspaceRoot={workspaceRoot ?? ""} path={params.path} />
+  );
+}
+
 /**
  * Office, Apple, EPUB and archive readers share the bounded live-file pane and its reader chrome. RTF is
  * text, so it keeps the source editor beside its Preview.
@@ -177,6 +187,7 @@ const components = {
   "builtin:html": HtmlPanel,
   "builtin:image": ImagePanel,
   "builtin:pdf": PdfPanel,
+  "builtin:video": VideoPanel,
   "builtin:office": DocumentReaderPanel,
   "builtin:apple": DocumentReaderPanel,
   "builtin:ebook": DocumentReaderPanel,

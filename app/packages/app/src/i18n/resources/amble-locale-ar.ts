@@ -3370,6 +3370,7 @@ export const arLocalePorted = {
           ebook: "كتاب إلكتروني",
           archive: "أرشيف",
           source: "المصدر",
+          video: "فيديو",
         },
       },
       directoryMissing: "لم يتم العثور على دليل Workspace.",
