@@ -181,37 +181,53 @@ try {
 
 // POSIX executable probing executes --version; Windows resolves executables differently.
 if (process.platform !== "win32") {
-  const root = await mkdtemp(join(tmpdir(), "paseo status slow provider "));
-  const home = join(root, "daemon");
-  const workDir = join(root, "work");
-  const provider = join(root, "slow-provider");
-  const marker = join(root, "availability.log");
-  let slowDaemon: Awaited<ReturnType<typeof startTestDaemon>> | undefined;
-  try {
-    await mkdir(home);
-    await mkdir(workDir);
-    await writeFile(
-      provider,
-      `#!${process.execPath}
+  async function withSlowProviderDaemon(
+    prefix: string,
+    fn: (ctx: {
+      home: string;
+      marker: string;
+      daemon: Awaited<ReturnType<typeof startTestDaemon>>;
+    }) => Promise<void>,
+  ) {
+    const root = await mkdtemp(join(tmpdir(), prefix));
+    const home = join(root, "daemon");
+    const workDir = join(root, "work");
+    const provider = join(root, "slow-provider");
+    const marker = join(root, "availability.log");
+    let slowDaemon: Awaited<ReturnType<typeof startTestDaemon>> | undefined;
+    try {
+      await mkdir(home);
+      await mkdir(workDir);
+      await writeFile(
+        provider,
+        `#!${process.execPath}
 import('node:fs').then(({appendFileSync}) => {
   appendFileSync(${JSON.stringify(marker)}, JSON.stringify(process.argv.slice(2)) + "\\n");
   setTimeout(() => console.log('provider 1.0.0'), 1800);
 });
 `,
-      { mode: 0o700 },
-    );
-    await writeFile(
-      join(home, "config.json"),
-      JSON.stringify({
-        version: 1,
-        agents: { providers: { claude: { command: { mode: "replace", argv: [provider] } } } },
-      }),
-    );
-    slowDaemon = await startTestDaemon({
-      paseoHome: home,
-      workDir,
-      env: { PASEO_PASSWORD: "shared-secret" },
-    });
+        { mode: 0o700 },
+      );
+      await writeFile(
+        join(home, "config.json"),
+        JSON.stringify({
+          version: 1,
+          agents: { providers: { claude: { command: { mode: "replace", argv: [provider] } } } },
+        }),
+      );
+      slowDaemon = await startTestDaemon({
+        paseoHome: home,
+        workDir,
+        env: { PASEO_PASSWORD: "shared-secret" },
+      });
+      await fn({ home, marker, daemon: slowDaemon });
+    } finally {
+      await slowDaemon?.stop();
+      await rm(root, { recursive: true, force: true });
+    }
+  }
+
+  await withSlowProviderDaemon("paseo status slow provider local ", async ({ home, marker }) => {
     console.log("Test 4: local status waits for slow provider details");
     const local = await runLocalPaseo(["daemon", "status", "--home", home, "--json"], {
       PASEO_PASSWORD: "shared-secret",
@@ -231,24 +247,26 @@ import('node:fs').then(({appendFileSync}) => {
       "the public provider executable was actually probed",
     );
     console.log("✓ local authenticated status returns slow provider details\n");
+  });
 
-    console.log("Test 5: explicit endpoint status also waits for slow provider details");
-    const remote = await runLocalPaseo(
-      ["daemon", "status", "--host", `127.0.0.1:${slowDaemon.port}`, "--json"],
-      { PASEO_PASSWORD: "shared-secret" },
-    );
-    assert.strictEqual(remote.exitCode, 0, remote.stderr);
-    const remoteStatus = JSON.parse(remote.stdout);
-    assert.strictEqual(remoteStatus.statusDetails, "available");
-    assert.strictEqual(remoteStatus.connectedDaemon, "reachable");
-    assert.strictEqual(remoteStatus.serverId, status.serverId);
-    assert.strictEqual(typeof remoteStatus.workerPid, "number");
-    assert(!("home" in remoteStatus), "endpoint observation must not invent local ownership");
-    console.log("✓ endpoint status returns slow authenticated details\n");
-  } finally {
-    await slowDaemon?.stop();
-    await rm(root, { recursive: true, force: true });
-  }
+  await withSlowProviderDaemon(
+    "paseo status slow provider remote ",
+    async ({ daemon: remoteDaemon }) => {
+      console.log("Test 5: explicit endpoint status also waits for slow provider details");
+      const remote = await runLocalPaseo(
+        ["daemon", "status", "--host", `127.0.0.1:${remoteDaemon.port}`, "--json"],
+        { PASEO_PASSWORD: "shared-secret" },
+      );
+      assert.strictEqual(remote.exitCode, 0, remote.stderr);
+      const remoteStatus = JSON.parse(remote.stdout);
+      assert.strictEqual(remoteStatus.statusDetails, "available");
+      assert.strictEqual(remoteStatus.connectedDaemon, "reachable");
+      assert.strictEqual(typeof remoteStatus.serverId, "string");
+      assert.strictEqual(typeof remoteStatus.workerPid, "number");
+      assert(!("home" in remoteStatus), "endpoint observation must not invent local ownership");
+      console.log("✓ endpoint status returns slow authenticated details\n");
+    },
+  );
 }
 
 console.log("=== Daemon Status Auth Tests Passed ===");

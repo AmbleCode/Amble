@@ -2794,6 +2794,8 @@ export class Session {
         getProviderAvailability: (provider) => this.agentManager.getProviderAvailability(provider),
         ambleRoutingProvider: () => this.ambleRoutingProviderEntry(),
         authorizeProviderSetup: (source) => this.authorizeProviderSetup(source),
+        invalidateProviderAvailability: (provider) =>
+          this.agentManager.invalidateProviderAvailability(provider),
         listDraftControls: (config) => this.agentManager.listDraftControls(config),
       },
       providerSnapshotManager,
@@ -3055,7 +3057,8 @@ export class Session {
         "Terminal directories": this.terminalController.getMetrics().directorySubscriptionCount,
         "Terminal output": this.terminalController.getMetrics().streamSubscriptionCount,
       }),
-      listProviderAvailability: () => this.agentManager.listProviderAvailability(),
+      listProviderAvailability: (availabilityOptions) =>
+        this.agentManager.listProviderAvailability(availabilityOptions),
       getTerminalsUnavailable: () => terminalManager?.getUnavailableError?.()?.message ?? null,
       listAgents: () => this.agentManager.listAgents(),
       listProjects: () => this.projectRegistry.list(),

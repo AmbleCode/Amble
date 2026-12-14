@@ -646,6 +646,7 @@ function wrapClientProvider(
 ): AgentClient {
   const listImportableSessions = inner.listImportableSessions?.bind(inner);
   const importSession = inner.importSession?.bind(inner);
+  const listCommands = inner.listCommands?.bind(inner);
   const listControls = inner.listControls?.bind(inner);
   const checkDirectModel = (model: string | null | undefined) => {
     if (directModelProvider && (!model || !model.startsWith(`${directModelProvider}/`)))
@@ -765,6 +766,14 @@ function wrapClientProvider(
           })
       : undefined,
     effectiveOptions: (own) => withDefaults(own) ?? {},
+    listCommands: listCommands
+      ? async (config) =>
+          await listCommands({
+            ...config,
+            provider: inner.provider,
+            providerOptions: withDefaults(config.providerOptions),
+          })
+      : undefined,
     listControls: listControls
       ? async (config) =>
           await listControls({

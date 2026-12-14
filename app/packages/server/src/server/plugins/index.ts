@@ -71,6 +71,7 @@ import {
 } from "./migrated-features.js";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 
+const USAGE_DISCOVERY_TTL_MS = 60_000;
 const BUILTIN_PROVIDER_ID_SET: ReadonlySet<string> = new Set(BUILTIN_PROVIDER_IDS);
 
 interface PluginRuntimePort {
@@ -205,6 +206,7 @@ export class PluginService {
       dependencies.usageAgents,
       20_000,
       60_000,
+      USAGE_DISCOVERY_TTL_MS,
     );
     this.tunnelManager = dependencies.tunnelManager ?? null;
     this.runtime =
@@ -214,6 +216,7 @@ export class PluginService {
         migratedFeatures: this.migratedFeatures,
         settingsDirectory: dependencies.settingsDirectory,
         onSettingsChanged: (pluginId, settingsId) => {
+          this.usageSources.invalidateDiscovery();
           for (const listener of this.settingsListeners) listener(pluginId, settingsId);
         },
         onTunnelProvidersChanged: (pluginId) => {
@@ -500,6 +503,8 @@ export class PluginService {
     } catch (error) {
       this.logger.error({ err: error }, "Failed to register bundled add-ons");
     }
+    // A changed provider setting can change which accounts a usage source finds.
+    this.configStore.onFieldChange("providers", () => this.usageSources.invalidateDiscovery());
     const config = this.configStore.get();
     // Add-ons are always on: the retired per-computer `pluginsEnabled` switch no longer
     // gates installed plugins. Each plugin's own `enabled` state still applies.
@@ -1455,6 +1460,7 @@ export class PluginService {
   }
 
   private notifyProviderRegistrations(): void {
+    this.usageSources.invalidateDiscovery();
     for (const listener of this.providerListeners) listener();
   }
 
