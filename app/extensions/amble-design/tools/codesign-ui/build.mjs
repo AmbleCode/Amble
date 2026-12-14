@@ -27,15 +27,20 @@ const build = esbuild.build ?? esbuild.default.build;
 const ui = (name) => path.join(root, "ui-src", name);
 /** Relative imports in upstream that Amble answers itself: [importer, specifier, replacement]. */
 const REPLACED = [
-  ["App.tsx", "./components/Sidebar", ui("amble-chat.tsx")],
+  ["App.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
+  ["PreviewPane.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
+  ["CommentsPanel.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
   ["App.tsx", "./components/Settings", ui("stubs.tsx")],
   ["App.tsx", "./components/UpdateBanner", ui("stubs.tsx")],
   ["App.tsx", "./components/PermissionDialog", ui("stubs.tsx")],
   ["App.tsx", "./components/diagnostics/ReportEventDialog", ui("stubs.tsx")],
   ["App.tsx", "./hooks/useUpdateWiring", ui("stubs.tsx")],
   ["App.tsx", "./hooks/useKeyboard", ui("scoped-keyboard.ts")],
+  ["PreviewToolbar.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
+  ["FilesTabView.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
   ["TopBar.tsx", "./ModelSwitcher", ui("stubs.tsx")],
   ["TopBar.tsx", "./LanguageToggle", ui("stubs.tsx")],
+  ["TopBar.tsx", "./ThemeToggle", ui("stubs.tsx")],
   ["store.ts", "./store/slices/theme", ui("scoped-theme.ts")],
 ];
 
@@ -49,14 +54,139 @@ function workspacePackage(specifier) {
   return path.join(directory, typeof target === "string" ? target : target.import);
 }
 
+/** Upstream's own name never reaches the screen; its licence credit stays in the notices. */
+const rename = (text) =>
+  text.replace(/Open ?CoDesign|open-codesign(?![:/])|\bCoDesign\b/g, "Amble Design");
+
+/** Small changes to upstream's source: Amble's shape and colours where upstream hardcodes them. */
+const REWRITES = {
+  // Focus the artifact tab when an existing design has a readable preview.
+  "designs.ts": [
+    [
+      /(canvasTabs: source\s+\? \[\.\.\.DEFAULT_CANVAS_TABS, \{ kind: .file., path: source\.path \}\]\s+: DEFAULT_CANVAS_TABS,\s+activeCanvasTab: )0/,
+      "$1source ? 1 : 0",
+    ],
+  ],
+  "App.tsx": [
+    [/^import .*from '\.\/components\/(ChatSidebarFrame|Sidebar)';\r?\n/gm, ""],
+    [/^import \{ useAgentStream \}.*\r?\n|^  useAgentStream\(\);\r?\n/gm, ""],
+    [/^import /, 'import { sendDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const (?:sidebarCollapsed|setSidebarCollapsed) = .*\r?\n/gm, ""],
+    [
+      /  const \[prefillPrompt,[\s\S]*?const \[isResizing, setIsResizing\] = useState\(false\);/,
+      "",
+    ],
+    [/  const onResizeStart = useCallback\([\s\S]*?\n  \}, \[\]\);/, ""],
+    [
+      /  const prefillComposer = useCallback\([\s\S]*?\n  \);/,
+      "  const handOffPrompt = (text: string) => void sendDesignRequest(text);",
+    ],
+    [/\bprefillComposer\b/g, "handOffPrompt"],
+    [/              \{isResizing && [^\n]*\n[\s\S]*?<\/ChatSidebarFrame>\n/, ""],
+    ["Suspense, useCallback,", "Suspense,"],
+  ],
+  "PreviewPane.tsx": [
+    [/^import /, 'import { sendDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
+    ["queueCommentForPrompt(result.row.id);", "await sendDesignRequest('', result.row.id);"],
+  ],
+  "CommentsPanel.tsx": [
+    [/^import /, 'import { sendDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
+    ["queueCommentForPrompt(c.id);", "void sendDesignRequest('', c.id);"],
+    [
+      /\{queued \? t\('comments.panel.addedToChat'\) : t\('comments.panel.sendToChat'\)\}/g,
+      '"Send to chat"',
+    ],
+  ],
+  "CommentBubble.tsx": [[/t\('commentBubble.sendToChat'\)/g, "'Save and send to chat'"]],
+  "FilesTabView.tsx": [
+    [/^import /, 'import { usePreviewInspector } from "./AmblePreviewActions";\nimport '],
+    [
+      "const [inspectorCollapsed, setInspectorCollapsed] = useState(false);",
+      "const [inspectorCollapsed, setInspectorCollapsed] = usePreviewInspector();",
+    ],
+    [
+      'className="relative flex min-h-0 flex-1"',
+      'className="amble-design-file-preview relative flex min-h-0 flex-1"',
+    ],
+    [
+      'className="relative flex h-full min-h-0"',
+      'className="amble-design-files relative flex h-full min-h-0"',
+    ],
+  ],
+  "InspectorPanel.tsx": [
+    [
+      'className="flex h-full w-[40px]',
+      'className="amble-design-inspector amble-design-inspector-collapsed flex h-full w-[40px]',
+    ],
+    [
+      'className="flex h-full min-h-0 w-[300px]',
+      'className="amble-design-inspector flex h-full min-h-0 w-[300px]',
+    ],
+  ],
+  "PreviewToolbar.tsx": [
+    [
+      "import './PreviewToolbar.css';",
+      "import './PreviewToolbar.css';\nimport { PreviewActions } from './AmblePreviewActions';",
+    ],
+    [
+      /(<div className="codesign-preview-toolbar">)([\s\S]*?)(\n      \{toastMessage && \(.*?\n      \)\})/s,
+      "$1$3\n      <PreviewActions>$2",
+    ],
+    [
+      "      <PreviewToolbarMenu\n        label={t('preview.zoom')}",
+      "      <div className=\"amble-design-zoom\"><PreviewToolbarMenu\n        label={t('preview.zoom')}",
+    ],
+    [
+      "      </PreviewToolbarMenu>\n      <PreviewToolbarMenu",
+      "      </PreviewToolbarMenu></div>\n      <PreviewToolbarMenu",
+    ],
+    [
+      "      </PreviewToolbarMenu>\n    </div>",
+      "      </PreviewToolbarMenu></PreviewActions>\n    </div>",
+    ],
+  ],
+  "TopBar.tsx": [
+    ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],
+    ["paddingLeft: 'var(--size-titlebar-pad-left)',", ""],
+    ["'1px solid oklch(0.22 0.025 50 / 0.08)'", "'1px solid var(--color-border)'"],
+    [/'oklch\(0\.22 0\.025 50 \/ 0\.2\)'/g, "'var(--color-text-muted)'"],
+  ],
+  "EmptyState.tsx": [['alt="Open CoDesign"', 'alt=""']],
+  "system-notifications.ts": [["'Open CoDesign'", "'Amble Design'"]],
+  "Button.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
+  "IconButton.tsx": [["rounded-[var(--radius-md)]", "rounded-full"]],
+};
+
+function rewrite(file, source) {
+  return (REWRITES[path.basename(file)] ?? []).reduce((text, [from, to]) => {
+    const next = text.replace(from, to);
+    if (next === text) throw new Error(`${path.basename(file)} no longer contains ${from}`);
+    return next;
+  }, source);
+}
+
 const stylesheets = new Set([path.join(renderer, "index.css")]);
 
 const plugin = {
   name: "codesign-ui",
   setup(b) {
-    b.onResolve({ filter: /^@open-codesign\// }, (args) =>
-      args.path.endsWith(".css") ? null : { path: workspacePackage(args.path) },
-    );
+    b.onResolve({ filter: /^@open-codesign\// }, (args) => {
+      if (args.path.endsWith(".css")) return null;
+      if (args.path === "@open-codesign/ui" && path.basename(args.importer) === "TopBar.tsx") {
+        return { path: ui("topbar-ui.tsx") };
+      }
+      return { path: workspacePackage(args.path) };
+    });
+    b.onLoad({ filter: /[\\/]locales[\\/][\w-]+\.json$/ }, (args) => ({
+      contents: JSON.stringify(
+        JSON.parse(readFileSync(args.path, "utf8"), (_key, value) =>
+          typeof value === "string" ? rename(value) : value,
+        ),
+      ),
+      loader: "json",
+    }));
     b.onResolve({ filter: /^\.\.\/upstream\// }, (args) =>
       b.resolve(`./${args.path.slice("../upstream/".length)}`, {
         kind: args.kind,
@@ -88,13 +218,13 @@ const plugin = {
       contents: existsSync(args.path) ? readFileSync(args.path, "utf8") : "",
       loader: "text",
     }));
-    // Amble's boundary: a preview of untrusted design HTML never shares the app's origin.
-    b.onLoad({ filter: /\.tsx$/ }, (args) => {
+    b.onLoad({ filter: /(?:\.tsx|[\\/](?:system-notifications|designs)\.ts)$/ }, (args) => {
       if (!args.path.startsWith(upstream)) return null;
-      const source = readFileSync(args.path, "utf8");
+      const source = rewrite(args.path, readFileSync(args.path, "utf8"));
       return {
+        // Keep untrusted design HTML on a separate origin.
         contents: source.replace(/sandbox="allow-[^"]*"/g, 'sandbox="allow-scripts allow-forms"'),
-        loader: "tsx",
+        loader: args.path.endsWith(".tsx") ? "tsx" : "ts",
       };
     });
     b.onResolve({ filter: /^codesign:styles$/ }, () => ({ path: "styles", namespace: "styles" }));
@@ -170,6 +300,7 @@ async function compileStyles() {
     ...[...stylesheets].map((file) =>
       readFileSync(file, "utf8").replace(/^@(import|source)\b[^;]*;/gm, ""),
     ),
+    readFileSync(ui("amble-look.css"), "utf8"),
   ].join("\n");
   const compiler = await compile(input, { base: here, onDependency: () => {} });
   const scanner = new Scanner({
@@ -178,27 +309,6 @@ async function compileStyles() {
     ),
   });
   return compiler.build(scanner.scan());
-}
-
-function fonts() {
-  const faces = [
-    ["Geist Variable", "geist", "100 900"],
-    ["Fraunces Variable", "fraunces", "100 900"],
-    ["JetBrains Mono Variable", "jetbrains-mono", "100 800"],
-  ];
-  return faces
-    .map(([family, name, weight]) => {
-      const file = path.join(
-        modules,
-        "@fontsource-variable",
-        name,
-        "files",
-        `${name}-latin-wght-normal.woff2`,
-      );
-      const data = readFileSync(file).toString("base64");
-      return `@font-face{font-family:"${family}";font-style:normal;font-display:swap;font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2")}`;
-    })
-    .join("\n");
 }
 
 const outfile = path.join(root, "client/codesign/generated/ui.cjs");
@@ -218,6 +328,8 @@ const result = await build({
   external: ["react", "react/jsx-runtime"],
   define: {
     "process.env.NODE_ENV": '"production"',
+    // Each instance is loaded with its own bridge instead of sharing a global.
+    "window.codesign": "__amble.api",
     "import.meta.env.DEV": "false",
     "import.meta.env.PROD": "true",
     // Upstream's Vite config injects its own version.
@@ -229,12 +341,7 @@ const result = await build({
 });
 /** The licence texts of everything inside the generated file travel beside it. */
 function notices(inputs) {
-  const packages = new Set([
-    path.join(modules, "tailwindcss"),
-    ...["geist", "fraunces", "jetbrains-mono"].map((name) =>
-      path.join(modules, "@fontsource-variable", name),
-    ),
-  ]);
+  const packages = new Set([path.join(modules, "tailwindcss")]);
   for (const input of Object.keys(inputs)) {
     const parts = path.resolve(input).split(path.sep);
     const at = parts.lastIndexOf("node_modules");
@@ -261,7 +368,7 @@ writeFileSync(
   path.join(path.dirname(outfile), "THIRD-PARTY-NOTICES.txt"),
   notices(result.metafile.inputs),
 );
-const css = `${fonts()}\n${scope(await compileStyles())}`;
+const css = scope(await compileStyles());
 const code = result.outputFiles[0].text.replace('"__CODESIGN_STYLES__"', () => JSON.stringify(css));
 if (code === result.outputFiles[0].text) throw new Error("Style placeholder was not found");
 if (
@@ -269,10 +376,13 @@ if (
 ) {
   throw new Error("A preview sandbox still grants same-origin");
 }
-// Wrapped so requiring the file is cheap and runs nothing until the preview is opened.
+if (/(window|globalThis)\??\.codesign\b/.test(code)) {
+  throw new Error("The interface still reads a shared window.codesign");
+}
+// Wrapped so requiring the file is cheap and runs nothing until Design is opened.
 writeFileSync(
   outfile,
-  `// Generated by tools/codesign-ui/build.mjs from Open CoDesign. Do not edit or commit.\nexports.load = function () {\nvar module = { exports: {} };\nvar exports = module.exports;\n${code}\nreturn module.exports;\n};\n`,
+  `// Generated by tools/codesign-ui/build.mjs from Open CoDesign. Do not edit or commit.\nexports.load = function (__amble) {\nvar module = { exports: {} };\nvar exports = module.exports;\n${code}\nreturn module.exports;\n};\n`,
 );
 console.log(
   `ui.js ${(code.length / 1024).toFixed(0)} kB, styles ${(css.length / 1024).toFixed(0)} kB`,

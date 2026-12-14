@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { VideoEditorPanel } from "../../../../../../extensions/video-editor/client/panel";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
@@ -18,6 +18,9 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     const handler = fixture.handlers[contract.name];
     if (!handler) throw new Error(`UNMOCKED_RPC ${contract.name}`);
@@ -571,22 +574,14 @@ function agentHtml(heading: string) {
   return themedHtml(heading, "#fff7ed", "#431407", "#ea580c");
 }
 
-test("Design gallery shows real thumbnails for several designs", async () => {
-  installDesignHandlers(true, { count: 8, presets: true });
-  const errors = await mount(AmbleDesignPanel, { dark: true });
-  expect(errors).toEqual([]);
-  expect(container!.querySelectorAll("iframe").length).toBe(8);
-  expect(container!.querySelector("iframe")?.getAttribute("sandbox")).toBe("");
-  await shot("design-gallery-dark");
-});
-
-test("Design studio shows the toolbar, a full-stage preview and tabs", async () => {
+test("Design studio shows the toolbar, a full-stage preview and a way back", async () => {
   installDesignHandlers(true, { count: 8, presets: true });
   const errors = await mount(AmbleDesignPanel, { dark: true });
   await openDesign("Landing page");
-  await page.getByRole("tab", { name: "Designs", exact: true }).click();
+  await page.getByRole("button", { name: "Back to designs" }).click();
   await openDesign("Pitch deck");
-  await page.getByRole("tab", { name: "Landing page", exact: true }).click();
+  await page.getByRole("button", { name: "Back to designs" }).click();
+  await openDesign("Landing page");
   await new Promise((resolve) => setTimeout(resolve, 600));
   expect(errors).toEqual([]);
   expect(previewSource("Landing page")).toContain("Build apps from your phone");
@@ -618,7 +613,7 @@ test("Design create dialog offers type cards, design systems and templates", asy
   await shot("design-create-dark");
 });
 
-test("Design opens a design system kit as a read-only tab", async () => {
+test("Design opens a design system kit read-only", async () => {
   installDesignHandlers(true, { count: 3, presets: true });
   fixture.handlers.get_design_preset = (input) => ({
     preset: { ...DESIGN_PRESETS.systems[0], files: ["system/kit.html"] },
@@ -629,12 +624,12 @@ test("Design opens a design system kit as a read-only tab", async () => {
     },
   });
   await mount(AmbleDesignPanel, { dark: true });
-  // The redesign moved bundled systems to the hub's Design systems tab; View kit opens the tab.
-  await page.getByRole("button", { name: "Design systems", exact: true }).click();
-  await expect.element(page.getByText("Claude", { exact: true }).first()).toBeVisible();
-  await page.getByRole("button", { name: "View kit" }).first().click();
+  // Bundled systems are chosen in the New design dialog; View kit opens one read-only.
+  await page.getByRole("button", { name: "New design" }).first().click();
+  await page.getByText("Claude", { exact: true }).first().click();
+  await page.getByRole("button", { name: "View kit" }).click();
   await new Promise((resolve) => setTimeout(resolve, 800));
-  expect(container!.textContent).toContain("Kit: Claude");
+  expect(container!.textContent).toContain("Kit preview: Claude");
   expect(previewSource("Claude kit")).toContain("Claude kit");
 });
 
@@ -796,15 +791,12 @@ test("Design Keep mine saves over the agent edit", async () => {
 test("Design compact layout opens a design full width with a back path", async () => {
   installDesignHandlers(true, { count: 4, presets: true });
   const errors = await mount(AmbleDesignPanel, { dark: false, compact: true });
-  await shot("design-gallery-light-compact");
   await openDesign("Landing page");
   expect(errors).toEqual([]);
-  expect(container!.textContent).toContain("Designs");
   await shot("design-studio-light-compact");
   await page.getByRole("button", { name: "Back to designs" }).click();
   await new Promise((resolve) => setTimeout(resolve, 400));
   expect(container!.textContent).toContain("Pitch deck");
-  expect(container!.querySelector('input[placeholder="Search designs"]')).not.toBeNull();
 });
 
 test("Design light theme studio", async () => {
@@ -818,48 +810,6 @@ test("Design light theme studio", async () => {
 
 const LONG_TITLE =
   "A very long design name that keeps going and going to prove the hub tabs, cards and toast cope";
-
-test("Design hub tabs switch between recent, your designs, examples and design systems", async () => {
-  installDesignHandlers(true, { count: 8, presets: true });
-  const errors = await mount(AmbleDesignPanel, { dark: false });
-  const thumbnails = () => container!.querySelectorAll("iframe").length;
-
-  // Your designs is the default: every design, the search box and the kind filters.
-  expect(thumbnails()).toBe(8);
-  expect(container!.querySelector('input[aria-label="Search designs"]')).not.toBeNull();
-
-  // Recent keeps only the latest edits and drops the search and filters.
-  await page.getByRole("button", { name: "Recent", exact: true }).click();
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  expect(thumbnails()).toBe(6);
-  expect(container!.querySelector('input[aria-label="Search designs"]')).toBeNull();
-
-  // Examples lists catalogue templates as thumbnails; Design systems lists systems the same way
-  // and can be searched.
-  await page.getByRole("button", { name: "Examples", exact: true }).click();
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  expect(container!.textContent).toContain("Slide deck for investors");
-  expect(container!.textContent).toContain("Use template");
-  expect(thumbnails()).toBe(10);
-
-  await page.getByRole("button", { name: "Design systems", exact: true }).click();
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  expect(container!.textContent).toContain("Linear");
-  expect(thumbnails()).toBe(6);
-  await shot("design-systems-light");
-  await page.getByLabelText("Search design systems").fill("stripe");
-  await new Promise((resolve) => setTimeout(resolve, 300));
-  expect(container!.textContent).toContain("Stripe");
-  expect(container!.textContent).not.toContain("Notion tokens");
-  expect(thumbnails()).toBe(1);
-
-  // Back on Your designs nothing was lost.
-  await page.getByRole("button", { name: "Your designs", exact: true }).click();
-  await new Promise((resolve) => setTimeout(resolve, 400));
-  expect(thumbnails()).toBe(8);
-  expect(errors).toEqual([]);
-  await shot("design-hub-light");
-});
 
 test("Design hub keeps a very long design name inside the layout", async () => {
   installDesignHandlers(true, { count: 3, presets: true });
@@ -880,8 +830,8 @@ test("Design toast shows a notice, dismisses on request and on its own", async (
   await page.getByRole("button", { name: "Tweaks", exact: true }).click();
   await new Promise((resolve) => setTimeout(resolve, 300));
 
-  // The tweaks panel's "copy request" button raises a notice.
-  await page.getByRole("button", { name: "Copy request for an agent" }).click();
+  // The tweaks panel's "send to chat" button raises a notice.
+  await page.getByRole("button", { name: "Send to chat" }).click();
   await new Promise((resolve) => setTimeout(resolve, 300));
   const toast = () => container!.querySelector('[role="alert"]');
   expect(toast()?.textContent).toContain("Request copied");
@@ -894,7 +844,7 @@ test("Design toast shows a notice, dismisses on request and on its own", async (
   expect(toast()).toBeNull();
 
   // Otherwise it goes away by itself.
-  await page.getByRole("button", { name: "Copy request for an agent" }).click();
+  await page.getByRole("button", { name: "Send to chat" }).click();
   await new Promise((resolve) => setTimeout(resolve, 300));
   expect(toast()).not.toBeNull();
   await new Promise((resolve) => setTimeout(resolve, 4300));

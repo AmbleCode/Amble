@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import { applyDirectEdits } from "../../../../../../extensions/amble-design/shared/direct-edit";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -22,6 +22,9 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     const handler = fixture.handlers[contract.name];
     if (!handler) throw new Error(`UNMOCKED_RPC ${contract.name}`);
@@ -382,7 +385,7 @@ test("Export menu offers design tokens, and a design without variables explains 
   await page.getByText("CSS tokens").click();
   await expect.element(page.getByText("Saved edit-lab-tokens.css (2 tokens)")).toBeVisible();
   // The responsive page declares no custom properties.
-  await page.getByRole("tab", { name: "Designs", exact: true }).click();
+  await page.getByRole("button", { name: "Back to designs" }).click();
   await page.getByRole("button", { name: /^Responsive page, / }).click();
   await page.getByRole("button", { name: "Export" }).click();
   await page.getByText("JSON tokens").click();
@@ -490,7 +493,7 @@ test("Variants: branch a design, compare it side by side, and use the variant", 
   expect(errors).toEqual([]);
 });
 
-test("Variants: the gallery says which design a variant came from, and stopping compare restores the preview", async () => {
+test("Variants: stopping compare restores the preview", async () => {
   installVariantHandlers();
   await mount({ dark: false });
   await openEditLab();
@@ -504,7 +507,4 @@ test("Variants: the gallery says which design a variant came from, and stopping 
   await expect
     .poll(() => container!.querySelector('iframe[title="Edit lab variant"]'))
     .not.toBeNull();
-  await page.getByRole("tab", { name: "Designs", exact: true }).click();
-  await expect.element(page.getByText("variant of Edit lab", { exact: false })).toBeVisible();
-  await shot("variants-gallery-light");
 });
