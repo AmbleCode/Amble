@@ -125,7 +125,8 @@ const SURFACE_STYLES = {
 };
 // The space between the search field and the list card under it.
 function searchToCardGap() {
-  const field = page.getByTestId("ai-documents-search").element();
+  // The test id is on the text input; its parent draws the field's border.
+  const field = page.getByTestId("ai-documents-search").element().parentElement!;
   const card = page.getByTestId("ai-documents-list").element().parentElement!;
   return card.getBoundingClientRect().top - field.getBoundingClientRect().bottom;
 }
