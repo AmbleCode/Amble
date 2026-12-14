@@ -174,29 +174,38 @@ async function submitMessageWithImage(page: Page, prompt: string): Promise<Locat
   const composer = page.getByRole("textbox", { name: "Message agent..." }).first();
   await composer.fill(prompt);
   await composer.press("Enter");
-  const nextFrame = await page.evaluate(
-    (submittedPrompt) =>
-      new Promise<{ rowPresent: boolean; workingPresent: boolean }>((resolve) => {
+  const nextFrame = await composer.evaluate(
+    (composerElement, submittedPrompt) =>
+      new Promise<{
+        rowPresent: boolean;
+        workingPresent: boolean;
+        composerValue: string | null;
+        attachmentPresent: boolean;
+      }>((resolve) => {
         requestAnimationFrame(() => {
           const rows = Array.from(document.querySelectorAll('[data-testid="user-message"]'));
+          const composerInput = composerElement as HTMLInputElement | HTMLTextAreaElement;
           resolve({
             rowPresent: rows.some((row) => row.textContent?.includes(submittedPrompt)),
             workingPresent: Boolean(
               document.querySelector('[data-testid="turn-working-indicator"]'),
+            ),
+            composerValue: composerInput.value,
+            attachmentPresent: Boolean(
+              document.querySelector('[data-testid="composer-image-attachment-pill"]'),
             ),
           });
         });
       }),
     prompt,
   );
-  // The row is on screen at once; the composer keeps the draft until the host accepts the send.
-  expect(nextFrame).toEqual({ rowPresent: true, workingPresent: true });
+  expect(nextFrame).toEqual({
+    rowPresent: true,
+    workingPresent: true,
+    composerValue: "",
+    attachmentPresent: false,
+  });
   return page.getByTestId("user-message").filter({ hasText: prompt }).last();
-}
-
-async function expectDraftKeptUntilAccepted(page: Page, prompt: string): Promise<void> {
-  await expect(page.getByRole("textbox", { name: "Message agent..." }).first()).toHaveValue(prompt);
-  await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(1);
 }
 
 async function expectDraftConsumed(page: Page): Promise<void> {
@@ -577,7 +586,6 @@ async function expectCompletedSubmissionClearsAfterMissedRunningTransition(
     gate.holdNextClientRequest("send_agent_message_request");
     const userMessage = await submitImageOnlyMessage(page);
     await gate.waitForHeldClientRequest();
-    await expect(page.getByTestId("composer-image-attachment-pill")).toHaveCount(1);
     gate.setServerMessageSuppressed("agent_status", true);
     gate.setServerMessageSuppressed("agent_update", true);
     gate.releaseHeldClientRequest();
@@ -622,7 +630,6 @@ async function expectProviderAcknowledgementBeforeRpcAcceptanceSettlesSubmission
     await gate.waitForHeldServerMessage();
     await gate.waitForAgentStreamItem("user_message");
     await gate.waitForAgentStreamEvent("turn_started");
-    await expectDraftKeptUntilAccepted(page, prompt);
     gate.releaseHeldServerMessage();
     await expectDraftConsumed(page);
     await expect(userMessage).toHaveAttribute("aria-busy", "false");
@@ -743,7 +750,6 @@ async function expectCanonicalOrderWinsAcrossOverlappingClients(
     await expect(remoteRow).toBeVisible();
 
     const userMessageCount = gate.getAgentStreamItemCount("user_message");
-    await expectDraftKeptUntilAccepted(page, localPrompt);
     gate.releaseHeldClientRequest();
     await gate.waitForAgentStreamItem("user_message", userMessageCount + 1);
     await expectDraftConsumed(page);
@@ -903,7 +909,6 @@ async function beginDraftCreateSubmission(
   await scenario.agentCreatedDelay.waitForCreateRequest();
   await scenario.agentCreatedDelay.waitForDelayedCreatedStatus();
   await expectPendingSubmission(page, userMessage);
-  await expectDraftKeptUntilAccepted(page, prompt);
   return { prompt, userMessage };
 }
 

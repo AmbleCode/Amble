@@ -164,7 +164,6 @@ import {
   assertManagerSubmission,
   useManagerConversationRole,
 } from "@/features/manager-suite/manager/project/composer/index";
-import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { readAgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
 import { isImmediateProviderCommand } from "./provider-commands";
 import {
@@ -2138,8 +2137,7 @@ function ComposerContentImpl({
     [serverId, setQueuedMessages],
   );
 
-  // The mounted flag and the live target let a submission that outlives navigation consume
-  // only the draft it was started from.
+  // A send that outlives navigation may only put its message back into the draft it came from.
   const composerMounted = useRef(true);
   useEffect(() => {
     composerMounted.current = true;
@@ -2147,50 +2145,25 @@ function ComposerContentImpl({
       composerMounted.current = false;
     };
   }, []);
-  const submissionTargetRef = useRef({ serverId, agentId, workspaceId, textSource, attachments });
-  submissionTargetRef.current = { serverId, agentId, workspaceId, textSource, attachments };
-  const captureDraftAcceptance = useCallback(
-    (text: string, submitted: ComposerAttachment[]) => {
-      const isCurrent = () =>
-        composerMounted.current &&
-        submissionTargetRef.current.serverId === serverId &&
-        submissionTargetRef.current.agentId === agentId &&
-        submissionTargetRef.current.workspaceId === workspaceId &&
-        submissionTargetRef.current.textSource === textSource;
-      return captureAcceptedComposerDraft({
-        owner: textSource,
-        // The editor trims the dispatch payload, while persistence owns the raw draft.
-        // Capture that exact raw value only when it represents the submitted text.
-        text: (() => {
-          const liveText = messageInputRef.current?.getText() ?? textSource.getSnapshot();
-          return liveText.trim() === text.trim() ? liveText : text;
-        })(),
-        attachments: composerWorkspaceAttachment.userAttachmentsOnly(submitted),
-        isCurrent,
-        readCurrentText: () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
-        readCurrentAttachments: () => submissionTargetRef.current.attachments,
-        clearDraft,
-        replaceText: replaceUserInput,
-        setAttachments: setSelectedAttachments,
-      });
+  const submissionTargetRef = useRef(textSource);
+  submissionTargetRef.current = textSource;
+  const setSubmittedText = useCallback(
+    (text: string) => {
+      const isCurrent = composerMounted.current && submissionTargetRef.current === textSource;
+      (isCurrent ? replaceUserInput : onChangeText)(text);
     },
-    [
-      agentId,
-      clearDraft,
-      replaceUserInput,
-      serverId,
-      setSelectedAttachments,
-      textSource,
-      workspaceId,
-    ],
+    [onChangeText, replaceUserInput, textSource],
   );
+  const emptyComposer = useCallback(() => {
+    setSubmittedText("");
+    setSelectedAttachments([]);
+  }, [setSelectedAttachments, setSubmittedText]);
 
   const queueMessage = useCallback(
     (
       queuedMessage: string,
       queuedAttachments: ComposerAttachment[],
       submittedTaskMode: PromptTaskModeId = taskModeRef.current,
-      draftText = queuedMessage,
     ) => {
       const result = queueComposerMessage({
         agentId,
@@ -2201,19 +2174,11 @@ function ComposerContentImpl({
       });
       if (!result.queued) return false;
 
-      captureDraftAcceptance(draftText, queuedAttachments)();
       resetSuppression();
       clearSentAttachments(queuedAttachments);
       return true;
     },
-    [
-      agentId,
-      appCommands,
-      captureDraftAcceptance,
-      clearSentAttachments,
-      queueWriter,
-      resetSuppression,
-    ],
+    [agentId, appCommands, clearSentAttachments, queueWriter, resetSuppression],
   );
 
   const sendMessageWithContent = useCallback(
@@ -2224,7 +2189,6 @@ function ComposerContentImpl({
       run?: { taskMode: PromptTaskModeId; orchestration?: TaskModeOrchestrationHint },
       queueOnly = false,
     ) => {
-      const acceptDraft = captureDraftAcceptance(outgoingMessage, outgoingAttachments);
       if (sharedEditEntry) {
         if (outgoingAttachments.length) {
           setSendError(
@@ -2232,13 +2196,17 @@ function ComposerContentImpl({
           );
           return;
         }
+        const editedRevision = getDraftRevision();
         const accepted = await submitSharedEdit(
           buildTaskModePrompt({ mode: taskModeRef.current, text: outgoingMessage }),
           !queueOnly && (!isAgentRunning || Boolean(forceSend)),
           activeSendBehavior === "steer" ? "steer" : "interrupt",
         );
         if (accepted) {
-          acceptDraft();
+          if (getDraftRevision() === editedRevision) {
+            emptyComposer();
+            clearDraft("sent");
+          }
           setSendError(null);
           onMessageSent?.();
         }
@@ -2254,27 +2222,19 @@ function ComposerContentImpl({
             ? false
             : isNativeControl(outgoingMessage, outgoingAttachments) || forceSend,
         submitBehavior,
-        // The draft is consumed only once the host accepts the send, and only for the
-        // conversation it was typed in, even if the person navigated away meanwhile.
-        preserveUntilAccepted: true,
-        acceptDraft: submitBehavior === "preserve-and-lock" ? undefined : acceptDraft,
-        isCurrent: () =>
-          composerMounted.current && submissionTargetRef.current.textSource === textSource,
         isAgentRunning,
         // Parent-managed submits are still valid submit paths even when the
         // transport is disconnected, because the parent decides the failure mode.
         canSubmit: Boolean(sendAgentMessageRef.current || onSubmitMessageRef.current),
         queueMessage: ({ message: queuedText, attachments: queuedAttachments }) =>
-          queueMessage(queuedText, queuedAttachments, run?.taskMode, outgoingMessage),
+          queueMessage(queuedText, queuedAttachments, run?.taskMode),
         submitMessage: async ({ message: submitText, attachments: submitAttachments }) => {
+          if (submitBehavior !== "preserve-and-lock") beginSubmit(submitAttachments);
           await submitMessage(submitText, submitAttachments, run?.taskMode, run?.orchestration);
-        },
-        onAccepted: () => {
-          if (submitBehavior !== "preserve-and-lock") beginSubmit(outgoingAttachments);
         },
         clearDraft,
         getDraftRevision,
-        setUserInput: replaceUserInput,
+        setUserInput: setSubmittedText,
         setAttachments: (nextAttachments) => {
           setSelectedAttachments(composerWorkspaceAttachment.userAttachmentsOnly(nextAttachments));
         },
@@ -2294,16 +2254,16 @@ function ComposerContentImpl({
       activeSendBehavior,
       allowEmptySubmit,
       beginSubmit,
-      captureDraftAcceptance,
       clearDraft,
       completeSubmit,
-      textSource,
+      emptyComposer,
+      getDraftRevision,
       hasExternalContent,
       isAgentRunning,
       onMessageSent,
       queueMessage,
       setSelectedAttachments,
-      replaceUserInput,
+      setSubmittedText,
       sharedEditEntry,
       stagedSwitch,
       submitBehavior,
@@ -2333,16 +2293,24 @@ function ComposerContentImpl({
   // `@Name` goes to that Bot or worker instead of this chat. Only the person's Send and Queue
   // pass through here, never text an agent produced.
   const sendToTagged = useCallback(
-    (text: string, outgoingAttachments: ComposerAttachment[]) =>
-      !sharedEditEntry &&
-      tags.intercept({
+    (text: string, outgoingAttachments: ComposerAttachment[]) => {
+      if (sharedEditEntry) return false;
+      let takenRevision: number | null = null;
+      return tags.intercept({
         text,
         hasAttachments: outgoingAttachments.length > 0,
-        acceptDraft: captureDraftAcceptance(text, outgoingAttachments),
+        takeDraft: () => {
+          emptyComposer();
+          takenRevision = getDraftRevision();
+        },
+        restoreDraft: () => {
+          if (getDraftRevision() === takenRevision) setSubmittedText(text);
+        },
         setError: setSendError,
         setSending: setIsProcessing,
-      }),
-    [sharedEditEntry, tags, captureDraftAcceptance],
+      });
+    },
+    [sharedEditEntry, tags, emptyComposer, getDraftRevision, setSubmittedText],
   );
 
   const handleSubmit = useCallback(
@@ -2735,7 +2703,10 @@ function ComposerContentImpl({
         handleSubmit(payload);
         return;
       }
-      queueMessage(payload.text, outgoingAttachments);
+      if (queueMessage(payload.text, outgoingAttachments)) {
+        emptyComposer();
+        clearDraft("sent");
+      }
     },
     [
       handleSubmit,
@@ -2743,6 +2714,8 @@ function ComposerContentImpl({
       appCommands,
       attachments,
       buildOutgoingAttachments,
+      clearDraft,
+      emptyComposer,
       pluginClientSlashCommands,
       queueMessage,
       runClientSlashCommand,

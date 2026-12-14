@@ -122,8 +122,10 @@ function chatTitle(source: TagSource): string | null {
 export interface TaggedSubmit {
   text: string;
   hasAttachments: boolean;
-  /** Clears exactly the submitted draft, once every tagged chat has it. */
-  acceptDraft(): void;
+  /** Takes the message out of the composer as it is sent. */
+  takeDraft(): void;
+  /** Puts the message back when it could not be delivered. */
+  restoreDraft(): void;
   setError(message: string | null): void;
   setSending(sending: boolean): void;
 }
@@ -170,7 +172,7 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
         // In Bots, one Bot without a chat opens its own composer with the message ready.
         if (router && found.tags.length === 1 && waiting.botId) {
           submit.setError(null);
-          submit.acceptDraft();
+          submit.takeDraft();
           router.route(waiting.botId, found.body);
           return true;
         }
@@ -183,6 +185,7 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
       inFlight.current = true;
       submit.setError(null);
       submit.setSending(true);
+      submit.takeDraft();
       const text = taggedMessage(found.body, chatTitle(source));
       void deliverTags({
         targets: ready,
@@ -199,12 +202,12 @@ export function useComposerTags(input: TagSource & { enabled: boolean }) {
           keepReceipts(source, sent, found.body);
           if (!failed.length) {
             messageIds.current.clear();
-            submit.acceptDraft();
             return undefined;
           }
           const reasons = failed
             .map((row) => `Not sent to ${row.target.name}: ${row.reason}.`)
             .join(" ");
+          submit.restoreDraft();
           submit.setError(`${reasons} Your message is kept; send it again to retry.`);
           return undefined;
         })
