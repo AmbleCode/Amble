@@ -127,8 +127,26 @@ describe("current -> previous release", () => {
       "COMPAT(browserDeviceEmulation): app desktop/browser/automation/handler.ts requires the feature",
     "browser.automation.execute.response":
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
+    // COMPAT(eventTriggerSenders): the client refuses to send a sender limit to a host that does
+    // not advertise features.eventTriggerSenders.
+    "event.triggers.manage.request":
+      "COMPAT(eventTriggerSenders): client/features/amble-client/rpc-settings-bot-tools.ts refuses senders without the feature",
+    // COMPAT(archivedAgentsFilter): the app sorts by `archived_at` only on a host that advertises
+    // features.archivedAgentsFilter.
+    fetch_agents_request:
+      "COMPAT(archivedAgentsFilter): app archived-agents/internal/source.ts canList requires the feature",
+    fetch_agent_history_request:
+      "COMPAT(archivedAgentsFilter): app archived-agents/internal/source.ts canList requires the feature",
+    // COMPAT(artifactPageData): the data.* ops are sent only to a host that advertises
+    // features.artifactPageData.
+    "artifacts.request":
+      "COMPAT(artifactPageData): app features/agent-session/artifacts/ports.ts pageData requires the feature",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(artifactPageData): the data result kinds answer only the data.* ops, which a 0.2.3
+    // client never sends.
+    "artifacts.response":
+      "COMPAT(artifactPageData): data results answer only data.* ops, which 0.2.3 clients never send",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
@@ -191,6 +209,15 @@ describe("current -> previous release", () => {
   // Types 0.2.3 does not know. Requests are sent only by current clients (an unknown request is
   // answered with `unknown_schema`); pushes are withheld from clients that lack the capability.
   const NEW_INBOUND = [
+    // COMPAT(archiveHeads, workspaceArchiveList): the Archived tab asks only hosts that advertise
+    // them (app archived-agents and archived-workspaces).
+    "agent.archive.sync.request",
+    "workspace.archive.list.request",
+    "workspace.archive.sync.request",
+    // COMPAT(agentSetupImport): the client refuses to send it without the feature.
+    "agent.setup.scan.request",
+    // COMPAT(sharedContent): the client sends it only to a host that advertises the feature.
+    "preview.access.content.request",
     // Sent only when the host advertises features.teamMemberAccess.
     "team.member_access.request",
     // Sent only when the host advertises features.agentMemory.
@@ -223,6 +250,13 @@ describe("current -> previous release", () => {
   // client subscribes to. agent.queue.update and agent.timeline.rewind answer a queue request or
   // a rewind the previous client never asks for.
   const NEW_OUTBOUND = [
+    "agent.archive.sync.response",
+    "agent.archive.update",
+    "agent.setup.scan.response",
+    "preview.access.content.response",
+    "workspace.archive.list.response",
+    "workspace.archive.sync.response",
+    "workspace.archive.update",
     "team.member_access.response",
     "agent_memory.apply_change.response",
     "agent_memory.get_state.response",
@@ -248,15 +282,18 @@ describe("current -> previous release", () => {
     "workspace.script.tunnel.open.response",
   ];
 
-  test("the browser messages differ from the previous release only by device emulation", () => {
-    // Drop just the new command: its request and result branches and its name in the registered
-    // command list. Listing a message type above must not hide any other difference in it.
+  test("the browser messages differ from the previous release only by device emulation and the press probe", () => {
+    // Drop just the new commands: their request and result branches and their names in the
+    // registered command list. The app registers each only on a host that advertises its feature
+    // (browserDeviceEmulation, browserPressGuard). Listing a message type above must not hide any other difference in it.
     const withoutEmulateDevice = (schema: unknown) =>
       JSON.parse(JSON.stringify(schema), (_key, value) =>
         Array.isArray(value)
           ? value.filter(
               (item) =>
-                item !== "emulate_device" && item?.properties?.command?.const !== "emulate_device",
+                !["emulate_device", "probe_press"].includes(
+                  item?.properties?.command?.const ?? item,
+                ),
             )
           : value,
       );
