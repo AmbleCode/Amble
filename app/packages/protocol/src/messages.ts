@@ -848,6 +848,9 @@ export const MutableDaemonConfigSchema = z
     autoContextHandoff: z.boolean().optional(),
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
+    // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
+    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),
@@ -924,6 +927,9 @@ export const MutableDaemonConfigPatchSchema = z
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
+    // COMPAT(agentReplyDelivery): added in 0.2.6. Presence advertises the setting; older hosts omit
+    // it and apps neither show nor send it. Declared after ActiveTurnBehavior schemas, hence lazy.
+    agentReplyDelivery: z.lazy(() => AgentActiveTurnBehaviorSchema).optional(),
     // COMPAT(chatArtifacts): days an archived chat keeps its artifacts; 0 keeps them. Absent hosts
     // neither show nor receive the setting.
     chatArtifactRetentionDays: z.number().int().min(0).max(3650).optional(),

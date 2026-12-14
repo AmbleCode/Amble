@@ -129,6 +129,7 @@ async function scenario(
   removalFailures = 0,
   retryDelayMs = 1,
   followLimitMs?: number,
+  replyDelivery?: () => "steer" | "interrupt" | "queue",
 ) {
   const home = directory ?? (await mkdtemp(join(tmpdir(), "finish-recovery-")));
   if (!directory) homes.push(home);
@@ -156,6 +157,7 @@ async function scenario(
     logger: createTestLogger(),
     retryDelayMs,
     ...(followLimitMs === undefined ? {} : { followLimitMs }),
+    ...(replyDelivery ? { replyDelivery } : {}),
   });
   services.push(service);
   await service.start();
@@ -1124,4 +1126,17 @@ describe("suppressing redundant finished notices after an explicit child report"
     await until(() => state.delivery.prompts.length === 1);
     expect(state.delivery.behaviors).toEqual(["steer"]);
   });
+
+  test.each(["interrupt", "queue", "steer"] as const)(
+    "finish notifications follow the host's reply setting: %s",
+    async (behavior) => {
+      const state = await scenario(undefined, 0, 1, undefined, () => behavior);
+      await state.service.register(intent);
+      await until(() => state.observation.waits.length === 1);
+
+      state.observation.waits[0]!.result.resolve(outcome("idle", "child", "All tests passed"));
+      await until(() => state.delivery.prompts.length === 1);
+      expect(state.delivery.behaviors).toEqual([behavior]);
+    },
+  );
 });

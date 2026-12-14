@@ -21,6 +21,7 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
@@ -40,6 +41,7 @@ export const jaDelta = {
   voicePreview: voicePreviewResources.ja,
   botsHeadings: botsHeadingsResources.ja,
   replySpeed: replySpeedResources.ja,
+  agentReplyDelivery: agentReplyDeliveryResources.ja,
   connectionUsage: connectionUsageResources.ja,
   quickAccess: quickAccessResources.ja,
   cloudUsage: cloudUsageResources.ja,

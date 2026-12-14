@@ -100,6 +100,8 @@ const NON_AUTHORITY_DAEMON_KEYS = [
   "autoUpdateProviderClis",
   "autoContextHandoff",
   "autoArchiveFinishedSubagents",
+  // When a child's reply reaches its parent; an older host may safely ignore it.
+  "agentReplyDelivery",
   "loadOnlyVisibleChats",
   // How long a chat keeps its artifacts; it grants and restricts nothing about access.
   "chatArtifactRetentionDays",

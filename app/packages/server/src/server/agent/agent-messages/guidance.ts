@@ -43,3 +43,15 @@ export function describeAgentMessage(admission: Admission): string {
     ? "Steering the running turn. The agent reads your message at its next step and keeps working."
     : "This agent's provider cannot steer, so your message is queued until the running turn ends.";
 }
+
+/**
+ * What an agent message that names no behavior does: the host's "Subagent replies" setting. An
+ * interrupt waits while the recipient has a permission request open, so it is never discarded.
+ */
+export function defaultAgentReplyBehavior(
+  setting: AgentMessageBehavior | undefined,
+  hasPendingPermission: boolean,
+): AgentMessageBehavior {
+  const behavior = setting ?? "steer";
+  return behavior === "interrupt" && hasPendingPermission ? "queue" : behavior;
+}

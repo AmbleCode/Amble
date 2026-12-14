@@ -65,7 +65,11 @@ import { createPeerRuntime, type PeerRuntime } from "./peer/runtime.js";
 import { promptNotificationSource } from "../features/navigation/notifications/index.js";
 import type { SharedPendingQueue } from "../features/queueing/shared-queue/index.js";
 import { type WorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
-import type { AgentMessageBehavior, AgentMessageDelivery } from "./agent/agent-messages/index.js";
+import {
+  defaultAgentReplyBehavior,
+  type AgentMessageBehavior,
+  type AgentMessageDelivery,
+} from "./agent/agent-messages/index.js";
 import { AgentDirectory, type BackgroundVisibility } from "./agent/directory.js";
 import { ConnectedHostSession } from "./connected-hosts/index.js";
 import {
@@ -15113,16 +15117,23 @@ export class Session {
     }
   }
 
-  /** An agent sender's message steers by default (or queues if its provider cannot steer). */
+  /** An agent sender that names no behavior gets the host's "Subagent replies" setting. */
   private agentSenderBehavior(
     requested: AgentActiveTurnBehavior | undefined,
+    recipientId: string,
   ): AgentMessageBehavior {
     // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once client
     // floor >= v0.17.2. Older CLIs and connected hosts send steer for every default agent send,
     // meaning wait for the turn to end, so only their interrupt stays an interrupt.
     if (!this.supports(CLIENT_CAPS.agentActiveTurnBehaviors))
       return requested === "interrupt" ? "interrupt" : "queue";
-    return requested ?? "steer";
+    return (
+      requested ??
+      defaultAgentReplyBehavior(
+        this.daemonConfigStore.get().agentReplyDelivery,
+        Boolean(this.agentManager.getAgent(recipientId)?.pendingPermissions?.size),
+      )
+    );
   }
 
   /**
@@ -15554,7 +15565,9 @@ export class Session {
                 },
               }
             : {}),
-          activeTurnBehavior: msg.sourceAgentId ? this.agentSenderBehavior(requested) : "queue",
+          activeTurnBehavior: msg.sourceAgentId
+            ? this.agentSenderBehavior(requested, agentId)
+            : "queue",
           sessionMode: msg.sessionMode,
           ...(msg.sessionMode && !msg.sourceAgentId ? { modeActor: OWNER_CONNECTION_ACTOR } : {}),
           clearPendingPermissions: false,
