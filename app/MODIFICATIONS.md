@@ -298,6 +298,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/modules/paseo-press-feedback/ios/PaseoPressFeedback.podspec`
 - `packages/app/modules/paseo-press-feedback/package.json`
 - `packages/app/modules/paseo-scroll/android/build.gradle`
+- `packages/app/modules/paseo-scroll/android/src/androidTest/java/sh/paseo/scroll/VisibleContentPositionClampTest.kt`
+- `packages/app/modules/paseo-scroll/android/src/main/java/sh/paseo/scroll/PaseoScrollView.java`
 - `packages/app/modules/paseo-scroll/ios/PaseoScroll.podspec`
 - `packages/app/modules/paseo-scroll/package.json`
 - `packages/app/modules/paseo-terminal/android/build.gradle`
@@ -846,6 +848,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/draft-panel-descriptor.ts`
 - `packages/app/src/panels/file-panel.tsx`
 - `packages/app/src/panels/files-panel.tsx`
+- `packages/app/src/panels/lazy-panel.browser.test.tsx`
+- `packages/app/src/panels/lazy-panel.tsx`
 - `packages/app/src/panels/new-tab-panel.browser.test.tsx`
 - `packages/app/src/panels/new-tab-panel.tsx`
 - `packages/app/src/panels/pane-context.tsx`

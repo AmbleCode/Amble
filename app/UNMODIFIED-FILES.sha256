@@ -488,9 +488,7 @@ e75de8ad1e188ceedf8bd0a8480adda77a5f3b44b2c7578c9a145ef59435845e  app/packages/a
 f2a6785f29c318464546a57edfdd30e2fa9635efdc51fc7c130264ded05d996a  app/packages/app/modules/paseo-scroll/android/src/androidTest/AndroidManifest.xml
 41580425a363d8b0e4fc84fbdacff0765b7a520f9fefc3f811311e178f8f8f3c  app/packages/app/modules/paseo-scroll/android/src/androidTest/java/sh/paseo/scroll/MountingReactContext.java
 a0bc649050204a729a3cd7648d193697d1e3b79a09368cbbfc005e4a50e8553a  app/packages/app/modules/paseo-scroll/android/src/androidTest/java/sh/paseo/scroll/SelectableTextTouchTest.kt
-8149fb1bbcd919cdd3cadecab95e4948a2fd42c3af919cefdf58dd38863254ba  app/packages/app/modules/paseo-scroll/android/src/androidTest/java/sh/paseo/scroll/VisibleContentPositionClampTest.kt
 c028f59e5fb2b4afc80cd2ead5f124a805f6ed3404ead3c949d7ef193aaab4f3  app/packages/app/modules/paseo-scroll/android/src/main/java/sh/paseo/scroll/PaseoScrollPackage.kt
-c89fbbd1713d0f1383ece276c17d1fc33d4a75dbecbcc768a7f328c27090dc33  app/packages/app/modules/paseo-scroll/android/src/main/java/sh/paseo/scroll/PaseoScrollView.java
 83288f5ecc9c3844ab9751c97a8153c67ffe35dcf17f0409dc94f95ac398da0f  app/packages/app/modules/paseo-scroll/app.plugin.js
 f60b28e237955eb6838ae99d062b9bb5aca1515f044c299936c6ccec3d67917b  app/packages/app/modules/paseo-scroll/app.plugin.test.ts
 b04b45343d1a370a5209c137033709f5cf06d18aa27fba67f47bfcc447245af3  app/packages/app/modules/paseo-scroll/expo-module.config.json
@@ -1900,8 +1898,6 @@ f74932d7fe120a909638f65be01d66f12b98b24cade96974c37979120b47c366  app/packages/a
 4b64a14707aa48edd71dcd65ad545a063dcac13b3a9df29143e67342d0b4d829  app/packages/app/src/panels/diff-panel.tsx
 fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/app/src/panels/draft-panel.tsx
 8eb0c193e3db0117b1a646a0918a60785ee87e798870b527e03d8898a64734f3  app/packages/app/src/panels/file/state.ts
-685b41d737d97385e5a68357a3871fbb20593583ae6c3bef274018895c4c43f6  app/packages/app/src/panels/lazy-panel.browser.test.tsx
-17ee216df8e327df64f84fe5080971d8cd337a24ab6bdce4b0d97c948dcf15b4  app/packages/app/src/panels/lazy-panel.tsx
 1abef371665a6e3f700c9ddc69f1616718aecd463b9e7da48433816525a7c9bf  app/packages/app/src/panels/pane-context.test.ts
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
