@@ -4309,7 +4309,6 @@ a68f20e3a3e26ebadb7f9cfc7de22b6ccc020c5d8e5edc776042016848f7efbb  app/packages/s
 ed0078c9c8ecca3a37db38e1115f1f0fd4fc52ee96ba6ea491f09a9382344892  app/packages/server/src/server/agent/projected-timeline-contract.test.ts
 3af0d062ead050976726aee8c6a61fdcbd14d5c584dc132fa9fc103235bdf273  app/packages/server/src/server/agent/provider-history-timestamps.test.ts
 72e4e59577d6e5f4458386e6bd37100b04485785a0b66a5afe0ff7eb801b530f  app/packages/server/src/server/agent/provider-history-timestamps.ts
-192627e90505516781cdcb8944fab503d9612d87581f51b9c9c02a35bb71d19f  app/packages/server/src/server/agent/provider-installation/provider-installations.ts
 e55f3c8efd7c1b1e3458e0dd0b313f357173927a6fdc1bcc198960fcee607b02  app/packages/server/src/server/agent/provider-installation/provider-update-operation.ts
 f0555c7e39ab296f23ed5fc49edde254baa591a5906af7d7070db005476ebfe3  app/packages/server/src/server/agent/provider-notices.ts
 a0d7dac2be86dbb6eb039b4243df04051328c59956a4976366dc4c8305db0fcd  app/packages/server/src/server/agent/provider-options.ts

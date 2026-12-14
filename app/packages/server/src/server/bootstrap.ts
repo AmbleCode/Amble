@@ -4613,6 +4613,9 @@ async function assemblePaseoDaemon({
             wsServer.setAgentHistoryCache(agentHistoryCache);
             wsServer.setIntegrationContext(integrationContextService);
             wsServer.setEngineeringSourceObservation(engineeringSourceFiles);
+            providerSnapshotManager.installations.useManagedCopies(
+              providerInstallation.managedCopies(),
+            );
             providerInstallation.startAutomaticUpdates({
               config: daemonConfigStore,
               installations: providerSnapshotManager.installations,

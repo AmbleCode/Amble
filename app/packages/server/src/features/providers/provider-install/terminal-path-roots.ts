@@ -2,7 +2,6 @@ import path from "node:path";
 import { managedToolPathEntries, type ManagedToolPathOptions } from "./terminal-path.js";
 
 const DESTINATION_NAME = "provider-tools";
-const INSTALL_ROOT = /^opencode-[A-Za-z0-9]{6,}$/;
 
 export interface TerminalToolPathOptions extends Omit<
   ManagedToolPathOptions,
@@ -17,13 +16,15 @@ export interface TerminalToolPathOptions extends Omit<
  * The desktop installer writes under the app's user-data directory (for example
  * `%APPDATA%\Amble Foundation\provider-tools`), while the daemon home is a different
  * directory, so the destination derived from the home cannot be assumed to be the
- * install root. Only a `provider-tools/opencode-<id>` shape is recognised; the
- * containment checks in `managedToolPathEntries` still apply to whatever is returned.
+ * install root. Only a `provider-tools/<provider>-<id>` shape is recognised; the
+ * caller's containment checks still apply to whatever is returned.
  */
 export function installedDestinationOf(
   command: unknown,
   platform: NodeJS.Platform = process.platform,
+  provider = "opencode",
 ): string | undefined {
+  const installRoot = new RegExp(`^${provider}-[A-Za-z0-9]{6,}$`);
   const flavor = platform === "win32" ? path.win32 : path.posix;
   if (!Array.isArray(command) || typeof command[0] !== "string") return undefined;
   const first = flavor.normalize(command[0]);
@@ -35,7 +36,7 @@ export function installedDestinationOf(
       ? segment.toLowerCase() === DESTINATION_NAME
       : segment === DESTINATION_NAME;
   for (let index = 1; index < segments.length - 1; index += 1) {
-    if (named(segments[index - 1]) && INSTALL_ROOT.test(segments[index])) {
+    if (named(segments[index - 1]) && installRoot.test(segments[index])) {
       return flavor.join(root, ...segments.slice(0, index));
     }
   }
