@@ -17,7 +17,6 @@ import { BotsCheckpointsSection, BotsImportSection } from "../hermes";
 import { checkpointBotsOf } from "../hermes/checkpoint-bots";
 import { Icon, type KitIcon } from "../kit/components/icon";
 import { botsColor } from "../kit/tokens";
-import { chatToOpen } from "../bot-dock/data";
 import type { Dot, DotChat, DotsData } from "../model";
 import { botPlaces, type UpkeepThing } from "./bot-panel-model";
 import { useFrameBotSettings, type FrameSettingsHost } from "./bot-settings-ports";
@@ -166,8 +165,6 @@ export function BotPanel({
     showRoutines,
   });
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);
-  const { t } = useBotsStrings();
-  // Calling from here reaches the chat shown beside the panel, or else the Bot's newest one.
   // Checkpoints and import sit last: they are upkeep of this one Bot's work, and show only for
   // the Owner on a computer that offers them.
   const upkeepServerId =

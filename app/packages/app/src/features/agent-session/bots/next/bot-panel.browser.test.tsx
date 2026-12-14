@@ -1,7 +1,7 @@
 // The Bot panel in Bots: Amble's long Bot settings form as a sidebar, with the places a
 // Bot has outside it (routines, activity, memory, skills, apps) as rows of its own sections. These
 // cases prove the form autosaves through the device Bots store, Delete keeps its question and its
-// guarded removal, Done closes, and every place opens in one step.
+// guarded removal, and every place opens in one step.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
@@ -312,7 +312,7 @@ describe("the Bot panel in the new layout", () => {
         await openPage("Runs on");
         await expect.element(page.getByTestId("bot-settings-computer")).toBeVisible();
         await expect.element(page.getByTestId("bot-settings-models")).toBeVisible();
-        await expect.element(page.getByRole("button", { name: "Done" })).toBeVisible();
+        await expect.element(page.getByRole("button", { name: "Done" })).not.toBeInTheDocument();
         expect(testId("bot-settings-close")).toBeNull();
         await backToSettings();
         await expect.element(page.getByRole("button", { name: "Delete bot" })).toBeVisible();
@@ -388,8 +388,8 @@ describe("the Bot panel in the new layout", () => {
     expect(testId("fake-computer-settings")?.textContent).toBe("writer:chat-1");
   });
 
-  it("R21 autosaves each edit to the device's Bots, and Done closes", async () => {
-    const props = await mount();
+  it("R21 autosaves each edit to the device's Bots", async () => {
+    await mount();
     await openPage("Profile");
     const name = page.getByLabelText("Specialist name");
     await name.fill("Writer two");
@@ -402,8 +402,6 @@ describe("the Bot panel in the new layout", () => {
     await expect
       .element(page.getByLabelText("Specialist instructions"))
       .toHaveValue("Keep it short.");
-    await page.getByRole("button", { name: "Done" }).click();
-    expect(props.close).toHaveBeenCalledTimes(1);
   });
 
   it("R22 Delete asks first: no removes nothing, yes runs the guarded removal and closes", async () => {

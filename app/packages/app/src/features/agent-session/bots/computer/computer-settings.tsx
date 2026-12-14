@@ -327,6 +327,16 @@ function useComputerSettings({
   };
 }
 
+/** "Use this Mac/PC instead", by the kind of computer the Bot runs on. */
+function useThisComputerLabel(serverId: string | null, hosts: ReturnType<typeof useHosts>): string {
+  const ids = useMemo(() => (serverId ? [serverId] : []), [serverId]);
+  const reported = useHostPlatformMap(ids).get(serverId ?? "");
+  // The computer list draws its icon from the saved profile; use the same when nothing is live.
+  const platform = reported ?? hosts.find((entry) => entry.serverId === serverId)?.platform;
+  if (platform === "macos") return S.useThisMac;
+  return platform === "windows" ? S.useThisPc : S.useThisComputer;
+}
+
 /**
  * The Bot's computer settings, shown in the Computer section of the Bot settings sidebar (it was
  * the standalone `BotsComputerPanel` until 2026-11-22). Presentation consumes the same
@@ -438,14 +448,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     props.autoSelect,
   ]);
   const hostBrowser = binding?.source?.kind === "host-browser";
-  const platformIds = useMemo(() => (desktopServerId ? [desktopServerId] : []), [desktopServerId]);
-  const reported = useHostPlatformMap(platformIds).get(desktopServerId ?? "");
-  // The computer list draws its icon from the saved profile; use the same when nothing is live.
-  const platform =
-    reported ?? model.hosts.find((entry) => entry.serverId === desktopServerId)?.platform;
-  let useThisLabel: string = S.useThisComputer;
-  if (platform === "macos") useThisLabel = S.useThisMac;
-  if (platform === "windows") useThisLabel = S.useThisPc;
+  const useThisLabel = useThisComputerLabel(desktopServerId, model.hosts);
   const interaction = useMemo(
     () => ({
       offline: pending || !online,
