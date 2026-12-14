@@ -159,6 +159,7 @@ vi.mock("@/features/app-development/app-preview/diagnosis", () => ({
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => ({ activeConnection: null }),
+  useHostRuntimeIsConnected: () => false,
 }));
 
 vi.mock("@/stores/session-store", () => {
@@ -329,6 +330,7 @@ vi.mock("lucide-react-native", async (importOriginal) => {
     Square: createIcon("Square"),
     SquareTerminal: createIcon("SquareTerminal"),
     WandSparkles: createIcon("WandSparkles"),
+    Workflow: createIcon("Workflow"),
   };
 });
 
@@ -622,6 +624,18 @@ describe("WorkspaceScriptsButton", () => {
 
     const trigger = document.querySelector('[data-testid="workspace-scripts-button"]');
     expect(trigger?.querySelector('[data-icon="ChevronDown"]')).not.toBeNull();
+  });
+
+  it("opens the failure responsibility control for a script from its row", () => {
+    current = renderScripts([script({ scriptName: "test" })]);
+
+    const row = requireRow("test");
+    const toggle = row.querySelector('[data-testid="workspace-scripts-responsibility-test"]');
+    expect(toggle).not.toBeNull();
+    expect(row.textContent).not.toContain("Monitoring has stopped");
+    fireEvent.click(toggle as HTMLElement);
+    expect(row.textContent).toContain("Monitoring has stopped");
+    expect(toggle?.getAttribute("aria-expanded")).toBe("true");
   });
 
   it("shows localhost:<port> directly and copies it without a route selector", () => {
@@ -1020,6 +1034,7 @@ describe("WorkspaceScriptsButton", () => {
     let buttons = Array.from(row.querySelectorAll("button"));
     expect(buttons.map((button) => button.dataset.testid)).toEqual([
       "workspace-scripts-fix-dev",
+      "workspace-scripts-responsibility-dev",
       "workspace-scripts-start-dev",
     ]);
     expect(buttons[0]?.querySelector('[data-icon="WandSparkles"]')).not.toBeNull();
@@ -1039,11 +1054,12 @@ describe("WorkspaceScriptsButton", () => {
     buttons = Array.from(row.querySelectorAll("button"));
     expect(buttons.map((button) => button.dataset.testid)).toEqual([
       "workspace-scripts-fix-dev",
+      "workspace-scripts-responsibility-dev",
       "workspace-scripts-view-dev",
       "workspace-scripts-restart-dev",
       "workspace-scripts-stop-dev",
     ]);
-    expect(buttons[1]?.querySelector('[data-icon="SquareTerminal"]')).not.toBeNull();
+    expect(buttons[2]?.querySelector('[data-icon="SquareTerminal"]')).not.toBeNull();
     expect(buttons.at(-1)?.querySelector('[data-icon="Square"]')).not.toBeNull();
     expect(buttons.every((button) => button.textContent === "")).toBe(true);
   });

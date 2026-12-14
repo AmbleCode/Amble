@@ -14,6 +14,7 @@ import {
   Square,
   SquareTerminal,
   WandSparkles,
+  Workflow,
   Wrench,
 } from "lucide-react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -52,6 +53,7 @@ import {
   ViewOpenDot,
   WorkspaceOpenAppMenuItem,
 } from "@/features/navigation/product-navigation";
+import { EventResponsibilityDisclosure } from "@/features/events-and-schedules/event-responsibilities";
 import { ExitCodeBadge, ScriptIcon } from "./script-marks";
 import { scriptToneColorMapping } from "./script-status";
 import { TunnelProvidersPage } from "./tunnel-picker-page";
@@ -62,6 +64,7 @@ type RowActionIcon =
   | "external"
   | "fix"
   | "open"
+  | "responsibility"
   | "restart"
   | "start"
   | "stop"
@@ -96,6 +99,7 @@ const ThemedCopy = withUnistyles(Copy);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedSquare = withUnistyles(Square);
 const ThemedMonitor = withUnistyles(Monitor);
+const ThemedWorkflow = withUnistyles(Workflow);
 const ThemedWrench = withUnistyles(Wrench);
 
 const foregroundColorMapping = (theme: Theme) => ({
@@ -121,6 +125,7 @@ function tunnelPageId(scriptName: string): string {
 
 interface ScriptRowActionButtonProps {
   accessibilityLabel: string;
+  expanded?: boolean;
   disabled?: boolean;
   icon: RowActionIcon;
   onPress: () => void;
@@ -145,6 +150,8 @@ function RowActionIconElement({
       return <ThemedWandSparkles size={12} uniProps={colorMapping} />;
     case "open":
       return <ThemedEye size={12} uniProps={colorMapping} />;
+    case "responsibility":
+      return <ThemedWorkflow size={12} uniProps={colorMapping} />;
     case "restart":
       return <ThemedRotateCw size={11} uniProps={colorMapping} />;
     case "start":
@@ -159,6 +166,7 @@ function RowActionIconElement({
 function ScriptRowActionButton({
   accessibilityLabel,
   disabled,
+  expanded,
   icon,
   onPress,
   testID,
@@ -183,6 +191,7 @@ function ScriptRowActionButton({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel}
+          aria-expanded={expanded}
           testID={testID}
           hitSlop={6}
           disabled={disabled}
@@ -555,6 +564,7 @@ function ScriptRowOutput({
 }
 
 interface ScriptRowProps {
+  workspaceId: string;
   script: WorkspaceScript;
   liveTerminalIdSet: Set<string>;
   actions: WorkspaceScriptActions;
@@ -568,6 +578,7 @@ interface ScriptRowProps {
 }
 
 function ScriptRow({
+  workspaceId,
   onSelect,
   script,
   liveTerminalIdSet,
@@ -674,62 +685,84 @@ function ScriptRow({
   );
 
   return (
-    <View
-      testID={`workspace-scripts-item-${script.scriptName}`}
-      accessibilityLabel={t("workspace.scripts.accessibility.script", {
-        scriptName: script.scriptName,
-      })}
+    <EventResponsibilityDisclosure
+      serverId={actions.serverId}
+      workspaceId={workspaceId}
+      scriptName={script.scriptName}
+      executionId={script.executionId}
     >
-      <View style={styles.scriptHeader}>
-        <ScriptIcon script={script} size={14} />
-        <ScriptRowName
-          name={script.scriptName}
-          running={isRunning}
-          selected={isSelected}
-          choosable={choosable}
-          onChoose={onSelect}
-        />
-        {showExitBadge ? <ExitCodeBadge code={exitCode} /> : null}
-        <View style={styles.spacer} />
-        <ScriptRowActionButton
-          accessibilityLabel={t("workspaceChrome.chrome.askAgentFix", { name: script.scriptName })}
-          testID={`workspace-scripts-fix-${script.scriptName}`}
-          disabled={actions.isFixPending}
-          icon="fix"
-          onPress={handleFix}
-          tooltipLabel={t("workspaceChrome.chrome.askAgentFix", { name: script.scriptName })}
-        />
-        {openServiceAction}
-        {viewAction}
-        {isRunning ? (
-          <ScriptRowActionButton
-            accessibilityLabel={t("workspace.scripts.accessibility.restartScript", {
-              scriptName: script.scriptName,
-            })}
-            testID={`workspace-scripts-restart-${script.scriptName}`}
-            disabled={actions.isStopPending}
-            icon="restart"
-            onPress={handleRestart}
-            tooltipLabel={t("workspace.scripts.actions.restart")}
-          />
-        ) : null}
-        {lifecycleAction}
-      </View>
-      <ScriptRowOutput script={script} initiallyOpen={isSelected} />
-      {localLink || showTunnelSection ? (
-        <View style={styles.hostList}>
-          {localLink ? (
-            <ServiceLocalLinkRow
-              target={localLink}
-              scriptName={script.scriptName}
-              onCopy={actions.copyUrl}
+      {({ expanded, toggle, content }) => (
+        <View
+          testID={`workspace-scripts-item-${script.scriptName}`}
+          accessibilityLabel={t("workspace.scripts.accessibility.script", {
+            scriptName: script.scriptName,
+          })}
+        >
+          <View style={styles.scriptHeader}>
+            <ScriptIcon script={script} size={14} />
+            <ScriptRowName
+              name={script.scriptName}
+              running={isRunning}
+              selected={isSelected}
+              choosable={choosable}
+              onChoose={onSelect}
             />
+            {showExitBadge ? <ExitCodeBadge code={exitCode} /> : null}
+            <View style={styles.spacer} />
+            <ScriptRowActionButton
+              accessibilityLabel={t("workspaceChrome.chrome.askAgentFix", {
+                name: script.scriptName,
+              })}
+              testID={`workspace-scripts-fix-${script.scriptName}`}
+              disabled={actions.isFixPending}
+              icon="fix"
+              onPress={handleFix}
+              tooltipLabel={t("workspaceChrome.chrome.askAgentFix", { name: script.scriptName })}
+            />
+            <ScriptRowActionButton
+              accessibilityLabel={t("workspaceChrome.chrome.failureResponsibilityFor", {
+                name: script.scriptName,
+              })}
+              expanded={expanded}
+              testID={`workspace-scripts-responsibility-${script.scriptName}`}
+              icon="responsibility"
+              onPress={toggle}
+              tooltipLabel={t("workspaceChrome.chrome.failureResponsibility")}
+            />
+            {openServiceAction}
+            {viewAction}
+            {isRunning ? (
+              <ScriptRowActionButton
+                accessibilityLabel={t("workspace.scripts.accessibility.restartScript", {
+                  scriptName: script.scriptName,
+                })}
+                testID={`workspace-scripts-restart-${script.scriptName}`}
+                disabled={actions.isStopPending}
+                icon="restart"
+                onPress={handleRestart}
+                tooltipLabel={t("workspace.scripts.actions.restart")}
+              />
+            ) : null}
+            {lifecycleAction}
+          </View>
+          <ScriptRowOutput script={script} initiallyOpen={isSelected} />
+          {content}
+          {localLink || showTunnelSection ? (
+            <View style={styles.hostList}>
+              {localLink ? (
+                <ServiceLocalLinkRow
+                  target={localLink}
+                  scriptName={script.scriptName}
+                  onCopy={actions.copyUrl}
+                />
+              ) : null}
+              {showTunnelSection ? <ServiceTunnelRows script={script} actions={actions} /> : null}
+            </View>
           ) : null}
-          {showTunnelSection ? <ServiceTunnelRows script={script} actions={actions} /> : null}
+          <ServicePublicLinkItem script={script} actions={actions} />
         </View>
-      ) : null}
-      <ServicePublicLinkItem script={script} actions={actions} />
-    </View>
+      )}
+    </EventResponsibilityDisclosure>
   );
 }
 
@@ -885,6 +918,7 @@ export function WorkspaceScriptsButton({
             {scripts.map((script) => (
               <ScriptRow
                 key={script.scriptName}
+                workspaceId={workspaceId}
                 script={script}
                 liveTerminalIdSet={liveTerminalIdSet}
                 actions={actions}
