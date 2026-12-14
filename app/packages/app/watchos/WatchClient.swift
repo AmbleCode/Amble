@@ -21,6 +21,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   @Published private(set) var snapshot: WatchSnapshot?
   @Published private(set) var reachable = false
+  /// The iPhone took back what it shared and has not shared again.
+  @Published private(set) var contentHidden = false
   @Published private(set) var refreshing = false
   @Published private(set) var sending: Set<String> = []
   @Published private(set) var feedback: [String: String] = [:]
@@ -287,8 +289,10 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       return
     case .clear:
       snapshot = nil
+      contentHidden = true
       clearGlance()
     case .replace:
+      contentHidden = false
       if watchNewlyNeedsInput(previous: snapshot, next: value) { haptic(.notification) }
       snapshot = value
       problem("snapshot", count: value.agents.count)

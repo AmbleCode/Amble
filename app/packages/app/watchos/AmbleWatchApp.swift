@@ -56,13 +56,21 @@ private struct CallClock: View {
 /// Says why a shown snapshot can only be read.
 private struct SnapshotNotice: View {
   let snapshot: WatchSnapshot
+  var reachable = true
 
   var body: some View {
-    if !snapshot.isFresh() {
+    if !reachable {
+      VStack(alignment: .leading, spacing: 2) {
+        Label("iPhone not connected", systemImage: "iphone.slash").font(.caption)
+        Text("Showing \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .time). Read only.")
+          .font(.caption2).foregroundStyle(.secondary)
+      }
+      .foregroundStyle(Color.watchAttention)
+    } else if !snapshot.isFresh() {
       VStack(alignment: .leading, spacing: 2) {
         Text("Last update \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .relative) ago")
           .font(.caption)
-        Text("Refresh to see what changed.").font(.caption2).foregroundStyle(.secondary)
+        Text("Refresh to act.").font(.caption2).foregroundStyle(.secondary)
       }
       .foregroundStyle(Color.watchAttention)
     } else if !snapshot.allowsActions {
@@ -99,30 +107,23 @@ private struct AgentsView: View {
             }
           }
           if let snapshot = client.snapshot, snapshot.isRetained() {
-            SnapshotNotice(snapshot: snapshot)
-            if snapshot.agents.isEmpty {
-              Text("No agents available").font(.headline)
-              Text("Open Amble on your iPhone to check the connection and project access.").foregroundStyle(.secondary)
+            SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
+            if let bots = snapshot.bots {
+              BotRows(bots: bots, total: snapshot.botsTotal ?? bots.count, agentCount: snapshot.agents.count)
             } else {
-              summaryStrip(snapshot.summary)
+              // An older iPhone app sends no Bots: the agent list is the home screen.
+              AgentRows(snapshot: snapshot)
             }
-            ForEach(snapshot.ordered) { agent in
-              NavigationLink(value: agent.conversationId) {
-                HStack(alignment: .top, spacing: 8) {
-                  Image(systemName: agent.symbol).foregroundStyle(Color.watchStatus(agent.status)).frame(width: 18)
-                  VStack(alignment: .leading, spacing: 3) {
-                    Text(agent.title).lineLimit(2)
-                    Text(agent.statusLabel).font(.caption).foregroundStyle(Color.watchStatus(agent.status))
-                    Text("\(agent.project) · \(agent.computer)").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                  }
-                }
-              }
-              .accessibilityLabel("\(agent.title), \(agent.statusLabel), \(agent.project), \(agent.computer)")
-            }
-            if snapshot.total > snapshot.agents.count {
-              Text("\(snapshot.agents.count) recent agents. See all \(snapshot.total) on iPhone.")
+          } else if client.contentHidden {
+            VStack(spacing: 6) {
+              Image(systemName: "iphone").font(.title2).foregroundStyle(Color.watchAccent)
+              Text("Open Amble on your iPhone").font(.headline)
+              Text("Your Bots are hidden on this watch until Amble can check access.")
                 .font(.footnote).foregroundStyle(.secondary)
             }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
           } else {
             Label("Connect your iPhone", systemImage: "iphone")
             Text("Open Amble on your iPhone and connect to your computer, then refresh.")
@@ -130,13 +131,17 @@ private struct AgentsView: View {
           }
           if let error = client.refreshError { Text(error).font(.footnote).foregroundStyle(Color.watchAttention) }
           Button { client.refresh() } label: {
-            Label(client.refreshing ? "Refreshing…" : "Refresh agents", systemImage: "arrow.clockwise")
+            Label(client.refreshing ? "Refreshing…" : "Refresh", systemImage: "arrow.clockwise")
           }
           .disabled(client.refreshing)
           .doubleTapPrimary()
+          if let snapshot = client.snapshot, snapshot.isRetained(), snapshot.bots != nil {
+            Text("Updated \(Date(timeIntervalSince1970: snapshot.updatedAt / 1000), style: .time)")
+              .font(.caption2).foregroundStyle(.secondary).listRowBackground(Color.clear)
+          }
         }
       }
-      .navigationTitle("Amble")
+      .navigationTitle(client.snapshot?.bots == nil ? "Amble" : "Bots")
       .watchBackdrop()
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
@@ -147,6 +152,48 @@ private struct AgentsView: View {
       .navigationDestination(for: String.self) { conversation in
         AgentView(client: client, conversation: conversation)
       }
+      .navigationDestination(for: WatchRoute.self) { route in
+        switch route {
+        case .bot(let botKey):
+          let bot = client.snapshot?.bots?.first { $0.key == botKey }
+          AgentView(client: client, conversation: bot?.chat?.conversationId ?? "")
+        case .requests:
+          AgentListView(client: client)
+        case .agents:
+          AgentListView(client: client)
+        }
+      }
+    }
+  }
+}
+
+/// The agent rows: the whole home with an older iPhone app, "Other agents" otherwise.
+private struct AgentRows: View {
+  let snapshot: WatchSnapshot
+
+  var body: some View {
+    if snapshot.agents.isEmpty {
+      Text("No agents available").font(.headline)
+      Text("Open Amble on your iPhone to check the connection and project access.").foregroundStyle(.secondary)
+    } else {
+      summaryStrip(snapshot.summary)
+    }
+    ForEach(snapshot.ordered) { agent in
+      NavigationLink(value: agent.conversationId) {
+        HStack(alignment: .top, spacing: 8) {
+          Image(systemName: agent.symbol).foregroundStyle(Color.watchStatus(agent.status)).frame(width: 18)
+          VStack(alignment: .leading, spacing: 3) {
+            Text(agent.title).lineLimit(2)
+            Text(agent.statusLabel).font(.caption).foregroundStyle(Color.watchStatus(agent.status))
+            Text("\(agent.project) · \(agent.computer)").font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+          }
+        }
+      }
+      .accessibilityLabel("\(agent.title), \(agent.statusLabel), \(agent.project), \(agent.computer)")
+    }
+    if snapshot.total > snapshot.agents.count {
+      Text("\(snapshot.agents.count) recent agents. See all \(snapshot.total) on iPhone.")
+        .font(.footnote).foregroundStyle(.secondary)
     }
   }
 
@@ -158,6 +205,23 @@ private struct AgentsView: View {
     }
     .padding(.vertical, 6)
     .listRowBackground(WatchCard())
+  }
+}
+
+private struct AgentListView: View {
+  @ObservedObject var client: WatchClient
+
+  var body: some View {
+    TimelineView(.periodic(from: .now, by: 15)) { _ in
+      List {
+        if let snapshot = client.snapshot, snapshot.isRetained() {
+          SnapshotNotice(snapshot: snapshot, reachable: client.reachable)
+          AgentRows(snapshot: snapshot)
+        }
+      }
+    }
+    .navigationTitle("Agents")
+    .watchBackdrop()
   }
 }
 

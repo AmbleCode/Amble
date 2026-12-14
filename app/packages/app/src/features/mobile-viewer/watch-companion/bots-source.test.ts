@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import characters from "../../../../plugins/watch-characters.json";
+import { MASCOT_CHOICES } from "@/features/agent-session/bots/mascot-characters";
 import {
   emptyDotsData,
   type Dot,
@@ -248,5 +250,11 @@ describe("watch snapshot with Bots", () => {
     });
     expect(controller.snapshot()).not.toHaveProperty("bots");
     expect(controller.wipe()).not.toHaveProperty("bots");
+  });
+});
+
+describe("watch app faces", () => {
+  it("ships a picture for every character the phone can send", () => {
+    expect(Object.keys(characters).sort()).toEqual(MASCOT_CHOICES.map((entry) => entry.id).sort());
   });
 });

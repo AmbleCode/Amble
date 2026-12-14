@@ -142,8 +142,12 @@ test("generated sources, resources and Xcode project survive a write/parse round
       "WatchSpeaker.swift",
       "WatchAudioSession.swift",
       "WatchProblemLog.swift",
+      "BotsView.swift",
       "PrivacyInfo.xcprivacy",
       "AmbleWatchAssets.xcassets/AppIcon.appiconset/icon.png",
+      ...Object.keys(require("./watch-characters.json")).map(
+        (id) => `AmbleWatchAssets.xcassets/face-${id}.imageset/face.png`,
+      ),
     ])
       assert.ok(fs.statSync(path.join(directory, "AmbleWatch", source)).size > 0);
     const project = projectFixture();
