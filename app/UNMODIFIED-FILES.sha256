@@ -1905,7 +1905,6 @@ a434382e1b5c2256fbbc2806f93a35cabfd657ceb0f78eb7ed90d8314d453179  app/packages/a
 e5804ac25fbc75d0f26f8b7f4d6e51756449faa9f1536a69339503d1400e761e  app/packages/app/src/onboarding/internal/setup-card.ts
 c78d48440e7a86e3d5db8c76183c4a132132e3a93dbb65c69edc6b23ac4bcb5e  app/packages/app/src/onboarding/internal/steps/appearance-step.tsx
 57a41b36bb60716c817dfa25caffa84c3f873f23d38779174a4c94c72c2d4265  app/packages/app/src/onboarding/internal/steps/orchestration-step.tsx
-e9c012f20be80ec38040905eef27c957d1de060462ca0dbcda889ad55923a73c  app/packages/app/src/onboarding/internal/steps/projects-step.tsx
 f8b6b453db42d906488976afee396676f2ccd2add2f2f20db961103de3f36e5d  app/packages/app/src/onboarding/internal/use-setup-host.ts
 ca23633519a4ce620b372d751bf99efd4898c35920060410c6b636714b58e379  app/packages/app/src/onboarding/onboarding-host.tsx
 eeb4aca3a69d877ea0634522e5e733ab026fea0352b8b148d687791497adbef1  app/packages/app/src/onboarding/use-open-onboarding.ts
@@ -2093,7 +2092,6 @@ d5ff08c1a014f46f2f2643935514dda00a97ff7fb5428977b7ee145727ebbf01  app/packages/a
 23dbbf4098a86c0110fd1ecfa0daf92c05b5a143a3f3572d5af028f14c2f4505  app/packages/app/src/polyfills/zod-jit.ts
 d22db297c2d04ec12f34ee6e2cb08562c6403b87af5d2dc9a28613d2222f9f1b  app/packages/app/src/project-suggestions/index.ts
 7c22d6513e0bad55e036f80e3006ffd27f905d5490917afbd306dbc717d66d12  app/packages/app/src/project-suggestions/internal/folder-project-icon.tsx
-bf6f87e185efb66b5862348ef097d5968ee43f146856b0970db11db2ccf3958c  app/packages/app/src/project-suggestions/internal/project-suggestions.tsx
 0a38b29ee485deb2b2239431a30424887f0f9eb11c1f03b8f5e9e7db3d590cac  app/packages/app/src/project-suggestions/internal/suggestions.test.ts
 c70d0de29f070a3c87ab007f83a4264eb789eacc6a5f72c5e8214198a2e02907  app/packages/app/src/project-suggestions/internal/suggestions.ts
 fa6695048a57ad7d1093318996d5bab1292d02fab219bd3bfe0f95040d3f4093  app/packages/app/src/project-suggestions/internal/use-project-suggestions.ts
