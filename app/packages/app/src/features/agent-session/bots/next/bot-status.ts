@@ -4,7 +4,8 @@
 import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
 import type { ChannelSummary } from "../upstream/base/app/src/lib/channels/queries";
 import { statusLine } from "../upstream/base/app/src/skins/column/model";
-import type { DotChat } from "../model";
+import { resolveDotComputerServerId } from "../computer/resolve-computer";
+import type { Dot, DotChat, DotsData } from "../model";
 
 export interface BotWaiting {
   approvals: number;
@@ -15,6 +16,21 @@ export interface BotStatus {
   line: string;
   /** The dot's state, drawn with `getStatusDotColor`; null draws no dot. */
   bucket: SidebarStateBucket | null;
+}
+
+/**
+ * The computer this Bot runs on is known to be unreachable, as a workspace's would be. Other Bots
+ * are unaffected. A computer still connecting is not reported.
+ */
+export function botIsOffline(
+  data: Pick<DotsData, "chats" | "runsOn">,
+  dot: Dot,
+  statuses: ReadonlyMap<string, string>,
+): boolean {
+  const serverId =
+    resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? dot.profileBinding?.serverId;
+  const status = serverId ? statuses.get(serverId) : undefined;
+  return status === "offline" || status === "error";
 }
 
 /** The Bot's chats as conversations with it, busy where an agent is running a turn. */
@@ -55,8 +71,12 @@ export function botStatusOf(input: {
   waiting: BotWaiting | undefined;
   chats: readonly DotChat[];
   running: (chat: DotChat) => boolean;
+  /** The Bot's own computer cannot be reached. */
+  offline?: boolean;
 }): BotStatus {
   const { botId, name, waiting, chats, running } = input;
+  // Nothing loaded from an unreachable computer can be current, so none of it is claimed.
+  if (input.offline) return { line: "Offline", bucket: null };
   const channels = channelsOf(botId, chats, running);
   const attention = waiting
     ? {

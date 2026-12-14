@@ -9,6 +9,7 @@ export const es: Readonly<Record<Source, string>> = {
   Specialist: "Especialista",
   Chats: "Chats",
   "New chat": "Nuevo chat",
+  Offline: "Sin conexión",
   "Search chats": "Buscar chats",
   "No matches": "Sin resultados",
   "No chats yet": "Aún no hay chats",

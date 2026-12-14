@@ -23,7 +23,8 @@ import { ORGANIZATION_ID } from "../seams/principal";
 import { queries } from "../seams/queries";
 import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
-import { botStatusOf, type BotWaiting } from "./bot-status";
+import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
+import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
 
 /** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
 function useRunningAgents(): ReadonlySet<string> {
@@ -92,6 +93,10 @@ export function BotTilesProvider({
   const client = useQueryClient();
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);
+  const hosts = useHosts();
+  const connections = useHostRuntimeConnectionStatuses(
+    useMemo(() => hosts.map((host) => host.serverId), [hosts]),
+  );
   const { facts, setSchedulePaused } = useBotRowFacts(data);
   const listed = useFetchQuery({
     dataShape: "list",
@@ -178,6 +183,7 @@ export function BotTilesProvider({
             waiting: waiting.get(botId),
             chats: data.chats,
             running: isRunning,
+            offline: !!dot && botIsOffline(data, dot, connections),
           });
       return {
         status: status.line,
@@ -203,7 +209,7 @@ export function BotTilesProvider({
           : undefined,
       };
     },
-    [actions, data.chats, data.dots, facts, loading, running, t, waiting],
+    [actions, connections, data, facts, loading, running, t, waiting],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DotChat } from "../model";
-import { botStatusOf } from "./bot-status";
+import { botIsOffline, botStatusOf } from "./bot-status";
 
 function chat(
   draftId: string,
@@ -77,5 +77,35 @@ describe("a Bot's status line and dot", () => {
         running: c1Runs,
       }),
     ).toEqual({ line: "Ready when you are", bucket: null });
+  });
+});
+
+describe("a switched-off computer", () => {
+  const dot = (id: string, serverId: string) => ({
+    id,
+    name: id,
+    instructions: "",
+    spaceId: null,
+    computerBinding: { serverId, workspaceId: null, source: null },
+  });
+  const statuses = new Map([
+    ["desk", "online"],
+    ["laptop", "offline"],
+  ]);
+  const data = { chats: [], runsOn: undefined };
+
+  it("marks only its own Bots offline", () => {
+    expect(botIsOffline(data, dot("writer", "desk"), statuses)).toBe(false);
+    expect(botIsOffline(data, dot("scout", "laptop"), statuses)).toBe(true);
+    expect(
+      botStatusOf({
+        botId: "scout",
+        name: "Scout",
+        waiting: undefined,
+        chats,
+        running: none,
+        offline: true,
+      }),
+    ).toEqual({ line: "Offline", bucket: null });
   });
 });

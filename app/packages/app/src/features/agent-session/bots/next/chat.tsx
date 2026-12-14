@@ -49,7 +49,8 @@ import { prepareBotsCreationDraft } from "../creation-receipts";
 import { dotsRepository as repository } from "../device-store";
 import { loadAttention } from "../seams/api/attention";
 import { KINDS } from "../seams/live";
-import { botStatusOf, type BotWaiting } from "./bot-status";
+import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
+import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
 
 const BACK = buttonGlyph(ArrowLeft);
@@ -334,6 +335,16 @@ export function BotsChat({
   }, [dot.id, onShownChat, shownDraftId]);
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);
+  const source = data.taskSources?.[dot.id] ?? "";
+  const connections = useHostRuntimeConnectionStatuses([
+    startServerId(dot, hostId),
+    resolveDotComputerServerId(dot, data.chats, data.runsOn) ?? "",
+  ]);
+  const offline = botIsOffline(data, dot, connections);
+  const available =
+    !dot.profileBinding ||
+    !!dot.modelBinding ||
+    connections.get(dot.profileBinding.serverId) === "online";
   const status = useMemo(() => {
     const isRunning = (chat: DotChat) =>
       Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
@@ -343,14 +354,9 @@ export function BotsChat({
       waiting: waiting.get(dot.id),
       chats: data.chats,
       running: isRunning,
+      offline,
     });
-  }, [data.chats, dot, running, t, waiting]);
-  const source = data.taskSources?.[dot.id] ?? "";
-  const connections = useHostRuntimeConnectionStatuses([startServerId(dot, hostId)]);
-  const available =
-    !dot.profileBinding ||
-    !!dot.modelBinding ||
-    connections.get(dot.profileBinding.serverId) === "online";
+  }, [data.chats, dot, offline, running, t, waiting]);
   const disabled = !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);

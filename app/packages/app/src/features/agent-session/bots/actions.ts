@@ -906,9 +906,10 @@ export function createPageActions(ops: {
       const original = ops.getData();
       if (!enabled) {
         const servers = [
+          // Only the computer that holds this Space can hold a grant to it.
           ...new Set(
             original.spaces
-              .filter((space) => authorizedSpaceIdsOf(dot).includes(space.id) && space.hostBinding)
+              .filter((space) => space.id === spaceId && space.hostBinding)
               .map((space) => space.hostBinding!.serverId),
           ),
         ];
@@ -951,18 +952,18 @@ export function createPageActions(ops: {
           chat.dotId === dot.id && chat.serverId ? [chat.serverId] : [],
         ),
       );
-      const servers = [
-        ...new Set([
-          ...data.spaces.flatMap((space) =>
-            space.hostBinding ? [space.hostBinding.serverId] : [],
-          ),
-          ...chatServers,
-        ]),
-      ];
+      // Only this Bot's computers: another Bot's Space on a switched-off one must not block it.
+      const spaceServers = new Set(
+        data.spaces.flatMap((space) =>
+          space.hostBinding && authorizedSpaceIdsOf(dot).includes(space.id)
+            ? [space.hostBinding.serverId]
+            : [],
+        ),
+      );
+      const servers = [...new Set([...spaceServers, ...chatServers])];
       for (const serverId of servers) {
         if (!ops.supports(serverId)) {
-          if (data.spaces.some((space) => space.hostBinding?.serverId === serverId))
-            throw new Error("DOTS_HOST_UNAVAILABLE");
+          if (spaceServers.has(serverId)) throw new Error("DOTS_HOST_UNAVAILABLE");
           continue;
         }
         const result = await ops.request(serverId, { action: "list_bindings" });
