@@ -78,6 +78,9 @@ async function expectPhoneRows(
     await expect(page.locator('[data-testid="sidebar-nav-separator"]:visible')).toHaveCount(1);
   }
   await page.setViewportSize(wide);
+  // The phone drawer stays up until the app re-lays out, so wait for the wide window before the
+  // next step looks for a destination.
+  await expect(page.getByTestId("quick-access-bar")).toBeVisible();
 }
 
 test("developer toasts leave concurrent sidebar layout checks uninterrupted", async ({ page }) => {
