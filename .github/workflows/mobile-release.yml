@@ -171,7 +171,7 @@ jobs:
     # the age-assurance SDK minimum checked below.
     runs-on: macos-26
     environment: apple-signing
-    timeout-minutes: 60
+    timeout-minutes: 100
     defaults:
       run:
         shell: bash
