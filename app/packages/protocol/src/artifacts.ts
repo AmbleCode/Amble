@@ -16,6 +16,16 @@ export const ARTIFACT_TITLE_MAX = 200;
 export const ARTIFACT_NOTE_MAX = 500;
 export const ARTIFACT_HASH_PATTERN = /^[a-f0-9]{64}$/;
 
+/**
+ * A published HTML page keeps a little data of its own on the host, reached from the page as
+ * `window.amble.storage`. Values are JSON text. These bounds are enforced by the host.
+ */
+export const ARTIFACT_PAGE_VALUE_MAX_BYTES = 256 * 1024;
+export const ARTIFACT_PAGE_DATA_MAX_BYTES = 1024 * 1024;
+export const ARTIFACT_PAGE_DATA_MAX_KEYS = 256;
+/** Not "." or "..". */
+export const ARTIFACT_PAGE_KEY_PATTERN = /^(?!\.{1,2}$)[A-Za-z0-9._-]{1,128}$/;
+
 export const ARTIFACT_KINDS = ["markdown", "html", "image", "diagram"] as const;
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 
@@ -32,6 +42,8 @@ const ArtifactHash = z.string().regex(ARTIFACT_HASH_PATTERN, "Expected a SHA-256
 const Timestamp = z.string().min(1).max(64);
 
 export const ArtifactKindSchema = z.enum(ARTIFACT_KINDS);
+const PageKey = z.string().regex(ARTIFACT_PAGE_KEY_PATTERN, "Use letters, digits, and . _ - only.");
+const PageValue = z.string().max(ARTIFACT_PAGE_VALUE_MAX_BYTES);
 
 export const ArtifactSchema = z
   .object({
@@ -111,6 +123,12 @@ export const ArtifactsActionSchema = z.discriminatedUnion("op", [
     })
     .strict(),
   z.object({ op: z.literal("delete"), artifactId: ArtifactId }).strict(),
+  // Page data. Sent only to hosts that advertise `features.artifactPageData`.
+  z.object({ op: z.literal("data.get"), artifactId: ArtifactId }).strict(),
+  z
+    .object({ op: z.literal("data.set"), artifactId: ArtifactId, key: PageKey, value: PageValue })
+    .strict(),
+  z.object({ op: z.literal("data.remove"), artifactId: ArtifactId, key: PageKey }).strict(),
 ]);
 export type ArtifactsAction = z.infer<typeof ArtifactsActionSchema>;
 
@@ -152,6 +170,16 @@ export const ArtifactsResultSchema = z.discriminatedUnion("kind", [
     .strict(),
   z.object({ kind: z.literal("archived"), artifact: ArtifactSchema }).strict(),
   z.object({ kind: z.literal("deleted"), artifactId: ArtifactId }).strict(),
+  z
+    .object({
+      kind: z.literal("data"),
+      artifactId: ArtifactId,
+      entries: z
+        .array(z.object({ key: PageKey, value: PageValue }).strict())
+        .max(ARTIFACT_PAGE_DATA_MAX_KEYS),
+    })
+    .strict(),
+  z.object({ kind: z.literal("data_changed"), artifactId: ArtifactId }).strict(),
   z
     .object({
       kind: z.literal("error"),

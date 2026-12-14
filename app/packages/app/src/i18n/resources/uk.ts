@@ -7106,6 +7106,8 @@ const ukBase = {
     publishedOutsideTimeFrame:
       "Старіших публікацій поза цим періодом: {{count}}. Виберіть «За весь час», щоб побачити їх.",
     publishedOpenFailed: "Не вдалося відкрити цей опублікований матеріал.",
+    pageReload: "Перезавантажити",
+    pageReadOnly: "Лише читання",
     publishedNoReply: "Комп’ютер не відповів. Перевірте цей матеріал перед повторною спробою.",
   },
   designContext: {

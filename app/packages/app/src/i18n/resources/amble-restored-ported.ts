@@ -237,6 +237,8 @@ export const enRestored = {
     publishedOutsideTimeFrame:
       "Older published items outside this time frame: {{count}}. Choose All time to see them.",
     publishedOpenFailed: "This published item could not be opened.",
+    pageReload: "Reload",
+    pageReadOnly: "Read-only",
     publishedNoReply: "The computer did not answer. Check this item before trying again.",
   },
   spreadsheet: {
@@ -1049,6 +1051,8 @@ export const arRestored = {
     publishedOutsideTimeFrame:
       "عناصر منشورة أقدم خارج هذه الفترة: {{count}}. اختر كل الأوقات لعرضها.",
     publishedOpenFailed: "تعذر فتح هذا العنصر المنشور.",
+    pageReload: "إعادة التحميل",
+    pageReadOnly: "للقراءة فقط",
     publishedNoReply: "لم يرد الكمبيوتر. تحقق من هذا العنصر قبل إعادة المحاولة.",
   },
   spreadsheet: {
@@ -1856,6 +1860,8 @@ export const esRestored = {
     publishedOutsideTimeFrame:
       "Elementos publicados anteriores a este periodo: {{count}}. Elige Todo el tiempo para verlos.",
     publishedOpenFailed: "No se pudo abrir este elemento publicado.",
+    pageReload: "Recargar",
+    pageReadOnly: "Solo lectura",
     publishedNoReply: "El equipo no respondió. Revisa este elemento antes de volver a intentarlo.",
   },
   spreadsheet: {
@@ -2687,6 +2693,8 @@ export const frRestored = {
     publishedOutsideTimeFrame:
       "Éléments publiés antérieurs à cette période : {{count}}. Choisissez Toute la période pour les voir.",
     publishedOpenFailed: "Impossible d’ouvrir cet élément publié.",
+    pageReload: "Recharger",
+    pageReadOnly: "Lecture seule",
     publishedNoReply: "L’ordinateur n’a pas répondu. Vérifiez cet élément avant de réessayer.",
   },
   spreadsheet: {
@@ -3518,6 +3526,8 @@ export const jaRestored = {
     publishedOutsideTimeFrame:
       "この期間より古い公開項目: {{count}}件。「全期間」を選ぶと表示されます。",
     publishedOpenFailed: "この公開項目を開けませんでした。",
+    pageReload: "再読み込み",
+    pageReadOnly: "読み取り専用",
     publishedNoReply:
       "コンピューターから応答がありません。再試行する前にこの項目を確認してください。",
   },
@@ -4343,6 +4353,8 @@ export const koRestored = {
     publishedOutsideTimeFrame:
       "이 기간보다 오래된 게시 항목: {{count}}개. 전체 기간을 선택하면 볼 수 있습니다.",
     publishedOpenFailed: "이 게시 항목을 열 수 없습니다.",
+    pageReload: "새로고침",
+    pageReadOnly: "읽기 전용",
     publishedNoReply: "컴퓨터가 응답하지 않았습니다. 다시 시도하기 전에 이 항목을 확인하세요.",
   },
   spreadsheet: {
@@ -5159,6 +5171,8 @@ export const ptBRRestored = {
     publishedOutsideTimeFrame:
       "Itens publicados anteriores a este período: {{count}}. Escolha Todo o período para vê-los.",
     publishedOpenFailed: "Não foi possível abrir este item publicado.",
+    pageReload: "Recarregar",
+    pageReadOnly: "Somente leitura",
     publishedNoReply: "O computador não respondeu. Verifique este item antes de tentar novamente.",
   },
   spreadsheet: {
@@ -5980,6 +5994,8 @@ export const ruRestored = {
     publishedOutsideTimeFrame:
       "Более старых публикаций вне этого периода: {{count}}. Выберите «За всё время», чтобы увидеть их.",
     publishedOpenFailed: "Не удалось открыть этот опубликованный материал.",
+    pageReload: "Перезагрузить",
+    pageReadOnly: "Только чтение",
     publishedNoReply: "Компьютер не ответил. Проверьте этот материал перед повторной попыткой.",
   },
   spreadsheet: {
@@ -6795,6 +6811,8 @@ export const zhCNRestored = {
     publishedUnlinked: "已隐藏的发布内容：{{count}}。发布内容未关联项目或工作区。",
     publishedOutsideTimeFrame: "超出此时间范围的较早发布内容：{{count}}。选择“全部时间”即可查看。",
     publishedOpenFailed: "无法打开此发布内容。",
+    pageReload: "重新加载",
+    pageReadOnly: "只读",
     publishedNoReply: "计算机没有响应。重试前请先检查此内容。",
   },
   spreadsheet: {

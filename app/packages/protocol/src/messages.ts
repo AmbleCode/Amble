@@ -6496,6 +6496,8 @@ export const ServerInfoStatusPayloadSchema = z
         workspaceBoardLocalTasks: z.boolean().optional(),
         // COMPAT(artifacts): absent hosts receive no artifacts.request; remove after 2027-06-01.
         artifacts: z.boolean().optional(),
+        // COMPAT(artifactPageData): absent hosts keep no page data and receive no data.* op; remove after 2027-06-01.
+        artifactPageData: z.boolean().optional(),
         // COMPAT(worktreeRelationships): absent hosts receive no relationship request; remove after 2027-06-01.
         worktreeRelationships: z.boolean().optional(),
         // COMPAT(workspaceBoardCardActivity): absent hosts return planning-only cards; remove after 2027-06-30.
