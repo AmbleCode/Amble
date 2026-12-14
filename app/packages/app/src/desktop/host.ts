@@ -1040,6 +1040,16 @@ export interface DesktopHostBridge {
       downloadBytes: number | null;
       code?: string;
     }>;
+    /** Views an IDE on another computer; the main process holds that pairing. */
+    vscodiumRemote?(input: {
+      action: "open" | "state" | "frame" | "input" | "close";
+      serverId?: string;
+      workspaceId?: string;
+      width?: number;
+      height?: number;
+      viewerId?: string;
+      event?: unknown;
+    }): Promise<{ ok: true; value?: unknown } | { ok: false; code: string }>;
     /** The embedded IDE page: starts the same reviewed engine without a window. */
     vscodiumView?(input: {
       action: "get" | "open" | "stop";

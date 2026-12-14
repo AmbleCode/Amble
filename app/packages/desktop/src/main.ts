@@ -1587,7 +1587,7 @@ async function bootstrap(): Promise<void> {
   // An installed `amble` command naming a build that is gone is repointed at this app.
   void refreshStaleCliInstall();
   registerPrivatePreviewIpc(isTrustedAppWindow, remotePreviewConnection);
-  closeVscodium = registerVscodiumIpc(isTrustedAppRequest);
+  closeVscodium = registerVscodiumIpc(isTrustedAppRequest, remotePreviewConnection);
   closeProviderInstall = registerProviderInstallIpc(isTrustedAppRequest);
   closeFileDownloads = registerFileDownloadIpc(isTrustedAppRequest);
   closeFileMedia = registerFileMediaIpc(isTrustedAppRequest);

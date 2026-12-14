@@ -101,6 +101,8 @@ const desktopBridge = {
   extensions: {
     vscodium: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium", input),
     vscodiumView: (input: unknown) => ipcRenderer.invoke("lyre:extensions:vscodium:view", input),
+    vscodiumRemote: (input: unknown) =>
+      ipcRenderer.invoke("lyre:extensions:vscodium:remote", input),
   },
   safetyReporting: {
     request: (input: unknown) => ipcRenderer.invoke("lyre:safety-reporting:request", input),

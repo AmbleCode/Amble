@@ -13,6 +13,8 @@ import {
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel } from "@/panels/panel-registry";
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";
+import { router } from "expo-router";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { resolveWorkspaceFilePaths } from "@/workspace/file-open";
 import { vscodiumPanelPresentation } from "./vscodium-panel-shared";
 import {
@@ -44,6 +46,10 @@ function VscodiumPanel() {
   const [anchor, setAnchorElement] = useState<HTMLElement | null>(null);
   const anchorRef = useRef<HTMLElement | null>(null);
   const key = `${serverId}:${workspaceId}`;
+  const openAddons = useCallback(
+    () => router.push(buildSettingsHostSectionRoute(serverId, "addons")),
+    [serverId],
+  );
   const initialFile = target.kind === "vscodium" ? target.initialFile : undefined;
 
   useEffect(() => {
@@ -173,6 +179,9 @@ function VscodiumPanel() {
         <Text style={styles.hint}>
           {t("Install it from Settings > Add-ons, then open a file again.")}
         </Text>
+        <Button variant="outline" onPress={openAddons}>
+          {t("Open Add-ons")}
+        </Button>
       </View>
     );
   }
@@ -193,11 +202,11 @@ function VscodiumPanel() {
       </View>
     );
   }
-  let failure = t("The IDE request failed. Try again or reinstall it from Settings > Add-ons.");
+  let failure = t("The IDE could not start. Retry, or reinstall it from Settings > Add-ons.");
   if (snapshot.code === "IDE_WINDOW_OPEN") {
     failure = t("Close the VSCodium IDE window, then open the file again.");
-  } else if (snapshot.code) {
-    failure = `${failure} (${snapshot.code})`;
+  } else if (snapshot.code === "TOOL_RUNTIME_CORRUPT") {
+    failure = t("The downloaded IDE is damaged. Install it again from Settings > Add-ons.");
   }
   return (
     <View style={styles.center}>
@@ -205,6 +214,9 @@ function VscodiumPanel() {
       <Text style={styles.hint}>{failure}</Text>
       <Button variant="outline" onPress={bumpAttempt}>
         {t("Retry")}
+      </Button>
+      <Button variant="ghost" onPress={openAddons}>
+        {t("Open Add-ons")}
       </Button>
     </View>
   );
