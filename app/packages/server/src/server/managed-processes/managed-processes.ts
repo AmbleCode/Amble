@@ -309,10 +309,10 @@ class SystemManagedProcessTable implements ManagedProcessTable {
 
   private async inspectWindows(pid: number): Promise<ManagedProcessInspection> {
     const command = [
-      `$process = Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}' -ErrorAction Stop;`,
+      `$process = Get-CimInstance Win32_Process -Filter 'ProcessId = ${pid}';`,
       "if ($process) { $process | Select-Object ProcessId,CommandLine,CreationDate | ConvertTo-Json -Compress }",
     ].join(" ");
-    const { stdout, stderr } = await this.commandRunner.exec(windowsPowerShellPath(), [
+    const { stdout } = await this.commandRunner.exec(windowsPowerShellPath(), [
       "-NoProfile",
       "-NonInteractive",
       "-Command",
@@ -320,10 +320,6 @@ class SystemManagedProcessTable implements ManagedProcessTable {
     ]);
     const trimmed = stdout.trim();
     if (!trimmed) {
-      const errorOutput = stderr.trim();
-      if (errorOutput) {
-        return { status: "error", error: new Error(errorOutput) };
-      }
       return { status: "not-found" };
     }
 
