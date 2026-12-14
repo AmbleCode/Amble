@@ -93,7 +93,7 @@ test("creates one native watch application and embeds its exact product in the i
   const watchSources = watchTarget.buildPhases
     .map(({ value }) => project.hash.project.objects.PBXSourcesBuildPhase[value])
     .find(Boolean);
-  assert.equal(watchSources.files.length, 12);
+  assert.equal(watchSources.files.length, 20);
   // App Review 2.5.4: no background mode, push entitlement or VoIP capability by default.
   const projectText = project.writeSync();
   assert.doesNotMatch(projectText, /UIBackgroundModes|aps-environment|voip/i);
