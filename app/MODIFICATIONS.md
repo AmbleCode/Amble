@@ -2037,6 +2037,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/services/forge-resolver.test.ts`
 - `packages/server/src/services/forge-resolver.ts`
 - `packages/server/src/services/gitea-service.ts`
+- `packages/server/src/services/github-service.test.ts`
+- `packages/server/src/services/github-service.ts`
 - `packages/server/src/services/gitlab-service.test.ts`
 - `packages/server/src/services/gitlab-service.ts`
 - `packages/server/src/terminal/agent-hooks/agent-hook-installer.ts`
