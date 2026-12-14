@@ -449,7 +449,10 @@ test("agent steer falls back to queue on a non-steering provider without interru
     logger: createTestLogger(),
     runtime: runtime.runtime,
     bridge,
+    isOpenCodeAvailable: async () => true,
   });
+  // The harness replaces the CLI; installation discovery would look for a real binary.
+  opencodeClient.checkInstallation = async () => true;
   // Disable mid-turn steering to model an ACP provider without steerActiveTurn.
   const originalCreateSession = opencodeClient.createSession.bind(opencodeClient);
   opencodeClient.createSession = async (config) => {
@@ -464,6 +467,7 @@ test("agent steer falls back to queue on a non-steering provider without interru
     },
     paseoHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
+    providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
