@@ -85,7 +85,8 @@ test("preview and startup output share a tab row with the site selected", async 
       .locator('[data-testid^="workspace-tab-browser_"]')
       .filter({ visible: true });
     await expect(loadingTabs).toHaveCount(2);
-    // The preview is on the left before any healthy app document exists.
+    // The preview opens as an ordinary tab beside the chat's tab, with no split, before any
+    // healthy app document exists.
     const previewRow = loadingTabs
       .first()
       .locator('xpath=ancestor::*[@data-testid="workspace-tabs-row"]')
@@ -102,7 +103,8 @@ test("preview and startup output share a tab row with the site selected", async 
     const conversationBounds = await conversationRow.boundingBox();
     expect(previewBounds).not.toBeNull();
     expect(conversationBounds).not.toBeNull();
-    expect(previewBounds!.x + previewBounds!.width).toBeLessThanOrEqual(conversationBounds!.x + 2);
+    expect(previewBounds).toEqual(conversationBounds);
+    await expect(page.getByTestId("workspace-tabs-row").filter({ visible: true })).toHaveCount(1);
     await page.screenshot({ path: testInfo.outputPath("desktop-preview-loading.png") });
     const startingScripts = (await workspace.client.listWorkspaceScripts(workspace.workspaceId))
       .scripts!;

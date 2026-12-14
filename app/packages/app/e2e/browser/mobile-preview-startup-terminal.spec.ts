@@ -21,7 +21,7 @@ test.use({
   },
 });
 
-test("compact App launch shows the frontend terminal while services are starting", async ({
+test("compact app launch shows the frontend terminal while services are starting", async ({
   page,
 }, testInfo) => {
   const workspace = await seedWorkspace({
@@ -45,17 +45,19 @@ test("compact App launch shows the frontend terminal while services are starting
   try {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
-    await expect(page.getByRole("tab", { name: "App", exact: true })).toBeEnabled({
-      timeout: 30_000,
-    });
-    await page.getByRole("tab", { name: "App", exact: true }).click();
+    // The phone has no App|Agent bar: the app opens from the workspace menu.
+    await page.getByTestId("workspace-header-menu-trigger").filter({ visible: true }).click();
+    await expect(page.getByTestId("workspace-open-app")).toBeEnabled({ timeout: 30_000 });
+    await page.getByTestId("workspace-open-app").click();
+    await page.getByTestId("project-preview-choice-trigger").click();
+    await page.getByRole("button", { name: "preview", exact: true }).click();
     await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toBeVisible();
     await expect.poll(() => getTerminalBufferText(page)).toContain("Building frontend...");
     const scripts = await workspace.client.listWorkspaceScripts(workspace.workspaceId);
     const frontend = scripts.scripts?.find((script) => script.scriptName === "preview");
     expect(frontend?.terminalId).toBeTruthy();
     expect(await getTerminalBufferText(page)).not.toContain("Starting backend...");
-    await expect(page.getByTestId("mobile-nav-app")).toContainText("Opening");
+    await expect(page.getByTestId("mobile-nav-app")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("frontend-startup-phone.png") });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
@@ -67,8 +69,8 @@ test("compact App launch shows the frontend terminal while services are starting
       320,
     );
 
-    await page.getByRole("tab", { name: "Agent", exact: true }).click();
-    await expect(page.getByTestId("mobile-nav-app")).toContainText("App");
+    await page.getByTestId("workspace-tab-switcher-trigger").click();
+    await page.getByTestId("workspace-tab-switcher-new-agent").click();
     await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toHaveCount(0);
   } finally {
     await workspace.cleanup();
