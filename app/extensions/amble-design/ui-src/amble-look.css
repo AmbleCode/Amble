@@ -27,16 +27,29 @@ nav button,
 }
 
 /* Size the studio against its own pane, including when Amble's sidebars are open. */
-.codesign-chat-frame {
-  max-width: 30%;
-}
-
 .amble-design-files > aside {
   max-width: 33%;
 }
 
 .codesign-topbar {
   padding-inline-start: var(--size-titlebar-pad-left);
+}
+
+.amble-design-actions,
+.amble-design-action-list,
+.amble-design-zoom {
+  display: contents;
+}
+
+.amble-design-more,
+.amble-design-inspector-action {
+  display: none;
+}
+
+/* File previews use their available width. Zoom only controls the scaled artboard. */
+main:has(.amble-design-file-preview) .amble-design-zoom,
+main:has(.amble-design-files) .amble-design-zoom {
+  display: none;
 }
 
 @container amble-design (max-width: 640px) {
@@ -47,14 +60,14 @@ nav button,
     padding: var(--space-1) var(--space-2);
   }
 
-  .codesign-topbar-brand,
+  .codesign-topbar[data-view="hub"] .codesign-topbar-brand,
   .codesign-topbar-drag,
   .codesign-topbar-model {
     display: none;
   }
 
   .codesign-topbar-navigation {
-    flex: 1 1 auto;
+    flex: 1 1 0;
   }
 
   .codesign-topbar-navigation nav {
@@ -65,13 +78,11 @@ nav button,
     margin-left: auto;
   }
 
-  .amble-design-workspace,
   .amble-design-files,
   .amble-design-file-preview {
     flex-direction: column;
   }
 
-  .codesign-chat-frame:not([hidden]),
   .amble-design-files > aside:not([hidden]),
   .amble-design-inspector {
     width: 100% !important;
@@ -83,7 +94,6 @@ nav button,
     border-block-end: 1px solid var(--color-border);
   }
 
-  .codesign-chat-frame[data-collapsed="false"]:not([hidden]),
   .amble-design-inspector:not(.amble-design-inspector-collapsed) {
     height: 38%;
   }
@@ -93,23 +103,61 @@ nav button,
     border-block-end: 0;
   }
 
-  .amble-design-inspector-collapsed {
-    align-items: flex-end;
-    padding: var(--space-1) var(--space-2);
+  .amble-design-inspector.amble-design-inspector-collapsed {
+    display: none;
   }
 
-  .codesign-chat-frame > [role="separator"],
+  main:has(.amble-design-inspector-collapsed) .amble-design-inspector-action {
+    display: inline-flex;
+  }
+
   .amble-design-files > [role="separator"] {
     display: none;
   }
 
-  .codesign-preview-toolbar {
-    justify-content: flex-start;
-    margin-left: 0;
+  [data-preview-header] {
+    flex-wrap: nowrap;
+    align-items: center;
   }
 
   [data-preview-header] > div:first-child {
-    max-width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
     overflow-x: auto;
+  }
+
+  .codesign-preview-toolbar {
+    position: relative;
+    z-index: 3;
+    padding-block: 0;
+  }
+
+  .amble-design-more {
+    position: relative;
+    z-index: 51;
+    display: inline-flex;
+    font-size: var(--text-lg);
+  }
+
+  .amble-design-action-list {
+    display: none;
+  }
+
+  .amble-design-action-list[data-open="true"] {
+    position: absolute;
+    inset: 100% var(--space-2) auto auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: min(220px, 80cqi);
+    padding: var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .amble-design-action-list > button {
+    justify-content: flex-start;
   }
 }
