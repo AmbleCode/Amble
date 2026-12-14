@@ -59,6 +59,8 @@ test("header selects a command without running it, then runs it through the main
     await main.click();
     await expect(main).toBeEnabled();
     await arrow.click();
+    // Retained output is a disclosure that rests closed, showing its last line.
+    await page.getByTestId("script-output-toggle-check").click();
     await expect(page.getByTestId("script-output-check")).toContainText("HEADER_COMMAND_OK", {
       timeout: 30000,
     });
@@ -67,6 +69,7 @@ test("header selects a command without running it, then runs it through the main
     await main.click();
     await expect(main).toBeEnabled({ timeout: 30000 });
     await arrow.click();
+    await page.getByTestId("script-output-toggle-preview").click();
     await expect(page.getByTestId("script-output-preview")).toContainText("PREVIEW_TEST_FAILURE", {
       timeout: 30000,
     });
