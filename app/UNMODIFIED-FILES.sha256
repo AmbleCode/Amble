@@ -1068,9 +1068,7 @@ be74d6be16668343e41a07863de37a8eb41c260295a57d04481fe2f4c960f5bf  app/packages/a
 4df7b7d121eea9e70ccf73c106762a15f15f8698eb1270635d2dbec68cfe8825  app/packages/app/src/components/settings/notifications-model.test.ts
 3bea8aa61ca50a6dfacd020e0398a8410f640e0052610853231362a8bd0efb27  app/packages/app/src/components/settings/notifications-model.ts
 1c3d868b14031da727a110ffa3f56fb24e78951f2edf905467b9d21fa406dd3e  app/packages/app/src/components/settings/row-children.tsx
-acb12703ba69f0fb8ec9bb2678695d64bbc532c0ac0e0b5252363870b5288858  app/packages/app/src/components/settings/row-density.browser.test.tsx
 6728d5d6a5e12d2fc4cf04815124780d89ec7380e7e8e7c20479c6b54b8ea78e  app/packages/app/src/components/settings/row-density.tsx
-8ca4e8f23c14e6035aff44aecfc8172b69bcec35174ea06c4fcf0ab0fd1d55d5  app/packages/app/src/components/settings/row-header.tsx
 f764d8dd17ce7be6f00b43dd8ee1909a121ff93325780689c40c56dff3893d6c  app/packages/app/src/components/settings/row-label.tsx
 6943c24765251a65db8754e275217aadc91c895398e3bd41a74c525403c0b8b8  app/packages/app/src/components/sidebar-agent-list-skeleton.tsx
 72d4060c9390df5e8f5bc302be5962b7df31a954906bf505d7f48223f833e030  app/packages/app/src/components/sidebar-callout-slot.d.ts

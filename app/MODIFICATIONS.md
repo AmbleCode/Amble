@@ -464,6 +464,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/settings/index.tsx`
 - `packages/app/src/components/settings/notifications-section.tsx`
 - `packages/app/src/components/settings/panel-visibility.tsx`
+- `packages/app/src/components/settings/row-density.browser.test.tsx`
+- `packages/app/src/components/settings/row-header.tsx`
 - `packages/app/src/components/sidebar-footer-layout.ts`
 - `packages/app/src/components/sidebar-workspace-list.tsx`
 - `packages/app/src/components/sidebar/display-preferences/menu.tsx`
