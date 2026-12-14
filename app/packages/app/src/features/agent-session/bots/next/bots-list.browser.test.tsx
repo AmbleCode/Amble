@@ -248,8 +248,7 @@ function tileNames(): string[] {
 async function openNewBot() {
   // A phone's Home has its own New bot button; beside the chat it is under the selector's +.
   if (window.innerWidth < 600) {
-    // The test translator returns keys for Home's button.
-    await page.getByRole("button", { name: "bots.newBot" }).click();
+    await page.getByRole("button", { name: "New bot" }).click();
     return;
   }
   await page.getByTestId("bot-board-add").click();

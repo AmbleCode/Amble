@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { CalendarClock, BookOpen, MessagesSquare, Settings } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollView } from "@/components/ui/scroll-view";
@@ -90,7 +89,7 @@ function FooterAction({
 /** One evenly spaced row of icons opening the same utility owners on every device. */
 export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const bots = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;

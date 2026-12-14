@@ -2,8 +2,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings, type BotsT } from "../kit/strings";
 import { Button } from "@/components/ui/button";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
@@ -66,7 +65,7 @@ export interface BotsOverviewProps {
   footer?: ReactNode;
 }
 
-function hubSubtitle(t: TFunction, needs: number, working: number): string {
+function hubSubtitle(t: BotsT, needs: number, working: number): string {
   if (needs > 0) return t("{{count}} waiting on you", { count: needs });
   if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
   return t("Nothing needs you right now");
@@ -97,7 +96,7 @@ export function BotsOverview({
   footer,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const states = useMascotStates();
   // The project each Bot belongs to, for the message box's Bot list.
@@ -176,7 +175,7 @@ export function BotsOverview({
           onPress={newDot}
           disabled={atLimit}
         >
-          {t("bots.newBot", { defaultValue: "New bot" })}
+          {t("New bot")}
         </Button>
       </View>
       {atLimit && (

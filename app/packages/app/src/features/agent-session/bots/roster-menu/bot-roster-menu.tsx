@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState, type ReactElement, type ReactNode } fro
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { MoreHorizontal } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import {
   MenuHint,
   MenuItem,
@@ -29,7 +29,7 @@ function ProjectItem({
   project: { id: string; name: string; dotIds: readonly string[] };
   assignProject(dotId: string, projectId: string, assigned: boolean): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const member = project.dotIds.includes(dotId);
   const select = useCallback(
     () => assignProject(dotId, project.id, !member),
@@ -54,7 +54,7 @@ function botLabel(dot: Dot, fallback: string): string {
  * `BotRosterActions`; nothing here changes data itself.
  */
 function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActions }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [draftName, setDraftName] = useState(dot.name);
   const [renameError, setRenameError] = useState("");
   const name = botLabel(dot, t("Unnamed bot"));
@@ -213,7 +213,7 @@ export function BotRosterRow({
   actions: BotRosterActions;
   children: ReactNode;
 }): ReactElement {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const label = t("More actions for {{name}}", { name: botLabel(dot, t("Unnamed bot")) });
   return (
