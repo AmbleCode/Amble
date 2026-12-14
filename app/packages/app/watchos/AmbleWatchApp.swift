@@ -10,6 +10,13 @@ struct AmbleWatchApp: App {
   var body: some Scene {
     WindowGroup {
       AgentsView(client: client)
+        .fullScreenCover(isPresented: Binding(
+          get: { client.hasCallScreen && !client.callHidden },
+          // Only the screen's own controls put a call away.
+          set: { _ in }
+        )) {
+          CallView(client: client)
+        }
         .environment(\.watchTint, watchTintColor(client.snapshot?.accent))
         .tint(watchTintColor(client.snapshot?.accent))
         .task(id: scenePhase) {
@@ -35,20 +42,6 @@ struct AmbleWatchApp: App {
     case .active: return .active
     case .background: return .background
     default: return .inactive
-    }
-  }
-}
-
-/// A call's running time.
-private struct CallClock: View {
-  let call: WatchCallInfo
-
-  var body: some View {
-    if call.state == "active" && call.startedAt > 0 {
-      Text(Date(timeIntervalSince1970: call.startedAt / 1000), style: .timer)
-        .font(.caption.monospacedDigit())
-        .foregroundStyle(.secondary)
-        .accessibilityLabel("Call time")
     }
   }
 }
@@ -87,23 +80,9 @@ private struct AgentsView: View {
     NavigationStack {
       TimelineView(.periodic(from: .now, by: 15)) { _ in
         List {
-          if let incoming = client.incomingCall {
-            Section("Incoming call") {
-              Text(incoming.title).font(.headline)
-              Button { client.answerCall() } label: { Label("Answer", systemImage: "phone.fill") }
-                .disabled(!client.canAct)
-              Button(role: .destructive) { client.declineCall() } label: { Label("Decline", systemImage: "phone.down.fill") }
-              if !client.canAct {
-                Text("Open Amble on your iPhone to answer.").font(.caption2).foregroundStyle(.secondary)
-              }
-            }
-          }
-          if let call = client.call {
-            Section("Call") {
-              Text(call.title).font(.headline)
-              Text(call.state == "active" ? "Connected" : "Ringing…").font(.caption)
-              CallClock(call: call)
-              Button(role: .destructive) { client.endCall() } label: { Label("End call", systemImage: "phone.down.fill") }
+          if client.hasCallScreen && client.callHidden {
+            Button { client.callHidden = false } label: {
+              Label("Return to call", systemImage: "phone.fill")
             }
           }
           if let snapshot = client.snapshot, snapshot.isRetained() {
@@ -280,17 +259,7 @@ private struct AgentView: View {
       if agent.status == "needsInput" && agent.approval == nil {
         Text("Review this request on your iPhone.").font(.footnote)
       }
-      if client.call == nil && client.incomingCall == nil { callOffer(agent, snapshot) }
-      if let call = client.call {
-        Text(call.state == "active" ? "On a call" : "Ringing…").font(.caption)
-        CallClock(call: call)
-        Button { client.toggleMute() } label: {
-          Label(call.muted ? "Unmute" : "Mute", systemImage: call.muted ? "mic.slash" : "mic")
-        }
-        Button(role: .destructive) { client.endCall() } label: {
-          Label("End call", systemImage: "phone.down.fill")
-        }
-      }
+      if !client.hasCallScreen { callOffer(agent, snapshot) }
     }
   }
 
@@ -356,7 +325,7 @@ private struct AgentView: View {
     }
   }
 
-  /// A failed recording, an ended call and an audio interruption, each with its next step.
+  /// A failed recording and an audio interruption, each with its next step.
   @ViewBuilder private func endedSections(_ agent: WatchAgent, _ draft: WatchDraft) -> some View {
     if let failure = client.failure, failure.conversation == conversation {
       Section("Recording ended") {
@@ -366,21 +335,6 @@ private struct AgentView: View {
           Label("Try again", systemImage: "arrow.clockwise")
         }
         .disabled(!client.canAct || client.voiceState.isBusy)
-      }
-    }
-    if let ended = client.endedCall, ended.conversation == conversation {
-      Section("Call ended") {
-        Text(ended.title).font(.headline)
-        if ended.discardedRecording {
-          Text("The recording in progress was discarded.").font(.footnote).foregroundStyle(.secondary)
-        }
-        if agent.pendingSend != nil {
-          Text("Your note is still waiting for the chat. It goes when the chat is free, for up to 10 minutes.")
-            .font(.footnote)
-        } else if draft.canSend {
-          Text("Your note has not been sent. Review it below, then send.").font(.footnote)
-        }
-        Button("Done") { client.dismissEndedCall() }
       }
     }
     if client.talkMode, let notice = client.audioNotice {

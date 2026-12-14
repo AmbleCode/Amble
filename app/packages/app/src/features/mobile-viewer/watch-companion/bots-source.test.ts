@@ -8,7 +8,7 @@ import {
   type DotsData,
 } from "@/features/agent-session/bots/model";
 import { orbPaletteIndex } from "@/features/agent-session/bots/pets/look/bot-look";
-import { readWatchBots, watchBotCharacter, type WatchBotsInput } from "./bots-source";
+import { readWatchBots, watchBotCharacter, type WatchBotsInput, watchCallBot } from "./bots-source";
 import { WATCH_MAX_BOTS, WATCH_MAX_BYTES, watchJsonBytes, type WatchSnapshot } from "./contract";
 import { createWatchController, type WatchTarget } from "./controller";
 
@@ -357,5 +357,13 @@ describe("watch snapshot with Bots", () => {
 describe("watch app faces", () => {
   it("ships a picture for every character the phone can send", () => {
     expect(Object.keys(characters).sort()).toEqual(MASCOT_CHOICES.map((entry) => entry.id).sort());
+  });
+});
+
+describe("watch call identity", () => {
+  it("names the Bot whose chat is being called", () => {
+    const chats = [{ dotId: "scout", serverId: "host", agentId: "agent" }];
+    expect(watchCallBot(chats, JSON.stringify(["host", "agent"]))).toBe("scout");
+    expect(watchCallBot(chats, JSON.stringify(["other", "agent"]))).toBeUndefined();
   });
 });

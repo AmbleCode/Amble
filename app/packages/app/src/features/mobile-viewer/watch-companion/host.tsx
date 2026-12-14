@@ -42,7 +42,7 @@ import { prepareBotsSchedule } from "@/features/agent-session/bots/amble-workflo
 import { uncertainSchedules } from "@/features/agent-session/bots/utility-pages/schedule-uncertainty";
 import { renderWatchPicture } from "./bot-picture-render";
 import { createWatchPictures } from "./bot-pictures";
-import { readWatchBots } from "./bots-source";
+import { readWatchBots, watchCallBot } from "./bots-source";
 import { createWatchOwnerRequests } from "./owner-requests";
 import { useWatchQuickAsks, watchQuickAsks } from "./quick-asks";
 import { createWatchRoutines } from "./routines-source";
@@ -181,7 +181,12 @@ export function WatchCompanionHost() {
         return target ? { targetKey, identity, title: target.title } : null;
       },
       ring(call) {
+        const saved = dotsRepository.getSnapshot();
+        const botKey = saved.ready
+          ? watchCallBot(saved.data.chats, call.targetKey)
+          : undefined;
         void bridge.ring?.({
+          ...(botKey ? { botKey } : {}),
           id: call.id,
           title: call.title,
           state: "ringing",

@@ -61,6 +61,12 @@ struct BotView: View {
 
     if let chat = bot.chat, let agent = snapshot.conversation(chat.conversationId) {
       talk(snapshot, agent)
+      if client.canLiveCall && !client.hasCallScreen {
+        Button { client.startCall(for: agent, botKey: bot.key) } label: {
+          Label("Call", systemImage: "phone.fill")
+        }
+        .disabled(!client.canAct)
+      }
       if let asks = snapshot.quickAsks, !asks.isEmpty {
         NavigationLink {
           QuickAsksView(client: client, botKey: botKey)

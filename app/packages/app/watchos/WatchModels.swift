@@ -52,10 +52,14 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
   var state: String
   var muted: Bool = false
   var startedAt: Double = 0
+  /// Which Bot the call is with, so the ring shows its face. A title alone is not unique.
+  var botKey: String? = nil
 
-  enum CodingKeys: String, CodingKey { case id, title, state, muted, startedAt }
+  enum CodingKeys: String, CodingKey { case id, title, state, muted, startedAt, botKey }
 
-  init(id: String, title: String, state: String, muted: Bool = false, startedAt: Double = 0) {
+  init(id: String, title: String, state: String, muted: Bool = false, startedAt: Double = 0,
+       botKey: String? = nil) {
+    self.botKey = botKey
     self.id = id
     self.title = title
     self.state = state
@@ -63,7 +67,7 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
     self.startedAt = startedAt
   }
 
-  // A ring payload carries only id, title and state.
+  // A ring payload carries only id, title and state, and from a newer iPhone the Bot.
   init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(String.self, forKey: .id)
@@ -71,6 +75,7 @@ struct WatchCallInfo: Codable, Equatable, Identifiable {
     state = try container.decode(String.self, forKey: .state)
     muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? false
     startedAt = try container.decodeIfPresent(Double.self, forKey: .startedAt) ?? 0
+    botKey = try container.decodeIfPresent(String.self, forKey: .botKey)
   }
 }
 
@@ -456,7 +461,18 @@ func watchRingRemaining(startedAt: Double, now: Date = Date()) -> TimeInterval? 
 }
 
 /// A call that ended, shown until dismissed. A note is never sent by ending a call.
+/// A call being placed, or one that could not be connected.
+struct WatchCallAttempt: Equatable {
+  let id = UUID()
+  let conversation: String
+  let title: String
+  var botKey: String? = nil
+  var reason: String? = nil
+}
+
 struct WatchEndedCall: Equatable {
+  var who = ""
+  var botKey: String? = nil
   let conversation: String
   let duration: TimeInterval?
   let discardedRecording: Bool

@@ -381,4 +381,11 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertEqual(watchRunOutcome(reply: nil, messageId: "one"), .unconfirmed)
     XCTAssertEqual(watchRecovery(running.code), "This routine is still running.")
   }
+
+  func testRingPayloadFromOldAndNewPhones() throws {
+    let old = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1}"#
+    XCTAssertNil(try JSONDecoder().decode(WatchCallInfo.self, from: Data(old.utf8)).botKey)
+    let new = #"{"id":"one","title":"Chat","state":"ringing","startedAt":1,"botKey":"scout"}"#
+    XCTAssertEqual(try JSONDecoder().decode(WatchCallInfo.self, from: Data(new.utf8)).botKey, "scout")
+  }
 }

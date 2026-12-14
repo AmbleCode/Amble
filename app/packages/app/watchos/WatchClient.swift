@@ -72,8 +72,12 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   private var askingMicrophone = false
   private var problemBatches: Set<String> = []
   private var awaitedQueue: Set<String> = []
-  private var startingCall = false
-  private var callConversation: String?
+  /// The call being placed and the one that failed, for the call screen.
+  @Published private(set) var connectingCall: WatchCallAttempt?
+  @Published private(set) var failedCall: WatchCallAttempt?
+  /// The call screen is put away while the call goes on.
+  @Published var callHidden = false
+  @Published private(set) var callConversation: String?
   private var ringExpiry: DispatchWorkItem?
 
   private struct VoiceRun {
@@ -306,6 +310,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     case .clear:
       snapshot = nil
       botDetails = [:]
+      connectingCall = nil
+      failedCall = nil
       routines = [:]
       routineDetails = [:]
       routineUnconfirmed = []
@@ -628,19 +634,38 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     snapshot?.capabilities?.liveCalls.available == true
   }
 
-  func startCall(for agent: WatchAgent) {
-    guard call == nil, incomingCall == nil, canLiveCall, canAct,
+  var hasCallScreen: Bool {
+    incomingCall != nil || connectingCall != nil || call != nil || failedCall != nil || endedCall != nil
+  }
+
+  func startCall(for agent: WatchAgent, botKey: String? = nil) {
+    guard call == nil, incomingCall == nil, connectingCall == nil, canLiveCall, canAct,
           let snapshot, snapshot.holds(agent) else { return }
-    startingCall = true
+    let attempt = WatchCallAttempt(conversation: agent.conversationId, title: agent.title, botKey: botKey)
+    connectingCall = attempt
+    callHidden = false
+    failedCall = nil
     failure = nil
     endedCall = nil
     problem("call", code: "START")
     request(["version": 1, "action": "callStart", "sessionId": snapshot.sessionId,
              "targetId": agent.id]) { [weak self] reply in
       guard let self else { return }
-      self.startingCall = false
+      // Cancelled while connecting: a call the iPhone did start is ended again.
+      guard self.connectingCall?.id == attempt.id else {
+        if let summary = reply?.call {
+          self.request(["version": 1, "action": "callEnd", "sessionId": self.snapshot?.sessionId ?? "",
+                        "callId": summary.id]) { _ in }
+          if self.call?.id == summary.id { self.call = nil }
+        }
+        return
+      }
+      self.connectingCall = nil
       guard let reply, reply.ok, let summary = reply.call else {
-        self.feedback[agent.conversationId] = watchRecovery(reply?.code)
+        var failed = attempt
+        failed.reason = watchRecovery(reply?.code)
+        self.failedCall = failed
+        self.call = nil
         self.haptic(.failure)
         self.problem("call", code: "FAILED")
         return
@@ -648,7 +673,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       let active = summary.state == "active"
       self.call = WatchCallInfo(id: summary.id, title: agent.title,
                                 state: active ? "active" : "ringing",
-                                startedAt: active ? Date().timeIntervalSince1970 * 1000 : 0)
+                                startedAt: active ? Date().timeIntervalSince1970 * 1000 : 0,
+                                botKey: botKey)
       self.callConversation = agent.conversationId
       if active {
         self.haptic(.start)
@@ -656,6 +682,13 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       }
     }
   }
+
+  func cancelConnecting() {
+    connectingCall = nil
+    call = nil
+  }
+
+  func dismissFailedCall() { failedCall = nil }
 
   func answerCall() {
     guard let incoming = incomingCall, canAct, let snapshot else { return }
@@ -672,8 +705,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       self.incomingCall = nil
       self.endedCall = nil
       self.call = WatchCallInfo(id: summary.id, title: incoming.title, state: "active",
-                                startedAt: Date().timeIntervalSince1970 * 1000)
-      self.callConversation = self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
+                                startedAt: Date().timeIntervalSince1970 * 1000, botKey: incoming.botKey)
+      self.callHidden = false
+      self.callConversation = incoming.botKey.flatMap { key in
+        self.snapshot?.bots?.first { $0.key == key }?.chat?.conversationId
+      } ?? self.snapshot?.agents.first(where: { $0.title == incoming.title })?.conversationId
       self.haptic(.start)
       self.speaker.speak("Call connected.")
       self.problem("call", code: "ANSWERED")
@@ -695,6 +731,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     active.muted.toggle()
     call = active
     speaker.stop()
+    // Muted means the microphone is not used.
+    if active.muted { cancelVoice() }
   }
 
   /// Ends the call. A note the person already sent that is waiting for the chat stays waiting
@@ -713,7 +751,8 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
     haptic(.stop)
     if let conversation = callConversation {
       awaitingReply[conversation] = nil
-      endedCall = WatchEndedCall(conversation: conversation, duration: duration,
+      endedCall = WatchEndedCall(who: active.title, botKey: active.botKey,
+                                 conversation: conversation, duration: duration,
                                  discardedRecording: recording)
     }
     callConversation = nil
@@ -728,10 +767,11 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
         problem("call", code: "RING_LATE")
         return
       }
-      if startingCall {
+      if connectingCall != nil {
         call = info
       } else if onScreen || backgroundEnabled {
         incomingCall = info
+        callHidden = false
         haptic(.notification)
         ringExpiry?.cancel()
         let expiry = DispatchWorkItem { [weak self] in
@@ -756,7 +796,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   // failure discards the recording and the person records again. The text only fills the draft.
 
   func startVoice(for agent: WatchAgent) {
-    guard !voiceState.isBusy, canAct, let snapshot, snapshot.holds(agent),
+    guard !voiceState.isBusy, canAct, call?.muted != true, let snapshot, snapshot.holds(agent),
           !draft(agent.conversationId).attempted, !draft(agent.conversationId).sent else { return }
     // Talking over the reply: starting to record cuts the speech off first.
     speaker.stop()

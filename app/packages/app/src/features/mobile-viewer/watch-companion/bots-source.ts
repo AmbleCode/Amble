@@ -122,3 +122,13 @@ export function readWatchBots(input: WatchBotsInput): WatchBotSource[] | undefin
   const needsFirst = (bot: WatchBotSource) => (bot.state === "needsYou" ? 0 : 1);
   return bots.sort((a, b) => needsFirst(a) - needsFirst(b));
 }
+
+/** The Bot whose chat a call's target is, if it is a Bot's chat. */
+export function watchCallBot(
+  chats: readonly { dotId: string; serverId?: string | null; agentId?: string | null }[],
+  targetKey: string,
+): string | undefined {
+  return chats.find(
+    (chat) => JSON.stringify([chat.serverId, chat.agentId]) === targetKey,
+  )?.dotId;
+}
