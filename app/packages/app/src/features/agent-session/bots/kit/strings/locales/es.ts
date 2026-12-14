@@ -51,6 +51,12 @@ export const es: Readonly<Record<Source, string>> = {
   "Couldn't create the Bot. Try again.": "No se pudo crear el Bot. Inténtalo de nuevo.",
   "New Bot was closed. Open it again to make a Bot.":
     "Se cerró Nuevo Bot. Ábrelo de nuevo para crear un Bot.",
+  "Connecting…": "Conectando…",
+  Offline: "Sin conexión",
+  "Update Amble on this computer to use Bots.": "Actualiza Amble en este equipo para usar Bots.",
+  "Needs Full Access to use Bots.": "Se necesita acceso completo para usar Bots.",
+  "The Bot's chats, files and schedules stay on this computer.":
+    "Los chats, archivos y horarios del Bot se quedan en este equipo.",
   "The Bot could not be saved.": "No se pudo guardar el Bot.",
   "The Bot could not be made. Try again.": "No se pudo crear el Bot. Inténtalo de nuevo.",
 

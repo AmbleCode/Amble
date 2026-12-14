@@ -48,6 +48,12 @@ export const zhCN: Readonly<Record<Source, string>> = {
   Create: "创建",
   "Couldn't create the Bot. Try again.": "无法创建 Bot。请重试。",
   "New Bot was closed. Open it again to make a Bot.": "“新建 Bot”已关闭。请重新打开以创建 Bot。",
+  "Connecting…": "正在连接…",
+  Offline: "离线",
+  "Update Amble on this computer to use Bots.": "请在此电脑上更新 Amble 以使用 Bots。",
+  "Needs Full Access to use Bots.": "需要完全访问权限才能使用 Bots。",
+  "The Bot's chats, files and schedules stay on this computer.":
+    "此 Bot 的聊天、文件和日程都保存在这台电脑上。",
   "The Bot could not be saved.": "无法保存此 Bot。",
   "The Bot could not be made. Try again.": "无法创建此 Bot。请重试。",
 

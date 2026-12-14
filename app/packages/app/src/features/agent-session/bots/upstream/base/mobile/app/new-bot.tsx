@@ -14,6 +14,7 @@ import {
   Screen,
   ScrollScreen,
   SheetTitle,
+  useNewBotComputer,
 } from "../src/components";
 
 /**
@@ -27,7 +28,8 @@ export default function NewBot() {
   const [mascot, setMascot] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const ready = name.trim() && !busy;
+  const computer = useNewBotComputer();
+  const ready = name.trim() && !busy && !computer.blocked;
   async function create() {
     setBusy(true);
     setError("");
@@ -39,6 +41,7 @@ export default function NewBot() {
         visibility: "private",
         ...(instructions.trim() ? { instructions: instructions.trim() } : {}),
         ...(mascot ? { mascot } : {}),
+        ...(computer.serverId ? { runsOn: computer.serverId } : {}),
       });
       router.dismiss();
       router.push({ pathname: "/bot", params: { botId: bot.id } });
@@ -85,6 +88,7 @@ export default function NewBot() {
           />
           <Description>You can change these later.</Description>
         </TextField>
+        {computer.field}
         <Button isDisabled={!ready} onPress={() => void create()}>
           Create
         </Button>

@@ -104,10 +104,20 @@ export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
   if (options.headerShown === false) return null;
   const title =
     typeof options.headerTitle === "string" ? options.headerTitle : (options.title ?? "");
+  const canGoBack = router.canGoBack();
+  const extras = [
+    options.headerLeft,
+    options.headerRight,
+    options.unstable_headerLeftItems,
+    options.unstable_headerRightItems,
+    search,
+  ];
+  // A screen that asks for no header draws none, not an empty bar with its divider.
+  if (!title && !canGoBack && !extras.some(Boolean)) return null;
   return (
     <View style={styles.header}>
       <View style={styles.bar}>
-        {router.canGoBack() ? (
+        {canGoBack ? (
           <Button
             size="sm"
             variant="ghost"

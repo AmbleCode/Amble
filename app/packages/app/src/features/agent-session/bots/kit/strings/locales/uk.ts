@@ -51,6 +51,13 @@ export const uk: Readonly<Record<Source, string>> = {
   "Couldn't create the Bot. Try again.": "Не вдалося створити бота. Спробуйте ще раз.",
   "New Bot was closed. Open it again to make a Bot.":
     "Вікно «Новий бот» закрито. Відкрийте його знову, щоб створити бота.",
+  "Connecting…": "Підключення…",
+  Offline: "Не в мережі",
+  "Update Amble on this computer to use Bots.":
+    "Оновіть Amble на цьому комп’ютері, щоб користуватися ботами.",
+  "Needs Full Access to use Bots.": "Для користування ботами потрібен повний доступ.",
+  "The Bot's chats, files and schedules stay on this computer.":
+    "Чати, файли й розклади бота залишаються на цьому комп’ютері.",
   "The Bot could not be saved.": "Не вдалося зберегти бота.",
   "The Bot could not be made. Try again.": "Не вдалося створити бота. Спробуйте ще раз.",
 
