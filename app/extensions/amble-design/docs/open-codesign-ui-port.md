@@ -4,6 +4,13 @@
 the only Design screen. The React Native gallery, tab strip and switch described below are removed;
 its stage and side panels remain as the **Design tools** view. Sections below are history.
 
+**2026-12-14, files, design systems and checks:** the built interface now has the Files view and
+dev-server preview, demo input files, a design system library (create, import, edit, export),
+element edits written straight to the source, editable PowerPoint export, and the
+`check_design` / UI-kit agent tools. `tools/codesign-ui/build.mjs` also bundles `core-src/` into
+`server/codesign/generated/`; a release build must run it before packaging. Phone layouts are out
+of scope. There is still no chat panel, model or provider setup: Amble agents do that work.
+
 Owner decision (2026-11-03): the Design UI should feel like Open CoDesign, recoloured to the Amble
 host theme, with no upstream logo, wordmark, fonts or brand colours. Upstream is DOM/Tailwind;
 this plugin renders React Native primitives, so geometry and structure are ported, not code.
