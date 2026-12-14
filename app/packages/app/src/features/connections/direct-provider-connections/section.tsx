@@ -91,7 +91,6 @@ export function DirectProviderConnections({
   onKeyReady,
   onClose,
 }: DirectProviderConnectionsProps) {
-  const isCompact = useIsCompactFormFactor();
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "providerKeys");
