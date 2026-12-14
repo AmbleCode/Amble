@@ -4,6 +4,8 @@ import { z } from "zod";
 export const WATCH_VERSION = 1;
 export const WATCH_MAX_AGENTS = 20;
 export const WATCH_MAX_NOTE = 2000;
+export const WATCH_MAX_BOTS = 24;
+export const WATCH_MAX_BOT_NAME = 40;
 export const WATCH_FRESH_MS = 60_000;
 export const WATCH_MAX_BYTES = 48_000;
 
@@ -164,6 +166,29 @@ export interface WatchCapability {
   available: boolean;
   reason?: WatchCapabilityReason;
 }
+/** How a Bot is drawn. Bundled characters ship inside the watch app; an orb is only a colour. */
+export type WatchBotLook = { kind: "character"; id: string } | { kind: "orb"; color: number };
+export type WatchBotState =
+  | "needsYou"
+  | "attention"
+  | "ready"
+  | "working"
+  | "idle"
+  | "offline"
+  | "noChat";
+export interface WatchBot {
+  /** Opaque, for this session. */
+  id: string;
+  /** The same Bot across sessions, for pictures and for what the watch keeps. */
+  key: string;
+  name: string;
+  look: WatchBotLook;
+  state: WatchBotState;
+  waiting: number;
+  computer: string;
+  /** Where a message goes. Absent without a chat on a connected computer. */
+  chat?: { targetId: string; conversationId: string };
+}
 /** Additive snapshot fields. An older watch ignores them; an older phone omits them. */
 export interface WatchCapabilities {
   voiceNotes: WatchCapability;
@@ -186,6 +211,10 @@ export interface WatchSnapshot {
   phoneActive?: boolean;
   /** This iPhone also takes actions then. Absent from an older phone app, which only reads. */
   awayActions?: true;
+  /** Absent from an older phone app, and until this iPhone has read its Bots. */
+  bots?: WatchBot[];
+  /** Bots on the iPhone, which can be more than the list holds. */
+  botsTotal?: number;
   agents: WatchAgent[];
 }
 export type WatchCode =

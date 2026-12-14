@@ -145,6 +145,60 @@ struct WatchSummary: Equatable {
   var isQuiet: Bool { needsInput + ready + working + attention == 0 }
 }
 
+/// How a Bot is drawn. Every field but the kind is optional, so a newer phone never breaks decoding.
+struct WatchBotLook: Codable, Equatable {
+  let kind: String
+  var id: String? = nil
+  var color: Int? = nil
+}
+
+/// Where a note for a Bot goes: the same ids the agent list uses.
+struct WatchBotChat: Codable, Equatable {
+  let targetId: String
+  let conversationId: String
+}
+
+struct WatchBot: Codable, Equatable, Identifiable {
+  let id: String
+  /// The same Bot across sessions.
+  let key: String
+  let name: String
+  let look: WatchBotLook
+  let state: String
+  let waiting: Int
+  let computer: String
+  var chat: WatchBotChat? = nil
+
+  var stateLabel: String {
+    switch state {
+    case "needsYou": return "Needs you"
+    case "attention": return "Needs attention"
+    case "ready": return "Ready to review"
+    case "working": return "Working"
+    case "offline": return "Computer offline"
+    case "noChat": return "No chat yet"
+    default: return "Idle"
+    }
+  }
+
+  /// A shape per state, so state never depends on color alone.
+  var symbol: String {
+    switch state {
+    case "needsYou": return "exclamationmark.bubble.fill"
+    case "attention": return "exclamationmark.triangle.fill"
+    case "ready": return "checkmark.circle.fill"
+    case "working": return "ellipsis.circle.fill"
+    case "offline": return "wifi.slash"
+    case "noChat": return "bubble.left"
+    default: return "moon.zzz.fill"
+    }
+  }
+
+  var initial: String { name.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "?" }
+}
+
+let watchMaxBots = 24
+
 struct WatchSnapshot: Codable {
   let version: Int
   let sessionId: String
@@ -159,6 +213,10 @@ struct WatchSnapshot: Codable {
   var phoneActive: Bool? = nil
   /// The iPhone also takes actions then. Absent from an older phone app, which only reads.
   var awayActions: Bool? = nil
+
+  /// The phone's Bots. Absent from an older phone app, which gets the agent list alone.
+  var bots: [WatchBot]? = nil
+  var botsTotal: Int? = nil
 
   var allowsActions: Bool { phoneActive != false || awayActions == true }
   let agents: [WatchAgent]
@@ -177,7 +235,13 @@ struct WatchSnapshot: Codable {
     let now = date.timeIntervalSince1970 * 1000
     return version == 1 && UUID(uuidString: sessionId) != nil &&
       updatedAt <= now + 5000 && expiresAt > now && expiresAt <= now + 90_000 &&
-      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+      hasBoundedRows
+  }
+
+  private var hasBoundedRows: Bool {
+    let list = bots ?? []
+    return agents.count <= 20 && Set(agents.map(\.id)).count == agents.count &&
+      list.count <= watchMaxBots && Set(list.map(\.id)).count == list.count
   }
 
   /// A snapshot worth showing, read-only, even after it stops being fresh.
@@ -185,8 +249,7 @@ struct WatchSnapshot: Codable {
     let now = date.timeIntervalSince1970 * 1000
     return version == 1 && UUID(uuidString: sessionId) != nil &&
       updatedAt.isFinite && expiresAt.isFinite && updatedAt > 0 && updatedAt <= now + 5000 &&
-      expiresAt > updatedAt && expiresAt <= updatedAt + 90_000 &&
-      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+      expiresAt > updatedAt && expiresAt <= updatedAt + 90_000 && hasBoundedRows
   }
 
   /// Agent text is kept on the wrist for at most a day without a newer snapshot.

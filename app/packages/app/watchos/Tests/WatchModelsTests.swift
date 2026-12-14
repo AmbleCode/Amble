@@ -286,4 +286,38 @@ final class WatchModelsTests: XCTestCase {
     XCTAssertTrue(try JSONDecoder().decode(WatchSnapshot.self, from: Data(away.utf8)).allowsActions)
     XCTAssertEqual(watchCapabilityReason("phone"), "Open Amble on your iPhone to do this.")
   }
+
+  func testBotsDecodeAndAnOlderPhoneOmitsThem() throws {
+    let session = UUID().uuidString
+    let older = """
+    {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"agents":[]}
+    """
+    XCTAssertNil(try JSONDecoder().decode(WatchSnapshot.self, from: Data(older.utf8)).bots)
+    let newer = """
+    {"version":1,"sessionId":"\(session)","updatedAt":1,"expiresAt":2,"total":0,"botsTotal":30,"agents":[],
+     "bots":[{"id":"a","key":"bot-a","name":"Scout","look":{"kind":"character","id":"mint"},"state":"needsYou",
+              "waiting":1,"computer":"Mac","chat":{"targetId":"t","conversationId":"c"}},
+             {"id":"b","key":"bot-b","name":"","look":{"kind":"later","extra":true},"state":"later",
+              "waiting":0,"computer":""}]}
+    """
+    let snapshot = try JSONDecoder().decode(WatchSnapshot.self, from: Data(newer.utf8))
+    XCTAssertEqual(snapshot.botsTotal, 30)
+    XCTAssertEqual(snapshot.bots?.map(\.stateLabel), ["Needs you", "Idle"])
+    XCTAssertEqual(snapshot.bots?.first?.chat?.targetId, "t")
+    XCTAssertEqual(snapshot.bots?.last?.initial, "?")
+  }
+
+  func testMoreBotsThanTheListHoldsIsRefused() {
+    let now = Date(timeIntervalSince1970: 100)
+    let bots = (0...watchMaxBots).map {
+      WatchBot(id: "\($0)", key: "\($0)", name: "Bot", look: WatchBotLook(kind: "orb", color: 0),
+               state: "idle", waiting: 0, computer: "Mac")
+    }
+    var snapshot = WatchSnapshot(version: 1, sessionId: UUID().uuidString, updatedAt: 100_000,
+                                 expiresAt: 160_000, total: 0, agents: [])
+    snapshot.bots = bots
+    XCTAssertFalse(snapshot.isFresh(at: now))
+    snapshot.bots = Array(bots.prefix(watchMaxBots))
+    XCTAssertTrue(snapshot.isFresh(at: now))
+  }
 }

@@ -1,6 +1,8 @@
 import {
   WATCH_FRESH_MS,
   WATCH_MAX_AGENTS,
+  WATCH_MAX_BOT_NAME,
+  WATCH_MAX_BOTS,
   WATCH_MAX_BYTES,
   WATCH_ACCENT,
   WATCH_MAX_NOTE,
@@ -17,6 +19,7 @@ import {
 } from "./contract";
 import { WATCH_COMMAND_MAX_CHARS } from "./command";
 import { createWatchSendQueue } from "./queue";
+import type { WatchBotSource } from "./bots-source";
 import type { WatchLiveCallController } from "./live-call";
 
 export interface WatchTarget {
@@ -58,6 +61,8 @@ export interface WatchPorts {
   /** Resolves true only when the host confirmed this exact decision for this exact request. */
   respond?(target: WatchTarget, requestId: string, decision: "allow" | "deny"): Promise<boolean>;
   accent?(): string | undefined;
+  /** The phone's Bots for these targets, in list order. Absent until it has read them. */
+  readBots?(targets: readonly WatchTarget[]): WatchBotSource[] | undefined;
   /** Readiness booleans and reason codes only; never a credential or conversation body. */
   capabilities?(): WatchCapabilities;
   /** Phone-relayed dictation to the target's computer. Audio is never stored. */
@@ -323,6 +328,52 @@ export function createWatchController(ports: WatchPorts) {
       ? { phoneActive: false as const, awayActions: true as const }
       : {};
 
+  function targetId(target: WatchTarget): string {
+    const previous = ids.get(key(target));
+    const id = previous?.identity === target.identity ? previous.id : ports.uuid();
+    ids.set(key(target), { identity: target.identity, id });
+    return id;
+  }
+
+  const botIds = new Map<string, string>();
+
+  function addBots(
+    result: WatchSnapshot,
+    targets: readonly WatchTarget[],
+    nextShown: Map<string, Shown>,
+  ) {
+    const bots = disposed ? undefined : ports.readBots?.(targets);
+    if (!bots) return;
+    result.bots = [];
+    result.botsTotal = bots.length;
+    for (const bot of bots.slice(0, WATCH_MAX_BOTS)) {
+      let id = botIds.get(bot.botId);
+      if (!id) botIds.set(bot.botId, (id = ports.uuid()));
+      const target = bot.chat
+        ? targets.find(
+            (row) => row.serverId === bot.chat!.serverId && row.agentId === bot.chat!.agentId,
+          )
+        : undefined;
+      const chatId = target ? targetId(target) : undefined;
+      result.bots.push({
+        id,
+        key: bot.botId,
+        name: bounded(bot.name, WATCH_MAX_BOT_NAME),
+        look: bot.look,
+        state: bot.state,
+        waiting: bot.waiting,
+        computer: bounded(bot.computer, 60),
+        ...(target && chatId ? { chat: { targetId: chatId, conversationId: key(target) } } : {}),
+      });
+      if (watchJsonBytes(JSON.stringify(result)) > WATCH_MAX_BYTES) {
+        result.bots.pop();
+        break;
+      }
+      // An agent row for the same chat replaces this and adds what may be answered.
+      if (target && chatId) nextShown.set(chatId, { target, expiresAt: result.expiresAt });
+    }
+  }
+
   function snapshot(): WatchSnapshot {
     const now = ports.now();
     for (const entry of queue.takeExpired())
@@ -350,10 +401,10 @@ export function createWatchController(ports: WatchPorts) {
       ...phoneState(),
       agents: [],
     };
+    // Bots go in first, so a long command can never push them out.
+    addBots(result, targets, nextShown);
     for (const target of targets.slice(0, WATCH_MAX_AGENTS)) {
-      const previous = ids.get(key(target));
-      const id = previous?.identity === target.identity ? previous.id : ports.uuid();
-      ids.set(key(target), { identity: target.identity, id });
+      const id = targetId(target);
       const row: WatchAgent = {
         id,
         conversationId: key(target),
@@ -487,6 +538,7 @@ export function createWatchController(ports: WatchPorts) {
     queue.clear();
     shown.clear();
     ids.clear();
+    botIds.clear();
     approvalIds.clear();
     reportPending();
     return { version: WATCH_VERSION, sessionId, updatedAt: 0, expiresAt: 0, total: 0, agents: [] };
@@ -644,6 +696,7 @@ export function createWatchController(ports: WatchPorts) {
       reportPending();
       shown.clear();
       ids.clear();
+      botIds.clear();
       approvalIds.clear();
       queue.clear();
       queueResults.clear();

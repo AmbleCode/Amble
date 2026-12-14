@@ -11,6 +11,8 @@ export function mountWatchCompanion(
     onPublish?: () => void;
     /** Access was refused: remove what the watch already holds. */
     blocked?(): boolean;
+    /** A watch sent something: there is one, and it is in use. */
+    heard?(): void;
     /** Whether a background read has a current agent list to replace the watch's with. */
     publishable?(): boolean;
   },
@@ -22,6 +24,12 @@ export function mountWatchCompanion(
     },
   });
   let active = true;
+  /** Which rows exist and which chat each reaches. A change is published at once. */
+  const roster = (snapshot: WatchSnapshot) =>
+    JSON.stringify([
+      snapshot.agents.map((agent) => agent.id),
+      snapshot.bots?.map((bot) => [bot.id, bot.chat?.targetId]),
+    ]);
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastData = "";
   let lastRoster = "";
@@ -49,13 +57,15 @@ export function mountWatchCompanion(
       snapshot.accent,
       snapshot.capabilities,
       snapshot.phoneActive,
+      snapshot.bots,
+      snapshot.botsTotal,
       snapshot.agents,
     ]);
     // Source updates can arrive for every token. Do not transfer every token to a watch.
     if (data === lastData) return;
     wiped = false;
     lastData = data;
-    lastRoster = JSON.stringify(snapshot.agents.map((agent) => agent.id));
+    lastRoster = roster(snapshot);
     transfer(snapshot);
   };
   const publish = () => {
@@ -116,7 +126,7 @@ export function mountWatchCompanion(
     }
     // Refresh bindings synchronously: revoked/removed targets cannot survive the throttle.
     const snapshot = controller.snapshot();
-    if (JSON.stringify(snapshot.agents.map((agent) => agent.id)) !== lastRoster) {
+    if (roster(snapshot) !== lastRoster) {
       lastData = "";
       publish();
       return;
@@ -125,7 +135,10 @@ export function mountWatchCompanion(
   };
   const unsubscribe = ports.subscribe(changed);
   void bridge
-    .start(controller.handle)
+    .start((raw) => {
+      ports.heard?.();
+      return controller.handle(raw);
+    })
     .then(publish)
     .catch(() => {});
   return () => {

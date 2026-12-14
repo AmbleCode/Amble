@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import * as Crypto from "expo-crypto";
 import Constants from "expo-constants";
@@ -24,6 +24,14 @@ import {
   isThirdPartyAiAllowed,
 } from "@/features/safety/third-party-ai-consent";
 import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
+import { dotsRepository } from "@/features/agent-session/bots/device-store";
+import { BotsHostSyncOwner } from "@/features/agent-session/bots/host-sync";
+import {
+  rawBotLook,
+  useBotLookStore,
+} from "@/features/agent-session/bots/pets/look-store/look-store";
+import { EMPTY_ROSTER, readRoster, type Roster } from "@/features/agent-session/bots/seams/storage";
+import { readWatchBots } from "./bots-source";
 import { createWatchBackgroundRefresh, createWatchConnect } from "./background-refresh";
 import { createWatchPresence } from "./presence";
 import { createWatchBridge } from "./platform";
@@ -45,6 +53,9 @@ export function WatchCompanionHost() {
   useEffect(() => {
     accessChanged.current?.();
   }, [allowed, blocked]);
+  // The saved Bots list is otherwise refreshed only while the Bots screen is open. Once a watch
+  // has been heard from, keep it in step with the computers so the wrist is not shown old names.
+  const [watchInUse, setWatchInUse] = useState(false);
   // One bridge for the app's lifetime. Away from the front, status and actions go on only for
   // accounts the background access check admits.
   useEffect(() => {
@@ -182,6 +193,16 @@ export function WatchCompanionHost() {
       );
     };
     publishRingSource();
+    let roster: Roster = EMPTY_ROSTER;
+    // Pins and hidden Bots are saved apart from the list and have no change event.
+    const reloadRoster = () =>
+      readRoster()
+        .then((next) => {
+          const changed = JSON.stringify(next) !== JSON.stringify(roster);
+          roster = next;
+          return changed;
+        })
+        .catch(() => false);
     // The live connection still grants this computer's workspace to this device.
     const writableTarget = (serverId: string) => {
       const connection = connectionFor(serverId);
@@ -207,6 +228,20 @@ export function WatchCompanionHost() {
       capabilities: readCapabilities,
       liveCall,
       onPublish: publishRingSource,
+      heard: () => setWatchInUse(true),
+      readBots(targets) {
+        if (!presence.permitted()) return undefined;
+        const saved = dotsRepository.getSnapshot();
+        const looks = useBotLookStore.getState();
+        return readWatchBots({
+          data: saved.ready ? saved.data : null,
+          roster,
+          targets,
+          hosts: runtime.getHosts(),
+          online: (serverId) => connectionFor(serverId)?.online === true,
+          rawLook: (serverId) => rawBotLook(looks, serverId ?? looks.lastHost),
+        });
+      },
       phoneActive: presence.phoneActive,
       admit: presence.admit,
       blocked: presence.blocked,
@@ -352,9 +387,17 @@ export function WatchCompanionHost() {
         const appState = AppState.addEventListener("change", (state) => {
           if (state === "active") presence.reset();
           listener(true, true);
+          void reloadRoster().then((changed) => (changed ? listener(true) : undefined));
         });
         accessChanged.current = () => listener(true, true);
+        const stopBots = dotsRepository.subscribe(() => listener(true));
+        const stopLooks = useBotLookStore.subscribe(() => listener(false));
+        void Promise.all([dotsRepository.load(), reloadRoster()])
+          .then(() => listener(true))
+          .catch(() => {});
         return () => {
+          stopBots();
+          stopLooks();
           stopSession();
           stopRuntime();
           appState.remove();
@@ -368,5 +411,5 @@ export function WatchCompanionHost() {
       clearWatchRingSource(ringHandler);
     };
   }, []);
-  return null;
+  return watchInUse && allowed ? <BotsHostSyncOwner repository={dotsRepository} /> : null;
 }
