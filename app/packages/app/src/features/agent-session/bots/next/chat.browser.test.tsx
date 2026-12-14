@@ -421,7 +421,7 @@ describe("a Bot's chat in the new layout", () => {
     const buttons = testId("desktop-window-controls")!.getBoundingClientRect();
     const actions = testId("bots-next-chat-actions")!.getBoundingClientRect();
     expect(actions.top).toBeGreaterThanOrEqual(buttons.bottom);
-    await page.screenshot({ path: "window-controls-after.png" });
+    await page.screenshot({ path: ".vitest-screenshots/window-controls-after.png" });
   });
 
   it.each([
