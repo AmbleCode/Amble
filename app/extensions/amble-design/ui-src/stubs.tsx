@@ -3,8 +3,8 @@ export const Settings = () => (
   <div className="h-full overflow-auto p-[var(--space-8)]">
     <h2 className="text-[var(--text-lg)] font-semibold">Settings are in Amble</h2>
     <p className="mt-[var(--space-2)] text-[var(--text-sm)] text-[var(--color-text-secondary)]">
-      Choose providers, models, language and permissions in Amble&apos;s Settings. Amble Design uses
-      the agent you pick in the chat panel.
+      Choose providers, models, language and permissions in Amble&apos;s Settings. Use your
+      Amble workspace conversation to ask for design edits.
     </p>
   </div>
 );

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePaseo, useWorkspaces, type PluginScreenProps } from "@amble/plugin/client";
 import { useEffect, useMemo, useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Icon } from "@amble/plugin/client/react-native";
 import { Button, Chip, Eyebrow, Field, ListRow } from "./ui/controls";
 import { useStudioStyles } from "./ui/styles";
@@ -28,7 +28,6 @@ function Studio({ screen, entry }: { screen: PluginScreenProps; entry: Entry }) 
   return (
     <PreviewSwitch
       eligible={screen.layout.platform === "web"}
-      compact={screen.layout.compact}
       theme={screen.theme}
       projectId={entry.projectId}
       workspaceId={entry.id}
@@ -107,6 +106,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
 
   const entries = useMemo(() => workspaces.data?.entries ?? [], [workspaces.data]);
   const [filter, setFilter] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(props.params.workspaceId ?? null);
   const [size, onLayout] = usePanelSize();
 
@@ -176,6 +176,7 @@ function WorkspaceScreen(props: PluginScreenProps) {
     props.layout.compact ||
     (size !== null && (size.width < RAIL_MIN_SCREEN_WIDTH || size.height < SHORT_STUDIO_HEIGHT));
   const low = size !== null && size.height < SHORT_STUDIO_HEIGHT;
+  const collapsePicker = props.layout.compact && props.layout.platform === "web";
   const chips = (
     <ScrollView
       horizontal
@@ -188,7 +189,10 @@ function WorkspaceScreen(props: PluginScreenProps) {
           key={entry.id}
           label={entry.name ?? t("panel.workspaceFallback")}
           active={chosen?.id === entry.id}
-          onPress={() => setChosenId(entry.id)}
+          onPress={() => {
+            setChosenId(entry.id);
+            setPickerOpen(false);
+          }}
         />
       ))}
     </ScrollView>
@@ -203,13 +207,29 @@ function WorkspaceScreen(props: PluginScreenProps) {
     >
       {narrow ? (
         <View style={[styles.chrome, { padding: low ? SPACE.xs : SPACE.md, gap: SPACE.sm }]}>
-          <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
-            <View style={low ? { width: 180 } : null}>
-              <WorkspaceSearch value={filter} onChange={setFilter} />
+          {collapsePicker ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: pickerOpen }}
+              accessibilityLabel={t("screen.workspaces")}
+              onPress={() => setPickerOpen(!pickerOpen)}
+              style={styles.row}
+            >
+              <Text style={[styles.notice, { flexShrink: 1 }]} numberOfLines={1}>
+                {chosen?.name ?? t("screen.workspaces")}
+              </Text>
+              <Icon name="ChevronDown" size={16} color={props.theme.colors.foregroundMuted} />
+            </Pressable>
+          ) : null}
+          {!collapsePicker || pickerOpen ? (
+            <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
+              <View style={low ? { width: 180 } : null}>
+                <WorkspaceSearch value={filter} onChange={setFilter} />
+              </View>
+              {chips}
             </View>
-            {chips}
-          </View>
-          {matches.length === 0 ? (
+          ) : null}
+          {(!collapsePicker || pickerOpen) && matches.length === 0 ? (
             <Text style={styles.notice}>{t("screen.noMatch", { query: filter.trim() })}</Text>
           ) : null}
         </View>

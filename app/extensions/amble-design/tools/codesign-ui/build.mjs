@@ -27,13 +27,17 @@ const build = esbuild.build ?? esbuild.default.build;
 const ui = (name) => path.join(root, "ui-src", name);
 /** Relative imports in upstream that Amble answers itself: [importer, specifier, replacement]. */
 const REPLACED = [
-  ["App.tsx", "./components/Sidebar", ui("amble-chat.tsx")],
+  ["App.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
+  ["PreviewPane.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
+  ["CommentsPanel.tsx", "./AmbleWorkspaceBrief", ui("workspace-brief.ts")],
   ["App.tsx", "./components/Settings", ui("stubs.tsx")],
   ["App.tsx", "./components/UpdateBanner", ui("stubs.tsx")],
   ["App.tsx", "./components/PermissionDialog", ui("stubs.tsx")],
   ["App.tsx", "./components/diagnostics/ReportEventDialog", ui("stubs.tsx")],
   ["App.tsx", "./hooks/useUpdateWiring", ui("stubs.tsx")],
   ["App.tsx", "./hooks/useKeyboard", ui("scoped-keyboard.ts")],
+  ["PreviewToolbar.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
+  ["FilesTabView.tsx", "./AmblePreviewActions", ui("preview-actions.tsx")],
   ["TopBar.tsx", "./ModelSwitcher", ui("stubs.tsx")],
   ["TopBar.tsx", "./LanguageToggle", ui("stubs.tsx")],
   ["TopBar.tsx", "./ThemeToggle", ui("stubs.tsx")],
@@ -64,15 +68,36 @@ const REWRITES = {
     ],
   ],
   "App.tsx": [
-    [
-      'className="flex-1 min-h-0 min-w-0 overflow-hidden flex relative"',
-      'className="amble-design-workspace flex-1 min-h-0 min-w-0 overflow-hidden flex relative"',
-    ],
+    [/^import .*from '\.\/components\/(ChatSidebarFrame|Sidebar)';\r?\n/gm, ""],
+    [/^import \{ useAgentStream \}.*\r?\n|^  useAgentStream\(\);\r?\n/gm, ""],
+    [/^import /, 'import { copyDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const (?:sidebarCollapsed|setSidebarCollapsed) = .*\r?\n/gm, ""],
+    [/  const \[prefillPrompt,[\s\S]*?const \[isResizing, setIsResizing\] = useState\(false\);/, ""],
+    [/  const onResizeStart = useCallback\([\s\S]*?\n  \}, \[\]\);/, ""],
+    [/  const prefillComposer = useCallback\([\s\S]*?\n  \);/, "  const handOffPrompt = (text: string) => void copyDesignRequest(text);"],
+    [/\bprefillComposer\b/g, "handOffPrompt"],
+    [/              \{isResizing && [^\n]*\n[\s\S]*?<\/ChatSidebarFrame>\n/, ""],
+    ["Suspense, useCallback,", "Suspense,"],
+  ],
+  "PreviewPane.tsx": [
+    [/^import /, 'import { copyDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
+    ["queueCommentForPrompt(result.row.id);", "await copyDesignRequest('', result.row.id);"],
+  ],
+  "CommentsPanel.tsx": [
+    [/^import /, 'import { copyDesignRequest } from "./AmbleWorkspaceBrief";\nimport '],
+    [/^  const queueCommentForPrompt = .*\r?\n/m, ""],
+    ["queueCommentForPrompt(c.id);", "void copyDesignRequest('', c.id);"],
+    [/\{queued \? t\('comments.panel.addedToChat'\) : t\('comments.panel.sendToChat'\)\}/g, '"Copy comment request"'],
+  ],
+  "CommentBubble.tsx": [
+    [/t\('commentBubble.sendToChat'\)/g, "'Save and copy request'"],
   ],
   "FilesTabView.tsx": [
+    [/^import /, 'import { usePreviewInspector } from "./AmblePreviewActions";\nimport '],
     [
       "const [inspectorCollapsed, setInspectorCollapsed] = useState(false);",
-      "const [inspectorCollapsed, setInspectorCollapsed] = useState(true);",
+      "const [inspectorCollapsed, setInspectorCollapsed] = usePreviewInspector();",
     ],
     [
       'className="relative flex min-h-0 flex-1"',
@@ -92,6 +117,19 @@ const REWRITES = {
       'className="flex h-full min-h-0 w-[300px]',
       'className="amble-design-inspector flex h-full min-h-0 w-[300px]',
     ],
+  ],
+  "PreviewToolbar.tsx": [
+    ["import './PreviewToolbar.css';", "import './PreviewToolbar.css';\nimport { PreviewActions } from './AmblePreviewActions';"],
+    [
+      /(<div className="codesign-preview-toolbar">)([\s\S]*?)(\n      \{toastMessage && \(.*?\n      \)\})/s,
+      "$1$3\n      <PreviewActions>$2",
+    ],
+    [
+      "      <PreviewToolbarMenu\n        label={t('preview.zoom')}",
+      "      <div className=\"amble-design-zoom\"><PreviewToolbarMenu\n        label={t('preview.zoom')}",
+    ],
+    ['      </PreviewToolbarMenu>\n      <PreviewToolbarMenu', '      </PreviewToolbarMenu></div>\n      <PreviewToolbarMenu'],
+    ['      </PreviewToolbarMenu>\n    </div>', '      </PreviewToolbarMenu></PreviewActions>\n    </div>'],
   ],
   "TopBar.tsx": [
     ["`Open CoDesign v${__APP_VERSION__}`", '"Designs"'],

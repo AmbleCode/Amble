@@ -3,7 +3,8 @@
  * desktop only; today's studio stays the default until this one has been reviewed.
  */
 import type { PluginTheme } from "@amble/plugin";
-import { usePaseo, useRpc } from "@amble/plugin/client";
+import { useRpc } from "@amble/plugin/client";
+import { copyText } from "@amble/plugin/client/react-native";
 import {
   createElement,
   useEffect,
@@ -41,7 +42,7 @@ import { designTemplate } from "../../shared/templates";
 import { availableExportFormats } from "../export/registry";
 import { createSeam } from "./seam";
 import { ambleVariables, isDarkTheme } from "./theme";
-import type { AgentBridge, ChatEntry, DesignRpc } from "./types";
+import type { DesignRpc } from "./types";
 
 const POLL_MS = 2000;
 /** Off until the owner turns it on; the choice stays on this computer. */
@@ -49,7 +50,7 @@ const PREVIEW_KEY = "amble-design:codesign-preview";
 
 interface BrowserGlobals {
   codesign?: unknown;
-  codesignAmble?: AgentBridge;
+  codesignAmbleCopyRequest?: (artifactId: string | null, request: string) => Promise<void>;
   navigator?: { language?: string };
   open(url: string, target: string, features: string): void;
   localStorage?: { getItem(k: string): string | null; setItem(k: string, v: string): void };
@@ -57,12 +58,8 @@ interface BrowserGlobals {
 
 const browser = () => globalThis as unknown as BrowserGlobals;
 
-interface CodesignAppProps {
-  compact: boolean;
-}
-
 interface CodesignBundle {
-  CodesignApp: ComponentType<CodesignAppProps>;
+  CodesignApp: ComponentType;
   styles: string;
 }
 
@@ -90,7 +87,6 @@ function bundleFactory(): (() => CodesignBundle) | null {
  */
 export function PreviewSwitch(props: {
   eligible: boolean;
-  compact: boolean;
   theme: PluginTheme;
   projectId: string;
   workspaceId: string;
@@ -148,8 +144,6 @@ function SwitchRow(props: { theme: PluginTheme; label: string; onPress(): void }
   );
 }
 
-const TIMELINE_LIMIT = 200;
-
 function useDesignRpc(): DesignRpc {
   const calls = {
     list_design_artifacts: useRpc(listDesignArtifacts),
@@ -177,84 +171,6 @@ function useDesignRpc(): DesignRpc {
     },
     [],
   );
-}
-
-interface TimelineItem {
-  type: string;
-  text?: string;
-  name?: string;
-  status?: string;
-  message?: string;
-}
-
-function chatEntry(item: TimelineItem, key: string): ChatEntry | null {
-  if (item.type === "user_message") return { key, role: "user", text: item.text ?? "" };
-  if (item.type === "assistant_message") return { key, role: "assistant", text: item.text ?? "" };
-  if (item.type === "tool_call") {
-    return { key, role: "tool", text: item.name ?? "tool", status: item.status };
-  }
-  if (item.type === "error") return { key, role: "error", text: item.message ?? "" };
-  return null;
-}
-
-function useAgentBridge(workspaceId: string): AgentBridge {
-  const paseo = usePaseo();
-  const ref = useRef(paseo);
-  ref.current = paseo;
-  return useMemo<AgentBridge>(() => {
-    const handle = (id: string) => ref.current.agents.ref(id);
-    return {
-      async list() {
-        const { entries } = await ref.current.agents.list();
-        return entries
-          .map((entry) => entry.agent)
-          .filter((agent) => agent.workspaceId === workspaceId && !agent.archivedAt)
-          .map((agent) => ({
-            id: agent.id,
-            title: agent.title ?? "Untitled agent",
-            status: agent.status,
-          }));
-      },
-      async read(agentId) {
-        const agent = handle(agentId);
-        const page = await agent.timeline.refetch({ direction: "tail", limit: TIMELINE_LIMIT });
-        await agent.refresh();
-        return {
-          entries: page.entries.flatMap((entry) => {
-            const row = chatEntry(entry.item as TimelineItem, `${entry.seqStart}`);
-            return row ? [row] : [];
-          }),
-          permissions: (agent.pendingPermissions ?? []).map((permission) => ({
-            id: permission.id,
-            title: permission.title ?? permission.name,
-            description: permission.description ?? "",
-          })),
-          running: agent.status === "running",
-        };
-      },
-      subscribe(agentId, onChange) {
-        let timer: ReturnType<typeof setTimeout> | null = null;
-        const subscription = handle(agentId).timeline.subscribe(() => {
-          // A streaming reply arrives as many events; one read covers a burst of them.
-          timer ??= setTimeout(() => {
-            timer = null;
-            onChange();
-          }, 300);
-        });
-        return () => {
-          if (timer) clearTimeout(timer);
-          subscription();
-        };
-      },
-      send: (agentId, text) => handle(agentId).send(text),
-      stop: (agentId) => handle(agentId).stop(),
-      respond: (agentId, requestId, allow) =>
-        handle(agentId).respondToPermission({
-          requestId,
-          response: { behavior: allow ? "allow" : "deny" },
-        }),
-    };
-  }, [workspaceId]);
 }
 
 function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
@@ -291,17 +207,15 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
 }
 
 function CodesignPreview(props: {
-  compact: boolean;
   theme: PluginTheme;
   projectId: string;
   workspaceId: string;
   workspaceName: string;
 }) {
-  const { compact, theme, projectId, workspaceId, workspaceName } = props;
+  const { theme, projectId, workspaceId, workspaceName } = props;
   const rpc = useDesignRpc();
-  const agents = useAgentBridge(workspaceId);
   const exportDesignFile = useExport(projectId, workspaceId, rpc);
-  const [loaded, setLoaded] = useState<{ App: ComponentType<CodesignAppProps>; styles: string } | null>(
+  const [loaded, setLoaded] = useState<{ App: ComponentType; styles: string } | null>(
     null,
   );
   const [error, setError] = useState<string | null>(null);
@@ -318,7 +232,17 @@ function CodesignPreview(props: {
     });
     const target = browser();
     target.codesign = seam.api;
-    target.codesignAmble = agents;
+    target.codesignAmbleCopyRequest = (artifactId, request) =>
+      copyText(
+        [
+          request || "Help me revise this Amble Design artifact. Ask what I want changed.",
+          "",
+          `Amble Design scope: projectId ${projectId}, workspaceId ${workspaceId}.`,
+          artifactId
+            ? `Read artifactId ${artifactId} with read_design_artifact. Get expectedRevision from list_design_artifacts before saving requested edits with update_design_artifact.`
+            : "Use the Amble Design tools in this workspace to create a design.",
+        ].join("\n"),
+      );
     try {
       // Evaluated here, not at import: upstream reads window.codesign as it starts.
       const load = bundleFactory();
@@ -333,9 +257,9 @@ function CodesignPreview(props: {
     return () => {
       clearInterval(timer);
       delete target.codesign;
-      delete target.codesignAmble;
+      delete target.codesignAmbleCopyRequest;
     };
-  }, [projectId, workspaceId, workspaceName, rpc, agents, exportDesignFile]);
+  }, [projectId, workspaceId, workspaceName, rpc, exportDesignFile]);
 
   if (error) return <Text>{error}</Text>;
   if (!loaded) return <View />;
@@ -354,6 +278,6 @@ function CodesignPreview(props: {
       },
     },
     createElement("style", null, loaded.styles),
-    createElement(loaded.App, { compact }),
+    createElement(loaded.App),
   );
 }

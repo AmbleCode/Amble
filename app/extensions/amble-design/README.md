@@ -425,8 +425,11 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 ## Preview: the new Design interface (unreleased)
 
 Off by default and absent unless built locally. It supports desktop and phone browsers. It shows screens from Open
-CoDesign (MIT) in Amble's look over Amble's design operations, with an Amble agent conversation in
-place of its chat. The studio described above stays the default.
+CoDesign (MIT) in Amble's look over Amble's design operations. Ask for edits in the normal Amble
+workspace conversation. Attach the design from the composer's **Design** source, or use **Copy agent
+brief** in the preview toolbar and paste it into that conversation. The brief identifies the artifact
+and includes pending review comments. The workspace conversation retains its own history, and design
+revisions remain in the add-on's shared store. The studio described above stays the default.
 
 ```
 cd tools/codesign-ui && npm install --ignore-scripts
