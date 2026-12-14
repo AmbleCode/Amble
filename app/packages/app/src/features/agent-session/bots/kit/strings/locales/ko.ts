@@ -44,9 +44,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "What it does": "하는 일",
   "Finds and sums up what's out there": "세상에 있는 정보를 찾아 요약합니다",
   Instructions: "지침",
-  "How it should work, what to check first, what to leave alone.":
-    "어떻게 일해야 하는지, 먼저 무엇을 확인하는지, 무엇을 건드리지 말아야 하는지.",
-  "You can change these later.": "나중에 변경할 수 있습니다.",
+  "How it should work.": "일하는 방식.",
   Create: "만들기",
   "Couldn't create the Bot. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
   "New Bot was closed. Open it again to make a Bot.":
@@ -55,8 +53,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Update Amble on this computer to use Bots.":
     "Bot을 사용하려면 이 컴퓨터의 Amble을 업데이트하세요.",
   "Needs Full Access to use Bots.": "Bot을 사용하려면 전체 액세스 권한이 필요합니다.",
-  "The Bot's chats, files and schedules stay on this computer.":
-    "Bot의 채팅, 파일, 일정은 이 컴퓨터에 남습니다.",
+  "Chats, files and schedules stay here.": "채팅, 파일, 일정은 여기에 남습니다.",
   "The Bot could not be saved.": "Bot을 저장하지 못했습니다.",
   "The Bot could not be made. Try again.": "Bot을 만들지 못했습니다. 다시 시도하세요.",
 

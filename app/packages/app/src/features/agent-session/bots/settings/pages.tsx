@@ -50,15 +50,19 @@ export function BotSettingsPages({
             {!!dot.identity?.trim() && <Text style={styles.summary}>{dot.identity}</Text>}
           </View>
         </View>
-        <SettingsCard>
-          {pages.map((destination) => (
-            <SettingsDetailRow
-              key={destination}
-              label={t(destination)}
-              onPress={() => onPage(destination)}
-            />
+        <View style={styles.navigation}>
+          {[pages.slice(0, 2), pages.slice(2)].map((row) => (
+            <View key={row[0]} style={styles.navigationRow}>
+              {row.map((destination) => (
+                <View key={destination} style={styles.navigationItem}>
+                  <SettingsCard>
+                    <SettingsDetailRow label={t(destination)} onPress={() => onPage(destination)} />
+                  </SettingsCard>
+                </View>
+              ))}
+            </View>
           ))}
-        </SettingsCard>
+        </View>
         <View style={styles.delete}>
           <Button
             variant="ghost"
@@ -93,6 +97,9 @@ const styles = StyleSheet.create((theme) => ({
     fontWeight: theme.fontWeight.medium,
   },
   summary: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
-  delete: { alignItems: "flex-start", marginTop: theme.spacing[4] },
+  navigation: { gap: theme.spacing[2] },
+  navigationRow: { flexDirection: "row", gap: theme.spacing[2] },
+  navigationItem: { flex: 1, minWidth: 0 },
+  delete: { alignItems: "flex-start" },
   deleteText: { color: theme.colors.destructive },
 }));

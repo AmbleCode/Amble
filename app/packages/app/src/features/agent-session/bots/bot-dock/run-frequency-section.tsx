@@ -34,12 +34,10 @@ function frequencyHint(
   now: number,
 ): string {
   if (model.phase === "loading") return t("Reading this chat's schedule...");
-  if (model.phase === "unavailable")
-    return model.reason ?? t("Scheduling is unavailable on this computer.");
+  if (model.phase === "unavailable") return model.reason ?? t("Scheduling unavailable here.");
   if (model.phase === "error") return model.error ?? t("Could not read this chat's schedule.");
-  if (model.multiple)
-    return t("This chat has more than one schedule. Manage them in Scheduled & activity.");
-  if (!model.schedule) return t("Not scheduled. The bot only runs when you send a message.");
+  if (model.multiple) return t("Several schedules. See Scheduled & activity.");
+  if (!model.schedule) return t("Runs only when you message.");
   if (model.usageHold && model.schedule.status !== "paused")
     return t("{{hold}}. {{cadence}}. Scheduled runs wait until then.", {
       hold: model.usageHold,
@@ -55,7 +53,7 @@ function frequencyHint(
         next,
         countdown: countdown ?? "",
       })
-    : t("{{cadence}}. The next run time has not been reported.", {
+    : t("{{cadence}}. Next run unknown.", {
         cadence: cadenceLabel(model.schedule.cadence),
       });
 }

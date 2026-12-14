@@ -13,8 +13,12 @@ const runtime = vi.hoisted(() => ({
   hosts: [{ serverId: "host-a" }, { serverId: "host-b" }],
   push: vi.fn(),
   navigate: vi.fn(),
+  location: null as { kind: "local" | "cloud" } | null,
 }));
 const computerSheetHeader = { title: "Computer regression" };
+vi.mock("@/features/agent-session/execution-location/use-execution-location", () => ({
+  useExecutionLocation: () => runtime.location,
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => runtime.hosts,
   useHostRuntimeConnectionStatuses: () =>
@@ -339,7 +343,7 @@ test.each(scenarios)(
       // Current failures must still be visible; fencing cannot just hide all errors.
       save.mockRejectedValueOnce(new Error("DOTS_SAVE_REQUIRED"));
       await openButton().click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent("save your Bots changes");
+      await expect.element(page.getByRole("alert")).toHaveTextContent("Not saved yet");
       expect(runtime.navigate).not.toHaveBeenCalled();
       expect(close).not.toHaveBeenCalled();
       await expect.element(openButton()).toBeEnabled();
@@ -367,3 +371,44 @@ test.each(scenarios)(
     }
   },
 );
+
+test.each([
+  { kind: "local" as const, rows: 0 },
+  { kind: "cloud" as const, rows: 1 },
+])("offers moving back to this computer only from the cloud ($kind)", async ({ kind, rows }) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  runtime.location = { kind };
+  runtime.clients.clear();
+  const dot: Dot = {
+    id: "specialist",
+    name: "Specialist",
+    instructions: "",
+    spaceId: null,
+    computerBinding: bindingFor("host-a"),
+  };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsComputerSettings
+          dot={dot}
+          getDot={() => dot}
+          chats={noChats}
+          getChats={getNoChats}
+          save={async () => undefined}
+          onChange={() => undefined}
+          onClose={() => undefined}
+        />,
+      ),
+    );
+    expect(container.querySelectorAll('[data-testid="bot-computer-remote-desktop"]')).toHaveLength(
+      rows,
+    );
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    runtime.location = null;
+  }
+});

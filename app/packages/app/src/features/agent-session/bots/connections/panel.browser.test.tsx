@@ -559,10 +559,7 @@ test("retains exact pending review and disclosure across picker, disconnect, mis
     await click("Recover exact action");
     await expect
       .element(
-        page.getByText(
-          "The service may already have completed this action. Inspect its real account before deciding what to do next. This action cannot run again.",
-          { exact: true },
-        ),
+        page.getByText("It may have run. Check the account. It can't run again.", { exact: true }),
       )
       .toBeVisible();
     expect(
@@ -731,7 +728,7 @@ test("reports unsupported native sessions explicitly and cannot enable or discov
     await expect
       .element(
         page.getByText(
-          "Managed connections are unavailable for this provider or native session. It has no enforced Bots MCP boundary. Ordinary Bots chat remains available; existing native tools are not governed by these switches.",
+          "Unavailable for this provider. These switches don't govern its own tools.",
           { exact: true },
         ),
       )
@@ -812,12 +809,7 @@ test("a fresh revoked conversation can review metadata and clear its exact grant
       .element(page.getByRole("button", { name: "Review revoked connection grants", exact: true }))
       .toBeEnabled();
     await expect
-      .element(
-        page.getByText(
-          "Review also restores saved connection settings after an interrupted cleanup.",
-          { exact: true },
-        ),
-      )
+      .element(page.getByText("Also restores interrupted cleanups.", { exact: true }))
       .toBeVisible();
     expect(removed).toBe(false);
     await page
@@ -835,12 +827,7 @@ test("a fresh revoked conversation can review metadata and clear its exact grant
       expect.objectContaining({ destructive: true, confirmLabel: "Clear revoked grants" }),
     );
     await expect
-      .element(
-        page.getByText(
-          "No revoked connection grants are available to clear. Active grants remain in their current review.",
-          { exact: true },
-        ),
-      )
+      .element(page.getByText("Nothing revoked to clear.", { exact: true }))
       .toBeVisible();
     expect(removed).toBe(true);
     expect(

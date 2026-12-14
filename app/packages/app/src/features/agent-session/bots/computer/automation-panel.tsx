@@ -128,11 +128,7 @@ export function BotsComputerAutomationPanel({
     <View style={styles.section} testID="bot-computer-automation">
       <Text style={styles.title}>{t("Browser automation")}</Text>
       {!target && (
-        <Text style={styles.muted}>
-          {t(
-            "Choose a saved conversation on this specialist’s selected computer and workspace first.",
-          )}
-        </Text>
+        <Text style={styles.muted}>{t("Choose a saved chat on this computer first.")}</Text>
       )}
       {target && !supported && (
         <Text style={styles.muted}>{t(botsComputerSettingsKeys.grantsUnsupported)}</Text>
@@ -140,9 +136,7 @@ export function BotsComputerAutomationPanel({
       {supported && (
         <>
           <Text style={styles.muted}>
-            {t(
-              "Grant this conversation access to the exact selected Amble browser tab. Native desktop, app control, files and terminals keep their existing permissions.",
-            )}
+            {t("This chat, selected tab only. Other permissions stay the same.")}
           </Text>
           {status && (
             <>
@@ -161,12 +155,9 @@ export function BotsComputerAutomationPanel({
             <Text style={styles.error} accessibilityRole="alert">
               {failure.code === "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE"
                 ? t("bots.hostBrowserUnavailable", {
-                    defaultValue:
-                      "The browser on this computer could not start. Retry, or check that the computer is running and has its browser installed.",
+                    defaultValue: "Browser did not start. Check the computer, then retry.",
                   })
-                : t(
-                    "Browser permission could not be updated. Refresh to check its current state before retrying.",
-                  )}{" "}
+                : t("Not updated. Refresh before retrying.")}{" "}
               {failure.code}
             </Text>
           )}
@@ -211,24 +202,17 @@ function BrowserPermission({
         )}
       </Text>
       {!status.browserToolsEnabled && (
-        <Text style={styles.muted}>
-          {t(
-            "Browser tools are disabled on this computer. Enable them in its existing Tools settings before granting access.",
-          )}
-        </Text>
+        <Text style={styles.muted}>{t("Browser tools are off.")}</Text>
       )}
       {hostBrowser && (
         <Text style={styles.muted}>
           {t("bots.hostBrowserHint", {
-            defaultValue:
-              "This specialist uses the browser on its own computer. Allowing it opens a browser tab there.",
+            defaultValue: "Allowing it opens a tab on its computer.",
           })}
         </Text>
       )}
       {!browserId && !hostBrowser && (
-        <Text style={styles.muted}>
-          {t("Select an existing Amble browser tab above to grant browser automation.")}
-        </Text>
+        <Text style={styles.muted}>{t("Select a browser tab first.")}</Text>
       )}
       <SettingsCard>
         <SettingsDetailRow
@@ -260,9 +244,7 @@ function ComputerJournal({ journal }: { journal: BotComputerStatus["journal"] })
     <SettingsCard>
       <SettingsDisclosureRow title={t("Computer activity")}>
         <Text style={styles.muted}>
-          {t(
-            "Latest 200 actions on this computer. Typed text, page content, addresses and commands are excluded.",
-          )}
+          {t("Last 200. No typed text, pages, addresses or commands.")}
         </Text>
         {!journal.length ? (
           <Text style={styles.muted}>

@@ -154,7 +154,7 @@ test.each([390, 1280])("New Bot chooses its run schedule at %ipx", async (width)
   await expect.element(page.getByText("Every hour (default)")).toBeVisible();
   await expect
     .element(page.getByTestId("bot-run-schedule-limits"))
-    .toHaveTextContent("Scheduled runs use your account's usage limits");
+    .toHaveTextContent("Runs use your account's limits.");
   await page.screenshot({ path: `${OUT}/new-bot-hourly-${width}.png` });
 
   await chooseSchedule("cron");

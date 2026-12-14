@@ -244,13 +244,11 @@ test.each([
 ])("the Bots page and one Bot's overrides at %ipx", async (width, height) => {
   await page.viewport(width, height);
   await show();
-  await expect
-    .element(page.getByText("These settings apply to Bot conversations on Studio PC"))
-    .toBeVisible();
+  await expect.element(page.getByText("For Bot chats on Studio PC")).toBeVisible();
   await expect.element(page.getByTestId("bots-connection-calendar")).toBeVisible();
   await expect
     .element(page.getByTestId("bots-settings-scope-note"))
-    .toHaveTextContent("These settings don't change that.");
+    .toHaveTextContent("A chat's own agent tools follow its permission mode.");
   await expect.element(page.getByText("Connections: Ask every time. Turned on: 1")).toBeVisible();
   await expect.element(page.getByText("Run Bots on their own computer")).toBeVisible();
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
@@ -259,7 +257,7 @@ test.each([
   await page.getByTestId("bots-host-mode").click();
   await page.getByTestId("bots-host-mode-ask").click();
   await expect
-    .element(page.getByText("Every use waits for your approval, even ones you allowed before"))
+    .element(page.getByText("Every use needs approval, even ones you allowed."))
     .toBeVisible();
   expect(fixture.requests.at(-1)).toEqual({
     action: "access_set_host",
