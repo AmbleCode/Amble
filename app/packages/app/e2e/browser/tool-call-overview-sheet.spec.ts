@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { scrollChatAwayFromBottom } from "../support/helpers/agent-bottom-anchor";
@@ -470,7 +471,12 @@ async function toggleAndMeasureTool(badge: Locator) {
       { once: true },
     );
   });
-  await openToolDetails(badge);
+  // Press the header's leading edge. The floating "scroll to bottom" button can cover its centre,
+  // and Playwright would then scroll the chat to reach it, moving the header this measures.
+  await badge
+    .getByRole("button")
+    .first()
+    .click({ position: { x: 12, y: 10 } });
   await expect
     .poll(() =>
       badge.evaluate(
