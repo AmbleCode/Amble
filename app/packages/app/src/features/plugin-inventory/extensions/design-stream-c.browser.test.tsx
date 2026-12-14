@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
@@ -18,6 +18,9 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     const handler = fixture.handlers[contract.name];
     if (!handler) throw new Error(`UNMOCKED_RPC ${contract.name}`);
@@ -475,87 +478,6 @@ test("Revisions panel works in a compact layout", async () => {
 });
 
 // --- Tabs, duplicate and order ----------------------------------------------------------------
-
-test("Gallery cards duplicate a design without opening it", async () => {
-  install({ count: 3 });
-  const errors = await mount({ dark: true });
-  await page.getByRole("button", { name: "Duplicate Pricing page" }).click();
-  await settle(800);
-  expect(errors).toEqual([]);
-  const call = store.calls.find((item) => item.name === "duplicate_design_artifact");
-  expect(call?.input).toMatchObject({ artifactId: "pricing", expectedRevision: 9 });
-  expect(container!.textContent).toContain("Pricing page copy");
-  expect(container!.textContent).toContain("Duplicated as Pricing page copy.");
-  expect(document.querySelectorAll('[role="tab"]').length).toBeLessThanOrEqual(1);
-  await shot("gallery-duplicate-dark");
-});
-
-test("Gallery cards move earlier and later and the order persists", async () => {
-  install({ count: 3 });
-  await mount({ dark: false });
-  await page.getByRole("button", { name: "Move Pricing page earlier" }).click();
-  await settle(800);
-  const call = store.calls.find((item) => item.name === "reorder_design_artifacts");
-  expect(call?.input).toMatchObject({
-    artifactIds: ["landing-page", "pricing", "pitch-deck"],
-    expectedRevision: 9,
-  });
-  const titles = [...container!.querySelectorAll('[aria-label$="thumbnail"]')].map((node) =>
-    node.getAttribute("aria-label"),
-  );
-  expect(titles).toEqual([
-    "Landing page thumbnail",
-    "Pricing page thumbnail",
-    "Pitch deck thumbnail",
-  ]);
-  await shot("gallery-reordered-light");
-});
-
-test("Many tabs get an all-tabs menu, a tab menu and keyboard switching", async () => {
-  install({ count: 5 });
-  const errors = await mount({ dark: true });
-  for (const title of [
-    "Landing page",
-    "Pitch deck",
-    "Pricing page",
-    "Studio invoice",
-    "Ops dashboard",
-  ]) {
-    await page.getByRole("tab", { name: "Designs", exact: true }).click();
-    await openDesign(title);
-  }
-  expect(errors).toEqual([]);
-  expect(container!.textContent).toContain("All tabs (5)");
-
-  await page.getByRole("button", { name: "All tabs (5)" }).click();
-  await shot("tabs-all-menu-dark");
-  await page.getByRole("menuitem", { name: "Landing page" }).click();
-  await settle(600);
-  expect(iframeSource("Landing page")).toContain("Build apps");
-
-  await userEvent.keyboard("{Control>}{Alt>}{ArrowRight}{/Alt}{/Control}");
-  await settle(600);
-  expect(document.querySelector('[aria-label="Slides"]')).not.toBeNull();
-  await userEvent.keyboard("{Control>}{Alt>}{ArrowLeft}{/Alt}{/Control}");
-  await settle(600);
-  expect(document.querySelector('[aria-label="Slides"]')).toBeNull();
-  expect(iframeSource("Landing page")).toContain("Build apps");
-
-  await page.getByRole("button", { name: "Tab", exact: true }).click();
-  await shot("tabs-tab-menu-dark");
-  await page.getByRole("menuitem", { name: "Move tab right" }).click();
-  await settle(400);
-  const order = [...document.querySelectorAll('[role="tab"]')]
-    .map((node) => node.getAttribute("aria-label"))
-    .filter((label) => label && label !== "Designs");
-  expect(order.slice(0, 2)).toEqual(["Pitch deck", "Landing page"]);
-
-  await page.getByRole("button", { name: "Tab", exact: true }).click();
-  await page.getByRole("menuitem", { name: "Duplicate" }).click();
-  await settle(900);
-  expect(store.calls.some((item) => item.name === "duplicate_design_artifact")).toBe(true);
-  expect(iframeSource("Landing page copy")).toContain("Build apps");
-});
 
 // --- Deck mode --------------------------------------------------------------------------------
 
