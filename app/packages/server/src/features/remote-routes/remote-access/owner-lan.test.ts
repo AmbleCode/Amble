@@ -400,3 +400,35 @@ test("Nearby HTTP excludes browser origins, wrong hosts, forms and oversized bod
     await rm(home, { recursive: true, force: true });
   }
 });
+
+test("owner LAN lets a shared-chat guest in a desktop or web app past the upgrade with its proof", async () => {
+  const proof = "p".repeat(43);
+  const listener = await startOwnerLanListener({
+    selection: { interfaceName: "fixture", address: "127.0.0.1", port: 0 },
+    keyPair: generateKeyPair(),
+    requests: new DirectPairingRequests(),
+    accept: vi.fn(),
+    allowsGuestProof: (offered) => offered === proof,
+  });
+  const url = `ws://127.0.0.1:${listener.endpoint.port}/api/owner-lan/connect`;
+  // As a browser does it: its own Origin, the proof as a subprotocol and no headers of its own.
+  const upgrade = (origin: string, offered?: string) =>
+    new Promise<void>((resolve, reject) => {
+      const peer = new WebSocket(url, offered ? [`paseo.bearer.${offered}`] : [], { origin });
+      peer.once("open", () => {
+        peer.terminate();
+        resolve();
+      });
+      peer.once("error", reject);
+    });
+  try {
+    await upgrade("paseo://app", proof);
+    await upgrade("https://app.amblecode.com", proof);
+    await expect(upgrade("paseo://app")).rejects.toThrow();
+    await expect(upgrade("paseo://app", "q".repeat(43))).rejects.toThrow();
+    await expect(upgrade("null", proof)).rejects.toThrow();
+    await expect(upgrade("http://attacker.example", proof)).rejects.toThrow();
+  } finally {
+    await listener.close();
+  }
+});

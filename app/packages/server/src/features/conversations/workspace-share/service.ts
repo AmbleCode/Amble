@@ -3,7 +3,7 @@
 // Joining, guest names, participants and snapshot replay follow bendavid/paseo-collab bc58ca1bdd
 // (server/links.ts and server/guest-session.ts; MIT License, Copyright (c) 2026 Josh Bendavid),
 // modified for Amble: shares are saved, expire, and are checked before anything is sent.
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { WorkspaceShareDiagnosticCode } from "@getpaseo/protocol/errors";
 import {
   encodeWorkspaceShareLink,
@@ -12,6 +12,7 @@ import {
   WORKSPACE_SHARE_MAX_GUESTS,
   WORKSPACE_SHARE_MAX_PROMPT_CHARS,
   WORKSPACE_SHARE_MESSAGE_ID_PREFIX,
+  workspaceShareLanProofMessage,
   type WorkspaceShareAgentStatus,
   type WorkspaceShareHostFrame,
   type WorkspaceShareMode,
@@ -681,6 +682,20 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     planChanged,
     reconcile,
     sweep,
+
+    /** Whether a browser's local-network proof belongs to a link that can still be joined. */
+    allowsLanProof(proof: string, serverId: string): boolean {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(proof)) return false;
+      const supplied = Buffer.from(proof, "base64url");
+      if (supplied.length !== 32) return false;
+      return store.list().some((share) => {
+        if (share.ended || now() >= share.expiresAt) return false;
+        const expected = createHmac("sha256", Buffer.from(share.secretDigest, "hex"))
+          .update(workspaceShareLanProofMessage(serverId))
+          .digest();
+        return timingSafeEqual(supplied, expected);
+      });
+    },
 
     // ---- Owner ----------------------------------------------------------------------------
 
