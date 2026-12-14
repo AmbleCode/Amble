@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, expect, test } from "vitest";
