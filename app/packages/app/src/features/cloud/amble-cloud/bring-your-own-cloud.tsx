@@ -160,15 +160,15 @@ export function BringYourOwnCloud() {
 
 const styles = StyleSheet.create((theme) => ({
   guide: {
-    gap: theme.spacing[5],
+    gap: theme.spacing[6],
     marginHorizontal: theme.spacing[1],
-    paddingTop: theme.spacing[5],
+    paddingTop: theme.spacing[6],
     borderTopWidth: theme.borderWidth[1],
     borderTopColor: theme.colors.border,
   },
   // Pulls the intro up to the title; the guide's own gap separates the blocks below it.
   title: {
-    marginBottom: -theme.spacing[3],
+    marginBottom: -theme.spacing[4],
     fontFamily: theme.fontFamily.ui,
     fontSize: theme.fontSize.lg,
     fontWeight: theme.fontWeight.semibold,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create((theme) => ({
     flex: 1,
     minWidth: 0,
     gap: theme.spacing[2],
-    paddingBottom: theme.spacing[5],
+    paddingBottom: theme.spacing[6],
   },
   lastStepBody: {
     paddingBottom: 0,
