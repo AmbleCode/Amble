@@ -4021,3 +4021,38 @@ test("an error text loses its product code and the error keeps it off screen", a
   expect(error?.message).toContain("Switch it yourself.");
   expect(error?.message).not.toContain("LYRE_");
 });
+
+test("an error text keeps a code that an add-on reads from it", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "matched-errors",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen({ features: { speechSettings: true } });
+  await connected;
+  const updating = client.updateSpeechSettings({ dictation: { enabled: false } });
+  await vi.waitFor(() =>
+    expect(parseSentFrame(mock.sent.at(-1)!).type).toBe("speech.settings.update.request"),
+  );
+  const request = parseSentFrame(mock.sent.at(-1)!);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "rpc_error",
+      payload: {
+        requestId: request.requestId,
+        requestType: request.type,
+        error: "LYRE_DESIGN_PRESET_FILE_NOT_FOUND: Unknown preset file.",
+      },
+    }),
+  );
+  const error = await updating.then(
+    () => null,
+    (reason: Error & { code?: string }) => reason,
+  );
+  expect(error?.message).toContain("LYRE_DESIGN_PRESET_FILE_NOT_FOUND");
+});

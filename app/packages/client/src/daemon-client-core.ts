@@ -1286,10 +1286,14 @@ export class DaemonConnectionError extends Error {
   }
 }
 
+// The Design and Video Editor add-ons read these codes out of the message, so they pass through.
+const CODES_READ_FROM_THE_TEXT = /LYRE_(?:DESIGN|FILES)_/;
+
 /** Hosts prefix some error texts with a code; people read the text, and `code` still carries it. */
 function withVisibleError(msg: SessionOutboundMessage): SessionOutboundMessage {
   const payload = "payload" in msg ? (msg.payload as { error?: unknown } | undefined) : undefined;
-  if (typeof payload?.error !== "string") return msg;
+  if (typeof payload?.error !== "string" || CODES_READ_FROM_THE_TEXT.test(payload.error))
+    return msg;
   const error = hideProductCodes(payload.error);
   if (error === payload.error) return msg;
   return { ...msg, payload: { ...payload, error } } as SessionOutboundMessage;
