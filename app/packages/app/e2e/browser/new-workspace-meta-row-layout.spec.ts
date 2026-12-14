@@ -14,6 +14,7 @@ import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-cli
 import { getServerId } from "../support/helpers/server-id";
 import { seedSavedSettingsHosts } from "../support/helpers/settings";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
+import { launchOption, selectIntent } from "../support/helpers/new-workspace-launch";
 
 const LONG_HOST_NAME =
   "development-macbook-pro.local-connected-through-a-very-long-private-hostname";
@@ -167,17 +168,15 @@ test.describe("New workspace metadata row layout", () => {
           .boundingBox();
         expect(composerBox).not.toBeNull();
         const rowBottom = Math.max(...boxes.map(bottom));
-        expect(composerBox!.y - rowBottom).toBeGreaterThanOrEqual(0);
-        expect(composerBox!.y - rowBottom).toBeLessThanOrEqual(8);
+        // The row keeps the same space below it as the Import session pill does under the composer.
+        expect(composerBox!.y - rowBottom).toBeCloseTo(16, 0);
       }).toPass();
     }
     await page.screenshot({ path: test.info().outputPath("desktop.png") });
 
-    await selector.click();
-    await page.getByTestId("new-workspace-intent-build").click();
-    await expect(selector).toContainText("Preview");
-    await selector.click();
-    await page.getByTestId("new-workspace-intent-chat").click();
+    // Build is a chat mode now; the launch control chooses chat or a terminal.
+    await selectIntent(page, "terminal");
+    await selectIntent(page, "chat");
     await expect(draft).toHaveValue("Keep this unsent setup draft.");
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -199,8 +198,7 @@ test.describe("New workspace metadata row layout", () => {
     expect(hostBox!.y - projectBox!.y - projectBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.y - hostBox!.y - hostBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.x).toBe(projectBox!.x);
-    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeGreaterThanOrEqual(0);
-    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeLessThanOrEqual(8);
+    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeCloseTo(16, 0);
 
     await project.click();
     await expect(page.getByPlaceholder("Search projects")).toBeVisible();
@@ -211,7 +209,7 @@ test.describe("New workspace metadata row layout", () => {
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await selector.click();
-    await expect(page.getByTestId("new-workspace-intent-build")).toBeInViewport();
+    await expect(launchOption(page, "blank")).toBeInViewport();
     await page.keyboard.press("Escape");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
