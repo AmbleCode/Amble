@@ -1750,7 +1750,7 @@ function LearningSection({
   const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
   const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
   const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
-  const skillNames = useAppliedSkillNames(target, ports, snapshot?.proposals, !disabled);
+  const skillNames = useAppliedSkillNames(target, ports, snapshot, !disabled);
   const captureName = useCaptureName(evidence, snapshot);
   const proposalDisplay = useMemo(
     () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
@@ -1914,7 +1914,7 @@ function LearningSection({
             canDeliver={learning && skillDelivery}
             source={chatTitle(proposal.origin.agentId)}
             captureName={captureName}
-            appliedName={skillNames.get(proposal.appliedSkill?.id ?? "")}
+            appliedName={appliedSkillName(skillNames, proposal)}
           />
         </Fragment>
       ))}
@@ -2102,15 +2102,20 @@ function useCaptureName(
     [evidence, snapshot],
   );
 }
+function appliedSkillName(names: ReadonlyMap<string, string>, proposal: BotLearningProposal) {
+  return names.get(proposal.appliedSkill?.id ?? "");
+}
 /** The names of the skills that approved drafts were applied to, read only when one was. */
 function useAppliedSkillNames(
   target: BotsKnowledgeTarget,
   ports: BotsKnowledgePanelPorts,
-  proposals: BotLearningProposal[] | undefined,
+  snapshot: BotsKnowledgeModelState["snapshot"],
   active: boolean,
 ): ReadonlyMap<string, string> {
   const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
-  const applied = (proposals ?? []).flatMap((row) => row.appliedSkill?.id ?? []).join("\n");
+  const applied = (snapshot?.proposals ?? [])
+    .flatMap((row) => row.appliedSkill?.id ?? [])
+    .join("\n");
   const latest = useRef(ports);
   latest.current = ports;
   useEffect(() => {
