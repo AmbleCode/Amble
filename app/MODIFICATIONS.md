@@ -875,6 +875,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/panel-manifest.test.ts`
 - `packages/app/src/panels/panel-manifest.ts`
 - `packages/app/src/panels/plugin-tab-title.browser.test.tsx`
+- `packages/app/src/panels/provider-subagent-panel.tsx`
 - `packages/app/src/panels/pull-request/index.tsx`
 - `packages/app/src/panels/register-panels.ts`
 - `packages/app/src/panels/setup-panel.tsx`
@@ -896,9 +897,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/gallery-page.tsx`
 - `packages/app/src/plugins/gallery/install-sheet.tsx`
 - `packages/app/src/plugins/gallery/installed-tab.tsx`
-- `packages/app/src/plugins/gallery/menus.tsx`
-- `packages/app/src/plugins/gallery/media-strip.tsx`
 - `packages/app/src/plugins/gallery/media-strip.browser.test.tsx`
+- `packages/app/src/plugins/gallery/media-strip.tsx`
+- `packages/app/src/plugins/gallery/menus.tsx`
 - `packages/app/src/plugins/gallery/plugin-page.tsx`
 - `packages/app/src/plugins/gallery/plugin-row.tsx`
 - `packages/app/src/plugins/gallery/plugin-sidebar.tsx`

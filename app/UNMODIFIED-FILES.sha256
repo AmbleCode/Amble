@@ -1882,7 +1882,6 @@ fcd57e82655c4bf20b79b0a0b8b7bfb49260e5696905518837548f81e8e9e7a5  app/packages/a
 8b35dc96e2b0fd57a8d5ef701219f36cdd825515610848b0d60f7ae7ee9d1a5b  app/packages/app/src/panels/panel-instance-attributes.test.ts
 4d06fff4ca94841d99001a6bd2eb4e437eceee7d85081ff27de41d9ab9be5442  app/packages/app/src/panels/panel-loading.tsx
 c0d5332f4f826fa8088c29ec62124dcbf33d276f73d484c2ca62dcc06d845767  app/packages/app/src/panels/panel-registry.ts
-1e535b8d082081e4769ac9313d4371f4eb900d3c60f73b183a8eef78468ddda0  app/packages/app/src/panels/provider-subagent-panel.tsx
 1a34bc2c56421f218c19985b8f8e2d327637ed1496084801f7f1cd78bfa6fa6d  app/packages/app/src/panels/pull-request-availability.ts
 5f790cebed0e14d05a7722766ac1afb10cb5067fd8340d74fecd388ebfcb8750  app/packages/app/src/panels/pull-request-panel.tsx
 8ac4dd723e6f627ba4a08290fc3fb260e892dafa33259ef22327c58a7fa838b5  app/packages/app/src/panels/pull-request/activity.integration.test.tsx
