@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createPeopleSession } from "./session";
+import { createPeopleSession, PeopleUnavailable } from "./session";
 
 const userId = "11111111-1111-4111-8111-111111111111";
 const reply = { userId, teams: [], board: null, invite: null };
@@ -158,4 +158,27 @@ test("times out stalled status reads and clears a pending deadline on disposal",
   await settle();
   expect(vi.getTimerCount()).toBe(0);
   f.stop();
+});
+
+test("an unavailable account says why, and follows the reason as it changes", async () => {
+  vi.useFakeTimers();
+  const read = vi.fn<() => Promise<never>>(async () => {
+    throw new PeopleUnavailable("signing-in");
+  });
+  const store = createPeopleSession({
+    lifetime: new AbortController().signal,
+    read,
+    exchange: async () => reply,
+    current: () => true,
+    createId: () => "retry-id",
+    subscribe: () => () => {},
+  });
+  const stop = store.start();
+  store.setActive(true);
+  await settle();
+  expect(store.getSnapshot()).toMatchObject({ phase: "unavailable", reason: "signing-in" });
+  read.mockRejectedValue(new Error("offline"));
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(store.getSnapshot()).toMatchObject({ phase: "unavailable", reason: "unreachable" });
+  stop();
 });

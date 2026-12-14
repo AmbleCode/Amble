@@ -1,4 +1,4 @@
-import type { PluginPeopleAccount } from "@lyre/plugin/client";
+import type { PluginPeopleAccount, PluginPeopleUnavailableReason } from "@lyre/plugin/client";
 import {
   peopleFailure,
   type PeopleCommand,
@@ -8,6 +8,13 @@ import {
 export interface PeopleIdentity {
   userId: string;
   generation: number;
+}
+
+/** Thrown by `read` when it knows why the account cannot be used. */
+export class PeopleUnavailable extends Error {
+  constructor(readonly reason: PluginPeopleUnavailableReason) {
+    super("TEAMS_PEOPLE_UNAVAILABLE");
+  }
 }
 
 /** One mounted surface owns its timer, requests and public account snapshot. */
@@ -34,12 +41,16 @@ export function createPeopleSession(deps: {
   const listeners = new Set<() => void>();
   let snapshot = makeSnapshot("loading");
 
-  function makeSnapshot(phase: PluginPeopleAccount["phase"]): PluginPeopleAccount {
+  function makeSnapshot(
+    phase: PluginPeopleAccount["phase"],
+    reason?: PluginPeopleUnavailableReason,
+  ): PluginPeopleAccount {
     const captured = identity;
     const signal = requests.signal;
     return {
       active: running && !deps.lifetime.aborted,
       phase,
+      reason,
       userId: captured?.userId ?? null,
       scope: captured ? `${captured.userId}:${captured.generation}` : null,
       createId: deps.createId,
@@ -68,17 +79,18 @@ export function createPeopleSession(deps: {
     };
   }
 
-  function publish(phase: PluginPeopleAccount["phase"]) {
+  function publish(phase: PluginPeopleAccount["phase"], reason?: PluginPeopleUnavailableReason) {
     const scope = identity ? `${identity.userId}:${identity.generation}` : null;
     if (
       snapshot.phase === phase &&
+      snapshot.reason === reason &&
       snapshot.scope === scope &&
       snapshot.active === running &&
       snapshotSignal === requests.signal
     )
       return;
     snapshotSignal = requests.signal;
-    snapshot = makeSnapshot(phase);
+    snapshot = makeSnapshot(phase, reason);
     // Snapshot before delivery: callbacks can unsubscribe or subscribe reentrantly.
     const pendingListeners = Array.from(listeners);
     for (const listener of pendingListeners) listener();
@@ -126,12 +138,12 @@ export function createPeopleSession(deps: {
       if (next && !deps.current(next)) return;
       replaceIdentity(next);
       publish(next ? "ready" : "signed-out");
-    } catch {
+    } catch (error) {
       // A network failure does not erase drafts for the still-current account.
       if (running && currentTicket === ticket && (!identity || !deps.current(identity))) {
         requests.abort();
         identity = null;
-        publish("unavailable");
+        publish("unavailable", error instanceof PeopleUnavailable ? error.reason : "unreachable");
       }
     } finally {
       if (readCancellation === cancel) readCancellation = null;
@@ -171,7 +183,7 @@ export function createPeopleSession(deps: {
       clearInterval(timer);
       running = active && !deps.lifetime.aborted;
       if (!running) readCancellation?.abort();
-      publish(snapshot.phase);
+      publish(snapshot.phase, snapshot.reason);
       if (running) {
         void refresh();
         timer = setInterval(() => void refresh(), 10_000);
