@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { enLocalized as en } from "@/features/navigation/i18n-overlay/locales/en";
@@ -40,5 +40,50 @@ function usedKeys(source: string): string[] {
 describe("translation keys used by changed components", () => {
   it.each(guardedSources)("defines every key used by %s", (source) => {
     expect(usedKeys(source).filter((key) => !definedKeys.has(key))).toEqual([]);
+  });
+});
+
+/** Generated legal text carries its own `t()` and catalog. */
+const ownTranslator = /\.generated\.ts$/;
+
+function appSources(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return appSources(path);
+    const source = /\.tsx?$/.test(entry.name) && !/\.(test|spec)\./.test(entry.name);
+    return source && !ownTranslator.test(entry.name) ? [path] : [];
+  });
+}
+
+function isDefined(key: string): boolean {
+  return [key, `${key}_one`, `${key}_other`].some((candidate) => definedKeys.has(candidate));
+}
+
+/** Literal keys passed to `t()` with no fallback text: a missing one is shown as written. */
+function keysWithoutFallback(contents: string): string[] {
+  const calls = contents.matchAll(/(?<![\w.])(?:i18n\.)?t\(\s*["']([\w-]+(?:\.[\w-]+)+)["']/g);
+  return [...calls]
+    .filter((call) => {
+      const start = call.index + call[0].length;
+      let end = start;
+      for (let depth = 1; end < contents.length && depth > 0; end += 1) {
+        if (contents[end] === "(") depth += 1;
+        if (contents[end] === ")") depth -= 1;
+      }
+      const options = contents.slice(start, end);
+      return !options.includes("defaultValue") && !/^\s*,\s*["'`]/.test(options);
+    })
+    .map((call) => call[1]);
+}
+
+function undefinedKeys(path: string): string[] {
+  return keysWithoutFallback(readFileSync(path, "utf8"))
+    .filter((key) => !isDefined(key))
+    .map((key) => `${key} (${path.slice(appSourceRoot.length + 1)})`);
+}
+
+describe("translation keys used anywhere in the app", () => {
+  it("defines every key that has no fallback text", () => {
+    expect(appSources(appSourceRoot).flatMap(undefinedKeys)).toEqual([]);
   });
 });

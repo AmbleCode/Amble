@@ -55,6 +55,7 @@ export const ko: TranslationResources = {
       search: "검색",
       select: "선택",
       selectAll: "모두 선택",
+      restart: "다시 시작",
     },
     placeholders: {
       search: "검색...",
@@ -241,6 +242,7 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      sideQuestion: "이 대화에 추가하지 않고 곁가지 질문하기",
       sendLater: "이 메시지를 특정 시간이나 사용량 회복 시점에 보내기",
     },
     github: {
@@ -1291,6 +1293,10 @@ export const ko: TranslationResources = {
         signIn: "{{brand}} 기능을 사용하려면 {{command}}를 실행하세요.",
         generic: "해당 기능을 사용하려면 이 호스트에 {{brand}}를 설정하세요.",
       },
+    },
+    status: {
+      serviceRunning: "서비스 {{name}} 실행 중",
+      serviceUnhealthy: "서비스 {{name}} 비정상",
     },
   },
   workspaceLabels: {
@@ -2376,6 +2382,10 @@ export const ko: TranslationResources = {
     archiveTooltip: "서브에이전트 보관",
     archiveFinishedAction: "완료된 하위 에이전트 보관",
     archiveFinishedRetry: "다시 시도 ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "다른 컴퓨터의 에이전트를 불러오는 중…",
+      settingsFor: "{{computer}} 설정 열기",
+    },
   },
   panels: {
     renderError: {
@@ -3013,6 +3023,7 @@ export const ko: TranslationResources = {
           ptBR: "브라질 포르투갈어",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Українська",
         },
       },
     },
@@ -3629,6 +3640,7 @@ export const ko: TranslationResources = {
           localErrorMessage: "localhost 연결을 제거할 수 없습니다",
         },
       },
+      peerConsent: { inviteExpiresLabel: "만료: {{time}}" },
     },
     providers: {
       title: "프로바이더",
@@ -3801,6 +3813,14 @@ export const ko: TranslationResources = {
           edit: "편집",
           remove: "제거",
         },
+        discovery: {
+          title: "이 프로젝트에서 찾은 스크립트",
+          info: "프로젝트 파일의 스크립트를 추가하면 Amble에서 실행할 수 있습니다.",
+          search: "스크립트 검색",
+          empty: "추가할 스크립트가 없습니다",
+          addNamed: "{{name}} 스크립트 추가",
+          add: "추가",
+        },
       },
       metadata: {
         title: "메타데이터 생성",
@@ -3828,6 +3848,7 @@ export const ko: TranslationResources = {
         cancel: "취소",
       },
     },
+    chatContinuity: { performance: "성능" },
   },
   workspaceSwitcher: {
     title: "최근 워크스페이스",

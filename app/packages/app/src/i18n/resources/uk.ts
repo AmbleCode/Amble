@@ -959,6 +959,7 @@ const ukBase = {
       selectAll: "Вибрати все",
       save: "Зберегти",
       details: "Подробиці",
+      restart: "Перезапустити",
     },
     placeholders: {
       search: "Пошук...",
@@ -1109,6 +1110,7 @@ const ukBase = {
     clientCommands: {
       archiveAgent: "Архівувати поточного агента",
       freshDraft: "Архівувати цього агента й почати нову чернетку",
+      sideQuestion: "Поставити побічне запитання, не додаючи його до цієї розмови",
       sendLater: "Надіслати це повідомлення у вибраний час або коли повернеться ліміт",
       orchestration:
         "Виконати одне завдання за допомогою моделей цього комп’ютера та інших ваших пристроїв",
@@ -2288,6 +2290,10 @@ const ukBase = {
         generic: "Налаштуйте {{brand}} на цьому хості, щоб користуватися його функціями.",
       },
     },
+    status: {
+      serviceRunning: "Служба {{name}} працює",
+      serviceUnhealthy: "Служба {{name}} несправна",
+    },
   },
   workspaceLabels: {
     title: "Мітки",
@@ -3381,6 +3387,10 @@ const ukBase = {
     rowModelAccessibility: "модель {{model}}",
     parentSubagentAction: "До батьківського субагента",
     parentAgentAction: "До батьківської розмови",
+    crossHost: {
+      loading: "Завантаження агентів на інших комп’ютерах…",
+      settingsFor: "Відкрити налаштування {{computer}}",
+    },
   },
   panels: {
     draft: {
@@ -5289,6 +5299,7 @@ const ukBase = {
           ptBR: "Бразильська португальська",
           ru: "Російська",
           zhCN: "Спрощена китайська",
+          uk: "Українська",
         },
       },
     },
@@ -6284,6 +6295,7 @@ const ukBase = {
         auditEmpty: "Активності інших комп’ютерів ще немає.",
         offline: "Цей комп’ютер не в мережі.",
         failed: "Комп’ютер відхилив запит.",
+        inviteExpiresLabel: "Діє до {{time}}",
       },
       modelOrchestration: {
         sectionTitle: "Оркестрація моделей",
@@ -6616,6 +6628,14 @@ const ukBase = {
           remove: "Вилучити",
         },
         nameDuplicate: "Скрипт із такою назвою вже існує.",
+        discovery: {
+          title: "Скрипти, знайдені в проєкті",
+          info: "Додайте скрипт із файлів проєкту, щоб запускати його з Amble.",
+          search: "Пошук скриптів",
+          empty: "Немає скриптів для додавання",
+          addNamed: "Додати скрипт {{name}}",
+          add: "Додати",
+        },
       },
       metadata: {
         title: "Генерування метаданих",
@@ -6991,6 +7011,7 @@ const ukBase = {
         },
       },
     },
+    chatContinuity: { performance: "Продуктивність" },
   },
   artifactsLibrary: {
     published: "Опубліковані",

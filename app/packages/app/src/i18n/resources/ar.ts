@@ -55,6 +55,7 @@ export const ar: TranslationResources = {
       search: "يبحث",
       select: "يختار",
       selectAll: "تحديد الكل",
+      restart: "إعادة التشغيل",
     },
     placeholders: {
       search: "يبحث...",
@@ -241,6 +242,7 @@ export const ar: TranslationResources = {
     clientCommands: {
       archiveAgent: "أرشفة الوكيل الحالي",
       freshDraft: "أرشفة هذا الوكيل وابدأ مسودة جديدة",
+      sideQuestion: "اطرح سؤالاً جانبياً دون إضافته إلى هذه المحادثة",
       sendLater: "ضع هذه الرسالة في قائمة الانتظار لوقت محدد أو عند عودة الاستخدام",
     },
     github: {
@@ -1284,6 +1286,10 @@ export const ar: TranslationResources = {
         signIn: "نفّذ {{command}} لاستخدام ميزات {{brand}}.",
         generic: "قم بإعداد {{brand}} على هذا المضيف لاستخدام ميزاته.",
       },
+    },
+    status: {
+      serviceRunning: "الخدمة {{name}} قيد التشغيل",
+      serviceUnhealthy: "الخدمة {{name}} غير سليمة",
     },
   },
   workspaceLabels: {
@@ -2351,6 +2357,10 @@ export const ar: TranslationResources = {
     archiveTooltip: "أرشفة الوكيل الفرعي",
     archiveFinishedAction: "أرشفة الوكلاء الفرعيين المكتملين",
     archiveFinishedRetry: "إعادة المحاولة ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "جارٍ تحميل الوكلاء على الأجهزة الأخرى…",
+      settingsFor: "فتح إعدادات {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2975,6 +2985,7 @@ export const ar: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "中文",
+          uk: "Українська",
         },
       },
     },
@@ -3585,6 +3596,7 @@ export const ar: TranslationResources = {
           localErrorMessage: "Unable to remove localhost connection",
         },
       },
+      peerConsent: { inviteExpiresLabel: "تنتهي الصلاحية {{time}}" },
     },
     providers: {
       title: "مقدمي الخدمات",
@@ -3757,6 +3769,14 @@ export const ar: TranslationResources = {
           edit: "يحرر",
           remove: "يزيل",
         },
+        discovery: {
+          title: "البرامج النصية الموجودة في هذا المشروع",
+          info: "أضف برنامجًا نصيًا من ملفات المشروع لتشغيله من Amble.",
+          search: "البحث في البرامج النصية",
+          empty: "لا توجد برامج نصية لإضافتها",
+          addNamed: "إضافة البرنامج النصي {{name}}",
+          add: "إضافة",
+        },
       },
       metadata: {
         title: "توليد البيانات الوصفية",
@@ -3783,6 +3803,7 @@ export const ar: TranslationResources = {
         cancel: "يلغي",
       },
     },
+    chatContinuity: { performance: "الأداء" },
   },
   workspaceSwitcher: {
     title: "مساحات العمل الأخيرة",

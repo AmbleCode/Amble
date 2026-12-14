@@ -1,5 +1,6 @@
 /** Russian strings for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishRu = {
+  loadingLocal: "Загрузка параметров локальной сборки…",
   title: "Публикация",
   unavailable:
     "Публикация недоступна для этого подключения. Попросите владельца компьютера разрешить публикацию.",

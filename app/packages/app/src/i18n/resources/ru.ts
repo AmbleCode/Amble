@@ -56,6 +56,7 @@ export const ru: TranslationResources = {
       search: "Поиск",
       select: "Выбрать",
       selectAll: "Выбрать все",
+      restart: "Перезапустить",
     },
     placeholders: {
       search: "Поиск...",
@@ -243,6 +244,7 @@ export const ru: TranslationResources = {
     clientCommands: {
       archiveAgent: "Архивировать текущего агента",
       freshDraft: "Архивировать этого агента и создать новый черновик",
+      sideQuestion: "Задать побочный вопрос, не добавляя его в этот разговор",
       sendLater: "Отправить это сообщение в заданное время или когда вернётся лимит",
     },
     github: {
@@ -1305,6 +1307,10 @@ export const ru: TranslationResources = {
         signIn: "Выполните {{command}}, чтобы использовать возможности {{brand}}.",
         generic: "Настройте {{brand}} на этом хосте, чтобы использовать его функции.",
       },
+    },
+    status: {
+      serviceRunning: "Служба {{name}} работает",
+      serviceUnhealthy: "Служба {{name}} неисправна",
     },
   },
   workspaceLabels: {
@@ -2393,6 +2399,10 @@ export const ru: TranslationResources = {
     archiveTooltip: "Архивировать субагента",
     archiveFinishedAction: "Архивировать завершенные субагенты",
     archiveFinishedRetry: "Повторить ({{failed}}/{{total}})",
+    crossHost: {
+      loading: "Загрузка агентов на других компьютерах…",
+      settingsFor: "Открыть настройки {{computer}}",
+    },
   },
   panels: {
     renderError: {
@@ -2992,6 +3002,7 @@ export const ru: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Украинский",
         },
       },
     },
@@ -3614,6 +3625,7 @@ export const ru: TranslationResources = {
           localErrorMessage: "Не удалось удалить подключение к localhost",
         },
       },
+      peerConsent: { inviteExpiresLabel: "Действует до {{time}}" },
     },
     providers: {
       title: "Провайдеры",
@@ -3789,6 +3801,14 @@ export const ru: TranslationResources = {
           edit: "Редактировать",
           remove: "Удалить",
         },
+        discovery: {
+          title: "Скрипты, найденные в проекте",
+          info: "Добавьте скрипт из файлов проекта, чтобы запускать его из Amble.",
+          search: "Поиск скриптов",
+          empty: "Нет скриптов для добавления",
+          addNamed: "Добавить скрипт {{name}}",
+          add: "Добавить",
+        },
       },
       metadata: {
         title: "Генерация метаданных",
@@ -3817,6 +3837,7 @@ export const ru: TranslationResources = {
         cancel: "Отмена",
       },
     },
+    chatContinuity: { performance: "Производительность" },
   },
   workspaceSwitcher: {
     title: "Недавние рабочие пространства",

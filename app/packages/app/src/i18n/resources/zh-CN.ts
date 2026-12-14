@@ -55,6 +55,7 @@ export const zhCN: TranslationResources = {
       search: "搜索",
       select: "选择",
       selectAll: "全选",
+      restart: "重启",
     },
     placeholders: {
       search: "搜索...",
@@ -241,6 +242,7 @@ export const zhCN: TranslationResources = {
     clientCommands: {
       archiveAgent: "归档当前 Agent",
       freshDraft: "归档此 Agent 并开始新的草稿",
+      sideQuestion: "提一个顺带的问题，且不把它加入当前对话",
       sendLater: "按指定时间或用量恢复时发送此消息",
     },
     github: {
@@ -1277,6 +1279,7 @@ export const zhCN: TranslationResources = {
         generic: "在此主机上设置 {{brand}} 以使用其功能。",
       },
     },
+    status: { serviceRunning: "服务 {{name}} 运行中", serviceUnhealthy: "服务 {{name}} 异常" },
   },
   workspaceLabels: {
     title: "标签",
@@ -2327,6 +2330,7 @@ export const zhCN: TranslationResources = {
     archiveTooltip: "归档 subagent",
     archiveFinishedAction: "归档已完成的 subagent",
     archiveFinishedRetry: "重试 ({{failed}}/{{total}})",
+    crossHost: { loading: "正在加载其他电脑上的 Agent…", settingsFor: "打开 {{computer}} 的设置" },
   },
   panels: {
     renderError: {
@@ -2906,6 +2910,7 @@ export const zhCN: TranslationResources = {
           ptBR: "Português brasileiro",
           ru: "Русский",
           zhCN: "简体中文",
+          uk: "Українська",
         },
       },
     },
@@ -3506,6 +3511,7 @@ export const zhCN: TranslationResources = {
           localErrorMessage: "无法移除 localhost 连接",
         },
       },
+      peerConsent: { inviteExpiresLabel: "过期时间：{{time}}" },
     },
     providers: {
       title: "Providers",
@@ -3677,6 +3683,14 @@ export const zhCN: TranslationResources = {
           edit: "编辑",
           remove: "移除",
         },
+        discovery: {
+          title: "在此项目中找到的脚本",
+          info: "添加项目文件中的脚本后即可从 Amble 运行。",
+          search: "搜索脚本",
+          empty: "没有可添加的脚本",
+          addNamed: "添加脚本 {{name}}",
+          add: "添加",
+        },
       },
       metadata: {
         title: "元数据生成",
@@ -3703,6 +3717,7 @@ export const zhCN: TranslationResources = {
         cancel: "取消",
       },
     },
+    chatContinuity: { performance: "性能" },
   },
   workspaceSwitcher: {
     title: "最近 workspace",

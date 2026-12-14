@@ -1,5 +1,6 @@
 /** Ukrainian strings for the mobile (Google Play / App Store) Publish workflow. */
 export const storePublishUk = {
+  loadingLocal: "Завантаження параметрів локального збирання…",
   title: "Публікація",
   unavailable:
     "Публікація недоступна для цього підключення. Попросіть власника комп'ютера дозволити публікацію.",
