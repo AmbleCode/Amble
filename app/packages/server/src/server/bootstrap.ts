@@ -3373,6 +3373,7 @@ async function assemblePaseoDaemon({
         agentId,
         requestId,
         response,
+        responder,
       ),
   });
 

@@ -102,11 +102,22 @@ function resolveCommand(file: string, args: string[], env: NodeJS.ProcessEnv): C
   };
 }
 
+/**
+ * What `bw` and `op` need to run, reach their server and find their own settings. The host
+ * service's environment holds other credentials, so nothing else is passed on.
+ */
+const PASSED_ENV =
+  /^(PATH|PATHEXT|SYSTEMROOT|SYSTEMDRIVE|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|HOME|HOMEDRIVE|HOMEPATH|USER|USERNAME|LOGNAME|USERPROFILE|APPDATA|LOCALAPPDATA|PROGRAMDATA|PROGRAMFILES|PROGRAMFILES\(X86\)|CHOCOLATEYINSTALL|LANG|LC_.*|XDG_.*|DBUS_SESSION_BUS_ADDRESS|(HTTPS?|NO|ALL)_PROXY|NODE_EXTRA_CA_CERTS|SSL_CERT_(FILE|DIR)|BITWARDENCLI_.*|BW_.*|OP_.*)$/i;
+
+function passedEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => PASSED_ENV.test(name)));
+}
+
 /** Spawns without a shell, with a hard timeout and bounded output. */
 export function createNodeExec(): Exec {
   return (file, args, options) =>
     new Promise((resolve, reject) => {
-      const env = { ...process.env, ...options.env };
+      const env = { ...passedEnv(process.env), ...options.env };
       const command = resolveCommand(file, args, env);
       const child = spawn(command.file, command.args, {
         shell: false,
