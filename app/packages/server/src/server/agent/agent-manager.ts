@@ -7024,13 +7024,23 @@ export class AgentManager {
     agentId: string,
     item: AgentTimelineItem,
   ): Promise<{ seq: number; epoch: string; retirementCount: number }> {
-    const agent = this.requireAgent(agentId);
+    const id = validateAgentId(agentId, "appendTimelineItem");
+    return this.runLifecycleMutation(id, () => this.appendTimelineItemUnlocked(id, item));
+  }
+
+  private async appendTimelineItemUnlocked(agentId: string, item: AgentTimelineItem) {
+    const agent = this.agents.get(agentId);
+    const stored = !agent && item.type === "plugin" ? await this.registry?.get(agentId) : null;
+    const provider = agent?.provider ?? stored?.provider;
+    if (!provider || stored?.archivedAt || stored?.internal) {
+      throw new Error(`Unknown agent '${agentId}'`);
+    }
     item = limitAgentTimelineItemContent(item);
-    this.touchUpdatedAt(agent);
-    const event: AgentStreamEvent = { type: "timeline", item, provider: agent.provider };
+    if (agent) this.touchUpdatedAt(agent);
+    const event: AgentStreamEvent = { type: "timeline", item, provider };
     const result = await this.timeline.ingest(
       { agentId },
-      { item, provider: agent.provider },
+      { item, provider },
       { publish: (commit) => this.publishTimelineEvent(agentId, event, commit) },
     );
     if (result.kind === "dropped") {
@@ -7038,7 +7048,12 @@ export class AgentManager {
     }
     this.reportUnpublished(agentId, result);
     this.rememberTurnRow(agentId, result.row);
-    await this.persistSnapshot(agent);
+    if (agent) {
+      await this.persistSnapshot(agent);
+    } else if (stored) {
+      const updated = await this.writeStoredMetadata(agentId, {});
+      this.dispatchStoredAgentState(updated);
+    }
     return { seq: result.row.seq, epoch: result.epoch, retirementCount: result.retirementCount };
   }
 

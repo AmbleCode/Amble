@@ -477,7 +477,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
-  test("stores timelines in paseo.db and serves them after a restart without loading the agent", async () => {
+  test("reads and appends plugin items after a restart without loading the agent", async () => {
     const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-timeline-restart-"));
     const paseoHome = path.join(paseoHomeRoot, ".paseo");
     const obsoleteTimelineDirectory = path.join(paseoHome, "agent-timelines");
@@ -515,12 +515,29 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
           purpose: "history",
         });
         expect(source.kind).toBe("stored");
+        const report = {
+          type: "plugin",
+          id: "report-1",
+          pluginId: "example",
+          kind: "report",
+          version: 1,
+          data: { status: "completed" },
+        } as const;
+        const { seq } = await agentManager.appendTimelineItem(agentId, report);
         const page = await agentManager.fetchTimeline(agentId, { direction: "tail" });
         expect(page.rows.map((row) => row.item)).toContainEqual({
           type: "assistant_message",
           text: "kept across the restart",
         });
+        expect(page.rows.find((row) => row.seq === seq)?.item).toEqual(report);
         expect(agentManager.getAgent(agentId)).toBeNull();
+        await expect(agentManager.appendTimelineItem(randomUUID(), report)).rejects.toThrow(
+          "Unknown agent",
+        );
+        await agentManager.archiveAgent(agentId);
+        await expect(agentManager.appendTimelineItem(agentId, report)).rejects.toThrow(
+          "Unknown agent",
+        );
       } finally {
         await second.close();
       }
