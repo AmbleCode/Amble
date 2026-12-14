@@ -82,4 +82,34 @@ final class WatchGlanceTests: XCTestCase {
       XCTAssertFalse(text.contains(content))
     }
   }
+
+  func testWithBotsTheFaceCountsBotsThatNeedThePerson() {
+    var value = glance(needsInput: 4, ready: 2)
+    value.botsNeedYou = 1
+    XCTAssertEqual(value.headline?.count, 1)
+    XCTAssertEqual(value.summary, "1 Bot needs you")
+    value.botsNeedYou = 0
+    XCTAssertNil(value.headline)
+    XCTAssertEqual(value.summary, "Nothing waiting")
+    value.botsNeedYou = -1
+    XCTAssertFalse(value.isValid)
+  }
+
+  func testTheBotIsShownOnlyWhileItsCountHoldsAndIsClearedWithTheCounts() {
+    let (store, name) = store()
+    defer { UserDefaults.standard.removePersistentDomain(forName: name) }
+    var value = glance(needsInput: 1)
+    value.botsNeedYou = 2
+    XCTAssertTrue(store.write(value))
+    let face = WatchGlanceFace(name: "Scout", count: 2)
+    XCTAssertTrue(store.writeFace(face))
+    XCTAssertFalse(store.writeFace(face))
+    XCTAssertEqual(store.face(for: value), face)
+    XCTAssertEqual(face.rest, "1 more waiting")
+    var changed = value
+    changed.botsNeedYou = 3
+    XCTAssertNil(store.face(for: changed))
+    XCTAssertTrue(store.clear())
+    XCTAssertNil(store.face(for: value))
+  }
 }

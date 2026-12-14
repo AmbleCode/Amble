@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { SettingsCard, SettingsRow, SettingsSection, SettingsSelect } from "@/components/settings";
+import {
+  SettingsAddRow,
+  SettingsCard,
+  SettingsInput,
+  SettingsRow,
+  SettingsSection,
+  SettingsSelect,
+} from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { watchCompanionModule } from "./platform";
 import type { NativeWatchModule, NativeWatchStatus } from "./bridge";
+import { WATCH_MAX_QUICK_ASKS } from "./contract";
+import { useWatchQuickAsks } from "./quick-asks";
 import { summarizeWatchLog } from "./log";
 import { ringWatch, useWatchRing } from "./ring";
 import { useWatchLiveRuntime } from "./use-watch-runtime";
@@ -19,6 +28,44 @@ export function WatchSettingsSection() {
   const module = useMemo(() => watchCompanionModule(), []);
   if (!module) return null;
   return <WatchSettingsContent module={module} />;
+}
+
+const QUICK_ASK_PLACES = Array.from({ length: WATCH_MAX_QUICK_ASKS }, (_, place) => place);
+
+/** Up to six sentences the watch can send to a Bot after showing them for review. */
+function QuickAsksSection() {
+  const { t } = useTranslation();
+  const drafts = useWatchQuickAsks((state) => state.drafts);
+  const add = useWatchQuickAsks((state) => state.add);
+  useEffect(() => useWatchQuickAsks.getState().tidy, []);
+  return (
+    <SettingsSection title={t("watchCompanion.quickAsks.title")} testID="watch-quick-asks">
+      <SettingsCard>
+        <SettingsRow label={t("watchCompanion.quickAsks.hint")} />
+        {/* Lines are only removed when the page closes, so each keeps its place. */}
+        {QUICK_ASK_PLACES.slice(0, drafts.length).map((place) => (
+          <QuickAskRow key={place} index={place} initialValue={drafts[place]!} />
+        ))}
+        {drafts.length < WATCH_MAX_QUICK_ASKS ? (
+          <SettingsAddRow label={t("watchCompanion.quickAsks.add")} onPress={add} />
+        ) : null}
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
+
+function QuickAskRow({ index, initialValue }: { index: number; initialValue: string }) {
+  const { t } = useTranslation();
+  const set = useWatchQuickAsks((state) => state.set);
+  const change = useCallback((text: string) => set(index, text), [index, set]);
+  return (
+    <SettingsInput
+      label={t("watchCompanion.quickAsks.item", { number: index + 1 })}
+      initialValue={initialValue}
+      onChangeText={change}
+      placeholder={t("watchCompanion.quickAsks.placeholder")}
+    />
+  );
 }
 
 function useWatchStatus(module: NativeWatchModule) {
@@ -233,6 +280,7 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
           />
         </SettingsCard>
       </SettingsSection>
+      <QuickAsksSection />
       <SettingsSection title={t("watchCompanion.capabilities.title")} testID="watch-capabilities">
         <SettingsCard>
           {(["voiceNotes", "approvals", "fullCommand", "queuedSend", "liveCalls"] as const).map(
