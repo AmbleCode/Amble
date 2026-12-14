@@ -341,9 +341,8 @@ test.describe("Cross-provider model search", () => {
         // The selection sits in the Claude group, which is a row with its own page, so every
         // provider section starts closed.
         await modelRowButton.click();
-        await expect(
-          page.getByTestId("model-provider-direct-key-source:connections:claude"),
-        ).toBeVisible();
+        // The sheet groups by the sign-in itself; only the desktop picker groups by connection.
+        await expect(page.getByTestId("model-provider-direct-key-source:cli:claude")).toBeVisible();
         await expect(page.getByTestId("compact-model-list")).toHaveCount(0);
         await page.getByTestId("model-provider-mock").click();
         await expect(page.getByTestId("compact-model-list")).toBeVisible();
@@ -468,7 +467,7 @@ test.describe("Cross-provider model search", () => {
         await expect(page.getByTestId("agent-controls-model")).toBeVisible();
         await page.getByTestId("agent-controls-model").click();
         // The selection's connection sits in the Claude group, whose page lists its connections.
-        await page.getByTestId("model-provider-direct-key-source:connections:claude").click();
+        await page.getByTestId("model-provider-direct-key-source:cli:claude").click();
         await startScrollSampling(page, "compact-model-list");
         await page.getByTestId(`model-provider-${LARGE_CATALOG.id}`).click();
         const samples = await readScrollSamples(page, "compact-model-list");
