@@ -159,9 +159,7 @@ export function NeedsYou({
         <ClearIcon size={22} />
         <View style={hubStyles.clearText}>
           <Text style={styles.botRowName}>{t("You're all caught up")}</Text>
-          <Text style={styles.botRowSecondary}>
-            {t("Bots will appear here when they need an approval or hit a problem.")}
-          </Text>
+          <Text style={styles.botRowSecondary}>{t("Approvals and problems show here.")}</Text>
         </View>
       </View>
     );

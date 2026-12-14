@@ -219,9 +219,7 @@ export function BotsOverview({
           <Text style={[styles.text, rosterStyles.centered]}>
             {t("Your bots will appear here.")}
           </Text>
-          <Text style={[styles.muted, rosterStyles.centered]}>
-            {t("Create a bot, name it, and choose the context it can use.")}
-          </Text>
+          <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} />}
