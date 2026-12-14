@@ -171,6 +171,10 @@ export function matchesAgentUpdatesFilter(input: {
     }
   }
 
+  if (filter?.workspaceId && agent.workspaceId !== filter.workspaceId) {
+    return false;
+  }
+
   if (filter?.excludeSubagents && isDelegatedAgent(agent)) {
     return false;
   }

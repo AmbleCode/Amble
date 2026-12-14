@@ -254,6 +254,16 @@ describe("matchesAgentUpdatesFilter", () => {
     expect(matchesAgentUpdatesFilter({ agent: active, project, filter })).toBe(false);
   });
 
+  test("workspaceId keeps only that workspace's agents", () => {
+    const agent = makeAgentPayload({ id: "a", workspaceId: "ws-1" });
+    expect(matchesAgentUpdatesFilter({ agent, project, filter: { workspaceId: "ws-1" } })).toBe(
+      true,
+    );
+    expect(matchesAgentUpdatesFilter({ agent, project, filter: { workspaceId: "ws-2" } })).toBe(
+      false,
+    );
+  });
+
   test("internal agents are excluded unless includeInternal", () => {
     const agent = makeAgentPayload({ id: "a", internal: true });
     expect(matchesAgentUpdatesFilter({ agent, project })).toBe(false);

@@ -1991,6 +1991,7 @@ export class AgentManager {
     this.clients.set(provider, client);
     this.warmedProviders.delete(provider);
     this.warmEnabledProviders();
+    this.invalidateProviderAvailability(provider);
   }
 
   private warmEnabledProviders(): void {
@@ -2003,7 +2004,6 @@ export class AgentManager {
         this.logger.warn({ err: error, provider }, "Provider warm-up failed");
       });
     }
-    this.invalidateProviderAvailability(provider);
   }
 
   invalidateProviderAvailability(provider?: AgentProvider): void {

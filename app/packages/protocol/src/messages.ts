@@ -2381,6 +2381,9 @@ const AgentDirectoryFilterSchema = z.object({
   projectKeys: z.array(z.string()).optional(),
   statuses: z.array(AgentStatusSchema).optional(),
   includeArchived: z.boolean().optional(),
+  // Only the agents of this workspace. Hosts without
+  // `server_info.features.archivedAgentsFilter` ignore it.
+  workspaceId: z.string().optional(),
   // Only archived agents. Implies includeArchived. Hosts without
   // `server_info.features.archivedAgentsFilter` ignore it and return active agents too.
   archivedOnly: z.boolean().optional(),
