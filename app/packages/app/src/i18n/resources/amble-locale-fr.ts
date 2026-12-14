@@ -4471,14 +4471,12 @@ export const frLocalePorted = {
     rate: "Évaluer Amble",
     rateHint: "Ouvre {{store}}.",
     ratingOpened: "Ouverture de {{store}} demandée. Évaluez Amble sur cette boutique.",
-    ratingFailed:
-      "Impossible d’ouvrir {{store}} (LYRE_PRODUCT_RATE_FAILED). Réessayez lorsque la boutique sera disponible.",
+    ratingFailed: "Impossible d’ouvrir {{store}}. Réessayez lorsque la boutique sera disponible.",
     developerNoteTitle: "Un mot du développeur",
     developerNote:
       "Amble est conçu par un seul développeur qui cherche à rendre le développement de sites et d’applications un peu plus simple en déplacement. Une note de votre part et vos idées d’améliorations seraient très appréciées.",
     sendComments: "Envoyer des commentaires",
-    feedbackFailed:
-      "Impossible d’ouvrir Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Vérifiez la connexion et réessayez.",
+    feedbackFailed: "Impossible d’ouvrir Discord. Vérifiez la connexion et réessayez.",
     share: "Partager Amble",
     shareHint: "Partagez notre site web ou copiez un message et un lien.",
     shareLink: "Partager le lien",
@@ -4487,14 +4485,13 @@ export const frLocalePorted = {
     shareMessage:
       "Essayez Amble pour travailler sur des applications avec des agents IA et les prévisualiser sur vos appareils.",
     copied: "Message et lien de Amble copiés.",
-    copyFailed:
-      "Copie impossible (LYRE_PRODUCT_COPY_FAILED). Réessayez ou utilisez Partager Amble.",
+    copyFailed: "Copie impossible. Réessayez ou utilisez Partager Amble.",
     sharingCancelled: "Partage annulé. Rien n’a été copié.",
     sharingUnavailable:
       "Le partage est indisponible ici. Dans Partager Amble, choisissez Copier le lien.",
     sharingOpened: "La fenêtre de partage est ouverte. Amble ne peut pas confirmer la réception.",
     sharingFailed:
-      "Partage impossible (LYRE_PRODUCT_SHARE_FAILED). Réessayez ou choisissez Copier le lien dans Partager Amble.",
+      "Partage impossible. Réessayez ou choisissez Copier le lien dans Partager Amble.",
     overviewTitle: "Comment fonctionne Amble",
     overviewText:
       "Votre ordinateur exécute l’application. Connectez vos appareils pour effectuer et essayer des modifications.",

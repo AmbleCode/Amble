@@ -40,7 +40,7 @@ export function planProviderHistory(input: {
     return { kind: "diverged", reason: "A prompt has no provider id" };
   }
   if (owned.prompts.length > provider.length) {
-    return { kind: "diverged", reason: "The provider history is missing turns Paseo shows" };
+    return { kind: "diverged", reason: "The provider history is missing turns Amble shows" };
   }
   if (provider.some((prompt, index) => index > 0 && prompt.id === provider[index - 1].id)) {
     return { kind: "diverged", reason: "The provider history has two prompts with one id" };

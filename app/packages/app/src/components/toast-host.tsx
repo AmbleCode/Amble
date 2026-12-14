@@ -1,3 +1,5 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import {
   FloatingHeaderOverlay,
   useFloatingHeaderOverlayClearance,
@@ -123,7 +125,8 @@ export function useToastHost(): {
   );
 
   const show = useCallback(
-    (content: ReactNode, options?: ToastShowOptions): DismissToast => {
+    (input: ReactNode, options?: ToastShowOptions): DismissToast => {
+      const content = typeof input === "string" ? hideProductCodes(input) : input;
       const nativeMessage = typeof content === "string" ? content.trim() : null;
       if (!content || nativeMessage === "") {
         return noopDismiss;

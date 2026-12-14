@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
@@ -1124,7 +1125,7 @@ describe.each(TIMELINE_CONTRACT_BACKENDS)(
       });
       expect(await timeline.judgeRewind(scope, intent.id, ["a", "x"])).toMatchObject({
         kind: "unknown",
-        reason: "The provider history differs from Paseo's",
+        reason: "The provider history differs from Amble's",
       });
       expect(await timeline.judgeRewind(scope, intent.id, [])).toMatchObject({
         kind: "unknown",

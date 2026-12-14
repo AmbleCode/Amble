@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   DaemonClientsSnapshot,
   DaemonPermission,
@@ -50,7 +51,7 @@ function resolveSessionName(record: ConnectedClientRecord): string | null {
   const explicit = record.clientInfo?.name?.trim();
   if (explicit) return explicit;
   if (record.pluginId) return record.pluginId;
-  if (record.clientType === "hub") return "Paseo Hub";
+  if (record.clientType === "hub") return "Amble Hub";
   if (record.clientType === "browser") return parseBrowserName(record.identity?.userAgent);
   return null;
 }

@@ -7057,12 +7057,17 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (pending.kind === "mcp_elicitation") {
       this.cancelStaleMcpElicitations();
       if (!this.pendingPermissionHandlers.has(requestId))
-        throw new Error(PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED);
+        throw new Error(
+          `${PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED}: Your response could not be sent. Review the conversation's pending requests.`,
+        );
       if (response.behavior === "allow") {
         elicitationContent = pending.elicitation
           ? readElicitationContent(pending.elicitation.form, response)
           : null;
-        if (!elicitationContent) throw new Error(PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED);
+        if (!elicitationContent)
+          throw new Error(
+            `${PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED}: Your response could not be sent. Review the conversation's pending requests.`,
+          );
       }
       if (pending.elicitation)
         this.mcpElicitationPermissionIds.delete(pending.elicitation.nativeRequestId);

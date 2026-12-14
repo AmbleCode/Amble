@@ -1213,7 +1213,7 @@ describe("WorkspaceFilesSession", () => {
 });
 
 describe("WorkspaceFilesSession daemon state", () => {
-  const DENIED = "Access to Paseo daemon state is not allowed";
+  const DENIED = "Access to Amble daemon state is not allowed";
 
   /**
    * A machine root holding the daemon home (with its secrets and a managed

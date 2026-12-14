@@ -1371,14 +1371,12 @@ export const enDelta = {
     rate: "Rate Amble",
     rateHint: "Opens {{store}}.",
     ratingOpened: "Requested {{store}}. Rate Amble there.",
-    ratingFailed:
-      "Could not open {{store}} (LYRE_PRODUCT_RATE_FAILED). Try again when the store is available.",
+    ratingFailed: "Could not open {{store}}. Try again when the store is available.",
     developerNoteTitle: "A note from the developer",
     developerNote:
       "Amble is built by one developer working to make website and app development a bit easier on the go. I would appreciate a rating, and comments on improvements you’d like to see.",
     sendComments: "Send comments",
-    feedbackFailed:
-      "Could not open Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Check your connection and try again.",
+    feedbackFailed: "Could not open Discord. Check your connection and try again.",
     share: "Share Amble",
     shareHint: "Share our website or copy a message and link.",
     shareLink: "Share link",
@@ -1386,12 +1384,11 @@ export const enDelta = {
     copySearch: "Copy Amble link",
     shareMessage: "Try Amble to work on apps with AI agents and preview them across your devices.",
     copied: "Amble message and link copied.",
-    copyFailed: "Could not copy (LYRE_PRODUCT_COPY_FAILED). Try again or use Share Amble.",
+    copyFailed: "Could not copy. Try again or use Share Amble.",
     sharingCancelled: "Sharing cancelled. Nothing was copied.",
     sharingUnavailable: "Sharing is unavailable here. In Share Amble, choose Copy link.",
     sharingOpened: "Share sheet opened. Amble cannot confirm delivery.",
-    sharingFailed:
-      "Could not share (LYRE_PRODUCT_SHARE_FAILED). Try again or choose Copy link from Share Amble.",
+    sharingFailed: "Could not share. Try again or choose Copy link from Share Amble.",
     overviewTitle: "How Amble works",
     overviewText: "Your computer runs the app. Connect your devices to make and try changes.",
     connectTitle: "Connect a computer",

@@ -3983,3 +3983,41 @@ test("usage request timeout detaches its update listener", async () => {
     vi.useRealTimers();
   }
 });
+
+test("an error text loses its product code and the error keeps it off screen", async () => {
+  const mock = createMockTransport();
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId: "visible-errors",
+    logger: createMockLogger(),
+    reconnect: { enabled: false },
+    transportFactory: () => mock.transport,
+  });
+  clients.push(client);
+  const connected = client.connect();
+  mock.triggerOpen({ features: { speechSettings: true } });
+  await connected;
+  const updating = client.updateSpeechSettings({ dictation: { enabled: false } });
+  await vi.waitFor(() =>
+    expect(parseSentFrame(mock.sent.at(-1)!).type).toBe("speech.settings.update.request"),
+  );
+  const request = parseSentFrame(mock.sent.at(-1)!);
+  mock.triggerMessage(
+    wrapSessionMessage({
+      type: "rpc_error",
+      payload: {
+        requestId: request.requestId,
+        requestType: request.type,
+        code: "LYRE_ROUTING_UNAVAILABLE",
+        error: "LYRE_ROUTING_MODE_UNMAPPED: Switch it yourself.",
+      },
+    }),
+  );
+  const error = await updating.then(
+    () => null,
+    (reason: Error & { code?: string }) => reason,
+  );
+  expect(error?.code).toBe("LYRE_ROUTING_UNAVAILABLE");
+  expect(error?.message).toContain("Switch it yourself.");
+  expect(error?.message).not.toContain("LYRE_");
+});

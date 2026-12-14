@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { buildConnectedClientsSnapshot, type ConnectedClientRecord } from "./connected-clients.js";
@@ -85,7 +86,7 @@ describe("buildConnectedClientsSnapshot", () => {
     expect(snapshot.sessions[1]).toMatchObject({
       principalId: "hub:dmn_1",
       clientType: "hub",
-      name: "Paseo Hub",
+      name: "Amble Hub",
       transport: "hub",
       permissions: ["hub.execute", "workspace.read"],
     });

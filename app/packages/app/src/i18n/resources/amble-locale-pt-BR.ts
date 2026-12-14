@@ -3767,13 +3767,12 @@ export const ptBRLocalePorted = {
     rateHint: "Abre {{store}}.",
     ratingOpened: "A abertura de {{store}} foi solicitada. Avalie o Amble por lá.",
     ratingFailed:
-      "Não foi possível abrir {{store}} (LYRE_PRODUCT_RATE_FAILED). Tente novamente quando a loja estiver disponível.",
+      "Não foi possível abrir {{store}}. Tente novamente quando a loja estiver disponível.",
     developerNoteTitle: "Um recado do desenvolvedor",
     developerNote:
       "O Amble é criado por um único desenvolvedor, que quer tornar o desenvolvimento de sites e apps um pouco mais fácil em qualquer lugar. Eu agradeceria uma avaliação e comentários sobre as melhorias que você gostaria de ver.",
     sendComments: "Enviar comentários",
-    feedbackFailed:
-      "Não foi possível abrir o Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Verifique a conexão e tente novamente.",
+    feedbackFailed: "Não foi possível abrir o Discord. Verifique a conexão e tente novamente.",
     share: "Compartilhar Amble",
     shareHint: "Compartilhe nosso site ou copie uma mensagem e um link.",
     shareLink: "Compartilhar link",
@@ -3782,14 +3781,13 @@ export const ptBRLocalePorted = {
     shareMessage:
       "Experimente o Amble para trabalhar em apps com agentes de IA e visualizar prévias nos seus dispositivos.",
     copied: "Mensagem e link do Amble copiados.",
-    copyFailed:
-      "Não foi possível copiar (LYRE_PRODUCT_COPY_FAILED). Tente novamente ou use Compartilhar Amble.",
+    copyFailed: "Não foi possível copiar. Tente novamente ou use Compartilhar Amble.",
     sharingCancelled: "Compartilhamento cancelado. Nada foi copiado.",
     sharingUnavailable:
       "O compartilhamento não está disponível aqui. Em Compartilhar Amble, escolha Copiar link.",
     sharingOpened: "A tela de compartilhamento foi aberta. O Amble não pode confirmar a entrega.",
     sharingFailed:
-      "Não foi possível compartilhar (LYRE_PRODUCT_SHARE_FAILED). Tente novamente ou escolha Copiar link em Compartilhar Amble.",
+      "Não foi possível compartilhar. Tente novamente ou escolha Copiar link em Compartilhar Amble.",
     overviewTitle: "Como o Amble funciona",
     overviewText:
       "Seu computador executa o app. Conecte seus dispositivos para fazer e experimentar alterações.",

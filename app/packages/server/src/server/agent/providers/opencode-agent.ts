@@ -5769,7 +5769,9 @@ class OpenCodeAgentSession implements AgentSession {
     }
 
     if (result.error) {
-      throw new Error(PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED);
+      throw new Error(
+        `${PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED}: Your response could not be sent. Review the conversation's pending requests.`,
+      );
     }
 
     this.pendingPermissions.delete(requestId);

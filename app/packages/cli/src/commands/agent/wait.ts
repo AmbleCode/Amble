@@ -127,7 +127,7 @@ export function buildWaitResult(args: {
       throw {
         code: "AGENT_NOT_FOUND",
         message: state.error ?? `Agent not found: ${resolvedAgentId}`,
-        details: "Use `paseo ls` to list available agents",
+        details: "Use `amble ls` to list available agents",
       } satisfies CommandError;
     }
     return {

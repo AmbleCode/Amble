@@ -476,7 +476,6 @@ ab13cf82f9a69ea1a3c53be7745e86e7930018ac5ff065d074907a9bb062a00e  app/packages/a
 4d1eb0546804f4507c78eb5a9c97fc6014ccee02049b0cafa9218cc93584d983  app/packages/app/modules/paseo-hardware-keyboard/ios/PaseoHardwareKeyboardModule.swift
 343d5be1ac17cdd45d1a2f2ddc616c509290e655869125a9422a96d88aa66066  app/packages/app/modules/paseo-native-trace/android/src/main/AndroidManifest.xml
 bc7e717c0ebf64f075546ff4a4f805091d4fa7858936f4bbe89c38cd1671f07b  app/packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/DiagnosticRecorder.kt
-40fd6c4d331e0187b583cf6df4a7328b7299740230f7147e7b610d5083423899  app/packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/DownloadsLogStorage.kt
 a92fb73ce97021180e8b53e279eae3660f8438980f64150ddc72e75dcfbcb22a  app/packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/HeartbeatWatchdog.kt
 47c7e9a7463f4fd5d961cfc7e361b1a98f3cd8b7e40ce335b292b15052579857  app/packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/PaseoNativeTraceModule.kt
 ae8b146a1aee2e714ec3964fd12a5f5a72583fbf19e62c41de4204e31e7a209b  app/packages/app/modules/paseo-native-trace/android/src/main/java/sh/paseo/trace/RotatingLog.kt
@@ -1151,7 +1150,6 @@ e36741bc0de1e3ec5ae89d08c5f2d02fed0434a67e47a4cbe22dd3a629c652d6  app/packages/a
 844cba1b0d0e9625e3580682e6d301e9785229e7694b10b823f8e22d68a0e0fe  app/packages/app/src/components/terminal-resize-debouncer.ts
 2d20ff9157853a09ace7c06a72da57d818e852282a9028eb9d7ad926b629bf44  app/packages/app/src/components/toast-host.browser.test.tsx
 54b4a261cff73c255632f234b308c2fb9b526fc5b4ec224933dad7727f6313f9  app/packages/app/src/components/toast-host.test.tsx
-c3091641d48f72d72c7323f8a55730ff7757c0203794f63f030bca8f48050400  app/packages/app/src/components/toast-host.tsx
 2b73ecf34e255105d17c812fe06b94f320c04bd08be2c93251d39beb090cecf3  app/packages/app/src/components/tool-call-details.tsx
 7a714a912b5d751de5f08e4b9b4c1042ec988027665b6dd9e686af7939f7b8cb  app/packages/app/src/components/tool-call-sheet.tsx
 bab9983ae7f426330d3ad02a9bc877e810f25727a672fbf3f73b22cf0abcd45e  app/packages/app/src/components/tree-primitives.test.ts
@@ -2066,7 +2064,6 @@ ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/a
 45a87977499bcb6349cb449c0413a6fac344af40fcd3c82c9595feaf2689425f  app/packages/app/src/plugins/timeline/index.ts
 7beb07c74645ae10ea1d0281a71e6a5a8cecc941d83686b1994ec7682a2505fc  app/packages/app/src/plugins/timeline/model.test.ts
 7c83ef345135ef1688dac0018423a5f84cbe4a5d0c2fb7653eb3eb07c2bfc46a  app/packages/app/src/plugins/timeline/projection.test.ts
-31564dafb51d2ebde472ca731901bdec9bd4248520f26d2720c3624578065682  app/packages/app/src/plugins/timeline/projection.ts
 657f7d7d84e4f2dd9cd14a9a69801e797b9c99a8ee573ac37bf20080a6a2041b  app/packages/app/src/plugins/uncaught-errors.test.ts
 dcc0ae9e3b11b13a1bb720b86b86504730be14fc41e3734066536f9198f44c28  app/packages/app/src/plugins/workspace-layout/index.ts
 7d84c8b6857ed44851f471fe7bde73d4bca8fb7d37b6463b6c123fd773fd11a2  app/packages/app/src/plugins/workspace-layout/internal/commands.ts
@@ -2507,7 +2504,6 @@ c10b89bbaa459e8a44b84e6676c4fca9f982728a1a403cc4e325f747cff0088c  app/packages/a
 c8e315b87d5944fdbd606466789440ebde18f34e1e5e0d6e108250ab1d21afee  app/packages/app/src/utils/agent-grouping.ts
 a4fe27bd1462890f8f0985a25a9d0470a1e0770a21335d6ed237b2fcdba8ab45  app/packages/app/src/utils/agent-initialization.ts
 66c91d56bb6c0ecf853b5e4956cc213cbbf5d623f9cdc89e850dbd057ecc198e  app/packages/app/src/utils/agent-snapshots.test.ts
-8e23cb258ae3444a7bbb810e1c5b4dee447261363f4a959974e1999a62f2335d  app/packages/app/src/utils/agent-snapshots.ts
 4ccbfccff2f939025c4b54003b35a372c76cc6f9ab8fefc2fe1ce0921485c0f9  app/packages/app/src/utils/agent-working-directory-suggestions.test.ts
 e1d124b70bcbe00d306eb0af9afdc6b9ca32241cfd737b06781b95cbf32df29a  app/packages/app/src/utils/agent-working-directory-suggestions.ts
 9ee0ffd2d086e9a891755e1e57fe7dd8993c98aee3010d1e1a6c168b8e3884e8  app/packages/app/src/utils/app-visibility.test.ts
@@ -2759,7 +2755,6 @@ f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/a
 f43c7fb0306441018898fd03bd0e2b6539053cf8caab915de26e8bbbc40290b4  app/packages/cli/src/commands/agent/logs.test.ts
 7ebc1ca17cd52b9fd5542095f0a4ca06d23a215e9774066c4955b345b9c47919  app/packages/cli/src/commands/agent/send.test.ts
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts
-486c9e65b395004c9f3385806d3fb46670f242dd24b96756f74fbe3f480915a2  app/packages/cli/src/commands/agent/wait.test.ts
 9d485fb3ab489f546a95da60562fe295c95692355cd3b7dc5680887829bba7d7  app/packages/cli/src/commands/daemon/restart.ts
 b053c80a2e0d956ff399bbdee91887cd4b7afb77a2d50d5feb61362c8d249ff5  app/packages/cli/src/commands/daemon/runtime-toolchain.ts
 af6cd38cb213dc0b96dd3259a1f9764da67b4b72a768a88d8849619c92d09761  app/packages/cli/src/commands/daemon/stop.test.ts
@@ -4635,7 +4630,6 @@ c21e5bdcb659aa4a5f292e5da20edbb232b27b74f04ffb2bd42d469c580ea6e7  app/packages/s
 1fe43f7cfc7e9306db255b6ac2f22379f51a1510b2ea03623ca92c0566b3adbd  app/packages/server/src/server/agent/providers/turn-metrics.test.ts
 1dee0b56898b93900a0da350d93fb6539ae4b84d0087f94709d1a7fc50675187  app/packages/server/src/server/agent/providers/turn-metrics.ts
 489fd2267d44dd38c8fc4a29e5dff0093f54c0caaeaf48c1612725a464209dde  app/packages/server/src/server/agent/restart-recovery/index.test.ts
-fe34d417da1343a2f40a60015dc52067a7ca1ddb7e4c1e5bc43aa4553a082fae  app/packages/server/src/server/agent/rewind/rewind.ts
 c28c6d7c5b35277d06057e28d9db9b9bbca1065e6d9e34535058eccc49107e45  app/packages/server/src/server/agent/rewind/test-rewind-session.ts
 b29db9983f3bcdae5525c9c8b96431ed7990206bbe38bcb460d0133de26898ee  app/packages/server/src/server/agent/stale-provider-session-error.ts
 e5b4484cfa657808e9b8f1376e54c70718be88362ad57742efb7a28771663d8d  app/packages/server/src/server/agent/structured-generation-providers.test.ts
@@ -4649,7 +4643,6 @@ e68cc7e245d087deecd3e271cb816310a3c3a305bf5b8c50afda96f20f1735e5  app/packages/s
 b05155b6fea6059961ff0094a05bafa44f2c8f657d59d5c25feb6fda9c8a26c1  app/packages/server/src/server/agent/timeline-projection.test.ts
 cbdf08ce948ad5dadbcb63be0b078bc78e1b62b34642016bbea8f0af1fd0d052  app/packages/server/src/server/agent/timeline-prompt-index.test.ts
 982f9796d0edf17bfdbfd7d729c1eb89678a4c0e87141aeb41c327a6430dfcfe  app/packages/server/src/server/agent/timeline-prompt-index.ts
-a3dcb814594d3713171331f094cefad53145c3145a6a78dd55753a522a3070e5  app/packages/server/src/server/agent/timeline/agent-timeline.test.ts
 3639991900b2ba107f845fe8f39b3c2b9a4a3763e816e374e27a61f265a824de  app/packages/server/src/server/agent/timeline/index.ts
 0bd75b7814460a388a560038947fdee49c219342c50fb01fc0690c320e531312  app/packages/server/src/server/agent/timeline/internal/fetch-page.ts
 a79b3c64ef0e48bef34058626ebf7f0f4c4918ff83e4bc9593e27ba1a4db778d  app/packages/server/src/server/agent/timeline/internal/memory-backend.ts
@@ -4691,8 +4684,6 @@ b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/s
 d9a499bd396839decb275dcf5dbb4916c95fb9cd3658a58bbdb2f2b43006b1a5  app/packages/server/src/server/config-tools.test.ts
 03efc5eaef70370d76c177fa43e576c4595f550895018dc0ddd9f65099ba72ae  app/packages/server/src/server/config-web-ui.test.ts
 829aa630604f8f080ee45a557cfb87af576933800b9a485723a444bb5d1f9e19  app/packages/server/src/server/connected-clients.e2e.test.ts
-bb1679d5d309615a4ad13a67af7e506b2095ba540849851361d4b90047a2a7fe  app/packages/server/src/server/connected-clients.test.ts
-365148dc7fd925bf0d1513e7cac44fa286422b1623708803476dfe3eb1e63a02  app/packages/server/src/server/connected-clients.ts
 49780d491cbf8a3f417b3259432bc617e6957cb1883f230db1da5f7141fd6bc1  app/packages/server/src/server/connected-hosts/flow-control.ts
 d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/server/src/server/connected-hosts/index.ts
 7ca5fd8b734c14d9720bb5e23cc7bd21e962792021c5a80b84e1636adea5e511  app/packages/server/src/server/connected-hosts/link.test.ts
@@ -4799,10 +4790,8 @@ cc307fa42e3ff1eafb8721af89c31b7a66c81e021dfbffe4ffc39765210d2d50  app/packages/s
 01150c18e37145092326c17e9a7ad649ad0fee95fe36bb8fa587fbe4f7cb2f67  app/packages/server/src/server/daemon-e2e/wait-for-idle.e2e.test.ts
 f2da51d50e1ee9103bdb2cb47fc4c3cc6476bf373b45fcaa615c84276ebc4d62  app/packages/server/src/server/daemon-keypair.test.ts
 7aebe9d45ca032cf90c4a0501272cdaff3fad20c4f36838d5702b0e2894562f6  app/packages/server/src/server/daemon-keypair.ts
-7738746723b798fbc958abaf77055c58635159e88a53d5e889a404c5b43b0162  app/packages/server/src/server/daemon-state-guard.ts
 34adfb0373759ac18a50c0f537754c70ff8880f1acbc8ccba6048f5de4cafba8  app/packages/server/src/server/database/daemon-database.test.ts
 15fb21c297e22c33b7ca7ff45657ce8e55276750dbeece12544f8eaa8d68c868  app/packages/server/src/server/database/index.ts
-ee023be6dac6610383d664a2b114b5e3e00cff80a79118ab6cd0db620563e356  app/packages/server/src/server/database/internal/daemon-database.ts
 e942b20d2dc1864fb559663db17b64fbe1c221dc2f9aa3e394c988f78a0a1ce1  app/packages/server/src/server/database/internal/wal-checkpointer.ts
 4809249e307d0e5d66e1363e2535b3f5be64017a26c0f67d37392d79417a10ce  app/packages/server/src/server/dictation/dictation-stream-manager.test.ts
 8f52d383775778ce50d9d1d16a56c617aa60a17af83312ca34ce813e8897f85b  app/packages/server/src/server/diff/batches.ts
@@ -4849,7 +4838,6 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 8b94ecda7a769078cf03d5599ae72d670546da979f00d148e26c5943a4623f05  app/packages/server/src/server/hub/execution-session.websocket.test.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 19a00dddbd3079bf11d9af31afa83a01020f18c69b16c50ec07e4470c70c1cda  app/packages/server/src/server/hub/provider-policy.real.e2e.test.ts
-ac26a7a8426d36b00a61e2b933d08e6b0963808c4b49f5beda1ab89e51d3f62e  app/packages/server/src/server/hub/relationship-controller.ts
 1c297f240181f4c97f52d8f3fdc562a88745736ee1c097b60cbbd5adf80fb65d  app/packages/server/src/server/hub/relationship-liveness.test.ts
 16dffb3a394dd0189b5719247f0cdb9222a670006b2d8e16a2e66151cd863057  app/packages/server/src/server/hub/relationship-remote.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts
@@ -4965,7 +4953,6 @@ af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/s
 9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
 87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts
-306fb4c8ba46d2286d4857ad7784ec4a6e005ddf3668727b20778e2db7ed6651  app/packages/server/src/server/session/voice/voice-session.test.ts
 783b86339af81532d81517d3b923ae6cce7e29c8c2cd738ad9b1188735092bda  app/packages/server/src/server/session/voice/voice-turn-controller.test.ts
 cd806558677cfb78191f5b7499e23397e1013e36aa92748a8c73648c8a732410  app/packages/server/src/server/session/voice/voice-turn-controller.ts
 3a5186322d1bf50f4c86aa186a47ae22a7a127ed266a15013607ccad394dfbe4  app/packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.test.ts
@@ -5543,7 +5530,6 @@ e0a1a2e7fdcf51fd875c6cb44f3374fb198ac30193eb6f2829da2ac2e6ba22a6  app/plugins/za
 baf4b1845afd00911f14f99378485fde60fc819410435050497791e3d88ae638  app/plugins/zai-usage-source/server/usage.ts
 6cb78455e1c55761fe052ef0df9a327a14dc21998a933ce66c704731ba96e595  app/plugins/zai-usage-source/shared/input.ts
 e994bade17de550521bf65948b57db32d701f7ed77687659d003ca6cfb2c0e3d  app/scripts/benchmark-terminal-latency.ts
-4eb82ea02be6c7a56d5ad1bbceb6cf4aaeaeac670c6480045141fdb695116cb3  app/scripts/build-apk.mjs
 3e9440e32ec5f0a86f862fd7b4a6cd7ebed12d507961764bac0fdde382c0cca2  app/scripts/changelog-utils.mjs
 d1498df59f30b5fb391927fc7448c15337865f3332633d29cf617af14d780f1d  app/scripts/check-acp-catalog-version-drift.mjs
 2af0c6817accd588ba85dcf6d328ba1a08043fe835deb22d76a686dd364ecfc6  app/scripts/clean-package-dist.mjs

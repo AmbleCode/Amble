@@ -182,7 +182,7 @@ describe("Hub relationship", () => {
     relationship.closeLatestSocket(4403, reason);
     expect(await relationship.status()).toMatchObject({
       state: "reconnecting",
-      lastError: expect.stringContaining("paseo hub permissions"),
+      lastError: expect.stringContaining("amble hub permissions"),
     });
     await relationship.retry();
     await relationship.revokePermission("hub.execute");
