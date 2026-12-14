@@ -1852,9 +1852,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/exports.test.ts`
 - `packages/server/src/server/exports.ts`
 - `packages/server/src/server/file-download/token-store.ts`
+- `packages/server/src/server/file-explorer/observer.ts`
 - `packages/server/src/server/file-explorer/service.posix.test.ts`
 - `packages/server/src/server/file-explorer/service.test.ts`
 - `packages/server/src/server/file-explorer/service.ts`
+- `packages/server/src/server/file-observer/index.test.ts`
+- `packages/server/src/server/file-observer/index.ts`
+- `packages/server/src/server/file-observer/internal/contracts.ts`
 - `packages/server/src/server/file-observer/internal/native-recursive.ts`
 - `packages/server/src/server/file-observer/internal/observation.ts`
 - `packages/server/src/server/file-upload/index.ts`
@@ -2050,9 +2054,11 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-directory.ts`
+- `packages/server/src/server/workspace-git-service.primitive.test.ts`
 - `packages/server/src/server/workspace-git-service.test.ts`
 - `packages/server/src/server/workspace-git-service.ts`
 - `packages/server/src/server/workspace-reconciliation-observation.test.ts`
+- `packages/server/src/server/workspace-reconciliation-service.ts`
 - `packages/server/src/server/workspace-registry-bootstrap.ts`
 - `packages/server/src/server/workspace-registry.ts`
 - `packages/server/src/server/workspace-same-cwd-isolation.e2e.test.ts`
