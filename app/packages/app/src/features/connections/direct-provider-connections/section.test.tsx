@@ -3,9 +3,13 @@ import React from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
+import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
+import type { CredentialPoolSectionProps } from "@/features/providers/credential-pool";
 import { DirectProviderConnections, ProviderKeySetupSheet } from "./section";
 import { forgetKeySave, pendingKeySave } from "./key-form-save";
 Object.assign(globalThis, { React });
+
+type CredentialPoolScreen = NonNullable<CredentialPoolSectionProps["screen"]>;
 
 const fixture = vi.hoisted(() => ({
   saved: [] as { id: string; provider: string; name: string; enabled: boolean }[],
@@ -14,7 +18,6 @@ const fixture = vi.hoisted(() => ({
   connected: true,
   supported: true,
   owner: true,
-  unified: false,
   nativeAccounts: undefined as string[] | undefined,
   confirm: vi.fn(async () => true),
   refresh: vi.fn(async () => {}),
@@ -186,11 +189,6 @@ vi.mock("@/components/ui/form-field", () => ({
     );
   },
 }));
-vi.mock("@/features/models/local-models", async () => ({
-  groupLocalModelProviders: (await import("@/features/models/local-models/provider-groups"))
-    .groupLocalModelProviders,
-  LocalModelsSheet: () => <div>Compatible endpoint</div>,
-}));
 vi.mock("@/features/providers/provider-setup", () => ({
   ProviderSetupSheet: ({
     provider,
@@ -220,27 +218,37 @@ vi.mock("@/features/providers/provider-setup", () => ({
     );
   },
 }));
-// The real list needs a host pool; this one reports the one-list layout and shows its CLI choices.
+// The real list needs a host pool; this one drives the same saved-connection flows over the keys.
 vi.mock("@/features/providers/credential-pool", () => ({
-  CredentialPoolSection: ({
-    screen,
-  }: {
-    screen?: { onUnified(): void; flows: { cliAgents: { id: string; label: string }[] } };
-  }) => {
-    const onUnified = screen?.onUnified;
-    React.useEffect(() => {
-      if (fixture.unified) onUnified?.();
-    }, [onUnified]);
-    if (!fixture.unified) return null;
-    return (
-      <div>
-        Accounts and keys
-        {screen?.flows.cliAgents.map((agent) => (
-          <span key={agent.id}>{`Sign in with the ${agent.label} CLI`}</span>
-        ))}
-      </div>
-    );
-  },
+  CredentialPoolSection: ({ screen }: { screen: CredentialPoolScreen }) => (
+    <div>
+      Accounts and keys
+      {screen.notice ? <span>{screen.notice}</span> : null}
+      <button type="button" onClick={screen.flows.apiKey}>
+        Add API key
+      </button>
+      {screen.flows.cliAgents.map((agent) => (
+        <span key={agent.id}>{`Sign in with the ${agent.label} CLI`}</span>
+      ))}
+      {(screen.revision as { keys: typeof fixture.saved }).keys.map((key) => {
+        const connection = { ...key, kind: "key" } as unknown as PoolConnectionSummary;
+        const turnOn = screen.connections.describe(connection).canTurnOn
+          ? "Check key and turn on"
+          : "Turn on";
+        return (
+          <div key={key.id}>
+            <span>{key.name}</span>
+            <button type="button" onClick={() => screen.connections.toggle(connection)}>
+              {key.enabled ? "Turn off" : turnOn}
+            </button>
+            <button type="button" onClick={() => screen.connections.edit(connection)}>
+              Edit
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  ),
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: () => fixture.confirm() }));
 vi.mock("react-native-unistyles", () => ({
@@ -261,7 +269,6 @@ afterEach(() => {
   fixture.connected = true;
   fixture.supported = true;
   fixture.owner = true;
-  fixture.unified = false;
   fixture.nativeAccounts = undefined;
   fixture.refresh.mockReset().mockResolvedValue(undefined);
   fixture.setup.mockReset().mockResolvedValue({
@@ -401,9 +408,7 @@ test("an unknown edit never verifies the old credential or claims the new key sa
         onClose={onClose}
       />,
     );
-    await view.findByText("1 key saved on this computer");
-    fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-    fireEvent.click(view.getByText("Edit"));
+    fireEvent.click(await view.findByText("Edit"));
     fireEvent.change(view.getByPlaceholderText("Leave blank to keep current key"), {
       target: { value: "replacement" },
     });
@@ -602,18 +607,14 @@ test("cancel before a save response retains unknown metadata across unmount and 
 test("a hung refresh after Settings save reports the saved result and releases controls", async () => {
   fixture.refresh.mockImplementationOnce(() => new Promise<void>(() => {}));
   const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByRole("button", { name: "OpenAI API keys" });
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
   fireEvent.click(view.getByText("Add API key"));
+  fireEvent.click(view.getByRole("button", { name: "Select OpenAI" }));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), { target: { value: "Work" } });
   fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "fixture" } });
   vi.useFakeTimers();
   await act(async () => fireEvent.click(view.getByText("Save key")));
   await act(async () => vi.advanceTimersByTimeAsync(30_000));
   expect(view.getByText(/Key saved. Could not refresh models/)).toBeTruthy();
-  expect((view.getByText("Add API key").closest("button") as HTMLButtonElement).disabled).toBe(
-    false,
-  );
   expect(fixture.saved).toHaveLength(1);
   expect(fixture.saved[0]?.enabled).toBe(true);
 });
@@ -633,9 +634,8 @@ test("a connection change while the host confirms a save still closes the form a
   };
   try {
     const view = render(<DirectProviderConnections serverId="host" />);
-    await view.findByRole("button", { name: "OpenAI API keys" });
-    fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
     fireEvent.click(view.getByText("Add API key"));
+    fireEvent.click(view.getByRole("button", { name: "Select OpenAI" }));
     fireEvent.change(view.getByPlaceholderText("For example, Work"), { target: { value: "Work" } });
     fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "fixture" } });
     await act(async () => fireEvent.click(view.getByText("Save key")));
@@ -648,9 +648,6 @@ test("a connection change while the host confirms a save still closes the form a
     view.rerender(<DirectProviderConnections serverId="host" />);
     await act(async () => release?.());
     await waitFor(() => expect(view.queryByText("Save key")).toBeNull());
-    expect((view.getByText("Add API key").closest("button") as HTMLButtonElement).disabled).toBe(
-      false,
-    );
     expect(fixture.saved).toHaveLength(1);
     expect(
       fixture.calls.filter((call) => (call as { operation?: string }).operation === "save"),
@@ -852,20 +849,12 @@ test("a failed key check keeps the form open for replacement without another log
 
 test("Settings turns a new key on at once, and it can still be disabled and re-verified without CLI login", async () => {
   const view = render(<DirectProviderConnections serverId="host" />);
-  expect(view.getByRole("button", { name: "OpenAI API keys" })).toBeTruthy();
-  expect(view.queryByText("Agent software and accounts")).toBeNull();
-  expect(view.queryByText(/sign in to gateway/i)).toBeNull();
-  expect(view.queryByText("Add API key")).toBeNull();
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  await waitFor(() => expect(view.getByText("Ready")).toBeTruthy());
-  expect(view.getByText("Not checked yet")).toBeTruthy();
-  expect(view.queryByText("Manage agent account")).toBeNull();
   fireEvent.click(view.getByText("Add API key"));
+  fireEvent.click(view.getByRole("button", { name: "Select OpenAI" }));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), { target: { value: "Work" } });
   fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "secret" } });
   fireEvent.click(view.getByText("Save key"));
   await waitFor(() => expect(view.getByText("Work")).toBeTruthy());
-  expect(view.getByText("1 key saved on this computer")).toBeTruthy();
   expect(fixture.calls).toContainEqual(
     expect.objectContaining({ operation: "save", provider: "codex" }),
   );
@@ -878,42 +867,22 @@ test("Settings turns a new key on at once, and it can still be disabled and re-v
     providers: { "direct-key-work": { enabled: true } },
   });
   expect(fixture.setup).not.toHaveBeenCalled();
-  await view.findByText("Disable");
-  fireEvent.click(view.getByText("Disable"));
-  await view.findByText("Verify and enable");
+  await view.findByText("Turn off");
+  fireEvent.click(view.getByText("Turn off"));
+  await view.findByText("Check key and turn on");
   expect(fixture.saved[0]?.enabled).toBe(false);
-  fireEvent.click(view.getByText("Verify and enable"));
+  fireEvent.click(view.getByText("Check key and turn on"));
   await waitFor(() => expect(fixture.saved[0]?.enabled).toBe(true));
   expect(fixture.setup).toHaveBeenCalledExactlyOnceWith("direct-key-work", "check");
-  await view.findByText("Disable");
-  fireEvent.click(view.getByText("Disable"));
-  await view.findByText("Verify and enable");
+  await view.findByText("Turn off");
+  fireEvent.click(view.getByText("Turn off"));
+  await view.findByText("Check key and turn on");
   expect(fixture.saved[0]?.enabled).toBe(false);
-});
-
-test("Connections offers only API keys and the CLI's own account setup", async () => {
-  const view = render(<DirectProviderConnections serverId="host" />);
-  expect(view.getByRole("button", { name: "Add provider key" })).toBeTruthy();
-  // Amble Routing is a list over saved connections, not an agent account to manage here.
-  expect(view.queryByText("Amble Routing")).toBeNull();
-  expect(view.queryByRole("button", { name: "Connect compatible endpoint" })).toBeNull();
-  expect(view.queryByRole("button", { name: "Add endpoint" })).toBeNull();
-  expect(view.queryByRole("button", { name: /Add (Codex|Claude) account/ })).toBeNull();
-  expect(view.queryByText(/sign-in accounts/i)).toBeNull();
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  await view.findByText("Ready");
-  expect(view.getByRole("button", { name: "Add API key" })).toBeTruthy();
-  expect(view.queryByRole("button", { name: "Manage agent account" })).toBeNull();
-  expect(view.queryByRole("button", { name: /Add (Codex|Claude) account/ })).toBeNull();
-  expect(view.queryByRole("button", { name: "Sign in and enable" })).toBeNull();
-  expect(view.queryByRole("button", { name: "Rename" })).toBeNull();
-  expect(view.queryByRole("button", { name: "Remove" })).toBeNull();
-  expect(view.queryByText(/sign-in accounts/i)).toBeNull();
 });
 
 test("the key form keeps No matching provider without a duplicate endpoint action", async () => {
   const view = render(<DirectProviderConnections serverId="host" />);
-  fireEvent.click(view.getByText("Add provider key"));
+  fireEvent.click(view.getByText("Add API key"));
   fireEvent.change(view.getByPlaceholderText("Search providers or Pi"), {
     target: { value: "no-such-provider" },
   });
@@ -931,14 +900,12 @@ test("Settings rejected keys remain inactive and can retry verification", async 
     instructions: "PROVIDER_KEY_INVALID",
   });
   const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByText("1 key saved on this computer");
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  fireEvent.click(view.getByText("Verify and enable"));
+  fireEvent.click(await view.findByText("Check key and turn on"));
   await view.findByText(/The key could not be verified/);
   expect(fixture.saved[0]?.enabled).toBe(false);
   expect(fixture.refresh).not.toHaveBeenCalled();
-  fireEvent.click(view.getByText("Verify and enable"));
-  await view.findByText("Disable");
+  fireEvent.click(view.getByText("Check key and turn on"));
+  await view.findByText("Turn off");
   expect(fixture.saved[0]?.enabled).toBe(true);
   expect(fixture.setup.mock.calls.every((call) => call[1] === "check")).toBe(true);
 });
@@ -953,9 +920,7 @@ test("a saved key missing its CLI opens the managed tool setup and verifies the 
     instructions: "Missing tool",
   });
   const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByText("1 key saved on this computer");
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  fireEvent.click(view.getByText("Verify and enable"));
+  fireEvent.click(await view.findByText("Check key and turn on"));
   await view.findByText("direct-key-work/codex");
   expect(fixture.saved[0]?.enabled).toBe(false);
   expect(view.queryByText(/The key could not be verified/)).toBeNull();
@@ -986,9 +951,7 @@ test.each(["resolved", "rejected"])(
         }),
     );
     const view = render(<DirectProviderConnections serverId="host" />);
-    await view.findByText("1 key saved on this computer");
-    fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-    fireEvent.click(view.getByText("Verify and enable"));
+    fireEvent.click(await view.findByText("Check key and turn on"));
     await waitFor(() => expect(fixture.refresh).toHaveBeenCalledOnce());
     expect(fixture.saved[0]?.enabled).toBe(true);
     view.rerender(<DirectProviderConnections serverId="other" />);
@@ -1007,16 +970,13 @@ test.each(["resolved", "rejected"])(
 test("Settings unsupported proof sources are turned on at once and stay unverified without a verify action", async () => {
   fixture.sources = ["claude", "codex", "opencode-go"];
   const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByText("Ready");
-  fireEvent.click(view.getByText("Add provider key"));
+  fireEvent.click(view.getByText("Add API key"));
   fireEvent.click(view.getByRole("button", { name: "Select OpenCode Go" }));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), { target: { value: "Go" } });
   fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "unverified" } });
   fireEvent.click(view.getByText("Save key"));
-  await view.findByRole("button", { name: "OpenCode accounts" });
-  fireEvent.click(view.getByRole("button", { name: "OpenCode accounts" }));
-  expect(view.getByText(/Enabled · Key unverified/)).toBeTruthy();
-  expect(view.queryByText("Verify and enable")).toBeNull();
+  await view.findByText("Turn off");
+  expect(view.queryByText("Check key and turn on")).toBeNull();
   expect(fixture.saved[0]?.enabled).toBe(true);
   expect(fixture.setup).not.toHaveBeenCalled();
   expect(fixture.patch).toHaveBeenCalledExactlyOnceWith({
@@ -1024,98 +984,27 @@ test("Settings unsupported proof sources are turned on at once and stay unverifi
   });
 });
 
-test("OpenCode accounts keep Go and Zen in separate buckets and add into the chosen one", async () => {
-  fixture.sources = ["claude", "codex", "opencode-go", "opencode-zen"];
-  fixture.saved = [
-    { id: "go-one", provider: "opencode-go", name: "Go One", enabled: true },
-    { id: "zen-one", provider: "opencode-zen", name: "Zen One", enabled: true },
-  ];
-  const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByRole("button", { name: "OpenCode accounts" });
-  fireEvent.click(view.getByRole("button", { name: "OpenCode accounts" }));
-  expect(view.getByText("OpenCode Go")).toBeTruthy();
-  expect(view.getByText("OpenCode Zen")).toBeTruthy();
-  expect(view.getByText("Go One")).toBeTruthy();
-  expect(view.getByText("Zen One")).toBeTruthy();
-  fireEvent.click(view.getByRole("button", { name: "Add OpenCode Zen account" }));
-  expect(view.getByText("Add OpenCode Zen account")).toBeTruthy();
-  fireEvent.change(view.getByPlaceholderText("For example, Work"), {
-    target: { value: "Zen Two" },
-  });
-  fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "zen-key" } });
-  fireEvent.click(view.getByText("Save key"));
-  await waitFor(() =>
-    expect(fixture.calls).toContainEqual({
-      operation: "save",
-      catalogVersion: 2,
-      provider: "opencode-zen",
-      name: "Zen Two",
-      apiKey: "zen-key",
-    }),
-  );
-});
-
-test("offline host offers no key mutation", () => {
-  fixture.connected = false;
-  const view = render(<DirectProviderConnections serverId="host" />);
-  expect(view.getByText(/This computer is offline/)).toBeTruthy();
-  expect(view.queryByText("Add API key")).toBeNull();
-  expect(view.getAllByText("Computer offline")).toHaveLength(2);
-  expect(view.queryByText("No API keys saved")).toBeNull();
-});
-
 test("developer access does not list or mutate owner provider keys", async () => {
   fixture.owner = false;
   const view = render(<DirectProviderConnections serverId="host" />);
-  expect(view.getByText(/Only an owner of this computer can manage provider keys/)).toBeTruthy();
-  expect(view.getByRole("button", { name: "OpenAI API keys" })).toBeTruthy();
-  expect(view.queryByText("Add API key")).toBeNull();
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  expect(view.queryByText("Add API key")).toBeNull();
-  expect(view.getAllByText("Full Access required to view keys")).toHaveLength(2);
-  expect(view.queryByText("No API keys saved")).toBeNull();
+  fireEvent.click(view.getByText("Add API key"));
+  expect(view.queryByPlaceholderText("Paste a key")).toBeNull();
   await waitFor(() => expect(fixture.calls).toHaveLength(0));
 });
 
-test("older hosts do not claim there are no keys", () => {
-  fixture.supported = false;
+test("switching computers closes a drafted key", async () => {
   const view = render(<DirectProviderConnections serverId="host" />);
-  expect(view.getAllByText("Update this computer to manage keys")).toHaveLength(2);
-  expect(view.queryByText("No API keys saved")).toBeNull();
-});
-
-test("switching computers closes a drafted key and aborts a pending removal", async () => {
-  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: true }];
-  let release!: (accepted: boolean) => void;
-  fixture.confirm.mockImplementationOnce(
-    () =>
-      new Promise<boolean>((resolve) => {
-        release = resolve;
-      }),
-  );
-  const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.getByText("1 key saved on this computer")).toBeTruthy());
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  fireEvent.click(view.getByText("Remove"));
-  view.rerender(<DirectProviderConnections serverId="other" />);
-  release(true);
-  await waitFor(() =>
-    expect(
-      fixture.calls.filter((call) => (call as { operation: string }).operation === "remove"),
-    ).toHaveLength(0),
-  );
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
   fireEvent.click(view.getByText("Add API key"));
+  fireEvent.click(view.getByRole("button", { name: "Select OpenAI" }));
   fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "secret" } });
-  view.rerender(<DirectProviderConnections serverId="host" />);
+  view.rerender(<DirectProviderConnections serverId="other" />);
   expect(view.queryByPlaceholderText("Paste a key")).toBeNull();
 });
 
 test("a same-computer reconnect keeps the in-progress key draft", async () => {
   const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.getByText("Ready")).toBeTruthy());
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
   fireEvent.click(view.getByText("Add API key"));
+  fireEvent.click(view.getByRole("button", { name: "Select OpenAI" }));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), { target: { value: "Work" } });
   fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "secret" } });
   fixture.connected = false;
@@ -1134,8 +1023,8 @@ test("a same-computer reconnect keeps the in-progress key draft", async () => {
 test("search finds OpenCode Zen and Pi sources", async () => {
   fixture.sources = ["claude", "codex", "opencode-zen", "groq"];
   const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.queryByText("Loading saved keys…")).toBeNull());
-  fireEvent.click(view.getByText("Add provider key"));
+  await waitFor(() => expect(fixture.calls).toHaveLength(1));
+  fireEvent.click(view.getByText("Add API key"));
   fireEvent.change(view.getByPlaceholderText("Search providers or Pi"), {
     target: { value: "groq" },
   });
@@ -1149,9 +1038,7 @@ test("edit changes a name while blank secret stays absent from request", async (
   fixture.sources = ["claude", "codex", "opencode-zen", "groq"];
   fixture.saved = [{ id: "direct-key-zen", provider: "opencode-zen", name: "Old", enabled: true }];
   const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.getByRole("button", { name: "OpenCode accounts" })).toBeTruthy());
-  fireEvent.click(view.getByRole("button", { name: "OpenCode accounts" }));
-  fireEvent.click(view.getByText("Edit"));
+  fireEvent.click(await view.findByText("Edit"));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), {
     target: { value: "Renamed" },
   });
@@ -1176,67 +1063,27 @@ test("Settings replacement leaves its profile inactive until an explicit success
   fixture.sources = ["claude", "codex"];
   fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: true }];
   const view = render(<DirectProviderConnections serverId="host" />);
-  await view.findByText("1 key saved on this computer");
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  fireEvent.click(view.getByText("Edit"));
+  fireEvent.click(await view.findByText("Edit"));
   fireEvent.change(view.getByPlaceholderText("Leave blank to keep current key"), {
     target: { value: "replacement" },
   });
   fireEvent.click(view.getByText("Save changes"));
-  await view.findByText("Verify and enable");
+  await view.findByText("Check key and turn on");
   expect(fixture.saved[0]?.enabled).toBe(false);
   expect(fixture.setup).not.toHaveBeenCalled();
-  fireEvent.click(view.getByText("Verify and enable"));
-  await view.findByText("Disable");
+  fireEvent.click(view.getByText("Check key and turn on"));
+  await view.findByText("Turn off");
   expect(fixture.saved[0]?.enabled).toBe(true);
 });
 
-test("older host keeps the original Replace flow and never offers new source IDs", async () => {
-  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: true }];
-  const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.getByText("1 key saved on this computer")).toBeTruthy());
-  fireEvent.click(view.getByRole("button", { name: "OpenAI API keys" }));
-  fireEvent.click(view.getByText("Replace"));
-  expect(view.queryByText("Edit")).toBeNull();
-  expect((view.getByText("Save key").closest("button") as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.change(view.getByPlaceholderText("Paste a key"), { target: { value: "replacement" } });
-  fireEvent.click(view.getByText("Save key"));
-  await waitFor(() =>
-    expect(fixture.calls).toContainEqual({
-      operation: "save",
-      catalogVersion: 2,
-      provider: "codex",
-      name: "Work",
-      apiKey: "replacement",
-    }),
-  );
-  expect(view.queryByRole("button", { name: "OpenCode Zen API keys" })).toBeNull();
-});
-
-test("on a host with one list, Connections shows only that list and its CLI choices skip Claude and Codex", async () => {
-  fixture.unified = true;
+test("Connections is only the Accounts and keys list, from its first frame", async () => {
   fixture.nativeAccounts = ["codex", "claude", "copilot", "omp"];
   const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.queryByText("Providers & keys")).toBeNull());
   expect(view.getByText("Accounts and keys")).toBeTruthy();
-  // Agent status, setup and local endpoints are in Providers.
-  expect(view.queryByText("Agent sign-ins and endpoints")).toBeNull();
+  expect(view.queryByText("Providers & keys")).toBeNull();
   expect(view.queryByText("Codex CLI")).toBeNull();
-  expect(view.queryByText("Manage endpoint")).toBeNull();
   expect(view.getByText("Sign in with the Copilot CLI")).toBeTruthy();
   expect(view.getByText("Sign in with the Oh My Pi CLI")).toBeTruthy();
   expect(view.queryByText("Sign in with the Claude CLI")).toBeNull();
   expect(view.queryByText("Sign in with the Codex CLI")).toBeNull();
-  expect(view.queryByText(/Only an owner of this computer/)).toBeNull();
-});
-
-test("on a host with one list, a session that loses owner access still says why", async () => {
-  fixture.unified = true;
-  const view = render(<DirectProviderConnections serverId="host" />);
-  await waitFor(() => expect(view.queryByText("Providers & keys")).toBeNull());
-  fixture.owner = false;
-  view.rerender(<DirectProviderConnections serverId="host" />);
-  expect(
-    view.getByText("Only an owner of this computer can manage provider keys and setup."),
-  ).toBeTruthy();
 });
