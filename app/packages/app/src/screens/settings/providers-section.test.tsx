@@ -55,6 +55,9 @@ vi.mock("@/stores/session-store", () => ({
     select({ sessions: { "server-1": { serverInfo: { permissions: ["daemon.manage"] } } } }),
 }));
 
+// Only the row summary is used here; the rest of the module is the provider settings screens.
+vi.mock("@/provider-settings", () => vi.importActual("@/provider-settings/internal/row-summary"));
+
 vi.mock("@/features/models/remote-models", () => ({
   RemoteModelsSection: () => <div data-testid="remote-models" />,
 }));

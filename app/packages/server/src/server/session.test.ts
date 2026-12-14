@@ -8405,6 +8405,7 @@ describe("session agent_update and agent_stream ordering", () => {
       messageReceipts: new MessageReceipts(receiptDir),
       paseoHome: receiptDir,
       agentManager: {
+        authorizeAgentMessage: async () => undefined,
         getAgent: (id: string) =>
           ({
             id,
