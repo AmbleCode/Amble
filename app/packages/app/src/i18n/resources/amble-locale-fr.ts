@@ -2909,6 +2909,7 @@ export const frLocalePorted = {
           spreadsheet: "Feuille de calcul",
           ebook: "Livre numérique",
           archive: "Archive",
+          video: "Vidéo",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

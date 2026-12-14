@@ -2404,6 +2404,7 @@ export const en = {
           html: "HTML",
           image: "Image",
           source: "Source",
+          video: "Video",
         },
       },
       directoryMissing: "Workspace directory not found.",

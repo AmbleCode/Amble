@@ -3467,6 +3467,7 @@ export const ruLocalePorted = {
           ebook: "Электронная книга",
           archive: "Архив",
           source: "Исходный текст",
+          video: "Видео",
         },
       },
       directoryMissing: "Каталог рабочего пространства не найден.",

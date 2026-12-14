@@ -10,6 +10,9 @@ The route policy and viewer are separate from token issuance. A future relay med
 add another source implementation without weakening this direct-only gate or sending large files
 through ordinary relay messages.
 
+The file tab's `builtin:video` panel (`panel.tsx`) and chat video links share this source and
+viewer. The panel says why a video cannot play and offers Download.
+
 Updated hosts advertise `fileMediaTransport`. The client redeems the single-use token once into
 a video-only session and reads bounded byte ranges through the existing authenticated connection.
 The file's revision and issuer authority are checked on every read. A zero-byte heartbeat retains

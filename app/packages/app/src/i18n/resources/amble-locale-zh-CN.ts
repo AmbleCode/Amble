@@ -3286,6 +3286,7 @@ export const zhCNLocalePorted = {
           ebook: "电子书",
           archive: "压缩包",
           source: "源代码",
+          video: "视频",
         },
       },
       directoryMissing: "未找到 workspace 目录。",
