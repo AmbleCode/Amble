@@ -1,6 +1,7 @@
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
 
-export async function copyDesignRequest(request = "", commentId?: string): Promise<void> {
+/** Puts an edit request, with any pending comments it covers, in the workspace chat box. */
+export async function sendDesignRequest(request = "", commentId?: string): Promise<void> {
   const { currentDesignId, comments, pushToast } = useCodesignStore.getState();
   const notes = comments.filter(
     (comment) =>
@@ -17,17 +18,19 @@ export async function copyDesignRequest(request = "", commentId?: string): Promi
   ]
     .filter(Boolean)
     .join("\n\n");
-  const host = globalThis as unknown as {
-    codesignAmbleCopyRequest?: (artifactId: string | null, request: string) => Promise<void>;
-  };
   try {
-    if (!host.codesignAmbleCopyRequest) throw new Error("Workspace handoff is unavailable.");
-    await host.codesignAmbleCopyRequest(currentDesignId, brief);
-    pushToast({ variant: "success", title: "Request copied. Paste it into Amble workspace chat." });
+    const how = await __amble.sendRequest(currentDesignId, brief);
+    pushToast({
+      variant: "success",
+      title:
+        how === "sent"
+          ? "Added to the chat box. Review it, then send."
+          : "Request copied. Paste it into Amble workspace chat.",
+    });
   } catch (cause) {
     pushToast({
       variant: "error",
-      title: cause instanceof Error ? cause.message : "Could not copy the request.",
+      title: cause instanceof Error ? cause.message : "Could not hand over the request.",
     });
   }
 }

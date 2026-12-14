@@ -11,7 +11,7 @@ import {
   type SetStateAction,
 } from "react";
 import { useCodesignStore } from "../upstream/apps/desktop/src/renderer/src/store";
-import { copyDesignRequest } from "./workspace-brief";
+import { sendDesignRequest } from "./workspace-brief";
 
 type InspectorAction = (() => void) | null;
 const InspectorContext = createContext<{
@@ -98,8 +98,12 @@ export function PreviewActions({ children }: { children: ReactNode }) {
           </button>
         ) : null}
         {hasDesign ? (
-          <button type="button" className="codesign-preview-control" onClick={() => void copyDesignRequest()}>
-            Copy agent brief
+          <button
+            type="button"
+            className="codesign-preview-control"
+            onClick={() => void sendDesignRequest()}
+          >
+            Send to chat
           </button>
         ) : null}
         {children}

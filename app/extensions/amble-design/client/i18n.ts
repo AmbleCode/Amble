@@ -23,31 +23,24 @@ export const EN_CORE = {
   "common.closeMenu": "Close menu",
 
   "header.title": "Amble Design",
-  "header.count.one": "1 design in {workspace}",
-  "header.count": "{count} designs in {workspace}",
-  "header.empty": "{workspace} has no designs yet",
+  "header.tools": "Design tools",
   "header.undo": "Undo",
   "header.redo": "Redo",
   "header.back": "Back to designs",
+  "header.backShort": "Back",
+
+  "chat.send": "Send to chat",
+  "chat.sent": "Added to the chat box. Review it, then send.",
+
+  "app.notBuilt":
+    "This copy of Amble Design was packaged without its interface. Reinstall it from Settings > Plugins.",
 
   "status.loading": "Loading designs…",
   "status.readFailed": "The design project could not be read.",
   "status.refreshFailed": "Could not refresh. Showing the last copy.",
 
-  "tabs.gallery": "Designs",
-  "tabs.close": "Close {title}",
-  "tabs.kit": "Kit: {name}",
-  "tabs.closeKit": "Close kit",
-
-  "gallery.search": "Search designs",
-  "gallery.new": "New design",
   "gallery.filter.all": "All",
   "gallery.more": "Show more",
-  "gallery.noMatch": "No designs match.",
-  "gallery.empty.title": "No designs yet",
-  "gallery.empty.body":
-    "Create one from a starter, template or design system, or ask an agent. It appears here as soon as it is saved.",
-  "gallery.open": "{title}, {kind}",
 
   "create.title": "New design",
   "create.titleField": "Design title",
@@ -65,7 +58,6 @@ export const EN_CORE = {
   "create.search": "Search {label}",
   "create.none": "None",
   "create.submit": "Create",
-  "create.copyBrief": "Copy agent brief",
   "create.import": "Import markup",
   "create.closeImport": "Close import",
   "create.viewKit": "View kit",
@@ -137,8 +129,6 @@ export const EN_CORE = {
   "screen.noWorkspaces.title": "No workspaces yet",
   "screen.noWorkspaces.body":
     "Add a project and workspace first. Amble Design keeps its artifacts in the workspace you choose here.",
-  "screen.preview.on": "Preview the new Design interface (unreleased)",
-  "screen.preview.off": "Back to the current Design studio",
   "screen.choose.title": "Choose a workspace",
   "screen.choose.body":
     "Each workspace keeps its own designs. Agents in the chosen workspace see the design tools automatically.",

@@ -14,41 +14,15 @@ import {
   selectableWorkspaces,
 } from "../shared/workspace-picker";
 import { t } from "./i18n";
-import { DesignStudio } from "./studio/studio";
-import { PreviewSwitch } from "./codesign/preview";
-
-type Entry = ReturnType<typeof selectableWorkspaces>[number];
+import { DesignApp } from "./codesign/design-app";
 
 /** Survives leaving and reopening the screen; it is not a saved preference. */
 let rememberedWorkspaceId: string | null = null;
 
-/** Today's studio, with the switch to the unreleased preview where one was built. */
-function Studio({ screen, entry }: { screen: PluginScreenProps; entry: Entry }) {
-  const name = entry.name ?? t("panel.workspaceFallback");
-  return (
-    <PreviewSwitch
-      eligible={screen.layout.platform === "web"}
-      theme={screen.theme}
-      projectId={entry.projectId}
-      workspaceId={entry.id}
-      workspaceName={name}
-    >
-      <DesignStudio
-        theme={screen.theme}
-        layout={screen.layout}
-        host={screen.host}
-        workspaceId={entry.id}
-        projectId={entry.projectId}
-        workspaceName={name}
-      />
-    </PreviewSwitch>
-  );
-}
-
 /**
  * Full navigation destination. The workspace panel stays available for editing
  * inside a workspace; this screen opens Design from the sidebar, picks the
- * target workspace and hosts the same studio.
+ * target workspace and hosts the same interface.
  */
 /** Below this screen width, or on a low screen, the workspace rail becomes a chip row. */
 const RAIL_MIN_SCREEN_WIDTH = 840;
@@ -91,6 +65,75 @@ function WorkspaceSearch({ value, onChange }: { value: string; onChange(value: s
   );
 }
 
+/** The workspace choice as chips over the studio, folded behind its name on a phone browser. */
+function NarrowPicker({
+  matches,
+  chosen,
+  filter,
+  onFilter,
+  onChoose,
+  low,
+  collapsible,
+}: {
+  matches: ReturnType<typeof selectableWorkspaces>;
+  chosen: ReturnType<typeof pickInitialWorkspace>;
+  filter: string;
+  onFilter(value: string): void;
+  onChoose(id: string): void;
+  low: boolean;
+  collapsible: boolean;
+}) {
+  const { styles, theme } = useUi();
+  const [open, setOpen] = useState(false);
+  const shown = !collapsible || open;
+  return (
+    <View style={[styles.chrome, { padding: low ? SPACE.xs : SPACE.md, gap: SPACE.sm }]}>
+      {collapsible ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          accessibilityLabel={t("screen.workspaces")}
+          onPress={() => setOpen(!open)}
+          style={styles.row}
+        >
+          <Text style={[styles.notice, { flexShrink: 1 }]} numberOfLines={1}>
+            {chosen?.name ?? t("screen.workspaces")}
+          </Text>
+          <Icon name="ChevronDown" size={16} color={theme.colors.foregroundMuted} />
+        </Pressable>
+      ) : null}
+      {shown ? (
+        <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
+          <View style={low ? { width: 180 } : null}>
+            <WorkspaceSearch value={filter} onChange={onFilter} />
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={{ flexGrow: low ? 1 : 0, flexShrink: 1 }}
+            contentContainerStyle={{ gap: SPACE.sm, alignItems: "center" }}
+          >
+            {matches.map((entry) => (
+              <Chip
+                key={entry.id}
+                label={entry.name ?? t("panel.workspaceFallback")}
+                active={chosen?.id === entry.id}
+                onPress={() => {
+                  onChoose(entry.id);
+                  setOpen(false);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+      {shown && matches.length === 0 ? (
+        <Text style={styles.notice}>{t("screen.noMatch", { query: filter.trim() })}</Text>
+      ) : null}
+    </View>
+  );
+}
+
 function WorkspaceScreen(props: PluginScreenProps) {
   const { styles } = useUi();
   const paseo = usePaseo();
@@ -106,7 +149,6 @@ function WorkspaceScreen(props: PluginScreenProps) {
 
   const entries = useMemo(() => workspaces.data?.entries ?? [], [workspaces.data]);
   const [filter, setFilter] = useState("");
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [chosenId, setChosenId] = useState<string | null>(props.params.workspaceId ?? null);
   const [size, onLayout] = usePanelSize();
 
@@ -160,10 +202,14 @@ function WorkspaceScreen(props: PluginScreenProps) {
   }
 
   const studio = chosen ? (
-    <Studio
+    <DesignApp
       key={`${props.host.id}:${chosen.projectId}:${chosen.id}`}
-      screen={props}
-      entry={chosen}
+      theme={props.theme}
+      layout={props.layout}
+      host={props.host}
+      workspaceId={chosen.id}
+      projectId={chosen.projectId}
+      workspaceName={chosen.name ?? t("panel.workspaceFallback")}
     />
   ) : (
     <View style={styles.emptyState}>
@@ -176,27 +222,6 @@ function WorkspaceScreen(props: PluginScreenProps) {
     props.layout.compact ||
     (size !== null && (size.width < RAIL_MIN_SCREEN_WIDTH || size.height < SHORT_STUDIO_HEIGHT));
   const low = size !== null && size.height < SHORT_STUDIO_HEIGHT;
-  const collapsePicker = props.layout.compact && props.layout.platform === "web";
-  const chips = (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: low ? 1 : 0, flexShrink: 1 }}
-      contentContainerStyle={{ gap: SPACE.sm, alignItems: "center" }}
-    >
-      {matches.map((entry) => (
-        <Chip
-          key={entry.id}
-          label={entry.name ?? t("panel.workspaceFallback")}
-          active={chosen?.id === entry.id}
-          onPress={() => {
-            setChosenId(entry.id);
-            setPickerOpen(false);
-          }}
-        />
-      ))}
-    </ScrollView>
-  );
 
   return (
     <View
@@ -206,33 +231,15 @@ function WorkspaceScreen(props: PluginScreenProps) {
       style={[styles.screen, { flexDirection: narrow ? "column" : "row" }]}
     >
       {narrow ? (
-        <View style={[styles.chrome, { padding: low ? SPACE.xs : SPACE.md, gap: SPACE.sm }]}>
-          {collapsePicker ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: pickerOpen }}
-              accessibilityLabel={t("screen.workspaces")}
-              onPress={() => setPickerOpen(!pickerOpen)}
-              style={styles.row}
-            >
-              <Text style={[styles.notice, { flexShrink: 1 }]} numberOfLines={1}>
-                {chosen?.name ?? t("screen.workspaces")}
-              </Text>
-              <Icon name="ChevronDown" size={16} color={props.theme.colors.foregroundMuted} />
-            </Pressable>
-          ) : null}
-          {!collapsePicker || pickerOpen ? (
-            <View style={{ flexDirection: low ? "row" : "column", gap: SPACE.sm }}>
-              <View style={low ? { width: 180 } : null}>
-                <WorkspaceSearch value={filter} onChange={setFilter} />
-              </View>
-              {chips}
-            </View>
-          ) : null}
-          {(!collapsePicker || pickerOpen) && matches.length === 0 ? (
-            <Text style={styles.notice}>{t("screen.noMatch", { query: filter.trim() })}</Text>
-          ) : null}
-        </View>
+        <NarrowPicker
+          matches={matches}
+          chosen={chosen}
+          filter={filter}
+          onFilter={setFilter}
+          onChoose={setChosenId}
+          low={low}
+          collapsible={props.layout.compact && props.layout.platform === "web"}
+        />
       ) : (
         <View
           style={[
