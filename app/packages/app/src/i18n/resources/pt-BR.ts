@@ -1366,6 +1366,13 @@ export const ptBR: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Workspaces",
+      new: "Novo",
+      more: "Mais",
+      activity: "Trabalho e atividade",
+      manage: "Gerenciar",
+    },
     view: {
       failed: "Não foi possível carregar a visualização da barra lateral.",
       useDefault: "Usar visualização padrão",
@@ -1444,6 +1451,7 @@ export const ptBR: TranslationResources = {
       searchPlaceholder: "Buscar hosts...",
     },
     actions: {
+      recentProjects: "Projetos recentes",
       addProject: "Adicionar projeto",
       newWorkspace: "Novo workspace",
       hosts: "Hosts",
@@ -1500,6 +1508,8 @@ export const ptBR: TranslationResources = {
         updateHostToRemove: "Atualize o host para remover projetos.",
       },
       empty: {
+        addProjectDescription: "Abrir uma pasta ou repositório",
+        importSessionDescription: "Continuar uma sessão anterior do agente",
         title: "Nenhum projeto ainda",
         description: "Adicione um projeto para começar",
       },

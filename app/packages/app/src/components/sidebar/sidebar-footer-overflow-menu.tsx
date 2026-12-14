@@ -190,7 +190,7 @@ export function SidebarFooterOverflowMenu({
 }
 
 /** The host picker's choices as a menu page: each host opens its settings, then Add host. */
-function HostsPage({
+export function HostsPage({
   onAddHost,
   onOpenHostSettings,
 }: {

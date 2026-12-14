@@ -87,6 +87,7 @@ import { expectAppRoute } from "../support/helpers/route-assertions";
 import { clickNewChat, gotoWorkspace } from "../support/helpers/launcher";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { openAccountMenu } from "../support/helpers/quick-access";
+import { revealSidebarAction } from "../support/helpers/sidebar";
 
 async function openWorkspace(
   page: import("@playwright/test").Page,
@@ -789,7 +790,7 @@ test.describe("Settings — compact master-detail", () => {
 
     await openWorkspace(page, workspace);
     await page.getByRole("button", { name: "Open menu", exact: true }).click();
-    await page.getByTestId("sidebar-hosts-trigger").click();
+    await (await revealSidebarAction(page, "sidebar-hosts-trigger")).click();
     await sidebarHostRowButton(page).click();
 
     await expectAppRoute(page, buildSettingsHostSectionRoute(getServerId(), "daemon"));

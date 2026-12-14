@@ -339,10 +339,6 @@ export async function openCompactSettings(page: Page, expectedStartRoute: string
   await expectAppRoute(page, expectedStartRoute, { timeout: 15_000 });
   await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
   const settingsButton = page.locator('[data-testid="sidebar-settings"]:visible').first();
-  // A footer too narrow for every action keeps the rest under its More actions caret.
-  const moreActions = page.locator('[data-testid="sidebar-footer-overflow"]:visible').first();
-  await expect(settingsButton.or(moreActions).first()).toBeVisible();
-  if (!(await settingsButton.isVisible())) await moreActions.click();
   await settingsButton.click();
   await expectAppRoute(page, buildSettingsRoute());
   await expect(page.getByTestId("settings-sidebar")).toBeVisible();

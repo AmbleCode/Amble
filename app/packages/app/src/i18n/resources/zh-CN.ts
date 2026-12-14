@@ -1331,6 +1331,13 @@ export const zhCN: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "工作区",
+      new: "新建",
+      more: "更多",
+      activity: "工作与动态",
+      manage: "管理",
+    },
     view: {
       failed: "无法加载侧边栏视图。",
       useDefault: "使用默认视图",
@@ -1409,6 +1416,7 @@ export const zhCN: TranslationResources = {
       searchPlaceholder: "搜索 Hosts...",
     },
     actions: {
+      recentProjects: "最近的项目",
       addProject: "添加 project",
       newWorkspace: "新建工作区",
       hosts: "Hosts",
@@ -1463,6 +1471,8 @@ export const zhCN: TranslationResources = {
         updateHostToRemove: "更新 host 以移除 projects。",
       },
       empty: {
+        addProjectDescription: "打开文件夹或仓库",
+        importSessionDescription: "继续过去的智能体会话",
         title: "还没有 projects",
         description: "添加 project 以开始",
       },

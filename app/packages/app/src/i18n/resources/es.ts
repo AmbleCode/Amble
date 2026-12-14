@@ -1376,6 +1376,13 @@ export const es: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Espacios de trabajo",
+      new: "Nuevo",
+      more: "Más",
+      activity: "Trabajo y actividad",
+      manage: "Administrar",
+    },
     view: {
       failed: "No se pudo cargar la vista de la barra lateral.",
       useDefault: "Usar vista predeterminada",
@@ -1454,6 +1461,7 @@ export const es: TranslationResources = {
       searchPlaceholder: "Buscar hosts...",
     },
     actions: {
+      recentProjects: "Proyectos recientes",
       addProject: "Agregar proyecto",
       newWorkspace: "Nuevo espacio de trabajo",
       hosts: "Hosts",
@@ -1510,6 +1518,8 @@ export const es: TranslationResources = {
         updateHostToRemove: "Actualiza el host para eliminar proyectos.",
       },
       empty: {
+        addProjectDescription: "Abre una carpeta o repositorio",
+        importSessionDescription: "Continúa una sesión de agente anterior",
         title: "Aún no hay proyectos",
         description: "Añade un proyecto para empezar",
       },

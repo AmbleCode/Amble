@@ -92,13 +92,13 @@ function isRefreshAgentRequestMessage(message: string): boolean {
   }
 }
 
-async function isSidebarFooterHitTestable(page: Page): Promise<boolean> {
+async function isSidebarDockHitTestable(page: Page): Promise<boolean> {
   return page.evaluate(() => {
-    const footer = document.querySelector('[data-testid="sidebar-footer"]');
-    if (!(footer instanceof HTMLElement)) return false;
-    const rect = footer.getBoundingClientRect();
+    const settings = document.querySelector('[data-testid="sidebar-settings"]');
+    if (!(settings instanceof HTMLElement)) return false;
+    const rect = settings.getBoundingClientRect();
     const topEl = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    return Boolean(topEl && footer.contains(topEl));
+    return Boolean(topEl && settings.contains(topEl));
   });
 }
 
@@ -528,9 +528,8 @@ test.describe("Workspace archive undo", () => {
       const desktopViewport = page.viewportSize() ?? { width: 1280, height: 720 };
       await page.setViewportSize({ width: 390, height: 720 });
       await page.getByRole("button", { name: "Open menu", exact: true }).first().click();
-      const sidebarFooter = page.getByTestId("sidebar-footer").first();
-      await expect(sidebarFooter).toBeVisible();
-      await expect.poll(() => isSidebarFooterHitTestable(page)).toBe(true);
+      await expect(page.getByTestId("sidebar-settings").first()).toBeVisible();
+      await expect.poll(() => isSidebarDockHitTestable(page)).toBe(true);
       await page.setViewportSize(desktopViewport);
       await expect(page.getByTestId("workspace-recovery-action")).toBeVisible();
 

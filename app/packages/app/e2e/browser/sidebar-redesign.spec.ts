@@ -19,8 +19,8 @@ async function expectCompactDrawerFlush(
   await expect.poll(async () => (await panel.boundingBox())?.x).toBe(0);
   await expect.poll(async () => (await panel.boundingBox())?.width).toBe(width);
   await expect(page.getByTestId("amble-sidebar-identity")).toHaveCount(0);
-  await expect(visible(page, "sidebar-nav-collapse")).toBeInViewport({ ratio: 1 });
-  await expect(visible(page, "sidebar-nav-overflow")).toBeInViewport({ ratio: 1 });
+  await expect(visible(page, "sidebar-close")).toBeInViewport({ ratio: 1 });
+  await expect(visible(page, "sidebar-more")).toBeInViewport({ ratio: 1 });
 }
 
 test("quiet navigation, sidebar toggle and responsive drawer", async ({
@@ -150,14 +150,12 @@ test("quiet navigation, sidebar toggle and responsive drawer", async ({
   await page.screenshot({ path: testInfo.outputPath("tablet.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await openMobileAgentSidebar(page);
-  // The compact drawer keeps the workspace list; Search/History/Schedules live behind the
-  // header overflow trigger, so reach them there instead of expecting full-height rows.
+  // The compact drawer keeps the workspace list; History and Schedules live in the More sheet.
   await expectCompactDrawerFlush(page, 390);
   await expect(visible(page, "sidebar-settings")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("mobile.png") });
-  await visible(page, "sidebar-nav-overflow").click();
-  await expect(page.getByTestId("sidebar-nav-overflow-menu")).toBeVisible();
   await expect(visible(page, "sidebar-search")).toBeVisible();
+  await visible(page, "sidebar-more").click();
   await page.getByTestId("sidebar-sessions").click();
   await expect(page).toHaveURL(/\/sessions$/);
   await expect(visible(page, "sidebar-close")).toBeHidden();
@@ -215,20 +213,4 @@ test("light theme, reduced motion, resizing and a short window", async ({
   await expectCompactDrawerFlush(page, 599);
   await expect(visible(page, "sidebar-settings")).toBeInViewport();
   await page.screenshot({ path: testInfo.outputPath("zoom-reflow.png") });
-  // The compact drawer folds its own top navigation so the project list keeps the height.
-  // The header keeps the fold, and the choice is a saved preference like the other sections.
-  const projectsHeaderBefore = await visible(page, "sidebar-view-library").boundingBox();
-  await visible(page, "sidebar-nav-collapse").click();
-  await expect(visible(page, "sidebar-search")).toBeHidden();
-  await expect(visible(page, "sidebar-sessions")).toBeHidden();
-  const projectsHeaderAfter = await visible(page, "sidebar-view-library").boundingBox();
-  expect(projectsHeaderAfter?.y).toBeLessThan(projectsHeaderBefore?.y ?? 0);
-  await expect(visible(page, "sidebar-settings")).toBeInViewport();
-  await page.screenshot({ path: testInfo.outputPath("compact-navigation-folded.png") });
-  await page.reload();
-  await openMobileAgentSidebar(page);
-  await expect(visible(page, "sidebar-search")).toBeHidden();
-  await visible(page, "sidebar-nav-collapse").click();
-  await expect(visible(page, "sidebar-search")).toBeVisible();
-  await expect(visible(page, "sidebar-sessions")).toBeVisible();
 });

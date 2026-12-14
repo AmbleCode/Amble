@@ -6,6 +6,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  type ComponentType,
   useState,
   type ReactElement,
   type ReactNode,
@@ -23,6 +24,7 @@ import {
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import {
   BottomSheetScrollView,
+  type BottomSheetBackgroundProps,
   KEYBOARD_STATUS,
   useBottomSheetInternal,
 } from "@gorhom/bottom-sheet";
@@ -144,6 +146,7 @@ export interface MenuSurfaceProps {
   pages?: readonly MenuPageDefinition[];
   /** Title shown on the sheet's root page. Sheets always have a header; popovers never do. */
   sheetTitle?: string;
+  sheetBackgroundComponent?: ComponentType<BottomSheetBackgroundProps>;
   /** Controls on the right of the sheet's root title. */
   sheetTrailing?: ReactNode;
   side?: Placement;
@@ -434,6 +437,7 @@ function MenuSheetSurface({
   sheetTitle,
   sheetTrailing,
   scrollable,
+  sheetBackgroundComponent = SheetBackground,
   testID,
   keyboardFocusScope,
 }: MenuSurfaceProps): ReactElement | null {
@@ -546,7 +550,7 @@ function MenuSheetSurface({
     <IsolatedBottomSheetModal
       ref={sheetRef}
       contextBridge={contextBridge}
-      backgroundComponent={SheetBackground}
+      backgroundComponent={sheetBackgroundComponent}
       handleComponent={SheetHandle}
       // Content-sized rather than fixed snap points: a pushed page is rarely the same height
       // as the page it replaced, and a fixed sheet would either clip it or leave dead space.

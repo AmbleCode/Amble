@@ -25,40 +25,44 @@ afterEach(async () => {
   await testI18n.changeLanguage("en");
 });
 
-async function mountEmptyState(language: string, width: number): Promise<HTMLElement> {
+async function mountEmptyState(
+  language: string,
+  width: number,
+  props: React.ComponentProps<typeof SidebarProjectEmptyState> = {},
+): Promise<HTMLElement> {
   await testI18n.changeLanguage(language);
 
   const container = document.createElement("div");
   container.style.width = `${width}px`;
-  // Match the workspace list's horizontal inset around the card.
+  // Match the workspace list's horizontal inset around the rows.
   container.style.paddingInline = "6px";
   container.style.boxSizing = "border-box";
   document.body.appendChild(container);
   const root = createRoot(container);
-  act(() => root.render(<SidebarProjectEmptyState />));
+  act(() => root.render(<SidebarProjectEmptyState {...props} />));
   mounted.push({ root, container });
 
-  const card = container.querySelector('[data-testid="sidebar-project-empty-state"]');
-  if (!(card instanceof HTMLElement)) {
-    throw new Error("SidebarProjectEmptyState did not render its card");
+  const list = container.querySelector('[data-testid="sidebar-project-empty-state"]');
+  if (!(list instanceof HTMLElement)) {
+    throw new Error("SidebarProjectEmptyState did not render its rows");
   }
-  return card;
+  return list;
 }
 
-function expectActionsInsideCard(card: HTMLElement) {
-  const cardRect = card.getBoundingClientRect();
-  const buttons = getAllByRole(card, "button");
+function expectRowsInsideList(list: HTMLElement) {
+  const listRect = list.getBoundingClientRect();
+  const rows = getAllByRole(list, "button");
 
-  expect(buttons).toHaveLength(2);
-  for (const button of buttons) {
-    const rect = button.getBoundingClientRect();
-    expect(rect.left).toBeGreaterThanOrEqual(cardRect.left);
-    expect(rect.right).toBeLessThanOrEqual(cardRect.right);
+  expect(rows).toHaveLength(2);
+  for (const row of rows) {
+    const rect = row.getBoundingClientRect();
+    expect(rect.left).toBeGreaterThanOrEqual(listRect.left);
+    expect(rect.right).toBeLessThanOrEqual(listRect.right);
 
-    // Containing the button must also keep the whole label readable, without clipping.
-    const label = document.createRange();
-    label.selectNodeContents(button);
-    for (const fragment of Array.from(label.getClientRects())) {
+    // The row must keep its name and description readable, without clipping.
+    const text = document.createRange();
+    text.selectNodeContents(row);
+    for (const fragment of Array.from(text.getClientRects())) {
       expect(fragment.left).toBeGreaterThanOrEqual(rect.left);
       expect(fragment.right).toBeLessThanOrEqual(rect.right);
       expect(fragment.top).toBeGreaterThanOrEqual(rect.top);
@@ -68,36 +72,39 @@ function expectActionsInsideCard(card: HTMLElement) {
 }
 
 describe("SidebarProjectEmptyState", () => {
-  const cases = ["en", "ru", "fr", "ja", "es", "pt-BR", "ar", "ko", "zh-CN"].flatMap((language) =>
-    [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({ language, width })),
+  const cases = ["en", "ru", "fr", "ja", "es", "pt-BR", "ar", "ko", "zh-CN", "uk"].flatMap(
+    (language) => [MIN_SIDEBAR_WIDTH, DEFAULT_SIDEBAR_WIDTH].map((width) => ({ language, width })),
   );
   it.each(cases)(
-    "keeps every action inside the card ($language, $width px sidebar)",
+    "keeps both rows readable ($language, $width px sidebar)",
     async ({ language, width }) => {
-      expectActionsInsideCard(await mountEmptyState(language, width));
+      expectRowsInsideList(await mountEmptyState(language, width));
     },
   );
 
-  it("stacks the actions at the card's content width, Add project first", async () => {
-    const card = await mountEmptyState("en", DEFAULT_SIDEBAR_WIDTH);
-    const [addProject, importSession] = getAllByRole(card, "button");
-    const first = addProject.getBoundingClientRect();
-    const second = importSession.getBoundingClientRect();
-    expect(second.top).toBeGreaterThanOrEqual(first.bottom);
-    expect(second.left).toBe(first.left);
-    expect(second.width).toBe(first.width);
+  it("draws two plain rows, Add project first, with no card around them", async () => {
+    const list = await mountEmptyState("en", DEFAULT_SIDEBAR_WIDTH);
+    const [addProject, importSession] = getAllByRole(list, "button");
+    expect(addProject.textContent).toBe("Add projectOpen a folder or repo");
+    expect(importSession.textContent).toBe("Import sessionContinue a past agent session");
+    expect(importSession.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      addProject.getBoundingClientRect().bottom,
+    );
+    expect(getComputedStyle(list).borderTopWidth).toBe("0px");
+    expect(list.textContent).not.toContain("No projects yet");
   });
 
-  it("leads with a folder tile beside the title and description", async () => {
-    const card = await mountEmptyState("en", DEFAULT_SIDEBAR_WIDTH);
-    const tile = card.querySelector('[data-testid="sidebar-project-empty-state-icon"]');
-    if (!(tile instanceof HTMLElement)) throw new Error("the empty state has no icon tile");
-    const title = Array.from(card.querySelectorAll("div")).find(
-      (node) => node.textContent === "No projects yet" && node.children.length === 0,
-    );
-    expect(title).toBeDefined();
-    expect(tile.getBoundingClientRect().right).toBeLessThanOrEqual(
-      title!.getBoundingClientRect().left,
-    );
+  it("runs the action of the pressed row", async () => {
+    const onAddProject = vi.fn();
+    const onImportSession = vi.fn();
+    const list = await mountEmptyState("en", DEFAULT_SIDEBAR_WIDTH, {
+      onAddProject,
+      onImportSession,
+    });
+    const [addProject, importSession] = getAllByRole(list, "button");
+    act(() => addProject.click());
+    act(() => importSession.click());
+    expect(onAddProject).toHaveBeenCalledTimes(1);
+    expect(onImportSession).toHaveBeenCalledTimes(1);
   });
 });

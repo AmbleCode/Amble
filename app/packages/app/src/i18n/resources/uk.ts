@@ -2349,6 +2349,13 @@ const ukBase = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "Робочі простори",
+      new: "Нове",
+      more: "Більше",
+      activity: "Робота й активність",
+      manage: "Керування",
+    },
     display: {
       trigger: "Параметри відображення",
       heading: "Відображення",
@@ -2422,6 +2429,7 @@ const ukBase = {
       },
     },
     actions: {
+      recentProjects: "Нещодавні проєкти",
       customize: "Налаштувати бічну панель",
       addProject: "Додати проєкт",
       newWorkspace: "Створити",
@@ -2482,6 +2490,8 @@ const ukBase = {
         updateHostToRemove: "Оновіть хост, щоб вилучати проєкти.",
       },
       empty: {
+        addProjectDescription: "Відкрити теку або репозиторій",
+        importSessionDescription: "Продовжити попередній сеанс агента",
         title: "Ще немає проєктів",
         description: "Додайте проєкт, щоб почати",
       },

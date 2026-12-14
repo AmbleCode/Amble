@@ -1353,6 +1353,13 @@ export const ja: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "ワークスペース",
+      new: "新規",
+      more: "その他",
+      activity: "作業とアクティビティ",
+      manage: "管理",
+    },
     view: {
       failed: "サイドバーのビューを読み込めませんでした。",
       useDefault: "デフォルトのビューを使用",
@@ -1432,6 +1439,7 @@ export const ja: TranslationResources = {
       searchPlaceholder: "ホストを検索...",
     },
     actions: {
+      recentProjects: "最近のプロジェクト",
       addProject: "プロジェクトを追加",
       newWorkspace: "新しいワークスペース",
       hosts: "ホスト",
@@ -1488,6 +1496,8 @@ export const ja: TranslationResources = {
         updateHostToRemove: "プロジェクトを削除するにはホストを更新してください。",
       },
       empty: {
+        addProjectDescription: "フォルダまたはリポジトリを開く",
+        importSessionDescription: "過去のエージェントセッションを続行",
         title: "プロジェクトがまだありません",
         description: "始めるにはプロジェクトを追加してください",
       },

@@ -1346,6 +1346,13 @@ export const ko: TranslationResources = {
     },
   },
   sidebar: {
+    mobile: {
+      workspaces: "워크스페이스",
+      new: "새로 만들기",
+      more: "더보기",
+      activity: "작업 및 활동",
+      manage: "관리",
+    },
     view: {
       failed: "사이드바 보기를 불러오지 못했습니다.",
       useDefault: "기본 보기 사용",
@@ -1424,6 +1431,7 @@ export const ko: TranslationResources = {
       searchPlaceholder: "호스트 검색...",
     },
     actions: {
+      recentProjects: "최근 프로젝트",
       addProject: "프로젝트 추가",
       newWorkspace: "새 워크스페이스",
       hosts: "호스트",
@@ -1480,6 +1488,8 @@ export const ko: TranslationResources = {
         updateHostToRemove: "프로젝트를 제거하려면 호스트를 업데이트하세요.",
       },
       empty: {
+        addProjectDescription: "폴더 또는 저장소 열기",
+        importSessionDescription: "이전 에이전트 세션 계속하기",
         title: "아직 프로젝트가 없습니다",
         description: "시작하려면 프로젝트를 추가하세요",
       },

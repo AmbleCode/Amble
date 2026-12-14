@@ -1,7 +1,7 @@
 import { test, expect } from "../support/fixtures";
 import { gotoAppShell } from "../support/helpers/app";
 import { gotoWorkspace } from "../support/helpers/launcher";
-import { openMobileAgentSidebar } from "../support/helpers/sidebar";
+import { openMobileAgentSidebar, revealSidebarAction } from "../support/helpers/sidebar";
 import { getServerId } from "../support/helpers/server-id";
 import {
   addProjectFlow,
@@ -46,7 +46,7 @@ for (const mode of ["guided", "developer"] as const) {
       );
       if (width === 390) await openMobileAgentSidebar(page);
 
-      await page.getByTestId("sidebar-add-project").click();
+      await (await revealSidebarAction(page, "sidebar-add-project")).click();
       await expect(addProjectFlow(page)).toBeVisible();
       await expectAddProjectTab(page, "existing");
       await page.screenshot({ path: testInfo.outputPath(`project-first-${mode}-${width}.png`) });
@@ -59,7 +59,7 @@ for (const mode of ["guided", "developer"] as const) {
 
       await page.reload();
       if (width === 390) await openMobileAgentSidebar(page);
-      await page.getByTestId("sidebar-add-project").click();
+      await (await revealSidebarAction(page, "sidebar-add-project")).click();
       await expectAddProjectTab(page, "existing");
     });
   }

@@ -331,7 +331,6 @@ c1357c0ecedec65bb85ca157c9f00e22e27227d6b01a0401c6806c678743694c  app/packages/a
 cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/app/e2e/support/fixtures/recording.wav
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
-2e02c1cb493d4032ad9f9c4e16103b729026f6f692704073b5cf64f081ae19e8  app/packages/app/e2e/support/helpers/add-project-flow.ts
 42dd49497076b56d03a44151a49fff36404ba6a3917e881e646e9cf3135af34d  app/packages/app/e2e/support/helpers/agent-bottom-anchor.ts
 825966315e447333e14df655a52ce2d4175297adaed7d4ab5f88d2083fd9cb67  app/packages/app/e2e/support/helpers/agent-message-gate.ts
 ad8f35b8a8820bacb692218ba0a689f7e484f3aa3ef1084f6b5601a09c9adbe4  app/packages/app/e2e/support/helpers/agent-skills.ts
@@ -393,7 +392,6 @@ e4748f8c89c467a5f11a607febeea642f488357612f96d5a07c148f409e15e3e  app/packages/a
 e9fb472f1e384973737716b202b1c31fd6b04a2840a070d9918d77281d030371  app/packages/app/e2e/support/helpers/shared-stylesheet.ts
 51dee9d707f4e8f3b91a504e2c08baeaa414bfcc1bf82fb1bc746b94a195ecfd  app/packages/app/e2e/support/helpers/sheet-layout.ts
 f66e0a3977a909c00ce5fb1658ff41db7a6bdb50d026c172069702389673bdcb  app/packages/app/e2e/support/helpers/sheet.ts
-54e05af93da54c07cdb06e3f9001e727b4a9707da0233861806969437646b09c  app/packages/app/e2e/support/helpers/sidebar.ts
 b38eb2c76b60d51effb65fac8f184bc41329955f0ec18a23f0a0ac09b67b54da  app/packages/app/e2e/support/helpers/speech-env.ts
 e260091fdec905245fb888d769772beb6bb269743064115bc60bcbe663d39c2f  app/packages/app/e2e/support/helpers/steady-state-activity.ts
 8c8ce78e12bc7f66a6d2eb3ec900ce07ff2615e30d747b9f7c1cc090038575f9  app/packages/app/e2e/support/helpers/stream-smoothness.test.ts

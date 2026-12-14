@@ -874,8 +874,8 @@ SOFTWARE.
 
 ==============================================================================
 EXPO MODULES, MIT
-Packages: @expo/plist 0.2.0, @expo/sdk-runtime-versions 1.0.0, @expo/ui 57.0.25, expo-router
-57.0.28
+Packages: @expo/plist 0.2.0, @expo/sdk-runtime-versions 1.0.0, @expo/ui 57.0.25, expo-blur
+57.0.3, expo-router 57.0.28
 Source: https://github.com/expo/expo
 
 The MIT License (MIT)

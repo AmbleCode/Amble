@@ -1,4 +1,5 @@
-import { expect, type Page } from "@playwright/test";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { expect, type Locator, type Page } from "@playwright/test";
 import { getServerId } from "./server-id";
 import { projectEquivalenceViewKey } from "./project-view-key";
 
@@ -303,11 +304,24 @@ export async function closeMobileAgentSidebar(page: Page): Promise<void> {
 // The mobile sidebar panel animates via translateX. Waiting for its header to be fully visible
 // prevents a close click from targeting a button while the panel is still moving.
 export async function expectMobileAgentSidebarVisible(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-sessions")).toBeInViewport({ ratio: 1, timeout: 5_000 });
+  await expect(page.getByTestId("sidebar-close")).toBeInViewport({ ratio: 1, timeout: 5_000 });
 }
 
 export async function expectMobileAgentSidebarHidden(page: Page): Promise<void> {
-  await expect(page.getByTestId("sidebar-sessions")).not.toBeInViewport({ timeout: 5_000 });
+  await expect(page.getByTestId("sidebar-close")).not.toBeInViewport({ timeout: 5_000 });
+}
+
+/**
+ * Makes a sidebar action reachable. A wide window shows it in place; the phone sidebar keeps it in
+ * its More sheet, which this opens.
+ */
+export async function revealSidebarAction(page: Page, testID: string): Promise<Locator> {
+  const action = page.getByTestId(testID).filter({ visible: true }).first();
+  const more = page.getByTestId("sidebar-more").filter({ visible: true }).first();
+  await expect(action.or(more).first()).toBeVisible();
+  if (!(await action.isVisible())) await more.click();
+  await expect(action).toBeVisible();
+  return action;
 }
 
 /** Opens navigation without moving focus to the header, including over a fullscreen editor. */
