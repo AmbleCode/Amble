@@ -31,6 +31,7 @@ import type { AndroidManagedSetup } from "./android-managed-setup.js";
 import { createExpoProjectControl } from "./expo-project.js";
 import type { PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
 import { createNativeMetadataGateway } from "./filesystem.js";
+import { isLocalOwnerPrincipalId } from "../../../server/authorization/local-owner.js";
 
 export interface NativeLaunchObservations {
   step(event: NativeBuildStepEvent): void;
@@ -174,6 +175,33 @@ export interface NativeWorkspaceHostDependencies {
   }): Promise<() => boolean>;
 }
 
+/** One preview target, as a native grant names it. */
+export interface NativeAgentGrantScope {
+  projectId: string;
+  workspaceId: string;
+  targetId: string;
+  scriptName: string;
+  grant: "view" | "control";
+}
+export interface NativeListedPreview {
+  /** Absent for the preview a client opened without its own id. */
+  previewId?: string;
+  state: NativePreviewState;
+  /** Present only while the app runs and can be viewed. */
+  running?: {
+    targetId: string;
+    scriptName: string;
+    viewport: { width: number; height: number };
+    viewOnly: boolean;
+  };
+}
+interface NativeStatusRead {
+  workspaceId: string;
+  projectId: string;
+  authorize(): Promise<boolean>;
+  signal?: AbortSignal;
+}
+
 /** Disposable preview resources indexed by the existing registry, never a workspace registry. */
 export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies) {
   type Running = Awaited<ReturnType<NativeWorkspaceDriver["launch"]>>;
@@ -285,8 +313,8 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         snapshots.set(failure.key, failure.state);
     }
     return structuredClone(
-      [...snapshots.values()]
-        .filter((state): state is NativePreviewState => state !== undefined)
+      [...snapshots]
+        .filter((item): item is [string, NativePreviewState] => item[1] !== undefined)
         .slice(0, 8),
     );
   };
@@ -737,7 +765,11 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       };
     },
   };
-  const createChannel = (localOwner: boolean) =>
+  type Admission = (
+    input: { principalId: string; grant: "view" | "control" },
+    scope: NativeAgentGrantScope,
+  ) => Promise<() => boolean>;
+  const createChannel = (admit: Admission) =>
     createNativePreviewChannelAdapter({
       onInactivityChanged(target) {
         const entry = [...entries.values()].find(
@@ -768,16 +800,13 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
           input.target.scriptName !== nativeScriptName(entry)
         )
           throw new Error("NATIVE_TARGET_DENIED");
-        const allowed = localOwner
-          ? () => true
-          : await deps.authorizeViewer({
-              principalId: input.principalId,
-              projectId: entry.projectId,
-              workspaceId: entry.workspaceId,
-              targetId: input.targetId,
-              scriptName: input.target.scriptName,
-              grant: input.grant,
-            });
+        const allowed = await admit(input, {
+          projectId: entry.projectId,
+          workspaceId: entry.workspaceId,
+          targetId: input.targetId,
+          scriptName: input.target.scriptName,
+          grant: input.grant,
+        });
         const authorize = () =>
           !closed &&
           !entry.controller.signal.aborted &&
@@ -805,8 +834,21 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         };
       },
     });
-  const localChannel = createChannel(true);
-  const channel = createChannel(false);
+  const localChannel = createChannel(async () => () => true);
+  const channel = createChannel(({ principalId }, scope) =>
+    deps.authorizeViewer({ principalId, ...scope }),
+  );
+  /**
+   * What the person who started an agent may do with a target: the local owner is admitted as on
+   * the local viewer; any other pairing needs its live native grant.
+   */
+  const originatorGrant = async (
+    originPrincipalId: string,
+    scope: NativeAgentGrantScope,
+  ): Promise<() => boolean> =>
+    isLocalOwnerPrincipalId(originPrincipalId)
+      ? () => true
+      : deps.authorizeViewer({ principalId: `remote:${originPrincipalId}`, ...scope });
   viewerRoute = (entry) => {
     if (!entry.targetId || !entry.running || entry.controller.signal.aborted) return "unknown";
     const target = {
@@ -859,6 +901,99 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
           entry.preparation?.busy(),
       )
     );
+  };
+  const readSnapshots = async (
+    input: NativeStatusRead,
+  ): Promise<Array<[string, NativePreviewState]>> => {
+    const admitted = async () => {
+      if (closed || input.signal?.aborted || !(await input.authorize())) {
+        forgetFailures(input.workspaceId);
+        throw new Error("NATIVE_TARGET_DENIED");
+      }
+      const workspace = await deps.workspaces.get(input.workspaceId);
+      const project = workspace ? await deps.projects.get(workspace.projectId) : null;
+      if (
+        !workspace ||
+        workspace.archivedAt ||
+        !project ||
+        project.archivedAt ||
+        workspace.projectId !== input.projectId ||
+        project.projectId !== input.projectId ||
+        closed ||
+        input.signal?.aborted ||
+        !(await input.authorize())
+      ) {
+        forgetFailures(input.workspaceId);
+        throw new Error("NATIVE_TARGET_DENIED");
+      }
+      return workspace;
+    };
+    const workspace = await admitted();
+    const sourceRoot = await canonicalRoot(workspace.cwd, () => !closed && !input.signal?.aborted);
+    const retained = failureSnapshots(
+      input.workspaceId,
+      input.projectId,
+      workspace.cwd,
+      sourceRoot ?? "",
+    );
+    const observed = [...entries.values()].filter(
+      (entry) => entry.workspaceId === input.workspaceId,
+    );
+    if (
+      !sourceRoot ||
+      observed.length > 8 ||
+      observed.some(
+        (entry) =>
+          entry.projectId !== input.projectId ||
+          entry.root !== workspace.cwd ||
+          entry.sourceRoot !== sourceRoot ||
+          entry.controller.signal.aborted,
+      )
+    ) {
+      forgetFailures(input.workspaceId);
+      throw new Error("NATIVE_TARGET_DENIED");
+    }
+    const states = observed.map((entry) => entry.control?.peekState?.());
+    const current = await admitted();
+    const currentRoot = await canonicalRoot(current.cwd, () => !closed && !input.signal?.aborted);
+    const finalAllowed = await input.authorize();
+    if (
+      !currentRoot ||
+      currentRoot !== sourceRoot ||
+      closed ||
+      input.signal?.aborted ||
+      !finalAllowed ||
+      current.cwd !== workspace.cwd ||
+      observed.some(
+        (entry, index) =>
+          entries.get(entry.key) !== entry ||
+          entry.controller.signal.aborted ||
+          entry.control?.peekState?.()?.revision !== states[index]?.revision,
+      ) ||
+      retained.some((failure) => failures.get(failure.key) !== failure)
+    ) {
+      forgetFailures(input.workspaceId);
+      throw new Error("NATIVE_TARGET_DENIED");
+    }
+    // Copies prevent a read-only observer from mutating retained diagnostics or lifecycle state.
+    return mergeSnapshots(observed, states, retained);
+  };
+  const listed = (
+    workspaceId: string,
+    [key, state]: [string, NativePreviewState],
+  ): NativeListedPreview => {
+    const entry = entries.get(key);
+    const running = entry?.running;
+    const summary: NativeListedPreview = { state };
+    if (key !== workspaceId) summary.previewId = key.slice(workspaceId.length + 1);
+    if (entry && running && entry.targetId && !entry.controller.signal.aborted)
+      summary.running = {
+        targetId: entry.targetId,
+        scriptName: nativeScriptName(entry),
+        viewport: { ...running.viewport },
+        viewOnly: running.viewOnly === true,
+      };
+    return summary;
   };
   const host = {
     factory,
@@ -977,87 +1112,30 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
       assertBuildTargetSelection(result, input.targetId, input.includeFlutter);
       return { ...result, projectId: project.projectId, workspaceId: workspace.workspaceId };
     },
-    async readBuildStatus(input: {
-      workspaceId: string;
-      projectId: string;
-      authorize(): Promise<boolean>;
-      signal?: AbortSignal;
-    }): Promise<NativePreviewState[]> {
-      const admitted = async () => {
-        if (closed || input.signal?.aborted || !(await input.authorize())) {
-          forgetFailures(input.workspaceId);
-          throw new Error("NATIVE_TARGET_DENIED");
-        }
-        const workspace = await deps.workspaces.get(input.workspaceId);
-        const project = workspace ? await deps.projects.get(workspace.projectId) : null;
-        if (
-          !workspace ||
-          workspace.archivedAt ||
-          !project ||
-          project.archivedAt ||
-          workspace.projectId !== input.projectId ||
-          project.projectId !== input.projectId ||
-          closed ||
-          input.signal?.aborted ||
-          !(await input.authorize())
-        ) {
-          forgetFailures(input.workspaceId);
-          throw new Error("NATIVE_TARGET_DENIED");
-        }
-        return workspace;
-      };
-      const workspace = await admitted();
-      const sourceRoot = await canonicalRoot(
-        workspace.cwd,
-        () => !closed && !input.signal?.aborted,
-      );
-      const retained = failureSnapshots(
-        input.workspaceId,
-        input.projectId,
-        workspace.cwd,
-        sourceRoot ?? "",
-      );
-      const observed = [...entries.values()].filter(
-        (entry) => entry.workspaceId === input.workspaceId,
-      );
-      if (
-        !sourceRoot ||
-        observed.length > 8 ||
-        observed.some(
-          (entry) =>
-            entry.projectId !== input.projectId ||
-            entry.root !== workspace.cwd ||
-            entry.sourceRoot !== sourceRoot ||
-            entry.controller.signal.aborted,
-        )
-      ) {
-        forgetFailures(input.workspaceId);
-        throw new Error("NATIVE_TARGET_DENIED");
+    async readBuildStatus(input: NativeStatusRead): Promise<NativePreviewState[]> {
+      return (await readSnapshots(input)).map(([, state]) => state);
+    },
+    /** `readBuildStatus` under the same checks, with what a caller needs to address each preview. */
+    async listPreviews(input: NativeStatusRead): Promise<NativeListedPreview[]> {
+      return (await readSnapshots(input)).map((snapshot) => listed(input.workspaceId, snapshot));
+    },
+    async agentAllowed(originPrincipalId: string, scope: NativeAgentGrantScope): Promise<boolean> {
+      try {
+        return (await originatorGrant(originPrincipalId, scope))();
+      } catch {
+        return false;
       }
-      const states = observed.map((entry) => entry.control?.peekState?.());
-      const current = await admitted();
-      const currentRoot = await canonicalRoot(current.cwd, () => !closed && !input.signal?.aborted);
-      const finalAllowed = await input.authorize();
-      if (
-        !currentRoot ||
-        currentRoot !== sourceRoot ||
-        closed ||
-        input.signal?.aborted ||
-        !finalAllowed ||
-        current.cwd !== workspace.cwd ||
-        observed.some(
-          (entry, index) =>
-            entries.get(entry.key) !== entry ||
-            entry.controller.signal.aborted ||
-            entry.control?.peekState?.()?.revision !== states[index]?.revision,
-        ) ||
-        retained.some((failure) => failures.get(failure.key) !== failure)
-      ) {
-        forgetFailures(input.workspaceId);
-        throw new Error("NATIVE_TARGET_DENIED");
-      }
-      // Copies prevent a read-only observer from mutating retained diagnostics or lifecycle state.
-      return mergeSnapshots(observed, states, retained);
+    },
+    /**
+     * A channel for one agent: the same leases, input path and capture as a viewer's, admitted by
+     * its originator's grant and by `current` on every operation. It is not a viewer for idle stop.
+     */
+    agentChannel(agent: { originPrincipalId: string; current(): boolean }) {
+      return createChannel(async (_input, scope) => {
+        if (!agent.current()) throw new Error("NATIVE_TARGET_DENIED");
+        const granted = await originatorGrant(agent.originPrincipalId, scope);
+        return () => agent.current() && granted();
+      });
     },
     channel,
     // Only the OS-IPC local-owner mount composes this seam. Remote grants retain

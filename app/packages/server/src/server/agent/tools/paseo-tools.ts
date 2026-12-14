@@ -294,6 +294,10 @@ import {
 import { registerBrowserTools } from "../../browser-tools/tools.js";
 import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
 import {
+  registerAgentPreviewTools,
+  type AgentPreviewService,
+} from "../../../features/app-development/agent-preview-tools/index.js";
+import {
   registerCodeIntelligenceToolsInScope,
   type CodeIntelligenceService,
   type CodeIntelligenceAccess,
@@ -386,6 +390,8 @@ export interface PaseoToolHostDependencies {
   /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
   skillAuthoring?: SkillAuthoringToolPort;
   nativeBuildStatus?: NativeBuildStatusToolPort;
+  /** App preview tools; offered only while the browser tools are. */
+  agentPreview?: AgentPreviewService;
   agentExtensions?: AgentExtensionToolPort;
   /**
    * The `amble-routing` entry the snapshot appends; it is not registered with the manager. It
@@ -2143,6 +2149,16 @@ function createToolCatalog(
         readTabUrl: createTabUrlReader(options.browserToolsBroker),
       });
     }
+    registerAgentPreviewTools(
+      {
+        callerAgentId,
+        agentSchemas: Boolean(callerAgentId) || scope === "agent",
+        voiceOnly: options.voiceOnly,
+      },
+      options.agentPreview,
+      registerTool,
+      resolveCallerAgent,
+    );
   }
 
   registerTool(

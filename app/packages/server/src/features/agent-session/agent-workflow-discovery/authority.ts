@@ -4,6 +4,8 @@ export type AgentWorkflowOperation = "discover" | "extension" | WorkflowKind;
 /** Original host-owned actor binding; receiving-client authority is separate. */
 export interface AgentWorkflowAccess {
   agentId: string;
+  /** The principal that started the agent; feature grants are read from it. Absent on older ports. */
+  principalId?: string;
   workspaceId: string;
   projectId: string;
   cwd: string;
@@ -170,6 +172,7 @@ export async function createAgentWorkflowAccess(
   };
   const access = {
     agentId: initial.agentId,
+    principalId: initial.originId,
     workspaceId: initial.workspaceId,
     projectId,
     cwd: initial.cwd,

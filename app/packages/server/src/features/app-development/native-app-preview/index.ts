@@ -116,7 +116,12 @@ export type {
 export { createSystemNativeHostOperations } from "./system.js";
 export { NativePreviewControlSession } from "./control-session.js";
 export { createNativeWorkspaceHost } from "./workspace-host.js";
-export type { NativeWorkspaceDriver, NativeWorkspaceHostDependencies } from "./workspace-host.js";
+export type {
+  NativeAgentGrantScope,
+  NativeListedPreview,
+  NativeWorkspaceDriver,
+  NativeWorkspaceHostDependencies,
+} from "./workspace-host.js";
 export { mountLocalNativePreview, LOCAL_NATIVE_PREVIEW_PATH } from "./local-viewer.js";
 export { createNativeViewerAuthorization } from "./viewer-authorization.js";
 export { createOwnerNativePreviewAuthority } from "./owner-native-authority.js";

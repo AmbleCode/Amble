@@ -115,8 +115,12 @@ export interface NativePreviewVideoChannelAdapter extends NativePreviewChannelAd
   }): Promise<NativeInteractionFrame>;
 }
 export class NativePreviewChannelDenied extends Error {
-  constructor(readonly code = "PREVIEW_ACCESS_DENIED") {
-    super(code);
+  /** `cause` stays inside the host; viewers only ever receive the code. */
+  constructor(
+    readonly code = "PREVIEW_ACCESS_DENIED",
+    options?: { cause?: unknown },
+  ) {
+    super(code, options);
     this.name = "NativePreviewChannelDenied";
   }
 }
@@ -670,7 +674,7 @@ export function createNativePreviewChannelAdapter(
         return encodeFrameResponse(frame, frameRequest, attached);
       } catch (error) {
         if (error instanceof NativePreviewChannelDenied) throw error;
-        throw new NativePreviewChannelDenied("PREVIEW_ACCESS_DENIED");
+        throw new NativePreviewChannelDenied("PREVIEW_ACCESS_DENIED", { cause: error });
       }
     },
   };

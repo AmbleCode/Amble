@@ -1737,9 +1737,12 @@ export class VoiceAssistantWebSocketServer {
     return this.socketIdentities.get(source as WebSocketLike)?.attestedRoute ?? "unknown";
   }
 
-  public async resolveAgentWorkflowAccess(agentId: string): Promise<AgentWorkflowAccess | null> {
+  public async resolveAgentWorkflowAccess(
+    agentId: string,
+    options?: { retainPlacement?: boolean },
+  ): Promise<AgentWorkflowAccess | null> {
     for (const connection of this.sessions.values()) {
-      const access = await connection.session.resolveAgentWorkflowAccess(agentId);
+      const access = await connection.session.resolveAgentWorkflowAccess(agentId, options);
       if (access) return access;
     }
     return null;
