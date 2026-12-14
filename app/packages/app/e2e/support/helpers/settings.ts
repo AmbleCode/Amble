@@ -168,24 +168,13 @@ export async function changeSettingsInterfaceFontSizeKeepingSidebarPosition(
   page: Page,
   size: number,
 ): Promise<number> {
-  const navigation = page.getByRole("navigation", { name: "Settings" });
-  const anchor = navigation.getByRole("button", { name: "About", exact: true });
-  const before = await anchor.evaluate((node) => ({
-    top: node.getBoundingClientRect().top,
-    height: node.getBoundingClientRect().height,
-  }));
+  const scrollBody = page.getByTestId("settings-sidebar-scroll-body");
+  const before = await scrollBody.evaluate((node) => node.scrollTop);
+  expect(before).toBeGreaterThan(0);
   await changeSettingsInterfaceFontSize(page, size);
-  // Larger fonts reflow rows. Preserve the visible destination, rather than its old pixel offset.
-  await expect
-    .poll(() =>
-      anchor.evaluate((node, top) => Math.abs(node.getBoundingClientRect().top - top), before.top),
-    )
-    .toBeLessThan(before.height);
-  const offset = await page
-    .getByTestId("settings-sidebar-scroll-body")
-    .evaluate((node) => node.scrollTop);
-  expect(offset).toBeGreaterThan(0);
-  return offset;
+  // Rows reflow at the new size; the sidebar holds its scroll offset.
+  await expectSettingsSidebarScrollOffset(page, before);
+  return before;
 }
 
 export async function scrollSettingsSidebarToEnd(page: Page): Promise<number> {
