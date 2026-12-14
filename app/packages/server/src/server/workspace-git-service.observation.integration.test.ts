@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { flushGitCommandTrace } from "../utils/git-command-trace.js";
 import {
   runWithGitCommandPriority,

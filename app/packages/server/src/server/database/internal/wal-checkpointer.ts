@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Worker } from "node:worker_threads";
 import type { Logger } from "pino";
 

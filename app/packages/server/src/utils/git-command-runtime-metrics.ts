@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface GitCommandDurationStats {
   count: number;
   p50Ms: number;

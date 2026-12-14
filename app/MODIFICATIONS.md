@@ -1616,6 +1616,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-launch-config.test.ts`
 - `packages/server/src/server/agent/provider-launch-config.ts`
 - `packages/server/src/server/agent/provider-options.test.ts`
+- `packages/server/src/server/agent/provider-registry-wrap.test.ts`
 - `packages/server/src/server/agent/provider-registry.test.ts`
 - `packages/server/src/server/agent/provider-registry.ts`
 - `packages/server/src/server/agent/provider-runtime.ts`
@@ -1809,6 +1810,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-version.test.ts`
 - `packages/server/src/server/daemon-version.ts`
 - `packages/server/src/server/daemon-worker.ts`
+- `packages/server/src/server/database/daemon-database.test.ts`
+- `packages/server/src/server/database/internal/wal-checkpointer.ts`
 - `packages/server/src/server/dictation/dictation-stream-manager.ts`
 - `packages/server/src/server/diff/index.ts`
 - `packages/server/src/server/directory-sync/index.ts`
@@ -1825,6 +1828,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/hub/daemon-executions.test.ts`
 - `packages/server/src/server/hub/daemon-executions.ts`
 - `packages/server/src/server/hub/relationship-controller.test.ts`
+- `packages/server/src/server/hub/relationship-controller.ts`
+- `packages/server/src/server/hub/relationship-liveness.test.ts`
+- `packages/server/src/server/hub/relationship-remote.test.ts`
 - `packages/server/src/server/hub/relationship-remote.ts`
 - `packages/server/src/server/hub/test-utils/relationship-harness.ts`
 - `packages/server/src/server/listeners.ts`
@@ -1944,7 +1950,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/git-mutation/git-mutation-service.ts`
 - `packages/server/src/server/session/owned-subscriptions/index.ts`
 - `packages/server/src/server/session/owned-subscriptions/replies.ts`
+- `packages/server/src/server/session/project-config/project-config-session.test.ts`
 - `packages/server/src/server/session/project-config/project-config-session.ts`
+- `packages/server/src/server/session/project-config/worktree-setup-commit-status.test.ts`
 - `packages/server/src/server/session/project-config/worktree-setup-commit-status.ts`
 - `packages/server/src/server/session/provider/provider-catalog-session.test.ts`
 - `packages/server/src/server/session/provider/provider-catalog-session.ts`
@@ -2011,6 +2019,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-directory.ts`
+- `packages/server/src/server/workspace-git-fetch.ts`
+- `packages/server/src/server/workspace-git-service.observation.integration.test.ts`
+- `packages/server/src/server/workspace-git-service.observation.test.ts`
 - `packages/server/src/server/workspace-git-service.test.ts`
 - `packages/server/src/server/workspace-git-service.ts`
 - `packages/server/src/server/workspace-reconciliation-observation.test.ts`
@@ -2036,6 +2047,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/services/forge-resolver.test.ts`
 - `packages/server/src/services/forge-resolver.ts`
 - `packages/server/src/services/gitea-service.ts`
+- `packages/server/src/services/github-service.test.ts`
+- `packages/server/src/services/github-service.ts`
 - `packages/server/src/services/gitlab-service.test.ts`
 - `packages/server/src/services/gitlab-service.ts`
 - `packages/server/src/terminal/agent-hooks/agent-hook-installer.ts`
@@ -2058,6 +2071,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/checkout-git.test.ts`
 - `packages/server/src/utils/checkout-git.ts`
 - `packages/server/src/utils/directory-suggestions.ts`
+- `packages/server/src/utils/git-command-runtime-metrics.test.ts`
+- `packages/server/src/utils/git-command-runtime-metrics.ts`
 - `packages/server/src/utils/git-command-trace.ts`
 - `packages/server/src/utils/git-process-scheduler.ts`
 - `packages/server/src/utils/git-repository-discovery.ts`

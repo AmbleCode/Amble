@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LRUCache } from "lru-cache";
 import type { ChangeRequestSource } from "./change-request-source.js";
 import {

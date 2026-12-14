@@ -4315,7 +4315,6 @@ f0555c7e39ab296f23ed5fc49edde254baa591a5906af7d7070db005476ebfe3  app/packages/s
 a0d7dac2be86dbb6eb039b4243df04051328c59956a4976366dc4c8305db0fcd  app/packages/server/src/server/agent/provider-options.ts
 345e07a558880611e8f926e5cabbc51323c859d39048a7cf6879b1aa7225007c  app/packages/server/src/server/agent/provider-refresh-deadline.ts
 941a684de529b9e894cbfaa49ee4bc79758d393ad2665db1246493ec3c2fb386  app/packages/server/src/server/agent/provider-refresh-schedule.ts
-56f42b8c3604b7a0d618daf8fd92f5c726f6fa1d0c77a6e9264cdc3d9845372f  app/packages/server/src/server/agent/provider-registry-wrap.test.ts
 d879687c37770fa04f6433f1870f32b8c0670dfd37f02f0e1d607e56bb581915  app/packages/server/src/server/agent/provider-runtime.test.ts
 28bba8f3cda79bcf284060f4db720a6a8c2fcb4ede94b91dee57831d6b880714  app/packages/server/src/server/agent/provider-session-import.test.ts
 e3f07386ff7d4acf41da235ec600401cc8d924459d9364a83e834009961cf075  app/packages/server/src/server/agent/provider-session-import.ts
@@ -4800,10 +4799,8 @@ cc307fa42e3ff1eafb8721af89c31b7a66c81e021dfbffe4ffc39765210d2d50  app/packages/s
 f2da51d50e1ee9103bdb2cb47fc4c3cc6476bf373b45fcaa615c84276ebc4d62  app/packages/server/src/server/daemon-keypair.test.ts
 7aebe9d45ca032cf90c4a0501272cdaff3fad20c4f36838d5702b0e2894562f6  app/packages/server/src/server/daemon-keypair.ts
 7738746723b798fbc958abaf77055c58635159e88a53d5e889a404c5b43b0162  app/packages/server/src/server/daemon-state-guard.ts
-34adfb0373759ac18a50c0f537754c70ff8880f1acbc8ccba6048f5de4cafba8  app/packages/server/src/server/database/daemon-database.test.ts
 15fb21c297e22c33b7ca7ff45657ce8e55276750dbeece12544f8eaa8d68c868  app/packages/server/src/server/database/index.ts
 ee023be6dac6610383d664a2b114b5e3e00cff80a79118ab6cd0db620563e356  app/packages/server/src/server/database/internal/daemon-database.ts
-e942b20d2dc1864fb559663db17b64fbe1c221dc2f9aa3e394c988f78a0a1ce1  app/packages/server/src/server/database/internal/wal-checkpointer.ts
 4809249e307d0e5d66e1363e2535b3f5be64017a26c0f67d37392d79417a10ce  app/packages/server/src/server/dictation/dictation-stream-manager.test.ts
 8f52d383775778ce50d9d1d16a56c617aa60a17af83312ca34ce813e8897f85b  app/packages/server/src/server/diff/batches.ts
 4d83fb7304a9d02316a6784d33f2939085b26c1487c1340ea272ebff99c15d82  app/packages/server/src/server/diff/dependencies.ts
@@ -4849,9 +4846,6 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 8b94ecda7a769078cf03d5599ae72d670546da979f00d148e26c5943a4623f05  app/packages/server/src/server/hub/execution-session.websocket.test.ts
 3e75892aac9f652243e9777a40180920fdfb67af940b7be886ea87939380936f  app/packages/server/src/server/hub/hub-cli-contract.test.ts
 19a00dddbd3079bf11d9af31afa83a01020f18c69b16c50ec07e4470c70c1cda  app/packages/server/src/server/hub/provider-policy.real.e2e.test.ts
-ac26a7a8426d36b00a61e2b933d08e6b0963808c4b49f5beda1ab89e51d3f62e  app/packages/server/src/server/hub/relationship-controller.ts
-1c297f240181f4c97f52d8f3fdc562a88745736ee1c097b60cbbd5adf80fb65d  app/packages/server/src/server/hub/relationship-liveness.test.ts
-16dffb3a394dd0189b5719247f0cdb9222a670006b2d8e16a2e66151cd863057  app/packages/server/src/server/hub/relationship-remote.test.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts
 049e59ff5effa582a3804ad6228af5a8262174d4c5b828948a437590eef63f9b  app/packages/server/src/server/hub/relationship-retry.ts
 9d3cac1d7f9a26699345aad22404ca1ca40a5603296cc1595bba50dd92fd7277  app/packages/server/src/server/hub/test-utils/hub-action-sink.ts
@@ -4960,8 +4954,6 @@ dce5ab89c84c8005a8ea17fcfec9aa5f64334db30be42d664271508287216be6  app/packages/s
 af6dacb33957c93c35c8402faa6bde09963a6d1d78b45b6d9a8c9e7a4a90d681  app/packages/server/src/server/session/legacy-rewind-epoch/index.ts
 41104fd01f20abbf630203eda206805f8860989ef7e76f309bc6da53cec2fe5d  app/packages/server/src/server/session/owned-subscriptions/index.test.ts
 4041c1e3c447754979a87e07242a76a257b6de8c91a263fc5239176a3adad6e7  app/packages/server/src/server/session/owned-subscriptions/test-utils/memory-repro.ts
-4bd136deb00e342a22954f0c6c89adaa3fe3b7768751944866bc80c290eac283  app/packages/server/src/server/session/project-config/project-config-session.test.ts
-4e18f96f88fd95c3c4ab2b82eeb8229d46ef0d1be9bc12ae9c5d9f641b2c774a  app/packages/server/src/server/session/project-config/worktree-setup-commit-status.test.ts
 9e16db2a4809499acaaf8b2f60406b0a8b68d51fdc4bd1421862c96e4c08f185  app/packages/server/src/server/session/speech/speech-models-session.test.ts
 87216ae7b67d01f187382762d4b5d567a92ed8c1b7d89eed3eacccd4c2ea7547  app/packages/server/src/server/session/speech/speech-models-session.ts
 d0a742a20226ea35c924891e36940a783006232e36b6d9fcfc67dcf0d84d8fc5  app/packages/server/src/server/session/voice/index.test.ts
@@ -5059,12 +5051,9 @@ ae6359ca5810613eae22233315a7c930ada98c2ad711f6d69e44b38f5af04b84  app/packages/s
 e0014bb397ef0d8031dea2c732b067549c1811a185c6cbe77a986301a899e520  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
 d863e573d8a67fcbe15312bb48274c956add768df8801ac7cef9971041a94a07  app/packages/server/src/server/workspace-directory.test.ts
 f3ced96653c634c6672f68bd9cd53aa80410027be3ac2b7cc1ff50787e35d8fd  app/packages/server/src/server/workspace-git-fetch.test.ts
-c154809de0122403bcda9b1a2a50c08cbb997befdee50a4f4509bfeb1c6389a3  app/packages/server/src/server/workspace-git-fetch.ts
 cff32e0cc7f50c86b56984bee49a92352ba02c3bae380eb47e407401270fe9e0  app/packages/server/src/server/workspace-git-metadata.test.ts
 a844d2ac8d084184cec50aabcc634060c4e0c04121e81a4c11b561182d0b2e43  app/packages/server/src/server/workspace-git-metadata.ts
 24f904647e1041c266880463d99dd572755fa1a02b9430e88f7af2aa6aca861f  app/packages/server/src/server/workspace-git-noop-fetch.local.e2e.test.ts
-d9bf0b1e3e2819fbee6e5557ee8e9e8f29f1cff3418c1e5ba156d53b121ac3c9  app/packages/server/src/server/workspace-git-service.observation.integration.test.ts
-e850f44a947454829f01169fecdbd43e40694a6fd8feb166d74dcd409df92362  app/packages/server/src/server/workspace-git-service.observation.test.ts
 92e4caab38aac1ca29046b67178ba276198e677a13655e88cababf48b7502935  app/packages/server/src/server/workspace-git-service.primitive.test.ts
 72b9770e32327af6bff2f753ea4e8e7cf3f35a0627ed4ad66d6846a25195219d  app/packages/server/src/server/workspace-labels/index.test.ts
 377c7c623feb4d5dc1d393496e81ca3e1d2a4d67d9d63885c77bbb3788b4e4b9  app/packages/server/src/server/workspace-labels/index.ts
@@ -5105,8 +5094,6 @@ fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/s
 a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/server/src/services/github-enterprise-auth.test.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts
 b93a899362f618b69a9cbdcb847392b184dbe4e92e6edd7f98f3450a18eff32c  app/packages/server/src/services/github-repository-search.test.ts
-e7de5d9b19c7e6f4f11c941ea504eaa8518062d646fa68933e4e54523eae598d  app/packages/server/src/services/github-service.test.ts
-a2fd61339f0f90bfa0a5ff32c47a0d1e75b57c49ae19c435264f0d3113637b8a  app/packages/server/src/services/github-service.ts
 940320be576b2577ba6e64c2fb616630c13ac1a5b850fe2c2ccffd2f3909564b  app/packages/server/src/services/gitlab-change-requests.test.ts
 a9e02695aaa7854afeda6d71c38b96fa83217f9a98edbe03ab89671fa234fa67  app/packages/server/src/services/gitlab-change-requests.ts
 97b2bfef93ecf36029049214974ac2987f58c733c19320f71b3c2b54ed2f32ff  app/packages/server/src/services/gitlab-facts.ts
@@ -5187,8 +5174,6 @@ c6672f5018561782b2f3c73da6ed96cff40704abd87ab95288923403acaf7af6  app/packages/s
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts
 df40e77f0c922dc6b60866e7a9c0a0abe5258d9e231e73787d7cc1b70b0c85f2  app/packages/server/src/utils/checkout-read-session.ts
 876fa4f800f24da7b2c21e81aa63838cafc27fc3b16790e6af27052b11cc16a3  app/packages/server/src/utils/directory-suggestions.test.ts
-20548ebf986ce76259155af5fe53e947c990e87312d6780d24f8e32114a9cf91  app/packages/server/src/utils/git-command-runtime-metrics.test.ts
-40677e2f51795efef2a6f65143f178b99aa637279f01f2a0acf04e573c289a48  app/packages/server/src/utils/git-command-runtime-metrics.ts
 dce43a14be5dc93814dc9f083953412a41c56e412dbcf6bb11329f31a394796f  app/packages/server/src/utils/git-file-contents.test.ts
 e1303355b48b5de900fdf10a4e236546c296d1f31b63f7ae757366067975bc97  app/packages/server/src/utils/git-file-contents.ts
 ded98210cb7b7f873b8ef5308e194b9b2e4544b58ab7cb426f379c5557dc4165  app/packages/server/src/utils/git-process-scheduler.test.ts
