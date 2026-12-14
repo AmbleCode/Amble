@@ -64,7 +64,8 @@ const es: Copy = {
       "Fijado por AMBLE_DANGEROUS_COMMAND_FLOOR=off en este equipo. Quítala para usar este interruptor.",
     unreadable:
       "Amble no pudo leer dangerous-commands.json en este equipo, así que la comprobación sigue activa y el archivo no se modifica.",
-    failed: "No se pudo leer el ajuste de este equipo. Vuelve a conectar e inténtalo de nuevo.",
+    failed:
+      "No se pudo leer el ajuste de este equipo. Vuelve a conectar e inténtalo de nuevo.",
     saveFailed: "No se pudo guardar. El ajuste anterior sigue vigente.",
   },
   confirm: {
@@ -88,7 +89,8 @@ const fr: Copy = {
       "Défini par AMBLE_DANGEROUS_COMMAND_FLOOR=off sur cet ordinateur. Retirez-la pour utiliser ce réglage.",
     unreadable:
       "Amble n’a pas pu lire dangerous-commands.json sur cet ordinateur ; le contrôle reste actif et le fichier n’est pas modifié.",
-    failed: "Impossible de lire le réglage de cet ordinateur. Reconnectez-vous et réessayez.",
+    failed:
+      "Impossible de lire le réglage de cet ordinateur. Reconnectez-vous et réessayez.",
     saveFailed: "Impossible d’enregistrer. Le réglage précédent reste actif.",
   },
   confirm: {
@@ -112,7 +114,8 @@ const ja: Copy = {
       "このコンピューターの AMBLE_DANGEROUS_COMMAND_FLOOR=off で設定されています。このスイッチを使うには外してください。",
     unreadable:
       "このコンピューターの dangerous-commands.json を Amble が読めませんでした。確認はオンのままで、ファイルは変更されません。",
-    failed: "このコンピューターの設定を読み込めませんでした。再接続してもう一度お試しください。",
+    failed:
+      "このコンピューターの設定を読み込めませんでした。再接続してもう一度お試しください。",
     saveFailed: "保存できませんでした。以前の設定が有効なままです。",
   },
   confirm: {
@@ -159,8 +162,10 @@ const ptBR: Copy = {
       "Definido por AMBLE_DANGEROUS_COMMAND_FLOOR=off neste computador. Remova-a para usar este botão.",
     unreadable:
       "O Amble não conseguiu ler dangerous-commands.json neste computador; a verificação continua ativa e o arquivo não é alterado.",
-    failed: "Não foi possível ler a configuração deste computador. Reconecte e tente de novo.",
-    saveFailed: "Não foi possível salvar. A configuração anterior continua valendo.",
+    failed:
+      "Não foi possível ler a configuração deste computador. Reconecte e tente de novo.",
+    saveFailed:
+      "Não foi possível salvar. A configuração anterior continua valendo.",
   },
   confirm: {
     title: "Desativar a verificação de comandos perigosos?",
@@ -183,8 +188,10 @@ const ru: Copy = {
       "Задано AMBLE_DANGEROUS_COMMAND_FLOOR=off на этом компьютере. Удалите переменную, чтобы использовать переключатель.",
     unreadable:
       "Amble не удалось прочитать dangerous-commands.json на этом компьютере, поэтому проверка остаётся включённой, а файл не изменяется.",
-    failed: "Не удалось прочитать настройку этого компьютера. Переподключитесь и повторите.",
-    saveFailed: "Не удалось сохранить. Прежняя настройка продолжает действовать.",
+    failed:
+      "Не удалось прочитать настройку этого компьютера. Переподключитесь и повторите.",
+    saveFailed:
+      "Не удалось сохранить. Прежняя настройка продолжает действовать.",
   },
   confirm: {
     title: "Выключить проверку опасных команд?",
@@ -207,7 +214,8 @@ const uk: Copy = {
       "Задано AMBLE_DANGEROUS_COMMAND_FLOOR=off на цьому комп’ютері. Видаліть змінну, щоб користуватися перемикачем.",
     unreadable:
       "Amble не вдалося прочитати dangerous-commands.json на цьому комп’ютері, тому перевірка лишається увімкненою, а файл не змінюється.",
-    failed: "Не вдалося прочитати налаштування цього комп’ютера. Перепідключіться і повторіть.",
+    failed:
+      "Не вдалося прочитати налаштування цього комп’ютера. Перепідключіться і повторіть.",
     saveFailed: "Не вдалося зберегти. Попереднє налаштування далі діє.",
   },
   confirm: {
@@ -235,7 +243,8 @@ const zhCN: Copy = {
   },
   confirm: {
     title: "关闭危险命令检查？",
-    message: "无法挽回的命令将不再等待你的批准。它们会显示为警告，由智能体的批准模式决定。",
+    message:
+      "无法挽回的命令将不再等待你的批准。它们会显示为警告，由智能体的批准模式决定。",
     action: "关闭检查",
   },
   retry: "重试",
@@ -287,7 +296,8 @@ export const dangerousCommandsResources: Record<SupportedLocale, Copy> = {
         "Nonaktif, disetel pada AMBLE_DANGEROUS_COMMAND_FLOOR=nonaktif pada komputer ini. Hapus variabel itu untuk menggunakan saklar ini.",
       unreadable:
         "Amble tidak dapat membaca berbahaya-commands.json di komputer ini, jadi pemeriksaan tetap aktif dan file tidak diubah.",
-      failed: "Tidak dapat membaca setelan komputer ini. Hubungkan kembali dan coba lagi.",
+      failed:
+        "Tidak dapat membaca setelan komputer ini. Hubungkan kembali dan coba lagi.",
       saveFailed: "Tidak dapat menyimpan. Pengaturan sebelumnya masih berlaku.",
     },
     confirm: {
@@ -309,8 +319,10 @@ export const dangerousCommandsResources: Record<SupportedLocale, Copy> = {
         "Disattivato, impostato da AMBLE_DANGEROUS_COMMAND_FLOOR=disattivato su questo computer. Rimuovi quella variabile per utilizzare questa opzione.",
       unreadable:
         "Amble non è riuscito a leggere Dangerous-Commands.json su questo computer, quindi il controllo rimane attivo e il file non viene modificato.",
-      failed: "Impossibile leggere le impostazioni di questo computer. Riconnettiti e riprova.",
-      saveFailed: "Impossibile salvare. L'impostazione precedente è ancora in vigore.",
+      failed:
+        "Impossibile leggere le impostazioni di questo computer. Riconnettiti e riprova.",
+      saveFailed:
+        "Impossibile salvare. L'impostazione precedente è ancora in vigore.",
     },
     confirm: {
       title: "Disattivare il controllo dei comandi pericolosi?",
@@ -331,8 +343,10 @@ export const dangerousCommandsResources: Record<SupportedLocale, Copy> = {
         "Wyłączone, ustawione przez AMBLE_DANGEROUS_COMMAND_FLOOR=wyłączone na tym komputerze. Usuń tę zmienną, aby użyć tego przełącznika.",
       unreadable:
         "Amble nie mógł odczytać pliku niebezpieczne-polecenia.json na tym komputerze, więc zaznaczenie pozostaje włączone, a plik nie jest zmieniany.",
-      failed: "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
-      saveFailed: "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
+      failed:
+        "Nie można odczytać ustawień tego komputera. Połącz się ponownie i spróbuj ponownie.",
+      saveFailed:
+        "Nie udało się zapisać. Poprzednie ustawienie nadal obowiązuje.",
     },
     confirm: {
       title: "Wyłączyć sprawdzanie niebezpiecznych poleceń?",
@@ -353,7 +367,8 @@ export const dangerousCommandsResources: Record<SupportedLocale, Copy> = {
         "Kapalı, bu bilgisayarda AMBLE_DANGEROUS_COMMAND_FLOOR=kapalı olarak ayarlandı. Bu anahtarı kullanmak için söz konusu değişkeni kaldırın.",
       unreadable:
         "Amble bu bilgisayarda tehlikeli-commands.json dosyasını okuyamadı, dolayısıyla kontrol açık kalıyor ve dosya değiştirilmiyor.",
-      failed: "Bu bilgisayarın ayarı okunamadı. Yeniden bağlanın ve tekrar deneyin.",
+      failed:
+        "Bu bilgisayarın ayarı okunamadı. Yeniden bağlanın ve tekrar deneyin.",
       saveFailed: "Kaydedilemedi. Önceki ayar hâlâ geçerlidir.",
     },
     confirm: {
@@ -373,7 +388,8 @@ export const dangerousCommandsResources: Record<SupportedLocale, Copy> = {
       off: "離開。這些命令會顯示警告，並由您的代理程式的核准模式決定。",
       environmentOff:
         "關閉，在此電腦上透過 AMBLE_DANGEROUS_COMMAND_FLOOR=off 設定。刪除該變數以使用此開關。",
-      unreadable: "Amble 無法在此電腦上讀取危險命令.json，因此檢查保持開啟狀態並且檔案不會更改。",
+      unreadable:
+        "Amble 無法在此電腦上讀取危險命令.json，因此檢查保持開啟狀態並且檔案不會更改。",
       failed: "無法讀取這台計算機的設定。重新連線並重試。",
       saveFailed: "無法保存。之前的設定仍然有效。",
     },

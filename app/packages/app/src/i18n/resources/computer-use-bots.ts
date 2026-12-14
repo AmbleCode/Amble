@@ -21,7 +21,8 @@ export const computerUseBotsResources = {
     computerOff: "استخدام الكمبيوتر متوقف، لذا لا تأثير لهذه المفاتيح بعد.",
     empty: "لا يوجد روبوت بحسابات متصلة على هذا الكمبيوتر.",
     loading: "جارٍ تحميل الروبوتات...",
-    failed: "تعذّر تحميل الروبوتات. أعد المحاولة أو حدّث Amble على هذا الكمبيوتر.",
+    failed:
+      "تعذّر تحميل الروبوتات. أعد المحاولة أو حدّث Amble على هذا الكمبيوتر.",
     saveFailed: "تعذّر الحفظ. تعرض المفاتيح ما هو محفوظ.",
     retry: "إعادة المحاولة",
     unnamed: "روبوت بلا اسم {{id}}",
@@ -37,7 +38,8 @@ export const computerUseBotsResources = {
       "El uso del ordenador está desactivado, así que estos interruptores aún no tienen efecto.",
     empty: "No hay ningún Bot con cuentas conectadas en este ordenador.",
     loading: "Cargando Bots...",
-    failed: "No se pudieron cargar los Bots. Reintenta o actualiza Amble en este ordenador.",
+    failed:
+      "No se pudieron cargar los Bots. Reintenta o actualiza Amble en este ordenador.",
     saveFailed: "No se pudo guardar. Los interruptores muestran lo guardado.",
     retry: "Reintentar",
     unnamed: "Bot sin nombre {{id}}",
@@ -53,8 +55,10 @@ export const computerUseBotsResources = {
       "L’utilisation de l’ordinateur est désactivée : ces interrupteurs sont encore sans effet.",
     empty: "Aucun Bot avec des comptes connectés sur cet ordinateur.",
     loading: "Chargement des Bots...",
-    failed: "Impossible de charger les Bots. Réessayez ou mettez à jour Amble sur cet ordinateur.",
-    saveFailed: "Enregistrement impossible. Les interrupteurs montrent ce qui est enregistré.",
+    failed:
+      "Impossible de charger les Bots. Réessayez ou mettez à jour Amble sur cet ordinateur.",
+    saveFailed:
+      "Enregistrement impossible. Les interrupteurs montrent ce qui est enregistré.",
     retry: "Réessayer",
     unnamed: "Bot sans nom {{id}}",
     confirmTitle: "Autoriser {{name}} à utiliser cet ordinateur ?",
@@ -65,12 +69,14 @@ export const computerUseBotsResources = {
   ja: {
     title: "このコンピューターのBot",
     hint: "接続済みアカウントを持つBotは、オンにしない限りこのコンピューターの操作ツールを使えません。その他のBotは上のスイッチに従います。Windowsではアプリ名がウィンドウのタイトルにも一致するため、オンにしたBotはAmbleを含む許可していないアプリに到達でき、承認の要求にも回答できます。",
-    computerOff: "コンピューター操作がオフのため、これらのスイッチはまだ効果がありません。",
+    computerOff:
+      "コンピューター操作がオフのため、これらのスイッチはまだ効果がありません。",
     empty: "このコンピューターに接続済みアカウントを持つBotはありません。",
     loading: "Botを読み込み中...",
     failed:
       "Botを読み込めませんでした。再試行するか、このコンピューターのAmbleを更新してください。",
-    saveFailed: "保存できませんでした。スイッチは保存済みの状態を示しています。",
+    saveFailed:
+      "保存できませんでした。スイッチは保存済みの状態を示しています。",
     retry: "再試行",
     unnamed: "名前のないBot {{id}}",
     confirmTitle: "{{name}}にこのコンピューターの使用を許可しますか？",
@@ -84,7 +90,8 @@ export const computerUseBotsResources = {
     computerOff: "컴퓨터 사용이 꺼져 있어 이 스위치는 아직 효과가 없습니다.",
     empty: "이 컴퓨터에는 연결된 계정이 있는 Bot이 없습니다.",
     loading: "Bot 불러오는 중...",
-    failed: "Bot을 불러오지 못했습니다. 다시 시도하거나 이 컴퓨터의 Amble을 업데이트하세요.",
+    failed:
+      "Bot을 불러오지 못했습니다. 다시 시도하거나 이 컴퓨터의 Amble을 업데이트하세요.",
     saveFailed: "저장하지 못했습니다. 스위치는 저장된 상태를 보여줍니다.",
     retry: "다시 시도",
     unnamed: "이름 없는 Bot {{id}}",
@@ -96,7 +103,8 @@ export const computerUseBotsResources = {
   "pt-BR": {
     title: "Bots neste computador",
     hint: "Bots com contas conectadas não podem usar as ferramentas de uso do computador sem que você os ative. Os outros Bots seguem a chave acima. No Windows um nome de aplicativo também corresponde a títulos de janela, então um Bot ativado pode alcançar aplicativos que você nunca permitiu, incluindo o Amble, e então responder pedidos de aprovação.",
-    computerOff: "O uso do computador está desligado, então estas chaves ainda não têm efeito.",
+    computerOff:
+      "O uso do computador está desligado, então estas chaves ainda não têm efeito.",
     empty: "Nenhum Bot com contas conectadas neste computador.",
     loading: "Carregando Bots...",
     failed:
@@ -112,11 +120,14 @@ export const computerUseBotsResources = {
   ru: {
     title: "Боты на этом компьютере",
     hint: "Боты с подключёнными аккаунтами не могут пользоваться инструментами управления этим компьютером, пока вы их не включите. Остальные боты следуют переключателю выше. В Windows имя приложения совпадает и с заголовками окон, поэтому включённый бот может получить доступ к приложениям, которые вы не разрешали, включая Amble, и затем отвечать на запросы подтверждения.",
-    computerOff: "Управление компьютером выключено, поэтому эти переключатели пока не действуют.",
+    computerOff:
+      "Управление компьютером выключено, поэтому эти переключатели пока не действуют.",
     empty: "На этом компьютере нет ботов с подключёнными аккаунтами.",
     loading: "Загрузка ботов...",
-    failed: "Не удалось загрузить ботов. Повторите попытку или обновите Amble на этом компьютере.",
-    saveFailed: "Не удалось сохранить. Переключатели показывают сохранённое состояние.",
+    failed:
+      "Не удалось загрузить ботов. Повторите попытку или обновите Amble на этом компьютере.",
+    saveFailed:
+      "Не удалось сохранить. Переключатели показывают сохранённое состояние.",
     retry: "Повторить",
     unnamed: "Бот без имени {{id}}",
     confirmTitle: "Разрешить {{name}} использовать этот компьютер?",
@@ -127,10 +138,13 @@ export const computerUseBotsResources = {
   uk: {
     title: "Боти на цьому комп’ютері",
     hint: "Боти з підключеними обліковими записами не можуть користуватися інструментами керування цим комп’ютером, доки ви їх не ввімкнете. Інші боти підкоряються перемикачу вище. У Windows назва програми збігається також із заголовками вікон, тож увімкнений бот може дістатися програм, яких ви не дозволяли, зокрема Amble, і потім відповідати на запити схвалення.",
-    computerOff: "Керування комп’ютером вимкнено, тому ці перемикачі поки не діють.",
-    empty: "На цьому комп’ютері немає ботів із підключеними обліковими записами.",
+    computerOff:
+      "Керування комп’ютером вимкнено, тому ці перемикачі поки не діють.",
+    empty:
+      "На цьому комп’ютері немає ботів із підключеними обліковими записами.",
     loading: "Завантаження ботів...",
-    failed: "Не вдалося завантажити ботів. Спробуйте ще раз або оновіть Amble на цьому комп’ютері.",
+    failed:
+      "Не вдалося завантажити ботів. Спробуйте ще раз або оновіть Amble на цьому комп’ютері.",
     saveFailed: "Не вдалося зберегти. Перемикачі показують збережений стан.",
     retry: "Повторити",
     unnamed: "Бот без назви {{id}}",
@@ -163,7 +177,8 @@ export const computerUseBotsResources = {
     loading: "Laden Bots...",
     failed:
       "Bots konnte nicht geladen werden. Versuchen Sie es erneut oder aktualisieren Sie Amble auf diesem Computer.",
-    saveFailed: "Konnte nicht gespeichert werden. Die Schalter zeigen an, was gespeichert wird.",
+    saveFailed:
+      "Konnte nicht gespeichert werden. Die Schalter zeigen an, was gespeichert wird.",
     retry: "Erneut versuchen",
     unnamed: "Unbenannt Bot {{id}}",
     confirmTitle: "{{name}} diesen Computer benutzen lassen?",
@@ -174,10 +189,12 @@ export const computerUseBotsResources = {
   id: {
     title: "Bots di komputer ini",
     hint: "Bots dengan akun yang terhubung tidak dapat menggunakan alat penggunaan komputer ini kecuali Anda mengaktifkannya. Lainnya Bots ikuti tombol di atas. Bot yang diaktifkan hanya dapat menggunakan aplikasi yang diizinkan; Amble sendiri dan kartu persetujuannya selalu ditolak.",
-    computerOff: "Penggunaan komputer tidak aktif, jadi tombol-tombol ini belum berpengaruh.",
+    computerOff:
+      "Penggunaan komputer tidak aktif, jadi tombol-tombol ini belum berpengaruh.",
     empty: "Tidak ada Bot dengan akun yang terhubung di komputer ini.",
     loading: "Memuat Bots...",
-    failed: "Tidak dapat memuat Bots. Coba lagi, atau perbarui Amble di komputer ini.",
+    failed:
+      "Tidak dapat memuat Bots. Coba lagi, atau perbarui Amble di komputer ini.",
     saveFailed: "Tidak dapat menyimpan. Sakelar menunjukkan apa yang disimpan.",
     retry: "Coba Lagi",
     unnamed: "Tanpa nama Bot {{id}}",
@@ -193,8 +210,10 @@ export const computerUseBotsResources = {
       "L'uso del computer è disattivato, quindi queste opzioni non hanno ancora alcun effetto.",
     empty: "Nessun Bot con account collegati su questo computer.",
     loading: "Caricamento Bots...",
-    failed: "Impossibile caricare Bots. Riprova o aggiorna Amble su questo computer.",
-    saveFailed: "Impossibile salvare. Gli interruttori mostrano ciò che è stato salvato.",
+    failed:
+      "Impossibile caricare Bots. Riprova o aggiorna Amble su questo computer.",
+    saveFailed:
+      "Impossibile salvare. Gli interruttori mostrano ciò che è stato salvato.",
     retry: "Riprova",
     unnamed: "Senza nome Bot {{id}}",
     confirmTitle: "Lasciare che {{name}} usi questo computer?",
@@ -209,8 +228,10 @@ export const computerUseBotsResources = {
       "Korzystanie z komputera jest wyłączone, więc te przełączniki jeszcze nie działają.",
     empty: "Nie Bot z podłączonymi kontami na tym komputerze.",
     loading: "Ładowanie Bots...",
-    failed: "Nie można załadować Bots. Spróbuj ponownie lub zaktualizuj Amble na tym komputerze.",
-    saveFailed: "Nie udało się zapisać. Przełączniki pokazują, co zostało zapisane.",
+    failed:
+      "Nie można załadować Bots. Spróbuj ponownie lub zaktualizuj Amble na tym komputerze.",
+    saveFailed:
+      "Nie udało się zapisać. Przełączniki pokazują, co zostało zapisane.",
     retry: "Spróbuj ponownie",
     unnamed: "Bez nazwy Bot {{id}}",
     confirmTitle: "Zezwolić {{name}} na korzystanie z tego komputera?",
@@ -221,10 +242,12 @@ export const computerUseBotsResources = {
   tr: {
     title: "Bots bu bilgisayarda",
     hint: "Bağlı hesaplara sahip Bots, siz onları açmadığınız sürece bu bilgisayarın bilgisayar kullanım araçlarını kullanamaz. Diğer Bots yukarıdaki anahtarı takip eder. Açılan Bot yalnızca izin verilen uygulamaları kullanabilir; Amble'in kendisi ve onay kartları her zaman reddedilir.",
-    computerOff: "Bilgisayar kullanımı kapalı olduğundan bu anahtarların henüz bir etkisi yoktur.",
+    computerOff:
+      "Bilgisayar kullanımı kapalı olduğundan bu anahtarların henüz bir etkisi yoktur.",
     empty: "Bu bilgisayarda bağlı hesap olan Bot yok.",
     loading: "Bots yükleniyor...",
-    failed: "Bots yüklenemedi. Bu bilgisayarda Amble dosyasını yeniden deneyin veya güncelleyin.",
+    failed:
+      "Bots yüklenemedi. Bu bilgisayarda Amble dosyasını yeniden deneyin veya güncelleyin.",
     saveFailed: "Kaydedilemedi. Anahtarlar neyin kaydedildiğini gösterir.",
     retry: "Yeniden Dene",
     unnamed: "İsimsiz Bot {{id}}",

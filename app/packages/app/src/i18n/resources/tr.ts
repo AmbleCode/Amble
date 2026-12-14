@@ -5,16 +5,20 @@
 export const tr = {
   dependencyAlerts: {
     title: "Bağımlılık uyarıları",
-    subtitle: "GitHub Dependabot bu depo için uyarı verir. Proje etkisi araştırma gerektirir.",
+    subtitle:
+      "GitHub Dependabot bu depo için uyarı verir. Proje etkisi araştırma gerektirir.",
     refresh: "Uyarıları yenile",
     reading: "Uyarılar okunuyor…",
-    updateHost: "Bağımlılık uyarılarını okumak için bu bilgisayardaki Amble dosyasını güncelleyin.",
+    updateHost:
+      "Bağımlılık uyarılarını okumak için bu bilgisayardaki Amble dosyasını güncelleyin.",
     connect: "Uyarıları okumak için bu bilgisayara bağlanın.",
     initial:
       "Bu bilgisayarın mevcut GitHub CLI oturum açma özelliğini kullanarak uyarıları okumak için yenileyin.",
-    needsFullAccess: "Bağımlılık uyarıları bu bilgisayara ve projeye Tam Erişim gerektirir.",
+    needsFullAccess:
+      "Bağımlılık uyarıları bu bilgisayara ve projeye Tam Erişim gerektirir.",
     readAt: "{{repository}} · Okumak {{time}}",
-    partial: "En son güncellenen uyarıların 50'si gösteriliyor. Bu kısmi bir listedir.",
+    partial:
+      "En son güncellenen uyarıların 50'si gösteriliyor. Bu kısmi bir listedir.",
     severityLabel: "Önem düzeyi",
     chooseSeverity: "Önem derecesini seçin",
     noSeverities: "Önem derecesi mevcut değil.",
@@ -43,7 +47,8 @@ export const tr = {
     prepare: "Onarım taslağını hazırlayın",
     draftField: "Taslağı onar",
     draftAccessibility: "Bağımlılık onarım taslağı",
-    draftHint: "İnceleyin ve düzenleyin, ardından görüşmenize ekleyin. Gönderme açık olarak kalır.",
+    draftHint:
+      "İnceleyin ve düzenleyin, ardından görüşmenize ekleyin. Gönderme açık olarak kalır.",
     add: "Konuşma taslağına ekle",
     clear: "Onarım taslağını temizle",
     notice: {
@@ -52,8 +57,10 @@ export const tr = {
         "Daha fazla uyarı seçmeden önce mevcut onarım taslağınızı saklayın veya temizleyin.",
     },
     errors: {
-      DEPENDENCY_ALERTS_BUSY: "Başka bir uyarı okuması yürütülüyor. Bittiğinde tekrar deneyin.",
-      DEPENDENCY_ALERTS_DENIED: "Bağımlılık uyarıları bu projeye mevcut Tam Erişimi gerektirir.",
+      DEPENDENCY_ALERTS_BUSY:
+        "Başka bir uyarı okuması yürütülüyor. Bittiğinde tekrar deneyin.",
+      DEPENDENCY_ALERTS_DENIED:
+        "Bağımlılık uyarıları bu projeye mevcut Tam Erişimi gerektirir.",
       DEPENDENCY_ALERTS_CLI_MISSING:
         "GitHub CLI (gh) bu bilgisayarda bulunamadı. Kurun, `gh auth login` çalıştırın, ardından yenileyin.",
       DEPENDENCY_ALERTS_SIGN_IN_REQUIRED:
@@ -210,7 +217,8 @@ export const tr = {
       profileGroupLabel: "Profil",
       profileSearchKeywords: "profil profili uygula aracı profili ön ayarı",
       modelGroupLabel: "Model",
-      modelSearchKeywords: "modeli değiştir modeli değiştir modeli ayarla modeli seç",
+      modelSearchKeywords:
+        "modeli değiştir modeli değiştir modeli ayarla modeli seç",
       thinkingGroupLabel: "Düşünüyor",
       thinkingSearchKeywords: "muhakeme çaba düşünme düşünmek",
       modeGroupLabel: "Mod",
@@ -225,7 +233,8 @@ export const tr = {
   },
   composer: {
     placeholders: {
-      desktop: "Temsilciye mesaj gönderin, @files etiketleyin veya /commands ve /skills kullanın",
+      desktop:
+        "Temsilciye mesaj gönderin, @files etiketleyin veya /commands ve /skills kullanın",
       mobile: "Mesaj, @files, /commands",
       fallback: "Mesaj...",
       terminal: "İstem",
@@ -262,7 +271,8 @@ export const tr = {
       unmuteVoice: "Sesi aç",
       muteVoice: "Sesi kapat",
       dictation: "Dikte",
-      interruptBeforeVoice: "Ses modunu başlatmadan önce temsilcinin sözünü kesin",
+      interruptBeforeVoice:
+        "Ses modunu başlatmadan önce temsilcinin sözünü kesin",
     },
     queue: {
       title: "Sıraya alınan iletiler",
@@ -308,14 +318,16 @@ export const tr = {
       addMedia: "Fotoğraf veya video ekleyin",
     },
     errors: {
-      removePluginCommandAttachments: "/{{command}} komutunu çalıştırmak için ekleri kaldırın.",
+      removePluginCommandAttachments:
+        "/{{command}} komutunu çalıştırmak için ekleri kaldırın.",
       failedToSend: "Mesaj gönderilemedi",
       failedToCreateAgent: "Temsilci oluşturulamadı",
       noHostSelected: "Ana makine seçilmedi",
       initialPromptRequired: "İlk istem gerekli",
       alreadyLoading: "Zaten yükleniyor",
       uploadFailed: "Dosya yüklenemedi",
-      noClipboardImage: "Geçerli panoda resim yok. Klavyenizden yapıştırmayı deneyin.",
+      noClipboardImage:
+        "Geçerli panoda resim yok. Klavyenizden yapıştırmayı deneyin.",
       pasteImageFailed: "Resim yapıştırılamadı",
       fileTooLarge: "{{fileName}} çok büyük (maks. {{size}})",
     },
@@ -326,7 +338,8 @@ export const tr = {
     clientCommands: {
       archiveAgent: "Mevcut temsilciyi arşivle",
       freshDraft: "Bu temsilciyi arşivleyin ve yeni bir taslak başlatın",
-      sendLater: "Bu mesajı bir süreliğine veya kullanım sıfırlanıncaya kadar sıraya koy",
+      sendLater:
+        "Bu mesajı bir süreliğine veya kullanım sıfırlanıncaya kadar sıraya koy",
       togglePet: "Yüzen evcil hayvanı göster veya gizle",
       hatchPet: "Açıklamadan yeni bir evcil hayvan elde edin",
       orchestration:
@@ -417,13 +430,15 @@ export const tr = {
     },
     unavailable: {
       selectedHost: "Seçilen ana bilgisayar",
-      unknownHost: "Bu aracı, bu cihazda {{serverLabel}} yapılandırılmadığından açılamıyor.",
+      unknownHost:
+        "Bu aracı, bu cihazda {{serverLabel}} yapılandırılmadığından açılamıyor.",
       addHost:
         "Devam etmek için Ayarlar'da ana makineyi ekleyin veya yapılandırılmış bir sunucuda bir aracı açın.",
       preparingSession: "{{serverLabel}} oturumu hazırlanıyor...",
       connecting: "{{serverLabel}}'a bağlanılıyor...",
       showSoon: "Birazdan bu ajana göstereceğiz.",
-      showWhenOnline: "Toplantı sahibi çevrimiçi olduğunda bu temsilciye göstereceğiz.",
+      showWhenOnline:
+        "Toplantı sahibi çevrimiçi olduğunda bu temsilciye göstereceğiz.",
       reconnectingTo: "{{serverLabel}} cihazına yeniden bağlanılıyor...",
       showAgainWhenReachable:
         "Toplantı sahibine ulaşılabilir olur olmaz bu temsilciyi tekrar göstereceğiz.",
@@ -449,13 +464,15 @@ export const tr = {
     matchAssistant: "Asistan yanıtı",
     contentSearchPartial:
       "{{host}}: Kaydedilmiş mesaj anlık görüntülerini arar. Bazı geçmişler eksik olabilir.",
-    contentSearchUnavailable: "{{host}}: Yalnızca adları, unvanları ve dalları arar.",
+    contentSearchUnavailable:
+      "{{host}}: Yalnızca adları, unvanları ve dalları arar.",
     contentSearchLimited:
       "{{host}}: Mesaj arama sınırına ulaştı. Daha dar bir arama yapmayı deneyin.",
   },
   waiting: {
     title: "bekliyor",
-    subtitle: "Bir süre bekleyen veya kullanımın geri dönmesini bekleyen sohbetler",
+    subtitle:
+      "Bir süre bekleyen veya kullanımın geri dönmesini bekleyen sohbetler",
   },
   sendLater: {
     title: "Daha sonra gönder",
@@ -493,12 +510,14 @@ export const tr = {
     },
     archiveSheet: {
       hostOffline: "Çevrimdışı barındırın",
-      runningAgent: "Bu temsilci hâlâ çalışıyor. Arşivlenmesi aracıyı durduracaktır.",
+      runningAgent:
+        "Bu temsilci hâlâ çalışıyor. Arşivlenmesi aracıyı durduracaktır.",
       archive: "Arşivle",
       title: "Arşiv ajanı mı?",
       message:
         "Arşivleme bu aracıyı durdurur ve bağlı tüm cihazlardaki etkin listelerden kaldırır. Yönetilen alt aracılar da arşivlenebilir. Konuşma, arşivden çıkarabileceğiniz Arşivlenmiş sohbetlerde kayıtlı kalır.",
-      failed: "Temsilci arşivlenemedi. Bilgisayar bağlantısını kontrol edip tekrar deneyin.",
+      failed:
+        "Temsilci arşivlenemedi. Bilgisayar bağlantısını kontrol edip tekrar deneyin.",
     },
   },
   message: {
@@ -554,7 +573,8 @@ export const tr = {
       details: "Ayrıntılar",
     },
     dictation: {
-      insecureContext: "Mikrofonu kullanmak için HTTPS veya localhost üzerinden Amble'yi açın.",
+      insecureContext:
+        "Mikrofonu kullanmak için HTTPS veya localhost üzerinden Amble'yi açın.",
       unsupported: "Dikte bu tarayıcıda kullanılamıyor.",
       noMicrophone: "Bir mikrofon bağlayın ve tekrar deneyin.",
       permissionDenied: "Mikrofon erişimine izin verin ve tekrar deneyin.",
@@ -567,11 +587,13 @@ export const tr = {
       insertAndSend: "Transkripsiyonu ekleyin ve gönderin",
       failed: "Dikte başarısız oldu: {{error}}",
       failedRetry: "Dikte başarısız oldu. Yeniden dene'ye dokunun.",
-      liveStarted: "Dikte ediyorum. Kelimeler tanındıkları şekliyle mesajda görünür.",
+      liveStarted:
+        "Dikte ediyorum. Kelimeler tanındıkları şekliyle mesajda görünür.",
       liveDone: "Dikte, {{count}} kelime ekledi.",
       liveDone_one: "Dikteye {{count}} kelime eklendi.",
       liveDone_other: "Dikte, {{count}} kelime ekledi.",
-      liveFailedKept: "Dikte başarısız oldu. Şu ana kadar tanınan kelimeler mesajda saklanır.",
+      liveFailedKept:
+        "Dikte başarısız oldu. Şu ana kadar tanınan kelimeler mesajda saklanır.",
     },
     question: {
       responseFailed: "Yanıtınız gönderilemedi. Tekrar deneyin.",
@@ -616,7 +638,8 @@ export const tr = {
     },
     providerSwitch: {
       switched: "{{from}}'dan {{to}}'e geçildi",
-      contextSummary: "{{count}} öğe aktarıldı ({{chars}} / {{budget}} karakter)",
+      contextSummary:
+        "{{count}} öğe aktarıldı ({{chars}} / {{budget}} karakter)",
       trimmed: "Kırpıldı: {{reasons}}",
       reasonTailWindow: "pencerenin ötesindeki eski tarih",
       reasonCharBudget: "karakter bütçesi",
@@ -648,7 +671,8 @@ export const tr = {
       all: "Tümü",
     },
     status: {
-      connectHost: "Oturumları içe aktarmak için bir toplantı sahibine bağlanın",
+      connectHost:
+        "Oturumları içe aktarmak için bir toplantı sahibine bağlanın",
       updateHost: "Oturumları içe aktarmak için ana bilgisayarı güncelleyin.",
       noProviders: "Hiçbir içe aktarılabilir sağlayıcı etkin değil.",
       loading: "Son oturumlar yükleniyor...",
@@ -687,7 +711,8 @@ export const tr = {
       hint: "ChatGPT, Claude veya başka bir uygulamadan bir görüşme getirin. Sohbet metnini veya dışa aktarılan konuşmayı JSON yapıştırın, ardından devam etmeden önce gözden geçirin.",
       source: "Orijinal sohbet uygulaması",
       input: "Konuşma metni veya JSON",
-      inputPlaceholder: "Bir konuşmayı veya veri aktarımınızdaki JSON öğesini yapıştırın",
+      inputPlaceholder:
+        "Bir konuşmayı veya veri aktarımınızdaki JSON öğesini yapıştırın",
       review: "Görüşmeyi inceleyin",
       conversation: "Bir görüşme seçin",
       showMessage: "Mesajın tamamını görüntüle",
@@ -697,20 +722,24 @@ export const tr = {
         "Yalnızca konuşma metni dahildir. Resimler, dosyalar, araç çıktısı ve alternatif dallar aktarılmaz.",
       truncated:
         "Bu önizleme yalnızca en son {{limit}} karakterleri içerir. Devam etmeden önce aşağıdaki bağlamı tam olarak inceleyin veya düzenleyin.",
-      omittedConversations: "{{count}} konuşmanın desteklenen metni yoktu ve atlandı.",
+      omittedConversations:
+        "{{count}} konuşmanın desteklenen metni yoktu ve atlandı.",
       context: "Gönderilecek bağlam",
       contextRequired: "Devam etmeden önce konuşma içeriğini ekleyin.",
       requestRequired: "Devam etmeden önce bir sonraki adımı açıklayın.",
       project: "Proje",
       chooseProject: "Bir proje seçin",
-      noProjects: "Bu bağlama devam etmek için bu bilgisayara bir proje ekleyin veya açın.",
+      noProjects:
+        "Bu bağlama devam etmek için bu bilgisayara bir proje ekleyin veya açın.",
       provider: "Kullanmaya devam et",
       chooseProvider: "Temsilci yazılımını seçin",
-      noProviders: "Devam etmek için AI ve Agent'lardaki ajan yazılımını bağlayın.",
+      noProviders:
+        "Devam etmek için AI ve Agent'lardaki ajan yazılımını bağlayın.",
       loadingProviders: "Mevcut aracı yazılımı kontrol ediliyor…",
       providerUnavailable:
         "Seçilen aracı yazılımı kullanılamıyor. Yeniden bağlanın veya başka birini seçin.",
-      projectUnavailable: "Seçilen proje kullanılamıyor. Yeniden bağlanın veya başka birini seçin.",
+      projectUnavailable:
+        "Seçilen proje kullanılamıyor. Yeniden bağlanın veya başka birini seçin.",
       nextRequest: "Bundan sonra ne yapmak istersiniz?",
       requestPlaceholder: "Bu projenin bir sonraki adımını açıklayın",
       newSession:
@@ -744,8 +773,10 @@ export const tr = {
           "ChatGPT konuşma dalı belirlenemedi. Bunun yerine konuşma metnini yapıştırın.",
         createFailed:
           "Oturum oluşturulamadı. Bağlantıyı kontrol edin ve tekrar deneyin; bağlamın değiştirilmeden yeniden denenmesi aynı isteğin yeniden kullanılmasına neden olur.",
-        contextTooLarge: "Devam etmeden önce bağlamı 24.000 karaktere kısaltın.",
-        requestTooLarge: "Devam etmeden önce bir sonraki isteği 8.000 karaktere kısaltın.",
+        contextTooLarge:
+          "Devam etmeden önce bağlamı 24.000 karaktere kısaltın.",
+        requestTooLarge:
+          "Devam etmeden önce bir sonraki isteği 8.000 karaktere kısaltın.",
       },
     },
     archived: {
@@ -821,7 +852,8 @@ export const tr = {
     continuationHint:
       "Bu bilgisayarda kayıtlı bir oturumu seçin. Continueing, orijinal temsilci yazılımını ve mevcut hesabını kullanır.",
     fromLink: "Bağlantıdan",
-    recoveryHint: "Konuşmayı geri yüklemek için arşivlenmiş bir oturumu tekrar içe aktarın.",
+    recoveryHint:
+      "Konuşmayı geri yüklemek için arşivlenmiş bir oturumu tekrar içe aktarın.",
   },
   workspace: {
     route: {
@@ -830,7 +862,8 @@ export const tr = {
       hostOffline: "{{hostName}} çevrimdışı",
       cannotReachHost: "{{hostName}}'a ulaşılamıyor",
       hostStatus: "Ana makine durumu: {{status}}",
-      needsHostUpgrade: "Bu çalışma alanını geri yüklemek için ana makinenizi güncelleyin",
+      needsHostUpgrade:
+        "Bu çalışma alanını geri yüklemek için ana makinenizi güncelleyin",
       manageHost: "Ana makineyi yönet",
       recovery: {
         archivedTitle: "Çalışma alanı arşivlendi",
@@ -838,7 +871,8 @@ export const tr = {
           "Temsilcilerine geri dönmek için {{workspaceName}}'ı geri yükleyin. Çalışma ağacı {{branch}} dalını kullanacak.",
         restoreWithoutBranchDescription:
           "Temsilcilerine geri dönmek için {{workspaceName}}'ı geri yükleyin.",
-        unarchiveDescription: "{{workspaceName}} arşivlendi. Tekrar açmak için arşivden çıkarın.",
+        unarchiveDescription:
+          "{{workspaceName}} arşivlendi. Tekrar açmak için arşivden çıkarın.",
         restoreAction: "Eski haline getirmek",
         unarchiveAction: "Arşivden kaldır",
         restoringTitle: "Çalışma alanı geri yükleniyor",
@@ -892,7 +926,8 @@ export const tr = {
       },
       confirmRevert: {
         title: "Değişiklikler silinsin mi?",
-        message: '"{{name}}" üzerinde yapılan değişiklikler kalıcı olarak silinecek.',
+        message:
+          '"{{name}}" üzerinde yapılan değişiklikler kalıcı olarak silinecek.',
         confirm: "At",
         cancel: "Vazgeç",
         failed: "Değişiklikler silinemedi",
@@ -932,8 +967,10 @@ export const tr = {
           chip: "Kapsam: {{path}}",
         },
         states: {
-          namesUnavailable: "Dosya adı araması kullanılamıyor. İçerik araması tamamlandı.",
-          contentsUnavailable: "İçerik arama kullanılamıyor. Dosya adı araması tamamlandı.",
+          namesUnavailable:
+            "Dosya adı araması kullanılamıyor. İçerik araması tamamlandı.",
+          contentsUnavailable:
+            "İçerik arama kullanılamıyor. Dosya adı araması tamamlandı.",
           searching: "Arama...",
           empty: "Sonuç Yok",
           hostUpdate: "Dosyaları aramak için ana bilgisayarı güncelleyin",
@@ -1015,10 +1052,12 @@ export const tr = {
         runFailed: "Çalışma alanı kurulumu çalıştırılamadı",
       },
       empty: {
-        noCommands: "Bu çalışma alanı için hiçbir kurulum komutu çalıştırılmadı.",
+        noCommands:
+          "Bu çalışma alanı için hiçbir kurulum komutu çalıştırılmadı.",
       },
       accessibility: {
-        noCommands: "Bu çalışma alanı için hiçbir kurulum komutu çalıştırılmadı",
+        noCommands:
+          "Bu çalışma alanı için hiçbir kurulum komutu çalıştırılmadı",
         log: "Çalışma alanı kurulum günlüğü",
       },
       log: {
@@ -1028,7 +1067,8 @@ export const tr = {
     browser: {
       unavailable: {
         title: "Tarayıcı yalnızca masaüstü içindir",
-        subtitle: "Yerleşik tarayıcıyı kullanmak için bu çalışma alanını Electron'da açın.",
+        subtitle:
+          "Yerleşik tarayıcıyı kullanmak için bu çalışma alanını Electron'da açın.",
       },
       session: "Tarayıcı oturumu {{browserId}}",
       profiles: {
@@ -1081,19 +1121,26 @@ export const tr = {
       errors: {
         failedToLoad: "Sayfa yüklenemedi",
         invalidUrl: "Geçersiz tarayıcı URL",
-        unsupportedProtocol: "Desteklenmeyen tarayıcı engellendi URL: {{protocol}}",
+        unsupportedProtocol:
+          "Desteklenmeyen tarayıcı engellendi URL: {{protocol}}",
       },
       routing: {
-        tooltipHost: "{{hostName}} üzerinden göz atılıyor. Yerel olarak göz atmak için tıklayın.",
-        tooltipLocal: "Yerel olarak göz atılıyor. {{hostName}}'a göz atmak için tıklayın.",
-        switchToLocal: "Tarayıcı yönlendirmesini {{hostName}} yerine Yerel olarak değiştir",
-        switchToHost: "Tarayıcı yönlendirmesini Yerel'den {{hostName}}'a değiştir",
+        tooltipHost:
+          "{{hostName}} üzerinden göz atılıyor. Yerel olarak göz atmak için tıklayın.",
+        tooltipLocal:
+          "Yerel olarak göz atılıyor. {{hostName}}'a göz atmak için tıklayın.",
+        switchToLocal:
+          "Tarayıcı yönlendirmesini {{hostName}} yerine Yerel olarak değiştir",
+        switchToHost:
+          "Tarayıcı yönlendirmesini Yerel'den {{hostName}}'a değiştir",
       },
       proxy: {
         connecting: "{{hostName}}'a bağlanılıyor...",
         reconnecting: "{{hostName}} cihazına yeniden bağlanılıyor...",
-        updateTitle: "Bu ana makineye göz atmak için {{hostName}}'ı güncelleyin",
-        updateDescription: "Bu ana bilgisayar henüz tarayıcı proxy'sini desteklemiyor.",
+        updateTitle:
+          "Bu ana makineye göz atmak için {{hostName}}'ı güncelleyin",
+        updateDescription:
+          "Bu ana bilgisayar henüz tarayıcı proxy'sini desteklemiyor.",
         offlineTitle: "{{hostName}} çevrimdışı",
         offlineDescription:
           "Ana bilgisayarın yeniden bağlanmasını veya yerel olarak göz atmasını bekleyin.",
@@ -1103,8 +1150,10 @@ export const tr = {
     },
     terminal: {
       hostDisconnected: "Ana bilgisayar bağlı değil",
-      updateHost: "Yerel terminal oluşturucuyu kullanmak için ana bilgisayarı güncelleyin.",
-      restoreRequiresUpdate: "Terminalleri görüntülemek için ana bilgisayarı güncelleyin.",
+      updateHost:
+        "Yerel terminal oluşturucuyu kullanmak için ana bilgisayarı güncelleyin.",
+      restoreRequiresUpdate:
+        "Terminalleri görüntülemek için ana bilgisayarı güncelleyin.",
       unableToSubscribe: "Terminale abone olunamıyor",
       fileUploaded: "Dosya yüklendi",
       pasteFileFailed: "Dosya yapıştırılamadı: {{reason}}",
@@ -1227,7 +1276,8 @@ export const tr = {
         bulkUnsaved:
           "{{count}} sekmede kaydedilmemiş değişiklikler var. Kapatma işlemi bu taslakları silecektir.",
         closeTerminalTitle: "Terminal kapatılsın mı?",
-        closeTerminalMessage: "Bu terminalde çalışan herhangi bir işlem derhal durdurulacaktır.",
+        closeTerminalMessage:
+          "Bu terminalde çalışan herhangi bir işlem derhal durdurulacaktır.",
         archiveRunningAgentTitle: "Arşiv çalıştıran aracı?",
         archiveRunningAgentMessage:
           "Bu temsilci hâlâ çalışıyor. Arşivlenmesi aracıyı durduracak ve sekmeyi kapatacaktır.",
@@ -1240,7 +1290,8 @@ export const tr = {
             "Bu, {{agents}} aracıyı/acenteleri arşivleyecek ve {{terminals}} terminali/terminalleri kapatacaktır. Kapalı bir terminalde çalışan herhangi bir işlem derhal durdurulacaktır.",
           terminalsAndTabs:
             "Bu, {{terminals}} terminali/terminalleri kapatacak ve {{tabs}} sekmeyi/sekmeleri kapatacaktır. Kapalı bir terminalde çalışan herhangi bir işlem derhal durdurulacaktır.",
-          agentsAndTabs: "Bu, {{agents}} aracıyı arşivleyecek ve {{tabs}} sekmeyi kapatacaktır.",
+          agentsAndTabs:
+            "Bu, {{agents}} aracıyı arşivleyecek ve {{tabs}} sekmeyi kapatacaktır.",
           terminals:
             "Bu {{terminals}} terminali/terminalleri kapatacaktır. Kapalı bir terminalde çalışan herhangi bir işlem derhal durdurulacaktır.",
           tabs: "Bu, {{tabs}} sekmeyi/sekmeleri kapatacaktır.",
@@ -1253,7 +1304,8 @@ export const tr = {
     header: {
       actions: {
         workspaceActions: "Çalışma alanı eylemleri",
-        workspaceActionsUnhealthy: "Çalışma alanı işlemleri; bir hizmet sağlıksız",
+        workspaceActionsUnhealthy:
+          "Çalışma alanı işlemleri; bir hizmet sağlıksız",
         newAgent: "Yeni temsilci",
         newTerminal: "Yeni terminal",
         newBrowser: "Yeni tarayıcı sekmesi",
@@ -1272,7 +1324,8 @@ export const tr = {
       toasts: {
         workspacePathUnavailable: "Çalışma alanı yolu henüz kullanılamıyor",
         branchNameUnavailable: "Şube adı mevcut değil",
-        terminalQueued: "Çalışma alanının hazırlanması, hazır olduğunda terminalin açılması...",
+        terminalQueued:
+          "Çalışma alanının hazırlanması, hazır olduğunda terminalin açılması...",
         workspacePathCopiedLabel: "Çalışma alanı yolu",
         branchNameCopiedLabel: "Şube adı",
       },
@@ -1402,7 +1455,8 @@ export const tr = {
           disabled: "Otomatik birleştirme devre dışı bırakıldı",
         },
         unavailable: {
-          viewPrNoForge: "{{noun}} görünümü şu anda kullanılamıyor çünkü {{brand}} bağlı değil",
+          viewPrNoForge:
+            "{{noun}} görünümü şu anda kullanılamıyor çünkü {{brand}} bağlı değil",
           pullNoRemote:
             "Bu dal henüz bir uzaktan kumandaya bağlı olmadığından çekme burada kullanılamıyor",
           pullDirty:
@@ -1412,7 +1466,8 @@ export const tr = {
             "Bu şube henüz bir uzaktan kumandaya bağlı olmadığından Push burada kullanılamıyor",
           pushBehind:
             "İlk olarak getirilecek daha yeni değişiklikler olduğundan Push henüz kullanılamıyor",
-          pushNothing: "Gönderilecek yeni bir şey olmadığından anında iletme kullanılamıyor",
+          pushNothing:
+            "Gönderilecek yeni bir şey olmadığından anında iletme kullanılamıyor",
           pushUpstreamGone:
             "Bu kişinin izlediği şube artık mevcut olmadığından aktarma kullanılamıyor",
           pullAndPushNoRemote:
@@ -1421,32 +1476,42 @@ export const tr = {
             "Yerel değişiklikleriniz varken çekme ve itme kullanılamaz, bu nedenle önce bunları kaydedin veya saklayın",
           pullAndPushNoIncoming:
             "Önce çekilecek gelen değişiklik olmadığından çekme ve itme kullanılamıyor",
-          pullAndPushInSync: "Bu dal zaten senkronize olduğundan çekme ve aktarma kullanılamıyor",
+          pullAndPushInSync:
+            "Bu dal zaten senkronize olduğundan çekme ve aktarma kullanılamıyor",
           pullAndPushNothingToPush:
             "Çekme işleminden sonra gönderilecek yeni bir şey olmadığından, çekme ve itme kullanılamıyor",
-          createPrNoForge: "{{brand}} bağlı olmadığı için {{noun}} oluştur şu anda kullanılamıyor",
+          createPrNoForge:
+            "{{brand}} bağlı olmadığı için {{noun}} oluştur şu anda kullanılamıyor",
           createPrNoCommits:
             "Bu dalda henüz yeni bir taahhüt bulunmadığından Create PR kullanılamıyor",
-          mergeNoBase: "Temel dalı belirleyemediğimiz için birleştirme kullanılamıyor",
+          mergeNoBase:
+            "Temel dalı belirleyemediğimiz için birleştirme kullanılamıyor",
           mergeDirty:
             "Yerel değişiklikleriniz varken birleştirme kullanılamaz, bu nedenle önce bunları kaydedin veya saklayın",
           mergeNothing:
             "Bu dalda henüz birleştirilecek yeni bir şey olmadığından birleştirme kullanılamıyor",
-          updateNoBase: "Temel dalı belirleyemediğimiz için güncelleme kullanılamıyor",
+          updateNoBase:
+            "Temel dalı belirleyemediğimiz için güncelleme kullanılamıyor",
           updateDirty:
             "Yerel değişiklikleriniz varken güncelleme kullanılamaz, bu nedenle önce bunları kaydedin veya saklayın",
-          updateCurrent: "Bu şube zaten {{baseRef}} ile güncel olduğundan güncelleme mevcut değil",
-          mergePrNoGithub: "GitHub bağlı olmadığı için PR birleştirme şu anda kullanılamıyor",
+          updateCurrent:
+            "Bu şube zaten {{baseRef}} ile güncel olduğundan güncelleme mevcut değil",
+          mergePrNoGithub:
+            "GitHub bağlı olmadığı için PR birleştirme şu anda kullanılamıyor",
           archiveNotWorktree:
             "Bu çalışma alanı Amble çalışma ağacı olarak oluşturulmadığından arşiv burada kullanılamıyor",
           mergePrNoForge:
             "{{brand}} bağlı olmadığı için {{noun}} birleştirme şu anda kullanılamıyor",
-          mergePrMissing: "Henüz bir çekme isteği olmadığından Birleştirme PR kullanılamıyor",
-          mergePrDraft: "Çekme isteği hâlâ taslak olduğundan Birleştirme PR kullanılamıyor",
+          mergePrMissing:
+            "Henüz bir çekme isteği olmadığından Birleştirme PR kullanılamıyor",
+          mergePrDraft:
+            "Çekme isteği hâlâ taslak olduğundan Birleştirme PR kullanılamıyor",
           mergePrMerged:
             "Çekme isteği zaten birleştirilmiş olduğundan Birleştirme PR kullanılamıyor",
-          mergePrClosed: "Çekme isteği kapalı olduğundan birleştirme PR kullanılamıyor",
-          mergePrConflicts: "Çekme isteğinde çakışmalar olduğundan birleştirme PR kullanılamıyor",
+          mergePrClosed:
+            "Çekme isteği kapalı olduğundan birleştirme PR kullanılamıyor",
+          mergePrConflicts:
+            "Çekme isteğinde çakışmalar olduğundan birleştirme PR kullanılamıyor",
           mergePrQueue:
             "Bu depo bir birleştirme kuyruğu kullandığından Birleştirme PR burada mevcut değil",
           mergePrNotReady:
@@ -1462,7 +1527,8 @@ export const tr = {
           failedCreatePr: "PR oluşturulamadı",
           failedMergePr: "PR birleştirilemedi",
           failedEnableAutoMerge: "Otomatik birleştirme etkinleştirilemedi",
-          failedDisableAutoMerge: "Otomatik birleştirme devre dışı bırakılamadı",
+          failedDisableAutoMerge:
+            "Otomatik birleştirme devre dışı bırakılamadı",
           baseRefUnavailable: "Temel ref kullanılamıyor",
           failedMerge: "Birleştirme başarısız oldu",
           failedMergeFromBase: "Temelden birleştirilemedi",
@@ -1474,7 +1540,8 @@ export const tr = {
           confirm: "Arşivle",
           cancel: "Vazgeç",
           uncommittedChanges: "Taahhüt edilmemiş değişiklikler",
-          uncommittedChangesWithDiff: "Taahhüt edilmemiş değişiklikler ({{diffStat}})",
+          uncommittedChangesWithDiff:
+            "Taahhüt edilmemiş değişiklikler ({{diffStat}})",
           addedLine: "{{count}} satır eklendi",
           addedLines: "{{count}} satır ekledi",
           deletedLine: "{{count}} satır silindi",
@@ -1498,7 +1565,8 @@ export const tr = {
         binaryFile: "İkili dosya",
         tooLarge: "Fark görüntülenemeyecek kadar büyük",
         previewTooLargeTitle: "Bu fark önizlenemeyecek kadar büyük",
-        previewTooLargeDescription: "Burada önizlemek için karşılaştırmayı daraltın",
+        previewTooLargeDescription:
+          "Burada önizlemek için karşılaştırmayı daraltın",
         unified: "Birleşik fark",
         split: "Yan yana fark",
         switchToUnified: "Birleşik farka geç",
@@ -1658,9 +1726,12 @@ export const tr = {
         },
       },
       forgeSetup: {
-        installCli: "{{brand}} özelliklerini kullanmak için {{cli}} CLI'i yükleyin.",
-        signIn: "{{brand}} özelliklerini kullanmak için {{command}} komutunu çalıştırın.",
-        generic: "Özelliklerini kullanmak için bu ana bilgisayarda {{brand}} kurun.",
+        installCli:
+          "{{brand}} özelliklerini kullanmak için {{cli}} CLI'i yükleyin.",
+        signIn:
+          "{{brand}} özelliklerini kullanmak için {{command}} komutunu çalıştırın.",
+        generic:
+          "Özelliklerini kullanmak için bu ana bilgisayarda {{brand}} kurun.",
       },
     },
   },
@@ -1703,7 +1774,8 @@ export const tr = {
       save: "Kaydet",
       delete: "Sil",
       deleteTitle: "{{name}} silinsin mi?",
-      deleteMessage_one: "Bu, etiketi bu ana bilgisayardaki {{count}} çalışma alanından kaldırır.",
+      deleteMessage_one:
+        "Bu, etiketi bu ana bilgisayardaki {{count}} çalışma alanından kaldırır.",
       deleteMessage_other:
         "Bu, etiketi bu ana bilgisayardaki {{count}} çalışma alanından kaldırır.",
       offline: "Bu ana bilgisayar çevrimdışı.",
@@ -1748,7 +1820,8 @@ export const tr = {
         created: "Oluşturuldu",
         manual: "Elle",
         lastPrompt: "Son istem",
-        updateHost: "Çalışma alanlarını sıralamak için ana bilgisayarları güncelleyin",
+        updateHost:
+          "Çalışma alanlarını sıralamak için ana bilgisayarları güncelleyin",
         byLabel: "Etiket",
       },
       grouping: {
@@ -1879,14 +1952,16 @@ export const tr = {
       toasts: {
         hostDisconnected: "Ana bilgisayar bağlı değil",
         removeFailed: "Bazı çalışma alanları kaldırılamadı",
-        updateHostToRemove: "Projeleri kaldırmak için ana bilgisayarı güncelleyin.",
+        updateHostToRemove:
+          "Projeleri kaldırmak için ana bilgisayarı güncelleyin.",
       },
       empty: {
         title: "Henüz proje yok",
         description: "Başlamak için bir proje ekleyin",
       },
       attentionCount_one: "{{count}} çalışma alanıyla ilgilenilmesi gerekiyor",
-      attentionCount_other: "{{count}} çalışma alanına dikkat edilmesi gerekiyor",
+      attentionCount_other:
+        "{{count}} çalışma alanına dikkat edilmesi gerekiyor",
     },
     workspace: {
       status: {
@@ -1907,7 +1982,8 @@ export const tr = {
         newWorkspace: "Yeni",
         showMore: "Daha fazla göster",
         showLess: "Daha az göster",
-        createWorkspaceFor: "{{projectName}} için yeni bir çalışma alanı oluşturun",
+        createWorkspaceFor:
+          "{{projectName}} için yeni bir çalışma alanı oluşturun",
         copyPath: "Yolu Kopyala",
         copyBranchName: "Şube adını kopyala",
         rename: "Çalışma alanını yeniden adlandırın",
@@ -1962,21 +2038,27 @@ export const tr = {
     tooltips: {
       search: "Projeleri, sohbetleri, ayarları ve komutları bulun.",
       library: "Projelere göz atın ve işinize geri dönün.",
-      activity: "Girişinize ihtiyaç duyan veya incelemeye hazır çalışmaları görün.",
-      artifacts: "Sohbetlerinizdeki kayıtlı dosyalara ve diğer yapılara göz atın.",
+      activity:
+        "Girişinize ihtiyaç duyan veya incelemeye hazır çalışmaları görün.",
+      artifacts:
+        "Sohbetlerinizdeki kayıtlı dosyalara ve diğer yapılara göz atın.",
       "shared-apps": "Bu cihazla paylaşılan uygulamaları açın.",
       history: "Önceki sohbetleri bulun ve yeniden açın.",
       schedules: "Görevleri zamanlayın ve yinelenen işleri yönetin.",
-      "new-workspace": "Çalışma alanında bir sohbet, uygulama önizlemesi veya terminal başlatın.",
+      "new-workspace":
+        "Çalışma alanında bir sohbet, uygulama önizlemesi veya terminal başlatın.",
       dots: "Bots: Amble'nin her zaman açık temsilcileri. Bir temsilciye bir görev verirseniz, o da işi böler ve arka planda otomatik olarak halleder.",
-      customize: "Becerileri, eklentileri, entegrasyonları ve uzantıları yönetin.",
-      sidebarLayout: "Hangi kenar çubuğu öğelerinin görüneceğini ve bunların sırasını seçin.",
+      customize:
+        "Becerileri, eklentileri, entegrasyonları ve uzantıları yönetin.",
+      sidebarLayout:
+        "Hangi kenar çubuğu öğelerinin görüneceğini ve bunların sırasını seçin.",
       settings: "Tercihleri, hesapları ve bağlı bilgisayarları yönetin.",
       usage: "Hesap ödeneklerini ve sağlayıcı kullanımını kontrol edin.",
       help: "Yardım, klavye kısayolları ve sorun giderme araçlarını bulun.",
       more: "Çalışma alanı, hesap, pazar yeri ve sohbet içe aktarma işlemlerini açın.",
       addProject: "Bir proje oluşturun veya mevcut bir projeyi ekleyin.",
-      toggle: "Çalışmanıza yer açmak için kenar çubuğunu gösterin veya gizleyin.",
+      toggle:
+        "Çalışmanıza yer açmak için kenar çubuğunu gösterin veya gizleyin.",
       importSession: "Önceki bir temsilci sohbetini Amble'ye getirin.",
       plugin: "{{name}} tarafından sağlanan eylemler ve görünümler.",
     },
@@ -2078,21 +2160,24 @@ export const tr = {
       manageProfiles: "Profilleri yönet",
       submit: "Öğle yemeği",
       promptPlaceholder: "İstem {{name}}",
-      commandPlaceholder: "Bir komutu çalıştırın veya boş bir terminal için boş bırakın",
+      commandPlaceholder:
+        "Bir komutu çalıştırın veya boş bir terminal için boş bırakın",
       profileLabel: "Terminal profili",
       defaultShell: "Varsayılan kabuk",
     },
     intents: {
       label: "Nasıl başlanır",
       change: "Sohbet",
-      changeDescription: "Bir fikri açıklayın, bir sorunu çözün veya bir soru sorun.",
+      changeDescription:
+        "Bir fikri açıklayın, bir sorunu çözün veya bir soru sorun.",
       try: "Önizleme",
       tryDescription: "Bir aracı başlatmadan uygulama önizlemesini açın.",
       terminal: "Terminal",
       terminalDescription: "Bir komut çalıştırın veya boş bir kabuk başlatın.",
     },
     emptyWorkspace: "Boş bir çalışma alanı oluşturun",
-    together: "Uygulamanız, konuşmalarınız ve terminalleriniz birlikte açık kalabilir.",
+    together:
+      "Uygulamanız, konuşmalarınız ve terminalleriniz birlikte açık kalabilir.",
   },
   desktop: {
     windowControls: {
@@ -2110,8 +2195,10 @@ export const tr = {
       lifecycle: {
         owned: "Bu Masaüstü oturumu tarafından başlatıldı",
         attached: "Mevcut bir arka plan programına bağlı",
-        ownedMessage: "Bu arka plan programı bu Masaüstü oturumu tarafından başlatıldı.",
-        attachedMessage: "Bu arka plan programı bu Masaüstü oturumu tarafından başlatılmadı.",
+        ownedMessage:
+          "Bu arka plan programı bu Masaüstü oturumu tarafından başlatıldı.",
+        attachedMessage:
+          "Bu arka plan programı bu Masaüstü oturumu tarafından başlatılmadı.",
         stopTitle: "Yerel arka plan programı durdurulsun mu?",
         stopMessage:
           "{{ownership}}\nAna Sayfa: {{home}}\nDenetleyici PID'si: {{pid}}\nÇalışan temsilcinin işi kesintiye uğrayacak.",
@@ -2127,7 +2214,8 @@ export const tr = {
       },
       status: {
         title: "Durum",
-        builtInOnly: "Burada yalnızca yerleşik masaüstü arka plan programı gösterilir",
+        builtInOnly:
+          "Burada yalnızca yerleşik masaüstü arka plan programı gösterilir",
         running: "Çalışıyor",
         notRunning: "koşmuyor",
         pid: "PID'si {{pid}}",
@@ -2178,16 +2266,19 @@ export const tr = {
         checking: "Uygulama güncellemeleri kontrol ediliyor...",
         installing: "Uygulama güncellemesi yükleniyor...",
         downloadingVersionProgress: "İndiriliyor {{version}}... %{{percent}}",
-        downloadingProgress: "Uygulama güncellemesi indiriliyor... {{percent}}%",
+        downloadingProgress:
+          "Uygulama güncellemesi indiriliyor... {{percent}}%",
         upToDate: "Uygulama güncel.",
-        upToDateWithLastChecked: "Güncel. En son {{time}} tarihinde kontrol edildi.",
+        upToDateWithLastChecked:
+          "Güncel. En son {{time}} tarihinde kontrol edildi.",
         pending: "Güncelleme hazır olduğunda size haber vereceğiz.",
         pendingWithLastChecked:
           "Güncelleme hazır olduğunda size haber vereceğiz. En son {{time}} tarihinde kontrol edildi.",
         pendingWithVersion: "Güncelleme bulundu: {{version}}. İndiriliyor...",
         pendingWithVersionAndLastChecked:
           "Güncelleme bulundu: {{version}}. İndiriliyor... En son {{time}} tarihinde kontrol edildi.",
-        pendingWithVersionProgress: "Güncelleme bulundu: {{version}}. İndiriliyor... {{percent}}%",
+        pendingWithVersionProgress:
+          "Güncelleme bulundu: {{version}}. İndiriliyor... {{percent}}%",
         pendingWithVersionProgressAndLastChecked:
           "Güncelleme bulundu: {{version}}. İndiriliyor... % {{percent}} Son kontrol tarihi: {{time}}.",
         downloadAvailableWithVersion: "Güncelleme mevcut: {{version}}",
@@ -2219,7 +2310,8 @@ export const tr = {
         installingAction: "Yükleniyor...",
         downloadAndRestart: "İndirmek",
         installAndRestart: "Yükle ve yeniden başlat",
-        downloadingVersionDescription: "İndiriliyor {{version}}... %{{percent}}",
+        downloadingVersionDescription:
+          "İndiriliyor {{version}}... %{{percent}}",
         downloadingDescription: "Güncelleme indiriliyor... {{percent}}%",
         installingDescription: "Yükleniyor ve yeniden başlatılıyor...",
         versionAvailable: "{{version}} indirilebilir.",
@@ -2236,7 +2328,8 @@ export const tr = {
     },
     rosetta: {
       title: "Apple Silicon yapısını indirin",
-      runningIntel: "Apple Silicon'da Rosetta altında Amble Intel yapısını çalıştırıyorsunuz.",
+      runningIntel:
+        "Apple Silicon'da Rosetta altında Amble Intel yapısını çalıştırıyorsunuz.",
       highCpu:
         "Bu, yüksek CPU kullanımına neden olur. Sorunu düzeltmek için Apple Silicon yapısını indirin.",
       download: "İndirmek",
@@ -2246,18 +2339,21 @@ export const tr = {
         allowed: "Bildirimlere işletim sistemi tarafından izin verilir.",
         denied: "Bildirimler sistem ayarlarında reddedilir.",
         notGranted: "Henüz bildirimler verilmedi.",
-        webOnly: "Masaüstü bildirim durumu yalnızca web çalışma zamanında kullanılabilir.",
+        webOnly:
+          "Masaüstü bildirim durumu yalnızca web çalışma zamanında kullanılabilir.",
         supported: "Masaüstü bildirimleri desteklenir.",
         unsupported: "Masaüstü bildirimleri bu platformda desteklenmemektedir.",
         apiUnavailable: "Web Bildirimi API bu ortamda kullanılamıyor.",
         requestsWebOnly:
           "Masaüstü bildirim istekleri yalnızca web çalışma zamanında kullanılabilir.",
-        requestUnavailable: "Web Bildirimi API requestPermission() kullanılamıyor.",
+        requestUnavailable:
+          "Web Bildirimi API requestPermission() kullanılamıyor.",
         requestFailed: "Bildirim izni istenemedi: {{message}}",
         unexpectedState: "Beklenmeyen bildirim izin durumu: {{state}}",
       },
       microphone: {
-        webOnly: "Masaüstü mikrofon durumu yalnızca web çalışma zamanında kullanılabilir.",
+        webOnly:
+          "Masaüstü mikrofon durumu yalnızca web çalışma zamanında kullanılabilir.",
         navigatorUnavailable: "Navigatör bu ortamda kullanılamıyor.",
         granted: "Mikrofon erişimi verildi.",
         denied: "Sistem ayarlarında mikrofon erişimi reddedildi.",
@@ -2266,13 +2362,15 @@ export const tr = {
         statusApiUnavailable:
           "Mikrofon durumu API bu çalışma zamanında kullanılamıyor. Erişimi kontrol etmek için İstek'i kullanın.",
         queryFailed: "Mikrofon durumu sorgulanamadı: {{message}}",
-        captureUnavailable: "Bu ortamda mikrofon yakalama özelliği kullanılamıyor.",
+        captureUnavailable:
+          "Bu ortamda mikrofon yakalama özelliği kullanılamıyor.",
         permissionApiUnavailable:
           "İzin durumu API mevcut değil. Erişimi kontrol etmek için İstek'i kullanın.",
         requestsWebOnly:
           "Masaüstü mikrofon istekleri yalnızca web çalışma zamanında kullanılabilir.",
         captureApiUnavailable: "Mikrofon yakalama API bu ortamda kullanılamaz.",
-        requestDenied: "Mikrofon izni kullanıcı veya sistem tarafından reddedildi.",
+        requestDenied:
+          "Mikrofon izni kullanıcı veya sistem tarafından reddedildi.",
         noDevice: "Mikrofon cihazı bulunamadı.",
         requestFailed: "Mikrofon izni istenemedi: {{message}}",
       },
@@ -2283,7 +2381,8 @@ export const tr = {
       testNotification: {
         title: "Amble bildirim testi",
         body: "Bunu görebiliyorsanız masaüstü bildirimleri çalışıyor demektir.",
-        notDelivered: "Bildirim teslim edilmedi. Sistem Ayarları > Bildirimler'i kontrol edin.",
+        notDelivered:
+          "Bildirim teslim edilmedi. Sistem Ayarları > Bildirimler'i kontrol edin.",
         failed: "Bildirim gönderilemedi.",
       },
     },
@@ -2292,7 +2391,8 @@ export const tr = {
         statusFailed: "CLI yükleme durumu kontrol edilemiyor.",
         installFailed: "Amble CLI yüklenemiyor.",
         uninstallFailed: "Amble CLI kaldırılamıyor.",
-        keptForeign: "Amble'nin yüklemediği bir komutu tuttum. Kaldırmak için kendiniz kaldırın.",
+        keptForeign:
+          "Amble'nin yüklemediği bir komutu tuttum. Kaldırmak için kendiniz kaldırın.",
       },
     },
   },
@@ -2317,14 +2417,19 @@ export const tr = {
         "Başlangıç ​​dosyaları kontrol ediliyor ve hiçbir Amble ana bilgisayarın çalışmadığı doğrulanıyor.",
       backupKept: "Orijinal dosya {{path}} konumunda tutuldu.",
       results: {
-        unavailable: "Bu Amble sürüm, bağlı ana bilgisayardaki başlangıç ​​dosyalarını onaramaz.",
+        unavailable:
+          "Bu Amble sürüm, bağlı ana bilgisayardaki başlangıç ​​dosyalarını onaramaz.",
         started: {
-          repaired: "Başlangıç ​​dosyasını onardım ve yerel ana bilgisayarı başlattım.",
-          filesValid: "Başlangıç ​​dosyaları zaten geçerliydi. Yerel sunucu başladı.",
+          repaired:
+            "Başlangıç ​​dosyasını onardım ve yerel ana bilgisayarı başlattım.",
+          filesValid:
+            "Başlangıç ​​dosyaları zaten geçerliydi. Yerel sunucu başladı.",
         },
         notStarted: {
-          repaired: "Başlangıç ​​dosyası onarıldı ancak yerel ana bilgisayar başlamadı.",
-          filesValid: "Başlangıç ​​dosyaları zaten geçerliydi ve yerel ana bilgisayar başlamadı.",
+          repaired:
+            "Başlangıç ​​dosyası onarıldı ancak yerel ana bilgisayar başlamadı.",
+          filesValid:
+            "Başlangıç ​​dosyaları zaten geçerliydi ve yerel ana bilgisayar başlamadı.",
         },
         blocked: {
           startInFlight:
@@ -2336,17 +2441,22 @@ export const tr = {
           fileChanged:
             "Başlangıç ​​dosyası kontrol edilirken değişti, dolayısıyla hiçbir şey değiştirilmedi.",
           unsupportedFile: "Amble bu dosyanın yerini almayacak.",
-          readFailed: "Amble başlangıç ​​dosyasını okuyamadı, dolayısıyla hiçbir şey değiştirilmedi.",
-          replaceFailed: "Amble başlangıç ​​dosyasını değiştiremediği için hiçbir şey taşınmadı.",
+          readFailed:
+            "Amble başlangıç ​​dosyasını okuyamadı, dolayısıyla hiçbir şey değiştirilmedi.",
+          replaceFailed:
+            "Amble başlangıç ​​dosyasını değiştiremediği için hiçbir şey taşınmadı.",
         },
       },
       prerequisites: {
-        stopHost: "Bu bilgisayarın Amble ana bilgisayarını durdurun ve tekrar deneyin.",
+        stopHost:
+          "Bu bilgisayarın Amble ana bilgisayarını durdurun ve tekrar deneyin.",
         confirmNoHost:
           "Bu bilgisayarda hiçbir Amble ana bilgisayarın çalışmadığını doğrulayın ve tekrar deneyin.",
         retryRepair: "Yeniden Başlangıç ​​dosyalarını onar'ı seçin.",
-        inspectFile: "Aşağıdaki dosyayı inceleyin ve kendiniz kaldırın veya yeniden adlandırın.",
-        permissions: "Amble'nin bu klasöre yazabildiğini kontrol edin ve tekrar deneyin.",
+        inspectFile:
+          "Aşağıdaki dosyayı inceleyin ve kendiniz kaldırın veya yeniden adlandırın.",
+        permissions:
+          "Amble'nin bu klasöre yazabildiğini kontrol edin ve tekrar deneyin.",
       },
     },
   },
@@ -2385,11 +2495,13 @@ export const tr = {
   },
   branchSwitcher: {
     triggerTooltip: "Çalışma alanı dalını değiştir",
-    currentBranch: "Current branch: {{branchName}}. Şubeyi değiştirmek için basın.",
+    currentBranch:
+      "Current branch: {{branchName}}. Şubeyi değiştirmek için basın.",
     placeholder: "Şube değiştir...",
     searchPlaceholder: "Dalları filtrele...",
     empty: "Şube bulunamadı.",
-    failedToLoad: "Dallar yüklenemedi. Tekrar denemek için seçiciyi yeniden açın.",
+    failedToLoad:
+      "Dallar yüklenemedi. Tekrar denemek için seçiciyi yeniden açın.",
     title: "Şubeyi değiştir",
     uncommittedTitle: "Taahhüt edilmemiş değişiklikler",
     uncommittedMessage:
@@ -2423,7 +2535,8 @@ export const tr = {
   },
   imageAttachmentPicker: {
     permissionTitle: "İzin gerekli",
-    permissionMessage: "Resim eklemek için lütfen fotoğraf kitaplığınıza erişime izin verin.",
+    permissionMessage:
+      "Resim eklemek için lütfen fotoğraf kitaplığınıza erişime izin verin.",
     errorTitle: "Hata",
     failedToSelect: "Resim seçilemedi",
     dialogTitle: "Resim ekleyin",
@@ -2505,14 +2618,18 @@ export const tr = {
           title: "Eklentiler",
           description:
             "İndirilecek eklentileri seçin. Bunları daha sonra Ayarlar > Eklentiler'den ekleyebilir veya kaldırabilirsiniz.",
-          designHint: "Temsilcilerinizle birlikte arayüzler tasarlayın ve modelleyin.",
-          videoHint: "Amble aracının yardımıyla ana paneldeki videoyu düzenleyin.",
+          designHint:
+            "Temsilcilerinizle birlikte arayüzler tasarlayın ve modelleyin.",
+          videoHint:
+            "Amble aracının yardımıyla ana paneldeki videoyu düzenleyin.",
           none: "Şu anda indirilebilecek eklenti yok. Bunları daha sonra Ayarlar > Eklentiler bölümünde bulabilirsiniz.",
-          failed: "Bazı eklentiler yüklenmedi. Tekrar deneyin veya atlamak için bunları kapatın.",
+          failed:
+            "Bazı eklentiler yüklenmedi. Tekrar deneyin veya atlamak için bunları kapatın.",
           installed: "Zaten bu bilgisayarda",
           installing: "İndiriliyor ve yükleniyor…",
           done: "Yüklü",
-          skipped: "Atlandı. Daha sonra Ayarlar > Eklentiler bölümünden yükleyebilirsiniz.",
+          skipped:
+            "Atlandı. Daha sonra Ayarlar > Eklentiler bölümünden yükleyebilirsiniz.",
           retry: "Yeniden Dene",
           later:
             "Bu bilgisayar eklentileri buradan indiremez. Bunları daha sonra Ayarlar > Eklentiler'den yükleyin.",
@@ -2571,7 +2688,8 @@ export const tr = {
     switchingAdded: "Otomatik geçişe {{key}} eklendi",
     switchingRemoved: "{{key}} otomatik geçişten kaldırıldı",
     switchingEmpty: "Hiçbir bağlantı seçilmedi",
-    noMoreSwitchingConnections: "Bu sağlayıcı için mevcut tüm bağlantılar zaten listede.",
+    noMoreSwitchingConnections:
+      "Bu sağlayıcı için mevcut tüm bağlantılar zaten listede.",
     createSwitchingConnection: "Yeni bir bağlantı oluştur",
     addConnection: "Bağlantı ekle",
     switchingConnectionOwnerOnly:
@@ -2580,14 +2698,16 @@ export const tr = {
       "Bu liste en fazla 100 bağlantı içerebilir. Başka bir tane eklemek için birini kaldırın.",
     keySelectionUnavailable:
       "Otomatik geçişten bağlantı eklemek veya kaldırmak için bu bilgisayardaki Amble'yi güncelleyin.",
-    keySelectionSaveFailed: "Liste kaydedilemedi. Önceki seçim hâlâ kullanılıyor.",
+    keySelectionSaveFailed:
+      "Liste kaydedilemedi. Önceki seçim hâlâ kullanılıyor.",
     keyOrder: "Anahtar sırası",
     editKeyOrder: "Siparişi düzenle",
     hideKeyOrder: "Bitti",
     moveKeyUp: "{{key}}'u yukarı taşı",
     moveKeyDown: "{{key}} aşağı taşı",
     keyMoved: "{{key}}, {{position}} konumuna taşındı",
-    keyOrderSaveFailed: "Anahtar sırası kaydedilemedi. Önceki sipariş hala kullanılıyor.",
+    keyOrderSaveFailed:
+      "Anahtar sırası kaydedilemedi. Önceki sipariş hala kullanılıyor.",
     keyOrderUnavailable:
       "Anahtar sırasını değiştirmek için bu bilgisayardaki Amble dosyasını güncelleyin",
     keyOrderDraftScope: "Bu cihazdaki yeni görüşmeler için kullanılır",
@@ -2607,12 +2727,14 @@ export const tr = {
     automaticConnectionSwitching: "Otomatik geçiş",
     automaticConnectionSwitchingHint:
       "Kullanım sınırı veya kimlik doğrulama hatasından sonra sonraki hesabı veya API anahtarını kullanın",
-    automaticConnectionScope: "Bu sağlayıcı için oturum açma hesapları ve API anahtarları",
+    automaticConnectionScope:
+      "Bu sağlayıcı için oturum açma hesapları ve API anahtarları",
     automaticAccountScope:
       "Yalnızca bu sağlayıcıya ait oturum açma hesapları. API tuşları dahil değildir.",
     noSharedAccountModels:
       "Bu hesapların ortak modelleri yoktur. Modellerini kullanmak için bir hesap seçin.",
-    switchingEmptyModels: "Otomatik geçiş için bir model seçmek üzere bir bağlantı ekleyin.",
+    switchingEmptyModels:
+      "Otomatik geçiş için bir model seçmek üzere bir bağlantı ekleyin.",
     switchingRemovalHint: "Bu listeden kaldırıldığında bağlantı kaydedilir.",
     automaticKeySwitchingHint:
       "Hız sınırı veya anahtar arızasından sonra bir sonraki kayıtlı anahtarı kullanın",
@@ -2622,7 +2744,8 @@ export const tr = {
     sharedModels: "Paylaşılan modeller",
     noSharedModels:
       "Bu anahtarların hiçbir ortak modeli yoktur. Tek bir anahtardan bir model seçin veya Connections'da kayıtlı anahtarlarınızı değiştirin.",
-    automaticKeyScope: "Yalnızca kayıtlı anahtarlar. Oturum açma bağlantıları dahil değildir.",
+    automaticKeyScope:
+      "Yalnızca kayıtlı anahtarlar. Oturum açma bağlantıları dahil değildir.",
   },
   providerCatalog: {
     title: "Sağlayıcı ekle",
@@ -2680,13 +2803,16 @@ export const tr = {
       install: "Tailscale al",
       refresh: "Yenile",
       refreshing: "Yenileniyor...",
-      waiting: "Bu ana bilgisayarda Tailscale işleminin başlatılması bekleniyor",
-      alwaysOn: "Her zaman açık, çünkü bu ana bilgisayar zaten Tailscale bağlantıyı kabul ediyor",
+      waiting:
+        "Bu ana bilgisayarda Tailscale işleminin başlatılması bekleniyor",
+      alwaysOn:
+        "Her zaman açık, çünkü bu ana bilgisayar zaten Tailscale bağlantıyı kabul ediyor",
       socket: "Kapalı, çünkü bu ana makine yerel bir soketi dinliyor",
       launch: "Bu ana bilgisayarı başlatan komut tarafından kontrol edilir",
       update: "Bu ana bilgisayarı Tailscale kullanacak şekilde güncelleyin",
       updateDocs: "Nasıl güncellenir?",
-      address: "Tailscale içeren bir telefonda bu adrese bir ana bilgisayar ekleyin",
+      address:
+        "Tailscale içeren bir telefonda bu adrese bir ana bilgisayar ekleyin",
       statusError: "Tailscale kontrol edilemedi",
       turnOnError: "Tailscale açılamadı",
       turnOffError: "Tailscale kapatılamadı",
@@ -2701,7 +2827,8 @@ export const tr = {
       loading: "Bağlı istemciler yükleniyor...",
       empty: "Bağlı istemci yok",
       unavailable: "Bağlı istemciler yüklenemiyor",
-      updateTitle: "Bağlı istemcileri görüntülemek için bu ana bilgisayarı güncelleyin",
+      updateTitle:
+        "Bağlı istemcileri görüntülemek için bu ana bilgisayarı güncelleyin",
       updateHint: "Bu ana bilgisayar henüz bağlı istemcileri raporlamıyor",
       permissionTitle: "Erişim yönetimi gerekli",
       permissionHint: "Oturumunuzun bağlı istemcileri görüntüleme izni yok",
@@ -2760,7 +2887,8 @@ export const tr = {
       hoursAgo: "{{count}}saat önce",
       daysAgo: "{{count}}d önce",
     },
-    relayPaidHint: "Premium ve üzeri. Yerel ağınız veya Tailscale üzerinden ücretsiz bağlantılar.",
+    relayPaidHint:
+      "Premium ve üzeri. Yerel ağınız veya Tailscale üzerinden ücretsiz bağlantılar.",
   },
   pairing: {
     hostPassword: {
@@ -2808,7 +2936,8 @@ export const tr = {
         description: "Şifreli röle bağlantısı.",
       },
       methodsLabel: "Bağlantı yöntemleri",
-      intentPrompt: "Başka bir bilgisayardaki Amble'ye bağlanarak çalışmanıza devam edin.",
+      intentPrompt:
+        "Başka bir bilgisayardaki Amble'ye bağlanarak çalışmanıza devam edin.",
     },
     direct: {
       title: "Doğrudan bağlantı",
@@ -2844,7 +2973,8 @@ export const tr = {
         timedOut:
           "Bağlantı zaman aşımına uğradı. Ana bilgisayarı/bağlantı noktasını ve ağınızı kontrol edin.",
         refused: "Bağlantı reddedildi. Sunucu bu adreste çalışıyor mu?",
-        hostNotFound: "Ana makine bulunamadı. Ana bilgisayar adını kontrol edin ve tekrar deneyin.",
+        hostNotFound:
+          "Ana makine bulunamadı. Ana bilgisayar adını kontrol edin ve tekrar deneyin.",
         hostUnreachable:
           "Ana bilgisayara ulaşılamıyor. Ağınızı ve güvenlik duvarınızı kontrol edin.",
         tlsError:
@@ -2857,7 +2987,8 @@ export const tr = {
     },
     remoteSsh: {
       title: "Uzak SSH",
-      helper: "Uzak ana bilgisayarda çalışan bir Amble arka plan programına bağlanın.",
+      helper:
+        "Uzak ana bilgisayarda çalışan bir Amble arka plan programına bağlanın.",
       fields: {
         target: "SSH ana bilgisayar",
         password: "Daemon şifresi",
@@ -2918,7 +3049,8 @@ export const tr = {
     device: {
       loadingOffer: "Eşleştirme teklifi yükleniyor...",
       failedToLoadOffer: "Eşleştirme teklifi yüklenemedi.",
-      relayDisabled: "Röle etkin değil. Bir cihazı eşleştirmek için röleyi etkinleştirin.",
+      relayDisabled:
+        "Röle etkin değil. Bir cihazı eşleştirmek için röleyi etkinleştirin.",
       enableTitle: "Geçiş etkinleştirilsin mi?",
       enableDescription:
         "Röle bu cihazın her yerden bağlanmasını sağlar. Eşleştirme trafiği uçtan uca şifrelenir.",
@@ -2930,8 +3062,10 @@ export const tr = {
       directConnectionHint:
         "Aktarma olmadan doğrudan TCP, Tailscale veya başka bir VPN üzerinden bağlanın. Hiçbir QR kodu oluşturulmadı.",
       tailscaleDocs: "Tailscale kurulumu",
-      tailscaleDocsAccessibility: "Tailscale üzerinden nasıl bağlanılacağını okuyun",
-      updateRequired: "Amble Masaüstünden geçişi etkinleştirmek için ana bilgisayarı güncelleyin.",
+      tailscaleDocsAccessibility:
+        "Tailscale üzerinden nasıl bağlanılacağını okuyun",
+      updateRequired:
+        "Amble Masaüstünden geçişi etkinleştirmek için ana bilgisayarı güncelleyin.",
       unavailable: "Eşleştirme teklifi kullanılamıyor.",
       hint: "Bu QR kodunu telefonunuzda Amble ile tarayın veya aşağıdaki bağlantıyı kopyalayın.",
       securityWarning:
@@ -2965,11 +3099,13 @@ export const tr = {
       "Yalnızca bu aracı tarafından kaydedilen düzenlemeler geri yüklenebilir. Komutlar ve diğer düzenlemeler kalabilir.",
     descriptions: {
       conversation: "Bu mesaja geri dönün. Mevcut dosyalar olduğu gibi kalır.",
-      files: "İzlenen dosya düzenlemelerini bu noktaya geri yükleyin. Sohbet olduğu gibi kalır.",
+      files:
+        "İzlenen dosya düzenlemelerini bu noktaya geri yükleyin. Sohbet olduğu gibi kalır.",
       both: "Bu mesaja dönün ve izlenen dosya düzenlemelerini geri yükleyin.",
     },
     review: "Değişiklikleri inceleyin",
-    reviewHint: "Neyi saklayacağınıza karar vermeden önce düzenlenen dosyaları görün",
+    reviewHint:
+      "Neyi saklayacağınıza karar vermeden önce düzenlenen dosyaları görün",
   },
   diffViewer: {
     empty: "Görüntülenecek değişiklik yok",
@@ -2992,12 +3128,14 @@ export const tr = {
     shareFileNamed: "{{fileName}} paylaş",
     saveOrShare: "Kaydet veya paylaş",
     readyToShare: "Kaydetmeye veya paylaşmaya hazır",
-    shareFailed: "Dosya paylaşılamadı. Tekrar deneyin veya tekrar indirin. (DOWNLOAD_SHARE_FAILED)",
+    shareFailed:
+      "Dosya paylaşılamadı. Tekrar deneyin veya tekrar indirin. (DOWNLOAD_SHARE_FAILED)",
     open: "Aç",
     showInFolder: "Klasörde göster",
     openFailed:
       "Kaydedilen dosya açılamadı. Tekrar deneyin veya klasöründe gösterin. (DOWNLOAD_OPEN_FAILED)",
-    revealFailed: "Kaydedilen dosya gösterilemedi. Tekrar deneyin. (DOWNLOAD_REVEAL_FAILED)",
+    revealFailed:
+      "Kaydedilen dosya gösterilemedi. Tekrar deneyin. (DOWNLOAD_REVEAL_FAILED)",
     relayWarningTitle: "Geçiş indirmeleri henüz ayarlanmadı",
     relayWarningMessage:
       "Doğrudan bu bilgisayara bağlanın ve ardından İndirmeyi tekrar deneyin. Hiçbir dosya indirilmedi.",
@@ -3102,7 +3240,8 @@ export const tr = {
         cursor: "Satır {{line}}, sütun {{column}}",
         deletedTitle: "Diskteki dosya silindi",
         preservedDescription: "Açık kopya korunur.",
-        conflictDescription: "Yerel tampon korundu. Hangi sürümün tutulacağını seçin.",
+        conflictDescription:
+          "Yerel tampon korundu. Hangi sürümün tutulacağını seçin.",
         overwrite: "Üzerine yaz",
         reload: "Yeniden yükle",
         reloadTitle: "Diskten yeniden yüklensin mi?",
@@ -3124,7 +3263,8 @@ export const tr = {
         single: "Tek sayfa",
         print: "Yazdır",
         preparingPrint: "PDF yazdırmaya hazırlanıyor…",
-        printFailed: "Bu PDF yazdırılamadı. İndirin ve bir PDF uygulamasında yazdırın.",
+        printFailed:
+          "Bu PDF yazdırılamadı. İndirin ve bir PDF uygulamasında yazdırın.",
         zoom: "Yakınlaştır",
         title: "PDF okuyucu",
         previous: "Önceki sayfa",
@@ -3133,7 +3273,8 @@ export const tr = {
         zoomIn: "Yakınlaştır",
         zoomOut: "Uzaklaştır",
         fit: "Genişliğe sığdır",
-        failed: "Bu PDF görüntülenemedi. İndirip bir PDF uygulamasında açmayı deneyin.",
+        failed:
+          "Bu PDF görüntülenemedi. İndirip bir PDF uygulamasında açmayı deneyin.",
         password: "PDF şifresi",
         unlock: "PDF'yi aç",
         wrongPassword: "Yanlış şifre. Tekrar deneyin.",
@@ -3152,7 +3293,8 @@ export const tr = {
       label: "Çekme isteği",
       subtitle: "İstek ayrıntılarını çekin",
       emptyTitle: "Henüz çekme isteği yok",
-      emptyDescription: "Bu ödemenin ayrıntılarını burada görmek için bir çekme isteği oluşturun.",
+      emptyDescription:
+        "Bu ödemenin ayrıntılarını burada görmek için bir çekme isteği oluşturun.",
     },
     diff: {
       changesLabel: "Değişiklikler",
@@ -3164,7 +3306,8 @@ export const tr = {
       directoryMissing: "Çalışma alanı dizini bulunamadı.",
       empty: "Değişiklik yok",
       loadError: "Fark yüklenemedi",
-      capabilityMissing: "Taahhüt farklarını görüntülemek için ana bilgisayarı güncelleyin.",
+      capabilityMissing:
+        "Taahhüt farklarını görüntülemek için ana bilgisayarı güncelleyin.",
     },
     repository: {
       currentRepository: "Mevcut depo",
@@ -3196,7 +3339,8 @@ export const tr = {
         metadataScanLimit:
           "Git meta verileri güvenli bir şekilde taranamayacak kadar büyük. Seçilen bilgisayarda, bu depoda `git maintenance run` komutunu çalıştırın (veya büyük takım verilerini .git klasöründen taşıyın), ardından yeniden deneyin.",
         maintenanceOptimize: "Depoyu optimize edin",
-        maintenanceOrTerminal: "Veya bunu seçilen bilgisayardaki bir terminalde çalıştırın:",
+        maintenanceOrTerminal:
+          "Veya bunu seçilen bilgisayardaki bir terminalde çalıştırın:",
         maintenanceCopyCommand: "Komutu kopyala",
         maintenanceReviewTitle: "Bu depo optimize edilsin mi?",
         maintenanceReviewBody:
@@ -3206,16 +3350,19 @@ export const tr = {
         maintenancePlanning: "Depo kontrol ediliyor…",
         maintenanceRunning: "Optimize ediliyor… adım {{current}} / {{total}}",
         maintenanceStop: "Durdur",
-        maintenanceDone: "Optimize edildi. Girişler {{before}} → {{after}}. Yeniden yükleniyor…",
+        maintenanceDone:
+          "Optimize edildi. Girişler {{before}} → {{after}}. Yeniden yükleniyor…",
         maintenanceFailed:
           "Bakım bitmedi. Hiçbir şey silinmedi. Tekrar deneyin veya komutu bir terminalde çalıştırın.",
         maintenanceCancelled: "Bakım durduruldu. Hiçbir şey silinmedi.",
-        maintenanceUnavailable: "Optimize etme bu depo veya bilgisayar için kullanılamıyor.",
+        maintenanceUnavailable:
+          "Optimize etme bu depo veya bilgisayar için kullanılamıyor.",
         maintenancePruneNote:
           "git worktree prune, klasörü eksik olan bağlantılı çalışma ağaçlarının kaydını kaldırır. Hiçbir çalışma ağacı dosyası silinmez ve dallar kalır.",
         maintenancePruneCount:
           "Eksik klasöre sahip bağlantılı çalışma ağaçları: {{count}}. git worktree prune yalnızca kayıtlarını kaldırır; hiçbir çalışma ağacı dosyası silinmez ve dallar kalır.",
-        maintenanceSkippedNote: "Bu depo için geçerli olmayan bir adım atlandı.",
+        maintenanceSkippedNote:
+          "Bu depo için geçerli olmayan bir adım atlandı.",
         localProtectionProtectedReason:
           "Bu yerel şube korunmaktadır. Tam Erişimi olan birinden silmeden veya yeniden adlandırmadan önce korumasını incelemesini isteyin.",
         localProtectionUnknownReason:
@@ -3235,7 +3382,8 @@ export const tr = {
           "Tam Erişim kararları bu projedeki yerel silme ve yeniden adlandırma işlemleri için geçerlidir. Uzaktan koruma ayrı olarak yönetilir.",
         localProtectionRef: "Tam yerel şube referansı",
         localProtectionInspect: "Yerel korumayı inceleyin",
-        localProtectionRetry: "Başka bir değişiklik yapmadan önce yerel korumayı tekrar inceleyin.",
+        localProtectionRetry:
+          "Başka bir değişiklik yapmadan önce yerel korumayı tekrar inceleyin.",
         localProtectionSave: "Yerel şube korumasını kaydet",
         localProtectionEffect:
           "{{project}} projesinde {{ref}}'ı {{status}} olarak işaretleyin. Korumalı veya bilinmeyen kararlar, bu adın yeniden adlandırılması da dahil olmak üzere yerel silme ve yeniden adlandırma işlemlerini engeller.",
@@ -3247,21 +3395,25 @@ export const tr = {
         remoteCleanupExample: "Örneğin, referanslar/kafalar/ana",
         remoteCleanupInspect: "Birleştirilmiş uzak şubeyi inceleyin",
         remoteCleanupReview: "Uzak şube temizliğini inceleyin",
-        remoteCleanupRetry: "Başka bir temizlikten önce dalı ve üssü tekrar inceleyin.",
+        remoteCleanupRetry:
+          "Başka bir temizlikten önce dalı ve üssü tekrar inceleyin.",
         remoteCleanupEffect:
           "Korumasız politika {{revision}} kapsamında uzak {{remote}}, hedef {{destination}}'ten {{baseRef}} ({{baseOid}} ile birleştirilmiş {{ref}} ({{oid}}) öğesini silin. Temel şube, yerel şubeler ve dosyalar korunur.",
         remoteCleanupReady: "Bu şube seçilen uzak tabanla birleştirildi.",
-        remoteCleanupNotMerged: "Bu dalın seçilen uzak tabanla birleştiği kanıtlanmadı.",
+        remoteCleanupNotMerged:
+          "Bu dalın seçilen uzak tabanla birleştiği kanıtlanmadı.",
         remoteCleanupObjects:
           "Taahhüt nesneleri yerel olarak kullanılamaz. Mevcut Fetch iş akışı aracılığıyla gerekli taahhütleri aldıktan sonra tekrar inceleyin.",
         remoteCleanupBaseAbsent: "Uzak baz dalı mevcut değil.",
         remoteCleanupSameBase: "Aday şube kendi üssü olamaz.",
         remoteDeletionTitle: "Uzaktan şube silme",
         remoteDeletionDelete: "Uzak şubeyi sil",
-        remoteDeletionHelp: "Yalnızca bu uzak hedefteki açıkça korunmayan bir dal silinebilir.",
+        remoteDeletionHelp:
+          "Yalnızca bu uzak hedefteki açıkça korunmayan bir dal silinebilir.",
         remoteDeletionInspect: "Uzak şube silme işlemini inceleyin",
         remoteDeletionReview: "Uzaktan şube silme işlemini inceleyin",
-        remoteDeletionRetry: "Başka bir silme işleminden önce bu uzak şubeyi tekrar inceleyin.",
+        remoteDeletionRetry:
+          "Başka bir silme işleminden önce bu uzak şubeyi tekrar inceleyin.",
         remoteDeletionAbsent: "Uzak şube mevcut değil.",
         remoteDeletionEffect:
           "Korumasız politika {{revision}} kapsamında uzak {{remote}}, hedef {{destination}}'den {{ref}} ({{oid}})'ı silin. Bu yalnızca uzak dalı kaldırır. Yerel şubeler ve dosyalar korunur.",
@@ -3279,11 +3431,13 @@ export const tr = {
           "Yalnızca bu uzak hedefteki açıkça korunmayan bir etiket silinebilir.",
         remoteTagDeletionInspect: "Uzaktan etiket silme işlemini inceleyin",
         remoteTagDeletionReview: "Uzaktan etiket silme işlemini inceleyin",
-        remoteTagDeletionRetry: "Başka bir silme işleminden önce bu uzak etiketi tekrar inceleyin.",
+        remoteTagDeletionRetry:
+          "Başka bir silme işleminden önce bu uzak etiketi tekrar inceleyin.",
         remoteTagDeletionAbsent: "Uzak etiket yok.",
         remoteTagDeletionEffect:
           "Korumasız politika {{revision}} kapsamında uzak {{remote}}, hedef {{destination}}'den {{ref}} ({{oid}})'ı silin. Bu yalnızca seçilen uzak etiketi kaldırır. Yerel etiketler ve dosyalar korunur.",
-        remoteTagDeletionAcknowledge: "Bunun seçilen uzak etiketi sildiğini anlıyorum.",
+        remoteTagDeletionAcknowledge:
+          "Bunun seçilen uzak etiketi sildiğini anlıyorum.",
         remoteProtectionTitle: "Uzaktan şube koruması",
         remoteProtectionHelp:
           "Kararlar bu uzak hedef ve tam şube referansı için geçerlidir. Yerel şube kararları uzaktan yetki vermez.",
@@ -3310,7 +3464,8 @@ export const tr = {
         tagPublishInspect: "Uzak etiketi inceleyin",
         tagPublishReview: "Yayını inceleyin",
         tagPublishScope: "Uzaktan etiket yayınlama",
-        tagPublishRetry: "Başka bir yayınlama denemesinden önce tekrar inceleyin.",
+        tagPublishRetry:
+          "Başka bir yayınlama denemesinden önce tekrar inceleyin.",
         tagPublishEffect:
           "{{ref}} ({{oid}}) öğesini uzak {{remote}} cihazına yayınlayın. Bu, uzaktan kumandayla iletişim kurar ve orada bu etiketi oluşturur.",
         readHistory: "Geçmişi oku",
@@ -3331,13 +3486,15 @@ export const tr = {
           "Ortak atadan Başa olan değişiklikleri karşılaştırın. Bu, şubenizi veya dosyalarınızı değiştirmeden depoyu okur.",
         readConnectRequired:
           "Depo ayrıntılarını okumak için bu çalışma alanına erişimi olan destekleyici bir bilgisayara bağlanın.",
-        readOffline: "Çevrimdışı. Daha önce yüklenen depo ayrıntıları gösteriliyor.",
+        readOffline:
+          "Çevrimdışı. Daha önce yüklenen depo ayrıntıları gösteriliyor.",
         readDenied: "Bu depo ayrıntıları erişiminizde mevcut değil.",
         readUnsupported: "Bu bilgisayar bu depo ayrıntılarını desteklemiyor.",
         readFailed: "Depo ayrıntıları yüklenemedi.",
         readLoading: "Depo ayrıntıları yükleniyor…",
         rootComparison: "Boş bir ağaçla karşılaştırıldığında",
-        firstParentComparison: "Ebeveyn 1 (birinci ebeveyn) ile karşılaştırıldığında",
+        firstParentComparison:
+          "Ebeveyn 1 (birinci ebeveyn) ile karşılaştırıldığında",
         selectedParentComparison: "Üst öğe {{parent}} ile karşılaştırıldığında",
         compareParent: "Ebeveynle karşılaştır",
         chooseParent: "Ebeveyn seç",
@@ -3349,7 +3506,8 @@ export const tr = {
         mergeBaseComparison:
           "Birleştirme tabanından bu yana {{head}} yapılan değişiklikler {{base}}",
         showingChangedFiles: "{{count}} değiştirilmiş dosya gösteriliyor",
-        noComparisonChanges: "Bu karşılaştırma için herhangi bir değişiklik döndürülmedi.",
+        noComparisonChanges:
+          "Bu karşılaştırma için herhangi bir değişiklik döndürülmedi.",
         continueOlderResults: "Daha eski sonuçlara devam et",
         loadMore: "Daha fazlasını yükle",
         noMoreResults: "Başka sonuç döndürülmedi.",
@@ -3375,14 +3533,19 @@ export const tr = {
         nativeDetailsUpdateRequired:
           "Bu bilgisayarın yerel işleme ayrıntılarını göstermesi için bir güncelleme yapılması gerekiyor.",
         compareWithCurrentBranch: "Mevcut şubeyle karşılaştırın…",
-        followNeedsPath: "Yeniden adlandırma işlemlerini yapmadan önce bir dosya yolu seçin.",
-        invalidBlameRange: "Bir yol ve en fazla 200 satırlık bir tam sayı satır aralığı girin.",
+        followNeedsPath:
+          "Yeniden adlandırma işlemlerini yapmadan önce bir dosya yolu seçin.",
+        invalidBlameRange:
+          "Bir yol ve en fazla 200 satırlık bir tam sayı satır aralığı girin.",
         invalidCompareRefs: "İki geçerli Git referans girin.",
-        invalidHistoryRefPath: "Geçerli bir Git referansı ve depoya bağlı yol girin.",
+        invalidHistoryRefPath:
+          "Geçerli bir Git referansı ve depoya bağlı yol girin.",
         continueHistoryWindow: "Bir sonraki saklanan geçmiş penceresine geçin.",
-        continueComparisonWindow: "Bir sonraki tutulan karşılaştırma penceresine geçin.",
+        continueComparisonWindow:
+          "Bir sonraki tutulan karşılaştırma penceresine geçin.",
         selectLines: "Hatları seç",
-        lineSelectionLimit: "İşlem başına en fazla 1.000 değiştirilmiş satır seçin.",
+        lineSelectionLimit:
+          "İşlem başına en fazla 1.000 değiştirilmiş satır seçin.",
         selectedPatchTooLarge:
           "Bu seçim uygulanamayacak kadar büyük. Daha az sayıda değiştirilmiş satır seçin.",
         finishSelecting: "Seçimi bitir",
@@ -3408,7 +3571,8 @@ export const tr = {
         selectChangedLinesHint:
           "Bir eylem seçmek için değiştirilen satırları seçin. Bağlam satırları salt okunurdur.",
         clearLineSelection: "Seçimi temizle",
-        conflictDiscardUnavailable: "Çakışan dosyalar için sil seçeneği kullanılamaz.",
+        conflictDiscardUnavailable:
+          "Çakışan dosyalar için sil seçeneği kullanılamaz.",
         lineSelectionUnavailable:
           "Bu fark için hat seçimi mevcut değildir. Desteklenen dosyayı veya parça eylemlerini kullanın.",
         nativeOperationUnsupported:
@@ -3442,23 +3606,27 @@ export const tr = {
           "Bu çalışma alanı değişti. Yeniden denemeden önce seçilen çalışma alanını yenileyin ve doğrulayın.",
         cleanTreeRequired:
           "Bu işleme başlamadan önce tamamlanmamış değişiklikleri kaydedin veya saklayın.",
-        unresolvedConflictsRecovery: "Devam etmeden önce her anlaşmazlığı çözün ve hazırlayın.",
+        unresolvedConflictsRecovery:
+          "Devam etmeden önce her anlaşmazlığı çözün ve hazırlayın.",
         continueRequired:
           "Sıradan bir taahhüt oluşturmak yerine mevcut Git işlemi için Devam'ı kullanın.",
         repositoryOutputLimit:
           "Depo çıktısı bu görünüm için çok büyük. Daha küçük bir dosya seçimi veya mevcut Değişiklikler görünümünü kullanın.",
-        noMatchingOperation: "Git işlemi değişti veya zaten bitti. Devam etmeden önce yenileyin.",
+        noMatchingOperation:
+          "Git işlemi değişti veya zaten bitti. Devam etmeden önce yenileyin.",
         repositoryRootRequired:
           "Bu çalışma alanı, yerel Git araçları çalıştırmak için onaylanmış depo kökünü kullanmalıdır.",
         hostUpdateRequired:
           "Bu bilgisayarın Amble yerel Git araçlarını kullanabilmesi için bir güncellemeye ihtiyacı var.",
         mainlineRequired:
           "Bu birleştirme işlemini yeniden yürütmeden önce bir ana hat üst öğesi seçin.",
-        invalidMainline: "Bu birleştirme taahhüdünün gerçek ebeveynlerinden birini seçin.",
+        invalidMainline:
+          "Bu birleştirme taahhüdünün gerçek ebeveynlerinden birini seçin.",
         fileAccessDenied:
           "Bu dosya, bu projenin mevcut erişimiyle görüntülenemez veya düzenlenemez. Başka bir dosya seçin veya bilgisayarın proje erişimini kontrol edin.",
         commitStagedFiles: "{{count}} aşamalı dosyayı gönder",
-        discardFilesAndReset: "Değiştirilen {{count}} dosyayı atın ve sıfırlayın",
+        discardFilesAndReset:
+          "Değiştirilen {{count}} dosyayı atın ve sıfırlayın",
         amendCommitWarning:
           "Değişiklik, {{sha}} “{{subject}}” yerine geçer. Zaten itilmişse, başkaları da buna sahip olabilir ve sizin zorla itmeniz gerekecektir, bu burada mevcut değildir.",
         replaceCommitConfirmation:
@@ -3471,7 +3639,8 @@ export const tr = {
         workingFilesCount: "Değişiklikler ({{count}})",
         conflictFilesCount: "Çatışmalar ({{count}})",
         remoteBranchesCount: "Uzak dallar ({{count}})",
-        uncommittedChangesCount: "Taahhüt edilmemiş {{count}} değişikliğiniz var.",
+        uncommittedChangesCount:
+          "Taahhüt edilmemiş {{count}} değişikliğiniz var.",
         applyStashConfirmation:
           "Stash@{ {{index}} } uygulayın ve başarılı bir uygulamadan sonra girişini kaldırın. Çatışmaların sizin katkınıza ihtiyacı olabilir.",
         removeStashConfirmation:
@@ -3545,7 +3714,8 @@ export const tr = {
         fetch3: "Gidip getirmek…",
         findACommitYouLostAndPut:
           "Kaybettiğiniz bir taahhüt bulun ve üzerine bir dal koyun. Bu, mevcut şubenizi veya dosyalarınızı değiştirmez. Ana bilgisayar 100'e kadar yerel yeniden günlük girişi döndürür.",
-        finishOrAbortTheCurrentGitOperation: "Önce mevcut Git işlemini bitirin veya iptal edin.",
+        finishOrAbortTheCurrentGitOperation:
+          "Önce mevcut Git işlemini bitirin veya iptal edin.",
         forceDeleteUnmergedBranch: "Birleştirilmemiş şubeyi silmeye zorla",
         gitToolsDiffFailedThisDiffCould:
           "GIT_TOOLS_DIFF_FAILED: Bu fark yüklenemedi. Dosyayı yenileyin ve tekrar seçin.",
@@ -3565,7 +3735,8 @@ export const tr = {
         mainlineParent: "Ana hat üst öğesi (yalnızca birleştirme işlemleri)",
         mergeRevertCaution:
           "Seçilen işlemi tersine çeviren yeni bir işlem oluşturun. Birleştirme taahhüdü için geçmişi kalması gereken üst öğeyi seçin.",
-        branchInOtherWorktree: "Bu dal başka bir çalışma ağacında kullanıma alındı.",
+        branchInOtherWorktree:
+          "Bu dal başka bir çalışma ağacında kullanıma alındı.",
         gitTools: "Git araçlar",
         gitToolsView: "Git araç görünümü",
         httpsOrSshUrl: "HTTPS veya SSH URL",
@@ -3585,7 +3756,8 @@ export const tr = {
         markResolved: "Çözüldü olarak işaretle",
         mergeIntoCurrentBranch: "Mevcut şubeyle birleştir",
         mergeIntoCurrentBranch2: "Mevcut şubeyle birleştir…",
-        messageOnlyNoStagedChangesIncluded: "Yalnızca mesaj; aşamalı değişiklik dahil değildir.",
+        messageOnlyNoStagedChangesIncluded:
+          "Yalnızca mesaj; aşamalı değişiklik dahil değildir.",
         modified: "Değiştirildi",
         more: "Daha Fazla",
         name: "Ad",
@@ -3608,7 +3780,8 @@ export const tr = {
         pruneStaleRemoteBranches: "Bayat uzak dalları budayın",
         push: "İtmek:",
         rebaseCurrentBranch: "Mevcut dalı yeniden temellendir",
-        rebaseCurrentBranchOntoThis: "Mevcut şubeyi bunun üzerine yeniden temellendirin…",
+        rebaseCurrentBranchOntoThis:
+          "Mevcut şubeyi bunun üzerine yeniden temellendirin…",
         recoverCommit: "Taahhüdü kurtar",
         recovery: "İyileşmek",
         recoveryBranch: "Kurtarma şubesi",
@@ -3618,7 +3791,8 @@ export const tr = {
         remoteBranches: "Uzak şubeler (",
         remotes: "Uzaktan kumandalar",
         removeRemote: "Uzaktan kumandayı kaldır",
-        removeThisLocalTagRemoteTagsAre: "Bu yerel etiketi kaldırın. Uzak etiketler değişmedi.",
+        removeThisLocalTagRemoteTagsAre:
+          "Bu yerel etiketi kaldırın. Uzak etiketler değişmedi.",
         removeThisRemoteConfigurationAndItsRemote:
           "Bu uzaktan yapılandırmayı ve uzaktan izleme referanslarını kaldırın. Uzak depo değişmedi.",
         remove: "Kaldırmak…",
@@ -3648,14 +3822,16 @@ export const tr = {
         selectAFileToReviewItsWorking:
           "Çalışan veya aşamalı değişikliklerini gözden geçirmek için bir dosya seçin.",
         selectView: "Görünümü seç",
-        showingLastLoadedRepositoryData: "Son yüklenen depo verileri gösteriliyor.",
+        showingLastLoadedRepositoryData:
+          "Son yüklenen depo verileri gösteriliyor.",
         softMovesHeadAndKeepsStagedAnd:
           "Soft, HEAD'i hareket ettirir ve aşamalı ve çalışan düzenlemeleri korur. Karışık ayrıca düzenlemeleri de kaldırır. Sabit, izlenen aşamalı ve çalışan dosyaların yerini alır; bu düzenlemeler kalıcı olarak kaybolabilir.",
         someFilesMayHaveChangedRefreshAnd:
           "Bazı dosyalar değişmiş olabilir. Yeniden denemeden önce dizini yenileyin ve inceleyin.",
         stage: "Sahne",
         stageAll: "Tümünü sahnele",
-        stageAtLeastOneFileBeforeCommitting: "İşlemden önce en az bir dosyayı hazırlayın.",
+        stageAtLeastOneFileBeforeCommitting:
+          "İşlemden önce en az bir dosyayı hazırlayın.",
         stageFile: "Aşama dosyası",
         stageHunk: "Sahne iri parça",
         staged: "Aşamalı",
@@ -3667,11 +3843,13 @@ export const tr = {
         tags: "Etiketler",
         tagsAreLocalToThisComputerS:
           "Etiketler bu bilgisayarın deposunda yereldir; Etiketleri itmek burada mevcut değildir.",
-        theCommitMessageIsTooLongOr: "Taahhüt mesajı çok uzun veya boş karakterler içeriyor.",
+        theCommitMessageIsTooLongOr:
+          "Taahhüt mesajı çok uzun veya boş karakterler içeriyor.",
         theCurrentBranchCannotBeDeleted: "Geçerli dal silinemez.",
         theCurrentBranchReceivesTheSelectedHistory:
           "Geçerli şube seçilen geçmişi alır. Önce tamamlanmamış değişiklikleri kaydedin veya saklayın. Çatışmaların sizin katkınıza ihtiyacı olabilir.",
-        theSummaryMustBeOneLineWithout: "Özet, boş karakterler içermeyen bir satır olmalıdır.",
+        theSummaryMustBeOneLineWithout:
+          "Özet, boş karakterler içermeyen bir satır olmalıdır.",
         thereIsNoCommitToAmend: "Değiştirme taahhüdü yok.",
         thisComputerSAmbleNeedsAnUpdate:
           "Bu bilgisayarın Amble yerel Git araçlarını kullanabilmesi için bir güncellemeye ihtiyacı var. Geçmiş, Çalışma Ağaçları ve Çekme isteği kullanılabilir durumda kalır.",
@@ -3692,7 +3870,8 @@ export const tr = {
           "Zaten itilmişse, başkaları buna sahip olabilir ve sizin zorla itmeniz gerekecektir, bu burada mevcut değildir.",
         allFiles: "‹ Tüm dosyalar",
         replayAbortReplay: "Tekrar oynatmayı iptal et…",
-        replayAnEmptyCommitNeedsYourChoice: "Boş bir işlemin sizin seçiminize ihtiyacı var",
+        replayAnEmptyCommitNeedsYourChoice:
+          "Boş bir işlemin sizin seçiminize ihtiyacı var",
         replayApplyTheReviewedVersionToPathThrough:
           "İncelenen sürümü dosya sahibi aracılığıyla {{path}}'a uygulayın. Bulunmayan taraf dosyayı siler. Bu, işlemi aşamaz veya devam ettirmez.",
         replayBinaryVersion: "İkili versiyon",
@@ -3771,19 +3950,22 @@ export const tr = {
           "İncelenen kayıtlı planı {{branch}}'da {{head}}'den başlatın. Taahhüt kimlikleri değişebilir; ana bilgisayar bir kurtarma şubesine sahiptir.",
         replayTheCompletePlanIsTooLargeShorten:
           "Planın tamamı çok büyük. Kaydetmeden önce mesajlarını kısaltın.",
-        replayTheLastActionMayOrMayNot: "Son eylem tamamlanmış veya tamamlanmamış olabilir",
+        replayTheLastActionMayOrMayNot:
+          "Son eylem tamamlanmış veya tamamlanmamış olabilir",
         replayTheQualifiedReplayRuntimeIsUnavailableOn:
           "Nitelikli tekrar yürütme zamanı bu bilgisayarda kullanılamıyor.",
         replayTheRecoveryBranchIsKeptWhenThe:
           "Yeniden yazma işlemi tamamlandığında kurtarma dalı korunur.",
-        replayTheRepositoryChangedOutsideThisRewrite: "Depo bu yeniden yazmanın dışında değişti",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "Depo bu yeniden yazmanın dışında değişti",
         replayTheSavedPlanIsUnavailableInspectThe:
           "Kaydedilen plan kullanılamıyor. Yeniden oynatma durumunu inceleyin.",
         replayTheStoppedCommitIsUnavailableInspectThe:
           "Durdurulan taahhüt kullanılamıyor. Yeniden oynatma durumunu inceleyin.",
         replayThisComputerDoesNotSupportSavedReplay:
           "Bu bilgisayar kayıtlı yeniden oynatma planlarını desteklemiyor.",
-        replayThisRewriteWasInterrupted: "Bu yeniden yazma işlemi kesintiye uğradı",
+        replayThisRewriteWasInterrupted:
+          "Bu yeniden yazma işlemi kesintiye uğradı",
         replayThisSideDeletesTheFile: "Bu taraf dosyayı siler.",
         replayThisVersionIsUnavailable: "Bu sürüm mevcut değil.",
         replayUpstreamBoundary: "Yukarı akış sınırı",
@@ -3837,17 +4019,23 @@ export const tr = {
         replayStepsRemain_other: "{{count}} adım kaldı",
         replaySubjectUnavailable: "Konu kullanılamıyor",
         replaySavedOntoContext: "{{branch}} · {{head}} → {{onto}} üzerine",
-        replaySavedCommitCount: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
         replayRecoveryStartingTip:
           "Bir kurtarma dalı, yeniden yazma başladığında başlangıç ​​ipucunu tutar.",
         replayRecoveryBranchLabel: "Kurtarma şubesi",
         replayCurrentCommit: "Mevcut taahhüt: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "Bu kayıtlı planda {{count}} taahhüt",
-        replaySavedCommitCount_other: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
-        replaySavedCommitCount_zero: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
-        replaySavedCommitCount_two: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
-        replaySavedCommitCount_few: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
-        replaySavedCommitCount_many: "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount_other:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount_zero:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount_two:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount_few:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
+        replaySavedCommitCount_many:
+          "{{count}} bu kayıtlı planda taahhütte bulunuyor",
         stashReview: "Zulayı incele",
         stashFindLost: "Kayıp zulaları bulun",
         stashBackToList: "‹ Zulalar",
@@ -3857,7 +4045,8 @@ export const tr = {
         stashComponentLabel: "Saklama bileşeni",
         stashDateUnavailable: "Tarih mevcut değil",
         stashListedIndex: "Şu anda zula olarak listeleniyor {{index}}",
-        stashNotListed: "Bu nesne şu anda bir saklama alanı olarak listelenmiyor.",
+        stashNotListed:
+          "Bu nesne şu anda bir saklama alanı olarak listelenmiyor.",
         stashAmbiguousMembership:
           "Bu nesnenin birden fazla saklama girişi var. Saklama eylemleri için açık bir liste girişi seçin.",
         stashAbsentUntracked: "Bu zulanın izlenmeyen dosya bileşeni yok.",
@@ -3870,15 +4059,18 @@ export const tr = {
         stashScanAgain: "Tekrar tarayın",
         stashCandidatesOnPage: "Bu sayfada {{count}} kurtarma adayı",
         stashScanComplete: "Tarama tamamlandı.",
-        stashScanPartial: "Bu tarama kısmidir. Daha fazla tutulan nesne mevcut olabilir.",
+        stashScanPartial:
+          "Bu tarama kısmidir. Daha fazla tutulan nesne mevcut olabilir.",
         stashScanInspectedCount: "{{count}} nesne incelendi.",
         stashScanExpired:
           "Bu kurtarma taramasının süresi doldu. Kurtarmadan önce yeni bir taramayı inceleyin.",
         stashScanCandidateMissing: "Bu aday mevcut kurtarma taramasında yok.",
         stashRecoveryUnsupported:
           "Bu bilgisayar adayları inceleyebilir ancak zula kurtarmayı desteklemez.",
-        stashRecoveryEmpty: "Bu taramada kurtarılabilir hiçbir saklama nesnesi bulunamadı.",
-        stashRecoveryPartialEmpty: "Bu kısmi sayfada aday yok. Tarama tamamlanmadı.",
+        stashRecoveryEmpty:
+          "Bu taramada kurtarılabilir hiçbir saklama nesnesi bulunamadı.",
+        stashRecoveryPartialEmpty:
+          "Bu kısmi sayfada aday yok. Tarama tamamlanmadı.",
         stashPagePrevious: "Önceki sayfa",
         stashPageNext: "Sonraki sayfa",
         stashRecoveryStored:
@@ -3892,7 +4084,8 @@ export const tr = {
         stashComponentUnavailable: "Bu zula o bileşeni içermiyor.",
         stashScanStale:
           "Bu kurtarma taraması değişti veya süresi doldu. Kurtarmadan önce yeni bir taramayı inceleyin.",
-        stashCursorInvalid: "Bu sayfa imleci artık geçerli değil. Yeni bir tarama başlatın.",
+        stashCursorInvalid:
+          "Bu sayfa imleci artık geçerli değil. Yeni bir tarama başlatın.",
         stashCandidateIneligible:
           "Bu aday mevcut taramaya uygun değil. Yeni bir taramayı inceleyin.",
         stashRecoveryUnknown:
@@ -3919,7 +4112,8 @@ export const tr = {
         refsUpstreamMissing: "Yukarı akış eksik: {{ref}}",
         refsNoUpstream: "Yukarı akış yapılandırılmamış.",
         refsUpstreamDivergence: "{{ahead}} önde, {{behind}} nehrin yukarısında",
-        refsBaseDivergence: "Seçilen üssün {{ahead}} ilerisinde, {{behind}} gerisinde",
+        refsBaseDivergence:
+          "Seçilen üssün {{ahead}} ilerisinde, {{behind}} gerisinde",
         refsNoCommonAncestor: "Ortak ata yok",
         refsProtected: "Depo politikasıyla korunuyor",
         refsUnprotected: "Depo politikası tarafından korunmuyor",
@@ -3943,9 +4137,12 @@ export const tr = {
           "Mevcut referans sayfasından seçim yapın. Çağrı, seçtiğiniz yukarı akışı korur.",
         trackingStale:
           "Referans ayrıntıları değişti. Bu izleme değişikliğini yenileyin ve tekrar inceleyin.",
-        trackingLocalRequired: "İzlemeyi yapılandırmak için yerel bir şube seçin.",
-        trackingUpstreamRequired: "Referans listesinden bir yukarı akış şubesi seçin.",
-        trackingInvalidUpstream: "Taahhüt değeri farklı bir yerel veya uzak şube seçin.",
+        trackingLocalRequired:
+          "İzlemeyi yapılandırmak için yerel bir şube seçin.",
+        trackingUpstreamRequired:
+          "Referans listesinden bir yukarı akış şubesi seçin.",
+        trackingInvalidUpstream:
+          "Taahhüt değeri farklı bir yerel veya uzak şube seçin.",
         trackingNoUpstream: "Bu dalın kaldırılacak yukarı akışı yok.",
         refsInvalidQuery: "HEAD veya geçerli bir tam referans adı girin.",
         refsBaseLabel: "Karşılaştırma tabanı",
@@ -3955,21 +4152,30 @@ export const tr = {
         reflogContext: "{{ref}} için {{oid}}'de yeniden kayıt yapın",
         refsUnavailable: "Kullanılamıyor",
         reflogObservedCount: "{{count}} yeniden günlük girişi gözlemlendi",
-        reflogBounded: "Bu reflog gözlemi sınırlıdır. Daha eski girişler mevcut olabilir.",
+        reflogBounded:
+          "Bu reflog gözlemi sınırlıdır. Daha eski girişler mevcut olabilir.",
         reflogNoEntriesPage: "Bu reflog sayfasında giriş yok.",
-        refsPageCount_zero: "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
-        refsPageCount_one: "Bu sayfada {{count}} referans; {{total}} bu gözlemde",
-        refsPageCount_two: "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
-        refsPageCount_few: "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
-        refsPageCount_many: "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
-        refsPageCount_other: "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_zero:
+          "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_one:
+          "Bu sayfada {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_two:
+          "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_few:
+          "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_many:
+          "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
+        refsPageCount_other:
+          "Bu sayfadaki {{count}} referans; {{total}} bu gözlemde",
         reflogObservedCount_zero: "{{count}} yeniden günlük girişi gözlemlendi",
         reflogObservedCount_one: "{{count}} yeniden günlük girişi gözlemlendi",
         reflogObservedCount_two: "{{count}} yeniden günlük girişi gözlemlendi",
         reflogObservedCount_few: "{{count}} yeniden günlük girişi gözlemlendi",
         reflogObservedCount_many: "{{count}} yeniden günlük girişi gözlemlendi",
-        reflogObservedCount_other: "{{count}} yeniden günlük girişi gözlemlendi",
-        refsNameUnsupported: "Bu referans adı için ada dayalı işlemler kullanılamaz.",
+        reflogObservedCount_other:
+          "{{count}} yeniden günlük girişi gözlemlendi",
+        refsNameUnsupported:
+          "Bu referans adı için ada dayalı işlemler kullanılamaz.",
         worktreesManagedOnly:
           "Burada yalnızca kayıtlı bağlantılı çalışma ağaçları kilit değişikliklerini destekler.",
         worktreesInspectionRequired:
@@ -4026,7 +4232,8 @@ export const tr = {
         submodules: "Alt modüller",
         submodulesScope:
           "Bu ana depo tarafından kaydedilen alt modüller. Yerel ödeme, bu bilgisayarda zaten mevcut olan nesneleri kullanır.",
-        submodulesEmpty: "Bu sayfada ebeveyn tarafından kaydedilen alt modül yok.",
+        submodulesEmpty:
+          "Bu sayfada ebeveyn tarafından kaydedilen alt modül yok.",
         submodulesPageCount:
           "Bu sayfadaki {{count}} alt modüller; {{total}} bu gözlemde kaydedildi",
         submoduleNotInitialized: "Başlatılmadı",
@@ -4035,34 +4242,44 @@ export const tr = {
         submoduleCurrentCommit: "Mevcut taahhüt: {{oid}}",
         submoduleRecordedCommit: "Ebeveyn tarafından kaydedilen kayıt: {{oid}}",
         submoduleIndexCommit: "Dizin gitlink taahhüdü: {{oid}}",
-        submoduleIndexConflict: "Ana dizin bu alt modül için çözülmemiş aşamalara sahiptir.",
+        submoduleIndexConflict:
+          "Ana dizin bu alt modül için çözülmemiş aşamalara sahiptir.",
         submoduleConfiguredBranch: "Yapılandırılmış şube: {{ref}}",
         submoduleReviewRecorded: "Kaydedilen taahhüdü inceleyin",
         submoduleReviewIndex: "Dizin kaydetmeyi gözden geçirin",
-        submoduleReviewRecordedPath: "{{path}} için kaydedilen işlemi inceleyin",
+        submoduleReviewRecordedPath:
+          "{{path}} için kaydedilen işlemi inceleyin",
         submoduleReviewIndexPath: "{{path}} için dizin işlemeyi inceleyin",
         submoduleCheckoutRecorded: "Kayıtlı işleme göz atın",
         submoduleCheckoutIndex: "Dizin taahhüdüne göz atın",
         submoduleCheckoutEffect:
           "{{oid}} adresinde {{path}}'a göz atın. Bu, alt modülün çalışma dosyalarını değiştirir ve HEAD'ini ayırır. Ana havuzun HEAD ve dizini korunur. Yalnızca yerel nesneler kullanılır.",
-        submoduleResolveIndex: "Bu alt modülü incelemeden önce ana dizin çakışmasını çözün.",
+        submoduleResolveIndex:
+          "Bu alt modülü incelemeden önce ana dizin çakışmasını çözün.",
         submoduleInitializationUnavailable:
           "Bu alt modül başlatılmadı. Yerel ödeme bunu başlatamıyor.",
-        submoduleCheckoutDenied: "Bu alt modül ödemesi bu proje için kullanılamıyor.",
+        submoduleCheckoutDenied:
+          "Bu alt modül ödemesi bu proje için kullanılamıyor.",
         submodulePreserveChanges:
           "Bir taahhüdü kontrol etmeden önce alt modülün kaydedilmemiş değişikliklerini koruyun.",
-        submoduleCurrentUnavailable: "Alt modülün geçerli taahhüdü kullanılamıyor.",
-        submoduleNoTarget: "Bu gözlemin söz konusu hedef için uygun bir taahhüdü yok.",
+        submoduleCurrentUnavailable:
+          "Alt modülün geçerli taahhüdü kullanılamıyor.",
+        submoduleNoTarget:
+          "Bu gözlemin söz konusu hedef için uygun bir taahhüdü yok.",
         submoduleStale:
           "Alt modül ayrıntıları değiştirildi. Bu ödemeyi yenileyin ve tekrar inceleyin.",
         submoduleInspectAgain:
           "Bu ödemeyi tekrar denemeden önce yeni alt modül ayrıntılarını inceleyin.",
-        submoduleUnknown: "Ödeme sonucu bilinmiyor. Tekrar denemeden önce alt modülü inceleyin.",
-        submoduleUnsupported: "Bu bilgisayar yerel alt modül kontrolünü desteklemiyor.",
+        submoduleUnknown:
+          "Ödeme sonucu bilinmiyor. Tekrar denemeden önce alt modülü inceleyin.",
+        submoduleUnsupported:
+          "Bu bilgisayar yerel alt modül kontrolünü desteklemiyor.",
         submoduleDirty:
           "Bir taahhüdü kontrol etmeden önce alt modülün kaydedilmemiş değişikliklerini koruyun ve dizin çakışmalarını çözün.",
-        submoduleTargetUnavailable: "Seçilen taahhüt bu alt modülde yerel olarak mevcut değil.",
-        submoduleRecursionUnavailable: "Özyinelemeli alt modül kontrolü burada mevcut değildir.",
+        submoduleTargetUnavailable:
+          "Seçilen taahhüt bu alt modülde yerel olarak mevcut değil.",
+        submoduleRecursionUnavailable:
+          "Özyinelemeli alt modül kontrolü burada mevcut değildir.",
         submoduleMetadataDenied:
           "Alt modül meta verileri bu projenin mevcut erişimiyle kullanılamıyor.",
         submoduleInvalidObservation:
@@ -4083,7 +4300,8 @@ export const tr = {
           "Bu sayfadaki {{count}} alt modüller; {{total}} bu gözlemde kaydedildi",
         lfsFileDetails: "LFS dosya ayrıntıları",
         lfsClose: "Kapat",
-        lfsScope: "Ağla iletişime geçilmedi. LFS aracının kullanılabilirliği kontrol edilmedi.",
+        lfsScope:
+          "Ağla iletişime geçilmedi. LFS aracının kullanılabilirliği kontrol edilmedi.",
         lfsOrdinary: "Sıradan içerik",
         lfsPointerLike: "Dizin LFS özelliği olmayan işaretçi benzeri içerik",
         lfsPointerContent: "LFS işaretçi içeriği",
@@ -4129,7 +4347,8 @@ export const tr = {
         settingsAutoCrlf: "Satır sonu dönüşümü",
         settingsSafeCrlf: "Hat bitiş güvenliği",
         settingsDefaultBranch: "Yeni depolar için varsayılan dal",
-        settingsInspectAgain: "Başka bir değişiklik yapmadan önce yeni depo ayarlarını inceleyin.",
+        settingsInspectAgain:
+          "Başka bir değişiklik yapmadan önce yeni depo ayarlarını inceleyin.",
         settingsStale:
           "Depo ayarları değiştirildi. Bu değişikliği yenileyip tekrar gözden geçirin.",
         settingsExpired:
@@ -4140,8 +4359,10 @@ export const tr = {
           "Worktree ayarları güvenli bir şekilde gözlemlenemedi. Düzenleme kullanılamıyor.",
         settingsInvalid:
           "Bu ayar için geçerli bir değer girin veya depo-yerel değerini açıkça kaldırın.",
-        settingsUnchanged: "Farklı bir değer seçin veya depo yerel ayarını kaldırın.",
-        settingsUnsupported: "Bu bilgisayar depo-yerel ayar değişikliklerini desteklemiyor.",
+        settingsUnchanged:
+          "Farklı bir değer seçin veya depo yerel ayarını kaldırın.",
+        settingsUnsupported:
+          "Bu bilgisayar depo-yerel ayar değişikliklerini desteklemiyor.",
         settingsRemove: "Depo-yerel değerini kaldır",
         settingsSave: "Depo-yerel değerini kaydet",
         settingsRemoveEffect:
@@ -4162,19 +4383,23 @@ export const tr = {
         settingsInvalidValue: "Kullanılamıyor: geçersiz değer",
         settingsWorktreeValue: "Çalışma ağacı değeri",
         settingsEdit: "Depo-yerel değerini düzenleyin",
-        settingsWorktreeDisabled: "Çalışma ağacı yapılandırması devre dışı bırakıldı.",
+        settingsWorktreeDisabled:
+          "Çalışma ağacı yapılandırması devre dışı bırakıldı.",
         settingsWorktreeOverride:
           "Worktree değerleri depo yerel değerlerini geçersiz kılabilir. Burada düzenlenmiyorlar.",
         settingsObservedScope:
           "Bunlar, etkin genel ayarlar değil, depodaki ve ilgili çalışma ağacı yapılandırma dosyalarındaki değerlerdir.",
-        settingsIncludes: "Dahil edilen yapılandırma dosyaları algılandı ancak değerleri okunmadı.",
+        settingsIncludes:
+          "Dahil edilen yapılandırma dosyaları algılandı ancak değerleri okunmadı.",
         settingsPending: "Bir depo işlemi sürüyor.",
-        settingsDenied: "Depo ayarları bu projenin mevcut erişimiyle kullanılamıyor.",
+        settingsDenied:
+          "Depo ayarları bu projenin mevcut erişimiyle kullanılamıyor.",
         settingsUnknown:
           "Ayar değişikliği sonucu bilinmiyor. Başka bir değişiklik yapmadan önce yeni depo ayarlarını inceleyin.",
       },
       label: "GitHub",
-      subtitle: "Değişiklikler, geçmiş, şubeler, çalışma ağaçları ve çekme istekleri",
+      subtitle:
+        "Değişiklikler, geçmiş, şubeler, çalışma ağaçları ve çekme istekleri",
       section: "GitHub görünüm",
       notGit:
         "GitHub kontrolleri bir Git deposuna ihtiyaç duyar. Dosyalar Explorer'da kullanılabilir durumda kalır.",
@@ -4193,7 +4418,8 @@ export const tr = {
       currentBranch: "Mevcut şube",
       upToDate: "{{upstream}} ile güncel",
       selectCommit: "Bir taahhüt seçin",
-      selectCommitHint: "Değişikliklerini gözden geçirmek için geçmişten bir taahhüt seçin.",
+      selectCommitHint:
+        "Değişikliklerini gözden geçirmek için geçmişten bir taahhüt seçin.",
       loading: "Depo yükleniyor…",
       retry: "Yeniden Dene",
       refresh: "Yenile",
@@ -4204,7 +4430,8 @@ export const tr = {
         back: "Depoya geri dön",
         allTopics: "Tüm konular",
         search: "Git yardımını arayın",
-        noResults: "Hiçbir konu eşleşmiyor. Bir Git komutunu veya daha kısa bir cümleyi deneyin.",
+        noResults:
+          "Hiçbir konu eşleşmiyor. Bir Git komutunu veya daha kısa bir cümleyi deneyin.",
         language:
           "Git kılavuzlar şu anda İngilizcedir. Örnekler terminal komutlarını açıklamaktadır; onları çalıştırmazlar.",
         inAmble: "Amble içinde",
@@ -4217,8 +4444,10 @@ export const tr = {
         related: "İlgili konular",
         loading: "Git yardım yükleniyor…",
       },
-      offline: "Bilgisayar bağlantısı kesildi. Bilinen son depo verileri gösteriliyor.",
-      statusError: "Depo durumu yüklenemedi. Yeniden denemek için Yenile'yi kullanın.",
+      offline:
+        "Bilgisayar bağlantısı kesildi. Bilinen son depo verileri gösteriliyor.",
+      statusError:
+        "Depo durumu yüklenemedi. Yeniden denemek için Yenile'yi kullanın.",
       detachedHead: "Müstakil BAŞLIK",
       uncommitted: "Taahhüt edilmemiş değişiklikler",
       syncStatus: "{{ahead}} önde · {{behind}} geride {{upstream}}",
@@ -4238,8 +4467,10 @@ export const tr = {
       remote: "Uzak",
       branchSync: "{{ahead}} önde · {{behind}} uzaktan kumandanın arkasında",
       noCommits: "Bu görünümle eşleşen taahhüt yok.",
-      historyLimit: "Temelden ve en son 10 temel taahhütten önce yapılan taahhütler.",
-      historyUnsupported: "Taahhüt geçmişini görüntülemek için bilgisayarı güncelleyin.",
+      historyLimit:
+        "Temelden ve en son 10 temel taahhütten önce yapılan taahhütler.",
+      historyUnsupported:
+        "Taahhüt geçmişini görüntülemek için bilgisayarı güncelleyin.",
       historyError: "Taahhüt geçmişi yüklenemedi.",
       switchBranch: "Şubeyi değiştir",
       searchBranches: "Yerel ve uzak şubeleri arayın",
@@ -4261,7 +4492,8 @@ export const tr = {
       archivesArchiveUnavailable:
         "Mevcut, yönetilen, kilidi açılmış bağlantılı bir çalışma ağacı incelenene kadar arşivleme kullanılamaz.",
       worktreesTitle: "Amble çalışma ağaçları",
-      worktreesScope: "Bu proje için çalışma alanları bu bilgisayarda Amble'de kayıtlı.",
+      worktreesScope:
+        "Bu proje için çalışma alanları bu bilgisayarda Amble'de kayıtlı.",
       worktree: "Çalışma Ağacı",
       localCheckout: "Yerel çalışma alanı",
       newWorkspace: "Yeni",
@@ -4336,7 +4568,8 @@ export const tr = {
       sending: "Geri bildirim gönderiliyor ({{count}})",
       chooseAgent: "Bir temsilci seçin",
       sent: "Geri bildirim {{recipient}} adresine gönderildi",
-      "no-agents": "Geri bildirim göndermek için bu çalışma alanında bir temsilci sekmesi açın.",
+      "no-agents":
+        "Geri bildirim göndermek için bu çalışma alanında bir temsilci sekmesi açın.",
       disconnected: "Geri bildirim göndermek için toplantı sahibine bağlanın.",
       "no-context": "Kaydedilen yorumlar artık bu farkla eşleşmiyor.",
       failed: "Geri bildirim gönderilemedi. Tekrar deneyin.",
@@ -4372,7 +4605,8 @@ export const tr = {
     displayUsed: "Kullanılmış",
     displayRemaining: "Geriye kalan",
     showInSidebar: "Kenar çubuğunda özet",
-    showInSidebarHint: "Sabitlenmiş pencereler kenar çubuğu altbilgisinde gösterilir",
+    showInSidebarHint:
+      "Sabitlenmiş pencereler kenar çubuğu altbilgisinde gösterilir",
     runToRefresh: "Yenilemek için {{command}} komutunu çalıştırın.",
     signInAgain: "Tekrar oturum açın.",
     loginRejected: "Giriş reddedildi (HTTP {{status}}). {{remedy}}",
@@ -4469,7 +4703,8 @@ export const tr = {
     enableBuiltInDaemon: "Yerleşik arka plan programını etkinleştir",
     projects: "Projeler",
     projectList: {
-      hostLoadFailed: "{{hostName}} ana bilgisayarından projeler yüklenemedi: {{message}}",
+      hostLoadFailed:
+        "{{hostName}} ana bilgisayarından projeler yüklenemedi: {{message}}",
       editProject: "{{projectName}} düzenle",
     },
     groupInfo: "{{title}} Hakkında",
@@ -4520,15 +4755,19 @@ export const tr = {
         sources: {
           explorerFiles: {
             label: "Explorer kenar çubuğunda bir dosyaya tıklamak",
-            description: "Explorer kenar çubuğunda çalışmanızın yanında seçilen dosyaları açın",
+            description:
+              "Explorer kenar çubuğunda çalışmanızın yanında seçilen dosyaları açın",
           },
           diffs: {
-            label: "Explorer kenar çubuğundaki veya bir sohbetteki bir değişikliği tıklamak",
-            description: "Explorer'daki farkları ve işinizin yanındaki temsilci konuşmalarını açın",
+            label:
+              "Explorer kenar çubuğundaki veya bir sohbetteki bir değişikliği tıklamak",
+            description:
+              "Explorer'daki farkları ve işinizin yanındaki temsilci konuşmalarını açın",
           },
           chatFiles: {
             label: "Temsilci sohbetinde bir dosyaya tıklamak",
-            description: "Konuşmanın yanında dosya bağlantılarını ve araç çağrısı dosyalarını açın",
+            description:
+              "Konuşmanın yanında dosya bağlantılarını ve araç çağrısı dosyalarını açın",
           },
           diffFiles: {
             label: "Bir farktaki bir dosyaya tıklamak",
@@ -4540,7 +4779,8 @@ export const tr = {
           },
           pullRequests: {
             label: "Explorer kenar çubuğunda bir çekme isteğine tıklamak",
-            description: "Değişikliklerin yanında çekme isteği ayrıntılarını açın",
+            description:
+              "Değişikliklerin yanında çekme isteği ayrıntılarını açın",
           },
           serviceUrls: {
             label: "Bir betiğin hizmetine tıklamak URL",
@@ -4565,8 +4805,10 @@ export const tr = {
       title: "Bildirimler",
       enabled: {
         label: "Bildirimleri etkinleştir",
-        description: "Bu cihazdaki aracılardan, terminallerden ve eklentilerden bildirim alın",
-        pausedDescription: "Bu cihazda eklentiler dahil tüm bildirimler duraklatıldı",
+        description:
+          "Bu cihazdaki aracılardan, terminallerden ve eklentilerden bildirim alın",
+        pausedDescription:
+          "Bu cihazda eklentiler dahil tüm bildirimler duraklatıldı",
       },
       events: {
         title: "Olaylar",
@@ -4597,7 +4839,8 @@ export const tr = {
           label: "Eklenti bildirimleri",
           description: "Yüklü eklentilerin bildirim göndermesine izin ver",
         },
-        empty: "Yüklü eklentiler burada görünür, böylece bunları tek tek sessize alabilirsiniz",
+        empty:
+          "Yüklü eklentiler burada görünür, böylece bunları tek tek sessize alabilirsiniz",
       },
       legacyHostTitle: "Aktarma tercihleri ​​için ana bilgisayarı güncelleyin",
       legacyHostHint:
@@ -4644,7 +4887,8 @@ export const tr = {
       },
       delivery: {
         title: "Teslimat durumu",
-        disconnected: "Bildirim değişikliklerini uygulamak için bu bilgisayarı yeniden bağlayın.",
+        disconnected:
+          "Bildirim değişikliklerini uygulamak için bu bilgisayarı yeniden bağlayın.",
         oldHost:
           "Bildirim ayarlarını kullanmak için bu bilgisayarın Amble ana bilgisayarını güncelleyin.",
       },
@@ -4688,9 +4932,12 @@ export const tr = {
         loading: "Başlangıç ​​ayarı yükleniyor...",
         saving: "Kaydediliyor...",
         development: "Yüklü masaüstü uygulamasında kullanılabilir",
-        approval: "macOS Sistem Ayarları > Genel > Giriş Öğeleri'nde Amble'ye izin ver",
-        blocked: "Windows Ayarlar > Uygulamalar > Başlangıç'ta Amble'yi etkinleştirin",
-        loadFailed: "Başlangıç ​​ayarı yüklenemedi. Tekrar deneyin. (DESKTOP_STARTUP_READ_FAILED)",
+        approval:
+          "macOS Sistem Ayarları > Genel > Giriş Öğeleri'nde Amble'ye izin ver",
+        blocked:
+          "Windows Ayarlar > Uygulamalar > Başlangıç'ta Amble'yi etkinleştirin",
+        loadFailed:
+          "Başlangıç ​​ayarı yüklenemedi. Tekrar deneyin. (DESKTOP_STARTUP_READ_FAILED)",
         saveFailed:
           "Başlangıç ​​ayarı değiştirilemedi. Tekrar deneyin. (DESKTOP_STARTUP_SAVE_FAILED)",
         retry: "Yeniden Dene",
@@ -4701,7 +4948,8 @@ export const tr = {
         hint: "Her 5 saatte bir kontrol edin ve bu bilgisayara Amble-desteklenen güncellemeleri yükleyin. Çalışan oturumlar ve özel CLI komutlar değişmeden kalır.",
         loading: "Bu bilgisayarın güncelleme ayarı yükleniyor…",
         saving: "Kaydediliyor…",
-        offline: "Otomatik güncellemeleri değiştirmek için bu bilgisayara bağlanın.",
+        offline:
+          "Otomatik güncellemeleri değiştirmek için bu bilgisayara bağlanın.",
         unavailable:
           "Bu bilgisayarın güncelleme ayarı yüklenemedi. Tekrar denemek için yeniden bağlanın.",
         failed:
@@ -4906,8 +5154,10 @@ export const tr = {
               capabilities: "Yetenekler ve Erişim",
             },
             noIssues: "{{version}} sürümünün incelenmesinde sorun bulunamadı.",
-            notesCount: "{{count}} sürüm {{version}} için inceleme notları bulundu.",
-            unreviewedSummary: "Bu sürüm henüz tam yapılandırılmış incelemeyi tamamlamadı.",
+            notesCount:
+              "{{count}} sürüm {{version}} için inceleme notları bulundu.",
+            unreviewedSummary:
+              "Bu sürüm henüz tam yapılandırılmış incelemeyi tamamlamadı.",
             reviewPr: "PR'u İncele",
             baselineTitle: "{{date}} tarihinde incelendi",
             baselineBody:
@@ -4931,7 +5181,8 @@ export const tr = {
       screens: {
         open: "Aç",
         offline: "Eklenti ayarlarını açmak için bu ana bilgisayara bağlanın.",
-        update: "Eklenti ayarlarını kullanmak için bu ana bilgisayarı güncelleyin.",
+        update:
+          "Eklenti ayarlarını kullanmak için bu ana bilgisayarı güncelleyin.",
         unavailable: "Bu eklenti ayarları ekranı kullanılamıyor.",
         backToPlugins: "Eklentilere geri dön",
       },
@@ -5005,9 +5256,11 @@ export const tr = {
       removeConfirmLocalMessage: "Ayarları silinir. Klasörü diskte kalır.",
       states: {
         offlineTitle: "Eklenti ana bilgisayarı çevrimdışı",
-        offlineDescription: "Eklentilerini yönetmek için bu ana bilgisayara yeniden bağlanın.",
+        offlineDescription:
+          "Eklentilerini yönetmek için bu ana bilgisayara yeniden bağlanın.",
         updateTitle: "Eklentileri yönetmek için bu ana bilgisayarı güncelleyin",
-        sourceUpdateTitle: "Eklentileri yüklemek için bu ana bilgisayarı güncelleyin",
+        sourceUpdateTitle:
+          "Eklentileri yüklemek için bu ana bilgisayarı güncelleyin",
         loading: "Eklentiler yükleniyor…",
         errorTitle: "Eklentiler yüklenemiyor",
         retry: "Yeniden Dene",
@@ -5052,7 +5305,8 @@ export const tr = {
       modelHint:
         "Sadece bu model kullanılmaktadır. Başarısız olursa, Amble başka bir modeli denemez",
       instructions: "Talimatlar",
-      instructionsHint: "Bu ana makinede oluşturulan tüm meta verilere uygulandı",
+      instructionsHint:
+        "Bu ana makinede oluşturulan tüm meta verilere uygulandı",
       instructionsPlaceholder:
         "Örnek: Basitleştirilmiş Çince yazın. Başlıklar ve taahhütler arasında ifadelerin tutarlı olmasını sağlayın. Uzun tire kullanmayın.",
       docs: "Dokümanlar",
@@ -5099,7 +5353,8 @@ export const tr = {
         savedKeyPlaceholder: "Kaydedildi",
         missingKey: "API anahtarı eksik",
         baseUrl: "Baz URL",
-        baseUrlHint: "OpenAI uyumlu sunucular için. OpenAI kullanmak için boş bırakın.",
+        baseUrlHint:
+          "OpenAI uyumlu sunucular için. OpenAI kullanmak için boş bırakın.",
       },
       models: {
         loading: "Ses modelleri yükleniyor...",
@@ -5116,7 +5371,8 @@ export const tr = {
         delete: "Sil",
         deleteAction: "{{label}}'ı sil",
         deleteTitle: "{{label}} silinsin mi?",
-        deleteMessage: "Bu {{size}}'ı serbest bırakır. Daha sonra tekrar indirebilirsiniz.",
+        deleteMessage:
+          "Bu {{size}}'ı serbest bırakır. Daha sonra tekrar indirebilirsiniz.",
         languages: "{{label}} dil",
         moreLanguages: "{{languages}} ve {{count}} tane daha",
       },
@@ -5144,7 +5400,8 @@ export const tr = {
         },
       },
       hostedSection: "Barındırılan ses",
-      hostedNoComputer: "Barındırılan ses iznini görmek için bir bilgisayar bağlayın.",
+      hostedNoComputer:
+        "Barındırılan ses iznini görmek için bir bilgisayar bağlayın.",
       hostedUnknown: "Bu bilgisayar, barındırılan ses iznini bildirmiyor.",
       hostedUnlimited: "{{computerName}} planınıza dahil.",
       hostedRemaining: "{{computerName}} için {{minutes}} dakika kaldı.",
@@ -5208,7 +5465,8 @@ export const tr = {
         description:
           "Aynı profili kullanan sekmeler, oturum açma işlemlerini ve site verilerini paylaşır",
         defaultHint: "Yeni tarayıcı sekmeleri tarafından kullanılıyor",
-        defaultWithTabsHint: "Yeni tarayıcı sekmeleri tarafından kullanılıyor · {{count}} açık",
+        defaultWithTabsHint:
+          "Yeni tarayıcı sekmeleri tarafından kullanılıyor · {{count}} açık",
         openTabs: "{{count}} açık",
         clear: "Tarayıcı verilerini temizle",
         clearData: "Verileri temizle",
@@ -5238,17 +5496,20 @@ export const tr = {
       defaultSend: {
         label: "Varsayılan gönderme",
         descriptions: {
-          interrupt: "Aracı çalışırken Enter kesintiye uğrar. Command/Ctrl+Enter kuyrukları.",
+          interrupt:
+            "Aracı çalışırken Enter kesintiye uğrar. Command/Ctrl+Enter kuyrukları.",
           steer:
             "Temsilci çalışırken Enter aktif dönüşü yönlendirir. Command/Ctrl+Enter kuyrukları.",
-          queue: "Aracı çalışırken kuyruklara girin. Command/Ctrl+Enter gönderilir.",
+          queue:
+            "Aracı çalışırken kuyruklara girin. Command/Ctrl+Enter gönderilir.",
         },
         commandEnterDescriptions: {
           interrupt:
             "Aracı çalışırken, {{modifier}}+Enter kesintiye uğrar. Enter yeni bir satır ekler.",
           steer:
             "Temsilci çalışırken, {{modifier}}+Enter aktif dönüşü yönlendirir. Enter yeni bir satır ekler.",
-          queue: "Aracı çalışırken, {{modifier}}+Kuyruklara girin. Enter yeni bir satır ekler.",
+          queue:
+            "Aracı çalışırken, {{modifier}}+Kuyruklara girin. Enter yeni bir satır ekler.",
         },
         options: {
           interrupt: "Yarıda Kes",
@@ -5288,7 +5549,8 @@ export const tr = {
       },
       chatDisplay: {
         label: "Sohbet ekranı",
-        description: "Sohbette bir temsilcinin ne kadar işinin olduğu gösteriliyor",
+        description:
+          "Sohbette bir temsilcinin ne kadar işinin olduğu gösteriliyor",
         options: {
           full: "Tam dolu",
           collapseToolCalls: "Araç çağrılarını daralt",
@@ -5333,7 +5595,8 @@ export const tr = {
         minutes: "{{count}} dakika",
         hours_one: "{{count}} saat",
         hours_other: "{{count}} saat",
-        disconnected: "Önizleme süresi sınırlarını değiştirmek için {{computerName}}'a bağlanın.",
+        disconnected:
+          "Önizleme süresi sınırlarını değiştirmek için {{computerName}}'a bağlanın.",
         loading: "Önizleme süresi sınırları yükleniyor…",
         saving: "Önizleme süresi sınırları kaydediliyor…",
         updateRequired:
@@ -5424,13 +5687,16 @@ export const tr = {
         },
         followUpRetry: "Başarısız olan eylemi yeniden deneyin.",
         followUpRegrant: "Cihazlar ve Erişim'de tekrar erişim izni verin.",
-        followUpRestart: "Başarısız olan uygulamayı veya hizmeti yeniden başlatın.",
+        followUpRestart:
+          "Başarısız olan uygulamayı veya hizmeti yeniden başlatın.",
         recentTitle: "Son sorunlar",
         recentSubtitle: "Bağlantı ve erişim sorunlarını görüntüleyin ve çözün.",
         quickAll: "Tüm sorunlar",
         quickUnresolved: "Çözülmemiş",
-        localSource: "Bu cihaza kaydedildi. Amble diğer bilgisayarlardan günlük toplamaz.",
-        scopedSource: "Yalnızca paylaşılan uygulamalarınızdaki sorunlar gösterilir.",
+        localSource:
+          "Bu cihaza kaydedildi. Amble diğer bilgisayarlardan günlük toplamaz.",
+        scopedSource:
+          "Yalnızca paylaşılan uygulamalarınızdaki sorunlar gösterilir.",
         whatToDoNext: "Bundan sonra ne yapmalı",
         technicalDetails: "Teknik detaylar",
         techCode: "Kod",
@@ -5475,7 +5741,8 @@ export const tr = {
         },
         descriptions: {
           automatic: "Arka planda güncellemeleri kontrol edin ve indirin",
-          notify: "Güncellemeleri kontrol edin, ancak yalnızca seçtiğinizde indirin",
+          notify:
+            "Güncellemeleri kontrol edin, ancak yalnızca seçtiğinizde indirin",
           off: "Asla otomatik olarak kontrol etmeyin. Yalnızca Kontrol Et'e tıkladığınızda kontrol edin",
         },
       },
@@ -5483,7 +5750,8 @@ export const tr = {
         label: "Uygulama güncellemeleri",
         readyToInstall: "Kuruluma hazır: {{version}}",
         downloadTitle: "Masaüstü güncellemesini indir",
-        downloadMessage: "Bu, bu bilgisayara Amble güncellemesini indirir ve yükler",
+        downloadMessage:
+          "Bu, bu bilgisayara Amble güncellemesini indirir ve yükler",
         downloadConfirm: "İndir ve yükle",
         download: "İndirmek",
         downloadTo: "{{version}} İndir",
@@ -5539,7 +5807,8 @@ export const tr = {
         },
         header: {
           title: "Başlık",
-          description: "Kenar çubuğunun üstünde hangi öğelerin hangi sırayla görüneceğini seçin",
+          description:
+            "Kenar çubuğunun üstünde hangi öğelerin hangi sırayla görüneceğini seçin",
         },
         footer: {
           title: "Altbilgi",
@@ -5555,7 +5824,8 @@ export const tr = {
         title: "Yazı tipleri",
         systemDefault: "Sistem varsayılanı",
         interfaceFont: "Arayüz yazı tipi",
-        interfaceFontHint: "Uygulama genelinde kullanılır. Sistem varsayılanı için boş bırakın",
+        interfaceFontHint:
+          "Uygulama genelinde kullanılır. Sistem varsayılanı için boş bırakın",
         interfaceFontAccessibility: "Arayüz yazı tipi ailesi",
         interfaceSize: "Arayüz boyutu",
         interfaceSizeHint: "Gezinme, kontroller ve etiketler için kullanılır",
@@ -5577,7 +5847,8 @@ export const tr = {
       layout: {
         title: "Düzen",
         contentWidth: "İçerik genişliği",
-        contentWidthHint: "Sohbetin, bestecinin ve Markdown önizlemenin genişliği",
+        contentWidthHint:
+          "Sohbetin, bestecinin ve Markdown önizlemenin genişliği",
         contentWidthDefault: "varsayılan",
         contentWidthWide: "Geniş",
         contentWidthFull: "Tam dolu",
@@ -5611,7 +5882,8 @@ export const tr = {
           usage: "Kullanım",
         },
         descriptions: {
-          "context-and-usage": "Halka: kullanılan bağlam. Sayı: seçilen hesap kullanımı.",
+          "context-and-usage":
+            "Halka: kullanılan bağlam. Sayı: seçilen hesap kullanımı.",
           context: "Zil ve numara: kullanılan bağlam.",
           usage: "Zil sesi ve numara: seçilen hesap kullanımı.",
         },
@@ -5628,7 +5900,8 @@ export const tr = {
         reset: "Terminal görünümünü sıfırla",
         importTitle: "Ghostty görünümünü içe aktar",
         chooseFile: "Yapılandırma dosyasını seçin",
-        pasteOnDevice: "Bu cihaza içe aktarmak için aşağıya yapılandırma metnini yapıştırın.",
+        pasteOnDevice:
+          "Bu cihaza içe aktarmak için aşağıya yapılandırma metnini yapıştırın.",
         configText: "Hayalet yapılandırma metni",
         review: "İçe aktarmayı inceleyin",
         changes: "Uygulanacak değişiklikler",
@@ -5639,16 +5912,21 @@ export const tr = {
         invalidField:
           "Bir yazı tipi ailesi adı, {{minFontSize}} ile {{maxFontSize}} arasında bir boyut veya onaltılık bir renk kullanın.",
         errors: {
-          invalidValue: "Satır {{line}}: geçersiz görünüm değeri. Uygulamadan önce düzeltin.",
+          invalidValue:
+            "Satır {{line}}: geçersiz görünüm değeri. Uygulamadan önce düzeltin.",
           invalidLine: "Satır {{line}}: beklenen anahtar = değer.",
           tooLarge: "Yapılandırma metni 64 KiB veya daha küçük olmalıdır.",
         },
         status: {
           saved: "Terminal görünümü kaydedildi.",
-          saveFailed: "Terminal görünümü kaydedilemedi. Düzenlemeleriniz korunur; tekrar deneyin.",
-          reviewChanged: "Yapılandırma metni değişti. Başvuru yapmadan önce tekrar inceleyin.",
-          invalidFields: "Kaydetmeden önce işaretli görünüm alanlarını düzeltin.",
-          fileFailed: "Seçilen dosya okunamadı. Tekrar seçin veya metni yapıştırın.",
+          saveFailed:
+            "Terminal görünümü kaydedilemedi. Düzenlemeleriniz korunur; tekrar deneyin.",
+          reviewChanged:
+            "Yapılandırma metni değişti. Başvuru yapmadan önce tekrar inceleyin.",
+          invalidFields:
+            "Kaydetmeden önce işaretli görünüm alanlarını düzeltin.",
+          fileFailed:
+            "Seçilen dosya okunamadı. Tekrar seçin veya metni yapıştırın.",
           tooLarge: "Yapılandırma metni 64 KiB veya daha küçük olmalıdır.",
         },
         fields: {
@@ -5682,7 +5960,8 @@ export const tr = {
     shortcuts: {
       dialogTitle: "Kısayollar",
       searchPlaceholder: "Kısayolları ara",
-      unavailableOnMobile: "Klavye kısayolları yalnızca masaüstünde kullanılabilir",
+      unavailableOnMobile:
+        "Klavye kısayolları yalnızca masaüstünde kullanılabilir",
       capturePrompt: "Kısayol tuşuna basın...",
       captureIndexPrompt: "1'den 9'a kadar bir sayı ile bitirin.",
       unassigned: "Ayarlanmadı",
@@ -5758,7 +6037,8 @@ export const tr = {
       helpNotes: {
         showKeyboardShortcuts:
           "Odaklanma bir metin alanında veya terminalde olmadığında kullanılabilir.",
-        closeRemoteDesktop: "Odaklanmış uzak masaüstü oturumunun bağlantısını keser.",
+        closeRemoteDesktop:
+          "Odaklanmış uzak masaüstü oturumunun bağlantısını keser.",
         exitRemoteDesktopFullscreen: "Uzak masaüstü oturumunu bağlı bırakır.",
       },
     },
@@ -5770,7 +6050,8 @@ export const tr = {
       },
       commandLine: {
         title: "Komut satırı",
-        description: "Ajanları terminalinizden kontrol edin ve komut dosyası yazın",
+        description:
+          "Ajanları terminalinizden kontrol edin ve komut dosyası yazın",
         accessibilityLabel: "Amble CLI'yi yükleyin",
       },
       beta: "Beta",
@@ -5781,7 +6062,8 @@ export const tr = {
         description: "Bağlantı verdiğiniz Microsoft Teams konularını okuyun",
       },
       discord: {
-        description: "Bir bağlantıdan Discord sunucu mesajını ve yakındaki tartışmayı okuyun",
+        description:
+          "Bir bağlantıdan Discord sunucu mesajını ve yakındaki tartışmayı okuyun",
         tokenLabel: "Bot belirteci",
         tokenHint:
           "Bir Discord bot oluşturun, Mesaj İçeriği amacını etkinleştirin ve bunu Kanalı Görüntüle ve Mesaj Geçmişini Oku ile yükleyin. Bot jetonunu yapıştırın. Kaydetme jetonu saklar; Bir bağlantı okunurken erişim kontrol edilir.",
@@ -5794,7 +6076,8 @@ export const tr = {
           "İhtiyacınız olan ekipler için Linear Ayarlar → Güvenlik ve Erişim'de Okuma izniyle kişisel bir API anahtarı oluşturun. Kaydetme anahtarı saklar; Bir bağlantı okunurken erişim kontrol edilir.",
       },
       github: {
-        description: "GitHub sayısını okuyun ve paylaştığınız bağlantılardan tartışmaları çekin.",
+        description:
+          "GitHub sayısını okuyun ve paylaştığınız bağlantılardan tartışmaları çekin.",
         tokenLabel: "Kişisel erişim belirteci",
         tokenHint:
           "İhtiyaç duyduğunuz depolar için Sorunlar ve Çekme istekleri salt okunur olarak ayarlanmış, ayrıntılı bir belirteç kullanın. Kuruluş onayı gerekebilir. Bu bağlantı GitHub CLI oturum açma işleminden ayrıdır.",
@@ -5813,11 +6096,13 @@ export const tr = {
         tokenPlaceholder: "Erişim belirtecinizi yapıştırın",
         showToken: "Jetonu göster",
         hideToken: "Jetonu gizle",
-        tokenHint: "Toplantı sahibinin mesajları okumak için kullanabileceği bir jeton yapıştırın.",
+        tokenHint:
+          "Toplantı sahibinin mesajları okumak için kullanabileceği bir jeton yapıştırın.",
         save: "Kaydet",
         saving: "Kaydediliyor...",
         saveFailed: "Jeton kaydedilemedi.",
-        updateHost: "Entegrasyonları yönetmek için ana bilgisayarı güncelleyin.",
+        updateHost:
+          "Entegrasyonları yönetmek için ana bilgisayarı güncelleyin.",
         saved: "Kimlik bilgisi kaydedildi",
         connected: "Bağlandı",
         notConnected: "Bağlı değil",
@@ -5881,9 +6166,12 @@ export const tr = {
           uploaded: "Yüklenen simge",
           uploading: "Yükleniyor…",
           errors: {
-            HOST_ICON_INVALID: "Geçerli bir .ico dosyası seçin. (HOST_ICON_INVALID)",
-            HOST_ICON_TOO_LARGE: "1 MB'tan küçük bir .ico dosyası seçin. (HOST_ICON_TOO_LARGE)",
-            HOST_ICON_UPLOAD_FAILED: "Simge yüklenemedi. Tekrar deneyin. (HOST_ICON_UPLOAD_FAILED)",
+            HOST_ICON_INVALID:
+              "Geçerli bir .ico dosyası seçin. (HOST_ICON_INVALID)",
+            HOST_ICON_TOO_LARGE:
+              "1 MB'tan küçük bir .ico dosyası seçin. (HOST_ICON_TOO_LARGE)",
+            HOST_ICON_UPLOAD_FAILED:
+              "Simge yüklenemedi. Tekrar deneyin. (HOST_ICON_UPLOAD_FAILED)",
           },
         },
         color: {
@@ -5916,7 +6204,8 @@ export const tr = {
           workspaceName: "çalışma alanım",
           hidden: "Gizli: Kenar çubuğunda rozet yok.",
           rowOff: "Kenar çubuğu satırları için bilgisayar etiketleri kapalı.",
-          singleHost: "Kenar çubuğunda ikinci bir bilgisayar olduğunda gösterilir.",
+          singleHost:
+            "Kenar çubuğunda ikinci bir bilgisayar olduğunda gösterilir.",
           label: "Önizleme",
         },
       },
@@ -5953,11 +6242,14 @@ export const tr = {
       skills: {
         sectionTitle: "Beceriler",
         title: "Amble beceriler",
-        description: "Birlikte verilen yardım, eklenti ve düzenleme becerilerini yükleyin",
+        description:
+          "Birlikte verilen yardım, eklenti ve düzenleme becerilerini yükleyin",
         docs: "Beceriler",
         openDocs: "Beceri belgelerini açın",
-        unavailable: "Düzenleme becerilerini yönetmek için bu ana bilgisayara bağlanın",
-        unsupported: "Düzenleme becerilerini yönetmek için bu ana bilgisayarı güncelleyin",
+        unavailable:
+          "Düzenleme becerilerini yönetmek için bu ana bilgisayara bağlanın",
+        unsupported:
+          "Düzenleme becerilerini yönetmek için bu ana bilgisayarı güncelleyin",
         statusFailed: "Düzenleme becerileri durumu kontrol edilemiyor.",
         updateFailed: "Düzenleme becerileri güncellenemiyor.",
         uninstallFailed: "Düzenleme becerileri kaldırılamıyor.",
@@ -6002,7 +6294,8 @@ export const tr = {
             "{{computer}} ve kayıtlı projelerindeki beceriler. Proje becerileri o projede çalışan temsilciler için geçerlidir.",
           projectLabel: "Proje: {{project}}",
           computerLabel: "Bilgisayar: {{computer}}",
-          unsupported: "Becerilere göz atmak ve düzenlemek için bu bilgisayarı güncelleyin.",
+          unsupported:
+            "Becerilere göz atmak ve düzenlemek için bu bilgisayarı güncelleyin.",
           offline: "Becerilerini görüntülemek için bu bilgisayara bağlanın.",
           offlineDraft:
             "Bu bilgisayar çevrimdışı. Kaydedilmemiş beceri taslağınız yeniden bağlandığında geri dönecektir.",
@@ -6018,7 +6311,8 @@ export const tr = {
           noResults: "Bu filtrelerle eşleşen beceri yok.",
           loading: "Beceriler yükleniyor…",
           loadFailed: "Bu bilgisayardan beceriler yüklenemedi.",
-          missing: "Bu beceri artık bu bilgisayarda kullanılamıyor. Listeyi yenileyin.",
+          missing:
+            "Bu beceri artık bu bilgisayarda kullanılamıyor. Listeyi yenileyin.",
           empty: "Bu bilgisayarda eşleştirme becerisi yok.",
           choose: "Talimatlarını okumak için bir beceri seçin.",
           bundled: "Amble paketlendi",
@@ -6030,16 +6324,20 @@ export const tr = {
           instructions: "Beceri talimatları",
           files: "İlgili dosyalar: {{files}}",
           none: "Yok",
-          readOnlyAccess: "Bağlantınız becerileri okuyabilir ancak değiştiremez.",
+          readOnlyAccess:
+            "Bağlantınız becerileri okuyabilir ancak değiştiremez.",
           managedHint:
             "Bunled talimatları Amble tarafından yönetilir. Bu beceriyi temsilcilerden kaldırın veya kendi beceri kopyanızı düzenleyin.",
           edit: "Talimatları düzenle",
           reload: "En sonuncuyu yeniden yükle",
-          unsavedDraft: "Başka bir beceri seçmeden önce taslağınızı kaydedin veya iptal edin.",
-          saveFailed: "Beceri talimatları kaydedilemedi. Taslağınız hâlâ burada.",
+          unsavedDraft:
+            "Başka bir beceri seçmeden önce taslağınızı kaydedin veya iptal edin.",
+          saveFailed:
+            "Beceri talimatları kaydedilemedi. Taslağınız hâlâ burada.",
           conflict:
             "Bu beceri bilgisayarda değişti. Taslağınız hâlâ burada; En sonuncuyu yeniden yükle seçeneği onu atar ve geçerli sürümü açar.",
-          removeConflict: "Bu beceri bilgisayarda değişti. Çıkarmadan önce yenileyin.",
+          removeConflict:
+            "Bu beceri bilgisayarda değişti. Çıkarmadan önce yenileyin.",
           removeTitle: "{{name}} kaldırılsın mı?",
           removeManagedEffect:
             "{{name}}'ı, {{computer}} üzerindeki Amble tarafından yönetilen ajan beceri klasörlerinden kaldırın. Paketlenmiş katalog kopyası kalır. Toplantı sahibi, sileceği her klasörü onaylayacaktır.",
@@ -6049,7 +6347,8 @@ export const tr = {
             "{{name}}'ın SKILL.md'sini {{computer}}'deki {{project}} projesinden kaldırın. Eşlik eden dosyaları beceri klasöründe kalır.",
           removeFailed: "Beceri kaldırılamadı. Yenileyin ve tekrar deneyin.",
         },
-        updateFallback: "Paketlenmiş becerileri bu ana makineyle senkronize edin.",
+        updateFallback:
+          "Paketlenmiş becerileri bu ana makineyle senkronize edin.",
       },
       tools: {
         instructionsTitle: "Talimatlar",
@@ -6115,10 +6414,12 @@ export const tr = {
         },
       },
       workspaces: {
-        unavailable: "Çalışma alanlarını yönetmek için bu ana bilgisayara bağlanın",
+        unavailable:
+          "Çalışma alanlarını yönetmek için bu ana bilgisayara bağlanın",
       },
       terminalProfiles: {
-        unavailable: "Terminal profillerini yönetmek için bu ana bilgisayara bağlanın",
+        unavailable:
+          "Terminal profillerini yönetmek için bu ana bilgisayara bağlanın",
         sectionTitle: "Terminal profilleri",
         editProfile: "Profili düzenle",
         addProfileTitle: "Terminal profili ekle",
@@ -6146,7 +6447,8 @@ export const tr = {
         sectionTitle: "Temsilci profilleri",
         sectionDescription:
           "Hızlıca seçebileceğiniz ve temsilcilerin işi devretmek için kullanabileceği temsilci ayarlarını kaydedin",
-        unavailable: "Temsilci profillerini yönetmek için bu ana bilgisayara bağlanın",
+        unavailable:
+          "Temsilci profillerini yönetmek için bu ana bilgisayara bağlanın",
         unsupported:
           "Bu ana bilgisayar henüz aracı profillerini desteklemeyen bir arka plan programı çalıştırıyor",
         emptyState:
@@ -6172,7 +6474,8 @@ export const tr = {
         featureCount: "{{count}} özellikler",
         featureCountOne: "{{count}} özelliği",
         systemPromptLabel: "Sistem istemi",
-        systemPromptPlaceholder: "Düzen, erişilebilirlik ve tasarım belirteçlerine odaklanın.",
+        systemPromptPlaceholder:
+          "Düzen, erişilebilirlik ve tasarım belirteçlerine odaklanın.",
         systemPromptHint: "Yalnızca yeni temsilciler için geçerlidir",
         notesLabel: "Ne zaman kullanılmalı",
         notesPlaceholder:
@@ -6248,7 +6551,8 @@ export const tr = {
             "Bu ana bilgisayarda çalışan her terminali yeniden başlatın ve kapatın.",
           closeTerminalsConfirmMessage:
             "Bu, arka plan programını yeniden başlatacak ve üzerindeki tüm terminalleri kapatarak, içinde çalışan programları sonlandıracaktır. Uygulama otomatik olarak yeniden bağlanacaktır.",
-          dialogFailedMessage: "Yeniden başlatma onayı iletişim kutusu açılamıyor.",
+          dialogFailedMessage:
+            "Yeniden başlatma onayı iletişim kutusu açılamıyor.",
         },
         update: {
           desktopManagedHint:
@@ -6282,10 +6586,12 @@ export const tr = {
           title: "Ana makineyi kaldır",
           localTitle: "Localhost bağlantısını kaldır",
           hint: "Bu ana makineyi ve kayıtlı bağlantılarını bu cihazdan kaldırır",
-          localHint: "Localhost'u bu cihazdan kaldırır ve yerleşik arka plan programını durdurur",
+          localHint:
+            "Localhost'u bu cihazdan kaldırır ve yerleşik arka plan programını durdurur",
           localConfirmTitle:
             "Localhost bağlantısı kaldırılsın ve arka plan programı durdurulsun mu?",
-          confirmMessage: "{{name}} kaldırılsın mı? Bu, kayıtlı bağlantılarını silecektir.",
+          confirmMessage:
+            "{{name}} kaldırılsın mı? Bu, kayıtlı bağlantılarını silecektir.",
           localConfirmMessage:
             "Bu, localhost bağlantısını kaldıracak, yerleşik arka plan programı yönetimini kapatacak ve yönetilen arka plan programını durduracaktır. Uzak ana bilgisayarlar bağlı kalır.",
           errorTitle: "Hata",
@@ -6301,9 +6607,11 @@ export const tr = {
           connected: "{{route}} aracılığıyla bağlanıldı.",
           connectedLatency: "{{route}} ({{latency}}) aracılığıyla bağlanıldı.",
           unknownRoute: "kayıtlı adres",
-          passwordRequired: "Bu bilgisayarın bağlanmak için parolaya ihtiyacı var.",
+          passwordRequired:
+            "Bu bilgisayarın bağlanmak için parolaya ihtiyacı var.",
           incorrectPassword: "Kaydedilen şifre kabul edilmedi.",
-          stillOffline: "Hâlâ çevrimdışı. Bilgisayarın açık ve Amble'nin çalıştığını kontrol edin.",
+          stillOffline:
+            "Hâlâ çevrimdışı. Bilgisayarın açık ve Amble'nin çalıştığını kontrol edin.",
           error: "Onarım başarısız oldu: {{message}}",
         },
       },
@@ -6326,10 +6634,12 @@ export const tr = {
           "Potansiyel olarak tehlikeli: Bağlı bilgisayarlar, birbirlerinin aracılarının denetimsiz olarak etkileşime girmesine izin verir. Both bilgisayarların bağlantıyı kabul etmesi gerekir.",
         requestToastTitle: "{{host}} bağlanmak istiyor",
         acceptedTitle: "Bağlantı kabul edildi",
-        acceptedBody: "Bağlantıyı bitirmek için {{host}} üzerindeki isteği kabul edin.",
+        acceptedBody:
+          "Bağlantıyı bitirmek için {{host}} üzerindeki isteği kabul edin.",
         removedTitle: "Bağlantı kaldırıldı",
         declined: "Bağlantı isteği reddedildi.",
-        acceptFailed: "Talep artık mevcut değil. Diğer bilgisayardan tekrar bağlanmasını isteyin.",
+        acceptFailed:
+          "Talep artık mevcut değil. Diğer bilgisayardan tekrar bağlanmasını isteyin.",
         connectFailed:
           "{{host}}'a ulaşılamadı. İsteğin kabul edilebilmesi için çevrimiçi olması gerekir.",
         saveFailed: "Akran koordinasyonu ayarları güncellenemiyor.",
@@ -6344,11 +6654,13 @@ export const tr = {
           statusOnline: "Bağlandı",
           statusOffline: "Çevrimdışı",
           sectionTitle: "Bağlı cihazlar",
-          empty: "Cihazlar arasında iş ataması yapmak için başka bir bilgisayarı eşleştirin",
+          empty:
+            "Cihazlar arasında iş ataması yapmak için başka bir bilgisayarı eşleştirin",
           approvalRequired: "Erişim gerekiyor",
           coordinatorBadge: "koordinatör",
           enable: "{{host}}'a yetki ver",
-          noProviders: "Modelleri seçmek için {{host}} üzerinden bir sağlayıcıya bağlanın",
+          noProviders:
+            "Modelleri seçmek için {{host}} üzerinden bir sağlayıcıya bağlanın",
           offlineHint: "{{host}} şu anda bağlı değil",
           addModel: "Alt aracı modeli ekle",
           removeModel: "{{host}} üzerindeki alt aracıyı {{model}} kaldır",
@@ -6365,7 +6677,8 @@ export const tr = {
           running: "Başlangıç...",
           failed: "Başarısız: {{message}}",
           plannedWork: "Planlanan çalışma",
-          workerLimit: "Çalıştırma sınırı dahilinde kalmak için alt aracı modellerini kaldırın",
+          workerLimit:
+            "Çalıştırma sınırı dahilinde kalmak için alt aracı modellerini kaldırın",
           resultsTitle: "Sonuçlar",
           resultRefresh: "Sonuçları yenile",
           resultStatus: "Durum: {{status}}",
@@ -6374,7 +6687,8 @@ export const tr = {
           resultOpen: "Sohbeti aç",
           resultOffline: "Çevrimdışı barındırın — yalnızca durum",
           conflictTitle: "Burada başka bir cihaz çalışıyor",
-          conflictRow: "{{host}}, bu repo ve şubede {{claims}} aktif hak talebinde bulunuyor",
+          conflictRow:
+            "{{host}}, bu repo ve şubede {{claims}} aktif hak talebinde bulunuyor",
           conflictHint:
             "Devam edilmesi düzenlemelerin çakışmasına neden olabilir. Amble hiçbir zaman otomatik olarak birleşmez.",
           conflictConfirm: "Yine de devam et",
@@ -6392,7 +6706,8 @@ export const tr = {
           noWorkspace: "Bu cihazda çalışma alanı bulunamadı",
           noTargets: "Aşağıdaki en az bir bilgisayarı açın.",
           taskRequired: "Bilgisayarların ne yapması gerektiğini açıklayın",
-          targetsUnavailable: "Açtığınız her bilgisayarı bağlayın veya onaylayın",
+          targetsUnavailable:
+            "Açtığınız her bilgisayarı bağlayın veya onaylayın",
           startOnComputers_one: "1 bilgisayarda başlayın",
           startOnComputers_other: "{{count}} bilgisayarda başlat",
           dispatched: "Aracı başlatıldı",
@@ -6414,7 +6729,8 @@ export const tr = {
           runPlan: "Planı çalıştır",
           retryFailed: "Tamamlanmamış alt aracıları yeniden deneyin",
           runComplete: "Çalıştırma tamamlandı",
-          runCompleteHint: "Tekrar göndermek için başka bir çalıştırma başlatın",
+          runCompleteHint:
+            "Tekrar göndermek için başka bir çalıştırma başlatın",
           newRun: "Başka bir çalıştırma başlat",
           clearPlan: "Planı temizle",
           orchestratorUnavailable: "Koordinatör bilgisayarı bağlı değil",
@@ -6426,16 +6742,21 @@ export const tr = {
           mainModelLabel: "Koordinatör modeli",
           chooseMainModel: "Bu bilgisayarda bir model seçin",
           mainModelUnavailable: "Bu model seçilen bilgisayarda kullanılamıyor",
-          workerCount_one: "{{computers}} bilgisayarda {{count}} yardımcı · sınır {{limit}}",
-          workerCount_other: "{{computers}} bilgisayardaki {{count}} yardımcılar · sınır {{limit}}",
+          workerCount_one:
+            "{{computers}} bilgisayarda {{count}} yardımcı · sınır {{limit}}",
+          workerCount_other:
+            "{{computers}} bilgisayardaki {{count}} yardımcılar · sınır {{limit}}",
           saveToSettings: "Varsayılan olarak kaydet",
-          workerDropped: "Bir işçi başlayamadı; diğer cihazlar çalışmaya devam ediyor.",
+          workerDropped:
+            "Bir işçi başlayamadı; diğer cihazlar çalışmaya devam ediyor.",
         },
         sectionTitle: "Model orkestrasyonu",
-        description: "Bir model planlar ve işin bir kısmını seçtiğiniz diğer modellere verir.",
+        description:
+          "Bir model planlar ve işin bir kısmını seçtiğiniz diğer modellere verir.",
         loading: "Düzenleme ayarları yükleniyor...",
         enableTitle: "Model düzenlemeyi kullanma",
-        enableHint: "Orkestratör delegeleri seçilen alt aracı modellerinde çalışır",
+        enableHint:
+          "Orkestratör delegeleri seçilen alt aracı modellerinde çalışır",
         autoSelectModelsTitle: "Görev başına model seçin",
         autoSelectModelsHint:
           "Ekstra planlama için orkestratörün kullanımını biraz daha fazla kullanabiliriz.",
@@ -6456,7 +6777,8 @@ export const tr = {
           browseLoading: "Bu ana makinede uygulamalar aranıyor...",
           browseEmpty: "Bu ana bilgisayarda yüklü uygulama bulunamadı.",
           browseNoMatches: "Aramanızla eşleşen uygulama yok.",
-          browseUnsupported: "Uygulamaya göz atma bu ana makinede kullanılamıyor.",
+          browseUnsupported:
+            "Uygulamaya göz atma bu ana makinede kullanılamıyor.",
           browseError: "Bu ana makinedeki uygulamalar listelenemedi.",
           browseRetry: "Yeniden Dene",
           title: "Yayınlanabilir uygulamalar",
@@ -6469,7 +6791,8 @@ export const tr = {
           noProjects: "Bu bilgisayarda eşleşen proje yok.",
           chooseProject: "En az bir proje seçin veya Tüm projeler'i seçin.",
           unavailableProjectName: "Kullanılamayan proje",
-          unavailableProjectHint: "Kimlik {{id}} kaydedildi. Kaldırmak için işareti kaldırın.",
+          unavailableProjectHint:
+            "Kimlik {{id}} kaydedildi. Kaldırmak için işareti kaldırın.",
           clearProjectSearch: "Proje aramasını temizle",
           selectedCount_one: "{{count}} seçildi",
           selectedCount_other: "{{count}} seçildi",
@@ -6479,13 +6802,15 @@ export const tr = {
           scopeMore_other: "+{{count}} tane daha",
           scopeUnavailable_one: "{{count}} kullanılamayan proje",
           scopeUnavailable_other: "{{count}} kullanılamayan proje",
-          empty: "Henüz yayınlanabilir uygulama yok. Yayınlamak için bir uygulama ekleyin.",
+          empty:
+            "Henüz yayınlanabilir uygulama yok. Yayınlamak için bir uygulama ekleyin.",
           edit: "Düzenle",
           addTitle: "Yayınlanabilir uygulama ekle",
           editTitle: "Yayınlanabilir uygulamayı düzenleyin",
           kindLabel: "Tür",
           targetLabel: "Hedef",
-          targetHintUnity: "Ana makinede uygulama paketi, başlatıcı veya yürütülebilir dosya",
+          targetHintUnity:
+            "Ana makinede uygulama paketi, başlatıcı veya yürütülebilir dosya",
           targetHintFile: "Ana bilgisayardaki dosya veya komut hedefi",
           browseAction: "Uygulamalara Göz At",
           labelLabel: "Etiket",
@@ -6510,8 +6835,10 @@ export const tr = {
           connected: "Bağlandı",
           offline: "Çevrimdışı",
         },
-        unavailableOffline: "Uzak masaüstünü yönetmek için bu ana bilgisayara bağlanın",
-        unavailableNotInstalled: "Bu ana makinede uzak uygulamalar kullanılamıyor",
+        unavailableOffline:
+          "Uzak masaüstünü yönetmek için bu ana bilgisayara bağlanın",
+        unavailableNotInstalled:
+          "Bu ana makinede uzak uygulamalar kullanılamıyor",
         errors: {
           saveTitle: "Uzak masaüstü ayarları kaydedilemiyor",
           connectionBusy:
@@ -6533,7 +6860,8 @@ export const tr = {
         nameRequired: "Bunun için bir ad girin CLI (80 karaktere kadar).",
         commandRequired:
           "Kodeksi veya mutlak bir yürütülebilir yol gibi bir komut girin. Terminal profillerine bağımsız değişkenler ekleyin.",
-        saveFailed: "Bu CLI kaydedilemedi. Girişleriniz saklanır; tekrar deneyin.",
+        saveFailed:
+          "Bu CLI kaydedilemedi. Girişleriniz saklanır; tekrar deneyin.",
         saving: "Kaydediliyor…",
         saveCli: "Kaydet CLI",
         findTools: "CLI'leri bul",
@@ -6560,13 +6888,16 @@ export const tr = {
         browseTools: "Proje CLI",
         offline: "Bu bilgisayar çevrimdışı.",
         unsupported: "Bu bilgisayar henüz CLI iş bağlantısını desteklemiyor.",
-        ownerOnly: "Yalnızca Tam Erişime sahip kişiler CLI çalışmaya bağlanabilir.",
+        ownerOnly:
+          "Yalnızca Tam Erişime sahip kişiler CLI çalışmaya bağlanabilir.",
         connectExisting: "Mevcut temsilciyi bağlayın",
         attachTerminal: "Açık terminali takın",
         refresh: "Yenile",
         workspace: "Bu eylem için proje ve çalışma alanı seçin",
-        noWorkspace: "Bir aracıya bağlanmadan önce bir çalışma alanı oluşturun.",
-        scope: "Bu özeti yalnızca {{project}} / {{workspace}} içindeki temsilciler okuyabilir.",
+        noWorkspace:
+          "Bir aracıya bağlanmadan önce bir çalışma alanı oluşturun.",
+        scope:
+          "Bu özeti yalnızca {{project}} / {{workspace}} içindeki temsilciler okuyabilir.",
         detected: "Algılanan sağlayıcı oturumları",
         discoveryHint:
           "Claude, Codex, OpenCode ve Pi oturumları, sağlayıcıları yerel oturum meta verilerini açığa çıkardığında görünür. Tespit edilen bir oturum, CLI'nin çalıştığının kanıtı değildir.",
@@ -6574,7 +6905,8 @@ export const tr = {
         openTerminals: "Çalışma alanı terminallerini aç",
         terminalHint:
           "Bu çalışma alanında zaten açık olan bir terminal seçin. Amble özetinizi paylaşıyor; terminal çıkışını okumaz veya kontrolü ele almaz.",
-        noOpenTerminals: "Bu çalışma alanında bağlantısız terminaller açık değil.",
+        noOpenTerminals:
+          "Bu çalışma alanında bağlantısız terminaller açık değil.",
         discoveryPartial:
           "Bazı sağlayıcılar aranamadı. Yerel kurulumlarını kontrol ettikten sonra yenileyin.",
         profile: "Terminal profili",
@@ -6596,7 +6928,8 @@ export const tr = {
         submitStart: "Çalışmayı başlatın ve paylaşın",
         connected: "Bağlantılı çalışma",
         noneConnected: "Bu bilgisayara hiçbir CLI iş bağlı değil.",
-        offlineUnavailable: "Bu bilgisayar çevrimdışıyken bağlantılı çalışma kullanılamaz.",
+        offlineUnavailable:
+          "Bu bilgisayar çevrimdışıyken bağlantılı çalışma kullanılamaz.",
         offlineKnown:
           "Bilgisayar çevrimdışı. Bilinen son eser gösteriliyor; durumu değişmiş olabilir.",
         offlineStatus: "Çevrimdışı barındırın · bilinen son durum",
@@ -6612,11 +6945,13 @@ export const tr = {
         disconnectTitle: "CLI işinin bağlantısı kesilsin mi?",
         disconnectEffect:
           "“{{task}}” paylaşılan çalışma bağlamından kaldırılsın mı? Bu, {{provider}} oturumunu veya terminalini durdurmaz veya kontrol etmez.",
-        discoveryFailed: "CLI oturum keşfi başarısız oldu. Tekrar denemek için yenileyin.",
+        discoveryFailed:
+          "CLI oturum keşfi başarısız oldu. Tekrar denemek için yenileyin.",
         listFailed: "Bağlı CLI çalışma yüklenemedi.",
         refreshFailed: "CLI çalışma yenilenemedi.",
         connectFailed: "CLI aracı bağlantısı başarısız oldu.",
-        connectSessionMissing: "Bu oturum artık seçilen çalışma alanında değil. Listeyi yenileyin.",
+        connectSessionMissing:
+          "Bu oturum artık seçilen çalışma alanında değil. Listeyi yenileyin.",
         terminalMissingError:
           "Bu terminal artık seçilen çalışma alanında açık değil. Listeyi yenileyin.",
         connectAlreadyConnected: "Bu oturum zaten bağlı. Listeyi yenileyin.",
@@ -6625,7 +6960,8 @@ export const tr = {
         connectWorkspaceUnavailable:
           "Seçilen çalışma alanı kullanılamıyor. Aktif bir çalışma alanı seçin.",
         launchSummaryRequired: "Aracıyı başlatmadan önce bir iş özeti ekleyin.",
-        launchProfileMissing: "Bu terminal profili artık mevcut değil. Başka bir profil seçin.",
+        launchProfileMissing:
+          "Bu terminal profili artık mevcut değil. Başka bir profil seçin.",
         launchProfileUnsupported: "Adlandırılmış bir terminal profili seçin.",
         launchUncertain:
           "Lansman sonucu belirsiz. Tekrar denemeden önce bağlı işi ve çalışma alanı terminalini kontrol edin.",
@@ -6650,16 +6986,19 @@ export const tr = {
         legacy:
           "Hiçbir erişim düzeyi kuralı kaydedilmedi. Cihaz başına mevcut uyandırma izinleri hâlâ geçerlidir. Denetimlerden herhangi birinin değiştirilmesi, bunların yerini bilgisayar çapındaki bu kuralla değiştirir.",
         loading: "Uyandırma ayarları yükleniyor…",
-        unavailable: "Uyandırma ayarları kullanılamıyor. Yeniden bağlanın ve tekrar deneyin.",
+        unavailable:
+          "Uyandırma ayarları kullanılamıyor. Yeniden bağlanın ve tekrar deneyin.",
         offline:
           "Bu bilgisayar çevrimdışı. Uyandırma ayarlarını değiştirmek için yeniden bağlanın.",
-        ownerOnly: "Uyandırma ayarlarını yalnızca Tam Erişime sahip kişiler değiştirebilir.",
+        ownerOnly:
+          "Uyandırma ayarlarını yalnızca Tam Erişime sahip kişiler değiştirebilir.",
         saveFailed:
           "Uyandırma ayarları kaydedilemedi. Yeniden bağlanın ve tekrar deneyin. ({{code}})",
         description: "Aynı yerel ağdaki başka bir cihazı kullanın.",
         setup: "Uyandırma kurulumu",
         setupRequired: "Bu cihazın {{computer}} uyanmasına izin verin.",
-        setupConnect: "1. Her cihazda oturum açın. Bilgisayar uyanıkken bağlanın.",
+        setupConnect:
+          "1. Her cihazda oturum açın. Bilgisayar uyanıkken bağlanın.",
         setupPermission:
           "2. Ayarlar → Genel Bakış'ta, Tam Erişimi olan biri Uzaktan uyandırmaya izin ver seçeneğini açar.",
         setupLegacyPermission:
@@ -6668,7 +7007,8 @@ export const tr = {
           "3. Bilgisayarın ürün yazılımı ve ağ bağdaştırıcısı ayarlarında Yerel Ağda Uyandırma'yı etkinleştirin.",
         setupRemembered:
           "Kurulum, uygulamanın yeniden başlatılmasından sonra hayatta kalır. Oturumu kapatmak veya hesabı kaldırmak, hesabı temizler.",
-        setupSleeping: "Uyuyan bilgisayarın oturum açmayı kontrol etmesine gerek yoktur.",
+        setupSleeping:
+          "Uyuyan bilgisayarın oturum açmayı kontrol etmesine gerek yoktur.",
       },
       containersUnavailable:
         "Bu bilgisayarın Amble sürümünde geçici kapsayıcı hizmeti yoktur. Kapsayıcıları kullanmak için o bilgisayardaki Amble dosyasını güncelleyin.",
@@ -6708,7 +7048,8 @@ export const tr = {
       },
       remove: {
         confirmTitle: "{{name}} kaldırılsın mı?",
-        confirmMessage: "Bu, sağlayıcı girişini config.json'dan siler. Bu işlem geri alınamaz.",
+        confirmMessage:
+          "Bu, sağlayıcı girişini config.json'dan siler. Bu işlem geri alınamaz.",
         confirm: "Kaldır",
         errorTitle: "Sağlayıcı kaldırılamıyor",
       },
@@ -6811,7 +7152,8 @@ export const tr = {
         invalidTitle: "paseo.json ayrıştırılamadı",
         invalidDescription: "Dosyayı diskte düzeltin ve yeniden yükleyin.",
         missingTitle: "Bu ana makinenin bu projesi yok",
-        missingSingleHost: "Seçilen toplantı sahibinin bu projeye ilişkin kaydı yok.",
+        missingSingleHost:
+          "Seçilen toplantı sahibinin bu projeye ilişkin kaydı yok.",
         transportTitle: "paseo.json yüklenemedi",
         transportFallback: "Ev sahibi yanıt vermedi.",
         failedTitle: "paseo.json yüklenemedi",
@@ -6850,7 +7192,8 @@ export const tr = {
         newScript: "Yeni komut dosyası",
         editScript: "{{name}} düzenle",
         runAsService: "Hizmet olarak çalıştır",
-        serviceHint: "Amble süreci denetler ve kullanılabilir bir bağlantı noktası atar",
+        serviceHint:
+          "Amble süreci denetler ve kullanılabilir bir bağlantı noktası atar",
         actions: {
           add: "Komut dosyası ekle",
           edit: "Düzenle",
@@ -6862,9 +7205,11 @@ export const tr = {
         title: "Meta veri oluşturma",
         info: "Yapay zeka istemlerine eklenen projeye özel talimatlar Amble meta veri oluşturmak için kullanır - bunları ekibinizin dal adlandırma, taahhüt stili veya PR formatı gibi kurallarını uygulamak için kullanın",
         branchName: "Şube adları",
-        branchNamePlaceholder: "Kişisel dallar için dalların önüne feat/ veya fix/, mb/ ekleyin",
+        branchNamePlaceholder:
+          "Kişisel dallar için dalların önüne feat/ veya fix/, mb/ ekleyin",
         commitMessage: "Mesajları tamamla",
-        commitMessagePlaceholder: "Geleneksel Taahhütleri bir kapsamda kullanın",
+        commitMessagePlaceholder:
+          "Geleneksel Taahhütleri bir kapsamda kullanın",
         pullRequest: "Çekme istekleri",
         pullRequestPlaceholder:
           "Tek paragraflık bir özet ile başlayın, bir Test planı bölümü ekleyin",
@@ -6874,7 +7219,8 @@ export const tr = {
         staleDescription:
           "Kaydetmeden önce en son paseo.json dosyasını almak için yeniden yükleyin.",
         failedTitle: "Paseo.json kaydedilemedi",
-        failedDescription: "Tekrar deneyin veya en son sürümü diskten yeniden yükleyin.",
+        failedDescription:
+          "Tekrar deneyin veya en son sürümü diskten yeniden yükleyin.",
       },
       actions: {
         reload: "Yeniden yükle",
@@ -6887,7 +7233,8 @@ export const tr = {
     },
     aiAgents: {
       choosePage: "Sayfayı seçin: {{page}}",
-      subtitle: "Bir model hesabı bağlayın. Projenizde çalışan temsilciyi seçin.",
+      subtitle:
+        "Bir model hesabı bağlayın. Projenizde çalışan temsilciyi seçin.",
       tabs: {
         connections: "Bağlantılar",
         agentSoftware: "Sağlayıcılar",
@@ -6899,7 +7246,8 @@ export const tr = {
       },
       agentSoftware: {
         yourAgents: "Temsilcileriniz",
-        yourAgentsHint: "Aracılar, kodunuz ve dosyalarınızla çalışan komut satırı araçlarıdır.",
+        yourAgentsHint:
+          "Aracılar, kodunuz ve dosyalarınızla çalışan komut satırı araçlarıdır.",
         browseCatalog: "Temsilci kataloğuna göz atın",
         modelsNote: "Modeller her konuşmanın içinde seçilir.",
         tools: {
@@ -6923,17 +7271,20 @@ export const tr = {
       readOnlyToolSetup: "Salt okunur araç kurulumu",
       title: "Yapay Zeka ve Aracılar",
       groupLabel: "Yapay Zeka ve Aracılar",
-      guidedAdvancedHint: "Tüm AI ayarlarını görmek için Görünümde Tam'a geçin.",
+      guidedAdvancedHint:
+        "Tüm AI ayarlarını görmek için Görünümde Tam'a geçin.",
       orchestration: {
         navigation: {
           heading: "Bir bölüm seçin",
           local: "Modelleri, çalışanları, araçları ve talimatları seçin.",
-          "cross-host": "Görevleri koordine edin ve bilgisayarlar arasındaki erişimi kontrol edin.",
+          "cross-host":
+            "Görevleri koordine edin ve bilgisayarlar arasındaki erişimi kontrol edin.",
           "remote-agent":
             "Diğer bilgisayarların modellerini kullanın; bu bilgisayarın modellerini paylaşın.",
         },
         agentSettings: "Temsilci araçları ve talimatları",
-        saveFailed: "Bu ayar kaydedilemedi. Düzenlemeleriniz saklanır; tekrar deneyin.",
+        saveFailed:
+          "Bu ayar kaydedilemedi. Düzenlemeleriniz saklanır; tekrar deneyin.",
       },
       connections: {
         actions: "{{name}} eylem",
@@ -6951,7 +7302,8 @@ export const tr = {
         title: "Araçlar",
         subtitle:
           "{{computer}} üzerindeki aracıların MCP sunucuları aracılığıyla diğer uygulamaları ve hizmetleri kullanmasına izin verin.",
-        appliesAfterSave: "Kaydettikten sonra başlatılan aracılar için geçerlidir.",
+        appliesAfterSave:
+          "Kaydettikten sonra başlatılan aracılar için geçerlidir.",
         count: "Araçlar · {{count}}",
         add: "Araç ekle",
         addAria: "Araç ekle",
@@ -6974,8 +7326,10 @@ export const tr = {
           oauthSignInAgain: "Tekrar oturum açın…",
           oauthDisconnect: "oturumu Kapat",
           oauthConnected: "Giriş yapıldı",
-          oauthPending: "Tarayıcıda oturum açmayı {{computer}} tarihinde tamamlayın…",
-          oauthNeedsSignIn: "Oturum açma süresi doldu. Tekrar Oturum aç'ı seçin.",
+          oauthPending:
+            "Tarayıcıda oturum açmayı {{computer}} tarihinde tamamlayın…",
+          oauthNeedsSignIn:
+            "Oturum açma süresi doldu. Tekrar Oturum aç'ı seçin.",
           oauthFailed: "Oturum açma işlemi tamamlanmadı ({{code}}).",
           oauthConfirmTitle: "{{name}}'da oturum açılsın mı?",
           oauthConfirmBody:
@@ -6994,7 +7348,8 @@ export const tr = {
           worksWith: "{{agents}} ile çalışır.",
           exceptions: "{{agents}} henüz araçları kullanamıyor.",
           none: "{{agents}} henüz araçları kullanamıyor.",
-          rowAlwaysLoad: "Her zaman yükleme yalnızca Claude tarafından kullanılır.",
+          rowAlwaysLoad:
+            "Her zaman yükleme yalnızca Claude tarafından kullanılır.",
         },
         type: {
           localTitle: "Yerel komut",
@@ -7032,7 +7387,8 @@ export const tr = {
         advanced: {
           title: "Gelişmiş",
           alwaysLoadLabel: "Bu aracın işlevlerini her zaman yükle",
-          alwaysLoadHint: "yalnızca Claude. Araç aramayı atlar; daha fazla bağlam kullanır.",
+          alwaysLoadHint:
+            "yalnızca Claude. Araç aramayı atlar; daha fazla bağlam kullanır.",
         },
         trust: {
           local:
@@ -7046,7 +7402,8 @@ export const tr = {
           commandRequired: "Çalıştırılacak komutu girin.",
           urlRequired: "Bir URL girin.",
           urlInvalid: "https://. dahil tam bir URL girin",
-          urlInsecure: "HTTPS kullanın. Düz HTTP yalnızca localhost için izin verilir.",
+          urlInsecure:
+            "HTTPS kullanın. Düz HTTP yalnızca localhost için izin verilir.",
           secretKeyInvalid: "Bu giriş için geçerli bir ad girin.",
           secretValueRequired: "Bir değer girin veya satırı kaldırın.",
         },
@@ -7105,7 +7462,8 @@ export const tr = {
         available: "{{runtime}} mevcut",
         checking: "Denetleniyor…",
         unavailable: "Kapsayıcı çalışma zamanı yok",
-        unavailableMessage: "Bu bilgisayarda Docker veya Podman eksik veya durduruldu.",
+        unavailableMessage:
+          "Bu bilgisayarda Docker veya Podman eksik veya durduruldu.",
         code: "Kod: {{code}}",
         checkAgain: "Yeniden denetle",
         setupDocker: "Docker kur",
@@ -7144,7 +7502,8 @@ export const tr = {
       remove: {
         menu: "Konteyneri kaldır…",
         confirmTitle: "Kap kaldırılsın mı?",
-        confirmMessage: "Bu durdurulur ve {{name}} bu bilgisayardan kaldırılır.",
+        confirmMessage:
+          "Bu durdurulur ve {{name}} bu bilgisayardan kaldırılır.",
         action: "Kaldır",
       },
       tools: {
@@ -7162,7 +7521,8 @@ export const tr = {
         path: "Konteyner yolu",
         loading: "Yükleniyor…",
         empty: "Çıkış yok.",
-        error: "Kapsayıcı aracı başarısız oldu. Kapsayıcı durumunu kontrol edip tekrar deneyin.",
+        error:
+          "Kapsayıcı aracı başarısız oldu. Kapsayıcı durumunu kontrol edip tekrar deneyin.",
         truncated: "Bu görünümün duyarlı kalması için çıktı kısaltıldı.",
       },
       manage: {
@@ -7171,15 +7531,19 @@ export const tr = {
         restart: "Tekrar başlat",
         pause: "Duraklat",
         unpause: "Sürdür",
-        error: "Kapsayıcı değiştirilemedi. Mevcut durumunu kontrol edip tekrar deneyin.",
+        error:
+          "Kapsayıcı değiştirilemedi. Mevcut durumunu kontrol edip tekrar deneyin.",
       },
       running: {
         empty: "Çalışan konteyner yok.",
         loading: "Çalışan konteynerler yükleniyor…",
         offline: "Çalışan kapsayıcılarını görmek için bu bilgisayara bağlanın.",
-        errorLoad: "Bu bilgisayardan kapsayıcı listesi okunamadı. Tekrar deneyin.",
-        errorDenied: "Bu cihazın bu bilgisayardaki kapsayıcıları görüntülemesine izin verilmiyor.",
-        errorUnavailable: "Docker veya Podman bu bilgisayarda yüklü değil veya erişilebilir değil.",
+        errorLoad:
+          "Bu bilgisayardan kapsayıcı listesi okunamadı. Tekrar deneyin.",
+        errorDenied:
+          "Bu cihazın bu bilgisayardaki kapsayıcıları görüntülemesine izin verilmiyor.",
+        errorUnavailable:
+          "Docker veya Podman bu bilgisayarda yüklü değil veya erişilebilir değil.",
       },
       temporary: {
         empty: "Geçici konteyner yok.",
@@ -7217,7 +7581,8 @@ export const tr = {
           minutes1440: "24 saat",
         },
       },
-      subtitle: "Bu bilgisayarda kapları inceleyin ve kontrol edin veya geçici ortamlar oluşturun.",
+      subtitle:
+        "Bu bilgisayarda kapları inceleyin ve kontrol edin veya geçici ortamlar oluşturun.",
       scope: "{{name}} — buradaki değişiklikler bu bilgisayarda geçerli olur",
     },
     addons: {
@@ -7261,7 +7626,8 @@ export const tr = {
         browseTitle: "Uygulamaları seçin",
         browseSearch: "Uygulamaları arayın",
         browseLoading: "Yüklü uygulamalar aranıyor...",
-        browseFailed: "Yüklü uygulamalar listelenemedi. Bunun yerine kutuya adları yazın.",
+        browseFailed:
+          "Yüklü uygulamalar listelenemedi. Bunun yerine kutuya adları yazın.",
         browseEmpty: "Bu aramayla eşleşen uygulama yok.",
         browseOther: "Ayrıca listenizde",
         browseDone: "Bitti",
@@ -7269,7 +7635,8 @@ export const tr = {
         readOnlyOff: "Bu bilgisayarda kapalı",
       },
       title: "Amble Araçlar",
-      description: "Bu bilgisayardaki aracılara yönelik yerleşik araçlar, talimatlar ve beceriler.",
+      description:
+        "Bu bilgisayardaki aracılara yönelik yerleşik araçlar, talimatlar ve beceriler.",
       browserAccess: "Tarayıcı araçları",
       relatedSettings: "İlgili takımlar",
       externalTools: "Harici araçlar (MCP)",
@@ -7327,10 +7694,12 @@ export const tr = {
       hints: {
         voiceNotes:
           "Saatte kayıt yapar ve telefonda yazıya döker. İncelenmeden hiçbir şey gönderilmez.",
-        approvals: "Bir kez izin ver veya Reddet; yanıtladığınızda istek yeniden kontrol edilir.",
+        approvals:
+          "Bir kez izin ver veya Reddet; yanıtladığınızda istek yeniden kontrol edilir.",
         fullCommand:
           "Düzenlenmiş komutun tamamı kaydırılabilir. İzin ver kesildiğinde devre dışı bırakılır.",
-        queuedSend: "Bir not, İptal ve 10 dakikalık süre sonu ile yoğun bir sohbeti bekleyebilir.",
+        queuedSend:
+          "Bir not, İptal ve 10 dakikalık süre sonu ile yoğun bir sohbeti bekleyebilir.",
         liveCalls:
           "Etkinleştirildiğinde, kendi sağlayıcınız aracılığıyla ön plandaki iki yönlü ses.",
       },
@@ -7356,11 +7725,13 @@ export const tr = {
       installMessage:
         "İsteğe bağlı çalışma zamanını sabitlenmiş sürümünden {{host}} üzerine yükler. Daha sonra kaldırılabilir.",
       removeTitle: "Saat sesi çalışma zamanı kaldırılsın mı?",
-      removeMessage: "İzleme çağrıları, tekrar yüklenene kadar kullanılamaz duruma geri döner.",
+      removeMessage:
+        "İzleme çağrıları, tekrar yüklenene kadar kullanılamaz duruma geri döner.",
       installed: "Sesli çalışma zamanının yüklü olduğunu izleyin.",
       removed: "İzleme sesi çalışma zamanı kaldırıldı.",
       failed: "İzleme sesi çalışma zamanı isteği başarısız oldu.",
-      unavailable: "Çalışma zamanını kontrol etmek için bu bilgisayara bağlanın.",
+      unavailable:
+        "Çalışma zamanını kontrol etmek için bu bilgisayara bağlanın.",
       loading: "Denetleniyor…",
       statusInstalled: "Yüklendi ({{version}})",
       statusAbsent: "Yüklü değil",
@@ -7399,7 +7770,8 @@ export const tr = {
       usesDefault: "Varsayılan mesaj kullanılacaktır.",
     },
     blocked: {
-      offline: "Bu bilgisayar çevrimdışı. Bir örnek dinlemek için yeniden bağlayın.",
+      offline:
+        "Bu bilgisayar çevrimdışı. Bir örnek dinlemek için yeniden bağlayın.",
       saveModel: "Seçtiğiniz modelin seslerini duymak için kaydedin.",
       saveOpenAi: "Bu sesi duymak için bu OpenAI değişiklikleri kaydedin.",
       modelChecking: "Ses modeli kontrol ediliyor…",
@@ -7412,20 +7784,25 @@ export const tr = {
       localNotSetUp: "Bu bilgisayarda yerel ses kurulmamış.",
       openAiNotSetUp:
         "OpenAI sesi bu bilgisayarda hazır değil. Bir tuşun kayıtlı olduğundan ve ses modunun açık olduğundan emin olun.",
-      openAiFailed: "OpenAI örneği oluşturamadı. Anahtarı, adresi ve modeli kontrol edin.",
-      addon: "Telaffuz eklentisi bu sesi konuşamadı. Bu bilgisayara yeniden yükleyin.",
+      openAiFailed:
+        "OpenAI örneği oluşturamadı. Anahtarı, adresi ve modeli kontrol edin.",
+      addon:
+        "Telaffuz eklentisi bu sesi konuşamadı. Bu bilgisayara yeniden yükleyin.",
       playback: "Bu cihaz örneği oynatamadı.",
       host: "Bilgisayar numuneyi oluşturamadı. Tekrar deneyin.",
     },
     replyFailed: {
       message: "Bu yanıt yüksek sesle okunamadı. {{reason}} ({{code}})",
       offline: "Bilgisayar çevrimdışı. Tekrar bağlayın ve tekrar deneyin.",
-      outdated: "Yanıtları yüksek sesle okumak için o bilgisayarda Amble güncellemesini yapın.",
+      outdated:
+        "Yanıtları yüksek sesle okumak için o bilgisayarda Amble güncellemesini yapın.",
       localNotSetUp: "Bu bilgisayarda yerel ses kurulmamış.",
       openAiNotSetUp:
         "OpenAI sesi bu bilgisayarda hazır değil. Bir tuşun kayıtlı olduğundan ve ses modunun açık olduğundan emin olun.",
-      openAiFailed: "OpenAI bu cevabı söyleyemedi. Anahtarı, adresi ve modeli kontrol edin.",
-      addon: "Telaffuz eklentisi bu sesi konuşamadı. Bu bilgisayara yeniden yükleyin.",
+      openAiFailed:
+        "OpenAI bu cevabı söyleyemedi. Anahtarı, adresi ve modeli kontrol edin.",
+      addon:
+        "Telaffuz eklentisi bu sesi konuşamadı. Bu bilgisayara yeniden yükleyin.",
       playback: "Bu cihaz sesi çalamadı.",
       host: "Bilgisayarın sesi bu cevabı söyleyemedi.",
     },
@@ -7441,7 +7818,8 @@ export const tr = {
     inProject: "{{name}} projesinde",
     newProject: "Yeni proje",
     add: "Ekle",
-    limit: "64 projeniz var, en çok Amble tutulur. Başka bir tane eklemek için birini silin.",
+    limit:
+      "64 projeniz var, en çok Amble tutulur. Başka bir tane eklemek için birini silin.",
     none: "hiçbir projede",
     hint: "Bot, her bir projesinin altında listelenir. Bir proje botları gruplandırır ve onlara erişim vermez.",
   },
@@ -7473,7 +7851,8 @@ export const tr = {
     title: "Amble Cloud kullanım",
     runningTime: "Koşu süresi",
     storage: "Depolamak",
-    storageHint: "Bilgisayarlar durdurulduğunda da dahil olmak üzere disk artık tutuluyor.",
+    storageHint:
+      "Bilgisayarlar durdurulduğunda da dahil olmak üzere disk artık tutuluyor.",
     hours: "{{used}} saat",
     hoursOfIncluded: "{{used}} / {{included}} saat dahil",
     gib: "{{used}} GiB",
@@ -7502,7 +7881,8 @@ export const tr = {
     costHigh: "Daha yüksek maliyet",
     retiresOn: "Emekli oluyor {{date}}",
     retired: "Emekli",
-    remapped: "{{from}} kullanımdan kaldırıldı, dolayısıyla Amble, {{to}} kullanıyor.",
+    remapped:
+      "{{from}} kullanımdan kaldırıldı, dolayısıyla Amble, {{to}} kullanıyor.",
   },
   reactions: {
     react: "Bir tepki ekleyin",
@@ -7572,7 +7952,8 @@ export const tr = {
     shift: "Vardiya",
     meta: "Meta",
     modifierHint: "Yalnızca sonraki tuşa uygulanır.",
-    metaHint: "Windows üzerinde Windows tuşu, Mac'te Komut. Yalnızca sonraki tuşa uygulanır.",
+    metaHint:
+      "Windows üzerinde Windows tuşu, Mac'te Komut. Yalnızca sonraki tuşa uygulanır.",
     pending: "Sonraki anahtar: {{keys}}",
     paste: "Yapıştır",
     pasteLabel: "Bilgisayara yapıştır",
@@ -7584,9 +7965,12 @@ export const tr = {
     showKeyboard: "Klavyeyi göster",
     hideKeyboard: "Klavyeyi gizle",
     needsControl: "Klavye çubuğunu kullanmak için kontrolü elinize alın.",
-    needsConnection: "Masaüstü bağlandığında ve hazır olduğunda klavye çubuğu kullanılabilir.",
-    sendFailed: "Klavye girişi gönderilemedi. Tekrar denemek için yeniden bağlanın.",
-    sendDenied: "Klavye çubuğu kullanılamıyor. Bağlantıyı ve kontrol iznini kontrol edin.",
+    needsConnection:
+      "Masaüstü bağlandığında ve hazır olduğunda klavye çubuğu kullanılabilir.",
+    sendFailed:
+      "Klavye girişi gönderilemedi. Tekrar denemek için yeniden bağlanın.",
+    sendDenied:
+      "Klavye çubuğu kullanılamıyor. Bağlantıyı ve kontrol iznini kontrol edin.",
   },
   recoveredDatabase: {
     title: "Amble kayıtlı verilerini kurtardı",
@@ -7879,7 +8263,8 @@ export const tr = {
           "Eksik bir proje için bilgisayar ve Proje filtrelerini, arşivlenmiş çalışmayı ve bağlantı durumunu kontrol edin. Eksik izin için, dosyaları onaylanmış projenin dışına taşımak yerine bilgisayar sahibine sorun.",
       },
       workspace: {
-        title: "Konuşmaları ve destekleyici çalışma alanı görünümlerini kullanın",
+        title:
+          "Konuşmaları ve destekleyici çalışma alanı görünümlerini kullanın",
         text: "Bir çalışma alanı, konuşmasını ve destekleyici görüşlerini bir arada tutar. Proje, bilgisayar ve çalışma ağacı, eylemlerin hangi dosyaları ve süreçleri etkileyeceğini belirler.",
         steps: [
           "Çalışma alanını Projeler'den açın. Değişiklik istemeden önce bilgisayarını, projesini ve şubesini veya çalışma ağacı içeriğini kontrol edin.",
@@ -8258,18 +8643,22 @@ export const tr = {
     title: "Sağlayıcı kısıtlamaları geçerlidir",
     body: "Bazı sağlayıcılar erişimi paylaşmayı veya ödünç vermeyi kısıtlar. Kısıtlamaları olan sağlayıcıların modellerini paylaşmayın: hesabınızın yasaklanmasına neden olabilir. Her sağlayıcının şartlarını kontrol edin.",
     restricted: "Sınırlı",
-    restrictedHint: "{{provider}} paylaşımı veya erişimi ödünç vermeyi kısıtlar.",
+    restrictedHint:
+      "{{provider}} paylaşımı veya erişimi ödünç vermeyi kısıtlar.",
     termsLink: "Sağlayıcı şartları",
     termsLabel: "{{provider}} hizmet şartları",
   },
   mobileSubscriptionRead: {
     checking: "Abonelik durumu kontrol ediliyor…",
-    unreachable: "Abonelik hizmetine erişilemiyor. Planınızı kontrol etmeyi tekrar deneyin.",
+    unreachable:
+      "Abonelik hizmetine erişilemiyor. Planınızı kontrol etmeyi tekrar deneyin.",
     appleUnavailable:
       "App Store şu anda abonelik durumunu doğrulayamıyor. Daha sonra tekrar deneyin.",
-    storeUnavailable: "Cihazınızın mağazası kullanılamıyor. Mağaza bağlantısını yeniden deneyin.",
+    storeUnavailable:
+      "Cihazınızın mağazası kullanılamıyor. Mağaza bağlantısını yeniden deneyin.",
     retry: "Yeniden Dene",
-    unavailable: "Abonelik durumu kullanılamıyor. Planınızı kontrol etmeyi tekrar deneyin.",
+    unavailable:
+      "Abonelik durumu kullanılamıyor. Planınızı kontrol etmeyi tekrar deneyin.",
   },
   purchaseHostNote: {
     mobileNote:
@@ -8282,9 +8671,12 @@ export const tr = {
       "Bu programların bir sonraki çalıştırmasında “{{projectName}}” geri eklenebilir. Diskteki dosyalar değiştirilmeyecektir.",
     moveTo: "Şuraya Taşı",
     chooseProject: "Bir proje seçin",
-    noDestination: "Bu bilgisayardaki başka hiçbir proje bu zamanlamaları çalıştıramaz.",
-    moveHint: "Taşınan planlar seçilen projenin klasöründe çalışır. Dosyalar taşınmaz.",
-    checkFailed: "Amble bu projeyi kullanan programlar için her bilgisayarı kontrol edemedi.",
+    noDestination:
+      "Bu bilgisayardaki başka hiçbir proje bu zamanlamaları çalıştıramaz.",
+    moveHint:
+      "Taşınan planlar seçilen projenin klasöründe çalışır. Dosyalar taşınmaz.",
+    checkFailed:
+      "Amble bu projeyi kullanan programlar için her bilgisayarı kontrol edemedi.",
     failed: "Güncellenemedi: {{names}}. Proje kaldırılmadı.",
     pause: "Duraklat ve kaldır",
     move: "Taşı ve kaldır",
@@ -8330,7 +8722,8 @@ export const tr = {
     dismiss: "Kapat",
     code: "Kod: {{code}}",
     selfConnect: "Kendi bağlantınızı kurun",
-    selfConnectAccessibility: "Amble rölesi olmadan nasıl bağlanacağınızı okuyun",
+    selfConnectAccessibility:
+      "Amble rölesi olmadan nasıl bağlanacağınızı okuyun",
   },
   multiAccountNotice: {
     notice:
@@ -8355,7 +8748,8 @@ export const tr = {
       connectionPlaceholder: "Bir anahtar seçin veya giriş yapın",
       model: "Model",
       modelPlaceholder: "Bir model seçin",
-      noConnections: "Bu bilgisayarda kayıtlı anahtar veya oturum açma bilgileri hazır değil.",
+      noConnections:
+        "Bu bilgisayarda kayıtlı anahtar veya oturum açma bilgileri hazır değil.",
       openConnections: "Bağlantıları Aç",
       noModels: "Listelenen model yok",
       submit: "Listeye ekle",
@@ -8424,28 +8818,37 @@ export const tr = {
       coolingUnknown: "Soğutma",
       attention: "İlgilenmeniz gerekiyor",
       attentionSignIn: "Dikkat edilmesi gerekiyor: Tekrar oturum açın",
-      attentionMissing: "Dikkat edilmesi gerekiyor: anahtar veya oturum açma bilgisi mevcut değil",
+      attentionMissing:
+        "Dikkat edilmesi gerekiyor: anahtar veya oturum açma bilgisi mevcut değil",
       off: "Kapalı",
       stale: "Durum güncel olmayabilir.",
     },
     saving: "Kaydediliyor…",
     saveError: {
       failed: "Kaydedilemedi. Liste eski haline döndü.",
-      denied: "Kaydedilmedi. Yalnızca Tam Erişime sahip kişiler yönlendirmeyi değiştirebilir.",
+      denied:
+        "Kaydedilmedi. Yalnızca Tam Erişime sahip kişiler yönlendirmeyi değiştirebilir.",
       offline: "Kaydedilmedi. Bu bilgisayar çevrimdışı.",
-      conflict: "Liste başka bir yerde değişti. Yeniden yüklendi; tekrar deneyin.",
+      conflict:
+        "Liste başka bir yerde değişti. Yeniden yüklendi; tekrar deneyin.",
       dismiss: "Kapat",
-      unknown: "Kaydetme onaylanamadı. Bu bilgisayarın şu anda sahip olduğu şey gösteriliyor.",
-      consent: "Eklendi ancak hizmetine geçişe henüz izin verilmiyor. Kaldırıp tekrar ekleyin.",
+      unknown:
+        "Kaydetme onaylanamadı. Bu bilgisayarın şu anda sahip olduğu şey gösteriliyor.",
+      consent:
+        "Eklendi ancak hizmetine geçişe henüz izin verilmiyor. Kaldırıp tekrar ekleyin.",
     },
     state: {
       retry: "Yeniden Dene",
       offlineTitle: "Bu bilgisayara erişilemiyor",
       offlineBody: "Yönlendirmeyi görmek ve düzenlemek için yeniden bağlanın.",
-      deniedTitle: "Yönlendirme, Tam Erişime sahip kişiler tarafından yönetilir",
-      deniedBody: "Tam Erişimi olan birinden bu listeyi değiştirmesini isteyin.",
-      unsupportedTitle: "Bu bilgisayarı Amble Yönlendirmeyi kullanacak şekilde güncelleyin",
-      unsupportedBody: "Bu bilgisayarın Amble'si henüz Amble Yönlendirmeyi içermiyor.",
+      deniedTitle:
+        "Yönlendirme, Tam Erişime sahip kişiler tarafından yönetilir",
+      deniedBody:
+        "Tam Erişimi olan birinden bu listeyi değiştirmesini isteyin.",
+      unsupportedTitle:
+        "Bu bilgisayarı Amble Yönlendirmeyi kullanacak şekilde güncelleyin",
+      unsupportedBody:
+        "Bu bilgisayarın Amble'si henüz Amble Yönlendirmeyi içermiyor.",
       failedTitle: "Yönlendirme yüklenemedi",
       failedBody: "Hiçbir şey değişmedi. Tekrar deneyin.",
       detail: "Ayrıntılar: {{detail}}",
@@ -8488,7 +8891,8 @@ export const tr = {
     retry: "Yeniden Dene",
     loadError: "Hesaplar ve anahtarlar yüklenemedi.",
     offlineTitle: "Bu bilgisayar çevrimdışı",
-    offlineBody: "Hesaplarını ve anahtarlarını yönetmek için bu bilgisayara bağlanın.",
+    offlineBody:
+      "Hesaplarını ve anahtarlarını yönetmek için bu bilgisayara bağlanın.",
     emptyTitle: "Henüz hesap veya anahtar yok",
     emptyBody:
       "Bir hesap veya API anahtarı ekleyin veya Amble'nin bu bilgisayarda zaten oturum açmış olduğunuz oturum açma bilgilerini kullanmasına izin verin.",
@@ -8574,20 +8978,24 @@ export const tr = {
     },
     connection: {
       off: "Kapalı",
-      unverified: "Anahtar kontrol edilmedi: Bu sağlayıcının desteklenen bir kontrolü yok",
+      unverified:
+        "Anahtar kontrol edilmedi: Bu sağlayıcının desteklenen bir kontrolü yok",
       copiedLogin:
         "Başka bir bilgisayardan kopyalandı ve burada düz bir dosya olarak saklandı. Kaldırın ve bunun yerine bu bilgisayarda oturum açın.",
     },
     sheet: {
       chooseCli: "{{agent}} oturum açma",
-      chooseCliHint: "Hesaba bir ad verin, ardından {{agent}} CLI ile oturum açın.",
+      chooseCliHint:
+        "Hesaba bir ad verin, ardından {{agent}} CLI ile oturum açın.",
       title: "Hesap ekle",
       chooseClaude: "Claude oturum açma",
-      chooseClaudeHint: "Tarayıcınızda erişimi onaylayın, ardından kodu yapıştırın.",
+      chooseClaudeHint:
+        "Tarayıcınızda erişimi onaylayın, ardından kodu yapıştırın.",
       chooseCodex: "Codex oturum aç",
       chooseCodexHint: "Oturum açma sayfasına tek kullanımlık bir kod girin.",
       chooseKey: "API anahtarı",
-      chooseKeyHint: "Sağlayıcının anahtarını yapıştırın. Bu bilgisayarda kayıtlı.",
+      chooseKeyHint:
+        "Sağlayıcının anahtarını yapıştırın. Bu bilgisayarda kayıtlı.",
       back: "Geri",
       close: "Kapat",
       cancel: "Vazgeç",
@@ -8613,11 +9021,13 @@ export const tr = {
       openLink: "Oturum açma sayfasını aç",
       copyLink: "Bağlantıyı Kopyala",
       copied: "Kopyalandı",
-      claudeSteps: "Oturum açma sayfasını açın, erişimi onaylayın ve gösterilen kodu yapıştırın.",
+      claudeSteps:
+        "Oturum açma sayfasını açın, erişimi onaylayın ve gösterilen kodu yapıştırın.",
       codeLabel: "Oturum açma sayfasındaki kod",
       codePlaceholder: "Kodu yapıştırın",
       finish: "Oturum açmayı bitir",
-      codexSteps: "Giriş sayfasını açın ve bu kodu girin. Amble kendi kendine bitiyor.",
+      codexSteps:
+        "Giriş sayfasını açın ve bu kodu girin. Amble kendi kendine bitiyor.",
       userCode: "Kodunuz",
       copyCode: "Kodu kopyala",
       waiting: "Onay bekleniyor…",
@@ -8658,7 +9068,8 @@ export const tr = {
       note: "Düğmeye bastığınızda yalnızca seçilen pasajı ve bu dosyanın yolunu yeni bir sohbete gönderir. Belgeden başka hiçbir şey paylaşılmaz.",
       noModel:
         "Yeni bir sohbet için herhangi bir model mevcut değil. Önce bu çalışma alanında bir sohbet açın.",
-      disconnected: "Ana bilgisayara bağlı değil. Geri döndüğünde tekrar deneyin.",
+      disconnected:
+        "Ana bilgisayara bağlı değil. Geri döndüğünde tekrar deneyin.",
       failed: "Sohbet başlatılamadı. Tekrar deneyin.",
     },
     openDocuments: {
@@ -8690,7 +9101,8 @@ export const tr = {
       stepApproveHint:
         "Sunucuda çalıştırın. Onaylamadan önce istediği tam ana bilgisayar erişimini inceleyin.",
       stepConnect: "4. Buraya bağlayın",
-      stepConnectHint: "Sunucunun yazdırdığı eşleştirme bağlantısını yapıştırın.",
+      stepConnectHint:
+        "Sunucunun yazdırdığı eşleştirme bağlantısını yapıştırın.",
       connect: "Bir sunucuya bağlanın",
       copy: "Kopyala",
     },
@@ -8712,13 +9124,15 @@ export const tr = {
     awaitingPayment:
       "Ödeme penceresinde ödemeyi tamamlayın. Ödeme onaylandıktan sonra Amble Cloud burada açılır.",
     includedLabel: "Amble Pro'ya dahil",
-    includedHint: "Planınız Amble Cloud içeriyor, dolayısıyla satın alınacak hiçbir şey yok.",
+    includedHint:
+      "Planınız Amble Cloud içeriyor, dolayısıyla satın alınacak hiçbir şey yok.",
     includedOverlap:
       "Ayrı Bulut eklentiniz yenilenmeyi durdurur ve {{date}} tarihine kadar etkin kalır.",
     activeLabel: "Amble Cloud aktif",
     activeHint:
       "{{date}} yenilenir. İptal etmeniz durumunda bulut bilgisayarlar ve verileri saklanır.",
-    activeHintNoDate: "İptal etmeniz durumunda bulut bilgisayarlar ve verileri saklanır.",
+    activeHintNoDate:
+      "İptal etmeniz durumunda bulut bilgisayarlar ve verileri saklanır.",
     endingLabel: "Amble Cloud biter {{date}}",
     endingHint:
       "O zamana kadar erişiminiz devam eder. Daha sonra bulut bilgisayarlarınız ve verileriniz tutulur, ancak bir tane oluşturmak veya başlatmak için Amble Cloud gerekir.",
@@ -8763,7 +9177,8 @@ export const tr = {
   extensionDemo: {
     title: "Demo",
     unavailable: "Henüz demo mevcut değil",
-    staticNotice: "Gerçek uzantıdan görüntüler. Görüntülemek hiçbir şey yüklemez.",
+    staticNotice:
+      "Gerçek uzantıdan görüntüler. Görüntülemek hiçbir şey yüklemez.",
     imageUnavailable: "Bu demo görüntüsü kullanılamıyor.",
     step: "{{total}} Adımı {{number}}",
     stepButton: "Adım {{number}}: {{caption}}",
@@ -8774,7 +9189,8 @@ export const tr = {
     agentUses: "Temsilciler neler yapabilir?",
     walkthrough:
       "{{name}} demo izlenecek yol. Adımı değiştirmek için sol ve sağ ok tuşlarını kullanın.",
-    recorded: "{{name}} {{version}} tarihinden kaydedildi. Bunu görüntülemek hiçbir şey yüklemez.",
+    recorded:
+      "{{name}} {{version}} tarihinden kaydedildi. Bunu görüntülemek hiçbir şey yüklemez.",
     versionMismatch:
       "{{name}} {{version}}'den kaydedildi; listelenen sürüm {{current}}'dir. Bunu görüntülemek hiçbir şey yüklemez.",
   },
@@ -8809,7 +9225,8 @@ export const tr = {
       "Bu bilgisayarda sohbet paylaşımının daha yeni bir sürüme ihtiyacı var. Sohbetleri paylaşmak için güncelleyin. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Bu sohbet zaten en aktif kodlara sahip. Önce bir tanesini paylaşmayı bırakın. (CHAT_SHARE_LIMIT)",
-    failed: "Paylaşım güncellenemedi. Sohbetiniz değişmedi. (CHAT_SHARE_FAILED)",
+    failed:
+      "Paylaşım güncellenemedi. Sohbetiniz değişmedi. (CHAT_SHARE_FAILED)",
     hostedLabel: "Ayrıca diğer bilgisayarlarımın da okumasına izin ver",
     hostedDetail:
       "Hesabınızın hizmetine şifrelenmiş bir kopya yükler, böylece buna bağlı olmayan bir bilgisayar bunu okuyabilir. Yalnızca kod onu açar. Kopya bir anlık görüntüdür ve kod sona erdiğinde silinir.",
@@ -8826,8 +9243,10 @@ export const tr = {
     intro_other:
       "Bu {{count}} görselle sohbet başlatmak için bir proje seçin. Siz gönderene kadar hiçbir şey gönderilmez.",
     skipped: "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
-    skipped_one: "{{count}} paylaşılan öğe bir resim değildi ve dışarıda bırakıldı.",
-    skipped_other: "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
+    skipped_one:
+      "{{count}} paylaşılan öğe bir resim değildi ve dışarıda bırakıldı.",
+    skipped_other:
+      "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
     noProjects:
       "Hiçbir proje mevcut değil. Amble açın, bir bilgisayar bağlayın ve bir proje ekleyin, ardından tekrar paylaşın.",
     failed:
@@ -8876,12 +9295,15 @@ export const tr = {
     stop: "Paylaşımı durdur",
     done: "Bitti",
     ended: "Paylaşım sona erdi.",
-    bannerLink: "Bağlantıya sahip olan herkes {{time}} tarihine kadar bu sohbete katılabilir.",
+    bannerLink:
+      "Bağlantıya sahip olan herkes {{time}} tarihine kadar bu sohbete katılabilir.",
     bannerShared: "{{names}} ile paylaşıldı. Bağlantı {{time}} ile biter.",
-    bannerEnding: "Paylaşım bağlantısı yakında sona erecek, {{time}}. Bunu korumak için yenileyin.",
+    bannerEnding:
+      "Paylaşım bağlantısı yakında sona erecek, {{time}}. Bunu korumak için yenileyin.",
     bannerExpired: "Paylaşım bağlantısının süresi doldu.",
     bannerClosed: "Bu sohbet kapatıldığı için paylaşım sona erdi.",
-    bannerAttempts: "Çok sayıda yanlış katılma girişiminden sonra paylaşım sona erdi.",
+    bannerAttempts:
+      "Çok sayıda yanlış katılma girişiminden sonra paylaşım sona erdi.",
     bannerEnded: "Paylaşım sona erdi.",
     manage: "Üstesinden gelmek",
     closeTitle: "Paylaşım sonlandırılsın mı?",
@@ -8897,17 +9319,22 @@ export const tr = {
     cancel: "Vazgeç",
     closeFailed:
       "Paylaşım sonlandırılamadığı için hiçbir şey kapatılmadı. Bu bilgisayarın bağlantısını kontrol edin. (WORKSPACE_SHARE_UNAVAILABLE)",
-    reasonParent: "Bu sohbet başka bir temsilciye rapor verdiğinden paylaşılamaz.",
+    reasonParent:
+      "Bu sohbet başka bir temsilciye rapor verdiğinden paylaşılamaz.",
     reasonManaged: "Bot ve Yönetici sohbetleri paylaşılamaz.",
     reasonShared: "Bu sohbet zaten paylaşılıyor.",
     reasonWorkspace: "Çalışma alanı kullanılamıyor.",
-    reasonNoRoute: "Öncelikle bu bilgisayarda yerel ağı veya uzaktan erişimi açın.",
-    reasonPlan: "Bu bilgisayarda sohbet paylaşmak için ücretli bir plan gerekiyor.",
-    reasonLimit: "Çok fazla sohbet paylaşılıyor. Önce bir tanesini paylaşmayı bırakın.",
+    reasonNoRoute:
+      "Öncelikle bu bilgisayarda yerel ağı veya uzaktan erişimi açın.",
+    reasonPlan:
+      "Bu bilgisayarda sohbet paylaşmak için ücretli bir plan gerekiyor.",
+    reasonLimit:
+      "Çok fazla sohbet paylaşılıyor. Önce bir tanesini paylaşmayı bırakın.",
     failed: "Paylaşım güncellenemedi. ({{code}})",
     guestTitle: "Paylaşılan sohbet",
     joinOption: "Paylaşılan bir sohbete katılın",
-    joinOptionHint: "Birinin bilgisayarındaki bir sohbetin bağlantısını yapıştırın.",
+    joinOptionHint:
+      "Birinin bilgisayarındaki bir sohbetin bağlantısını yapıştırın.",
     joinIntro: "Size gönderilen bağlantıyı yapıştırın.",
     joinPlaceholder: "Paylaşılan sohbet bağlantısı",
     yourName: "Adınız (isteğe bağlı)",
@@ -8947,12 +9374,14 @@ export const tr = {
     send: "Gönder",
     guestEnding: "Bu bağlantı yakında sona erecek, {{time}}.",
     endedTitle: "Bu paylaşılan sohbet sona erdi",
-    endedMessage: "Sahibi paylaşımı durdurdu veya sohbeti kapattı ya da arşivledi.",
+    endedMessage:
+      "Sahibi paylaşımı durdurdu veya sohbeti kapattı ya da arşivledi.",
     expiredTitle: "Bu bağlantının süresi doldu",
     expiredMessage: "Sahibinden yeni bir bağlantı isteyin.",
     invalidInvitation:
       "Bu bağlantı çalışmıyor. Eksik olabilir veya artık mevcut olmayabilir. (WORKSPACE_SHARE_INVITATION_INVALID)",
-    guestsFull: "Bu bağlantıya zaten 8 kişi bağlı. (WORKSPACE_SHARE_GUESTS_FULL)",
+    guestsFull:
+      "Bu bağlantıya zaten 8 kişi bağlı. (WORKSPACE_SHARE_GUESTS_FULL)",
     sendWaiting:
       "Temsilci, sahibinin bir isteğe yanıt vermesini bekliyor. Daha sonra tekrar gönderin.",
     sendLimited: "Çok fazla mesaj var. Bir dakika bekle.",
@@ -8974,13 +9403,15 @@ export const tr = {
       "Komutlar, çıktıları ve dosya içerikleri de dahil olmak üzere bu sohbetin tüm geçmişini canlı olarak okuyun. Bunlar sırlar içerebilir.",
     canRunCommands:
       "Aracının komutları çalıştırmasını ve bu bilgisayardaki dosyaları okumasını veya değiştirmesini sağlayabilecek mesajlar gönderin.",
-    onlyYouApprove: "Yalnızca siz, kendi Amble uygulamanızda bir isteğe izin verebilirsiniz.",
+    onlyYouApprove:
+      "Yalnızca siz, kendi Amble uygulamanızda bir isteğe izin verebilirsiniz.",
     cannotDo:
       "İzin isteklerine cevap veremez, modeli, modu veya ayarları değiştiremez veya diğer sohbetleri, dosyaları veya terminalleri açamazlar.",
     limitsLine:
       "Aynı anda 8 kişiye kadar. Bu sohbetin kapatılması veya arşivlenmesi paylaşımın sona ermesine neden olur.",
     modeBadge: "İzin modu: {{mode}}. Acente sormadan hareket edebilir.",
-    viewOnlyNotice: "Yalnızca görüntüle. Bu sohbeti okuyabilir ancak mesaj gönderemezsiniz.",
+    viewOnlyNotice:
+      "Yalnızca görüntüle. Bu sohbeti okuyabilir ancak mesaj gönderemezsiniz.",
     renewLink: "Bağlantıyı yenile",
     viewOnlyUnsupported:
       "Bu bilgisayarın Amble salt görüntüleme bağlantıları oluşturmak için çok eski. Önce onu güncelleyin. (WORKSPACE_SHARE_VIEW_ONLY_UNSUPPORTED)",
@@ -9000,7 +9431,8 @@ export const tr = {
         "Kapalı, bu bilgisayarda AMBLE_DANGEROUS_COMMAND_FLOOR=kapalı olarak ayarlandı. Bu anahtarı kullanmak için söz konusu değişkeni kaldırın.",
       unreadable:
         "Amble bu bilgisayarda tehlikeli-commands.json dosyasını okuyamadı, dolayısıyla kontrol açık kalıyor ve dosya değiştirilmiyor.",
-      failed: "Bu bilgisayarın ayarı okunamadı. Yeniden bağlanın ve tekrar deneyin.",
+      failed:
+        "Bu bilgisayarın ayarı okunamadı. Yeniden bağlanın ve tekrar deneyin.",
       saveFailed: "Kaydedilemedi. Önceki ayar hâlâ geçerlidir.",
     },
     confirm: {
@@ -9016,7 +9448,8 @@ export const tr = {
     info: "Bu bilgisayardaki aracıların diğer aracılara ve ayarlarına yapabilecekleri. Siz kapatmadığınız sürece hepsi açıktır.",
     items: {
       limitHelperFreedom: {
-        title: "Yardımcılar yaratıcılarından daha fazla özgürlüğe sahip değiller",
+        title:
+          "Yardımcılar yaratıcılarından daha fazla özgürlüğe sahip değiller",
         hint: "Bir aracı, burada veya başka bir bilgisayarda bir yardımcıyı başlatamaz veya değiştiremez; dolayısıyla, aracının istediğinden daha az onay ister.",
         warning:
           "Aracılar, bağlı bilgisayarlarda veya kendilerinden daha az onayla hareket eden diğer sağlayıcılarda yardımcıları başlatabilecektir. Amble'nin diğer onay kontrolleri devam ediyor.",
@@ -9028,7 +9461,8 @@ export const tr = {
           "Herhangi bir temsilci diğer sohbetlerinizi yeniden adlandırabilir, yeniden yapılandırabilir ve bunları başka bir hesaba veya sağlayıcıya taşıyabilir.",
       },
       approveOwnAgentsOnly: {
-        title: "Temsilciler yalnızca kendi yardımcılarının isteklerine yanıt verir",
+        title:
+          "Temsilciler yalnızca kendi yardımcılarının isteklerine yanıt verir",
         hint: "Bir temsilci yalnızca kendi başlattığı aracılardan gelen izin isteklerine yanıt verebilir ve sahip olduğundan daha fazla özgürlüğü onaylayamaz.",
         warning:
           "Herhangi bir temsilci, kalıcı planlar ve izinler dahil olmak üzere diğer temsilcilerin isteklerini onaylayabilecektir.",
@@ -9052,7 +9486,8 @@ export const tr = {
     },
     status: {
       loading: "Bu bilgisayarın ayarları yükleniyor…",
-      failed: "Bu bilgisayarın ayarları okunamadı. Yeniden bağlanın ve tekrar deneyin.",
+      failed:
+        "Bu bilgisayarın ayarları okunamadı. Yeniden bağlanın ve tekrar deneyin.",
       saveFailed: "Kaydedilemedi. Önceki ayar hâlâ geçerlidir.",
     },
     retry: "Yeniden Dene",
@@ -9066,7 +9501,8 @@ export const tr = {
     title: "Onarım geri bildirimi",
     agent: "Çalışma alanı temsilcisi",
     chooseAgent: "Bu çalışma ağacında boşta olan bir aracı seçin.",
-    noAgents: "Bu çalışma alanında bir sohbet başlatın ve ardından buraya geri dönün.",
+    noAgents:
+      "Bu çalışma alanında bir sohbet başlatın ve ardından buraya geri dönün.",
     fix: "Seçili geri bildirimi düzeltin",
     open: "Aç",
     assigned: "Atandı",
@@ -9074,7 +9510,8 @@ export const tr = {
     verified: "Doğrulanmış",
     failed: "başarısız",
     assigning: "Atanıyor…",
-    deliveryUnknown: "Atama onaylanmadı. Daha fazla işlem yapmadan önce aracıyı açın.",
+    deliveryUnknown:
+      "Atama onaylanmadı. Daha fazla işlem yapmadan önce aracıyı açın.",
     turn: "Atama mesajı: {{id}}",
     openAgent: "Temsilciyi aç",
     source: "Kaynağı görüntüle",
@@ -9101,8 +9538,10 @@ export const tr = {
     triage: "Triyaj sorunları",
     revision: "Yerel revizyon: {{revision}} · Uzak kafa yeniliği doğrulanmadı",
     empty: "Uygulanabilir geri bildirim yok.",
-    offline: "Çevrimdışı — bilinen son geri bildirimi gösterir. İş atamak için bağlanın.",
-    branchMismatch: "PR'in çalışma ağacını açın ve işi atamadan önce GitHub'ü yenileyin.",
+    offline:
+      "Çevrimdışı — bilinen son geri bildirimi gösterir. İş atamak için bağlanın.",
+    branchMismatch:
+      "PR'in çalışma ağacını açın ve işi atamadan önce GitHub'ü yenileyin.",
     updateHost:
       "Geri bildirimi güvenli bir şekilde atamak için bu bilgisayarda Amble güncellemesini yapın.",
   },
@@ -9129,7 +9568,8 @@ export const tr = {
     off: "Kapalı",
     scopeHint:
       "Depo kapsamı, bu bilgisayardaki bağlantılı çalışma ağaçları arasında kararlı kararları paylaşır. Mevcut çalışma ağacı girişleri yerel kalır.",
-    offHint: "Karar kaydetme ve geri çağırma kapalı. Kaydedilen girişler ve taslaklar korunur.",
+    offHint:
+      "Karar kaydetme ve geri çağırma kapalı. Kaydedilen girişler ve taslaklar korunur.",
     stableHint:
       "Bu depo için yalnızca kararlı kararları veya kuralları kaydedin. Sırları, taslakları veya transkriptleri saklamayın.",
     unavailable:
@@ -9138,7 +9578,8 @@ export const tr = {
     author: "Yazar temsilcisi",
     basedOnRevision: "Revizyona dayalı",
     repositoryRevision: "Depo okuma revizyonu",
-    superseded: "Daha eski veya yerel olarak geçersiz kılınan kararlar kayıtlı kalır: {{total}}.",
+    superseded:
+      "Daha eski veya yerel olarak geçersiz kılınan kararlar kayıtlı kalır: {{total}}.",
   },
   clientErrors: {
     sendToAgent: "Temsilciye gönder",
@@ -9148,7 +9589,8 @@ export const tr = {
     sent: "Temsilciye gönderilen hata raporu",
     draftOpened: "Bir model seçin ve hata raporunu gönderin",
     unavailable: "Bu hatayı alacak geliştirici aracısı yok.",
-    fallbackCopied: "Temsilci kullanılamıyor. Bunun yerine hata ayrıntıları kopyalandı.",
+    fallbackCopied:
+      "Temsilci kullanılamıyor. Bunun yerine hata ayrıntıları kopyalandı.",
     recovery: {
       interruptedTitle: "Bağlantı kesildi",
       revokedTitle: "Bu uygulama artık sizinle paylaşılmıyor",
@@ -9158,23 +9600,29 @@ export const tr = {
       unavailableTitle: "Uygulama kullanılamıyor",
       launchFailedTitle: "Uygulama başlatılamadı",
       unknownTitle: "Uygulama bağlantısı başarısız oldu",
-      updateRequiredTitle: "Devam etmek için ana bilgisayarı ve uygulamayı güncelleyin",
-      interruptedBody: "Bağlantınız kesildi. Devam etmek için yeniden bağlanın.",
+      updateRequiredTitle:
+        "Devam etmek için ana bilgisayarı ve uygulamayı güncelleyin",
+      interruptedBody:
+        "Bağlantınız kesildi. Devam etmek için yeniden bağlanın.",
       revokedBody:
         "Bu uygulama artık sizinle paylaşılmıyor. Uygulama sahibinden yeni bir davetiye isteyin.",
       expiredBody:
         "Bu görüntüleme oturumunun süresi doldu. Devam etmek için uygulama sahibinden yeni bir davetiye isteyin.",
-      accessBody: "Erişim mevcut değil. Uygulama sahibinden yeni bir davetiye isteyin.",
+      accessBody:
+        "Erişim mevcut değil. Uygulama sahibinden yeni bir davetiye isteyin.",
       unsupportedBody:
         "Bu cihazdaki Amble bu uygulamayı gösteremiyor. Devam etmek için burayı Amble güncelleyin.",
-      unavailableBody: "Uygulama şu anda kullanılamıyor. Bağlantıyı kontrol edip tekrar deneyin.",
-      launchFailedBody: "Uygulama başlatılamadı. Ana bilgisayarı kontrol edip tekrar deneyin.",
+      unavailableBody:
+        "Uygulama şu anda kullanılamıyor. Bağlantıyı kontrol edip tekrar deneyin.",
+      launchFailedBody:
+        "Uygulama başlatılamadı. Ana bilgisayarı kontrol edip tekrar deneyin.",
       updateRequiredBody:
         "Bu cihazda ve ana bilgisayarda Amble güncellemesini yapıp tekrar deneyin.",
       unknownBody:
         "Uygulamayı açarken bir şeyler ters gitti. Bağlantıyı kontrol edip tekrar deneyin.",
       footerTitle: "Yalnızca uygulama erişimi",
-      footerBody: "Yalnızca Amble içindeki paylaşılan uygulamaları kullanabilirsiniz.",
+      footerBody:
+        "Yalnızca Amble içindeki paylaşılan uygulamaları kullanabilirsiniz.",
       reconnect: "Yeniden bağlanmayı deneyin",
       reconnecting: "Yeniden bağlanıyor…",
       backToApps: "Uygulamalarınıza geri dönün",
@@ -9187,7 +9635,8 @@ export const tr = {
       scope:
         "Tanımlanan bileşenlere ilişkin bildirimler. Bu, paketlenmiş bağımlılıkların tam bir envanteri değildir.",
       loading: "Paketlenmiş bildirimler yükleniyor…",
-      unavailable: "LEGAL_NOTICES_UNAVAILABLE: Paketlenmiş bildirimler okunamadı.",
+      unavailable:
+        "LEGAL_NOTICES_UNAVAILABLE: Paketlenmiş bildirimler okunamadı.",
       privacy: "Gizlilik politikası",
     },
   },
@@ -9222,7 +9671,8 @@ export const tr = {
     },
     detail: {
       computer: "Zaten kurulu olup olmadığı kontrol ediliyor.",
-      runtime: "Amble, Node.js ve npm'un kendi kopyasını kullanır. Seninki değişmedi.",
+      runtime:
+        "Amble, Node.js ve npm'un kendi kopyasını kullanır. Seninki değişmedi.",
       provider: "İndirip kuruyoruz. Bu bir dakika sürebilir.",
       verify: "Başladığından emin olmak.",
       connect: "Amble'ye ekleniyor.",
@@ -9242,7 +9692,8 @@ export const tr = {
         "Bu bilgisayardaki Node.js ({{version}}), {{provider}}'nin ihtiyaç duyduğu {{minimum}}'den daha eski.",
       unusable: "Amble bu bilgisayarda Node.js'u çalıştıramadı.",
       what: "İzin ver, Amble'nin depolama alanına özel bir kopya yükler. Bu bilgisayarda başka hiçbir şey değişmiyor.",
-      expires: "Yanıt vermezseniz hiçbir şey yüklenmez ve kurulum birkaç dakika sonra durur.",
+      expires:
+        "Yanıt vermezseniz hiçbir şey yüklenmez ve kurulum birkaç dakika sonra durur.",
       allow: "İzin Ver",
       deny: "Şimdi değil",
     },
@@ -9251,7 +9702,8 @@ export const tr = {
       body: "Node.js ve npm'i yüklememeyi seçtiniz, dolayısıyla {{provider}} kurulmadı. Kendiniz devam etmek için Node.js {{minimum}} veya daha yenisini yükleyin, ardından Kurulumu yeniden dene seçeneğini seçin.",
       expiredBody:
         "Cevap verilmedi, dolayısıyla hiçbir şey kurulmadı. Yeniden başlamak için Kurulumu yeniden dene'yi seçin.",
-      commands: "Node.js'u kendiniz yüklemek için aşağıdakilerden birini çalıştırın:",
+      commands:
+        "Node.js'u kendiniz yüklemek için aşağıdakilerden birini çalıştırın:",
       copyCommands: "Komutları kopyala",
       linux: "Linux üzerinde paket yöneticinizi veya nodejs.org'u kullanın.",
     },
@@ -9279,7 +9731,8 @@ export const tr = {
     walkthrough: "İsteğe bağlı izlenecek yol",
     walkthroughHint:
       "Çalışma tarzınızı seçin, bir bilgisayar bağlayın ve kodlama aracılarını ayarlayın. İstediğiniz zaman kapatın.",
-    walkthroughLoadFailed: "İzlenecek yol yüklenemedi. Kayıtlı bağlantılarınız değişmedi.",
+    walkthroughLoadFailed:
+      "İzlenecek yol yüklenemedi. Kayıtlı bağlantılarınız değişmedi.",
     openGuide: "Kılavuzu aç",
     offer: "Bir özete mi ihtiyacınız var?",
     rate: "Değerlendir Amble",
@@ -9316,8 +9769,10 @@ export const tr = {
     connectDefault:
       "Projeler'de Bağlan'ı (Bilgisayar ekle) seçin. Yerel kullanım bir Amble hesabı gerektirmez.",
     selectedComputer: "Seçtiğiniz bilgisayar",
-    connectDeveloper: "{{computer}} bağlı. Daha sonra Projeler'de bir proje seçin.",
-    connectViewer: "{{computer}} bağlı. Ardından Projeler'de paylaşılan bir uygulama seçin.",
+    connectDeveloper:
+      "{{computer}} bağlı. Daha sonra Projeler'de bir proje seçin.",
+    connectViewer:
+      "{{computer}} bağlı. Ardından Projeler'de paylaşılan bir uygulama seçin.",
     connectOffline:
       "{{computer}} bağlı değil. Projelerde veya bilgisayarın bağlantı ayarlarında Connect'i kullanın.",
     projectTitle: "Projeler'de bir proje seçin",
@@ -9345,13 +9800,16 @@ export const tr = {
       "Projede Uygulamayı paylaş'ı seçin, uygulamayı ve Yalnızca uygulama erişimini kontrol edin, ardından bir davetiye oluşturun. Bağlantısını veya QR kodunu gönderin. Alıcıların parayı kullanmak için beş dakikaları vardır; erişim daha sonra devam eder. Paylaşım kontrollerinde erişimi kaldırın. Mevcut değilse önizleme kurulumunu ve paylaşım iznini kontrol edin.",
     shareAppViewer:
       "Tam Erişimi olan birinden Paylaşım uygulaması daveti isteyin. Yalnızca uygulama erişimi davetiye oluşturamaz.",
-    shareAppOffline: "Bilgisayarı bağlayın ve varsa projede Uygulamayı paylaş'ı seçin.",
+    shareAppOffline:
+      "Bilgisayarı bağlayın ve varsa projede Uygulamayı paylaş'ı seçin.",
     computerRowTitle: "Bilgisayarınız uygulamayı barındırıyor",
-    computerRowDetail: "Proje dosyalarınız ve uygulamanız bağlı bilgisayarda kalır.",
+    computerRowDetail:
+      "Proje dosyalarınız ve uygulamanız bağlı bilgisayarda kalır.",
     phoneRowTitle: "Telefonunuz sonucu dener",
     phoneRowDetail: "Onaylanmış bir uygulama önizlemesini açın ve kullanın.",
     aiRowTitle: "Yapay Zeka sizin seçiminiz",
-    aiRowDetail: "Kodlama sağlayıcınızı seçin. İstemleri ve seçilen proje içeriğini alabilir.",
+    aiRowDetail:
+      "Kodlama sağlayıcınızı seçin. İstemleri ve seçilen proje içeriğini alabilir.",
     pace: "Kendi hızınızda takip edin.",
     back: "Geri",
     closeGuide: "Kılavuzu kapat",
@@ -9368,7 +9826,8 @@ export const tr = {
     title: "Bildirimler",
     muted: "Sessiz",
     loading: "Bildirim tercihleri ​​yükleniyor...",
-    scope: "Bu cihazdaki bu çalışma alanı. Etkinlik Amble içinde görünür durumda kalır.",
+    scope:
+      "Bu cihazdaki bu çalışma alanı. Etkinlik Amble içinde görünür durumda kalır.",
     off: "Bildirimler kapalı.",
     until: "{{time}} tarihine kadar sessize alındı",
     offline:
@@ -9394,8 +9853,10 @@ export const tr = {
       scan: "Proje uyumluluğunu kontrol edin",
       scanning: "Proje dosyaları kontrol ediliyor…",
       refresh: "Yeniden denetle",
-      unavailable: "Proje dosyalarını kontrol etmek için bu bilgisayara bağlanın.",
-      missingWorkspace: "Proje dosyalarını kontrol etmek için bir çalışma alanı seçin.",
+      unavailable:
+        "Proje dosyalarını kontrol etmek için bu bilgisayara bağlanın.",
+      missingWorkspace:
+        "Proje dosyalarını kontrol etmek için bir çalışma alanı seçin.",
       selectedProvider: "Seçilen temsilci yazılımı",
       providerUnknown: "Sağlayıcı bildirilmedi",
       providerReady: "Yeni oturumlara hazırız",
@@ -9403,8 +9864,10 @@ export const tr = {
       providerDisabled: "Bu bilgisayarda devre dışı",
       providerUnavailable: "Şu anda kullanılamıyor",
       providerUnreported: "Hazırlık durumu bildirilmedi",
-      toolsSupported: "Desteklenen harici araçlar; bağlantı ve yükleme burada raporlanmaz.",
-      toolsUnsupported: "Bu sağlayıcı harici MCP araç desteği olmadığını bildiriyor.",
+      toolsSupported:
+        "Desteklenen harici araçlar; bağlantı ve yükleme burada raporlanmaz.",
+      toolsUnsupported:
+        "Bu sağlayıcı harici MCP araç desteği olmadığını bildiriyor.",
       toolsUnknown: "Harici araç desteği bildirilmedi.",
       model: "Oturum modeli: {{model}}",
       mode: "Oturum modu: {{mode}}",
@@ -9425,7 +9888,8 @@ export const tr = {
       workspace: "Çalışma Alanı",
       open: "Dosyayı aç",
       openNamed: "{{path}}'ı aç",
-      empty: "İşaretlenen konumlarda desteklenen yapılandırma dosyası bulunamadı.",
+      empty:
+        "İşaretlenen konumlarda desteklenen yapılandırma dosyası bulunamadı.",
       notChecked:
         "İşaretlenmemiş: {{path}}. Erişim reddedildi veya dizin kullanılamıyor. (COMPATIBILITY_DIRECTORY_UNAVAILABLE)",
       incomplete:
@@ -9445,7 +9909,8 @@ export const tr = {
     connections: "Bağlantılar",
     compatibilityTab: "Uyumluluk",
     applied: "Konuşma taslağınıza referanslar eklendi.",
-    applyFailed: "Referans eklenemedi. Kaydedilen referanslarınız kullanılabilir durumda kalır.",
+    applyFailed:
+      "Referans eklenemedi. Kaydedilen referanslarınız kullanılabilir durumda kalır.",
     close: "Kapat",
     tabHelp: {
       references:
@@ -9471,14 +9936,16 @@ export const tr = {
     title: "Tasarım referansları",
     scope: "Bu cihaza {{project}} süreyle kaydedildi",
     loading: "Referanslar yükleniyor…",
-    loadFailed: "Kaydedilen referanslar okunamadı. Değiştirmeden tekrar deneyin.",
+    loadFailed:
+      "Kaydedilen referanslar okunamadı. Değiştirmeden tekrar deneyin.",
     saveFailed:
       "Referanslar kaydedilemedi. Düzenlemeleriniz burada kalır; Kaydet'i tekrar deneyin.",
     retry: "Yeniden Dene",
     emptyTitle: "Henüz referans yok",
     empty:
       "Onaylanmış tasarım notlarını, bağlantıları ve proje varlıklarını bir arada tutun. İsteklerinizde yeniden kullanmak üzere bir referans ekleyin.",
-    selectionHint: "Bir sonraki isteğinize eklemek için kayıtlı referansları seçin.",
+    selectionHint:
+      "Bir sonraki isteğinize eklemek için kayıtlı referansları seçin.",
     useAction: "İsteğe ekle",
     name: "Ad",
     fileHint:
@@ -9518,8 +9985,10 @@ export const tr = {
     errors: {
       titleRequired: "Bir ad girin.",
       valueRequired: "Referans içeriğini girin.",
-      invalidLink: "Gömülü kullanıcı adı veya şifre olmadan bir HTTPS bağlantısı girin.",
-      invalidPath: "Üst klasör bölümleri olmadan göreceli bir proje yolu girin.",
+      invalidLink:
+        "Gömülü kullanıcı adı veya şifre olmadan bir HTTPS bağlantısı girin.",
+      invalidPath:
+        "Üst klasör bölümleri olmadan göreceli bir proje yolu girin.",
       tooLong: "Bu referansı kısaltın.",
       approvalRequired: "Kaydetmeden önce bu referansı inceleyin ve onaylayın.",
       limitReached:
@@ -9545,7 +10014,8 @@ export const tr = {
     },
     sectionWorking: "Çalışıyor",
     loading: "Bilgisayarlarınız kontrol ediliyor…",
-    offline: "Seçtiğiniz bilgisayar çevrimdışı. En son gördüğünüz şey gösteriliyor.",
+    offline:
+      "Seçtiğiniz bilgisayar çevrimdışı. En son gördüğünüz şey gösteriliyor.",
     noHosts: "Etkinliği görmek için bir bilgisayar bağlayın.",
     stale: "Bu bilgisayar çevrimdışı. Bilinen son etkinlik gösteriliyor.",
     pending_one: "{{count}} istek bekleniyor",
@@ -9555,7 +10025,8 @@ export const tr = {
       title: "Canlı Tel",
       cacheNotice:
         "Mevcut atamalar ve görevlerin yanı sıra bu cihazda önbelleğe alınan koordinasyon etkinlikleri. Tüm geçmişi için bir görüşme açın.",
-      empty: "Bu kapsamda herhangi bir koordinasyon etkinliği veya atanmış görev bulunmamaktadır.",
+      empty:
+        "Bu kapsamda herhangi bir koordinasyon etkinliği veya atanmış görev bulunmamaktadır.",
       open: "Konuşmayı aç: {{title}}",
       kind: {
         task: "Görev",
@@ -9635,9 +10106,11 @@ export const tr = {
       "Model sunucunuzun çalıştığından ve bu cihazın aynı ağda olduğundan emin olun.",
     errorTitle: "Bu ağda arama yapamadık",
     errorDescription: "Ana bilgisayara yeniden bağlanın ve tekrar deneyin.",
-    localScanFailed: "Yerel model yenileme başarısız oldu. Ağ sonuçları hâlâ mevcut.",
+    localScanFailed:
+      "Yerel model yenileme başarısız oldu. Ağ sonuçları hâlâ mevcut.",
     timeoutTitle: "Arama çalışmaları erken durduruldu",
-    timeoutDescription: "Bazı ev sahipleri zamanında yanıt vermedi. Tekrar deneyin.",
+    timeoutDescription:
+      "Bazı ev sahipleri zamanında yanıt vermedi. Tekrar deneyin.",
     truncated: "Listeyi sınırlı tutmak için bazı sonuçlar gizlendi.",
     use: "Bağlamak",
     useAccessibility: "{{address}}'a bağlan",
@@ -9684,7 +10157,8 @@ export const tr = {
     unavailable:
       "Bu bağlantı geçersiz, süresi dolmuş, iptal edilmiş veya kullanılamıyor. Gönderenden yeni bir bağlantı isteyin veya bağlantıyı kontrol etmek için sayfayı yenileyin.",
     refreshViewer: "Konuşmayı yenile",
-    partial: "Bu kısmi bir konuşma. Yalnızca gönderen tarafından seçilen mesajlar dahil edilir.",
+    partial:
+      "Bu kısmi bir konuşma. Yalnızca gönderen tarafından seçilen mesajlar dahil edilir.",
     user: "Kullanıcı",
     assistant: "Asistan",
     copy: "Bağlantıyı Kopyala",
@@ -9717,7 +10191,8 @@ export const tr = {
       figma: "Onaylanmış Figma dosyalardan içerik tasarlayın.",
     },
     requirements: {
-      github: "GitHub belirteci veya sağlayıcı tarafından desteklenen bir OAuth akışı gerektirir.",
+      github:
+        "GitHub belirteci veya sağlayıcı tarafından desteklenen bir OAuth akışı gerektirir.",
       linear:
         "Linear API anahtarı veya sağlayıcı tarafından desteklenen bir OAuth akışı gerektirir.",
       figma:
@@ -9753,21 +10228,27 @@ export const tr = {
     },
     detail: {
       noChat: "Bu Bot ile sohbet başlatın ve ekranı burada görünecektir.",
-      offline: "{{name}} çevrimdışı. Yeniden bağlandığında Bot ekranı geri döner.",
+      offline:
+        "{{name}} çevrimdışı. Yeniden bağlandığında Bot ekranı geri döner.",
       unsupported:
         "Bu bilgisayar canlı ekran sunmuyor. İzlemek ve kontrolü ele almak için Amble'yi güncelleyin.",
       unsupportedLocal:
         "Bu bilgisayar henüz tarayıcısını bildirmedi. Canlı ekranı geri getirmek için Amble öğesini kapatıp yeniden açın. Burada hala Bot'un tarayıcı sekmesini kullanabilirsiniz.",
-      denied: "Yalnızca bu bilgisayarın sahibi Bot'un ekranını izleyebilir veya kontrol edebilir.",
+      denied:
+        "Yalnızca bu bilgisayarın sahibi Bot'un ekranını izleyebilir veya kontrol edebilir.",
       noGrant:
         "Bot'un bu bilgisayarda tarayıcı erişimi yok. Bot'un bilgisayar ayarlarından buna izin verin.",
-      failed: "Hiçbir şey değişmedi. Bilgisayarın bağlantısını kontrol edip tekrar deneyin.",
+      failed:
+        "Hiçbir şey değişmedi. Bilgisayarın bağlantısını kontrol edip tekrar deneyin.",
       screenshots:
         "Ekran görüntülerini görüntülüyorsunuz. Kontrolü ele geçirmek, tarayıcı sekmesinde çalışırken Bot'u duraklatır.",
-      helpDefault: "Yardım etmek için kontrolü elinize alın ve ardından geri verin.",
+      helpDefault:
+        "Yardım etmek için kontrolü elinize alın ve ardından geri verin.",
       youPaused: "Siz geri verene kadar Bot duraklatılır.",
-      youTab: "Tarayıcı sekmesinde çalışın ve ardından geri verin. Bot duraklatıldı.",
-      otherPaused: "Bot duraklatıldı. Herhangi bir sahip kontrolü geri verebilir.",
+      youTab:
+        "Tarayıcı sekmesinde çalışın ve ardından geri verin. Bot duraklatıldı.",
+      otherPaused:
+        "Bot duraklatıldı. Herhangi bir sahip kontrolü geri verebilir.",
       recovery:
         "Bir kişi sayfayı kullandı, dolayısıyla Bot sayfanın güvenli durumda olduğunu onaylamanızı istiyor.",
       interrupted: "Bot'un isteği sen kontrolü ele almadan sona erdi.",
@@ -9781,7 +10262,8 @@ export const tr = {
     },
     activity: {
       title: "Etkinlik",
-      empty: "Henüz hiçbir şey yok. Bot komutunu çalıştırır ve okuduğu dosyalar burada görünür.",
+      empty:
+        "Henüz hiçbir şey yok. Bot komutunu çalıştırır ve okuduğu dosyalar burada görünür.",
       emptyNoChat:
         "Henüz hiçbir şey yok. Bir sohbet başlattığınızda Bot'un eylemleri burada görünür.",
       showAll: "Tümünü göster {{count}}",
@@ -9818,8 +10300,10 @@ export const tr = {
         recovery: "Bot devam etmeden önce terminali kontrol edin.",
       },
       detail: {
-        noChat: "Bu Bot ile bir sohbet başlattığınızda terminali burada görünür.",
-        offline: "{{name}} çevrimdışı. Bot’in terminali yeniden bağlandığında geri döner.",
+        noChat:
+          "Bu Bot ile bir sohbet başlattığınızda terminali burada görünür.",
+        offline:
+          "{{name}} çevrimdışı. Bot’in terminali yeniden bağlandığında geri döner.",
         none: "Bot bir terminal açmadı. Çalıştırdığı komutlar hala Etkinlik altında görünüyor.",
         noControl:
           "Bu bilgisayar kontrol sunmuyor. Terminali izleyebilirsiniz; Kontrolü ele geçirmek için Amble'yi güncelleyin.",
@@ -9865,7 +10349,8 @@ export const tr = {
       offline:
         "Bilgisayar çevrimdışı. Bot'un masaüstünü başlatmak veya görüntülemek için yeniden bağlanın.",
       starting: "Bot bulut masaüstü başlatılıyor…",
-      unreachable: "Bot'un bulut masaüstüne ulaşılamadı. Amble kontrol etmeye devam ediyor.",
+      unreachable:
+        "Bot'un bulut masaüstüne ulaşılamadı. Amble kontrol etmeye devam ediyor.",
       running: "Bot’un bulut masaüstü çalışıyor.",
       notRunning: "Bulut masaüstü henüz çalışmıyor.",
       reason: {
@@ -9889,16 +10374,20 @@ export const tr = {
       startChat: "Bilgisayarını seçmek için bu Bot ile sohbet başlatın",
       useThisMac: "Bunun yerine bu Mac'i kullanın",
       useThisMacNote: "Uzak Masaüstü'nü açar ve önce erişim ister.",
-      staleBinding: "Kaydedilen çalışma alanı başka bir bilgisayarda. Buradan birini seçin.",
+      staleBinding:
+        "Kaydedilen çalışma alanı başka bir bilgisayarda. Buradan birini seçin.",
       connected: "Bilgisayar bağlı",
-      unavailable: "Seçilen bilgisayar kullanılamıyor. Kaydedilen seçimi korunur.",
+      unavailable:
+        "Seçilen bilgisayar kullanılamıyor. Kaydedilen seçimi korunur.",
       refresh: "Kaynakları ve çalışma alanlarını yenileyin",
       workspace: "Çalışma alanı: {{name}}",
       workspaceAuto: "Bu Bot'un sohbetinden otomatik olarak seçildi",
       browser: "Tarayıcı: {{name}}",
-      sourceMissing: "Kayıtlı tarayıcı kullanılamıyor. Tekrar kontrol etmek için yenileyin.",
+      sourceMissing:
+        "Kayıtlı tarayıcı kullanılamıyor. Tekrar kontrol etmek için yenileyin.",
       chromiumDesktop: "Bots, Amble'nin yerleşik tarayıcısını kullanır.",
-      chromiumOther: "Bots bu bilgisayarda Amble masaüstü uygulamasına ihtiyaç duyuyor.",
+      chromiumOther:
+        "Bots bu bilgisayarda Amble masaüstü uygulamasına ihtiyaç duyuyor.",
       hostBrowser: "Bu tarayıcı bilgisayarda çalışır.",
       openBrowser: "Bu cihazda Amble tarayıcıyı aç",
       filesTitle: "Dosyalar ve terminaller",
@@ -9923,10 +10412,12 @@ export const tr = {
   computerUseBots: {
     title: "Bots bu bilgisayarda",
     hint: "Bağlı hesaplara sahip Bots, siz onları açmadığınız sürece bu bilgisayarın bilgisayar kullanım araçlarını kullanamaz. Diğer Bots yukarıdaki anahtarı takip eder. Açılan Bot yalnızca izin verilen uygulamaları kullanabilir; Amble'in kendisi ve onay kartları her zaman reddedilir.",
-    computerOff: "Bilgisayar kullanımı kapalı olduğundan bu anahtarların henüz bir etkisi yoktur.",
+    computerOff:
+      "Bilgisayar kullanımı kapalı olduğundan bu anahtarların henüz bir etkisi yoktur.",
     empty: "Bu bilgisayarda bağlı hesap olan Bot yok.",
     loading: "Bots yükleniyor...",
-    failed: "Bots yüklenemedi. Bu bilgisayarda Amble dosyasını yeniden deneyin veya güncelleyin.",
+    failed:
+      "Bots yüklenemedi. Bu bilgisayarda Amble dosyasını yeniden deneyin veya güncelleyin.",
     saveFailed: "Kaydedilemedi. Anahtarlar neyin kaydedildiğini gösterir.",
     retry: "Yeniden Dene",
     unnamed: "İsimsiz Bot {{id}}",
@@ -9971,7 +10462,8 @@ export const tr = {
       expired: "Bu isteğin süresi yanıtlanmadan sona erdi.",
       settled: "Bu isteğinize artık yanıt beklenmiyor.",
       done: "Koştu.",
-      unknown: "Başladı, ancak Amble bitip bitmediğini söyleyemiyor. Bir daha çalıştırılmadı.",
+      unknown:
+        "Başladı, ancak Amble bitip bitmediğini söyleyemiyor. Bir daha çalıştırılmadı.",
       notDone: "Uygulama bir hata bildirdi.",
     },
     askAgain: "Temsilciye tekrar sorun",
@@ -10010,7 +10502,8 @@ export const tr = {
       checkGuidance: "Kılavuzu kontrol edin",
       saveGuidance: "Kılavuzu kaydet",
       guidanceSaved: "Rehberlik kaydedildi.",
-      guidanceOk: "Rehberlik olarak okur. Yerleşik güvenlik hâlâ ilk sırada yer alıyor.",
+      guidanceOk:
+        "Rehberlik olarak okur. Yerleşik güvenlik hâlâ ilk sırada yer alıyor.",
       guidanceRefused: "Bu kaydedilmeyecek. {{reason}}",
       ackHint:
         "Açmak şu cümleyi kaydeder: Seçtiğiniz bir model sıradan eylemlere izin verebilir, tehlikeli bir eylemi reddedebilir, her karar kayıt altına alınır ve herhangi bir hata, zaman aşımı veya belirsiz yanıt size sorulur.",
@@ -10031,7 +10524,8 @@ export const tr = {
       replaySummary:
         "Seninle {{agreed}} / {{reviewed}} konusunda anlaştık. Reddettiğiniz {{letThrough}}'in geçmesine izin verirdi, izin verdiğiniz {{denied}}'ü inkar ederdi ve izin verdiğiniz {{asked}}'ü sorardı. {{unreviewed}}'in işe yarar bir cevabı yoktu.",
       replayNone: "Henüz test edilecek yanıtlanmış karar yok.",
-      replayRow: "{{summary}} — siz: {{owner}}; inceleyen: {{would}}. {{reason}}",
+      replayRow:
+        "{{summary}} — siz: {{owner}}; inceleyen: {{would}}. {{reason}}",
       replayOwnerAllow: "izin verilmiş",
       replayOwnerDeny: "reddedildi",
       replayWouldProceed: "koşardım",
@@ -10143,7 +10637,8 @@ export const tr = {
         "Bu siteyle eşleşen hiçbir kural olmadığından eşleşmeyen sitelere ilişkin ayar geçerli olur.",
       notAddress:
         "Bu Bot'in açabileceği bir web adresi değil. http:// veya https://, ile başlamalıdır ve herhangi bir kural mevcut olduğunda engellenir.",
-      previewNote: "Ayrıca her işlemden önce soruyorsunuz, bu nedenle onayınız bekleniyor.",
+      previewNote:
+        "Ayrıca her işlemden önce soruyorsunuz, bu nedenle onayınız bekleniyor.",
       failed: "Kontrol çalıştırılamadı ({{code}}).",
       unavailable:
         "Bilgisayar kuralları henüz bu bilgisayarda düzenlenemiyor. Bunları kullanmak için Amble dosyasını güncelleyin.",
@@ -10177,7 +10672,8 @@ export const tr = {
   chatHistory: {
     open: "Sohbet geçmişi ekini aç",
     title: "Sohbet geçmişi",
-    snapshot: "Orijinal görüşme artık mevcut değil. Bu mesajla kaydedilen kopya gösteriliyor.",
+    snapshot:
+      "Orijinal görüşme artık mevcut değil. Bu mesajla kaydedilen kopya gösteriliyor.",
     unavailable: "Bu sohbet geçmişi artık kullanılamıyor.",
   },
   botsPersonMemory: {
@@ -10199,12 +10695,16 @@ export const tr = {
     paused: "Duraklatıldı",
     count: "{{count}} / {{limit}} olgu",
     loading: "Paylaşılan gerçekler yükleniyor…",
-    empty: "Henüz paylaşılan bir gerçek yok. Bir gerçeği hatırla ile bir tane ekleyin.",
-    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar paylaşılan bilgiler kullanılamaz.",
-    denied: "Paylaşılan gerçekleri yalnızca bu bilgisayarın sahibi görebilir veya değiştirebilir.",
+    empty:
+      "Henüz paylaşılan bir gerçek yok. Bir gerçeği hatırla ile bir tane ekleyin.",
+    unavailable:
+      "Bu bilgisayar bağlanana ve güncellenene kadar paylaşılan bilgiler kullanılamaz.",
+    denied:
+      "Paylaşılan gerçekleri yalnızca bu bilgisayarın sahibi görebilir veya değiştirebilir.",
     loadError: "Paylaşılan bilgiler yüklenemedi.",
     retry: "Yeniden Dene",
-    conflict: "Bu gerçek başka bir yerde değişti. Liste yenilendi. Tekrar deneyin.",
+    conflict:
+      "Bu gerçek başka bir yerde değişti. Liste yenilendi. Tekrar deneyin.",
     limit:
       "En fazla {{limit}} paylaşılan bilgiyi saklayabilirsiniz. Birini unutup diğerini ekleyin.",
     invalid: "Bu gerçek kurtarılamaz. Metni kontrol edip tekrar deneyin.",
@@ -10218,7 +10718,8 @@ export const tr = {
     title: "Girişler",
     hint: "Check-in işlemi sizin için bir şeye bakar ve kısa bir not bırakır. Yalnızca bakar ve rapor verir ve siz ne zaman olacağını seçene kadar hiçbir şey başlamaz.",
     loading: "Check-in'ler okunuyor…",
-    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar check-in yapılamaz.",
+    unavailable:
+      "Bu bilgisayar bağlanana ve güncellenene kadar check-in yapılamaz.",
     denied: "Yalnızca bu bilgisayarın sahibi check-in'leri yönetebilir.",
     loadError: "Check-in'ler okunamadı.",
     retry: "Yeniden Dene",
@@ -10226,7 +10727,8 @@ export const tr = {
       "Henüz giriş yapılmadı. Bunun Bot bir şeye bakması ve rapor vermesi için bir tane ekleyin.",
     add: "Yeni giriş",
     subject: "Ne kontrol edilmeli",
-    subjectHint: "Birkaç kelime, örneğin Notion'daki Başlatma özeti veya Gelen kutunuz.",
+    subjectHint:
+      "Birkaç kelime, örneğin Notion'daki Başlatma özeti veya Gelen kutunuz.",
     focus: "Ne aranmalı?",
     focusHint: "İsteğe bağlı. Size anlatmaya değer olanı söyleyin.",
     trigger: "Ne zaman check-in yapılmalı",
@@ -10237,7 +10739,8 @@ export const tr = {
     cadence: "Ne sıklıkta",
     cadencePlaceholder: "Ne sıklıkta olacağını seçin",
     cadenceFloor: "Hiçbir zaman 15 dakikadan daha sık değil.",
-    manualNote: "Hiçbir şey kendi başına yürümez. İstediğiniz zaman Şimdi Giriş Yap'ı kullanın.",
+    manualNote:
+      "Hiçbir şey kendi başına yürümez. İstediğiniz zaman Şimdi Giriş Yap'ı kullanın.",
     sourceNote:
       "Bağlı bir kaynağa tepki veren bir check-in, önce tam kaynağı inceleyeceğiniz Görevler altında ayarlanır.",
     sourceOpen: "Görevler'de kurulum",
@@ -10281,16 +10784,21 @@ export const tr = {
     offerFocus: "Şunu arayın: {{focus}}",
     offerAccept: "Aç",
     offerDecline: "Şimdi değil",
-    offerDeclined: "{{subject}} tarihinde giriş yok. Check-in'lerde bir tane ekleyebilirsiniz.",
-    offerOn: "{{subject}} üzerinde bir check-in ayarlandı. Bunu Check-in'lerde değiştirin.",
-    errDuplicate: "Zaten “{{name}}” var. Başka bir tane eklemek yerine değiştirin veya kaldırın.",
+    offerDeclined:
+      "{{subject}} tarihinde giriş yok. Check-in'lerde bir tane ekleyebilirsiniz.",
+    offerOn:
+      "{{subject}} üzerinde bir check-in ayarlandı. Bunu Check-in'lerde değiştirin.",
+    errDuplicate:
+      "Zaten “{{name}}” var. Başka bir tane eklemek yerine değiştirin veya kaldırın.",
     itemsTitle: "Seni bekliyor",
     itemFrom: "{{subject}} tarihindeki check-in işleminden",
     itemWork: "Üzerinde çalış",
     itemHide: "Saklamak",
-    itemStaged: "Mesaj kutunuza eklendi. İnceleyin ve hazır olduğunuzda gönderin.",
+    itemStaged:
+      "Mesaj kutunuza eklendi. İnceleyin ve hazır olduğunuzda gönderin.",
     itemStagedAlready: "Bu zaten mesaj kutunuzda.",
-    errStage: "Mesaj kutunuza eklenemedi. Bu sohbeti açın ve tekrar deneyin. ({{code}})",
+    errStage:
+      "Mesaj kutunuza eklenemedi. Bu sohbeti açın ve tekrar deneyin. ({{code}})",
     itemFromBot: "{{bot}}'ın {{subject}} tarihindeki girişinden",
   },
   activityAnswer: {
@@ -10319,14 +10827,17 @@ export const tr = {
     save: "Şimdi kaydet ve oku",
     saving: "Okuma…",
     saveFailed: "Bu kaynak kaydedilemedi. Tekrar deneyin.",
-    notEligible: "Bu bilgisayar bunu okumayacak. Yalnızca okumalı ve Önce sor kapalı olmalıdır.",
+    notEligible:
+      "Bu bilgisayar bunu okumayacak. Yalnızca okumalı ve Önce sor kapalı olmalıdır.",
     limit: "Bu bilgisayarda çok fazla Bots uygulama belleği tutuluyor.",
     reads: "{{app}}'den {{operation}} okur",
     statusOk: "{{when}} oku",
     statusWaiting: "Henüz okunmadı",
     statusFailed: "Son okuma başarısız oldu",
-    statusNeedsReview: "Erişim değiştiği için kopya silindi. Kaynağı tekrar seçin.",
-    statusMemoryOff: "Bellek kapalı veya Bot duraklatıldı. Hiçbir şey okunmuyor.",
+    statusNeedsReview:
+      "Erişim değiştiği için kopya silindi. Kaynağı tekrar seçin.",
+    statusMemoryOff:
+      "Bellek kapalı veya Bot duraklatıldı. Hiçbir şey okunmuyor.",
     staleNote: "Kopya bir günden daha eski olduğundan Bot'a verilmiyor.",
     cutNote: "Kopya 4.096 bayta kesildi.",
     until: "{{when}}'da durur",
@@ -10335,7 +10846,8 @@ export const tr = {
     change: "Değiştir",
     remove: "Kaldır",
     removeTitle: "Uygulama belleği kaldırılsın mı?",
-    removeMessage: "Kopya silinir ve bu bilgisayar bunun için uygulamayı okumayı durdurur Bot.",
+    removeMessage:
+      "Kopya silinir ve bu bilgisayar bunun için uygulamayı okumayı durdurur Bot.",
     cancel: "Vazgeç",
     actionFailed: "Bu işe yaramadı. Tekrar deneyin.",
   },
@@ -10349,10 +10861,12 @@ export const tr = {
     noModels:
       "Bu bilgisayarda herhangi bir model sorulamaz. Ayarlar > AI ve aracılar bölümünden bir tane ayarlayın.",
     modelsFailed: "Modeller yüklenemedi.",
-    sends: "Sorunuz ve Bots' adlarınız bu modele gönderiliyor. Hiçbir günlük satırı gönderilmez.",
+    sends:
+      "Sorunuz ve Bots' adlarınız bu modele gönderiliyor. Hiçbir günlük satırı gönderilmez.",
     ask: "Sormak",
     asking: "Soruluyor…",
-    failed: "Bu soruyu filtrelere dönüştüremedim. Tekrar deneyin veya başka bir şekilde sorun.",
+    failed:
+      "Bu soruyu filtrelere dönüştüremedim. Tekrar deneyin veya başka bir şekilde sorun.",
     showing: "Sorunuz için satırlar gösteriliyor: {{filters}}",
     showingAll: "Sorunuz her satırı seçiyor.",
     partly: "Satırlar bunun yalnızca bir kısmına cevap veriyor.",
@@ -10400,9 +10914,11 @@ export const tr = {
     reportPeriod: "Son {{days}} gün",
     reportLoading: "Okuma etkinliği…",
     reportDenied: "Bu raporu yalnızca bu bilgisayarın sahibi görebilir.",
-    reportUnavailable: "Bu raporun etkinlik kaydını tutan bir bilgisayara bağlanması gerekiyor.",
+    reportUnavailable:
+      "Bu raporun etkinlik kaydını tutan bir bilgisayara bağlanması gerekiyor.",
     reportEmpty: "Bu dönemde Bot çalışma yok.",
-    reportRow: "Çalıştırmalar: {{started}} · Katılımsız: {{unattended}} · Başarısız: {{failed}}",
+    reportRow:
+      "Çalıştırmalar: {{started}} · Katılımsız: {{unattended}} · Başarısız: {{failed}}",
     reportPartial: "Sayımlar yalnızca en yeni {{count}} kayıtları kapsar.",
     retry: "Yeniden Dene",
   },
@@ -10413,8 +10929,10 @@ export const tr = {
     title: "Oda transkripti",
     hint: "Bu odadaki Bots'den gelen yanıtlar tek bir yerde. Her Bot hâlâ kendi görüşmesinde çalışır ve yalnızca kendi erişimine sahiptir.",
     loading: "Odayı okuyorum…",
-    empty: "Burada henüz bir şey yok. Bu odanın Bots yanıtları ve aktarımları burada görünür.",
-    unavailable: "Oda transkriptinde bu bilgisayarın bağlı ve güncel olması gerekiyor.",
+    empty:
+      "Burada henüz bir şey yok. Bu odanın Bots yanıtları ve aktarımları burada görünür.",
+    unavailable:
+      "Oda transkriptinde bu bilgisayarın bağlı ve güncel olması gerekiyor.",
     denied: "Oda transkriptini yalnızca bu bilgisayarın sahibi okuyabilir.",
     notFound: "Bu oda henüz bu bilgisayarda değil.",
     loadError: "Oda transkripti okunamadı.",
@@ -10429,7 +10947,8 @@ export const tr = {
     youTo: "Sizden {{bot}}",
     handoff: "{{from}} işi {{to}}'e devretti",
     notice: "{{bot}} için not",
-    shortened: "Burada kısaltıldı. Mesajın tamamı {{bot}}'ın kendi konuşmasındadır.",
+    shortened:
+      "Burada kısaltıldı. Mesajın tamamı {{bot}}'ın kendi konuşmasındadır.",
     unknownBot: "Bot",
   },
   botsLiveVoice: {
@@ -10442,11 +10961,13 @@ export const tr = {
     title: "Sayfa Takipleri",
     hint: "İzleme, seçtiğiniz bir programdaki bir web sayfasına bakar ve bu sohbette koşulunuzun ne zaman karşılandığını size bildirir. Sadece sayfayı okuyor. Siz devam ettirene kadar hiçbir şey çalışmaz.",
     loading: "İzlemeler Okunuyor…",
-    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar izlemeler kullanılamaz.",
+    unavailable:
+      "Bu bilgisayar bağlanana ve güncellenene kadar izlemeler kullanılamaz.",
     denied: "Takipleri yalnızca bu bilgisayarın sahibi yönetebilir.",
     loadError: "İzlemeler okunamadı.",
     retry: "Yeniden Dene",
-    empty: "Henüz Takip Yok. Bunun için bir sayfayı izlemek için bir tane ekleyin Bot.",
+    empty:
+      "Henüz Takip Yok. Bunun için bir sayfayı izlemek için bir tane ekleyin Bot.",
     add: "Yeni Takip",
     safety:
       "Yalnızca okur. Parolalar, çerezler ve belirteçler hiçbir zaman saklanmaz. Bir sayfada oturum açmanız gerekiyorsa kendiniz oturum açarsınız.",
@@ -10489,7 +11010,8 @@ export const tr = {
     condSummary_change: "Sayfa değiştiğinde",
     condSummary_contains: "Sayfa “{{text}}” içerdiğinde",
     condSummary_price: "Bir fiyat {{amount}} değerinin altında olduğunda",
-    out_baseline: "İlk görünüm kaydedildi. Değişiklikler bundan sonra bildirilecektir.",
+    out_baseline:
+      "İlk görünüm kaydedildi. Değişiklikler bundan sonra bildirilecektir.",
     out_unchanged: "Değişiklik yok",
     out_quiet: "Yalnızca küçük değişiklikler, bildirilmedi",
     out_matched: "Koşul karşılandı",
@@ -10534,7 +11056,8 @@ export const tr = {
       "Geri yükleme bu çalışan dosyaların üzerine yazar. Önce güvenlik kontrol noktası alınır.",
     restore: "Eski haline getirmek",
     restoreConfirm: "Çalışan dosyaları geri yükle",
-    restored: "Çalışan dosyalar geri yüklendi. Güvenlik kontrol noktası tutuldu.",
+    restored:
+      "Çalışan dosyalar geri yüklendi. Güvenlik kontrol noktası tutuldu.",
     cancel: "Vazgeç",
     off: "Kontrol noktaları kapalı. Bunları kaydetmek için birini açın.",
     bot: "Bot",
@@ -10566,8 +11089,10 @@ export const tr = {
       "{{count}} beceri atlandı (sabitlendi, planlandı, sahibi tarafından oluşturuldu veya zaten önerildi).",
     archived: "Küratör tarafından arşivlendi",
     restore: "Geri yükleme iste",
-    restoreQueued: "Teklifi geri yükle, sahibinin incelemesi için sıraya alındı.",
-    proposed: "{{count}} arşiv teklifi, sahibinin incelemesi için sıraya alındı.",
+    restoreQueued:
+      "Teklifi geri yükle, sahibinin incelemesi için sıraya alındı.",
+    proposed:
+      "{{count}} arşiv teklifi, sahibinin incelemesi için sıraya alındı.",
     unavailable: "Küratör şu anda kullanılamıyor.",
   },
   botImport: {
@@ -10590,7 +11115,8 @@ export const tr = {
     noTools:
       "Amble uzak bir aracıya kendi araçlarını sunmaz. Aracının kendi çalıştırdığı araçlar kendi tarafında çalışır ve istediği herhangi bir onay, olağan izin istemi olarak görünür.",
     loading: "Uzak temsilciler okunuyor…",
-    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar uzak aracılar kullanılamaz.",
+    unavailable:
+      "Bu bilgisayar bağlanana ve güncellenene kadar uzak aracılar kullanılamaz.",
     denied: "Yalnızca bu bilgisayarın sahibi uzak aracıları yönetebilir.",
     loadError: "Uzaktaki aracılar okunamadı.",
     retry: "Yeniden Dene",
@@ -10620,7 +11146,8 @@ export const tr = {
       "Kaydedilen anahtarı saklamak için boş bırakın. Onun yerine yeni bir anahtar geliyor.",
     fieldHeader: "Anahtarı taşıyan başlık (isteğe bağlı)",
     fieldHeaderHint: "Yetki: Taşıyıcı olarak göndermek için boş bırakın.",
-    confirmDisclosure: "Bu temsilcinin Amble dışında olduğunu ve konuşmamı aldığını anlıyorum",
+    confirmDisclosure:
+      "Bu temsilcinin Amble dışında olduğunu ve konuşmamı aldığını anlıyorum",
     confirmPrivate: "Bunun benim ağımda olduğunu biliyorum",
     privateHint:
       "Burada tam olarak bu ana makineyi ve bağlantı noktasını onaylamadığınız sürece, ev veya ofis ağındaki adresler reddedilir. Hala https kullanmaları gerekiyor. Amble her bağlandığında adres tekrar kontrol edilir.",
@@ -10637,12 +11164,14 @@ export const tr = {
     errName: "Bir ad girin.",
     errUrl: "https://. ile başlayan bir adres girin",
     errDisclosure: "Bu temsilcinin görüşmenizi aldığını doğrulayın.",
-    errHeader: "Harflerden, rakamlardan ve kısa çizgilerden oluşan bir başlık adı kullanın.",
+    errHeader:
+      "Harflerden, rakamlardan ve kısa çizgilerden oluşan bir başlık adı kullanın.",
     errKey: "Anahtar yalnızca boşluk içermeyen görünür karakterler içerebilir.",
     code_AGUI_UNAUTHORIZED: "Temsilci anahtarı reddetti.",
     code_AGUI_UNREACHABLE: "Temsilciye ulaşılamadı.",
     code_AGUI_TIMEOUT: "Temsilci zamanında cevap vermedi.",
-    code_AGUI_PROTOCOL_ERROR: "Adres yanıt verdi, ancak bir AG-UI temsilcisi olarak değil.",
+    code_AGUI_PROTOCOL_ERROR:
+      "Adres yanıt verdi, ancak bir AG-UI temsilcisi olarak değil.",
     code_AGUI_REDIRECT_REFUSED:
       "Adres başka bir yere yönlendiriyor. Amble yönlendirmeleri takip etmiyor; son adresi kullanın.",
     code_AGUI_ENDPOINT_BLOCKED:
@@ -10651,7 +11180,8 @@ export const tr = {
     code_AGUI_DISCLOSURE_UNCONFIRMED:
       "Bu temsilcinin görüşmenizi aldığını doğrulayın ve ardından tekrar kaydedin.",
     code_AGUI_CREDENTIAL_MISSING: "Kaydedilen anahtar okunamadı. Tekrar girin.",
-    code_AGUI_RESPONSE_TOO_LARGE: "Amble'den fazla gönderilen temsilci kabul edecektir.",
+    code_AGUI_RESPONSE_TOO_LARGE:
+      "Amble'den fazla gönderilen temsilci kabul edecektir.",
     code_AGUI_CONFIG_INVALID: "Ayarlar kabul edilmedi.",
     code_unknown: "Bir şeyler ters gitti. Tekrar deneyin.",
   },
@@ -10659,8 +11189,10 @@ export const tr = {
     title: "Etkinlik tetikleyicileri",
     hint: "Başka bir yerde bir şey olduğunda bir olay tetikleyicisi bunu Bot uyandırır: bir web kancası, bir GitHub çekme isteği, bir Linear sorunu veya bir Sentry hatası. Asla bir zamanlayıcıyla çalışmaz. Bot bir şey için onayınıza ihtiyaç duyarsa sizi bekler.",
     loading: "Etkinlik tetikleyicileri okunuyor…",
-    unavailable: "Bu bilgisayar bağlanana ve güncellenene kadar olay tetikleyicileri kullanılamaz.",
-    denied: "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
+    unavailable:
+      "Bu bilgisayar bağlanana ve güncellenene kadar olay tetikleyicileri kullanılamaz.",
+    denied:
+      "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
     loadError: "Etkinlik tetikleyicileri okunamadı.",
     retry: "Yeniden Dene",
     empty:
@@ -10675,7 +11207,8 @@ export const tr = {
     fieldMode: "Uyandığında",
     modePlaceholder: "Ne olacağını seçin",
     mode_ask: "Sadece bak ve bana söyle",
-    mode_act: "Harekete geç ama onay gerektiren herhangi bir şeyden önce bana sor",
+    mode_act:
+      "Harekete geç ama onay gerektiren herhangi bir şeyden önce bana sor",
     fieldSource: "Olayların nereden geldiği",
     sourcePlaceholder: "Bir kaynak seçin",
     source_webhook: "Herhangi bir web kancası",
@@ -10687,7 +11220,8 @@ export const tr = {
       "{{vendor}} ile ayarladığınız sır. Bu bilgisayara kaydedilir ve bir daha asla gösterilmez.",
     fieldEvents: "Olaylar",
     fieldEventsHint: "En az birini seçin. Hiçbiri sizin için seçilmedi.",
-    filtersHint: "İsteğe bağlı. Yalnızca her filtreyle eşleşen olaylar Bot'u uyandırır.",
+    filtersHint:
+      "İsteğe bağlı. Yalnızca her filtreyle eşleşen olaylar Bot'u uyandırır.",
     filter_repo: "Depo (sahip/ad)",
     filter_label: "Etiket",
     filter_project: "Proje",
@@ -10718,11 +11252,13 @@ export const tr = {
     deliveries: "Alınan teslimatlar: {{count}}",
     lastSettled: "Son teslimat Bot'a teslim edildi.",
     lastAccepted: "Son teslimat Bot'un ücretsiz olmasını bekliyor.",
-    lastUnknown: "Son teslimat onaylanamadı. Bot'un çalıştırma geçmişini kontrol edin.",
+    lastUnknown:
+      "Son teslimat onaylanamadı. Bot'un çalıştırma geçmişini kontrol edin.",
     lastExpired: "Son teslimat çok uzun süre bekledi ve gerçekleşmedi.",
     reviewNote:
       "Bu tetikleyicinin arkasındaki görev bu düzenleyicinin dışında değişti. Okuyun, ardından İncele'yi seçin ve tekrar kullanmaya devam edin.",
-    goneNote: "Bu tetikleyicinin arkasındaki görev sona erdi. Tetikleyiciyi silin.",
+    goneNote:
+      "Bu tetikleyicinin arkasındaki görev sona erdi. Tetikleyiciyi silin.",
     turnOn: "Aç",
     pause: "Duraklat",
     edit: "Düzenle",
@@ -10737,10 +11273,12 @@ export const tr = {
     secretSave: "Sırrı kaydet",
     issuedTitle: "Bunu şimdi kaydet. Yalnızca bir kez gösterilir.",
     issuedPath: "Teslimat yolu",
-    issuedPathHint: "Bu bilgisayara ulaşmak için kullandığınız rotanın adresine ekleyin.",
+    issuedPathHint:
+      "Bu bilgisayara ulaşmak için kullandığınız rotanın adresine ekleyin.",
     issuedToken: "Hamiline ait jeton",
     issuedSigning: "Gizli imza",
-    issuedVendorNote: "Göndereni bu yola yönlendirin. Girdiğiniz sır bu bilgisayarda kalır.",
+    issuedVendorNote:
+      "Göndereni bu yola yönlendirin. Girdiğiniz sır bu bilgisayarda kalır.",
     issuedPaused: "Tetik duraklatıldı. Gönderen hazır olduğunda açın.",
     issuedDone: "onu sakladım",
     errName: "Ona bir isim verin.",
@@ -10753,11 +11291,14 @@ export const tr = {
     errSecret: "İmza sırrını 8 ila 256 karakter arasında girin.",
     errEvents: "En az bir etkinlik seçin.",
     errExpiry: "Ne kadar süre açık kalacağını seçin.",
-    failDenied: "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
-    failLimit: "Bu bilgisayar, etkinlik tetikleyicileri veya zamanlama sınırına ulaştı.",
+    failDenied:
+      "Olay tetikleyicilerini yalnızca bu bilgisayarın sahibi yönetebilir.",
+    failLimit:
+      "Bu bilgisayar, etkinlik tetikleyicileri veya zamanlama sınırına ulaştı.",
     failReview:
       "Görev bu düzenleyicinin dışında değişti. Açmadan önce Gözden Geçir'i seçin ve saklayın.",
-    failExpired: "Bu tetikleyicinin süresi doldu. Düzenleyin ve önce yeni bir uzunluk seçin.",
+    failExpired:
+      "Bu tetikleyicinin süresi doldu. Düzenleyin ve önce yeni bir uzunluk seçin.",
     failNotFound: "Bu olay tetikleyicisi artık mevcut değil.",
     failInvalid: "Bilgisayar bu ayarları kabul edemedi.",
     failFailed: "Bir şeyler ters gitti. Kod: {{code}}",
@@ -10776,17 +11317,21 @@ export const tr = {
     retry: "Yeniden Dene",
     available: "Mevcut",
     unavailable: "Kullanılamıyor",
-    added: "{{server}} olarak eklendi. Eklenmesi oturum açmanın işe yaradığını kanıtlamaz.",
+    added:
+      "{{server}} olarak eklendi. Eklenmesi oturum açmanın işe yaradığını kanıtlamaz.",
     server: "Sunucu: {{host}}",
     auth_oauth: "{{name}} hesabınızla oturum açıyorsunuz.",
-    "auth_bearer-token": "{{name}} içinde oluşturduğunuz bir erişim belirtecine ihtiyaç var.",
-    "auth_api-key": "{{name}}'dan alacağınız bir API anahtarına ihtiyacınız var.",
+    "auth_bearer-token":
+      "{{name}} içinde oluşturduğunuz bir erişim belirtecine ihtiyaç var.",
+    "auth_api-key":
+      "{{name}}'dan alacağınız bir API anahtarına ihtiyacınız var.",
     auth_none: "Oturum açmaya gerek yok.",
     "auth_optional-key":
       "Sağlayıcının sınırları dahilinde, oturum açmadan çalışır. Daha yüksek limitler için, sayfaya API anahtarını ekleyin.",
     reads: "Okunabilir: {{list}}.",
     writes: "Değiştirilebilir: {{list}}.",
-    writesOff: "Değişiklikler siz onları açana kadar kapalı kalır ve her biri önce sorar.",
+    writesOff:
+      "Değişiklikler siz onları açana kadar kapalı kalır ve her biri önce sorar.",
     readOnly: "Salt okunur. Bu ön ayar hiçbir değişiklik eylemi sunmaz.",
     add: "Ekle",
     addLabel: "Bir ön ayardan {{name}} ekleyin",
@@ -10802,7 +11347,8 @@ export const tr = {
     hint: "Bir uygulamanın kendi sunucusunu bu bilgisayardaki aracılara bağlayın. Oturum açın veya bir anahtar ekleyin. Her araç önce sorar ve değişiklik eylemleri siz izin verene kadar kapalı kalır.",
     search: "Uygulamaları arayın",
     empty: "Aramanızla eşleşen uygulama yok.",
-    offline: "Bu bilgisayar bağlanana kadar uygulama bağlantıları kullanılamaz.",
+    offline:
+      "Bu bilgisayar bağlanana kadar uygulama bağlantıları kullanılamaz.",
     olderHost:
       "Bu listedeki uygulamalara bağlanmak için bu bilgisayardaki Amble uygulamasını güncelleyin.",
     denied: "Yalnızca bu bilgisayarın sahibi uygulamalara bağlanabilir.",
@@ -10810,7 +11356,8 @@ export const tr = {
     loadError: "Uygulama kataloğu okunamadı. ({{code}})",
     retry: "Yeniden Dene",
     refresh: "Yenile",
-    preview: "{{name}} satıcının önizlemesinde. Sunucusu değişebilir veya çalışmayı durdurabilir.",
+    preview:
+      "{{name}} satıcının önizlemesinde. Sunucusu değişebilir veya çalışmayı durdurabilir.",
     appRegistration:
       "{{name}}, oturum açmanın çalışabilmesi için satıcıya kaydettiğiniz bir uygulamayı gerektirir.",
     keyAt: "{{host}} konumunda bir anahtar oluşturun.",
@@ -10864,7 +11411,8 @@ export const tr = {
     toolsPartial:
       "{{count}} araç gösteriliyor. Sunucuda daha fazlası var veya bazıları gösterilemedi.",
     toolsOffline: "Takım listesi {{computer}} bağlandığında kullanılabilir.",
-    toolsOlderHost: "Bu uygulamanın araçlarını görmek için {{computer}}'da Amble'ü güncelleyin.",
+    toolsOlderHost:
+      "Bu uygulamanın araçlarını görmek için {{computer}}'da Amble'ü güncelleyin.",
     toolsError: "Araçlar listelenemedi. ({{code}})",
     modeOauth: "Giriş yap",
     modeKey: "Bir anahtar kullanın",
@@ -10942,7 +11490,8 @@ export const tr = {
     useDifferentClient: "Farklı bir istemci kullan",
     errors_MCP_OAUTH_PORT_BUSY:
       "Bu dönüş portu zaten kullanımda. Onu kullananı kapatın veya başka bir bağlantı noktası seçin ve adresi satıcıyla güncelleyin.",
-    errors_MCP_OAUTH_PORT_INVALID: "Dönüş portu 1024 ila 65535 arasında bir tam sayı olmalıdır.",
+    errors_MCP_OAUTH_PORT_INVALID:
+      "Dönüş portu 1024 ila 65535 arasında bir tam sayı olmalıdır.",
   },
   botsLearning: {
     switch: "Sohbetlerimden öğrenin",
@@ -10972,8 +11521,10 @@ export const tr = {
     secret:
       "Bu bir şifre, anahtar veya jeton içeriyor gibi görünüyor. Onu kaldırın ve bunun yerine Bot'un sizden bunu nerede isteyeceğini söyleyin. (BOT_TEACH_SECRET)",
     tooLong: "Öğretmeyi {{max}} karakterle sürdürün. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Adı {{max}} karakterden oluşacak şekilde tutun. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Öğretmeden önce Erişim ve izinler altında Araştırma kayıtlarına izin verin.",
+    titleTooLong:
+      "Adı {{max}} karakterden oluşacak şekilde tutun. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Öğretmeden önce Erişim ve izinler altında Araştırma kayıtlarına izin verin.",
     needLearning:
       "Öğretmeden önce Erişim ve izinler altında İncelenen öğrenim tekliflerine izin ver.",
     needEnrollment:
@@ -10984,7 +11535,8 @@ export const tr = {
     prepare: "Öğretme talebini hazırlayın",
     prepared:
       "Gönderilmemiş Amble bestecide hazırlanan öğretim isteği. İnceleyip oraya gönderin. Teklifler aşağıda Gözden geçirilen öğrenim altında görünür ve siz bir teklifi onaylayana kadar hiçbir şey değişmez.",
-    failed: "Öğretim talebi hazırlanamadı. Metniniz hâlâ burada. (BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "Öğretim talebi hazırlanamadı. Metniniz hâlâ burada. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Adımlarımı kaydet",
     recHint:
       "Siz duruncaya kadar bu sekmeye tıkladığınız ve yazdıklarınızı kaydeder. Şifreler, kart numaraları, jetonlar ve diğer hassas alanlar asla kaydedilmez. Bunu öğret Bot bölümündeki adımları gözden geçirip bunları kendiniz gönderene kadar hiçbir şey gönderilmez veya öğrenilmez. İnceleme metninde yazdıklarınız veya seçtiğiniz şey, değer olarak değil, yalnızca alanın adını taşıyan bir yer tutucu olarak gösterilir.",
@@ -11014,7 +11566,8 @@ export const tr = {
   },
   browserAgentAccess: {
     label: "Yalnızca izin verdiğim aracılar tarayıcıyı kullanabilir",
-    hintAll: "Tarayıcı araçları açıkken her temsilci Amble tarayıcısını kullanabilir.",
+    hintAll:
+      "Tarayıcı araçları açıkken her temsilci Amble tarayıcısını kullanabilir.",
     hintListed:
       "Yalnızca aşağıda listelenen aracılar ve çalışma alanları Amble tarayıcısını kullanabilir.",
     listLabel: "İzin verilen aracılar ve çalışma alanları",
@@ -11044,7 +11597,8 @@ export const tr = {
     researchShowDetails: "Ayrıntıları göster",
     researchHideDetails: "Ayrıntıları gizle",
     researchSourceCount: "Kaynaklar: {{count}}",
-    researchSourcesHeading: "Kaynaklar (temsilci tarafından bildirilen referans verileri)",
+    researchSourcesHeading:
+      "Kaynaklar (temsilci tarafından bildirilen referans verileri)",
     outcomeComplete: "Tamamlamak",
     outcomePartial: "Kısmi",
     outcomeFailed: "başarısız",
@@ -11108,7 +11662,8 @@ export const tr = {
     conflictRemoveTitle: "Bu hafıza kaldırılmadan önce değişti",
     conflictRemoveBody:
       "Artık {{revision}} revizyonu olduğundan kaldırılmadı. Geçerli sürümü inceleyin ve hâlâ istiyorsanız tekrar kaldırın.",
-    conflictRemoveGone: "Bu bellek zaten kaldırılmıştı. Yapacak başka bir şey yok.",
+    conflictRemoveGone:
+      "Bu bellek zaten kaldırılmıştı. Yapacak başka bir şey yok.",
     conflictReview: "Kaydedilen anıları gözden geçirin",
     learningLoading: "Öğrenim durumu yükleniyor…",
     learningUnavailableHeadline: "Öğrenim durumu kullanılamıyor",
@@ -11178,7 +11733,8 @@ export const tr = {
     open: "Aç",
     computer: "Bilgisayar",
     browser: "Tarayıcı erişimi",
-    browserOn: "Her temsilci için açık. Bots yalnızca Amble'nin yerleşik tarayıcısında göz atın",
+    browserOn:
+      "Her temsilci için açık. Bots yalnızca Amble'nin yerleşik tarayıcısında göz atın",
     browserOff: "Her temsilci için kapalı",
     eachBot: "Her biri Bot",
     noBots: "Henüz Bots yok",
@@ -11188,24 +11744,31 @@ export const tr = {
     summary: "Bağlantılar: {{mode}}. Açık: {{count}}",
     botOffHint: "Bu Bot, Bot araçları aracılığıyla bağlantıları kullanamaz",
     botAskHint: "Bunun Bot tarafından her kullanımı onayınızı bekliyor",
-    botAllowedHint: "Bu Bot, onun için açtığınız şeyi kullanır. Hassas eylemler hala soruyor",
-    computerOff: "Bu bilgisayar Hiçbir zaman olarak ayarlı olduğundan bu Bot onları kullanamaz",
+    botAllowedHint:
+      "Bu Bot, onun için açtığınız şeyi kullanır. Hassas eylemler hala soruyor",
+    computerOff:
+      "Bu bilgisayar Hiçbir zaman olarak ayarlı olduğundan bu Bot onları kullanamaz",
     computerAsk: "Bu bilgisayar her zaman, Bot neye izin veriyorsa onu soruyor",
     botServerOn: "Bunun için açık Bot",
     botServerOff: "Bunun için kapalı Bot",
-    botServerNotSetUp: "Bunun için ayarlanmadı Bot. Bunu Bot'un Bağlantılar sayfasından ekleyin",
+    botServerNotSetUp:
+      "Bunun için ayarlanmadı Bot. Bunu Bot'un Bağlantılar sayfasından ekleyin",
     openBotSettings: "Bot ayarlarını aç",
-    openBotSettingsHint: "Bilgisayar kuralları, programlar, Spaces, hafıza ve daha fazlası",
+    openBotSettingsHint:
+      "Bilgisayar kuralları, programlar, Spaces, hafıza ve daha fazlası",
     defaults: "Bu cihazdaki varsayılanlar",
     newChats: "Bu cihazdan yeni sohbetler",
     loading: "Yükleniyor…",
     saving: "Kaydediliyor…",
     offline: "Bot ayarlarını değiştirmek için bu bilgisayara bağlanın",
-    update: "Burada Bot bağlantı kurmak için bu bilgisayardaki Amble'yi güncelleyin",
+    update:
+      "Burada Bot bağlantı kurmak için bu bilgisayardaki Amble'yi güncelleyin",
     failed: "Bot bağlantı ayarları okunamadı ({{code}})",
     retry: "Yeniden Dene",
-    conflict: "Bu ayarlar başka yerde değişti. Bunları inceleyin ve tekrar deneyin ({{code}})",
-    saveFailed: "Kaydedilemedi. Bilgisayarın mevcut ayarları gösterilir ({{code}})",
+    conflict:
+      "Bu ayarlar başka yerde değişti. Bunları inceleyin ve tekrar deneyin ({{code}})",
+    saveFailed:
+      "Kaydedilemedi. Bilgisayarın mevcut ayarları gösterilir ({{code}})",
   },
   idleChatUnload: {
     title: "Boş sohbetleri kaldır",
@@ -11213,7 +11776,8 @@ export const tr = {
     off: "Kapalı",
     minutes: "{{count}} dakika",
     unloaded: "Sohbet bellekten kaldırıldı.",
-    retained: "Boşaltılmadı. Sohbet meşgul, giriş bekleniyor veya devam eden bir çalışma var.",
+    retained:
+      "Boşaltılmadı. Sohbet meşgul, giriş bekleniyor veya devam eden bir çalışma var.",
     failed: "Bu sohbet kaldırılamadı. Tekrar deneyin.",
     action: "Bellekten kaldır",
   },
@@ -11226,7 +11790,8 @@ export const tr = {
     chooseWorkspace: "Kullanılabilir bir çalışma alanı seçin.",
     chooseModel: "Mevcut bir model seçin.",
     checkCadence: "Program temposunu kontrol edin.",
-    availability: "Görev çalıştırıldığında bilgisayarınız kullanılabilir durumda olmalıdır.",
+    availability:
+      "Görev çalıştırıldığında bilgisayarınız kullanılabilir durumda olmalıdır.",
   },
   "Add a task": "Görev ekle",
   "Needs attention": "İlgilenmeniz gerekiyor",
@@ -11261,8 +11826,10 @@ export const tr = {
     modeHeading: "Bu nasıl yürümeli?",
     changeMode: "Değiştir",
     taskLabel: "Görev",
-    attachmentsTravel_one: "Bu sohbetin {{count}} eki çalıştırmayla birlikte seyahat eder.",
-    attachmentsTravel_other: "Bu sohbetin {{count}} eki çalıştırmayla birlikte seyahat eder.",
+    attachmentsTravel_one:
+      "Bu sohbetin {{count}} eki çalıştırmayla birlikte seyahat eder.",
+    attachmentsTravel_other:
+      "Bu sohbetin {{count}} eki çalıştırmayla birlikte seyahat eder.",
     attachmentsStayInChat_one:
       "Bu mod görev metnini kullanır. Bu sohbetin {{count}} eki sohbette kalır.",
     attachmentsStayInChat_other:
@@ -11285,7 +11852,8 @@ export const tr = {
       crossHost: {
         title: "Bilgisayarlar arasında",
         description: "Tek bilgisayar planları; diğerleri parça yapar.",
-        unavailableNoComputer: "Bunu kullanmak için başka bir bilgisayarı eşleştirin.",
+        unavailableNoComputer:
+          "Bunu kullanmak için başka bir bilgisayarı eşleştirin.",
       },
       remoteAgent: {
         title: "Uzak temsilci burada",
@@ -11303,7 +11871,8 @@ export const tr = {
       noModel: "Bu sohbetin kullandığı model.",
       noChatAgent: "Yardımcıları başlatmak için bir sohbet açın.",
       taskRequired: "Önce görevi tanımlayın.",
-      agentBusy: "Bu temsilci meşgul. Dönüşün bitmesini bekleyin veya durdurun.",
+      agentBusy:
+        "Bu temsilci meşgul. Dönüşün bitmesini bekleyin veya durdurun.",
       nativeCommandHelpers:
         "Yerel komutlar kayıtlı yardımcı modelleri kullanır. Bu modelleri geri yükleyin, bu seçeneği varsayılan olarak kaydedin veya bunun yerine bir görevi tanımlayın.",
       helperModelsHint: "Yardımcılar bu bilgisayarda bu modellerle başlar.",
@@ -11316,11 +11885,13 @@ export const tr = {
   },
   remoteAgent: {
     modelFromLabel: "Modeli:",
-    modelFromHint: "Model diğer bilgisayarda çalışır; dosya araçları burada çalışır.",
+    modelFromHint:
+      "Model diğer bilgisayarda çalışır; dosya araçları burada çalışır.",
     chooseComputer: "Bir bilgisayar seçin",
     chooseModelHint: "Bir model seçin",
     noOtherComputer: "Buna başka hiçbir bilgisayar bağlı değil.",
-    noUsableComputer: "Modellerini kullanmak için başka bir bilgisayarda model paylaşımını açın.",
+    noUsableComputer:
+      "Modellerini kullanmak için başka bir bilgisayarda model paylaşımını açın.",
     noProject: "Önce bu bilgisayarda bir proje açın.",
     selectionLimit: "Bu bilgisayarda zaten maksimum 32 uzak model var.",
     selectionSaveFailed: "Bu model bu bilgisayara kaydedilemedi.",
@@ -11331,7 +11902,8 @@ export const tr = {
     state: {
       ready: "Modelleri paylaşma",
       loading: "Modelleri kontrol ediliyor…",
-      offline: "Çevrimdışı · modellerini kullanmak için bu bilgisayarı yeniden bağlayın",
+      offline:
+        "Çevrimdışı · modellerini kullanmak için bu bilgisayarı yeniden bağlayın",
       unsupported: "Modelleri paylaşmak için güncelleme gerekiyor",
       denied: "Bu bilgisayarda model paylaşımı kapalı",
       noRunnableModel: "Henüz hiçbir model burada bir temsilci başlatamaz.",
@@ -11347,12 +11919,14 @@ export const tr = {
       hostUnsupported:
         "Başka bir bilgisayardaki modeli çalıştırmak için bu bilgisayarı güncelleyin.",
       hostDisconnected: "Uzak aracıyı başlatmak için bu bilgisayara bağlanın.",
-      noComputer: "Orada çalışan bir modeli kullanmak için başka bir bilgisayarı eşleştirin.",
+      noComputer:
+        "Orada çalışan bir modeli kullanmak için başka bir bilgisayarı eşleştirin.",
       noSharing: "Diğer bilgisayarda model paylaşımını açın.",
       noTask: "Önce görevi tanımlayın.",
       chooseComputer: "Modeli sağlayan bilgisayarı seçin.",
       chooseModel: "O bilgisayardan bir model seçin.",
-      modelNotSaved: "Bu model bu bilgisayara kaydediliyor. Birazdan tekrar deneyin.",
+      modelNotSaved:
+        "Bu model bu bilgisayara kaydediliyor. Birazdan tekrar deneyin.",
     },
     runsOnLabel: "Devam ediyor",
     chooseProject: "Bir proje seçin",
@@ -11398,7 +11972,8 @@ export const tr = {
       workFinished: "İş bitti",
     },
     newProject: "Proje oluştur",
-    newProjectApproval: "Görevi başlat, bu projeyi ve çalışma alanını oluşturmayı onaylar.",
+    newProjectApproval:
+      "Görevi başlat, bu projeyi ve çalışma alanını oluşturmayı onaylar.",
     computer: "Bilgisayar",
     plannedWorkspace: "Planlanan çalışma alanı",
     title: "Müdür",
@@ -11449,7 +12024,8 @@ export const tr = {
     maxWorkers: "Eşzamanlı işçiler",
     runningSeconds: "Çalışma süresi (saniye)",
     costLimit: "Bildirilen maliyet sınırı (USD)",
-    limitsHint: "Yalnızca seçilen sağlayıcının desteklediği sınırlar uygulanabilir",
+    limitsHint:
+      "Yalnızca seçilen sağlayıcının desteklediği sınırlar uygulanabilir",
     projectContext: "Proje açıklaması ve kaynaklar",
     description: "Proje açıklaması",
     noSources: "Seçili kaynak yok",
@@ -11506,7 +12082,8 @@ export const tr = {
     connected: "{{n}} bağlandı",
     connection: {
       noticeTitle: "{{host}} ile ilgilenilmesi gerekiyor",
-      offlineDescription: "Bu bilgisayardaki projeler, yeniden bağlanana kadar kullanılamaz.",
+      offlineDescription:
+        "Bu bilgisayardaki projeler, yeniden bağlanana kadar kullanılamaz.",
       needsAttentionOne: "{{n}} ile ilgilenilmesi gerekiyor",
       needsAttentionMany: "{{n}} ilgilenilmeli",
       retry: "Bağlantıyı yeniden dene",
@@ -11534,16 +12111,19 @@ export const tr = {
     states: {
       openFolderFailed: "Bu klasör açılamıyor.",
       noHostsTitle: "Henüz bilgisayar yok",
-      noHostsDescription: "Projelerini burada görmek için bir bilgisayar bağlayın.",
+      noHostsDescription:
+        "Projelerini burada görmek için bir bilgisayar bağlayın.",
       browserHostTitle: "Tarayıcınızın Amble ana bilgisayara ihtiyacı var",
       browserHostDescription:
         "Projeler ve aracılarla çalışmak için bilgisayarda çalışan Amble'ye bağlanın. Bu bilgisayarda Amble'yi açın, ardından eşleştirme bağlantısını veya QR kodunu kullanarak buraya bağlanın. Bir ev sahibine mi ihtiyacınız var? Aşağıdaki Amble dosyasını indirin.",
       noProjectsTitle: "Henüz proje yok",
-      noProjectsDescription: "Başlamak için bir proje ekleyin veya bir klasör açın.",
+      noProjectsDescription:
+        "Başlamak için bir proje ekleyin veya bir klasör açın.",
       noMatchTitle: "Eşleşen proje yok",
       noMatchDescription: "Farklı bir arama veya filtre deneyin.",
       noRunningTitle: "Hiçbir şey çalışmıyor",
-      noRunningDescription: "Bir uygulama veya aracı etkin olduğunda projeler burada görünür.",
+      noRunningDescription:
+        "Bir uygulama veya aracı etkin olduğunda projeler burada görünür.",
       offline:
         "Bazı bilgisayarlar çevrimdışıdır. Önbelleğe alınan projeler kullanılabilir durumda kalır.",
     },
@@ -11582,7 +12162,8 @@ export const tr = {
       heading: "Yeni bir şeye başla",
       addProject: {
         title: "Proje ekle",
-        description: "Bir proje klasörü arayın, göz atın, kopyalayın veya oluşturun",
+        description:
+          "Bir proje klasörü arayın, göz atın, kopyalayın veya oluşturun",
       },
       importSession: {
         title: "Bir görüşmeyi içe aktar",
@@ -11635,7 +12216,8 @@ export const tr = {
     unavailable:
       "Arka plan işlem durumu kullanılamıyor. Bağlantıyı kontrol edin ve ardından yenileyin.",
     unsupported: "Bu sağlayıcı arka plan süreç kontrollerini desteklemiyor.",
-    stopUnsupported: "Bu sağlayıcı için bireysel süreçlerin durdurulması mümkün değildir.",
+    stopUnsupported:
+      "Bu sağlayıcı için bireysel süreçlerin durdurulması mümkün değildir.",
     refresh: "Yenile",
     stateRunning: "Çalışıyor",
     stateUnavailable: "Durum kullanılamıyor",
@@ -11648,12 +12230,14 @@ export const tr = {
     workspaceMissing:
       "Bu çalışma alanı artık listelenmiyor. Arşivlenmiş, kaldırılmış veya yüklenmemiş olabilir.",
     noMatchingAddons: "Bu filtrelerle eşleşen eklenti yok.",
-    interfaceSavesImmediately: "Bir arayüz seçtiğinizde arayüz hemen bu cihaza kaydedilir.",
+    interfaceSavesImmediately:
+      "Bir arayüz seçtiğinizde arayüz hemen bu cihaza kaydedilir.",
     saveAndContinue: "Kaydet ve devam et",
     accessSaveHint:
       "Kaydet ve devam et, değişiklikleri bu bilgisayarın adına ve erişim ayarlarına uygular.",
     overwriteTitle: "Bu bilgisayardaki sürümün üzerine yazılsın mı?",
-    overwriteMessage: "Bu bilgisayardaki sürüm kaydedilmemiş taslağınızla değiştirilecek.",
+    overwriteMessage:
+      "Bu bilgisayardaki sürüm kaydedilmemiş taslağınızla değiştirilecek.",
     addFolderTitle: "Proje ekle",
     addFolderMessage: "Bu klasör Projelere eklensin mi? {{path}}",
   },
@@ -11667,7 +12251,8 @@ export const tr = {
       "Bu uzman tarayıcıyı kendi bilgisayarında kullanır. Buna izin verildiğinde orada bir tarayıcı sekmesi açılır.",
   },
   "Give this bot a task": "Bu bota bir görev verin",
-  "Choose an outcome and when to check in.": "Bir sonucu ve ne zaman check-in yapacağınızı seçin.",
+  "Choose an outcome and when to check in.":
+    "Bir sonucu ve ne zaman check-in yapacağınızı seçin.",
   "Refreshing tasks…": "Görevler yenileniyor…",
   "{{count}} more tasks": "{{count}} görev daha",
   "Active tasks": "Aktif görevler",
@@ -11691,7 +12276,8 @@ export const tr = {
       "Karşılaştırmaları kullanmak için sahip olduğunuz bağlı bir bilgisayarda bir proje açın.",
     loading: "Kaydedilen karşılaştırmalar yükleniyor…",
     task: "Görev",
-    taskPlaceholder: "Her iki temsilcinin de denemesi gereken görevi tanımlayın",
+    taskPlaceholder:
+      "Her iki temsilcinin de denemesi gereken görevi tanımlayın",
     profile: "{{side}} profiline yaklaş",
     profilePlaceholder: "Bir temsilci profili seçin",
     noProfiles:
@@ -11720,8 +12306,10 @@ export const tr = {
       "Bilinmeyen sonuçları kontrol etmek veya Git çakışmaları çözmek için çalıştırmaları açın. Hiçbir eylem otomatik olarak yeniden denenmez.",
     refreshFirst:
       "Her iki çalıştırmayı da durdurun, Değişiklikleri ve test sonuçlarını inceleyin, ardından seçmeden önce çalıştırmaları yenileyin.",
-    historicalTests: "Testler: {{status}} · kaydedildi {{time}} · mevcut içerik doğrulanmadı",
-    noTests: "Testler: mevcut değil. Testleri bu çalıştırmanın çalışma alanında çalıştırın.",
+    historicalTests:
+      "Testler: {{status}} · kaydedildi {{time}} · mevcut içerik doğrulanmadı",
+    noTests:
+      "Testler: mevcut değil. Testleri bu çalıştırmanın çalışma alanında çalıştırın.",
     needsInput: "Girişinize ihtiyacı var",
     testStatuses: {
       running: "Çalışıyor",
@@ -11733,7 +12321,8 @@ export const tr = {
     diffLoading: "Değişiklikler yükleniyor…",
     diffUnavailable:
       "Değişiklikler kullanılamıyor. Erişimi ve sınırları kontrol etmek için bu çalıştırmanın Değişiklikler görünümünü açın.",
-    diffEmpty: "Ele geçirilen üsle ilgili herhangi bir değişiklik bildirilmedi.",
+    diffEmpty:
+      "Ele geçirilen üsle ilgili herhangi bir değişiklik bildirilmedi.",
     operationError:
       "Karşılaştırma işlemi tamamlanamadı ({{code}}). Devam etmeden önce bu bilgisayarı ve her iki çalışma alanını kontrol edin.",
     phases: {
@@ -11760,12 +12349,15 @@ export const tr = {
   verificationRuns: {
     refresh: "Geçmişi yenile",
     linkConversation: "Mevcut konuşmayı bağla",
-    offline: "Kaydedilen test çalıştırmalarını incelemek için bu bilgisayara bağlanın.",
-    denied: "Bu çalışma alanı için kayıtlı çalıştırmalara erişim artık mevcut değil.",
+    offline:
+      "Kaydedilen test çalıştırmalarını incelemek için bu bilgisayara bağlanın.",
+    denied:
+      "Bu çalışma alanı için kayıtlı çalıştırmalara erişim artık mevcut değil.",
     artifactCaptured: "Yakalandı {{time}}",
     referenceSaved: "Başvurulan {{time}}",
     title: "Kaydedilen test çalıştırmaları",
-    localOnly: "Bu cihaza kaydedildi. Sonuçlar tarihseldir; mevcut içerik doğrulanmadı.",
+    localOnly:
+      "Bu cihaza kaydedildi. Sonuçlar tarihseldir; mevcut içerik doğrulanmadı.",
     empty: "Bu çalışma alanı için kayıtlı test çalıştırması yok.",
     checking: "Erişim kontrol ediliyor mu?",
     unavailable:
@@ -11782,10 +12374,12 @@ export const tr = {
     cancel: "Vazgeç",
     openConversation: "Konuşmayı aç",
     openArtifact: "Kaydedilen yapıyı önizleyin",
-    refsUnavailable: "Kaydedilen referanslar kullanılamıyor veya artık yetkili değil.",
+    refsUnavailable:
+      "Kaydedilen referanslar kullanılamıyor veya artık yetkili değil.",
     link: "Seçili ekran görüntülerini bağla",
     linked: "Seçilen kayıtlı referanslara bağlantı verildi.",
-    missing: "Gönderilmemiş veya eksik ekran görüntüleri geçmiş referansları olarak kaydedilemez.",
+    missing:
+      "Gönderilmemiş veya eksik ekran görüntüleri geçmiş referansları olarak kaydedilemez.",
     pending: "Sonuç bildirilmedi",
     captured: "Kaydedildi {{time}}",
     finished: "Bitirildi {{time}}",
@@ -11807,7 +12401,8 @@ export const tr = {
     thumbnailUnavailable: "Küçük resim kullanılamıyor",
     search: "Ada, projeye, çalışma alanına veya dosya yoluna göre arayın",
     searchMore: "Daha fazlasını bul",
-    moreAvailable: "Kayıtlı konuşmaları aramaya devam etmek için daha fazlasını bulun.",
+    moreAvailable:
+      "Kayıtlı konuşmaları aramaya devam etmek için daha fazlasını bulun.",
     clearSearch: "Artefakt aramasını temizle",
     clearFilters: "Filtreleri temizle",
     computer: "Bilgisayar",
@@ -11833,11 +12428,14 @@ export const tr = {
     empty: "Kaydedilen görüşmelerde henüz yapı yok",
     noMatches: "Bu filtrelerle eşleşen yapı yok",
     loading: "Kayıtlı görüşmelere bakılıyor…",
-    incomplete: "Bazı bilgisayarlar aranamadı. Tekrar denemek için yeniden bağlanın ve yenileyin.",
+    incomplete:
+      "Bazı bilgisayarlar aranamadı. Tekrar denemek için yeniden bağlanın ve yenileyin.",
     connect: "Yapılarına göz atmak için Projects'ten bir bilgisayar bağlayın",
     openLibrary: "Açık Projeler",
-    results_one: "{{count}} eser · tarihler en son kaydedilen referansı gösterir",
-    results_other: "{{count}} eser · tarihler en son kaydedilen referansı gösterir",
+    results_one:
+      "{{count}} eser · tarihler en son kaydedilen referansı gösterir",
+    results_other:
+      "{{count}} eser · tarihler en son kaydedilen referansı gösterir",
     resultsSoFar_one: "Şu ana kadar {{count}} eser · arama tamamlanmadı",
     resultsSoFar_other: "Şu ana kadar {{count}} eser · arama tamamlanmadı",
     sortOrder: {
@@ -11858,7 +12456,8 @@ export const tr = {
       recording: "Kayıtlar",
       file: "Paylaşılan dosyalar",
     },
-    subtitle: "Kaydedilen görüşmelerdeki dosyalar ve aracıların yayınladığı öğeler",
+    subtitle:
+      "Kaydedilen görüşmelerdeki dosyalar ve aracıların yayınladığı öğeler",
     previewPublished: "Önizleme yayınlandı {{name}}",
     publishedAll: "Tümü yayınlandı",
     publishedType: "Yayınlanma Tarihi: {{kind}}",
@@ -11869,21 +12468,24 @@ export const tr = {
       diagram: "Diyagram",
     },
     showArchived: "Arşivlenenleri göster yayınlandı",
-    publishedLoadFailed: "{{computer}} tarihinde yayınlanan öğeler yüklenemedi.",
+    publishedLoadFailed:
+      "{{computer}} tarihinde yayınlanan öğeler yüklenemedi.",
     publishedRetry: "{{computer}} tarihinde yayınlanan öğeleri yeniden deneyin",
     publishedUnlinked:
       "Yayınlanan gizli öğeler: {{count}}. Yayınlanan öğeler bir projeye veya çalışma alanına bağlı değildir.",
     publishedOutsideTimeFrame:
       "Bu zaman diliminin dışında yayınlanan daha eski öğeler: {{count}}. Bunları görmek için Tüm zamanlar'ı seçin.",
     publishedOpenFailed: "Yayınlanan bu öğe açılamadı.",
-    publishedNoReply: "Bilgisayar cevap vermedi. Tekrar denemeden önce bu öğeyi kontrol edin.",
+    publishedNoReply:
+      "Bilgisayar cevap vermedi. Tekrar denemeden önce bu öğeyi kontrol edin.",
   },
   spreadsheet: {
     editable: "Düzenlenebilir",
     unsaved: "Kaydedilmemiş değişiklikler",
     saveChanges: "Değişiklikleri kaydet",
     cellValue: "Hücre {{address}} değeri veya formülü",
-    conflict: "Dosya bilgisayarda değişti. Kaydetmeden önce incelemek için yeniden yükleyin.",
+    conflict:
+      "Dosya bilgisayarda değişti. Kaydetmeden önce incelemek için yeniden yükleyin.",
     editFailed:
       "Bu düzenlemeler kaydedilemedi. Korumalı, birleştirilmiş, dizi veya paylaşılan formül hücreleri Excel gerektirebilir. Düzenlemeleriniz korunur.",
     editNote:
@@ -11892,7 +12494,8 @@ export const tr = {
     zoom: "Yakınlaştır",
     download: "İndirmek",
     downloadFile: "{{filename}} İndir",
-    saveFailed: "Bu e-tablo kaydedilemedi. Tekrar İndirmeyi deneyin. (SPREADSHEET_SAVE_FAILED)",
+    saveFailed:
+      "Bu e-tablo kaydedilemedi. Tekrar İndirmeyi deneyin. (SPREADSHEET_SAVE_FAILED)",
     shareOpened: "Kaydet veya paylaş sayfası açıldı.",
     open: "E-tabloyu aç",
     readOnly: "Salt okunur · Formüller kayıtlı sonuçları gösterir",
@@ -11909,7 +12512,8 @@ export const tr = {
       "Bu e-tablo önizleme sınırını aşıyor. Boyutu 8 MB'ın altında olan bir dosya seçin veya dosyayı bir e-tablo uygulamasında açın.",
     unavailable:
       "Ana bilgisayar elektronik tablo baytlarını döndürmedi. Dosyalar menüsünden İndirmeyi deneyin.",
-    unsupported: "Bir Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV veya TSV dosyası seçin.",
+    unsupported:
+      "Bir Excel (.xlsx, .xls, .xlsm), OpenDocument (.ods), CSV veya TSV dosyası seçin.",
   },
   reviewPacket: {
     checksUnavailable: "Önizleme kontrolleri yakalanamadı.",
@@ -11937,7 +12541,8 @@ export const tr = {
       "Önizleme kontrolleri HTTP yanıtı doğrular. Proje testleri ve tarayıcı tarafı hataları kontrol edilmez.",
     noChecks: "Hiçbir kayıtlı önizleme kontrolü döndürülmedi.",
     noFiles: "Değiştirilen hiçbir dosya döndürülmedi.",
-    unavailable: "İnceleme sonuçlarını yakalamak için bu çalışma alanını bağlayın.",
+    unavailable:
+      "İnceleme sonuçlarını yakalamak için bu çalışma alanını bağlayın.",
     captured: "Yakalandı {{time}}",
     screenshots: "Ekran görüntüleri ve ek açıklamalar",
     noScreenshots:
@@ -11946,16 +12551,20 @@ export const tr = {
     selected: "Dahil",
     include: "Katmak",
     notes: "Notları inceleyin",
-    notesPlaceholder: "İncelemeyi yapan kişi neye çalışmalı veya nelere dikkat etmelidir?",
+    notesPlaceholder:
+      "İncelemeyi yapan kişi neye çalışmalı veya nelere dikkat etmelidir?",
     export: "Export ZIP",
     exporting: "Arşiv hazırlanıyor…",
     exported: "İnceleme arşivi hazırlandı.",
-    failed: "İnceleme arşivi hazırlanamadı. Daha az ekran görüntüsüyle tekrar deneyin.",
+    failed:
+      "İnceleme arşivi hazırlanamadı. Daha az ekran görüntüsüyle tekrar deneyin.",
     share: "Uygulamayı paylaş",
-    shareHint: "Paylaşım, mevcut uygulama erişimini ve davet kontrollerini kullanır.",
+    shareHint:
+      "Paylaşım, mevcut uygulama erişimini ve davet kontrollerini kullanır.",
     files: "Değiştirilen dosyalar (kaydedilmemiş)",
     checks: "Önizleme kontrolleri",
-    partial: "Bazı sonuçlar kullanılamıyor. Durumları arşivde görünmeye devam edecek.",
+    partial:
+      "Bazı sonuçlar kullanılamıyor. Durumları arşivde görünmeye devam edecek.",
     close: "Kapat",
   },
   linkActions: {

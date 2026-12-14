@@ -1,6 +1,9 @@
 import "@/i18n/test-locales";
 import { describe, expect, it } from "vitest";
-import { storePublishResources, withStorePublish } from "./resources/store-publish";
+import {
+  storePublishResources,
+  withStorePublish,
+} from "./resources/store-publish";
 import { i18n } from "./i18next";
 
 function strings(value: unknown, prefix = ""): Record<string, string> {
@@ -55,14 +58,19 @@ describe("store publish locale composition", () => {
     expect(Object.keys(english)).toHaveLength(290);
     for (const [locale, resource] of Object.entries(storePublishResources)) {
       const localized = strings(resource);
-      expect(new Set(Object.keys(localized).map(baseKey)), locale).toEqual(englishBases);
+      expect(new Set(Object.keys(localized).map(baseKey)), locale).toEqual(
+        englishBases,
+      );
       for (const [key, value] of Object.entries(localized)) {
         expect(value.trim(), `${locale} ${key}`).not.toBe("");
         const counterpart = english[key] ?? english[`${baseKey(key)}_other`];
         // Singular-like plural forms may spell the number out ("one step") instead of {{count}}.
-        const spelledOut = /_(zero|one|two)$/.test(key) && !placeholders(value).length;
+        const spelledOut =
+          /_(zero|one|two)$/.test(key) && !placeholders(value).length;
         if (!spelledOut) {
-          expect(placeholders(value), `${locale} ${key}`).toEqual(placeholders(counterpart));
+          expect(placeholders(value), `${locale} ${key}`).toEqual(
+            placeholders(counterpart),
+          );
         }
       }
     }
@@ -79,20 +87,28 @@ describe("store publish locale composition", () => {
       }
       expect(bases.size, locale).toBeGreaterThan(0);
       for (const [base, found] of bases) {
-        expect([...found].sort(), `${locale} ${base}`).toEqual([...CATEGORIES[locale]].sort());
+        expect([...found].sort(), `${locale} ${base}`).toEqual(
+          [...CATEGORIES[locale]].sort(),
+        );
       }
     }
   });
 
   it("registers translated copy with the real i18next owner", () => {
-    expect(i18n.getFixedT("en")("storePublish.setup.finish", { count: 3 })).toBe(
-      "Finish setup · 3 remaining",
+    expect(
+      i18n.getFixedT("en")("storePublish.setup.finish", { count: 3 }),
+    ).toBe("Finish setup · 3 remaining");
+    expect(
+      i18n.getFixedT("en")("storePublish.setup.remaining", { count: 1 }),
+    ).toBe("1 setup step remaining");
+    expect(i18n.getFixedT("es")("storePublish.steps.review")).not.toBe(
+      "Review",
     );
-    expect(i18n.getFixedT("en")("storePublish.setup.remaining", { count: 1 })).toBe(
-      "1 setup step remaining",
-    );
-    expect(i18n.getFixedT("es")("storePublish.steps.review")).not.toBe("Review");
-    expect(i18n.getFixedT("ru")("storePublish.setup.remaining", { count: 5 })).toMatch(/5/);
-    expect(i18n.getFixedT("ar")("storePublish.setup.remaining", { count: 2 })).toMatch(/2/);
+    expect(
+      i18n.getFixedT("ru")("storePublish.setup.remaining", { count: 5 }),
+    ).toMatch(/5/);
+    expect(
+      i18n.getFixedT("ar")("storePublish.setup.remaining", { count: 2 }),
+    ).toMatch(/2/);
   });
 });

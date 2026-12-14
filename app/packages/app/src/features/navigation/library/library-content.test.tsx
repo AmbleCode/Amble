@@ -26,7 +26,12 @@ vi.mock("@/components/ui/button", () => ({
     children?: React.ReactNode;
     accessibilityLabel?: string;
   }) => (
-    <button type="button" data-testid={testID} aria-label={accessibilityLabel} onClick={onPress}>
+    <button
+      type="button"
+      data-testid={testID}
+      aria-label={accessibilityLabel}
+      onClick={onPress}
+    >
       {children}
     </button>
   ),
@@ -44,11 +49,17 @@ vi.mock("@/components/ui/search-field", () => ({
     testID?: string;
   }) => {
     const handleChange = useCallback(
-      (event: React.ChangeEvent<HTMLInputElement>) => onChangeText(event.target.value),
+      (event: React.ChangeEvent<HTMLInputElement>) =>
+        onChangeText(event.target.value),
       [onChangeText],
     );
     return (
-      <input data-testid={testID} placeholder={placeholder} value={value} onChange={handleChange} />
+      <input
+        data-testid={testID}
+        placeholder={placeholder}
+        value={value}
+        onChange={handleChange}
+      />
     );
   },
 }));
@@ -62,7 +73,10 @@ function SegmentButton({
   value: string;
   onValueChange: (value: string) => void;
 }) {
-  const handleClick = useCallback(() => onValueChange(option.value), [onValueChange, option.value]);
+  const handleClick = useCallback(
+    () => onValueChange(option.value),
+    [onValueChange, option.value],
+  );
   return (
     <button
       type="button"
@@ -108,7 +122,9 @@ vi.mock("@/components/project-icon-view", () => ({
   ),
 }));
 vi.mock("@/components/ui/status-badge", () => ({
-  StatusBadge: ({ label }: { label: string }) => <div data-testid="status-badge">{label}</div>,
+  StatusBadge: ({ label }: { label: string }) => (
+    <div data-testid="status-badge">{label}</div>
+  ),
 }));
 vi.mock("@/components/hosts/host-picker", () => ({
   ALL_HOSTS_OPTION_ID: "__all_hosts__",
@@ -120,7 +136,9 @@ vi.mock("@/components/hosts/host-picker", () => ({
     if (value === "__all_hosts__") return config?.allHostLabel ?? "All hosts";
     return hosts.find((host) => host.serverId === value)?.label ?? "Host";
   },
-  HostPicker: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  HostPicker: ({ children }: { children?: React.ReactNode }) => (
+    <div>{children}</div>
+  ),
 }));
 
 vi.mock("@/features/diagnostics/error-history", () => ({
@@ -137,13 +155,17 @@ vi.mock("@/features/mobile-viewer/client-preview/shared-with-you", () => ({
   ),
 }));
 
-function makeProject(overrides: Partial<LibraryProjectView>): LibraryProjectView {
+function makeProject(
+  overrides: Partial<LibraryProjectView>,
+): LibraryProjectView {
   return {
     viewKey: '["host-a","proj-1"]',
     name: "lyre",
     projectKind: "git",
     iconWorkingDir: "/tmp/lyre",
-    hosts: [{ serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/lyre" }],
+    hosts: [
+      { serverId: "host-a", projectId: "proj-1", iconWorkingDir: "/tmp/lyre" },
+    ],
     onlineHostCount: 1,
     workspaces: [],
     workspaceCount: 0,
@@ -165,7 +187,9 @@ function makeProject(overrides: Partial<LibraryProjectView>): LibraryProjectView
   };
 }
 
-function makeProps(overrides: Partial<LibraryContentProps> = {}): LibraryContentProps {
+function makeProps(
+  overrides: Partial<LibraryContentProps> = {},
+): LibraryContentProps {
   return {
     isCompact: false,
     query: "",
@@ -199,7 +223,10 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 test("composes the shared-with-you section after the project list and before the setup rows", () => {
-  sharedWithYou.connections = [{ connectionId: "shared-1" }, { connectionId: "shared-2" }];
+  sharedWithYou.connections = [
+    { connectionId: "shared-1" },
+    { connectionId: "shared-2" },
+  ];
   const view = render(<LibraryContent {...makeProps()} />);
   const section = view.getByTestId("shared-with-you");
   expect(section.textContent).toBe("shared-1,shared-2");
@@ -207,8 +234,12 @@ test("composes the shared-with-you section after the project list and before the
   const setup = view.getByTestId("library-setup");
   // The section sits between the project list and the setup rows, and it is a separate
   // section: a shared app is a different grant from a project this device develops.
-  expect(list.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(section.compareDocumentPosition(setup) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(
+    list.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(
+    section.compareDocumentPosition(setup) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
 });
 
 test("renders the section slot with no shared apps, and never reaches host state for it", () => {
@@ -221,7 +252,9 @@ test("renders the section slot with no shared apps, and never reaches host state
 test("renders the project list, setup shortcuts and community slot", () => {
   const view = render(<LibraryContent {...makeProps()} />);
   expect(view.getByText("Your projects")).toBeTruthy();
-  expect(view.getByTestId('library-project-primary-["host-a","proj-1"]')).toBeTruthy();
+  expect(
+    view.getByTestId('library-project-primary-["host-a","proj-1"]'),
+  ).toBeTruthy();
   expect(view.getByTestId("library-setup")).toBeTruthy();
   expect(view.getByTestId("library-setup-add-project")).toBeTruthy();
   expect(view.queryByTestId("library-continue-conversation")).toBeNull();
@@ -271,7 +304,9 @@ test("fires create, search, filter and setup callbacks", () => {
 });
 
 test("omits a setup shortcut when this device has no owner for it", () => {
-  const view = render(<LibraryContent {...makeProps({ onPairDevice: null })} />);
+  const view = render(
+    <LibraryContent {...makeProps({ onPairDevice: null })} />,
+  );
   expect(view.queryByTestId("library-continue-conversation")).toBeNull();
   expect(view.queryByTestId("library-setup-pair-device")).toBeNull();
   expect(view.getByTestId("library-setup-add-project")).toBeTruthy();
@@ -292,8 +327,12 @@ test("shows the desktop computer selector and the real connection summary", () =
   );
   expect(view.getByTestId("library-host-selector")).toBeTruthy();
   expect(view.getByText("All computers")).toBeTruthy();
-  expect(view.getByTestId("library-connection-summary").textContent).toContain("2 connected");
-  expect(view.getByTestId("library-connection-summary").textContent).toContain("1 needs attention");
+  expect(view.getByTestId("library-connection-summary").textContent).toContain(
+    "2 connected",
+  );
+  expect(view.getByTestId("library-connection-summary").textContent).toContain(
+    "1 needs attention",
+  );
 });
 
 test("omits the attention summary while every computer is fine", () => {
@@ -306,8 +345,12 @@ test("omits the attention summary while every computer is fine", () => {
       })}
     />,
   );
-  expect(view.getByTestId("library-connection-summary").textContent).toContain("1 connected");
-  expect(view.getByTestId("library-connection-summary").textContent).not.toContain("attention");
+  expect(view.getByTestId("library-connection-summary").textContent).toContain(
+    "1 connected",
+  );
+  expect(
+    view.getByTestId("library-connection-summary").textContent,
+  ).not.toContain("attention");
 });
 
 test("renders the connection notice slot only when the screen composes one", () => {
@@ -318,11 +361,15 @@ test("renders the connection notice slot only when the screen composes one", () 
   const view = render(
     <LibraryContent
       {...makeProps({
-        connectionNotices: <div data-testid="connection-notice">WORKSTN-7K2Q9D4</div>,
+        connectionNotices: (
+          <div data-testid="connection-notice">WORKSTN-7K2Q9D4</div>
+        ),
       })}
     />,
   );
-  expect(view.getByTestId("library-connection-notices").textContent).toContain("WORKSTN-7K2Q9D4");
+  expect(view.getByTestId("library-connection-notices").textContent).toContain(
+    "WORKSTN-7K2Q9D4",
+  );
 });
 
 test("opens an online project through one accessible row action", () => {
@@ -338,12 +385,18 @@ test("opens an online project through one accessible row action", () => {
       })}
     />,
   );
-  fireEvent.click(view.getByTestId('library-project-primary-["host-a","proj-1"]'));
+  fireEvent.click(
+    view.getByTestId('library-project-primary-["host-a","proj-1"]'),
+  );
   expect(onOpenProject).toHaveBeenCalledTimes(1);
   expect(onOpenProjectDetails).not.toHaveBeenCalled();
-  expect(view.getByTestId('library-project-row-["host-a","proj-1"]').textContent).toContain("Open");
   expect(
-    view.getByTestId('library-project-row-["host-a","proj-1"]').querySelectorAll('[role="button"]'),
+    view.getByTestId('library-project-row-["host-a","proj-1"]').textContent,
+  ).toContain("Open");
+  expect(
+    view
+      .getByTestId('library-project-row-["host-a","proj-1"]')
+      .querySelectorAll('[role="button"]'),
   ).toHaveLength(1);
 });
 
@@ -360,10 +413,12 @@ test("offers Details instead of a dead Open when no computer is online", () => {
       })}
     />,
   );
-  const primary = view.getByTestId('library-project-primary-["host-a","proj-1"]');
-  expect(view.getByTestId('library-project-row-["host-a","proj-1"]').textContent).toContain(
-    "Details",
+  const primary = view.getByTestId(
+    'library-project-primary-["host-a","proj-1"]',
   );
+  expect(
+    view.getByTestId('library-project-row-["host-a","proj-1"]').textContent,
+  ).toContain("Details");
   fireEvent.click(primary);
   expect(onOpenProjectDetails).toHaveBeenCalledWith(project);
   expect(onOpenProject).not.toHaveBeenCalled();
@@ -482,7 +537,9 @@ test("reports a project on an offline computer as Unavailable", () => {
   const view = render(
     <LibraryContent
       {...makeProps({
-        projects: [makeProject({ onlineHostCount: 0, statusBucket: "running" })],
+        projects: [
+          makeProject({ onlineHostCount: 0, statusBucket: "running" }),
+        ],
       })}
     />,
   );
@@ -560,7 +617,9 @@ test("an offline computer's compact row reads Offline rather than Unavailable", 
     <LibraryContent
       {...makeProps({
         isCompact: true,
-        projects: [makeProject({ onlineHostCount: 0, statusBucket: "running" })],
+        projects: [
+          makeProject({ onlineHostCount: 0, statusBucket: "running" }),
+        ],
       })}
     />,
   );
@@ -587,25 +646,30 @@ test("a fresh no-computer Library connects through its own owner and hides host-
   expect(view.queryByTestId("library-setup")).toBeNull();
   expect(view.getByText("Download Amble")).toBeTruthy();
   expect(view.getByText("Your browser needs an Amble host")).toBeTruthy();
-  expect(view.getByText(/Connect to Amble running on a computer/).textContent).toContain(
-    "pairing link or QR code",
-  );
+  expect(
+    view.getByText(/Connect to Amble running on a computer/).textContent,
+  ).toContain("pairing link or QR code");
   expect(view.getByRole("button", { name: "Connect to a host" })).toBeTruthy();
   fireEvent.click(view.getByTestId("library-empty-hosts-action"));
   expect(onAddComputer).toHaveBeenCalledTimes(1);
   expect(onCreateProject).not.toHaveBeenCalled();
 });
 
-test.each(["native", "electron"])("%s retains its existing no-computer guidance", (runtime) => {
-  platform.web = runtime === "electron";
-  platform.electron = runtime === "electron";
-  const view = render(
-    <LibraryContent {...makeProps({ hasHosts: false, projects: [], totalProjectCount: 0 })} />,
-  );
-  expect(view.getByText("No computers yet")).toBeTruthy();
-  expect(view.getByRole("button", { name: "Add a computer" })).toBeTruthy();
-  expect(view.queryByText("Your browser needs an Amble host")).toBeNull();
-});
+test.each(["native", "electron"])(
+  "%s retains its existing no-computer guidance",
+  (runtime) => {
+    platform.web = runtime === "electron";
+    platform.electron = runtime === "electron";
+    const view = render(
+      <LibraryContent
+        {...makeProps({ hasHosts: false, projects: [], totalProjectCount: 0 })}
+      />,
+    );
+    expect(view.getByText("No computers yet")).toBeTruthy();
+    expect(view.getByRole("button", { name: "Add a computer" })).toBeTruthy();
+    expect(view.queryByText("Your browser needs an Amble host")).toBeNull();
+  },
+);
 
 test("a saved offline host keeps its Library instead of showing first-open browser guidance", () => {
   const view = render(
@@ -637,32 +701,37 @@ test.each([
   "uk",
   "zh-CN",
   "zh-TW",
-])("%s explains the browser host requirement in the selected language", async (locale) => {
-  await i18n.changeLanguage(locale);
-  const onAddComputer = vi.fn();
-  const view = render(
-    <LibraryContent
-      {...makeProps({
-        hasHosts: false,
-        projects: [],
-        totalProjectCount: 0,
-        onAddComputer,
-      })}
-    />,
-  );
-  for (const key of [
-    "library.states.browserHostTitle",
-    "library.states.browserHostDescription",
-    "library.actions.connectHost",
-  ] as const) {
-    const translation = i18n.getResource(locale, "translation", key);
-    expect(translation).toBeTypeOf("string");
-    expect(translation.length).toBeGreaterThan(0);
-    expect(view.getByText(translation)).toBeTruthy();
-  }
-  fireEvent.click(view.getByRole("button", { name: i18n.t("library.actions.connectHost") }));
-  expect(onAddComputer).toHaveBeenCalledOnce();
-});
+])(
+  "%s explains the browser host requirement in the selected language",
+  async (locale) => {
+    await i18n.changeLanguage(locale);
+    const onAddComputer = vi.fn();
+    const view = render(
+      <LibraryContent
+        {...makeProps({
+          hasHosts: false,
+          projects: [],
+          totalProjectCount: 0,
+          onAddComputer,
+        })}
+      />,
+    );
+    for (const key of [
+      "library.states.browserHostTitle",
+      "library.states.browserHostDescription",
+      "library.actions.connectHost",
+    ] as const) {
+      const translation = i18n.getResource(locale, "translation", key);
+      expect(translation).toBeTypeOf("string");
+      expect(translation.length).toBeGreaterThan(0);
+      expect(view.getByText(translation)).toBeTruthy();
+    }
+    fireEvent.click(
+      view.getByRole("button", { name: i18n.t("library.actions.connectHost") }),
+    );
+    expect(onAddComputer).toHaveBeenCalledOnce();
+  },
+);
 
 test("an empty project Library has one Add project action and an optional chat entry", () => {
   const onCreateProject = vi.fn();
@@ -688,12 +757,16 @@ test("an empty project Library has one Add project action and an optional chat e
 });
 
 test("chat without a project is absent when its host has no supporting owner", () => {
-  const view = render(<LibraryContent {...makeProps({ projects: [], totalProjectCount: 0 })} />);
+  const view = render(
+    <LibraryContent {...makeProps({ projects: [], totalProjectCount: 0 })} />,
+  );
   expect(view.queryByTestId("library-start-chat")).toBeNull();
 });
 
 test("distinguishes no-hosts, no-projects, no-match and no-running states", () => {
-  const noHosts = render(<LibraryContent {...makeProps({ hasHosts: false })} />);
+  const noHosts = render(
+    <LibraryContent {...makeProps({ hasHosts: false })} />,
+  );
   expect(noHosts.getByTestId("library-empty-hosts")).toBeTruthy();
   cleanup();
 
@@ -704,27 +777,35 @@ test("distinguishes no-hosts, no-projects, no-match and no-running states", () =
   cleanup();
 
   const noMatch = render(
-    <LibraryContent {...makeProps({ projects: [], totalProjectCount: 3, filter: "all" })} />,
+    <LibraryContent
+      {...makeProps({ projects: [], totalProjectCount: 3, filter: "all" })}
+    />,
   );
   expect(noMatch.getByTestId("library-empty-match")).toBeTruthy();
   expect(noMatch.getByText("No matching projects")).toBeTruthy();
   cleanup();
 
   const noRunning = render(
-    <LibraryContent {...makeProps({ projects: [], totalProjectCount: 3, filter: "running" })} />,
+    <LibraryContent
+      {...makeProps({ projects: [], totalProjectCount: 3, filter: "running" })}
+    />,
   );
   expect(noRunning.getByText("Nothing is running")).toBeTruthy();
 });
 
 test("shows a loading state", () => {
   const loading = render(
-    <LibraryContent {...makeProps({ isLoading: true, projects: [], totalProjectCount: 0 })} />,
+    <LibraryContent
+      {...makeProps({ isLoading: true, projects: [], totalProjectCount: 0 })}
+    />,
   );
   expect(loading.getByTestId("loading-spinner")).toBeTruthy();
 });
 
 test("keeps known projects available while another computer is loading", () => {
-  const loading = render(<LibraryContent {...makeProps({ isLoading: true })} />);
+  const loading = render(
+    <LibraryContent {...makeProps({ isLoading: true })} />,
+  );
   expect(loading.getByTestId("library-projects")).toBeTruthy();
   expect(loading.queryByTestId("loading-spinner")).toBeNull();
 });
@@ -741,11 +822,15 @@ test("compact layout renders rows, the host card and the phone search copy", () 
   expect(view.getByTestId("host-card")).toBeTruthy();
   expect(view.getByPlaceholderText("Find a project…")).toBeTruthy();
   expect(view.queryByText("Projects")).toBeNull();
-  expect(view.getByTestId('library-project-primary-["host-a","proj-1"]')).toBeTruthy();
+  expect(
+    view.getByTestId('library-project-primary-["host-a","proj-1"]'),
+  ).toBeTruthy();
 });
 
 test("shows the Library title and project controls without a redundant Projects heading", () => {
-  const view = render(<LibraryContent {...makeProps({ totalProjectCount: 1 })} />);
+  const view = render(
+    <LibraryContent {...makeProps({ totalProjectCount: 1 })} />,
+  );
   expect(view.getByText("Your projects")).toBeTruthy();
   expect(view.queryByText("Projects")).toBeNull();
   expect(view.getByTestId("library-search")).toBeTruthy();

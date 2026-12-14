@@ -84,7 +84,10 @@ const LANGUAGE_NATIVE_NAMES: Record<SupportedLocale, string> = {
   "zh-CN": "简体中文",
   "zh-TW": "繁體中文",
 };
-const LANGUAGE_NAMES_BY_LOCALE: Record<SupportedLocale, Record<SupportedLocale, string>> = {
+const LANGUAGE_NAMES_BY_LOCALE: Record<
+  SupportedLocale,
+  Record<SupportedLocale, string>
+> = {
   ar: {
     ar: "العربية",
     de: "الألمانية",
@@ -392,7 +395,8 @@ const REGIONAL_LANGUAGE_LOCALES: Readonly<Record<string, SupportedLocale>> = {
 };
 
 export function parseAppLanguage(value: unknown): AppLanguage | null {
-  return typeof value === "string" && SUPPORTED_LANGUAGES.has(value as AppLanguage)
+  return typeof value === "string" &&
+    SUPPORTED_LANGUAGES.has(value as AppLanguage)
     ? (value as AppLanguage)
     : null;
 }
@@ -407,7 +411,8 @@ export function formatLanguageOptionLabel(
   }
 
   const nativeName = LANGUAGE_NATIVE_NAMES[option.value];
-  const activeLanguageName = LANGUAGE_NAMES_BY_LOCALE[activeLocale][option.value];
+  const activeLanguageName =
+    LANGUAGE_NAMES_BY_LOCALE[activeLocale][option.value];
   if (nativeName === activeLanguageName) {
     return nativeName;
   }
@@ -442,7 +447,11 @@ export function resolveSupportedLocale(
     ) {
       return "zh-TW";
     }
-    if (normalized === "zh" || normalized === "zh-cn" || normalized.startsWith("zh-hans")) {
+    if (
+      normalized === "zh" ||
+      normalized === "zh-cn" ||
+      normalized.startsWith("zh-hans")
+    ) {
       return "zh-CN";
     }
   }

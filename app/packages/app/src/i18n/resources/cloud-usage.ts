@@ -13,7 +13,8 @@ export const cloudUsageResources = {
     lastDays: "Last {{days}} days",
     rollingWindow:
       "Counted over a rolling {{days}}-day window, so there is no fixed reset date. Running time drops off as it ages.",
-    unconfirmed: "Includes time with no confirmed stop yet, such as a computer running now.",
+    unconfirmed:
+      "Includes time with no confirmed stop yet, such as a computer running now.",
     exhausted: "The included running hours are used up.",
     updated: "Updated {{time}}",
     noUsage: "No cloud usage in the last {{days}} days.",
@@ -76,7 +77,8 @@ export const cloudUsageResources = {
     loading: "Cargando el uso en la nube…",
     unavailable: "El uso en la nube no está disponible ahora.",
     stale: "No se pudo actualizar. Se muestra el último uso conocido.",
-    signedOut: "Inicia sesión en tu cuenta de Amble para ver el uso en la nube.",
+    signedOut:
+      "Inicia sesión en tu cuenta de Amble para ver el uso en la nube.",
     signInAgain: "Vuelve a iniciar sesión para ver el uso en la nube.",
     refresh: "Actualizar",
     refreshLabel: "Actualizar el uso en la nube",
@@ -86,7 +88,8 @@ export const cloudUsageResources = {
     title: "Utilisation d’Amble Cloud",
     runningTime: "Temps d’exécution",
     storage: "Stockage",
-    storageHint: "Disque conservé actuellement, même quand les ordinateurs sont arrêtés.",
+    storageHint:
+      "Disque conservé actuellement, même quand les ordinateurs sont arrêtés.",
     hours: "{{used}} h",
     hoursOfIncluded: "{{used}} sur {{included}} h incluses",
     gib: "{{used}} Gio",
@@ -104,7 +107,8 @@ export const cloudUsageResources = {
     loading: "Chargement de l’utilisation du cloud…",
     unavailable: "L’utilisation du cloud est indisponible pour le moment.",
     stale: "Échec de l’actualisation. Dernière utilisation connue affichée.",
-    signedOut: "Connectez-vous à votre compte Amble pour voir l’utilisation du cloud.",
+    signedOut:
+      "Connectez-vous à votre compte Amble pour voir l’utilisation du cloud.",
     signInAgain: "Reconnectez-vous pour voir l’utilisation du cloud.",
     refresh: "Actualiser",
     refreshLabel: "Actualiser l’utilisation du cloud",
@@ -114,7 +118,8 @@ export const cloudUsageResources = {
     title: "Amble Cloud の使用量",
     runningTime: "稼働時間",
     storage: "ストレージ",
-    storageHint: "現在保持しているディスクです。コンピュータの停止中も含まれます。",
+    storageHint:
+      "現在保持しているディスクです。コンピュータの停止中も含まれます。",
     hours: "{{used}} 時間",
     hoursOfIncluded: "{{used}} / 付属 {{included}} 時間",
     gib: "{{used}} GiB",
@@ -131,7 +136,8 @@ export const cloudUsageResources = {
     loading: "クラウド使用量を読み込んでいます…",
     unavailable: "現在、クラウド使用量を取得できません。",
     stale: "更新に失敗しました。最後に取得した使用量を表示しています。",
-    signedOut: "クラウド使用量を表示するには Amble アカウントにサインインしてください。",
+    signedOut:
+      "クラウド使用量を表示するには Amble アカウントにサインインしてください。",
     signInAgain: "クラウド使用量を表示するにはもう一度サインインしてください。",
     refresh: "更新",
     refreshLabel: "クラウド使用量を更新",
@@ -150,7 +156,8 @@ export const cloudUsageResources = {
     lastDays: "최근 {{days}}일",
     rollingWindow:
       "최근 {{days}}일의 이동 기간으로 계산하므로 고정된 초기화 날짜가 없습니다. 오래된 실행 시간은 차례로 제외됩니다.",
-    unconfirmed: "지금 실행 중인 컴퓨터처럼 중지가 아직 확인되지 않은 시간이 포함됩니다.",
+    unconfirmed:
+      "지금 실행 중인 컴퓨터처럼 중지가 아직 확인되지 않은 시간이 포함됩니다.",
     exhausted: "포함된 실행 시간을 모두 사용했습니다.",
     updated: "{{time}} 업데이트",
     noUsage: "최근 {{days}}일 동안 클라우드 사용이 없습니다.",
@@ -177,7 +184,8 @@ export const cloudUsageResources = {
     lastDays: "Últimos {{days}} dias",
     rollingWindow:
       "Contado em uma janela móvel de {{days}} dias, portanto não há data fixa de renovação. O tempo em execução sai da conta conforme envelhece.",
-    unconfirmed: "Inclui tempo sem parada confirmada, como um computador em execução agora.",
+    unconfirmed:
+      "Inclui tempo sem parada confirmada, como um computador em execução agora.",
     exhausted: "As horas de execução incluídas acabaram.",
     updated: "Atualizado {{time}}",
     noUsage: "Nenhum uso na nuvem nos últimos {{days}} dias.",
@@ -195,7 +203,8 @@ export const cloudUsageResources = {
     title: "Использование Amble Cloud",
     runningTime: "Время работы",
     storage: "Хранилище",
-    storageHint: "Диск, сохраняемый сейчас, в том числе пока компьютеры остановлены.",
+    storageHint:
+      "Диск, сохраняемый сейчас, в том числе пока компьютеры остановлены.",
     hours: "{{used}} ч",
     hoursOfIncluded: "{{used}} из {{included}} включённых ч",
     gib: "{{used}} ГиБ",
@@ -213,7 +222,8 @@ export const cloudUsageResources = {
     loading: "Загрузка данных об использовании облака…",
     unavailable: "Данные об использовании облака сейчас недоступны.",
     stale: "Не удалось обновить. Показаны последние известные данные.",
-    signedOut: "Войдите в учётную запись Amble, чтобы увидеть использование облака.",
+    signedOut:
+      "Войдите в учётную запись Amble, чтобы увидеть использование облака.",
     signInAgain: "Войдите снова, чтобы увидеть использование облака.",
     refresh: "Обновить",
     refreshLabel: "Обновить использование облака",
@@ -223,7 +233,8 @@ export const cloudUsageResources = {
     title: "Використання Amble Cloud",
     runningTime: "Час роботи",
     storage: "Сховище",
-    storageHint: "Диск, що зберігається зараз, зокрема коли комп’ютери зупинені.",
+    storageHint:
+      "Диск, що зберігається зараз, зокрема коли комп’ютери зупинені.",
     hours: "{{used}} год",
     hoursOfIncluded: "{{used}} із {{included}} включених год",
     gib: "{{used}} ГіБ",
@@ -232,7 +243,8 @@ export const cloudUsageResources = {
     lastDays: "Останні {{days}} дн.",
     rollingWindow:
       "Рахується в ковзному вікні {{days}} дн., тому фіксованої дати скидання немає. Старий час роботи перестає враховуватися.",
-    unconfirmed: "Містить час без підтвердженої зупинки, наприклад комп’ютер, що працює зараз.",
+    unconfirmed:
+      "Містить час без підтвердженої зупинки, наприклад комп’ютер, що працює зараз.",
     exhausted: "Включені години роботи вичерпано.",
     updated: "Оновлено {{time}}",
     noUsage: "За останні {{days}} дн. хмару не використовували.",
@@ -240,7 +252,8 @@ export const cloudUsageResources = {
     loading: "Завантаження даних про використання хмари…",
     unavailable: "Дані про використання хмари зараз недоступні.",
     stale: "Не вдалося оновити. Показано останні відомі дані.",
-    signedOut: "Увійдіть в обліковий запис Amble, щоб побачити використання хмари.",
+    signedOut:
+      "Увійдіть в обліковий запис Amble, щоб побачити використання хмари.",
     signInAgain: "Увійдіть знову, щоб побачити використання хмари.",
     refresh: "Оновити",
     refreshLabel: "Оновити використання хмари",
@@ -277,7 +290,8 @@ export const cloudUsageResources = {
     title: "Amble Cloud Nutzung",
     runningTime: "Laufzeit",
     storage: "Lagerung",
-    storageHint: "Die Festplatte bleibt jetzt erhalten, auch wenn die Computer angehalten sind.",
+    storageHint:
+      "Die Festplatte bleibt jetzt erhalten, auch wenn die Computer angehalten sind.",
     hours: "{{used}} Std",
     hoursOfIncluded: "{{used}} von {{included}} Stunden enthalten",
     gib: "{{used}} GiB",
@@ -294,8 +308,10 @@ export const cloudUsageResources = {
     notIncluded: "Amble Cloud ist nicht in Ihrem aktuellen Plan enthalten.",
     loading: "Cloud-Nutzung wird geladen…",
     unavailable: "Die Cloud-Nutzung ist derzeit nicht verfügbar.",
-    stale: "Aktualisierung fehlgeschlagen. Zeigt die letzte bekannte Nutzung an.",
-    signedOut: "Melden Sie sich bei Ihrem Amble-Konto an, um die Cloud-Nutzung anzuzeigen.",
+    stale:
+      "Aktualisierung fehlgeschlagen. Zeigt die letzte bekannte Nutzung an.",
+    signedOut:
+      "Melden Sie sich bei Ihrem Amble-Konto an, um die Cloud-Nutzung anzuzeigen.",
     signInAgain: "Melden Sie sich erneut an, um die Cloud-Nutzung anzuzeigen.",
     refresh: "Aktualisieren",
     refreshLabel: "Cloud-Nutzung aktualisieren",
@@ -350,7 +366,8 @@ export const cloudUsageResources = {
     notIncluded: "Amble Cloud non è incluso nel tuo piano attuale.",
     loading: "Caricamento utilizzo cloud…",
     unavailable: "L'utilizzo del cloud non è disponibile al momento.",
-    stale: "Aggiornamento non riuscito. Visualizzazione dell'ultimo utilizzo noto.",
+    stale:
+      "Aggiornamento non riuscito. Visualizzazione dell'ultimo utilizzo noto.",
     signedOut: "Accedi al tuo account Amble per vedere l'utilizzo del cloud.",
     signInAgain: "Accedi di nuovo per visualizzare l'utilizzo del cloud.",
     refresh: "Aggiorna",
@@ -361,7 +378,8 @@ export const cloudUsageResources = {
     title: "Amble Cloud użycie",
     runningTime: "Czas pracy",
     storage: "Składowanie",
-    storageHint: "Dysk jest przechowywany teraz, także wtedy, gdy komputery są zatrzymane.",
+    storageHint:
+      "Dysk jest przechowywany teraz, także wtedy, gdy komputery są zatrzymane.",
     hours: "{{used}} godz",
     hoursOfIncluded: "{{used}} z {{included}} godz. wliczony w cenę",
     gib: "{{used}} GiB",
@@ -378,8 +396,10 @@ export const cloudUsageResources = {
     notIncluded: "Amble Cloud nie jest uwzględniony w Twoim obecnym planie.",
     loading: "Ładowanie użycia chmury…",
     unavailable: "Korzystanie z chmury jest obecnie niedostępne.",
-    stale: "Odświeżanie nie powiodło się. Wyświetlanie ostatniego znanego użycia.",
-    signedOut: "Zaloguj się na swoje konto Amble, aby zobaczyć wykorzystanie chmury.",
+    stale:
+      "Odświeżanie nie powiodło się. Wyświetlanie ostatniego znanego użycia.",
+    signedOut:
+      "Zaloguj się na swoje konto Amble, aby zobaczyć wykorzystanie chmury.",
     signInAgain: "Zaloguj się ponownie, aby zobaczyć wykorzystanie chmury.",
     refresh: "Odśwież",
     refreshLabel: "Odśwież użycie chmury",
@@ -389,7 +409,8 @@ export const cloudUsageResources = {
     title: "Amble Cloud kullanım",
     runningTime: "Koşu süresi",
     storage: "Depolamak",
-    storageHint: "Bilgisayarlar durdurulduğunda da dahil olmak üzere disk artık tutuluyor.",
+    storageHint:
+      "Bilgisayarlar durdurulduğunda da dahil olmak üzere disk artık tutuluyor.",
     hours: "{{used}} saat",
     hoursOfIncluded: "{{used}} / {{included}} saat dahil",
     gib: "{{used}} GiB",

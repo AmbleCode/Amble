@@ -20,10 +20,14 @@ export const botsTeachResources = {
     counter: "{{count}} of {{max}} characters",
     secret:
       "This looks like it contains a password, key or token. Remove it and say where the Bot should ask you for it instead. (BOT_TEACH_SECRET)",
-    tooLong: "Keep the teaching to {{max}} characters. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Keep the name to {{max}} characters. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Allow Research records under Access & permissions before teaching.",
-    needLearning: "Allow Reviewed learning proposals under Access & permissions before teaching.",
+    tooLong:
+      "Keep the teaching to {{max}} characters. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Keep the name to {{max}} characters. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Allow Research records under Access & permissions before teaching.",
+    needLearning:
+      "Allow Reviewed learning proposals under Access & permissions before teaching.",
     needEnrollment:
       "This conversation is not enrolled in learning. Teach from a new, empty conversation with learning allowed.",
     needMemory:
@@ -71,7 +75,8 @@ export const botsTeachResources = {
     tooLong: "اجعل التعليم في حدود {{max}} حرفًا. (BOT_TEACH_TEXT_TOO_LONG)",
     titleTooLong: "اجعل الاسم في حدود {{max}} حرفًا. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "اسمح بسجلات البحث ضمن «الوصول والأذونات» قبل التعليم.",
-    needLearning: "اسمح باقتراحات التعلّم المُراجَع ضمن «الوصول والأذونات» قبل التعليم.",
+    needLearning:
+      "اسمح باقتراحات التعلّم المُراجَع ضمن «الوصول والأذونات» قبل التعليم.",
     needEnrollment:
       "هذه المحادثة غير مسجّلة في التعلّم. علّم من محادثة جديدة وفارغة مع السماح بالتعلّم.",
     needMemory:
@@ -80,7 +85,8 @@ export const botsTeachResources = {
     prepare: "تجهيز طلب التعليم",
     prepared:
       "جُهّز طلب التعليم في مربع الرسالة غير المرسَل في Amble. راجعه وأرسله من هناك. تظهر الاقتراحات أدناه ضمن «التعلّم المُراجَع»، ولا يتغيّر شيء حتى توافق على أحدها.",
-    failed: "تعذّر تجهيز طلب التعليم. نصّك ما زال هنا. (BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "تعذّر تجهيز طلب التعليم. نصّك ما زال هنا. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "سجّل خطواتي",
     recHint:
       "يسجّل ما تنقر عليه وتكتبه في هذه العلامة حتى توقفه. لا تُسجَّل أبدًا كلمات المرور وأرقام البطاقات والرموز وغيرها من الحقول الحساسة. لا يُرسَل شيء ولا يتعلّم Bot شيئًا حتى تراجع الخطوات في «علّم هذا Bot» وترسلها بنفسك. في نص المراجعة، يظهر ما تكتبه أو تختاره كعنصر نائب باسم الحقل فقط، وليس كقيمة.",
@@ -95,7 +101,8 @@ export const botsTeachResources = {
     recDiscard: "تجاهل التسجيل",
     recReady: "سجّلت {{count}} خطوات في متصفح Bot. راجعها وعدّلها ثم جهّز الطلب.",
     recUse: "استخدم خطواتي المسجّلة",
-    recUsed: "أُضيفت الخطوات المسجّلة. راجعها قبل تجهيز الطلب. أي نص صفحة فيها غير موثوق ولم يُنفَّذ.",
+    recUsed:
+      "أُضيفت الخطوات المسجّلة. راجعها قبل تجهيز الطلب. أي نص صفحة فيها غير موثوق ولم يُنفَّذ.",
   },
   es: {
     title: "Enseñar a este Bot",
@@ -113,9 +120,12 @@ export const botsTeachResources = {
     counter: "{{count}} de {{max}} caracteres",
     secret:
       "Parece que contiene una contraseña, clave o token. Quítalo e indica dónde debe pedírtelo el Bot. (BOT_TEACH_SECRET)",
-    tooLong: "Limita la enseñanza a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limita el nombre a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Permite Registros de investigación en Acceso y permisos antes de enseñar.",
+    tooLong:
+      "Limita la enseñanza a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Limita el nombre a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Permite Registros de investigación en Acceso y permisos antes de enseñar.",
     needLearning:
       "Permite Propuestas de aprendizaje revisadas en Acceso y permisos antes de enseñar.",
     needEnrollment:
@@ -162,8 +172,10 @@ export const botsTeachResources = {
     counter: "{{count}} sur {{max}} caractères",
     secret:
       "Ce texte semble contenir un mot de passe, une clé ou un jeton. Retirez-le et indiquez plutôt où le Bot doit vous le demander. (BOT_TEACH_SECRET)",
-    tooLong: "Limitez l'enseignement à {{max}} caractères. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limitez le nom à {{max}} caractères. (BOT_TEACH_TITLE_TOO_LONG)",
+    tooLong:
+      "Limitez l'enseignement à {{max}} caractères. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Limitez le nom à {{max}} caractères. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch:
       "Autorisez les Enregistrements de recherche dans Accès et autorisations avant d'enseigner.",
     needLearning:
@@ -212,10 +224,14 @@ export const botsTeachResources = {
     counter: "{{max}} 文字中 {{count}} 文字",
     secret:
       "パスワード、キー、トークンらしき内容が含まれています。削除し、代わりに Bot があなたに尋ねる場所を書いてください。(BOT_TEACH_SECRET)",
-    tooLong: "教える内容は {{max}} 文字以内にしてください。(BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "名前は {{max}} 文字以内にしてください。(BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "教える前に、アクセスと権限で「調査記録」を許可してください。",
-    needLearning: "教える前に、アクセスと権限で「確認済みの学習提案」を許可してください。",
+    tooLong:
+      "教える内容は {{max}} 文字以内にしてください。(BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "名前は {{max}} 文字以内にしてください。(BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "教える前に、アクセスと権限で「調査記録」を許可してください。",
+    needLearning:
+      "教える前に、アクセスと権限で「確認済みの学習提案」を許可してください。",
     needEnrollment:
       "この会話は学習に登録されていません。学習を許可した新しい空の会話から教えてください。",
     needMemory:
@@ -224,7 +240,8 @@ export const botsTeachResources = {
     prepare: "指導リクエストを準備",
     prepared:
       "未送信の Amble 入力欄に指導リクエストを準備しました。内容を確認してそこから送信してください。提案は下の「確認済みの学習」に表示され、承認するまで何も変わりません。",
-    failed: "指導リクエストを準備できませんでした。入力は残っています。(BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "指導リクエストを準備できませんでした。入力は残っています。(BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "操作を記録する",
     recHint:
       "停止するまで、このタブでのクリックと入力を記録します。パスワード、カード番号、トークンなどの機密フィールドは記録されません。「この Bot に教える」で手順を確認し、あなた自身が送信するまで、何も送信も学習もされません。 確認用テキストでは、入力または選択した内容は値そのものではなく、フィールド名のプレースホルダーとして表示されます。",
@@ -259,10 +276,13 @@ export const botsTeachResources = {
     counter: "{{max}}자 중 {{count}}자",
     secret:
       "비밀번호, 키 또는 토큰이 포함된 것 같습니다. 삭제하고 대신 Bot이 어디에서 물어봐야 하는지 적어 주세요. (BOT_TEACH_SECRET)",
-    tooLong: "가르치는 내용은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "이름은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TITLE_TOO_LONG)",
+    tooLong:
+      "가르치는 내용은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "이름은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "가르치기 전에 액세스 및 권한에서 '조사 기록'을 허용하세요.",
-    needLearning: "가르치기 전에 액세스 및 권한에서 '검토된 학습 제안'을 허용하세요.",
+    needLearning:
+      "가르치기 전에 액세스 및 권한에서 '검토된 학습 제안'을 허용하세요.",
     needEnrollment:
       "이 대화는 학습에 등록되어 있지 않습니다. 학습을 허용한 새 빈 대화에서 가르치세요.",
     needMemory:
@@ -307,9 +327,12 @@ export const botsTeachResources = {
     counter: "{{count}} de {{max}} caracteres",
     secret:
       "Parece conter uma senha, chave ou token. Remova e diga onde o Bot deve pedir isso a você. (BOT_TEACH_SECRET)",
-    tooLong: "Limite o ensinamento a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limite o nome a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Permita Registros de pesquisa em Acesso e permissões antes de ensinar.",
+    tooLong:
+      "Limite o ensinamento a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Limite o nome a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Permita Registros de pesquisa em Acesso e permissões antes de ensinar.",
     needLearning:
       "Permita Propostas de aprendizado revisadas em Acesso e permissões antes de ensinar.",
     needEnrollment:
@@ -357,7 +380,8 @@ export const botsTeachResources = {
     secret:
       "Похоже, текст содержит пароль, ключ или токен. Удалите его и укажите, где Bot должен спросить его у вас. (BOT_TEACH_SECRET)",
     tooLong: "Уложитесь в {{max}} символов. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Уложите название в {{max}} символов. (BOT_TEACH_TITLE_TOO_LONG)",
+    titleTooLong:
+      "Уложите название в {{max}} символов. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch:
       "Перед обучением разрешите «Записи исследований» в разделе «Доступ и разрешения».",
     needLearning:
@@ -407,8 +431,10 @@ export const botsTeachResources = {
     secret:
       "Схоже, текст містить пароль, ключ або токен. Видаліть його й укажіть, де Bot має запитати його у вас. (BOT_TEACH_SECRET)",
     tooLong: "Вкладіться в {{max}} символів. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Вкладіть назву в {{max}} символів. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Перед навчанням дозвольте «Записи досліджень» у розділі «Доступ і дозволи».",
+    titleTooLong:
+      "Вкладіть назву в {{max}} символів. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Перед навчанням дозвольте «Записи досліджень» у розділі «Доступ і дозволи».",
     needLearning:
       "Перед навчанням дозвольте «Перевірені пропозиції навчання» у розділі «Доступ і дозволи».",
     needEnrollment:
@@ -465,7 +491,8 @@ export const botsTeachResources = {
     prepare: "准备教学请求",
     prepared:
       "教学请求已准备在 Amble 尚未发送的输入框中。请在那里检查并发送。提案会显示在下方的“已审阅的学习”中,在你批准之前不会有任何改变。",
-    failed: "无法准备教学请求。你输入的文字仍在这里。(BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "无法准备教学请求。你输入的文字仍在这里。(BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "记录我的步骤",
     recHint:
       "在你停止之前,记录你在此标签页中的点击和输入。密码、卡号、令牌等敏感字段绝不会被记录。在你于“教这个 Bot”中检查步骤并亲自发送之前,不会发送或学习任何内容。在检查文本中,你输入或选择的内容只显示为以字段名命名的占位符,绝不显示具体值。",
@@ -473,13 +500,16 @@ export const botsTeachResources = {
     recCount: "目前 {{count}} 个步骤",
     recStop: "停止记录",
     recFailed: "操作未成功。没有记录任何内容。({{code}})",
-    recDone: "已记录 {{count}} 个步骤。打开“教这个 Bot”(知识,学习标签页)检查并发送给你的 Bot。",
+    recDone:
+      "已记录 {{count}} 个步骤。打开“教这个 Bot”(知识,学习标签页)检查并发送给你的 Bot。",
     recDoneCut:
       "已记录 {{count}} 个步骤。记录已在上限处截断。打开“教这个 Bot”(知识,学习标签页)进行检查。",
     recDiscard: "放弃记录",
-    recReady: "你在 Bot 的浏览器中记录了 {{count}} 个步骤。请检查并编辑,然后准备请求。",
+    recReady:
+      "你在 Bot 的浏览器中记录了 {{count}} 个步骤。请检查并编辑,然后准备请求。",
     recUse: "使用我记录的步骤",
-    recUsed: "已添加记录的步骤。准备请求前请检查。其中的页面文字不可信,也未被执行。",
+    recUsed:
+      "已添加记录的步骤。准备请求前请检查。其中的页面文字不可信,也未被执行。",
   },
   de: {
     title: "Lehren Sie dies Bot",
@@ -497,8 +527,10 @@ export const botsTeachResources = {
     counter: "{{count}} von {{max}} Zeichen",
     secret:
       "Es sieht so aus, als ob es ein Passwort, einen Schlüssel oder einen Token enthält. Entfernen Sie es und sagen Sie, wo Bot Sie stattdessen danach fragen soll. (BOT_TEACH_SECRET)",
-    tooLong: "Beschränken Sie die Lehre auf {{max}} Zeichen. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Beschränken Sie den Namen auf {{max}} Zeichen. (BOT_TEACH_TITLE_TOO_LONG)",
+    tooLong:
+      "Beschränken Sie die Lehre auf {{max}} Zeichen. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Beschränken Sie den Namen auf {{max}} Zeichen. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch:
       "Erlauben Sie Forschungsaufzeichnungen unter „Zugriff und Berechtigungen vor dem Unterrichten“.",
     needLearning:
@@ -519,7 +551,8 @@ export const botsTeachResources = {
     recIndicator: "Aufnahme",
     recCount: "Bisher {{count}} Schritte",
     recStop: "Stoppen Sie die Aufnahme",
-    recFailed: "Das hat nicht funktioniert. Es wurde nichts aufgezeichnet. ({{code}})",
+    recFailed:
+      "Das hat nicht funktioniert. Es wurde nichts aufgezeichnet. ({{code}})",
     recDone:
       "{{count}} Schritte aufgezeichnet. Öffnen Sie „Teach this Bot“ (Registerkarte „Wissen“, „Lernen“), um sie zu überprüfen und an Ihr Bot zu senden.",
     recDoneCut:
@@ -547,9 +580,12 @@ export const botsTeachResources = {
     counter: "{{count}} dari {{max}} karakter",
     secret:
       "Sepertinya ini berisi kata sandi, kunci, atau token. Hapus dan katakan di mana Bot seharusnya menanyakannya kepada Anda. (BOT_TEACH_SECRET)",
-    tooLong: "Pertahankan pengajaran pada {{max}} karakter. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Pertahankan nama hingga {{max}} karakter. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Izinkan catatan Penelitian di bawah Akses & izin sebelum mengajar.",
+    tooLong:
+      "Pertahankan pengajaran pada {{max}} karakter. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Pertahankan nama hingga {{max}} karakter. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Izinkan catatan Penelitian di bawah Akses & izin sebelum mengajar.",
     needLearning:
       "Izinkan proposal pembelajaran yang ditinjau di bawah Akses & izin sebelum mengajar.",
     needEnrollment:
@@ -596,9 +632,12 @@ export const botsTeachResources = {
     counter: "{{count}} di {{max}} caratteri",
     secret:
       "Sembra che contenga una password, una chiave o un token. Rimuovilo e dì invece dove Bot dovrebbe chiedertelo. (BOT_TEACH_SECRET)",
-    tooLong: "Mantieni l'insegnamento a {{max}} caratteri. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Mantieni il nome a {{max}} caratteri. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Consenti i record di ricerca in Accesso e autorizzazioni prima di insegnare.",
+    tooLong:
+      "Mantieni l'insegnamento a {{max}} caratteri. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong:
+      "Mantieni il nome a {{max}} caratteri. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Consenti i record di ricerca in Accesso e autorizzazioni prima di insegnare.",
     needLearning:
       "Consenti proposte di apprendimento revisionate in Accesso e autorizzazioni prima dell'insegnamento.",
     needEnrollment:
@@ -646,8 +685,10 @@ export const botsTeachResources = {
     secret:
       "Wygląda na to, że zawiera hasło, klucz lub token. Usuń go i powiedz, gdzie Bot powinien cię o to poprosić. (BOT_TEACH_SECRET)",
     tooLong: "Zachowaj nauczanie do {{max}} znaków. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Zachowaj nazwę składającą się z {{max}} znaków. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Zezwól na badania w obszarze Dostęp i uprawnienia przed nauczaniem.",
+    titleTooLong:
+      "Zachowaj nazwę składającą się z {{max}} znaków. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Zezwól na badania w obszarze Dostęp i uprawnienia przed nauczaniem.",
     needLearning:
       "Zezwól na sprawdzone propozycje zajęć w obszarze Dostęp i uprawnienia przed rozpoczęciem nauczania.",
     needEnrollment:
@@ -695,8 +736,10 @@ export const botsTeachResources = {
     secret:
       "Bu bir şifre, anahtar veya jeton içeriyor gibi görünüyor. Onu kaldırın ve bunun yerine Bot'un sizden bunu nerede isteyeceğini söyleyin. (BOT_TEACH_SECRET)",
     tooLong: "Öğretmeyi {{max}} karakterle sürdürün. (BOT_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Adı {{max}} karakterden oluşacak şekilde tutun. (BOT_TEACH_TITLE_TOO_LONG)",
-    needResearch: "Öğretmeden önce Erişim ve izinler altında Araştırma kayıtlarına izin verin.",
+    titleTooLong:
+      "Adı {{max}} karakterden oluşacak şekilde tutun. (BOT_TEACH_TITLE_TOO_LONG)",
+    needResearch:
+      "Öğretmeden önce Erişim ve izinler altında Araştırma kayıtlarına izin verin.",
     needLearning:
       "Öğretmeden önce Erişim ve izinler altında İncelenen öğrenim tekliflerine izin ver.",
     needEnrollment:
@@ -707,7 +750,8 @@ export const botsTeachResources = {
     prepare: "Öğretme talebini hazırlayın",
     prepared:
       "Gönderilmemiş Amble bestecide hazırlanan öğretim isteği. İnceleyip oraya gönderin. Teklifler aşağıda Gözden geçirilen öğrenim altında görünür ve siz bir teklifi onaylayana kadar hiçbir şey değişmez.",
-    failed: "Öğretim talebi hazırlanamadı. Metniniz hâlâ burada. (BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "Öğretim talebi hazırlanamadı. Metniniz hâlâ burada. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Adımlarımı kaydet",
     recHint:
       "Siz duruncaya kadar bu sekmeye tıkladığınız ve yazdıklarınızı kaydeder. Şifreler, kart numaraları, jetonlar ve diğer hassas alanlar asla kaydedilmez. Bunu öğret Bot bölümündeki adımları gözden geçirip bunları kendiniz gönderene kadar hiçbir şey gönderilmez veya öğrenilmez. İnceleme metninde yazdıklarınız veya seçtiğiniz şey, değer olarak değil, yalnızca alanın adını taşıyan bir yer tutucu olarak gösterilir.",
@@ -746,13 +790,16 @@ export const botsTeachResources = {
     titleTooLong: "將名稱保留為 {{max}} 個字元。 (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "在教學前允許在“訪問和權限”下進行研究記錄。",
     needLearning: "允許 在教學前在「存取和權限」下查看學習建議。",
-    needEnrollment: "本次對話不參與學習。在允許學習的情況下，從新的、空洞的對話中進行教學。",
-    needMemory: "明確的專業記憶已關閉，因此您可以回顧事實，但在您允許之前不要保存它們。",
+    needEnrollment:
+      "本次對話不參與學習。在允許學習的情況下，從新的、空洞的對話中進行教學。",
+    needMemory:
+      "明確的專業記憶已關閉，因此您可以回顧事實，但在您允許之前不要保存它們。",
     limits: "至多 {{count}} 個提案來自一項教學。",
     prepare: "準備教學要求",
     prepared:
       "教學要求在未發送的Amble作曲家中編寫。查看並將其發送到那裡。提案將顯示在下方「已審核的學習內容」下，在您批准之前不會發生任何變更。",
-    failed: "無法準備教學請求。你的文字還在這裡。 () (BOT_KNOWLEDGE_UNAVAILABLE)",
+    failed:
+      "無法準備教學請求。你的文字還在這裡。 () (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "記錄我的腳步",
     recHint:
       "記錄您在此標籤中按一下和鍵入的內容，直到您停止為止。密碼、卡號、令牌和其他敏感欄位永遠不會被記錄。在您查看教學 Bot 中的步驟並親自發送之前，不會發送或學習任何內容。在審閱文字中，您鍵入或選擇的內容僅顯示為以欄位命名的佔位符，而不顯示為值。",
@@ -762,10 +809,13 @@ export const botsTeachResources = {
     recFailed: "那沒有用。沒有任何記錄。 ({{code}})",
     recDone:
       "已記錄 {{count}} 步。打開教導此 Bot（知識、學習標籤）以查看它們並將它們發送到您的 Bot。",
-    recDoneCut: "已記錄 {{count}} 步。錄音已達極限。開啟教導此 Bot（知識、學習標籤）進行檢視。",
+    recDoneCut:
+      "已記錄 {{count}} 步。錄音已達極限。開啟教導此 Bot（知識、學習標籤）進行檢視。",
     recDiscard: "放棄錄音",
-    recReady: "您在 Bot 的瀏覽器中記錄了 {{count}} 個步驟。查看並編輯它們，然後準備請求。",
+    recReady:
+      "您在 Bot 的瀏覽器中記錄了 {{count}} 個步驟。查看並編輯它們，然後準備請求。",
     recUse: "使用我記錄的步數",
-    recUsed: "新增了記錄的步驟。在準備請求之前查看它們。其中的頁面文字不受信任且未運行。",
+    recUsed:
+      "新增了記錄的步驟。在準備請求之前查看它們。其中的頁面文字不受信任且未運行。",
   },
 } as const;

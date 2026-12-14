@@ -83,7 +83,9 @@ describe("formatLanguageOptionLabel", () => {
     const arabic = LANGUAGE_OPTIONS.find((option) => option.value === "ar");
     const japanese = LANGUAGE_OPTIONS.find((option) => option.value === "ja");
     const korean = LANGUAGE_OPTIONS.find((option) => option.value === "ko");
-    const portuguese = LANGUAGE_OPTIONS.find((option) => option.value === "pt-BR");
+    const portuguese = LANGUAGE_OPTIONS.find(
+      (option) => option.value === "pt-BR",
+    );
     const spanish = LANGUAGE_OPTIONS.find((option) => option.value === "es");
     const chinese = LANGUAGE_OPTIONS.find((option) => option.value === "zh-CN");
 
@@ -110,7 +112,9 @@ describe("formatLanguageOptionLabel", () => {
     const italian = LANGUAGE_OPTIONS.find((option) => option.value === "it");
     const polish = LANGUAGE_OPTIONS.find((option) => option.value === "pl");
     const turkish = LANGUAGE_OPTIONS.find((option) => option.value === "tr");
-    const traditionalChinese = LANGUAGE_OPTIONS.find((option) => option.value === "zh-TW");
+    const traditionalChinese = LANGUAGE_OPTIONS.find(
+      (option) => option.value === "zh-TW",
+    );
 
     expect([
       formatLanguageOptionLabel(german!, "en", "System"),
@@ -128,8 +132,12 @@ describe("formatLanguageOptionLabel", () => {
       "繁體中文 - Traditional Chinese",
     ]);
     expect(formatLanguageOptionLabel(german!, "de", "System")).toBe("Deutsch");
-    expect(formatLanguageOptionLabel(traditionalChinese!, "zh-TW", "系統")).toBe("繁體中文");
-    expect(formatLanguageOptionLabel(german!, "zh-TW", "系統")).toBe("Deutsch - 德語");
+    expect(
+      formatLanguageOptionLabel(traditionalChinese!, "zh-TW", "系統"),
+    ).toBe("繁體中文");
+    expect(formatLanguageOptionLabel(german!, "zh-TW", "系統")).toBe(
+      "Deutsch - 德語",
+    );
   });
 
   it("shows the native language name and Chinese name in Chinese UI", () => {
@@ -148,19 +156,31 @@ describe("formatLanguageOptionLabel", () => {
     const english = LANGUAGE_OPTIONS.find((option) => option.value === "en");
     const japanese = LANGUAGE_OPTIONS.find((option) => option.value === "ja");
     const korean = LANGUAGE_OPTIONS.find((option) => option.value === "ko");
-    const portuguese = LANGUAGE_OPTIONS.find((option) => option.value === "pt-BR");
+    const portuguese = LANGUAGE_OPTIONS.find(
+      (option) => option.value === "pt-BR",
+    );
 
     expect(formatLanguageOptionLabel(english!, "en", "System")).toBe("English");
-    expect(formatLanguageOptionLabel(japanese!, "ja", "システム")).toBe("日本語");
+    expect(formatLanguageOptionLabel(japanese!, "ja", "システム")).toBe(
+      "日本語",
+    );
     expect(formatLanguageOptionLabel(korean!, "ko", "시스템")).toBe("한국어");
-    expect(formatLanguageOptionLabel(portuguese!, "pt-BR", "Sistema")).toBe("Português brasileiro");
+    expect(formatLanguageOptionLabel(portuguese!, "pt-BR", "Sistema")).toBe(
+      "Português brasileiro",
+    );
   });
 
   it("shows Ukrainian in its own script and in the active language", () => {
     const option = LANGUAGE_OPTIONS.find((entry) => entry.value === "uk")!;
-    expect(formatLanguageOptionLabel(option, "en", "System")).toBe("Українська - Ukrainian");
-    expect(formatLanguageOptionLabel(option, "uk", "Системна")).toBe("Українська");
-    for (const locale of LANGUAGE_OPTIONS.filter((entry) => entry.value !== "system")) {
+    expect(formatLanguageOptionLabel(option, "en", "System")).toBe(
+      "Українська - Ukrainian",
+    );
+    expect(formatLanguageOptionLabel(option, "uk", "Системна")).toBe(
+      "Українська",
+    );
+    for (const locale of LANGUAGE_OPTIONS.filter(
+      (entry) => entry.value !== "system",
+    )) {
       expect(
         formatLanguageOptionLabel(
           option,
@@ -221,9 +241,12 @@ describe("resolveSupportedLocale", () => {
     expect(resolveSupportedLocale("system", ["ko-KP"])).toBe("ko");
   });
 
-  it.each(["uk", "uk-UA", "uk-PL", "UK-ua"])("maps Ukrainian system locale %s", (locale) => {
-    expect(resolveSupportedLocale("system", [locale])).toBe("uk");
-  });
+  it.each(["uk", "uk-UA", "uk-PL", "UK-ua"])(
+    "maps Ukrainian system locale %s",
+    (locale) => {
+      expect(resolveSupportedLocale("system", [locale])).toBe("uk");
+    },
+  );
 
   it("keeps the first supported system preference and explicit selections", () => {
     expect(resolveSupportedLocale("system", ["en-US", "uk-UA"])).toBe("en");

@@ -57,7 +57,8 @@ export const storePublishResources = {
     },
     source: {
       label: "Bauen Sie aus",
-      saved: "Ihre Standardeinstellung für dieses Projekt wird auf diesem Gerät gespeichert.",
+      saved:
+        "Ihre Standardeinstellung für dieses Projekt wird auf diesem Gerät gespeichert.",
       locked: "Aktueller Arbeitsbereich auf diesem Mac synchronisiert",
       currentTitle: "Aktueller Arbeitsbereich",
       currentHint: "Verwenden Sie die Dateien, an denen Sie gerade arbeiten.",
@@ -68,7 +69,8 @@ export const storePublishResources = {
     branch: {
       loading: "Auf der Suche nach Filialen...",
       none: "Dieses Projekt hat keine Git-Zweige, daher gibt es nichts, aus dem man etwas veröffentlichen könnte. Verbinden Sie es zuerst mit Git oder veröffentlichen Sie den aktuellen Baum.",
-      chooseLabel: "Wählen Sie einen Zweig aus, aus dem Sie die Freigabe vornehmen möchten",
+      chooseLabel:
+        "Wählen Sie einen Zweig aus, aus dem Sie die Freigabe vornehmen möchten",
       searchPlaceholder: "Filialen durchsuchen",
       noMatch: "Keine passenden Zweige",
       choose: "Wählen Sie eine Filiale",
@@ -85,7 +87,8 @@ export const storePublishResources = {
     },
     link: {
       openDocs: "Dokumente öffnen",
-      openFailed: "Ihr Browser konnte nicht geöffnet werden. Öffnen Sie {{url}} manuell.",
+      openFailed:
+        "Ihr Browser konnte nicht geöffnet werden. Öffnen Sie {{url}} manuell.",
       storeOpenFailed:
         "Der Shop konnte nicht geöffnet werden. Öffnen Sie {{url}} in Ihrem Browser.",
     },
@@ -137,7 +140,8 @@ export const storePublishResources = {
         "Füllen Sie diese einmal aus. Amble wird Ihre gespeicherten Einstellungen für zukünftige Updates wiederverwenden.",
       updating: "Setup wird aktualisiert…",
       checking: "Setup wird überprüft…",
-      showingLast: "Zeigt die letzte Prüfung an, während Amble nach Änderungen sucht.",
+      showingLast:
+        "Zeigt die letzte Prüfung an, während Amble nach Änderungen sucht.",
       checklist: "Checkliste für die Einrichtung",
       checkAgain: "Erneut prüfen",
       saving: "Setup speichern…",
@@ -161,15 +165,18 @@ export const storePublishResources = {
       chooseTrack: "Wählen Sie im nächsten Schritt einen Release-Track",
       storeProcessing: "Filialabwicklung",
       fromBranch: "Aus Zweig {{branch}}",
-      fromWorkspace: "Von Ihrem aktuellen Arbeitsbereich, einschließlich lokaler Änderungen",
+      fromWorkspace:
+        "Von Ihrem aktuellen Arbeitsbereich, einschließlich lokaler Änderungen",
       versionBump: "Die Version Android wird für diesen Upload erhöht.",
       androidNext:
         "Wählen Sie weiterhin Ihren Titel aus und überprüfen Sie die Veröffentlichung. Es ist noch nichts hochgeladen.",
-      iosNext: "Veröffentlichen Sie Builds und laden Sie Ihre App zur Store-Verarbeitung hoch.",
+      iosNext:
+        "Veröffentlichen Sie Builds und laden Sie Ihre App zur Store-Verarbeitung hoch.",
     },
     review: {
       heading: "Wählen Sie Ihre Veröffentlichung",
-      intro: "Überprüfen Sie, wer diesen Build erhalten kann, bevor Sie ihn veröffentlichen.",
+      intro:
+        "Überprüfen Sie, wer diesen Build erhalten kann, bevor Sie ihn veröffentlichen.",
       trackLabel: "Google Play Spur",
       afterUpload: "Nach dem Hochladen",
       internalOnly:
@@ -177,7 +184,8 @@ export const storePublishResources = {
       draftTitle: "Als Entwurf speichern",
       draftHint: "Beenden Sie die Veröffentlichung in der Play Console.",
       submitTitle: "Freigabe einreichen",
-      submitHint: "Veröffentlichung nach den erforderlichen Prüfungen durch Google.",
+      submitHint:
+        "Veröffentlichung nach den erforderlichen Prüfungen durch Google.",
       ack: "Ich verstehe, dass dies eine öffentliche Produktionsfreigabe darstellt, die nach Google Play Genehmigung verfügbar werden kann.",
       confirmDraft: "Entwurf hochladen",
       confirmSubmit: "Freigabe einreichen",
@@ -186,7 +194,8 @@ export const storePublishResources = {
       backToReview: "Zurück zur Rezension",
       effectIos:
         "Publishing erstellt die App Store .ipa auf diesem Mac und lädt sie zur Verarbeitung in App Store Connect hoch.",
-      effectIosUpload: "Ihr Build wird zur Verarbeitung in App Store Connect hochgeladen.",
+      effectIosUpload:
+        "Ihr Build wird zur Verarbeitung in App Store Connect hochgeladen.",
       effectDraft:
         "Beim Veröffentlichen wird ein Entwurf erstellt und hochgeladen. Dadurch wird Ihre App nicht veröffentlicht.",
       effectSubmit:
@@ -223,7 +232,8 @@ export const storePublishResources = {
       release: "Freigeben",
       releaseIos: "Hochladen für App Store Connect-Verarbeitung",
       releaseDraft: "Entwurf · nicht für Benutzer freigegeben",
-      releaseSubmit: "Einreichen · vorbehaltlich einer Überprüfung durch Google Play.",
+      releaseSubmit:
+        "Einreichen · vorbehaltlich einer Überprüfung durch Google Play.",
       androidNote:
         "Vorhandene Store-Einträge, Screenshots, Länder und Testergruppen bleiben wie in der Play Console konfiguriert. Eine eingereichte Produktionsversion richtet sich an die vollständig konfigurierte Zielgruppe und nicht an einen gestaffelten Prozentsatz.",
       iosNote:
@@ -282,7 +292,8 @@ export const storePublishResources = {
       appleHardware: "Apple-Hardware",
       iosBuild: "iOS bauen",
       identityOk: "Dieses Projekt wird als {{identifier}} veröffentlicht.",
-      identityMissing: "Dieses Projekt hat noch keine Bundle-ID oder keinen Paketnamen.",
+      identityMissing:
+        "Dieses Projekt hat noch keine Bundle-ID oder keinen Paketnamen.",
       identityFixAndroid:
         "Legen Sie expo.android.package in app.json (oder app.config.js) fest und überprüfen Sie es erneut.",
       identityFixIos:
@@ -291,24 +302,34 @@ export const storePublishResources = {
         "Die App-Identität dieses Projekts hängt von der ausführbaren Konfiguration ab.",
       identityDynamicFix:
         "Öffnen Sie Publish in einem aktualisierten Amble-Client, um die Konfiguration dieses Projekts zu lesen und die Version zu überprüfen.",
-      gitOk: "Ihre Arbeit wird festgeschrieben und an {{target}} weitergeleitet.",
-      gitNoRemote: "Dieses Projekt hat keine Git-Remote, auf die es pushen kann.",
+      gitOk:
+        "Ihre Arbeit wird festgeschrieben und an {{target}} weitergeleitet.",
+      gitNoRemote:
+        "Dieses Projekt hat keine Git-Remote, auf die es pushen kann.",
       gitNone: "Dieses Projekt ist nicht mit Git verbunden.",
       gitFix:
         "Verbinden Sie das Projekt mit einer Git-Remote oder veröffentlichen Sie den aktuellen Baum.",
-      fastlaneOk: "Auf diesem Computer ist das Upload-Tool fastlane installiert.",
-      fastlaneMissing: "Das Upload-Tool Fastlane ist auf diesem Computer nicht installiert.",
+      fastlaneOk:
+        "Auf diesem Computer ist das Upload-Tool fastlane installiert.",
+      fastlaneMissing:
+        "Das Upload-Tool Fastlane ist auf diesem Computer nicht installiert.",
       fastlaneFix:
         "Installieren Sie Fastlane einmal (kostenlos, Open Source) und überprüfen Sie es dann erneut. Lauf: {{command}}",
-      credentialsOk: "Für dieses Projekt ist eine {{store}}-Anmeldeinformationsdatei verbunden.",
-      credentialsMissing: "Für dieses Projekt sind keine {{store}} Anmeldeinformationen verbunden.",
+      credentialsOk:
+        "Für dieses Projekt ist eine {{store}}-Anmeldeinformationsdatei verbunden.",
+      credentialsMissing:
+        "Für dieses Projekt sind keine {{store}} Anmeldeinformationen verbunden.",
       credentialsFix:
         "Fügen Sie {{file}} in .amble/store/ innerhalb des Projekts ein oder zeigen Sie {{env}} darauf. Halten Sie Anmeldeinformationen von Commits fern.",
       androidProjectGenerated: "Das native Android-Projekt wird generiert.",
-      androidProjectWillGenerate: "Das native Android-Projekt wird vor dem Build generiert.",
-      toolsOk: "Auf diesem Computer sind ein JDK und das Android SDK verfügbar.",
-      toolsMissing: "Die Android Build-Tools sind auf diesem Computer nicht verfügbar.",
-      toolsFix: "Installieren Sie ein JDK und das Android SDK und überprüfen Sie es dann erneut.",
+      androidProjectWillGenerate:
+        "Das native Android-Projekt wird vor dem Build generiert.",
+      toolsOk:
+        "Auf diesem Computer sind ein JDK und das Android SDK verfügbar.",
+      toolsMissing:
+        "Die Android Build-Tools sind auf diesem Computer nicht verfügbar.",
+      toolsFix:
+        "Installieren Sie ein JDK und das Android SDK und überprüfen Sie es dann erneut.",
       signingOk:
         "Eine Release-Signatur-Konfiguration mit einem echten Upload-Keystore wird eingerichtet.",
       signingMissing:
@@ -316,8 +337,10 @@ export const storePublishResources = {
       signingFix:
         "Fügen Sie eine Release-Signaturkonfiguration mit Ihrem Upload-Keystore (nicht debug.keystore) in android/app/build.gradle hinzu.",
       hostOk: "Dieser Mac kann den Build iOS signieren und hochladen.",
-      hostManual: "iOS Builds müssen signiert und von einem Mac hochgeladen werden.",
-      hostFix: "Führen Sie Amble auf einem Mac aus, um diese App zu erstellen und hochzuladen.",
+      hostManual:
+        "iOS Builds müssen signiert und von einem Mac hochgeladen werden.",
+      hostFix:
+        "Führen Sie Amble auf einem Mac aus, um diese App zu erstellen und hochzuladen.",
       iosReadyGenerated:
         "Xcode archiviert und exportiert die App Store .ipa. Das native iOS-Projekt wird generiert.",
       iosReadyWillGenerate:
@@ -333,12 +356,15 @@ export const storePublishResources = {
       reasonNoArtifact: "Es gibt noch keinen signierten Build zum Einreichen.",
       nextNoArtifact:
         "Erstellen Sie zuerst ein Store-Artefakt und übermitteln Sie dann diese Datei.",
-      reasonArtifactMissing: "Die signierte Build-Datei konnte nicht gefunden werden.",
+      reasonArtifactMissing:
+        "Die signierte Build-Datei konnte nicht gefunden werden.",
       nextArtifactMissing:
         "Erstellen Sie das Artefakt neu und übermitteln Sie dann die neue Datei.",
-      reasonNeedsMac: "iOS Uploads benötigen Apple-Hardware, um den Build bereitzustellen.",
+      reasonNeedsMac:
+        "iOS Uploads benötigen Apple-Hardware, um den Build bereitzustellen.",
       nextNeedsMac: "Führen Sie dies auf einem Mac aus. Siehe {{doc}}.",
-      reasonNoFastlane: "Das Store-Upload-Tool Fastlane ist auf diesem Computer nicht installiert.",
+      reasonNoFastlane:
+        "Das Store-Upload-Tool Fastlane ist auf diesem Computer nicht installiert.",
       nextNoFastlane:
         "Installieren Sie Fastlane einmal (kostenlos, Open Source) und versuchen Sie es dann erneut.",
       nextConnectCredentials:
@@ -349,8 +375,10 @@ export const storePublishResources = {
         "Öffnen Sie Publish in einem aktualisierten Amble-Client, um die Konfiguration dieses Projekts zu lesen und die Version zu überprüfen.",
       savedCredential:
         "Auf diesem Computer unter .amble/store/{{file}} gespeichert. Es wird nie auf Amble hochgeladen.",
-      savedIdentityAndroid: "{{identifier}} als expo.android.package in app.json gespeichert.",
-      savedIdentityIos: "Gespeichert {{identifier}} als expo.ios.bundleIdentifier in app.json.",
+      savedIdentityAndroid:
+        "{{identifier}} als expo.android.package in app.json gespeichert.",
+      savedIdentityIos:
+        "Gespeichert {{identifier}} als expo.ios.bundleIdentifier in app.json.",
       credentialNotJson:
         "Das ist nicht gültig JSON. Fügen Sie die gesamte Schlüsseldatei einschließlich der geschweiften Klammern ein.",
       credentialNotKey:
@@ -526,8 +554,10 @@ export const storePublishResources = {
     },
     link: {
       openDocs: "Buka dokumen",
-      openFailed: "Tidak dapat membuka browser Anda. Buka {{url}} secara manual.",
-      storeOpenFailed: "Tidak dapat membuka toko. Buka {{url}} di browser Anda.",
+      openFailed:
+        "Tidak dapat membuka browser Anda. Buka {{url}} secara manual.",
+      storeOpenFailed:
+        "Tidak dapat membuka toko. Buka {{url}} di browser Anda.",
     },
     entry: {
       saving: "Penghematan...",
@@ -565,7 +595,8 @@ export const storePublishResources = {
     },
     failed: {
       title: "Penerbitan perlu mendapat perhatian",
-      saved: "Pengaturan Anda disimpan. Memeriksa lagi tidak akan memulai unggahan lainnya.",
+      saved:
+        "Pengaturan Anda disimpan. Memeriksa lagi tidak akan memulai unggahan lainnya.",
       retry: "Periksa dan coba lagi",
     },
     setup: {
@@ -575,7 +606,8 @@ export const storePublishResources = {
         "Selesaikan ini sekali. Amble akan menggunakan kembali pengaturan yang Anda simpan untuk pembaruan di masa mendatang.",
       updating: "Memperbarui penyiapan…",
       checking: "Memeriksa penyiapan…",
-      showingLast: "Menampilkan pemeriksaan terakhir saat Amble memeriksa perubahan.",
+      showingLast:
+        "Menampilkan pemeriksaan terakhir saat Amble memeriksa perubahan.",
       checklist: "Daftar periksa pengaturan",
       checkAgain: "Periksa lagi",
       saving: "Menyimpan penyiapan…",
@@ -593,18 +625,22 @@ export const storePublishResources = {
     ready: {
       title: "Siap dipublikasikan",
       titleUpdate: "Siap mempublikasikan pembaruan",
-      settings: "Pengaturan yang Anda simpan sudah siap. Tinjau tujuannya, lalu publikasikan.",
+      settings:
+        "Pengaturan yang Anda simpan sudah siap. Tinjau tujuannya, lalu publikasikan.",
       chooseTrack: "Pilih jalur rilis di langkah berikutnya",
       storeProcessing: "Pemrosesan toko",
       fromBranch: "Dari cabang {{branch}}",
       fromWorkspace: "Dari ruang kerja Anda saat ini, termasuk perubahan lokal",
       versionBump: "Versi Android akan ditingkatkan untuk unggahan ini.",
-      androidNext: "Lanjutkan memilih lagu Anda dan tinjau rilisnya. Belum ada yang diunggah.",
-      iosNext: "Publikasikan build dan unggah aplikasi Anda untuk pemrosesan penyimpanan.",
+      androidNext:
+        "Lanjutkan memilih lagu Anda dan tinjau rilisnya. Belum ada yang diunggah.",
+      iosNext:
+        "Publikasikan build dan unggah aplikasi Anda untuk pemrosesan penyimpanan.",
     },
     review: {
       heading: "Pilih rilis Anda",
-      intro: "Tinjau siapa yang dapat menerima build ini sebelum Anda mempublikasikannya.",
+      intro:
+        "Tinjau siapa yang dapat menerima build ini sebelum Anda mempublikasikannya.",
       trackLabel: "Google Play jalur",
       afterUpload: "Setelah diunggah",
       internalOnly:
@@ -621,7 +657,8 @@ export const storePublishResources = {
       backToReview: "Kembali ke ulasan",
       effectIos:
         "Penerbitan membuat App Store .ipa di Mac ini dan mengunggahnya untuk diproses di App Store Connect.",
-      effectIosUpload: "Bangunan Anda akan diunggah untuk diproses di App Store Connect.",
+      effectIosUpload:
+        "Bangunan Anda akan diunggah untuk diproses di App Store Connect.",
       effectDraft:
         "Penerbitan membuat dan mengunggah draf. Itu tidak menjadikan aplikasi Anda publik.",
       effectSubmit:
@@ -679,7 +716,8 @@ export const storePublishResources = {
         "Pembuatan gagal. Perbaiki kesalahan pembangunan proyek di komputer Anda, lalu tinjau dan coba lagi.",
       stopped:
         "Penerbitan dihentikan sebelum selesai. Periksa pembuatan proyek dan pengaturan tujuan di komputer Anda, lalu tinjau dan coba lagi.",
-      connectFirst: "Hubungkan ke komputer Anda, lalu periksa lagi. Pengaturan Anda disimpan.",
+      connectFirst:
+        "Hubungkan ke komputer Anda, lalu periksa lagi. Pengaturan Anda disimpan.",
       releaseUnconfirmed:
         "Komputer ini tidak dapat mengonfirmasi tujuan rilis yang dipilih. Perbarui Amble di komputer dan periksa lagi sebelum dipublikasikan.",
       checkFailed:
@@ -697,11 +735,13 @@ export const storePublishResources = {
         "Komputer belum mengkonfirmasi hasilnya. Rilisnya mungkin masih berjalan. Periksa toko dan komputer sebelum memulai pengunggahan lainnya.",
       appIdInvalid:
         "Gunakan ID aplikasi seperti com.perusahaananda.app. Setiap bagian harus diawali dengan huruf untuk Android.",
-      keyTooLarge: "Kunci ini terlalu besar. Tempelkan hanya file kunci JSON toko.",
+      keyTooLarge:
+        "Kunci ini terlalu besar. Tempelkan hanya file kunci JSON toko.",
       keyIncomplete:
         "Tempelkan kunci JSON lengkap, termasuk kurung kurawal pembuka dan kurung kurawal penutup.",
       keyNotObject: "Tempel objek kunci JSON yang Anda unduh dari toko.",
-      keyNeeds: "Kunci ini memerlukan {{fields}}. Periksa apakah Anda menyalin seluruh file.",
+      keyNeeds:
+        "Kunci ini memerlukan {{fields}}. Periksa apakah Anda menyalin seluruh file.",
     },
     host: {
       appIdentity: "Identitas aplikasi",
@@ -713,7 +753,8 @@ export const storePublishResources = {
       appleHardware: "perangkat keras Apple",
       iosBuild: "iOS membangun",
       identityOk: "Proyek ini diterbitkan sebagai {{identifier}}.",
-      identityMissing: "Proyek ini belum memiliki pengidentifikasi bundel atau nama paket.",
+      identityMissing:
+        "Proyek ini belum memiliki pengidentifikasi bundel atau nama paket.",
       identityFixAndroid:
         "Setel expo.android.package di app.json (atau app.config.js), lalu periksa lagi.",
       identityFixIos:
@@ -725,17 +766,20 @@ export const storePublishResources = {
       gitOk: "Pekerjaan Anda akan dikomit dan didorong ke {{target}}.",
       gitNoRemote: "Proyek ini tidak memiliki remote git untuk dijalankan.",
       gitNone: "Proyek ini tidak terhubung ke git.",
-      gitFix: "Hubungkan proyek ke git remote, atau pilih untuk mempublikasikan pohon saat ini.",
+      gitFix:
+        "Hubungkan proyek ke git remote, atau pilih untuk mempublikasikan pohon saat ini.",
       fastlaneOk: "Alat unggah, fastlane, diinstal di komputer ini.",
       fastlaneMissing: "Alat unggah, fastlane, tidak diinstal di komputer ini.",
       fastlaneFix:
         "Instal fastlane satu kali (gratis, open source), lalu periksa lagi. Jalankan: {{command}}",
       credentialsOk: "File kredensial {{store}} terhubung untuk proyek ini.",
-      credentialsMissing: "Tidak ada kredensial {{store}} yang terhubung untuk proyek ini.",
+      credentialsMissing:
+        "Tidak ada kredensial {{store}} yang terhubung untuk proyek ini.",
       credentialsFix:
         "Letakkan {{file}} di .amble/store/ di dalam proyek, atau arahkan {{env}} ke sana. Jauhkan kredensial dari komitmen.",
       androidProjectGenerated: "Proyek asli Android dihasilkan.",
-      androidProjectWillGenerate: "Proyek asli Android akan dibuat sebelum pembangunan.",
+      androidProjectWillGenerate:
+        "Proyek asli Android akan dibuat sebelum pembangunan.",
       toolsOk: "JDK dan Android SDK tersedia di komputer ini.",
       toolsMissing: "Alat pembangunan Android tidak tersedia di komputer ini.",
       toolsFix: "Instal JDK dan Android SDK, lalu periksa lagi.",
@@ -747,25 +791,34 @@ export const storePublishResources = {
         "Tambahkan SigningConfig rilis dengan keystore unggahan Anda (bukan debug.keystore) di Android/app/build.gradle.",
       hostOk: "Mac ini dapat menandatangani dan mengunggah versi iOS.",
       hostManual: "iOS build harus ditandatangani dan diunggah dari Mac.",
-      hostFix: "Jalankan Amble di Mac untuk membuat dan mengunggah aplikasi ini.",
+      hostFix:
+        "Jalankan Amble di Mac untuk membuat dan mengunggah aplikasi ini.",
       iosReadyGenerated:
         "Xcode akan mengarsipkan dan mengekspor App Store .ipa. Proyek asli iOS dihasilkan.",
       iosReadyWillGenerate:
         "Xcode akan mengarsipkan dan mengekspor App Store .ipa. Proyek asli iOS akan dibuat sebelum pembangunan.",
       iosMissing:
         "Xcode dan alat baris perintahnya diperlukan untuk membuat dan menandatangani aplikasi iOS.",
-      iosFix: "Instal Xcode, buka sekali, dan masuk dengan ID Apple Anda, lalu periksa lagi.",
+      iosFix:
+        "Instal Xcode, buka sekali, dan masuk dengan ID Apple Anda, lalu periksa lagi.",
       reasonNoIdentity:
         "Proyek ini belum memiliki pengidentifikasi bundel atau nama paketnya sendiri.",
-      nextNoIdentity: "Tetapkan pengenal aplikasi di pengaturan proyek, lalu coba lagi.",
-      reasonNoArtifact: "Belum ada bangunan yang ditandatangani untuk diserahkan.",
-      nextNoArtifact: "Bangun artefak toko terlebih dahulu, lalu kirimkan file itu.",
-      reasonArtifactMissing: "File build yang ditandatangani tidak dapat ditemukan.",
+      nextNoIdentity:
+        "Tetapkan pengenal aplikasi di pengaturan proyek, lalu coba lagi.",
+      reasonNoArtifact:
+        "Belum ada bangunan yang ditandatangani untuk diserahkan.",
+      nextNoArtifact:
+        "Bangun artefak toko terlebih dahulu, lalu kirimkan file itu.",
+      reasonArtifactMissing:
+        "File build yang ditandatangani tidak dapat ditemukan.",
       nextArtifactMissing: "Bangun kembali artefak, lalu kirimkan file baru.",
-      reasonNeedsMac: "iOS unggahan memerlukan perangkat keras Apple untuk mengirimkan build.",
+      reasonNeedsMac:
+        "iOS unggahan memerlukan perangkat keras Apple untuk mengirimkan build.",
       nextNeedsMac: "Jalankan ini di Mac. Lihat {{doc}}.",
-      reasonNoFastlane: "Alat unggah toko, fastlane, tidak diinstal di komputer ini.",
-      nextNoFastlane: "Instal fastlane satu kali (gratis, open source), lalu coba lagi.",
+      reasonNoFastlane:
+        "Alat unggah toko, fastlane, tidak diinstal di komputer ini.",
+      nextNoFastlane:
+        "Instal fastlane satu kali (gratis, open source), lalu coba lagi.",
       nextConnectCredentials: "Hubungkan kredensial toko Anda, lalu coba lagi.",
       reasonConfigCode:
         "Identitas aplikasi proyek ini belum diperiksa karena konfigurasinya menjalankan kode proyek.",
@@ -773,11 +826,14 @@ export const storePublishResources = {
         "Buka Publikasikan di klien Amble yang diperbarui untuk membaca konfigurasi proyek ini dan memeriksa rilisnya.",
       savedCredential:
         "Disimpan ke .amble/store/{{file}} di komputer ini. Itu tidak pernah diunggah ke Amble.",
-      savedIdentityAndroid: "Disimpan {{identifier}} sebagai expo.android.package di app.json.",
-      savedIdentityIos: "Disimpan {{identifier}} sebagai expo.ios.bundleIdentifier di app.json.",
+      savedIdentityAndroid:
+        "Disimpan {{identifier}} sebagai expo.android.package di app.json.",
+      savedIdentityIos:
+        "Disimpan {{identifier}} sebagai expo.ios.bundleIdentifier di app.json.",
       credentialNotJson:
         "Itu tidak sah JSON. Rekatkan seluruh file kunci, termasuk kurung kurawal.",
-      credentialNotKey: "JSON itu bukan file kunci. Tempel objek yang Anda unduh.",
+      credentialNotKey:
+        "JSON itu bukan file kunci. Tempel objek yang Anda unduh.",
       credentialMissingFields:
         "Kunci ini tidak ada {{fields}}. Periksa apakah Anda mengunduh file yang benar.",
       noAppJson:
@@ -800,7 +856,8 @@ export const storePublishResources = {
       preview:
         "Pratinjau setiap starter sebelum membuatnya. File yang ada dipertahankan. Regenerasi folder asli dapat menghapus tes; simpan pengaturan Anda di kontrol sumber.",
       openGuide: "Buka panduan pengaturan Fastlane",
-      linkFailed: "Tidak dapat membuka panduan. Periksa koneksi browser Anda dan coba lagi.",
+      linkFailed:
+        "Tidak dapat membuka panduan. Periksa koneksi browser Anda dan coba lagi.",
       captureFrame: "2. Tangkap · 3. Bingkai (opsional)",
       captureText:
         "Capture menjalankan pengujian Anda dengan lokal dan perangkat yang dikonfigurasi. Pembingkaian menggunakan ImageMagick dan mengunduh bingkai perangkat saat pertama kali dijalankan. iOS gambar dalam fastlane/tangkapan layar; Android gambar berada di fastlane/metadata/android.",
@@ -919,7 +976,8 @@ export const storePublishResources = {
     },
     source: {
       label: "Costruisci da",
-      saved: "L'impostazione predefinita per questo progetto è salvata su questo dispositivo.",
+      saved:
+        "L'impostazione predefinita per questo progetto è salvata su questo dispositivo.",
       locked: "Area di lavoro corrente sincronizzata su questo Mac",
       currentTitle: "Area di lavoro attuale",
       currentHint: "Usa i file su cui stai lavorando adesso.",
@@ -948,7 +1006,8 @@ export const storePublishResources = {
     link: {
       openDocs: "Apri documenti",
       openFailed: "Impossibile aprire il browser. Apri {{url}} manualmente.",
-      storeOpenFailed: "Impossibile aprire il negozio. Apri {{url}} nel tuo browser.",
+      storeOpenFailed:
+        "Impossibile aprire il negozio. Apri {{url}} nel tuo browser.",
     },
     entry: {
       saving: "Risparmio...",
@@ -986,7 +1045,8 @@ export const storePublishResources = {
     },
     failed: {
       title: "L’editoria ha bisogno di attenzione",
-      saved: "Your settings are saved. Ricontrollando non verrà avviato un altro caricamento.",
+      saved:
+        "Your settings are saved. Ricontrollando non verrà avviato un altro caricamento.",
       retry: "Check and try again",
     },
     setup: {
@@ -997,7 +1057,8 @@ export const storePublishResources = {
         "Complete these once. Amble riutilizzerà le impostazioni salvate per aggiornamenti futuri.",
       updating: "Updating setup…",
       checking: "Checking setup…",
-      showingLast: "Mostra l'ultimo controllo mentre Amble verifica le modifiche.",
+      showingLast:
+        "Mostra l'ultimo controllo mentre Amble verifica le modifiche.",
       checklist: "Setup checklist",
       checkAgain: "Ricontrolla",
       saving: "Saving setup…",
@@ -1023,11 +1084,14 @@ export const storePublishResources = {
       chooseTrack: "Scegli un percorso di rilascio nel passaggio successivo",
       storeProcessing: "Elaborazione del negozio",
       fromBranch: "From branch {{branch}}",
-      fromWorkspace: "Dall'area di lavoro corrente, comprese le modifiche locali",
-      versionBump: "La versione Android verrà aumentata per questo caricamento.",
+      fromWorkspace:
+        "Dall'area di lavoro corrente, comprese le modifiche locali",
+      versionBump:
+        "La versione Android verrà aumentata per questo caricamento.",
       androidNext:
         "Continua a scegliere la tua traccia e rivedi la release. Nothing is uploaded yet.",
-      iosNext: "Pubblica build e carica la tua app per l'elaborazione nello store.",
+      iosNext:
+        "Pubblica build e carica la tua app per l'elaborazione nello store.",
     },
     review: {
       heading: "Choose your release",
@@ -1048,8 +1112,10 @@ export const storePublishResources = {
       backToReview: "Torna alla recensione",
       effectIos:
         "La pubblicazione crea il file App Store .ipa su questo Mac e lo carica per l'elaborazione in App Store Connect.",
-      effectIosUpload: "La tua build verrà caricata per l'elaborazione in App Store Connect.",
-      effectDraft: "La pubblicazione crea e carica una bozza. Non rende pubblica la tua app.",
+      effectIosUpload:
+        "La tua build verrà caricata per l'elaborazione in App Store Connect.",
+      effectDraft:
+        "La pubblicazione crea e carica una bozza. Non rende pubblica la tua app.",
       effectSubmit:
         "Google Play potrebbe richiedere una revisione o una configurazione aggiuntiva prima che questa versione diventi disponibile.",
     },
@@ -1115,7 +1181,8 @@ export const storePublishResources = {
         "Impossibile salvare queste informazioni. Riconnettiti al computer e prova a salvare nuovamente.",
       consentFailed:
         "Impossibile leggere la configurazione di questo progetto. Riconnettiti al computer e riprova.",
-      installing: "Installazione dello strumento di caricamento sul tuo computer…",
+      installing:
+        "Installazione dello strumento di caricamento sul tuo computer…",
       installUnconfirmed:
         "Impossibile confermare l'installazione. Verificare i requisiti prima di provare a eseguire nuovamente l'installazione.",
       trackUnconfirmed:
@@ -1124,11 +1191,14 @@ export const storePublishResources = {
         "Il computer non ha confermato il risultato. Il rilascio potrebbe essere ancora in corso. Controlla il negozio e il computer prima di iniziare un altro caricamento.",
       appIdInvalid:
         "Utilizza un ID app come com.tuaazienda.app. Ciascuna parte deve iniziare con una lettera per Android.",
-      keyTooLarge: "Questa chiave è troppo grande. Incolla solo il file chiave JSON del negozio.",
+      keyTooLarge:
+        "Questa chiave è troppo grande. Incolla solo il file chiave JSON del negozio.",
       keyIncomplete:
         "Incolla la chiave JSON completa, comprese le parentesi graffe di apertura e chiusura.",
-      keyNotObject: "Incolla l'oggetto chiave JSON che hai scaricato dallo store.",
-      keyNeeds: "Questa chiave richiede {{fields}}. Controlla di aver copiato l'intero file.",
+      keyNotObject:
+        "Incolla l'oggetto chiave JSON che hai scaricato dallo store.",
+      keyNeeds:
+        "Questa chiave richiede {{fields}}. Controlla di aver copiato l'intero file.",
     },
     host: {
       appIdentity: "Identità dell'app",
@@ -1153,20 +1223,26 @@ export const storePublishResources = {
       gitOk: "Il tuo lavoro verrà impegnato e inviato a {{target}}.",
       gitNoRemote: "Questo progetto non ha un telecomando Git a cui inviare.",
       gitNone: "Questo progetto non è connesso a Git.",
-      gitFix: "Connetti il ​​progetto a un telecomando git o scegli di pubblicare l'albero corrente.",
-      fastlaneOk: "Su questo computer è installato lo strumento di caricamento Fastlane.",
-      fastlaneMissing: "Lo strumento di caricamento Fastlane non è installato su questo computer.",
+      gitFix:
+        "Connetti il ​​progetto a un telecomando git o scegli di pubblicare l'albero corrente.",
+      fastlaneOk:
+        "Su questo computer è installato lo strumento di caricamento Fastlane.",
+      fastlaneMissing:
+        "Lo strumento di caricamento Fastlane non è installato su questo computer.",
       fastlaneFix:
         "Installa fastlane una volta (gratuito, open source), quindi controlla di nuovo. Esegui: {{command}}",
-      credentialsOk: "Un file di credenziali {{store}} è connesso per questo progetto.",
-      credentialsMissing: "Nessuna credenziale {{store}} connessa per questo progetto.",
+      credentialsOk:
+        "Un file di credenziali {{store}} è connesso per questo progetto.",
+      credentialsMissing:
+        "Nessuna credenziale {{store}} connessa per questo progetto.",
       credentialsFix:
         "Inserisci {{file}} in .amble/store/ all'interno del progetto o punta {{env}} su di esso. Mantieni le credenziali fuori dai commit.",
       androidProjectGenerated: "Viene generato il progetto nativo Android.",
       androidProjectWillGenerate:
         "Il progetto nativo Android verrà generato prima della compilazione.",
       toolsOk: "Su questo computer sono disponibili un JDK e Android SDK.",
-      toolsMissing: "Gli strumenti di creazione Android non sono disponibili su questo computer.",
+      toolsMissing:
+        "Gli strumenti di creazione Android non sono disponibili su questo computer.",
       toolsFix: "Installa un JDK e l'SDK Android, quindi controlla di nuovo.",
       signingOk:
         "Viene configurata una configurazione di firma del rilascio con un archivio chiavi di caricamento reale.",
@@ -1190,26 +1266,34 @@ export const storePublishResources = {
       nextNoIdentity:
         "Imposta l'identificatore dell'app nelle impostazioni del progetto, quindi riprova.",
       reasonNoArtifact: "Non esiste ancora alcuna build firmata da inviare.",
-      nextNoArtifact: "Crea prima un elemento del negozio, quindi invia il file.",
+      nextNoArtifact:
+        "Crea prima un elemento del negozio, quindi invia il file.",
       reasonArtifactMissing: "Impossibile trovare il file di build firmato.",
-      nextArtifactMissing: "Ricostruisci l'artefatto, quindi invia il nuovo file.",
-      reasonNeedsMac: "iOS i caricamenti richiedono l'hardware Apple per consegnare la build.",
+      nextArtifactMissing:
+        "Ricostruisci l'artefatto, quindi invia il nuovo file.",
+      reasonNeedsMac:
+        "iOS i caricamenti richiedono l'hardware Apple per consegnare la build.",
       nextNeedsMac: "Eseguilo su un Mac. Vedi {{doc}}.",
       reasonNoFastlane:
         "Lo strumento di caricamento del negozio, fastlane, non è installato su questo computer.",
-      nextNoFastlane: "Installa fastlane una volta (gratuito, open source), quindi riprova.",
-      nextConnectCredentials: "Connetti le credenziali del tuo negozio, quindi riprova.",
+      nextNoFastlane:
+        "Installa fastlane una volta (gratuito, open source), quindi riprova.",
+      nextConnectCredentials:
+        "Connetti le credenziali del tuo negozio, quindi riprova.",
       reasonConfigCode:
         "L'identità dell'app di questo progetto non è stata verificata perché la sua configurazione esegue il codice del progetto.",
       nextConfigCode:
         "Apri Pubblica in un client Amble aggiornato per leggere la configurazione di questo progetto e verificare la versione.",
       savedCredential:
         "Salvato in .amble/store/{{file}} su questo computer. Non viene mai caricato su Amble.",
-      savedIdentityAndroid: "Salvato {{identifier}} come expo.android.package in app.json.",
-      savedIdentityIos: "Salvato {{identifier}} come expo.ios.bundleIdentifier in app.json.",
+      savedIdentityAndroid:
+        "Salvato {{identifier}} come expo.android.package in app.json.",
+      savedIdentityIos:
+        "Salvato {{identifier}} come expo.ios.bundleIdentifier in app.json.",
       credentialNotJson:
         "Questo non è valido JSON. Incolla l'intero file chiave, comprese le parentesi graffe.",
-      credentialNotKey: "Quel JSON non è un file chiave. Incolla l'oggetto che hai scaricato.",
+      credentialNotKey:
+        "Quel JSON non è un file chiave. Incolla l'oggetto che hai scaricato.",
       credentialMissingFields:
         "Questa chiave manca {{fields}}. Controlla di aver scaricato il file giusto.",
       noAppJson:
@@ -1232,7 +1316,8 @@ export const storePublishResources = {
       preview:
         "Visualizza l'anteprima di ogni antipasto prima di crearlo. I file esistenti vengono conservati. La rigenerazione della cartella nativa può rimuovere i test; mantieni la configurazione nel controllo del codice sorgente.",
       openGuide: "Apri la guida all'installazione di Fastlane",
-      linkFailed: "Impossibile aprire la guida. Controlla la connessione del browser e riprova.",
+      linkFailed:
+        "Impossibile aprire la guida. Controlla la connessione del browser e riprova.",
       captureFrame: "2. Cattura · 3. Inquadratura (opzionale)",
       captureText:
         "Capture esegue i test con le impostazioni locali e i dispositivi configurati. Il framing utilizza ImageMagick e scarica i frame del dispositivo alla prima esecuzione. iOS le immagini sono in corsia di sorpasso/screenshot; Android le immagini sono in fastlane/metadata/android.",
@@ -1351,7 +1436,8 @@ export const storePublishResources = {
     },
     source: {
       label: "Buduj z",
-      saved: "Twoje ustawienia domyślne dla tego projektu są zapisane na tym urządzeniu.",
+      saved:
+        "Twoje ustawienia domyślne dla tego projektu są zapisane na tym urządzeniu.",
       locked: "Zsynchronizowano bieżący obszar roboczy na tym komputerze Mac",
       currentTitle: "Bieżący obszar roboczy",
       currentHint: "Użyj plików, nad którymi teraz pracujesz.",
@@ -1380,7 +1466,8 @@ export const storePublishResources = {
     link: {
       openDocs: "Otwórz dokumenty",
       openFailed: "Nie można otworzyć przeglądarki. Otwórz {{url}} ręcznie.",
-      storeOpenFailed: "Nie udało się otworzyć sklepu. Otwórz {{url}} w swojej przeglądarce.",
+      storeOpenFailed:
+        "Nie udało się otworzyć sklepu. Otwórz {{url}} w swojej przeglądarce.",
     },
     entry: {
       saving: "Oszczędność...",
@@ -1430,7 +1517,8 @@ export const storePublishResources = {
         "Ukończ je raz. Amble ponownie wykorzysta zapisane ustawienia do przyszłych aktualizacji.",
       updating: "Aktualizuję konfigurację…",
       checking: "Sprawdzam konfigurację…",
-      showingLast: "Wyświetlanie ostatniego sprawdzenia podczas Amble sprawdzania zmian.",
+      showingLast:
+        "Wyświetlanie ostatniego sprawdzenia podczas Amble sprawdzania zmian.",
       checklist: "Lista kontrolna konfiguracji",
       checkAgain: "Sprawdź ponownie",
       saving: "Zapisuję konfigurację…",
@@ -1458,10 +1546,13 @@ export const storePublishResources = {
       chooseTrack: "W następnym kroku wybierz ścieżkę wydania",
       storeProcessing: "Przetwarzanie sklepu",
       fromBranch: "Z oddziału {{branch}}",
-      fromWorkspace: "Z bieżącego obszaru roboczego, łącznie ze zmianami lokalnymi",
+      fromWorkspace:
+        "Z bieżącego obszaru roboczego, łącznie ze zmianami lokalnymi",
       versionBump: "Wersja Android zostanie zwiększona dla tego przesłania.",
-      androidNext: "Kontynuuj wybór utworu i przejrzyj wydanie. Nic nie zostało jeszcze przesłane.",
-      iosNext: "Publish kompiluje i przesyła aplikację do przetwarzania w sklepie.",
+      androidNext:
+        "Kontynuuj wybór utworu i przejrzyj wydanie. Nic nie zostało jeszcze przesłane.",
+      iosNext:
+        "Publish kompiluje i przesyła aplikację do przetwarzania w sklepie.",
     },
     review: {
       heading: "Wybierz swoje wydanie",
@@ -1482,7 +1573,8 @@ export const storePublishResources = {
       backToReview: "Powrót do recenzji",
       effectIos:
         "Publishing tworzy plik App Store .ipa na tym komputerze Mac i przesyła go do przetworzenia w App Store Connect.",
-      effectIosUpload: "Twoja kompilacja zostanie przesłana do przetworzenia w App Store Connect.",
+      effectIosUpload:
+        "Twoja kompilacja zostanie przesłana do przetworzenia w App Store Connect.",
       effectDraft:
         "Publishing tworzy i przesyła wersję roboczą. Nie powoduje to upublicznienia Twojej aplikacji.",
       effectSubmit:
@@ -1495,7 +1587,8 @@ export const storePublishResources = {
       production: "Produkcja",
       internalHint: "Twoi wewnętrzni testerzy",
       alphaHint: "Wybrane przez Ciebie grupy testowe",
-      betaHint: "Każdy, kto kwalifikuje się do przyłączenia się do Twojego testu",
+      betaHint:
+        "Każdy, kto kwalifikuje się do przyłączenia się do Twojego testu",
       productionHint: "Twoi Google Play odbiorcy",
     },
     summary: {
@@ -1559,10 +1652,13 @@ export const storePublishResources = {
         "Komputer nie potwierdził wyniku. Wydanie może nadal działać. Przed rozpoczęciem kolejnego przesyłania sprawdź sklep i komputer.",
       appIdInvalid:
         "Użyj identyfikatora aplikacji, takiego jak com.twojafirma.app. Każda część musi zaczynać się od litery oznaczającej Android.",
-      keyTooLarge: "Ten klucz jest za duży. Wklej tylko plik klucza sklepu JSON.",
-      keyIncomplete: "Wklej cały klucz JSON, łącznie z nawiasami otwierającymi i zamykającymi.",
+      keyTooLarge:
+        "Ten klucz jest za duży. Wklej tylko plik klucza sklepu JSON.",
+      keyIncomplete:
+        "Wklej cały klucz JSON, łącznie z nawiasami otwierającymi i zamykającymi.",
       keyNotObject: "Wklej obiekt klucza JSON pobrany ze sklepu.",
-      keyNeeds: "Ten klucz wymaga {{fields}}. Sprawdź, czy skopiowałeś cały plik.",
+      keyNeeds:
+        "Ten klucz wymaga {{fields}}. Sprawdź, czy skopiowałeś cały plik.",
     },
     host: {
       appIdentity: "Tożsamość aplikacji",
@@ -1574,7 +1670,8 @@ export const storePublishResources = {
       appleHardware: "Sprzęt Apple",
       iosBuild: "iOS kompilacja",
       identityOk: "Ten projekt jest publikowany jako {{identifier}}.",
-      identityMissing: "Ten projekt nie ma jeszcze identyfikatora ani nazwy pakietu.",
+      identityMissing:
+        "Ten projekt nie ma jeszcze identyfikatora ani nazwy pakietu.",
       identityFixAndroid:
         "Ustaw expo.android.package w app.json (lub app.config.js), a następnie sprawdź ponownie.",
       identityFixIos:
@@ -1584,23 +1681,29 @@ export const storePublishResources = {
       identityDynamicFix:
         "Otwórz opcję Publikuj w zaktualizowanym kliencie Amble, aby przeczytać konfigurację tego projektu i sprawdzić wersję.",
       gitOk: "Twoja praca zostanie zatwierdzona i przekazana do {{target}}.",
-      gitNoRemote: "W tym projekcie nie ma pilota git, do którego można przekazać.",
+      gitNoRemote:
+        "W tym projekcie nie ma pilota git, do którego można przekazać.",
       gitNone: "Ten projekt nie jest połączony z git.",
-      gitFix: "Połącz projekt ze zdalnym git lub wybierz publikację bieżącego drzewa.",
-      fastlaneOk: "Narzędzie do przesyłania, Fastlane, jest zainstalowane na tym komputerze.",
+      gitFix:
+        "Połącz projekt ze zdalnym git lub wybierz publikację bieżącego drzewa.",
+      fastlaneOk:
+        "Narzędzie do przesyłania, Fastlane, jest zainstalowane na tym komputerze.",
       fastlaneMissing:
         "Narzędzie do przesyłania Fastlane nie jest zainstalowane na tym komputerze.",
       fastlaneFix:
         "Zainstaluj raz Fastlane (bezpłatny, open source), a następnie sprawdź ponownie. Uruchom: {{command}}",
-      credentialsOk: "Dla tego projektu podłączony jest plik danych uwierzytelniających {{store}}.",
+      credentialsOk:
+        "Dla tego projektu podłączony jest plik danych uwierzytelniających {{store}}.",
       credentialsMissing:
         "Dla tego projektu nie są połączone żadne dane uwierzytelniające {{store}}.",
       credentialsFix:
         "Umieść {{file}} w .amble/store/ wewnątrz projektu lub wskaż {{env}} na niego. Trzymaj dane uwierzytelniające z dala od zatwierdzeń.",
       androidProjectGenerated: "Generowany jest projekt natywny Android.",
-      androidProjectWillGenerate: "Projekt natywny Android zostanie wygenerowany przed kompilacją.",
+      androidProjectWillGenerate:
+        "Projekt natywny Android zostanie wygenerowany przed kompilacją.",
       toolsOk: "Na tym komputerze dostępne są pakiety JDK i Android SDK.",
-      toolsMissing: "Narzędzia do kompilacji Android nie są dostępne na tym komputerze.",
+      toolsMissing:
+        "Narzędzia do kompilacji Android nie są dostępne na tym komputerze.",
       toolsFix: "Zainstaluj JDK i Android SDK, a następnie sprawdź ponownie.",
       signingOk:
         "Skonfigurowano konfigurację podpisywania wersji z prawdziwym magazynem kluczy przesyłania.",
@@ -1609,8 +1712,10 @@ export const storePublishResources = {
       signingFix:
         "Dodaj konfigurację podpisywania wersji z magazynem kluczy przesyłania (nie debug.keystore) w Android/app/build.gradle.",
       hostOk: "Ten komputer Mac może podpisywać i przesyłać kompilację iOS.",
-      hostManual: "iOS kompilacje muszą zostać podpisane i przesłane z komputera Mac.",
-      hostFix: "Uruchom Amble na komputerze Mac, aby zbudować i przesłać tę aplikację.",
+      hostManual:
+        "iOS kompilacje muszą zostać podpisane i przesłane z komputera Mac.",
+      hostFix:
+        "Uruchom Amble na komputerze Mac, aby zbudować i przesłać tę aplikację.",
       iosReadyGenerated:
         "Xcode zarchiwizuje i wyeksportuje plik App Store .ipa. Generowany jest projekt natywny iOS.",
       iosReadyWillGenerate:
@@ -1621,35 +1726,43 @@ export const storePublishResources = {
         "Zainstaluj Xcode, otwórz go raz i zaloguj się przy użyciu swojego Apple ID, a następnie sprawdź ponownie.",
       reasonNoIdentity:
         "Ten projekt nie ma jeszcze własnego identyfikatora pakietu ani nazwy pakietu.",
-      nextNoIdentity: "Ustaw identyfikator aplikacji w ustawieniach projektu i spróbuj ponownie.",
+      nextNoIdentity:
+        "Ustaw identyfikator aplikacji w ustawieniach projektu i spróbuj ponownie.",
       reasonNoArtifact: "Nie ma jeszcze podpisanej kompilacji do przesłania.",
-      nextNoArtifact: "Najpierw utwórz artefakt sklepu, a następnie prześlij ten plik.",
+      nextNoArtifact:
+        "Najpierw utwórz artefakt sklepu, a następnie prześlij ten plik.",
       reasonArtifactMissing: "Nie można znaleźć podpisanego pliku kompilacji.",
       nextArtifactMissing: "Odbuduj artefakt, a następnie prześlij nowy plik.",
-      reasonNeedsMac: "iOS przesyłanie wymaga sprzętu Apple, aby dostarczyć kompilację.",
+      reasonNeedsMac:
+        "iOS przesyłanie wymaga sprzętu Apple, aby dostarczyć kompilację.",
       nextNeedsMac: "Uruchom to na komputerze Mac. Zobacz {{doc}}.",
       reasonNoFastlane:
         "Narzędzie do przesyłania do sklepu Fastlane nie jest zainstalowane na tym komputerze.",
       nextNoFastlane:
         "Zainstaluj raz Fastlane (bezpłatny, open source), a następnie spróbuj ponownie.",
-      nextConnectCredentials: "Połącz dane logowania do sklepu i spróbuj ponownie.",
+      nextConnectCredentials:
+        "Połącz dane logowania do sklepu i spróbuj ponownie.",
       reasonConfigCode:
         "Tożsamość aplikacji tego projektu nie została sprawdzona, ponieważ w jej konfiguracji uruchamiany jest kod projektu.",
       nextConfigCode:
         "Otwórz opcję Publikuj w zaktualizowanym kliencie Amble, aby przeczytać konfigurację tego projektu i sprawdzić wersję.",
       savedCredential:
         "Zapisano w pliku .amble/store/{{file}} na tym komputerze. Nigdy nie jest przesyłany do Amble.",
-      savedIdentityAndroid: "Zapisano {{identifier}} jako expo.android.package w app.json.",
-      savedIdentityIos: "Zapisano {{identifier}} jako expo.ios.bundleIdentifier w pliku app.json.",
+      savedIdentityAndroid:
+        "Zapisano {{identifier}} jako expo.android.package w app.json.",
+      savedIdentityIos:
+        "Zapisano {{identifier}} jako expo.ios.bundleIdentifier w pliku app.json.",
       credentialNotJson:
         "To nie jest ważne JSON. Wklej cały plik klucza, łącznie z nawiasami klamrowymi.",
-      credentialNotKey: "To JSON nie jest plikiem klucza. Wklej pobrany obiekt.",
+      credentialNotKey:
+        "To JSON nie jest plikiem klucza. Wklej pobrany obiekt.",
       credentialMissingFields:
         "Brakuje tego klucza {{fields}}. Sprawdź, czy pobrałeś właściwy plik.",
       noAppJson:
         "W tym projekcie nie znaleziono pliku app.json. Utwórz go lub ustaw tożsamość za pomocą app.config.js.",
       appJsonNotObject: "app.json nie zawiera obiektu JSON.",
-      appJsonInvalid: "app.json jest nieprawidłowy JSON. Napraw to i spróbuj ponownie.",
+      appJsonInvalid:
+        "app.json jest nieprawidłowy JSON. Napraw to i spróbuj ponownie.",
     },
     screenshots: {
       prepare: "1. Przygotuj testy zrzutów ekranu",
@@ -1815,7 +1928,8 @@ export const storePublishResources = {
     link: {
       openDocs: "Dokümanları aç",
       openFailed: "Tarayıcınız açılamadı. {{url}}'ı manuel olarak açın.",
-      storeOpenFailed: "Mağaza açılamadı. Tarayıcınızda {{url}} dosyasını açın.",
+      storeOpenFailed:
+        "Mağaza açılamadı. Tarayıcınızda {{url}} dosyasını açın.",
     },
     entry: {
       saving: "Kaydediliyor...",
@@ -1853,7 +1967,8 @@ export const storePublishResources = {
     },
     failed: {
       title: "Yayınlamaya dikkat edilmesi gerekiyor",
-      saved: "Ayarlarınız kaydedildi. Tekrar kontrol etmek başka bir yüklemeyi başlatmayacaktır.",
+      saved:
+        "Ayarlarınız kaydedildi. Tekrar kontrol etmek başka bir yüklemeyi başlatmayacaktır.",
       retry: "Kontrol edip tekrar deneyin",
     },
     setup: {
@@ -1864,7 +1979,8 @@ export const storePublishResources = {
         "Bunları bir kez tamamlayın. Amble gelecekteki güncellemeler için kayıtlı ayarlarınızı yeniden kullanacak.",
       updating: "Kurulum güncelleniyor…",
       checking: "Kurulum kontrol ediliyor…",
-      showingLast: "Amble değişiklikleri kontrol ederken son kontrol gösteriliyor.",
+      showingLast:
+        "Amble değişiklikleri kontrol ederken son kontrol gösteriliyor.",
       checklist: "Kurulum kontrol listesi",
       checkAgain: "Yeniden denetle",
       saving: "Kurulum kaydediliyor…",
@@ -1883,11 +1999,13 @@ export const storePublishResources = {
     ready: {
       title: "Yayınlanmaya hazır",
       titleUpdate: "Güncelleme yayınlamaya hazır",
-      settings: "Kayıtlı ayarlarınız hazır. Hedefi inceleyin ve ardından yayınlayın.",
+      settings:
+        "Kayıtlı ayarlarınız hazır. Hedefi inceleyin ve ardından yayınlayın.",
       chooseTrack: "Sonraki adımda bir yayın kanalı seçin",
       storeProcessing: "Mağaza işleme",
       fromBranch: "Şubeden {{branch}}",
-      fromWorkspace: "Yerel değişiklikler de dahil olmak üzere mevcut çalışma alanınızdan",
+      fromWorkspace:
+        "Yerel değişiklikler de dahil olmak üzere mevcut çalışma alanınızdan",
       versionBump: "Bu yükleme için Android sürümü artırılacak.",
       androidNext:
         "Parçanızı seçmeye ve sürümü incelemeye devam edin. Henüz hiçbir şey yüklenmedi.",
@@ -1912,7 +2030,8 @@ export const storePublishResources = {
       backToReview: "İncelemeye geri dön",
       effectIos:
         "Yayınlama, bu Mac'te App Store .ipa dosyasını oluşturur ve bunu App Store Connect'te işlenmek üzere yükler.",
-      effectIosUpload: "Yapınız App Store Connect'te işlenmek üzere yüklenecek.",
+      effectIosUpload:
+        "Yapınız App Store Connect'te işlenmek üzere yüklenecek.",
       effectDraft:
         "Yayınlama bir taslak oluşturur ve yükler. Uygulamanızı herkese açık hale getirmez.",
       effectSubmit:
@@ -1970,7 +2089,8 @@ export const storePublishResources = {
         "Derleme başarısız oldu. Projenin derleme hatalarını bilgisayarınızda düzeltin, ardından inceleyip tekrar deneyin.",
       stopped:
         "Yayınlama tamamlanmadan durduruldu. Bilgisayarınızdaki proje oluşturma ve hedef ayarlarını kontrol edin, ardından gözden geçirip tekrar deneyin.",
-      connectFirst: "Bilgisayarınıza bağlanın ve tekrar kontrol edin. Ayarlarınız kaydedildi.",
+      connectFirst:
+        "Bilgisayarınıza bağlanın ve tekrar kontrol edin. Ayarlarınız kaydedildi.",
       releaseUnconfirmed:
         "Bu bilgisayar seçilen sürüm hedefini doğrulayamadı. Bilgisayarda Amble dosyasını güncelleyin ve yayınlamadan önce tekrar kontrol edin.",
       checkFailed:
@@ -1988,7 +2108,8 @@ export const storePublishResources = {
         "Bilgisayar sonucu onaylamadı. Sürüm hâlâ çalışıyor olabilir. Başka bir yüklemeye başlamadan önce mağazayı ve bilgisayarı kontrol edin.",
       appIdInvalid:
         "com.sirketiniz.app gibi bir uygulama kimliği kullanın. Her bölüm Android harfiyle başlamalıdır.",
-      keyTooLarge: "Bu anahtar çok büyük. Yalnızca mağazanın JSON anahtar dosyasını yapıştırın.",
+      keyTooLarge:
+        "Bu anahtar çok büyük. Yalnızca mağazanın JSON anahtar dosyasını yapıştırın.",
       keyIncomplete:
         "Açma ve kapama parantezleri de dahil olmak üzere JSON tuşunun tamamını yapıştırın.",
       keyNotObject: "Mağazadan indirdiğiniz JSON anahtar nesnesini yapıştırın.",
@@ -2005,31 +2126,38 @@ export const storePublishResources = {
       appleHardware: "Apple donanımı",
       iosBuild: "iOS inşa",
       identityOk: "Bu proje {{identifier}} olarak yayınlanıyor.",
-      identityMissing: "Bu projenin henüz paket tanımlayıcısı veya paket adı yok.",
+      identityMissing:
+        "Bu projenin henüz paket tanımlayıcısı veya paket adı yok.",
       identityFixAndroid:
         "expo.android.package'ı app.json'da (veya app.config.js) ayarlayın ve tekrar kontrol edin.",
       identityFixIos:
         "expo.ios.bundleIdentifier'ı app.json'da (veya app.config.js) ayarlayın ve tekrar kontrol edin.",
-      identityDynamic: "Bu projenin uygulama kimliği yürütülebilir yapılandırmaya bağlıdır.",
+      identityDynamic:
+        "Bu projenin uygulama kimliği yürütülebilir yapılandırmaya bağlıdır.",
       identityDynamicFix:
         "Bu projenin yapılandırmasını okumak ve sürümü kontrol etmek için güncellenmiş bir Amble istemcide Yayınlamayı açın.",
       gitOk: "Çalışmanız kaydedilecek ve {{target}} konumuna aktarılacak.",
       gitNoRemote: "Bu projede basılacak git uzaktan kumandası yok.",
       gitNone: "Bu proje git'e bağlı değil.",
-      gitFix: "Projeyi bir git uzaktan kumandasına bağlayın veya mevcut ağacı yayınlamayı seçin.",
+      gitFix:
+        "Projeyi bir git uzaktan kumandasına bağlayın veya mevcut ağacı yayınlamayı seçin.",
       fastlaneOk: "Yükleme aracı fastlane bu bilgisayarda yüklü.",
       fastlaneMissing: "Fastlane yükleme aracı bu bilgisayarda yüklü değil.",
       fastlaneFix:
         "Fastlane'i bir kez yükleyin (ücretsiz, açık kaynak), ardından tekrar kontrol edin. Çalıştır: {{command}}",
-      credentialsOk: "Bu proje için bir {{store}} kimlik bilgisi dosyası bağlandı.",
-      credentialsMissing: "Bu proje için hiçbir {{store}} kimlik bilgisi bağlı değil.",
+      credentialsOk:
+        "Bu proje için bir {{store}} kimlik bilgisi dosyası bağlandı.",
+      credentialsMissing:
+        "Bu proje için hiçbir {{store}} kimlik bilgisi bağlı değil.",
       credentialsFix:
         "Projenin içindeki .amble/store/ içine {{file}} koyun veya {{env}}'in üzerine gelin. Kimlik bilgilerini taahhütlerin dışında tutun.",
       androidProjectGenerated: "Yerel Android projesi oluşturuldu.",
-      androidProjectWillGenerate: "Yerel Android projesi derlemeden önce oluşturulacak.",
+      androidProjectWillGenerate:
+        "Yerel Android projesi derlemeden önce oluşturulacak.",
       toolsOk: "Bu bilgisayarda bir JDK ve Android SDK mevcuttur.",
       toolsMissing: "Android derleme araçları bu bilgisayarda mevcut değil.",
-      toolsFix: "Bir JDK ve Android SDK yükleyin, ardından tekrar kontrol edin.",
+      toolsFix:
+        "Bir JDK ve Android SDK yükleyin, ardından tekrar kontrol edin.",
       signingOk:
         "Gerçek bir yükleme anahtar deposuna sahip bir sürüm imzalama yapılandırması ayarlanır.",
       signingMissing:
@@ -2038,7 +2166,8 @@ export const storePublishResources = {
         "Android/app/build.gradle dosyasına yükleme anahtar deponuzla (debug.keystore değil) bir sürümsigningConfig ekleyin.",
       hostOk: "Bu Mac iOS yapısını imzalayabilir ve yükleyebilir.",
       hostManual: "iOS derlemeler Mac'ten imzalanmalı ve yüklenmelidir.",
-      hostFix: "Bu uygulamayı oluşturmak ve yüklemek için Mac'te Amble komutunu çalıştırın.",
+      hostFix:
+        "Bu uygulamayı oluşturmak ve yüklemek için Mac'te Amble komutunu çalıştırın.",
       iosReadyGenerated:
         "Xcode, App Store .ipa dosyasını arşivleyecek ve dışa aktaracaktır. Yerel iOS projesi oluşturuldu.",
       iosReadyWillGenerate:
@@ -2047,29 +2176,39 @@ export const storePublishResources = {
         "iOS uygulamasını oluşturmak ve imzalamak için Xcode ve komut satırı araçlarına ihtiyaç vardır.",
       iosFix:
         "Xcode'u yükleyin, bir kez açın ve Apple Kimliğinizle giriş yapın, ardından tekrar kontrol edin.",
-      reasonNoIdentity: "Bu projenin henüz kendi paket tanımlayıcısı veya paket adı yok.",
-      nextNoIdentity: "Uygulamanın tanımlayıcısını proje ayarlarında ayarlayın ve tekrar deneyin.",
+      reasonNoIdentity:
+        "Bu projenin henüz kendi paket tanımlayıcısı veya paket adı yok.",
+      nextNoIdentity:
+        "Uygulamanın tanımlayıcısını proje ayarlarında ayarlayın ve tekrar deneyin.",
       reasonNoArtifact: "Henüz gönderilecek imzalı bir yapı yok.",
-      nextNoArtifact: "Önce bir mağaza yapısı oluşturun, ardından bu dosyayı gönderin.",
+      nextNoArtifact:
+        "Önce bir mağaza yapısı oluşturun, ardından bu dosyayı gönderin.",
       reasonArtifactMissing: "İmzalı derleme dosyası bulunamadı.",
-      nextArtifactMissing: "Yapıyı yeniden oluşturun ve ardından yeni dosyayı gönderin.",
-      reasonNeedsMac: "iOS yüklemelerin derlemeyi sunabilmesi için Apple donanımına ihtiyacı var.",
+      nextArtifactMissing:
+        "Yapıyı yeniden oluşturun ve ardından yeni dosyayı gönderin.",
+      reasonNeedsMac:
+        "iOS yüklemelerin derlemeyi sunabilmesi için Apple donanımına ihtiyacı var.",
       nextNeedsMac: "Bunu bir Mac'te çalıştırın. Bkz. {{doc}}.",
-      reasonNoFastlane: "Mağaza yükleme aracı fastlane bu bilgisayarda yüklü değil.",
+      reasonNoFastlane:
+        "Mağaza yükleme aracı fastlane bu bilgisayarda yüklü değil.",
       nextNoFastlane:
         "Fastlane'i bir kez yükleyin (ücretsiz, açık kaynak), ardından tekrar deneyin.",
-      nextConnectCredentials: "Mağaza kimlik bilgilerinizi bağlayın ve tekrar deneyin.",
+      nextConnectCredentials:
+        "Mağaza kimlik bilgilerinizi bağlayın ve tekrar deneyin.",
       reasonConfigCode:
         "Bu projenin uygulama kimliği, yapılandırması proje kodunu çalıştırdığından kontrol edilmedi.",
       nextConfigCode:
         "Bu projenin yapılandırmasını okumak ve sürümü kontrol etmek için güncellenmiş bir Amble istemcide Yayınlamayı açın.",
       savedCredential:
         "Bu bilgisayarda .amble/store/{{file}} konumuna kaydedildi. Hiçbir zaman Amble'e yüklenmez.",
-      savedIdentityAndroid: "{{identifier}} app.json'da expo.android.package olarak kaydedildi.",
-      savedIdentityIos: "{{identifier}}, app.json'da expo.ios.bundleIdentifier olarak kaydedildi.",
+      savedIdentityAndroid:
+        "{{identifier}} app.json'da expo.android.package olarak kaydedildi.",
+      savedIdentityIos:
+        "{{identifier}}, app.json'da expo.ios.bundleIdentifier olarak kaydedildi.",
       credentialNotJson:
         "Bu geçerli değil JSON. Parantez dahil anahtar dosyasının tamamını yapıştırın.",
-      credentialNotKey: "Bu JSON bir anahtar dosyası değil. İndirdiğiniz nesneyi yapıştırın.",
+      credentialNotKey:
+        "Bu JSON bir anahtar dosyası değil. İndirdiğiniz nesneyi yapıştırın.",
       credentialMissingFields:
         "Bu anahtarda {{fields}} eksik. Doğru dosyayı indirip indirmediğinizi kontrol edin.",
       noAppJson:
@@ -2092,7 +2231,8 @@ export const storePublishResources = {
       preview:
         "Her başlatıcıyı oluşturmadan önce önizleyin. Mevcut dosyalar korunur. Yerel klasörün yenilenmesi testleri kaldırabilir; kurulumunuzu kaynak kontrolünde tutun.",
       openGuide: "Fastlane kurulum kılavuzunu açın",
-      linkFailed: "Kılavuz açılamadı. Tarayıcı bağlantınızı kontrol edip tekrar deneyin.",
+      linkFailed:
+        "Kılavuz açılamadı. Tarayıcı bağlantınızı kontrol edip tekrar deneyin.",
       captureFrame: "2. Yakalama · 3. Çerçeve (isteğe bağlı)",
       captureText:
         "Capture, testlerinizi yapılandırılmış yerel ayarlar ve cihazlarla çalıştırır. Çerçeveleme, ImageMagick'i kullanır ve ilk çalıştırmada cihaz çerçevelerini indirir. iOS görüntüler hızlı şeritte/ekran görüntülerindedir; Android görseller fastlane/meta veriler/android konumundadır.",
@@ -2247,7 +2387,8 @@ export const storePublishResources = {
       appIdHint:
         "此永久 ID 將建置連接到您的商品詳情。使用與現有應用程式相同的 ID，或為新應用程式選擇 ID。",
       credentialPlaceholder: "貼上JSON關鍵內容",
-      credentialHint: "此密鑰可讓您的電腦上傳到您的商店帳戶。它保留在該計算機上並且不被提交。",
+      credentialHint:
+        "此密鑰可讓您的電腦上傳到您的商店帳戶。它保留在該計算機上並且不被提交。",
       credentialLabel: "儲存憑證 JSON",
       saveKey: "儲存金鑰",
     },
@@ -2264,7 +2405,8 @@ export const storePublishResources = {
     running: {
       title: "建置並上傳...",
       body: "您的電腦正在準備簽署的版本並將其發送到 {{store}}。這可能需要幾分鐘的時間。",
-      keepRunning: "保持 Amble 和您的電腦運作。您可以關閉此工作表並返回查看結果。",
+      keepRunning:
+        "保持 Amble 和您的電腦運作。您可以關閉此工作表並返回查看結果。",
     },
     uncertain: {
       title: "等待確認",
@@ -2279,7 +2421,8 @@ export const storePublishResources = {
     setup: {
       finish_other: "完成設定 · 剩餘 {{count}}",
       oneMore: "發布前還有一步",
-      completeOnce: "完成這些一次。 Amble 將重複使用您已儲存的設定以供將來更新。",
+      completeOnce:
+        "完成這些一次。 Amble 將重複使用您已儲存的設定以供將來更新。",
       updating: "正在更新設定...",
       checking: "正在檢查設定...",
       showingLast: "在 Amble 檢查變更時顯示最後一次檢查。",
@@ -2314,7 +2457,8 @@ export const storePublishResources = {
       intro: "在發布之前查看誰可以接收此版本。",
       trackLabel: "Google Play 曲目",
       afterUpload: "上傳後",
-      internalOnly: "此計算機僅支援內部草稿。在電腦上更新 Amble 以選擇其他曲目或提交版本。",
+      internalOnly:
+        "此計算機僅支援內部草稿。在電腦上更新 Amble 以選擇其他曲目或提交版本。",
       draftTitle: "另存為草稿",
       draftHint: "在 Play 管理中心完成發布。",
       submitTitle: "提交版本",
@@ -2329,7 +2473,8 @@ export const storePublishResources = {
         "發布會在此 Mac 上建置 App Store .ipa 並將其上傳以在 App Store Connect 中進行處理。",
       effectIosUpload: "您的建置將上傳到 App Store Connect 中進行處理。",
       effectDraft: "發佈建置並上傳草稿。它不會公開您的應用程式。",
-      effectSubmit: "Google Play 可能需要在此版本可用之前進行審核或進行其他設定。",
+      effectSubmit:
+        "Google Play 可能需要在此版本可用之前進行審核或進行其他設定。",
     },
     tracks: {
       internal: "內部測試",
@@ -2349,13 +2494,15 @@ export const storePublishResources = {
       version: "目前版本",
       versionCode: "目前版本代碼",
       atBuild: "Determined by the project at build time",
-      willIncrement: "專案的發布過程在建置之前增加了版本程式碼。最終程式碼由建置確認。",
+      willIncrement:
+        "專案的發布過程在建置之前增加了版本程式碼。最終程式碼由建置確認。",
       staticNote: "版本值來自靜態項目配置。動態建置設定可以覆蓋它們。",
       buildSource: "建構原始碼",
       branchValue: "分支：{{branch}}",
       workspaceValue: "目前工作空間",
       workspaceBranchValue: "目前工作區·{{branch}}",
-      dirty: "Your workspace has uncommitted changes. A current-workspace build includes them.",
+      dirty:
+        "Your workspace has uncommitted changes. A current-workspace build includes them.",
       release: "發布",
       releaseIos: "Upload for App Store Connect processing",
       releaseDraft: "Draft · not released to users",
@@ -2371,13 +2518,18 @@ export const storePublishResources = {
         "您的建置已提交至 {{track}}。 Google Play 審查、發佈設定和追蹤資格決定了它何時可用。在 Google Play 控制台中檢查其狀態。",
     },
     messages: {
-      signing: "簽名失敗。檢查應用程式的發布簽章配置和上傳金鑰，然後檢查並重試。",
-      access: "目的地拒絕訪問。檢查商店帳戶、儲存的金鑰和發布權限，然後檢查並重試。",
+      signing:
+        "簽名失敗。檢查應用程式的發布簽章配置和上傳金鑰，然後檢查並重試。",
+      access:
+        "目的地拒絕訪問。檢查商店帳戶、儲存的金鑰和發布權限，然後檢查並重試。",
       build: "建置失敗。在您的電腦上修復專案的建置錯誤，然後檢查並重試。",
-      stopped: "出版在完成之前停止。檢查計算機上的項目建置和目標設置，然後檢查並重試。",
+      stopped:
+        "出版在完成之前停止。檢查計算機上的項目建置和目標設置，然後檢查並重試。",
       connectFirst: "連接到您的計算機，然後再次檢查。您的設定已儲存。",
-      releaseUnconfirmed: "此計算機無法確認所選的發布目標。在電腦上更新 Amble 並在發布前再次檢查。",
-      checkFailed: "無法檢查該項目。重新連接到您的電腦並再次檢查。沒有開始出版。",
+      releaseUnconfirmed:
+        "此計算機無法確認所選的發布目標。在電腦上更新 Amble 並在發布前再次檢查。",
+      checkFailed:
+        "無法檢查該項目。重新連接到您的電腦並再次檢查。沒有開始出版。",
       saveFailed: "無法儲存此資訊。重新連接到您的電腦並再次嘗試儲存。",
       consentFailed: "無法讀取該項目的配置。重新連接到您的電腦並重試。",
       installing: "Installing the upload tool on your computer…",
@@ -2386,7 +2538,8 @@ export const storePublishResources = {
         "上傳完成，但電腦未確認所選曲目和發布狀態。在開始另一次上傳之前檢查 Google Play 控制台。",
       resultUnconfirmed:
         "計算機尚未確認結果。該版本可能仍在運行。在開始另一次上傳之前檢查商店和電腦。",
-      appIdInvalid: "使用應用程式 ID，例如 com.yourcompany.app。每個部分必須以 Android 字母開頭。",
+      appIdInvalid:
+        "使用應用程式 ID，例如 com.yourcompany.app。每個部分必須以 Android 字母開頭。",
       keyTooLarge: "這把鑰匙太大了。僅貼上商店的 JSON 密鑰檔案。",
       keyIncomplete: "貼上完整的 JSON 鍵，包括左大括號和右大括號。",
       keyNotObject: "貼上您從商店下載的 JSON 金鑰物件。",
@@ -2403,17 +2556,21 @@ export const storePublishResources = {
       iosBuild: "iOS 構建",
       identityOk: "該項目發佈為{{identifier}}。",
       identityMissing: "該項目還沒有包標識符或包名稱。",
-      identityFixAndroid: "在app.json（或app.config.js）中設定expo.android.package，然後再次檢查。",
-      identityFixIos: "在app.json（或app.config.js）中設定expo.ios.bundleIdentifier，然後再檢查。",
+      identityFixAndroid:
+        "在app.json（或app.config.js）中設定expo.android.package，然後再次檢查。",
+      identityFixIos:
+        "在app.json（或app.config.js）中設定expo.ios.bundleIdentifier，然後再檢查。",
       identityDynamic: "該項目的應用程式標識取決於可執行配置。",
-      identityDynamicFix: "在更新的 Amble 用戶端中開啟 Publish 以讀取該項目的配置並檢查版本。",
+      identityDynamicFix:
+        "在更新的 Amble 用戶端中開啟 Publish 以讀取該項目的配置並檢查版本。",
       gitOk: "您的工作將被提交並推進到 {{target}}。",
       gitNoRemote: "該專案沒有可推送的 git 遠端版本。",
       gitNone: "該項目未連接到git。",
       gitFix: "將項目連接到 git 遠端，或選擇發佈目前樹。",
       fastlaneOk: "此電腦上安裝了上傳工具 fastlane。",
       fastlaneMissing: "此電腦上未安裝上傳工具 fastlane。",
-      fastlaneFix: "安裝一次 fastlane（免費、開源），然後再檢查一次。運行：{{command}}",
+      fastlaneFix:
+        "安裝一次 fastlane（免費、開源），然後再檢查一次。運行：{{command}}",
       credentialsOk: "為此項目連接了 {{store}} 憑證文件。",
       credentialsMissing: "沒有為此項目連接 {{store}} 憑證。",
       credentialsFix:
@@ -2424,16 +2581,20 @@ export const storePublishResources = {
       toolsMissing: "Android 建置工具在此電腦上不可用。",
       toolsFix: "安裝 JDK 和 Android SDK，然後再檢查。",
       signingOk: "設定具有真實上傳金鑰庫的發布簽章配置。",
-      signingMissing: "該項目沒有設定 Android 發布簽名，因此建置將被調試簽名並被 Play 拒絕。",
+      signingMissing:
+        "該項目沒有設定 Android 發布簽名，因此建置將被調試簽名並被 Play 拒絕。",
       signingFix:
         "在 android/app/build.gradle 中使用您的上傳金鑰庫（不是 debug.keystore）新增發布簽名配置。",
       hostOk: "此 Mac 可以簽名並上傳 iOS 版本。",
       hostManual: "iOS 版本必須從 Mac 進行簽署和上傳。",
       hostFix: "在 Mac 上執行 Amble 以建置並上傳此應用程式。",
-      iosReadyGenerated: "Xcode 將會存檔並匯出 App Store .ipa。生成本機 iOS 項目。",
-      iosReadyWillGenerate: "Xcode 將會存檔並匯出 App Store .ipa。本機 iOS 專案將在建置之前產生。",
+      iosReadyGenerated:
+        "Xcode 將會存檔並匯出 App Store .ipa。生成本機 iOS 項目。",
+      iosReadyWillGenerate:
+        "Xcode 將會存檔並匯出 App Store .ipa。本機 iOS 專案將在建置之前產生。",
       iosMissing: "需要 Xcode 及其命令列工具來建置和簽署 iOS 應用程式。",
-      iosFix: "安裝 Xcode，打開一次，然後使用您的 Apple ID 登錄，然後再次檢查。",
+      iosFix:
+        "安裝 Xcode，打開一次，然後使用您的 Apple ID 登錄，然後再次檢查。",
       reasonNoIdentity: "該項目還沒有自己的包標識符或包名稱。",
       nextNoIdentity: "在專案設定中設定應用程式的標識符，然後重試。",
       reasonNoArtifact: "尚無要提交的已簽名建置。",
@@ -2445,15 +2606,22 @@ export const storePublishResources = {
       reasonNoFastlane: "此電腦上未安裝商店上傳工具 fastlane。",
       nextNoFastlane: "安裝一次 fastlane（免費、開源），然後再試一次。",
       nextConnectCredentials: "連接您的商店憑證，然後重試。",
-      reasonConfigCode: "該專案的應用程式身分尚未經過檢查，因為其配置運行專案程式碼。",
-      nextConfigCode: "在更新的 Amble 用戶端中開啟 Publish 以讀取該項目的配置並檢查版本。",
-      savedCredential: "儲存到此電腦上的 .amble/store/{{file}}。它永遠不會上傳到Amble。",
-      savedIdentityAndroid: "在 app.json 中將 {{identifier}} 儲存為 expo.android.package。",
-      savedIdentityIos: "在 app.json 中將 {{identifier}} 儲存為 expo.ios.bundleIdentifier。",
+      reasonConfigCode:
+        "該專案的應用程式身分尚未經過檢查，因為其配置運行專案程式碼。",
+      nextConfigCode:
+        "在更新的 Amble 用戶端中開啟 Publish 以讀取該項目的配置並檢查版本。",
+      savedCredential:
+        "儲存到此電腦上的 .amble/store/{{file}}。它永遠不會上傳到Amble。",
+      savedIdentityAndroid:
+        "在 app.json 中將 {{identifier}} 儲存為 expo.android.package。",
+      savedIdentityIos:
+        "在 app.json 中將 {{identifier}} 儲存為 expo.ios.bundleIdentifier。",
       credentialNotJson: "這是無效的 JSON。貼上整個金鑰文件，包括大括號。",
       credentialNotKey: "該 JSON 不是密鑰檔。貼上您下載的物件。",
-      credentialMissingFields: "此鍵缺失 {{fields}}。檢查您是否下載了正確的檔案。",
-      noAppJson: "該項目中沒有找到app.json。建立一個，或使用 app.config.js 設定身分。",
+      credentialMissingFields:
+        "此鍵缺失 {{fields}}。檢查您是否下載了正確的檔案。",
+      noAppJson:
+        "該項目中沒有找到app.json。建立一個，或使用 app.config.js 設定身分。",
       appJsonNotObject: "app.json 不包含 JSON 物件。",
       appJsonInvalid: "app.json 無效 JSON。修復它，然後重試。",
     },

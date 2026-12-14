@@ -120,7 +120,8 @@ export const remoteViewingAllowanceResources = {
       "Le bureau à distance hors de votre réseau local est disponible avec Amble Premium et les offres supérieures. Connectez-vous depuis le même réseau ou passez à une offre supérieure sur l’ordinateur.",
     desktopOffNetworkWithoutPurchases:
       "Le bureau à distance hors de votre réseau local n’est pas disponible avec l’offre de cet ordinateur. Vous pouvez toujours vous connecter via le réseau local.",
-    localOnlyTitle: "La visualisation à distance est réservée à Premium et au-dessus",
+    localOnlyTitle:
+      "La visualisation à distance est réservée à Premium et au-dessus",
     localOnlyBody:
       "La visualisation à distance hors de votre réseau local est disponible avec Amble Premium et les offres supérieures. Le réseau local fonctionne toujours. Connectez-vous depuis le même réseau, ou faites évoluer l’offre de l’ordinateur.",
     localOnlyBodyWithoutPurchases:
@@ -150,7 +151,8 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Fermer",
     code: "Code : {{code}}",
     selfConnect: "Configurer votre propre connexion",
-    selfConnectAccessibility: "Lire comment se connecter sans le relais d’Amble",
+    selfConnectAccessibility:
+      "Lire comment se connecter sans le relais d’Amble",
   },
   ja: {
     desktopOffNetwork:
@@ -298,7 +300,8 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Закрыть",
     code: "Код: {{code}}",
     selfConnect: "Настроить собственное подключение",
-    selfConnectAccessibility: "Прочитать, как подключиться без ретранслятора Amble",
+    selfConnectAccessibility:
+      "Прочитать, как подключиться без ретранслятора Amble",
   },
   uk: {
     desktopOffNetwork:
@@ -335,7 +338,8 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Закрити",
     code: "Код: {{code}}",
     selfConnect: "Налаштувати власне підключення",
-    selfConnectAccessibility: "Прочитати, як підключитися без ретранслятора Amble",
+    selfConnectAccessibility:
+      "Прочитати, як підключитися без ретранслятора Amble",
   },
   "zh-CN": {
     desktopOffNetwork:
@@ -345,20 +349,25 @@ export const remoteViewingAllowanceResources = {
     localOnlyTitle: "远程查看需要 Premium 及以上套餐",
     localOnlyBody:
       "本地网络之外的远程查看在 Amble Premium 及以上套餐中提供。本地网络仍可使用。请从同一网络连接，或升级这台电脑的套餐。",
-    localOnlyBodyWithoutPurchases: "这台电脑的套餐不提供本地网络之外的远程查看。本地网络仍可使用。",
+    localOnlyBodyWithoutPurchases:
+      "这台电脑的套餐不提供本地网络之外的远程查看。本地网络仍可使用。",
     unavailableWithoutPurchases:
       "远程查看不可用。请检查电脑上的登录状态和剩余时间，或通过本地网络连接。",
-    exhaustedWithoutPurchases: "此电脑账户本月的远程查看时间已用完。您仍可通过本地网络连接。",
+    exhaustedWithoutPurchases:
+      "此电脑账户本月的远程查看时间已用完。您仍可通过本地网络连接。",
     exhaustedWithoutPurchasesReset:
       "此电脑账户本月的远程查看时间已用完。时间将于 {{date}} 重置。您仍可通过本地网络连接。",
     exhaustedTitle: "远程查看时间已用完",
-    exhaustedBody: "本月 30 分钟的远程查看时间已用完。升级到 Premium 即可继续。",
+    exhaustedBody:
+      "本月 30 分钟的远程查看时间已用完。升级到 Premium 即可继续。",
     exhaustedBodyReset:
       "本月 30 分钟的远程查看时间已用完。将于 {{date}} 重置，或升级到 Premium 继续使用。",
-    ownerBody: "此电脑账户本月的远程查看时间已用完。账户所有者可以升级到 Premium 继续使用。",
+    ownerBody:
+      "此电脑账户本月的远程查看时间已用完。账户所有者可以升级到 Premium 继续使用。",
     hoursUsedTitle: "本月远程查看时长已用完",
     hoursUsedBody: "您已用完套餐本月的远程查看时长。本地网络仍可使用。",
-    hoursUsedBodyReset: "您已用完套餐本月的远程查看时长。将于 {{date}} 重置。本地网络仍可使用。",
+    hoursUsedBodyReset:
+      "您已用完套餐本月的远程查看时长。将于 {{date}} 重置。本地网络仍可使用。",
     probableTitle: "无法使用远程查看",
     probableBody:
       "此电脑的账户本月的 30 分钟免费远程查看时间可能已用完，或未登录 Amble。账户所有者可以升级到 Premium 继续使用。",
@@ -448,7 +457,8 @@ export const remoteViewingAllowanceResources = {
       "Il desktop remoto lontano dalla rete locale è disponibile su Amble Premium e versioni successive. Connettiti dalla stessa rete o aggiorna il piano del computer.",
     desktopOffNetworkWithoutPurchases:
       "Il desktop remoto lontano dalla rete locale non è disponibile nel piano di questo computer. È comunque possibile connettersi tramite la rete locale.",
-    localOnlyTitle: "La visualizzazione remota è disponibile su Premium e versioni successive",
+    localOnlyTitle:
+      "La visualizzazione remota è disponibile su Premium e versioni successive",
     localOnlyBody:
       "La visualizzazione remota lontano dalla rete locale è disponibile su Amble Premium e versioni successive. La rete locale funziona ancora. Connettiti dalla stessa rete o aggiorna il piano del computer.",
     localOnlyBodyWithoutPurchases:
@@ -515,7 +525,8 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Zamknij",
     code: "Kod: {{code}}",
     selfConnect: "Skonfiguruj własne połączenie",
-    selfConnectAccessibility: "Przeczytaj jak połączyć się bez przekaźnika Amble.",
+    selfConnectAccessibility:
+      "Przeczytaj jak połączyć się bez przekaźnika Amble.",
   },
   tr: {
     desktopOffNetwork:
@@ -552,7 +563,8 @@ export const remoteViewingAllowanceResources = {
     dismiss: "Kapat",
     code: "Kod: {{code}}",
     selfConnect: "Kendi bağlantınızı kurun",
-    selfConnectAccessibility: "Amble rölesi olmadan nasıl bağlanacağınızı okuyun",
+    selfConnectAccessibility:
+      "Amble rölesi olmadan nasıl bağlanacağınızı okuyun",
   },
   "zh-TW": {
     desktopOffNetwork:
@@ -562,17 +574,20 @@ export const remoteViewingAllowanceResources = {
     localOnlyTitle: "遠端觀看適用於進階版以上版本",
     localOnlyBody:
       "Amble Premium 及以上版本支援遠離本地網路的遠端檢視。本地網路仍然有效。從同一網路連接，或升級電腦的套餐。",
-    localOnlyBodyWithoutPurchases: "此電腦的計劃不支援遠離本地網路的遠端查看。本地網路仍然有效。",
+    localOnlyBodyWithoutPurchases:
+      "此電腦的計劃不支援遠離本地網路的遠端查看。本地網路仍然有效。",
     unavailableWithoutPurchases:
       "遠端查看不可用。檢查電腦的登入狀況和剩餘電量，或透過本地網路連線。",
-    exhaustedWithoutPurchases: "該計算機帳戶本月的遠端查看時間已用完。您仍可透過本機網路進行連線。",
+    exhaustedWithoutPurchases:
+      "該計算機帳戶本月的遠端查看時間已用完。您仍可透過本機網路進行連線。",
     exhaustedWithoutPurchasesReset:
       "該計算機帳戶本月的遠端查看時間已用完。它重置{{date}}。您仍可透過本機網路進行連線。",
     exhaustedTitle: "遠端查看時間已用完",
     exhaustedBody: "您本月已使用 30 分鐘的遠端查看時間。升級到高級版以繼續。",
     exhaustedBodyReset:
       "您本月已使用 30 分鐘的遠端查看時間。它會重置 {{date}}，或升級到高級版以繼續。",
-    ownerBody: "該計算機帳戶本月的遠端查看時間已用完。帳戶擁有者可以升級到高級版以繼續。",
+    ownerBody:
+      "該計算機帳戶本月的遠端查看時間已用完。帳戶擁有者可以升級到高級版以繼續。",
     hoursUsedTitle: "每月遠端查看已用完",
     hoursUsedBody: "您已在計劃中使用了本月的遠端查看時間。本地網路仍然有效。",
     hoursUsedBodyReset:

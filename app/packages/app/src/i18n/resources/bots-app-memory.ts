@@ -26,13 +26,15 @@ export const botsAppMemoryResources = {
     save: "Save and read now",
     saving: "Reading…",
     saveFailed: "Couldn't save that source. Try again.",
-    notEligible: "This computer won't read that. It must only read, and Ask first must be off.",
+    notEligible:
+      "This computer won't read that. It must only read, and Ask first must be off.",
     limit: "Too many Bots keep app memory on this computer.",
     reads: "Reads {{operation}} from {{app}}",
     statusOk: "Read {{when}}",
     statusWaiting: "Not read yet",
     statusFailed: "The last read failed",
-    statusNeedsReview: "Access changed, so the copy was deleted. Choose the source again.",
+    statusNeedsReview:
+      "Access changed, so the copy was deleted. Choose the source again.",
     statusMemoryOff: "Memory is off or the Bot is paused. Nothing is read.",
     staleNote: "The copy is more than a day old, so the Bot isn't given it.",
     cutNote: "The copy was cut at 4,096 bytes.",
@@ -42,7 +44,8 @@ export const botsAppMemoryResources = {
     change: "Change",
     remove: "Remove",
     removeTitle: "Remove app memory?",
-    removeMessage: "The copy is deleted and this computer stops reading the app for this Bot.",
+    removeMessage:
+      "The copy is deleted and this computer stops reading the app for this Bot.",
     cancel: "Cancel",
     actionFailed: "That didn't work. Try again.",
   },
@@ -75,8 +78,10 @@ export const botsAppMemoryResources = {
     statusOk: "Leído {{when}}",
     statusWaiting: "Aún sin leer",
     statusFailed: "La última lectura falló",
-    statusNeedsReview: "El acceso cambió, así que se borró la copia. Elige la fuente de nuevo.",
-    statusMemoryOff: "La memoria está desactivada o el Bot está en pausa. No se lee nada.",
+    statusNeedsReview:
+      "El acceso cambió, así que se borró la copia. Elige la fuente de nuevo.",
+    statusMemoryOff:
+      "La memoria está desactivada o el Bot está en pausa. No se lee nada.",
     staleNote: "La copia tiene más de un día, así que el Bot no la recibe.",
     cutNote: "La copia se cortó a los 4.096 bytes.",
     until: "Termina el {{when}}",
@@ -85,7 +90,8 @@ export const botsAppMemoryResources = {
     change: "Cambiar",
     remove: "Quitar",
     removeTitle: "¿Quitar la memoria de apps?",
-    removeMessage: "Se borra la copia y este equipo deja de leer la app para este Bot.",
+    removeMessage:
+      "Se borra la copia y este equipo deja de leer la app para este Bot.",
     cancel: "Cancelar",
     actionFailed: "No funcionó. Inténtalo de nuevo.",
   },
@@ -120,7 +126,8 @@ export const botsAppMemoryResources = {
     statusFailed: "La dernière lecture a échoué",
     statusNeedsReview:
       "L'accès a changé, la copie a donc été supprimée. Choisissez à nouveau la source.",
-    statusMemoryOff: "La mémoire est désactivée ou le Bot est en pause. Rien n'est lu.",
+    statusMemoryOff:
+      "La mémoire est désactivée ou le Bot est en pause. Rien n'est lu.",
     staleNote: "La copie date de plus d'un jour : le Bot ne la reçoit pas.",
     cutNote: "La copie a été coupée à 4 096 octets.",
     until: "S'arrête le {{when}}",
@@ -129,7 +136,8 @@ export const botsAppMemoryResources = {
     change: "Modifier",
     remove: "Retirer",
     removeTitle: "Retirer la mémoire d'app ?",
-    removeMessage: "La copie est supprimée et cet ordinateur cesse de lire l'app pour ce Bot.",
+    removeMessage:
+      "La copie est supprimée et cet ordinateur cesse de lire l'app pour ce Bot.",
     cancel: "Annuler",
     actionFailed: "Cela n'a pas fonctionné. Réessayez.",
   },
@@ -162,8 +170,10 @@ export const botsAppMemoryResources = {
     statusOk: "{{when}} に読み取り",
     statusWaiting: "まだ読み取っていません",
     statusFailed: "前回の読み取りに失敗しました",
-    statusNeedsReview: "アクセスが変わったためコピーを削除しました。ソースを選び直してください。",
-    statusMemoryOff: "メモリがオフか、Bot が一時停止中です。何も読み取りません。",
+    statusNeedsReview:
+      "アクセスが変わったためコピーを削除しました。ソースを選び直してください。",
+    statusMemoryOff:
+      "メモリがオフか、Bot が一時停止中です。何も読み取りません。",
     staleNote: "コピーが1日以上前のものなので Bot には渡されません。",
     cutNote: "コピーは 4,096 バイトで切られました。",
     until: "{{when}} に終了",
@@ -206,8 +216,10 @@ export const botsAppMemoryResources = {
     statusOk: "{{when}}에 읽음",
     statusWaiting: "아직 읽지 않음",
     statusFailed: "마지막 읽기 실패",
-    statusNeedsReview: "접근 권한이 바뀌어 사본을 삭제했습니다. 소스를 다시 선택하세요.",
-    statusMemoryOff: "메모리가 꺼져 있거나 Bot이 일시 중지되었습니다. 아무것도 읽지 않습니다.",
+    statusNeedsReview:
+      "접근 권한이 바뀌어 사본을 삭제했습니다. 소스를 다시 선택하세요.",
+    statusMemoryOff:
+      "메모리가 꺼져 있거나 Bot이 일시 중지되었습니다. 아무것도 읽지 않습니다.",
     staleNote: "사본이 하루 넘게 지나 Bot에 전달하지 않습니다.",
     cutNote: "사본이 4,096바이트에서 잘렸습니다.",
     until: "{{when}}에 종료",
@@ -216,7 +228,8 @@ export const botsAppMemoryResources = {
     change: "변경",
     remove: "제거",
     removeTitle: "앱 메모리를 제거할까요?",
-    removeMessage: "사본이 삭제되고 이 컴퓨터는 이 Bot을 위해 앱을 읽지 않습니다.",
+    removeMessage:
+      "사본이 삭제되고 이 컴퓨터는 이 Bot을 위해 앱을 읽지 않습니다.",
     cancel: "취소",
     actionFailed: "작업하지 못했습니다. 다시 시도하세요.",
   },
@@ -249,8 +262,10 @@ export const botsAppMemoryResources = {
     statusOk: "Lido {{when}}",
     statusWaiting: "Ainda não lido",
     statusFailed: "A última leitura falhou",
-    statusNeedsReview: "O acesso mudou, então a cópia foi apagada. Escolha a fonte novamente.",
-    statusMemoryOff: "A memória está desligada ou o Bot está pausado. Nada é lido.",
+    statusNeedsReview:
+      "O acesso mudou, então a cópia foi apagada. Escolha a fonte novamente.",
+    statusMemoryOff:
+      "A memória está desligada ou o Bot está pausado. Nada é lido.",
     staleNote: "A cópia tem mais de um dia, por isso o Bot não a recebe.",
     cutNote: "A cópia foi cortada em 4.096 bytes.",
     until: "Termina em {{when}}",
@@ -259,7 +274,8 @@ export const botsAppMemoryResources = {
     change: "Alterar",
     remove: "Remover",
     removeTitle: "Remover a memória de apps?",
-    removeMessage: "A cópia é apagada e este computador para de ler o app para este Bot.",
+    removeMessage:
+      "A cópia é apagada e este computador para de ler o app para este Bot.",
     cancel: "Cancelar",
     actionFailed: "Não deu certo. Tente novamente.",
   },
@@ -292,8 +308,10 @@ export const botsAppMemoryResources = {
     statusOk: "Прочитано {{when}}",
     statusWaiting: "Ещё не прочитано",
     statusFailed: "Последнее чтение не удалось",
-    statusNeedsReview: "Доступ изменился, поэтому копия удалена. Выберите источник снова.",
-    statusMemoryOff: "Память выключена или Bot приостановлен. Ничего не читается.",
+    statusNeedsReview:
+      "Доступ изменился, поэтому копия удалена. Выберите источник снова.",
+    statusMemoryOff:
+      "Память выключена или Bot приостановлен. Ничего не читается.",
     staleNote: "Копии больше суток, поэтому Bot её не получает.",
     cutNote: "Копия обрезана до 4096 байт.",
     until: "Прекратится {{when}}",
@@ -302,7 +320,8 @@ export const botsAppMemoryResources = {
     change: "Изменить",
     remove: "Удалить",
     removeTitle: "Удалить память из приложения?",
-    removeMessage: "Копия удалится, и этот компьютер перестанет читать приложение для этого Bot.",
+    removeMessage:
+      "Копия удалится, и этот компьютер перестанет читать приложение для этого Bot.",
     cancel: "Отмена",
     actionFailed: "Не получилось. Повторите.",
   },
@@ -335,8 +354,10 @@ export const botsAppMemoryResources = {
     statusOk: "Прочитано {{when}}",
     statusWaiting: "Ще не прочитано",
     statusFailed: "Останнє читання не вдалося",
-    statusNeedsReview: "Доступ змінився, тому копію видалено. Виберіть джерело знову.",
-    statusMemoryOff: "Пам'ять вимкнено або Bot призупинено. Нічого не читається.",
+    statusNeedsReview:
+      "Доступ змінився, тому копію видалено. Виберіть джерело знову.",
+    statusMemoryOff:
+      "Пам'ять вимкнено або Bot призупинено. Нічого не читається.",
     staleNote: "Копії понад добу, тому Bot її не отримує.",
     cutNote: "Копію обрізано до 4096 байтів.",
     until: "Припиниться {{when}}",
@@ -359,7 +380,8 @@ export const botsAppMemoryResources = {
     retry: "重试",
     none: "没有应用记忆",
     chooseApp: "在上方选择一个应用,以决定要记住的内容。",
-    noEligible: "此应用中没有可以这样读取的内容。请开启一个资源,或为只读工具关闭“先询问”。",
+    noEligible:
+      "此应用中没有可以这样读取的内容。请开启一个资源,或为只读工具关闭“先询问”。",
     operation: "读取内容",
     operationPlaceholder: "选择要读取的内容",
     resource: "资源:{{name}}",
@@ -413,7 +435,8 @@ export const botsAppMemoryResources = {
     save: "حفظ وقراءة الآن",
     saving: "جارٍ القراءة…",
     saveFailed: "تعذر حفظ هذا المصدر. أعد المحاولة.",
-    notEligible: "لن يقرأ هذا الكمبيوتر ذلك. يجب أن تقرأ العملية فقط، وأن يكون «اسأل أولاً» متوقفاً.",
+    notEligible:
+      "لن يقرأ هذا الكمبيوتر ذلك. يجب أن تقرأ العملية فقط، وأن يكون «اسأل أولاً» متوقفاً.",
     limit: "عدد Bot التي تحتفظ بذاكرة تطبيقات على هذا الكمبيوتر كبير جداً.",
     reads: "يقرأ {{operation}} من {{app}}",
     statusOk: "قُرئ {{when}}",
@@ -429,7 +452,8 @@ export const botsAppMemoryResources = {
     change: "تغيير",
     remove: "إزالة",
     removeTitle: "إزالة ذاكرة التطبيق؟",
-    removeMessage: "تُحذف النسخة ويتوقف هذا الكمبيوتر عن قراءة التطبيق لهذا Bot.",
+    removeMessage:
+      "تُحذف النسخة ويتوقف هذا الكمبيوتر عن قراءة التطبيق لهذا Bot.",
     cancel: "إلغاء",
     actionFailed: "لم ينجح ذلك. أعد المحاولة.",
   },
@@ -441,7 +465,8 @@ export const botsAppMemoryResources = {
     loadFailed: "Der App-Speicher dieses Bot konnte nicht geladen werden.",
     retry: "Erneut versuchen",
     none: "Kein App-Speicher",
-    chooseApp: "Wählen Sie oben eine App aus, um auszuwählen, was Sie sich merken möchten.",
+    chooseApp:
+      "Wählen Sie oben eine App aus, um auszuwählen, was Sie sich merken möchten.",
     noEligible:
       "Nichts in dieser App kann auf diese Weise gelesen werden. Aktivieren Sie eine Ressource oder deaktivieren Sie „Zuerst fragen“ für ein Tool, das nur liest.",
     operation: "Was zu lesen ist",
@@ -454,7 +479,8 @@ export const botsAppMemoryResources = {
     days: "{{count}} Tage",
     save: "Jetzt speichern und lesen",
     saving: "Lektüre…",
-    saveFailed: "Diese Quelle konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    saveFailed:
+      "Diese Quelle konnte nicht gespeichert werden. Versuchen Sie es erneut.",
     notEligible:
       "Dieser Computer wird das nicht lesen. Es darf nur gelesen werden und „Zuerst fragen“ muss deaktiviert sein.",
     limit: "Zu viel Bots App-Speicher auf diesem Computer behalten.",
@@ -466,7 +492,8 @@ export const botsAppMemoryResources = {
       "Der Zugriff hat sich geändert, daher wurde die Kopie gelöscht. Wählen Sie die Quelle erneut aus.",
     statusMemoryOff:
       "Der Speicher ist ausgeschaltet oder Bot ist angehalten. Es wird nichts gelesen.",
-    staleNote: "Da die Kopie älter als einen Tag ist, wird sie dem Bot nicht ausgehändigt.",
+    staleNote:
+      "Da die Kopie älter als einen Tag ist, wird sie dem Bot nicht ausgehändigt.",
     cutNote: "Die Kopie wurde auf 4.096 Bytes gekürzt.",
     until: "Stoppt am {{when}}",
     copy: "Kopierter Text (von außerhalb, nicht vertrauenswürdig)",
@@ -503,14 +530,17 @@ export const botsAppMemoryResources = {
     saveFailed: "Tidak dapat menyimpan sumber itu. Coba lagi.",
     notEligible:
       "Komputer ini tidak akan membacanya. Harusnya hanya dibaca saja, dan Tanya dulu harus dimatikan.",
-    limit: "Terlalu banyak Bots yang menyimpan memori aplikasi di komputer ini.",
+    limit:
+      "Terlalu banyak Bots yang menyimpan memori aplikasi di komputer ini.",
     reads: "Membaca {{operation}} dari {{app}}",
     statusOk: "Baca {{when}}",
     statusWaiting: "Belum dibaca",
     statusFailed: "Pembacaan terakhir gagal",
-    statusNeedsReview: "Akses diubah, jadi salinannya dihapus. Pilih sumbernya lagi.",
+    statusNeedsReview:
+      "Akses diubah, jadi salinannya dihapus. Pilih sumbernya lagi.",
     statusMemoryOff: "Memori mati atau Bot dijeda. Tidak ada yang dibaca.",
-    staleNote: "Salinannya sudah berumur lebih dari satu hari, jadi Bot tidak diberikan.",
+    staleNote:
+      "Salinannya sudah berumur lebih dari satu hari, jadi Bot tidak diberikan.",
     cutNote: "Salinannya dipotong pada 4.096 byte.",
     until: "Berhenti pada {{when}}",
     copy: "Teks yang disalin (dari luar, tidak tepercaya)",
@@ -518,7 +548,8 @@ export const botsAppMemoryResources = {
     change: "Ubah",
     remove: "Hapus",
     removeTitle: "Hapus memori aplikasi?",
-    removeMessage: "Salinannya dihapus dan komputer ini berhenti membaca aplikasi untuk ini Bot.",
+    removeMessage:
+      "Salinannya dihapus dan komputer ini berhenti membaca aplikasi untuk ini Bot.",
     cancel: "Batalkan",
     actionFailed: "Itu tidak berhasil. Coba lagi.",
   },
@@ -553,8 +584,10 @@ export const botsAppMemoryResources = {
     statusFailed: "L'ultima lettura non è riuscita",
     statusNeedsReview:
       "L'accesso è cambiato, quindi la copia è stata eliminata. Scegli di nuovo la fonte.",
-    statusMemoryOff: "La memoria è disattivata o Bot è in pausa. Non viene letto nulla.",
-    staleNote: "La copia è vecchia di più di un giorno, quindi il Bot non gli è stato fornito.",
+    statusMemoryOff:
+      "La memoria è disattivata o Bot è in pausa. Non viene letto nulla.",
+    staleNote:
+      "La copia è vecchia di più di un giorno, quindi il Bot non gli è stato fornito.",
     cutNote: "La copia è stata tagliata a 4.096 byte.",
     until: "Si ferma il {{when}}",
     copy: "Testo copiato (dall'esterno, non attendibile)",
@@ -598,8 +631,10 @@ export const botsAppMemoryResources = {
     statusFailed: "Ostatni odczyt nie powiódł się",
     statusNeedsReview:
       "Dostęp uległ zmianie, więc kopia została usunięta. Wybierz ponownie źródło.",
-    statusMemoryOff: "Pamięć jest wyłączona lub Bot jest wstrzymane. Nic nie jest czytane.",
-    staleNote: "Kopia ma więcej niż jeden dzień, więc Bot nie jest jej przekazywana.",
+    statusMemoryOff:
+      "Pamięć jest wyłączona lub Bot jest wstrzymane. Nic nie jest czytane.",
+    staleNote:
+      "Kopia ma więcej niż jeden dzień, więc Bot nie jest jej przekazywana.",
     cutNote: "Kopia została obcięta na 4096 bajtów.",
     until: "Zatrzymuje się na {{when}}",
     copy: "Skopiowany tekst (z zewnątrz, niezaufany)",
@@ -634,14 +669,17 @@ export const botsAppMemoryResources = {
     save: "Şimdi kaydet ve oku",
     saving: "Okuma…",
     saveFailed: "Bu kaynak kaydedilemedi. Tekrar deneyin.",
-    notEligible: "Bu bilgisayar bunu okumayacak. Yalnızca okumalı ve Önce sor kapalı olmalıdır.",
+    notEligible:
+      "Bu bilgisayar bunu okumayacak. Yalnızca okumalı ve Önce sor kapalı olmalıdır.",
     limit: "Bu bilgisayarda çok fazla Bots uygulama belleği tutuluyor.",
     reads: "{{app}}'den {{operation}} okur",
     statusOk: "{{when}} oku",
     statusWaiting: "Henüz okunmadı",
     statusFailed: "Son okuma başarısız oldu",
-    statusNeedsReview: "Erişim değiştiği için kopya silindi. Kaynağı tekrar seçin.",
-    statusMemoryOff: "Bellek kapalı veya Bot duraklatıldı. Hiçbir şey okunmuyor.",
+    statusNeedsReview:
+      "Erişim değiştiği için kopya silindi. Kaynağı tekrar seçin.",
+    statusMemoryOff:
+      "Bellek kapalı veya Bot duraklatıldı. Hiçbir şey okunmuyor.",
     staleNote: "Kopya bir günden daha eski olduğundan Bot'a verilmiyor.",
     cutNote: "Kopya 4.096 bayta kesildi.",
     until: "{{when}}'da durur",
@@ -650,7 +688,8 @@ export const botsAppMemoryResources = {
     change: "Değiştir",
     remove: "Kaldır",
     removeTitle: "Uygulama belleği kaldırılsın mı?",
-    removeMessage: "Kopya silinir ve bu bilgisayar bunun için uygulamayı okumayı durdurur Bot.",
+    removeMessage:
+      "Kopya silinir ve bu bilgisayar bunun için uygulamayı okumayı durdurur Bot.",
     cancel: "Vazgeç",
     actionFailed: "Bu işe yaramadı. Tekrar deneyin.",
   },
@@ -676,7 +715,8 @@ export const botsAppMemoryResources = {
     save: "儲存並立即閱讀",
     saving: "閱讀…",
     saveFailed: "無法保存該來源。再試一次。",
-    notEligible: "這台計算機不會讀取該內容。它只能讀取，並且必須關閉“首先詢問”。",
+    notEligible:
+      "這台計算機不會讀取該內容。它只能讀取，並且必須關閉“首先詢問”。",
     limit: "這台電腦上的應用程式記憶體 Bots 過多。",
     reads: "從 {{app}} 讀取 {{operation}}",
     statusOk: "閱讀{{when}}",

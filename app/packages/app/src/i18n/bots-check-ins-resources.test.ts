@@ -3,15 +3,18 @@ import { botsCheckInsResources } from "./resources/bots-check-ins";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
-    flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(
+    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
-const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+const fields = (text: string) =>
+  [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("Check-in strings", () => {
   const english = flatten(botsCheckInsResources.en);
-  const locales = Object.keys(botsCheckInsResources) as Array<keyof typeof botsCheckInsResources>;
+  const locales = Object.keys(botsCheckInsResources) as Array<
+    keyof typeof botsCheckInsResources
+  >;
 
   it("covers every supported locale", () => {
     expect(locales.sort()).toEqual([
@@ -41,7 +44,9 @@ describe("Check-in strings", () => {
       expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
       for (const [index, [key, text]] of entries.entries()) {
         expect(text.trim(), `${locale} ${key}`).not.toBe("");
-        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
+        expect(fields(text), `${locale} ${key}`).toEqual(
+          fields(english[index]![1]),
+        );
       }
     },
   );
@@ -90,7 +95,9 @@ describe("Check-in strings", () => {
     ]);
     const hasNamespace = (value: unknown): value is { botsCheckIns: unknown } =>
       typeof value === "object" && value !== null && "botsCheckIns" in value;
-    const composed = catalogs.flatMap((module) => Object.values(module).filter(hasNamespace));
+    const composed = catalogs.flatMap((module) =>
+      Object.values(module).filter(hasNamespace),
+    );
     expect(composed.length).toBeGreaterThanOrEqual(10);
   });
 });

@@ -6,14 +6,17 @@ import { DEPENDENCY_ALERTS_NO_REPLY } from "./model";
 
 function keys(value: unknown, prefix = ""): string[] {
   if (typeof value === "string") return value.trim() ? [prefix] : [];
-  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
-    keys(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(
+    ([key, child]) => keys(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 
 it("has recovery text for every diagnostic code the host or app can report", () => {
   expect(Object.keys(dependencyAlertsResources.en.errors).sort()).toEqual(
-    [...Object.values(DEPENDENCY_ALERTS_DIAGNOSTIC_CODES), DEPENDENCY_ALERTS_NO_REPLY].sort(),
+    [
+      ...Object.values(DEPENDENCY_ALERTS_DIAGNOSTIC_CODES),
+      DEPENDENCY_ALERTS_NO_REPLY,
+    ].sort(),
   );
 });
 

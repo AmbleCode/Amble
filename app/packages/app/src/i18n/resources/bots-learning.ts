@@ -17,7 +17,8 @@ export const botsLearningResources = {
   ar: {
     switch: "التعلّم من محادثاتي",
     hint: "متوقف افتراضيًا. عند التشغيل، تعمل محادثة تعلّم منفصلة وفق الجدول أدناه وتقترح ذكريات ومهارات لتراجعها ضمن «التعلّم المُراجَع». ولا توافق على أي شيء بنفسها.",
-    needsSetup: "لتشغيل هذا الخيار، اختر محادثة تعلّم وجدولًا أدناه ثم احفظ الإعداد.",
+    needsSetup:
+      "لتشغيل هذا الخيار، اختر محادثة تعلّم وجدولًا أدناه ثم احفظ الإعداد.",
     confirmTitle: "التعلّم من محادثاتي؟",
     confirmMessage:
       "وفق جدولها، تقرأ محادثة تعلّم منفصلة ملاحظات البحث التي أرشفتها لهذا Bot وتقترح ذكريات ومهارات. توافق على كل اقتراح أو ترفضه. لا يتغيّر شيء دون موافقتك.",
@@ -44,12 +45,14 @@ export const botsLearningResources = {
     confirmMessage:
       "Selon son planning, une conversation d'apprentissage distincte lit les notes de recherche que vous avez archivées pour ce Bot et propose des souvenirs et des compétences. Vous approuvez ou écartez chacune. Rien ne change sans votre approbation.",
     confirmOn: "Activer",
-    failed: "Impossible de modifier le planning d'apprentissage. Rien n'a été modifié.",
+    failed:
+      "Impossible de modifier le planning d'apprentissage. Rien n'a été modifié.",
   },
   ja: {
     switch: "チャットから学習する",
     hint: "初期設定ではオフです。オンにすると、別の学習用の会話が下のスケジュールで実行され、「レビュー済みの学習」で確認できる記憶とスキルを提案します。自分で承認することはありません。",
-    needsSetup: "オンにするには、下で学習用の会話とスケジュールを選び、設定を保存してください。",
+    needsSetup:
+      "オンにするには、下で学習用の会話とスケジュールを選び、設定を保存してください。",
     confirmTitle: "チャットから学習しますか?",
     confirmMessage:
       "スケジュールに従い、別の学習用の会話がこの Bot のために保存した調査メモを読み、記憶とスキルを提案します。承認または却下はあなたが行います。承認なしでは何も変わりません。",
@@ -75,7 +78,8 @@ export const botsLearningResources = {
     confirmMessage:
       "No horário definido, uma conversa de aprendizado separada lê as notas de pesquisa que você arquivou para este Bot e propõe memórias e habilidades. Você aprova ou dispensa cada uma. Nada muda sem a sua aprovação.",
     confirmOn: "Ativar",
-    failed: "Não foi possível alterar o horário de aprendizado. Nada foi alterado.",
+    failed:
+      "Não foi possível alterar o horário de aprendizado. Nada foi alterado.",
   },
   ru: {
     switch: "Учиться на моих чатах",
@@ -118,7 +122,8 @@ export const botsLearningResources = {
     confirmMessage:
       "Ein separates Lerngespräch liest nach seinem Zeitplan die Forschungsnotizen, die Sie hierfür archiviert haben Bot und schlägt Erinnerungen und Fähigkeiten vor. Sie genehmigen oder lehnen jedes einzelne ab. Ohne Ihre Zustimmung ändert sich nichts.",
     confirmOn: "Einschalten",
-    failed: "Der Lernplan konnte nicht geändert werden. Es wurde nichts geändert.",
+    failed:
+      "Der Lernplan konnte nicht geändert werden. Es wurde nichts geändert.",
   },
   id: {
     switch: "Belajar dari obrolan saya",
@@ -140,7 +145,8 @@ export const botsLearningResources = {
     confirmMessage:
       "Nel suo programma, una conversazione di apprendimento separata legge gli appunti di ricerca che hai archiviato per questo Bot e propone ricordi e abilità. Approvi o respingi ognuno di essi. Niente cambia senza la tua approvazione.",
     confirmOn: "Attiva",
-    failed: "Impossibile modificare il programma di apprendimento. Niente è stato cambiato.",
+    failed:
+      "Impossibile modificare il programma di apprendimento. Niente è stato cambiato.",
   },
   pl: {
     switch: "Ucz się z moich czatów",
@@ -151,7 +157,8 @@ export const botsLearningResources = {
     confirmMessage:
       "W swoim harmonogramie oddzielna rozmowa edukacyjna zawiera notatki z badań, które zarchiwizowałeś w tym celu Bot, oraz proponuje wspomnienia i umiejętności. Zatwierdzasz lub odrzucasz każdy z nich. Nic się nie zmieni bez Twojej zgody.",
     confirmOn: "Włącz",
-    failed: "Nie udało się zmienić harmonogramu zajęć. Nic nie zostało zmienione.",
+    failed:
+      "Nie udało się zmienić harmonogramu zajęć. Nic nie zostało zmienione.",
   },
   tr: {
     switch: "Sohbetlerimden öğrenin",

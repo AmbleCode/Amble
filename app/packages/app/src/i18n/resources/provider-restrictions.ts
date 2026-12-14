@@ -52,7 +52,8 @@ export const providerRestrictionsResources = {
     title: "Aplicam-se restrições do provedor",
     body: "Alguns provedores restringem o compartilhamento ou o empréstimo de acesso. Não compartilhe modelos de provedores com restrições: sua conta pode ser banida. Confira os termos de cada provedor.",
     restricted: "Restrito",
-    restrictedHint: "{{provider}} restringe o compartilhamento ou o empréstimo de acesso.",
+    restrictedHint:
+      "{{provider}} restringe o compartilhamento ou o empréstimo de acesso.",
     termsLink: "Termos do provedor",
     termsLabel: "Termos de serviço de {{provider}}",
   },
@@ -60,7 +61,8 @@ export const providerRestrictionsResources = {
     title: "Действуют ограничения провайдеров",
     body: "Некоторые провайдеры ограничивают передачу или предоставление доступа. Не делитесь моделями провайдеров с ограничениями: ваша учётная запись может быть заблокирована. Изучите условия каждого провайдера.",
     restricted: "Ограничено",
-    restrictedHint: "{{provider}} ограничивает передачу или предоставление доступа.",
+    restrictedHint:
+      "{{provider}} ограничивает передачу или предоставление доступа.",
     termsLink: "Условия провайдера",
     termsLabel: "Условия использования {{provider}}",
   },
@@ -84,7 +86,8 @@ export const providerRestrictionsResources = {
     title: "Es gelten Anbieterbeschränkungen",
     body: "Einige Anbieter schränken das Teilen oder Verleihen des Zugriffs ein. Geben Sie keine Modelle von Anbietern weiter, für die Einschränkungen gelten. Dies kann dazu führen, dass Ihr Konto gesperrt wird. Überprüfen Sie die Bedingungen jedes Anbieters.",
     restricted: "Eingeschränkt",
-    restrictedHint: "{{provider}} schränkt den Zugriff auf das Teilen oder Verleihen ein.",
+    restrictedHint:
+      "{{provider}} schränkt den Zugriff auf das Teilen oder Verleihen ein.",
     termsLink: "Bedingungen des Anbieters",
     termsLabel: "{{provider}} Nutzungsbedingungen",
   },
@@ -100,7 +103,8 @@ export const providerRestrictionsResources = {
     title: "Si applicano restrizioni del fornitore",
     body: "Alcuni fornitori limitano l'accesso alla condivisione o al prestito. Non condividere modelli di fornitori che hanno restrizioni: il tuo account potrebbe essere bannato. Controlla i termini di ciascun fornitore.",
     restricted: "Limitato",
-    restrictedHint: "{{provider}} limita l'accesso alla condivisione o al prestito.",
+    restrictedHint:
+      "{{provider}} limita l'accesso alla condivisione o al prestito.",
     termsLink: "Termini del fornitore",
     termsLabel: "{{provider}} termini di servizio",
   },
@@ -108,7 +112,8 @@ export const providerRestrictionsResources = {
     title: "Obowiązują ograniczenia dostawcy",
     body: "Niektórzy dostawcy ograniczają udostępnianie lub wypożyczanie dostępu. Nie udostępniaj modeli od dostawców, którzy mają ograniczenia: może to spowodować zablokowanie Twojego konta. Sprawdź warunki każdego dostawcy.",
     restricted: "Ograniczony",
-    restrictedHint: "{{provider}} ogranicza udostępnianie lub pożyczanie dostępu.",
+    restrictedHint:
+      "{{provider}} ogranicza udostępnianie lub pożyczanie dostępu.",
     termsLink: "Warunki dostawcy",
     termsLabel: "{{provider}} warunki korzystania z usługi",
   },
@@ -116,7 +121,8 @@ export const providerRestrictionsResources = {
     title: "Sağlayıcı kısıtlamaları geçerlidir",
     body: "Bazı sağlayıcılar erişimi paylaşmayı veya ödünç vermeyi kısıtlar. Kısıtlamaları olan sağlayıcıların modellerini paylaşmayın: hesabınızın yasaklanmasına neden olabilir. Her sağlayıcının şartlarını kontrol edin.",
     restricted: "Sınırlı",
-    restrictedHint: "{{provider}} paylaşımı veya erişimi ödünç vermeyi kısıtlar.",
+    restrictedHint:
+      "{{provider}} paylaşımı veya erişimi ödünç vermeyi kısıtlar.",
     termsLink: "Sağlayıcı şartları",
     termsLabel: "{{provider}} hizmet şartları",
   },

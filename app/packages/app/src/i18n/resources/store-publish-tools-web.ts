@@ -21,7 +21,8 @@ export const storePublishToolsWebResources = {
         unconfirmed: "غير مؤكد",
       },
       blocker: {
-        replit: "لا توجد أداة سطر أوامر للنشر؛ تتم عمليات النشر من مساحة عمل Replit.",
+        replit:
+          "لا توجد أداة سطر أوامر للنشر؛ تتم عمليات النشر من مساحة عمل Replit.",
         ready: "جاهز للنشر من هذا الكمبيوتر.",
         installCli: "ثبّت CLI الخاص بـ {{provider}} على هذا الكمبيوتر.",
         signIn: "سجّل الدخول إلى {{provider}} على كمبيوتر النشر.",
@@ -61,14 +62,16 @@ export const storePublishToolsWebResources = {
         cli: {
           title: "أداة سطر الأوامر",
           available: "الأمر {{command}} متاح على هذا الكمبيوتر.",
-          missing: "CLI الخاص بـ {{provider}} غير مثبّت. يؤدي تثبيته إلى تنزيل الأداة من npm.",
+          missing:
+            "CLI الخاص بـ {{provider}} غير مثبّت. يؤدي تثبيته إلى تنزيل الأداة من npm.",
           install: "تثبيت CLI الخاص بـ {{provider}}",
         },
         account: {
           hint: "سجّل الدخول عبر متصفح المزوّد على كمبيوتر النشر. الاتصال لا ينشر تطبيقك.",
           signedIn:
             "تم تسجيل الدخول إلى CLI الخاص بـ {{provider}} على هذا الكمبيوتر. ستعيد عمليات النشر اللاحقة استخدام هذا الدخول.",
-          tokenSaved: "يستخدم هذا المشروع رمز وصول محفوظًا. سجّل الدخول لاستخدام حساب CLI بدلًا منه.",
+          tokenSaved:
+            "يستخدم هذا المشروع رمز وصول محفوظًا. سجّل الدخول لاستخدام حساب CLI بدلًا منه.",
           title: "حساب المزوّد",
           tokenTitle: "رمز الوصول",
           useSignIn: "استخدام تسجيل الدخول إلى {{provider}}",
@@ -80,7 +83,8 @@ export const storePublishToolsWebResources = {
           choose: "اختيار المشروع الوجهة",
           title: "المشروع الوجهة",
           linked: "مساحة العمل هذه مرتبطة بمشروع لدى المزوّد.",
-          unlinked: "اختر المشروع الذي سيستقبل هذا التطبيق وتحديثاته المستقبلية.",
+          unlinked:
+            "اختر المشروع الذي سيستقبل هذا التطبيق وتحديثاته المستقبلية.",
         },
       },
       token: {
@@ -98,21 +102,27 @@ export const storePublishToolsWebResources = {
         providerProject: "مشروع المزوّد",
         source: "المصدر",
         currentWorkspace: "مساحة العمل الحالية",
-        notice: "تعمل أداة سطر أوامر {{provider}} على كمبيوترك. قد يجعل ذلك النشر متاحًا للعامة.",
+        notice:
+          "تعمل أداة سطر أوامر {{provider}} على كمبيوترك. قد يجعل ذلك النشر متاحًا للعامة.",
         ack: "أفهم أن هذا ينشر المشروع الحالي على {{provider}} وأن النتيجة قد تكون متاحة للعامة.",
         recheck: "تحققت من المزوّد — أعد التحقق",
       },
       connection: {
         opening: "جارٍ فتح إعداد المزوّد...",
-        openFor: "إعداد المزوّد مفتوح لـ {{provider}}. اختر هذا المزوّد لإكماله أو إلغائه.",
+        openFor:
+          "إعداد المزوّد مفتوح لـ {{provider}}. اختر هذا المزوّد لإكماله أو إلغائه.",
         title: "إعداد المزوّد",
         cancel: "إلغاء إعداد المزوّد",
         finished: "اكتمل إعداد المزوّد. راجع الاتصال قبل النشر.",
-        inactive: "لم يعد إعداد المزوّد نشطًا. تحقق من الاتصال قبل بدئه مرة أخرى.",
+        inactive:
+          "لم يعد إعداد المزوّد نشطًا. تحقق من الاتصال قبل بدئه مرة أخرى.",
         failed: "لم يكتمل إعداد المزوّد. تحقق من الاتصال وحاول مرة أخرى.",
-        checkFailed: "تعذّر التحقق من إعداد المزوّد. أعد الاتصال بكمبيوتر النشر وتحقق مرة أخرى.",
-        connectionChanged: "تغيّر الاتصال. تحقق من إعداد المزوّد على الكمبيوتر قبل بدئه مرة أخرى.",
-        confirmFailed: "تعذّر تأكيد إعداد المزوّد. تحقق من الكمبيوتر قبل بدئه مرة أخرى.",
+        checkFailed:
+          "تعذّر التحقق من إعداد المزوّد. أعد الاتصال بكمبيوتر النشر وتحقق مرة أخرى.",
+        connectionChanged:
+          "تغيّر الاتصال. تحقق من إعداد المزوّد على الكمبيوتر قبل بدئه مرة أخرى.",
+        confirmFailed:
+          "تعذّر تأكيد إعداد المزوّد. تحقق من الكمبيوتر قبل بدئه مرة أخرى.",
       },
       deploy: {
         label: "النشر على {{provider}}",
@@ -166,7 +176,8 @@ export const storePublishToolsWebResources = {
         unconfirmed: "Unconfirmed",
       },
       blocker: {
-        replit: "No deploy command-line tool; deployments run from the Replit workspace.",
+        replit:
+          "No deploy command-line tool; deployments run from the Replit workspace.",
         ready: "Ready to deploy from this computer.",
         installCli: "Install the {{provider}} CLI on this computer.",
         signIn: "Sign in to {{provider}} on the publishing computer.",
@@ -194,7 +205,8 @@ export const storePublishToolsWebResources = {
         notConfigured:
           "Replit has no deploy command-line tool. Connect this repository to Replit and use Deploy in the Replit workspace.",
         openReplit: "Open Replit",
-        openFailed: "Couldn't open the browser. Visit replit.com to open your workspace.",
+        openFailed:
+          "Couldn't open the browser. Visit replit.com to open your workspace.",
       },
       checkAgain: "Check again",
       step: {
@@ -227,7 +239,8 @@ export const storePublishToolsWebResources = {
           choose: "Choose destination project",
           title: "Destination project",
           linked: "This workspace is linked to a provider project.",
-          unlinked: "Choose the project that should receive this app and its future updates.",
+          unlinked:
+            "Choose the project that should receive this app and its future updates.",
         },
       },
       token: {
@@ -237,7 +250,8 @@ export const storePublishToolsWebResources = {
         placeholder: "{{provider}} token",
         label: "{{provider}} access token",
         save: "Save token",
-        saveFailed: "Couldn't save the token. Reconnect to your computer and try again.",
+        saveFailed:
+          "Couldn't save the token. Reconnect to your computer and try again.",
       },
       review: {
         title: "Review",
@@ -256,10 +270,12 @@ export const storePublishToolsWebResources = {
           "Provider setup is open for {{provider}}. Select that provider to finish or cancel it.",
         title: "Provider setup",
         cancel: "Cancel provider setup",
-        finished: "Provider setup finished. Review the connection before publishing.",
+        finished:
+          "Provider setup finished. Review the connection before publishing.",
         inactive:
           "Provider setup is no longer active. Check the connection before starting it again.",
-        failed: "Provider setup did not finish. Check the connection and try again.",
+        failed:
+          "Provider setup did not finish. Check the connection and try again.",
         checkFailed:
           "Could not check provider setup. Reconnect to the publishing computer and check again.",
         connectionChanged:
@@ -280,11 +296,13 @@ export const storePublishToolsWebResources = {
         unknown: "Deployment result unknown",
       },
       install: {
-        failed: "Couldn't confirm the installation. Check the requirements, then try again.",
+        failed:
+          "Couldn't confirm the installation. Check the requirements, then try again.",
       },
       connect: {
         title: "Connect to publish",
-        description: "Connect this workspace to your computer, then reopen Publish.",
+        description:
+          "Connect this workspace to your computer, then reopen Publish.",
       },
       inspect: {
         failed: "Could not check hosting providers",
@@ -324,7 +342,8 @@ export const storePublishToolsWebResources = {
         ready: "Listo para desplegar desde este equipo.",
         installCli: "Instala la CLI de {{provider}} en este equipo.",
         signIn: "Inicia sesión en {{provider}} en el equipo de publicación.",
-        saveToken: "Guarda un token de acceso de {{provider}} para este proyecto.",
+        saveToken:
+          "Guarda un token de acceso de {{provider}} para este proyecto.",
         link: "Vincula este proyecto con la herramienta de línea de comandos del proveedor.",
         finish: "Termina la configuración en este equipo.",
       },
@@ -381,8 +400,10 @@ export const storePublishToolsWebResources = {
           change: "Cambiar proyecto de destino",
           choose: "Elegir proyecto de destino",
           title: "Proyecto de destino",
-          linked: "Este espacio de trabajo está vinculado a un proyecto del proveedor.",
-          unlinked: "Elige el proyecto que recibirá esta app y sus futuras actualizaciones.",
+          linked:
+            "Este espacio de trabajo está vinculado a un proyecto del proveedor.",
+          unlinked:
+            "Elige el proyecto que recibirá esta app y sus futuras actualizaciones.",
         },
       },
       token: {
@@ -438,11 +459,13 @@ export const storePublishToolsWebResources = {
         unknown: "Resultado del despliegue desconocido",
       },
       install: {
-        failed: "No se pudo confirmar la instalación. Revisa los requisitos e inténtalo de nuevo.",
+        failed:
+          "No se pudo confirmar la instalación. Revisa los requisitos e inténtalo de nuevo.",
       },
       connect: {
         title: "Conéctate para publicar",
-        description: "Conecta este espacio de trabajo a tu equipo y vuelve a abrir Publicar.",
+        description:
+          "Conecta este espacio de trabajo a tu equipo y vuelve a abrir Publicar.",
       },
       inspect: {
         failed: "No se pudieron comprobar los proveedores de alojamiento",
@@ -481,7 +504,8 @@ export const storePublishToolsWebResources = {
           "Aucun outil de ligne de commande pour déployer ; les déploiements se font depuis l'espace de travail Replit.",
         ready: "Prêt à déployer depuis cet ordinateur.",
         installCli: "Installez la CLI {{provider}} sur cet ordinateur.",
-        signIn: "Connectez-vous à {{provider}} sur l'ordinateur de publication.",
+        signIn:
+          "Connectez-vous à {{provider}} sur l'ordinateur de publication.",
         saveToken: "Enregistrez un jeton d'accès {{provider}} pour ce projet.",
         link: "Liez ce projet avec l'outil de ligne de commande du fournisseur.",
         finish: "Terminez la configuration sur cet ordinateur.",
@@ -494,7 +518,8 @@ export const storePublishToolsWebResources = {
         title: "Commande terminée",
         reportedBy: "Signalé par {{provider}}",
         openSite: "Ouvrir le site",
-        openFailed: "Impossible d'ouvrir le navigateur. Copiez l'URL ci-dessus.",
+        openFailed:
+          "Impossible d'ouvrir le navigateur. Copiez l'URL ci-dessus.",
         unverified:
           "Amble n'a pas vérifié que cette adresse est accessible. Le tableau de bord du fournisseur fait foi pour le site en ligne, son domaine et ses paramètres.",
         reviewAnother: "Examiner un autre déploiement",
@@ -518,7 +543,8 @@ export const storePublishToolsWebResources = {
         },
         cli: {
           title: "Outil de ligne de commande",
-          available: "La commande {{command}} est disponible sur cet ordinateur.",
+          available:
+            "La commande {{command}} est disponible sur cet ordinateur.",
           missing:
             "La CLI {{provider}} n'est pas installée. Son installation télécharge l'outil depuis npm.",
           install: "Installer la CLI {{provider}}",
@@ -540,7 +566,8 @@ export const storePublishToolsWebResources = {
           choose: "Choisir le projet de destination",
           title: "Projet de destination",
           linked: "Cet espace de travail est lié à un projet du fournisseur.",
-          unlinked: "Choisissez le projet qui doit recevoir cette app et ses futures mises à jour.",
+          unlinked:
+            "Choisissez le projet qui doit recevoir cette app et ses futures mises à jour.",
         },
       },
       token: {
@@ -596,11 +623,13 @@ export const storePublishToolsWebResources = {
         unknown: "Résultat du déploiement inconnu",
       },
       install: {
-        failed: "Impossible de confirmer l'installation. Vérifiez les prérequis, puis réessayez.",
+        failed:
+          "Impossible de confirmer l'installation. Vérifiez les prérequis, puis réessayez.",
       },
       connect: {
         title: "Connectez-vous pour publier",
-        description: "Connectez cet espace de travail à votre ordinateur, puis rouvrez Publier.",
+        description:
+          "Connectez cet espace de travail à votre ordinateur, puis rouvrez Publier.",
       },
       inspect: {
         failed: "Impossible de vérifier les hébergeurs",
@@ -638,9 +667,11 @@ export const storePublishToolsWebResources = {
         replit:
           "デプロイ用のコマンドラインツールはありません。デプロイはReplitワークスペースから行います。",
         ready: "このコンピュータからデプロイできます。",
-        installCli: "このコンピュータに{{provider}} CLIをインストールしてください。",
+        installCli:
+          "このコンピュータに{{provider}} CLIをインストールしてください。",
         signIn: "公開用コンピュータで{{provider}}にサインインしてください。",
-        saveToken: "このプロジェクト用に{{provider}}のアクセストークンを保存してください。",
+        saveToken:
+          "このプロジェクト用に{{provider}}のアクセストークンを保存してください。",
         link: "プロバイダーのコマンドラインツールでこのプロジェクトをリンクしてください。",
         finish: "このコンピュータでセットアップを完了してください。",
       },
@@ -697,12 +728,15 @@ export const storePublishToolsWebResources = {
           change: "デプロイ先プロジェクトを変更",
           choose: "デプロイ先プロジェクトを選択",
           title: "デプロイ先プロジェクト",
-          linked: "このワークスペースはプロバイダーのプロジェクトにリンクされています。",
-          unlinked: "このアプリと今後のアップデートを受け取るプロジェクトを選択してください。",
+          linked:
+            "このワークスペースはプロバイダーのプロジェクトにリンクされています。",
+          unlinked:
+            "このアプリと今後のアップデートを受け取るプロジェクトを選択してください。",
         },
       },
       token: {
-        saved: "このコンピュータに、このプロジェクト用のトークンが保存されています。",
+        saved:
+          "このコンピュータに、このプロジェクト用のトークンが保存されています。",
         create:
           "{{provider}}のアクセストークンを作成し、ここに貼り付けてください。.amble/store/に保存され、Ambleにはアップロードされません。",
         placeholder: "{{provider}}トークン",
@@ -728,7 +762,8 @@ export const storePublishToolsWebResources = {
           "{{provider}}のプロバイダーセットアップが開いています。完了またはキャンセルするには、そのプロバイダーを選択してください。",
         title: "プロバイダーのセットアップ",
         cancel: "プロバイダーのセットアップをキャンセル",
-        finished: "プロバイダーのセットアップが完了しました。公開する前に接続を確認してください。",
+        finished:
+          "プロバイダーのセットアップが完了しました。公開する前に接続を確認してください。",
         inactive:
           "プロバイダーのセットアップは有効ではなくなりました。もう一度開始する前に接続を確認してください。",
         failed:
@@ -753,11 +788,13 @@ export const storePublishToolsWebResources = {
         unknown: "デプロイ結果が不明です",
       },
       install: {
-        failed: "インストールを確認できませんでした。要件を確認して、もう一度お試しください。",
+        failed:
+          "インストールを確認できませんでした。要件を確認して、もう一度お試しください。",
       },
       connect: {
         title: "公開するには接続してください",
-        description: "このワークスペースをコンピュータに接続してから、公開を開き直してください。",
+        description:
+          "このワークスペースをコンピュータに接続してから、公開を開き直してください。",
       },
       inspect: {
         failed: "ホスティングプロバイダーを確認できませんでした",
@@ -792,7 +829,8 @@ export const storePublishToolsWebResources = {
         unconfirmed: "확인되지 않음",
       },
       blocker: {
-        replit: "배포용 명령줄 도구가 없습니다. 배포는 Replit 작업 공간에서 진행됩니다.",
+        replit:
+          "배포용 명령줄 도구가 없습니다. 배포는 Replit 작업 공간에서 진행됩니다.",
         ready: "이 컴퓨터에서 배포할 준비가 되었습니다.",
         installCli: "이 컴퓨터에 {{provider}} CLI를 설치하세요.",
         signIn: "게시 컴퓨터에서 {{provider}}에 로그인하세요.",
@@ -820,7 +858,8 @@ export const storePublishToolsWebResources = {
         notConfigured:
           "Replit에는 배포용 명령줄 도구가 없습니다. 이 저장소를 Replit에 연결하고 Replit 작업 공간에서 Deploy를 사용하세요.",
         openReplit: "Replit 열기",
-        openFailed: "브라우저를 열 수 없습니다. replit.com에 접속해 작업 공간을 여세요.",
+        openFailed:
+          "브라우저를 열 수 없습니다. replit.com에 접속해 작업 공간을 여세요.",
       },
       checkAgain: "다시 확인",
       step: {
@@ -863,7 +902,8 @@ export const storePublishToolsWebResources = {
         placeholder: "{{provider}} 토큰",
         label: "{{provider}} 액세스 토큰",
         save: "토큰 저장",
-        saveFailed: "토큰을 저장할 수 없습니다. 컴퓨터에 다시 연결한 뒤 다시 시도하세요.",
+        saveFailed:
+          "토큰을 저장할 수 없습니다. 컴퓨터에 다시 연결한 뒤 다시 시도하세요.",
       },
       review: {
         title: "검토",
@@ -882,15 +922,18 @@ export const storePublishToolsWebResources = {
           "{{provider}}의 공급자 설정이 열려 있습니다. 완료하거나 취소하려면 해당 공급자를 선택하세요.",
         title: "공급자 설정",
         cancel: "공급자 설정 취소",
-        finished: "공급자 설정이 완료되었습니다. 게시하기 전에 연결을 검토하세요.",
+        finished:
+          "공급자 설정이 완료되었습니다. 게시하기 전에 연결을 검토하세요.",
         inactive:
           "공급자 설정이 더 이상 활성 상태가 아닙니다. 다시 시작하기 전에 연결을 확인하세요.",
-        failed: "공급자 설정이 완료되지 않았습니다. 연결을 확인한 뒤 다시 시도하세요.",
+        failed:
+          "공급자 설정이 완료되지 않았습니다. 연결을 확인한 뒤 다시 시도하세요.",
         checkFailed:
           "공급자 설정을 확인할 수 없습니다. 게시 컴퓨터에 다시 연결한 뒤 다시 확인하세요.",
         connectionChanged:
           "연결이 변경되었습니다. 다시 시작하기 전에 컴퓨터에서 공급자 설정을 확인하세요.",
-        confirmFailed: "공급자 설정을 확인할 수 없습니다. 다시 시작하기 전에 컴퓨터를 확인하세요.",
+        confirmFailed:
+          "공급자 설정을 확인할 수 없습니다. 다시 시작하기 전에 컴퓨터를 확인하세요.",
       },
       deploy: {
         label: "{{provider}}에 배포",
@@ -905,7 +948,8 @@ export const storePublishToolsWebResources = {
         unknown: "배포 결과 알 수 없음",
       },
       install: {
-        failed: "설치를 확인할 수 없습니다. 요구 사항을 확인한 뒤 다시 시도하세요.",
+        failed:
+          "설치를 확인할 수 없습니다. 요구 사항을 확인한 뒤 다시 시도하세요.",
       },
       connect: {
         title: "게시하려면 연결하세요",
@@ -949,7 +993,8 @@ export const storePublishToolsWebResources = {
         ready: "Pronto para implantar a partir deste computador.",
         installCli: "Instale a CLI do {{provider}} neste computador.",
         signIn: "Faça login no {{provider}} no computador de publicação.",
-        saveToken: "Salve um token de acesso do {{provider}} para este projeto.",
+        saveToken:
+          "Salve um token de acesso do {{provider}} para este projeto.",
         link: "Vincule este projeto à ferramenta de linha de comando do provedor.",
         finish: "Conclua a configuração neste computador.",
       },
@@ -1007,7 +1052,8 @@ export const storePublishToolsWebResources = {
           choose: "Escolher projeto de destino",
           title: "Projeto de destino",
           linked: "Este workspace está vinculado a um projeto do provedor.",
-          unlinked: "Escolha o projeto que deve receber este app e suas próximas atualizações.",
+          unlinked:
+            "Escolha o projeto que deve receber este app e suas próximas atualizações.",
         },
       },
       token: {
@@ -1037,7 +1083,8 @@ export const storePublishToolsWebResources = {
           "A configuração do provedor está aberta para {{provider}}. Selecione esse provedor para concluir ou cancelar.",
         title: "Configuração do provedor",
         cancel: "Cancelar configuração do provedor",
-        finished: "A configuração do provedor foi concluída. Revise a conexão antes de publicar.",
+        finished:
+          "A configuração do provedor foi concluída. Revise a conexão antes de publicar.",
         inactive:
           "A configuração do provedor não está mais ativa. Verifique a conexão antes de iniciá-la novamente.",
         failed:
@@ -1067,7 +1114,8 @@ export const storePublishToolsWebResources = {
       },
       connect: {
         title: "Conecte-se para publicar",
-        description: "Conecte este workspace ao seu computador e reabra Publicar.",
+        description:
+          "Conecte este workspace ao seu computador e reabra Publicar.",
       },
       inspect: {
         failed: "Não foi possível verificar os provedores de hospedagem",
@@ -1144,7 +1192,8 @@ export const storePublishToolsWebResources = {
         cli: {
           title: "Инструмент командной строки",
           available: "Команда {{command}} доступна на этом компьютере.",
-          missing: "CLI {{provider}} не установлен. При установке инструмент загружается из npm.",
+          missing:
+            "CLI {{provider}} не установлен. При установке инструмент загружается из npm.",
           install: "Установить CLI {{provider}}",
         },
         account: {
@@ -1195,10 +1244,12 @@ export const storePublishToolsWebResources = {
           "Настройка провайдера открыта для {{provider}}. Выберите этого провайдера, чтобы завершить или отменить её.",
         title: "Настройка провайдера",
         cancel: "Отменить настройку провайдера",
-        finished: "Настройка провайдера завершена. Проверьте подключение перед публикацией.",
+        finished:
+          "Настройка провайдера завершена. Проверьте подключение перед публикацией.",
         inactive:
           "Настройка провайдера больше не активна. Проверьте подключение, прежде чем запускать её снова.",
-        failed: "Настройка провайдера не завершена. Проверьте подключение и повторите попытку.",
+        failed:
+          "Настройка провайдера не завершена. Проверьте подключение и повторите попытку.",
         checkFailed:
           "Не удалось проверить настройку провайдера. Переподключитесь к компьютеру для публикации и проверьте снова.",
         connectionChanged:
@@ -1219,11 +1270,13 @@ export const storePublishToolsWebResources = {
         unknown: "Результат развёртывания неизвестен",
       },
       install: {
-        failed: "Не удалось подтвердить установку. Проверьте требования и повторите попытку.",
+        failed:
+          "Не удалось подтвердить установку. Проверьте требования и повторите попытку.",
       },
       connect: {
         title: "Подключитесь для публикации",
-        description: "Подключите эту рабочую область к компьютеру и снова откройте «Публикация».",
+        description:
+          "Подключите эту рабочую область к компьютеру и снова откройте «Публикация».",
       },
       inspect: {
         failed: "Не удалось проверить провайдеров хостинга",
@@ -1235,7 +1288,8 @@ export const storePublishToolsWebResources = {
         hint: "Этот компьютер не сообщил ни о Vercel, ни о Netlify, ни о Railway, ни о Replit для этого проекта.",
       },
       title: "Веб-хостинг",
-      subtitle: "Развёртывайте веб-приложение через поддерживаемого провайдера.",
+      subtitle:
+        "Развёртывайте веб-приложение через поддерживаемого провайдера.",
       providers: "Провайдер хостинга",
     },
   },
@@ -1321,7 +1375,8 @@ export const storePublishToolsWebResources = {
           choose: "Вибрати проєкт призначення",
           title: "Проєкт призначення",
           linked: "Цей робочий простір пов'язано з проєктом провайдера.",
-          unlinked: "Виберіть проєкт, який отримуватиме цей застосунок і його майбутні оновлення.",
+          unlinked:
+            "Виберіть проєкт, який отримуватиме цей застосунок і його майбутні оновлення.",
         },
       },
       token: {
@@ -1331,7 +1386,8 @@ export const storePublishToolsWebResources = {
         placeholder: "Токен {{provider}}",
         label: "Токен доступу {{provider}}",
         save: "Зберегти токен",
-        saveFailed: "Не вдалося зберегти токен. Перепідключіться до комп'ютера й повторіть спробу.",
+        saveFailed:
+          "Не вдалося зберегти токен. Перепідключіться до комп'ютера й повторіть спробу.",
       },
       review: {
         title: "Перевірка",
@@ -1350,10 +1406,12 @@ export const storePublishToolsWebResources = {
           "Налаштування провайдера відкрито для {{provider}}. Виберіть цього провайдера, щоб завершити або скасувати його.",
         title: "Налаштування провайдера",
         cancel: "Скасувати налаштування провайдера",
-        finished: "Налаштування провайдера завершено. Перевірте підключення перед публікацією.",
+        finished:
+          "Налаштування провайдера завершено. Перевірте підключення перед публікацією.",
         inactive:
           "Налаштування провайдера більше не активне. Перевірте підключення, перш ніж запускати його знову.",
-        failed: "Налаштування провайдера не завершено. Перевірте підключення й повторіть спробу.",
+        failed:
+          "Налаштування провайдера не завершено. Перевірте підключення й повторіть спробу.",
         checkFailed:
           "Не вдалося перевірити налаштування провайдера. Перепідключіться до комп'ютера для публікації й перевірте ще раз.",
         connectionChanged:
@@ -1374,11 +1432,13 @@ export const storePublishToolsWebResources = {
         unknown: "Результат розгортання невідомий",
       },
       install: {
-        failed: "Не вдалося підтвердити встановлення. Перевірте вимоги й повторіть спробу.",
+        failed:
+          "Не вдалося підтвердити встановлення. Перевірте вимоги й повторіть спробу.",
       },
       connect: {
         title: "Підключіться для публікації",
-        description: "Підключіть цей робочий простір до комп'ютера й знову відкрийте «Публікація».",
+        description:
+          "Підключіть цей робочий простір до комп'ютера й знову відкрийте «Публікація».",
       },
       inspect: {
         failed: "Не вдалося перевірити провайдерів хостингу",
@@ -1429,7 +1489,8 @@ export const storePublishToolsWebResources = {
         reportedBy: "由 {{provider}} 报告",
         openSite: "打开网站",
         openFailed: "无法打开浏览器。请复制上方的网址。",
-        unverified: "Amble 尚未检查此地址是否可访问。在线网站、域名及其设置以提供商控制台为准。",
+        unverified:
+          "Amble 尚未检查此地址是否可访问。在线网站、域名及其设置以提供商控制台为准。",
         reviewAnother: "查看其他部署",
       },
       guided: {
@@ -1456,7 +1517,8 @@ export const storePublishToolsWebResources = {
         },
         account: {
           hint: "请在发布用的电脑上通过提供商的浏览器登录。连接不会发布你的应用。",
-          signedIn: "这台电脑上的 {{provider}} CLI 已登录。之后的发布会沿用此登录。",
+          signedIn:
+            "这台电脑上的 {{provider}} CLI 已登录。之后的发布会沿用此登录。",
           tokenSaved: "此项目使用已保存的访问令牌。登录后可改用 CLI 账户。",
           title: "提供商账户",
           tokenTitle: "访问令牌",
@@ -1487,13 +1549,15 @@ export const storePublishToolsWebResources = {
         providerProject: "提供商项目",
         source: "来源",
         currentWorkspace: "当前工作区",
-        notice: "{{provider}} 命令行工具将在你的电脑上运行。这可能会使部署公开可访问。",
+        notice:
+          "{{provider}} 命令行工具将在你的电脑上运行。这可能会使部署公开可访问。",
         ack: "我了解这会把当前项目部署到 {{provider}}，且结果可能公开可访问。",
         recheck: "我已检查提供商：重新检查",
       },
       connection: {
         opening: "正在打开提供商设置...",
-        openFor: "已为 {{provider}} 打开提供商设置。请选择该提供商以完成或取消设置。",
+        openFor:
+          "已为 {{provider}} 打开提供商设置。请选择该提供商以完成或取消设置。",
         title: "提供商设置",
         cancel: "取消提供商设置",
         finished: "提供商设置已完成。发布前请检查连接。",
@@ -1558,8 +1622,10 @@ export const storePublishToolsWebResources = {
           "Kein Bereitstellungsbefehlszeilentool; Bereitstellungen werden über den Replit-Arbeitsbereich ausgeführt.",
         ready: "Bereit zur Bereitstellung von diesem Computer aus.",
         installCli: "Installieren Sie {{provider}} CLI auf diesem Computer.",
-        signIn: "Melden Sie sich auf dem Veröffentlichungscomputer bei {{provider}} an.",
-        saveToken: "Speichern Sie ein {{provider}}-Zugriffstoken für dieses Projekt.",
+        signIn:
+          "Melden Sie sich auf dem Veröffentlichungscomputer bei {{provider}} an.",
+        saveToken:
+          "Speichern Sie ein {{provider}}-Zugriffstoken für dieses Projekt.",
         link: "Verknüpfen Sie dieses Projekt mit dem Befehlszeilentool des Anbieters.",
         finish: "Beenden Sie die Einrichtung auf diesem Computer.",
       },
@@ -1571,7 +1637,8 @@ export const storePublishToolsWebResources = {
         title: "Befehl beendet",
         reportedBy: "Gemeldet von {{provider}}",
         openSite: "Website öffnen",
-        openFailed: "Der Browser konnte nicht geöffnet werden. Kopieren Sie URL oben.",
+        openFailed:
+          "Der Browser konnte nicht geöffnet werden. Kopieren Sie URL oben.",
         unverified:
           "Amble hat nicht überprüft, ob diese Adresse erreichbar ist. Das Anbieter-Dashboard ist die Quelle der Wahrheit für die Live-Site, ihre Domain und ihre Einstellungen.",
         reviewAnother: "Überprüfen Sie eine andere Bereitstellung",
@@ -1595,7 +1662,8 @@ export const storePublishToolsWebResources = {
         },
         cli: {
           title: "Befehlszeilentool",
-          available: "Der Befehl {{command}} ist auf diesem Computer verfügbar.",
+          available:
+            "Der Befehl {{command}} ist auf diesem Computer verfügbar.",
           missing:
             "Das {{provider}} CLI ist nicht installiert. Durch die Installation wird das Tool von npm heruntergeladen.",
           install: "Installieren Sie die {{provider}} CLI",
@@ -1616,13 +1684,15 @@ export const storePublishToolsWebResources = {
           change: "Zielprojekt ändern",
           choose: "Wählen Sie das Zielprojekt",
           title: "Zielprojekt",
-          linked: "Dieser Arbeitsbereich ist mit einem Anbieterprojekt verknüpft.",
+          linked:
+            "Dieser Arbeitsbereich ist mit einem Anbieterprojekt verknüpft.",
           unlinked:
             "Wählen Sie das Projekt aus, das diese App und ihre zukünftigen Updates erhalten soll.",
         },
       },
       token: {
-        saved: "Für dieses Projekt wird auf diesem Computer ein Token gespeichert.",
+        saved:
+          "Für dieses Projekt wird auf diesem Computer ein Token gespeichert.",
         create:
           "Erstellen Sie ein {{provider}}-Zugriffstoken und fügen Sie es dann hier ein. Es wird unter .amble/store/ gespeichert und niemals auf Amble hochgeladen.",
         placeholder: "{{provider}}-Token",
@@ -1640,7 +1710,8 @@ export const storePublishToolsWebResources = {
         notice:
           "Das Befehlszeilentool {{provider}} wird auf Ihrem Computer ausgeführt. Dadurch kann die Bereitstellung öffentlich zugänglich gemacht werden.",
         ack: "Ich verstehe, dass dadurch das aktuelle Projekt auf {{provider}} bereitgestellt wird und das Ergebnis öffentlich zugänglich sein kann.",
-        recheck: "Ich habe den Anbieter überprüft – überprüfen Sie ihn noch einmal",
+        recheck:
+          "Ich habe den Anbieter überprüft – überprüfen Sie ihn noch einmal",
       },
       connection: {
         opening: "Provider-Setup wird geöffnet...",
@@ -1664,8 +1735,10 @@ export const storePublishToolsWebResources = {
       deploy: {
         label: "Bereitstellen auf {{provider}}",
         deploying: "Bereitstellung...",
-        checkFirst: "Überprüfen Sie den Anbieter, bevor Sie es erneut versuchen",
-        confirmHint: "Bestätigen Sie den obigen Hinweis, um Deploy zu aktivieren.",
+        checkFirst:
+          "Überprüfen Sie den Anbieter, bevor Sie es erneut versuchen",
+        confirmHint:
+          "Bestätigen Sie den obigen Hinweis, um Deploy zu aktivieren.",
         unknown:
           "Das Ergebnis ist unbekannt. Die Bereitstellung wird möglicherweise noch ausgeführt. Überprüfen Sie das Anbieter-Dashboard, bevor Sie es erneut versuchen.",
       },
@@ -1692,7 +1765,8 @@ export const storePublishToolsWebResources = {
         hint: "Dieser Computer hat für dieses Projekt weder Vercel, Netlify, Railway noch Replit gemeldet.",
       },
       title: "Webhosting",
-      subtitle: "Stellen Sie Ihre Web-App über einen unterstützten Anbieter bereit.",
+      subtitle:
+        "Stellen Sie Ihre Web-App über einen unterstützten Anbieter bereit.",
       providers: "Hosting-Anbieter",
     },
   },
@@ -1757,7 +1831,8 @@ export const storePublishToolsWebResources = {
         cli: {
           title: "Alat baris perintah",
           available: "Perintah {{command}} tersedia di komputer ini.",
-          missing: "{{provider}} CLI tidak diinstal. Menginstalnya akan mengunduh alat dari npm.",
+          missing:
+            "{{provider}} CLI tidak diinstal. Menginstalnya akan mengunduh alat dari npm.",
           install: "Pasang {{provider}} CLI",
         },
         account: {
@@ -1808,9 +1883,12 @@ export const storePublishToolsWebResources = {
           "Penyiapan penyedia terbuka untuk {{provider}}. Pilih penyedia itu untuk menyelesaikan atau membatalkannya.",
         title: "Pengaturan penyedia",
         cancel: "Batalkan pengaturan penyedia",
-        finished: "Penyiapan penyedia selesai. Tinjau koneksi sebelum dipublikasikan.",
-        inactive: "Penyiapan penyedia tidak lagi aktif. Periksa koneksi sebelum memulainya lagi.",
-        failed: "Penyiapan penyedia belum selesai. Periksa koneksi dan coba lagi.",
+        finished:
+          "Penyiapan penyedia selesai. Tinjau koneksi sebelum dipublikasikan.",
+        inactive:
+          "Penyiapan penyedia tidak lagi aktif. Periksa koneksi sebelum memulainya lagi.",
+        failed:
+          "Penyiapan penyedia belum selesai. Periksa koneksi dan coba lagi.",
         checkFailed:
           "Tidak dapat memeriksa penyiapan penyedia. Sambungkan kembali ke komputer penerbitan dan periksa lagi.",
         connectionChanged:
@@ -1822,7 +1900,8 @@ export const storePublishToolsWebResources = {
         label: "Terapkan ke {{provider}}",
         deploying: "Menyebarkan...",
         checkFirst: "Periksa penyedia sebelum mencoba lagi",
-        confirmHint: "Konfirmasikan pemberitahuan di atas untuk mengaktifkan Deploy.",
+        confirmHint:
+          "Konfirmasikan pemberitahuan di atas untuk mengaktifkan Deploy.",
         unknown:
           "Hasilnya tidak diketahui. Penerapannya mungkin masih berjalan. Periksa dasbor penyedia sebelum mencoba lagi.",
       },
@@ -1831,11 +1910,13 @@ export const storePublishToolsWebResources = {
         unknown: "Hasil penerapan tidak diketahui",
       },
       install: {
-        failed: "Tidak dapat mengonfirmasi pemasangan. Periksa persyaratannya, lalu coba lagi.",
+        failed:
+          "Tidak dapat mengonfirmasi pemasangan. Periksa persyaratannya, lalu coba lagi.",
       },
       connect: {
         title: "Hubungkan untuk mempublikasikan",
-        description: "Hubungkan ruang kerja ini ke komputer Anda, lalu buka kembali Publikasikan.",
+        description:
+          "Hubungkan ruang kerja ini ke komputer Anda, lalu buka kembali Publikasikan.",
       },
       inspect: {
         failed: "Tidak dapat memeriksa penyedia hosting",
@@ -1847,7 +1928,8 @@ export const storePublishToolsWebResources = {
         hint: "Komputer ini tidak melaporkan Vercel, Netlify, Railway, atau Replit untuk proyek ini.",
       },
       title: "hosting web",
-      subtitle: "Terapkan aplikasi web Anda menggunakan penyedia yang didukung.",
+      subtitle:
+        "Terapkan aplikasi web Anda menggunakan penyedia yang didukung.",
       providers: "Penyedia hosting",
     },
   },
@@ -1875,7 +1957,8 @@ export const storePublishToolsWebResources = {
         ready: "Ready to deploy from this computer.",
         installCli: "Install the {{provider}} CLI on this computer.",
         signIn: "Sign in to {{provider}} on the publishing computer.",
-        saveToken: "Salva un token di accesso {{provider}} per questo progetto.",
+        saveToken:
+          "Salva un token di accesso {{provider}} per questo progetto.",
         link: "Collega questo progetto con lo strumento da riga di comando del provider.",
         finish: "Completa la configurazione su questo computer.",
       },
@@ -1932,7 +2015,8 @@ export const storePublishToolsWebResources = {
           change: "Cambia progetto di destinazione",
           choose: "Scegli il progetto di destinazione",
           title: "Progetto di destinazione",
-          linked: "Questa area di lavoro è collegata a un progetto del provider.",
+          linked:
+            "Questa area di lavoro è collegata a un progetto del provider.",
           unlinked:
             "Scegli il progetto che dovrebbe ricevere questa app e i suoi futuri aggiornamenti.",
         },
@@ -1944,7 +2028,8 @@ export const storePublishToolsWebResources = {
         placeholder: "{{provider}} gettone",
         label: "{{provider}} token di accesso",
         save: "Salva token",
-        saveFailed: "Impossibile salvare il token. Riconnettiti al computer e riprova.",
+        saveFailed:
+          "Impossibile salvare il token. Riconnettiti al computer e riprova.",
       },
       review: {
         title: "Revisione",
@@ -1989,11 +2074,13 @@ export const storePublishToolsWebResources = {
         unknown: "Risultato della distribuzione sconosciuto",
       },
       install: {
-        failed: "Impossibile confermare l'installazione. Controlla i requisiti e riprova.",
+        failed:
+          "Impossibile confermare l'installazione. Controlla i requisiti e riprova.",
       },
       connect: {
         title: "Connettiti per pubblicare",
-        description: "Connetti quest'area di lavoro al tuo computer, quindi riapri Pubblica.",
+        description:
+          "Connetti quest'area di lavoro al tuo computer, quindi riapri Pubblica.",
       },
       inspect: {
         failed: "Impossibile controllare i provider di hosting",
@@ -2005,7 +2092,8 @@ export const storePublishToolsWebResources = {
         hint: "Questo computer non ha segnalato alcun Vercel, Netlify, Railway o Replit per questo progetto.",
       },
       title: "Hosting Web",
-      subtitle: "Distribuisci la tua app Web utilizzando un provider supportato.",
+      subtitle:
+        "Distribuisci la tua app Web utilizzando un provider supportato.",
       providers: "Fornitore di hosting",
     },
   },
@@ -2148,7 +2236,8 @@ export const storePublishToolsWebResources = {
         unknown: "Wynik wdrożenia nieznany",
       },
       install: {
-        failed: "Nie udało się potwierdzić instalacji. Sprawdź wymagania i spróbuj ponownie.",
+        failed:
+          "Nie udało się potwierdzić instalacji. Sprawdź wymagania i spróbuj ponownie.",
       },
       connect: {
         title: "Połącz się, aby opublikować",
@@ -2165,7 +2254,8 @@ export const storePublishToolsWebResources = {
         hint: "Ten komputer nie zgłosił żadnego oprogramowania Vercel, Netlify, Railway ani Replit dla tego projektu.",
       },
       title: "Hosting internetowy",
-      subtitle: "Wdróż aplikację internetową, korzystając z obsługiwanego dostawcy.",
+      subtitle:
+        "Wdróż aplikację internetową, korzystając z obsługiwanego dostawcy.",
       providers: "Dostawca hostingu",
     },
   },
@@ -2217,7 +2307,8 @@ export const storePublishToolsWebResources = {
         notConfigured:
           "Replit'in dağıtım komut satırı aracı yoktur. Bu depoyu Replit'e bağlayın ve Replit çalışma alanında Dağıt'ı kullanın.",
         openReplit: "Tekrarlamayı Aç",
-        openFailed: "Tarayıcı açılamadı. Çalışma alanınızı açmak için replit.com'u ziyaret edin.",
+        openFailed:
+          "Tarayıcı açılamadı. Çalışma alanınızı açmak için replit.com'u ziyaret edin.",
       },
       checkAgain: "Yeniden denetle",
       step: {
@@ -2229,7 +2320,8 @@ export const storePublishToolsWebResources = {
         cli: {
           title: "Komut satırı aracı",
           available: "Bu bilgisayarda {{command}} komutu mevcut.",
-          missing: "{{provider}} CLI kurulu değil. Bunu yüklemek, aracı npm adresinden indirir.",
+          missing:
+            "{{provider}} CLI kurulu değil. Bunu yüklemek, aracı npm adresinden indirir.",
           install: "{{provider}} CLI'ı yükleyin",
         },
         account: {
@@ -2249,7 +2341,8 @@ export const storePublishToolsWebResources = {
           choose: "Hedef projeyi seçin",
           title: "Hedef proje",
           linked: "Bu çalışma alanı bir sağlayıcı projesine bağlı.",
-          unlinked: "Bu uygulamayı ve gelecekteki güncellemelerini alması gereken projeyi seçin.",
+          unlinked:
+            "Bu uygulamayı ve gelecekteki güncellemelerini alması gereken projeyi seçin.",
         },
       },
       token: {
@@ -2259,7 +2352,8 @@ export const storePublishToolsWebResources = {
         placeholder: "{{provider}} belirteci",
         label: "{{provider}} erişim jetonu",
         save: "Token'ı kaydet",
-        saveFailed: "Jeton kaydedilemedi. Bilgisayarınıza yeniden bağlanın ve tekrar deneyin.",
+        saveFailed:
+          "Jeton kaydedilemedi. Bilgisayarınıza yeniden bağlanın ve tekrar deneyin.",
       },
       review: {
         title: "İnceleme",
@@ -2278,10 +2372,12 @@ export const storePublishToolsWebResources = {
           "Sağlayıcı kurulumu {{provider}} için açık. Bitirmek veya iptal etmek için o sağlayıcıyı seçin.",
         title: "Sağlayıcı kurulumu",
         cancel: "Sağlayıcı kurulumunu iptal et",
-        finished: "Sağlayıcı kurulumu tamamlandı. Yayınlamadan önce bağlantıyı inceleyin.",
+        finished:
+          "Sağlayıcı kurulumu tamamlandı. Yayınlamadan önce bağlantıyı inceleyin.",
         inactive:
           "Sağlayıcı kurulumu artık etkin değil. Tekrar başlatmadan önce bağlantıyı kontrol edin.",
-        failed: "Sağlayıcı kurulumu tamamlanmadı. Bağlantıyı kontrol edip tekrar deneyin.",
+        failed:
+          "Sağlayıcı kurulumu tamamlanmadı. Bağlantıyı kontrol edip tekrar deneyin.",
         checkFailed:
           "Sağlayıcı kurulumu kontrol edilemedi. Yayınlama bilgisayarına yeniden bağlanın ve tekrar kontrol edin.",
         connectionChanged:
@@ -2293,7 +2389,8 @@ export const storePublishToolsWebResources = {
         label: "{{provider}}'a dağıt",
         deploying: "Dağıtılıyor...",
         checkFirst: "Yeniden denemeden önce sağlayıcıyı kontrol edin",
-        confirmHint: "Dağıtımı etkinleştirmek için yukarıdaki bildirimi onaylayın.",
+        confirmHint:
+          "Dağıtımı etkinleştirmek için yukarıdaki bildirimi onaylayın.",
         unknown:
           "Sonuç bilinmiyor. Dağıtım hâlâ çalışıyor olabilir. Tekrar denemeden önce sağlayıcı kontrol panelini kontrol edin.",
       },
@@ -2302,7 +2399,8 @@ export const storePublishToolsWebResources = {
         unknown: "Dağıtım sonucu bilinmiyor",
       },
       install: {
-        failed: "Kurulum onaylanamadı. Gereksinimleri kontrol edip tekrar deneyin.",
+        failed:
+          "Kurulum onaylanamadı. Gereksinimleri kontrol edip tekrar deneyin.",
       },
       connect: {
         title: "Yayınlamak için bağlanın",
@@ -2319,7 +2417,8 @@ export const storePublishToolsWebResources = {
         hint: "Bu bilgisayar bu proje için Vercel, Netlify, Demiryolu veya Replit'ten hiçbirini bildirmedi.",
       },
       title: "Web barındırma",
-      subtitle: "Web uygulamanızı desteklenen bir sağlayıcı kullanarak dağıtın.",
+      subtitle:
+        "Web uygulamanızı desteklenen bir sağlayıcı kullanarak dağıtın.",
       providers: "Barındırma sağlayıcısı",
     },
   },
@@ -2351,7 +2450,8 @@ export const storePublishToolsWebResources = {
         finish: "在此計算機上完成設定。",
       },
       error: {
-        request: "計算機無法完成此要求。檢查其連線和您的發布存取權限，然後再試一次。",
+        request:
+          "計算機無法完成此要求。檢查其連線和您的發布存取權限，然後再試一次。",
       },
       result: {
         title: "命令完成",
@@ -2417,20 +2517,23 @@ export const storePublishToolsWebResources = {
         providerProject: "提供者項目",
         source: "來源",
         currentWorkspace: "目前工作空間",
-        notice: "{{provider}} 命令列工具在您的電腦上運作。這可以使部署可公開存取。",
+        notice:
+          "{{provider}} 命令列工具在您的電腦上運作。這可以使部署可公開存取。",
         ack: "據我所知，這會將當前專案部署到 {{provider}}，並且結果可以公開存取。",
         recheck: "我檢查了提供者 — 重新檢查",
       },
       connection: {
         opening: "開啟提供者設定...",
-        openFor: "提供者設定已對 {{provider}} 開放。選擇該提供者以完成或取消它。",
+        openFor:
+          "提供者設定已對 {{provider}} 開放。選擇該提供者以完成或取消它。",
         title: "提供者設定",
         cancel: "取消提供者設定",
         finished: "提供者設定完成。發布前檢查連線。",
         inactive: "提供者設定不再有效。再次啟動前請檢查連線。",
         failed: "提供者設定未完成。檢查連接並重試。",
         checkFailed: "無法檢查提供者設定。重新連接到發布電腦並再次檢查。",
-        connectionChanged: "連接發生了變化。再次啟動之前請檢查電腦上的提供者設定。",
+        connectionChanged:
+          "連接發生了變化。再次啟動之前請檢查電腦上的提供者設定。",
         confirmFailed: "無法確認提供者設定。再次啟動之前檢查計算機。",
       },
       deploy: {

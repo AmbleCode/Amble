@@ -29,13 +29,16 @@ const en = {
   done: "Done",
   unavailable:
     "Chat sharing needs a newer version on this computer. Update it to share chats. (CHAT_SHARE_UNAVAILABLE)",
-  limit: "This chat already has the most active codes. Stop sharing one first. (CHAT_SHARE_LIMIT)",
-  failed: "Could not update sharing. Your chat is unchanged. (CHAT_SHARE_FAILED)",
+  limit:
+    "This chat already has the most active codes. Stop sharing one first. (CHAT_SHARE_LIMIT)",
+  failed:
+    "Could not update sharing. Your chat is unchanged. (CHAT_SHARE_FAILED)",
   hostedLabel: "Also let my other computers read it",
   hostedDetail:
     "Uploads an encrypted copy to your account's service so a computer that isn't connected to this one can read it. Only the code opens it. The copy is a snapshot and is deleted when the code ends.",
   hostedBadge: "Other computers",
-  signIn: "Sign in to your account to share with other computers. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+  signIn:
+    "Sign in to your account to share with other computers. (CHAT_SHARE_SIGN_IN_REQUIRED)",
 };
 
 type Copy = typeof en;
@@ -71,13 +74,15 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     done: "تم",
     unavailable:
       "تتطلب مشاركة المحادثة إصدارًا أحدث على هذا الكمبيوتر. حدّثه لمشاركة المحادثات. (CHAT_SHARE_UNAVAILABLE)",
-    limit: "لدى هذه المحادثة أقصى عدد من الرموز النشطة. أوقف مشاركة أحدها أولًا. (CHAT_SHARE_LIMIT)",
+    limit:
+      "لدى هذه المحادثة أقصى عدد من الرموز النشطة. أوقف مشاركة أحدها أولًا. (CHAT_SHARE_LIMIT)",
     failed: "تعذر تحديث المشاركة. لم تتغير المحادثة. (CHAT_SHARE_FAILED)",
     hostedLabel: "السماح لأجهزتي الأخرى بقراءتها أيضًا",
     hostedDetail:
       "يرفع نسخة مشفّرة إلى خدمة حسابك ليتمكن كمبيوتر غير متصل بهذا الكمبيوتر من قراءتها. لا يفتحها إلا الرمز. النسخة لقطة وتُحذف عند انتهاء الرمز.",
     hostedBadge: "أجهزة أخرى",
-    signIn: "سجّل الدخول إلى حسابك للمشاركة مع أجهزة أخرى. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn:
+      "سجّل الدخول إلى حسابك للمشاركة مع أجهزة أخرى. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   es: {
     menu: "Compartir chat",
@@ -110,7 +115,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "Compartir chats requiere una versión más reciente en este equipo. Actualízalo para compartir. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Este chat ya tiene el máximo de códigos activos. Deja de compartir uno primero. (CHAT_SHARE_LIMIT)",
-    failed: "No se pudo actualizar el uso compartido. Tu chat no cambió. (CHAT_SHARE_FAILED)",
+    failed:
+      "No se pudo actualizar el uso compartido. Tu chat no cambió. (CHAT_SHARE_FAILED)",
     hostedLabel: "Permitir también que mis otros equipos lo lean",
     hostedDetail:
       "Sube una copia cifrada al servicio de tu cuenta para que un equipo no conectado a este pueda leerla. Solo el código la abre. La copia es una instantánea y se elimina cuando termina el código.",
@@ -189,7 +195,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "チャットの共有には、このコンピュータのより新しいバージョンが必要です。更新してください。(CHAT_SHARE_UNAVAILABLE)",
     limit:
       "このチャットの有効なコードは上限に達しています。先に1つ共有を停止してください。(CHAT_SHARE_LIMIT)",
-    failed: "共有を更新できませんでした。チャットは変更されていません。(CHAT_SHARE_FAILED)",
+    failed:
+      "共有を更新できませんでした。チャットは変更されていません。(CHAT_SHARE_FAILED)",
     hostedLabel: "他のコンピュータからも読めるようにする",
     hostedDetail:
       "暗号化したコピーをアカウントのサービスにアップロードし、このコンピュータと接続していないコンピュータでも読めるようにします。開けるのはコードだけです。コピーはスナップショットで、コードの終了時に削除されます。",
@@ -226,13 +233,16 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     done: "완료",
     unavailable:
       "채팅 공유에는 이 컴퓨터의 더 최신 버전이 필요합니다. 업데이트한 뒤 공유하세요. (CHAT_SHARE_UNAVAILABLE)",
-    limit: "이 채팅의 활성 코드가 최대치입니다. 먼저 하나의 공유를 중지하세요. (CHAT_SHARE_LIMIT)",
-    failed: "공유를 업데이트할 수 없습니다. 채팅은 변경되지 않았습니다. (CHAT_SHARE_FAILED)",
+    limit:
+      "이 채팅의 활성 코드가 최대치입니다. 먼저 하나의 공유를 중지하세요. (CHAT_SHARE_LIMIT)",
+    failed:
+      "공유를 업데이트할 수 없습니다. 채팅은 변경되지 않았습니다. (CHAT_SHARE_FAILED)",
     hostedLabel: "내 다른 컴퓨터에서도 읽을 수 있게 하기",
     hostedDetail:
       "암호화된 사본을 계정 서비스에 업로드하여 이 컴퓨터와 연결되지 않은 컴퓨터도 읽을 수 있게 합니다. 코드로만 열 수 있습니다. 사본은 스냅샷이며 코드가 끝나면 삭제됩니다.",
     hostedBadge: "다른 컴퓨터",
-    signIn: "다른 컴퓨터와 공유하려면 계정에 로그인하세요. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn:
+      "다른 컴퓨터와 공유하려면 계정에 로그인하세요. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   "pt-BR": {
     menu: "Compartilhar chat",
@@ -359,7 +369,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "以代码发送的只读副本",
     inviteTitle: "邀请加入此聊天",
     inviteHint: "实时：对方在 Amble 中加入并参与",
-    chooserUnavailable: "此处不可用：此聊天无法以这种方式共享，或这台电脑需要更新。",
+    chooserUnavailable:
+      "此处不可用：此聊天无法以这种方式共享，或这台电脑需要更新。",
     title: "共享此聊天",
     intro:
       "允许此电脑上的另一个聊天读取本聊天。对方只能看到消息和回复，看不到工具输出、文件或附件。只读，并会自动结束。",
@@ -378,7 +389,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     detail: "{{time}} 结束 · 已使用 {{reads}}/{{max}} 次读取",
     revoke: "停止共享",
     done: "完成",
-    unavailable: "共享聊天需要此电脑上更新的版本。请先更新。(CHAT_SHARE_UNAVAILABLE)",
+    unavailable:
+      "共享聊天需要此电脑上更新的版本。请先更新。(CHAT_SHARE_UNAVAILABLE)",
     limit: "此聊天的有效代码已达上限。请先停止共享其中一个。(CHAT_SHARE_LIMIT)",
     failed: "无法更新共享。你的聊天未更改。(CHAT_SHARE_FAILED)",
     hostedLabel: "同时允许我的其他电脑读取",
@@ -458,12 +470,14 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "Berbagi obrolan memerlukan versi yang lebih baru di komputer ini. Perbarui untuk berbagi obrolan. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Obrolan ini sudah memiliki kode paling aktif. Berhenti membagikannya dulu. (CHAT_SHARE_LIMIT)",
-    failed: "Tidak dapat memperbarui berbagi. Obrolan Anda tidak berubah. (CHAT_SHARE_FAILED)",
+    failed:
+      "Tidak dapat memperbarui berbagi. Obrolan Anda tidak berubah. (CHAT_SHARE_FAILED)",
     hostedLabel: "Biarkan juga komputer saya yang lain membacanya",
     hostedDetail:
       "Mengunggah salinan terenkripsi ke layanan akun Anda sehingga komputer yang tidak tersambung ke layanan ini dapat membacanya. Hanya kode yang membukanya. Salinannya adalah cuplikan dan dihapus ketika kode berakhir.",
     hostedBadge: "Komputer lain",
-    signIn: "Masuk ke akun Anda untuk berbagi dengan komputer lain. (CHAT_SHARE_SIGN_IN_REQUIRED)",
+    signIn:
+      "Masuk ke akun Anda untuk berbagi dengan komputer lain. (CHAT_SHARE_SIGN_IN_REQUIRED)",
   },
   it: {
     menu: "Condividi chat",
@@ -576,7 +590,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
       "Bu bilgisayarda sohbet paylaşımının daha yeni bir sürüme ihtiyacı var. Sohbetleri paylaşmak için güncelleyin. (CHAT_SHARE_UNAVAILABLE)",
     limit:
       "Bu sohbet zaten en aktif kodlara sahip. Önce bir tanesini paylaşmayı bırakın. (CHAT_SHARE_LIMIT)",
-    failed: "Paylaşım güncellenemedi. Sohbetiniz değişmedi. (CHAT_SHARE_FAILED)",
+    failed:
+      "Paylaşım güncellenemedi. Sohbetiniz değişmedi. (CHAT_SHARE_FAILED)",
     hostedLabel: "Ayrıca diğer bilgisayarlarımın da okumasına izin ver",
     hostedDetail:
       "Hesabınızın hizmetine şifrelenmiş bir kopya yükler, böylece buna bağlı olmayan bir bilgisayar bunu okuyabilir. Yalnızca kod onu açar. Kopya bir anlık görüntüdür ve kod sona erdiğinde silinir.",
@@ -591,7 +606,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "您作為代碼發送的唯讀副本",
     inviteTitle: "邀請加入此聊天",
     inviteHint: "直播：人們加入 Amble 並參與",
-    chooserUnavailable: "這裡不可用：無法以這種方式共享此聊天，或此電腦需要更新。",
+    chooserUnavailable:
+      "這裡不可用：無法以這種方式共享此聊天，或此電腦需要更新。",
     title: "分享此聊天記錄",
     intro:
       "讓這台電腦上的另一位聊天者閱讀此內容。它只能看到訊息和回复，不能看到工具輸出、文件或附件。只讀，並且它會自行結束。",
@@ -610,9 +626,11 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     detail: "結束 {{time}} · 使用 {{max}} 個讀數的 {{reads}}",
     revoke: "停止分享",
     done: "完成",
-    unavailable: "聊天共享需要此電腦上的較新版本。更新它以共享聊天。 (CHAT_SHARE_UNAVAILABLE)",
+    unavailable:
+      "聊天共享需要此電腦上的較新版本。更新它以共享聊天。 (CHAT_SHARE_UNAVAILABLE)",
     limit: "該聊天室已經擁有最活躍的程式碼。先別再分享了。 (CHAT_SHARE_LIMIT)",
-    failed: "無法更新共享。您的聊天內容沒有改變。 (聊天_分享_失敗) (CHAT_SHARE_FAILED)",
+    failed:
+      "無法更新共享。您的聊天內容沒有改變。 (聊天_分享_失敗) (CHAT_SHARE_FAILED)",
     hostedLabel: "也讓我的其他電腦讀取它",
     hostedDetail:
       "將加密副本上傳到您帳戶的服務，以便未連接到該帳戶的電腦可以讀取它。只有代碼才能打開它。該副本是快照，並在程式碼結束時被刪除。",

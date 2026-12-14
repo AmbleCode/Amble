@@ -49,20 +49,26 @@ describe("phone audit locale composition", () => {
     expect(Object.keys(phoneAuditResources)).toHaveLength(16);
     for (const [locale, resource] of Object.entries(phoneAuditResources)) {
       const localized = strings(resource);
-      expect([...new Set(Object.keys(localized).map(base))].sort()).toEqual(englishBases);
+      expect([...new Set(Object.keys(localized).map(base))].sort()).toEqual(
+        englishBases,
+      );
       for (const [key, value] of Object.entries(localized)) {
         expect(value.trim(), `${locale}:${key}`).not.toBe("");
         // Arabic singular, dual and zero forms may state the number in words.
         if (locale === "ar" && /_(zero|one|two)$/.test(key)) continue;
         const reference = english[key] ?? english[`${base(key)}_other`];
-        expect(placeholders(value), `${locale}:${key}`).toEqual(placeholders(reference));
+        expect(placeholders(value), `${locale}:${key}`).toEqual(
+          placeholders(reference),
+        );
       }
     }
   });
 
   it("provides every CLDR plural form each locale needs", () => {
     for (const [locale, forms] of Object.entries(PLURAL_FORMS)) {
-      const localized = strings(phoneAuditResources[locale as keyof typeof phoneAuditResources]);
+      const localized = strings(
+        phoneAuditResources[locale as keyof typeof phoneAuditResources],
+      );
       const present = Object.keys(localized)
         .filter((key) => base(key) === "project.ready")
         .map((key) => key.replace(/^.*_/, ""))
@@ -73,15 +79,21 @@ describe("phone audit locale composition", () => {
 
   it("registers the namespace with the real i18next owner", () => {
     const es = i18n.getFixedT("es");
-    expect(es("phoneAudit.welcome.hostComputer")).toBe("Computadora anfitriona");
-    expect(es("phoneAudit.project.ready", { count: 1 })).toBe("✓ 1 proyecto listo");
+    expect(es("phoneAudit.welcome.hostComputer")).toBe(
+      "Computadora anfitriona",
+    );
+    expect(es("phoneAudit.project.ready", { count: 1 })).toBe(
+      "✓ 1 proyecto listo",
+    );
     expect(i18n.getFixedT("en")("phoneAudit.project.ready", { count: 3 })).toBe(
       "✓ 3 projects ready",
     );
     expect(i18n.getFixedT("ru")("phoneAudit.project.ready", { count: 2 })).toBe(
       "✓ 2 проекта готово",
     );
-    expect(i18n.getFixedT("ar")("phoneAudit.project.ready", { count: 2 })).toBe("✓ مشروعان جاهزان");
+    expect(i18n.getFixedT("ar")("phoneAudit.project.ready", { count: 2 })).toBe(
+      "✓ مشروعان جاهزان",
+    );
     expect(i18n.getFixedT("ja")("phoneAudit.pairCode.pair")).toBe("ペアリング");
   });
 });

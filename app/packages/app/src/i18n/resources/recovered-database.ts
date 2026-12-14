@@ -77,7 +77,8 @@ export const recoveredDatabaseResources = {
     title: "Amble 已恢复其保存的数据",
     partial:
       "Amble 无法读取其数据库，因此新建了一个。已恢复：{{restored}}。无法读取：{{unreadable}}。",
-    nothing: "Amble 无法读取其数据库，因此新建了一个。旧文件中没有任何内容可读取。",
+    nothing:
+      "Amble 无法读取其数据库，因此新建了一个。旧文件中没有任何内容可读取。",
     copy: "未改动的副本位于 {{path}}。Amble 绝不会删除它。",
   },
   de: {
@@ -124,7 +125,8 @@ export const recoveredDatabaseResources = {
     title: "Amble恢復了其保存的數據",
     partial:
       "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。已恢復：{{restored}}。無法讀取：{{unreadable}}。",
-    nothing: "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。舊文件中的任何內容都無法讀取。",
+    nothing:
+      "Amble 無法讀取其資料庫，因此它啟動了一個新資料庫。舊文件中的任何內容都無法讀取。",
     copy: "未觸及的副本位於 {{path}}。 Amble 永遠不會刪除它。",
   },
 } as const;

@@ -38,9 +38,9 @@ test("Desktop-style file and commit labels are localized and interpolate the act
       expect(value).not.toMatch(/\?|\uFFFD/u);
     }
     expect(t(`${prefix}.desktopFilesCount`, { count: 42 })).toContain("42");
-    expect(t(`${prefix}.desktopCommitBranch`, { branch: "feature/exact" })).toContain(
-      "feature/exact",
-    );
+    expect(
+      t(`${prefix}.desktopCommitBranch`, { branch: "feature/exact" }),
+    ).toContain("feature/exact");
     if (locale !== "en")
       expect(t(`${prefix}.desktopFilterLabel`)).not.toBe(
         i18n.getFixedT("en")(`${prefix}.desktopFilterLabel`),
@@ -50,12 +50,18 @@ test("Desktop-style file and commit labels are localized and interpolate the act
 
 test("metadata scan recovery exists in every locale without falling back to connection guidance", () => {
   for (const locale of locales) {
-    const value = i18n.getResource(locale, "translation", `${prefix}.metadataScanLimit`);
+    const value = i18n.getResource(
+      locale,
+      "translation",
+      `${prefix}.metadataScanLimit`,
+    );
     expect(value).toEqual(expect.any(String));
     expect(value).not.toMatch(/\?{2}|\uFFFD/);
     expect(i18n.getFixedT(locale)(`${prefix}.metadataScanLimit`)).toBe(value);
     if (locale !== "en")
-      expect(value).not.toBe(i18n.getFixedT("en")(`${prefix}.metadataScanLimit`));
+      expect(value).not.toBe(
+        i18n.getFixedT("en")(`${prefix}.metadataScanLimit`),
+      );
   }
 });
 test("remote tag protection and deletion have intact native text and exact review fields in all nine locales", () => {
@@ -89,10 +95,15 @@ test("remote tag protection and deletion have intact native text and exact revie
       expect(value).toEqual(expect.any(String));
       expect(value).not.toMatch(/\?{2}|\uFFFD/);
     }
-    for (const key of ["remoteTagProtectionEffect", "remoteTagDeletionEffect"]) {
+    for (const key of [
+      "remoteTagProtectionEffect",
+      "remoteTagDeletionEffect",
+    ]) {
       const effect = t(`${prefix}.${key}`, values);
       for (const [name, value] of Object.entries(values))
-        if (name !== (key === "remoteTagProtectionEffect" ? "revision" : "status"))
+        if (
+          name !== (key === "remoteTagProtectionEffect" ? "revision" : "status")
+        )
           expect(effect).toContain(value);
       expect(effect).not.toContain("{{");
     }
@@ -111,10 +122,23 @@ test("remote deletion controls and exact destination/ref/OID/policy review exist
     const effect = t(`${prefix}.remoteDeletionEffect`, values);
     for (const value of Object.values(values)) expect(effect).toContain(value);
     expect(effect).not.toContain("{{");
-    for (const key of ["Title", "Delete", "Help", "Inspect", "Review", "Retry", "Absent", "Effect"])
-      expect(i18n.getResource(locale, "translation", `${prefix}.remoteDeletion${key}`)).toEqual(
-        expect.any(String),
-      );
+    for (const key of [
+      "Title",
+      "Delete",
+      "Help",
+      "Inspect",
+      "Review",
+      "Retry",
+      "Absent",
+      "Effect",
+    ])
+      expect(
+        i18n.getResource(
+          locale,
+          "translation",
+          `${prefix}.remoteDeletion${key}`,
+        ),
+      ).toEqual(expect.any(String));
   }
 });
 test("remote protection controls and exact destination/ref/object/status review exist in all locales", () => {
@@ -146,9 +170,13 @@ test("remote protection controls and exact destination/ref/object/status review 
       "Save",
       "Effect",
     ])
-      expect(i18n.getResource(locale, "translation", `${prefix}.remoteProtection${key}`)).toEqual(
-        expect.any(String),
-      );
+      expect(
+        i18n.getResource(
+          locale,
+          "translation",
+          `${prefix}.remoteProtection${key}`,
+        ),
+      ).toEqual(expect.any(String));
   }
 });
 
@@ -175,9 +203,9 @@ test("tag publication controls and exact ref/object/remote review exist in every
       "Retry",
       "Effect",
     ])
-      expect(i18n.getResource(locale, "translation", `${prefix}.tagPublish${key}`)).toEqual(
-        expect.any(String),
-      );
+      expect(
+        i18n.getResource(locale, "translation", `${prefix}.tagPublish${key}`),
+      ).toEqual(expect.any(String));
   }
 });
 
@@ -188,7 +216,9 @@ test("repository fallback retains Arabic and Russian Git labels and settings tra
   ]) {
     const t = i18n.getFixedT(locale);
     expect(t("panels.repository.gitToolsLabel")).toBe(label);
-    expect(i18n.getResource(locale, "translation", `${prefix}.settingsUnknown`)).not.toBe(
+    expect(
+      i18n.getResource(locale, "translation", `${prefix}.settingsUnknown`),
+    ).not.toBe(
       i18n.getResource("en", "translation", `${prefix}.settingsUnknown`),
     );
   }
@@ -214,17 +244,23 @@ test("settings review retains the exact selected Git key and authored value in e
       "settingsRemoveScope",
       "settingsObservedScope",
     ])
-      expect(i18n.getResource(locale, "translation", `${prefix}.${name}`)).toEqual(
-        expect.any(String),
-      );
+      expect(
+        i18n.getResource(locale, "translation", `${prefix}.${name}`),
+      ).toEqual(expect.any(String));
   }
 });
 
 test("settings scope and unknown-result guidance retain the local-only review boundary", () => {
   const t = i18n.getFixedT("en");
-  expect(t(`${prefix}.settingsEditScope`)).toContain("Only this repository's local configuration");
-  expect(t(`${prefix}.settingsWorktreeOverride`)).toContain("They are not edited here");
-  expect(t(`${prefix}.settingsIncludes`)).toContain("their values were not read");
+  expect(t(`${prefix}.settingsEditScope`)).toContain(
+    "Only this repository's local configuration",
+  );
+  expect(t(`${prefix}.settingsWorktreeOverride`)).toContain(
+    "They are not edited here",
+  );
+  expect(t(`${prefix}.settingsIncludes`)).toContain(
+    "their values were not read",
+  );
   expect(t(`${prefix}.settingsUnknown`)).toBe(
     "The setting change result is unknown. Inspect fresh repository settings before another change.",
   );
@@ -261,7 +297,11 @@ test("remote cleanup exact base/candidate/destination/OID/policy review and elig
       "BaseAbsent",
       "SameBase",
     ]) {
-      const copy = i18n.getResource(locale, "translation", `${prefix}.remoteCleanup${key}`);
+      const copy = i18n.getResource(
+        locale,
+        "translation",
+        `${prefix}.remoteCleanup${key}`,
+      );
       expect(copy).toEqual(expect.any(String));
       expect(copy).not.toMatch(/\?\?\?/u);
     }
@@ -294,10 +334,16 @@ test("repository maintenance recovery copy exists in every locale and keeps its 
       expect(value, `${locale} ${key}`).toEqual(expect.any(String));
       expect(value).not.toMatch(/\?{2}|\uFFFD/u);
       if (locale !== "en")
-        expect(t(`${prefix}.${key}`)).not.toBe(i18n.getFixedT("en")(`${prefix}.${key}`));
+        expect(t(`${prefix}.${key}`)).not.toBe(
+          i18n.getFixedT("en")(`${prefix}.${key}`),
+        );
     }
-    expect(t(`${prefix}.maintenanceRunning`, { current: 2, total: 3 })).toMatch(/2/u);
+    expect(t(`${prefix}.maintenanceRunning`, { current: 2, total: 3 })).toMatch(
+      /2/u,
+    );
     expect(t(`${prefix}.maintenancePruneCount`, { count: 7 })).toMatch(/7/u);
-    expect(t(`${prefix}.maintenanceDone`, { before: 1234, after: 56 })).toMatch(/1234/u);
+    expect(t(`${prefix}.maintenanceDone`, { before: 1234, after: 56 })).toMatch(
+      /1234/u,
+    );
   }
 });

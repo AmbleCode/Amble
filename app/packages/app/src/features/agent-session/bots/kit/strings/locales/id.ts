@@ -4,7 +4,8 @@ import type { Source } from "../sources";
 export const id: Readonly<Record<Source, string>> = {
   Bots: "Bot",
   "No Bots yet": "Belum Bots",
-  "Make your first Bot with the + button.": "Buat Bot pertama Anda dengan tombol +.",
+  "Make your first Bot with the + button.":
+    "Buat Bot pertama Anda dengan tombol +.",
   Bot: "Bot",
   "A Bot": "Sebuah Bot",
   Specialist: "Spesialis",
@@ -13,7 +14,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Search chats": "Cari obrolan",
   "No matches": "Tidak ada kecocokan",
   "No chats yet": "Belum ada obrolan",
-  "No chat has those words in it.": "Tidak ada obrolan yang berisi kata-kata itu.",
+  "No chat has those words in it.":
+    "Tidak ada obrolan yang berisi kata-kata itu.",
   "Start one with the + button.": "Mulailah dengan tombol +.",
   "Older chats": "Obrolan lama",
   Notifications: "Pemberitahuan",
@@ -32,7 +34,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Several Bots in one chat": "Beberapa Bots dalam satu obrolan",
   "Create a Bot in Amble on your computer, then talk to it here.":
     "Buat Bot di Amble di komputer Anda, lalu bicaralah dengannya di sini.",
-  "Couldn't start the chat. Try again.": "Tidak dapat memulai obrolan. Coba lagi.",
+  "Couldn't start the chat. Try again.":
+    "Tidak dapat memulai obrolan. Coba lagi.",
   "Talk to {0}": "Bicaralah dengan {0}",
   "Start group with {0} Bots": "Mulai grup dengan {0} Bots",
   "New Bot": "Baru Bot",
@@ -41,7 +44,8 @@ export const id: Readonly<Record<Source, string>> = {
     "Beri nama pada Bot ini sebelum mengirim pesan.",
   Research: "Riset",
   "What it does": "Apa fungsinya",
-  "Finds and sums up what's out there": "Menemukan dan merangkum apa yang ada di luar sana",
+  "Finds and sums up what's out there":
+    "Menemukan dan merangkum apa yang ada di luar sana",
   Instructions: "instruksi",
   "How it should work, what to check first, what to leave alone.":
     "Bagaimana cara kerjanya, apa yang harus dicek dulu, apa yang harus dibiarkan saja.",
@@ -60,7 +64,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Allow notifications": "Izinkan notifikasi",
   "Get told when a Bot finishes or needs you.":
     "Dapatkan pemberitahuan kapan Bot selesai atau membutuhkan Anda.",
-  "Couldn't turn on notifications. Try again.": "Tidak dapat mengaktifkan notifikasi. Coba lagi.",
+  "Couldn't turn on notifications. Try again.":
+    "Tidak dapat mengaktifkan notifikasi. Coba lagi.",
   "Could not save your decision.": "Tidak dapat menyimpan keputusan Anda.",
   "Could not send your answer.": "Tidak dapat mengirimkan jawaban Anda.",
   asks: "bertanya",
@@ -76,10 +81,14 @@ export const id: Readonly<Record<Source, string>> = {
   "change your settings": "mengubah pengaturan Anda",
   "change a Bot's settings": "mengubah pengaturan Bot",
   "change your organization's settings": "mengubah pengaturan organisasi Anda",
-  "invite someone to your organization": "mengundang seseorang ke organisasi Anda",
-  "change someone's role in your organization": "mengubah peran seseorang dalam organisasi Anda",
-  "remove someone from your organization": "menghapus seseorang dari organisasi Anda",
-  "change people in your organization": "mengubah orang-orang di organisasi Anda",
+  "invite someone to your organization":
+    "mengundang seseorang ke organisasi Anda",
+  "change someone's role in your organization":
+    "mengubah peran seseorang dalam organisasi Anda",
+  "remove someone from your organization":
+    "menghapus seseorang dari organisasi Anda",
+  "change people in your organization":
+    "mengubah orang-orang di organisasi Anda",
   "create a team": "membuat tim",
   "rename a team": "mengganti nama tim",
   "move a team": "memindahkan tim",
@@ -158,7 +167,8 @@ export const id: Readonly<Record<Source, string>> = {
   Active: "Aktif",
   Schedule: "Jadwal",
   "Reports in": "Laporan masuk",
-  "A deleted chat. Change it from a chat.": "Obrolan yang dihapus. Ubah dari obrolan.",
+  "A deleted chat. Change it from a chat.":
+    "Obrolan yang dihapus. Ubah dari obrolan.",
   "A chat": "Obrolan",
   "Running…": "Berlari…",
   "Run now": "Jalankan sekarang",
@@ -167,7 +177,8 @@ export const id: Readonly<Record<Source, string>> = {
   "No runs yet.": "Belum ada yang berjalan.",
   "Delete routine": "Hapus rutinitas",
   "Delete this routine?": "Hapus rutinitas ini?",
-  "It stops running and its history is removed.": "Itu berhenti berjalan dan riwayatnya dihapus.",
+  "It stops running and its history is removed.":
+    "Itu berhenti berjalan dan riwayatnya dihapus.",
   Delete: "Hapus",
   "Run this task now?": "Jalankan tugas ini sekarang?",
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
@@ -222,11 +233,14 @@ export const id: Readonly<Record<Source, string>> = {
   "Actions it needs": "Tindakan yang dibutuhkan",
   "Delete skill": "Hapus keterampilan",
   "Delete this skill?": "Hapus keterampilan ini?",
-  "Bots that offer it stop offering it.": "Bots yang menawarkannya berhenti menawarkannya.",
+  "Bots that offer it stop offering it.":
+    "Bots yang menawarkannya berhenti menawarkannya.",
   "Use {0}": "Gunakan {0}",
-  "A Bot's skills change when it proposes one": "Keterampilan Bot berubah ketika ia mengusulkannya",
+  "A Bot's skills change when it proposes one":
+    "Keterampilan Bot berubah ketika ia mengusulkannya",
   "What this Bot remembers": "Apa yang diingat Bot ini",
-  "What this Bot knows how to do": "Apa yang Bot ketahui bagaimana melakukannya",
+  "What this Bot knows how to do":
+    "Apa yang Bot ketahui bagaimana melakukannya",
   "{{name}}'s memory": "memori {{name}}",
   Connections: "Koneksi",
   "Connected tools": "Alat yang terhubung",
@@ -249,7 +263,8 @@ export const id: Readonly<Record<Source, string>> = {
     "Tidak dapat memuat aplikasi yang dapat Anda sambungkan. Coba lagi sebentar lagi.",
   "Connect an app": "Hubungkan aplikasi",
   "Browse apps": "Jelajahi Aplikasi",
-  "More apps you can connect.": "Lebih banyak aplikasi yang dapat Anda sambungkan.",
+  "More apps you can connect.":
+    "Lebih banyak aplikasi yang dapat Anda sambungkan.",
   "Find more apps and ask an admin for them.":
     "Temukan lebih banyak aplikasi dan tanyakan kepada admin tentang aplikasi tersebut.",
   "No apps yet": "Belum ada aplikasi",
@@ -264,7 +279,8 @@ export const id: Readonly<Record<Source, string>> = {
     "{0} ditambahkan. Atur proses masuknya di Amble di komputer Anda, lalu sambungkan di sini.",
   "Disconnect {0}": "Putuskan sambungan {0}",
   "Disconnect {0}?": "Putuskan sambungan {0}?",
-  "Your Bots stop using {0} as you.": "Bots Anda berhenti menggunakan {0} sebagai Anda.",
+  "Your Bots stop using {0} as you.":
+    "Bots Anda berhenti menggunakan {0} sebagai Anda.",
   "Remove {0}": "Hapus {0}",
   "Remove {0}?": "Hapus {0}?",
   "Your Bots stop using {0}.": "Bots Anda berhenti menggunakan {0}.",
@@ -304,7 +320,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Scheduled & activity": "Terjadwal & aktivitas",
   "Memories & research": "Kenangan & penelitian",
   "Call {{name}}": "Hubungi {{name}}",
-  "Bots settings, runtime and sharing": "Bots pengaturan, waktu proses, dan berbagi",
+  "Bots settings, runtime and sharing":
+    "Bots pengaturan, waktu proses, dan berbagi",
   "Open {{name}}": "Buka {{name}}",
   Conversations: "Percakapan",
   Routines: "Rutinitas",
@@ -335,7 +352,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Bot settings": "Bot pengaturan",
   Close: "Tutup",
   "Open the current layout": "Buka tata letak saat ini",
-  "This part is not in the new layout yet.": "Bagian ini belum ada dalam tata letak baru.",
+  "This part is not in the new layout yet.":
+    "Bagian ini belum ada dalam tata letak baru.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot batas tercapai. Hapus bot sebelum menambahkan yang lain.",
   "Connect a computer that keeps Bots to see them here.":
@@ -362,7 +380,8 @@ export const id: Readonly<Record<Source, string>> = {
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Tidak dapat menampilkan ini Bot di perangkat ini. DOTS_ROSTER_UNSAVED",
   "Hidden Bots ({{count}})": "Tersembunyi Bots ({{count}})",
-  "Open {{name}}, {{count}} waiting for you": "Buka {{name}}, {{count}} menunggu Anda",
+  "Open {{name}}, {{count}} waiting for you":
+    "Buka {{name}}, {{count}} menunggu Anda",
   "Preview the new Bots layout": "Pratinjau tata letak Bots yang baru",
   "Could not save this on this device. Try again. DOTS_LAYOUT_UNSAVED":
     "Tidak dapat menyimpan ini di perangkat ini. Coba lagi. DOTS_LAYOUT_UNSAVED",
@@ -387,7 +406,8 @@ export const id: Readonly<Record<Source, string>> = {
   "New Space": "Baru Space",
   "More in the current layout": "Lebih lanjut di tata letak saat ini",
   Projects: "Proyek",
-  "This conversation is not on this device.": "Percakapan ini tidak ada di perangkat ini.",
+  "This conversation is not on this device.":
+    "Percakapan ini tidak ada di perangkat ini.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":
     "Draf ini melebihi 16.000 karakter. CHORDS_EXTENSION_INVALID",
   Start: "Mulai",
@@ -400,7 +420,8 @@ export const id: Readonly<Record<Source, string>> = {
   "This removes all saved conversation links from Bots. Amble conversations and unsent composer drafts remain in History and their existing workspaces.":
     "Tindakan ini akan menghapus semua link percakapan tersimpan dari Bots. Amble percakapan dan draf komposer yang belum terkirim tetap ada di History dan ruang kerjanya yang ada.",
   "Clear links": "Hapus tautan",
-  "Responsibilities and tracked pages": "Tanggung jawab dan halaman yang dilacak",
+  "Responsibilities and tracked pages":
+    "Tanggung jawab dan halaman yang dilacak",
   "Responsibilities and tracked pages belong to a conversation. Start a chat with this Bot on a computer first.":
     "Tanggung jawab dan halaman yang dilacak adalah milik percakapan. Mulailah obrolan dengan Bot ini di komputer terlebih dahulu.",
   "Tracked pages": "Halaman yang dilacak",
@@ -434,13 +455,17 @@ export const id: Readonly<Record<Source, string>> = {
     "Izinkan notifikasi untuk Amble di pengaturan ponsel ini.",
   "Answer this question in its chat.": "Jawab pertanyaan ini di obrolannya.",
   "Check-ins could not be read.": "Check-in tidak dapat dibaca.",
-  "Confirm deleting this Bot first.": "Konfirmasikan penghapusan Bot ini terlebih dahulu.",
-  "Connect to a computer to see this.": "Hubungkan ke komputer untuk melihat ini.",
-  "Could not add this to your message.": "Tidak dapat menambahkan ini ke pesan Anda.",
+  "Confirm deleting this Bot first.":
+    "Konfirmasikan penghapusan Bot ini terlebih dahulu.",
+  "Connect to a computer to see this.":
+    "Hubungkan ke komputer untuk melihat ini.",
+  "Could not add this to your message.":
+    "Tidak dapat menambahkan ini ke pesan Anda.",
   "Give this routine a schedule.": "Berikan jadwal rutin ini.",
   "Open this Bot's chat first.": "Buka chat Bot ini terlebih dahulu.",
   "Press the answer to send it.": "Tekan jawaban untuk mengirimkannya.",
-  "Run this from the routine's own controls.": "Jalankan ini dari kontrol rutinitas itu sendiri.",
+  "Run this from the routine's own controls.":
+    "Jalankan ini dari kontrol rutinitas itu sendiri.",
   "Send this Bot a message first: it keeps what it remembers with its chat.":
     "Kirimkan pesan ke Bot ini terlebih dahulu: ia menyimpan apa yang diingatnya dalam obrolannya.",
   "The Bot was kept.": "Bot disimpan.",
@@ -448,8 +473,10 @@ export const id: Readonly<Record<Source, string>> = {
     "Bots berubah di komputer ini pada saat yang bersamaan. Periksa, lalu coba lagi.",
   "The Bots list could not be read.": "Daftar Bots tidak dapat dibaca.",
   "The Bots list could not be saved.": "Daftar Bots tidak dapat disimpan.",
-  "The computer changed while this was loading.": "Komputer berubah saat ini sedang memuat.",
-  "The computer changed. Check, then try again.": "Komputer berubah. Periksa, lalu coba lagi.",
+  "The computer changed while this was loading.":
+    "Komputer berubah saat ini sedang memuat.",
+  "The computer changed. Check, then try again.":
+    "Komputer berubah. Periksa, lalu coba lagi.",
   "The group could not be made.": "Grup tidak dapat dibuat.",
   "The memory could not be saved.": "Memori tidak dapat disimpan.",
   "The result is uncertain. Check it before trying again.":
@@ -472,7 +499,8 @@ export const id: Readonly<Record<Source, string>> = {
   "This routine is still running.": "Rutinitas ini masih berjalan.",
   "This skill could not be read.": "Keterampilan ini tidak dapat dibaca.",
   "This team chat is not there.": "Obrolan tim ini tidak ada.",
-  "This work is not in the Bot's chats.": "Karya ini tidak ada dalam obrolan Bot.",
+  "This work is not in the Bot's chats.":
+    "Karya ini tidak ada dalam obrolan Bot.",
   "Write what the Bot should remember.": "Tulis apa yang Bot harus ingat.",
   "The name is too long.": "Namanya terlalu panjang.",
   "The title is too long.": "Judulnya terlalu panjang.",
@@ -481,9 +509,12 @@ export const id: Readonly<Record<Source, string>> = {
   "There is no connection to {0}.": "Tidak ada koneksi ke {0}.",
   "There is no Bot {0}.": "Tidak ada Bot {0}.",
   "There is no skill {0}.": "Tidak ada keterampilan {0}.",
-  "A memory holds up to {0} characters.": "Memori menampung hingga {0} karakter.",
-  "At most {0} Bots can be pinned.": "Paling banyak {0} Bots dapat dipasangi pin.",
-  "At most {0} Bots can be hidden.": "Paling banyak {0} Bots dapat disembunyikan.",
+  "A memory holds up to {0} characters.":
+    "Memori menampung hingga {0} karakter.",
+  "At most {0} Bots can be pinned.":
+    "Paling banyak {0} Bots dapat dipasangi pin.",
+  "At most {0} Bots can be hidden.":
+    "Paling banyak {0} Bots dapat disembunyikan.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
     "Komputer menjawab: {0}. Periksa jalannya rutinitas ini sebelum mencoba lagi.",
   "Switching an app on from this screen is not available in Amble.":
@@ -498,8 +529,10 @@ export const id: Readonly<Record<Source, string>> = {
   "This Bot is already without it.": "Bot ini sudah tanpanya.",
   "Sending a message to a team from this screen is not available in Amble.":
     "Mengirim pesan ke tim dari layar ini tidak tersedia di Amble.",
-  "Pausing one Bot is not available in Amble.": "Menjeda satu Bot tidak tersedia di Amble.",
-  "Reviewing a memory is not available in Amble.": "Meninjau memori tidak tersedia di Amble.",
+  "Pausing one Bot is not available in Amble.":
+    "Menjeda satu Bot tidak tersedia di Amble.",
+  "Reviewing a memory is not available in Amble.":
+    "Meninjau memori tidak tersedia di Amble.",
   "Adding a memory without choosing its Bot is not available in Amble.":
     "Menambahkan memori tanpa memilih Bot tidak tersedia di Amble.",
   "A Bot that runs somewhere else is not available in Amble.":
@@ -514,8 +547,10 @@ export const id: Readonly<Record<Source, string>> = {
     "Mengganti nama obrolan dari layar ini tidak tersedia di Amble.",
   "Removing a chat from this screen is not available in Amble.":
     "Menghapus obrolan dari layar ini tidak tersedia di Amble.",
-  "Signing in to an app is not available in Amble.": "Masuk ke aplikasi tidak tersedia di Amble.",
-  "Connected accounts is not available in Amble.": "Akun yang terhubung tidak tersedia di Amble.",
+  "Signing in to an app is not available in Amble.":
+    "Masuk ke aplikasi tidak tersedia di Amble.",
+  "Connected accounts is not available in Amble.":
+    "Akun yang terhubung tidak tersedia di Amble.",
   "Disconnecting an app from this screen is not available in Amble.":
     "Memutuskan sambungan aplikasi dari layar ini tidak tersedia di Amble.",
   "Removing an app from this screen is not available in Amble.":

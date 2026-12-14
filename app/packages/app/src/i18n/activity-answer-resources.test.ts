@@ -27,7 +27,9 @@ describe("Activity answer strings", () => {
   });
   it.each(locales)("%s has the same nonempty keys as English", (locale) => {
     const entries = Object.entries(activityAnswerResources[locale]);
-    expect(entries.map(([key]) => key)).toEqual(Object.keys(activityAnswerResources.en));
+    expect(entries.map(([key]) => key)).toEqual(
+      Object.keys(activityAnswerResources.en),
+    );
     for (const [, text] of entries) expect(text.trim()).not.toBe("");
   });
 });

@@ -32,7 +32,8 @@ export const botsHandoffCardResources = {
     did: "Lo hice yo",
     decline: "No lo hagas",
     sent: "Se lo dije al Bot",
-    failed: "No se pudo avisar al Bot ({{code}}). Inténtalo de nuevo desde el chat.",
+    failed:
+      "No se pudo avisar al Bot ({{code}}). Inténtalo de nuevo desde el chat.",
   },
   fr: {
     eyebrow: "Changement d’identifiants",
@@ -42,7 +43,8 @@ export const botsHandoffCardResources = {
     did: "Je l’ai fait moi-même",
     decline: "Ne le fais pas",
     sent: "Bot prévenu",
-    failed: "Impossible de prévenir le Bot ({{code}}). Réessayez depuis la conversation.",
+    failed:
+      "Impossible de prévenir le Bot ({{code}}). Réessayez depuis la conversation.",
   },
   ja: {
     eyebrow: "認証情報の変更",
@@ -52,7 +54,8 @@ export const botsHandoffCardResources = {
     did: "自分でやりました",
     decline: "やらないで",
     sent: "Bot に伝えました",
-    failed: "Bot に伝えられませんでした ({{code}})。チャットからもう一度お試しください。",
+    failed:
+      "Bot に伝えられませんでした ({{code}})。チャットからもう一度お試しください。",
   },
   ko: {
     eyebrow: "자격 증명 변경",
@@ -72,7 +75,8 @@ export const botsHandoffCardResources = {
     did: "Eu fiz",
     decline: "Não faça",
     sent: "Bot avisado",
-    failed: "Não foi possível avisar o Bot ({{code}}). Tente de novo pelo chat.",
+    failed:
+      "Não foi possível avisar o Bot ({{code}}). Tente de novo pelo chat.",
   },
   ru: {
     eyebrow: "Смена учётных данных",
@@ -107,12 +111,14 @@ export const botsHandoffCardResources = {
   de: {
     eyebrow: "Änderung der Anmeldedaten",
     title: "Der Bot kann eine Anmeldung am {{host}} nicht ändern.",
-    titleNoHost: "Die Bot können eine Anmeldung auf dieser Website nicht ändern",
+    titleNoHost:
+      "Die Bot können eine Anmeldung auf dieser Website nicht ändern",
     body: "Machen Sie es selbst im Browser und sagen Sie dann Bot, was passiert ist. Der Bot gibt niemals ein Passwort oder einen Sicherheitscode ein.",
     did: "Ich habe es selbst gemacht",
     decline: "Tu es nicht",
     sent: "Sagte dem Bot",
-    failed: "Dem Bot konnte nicht gesagt werden ({{code}}). Versuchen Sie es noch einmal im Chat.",
+    failed:
+      "Dem Bot konnte nicht gesagt werden ({{code}}). Versuchen Sie es noch einmal im Chat.",
   },
   id: {
     eyebrow: "Perubahan kredensial",
@@ -132,7 +138,8 @@ export const botsHandoffCardResources = {
     did: "L'ho fatto io stesso",
     decline: "Non farlo",
     sent: "Detto al Bot",
-    failed: "Non è stato possibile raccontare il Bot ({{code}}). Riprova dalla chat.",
+    failed:
+      "Non è stato possibile raccontare il Bot ({{code}}). Riprova dalla chat.",
   },
   pl: {
     eyebrow: "Zmiana danych uwierzytelniających",
@@ -142,7 +149,8 @@ export const botsHandoffCardResources = {
     did: "Zrobiłem to sam",
     decline: "Nie rób tego",
     sent: "Powiedziałem Bot",
-    failed: "Nie można było powiedzieć Bot ({{code}}). Spróbuj ponownie na czacie.",
+    failed:
+      "Nie można było powiedzieć Bot ({{code}}). Spróbuj ponownie na czacie.",
   },
   tr: {
     eyebrow: "Kimlik bilgisi değişikliği",

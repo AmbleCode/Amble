@@ -12,7 +12,8 @@ export const managerId = {
     workFinished: "Pekerjaan selesai",
   },
   newProject: "Buat proyek",
-  newProjectApproval: "Mulai tugas menyetujui pembuatan proyek dan ruang kerja ini.",
+  newProjectApproval:
+    "Mulai tugas menyetujui pembuatan proyek dan ruang kerja ini.",
   computer: "Komputer",
   plannedWorkspace: "Ruang kerja yang direncanakan",
   title: "Manager",
@@ -63,7 +64,8 @@ export const managerId = {
   maxWorkers: "Pekerja serentak",
   runningSeconds: "Waktu berjalan (detik)",
   costLimit: "Batas biaya yang dilaporkan (USD)",
-  limitsHint: "Hanya batasan yang didukung oleh penyedia terpilih yang dapat diterapkan",
+  limitsHint:
+    "Hanya batasan yang didukung oleh penyedia terpilih yang dapat diterapkan",
   projectContext: "Deskripsi & sumber proyek",
   description: "Deskripsi proyek",
   noSources: "Tidak ada sumber yang dipilih",

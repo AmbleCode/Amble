@@ -37,7 +37,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Start group with {0} Bots": "以 {0} Bots 開始組",
   "New Bot": "新Bot",
   Name: "名稱",
-  "Give this Bot a name before sending a message.": "在發送訊息之前為此 Bot 命名。",
+  "Give this Bot a name before sending a message.":
+    "在發送訊息之前為此 Bot 命名。",
   Research: "研究",
   "What it does": "它的作用",
   "Finds and sums up what's out there": "發現並總結現有的內容",
@@ -47,7 +48,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "You can change these later.": "您可以稍後變更這些內容。",
   Create: "建立",
   "Couldn't create the Bot. Try again.": "無法創建 Bot。再試一次。",
-  "New Bot was closed. Open it again to make a Bot.": "新Bot已關閉。再次打開它以製作Bot。",
+  "New Bot was closed. Open it again to make a Bot.":
+    "新Bot已關閉。再次打開它以製作Bot。",
   "The Bot could not be saved.": "無法保存 Bot。",
   "The Bot could not be made. Try again.": "無法製作 Bot。再試一次。",
   "Needs you": "需要你處理",
@@ -56,7 +58,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "When a Bot asks you something or finds something for you, it shows up here.":
     "當 Bot 向您詢問某事或為您找到某事時，它會顯示在這裡。",
   "Allow notifications": "允許通知",
-  "Get told when a Bot finishes or needs you.": "當 Bot 完成或需要您時得到通知。",
+  "Get told when a Bot finishes or needs you.":
+    "當 Bot 完成或需要您時得到通知。",
   "Couldn't turn on notifications. Try again.": "無法開啟通知。再試一次。",
   "Could not save your decision.": "無法保存您的決定。",
   "Could not send your answer.": "無法發送您的答案。",
@@ -85,7 +88,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "change your organization's teams": "更改組織的團隊",
   "change {0}'s settings": "更改{0}的設置",
   "Allow once": "允許一次",
-  "The Bot does it this time. You're asked again next time.": "Bot 這次做到了。下次再問你。",
+  "The Bot does it this time. You're asked again next time.":
+    "Bot 這次做到了。下次再問你。",
   "Allowed once": "允許一次",
   "Allow for this conversation": "允許進行此對話",
   "The Bot does it now, and again in this conversation without asking.":
@@ -96,10 +100,12 @@ export const zhTW: Readonly<Record<Source, string>> = {
     "Bot 現在就這樣做，從現在開始就不再問。",
   "Always allowed": "始終允許",
   Deny: "否定",
-  "The Bot doesn't do it, and is told you said no.": "Bot 不要這樣做，並被告知你拒絕了。",
+  "The Bot doesn't do it, and is told you said no.":
+    "Bot 不要這樣做，並被告知你拒絕了。",
   Denied: "被拒絕",
   "I did it myself": "我自己做的",
-  "You've done it, so the Bot carries on from there.": "您已經完成了，因此 Bot 從那裡繼續。",
+  "You've done it, so the Bot carries on from there.":
+    "您已經完成了，因此 Bot 從那裡繼續。",
   "Done by you": "由你完成",
   "Don't do it": "不要這樣做",
   "This one is yours to do.": "這件事由你來做。",
@@ -145,13 +151,15 @@ export const zhTW: Readonly<Record<Source, string>> = {
   Tomorrow: "明天",
   "New routine": "新套路",
   "No routines yet": "還沒有套路",
-  "Ask a Bot in a chat to do something on a schedule.": "要求聊天中的 Bot 按計劃做某事。",
+  "Ask a Bot in a chat to do something on a schedule.":
+    "要求聊天中的 Bot 按計劃做某事。",
   "Edit routine": "編輯例程",
   "This routine no longer exists.": "這個慣例已經不存在了。",
   Active: "啟用中",
   Schedule: "排程",
   "Reports in": "報告於",
-  "A deleted chat. Change it from a chat.": "一筆已刪除的聊天記錄。從聊天中更改它。",
+  "A deleted chat. Change it from a chat.":
+    "一筆已刪除的聊天記錄。從聊天中更改它。",
   "A chat": "聊天",
   "Running…": "跑步…",
   "Run now": "立即運行",
@@ -160,7 +168,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "No runs yet.": "還沒有運行。",
   "Delete routine": "刪除例程",
   "Delete this routine?": "刪除這個例程嗎？",
-  "It stops running and its history is removed.": "它停止運行並且其歷史記錄被刪除。",
+  "It stops running and its history is removed.":
+    "它停止運行並且其歷史記錄被刪除。",
   Delete: "刪除",
   "Run this task now?": "現在運行這個任務嗎？",
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
@@ -174,7 +183,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
     "首先向此 Bot 發送一條訊息：其例程在其聊天中運行。",
   "This Bot's chat is on another computer. Open that computer to add a routine.":
     "此 Bot 的聊天是在另一台電腦上進行的。打開該計算機以新增例程。",
-  "Scheduled and all activity in the current layout": "目前佈局中的已安排活動和所有活動",
+  "Scheduled and all activity in the current layout":
+    "目前佈局中的已安排活動和所有活動",
   "You wrote this": "你寫了這個",
   "A Bot learned this": "A Bot 學到了這一點",
   Imported: "進口",
@@ -195,7 +205,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Your Bots use these facts when they work for you. Switch one off to stop using it without deleting it.":
     "當這些事實對你有用時，你的Bots就會使用它們。關閉其中一個以停止使用它而不刪除它。",
   "Edit or delete this memory": "編輯或刪除該內存",
-  "Not reviewed. Your Bots use it once you confirm it.": "未審查。一旦您確認，您的Bots就會使用它。",
+  "Not reviewed. Your Bots use it once you confirm it.":
+    "未審查。一旦您確認，您的Bots就會使用它。",
   Confirm: "確認",
   "Use this memory": "使用此內存",
   Skills: "技能",
@@ -204,7 +215,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Your skills": "你的技能",
   "Organization skills": "組織能力",
   "New skill": "新技能",
-  "Write one with New skill, and your Bots can use it.": "寫一個新技能，你的Bots就可以使用它。",
+  "Write one with New skill, and your Bots can use it.":
+    "寫一個新技能，你的Bots就可以使用它。",
   "Edit skill": "編輯技能",
   "This skill no longer exists.": "這個技能已經不存在了。",
   "This is your organization's skill. Only an admin can change it.":
@@ -214,7 +226,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Delete this skill?": "刪除這個技能？",
   "Bots that offer it stop offering it.": "Bots 提供它的人停止提供它。",
   "Use {0}": "使用{0}",
-  "A Bot's skills change when it proposes one": "當 Bot 提出一項技能時，它的技能就會改變",
+  "A Bot's skills change when it proposes one":
+    "當 Bot 提出一項技能時，它的技能就會改變",
   "What this Bot remembers": "這 Bot 記得什麼",
   "What this Bot knows how to do": "這個 Bot 知道怎麼做",
   "{{name}}'s memory": "{{name}}的記憶",
@@ -240,13 +253,16 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Connect an app": "連接應用程式",
   "Browse apps": "瀏覽 App",
   "More apps you can connect.": "您可以連接更多應用程式。",
-  "Find more apps and ask an admin for them.": "尋找更多應用程式並向管理員詢問。",
+  "Find more apps and ask an admin for them.":
+    "尋找更多應用程式並向管理員詢問。",
   "No apps yet": "還沒有應用程式",
-  "Apps show up here once an admin adds them.": "一旦管理員添加應用程序，它們就會顯示在此。",
+  "Apps show up here once an admin adds them.":
+    "一旦管理員添加應用程序，它們就會顯示在此。",
   "Add apps in Amble on your computer, then connect them here.":
     "在電腦上的 Amble 中新增應用程序，然後在此處連接它們。",
   Vault: "避難所",
-  "Website logins you saved when signing a Bot in.": "您在登入 Bot 時所儲存的網站登入資訊。",
+  "Website logins you saved when signing a Bot in.":
+    "您在登入 Bot 時所儲存的網站登入資訊。",
   "{0} is added. Set up its sign-in in Amble on your computer, then connect it here.":
     "添加{0}。在您的電腦上的 Amble 中設定其登錄，然後在此處連線。",
   "Disconnect {0}": "斷開連接 {0}",
@@ -303,7 +319,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Opens in the current layout": "在當前佈局中開啟",
   "1 chat": "1 次聊天",
   "{{count}} chats": "{{count}} 聊天",
-  "Schedules, check-ins, responsibilities and tracked pages": "時間表、簽到、職責和追蹤頁面",
+  "Schedules, check-ins, responsibilities and tracked pages":
+    "時間表、簽到、職責和追蹤頁面",
   "Computer rules and auto-review": "計算機規則和自動審查",
   "Saved computer unavailable": "保存的計算機不可用",
   "No computer selected": "未選擇計算機",
@@ -329,15 +346,18 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "{{count}} need you": "{{count}}需要你",
   "New project": "新增專案",
   "Create project": "創建專案",
-  "This creates a new project with its own new Space.": "這將創建一個具有自己的新 Space 的新專案。",
-  "Could not create the project. DOTS_PROJECT_UNSAVED": "無法建立專案。 DOTS_PROJECT_UNSAVED",
+  "This creates a new project with its own new Space.":
+    "這將創建一個具有自己的新 Space 的新專案。",
+  "Could not create the project. DOTS_PROJECT_UNSAVED":
+    "無法建立專案。 DOTS_PROJECT_UNSAVED",
   "Project limit reached. Delete a project before adding another.":
     "項目達到限制。在新增另一個項目之前先刪除一個項目。",
   Loading: "載入中",
   "Connect a computer that keeps Bots to see what needs you.":
     "連接一台保留 Bots 的計算機，看看您需要什麼。",
   "Checking what needs you…": "檢查什麼需要你...",
-  "This fills in once the computer sends its list.": "一旦計算機發送其列表，該字段就會填寫。",
+  "This fills in once the computer sends its list.":
+    "一旦計算機發送其列表，該字段就會填寫。",
   "Back to chat": "返回聊天",
   "{{label}}, {{count}} waiting for you": "{{label}}、{{count}}等你",
   "That is not part of Amble's Bots.": "這不是 Amble 的 Bots 的一部分。",
@@ -395,7 +415,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Coordinator: {{name}}": "協調員：{{name}}",
   "No Coordinator yet": "還沒有協調員",
   "Open team chat {{name}}": "打開團隊聊天 {{name}}",
-  "Open team chat {{name}}, {{count}} waiting for you": "打開團隊聊天{{name}}，{{count}}等你",
+  "Open team chat {{name}}, {{count}} waiting for you":
+    "打開團隊聊天{{name}}，{{count}}等你",
   "Untitled project": "無標題項目",
   "Enter a complete http or https source URL. Your task is still here.":
     "輸入完整的 http 或 https 來源 URL。你的任務還在這裡。",
@@ -412,7 +433,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "Reorder {{name}}": "重新排序 {{name}}",
   "Sign-ins you chose to remember when asked to sign in to a site. Passwords stay on the computer.":
     "當要求登入網站時您選擇記住的登入資訊。密碼保留在計算機上。",
-  "Allow notifications for Amble in this phone's settings.": "在此手機的設定中允許 Amble 的通知。",
+  "Allow notifications for Amble in this phone's settings.":
+    "在此手機的設定中允許 Amble 的通知。",
   "Answer this question in its chat.": "在聊天中回答這個問題。",
   "Check-ins could not be read.": "無法讀取簽到資訊。",
   "Confirm deleting this Bot first.": "首先確認刪除此Bot。",
@@ -430,10 +452,12 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "The Bots list could not be read.": "無法讀取 Bots 列表。",
   "The Bots list could not be saved.": "無法儲存 Bots 清單。",
   "The computer changed while this was loading.": "載入時計算機發生了變化。",
-  "The computer changed. Check, then try again.": "電腦變了。檢查，然後再試一次。",
+  "The computer changed. Check, then try again.":
+    "電腦變了。檢查，然後再試一次。",
   "The group could not be made.": "無法組團。",
   "The memory could not be saved.": "記憶無法保存。",
-  "The result is uncertain. Check it before trying again.": "結果是不確定的。重試之前請檢查一下。",
+  "The result is uncertain. Check it before trying again.":
+    "結果是不確定的。重試之前請檢查一下。",
   "The routine was not made.": "例行公事沒有製定。",
   "The routine was not run.": "例程未運行。",
   "This approval does not offer that answer.": "此次批准並沒有提供這個答案。",
@@ -442,7 +466,8 @@ export const zhTW: Readonly<Record<Source, string>> = {
     "此聊天是在另一台電腦上進行的。在那裡打開它。",
   "This conversation is not there.": "這段對話不存在。",
   "This device could not save that.": "該設備無法保存該資訊。",
-  "This is not a question. Answer it in its chat.": "這不是一個問題。在聊天中回答它。",
+  "This is not a question. Answer it in its chat.":
+    "這不是一個問題。在聊天中回答它。",
   "This item is no longer there.": "該項目已不存在。",
   "This memory is not there.": "這段記憶不存在。",
   "This question has already been answered.": "這個問題已經有了答案。",
@@ -471,12 +496,15 @@ export const zhTW: Readonly<Record<Source, string>> = {
   "This Bot has no chat on this computer yet. Start one to choose its skills.":
     "此Bot在此電腦上尚未聊天。開始選擇其技能。",
   "The skill could not be switched.": "技能無法切換。",
-  "This computer could not say which skills are on.": "這台計算機無法說出哪些技能處於開啟狀態。",
+  "This computer could not say which skills are on.":
+    "這台計算機無法說出哪些技能處於開啟狀態。",
   "This Bot is already without it.": "這個Bot已經沒有了。",
   "Sending a message to a team from this screen is not available in Amble.":
     "在 Amble 中無法從此畫面向團隊發送訊息。",
-  "Pausing one Bot is not available in Amble.": "暫停一個 Bot 在 Amble 中不可用。",
-  "Reviewing a memory is not available in Amble.": "在 Amble 中無法查看記憶體。",
+  "Pausing one Bot is not available in Amble.":
+    "暫停一個 Bot 在 Amble 中不可用。",
+  "Reviewing a memory is not available in Amble.":
+    "在 Amble 中無法查看記憶體。",
   "Adding a memory without choosing its Bot is not available in Amble.":
     "在 Amble 中無法新增未選取其 Bot 的記憶體。",
   "A Bot that runs somewhere else is not available in Amble.":
@@ -491,13 +519,16 @@ export const zhTW: Readonly<Record<Source, string>> = {
     "在 Amble 中無法從此畫面重新命名聊天。",
   "Removing a chat from this screen is not available in Amble.":
     "在 Amble 中無法從此畫面刪除聊天。",
-  "Signing in to an app is not available in Amble.": "在 Amble 中無法登入應用程式。",
-  "Connected accounts is not available in Amble.": "連線的帳戶在 Amble 中不可用。",
+  "Signing in to an app is not available in Amble.":
+    "在 Amble 中無法登入應用程式。",
+  "Connected accounts is not available in Amble.":
+    "連線的帳戶在 Amble 中不可用。",
   "Disconnecting an app from this screen is not available in Amble.":
     "Amble 中無法從該畫面中斷開應用程式的連線。",
   "Removing an app from this screen is not available in Amble.":
     "在 Amble 中無法從此畫面刪除應用程式。",
-  "Deleting a Bot from this screen is not available in Amble.": "在 Amble 中無法從此畫面刪除 Bot。",
+  "Deleting a Bot from this screen is not available in Amble.":
+    "在 Amble 中無法從此畫面刪除 Bot。",
   "Choosing a Bot's model here (use Amble's model picker) is not available in Amble.":
     "此處選擇 Bot 的模型（使用 Amble 的模型選擇器）在 Amble 中不可用。",
 };

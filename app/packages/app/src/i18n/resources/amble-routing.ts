@@ -29,7 +29,8 @@ const modeEn = {
   providerDefault: "Provider default",
   unknown: "{{mode}} (not offered)",
   acceptDefault: "Allow its own approvals",
-  acceptDefaultLabel: "Allow {{model}} to use its own approvals when Amble switches a chat here",
+  acceptDefaultLabel:
+    "Allow {{model}} to use its own approvals when Amble switches a chat here",
   acceptDefaultHint:
     "This provider has no permission modes. Off, Amble will not switch a chat onto it. On, the chat runs with the provider's own default approvals.",
 };
@@ -112,7 +113,8 @@ export const ambleRoutingResources = {
       conflict: "The list changed somewhere else. It was reloaded; try again.",
       dismiss: "Dismiss",
       unknown: "Couldn't confirm the save. Showing what this computer has now.",
-      consent: "Added, but switching to its service isn't allowed yet. Remove it and add it again.",
+      consent:
+        "Added, but switching to its service isn't allowed yet. Remove it and add it again.",
     },
     state: {
       retry: "Retry",
@@ -121,7 +123,8 @@ export const ambleRoutingResources = {
       deniedTitle: "Routing is managed by people with Full Access",
       deniedBody: "Ask someone with Full Access to change this list.",
       unsupportedTitle: "Update this computer to use Amble Routing",
-      unsupportedBody: "This computer's Amble doesn't include Amble Routing yet.",
+      unsupportedBody:
+        "This computer's Amble doesn't include Amble Routing yet.",
       failedTitle: "Couldn't load routing",
       failedBody: "Nothing was changed. Try again.",
       detail: "Details: {{detail}}",
@@ -157,7 +160,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "اختر مفتاحًا أو تسجيل دخول",
       model: "النموذج",
       modelPlaceholder: "اختر نموذجًا",
-      noConnections: "لا توجد مفاتيح أو تسجيلات دخول محفوظة جاهزة على هذا الكمبيوتر.",
+      noConnections:
+        "لا توجد مفاتيح أو تسجيلات دخول محفوظة جاهزة على هذا الكمبيوتر.",
       openConnections: "فتح الاتصالات",
       noModels: "لا توجد نماذج",
       submit: "إضافة إلى القائمة",
@@ -167,7 +171,8 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "اختر مفتاحًا أو تسجيل دخول.",
         missing_model: "اختر نموذجًا.",
-        duplicate: "هذا النموذج موجود بالفعل في القائمة لهذا المفتاح أو تسجيل الدخول.",
+        duplicate:
+          "هذا النموذج موجود بالفعل في القائمة لهذا المفتاح أو تسجيل الدخول.",
         unknown: "لم يعد هذا الخيار متاحًا.",
         full: "القائمة ممتلئة.",
       },
@@ -207,7 +212,8 @@ export const ambleRoutingResources = {
       conflict: "تغيّرت القائمة في مكان آخر وأُعيد تحميلها؛ حاول مرة أخرى.",
       dismiss: "تجاهل",
       unknown: "تعذّر تأكيد الحفظ. يتم عرض ما يملكه هذا الكمبيوتر الآن.",
-      consent: "تمت الإضافة، لكن التبديل إلى خدمتها غير مسموح بعد. أزلها وأضفها مجددًا.",
+      consent:
+        "تمت الإضافة، لكن التبديل إلى خدمتها غير مسموح بعد. أزلها وأضفها مجددًا.",
     },
     state: {
       retry: "إعادة المحاولة",
@@ -216,7 +222,8 @@ export const ambleRoutingResources = {
       deniedTitle: "يدير مالك الكمبيوتر التوجيه",
       deniedBody: "اطلب من المالك تغيير هذه القائمة.",
       unsupportedTitle: "حدّث هذا الكمبيوتر لاستخدام Amble Routing",
-      unsupportedBody: "لا يتضمن Amble على هذا الكمبيوتر ميزة Amble Routing بعد.",
+      unsupportedBody:
+        "لا يتضمن Amble على هذا الكمبيوتر ميزة Amble Routing بعد.",
       failedTitle: "تعذّر تحميل التوجيه",
       failedBody: "لم يتغيّر شيء. حاول مرة أخرى.",
       detail: "التفاصيل: {{detail}}",
@@ -247,7 +254,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Elige una clave o inicio de sesión",
       model: "Modelo",
       modelPlaceholder: "Elige un modelo",
-      noConnections: "No hay claves ni inicios de sesión guardados listos en este equipo.",
+      noConnections:
+        "No hay claves ni inicios de sesión guardados listos en este equipo.",
       openConnections: "Abrir Conexiones",
       noModels: "No hay modelos",
       submit: "Añadir a la lista",
@@ -257,7 +265,8 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "Elige una clave o inicio de sesión.",
         missing_model: "Elige un modelo.",
-        duplicate: "Ese modelo ya está en la lista para esta clave o inicio de sesión.",
+        duplicate:
+          "Ese modelo ya está en la lista para esta clave o inicio de sesión.",
         unknown: "Esa opción ya no está disponible.",
         full: "La lista está llena.",
       },
@@ -285,18 +294,22 @@ export const ambleRoutingResources = {
       coolingUnknown: "En pausa",
       attention: "Requiere atención",
       attentionSignIn: "Requiere atención: inicia sesión de nuevo",
-      attentionMissing: "Requiere atención: clave o inicio de sesión no disponible",
+      attentionMissing:
+        "Requiere atención: clave o inicio de sesión no disponible",
       off: "Desactivado",
       stale: "El estado puede estar desactualizado.",
     },
     saving: "Guardando…",
     saveError: {
       failed: "No se pudo guardar. La lista volvió a como estaba.",
-      denied: "No se guardó. Solo el propietario de este equipo puede cambiar el enrutamiento.",
+      denied:
+        "No se guardó. Solo el propietario de este equipo puede cambiar el enrutamiento.",
       offline: "No se guardó. Este equipo está sin conexión.",
-      conflict: "La lista cambió en otro lugar. Se recargó; inténtalo de nuevo.",
+      conflict:
+        "La lista cambió en otro lugar. Se recargó; inténtalo de nuevo.",
       dismiss: "Descartar",
-      unknown: "No se pudo confirmar el guardado. Se muestra lo que tiene este equipo ahora.",
+      unknown:
+        "No se pudo confirmar el guardado. Se muestra lo que tiene este equipo ahora.",
       consent:
         "Añadido, pero aún no se permite cambiar a su servicio. Quítalo y vuelve a añadirlo.",
     },
@@ -338,7 +351,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Choisir une clé ou une connexion",
       model: "Modèle",
       modelPlaceholder: "Choisir un modèle",
-      noConnections: "Aucune clé ni connexion enregistrée n'est prête sur cet ordinateur.",
+      noConnections:
+        "Aucune clé ni connexion enregistrée n'est prête sur cet ordinateur.",
       openConnections: "Ouvrir Connexions",
       noModels: "Aucun modèle",
       submit: "Ajouter à la liste",
@@ -348,7 +362,8 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "Choisissez une clé ou une connexion.",
         missing_model: "Choisissez un modèle.",
-        duplicate: "Ce modèle figure déjà dans la liste pour cette clé ou connexion.",
+        duplicate:
+          "Ce modèle figure déjà dans la liste pour cette clé ou connexion.",
         unknown: "Ce choix n'est plus disponible.",
         full: "La liste est pleine.",
       },
@@ -376,14 +391,17 @@ export const ambleRoutingResources = {
       coolingUnknown: "En pause",
       attention: "Nécessite votre attention",
       attentionSignIn: "Nécessite votre attention : reconnectez-vous",
-      attentionMissing: "Nécessite votre attention : clé ou connexion indisponible",
+      attentionMissing:
+        "Nécessite votre attention : clé ou connexion indisponible",
       off: "Désactivé",
       stale: "L'état peut être obsolète.",
     },
     saving: "Enregistrement…",
     saveError: {
-      failed: "Enregistrement impossible. La liste est revenue à son état précédent.",
-      denied: "Non enregistré. Seul le propriétaire de cet ordinateur peut modifier le routage.",
+      failed:
+        "Enregistrement impossible. La liste est revenue à son état précédent.",
+      denied:
+        "Non enregistré. Seul le propriétaire de cet ordinateur peut modifier le routage.",
       offline: "Non enregistré. Cet ordinateur est hors ligne.",
       conflict: "La liste a changé ailleurs. Elle a été rechargée ; réessayez.",
       dismiss: "Ignorer",
@@ -398,8 +416,10 @@ export const ambleRoutingResources = {
       offlineBody: "Reconnectez-vous pour voir et modifier le routage.",
       deniedTitle: "Le routage est géré par le propriétaire de l'ordinateur",
       deniedBody: "Demandez au propriétaire de modifier cette liste.",
-      unsupportedTitle: "Mettez à jour cet ordinateur pour utiliser Amble Routing",
-      unsupportedBody: "Le Amble de cet ordinateur n'inclut pas encore Amble Routing.",
+      unsupportedTitle:
+        "Mettez à jour cet ordinateur pour utiliser Amble Routing",
+      unsupportedBody:
+        "Le Amble de cet ordinateur n'inclut pas encore Amble Routing.",
       failedTitle: "Impossible de charger le routage",
       failedBody: "Rien n'a été modifié. Réessayez.",
       detail: "Détails : {{detail}}",
@@ -430,7 +450,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "キーまたはログインを選択",
       model: "モデル",
       modelPlaceholder: "モデルを選択",
-      noConnections: "このコンピューターには使用可能な保存済みキーやログインがありません。",
+      noConnections:
+        "このコンピューターには使用可能な保存済みキーやログインがありません。",
       openConnections: "接続を開く",
       noModels: "モデルがありません",
       submit: "リストに追加",
@@ -440,7 +461,8 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "キーまたはログインを選択してください。",
         missing_model: "モデルを選択してください。",
-        duplicate: "このキーまたはログインでは、そのモデルは既にリストにあります。",
+        duplicate:
+          "このキーまたはログインでは、そのモデルは既にリストにあります。",
         unknown: "その選択は利用できなくなりました。",
         full: "リストがいっぱいです。",
       },
@@ -478,9 +500,11 @@ export const ambleRoutingResources = {
       denied:
         "保存されていません。ルーティングを変更できるのはこのコンピューターの所有者のみです。",
       offline: "保存されていません。このコンピューターはオフラインです。",
-      conflict: "リストが別の場所で変更されたため、再読み込みしました。もう一度お試しください。",
+      conflict:
+        "リストが別の場所で変更されたため、再読み込みしました。もう一度お試しください。",
       dismiss: "閉じる",
-      unknown: "保存を確認できませんでした。このコンピューターの現在の内容を表示しています。",
+      unknown:
+        "保存を確認できませんでした。このコンピューターの現在の内容を表示しています。",
       consent:
         "追加しましたが、そのサービスへの切り替えはまだ許可されていません。削除してもう一度追加してください。",
     },
@@ -490,8 +514,10 @@ export const ambleRoutingResources = {
       offlineBody: "再接続してルーティングを表示・編集してください。",
       deniedTitle: "ルーティングはコンピューターの所有者が管理しています",
       deniedBody: "所有者にこのリストの変更を依頼してください。",
-      unsupportedTitle: "Amble Routing を使うには、このコンピューターを更新してください",
-      unsupportedBody: "このコンピューターの Amble にはまだ Amble Routing が含まれていません。",
+      unsupportedTitle:
+        "Amble Routing を使うには、このコンピューターを更新してください",
+      unsupportedBody:
+        "このコンピューターの Amble にはまだ Amble Routing が含まれていません。",
       failedTitle: "ルーティングを読み込めませんでした",
       failedBody: "何も変更されていません。もう一度お試しください。",
       detail: "詳細: {{detail}}",
@@ -522,7 +548,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "키 또는 로그인 선택",
       model: "모델",
       modelPlaceholder: "모델 선택",
-      noConnections: "이 컴퓨터에 사용할 수 있는 저장된 키나 로그인이 없습니다.",
+      noConnections:
+        "이 컴퓨터에 사용할 수 있는 저장된 키나 로그인이 없습니다.",
       openConnections: "연결 열기",
       noModels: "모델 없음",
       submit: "목록에 추가",
@@ -567,11 +594,14 @@ export const ambleRoutingResources = {
     saving: "저장 중…",
     saveError: {
       failed: "저장하지 못했습니다. 목록이 이전 상태로 돌아갔습니다.",
-      denied: "저장되지 않았습니다. 라우팅은 이 컴퓨터의 소유자만 변경할 수 있습니다.",
+      denied:
+        "저장되지 않았습니다. 라우팅은 이 컴퓨터의 소유자만 변경할 수 있습니다.",
       offline: "저장되지 않았습니다. 이 컴퓨터가 오프라인입니다.",
-      conflict: "다른 곳에서 목록이 변경되어 다시 불러왔습니다. 다시 시도하세요.",
+      conflict:
+        "다른 곳에서 목록이 변경되어 다시 불러왔습니다. 다시 시도하세요.",
       dismiss: "닫기",
-      unknown: "저장을 확인하지 못했습니다. 이 컴퓨터의 현재 상태를 표시합니다.",
+      unknown:
+        "저장을 확인하지 못했습니다. 이 컴퓨터의 현재 상태를 표시합니다.",
       consent:
         "추가했지만 해당 서비스로의 전환이 아직 허용되지 않았습니다. 제거한 뒤 다시 추가하세요.",
     },
@@ -613,7 +643,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Escolha uma chave ou login",
       model: "Modelo",
       modelPlaceholder: "Escolha um modelo",
-      noConnections: "Nenhuma chave ou login salvo está pronto neste computador.",
+      noConnections:
+        "Nenhuma chave ou login salvo está pronto neste computador.",
       openConnections: "Abrir Conexões",
       noModels: "Nenhum modelo",
       submit: "Adicionar à lista",
@@ -658,9 +689,11 @@ export const ambleRoutingResources = {
     saving: "Salvando…",
     saveError: {
       failed: "Não foi possível salvar. A lista voltou ao estado anterior.",
-      denied: "Não salvo. Somente o proprietário deste computador pode alterar o roteamento.",
+      denied:
+        "Não salvo. Somente o proprietário deste computador pode alterar o roteamento.",
       offline: "Não salvo. Este computador está offline.",
-      conflict: "A lista mudou em outro lugar. Ela foi recarregada; tente novamente.",
+      conflict:
+        "A lista mudou em outro lugar. Ela foi recarregada; tente novamente.",
       dismiss: "Dispensar",
       unknown:
         "Não foi possível confirmar o salvamento. Mostrando o que este computador tem agora.",
@@ -674,7 +707,8 @@ export const ambleRoutingResources = {
       deniedTitle: "O roteamento é gerenciado pelo proprietário do computador",
       deniedBody: "Peça ao proprietário para alterar esta lista.",
       unsupportedTitle: "Atualize este computador para usar o Amble Routing",
-      unsupportedBody: "O Amble deste computador ainda não inclui o Amble Routing.",
+      unsupportedBody:
+        "O Amble deste computador ainda não inclui o Amble Routing.",
       failedTitle: "Não foi possível carregar o roteamento",
       failedBody: "Nada foi alterado. Tente novamente.",
       detail: "Detalhes: {{detail}}",
@@ -705,7 +739,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Выберите ключ или вход",
       model: "Модель",
       modelPlaceholder: "Выберите модель",
-      noConnections: "На этом компьютере нет готовых сохранённых ключей или входов.",
+      noConnections:
+        "На этом компьютере нет готовых сохранённых ключей или входов.",
       openConnections: "Открыть «Подключения»",
       noModels: "Моделей нет",
       submit: "Добавить в список",
@@ -750,11 +785,14 @@ export const ambleRoutingResources = {
     saving: "Сохранение…",
     saveError: {
       failed: "Не удалось сохранить. Список возвращён к прежнему виду.",
-      denied: "Не сохранено. Менять маршрутизацию может только владелец этого компьютера.",
+      denied:
+        "Не сохранено. Менять маршрутизацию может только владелец этого компьютера.",
       offline: "Не сохранено. Компьютер не в сети.",
-      conflict: "Список изменился в другом месте. Он перезагружен; повторите попытку.",
+      conflict:
+        "Список изменился в другом месте. Он перезагружен; повторите попытку.",
       dismiss: "Закрыть",
-      unknown: "Не удалось подтвердить сохранение. Показано текущее состояние этого компьютера.",
+      unknown:
+        "Не удалось подтвердить сохранение. Показано текущее состояние этого компьютера.",
       consent:
         "Добавлено, но переключение на его сервис пока не разрешено. Удалите запись и добавьте её снова.",
     },
@@ -764,7 +802,8 @@ export const ambleRoutingResources = {
       offlineBody: "Подключитесь снова, чтобы видеть и менять маршрутизацию.",
       deniedTitle: "Маршрутизацией управляет владелец компьютера",
       deniedBody: "Попросите владельца изменить этот список.",
-      unsupportedTitle: "Обновите этот компьютер, чтобы использовать Amble Routing",
+      unsupportedTitle:
+        "Обновите этот компьютер, чтобы использовать Amble Routing",
       unsupportedBody: "В Amble на этом компьютере пока нет Amble Routing.",
       failedTitle: "Не удалось загрузить маршрутизацию",
       failedBody: "Ничего не изменено. Повторите попытку.",
@@ -796,7 +835,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Виберіть ключ або вхід",
       model: "Модель",
       modelPlaceholder: "Виберіть модель",
-      noConnections: "На цьому комп'ютері немає готових збережених ключів чи входів.",
+      noConnections:
+        "На цьому комп'ютері немає готових збережених ключів чи входів.",
       openConnections: "Відкрити «Підключення»",
       noModels: "Моделей немає",
       submit: "Додати до списку",
@@ -841,11 +881,14 @@ export const ambleRoutingResources = {
     saving: "Збереження…",
     saveError: {
       failed: "Не вдалося зберегти. Список повернуто до попереднього вигляду.",
-      denied: "Не збережено. Змінювати маршрутизацію може лише власник цього комп'ютера.",
+      denied:
+        "Не збережено. Змінювати маршрутизацію може лише власник цього комп'ютера.",
       offline: "Не збережено. Комп'ютер не в мережі.",
-      conflict: "Список змінився деінде. Його перезавантажено; спробуйте ще раз.",
+      conflict:
+        "Список змінився деінде. Його перезавантажено; спробуйте ще раз.",
       dismiss: "Закрити",
-      unknown: "Не вдалося підтвердити збереження. Показано поточний стан цього комп'ютера.",
+      unknown:
+        "Не вдалося підтвердити збереження. Показано поточний стан цього комп'ютера.",
       consent:
         "Додано, але перемикання на його сервіс ще не дозволено. Видаліть запис і додайте його знову.",
     },
@@ -855,7 +898,8 @@ export const ambleRoutingResources = {
       offlineBody: "Підключіться знову, щоб бачити й змінювати маршрутизацію.",
       deniedTitle: "Маршрутизацією керує власник комп'ютера",
       deniedBody: "Попросіть власника змінити цей список.",
-      unsupportedTitle: "Оновіть цей комп'ютер, щоб використовувати Amble Routing",
+      unsupportedTitle:
+        "Оновіть цей комп'ютер, щоб використовувати Amble Routing",
       unsupportedBody: "У Amble на цьому комп'ютері ще немає Amble Routing.",
       failedTitle: "Не вдалося завантажити маршрутизацію",
       failedBody: "Нічого не змінено. Спробуйте ще раз.",
@@ -878,7 +922,8 @@ export const ambleRoutingResources = {
     mode: modeEn,
     loading: "正在加载路由…",
     emptyTitle: "添加你的第一个模型",
-    emptyBody: "选择一个已保存的密钥或登录以及模型，然后多添加几个，让 Amble 有地方继续。",
+    emptyBody:
+      "选择一个已保存的密钥或登录以及模型，然后多添加几个，让 Amble 有地方继续。",
     add: {
       open: "添加模型",
       title: "添加模型",
@@ -985,7 +1030,8 @@ export const ambleRoutingResources = {
       validation: {
         missing_connection: "Wählen Sie einen Schlüssel oder ein Login.",
         missing_model: "Wählen Sie ein Modell.",
-        duplicate: "Dieses Modell ist bereits für diesen Schlüssel oder Login aufgeführt.",
+        duplicate:
+          "Dieses Modell ist bereits für diesen Schlüssel oder Login aufgeführt.",
         unknown: "Diese Wahl ist nicht mehr verfügbar.",
         full: "Die Liste ist voll.",
       },
@@ -1010,7 +1056,8 @@ export const ambleRoutingResources = {
       running: "Amble Routing läuft",
       runningOn: "Amble Routing läuft · {{name}}",
       movedTo: "Amble Routing verschoben auf {{name}} · {{reason}}",
-      moved: "Amble Weiterleitung auf das nächste Konto verschoben · {{reason}}",
+      moved:
+        "Amble Weiterleitung auf das nächste Konto verschoben · {{reason}}",
       exhausted: "Amble Routing: Jedes Konto ist an seiner Grenze",
       paused: "Amble Routing ist ausgeschaltet",
       reason: {
@@ -1044,19 +1091,23 @@ export const ambleRoutingResources = {
       coolingUnknown: "Abkühlung",
       attention: "Bitte prüfen",
       attentionSignIn: "Benötigt Aufmerksamkeit: Melden Sie sich erneut an",
-      attentionMissing: "Benötigt Aufmerksamkeit: Schlüssel oder Login nicht verfügbar",
+      attentionMissing:
+        "Benötigt Aufmerksamkeit: Schlüssel oder Login nicht verfügbar",
       off: "Aus",
       stale: "Der Status ist möglicherweise veraltet.",
     },
     saving: "Wird gespeichert …",
     saveError: {
-      failed: "Konnte nicht gespeichert werden. Die Liste ist wieder so, wie sie war.",
-      denied: "Nicht gespeichert. Nur Personen mit Vollzugriff können das Routing ändern.",
+      failed:
+        "Konnte nicht gespeichert werden. Die Liste ist wieder so, wie sie war.",
+      denied:
+        "Nicht gespeichert. Nur Personen mit Vollzugriff können das Routing ändern.",
       offline: "Nicht gespeichert. Dieser Computer ist offline.",
       conflict:
         "Die Liste wurde an anderer Stelle geändert. Es wurde neu geladen; versuchen Sie es erneut.",
       dismiss: "Schließen",
-      unknown: "Das Speichern konnte nicht bestätigt werden. Zeigt, was dieser Computer jetzt hat.",
+      unknown:
+        "Das Speichern konnte nicht bestätigt werden. Zeigt, was dieser Computer jetzt hat.",
       consent:
         "Hinzugefügt, aber der Wechsel zu seinem Dienst ist noch nicht erlaubt. Entfernen Sie es und fügen Sie es erneut hinzu.",
     },
@@ -1067,8 +1118,10 @@ export const ambleRoutingResources = {
         "Stellen Sie die Verbindung erneut her, um die Route anzuzeigen und zu bearbeiten.",
       deniedTitle: "Das Routing wird von Personen mit Vollzugriff verwaltet",
       deniedBody: "Bitten Sie jemanden mit Vollzugriff, diese Liste zu ändern.",
-      unsupportedTitle: "Aktualisieren Sie diesen Computer, um Amble Routing zu verwenden",
-      unsupportedBody: "Amble dieses Computers enthält noch kein Amble Routing.",
+      unsupportedTitle:
+        "Aktualisieren Sie diesen Computer, um Amble Routing zu verwenden",
+      unsupportedBody:
+        "Amble dieses Computers enthält noch kein Amble Routing.",
       failedTitle: "Routing konnte nicht geladen werden",
       failedBody: "Es wurde nichts geändert. Versuchen Sie es erneut.",
       detail: "Einzelheiten: {{detail}}",
@@ -1098,7 +1151,8 @@ export const ambleRoutingResources = {
         "Ich besitze dieses Konto und die Bedingungen des Anbieters gestatten mir die Nutzung auf diese Weise.",
       multipleLogins:
         "Es ist mehr als ein {{service}}-Abonnement-Login aufgeführt. Amble wechselt nicht automatisch zwischen ihnen.",
-      freeTier: "{{service}} kann kostenlose Chats nutzen, um seine Produkte zu verbessern.",
+      freeTier:
+        "{{service}} kann kostenlose Chats nutzen, um seine Produkte zu verbessern.",
     },
   },
   id: {
@@ -1114,7 +1168,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Pilih kunci atau login",
       model: "Model",
       modelPlaceholder: "Pilih model",
-      noConnections: "Tidak ada kunci tersimpan atau login yang siap di komputer ini.",
+      noConnections:
+        "Tidak ada kunci tersimpan atau login yang siap di komputer ini.",
       openConnections: "Buka Koneksi",
       noModels: "Tidak ada model yang terdaftar",
       submit: "Tambahkan ke daftar",
@@ -1190,9 +1245,11 @@ export const ambleRoutingResources = {
     saving: "Menyimpan…",
     saveError: {
       failed: "Tidak dapat menyimpan. Daftarnya kembali seperti semula.",
-      denied: "Tidak disimpan. Hanya orang dengan Akses Penuh yang dapat mengubah perutean.",
+      denied:
+        "Tidak disimpan. Hanya orang dengan Akses Penuh yang dapat mengubah perutean.",
       offline: "Tidak disimpan. Komputer ini sedang offline.",
-      conflict: "Daftarnya berubah di tempat lain. Itu telah dimuat ulang; coba lagi.",
+      conflict:
+        "Daftarnya berubah di tempat lain. Itu telah dimuat ulang; coba lagi.",
       dismiss: "Tutup",
       unknown:
         "Tidak dapat mengonfirmasi penyimpanan. Menampilkan apa yang dimiliki komputer ini sekarang.",
@@ -1204,8 +1261,10 @@ export const ambleRoutingResources = {
       offlineTitle: "Tidak dapat menjangkau komputer ini",
       offlineBody: "Sambungkan kembali untuk melihat dan mengedit perutean.",
       deniedTitle: "Perutean dikelola oleh orang-orang dengan Akses Penuh",
-      deniedBody: "Minta seseorang dengan Akses Penuh untuk mengubah daftar ini.",
-      unsupportedTitle: "Perbarui komputer ini untuk menggunakan Amble Perutean",
+      deniedBody:
+        "Minta seseorang dengan Akses Penuh untuk mengubah daftar ini.",
+      unsupportedTitle:
+        "Perbarui komputer ini untuk menggunakan Amble Perutean",
       unsupportedBody: "Amble komputer ini belum menyertakan Amble Perutean.",
       failedTitle: "Tidak dapat memuat perutean",
       failedBody: "Tidak ada yang berubah. Coba lagi.",
@@ -1253,7 +1312,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Scegli una chiave o accedi",
       model: "Modello",
       modelPlaceholder: "Scegli un modello",
-      noConnections: "Nessuna chiave o accesso salvato è pronto su questo computer.",
+      noConnections:
+        "Nessuna chiave o accesso salvato è pronto su questo computer.",
       openConnections: "Apri Connessioni",
       noModels: "Nessun modello elencato",
       submit: "Aggiungi all'elenco",
@@ -1298,7 +1358,8 @@ export const ambleRoutingResources = {
         error: "errore del fornitore",
       },
       unavailable: {
-        unsupported: "Amble Stato del routing non disponibile su questo computer",
+        unsupported:
+          "Amble Stato del routing non disponibile su questo computer",
         stale: "Amble Lo stato del routing non è aggiornato",
         unreachable: "Amble Stato del percorso non disponibile",
         error: "Amble Il routing richiede attenzione",
@@ -1329,11 +1390,14 @@ export const ambleRoutingResources = {
     saving: "Salvataggio…",
     saveError: {
       failed: "Impossibile salvare. La lista è tornata com'era.",
-      denied: "Non salvato. Solo le persone con accesso completo possono modificare il percorso.",
+      denied:
+        "Non salvato. Solo le persone con accesso completo possono modificare il percorso.",
       offline: "Non salvato. Questo computer è offline.",
-      conflict: "L'elenco è cambiato da qualche altra parte. È stato ricaricato; riprova.",
+      conflict:
+        "L'elenco è cambiato da qualche altra parte. È stato ricaricato; riprova.",
       dismiss: "Chiudi",
-      unknown: "Impossibile confermare il salvataggio. Mostra ciò che ha questo computer adesso.",
+      unknown:
+        "Impossibile confermare il salvataggio. Mostra ciò che ha questo computer adesso.",
       consent:
         "Aggiunto, ma il passaggio al suo servizio non è ancora consentito. Rimuovilo e aggiungilo di nuovo.",
     },
@@ -1342,9 +1406,11 @@ export const ambleRoutingResources = {
       offlineTitle: "Impossibile raggiungere questo computer",
       offlineBody: "Riconnettiti per visualizzare e modificare il percorso.",
       deniedTitle: "Il routing è gestito da persone con accesso completo",
-      deniedBody: "Chiedi a qualcuno con accesso completo di modificare questo elenco.",
+      deniedBody:
+        "Chiedi a qualcuno con accesso completo di modificare questo elenco.",
       unsupportedTitle: "Aggiorna questo computer per utilizzare Amble Routing",
-      unsupportedBody: "Il Amble di questo computer non include ancora il Amble Routing.",
+      unsupportedBody:
+        "Il Amble di questo computer non include ancora il Amble Routing.",
       failedTitle: "Impossibile caricare il percorso",
       failedBody: "Niente è stato cambiato. Riprova.",
       detail: "Dettagli: {{detail}}",
@@ -1391,7 +1457,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Wybierz klucz lub login",
       model: "Model",
       modelPlaceholder: "Wybierz model",
-      noConnections: "Na tym komputerze nie są gotowe żadne zapisane klucze ani loginy.",
+      noConnections:
+        "Na tym komputerze nie są gotowe żadne zapisane klucze ani loginy.",
       openConnections: "Otwórz Połączenia",
       noModels: "Brak modeli na liście",
       submit: "Dodaj do listy",
@@ -1467,12 +1534,14 @@ export const ambleRoutingResources = {
     saving: "Zapisywanie…",
     saveError: {
       failed: "Nie udało się zapisać. Lista wróciła do stanu poprzedniego.",
-      denied: "Nie zapisano. Tylko osoby z pełnym dostępem mogą zmieniać routing.",
+      denied:
+        "Nie zapisano. Tylko osoby z pełnym dostępem mogą zmieniać routing.",
       offline: "Nie zapisano. Ten komputer jest offline.",
       conflict:
         "Lista została zmieniona w innym miejscu. Został ponownie załadowany; spróbuj ponownie.",
       dismiss: "Zamknij",
-      unknown: "Nie udało się potwierdzić zapisu. Pokazuje co ma teraz ten komputer.",
+      unknown:
+        "Nie udało się potwierdzić zapisu. Pokazuje co ma teraz ten komputer.",
       consent:
         "Dodano, ale przejście do jego usługi nie jest jeszcze dozwolone. Usuń go i dodaj ponownie.",
     },
@@ -1482,8 +1551,10 @@ export const ambleRoutingResources = {
       offlineBody: "Połącz się ponownie, aby zobaczyć i edytować trasy.",
       deniedTitle: "Routingiem zarządzają osoby z pełnym dostępem",
       deniedBody: "Poproś osobę z pełnym dostępem o zmianę tej listy.",
-      unsupportedTitle: "Zaktualizuj ten komputer, aby móc korzystać z Amble Routingu",
-      unsupportedBody: "Amble tego komputera nie obsługuje jeszcze Amble routingu.",
+      unsupportedTitle:
+        "Zaktualizuj ten komputer, aby móc korzystać z Amble Routingu",
+      unsupportedBody:
+        "Amble tego komputera nie obsługuje jeszcze Amble routingu.",
       failedTitle: "Nie udało się wczytać tras",
       failedBody: "Nic nie zostało zmienione. Spróbuj ponownie.",
       detail: "Szczegóły: {{detail}}",
@@ -1513,7 +1584,8 @@ export const ambleRoutingResources = {
         "Jestem właścicielem tego konta i warunki jego dostawcy pozwalają mi korzystać z niego w ten sposób.",
       multipleLogins:
         "Na liście znajduje się więcej niż jeden login subskrypcji {{service}}. Amble nie będzie przełączać się między nimi automatycznie.",
-      freeTier: "{{service}} może korzystać z darmowych czatów w celu ulepszania swoich produktów.",
+      freeTier:
+        "{{service}} może korzystać z darmowych czatów w celu ulepszania swoich produktów.",
     },
   },
   tr: {
@@ -1529,7 +1601,8 @@ export const ambleRoutingResources = {
       connectionPlaceholder: "Bir anahtar seçin veya giriş yapın",
       model: "Model",
       modelPlaceholder: "Bir model seçin",
-      noConnections: "Bu bilgisayarda kayıtlı anahtar veya oturum açma bilgileri hazır değil.",
+      noConnections:
+        "Bu bilgisayarda kayıtlı anahtar veya oturum açma bilgileri hazır değil.",
       openConnections: "Bağlantıları Aç",
       noModels: "Listelenen model yok",
       submit: "Listeye ekle",
@@ -1598,28 +1671,37 @@ export const ambleRoutingResources = {
       coolingUnknown: "Soğutma",
       attention: "İlgilenmeniz gerekiyor",
       attentionSignIn: "Dikkat edilmesi gerekiyor: Tekrar oturum açın",
-      attentionMissing: "Dikkat edilmesi gerekiyor: anahtar veya oturum açma bilgisi mevcut değil",
+      attentionMissing:
+        "Dikkat edilmesi gerekiyor: anahtar veya oturum açma bilgisi mevcut değil",
       off: "Kapalı",
       stale: "Durum güncel olmayabilir.",
     },
     saving: "Kaydediliyor…",
     saveError: {
       failed: "Kaydedilemedi. Liste eski haline döndü.",
-      denied: "Kaydedilmedi. Yalnızca Tam Erişime sahip kişiler yönlendirmeyi değiştirebilir.",
+      denied:
+        "Kaydedilmedi. Yalnızca Tam Erişime sahip kişiler yönlendirmeyi değiştirebilir.",
       offline: "Kaydedilmedi. Bu bilgisayar çevrimdışı.",
-      conflict: "Liste başka bir yerde değişti. Yeniden yüklendi; tekrar deneyin.",
+      conflict:
+        "Liste başka bir yerde değişti. Yeniden yüklendi; tekrar deneyin.",
       dismiss: "Kapat",
-      unknown: "Kaydetme onaylanamadı. Bu bilgisayarın şu anda sahip olduğu şey gösteriliyor.",
-      consent: "Eklendi ancak hizmetine geçişe henüz izin verilmiyor. Kaldırıp tekrar ekleyin.",
+      unknown:
+        "Kaydetme onaylanamadı. Bu bilgisayarın şu anda sahip olduğu şey gösteriliyor.",
+      consent:
+        "Eklendi ancak hizmetine geçişe henüz izin verilmiyor. Kaldırıp tekrar ekleyin.",
     },
     state: {
       retry: "Yeniden Dene",
       offlineTitle: "Bu bilgisayara erişilemiyor",
       offlineBody: "Yönlendirmeyi görmek ve düzenlemek için yeniden bağlanın.",
-      deniedTitle: "Yönlendirme, Tam Erişime sahip kişiler tarafından yönetilir",
-      deniedBody: "Tam Erişimi olan birinden bu listeyi değiştirmesini isteyin.",
-      unsupportedTitle: "Bu bilgisayarı Amble Yönlendirmeyi kullanacak şekilde güncelleyin",
-      unsupportedBody: "Bu bilgisayarın Amble'si henüz Amble Yönlendirmeyi içermiyor.",
+      deniedTitle:
+        "Yönlendirme, Tam Erişime sahip kişiler tarafından yönetilir",
+      deniedBody:
+        "Tam Erişimi olan birinden bu listeyi değiştirmesini isteyin.",
+      unsupportedTitle:
+        "Bu bilgisayarı Amble Yönlendirmeyi kullanacak şekilde güncelleyin",
+      unsupportedBody:
+        "Bu bilgisayarın Amble'si henüz Amble Yönlendirmeyi içermiyor.",
       failedTitle: "Yönlendirme yüklenemedi",
       failedBody: "Hiçbir şey değişmedi. Tekrar deneyin.",
       detail: "Ayrıntılar: {{detail}}",
@@ -1723,7 +1805,8 @@ export const ambleRoutingResources = {
       providerDefault: "提供者預設值",
       unknown: "{{mode}}（未提供）",
       acceptDefault: "允許自己批准",
-      acceptDefaultLabel: "當 Amble 在此切換聊天時，允許 {{model}} 使用自己的批准",
+      acceptDefaultLabel:
+        "當 Amble 在此切換聊天時，允許 {{model}} 使用自己的批准",
       acceptDefaultHint:
         "該提供者沒有權限模式。關閉時，Amble 不會將聊天切換到它上面。打開後，聊天將在提供者自己的預設批准下運行。",
     },
@@ -1782,7 +1865,8 @@ export const ambleRoutingResources = {
       newServiceNote:
         "切換到 {{service}} 會將該聊天的歷史記錄（包括文件內容和工具結果）傳送到 {{service}}。",
       separateAccounts: "我擁有此帳戶，其提供者的條款允許我以這種方式使用它。",
-      multipleLogins: "列出了多個 {{service}} 訂閱登入資訊。 Amble 不會自動在它們之間切換。",
+      multipleLogins:
+        "列出了多個 {{service}} 訂閱登入資訊。 Amble 不會自動在它們之間切換。",
       freeTier: "{{service}} 可能會使用免費聊天來改進其產品。",
     },
   },

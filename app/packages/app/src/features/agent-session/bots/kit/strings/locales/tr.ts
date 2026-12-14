@@ -27,12 +27,14 @@ export const tr: Readonly<Record<Source, string>> = {
   "Sign in again": "Tekrar Giriş Yap",
   "Talk to one Bot": "Biriyle konuşun Bot",
   "New group": "Yeni grup",
-  "Pick two or more Bots, then start": "İki veya daha fazla Bots seçin, ardından başlayın",
+  "Pick two or more Bots, then start":
+    "İki veya daha fazla Bots seçin, ardından başlayın",
   "Pick two or more Bots": "İki veya daha fazlasını seçin Bots",
   "Several Bots in one chat": "Bir sohbette birkaç Bots",
   "Create a Bot in Amble on your computer, then talk to it here.":
     "Bilgisayarınızda Amble içinde bir Bot oluşturun ve onunla burada konuşun.",
-  "Couldn't start the chat. Try again.": "Sohbet başlatılamadı. Tekrar deneyin.",
+  "Couldn't start the chat. Try again.":
+    "Sohbet başlatılamadı. Tekrar deneyin.",
   "Talk to {0}": "{0} ile konuş",
   "Start group with {0} Bots": "Grubu {0} Bots ile başlat",
   "New Bot": "Yeni Bot",
@@ -60,7 +62,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Allow notifications": "Bildirimlere izin ver",
   "Get told when a Bot finishes or needs you.":
     "Bir Bot işini bitirdiğinde veya sana ihtiyacı olduğunda haber alın.",
-  "Couldn't turn on notifications. Try again.": "Bildirimler etkinleştirilemedi. Tekrar deneyin.",
+  "Couldn't turn on notifications. Try again.":
+    "Bildirimler etkinleştirilemedi. Tekrar deneyin.",
   "Could not save your decision.": "Kararınız kaydedilemedi.",
   "Could not send your answer.": "Cevabınız gönderilemedi.",
   asks: "sorar",
@@ -77,7 +80,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "change a Bot's settings": "Bot'nin ayarlarını değiştir",
   "change your organization's settings": "kuruluşunuzun ayarlarını değiştirin",
   "invite someone to your organization": "birini kuruluşunuza davet edin",
-  "change someone's role in your organization": "birinin kuruluşunuzdaki rolünü değiştirme",
+  "change someone's role in your organization":
+    "birinin kuruluşunuzdaki rolünü değiştirme",
   "remove someone from your organization": "birini kuruluşunuzdan çıkarmak",
   "change people in your organization": "kuruluşunuzdaki kişileri değiştirin",
   "create a team": "takım oluştur",
@@ -158,7 +162,8 @@ export const tr: Readonly<Record<Source, string>> = {
   Active: "Etkin",
   Schedule: "Zamanlama",
   "Reports in": "Raporlar",
-  "A deleted chat. Change it from a chat.": "Silinen bir sohbet. Bunu bir sohbetten değiştirin.",
+  "A deleted chat. Change it from a chat.":
+    "Silinen bir sohbet. Bunu bir sohbetten değiştirin.",
   "A chat": "Bir sohbet",
   "Running…": "Koşma…",
   "Run now": "Şimdi koş",
@@ -167,7 +172,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "No runs yet.": "Henüz koşu yok.",
   "Delete routine": "Rutini sil",
   "Delete this routine?": "Bu rutin silinsin mi?",
-  "It stops running and its history is removed.": "Çalışması durdurulur ve geçmişi kaldırılır.",
+  "It stops running and its history is removed.":
+    "Çalışması durdurulur ve geçmişi kaldırılır.",
   Delete: "Sil",
   "Run this task now?": "Bu görev şimdi çalıştırılsın mı?",
   "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.":
@@ -193,7 +199,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Delete this memory?": "Bu anı silinsin mi?",
   "Add a memory": "Bir anı ekleyin",
   "New memory": "Yeni hafıza",
-  "Something your Bots should remember": "Bots'inizin hatırlaması gereken bir şey",
+  "Something your Bots should remember":
+    "Bots'inizin hatırlaması gereken bir şey",
   "Remembering…": "Hatırlamak…",
   Remember: "Hatırlamak",
   "No memories yet": "Henüz anı yok",
@@ -222,7 +229,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Actions it needs": "İhtiyaç duyduğu eylemler",
   "Delete skill": "Beceriyi sil",
   "Delete this skill?": "Bu beceri silinsin mi?",
-  "Bots that offer it stop offering it.": "Bots teklif eden, teklif etmeyi bıraksın.",
+  "Bots that offer it stop offering it.":
+    "Bots teklif eden, teklif etmeyi bıraksın.",
   "Use {0}": "{0} kullan",
   "A Bot's skills change when it proposes one":
     "Bir Bot'in becerileri, bir teklif önerdiğinde değişir",
@@ -265,7 +273,8 @@ export const tr: Readonly<Record<Source, string>> = {
     "{0} eklendi. Bilgisayarınızda Amble oturum açma ayarını yapın ve ardından buraya bağlayın.",
   "Disconnect {0}": "{0} bağlantısını kes",
   "Disconnect {0}?": "{0} bağlantısı kesilsin mi?",
-  "Your Bots stop using {0} as you.": "Bots'niz, {0}'ı sizin gibi kullanmayı bırakın.",
+  "Your Bots stop using {0} as you.":
+    "Bots'niz, {0}'ı sizin gibi kullanmayı bırakın.",
   "Remove {0}": "{0}'ı kaldır",
   "Remove {0}?": "{0} kaldırılsın mı?",
   "Your Bots stop using {0}.": "Bots cihazınız {0} kullanmayı bırakın.",
@@ -296,7 +305,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Connected apps on": "Bağlı uygulamalar açık",
   "Connected apps off": "Bağlı uygulamalar kapalı",
   "Connections on this computer": "Bu bilgisayardaki bağlantılar",
-  "Change what this Bot may use": "Bu Bot'nin kullanabileceği şeyleri değiştirin",
+  "Change what this Bot may use":
+    "Bu Bot'nin kullanabileceği şeyleri değiştirin",
   "{{name}}'s apps": "{{name}}'ın uygulamaları",
   "Could not complete this action.": "Bu işlem tamamlanamadı.",
   "Could not load this screen.": "Bu ekran yüklenemedi.",
@@ -305,7 +315,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Scheduled & activity": "Planlanmış ve etkinlik",
   "Memories & research": "Anılar ve araştırma",
   "Call {{name}}": "{{name}}'ı ara",
-  "Bots settings, runtime and sharing": "Bots ayarlar, çalışma zamanı ve paylaşım",
+  "Bots settings, runtime and sharing":
+    "Bots ayarlar, çalışma zamanı ve paylaşım",
   "Open {{name}}": "{{name}}'ı aç",
   Conversations: "Konuşmalar",
   Routines: "Rutinler",
@@ -336,7 +347,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Bot settings": "Bot ayarlar",
   Close: "Kapat",
   "Open the current layout": "Geçerli düzeni aç",
-  "This part is not in the new layout yet.": "Bu kısım henüz yeni düzende yer almıyor.",
+  "This part is not in the new layout yet.":
+    "Bu kısım henüz yeni düzende yer almıyor.",
   "Bot limit reached. Delete a bot before adding another.":
     "Bot sınırına ulaşıldı. Başka bir bot eklemeden önce bir botu silin.",
   "Connect a computer that keeps Bots to see them here.":
@@ -363,7 +375,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "Could not show this Bot on this device. DOTS_ROSTER_UNSAVED":
     "Bu Bot bu cihazda gösterilemedi. DOTS_ROSTER_UNSAVED",
   "Hidden Bots ({{count}})": "Gizli Bots ({{count}})",
-  "Open {{name}}, {{count}} waiting for you": "{{name}}'ı açın, {{count}} sizi bekliyor",
+  "Open {{name}}, {{count}} waiting for you":
+    "{{name}}'ı açın, {{count}} sizi bekliyor",
   "Preview the new Bots layout": "Yeni Bots düzeni önizleyin",
   "Could not save this on this device. Try again. DOTS_LAYOUT_UNSAVED":
     "Bu, bu cihaza kaydedilemedi. Tekrar deneyin. DOTS_LAYOUT_UNSAVED",
@@ -436,12 +449,14 @@ export const tr: Readonly<Record<Source, string>> = {
   "Answer this question in its chat.": "Bu soruyu sohbetinde yanıtlayın.",
   "Check-ins could not be read.": "Check-in'ler okunamadı.",
   "Confirm deleting this Bot first.": "Önce bunu Bot silmeyi onaylayın.",
-  "Connect to a computer to see this.": "Bunu görmek için bir bilgisayara bağlanın.",
+  "Connect to a computer to see this.":
+    "Bunu görmek için bir bilgisayara bağlanın.",
   "Could not add this to your message.": "Bu mesajınıza eklenemedi.",
   "Give this routine a schedule.": "Bu rutine bir program verin.",
   "Open this Bot's chat first.": "Önce bu Bot'nin sohbetini açın.",
   "Press the answer to send it.": "Göndermek için cevaba basın.",
-  "Run this from the routine's own controls.": "Bunu rutinin kendi kontrollerinden çalıştırın.",
+  "Run this from the routine's own controls.":
+    "Bunu rutinin kendi kontrollerinden çalıştırın.",
   "Send this Bot a message first: it keeps what it remembers with its chat.":
     "Önce bu Bot'ya bir mesaj gönderin: hatırladıklarını sohbetiyle saklar.",
   "The Bot was kept.": "Bot tutuldu.",
@@ -449,7 +464,8 @@ export const tr: Readonly<Record<Source, string>> = {
     "Bu bilgisayarda Bots aynı anda değişti. Bunları kontrol edip tekrar deneyin.",
   "The Bots list could not be read.": "Bots listesi okunamadı.",
   "The Bots list could not be saved.": "Bots listesi kaydedilemedi.",
-  "The computer changed while this was loading.": "Bu yüklenirken bilgisayar değişti.",
+  "The computer changed while this was loading.":
+    "Bu yüklenirken bilgisayar değişti.",
   "The computer changed. Check, then try again.":
     "Bilgisayar değişti. Kontrol edip tekrar deneyin.",
   "The group could not be made.": "Grup oluşturulamadı.",
@@ -460,19 +476,24 @@ export const tr: Readonly<Record<Source, string>> = {
   "The routine was not run.": "Rutin yürütülmedi.",
   "This approval does not offer that answer.": "Bu onay bu cevabı sunmuyor.",
   "This chat has not started yet.": "Bu sohbet henüz başlamadı.",
-  "This chat is on another computer. Open it there.": "Bu sohbet başka bir bilgisayarda. Orada aç.",
+  "This chat is on another computer. Open it there.":
+    "Bu sohbet başka bir bilgisayarda. Orada aç.",
   "This conversation is not there.": "Bu konuşma orada yok.",
   "This device could not save that.": "Bu cihaz bunu kaydedemedi.",
-  "This is not a question. Answer it in its chat.": "Bu bir soru değil. Sohbetinde cevaplayın.",
+  "This is not a question. Answer it in its chat.":
+    "Bu bir soru değil. Sohbetinde cevaplayın.",
   "This item is no longer there.": "Bu öğe artık orada değil.",
   "This memory is not there.": "Bu hafıza orada değil.",
-  "This question has already been answered.": "Bu sorunun cevabı zaten verildi.",
+  "This question has already been answered.":
+    "Bu sorunun cevabı zaten verildi.",
   "This routine is not there.": "Bu rutin orada yok.",
   "This routine is still running.": "Bu rutin hala devam ediyor.",
   "This skill could not be read.": "Bu beceri okunamadı.",
   "This team chat is not there.": "Bu takım sohbeti orada değil.",
-  "This work is not in the Bot's chats.": "Bu çalışma Bot'nin sohbetlerinde yok.",
-  "Write what the Bot should remember.": "Bot'nin hatırlaması gerekenleri yazın.",
+  "This work is not in the Bot's chats.":
+    "Bu çalışma Bot'nin sohbetlerinde yok.",
+  "Write what the Bot should remember.":
+    "Bot'nin hatırlaması gerekenleri yazın.",
   "The name is too long.": "İsim çok uzun.",
   "The title is too long.": "Başlık çok uzun.",
   "The instructions is too long.": "Talimatlar çok uzun.",
@@ -480,7 +501,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "There is no connection to {0}.": "{0} ile bağlantı yok.",
   "There is no Bot {0}.": "Bot {0} yok.",
   "There is no skill {0}.": "Beceri yok {0}.",
-  "A memory holds up to {0} characters.": "Bir bellek en fazla {0} karakter tutar.",
+  "A memory holds up to {0} characters.":
+    "Bir bellek en fazla {0} karakter tutar.",
   "At most {0} Bots can be pinned.": "En fazla {0} Bots sabitlenebilir.",
   "At most {0} Bots can be hidden.": "En fazla {0} Bots gizlenebilir.",
   "The computer answered: {0}. Check this routine's runs before trying again.":
@@ -497,7 +519,8 @@ export const tr: Readonly<Record<Source, string>> = {
   "This Bot is already without it.": "Bu Bot zaten onsuz.",
   "Sending a message to a team from this screen is not available in Amble.":
     "Bu ekrandan bir takıma mesaj göndermek Amble'da mümkün değildir.",
-  "Pausing one Bot is not available in Amble.": "Bir Bot duraklatmak Amble'da mümkün değildir.",
+  "Pausing one Bot is not available in Amble.":
+    "Bir Bot duraklatmak Amble'da mümkün değildir.",
   "Reviewing a memory is not available in Amble.":
     "Bir anıyı gözden geçirmek Amble'da mümkün değildir.",
   "Adding a memory without choosing its Bot is not available in Amble.":
@@ -516,7 +539,8 @@ export const tr: Readonly<Record<Source, string>> = {
     "Bu ekrandan bir sohbeti kaldırmak Amble'da mümkün değildir.",
   "Signing in to an app is not available in Amble.":
     "Bir uygulamada oturum açmak Amble içinde mümkün değildir.",
-  "Connected accounts is not available in Amble.": "Bağlı hesaplar Amble içinde mevcut değil.",
+  "Connected accounts is not available in Amble.":
+    "Bağlı hesaplar Amble içinde mevcut değil.",
   "Disconnecting an app from this screen is not available in Amble.":
     "Bir uygulamanın bu ekranla bağlantısını kesmek Amble'da mümkün değildir.",
   "Removing an app from this screen is not available in Amble.":

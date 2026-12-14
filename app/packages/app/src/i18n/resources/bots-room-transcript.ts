@@ -10,8 +10,10 @@ export const botsRoomTranscriptResources = {
     title: "Room transcript",
     hint: "Replies from the Bots in this room, in one place. Each Bot still works in its own conversation and keeps only its own access.",
     loading: "Reading the room…",
-    empty: "Nothing here yet. Replies and hand-offs from this room's Bots appear here.",
-    unavailable: "The room transcript needs this computer to be connected and up to date.",
+    empty:
+      "Nothing here yet. Replies and hand-offs from this room's Bots appear here.",
+    unavailable:
+      "The room transcript needs this computer to be connected and up to date.",
     denied: "Only the owner of this computer can read the room transcript.",
     notFound: "This room is not on this computer yet.",
     loadError: "Couldn't read the room transcript.",
@@ -26,7 +28,8 @@ export const botsRoomTranscriptResources = {
     youTo: "You to {{bot}}",
     handoff: "{{from}} handed work to {{to}}",
     notice: "Note for {{bot}}",
-    shortened: "Shortened here. The full message is in {{bot}}'s own conversation.",
+    shortened:
+      "Shortened here. The full message is in {{bot}}'s own conversation.",
     unknownBot: "Bot",
   },
   ar: {
@@ -45,7 +48,8 @@ export const botsRoomTranscriptResources = {
     refresh: "تحديث",
     older: "عرض الأقدم",
     olderLoading: "جارٍ التحميل…",
-    windowNote: "تُقرأ هنا أحدث رسائل كل Bot فقط. الرسائل الأقدم في محادثة ذلك الـ Bot نفسها.",
+    windowNote:
+      "تُقرأ هنا أحدث رسائل كل Bot فقط. الرسائل الأقدم في محادثة ذلك الـ Bot نفسها.",
     membersNote: "في هذه الغرفة عدد من الـ Bot أكبر مما يُقرأ هنا.",
     unreadable: "لا توجد محادثة للقراءة بعد: {{names}}.",
     youTo: "أنت إلى {{bot}}",
@@ -65,7 +69,8 @@ export const botsRoomTranscriptResources = {
       "Aún no hay nada. Aquí aparecerán las respuestas y los traspasos de los Bots de esta sala.",
     unavailable:
       "La transcripción de la sala necesita que este equipo esté conectado y actualizado.",
-    denied: "Solo el propietario de este equipo puede leer la transcripción de la sala.",
+    denied:
+      "Solo el propietario de este equipo puede leer la transcripción de la sala.",
     notFound: "Esta sala todavía no está en este equipo.",
     loadError: "No se pudo leer la transcripción de la sala.",
     retry: "Reintentar",
@@ -79,7 +84,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Tú a {{bot}}",
     handoff: "{{from}} pasó trabajo a {{to}}",
     notice: "Nota para {{bot}}",
-    shortened: "Acortado aquí. El mensaje completo está en la conversación propia de {{bot}}.",
+    shortened:
+      "Acortado aquí. El mensaje completo está en la conversación propia de {{bot}}.",
     unknownBot: "Bot",
   },
   fr: {
@@ -93,7 +99,8 @@ export const botsRoomTranscriptResources = {
       "Rien pour l'instant. Les réponses et les transferts des Bots de cette salle apparaîtront ici.",
     unavailable:
       "La transcription de la salle nécessite que cet ordinateur soit connecté et à jour.",
-    denied: "Seul le propriétaire de cet ordinateur peut lire la transcription de la salle.",
+    denied:
+      "Seul le propriétaire de cet ordinateur peut lire la transcription de la salle.",
     notFound: "Cette salle n'est pas encore sur cet ordinateur.",
     loadError: "Impossible de lire la transcription de la salle.",
     retry: "Réessayer",
@@ -107,7 +114,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Vous à {{bot}}",
     handoff: "{{from}} a confié du travail à {{to}}",
     notice: "Note pour {{bot}}",
-    shortened: "Raccourci ici. Le message complet est dans la conversation propre de {{bot}}.",
+    shortened:
+      "Raccourci ici. Le message complet est dans la conversation propre de {{bot}}.",
     unknownBot: "Bot",
   },
   ja: {
@@ -117,7 +125,8 @@ export const botsRoomTranscriptResources = {
     title: "ルームの記録",
     hint: "このルームの Bot の返信を 1 か所にまとめて表示します。各 Bot はそれぞれの会話で作業し、自分のアクセス権だけを持ちます。",
     loading: "ルームを読み込み中…",
-    empty: "まだ何もありません。このルームの Bot の返信と引き継ぎがここに表示されます。",
+    empty:
+      "まだ何もありません。このルームの Bot の返信と引き継ぎがここに表示されます。",
     unavailable:
       "ルームの記録を表示するには、このコンピューターが接続され、最新である必要があります。",
     denied: "ルームの記録を読めるのは、このコンピューターのオーナーだけです。",
@@ -144,8 +153,10 @@ export const botsRoomTranscriptResources = {
     title: "룸 대화 기록",
     hint: "이 룸에 있는 Bot의 답변을 한곳에 모아 보여 줍니다. 각 Bot은 자신의 대화에서 계속 작업하며 자기 접근 권한만 가집니다.",
     loading: "룸을 읽는 중…",
-    empty: "아직 아무것도 없습니다. 이 룸 Bot의 답변과 작업 넘기기가 여기에 표시됩니다.",
-    unavailable: "룸 대화 기록을 보려면 이 컴퓨터가 연결되어 있고 최신 상태여야 합니다.",
+    empty:
+      "아직 아무것도 없습니다. 이 룸 Bot의 답변과 작업 넘기기가 여기에 표시됩니다.",
+    unavailable:
+      "룸 대화 기록을 보려면 이 컴퓨터가 연결되어 있고 최신 상태여야 합니다.",
     denied: "이 컴퓨터의 소유자만 룸 대화 기록을 읽을 수 있습니다.",
     notFound: "이 룸은 아직 이 컴퓨터에 없습니다.",
     loadError: "룸 대화 기록을 읽지 못했습니다.",
@@ -160,7 +171,8 @@ export const botsRoomTranscriptResources = {
     youTo: "나 → {{bot}}",
     handoff: "{{from}}이(가) {{to}}에게 작업을 넘겼습니다",
     notice: "{{bot}}에 대한 알림",
-    shortened: "여기서는 줄여서 보여 줍니다. 전체 메시지는 {{bot}} 자신의 대화에 있습니다.",
+    shortened:
+      "여기서는 줄여서 보여 줍니다. 전체 메시지는 {{bot}} 자신의 대화에 있습니다.",
     unknownBot: "Bot",
   },
   "pt-BR": {
@@ -170,9 +182,12 @@ export const botsRoomTranscriptResources = {
     title: "Transcrição da sala",
     hint: "As respostas dos Bots desta sala, em um só lugar. Cada Bot continua trabalhando na própria conversa e mantém apenas o próprio acesso.",
     loading: "Lendo a sala…",
-    empty: "Ainda não há nada aqui. As respostas e os repasses dos Bots desta sala aparecem aqui.",
-    unavailable: "A transcrição da sala precisa que este computador esteja conectado e atualizado.",
-    denied: "Somente o proprietário deste computador pode ler a transcrição da sala.",
+    empty:
+      "Ainda não há nada aqui. As respostas e os repasses dos Bots desta sala aparecem aqui.",
+    unavailable:
+      "A transcrição da sala precisa que este computador esteja conectado e atualizado.",
+    denied:
+      "Somente o proprietário deste computador pode ler a transcrição da sala.",
     notFound: "Esta sala ainda não está neste computador.",
     loadError: "Não foi possível ler a transcrição da sala.",
     retry: "Tentar novamente",
@@ -186,7 +201,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Você para {{bot}}",
     handoff: "{{from}} repassou trabalho para {{to}}",
     notice: "Nota para {{bot}}",
-    shortened: "Encurtada aqui. A mensagem completa está na própria conversa de {{bot}}.",
+    shortened:
+      "Encurtada aqui. A mensagem completa está na própria conversa de {{bot}}.",
     unknownBot: "Bot",
   },
   ru: {
@@ -196,9 +212,12 @@ export const botsRoomTranscriptResources = {
     title: "Стенограмма комнаты",
     hint: "Ответы Bot этой комнаты в одном месте. Каждый Bot по-прежнему работает в своём разговоре и сохраняет только собственный доступ.",
     loading: "Читаем комнату…",
-    empty: "Пока ничего нет. Здесь появятся ответы и передачи работы от Bot этой комнаты.",
-    unavailable: "Для стенограммы комнаты компьютер должен быть подключён и обновлён.",
-    denied: "Читать стенограмму комнаты может только владелец этого компьютера.",
+    empty:
+      "Пока ничего нет. Здесь появятся ответы и передачи работы от Bot этой комнаты.",
+    unavailable:
+      "Для стенограммы комнаты компьютер должен быть подключён и обновлён.",
+    denied:
+      "Читать стенограмму комнаты может только владелец этого компьютера.",
     notFound: "Этой комнаты ещё нет на этом компьютере.",
     loadError: "Не удалось прочитать стенограмму комнаты.",
     retry: "Повторить",
@@ -212,7 +231,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Вы для {{bot}}",
     handoff: "{{from}} передал работу: {{to}}",
     notice: "Заметка для {{bot}}",
-    shortened: "Здесь сокращено. Полное сообщение находится в собственном разговоре {{bot}}.",
+    shortened:
+      "Здесь сокращено. Полное сообщение находится в собственном разговоре {{bot}}.",
     unknownBot: "Bot",
   },
   uk: {
@@ -224,7 +244,8 @@ export const botsRoomTranscriptResources = {
     loading: "Читаємо кімнату…",
     empty:
       "Поки що нічого немає. Тут з'являться відповіді та передачі роботи від Bot цієї кімнати.",
-    unavailable: "Для стенограми кімнати комп'ютер має бути підключений і оновлений.",
+    unavailable:
+      "Для стенограми кімнати комп'ютер має бути підключений і оновлений.",
     denied: "Читати стенограму кімнати може лише власник цього комп'ютера.",
     notFound: "Цієї кімнати ще немає на цьому комп'ютері.",
     loadError: "Не вдалося прочитати стенограму кімнати.",
@@ -239,7 +260,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Ви для {{bot}}",
     handoff: "{{from}} передав роботу: {{to}}",
     notice: "Примітка для {{bot}}",
-    shortened: "Тут скорочено. Повне повідомлення міститься у власній розмові {{bot}}.",
+    shortened:
+      "Тут скорочено. Повне повідомлення міститься у власній розмові {{bot}}.",
     unknownBot: "Bot",
   },
   "zh-CN": {
@@ -258,7 +280,8 @@ export const botsRoomTranscriptResources = {
     refresh: "刷新",
     older: "显示更早的内容",
     olderLoading: "正在加载…",
-    windowNote: "这里只读取每个 Bot 最近的消息。更早的消息在该 Bot 自己的对话中。",
+    windowNote:
+      "这里只读取每个 Bot 最近的消息。更早的消息在该 Bot 自己的对话中。",
     membersNote: "这个房间里的 Bot 比这里读取的更多。",
     unreadable: "还没有可读取的对话：{{names}}。",
     youTo: "你对 {{bot}}",
@@ -274,7 +297,8 @@ export const botsRoomTranscriptResources = {
     title: "Raumprotokoll",
     hint: "Antworten von den Bots in diesem Raum, an einer Stelle. Jeder Bot arbeitet weiterhin in seiner eigenen Konversation und behält nur seinen eigenen Zugriff.",
     loading: "Den Raum lesen…",
-    empty: "Hier ist noch nichts. Antworten und Übergaben von Bots dieses Raums erscheinen hier.",
+    empty:
+      "Hier ist noch nichts. Antworten und Übergaben von Bots dieses Raums erscheinen hier.",
     unavailable:
       "Für das Raumprotokoll muss dieser Computer angeschlossen und auf dem neuesten Stand sein.",
     denied: "Nur der Besitzer dieses Computers kann das Raumprotokoll lesen.",
@@ -304,7 +328,8 @@ export const botsRoomTranscriptResources = {
     loading: "Membaca ruangan…",
     empty:
       "Belum ada apa pun di sini. Balasan dan penyerahan dari Bots ruangan ini muncul di sini.",
-    unavailable: "Transkrip ruangan memerlukan komputer ini untuk terhubung dan diperbarui.",
+    unavailable:
+      "Transkrip ruangan memerlukan komputer ini untuk terhubung dan diperbarui.",
     denied: "Hanya pemilik komputer ini yang dapat membaca transkrip ruangan.",
     notFound: "Ruangan ini belum ada di komputer ini.",
     loadError: "Tidak dapat membaca transkrip ruangan.",
@@ -314,12 +339,14 @@ export const botsRoomTranscriptResources = {
     olderLoading: "Memuat…",
     windowNote:
       "Hanya pesan terbaru dari masing-masing Bot yang dibaca di sini. Yang lebih tua ada dalam percakapan Bot itu sendiri.",
-    membersNote: "Ruangan ini memiliki lebih banyak Bots daripada yang dibaca di sini.",
+    membersNote:
+      "Ruangan ini memiliki lebih banyak Bots daripada yang dibaca di sini.",
     unreadable: "Belum ada percakapan untuk dibaca: {{names}}.",
     youTo: "Anda ke {{bot}}",
     handoff: "{{from}} menyerahkan pekerjaan kepada {{to}}",
     notice: "Catatan untuk {{bot}}",
-    shortened: "Disingkat di sini. Pesan selengkapnya ada di percakapan {{bot}} sendiri.",
+    shortened:
+      "Disingkat di sini. Pesan selengkapnya ada di percakapan {{bot}} sendiri.",
     unknownBot: "Bot",
   },
   it: {
@@ -333,7 +360,8 @@ export const botsRoomTranscriptResources = {
       "Niente qui ancora. Le risposte e i passaggi da Bots di questa stanza vengono visualizzati qui.",
     unavailable:
       "La trascrizione della stanza necessita che questo computer sia connesso e aggiornato.",
-    denied: "Solo il proprietario di questo computer può leggere la trascrizione della stanza.",
+    denied:
+      "Solo il proprietario di questo computer può leggere la trascrizione della stanza.",
     notFound: "Questa stanza non è ancora su questo computer.",
     loadError: "Non sono riuscito a leggere la trascrizione della stanza.",
     retry: "Riprova",
@@ -347,7 +375,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Tu a {{bot}}",
     handoff: "{{from}} ha affidato il lavoro a {{to}}",
     notice: "Nota per {{bot}}",
-    shortened: "Ridotto qui. Il messaggio completo si trova nella conversazione di {{bot}}.",
+    shortened:
+      "Ridotto qui. Il messaggio completo si trova nella conversazione di {{bot}}.",
     unknownBot: "Bot",
   },
   pl: {
@@ -357,9 +386,12 @@ export const botsRoomTranscriptResources = {
     title: "Transkrypcja pokoju",
     hint: "Odpowiedzi z Bots w tym pokoju, w jednym miejscu. Każdy Bot nadal pracuje we własnej rozmowie i zachowuje tylko swój własny dostęp.",
     loading: "Czytanie pokoju…",
-    empty: "Jeszcze nic tu nie ma. Tutaj pojawiają się odpowiedzi i przekazy z tego pokoju Bots.",
-    unavailable: "Transkrypcja pokoju wymaga, aby ten komputer był podłączony i aktualny.",
-    denied: "Tylko właściciel tego komputera może przeczytać transkrypcję pokoju.",
+    empty:
+      "Jeszcze nic tu nie ma. Tutaj pojawiają się odpowiedzi i przekazy z tego pokoju Bots.",
+    unavailable:
+      "Transkrypcja pokoju wymaga, aby ten komputer był podłączony i aktualny.",
+    denied:
+      "Tylko właściciel tego komputera może przeczytać transkrypcję pokoju.",
     notFound: "Tego pokoju nie ma jeszcze na tym komputerze.",
     loadError: "Nie udało się odczytać transkrypcji pokoju.",
     retry: "Spróbuj ponownie",
@@ -373,7 +405,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Ty do {{bot}}",
     handoff: "{{from}} przekazał pracę {{to}}",
     notice: "Uwaga dla {{bot}}",
-    shortened: "Tutaj skrócone. Pełna wiadomość znajduje się w rozmowie użytkownika {{bot}}.",
+    shortened:
+      "Tutaj skrócone. Pełna wiadomość znajduje się w rozmowie użytkownika {{bot}}.",
     unknownBot: "Bot",
   },
   tr: {
@@ -383,8 +416,10 @@ export const botsRoomTranscriptResources = {
     title: "Oda transkripti",
     hint: "Bu odadaki Bots'den gelen yanıtlar tek bir yerde. Her Bot hâlâ kendi görüşmesinde çalışır ve yalnızca kendi erişimine sahiptir.",
     loading: "Odayı okuyorum…",
-    empty: "Burada henüz bir şey yok. Bu odanın Bots yanıtları ve aktarımları burada görünür.",
-    unavailable: "Oda transkriptinde bu bilgisayarın bağlı ve güncel olması gerekiyor.",
+    empty:
+      "Burada henüz bir şey yok. Bu odanın Bots yanıtları ve aktarımları burada görünür.",
+    unavailable:
+      "Oda transkriptinde bu bilgisayarın bağlı ve güncel olması gerekiyor.",
     denied: "Oda transkriptini yalnızca bu bilgisayarın sahibi okuyabilir.",
     notFound: "Bu oda henüz bu bilgisayarda değil.",
     loadError: "Oda transkripti okunamadı.",
@@ -399,7 +434,8 @@ export const botsRoomTranscriptResources = {
     youTo: "Sizden {{bot}}",
     handoff: "{{from}} işi {{to}}'e devretti",
     notice: "{{bot}} için not",
-    shortened: "Burada kısaltıldı. Mesajın tamamı {{bot}}'ın kendi konuşmasındadır.",
+    shortened:
+      "Burada kısaltıldı. Mesajın tamamı {{bot}}'ın kendi konuşmasındadır.",
     unknownBot: "Bot",
   },
   "zh-TW": {

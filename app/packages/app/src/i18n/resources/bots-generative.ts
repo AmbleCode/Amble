@@ -40,7 +40,8 @@ export const botsGenerativeResources = {
     reportUnavailable:
       "This report needs a connection to a computer that keeps the activity record.",
     reportEmpty: "No Bot runs in this period.",
-    reportRow: "Runs: {{started}} · Unattended: {{unattended}} · Failed: {{failed}}",
+    reportRow:
+      "Runs: {{started}} · Unattended: {{unattended}} · Failed: {{failed}}",
     reportPartial: "Counts cover the newest {{count}} records only.",
     retry: "Try again",
     showMap: "Show map",
@@ -88,12 +89,15 @@ export const botsGenerativeResources = {
     reportTitle: "Actividad de los Bot",
     reportPeriod: "Últimos {{days}} días",
     reportLoading: "Leyendo la actividad…",
-    reportDenied: "Solo el propietario de este ordenador puede ver este informe.",
+    reportDenied:
+      "Solo el propietario de este ordenador puede ver este informe.",
     reportUnavailable:
       "Este informe necesita conexión con un ordenador que guarde el registro de actividad.",
     reportEmpty: "No hubo ejecuciones de Bot en este periodo.",
-    reportRow: "Ejecuciones: {{started}} · Sin supervisión: {{unattended}} · Fallidas: {{failed}}",
-    reportPartial: "El recuento solo cubre los {{count}} registros más recientes.",
+    reportRow:
+      "Ejecuciones: {{started}} · Sin supervisión: {{unattended}} · Fallidas: {{failed}}",
+    reportPartial:
+      "El recuento solo cubre los {{count}} registros más recientes.",
     retry: "Reintentar",
     showMap: "Mostrar mapa",
     hideMap: "Ocultar mapa",
@@ -140,13 +144,15 @@ export const botsGenerativeResources = {
     reportTitle: "Activité des Bot",
     reportPeriod: "{{days}} derniers jours",
     reportLoading: "Lecture de l'activité…",
-    reportDenied: "Seul le propriétaire de cet ordinateur peut voir ce rapport.",
+    reportDenied:
+      "Seul le propriétaire de cet ordinateur peut voir ce rapport.",
     reportUnavailable:
       "Ce rapport nécessite une connexion à un ordinateur qui conserve le journal d'activité.",
     reportEmpty: "Aucune exécution de Bot sur cette période.",
     reportRow:
       "Exécutions : {{started}} · Sans surveillance : {{unattended}} · Échecs : {{failed}}",
-    reportPartial: "Les totaux ne couvrent que les {{count}} entrées les plus récentes.",
+    reportPartial:
+      "Les totaux ne couvrent que les {{count}} entrées les plus récentes.",
     retry: "Réessayer",
     showMap: "Afficher la carte",
     hideMap: "Masquer la carte",
@@ -197,8 +203,10 @@ export const botsGenerativeResources = {
     reportUnavailable:
       "Este relatório precisa de conexão com um computador que mantenha o registro de atividade.",
     reportEmpty: "Nenhuma execução de Bot neste período.",
-    reportRow: "Execuções: {{started}} · Sem supervisão: {{unattended}} · Falhas: {{failed}}",
-    reportPartial: "As contagens cobrem apenas os {{count}} registros mais recentes.",
+    reportRow:
+      "Execuções: {{started}} · Sem supervisão: {{unattended}} · Falhas: {{failed}}",
+    reportPartial:
+      "As contagens cobrem apenas os {{count}} registros mais recentes.",
     retry: "Tentar novamente",
     showMap: "Afficher la carte",
     hideMap: "Masquer la carte",
@@ -249,7 +257,8 @@ export const botsGenerativeResources = {
     reportUnavailable:
       "Для отчёта нужно подключение к компьютеру, который ведёт журнал активности.",
     reportEmpty: "За этот период запусков Bot не было.",
-    reportRow: "Запуски: {{started}} · Без присмотра: {{unattended}} · Сбои: {{failed}}",
+    reportRow:
+      "Запуски: {{started}} · Без присмотра: {{unattended}} · Сбои: {{failed}}",
     reportPartial: "Подсчёт охватывает только последние записи: {{count}}.",
     retry: "Повторить",
     showMap: "Показать карту",
@@ -298,9 +307,11 @@ export const botsGenerativeResources = {
     reportPeriod: "За останні {{days}} дн.",
     reportLoading: "Читання активності…",
     reportDenied: "Цей звіт бачить лише власник цього комп'ютера.",
-    reportUnavailable: "Для звіту потрібне з'єднання з комп'ютером, який веде журнал активності.",
+    reportUnavailable:
+      "Для звіту потрібне з'єднання з комп'ютером, який веде журнал активності.",
     reportEmpty: "За цей період запусків Bot не було.",
-    reportRow: "Запуски: {{started}} · Без нагляду: {{unattended}} · Збої: {{failed}}",
+    reportRow:
+      "Запуски: {{started}} · Без нагляду: {{unattended}} · Збої: {{failed}}",
     reportPartial: "Підрахунок охоплює лише найновіші записи: {{count}}.",
     retry: "Повторити",
     showMap: "Показати карту",
@@ -349,9 +360,11 @@ export const botsGenerativeResources = {
     reportPeriod: "آخر {{days}} من الأيام",
     reportLoading: "جارٍ قراءة النشاط…",
     reportDenied: "يمكن لمالك هذا الكمبيوتر فقط رؤية هذا التقرير.",
-    reportUnavailable: "يحتاج هذا التقرير إلى اتصال بكمبيوتر يحتفظ بسجل النشاط.",
+    reportUnavailable:
+      "يحتاج هذا التقرير إلى اتصال بكمبيوتر يحتفظ بسجل النشاط.",
     reportEmpty: "لا توجد عمليات تشغيل لـ Bot في هذه الفترة.",
-    reportRow: "عمليات التشغيل: {{started}} · دون مراقبة: {{unattended}} · الفاشلة: {{failed}}",
+    reportRow:
+      "عمليات التشغيل: {{started}} · دون مراقبة: {{unattended}} · الفاشلة: {{failed}}",
     reportPartial: "يشمل العدّ أحدث السجلات فقط: {{count}}.",
     retry: "حاول مرة أخرى",
     showMap: "إظهار الخريطة",
@@ -452,7 +465,8 @@ export const botsGenerativeResources = {
     reportPeriod: "최근 {{days}}일",
     reportLoading: "활동을 읽는 중…",
     reportDenied: "이 컴퓨터의 소유자만 이 보고서를 볼 수 있습니다.",
-    reportUnavailable: "이 보고서를 보려면 활동 기록을 보관하는 컴퓨터에 연결해야 합니다.",
+    reportUnavailable:
+      "이 보고서를 보려면 활동 기록을 보관하는 컴퓨터에 연결해야 합니다.",
     reportEmpty: "이 기간에 실행된 Bot이 없습니다.",
     reportRow: "실행: {{started}} · 무인: {{unattended}} · 실패: {{failed}}",
     reportPartial: "최신 기록 {{count}}개만 집계했습니다.",
@@ -505,7 +519,8 @@ export const botsGenerativeResources = {
     reportDenied: "只有此电脑的所有者可以查看此报告。",
     reportUnavailable: "此报告需要连接到保存活动记录的电脑。",
     reportEmpty: "此时段内没有 Bot 运行记录。",
-    reportRow: "运行：{{started}} · 无人值守：{{unattended}} · 失败：{{failed}}",
+    reportRow:
+      "运行：{{started}} · 无人值守：{{unattended}} · 失败：{{failed}}",
     reportPartial: "仅统计最新的 {{count}} 条记录。",
     retry: "重试",
     showMap: "지도 표시",
@@ -539,7 +554,8 @@ export const botsGenerativeResources = {
     sent: "Gesendet",
     answered: "Sie haben danach geantwortet.",
     readOnly: "Antworten Sie im Gespräch mit Bot.",
-    sendFailed: "Ihre Antwort konnte nicht gesendet werden. Versuchen Sie es erneut.",
+    sendFailed:
+      "Ihre Antwort konnte nicht gesendet werden. Versuchen Sie es erneut.",
     submit: "Antworten senden",
     optional: "Optional",
     select: "Auswählen",
@@ -553,12 +569,15 @@ export const botsGenerativeResources = {
     reportTitle: "Bot Aktivität",
     reportPeriod: "Letzte {{days}} Tage",
     reportLoading: "Leseaktivität…",
-    reportDenied: "Nur der Besitzer dieses Computers kann diesen Bericht sehen.",
+    reportDenied:
+      "Nur der Besitzer dieses Computers kann diesen Bericht sehen.",
     reportUnavailable:
       "Für diesen Bericht ist eine Verbindung zu einem Computer erforderlich, der die Aktivitätsaufzeichnung führt.",
     reportEmpty: "In diesem Zeitraum werden keine Bot ausgeführt.",
-    reportRow: "Läufe: {{started}} · Unbeaufsichtigt: {{unattended}} · Fehlgeschlagen: {{failed}}",
-    reportPartial: "Die Zählungen umfassen nur die neuesten {{count}} Datensätze.",
+    reportRow:
+      "Läufe: {{started}} · Unbeaufsichtigt: {{unattended}} · Fehlgeschlagen: {{failed}}",
+    reportPartial:
+      "Die Zählungen umfassen nur die neuesten {{count}} Datensätze.",
     retry: "Erneut versuchen",
   },
   id: {
@@ -597,7 +616,8 @@ export const botsGenerativeResources = {
     reportUnavailable:
       "Laporan ini memerlukan koneksi ke komputer yang menyimpan catatan aktivitas.",
     reportEmpty: "Tidak ada Bot yang dijalankan pada periode ini.",
-    reportRow: "Berjalan: {{started}} · Tanpa pengawasan: {{unattended}} · Gagal: {{failed}}",
+    reportRow:
+      "Berjalan: {{started}} · Tanpa pengawasan: {{unattended}} · Gagal: {{failed}}",
     reportPartial: "Hitungan hanya mencakup catatan {{count}} terbaru.",
     retry: "Coba lagi",
   },
@@ -633,11 +653,13 @@ export const botsGenerativeResources = {
     reportTitle: "Bot attività",
     reportPeriod: "Ultimi {{days}} giorni",
     reportLoading: "Attività di lettura...",
-    reportDenied: "Solo il proprietario di questo computer può visualizzare questo rapporto.",
+    reportDenied:
+      "Solo il proprietario di questo computer può visualizzare questo rapporto.",
     reportUnavailable:
       "Questo rapporto necessita di una connessione a un computer che conserva il registro dell'attività.",
     reportEmpty: "Nessuna Bot esecuzione in questo periodo.",
-    reportRow: "Esecuzioni: {{started}} · Automatica: {{unattended}} · Non riuscita: {{failed}}",
+    reportRow:
+      "Esecuzioni: {{started}} · Automatica: {{unattended}} · Non riuscita: {{failed}}",
     reportPartial: "I conteggi coprono solo i record {{count}} più recenti.",
     retry: "Riprova",
   },
@@ -677,7 +699,8 @@ export const botsGenerativeResources = {
     reportUnavailable:
       "Ten raport wymaga połączenia z komputerem, który przechowuje zapis aktywności.",
     reportEmpty: "W tym okresie nie działa żaden Bot.",
-    reportRow: "Działa: {{started}} · Bez nadzoru: {{unattended}} · Niepowodzenie: {{failed}}",
+    reportRow:
+      "Działa: {{started}} · Bez nadzoru: {{unattended}} · Niepowodzenie: {{failed}}",
     reportPartial: "Liczenie obejmuje tylko najnowsze rekordy {{count}}.",
     retry: "Spróbuj ponownie",
   },
@@ -714,9 +737,11 @@ export const botsGenerativeResources = {
     reportPeriod: "Son {{days}} gün",
     reportLoading: "Okuma etkinliği…",
     reportDenied: "Bu raporu yalnızca bu bilgisayarın sahibi görebilir.",
-    reportUnavailable: "Bu raporun etkinlik kaydını tutan bir bilgisayara bağlanması gerekiyor.",
+    reportUnavailable:
+      "Bu raporun etkinlik kaydını tutan bir bilgisayara bağlanması gerekiyor.",
     reportEmpty: "Bu dönemde Bot çalışma yok.",
-    reportRow: "Çalıştırmalar: {{started}} · Katılımsız: {{unattended}} · Başarısız: {{failed}}",
+    reportRow:
+      "Çalıştırmalar: {{started}} · Katılımsız: {{unattended}} · Başarısız: {{failed}}",
     reportPartial: "Sayımlar yalnızca en yeni {{count}} kayıtları kapsar.",
     retry: "Yeniden Dene",
   },
@@ -755,7 +780,8 @@ export const botsGenerativeResources = {
     reportDenied: "只有該計算機的所有者才能看到此報告。",
     reportUnavailable: "此報告需要連接到保存活動記錄的電腦。",
     reportEmpty: "在此期間沒有 Bot 運行。",
-    reportRow: "運行：{{started}} · 無人值守：{{unattended}} · 失敗：{{failed}}",
+    reportRow:
+      "運行：{{started}} · 無人值守：{{unattended}} · 失敗：{{failed}}",
     reportPartial: "計數僅涵蓋最新的 {{count}} 記錄。",
     retry: "再試一次",
   },

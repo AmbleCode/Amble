@@ -7,7 +7,8 @@ const en = {
   title: "Send to Amble",
   intro:
     "Choose a project to start a chat with these {{count}} images. Nothing is sent until you send them.",
-  intro_one: "Choose a project to start a chat with this image. Nothing is sent until you send it.",
+  intro_one:
+    "Choose a project to start a chat with this image. Nothing is sent until you send it.",
   intro_other:
     "Choose a project to start a chat with these {{count}} images. Nothing is sent until you send them.",
   skipped: "{{count}} shared items were not images and were left out.",
@@ -15,12 +16,16 @@ const en = {
   skipped_other: "{{count}} shared items were not images and were left out.",
   noProjects:
     "No projects are available. Open Amble, connect a computer and add a project, then share again.",
-  failed: "Could not prepare the images. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
+  failed:
+    "Could not prepare the images. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
   cancel: "Cancel",
   linkTitle: "New chat from a link",
-  linkIntro: "Choose a project to start a chat with this text. Nothing is sent until you send it.",
-  linkTooLong: "This link's text is too long to open. Nothing was sent. (SHARE_IN_LINK_TOO_LONG)",
-  linkFailed: "Could not start the chat. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
+  linkIntro:
+    "Choose a project to start a chat with this text. Nothing is sent until you send it.",
+  linkTooLong:
+    "This link's text is too long to open. Nothing was sent. (SHARE_IN_LINK_TOO_LONG)",
+  linkFailed:
+    "Could not start the chat. Nothing was sent. Try again or cancel. (SHARE_IN_FAILED)",
   linkNoProjects:
     "No projects are available. Connect a computer and add a project, then open the link again.",
 };
@@ -46,9 +51,12 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
       "Wählen Sie ein Projekt aus, um einen Chat mit diesem Bild zu starten. Es wird nichts gesendet, bis Sie es senden.",
     intro_other:
       "Wählen Sie ein Projekt aus, um einen Chat mit diesen {{count}} Bildern zu starten. Es wird nichts gesendet, bis Sie sie senden.",
-    skipped: "{{count}} geteilte Elemente waren keine Bilder und wurden weggelassen.",
-    skipped_one: "{{count}} Das geteilte Element war kein Bild und wurde weggelassen.",
-    skipped_other: "{{count}} geteilte Elemente waren keine Bilder und wurden weggelassen.",
+    skipped:
+      "{{count}} geteilte Elemente waren keine Bilder und wurden weggelassen.",
+    skipped_one:
+      "{{count}} Das geteilte Element war kein Bild und wurde weggelassen.",
+    skipped_other:
+      "{{count}} geteilte Elemente waren keine Bilder und wurden weggelassen.",
     noProjects:
       "Es sind keine Projekte verfügbar. Öffnen Sie Amble, schließen Sie einen Computer an, fügen Sie ein Projekt hinzu und geben Sie es dann erneut frei.",
     failed:
@@ -74,7 +82,8 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
       "Pilih proyek untuk memulai obrolan dengan gambar {{count}} ini. Tidak ada yang dikirim sampai Anda mengirimkannya.",
     skipped: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
     skipped_one: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
-    skipped_other: "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
+    skipped_other:
+      "{{count}} item yang dibagikan bukanlah gambar dan diabaikan.",
     noProjects:
       "Tidak ada proyek yang tersedia. Buka Amble, sambungkan komputer dan tambahkan proyek, lalu bagikan lagi.",
     failed:
@@ -98,9 +107,12 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
       "Scegli un progetto per avviare una chat con questa immagine. Non viene inviato nulla finché non lo invii.",
     intro_other:
       "Scegli un progetto per avviare una chat con queste {{count}} immagini. Non viene inviato nulla finché non li invii.",
-    skipped: "{{count}} gli elementi condivisi non erano immagini e sono stati esclusi.",
-    skipped_one: "{{count}} l'elemento condiviso non era un'immagine ed è stato omesso.",
-    skipped_other: "{{count}} gli elementi condivisi non erano immagini e sono stati esclusi.",
+    skipped:
+      "{{count}} gli elementi condivisi non erano immagini e sono stati esclusi.",
+    skipped_one:
+      "{{count}} l'elemento condiviso non era un'immagine ed è stato omesso.",
+    skipped_other:
+      "{{count}} gli elementi condivisi non erano immagini e sono stati esclusi.",
     noProjects:
       "Nessun progetto disponibile. Apri Amble, collega un computer e aggiungi un progetto, quindi condividi di nuovo.",
     failed:
@@ -124,9 +136,12 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
       "Wybierz projekt, aby rozpocząć czat z tym obrazem. Nic nie zostanie wysłane, dopóki tego nie wyślesz.",
     intro_other:
       "Wybierz projekt, aby rozpocząć czat z tymi {{count}} obrazami. Nic nie zostanie wysłane, dopóki ich nie wyślesz.",
-    skipped: "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
-    skipped_one: "{{count}} udostępniony element nie był obrazem i został pominięty.",
-    skipped_other: "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
+    skipped:
+      "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
+    skipped_one:
+      "{{count}} udostępniony element nie był obrazem i został pominięty.",
+    skipped_other:
+      "{{count}} udostępnione elementy nie były obrazami i zostały pominięte.",
     noProjects:
       "Brak dostępnych projektów. Otwórz Amble, podłącz komputer i dodaj projekt, a następnie udostępnij ponownie.",
     failed:
@@ -151,8 +166,10 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
     intro_other:
       "Bu {{count}} görselle sohbet başlatmak için bir proje seçin. Siz gönderene kadar hiçbir şey gönderilmez.",
     skipped: "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
-    skipped_one: "{{count}} paylaşılan öğe bir resim değildi ve dışarıda bırakıldı.",
-    skipped_other: "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
+    skipped_one:
+      "{{count}} paylaşılan öğe bir resim değildi ve dışarıda bırakıldı.",
+    skipped_other:
+      "{{count}} paylaşılan öğe resim değildi ve dışarıda bırakıldı.",
     noProjects:
       "Hiçbir proje mevcut değil. Amble açın, bir bilgisayar bağlayın ve bir proje ekleyin, ardından tekrar paylaşın.",
     failed:
@@ -170,19 +187,26 @@ export const shareInResources: Record<SupportedLocale, Copy> = {
   },
   "zh-TW": {
     title: "發送至Amble",
-    intro: "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
-    intro_one: "選擇一個項目以開始與此圖像聊天。在您發送之前，不會發送任何內容。",
-    intro_other: "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
+    intro:
+      "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
+    intro_one:
+      "選擇一個項目以開始與此圖像聊天。在您發送之前，不會發送任何內容。",
+    intro_other:
+      "選擇一個項目以開始與這些 {{count}} 圖像聊天。在您發送之前，不會發送任何內容。",
     skipped: "{{count}} 共享項目不是圖像，因此被排除在外。",
     skipped_one: "{{count}} 共享項目不是圖像，因此被排除在外。",
     skipped_other: "{{count}} 共享項目不是圖像，因此被排除在外。",
     noProjects: "沒有可用的項目。開啟Amble，連接電腦並新增項目，然後再次共用。",
-    failed: "無法準備圖像。沒有發送任何內容。再試一次或取消。 （分享失敗） (SHARE_IN_FAILED)",
+    failed:
+      "無法準備圖像。沒有發送任何內容。再試一次或取消。 （分享失敗） (SHARE_IN_FAILED)",
     cancel: "取消",
     linkTitle: "來自連結的新聊天",
-    linkIntro: "選擇一個項目以開始與此文字聊天。在您發送之前，不會發送任何內容。",
-    linkTooLong: "該連結的文字太長，無法開啟。沒有發送任何內容。 (SHARE_IN_LINK_TOO_LONG)",
-    linkFailed: "無法開始聊天。沒有發送任何內容。再試一次或取消。 （分享失敗） (SHARE_IN_FAILED)",
+    linkIntro:
+      "選擇一個項目以開始與此文字聊天。在您發送之前，不會發送任何內容。",
+    linkTooLong:
+      "該連結的文字太長，無法開啟。沒有發送任何內容。 (SHARE_IN_LINK_TOO_LONG)",
+    linkFailed:
+      "無法開始聊天。沒有發送任何內容。再試一次或取消。 （分享失敗） (SHARE_IN_FAILED)",
     linkNoProjects: "沒有可用的項目。連接電腦並新增項目，然後再次開啟連結。",
   },
 };

@@ -89,7 +89,10 @@ test("localizes system permission prompts for every supported language", () => {
   }
   const german = JSON.parse(fs.readFileSync(path.resolve(__dirname, locales.de), "utf8"));
   assert.match(german.NSCameraUsageDescription, /Amble/);
-  assert.notEqual(german.NSCameraUsageDescription, exp.ios.infoPlist.NSMicrophoneUsageDescription);
+  assert.notEqual(
+    german.NSCameraUsageDescription,
+    exp.ios.infoPlist.NSMicrophoneUsageDescription,
+  );
 });
 
 test("Amble Play counter uses its reviewed floor independently of upstream native versions", () => {

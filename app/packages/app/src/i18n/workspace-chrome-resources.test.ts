@@ -1,6 +1,9 @@
 import "@/i18n/test-locales";
 import { describe, expect, it } from "vitest";
-import { workspaceChromeResources, withWorkspaceChrome } from "./resources/workspace-chrome";
+import {
+  workspaceChromeResources,
+  withWorkspaceChrome,
+} from "./resources/workspace-chrome";
 import { i18n } from "./i18next";
 
 function strings(value: unknown, prefix = ""): Record<string, string> {
@@ -29,7 +32,9 @@ describe("workspace chrome locale composition", () => {
     });
     const composed = withWorkspaceChrome(original, "es");
     expect(composed.nativeGit).toBe(original.nativeGit);
-    expect(composed.workspaceChrome.chrome.remoteDesktop).toBe("Escritorio remoto");
+    expect(composed.workspaceChrome.chrome.remoteDesktop).toBe(
+      "Escritorio remoto",
+    );
     expect(original).toEqual({ nativeGit: { title: "Repository" } });
   });
 
@@ -44,13 +49,18 @@ describe("workspace chrome locale composition", () => {
           .filter((key) => key.endsWith("_other"))
           .map((key) => key.replace(/_other$/, `_${form}`)),
       );
-      expect(Object.keys(localized).sort()).toEqual([...Object.keys(english), ...extras].sort());
+      expect(Object.keys(localized).sort()).toEqual(
+        [...Object.keys(english), ...extras].sort(),
+      );
       for (const [key, value] of Object.entries(localized)) {
         expect(value.trim(), `${locale} ${key}`).not.toBe("");
-        const source = english[key] ?? english[key.replace(PLURAL_SUFFIX, "_other")];
+        const source =
+          english[key] ?? english[key.replace(PLURAL_SUFFIX, "_other")];
         // Arabic one/two forms may express the count in words.
         if (locale === "ar" && /_(zero|one|two)$/.test(key)) continue;
-        expect(placeholders(value), `${locale} ${key}`).toEqual(placeholders(source));
+        expect(placeholders(value), `${locale} ${key}`).toEqual(
+          placeholders(source),
+        );
       }
     }
   });
@@ -86,14 +96,19 @@ describe("workspace chrome locale composition", () => {
         total: 2,
       }),
     ).toContain("0");
-    expect(i18n.getFixedT("en")("workspaceChrome.panels.repository.history")).toBe("History");
-    expect(i18n.getFixedT("en")("workspaceChrome.composer.placeholders.mobile")).toBe(
-      "Message, @files, /commands",
-    );
     expect(
-      i18n.getFixedT("ru")("workspaceChrome.workspace.fileExplorer.gitStatus.changed", {
-        count: 3,
-      }),
+      i18n.getFixedT("en")("workspaceChrome.panels.repository.history"),
+    ).toBe("History");
+    expect(
+      i18n.getFixedT("en")("workspaceChrome.composer.placeholders.mobile"),
+    ).toBe("Message, @files, /commands");
+    expect(
+      i18n.getFixedT("ru")(
+        "workspaceChrome.workspace.fileExplorer.gitStatus.changed",
+        {
+          count: 3,
+        },
+      ),
     ).not.toContain("workspaceChrome");
   });
 });

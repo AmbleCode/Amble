@@ -3,8 +3,8 @@ import { heartbeatTimingResources } from "./resources/heartbeat-timing";
 
 function flatten(value: unknown, prefix = ""): Array<[string, string]> {
   if (typeof value === "string") return [[prefix, value]];
-  return Object.entries(value as Record<string, unknown>).flatMap(([key, child]) =>
-    flatten(child, prefix ? `${prefix}.${key}` : key),
+  return Object.entries(value as Record<string, unknown>).flatMap(
+    ([key, child]) => flatten(child, prefix ? `${prefix}.${key}` : key),
   );
 }
 

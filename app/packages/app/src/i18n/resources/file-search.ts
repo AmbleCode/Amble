@@ -33,8 +33,10 @@ export const fileSearchResources = {
         chip: "النطاق: {{path}}",
       },
       states: {
-        namesUnavailable: "البحث عن أسماء الملفات غير متاح. اكتمل البحث في المحتوى.",
-        contentsUnavailable: "البحث في المحتوى غير متاح. اكتمل البحث عن أسماء الملفات.",
+        namesUnavailable:
+          "البحث عن أسماء الملفات غير متاح. اكتمل البحث في المحتوى.",
+        contentsUnavailable:
+          "البحث في المحتوى غير متاح. اكتمل البحث عن أسماء الملفات.",
         searching: "جارٍ البحث...",
         empty: "لا نتائج",
         hostUpdate: "حدّث المضيف للبحث في الملفات",
@@ -80,8 +82,10 @@ export const fileSearchResources = {
         chip: "Scope: {{path}}",
       },
       states: {
-        namesUnavailable: "Filename search is unavailable. Content search completed.",
-        contentsUnavailable: "Content search is unavailable. Filename search completed.",
+        namesUnavailable:
+          "Filename search is unavailable. Content search completed.",
+        contentsUnavailable:
+          "Content search is unavailable. Filename search completed.",
         searching: "Searching...",
         empty: "No results",
         hostUpdate: "Update the host to search files",
@@ -225,8 +229,10 @@ export const fileSearchResources = {
         chip: "範囲: {{path}}",
       },
       states: {
-        namesUnavailable: "ファイル名を検索できません。内容の検索は完了しました。",
-        contentsUnavailable: "内容を検索できません。ファイル名の検索は完了しました。",
+        namesUnavailable:
+          "ファイル名を検索できません。内容の検索は完了しました。",
+        contentsUnavailable:
+          "内容を検索できません。ファイル名の検索は完了しました。",
         searching: "検索中...",
         empty: "結果なし",
         hostUpdate: "ファイルを検索するにはホストを更新してください",
@@ -272,8 +278,10 @@ export const fileSearchResources = {
         chip: "범위: {{path}}",
       },
       states: {
-        namesUnavailable: "파일 이름 검색을 사용할 수 없습니다. 내용 검색은 완료되었습니다.",
-        contentsUnavailable: "내용 검색을 사용할 수 없습니다. 파일 이름 검색은 완료되었습니다.",
+        namesUnavailable:
+          "파일 이름 검색을 사용할 수 없습니다. 내용 검색은 완료되었습니다.",
+        contentsUnavailable:
+          "내용 검색을 사용할 수 없습니다. 파일 이름 검색은 완료되었습니다.",
         searching: "검색 중...",
         empty: "결과 없음",
         hostUpdate: "파일을 검색하려면 호스트를 업데이트하세요",
@@ -368,8 +376,10 @@ export const fileSearchResources = {
         chip: "Область: {{path}}",
       },
       states: {
-        namesUnavailable: "Поиск по именам недоступен. Поиск по содержимому завершён.",
-        contentsUnavailable: "Поиск по содержимому недоступен. Поиск по именам завершён.",
+        namesUnavailable:
+          "Поиск по именам недоступен. Поиск по содержимому завершён.",
+        contentsUnavailable:
+          "Поиск по содержимому недоступен. Поиск по именам завершён.",
         searching: "Поиск...",
         empty: "Нет результатов",
         hostUpdate: "Обновите хост, чтобы искать файлы",
@@ -415,8 +425,10 @@ export const fileSearchResources = {
         chip: "Область: {{path}}",
       },
       states: {
-        namesUnavailable: "Пошук назв файлів недоступний. Пошук у вмісті завершено.",
-        contentsUnavailable: "Пошук у вмісті недоступний. Пошук назв файлів завершено.",
+        namesUnavailable:
+          "Пошук назв файлів недоступний. Пошук у вмісті завершено.",
+        contentsUnavailable:
+          "Пошук у вмісті недоступний. Пошук назв файлів завершено.",
         searching: "Пошук...",
         empty: "Результатів немає",
         hostUpdate: "Оновіть хост, щоб шукати файли",
@@ -516,7 +528,8 @@ export const fileSearchResources = {
         searching: "Suche...",
         empty: "Keine Ergebnisse",
         hostUpdate: "Aktualisieren Sie den Host, um Dateien zu durchsuchen",
-        error: "Suche nicht verfügbar. Aktualisieren Sie und versuchen Sie es erneut.",
+        error:
+          "Suche nicht verfügbar. Aktualisieren Sie und versuchen Sie es erneut.",
       },
       status: {
         results: "{{count}} Ergebnisse",
@@ -558,8 +571,10 @@ export const fileSearchResources = {
         chip: "Cakupan: {{path}}",
       },
       states: {
-        namesUnavailable: "Pencarian nama file tidak tersedia. Pencarian konten selesai.",
-        contentsUnavailable: "Pencarian konten tidak tersedia. Pencarian nama file selesai.",
+        namesUnavailable:
+          "Pencarian nama file tidak tersedia. Pencarian konten selesai.",
+        contentsUnavailable:
+          "Pencarian konten tidak tersedia. Pencarian nama file selesai.",
         searching: "Mencari...",
         empty: "Tidak Ada Hasil",
         hostUpdate: "Perbarui host untuk mencari file",
@@ -703,8 +718,10 @@ export const fileSearchResources = {
         chip: "Kapsam: {{path}}",
       },
       states: {
-        namesUnavailable: "Dosya adı araması kullanılamıyor. İçerik araması tamamlandı.",
-        contentsUnavailable: "İçerik arama kullanılamıyor. Dosya adı araması tamamlandı.",
+        namesUnavailable:
+          "Dosya adı araması kullanılamıyor. İçerik araması tamamlandı.",
+        contentsUnavailable:
+          "İçerik arama kullanılamıyor. Dosya adı araması tamamlandı.",
         searching: "Arama...",
         empty: "Sonuç Yok",
         hostUpdate: "Dosyaları aramak için ana bilgisayarı güncelleyin",

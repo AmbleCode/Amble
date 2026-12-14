@@ -17,7 +17,8 @@ export const botsHermesResources = {
       show: "Show changes",
       wouldChange: "{{count}} files differ from the working tree",
       truncated: "Only the first 500 changes are listed.",
-      confirmRestore: "Restore overwrites these working files. A safety checkpoint is taken first.",
+      confirmRestore:
+        "Restore overwrites these working files. A safety checkpoint is taken first.",
       restore: "Restore",
       restoreConfirm: "Restore working files",
       restored: "Restored working files. A safety checkpoint was kept.",
@@ -48,7 +49,8 @@ export const botsHermesResources = {
       staleAfter: "{{days}} days unchanged · stale",
       pin: "Pin",
       unpin: "Unpin",
-      skipped: "{{count}} skills skipped (pinned, scheduled, owner-created or already proposed).",
+      skipped:
+        "{{count}} skills skipped (pinned, scheduled, owner-created or already proposed).",
       archived: "Archived by the curator",
       restore: "Request restore",
       restoreQueued: "Restore proposal queued for owner review.",
@@ -75,7 +77,8 @@ export const botsHermesResources = {
       title: "نقاط حفظ ملفات العمل",
       hint: "تُلتقط اللقطات عند بدء دور البوت وقبل تغييراته. أداة تراجع فقط، وليست بيئة معزولة.",
       enable: "حفظ نقاط التحقق",
-      enableHint: "متوقف افتراضيًا. تُحفظ نسخة ظل منفصلة، ولا يُكتب في .git الخاص بالمشروع.",
+      enableHint:
+        "متوقف افتراضيًا. تُحفظ نسخة ظل منفصلة، ولا يُكتب في .git الخاص بالمشروع.",
       take: "احفظ نقطة تحقق الآن",
       saved: "تم حفظ نقطة التحقق",
       unchanged: "لم يتغير شيء منذ آخر نقطة تحقق",
@@ -96,7 +99,8 @@ export const botsHermesResources = {
       triggerManual: "أُخذت يدويًا",
       triggerDaily: "نسخة يومية",
       restoring: "جارٍ استعادة ملفات العمل…",
-      dailyHint: "أثناء تفعيل نقاط الحفظ، تُحفظ أيضًا نسخة واحدة يوميًا. يُحتفظ بآخر 7 نسخ يومية.",
+      dailyHint:
+        "أثناء تفعيل نقاط الحفظ، تُحفظ أيضًا نسخة واحدة يوميًا. يُحتفظ بآخر 7 نسخ يومية.",
       triggerBeforeRestore: "نسخة أمان قبل الاستعادة",
       unavailable: "نقاط التحقق غير متاحة الآن.",
     },
@@ -104,7 +108,8 @@ export const botsHermesResources = {
       title: "صيانة المهارات",
       hint: "تُعد قديمة بعد 14 يومًا بلا تغيير، ومراجعة الأرشفة بعد 30. لا يحذف شيئًا؛ يمكن استعادة المهارات المؤرشفة.",
       enable: "مراجعة المهارات القديمة",
-      enableHint: "متوقف افتراضيًا. تُنظر فقط المهارات التي أنشأها وكيل وغير مثبتة ولا يستخدمها جدول.",
+      enableHint:
+        "متوقف افتراضيًا. تُنظر فقط المهارات التي أنشأها وكيل وغير مثبتة ولا يستخدمها جدول.",
       preview: "معاينة",
       run: "إرسال مقترحات الأرشفة",
       empty: "لا توجد مهارات مؤهلة الآن",
@@ -112,7 +117,8 @@ export const botsHermesResources = {
       staleAfter: "{{days}} يومًا بلا تغيير · قديمة",
       pin: "تثبيت",
       unpin: "إلغاء التثبيت",
-      skipped: "تم تخطي {{count}} مهارات (مثبتة أو مجدولة أو أنشأها المالك أو مقترحة مسبقًا).",
+      skipped:
+        "تم تخطي {{count}} مهارات (مثبتة أو مجدولة أو أنشأها المالك أو مقترحة مسبقًا).",
       archived: "مؤرشفة بواسطة المشرف",
       restore: "طلب الاستعادة",
       restoreQueued: "تم وضع طلب الاستعادة في قائمة مراجعة المالك.",
@@ -152,7 +158,8 @@ export const botsHermesResources = {
         "Restaurar sobrescribe estos archivos de trabajo. Primero se guarda un punto de seguridad.",
       restore: "Restaurar",
       restoreConfirm: "Restaurar archivos de trabajo",
-      restored: "Archivos de trabajo restaurados. Se conservó un punto de seguridad.",
+      restored:
+        "Archivos de trabajo restaurados. Se conservó un punto de seguridad.",
       cancel: "Cancelar",
       off: "Los puntos de control están desactivados. Actívalos para registrarlos.",
       bot: "Bot",
@@ -184,8 +191,10 @@ export const botsHermesResources = {
         "{{count}} habilidades omitidas (fijadas, programadas, creadas por el propietario o ya propuestas).",
       archived: "Archivadas por el curador",
       restore: "Solicitar restauración",
-      restoreQueued: "Propuesta de restauración en cola para revisión del propietario.",
-      proposed: "{{count}} propuestas de archivo en cola para revisión del propietario.",
+      restoreQueued:
+        "Propuesta de restauración en cola para revisión del propietario.",
+      proposed:
+        "{{count}} propuestas de archivo en cola para revisión del propietario.",
       unavailable: "El curador no está disponible ahora.",
     },
     import: {
@@ -221,7 +230,8 @@ export const botsHermesResources = {
         "La restauration remplace ces fichiers de travail. Un point de sécurité est pris d'abord.",
       restore: "Restaurer",
       restoreConfirm: "Restaurer les fichiers de travail",
-      restored: "Fichiers de travail restaurés. Un point de sécurité a été conservé.",
+      restored:
+        "Fichiers de travail restaurés. Un point de sécurité a été conservé.",
       cancel: "Annuler",
       off: "Les points de contrôle sont désactivés. Activez-les pour les enregistrer.",
       bot: "Bot",
@@ -253,8 +263,10 @@ export const botsHermesResources = {
         "{{count}} compétences ignorées (épinglées, planifiées, créées par le propriétaire ou déjà proposées).",
       archived: "Archivées par le curateur",
       restore: "Demander la restauration",
-      restoreQueued: "Proposition de restauration en attente de révision du propriétaire.",
-      proposed: "{{count}} propositions d'archivage en attente de révision du propriétaire.",
+      restoreQueued:
+        "Proposition de restauration en attente de révision du propriétaire.",
+      proposed:
+        "{{count}} propositions d'archivage en attente de révision du propriétaire.",
       unavailable: "Le curateur est indisponible pour le moment.",
     },
     import: {
@@ -290,7 +302,8 @@ export const botsHermesResources = {
         "復元するとこれらの作業ファイルが上書きされます。先に安全チェックポイントを取得します。",
       restore: "復元",
       restoreConfirm: "作業ファイルを復元",
-      restored: "作業ファイルを復元しました。安全チェックポイントを保持しています。",
+      restored:
+        "作業ファイルを復元しました。安全チェックポイントを保持しています。",
       cancel: "キャンセル",
       off: "チェックポイントはオフです。有効にすると記録します。",
       bot: "Bot",
@@ -318,7 +331,8 @@ export const botsHermesResources = {
       staleAfter: "{{days}} 日間変更なし · 古い",
       pin: "固定",
       unpin: "固定解除",
-      skipped: "{{count}} 件のスキルを除外しました（固定・スケジュール・所有者作成・提案済み）。",
+      skipped:
+        "{{count}} 件のスキルを除外しました（固定・スケジュール・所有者作成・提案済み）。",
       archived: "キュレーターによるアーカイブ",
       restore: "復元を依頼",
       restoreQueued: "復元提案を所有者の審査待ちにしました。",
@@ -354,7 +368,8 @@ export const botsHermesResources = {
       show: "변경 사항 보기",
       wouldChange: "{{count}}개 파일이 작업 트리와 다릅니다",
       truncated: "처음 500개 변경만 표시합니다.",
-      confirmRestore: "복원하면 이 작업 파일을 덮어씁니다. 먼저 안전 체크포인트를 만듭니다.",
+      confirmRestore:
+        "복원하면 이 작업 파일을 덮어씁니다. 먼저 안전 체크포인트를 만듭니다.",
       restore: "복원",
       restoreConfirm: "작업 파일 복원",
       restored: "작업 파일을 복원했습니다. 안전 체크포인트를 보관했습니다.",
@@ -385,7 +400,8 @@ export const botsHermesResources = {
       staleAfter: "{{days}}일 변경 없음 · 오래됨",
       pin: "고정",
       unpin: "고정 해제",
-      skipped: "{{count}}개 스킬을 건너뛰었습니다(고정, 일정, 소유자 생성 또는 이미 제안됨).",
+      skipped:
+        "{{count}}개 스킬을 건너뛰었습니다(고정, 일정, 소유자 생성 또는 이미 제안됨).",
       archived: "큐레이터가 아카이브함",
       restore: "복원 요청",
       restoreQueued: "복원 제안을 소유자 검토 대기열에 넣었습니다.",
@@ -425,7 +441,8 @@ export const botsHermesResources = {
         "Restaurar substitui estes arquivos de trabalho. Um ponto de segurança é tirado primeiro.",
       restore: "Restaurar",
       restoreConfirm: "Restaurar arquivos de trabalho",
-      restored: "Arquivos de trabalho restaurados. Um ponto de segurança foi mantido.",
+      restored:
+        "Arquivos de trabalho restaurados. Um ponto de segurança foi mantido.",
       cancel: "Cancelar",
       off: "Os pontos de verificação estão desativados. Ative para registrá-los.",
       bot: "Bot",
@@ -457,8 +474,10 @@ export const botsHermesResources = {
         "{{count}} habilidades ignoradas (fixadas, agendadas, criadas pelo proprietário ou já propostas).",
       archived: "Arquivadas pelo curador",
       restore: "Solicitar restauração",
-      restoreQueued: "Proposta de restauração na fila para revisão do proprietário.",
-      proposed: "{{count}} propostas de arquivamento na fila para revisão do proprietário.",
+      restoreQueued:
+        "Proposta de restauração na fila para revisão do proprietário.",
+      proposed:
+        "{{count}} propostas de arquivamento na fila para revisão do proprietário.",
       unavailable: "O curador está indisponível agora.",
     },
     import: {
@@ -526,7 +545,8 @@ export const botsHermesResources = {
         "Пропущено навыков: {{count}} (закреплённые, запланированные, созданные владельцем или уже предложенные).",
       archived: "Архивировано куратором",
       restore: "Запросить восстановление",
-      restoreQueued: "Предложение восстановления поставлено на проверку владельцу.",
+      restoreQueued:
+        "Предложение восстановления поставлено на проверку владельцу.",
       proposed: "Предложений архивации на проверке у владельца: {{count}}.",
       unavailable: "Куратор сейчас недоступен.",
     },
@@ -550,7 +570,8 @@ export const botsHermesResources = {
       title: "Контрольні точки робочих файлів",
       hint: "Знімки робляться на початку ходу Бота, до змін. Це зручність скасування, а не пісочниця.",
       enable: "Зберігати контрольні точки",
-      enableHint: "Типово вимкнено. Зберігається окрема тіньова копія; .git проєкту не змінюється.",
+      enableHint:
+        "Типово вимкнено. Зберігається окрема тіньова копія; .git проєкту не змінюється.",
       take: "Зберегти контрольну точку",
       saved: "Контрольну точку збережено",
       unchanged: "Від останньої контрольної точки нічого не змінилося",
@@ -655,7 +676,8 @@ export const botsHermesResources = {
       staleAfter: "{{days}} 天无改动 · 陈旧",
       pin: "固定",
       unpin: "取消固定",
-      skipped: "已跳过 {{count}} 个技能（已固定、已计划、所有者创建或已建议）。",
+      skipped:
+        "已跳过 {{count}} 个技能（已固定、已计划、所有者创建或已建议）。",
       archived: "由管理员归档",
       restore: "请求恢复",
       restoreQueued: "恢复建议已进入所有者审查队列。",
@@ -745,7 +767,8 @@ export const botsHermesResources = {
       disabled: "deaktiviert",
       pendingReview: "noch ausstehende Überprüfung",
       connectionNeedsOwner: "Die Verbindung erfordert den Eigentümer",
-      excluded: "{{count}} Dateien, die nach Anmeldeinformationen aussehen, ausgeschlossen",
+      excluded:
+        "{{count}} Dateien, die nach Anmeldeinformationen aussehen, ausgeschlossen",
       nothingCreated: "Vorschau hat nichts erstellt.",
     },
   },
@@ -767,7 +790,8 @@ export const botsHermesResources = {
         "Pemulihan akan menimpa file-file yang berfungsi ini. Pos pemeriksaan keamanan diambil terlebih dahulu.",
       restore: "Memulihkan",
       restoreConfirm: "Pulihkan file yang berfungsi",
-      restored: "File yang berfungsi dipulihkan. Sebuah pos pemeriksaan keamanan dipertahankan.",
+      restored:
+        "File yang berfungsi dipulihkan. Sebuah pos pemeriksaan keamanan dipertahankan.",
       cancel: "Batalkan",
       off: "Pos pemeriksaan tidak aktif. Aktifkan satu untuk merekamnya.",
       bot: "Bot",
@@ -799,8 +823,10 @@ export const botsHermesResources = {
         "{{count}} keterampilan dilewati (disematkan, dijadwalkan, dibuat oleh pemilik, atau sudah diusulkan).",
       archived: "Diarsipkan oleh kurator",
       restore: "Minta pemulihan",
-      restoreQueued: "Pulihkan proposal yang masuk antrean untuk ditinjau pemilik.",
-      proposed: "{{count}} proposal arsip masuk antrean untuk ditinjau pemilik.",
+      restoreQueued:
+        "Pulihkan proposal yang masuk antrean untuk ditinjau pemilik.",
+      proposed:
+        "{{count}} proposal arsip masuk antrean untuk ditinjau pemilik.",
       unavailable: "Kurator tidak tersedia saat ini.",
     },
     import: {
@@ -869,8 +895,10 @@ export const botsHermesResources = {
         "{{count}} competenze saltate (appuntate, pianificate, create dal proprietario o già proposte).",
       archived: "Archiviato dal curatore",
       restore: "Richiedi ripristino",
-      restoreQueued: "Ripristina la proposta in coda per la revisione del proprietario.",
-      proposed: "{{count}} archivia le proposte in coda per la revisione del proprietario.",
+      restoreQueued:
+        "Ripristina la proposta in coda per la revisione del proprietario.",
+      proposed:
+        "{{count}} archivia le proposte in coda per la revisione del proprietario.",
       unavailable: "Il curatore non è disponibile in questo momento.",
     },
     import: {
@@ -906,7 +934,8 @@ export const botsHermesResources = {
         "Przywróć zastępuje te pliki robocze. Najpierw przeprowadzany jest punkt kontroli bezpieczeństwa.",
       restore: "Przywrócić",
       restoreConfirm: "Przywróć działające pliki",
-      restored: "Przywrócono działające pliki. Zachowano punkt kontroli bezpieczeństwa.",
+      restored:
+        "Przywrócono działające pliki. Zachowano punkt kontroli bezpieczeństwa.",
       cancel: "Anuluj",
       off: "Punkty kontrolne wyłączone. Włącz jeden, aby je nagrać.",
       bot: "Bot",
@@ -938,7 +967,8 @@ export const botsHermesResources = {
         "{{count}} umiejętności pominięte (przypięte, zaplanowane, utworzone przez właściciela lub już zaproponowane).",
       archived: "Zarchiwizowane przez kuratora",
       restore: "Poproś o przywrócenie",
-      restoreQueued: "Przywróć propozycję oczekującą w kolejce do sprawdzenia przez właściciela.",
+      restoreQueued:
+        "Przywróć propozycję oczekującą w kolejce do sprawdzenia przez właściciela.",
       proposed:
         "{{count}} propozycje archiwalne oczekujące w kolejce do sprawdzenia przez właściciela.",
       unavailable: "Kurator jest obecnie niedostępny.",
@@ -954,7 +984,8 @@ export const botsHermesResources = {
       disabled: "wyłączony",
       pendingReview: "w oczekiwaniu na recenzję",
       connectionNeedsOwner: "połączenie potrzebuje Właściciela",
-      excluded: "{{count}} wykluczone pliki wyglądające na dane uwierzytelniające",
+      excluded:
+        "{{count}} wykluczone pliki wyglądające na dane uwierzytelniające",
       nothingCreated: "Podgląd nic nie utworzył.",
     },
   },
@@ -976,7 +1007,8 @@ export const botsHermesResources = {
         "Geri yükleme bu çalışan dosyaların üzerine yazar. Önce güvenlik kontrol noktası alınır.",
       restore: "Eski haline getirmek",
       restoreConfirm: "Çalışan dosyaları geri yükle",
-      restored: "Çalışan dosyalar geri yüklendi. Güvenlik kontrol noktası tutuldu.",
+      restored:
+        "Çalışan dosyalar geri yüklendi. Güvenlik kontrol noktası tutuldu.",
       cancel: "Vazgeç",
       off: "Kontrol noktaları kapalı. Bunları kaydetmek için birini açın.",
       bot: "Bot",
@@ -1008,8 +1040,10 @@ export const botsHermesResources = {
         "{{count}} beceri atlandı (sabitlendi, planlandı, sahibi tarafından oluşturuldu veya zaten önerildi).",
       archived: "Küratör tarafından arşivlendi",
       restore: "Geri yükleme iste",
-      restoreQueued: "Teklifi geri yükle, sahibinin incelemesi için sıraya alındı.",
-      proposed: "{{count}} arşiv teklifi, sahibinin incelemesi için sıraya alındı.",
+      restoreQueued:
+        "Teklifi geri yükle, sahibinin incelemesi için sıraya alındı.",
+      proposed:
+        "{{count}} arşiv teklifi, sahibinin incelemesi için sıraya alındı.",
       unavailable: "Küratör şu anda kullanılamıyor.",
     },
     import: {
@@ -1053,7 +1087,8 @@ export const botsHermesResources = {
       triggerManual: "手動拍攝",
       triggerDaily: "每日副本",
       restoring: "正在恢復工作文件...",
-      dailyHint: "當檢查點開啟時，每天也會儲存一份副本。保留最後 7 個每日副本。",
+      dailyHint:
+        "當檢查點開啟時，每天也會儲存一份副本。保留最後 7 個每日副本。",
       triggerBeforeRestore: "恢復前的安全副本",
       unavailable: "檢查站目前無法使用。",
     },
@@ -1061,7 +1096,8 @@ export const botsHermesResources = {
       title: "技能維持",
       hint: "14 天不變後過時，30 天後存檔審核。永不刪除；存檔的技能可以恢復。",
       enable: "回顧過時的技能",
-      enableHint: "預設關閉。僅考慮業務代表創建的、未固定的、沒有計劃使用的技能。",
+      enableHint:
+        "預設關閉。僅考慮業務代表創建的、未固定的、沒有計劃使用的技能。",
       preview: "預覽",
       run: "發送存檔提案",
       empty: "目前沒有符合條件的技能",

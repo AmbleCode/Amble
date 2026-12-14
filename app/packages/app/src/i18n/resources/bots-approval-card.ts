@@ -42,7 +42,8 @@ export const botsApprovalCardResources = {
       expired: "This request expired before it was answered.",
       settled: "This request is no longer waiting for an answer.",
       done: "It ran.",
-      unknown: "It started, but Amble cannot tell whether it finished. It was not run again.",
+      unknown:
+        "It started, but Amble cannot tell whether it finished. It was not run again.",
       notDone: "The app reported an error.",
     },
     askAgain: "Ask the agent again",
@@ -64,7 +65,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "السماح مرة واحدة",
       conversation: "السماح في هذه المحادثة",
-      conversationHint: "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه في هذه المحادثة دون أن يسأل.",
+      conversationHint:
+        "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه في هذه المحادثة دون أن يسأل.",
       always: "السماح دائمًا هنا",
       alwaysHint:
         "ينفّذ Bot ذلك الآن، ويكرر الإجراء نفسه دون أن يسأل من الآن فصاعدًا. لإيقافه، غيّر هذه الأداة في إعدادات Bots.",
@@ -73,7 +75,8 @@ export const botsApprovalCardResources = {
     },
     state: {
       checking: "جارٍ فحص هذا الطلب",
-      offline: "الكمبيوتر غير متصل، لذا لا يمكن الرد على هذا الطلب هنا. إنه ينتظرك في إعدادات Bots.",
+      offline:
+        "الكمبيوتر غير متصل، لذا لا يمكن الرد على هذا الطلب هنا. إنه ينتظرك في إعدادات Bots.",
       failed: "تعذّر عرض هذا الطلب ({{code}}).",
       allowedOnce: "تم السماح مرة واحدة",
       allowedConversation: "تم السماح في هذه المحادثة",
@@ -82,7 +85,8 @@ export const botsApprovalCardResources = {
       expired: "انتهت صلاحية هذا الطلب قبل الرد عليه.",
       settled: "لم يعد هذا الطلب ينتظر ردًا.",
       done: "تم التنفيذ.",
-      unknown: "بدأ التنفيذ، لكن Amble لا يستطيع معرفة ما إذا كان قد انتهى. لم يُنفَّذ مرة أخرى.",
+      unknown:
+        "بدأ التنفيذ، لكن Amble لا يستطيع معرفة ما إذا كان قد انتهى. لم يُنفَّذ مرة أخرى.",
       notDone: "أبلغ التطبيق عن خطأ.",
     },
     askAgain: "اطلب من الوكيل مرة أخرى",
@@ -124,7 +128,8 @@ export const botsApprovalCardResources = {
       expired: "Esta solicitud caducó antes de que se respondiera.",
       settled: "Esta solicitud ya no espera respuesta.",
       done: "Se ejecutó.",
-      unknown: "Empezó, pero Amble no puede saber si terminó. No se ejecutó de nuevo.",
+      unknown:
+        "Empezó, pero Amble no puede saber si terminó. No se ejecutó de nuevo.",
       notDone: "La aplicación informó de un error.",
     },
     askAgain: "Pedírselo de nuevo al agente",
@@ -189,7 +194,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "1 回だけ許可",
       conversation: "この会話で許可",
-      conversationHint: "Bot は今これを行い、この会話では同じ操作を確認なしで繰り返します。",
+      conversationHint:
+        "Bot は今これを行い、この会話では同じ操作を確認なしで繰り返します。",
       always: "ここでは常に許可",
       alwaysHint:
         "Bot は今これを行い、以後は同じ操作を確認なしで行います。止めるには、Bots の設定でこのツールを変更してください。",
@@ -208,7 +214,8 @@ export const botsApprovalCardResources = {
       expired: "このリクエストは回答される前に期限切れになりました。",
       settled: "このリクエストは回答待ちではなくなりました。",
       done: "実行しました。",
-      unknown: "開始しましたが、完了したかどうか Amble にはわかりません。再実行はしていません。",
+      unknown:
+        "開始しましたが、完了したかどうか Amble にはわかりません。再実行はしていません。",
       notDone: "アプリがエラーを報告しました。",
     },
     askAgain: "エージェントにもう一度依頼",
@@ -250,7 +257,8 @@ export const botsApprovalCardResources = {
       expired: "이 요청은 응답하기 전에 만료되었습니다.",
       settled: "이 요청은 더 이상 응답을 기다리지 않습니다.",
       done: "실행되었습니다.",
-      unknown: "시작되었지만 Amble은 끝났는지 알 수 없습니다. 다시 실행하지 않았습니다.",
+      unknown:
+        "시작되었지만 Amble은 끝났는지 알 수 없습니다. 다시 실행하지 않았습니다.",
       notDone: "앱에서 오류를 보고했습니다.",
     },
     askAgain: "에이전트에게 다시 요청",
@@ -272,7 +280,8 @@ export const botsApprovalCardResources = {
     answer: {
       once: "Permitir uma vez",
       conversation: "Permitir nesta conversa",
-      conversationHint: "O Bot faz isso agora e repete a mesma ação nesta conversa sem perguntar.",
+      conversationHint:
+        "O Bot faz isso agora e repete a mesma ação nesta conversa sem perguntar.",
       always: "Sempre permitir aqui",
       alwaysHint:
         "O Bot faz isso agora e repete a mesma ação sem perguntar daqui em diante. Para parar, altere esta ferramenta nas configurações dos Bots.",
@@ -291,7 +300,8 @@ export const botsApprovalCardResources = {
       expired: "Este pedido expirou antes de ser respondido.",
       settled: "Este pedido não está mais esperando resposta.",
       done: "Foi executado.",
-      unknown: "Começou, mas o Amble não sabe dizer se terminou. Não foi executado de novo.",
+      unknown:
+        "Começou, mas o Amble não sabe dizer se terminou. Não foi executado de novo.",
       notDone: "O app informou um erro.",
     },
     askAgain: "Pedir de novo ao agente",
@@ -356,9 +366,11 @@ export const botsApprovalCardResources = {
     answer: {
       once: "仅允许一次",
       conversation: "在此对话中允许",
-      conversationHint: "Bot 现在执行，并在此对话中再次执行相同操作时不再询问。",
+      conversationHint:
+        "Bot 现在执行，并在此对话中再次执行相同操作时不再询问。",
       always: "在此始终允许",
-      alwaysHint: "Bot 现在执行，今后执行相同操作时不再询问。要停止，请在 Bots 设置中更改此工具。",
+      alwaysHint:
+        "Bot 现在执行，今后执行相同操作时不再询问。要停止，请在 Bots 设置中更改此工具。",
       deny: "拒绝",
       more: "更多选项",
     },
@@ -544,7 +556,8 @@ export const botsApprovalCardResources = {
       expired: "Questa richiesta è scaduta prima di ricevere risposta.",
       settled: "Questa richiesta non è più in attesa di risposta.",
       done: "Ha funzionato.",
-      unknown: "È iniziato, ma Amble non può dire se sia finito. Non è stato eseguito di nuovo.",
+      unknown:
+        "È iniziato, ma Amble non può dire se sia finito. Non è stato eseguito di nuovo.",
       notDone: "L'app ha segnalato un errore.",
     },
     askAgain: "Chiedi di nuovo all'agente",
@@ -629,7 +642,8 @@ export const botsApprovalCardResources = {
       expired: "Bu isteğin süresi yanıtlanmadan sona erdi.",
       settled: "Bu isteğinize artık yanıt beklenmiyor.",
       done: "Koştu.",
-      unknown: "Başladı, ancak Amble bitip bitmediğini söyleyemiyor. Bir daha çalıştırılmadı.",
+      unknown:
+        "Başladı, ancak Amble bitip bitmediğini söyleyemiyor. Bir daha çalıştırılmadı.",
       notDone: "Uygulama bir hata bildirdi.",
     },
     askAgain: "Temsilciye tekrar sorun",

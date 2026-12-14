@@ -1,6 +1,9 @@
 import "@/i18n/test-locales";
 import { describe, expect, it } from "vitest";
-import { storePublishToolsResources, withStorePublishTools } from "./resources/store-publish-tools";
+import {
+  storePublishToolsResources,
+  withStorePublishTools,
+} from "./resources/store-publish-tools";
 
 function strings(value: unknown, prefix = ""): Record<string, string> {
   if (typeof value === "string") return { [prefix]: value };
@@ -53,24 +56,32 @@ describe("store publish tools locale composition", () => {
     for (const resource of Object.values(storePublishToolsResources)) {
       const localized = strings(resource);
       const canonical = (value: Record<string, string>) =>
-        [...new Set(Object.keys(value).map((key) => key.replace(PLURAL_SUFFIX, "")))].sort();
+        [
+          ...new Set(
+            Object.keys(value).map((key) => key.replace(PLURAL_SUFFIX, "")),
+          ),
+        ].sort();
       expect(canonical(localized)).toEqual(canonical(english));
       for (const [key, value] of Object.entries(localized)) {
         expect(value.trim()).not.toBe("");
-        const counterpart = english[key] ?? english[`${key.replace(PLURAL_SUFFIX, "")}_other`];
+        const counterpart =
+          english[key] ?? english[`${key.replace(PLURAL_SUFFIX, "")}_other`];
         // Singular-like plural forms may spell the number out instead of using {{count}}.
         const spelledOut = /_(zero|one|two)$/.test(key);
         if (counterpart !== undefined && !spelledOut) {
           expect(placeholders(value), key).toEqual(placeholders(counterpart));
         } else if (counterpart !== undefined) {
-          for (const p of placeholders(value)) expect(placeholders(counterpart), key).toContain(p);
+          for (const p of placeholders(value))
+            expect(placeholders(counterpart), key).toContain(p);
         }
       }
     }
   });
 
   it("provides the plural categories each locale needs", () => {
-    for (const [locale, resource] of Object.entries(storePublishToolsResources)) {
+    for (const [locale, resource] of Object.entries(
+      storePublishToolsResources,
+    )) {
       const bases = new Map<string, Set<string>>();
       for (const key of Object.keys(strings(resource))) {
         const match = PLURAL_SUFFIX.exec(key);
@@ -81,7 +92,10 @@ describe("store publish tools locale composition", () => {
       for (const [base, found] of bases) {
         const required = CATEGORIES[locale];
         for (const category of required) {
-          expect(found.has(category), `${locale} ${base} missing _${category}`).toBe(true);
+          expect(
+            found.has(category),
+            `${locale} ${base} missing _${category}`,
+          ).toBe(true);
         }
       }
     }

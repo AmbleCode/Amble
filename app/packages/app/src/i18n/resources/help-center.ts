@@ -6,7 +6,8 @@ export const helpCenterEnglish = {
   collapseAll: "Collapse answers",
   articleCount: "Articles: {{count}}",
   results: "Results: {{count}}",
-  noResultsHint: "Try a feature or action, such as connect, preview, model or publish.",
+  noResultsHint:
+    "Try a feature or action, such as connect, preview, model or publish.",
   recovery: "If you need help",
   englishDetails:
     "Detailed guides are currently in English. Existing translated answers remain available.",
@@ -665,9 +666,11 @@ const translatedChrome = {
     collapseAll: "طي الإجابات",
     articleCount: "المقالات: {{count}}",
     results: "النتائج: {{count}}",
-    noResultsHint: "جرّب اسم ميزة أو إجراء، مثل الاتصال أو المعاينة أو النموذج أو النشر.",
+    noResultsHint:
+      "جرّب اسم ميزة أو إجراء، مثل الاتصال أو المعاينة أو النموذج أو النشر.",
     recovery: "إذا احتجت إلى مساعدة",
-    englishDetails: "الأدلة التفصيلية متاحة حاليًا بالإنجليزية. تبقى الإجابات المترجمة الحالية متاحة.",
+    englishDetails:
+      "الأدلة التفصيلية متاحة حاليًا بالإنجليزية. تبقى الإجابات المترجمة الحالية متاحة.",
     categories: {
       bot: "Bots وSpaces",
       start: "بدء الاستخدام",
@@ -688,7 +691,8 @@ const translatedChrome = {
     collapseAll: "Contraer respuestas",
     articleCount: "Artículos: {{count}}",
     results: "Resultados: {{count}}",
-    noResultsHint: "Prueba una función o acción, como conectar, vista previa, modelo o publicar.",
+    noResultsHint:
+      "Prueba una función o acción, como conectar, vista previa, modelo o publicar.",
     recovery: "Si necesitas ayuda",
     englishDetails:
       "Las guías detalladas están disponibles en inglés. Se conservan las respuestas traducidas existentes.",
@@ -712,7 +716,8 @@ const translatedChrome = {
     collapseAll: "Réduire les réponses",
     articleCount: "Articles : {{count}}",
     results: "Résultats : {{count}}",
-    noResultsHint: "Essayez une fonction ou une action : connexion, aperçu, modèle ou publication.",
+    noResultsHint:
+      "Essayez une fonction ou une action : connexion, aperçu, modèle ou publication.",
     recovery: "Si vous avez besoin d’aide",
     englishDetails:
       "Les guides détaillés sont actuellement en anglais. Les réponses déjà traduites restent disponibles.",
@@ -736,7 +741,8 @@ const translatedChrome = {
     collapseAll: "回答を折りたたむ",
     articleCount: "記事数：{{count}}",
     results: "検索結果：{{count}}",
-    noResultsHint: "接続、プレビュー、モデル、公開など、機能や操作を検索してください。",
+    noResultsHint:
+      "接続、プレビュー、モデル、公開など、機能や操作を検索してください。",
     recovery: "サポートが必要な場合",
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
@@ -760,7 +766,8 @@ const translatedChrome = {
     collapseAll: "답변 접기",
     articleCount: "문서 수: {{count}}",
     results: "결과 수: {{count}}",
-    noResultsHint: "연결, 미리 보기, 모델, 게시와 같은 기능이나 작업을 검색하세요.",
+    noResultsHint:
+      "연결, 미리 보기, 모델, 게시와 같은 기능이나 작업을 검색하세요.",
     recovery: "도움이 필요한 경우",
     englishDetails:
       "상세 가이드는 현재 영어로 제공됩니다. 기존에 번역된 답변도 계속 사용할 수 있습니다.",
@@ -784,7 +791,8 @@ const translatedChrome = {
     collapseAll: "Recolher respostas",
     articleCount: "Artigos: {{count}}",
     results: "Resultados: {{count}}",
-    noResultsHint: "Tente um recurso ou ação, como conectar, prévia, modelo ou publicar.",
+    noResultsHint:
+      "Tente um recurso ou ação, como conectar, prévia, modelo ou publicar.",
     recovery: "Se precisar de ajuda",
     englishDetails:
       "Os guias detalhados estão em inglês no momento. As respostas já traduzidas continuam disponíveis.",

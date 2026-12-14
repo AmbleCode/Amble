@@ -68,7 +68,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "No está vinculado a ningún ordenador, así que los chats de este Bot aún no pueden abrir sus páginas. Abre los ajustes de este Space y elige vincularlo. ({{code}})",
     spaceWaiting: "Esperando tu aprobación",
-    spaceRequested: "Solicitado en los ajustes del Bot. Al aprobarlo se aplica una vez.",
+    spaceRequested:
+      "Solicitado en los ajustes del Bot. Al aprobarlo se aplica una vez.",
   },
   fr: {
     approve: "Approuver",
@@ -90,7 +91,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Cet espace n’est lié à aucun ordinateur : les discussions de ce Bot ne peuvent pas encore ouvrir ses pages. Ouvrez les réglages de l’espace et liez-le. ({{code}})",
     spaceWaiting: "En attente de votre approbation",
-    spaceRequested: "Demandé dans les réglages du Bot. L’approbation l’applique une seule fois.",
+    spaceRequested:
+      "Demandé dans les réglages du Bot. L’approbation l’applique une seule fois.",
   },
   ja: {
     approve: "承認",
@@ -112,7 +114,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "どのコンピューターにもリンクされていないため、このBotのチャットはまだページを開けません。このスペースの設定を開いてリンクしてください。（{{code}}）",
     spaceWaiting: "承認待ち",
-    spaceRequested: "Bot の設定からのリクエストです。承認すると一度だけ適用されます。",
+    spaceRequested:
+      "Bot の設定からのリクエストです。承認すると一度だけ適用されます。",
   },
   ko: {
     approve: "승인",
@@ -156,7 +159,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Não está vinculado a um computador, então as conversas deste Bot ainda não podem abrir as páginas. Abra as configurações deste Space e vincule-o. ({{code}})",
     spaceWaiting: "Aguardando sua aprovação",
-    spaceRequested: "Solicitado nas configurações do Bot. A aprovação aplica uma única vez.",
+    spaceRequested:
+      "Solicitado nas configurações do Bot. A aprovação aplica uma única vez.",
   },
   ru: {
     approve: "Одобрить",
@@ -178,7 +182,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Пространство не привязано к компьютеру, поэтому чаты этого Bot пока не могут открывать его страницы. Откройте настройки пространства и привяжите его. ({{code}})",
     spaceWaiting: "Ожидает вашего одобрения",
-    spaceRequested: "Запрошено в настройках Bot. После одобрения применяется один раз.",
+    spaceRequested:
+      "Запрошено в настройках Bot. После одобрения применяется один раз.",
   },
   uk: {
     approve: "Схвалити",
@@ -200,7 +205,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Простір не прив’язано до комп’ютера, тому чати цього Bot поки не можуть відкривати його сторінки. Відкрийте налаштування простору та прив’яжіть його. ({{code}})",
     spaceWaiting: "Очікує вашого схвалення",
-    spaceRequested: "Запитано в налаштуваннях Bot. Після схвалення застосовується один раз.",
+    spaceRequested:
+      "Запитано в налаштуваннях Bot. Після схвалення застосовується один раз.",
   },
   "zh-CN": {
     approve: "批准",
@@ -267,7 +273,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Tidak tertaut ke komputer, jadi chat Bot ini belum bisa membuka halamannya. Buka pengaturan Space ini dan pilih Tautan Space. ({{code}})",
     spaceWaiting: "Menunggu persetujuan Anda",
-    spaceRequested: "Diminta di pengaturan Bot. Menyetujui menerapkannya satu kali.",
+    spaceRequested:
+      "Diminta di pengaturan Bot. Menyetujui menerapkannya satu kali.",
   },
   it: {
     approve: "Approva",
@@ -289,7 +296,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Non collegato a un computer, quindi le chat di questo Bot non possono ancora aprire le sue pagine. Apri le impostazioni di questo Space e scegli Link Space. ({{code}})",
     spaceWaiting: "In attesa della tua approvazione",
-    spaceRequested: "Richiesto nelle impostazioni Bot. L'approvazione lo applica una volta.",
+    spaceRequested:
+      "Richiesto nelle impostazioni Bot. L'approvazione lo applica una volta.",
   },
   pl: {
     approve: "Zatwierdź",
@@ -311,7 +319,8 @@ export const botsActionsResources = {
     spaceNotLinked:
       "Nie jest połączony z komputerem, więc czaty tego Bot nie mogą jeszcze otwierać jego stron. Otwórz ustawienia tego Space i wybierz Link Space. ({{code}})",
     spaceWaiting: "Czeka na Twoją zgodę",
-    spaceRequested: "Wymagane w ustawieniach Bot. Zatwierdzenie powoduje jednorazowe zastosowanie.",
+    spaceRequested:
+      "Wymagane w ustawieniach Bot. Zatwierdzenie powoduje jednorazowe zastosowanie.",
   },
   tr: {
     approve: "Onayla",

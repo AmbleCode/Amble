@@ -12,7 +12,8 @@ export const managerTr = {
     workFinished: "İş bitti",
   },
   newProject: "Proje oluştur",
-  newProjectApproval: "Görevi başlat, bu projeyi ve çalışma alanını oluşturmayı onaylar.",
+  newProjectApproval:
+    "Görevi başlat, bu projeyi ve çalışma alanını oluşturmayı onaylar.",
   computer: "Bilgisayar",
   plannedWorkspace: "Planlanan çalışma alanı",
   title: "Manager",
@@ -63,7 +64,8 @@ export const managerTr = {
   maxWorkers: "Eşzamanlı işçiler",
   runningSeconds: "Çalışma süresi (saniye)",
   costLimit: "Bildirilen maliyet sınırı (USD)",
-  limitsHint: "Yalnızca seçilen sağlayıcının desteklediği sınırlar uygulanabilir",
+  limitsHint:
+    "Yalnızca seçilen sağlayıcının desteklediği sınırlar uygulanabilir",
   projectContext: "Proje açıklaması ve kaynaklar",
   description: "Proje açıklaması",
   noSources: "Seçili kaynak yok",

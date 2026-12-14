@@ -64,7 +64,8 @@ export const managerDe = {
   maxWorkers: "Gleichzeitige Arbeiter",
   runningSeconds: "Laufzeit (Sekunden)",
   costLimit: "Gemeldetes Kostenlimit (USD)",
-  limitsHint: "Es können nur vom ausgewählten Anbieter unterstützte Limits erzwungen werden",
+  limitsHint:
+    "Es können nur vom ausgewählten Anbieter unterstützte Limits erzwungen werden",
   projectContext: "Projektbeschreibung und Quellen",
   description: "Projektbeschreibung",
   noSources: "Keine ausgewählten Quellen",
@@ -83,13 +84,15 @@ export const managerDe = {
   teamPurpose: "Teamzweck",
   addSpecialist: "Spezialist hinzufügen",
   specialists: "Spezialisten",
-  revisionConflict: "Dieser Datensatz wurde geändert. Vor dem Speichern aktualisieren.",
+  revisionConflict:
+    "Dieser Datensatz wurde geändert. Vor dem Speichern aktualisieren.",
   uncertain:
     "Das Ergebnis ist ungewiss. Aktualisieren Sie die Datei, bevor Sie es erneut versuchen.",
   invalid: "Überprüfen Sie die eingegebenen Werte",
   saveFailed:
     "Konnte nicht gespeichert werden. Überprüfen Sie die Verbindung und versuchen Sie es erneut.",
-  scopeChanged: "Der ausgewählte Computer oder das ausgewählte Projekt hat sich geändert",
+  scopeChanged:
+    "Der ausgewählte Computer oder das ausgewählte Projekt hat sich geändert",
   reviewUnavailable: "Überprüfungsnachweise nicht verfügbar",
   unknownCost: "Kostenberichte nicht verfügbar",
   noProjectContext: "Projektkonfiguration nicht verfügbar",
