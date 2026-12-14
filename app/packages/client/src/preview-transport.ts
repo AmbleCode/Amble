@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { PreviewLeaseSchema, PreviewLeaseStatusSchema } from "@getpaseo/protocol/preview-idle";
 import { PreviewReportContextSchema } from "@getpaseo/protocol/preview-report-context";
-import { PreviewAuthResponseSchema } from "@getpaseo/protocol/preview-authentication";
-import type { HostedPreviewAuthControl as PreviewAuthControl } from "../contracts";
+import {
+  PreviewAuthResponseSchema,
+  type PreviewAuthIntent,
+} from "@getpaseo/protocol/preview-authentication";
 import {
   PREVIEW_CREDIT_WINDOW,
   PreviewDenialSchema,
   type PreviewOffer,
 } from "@getpaseo/protocol/client-preview";
-import type { HostedByteChannel } from "../contracts";
 import {
   RENDERED_PREVIEW_CHUNK_BYTES,
   RENDERED_PREVIEW_MAX_FRAME_BYTES,
@@ -19,6 +20,20 @@ import {
   RenderedPreviewOpenedSchema,
   type RenderedPreviewInput,
 } from "@getpaseo/protocol/rendered-preview";
+
+/** An open admitted byte channel to the host's preview endpoint. */
+export interface HostedByteChannel {
+  send(data: string | ArrayBuffer): Promise<void>;
+  message(listener: (data: string | ArrayBuffer) => void): () => void;
+  closed(listener: (code: number) => void): () => void;
+  close(): void;
+}
+
+export interface PreviewAuthControl {
+  operation: "status" | "begin" | "complete" | "cancel";
+  attemptId?: string;
+  intent?: PreviewAuthIntent;
+}
 
 export interface HostedPreviewTarget {
   workspaceId: string;
