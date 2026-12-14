@@ -44,8 +44,14 @@ for (const width of [1280, 390]) {
         .getByRole("button", { name: "Edit packages/mobile/AGENTS.md", exact: true })
         .click();
       const sheet = page.getByTestId("ai-document-editor");
-      // A compact sheet puts its test id on the header alone, so reach the body from the page.
-      const editor = page.getByTestId("file-source-editor").locator(".cm-content");
+      // A compact sheet puts its test id on the header alone, so scope to the surface that
+      // holds the editor: the dialog on a wide screen, the bottom sheet on a phone.
+      const surface =
+        width >= 900
+          ? page.getByRole("dialog")
+          : page.getByRole("slider", { name: "Bottom Sheet", exact: true });
+      const dialog = surface.filter({ has: page.getByTestId("file-source-editor") });
+      const editor = dialog.getByTestId("file-source-editor").locator(".cm-content");
       await expect(editor).toContainText("Mobile instructions");
       await editor.fill("# Updated mobile instructions\nPreserve project scope.\n");
       await expect
@@ -53,9 +59,9 @@ for (const width of [1280, 390]) {
           readFile(path.join(workspace.repoPath, "packages/mobile/AGENTS.md"), "utf8"),
         )
         .toBe("# Updated mobile instructions\nPreserve project scope.\n");
-      await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+      await expect(dialog.getByText("Saved", { exact: true })).toBeVisible();
       await page.screenshot({ path: test.info().outputPath(`ai-documents-editor-${width}.png`) });
-      await page.getByRole("button", { name: "Close", exact: true }).last().click();
+      await dialog.getByRole("button", { name: "Close", exact: true }).last().click();
       await expect(sheet).toHaveCount(0);
       await expect(page.getByTestId("worktree-setup-input")).toHaveValue("keep this unsaved setup");
       await expect(list.getByTestId("ai-documents-search")).toHaveValue("mobile");

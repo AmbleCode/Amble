@@ -131,10 +131,9 @@ for (const { width, largeText, name, mode } of [
     await urls.getByRole("button").click();
     await page.getByRole("menuitem", { name: "In Amble", exact: true }).click();
     await expect(urls.getByRole("button")).toHaveText("In Amble");
+    // A reload stays on this section rather than returning to the app.
     await page.reload({ waitUntil: "domcontentloaded" });
-    await openDeviceSettings(page, width);
-    if (width <= 800) await goBackInSettings(page);
-    await openSettingsSection(page, "browser");
+    await expect(page).toHaveURL(/\/settings\/browser/);
     await expect(visibleId(page, "settings-browser-service-urls").getByRole("button")).toHaveText(
       "In Amble",
     );

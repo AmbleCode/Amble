@@ -631,10 +631,13 @@ test.describe("Mobile sidebar panelState transition", () => {
     await openMobileAgentSidebar(page);
     await expectMobileAgentSidebarVisible(page);
 
-    const firstRow = await page.getByTestId("sidebar-global-new-workspace").boundingBox();
+    // Search is the first row in the default order, and the drawer's controls sit on it.
+    const firstRow = await page.getByTestId("sidebar-search").boundingBox();
     const closeButton = await page.getByTestId("sidebar-close").boundingBox();
     if (!firstRow || !closeButton) throw new Error("first nav row and close button must render");
     expect(closeButton.x).toBeGreaterThanOrEqual(firstRow.x + firstRow.width);
+    expect(closeButton.y + closeButton.height / 2).toBeGreaterThan(firstRow.y);
+    expect(closeButton.y + closeButton.height / 2).toBeLessThan(firstRow.y + firstRow.height);
   });
 
   test("keeps a pinned workspace rendered while the retained sidebar is closed", async ({
@@ -740,7 +743,10 @@ test.describe("Half-screen desktop layout", () => {
     await expect(closedIcon).toBeVisible();
     const closedBounds = await closedIcon.boundingBox();
     expect(closedBounds).not.toBeNull();
-    expect(closedBounds?.x).toBeCloseTo(9, 0);
+    // The Quick Access Bar stays at the window's left edge; the toggle sits just right of it.
+    const barBounds = await page.getByTestId("quick-access-bar").boundingBox();
+    expect(barBounds?.x).toBe(0);
+    expect(closedBounds!.x - (barBounds!.x + barBounds!.width)).toBeCloseTo(9, 0);
     // The toggle takes over on the same row the close control was on.
     expect(closedBounds!.y + closedBounds!.height / 2).toBeCloseTo(
       closeBounds!.y + closeBounds!.height / 2,
