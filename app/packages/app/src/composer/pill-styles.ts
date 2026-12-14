@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { StyleSheet } from "react-native-unistyles";
-import { isWeb } from "@/constants/platform";
 import { SPACING } from "@/styles/theme";
 
 export const COMPOSER_PILL_CLEARANCE = {
@@ -13,20 +12,32 @@ export function resolveComposerPillClearance(isCompact: boolean): number {
   return isCompact ? COMPOSER_PILL_CLEARANCE.compact : COMPOSER_PILL_CLEARANCE.wide;
 }
 
-export function resolveComposerTrackTailClearance(isCompact: boolean): number {
-  // Native track bars occupy their own layout row, so the transcript already ends above them.
-  if (!isWeb) return 0;
-  const composerClearance = resolveComposerPillClearance(isCompact);
+/**
+ * The rail floats over the transcript on every platform, so the transcript reserves its height.
+ * The one-line minimum holds that space while there are no pills, so pills that come and go every
+ * turn do not move the transcript; a measured rail that is taller, as with larger text, wins.
+ */
+function resolveComposerTrackHeight(isCompact: boolean, measuredHeight: number): number {
+  return Math.max(
+    measuredHeight,
+    COMPOSER_PILL_MIN_HEIGHT + resolveComposerPillClearance(isCompact),
+  );
+}
+
+export function resolveComposerTrackTailClearance(isCompact: boolean, measuredHeight = 0): number {
   // Gap between the last transcript row and the pill rail. The rail already reads as part of the
   // composer, so this stays tight at every width.
   const transcriptClearance = SPACING[1.5];
-  return transcriptClearance + COMPOSER_PILL_MIN_HEIGHT + composerClearance;
+  return transcriptClearance + resolveComposerTrackHeight(isCompact, measuredHeight);
 }
 
-export function resolveComposerTrackControlClearance(isCompact: boolean): number {
-  if (!isWeb) return 0;
-  const clearance = resolveComposerPillClearance(isCompact);
-  return clearance + COMPOSER_PILL_MIN_HEIGHT + clearance;
+export function resolveComposerTrackControlClearance(
+  isCompact: boolean,
+  measuredHeight = 0,
+): number {
+  return (
+    resolveComposerPillClearance(isCompact) + resolveComposerTrackHeight(isCompact, measuredHeight)
+  );
 }
 
 /** Shared visual contract for the compact pills immediately above the composer. */

@@ -50,12 +50,14 @@ export const AgentTracks = memo(function AgentTracks({
   agentId,
   parentAgentId,
   placement,
+  onHeightChange,
 }: {
   serverId: string;
   workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
   placement: ComposerPillsPosition;
+  onHeightChange: (height: number) => void;
 }): ReactElement {
   const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
   // Children this chat started on connected computers join the list; offline computers are hidden.
@@ -158,7 +160,12 @@ export const AgentTracks = memo(function AgentTracks({
   }, [isCompact, openInSidePane, workspaceKey]);
 
   return (
-    <ComposerTrackBar queue={pinnedPills} trackViewportRef={trackViewportRef} placement={placement}>
+    <ComposerTrackBar
+      queue={pinnedPills}
+      trackViewportRef={trackViewportRef}
+      placement={placement}
+      onHeightChange={onHeightChange}
+    >
       <ComputerControlPill serverId={serverId} agentId={agentId} />
       {backgroundWorkCount > 0 ? (
         <AutoRestartNotice model={backgroundModel} serverId={serverId} />
