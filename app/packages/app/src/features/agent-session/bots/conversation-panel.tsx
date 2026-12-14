@@ -91,6 +91,69 @@ interface BotsConversationPanelProps {
   onOpenComputerSettings?(): void;
 }
 
+/**
+ * Whether the chat's computer cannot be reached. A switched-off computer alternates between failing
+ * and retrying, so it stays unreachable until it is actually back.
+ */
+function useComputerUnreachable(status: string | undefined): boolean {
+  const down = status === "offline" || status === "error";
+  const [wasDown, setWasDown] = useState(down);
+  if (down && !wasDown) setWasDown(true);
+  if (status === "online" && wasDown) setWasDown(false);
+  return down || (wasDown && status !== "online");
+}
+
+/**
+ * The chat, or a plain offline note when its computer is unreachable and this device holds none of
+ * its messages: there is nothing left to load, so the chat would only spin.
+ */
+function ChatColumn({
+  serverId,
+  agentId,
+  computerName,
+  status,
+  pane,
+  focus,
+}: {
+  serverId: string;
+  agentId: string | null;
+  computerName: string;
+  status: string | undefined;
+  pane: PaneContextValue;
+  focus: ReturnType<typeof createPaneFocusContextValue>;
+}) {
+  const { t } = useTranslation();
+  const unreachable = useComputerUnreachable(status);
+  const hasSavedMessages = useSessionStore((state) => {
+    const session = state.sessions[serverId];
+    if (!session || !agentId) return false;
+    const known = session.agents?.has(agentId) || session.agentDetails?.has(agentId);
+    return Boolean(known && session.agentStreamTail?.get(agentId)?.length);
+  });
+  if (unreachable && agentId && !hasSavedMessages)
+    return (
+      <View style={styles.conversationChat}>
+        <View style={styles.conversationNotice} testID="bot-conversation-offline">
+          <Text style={styles.muted}>
+            {t("{{computer}} is offline", { computer: computerName })}
+          </Text>
+          <Text style={styles.muted}>{t("agentPanel.unavailable.showAgainWhenReachable")}</Text>
+        </View>
+      </View>
+    );
+  return (
+    <View style={styles.conversationChat}>
+      <PaneProvider value={pane}>
+        <PaneFocusProvider value={focus}>
+          <HideParentReturnContext value>
+            <AgentConversationPanel />
+          </HideParentReturnContext>
+        </PaneFocusProvider>
+      </PaneProvider>
+    </View>
+  );
+}
+
 /** Presentation only: canonical creation, drafts, transcript and host authority keep their owners. */
 /** While the person holds control the column has a fixed browser width; a drag does not save it. */
 function ignoreRailResize() {}
@@ -196,6 +259,9 @@ function BotsWorkspaceConversation({
   const { t } = useTranslation();
   const hosts = useHosts();
   const computer = hosts.find((host) => host.serverId === selection.serverId);
+  const computerName = computer
+    ? hostDisplayName(computer)
+    : t("agentPanel.unavailable.selectedHost");
   const inheritedActive = useRetainedPanelActive();
   const interactive = active && inheritedActive;
   const instanceId = useId();
@@ -341,7 +407,7 @@ function BotsWorkspaceConversation({
     <BotsComputerPane
       dotId={selection.dotId}
       botName={botName || t("Bot")}
-      hostName={computer ? hostDisplayName(computer) : t("agentPanel.unavailable.selectedHost")}
+      hostName={computerName}
       serverId={selection.serverId}
       agentId={agentId}
       workspaceId={workspaceId}
@@ -362,15 +428,14 @@ function BotsWorkspaceConversation({
     />
   ) : null;
   const chatView = (
-    <View style={styles.conversationChat}>
-      <PaneProvider value={pane}>
-        <PaneFocusProvider value={focus}>
-          <HideParentReturnContext value>
-            <AgentConversationPanel />
-          </HideParentReturnContext>
-        </PaneFocusProvider>
-      </PaneProvider>
-    </View>
+    <ChatColumn
+      serverId={selection.serverId}
+      agentId={agentId}
+      computerName={computerName}
+      status={hostStatuses.get(selection.serverId)}
+      pane={pane}
+      focus={focus}
+    />
   );
   return (
     <>
@@ -378,7 +443,7 @@ function BotsWorkspaceConversation({
         {/* Compact layouts drop the computer name (the sidebar shows it) so the controls sit higher. */}
         {!compact && (
           <Text style={[styles.muted, styles.conversationHeaderName]} numberOfLines={1}>
-            {computer ? hostDisplayName(computer) : t("agentPanel.unavailable.selectedHost")}
+            {computerName}
           </Text>
         )}
         <View style={[styles.row, styles.conversationHeaderActions]}>
