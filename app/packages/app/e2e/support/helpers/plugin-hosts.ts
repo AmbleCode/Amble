@@ -11,6 +11,8 @@ import { approveClientPluginsInUi } from "./plugin-execution-approval";
 import { pluginRequirements } from "./plugin-fixture";
 
 const id = "host-clients";
+// Only the second computer carries this setting, so a reply names the computer that sent it.
+const SECONDARY_PROMPT = "plugin-hosts-secondary";
 const source = `import { useHosts, getPaseoClient, usePaseo } from "@lyre/plugin/client";
 import { useState } from "react";
 import { View, Text, Pressable } from "react-native";
@@ -27,7 +29,7 @@ export default function contribute(plugin) {
         const { subscriptionId } = await client.agents.list({ subscribe: {} });
         setSubscriptionId(subscriptionId);
         const { config } = await client.config.get();
-        setResult((serverId || "selected") + ":plugins=" + Boolean(config.pluginsEnabled));
+        setResult((serverId || "selected") + ":secondary=" + (config.appendSystemPrompt === "${SECONDARY_PROMPT}"));
       } catch (error) { setResult(error.message); }
     }
     async function disposeHost(serverId) {
@@ -92,7 +94,7 @@ export async function installHostClientsScenario(page: Page) {
     await rm(directory, { recursive: true, force: true });
   }
   try {
-    await remote.patchDaemonConfig({ pluginsEnabled: false });
+    await remote.patchDaemonConfig({ appendSystemPrompt: SECONDARY_PROMPT });
     await writeFile(
       path.join(directory, "paseo-plugin.json"),
       JSON.stringify({ id, requirements: pluginRequirements }),
