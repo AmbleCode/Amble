@@ -368,12 +368,15 @@ function chooseConnectionAuth(
 
 function resolveConnectionAuth(
   config: DaemonClientConfig,
+  rejectedToken: string | undefined,
 ): ReturnType<typeof chooseConnectionAuth> | Promise<ReturnType<typeof chooseConnectionAuth>> {
+  const choose = (token: string | undefined) =>
+    chooseConnectionAuth(config, token === rejectedToken ? undefined : token);
   const resolution = config.localCredential?.();
   if (resolution instanceof Promise) {
-    return resolution.then((credential) => chooseConnectionAuth(config, credential));
+    return resolution.then(choose);
   }
-  return chooseConnectionAuth(config, resolution);
+  return choose(resolution);
 }
 
 /** The credentials and transport options one connect attempt will use. */
@@ -1682,6 +1685,7 @@ export class DaemonClientCore extends AmbleClientHost {
   protected transport: DaemonTransport | null = null;
   private chunkedTransport: ChunkedTransport | null = null;
   private helloAuth: HelloAuth;
+  private rejectedLocalToken?: string;
   private transportCleanup: Array<() => void> = [];
   private rawMessageListeners: Set<(message: SessionOutboundMessage) => void> = new Set();
   private messageHandlers: Map<
@@ -1879,7 +1883,7 @@ export class DaemonClientCore extends AmbleClientHost {
   }
 
   private async openConnectionAttempt(
-    trigger: "CONNECT_REQUEST" | "STALE_CONNECT_ON_FOREGROUND",
+    trigger: "CONNECT_REQUEST" | "STALE_CONNECT_ON_FOREGROUND" | "PASSWORD_FALLBACK",
   ): Promise<void> {
     // This attempt supersedes any retry the last disconnect scheduled. Left
     // armed, that retry would tear down the connection this attempt opens.
@@ -1905,7 +1909,10 @@ export class DaemonClientCore extends AmbleClientHost {
       trigger === "STALE_CONNECT_ON_FOREGROUND" ? "Stale connection attempt" : "Reconnecting",
     );
     try {
-      const resolution = resolveConnectionAuth(this.config);
+      const resolution =
+        trigger === "PASSWORD_FALLBACK"
+          ? chooseConnectionAuth(this.config, undefined)
+          : resolveConnectionAuth(this.config, this.rejectedLocalToken);
       const selected = resolution instanceof Promise ? await resolution : resolution;
       if (!this.isCurrentConnectAttempt(attempt)) return;
       this.helloAuth = selected.helloAuth;
@@ -2072,6 +2079,22 @@ export class DaemonClientCore extends AmbleClientHost {
     // An endpoint security policy close cannot be fixed by retrying.
     const securityFailure = describeEndpointSecurityClose(event);
     if (securityFailure) this.setReconnectEnabled(false);
+    // Retry only a rejected handshake. A password rejection or an established
+    // session closing must still stop the connection.
+    if (
+      !securityFailure &&
+      this.shouldReconnect &&
+      this.connectionState.status === "connecting" &&
+      this.authFailureReasonValue &&
+      this.helloAuth?.kind === "localCredential" &&
+      (normalizePassword(this.config.password) || this.config.authHeader)
+    ) {
+      this.rejectedLocalToken = this.helloAuth.token;
+      this.authFailureReasonValue = null;
+      this.lastErrorValue = null;
+      void this.openConnectionAttempt("PASSWORD_FALLBACK");
+      return;
+    }
     const reason = this.authFailureReasonValue
       ? new DaemonAuthenticationError(this.authFailureReasonValue).message
       : (securityFailure ?? describeTransportClose(event));
