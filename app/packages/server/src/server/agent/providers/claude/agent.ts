@@ -8301,10 +8301,30 @@ function readSteeredPromptHistoryItem(entry: ClaudeHistoryEntry): AgentTimelineI
   if (entry.type !== "attachment") return null;
   const attachment = toObjectRecord(entry.attachment);
   if (attachment?.type !== "queued_command" || attachment.commandMode !== "prompt") return null;
-  const text = extractUserMessageText(attachment.prompt);
-  if (!text) return null;
   const messageId = readTrimmedString(attachment.source_uuid);
-  return { type: "user_message", text, ...(messageId ? { messageId } : {}) };
+  return buildClaudeHistoryUserMessage(attachment.prompt, messageId ?? null);
+}
+
+/** A person's message from the transcript, with its pictures. It may be pictures alone. */
+function buildClaudeHistoryUserMessage(
+  content: unknown,
+  messageId: string | null,
+): AgentTimelineItem | null {
+  const text = extractUserMessageText(content) ?? "";
+  const images = (Array.isArray(content) ? content : []).flatMap((block) => {
+    const record = toObjectRecord(block);
+    const source = record?.type === "image" ? toObjectRecord(record.source) : null;
+    const data = readTrimmedString(source?.data);
+    const mimeType = readTrimmedString(source?.media_type);
+    return source?.type === "base64" && data && mimeType ? [{ data, mimeType }] : [];
+  });
+  if (!text && images.length === 0) return null;
+  return {
+    type: "user_message",
+    text,
+    ...(messageId ? { messageId } : {}),
+    ...(images.length ? { images } : {}),
+  };
 }
 
 export async function convertClaudeHistoryEntry(
@@ -8340,14 +8360,8 @@ export async function convertClaudeHistoryEntry(
   const timeline: AgentTimelineItem[] = [];
 
   if (entry.type === "user") {
-    const text = extractUserMessageText(content);
-    if (text) {
-      timeline.push({
-        type: "user_message",
-        text,
-        ...(userMessageId ? { messageId: userMessageId } : {}),
-      });
-    }
+    const userMessage = buildClaudeHistoryUserMessage(content, userMessageId);
+    if (userMessage) timeline.push(userMessage);
   }
 
   if (hasToolBlock && normalizedBlocks) {

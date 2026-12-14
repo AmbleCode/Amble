@@ -334,6 +334,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/view.tsx`
 - `packages/app/src/agent-stream/web-virtualization.test.ts`
+- `packages/app/src/agent-stream/web-virtualization.ts`
 - `packages/app/src/app/_layout.tsx`
 - `packages/app/src/app/h/[serverId]/_layout.tsx`
 - `packages/app/src/app/h/[serverId]/agent/[agentId].tsx`
