@@ -58,6 +58,23 @@ function performAction(
   };
 }
 
+/**
+ * A computer that cannot make public links still answers the owner's read. Without this route the
+ * read is a 404, which the desktop reports as a computer too old for public links.
+ */
+export function createPublicLinkUnavailableRoutes(disabledReason: string | null) {
+  const router = Router();
+  router.use(requirePreviewLocalOwner);
+  router.get("/", (_req, res) => {
+    res.json({
+      services: [],
+      previouslyPublic: [],
+      disabledReason: disabledReason ?? "public_address_not_set",
+    });
+  });
+  return router;
+}
+
 export function createPublicLinkOwnerRoutes(store: PublicLinkStore, proxy: ServiceProxySubsystem) {
   const router = Router();
   router.use(requirePreviewLocalOwner);

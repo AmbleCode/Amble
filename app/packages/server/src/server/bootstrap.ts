@@ -524,6 +524,7 @@ import {
 } from "./service-proxy.js";
 import {
   createPublicLinkOwnerRoutes,
+  createPublicLinkUnavailableRoutes,
   PublicLinkStore,
 } from "../features/remote-routes/public-links/index.js";
 import { releaseWorkspaceServicePortPlan } from "./workspace-service-port-registry.js";
@@ -1784,18 +1785,13 @@ async function assemblePaseoDaemon({
   });
   // ADR-0033: owner-only grant controls. The route itself re-checks local-owner authority, and the
   // public alias authorization stays in the service proxy, not in this UI. When the safe public
-  // topology is absent, a read-only answer names the real configuration gap for the owner instead
-  // of letting the desktop report a newer-computer requirement.
-  if (publicLinksEnabled)
-    app.use("/api/public-links", createPublicLinkOwnerRoutes(publicLinks, serviceProxy));
-  else if (publicLinksDisabledReason)
-    app.get("/api/public-links", (_req, res) =>
-      res.json({
-        services: [],
-        previouslyPublic: [],
-        disabledReason: publicLinksDisabledReason,
-      }),
-    );
+  // topology is absent, a read-only answer names why, including when nothing was set up.
+  app.use(
+    "/api/public-links",
+    publicLinksEnabled
+      ? createPublicLinkOwnerRoutes(publicLinks, serviceProxy)
+      : createPublicLinkUnavailableRoutes(publicLinksDisabledReason),
+  );
   app.use("/api/account-access", createAccountHostBindingRoutes(accountHostBinding, hostDirectory));
   app.use("/api/managed-voice", createManagedVoiceRoutes(managedVoice));
   app.use("/api/host-account", createHostAccountAuthorizationRoutes(hostAccountAuthorization));
