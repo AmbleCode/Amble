@@ -554,16 +554,27 @@ export function registerAccountIpc(
         directory?.nextRefreshDelayMs() ?? Infinity,
       ),
   });
-  // As the app and its project load, re-check the signed-in account and force the lease
-  // into the daemon while it has not been acknowledged. This is the deterministic version
-  // of "activate Amble AI on load", instead of waiting for the background cadence.
+  // As the app and its project load, make sure the saved account is restored and its
+  // entitlement reached the daemon. This is the deterministic version of "activate Amble AI
+  // on load", instead of waiting for the background cadence: a restore that failed or was
+  // slow otherwise leaves the signed-out answer standing for five to ten minutes.
+  // The account whose entitlement these checks have already confirmed with the daemon.
+  let confirmedToken: string | null = null;
   const resync = async () => {
-    if (entitlementDelivered || !controller.hostAuthorization()) return;
-    await previewEntitlement.sync(true).catch(() => {});
-    await managedAi.sync(true).catch(() => {});
+    const { phase } = controller.status();
+    if (phase === "signing-in" || phase === "unconfigured") return;
+    if (!controller.hostAuthorization()) await controller.refresh().catch(() => {});
+    const token = controller.hostAuthorization()?.accessToken;
+    if (!token || (entitlementDelivered && token === confirmedToken)) return;
+    // Unforced, this still asks again when the account differs from the last answer, so an
+    // acknowledged signed-out delivery does not count for the account restored after it.
+    const unacknowledged = !entitlementDelivered;
+    await previewEntitlement.sync(unacknowledged).catch(() => {});
+    await managedAi.sync(unacknowledged).catch(() => {});
+    confirmedToken = token;
     background.reschedule();
   };
-  const startupTimers = [1_500, 4_000, 10_000, 20_000].map((delay) =>
+  const startupTimers = [1_500, 4_000, 10_000, 20_000, 45_000, 90_000].map((delay) =>
     setTimeout(() => void resync(), delay),
   );
   for (const timer of startupTimers) timer.unref?.();

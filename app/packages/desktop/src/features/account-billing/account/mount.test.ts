@@ -318,6 +318,20 @@ test("an unacknowledged entitlement is forced again as the app loads", async () 
   expect(f.claimHost).toHaveBeenCalledTimes(2);
 });
 
+test("a restore that fails as the app starts is tried again before the signed-out cadence", async () => {
+  // The network may not be up yet when Amble starts after a restart.
+  f.refresh.mockRejectedValueOnce(new Error("offline"));
+  await mount();
+  expect(f.claimHost).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(f.claimHost).toHaveBeenCalledOnce();
+  expect(lastClientPreviewDelivery()).toEqual([
+    "client-preview",
+    "/entitlement",
+    expect.objectContaining({ tier: "premium" }),
+  ]);
+});
+
 test("a pending host proof does not hold account status or independent entitlement refresh", async () => {
   const context = {
     purpose: "local-host-owner-binding",
