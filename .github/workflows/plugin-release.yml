@@ -70,6 +70,20 @@ jobs:
       - name: Install the host compiler the packager reads (no install scripts)
         working-directory: app
         run: npm ci --ignore-scripts --no-audit --no-fund
+      # Amble Design's interface is built here from a pinned upstream commit; it is never committed.
+      - name: Build Amble Design's interface
+        if: steps.release.outputs.id == 'amble-design'
+        run: |
+          set -euo pipefail
+          tool=app/extensions/amble-design/tools/codesign-ui
+          repository="$(node -p "require('./$tool/upstream.json').repository")"
+          commit="$(node -p "require('./$tool/upstream.json').commit")"
+          git init --quiet "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" fetch --quiet --depth 1 "https://github.com/$repository" "$commit"
+          git -C "$RUNNER_TEMP/upstream" checkout --quiet --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/upstream" rev-parse HEAD)" = "$commit"
+          npm ci --prefix "$tool" --workspaces=false --ignore-scripts --no-audit --no-fund
+          node "$tool/build.mjs" --upstream "$RUNNER_TEMP/upstream" --esbuild "$PWD/app/node_modules/esbuild/lib/main.js"
       - name: Package from the reviewed file list
         env:
           ID: ${{ steps.release.outputs.id }}
