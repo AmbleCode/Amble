@@ -5187,13 +5187,12 @@ export const arLocalePorted = {
     rate: "تقييم Amble",
     rateHint: "يفتح {{store}}.",
     ratingOpened: "طُلب فتح {{store}}. قيّم Amble هناك.",
-    ratingFailed: "تعذّر فتح {{store}} (LYRE_PRODUCT_RATE_FAILED). أعد المحاولة عندما يتوفر المتجر.",
+    ratingFailed: "تعذّر فتح {{store}}. أعد المحاولة عندما يتوفر المتجر.",
     developerNoteTitle: "كلمة من المطوّر",
     developerNote:
       "يطوّر Amble مطوّر واحد يعمل على تسهيل تطوير المواقع والتطبيقات أثناء التنقل. يسعدني أن تقيّم التطبيق وتكتب لي التحسينات التي تودّ رؤيتها.",
     sendComments: "إرسال ملاحظات",
-    feedbackFailed:
-      "تعذّر فتح Discord (LYRE_PRODUCT_FEEDBACK_FAILED). تحقق من الاتصال ثم أعد المحاولة.",
+    feedbackFailed: "تعذّر فتح Discord. تحقق من الاتصال ثم أعد المحاولة.",
     share: "مشاركة Amble",
     shareHint: "شارك موقعنا الإلكتروني أو انسخ رسالة ورابطًا.",
     shareLink: "مشاركة الرابط",
@@ -5202,12 +5201,11 @@ export const arLocalePorted = {
     shareMessage:
       "جرّب Amble للعمل على التطبيقات بمساعدة وكلاء الذكاء الاصطناعي ومعاينتها عبر أجهزتك.",
     copied: "تم نسخ رسالة Amble ورابطه.",
-    copyFailed: "تعذّر النسخ (LYRE_PRODUCT_COPY_FAILED). أعد المحاولة أو استخدم مشاركة Amble.",
+    copyFailed: "تعذّر النسخ. أعد المحاولة أو استخدم مشاركة Amble.",
     sharingCancelled: "أُلغيت المشاركة. لم يتم نسخ أي شيء.",
     sharingUnavailable: "المشاركة غير متوفرة هنا. اختر نسخ الرابط من مشاركة Amble.",
     sharingOpened: "فُتحت نافذة المشاركة. لا يمكن لـ Amble تأكيد التسليم.",
-    sharingFailed:
-      "تعذّرت المشاركة (LYRE_PRODUCT_SHARE_FAILED). أعد المحاولة أو اختر نسخ الرابط من مشاركة Amble.",
+    sharingFailed: "تعذّرت المشاركة. أعد المحاولة أو اختر نسخ الرابط من مشاركة Amble.",
     overviewTitle: "كيف يعمل Amble",
     overviewText: "يشغّل الكمبيوتر التطبيق. اربط أجهزتك لإجراء التغييرات وتجربتها.",
     connectTitle: "ربط كمبيوتر",

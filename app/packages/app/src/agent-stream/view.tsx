@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes } from "@getpaseo/protocol/visible-text";
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
 import { ConversationMcpToolRow } from "@/features/mcp/conversation-mcp-apps";
 import {
@@ -1086,7 +1087,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             return <TurnSummaryLine item={item} onExpandedChange={setTurnExpanded} />;
 
           case "notification":
-            return <Notification level={item.level} message={item.message} />;
+            return <Notification level={item.level} message={hideProductCodes(item.message)} />;
 
           case "todo_list":
             return <TodoListCard items={item.items} activity={item.activity} />;

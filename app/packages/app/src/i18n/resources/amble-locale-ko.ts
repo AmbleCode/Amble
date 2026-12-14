@@ -5298,14 +5298,12 @@ export const koLocalePorted = {
     rate: "Amble 평가",
     rateHint: "{{store}}를 엽니다.",
     ratingOpened: "{{store}} 열기를 요청했습니다. 해당 스토어에서 Amble를 평가하세요.",
-    ratingFailed:
-      "{{store}}를 열 수 없습니다(LYRE_PRODUCT_RATE_FAILED). 스토어를 사용할 수 있을 때 다시 시도하세요.",
+    ratingFailed: "{{store}}를 열 수 없습니다. 스토어를 사용할 수 있을 때 다시 시도하세요.",
     developerNoteTitle: "개발자의 말",
     developerNote:
       "Amble은 이동 중에도 웹사이트와 앱 개발을 조금 더 쉽게 만들고자 하는 개발자 한 명이 만들고 있습니다. 평점과 함께 원하는 개선 사항을 남겨 주시면 감사하겠습니다.",
     sendComments: "의견 보내기",
-    feedbackFailed:
-      "Discord를 열 수 없습니다 (LYRE_PRODUCT_FEEDBACK_FAILED). 연결을 확인하고 다시 시도하세요.",
+    feedbackFailed: "Discord를 열 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     share: "Amble 공유",
     shareHint: "웹사이트를 공유하거나 메시지와 링크를 복사하세요.",
     shareLink: "링크 공유",
@@ -5314,13 +5312,11 @@ export const koLocalePorted = {
     shareMessage:
       "Amble에서 AI 에이전트와 함께 앱을 개발하고 여러 기기에서 미리보기를 사용해 보세요.",
     copied: "Amble 메시지와 링크를 복사했습니다.",
-    copyFailed:
-      "복사할 수 없습니다(LYRE_PRODUCT_COPY_FAILED). 다시 시도하거나 Amble 공유를 사용하세요.",
+    copyFailed: "복사할 수 없습니다. 다시 시도하거나 Amble 공유를 사용하세요.",
     sharingCancelled: "공유를 취소했습니다. 복사된 내용은 없습니다.",
     sharingUnavailable: "여기서는 공유할 수 없습니다. Amble 공유에서 링크 복사를 선택하세요.",
     sharingOpened: "공유 화면을 열었습니다. Amble에서는 전달 여부를 확인할 수 없습니다.",
-    sharingFailed:
-      "공유할 수 없습니다(LYRE_PRODUCT_SHARE_FAILED). 다시 시도하거나 Amble 공유에서 링크 복사를 선택하세요.",
+    sharingFailed: "공유할 수 없습니다. 다시 시도하거나 Amble 공유에서 링크 복사를 선택하세요.",
     overviewTitle: "Amble 작동 방식",
     overviewText: "컴퓨터에서 앱을 실행합니다. 기기를 연결하여 앱을 변경하고 사용해 보세요.",
     connectTitle: "컴퓨터 연결",

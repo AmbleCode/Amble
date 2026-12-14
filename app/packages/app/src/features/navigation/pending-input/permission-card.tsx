@@ -22,7 +22,6 @@ import type {
   AgentPermissionAction,
   AgentPermissionResponse,
 } from "@getpaseo/protocol/agent-types";
-import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import { BrowserPressCard } from "@/features/browser-access/browser-press-guard/press-card";
 import { SiteLoginCredentialsCard } from "./site-login-card";
 import { parseSiteLoginCredentialsPrompt } from "./site-login";
@@ -237,8 +236,7 @@ function resolvePermissionFeedback(
     });
   if (response === "failed")
     return t("agentStream.permission.responseFailed", {
-      defaultValue: "Could not resolve this request. Try again. ({{code}})",
-      code: PENDING_INPUT_DIAGNOSTIC_CODES.RESPONSE_FAILED,
+      defaultValue: "Could not resolve this request. Try again.",
     });
   if (response === "awaiting-host")
     return t("agentStream.permission.resolvingRequest", {

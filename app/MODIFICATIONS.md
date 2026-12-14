@@ -522,6 +522,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/split-drop-zone.tsx`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
+- `packages/app/src/components/toast-host.tsx`
 - `packages/app/src/components/ui/autocomplete.tsx`
 - `packages/app/src/components/ui/button.tsx`
 - `packages/app/src/components/ui/choice-card.tsx`
@@ -928,6 +929,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/surface-screen.tsx`
 - `packages/app/src/plugins/theme.ts`
 - `packages/app/src/plugins/timeline/model.ts`
+- `packages/app/src/plugins/timeline/projection.ts`
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
 - `packages/app/src/plugins/types.ts`
@@ -1147,6 +1149,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/__tests__/split-markdown-blocks.test.ts`
 - `packages/app/src/utils/agent-attention.ts`
 - `packages/app/src/utils/agent-command-autocomplete.ts`
+- `packages/app/src/utils/agent-snapshots.ts`
 - `packages/app/src/utils/app-version.ts`
 - `packages/app/src/utils/assistant-image-metadata.test.ts`
 - `packages/app/src/utils/assistant-image-metadata.ts`

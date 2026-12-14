@@ -3731,14 +3731,12 @@ export const esLocalePorted = {
     rate: "Valorar Amble",
     rateHint: "Abre {{store}}.",
     ratingOpened: "Se solicitó abrir {{store}}. Valora Amble allí.",
-    ratingFailed:
-      "No se pudo abrir {{store}} (LYRE_PRODUCT_RATE_FAILED). Reinténtalo cuando la tienda esté disponible.",
+    ratingFailed: "No se pudo abrir {{store}}. Reinténtalo cuando la tienda esté disponible.",
     developerNoteTitle: "Una nota del desarrollador",
     developerNote:
       "Amble lo crea un solo desarrollador que trabaja para que desarrollar webs y aplicaciones sea un poco más fácil desde cualquier lugar. Te agradecería una valoración y comentarios sobre las mejoras que te gustaría ver.",
     sendComments: "Enviar comentarios",
-    feedbackFailed:
-      "No se pudo abrir Discord (LYRE_PRODUCT_FEEDBACK_FAILED). Revisa la conexión e inténtalo de nuevo.",
+    feedbackFailed: "No se pudo abrir Discord. Revisa la conexión e inténtalo de nuevo.",
     share: "Compartir Amble",
     shareHint: "Comparte nuestro sitio web o copia un mensaje y su enlace.",
     shareLink: "Compartir enlace",
@@ -3747,12 +3745,11 @@ export const esLocalePorted = {
     shareMessage:
       "Prueba Amble para trabajar en apps con agentes de IA y ver sus vistas previas en tus dispositivos.",
     copied: "Se copiaron el mensaje y el enlace de Amble.",
-    copyFailed: "No se pudo copiar (LYRE_PRODUCT_COPY_FAILED). Reinténtalo o usa Compartir Amble.",
+    copyFailed: "No se pudo copiar. Reinténtalo o usa Compartir Amble.",
     sharingCancelled: "Se canceló la acción de compartir. No se copió nada.",
     sharingUnavailable: "No se puede compartir aquí. En Compartir Amble, elige Copiar enlace.",
     sharingOpened: "Se abrió el panel para compartir. Amble no puede confirmar la entrega.",
-    sharingFailed:
-      "No se pudo compartir (LYRE_PRODUCT_SHARE_FAILED). Reinténtalo o elige Copiar enlace en Compartir Amble.",
+    sharingFailed: "No se pudo compartir. Reinténtalo o elige Copiar enlace en Compartir Amble.",
     overviewTitle: "Cómo funciona Amble",
     overviewText:
       "Tu computadora ejecuta la app. Conecta tus dispositivos para hacer y probar cambios.",

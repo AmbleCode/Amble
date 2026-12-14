@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { hideProductCodes, isProductCode } from "@getpaseo/protocol/visible-text";
 import {
   DiffStreamRouter,
   DiffSubscriptionError,
@@ -1306,6 +1307,19 @@ function untilAborted<T>(work: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
+// The Design and Video Editor add-ons read these codes out of the message, so they pass through.
+const CODES_READ_FROM_THE_TEXT = /LYRE_(?:DESIGN|FILES)_/;
+
+/** Hosts prefix some error texts with a code; people read the text, and `code` still carries it. */
+function withVisibleError(msg: SessionOutboundMessage): SessionOutboundMessage {
+  const payload = "payload" in msg ? (msg.payload as { error?: unknown } | undefined) : undefined;
+  if (typeof payload?.error !== "string" || CODES_READ_FROM_THE_TEXT.test(payload.error))
+    return msg;
+  const error = hideProductCodes(payload.error);
+  if (error === payload.error) return msg;
+  return { ...msg, payload: { ...payload, error } } as SessionOutboundMessage;
+}
+
 export class DaemonRpcError extends Error {
   readonly requestId: string;
   readonly requestType?: string;
@@ -1322,7 +1336,7 @@ export class DaemonRpcError extends Error {
   }) {
     const parts = [params.error];
     if (params.requestType) parts.push(`requestType=${params.requestType}`);
-    if (params.code) parts.push(`code=${params.code}`);
+    if (params.code && !isProductCode(params.code)) parts.push(`code=${params.code}`);
     super(parts.join(" "));
     this.name = "DaemonRpcError";
     this.requestId = params.requestId;
@@ -9300,6 +9314,7 @@ export class DaemonClientCore extends AmbleClientHost {
       this.desktopBitrateSessions.delete(msg.payload.sessionId);
     msg = this.owned.normalize(msg);
     msg = this.legacyProviderOptions()?.normalize(msg) ?? msg;
+    msg = withVisibleError(msg);
     if (
       msg.type === "providers_snapshot_update" &&
       this.config.providerSnapshots !== "wire" &&

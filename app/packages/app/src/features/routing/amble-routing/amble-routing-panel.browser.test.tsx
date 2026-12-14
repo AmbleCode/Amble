@@ -432,19 +432,19 @@ test("shows a recovery message beside an empty list when the host quarantined th
     .toHaveTextContent("The saved routing list couldn't be read");
   await expect
     .element(page.getByTestId("amble-routing-diagnostic"))
-    .toHaveTextContent("LYRE_ROUTING_LIST_QUARANTINED");
+    .toHaveTextContent("Moved to a backup.");
   await expect.element(page.getByTestId("amble-routing-empty")).toBeVisible();
   await shot("compact-dark-quarantined");
 });
 
-test("shows the host's code on a failed load", async () => {
+test("shows the host's message, not its code, on a failed load", async () => {
   const client = createFakeClient({
     loadError: new AmbleRoutingError("failed", "unreadable", "LYRE_ROUTING_UNAVAILABLE"),
   });
   await mount({ width: 1280, client });
   await expect
     .element(page.getByTestId("amble-routing-state-detail"))
-    .toHaveTextContent("LYRE_ROUTING_UNAVAILABLE");
+    .toHaveTextContent("unreadable");
 });
 
 test("asks for the separate-accounts confirmation on a second login too", async () => {

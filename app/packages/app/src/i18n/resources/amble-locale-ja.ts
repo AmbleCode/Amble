@@ -5309,14 +5309,12 @@ export const jaLocalePorted = {
     rate: "Ambleを評価",
     rateHint: "{{store}}を開きます。",
     ratingOpened: "{{store}}を開くよう要求しました。そちらでAmbleを評価してください。",
-    ratingFailed:
-      "{{store}}を開けませんでした（LYRE_PRODUCT_RATE_FAILED）。ストアが利用可能になったら再試行してください。",
+    ratingFailed: "{{store}}を開けませんでした。ストアが利用可能になったら再試行してください。",
     developerNoteTitle: "開発者より",
     developerNote:
       "Ambleは、外出先でのウェブサイトやアプリの開発を少しでも楽にしようと、一人の開発者が作っています。評価や、改善してほしい点についてのコメントをいただけるとうれしいです。",
     sendComments: "コメントを送る",
-    feedbackFailed:
-      "Discordを開けませんでした (LYRE_PRODUCT_FEEDBACK_FAILED)。接続を確認して、もう一度お試しください。",
+    feedbackFailed: "Discordを開けませんでした。接続を確認して、もう一度お試しください。",
     share: "Ambleを共有",
     shareHint: "公式ウェブサイトを共有するか、メッセージとリンクをコピーします。",
     shareLink: "リンクを共有",
@@ -5325,14 +5323,13 @@ export const jaLocalePorted = {
     shareMessage:
       "AmbleでAIエージェントとアプリを開発し、お持ちのデバイスでプレビューを試してみましょう。",
     copied: "Ambleのメッセージとリンクをコピーしました。",
-    copyFailed:
-      "コピーできませんでした（LYRE_PRODUCT_COPY_FAILED）。再試行するか、「Ambleを共有」を使ってください。",
+    copyFailed: "コピーできませんでした。再試行するか、「Ambleを共有」を使ってください。",
     sharingCancelled: "共有をキャンセルしました。何もコピーされていません。",
     sharingUnavailable:
       "ここでは共有できません。「Ambleを共有」から「リンクをコピー」を選んでください。",
     sharingOpened: "共有画面を開きました。Ambleでは送信完了を確認できません。",
     sharingFailed:
-      "共有できませんでした（LYRE_PRODUCT_SHARE_FAILED）。再試行するか、「Ambleを共有」から「リンクをコピー」を選んでください。",
+      "共有できませんでした。再試行するか、「Ambleを共有」から「リンクをコピー」を選んでください。",
     overviewTitle: "Ambleの仕組み",
     overviewText:
       "アプリはコンピューター上で動作します。デバイスを接続して変更を加え、試してみましょう。",
