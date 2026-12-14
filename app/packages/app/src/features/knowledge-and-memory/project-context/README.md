@@ -1,6 +1,6 @@
 # Project context
 
-The menu entry is currently hidden by `PROJECT_CONTEXT_SHOWN` in `shown.ts`. Review result stays
+`PROJECT_CONTEXT_SHOWN` in `shown.ts` shows the menu entry in development builds only. Review result stays
 reachable. The rest of this page describes the sheet as it behaves when shown.
 
 Workspace **More → Project context** composes References, Connections, Compatibility, Memory, Knowledge,

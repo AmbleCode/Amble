@@ -12,6 +12,7 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { useSessionStore } from "@/stores/session-store";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { MANAGER_ENABLED } from "./availability";
 import { ManagerTasksTeams } from "./tasks-teams";
 import { useManagerView } from "./use-manager-view";
 import { WorkspaceManagerContext } from "./composer";
@@ -48,7 +49,8 @@ export function ManagerConversation({
   const header = useMemo(() => ({ title: t("manager.tasksTeams") }), [t]);
   const contentStyle = useMemo(() => ({ padding: 0 }), []);
   const role = Boolean(global);
-  const show = state.status !== "denied" && (role || Boolean(state.snapshot?.tasks.length));
+  const show =
+    MANAGER_ENABLED && state.status !== "denied" && (role || Boolean(state.snapshot?.tasks.length));
   // Global task framing is composed by ManagerScreen; project tasks preserve the existing pane layout.
   return (
     <View style={styles.root}>

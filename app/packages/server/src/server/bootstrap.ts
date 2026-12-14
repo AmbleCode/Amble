@@ -211,6 +211,7 @@ import {
 } from "../features/pairing/owner-connection-authority/host.js";
 import { connectHostRunEvidenceAdmission } from "../features/verification/run-evidence-admission/host.js";
 import { createHostScheduleReceiptWriter } from "../features/events-and-schedules/schedule-receipts/host.js";
+import { managerTaskQueue } from "../features/manager-suite/manager-host/availability.js";
 import { createHostManagerLifecycle } from "../features/manager-suite/manager-background-lifecycle/host.js";
 import { createManagerLifecycleOwnerRoutes } from "../features/manager-suite/manager-background-lifecycle/index.js";
 import { createPreviewNotificationDispatcher } from "../features/mobile-viewer/preview-notifications/index.js";
@@ -3363,7 +3364,8 @@ async function assemblePaseoDaemon({
     provisioning: workspaceProvisioning,
   });
   const managerPeers = deferManagerPeers(() => managerPeer?.peers);
-  if (multitaskTaskQueue) {
+  const managerQueue = managerTaskQueue(config.isDev, multitaskTaskQueue);
+  if (managerQueue) {
     managerHost = createLocalManagerHost({
       hostId: serverId,
       hostName: () => resolveDaemonHostDisplayName(undefined, daemonConfigStore.get().displayName),
@@ -3388,7 +3390,7 @@ async function assemblePaseoDaemon({
       storage: agentStorage,
       projects: projectRegistry,
       workspaces: workspaceRegistry,
-      queue: multitaskTaskQueue,
+      queue: managerQueue,
       stage: (input) => stageQueuedAgentCommand(createAgentCommandDependencies, input),
       createChat: () =>
         workspaceProvisioning.createChatWorkspace(config.paseoHome, {
@@ -3419,7 +3421,7 @@ async function assemblePaseoDaemon({
         return managerHost;
       },
       agents: agentManager,
-      queue: multitaskTaskQueue,
+      queue: managerQueue,
       derivePeerSharedKey: (pin) =>
         deriveSharedKey(daemonKeyPair.keyPair.secretKey, importPublicKey(pin)),
       resource: (selection, authority) =>
@@ -4241,6 +4243,8 @@ async function assemblePaseoDaemon({
     home: config.paseoHome,
     serverId,
     hasApprovedWork: () => {
+      // Without Manager nothing approved can be running, so quitting may stop the daemon.
+      if (config.isDev !== true) return false;
       if (!managerHost) throw new Error("MANAGER_UNAVAILABLE");
       return managerHost.store.listApprovedBackgroundTasks().length > 0;
     },
