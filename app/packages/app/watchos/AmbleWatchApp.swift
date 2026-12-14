@@ -462,9 +462,16 @@ private struct SettingsView: View {
         VStack(alignment: .leading, spacing: 4) {
           Text("Lets this watch refresh agent status, receive calls and deliver its problem log while the app is closed. watchOS decides how often that happens. A closed app cannot sound or vibrate for a call.")
           if client.watchFaceCountsAvailable {
-            Text("The Amble watch face shows counts only, for up to 30 minutes after an update.")
+            Text("The Amble watch face shows counts, for up to 30 minutes after an update.")
           }
           Text("Off by default; turning it off stops that work at once. Recording and speech only run while the app is in front.")
+        }
+      }
+      if client.watchFaceCountsAvailable && client.backgroundEnabled {
+        Section {
+          Toggle("Bot on watch face", isOn: $client.showsBotOnFace)
+        } footer: {
+          Text("Shows the name and picture of a Bot that needs you. Off shows only a count.")
         }
       }
       Section {

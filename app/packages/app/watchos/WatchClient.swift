@@ -4,6 +4,7 @@ import AVFoundation
 import WatchConnectivity
 import WatchKit
 import WidgetKit
+import UIKit
 
 /// Where the watch app is. Wrist down leaves it `inactive`: still the frontmost app.
 enum WatchSceneState {
@@ -135,6 +136,38 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
 
   /// Whether this build can show counts on the watch face.
   var watchFaceCountsAvailable: Bool { glances != nil }
+  /// Off unless the person turns it on: a Bot's name and picture on the watch face.
+  @Published var showsBotOnFace = UserDefaults.standard.bool(forKey: "amble.watch.face.bot.v1") {
+    didSet {
+      UserDefaults.standard.set(showsBotOnFace, forKey: "amble.watch.face.bot.v1")
+      if updateGlanceFace() { WidgetCenter.shared.reloadAllTimelines() }
+    }
+  }
+
+  private func updateGlanceFace() -> Bool {
+    guard let glances else { return false }
+    guard showsBotOnFace, backgroundEnabled, !contentHidden,
+          let snapshot, snapshot.isRetained(), let bots = snapshot.bots else { return glances.writeFace(nil) }
+    let waiting = bots.filter { $0.state == "needsYou" }
+    guard let bot = waiting.first else { return glances.writeFace(nil) }
+    return glances.writeFace(WatchGlanceFace(name: bot.name, count: waiting.count, image: faceImage(bot)))
+  }
+
+  /// The Bot's picture at watch face size. Orb and missing pictures show the name alone.
+  private func faceImage(_ bot: WatchBot) -> Data? {
+    let pet = watchPictureRev(bot.look.rev).flatMap { BotPictures.image($0) }
+    guard bot.look.kind != "orb",
+          let image = pet ?? (bot.look.id ?? bot.look.fallback).flatMap({ UIImage(named: "face-\($0)") })
+    else { return nil }
+    let longest = max(image.size.width, image.size.height)
+    guard longest > 0 else { return nil }
+    let scale = min(1, WatchGlanceFace.maxPixels / longest)
+    let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+    UIGraphicsBeginImageContextWithOptions(size, false, 1)
+    defer { UIGraphicsEndImageContext() }
+    image.draw(in: CGRect(origin: .zero, size: size))
+    return UIGraphicsGetImageFromCurrentImageContext()?.pngData()
+  }
   @Published private(set) var speaking = false
   private let speaker = WatchSpeaker()
   private var awaitingReply: [String: (baseline: String, since: Date)] = [:]
@@ -338,7 +371,9 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
   /// Counts reach the watch face only while Run in background is on.
   private func updateGlance(_ value: WatchGlance) {
     guard backgroundEnabled, let glances else { return }
-    if glances.write(value) { WidgetCenter.shared.reloadAllTimelines() }
+    let counts = glances.write(value)
+    let face = updateGlanceFace()
+    if counts || face { WidgetCenter.shared.reloadAllTimelines() }
   }
 
   private func clearGlance() {
@@ -458,6 +493,7 @@ final class WatchClient: NSObject, ObservableObject, WCSessionDelegate {
       if let reply, reply.ok, let picture = reply.picture, picture.rev == rev,
          self.snapshot != nil, self.pictures.store(picture) {
         self.picturesVersion += 1
+        if self.updateGlanceFace() { WidgetCenter.shared.reloadAllTimelines() }
       }
       self.fetchPictures(skipping: skipping.union([rev]))
     }

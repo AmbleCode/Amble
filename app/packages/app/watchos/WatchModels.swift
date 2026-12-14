@@ -429,6 +429,9 @@ extension WatchGlance {
     let summary = snapshot.summary
     self.init(needsInput: summary.needsInput, ready: summary.ready, working: summary.working,
               attention: summary.attention, updatedAt: snapshot.updatedAt)
+    if let bots = snapshot.bots, !bots.isEmpty {
+      botsNeedYou = bots.filter { $0.state == "needsYou" }.count
+    }
   }
 }
 
