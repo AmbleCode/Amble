@@ -307,6 +307,16 @@ function ShareRefusalHarness({ sharedContent = false }: { sharedContent?: boolea
   );
 }
 
+async function captureSharingState(frame: string) {
+  await expect
+    .poll(
+      () =>
+        document.getAnimations().filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
+  await page.screenshot({ path: `../../../../.vitest-screenshots/shared-content-${frame}.png` });
+}
+
 test.each([
   { width: 1440, mode: "dark", slug: "desktop-dark" },
   { width: 1440, mode: "light", slug: "desktop-light" },
@@ -363,10 +373,7 @@ test.each([
       await act(async () => root.render(<ShareRefusalHarness key="before" />));
       await page.getByRole("button", { name: "Open share" }).click();
       await expect.element(page.getByTestId("workspace-share-app-label")).toBeVisible();
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/shared-content-before-${slug}.png`,
-        animations: "disabled",
-      });
+      await captureSharingState(`before-${slug}`);
       await act(async () => root.render(<ShareRefusalHarness key="after" sharedContent />));
       await page.getByRole("button", { name: "Open share" }).click();
       const sheet = page.getByTestId("workspace-share-app-sheet");
@@ -392,10 +399,7 @@ test.each([
       } else if (slug === "desktop-light") {
         await sheet.getByTestId("workspace-share-app-label").fill("Jordan’s laptop");
       }
-      await page.screenshot({
-        path: `../../../../.vitest-screenshots/shared-content-after-${slug}.png`,
-        animations: "disabled",
-      });
+      await captureSharingState(`after-${slug}`);
       await sheet.getByTestId("shared-content-unavailable").click();
       await expect.element(sheet.getByText("Casey’s phone", { exact: true })).toBeVisible();
       await expect
