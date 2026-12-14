@@ -1,13 +1,16 @@
 // The app's guest connection against a stand-in computer that checks every message it is sent.
+import { createHash, createHmac } from "node:crypto";
 import {
   encodeWorkspaceShareLink,
   WorkspaceShareGuestFrameSchema,
   WorkspaceShareHostFrameSchema,
+  workspaceShareLanProofMessage,
   type WorkspaceShareGuestFrame,
 } from "@getpaseo/protocol/workspace-share";
 import { describe, expect, it, vi } from "vitest";
 import { openGuestSession, type GuestChannel, type GuestPorts } from "./guest-client";
 import { createGuestChat, joinSharedChat, type GuestChatState } from "./guest-controller";
+import { guestLanProof } from "./guest-lan-proof";
 import { createSavedChats, type SavedSharedChat } from "./saved-chats";
 import { toolBlocks } from "./tool-view";
 
@@ -152,6 +155,21 @@ describe("joining by link", () => {
     await expect(openGuestSession(ports, { shareId: "share", secret, relay })).rejects.toThrow(
       "WORKSPACE_SHARE_UNAVAILABLE",
     );
+  });
+
+  it("hands the link's secret to the route so a browser can prove it on the local network", async () => {
+    const open = vi.fn(async () => Promise.reject(new Error("offline")));
+    await expect(openGuestSession({ open }, { shareId: "share", secret, relay })).rejects.toThrow(
+      "WORKSPACE_SHARE_UNAVAILABLE",
+    );
+    expect(open).toHaveBeenCalledWith(relay, secret);
+  });
+
+  it("proves the link with the message the sharing computer checks", async () => {
+    const expected = createHmac("sha256", createHash("sha256").update(secret).digest())
+      .update(workspaceShareLanProofMessage("host"))
+      .digest("base64url");
+    await expect(guestLanProof(secret, "host")).resolves.toBe(expected);
   });
 
   it("gives up on a computer that does not answer as a sharing computer", async () => {

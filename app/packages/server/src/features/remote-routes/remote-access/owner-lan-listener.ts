@@ -1,5 +1,5 @@
 import { OWNER_LAN_EMIT } from "@getpaseo/protocol/lyre-wire-names";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 import { WebSocketServer } from "ws";
 import { exportPublicKey, type KeyPair } from "@getpaseo/relay/e2ee";
 import { OWNER_LAN_PATH } from "@getpaseo/protocol/owner-lan";
@@ -24,6 +24,9 @@ import { OWNER_ADMISSION_MAX_WIRE_BYTES } from "./owner-lan-limits.js";
 import { extractWsBearerProtocol, extractWsBearerToken } from "../../../server/auth.js";
 
 export type OwnerListenerRoute = "request" | "code" | "denied";
+
+/** The origin of the packaged desktop app's window. */
+const DESKTOP_APP_ORIGIN = "paseo://app";
 
 function isBrowserOrigin(raw: string): boolean {
   try {
@@ -66,6 +69,8 @@ export async function startOwnerLanListener(input: {
   accept: (socket: EncryptedRelaySocket) => void;
   onClose?: () => void;
   pairing?: { access: RemoteAccess; serverId: string };
+  /** A shared-chat guest in a desktop or web app, which is never paired. */
+  allowsGuestProof?: (proof: string) => boolean;
   mode?: "lan" | "overlay";
 }) {
   const { selection } = input;
@@ -146,6 +151,18 @@ export async function startOwnerLanListener(input: {
       return false;
     }
   }
+  /** A request with a web origin: a paired browser, or a desktop or web shared-chat guest. */
+  function allowsBrowser(req: IncomingMessage): boolean {
+    const { origin } = req.headers;
+    const proof = extractWsBearerToken(
+      extractWsBearerProtocol(req.headers["sec-websocket-protocol"]),
+    );
+    if (mode !== "lan" || typeof origin !== "string" || proof === null) return false;
+    const browser = isBrowserOrigin(origin);
+    if (browser && input.pairing?.access.allowsBrowserLanProof(proof, input.pairing.serverId))
+      return true;
+    return (browser || origin === DESKTOP_APP_ORIGIN) && !!input.allowsGuestProof?.(proof);
+  }
   server.on("upgrade", (req, socket, head) => {
     // Android's WebSocket implementation supplies Origin; the native adapter marks
     // that path. A paired browser proves possession of its credential hash for a
@@ -172,20 +189,9 @@ export async function startOwnerLanListener(input: {
       socket.destroy();
       return;
     }
-    if (req.headers.origin !== undefined && !nativeOrigin) {
-      const browserProof = extractWsBearerToken(
-        extractWsBearerProtocol(req.headers["sec-websocket-protocol"]),
-      );
-      if (
-        mode !== "lan" ||
-        typeof req.headers.origin !== "string" ||
-        !isBrowserOrigin(req.headers.origin) ||
-        !browserProof ||
-        !input.pairing?.access.allowsBrowserLanProof(browserProof, input.pairing.serverId)
-      ) {
-        socket.destroy();
-        return;
-      }
+    if (req.headers.origin !== undefined && !nativeOrigin && !allowsBrowser(req)) {
+      socket.destroy();
+      return;
     }
     sockets.handleUpgrade(req, socket, head, (ws) => {
       handshakes++;

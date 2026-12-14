@@ -4752,6 +4752,7 @@ async function assemblePaseoDaemon({
                       keyPair: daemonKeyPair.keyPair,
                       requests: directPairingRequests,
                       pairing: { access: remoteOwner.access, serverId },
+                      allowsGuestProof: (proof) => workspaceShare.allowsLanProof(proof, serverId),
                       onClose: () => {
                         stopLanDiscovery();
                         stopLanDiscovery = () => {};
