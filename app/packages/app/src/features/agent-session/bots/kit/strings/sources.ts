@@ -279,12 +279,10 @@ export const SOURCES = [
   "Could not load this screen.",
 
   // The frame, panel and tools sheet
-  "Amble tools",
   "Live call",
   "Scheduled & activity",
   "Memories & research",
   "Call {{name}}",
-  "Bots settings, runtime and sharing",
   "Open {{name}}",
   "Conversations",
   "Routines",
@@ -351,7 +349,6 @@ export const SOURCES = [
   "Close Spaces",
   "Space",
   "New Space",
-  "More in the current layout",
   "Projects",
   "This conversation is not on this device.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID",

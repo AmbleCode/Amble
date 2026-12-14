@@ -223,8 +223,7 @@ for (const [width, theme] of SIZES) {
     const scheduleId = created.schedule.id;
     try {
       if (width < 900) await page.getByTestId("bots-next-chat-back").click();
-      await page.getByTestId("bots-next-open-amble-tools").click();
-      await page.getByTestId("bots-next-amble-tool-activity").click();
+      await page.getByTestId("bot-footer-schedules").click();
       const controls = page.getByTestId(`bot-activity-schedule-controls-${scheduleId}`);
       await expect(controls).toBeVisible({ timeout: 45_000 });
       await controls.getByRole("button", { name: "Pause", exact: true }).click();

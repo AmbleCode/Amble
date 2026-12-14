@@ -306,12 +306,10 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "Não foi possível concluir esta ação.",
   "Could not load this screen.": "Não foi possível carregar esta tela.",
 
-  "Amble tools": "Ferramentas do Amble",
   "Live call": "Chamada ao vivo",
   "Scheduled & activity": "Agendado e atividade",
   "Memories & research": "Memórias e pesquisa",
   "Call {{name}}": "Ligar para {{name}}",
-  "Bots settings, runtime and sharing": "Configurações dos Bots, execução e compartilhamento",
   "Open {{name}}": "Abrir {{name}}",
   Routines: "Rotinas",
   Conversations: "Conversas",
@@ -392,7 +390,6 @@ export const ptBR: Readonly<Record<Source, string>> = {
   "Close Spaces": "Fechar Espaços",
   Space: "Espaço",
   "New Space": "Novo Espaço",
-  "More in the current layout": "Mais no layout atual",
   Projects: "Projetos",
   "This conversation is not on this device.": "Esta conversa não está neste dispositivo.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

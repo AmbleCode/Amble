@@ -305,12 +305,10 @@ export const ja: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "この操作を完了できませんでした。",
   "Could not load this screen.": "この画面を読み込めませんでした。",
 
-  "Amble tools": "Amble ツール",
   "Live call": "ライブ通話",
   "Scheduled & activity": "予定とアクティビティ",
   "Memories & research": "記憶とリサーチ",
   "Call {{name}}": "{{name}} に電話",
-  "Bots settings, runtime and sharing": "Bot の設定、実行、共有",
   "Open {{name}}": "{{name}} を開く",
   Routines: "ルーティン",
   Conversations: "会話",
@@ -391,7 +389,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "Close Spaces": "スペースを閉じる",
   Space: "スペース",
   "New Space": "新しいスペース",
-  "More in the current layout": "その他は現在のレイアウトで",
   Projects: "プロジェクト",
   "This conversation is not on this device.": "この会話はこのデバイスにはありません。",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

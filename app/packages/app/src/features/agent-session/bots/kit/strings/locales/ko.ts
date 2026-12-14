@@ -302,12 +302,10 @@ export const ko: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "이 작업을 완료하지 못했습니다.",
   "Could not load this screen.": "이 화면을 불러오지 못했습니다.",
 
-  "Amble tools": "Amble 도구",
   "Live call": "실시간 통화",
   "Scheduled & activity": "예약 및 활동",
   "Memories & research": "기억 및 리서치",
   "Call {{name}}": "{{name}}에게 전화",
-  "Bots settings, runtime and sharing": "Bot 설정, 실행 및 공유",
   "Open {{name}}": "{{name}} 열기",
   Routines: "루틴",
   Conversations: "대화",
@@ -386,7 +384,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "Close Spaces": "스페이스 닫기",
   Space: "스페이스",
   "New Space": "새 스페이스",
-  "More in the current layout": "나머지는 현재 레이아웃에서",
   Projects: "프로젝트",
   "This conversation is not on this device.": "이 대화는 이 기기에 없습니다.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

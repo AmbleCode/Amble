@@ -306,12 +306,10 @@ export const es: Readonly<Record<Source, string>> = {
   "Could not complete this action.": "No se pudo completar esta acción.",
   "Could not load this screen.": "No se pudo cargar esta pantalla.",
 
-  "Amble tools": "Herramientas de Amble",
   "Live call": "Llamada en vivo",
   "Scheduled & activity": "Programado y actividad",
   "Memories & research": "Recuerdos e investigación",
   "Call {{name}}": "Llamar a {{name}}",
-  "Bots settings, runtime and sharing": "Ajustes de Bots, ejecución y uso compartido",
   "Open {{name}}": "Abrir {{name}}",
   Routines: "Rutinas",
   Conversations: "Conversaciones",
@@ -392,7 +390,6 @@ export const es: Readonly<Record<Source, string>> = {
   "Close Spaces": "Cerrar Espacios",
   Space: "Espacio",
   "New Space": "Nuevo Espacio",
-  "More in the current layout": "Más en el diseño actual",
   Projects: "Proyectos",
   "This conversation is not on this device.": "Esta conversación no está en este dispositivo.",
   "This draft exceeds 16,000 characters. CHORDS_EXTENSION_INVALID":

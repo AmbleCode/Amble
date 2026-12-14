@@ -1,6 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
-import { CalendarClock, BookOpen, MessagesSquare, Settings } from "lucide-react-native";
+import {
+  BookOpen,
+  CalendarClock,
+  DatabaseBackup,
+  Library,
+  MessagesSquare,
+  Phone,
+  Settings,
+} from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -48,8 +56,12 @@ export interface BotsNavigationTools {
   settings?(): void;
   /** Every chat, in the new layout. */
   chats?(): void;
-  /** Opens the Amble tools menu; offered in the board's add menu, not as a footer icon. */
-  menu?(): void;
+  /** Every Space, in the new layout. */
+  spaces?(): void;
+  /** A live call with the Bot in view, in the new layout. */
+  call?(): void;
+  /** Backups, connections and advanced, in the new layout. */
+  backups?(): void;
 }
 
 function FooterAction({
@@ -123,6 +135,33 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           testID="bot-footer-knowledge"
         />
       )}
+      {tools.spaces && (
+        <FooterAction
+          touch={touch}
+          label={bots.t("Spaces")}
+          icon={Library}
+          onPress={tools.spaces}
+          testID="bot-footer-spaces"
+        />
+      )}
+      {tools.call && (
+        <FooterAction
+          touch={touch}
+          label={bots.t("Live call")}
+          icon={Phone}
+          onPress={tools.call}
+          testID="bot-footer-call"
+        />
+      )}
+      {tools.backups && (
+        <FooterAction
+          touch={touch}
+          label={bots.t("Backups, connections and advanced")}
+          icon={DatabaseBackup}
+          onPress={tools.backups}
+          testID="bot-footer-backups"
+        />
+      )}
       {tools.settings && (
         <FooterAction
           touch={touch}
@@ -192,7 +231,6 @@ export function DotsNavigation({
             reorderMessages={reorderMessages}
             roster={roster}
             listing={listing}
-            openTools={tools.menu}
           />
           {sharedSpecialists?.(active)}
         </BotsPrimaryNavigation>
