@@ -57,6 +57,19 @@ vi.mock("@/utils/confirm-dialog", () => ({
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
+vi.mock("@/components/settings/headings/settings-info-tip", () => ({
+  SettingsInfoTip: ({ info, testID }: { info: string; testID?: string }) => (
+    <span data-testid={testID} title={info} />
+  ),
+}));
+vi.mock("@/components/settings/row-label", () => ({
+  SettingsRowTitle: ({ label, accessory }: { label: string; accessory?: React.ReactNode }) => (
+    <div>
+      {label}
+      {accessory}
+    </div>
+  ),
+}));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
     children,
@@ -154,12 +167,15 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("dangerous command policy setting", () => {
-  it("shows the check on, the coverage hint and the switch", async () => {
+  it("shows the check on in one line, with examples behind the info tip", async () => {
     await render();
     expect(toggle().getAttribute("aria-checked")).toBe("true");
     expect(toggle().disabled).toBe(false);
-    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.on");
-    expect(container!.textContent).toContain("dangerousCommands.hint");
+    expect(text("dangerous-command-description")).toBe("dangerousCommands.hint");
+    expect(text("dangerous-command-status")).toBeNull();
+    expect(
+      container!.querySelector('[data-testid="dangerous-command-info"]')?.getAttribute("title"),
+    ).toBe("dangerousCommands.examples");
   });
 
   it("confirms before turning the check off, and sends the one mode the host accepts", async () => {
@@ -168,7 +184,8 @@ describe("dangerous command policy setting", () => {
     expect(fixture.confirm).toHaveBeenCalledTimes(1);
     expect(fixture.set).toHaveBeenCalledWith("off");
     expect(toggle().getAttribute("aria-checked")).toBe("false");
-    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.off");
+    expect(text("dangerous-command-description")).toBe("dangerousCommands.status.off");
+    expect(text("dangerous-command-status")).toBeNull();
   });
 
   it("keeps the check on when the confirmation is cancelled", async () => {
@@ -196,6 +213,7 @@ describe("dangerous command policy setting", () => {
     });
     await render();
     expect(toggle().disabled).toBe(true);
+    expect(text("dangerous-command-description")).toBe("dangerousCommands.status.off");
     expect(text("dangerous-command-status")).toBe("dangerousCommands.status.environmentOff");
   });
 
