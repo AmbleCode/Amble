@@ -8,26 +8,12 @@
 // are not clipped. Background noise above the threshold counts as sound, so the threshold
 // is the setting to raise for a noisy room; there is no model and no voice detection.
 
-import {
-  MIN_SILENCE_PIECE,
-  MAX_SILENCE_SPANS,
-  type SilenceSpan,
-} from "../../shared/features/silence-ops";
+import { SILENCE_DEFAULTS, SILENCE_RANGES, type SilenceSettings } from "../../shared/analysis";
+import { silenceOperation } from "../../shared/analysis-operations";
+import { MIN_SILENCE_PIECE, type SilenceSpan } from "../../shared/features/silence-ops";
 import { sourceSpan } from "../../shared/features/speed";
 
-export const SILENCE_RANGES = {
-  thresholdDb: [-70, -10],
-  minSeconds: [0.1, 10],
-  paddingSeconds: [0, 1],
-} as const;
-
-export const SILENCE_DEFAULTS = { thresholdDb: -35, minSeconds: 0.4, paddingSeconds: 0.1 } as const;
-
-export interface SilenceSettings {
-  thresholdDb: number;
-  minSeconds: number;
-  paddingSeconds: number;
-}
+export { SILENCE_DEFAULTS, SILENCE_RANGES, silenceOperation, type SilenceSettings };
 
 export const WINDOW_SECONDS = 0.01;
 
@@ -115,34 +101,4 @@ export function detectClipSilence(
 /** Total seconds the spans would remove. */
 export function totalSilence(spans: readonly SilenceSpan[]): number {
   return spans.reduce((sum, span) => sum + (span.end - span.start), 0);
-}
-
-/**
- * The edit for these spans: one `remove_silences`, or a batch of them when the spans exceed
- * what one operation takes. Chunks run last-first so the earlier spans keep their positions.
- */
-export function silenceOperation(
-  clipId: string,
-  spans: readonly SilenceSpan[],
-  ripple = true,
-):
-  | { type: "remove_silences"; clipId: string; spans: SilenceSpan[]; ripple: boolean }
-  | {
-      type: "batch";
-      operations: Array<{
-        type: "remove_silences";
-        clipId: string;
-        spans: SilenceSpan[];
-        ripple: boolean;
-      }>;
-    } {
-  const sorted = [...spans].sort((a, b) => a.start - b.start);
-  const chunks: SilenceSpan[][] = [];
-  for (let index = 0; index < sorted.length; index += MAX_SILENCE_SPANS) {
-    chunks.push(sorted.slice(index, index + MAX_SILENCE_SPANS));
-  }
-  const operations = chunks
-    .toReversed()
-    .map((chunk) => ({ type: "remove_silences" as const, clipId, spans: chunk, ripple }));
-  return operations.length === 1 ? operations[0]! : { type: "batch", operations };
 }

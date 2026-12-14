@@ -10,6 +10,7 @@ import * as projectActions from "./actions/project";
 import * as visualActions from "./actions/visual";
 import * as textActions from "./actions/text";
 import * as captions from "./actions/captions";
+import * as analysis from "./actions/analysis";
 import * as animation from "./actions/animation";
 import * as audio from "./actions/audio";
 import * as timeline from "./actions/timeline";
@@ -43,6 +44,10 @@ const advertised = [
   cancelVideoExport,
   getVideoCapabilities,
   getVideoClip,
+  analysis.startVideoAnalysis,
+  analysis.getVideoAnalysis,
+  analysis.cancelVideoAnalysis,
+  analysis.applyVideoAnalysis,
 ];
 
 // Every RPC name that existed before the aggregation. Renaming one breaks agents and the panel.
@@ -124,6 +129,7 @@ describe("action aggregation", () => {
       audio,
       timeline,
       scope,
+      analysis,
     ].flatMap((module) => rpcNames(module as unknown as Record<string, unknown>));
     expect([...parts].sort()).toEqual([...names].sort());
   });

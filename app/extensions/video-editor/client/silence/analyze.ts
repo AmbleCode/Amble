@@ -1,7 +1,7 @@
+import { audioBlocker } from "../../shared/analysis";
 import type { MediaClip, VideoAsset } from "../../shared/editor";
 import type { SilenceSpan } from "../../shared/features/silence-ops";
 import { decodeUrl } from "../audio/decode";
-import { PEAK_MAX_BYTES, PEAK_MAX_SECONDS } from "../audio/peaks";
 import type { BrowserWindow } from "../dom";
 import { detectClipSilence, type SilenceSettings } from "./detect";
 
@@ -14,16 +14,7 @@ export interface SilenceSource {
 }
 
 /** Why a clip cannot be analysed, or null when it can. */
-export function silenceBlocker(asset: VideoAsset | undefined, clip: MediaClip): string | null {
-  if (!asset || asset.kind === "image" || asset.missing) return "VIDEO_EDITOR_SILENCE_NO_AUDIO";
-  if (clip.reverse) return "VIDEO_EDITOR_SILENCE_REVERSED";
-  if (
-    asset.bytes > PEAK_MAX_BYTES ||
-    (asset.duration !== null && asset.duration > PEAK_MAX_SECONDS)
-  )
-    return "VIDEO_EDITOR_SILENCE_TOO_LARGE";
-  return null;
-}
+export const silenceBlocker = audioBlocker;
 
 /**
  * Decodes the clip's asset at a low rate and returns the silent spans of the part the clip

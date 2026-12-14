@@ -138,6 +138,37 @@ export class VideoEditorService {
     );
   }
 
+  /**
+   * Several operations as one history entry, so one undo reverts them all. `build` sees the
+   * document the edit applies to, inside the same transaction, and may refuse it by throwing.
+   */
+  async applyGroup(
+    scope: VideoEditorProjectScope,
+    context: PluginHandlerContext,
+    expectedRevision: number,
+    actor: EditorActor,
+    build: (document: EditorDocument) => { operations: EditorOperation[]; label: string },
+  ): Promise<EditorSnapshot> {
+    await this.selected(scope, context);
+    return this.projects.apply(scope, expectedRevision, actor, (document) => {
+      const { operations, label } = build(document);
+      let next = document;
+      for (const operation of operations) {
+        next = applyEditorOperation(next, operation, {
+          now: this.now(),
+          actor,
+          id: () => this.id(),
+        }).document;
+      }
+      if (next === document) return { document, label, changed: false };
+      return {
+        document: { ...next, revision: document.revision + 1, updatedAt: this.now() },
+        label,
+        changed: true,
+      };
+    });
+  }
+
   async undo(
     scope: VideoEditorProjectScope,
     context: PluginHandlerContext,
