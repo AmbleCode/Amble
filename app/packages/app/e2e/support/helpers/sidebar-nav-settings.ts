@@ -307,8 +307,9 @@ export async function expectFooterItemHidden(page: Page, key: string): Promise<v
 // Browser layout boxes include floating-point rounding, even for whole-pixel styles.
 const FOOTER_GEOMETRY_TOLERANCE = 0.01;
 
-// A wide window keeps only Add project (under any footer rows) in the sidebar footer; the computer
-// switcher, Usage and the account menu are in the Quick Access Bar. A phone has no footer.
+// A wide window keeps the footer rows and the Archived button in the sidebar footer; the computer
+// switcher, Usage and the account menu are in the Quick Access Bar. A phone has no footer. Add
+// project is in the Projects header on both.
 /** The bar mirrors the fresh-install header rows under Home. */
 export const BAR_UPPER_CONTROLS = [
   "quick-access-home",
@@ -339,10 +340,14 @@ function visibleSelector(testIDs: string[], scope = ""): string {
 
 /** The docked footer's exact controls, their order and geometry. */
 export async function expectFooter(page: Page): Promise<void> {
-  const stackIDs = ["sidebar-footer-separator", "sidebar-add-project"];
+  const stackIDs = ["sidebar-footer-separator", "sidebar-archived"];
   const stack = await footerBoxes(page, visibleSelector(stackIDs));
   expect(stack.map((box) => box.testID)).toEqual(stackIDs);
   expect(stack[0]!.y).toBeLessThan(stack[1]!.y);
+  await expect(page.locator('[data-testid="sidebar-add-project"]:visible')).toHaveCount(1);
+  await expect(
+    page.locator('[data-testid="sidebar-footer"] [data-testid="sidebar-add-project"]'),
+  ).toHaveCount(0);
   for (const [group, testIDs] of [
     ["quick-access-upper", BAR_UPPER_CONTROLS],
     ["quick-access-lower", BAR_LOWER_CONTROLS],
@@ -357,7 +362,7 @@ export async function expectFooter(page: Page): Promise<void> {
   }
 }
 
-/** A docked footer draws one separator above Add project. */
+/** A docked footer draws one separator above the Archived button. */
 export async function expectFooterSeparator(page: Page, shown: boolean): Promise<void> {
   const separator = page.locator('[data-testid="sidebar-footer-separator"]:visible');
   await expect(separator).toHaveCount(shown ? 1 : 0);
@@ -368,7 +373,7 @@ export async function expectFooterSeparator(page: Page, shown: boolean): Promise
   ).toEqual(shown ? ["1px"] : []);
 }
 
-export async function hoverFooterAddProject(page: Page): Promise<void> {
+export async function hoverAddProject(page: Page): Promise<void> {
   await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
   const tooltip = page.getByTestId("sidebar-add-project-tooltip");
   await expect(

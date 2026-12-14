@@ -3219,8 +3219,7 @@ export const en = {
         },
         footer: {
           title: "Footer",
-          description:
-            "Choose which rows appear at the bottom of the sidebar and in what order. Add project and the icon row always show",
+          description: "Choose which rows appear at the bottom of the sidebar and in what order.",
         },
         moveUp: "Move up",
         moveDown: "Move down",

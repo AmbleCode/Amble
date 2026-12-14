@@ -19,8 +19,7 @@ import {
   FRESH_INSTALL_HIDDEN_ROWS,
   FRESH_INSTALL_ROWS,
   expectFooter,
-  expectFooterSeparator,
-  hoverFooterAddProject,
+  hoverAddProject,
   footerScreenshot,
   expectFooterItemHidden,
   expectFooterOrder,
@@ -102,8 +101,8 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await expectFooter(page);
   await expectFooterSeparator(page, true);
   await footerScreenshot(page, "footer-desktop-with-rows");
-  await hoverFooterAddProject(page);
-  await footerScreenshot(page, "footer-desktop-add-project-tooltip");
+  await hoverAddProject(page);
+  await footerScreenshot(page, "header-desktop-add-project-tooltip");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();
@@ -119,6 +118,9 @@ test("the footer and the Quick Access Bar keep their fixed controls", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await openCompactSidebar(page);
   await expect(page.locator('[data-testid="sidebar-footer"]:visible')).toHaveCount(0);
+  await page.locator('[data-testid="sidebar-add-project"]:visible').hover();
+  await expect(page.getByTestId("sidebar-add-project-tooltip")).toHaveCount(0);
+  await footerScreenshot(page, "header-compact-add-project-hover");
   await openAddProjectFlow(page);
   await page.keyboard.press("Escape");
   await expect(addProjectFlow(page)).toBeHidden();

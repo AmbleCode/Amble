@@ -19,7 +19,6 @@ import {
   ChevronRight,
   CircleGauge,
   CircleHelp,
-  FolderPlus,
   Import,
   MoreHorizontal,
   Plus,
@@ -277,13 +276,11 @@ export function MobileSidebarNavigation({
   closeLabel,
   target,
   theme,
-  handleOpenProject,
   handleImportSession,
   handleAddHost,
   handleOpenHostSettings,
   hostsLabel,
 }: Pick<ChromeProps, "closeSidebar" | "closeLabel" | "target" | "theme"> & {
-  handleOpenProject: () => void;
   handleImportSession: () => void;
   handleAddHost: () => void;
   handleOpenHostSettings: (serverId: string) => void;
@@ -358,7 +355,6 @@ export function MobileSidebarNavigation({
       ),
       computers: <Server size={18} color={muted} />,
       preferences: <Settings2 size={18} color={muted} />,
-      add: <FolderPlus size={18} color={muted} />,
       importSession: <Import size={18} color={muted} />,
       usage: <CircleGauge size={18} color={muted} />,
       archived: <Archive size={18} color={muted} />,
@@ -454,13 +450,6 @@ export function MobileSidebarNavigation({
             onSelect={openDisplay}
           >
             {t("sidebar.display.heading")}
-          </MenuItem>
-          <MenuItem
-            testID="sidebar-add-project"
-            leading={controls.add}
-            onSelect={handleOpenProject}
-          >
-            {t("sidebar.actions.addProject")}
           </MenuItem>
           <MenuItem
             testID="sidebar-import-session"

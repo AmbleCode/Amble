@@ -57,7 +57,7 @@ import {
   SIDEBAR_RESIZE_ACTIVATION_OFFSET,
   SIDEBAR_RESIZE_FAIL_OFFSET,
 } from "@/components/sidebar-resize-handle-layout";
-import { SidebarAddProject } from "@/components/sidebar/sidebar-footer-actions";
+import { SidebarAddProjectButton } from "@/components/sidebar/add-project-button";
 import { SidebarFooterIconHighlight } from "@/components/sidebar/sidebar-footer-icon-highlight";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { density } from "@/styles/density";
@@ -120,7 +120,6 @@ interface SidebarSharedProps {
   pinnedGroups: PinnedSidebarGroups;
   projects: SidebarProjectEntry[];
   hasProjectsBeforeFilter: boolean;
-  hasActiveProjectFilter: boolean;
   workspaceEntriesByKey: ReadonlyMap<string, SidebarWorkspaceEntry>;
   isInitialLoad: boolean;
   isRevalidating: boolean;
@@ -178,7 +177,6 @@ export const LeftSidebar = memo(function LeftSidebar({
   const {
     projects,
     hasProjectsBeforeFilter,
-    resolvedProjectFilters,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -250,7 +248,6 @@ export const LeftSidebar = memo(function LeftSidebar({
     pinnedGroups,
     projects,
     hasProjectsBeforeFilter,
-    hasActiveProjectFilter: resolvedProjectFilters.length > 0,
     workspaceEntriesByKey,
     isInitialLoad,
     isRevalidating,
@@ -391,26 +388,17 @@ function IconTooltipContent({
 }
 
 /**
- * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then Add
- * project beside the Archived button. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
+ * The wide sidebar's footer: the Usage summary and plugin rows when there are any, then the
+ * Archived button. Computers, Usage, Settings and Help live in the Quick Access Bar and account menu.
  */
-function DesktopSidebarFooter({
-  handleOpenProject,
-  onBeforeNavigate,
-}: {
-  handleOpenProject: () => void;
-  onBeforeNavigate: () => void;
-}) {
+function DesktopSidebarFooter({ onBeforeNavigate }: { onBeforeNavigate: () => void }) {
   const openArchived = useOpenArchived(onBeforeNavigate);
   return (
     <UsageSidebarRoot>
       <View testID="sidebar-footer">
         <SidebarFooterRows onBeforeNavigate={onBeforeNavigate} />
         <SidebarSeparator testID="sidebar-footer-separator" />
-        <View style={styles.footerAddProject}>
-          <View style={styles.footerAddProjectSlot}>
-            <SidebarAddProject onPress={handleOpenProject} />
-          </View>
+        <View style={styles.footerArchived}>
           <SidebarArchivedIcon onPress={openArchived} />
         </View>
       </View>
@@ -457,7 +445,6 @@ function MobileSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -516,7 +503,6 @@ function MobileSidebar({
           closeSidebar={closeSidebar}
           closeLabel={labels.closeSidebar}
           target={blurTarget}
-          handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}
@@ -539,7 +525,6 @@ function MobileSidebar({
                   pinnedGroups={pinnedGroups}
                   projects={projects}
                   hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                  hasActiveProjectFilter={hasActiveProjectFilter}
                   workspaceEntriesByKey={workspaceEntriesByKey}
                   isRefreshing={isManualRefresh && isRevalidating}
                   onRefresh={handleRefresh}
@@ -616,7 +601,6 @@ function DesktopSidebar({
   pinnedGroups,
   projects,
   hasProjectsBeforeFilter,
-  hasActiveProjectFilter,
   workspaceEntriesByKey,
   isInitialLoad,
   isRevalidating,
@@ -796,7 +780,6 @@ function DesktopSidebar({
                     pinnedGroups={pinnedGroups}
                     projects={projects}
                     hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                    hasActiveProjectFilter={hasActiveProjectFilter}
                     workspaceEntriesByKey={workspaceEntriesByKey}
                     isRefreshing={isManualRefresh && isRevalidating}
                     onRefresh={handleRefresh}
@@ -819,10 +802,7 @@ function DesktopSidebar({
           <SidebarCliUpdateNotice />
           <SidebarCalloutSlot />
 
-          <DesktopSidebarFooter
-            handleOpenProject={handleOpenProject}
-            onBeforeNavigate={closeSidebar}
-          />
+          <DesktopSidebarFooter onBeforeNavigate={closeSidebar} />
 
           {!overlay && divisionLayout === null ? (
             <SidebarResizeHandle
@@ -851,6 +831,7 @@ function SectionHeaderActions() {
           <IconTooltipContent label="Display preferences" />
         </TooltipContent>
       </Tooltip>
+      <SidebarAddProjectButton />
     </View>
   );
 }
@@ -1008,22 +989,14 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     fontWeight: theme.fontWeight.medium,
   },
-  // Add project leads the footer. It sits a step inside the rows' rail so the outline does not
-  // crowd the sidebar edges.
-  footerAddProject: {
+  // The Archived button closes the footer, at the end of its line.
+  footerArchived: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[1],
+    justifyContent: "flex-end",
     paddingHorizontal: theme.spacing[3],
-    paddingTop: theme.spacing[2],
-    paddingBottom: theme.spacing[2],
+    paddingVertical: theme.spacing[2],
   },
-  footerAddProjectSlot: {
-    flex: 1,
-    minWidth: 0,
-  },
-  // Usage and plugin rows sit between Add project and the computer card, spaced like the header
-  // nav rows.
+  // Usage and plugin rows, spaced like the header nav rows.
   footerRows: {
     paddingHorizontal: theme.spacing[2],
     paddingVertical: theme.spacing[1.5],

@@ -3093,8 +3093,7 @@ export const ja: TranslationResources = {
         },
         footer: {
           title: "フッター",
-          description:
-            "サイドバー下部に表示する行とその順序を選択します。プロジェクトを追加とアイコンの行は常に表示されます",
+          description: "サイドバー下部に表示する行とその順序を選択します。",
         },
         moveUp: "上に移動",
         moveDown: "下に移動",

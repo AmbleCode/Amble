@@ -50,19 +50,14 @@ async function qaScreenshot(page: Page, name: string, area?: Locator) {
 }
 
 /**
- * Docked footer rows sit above Add project, which sits a step inside them, so they are measured
- * against the footer's 8px row rail. A phone lists them in the More sheet, which needs no rail check.
- */
-async function expectFooterRow(page: Page, row: Locator) {
-  await expect
-    .poll(async () => {
-      const below = visibleTestId(page, "sidebar-add-project");
+      const below = visibleTestId(page, "sidebar-footer-separator");
       const rail = visibleTestId(page, "sidebar-footer");
       const inset = 8;
       const line = (await rail.boundingBox())!;
+      const separator = (await below.boundingBox())!;
       const box = (await row.boundingBox())!;
       return {
-        aboveBottomLine: box.y + box.height <= (await below.boundingBox())!.y,
+        aboveBottomLine: box.y + box.height <= separator.y,
         alignedLeft: Math.abs(box.x - (line.x + inset)) < 1,
         alignedRight: Math.abs(box.x + box.width - (line.x + line.width - inset)) < 1,
       };
@@ -140,7 +135,7 @@ async function nextAlertsObservation(page: Page, previous: string | null): Promi
 }
 
 function sidebarFooter(page: Page): Locator {
-  return visibleTestId(page, "sidebar-add-project").locator("xpath=..");
+  return visibleTestId(page, "sidebar-footer");
 }
 
 function isPluginCatalogResponse(message: string | Buffer): boolean {
