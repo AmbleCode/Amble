@@ -38,6 +38,11 @@ function toolbarGlyphCenters(composer: Element) {
     });
 }
 
+// The balance row's label, value and meter share the value label's grandparent.
+function creditsBalance(card: Locator): Locator {
+  return card.getByTestId("provider-usage-balance-credits-value").locator("xpath=../..");
+}
+
 async function isUsageCardSettled(element: Element): Promise<boolean> {
   const sample = () => {
     const rect = element.getBoundingClientRect();
@@ -300,10 +305,10 @@ for (const width of [1280, 390])
       await expect(page.getByTestId("usage-report-codex:default-key")).toHaveCount(0);
       await expect(card.getByText(/^58%/)).toBeVisible();
       await expect(card.getByText("Code review", { exact: true })).toBeVisible();
-      const credits = card.getByTestId("provider-usage-balance-credits-value");
-      await expect(card.getByText("Credits", { exact: true })).toBeVisible();
-      await expect(credits).toHaveText("250 left");
-      await expect(credits.locator("../..").getByRole("progressbar")).toHaveCount(0);
+      const credits = creditsBalance(card);
+      await expect(credits.getByText("Credits", { exact: true })).toBeVisible();
+      await expect(credits.getByText("250 left", { exact: true })).toBeVisible();
+      await expect(credits.getByRole("progressbar")).toHaveCount(0);
       await expect(card.getByText("999 left", { exact: true })).toHaveCount(0);
       const popover = page.getByRole("dialog", { name: "Context window", exact: true });
       const contextSection = popover.getByTestId("context-window-summary");
@@ -321,6 +326,17 @@ for (const width of [1280, 390])
       await expect(contextBar).toHaveAttribute("aria-valuetext", "25% used, 32k / 128k tokens");
       await expect(contextBar).toHaveAttribute("aria-valuemin", "0");
       await expect(contextBar).toHaveAttribute("aria-valuemax", "100");
+      // Context controls and Task limits sit above the card, so on a phone with large text its
+      // last row starts below the fold. It must fit across and be reachable by scrolling.
+      const cardBounds = (await card.boundingBox())!;
+      expect(cardBounds.x).toBeGreaterThanOrEqual(0);
+      expect(cardBounds.x + cardBounds.width).toBeLessThanOrEqual(width);
+      if (width === 390) {
+        // A wheel scroll moves only what a person could scroll.
+        await page.mouse.move(width / 2, 600);
+        await page.mouse.wheel(0, 600);
+      }
+      await expect(credits).toBeInViewport({ ratio: 1 });
       await expect.poll(() => card.evaluate(isUsageCardSettled)).toBe(true);
       const fillRatio = await contextBar.evaluate((track) => {
         const fill = track.firstElementChild!;
@@ -342,7 +358,7 @@ for (const width of [1280, 390])
       }
       await card.getByRole("button", { name: "Refresh Codex", exact: true }).click();
       await expect(card.getByText(/^36%/)).toBeVisible();
-      await expect(credits).toHaveText("180 left");
+      await expect(credits.getByText("180 left", { exact: true })).toBeVisible();
       await expect(pill).toHaveText("24%");
       await expect(usageSection.getByText("24% weekly", { exact: true })).toHaveCount(0);
       await expect(contextSection.getByText("25% used", { exact: true })).toBeVisible();
