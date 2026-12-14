@@ -704,8 +704,15 @@ const styles = StyleSheet.create((theme) => ({
     borderBottomWidth: theme.borderWidth[1],
     borderBottomColor: botsColor(theme, "border"),
   },
-  names: { flex: 1, minWidth: 0 },
-  actions: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  names: { flex: 1, minWidth: theme.spacing[24] },
+  actions: {
+    flexShrink: 1,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "flex-end",
+    alignItems: "center",
+    gap: theme.spacing[1],
+  },
   fill: { flex: 1, minHeight: 0 },
   nameNeeded: {
     flexDirection: "row",

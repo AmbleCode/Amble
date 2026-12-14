@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
+import { SettingsCard, SettingsRow } from "@/components/settings";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { styles } from "../styles";
 import { RULES_NOT_SET_UP, RULES_UNSUPPORTED } from "./rules-port";
@@ -143,6 +147,13 @@ export function BotComputerRules({ dotId, port, active }: Props) {
   const remove = useCallback((key: string) => edit((current) => removeRule(current, key)), [edit]);
   const add = useCallback(() => edit((current) => addRule(current, "deny")), [edit]);
 
+  const effects = useMemo(
+    () => [
+      { value: "allow", label: t("botsActions.allow"), testID: "rules-unmatched-allow" },
+      { value: "deny", label: t("Block"), testID: "rules-unmatched-deny" },
+    ],
+    [t],
+  );
   const validation = useMemo(() => (draft ? validateRules(draft) : null), [draft]);
   const dirty = !!draft && !!saved && !sameDraft(draft, saved);
 
@@ -215,28 +226,23 @@ export function BotComputerRules({ dotId, port, active }: Props) {
       {draft && validation && (
         <>
           <Text style={styles.muted}>{t(describeRules(draft))}</Text>
-          <View style={styles.row}>
-            <Toggle
-              id="allow"
-              label={t("Allow unmatched sites")}
-              selected={draft.defaultEffect === "allow"}
-              onSelect={setDefault}
-            />
-            <Toggle
-              id="deny"
-              label={t("Block unmatched sites")}
-              selected={draft.defaultEffect === "deny"}
-              onSelect={setDefault}
-            />
-          </View>
-          <View style={styles.row}>
-            <Toggle
-              id="preview"
-              label={t("Ask me before each action")}
-              selected={draft.preview}
-              onSelect={togglePreview}
-            />
-          </View>
+          <SettingsCard>
+            <SettingsRow label={t("Unmatched sites")}>
+              <SegmentedControl
+                options={effects}
+                value={draft.defaultEffect}
+                onValueChange={setDefault}
+                testID="rules-unmatched"
+              />
+            </SettingsRow>
+            <SettingsRow label={t("Ask me before each action")}>
+              <Switch
+                accessibilityLabel={t("Ask me before each action")}
+                value={draft.preview}
+                onValueChange={togglePreview}
+              />
+            </SettingsRow>
+          </SettingsCard>
           {draft.preview && (
             <Text style={styles.muted}>
               {t(
@@ -267,27 +273,37 @@ export function BotComputerRules({ dotId, port, active }: Props) {
             >
               {t("Add a rule")}
             </Button>
-            <Button variant="default" disabled={busy || !dirty || !validation.valid} onPress={save}>
-              {busy ? t("Saving...") : t("Save rules")}
-            </Button>
-            <Button variant="ghost" disabled={busy || !dirty} onPress={discard}>
-              {t("Discard changes")}
-            </Button>
+            {dirty && (
+              <>
+                <Button variant="default" disabled={busy || !validation.valid} onPress={save}>
+                  {busy ? t("Saving...") : t("Save rules")}
+                </Button>
+                <Button variant="ghost" disabled={busy} onPress={discard}>
+                  {t("Discard changes")}
+                </Button>
+              </>
+            )}
           </View>
-          <RulesCheck
-            port={port}
-            draft={draft}
-            saved={saved}
-            dirty={dirty}
-            valid={validation.valid}
-            busy={busy}
-          />
-          <ComputerWhatIf
-            port={port}
-            draft={dirty && validation.valid ? policyInputFromDraft(draft) : undefined}
-            blocked={dirty && !validation.valid}
-            busy={busy}
-          />
+          <SettingsCard>
+            <SettingsDisclosureRow title={t("botsStanding.rulesCheck.title")}>
+              <View style={styles.section}>
+                <RulesCheck
+                  port={port}
+                  draft={draft}
+                  saved={saved}
+                  dirty={dirty}
+                  valid={validation.valid}
+                  busy={busy}
+                />
+                <ComputerWhatIf
+                  port={port}
+                  draft={dirty && validation.valid ? policyInputFromDraft(draft) : undefined}
+                  blocked={dirty && !validation.valid}
+                  busy={busy}
+                />
+              </View>
+            </SettingsDisclosureRow>
+          </SettingsCard>
           <StandingAnswers port={port} active={active} />
           {validation.tooMany && (
             <Text accessibilityRole="alert" style={styles.error}>
@@ -641,9 +657,6 @@ function RulesCheck({
     state.phase === "done" && state.stamp === stamp && state.kind === kind ? state : null;
   return (
     <View style={styles.section} accessibilityLabel={t("botsStanding.rulesCheck.title")}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {t("botsStanding.rulesCheck.title")}
-      </Text>
       <Text style={styles.muted}>{t("botsStanding.rulesCheck.hint")}</Text>
       <Field label={t("botsStanding.rulesCheck.address")}>
         <FormTextInput

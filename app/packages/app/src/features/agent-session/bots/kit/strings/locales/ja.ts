@@ -52,7 +52,6 @@ export const ja: Readonly<Record<Source, string>> = {
   "New Bot was closed. Open it again to make a Bot.":
     "「新しい Bot」が閉じられました。もう一度開いて Bot を作成してください。",
   "Connecting…": "接続中…",
-  Offline: "オフライン",
   "Update Amble on this computer to use Bots.":
     "Bot を使うには、このコンピュータの Amble を更新してください。",
   "Needs Full Access to use Bots.": "Bot を使うにはフルアクセスが必要です。",

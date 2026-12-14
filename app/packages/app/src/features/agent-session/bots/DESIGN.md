@@ -41,13 +41,19 @@ Bots has three places. Put new things where they belong instead of adding a four
   wide. Each Bot row also shows its status, role, next run, cost and paused schedule, and has its
   menu. A project's Coordinator has no row of its own: the project's team row opens it and carries
   its status dot. New bot and New project open from + in the same kind of modal, as tall as their
-  form, and nothing is made until Create. New Bot offers the Bot look picker and the computer the Bot runs on: the current one by default, others greyed out with the reason, and only the name when there is one computer.
+  form, and nothing is made until Create. New Bot shows the look picker and the computer it runs on.
+  It defaults to the current computer, explains unavailable choices, and shows the name alone when there is one computer.
 - **The chat header holds the Bot, its status line and three actions:** New chat, Call and the Bot panel,
   plus Watch for the Bot's computer once a chat has started. The Bot's computer settings are in the
   panel (owner, 2026-12-13). Anything else goes in the panel, the More menu or the command center. On phones
   the extra actions live under More, with their names.
 - **Settings for one Bot live in its panel.** Defaults for every Bot live in Bots settings. The same
   setting never has two homes.
+- **The settings overview has four rows.** Profile holds identity, appearance, voice and calls.
+  Abilities holds capability switches, computer rules, connections and knowledge. Sharing and work
+  holds Spaces, projects, sharing, chats and schedules. Runs on holds the computer, model and
+  profile. Each page shows its controls in one scroll body. Back returns to the overview, Done
+  closes the pane, and Delete bot is separate at the foot of the overview.
 - **The right pane shows one thing at a time:** the computer, the Bot panel or a detail. It follows
   the workspace pane width rule and keeps the chat readable. With nothing to show it is not drawn, and the chat takes the width.
 

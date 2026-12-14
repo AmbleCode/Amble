@@ -52,7 +52,6 @@ export const ko: Readonly<Record<Source, string>> = {
   "New Bot was closed. Open it again to make a Bot.":
     "새 Bot 창이 닫혔습니다. 다시 열어 Bot을 만드세요.",
   "Connecting…": "연결 중…",
-  Offline: "오프라인",
   "Update Amble on this computer to use Bots.":
     "Bot을 사용하려면 이 컴퓨터의 Amble을 업데이트하세요.",
   "Needs Full Access to use Bots.": "Bot을 사용하려면 전체 액세스 권한이 필요합니다.",

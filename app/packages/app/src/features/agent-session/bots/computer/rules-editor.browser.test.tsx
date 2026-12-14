@@ -116,6 +116,8 @@ async function mount(port: BotComputerRulesPort, width: number, dotId = "bot-1")
     },
   };
 }
+/** Site testing sits behind one row. */
+const openSiteTests = () => page.getByRole("button", { name: /Try a site/ }).click();
 const noOverflow = (width: number) =>
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
 const text = (id: string) => document.querySelector(`[data-testid="${id}"]`)?.textContent ?? null;
@@ -128,8 +130,8 @@ test.each([1440, 390])("loads the saved rules and shows them in order (%ipx)", a
     await expect.element(page.getByLabelText("Rule 2 of 2")).toBeVisible();
     await expect.element(page.getByLabelText("Site for rule 1")).toHaveValue("*.evil.example");
     await expect
-      .element(page.getByRole("checkbox", { name: "Block unmatched sites", exact: true }))
-      .toHaveAttribute("aria-checked", "true");
+      .element(page.getByTestId("rules-unmatched-deny"))
+      .toHaveAttribute("aria-selected", "true");
     noOverflow(width);
   } finally {
     await view.unmount();
@@ -222,6 +224,7 @@ test.each([1440, 390])(
     });
     const view = await mount(port, width);
     try {
+      await openSiteTests();
       await expect
         .element(page.getByTestId("rules-check-source"))
         .toHaveTextContent("Using the saved rules.");
@@ -249,6 +252,7 @@ test("Try a site: default, not-an-address and failed are different answers", asy
   });
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByLabelText("Site address").fill("other.org");
     await page.getByTestId("rules-check-run").click();
     await expect
@@ -277,6 +281,7 @@ test("Try a site: an allowed action says it would still wait when the Owner asks
   });
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByLabelText("Site address").fill("docs.example.com/guide/start");
     await page.getByTestId("rules-check-run").click();
     await expect.element(page.getByTestId("rules-check-verdict")).toHaveTextContent("Allowed");
@@ -291,6 +296,7 @@ test("Try a site: unsaved edits are checked as edits, and an invalid draft is no
   const { port, calls } = fakePort();
   const view = await mount(port, 1440);
   try {
+    await openSiteTests();
     await page.getByRole("button", { name: "Add a rule", exact: true }).click();
     // The new rule has no site yet, so the draft is invalid and nothing is sent.
     await expect
@@ -333,7 +339,7 @@ test.each([1440, 390])(
     const { port, calls } = fakePort({ save: async () => outcomes.shift()! });
     const view = await mount(port, width);
     try {
-      await page.getByRole("checkbox", { name: "Ask me before each action", exact: true }).click();
+      await page.getByRole("switch", { name: "Ask me before each action", exact: true }).click();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
       await expect.element(page.getByText("This loosens the rules, so it waits")).toBeVisible();
       await page.getByRole("button", { name: "Save rules", exact: true }).click();
@@ -407,6 +413,7 @@ test.each([1440, 390])("What if lists each control for one action (%ipx)", async
     width,
   );
   try {
+    await openSiteTests();
     await page.getByTestId("what-if-address").fill("login.evil.example");
     await page.getByTestId("what-if-run").click();
     await expect

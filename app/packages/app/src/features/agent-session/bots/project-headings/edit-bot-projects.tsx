@@ -4,6 +4,7 @@ import { useBotsStrings } from "../kit/strings";
 import { StyleSheet } from "react-native-unistyles";
 import { usePanelVisible } from "@/components/settings/panel-visibility";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { SettingsSection } from "@/components/settings";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
@@ -91,11 +92,13 @@ export function EditBotProjects({
   data,
   change,
   createId,
+  inline = false,
 }: {
   dotId: string;
   data: DotsData;
   change(update: (data: DotsData) => DotsData): boolean;
   createId(): string;
+  inline?: boolean;
 }) {
   const { t } = useBotsStrings();
   const visible = usePanelVisible();
@@ -115,6 +118,27 @@ export function EditBotProjects({
   );
   // A project's Coordinator belongs to that project already and is never one of its members.
   if (coordinatedProject(data, dotId)) return null;
+  const fields = (
+    <View style={styles.body}>
+      {projects.map((project) => (
+        <ProjectRow
+          key={project.id}
+          project={project}
+          member={project.dotIds.includes(dotId)}
+          change={assign}
+        />
+      ))}
+      <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
+      <Text style={styles.muted}>{t("botsHeadings.hint")}</Text>
+    </View>
+  );
+  if (inline) {
+    return (
+      <SettingsSection title={t("Projects")} testID="bot-settings-projects">
+        {fields}
+      </SettingsSection>
+    );
+  }
   const joined = projects
     .filter((project) => project.dotIds.includes(dotId))
     .map((project) => project.name.trim() || t("Untitled project"));
@@ -124,20 +148,7 @@ export function EditBotProjects({
       description={joined.length ? joined.join(", ") : t("botsHeadings.none")}
       testID="bot-settings-projects"
     >
-      <RetainedPanelActivity active={visible}>
-        <View style={styles.body}>
-          {projects.map((project) => (
-            <ProjectRow
-              key={project.id}
-              project={project}
-              member={project.dotIds.includes(dotId)}
-              change={assign}
-            />
-          ))}
-          <NewProject full={projects.length >= PROJECT_LIMIT} create={create} />
-          <Text style={styles.muted}>{t("botsHeadings.hint")}</Text>
-        </View>
-      </RetainedPanelActivity>
+      <RetainedPanelActivity active={visible}>{fields}</RetainedPanelActivity>
     </SettingsDisclosureRow>
   );
 }

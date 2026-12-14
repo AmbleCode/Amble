@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
-import { X } from "lucide-react-native";
+import { ChevronLeft, X } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { WindowChromeSafeArea } from "@/utils/desktop-window";
 
@@ -18,6 +18,7 @@ export function SettingsSidebarShell({
   testID,
   closeTestID,
   close,
+  back,
   footer,
   scrollRef,
   children,
@@ -27,6 +28,7 @@ export function SettingsSidebarShell({
   testID: string;
   closeTestID?: string;
   close?(): void;
+  back?: { label: string; onPress(): void };
   footer?: ReactNode;
   /** For an owner that scrolls the body to one of its sections. */
   scrollRef?: Ref<ScrollView>;
@@ -37,7 +39,18 @@ export function SettingsSidebarShell({
       {/* The bar can sit in the window's top-right corner, so the row stays clear of its controls. */}
       <WindowChromeSafeArea placement="inline" style={styles.header}>
         {/* As wide as the close button's place, so the title stays centred between the two. */}
-        <View style={styles.headerEnd} />
+        <View style={styles.headerStart}>
+          {back ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              leftIcon={ChevronLeft}
+              accessibilityLabel={back.label}
+              onPress={back.onPress}
+              testID="bot-settings-back"
+            />
+          ) : null}
+        </View>
         <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
           {title}
         </Text>
@@ -77,6 +90,7 @@ const styles = StyleSheet.create((theme) => ({
   },
   header: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   headerEnd: { minWidth: theme.spacing[8], flexShrink: 0, alignItems: "flex-end" },
+  headerStart: { minWidth: theme.spacing[8], flexShrink: 0, alignItems: "flex-start" },
   title: {
     flex: 1,
     minWidth: 0,
