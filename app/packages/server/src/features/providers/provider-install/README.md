@@ -42,7 +42,9 @@ toggle. `automatic-updates.ts` owns a daemon-lifetime controller, activated by t
 bootstrap through `HostProviderInstallation.startAutomaticUpdates`. It checks when
 enabled or started with saved consent, then every 5 hours while the daemon runs; the
 last check time and result are persisted so a restart waits for the remainder of the
-interval and Settings shows the previous result.
+interval and Settings shows the previous result. A restart into a build with other pins
+checks at once, and a loaded chat does not hold an Amble copy of Claude Code that is too old
+for the host to start.
 It uses two paths, chosen per installation:
 
 - **CLIs the person installed (`system`)** update through the provider installation
