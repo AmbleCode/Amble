@@ -1172,7 +1172,6 @@ f1003affc7df7ddd9a897097ca818fde8e3dd6b239219dc1fc0ec1bef6cabe49  app/packages/a
 b13da1384f01abb18007a935821d027f9ce422575467b2aafb15fbeafff336db  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/index.test.tsx
 ea273c9a206b239d13e85ef23e40e0929e38f1b0f0852c9c22cbdd2e4de48879  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/sheet-backdrop.tsx
 e49c108895eaa0fb0ca22a8e3700b6fa974dc2ce28f0b6b68c3520cc73ff8668  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/sheet-backdrop.web.tsx
-632ee871f77cb454bcbfa1ecd57995df405892c34aa6e7518e6bb8043d5afdd9  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/visibility-tracker.test.ts
 3e3bf56e7f63bc907a4175cffcded0013b979096e308f8d93bc2fbd66a6f6cd0  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/visible-frame-layout.test.ts
 7e98b0716e41f7d6507e398668039e8a8d27a725371ea082a1013ac781ef1503  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/visible-frame-layout.ts
 0b3d9d68b892f48c2d79eb5778eaabc20ea32d26dee7a5fefcb1694d9c153322  app/packages/app/src/components/ui/isolated-bottom-sheet-modal/visible-frame.tsx
