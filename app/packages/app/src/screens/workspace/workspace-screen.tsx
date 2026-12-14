@@ -2221,6 +2221,7 @@ function WorkspaceScreenContent({
           workspaceKey: persistenceKey,
           url,
           isCompact: isMobile,
+          replaceExisting: true,
           ...(script && (!isLocalWorkspaceHost || Platform.OS !== "web" || !getIsElectron())
             ? {
                 remoteTarget: {

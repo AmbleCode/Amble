@@ -37,6 +37,11 @@ export interface OpenStudioPreviewInput {
   /** Remote-desktop host app opened as a WebRTC viewer in this tab. */
   remoteApp?: RemoteAppTarget;
   previewTarget?: PreviewTarget;
+  /**
+   * Phones hold one viewer, and keep it after the person leaves it. Set for an explicit run so
+   * another app's retained viewer is closed instead of refusing this one.
+   */
+  replaceExisting?: boolean;
   focus?: boolean;
   onSelected?: () => void;
   /** Called synchronously once the exact Studio tab exists. */
@@ -165,7 +170,9 @@ export function openStudioPreview(input: OpenStudioPreviewInput): void | Promise
     return openRemotePreview(remote, {
       expanded: true,
       ...(initialPath || input.serviceScriptName ? { initialPath: initialPath ?? "/" } : {}),
-      ...(input.previewTarget || input.serviceScriptName ? { replaceExisting: true } : {}),
+      ...(input.replaceExisting || input.previewTarget || input.serviceScriptName
+        ? { replaceExisting: true }
+        : {}),
     });
   }
   const store = useWorkspaceLayoutStore.getState();

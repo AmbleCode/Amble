@@ -88,6 +88,7 @@ describe("launchWorkspacePreview", () => {
         workspaceKey: "server-a:ws_1",
         url: "http://localhost:5173",
         alwaysNew: true,
+        replaceExisting: true,
         remoteTarget: { serverId: "server-a", workspaceId: "ws_1", scriptName: "preview" },
       }),
     );
