@@ -46,7 +46,7 @@ interface TimelineCurrentReport {
 interface TimelineFetch {
   agentId: string;
   request: ProjectedTimelineForwardFetchPlan;
-  respond(input: { hasNewer: boolean; seq?: number }): void;
+  respond(input: { hasNewer: boolean; seq?: number; cached?: boolean }): void;
   fail(message: string): void;
 }
 
@@ -315,16 +315,21 @@ class TimelineWorld {
   private fetchTimeline(
     agentId: string,
     request: ProjectedTimelineForwardFetchPlan,
-  ): Promise<{ hasNewer: boolean; endCursor: { epoch: string; seq: number } | null }> {
+  ): Promise<{
+    hasNewer: boolean;
+    cached?: boolean;
+    endCursor: { epoch: string; seq: number } | null;
+  }> {
     const result = deferred<{
+      cached?: boolean;
       hasNewer: boolean;
       endCursor: { epoch: string; seq: number } | null;
     }>();
     this.fetches.push({
       agentId,
       request,
-      respond: ({ hasNewer, seq = 1 }) =>
-        result.resolve({ hasNewer, endCursor: { epoch: `epoch-${agentId}`, seq } }),
+      respond: ({ hasNewer, seq = 1, cached }) =>
+        result.resolve({ hasNewer, cached, endCursor: { epoch: `epoch-${agentId}`, seq } }),
       fail: (message) => result.reject(new Error(message)),
     });
     this.releaseFetchWaiters();
@@ -385,11 +390,28 @@ test("uses a tail fetch when an agent becomes visible", async () => {
   const fetch = await world.nextFetch("agent-a");
   expect(fetch.request).toEqual({
     direction: "tail",
+    preferCached: true,
     limit: 40,
     projection: "projected",
     wholeTurns: true,
   });
   fetch.respond({ hasNewer: false });
+});
+
+test("asks for the current history after showing the host's snapshot", async () => {
+  const world = new TimelineWorld();
+  world.sync.setConnected(true);
+  world.sync.replaceVisibleAgentIds("workspace", ["agent-a"]);
+  (await world.nextMembership()).succeed();
+
+  const snapshot = await world.nextFetch("agent-a");
+  expect(snapshot.request).toMatchObject({ direction: "tail", preferCached: true });
+  snapshot.respond({ hasNewer: false, cached: true });
+
+  const current = await world.nextFetch("agent-a");
+  expect(current.request).toMatchObject({ direction: "tail", preferCached: false });
+  current.respond({ hasNewer: false });
+  world.sync.dispose();
 });
 
 test("loads the cache before choosing the authoritative network request", async () => {

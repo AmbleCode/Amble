@@ -1093,6 +1093,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/terminal/runtime/terminal-resize-repro.browser.test.ts`
 - `packages/app/src/test/agent-queue-daemon.ts`
 - `packages/app/src/test/sync-host.ts`
+- `packages/app/src/timeline/session-stream-reducers.ts`
+- `packages/app/src/timeline/timeline-sync-plan.ts`
 - `packages/app/src/timeline/viewed-timeline-sync.test.ts`
 - `packages/app/src/timeline/viewed-timeline-sync.ts`
 - `packages/app/src/tool-calls/detail-level/grouping.ts`
