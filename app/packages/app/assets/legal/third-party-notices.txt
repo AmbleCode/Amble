@@ -272,6 +272,22 @@ notifications (the iOS notification service extension, the Android code and the 
 naming and lookup) are adapted from this project. Each file names what it took and
 changed. The MIT notice is reproduced below.
 
+APPLE WATCH BOTS SCREENS — MIT and Apache-2.0 sources
+Source: https://github.com/deadlydiamond/Tapapprove
+Copyright (c) 2026 Omer Saleem
+The watch request screen's rule that Allow opens only after the request has been shown
+to its end is adapted from this project. The MIT notice is reproduced below.
+The design of the other watch Bot screens also follows these projects, with no code
+copied from them:
+https://github.com/RocketChat/Rocket.Chat.ReactNative (MIT, Copyright (c) 2015-2018
+Rocket.Chat Technologies Corp.), https://github.com/kaishi00/hermes-conduit (MIT,
+Copyright (c) 2026 kaishi00), https://github.com/wxtsky/CodeIsland (MIT, Copyright (c)
+2026 wxtsky), https://github.com/NavaneethNem/t3-code-watch (MIT, T3 Code Watch
+Contributors),
+https://github.com/JohnTenno/claude-watchOS (MIT, Copyright (c) 2026 John Tenno),
+https://github.com/sozercan/ayna (MIT, Copyright (c) 2025 ayna),
+https://github.com/lkuczborski/WatchPet (MIT, Copyright (c) 2026 Łukasz Kuczborski) and https://github.com/home-assistant/iOS (Apache-2.0).
+
 PASEO-COLLAB — MIT License
 Source: https://github.com/bendavid/paseo-collab
 Revision: bc58ca1bdde63676dee8d8fc78435b8695c54053
