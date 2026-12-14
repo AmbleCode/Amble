@@ -10,7 +10,14 @@ import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFetchQuery } from "@/data/query";
+import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
 import { Button } from "@/components/ui/button";
+import {
+  useCustomDesktopWindowControls,
+  useOwnsWindowChromeCorner,
+  WindowChromeRegion,
+  WindowChromeSafeArea,
+} from "@/utils/desktop-window";
 import { useSessionStore } from "@/stores/session-store";
 import { useShallow } from "zustand/react/shallow";
 import {
@@ -56,6 +63,24 @@ const BACK = buttonGlyph(ArrowLeft);
 const ComputerIcon = buttonGlyph(Monitor);
 const WatchIcon = buttonGlyph(MonitorPlay);
 const SettingsIcon = buttonGlyph(PanelRight);
+
+/**
+ * Where this chat reaches the window's top-right corner and Amble draws the window buttons there
+ * (Windows and Linux), their strip stays empty and the header starts below it.
+ */
+function WindowControlsStrip() {
+  const { visible } = useCustomDesktopWindowControls();
+  const ownsCorner = useOwnsWindowChromeCorner("top-right");
+  if (!visible || !ownsCorner) return null;
+  return (
+    <View testID="bots-next-chat-window-strip">
+      <TitlebarDragRegion />
+      <WindowChromeRegion corners="top-right">
+        <WindowChromeSafeArea placement="below" />
+      </WindowChromeRegion>
+    </View>
+  );
+}
 
 /** As many Bots as one device holds. */
 const CHAT_LIMIT = 512;
@@ -448,6 +473,7 @@ export function BotsChat({
   );
   return (
     <View style={styles.root} testID="bots-next-chat">
+      <WindowControlsStrip />
       <View style={styles.header} testID="bots-next-chat-header">
         {onBack ? (
           <Button
