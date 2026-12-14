@@ -424,7 +424,7 @@ NOTICE.md is unchanged. The validator's rules follow their public conventions on
 
 ## Preview: the new Design interface (unreleased)
 
-Off by default, desktop and web only, and absent unless built locally. It shows screens from Open
+Off by default and absent unless built locally. It supports desktop and phone browsers. It shows screens from Open
 CoDesign (MIT) in Amble's look over Amble's design operations, with an Amble agent conversation in
 place of its chat. The studio described above stays the default.
 

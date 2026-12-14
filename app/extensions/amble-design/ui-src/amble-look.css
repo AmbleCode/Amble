@@ -25,3 +25,91 @@ nav button,
 .system-preview-zoom button {
   border-radius: var(--radius-full) !important;
 }
+
+/* Size the studio against its own pane, including when Amble's sidebars are open. */
+.codesign-chat-frame {
+  max-width: 30%;
+}
+
+.amble-design-files > aside {
+  max-width: 33%;
+}
+
+.codesign-topbar {
+  padding-inline-start: var(--size-titlebar-pad-left);
+}
+
+@container amble-design (max-width: 640px) {
+  .codesign-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .codesign-topbar-brand,
+  .codesign-topbar-drag,
+  .codesign-topbar-model {
+    display: none;
+  }
+
+  .codesign-topbar-navigation {
+    flex: 1 1 auto;
+  }
+
+  .codesign-topbar-navigation nav {
+    height: auto;
+  }
+
+  .codesign-topbar-controls {
+    margin-left: auto;
+  }
+
+  .amble-design-workspace,
+  .amble-design-files,
+  .amble-design-file-preview {
+    flex-direction: column;
+  }
+
+  .codesign-chat-frame:not([hidden]),
+  .amble-design-files > aside:not([hidden]),
+  .amble-design-inspector {
+    width: 100% !important;
+    max-width: none;
+    height: auto;
+    max-height: 38%;
+    min-height: 0;
+    border-inline: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .codesign-chat-frame[data-collapsed="false"]:not([hidden]),
+  .amble-design-inspector:not(.amble-design-inspector-collapsed) {
+    height: 38%;
+  }
+
+  .amble-design-inspector {
+    border-block-start: 1px solid var(--color-border);
+    border-block-end: 0;
+  }
+
+  .amble-design-inspector-collapsed {
+    align-items: flex-end;
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .codesign-chat-frame > [role="separator"],
+  .amble-design-files > [role="separator"] {
+    display: none;
+  }
+
+  .codesign-preview-toolbar {
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  [data-preview-header] > div:first-child {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

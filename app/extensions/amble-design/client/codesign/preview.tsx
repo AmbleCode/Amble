@@ -57,8 +57,12 @@ interface BrowserGlobals {
 
 const browser = () => globalThis as unknown as BrowserGlobals;
 
+interface CodesignAppProps {
+  compact: boolean;
+}
+
 interface CodesignBundle {
-  CodesignApp: ComponentType;
+  CodesignApp: ComponentType<CodesignAppProps>;
   styles: string;
 }
 
@@ -82,10 +86,11 @@ function bundleFactory(): (() => CodesignBundle) | null {
 
 /**
  * The studio, with a switch to the preview where one can run: a locally built bundle, on web or
- * desktop, in a wide layout.
+ * desktop.
  */
 export function PreviewSwitch(props: {
   eligible: boolean;
+  compact: boolean;
   theme: PluginTheme;
   projectId: string;
   workspaceId: string;
@@ -286,16 +291,19 @@ function useExport(projectId: string, workspaceId: string, rpc: DesignRpc) {
 }
 
 function CodesignPreview(props: {
+  compact: boolean;
   theme: PluginTheme;
   projectId: string;
   workspaceId: string;
   workspaceName: string;
 }) {
-  const { theme, projectId, workspaceId, workspaceName } = props;
+  const { compact, theme, projectId, workspaceId, workspaceName } = props;
   const rpc = useDesignRpc();
   const agents = useAgentBridge(workspaceId);
   const exportDesignFile = useExport(projectId, workspaceId, rpc);
-  const [loaded, setLoaded] = useState<{ App: ComponentType; styles: string } | null>(null);
+  const [loaded, setLoaded] = useState<{ App: ComponentType<CodesignAppProps>; styles: string } | null>(
+    null,
+  );
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -340,11 +348,12 @@ function CodesignPreview(props: {
         position: "relative",
         flex: 1,
         minHeight: 0,
-        height: "100%",
+        minWidth: 0,
+        container: "amble-design / inline-size",
         overflow: "hidden",
       },
     },
     createElement("style", null, loaded.styles),
-    createElement(loaded.App),
+    createElement(loaded.App, { compact }),
   );
 }
