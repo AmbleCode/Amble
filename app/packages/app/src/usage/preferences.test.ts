@@ -2,6 +2,7 @@
 // Modified by Amble: cover sidebar reset display compatibility and saved choices.
 import { describe, expect, it } from "vitest";
 import {
+  arrangeUsageCardGroup,
   DEFAULT_USAGE_PREFERENCES,
   isUsagePinned,
   setUsageDisplayAs,
@@ -161,4 +162,13 @@ it("retains but ignores the retired reset display fields", () => {
     // Card visibility replaced the older off-list (read once, then written as cardVisibility).
     cardVisibility: {},
   });
+});
+
+it("moves every card of a dragged provider and keeps their order", () => {
+  const preferences = { ...DEFAULT_USAGE_PREFERENCES, cardOrder: ["alpha", "other-host"] };
+  const arranged = arrangeUsageCardGroup(preferences, {
+    moved: ["beta:home", "beta:work"],
+    after: ["beta:home", "beta:work", "alpha"],
+  });
+  expect(arranged.cardOrder).toEqual(["beta:home", "beta:work", "alpha", "other-host"]);
 });

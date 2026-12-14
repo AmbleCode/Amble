@@ -2439,7 +2439,6 @@ fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/a
 8e4bdff1c7330f1b4b3f64f53e80cbbd07c5532c57808389f258e70acc7fbed5  app/packages/app/src/usage/controls.tsx
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts
 3070904a691d3745fcbeb48c86e1c928c960b1ec0162269833248f405c227bb6  app/packages/app/src/usage/datapoint-line.tsx
-e9e300f8dc8281378004a8d0a1670b63272f3b2119c1e26b850d28d693374549  app/packages/app/src/usage/display.ts
 bf0ec8fa36cababe3e2e225db9899559de0e4e3a4a072b9f2b32f93ea5231268  app/packages/app/src/usage/format.ts
 d4d2eb686b3a197bc4310a9a0738312b8ecc81a787fad7402a345b3a2ffe3221  app/packages/app/src/usage/hosts.ts
 33b094ef179fef5c8879779a8ebc96d3ca43576ab49209b1cd2d079a486c2c90  app/packages/app/src/usage/in-sidebar.ts

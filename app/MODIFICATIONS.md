@@ -1108,10 +1108,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/bars.browser.test.tsx`
 - `packages/app/src/usage/card.tsx`
 - `packages/app/src/usage/copy.ts`
+- `packages/app/src/usage/display.ts`
 - `packages/app/src/usage/format.test.ts`
 - `packages/app/src/usage/host-usage-section.tsx`
 - `packages/app/src/usage/index.ts`
-- `packages/app/src/usage/list.tsx`
 - `packages/app/src/usage/meter.tsx`
 - `packages/app/src/usage/model.test.ts`
 - `packages/app/src/usage/model.ts`

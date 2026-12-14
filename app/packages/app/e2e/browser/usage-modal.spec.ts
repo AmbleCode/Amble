@@ -2,7 +2,7 @@
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import type { UsageReport, UsageReportEntry } from "@getpaseo/protocol/messages";
 import { expect, test } from "../support/fixtures";
 import { gotoAppShell, openSettings } from "../support/helpers/app";
@@ -127,6 +127,20 @@ function accountReport(sourceId: string, account: string, usedPct: number): Usag
     id: `${sourceId}:${account}`,
     account: { label: account },
   };
+}
+
+/** Picks a handle up, moves it one slot up and drops it, waiting for each step to register. */
+async function moveUpWithKeyboard(page: Page, handle: Locator) {
+  const announced = (text: string) =>
+    expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: text })).toHaveCount(1);
+  await handle.focus();
+  await expect(handle).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Space");
+  await announced("Picked up draggable item");
+  await page.keyboard.press("ArrowUp");
+  await announced("was moved over droppable area");
+  await page.keyboard.press("Space");
+  await announced("was dropped over droppable area");
 }
 
 function installReversedUsageRefresh(page: Page) {
@@ -281,6 +295,46 @@ test.describe("usage modal", () => {
     await openUsageFromItem(page);
     await expectUsageCardOrder(page, ["beta:home", "alpha:a"]);
     await expect(page.getByTestId("usage-report-beta:work")).toHaveCount(0);
+  });
+
+  test("reorders accounts and providers from the keyboard and keeps it after a reload", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await installUsageReportsFixture(page, {
+      lists: [
+        [
+          accountReport("beta", "work", 12),
+          weeklyReport("alpha", 31),
+          accountReport("beta", "home", 20),
+        ],
+      ],
+    });
+    await gotoAppShell(page);
+    await openUsageFromItem(page);
+    await expectUsageCardOrder(page, ["alpha:a", "beta:home", "beta:work"]);
+
+    // An account moves among the accounts of its provider.
+    const accountHandle = page
+      .getByTestId("usage-report-beta:work")
+      .getByTestId("usage-card-drag-handle");
+    await moveUpWithKeyboard(page, accountHandle);
+    await expectUsageCardOrder(page, ["alpha:a", "beta:work", "beta:home"]);
+    await expectPinnedUsage(page, ["31% Weekly", "12% Weekly", "20% Weekly"]);
+
+    // A provider moves with all of its accounts.
+    const providerHandle = page
+      .getByTestId("usage-provider-beta")
+      .getByTestId("usage-provider-drag-handle");
+    await moveUpWithKeyboard(page, providerHandle);
+    await expectUsageCardOrder(page, ["beta:work", "beta:home", "alpha:a"]);
+    await expectPinnedUsage(page, ["12% Weekly", "20% Weekly", "31% Weekly"]);
+    await qaScreenshot(page, "usage-order-keyboard");
+
+    await page.reload();
+    await expectPinnedUsage(page, ["12% Weekly", "20% Weekly", "31% Weekly"]);
+    await openUsageFromItem(page);
+    await expectUsageCardOrder(page, ["beta:work", "beta:home", "alpha:a"]);
   });
 
   for (const [size, viewport] of Object.entries({

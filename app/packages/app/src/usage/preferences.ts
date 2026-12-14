@@ -221,6 +221,23 @@ export function arrangeUsageCards(
   return { ...preferences, cardOrder: rest };
 }
 
+/** A drop that carries several cards at once, such as a provider with all its accounts. */
+export interface UsageCardsDrop {
+  moved: readonly string[];
+  after: readonly string[];
+}
+
+/** Places each moved card, last first, so every successor is already where it belongs. */
+export function arrangeUsageCardGroup(
+  preferences: UsagePreferences,
+  { moved, after }: UsageCardsDrop,
+): UsagePreferences {
+  return moved.reduceRight(
+    (next, id) => arrangeUsageCards(next, { moved: id, after }),
+    preferences,
+  );
+}
+
 /** Whether a report card is shown, honoring an explicit user override before the host's default hint. */
 export function isUsageCardOn(
   preferences: UsagePreferences,
