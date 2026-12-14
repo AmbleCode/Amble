@@ -191,7 +191,7 @@ test.describe("Composer controls folding on a touch device", () => {
 test.describe("Folded model control on a phone", () => {
   // Wide enough for "Ten second stream" and "Low" side by side next to the three inline send
   // modes; narrower, they no longer fit.
-  test.use({ viewport: { width: 560, height: 844 }, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 492, height: 844 }, isMobile: true, hasTouch: true });
   test.describe.configure({ timeout: 180_000 });
 
   test("hides the thinking label before the model label truncates", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe("Folded model control on a phone", () => {
       await expectNoFrameTruncatesModelBesideThinking(page);
 
       const sweep = await sweepModelTriggerLabels(page, {
-        from: 560,
+        from: 492,
         to: 280,
         step: 4,
         height: 844,
