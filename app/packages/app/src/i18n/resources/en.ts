@@ -2987,13 +2987,6 @@ export const en = {
         description: "Walk through appearance, providers, projects and phone pairing again",
         action: "Show setup again",
       },
-      botsLayout: {
-        label: "Bots layout",
-        description:
-          "New is the redesigned Bots with boards, tiles, spaces and tools. Legacy is the previous layout. Applies right away on this device.",
-        new: "New",
-        legacy: "Legacy",
-      },
       pluginExecutionBypass: {
         label: "Run plugins without asking",
         description:

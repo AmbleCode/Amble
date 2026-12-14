@@ -9,7 +9,6 @@ import {
   Phone,
   Settings,
 } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ScrollView } from "@/components/ui/scroll-view";
@@ -52,15 +51,15 @@ export const BOTS_BOARD_MIN_WIDTH = 900;
 export interface BotsNavigationTools {
   schedules?(): void;
   knowledge?(): void;
-  /** The current layout's gear; the new layout leaves it out. */
+  /** The settings gear; the Bots selector leaves it out. */
   settings?(): void;
-  /** Every chat, in the new layout. */
+  /** Every chat. */
   chats?(): void;
-  /** Every Space, in the new layout. */
+  /** Every Space. */
   spaces?(): void;
-  /** A live call with the Bot in view, in the new layout. */
+  /** A live call with the Bot in view. */
   call?(): void;
-  /** Backups, connections and advanced, in the new layout. */
+  /** Backups, connections and advanced. */
   backups?(): void;
 }
 
@@ -102,7 +101,7 @@ function FooterAction({
 /** One evenly spaced row of icons opening the same utility owners on every device. */
 export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const bots = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;

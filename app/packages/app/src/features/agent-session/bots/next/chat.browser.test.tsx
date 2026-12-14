@@ -1,4 +1,4 @@
-// A Bot's chat in the new layout: the header (face, name, status, New chat, computer, Bot panel),
+// A Bot's chat in Bots: the header (face, name, status, New chat, computer, Bot panel),
 // the canonical start composer before a chat is sent, and the canonical agent panel once one is
 // linked. The composer and panel keep their own suites; these cases prove the frame supplies them
 // the Bot, its text request and the exact conversation, and that each header action stays here.
@@ -208,7 +208,6 @@ async function mount(input: {
   dot?: Dot;
   hostId?: string | null;
   textRequest?: { key: string; text: string };
-  openInCurrent?: (botId?: string) => void;
   chatRequest?: BotsChatRequest;
   /** The desktop window around the chat: its button style and whether the chat ends it. */
   desktop?: { mode: "custom-windows" | "native-mac"; rightPane?: boolean };
@@ -233,7 +232,6 @@ async function mount(input: {
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const openInCurrent = input.openInCurrent ?? vi.fn();
   const showBotPanel = vi.fn();
   const onShownChat = vi.fn();
   const onChatRequestApplied = vi.fn();
@@ -247,7 +245,6 @@ async function mount(input: {
             dot={input.dot ?? writer}
             hostId={input.hostId ?? null}
             size="wide"
-            openInCurrent={openInCurrent}
             showBotPanel={showBotPanel}
             chatRequest={chatRequest}
             onChatRequestApplied={onChatRequestApplied}
@@ -265,7 +262,7 @@ async function mount(input: {
   };
   const request = async (chatRequest: BotsChatRequest) =>
     act(async () => root.render(render(chatRequest)));
-  return { openInCurrent, showBotPanel, onShownChat, onChatRequestApplied, request };
+  return { showBotPanel, onShownChat, onChatRequestApplied, request };
 }
 
 function InWindow({
@@ -435,7 +432,7 @@ describe("a Bot's chat in the new layout", () => {
   });
 
   it("R12 shows the Bot's face, name, status and actions; New chat returns to the composer", async () => {
-    const { openInCurrent, showBotPanel } = await mount({
+    const { showBotPanel } = await mount({
       data: device({
         chats: [
           {
@@ -458,7 +455,6 @@ describe("a Bot's chat in the new layout", () => {
     await page.getByTestId("bots-next-chat-settings").click();
     expect(showBotPanel).toHaveBeenLastCalledWith("writer");
     expect(showBotPanel).toHaveBeenCalledTimes(1);
-    expect(openInCurrent).not.toHaveBeenCalled();
     // New chat closes the conversation and comes back to the same Bot's composer.
     await page.getByTestId("bots-next-chat-new").click();
     await expect.element(page.getByTestId("start-composer")).toBeVisible();

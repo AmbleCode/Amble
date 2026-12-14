@@ -198,7 +198,6 @@ function memory(id: string, text: string, agentId: string) {
 let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
-const openInCurrent = vi.fn();
 
 /** The requests that changed something in Bot knowledge. */
 function knowledgeWrites(): string[] {
@@ -213,7 +212,6 @@ beforeEach(() => {
   asked.answer = true;
   asked.titles = [];
   features = { botKnowledge: true };
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
     getLastServerInfoMessage: () => ({
@@ -336,12 +334,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -426,13 +419,12 @@ describe("the Memory place", () => {
     });
   });
 
-  it("opens the review of what the Bot learned in place, not in the current layout", async () => {
+  it("opens the review of what the Bot learned in place", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
       .toHaveTextContent("Writer's memories and research");
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("goes back to the chat", async () => {
@@ -473,7 +465,6 @@ describe("the Skills place", () => {
     expect(testId("bots-next-upkeep-place")!.textContent).toContain(
       "A Bot's skills change when it proposes one",
     );
-    expect(openInCurrent).not.toHaveBeenCalled();
     expect(knowledgeWrites()).toEqual([]);
     await page.getByTestId("bots-next-skill-back").click();
     expect(testId("bots-next-skill-changes")).toBeNull();

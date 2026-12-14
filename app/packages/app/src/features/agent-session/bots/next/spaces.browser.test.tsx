@@ -1,7 +1,7 @@
 // Spaces in the new Bots layout: the library of a Space, a page open for reading, a new page and a
 // new Space, and a page's chat, through Amble's own library and page document over the device Bots
 // store. A chat already made from a page is shown in its Bot's place; starting one still goes to the
-// current layout.
+// Amble's own.
 import React, { act, useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";

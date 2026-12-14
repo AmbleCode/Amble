@@ -2,8 +2,7 @@ import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { MoreHorizontal, TriangleAlert, OctagonAlert } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings, type BotsT } from "../kit/strings";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import {
   DropdownMenu,
@@ -41,7 +40,7 @@ function ProjectMenuItem({
   project: BotsProject;
   assignProject: AssignProject;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const member = project.dotIds.includes(dotId);
   const select = useCallback(
     () => assignProject(dotId, project.id, !member),
@@ -80,7 +79,7 @@ function ProjectMenuItems({
 }
 
 /** One quiet line of facts the host or provider reported; empty parts are left out. */
-function factsLine(t: TFunction, facts: BotRowFacts | undefined): string | null {
+function factsLine(t: BotsT, facts: BotRowFacts | undefined): string | null {
   if (!facts) return null;
   const parts: string[] = [];
   if (facts.project) parts.push(facts.project);
@@ -96,14 +95,14 @@ function factsLine(t: TFunction, facts: BotRowFacts | undefined): string | null 
   return parts.length ? parts.join(" · ") : null;
 }
 
-export function reasonText(t: TFunction, item: HubItem): string | null {
+export function reasonText(t: BotsT, item: HubItem): string | null {
   if (item.reason === "approval") return t("Waiting for your approval");
   if (item.reason === "failed") return t("Last run failed");
   if (item.reason === "working") return t("Working on it");
   return null;
 }
 
-export function actionLabel(t: TFunction, item: HubItem): string {
+export function actionLabel(t: BotsT, item: HubItem): string {
   if (item.reason === "approval") return t("Review");
   if (item.reason === "failed") return t("See what happened");
   return t("Open");
@@ -142,7 +141,7 @@ export function ReasonLine({ item, text }: { item: HubItem; text: string }) {
   );
 }
 
-function stopText(t: TFunction, stop: BotRowFacts["budgetStop"]): string | null {
+function stopText(t: BotsT, stop: BotRowFacts["budgetStop"]): string | null {
   if (!stop) return null;
   const limit =
     stop.reason === "reported_cost" ? t("your cost limit") : t("your running-time limit");
@@ -152,7 +151,7 @@ function stopText(t: TFunction, stop: BotRowFacts["budgetStop"]): string | null 
 }
 
 export function FactsText({ dotId, facts }: { dotId: string; facts?: BotRowFacts }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const stop = stopText(t, facts?.budgetStop ?? null);
   const text = [stop, factsLine(t, facts)].filter(Boolean).join(" · ") || null;
   if (!text) return null;
@@ -180,7 +179,7 @@ function ScheduleMenuItem({
   facts?: BotRowFacts;
   onToggle?(dotId: string, paused: boolean): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const kind = facts?.schedule.kind;
   const paused = kind === "paused";
   const select = useCallback(() => onToggle?.(dotId, !paused), [onToggle, dotId, paused]);
@@ -220,7 +219,7 @@ export function BotMenu({
   toggleSchedule?(dotId: string, paused: boolean): void;
 }) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const edit = useCallback(() => editDot(dotId), [editDot, dotId]);
   const workspace = useCallback(() => viewWorkspace?.(dotId), [viewWorkspace, dotId]);
   const projectPages = useMemo((): MenuPageDefinition[] => {

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react-native";
 import { controlIconSize } from "@/components/ui/control-geometry";
@@ -41,7 +41,7 @@ export function ProjectHeadingRow({
   shown: readonly string[];
   actions?: ProjectHeadingActions;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const { key, project, items } = heading;
   const name = project ? project.name.trim() || t("Untitled project") : t("botsHeadings.other");
   const press = useCallback(() => toggle(key), [toggle, key]);
@@ -88,7 +88,7 @@ function HeadingMenu({
   shown: readonly string[];
   actions: ProjectHeadingActions;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const index = shown.indexOf(projectId);
   const open = useCallback(() => actions.openTeamChat(projectId), [actions, projectId]);
   const up = useCallback(() => actions.move(projectId, -1, shown), [actions, projectId, shown]);

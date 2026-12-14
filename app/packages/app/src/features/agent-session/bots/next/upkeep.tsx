@@ -95,7 +95,7 @@ function SkillChangesNote({
   );
 }
 
-/** The button to the learning review, which still lives in the current layout. */
+/** The button to the learning review. */
 function ReviewLearned({
   botId,
   label,
@@ -196,27 +196,14 @@ function AppsFooter({
 
 /**
  * Below Activity: the run audit (the Owner's record of what a Bot did, with CSV and Ask) for the
- * Bot's computer, which draws nothing unless that computer keeps it and this person owns it; and
- * the way to the rest of the activity (scheduled work and what every Bot did) where it still lives.
+ * Bot's computer, which draws nothing unless that computer keeps it and this person owns it.
  */
-function ActivityFooter({
-  bot,
-  openInCurrent,
-}: {
-  bot: Dot | null;
-  openInCurrent(botId?: string): void;
-}) {
-  const { t } = useBotsStrings();
-  const everything = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
+function ActivityFooter({ bot }: { bot: Dot | null }) {
   const serverId = bot?.computerBinding?.serverId ?? null;
+  if (!serverId) return null;
   return (
     <ScrollView style={styles.upkeep} testID="bots-next-activity-footer">
-      <View style={styles.footerRow}>
-        <Button variant="ghost" size="sm" onPress={everything} testID="bots-next-activity-all">
-          {t("Scheduled and all activity in the current layout")}
-        </Button>
-      </View>
-      {serverId ? <RunAuditSection key={serverId} serverId={serverId} /> : null}
+      <RunAuditSection key={serverId} serverId={serverId} />
     </ScrollView>
   );
 }
@@ -318,7 +305,6 @@ export interface UpkeepPlaceProps {
   hostId: string | null;
   /** The Bot shown beside the place, which Memory is about unless a Bot was named. */
   botId: string | null;
-  openInCurrent(botId?: string): void;
   /** Opens the Bot's settings where its connections are chosen. */
   showSettings(botId: string): void;
   /** Says something in the frame's notice row. */
@@ -381,7 +367,6 @@ function UpkeepFooter({
   bot,
   forBot,
   hostId,
-  openInCurrent,
   showSettings,
   overlay,
 }: {
@@ -390,7 +375,6 @@ function UpkeepFooter({
   bot: Dot | null;
   forBot: string | null;
   hostId: string | null;
-  openInCurrent(botId?: string): void;
   showSettings(botId: string): void;
   overlay: Pick<ReturnType<typeof useOverlay>, "openTools" | "openLearning" | "openMemories">;
 }) {
@@ -407,7 +391,7 @@ function UpkeepFooter({
   if (top.view === "bot-activity")
     return (
       <View style={styles.footer}>
-        <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
+        <ActivityFooter bot={bot} />
       </View>
     );
   if (top.view === "connections" || top.view === "vault")
@@ -441,7 +425,6 @@ export function UpkeepPlace({
   data,
   hostId,
   botId,
-  openInCurrent,
   showSettings,
   notify,
   startChat,
@@ -476,7 +459,6 @@ export function UpkeepPlace({
           bot={bot}
           forBot={forBot}
           hostId={hostId}
-          openInCurrent={openInCurrent}
           showSettings={showSettings}
           overlay={overlay}
         />

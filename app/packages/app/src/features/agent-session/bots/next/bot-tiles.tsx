@@ -1,4 +1,4 @@
-// What the new layout adds to each Bot tile the shared Bots list draws: its status line and dot
+// What Bots adds to each Bot tile the shared Bots list draws: its status line and dot
 // (`bot-status.ts`), and the roster menu Amble's list already has (right click and More), with
 // Pin and Hide kept on this device. Every action calls an owner that already exists.
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,6 +24,8 @@ import { queries } from "../seams/queries";
 import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
 import { botStatusOf, type BotWaiting } from "./bot-status";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import { botsWorkspaceTarget } from "../model";
 
 /** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
 function useRunningAgents(): ReadonlySet<string> {
@@ -63,6 +65,26 @@ function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
 /** The project's name is already the heading the Bot is listed under, so the line leaves it out. */
 function rowFacts(facts: BotRowFacts | undefined): BotRowFacts | undefined {
   return facts ? { ...facts, project: null } : undefined;
+}
+
+function workspaceOf(data: DotsData, botId: string) {
+  const dot = data.dots.find((row) => row.id === botId);
+  return dot ? botsWorkspaceTarget(data, dot) : null;
+}
+
+/** Goes to the workspace of a Bot's chat, when it has one. */
+export function viewBotWorkspace(data: DotsData, botId: string): void {
+  const target = workspaceOf(data, botId);
+  if (!target) return;
+  const { serverId, workspaceId, agentId } = target;
+  void repository.flush().then(() =>
+    navigateToWorkspace({
+      serverId,
+      workspaceId,
+      target: agentId ? { kind: "agent", agentId } : undefined,
+      preserveFocusedTab: true,
+    }),
+  );
 }
 
 export function BotTilesProvider({
@@ -131,6 +153,8 @@ export function BotTilesProvider({
   const actions = useMemo<BotRosterActions>(
     () => ({
       ...roster,
+      hasWorkspace: (id) => workspaceOf(data, id) !== null,
+      viewWorkspace: (id) => viewBotWorkspace(data, id),
       isPinned: (id) => pinned.has(id),
       togglePin: (id) =>
         onRoster(
@@ -163,7 +187,7 @@ export function BotTilesProvider({
           "Could not hide this Bot on this device. DOTS_ROSTER_UNSAVED",
         ),
     }),
-    [data.projects, facts, notify, onRoster, owners, pinned, roster, setSchedulePaused],
+    [data, facts, notify, onRoster, owners, pinned, roster, setSchedulePaused],
   );
   const detailOf = useCallback(
     (botId: string): BotTileDetail | undefined => {
@@ -182,7 +206,7 @@ export function BotTilesProvider({
       return {
         status: status.line,
         bucket: status.bucket,
-        // Badges an installed extension adds to the Bot's row, as the current layout draws them.
+        // Badges an installed extension adds to the Bot's row.
         extra: dot ? (
           <>
             <FactsText dotId={botId} facts={rowFacts(facts.get(botId))} />

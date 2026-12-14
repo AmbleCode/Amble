@@ -1,8 +1,8 @@
-// The list of Bots under project headings, in the new layout. A Bot is listed under every project
+// The list of Bots under project headings. A Bot is listed under every project
 // it is in, then under Other; a heading folds on this device, and its menu opens the team chat,
 // moves the heading or opens the project's settings. Bots that need the person or are working stay
 // at the top, so folding a heading can never hide an approval. It is Amble's own heading model and
-// fold store (the ones the current layout uses), so there is no second grouping: a heading is a
+// fold store (the ones Bots has always used), so there is no second grouping: a heading is a
 // project. With no Bot at rest in a project the list is the plain list of Bots.
 import { useCallback, useContext, useMemo, type ReactNode } from "react";
 import { BotListArrangement, BotTileDetails, type BotListEntry } from "../kit/components";

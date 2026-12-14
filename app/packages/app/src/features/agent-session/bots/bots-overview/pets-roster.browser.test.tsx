@@ -207,7 +207,7 @@ test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", asyn
   const { container } = await mount(width, makeData(0));
   await expect.element(page.getByTestId("bot-roster-empty")).toBeVisible();
   expect(text(container)).toContain("Your bots will appear here.");
-  expect(text(container)).toContain("Create a bot, name it, and choose the context it can use.");
+  expect(text(container)).toContain("Create a bot to start.");
   await expect.element(page.getByRole("button", { name: "New bot" })).toBeEnabled();
   expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
   expect(container.querySelector('[data-testid="bot-hub-clear"]')).toBeNull();
@@ -466,36 +466,25 @@ test("schedule pause still works from the card menu and a failure is announced (
     .toHaveTextContent("Could not change Bot 1's schedule. Nothing changed.");
 });
 
-test.each([
-  [390, true],
-  [700, true],
-  [1200, false],
-] as const)(
-  "tool icons show whenever the side list is hidden (%ipx shows: %s)",
-  async (width, shown) => {
-    const tools = { schedules: vi.fn(), knowledge: vi.fn(), settings: vi.fn() };
-    const { container } = await mount(width, makeData(2), { tools });
-    if (!shown) {
-      expect(container.querySelector('[data-testid="bot-navigation-footer"]')).toBeNull();
-      return;
-    }
-    await page.getByRole("button", { name: "Scheduled & activity" }).click();
-    await page.getByRole("button", { name: "Memories & research" }).click();
-    await page.getByRole("button", { name: "Bots settings" }).click();
-    expect(tools.schedules).toHaveBeenCalledOnce();
-    expect(tools.knowledge).toHaveBeenCalledOnce();
-    expect(tools.settings).toHaveBeenCalledOnce();
-    // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
-    const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
-    expect(footer.textContent?.trim()).toBe("");
-    for (const id of ["schedules", "knowledge", "settings"]) {
-      const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
-      expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
-    }
-    noOverflow(container);
-    await shot(`home-tools-${width}`, width);
-  },
-);
+test.each([390, 1200])("tool icons show where the frame gives them (%ipx)", async (width) => {
+  const tools = { schedules: vi.fn(), knowledge: vi.fn(), settings: vi.fn() };
+  const { container } = await mount(width, makeData(2), { tools });
+  await page.getByRole("button", { name: "Scheduled & activity" }).click();
+  await page.getByRole("button", { name: "Memories & research" }).click();
+  await page.getByRole("button", { name: "Bots settings" }).click();
+  expect(tools.schedules).toHaveBeenCalledOnce();
+  expect(tools.knowledge).toHaveBeenCalledOnce();
+  expect(tools.settings).toHaveBeenCalledOnce();
+  // Icons with a name for the tooltip and the screen reader, not a column of labelled rows.
+  const footer = container.querySelector('[data-testid="bot-navigation-footer"]')!;
+  expect(footer.textContent?.trim()).toBe("");
+  for (const id of ["schedules", "knowledge", "settings"]) {
+    const icon = container.querySelector(`[data-testid="bot-footer-${id}"]`)!;
+    expect(icon.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+  }
+  noOverflow(container);
+  await shot(`home-tools-${width}`, width);
+});
 
 test("the look chooser reads the saved look, writes only on choice, and keeps an unknown id", async () => {
   appearance.mode = "light";

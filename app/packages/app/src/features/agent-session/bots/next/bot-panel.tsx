@@ -124,7 +124,6 @@ export interface BotPanelProps {
   close(): void;
   openChat(chat: DotChat): void;
   chatGone(dotId: string, draftId: string): void;
-  openInCurrent(botId?: string): void;
   /** Opens the routines place: every routine the Bots start by themselves, in one list. */
   showRoutines(botId: string): void;
   /** Opens the Memory or Skills place for a Bot. */
@@ -146,7 +145,6 @@ export function BotPanel({
   close,
   openChat,
   chatGone,
-  openInCurrent,
   showRoutines,
   showUpkeep,
   notify,
@@ -163,7 +161,7 @@ export function BotPanel({
     notify,
     openChat,
     chatGone,
-    openInCurrent,
+    showUpkeep,
     showRoutines,
   });
   const places = usePlaceRows(data, dot, showRoutines, showUpkeep);

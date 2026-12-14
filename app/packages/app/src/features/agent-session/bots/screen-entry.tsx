@@ -1,12 +1,9 @@
 import { DeferredContent, preloadDeferredContent } from "@/components/deferred-content";
-import { loadBotsScreen, loadNextBotsScreen, opensNextBotsLayout } from "./screen-loader";
+import { loadBotsScreen } from "./screen-loader";
 
 /** Fetches the Bots workspace ahead of the first visit. */
 export async function preloadBotsScreen(): Promise<void> {
   await preloadDeferredContent(loadBotsScreen);
-  if (await opensNextBotsLayout().catch(() => false)) {
-    await preloadDeferredContent(loadNextBotsScreen);
-  }
 }
 
 /**

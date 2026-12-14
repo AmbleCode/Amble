@@ -1,6 +1,6 @@
-// Amble's own tools in the new layout: Scheduled & activity, Memories & research, Spaces, a live
-// call and Backups, each with its own opener. Each page is the one the current layout shows, so
-// only what opens them, what they are given and that nothing else is sent is proved here.
+// Amble's own tools in Bots: Scheduled & activity, Memories & research, Spaces, a live call and
+// Backups, each with its own opener. Each page is the existing one, so only what opens them, what
+// they are given and that nothing else is sent is proved here.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -10,7 +10,6 @@ import { resolveBotsSettingsServerId } from "./computer/resolve-computer";
 import { BotsHermesSection } from "./hermes";
 import { checkpointBotsOf } from "./hermes/checkpoint-bots";
 import type { DotsData } from "./model";
-import { BotsLayoutPreviewRow } from "./next/preview-setting";
 import { BotsAdvancedRows, BotsConnectionsBlock } from "./settings-blocks";
 import { useChordsStyles } from "./styles";
 
@@ -66,7 +65,6 @@ export function BotsSettingsContent({
           testID="chords-settings-advanced"
         >
           <View style={styles.section}>
-            <BotsLayoutPreviewRow />
             <BotsAdvancedRows
               hosts={actions.hosts}
               restoreControls={actions.renderRestoreControls?.(active)}

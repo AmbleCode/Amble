@@ -208,7 +208,7 @@ test("no starter chips: the box has the heading, the field, the selector and Con
   // Nothing is chosen for the person.
   expect(text(selector()!)).toBe("Choose a Bot");
   await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
-  expect(text(container)).toContain("Choose a Bot, then write your message. Nothing is sent yet.");
+  expect(text(container)).toContain("Nothing is sent yet.");
 });
 
 test("with no Bots the selector says so and offers New bot", async () => {
@@ -242,7 +242,7 @@ test("choosing a Bot from the button, then writing, then Continue opens that Bot
   ).not.toBeNull();
   // A Bot alone is not enough: there has to be a message.
   await expect.element(page.getByTestId("bot-home-continue")).toBeDisabled();
-  expect(text(container)).toContain("Opens Pip's chat with this ready. Nothing is sent yet.");
+  expect(text(container)).toContain("Opens Pip's chat. Nothing is sent yet.");
   await input().fill("triage the inbox");
   await expect.element(page.getByTestId("bot-home-continue")).toBeEnabled();
   await page.getByTestId("bot-home-continue").click();

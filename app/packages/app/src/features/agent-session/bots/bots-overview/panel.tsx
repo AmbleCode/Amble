@@ -1,17 +1,14 @@
-import { useCallback, useMemo, useState } from "react";
-import { Text, View, useWindowDimensions } from "react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings, type BotsT } from "../kit/strings";
 import { Button } from "@/components/ui/button";
-import { PressHighlight } from "@/components/ui/press-highlight";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData } from "../model";
 import { orderRosterBots } from "../settings/model";
-import { useBotsRosterPreferences } from "../settings/roster-preferences";
 import { useMascotStates } from "../mascot-status";
 import { standaloneBots } from "../project-board/model";
 import { useChordsStyles } from "../styles";
@@ -24,16 +21,13 @@ import { rosterStyles } from "./roster-styles";
 import { TeamChats } from "./team-chats";
 import { teamChats } from "./team-chats-model";
 import { useBotRowFacts } from "./use-row-facts";
-import { NeedsYou } from "./needs-you";
+import { NeedsYou, type PendingApprovals } from "./needs-you";
 import { HomeStart } from "./home-start";
-import {
-  BOTS_BOARD_MIN_WIDTH,
-  BotsNavigationFooter,
-  type BotsNavigationTools,
-} from "../navigation";
+import { BotsNavigationFooter, type BotsNavigationTools } from "../navigation";
 
 const ThemedPlus = withUnistyles(Plus);
 const foregroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
+const NOBODY: ReadonlySet<string> = new Set();
 const newBotIcon = <ThemedPlus size={controlIconSize.sm} uniProps={foregroundMapping} />;
 
 export interface BotsOverviewProps {
@@ -52,14 +46,26 @@ export interface BotsOverviewProps {
   moveProject?: ProjectHeadingActions["move"];
   /** Opens a project's settings, where it is renamed or removed. */
   editProject?(id: string): void;
+  /** The Bots this device pins first and the ones it leaves out. */
+  pinned?: ReadonlySet<string>;
+  hidden?: ReadonlySet<string>;
   /**
-   * Scheduled & activity, Memories & research and Bots settings, drawn as labelled rows at the bottom
-   * whenever the side list that also carries them is hidden.
+   * False until the computer has said what its Bots are doing: the page then claims neither that
+   * something waits nor that nothing does.
+   */
+  known?: boolean;
+  /** Approvals and questions waiting on the Needs you screen, and how to get to it. */
+  approvals?: PendingApprovals;
+  /**
+   * Scheduled & activity, Memories & research and Bots settings, drawn at the bottom where no Bot
+   * selector carries them.
    */
   tools?: BotsNavigationTools;
+  /** What follows the team chats, such as the hidden Bots. */
+  footer?: ReactNode;
 }
 
-function hubSubtitle(t: TFunction, needs: number, working: number): string {
+function hubSubtitle(t: BotsT, needs: number, working: number): string {
   if (needs > 0) return t("{{count}} waiting on you", { count: needs });
   if (working > 0) return t("{{count}} working, nothing needs you", { count: working });
   return t("Nothing needs you right now");
@@ -67,8 +73,8 @@ function hubSubtitle(t: TFunction, needs: number, working: number): string {
 
 /**
  * The Bots home, one column at every width: what needs the person first (answered in place where the
- * host allows), then every Bot as an equal pet card, then team chats, then the tool icons when the
- * side list is hidden. Grouping comes from each bot's own agent status, so it never claims work the
+ * host allows), then every Bot as an equal pet card, then team chats, then the tool icons where no
+ * Bot selector carries them. Grouping comes from each bot's own agent status, so it never claims work the
  * agent has not reported. Counts sit in the subtitle and the section headings.
  */
 export function BotsOverview({
@@ -82,13 +88,16 @@ export function BotsOverview({
   openProject,
   moveProject,
   editProject,
+  pinned = NOBODY,
+  hidden = NOBODY,
+  known = true,
+  approvals,
   tools,
+  footer,
 }: BotsOverviewProps) {
   const styles = useChordsStyles();
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
-  const { width } = useWindowDimensions();
-  const boardHidden = width < BOTS_BOARD_MIN_WIDTH;
   const states = useMascotStates();
   // The project each Bot belongs to, for the message box's Bot list.
   const botGroups = useMemo(() => {
@@ -102,26 +111,17 @@ export function BotsOverview({
   }, [data.projects]);
   const atLimit = data.dots.length >= 64;
   const latestChats = useMemo(() => latestChatsByDot(data.chats), [data.chats]);
-  const preferences = useBotsRosterPreferences();
-  const [showHidden, setShowHidden] = useState(false);
   const bots = useMemo(() => {
-    const standalone = standaloneBots(data);
-    const listed = showHidden
-      ? standalone
-      : standalone.filter((dot) => !preferences.hidden[dot.id]);
-    return orderRosterBots(listed, preferences.pinned);
-  }, [data, preferences.hidden, preferences.pinned, showHidden]);
-  const hiddenCount = useMemo(
-    () => standaloneBots(data).filter((dot) => preferences.hidden[dot.id]).length,
-    [data, preferences.hidden],
-  );
+    const listed = standaloneBots(data).filter((dot) => !hidden.has(dot.id));
+    return orderRosterBots(
+      listed,
+      Object.fromEntries([...pinned].map((id) => [id, true as const])),
+    );
+  }, [data, hidden, pinned]);
   const rosterData = useMemo<DotsData>(
-    () =>
-      showHidden ? data : { ...data, dots: data.dots.filter((dot) => !preferences.hidden[dot.id]) },
-    [data, preferences.hidden, showHidden],
+    () => ({ ...data, dots: data.dots.filter((dot) => !hidden.has(dot.id)) }),
+    [data, hidden],
   );
-  const toggleHidden = useCallback(() => setShowHidden((shown) => !shown), []);
-  const hiddenState = useMemo(() => ({ expanded: showHidden }), [showHidden]);
   const hub = useMemo(
     () => buildHub(bots, states, data.tasks, latestChats),
     [bots, states, data.tasks, latestChats],
@@ -162,9 +162,9 @@ export function BotsOverview({
           <Text accessibilityRole="header" style={styles.overviewTitle}>
             {t("Bots")}
           </Text>
-          {bots.length > 0 && (
+          {known && bots.length > 0 && (
             <Text style={hubStyles.subtitle} testID="bot-hub-subtitle">
-              {hubSubtitle(t, needs, working)}
+              {hubSubtitle(t, needs || (approvals?.count ?? 0), working)}
             </Text>
           )}
         </View>
@@ -175,7 +175,7 @@ export function BotsOverview({
           onPress={newDot}
           disabled={atLimit}
         >
-          {t("bots.newBot", { defaultValue: "New bot" })}
+          {t("New bot")}
         </Button>
       </View>
       {atLimit && (
@@ -194,6 +194,8 @@ export function BotsOverview({
         teams={teams}
         chats={data.chats}
         hasBots={bots.length > 0 || teams.length > 0}
+        known={known}
+        approvals={approvals}
         selectDot={selectDot}
         openProject={openProject}
       />
@@ -216,26 +218,12 @@ export function BotsOverview({
           <Text style={[styles.text, rosterStyles.centered]}>
             {t("Your bots will appear here.")}
           </Text>
-          <Text style={[styles.muted, rosterStyles.centered]}>
-            {t("Create a bot, name it, and choose the context it can use.")}
-          </Text>
+          <Text style={[styles.muted, rosterStyles.centered]}>{t("Create a bot to start.")}</Text>
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} />}
-      {hiddenCount ? (
-        <PressHighlight
-          accessibilityRole="button"
-          accessibilityState={hiddenState}
-          onPress={toggleHidden}
-          style={rosterStyles.hiddenRow}
-          testID="bot-roster-hidden"
-        >
-          <Text style={styles.muted}>
-            {showHidden ? t("Hide hidden bots") : t("Hidden ({{count}})", { count: hiddenCount })}
-          </Text>
-        </PressHighlight>
-      ) : null}
-      {boardHidden && tools && <BotsNavigationFooter tools={tools} />}
+      {footer}
+      {tools && <BotsNavigationFooter tools={tools} />}
     </View>
   );
 }

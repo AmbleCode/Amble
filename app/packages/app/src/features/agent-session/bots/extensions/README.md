@@ -6,7 +6,7 @@
 registration surface, not another plugin loader, editor schema or host service.
 
 The product placements below are wired. Import host adapters, slots and the theme
-hook through `./extensions/index`. `uiux.browser.test.tsx` exercises the real
+hook through `./extensions/index`. Its browser tests exercise the real
 landing, settings, library, document, badge and slash-menu placements; the tests
 here retain the registration, failure-isolation and lifetime contracts.
 

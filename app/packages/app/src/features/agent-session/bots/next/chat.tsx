@@ -1,6 +1,6 @@
 // A Bot's chat in the new Bots layout (`DESIGN.md` §2, §5): the chat's own header (the Bot's face,
-// name and what it is doing, then New chat, its live computer view and its Bot panel), then Amble's canonical
-// chat. Before a chat is sent, that is the same start composer the current layout uses; once a
+// name and what it is doing, then New chat, its computer and its Bot panel), then Amble's canonical
+// chat. Before a chat is sent, that is the Bots start composer; once a
 // conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { BotsBrowserPanelContext } from "../browser-panel";
@@ -58,6 +58,9 @@ import { loadAttention } from "../seams/api/attention";
 import { KINDS } from "../seams/live";
 import { botStatusOf, type BotWaiting } from "./bot-status";
 import type { FrameWidth } from "./frame-model";
+import { ChatHeaderTools, useChatExport } from "./chat-tools";
+import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
+import { coordinatedProject } from "../project-board/model";
 
 const BACK = buttonGlyph(ArrowLeft);
 const WatchIcon = buttonGlyph(MonitorPlay);
@@ -168,6 +171,22 @@ function savedChat(data: DotsData, dotId: string): DotChat | undefined {
   );
 }
 
+/** The saved chat behind a selection, once its computer has linked it. */
+function linkedChatOf(data: DotsData, selection: BotsConversationSelection): DotChat | null {
+  const target = selection.target;
+  if (target?.kind !== "agent") return null;
+  return (
+    data.chats.find(
+      (row) =>
+        row.dotId === selection.dotId &&
+        row.draftId === selection.draftId &&
+        row.serverId === selection.serverId &&
+        row.workspaceId === selection.workspaceId &&
+        row.agentId === target.agentId,
+    ) ?? null
+  );
+}
+
 function selectionOf(data: DotsData, dotId: string): BotsConversationSelection | null {
   return selectionOfChat(savedChat(data, dotId));
 }
@@ -184,7 +203,7 @@ function selectionOfChat(chat: DotChat | undefined): BotsConversationSelection |
   };
 }
 
-/** The computer a Bot's next chat starts on, as the current layout chooses it. */
+/** The computer a Bot's next chat starts on, . */
 function startServerId(dot: Dot, hostId: string | null): string {
   return (
     dot.modelBinding?.serverId ??
@@ -242,8 +261,8 @@ async function saveDraftText(id: string, text: string): Promise<void> {
 }
 
 /**
- * Prepare the Bot's composer draft exactly as the current layout does: the reviewed Bot request,
- * the model or profile intent and the draft's text, then the Bot's held draft id.
+ * Prepare the Bot's composer draft the reviewed Bot request,
+ * the model or profile intent, the instructions and the draft's text, then the Bot's held draft id.
  * Called before the composer accepts a Send; a throw leaves the composer saying why.
  */
 export async function prepareFrameChat(
@@ -300,8 +319,6 @@ export interface BotsChatProps {
   loading?: boolean;
   /** Phones push a chat over the tabs; this goes back to the list. */
   onBack?(): void;
-  /** Opens the current layout at this Bot, where its workspace view still lives. */
-  openInCurrent(botId?: string): void;
   /** Opens the Bot panel for `dotId`, at one part of its settings when `group` is given. */
   showBotPanel(dotId: string, group?: SpecialistSettingsGroup): void;
   /** The Bot panel is open beside or in place of this chat. */
@@ -316,9 +333,56 @@ export interface BotsChatProps {
   onTextRequestApplied?(key: string): void;
 }
 
+/** What the shown chat adds around itself: its export, and what a project's Coordinator changes. */
+function useChatExtras({
+  data,
+  dot,
+  selection,
+  showBotPanel,
+  setSelection,
+}: {
+  data: DotsData;
+  dot: Dot;
+  selection: BotsConversationSelection | null;
+  showBotPanel: BotsChatProps["showBotPanel"];
+  setSelection(next: BotsConversationSelection): void;
+}) {
+  const linkedChat = selection ? linkedChatOf(data, selection) : null;
+  const showChat = useCallback(
+    (chat: DotChat) => {
+      const next = selectionOfChat(chat);
+      if (next) setSelection(next);
+    },
+    [setSelection],
+  );
+  const chatExport = useChatExport({
+    data,
+    dot,
+    chat: linkedChat,
+    showBotPanel,
+    openChat: showChat,
+  });
+  // A Coordinator's model is the project's, not picked per chat.
+  const coordinator = Boolean(coordinatedProject(data, dot.id));
+  const coordinated = coordinator && selection?.target?.kind === "agent";
+  const openSupportingWorkspace = useCallback(
+    (open: () => void) => {
+      if (!selection?.workspaceId) return;
+      const { serverId, workspaceId } = selection;
+      void repository.flush().then(() => {
+        open();
+        navigateToWorkspace({ serverId, workspaceId, preserveFocusedTab: true });
+        return undefined;
+      });
+    },
+    [selection],
+  );
+  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace };
+}
+
 /**
  * One Bot's chat: its header, then the canonical composer or agent panel. The panel is keyed by
- * the draft it shows, as in the current layout, so a new chat starts from a clean editor while an
+ * the draft it shows, so a new chat starts from a clean editor while an
  * open chat keeps its own caret and fullscreen state.
  */
 export function BotsChat({
@@ -328,7 +392,6 @@ export function BotsChat({
   size,
   loading = false,
   onBack,
-  openInCurrent,
   showBotPanel,
   panelOpen = false,
   chatRequest,
@@ -341,7 +404,7 @@ export function BotsChat({
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
     selectionOf(data, dot.id),
   );
-  // A message from Home starts a new chat for this Bot, as the current layout's Home does; it is
+  // A message from Home starts a new chat for this Bot; it is
   // placed in the composer, never sent.
   useEffect(() => {
     if (textRequest) setSelection(null);
@@ -414,8 +477,8 @@ export function BotsChat({
     (group?: SpecialistSettingsGroup) => showBotPanel(dot.id, group),
     [dot.id, showBotPanel],
   );
-  // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, as the
-  // current layout shows it.
+  // Watch: the Bot's computer (its screen, terminal and what it did) beside this chat, inside
+  // this chat.
   const watch = useWatchComputer(data, dot, selection);
   // A transcript card that needs the person in the Bot's browser opens the side pane in place.
   const showWatch = watch.show;
@@ -459,7 +522,11 @@ export function BotsChat({
     [],
   );
   const closeChat = useCallback(() => setSelection(null), []);
-  const openCurrent = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
+  const openWorkspace = useCallback((destination: NewWorkspaceConversationDestination) => {
+    void repository.flush().then(() => navigateToWorkspace(destination));
+  }, []);
+  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace } =
+    useChatExtras({ data, dot, selection, showBotPanel, setSelection });
   const header = useMemo(
     () => (
       <>
@@ -514,6 +581,13 @@ export function BotsChat({
               testID="bots-next-chat-watch"
             />
           ) : null}
+          <ChatHeaderTools
+            action={chatExport.action}
+            data={data}
+            dot={dot}
+            chat={linkedChat}
+            startChat={newChat}
+          />
           <Button
             size="sm"
             variant="ghost"
@@ -525,6 +599,8 @@ export function BotsChat({
           />
         </View>
       </View>
+      {chatExport.notice}
+      {chatExport.space}
       {selection ? (
         <BotsBrowserPanelContext.Provider value={browserPanel}>
           <BotsConversationPanel
@@ -534,7 +610,9 @@ export function BotsChat({
             isCurrent={isCurrentChat}
             onDestination={receivePanelDestination}
             onClose={closeChat}
-            openWorkspace={openCurrent}
+            openWorkspace={openWorkspace}
+            openSupportingWorkspace={openSupportingWorkspace}
+            coordinated={coordinated}
             botName={dot.name}
             readAloud={dot.readAloud === true}
             voice={dot.voice}
@@ -574,7 +652,7 @@ export function BotsChat({
             isCurrent={isCurrentChat}
             onChangeText={changeText}
             onOpenSettings={openSettings}
-            hideModelControls={false}
+            hideModelControls={coordinator}
             textRequest={quickDraft.request}
             onTextRequestApplied={quickDraft.applied}
           />

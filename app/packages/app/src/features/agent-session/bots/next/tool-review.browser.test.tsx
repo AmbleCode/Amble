@@ -1,5 +1,5 @@
 // The tool review in the new Bots layout: each tool of a Bot's connections, with Enabled and Ask
-// first, through Amble's own connections panel and the same host requests the current layout uses.
+// first, through Amble's own connections panel and the same host requests Bots always used.
 // Nothing here is a second mechanism: the requests are the host's connection requests, and adding an
 // app stays in the computer's Connections settings.
 import React, { act } from "react";
@@ -246,7 +246,6 @@ function connectionHost() {
 let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
-const openInCurrent = vi.fn();
 
 function connectionRequests(action?: string): Array<Record<string, unknown>> {
   return sent
@@ -259,7 +258,6 @@ function connectionRequests(action?: string): Array<Record<string, unknown>> {
 beforeEach(() => {
   sent = [];
   features = { botKnowledge: true, botAccess: true, botConnections: true };
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const connections = connectionHost();
   const client = {
@@ -347,12 +345,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -382,7 +375,6 @@ describe("the tool review", () => {
       await expect
         .element(page.getByTestId("bots-next-upkeep-heading"))
         .toHaveTextContent("Writer's tools");
-      expect(openInCurrent).not.toHaveBeenCalled();
       // The read is for the newest linked chat, not the older one.
       await expect.poll(() => connectionRequests("snapshot").length).toBeGreaterThan(0);
       expect(connectionRequests("snapshot").map((request) => request.target)).toEqual(

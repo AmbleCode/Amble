@@ -330,7 +330,7 @@ export function DotSettings({
    * scroll to the foot of the form.
    */
   places?: { routines: ReactElement[]; knowledge: ReactElement[] };
-  /** Shown last, after every section of the form: the new layout's upkeep panels. */
+  /** Shown last, after every section of the form: the upkeep panels. */
   trail?: ReactNode;
 }) {
   const styles = useChordsStyles();

@@ -2,7 +2,7 @@
 // with where each stands for the Bot (the narrowest of the computer's switch and mode and the
 // Bot's own), the Bot's skills are shown and switched through the computer, and nothing here changes a connection:
 // the only request sent to the host's connection settings is the read. Where connections are changed
-// (the Bot's settings, the current layout's tool review) is one press away.
+// (the Bot's settings, the tool review) is one press away.
 import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
@@ -210,7 +210,6 @@ let sent: Array<[string, Record<string, unknown>]> = [];
 let cleanup: (() => Promise<void>) | null = null;
 let features: Record<string, boolean> = {};
 let hostMode: "off" | "ask" | "allowed" = "allowed";
-const openInCurrent = vi.fn();
 
 /** Anything sent to the computer's connection settings besides the read. */
 function connectionWrites(): string[] {
@@ -236,7 +235,6 @@ beforeEach(() => {
   switchedOn.clear();
   hostMode = "allowed";
   features = { botKnowledge: true, botAccess: true };
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   const client = {
     getLastServerInfoMessage: () => ({
@@ -339,12 +337,7 @@ async function mount(width = 1440) {
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <BottomSheetModalProvider>
             <SharedScreenTheme>
-              <BotsFrame
-                data={data}
-                hostId="host"
-                linkedBotId={width < 600 ? "writer" : null}
-                openInCurrent={openInCurrent}
-              />
+              <BotsFrame data={data} hostId="host" linkedBotId={width < 600 ? "writer" : null} />
             </SharedScreenTheme>
           </BottomSheetModalProvider>
         </QueryClientProvider>
@@ -416,13 +409,12 @@ describe("the Apps place", () => {
     await expect.element(page.getByTestId("fake-slack")).toHaveTextContent("host:writer");
   });
 
-  it("opens the review of each tool in place instead of the current layout", async () => {
+  it("opens the review of each tool in place", async () => {
     await openApps();
     await page.getByTestId("bots-next-apps-tools").click();
     await expect
       .element(page.getByTestId("bots-next-upkeep-heading"))
       .toHaveTextContent("Writer's tools");
-    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("opens the Bot's settings at its capabilities to change what it may use", async () => {

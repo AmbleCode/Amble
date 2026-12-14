@@ -1,7 +1,7 @@
-// What Amble adds to Bots, kept in the new layout: Scheduled & activity, Memories & research,
+// What Amble adds to Bots, kept in Bots: Scheduled & activity, Memories & research,
 // Spaces, a live call with the shown Bot, and Backups. Each opens from its own button at the Bot
 // selector's foot; a project's settings open in the Projects place from its heading. Each is the
-// page the current layout shows, mounted on the same reads; nothing here asks a computer for
+// page the shared Bots screens show, mounted on the same reads; nothing here asks a computer for
 // anything new, grants anything or writes anything of its own.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";

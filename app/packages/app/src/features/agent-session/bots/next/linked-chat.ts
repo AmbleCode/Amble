@@ -1,4 +1,4 @@
-// A notification's link to a Bot's conversation, in the new layout.
+// A notification's link to a Bot's conversation.
 import { useEffect, useRef } from "react";
 import { useBotsStrings } from "../kit/strings";
 import type { SpecialistSettingsGroup } from "../dot-home";

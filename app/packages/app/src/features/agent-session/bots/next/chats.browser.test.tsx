@@ -150,7 +150,6 @@ const CHATS = [
 
 let sent: Array<[string, unknown]> = [];
 let cleanup: (() => Promise<void>) | null = null;
-const openInCurrent = vi.fn();
 
 /** Everything sent to the computer that changes or answers something. */
 function writes(): string[] {
@@ -236,7 +235,6 @@ function bind(data: () => DotsData, frame: Partial<SeamHost> = {}) {
 
 beforeEach(() => {
   sent = [];
-  openInCurrent.mockReset();
   setKeyStoreForTests({ getItem: async () => null, setItem: async () => undefined });
   bind(() => device());
 });
@@ -276,7 +274,6 @@ async function mount(
         data={useSyncExternalStore(dotsRepository.subscribe, snapshot, snapshot)}
         hostId="host"
         linkedBotId={null}
-        openInCurrent={openInCurrent}
       />
     );
   }
