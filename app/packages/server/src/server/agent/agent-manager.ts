@@ -183,6 +183,7 @@ import type { TerminalManager } from "../../terminal/terminal-manager.js";
 import {
   AgentTurnStartCanceledError,
   getAgentStreamEventTurnId,
+  turnStoppedEarly,
   type AgentCapabilityFlags,
   type AgentClient,
   type AgentCreateSessionOptions,
@@ -7125,12 +7126,14 @@ export class AgentManager {
     let finalText = "";
     let usage: AgentUsage | undefined;
     let canceled = false;
+    let stoppedEarly: true | undefined;
 
     for await (const event of events) {
       if (event.type === "timeline") {
         timeline.push(event.item);
       } else if (event.type === "turn_completed") {
         usage = event.usage;
+        stoppedEarly = event[turnStoppedEarly];
       } else if (event.type === "turn_failed") {
         throw new Error(this.formatTurnFailedMessage(event));
       } else if (event.type === "turn_canceled") {
@@ -7151,6 +7154,7 @@ export class AgentManager {
       usage,
       timeline,
       canceled,
+      ...(stoppedEarly ? { stoppedEarly } : {}),
     };
   }
 

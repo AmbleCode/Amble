@@ -95,6 +95,7 @@ import type {
 import type { FirstAgentContext, PromptTaskMode } from "@getpaseo/protocol/messages";
 
 const SCHEDULE_TICK_INTERVAL_MS = 1000;
+const SCHEDULE_TURN_STOPPED_EARLY = "SCHEDULE_RUN_STOPPED_EARLY: The turn stopped early.";
 
 /** `atReset` follows a chat's connection, so it needs that chat as its target. */
 function assertCadenceTarget(cadence: StoredSchedule["cadence"], target: ScheduleTarget): void {
@@ -1931,6 +1932,7 @@ ${options.eventContext}`,
     if (receipt.status !== "recorded") throw new Error("SCHEDULE_RUN_OUTCOME_UNAVAILABLE");
     if (receipt.terminal === "turn_canceled") throw new Error("SCHEDULE_RUN_CANCELED");
     if (receipt.terminal === "turn_failed") throw new Error("SCHEDULE_RUN_FAILED");
+    if (receipt.stoppedEarly) throw new Error(SCHEDULE_TURN_STOPPED_EARLY);
   }
 
   private async existingAgentRunAdmission(
@@ -2293,6 +2295,7 @@ ${options.eventContext}`,
       const waitResult = await this.agentManager.waitForAgentEvent(agent.id, {
         waitForActive: true,
       });
+      if (result.stoppedEarly) throw new Error(SCHEDULE_TURN_STOPPED_EARLY);
       if (result.canceled) {
         throw new Error(`Scheduled agent ${agent.id} was canceled`);
       }
