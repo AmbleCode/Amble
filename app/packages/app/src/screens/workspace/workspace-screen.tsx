@@ -4498,7 +4498,8 @@ function WorkspaceScreenContent({
     return (
       <ExplorerFrame
         presentation={isMobile ? "overlay" : "dock"}
-        isWorkspaceActive={isRouteFocused}
+        // A beside workspace keeps its Explorer live while the other one has focus.
+        isWorkspaceActive={isRouteVisible}
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
         minWidth={explorerMinWidth}
@@ -4515,7 +4516,7 @@ function WorkspaceScreenContent({
     uiTabs,
     normalizedServerId,
     normalizedWorkspaceId,
-    isRouteFocused,
+    isRouteVisible,
     isPaneRouteFocused,
     effectivePaneFocusSuspended,
     isExplorerSidebarShowing,
