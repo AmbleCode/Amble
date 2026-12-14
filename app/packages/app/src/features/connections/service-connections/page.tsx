@@ -33,6 +33,7 @@ import {
   useAgentApps,
   type AgentApps,
 } from "@/features/connections/connectors";
+import { AccessOverview } from "./access-overview";
 import { ConnectedList } from "./connected-list";
 import { useConnectedItems, type ConnectedItems } from "./use-connected-items";
 import { connectedEmptyKey, useConnectedView } from "./use-connected-view";
@@ -1081,6 +1082,9 @@ function ServiceConnectionsGate({ serverId, view, onView, setup }: ServiceConnec
           </SettingsCard>
         </SettingsSection>
       </AllOnly>
+      <AllOnly view={view}>
+        <AccessOverview serverId={serverId} connections={null} agentApps={agentApps} />
+      </AllOnly>
       <AppDirectory
         view={view}
         onView={onView}
@@ -1655,6 +1659,13 @@ function ServiceConnectionsContent({ serverId, view, onView, setup }: ServiceCon
 
   return (
     <View testID="service-connections-page">
+      <AllOnly view={view}>
+        <AccessOverview
+          serverId={serverId}
+          connections={supported && !isLoading && !isError && isConnected ? all : null}
+          agentApps={agentApps}
+        />
+      </AllOnly>
       {accountNotice ? accountState : null}
       <AppDirectory
         view={view}

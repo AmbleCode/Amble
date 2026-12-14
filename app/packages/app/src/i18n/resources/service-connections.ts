@@ -35,6 +35,45 @@ export interface ServiceConnectionsCopy {
   };
   card: Record<"vendorBy" | "connectTo", string>;
   sections: Record<"chatApps", string>;
+  overview: Record<
+    | "connected"
+    | "starters"
+    | "noneConnected"
+    | "canRead"
+    | "token"
+    | "connectedUnread"
+    | "peerProject"
+    | "signedInOnly"
+    | "signInAgain"
+    | "toolsAttention"
+    | "tools"
+    | "toolsPlain"
+    | "on"
+    | "off"
+    | "triggerLabel"
+    | "aBot"
+    | "tokenHolder"
+    | "ownSlack"
+    | "approved"
+    | "approvedOrPaired"
+    | "toolFree"
+    | "slackProjects"
+    | "project"
+    | "bot"
+    | "peerLabel"
+    | "peerWho"
+    | "sourceTriggers"
+    | "sourceSlack"
+    | "sourceChat"
+    | "sourcePeers"
+    | "noStarters"
+    | "unread"
+    | "howTo"
+    | "access"
+    | "loading"
+    | "refresh",
+    string
+  >;
   sheet: Record<"authorizationOnly", string>;
   /** Capability line for services that authorize read-only provider access. */
   capabilities: Record<
@@ -129,6 +168,50 @@ const en: ServiceConnectionsCopy = {
   card: { vendorBy: "by {{vendor}}", connectTo: "Connect {{service}}" },
   noInstalled: "No connections yet",
   sections: { chatApps: "Amble in your chat apps" },
+  overview: {
+    connected: "Connected",
+    starters: "What can start an agent",
+    noneConnected: "Nothing is connected yet.",
+    connectedUnread: "Some connections were not checked, so this list may be incomplete.",
+    canRead:
+      "Agents can read from it through Amble. Amble does not change or send anything with this sign-in.",
+    token:
+      "Uses a saved token. Amble’s reading tools use it; what else it allows is set by the token itself.",
+    signedInOnly: "Signed in. Agents cannot read from it yet.",
+    signInAgain: "The sign-in ran out. Sign in again before agents can read it.",
+    toolsAttention: "Its agent tools need attention and cannot be used.",
+    tools: "Agents can use its tools: {{actions}}.",
+    toolsPlain: "Agents can use its tools.",
+    on: "On",
+    off: "Off",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "A Bot",
+    tokenHolder: "Anyone holding its token can start it.",
+    ownSlack: "Only your own Slack account.",
+    approved: "Approved senders: {{count}}.",
+    approvedOrPaired: "Approved senders: {{count}}, plus anyone you approve with a pairing code.",
+    toolFree: "General chat has no tools.",
+    slackProjects:
+      "Channels tied to a project: {{count}}. Usual permission rules apply; you may be able to approve requests from Slack.",
+    project:
+      "Works in a project under its usual permission rules. The sender may be able to approve requests from the chat.",
+    peerProject: "Works in a project under its usual permission rules.",
+    bot: "Goes to one of your Bots’ conversations. It asks before acting, and approvals are not offered in chat.",
+    peerLabel: "Agent peer: {{name}}",
+    peerWho: "Anyone holding this peer's token.",
+    sourceTriggers: "event triggers",
+    sourceSlack: "Slack",
+    sourceChat: "chat apps",
+    sourcePeers: "agent peers",
+    noStarters: "No event trigger, chat app or agent peer can start an agent.",
+    unread: "Not checked, so this list may be incomplete: {{sources}}.",
+    howTo:
+      "Add event triggers in a Bot’s settings and chat apps below. Scheduled tasks and Bot responsibilities also start agents and are not listed here.",
+    access:
+      'A triggered Bot works with its conversation\'s own access, including any sign-ins on this computer. "Only look and tell me" is an instruction to the Bot, not a lock.',
+    loading: "Checking what can start an agent…",
+    refresh: "Refresh",
+  },
   sheet: {
     authorizationOnly:
       "Amble saves this authorization on this computer. Reading this service's content is not available yet.",
@@ -303,6 +386,49 @@ const ar: ServiceConnectionsCopy = {
   card: { vendorBy: "بواسطة {{vendor}}", connectTo: "الاتصال بـ {{service}}" },
   noInstalled: "لا توجد اتصالات بعد",
   sections: { chatApps: "Amble في تطبيقات المحادثة" },
+  overview: {
+    connected: "المتصلة",
+    starters: "ما الذي يمكنه تشغيل وكيل",
+    noneConnected: "لا يوجد شيء متصل بعد.",
+    connectedUnread: "لم تُفحص بعض الاتصالات، لذا قد تكون هذه القائمة غير مكتملة.",
+    canRead: "يمكن للوكلاء القراءة منه عبر Amble. لا يغيّر Amble شيئًا ولا يرسل شيئًا بتسجيل الدخول هذا.",
+    token:
+      "يستخدم رمزًا محفوظًا. تستخدمه أدوات القراءة في Amble، أما ما يسمح به غير ذلك فيحدده الرمز نفسه.",
+    signedInOnly: "تم تسجيل الدخول. لا يمكن للوكلاء القراءة منه بعد.",
+    signInAgain: "انتهت صلاحية تسجيل الدخول. سجّل الدخول مجددًا ليتمكن الوكلاء من القراءة.",
+    toolsAttention: "أدوات الوكيل فيه تحتاج إلى انتباه ولا يمكن استخدامها.",
+    tools: "يمكن للوكلاء استخدام أدواته: {{actions}}.",
+    toolsPlain: "يمكن للوكلاء استخدام أدواته.",
+    on: "مفعّل",
+    off: "متوقف",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Bot",
+    tokenHolder: "يمكن لأي شخص يملك رمزه تشغيله.",
+    ownSlack: "حساب Slack الخاص بك فقط.",
+    approved: "المرسلون المعتمدون: {{count}}.",
+    approvedOrPaired: "المرسلون المعتمدون: {{count}}، إضافة إلى من توافق عليه برمز اقتران.",
+    toolFree: "الدردشة العامة بلا أدوات.",
+    slackProjects:
+      "القنوات المرتبطة بمشروع: {{count}}. تسري قواعد الأذونات المعتادة، وقد تتمكن من الموافقة على الطلبات من Slack.",
+    project:
+      "يعمل في مشروع وفق قواعد الأذونات المعتادة. قد يتمكن المرسل من الموافقة على الطلبات من المحادثة.",
+    peerProject: "يعمل في مشروع وفق قواعد الأذونات المعتادة.",
+    bot: "يصل إلى محادثة أحد البوتات لديك. يطلب الإذن قبل التنفيذ، ولا تُعرض الموافقات في الدردشة.",
+    peerLabel: "وكيل نظير: {{name}}",
+    peerWho: "أي شخص يملك رمز هذا النظير.",
+    sourceTriggers: "مشغّلات الأحداث",
+    sourceSlack: "Slack",
+    sourceChat: "تطبيقات المحادثة",
+    sourcePeers: "الوكلاء النظراء",
+    noStarters: "لا يمكن لأي مشغّل أحداث أو تطبيق دردشة أو وكيل نظير بدء وكيل.",
+    unread: "لم يتم التحقق مما يلي، لذا قد تكون القائمة ناقصة: {{sources}}.",
+    howTo:
+      "أضف مشغّلات الأحداث من إعدادات البوت، وتطبيقات الدردشة أدناه. المهام المجدولة ومسؤوليات البوتات تبدأ وكلاء أيضًا ولا تظهر هنا.",
+    access:
+      "يعمل الـ Bot المُشغَّل بصلاحيات محادثته، بما في ذلك أي تسجيلات دخول على هذا الكمبيوتر. عبارة «انظر فقط وأخبرني» تعليمة للـ Bot وليست قفلًا.",
+    loading: "جارٍ التحقق مما يمكنه تشغيل وكيل…",
+    refresh: "تحديث",
+  },
   sheet: {
     authorizationOnly:
       "يحفظ Amble هذا التفويض على هذا الكمبيوتر. قراءة محتوى هذه الخدمة غير متاحة بعد.",
@@ -455,6 +581,52 @@ const es: ServiceConnectionsCopy = {
   card: { vendorBy: "por {{vendor}}", connectTo: "Conectar {{service}}" },
   noInstalled: "Aún no hay conexiones",
   sections: { chatApps: "Amble en tus apps de mensajería" },
+  overview: {
+    connected: "Conectado",
+    starters: "Qué puede iniciar un agente",
+    noneConnected: "Aún no hay nada conectado.",
+    connectedUnread:
+      "No se comprobaron algunas conexiones, así que esta lista puede estar incompleta.",
+    canRead:
+      "Los agentes pueden leer a través de Amble. Amble no cambia ni envía nada con este inicio de sesión.",
+    token:
+      "Usa un token guardado. Las herramientas de lectura de Amble lo usan; lo demás que permite lo define el propio token.",
+    signedInOnly: "Sesión iniciada. Los agentes aún no pueden leer de aquí.",
+    signInAgain: "La sesión caducó. Vuelve a iniciarla para que los agentes puedan leer.",
+    toolsAttention: "Sus herramientas para agentes requieren atención y no se pueden usar.",
+    tools: "Los agentes pueden usar sus herramientas: {{actions}}.",
+    toolsPlain: "Los agentes pueden usar sus herramientas.",
+    on: "Activado",
+    off: "Desactivado",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Un Bot",
+    tokenHolder: "Cualquiera que tenga su token puede iniciarlo.",
+    ownSlack: "Solo tu propia cuenta de Slack.",
+    approved: "Remitentes aprobados: {{count}}.",
+    approvedOrPaired:
+      "Remitentes aprobados: {{count}}, más quien apruebes con un código de vinculación.",
+    toolFree: "El chat general no tiene herramientas.",
+    slackProjects:
+      "Canales vinculados a un proyecto: {{count}}. Se aplican las reglas de permisos habituales; puede que apruebes solicitudes desde Slack.",
+    project:
+      "Trabaja en un proyecto con sus reglas de permisos habituales. Quien escribe puede llegar a aprobar solicitudes desde el chat.",
+    peerProject: "Trabaja en un proyecto con sus reglas de permisos habituales.",
+    bot: "Va a la conversación de uno de tus Bots. Pregunta antes de actuar y en el chat no se ofrecen aprobaciones.",
+    peerLabel: "Agente par: {{name}}",
+    peerWho: "Cualquiera que tenga el token de este par.",
+    sourceTriggers: "disparadores de eventos",
+    sourceSlack: "Slack",
+    sourceChat: "apps de mensajería",
+    sourcePeers: "agentes pares",
+    noStarters: "Ningún activador de eventos, app de chat ni agente par puede iniciar un agente.",
+    unread: "Sin comprobar, así que la lista puede estar incompleta: {{sources}}.",
+    howTo:
+      "Añade activadores de eventos en los ajustes de un Bot y apps de chat más abajo. Las tareas programadas y las responsabilidades de los Bots también inician agentes y no aparecen aquí.",
+    access:
+      "Un Bot activado trabaja con el acceso de su conversación, incluidas las sesiones iniciadas en este equipo. «Solo mirar y avisarme» es una instrucción para el Bot, no un bloqueo.",
+    loading: "Comprobando qué puede iniciar un agente…",
+    refresh: "Actualizar",
+  },
   sheet: {
     authorizationOnly:
       "Amble guarda esta autorización en este ordenador. Leer el contenido de este servicio aún no está disponible.",
@@ -615,6 +787,53 @@ const fr: ServiceConnectionsCopy = {
   card: { vendorBy: "par {{vendor}}", connectTo: "Connecter {{service}}" },
   noInstalled: "Aucune connexion pour l'instant",
   sections: { chatApps: "Amble dans vos applications de messagerie" },
+  overview: {
+    connected: "Connecté",
+    starters: "Ce qui peut démarrer un agent",
+    noneConnected: "Rien n'est encore connecté.",
+    connectedUnread:
+      "Certaines connexions n’ont pas été vérifiées : cette liste est peut-être incomplète.",
+    canRead:
+      "Les agents peuvent y lire via Amble. Amble ne modifie et n’envoie rien avec cette connexion.",
+    token:
+      "Utilise un jeton enregistré. Les outils de lecture d’Amble s’en servent ; ce qu’il permet d’autre dépend du jeton lui-même.",
+    signedInOnly: "Connexion établie. Les agents ne peuvent pas encore y lire.",
+    signInAgain: "La connexion a expiré. Reconnectez-vous pour que les agents puissent lire.",
+    toolsAttention: "Ses outils pour agents demandent votre attention et sont inutilisables.",
+    tools: "Les agents peuvent utiliser ses outils : {{actions}}.",
+    toolsPlain: "Les agents peuvent utiliser ses outils.",
+    on: "Activé",
+    off: "Désactivé",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Un Bot",
+    tokenHolder: "Quiconque détient son jeton peut le démarrer.",
+    ownSlack: "Uniquement votre propre compte Slack.",
+    approved: "Expéditeurs approuvés : {{count}}.",
+    approvedOrPaired:
+      "Expéditeurs approuvés : {{count}}, plus toute personne que vous approuvez avec un code d'appairage.",
+    toolFree: "La discussion générale n'a aucun outil.",
+    slackProjects:
+      "Canaux liés à un projet : {{count}}. Les règles d’autorisation habituelles s’appliquent ; vous pouvez parfois approuver depuis Slack.",
+    project:
+      "Travaille dans un projet avec ses règles d’autorisation habituelles. L’expéditeur peut parfois approuver des demandes depuis la discussion.",
+    peerProject: "Travaille dans un projet avec ses règles d’autorisation habituelles.",
+    bot: "Va à la conversation de l’un de vos Bots. Il demande avant d’agir, et aucune approbation n’est proposée dans la discussion.",
+    peerLabel: "Agent pair : {{name}}",
+    peerWho: "Quiconque détient le jeton de ce pair.",
+    sourceTriggers: "déclencheurs d'événements",
+    sourceSlack: "Slack",
+    sourceChat: "applications de messagerie",
+    sourcePeers: "agents pairs",
+    noStarters:
+      "Aucun déclencheur, aucune application de discussion ni aucun agent pair ne peut lancer un agent.",
+    unread: "Non vérifié, la liste est peut-être incomplète : {{sources}}.",
+    howTo:
+      "Ajoutez des déclencheurs dans les réglages d’un Bot et des applications de discussion ci-dessous. Les tâches planifiées et les responsabilités des Bots lancent aussi des agents et ne figurent pas ici.",
+    access:
+      "Un Bot déclenché travaille avec les accès de sa conversation, y compris les connexions de cet ordinateur. « Seulement regarder et me prévenir » est une consigne pour le Bot, pas un verrou.",
+    loading: "Recherche de ce qui peut démarrer un agent…",
+    refresh: "Actualiser",
+  },
   sheet: {
     authorizationOnly:
       "Amble enregistre cette autorisation sur cet ordinateur. La lecture du contenu de ce service n'est pas encore disponible.",
@@ -776,6 +995,52 @@ const ja: ServiceConnectionsCopy = {
   card: { vendorBy: "{{vendor}} 提供", connectTo: "{{service}} を接続" },
   noInstalled: "まだ接続がありません",
   sections: { chatApps: "チャットアプリで使う Amble" },
+  overview: {
+    connected: "接続済み",
+    starters: "エージェントを開始できるもの",
+    noneConnected: "まだ何も接続されていません。",
+    connectedUnread: "一部の接続を確認できていないため、この一覧は不完全な可能性があります。",
+    canRead:
+      "エージェントは Amble を通じて読み取れます。Amble はこのサインインで何も変更・送信しません。",
+    token:
+      "保存したトークンを使用します。Amble の読み取りツールがこれを使います。それ以外に何ができるかはトークン自体で決まります。",
+    signedInOnly: "サインイン済みです。エージェントはまだ読み取れません。",
+    signInAgain:
+      "サインインの期限が切れました。再度サインインするまでエージェントは読み取れません。",
+    toolsAttention: "エージェント用ツールは対応が必要で、使用できません。",
+    tools: "エージェントはこのツールを使えます: {{actions}}。",
+    toolsPlain: "エージェントはこのツールを使えます。",
+    on: "オン",
+    off: "オフ",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Bot",
+    tokenHolder: "トークンを持つ人は誰でも開始できます。",
+    ownSlack: "自分の Slack アカウントのみ。",
+    approved: "承認済みの送信者: {{count}}。",
+    approvedOrPaired: "承認済みの送信者: {{count}}。ペアリングコードで承認した人も含まれます。",
+    toolFree: "一般チャットではツールを使えません。",
+    slackProjects:
+      "プロジェクトに紐づくチャンネル: {{count}}。通常の権限ルールが適用され、Slack からリクエストを承認できる場合があります。",
+    project:
+      "通常の権限ルールのもとでプロジェクト内で作業します。送信者がチャットからリクエストを承認できる場合があります。",
+    peerProject: "通常の権限ルールのもとでプロジェクト内で作業します。",
+    bot: "いずれかの Bot の会話に届きます。Bot は実行前に確認し、チャットでは承認できません。",
+    peerLabel: "ピアエージェント: {{name}}",
+    peerWho: "このピアのトークンを持つ人。",
+    sourceTriggers: "イベントトリガー",
+    sourceSlack: "Slack",
+    sourceChat: "チャットアプリ",
+    sourcePeers: "ピアエージェント",
+    noStarters:
+      "エージェントを起動できるイベントトリガー、チャットアプリ、ピアエージェントはありません。",
+    unread: "未確認のため、一覧が不完全な可能性があります: {{sources}}。",
+    howTo:
+      "イベントトリガーは Bot の設定で、チャットアプリは下で追加します。スケジュールされたタスクと Bot の担当業務もエージェントを起動しますが、ここには表示されません。",
+    access:
+      "起動された Bot は、このコンピューターのサインインを含め、その会話が持つアクセス権で動作します。「確認して知らせるだけ」は Bot への指示であり、制限ではありません。",
+    loading: "エージェントを開始できるものを確認しています…",
+    refresh: "更新",
+  },
   sheet: {
     authorizationOnly:
       "Amble はこの承認をこのコンピューターに保存します。このサービスの内容の読み取りはまだ利用できません。",
@@ -929,6 +1194,50 @@ const ko: ServiceConnectionsCopy = {
   card: { vendorBy: "{{vendor}} 제공", connectTo: "{{service}} 연결" },
   noInstalled: "아직 연결이 없습니다",
   sections: { chatApps: "채팅 앱에서 사용하는 Amble" },
+  overview: {
+    connected: "연결됨",
+    starters: "에이전트를 시작할 수 있는 것",
+    noneConnected: "아직 연결된 것이 없습니다.",
+    connectedUnread: "일부 연결을 확인하지 못해 이 목록이 완전하지 않을 수 있습니다.",
+    canRead:
+      "에이전트가 Amble를 통해 읽을 수 있습니다. Amble는 이 로그인으로 아무것도 변경하거나 보내지 않습니다.",
+    token:
+      "저장된 토큰을 사용합니다. Amble의 읽기 도구가 이 토큰을 쓰며, 그 밖에 허용되는 범위는 토큰 자체에 따라 정해집니다.",
+    signedInOnly: "로그인했습니다. 에이전트는 아직 읽을 수 없습니다.",
+    signInAgain: "로그인이 만료되었습니다. 다시 로그인해야 에이전트가 읽을 수 있습니다.",
+    toolsAttention: "에이전트 도구에 조치가 필요하여 사용할 수 없습니다.",
+    tools: "에이전트가 이 도구를 사용할 수 있습니다: {{actions}}.",
+    toolsPlain: "에이전트가 이 도구를 사용할 수 있습니다.",
+    on: "켜짐",
+    off: "꺼짐",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Bot",
+    tokenHolder: "토큰을 가진 사람은 누구나 시작할 수 있습니다.",
+    ownSlack: "본인의 Slack 계정만 가능합니다.",
+    approved: "승인된 발신자: {{count}}.",
+    approvedOrPaired: "승인된 발신자: {{count}}, 그리고 페어링 코드로 승인한 사람.",
+    toolFree: "일반 채팅에는 도구가 없습니다.",
+    slackProjects:
+      "프로젝트에 연결된 채널: {{count}}. 평소의 권한 규칙이 적용되며, Slack에서 요청을 승인할 수 있는 경우가 있습니다.",
+    project:
+      "평소의 권한 규칙에 따라 프로젝트에서 작업합니다. 보낸 사람이 채팅에서 요청을 승인할 수 있는 경우가 있습니다.",
+    peerProject: "평소의 권한 규칙에 따라 프로젝트에서 작업합니다.",
+    bot: "내 Bot 중 하나의 대화로 전달됩니다. Bot은 실행 전에 확인을 요청하며, 채팅에서는 승인할 수 없습니다.",
+    peerLabel: "피어 에이전트: {{name}}",
+    peerWho: "이 피어의 토큰을 가진 사람.",
+    sourceTriggers: "이벤트 트리거",
+    sourceSlack: "Slack",
+    sourceChat: "채팅 앱",
+    sourcePeers: "피어 에이전트",
+    noStarters: "에이전트를 시작할 수 있는 이벤트 트리거, 채팅 앱, 피어 에이전트가 없습니다.",
+    unread: "확인하지 못해 목록이 불완전할 수 있습니다: {{sources}}.",
+    howTo:
+      "이벤트 트리거는 Bot 설정에서, 채팅 앱은 아래에서 추가하세요. 예약 작업과 Bot 담당 업무도 에이전트를 시작하지만 여기에는 표시되지 않습니다.",
+    access:
+      "트리거된 Bot은 이 컴퓨터의 로그인을 포함해 해당 대화의 접근 권한으로 작업합니다. ‘확인하고 알려 주기만’은 Bot에 대한 지시이며 잠금이 아닙니다.",
+    loading: "에이전트를 시작할 수 있는 것을 확인하는 중…",
+    refresh: "새로 고침",
+  },
   sheet: {
     authorizationOnly:
       "Amble는 이 승인을 이 컴퓨터에 저장합니다. 이 서비스의 콘텐츠 읽기는 아직 제공되지 않습니다.",
@@ -1081,6 +1390,52 @@ const ptBR: ServiceConnectionsCopy = {
   card: { vendorBy: "por {{vendor}}", connectTo: "Conectar {{service}}" },
   noInstalled: "Ainda não há conexões",
   sections: { chatApps: "Amble nos seus apps de mensagens" },
+  overview: {
+    connected: "Conectado",
+    starters: "O que pode iniciar um agente",
+    noneConnected: "Nada conectado ainda.",
+    connectedUnread:
+      "Algumas conexões não foram verificadas, então esta lista pode estar incompleta.",
+    canRead:
+      "Os agentes podem ler por meio do Amble. O Amble não altera nem envia nada com este login.",
+    token:
+      "Usa um token salvo. As ferramentas de leitura do Amble o utilizam; o que mais ele permite é definido pelo próprio token.",
+    signedInOnly: "Sessão iniciada. Os agentes ainda não podem ler daqui.",
+    signInAgain: "A sessão expirou. Entre novamente para que os agentes possam ler.",
+    toolsAttention: "As ferramentas para agentes precisam de atenção e não podem ser usadas.",
+    tools: "Os agentes podem usar as ferramentas: {{actions}}.",
+    toolsPlain: "Os agentes podem usar as ferramentas.",
+    on: "Ativado",
+    off: "Desativado",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Um Bot",
+    tokenHolder: "Qualquer pessoa com o token pode iniciar.",
+    ownSlack: "Somente a sua própria conta do Slack.",
+    approved: "Remetentes aprovados: {{count}}.",
+    approvedOrPaired:
+      "Remetentes aprovados: {{count}}, além de quem você aprovar com um código de pareamento.",
+    toolFree: "O chat geral não tem ferramentas.",
+    slackProjects:
+      "Canais vinculados a um projeto: {{count}}. Valem as regras de permissão habituais; você pode conseguir aprovar pedidos pelo Slack.",
+    project:
+      "Trabalha em um projeto com as regras de permissão habituais. O remetente pode conseguir aprovar pedidos pelo chat.",
+    peerProject: "Trabalha em um projeto com as regras de permissão habituais.",
+    bot: "Vai para a conversa de um dos seus Bots. Ele pergunta antes de agir, e não há aprovações pelo chat.",
+    peerLabel: "Agente par: {{name}}",
+    peerWho: "Qualquer pessoa com o token desse par.",
+    sourceTriggers: "gatilhos de eventos",
+    sourceSlack: "Slack",
+    sourceChat: "apps de mensagens",
+    sourcePeers: "agentes pares",
+    noStarters: "Nenhum gatilho de evento, app de chat ou agente par pode iniciar um agente.",
+    unread: "Não verificado, então a lista pode estar incompleta: {{sources}}.",
+    howTo:
+      "Adicione gatilhos de evento nas configurações de um Bot e apps de chat abaixo. Tarefas agendadas e responsabilidades de Bots também iniciam agentes e não aparecem aqui.",
+    access:
+      'Um Bot acionado trabalha com o acesso da própria conversa, incluindo os logins deste computador. "Só olhar e me avisar" é uma instrução para o Bot, não uma trava.',
+    loading: "Verificando o que pode iniciar um agente…",
+    refresh: "Atualizar",
+  },
   sheet: {
     authorizationOnly:
       "O Amble salva esta autorização neste computador. A leitura do conteúdo deste serviço ainda não está disponível.",
@@ -1241,6 +1596,51 @@ const ru: ServiceConnectionsCopy = {
   card: { vendorBy: "от {{vendor}}", connectTo: "Подключить {{service}}" },
   noInstalled: "Подключений пока нет",
   sections: { chatApps: "Amble в приложениях чата" },
+  overview: {
+    connected: "Подключено",
+    starters: "Что может запустить агента",
+    noneConnected: "Пока ничего не подключено.",
+    connectedUnread: "Некоторые подключения не проверены, поэтому список может быть неполным.",
+    canRead:
+      "Агенты могут читать данные через Amble. С этим входом Amble ничего не меняет и не отправляет.",
+    token:
+      "Используется сохранённый токен. Им пользуются инструменты чтения Amble; что ещё он позволяет, определяет сам токен.",
+    signedInOnly: "Вход выполнен. Агенты пока не могут читать отсюда.",
+    signInAgain: "Срок входа истёк. Войдите снова, чтобы агенты могли читать.",
+    toolsAttention: "Инструменты для агентов требуют внимания и недоступны.",
+    tools: "Агенты могут использовать инструменты: {{actions}}.",
+    toolsPlain: "Агенты могут использовать инструменты.",
+    on: "Включено",
+    off: "Выключено",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Bot",
+    tokenHolder: "Запустить может любой, у кого есть токен.",
+    ownSlack: "Только ваш собственный аккаунт Slack.",
+    approved: "Одобренные отправители: {{count}}.",
+    approvedOrPaired:
+      "Одобренные отправители: {{count}}, а также те, кого вы одобрите кодом сопряжения.",
+    toolFree: "В общем чате нет инструментов.",
+    slackProjects:
+      "Каналов, связанных с проектом: {{count}}. Действуют обычные правила разрешений; иногда запросы можно одобрить из Slack.",
+    project:
+      "Работает в проекте по обычным правилам разрешений. Отправитель иногда может одобрять запросы прямо из чата.",
+    peerProject: "Работает в проекте по обычным правилам разрешений.",
+    bot: "Попадает в разговор одного из ваших ботов. Бот спрашивает перед действием, а одобрить из чата нельзя.",
+    peerLabel: "Агент-партнёр: {{name}}",
+    peerWho: "Любой, у кого есть токен этого партнёра.",
+    sourceTriggers: "триггеры событий",
+    sourceSlack: "Slack",
+    sourceChat: "приложения чата",
+    sourcePeers: "агенты-партнёры",
+    noStarters: "Ни триггер событий, ни чат, ни агент-партнёр не могут запустить агента.",
+    unread: "Не проверено, поэтому список может быть неполным: {{sources}}.",
+    howTo:
+      "Триггеры событий добавляются в настройках бота, чаты — ниже. Запланированные задачи и обязанности ботов тоже запускают агентов и здесь не показаны.",
+    access:
+      "Запущенный Bot работает с доступом своего разговора, включая входы на этом компьютере. «Только посмотреть и сообщить» — это указание Bot, а не блокировка.",
+    loading: "Проверяем, что может запустить агента…",
+    refresh: "Обновить",
+  },
   sheet: {
     authorizationOnly:
       "Amble сохраняет это разрешение на этом компьютере. Чтение содержимого этой службы пока недоступно.",
@@ -1401,6 +1801,51 @@ const uk: ServiceConnectionsCopy = {
   card: { vendorBy: "від {{vendor}}", connectTo: "Підключити {{service}}" },
   noInstalled: "Підключень ще немає",
   sections: { chatApps: "Amble у застосунках чату" },
+  overview: {
+    connected: "Підключено",
+    starters: "Що може запустити агента",
+    noneConnected: "Поки нічого не підключено.",
+    connectedUnread: "Деякі підключення не перевірено, тому список може бути неповним.",
+    canRead:
+      "Агенти можуть читати дані через Amble. З цим входом Amble нічого не змінює й не надсилає.",
+    token:
+      "Використовується збережений токен. Ним користуються інструменти читання Amble; що ще він дозволяє, визначає сам токен.",
+    signedInOnly: "Вхід виконано. Агенти ще не можуть читати звідси.",
+    signInAgain: "Термін входу минув. Увійдіть знову, щоб агенти могли читати.",
+    toolsAttention: "Інструменти для агентів потребують уваги й недоступні.",
+    tools: "Агенти можуть використовувати інструменти: {{actions}}.",
+    toolsPlain: "Агенти можуть використовувати інструменти.",
+    on: "Увімкнено",
+    off: "Вимкнено",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "Bot",
+    tokenHolder: "Запустити може будь-хто, хто має токен.",
+    ownSlack: "Лише ваш власний обліковий запис Slack.",
+    approved: "Схвалені відправники: {{count}}.",
+    approvedOrPaired:
+      "Схвалені відправники: {{count}}, а також ті, кого ви схвалите кодом сполучення.",
+    toolFree: "У загальному чаті немає інструментів.",
+    slackProjects:
+      "Каналів, пов’язаних із проєктом: {{count}}. Діють звичайні правила дозволів; інколи запити можна схвалити зі Slack.",
+    project:
+      "Працює в проєкті за звичайними правилами дозволів. Відправник інколи може схвалювати запити прямо з чату.",
+    peerProject: "Працює в проєкті за звичайними правилами дозволів.",
+    bot: "Потрапляє в розмову одного з ваших ботів. Бот питає перед дією, а схвалити з чату не можна.",
+    peerLabel: "Агент-партнер: {{name}}",
+    peerWho: "Будь-хто, хто має токен цього партнера.",
+    sourceTriggers: "тригери подій",
+    sourceSlack: "Slack",
+    sourceChat: "застосунки чату",
+    sourcePeers: "агенти-партнери",
+    noStarters: "Жоден тригер подій, чат чи агент-партнер не може запустити агента.",
+    unread: "Не перевірено, тож список може бути неповним: {{sources}}.",
+    howTo:
+      "Тригери подій додаються в налаштуваннях бота, чати — нижче. Заплановані завдання та обов’язки ботів теж запускають агентів і тут не показані.",
+    access:
+      "Запущений Bot працює з доступом своєї розмови, зокрема з входами на цьому комп'ютері. «Лише подивитися й повідомити» — це вказівка для Bot, а не блокування.",
+    loading: "Перевіряємо, що може запустити агента…",
+    refresh: "Оновити",
+  },
   sheet: {
     authorizationOnly:
       "Amble зберігає цей дозвіл на цьому комп'ютері. Читання вмісту цієї служби ще недоступне.",
@@ -1557,6 +2002,46 @@ const zhCN: ServiceConnectionsCopy = {
   card: { vendorBy: "来自 {{vendor}}", connectTo: "连接 {{service}}" },
   noInstalled: "尚无连接",
   sections: { chatApps: "在聊天应用中使用 Amble" },
+  overview: {
+    connected: "已连接",
+    starters: "哪些可以启动代理",
+    noneConnected: "尚未连接任何内容。",
+    connectedUnread: "部分连接未检查，因此此列表可能不完整。",
+    canRead: "智能体可以通过 Amble 读取。Amble 不会用此登录更改或发送任何内容。",
+    token: "使用已保存的令牌。Amble 的读取工具会使用它；它还允许什么由令牌本身决定。",
+    signedInOnly: "已登录。代理暂时还无法读取。",
+    signInAgain: "登录已过期。请重新登录，代理才能读取。",
+    toolsAttention: "它的代理工具需要处理，目前无法使用。",
+    tools: "代理可以使用它的工具：{{actions}}。",
+    toolsPlain: "代理可以使用它的工具。",
+    on: "开",
+    off: "关",
+    triggerLabel: "{{name}} · {{bot}}",
+    aBot: "某个 Bot",
+    tokenHolder: "持有其令牌的任何人都可以启动。",
+    ownSlack: "仅限你自己的 Slack 账号。",
+    approved: "已批准的发送者：{{count}}。",
+    approvedOrPaired: "已批准的发送者：{{count}}，以及你通过配对码批准的人。",
+    toolFree: "普通聊天没有任何工具。",
+    slackProjects: "关联到项目的频道：{{count}}。适用常规权限规则；你有时可以在 Slack 中批准请求。",
+    project: "按常规权限规则在项目中工作。发送者有时可以在聊天中批准请求。",
+    peerProject: "按常规权限规则在项目中工作。",
+    bot: "发送到你的某个 Bot 的对话。它执行前会先询问，聊天中不提供批准。",
+    peerLabel: "对等代理：{{name}}",
+    peerWho: "持有该对等方令牌的任何人。",
+    sourceTriggers: "事件触发器",
+    sourceSlack: "Slack",
+    sourceChat: "聊天应用",
+    sourcePeers: "对等代理",
+    noStarters: "没有任何事件触发器、聊天应用或对等智能体可以启动智能体。",
+    unread: "以下内容未检查，列表可能不完整：{{sources}}。",
+    howTo:
+      "在 Bot 设置中添加事件触发器，在下方添加聊天应用。定时任务和 Bot 职责也会启动智能体，此处未列出。",
+    access:
+      "被触发的 Bot 使用其对话本身的访问权限工作，包括这台电脑上的任何登录。“仅查看并告诉我”是给 Bot 的指示，而不是限制。",
+    loading: "正在检查哪些可以启动代理…",
+    refresh: "刷新",
+  },
   sheet: {
     authorizationOnly: "Amble 将此授权保存在这台电脑上。目前还无法读取此服务的内容。",
   },
