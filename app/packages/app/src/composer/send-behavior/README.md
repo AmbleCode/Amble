@@ -43,12 +43,6 @@ The placement hook owns and disposes its observers and scheduled frame. Hidden
 retained panes keep their last measurement. Keyboard focus follows the selector
 when its placement changes, without taking focus from the editor.
 
-The 0.2.5 composer temporarily rendered only the inline group, which left the
-collapsed selector unavailable when free width was insufficient. The shared
-composer hosts all three measured presentations again: the tab-accessible inline
-group, the anchored menu, and the collapsed selector over the editor surface.
-Preference, submission and draft ownership are unchanged.
-
 ## Preference scope
 
 Composer selections update the saved device preference through `useAppSettings`, shared by
