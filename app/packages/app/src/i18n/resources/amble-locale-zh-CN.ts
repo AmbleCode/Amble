@@ -2557,7 +2557,6 @@ export const zhCNLocalePorted = {
       terminal: "终端",
       terminalDescription: "运行命令或打开空白 shell。",
     },
-    title: "新建",
     create: "创建",
     isolation: {
       local: "本地",

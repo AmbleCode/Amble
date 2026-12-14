@@ -2625,7 +2625,6 @@ export const arLocalePorted = {
       terminal: "طرفية",
       terminalDescription: "نفّذ أمرًا أو افتح صدفة فارغة.",
     },
-    title: "جديد",
     create: "يخلق",
     isolation: {
       local: "محلي",

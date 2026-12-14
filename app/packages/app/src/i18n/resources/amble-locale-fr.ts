@@ -2294,7 +2294,6 @@ export const frLocalePorted = {
       terminal: "Terminal",
       terminalDescription: "Exécutez une commande ou ouvrez un shell vide.",
     },
-    title: "Nouveau",
     create: "Créer",
     fields: {
       host: "Hôte",

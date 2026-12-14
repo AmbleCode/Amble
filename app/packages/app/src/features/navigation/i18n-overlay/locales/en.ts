@@ -317,7 +317,6 @@ export const enDelta = {
     },
   },
   newWorkspace: {
-    title: "New",
     intents: {
       label: "How to start",
       change: "Chat",
