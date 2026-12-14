@@ -584,3 +584,49 @@ test.each([390, 960])("the Keychain row fits %i px with its action reachable", a
   expect(document.body.scrollWidth).toBeLessThanOrEqual(width);
   await page.screenshot({ path: `__screenshots__/keychain-row-${width}.png` });
 });
+
+test.each([
+  { width: 390, theme: "dark" as const },
+  { width: 960, theme: "light" as const },
+])("asks how to sign in to Claude and Codex at $width px", async ({ width, theme }) => {
+  const props = screenProps();
+  const screen = {
+    ...props.screen,
+    flows: { ...props.screen.flows, signInCliAgents: ["claude", "codex"] as const },
+  };
+  await mount(width, theme);
+  host.client = {
+    providerPool: async (input) => {
+      host.requests.push(input);
+      return unifiedSnapshot();
+    },
+  };
+  await act(async () =>
+    mounted!.root.render(
+      <GestureHandlerRootView>
+        <BottomSheetModalProvider>
+          <CredentialPoolSection key="u" serverId="u" screen={screen} />
+        </BottomSheetModalProvider>
+      </GestureHandlerRootView>,
+    ),
+  );
+  await page.getByRole("button", { name: "Add account" }).click();
+  await page.getByTestId("credential-pool-choose-claude").click();
+  await expect.element(page.getByTestId("credential-pool-choose-claude-method-cli")).toBeVisible();
+  await expect.element(page.getByTestId("credential-pool-choose-claude-method-code")).toBeVisible();
+  // Asking starts no sign-in.
+  expect(host.requests.some((request) => request.operation === "login-start")).toBe(false);
+  // Let the sheet finish entering before it is photographed.
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  await page.screenshot({ path: `__screenshots__/sign-in-method-${width}.png` });
+  await page.getByTestId("credential-pool-choose-claude-method-cli").click();
+  await expect.poll(() => props.calls).toContain("cli:claude");
+  expect(host.requests.some((request) => request.operation === "login-start")).toBe(false);
+
+  await page.getByRole("button", { name: "Add account" }).click();
+  await page.getByTestId("credential-pool-choose-codex").click();
+  await page.getByTestId("credential-pool-choose-codex-method-code").click();
+  await expect
+    .poll(() => host.requests.filter((request) => request.operation === "login-start"))
+    .toMatchObject([{ provider: "openai-codex" }]);
+});
