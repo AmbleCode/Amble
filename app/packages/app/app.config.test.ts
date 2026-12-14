@@ -330,7 +330,7 @@ describe("F-Droid shared-root Android autolinking", () => {
 
   async function runPrebuildAndroidAutolinkingMods(appDir: string, fdroidFlag: string | undefined) {
     const { execFileSync } = await import("node:child_process");
-    const env = { ...process.env, APP_VARIANT: "development" };
+    const env: NodeJS.ProcessEnv = { ...process.env, APP_VARIANT: "development" };
     if (fdroidFlag === undefined) {
       delete env.PASEO_FDROID_BUILD;
     } else {

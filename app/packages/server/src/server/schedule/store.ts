@@ -10,7 +10,7 @@ import {
   type StoredSchedule,
 } from "@getpaseo/protocol/schedule/types";
 import { writeJsonFileAtomic } from "../atomic-file.js";
-import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
+import { classifyCorruptContent, quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
 
 export class InvalidScheduleIdError extends Error {
   constructor(id: string) {
@@ -262,7 +262,13 @@ export class ScheduleStore {
             this.quarantinedFileCount += 1;
             return null;
           }
-          return { filePath, version, parsed, retryQuarantine: /^\0+$/.test(content) };
+          return {
+            filePath,
+            version,
+            parsed,
+            retryQuarantine:
+              !parsed.success && classifyCorruptContent(Buffer.from(content)) !== null,
+          };
         }),
     ).then((items) => items.filter((item) => item !== null));
     const schedules: StoredSchedule[] = [];

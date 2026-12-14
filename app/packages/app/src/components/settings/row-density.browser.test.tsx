@@ -2,7 +2,7 @@
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { View } from "react-native";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Button } from "@/components/ui/button";
 import {
   SettingsCard,
@@ -11,6 +11,13 @@ import {
   SettingsRow,
   SettingsSwitch,
 } from "@/components/settings";
+
+vi.mock("lucide-react-native", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lucide-react-native")>()),
+  ChevronRight: ({ size }: { size: number }) => (
+    <span data-testid="settings-chevron" style={{ display: "block", width: size, height: size }} />
+  ),
+}));
 
 let root: Root | null = null;
 let container: HTMLDivElement | null = null;
@@ -59,7 +66,7 @@ function mountRows() {
 }
 
 function chevronOf(testID: string): DOMRect {
-  const chevron = element(testID).querySelector("svg");
+  const chevron = element(testID).querySelector('[data-testid="settings-chevron"]');
   if (!chevron) throw new Error(`Missing chevron in ${testID}`);
   return chevron.getBoundingClientRect();
 }

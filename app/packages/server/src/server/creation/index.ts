@@ -86,8 +86,7 @@ export class CreationService {
       if (record && record.fingerprint !== fingerprint)
         throw new Error(`${input.kind}_request_key_conflict`);
       if (running && record) return { completion: running, snapshot: record.snapshot };
-      if (record && !running) await this.adoptSavedAgent(identity, record, input);
-      if (record?.snapshot.phase === "completed") await this.validateCompleted(record.snapshot);
+      if (record) await this.recoverStoredCreation(identity, record, input);
       if (record?.snapshot.phase === "completed" || record?.snapshot.outcomeUnknown) {
         return { completion: Promise.resolve(record.snapshot), snapshot: record.snapshot };
       }
@@ -251,6 +250,15 @@ export class CreationService {
     }
     checkpoint(record.snapshot.phase);
     return record.snapshot;
+  }
+
+  private async recoverStoredCreation(
+    identity: string,
+    record: Record,
+    input: CreationInput,
+  ): Promise<void> {
+    await this.adoptSavedAgent(identity, record, input);
+    if (record.snapshot.phase === "completed") await this.validateCompleted(record.snapshot);
   }
 
   /**
