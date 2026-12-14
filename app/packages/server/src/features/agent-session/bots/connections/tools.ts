@@ -1,3 +1,4 @@
+import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
 import { z } from "zod";
 import { BotConnectionsRequestSchema } from "@getpaseo/protocol/bot-connections";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
@@ -13,6 +14,8 @@ export interface BotsConnectionToolPort {
   service: BotsConnectionsService;
   resolveAccess(callerAgentId: string): Promise<BotsConnectionsAccess | null>;
 }
+const denialText = (code: string) =>
+  code === "BOT_CONNECTIONS_DENIED" ? `${code}: ${SPACE_ACCESS_NEEDED}` : code;
 /** A mediated canonical gateway, never provider-native external MCP or an owner-policy editor. */
 export function registerBotsConnectionToolsInScope(
   scope: { callerAgentId?: string; agentSchemas?: boolean; voiceOnly?: boolean },
@@ -63,7 +66,7 @@ export function registerBotsConnectionToolsInScope(
         const code =
           error instanceof BotsConnectionsError ? error.code : "BOT_CONNECTIONS_UNAVAILABLE";
         return {
-          content: [{ type: "text", text: code }],
+          content: [{ type: "text", text: denialText(code) }],
           structuredContent: { code },
           isError: true,
         };
@@ -185,7 +188,7 @@ export function registerBotsConnectionToolsInScope(
           const code =
             error instanceof BotsConnectionsError ? error.code : "BOT_CONNECTIONS_UNAVAILABLE";
           return {
-            content: [{ type: "text", text: code }],
+            content: [{ type: "text", text: denialText(code) }],
             structuredContent: { code },
             isError: true,
           };

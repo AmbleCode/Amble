@@ -7,6 +7,8 @@ import {
 } from "../../../../integrations/public-pages/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { SPACE_ACCESS_NEEDED } from "../pages/access-hint.js";
+import { BotsKnowledgeError } from "../knowledge/contracts.js";
 import { registerBotsTopicSearchTool, type BotsResearchTopicSearchPort } from "./search.js";
 export type { BotsResearchTopicSearchPort } from "./search.js";
 export {
@@ -41,6 +43,9 @@ function researchOutcome(
 
 function researchErrorCode(error: unknown, signal: AbortSignal): string {
   if (signal.aborted) return "BOT_RESEARCH_CANCELLED";
+  // The permission check reads the Bot's knowledge binding, so its refusal is a research refusal.
+  if (error instanceof BotsKnowledgeError && error.code === "BOT_KNOWLEDGE_DENIED")
+    return "BOT_RESEARCH_DENIED";
   return error instanceof Error && /^BOT_RESEARCH_[A-Z_]+$/.test(error.message)
     ? error.message
     : "BOT_RESEARCH_UNAVAILABLE";
@@ -148,8 +153,9 @@ export function registerBotsResearchToolsInScope(
         };
       } catch (error) {
         const code = researchErrorCode(error, signal);
+        const text = code === "BOT_RESEARCH_DENIED" ? `${code}: ${SPACE_ACCESS_NEEDED}` : code;
         return {
-          content: [{ type: "text", text: code }],
+          content: [{ type: "text", text }],
           structuredContent: { code },
           isError: true,
         };

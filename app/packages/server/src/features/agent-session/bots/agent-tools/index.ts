@@ -33,6 +33,7 @@ export { createGrantSpaceApplier } from "./space-grant.js";
 export { createFileSpaceCreatorStore, type SpaceCreatorStore } from "./space-creators.js";
 export { createPageBindingSync, type PageBindingSync } from "./page-binding-sync.js";
 export { createSpaceAccessFollow, watchTurnEnds } from "./space-access-follow.js";
+export { readRecordedBots } from "./recorded-bots.js";
 export {
   applyChatRunSchedule,
   ensureAlwaysOn,
