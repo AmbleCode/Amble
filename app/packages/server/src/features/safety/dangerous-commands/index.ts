@@ -11,4 +11,4 @@ export type {
   DangerousCommandPolicySessionPorts,
 } from "./settings.js";
 export type { FloorMode, FloorPolicySnapshot, SaveFloorModeResult } from "./floor.js";
-export { isFlooredBash } from "./is-floored.js";
+export { isFlooredBash, isFlooredRequest } from "./is-floored.js";

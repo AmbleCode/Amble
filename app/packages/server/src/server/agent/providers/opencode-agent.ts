@@ -176,6 +176,7 @@ import {
   type OpenCodePermissionRule,
   type OpenCodeProviderOptions,
 } from "./opencode/options.js";
+import { isFlooredRequest } from "../../../features/safety/dangerous-commands/index.js";
 
 function formatOpenCodeEventStreamDiagnostics(diagnostics: OpenCodeEventStreamDiagnostics): string {
   return [
@@ -6270,7 +6271,7 @@ class OpenCodeAgentSession implements AgentSession {
     request: AgentPermissionRequest,
     directory: string,
   ): Promise<boolean> {
-    if (!this.autoAcceptEnabled || request.kind !== "tool") {
+    if (!this.autoAcceptEnabled || request.kind !== "tool" || isFlooredRequest(request)) {
       return false;
     }
 

@@ -193,6 +193,23 @@ describe("request annotation", () => {
     ).toBeNull();
   });
 
+  // OpenCode names the command only in `patterns`, one entry per chained command.
+  it("reads an OpenCode shell request that carries its command as patterns", () => {
+    const request = {
+      id: "per_1",
+      provider: "opencode",
+      name: "shell",
+      kind: "tool" as const,
+      input: { patterns: ["cd /tmp", "shutdown /s /t 3600"] },
+      detail: { type: "unknown" as const, input: { permission: "shell" }, output: null },
+    };
+    expect(shellCommandOf(request)).toBe("cd /tmp\nshutdown /s /t 3600");
+    applyDangerousCommandFloor(request);
+    expect(request).toMatchObject({ metadata: { dangerousCommand: { tier: "hardline" } } });
+    // The patterns of another tool are paths, not commands.
+    expect(shellCommandOf({ ...request, name: "external_directory" })).toBeNull();
+  });
+
   it("forces a one-time prompt with a reason for a hardline command", () => {
     const verdict = assessCommand("sudo rm -rf /", DEFAULT_FLOOR_POLICY)!;
     const annotated = annotateRequest(bashRequest("sudo rm -rf /"), verdict);
