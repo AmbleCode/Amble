@@ -35,6 +35,7 @@ import {
   DetachedPanelsReturnButton,
   openDetachedWorkspaceTab,
   reattachWorkspaceTabs,
+  removeMovedTab,
   useWorkspaceFileSplitDragging,
   useWorkspaceWindowTabDragging,
 } from "@/workspace-tabs";
@@ -2428,11 +2429,7 @@ function WorkspaceScreenContent({
           tab,
           fileDraft,
           returnPlacement: { paneId: pane.id, index: pane.tabIds.indexOf(tabId) },
-          removeSource: () => {
-            if (tab.target.kind === "agent")
-              hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-            closeWorkspaceTab(persistenceKey, tabId);
-          },
+          removeSource: () => removeMovedTab(persistenceKey, tab),
           restoreSource: () =>
             restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tabId)),
         };
@@ -2460,15 +2457,7 @@ function WorkspaceScreenContent({
         cancelDetachedWorkspaceDestination(destinationToken);
       }
     },
-    [
-      hideWorkspaceAgent,
-      normalizedServerId,
-      normalizedWorkspaceId,
-      persistenceKey,
-      restoreMovedTab,
-      t,
-      toast,
-    ],
+    [normalizedServerId, normalizedWorkspaceId, persistenceKey, restoreMovedTab, t, toast],
   );
 
   const handleReattachPanels = useCallback(async () => {
@@ -2493,11 +2482,7 @@ function WorkspaceScreenContent({
         tab,
         fileDraft,
         modifiedWithoutDraft: attributes.modified && !fileDraft?.draft,
-        removeSource: () => {
-          if (tab.target.kind === "agent")
-            hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-          closeWorkspaceTab(persistenceKey, tab.tabId);
-        },
+        removeSource: () => removeMovedTab(persistenceKey, tab),
         restoreSource: () =>
           restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tab.tabId)),
       };
@@ -2526,15 +2511,7 @@ function WorkspaceScreenContent({
     } catch {
       toast.error(t("workspace.tabs.toasts.failedToReattach"));
     }
-  }, [
-    persistenceKey,
-    normalizedServerId,
-    normalizedWorkspaceId,
-    hideWorkspaceAgent,
-    restoreMovedTab,
-    toast,
-    t,
-  ]);
+  }, [persistenceKey, normalizedServerId, normalizedWorkspaceId, restoreMovedTab, toast, t]);
 
   const confirmDiscardModifiedTab = useCallback(
     async (tabId: string): Promise<boolean> => {

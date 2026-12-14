@@ -126,6 +126,7 @@ for (const platform of ["win32", "darwin"] as const) {
       title: "Keep in main window",
     });
     let child: Page | null = null;
+    let childLoad: Promise<unknown> | null = null;
     const daemonStarts: string[] = [];
     const windowActions: string[] = [];
     const bridge = async (owner: Page, action: string, value: unknown) => {
@@ -144,7 +145,8 @@ for (const platform of ["win32", "darwin"] as const) {
           (childAction: string, childValue: unknown) => bridge(detached, childAction, childValue),
         );
         await installWindowBridge(child, request.token, platform);
-        await child.goto(new URL(request.route, page.url()).href);
+        childLoad = child.goto(new URL(request.route, page.url()).href);
+        await childLoad;
       }
       if (action === "reattach")
         await page.evaluate((returnValue) => {
@@ -188,7 +190,10 @@ for (const platform of ["win32", "darwin"] as const) {
       animations: "disabled",
     });
     await moveToWindow.click();
-    await expect.poll(() => Boolean(child)).toBe(true);
+    // A second window downloads the development bundle again, so wait for its page to load
+    // before expecting anything on it.
+    await expect.poll(() => Boolean(childLoad)).toBe(true);
+    await childLoad;
     const detached = child as unknown as Page;
     try {
       await detached.setViewportSize({ width: 1000, height: 760 });
