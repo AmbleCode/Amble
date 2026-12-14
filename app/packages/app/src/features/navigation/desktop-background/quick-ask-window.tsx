@@ -143,7 +143,7 @@ const styles = StyleSheet.create((theme) => ({
     paddingStart: theme.spacing[1],
     paddingVertical: theme.spacing[2],
     // The row carries the focus border. `outlineWidth` alone leaves the browser's own ring.
-    ...(isWeb ? { outlineStyle: "none" } : null),
+    ...(isWeb ? ({ outlineStyle: "none" } as object) : null),
   },
   hint: {
     paddingStart: theme.spacing[1],

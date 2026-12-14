@@ -718,7 +718,7 @@ const styles = StyleSheet.create((theme) => ({
   selected: { borderColor: theme.colors.borderAccent },
   // Text waiting for approval wraps, so none of it sits off screen on a phone.
   wrapped: {
-    ...(isWeb ? { whiteSpace: "pre-wrap", overflowWrap: "anywhere" } : null),
+    ...(isWeb ? ({ whiteSpace: "pre-wrap", overflowWrap: "anywhere" } as object) : null),
   },
   sources: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   sourceCard: { flexBasis: 150, flexGrow: 1 },
