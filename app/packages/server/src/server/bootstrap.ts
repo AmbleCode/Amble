@@ -305,7 +305,7 @@ import { describeHookWorkspace } from "./plugins/lifecycle/index.js";
 import express from "express";
 import { createServer as createHTTPServer, type IncomingMessage, type ServerResponse } from "http";
 import { constants, existsSync, unlinkSync } from "fs";
-import { mkdir, open, realpath, rm, stat } from "fs/promises";
+import { mkdir, open, rm, stat } from "fs/promises";
 import { openDownloadFile, downloadFileRevision } from "./file-explorer/service.js";
 import { HttpResourceBudget } from "./http-resource-budget.js";
 import { createFileDownloadHandler } from "../features/file-previews/file-download-redemption/index.js";
@@ -581,10 +581,7 @@ import { createWebUiMiddleware } from "./web-ui.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
 import { createGitMutationService } from "./session/git-mutation/git-mutation-service.js";
 import { workspaceIdsOnCheckout } from "./workspace-directory.js";
-import {
-  configureGitProcessPolicy,
-  configureGitRepositoryDiscoveryBoundary,
-} from "../utils/run-git-command.js";
+import { configureGitProcessPolicy } from "../utils/run-git-command.js";
 import { resolveGitProcessPolicy } from "../utils/git-process-scheduler.js";
 import { resolveFirstAgentPromptTitle } from "./agent/create-agent-title.js";
 import {
@@ -1047,14 +1044,6 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
   return initialConfig;
 }
 
-/** Git run inside the Amble home does not pick up a repository from above it. */
-async function boundGitDiscovery(paseoHome: string): Promise<void> {
-  if (!path.isAbsolute(paseoHome)) return;
-  configureGitRepositoryDiscoveryBoundary(
-    await realpath(paseoHome).catch(() => path.resolve(paseoHome)),
-  );
-}
-
 export async function createPaseoDaemon(
   config: PaseoDaemonConfig,
   rootLogger: Logger,
@@ -1077,7 +1066,6 @@ export async function createPaseoDaemon(
     );
   });
   await mkdir(config.paseoHome, { recursive: true });
-  await boundGitDiscovery(config.paseoHome);
   // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
   await migrateLegacyBotsData(config.paseoHome, logger);
   // The recovery itself reports no time; the daemon notes when it learned of it.
