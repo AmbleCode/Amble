@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -29,11 +30,14 @@ function anchorPropsFor(url: string) {
   return { href: url };
 }
 
-function renderAnchor(link: { url: string; sourceType?: "markdown" | "text" | "inline-code" }) {
+function renderAnchor(
+  link: { url: string; sourceType?: "markdown" | "text" | "inline-code" },
+  onClick?: () => void,
+) {
   if (!Link) {
     throw new Error("Expected a web link renderer");
   }
-  const anchorProps = anchorPropsFor(link.url);
+  const anchorProps = { ...anchorPropsFor(link.url), ...(onClick ? { onClick } : {}) };
   const client = new QueryClient();
   act(() =>
     root.render(
@@ -89,4 +93,44 @@ it("renders a pending streaming link as a non-interactive link-styled span", () 
   expect(span?.textContent).toBe("Paseo docs");
   expect(span?.style.color).toBe("rgb(56, 189, 248)");
   expect(span?.style.overflowWrap).toBe("anywhere");
+});
+
+function middleClick(anchor: HTMLAnchorElement): boolean {
+  // False once the link's own handler has cancelled the browser's default.
+  let allowed = true;
+  act(() => {
+    allowed = anchor.dispatchEvent(
+      new MouseEvent("auxclick", { bubbles: true, cancelable: true, button: 1 }),
+    );
+  });
+  return allowed;
+}
+
+it.each(["https://example.com/page", "http://localhost:3000/"])(
+  "leaves a middle-click on %s to the browser",
+  (url) => {
+    expect(middleClick(renderAnchor({ url }))).toBe(true);
+  },
+);
+
+it.each(["src/index.ts", "file:///C:/notes.txt", "C:/notes.txt", "vscode://open?x=1"])(
+  "does nothing on a middle-click on %s",
+  (url) => {
+    expect(middleClick(renderAnchor({ url }))).toBe(false);
+  },
+);
+
+it("opens a middle-clicked web address in the desktop app the way a click does", () => {
+  const opened: string[] = [];
+  const host = window as unknown as { ambleDesktop?: unknown };
+  host.ambleDesktop = {};
+  try {
+    const anchor = renderAnchor({ url: "https://example.com/page" }, () =>
+      opened.push("https://example.com/page"),
+    );
+    expect(middleClick(anchor)).toBe(false);
+    expect(opened).toEqual(["https://example.com/page"]);
+  } finally {
+    delete host.ambleDesktop;
+  }
 });

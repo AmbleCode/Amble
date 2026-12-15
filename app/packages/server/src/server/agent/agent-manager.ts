@@ -9972,6 +9972,17 @@ export class AgentManager {
     });
   }
 
+  /**
+   * The reply written since the latest prompt, or null when there is none. Read through the
+   * timeline queue, so rows still being written are included.
+   */
+  async getReplySinceLatestPrompt(agentId: string): Promise<string | null> {
+    if (!(await this.timeline.describe({ agentId }))) return null;
+    const { rows } = await this.timeline.fetch({ agentId }, { direction: "tail", limit: 200 });
+    const prompt = rows.findLastIndex((row) => row.item.type === "user_message");
+    return lastAssistantMessageText(rows.slice(prompt + 1));
+  }
+
   async getLastAssistantMessage(
     agentId: string,
     cursor?: AgentCompletionCursor | null,

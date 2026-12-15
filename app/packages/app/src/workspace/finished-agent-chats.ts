@@ -24,6 +24,11 @@ interface WorkspaceChatInput {
   hasRunningSubagents: boolean;
 }
 
+/** Archiving a chat stops its background work, including work waiting for its next run. */
+function hasBackgroundWork(agent: Agent): boolean {
+  return (agent.backgroundWork?.count ?? 0) > 0;
+}
+
 /** Follow attachment rather than workspace placement, including nested children. */
 function agentsWithRunningSubagents(input: FinishedWorkspaceChatsInput): ReadonlySet<string> {
   const parents = new Set<string>();
@@ -38,7 +43,8 @@ function agentsWithRunningSubagents(input: FinishedWorkspaceChatsInput): Readonl
   for (const agent of input.agents.values()) {
     if (agent.archivedAt) continue;
     const status = workspaceAgentStatus(agent);
-    if (status === "running" || status === "initializing") addAncestors(agent.parentAgentId);
+    if (status === "running" || status === "initializing" || hasBackgroundWork(agent))
+      addAncestors(agent.parentAgentId);
   }
   for (const parentId of input.runningProviderParentAgentIds ?? []) addAncestors(parentId);
   return parents;
@@ -48,12 +54,16 @@ function agentsWithRunningSubagents(input: FinishedWorkspaceChatsInput): Readonl
  * A finished workspace chat is a root agent of that workspace that is idle or closed and that the
  * sidebar would show as done: no open turn, no pending permission, and no unread attention.
  * Archived agents and same-workspace subagents are excluded — subagents live in their parent's
- * track. Attached running or initializing descendants keep their parent open. Recent activity
+ * track. A chat with background work stays open, as does the parent of one. Attached running or
+ * initializing descendants keep their parent open. Recent activity
  * must have been quiet for the full idle grace period, even if a turn is temporarily closed.
  */
 function finishedWorkspaceChatEligibleAt(input: WorkspaceChatInput): number | null {
   const { agent, parentAgent, workspaceId } = input;
   if (agent.archivedAt || agent.workspaceId !== workspaceId || input.hasRunningSubagents) {
+    return null;
+  }
+  if (hasBackgroundWork(agent)) {
     return null;
   }
   if (!isWorkspaceRootAgent(agent, parentAgent)) {

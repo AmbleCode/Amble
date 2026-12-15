@@ -476,6 +476,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/markdown/link-text.tsx`
 - `packages/app/src/components/markdown/renderer.test.ts`
 - `packages/app/src/components/markdown/renderer.tsx`
+- `packages/app/src/components/markdown/renderers.web.browser.test.tsx`
 - `packages/app/src/components/markdown/renderers.web.tsx`
 - `packages/app/src/components/markdown/source.ts`
 - `packages/app/src/components/material-file-icons.ts`
@@ -1379,6 +1380,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/client.ts`
 - `packages/cli/src/utils/command-options.ts`
 - `packages/cli/src/utils/daemon-target.test.ts`
+- `packages/cli/src/utils/paths.ts`
 - `packages/cli/src/utils/provider-model.ts`
 - `packages/cli/tests/03-daemon.test.ts`
 - `packages/cli/tests/07-agent-stop.test.ts`
