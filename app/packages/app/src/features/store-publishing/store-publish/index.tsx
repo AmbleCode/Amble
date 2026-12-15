@@ -442,37 +442,39 @@ function SearchableBranchSelect({
     [leading],
   );
   return (
-    <View ref={anchorRef} collapsable={false} style={styles.branchAnchor}>
-      <Pressable
-        disabled={disabled}
-        onPress={handleOpen}
-        accessibilityRole="button"
-        accessibilityLabel={t("storePublish.branch.chooseLabel")}
-        testID="store-publish-branch-trigger"
-        style={styles.branchTrigger}
-      >
-        <ThemedGitBranch size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
-        <Text style={styles.branchValue} numberOfLines={1}>
-          {branch ?? t("storePublish.branch.choose")}
-        </Text>
-        <ThemedChevronDown size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
-      </Pressable>
-      <Combobox
-        options={options}
-        value={branch ?? ""}
-        onSelect={onSelectBranch}
-        searchable
-        placeholder={t("storePublish.branch.choose")}
-        searchPlaceholder={t("storePublish.branch.searchPlaceholder")}
-        emptyText={t("storePublish.branch.noMatch")}
-        title={t("storePublish.branch.chooseLabel")}
-        open={open}
-        onOpenChange={setOpen}
-        anchorRef={anchorRef}
-        desktopPlacement="bottom-start"
-        desktopMinWidth={280}
-        renderOption={renderOption}
-      />
+    <View style={styles.branchRow}>
+      <View ref={anchorRef} collapsable={false} style={styles.branchAnchor}>
+        <Pressable
+          disabled={disabled}
+          onPress={handleOpen}
+          accessibilityRole="button"
+          accessibilityLabel={t("storePublish.branch.chooseLabel")}
+          testID="store-publish-branch-trigger"
+          style={styles.branchTrigger}
+        >
+          <ThemedGitBranch size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
+          <Text style={styles.branchValue} numberOfLines={1}>
+            {branch ?? t("storePublish.branch.choose")}
+          </Text>
+          <ThemedChevronDown size={ICON_SIZE.sm} uniProps={mutedColorMapping} />
+        </Pressable>
+        <Combobox
+          options={options}
+          value={branch ?? ""}
+          onSelect={onSelectBranch}
+          searchable
+          placeholder={t("storePublish.branch.choose")}
+          searchPlaceholder={t("storePublish.branch.searchPlaceholder")}
+          emptyText={t("storePublish.branch.noMatch")}
+          title={t("storePublish.branch.chooseLabel")}
+          open={open}
+          onOpenChange={setOpen}
+          anchorRef={anchorRef}
+          desktopPlacement="bottom-start"
+          desktopMinWidth={280}
+          renderOption={renderOption}
+        />
+      </View>
     </View>
   );
 }
@@ -2475,9 +2477,15 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     color: theme.colors.statusDanger,
   },
-  branchAnchor: {
+  // A row, so the button is as wide as its contents and still shrinks to the
+  // space left after the indent.
+  branchRow: {
+    flexDirection: "row",
     marginLeft: theme.spacing[12],
-    alignSelf: "flex-start",
+  },
+  branchAnchor: {
+    flexShrink: 1,
+    minWidth: 0,
   },
   branchTrigger: {
     flexDirection: "row",
@@ -2490,8 +2498,10 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.borderAccent,
     backgroundColor: theme.colors.surface1,
   },
+  // No `flex: 1` here: the button is as wide as its contents, and on phones a zero
+  // flex basis gives the branch name no width at all. Shrinking still truncates it.
   branchValue: {
-    flex: 1,
+    flexShrink: 1,
     minWidth: 0,
     fontSize: theme.fontSize.sm,
     color: theme.colors.foreground,
