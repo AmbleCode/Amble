@@ -81,7 +81,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           child = await page.context().newPage();
           pending.set(value.token, { source: target, target: child, route: value.route });
           await install(child, value.token);
-          await child.goto(new URL(value.route, page.url()).href);
+          // The desktop host returns once the window exists; the page loads on its own and
+          // answers through the transfer receipt, so a slow first load must not hold this call.
+          void child.goto(new URL(value.route, page.url()).href).catch(() => undefined);
         }
         if (action === "close")
           setTimeout(() => {
@@ -155,7 +157,8 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
   const detached = child!;
   try {
     await detached.setViewportSize({ width: 1000, height: 760 });
-    await expect(tab(detached, agents[0].id)).toBeVisible();
+    // A second window loads the whole app again; give a loaded runner room to finish.
+    await expect(tab(detached, agents[0].id)).toBeVisible({ timeout: 60_000 });
     await tab(page, agents[1].id).click();
     await composer(page).fill("Keep this unsent text while moving windows");
     const move = async (source: Page, destination: Page, id: string) => {

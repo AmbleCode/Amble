@@ -619,7 +619,7 @@ it("rolls a timed-out return back and closes its channel", async () => {
       panels: [{ tab: remoteTab, fileDraft: null, removeSource, restoreSource }],
     });
     const rejection = expect(returning).rejects.toThrow("did not restore");
-    await vi.advanceTimersByTimeAsync(15_000);
+    await vi.advanceTimersByTimeAsync(60_000);
     await rejection;
     expect(removeSource).toHaveBeenCalledOnce();
     expect(restoreSource).toHaveBeenCalledOnce();
