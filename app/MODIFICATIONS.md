@@ -199,6 +199,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-workspace.spec.ts`
 - `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
+- `packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
 - `packages/app/e2e/browser/tool-call-overview-sheet.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
