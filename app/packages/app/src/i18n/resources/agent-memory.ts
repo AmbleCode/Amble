@@ -3,7 +3,6 @@ import type { SupportedLocale } from "../locales";
 // Settings > this computer > Memory: what agents remember between chats.
 const en = {
   title: "Memory",
-  info: "What agents remember between chats on this computer, shared by every provider and account. A new chat starts with a copy. Shared chats, limited-access devices and chat apps don’t get it, and each Bot keeps its own.",
   enabled: "Agent notes",
   enabledHint: "Facts about this computer, your projects and lessons agents learned.",
   profile: "About you",
@@ -34,7 +33,6 @@ type Copy = typeof en;
 
 const es: Copy = {
   title: "Memoria",
-  info: "Lo que los agentes recuerdan entre chats en este equipo, compartido por todos los proveedores y cuentas. Cada chat nuevo empieza con una copia. No la reciben los chats compartidos, los dispositivos con acceso limitado ni las apps de mensajería, y cada Bot tiene la suya.",
   enabled: "Notas del agente",
   enabledHint: "Datos sobre este equipo, tus proyectos y lo que los agentes han aprendido.",
   profile: "Sobre ti",
@@ -63,7 +61,6 @@ const es: Copy = {
 };
 const fr: Copy = {
   title: "Mémoire",
-  info: "Ce que les agents retiennent d’une conversation à l’autre sur cet ordinateur, partagé par tous les fournisseurs et comptes. Chaque nouvelle conversation en reçoit une copie. Ni les conversations partagées, ni les appareils à accès limité, ni les messageries ne la reçoivent, et chaque Bot a la sienne.",
   enabled: "Notes des agents",
   enabledHint: "Faits sur cet ordinateur, vos projets et les leçons apprises.",
   profile: "À propos de vous",
@@ -92,7 +89,6 @@ const fr: Copy = {
 };
 const ptBR: Copy = {
   title: "Memória",
-  info: "O que os agentes lembram entre conversas neste computador, compartilhado por todos os provedores e contas. Cada conversa nova começa com uma cópia. Conversas compartilhadas, dispositivos com acesso limitado e apps de mensagens não a recebem, e cada Bot tem a sua.",
   enabled: "Anotações dos agentes",
   enabledHint: "Fatos sobre este computador, seus projetos e lições aprendidas.",
   profile: "Sobre você",
@@ -121,7 +117,6 @@ const ptBR: Copy = {
 };
 const ru: Copy = {
   title: "Память",
-  info: "Что агенты помнят между чатами на этом компьютере; память общая для всех поставщиков и аккаунтов. Новый чат получает копию. Общие чаты, устройства с ограниченным доступом и мессенджеры её не получают, а у каждого бота своя память.",
   enabled: "Заметки агентов",
   enabledHint: "Сведения о компьютере, ваших проектах и усвоенные уроки.",
   profile: "О вас",
@@ -150,7 +145,6 @@ const ru: Copy = {
 };
 const uk: Copy = {
   title: "Пам’ять",
-  info: "Що агенти пам’ятають між чатами на цьому комп’ютері; пам’ять спільна для всіх постачальників і облікових записів. Новий чат отримує копію. Спільні чати, пристрої з обмеженим доступом і месенджери її не отримують, а кожен бот має власну.",
   enabled: "Нотатки агентів",
   enabledHint: "Відомості про комп’ютер, ваші проєкти та засвоєні уроки.",
   profile: "Про вас",
@@ -179,7 +173,6 @@ const uk: Copy = {
 };
 const ar: Copy = {
   title: "الذاكرة",
-  info: "ما يتذكره الوكلاء بين المحادثات على هذا الحاسوب، وهو مشترك بين كل المزوّدين والحسابات. تبدأ كل محادثة جديدة بنسخة منه. لا تحصل عليه المحادثات المشتركة ولا الأجهزة محدودة الوصول ولا تطبيقات المراسلة، ولكل روبوت ذاكرته الخاصة.",
   enabled: "ملاحظات الوكلاء",
   enabledHint: "حقائق عن هذا الحاسوب ومشاريعك والدروس المستفادة.",
   profile: "عنك",
@@ -207,7 +200,6 @@ const ar: Copy = {
 };
 const ja: Copy = {
   title: "メモリー",
-  info: "このコンピューターでエージェントがチャットをまたいで覚えている内容です。すべてのプロバイダーとアカウントで共有され、新しいチャットはそのコピーを持って始まります。共有チャット、アクセスが制限された端末、チャットアプリには渡されず、Bot はそれぞれ専用のメモリーを持ちます。",
   enabled: "エージェントのメモ",
   enabledHint: "このコンピューターやプロジェクトの情報、学んだこと。",
   profile: "あなたについて",
@@ -236,7 +228,6 @@ const ja: Copy = {
 };
 const ko: Copy = {
   title: "메모리",
-  info: "이 컴퓨터에서 에이전트가 대화 간에 기억하는 내용입니다. 모든 제공자와 계정이 공유하며 새 대화는 사본을 가지고 시작합니다. 공유 대화, 제한된 액세스 기기, 채팅 앱에는 전달되지 않으며 Bot은 각자의 메모리를 가집니다.",
   enabled: "에이전트 노트",
   enabledHint: "이 컴퓨터와 프로젝트에 대한 사실, 배운 점.",
   profile: "사용자 정보",
@@ -265,7 +256,6 @@ const ko: Copy = {
 };
 const zhCN: Copy = {
   title: "记忆",
-  info: "这台电脑上的智能体在对话之间记住的内容，由所有提供方和账户共享。新对话开始时会带上一份副本。共享对话、受限访问的设备和聊天应用不会获得它，每个 Bot 有自己的记忆。",
   enabled: "智能体笔记",
   enabledHint: "关于这台电脑、你的项目以及智能体学到的经验。",
   profile: "关于你",

@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { AgentMemorySettingsSection } from "@/features/knowledge-and-memory/agent-memory";
 import { useSessionStore } from "@/stores/session-store";
 import { useSettingsContentPresented } from "@/navigation/settings-presentation";
 import { registerRouteLeaveGuard } from "@/navigation/route-leave-guard";
@@ -385,8 +384,6 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return <HostUsagePage serverId={view.serverId} />;
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
-    case "memory":
-      return <AgentMemorySettingsSection serverId={view.serverId} />;
     case "plugins":
       return <PluginGalleryPage serverId={view.serverId} />;
     case "remote-desktop":
