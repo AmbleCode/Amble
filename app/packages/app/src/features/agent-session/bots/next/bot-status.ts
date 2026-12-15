@@ -1,7 +1,7 @@
 // A Bot's one status line and its dot (`DESIGN.md` §5), from the shared status-line rule over
 // Amble's own facts: what waits on the person from the host's Needs you, and which of the Bot's
 // chats have a turn running in an agent the app has loaded.
-import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { aggregateSidebarStateBuckets, type SidebarStateBucket } from "@/utils/sidebar-agent-state";
 import type { ChannelSummary } from "../upstream/base/app/src/lib/channels/queries";
 import { statusLine } from "../upstream/base/app/src/skins/column/model";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
@@ -13,8 +13,13 @@ export interface BotWaiting {
 }
 
 export interface BotStatus {
+  /** The whole status in words, for screen readers. */
   line: string;
-  /** The dot's state, drawn with `getStatusDotColor`; null draws no dot. */
+  /** What is written out: only what the status icon cannot say. */
+  note: string | null;
+  /** The chat a turn is running in. */
+  workingChat: string | null;
+  /** The state the agent chats' status icon draws; null draws none. */
   bucket: SidebarStateBucket | null;
 }
 
@@ -62,22 +67,29 @@ function channelsOf(
 }
 
 /**
- * What the Bot is doing, in one line: waiting on the person outranks working, which outranks
- * being ready. Per-Bot pause is not offered by hosts yet, so a Bot never reads as paused here.
+ * What the Bot is doing: waiting on the person outranks working, which outranks being ready.
+ * Its icon is the most urgent state among its chats' agents, as a project's is in the sidebar.
+ * Per-Bot pause is not offered by hosts yet, so a Bot never reads as paused here.
  */
 export function botStatusOf(input: {
   botId: string;
   name: string;
   waiting: BotWaiting | undefined;
   chats: readonly DotChat[];
-  running: (chat: DotChat) => boolean;
+  bucketOf: (chat: DotChat) => SidebarStateBucket | null;
   /** The Bot's own computer cannot be reached. */
   offline?: boolean;
 }): BotStatus {
-  const { botId, name, waiting, chats, running } = input;
+  const { botId, name, waiting, chats, bucketOf } = input;
   // Nothing loaded from an unreachable computer can be current, so none of it is claimed.
-  if (input.offline) return { line: "Offline", bucket: null };
-  const channels = channelsOf(botId, chats, running);
+  if (input.offline)
+    return {
+      line: "Offline",
+      note: "Offline",
+      workingChat: null,
+      bucket: null,
+    };
+  const channels = channelsOf(botId, chats, (chat) => bucketOf(chat) === "running");
   const attention = waiting
     ? {
         botId,
@@ -94,8 +106,19 @@ export function botStatusOf(input: {
       }
     : undefined;
   const line = statusLine({ attention, channels, agentId: botId });
+  const workingChat = channels.find((channel) => channel.busy)?.name ?? null;
   if (waiting && (waiting.approvals > 0 || waiting.questions > 0)) {
-    return { line, bucket: "needs_input" };
+    return { line, note: line, workingChat, bucket: "needs_input" };
   }
-  return { line, bucket: channels.some((channel) => channel.busy) ? "running" : null };
+  const bucket = aggregateSidebarStateBuckets(
+    chats
+      .filter((chat) => chat.dotId === botId && !chat.archivedAt)
+      .map((chat) => bucketOf(chat) ?? "done"),
+  );
+  return {
+    line,
+    note: null,
+    workingChat,
+    bucket: bucket === "done" ? null : bucket,
+  };
 }

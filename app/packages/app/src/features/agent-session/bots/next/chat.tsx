@@ -18,8 +18,6 @@ import {
   WindowChromeRegion,
   WindowChromeSafeArea,
 } from "@/utils/desktop-window";
-import { useSessionStore } from "@/stores/session-store";
-import { useShallow } from "zustand/react/shallow";
 import {
   getHostRuntimeStore,
   isHostRuntimeConnected,
@@ -49,6 +47,9 @@ import { validBotsSource } from "../composer-source";
 import { prepareDotChat } from "../handoff";
 import type { SpecialistSettingsGroup } from "../dot-home";
 import type { Dot, DotChat, DotsData, Page } from "../model";
+import { useTranslation } from "react-i18next";
+import { StatusIcon } from "@/components/status-icon";
+import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { BotsStartComposer } from "../start-composer";
 import { BotsComposerSource, BotsComposerSourceError } from "../composer-source-row";
 import { BotQuickActions, useQuickDraft } from "./quick-actions";
@@ -57,7 +58,8 @@ import { prepareBotsCreationDraft } from "../creation-receipts";
 import { dotsRepository as repository } from "../device-store";
 import { loadAttention } from "../seams/api/attention";
 import { KINDS } from "../seams/live";
-import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
+import { botIsOffline, botStatusOf, type BotStatus, type BotWaiting } from "./bot-status";
+import { useChatBuckets } from "./use-agent-buckets";
 import { resolveDotComputerServerId } from "../computer/resolve-computer";
 import type { FrameWidth } from "./frame-model";
 import { ChatHeaderTools, useChatExport } from "./chat-tools";
@@ -86,22 +88,39 @@ function WindowControlsStrip() {
   );
 }
 
+/** The Bot's face in the header, with the agent chats' status icon on it. */
+function ChatFace({ dot, status }: { dot: Dot; status: BotStatus }) {
+  const { t } = useBotsStrings();
+  const { t: appT } = useTranslation();
+  // A failed or finished chat has no words of its own in the line, so it is named.
+  const unsaid = !status.note && status.bucket && status.bucket !== "running";
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={
+        unsaid && status.bucket ? getStatusBucketLabel(status.bucket, appT) : status.line
+      }
+      testID="bots-next-chat-status"
+    >
+      <StatusIcon statusBucket={status.bucket} size={32} backdrop="surface0">
+        <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={32} />
+      </StatusIcon>
+    </View>
+  );
+}
+
+/** What the face's icon cannot say, under the Bot's name. */
+function ChatNote({ note }: { note: string | null }) {
+  return note ? (
+    <Text tone="muted" numberOfLines={1} testID="bots-next-chat-status-note">
+      {note}
+    </Text>
+  ) : null;
+}
+
 /** As many Bots as one device holds. */
 const CHAT_LIMIT = 512;
-
-/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
-function useRunningAgents(): ReadonlySet<string> {
-  const running = useSessionStore(
-    useShallow((state) =>
-      Object.entries(state.sessions).flatMap(([serverId, session]) =>
-        [...session.agents.values()]
-          .filter((agent) => agent.status === "running")
-          .map((agent) => `${serverId}:${agent.id}`),
-      ),
-    ),
-  );
-  return useMemo(() => new Set(running), [running]);
-}
 
 /** What waits on the person, per Bot, from the host's Needs you. */
 function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
@@ -450,7 +469,7 @@ export function BotsChat({
   useEffect(() => {
     onShownChat?.(dot.id, shownDraftId);
   }, [dot.id, onShownChat, shownDraftId]);
-  const running = useRunningAgents();
+  const bucketOf = useChatBuckets();
   const waiting = useWaiting(Boolean(hostId) && !loading);
   const source = data.taskSources?.[dot.id] ?? "";
   const connections = useHostRuntimeConnectionStatuses([
@@ -463,17 +482,15 @@ export function BotsChat({
     !!dot.modelBinding ||
     connections.get(dot.profileBinding.serverId) === "online";
   const status = useMemo(() => {
-    const isRunning = (chat: DotChat) =>
-      Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
     return botStatusOf({
       botId: dot.id,
       name: botName(dot, t("Unnamed bot")),
       waiting: waiting.get(dot.id),
       chats: data.chats,
-      running: isRunning,
+      bucketOf,
       offline,
     });
-  }, [data.chats, dot, offline, running, t, waiting]);
+  }, [bucketOf, data.chats, dot, offline, t, waiting]);
   const disabled = !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
   const isCurrentChat = useCallback(() => true, []);
   const getSnapshot = useCallback(() => repository.getSnapshot(), []);
@@ -579,14 +596,12 @@ export function BotsChat({
             testID="bots-next-chat-back"
           />
         ) : null}
-        <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={32} />
+        <ChatFace dot={dot} status={status} />
         <View style={styles.names}>
           <Text variant="heading" numberOfLines={1}>
             {botName(dot, t("Unnamed bot"))}
           </Text>
-          <Text tone="muted" numberOfLines={1} testID="bots-next-chat-status">
-            {status.line}
-          </Text>
+          <ChatNote note={status.note} />
         </View>
         <View style={styles.actions} testID="bots-next-chat-actions">
           <Button

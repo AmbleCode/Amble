@@ -47,3 +47,22 @@ describe("buildHub", () => {
     expect(result.working[0].chat?.createdAt).toBe(5);
   });
 });
+
+describe("buildHub with the Bots list's status", () => {
+  it("follows the list's status over the agent's own report", () => {
+    const listed = new Map([
+      ["a", { bucket: "needs_input" as const, note: "Ready to review · 1 approval" }],
+      ["b", { bucket: null }],
+    ]);
+    const hub = buildHub(
+      [dot("a"), dot("b")],
+      new Map<string, PetState>([["b", "run"]]),
+      {},
+      new Map(),
+      (id) => listed.get(id),
+    );
+    expect(hub.needs).toMatchObject([{ reason: "approval", status: listed.get("a") }]);
+    expect(hub.ready).toMatchObject([{ dot: { id: "b" }, reason: "idle" }]);
+    expect(hub.working).toEqual([]);
+  });
+});
