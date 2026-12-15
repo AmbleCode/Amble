@@ -13,11 +13,14 @@ test("ordinary Windows scripts retain the reusable terminal", () => {
   ).toBe("npm run build\r");
 });
 
-test.each(["linux", "darwin"] as const)("ends a %s service's shell with the command", (platform) => {
-  expect(workspaceScriptInput({ command: "npm run dev", service: true, platform })).toBe(
-    "npm run dev; exit\r",
-  );
-});
+test.each(["linux", "darwin"] as const)(
+  "ends a %s service's shell with the command",
+  (platform) => {
+    expect(workspaceScriptInput({ command: "npm run dev", service: true, platform })).toBe(
+      "npm run dev; exit\r",
+    );
+  },
+);
 
 test.each(["/bin/bash", "/bin/sh"])("reports a finished script's exit code from %s", (shell) => {
   expect(

@@ -489,7 +489,9 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls[0]?.name).toBe("web");
     expect(createTerminalCalls[0]?.title).toBe("web");
     expect(createTerminalCalls[0]?.env).toBeUndefined();
-    expect(terminalRecords[0]?.sentInputs).toEqual([workspaceScriptInput({ command: "npm run dev", service: false })]);
+    expect(terminalRecords[0]?.sentInputs).toEqual([
+      workspaceScriptInput({ command: "npm run dev", service: false }),
+    ]);
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "web" })).toMatchObject({
       type: "script",
       lifecycle: "running",
