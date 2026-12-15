@@ -166,17 +166,17 @@ def verify_staged(root, prepared, acceptance, output, version):
     plan = check(root, prepared, acceptance, version)
     files = public_files(plan, prepared, version)
     require({p.name for p in output.iterdir()} == set(files), "Unexpected public extension files.")
-    archives = {archive["archive"] for archive in plan["archives"]}
+    archives = {archive["archive"]: delivery.archive_limit(archive) for archive in plan["archives"]}
     for name, content in files.items():
         # A finished archive is a whole package, so the package limit applies rather than the per-file one.
-        limit = delivery.MAX_TOTAL if name in archives else delivery.MAX_MEMBER
+        limit = archives.get(name, delivery.MAX_MEMBER)
         require(delivery.read_safe(output, name, limit) == content, "Public staged bytes changed: " + name)
 
 
 def download(url):
     with urllib.request.urlopen(url, timeout=30) as response:
-        content = response.read(delivery.MAX_TOTAL + 1)
-        require(len(content) <= delivery.MAX_TOTAL, "Published asset exceeds size limit.")
+        content = response.read(delivery.LARGE_ARCHIVE + 1)
+        require(len(content) <= delivery.LARGE_ARCHIVE, "Published asset exceeds size limit.")
         return content
 
 

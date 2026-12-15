@@ -20,10 +20,11 @@ ROOT = HERE.parents[1]
 DEFAULT_OUTPUT = ROOT / "output/built-extension-delivery-20261018"
 MAX_MEMBER = 20 * 1024 * 1024
 MAX_TOTAL = 50 * 1024 * 1024
-# A product with a built interface may ship larger files, compressed. The archive itself stays
-# within MAX_TOTAL, which is also what the installer accepts to download.
+# A product with a built interface may ship larger files, compressed. LARGE_ARCHIVE is what the
+# installer accepts to download for it; every other archive stays within MAX_TOTAL.
 LARGE_MEMBER = 40 * 1024 * 1024
-LARGE_TOTAL = 150 * 1024 * 1024
+LARGE_TOTAL = 200 * 1024 * 1024
+LARGE_ARCHIVE = 150 * 1024 * 1024
 MAX_ENTRIES = 4000
 STAMP = (2026, 10, 18, 0, 0, 0)
 IGNORED_DIRS = {"node_modules", ".git", "dist", "build", "output", "__pycache__"}
@@ -99,6 +100,10 @@ def limits(record):
     return LARGE_MEMBER, LARGE_TOTAL, ZIP_DEFLATED
 
 
+def archive_limit(record):
+    return LARGE_ARCHIVE if record.get("compression") == "deflate" else MAX_TOTAL
+
+
 def built_names(directory, folder):
     """Files of a generated folder, as its build manifest lists them; empty when not built."""
     manifest = safe_name(folder) + "/manifest.json"
@@ -144,7 +149,7 @@ def inspect_zip(archive, receipt):
         raise DeliveryError("DELIVERY_DUPLICATE_MEMBER")
     if len(expected) > MAX_ENTRIES or sum(member["bytes"] for member in expected) > total_limit:
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
-    if archive.stat().st_size > MAX_TOTAL:
+    if archive.stat().st_size > archive_limit(receipt):
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
     if digest(archive.read_bytes()) != receipt["sha256"]:
         raise DeliveryError("DELIVERY_ARCHIVE_TAMPERED")
@@ -182,7 +187,7 @@ def create_zip(output, product, contents):
     archive = output / name
     compression = limits(product)[2]
     serialized = zip_bytes(product["id"], contents, compression)
-    if len(serialized) > MAX_TOTAL:
+    if len(serialized) > archive_limit(product):
         raise DeliveryError("DELIVERY_PACKAGE_OVERSIZED")
     if serialized != zip_bytes(product["id"], contents, compression):
         raise DeliveryError("DELIVERY_ARCHIVE_NONDETERMINISTIC")
