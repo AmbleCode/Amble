@@ -54,9 +54,9 @@ describe("skill proposal suggestions", () => {
     expect(
       SkillProposalsResultSchema.safeParse({ action: "suggestions", proposals: [row] }).success,
     ).toBe(true);
-    expect(SkillProposalsResultSchema.safeParse({ action: "list", proposals: [summary] }).success).toBe(
-      true,
-    );
+    expect(
+      SkillProposalsResultSchema.safeParse({ action: "list", proposals: [summary] }).success,
+    ).toBe(true);
     expect(SkillProposalsResultSchema.safeParse({ action: "list", proposals: [row] }).success).toBe(
       false,
     );

@@ -1060,13 +1060,8 @@ describe("revising a pending suggestion (botSuggestions)", () => {
     await expect(revise(f, proposal, { content: "m".repeat(4001) })).rejects.toThrow();
     result(await revise(f, proposal, { content: "m".repeat(4000) }), "proposal");
     const skill = await pending("skill");
-    result(
-      await revise(skill.f, skill.proposal, { content: "s".repeat(24000) }),
-      "proposal",
-    );
-    await expect(
-      revise(skill.f, skill.proposal, { content: "s".repeat(24001) }),
-    ).rejects.toThrow();
+    result(await revise(skill.f, skill.proposal, { content: "s".repeat(24000) }), "proposal");
+    await expect(revise(skill.f, skill.proposal, { content: "s".repeat(24001) })).rejects.toThrow();
   });
 
   it("is refused after the person's access is revoked", async () => {

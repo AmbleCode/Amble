@@ -178,7 +178,11 @@ describe("owner skill proposal RPC", () => {
       reviewedDigest: before.digest,
     });
     expect(stale.payload.code).toBe("SKILL_AUTHORING_REVIEW_CHANGED");
-    const approved = await t.call({ action: "approve", proposalId, reviewedDigest: revised.digest });
+    const approved = await t.call({
+      action: "approve",
+      proposalId,
+      reviewedDigest: revised.digest,
+    });
     expect(approved.payload.result).toMatchObject({ action: "approve", status: "approved" });
     expect(t.written()).toBe(true);
   });
