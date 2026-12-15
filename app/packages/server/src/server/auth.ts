@@ -8,6 +8,11 @@ export const DAEMON_PASSWORD_BCRYPT_COST = 12;
 
 export interface DaemonAuthConfig {
   password?: string;
+  /**
+   * Whether `password` comes from `PASEO_PASSWORD` rather than config.json. Live password
+   * management must not replace a hash an operator set in the environment.
+   */
+  managedByEnv?: boolean;
   /** Opt-in: also require the daemon password on relay connections (default off for older paired clients). */
   requireRelayPassword?: boolean;
   localCredential?: () => string | null;

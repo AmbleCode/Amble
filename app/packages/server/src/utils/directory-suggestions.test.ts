@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHook } from "node:async_hooks";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import {

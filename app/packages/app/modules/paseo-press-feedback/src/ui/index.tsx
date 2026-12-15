@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useRef, type RefObject } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { commitsPressOnPointerDown } from "@/constants/touch-timing";

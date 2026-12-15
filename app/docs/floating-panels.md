@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Floating Panels
 
 Anchored popovers — tooltips, hover cards, dropdowns, autocompletes — that visually

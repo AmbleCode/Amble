@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getShortcutOs } from "@/utils/shortcut-platform";
 
 export type HeldModifierKey = "Shift" | "Meta" | "Control";

@@ -1300,3 +1300,29 @@ describe("plugin dictation audio", () => {
     ).not.toThrow();
   });
 });
+
+describe("chat footer items", () => {
+  it("accepts wrapped memo and forwardRef chat footer item components and rejects duplicates", () => {
+    const plugin = evaluatePluginClientBundle(
+      "wrapped-footers",
+      bundle(`
+        const React = require("react");
+        const MemoFooter = React.memo(function MemoFooter() { return null; });
+        const RefFooter = React.forwardRef(function RefFooter() { return null; });
+        plugin.addChatFooterItem({ id: "memo", Component: MemoFooter });
+        plugin.addChatFooterItem({ id: "ref", Component: RefFooter });
+      `),
+    );
+    expect(plugin.chatFooterItems.map((entry) => entry.id)).toEqual(["memo", "ref"]);
+    expect(() =>
+      evaluatePluginClientBundle(
+        "wrapped-footers",
+        bundle(`
+          function Footer() { return null; }
+          plugin.addChatFooterItem({ id: "dup", Component: Footer });
+          plugin.addChatFooterItem({ id: "dup", Component: Footer });
+        `),
+      ),
+    ).toThrow("Duplicate chat footer item: dup");
+  });
+});

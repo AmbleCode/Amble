@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promises as fs } from "node:fs";
 import { createHash } from "node:crypto";
 import os from "node:os";

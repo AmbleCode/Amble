@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access, readFile } from "node:fs/promises";
 import { expect, test as base } from "../support/fixtures";
 import {

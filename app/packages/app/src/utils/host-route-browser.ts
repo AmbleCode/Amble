@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isWeb } from "@/constants/platform";
 import { stripHostWorkspaceRouteEchoSearch } from "@/utils/host-routes";
 

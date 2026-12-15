@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useRef } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { readPressModifiers } from "@/keyboard";

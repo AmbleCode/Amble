@@ -3489,17 +3489,24 @@ class ClaudeAgentSession implements AgentSession {
     this.persistedHistory = [];
     this.persistedProviderSubagentEvents = [];
     this.historyPending = false;
-    let replayed = 0;
-    for (const entry of history) {
-      if (++replayed % 32 === 0) await setImmediate();
-      yield {
-        type: "timeline",
-        item: entry.item,
-        provider: "claude",
-        timestamp: entry.timestamp,
-      };
+    try {
+      let replayed = 0;
+      for (const entry of history) {
+        if (++replayed % 32 === 0) await setImmediate();
+        yield {
+          type: "timeline",
+          item: entry.item,
+          provider: "claude",
+          timestamp: entry.timestamp,
+        };
+      }
+      yield* providerSubagentEvents;
+    } finally {
+      // The transcript on disk is the provider's history, not a one-shot queue. Reload agent
+      // reconciles right after re-importing that same history, so a later read must replay it
+      // again instead of looking like the provider dropped every turn.
+      this.historyReady = null;
     }
-    yield* providerSubagentEvents;
   }
 
   async getAvailableModes(): Promise<AgentMode[]> {

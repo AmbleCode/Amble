@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Browser Capture Harness
 
 The desktop capture harness is the real-Electron verification path for browser screenshots.
