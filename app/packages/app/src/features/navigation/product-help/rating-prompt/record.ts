@@ -18,6 +18,8 @@ const prompt = storeReview
     })
   : null;
 
+void prompt?.start();
+
 /** A failed agent turn holds the next ask back. Agent turns never ask for a rating. */
 export function recordAgentAttentionForRating(reason: "finished" | "error" | "permission"): void {
   if (reason === "error") prompt?.failed();
