@@ -200,6 +200,10 @@ test.describe("Plugin sidebar items", () => {
       await botRow(page, "status").click();
       await expect(page.getByText("Bot status details", { exact: true })).toBeVisible();
       await page.getByRole("button", { name: "Close bot status", exact: true }).click();
+      // The popover came up over More, which is still there once it goes.
+      const more = page.getByTestId("sidebar-mobile-more-content");
+      await more.getByRole("button", { name: "Close", exact: true }).click();
+      await expect(more).toBeHidden();
     });
 
     await test.step("the workspace still opens and closes the sidebar", async () => {
@@ -214,7 +218,7 @@ test.describe("Plugin sidebar items", () => {
   test("a short desktop sidebar keeps workspaces usable while navigation scrolls", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.setViewportSize({ width: 1280, height: 370 });
     await gotoAppShell(page);
     await approveSidebarPluginsInUi(page);
     await expect(botRow(page, "status")).toBeAttached();
@@ -224,7 +228,7 @@ test.describe("Plugin sidebar items", () => {
 
     await test.step("navigation stays within half the sidebar", async () => {
       const nav = await boxOf(visibleTestId(page, "sidebar-nav-scroll"));
-      expect(nav.height).toBeLessThanOrEqual(400 / 2 + 1);
+      expect(nav.height).toBeLessThanOrEqual(370 / 2 + 1);
     });
 
     await test.step("scrolling navigation reaches its last row without moving workspaces", async () => {
@@ -416,9 +420,7 @@ test.describe("Plugin sidebar items", () => {
     await page.setViewportSize(WIDE);
     await gotoWorkspace(page, workspaceId);
     await approveSidebarPluginsInUi(page);
-    // The phone sidebar draws New as a row with its hint; wide windows put it in a tooltip.
-    await page.setViewportSize(NARROW);
-    await openCompactSidebar(page);
+    // The wide project sidebar's New row shows its shortcut on hover.
     const newWorkspace = visibleTestId(page, "sidebar-global-new-workspace");
     await expect(newWorkspace).toBeVisible({ timeout: 30_000 });
     await newWorkspace.hover();
@@ -454,15 +456,18 @@ test.describe("Plugin sidebar items", () => {
       await expect(entry.locator("svg")).toHaveCount(1);
       entryIcon = await entry.locator("svg").innerHTML();
       await expect(headerRow(page, LEGACY_PLUGIN_ID, "hidden")).toHaveCount(0);
-      // A wide window draws plugin rows under New Chat; their order against New shows on a phone.
+      // A wide window draws plugin rows under New Chat. The phone's More sheet lists them among the
+      // app's own destinations, where the saved row comes before the ones saved without it.
       await page.setViewportSize(NARROW);
       await openCompactSidebar(page);
+      await visibleTestId(page, "sidebar-more").click();
       const entryBox = (await entry.boundingBox())!;
-      const newWorkspaceBox = (await visibleTestId(
-        page,
-        "sidebar-global-new-workspace",
-      ).boundingBox())!;
-      expect(entryBox.y).toBeLessThan(newWorkspaceBox.y);
+      const schedulesBox = (await page
+        .getByTestId("sidebar-mobile-more-content")
+        .getByTestId("sidebar-schedules")
+        .boundingBox())!;
+      expect(entryBox.y).toBeLessThan(schedulesBox.y);
+      await page.keyboard.press("Escape");
       await page.setViewportSize(WIDE);
     });
 

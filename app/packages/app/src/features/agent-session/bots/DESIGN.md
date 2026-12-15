@@ -38,12 +38,13 @@ Bots has three places. Put new things where they belong instead of adding a four
   chat's place; on a phone it is the Bots tab. It is not a fourth place.
 - **The app sidebar stays the app's.** Bots never replaces the projects list.
 - **The Bot selector is v0.2.4's "Messages" list and icon foot** (owner, 2026-12-10), 260 points
-  wide. Each Bot row also shows its status, role, next run, cost and paused schedule, and has its
-  menu. A project's Coordinator has no row of its own: the project's team row opens it and carries
-  its status dot. New bot and New project open from + in the same kind of modal, as tall as their
+  wide. Each Bot row also shows its status icon, role and paused schedule, shows its next run and cost
+  while highlighted, and has its menu. A project's Coordinator has no row of its own: the project's
+  team row opens it and carries its status icon. New bot and New project open from + in the same kind
+  of modal, as tall as their
   form, and nothing is made until Create. New Bot shows the look picker and the computer it runs on.
   It defaults to the current computer, explains unavailable choices, and shows the name alone when there is one computer.
-- **The chat header holds the Bot, its status line and three actions:** New chat, Call and the Bot panel,
+- **The chat header holds the Bot, its status and three actions:** New chat, Call and the Bot panel,
   plus Watch for the Bot's computer once a chat has started. The Bot's computer settings are in the
   panel (owner, 2026-12-13). Anything else goes in the panel, the More menu or the command center. On phones
   the extra actions live under More, with their names.
@@ -159,7 +160,7 @@ until one exists, use the app primitive it wraps.
 | A button                                               | `<Button>`; `PrimaryButton` is `variant="default"`, once per surface                  |
 | An icon action                                         | `IconButton` (wraps `<ToolbarButton>`)                                                |
 | A Bot's face                                           | `BotFace` (the pet, or the chosen look; never a generated orb)                        |
-| A Bot's tile on Home                                   | `BotTile` (face, name, status line, roster menu)                                      |
+| A Bot's tile on Home                                   | `BotTile` (face, name, status icon, roster menu)                                      |
 | A choice list or picker                                | `<DropdownMenu>` under ten, `<Combobox>` to search, `<AdaptiveModalSheet>` for a task |
 | A destructive confirm                                  | `confirmDialog`                                                                       |
 | Loading                                                | `<LoadingSpinner>`, never `ActivityIndicator`                                         |
@@ -179,12 +180,19 @@ nothing does), then **Your Bots** as equal pet cards under their projects and Ot
 the chosen Bot's chat with the text ready; nothing is sent from Home. On a phone the tools and
 hidden Bots follow the team chats.
 
-### A Bot's status line
+### A Bot's status
 
-One line under the Bot's name, the same everywhere (card, chat header, panel), from one function:
-waiting on you outranks working, which outranks paused, which outranks idle.
-"Ready to review · 2 approvals", "Needs your input · 1 question", "Working on <chat>...",
-"Running a routine...", "Paused", "Ready when you are".
+One status from one function, the same everywhere (card, row, chat header): waiting on you outranks
+working, which outranks paused, which outranks idle. It is drawn as the agent chats' status icon
+(`StatusIcon`) on the Bot's face, with the most urgent state among the Bot's chats: needs input,
+failed, running, finished and unread, or nothing when idle. Ready and working are never written out;
+screen readers are told them. Words are written only for what the icon cannot say: "Ready to review ·
+2 approvals", "Needs your input · 1 question", "Offline", "Paused", "Last run failed". A working
+Bot's row names the chat it is working in.
+
+A row's next run and cost show while it is highlighted by a pointer or the keyboard, and keep their
+line while hidden so the list does not move. A paused schedule, a budget stop and a cost warning
+always show. Where nothing can hover, and on the compact layout, all of it always shows.
 
 ### Conversation
 

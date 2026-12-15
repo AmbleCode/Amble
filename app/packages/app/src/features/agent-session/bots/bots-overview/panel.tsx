@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
 import { useBotsStrings, type BotsT } from "../kit/strings";
+import { BotTileDetails } from "../kit/components/bot-tile";
 import { Button } from "@/components/ui/button";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
@@ -99,6 +100,18 @@ export function BotsOverview({
   const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const states = useMascotStates();
+  // The status the Bots list draws, so a card and its Bot's row cannot disagree.
+  const detailOf = useContext(BotTileDetails);
+  const statusOf = useMemo(
+    () =>
+      detailOf
+        ? (botId: string) => {
+            const detail = detailOf(botId);
+            return detail && { bucket: detail.bucket ?? null, note: detail.status };
+          }
+        : undefined,
+    [detailOf],
+  );
   // The project each Bot belongs to, for the message box's Bot list.
   const botGroups = useMemo(() => {
     const groups = new Map<string, string>();
@@ -123,8 +136,8 @@ export function BotsOverview({
     [data, hidden],
   );
   const hub = useMemo(
-    () => buildHub(bots, states, data.tasks, latestChats),
-    [bots, states, data.tasks, latestChats],
+    () => buildHub(bots, states, data.tasks, latestChats, statusOf),
+    [bots, states, data.tasks, latestChats, statusOf],
   );
   const teams = useMemo(
     () => (openProject ? teamChats(data, states, latestChats) : []),

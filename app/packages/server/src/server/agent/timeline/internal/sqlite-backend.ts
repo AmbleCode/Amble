@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { timelineItemIdentity } from "@getpaseo/protocol/timeline-identity";
 import { continuesTimelineTurn, isTimelineTurnTrigger } from "@getpaseo/protocol/timeline-turn";
@@ -970,18 +971,17 @@ function findIdentityRow(sql: ReadSql, scopeId: number, identity: string): RowRe
   );
 }
 
+export const FIND_SUBMITTED_PROMPT_RECORD_SQL =
+  "SELECT seq_start, item_type, row FROM timeline_rows INDEXED BY timeline_rows_client_message " +
+  "WHERE scope_id = ? AND client_message_id = ? AND retired_by IS NULL " +
+  "ORDER BY seq_start LIMIT 1";
+
 function findSubmittedPromptRecord(
   sql: ReadSql,
   scopeId: number,
   clientMessageId: string,
 ): RowRecord | undefined {
-  return sql.get<RowRecord>(
-    "SELECT seq_start, item_type, row FROM timeline_rows " +
-      "WHERE scope_id = ? AND client_message_id = ? AND retired_by IS NULL " +
-      "ORDER BY seq_start LIMIT 1",
-    scopeId,
-    clientMessageId,
-  );
+  return sql.get<RowRecord>(FIND_SUBMITTED_PROMPT_RECORD_SQL, scopeId, clientMessageId);
 }
 
 function hasActiveTurn(

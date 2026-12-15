@@ -2045,6 +2045,10 @@ export const ar: TranslationResources = {
   devices: {
     title: "الأجهزة",
     waysToConnect: "طرق الاتصال",
+    addDevice: {
+      title: "إضافة جهاز",
+      hint: "اختر وصولاً كاملاً أو التطبيقات المشتركة فقط، ثم أرسل دعوة.",
+    },
     docs: "الوثائق",
     docsAccessibility: "افتح وثائق الاتصال",
     relay: { title: "التتابع", hint: "دون إعداد، مشفّر من طرف إلى طرف، امسح رمز QR" },

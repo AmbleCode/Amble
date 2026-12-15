@@ -5,12 +5,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
-import { useShallow } from "zustand/react/shallow";
-import { useSessionStore } from "@/stores/session-store";
+import { useTranslation } from "react-i18next";
+import { getStatusBucketLabel } from "@/hooks/sidebar-status-view-model";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { dotsRepository as repository } from "../device-store";
 import { BotTileDetails, type BotTileDetail } from "../kit/components/bot-tile";
-import type { DotChat, DotsData } from "../model";
+import type { DotsData } from "../model";
 import { FactsText } from "../bots-overview/roster-parts";
 import type { BotRowFacts } from "../bots-overview/row-facts-model";
 import { useBotRowFacts } from "../bots-overview/use-row-facts";
@@ -25,22 +25,9 @@ import { assignProjectBot } from "../actions";
 import { deleteBotLikeSettings } from "./bot-removal";
 import { useHostRuntimeConnectionStatuses, useHosts } from "@/runtime/host-runtime";
 import { botIsOffline, botStatusOf, type BotWaiting } from "./bot-status";
+import { useChatBuckets } from "./use-agent-buckets";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { botsWorkspaceTarget } from "../model";
-
-/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
-function useRunningAgents(): ReadonlySet<string> {
-  const running = useSessionStore(
-    useShallow((state) =>
-      Object.entries(state.sessions).flatMap(([serverId, session]) =>
-        [...session.agents.values()]
-          .filter((agent) => agent.status === "running")
-          .map((agent) => `${serverId}:${agent.id}`),
-      ),
-    ),
-  );
-  return useMemo(() => new Set(running), [running]);
-}
 
 /** What waits on the person, per Bot, from the host's Needs you. */
 function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
@@ -113,7 +100,8 @@ export function BotTilesProvider({
 }) {
   const { t } = useBotsStrings();
   const client = useQueryClient();
-  const running = useRunningAgents();
+  const bucketOf = useChatBuckets();
+  const { t: appT } = useTranslation();
   const waiting = useWaiting(Boolean(hostId) && !loading);
   const hosts = useHosts();
   const connections = useHostRuntimeConnectionStatuses(
@@ -197,20 +185,28 @@ export function BotTilesProvider({
   const detailOf = useCallback(
     (botId: string): BotTileDetail | undefined => {
       const dot = data.dots.find((row) => row.id === botId);
-      const isRunning = (chat: DotChat) =>
-        Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
       const status = loading
-        ? { line: t("Loading…"), bucket: null }
+        ? {
+            line: t("Loading…"),
+            note: t("Loading…"),
+            workingChat: null,
+            bucket: null,
+          }
         : botStatusOf({
             botId,
             name: dot?.name ?? "",
             waiting: waiting.get(botId),
             chats: data.chats,
-            running: isRunning,
+            bucketOf,
             offline: !!dot && botIsOffline(data, dot, connections),
           });
+      // A failed or finished chat has no words of its own in the line, so it is named.
+      const unsaid = !status.note && status.bucket && status.bucket !== "running";
       return {
-        status: status.line,
+        status: status.note ?? undefined,
+        statusLabel:
+          unsaid && status.bucket ? getStatusBucketLabel(status.bucket, appT) : status.line,
+        workingChat: status.workingChat ?? undefined,
         bucket: status.bucket,
         // Badges an installed extension adds to the Bot's row.
         extra: dot ? (
@@ -233,7 +229,7 @@ export function BotTilesProvider({
           : undefined,
       };
     },
-    [actions, connections, data, facts, loading, running, t, waiting],
+    [actions, appT, bucketOf, connections, data, facts, loading, t, waiting],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }
