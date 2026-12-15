@@ -13,10 +13,17 @@ Presentation for an agent viewing a computer's screen, shown on every Owner devi
   seconds. A failed call keeps the last rows and never approves anything. An agent from another computer is shown as
   "an agent on another computer".
 
+## Control (ADR-0165)
+
+When a host advertises `agentDesktopControl`, the watcher also says it shows the control note (the host offers control
+only while someone does). A control request gets its own prompt, and while a grant lasts the note carries Take over,
+Pause, Hand back and Stop. `control-setting.tsx` is the host's off-by-default switch, shown in Remote Desktop settings
+only when the computer has a Virtual Screen.
+
 The host owns every decision and re-checks Owner authority. Nothing here can capture, click or type.
 
 ## Not done
 
-- A mounted-browser test in the full app harness. `host.test.tsx` (jsdom, runtime hooks and callout context mocked) covers
-  the watchers, prompt, Stop, deny, expiry, refusal backoff and unmount; the model has its own unit tests.
-- Take control / hand back: view-only sessions have nothing to hand back; it belongs with the phase-two control scope.
+- A mounted-browser test in the full app harness, and tests for the control prompt and note. `host.test.tsx` (jsdom,
+  runtime hooks and callout context mocked) covers the watchers, prompt, Stop, deny, expiry, refusal backoff and
+  unmount; the model has its own unit tests.

@@ -58,6 +58,10 @@ export interface EngineCommandSink {
   snapshot?(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult>;
+  agentInput?(
+    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<{ status: "ok" | "human" | "refused"; reason?: string }>;
+  closeAgentInput?(): void;
   input(input: StreamEngineInputRequest): Promise<{
     status: "accepted" | "denied";
     code?: StreamEngineInputResponse["payload"]["code"];
@@ -174,7 +178,13 @@ export class StreamEngineBridge {
     this.session.send({ type: "stream.engine.signal", payload: { sessionId, signal } });
   }
 
+  /** A person's input took a screen back from an agent (ADR-0165). */
+  reportAgentInputHeld(sourceId: string): void {
+    this.session.send({ type: "stream.engine.agent-input.held", payload: { sourceId } });
+  }
+
   stop(): void {
+    this.engine.closeAgentInput?.();
     this.generation += 1;
     this.unsubscribe?.();
     this.unsubscribe = null;
@@ -230,6 +240,10 @@ export class StreamEngineBridge {
     }
     if (message.type === "stream.engine.snapshot.request") {
       await this.handleSnapshot(message);
+      return;
+    }
+    if (message.type === "stream.engine.agent-input.request") {
+      await this.handleAgentInput(message);
       return;
     }
     if (message.type === "stream.engine.bitrate.request") {
@@ -310,6 +324,28 @@ export class StreamEngineBridge {
       this.session.send({
         type: "stream.engine.snapshot.response",
         payload: { requestId: message.requestId, sourceId: message.sourceId, result },
+      });
+  }
+
+  private async handleAgentInput(
+    message: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
+  ): Promise<void> {
+    const generation = this.generation;
+    const outcome = (await this.engine
+      .agentInput?.(message)
+      .catch(() => ({ status: "refused" as const, reason: "unavailable" }))) ?? {
+      status: "refused" as const,
+      reason: "unavailable",
+    };
+    if (this.unsubscribe && generation === this.generation)
+      this.session.send({
+        type: "stream.engine.agent-input.response",
+        payload: {
+          requestId: message.requestId,
+          sourceId: message.sourceId,
+          status: outcome.status,
+          ...(outcome.reason ? { reason: outcome.reason } : {}),
+        },
       });
   }
 

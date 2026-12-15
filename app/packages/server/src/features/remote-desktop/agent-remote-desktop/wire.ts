@@ -35,7 +35,12 @@ export async function handleAgentDesktopRequest(
 ): Promise<StreamDesktopAgentResponse> {
   let result: Result | undefined;
   const action = message.action;
-  if (action === "approve" || action === "deny" || action === "stop") {
+  if (action === "list" && message.showsControl && principal.ownerLevel) {
+    service.control?.watched();
+  }
+  if (PERSON_CONTROL_ACTIONS.has(action)) {
+    result = await handlePersonControl(service, principal, message);
+  } else if (action === "approve" || action === "deny" || action === "stop") {
     if (!message.sessionId) {
       result = { ok: false, code: "ARD_NO_SUCH_SESSION" };
     } else {
@@ -52,10 +57,48 @@ export async function handleAgentDesktopRequest(
     type: "stream.desktop.agent.response",
     payload: {
       requestId: message.requestId,
-      sessions: service.listActive().slice(0, 50),
+      sessions: service
+        .listActive()
+        .slice(0, 50)
+        .map((row) => {
+          const control = service.control?.row(row.sessionId);
+          return control ? { ...row, control } : row;
+        }),
       ...(result ? { result } : {}),
     },
   };
+}
+
+const PERSON_CONTROL_ACTIONS: ReadonlySet<string> = new Set([
+  "approve-control",
+  "deny-control",
+  "take-over",
+  "pause",
+  "hand-back",
+]);
+
+/** Approve, deny, Take over, Pause and Hand back: a person on an Owner connection (ADR-0165). */
+async function handlePersonControl(
+  service: AgentRemoteDesktopService,
+  principal: DecidingPrincipal,
+  message: StreamDesktopAgentRequest,
+): Promise<Result> {
+  const control = service.control;
+  if (!control) return failed({ ok: false, code: "ARD_NOT_AVAILABLE" });
+  const sessionId = message.sessionId;
+  if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
+  let outcome;
+  if (message.action === "approve-control") {
+    outcome = await control.decide(principal, sessionId, "approve");
+  } else if (message.action === "deny-control") {
+    outcome = await control.decide(principal, sessionId, "deny");
+  } else {
+    let holder: "agent" | "human" | "paused" = "agent";
+    if (message.action === "take-over") holder = "human";
+    else if (message.action === "pause") holder = "paused";
+    outcome = await control.setHolder(principal, sessionId, holder);
+  }
+  return outcome.ok ? { ok: true } : failed(outcome);
 }
 
 async function handleAgentSide(
@@ -105,10 +148,14 @@ async function handleAgentSide(
     }
     case "agent-snapshot": {
       if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
-      const out = await service.snapshot(caller, sessionId, {
+      const size = {
         ...(message.maxWidth ? { maxWidth: message.maxWidth } : {}),
         ...(message.maxHeight ? { maxHeight: message.maxHeight } : {}),
-      });
+      };
+      const out: Awaited<ReturnType<NonNullable<typeof service.control>["snapshot"]>> =
+        service.control
+          ? await service.control.snapshot(caller, sessionId, size)
+          : await service.snapshot(caller, sessionId, size);
       return out.ok
         ? {
             ok: true,
@@ -118,6 +165,7 @@ async function handleAgentSide(
               height: out.image.height,
               capturedAtMs: out.capturedAtMs,
               notice: out.notice,
+              ...(out.frameId ? { frameId: out.frameId } : {}),
             },
           }
         : failed(out);
@@ -125,6 +173,26 @@ async function handleAgentSide(
     case "agent-end": {
       if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
       const out = service.endByAgent(caller, sessionId);
+      return out.ok ? { ok: true } : failed(out);
+    }
+    case "agent-control-request":
+    case "agent-control-release":
+    case "agent-input": {
+      const control = service.control;
+      if (!control) return failed({ ok: false, code: "ARD_NOT_AVAILABLE" });
+      if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
+      if (message.action === "agent-control-request") {
+        const out = control.request(caller, sessionId);
+        return out.ok
+          ? { ok: true, session: { sessionId, state: out.state, expiresAtMs: out.expiresAtMs } }
+          : failed(out);
+      }
+      if (message.action === "agent-control-release") {
+        const out = control.release(caller, sessionId);
+        return out.ok ? { ok: true } : failed(out);
+      }
+      if (!message.frameId || !message.input) return failed({ ok: false, code: "ARD_FRAME_STALE" });
+      const out = await control.input(caller, sessionId, message.frameId, message.input);
       return out.ok ? { ok: true } : failed(out);
     }
     default:

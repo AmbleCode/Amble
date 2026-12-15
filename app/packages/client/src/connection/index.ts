@@ -166,6 +166,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.hostWakePolicy]: true,
   [CLIENT_CAPS.appActionPolicy]: true,
   [CLIENT_CAPS.desktopControlPolicy]: true,
+  [CLIENT_CAPS.agentDesktopControlPolicy]: true,
   [CLIENT_CAPS.fileTransfer]: true,
   [CLIENT_CAPS.speechSettingsConfig]: true,
   [CLIENT_CAPS.geminiNativeAccounts]: true,

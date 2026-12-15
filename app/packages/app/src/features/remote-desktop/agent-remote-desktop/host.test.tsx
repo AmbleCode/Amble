@@ -29,6 +29,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: (serverId: string) => h.clients.get(serverId) ?? null,
   useHostRuntimeIsConnected: (serverId: string) => h.connected.get(serverId) === true,
 }));
+vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => false }));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => h.localId }));
 vi.mock("@/contexts/sidebar-callout-context", () => ({
   useSidebarCallouts: () => ({

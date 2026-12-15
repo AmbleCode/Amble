@@ -1,4 +1,5 @@
-import { clipboard, desktopCapturer, systemPreferences } from "electron";
+import { BrowserWindow, clipboard, desktopCapturer, screen, systemPreferences } from "electron";
+import { AgentInput } from "./agent-input.js";
 import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
@@ -93,11 +94,30 @@ function hostCapabilities(
     delete capabilities.pointerSpace;
     delete capabilities.textInput;
   }
+  // ADR-0165: agent input uses the same OS adapters, so the same editions and platforms.
+  capabilities.nativeAgentInput =
+    nativeInputAllowed && (platform === "win32" || platform === "darwin");
   capabilities.appDocumentLaunch = true;
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
     capabilities.directInput = true;
   return capabilities;
+}
+
+/** Any visible Amble window touching the display. A display that cannot be found counts as yes. */
+function isAmbleOnDisplay(displayId: string): boolean {
+  const bounds = screen.getAllDisplays().find((entry) => String(entry.id) === displayId)?.bounds;
+  if (!bounds) return true;
+  return BrowserWindow.getAllWindows().some((window) => {
+    if (window.isDestroyed() || !window.isVisible() || window.isMinimized()) return false;
+    const rect = window.getBounds();
+    return (
+      rect.x < bounds.x + bounds.width &&
+      rect.x + rect.width > bounds.x &&
+      rect.y < bounds.y + bounds.height &&
+      rect.y + rect.height > bounds.y
+    );
+  });
 }
 
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
@@ -143,7 +163,30 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
+  // ADR-0165. The plain sink, never the secure-desktop route: an agent cannot reach that desktop.
+  const agentInput =
+    capabilities.nativeAgentInput === true
+      ? new AgentInput({
+          sink: input,
+          resolveScreen: (sourceId) => {
+            if (!options.registry.listDesktopScreens().some((entry) => entry.id === sourceId))
+              return null;
+            const target = options.registry.resolveTarget(sourceId);
+            return target?.displayId && target.screenBounds
+              ? { displayId: target.displayId, screenBounds: target.screenBounds }
+              : null;
+          },
+          // Whatever the unattended setting says: an agent never acts on a locked computer.
+          locked: isHostLocked,
+          ambleOnDisplay: isAmbleOnDisplay,
+          ambleFocused: () => BrowserWindow.getFocusedWindow() !== null,
+          cursorDisplayId: () =>
+            String(screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id),
+          onHeld: (sourceId) => bridge?.reportAgentInputHeld(sourceId),
+        })
+      : undefined;
   const engine = new DesktopStreamEngine({
+    ...(agentInput ? { agentInput } : {}),
     directory: {
       list: () => options.registry.list(),
       has: (sourceId) => options.registry.has(sourceId),
