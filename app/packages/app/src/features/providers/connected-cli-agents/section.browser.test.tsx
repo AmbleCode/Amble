@@ -130,6 +130,7 @@ vi.mock("@/stores/session-store", () => {
   ]);
   return {
     getSessionAgentBase: () => null,
+    selectAgentTimelineState: () => null,
     useSessionStore: (select: (value: unknown) => unknown) =>
       select({
         sessions: {

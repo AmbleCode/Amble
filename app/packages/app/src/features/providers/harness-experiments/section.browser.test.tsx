@@ -110,7 +110,8 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/components/settings/panel-visibility", () => ({
+vi.mock("@/components/settings/panel-visibility", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   usePanelVisible: () => fixture.visible,
 }));
 vi.mock("@/runtime/host-features", async (importOriginal) => ({
