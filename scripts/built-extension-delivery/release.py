@@ -51,10 +51,15 @@ def published_elsewhere(policy, withheld=()):
     return [p for p in policy.get("products", []) if "publishedFrom" in p and p["id"] not in withheld]
 
 
+def package_limit(product):
+    """The packager's archive limit for a product; it is the single 50 MB limit unless it says more."""
+    return getattr(delivery, "archive_limit", lambda _: delivery.MAX_TOTAL)(product)
+
+
 def published_files(root, content, product, target, accepts):
     """Check a published package without running anything in it and return its files."""
     identity = product["id"]
-    require(len(content) <= delivery.MAX_TOTAL, "Package is too large: " + identity)
+    require(len(content) <= package_limit(product), "Package is too large: " + identity)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
         infos = archive.infolist()
         require(0 < len(infos) <= MAX_PACKAGE_ENTRIES and not archive.comment, "Package members: " + identity)
@@ -200,7 +205,7 @@ def check(root, prepared, acceptance_path, version, accepts=None):
         require(archive["archive"] == product["id"] + "-" + product["version"] + ".zip" and
                 archive["version"] == product["version"] and archive["sha256"] == pin["sha256"],
                 "Archive differs from its pin: " + product["id"])
-        content = delivery.read_safe(prepared / "packages", archive["archive"], delivery.MAX_TOTAL)
+        content = delivery.read_safe(prepared / "packages", archive["archive"], package_limit(product))
         require(hashlib.sha256(content).hexdigest() == pin["sha256"], "Published package differs from its pin.")
         published_files(root, content, product, plan["target"], accepts or host_accepts)
         require_accepted(root, acceptance, product["id"], pin["sha256"])

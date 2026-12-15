@@ -17,10 +17,10 @@ const text = await readFile(
   return null;
 });
 if (text === null) console.log("Design add-on source is not here; the committed digest is kept.");
-else await update(text);
+else await writeDigest(text);
 
-async function update(text) {
-  const match = text.match(/export const OVERLAY_RUNTIME_SOURCE = String\.raw`([\s\S]*?)`;/);
+async function writeDigest(runtime) {
+  const match = runtime.match(/export const OVERLAY_RUNTIME_SOURCE = String\.raw`([\s\S]*?)`;/);
   if (!match || match[1].includes("${") || match[1].includes("\\`"))
     throw new Error("DESIGN_OVERLAY_LITERAL_REQUIRED");
   const script = match[1].replace(/\r\n?/g, "\n");
