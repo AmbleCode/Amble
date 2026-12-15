@@ -12,7 +12,7 @@ import {
   ChevronRight,
 } from "lucide-react-native";
 import type { TFunction } from "i18next";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { Alert, Pressable, Text, View } from "react-native";
@@ -268,14 +268,20 @@ export function HostRemoteDesktopPage({
   );
 }
 
-export function HostDevicesPage({ serverId }: { serverId: string }) {
+export function HostDevicesPage({
+  serverId,
+  children,
+}: {
+  serverId: string;
+  children?: ReactNode;
+}) {
   const host = useHostProfile(serverId);
 
   if (!host) {
     return <HostNotFound />;
   }
 
-  return <ConnectedDevicesView serverId={serverId} />;
+  return <ConnectedDevicesView serverId={serverId}>{children}</ConnectedDevicesView>;
 }
 
 export function HostToolsPage({ serverId }: { serverId: string }) {

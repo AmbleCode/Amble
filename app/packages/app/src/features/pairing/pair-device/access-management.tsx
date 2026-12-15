@@ -1,6 +1,7 @@
-import { Check, ChevronRight, Square } from "lucide-react-native";
+import { ChevronRight, RefreshCw } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import * as Clipboard from "expo-clipboard";
@@ -8,7 +9,11 @@ import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { AccessReviewGrants } from "./access-review-grants";
-import { EditDeviceTogglesSheet, toggleSummary } from "./device-toggles";
+import { EditDeviceTogglesSheet } from "./device-toggles";
+import { sessionsOfPrincipal, useDeviceListPage } from "./device-list-context";
+import { AccessCheckbox, PairedDeviceRow } from "./paired-device-row";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import type { DaemonSessionSummary } from "@getpaseo/protocol/daemon-clients";
 import type { DeviceToggle } from "@getpaseo/protocol/remote-access";
 import { TeamDrawer, type TeamDrawerMember, type TeamDrawerTeam } from "./team-drawer";
 import { formatTeamInviteExpiry } from "@/features/mobile-viewer/client-preview/team-invitation";
@@ -66,6 +71,10 @@ interface AccessManagementProps {
   unbanTeamBans?: (input: { teamId?: string; publicKey: string }) => Promise<void>;
   deleteTeam?: (teamId: string) => Promise<void>;
   createTeamLink?: (teamId: string, name: string) => void;
+  /** Until the records are loaded, their absence says nothing about who is paired. */
+  loadState?: "loading" | "loaded" | "failed";
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }
 
 function useAccessManagement({
@@ -129,6 +138,18 @@ function useAccessManagement({
     (entry: PairedEntry) => openReview("revoke", [entry]),
     [openReview],
   );
+  const changeOne = useCallback(
+    (entry: PairedEntry) => openReview("change", [entry]),
+    [openReview],
+  );
+  const [selecting, setSelecting] = useState(false);
+  const toggleSelecting = useCallback(() => {
+    setSelected([]);
+    setSelecting((previous) => !previous);
+  }, []);
+  const editOne = useCallback((entry: PairedEntry) => {
+    if (isLimited(entry)) setEditing(entry);
+  }, []);
   const close = useCallback(() => {
     if (!busy) setReview(null);
   }, [busy]);
@@ -234,6 +255,10 @@ function useAccessManagement({
     revokeSelected,
     changeSelected,
     revokeOne,
+    changeOne,
+    selecting: selecting && selectable.length > 0,
+    toggleSelecting,
+    editOne,
     close,
     selectOwner,
     selectUser,
@@ -244,7 +269,6 @@ function useAccessManagement({
     invitations,
     canApply,
     editing,
-    setEditing,
     closeEditing,
     saveToggles,
   };
@@ -428,23 +452,9 @@ function useTeamDrawer(props: AccessManagementProps) {
 }
 
 export function AccessManagement(props: AccessManagementProps) {
-  const compact = useIsCompactFormFactor();
   const model = useAccessManagement(props);
-  const { entries, busy, createTeamLink } = props;
-  const {
-    selected,
-    chosen,
-    selectable,
-    toggle,
-    selectAll,
-    revokeSelected,
-    changeSelected,
-    revokeOne,
-    editing,
-    setEditing,
-    closeEditing,
-    saveToggles,
-  } = model;
+  const { busy, createTeamLink } = props;
+  const { editing, closeEditing, saveToggles } = model;
   const teams = useMemo(() => props.teams ?? [], [props.teams]);
   const {
     openTeamId,
@@ -472,6 +482,7 @@ export function AccessManagement(props: AccessManagementProps) {
   );
   return (
     <View style={styles.stack}>
+      <DeviceList props={props} model={model} />
       {teams.length > 0 ? (
         <View testID="pair-device-teams-list" style={styles.group}>
           <Text accessibilityRole="header" style={styles.heading}>
@@ -493,79 +504,6 @@ export function AccessManagement(props: AccessManagementProps) {
           ))}
         </View>
       ) : null}
-      {entries.length > 0 ? (
-        <>
-          {selectable.length > 0 ? (
-            <View style={styles.actions}>
-              <View style={styles.selectionSummary} testID="pair-device-selection-summary">
-                <Button variant="outline" size="sm" disabled={busy} onPress={selectAll}>
-                  {chosen.length === selectable.length ? "Clear selection" : "Select all"}
-                </Button>
-                <Text style={styles.hint} accessibilityLiveRegion="polite">
-                  {chosen.length} selected
-                </Text>
-              </View>
-              <View style={styles.selectionActions} testID="pair-device-selection-actions">
-                {props.invite ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={busy || !chosen.length}
-                    onPress={changeSelected}
-                  >
-                    Change permissions
-                  </Button>
-                ) : null}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy || !chosen.length}
-                  onPress={revokeSelected}
-                >
-                  Revoke selected
-                </Button>
-              </View>
-            </View>
-          ) : null}
-          <View testID="pair-device-paired-list" style={styles.stack}>
-            <AccessGroup
-              title="Viewers"
-              entries={entries.filter((entry) => entry.kind === "user")}
-              selected={selected}
-              busy={busy}
-              toggle={toggle}
-              revoke={revokeOne}
-              compact={compact}
-            />
-            <AccessGroup
-              title="Limited devices"
-              entries={entries.filter(isLimited)}
-              selected={selected}
-              busy={busy}
-              toggle={toggle}
-              revoke={revokeOne}
-              compact={compact}
-              edit={props.setToggles ? setEditing : undefined}
-            />
-            <AccessGroup
-              title="Full Access devices"
-              entries={entries.filter((entry) => entry.kind === "owner" && !entry.toggles)}
-              selected={selected}
-              busy={busy}
-              toggle={toggle}
-              revoke={revokeOne}
-              compact={compact}
-            />
-          </View>
-        </>
-      ) : (
-        <View testID="pair-device-empty" style={styles.empty}>
-          <Text style={styles.emptyTitle}>No devices paired yet</Text>
-          <Text style={styles.emptyHint}>
-            Add a device above to choose its access to this computer.
-          </Text>
-        </View>
-      )}
       <AccessReview model={model} busy={busy} targets={props.targets} />
       {editing ? (
         <EditDeviceTogglesSheet
@@ -588,6 +526,159 @@ export function AccessManagement(props: AccessManagementProps) {
         onDelete={removeTeam}
       />
     </View>
+  );
+}
+
+const NO_SESSIONS: readonly DaemonSessionSummary[] = [];
+
+/** The device in use first, then connected, then offline. */
+function rank(sessions: readonly DaemonSessionSummary[], self: boolean): number {
+  if (self || sessions.some((item) => item.isCurrentSession)) return 0;
+  return sessions.length ? 1 : 2;
+}
+
+function useDeviceRows(
+  props: AccessManagementProps,
+  model: ReturnType<typeof useAccessManagement>,
+) {
+  const page = useDeviceListPage();
+  const loadState = props.loadState ?? "loaded";
+  const sessions = page?.sessions ?? NO_SESSIONS;
+  const paired = (loadState === "loaded" ? props.entries : []).map((entry) => {
+    const own = entry.kind === "owner" ? sessionsOfPrincipal(sessions, entry.id) : [];
+    return { entry, sessions: own, rank: rank(own, entry.self === true) };
+  });
+  const claimed = new Set(paired.flatMap((row) => row.sessions.map((item) => item.sessionId)));
+  const unclaimed = sessions.filter((item) => !item.servesHostLink && !claimed.has(item.sessionId));
+  const pairedRow = (row: (typeof paired)[number]) => (
+    <PairedDeviceRow
+      key={entryKey(row.entry)}
+      entry={row.entry}
+      sessions={row.sessions}
+      known={page?.known ?? false}
+      describeSession={page?.describeSession}
+      selecting={model.selecting}
+      checked={model.selected.includes(entryKey(row.entry))}
+      busy={props.busy}
+      toggle={model.toggle}
+      revoke={model.revokeOne}
+      change={props.invite ? model.changeOne : undefined}
+      edit={props.setToggles && isLimited(row.entry) ? model.editOne : undefined}
+    />
+  );
+  const rows: React.ReactNode[] = [];
+  for (const level of [0, 1, 2]) {
+    for (const item of unclaimed)
+      if (rank([item], false) === level) rows.push(page?.renderSession(item));
+    for (const row of paired) if (row.rank === level) rows.push(pairedRow(row));
+  }
+  return { page, loadState, rows };
+}
+
+function SelectionActions({
+  invite,
+  busy,
+  model,
+}: {
+  invite: boolean;
+  busy: boolean;
+  model: ReturnType<typeof useAccessManagement>;
+}) {
+  const { t } = useTranslation();
+  const { selecting, selectable, chosen } = model;
+  if (!selecting) return null;
+  return (
+    <View style={styles.actions}>
+      <View style={styles.selectionSummary} testID="pair-device-selection-summary">
+        <Button variant="outline" size="sm" disabled={busy} onPress={model.selectAll}>
+          {chosen.length === selectable.length
+            ? t("deviceList.clearSelection")
+            : t("deviceList.selectAll")}
+        </Button>
+        <Text style={styles.hint} accessibilityLiveRegion="polite">
+          {t("deviceList.selected", { count: chosen.length })}
+        </Text>
+      </View>
+      <View style={styles.selectionActions} testID="pair-device-selection-actions">
+        {invite ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={busy || !chosen.length}
+            onPress={model.changeSelected}
+          >
+            {t("deviceList.changePermissions")}
+          </Button>
+        ) : null}
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busy || !chosen.length}
+          onPress={model.revokeSelected}
+        >
+          {t("deviceList.revokeSelected")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+/** The one device list: live sessions and paired records, drawn as the same kind of row. */
+function DeviceList({
+  props,
+  model,
+}: {
+  props: AccessManagementProps;
+  model: ReturnType<typeof useAccessManagement>;
+}) {
+  const { t } = useTranslation();
+  const { busy, refreshing, onRefresh } = props;
+  const { page, loadState, rows } = useDeviceRows(props, model);
+  const { selecting, toggleSelecting } = model;
+  const canSelect = model.selectable.length > 0;
+  const trailing = useMemo(
+    () => (
+      <View style={styles.selectionActions}>
+        {canSelect ? (
+          <Button variant="ghost" size="sm" disabled={busy} onPress={toggleSelecting}>
+            {selecting ? t("deviceList.done") : t("deviceList.select")}
+          </Button>
+        ) : null}
+        {onRefresh ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            leftIcon={RefreshCw}
+            loading={refreshing}
+            disabled={busy}
+            onPress={onRefresh}
+          >
+            {t("deviceList.refresh")}
+          </Button>
+        ) : null}
+      </View>
+    ),
+    [canSelect, busy, toggleSelecting, selecting, t, onRefresh, refreshing],
+  );
+  return (
+    <>
+      <SettingsSection title={t("deviceList.title")} trailing={trailing}>
+        <SelectionActions invite={!!props.invite} busy={busy} model={model} />
+        <SettingsCard testID="pair-device-paired-list">
+          {page?.status}
+          {rows}
+          {loadState === "loading" ? <SettingsRow label={t("deviceList.loading")} /> : null}
+          {loadState === "loaded" && !rows.length && !page?.status ? (
+            <SettingsRow
+              testID="pair-device-empty"
+              label={t("deviceList.emptyTitle")}
+              hint={t("deviceList.emptyHint")}
+            />
+          ) : null}
+        </SettingsCard>
+      </SettingsSection>
+      {page?.hosts}
+    </>
   );
 }
 
@@ -866,178 +957,6 @@ function InvitationLink({
   );
 }
 
-function AccessGroup({
-  title,
-  entries,
-  selected,
-  busy,
-  toggle,
-  revoke,
-  compact,
-  edit,
-}: {
-  edit?: (entry: LimitedEntry) => void;
-  title: string;
-  entries: PairedEntry[];
-  selected: string[];
-  busy: boolean;
-  toggle: (key: string) => void;
-  revoke: (entry: PairedEntry) => void;
-  compact: boolean;
-}) {
-  if (!entries.length) return null;
-  return (
-    <View style={styles.group}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        {title}
-      </Text>
-      <Text style={styles.hint}>
-        {entries.length} {entries.length === 1 ? "access grant" : "access grants"}
-      </Text>
-      {entries.map((entry, index) => (
-        <AccessRow
-          key={entryKey(entry)}
-          entry={entry}
-          checked={selected.includes(entryKey(entry))}
-          busy={busy}
-          toggle={toggle}
-          revoke={revoke}
-          compact={compact}
-          separated={index > 0}
-          edit={edit}
-        />
-      ))}
-    </View>
-  );
-}
-
-function AccessRow({
-  entry,
-  checked,
-  busy,
-  toggle,
-  revoke,
-  compact,
-  separated,
-  edit,
-}: {
-  edit?: (entry: LimitedEntry) => void;
-  entry: PairedEntry;
-  checked: boolean;
-  busy: boolean;
-  toggle: (key: string) => void;
-  revoke: (entry: PairedEntry) => void;
-  compact: boolean;
-  separated: boolean;
-}) {
-  const onRevoke = useCallback(() => revoke(entry), [revoke, entry]);
-  const onEdit = useCallback(() => {
-    if (isLimited(entry)) edit?.(entry);
-  }, [edit, entry]);
-  return (
-    <View
-      testID={`access-row-${entryKey(entry)}`}
-      style={[styles.row, compact && styles.rowCompact, separated && styles.rowSeparated]}
-    >
-      <View style={[styles.deviceContent, compact && styles.deviceContentCompact]}>
-        <View style={styles.identity}>
-          {entry.self ? (
-            <Text style={styles.label}>{entry.label}</Text>
-          ) : (
-            <AccessCheckbox
-              value={entryKey(entry)}
-              label={`${entry.label} · ${entry.id.slice(0, 8)}${
-                entry.kind === "user" ? ` · ${entry.app}` : ""
-              }`}
-              checked={checked}
-              disabled={busy}
-              onToggle={toggle}
-            />
-          )}
-        </View>
-        <View style={[styles.facts, !entry.self && styles.factsIndent]}>
-          {isLimited(entry) ? (
-            <Text style={styles.hint}>Can: {toggleSummary(entry.toggles)}</Text>
-          ) : null}
-          {entry.pairedBy ? <Text style={styles.hint}>Paired by {entry.pairedBy}</Text> : null}
-          {entry.pairedAt ? (
-            <Text style={styles.hint}>Paired {new Date(entry.pairedAt).toLocaleString()}</Text>
-          ) : null}
-          {entry.lastSeenAt ? (
-            <Text style={styles.hint}>Last seen {new Date(entry.lastSeenAt).toLocaleString()}</Text>
-          ) : null}
-        </View>
-      </View>
-      <View
-        testID={`access-actions-${entryKey(entry)}`}
-        style={[styles.deviceActions, compact && styles.deviceActionsCompact]}
-      >
-        {edit ? (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onPress={onEdit}
-            accessibilityLabel={`Edit ${entry.label}`}
-          >
-            Edit
-          </Button>
-        ) : null}
-        {entry.self ? (
-          <Text style={styles.hint}>This device</Text>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={busy}
-            onPress={onRevoke}
-            accessibilityLabel={`Revoke ${entry.label}`}
-          >
-            Revoke
-          </Button>
-        )}
-      </View>
-    </View>
-  );
-}
-
-function AccessCheckbox({
-  label,
-  value = label,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  label: string;
-  value?: string;
-  checked: boolean;
-  disabled: boolean;
-  onToggle: (value: string) => void;
-}) {
-  const toggle = useCallback(() => onToggle(value), [onToggle, value]);
-  const state = useMemo(() => ({ checked, disabled }), [checked, disabled]);
-  return (
-    <PressHighlight
-      testID={`access-select-${value}`}
-      accessibilityRole="checkbox"
-      accessibilityLabel={label}
-      accessibilityState={state}
-      aria-checked={checked}
-      disabled={disabled}
-      onPress={toggle}
-      highlightStyle={styles.checkboxPressed}
-      style={styles.checkbox}
-    >
-      {checked ? (
-        <Check size={20} color={styles.text.color} />
-      ) : (
-        <Square size={20} color={styles.text.color} />
-      )}
-      <Text style={styles.label}>{label}</Text>
-    </PressHighlight>
-  );
-}
-
 const styles = StyleSheet.create((theme) => ({
   stack: { gap: theme.spacing[3] },
   reviewContent: { gap: theme.spacing[4] },
@@ -1073,41 +992,6 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
-  row: { flexDirection: "row", gap: theme.spacing[3], alignItems: "flex-start" },
-  rowCompact: { flexDirection: "column", gap: theme.spacing[2] },
-  rowSeparated: {
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    paddingTop: theme.spacing[3],
-  },
-  deviceContent: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
-  deviceContentCompact: { flex: 0, width: "100%" },
-  identity: { flexDirection: "row", gap: theme.spacing[2], alignItems: "center", minHeight: 44 },
-  facts: { gap: theme.spacing[1], minWidth: 0 },
-  factsIndent: { paddingLeft: theme.iconSize.md + theme.spacing[3] },
-  deviceActions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: theme.spacing[2],
-    alignItems: "center",
-    alignContent: "center",
-    minHeight: 44,
-  },
-  deviceActionsCompact: { alignSelf: "flex-end" },
-  checkbox: {
-    flexDirection: "row",
-    gap: theme.spacing[3],
-    alignItems: "center",
-    flexShrink: 1,
-    flexGrow: 1,
-    minWidth: 0,
-    minHeight: 44,
-  },
-  checkboxPressed: {
-    backgroundColor: theme.colors.surface2,
-    borderRadius: theme.borderRadius.md,
-  },
-  label: { color: theme.colors.foreground, flex: 1, minWidth: 0 },
   teamRow: {
     flexDirection: "row",
     gap: theme.spacing[3],
@@ -1126,24 +1010,6 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
   },
   teamLabel: { flex: 1, minWidth: 0 },
-  empty: {
-    gap: theme.spacing[1],
-    padding: theme.spacing[4],
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.xl,
-    alignItems: "center",
-  },
-  emptyTitle: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    textAlign: "center",
-  },
-  emptyHint: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.sm,
-    textAlign: "center",
-  },
   text: { color: theme.colors.foreground },
   heading: { color: theme.colors.foreground, fontWeight: theme.fontWeight.semibold },
   hint: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, lineHeight: 21 },

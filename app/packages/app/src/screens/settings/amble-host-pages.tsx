@@ -54,15 +54,14 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
   const isLocalDaemon = useIsLocalDaemon(serverId);
   const permissions = useSettingsPermissions(serverId);
   return (
-    <>
-      <HostDevicesPage serverId={serverId} />
+    <HostDevicesPage serverId={serverId}>
       {host ? (
         <SettingsAccess permissions={permissions} action="hostAdministration">
           <PairedDevicesPage serverId={serverId} />
           {isLocalDaemon ? null : <RemoteAppAccessSection serverId={serverId} />}
         </SettingsAccess>
       ) : null}
-    </>
+    </HostDevicesPage>
   );
 }
 

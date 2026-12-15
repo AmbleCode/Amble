@@ -3,6 +3,7 @@ import { requestAddDevice } from "./add-device-request";
 import React from "react";
 import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { ownerInvitationLink } from "@/features/remote-routes/remote-access/owner-invitation";
 import { PairDeviceAccessSection } from "./section";
 vi.mock("@/projects/icons", () => ({ useProjectIcons: () => new Map() }));
@@ -108,6 +109,8 @@ vi.mock("@/components/ui/switch", () => ({
   },
 }));
 
+void i18n;
+
 beforeEach(() => {
   vi.stubGlobal("React", React);
   availability.available = true;
@@ -131,6 +134,11 @@ beforeEach(() => {
   fixture.ownerQr.mockClear();
   fixture.viewerQr.mockClear();
 });
+
+/** A row's facts and actions sit under it until it is opened. */
+function openRow(view: ReturnType<typeof render>, key: string) {
+  fireEvent.click(within(view.getByTestId(`access-row-${key}-toggle`)).getAllByRole("button")[0]!);
+}
 
 it("guides user invitations without claiming enrollment", async () => {
   const targets = [
@@ -181,18 +189,19 @@ it("separates user grants from development devices and revokes only the selected
     devices: [{ id: "user", label: "Alex phone", workspaceId: "notes", scriptName: "dev" }],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  const users = (await view.findByRole("heading", { name: "Viewers" })).parentElement!;
-  expect(within(users).getByText("Alex phone · user · Field Notes")).toBeTruthy();
-  expect(within(users).queryByText("Viewer", { exact: true })).toBeNull();
-  expect(within(users).queryByText(/My laptop/)).toBeNull();
-  fireEvent.click(within(users).getByRole("button", { name: "Revoke Alex phone" }));
+  const row = await view.findByTestId("access-row-user:user");
+  expect(within(row).getByText("App only", { exact: true })).toBeTruthy();
+  expect(within(row).getByText("Field Notes")).toBeTruthy();
+  expect(within(row).queryByText(/My laptop/)).toBeNull();
+  openRow(view, "user:user");
+  fireEvent.click(within(row).getByRole("button", { name: "Revoke Alex phone" }));
   expect(fixture.preview.revoke).not.toHaveBeenCalled();
   fireEvent.click(view.getByRole("button", { name: "Revoke 1 grant" }));
   await waitFor(() => expect(fixture.preview.revoke).toHaveBeenCalledWith({ deviceId: "user" }));
   expect(fixture.owner.revoke).not.toHaveBeenCalled();
 });
 
-it("omits row access badges and wake switches without changing saved grants", async () => {
+it("names each grant's access on its row without wake switches", async () => {
   fixture.owner.hostState.mockResolvedValue({
     principals: [
       { id: "owner-1", label: "Pixel 10", permissions: [], wakeOnLan: false },
@@ -201,12 +210,14 @@ it("omits row access badges and wake switches without changing saved grants", as
     permissions: [],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  await view.findByRole("heading", { name: "Full Access devices" });
-  expect(view.queryByText("Full Access", { exact: true })).toBeNull();
+  await view.findByTestId("access-row-owner:owner-1");
+  expect(view.getAllByText("Full access", { exact: true })).toHaveLength(2);
   expect(view.queryByText("Allow wake from this device")).toBeNull();
   expect(view.queryByRole("switch", { name: /Allow wake/ })).toBeNull();
-  expect(view.getByRole("checkbox", { name: /Pixel 10/ })).toBeTruthy();
+  openRow(view, "owner:owner-2");
   expect(view.getByRole("button", { name: "Revoke Tablet" })).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
+  expect(view.getByRole("checkbox", { name: /Pixel 10/ })).toBeTruthy();
   expect(fixture.owner.setWake).not.toHaveBeenCalled();
   expect(fixture.owner.revoke).not.toHaveBeenCalled();
 });
@@ -337,7 +348,8 @@ it("selects multiple grants, confirms once and routes each revocation to its aut
     devices: [{ id: "user", label: "Alex", workspaceId: "notes", scriptName: "dev" }],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  await view.findByRole("heading", { name: "Full Access devices" });
+  await view.findByRole("button", { name: "Select" });
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
   expect(view.getByText("2 selected")).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Revoke selected" }));
@@ -364,7 +376,9 @@ it("replaces selected host grants with only chosen app invitations after explici
     ],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  fireEvent.click(await view.findByRole("checkbox", { name: /My laptop/ }));
+  await view.findByTestId("access-row-owner:owner");
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
+  fireEvent.click(view.getByRole("checkbox", { name: /My laptop/ }));
   fireEvent.click(view.getByRole("button", { name: "Change permissions" }));
   expect(
     (view.getByRole("button", { name: "Revoke and create invitations" }) as HTMLButtonElement)
@@ -391,7 +405,8 @@ it("canceling a bulk review never mutates grants", async () => {
     permissions: [],
   });
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  await view.findByRole("heading", { name: "Full Access devices" });
+  await view.findByRole("button", { name: "Select" });
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke selected" }));
   fireEvent.click(view.getByRole("button", { name: "Cancel" }));
@@ -415,7 +430,8 @@ it("prevents duplicate bulk submissions and retires queued revocations on host c
       }),
   );
   const view = render(<PairDeviceAccessSection serverId="host" />);
-  await view.findByRole("heading", { name: "Full Access devices" });
+  await view.findByRole("button", { name: "Select" });
+  fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke selected" }));
   const apply = view.getByRole("button", { name: "Revoke 2 grants" });

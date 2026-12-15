@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -18,36 +19,17 @@ import {
   SettingsSection,
 } from "@/components/settings";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { AccessDetails } from "@/features/pairing/pair-device/access-details";
+import {
+  DeviceListContext,
+  type DeviceListPage,
+} from "@/features/pairing/pair-device/device-list-context";
+import { STATUS_DOTS, type StatusDotTone } from "@/features/pairing/pair-device/status-dot";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
 const UPDATES_DOCS_URL = "https://paseo.sh/docs/updates";
-
-type StatusDotTone = "online" | "warning" | "error" | "offline";
-
-function StatusDot({ tone }: { tone: StatusDotTone }) {
-  return (
-    <View style={styles.dotSlot}>
-      <View
-        style={[
-          styles.dot,
-          tone === "online" && styles.dotOnline,
-          tone === "warning" && styles.dotWarning,
-          tone === "error" && styles.dotError,
-          tone === "offline" && styles.dotOffline,
-        ]}
-      />
-    </View>
-  );
-}
-
-const STATUS_DOTS: Record<StatusDotTone, React.ReactNode> = {
-  online: <StatusDot tone="online" />,
-  warning: <StatusDot tone="warning" />,
-  error: <StatusDot tone="error" />,
-  offline: <StatusDot tone="offline" />,
-};
 
 function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[]; t: TFunction }) {
   const summary = summarizePermissions(permissions);
@@ -56,34 +38,22 @@ function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[
     label = t("devices.scopes.fullAccess");
   } else if (summary.kind === "read_only") {
     label = t("devices.scopes.readOnly");
-  } else if (summary.count === 1) {
-    label = t("devices.scopes.countOne");
   } else {
-    label = t("devices.scopes.countOther", { count: summary.count });
+    label = t("deviceList.limited");
   }
   return <StatusBadge label={label} variant="muted" size="xs" />;
 }
 
-function PermissionPillsRow({
-  permissions,
-  t,
-}: {
-  permissions: readonly DaemonPermission[];
-  t: TFunction;
-}) {
-  return (
-    <SettingsRow label={t("devices.details.permissions")}>
-      <View style={styles.scopePills}>
-        {permissions.length > 0 ? (
-          permissions.map((permission) => (
-            <StatusBadge key={permission} label={permission} variant="muted" size="xs" />
-          ))
-        ) : (
-          <Text style={styles.nestedValue}>{t("devices.scopes.none")}</Text>
-        )}
-      </View>
-    </SettingsRow>
-  );
+function accessItems(permissions: readonly DaemonPermission[], t: TFunction) {
+  const summary = summarizePermissions(permissions);
+  if (summary.kind === "full") return [{ label: t("devices.scopes.fullAccess"), allowed: true }];
+  if (summary.kind === "read_only") return [{ label: t("devices.scopes.readOnly"), allowed: true }];
+  if (!permissions.length) return [{ label: t("devices.scopes.none"), allowed: false }];
+  return permissions.map((permission) => ({ label: permission as string, allowed: true }));
+}
+
+function facts(...entries: Array<[label: string, value: string | null | undefined]>) {
+  return entries.flatMap(([label, value]) => (value ? [{ label, value }] : []));
 }
 
 function formatDurationLabel(isoTimestamp: string | null | undefined, t: TFunction): string | null {
@@ -177,17 +147,16 @@ function ConnectedClientRow({
       trailing={trailing}
       testID={`devices-client-${session.sessionId}`}
     >
-      <PermissionPillsRow permissions={session.permissions} t={t} />
-      {connectedLabel ? (
-        <SettingsRow label={t("devices.details.connected")}>
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
-        </SettingsRow>
-      ) : null}
-      {session.socketCount === 0 ? (
-        <SettingsRow label={t("devices.details.status")}>
-          <Text style={styles.nestedValue}>{t("devices.status.reconnecting")}</Text>
-        </SettingsRow>
-      ) : null}
+      <AccessDetails
+        access={accessItems(session.permissions, t)}
+        facts={facts(
+          [t("devices.details.connected"), connectedLabel],
+          [
+            t("devices.details.status"),
+            session.socketCount === 0 ? t("devices.status.reconnecting") : null,
+          ],
+        )}
+      />
     </SettingsCollapsibleRow>
   );
 }
@@ -221,7 +190,17 @@ function InboundDaemonRow({
       trailing={trailing}
       testID={`devices-inbound-host-${daemon.sessionId}`}
     >
-      <PermissionPillsRow permissions={daemon.permissions} t={t} />
+      <AccessDetails
+        access={accessItems(daemon.permissions, t)}
+        facts={facts(
+          [t("devices.details.version"), daemon.appVersion],
+          [t("devices.details.connected"), connectedLabel],
+          [
+            t("devices.details.status"),
+            daemon.socketCount === 0 ? t("devices.status.reconnecting") : null,
+          ],
+        )}
+      />
       {routedSessions.map((routed) => (
         <SettingsRow
           key={routed.sessionId}
@@ -231,21 +210,6 @@ function InboundDaemonRow({
           <ScopePill permissions={routed.permissions} t={t} />
         </SettingsRow>
       ))}
-      {daemon.appVersion ? (
-        <SettingsRow label={t("devices.details.version")}>
-          <Text style={styles.nestedValue}>{daemon.appVersion}</Text>
-        </SettingsRow>
-      ) : null}
-      {connectedLabel ? (
-        <SettingsRow label={t("devices.details.connected")}>
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
-        </SettingsRow>
-      ) : null}
-      {daemon.socketCount === 0 ? (
-        <SettingsRow label={t("devices.details.status")}>
-          <Text style={styles.nestedValue}>{t("devices.status.reconnecting")}</Text>
-        </SettingsRow>
-      ) : null}
     </SettingsCollapsibleRow>
   );
 }
@@ -304,26 +268,21 @@ function OutboundHostRow({ host }: { host: HostSummary }) {
       trailing={trailing}
       testID={`devices-outbound-host-${host.registrationId}`}
     >
-      {host.permissions ? <PermissionPillsRow permissions={host.permissions} t={t} /> : null}
+      <AccessDetails
+        access={host.permissions ? accessItems(host.permissions, t) : undefined}
+        facts={facts(
+          [t("devices.details.version"), host.version],
+          [
+            host.status === "online"
+              ? t("devices.details.connected")
+              : t("devices.details.lastSeen"),
+            connectedLabel,
+          ],
+        )}
+      />
       {host.error ? (
         <SettingsRow label={t("devices.details.error")}>
           <Text style={styles.nestedError}>{host.error.message}</Text>
-        </SettingsRow>
-      ) : null}
-      {host.version ? (
-        <SettingsRow label={t("devices.details.version")}>
-          <Text style={styles.nestedValue}>{host.version}</Text>
-        </SettingsRow>
-      ) : null}
-      {connectedLabel ? (
-        <SettingsRow
-          label={
-            host.status === "online"
-              ? t("devices.details.connected")
-              : t("devices.details.lastSeen")
-          }
-        >
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
         </SettingsRow>
       ) : null}
     </SettingsCollapsibleRow>
@@ -424,16 +383,12 @@ function ConnectedClientsCardBody({
   supportsConnectedClients,
   canViewClients,
   clientsState,
-  connectedClients,
-  hostNameBySessionId,
 }: {
   isOnline: boolean;
   hasServerInfo: boolean;
   supportsConnectedClients: boolean;
   canViewClients: boolean;
   clientsState: ConnectedClientsLoadState;
-  connectedClients: readonly DaemonSessionSummary[];
-  hostNameBySessionId: ReadonlyMap<string, string | null>;
 }) {
   const { t } = useTranslation();
   const updateLink = useMemo(
@@ -472,42 +427,10 @@ function ConnectedClientsCardBody({
   if (clientsState.status === "error") {
     return <SettingsRow label={t("devices.connected.errorTitle")} error={clientsState.message} />;
   }
-  if (connectedClients.length === 0) {
-    return <SettingsRow label={t("devices.connected.empty")} />;
-  }
-  return (
-    <>
-      {connectedClients.map((entry) => (
-        <ConnectedClientRow
-          key={entry.sessionId}
-          session={entry}
-          viaHostName={
-            entry.viaSessionId ? (hostNameBySessionId.get(entry.viaSessionId) ?? null) : null
-          }
-        />
-      ))}
-    </>
-  );
+  return null;
 }
 
-export function ConnectedDevicesView({ serverId }: { serverId: string }) {
-  const { t } = useTranslation();
-  const connectionStatus = useHostRuntimeSnapshot(serverId)?.connectionStatus;
-  const serverInfo = useSessionStore((state) => state.sessions[serverId]?.serverInfo ?? null);
-
-  const isOnline = connectionStatus === "online";
-  // COMPAT(connectedClients): added in v0.19.0, remove gate after 2027-06-01.
-  const supportsConnectedClients = serverInfo?.features?.connectedClients === true;
-  const supportsConnectedHosts = serverInfo?.features?.connectedHosts === true;
-  const canViewClients =
-    !serverInfo?.permissions || serverInfo.permissions.includes("access.manage");
-
-  const clientsState = useConnectedClients(
-    serverId,
-    isOnline && supportsConnectedClients && canViewClients,
-  );
-  const outboundDirectory = useOutboundHosts(serverId, isOnline && supportsConnectedHosts);
-
+function useSessionGroups(clientsState: ConnectedClientsLoadState) {
   const sessions =
     clientsState.status === "ready" ? clientsState.snapshot.sessions : EMPTY_SESSIONS;
   const inboundDaemons = useMemo(
@@ -533,26 +456,115 @@ export function ConnectedDevicesView({ serverId }: { serverId: string }) {
     return grouped;
   }, [sessions]);
 
-  const outboundHosts = outboundDirectory?.hosts ?? [];
-  const hasConnectedHosts = inboundDaemons.length > 0 || outboundHosts.length > 0;
+  return {
+    sessions,
+    inboundDaemons,
+    connectedClients,
+    hostNameBySessionId,
+    routedByHostSessionId,
+  };
+}
 
+function useSessionRows(hostNameBySessionId: ReadonlyMap<string, string | null>) {
+  const { t } = useTranslation();
+  const viaHostName = useCallback(
+    (entry: DaemonSessionSummary) =>
+      entry.viaSessionId ? (hostNameBySessionId.get(entry.viaSessionId) ?? null) : null,
+    [hostNameBySessionId],
+  );
+  const renderSession = useCallback(
+    (entry: DaemonSessionSummary) => (
+      <ConnectedClientRow key={entry.sessionId} session={entry} viaHostName={viaHostName(entry)} />
+    ),
+    [viaHostName],
+  );
+  const describeSession = useCallback(
+    (entry: DaemonSessionSummary) => {
+      const connected = formatDurationLabel(entry.connectedAt, t);
+      const hint = formatSessionHint(entry, viaHostName(entry), t);
+      return connected ? `${hint} · ${connected}` : hint;
+    },
+    [t, viaHostName],
+  );
+
+  return { renderSession, describeSession };
+}
+
+/** The list as the page draws it when no pairing section manages this computer's devices. */
+function ClientsOnlyList({
+  status,
+  clients,
+  renderSession,
+}: {
+  status: ReactNode;
+  clients: readonly DaemonSessionSummary[];
+  renderSession: (session: DaemonSessionSummary) => ReactNode;
+}) {
+  const { t } = useTranslation();
   return (
-    <View>
-      <SettingsSection title={t("devices.connected.title")}>
-        <SettingsCard testID="devices-connected-clients-card">
-          <ConnectedClientsCardBody
-            isOnline={isOnline}
-            hasServerInfo={Boolean(serverInfo)}
-            supportsConnectedClients={supportsConnectedClients}
-            canViewClients={canViewClients}
-            clientsState={clientsState}
-            connectedClients={connectedClients}
-            hostNameBySessionId={hostNameBySessionId}
-          />
-        </SettingsCard>
-      </SettingsSection>
+    <SettingsSection title={t("devices.connected.title")}>
+      <SettingsCard testID="devices-connected-clients-card">
+        {status}
+        {status ? null : clients.map(renderSession)}
+        {status || clients.length ? null : <SettingsRow label={t("devices.connected.empty")} />}
+      </SettingsCard>
+    </SettingsSection>
+  );
+}
 
-      {isOnline && hasConnectedHosts ? (
+/** `children` is the pairing section, which draws the list once it can manage paired devices. */
+export function ConnectedDevicesView({
+  serverId,
+  children,
+}: {
+  serverId: string;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const connectionStatus = useHostRuntimeSnapshot(serverId)?.connectionStatus;
+  const serverInfo = useSessionStore((state) => state.sessions[serverId]?.serverInfo ?? null);
+
+  const isOnline = connectionStatus === "online";
+  // COMPAT(connectedClients): added in v0.19.0, remove gate after 2027-06-01.
+  const supportsConnectedClients = serverInfo?.features?.connectedClients === true;
+  const supportsConnectedHosts = serverInfo?.features?.connectedHosts === true;
+  const canViewClients =
+    !serverInfo?.permissions || serverInfo.permissions.includes("access.manage");
+
+  const clientsState = useConnectedClients(
+    serverId,
+    isOnline && supportsConnectedClients && canViewClients,
+  );
+  const outboundDirectory = useOutboundHosts(serverId, isOnline && supportsConnectedHosts);
+
+  const { sessions, inboundDaemons, connectedClients, hostNameBySessionId, routedByHostSessionId } =
+    useSessionGroups(clientsState);
+  const outboundHosts = outboundDirectory?.hosts;
+  const hasConnectedHosts = inboundDaemons.length > 0 || Boolean(outboundHosts?.length);
+  const { renderSession, describeSession } = useSessionRows(hostNameBySessionId);
+  const [claims, setClaims] = useState(0);
+  const claim = useCallback(() => {
+    setClaims((count) => count + 1);
+    return () => setClaims((count) => count - 1);
+  }, []);
+
+  const known = isOnline && supportsConnectedClients && clientsState.status === "ready";
+  const status = useMemo(
+    () =>
+      known ? null : (
+        <ConnectedClientsCardBody
+          isOnline={isOnline}
+          hasServerInfo={Boolean(serverInfo)}
+          supportsConnectedClients={supportsConnectedClients}
+          canViewClients={canViewClients}
+          clientsState={clientsState}
+        />
+      ),
+    [known, isOnline, serverInfo, supportsConnectedClients, canViewClients, clientsState],
+  );
+  const hosts = useMemo(
+    () =>
+      isOnline && hasConnectedHosts ? (
         <SettingsSection title={t("devices.hosts.title")}>
           <SettingsCard testID="devices-connected-hosts-card">
             {inboundDaemons.map((daemon) => (
@@ -562,45 +574,47 @@ export function ConnectedDevicesView({ serverId }: { serverId: string }) {
                 routedSessions={routedByHostSessionId.get(daemon.sessionId) ?? EMPTY_SESSIONS}
               />
             ))}
-            {outboundHosts.map((host) => (
+            {outboundHosts?.map((host) => (
               <OutboundHostRow key={host.registrationId} host={host} />
             ))}
           </SettingsCard>
         </SettingsSection>
-      ) : null}
-    </View>
+      ) : null,
+    [isOnline, hasConnectedHosts, t, inboundDaemons, routedByHostSessionId, outboundHosts],
+  );
+  const page = useMemo<DeviceListPage>(
+    () => ({
+      known,
+      sessions: known ? sessions : EMPTY_SESSIONS,
+      status,
+      renderSession,
+      describeSession,
+      hosts,
+      claim,
+    }),
+    [known, sessions, status, renderSession, describeSession, hosts, claim],
+  );
+
+  return (
+    <DeviceListContext.Provider value={page}>
+      <View>
+        {claims ? null : (
+          <>
+            <ClientsOnlyList
+              status={status}
+              clients={connectedClients}
+              renderSession={renderSession}
+            />
+            {hosts}
+          </>
+        )}
+        {children}
+      </View>
+    </DeviceListContext.Provider>
   );
 }
 
 const styles = StyleSheet.create((theme) => ({
-  dotSlot: {
-    width: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: theme.borderRadius.full,
-  },
-  dotOnline: {
-    backgroundColor: theme.colors.statusDotSuccess,
-  },
-  dotWarning: {
-    backgroundColor: theme.colors.statusDotWarning,
-  },
-  dotError: {
-    backgroundColor: theme.colors.statusDotDanger,
-  },
-  dotOffline: {
-    backgroundColor: theme.colors.foregroundExtraMuted,
-  },
-  scopePills: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: theme.spacing[1.5],
-  },
   nestedValue: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,

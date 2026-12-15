@@ -23,6 +23,7 @@ import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
@@ -45,6 +46,7 @@ export const arDelta = {
   botsHeadings: botsHeadingsResources.ar,
   replySpeed: replySpeedResources.ar,
   connectionUsage: connectionUsageResources.ar,
+  deviceList: deviceListResources.ar,
   quickAccess: quickAccessResources.ar,
   cloudUsage: cloudUsageResources.ar,
   modelCatalogue: modelCatalogueResources.ar,
