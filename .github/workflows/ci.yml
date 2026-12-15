@@ -36,6 +36,10 @@ jobs:
         run: node scripts/check-change-notices.mjs
       - name: Check licences
         run: node scripts/check-licences.mjs
+      - name: Check that edits to upstream files did not grow
+        run: |
+          node --test scripts/lib/upstream-edits.test.mjs
+          node scripts/check-upstream-edits.mjs --fetch
       - name: Check the notices the apps ship
         run: node app/scripts/sync-legal-notices.mjs --check
 
