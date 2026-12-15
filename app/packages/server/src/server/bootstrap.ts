@@ -1772,6 +1772,7 @@ async function assemblePaseoDaemon({
       "/api/client-preview",
       "/api/public-links",
       "/api/manager-lifecycle",
+      "/api/client-preview",
     ],
     requirePreviewLocalOwner,
   );
