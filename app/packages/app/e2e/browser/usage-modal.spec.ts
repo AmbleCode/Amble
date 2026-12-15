@@ -148,7 +148,11 @@ async function moveUpWithKeyboard(page: Page, handle: Locator) {
   // The sensor starts listening for arrow keys a tick after it picks the item up, and a loaded
   // runner can drop the first press. Press again only while no move has registered.
   await expect(async () => {
-    if (!(await movedOverAnotherItem())) await page.keyboard.press("ArrowUp");
+    if (!(await movedOverAnotherItem())) {
+      // Arrow keys reach the sensor from the focused handle; put focus back if a re-render took it.
+      if (!(await handle.evaluate((node) => node === document.activeElement))) await handle.focus();
+      await page.keyboard.press("ArrowUp");
+    }
     await expect.poll(movedOverAnotherItem, { timeout: 1_500 }).toBe(true);
   }).toPass({ timeout: 20_000, intervals: [0] });
   await page.keyboard.press("Space");
@@ -165,7 +169,15 @@ async function moveUpWithKeyboard(page: Page, handle: Locator) {
  */
 async function moveUpUntilOrder(page: Page, handle: Locator, reportIds: string[]) {
   await expect(async () => {
-    await moveUpWithKeyboard(page, handle);
+    try {
+      await moveUpWithKeyboard(page, handle);
+    } catch (error) {
+      // A gesture that never registered a move leaves the item picked up. Cancel it so the next
+      // attempt starts from rest instead of its Space dropping the item where it was.
+      await page.keyboard.press("Escape");
+      await expect(handle).not.toHaveAttribute("aria-pressed", "true");
+      throw error;
+    }
     await expectUsageCardOrder(page, reportIds);
   }).toPass({ timeout: 60_000 });
 }
