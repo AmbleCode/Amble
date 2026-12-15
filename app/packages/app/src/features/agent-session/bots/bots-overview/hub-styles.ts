@@ -36,14 +36,6 @@ export const hubStyles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[3],
   },
   needsText: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
-  restDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    borderWidth: 1,
-    borderColor: theme.colors.foregroundMuted,
-  },
-  reasonRest: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
   sectionTitle: {
     color: theme.colors.foreground,
@@ -60,16 +52,10 @@ export const hubStyles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.statusDanger,
     backgroundColor: theme.colors.statusDangerTint,
   },
+  factsAtRest: { opacity: 0 },
   facts: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
   factsWarning: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   reasonLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1.5] },
   reasonApproval: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   reasonFailed: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
-  reasonWorking: { color: theme.colors.statusSuccess, fontSize: theme.fontSize.sm },
-  pulse: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: theme.colors.statusSuccess,
-  },
 }));

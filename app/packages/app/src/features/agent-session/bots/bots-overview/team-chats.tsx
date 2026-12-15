@@ -1,12 +1,13 @@
 import { useCallback, useMemo } from "react";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { useBotsStrings } from "../kit/strings";
+import { StatusIcon } from "@/components/status-icon";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { DotMascot } from "../mascot";
 import { botChatLabel } from "../project-board/model";
 import { useChordsStyles } from "../styles";
 import { hubStyles } from "./hub-styles";
-import { ReasonLine, reasonText } from "./roster-parts";
+import { ReasonLine, hubStatusBucket, reasonText } from "./roster-parts";
 import { rosterStyles } from "./roster-styles";
 import type { TeamChat } from "./team-chats-model";
 
@@ -47,7 +48,17 @@ function TeamChatCard({ team, open }: { team: TeamChat; open(projectId: string):
       style={style}
       testID={`bot-overview-project-${project.id}`}
     >
-      {face ? <DotMascot identity={face.id} size={48} /> : <View style={rosterStyles.teamNoFace} />}
+      <StatusIcon
+        statusBucket={item ? hubStatusBucket(item.reason) : null}
+        size={48}
+        backdrop="surface1"
+      >
+        {face ? (
+          <DotMascot identity={face.id} size={48} />
+        ) : (
+          <View style={rosterStyles.teamNoFace} />
+        )}
+      </StatusIcon>
       <View style={rosterStyles.teamBody}>
         <Text style={rosterStyles.cardName} numberOfLines={2} ellipsizeMode="tail">
           {name}

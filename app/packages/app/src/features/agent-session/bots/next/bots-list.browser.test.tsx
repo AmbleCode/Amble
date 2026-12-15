@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
-import { lightTheme, type Theme } from "@/styles/theme";
+import type { Theme } from "@/styles/theme";
 import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { dotsRepository } from "../device-store";
@@ -240,9 +240,16 @@ function LiveFrame(props: Omit<ComponentProps<typeof BotsFrame>, "data">) {
 
 /** The selector's Bot rows, top to bottom, by name. */
 function tileNames(): string[] {
-  return [...document.querySelectorAll('[data-testid^="bot-board-bot-"]')].map((node) =>
-    (node.getAttribute("aria-label") ?? "").replace("Open bot ", ""),
+  return [...document.querySelectorAll('[data-testid^="bot-board-bot-"]')].map(
+    (node) => (node.getAttribute("aria-label") ?? "").replace("Open bot ", "").split(". ")[0],
   );
+}
+
+/** The host's answers are in: Scout, with nothing going on, says so to a screen reader. */
+async function scoutIsReady() {
+  await expect
+    .element(page.getByTestId("bot-board-bot-scout"))
+    .toHaveAttribute("aria-label", "Open bot Scout. Ready when you are");
 }
 
 async function openNewBot() {
@@ -255,27 +262,14 @@ async function openNewBot() {
   await page.getByTestId("bot-board-new-bot").click();
 }
 
-function computed(color: string): string {
-  const probe = document.createElement("div");
-  probe.style.backgroundColor = color;
-  document.body.append(probe);
-  const value = getComputedStyle(probe).backgroundColor;
-  probe.remove();
-  return value;
-}
-
 describe("the Bot selector in the new layout", () => {
   for (const width of [1440, 800]) {
-    it(`${width}px: shows each Bot as a row with its status line, dot and roster menu`, async () => {
+    it(`${width}px: shows each Bot as a row with its status icon and roster menu`, async () => {
       await mount(device(), width);
       await expect.element(page.getByText("Ready to review · 1 approval")).toBeVisible();
-      await expect.element(page.getByText("Ready when you are")).toBeVisible();
-      const writerDot = document.querySelector<HTMLElement>(
-        '[data-testid="bot-board-dot-writer"]',
-      )!;
-      expect(getComputedStyle(writerDot).backgroundColor).toBe(
-        computed(lightTheme.colors.statusDotWarning),
-      );
+      await scoutIsReady();
+      expect(document.body.textContent).not.toContain("Ready when you are");
+      await expect.element(page.getByTestId("bot-board-dot-writer")).toBeInTheDocument();
       expect(document.querySelector('[data-testid="bot-board-dot-scout"]')).toBeNull();
       await expect.element(page.getByTestId("bot-roster-more-writer")).toBeVisible();
       await expect.element(page.getByTestId("bot-roster-more-scout")).toBeVisible();
@@ -323,16 +317,54 @@ describe("the Bot selector in the new layout", () => {
     }
   });
 
+  it("shows the next run while a row is highlighted; a paused schedule always shows", async () => {
+    const fact = (schedule: object) => ({
+      budgetStop: null,
+      cost: null,
+      schedule,
+      scheduleKnown: true,
+      project: null,
+    });
+    rowFacts.facts = new Map<string, unknown>([
+      ["writer", fact({ kind: "paused", scheduleId: "s1" })],
+      [
+        "scout",
+        fact({
+          kind: "active",
+          scheduleId: "s2",
+          nextRunAt: "2030-01-05T09:30:00.000Z",
+        }),
+      ],
+    ]);
+    try {
+      await mount(device());
+      await scoutIsReady();
+      const column = page.getByTestId("bots-next-column");
+      const opacity = (id: string) =>
+        getComputedStyle(column.getByTestId(`bot-facts-${id}`).element()).opacity;
+      expect(opacity("writer")).toBe("1");
+      expect(opacity("scout")).toBe("0");
+      await page.getByTestId("bot-board-bot-scout").hover();
+      await expect.poll(() => opacity("scout")).toBe("1");
+      await page.getByTestId("bot-board-bot-writer").hover();
+      await expect.poll(() => opacity("scout")).toBe("0");
+      (page.getByTestId("bot-board-bot-scout").element() as HTMLElement).focus();
+      await expect.poll(() => opacity("scout")).toBe("1");
+    } finally {
+      rowFacts.facts = new Map();
+    }
+  });
+
   it("keeps this device's own order over the host's", async () => {
     hostBots.reverse();
     await mount(device());
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     expect(tileNames()).toEqual(["Writer", "Scout"]);
   });
 
   it("pins a Bot to the top and hides one, on this device only", async () => {
     await mount(device());
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     await page.getByTestId("bot-roster-more-scout").click();
     await page.getByTestId("bot-roster-pin-scout").click();
     await expect.poll(tileNames).toEqual(["Scout", "Writer"]);
@@ -373,7 +405,7 @@ describe("the Bot selector in the new layout", () => {
     rowFacts.paused = [];
     try {
       await mount(device());
-      await expect.element(page.getByText("Ready when you are")).toBeVisible();
+      await scoutIsReady();
       await page.getByTestId("bot-roster-more-scout").click();
       await expect
         .element(page.getByTestId("bot-roster-schedule-scout"))
@@ -404,7 +436,7 @@ describe("the Bot selector in the new layout", () => {
 
   it("R1 a Bot with no schedule has no Pause or Resume in its menu", async () => {
     await mount(device());
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     await page.getByTestId("bot-roster-more-scout").click();
     await expect.element(page.getByTestId("bot-roster-pin-scout")).toBeVisible();
     expect(document.querySelector('[data-testid="bot-roster-schedule-scout"]')).toBeNull();
@@ -437,7 +469,7 @@ describe("the Bot selector in the new layout", () => {
 
   it("R1 a device with no project has no Projects item in a Bot's menu", async () => {
     await mount(device());
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     await page.getByTestId("bot-roster-more-scout").click();
     await expect.element(page.getByTestId("bot-roster-pin-scout")).toBeVisible();
     expect(document.querySelector('[data-testid="bot-roster-projects-scout"]')).toBeNull();
@@ -445,7 +477,7 @@ describe("the Bot selector in the new layout", () => {
 
   it("R25 Change pet in a Bot's menu opens that Bot's panel in this layout, where the chooser is", async () => {
     await mount(device());
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     expect(document.querySelector('[data-testid="bots-next-bot-panel"]')).toBeNull();
     await page.getByTestId("bot-roster-more-scout").click();
     await page.getByTestId("bot-roster-pet-scout").click();
@@ -613,8 +645,7 @@ describe("projects in the selector", () => {
     await expect.element(page.getByTestId("bot-board-project-launch")).toBeVisible();
     await expect.element(page.getByTestId("bot-board-project-ops")).toBeVisible();
     // The team is listed under its project; a Bot in a second project is listed there too.
-    // A member's label gives its status after its name.
-    expect(tileNames()).toEqual(["Scout. Ready when you are", "Writer"]);
+    expect(tileNames()).toEqual(["Scout", "Writer"]);
     await expect.element(page.getByTestId("bot-board-member-ops-scout")).toBeVisible();
   });
 
@@ -676,7 +707,7 @@ describe("projects in the selector", () => {
     await expect.element(page.getByTestId("bot-board-dot-launch")).toBeInTheDocument();
     expect(document.querySelector('[data-testid="bot-board-dot-ops"]')).toBeNull();
     // Project members come before the Bots outside any project.
-    expect(tileNames()).toEqual(["Scout. Ready when you are", "Writer"]);
+    expect(tileNames()).toEqual(["Scout", "Writer"]);
   });
 });
 
@@ -711,7 +742,7 @@ describe("dragging a Bot among the others in the new layout", () => {
     const seeded = device();
     dotsRepository.change(() => ({ ...emptyDotsData(), ...seeded }));
     await mount(seeded);
-    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await scoutIsReady();
     await dragWithKeyboard("Reorder Scout", 1, "ArrowUp");
     await expect.poll(savedOrder).toEqual(["bot:scout", "bot:writer"]);
     dotsRepository.change(() => emptyDotsData());

@@ -17,6 +17,12 @@ import { BotLookChooser } from "../bot-look-chooser";
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const live = vi.hoisted(() => ({ states: new Map<string, string>() }));
 // The answer control has its own test; this stand-in shows which conversation it was given.
+// The shared running ring reads the system's reduced motion setting once, when it loads; here it
+// follows the setting a test stubs.
+vi.mock("@/components/indicator-motion", () => ({
+  useIndicatorMotion: () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "resting" : "moving",
+}));
 vi.mock("@/features/navigation/pending-input", () => ({
   PendingInputAnswerInPlace: ({ agentId, heading }: { agentId: string; heading?: string }) => (
     <div data-testid={`answer-${agentId}`}>{heading}</div>
@@ -202,6 +208,9 @@ async function shot(name: string, width: number) {
 const noOverflow = (container: HTMLElement) =>
   expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
 const text = (container: HTMLElement) => container.textContent ?? "";
+/** What a screen reader is told a Bot's card is. */
+const spoken = (container: HTMLElement, id: string) =>
+  container.querySelector(`[data-testid="bot-${id}"] [role="button"]`)?.getAttribute("aria-label");
 
 test.each(WIDTHS)("empty roster keeps the create hint and New bot at %ipx", async (width) => {
   const { container } = await mount(width, makeData(0));
@@ -221,7 +230,9 @@ test.each(WIDTHS)("one Bot: one equal card at every width (%ipx)", async (width)
     makeData(1, { tasks: { b0: "compare the two reports" } }),
   );
   await expect.element(page.getByTestId("bot-b0")).toBeVisible();
-  expect(text(container.querySelector('[data-testid="bot-b0"]')!)).toContain("At rest");
+  // At rest is what the missing icon says: it is spoken, not written.
+  expect(spoken(container, "b0")).toContain("At rest");
+  expect(text(container)).not.toContain("At rest");
   // R9: an unsent draft is visible from the roster and is never changed by it.
   expect(text(container)).toContain("Draft: compare the two reports");
   // R5: nothing needs the person, so the caught-up strip shows in the Needs you place.
@@ -296,7 +307,7 @@ test.each(WIDTHS)(
     const { container } = await mount(width, data);
     expect(container.querySelector('[data-testid="bot-hub-needs"]')).toBeNull();
     for (const id of ["b0", "b1"]) {
-      expect(text(container.querySelector(`[data-testid="bot-${id}"]`)!)).toContain("At rest");
+      expect(spoken(container, id)).toContain("At rest");
     }
     expect(text(container)).toContain("Weekly report");
     expect(text(container)).not.toContain("Working on it");
@@ -341,7 +352,11 @@ test("Needs you names its action for the outcome and opens the Bot; a card opens
   await mount(1440, makeData(3), { selectDot });
   await expect
     .element(
-      page.getByRole("button", { name: "Open bot: Bot 2. Waiting for your approval" }).first(),
+      page
+        .getByRole("button", {
+          name: "Open bot: Bot 2. Waiting for your approval",
+        })
+        .first(),
     )
     .toBeVisible();
   await page.getByTestId("bot-needs-b1-open").click();
@@ -390,7 +405,7 @@ test("touch targets: cards and the per-Bot menu are at least 44px", async () => 
   expect(menu.height).toBeGreaterThanOrEqual(44);
 });
 
-test("status is text and shape as well as colour: needs and working show a label and a mark", async () => {
+test("status is shape as well as colour and is spoken; only needs are written out", async () => {
   live.states = new Map<string, PetState>([
     ["b0", "waiting"],
     ["b1", "failed"],
@@ -399,7 +414,9 @@ test("status is text and shape as well as colour: needs and working show a label
   const { container } = await mount(390, makeData(4));
   expect(text(container)).toContain("Waiting for your approval");
   expect(text(container)).toContain("Last run failed");
-  expect(text(container)).toContain("Working on it");
+  expect(text(container)).not.toContain("Working on it");
+  expect(spoken(container, "b2")).toContain("Working on it");
+  expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
   expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
 });

@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useContext, useMemo, useRef, type ReactElement } from "react";
 import { Text, View, type LayoutChangeEvent, type PressableStateCallbackType } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Plus } from "lucide-react-native";
@@ -12,8 +12,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
-import { getStatusDotColor } from "@/utils/status-dot-color";
+import type { SurfaceBackdrop } from "@/styles/surface-backdrop";
+import { StatusIcon } from "@/components/status-icon";
+import { FactsRevealed, useRowHighlight } from "./bots-overview/row-highlight";
 import { BotTileDetails, type BotTileDetail } from "./kit/components/bot-tile";
 import type { Dot, DotsData } from "./model";
 import { DotMascot } from "./mascot";
@@ -66,8 +67,9 @@ export function GroupAvatar({ identities }: { identities: readonly string[] }) {
 type Translate = (key: string, values?: Record<string, string>) => string;
 
 /**
- * A Bot row's second line. Its status, when the frame knows one, takes the place of the latest
- * chat's title; a draft still shows while nothing about the Bot needs the person.
+ * A Bot row's second line. What the status icon cannot say takes the place of the latest chat's
+ * title; a draft still shows while the Bot is neither working nor waiting. A working Bot names the
+ * chat it is working in.
  */
 function botSecondary(
   entry: Extract<BoardEntry, { kind: "bot" }>,
@@ -77,9 +79,10 @@ function botSecondary(
   t: Translate,
 ) {
   const draft = data.tasks[entry.dot.id]?.trim();
-  const quiet = !detail?.bucket || detail.bucket === "done";
-  if (draft && quiet) return t("Draft: {{text}}", { text: draft });
+  const working = detail?.bucket === "running";
+  if (draft && !working && !detail?.status) return t("Draft: {{text}}", { text: draft });
   if (detail?.status) return detail.status;
+  if (working && detail.workingChat) return botChatLabel(detail.workingChat, name, t);
   if (entry.latest) return botChatLabel(entry.latest.title, name, t);
   return t("Start a conversation");
 }
@@ -158,15 +161,18 @@ function rowTestSuffix(entry: BoardEntry): string {
 function rowLabel(
   entry: BoardEntry,
   name: string,
-  memberStatus: string | null,
+  status: string | null,
   t: ReturnType<typeof useTranslation>["t"],
 ): string {
-  if (entry.kind !== "bot") return t("Open project {{name}}", { name });
-  if (!memberStatus) return t("Open bot {{name}}", { name });
-  return t("Open bot {{name}}. {{status}}", { name, status: memberStatus });
+  if (entry.kind !== "bot") {
+    const label = t("Open project {{name}}", { name });
+    return status ? `${label}. ${status}` : label;
+  }
+  if (!status) return t("Open bot {{name}}", { name });
+  return t("Open bot {{name}}. {{status}}", { name, status });
 }
 
-/** The avatar, status dot, names and last-activity date inside a row. */
+/** The avatar, status icon, names and last-activity date inside a row. */
 function BoardRowContent({
   entry,
   name,
@@ -175,6 +181,7 @@ function BoardRowContent({
   detail,
   bucket,
   selected,
+  hovered,
 }: {
   entry: BoardEntry;
   name: ReturnType<typeof rowContent>["name"];
@@ -183,14 +190,18 @@ function BoardRowContent({
   detail: BotTileDetail | undefined;
   bucket: BotTileDetail["bucket"] | undefined;
   selected: boolean;
+  hovered: boolean;
 }) {
+  let backdrop: SurfaceBackdrop = hovered ? "surfaceSidebarHover" : "surface0";
+  if (selected) backdrop = "surface2";
   const role = detail ? (entry as { dot: Dot }).dot.identity?.trim() : undefined;
   const time = entry.latest ? new Date(entry.latest.createdAt).toLocaleDateString() : null;
   return (
     <>
-      <View style={styles.avatarSlot}>
-        {avatar}
-        {bucket ? <View style={styles.dot(bucket)} testID={`bot-board-dot-${entry.id}`} /> : null}
+      <View style={styles.avatarSlot} testID={bucket ? `bot-board-dot-${entry.id}` : undefined}>
+        <StatusIcon statusBucket={bucket ?? null} size={AVATAR} backdrop={backdrop}>
+          {avatar}
+        </StatusIcon>
       </View>
       <View style={styles.body}>
         <Text style={[styles.name, selected && styles.nameSelected]} numberOfLines={1}>
@@ -238,9 +249,8 @@ function BoardRow({
   roster?: BotRosterActions;
 }) {
   const { t } = useTranslation();
-  const [hovered, setHovered] = useState(false);
-  const enter = useCallback(() => setHovered(true), []);
-  const leave = useCallback(() => setHovered(false), []);
+  const highlight = useRowHighlight();
+  const { hovered } = highlight;
   const press = useCallback(() => open(entry), [open, entry]);
   const rowStyle = useCallback(
     ({ pressed }: PressableStateCallbackType) => [
@@ -255,13 +265,15 @@ function BoardRow({
   const detailOf = useContext(BotTileDetails);
   const detail = entry.kind === "bot" ? detailOf?.(entry.id) : undefined;
   // A team row carries its Coordinator's status dot, as the Coordinator has no row of its own.
-  const bucket =
-    entry.kind === "bot" ? detail?.bucket : detailOf?.(projectCoordinatorId(entry.id))?.bucket;
+  const statusDetail = entry.kind === "bot" ? detail : detailOf?.(projectCoordinatorId(entry.id));
+  const bucket = statusDetail?.bucket;
   const project = entry.kind === "project" ? entry.project : null;
   const summary = useMemo(() => (project ? projectSummary(data, project) : null), [data, project]);
   const { name, secondary, avatar } = rowContent(entry, data, summary, t, detail, Boolean(team));
   const member = entry.kind === "bot" && Boolean(entry.under);
-  const memberStatus = member ? (detail?.status ?? secondary) : null;
+  // A project row only says its Coordinator's status when the icon shows one.
+  let spoken = entry.kind === "bot" || bucket ? (statusDetail?.statusLabel ?? null) : null;
+  if (!spoken && member) spoken = secondary;
   const key = boardEntryKey(entry);
   const layout = useCallback(
     (event: LayoutChangeEvent) => onRowHeight(key, event.nativeEvent.layout.height),
@@ -270,25 +282,30 @@ function BoardRow({
   const rowButton = (
     <PressHighlight
       accessibilityRole="button"
-      accessibilityLabel={rowLabel(entry, name, memberStatus, t)}
+      accessibilityLabel={rowLabel(entry, name, spoken, t)}
       accessibilityState={accessibilityState}
       onPress={press}
       onLongPress={member ? undefined : drag}
       delayLongPress={220}
-      onHoverIn={enter}
-      onHoverOut={leave}
+      onHoverIn={highlight.onHoverIn}
+      onHoverOut={highlight.onHoverOut}
+      onFocus={highlight.onFocus}
+      onBlur={highlight.onBlur}
       style={rowStyle}
       testID={`bot-board-${rowTestSuffix(entry)}`}
     >
-      <BoardRowContent
-        entry={entry}
-        name={name}
-        secondary={secondary}
-        avatar={avatar}
-        detail={detail}
-        bucket={bucket}
-        selected={selected}
-      />
+      <FactsRevealed.Provider value={highlight.revealed}>
+        <BoardRowContent
+          entry={entry}
+          name={name}
+          secondary={secondary}
+          avatar={avatar}
+          detail={detail}
+          bucket={bucket}
+          selected={selected}
+          hovered={hovered}
+        />
+      </FactsRevealed.Provider>
     </PressHighlight>
   );
   return (
@@ -499,17 +516,6 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: theme.spacing[1],
   },
   note: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
-  dot: (bucket: SidebarStateBucket) => ({
-    position: "absolute",
-    right: 0,
-    bottom: 0,
-    width: 10,
-    height: 10,
-    borderRadius: theme.borderRadius.full,
-    borderWidth: theme.borderWidth[2],
-    borderColor: theme.colors.surface0,
-    backgroundColor: getStatusDotColor({ theme, bucket }) ?? "transparent",
-  }),
   touchTarget: { minWidth: 44, minHeight: 44 },
   heading: {
     color: theme.colors.foregroundMuted,
