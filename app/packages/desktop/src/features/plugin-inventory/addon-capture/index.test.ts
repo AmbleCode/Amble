@@ -14,7 +14,9 @@ import { createAddonCapture, type AddonCaptureDeps } from "./index.js";
 const EDITOR = "paseo://addon-video-editor/";
 const APP = "paseo://app/h/one";
 
-function fixture(input: { answers?: number[]; osAllows?: boolean; platform?: NodeJS.Platform } = {}) {
+function fixture(
+  input: { answers?: number[]; osAllows?: boolean; platform?: NodeJS.Platform } = {},
+) {
   const session = {} as Session;
   const editor = { url: EDITOR, detached: false, processId: 2, routingId: 7 } as Record<
     string,

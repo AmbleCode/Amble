@@ -130,9 +130,7 @@ export function createAddonCapture(input: {
     const where =
       deps.platform === "darwin"
         ? `System Settings > Privacy & Security > ${
-            kind === "screen"
-              ? "Screen Recording"
-              : `${kind[0]!.toUpperCase()}${kind.slice(1)}`
+            kind === "screen" ? "Screen Recording" : `${kind[0]!.toUpperCase()}${kind.slice(1)}`
           }`
         : "your system's privacy settings";
     await deps.ask(contents, {
@@ -194,7 +192,11 @@ export function createAddonCapture(input: {
       });
       return null;
     }
-    for (let from = 0; ; from = from + SOURCES_PER_PAGE < sources.length ? from + SOURCES_PER_PAGE : 0) {
+    for (
+      let from = 0;
+      ;
+      from = from + SOURCES_PER_PAGE < sources.length ? from + SOURCES_PER_PAGE : 0
+    ) {
       const page = sources.slice(from, from + SOURCES_PER_PAGE);
       const more = sources.length > SOURCES_PER_PAGE;
       const answer = await deps.ask(contents, {
