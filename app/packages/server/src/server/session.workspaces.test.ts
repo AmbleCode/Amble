@@ -3204,7 +3204,10 @@ test("fetch_agent_history_request pages archived historical rows separately", as
 
 test("fetch_agent_history_request lists a workspace's archived agents and searches their titles", async () => {
   const emitted: SessionOutboundMessage[] = [];
-  const session = createSessionForWorkspaceTests();
+  // Search authorizes each row against its stored record.
+  const session = createSessionForWorkspaceTests({
+    agentStorage: { get: async () => ({ workspaceId: "ws-archived-only" }) },
+  });
   const cwd = path.resolve("/tmp/archived-only");
   const project = createPersistedProjectRecord({
     projectId: "proj-archived-only",
