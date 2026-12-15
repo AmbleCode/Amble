@@ -990,6 +990,8 @@ export interface DesktopHostBridge {
   platform?: string;
   /** Immutable edition supplied by the installed main/preload; absent on direct builds. */
   readonly distribution?: "direct" | "mac-app-store-host";
+  deviceName?: string;
+  osVersion?: string;
   windowChromeMode?: string;
   /**
    * The version of the installed desktop app, read by the preload from Electron's

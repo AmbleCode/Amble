@@ -259,6 +259,8 @@ const desktopBridge = {
     },
   },
   platform: process.platform,
+  deviceName: readArgValue("--paseo-device-name="),
+  osVersion: readArgValue("--paseo-os-version="),
   windowChromeMode: readWindowChromeMode(),
   // TEMP-DIAG: renderer -> main log channel for close-churn diagnosis.
   logDiag: (message: string) => {
