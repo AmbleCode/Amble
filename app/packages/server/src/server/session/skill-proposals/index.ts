@@ -100,13 +100,14 @@ export function createSkillProposalsSessionHandler(options: {
             })
           )
             .slice(0, 300)
-            .map((summary) => ({
-              ...wireSummary(summary),
-              proposedBy: {
-                agentId: summary.proposedBy.agentId,
-                projectId: summary.proposedBy.projectId,
-              },
-            })),
+            .map((summary) =>
+              Object.assign(wireSummary(summary), {
+                proposedBy: {
+                  agentId: summary.proposedBy.agentId,
+                  projectId: summary.proposedBy.projectId,
+                },
+              }),
+            ),
         };
       case "revise": {
         const revised = await service.revise(owner(), operation.proposalId, {

@@ -1292,6 +1292,29 @@ ${row.content}`) === key,
         return this.operationDecideProposal(context, request);
       case "revise_proposal":
         return this.operationReviseProposal(context, request);
+      default:
+        return this.applySkillOrCleanup(context, request);
+    }
+  }
+
+  private applySkillOrCleanup(
+    context: KnowledgeOperationContext,
+    request: Extract<
+      BotKnowledgeRequest,
+      {
+        action:
+          | "list_skills"
+          | "read_skill"
+          | "list_skill_grants"
+          | "set_skill_grant"
+          | "apply_skill"
+          | "recall_memories"
+          | "preview_cleanup"
+          | "cleanup_closed_records";
+      }
+    >,
+  ): Promise<BotKnowledgeResult> {
+    switch (request.action) {
       case "list_skills":
         return this.operationListSkills(context, request);
       case "read_skill":
