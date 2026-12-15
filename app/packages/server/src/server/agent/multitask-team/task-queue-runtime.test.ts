@@ -78,7 +78,12 @@ test.each([
         throw new Error("fixture start boundary exception");
     },
     beforeTurnComplete: async () => {
-      dispatchedPrincipal = (await storage.get(ids.at(-1)!))?.restartRecovery?.principalId;
+      // The restart-recovery record reaches storage asynchronously; wait for it instead of sampling once.
+      for (let attempt = 0; attempt < 300 && dispatchedPrincipal === undefined; attempt += 1) {
+        dispatchedPrincipal = (await storage.get(ids.at(-1)!))?.restartRecovery?.principalId;
+        if (dispatchedPrincipal === undefined)
+          await new Promise((resolve) => setTimeout(resolve, 10));
+      }
       await release.promise;
     },
   });
