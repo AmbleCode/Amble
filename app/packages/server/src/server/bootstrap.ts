@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
-import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -1790,6 +1789,7 @@ async function assemblePaseoDaemon({
     },
     password: config.auth?.password,
     capabilityRoot: agentMcpAuthToken,
+    localCredential: () => localCredential,
     agentExists: (agentId) =>
       !!agentManager.getAgent(agentId) || agentManager.openingAgentDiscovery.isOpening(agentId),
     budget: httpResourceBudget,
@@ -4257,18 +4257,10 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        // The passwordless endpoint also admits requests with no credential. Only a
-        // verified top-level credential can authorize an entry mode.
+        // Authentication already required an owner credential for a URL without a caller id.
         const owner =
           !Object.hasOwn(req.query, "callerAgentId") &&
-          isLoopbackRemoteAddress(req.socket.remoteAddress) &&
-          (!!config.auth?.password ||
-            (await isAgentMcpRequestAuthorized({
-              password: undefined,
-              capabilityToken: null,
-              authorizationHeader: req.header("authorization"),
-              scopedCapabilityToken: agentMcpAuthToken,
-            })));
+          isLoopbackRemoteAddress(req.socket.remoteAddress);
         const { handler } = await createAgentMcpSession(callerAgentId, {
           voiceOnly,
           routingEntryOwner: owner ? true : undefined,

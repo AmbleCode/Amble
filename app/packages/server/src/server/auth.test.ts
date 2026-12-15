@@ -79,14 +79,30 @@ describe("daemon bearer validator", () => {
 describe("agent MCP request authorizer", () => {
   const CAPABILITY_TOKEN = "cap-token-abc123";
 
-  test("allows any request when no daemon password is configured", async () => {
+  test("an unscoped request needs an owner credential without a daemon password", async () => {
+    const authorize = (authorizationHeader: string | undefined) =>
+      isAgentMcpRequestAuthorized({
+        password: undefined,
+        capabilityToken: CAPABILITY_TOKEN,
+        localCredential: "local-credential",
+        authorizationHeader,
+      });
+    expect(await authorize(undefined)).toBe(false);
+    expect(await authorize("Bearer wrong")).toBe(false);
+    expect(await authorize(`Bearer ${CAPABILITY_TOKEN}`)).toBe(true);
+    expect(await authorize("Bearer local-credential")).toBe(true);
+  });
+
+  test("a caller-scoped request does not accept the local credential", async () => {
     expect(
       await isAgentMcpRequestAuthorized({
         password: undefined,
         capabilityToken: CAPABILITY_TOKEN,
-        authorizationHeader: undefined,
+        localCredential: "local-credential",
+        scopedCapabilityToken: "agent-capability",
+        authorizationHeader: "Bearer local-credential",
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
   test("accepts the injected capability token", async () => {
