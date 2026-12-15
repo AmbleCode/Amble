@@ -2,11 +2,16 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Page } from "@playwright/test";
-import { test, expect } from "../support/fixtures";
+import { test, expect as baseExpect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { ensureExplorerSidebar, explorerSidebar } from "../support/helpers/workspace-tabs";
+
+// The worktree, Changes and Git tools lists are read through the host's repository authority
+// checks, which run about 300 Git commands for a two-worktree list (10 to 14 s on a Windows
+// laptop). Give each assertion in this file the time that read needs.
+const expect = baseExpect.configure({ timeout: 45_000 });
 
 // On a phone the Explorer covers the main pane, which stays mounted beneath it. A GitHub tab moved
 // to the main pane is then a second panel behind the one the person is using.
@@ -1043,7 +1048,18 @@ for (const theme of ["dark", "light"] as const) {
           path: testInfo.outputPath(`compact-changes-${theme}-${width}.png`),
         });
       }
-      await repositoryPanel(page).getByRole("button", { name: "‹ All files", exact: true }).click();
+      // The diff opened above is in the panel moved to the main pane. This panel is the Explorer's
+      // own, so it shows the file list unless a diff was carried over; open one, then go back.
+      const allFiles = repositoryPanel(page).getByRole("button", {
+        name: "‹ All files",
+        exact: true,
+      });
+      const changedFile = repositoryPanel(page).getByTestId(
+        `git-tools-file-working-${changedPath}`,
+      );
+      await expect(allFiles.or(changedFile)).toBeVisible();
+      if ((await allFiles.count()) === 0) await changedFile.click();
+      await allFiles.click();
       await expect(
         repositoryPanel(page).getByTestId(`git-tools-file-working-${changedPath}`),
       ).toBeVisible();
