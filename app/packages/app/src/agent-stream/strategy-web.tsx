@@ -475,6 +475,7 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
   };
   const lastKnownScrollTopRef = useRef(0);
   const lastClampedBaselineScrollTopRef = useRef(0);
+  const pendingReadingResumeRef = useRef(false);
   const segmentsRef = useRef(segments);
   segmentsRef.current = segments;
   const isJumpSettlingRef = useRef<() => boolean>(() => false);
@@ -1052,8 +1053,12 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
     const anchorScrollTop = shouldAnchor
       ? getUnclampedScrollTop(container, lastClampedBaselineScrollTopRef.current)
       : container.scrollTop;
+    // A hidden panel may briefly shrink and clamp scrollTop, then grow again
+    // before it is measurable. The final offset no longer looks clamped.
+    const resumeReading = shouldAnchor && pendingReadingResumeRef.current;
+    pendingReadingResumeRef.current = false;
     const correctedTop = readingAnchor.reconcile(
-      anchorScrollTop,
+      resumeReading ? lastClampedBaselineScrollTopRef.current : anchorScrollTop,
       rows,
       false,
       props.readingRowReplacements,
@@ -1092,6 +1097,7 @@ function WebStreamViewport(props: StreamRenderInput & { isMobileBreakpoint: bool
   // the ordinary-to-virtualized handoff and measurements of newly mounted rows.
   useLayoutEffect(() => {
     if (!isActive) {
+      pendingReadingResumeRef.current = true;
       cancelDeferredLayoutPass();
       lastProjectedRangeOffsetRef.current = null;
       syncLayoutPassesRef.current = 0;
