@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 
@@ -6,6 +7,7 @@ interface WindowsFindExecutableOptions {
   probeExecutable: (executablePath: string, timeoutMs: number) => Promise<boolean>;
   exists: (path: string) => boolean;
   localAppData?: string;
+  userProfile?: string;
   probeTimeoutMs: number;
 }
 
@@ -46,6 +48,11 @@ function enumerateWingetPackageCandidates(
   return packageDirs.map((packageDir) => join(wingetPackages, packageDir, exeName));
 }
 
+// Native installers such as Claude Code's put their launcher here and leave PATH unchanged.
+function enumerateUserLocalBinCandidates(name: string, userProfile: string | undefined): string[] {
+  return userProfile ? [join(userProfile, ".local", "bin", `${name}.exe`)] : [];
+}
+
 async function find(input: string, options: WindowsFindExecutableOptions): Promise<string | null> {
   if (hasPathSeparator(input)) {
     return findFirstProbeable(enumerateLiteralPathCandidates(input), options);
@@ -57,7 +64,15 @@ async function find(input: string, options: WindowsFindExecutableOptions): Promi
     options.localAppData ?? process.env.LOCALAPPDATA,
   ).filter(options.exists);
 
-  return findFirstProbeable([...pathCandidates, ...wingetCandidates], options);
+  const userLocalCandidates = enumerateUserLocalBinCandidates(
+    input,
+    options.userProfile ?? process.env.USERPROFILE,
+  );
+
+  return findFirstProbeable(
+    [...pathCandidates, ...wingetCandidates, ...userLocalCandidates],
+    options,
+  );
 }
 
 async function findFirstProbeable(
