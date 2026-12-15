@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 import {

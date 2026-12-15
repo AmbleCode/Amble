@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { compare } from "bcryptjs";
 import type { WSHelloMessage } from "@getpaseo/protocol/messages";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";

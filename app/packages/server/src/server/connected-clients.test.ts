@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import { buildConnectedClientsSnapshot, type ConnectedClientRecord } from "./connected-clients.js";

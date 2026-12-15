@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getIsElectron } from "@/constants/platform";
 import { getDesktopHost } from "@/desktop/host";
 import {

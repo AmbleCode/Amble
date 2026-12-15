@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, test } from "vitest";
 import { createPaseoApi, type DaemonClientsSnapshot } from "@getpaseo/client";
 import { createHostClient } from "@getpaseo/client/node";

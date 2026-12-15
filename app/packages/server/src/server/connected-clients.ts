@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isIP } from "node:net";
 import type {
   DaemonClientsSnapshot,

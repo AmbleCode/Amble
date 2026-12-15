@@ -1623,9 +1623,7 @@ export class VoiceAssistantWebSocketServer {
         remoteAddress: request.socket.remoteAddress,
         passwordConfigured: Boolean(this.passwordStore.getPasswordHash()),
         hasBearerProtocol: Boolean(
-          extractWsBearerToken(
-            extractWsBearerProtocol(request.headers["sec-websocket-protocol"]),
-          ),
+          extractWsBearerToken(extractWsBearerProtocol(request.headers["sec-websocket-protocol"])),
         ),
       })
     ) {

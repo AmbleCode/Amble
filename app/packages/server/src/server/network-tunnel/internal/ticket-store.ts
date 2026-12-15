@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomBytes } from "node:crypto";
 import type { DaemonPermission } from "../../authorization/index.js";
 

@@ -56,5 +56,7 @@ export function requirePasswordForNetworkHttp(
  * the lack of one, has to sign in again. `paired` covers host-stamped admissions.
  */
 export function survivesPasswordChange(authMethod: string | undefined): boolean {
-  return authMethod !== "password" && authMethod !== "header_bearer" && authMethod !== "unprotected";
+  return (
+    authMethod !== "password" && authMethod !== "header_bearer" && authMethod !== "unprotected"
+  );
 }
