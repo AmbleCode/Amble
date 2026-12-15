@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import pino from "pino";
 import { afterEach, describe, expect, test } from "vitest";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
@@ -156,4 +156,63 @@ describe("moving an add-on download to the listed plugin", () => {
 
     expect(findAddonMove({ pluginId: "video-editor", sourcePath, home, lookup })).toBeNull();
   });
+});
+
+describe("moving a listed plugin to a newer pinned commit", () => {
+  test("the Plugins list updates the installed copy and keeps its data", async () => {
+    const home = await temporary("amble-pin-move-home-");
+    const repository = await createRepository("amble-design");
+    let pinned = repository.commit;
+    const lookup: AmblePluginLookup = (id) =>
+      id === "amble-design"
+        ? {
+            listingId: "amble/amble-design",
+            version: "0.2.5",
+            artifact: { kind: "git", remote: repository.remote, commit: pinned },
+          }
+        : null;
+    const store = new DaemonConfigStore(home, {
+      mcp: { injectIntoAgents: true },
+      browserTools: { enabled: false },
+      providers: {},
+      metadataGeneration: { providers: [] },
+      autoArchiveAfterMerge: false,
+      enableTerminalAgentHooks: false,
+      appendSystemPrompt: "",
+      pluginsEnabled: true,
+      plugins: {},
+    });
+    const service = new PluginService(pino({ level: "silent" }), store, "0.11.2", {
+      home,
+      settingsDirectory: path.join(home, "plugin-data"),
+      managedSources: new ManagedPluginSources(home),
+      amblePlugins: lookup,
+    });
+    await service.installSource({ source: "amble/amble-design" });
+    const data = path.join(home, "plugin-data", "amble-design");
+    await mkdir(data, { recursive: true });
+    await writeFile(path.join(data, "project.json"), "{}");
+    const first = store.get().plugins?.["amble-design"]?.path;
+
+    // A later reviewed commit becomes the pin.
+    const directory = fileURLToPath(repository.remote);
+    await writeFile(path.join(directory, "built.txt"), "generated\n");
+    const git = (...args: string[]) => runGitCommand(args, { cwd: directory });
+    await git("add", "-A");
+    await git("commit", "-m", "second");
+    pinned = (await git("rev-parse", "HEAD")).stdout.trim();
+
+    const [preview] = await service.previewUpdates({ pluginId: "amble-design" });
+    expect(preview).toMatchObject({ outcome: "update", target: { kind: "git", commit: pinned } });
+    const [result] = await service.applyUpdates([preview!.proposal!]);
+
+    expect(result).toMatchObject({ outcome: "updated" });
+    const entry = store.get().plugins?.["amble-design"];
+    expect(entry?.path).not.toBe(first);
+    expect(entry?.enabled).toBe(true);
+    expect(existsSync(path.join(data, "project.json"))).toBe(true);
+    await expect(
+      new ManagedPluginSources(home).describe("amble-design", entry!.path),
+    ).resolves.toMatchObject({ currentRevision: pinned });
+  }, 90_000);
 });
