@@ -8,8 +8,8 @@ code and does not replace the component-specific provenance in
 legal/third-party-notices.txt. License bodies are shared only when their complete texts match
 after line-ending normalization and trimming; copyright notices are retained in full.
 
-Coverage: 2433 production packages (root 591, bundled 1840, external 2).
-Attribution-required: 2021. No-attribution licenses: 38. Flagged for review: 374.
+Coverage: 2432 production packages (root 591, bundled 1839, external 2).
+Attribution-required: 2020. No-attribution licenses: 38. Flagged for review: 374.
 
 Components flagged for review lack a recognized license or required license text, or declare a copyleft/source-available
 license. They are not asserted here to be redistributed with Amble.
@@ -15399,30 +15399,6 @@ Apache License
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
-
-[L392] MIT
-
-MIT License
-
-Copyright (c) 2021 ofk
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 [L393] MIT
 
@@ -41280,11 +41256,6 @@ leven@3.1.0 [root] — MIT — notice required — license text [L127]
   Copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (sindresorhus.com)
 lezer-elixir@1.1.3 [bundled] — Apache-2.0 — notice required — license text [L391]
   Copyright: copyright notice that is included in or attached to the work | copyright license to reproduce, prepare Derivative Works of, | (c) You must retain, in the Source form of any Derivative Works
-libarchive-wasm@1.2.0 [bundled] — MIT — notice required — license text [L392]
-  Copyright: Copyright (c) 2021 ofk
-  License text source: legal/licenses/libarchive-wasm-1.2.0-MIT.txt (sha256 21bb89fe4aa3f9b150a696f792639fa895b1bf58f7ffb745e508db5a6dea03d2); package has no own license file.
-  Publisher text: https://raw.githubusercontent.com/ofk/libarchive-wasm/1d04437e404ffad8b3a490abb36234dbdff59afa/LICENSE
-  Approval: Owner licence approval recorded 2026-11-27 for the archive preview decoder.
 lie@3.3.0 [bundled] — MIT — notice required — license text [L393]
 lighthouse-logger@1.4.2 [bundled] — Apache-2.0 — notice required — license text [L172]
   Copyright: copyright notice that is included in or attached to the work | copyright license to reproduce, prepare Derivative Works of, | (c) You must retain, in the Source form of any Derivative Works | Copyright 2014 Google Inc.

@@ -6,6 +6,7 @@
   "ignorePatterns": [
     ".dev/**",
     "packages/app/public/archive-preview/decoder.js",
+    "packages/app/src/features/file-previews/archive-preview/decoder/libarchive.cjs",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "**/*.gen.ts",
     "packages/react-native-enriched-markdown/**",

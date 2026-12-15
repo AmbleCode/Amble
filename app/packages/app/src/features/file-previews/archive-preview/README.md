@@ -10,7 +10,15 @@ Authorized hide/show and equivalent fresh byte buffers retain filter, folder exp
 
 PNG preflight checks static chunk bounds/CRC/image-data/end structure and refuses APNG control/frame chunks before the platform decoder. Native Image errors and the narrow web raster adapter report identity-bound decoding failures honestly; the web adapter avoids RN-web's unconditional data-URI cache shortcut. No raster URL comes from outside the supplied archive.
 
-`build-runtime.mjs [output-directory]` builds the narrow worker/assets and self-contained native HTML. It hash-checks upstream libarchive-wasm 1.2.0 and lowers the WASM memory-section maximum to 128 MiB. Root copies decoder.js and libarchive.wasm to application-origin `/archive-preview/`. The worker refuses an unexpected asset hash. Native generated HTML is local, denies networking/file navigation and contains only decoder code, never document HTML. Source changes, disable and unmount reject pending native requests; the web/Studio hook aborts outstanding asset loads and workers.
+## Decoder build
+
+[decoder/](decoder) holds libarchive 3.8.11 (with zlib 1.4, liblzma 5.8.5 and bzip2 1.0.8) compiled to WebAssembly with the C glue and export list of libarchive-wasm 1.2.0. OpenSSL is not linked: the preview never supplies a passphrase and refuses encrypted archives. Do not edit these files by hand.
+
+[decoder-build/build-libarchive-wasm.sh](decoder-build/build-libarchive-wasm.sh) rebuilds them on Windows in Git Bash from the downloads pinned in [decoder-build/sources.json](decoder-build/sources.json); each one is SHA-256 checked before use and nothing is installed. `build-libarchive-wasm.sh <work-directory>` fails unless it reproduces the recorded outputs. To change a version, update the pins, run it with `--update`, record the new hashes in `sources.json`, `cap-wasm-memory.mjs` and `libarchive.worker.ts`, regenerate the assets with `build-runtime.mjs`, and update `legal/licenses/libarchive-*-decoder-NOTICE.txt` and the legal outputs that carry it.
+
+## Assets
+
+`build-runtime.mjs [output-directory]` builds the narrow worker/assets and self-contained native HTML. It hash-checks the built decoder and lowers the WASM memory-section maximum to 128 MiB. Root copies decoder.js and libarchive.wasm to application-origin `/archive-preview/`. The worker refuses an unexpected asset hash. Native generated HTML is local, denies networking/file navigation and contains only decoder code, never document HTML. Source changes, disable and unmount reject pending native requests; the web/Studio hook aborts outstanding asset loads and workers.
 
 Tests include real upstream libarchive 7Z/RAR fixtures, malformed/unsafe/encrypted/size denial and memory growth denial. Fixture provenance: [libarchive tests](https://github.com/libarchive/libarchive/tree/master/libarchive/test). Runtime dependencies and codec licensing belong to root's central legal audit. See the [implementation record](../../../../../../docs/implementation/archive-ebook-preview-20261008.md) for actual browser/native evidence and remaining acceptance.
 

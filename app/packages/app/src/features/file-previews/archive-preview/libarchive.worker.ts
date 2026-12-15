@@ -1,3 +1,4 @@
+import libarchive from "./decoder/libarchive.cjs";
 import { scanLibarchive } from "./libarchive-adapter";
 import type { ArchiveWasmModule } from "./libarchive-adapter";
 import { ARCHIVE_RUNTIME_ASSET_LIMIT } from "./worker-runtime";
@@ -35,7 +36,6 @@ scope.addEventListener("message", async (event: MessageEvent<ArchiveWorkerReques
       .join("");
     if (hash !== "50b02123869c96cdd4604567d004d66254041721139de4e96511413db34d4a3f")
       throw new Error("Unexpected uncapped decoder asset");
-    const { libarchive } = await import("libarchive-wasm");
     const result = await scanLibarchive(
       event.data.bytes,
       async () =>
