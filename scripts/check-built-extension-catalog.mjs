@@ -1,5 +1,7 @@
 // Read-only inventory: package discovery cannot silently omit a new product.
+// `--package <id> <directory>` runs the package checks on an unpacked published add-on instead.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -82,6 +84,106 @@ function checkDemo(entry) {
     if (!registry.includes(`"${image}"`)) fail(`Unregistered demo image: ${entry.id} ${image}`);
   }
 }
+// Everything checked against a package's own files, whether they are here or were published.
+function checkPackage(entry, source) {
+  const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>
+    existsSync(path.join(source, name)),
+  );
+  if (!manifestName) fail(`Missing package manifest: ${entry.id}`);
+  checkAgentOperations(entry, source);
+  checkDemo(entry);
+  const manifest = JSON.parse(readFileSync(path.join(source, manifestName), 'utf8'));
+  if (entry.demo?.images) {
+    const fromManifest = manifest.demo && {
+      ...manifest.demo,
+      images: manifest.demo.images.map((image) => ({
+        ...image,
+        src: `${entry.id}/${path.basename(image.src)}`,
+      })),
+    };
+    if (JSON.stringify(fromManifest) !== JSON.stringify(entry.demo))
+      fail(`Manifest/catalog demo drift: ${entry.id}`);
+    for (const image of manifest.demo.images) {
+      const packaged = path.join(source, image.src);
+      const bundled = path.join(
+        root,
+        extensionsDir,
+        'assets/demos',
+        entry.id,
+        path.basename(image.src),
+      );
+      if (!existsSync(packaged) || !readFileSync(packaged).equals(readFileSync(bundled)))
+        fail(`Package/catalog demo image drift: ${entry.id}`);
+    }
+  }
+  const metadata = JSON.parse(readFileSync(path.join(source, 'package.json'), 'utf8'));
+  if (manifest.icon !== 'assets/icon.png') fail(`Missing package icon: ${entry.id}`);
+  const icon = readFileSync(path.join(source, manifest.icon));
+  const catalogIcon = readFileSync(
+    path.join(
+      root,
+      'app/packages/app/src/features/plugin-inventory/extensions/assets',
+      `${entry.id}.png`,
+    ),
+  );
+  if (
+    !icon.equals(catalogIcon) ||
+    icon.subarray(1, 4).toString() !== 'PNG' ||
+    icon.readUInt32BE(16) !== 128 ||
+    icon.readUInt32BE(20) !== 128
+  )
+    fail(`Invalid or mismatched icon: ${entry.id}`);
+  if (!existsSync(path.join(source, 'assets/ICONS-LICENSE.txt')))
+    fail(`Missing icon attribution: ${entry.id}`);
+  if (metadata.files && !metadata.files.some((name) => ['assets', 'assets/**'].includes(name)))
+    fail(`Icon excluded from package: ${entry.id}`);
+  if (manifest.id !== entry.id || metadata.version !== entry.version)
+    fail(`Package metadata drift: ${entry.id}`);
+  if (!existsSync(path.join(source, 'README.md'))) fail(`Missing setup guide: ${entry.id}`);
+  if (
+    !existsSync(path.join(source, 'index.client.tsx')) &&
+    !existsSync(path.join(source, 'index.client.ts'))
+  )
+    fail(`Missing client entry: ${entry.id}`);
+}
+
+// The desktop admits the one script Design injects into preview frames by its hash. A package whose
+// script differs would be blocked by installed desktops.
+function checkDesignOverlay(source) {
+  const text = readFileSync(path.join(source, 'client/comments/overlay-runtime.ts'), 'utf8');
+  const match = text.match(/export const OVERLAY_RUNTIME_SOURCE = String\.raw`([\s\S]*?)`;/);
+  if (!match) fail('Design picker script is missing its fixed literal.');
+  const hash = createHash('sha256').update(match[1].replace(/\r\n?/g, '\n')).digest('base64');
+  const allowed = readFileSync(
+    path.join(
+      root,
+      'app/packages/desktop/src/features/safety/renderer-security/design-overlay-digest.gen.ts',
+    ),
+    'utf8',
+  );
+  if (!allowed.includes(`"sha256-${hash}"`))
+    fail(
+      'Design picker script differs from the digest the desktop admits. Run ' +
+        'node app/packages/app/scripts/build-design-overlay.mjs --source <package>/client/comments/overlay-runtime.ts ' +
+        'and ship that desktop change first.',
+    );
+}
+
+const [mode, packageId, packageDirectory] = process.argv.slice(2);
+if (mode === '--package') {
+  const entry = catalog.find((candidate) => candidate.id === packageId);
+  if (!entry || !packageDirectory) fail('Pass --package <catalogued id> <unpacked directory>.');
+  checkPackage(entry, path.resolve(packageDirectory));
+  if (entry.id === 'amble-design') checkDesignOverlay(path.resolve(packageDirectory));
+  console.log(JSON.stringify({ result: 'PASS', package: entry.id }));
+  process.exit(0);
+}
+// Released from their own repository: the published package is checked when it is adopted and
+// released. A folder that is still here is no longer the source.
+const elsewhere = new Set(
+  inventory.products.filter((item) => item.publishedFrom).map((item) => inventoryPath(item.directory)),
+);
+
 const products = new Map();
 for (const entry of catalog) {
   if (!text(entry.id) || products.has(entry.directory))
@@ -108,10 +210,19 @@ for (const entry of catalog) {
 }
 let productCount = 0;
 let recipeCount = 0;
+for (const entry of products.values()) {
+  if (!elsewhere.has(entry.directory)) continue;
+  checkDemo(entry);
+  const icon = readFileSync(path.join(root, extensionsDir, 'assets', `${entry.id}.png`));
+  if (icon.subarray(1, 4).toString() !== 'PNG' || icon.readUInt32BE(16) !== 128 || icon.readUInt32BE(20) !== 128)
+    fail(`Invalid icon: ${entry.id}`);
+  productCount++;
+}
 for (const parent of ['extensions', 'plugin-examples']) {
   for (const directory of readdirSync(path.join(root, 'app', parent), { withFileTypes: true })) {
     if (!directory.isDirectory()) continue;
     const relative = `${parent}/${directory.name}`;
+    if (elsewhere.has(relative)) continue;
     const source = path.join(root, 'app', relative);
     // Products carry amble-plugin.json; older recipes still carry paseo-plugin.json.
     const manifestName = ['amble-plugin.json', 'paseo-plugin.json'].find((name) =>
@@ -128,61 +239,7 @@ for (const parent of ['extensions', 'plugin-examples']) {
     }
     const entry = products.get(relative);
     if (!entry) fail(`Unlisted product or unclassified author recipe: ${relative}`);
-    checkAgentOperations(entry, source);
-    checkDemo(entry);
-    const manifest = JSON.parse(readFileSync(path.join(source, manifestName), 'utf8'));
-    if (entry.demo?.images) {
-      const fromManifest = manifest.demo && {
-        ...manifest.demo,
-        images: manifest.demo.images.map((image) => ({
-          ...image,
-          src: `${entry.id}/${path.basename(image.src)}`,
-        })),
-      };
-      if (JSON.stringify(fromManifest) !== JSON.stringify(entry.demo))
-        fail(`Manifest/catalog demo drift: ${entry.id}`);
-      for (const image of manifest.demo.images) {
-        const packaged = path.join(source, image.src);
-        const bundled = path.join(
-          root,
-          extensionsDir,
-          'assets/demos',
-          entry.id,
-          path.basename(image.src),
-        );
-        if (!existsSync(packaged) || !readFileSync(packaged).equals(readFileSync(bundled)))
-          fail(`Package/catalog demo image drift: ${entry.id}`);
-      }
-    }
-    const metadata = JSON.parse(readFileSync(path.join(source, 'package.json'), 'utf8'));
-    if (manifest.icon !== 'assets/icon.png') fail(`Missing package icon: ${entry.id}`);
-    const icon = readFileSync(path.join(source, manifest.icon));
-    const catalogIcon = readFileSync(
-      path.join(
-        root,
-        'app/packages/app/src/features/plugin-inventory/extensions/assets',
-        `${entry.id}.png`,
-      ),
-    );
-    if (
-      !icon.equals(catalogIcon) ||
-      icon.subarray(1, 4).toString() !== 'PNG' ||
-      icon.readUInt32BE(16) !== 128 ||
-      icon.readUInt32BE(20) !== 128
-    )
-      fail(`Invalid or mismatched icon: ${entry.id}`);
-    if (!existsSync(path.join(source, 'assets/ICONS-LICENSE.txt')))
-      fail(`Missing icon attribution: ${entry.id}`);
-    if (metadata.files && !metadata.files.some((name) => ['assets', 'assets/**'].includes(name)))
-      fail(`Icon excluded from package: ${entry.id}`);
-    if (manifest.id !== entry.id || metadata.version !== entry.version)
-      fail(`Package metadata drift: ${entry.id}`);
-    if (!existsSync(path.join(source, 'README.md'))) fail(`Missing setup guide: ${entry.id}`);
-    if (
-      !existsSync(path.join(source, 'index.client.tsx')) &&
-      !existsSync(path.join(source, 'index.client.ts'))
-    )
-      fail(`Missing client entry: ${entry.id}`);
+    checkPackage(entry, source);
     productCount++;
   }
 }

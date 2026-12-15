@@ -142,6 +142,19 @@ class DeliveryTests(unittest.TestCase):
         with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DUPLICATE"):
             delivery.check_classification(self.root, policy)
 
+    def test_a_product_published_elsewhere_needs_no_source_folder(self):
+        (self.root / "app/extensions").mkdir(parents=True)
+        (self.root / "app/plugin-examples").mkdir(parents=True)
+        policy = {"products": [{"id": "own", "directory": "app/extensions/own", "publishedFrom": {}}],
+                  "authorRecipes": [], "withdrawn": []}
+        delivery.check_classification(self.root, policy)
+        (self.root / "app/extensions/own").mkdir()
+        delivery.check_classification(self.root, policy)
+        del policy["products"][0]["publishedFrom"]
+        (self.root / "app/extensions/own").rmdir()
+        with self.assertRaisesRegex(delivery.DeliveryError, "DELIVERY_INVENTORY_DRIFT"):
+            delivery.check_classification(self.root, policy)
+
     def test_license_failure_and_held_state_never_create_an_archive(self):
         for state, blockers in [("blocked", [{"code": "DELIVERY_LICENSE_INCOMPLETE"}]), ("held", [])]:
             target = self.output / state
