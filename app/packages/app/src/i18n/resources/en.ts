@@ -224,7 +224,8 @@ export const en = {
     errors: {
       removePluginCommandAttachments: "Remove attachments to run /{{command}}.",
       failedToSend: "Failed to send message",
-      remoteAccountNeedsManagement: "This device needs host management to use that account on this computer. Grant it in Amble under Settings > Devices.",
+      remoteAccountNeedsManagement:
+        "This device needs host management to use that account on this computer. Grant it in Amble under Settings > Devices.",
       failedToCreateAgent: "Failed to create agent",
       noHostSelected: "No host selected",
       initialPromptRequired: "Initial prompt is required",
