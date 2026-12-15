@@ -1566,7 +1566,8 @@ export class Session {
     try {
       const definition =
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[provider];
-      if (!definition) return false;
+      // A provider not listed yet is held to the owner-only rule, as the turn check does.
+      if (!definition) return this.authorizeProviderSetup();
       // A Hub execution owns the host run it was granted; the same exception the turn check makes.
       if (
         this.hubExecutionController !== null &&
@@ -1613,6 +1614,8 @@ export class Session {
       admittedToManage: !this.viewerDesktop && this.authorization.allowsPermission("daemon.manage"),
       hubExecution:
         this.hubExecutionController !== null && this.authorization.allowsPermission("hub.execute"),
+      onDenied: (reason) =>
+        this.sessionLogger.warn({ ...reason, principalId: this.principalId }, "Remote turn denied"),
     });
   }
 

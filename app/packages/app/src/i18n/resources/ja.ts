@@ -227,6 +227,8 @@ export const ja: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "/{{command}} を実行するには添付ファイルを削除してください。",
       failedToSend: "メッセージの送信に失敗しました",
+      remoteAccountNeedsManagement:
+        "このコンピューターでそのアカウントを使うには、この端末にホスト管理の権限が必要です。Amble の「設定 > デバイス」で許可してください。",
       failedToCreateAgent: "エージェントの作成に失敗しました",
       noHostSelected: "ホストが選択されていません",
       initialPromptRequired: "初期プロンプトが必要です",
