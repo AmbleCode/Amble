@@ -261,7 +261,6 @@ function screenProps() {
         cliSignIn: (agent: string) => void calls.push(`cli:${agent}`),
       },
       revision: 0,
-      onUnified: () => void calls.push("unified"),
     },
   };
 }
@@ -316,7 +315,6 @@ test.each([
   { width: 960, theme: "light" as const },
 ])("offers the saved connection's actions at $width px", async ({ width, theme }) => {
   const { calls } = await mountUnified(width, theme);
-  expect(calls).toContain("unified");
   // A switched-off CLI account may never have signed in.
   await expect.element(page.getByText("Sign-in account")).toBeVisible();
   // The switched-off account's last request succeeded, but it is not ready to use.
