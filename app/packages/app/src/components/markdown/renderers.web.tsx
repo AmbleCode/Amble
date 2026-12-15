@@ -138,7 +138,7 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
     event.stopPropagation();
     // A middle-click on a web address is the browser's own to handle. The desktop app allows
     // no new window, so there it opens the way a click does. Every other link stays put.
-    if (event.button === 1 && isHttpUrl(forgeUrl ?? anchorProps.href)) {
+    if (event.button === 1 && isHttpUrl(forgeUrl ?? anchorProps.href ?? "")) {
       if (getIsElectron()) {
         event.preventDefault();
         anchorProps.onClick?.(event);

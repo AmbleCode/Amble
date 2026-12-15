@@ -992,6 +992,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     marginLeft: "auto",
   },
+  label: { color: theme.colors.foreground, flex: 1, minWidth: 0 },
   teamRow: {
     flexDirection: "row",
     gap: theme.spacing[3],

@@ -41,5 +41,6 @@ export function localizeResources<Resource extends object>(
       ),
       locale,
     ),
+    locale,
   );
 }
