@@ -67,8 +67,10 @@ jobs:
           echo "$(cygpath -w "$RUNNER_TEMP/wintar")" >> "$GITHUB_PATH"
       - name: Install dependencies
         working-directory: app
+        timeout-minutes: 40
         run: |
           set -euo pipefail
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
           npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
           npm ci --include=dev --ignore-scripts --no-audit --no-fund
           npm run postinstall
@@ -85,7 +87,10 @@ jobs:
         working-directory: app
         env:
           NODE_PATH: ${{ github.workspace }}/app/node_modules
-        run: npm run build:desktop -- ${{ matrix.target }}
+        timeout-minutes: 40
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
+          npm run build:desktop -- ${{ matrix.target }}
       - name: Frame tests
         working-directory: app/packages
         run: |

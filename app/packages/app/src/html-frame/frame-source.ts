@@ -2,7 +2,10 @@ import { useEffect, useState, type RefObject } from "react";
 import { getDesktopHost } from "@/desktop/host";
 import type { HtmlFrameProps } from "./types";
 
-export type FrameSource = { src?: string; srcDoc?: string };
+export interface FrameSource {
+  src?: string;
+  srcDoc?: string;
+}
 
 /**
  * Where an HtmlFrame's document is loaded from. A browser and a development build run it from
@@ -26,20 +29,19 @@ export function useFrameSource(
     let stale = false;
     const csp = callbacks.current?.csp;
     const network = Boolean(csp?.resourceDomains?.length || csp?.connectDomains?.length);
-    bridge.create(document, { network }).then(
-      (created) => {
+    void (async () => {
+      try {
+        const created = await bridge.create(document, { network });
         url = created;
         if (stale) {
           if (created) void bridge.release(created);
           return;
         }
         setRegistered({ document, source: created ? { src: created } : { srcDoc: document } });
-      },
-      (error: unknown) => {
-        if (stale) return;
-        callbacks.current?.onError?.({ type: "script", message: String(error) });
-      },
-    );
+      } catch (error) {
+        if (!stale) callbacks.current?.onError?.({ type: "script", message: String(error) });
+      }
+    })();
     return () => {
       stale = true;
       if (url) void bridge.release(url);

@@ -1,3 +1,7 @@
+/* oxlint-disable no-shadow, complexity, unicorn/prefer-add-event-listener, promise/no-multiple-resolved --
+ * This script writes the pages that run inside the frame, as strings and as serialised functions.
+ * They deliberately reuse names, set `onload`/`onerror` on single-use nodes, and settle a probe
+ * from both its event and its timeout. */
 /**
  * Runs hostile pages in the isolated preview frame of a packaged desktop app and fails if one gets
  * anything it must not: the app's page or bridge, storage, a way to navigate, any network by
