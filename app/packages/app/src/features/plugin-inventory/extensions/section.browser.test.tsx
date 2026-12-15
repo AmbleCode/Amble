@@ -20,9 +20,6 @@ vi.mock("./reinstall-prompt", () => ({ ReinstallPrompt: () => null }));
 vi.mock("./use-installed-extensions", () => ({
   useInstalledExtensions: () => ({ state: { kind: "no-host" }, refresh: () => undefined }),
 }));
-vi.mock("./use-public-addons", () => ({
-  usePublicAddons: () => ({ catalog: null, unavailable: false, refresh: () => undefined }),
-}));
 // Install and manage hooks reach the host runtime and the whole app graph; the flows here use a
 // signed-out, computer-less Marketplace, which reports them as unsupported.
 vi.mock("./use-addon-install", () => ({

@@ -17,6 +17,7 @@ import {
   type InstalledStatus,
 } from "./installed-state";
 import { ManagePluginsButton } from "./manage-plugins";
+import { isOfficialPlugin } from "./official-plugins";
 import type { ReleasedExtension } from "./release-downloads";
 import { usableDemo } from "./demo";
 import { resolveDemoImage } from "./demo-media";
@@ -105,6 +106,9 @@ export const INSTALL_NOTE =
 export const UPDATE_NOTE =
   "Amble downloads the new version from the official release, checks its checksum and replaces the copy on this computer. Its settings are kept, and nothing changes until you choose Update.";
 
+export const OFFICIAL_INSTALL_NOTE =
+  "This computer installs it from its public repository at a reviewed commit and turns it on. Plugins run trusted code.";
+
 interface ActionState {
   entry: BuiltExtension;
   download?: ReleasedExtension;
@@ -127,6 +131,8 @@ function actionStatusLabel(state: ActionState): string {
   if (install.kind === "installed") return "Installed and turned on";
   if (entry.status === "held") return "Distribution on hold";
   if (download) return canInstall ? "Ready to install" : "Available to download";
+  if (isOfficialPlugin(entry.id))
+    return canInstall ? "Ready to install" : "Install it from Settings > Plugins";
   return {
     checking: "Checking release downloads…",
     unavailable: "Download availability unknown",
@@ -139,6 +145,7 @@ function actionNote(state: ActionState): string {
   const { entry, download, installed, canInstall, canUpdate } = state;
   if (canUpdate) return UPDATE_NOTE;
   if (isInstalledStatus(installed)) return INSTALLED_NOTE;
+  if (isOfficialPlugin(entry.id)) return OFFICIAL_INSTALL_NOTE;
   if (download && canInstall) return INSTALL_NOTE;
   if (download)
     return "Verify the checksum, then install the extracted folder through Settings > Plugins on the host computer.";
@@ -227,7 +234,8 @@ function ExtensionActionButtons({
         {manage}
       </>
     );
-  if (download && canInstall)
+  const official = isOfficialPlugin(entry.id);
+  if (canInstall && (download || official))
     return (
       <>
         <Button
@@ -240,8 +248,12 @@ function ExtensionActionButtons({
         >
           {t(installLabel(install))}
         </Button>
-        <RegistryLink label={t("Download ZIP only")} url={download.url} />
-        <RegistryLink label={t("Verify checksum")} url={download.checksums} />
+        {download ? (
+          <>
+            <RegistryLink label={t("Download ZIP only")} url={download.url} />
+            <RegistryLink label={t("Verify checksum")} url={download.checksums} />
+          </>
+        ) : null}
       </>
     );
   if (download)
@@ -256,6 +268,7 @@ function ExtensionActionButtons({
         <RegistryLink label={t("Verify checksum")} url={download.checksums} />
       </>
     );
+  if (official) return manage;
   return (
     <>
       {manage}
@@ -274,7 +287,7 @@ function ExtensionActionButtons({
  */
 export function ExtensionActionPanel({
   entry,
-  download,
+  download: released,
   downloadStatus = "ready",
   installed = { kind: "unknown" },
   serverId,
@@ -290,6 +303,8 @@ export function ExtensionActionPanel({
   onInstalled?: () => void;
 }) {
   const { t } = useTranslation();
+  // An official plugin comes from its repository, so no release archive is offered for it.
+  const download = isOfficialPlugin(entry.id) ? undefined : released;
   const addon = useAddonInstall({ serverId, entry, download, onInstalled });
   const manager = useAddonManage({
     serverId,

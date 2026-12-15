@@ -9183,5 +9183,73 @@
       "integrity": "sha512-jM0C9tkRNPfq1Vz//8EYtmQpbg+hfh4PSSnOtSGOwPO+UNaiX6nj5mCDO1xS1rNBhL7DuxefsIn1EcjXnei6ZQ=="
     },
     "archiveSha256": "d1245f9a644f2e6e6d6a3f42a0670550befa6b5d88f85c534aad2dadb29cfcf8"
+  },
+  {
+    "id": "amble/amble-design",
+    "name": "Amble Design",
+    "description": "Turn a brief into an editable HTML design in a workspace panel while your Amble agents edit the same artifacts.",
+    "author": {
+      "name": "Amble",
+      "github": "AmbleCode"
+    },
+    "license": "Apache-2.0",
+    "sourceUrl": "https://github.com/AmbleCode/amble-design/tree/0000000000000000000000000000000000000000",
+    "licenseUrl": "https://github.com/AmbleCode/amble-design/blob/0000000000000000000000000000000000000000/LICENSE",
+    "version": "0.1.0",
+    "runtimeId": "amble-design",
+    "categories": [
+      "amble"
+    ],
+    "requirements": {
+      "paseo": ">=0.11.2 <1.0.0"
+    },
+    "installInput": {
+      "source": "github:AmbleCode/amble-design",
+      "ref": "0000000000000000000000000000000000000000"
+    },
+    "verification": {
+      "status": "not-tested",
+      "foundationVersion": "0.11.2",
+      "checkedAt": "2026-12-14T00:00:00.000Z"
+    },
+    "artifact": {
+      "kind": "git",
+      "remote": "https://github.com/AmbleCode/amble-design.git",
+      "commit": "0000000000000000000000000000000000000000"
+    }
+  },
+  {
+    "id": "amble/video-editor",
+    "name": "Video editor",
+    "description": "Edit footage in a main workspace panel while your Amble agents edit the same project.",
+    "author": {
+      "name": "Amble",
+      "github": "AmbleCode"
+    },
+    "license": "Apache-2.0",
+    "sourceUrl": "https://github.com/AmbleCode/amble-video-editor/tree/0000000000000000000000000000000000000000",
+    "licenseUrl": "https://github.com/AmbleCode/amble-video-editor/blob/0000000000000000000000000000000000000000/LICENSE",
+    "version": "0.1.0",
+    "runtimeId": "video-editor",
+    "categories": [
+      "amble"
+    ],
+    "requirements": {
+      "paseo": ">=0.11.2 <1.0.0"
+    },
+    "installInput": {
+      "source": "github:AmbleCode/amble-video-editor",
+      "ref": "0000000000000000000000000000000000000000"
+    },
+    "verification": {
+      "status": "not-tested",
+      "foundationVersion": "0.11.2",
+      "checkedAt": "2026-12-14T00:00:00.000Z"
+    },
+    "artifact": {
+      "kind": "git",
+      "remote": "https://github.com/AmbleCode/amble-video-editor.git",
+      "commit": "0000000000000000000000000000000000000000"
+    }
   }
 ]

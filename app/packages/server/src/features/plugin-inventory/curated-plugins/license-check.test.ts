@@ -91,10 +91,19 @@ describe("Amble-released packages", () => {
 
   it("lists released packages with a release install and leaves out non-permissive ones", () => {
     const ids = curatedPluginListings().map((plugin) => plugin.id);
-    expect(ids).toContain("amble/video-editor");
-    expect(ids).toContain("amble/amble-design");
+    expect(ids).toContain("amble/amble-teams");
     expect(ids).not.toContain("amble/research-marimo");
-    expect(getCuratedRelease("amble/video-editor")).toMatchObject({ id: "video-editor" });
+    expect(getCuratedRelease("amble/amble-teams")).toMatchObject({ id: "amble-teams" });
     expect(getCuratedRelease("jegork/ado")).toBeNull();
+  });
+
+  it("lists a plugin with its own repository once, installing from Git", () => {
+    const listings = curatedPluginListings();
+    for (const id of ["amble/amble-design", "amble/video-editor"]) {
+      expect(listings.filter((plugin) => plugin.id === id)).toMatchObject([
+        { artifact: { kind: "git" } },
+      ]);
+      expect(getCuratedRelease(id)).toBeNull();
+    }
   });
 });

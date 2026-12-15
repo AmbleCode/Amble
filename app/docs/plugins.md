@@ -146,16 +146,26 @@ the bundled integration; an entry with `extends` shadows it with a custom provid
 [provider contributions](#contribute-a-provider) for the contract and
 Muse Code for setup, per-agent options, and version limitations.
 
-## Official add-ons
+## Official plugins
 
-Amble Design and Video Editor are official add-ons. They are not part of the installer: the client
-offers them in the first-run menu, and **Settings > Plugins** installs them, reinstalls one an
-earlier version bundled, or removes them. `plugin.addon.install.request` downloads the add-on from
-the `AmbleCode/amble-releases` release named in the request, requires the digest in that release's
-checksum file to match the downloaded archive, and registers the extracted folder. A request for an
-add-on already installed by this installer is an update: it is accepted only when the new version is
-strictly newer, and the person confirms it. An add-on installed any other way is left alone
-(ADR-0408). Older hosts omit the capability and keep the manual download.
+Amble Design and Video Editor are ordinary plugins. They appear in the one Plugins list as
+`amble/amble-design` and `amble/video-editor`, each pinned to a commit of its own public
+Apache-2.0 repository, which is its source. Neither is part of the installer. The first-run
+Plugins step, **Settings > Plugins** and the reinstall notice all install them with
+`plugin.source.install.request`, the same request as any listed plugin, so the computer fetches the
+commit with Git and runs the manifest's `build` commands. A computer on an earlier release resolves
+the same name to the release download it listed.
+
+A computer that already has one as a release download (`<home>/addons/<id>-<version>-<8 hex>`) is
+offered the listed commit as an ordinary plugin update when the listed version is not older. Nothing
+downloads or changes until the person applies it, and automatic updates never apply it. The new copy
+is built and validated first; the plugin's settings and on/off choice stay, a copy that fails to
+start leaves the old one running, and the old download is removed only afterwards. See
+`packages/server/src/features/plugin-inventory/official-plugins/`.
+
+`plugin.addon.install.request` remains for the add-ons that are still published as release archives,
+and for apps one release behind. `scripts/check-official-plugin-pins.mjs` refuses a listing whose
+commit is a placeholder or does not hold the listed plugin.
 
 ## Install from a registry
 

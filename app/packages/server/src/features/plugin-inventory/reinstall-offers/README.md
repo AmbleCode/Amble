@@ -7,5 +7,5 @@ update the ADR-0157 migration drops their saved entries once the old shipped fol
 
 `plugin.list.response` carries the open offers as the optional `reinstallOffers` field, and
 Settings > Plugins shows one Reinstall button for them (`app/.../extensions/reinstall-prompt.tsx`),
-which uses the same verified add-on download as Install. Nothing downloads automatically. An
+which installs from the Plugins list, as Install does. Nothing downloads automatically. An
 offer is removed for good once the add-on is configured again, however it was installed.

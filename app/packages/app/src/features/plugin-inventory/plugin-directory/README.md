@@ -18,10 +18,10 @@ permission checks, mutation and installed-plugin management. An explicit detail
 Install action is the only callback invocation. Browsing does not fetch or execute
 plugin code, alter config or enable plugins.
 
-The audit exports all 263 records for existing source/credit owners. Public browsing
+The audit exports all 263 community records for existing source/credit owners. The catalog also holds Amble's own plugins (`amble/<id>`), installed from their public repositories at a pinned commit. Public browsing
 uses `directoryVisibleEntries`: error variants are excluded before search, pagination
 and detail selection, including SDK conflicts and unclassified static failures.
-The current projection has 257 entries: 214 static-only, three narrow runtime smoke
+The current projection has 259 entries: 214 static-only, two Amble plugins not yet tested, three narrow runtime smoke
 checks and 40 yellow setup/review holds. Six incompatible entries remain in audit
 and legal data. Search counts and final-page sizes use the same public projection.
 

@@ -157,6 +157,13 @@ const RELEASED: BuiltAddon[] = (builtAddons as unknown[]).flatMap((raw) => {
   return isListableLicense(entry.license) ? [entry] : [];
 });
 
+/**
+ * An Amble plugin listed from its own repository replaces the release ZIP of the same name: it is
+ * listed once, and it installs, updates and is reviewed like any other plugin.
+ */
+const GIT_LISTED = new Set(ALL_ENTRIES.map((entry) => entry.id));
+const RELEASE_ONLY = RELEASED.filter((entry) => !GIT_LISTED.has(releaseId(entry)));
+
 function releaseId(entry: BuiltAddon): string {
   return `${AMBLE_OWNER}/${entry.id}`;
 }
@@ -204,11 +211,11 @@ function releaseOverview(entry: BuiltAddon): string {
 }
 
 export function curatedPluginListings(): CuratedListing[] {
-  return [...visibleEntries().map(toListing), ...RELEASED.map(releaseListing)];
+  return [...visibleEntries().map(toListing), ...RELEASE_ONLY.map(releaseListing)];
 }
 
 export function getCuratedPlugin(id: string): (CuratedListing & { readme: string }) | null {
-  const released = RELEASED.find((candidate) => releaseId(candidate) === id);
+  const released = RELEASE_ONLY.find((candidate) => releaseId(candidate) === id);
   if (released) return { ...releaseListing(released), readme: releaseOverview(released) };
   const entry = visibleEntries().find((candidate) => candidate.id === id);
   if (!entry) return null;
@@ -222,7 +229,7 @@ export function getCuratedArtifact(id: string) {
 
 /** An Amble-released package to install by its verified download, or null for any other ID. */
 export function getCuratedRelease(id: string): CuratedRelease | null {
-  const entry = RELEASED.find((candidate) => releaseId(candidate) === id);
+  const entry = RELEASE_ONLY.find((candidate) => releaseId(candidate) === id);
   return entry && entry.releaseTag
     ? { id: entry.id, version: entry.version, tag: entry.releaseTag }
     : null;
@@ -230,3 +237,18 @@ export function getCuratedRelease(id: string): CuratedRelease | null {
 export { startPluginsInBackground } from "./background-start.js";
 export { startFirstBootLicenseCheck } from "./license-check.js";
 export { resolveCuratedRelease } from "./releases.js";
+
+/** A commit of all zeros is a placeholder for a pin that does not exist yet. */
+const PLACEHOLDER_COMMIT = /^0+$/u;
+
+/**
+ * Amble's own Git listing for the plugin with this ID, or null when it has none that can be
+ * installed. The listing `amble/<id>` is the plugin `<id>`.
+ */
+export function getAmblePlugin(pluginId: string) {
+  const id = `${AMBLE_OWNER}/${pluginId}`;
+  const entry = visibleEntries().find((candidate) => candidate.id === id);
+  if (!entry || entry.artifact.kind !== "git") return null;
+  if (PLACEHOLDER_COMMIT.test(entry.artifact.commit)) return null;
+  return { listingId: entry.id, version: entry.version, artifact: entry.artifact };
+}

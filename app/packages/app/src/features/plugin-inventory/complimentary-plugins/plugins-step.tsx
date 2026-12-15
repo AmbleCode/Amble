@@ -23,16 +23,12 @@ const ROWS: readonly { id: ComplimentaryPluginId; label: string; hintKey: string
  */
 export function PluginsStep({ setup }: { setup: PluginsSetupController }) {
   const { t } = useTranslation();
-  const { choices, setChoice, offered, installed, canDownload, states, isApplying, retry } = setup;
-  const rows = ROWS.filter((row) => offered[row.id]);
-  if (rows.length === 0) {
-    return <Text style={styles.note}>{t("onboarding.setup.steps.plugins.none")}</Text>;
-  }
-  const failed = rows.some((row) => choices[row.id] && states[row.id].kind === "failed");
+  const { choices, setChoice, installed, canDownload, states, isApplying, retry } = setup;
+  const failed = ROWS.some((row) => choices[row.id] && states[row.id].kind === "failed");
   return (
     <View style={styles.stack}>
       <SettingsCard>
-        {rows.map((row) => (
+        {ROWS.map((row) => (
           <PluginChoiceRow
             key={row.id}
             id={row.id}

@@ -9,6 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { ReinstallPrompt } from "@/features/plugin-inventory/extensions";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useInstalledPlugins } from "@/plugins/registry";
@@ -137,6 +138,7 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
           />
         </View>
       </View>
+      <ReinstallPrompt serverId={serverId} />
       {tab === "installed" ? <PluginsOffAlert serverId={serverId} /> : null}
       {content}
       {installTarget ? (

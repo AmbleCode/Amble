@@ -138,11 +138,11 @@ for (const mode of ["light", "dark"]) {
       fixture.mode = mode;
       // This equality also catches accidentally substituting a synthetic catalog fixture.
       expect(pluginDirectoryEntries).toEqual(shippedCatalog);
-      expect(pluginDirectoryEntries).toHaveLength(263);
-      expect(directoryVisibleEntries(pluginDirectoryEntries)).toHaveLength(257);
+      expect(pluginDirectoryEntries).toHaveLength(265);
+      expect(directoryVisibleEntries(pluginDirectoryEntries)).toHaveLength(259);
       await render(width);
       await expect.element(page.getByText("Community Plugins", { exact: true })).toBeVisible();
-      await expect.element(page.getByText("1–12 of 257 plugins", { exact: true })).toBeVisible();
+      await expect.element(page.getByText("1–12 of 259 plugins", { exact: true })).toBeVisible();
       expect(container.querySelectorAll('[data-testid^="directory-entry-"]')).toHaveLength(12);
       await expect.element(page.getByText("Account Switcher", { exact: true })).toBeVisible();
       await expect.element(page.getByText("By dutchakdev · MIT", { exact: true })).toBeVisible();
@@ -329,9 +329,9 @@ for (const mode of ["light", "dark"]) {
         for (let index = 0; index < 21; index += 1)
           await page.getByRole("button", { name: "Next", exact: true }).click();
         await expect
-          .element(page.getByText("253–257 of 257 plugins", { exact: true }))
+          .element(page.getByText("253–259 of 259 plugins", { exact: true }))
           .toBeVisible();
-        expect(container.querySelectorAll('[data-testid^="directory-entry-"]')).toHaveLength(5);
+        expect(container.querySelectorAll('[data-testid^="directory-entry-"]')).toHaveLength(7);
       }
       expect(fixture.install).not.toHaveBeenCalled();
     });

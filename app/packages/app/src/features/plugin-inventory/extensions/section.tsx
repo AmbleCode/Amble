@@ -25,8 +25,6 @@ import type { PluginListItem } from "@getpaseo/protocol/messages";
 import { formatPluginInstallation } from "@getpaseo/protocol/plugin-source-reference";
 import { builtExtensions, filterExtensionCatalog, type BuiltExtension } from "./built-catalog";
 import { mergeInstalledAddons } from "./installed-addons";
-import { mergeAddonCatalog, mergeAddonDownloads } from "./public-addons";
-import { usePublicAddons } from "./use-public-addons";
 import {
   BackToExtensions,
   BuiltExtensionDetail,
@@ -464,22 +462,12 @@ export function ExtensionsCatalog({
   const status = useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
   const releases = useReleaseDownloads();
   const refreshDownloads = releases.refresh;
-  const publicAddons = usePublicAddons();
-  const refreshPublicAddons = publicAddons.refresh;
   const managedPlugins = managed?.plugins;
   const addonCatalog = useMemo(
-    () =>
-      mergeInstalledAddons(
-        mergeAddonCatalog(builtExtensions, publicAddons.catalog?.addons ?? []),
-        managedPlugins,
-      ),
-    [publicAddons.catalog, managedPlugins],
+    () => mergeInstalledAddons(builtExtensions, managedPlugins),
+    [managedPlugins],
   );
-  const addonDownloads = useMemo(
-    () =>
-      mergeAddonDownloads(publicAddons.catalog?.addons ?? [], releases.downloads, builtExtensions),
-    [publicAddons.catalog, releases.downloads],
-  );
+  const addonDownloads = releases.downloads;
   const { state: hostPlugins, refresh: refreshInstalled } = useInstalledExtensions(serverId);
   const pluginsNotice = hostPluginsNotice(hostPlugins);
   let downloadStatus: DownloadStatus = "checking";
@@ -498,9 +486,8 @@ export function ExtensionsCatalog({
   const refresh = useCallback(() => {
     void client.refresh();
     refreshDownloads();
-    refreshPublicAddons();
     refreshInstalled();
-  }, [client, refreshDownloads, refreshPublicAddons, refreshInstalled]);
+  }, [client, refreshDownloads, refreshInstalled]);
   const onLayout = useCallback(
     (event: LayoutChangeEvent) => setWidth(Math.round(event.nativeEvent.layout.width)),
     [],
@@ -614,8 +601,6 @@ export function ExtensionsCatalog({
         <ReinstallPrompt
           enabled={categories.includes("addon")}
           serverId={serverId}
-          catalog={addonCatalog}
-          downloads={addonDownloads}
           onInstalled={refreshInstalled}
         />
         <SearchInput
@@ -692,7 +677,7 @@ export function ExtensionsCatalog({
       {!includeCommunity && !showIde && built.length === 0 ? (
         <View style={[settingsStyles.card, styles.panel]} accessibilityLiveRegion="polite">
           <Text style={settingsStyles.rowTitle}>{t("uiRecovery.noMatchingAddons")}</Text>
-          {releases.unavailable || publicAddons.unavailable ? (
+          {releases.unavailable ? (
             <Text style={settingsStyles.rowHint}>
               {t("Could not check release downloads. Choose Refresh to try again.")}{" "}
               (MARKETPLACE_CATALOG_UNAVAILABLE)

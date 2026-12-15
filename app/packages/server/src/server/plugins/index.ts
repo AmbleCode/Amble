@@ -44,6 +44,14 @@ import {
   type BundledAddonLoader,
 } from "./builtin/addons.js";
 import { gt } from "semver";
+import { getAmblePlugin } from "../../features/plugin-inventory/curated-plugins/index.js";
+import {
+  addonMovePreview,
+  assertAddonMoveCurrent,
+  findAddonMove,
+  type AddonMove,
+  type AmblePluginLookup,
+} from "../../features/plugin-inventory/official-plugins/index.js";
 import {
   openReinstallOffers,
   recordReinstallOffers,
@@ -137,6 +145,8 @@ interface PluginServiceDependencies {
    * release install of a bundled add-on is kept over the copy that ships with the app.
    */
   home?: string;
+  /** Amble's own Git listings; tests supply their own. */
+  amblePlugins?: AmblePluginLookup;
   /** Defaults to the host table; tests and removal commits supply their own. */
   migratedFeatures?: readonly MigratedFeature[];
 }
@@ -804,6 +814,15 @@ export class PluginService {
       return this.installDirectory({ path: pluginDirectory, id: input.id });
     }
     const managedSources = this.requireManagedSources();
+    // Installing a listing over its earlier add-on download moves that install, keeping its data.
+    const listedId = input.ref ? null : managedSources.ambleListedPluginId(reference.source);
+    const move = listedId && (!input.id || input.id === listedId) ? this.addonMove(listedId) : null;
+    if (move) {
+      const [result] = await this.applyUpdates([addonMovePreview(move).proposal]);
+      if (result?.outcome !== "updated" || !result.plugin)
+        throw new Error(result?.error ?? `Plugin ${move.pluginId} could not be updated`);
+      return result.plugin;
+    }
     return this.enqueue(async () => {
       let candidate = await managedSources.prepareInstall({
         ...input,
@@ -889,6 +908,9 @@ export class PluginService {
     return Promise.all(
       ids.map(async (id) => {
         try {
+          // An explicit target names a revision of the current source, which a download has none of.
+          const move = input.target ? null : this.addonMove(id);
+          if (move) return addonMovePreview(move);
           return await this.requireManagedSources().preview(
             id,
             this.requireSource(id).path,
@@ -1513,6 +1535,8 @@ export class PluginService {
     const pluginId = proposal.id;
     const managedSources = this.requireManagedSources();
     const source = this.requireSource(pluginId);
+    const move = this.addonMove(pluginId);
+    if (move) return this.moveAddon(move, proposal);
     let candidate = await managedSources.prepareUpdate(proposal, source.path);
     try {
       await this.checkRequirements(candidate.directory);
@@ -1526,6 +1550,59 @@ export class PluginService {
       throw error;
     }
 
+    await this.activateCandidate(pluginId, candidate, source.path);
+    return this.updatedResult(pluginId, () => managedSources.removeVersion(pluginId, source.path));
+  }
+
+  private addonMove(pluginId: string): AddonMove | null {
+    const source = this.configStore.get().plugins?.[pluginId];
+    const home = this.dependencies.home;
+    if (!source || !home) return null;
+    const lookup = this.dependencies.amblePlugins ?? getAmblePlugin;
+    return findAddonMove({ pluginId, sourcePath: source.path, home, lookup });
+  }
+
+  /** The update from an add-on download to the plugin listed from its own repository. */
+  private async moveAddon(
+    move: AddonMove,
+    proposal: PluginUpdateProposal,
+  ): Promise<PluginUpdateResult> {
+    const { pluginId, sourcePath } = move;
+    assertAddonMoveCurrent(move, proposal);
+    const managedSources = this.requireManagedSources();
+    let candidate = await managedSources.prepareListed(move.listing);
+    try {
+      if (candidate.defaultId !== pluginId)
+        throw new Error(`Plugin manifest is for ${candidate.defaultId}`);
+      await this.checkRequirements(candidate.directory);
+      await runPluginBuild(candidate.directory, candidate.build, this.logger);
+      candidate = await managedSources.place(pluginId, candidate);
+      await this.validateCandidate(candidate);
+      await managedSources.verifyCandidate(pluginId, candidate);
+      const current = this.addonMove(pluginId);
+      if (!current) throw new Error(`Plugin ${pluginId} changed since review; check again`);
+      assertAddonMoveCurrent(current, proposal);
+    } catch (error) {
+      await managedSources.discard(candidate);
+      throw error;
+    }
+    await this.activateCandidate(pluginId, candidate, sourcePath, () =>
+      managedSources.commit(pluginId, candidate.record),
+    );
+    return this.updatedResult(pluginId, () => rm(sourcePath, { recursive: true, force: true }));
+  }
+
+  /**
+   * Starts a prepared copy in place of the installed one and points the plugin at it. When that
+   * fails, the previous copy is started again, the new one is discarded and the error is thrown.
+   */
+  private async activateCandidate(
+    pluginId: string,
+    candidate: ManagedPluginCandidate,
+    previousPath: string,
+    record?: () => void,
+  ): Promise<void> {
+    const managedSources = this.requireManagedSources();
     const current = this.requireSource(pluginId);
     const isRunning = this.runtime.catalog().some((plugin) => plugin.id === pluginId);
     const shouldActivate = current.enabled !== false;
@@ -1539,13 +1616,22 @@ export class PluginService {
           ...currentSource,
           path: candidate.directory,
         }));
+        try {
+          record?.();
+        } catch (error) {
+          await this.patchSource(pluginId, (currentSource) => ({
+            ...currentSource,
+            path: previousPath,
+          }));
+          throw error;
+        }
       } catch (error) {
         try {
           if (shouldActivate) await this.stopPlugin(pluginId);
           try {
             this.errors.delete(pluginId);
             if (isRunning && this.canPublish(pluginId))
-              await this.startExplicit(pluginId, source.path);
+              await this.startExplicit(pluginId, previousPath);
           } finally {
             await managedSources.discard(candidate);
           }
@@ -1560,11 +1646,17 @@ export class PluginService {
         throw error;
       }
     });
+  }
+
+  private async updatedResult(
+    pluginId: string,
+    removePrevious: () => Promise<void>,
+  ): Promise<PluginUpdateResult> {
     this.errors.delete(pluginId);
     this.notify(pluginId);
     let warning: string | undefined;
     try {
-      await managedSources.removeVersion(pluginId, source.path);
+      await removePrevious();
     } catch (error) {
       warning = `Plugin updated, but previous installation cleanup failed: ${error instanceof Error ? error.message : String(error)}`;
     }

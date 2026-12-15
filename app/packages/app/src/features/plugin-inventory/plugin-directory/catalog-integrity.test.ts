@@ -23,11 +23,27 @@ const evidence = JSON.parse(
   ),
 );
 
+// Amble's own plugins are not part of the third-party audit; their pins have their own check
+// (scripts/check-official-plugin-pins.mjs).
+const community = catalog.filter((entry) => !entry.id.startsWith("amble/"));
+const official = catalog.filter((entry) => entry.id.startsWith("amble/"));
+
+test("Amble's own entries install an Apache-2.0 repository at one commit", () => {
+  expect(official.map((entry) => entry.id)).toEqual(["amble/amble-design", "amble/video-editor"]);
+  for (const entry of official) {
+    expect(entry.license).toBe("Apache-2.0");
+    expect(entry.installInput.source).toMatch(/^github:AmbleCode\/[a-z-]+$/u);
+    expect(entry.installInput.ref).toBe(entry.artifact.commit);
+    expect(entry.sourceUrl).toContain(entry.artifact.commit);
+    expect(entry.licenseUrl).toContain(entry.artifact.commit);
+  }
+});
+
 test("catalog membership preserves the audited candidate set and licence exclusions", () => {
-  expect(catalog).toHaveLength(263);
-  expect(new Set(catalog.map((entry) => entry.id)).size).toBe(263);
-  expect(catalog.map((entry) => entry.id).sort()).toEqual(eligibleIds.sort());
-  for (const entry of catalog) {
+  expect(community).toHaveLength(263);
+  expect(new Set(catalog.map((entry) => entry.id)).size).toBe(catalog.length);
+  expect(community.map((entry) => entry.id).sort()).toEqual(eligibleIds.sort());
+  for (const entry of community) {
     expect(["MIT", "Apache-2.0"]).toContain(entry.license);
     expect(entry.author.name.trim()).not.toBe("");
     expect(entry.author.github.toLowerCase()).toBe(entry.id.split("/")[0]);
@@ -36,7 +52,7 @@ test("catalog membership preserves the audited candidate set and licence exclusi
 
 test("every install pin and compatibility label binds to the exact checked artifact", () => {
   const smokeIds = new Set(evidence.isolatedClientAcceptance.plugins);
-  for (const entry of catalog) {
+  for (const entry of community) {
     const checked = evidence.plugins.find((candidate: { id: string }) => candidate.id === entry.id);
     expect(checked, entry.id).toBeDefined();
     expect(entry.artifact).toEqual(checked.artifact);

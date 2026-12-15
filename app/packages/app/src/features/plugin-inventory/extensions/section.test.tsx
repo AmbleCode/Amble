@@ -73,9 +73,6 @@ vi.mock("./manage-plugins", () => ({
 }));
 vi.mock("./use-reduced-motion", () => ({ usePrefersReducedMotion: () => false }));
 vi.mock("./demo-media", () => ({ resolveDemoImage: () => 1 }));
-vi.mock("./use-public-addons", () => ({
-  usePublicAddons: () => ({ catalog: null, unavailable: false, refresh: () => undefined }),
-}));
 vi.mock("./use-release-downloads", () => ({
   useReleaseDownloads: () => ({
     downloads: {},
@@ -603,12 +600,12 @@ test("wide containers keep the list beside the detail and offer no Back", async 
   }
 });
 
-const entry = builtExtensions.find((item) => item.id === "video-editor")!;
-const base = "https://github.com/AmbleCode/amble-releases/releases/download/video-editor-v0.1.0/";
+const entry = builtExtensions.find((item) => item.id === "craft-anything")!;
+const base = "https://github.com/AmbleCode/amble-releases/releases/download/craft-anything-v0.1.0/";
 const published = {
-  url: `${base}video-editor-0.1.0.zip`,
+  url: `${base}craft-anything-0.1.0.zip`,
   sha256: "a".repeat(64),
-  checksums: `${base}SHA256SUMS-video-editor.txt`,
+  checksums: `${base}SHA256SUMS-craft-anything.txt`,
 };
 const notInstalled = { kind: "not-installed" } as const;
 
@@ -633,6 +630,32 @@ describe("one-click add-on install", () => {
     );
     return { view, install };
   }
+
+  test("an official plugin installs from the Plugins list, with no release archive", async () => {
+    const view = mount();
+    const install = vi.fn();
+    addon.value = { supported: true, state: { kind: "idle" }, install };
+    const official = builtExtensions.find((item) => item.id === "video-editor")!;
+    await act(async () =>
+      view.root.render(
+        <ExtensionActionPanel
+          entry={official}
+          download={published}
+          installed={notInstalled}
+          serverId="host-1"
+        />,
+      ),
+    );
+    try {
+      expect(view.container.textContent).toContain("public repository at a reviewed commit");
+      expect(view.container.textContent).not.toContain("Download");
+      expect(view.container.textContent).not.toContain("checksum");
+      await view.click("Install and turn on");
+      expect(install).toHaveBeenCalledTimes(1);
+    } finally {
+      await view.close();
+    }
+  });
 
   test("installs and turns on in one step, keeping the manual download", async () => {
     const { view, install } = await renderPanel({ kind: "idle" }, { supported: true });
@@ -670,7 +693,7 @@ describe("one-click add-on install", () => {
     try {
       expect(view.container.textContent).toContain("Installing…");
       const button = [...view.container.querySelectorAll("button")].find(
-        (node) => node.getAttribute("aria-label") === "Install and turn on Video editor",
+        (node) => node.getAttribute("aria-label") === "Install and turn on Amble Craft Anything",
       );
       expect(button?.disabled).toBe(true);
     } finally {

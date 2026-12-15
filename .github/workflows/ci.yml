@@ -38,6 +38,24 @@ jobs:
         run: node scripts/check-licences.mjs
       - name: Check the notices the apps ship
         run: node app/scripts/sync-legal-notices.mjs --check
+      - name: Plugin release and pin rule tests
+        run: node --test scripts/plugin-release.test.mjs scripts/check-official-plugin-pins.test.mjs
+
+  # Its own job, so a listing that cannot ship yet does not hide the other results. It fails while
+  # an official plugin's commit is a placeholder.
+  plugin-pins:
+    name: Official plugin pins
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the official plugin listings
+        run: node scripts/check-official-plugin-pins.mjs
 
   verify:
     name: Build, typecheck, lint, format and focused tests
@@ -117,4 +135,16 @@ jobs:
           npx --no-install vitest run
           src/server/plugins/managed-source/license.test.ts
           src/features/plugin-inventory/curated-plugins/index.test.ts
+          src/features/plugin-inventory/curated-plugins/license-check.test.ts
+          src/features/plugin-inventory/official-plugins/move.test.ts
+          --maxWorkers=1
+      - name: Official plugin app tests
+        working-directory: app/packages/app
+        run: >-
+          npx --no-install vitest run
+          src/features/plugin-inventory/plugin-directory/model.test.ts
+          src/features/plugin-inventory/plugin-directory/catalog-integrity.test.ts
+          src/features/plugin-inventory/complimentary-plugins/download-plan.test.ts
+          src/features/plugin-inventory/extensions/official-plugins.test.ts
+          src/features/plugin-inventory/extensions/section.test.tsx
           --maxWorkers=1

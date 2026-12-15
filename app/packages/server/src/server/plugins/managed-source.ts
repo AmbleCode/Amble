@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   PluginRegistryIdentitySchema,
   parsePluginRegistryReference,
@@ -81,6 +82,32 @@ export class ManagedPluginSources {
           .record(PluginIdSchema, ManagedPluginRecordSchema)
           .parse(JSON.parse(readFileSync(this.metadataPath, "utf8")))
       : {};
+  }
+
+  /** The plugin ID an `amble/<id>` source in the default registry names, or null. */
+  ambleListedPluginId(source: string): string | null {
+    const registry = parsePluginRegistryReference(source, this.registryOptions.defaultUrl);
+    if (!registry || registry.url !== this.defaultRegistry()) return null;
+    const [owner, slug] = registry.id.split("/");
+    return owner === "amble" && slug ? slug : null;
+  }
+
+  /** An Amble listing's pinned commit, recorded as installed from the default registry. */
+  async prepareListed(listing: {
+    listingId: string;
+    artifact: { remote: string; commit: string; pluginPath?: string };
+  }): Promise<ManagedPluginCandidate> {
+    const { remote, commit, pluginPath } = listing.artifact;
+    const candidate = await this.prepareInstall(
+      { source: `git:${remote}`, ref: commit, pluginPath },
+      { kind: "git", commit },
+    );
+    const registry = { url: this.defaultRegistry(), id: listing.listingId };
+    return { ...candidate, record: { ...candidate.record, registry } };
+  }
+
+  private defaultRegistry(): string {
+    return parsePluginRegistryReference("amble/any", this.registryOptions.defaultUrl)!.url;
   }
 
   private locate(

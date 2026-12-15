@@ -10,10 +10,9 @@ import {
   check,
   compareVersions,
   INVENTORY,
-  feedProblems,
   isPermissive,
   nextCatalogue,
-  nextFeed,
+  OWN_REPOSITORY,
   parseSourceRef,
   SERVER_CATALOG,
 } from './plugin-release.mjs';
@@ -120,49 +119,20 @@ test('check refuses drifted pins, held entries, blockers and non-permissive lice
   assert.throws(() => check(root, 'missing', '0.1.0'), /not a reviewed product/);
 });
 
-test('the feed gains a newer entry with an official artifact and a higher revision', () => {
-  const reviewed = { id: 'demo', category: 'plugin', name: 'Demo', license: 'MIT', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
-  const official = 'https://github.com/AmbleCode/amble-releases/releases/download/other-v1.0.0/';
-  const other = { id: 'other', category: 'plugin', version: '1.0.0', requirements: ['a'], setup: ['b'], artifact: { url: `${official}other-1.0.0.zip`, checksums: `${official}SHA256SUMS-other.txt`, sha256: 'b'.repeat(64), size: 5 } };
-  const sha256 = 'a'.repeat(64);
-  const first = nextFeed({ schemaVersion: 1, revision: 5, addons: [other] }, reviewed, { version: '0.1.0', sha256, size: 10 });
-  assert.equal(first.revision, 6);
-  assert.deepEqual(first.addons.map((entry) => entry.id), ['other', 'demo']);
-  assert.deepEqual(first.addons[1].artifact, {
-    url: 'https://github.com/AmbleCode/amble-releases/releases/download/demo-v0.1.0/demo-0.1.0.zip',
-    checksums: 'https://github.com/AmbleCode/amble-releases/releases/download/demo-v0.1.0/SHA256SUMS-demo.txt',
-    sha256,
-    size: 10,
-  });
-  const second = nextFeed(first, reviewed, { version: '0.1.1', sha256, size: 10 });
-  assert.equal(second.revision, 7);
-  assert.equal(second.addons.filter((entry) => entry.id === 'demo').length, 1);
-  assert.throws(() => nextFeed(second, reviewed, { version: '0.1.1', sha256, size: 10 }), /already offers/);
-  assert.throws(() => nextFeed(second, reviewed, { version: '0.1.0', sha256, size: 10 }), /already offers/);
-  assert.throws(() => nextFeed(second, reviewed, { version: '0.2.0', sha256: 'bad', size: 10 }));
-  assert.throws(() => nextFeed(second, reviewed, { version: '0.2.0', sha256, size: 0 }));
+test('a plugin with its own repository is never released or mirrored from here', (t) => {
+  const { root } = fixture(t);
+  const mirrored = JSON.parse(readFileSync(new URL('../release/addon-repositories.json', import.meta.url), 'utf8')).addons;
+  for (const id of OWN_REPOSITORY) {
+    assert.throws(() => check(root, id, '0.1.0'), /its own repository/);
+    assert.throws(() => bump(root, id, '0.2.0'), /its own repository/);
+    assert.equal(mirrored[id], undefined);
+  }
 });
 
 test('the plugin list takes the reviewed entry', () => {
   const list = [{ id: 'a', version: '1' }, { id: 'demo', version: '0.1.0' }];
   assert.deepEqual(nextCatalogue(list, { id: 'demo', version: '0.2.0' }), [{ id: 'a', version: '1' }, { id: 'demo', version: '0.2.0' }]);
   assert.deepEqual(nextCatalogue(list, { id: 'new', version: '1' }).map((entry) => entry.id), ['a', 'demo', 'new']);
-});
-
-test('refuses to publish a feed the app would reject as a whole', () => {
-  const reviewed = { id: 'demo', category: 'plugin', name: 'Demo', license: 'MIT', summary: 's', reason: 'r', requirements: ['a'], setup: ['b'] };
-  const stale = {
-    id: 'old', category: 'addon', version: '0.1.0', requirements: ['a'], setup: ['b'],
-    artifact: { url: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/old-0.1.0.zip', checksums: 'https://github.com/LyreStudio/lyre-releases/releases/download/old-v0.1.0/SHA256SUMS-old.txt', sha256: 'c'.repeat(64), size: 5 },
-  };
-  assert.deepEqual(feedProblems({ schemaVersion: 1, revision: 1, addons: [stale] }), [
-    'entry old: artifact url is not on AmbleCode/amble-releases',
-    'entry old: artifact checksums is not on AmbleCode/amble-releases',
-  ]);
-  assert.throws(
-    () => nextFeed({ schemaVersion: 1, revision: 5, addons: [stale] }, reviewed, { version: '0.1.0', sha256: 'a'.repeat(64), size: 10 }),
-    /rejected by the app[\s\S]*entry old/,
-  );
 });
 
 test('a standalone add-on repository mirrors the add-on and keeps its own files', async (t) => {

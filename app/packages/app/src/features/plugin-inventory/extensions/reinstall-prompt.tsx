@@ -7,34 +7,33 @@ import { useFetchQuery } from "@/data/query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { settingsStyles } from "@/styles/settings";
-import type { BuiltExtension } from "./built-catalog";
-import type { ExtensionDownloads } from "./release-downloads";
-import { reinstallTargets } from "./reinstall-offers";
+import { isOfficialPlugin, officialPluginSource, type OfficialPluginId } from "./official-plugins";
 
 type PromptState = { kind: "idle" } | { kind: "installing" } | { kind: "failed"; message: string };
 
+const NAMES: Record<OfficialPluginId, string> = {
+  "amble-design": "Amble Design",
+  "video-editor": "Video editor",
+};
+
 function failureMessage(error: unknown): string {
   const message = error instanceof Error ? error.message.trim() : "";
-  return message || "Amble could not install this add-on. Try again.";
+  return message || "Amble could not install this plugin. Try again.";
 }
 
 /**
  * One-click reinstall for Amble Design and Video Editor after the installer stopped carrying them
  * (2026-12-02). The host lists only the ones that were turned on; nothing downloads until the
- * person chooses Reinstall, and each install is the same verified add-on download as Install.
+ * person chooses Reinstall, and each install is the same request as Install in the Plugins list.
  */
 export function ReinstallPrompt({
   enabled = true,
   serverId,
-  catalog,
-  downloads,
   onInstalled,
 }: {
   /** False where the page lists no add-ons (the community plugin view). */
   enabled?: boolean;
   serverId?: string;
-  catalog: readonly BuiltExtension[];
-  downloads: ExtensionDownloads;
   onInstalled?: () => void;
 }) {
   const { t } = useTranslation();
@@ -55,10 +54,7 @@ export function ReinstallPrompt({
   });
   const [dismissed, setDismissed] = useState(false);
   const [state, setState] = useState<PromptState>({ kind: "idle" });
-  const targets = useMemo(
-    () => reinstallTargets(offers.data ?? [], catalog, downloads),
-    [offers.data, catalog, downloads],
-  );
+  const targets = useMemo(() => (offers.data ?? []).filter(isOfficialPlugin), [offers.data]);
   const { refetch } = offers;
   const reinstall = useCallback(() => {
     if (!client || state.kind === "installing") return;
@@ -66,14 +62,8 @@ export function ReinstallPrompt({
     void (async () => {
       try {
         // One at a time: each is a large download, and the host serialises installs anyway.
-        for (const { entry, download } of targets) {
-          await client.installPluginAddon({
-            id: entry.id,
-            version: entry.version,
-            url: download.url,
-            checksumsUrl: download.checksums,
-            sha256: download.sha256,
-          });
+        for (const target of targets) {
+          await client.installPluginSource({ source: officialPluginSource(target) });
         }
         setState({ kind: "idle" });
       } catch (error) {
@@ -87,7 +77,7 @@ export function ReinstallPrompt({
   const dismiss = useCallback(() => setDismissed(true), []);
 
   if (!enabled || dismissed || targets.length === 0) return null;
-  const names = targets.map((target) => t(target.entry.name)).join(", ");
+  const names = targets.map((target) => t(NAMES[target])).join(", ");
   const installing = state.kind === "installing";
   return (
     <View style={styles.prompt} testID="plugin-reinstall-prompt">

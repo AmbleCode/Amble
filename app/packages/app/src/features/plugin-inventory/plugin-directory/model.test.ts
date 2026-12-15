@@ -178,10 +178,10 @@ test("public projection hides all errors before search and pagination without de
   expect(audited).toHaveLength(4);
 });
 
-test("actual catalog retains 263 audit records and exposes 257 with only narrow smoke checks green", () => {
+test("actual catalog holds 263 audit records and 2 Amble plugins and exposes 259 with only narrow smoke checks green", () => {
   const visible = directoryVisibleEntries(pluginDirectoryEntries);
-  expect(pluginDirectoryEntries).toHaveLength(263);
-  expect(visible).toHaveLength(257);
+  expect(pluginDirectoryEntries).toHaveLength(265);
+  expect(visible).toHaveLength(259);
   expect(visible.filter((row) => directoryCompatibility(row).variant === "warning")).toHaveLength(
     40,
   );
@@ -189,7 +189,7 @@ test("actual catalog retains 263 audit records and exposes 257 with only narrow 
     3,
   );
   expect(visible.filter((row) => directoryCompatibility(row).variant === "muted")).toHaveLength(
-    214,
+    216,
   );
   const hidden = pluginDirectoryEntries.filter((row) => !visible.includes(row));
   expect(hidden).toHaveLength(6);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Releases one of Amble's own plugins. The plugin release lane
-// (.github/workflows/plugin-release.yml) runs `check`, `feed` and `catalogue`; people run `bump`.
+// (.github/workflows/plugin-release.yml) runs `check` and `catalogue`; people run `bump`.
 //
 //   node scripts/plugin-release.mjs bump <id> <version>
 //       Sets every version pin (package.json, the delivery inventory, the app and server catalogues)
@@ -9,21 +9,21 @@
 //       list changes so the pull request shows what the release will ship.
 //   node scripts/plugin-release.mjs check <id> <version>
 //       Every pin agrees with <version>, the release tag matches, and the plugin may be listed.
-//   node scripts/plugin-release.mjs feed --file <addons.json> --id <id> --version <v> --zip <zip>
-//       Writes the next revision of the public add-on feed (AmbleCode/extensions) with this release.
 //   node scripts/plugin-release.mjs catalogue --file <addons.json> --id <id>
 //       Copies the reviewed catalogue entry into the plugin list (AmbleCode/amble-plugins).
 //   node scripts/plugin-release.mjs standalone --id <id> [--dir <checkout>]
-//       Add-ons split into their own repository (release/addon-repositories.json: Amble Design,
-//       Video Editor): prints the repository, or with --dir makes that checkout mirror the add-on.
+//       Add-ons also published as their own repository (release/addon-repositories.json): prints
+//       the repository, or with --dir makes that checkout mirror the add-on.
+//
+// Plugins whose own public repository is their source (OWN_REPOSITORY) are not released here:
+// Amble's Plugins list pins a commit of that repository. Nothing publishes the old add-on feed.
 //
 // Tags: the source tag in AmbleCode/Amble is `plugins/<id>-v<version>`; the published release on
 // AmbleCode/amble-releases is `<id>-v<version>` with `<id>-<version>.zip` and `SHA256SUMS-<id>.txt`,
 // the names the host verifies before installing (curated-plugins/releases.ts).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -32,8 +32,8 @@ export const INVENTORY = 'scripts/built-extension-delivery/inventory.json';
 export const APP_CATALOG = 'app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json';
 export const SERVER_CATALOG =
   'app/packages/server/src/features/plugin-inventory/curated-plugins/built-addons.json';
-export const RELEASES = 'AmbleCode/amble-releases';
-const DOWNLOAD = `https://github.com/${RELEASES}/releases/download/`;
+/** Their own repository is their source; releasing them from here would publish a stale copy. */
+export const OWN_REPOSITORY = ['amble-design', 'video-editor'];
 const ID = /^[a-z][a-z0-9-]{0,79}$/u;
 const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/u;
 // Files a plugin keeps in its folder but never ships.
@@ -43,8 +43,6 @@ const NOTICE = /^(LICENSE[\w.-]*|NOTICE(\.md)?|THIRD_PARTY_NOTICES\.md|licenses\
 
 export const releaseTag = (id, version) => `${id}-v${version}`;
 export const sourceTag = (id, version) => `plugins/${id}-v${version}`;
-export const archiveName = (id, version) => `${id}-${version}.zip`;
-export const checksumName = (id) => `SHA256SUMS-${id}.txt`;
 
 /** Parses `refs/tags/plugins/<id>-v<version>`. */
 export function parseSourceRef(ref) {
@@ -80,7 +78,7 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-/** MIT, Apache-2.0, or an OR choice of only those: what the gallery lists and the feed accepts. */
+/** MIT, Apache-2.0, or an OR choice of only those: what the gallery lists. */
 export function isPermissive(license) {
   if (typeof license !== 'string' || !license.trim() || /[()]/u.test(license)) return false;
   return license
@@ -96,6 +94,10 @@ const entries = (value) => (Array.isArray(value) ? value : value.addons);
 
 function locate(root, id) {
   assert.match(id, ID, 'Invalid plugin ID.');
+  assert.ok(
+    !OWN_REPOSITORY.includes(id),
+    `${id} is released from its own repository; pin its commit in the Plugins list instead.`,
+  );
   const inventory = read(root, INVENTORY);
   const product = inventory.products.find((entry) => entry.id === id);
   assert.ok(product, `${id} is not a reviewed product in ${INVENTORY}.`);
@@ -233,70 +235,6 @@ export function bump(root, id, version) {
   return { added, removed };
 }
 
-/**
- * The rules the app applies to the whole feed (app/.../extensions/public-addons.ts). The app parses
- * the feed as one document, so a single bad entry hides every entry: never publish one.
- */
-export function feedProblems(feed) {
-  const problems = [];
-  if (feed?.schemaVersion !== 1) problems.push('schemaVersion must be 1');
-  if (!Number.isSafeInteger(feed?.revision) || feed.revision <= 0) problems.push('invalid revision');
-  if (!Array.isArray(feed?.addons) || feed.addons.length > 50) return [...problems, 'addons must be a list of at most 50'];
-  const seen = new Set();
-  for (const entry of feed.addons) {
-    const where = `entry ${entry?.id ?? '(no id)'}`;
-    if (!/^[a-z][a-z0-9-]*$/u.test(entry?.id ?? '') || entry.id.length > 80) problems.push(`${where}: invalid id`);
-    if (seen.has(entry?.id)) problems.push(`${where}: duplicate id`);
-    seen.add(entry?.id);
-    if (!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/u.test(entry?.version ?? '')) problems.push(`${where}: invalid version`);
-    if (!['plugin', 'addon'].includes(entry?.category)) problems.push(`${where}: invalid category`);
-    for (const key of ['url', 'checksums'])
-      if (typeof entry?.artifact?.[key] !== 'string' || !entry.artifact[key].startsWith(DOWNLOAD) || /\s/u.test(entry.artifact[key]))
-        problems.push(`${where}: artifact ${key} is not on ${RELEASES}`);
-    if (!/^[a-f0-9]{64}$/u.test(entry?.artifact?.sha256 ?? '')) problems.push(`${where}: invalid sha256`);
-    const size = entry?.artifact?.size;
-    if (!Number.isSafeInteger(size) || size <= 0 || size > 50 * 1024 * 1024) problems.push(`${where}: invalid size`);
-    for (const key of ['requirements', 'setup'])
-      if (!Array.isArray(entry?.[key]) || entry[key].length < 1 || entry[key].length > 10) problems.push(`${where}: ${key} must list 1 to 10 items`);
-  }
-  return problems;
-}
-
-/** The next public feed document with this release replacing any earlier entry for the plugin. */
-export function nextFeed(feed, reviewed, { version, sha256, size }) {
-  assert.equal(feed.schemaVersion, 1, 'Unknown feed schema.');
-  assert.ok(Number.isSafeInteger(feed.revision) && feed.revision > 0, 'Invalid feed revision.');
-  const id = reviewed.id;
-  const previous = feed.addons.find((entry) => entry.id === id);
-  if (previous)
-    assert.ok(compareVersions(version, previous.version) > 0, `The feed already offers ${id} ${previous.version}.`);
-  assert.ok(['plugin', 'addon'].includes(reviewed.category), `Unknown category for ${id}.`);
-  assert.match(sha256, /^[a-f0-9]{64}$/u);
-  assert.ok(Number.isSafeInteger(size) && size > 0 && size <= 50 * 1024 * 1024, 'Invalid archive size.');
-  const base = `${DOWNLOAD}${releaseTag(id, version)}/`;
-  const entry = {
-    id,
-    category: reviewed.category,
-    name: reviewed.name,
-    version,
-    license: reviewed.license,
-    summary: reviewed.summary,
-    reason: reviewed.reason,
-    requirements: reviewed.requirements,
-    setup: reviewed.setup,
-    ...(reviewed.agentOperations ? { agentOperations: reviewed.agentOperations } : {}),
-    ...(reviewed.demo ? { demo: reviewed.demo } : {}),
-    artifact: { url: base + archiveName(id, version), checksums: base + checksumName(id), sha256, size },
-  };
-  const addons = previous
-    ? feed.addons.map((candidate) => (candidate.id === id ? entry : candidate))
-    : [...feed.addons, entry];
-  const next = { schemaVersion: 1, revision: feed.revision + 1, addons };
-  const problems = feedProblems(next);
-  assert.ok(problems.length === 0, `The feed would be rejected by the app: ${problems.join('; ')}`);
-  return next;
-}
-
 /** The plugin list with this plugin's reviewed entry. */
 export function nextCatalogue(list, reviewed) {
   const all = entries(list);
@@ -356,20 +294,6 @@ export function main(args = process.argv.slice(2), root = ROOT) {
   } else if (command === 'check') {
     check(root, id, version);
     console.log(`${id} ${version} is ready to release as ${releaseTag(id, version)}.`);
-  } else if (command === 'feed') {
-    const pluginId = option(args, 'id');
-    const pluginVersion = option(args, 'version');
-    const zip = option(args, 'zip');
-    const file = option(args, 'file');
-    const { app } = check(root, pluginId, pluginVersion);
-    const bytes = readFileSync(zip);
-    const feed = nextFeed(JSON.parse(readFileSync(file, 'utf8')), app, {
-      version: pluginVersion,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-      size: statSync(zip).size,
-    });
-    writeFileSync(file, `${JSON.stringify(feed, null, 2)}\n`, 'utf8');
-    console.log(`revision=${feed.revision}`);
   } else if (command === 'catalogue') {
     const pluginId = option(args, 'id');
     const file = option(args, 'file');

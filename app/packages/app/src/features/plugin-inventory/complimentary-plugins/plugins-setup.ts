@@ -2,13 +2,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { usePluginList } from "@/plugins/plugin-list";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
-import {
-  builtExtensions,
-  mergeAddonCatalog,
-  mergeAddonDownloads,
-  usePublicAddons,
-  useReleaseDownloads,
-} from "../extensions";
+import { officialPluginSource } from "../extensions/official-plugins";
 import {
   decideAddonDownloads,
   type AddonDownloadDecision,
@@ -28,15 +22,13 @@ export {
 export interface PluginsSetupController {
   choices: Choices;
   setChoice: (id: ComplimentaryPluginId, on: boolean) => void;
-  /** Add-ons the catalogue offers; a held or missing entry is not offered. */
-  offered: Choices;
-  /** Add-ons already on this computer; they need no download. */
+  /** Plugins already on this computer; they need no install. */
   installed: Choices;
-  /** False for an offline computer or a host that cannot download add-ons; Continue then moves on. */
+  /** False for an offline computer or a host that cannot install plugins; Continue then moves on. */
   canDownload: boolean;
   states: Record<ComplimentaryPluginId, AddonDownloadState>;
   isApplying: boolean;
-  /** Downloads each chosen add-on this computer lacks. Resolves true when none failed. */
+  /** Installs each chosen plugin this computer lacks. Resolves true when none failed. */
   apply: () => Promise<boolean>;
   /** Tries one failed add-on again. */
   retry: (id: ComplimentaryPluginId) => Promise<void>;
@@ -47,50 +39,31 @@ const IDLE: Record<ComplimentaryPluginId, AddonDownloadState> = {
   "video-editor": { kind: "idle" },
 };
 
-const UNAVAILABLE_MESSAGE =
-  "Amble couldn't find this add-on's download. Try again, or install it later from Settings > Plugins.";
-
 function failureMessage(error: unknown): string {
   const message = error instanceof Error ? error.message.trim() : "";
-  return message || "Amble couldn't install this add-on. Try again.";
+  return message || "Amble couldn't install this plugin. Try again.";
 }
 
 /**
- * The Plugins step's download menu. Both add-ons start on; nothing downloads until Continue, and
- * each install uses the same verified add-on download as the Install button in Settings > Plugins:
- * an official Amble release, checked against its published checksum by the computer itself.
+ * The Plugins step's install menu. Both plugins start on; nothing downloads until Continue, and
+ * each install is the same request as Install in Settings > Plugins: the computer takes the
+ * plugin from Amble's Plugins list at the reviewed commit of its public repository.
  */
 export function usePluginsSetup(serverId: string): PluginsSetupController {
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
-  // COMPAT(pluginAddonDownload): added in v0.2.0; remove gate after 2027-11-02.
-  const featured = useHostFeature(serverId, "pluginAddonDownload");
+  // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16.
+  const featured = useHostFeature(serverId, "pluginSourceInstallation");
   const list = usePluginList(serverId);
-  const releases = useReleaseDownloads();
-  const publicAddons = usePublicAddons();
   const [chosen, setChosen] = useState<Choices>({ "amble-design": true, "video-editor": true });
   const [states, setStates] = useState(IDLE);
   const [isApplying, setIsApplying] = useState(false);
   const running = useRef(false);
 
-  const catalog = useMemo(
-    () => mergeAddonCatalog(builtExtensions, publicAddons.catalog?.addons ?? []),
-    [publicAddons.catalog],
-  );
-  const downloads = useMemo(
-    () =>
-      mergeAddonDownloads(publicAddons.catalog?.addons ?? [], releases.downloads, builtExtensions),
-    [publicAddons.catalog, releases.downloads],
-  );
   const installedIds = useMemo(
     () => new Set((list.data ?? []).map((plugin) => plugin.id)),
     [list.data],
   );
-  const offered = useMemo<Choices>(() => {
-    const listed = (id: string) =>
-      catalog.some((entry) => entry.id === id && entry.status !== "held");
-    return { "amble-design": listed("amble-design"), "video-editor": listed("video-editor") };
-  }, [catalog]);
   const installed = useMemo<Choices>(
     () => ({
       "amble-design": installedIds.has("amble-design"),
@@ -110,24 +83,10 @@ export function usePluginsSetup(serverId: string): PluginsSetupController {
       let allInstalled = true;
       // One at a time: each is a large download, and the host serialises installs anyway.
       for (const decision of decisions) {
-        if (decision.action === "unavailable") {
-          allInstalled = false;
-          setStates((current) => ({
-            ...current,
-            [decision.id]: { kind: "failed", message: UNAVAILABLE_MESSAGE },
-          }));
-          continue;
-        }
         if (decision.action !== "install") continue;
         setStates((current) => ({ ...current, [decision.id]: { kind: "installing" } }));
         try {
-          await client.installPluginAddon({
-            id: decision.id,
-            version: decision.entry.version,
-            url: decision.download.url,
-            checksumsUrl: decision.download.checksums,
-            sha256: decision.download.sha256,
-          });
+          await client.installPluginSource({ source: officialPluginSource(decision.id) });
           setStates((current) => ({ ...current, [decision.id]: { kind: "installed" } }));
         } catch (error) {
           allInstalled = false;
@@ -138,10 +97,9 @@ export function usePluginsSetup(serverId: string): PluginsSetupController {
         }
       }
       void list.refetch();
-      if (!allInstalled) releases.refresh();
       return allInstalled;
     },
-    [client, list, releases],
+    [client, list],
   );
 
   const apply = useCallback(async () => {
@@ -150,16 +108,12 @@ export function usePluginsSetup(serverId: string): PluginsSetupController {
     running.current = true;
     setIsApplying(true);
     try {
-      return await install(
-        decideAddonDownloads({ chosen, installedIds, catalog, downloads }).filter(
-          (decision) => decision.action === "install" || decision.action === "unavailable",
-        ),
-      );
+      return await install(decideAddonDownloads({ chosen, installedIds }));
     } finally {
       running.current = false;
       setIsApplying(false);
     }
-  }, [canDownload, catalog, chosen, downloads, install, installedIds]);
+  }, [canDownload, chosen, install, installedIds]);
 
   const retry = useCallback(
     async (id: ComplimentaryPluginId) => {
@@ -171,8 +125,6 @@ export function usePluginsSetup(serverId: string): PluginsSetupController {
           decideAddonDownloads({
             chosen: { ...IDLE_CHOICES, [id]: true },
             installedIds,
-            catalog,
-            downloads,
           }).filter((decision) => decision.id === id),
         );
       } finally {
@@ -180,13 +132,12 @@ export function usePluginsSetup(serverId: string): PluginsSetupController {
         setIsApplying(false);
       }
     },
-    [canDownload, catalog, downloads, install, installedIds],
+    [canDownload, install, installedIds],
   );
 
   return {
     choices: chosen,
     setChoice,
-    offered,
     installed,
     canDownload,
     states,

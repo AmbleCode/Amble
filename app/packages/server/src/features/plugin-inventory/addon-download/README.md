@@ -1,7 +1,8 @@
 # Add-on download
 
 `plugin.addon.install.request` installs one official add-on without the person fetching it
-from GitHub. `index.ts` is the public entry; `session.ts` calls `installAddonDownload` after
+from GitHub. Current apps install Amble Design and Video Editor from the Plugins list instead (see
+`../official-plugins/`); this request stays for the other add-ons and for older apps. `index.ts` is the public entry; `session.ts` calls `installAddonDownload` after
 the usual `daemon.manage` authorization and the `external-plugin` distribution check.
 
 The client sends `{ id, version, url, checksumsUrl, sha256 }`, but the host trusts none of it:
