@@ -301,21 +301,3 @@ export class CodexGoalObserver {
     this.revision++;
   }
 }
-
-/** The Codex /goal subcommand carried by a prompt. */
-export type GoalSubcommand =
-  | { kind: "set"; objective: string }
-  | { kind: "pause" }
-  | { kind: "resume" }
-  | { kind: "clear" }
-  | { kind: "usage" };
-
-export function parseGoalSubcommand(args: string | undefined): GoalSubcommand {
-  const trimmed = (args ?? "").trim();
-  if (!trimmed) return { kind: "usage" };
-  const lower = trimmed.toLowerCase();
-  if (lower === "pause") return { kind: "pause" };
-  if (lower === "resume") return { kind: "resume" };
-  if (lower === "clear") return { kind: "clear" };
-  return { kind: "set", objective: trimmed };
-}

@@ -32,7 +32,7 @@ function fixture(sources: unknown = ["/project/AGENTS.md", "/private/key.md"]) {
     loadSkills(): Promise<void>;
     buildCommandPromptInput(name: string): Promise<unknown>;
     observeRuntimeThreadResponse(response: unknown, sessionId: string): void;
-    inspectionSkills: unknown;
+    inspection: { skills: unknown };
   };
   return { session, spawn, request, native };
 }
@@ -353,7 +353,7 @@ test.each(staleEnumerations)(
       );
     await oldRequest;
     expect(await inspectionEvidence(state.session)).toEqual(before);
-    if (change === "closed") expect(state.native.inspectionSkills).toBeNull();
+    if (change === "closed") expect(state.native.inspection.skills).toBeNull();
     else expect(JSON.stringify(before)).toContain("current");
     expect(state.spawn).not.toHaveBeenCalled();
   },

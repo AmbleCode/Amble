@@ -10,21 +10,21 @@ import { CodexBackgroundInventory } from "./codex/background-inventory.js";
 import { assertBotsCodexMcpIsolation } from "../../../features/agent-session/bots/native-mcp/index.js";
 import { ProviderSubagentReportedModelPayloadSchema } from "@getpaseo/protocol/messages";
 import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
-import { AGENT_GOAL_METADATA_KEY } from "@getpaseo/protocol/agent-goal";
-import type { AgentGoalModeChange, AgentGoalSnapshot } from "@getpaseo/protocol/agent-goal";
+import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
+import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import { CodexSessionInspection } from "./codex/session-inspection.js";
+import { CodexGoalWorkflow, promptTaskMode, type CodexGoalHost } from "./codex/goal-workflow.js";
 import { codexNativeMcpStatus } from "../../../features/diagnostics/tool-connection-diagnostics/index.js";
 import {
   compileElicitationForm,
   readElicitationContent,
   type ElicitationForm,
 } from "./codex/mcp-elicitation/index.js";
-import { openRuntimeInspection } from "../../../features/agent-session/agent-runtime-inspection/index.js";
 import {
   inspectNativeReviewRuntime,
   nativeReviewParams,
   NativeReviewStartUnknown,
-  NativeReviewFindings,
 } from "../../../features/review/native-review/index.js";
 import { codexHomeKey, type CodexContinuationResolver } from "./codex/continuation.js";
 import { inspectCodexIdleRuntime, trackCodexRuntimeRequests } from "./codex/idle-runtime.js";
@@ -35,7 +35,6 @@ import {
   type CodexAccountHistoryImage,
   assertCodexAccountRolloutTransferable,
   type CodexAccountHistoryEntry,
-  CodexGoalObserver,
   applyCodexRemoteInferenceRequest,
   applyCodexManagerRequest,
   assertCodexManagerRuntime,
@@ -46,8 +45,6 @@ import {
   codexAccountFailure,
   redactedCodexAccountError,
   mapNativeReviewTimelineItem,
-  parseGoalSubcommand,
-  type GoalSubcommand,
 } from "./codex/index.js";
 import {
   resolveCodexLaunchPrefix,
@@ -333,6 +330,23 @@ function codexServerHasThreadRollback(userAgent: unknown): boolean {
     typeof userAgent !== "string" ||
     !codexVersionAtLeast(userAgent, CODEX_THREAD_ROLLBACK_REMOVED_VERSION)
   );
+}
+
+export type GoalSubcommand =
+  | { kind: "set"; objective: string }
+  | { kind: "pause" }
+  | { kind: "resume" }
+  | { kind: "clear" }
+  | { kind: "usage" };
+
+function parseGoalSubcommand(args: string | undefined): GoalSubcommand {
+  const trimmed = (args ?? "").trim();
+  if (!trimmed) return { kind: "usage" };
+  const lower = trimmed.toLowerCase();
+  if (lower === "pause") return { kind: "pause" };
+  if (lower === "resume") return { kind: "resume" };
+  if (lower === "clear") return { kind: "clear" };
+  return { kind: "set", objective: trimmed };
 }
 
 function formatOutOfBandStatusMessage(text: string): string {
@@ -3874,33 +3888,6 @@ interface ConsumedRootCompaction {
   itemId?: string;
 }
 
-interface CodexInspectionAdmission {
-  client: CodexAppServerClient;
-  threadId: string | null;
-  generation: number;
-}
-
-function completeCodexSkillManifest(
-  response: ReturnType<typeof toObjectRecord>,
-  skills: unknown[],
-) {
-  if (!Array.isArray(response?.data) || skills.length > 100) return null;
-  const complete = response.data.every((value) => {
-    const entry = toObjectRecord(value);
-    return (
-      typeof entry?.cwd === "string" &&
-      Array.isArray(entry.skills) &&
-      Array.isArray(entry.errors) &&
-      entry.errors.length === 0
-    );
-  });
-  if (!complete) return null;
-  return skills.map((value) => {
-    const skill = toObjectRecord(value);
-    return skill ? { name: skill.name, path: skill.path, enabled: skill.enabled } : null;
-  });
-}
-
 export class CodexAppServerAgentSession implements AgentSession {
   readonly provider = CODEX_PROVIDER;
   readonly capabilities = CODEX_APP_SERVER_CAPABILITIES;
@@ -3922,12 +3909,11 @@ export class CodexAppServerAgentSession implements AgentSession {
   private resolvedSandboxPolicy: Record<string, unknown> | null = null;
   private selectedAccountThreadDefaults: Record<string, unknown> | null = null;
   private inspectionThreadId: string | null = null;
-  private inspectionSessionGeneration = 0;
   private get currentThreadId(): string | null {
     return this.inspectionThreadId;
   }
   private set currentThreadId(threadId: string | null) {
-    if (this.inspectionThreadId !== threadId) this.inspectionSessionGeneration++;
+    if (this.inspectionThreadId !== threadId) this.inspection.threadChanged();
     this.inspectionThreadId = threadId;
   }
   // Codex writes a new thread's rollout at its first turn. Until then the thread exists only
@@ -3963,13 +3949,10 @@ export class CodexAppServerAgentSession implements AgentSession {
   private autonomousTurnId: string | null = null;
   private activeClientMessageId: string | null = null;
   private cachedRuntimeInfo: AgentRuntimeInfo | null = null;
-  private readonly goalObserver: CodexGoalObserver;
-  private goalMutationTail: Promise<unknown> = Promise.resolve();
-  private goalSteeredTurnId: string | null = null;
-  private taskPlanRestoreValue: boolean | null = null;
-  private explicitPlanMode: boolean | null = null;
-  private readonly runtimeInspection: ReturnType<typeof openRuntimeInspection>;
-  private readonly nativeReviewFindings: NativeReviewFindings;
+  // Amble: goal stages and /goal bookkeeping live in codex/goal-workflow.ts.
+  private readonly goals: CodexGoalWorkflow;
+  // Amble: observed skills, hooks, tools and review findings live in codex/session-inspection.ts.
+  private readonly inspection: CodexSessionInspection;
   /** The tier the options ask for; `serviceTier` is what the current model can honor. */
   private requestedServiceTier: string | null = null;
   private speedModels: CodexModel[] = [];
@@ -4080,11 +4063,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     name: string;
   } | null = null;
   private cachedSkills: Array<{ name: string; description: string; path: string }> | null = null;
-  private inspectionSkills: {
-    entries: unknown;
-    observedAt: string;
-    admission: CodexInspectionAdmission;
-  } | null = null;
 
   private readonly usageSessionKey = randomUUID();
   private deferredMcpThreadResume = false;
@@ -4131,12 +4109,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.providerOptions =
       validateProviderOptions("codex", CodexProviderOptionsSchema, config.providerOptions) ?? {};
     this.config = config;
-    this.nativeReviewFindings = new NativeReviewFindings(this.config.cwd);
-    this.runtimeInspection = openRuntimeInspection(
-      config.cwd ?? "",
-      undefined,
-      Object.keys(config.mcpServers ?? {}),
-    );
+    this.inspection = new CodexSessionInspection(this.inspectionHost(), config);
     this.restoreAccountHistory();
     this.instructionSnapshot = new CodexInstructionSnapshot(
       composeAgentSystemPrompt(config),
@@ -4144,12 +4117,12 @@ export class CodexAppServerAgentSession implements AgentSession {
     );
     this.harnessEnvironment = deps.environment ?? buildCodexAppServerEnv();
     this.asyncQuestions = new CodexAsyncQuestions(resumeHandle?.metadata?.asyncQuestions);
-    this.goalObserver = this.restoreGoalObserver();
+    this.goals = new CodexGoalWorkflow(this.goalHost(), resumeHandle);
     this.codexHome = deps.codexHome ?? resolveCodexHomeDir(process.env);
     this.config.thinkingOptionId = normalizeCodexThinkingOptionId(this.config.thinkingOptionId);
     this.requestedServiceTier = readCodexServiceTier(this.providerOptions);
     this.planModeEnabled = this.providerOptions.plan_mode === true;
-    this.restoreGoalWorkflowConfiguration();
+    this.planModeEnabled = this.goals.restorePlanMode(this.planModeEnabled);
 
     if (this.resumeHandle?.sessionId) {
       this.currentThreadId = this.resumeHandle.sessionId;
@@ -4160,56 +4133,45 @@ export class CodexAppServerAgentSession implements AgentSession {
     }
   }
 
-  private restoreGoalObserver(): CodexGoalObserver {
-    return new CodexGoalObserver(this.resumeHandle?.metadata?.ambleGoal);
+  private inspectionHost(): ConstructorParameters<typeof CodexSessionInspection>[0] {
+    return {
+      client: () => this.client,
+      threadId: () => this.currentThreadId,
+      isClosed: () => this.closed,
+      cwd: () => this.config.cwd,
+      runtimeInfo: () => this.cachedRuntimeInfo,
+      goalSnapshot: (threadId) => (this.goalsEnabled ? this.goals.snapshot(threadId) : undefined),
+      emit: (event) => this.emitEvent(event),
+    };
   }
 
-  private restoreGoalWorkflowConfiguration(): void {
-    this.planModeEnabled = this.providerOptions.plan_mode === true;
-    const retainedWorkflow = this.resumeHandle?.sessionId
-      ? this.goalObserver.snapshot(this.resumeHandle.sessionId).workflowMode
-      : undefined;
-    if (retainedWorkflow) this.planModeEnabled = retainedWorkflow === "plan";
-    if (typeof this.resumeHandle?.metadata?.ambleGoalPlanRestoreValue === "boolean")
-      this.taskPlanRestoreValue = this.resumeHandle.metadata.ambleGoalPlanRestoreValue;
-    const explicit = this.resumeHandle?.metadata?.ambleGoalExplicitPlanMode;
-    if (typeof explicit === "boolean") {
-      this.explicitPlanMode = explicit;
-      this.planModeEnabled = explicit;
-    }
-  }
-
-  private prepareGoalWorkflowTurn(
-    taskMode: import("@getpaseo/protocol/messages").PromptTaskMode,
-  ): AgentGoalSnapshot | undefined {
-    const goalWorkflow = this.currentThreadId
-      ? this.goalObserver.snapshot(this.currentThreadId)
-      : undefined;
-    if (this.explicitPlanMode !== null) return goalWorkflow;
-    const workflowMode =
-      goalWorkflow?.goal && goalWorkflow.goal.status !== "complete"
-        ? goalWorkflow.workflowMode
-        : undefined;
-    if (workflowMode) {
-      if (this.planModeEnabled !== (workflowMode === "plan"))
-        this.setPlanMode(workflowMode === "plan");
-    } else if (taskMode === "plan") {
-      this.taskPlanRestoreValue ??= this.planModeEnabled;
-      this.setPlanMode(true);
-    } else if (this.taskPlanRestoreValue !== null) {
-      this.setPlanMode(this.taskPlanRestoreValue);
-      this.taskPlanRestoreValue = null;
-    }
-    return goalWorkflow;
-  }
-
-  private promptTaskMode(
-    prompt: AgentPromptInput,
-    options?: AgentRunOptions,
-  ): import("@getpaseo/protocol/messages").PromptTaskMode {
-    return (
-      options?.taskMode ?? (typeof prompt === "string" ? parseTaskModePrompt(prompt).mode : "agent")
-    );
+  private goalHost(): CodexGoalHost {
+    return {
+      goalsEnabled: this.goalsEnabled,
+      client: () => this.client,
+      threadId: () => this.currentThreadId,
+      turnId: () => this.currentTurnId,
+      isClosed: () => this.closed,
+      hasForegroundTurn: () => this.hasForegroundTurn(),
+      planModeEnabled: () => this.planModeEnabled,
+      setPlanMode: (enabled) => this.setPlanMode(enabled),
+      hasPlanCollaborationMode: () => this.hasPlanCollaborationMode(),
+      openThread: async () => {
+        await this.connect();
+        if (this.currentThreadId) {
+          await this.ensureThreadLoaded();
+          // A goal runs turns of its own.
+          await this.ensureHistoryIndexed();
+        } else {
+          await this.ensureThread();
+        }
+      },
+      publishRuntimeInfo: () => {
+        this.refreshResolvedCollaborationMode();
+        this.inspection.publish();
+      },
+      emit: (event) => this.emitEvent(event),
+    };
   }
 
   private hasForegroundTurn(): boolean {
@@ -4453,8 +4415,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.nativeMcpStatusQualified =
       typeof initialized?.userAgent === "string" &&
       codexVersionAtLeast(initialized.userAgent, [0, 159, 2]);
-    this.runtimeInspection.observeEngine(initialized?.userAgent);
-    this.inspectionSkills = null;
+    this.inspection.observeEngine(initialized?.userAgent);
   }
 
   private async establishConnectionForCurrentAccount(): Promise<void> {
@@ -4672,7 +4633,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     const paseoInstructions = composeSystemPromptParts(
       composeAgentSystemPrompt(this.config),
       codexAccountHistoryInstructions(this.accountHistory),
-      this.goalObserver.instructions(this.currentThreadId),
+      this.goals.instructions(),
     );
     if (!paseoInstructions) return undefined;
     return composeSystemPromptParts(this.configuredDeveloperInstructions, paseoInstructions);
@@ -4816,11 +4777,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (this.config.remoteInference || this.config.managerCoordinator) return;
     const client = this.client;
     if (!client) return;
-    const admission: CodexInspectionAdmission = {
-      client,
-      threadId: this.currentThreadId,
-      generation: this.inspectionSessionGeneration,
-    };
+    const admission = this.inspection.admit(client, this.currentThreadId);
     const recovery = this.accountRecovery;
     const diagnostic = this.captureSetupDiagnostic(recovery);
     try {
@@ -4833,7 +4790,7 @@ export class CodexAppServerAgentSession implements AgentSession {
           this.accountRecoveryTimeout(recovery),
         ),
       );
-      if (!recovery && !this.matchesRuntimeInspectionAdmission(admission)) return;
+      if (!recovery && !this.inspection.matches(admission)) return;
       this.assertAccountRecoveryActive(recovery);
       const entries = Array.isArray(response?.data) ? response.data : [];
       const allSkills: unknown[] = [];
@@ -4843,16 +4800,10 @@ export class CodexAppServerAgentSession implements AgentSession {
         allSkills.push(...list);
       }
       this.cachedSkills = enabledCodexSkills(allSkills);
-      if (!this.matchesRuntimeInspectionAdmission(admission)) return;
-      this.inspectionSkills = {
-        entries: completeCodexSkillManifest(response, allSkills),
-        observedAt: new Date().toISOString(),
-        admission,
-      };
-      if (admission.threadId) this.observeRuntimeSkills(admission.threadId);
-      this.publishRuntimeInspection();
+      if (!this.inspection.matches(admission)) return;
+      this.inspection.observeSkillList(admission, response, allSkills);
     } catch (error) {
-      if (!recovery && !this.matchesRuntimeInspectionAdmission(admission)) return;
+      if (!recovery && !this.inspection.matches(admission)) return;
       this.assertAccountRecoveryActive(recovery);
       this.logger.trace(
         {
@@ -4865,10 +4816,8 @@ export class CodexAppServerAgentSession implements AgentSession {
         "provider.codex.metadata.skills_failed",
       );
       this.cachedSkills = null;
-      if (!this.matchesRuntimeInspectionAdmission(admission)) return;
-      this.inspectionSkills = null;
-      if (admission.threadId) this.runtimeInspection.observeCodexSkills(null, admission.threadId);
-      this.publishRuntimeInspection();
+      if (!this.inspection.matches(admission)) return;
+      this.inspection.observeSkillListFailure(admission);
     }
   }
 
@@ -4925,7 +4874,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         this.config.systemPrompt,
         this.config.daemonAppendSystemPrompt,
         codexAccountHistoryInstructions(this.accountHistory),
-        this.goalObserver.instructions(this.currentThreadId),
+        this.goals.instructions(),
       ) ?? null;
     if (this.config.model) settings.model = this.config.model;
     const thinkingOptionId = normalizeCodexThinkingOptionId(this.config.thinkingOptionId);
@@ -6216,7 +6165,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       this.config.systemPrompt,
       this.config.daemonAppendSystemPrompt,
       codexAccountHistoryInstructions(this.accountHistory),
-      this.goalObserver.instructions(this.currentThreadId),
+      this.goals.instructions(),
     );
     if (developerInstructions) {
       params.developerInstructions = developerInstructions;
@@ -6354,41 +6303,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     return Boolean(options?.nativeReview);
   }
 
-  private captureInspectionAdmission(
-    client: CodexInspectionAdmission["client"],
-    params: { threadId?: unknown },
-  ): CodexInspectionAdmission {
-    return {
-      client,
-      threadId: typeof params.threadId === "string" ? params.threadId : null,
-      generation: this.inspectionSessionGeneration,
-    };
-  }
-
-  private observeAdmittedPromptSkills(
-    inspectionAdmission: CodexInspectionAdmission,
-    effectivePrompt: CodexPromptInput,
-    turnId: string,
-  ): void {
-    let inspectionChanged = false;
-    if (
-      this.matchesRuntimeInspectionAdmission(inspectionAdmission) &&
-      Array.isArray(effectivePrompt)
-    ) {
-      for (const block of effectivePrompt) {
-        const input = toObjectRecord(block);
-        if (input?.type === "skill")
-          inspectionChanged =
-            this.runtimeInspection.observeSkillInvocation(
-              input.name,
-              `${turnId}:${input.name}`,
-              inspectionAdmission.threadId,
-            ) || inspectionChanged;
-      }
-    }
-    if (inspectionChanged) this.publishRuntimeInspection();
-  }
-
   async startTurn(
     prompt: AgentPromptInput,
     options?: AgentRunOptions,
@@ -6400,7 +6314,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       );
     }
     if (this.requestsNativeReview(options)) return this.startNativeReviewTurn(options);
-    const taskMode = this.promptTaskMode(prompt, options);
+    const taskMode = promptTaskMode(prompt, options);
     if (this.activeForegroundTurnId || this.pendingForegroundStart) {
       throw new Error("A foreground turn is already active");
     }
@@ -6435,7 +6349,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         await this.ensureThread();
       }
 
-      const goalWorkflow = this.prepareGoalWorkflowTurn(taskMode);
+      const goalWorkflow = this.goals.prepareTurn(taskMode);
       const turnStart = await this.buildTurnStartParams(effectivePrompt, options);
       const turnId = this.createTurnId();
       this.activeForegroundTurnId = turnId;
@@ -6471,16 +6385,14 @@ export class CodexAppServerAgentSession implements AgentSession {
       }
       options?.assertCanRun?.();
       options?.imageInputFiles?.assertActive();
-      this.goalObserver.setStartingMode(taskMode);
-      const inspectionAdmission = this.captureInspectionAdmission(this.client, turnStart.params);
-      await this.requestAcknowledgedTurnStart(
-        inspectionAdmission.client,
-        turnStart.params,
-        options,
-        turnId,
+      this.goals.setStartingMode(taskMode);
+      const inspectionAdmission = this.inspection.admit(
+        this.client,
+        typeof turnStart.params.threadId === "string" ? turnStart.params.threadId : null,
       );
-      this.observeAdmittedPromptSkills(inspectionAdmission, effectivePrompt, turnId);
-      this.acknowledgeGoalWorkflowTurn(goalWorkflow, turnStart.params);
+      await this.requestAcknowledgedTurnStart(this.client, turnStart.params, options, turnId);
+      this.inspection.observePromptSkills(inspectionAdmission, effectivePrompt, turnId);
+      this.goals.acknowledgeTurn(goalWorkflow, turnStart.params);
       return { turnId };
     } catch (error) {
       if (!this.isImageTurnDispatched(options)) {
@@ -6593,8 +6505,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       throw new Error("NATIVE_REVIEW_BUSY");
     const client = this.client!;
     options.assertCanRun?.();
-    this.nativeReviewFindings.begin("codex", binding.sessionId, review.target, review.source);
-    this.publishRuntimeInspection();
+    this.inspection.beginReview("codex", binding.sessionId, review.target, review.source);
     let resolveStart!: () => void;
     const pendingStart = {
       promise: new Promise<void>((resolve) => {
@@ -6915,7 +6826,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   async getRuntimeInfo(): Promise<AgentRuntimeInfo> {
     // Cached metadata must not hide terminal closure.
     if (this.closed) throw this.createClosedError();
-    if (this.cachedRuntimeInfo) return this.withRuntimeInspection(this.cachedRuntimeInfo);
+    if (this.cachedRuntimeInfo) return this.inspection.decorate(this.cachedRuntimeInfo);
     if (this.connectionState === "disconnected") {
       await this.connect();
     }
@@ -6933,103 +6844,12 @@ export class CodexAppServerAgentSession implements AgentSession {
         : undefined,
     };
     this.cachedRuntimeInfo = info;
-    if (this.goalsEnabled) await this.refreshGoalState();
-    return this.withRuntimeInspection(info);
-  }
-
-  private withRuntimeInspection(info: AgentRuntimeInfo): AgentRuntimeInfo {
-    const extra = { ...info.extra };
-    delete extra[AGENT_GOAL_METADATA_KEY];
-    // Goal, inspection and review state belong to the live thread. An unsaved thread
-    // reports no session id yet, so the live id stands in for it.
-    const liveThreadId = this.currentThreadId;
-    const describesLiveThread =
-      liveThreadId !== null && (info.sessionId === liveThreadId || info.sessionId === null);
-    if (this.goalsEnabled && liveThreadId && describesLiveThread) {
-      extra[AGENT_GOAL_METADATA_KEY] = this.goalObserver.snapshot(liveThreadId);
-    }
-    delete extra["lyre.runtimeInspection"];
-    const inspection =
-      !this.closed && liveThreadId && describesLiveThread
-        ? this.runtimeInspection.snapshot(liveThreadId)
-        : undefined;
-    if (inspection) extra["lyre.runtimeInspection"] = inspection;
-    delete extra["lyre.nativeReview"];
-    const review = !this.closed ? this.nativeReviewFindings.snapshot(liveThreadId) : undefined;
-    if (review) extra["lyre.nativeReview"] = review;
-    return { ...info, extra };
-  }
-
-  private observeRuntimeSkills(sessionId: string): void {
-    const skills = this.inspectionSkills;
-    if (!skills || !this.client || this.closed || this.currentThreadId !== sessionId) return;
-    // Ordinary startup enumerates before the first thread exists. Bind that one
-    // completed response once, without carrying it across later thread generations.
-    if (
-      skills.admission.threadId === null &&
-      skills.admission.client === this.client &&
-      skills.admission.generation + 1 === this.inspectionSessionGeneration
-    ) {
-      skills.admission = {
-        client: this.client,
-        threadId: sessionId,
-        generation: this.inspectionSessionGeneration,
-      };
-    }
-    if (!this.matchesRuntimeInspectionAdmission(skills.admission)) return;
-    this.runtimeInspection.observeCodexSkills(skills.entries, sessionId, skills.observedAt);
-  }
-
-  private matchesRuntimeInspectionAdmission(admission: CodexInspectionAdmission): boolean {
-    return (
-      !this.closed &&
-      this.client === admission.client &&
-      this.currentThreadId === admission.threadId &&
-      this.inspectionSessionGeneration === admission.generation
-    );
+    if (this.goalsEnabled) await this.goals.refresh();
+    return this.inspection.decorate(info);
   }
 
   private observeRuntimeThreadResponse(response: unknown, sessionId: string): void {
-    this.runtimeInspection.observeThreadResponse(response, sessionId);
-    this.observeRuntimeSkills(sessionId);
-    void this.inspectRuntimeHooks(sessionId);
-  }
-
-  private readonly hookInspections = new WeakMap<object, string>();
-  private async inspectRuntimeHooks(sessionId: string): Promise<void> {
-    const client = this.client;
-    if (
-      !client ||
-      this.closed ||
-      this.currentThreadId !== sessionId ||
-      this.hookInspections.get(client) === sessionId
-    )
-      return;
-    this.hookInspections.set(client, sessionId);
-    const admission = { client, threadId: sessionId, generation: this.inspectionSessionGeneration };
-    try {
-      const response = await client.request("hooks/list", { cwds: [this.config.cwd] }, 2_000);
-      if (!this.matchesRuntimeInspectionAdmission(admission)) return;
-      this.runtimeInspection.observeCodexHooks(response, sessionId);
-    } catch (error) {
-      if (!this.matchesRuntimeInspectionAdmission(admission)) return;
-      const unsupported = toObjectRecord(error)?.code === -32601;
-      this.runtimeInspection.observeCodexHooks(
-        null,
-        sessionId,
-        unsupported ? "unsupported" : "unknown",
-      );
-    }
-    this.publishRuntimeInspection();
-  }
-
-  private publishRuntimeInspection(): void {
-    if (this.cachedRuntimeInfo && !this.closed)
-      this.emitEvent({
-        type: "model_changed",
-        provider: CODEX_PROVIDER,
-        runtimeInfo: this.withRuntimeInspection(this.cachedRuntimeInfo),
-      });
+    this.inspection.observeThreadResponse(response, sessionId);
   }
 
   async getAvailableModes(): Promise<AgentMode[]> {
@@ -7116,8 +6936,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       accepted = requested && (this.resolveServiceTier(requested) ?? requested);
     }
     if ("plan_mode" in options) {
-      this.taskPlanRestoreValue = null; // A later explicit native choice wins.
-      this.explicitPlanMode = options.plan_mode === true;
+      this.goals.noteExplicitPlanMode(options.plan_mode === true);
     }
     this.providerOptions = { ...valid, ...(accepted ? { service_tier: accepted } : {}) };
     this.requestedServiceTier = accepted || null;
@@ -7436,13 +7255,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       nativeHandle: threadId,
       metadata: {
         provider: CODEX_PROVIDER,
-        ...(this.goalsEnabled ? { ambleGoal: this.goalObserver.snapshot(threadId) } : {}),
-        ...(this.taskPlanRestoreValue !== null
-          ? { ambleGoalPlanRestoreValue: this.taskPlanRestoreValue }
-          : {}),
-        ...(this.explicitPlanMode !== null
-          ? { ambleGoalExplicitPlanMode: this.explicitPlanMode }
-          : {}),
+        ...this.goals.persistenceMetadata(threadId),
         ...(this.accountHistory.length
           ? {
               codexAccountHistory: this.accountHistory,
@@ -7517,8 +7330,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         userMessageTurns: this.codexUserMessageTurns(),
         threadRollbackAvailable: this.threadRollbackAvailable,
         setThreadId: async (threadId) => {
-          this.inspectionSessionGeneration++;
-          this.runtimeInspection.clear();
+          this.inspection.clear();
           await this.instructionSnapshot.apply(
             threadId,
             client.request.bind(client),
@@ -7954,14 +7766,13 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   async close(): Promise<void> {
-    this.inspectionSessionGeneration++;
-    this.runtimeInspection.clear();
+    this.inspection.clear();
     this.closed = true;
     this.startupAbort.abort(this.createClosedError());
     this.connectAbort?.abort(this.createClosedError());
     this.background.stop();
     if (this.accountRecovery) await this.cancelAccountRecovery();
-    this.inspectionSkills = null;
+    this.inspection.forgetSkills();
     this.clearPendingPermissions();
     this.pendingToolCallDetails.clear();
     this.pendingSubAgentNotificationsByThreadId.clear();
@@ -8161,7 +7972,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   tryHandleOutOfBand(
     prompt: AgentPromptInput,
-    context?: { taskMode?: import("@getpaseo/protocol/messages").PromptTaskMode },
+    context?: { taskMode?: PromptTaskMode },
   ): { run(ctx: { emit: (event: AgentStreamEvent) => void }): Promise<void> } | null {
     if (typeof prompt !== "string") return null;
     const parsed = this.parseSlashCommandInput(prompt);
@@ -8234,286 +8045,15 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   private executeGoalSubcommand(
     subcommand: GoalSubcommand,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode = "agent",
-    admittedThreadId: string | null = this.currentThreadId,
-  ): Promise<string> {
-    const result = this.goalMutationTail.then(() =>
-      this.executeGoalMutation(subcommand, mode, admittedThreadId),
-    );
-    this.goalMutationTail = result.catch(() => undefined);
-    return result;
-  }
-
-  /** Change Amble workflow metadata without replacing the native goal or turn. */
-  setGoalMode(input: AgentGoalModeChange, assertCanChange: () => Promise<void>): Promise<void> {
-    const result = this.goalMutationTail.then(async () => {
-      await assertCanChange();
-      const client = this.client;
-      if (!this.goalsEnabled || !client || this.closed || this.currentThreadId !== input.threadId)
-        throw new Error("AGENT_GOAL_UNAVAILABLE");
-      if (input.mode === "plan" && !this.hasPlanCollaborationMode())
-        throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
-      if (input.mode === "plan" && this.hasForegroundTurn())
-        throw new Error("AGENT_GOAL_MODE_BUSY");
-      const assertCurrent = async () => {
-        await assertCanChange();
-        if (this.closed || this.client !== client || this.currentThreadId !== input.threadId)
-          throw new Error("AGENT_GOAL_CHANGED");
-      };
-      await this.refreshGoalState();
-      await assertCurrent();
-      // Validate the admitted identity before any native lifecycle operation.
-      const current = this.goalObserver.validateModeChange(input);
-      const goal = current.goal!;
-      const planningTransition = input.mode === "plan" || current.workflowMode === "plan";
-      if (planningTransition) {
-        if (this.hasForegroundTurn()) throw new Error("AGENT_GOAL_MODE_BUSY");
-        if (input.mode === "plan") this.taskPlanRestoreValue ??= this.planModeEnabled;
-        // The confirmation explicitly pauses automatic work. The next user turn
-        // uses native Plan; no synthetic turn or second continuation dispatcher.
-        if (goal.status === "active") {
-          await client.request("thread/goal/set", { threadId: input.threadId, status: "paused" });
-          await assertCurrent();
-          await this.refreshGoalState();
-          await assertCurrent();
-        }
-      }
-      if (planningTransition && this.hasForegroundTurn()) throw new Error("AGENT_GOAL_MODE_BUSY");
-      this.goalObserver.setMode(input);
-      this.explicitPlanMode = null;
-      if (planningTransition || current.workflowNeedsUserTurn)
-        this.goalObserver.requireWorkflowTurn(input.threadId);
-      if (this.planModeEnabled !== (input.mode === "plan")) this.setPlanMode(input.mode === "plan");
-      this.publishGoalState();
-      return undefined;
-    });
-    this.goalMutationTail = result.catch(() => undefined);
-    return result;
-  }
-
-  private async refreshGoalState(
-    mode?: import("@getpaseo/protocol/messages").PromptTaskMode,
-    expectedObjective?: string,
-  ): Promise<void> {
-    const client = this.client;
-    const threadId = this.currentThreadId;
-    if (!client || !threadId || this.closed || !this.goalsEnabled) return;
-    const reportedGoal = this.goalObserver.snapshot(threadId).goal;
-    await this.goalObserver.refresh({
-      threadId,
-      read: () => client.request("thread/goal/get", { threadId }, 2_000),
-      isCurrent: () => !this.closed && this.client === client && this.currentThreadId === threadId,
-      mode,
-      expectedObjective,
-      expectedCreatedAt:
-        reportedGoal?.objective === expectedObjective ? reportedGoal?.createdAt : undefined,
-    });
-    if (!this.closed && this.client === client && this.currentThreadId === threadId) {
-      this.publishGoalState();
-    }
-  }
-
-  private publishGoalState(): void {
-    this.refreshResolvedCollaborationMode();
-    if (this.cachedRuntimeInfo && !this.closed) {
-      this.emitEvent({
-        type: "model_changed",
-        provider: CODEX_PROVIDER,
-        runtimeInfo: this.withRuntimeInspection(this.cachedRuntimeInfo),
-      });
-    }
-    if (this.currentTurnId) void this.applyGoalTurnPolicy(this.currentTurnId);
-  }
-
-  private async applyGoalTurnPolicy(turnId: string): Promise<boolean> {
-    const instructions = this.goalObserver.instructions(this.currentThreadId);
-    const client = this.client;
-    const threadId = this.currentThreadId;
-    if (
-      !instructions ||
-      !client ||
-      !threadId ||
-      this.closed ||
-      this.currentTurnId !== turnId ||
-      this.goalSteeredTurnId ===
-        `${turnId}:${this.goalObserver.snapshot(threadId).workflowMode ?? "agent"}`
-    )
-      return true;
-    const policyKey = `${turnId}:${this.goalObserver.snapshot(threadId).workflowMode ?? "agent"}`;
-    this.goalSteeredTurnId = policyKey;
-    try {
-      await client.request("turn/steer", {
-        threadId,
-        expectedTurnId: turnId,
-        input: [{ type: "text", text: instructions }],
-      });
-      return true;
-    } catch {
-      if (
-        this.currentThreadId === threadId &&
-        this.currentTurnId === turnId &&
-        this.goalSteeredTurnId === policyKey
-      ) {
-        this.emitEvent({
-          type: "timeline",
-          provider: CODEX_PROVIDER,
-          item: {
-            type: "notification",
-            level: "warning",
-            message:
-              "Goal stage guidance could not reach this turn. Continue the same conversation to apply it. (AGENT_GOAL_STEER_UNAVAILABLE)",
-          },
-        });
-      }
-      return false;
-    }
-  }
-
-  private async executeGoalMutation(
-    subcommand: GoalSubcommand,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode,
+    mode: PromptTaskMode,
     admittedThreadId: string | null,
   ): Promise<string> {
-    if (subcommand.kind === "usage") {
-      return "Usage: /goal <objective>|pause|resume|clear";
-    }
-    try {
-      if (this.closed || (admittedThreadId && this.currentThreadId !== admittedThreadId)) {
-        throw new Error(
-          "Goal command belongs to a previous session. Inspect that conversation before retrying. (AGENT_GOAL_CHANGED)",
-        );
-      }
-      await this.connect();
-      if (this.currentThreadId) {
-        await this.ensureThreadLoaded();
-        // A goal runs turns of its own.
-        await this.ensureHistoryIndexed();
-      } else {
-        await this.ensureThread();
-      }
-      if (!this.client || !this.currentThreadId) {
-        throw new Error("Codex thread is not available");
-      }
-      const client = this.client;
-      const threadId = this.currentThreadId;
-      const assertCurrent = () => {
-        if (
-          this.closed ||
-          this.client !== client ||
-          this.currentThreadId !== threadId ||
-          (admittedThreadId && this.currentThreadId !== admittedThreadId)
-        ) {
-          throw new Error(
-            "Goal command belongs to a previous session. Inspect that conversation before retrying. (AGENT_GOAL_CHANGED)",
-          );
-        }
-      };
-      assertCurrent();
-      const observationRevision = this.goalObserver.observationRevision();
-      switch (subcommand.kind) {
-        case "set": {
-          await this.setNativeGoal(
-            client,
-            threadId,
-            subcommand.objective,
-            mode,
-            observationRevision,
-            assertCurrent,
-          );
-          return `Goal set: ${subcommand.objective}`;
-        }
-        case "pause": {
-          await client.request("thread/goal/set", {
-            threadId,
-            status: "paused",
-          });
-          assertCurrent();
-          await this.refreshGoalState();
-          return "Goal paused.";
-        }
-        case "resume": {
-          const workflow = this.goalObserver.snapshot(threadId);
-          if (workflow.workflowMode === "plan" || workflow.workflowNeedsUserTurn)
-            return "Send a request in the selected execution mode before resuming automatic goal work. Plan keeps automatic work paused. (AGENT_GOAL_NEXT_REQUEST_REQUIRED)";
-          await client.request("thread/goal/set", {
-            threadId,
-            status: "active",
-          });
-          assertCurrent();
-          await this.refreshGoalState();
-          return "Goal resumed.";
-        }
-        case "clear": {
-          await client.request("thread/goal/clear", {
-            threadId,
-          });
-          assertCurrent();
-          this.goalObserver.clearMutation(threadId, observationRevision);
-          this.publishGoalState();
-          return "Goal cleared.";
-        }
-        default:
-          return "Usage: /goal <objective>|pause|resume|clear";
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "unknown error";
-      return `Failed to update goal: ${message}`;
-    } finally {
-      if (subcommand.kind === "set") this.goalObserver.expectCreation();
-    }
+    // Amble: serialized and checked against the thread the command was typed in.
+    return this.goals.execute(subcommand, mode, admittedThreadId);
   }
 
-  private acknowledgeGoalWorkflowTurn(
-    admitted: AgentGoalSnapshot | undefined,
-    params: Record<string, unknown>,
-  ): void {
-    if (!admitted?.workflowNeedsUserTurn) return;
-    const collaboration = params.collaborationMode as { mode?: unknown } | undefined;
-    if (
-      typeof collaboration?.mode !== "string" ||
-      (collaboration.mode === "plan") !== (admitted.workflowMode === "plan")
-    )
-      return;
-    this.goalObserver.confirmWorkflowTurn(admitted);
-    this.publishGoalState();
-  }
-
-  private async setNativeGoal(
-    client: CodexAppServerClientLike,
-    threadId: string,
-    objective: string,
-    mode: import("@getpaseo/protocol/messages").PromptTaskMode,
-    revision: number,
-    assertCurrent: () => void,
-  ): Promise<void> {
-    const existing = this.goalObserver.snapshot(threadId);
-    const sameGoal = existing.goal?.objective === objective && existing.goal.status !== "complete";
-    const taskMode = sameGoal ? (existing.workflowMode ?? mode) : mode;
-    if (taskMode === "plan" && !this.hasPlanCollaborationMode())
-      throw new Error("AGENT_GOAL_MODE_UNSUPPORTED");
-    const needsUserTurn =
-      taskMode === "plan" || existing.workflowNeedsUserTurn === true || this.planModeEnabled;
-    this.goalObserver.expectCreation(objective, taskMode);
-    if (taskMode === "plan") this.taskPlanRestoreValue ??= this.planModeEnabled;
-    const response = await client.request("thread/goal/set", {
-      threadId,
-      objective,
-      status: needsUserTurn ? "paused" : "active",
-    });
-    assertCurrent();
-    if (!sameGoal) this.explicitPlanMode = null;
-    if (this.explicitPlanMode === null && this.planModeEnabled !== (taskMode === "plan"))
-      this.setPlanMode(taskMode === "plan");
-    if (!this.goalObserver.observeMutation(threadId, response, taskMode, revision))
-      await this.refreshGoalState(taskMode, objective);
-    const observed = this.goalObserver.snapshot(threadId);
-    if (
-      needsUserTurn &&
-      observed.goal?.objective === objective &&
-      observed.workflowMode === taskMode
-    )
-      this.goalObserver.requireWorkflowTurn(threadId);
-    this.publishGoalState();
+  setGoalMode(input: AgentGoalModeChange, assertCanChange: () => Promise<void>): Promise<void> {
+    return this.goals.setMode(input, assertCanChange);
   }
 
   private async resolveModelAndThinking(): Promise<{
@@ -8795,13 +8335,6 @@ export class CodexAppServerAgentSession implements AgentSession {
     return this.pendingNotifications;
   }
 
-  private handleRuntimeHookNotification(method: string, params: unknown): boolean {
-    if (method !== "hook/started" && method !== "hook/completed") return false;
-    if (!this.closed && this.runtimeInspection.observeCodexHook(params, this.currentThreadId))
-      this.publishRuntimeInspection();
-    return true;
-  }
-
   private async processNotification(method: string, params: unknown): Promise<void> {
     this.idleRuntimeRequests?.activity();
     if (method === CODEX_MCP_STARTUP_STATUS_METHOD) {
@@ -8809,24 +8342,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       return;
     }
     const notificationParams = toObjectRecord(params);
-    if (this.handleRuntimeHookNotification(method, params)) return;
-    if (method === "thread/goal/updated" || method === "thread/goal/cleared") {
-      if (
-        !this.goalsEnabled ||
-        !this.currentThreadId ||
-        notificationParams?.threadId !== this.currentThreadId ||
-        this.closed
-      )
-        return;
-      if (method === "thread/goal/cleared") this.goalObserver.clear(this.currentThreadId);
-      else if (
-        !this.goalObserver.observe(this.currentThreadId, { goal: notificationParams.goal })
-      ) {
-        this.goalObserver.unavailable(this.currentThreadId);
-      }
-      this.publishGoalState();
-      return;
-    }
+    if (this.inspection.handleHookNotification(method, params)) return;
+    if (this.goals.handleNotification(method, notificationParams)) return;
     if (method === "serverRequest/resolved" && typeof notificationParams?.requestId === "number") {
       const requestId = this.mcpElicitationPermissionIds.get(notificationParams.requestId);
       if (requestId) {
@@ -9013,7 +8530,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         this.handlePatchApplyCompletedNotification(parsed);
         return;
       case "item_completed":
-        this.observeRuntimeToolCompletion(parsed);
+        this.inspection.observeToolCompletion(parsed.threadId, parsed.item);
         await this.handleItemCompletedNotification(parsed);
         return;
       case "item_started":
@@ -9027,21 +8544,6 @@ export class CodexAppServerAgentSession implements AgentSession {
         return;
       default:
         return;
-    }
-  }
-
-  private observeRuntimeToolCompletion(
-    parsed: Extract<ParsedCodexNotification, { kind: "item_completed" }>,
-  ): void {
-    if (parsed.threadId !== this.currentThreadId || !this.currentThreadId) return;
-    this.runtimeInspection.observeToolItem(parsed.item, this.currentThreadId);
-    // Publish through the existing authorized runtime-info event without a read RPC.
-    if (parsed.item.type === "mcpToolCall" && this.cachedRuntimeInfo) {
-      this.emitEvent({
-        type: "model_changed",
-        provider: CODEX_PROVIDER,
-        runtimeInfo: this.withRuntimeInspection(this.cachedRuntimeInfo),
-      });
     }
   }
 
@@ -9645,7 +9147,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     const previousNativeTurnId = this.currentTurnId;
     this.acceptedTurnId = null;
     this.currentTurnId = parsed.turnId;
-    void this.applyGoalTurnPolicy(parsed.turnId);
+    void this.goals.applyTurnPolicy(parsed.turnId);
     this.accountContextPending = false;
     if (this.resolveForegroundSettlement !== null) {
       this.getTurnTerminalRecord(parsed.turnId).interruptAccepted = true;
@@ -9719,7 +9221,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       return;
     }
     if (!this.matchesRootTerminal(parsed.turnId)) return;
-    if (this.nativeReviewFindings.finish(this.currentThreadId)) this.publishRuntimeInspection();
+    this.inspection.finishReview(this.currentThreadId);
     this.completePendingRootCompactions();
     // What a turn that was not interrupted leaves running, it left on purpose; no later
     // interrupt may end it.
@@ -10259,11 +9761,8 @@ export class CodexAppServerAgentSession implements AgentSession {
     const item = await threadItemToTimeline(parsed.item);
     if (item) {
       this.emittedItemCompletedIds.add(key);
-      if (
-        type === "exitedReviewMode" &&
-        this.nativeReviewFindings.observeCodex(parsed.item.review, parsed.threadId)
-      )
-        this.publishRuntimeInspection();
+      if (type === "exitedReviewMode")
+        this.inspection.observeReview(parsed.item.review, parsed.threadId);
       this.emitEvent({ type: "timeline", provider: CODEX_PROVIDER, item });
     }
     return true;

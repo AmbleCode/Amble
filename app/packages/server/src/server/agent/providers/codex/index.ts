@@ -10,7 +10,6 @@ export {
   codexRemoteInferenceLaunchArgs,
 } from "./remote-inference.js";
 export { CodexGoalObserver, MULTITASK_GOAL_INSTRUCTIONS } from "./goals.js";
-export { parseGoalSubcommand, type GoalSubcommand } from "./goals.js";
 export {
   SafeCodexAccountError,
   codexAccountFailure,
