@@ -28,21 +28,19 @@ function client(options: {
     detail: string;
   }>;
 }) {
-  const control = vi.fn(
-    async ({ workspaceId, action }: { workspaceId: string; action: { kind: string } }) => {
-      if (action.kind === "devices") return { ok: true, devices: options.devices ?? [] };
-      if (action.kind === "inspect")
-        return {
-          ok: true,
-          inventory: {
-            targets: options.targets ?? [],
-            requirements: options.requirements ?? [],
-            setupRequired: false,
-          },
-        };
-      throw new Error(`unexpected ${action.kind}`);
-    },
-  );
+  const control = vi.fn(async ({ action }: { workspaceId: string; action: { kind: string } }) => {
+    if (action.kind === "devices") return { ok: true, devices: options.devices ?? [] };
+    if (action.kind === "inspect")
+      return {
+        ok: true,
+        inventory: {
+          targets: options.targets ?? [],
+          requirements: options.requirements ?? [],
+          setupRequired: false,
+        },
+      };
+    throw new Error(`unexpected ${action.kind}`);
+  });
   const workspaces = (options.workspaces ?? []).map((workspace) => ({
     id: workspace.id,
     projectId: workspace.projectId ?? `project-${workspace.id}`,
