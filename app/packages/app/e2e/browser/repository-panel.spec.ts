@@ -919,6 +919,8 @@ test("GitHub explains plain folders without duplicating Explorer at desktop and 
     await expect(page.getByTestId("repository-section-changes")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("desktop-no-git-light.png") });
     await page.setViewportSize({ width: 390, height: 844 });
+    // Until the phone layout draws, the header toggle still reports the desktop's open Explorer.
+    await expect(page.getByTestId("quick-access-bar").filter({ visible: true })).toHaveCount(0);
     await openRepository(page);
     await expect(page.getByTestId("repository-section-trigger")).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("compact-no-git-light.png") });
