@@ -9229,7 +9229,7 @@
     "license": "Apache-2.0",
     "sourceUrl": "https://github.com/AmbleCode/amble-video-editor/tree/0000000000000000000000000000000000000000",
     "licenseUrl": "https://github.com/AmbleCode/amble-video-editor/blob/0000000000000000000000000000000000000000/LICENSE",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "runtimeId": "video-editor",
     "categories": [
       "amble"
