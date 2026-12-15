@@ -42,11 +42,13 @@ vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   darkHighlightColors: {},
   lightHighlightColors: {},
 }));
-vi.mock("react-native-svg", () =>
-  vi.importActual<typeof import("react-native-svg")>(
-    "react-native-svg/lib/module/ReactNativeSVG.web.js",
-  ),
-);
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
+  ...(await import(
+    // @ts-expect-error The web-only package entry has no declaration file.
+    "react-native-svg/lib/module/elements.web.js"
+  )),
+}));
 // Use the shipped controls, QR renderer and product palettes. Native theme
 // updates and installed-device behavior remain separate acceptance gates.
 vi.mock("react-native-unistyles", async () => {

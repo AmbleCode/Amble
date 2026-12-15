@@ -72,6 +72,9 @@ vi.mock("@/desktop/daemon/desktop-daemon-transport", () => ({
   buildDesktopDaemonTransportUrl: () => "paseo+desktop://viewerdesktop?connectionId=app",
 }));
 vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+  DaemonRpcError: class DaemonRpcError extends Error {
+    userMessage = "";
+  },
   DaemonClient: class {
     getConnectionState = () => ({ status: "connected" });
     getConnectionRoute = () => ({ type: "relay", endpoint: "fixture-admitted-relay" });

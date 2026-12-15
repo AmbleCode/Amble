@@ -32,6 +32,7 @@ vi.mock("react-native-svg", async () => {
     "react-native-svg/lib/module/elements.web.js"
   )) as typeof import("react-native-svg");
   return {
+    ...(await import("../../../../test-stubs/react-native-svg-elements")),
     default: svg.default,
     Defs: svg.Defs,
     LinearGradient: svg.LinearGradient,

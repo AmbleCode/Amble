@@ -32,7 +32,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_host: string, feature: string) =>
     fixture.supported && (feature !== "desktopControlPolicy" || fixture.controlSupported),
 }));
