@@ -993,9 +993,6 @@ b374aacf80982323afa28c6885d612a7b2ba189bb493b7f95fd7927bc44bf66b  app/packages/a
 77a3a447cdee11399811fb96868b646b4a5e701cb9dc8cac256ba0d695aeda9d  app/packages/app/src/components/provider-installation-section.tsx
 9269de7f2e29dcabb662241c4be35877b4763a0867a861897ccf96a17886c2a1  app/packages/app/src/components/provider-update-progress.test.ts
 1753c75933ea63e436a437c0bf469d50c183fd9edbf3c10681b2a371ab43094c  app/packages/app/src/components/provider-update-progress.ts
-29267802d63a383d774d9b0e14f2b6e6e597dcd94e99ee63ebc01490cd7d2a71  app/packages/app/src/components/question-form-card-core.test.ts
-7c9b151d17d62b297904cf9e2a35bb4c9ee51b991f9798d472438c8dd5d36425  app/packages/app/src/components/question-form-card-core.ts
-1866bdb8d4f632a425ed5d542350b80e61d17327e5842d9c8bf36f7fe1471704  app/packages/app/src/components/question-form-card.browser.test.tsx
 443e24aa4c2b99ad78d13dd5de7fdc4dc956c843feee4d76ec3591cf392bdc90  app/packages/app/src/components/quitting-overlay.tsx
 aeb9faa995673a57ec378c5c76212feb873190bec92604491772c178b2caee8d  app/packages/app/src/components/realtime-voice-overlay.tsx
 c22780c8e18e4c9325b24d40b5c80e556eb86e77c2f2c605cd868be7a6561564  app/packages/app/src/components/rename-modal.test.tsx
@@ -4186,10 +4183,6 @@ c5cb5944210f65361e7b19d07fb6401a534968112eb5f0bb45104543382990c2  app/packages/s
 5b55dce35355a5caf4c6195acc24619c83c564e321acba61f83eec2906045fcf  app/packages/server/src/server/agent/exif-orientation.ts
 7cfd348071b3358e9ccedb8cdec4ac67d54e96bdf93d10a6926188a2e8eed48e  app/packages/server/src/server/agent/finish-subscriptions/internal/following.ts
 dfc201d99a652c9d0ba3487d4d3175f6ee128594d80a3c1d9b86b2341c721ca1  app/packages/server/src/server/agent/finish-subscriptions/internal/json-store.test.ts
-bed7178a384767bb76d74e9aa37927b4f8cb5a994dac28211f6f6f2ac032ec6f  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-buffer.ts
-287dd98983ecdc01ab3b6d4fa60dd7af945b720016e5563597622502f0f98c20  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-stream.test.ts
-aa1369d8898835a98fe2e732b947d77c05aed0c1c130e9b5d183fcbe4863a648  app/packages/server/src/server/agent/finish-subscriptions/internal/observation-stream.ts
-180287147df57f63a02ac83a5b0a93ec0420e732035094120e7886c191280d3d  app/packages/server/src/server/agent/finish-subscriptions/internal/observation.ts
 c261efce49011afc2916b741a2e1e9234cc7f4392778b400fa732bfd660ccf4c  app/packages/server/src/server/agent/finish-subscriptions/internal/report-tracker.ts
 2699ccfc2f25255861ffeca7f96be9cd78b416da38e92b2de3c94763e38eec23  app/packages/server/src/server/agent/idle-runtime-cleanup/idle-runtime-cleanup.test.ts
 b793d1f9b7563639f2039e677095cc779f8fc2e660c82d340e21bf7a7eb44212  app/packages/server/src/server/agent/idle-runtime-cleanup/index.ts
@@ -4241,13 +4234,14 @@ a5382c212197f3a05319b32bf76b055b64c372d11243c8fca8e3a9b8caf6ccf3  app/packages/s
 9f9f18217e2362b88389848e0d471fb9dc37ecf1dabb2eae832df851ec35f4e8  app/packages/server/src/server/agent/providers/claude/agent.live-settings.test.ts
 2dff3b02499a6cea27abab5d9b6799c736a7b18f8ea07ea6745fa7e1d542409f  app/packages/server/src/server/agent/providers/claude/agent.max-effort.real.e2e.test.ts
 120499877d68bd2f9ea2c41784c27c2edb747d2e0b2b297368557a240c916b43  app/packages/server/src/server/agent/providers/claude/agent.mode-catalog.test.ts
+b296487b112cc95e2b789bd3a66b36094305edd3e35d40bd4a489eb513fef011  app/packages/server/src/server/agent/providers/claude/agent.model-switch-history.test.ts
 309c794d9774dd42f6305565751794dbdf3d0937288a9f11d3df7a157067d1d3  app/packages/server/src/server/agent/providers/claude/agent.nested-subagent-ownership.real.e2e.test.ts
 fc8849497486fd3eb5e062ea0a04fd672eb56da7e1cd14914999d2f6a6d76e09  app/packages/server/src/server/agent/providers/claude/agent.progress-updates.real.e2e.test.ts
 442d8aff49329ca6585acec4dec9b3ded5d3ed9b9f1bb37dadbf081989dbce6f  app/packages/server/src/server/agent/providers/claude/agent.real.e2e.test.ts
 de53d56be14e3864fe101cddcb34ae167df34e54c412a84146374c6844fce64f  app/packages/server/src/server/agent/providers/claude/agent.request-journal.test.ts
 597f090e33ab389e26203251f255021211972d52d3245ee1d4ca2dc22a2ce9b7  app/packages/server/src/server/agent/providers/claude/agent.runtime-exit.test.ts
 5b8eab8f03d76460e92a3438c5775344e0e7a7124486e05bb686bc1a6f0bbc96  app/packages/server/src/server/agent/providers/claude/agent.runtime-info.test.ts
-af2faf7cd83e663565f43cd39665841a56676559c77701db1f436d842f339218  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts
+ee4ce89d4d72affdb3f4aac15956e6fb8722c60bb59f584d2c138311fdb33b31  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-replay.test.ts
 109b078ac4c29591ddeeed4193f811824e72716db35acb520e0eba83333c66a0  app/packages/server/src/server/agent/providers/claude/agent.sub-agent-sidechain.test.ts
 ea08645adb802a4c9605b015334222de4e3c5628c6a043c0645065701383ff5e  app/packages/server/src/server/agent/providers/claude/agent.subagent-handback.real.e2e.test.ts
 71601d900acae344ec60a47bdd9d7dc975f5834cc6b8bed2c5d3fecde99cfbf6  app/packages/server/src/server/agent/providers/claude/agent.subagent-interrupt.test.ts
@@ -4285,7 +4279,7 @@ d17d4fea8f336901af120e62f01b22805a95dfb9120433895d9b9413e3248df6  app/packages/s
 7ec63b2de196065a3b81c7acd226cd99fe3b4840ca9db490785149a5375e73d3  app/packages/server/src/server/agent/providers/claude/subagents/presentation.test.ts
 53b64122a0be437dff831018f560a35347139bfb320f19b4f3dabb9e6fa4e0ef  app/packages/server/src/server/agent/providers/claude/subagents/presentation.ts
 1beaaf4361903d554b9cb5d248bf4a05e12a0e3664e28e4b850d3e9bbfb20143  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.test.ts
-af42463cf525b04ca9cf12c8d99b80cdd308b101f0dd6bdd15c18f1c9f4a0578  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.ts
+c7cd67be0761d2260a1221ff598cd3898dff33a284183276120c4efbcf1ede4f  app/packages/server/src/server/agent/providers/claude/subagents/replay-source.ts
 50cbddd1691a56dfefe85ad02e2c754321d1350171d195f5f5d497c1380e956b  app/packages/server/src/server/agent/providers/claude/subagents/task-status.ts
 d10d411b1d6f2f150bef0904cdc6165d63127edbdcdfd4bbff8e7c3d23cc46c8  app/packages/server/src/server/agent/providers/claude/subagents/workflow-output.test.ts
 e423ea6a4084e3b2ac9d68bab84adfba55b7f550dc792a4a857a2d42ae252626  app/packages/server/src/server/agent/providers/claude/subagents/workflow-output.ts
@@ -4572,7 +4566,6 @@ d86df0b4afb81695cb383eed0a504e79219c7866321bf08a140ea1ae51025a8f  app/packages/s
 902fb55ee63da29a878b835e7a0fe511c2ace079a0548e3e007ed009aee96a65  app/packages/server/src/server/client-message-id.test.ts
 da1899962dbcc8b63480f4239946027813602b7ec88ba1b4fc159a3bdc580433  app/packages/server/src/server/client-message-id.ts
 07326eb87a07a3b796efb8b53e403594bc62e90af6aeecef417486cd7a4d1b60  app/packages/server/src/server/command-run-hook.ts
-da115344fdfb13a27dbc50fa3e981ab21dd93871a07a10e61eb061ecebd5631d  app/packages/server/src/server/config-auth.test.ts
 019c51498411d3578338622914bcb8d0c64e409e374868d87060ac566466b098  app/packages/server/src/server/config-browser-tools.test.ts
 20718ca50e1bbfdb1e159ccc7b58daf7d5606b1002de4518450d8c0a2fe94289  app/packages/server/src/server/config-environment.test.ts
 b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/server/src/server/config-git.test.ts
@@ -4711,7 +4704,7 @@ cb09735a57f70bf57cae5f0b4eb5fd8d0cba41dce8f608b0070cdcad81bf08e0  app/packages/s
 38ff626f7d5afbfb8068b6f067d971c00509d408f1746f335dcfe1945c114280  app/packages/server/src/server/file-observer/internal/scan-slice.ts
 d1f4321908f28368902f0db51574aa4dc637808ab54bce96a6ca9e5c57248e60  app/packages/server/src/server/file-observer/internal/service.ts
 e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/server/src/server/file-observer/native-recursive.test.ts
-f69aae72e65f671d03fb70147ef1d1d779fb5b610f1e04737ef9f39f940f86fc  app/packages/server/src/server/file-upload/index.test.ts
+b641339f98ae84fd2ae870d5ec5ffa9bf3f42353a4db07a10f7bcc51af46559f  app/packages/server/src/server/file-upload/index.test.ts
 a5f1759e0e16dac97826c93eedcdc9a802dcd4bf92f3d361b645fd54f7854ec9  app/packages/server/src/server/forge-web.ts
 3dc27cbb90ce19e22f8421a86801141434e02e09f6dd373be17855be81356742  app/packages/server/src/server/git-filename-diffs.e2e.test.ts
 03c9948ecec5e6616167779ef57b8b5ed6183036b35111d5a7cdc5c106baa993  app/packages/server/src/server/git-metadata-event-rules.test.ts
@@ -4757,7 +4750,6 @@ b3af4d05d1d811424ba6ca48cbba80a8afaed0e3ceac8166708476a9502ba2a9  app/packages/s
 d035f0d6727884bc20b8ec3b77fea5091e35eca2000e89fc969a2f698a090d47  app/packages/server/src/server/pagination/sortable-pager.test.ts
 045b3b9d56d3bd1fd1c482ad2503cd6ef477a6e23f56fa04cfe6a488c7294111  app/packages/server/src/server/pagination/sortable-pager.ts
 21ddce3eb344c375b907ed75ca2111e9c6d1aea58691b1c037c2862525c8bd2b  app/packages/server/src/server/pairing-qr.ts
-ff16c98949043f4384c48bb6c44468705aeb9dd430af38f7492c5395ac148be2  app/packages/server/src/server/paseo-env.test.ts
 ed96c9530d6584d0265798a3e9a4493989ad32e0faf9cad1a7fdba41278fa2af  app/packages/server/src/server/path-utils.ts
 c3cdde2070dcece0df0e0c03c9cf99ffcf58054c91ca0f58f6c4e1eb8b67498c  app/packages/server/src/server/persisted-config-edit.test.ts
 0fb4d142269edc90fb626b41e39f346a34266bdb76fe4fe0d22e4b9f12c6a988  app/packages/server/src/server/persistence-hooks.test.ts
@@ -4812,7 +4804,6 @@ cd4303d5ca912c4cb20c4bd21bde4e06ca522542dc31d6c1e75c529b7aef5fc8  app/packages/s
 e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/server/src/server/relay-transport.latency.e2e.test.ts
 5748a5c9099600cb02cb66dfe990f0e9c821aa6ebf93f0023d37edc24be54594  app/packages/server/src/server/resolve-workspace-id-for-path.test.ts
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
-d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/server/src/server/resolve-worktree-creation-intent.test.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
 f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
@@ -4946,7 +4937,6 @@ b65d7647eb81493e2378a3ca13c9d4a148f3170b43f6c757a76c5fbc9544ee60  app/packages/s
 115f48d1aaa3fe7a0b92518025e158111c0bae278ae131a2f0b449e86388aece  app/packages/server/src/server/worktree-bootstrap.posix.test.ts
 35a38abdf7b72c57a798a5b5bcce1d803e9ee7b75ee3214fcbcf1a05f3e7390d  app/packages/server/src/server/worktree-branch-name-generator.test.ts
 aa838870a59b094b9410c5c107b382f9a4ece5e06359b0c25e2736bdaa2fe549  app/packages/server/src/server/worktree-branch-name-generator.ts
-83b089fa05ffb2ba797322d388f2b136caa68fd4685c258d38df5fd23eaa3765  app/packages/server/src/server/worktree-core.posix.test.ts
 60bb9c5c72974333b1a1269118ef005a81b4552bf5876605caa4a56c08392639  app/packages/server/src/services/change-request-poller.test.ts
 5b4870fa8be1a132ec49c804f860e198644cf51b84ec6d4d3898c2ce65d42fcd  app/packages/server/src/services/change-request-poller.ts
 fc8004cdffd75be2babe7968791a8249d3bf3399e394b6640a6c90f491e68f6e  app/packages/server/src/services/change-request-router.test.ts
@@ -5018,6 +5008,7 @@ c441b1a7113dcabcb0f51b02f22260eab0f596210117960da6f6fbb91a080515  app/packages/s
 f463f24f0573a8a973c038edda7f45260173be42675d4c3885aa62b3bdee1f30  app/packages/server/src/terminal/terminal-worker-launch.ts
 9d04fc5ec858e95710f2d26aecec5fd624928d2cc836fa51fd714bf34c7501c8  app/packages/server/src/terminal/terminal-worker-ownership.test.ts
 c9d2ab83e3a0a66563eeae7725dae18f8e003a8378f40e8da3ea541754fba541  app/packages/server/src/terminal/terminal-worker-ownership.ts
+ce9a83f0050576004fe6e0e53093da74ee36ff142abcd326911b65855d236e1d  app/packages/server/src/terminal/terminal-worker-pool.test.ts
 b7a0e28e59e8a3b9cae94508c1b0ae550c914d987efceed495f346e735af3729  app/packages/server/src/terminal/terminal-worker-process.ts
 cae4e9bcf30e462913126ed47d366d35ad4124e123e5186a838d40aa58184ef4  app/packages/server/src/terminal/terminal-worker-processes.ts
 53d37dc6f59b5298430f8582e85e91a52f87d16b37dd71363ef5b40041b885f5  app/packages/server/src/terminal/terminal-worker-reaper.test.ts
@@ -5045,7 +5036,6 @@ a5adcfce172946414fb2bcebb72e740e13ade98c9a39fc659fc76c2d067957d7  app/packages/s
 c6672f5018561782b2f3c73da6ed96cff40704abd87ab95288923403acaf7af6  app/packages/server/src/utils/checkout-git.commits.test.ts
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts
 df40e77f0c922dc6b60866e7a9c0a0abe5258d9e231e73787d7cc1b70b0c85f2  app/packages/server/src/utils/checkout-read-session.ts
-876fa4f800f24da7b2c21e81aa63838cafc27fc3b16790e6af27052b11cc16a3  app/packages/server/src/utils/directory-suggestions.test.ts
 dce43a14be5dc93814dc9f083953412a41c56e412dbcf6bb11329f31a394796f  app/packages/server/src/utils/git-file-contents.test.ts
 e1303355b48b5de900fdf10a4e236546c296d1f31b63f7ae757366067975bc97  app/packages/server/src/utils/git-file-contents.ts
 ded98210cb7b7f873b8ef5308e194b9b2e4544b58ab7cb426f379c5557dc4165  app/packages/server/src/utils/git-process-scheduler.test.ts
@@ -5059,18 +5049,12 @@ d9767ed8507c34277313aadc211c626c3ec318bb121e2ef2c29c44eccc366bef  app/packages/s
 64012610f4a176182cc2a0499b534708962d7f445af3f94298d7561af11316b1  app/packages/server/src/utils/git-version.ts
 7f87c862c35fba18bac74d65c046f968de60ad9e4d3b01f5b550192b82059277  app/packages/server/src/utils/launch-wrap.ts
 5094b8d6a9ce34793a61b37763457cb1742c93105267d3867bc90b8df91d01dc  app/packages/server/src/utils/path.test.ts
-d9be4f94481bfff843ca499280cb31d06bb12c7e2b95944f322070fe05a68a21  app/packages/server/src/utils/project-custom-icon.test.ts
-1a3aca73c764a6d2f5aa31839e19afdc36371e43dfe6c4f4e4b8fbb755781a00  app/packages/server/src/utils/project-custom-icon.ts
-b4176d1c492e2f7d27e79a8bd0a8594233b125d0065196c865e0219733d612b6  app/packages/server/src/utils/project-icon.test.ts
-43632a2478ae5d498b8fbb3dfd254c2ae7457b927271f74222798337fcaedc1f  app/packages/server/src/utils/project-icon.ts
 364e204dc8b3b89318642dbe66f1a0a2e262cafe94c394c5d5ba6d0c7db14c2a  app/packages/server/src/utils/promise-timeout.ts
 8aeb094f39889315b06a2776e7097c54f1cffd97e73f950baed3889563c9c952  app/packages/server/src/utils/run-git-command-trace.integration.test.ts
 074b383df39b06326b95db2a6928f87df5da163d1c55bfcd99f80e7037d0db95  app/packages/server/src/utils/run-git-command.posix.test.ts
 1b06f0f0465e06bfb9cc983f605acde21998ee055e119b4a3c533788f9c747e4  app/packages/server/src/utils/run-git-command.windows-shell.test.ts
 207369922a15c3fcbbd44e16e60d12869ae2f8e3ea07634072f050a583a2190c  app/packages/server/src/utils/spawn.launch-regression.test.ts
 95b5df6edc7eef8c4ad628d37face04b560759e56d27fa81b9cd0606a1b7bb67  app/packages/server/src/utils/spawn.percent-escape.test.ts
-461cdf5ea6ffbbe36502391312bb2ffe0161e381ee89c58f3f1f481ea3d877c8  app/packages/server/src/utils/spawn.test.ts
-93f82cbd726d3754f3705abd23ea3cd2a19d9de8b2bcc3949e41f7b699c43a64  app/packages/server/src/utils/spawn.ts
 49e1b7508a01482c0f23d6c17be3f7b9be778dcb6ded495b1142ef1a31cf26d6  app/packages/server/src/utils/ssh-hostname.ts
 0261aab23c3d96d0894b6545e49f3750aa8f5a915eac2e73a2897d0580f33638  app/packages/server/src/utils/string-command-shell.test.ts
 27de2a6523ed1daf9fc98c3ef2c5f2c6bfdbdfef37dad19be8e8857a3e2ba79c  app/packages/server/src/utils/string-command-shell.ts
@@ -5079,9 +5063,7 @@ b4176d1c492e2f7d27e79a8bd0a8594233b125d0065196c865e0219733d612b6  app/packages/s
 9228090a15a2bd0de62a467d3313934cf5ddc53ed39d122d56a0b931ae5c78df  app/packages/server/src/utils/tool-call-parsers.ts
 1146ea92020908e3fb25b1d59f08d0a060faaebec81aef654245af34b72cda0d  app/packages/server/src/utils/tree-kill.test.ts
 d2be2627232fc6d84bb593f1d38576ec9b287a0f64aa17a33d20c9248a4f6630  app/packages/server/src/utils/tree-kill.ts
-af587d0dccaf88c6967d99415db9a9801bbd77532b5f8d4df1447ff24511475c  app/packages/server/src/utils/worktree-base-ref.test.ts
 2b84967ae249dd8f3f5257c8ed439f26cb50b8dec13eafea79a5956568ae3123  app/packages/server/src/utils/worktree-shell-selection.test.ts
-2dc7ad353de44c3b2d9109dfc814a484c341dec5173cd44ffa37379cffef3d13  app/packages/server/src/utils/worktree.test.ts
 20b208c11a6a2d6e8c2f1b52af673d4fae32d260a3b9931046e0c0b6af97b7da  app/packages/server/tsconfig.scripts.json
 c84a90457ff6e4d72561149bcb1893b280a7d39ad191778c22e16342433bf1ae  app/packages/server/tsconfig.server.typecheck.json
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/workflows/LICENSE
