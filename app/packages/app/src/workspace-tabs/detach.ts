@@ -24,7 +24,8 @@ import { panelTargetSupportsHost } from "@/plugins/workspace-panels/locations";
 
 const TRANSFER_KEY_PREFIX = "paseo.detached-tab.v1:";
 const TRANSFER_CHANNEL = "paseo.detached-tab.v1";
-const TRANSFER_TIMEOUT_MS = 15_000;
+// A second window loads the whole app first; a slow or busy machine needs more than a few seconds.
+const TRANSFER_TIMEOUT_MS = 60_000;
 const TransferSchema = z
   .strictObject({
     serverId: z.string().min(1),
