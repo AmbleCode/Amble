@@ -40,12 +40,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { confirmDialog } from "@/utils/confirm-dialog";
-import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import {
+  EditingTextInput,
+  type EditingTextInputHandle,
+} from "@/components/ui/text-input";
 import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { ViewSwitchGesture } from "@/mobile-panels";
 import { hasPresentedSheetBackHandler } from "@/components/ui/isolated-bottom-sheet-modal";
-import type { StreamSignal, StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type {
+  StreamSignal,
+  StreamInputEvent,
+} from "@getpaseo/protocol/remote-desktop";
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
 import {
   useHostRuntimeClient,
@@ -81,12 +87,16 @@ import {
 } from "@/features/agent-session/agent-desktop-preview";
 import { nativeStyles } from "./native-styles";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
-import { createCommittedTextAction, type TextInputAdmission } from "./committed-text";
+import {
+  createCommittedTextAction,
+  type TextInputAdmission,
+} from "./committed-text";
 import { registerDesktopFocusView } from "@/features/agent-session/view-focus";
 import { createNativeViewFocusBridge } from "./native-view-focus";
 import type { DesktopSource } from "./source-chooser";
 import type { Theme } from "@/styles/theme";
 import { DesktopTrackpad } from "./trackpad";
+import { desktopBottomInset } from "./native-layout";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { DesktopMouseOptions } from "./input-options";
@@ -99,7 +109,10 @@ import {
   useRemoteViewingNotice,
 } from "@/features/remote-desktop/remote-viewing-allowance";
 import { DesktopQualityEffects } from "./quality-effects";
-import { DesktopBitrateOptions, useDesktopBitrateControl } from "./live-bitrate";
+import {
+  DesktopBitrateOptions,
+  useDesktopBitrateControl,
+} from "./live-bitrate";
 import {
   DesktopKeyBar,
   DesktopKeyboardTools,
@@ -118,7 +131,9 @@ const ThemedMore = withUnistyles(MoreHorizontal);
 const ThemedScan = withUnistyles(Scan);
 const ThemedRefresh = withUnistyles(RefreshCw);
 const ThemedStop = withUnistyles(MonitorX);
-const optionIconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const optionIconColor = (theme: Theme) => ({
+  color: theme.colors.foregroundMuted,
+});
 const stopIconColor = (theme: Theme) => ({ color: theme.colors.destructive });
 const stopButtonStyles = StyleSheet.create((theme) => ({
   button: {
@@ -144,7 +159,8 @@ const nativeClipboardAdapter = {
   },
 };
 const TEXT_FEEDBACK = {
-  queued: "Text sent; the draft is kept until you confirm it appeared remotely.",
+  queued:
+    "Text sent; the draft is kept until you confirm it appeared remotely.",
   invalid:
     "Shorten the draft. Line breaks are allowed; tabs and control characters are not supported.",
   unavailable:
@@ -168,7 +184,11 @@ function DesktopScreenOption({
 }) {
   const choose = useCallback(() => onChoose(screen.id), [onChoose, screen.id]);
   return (
-    <Button size="sm" variant={selected ? "default" : "outline"} onPress={choose}>
+    <Button
+      size="sm"
+      variant={selected ? "default" : "outline"}
+      onPress={choose}
+    >
       {screen.label}
     </Button>
   );
@@ -187,8 +207,13 @@ function DesktopFrameRateOption({
 }) {
   const choose = useCallback(() => onChoose(option), [onChoose, option]);
   return (
-    <DropdownMenuItem selected={selected} onSelect={selected ? undefined : choose}>
-      {option === null ? `Auto · up to ${automaticFrameRate} fps` : `Up to ${option} fps`}
+    <DropdownMenuItem
+      selected={selected}
+      onSelect={selected ? undefined : choose}
+    >
+      {option === null
+        ? `Auto · up to ${automaticFrameRate} fps`
+        : `Up to ${option} fps`}
     </DropdownMenuItem>
   );
 }
@@ -204,7 +229,10 @@ function DesktopVideoPreferenceOption({
 }) {
   const choose = useCallback(() => onChoose(option), [onChoose, option]);
   return (
-    <DropdownMenuItem selected={selected} onSelect={selected ? undefined : choose}>
+    <DropdownMenuItem
+      selected={selected}
+      onSelect={selected ? undefined : choose}
+    >
       {option === "detail" ? "Text clarity" : "Smoother motion"}
     </DropdownMenuItem>
   );
@@ -257,7 +285,8 @@ function NativePointerMenu({
       </DropdownMenuItem>
       {pointerMode === "trackpad" && (
         <DropdownMenuLabel>
-          Use the trackpad below the desktop to move, click or scroll. Pinch the desktop to zoom.
+          Use the trackpad below the desktop to move, click or scroll. Pinch the
+          desktop to zoom.
         </DropdownMenuLabel>
       )}
     </>
@@ -312,7 +341,8 @@ export function DesktopViewer({
   const client = useHostRuntimeClient(serverId);
   const previewActivity = useStableEvent(usePreviewActivity());
   const connected = useHostRuntimeIsConnected(serverId);
-  const relayConnection = useHostRuntimeSnapshot(serverId)?.activeConnection?.type === "relay";
+  const relayConnection =
+    useHostRuntimeSnapshot(serverId)?.activeConnection?.type === "relay";
   const {
     preference: viewingPreference,
     setFit,
@@ -326,8 +356,15 @@ export function DesktopViewer({
     setSwapMouseButtons,
     setReverseScrolling,
   } = useDesktopViewerViewingPreferences(serverId);
-  const { fit, zoom, pointerMode, showStats, showCompactStats, showKeyboardTools, audioMuted } =
-    viewingPreference;
+  const {
+    fit,
+    zoom,
+    pointerMode,
+    showStats,
+    showCompactStats,
+    showKeyboardTools,
+    audioMuted,
+  } = viewingPreference;
   const inputPreferenceRef = useRef(viewingPreference);
   inputPreferenceRef.current = viewingPreference;
   // On by default on this touch device; "Show keyboard tools" turns the bar off and on.
@@ -352,10 +389,18 @@ export function DesktopViewer({
     () => (embedded ? undefined : { paddingTop: insets.top }),
     [embedded, insets.top],
   );
-  const safeBottom = useMemo(() => ({ paddingBottom: insets.bottom }), [insets.bottom]);
-  const fitIcon = useMemo(() => <ThemedScan size={18} uniProps={optionIconColor} />, []);
-  const reconnectIcon = useMemo(() => <ThemedRefresh size={18} uniProps={optionIconColor} />, []);
-  const stopIcon = useMemo(() => <ThemedStop size={18} uniProps={stopIconColor} />, []);
+  const fitIcon = useMemo(
+    () => <ThemedScan size={18} uniProps={optionIconColor} />,
+    [],
+  );
+  const reconnectIcon = useMemo(
+    () => <ThemedRefresh size={18} uniProps={optionIconColor} />,
+    [],
+  );
+  const stopIcon = useMemo(
+    () => <ThemedStop size={18} uniProps={stopIconColor} />,
+    [],
+  );
   const [error, setError] = useState("");
   const [live, setLive] = useState(false);
   const [inputProtected, setInputProtected] = useState(false);
@@ -367,9 +412,10 @@ export function DesktopViewer({
   pointerModeRef.current = pointerMode;
   const pointerRevision = useRef(0);
   const [draggingOwner, setDraggingOwner] = useState<object | null>(null);
-  const [reportFeedback, setReportFeedback] = useState<{ owner: object; message: string } | null>(
-    null,
-  );
+  const [reportFeedback, setReportFeedback] = useState<{
+    owner: object;
+    message: string;
+  } | null>(null);
   const [reportPending, setReportPending] = useState<object | null>(null);
   const reportOperation = useRef<{ owner: object } | null>(null);
   const mounted = useRef(true);
@@ -382,7 +428,11 @@ export function DesktopViewer({
   const [textPending, setTextPending] = useState(false);
   const [textFeedback, setTextFeedback] = useState("");
   const [editorRevision, setEditorRevision] = useState(0);
-  const editor = useRef<{ revision: number; awaitingFinal: boolean; finalText: string | null }>({
+  const editor = useRef<{
+    revision: number;
+    awaitingFinal: boolean;
+    finalText: string | null;
+  }>({
     revision: 0,
     awaitingFinal: false,
     finalText: "",
@@ -397,13 +447,35 @@ export function DesktopViewer({
   });
   const [screens, setScreens] = useState<StreamDesktopScreen[]>([]);
   const [displaySettingsOpen, setDisplaySettingsOpen] = useState(false);
-  const openDisplaySettings = useCallback(() => setDisplaySettingsOpen(true), []);
-  const closeDisplaySettings = useCallback(() => setDisplaySettingsOpen(false), []);
+  const openDisplaySettings = useCallback(
+    () => setDisplaySettingsOpen(true),
+    [],
+  );
+  const closeDisplaySettings = useCallback(
+    () => setDisplaySettingsOpen(false),
+    [],
+  );
   const [supportsFrameRate, setSupportsFrameRate] = useState(false);
   const [maxBitrateKbps, setMaxBitrateKbps] = useState<number | null>(null);
-  const [foreground, setForeground] = useState(AppState.currentState === "active");
+  const [foreground, setForeground] = useState(
+    AppState.currentState === "active",
+  );
   const fullscreenActive =
-    fullscreenHost === serverId && active && foreground && connected && consented && !error;
+    fullscreenHost === serverId &&
+    active &&
+    foreground &&
+    connected &&
+    consented &&
+    !error;
+  const bottomInset = desktopBottomInset({
+    embedded,
+    fullscreen: fullscreenActive,
+    inset: insets.bottom,
+  });
+  const safeBottom = useMemo(
+    () => ({ paddingBottom: bottomInset }),
+    [bottomInset],
+  );
   const fullscreenAvailable = useRef(fullscreenActive);
   fullscreenAvailable.current = fullscreenActive;
   const exitFullscreen = useCallback(() => {
@@ -416,21 +488,32 @@ export function DesktopViewer({
       draftInputRef.current?.blur();
       setFullscreenHost(serverId);
     }
-  }, [active, foreground, connected, consented, error, previewActivity, serverId]);
+  }, [
+    active,
+    foreground,
+    connected,
+    consented,
+    error,
+    previewActivity,
+    serverId,
+  ]);
   useEffect(() => {
     if (Platform.OS !== "android" || !fullscreenActive) return;
     let disposed = false;
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (
-        disposed ||
-        !fullscreenAvailable.current ||
-        AppState.currentState !== "active" ||
-        hasPresentedSheetBackHandler()
-      )
-        return false;
-      exitFullscreen();
-      return true;
-    });
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (
+          disposed ||
+          !fullscreenAvailable.current ||
+          AppState.currentState !== "active" ||
+          hasPresentedSheetBackHandler()
+        )
+          return false;
+        exitFullscreen();
+        return true;
+      },
+    );
     return () => {
       disposed = true;
       subscription.remove();
@@ -451,13 +534,15 @@ export function DesktopViewer({
   const [supportsMotion, setSupportsMotion] = useState(false);
   const setFrameRate = useCallback(
     (value: number | null) => {
-      if (active && foreground && qualityReady) updateQuality({ frameRate: value });
+      if (active && foreground && qualityReady)
+        updateQuality({ frameRate: value });
     },
     [updateQuality, active, foreground, qualityReady],
   );
   const setVideoPreference = useCallback(
     (value: StreamVideoPreference) => {
-      if (active && foreground && qualityReady) updateQuality({ videoPreference: value });
+      if (active && foreground && qualityReady)
+        updateQuality({ videoPreference: value });
     },
     [updateQuality, active, foreground, qualityReady],
   );
@@ -466,7 +551,10 @@ export function DesktopViewer({
   const selectedDisplay =
     screens.find((screen) => screen.id === selectedScreenId) ??
     (selectedScreenId === undefined ? screens[0] : undefined);
-  const openReplacement = useCallback((next: DesktopSource) => setScreenId(next.id), []);
+  const openReplacement = useCallback(
+    (next: DesktopSource) => setScreenId(next.id),
+    [],
+  );
   const pageOwner = useMemo(
     () => ({
       attempt,
@@ -500,15 +588,22 @@ export function DesktopViewer({
   const pageGeneration = useRef({ owner: pageOwner, number: 0 });
   const diagnostics = useDesktopDiagnosticRecorder(pageOwner);
   if (pageGeneration.current.owner !== pageOwner)
-    pageGeneration.current = { owner: pageOwner, number: pageGeneration.current.number + 1 };
+    pageGeneration.current = {
+      owner: pageOwner,
+      number: pageGeneration.current.number + 1,
+    };
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const [draft, setDraft] = useState("");
   const draftInputRef = useRef<EditingTextInputHandle>(null);
   // The key bar's keyboard key raises and lowers the system keyboard through the draft field.
   const [systemKeyboardVisible, setSystemKeyboardVisible] = useState(false);
   useEffect(() => {
-    const shown = Keyboard.addListener("keyboardDidShow", () => setSystemKeyboardVisible(true));
-    const hidden = Keyboard.addListener("keyboardDidHide", () => setSystemKeyboardVisible(false));
+    const shown = Keyboard.addListener("keyboardDidShow", () =>
+      setSystemKeyboardVisible(true),
+    );
+    const hidden = Keyboard.addListener("keyboardDidHide", () =>
+      setSystemKeyboardVisible(false),
+    );
     return () => {
       shown.remove();
       hidden.remove();
@@ -532,12 +627,21 @@ export function DesktopViewer({
   const webViewRef = useRef<NativeWebViewHandle>(null);
   const pageLoaded = useRef(false);
   const flushPage = useRef<() => void>(() => {});
-  const pageMessage = useRef<((event: WebViewMessageEvent) => void) | null>(null);
+  const pageMessage = useRef<((event: WebViewMessageEvent) => void) | null>(
+    null,
+  );
   const failPage = useRef<() => void>(() => {});
   const sessionId = useRef<string | null>(null);
   const sessionOwner = useRef<object | null>(null);
   const pageSource = useMemo(
-    () => ({ html: nativePeerPage({ control, fit: "contain", zoom: true, audio: true }) }),
+    () => ({
+      html: nativePeerPage({
+        control,
+        fit: "contain",
+        zoom: true,
+        audio: true,
+      }),
+    }),
     [control],
   );
   const mediaStyle = useMemo(() => [nativeStyles.media, stage], [stage]);
@@ -564,7 +668,9 @@ export function DesktopViewer({
     active &&
     foreground &&
     connected;
-  const focusBridge = useRef<ReturnType<typeof createNativeViewFocusBridge> | null>(null);
+  const focusBridge = useRef<ReturnType<
+    typeof createNativeViewFocusBridge
+  > | null>(null);
   const focusAdmission = useRef(false);
   focusAdmission.current =
     live &&
@@ -586,7 +692,8 @@ export function DesktopViewer({
         focusAdmission.current &&
         Boolean(client?.isConnected && sessionId.current) &&
         pageGeneration.current.owner === pageOwner,
-      focus: (args) => bridge.focus(args.region ?? { x: 0, y: 0, width: 1, height: 1 }),
+      focus: (args) =>
+        bridge.focus(args.region ?? { x: 0, y: 0, width: 1, height: 1 }),
     });
     return () => {
       unregister();
@@ -607,7 +714,9 @@ export function DesktopViewer({
     nativeClipboardAdapter,
   );
   const pointerAllowed =
-    sessionOwner.current === pageOwner && textAdmission.current.ready && control;
+    sessionOwner.current === pageOwner &&
+    textAdmission.current.ready &&
+    control;
   const reconnectBitrate = useCallback(
     (value: number | null) => updateQuality({ bitrateKbps: value }),
     [updateQuality],
@@ -622,7 +731,8 @@ export function DesktopViewer({
     onReconnect: reconnectBitrate,
     onApplied: saveLiveBitrate,
   });
-  const keyboardSessionId = sessionOwner.current === pageOwner ? sessionId.current : null;
+  const keyboardSessionId =
+    sessionOwner.current === pageOwner ? sessionId.current : null;
   const keyboardGeneration = keyboardSessionId
     ? `${serverId}:${pageGeneration.current.number}:${keyboardSessionId}`
     : null;
@@ -657,12 +767,16 @@ export function DesktopViewer({
       generation: currentGeneration,
       connected: reportVisibility.current.connected,
       controlAllowed: current.controlAllowed && text.control,
-      ready: current.ready && text.ready && currentGeneration === current.generation,
+      ready:
+        current.ready && text.ready && currentGeneration === current.generation,
     };
   }, []);
   // The page holds the direct channel; this view admits each event before handing it over.
   const directSession = useRef<{ id: string; open: boolean } | null>(null);
-  const inputRoute = useRef<{ id: string; send: (event: StreamInputEvent) => void } | null>(null);
+  const inputRoute = useRef<{
+    id: string;
+    send: (event: StreamInputEvent) => void;
+  } | null>(null);
   const sendInput = useCallback(
     (id: string, event: StreamInputEvent) => {
       if (!client) throw new Error("STREAM_UNAVAILABLE");
@@ -686,7 +800,8 @@ export function DesktopViewer({
   );
   const sendKeyboardKey = useMemo<KeyboardToolSender>(
     () => (event, generation) => {
-      if (!client || !keyboardSessionId || generation !== keyboardGeneration) return false;
+      if (!client || !keyboardSessionId || generation !== keyboardGeneration)
+        return false;
       sendInput(keyboardSessionId, event);
     },
     [client, keyboardSessionId, keyboardGeneration, sendInput],
@@ -743,8 +858,14 @@ export function DesktopViewer({
     },
     [injectPointer, setPointerMode],
   );
-  const chooseDirect = useCallback(() => selectPointerMode("direct"), [selectPointerMode]);
-  const chooseTrackpad = useCallback(() => selectPointerMode("trackpad"), [selectPointerMode]);
+  const chooseDirect = useCallback(
+    () => selectPointerMode("direct"),
+    [selectPointerMode],
+  );
+  const chooseTrackpad = useCallback(
+    () => selectPointerMode("trackpad"),
+    [selectPointerMode],
+  );
   const chooseTrackpadSensitivity = useCallback(
     (value: TrackpadSensitivity) => {
       if (
@@ -753,13 +874,21 @@ export function DesktopViewer({
         )
       )
         return;
-      inputPreferenceRef.current = { ...inputPreferenceRef.current, trackpadSensitivity: value };
+      inputPreferenceRef.current = {
+        ...inputPreferenceRef.current,
+        trackpadSensitivity: value,
+      };
       setTrackpadSensitivity(value);
     },
     [injectPointer, setTrackpadSensitivity],
   );
   const trackpadContact = useCallback(
-    (phase: TrackpadPhase, contact: TrackpadContact, width: number, height: number) => {
+    (
+      phase: TrackpadPhase,
+      contact: TrackpadContact,
+      width: number,
+      height: number,
+    ) => {
       injectPointer(
         `window.ambleDesktopTrackpadContact(${JSON.stringify(phase)}, ${JSON.stringify(contact)}, ${JSON.stringify(width)}, ${JSON.stringify(height)})`,
       );
@@ -853,7 +982,8 @@ export function DesktopViewer({
     } finally {
       if (reportOperation.current === operation) {
         reportOperation.current = null;
-        if (mounted.current && pageGeneration.current.owner === pageOwner) setReportPending(null);
+        if (mounted.current && pageGeneration.current.owner === pageOwner)
+          setReportPending(null);
       }
     }
   }, [pageOwner, diagnostics, metrics, error, reconnecting, live]);
@@ -962,11 +1092,13 @@ export function DesktopViewer({
       setTextPending(false);
       setError(message);
     };
-    failPage.current = () => fail("Desktop video could not load. Reconnect to try again.");
+    failPage.current = () =>
+      fail("Desktop video could not load. Reconnect to try again.");
     const inject = (signal: StreamSignal) => {
       if (pageLoaded.current && webViewRef.current)
         webViewRef.current.injectJavaScript(encodeNativePeerSignal(signal));
-      else if (queuedSignals.length < MAX_PENDING_SIGNALS) queuedSignals.push(signal);
+      else if (queuedSignals.length < MAX_PENDING_SIGNALS)
+        queuedSignals.push(signal);
       else fail("Too many desktop signals. Reconnect to try again.");
     };
     flushPage.current = () => {
@@ -984,14 +1116,19 @@ export function DesktopViewer({
     const handleCandidate = (signal: StreamSignal) => {
       if (!currentId) return;
       if (answered) client.sendDesktopSignal(currentId, signal);
-      else if (viewerCandidates.length < MAX_PENDING_CANDIDATES) viewerCandidates.push(signal);
+      else if (viewerCandidates.length < MAX_PENDING_CANDIDATES)
+        viewerCandidates.push(signal);
       else fail("Too many desktop candidates. Reconnect to try again.");
     };
     const handleInput = (inputEvent: StreamInputEvent) => {
-      if (!currentId || !control || !ready || inputEvent.kind === "text") return;
-      if (inputEvent.kind === "pointer" && inputEvent.space !== "normalized") return;
-      const key = inputEvent.kind === "key" ? (inputEvent.code ?? inputEvent.key) : null;
-      const button = inputEvent.kind === "pointer" ? (inputEvent.button ?? "left") : null;
+      if (!currentId || !control || !ready || inputEvent.kind === "text")
+        return;
+      if (inputEvent.kind === "pointer" && inputEvent.space !== "normalized")
+        return;
+      const key =
+        inputEvent.kind === "key" ? (inputEvent.code ?? inputEvent.key) : null;
+      const button =
+        inputEvent.kind === "pointer" ? (inputEvent.button ?? "left") : null;
       const release =
         (inputEvent.kind === "key" &&
           inputEvent.down === false &&
@@ -1008,7 +1145,11 @@ export function DesktopViewer({
         if (inputEvent.down === false) heldPageKeys.delete(key);
         else heldPageKeys.add(key);
       }
-      if (inputEvent.kind === "pointer" && button !== null && inputEvent.down !== undefined) {
+      if (
+        inputEvent.kind === "pointer" &&
+        button !== null &&
+        inputEvent.down !== undefined
+      ) {
         if (inputEvent.down) heldPageButtons.add(button);
         else heldPageButtons.delete(button);
       }
@@ -1022,16 +1163,19 @@ export function DesktopViewer({
             if (message.signal.kind === "answer") handleAnswer(message.signal);
             break;
           case "candidate":
-            if (message.signal.kind === "candidate") handleCandidate(message.signal);
+            if (message.signal.kind === "candidate")
+              handleCandidate(message.signal);
             break;
           case "input":
             handleInput(message.event);
             break;
           case "input-channel":
-            if (directSession.current?.id === currentId) directSession.current.open = message.open;
+            if (directSession.current?.id === currentId)
+              directSession.current.open = message.open;
             break;
           case "input-protected":
-            if (directSession.current?.id === currentId) setInputProtected(message.protected);
+            if (directSession.current?.id === currentId)
+              setInputProtected(message.protected);
             break;
           case "input-unsent":
             // The channel closed under an admitted event: relay it, and stop using the channel.
@@ -1057,7 +1201,11 @@ export function DesktopViewer({
             break;
           case "stats": {
             if (!mediaActiveRef.current || !peerConnected) break;
-            const sample = readStreamQuality(message.report, Date.now(), previousStats);
+            const sample = readStreamQuality(
+              message.report,
+              Date.now(),
+              previousStats,
+            );
             previousStats = sample?.counters ?? null;
             setMetrics(sample?.metrics ?? null);
             calibration?.start();
@@ -1065,14 +1213,18 @@ export function DesktopViewer({
             break;
           }
           case "playback":
-            if (message.status === "recovering") diagnostics.record("playback-recovering");
-            else if (message.status === "fresh") diagnostics.record("playback-recovered");
-            else if (message.status === "exhausted") diagnostics.record("playback-exhausted");
+            if (message.status === "recovering")
+              diagnostics.record("playback-recovering");
+            else if (message.status === "fresh")
+              diagnostics.record("playback-recovered");
+            else if (message.status === "exhausted")
+              diagnostics.record("playback-exhausted");
             if (mediaActiveRef.current) setPlaybackStatus(message.status);
             break;
           case "state":
             if (message.state === "failed") diagnostics.record("peer-failed");
-            else if (message.state === "disconnected") diagnostics.record("peer-disconnected");
+            else if (message.state === "disconnected")
+              diagnostics.record("peer-disconnected");
             else diagnostics.record("peer-connected");
             if (message.state === "failed")
               fail("The desktop connection ended. Reconnect to try again.");
@@ -1085,7 +1237,10 @@ export function DesktopViewer({
               setReconnecting(true);
               if (reconnectTimer === undefined)
                 reconnectTimer = setTimeout(
-                  () => fail("The desktop connection ended. Reconnect to try again."),
+                  () =>
+                    fail(
+                      "The desktop connection ended. Reconnect to try again.",
+                    ),
                   8000,
                 );
             } else {
@@ -1113,18 +1268,26 @@ export function DesktopViewer({
         return;
       }
       if (!availability.available && availability.reason === "access-denied") {
-        fail("This device does not have access to the computer's whole desktop.");
+        fail(
+          "This device does not have access to the computer's whole desktop.",
+        );
         return;
       }
       if (!availability.available) {
         if (availability.nativeHostState === "disconnected")
-          fail("Amble desktop capture is reconnecting on this computer. Reconnect in a moment.");
+          fail(
+            "Amble desktop capture is reconnecting on this computer. Reconnect in a moment.",
+          );
         else if (availability.nativeHostState === "no-screens")
-          fail("No desktop screen is available on this computer. Check its display and reconnect.");
+          fail(
+            "No desktop screen is available on this computer. Check its display and reconnect.",
+          );
         else if (availability.reason === "platform-unsupported")
           fail("This computer's operating system cannot serve remote desktop.");
         else
-          fail("Open Amble on this computer to restore built-in desktop capture, then reconnect.");
+          fail(
+            "Open Amble on this computer to restore built-in desktop capture, then reconnect.",
+          );
         return;
       }
       if (availability.protocol !== "native") {
@@ -1136,23 +1299,34 @@ export function DesktopViewer({
       setScreens(availability.screens ?? []);
       setSupportsFrameRate(availability.quality?.maxFrameRate === 120);
       setMaxBitrateKbps(availability.quality?.maxBitrateKbps ?? null);
-      setSupportsMotion(availability.quality?.videoPreferences?.includes("motion") === true);
+      setSupportsMotion(
+        availability.quality?.videoPreferences?.includes("motion") === true,
+      );
       const chosen = selectedScreenId
         ? availability.screens?.find((screen) => screen.id === selectedScreenId)
         : availability.screens?.[0];
       if (!chosen) {
-        fail("The selected screen is no longer available. Choose another screen.");
+        fail(
+          "The selected screen is no longer available. Choose another screen.",
+        );
         return;
       }
       calibration = beginCalibration(
         chosen,
         availability.quality,
-        () => !disposed && !stopped && ready && peerConnected && mediaActiveRef.current,
+        () =>
+          !disposed &&
+          !stopped &&
+          ready &&
+          peerConnected &&
+          mediaActiveRef.current,
       );
       const opened = await client.openDesktopSession({
         mode: "native",
         ...(availability.systemAudio === true ? { systemAudio: true } : {}),
-        ...(control && availability.directInput === true ? { directInput: true as const } : {}),
+        ...(control && availability.directInput === true
+          ? { directInput: true as const }
+          : {}),
         screenId: chosen.id,
         grant: control ? "desktop-control" : "desktop-view",
         ...desktopQualityRequest(
@@ -1161,14 +1335,24 @@ export function DesktopViewer({
         ),
       });
       if (opened.result.status !== "opened") {
-        let reason = "Desktop access is unavailable. Check this device's access and reconnect.";
+        let reason =
+          "Desktop access is unavailable. Check this device's access and reconnect.";
         if (opened.result.code === "STREAM_DESKTOP_BUSY")
-          reason = "Another connection is using this desktop. Try again after they disconnect.";
-        else if (opened.result.code === "STREAM_ACCESS_DENIED" && relayConnection) {
+          reason =
+            "Another connection is using this desktop. Try again after they disconnect.";
+        else if (
+          opened.result.code === "STREAM_ACCESS_DENIED" &&
+          relayConnection
+        ) {
           reason = areInAppSubscriptionsEnabled()
             ? "Desktop access through the relay requires Amble Premium or above and permission on this computer."
             : "Desktop access through the relay is unavailable. Check this computer’s permissions, sign-in and remaining allowance.";
-          if (detectFreeDesktopOffNetworkDenial({ code: opened.result.code, serverId })) {
+          if (
+            detectFreeDesktopOffNetworkDenial({
+              code: opened.result.code,
+              serverId,
+            })
+          ) {
             fail(freeDesktopOffNetworkMessage());
             return;
           }
@@ -1191,11 +1375,15 @@ export function DesktopViewer({
       }
       const descriptor = opened.result.session;
       if (disposed) {
-        void client.stopDesktopSession(descriptor.sessionId).catch(() => undefined);
+        void client
+          .stopDesktopSession(descriptor.sessionId)
+          .catch(() => undefined);
         return;
       }
       if (descriptor.protocol !== "native" || !descriptor.transport) {
-        void client.stopDesktopSession(descriptor.sessionId).catch(() => undefined);
+        void client
+          .stopDesktopSession(descriptor.sessionId)
+          .catch(() => undefined);
         fail("This desktop session is not supported on this phone.");
         return;
       }
@@ -1206,17 +1394,21 @@ export function DesktopViewer({
       setNativeClipboard(descriptor.nativeClipboard === true);
       setLiveBitrateSupported(descriptor.liveBitrateUpdate === true);
       sessionId.current = currentId;
-      directSession.current = descriptor.directInput ? { id: currentId, open: false } : null;
+      directSession.current = descriptor.directInput
+        ? { id: currentId, open: false }
+        : null;
       setInputProtected(false);
       onSessionOpen?.(currentId);
       iceServers = descriptor.iceServers ?? [];
       if (pageLoaded.current) flushPage.current();
       offSignal = client.on("stream.desktop.signal", (message) => {
-        if (disposed || stopped || message.payload.sessionId !== currentId) return;
+        if (disposed || stopped || message.payload.sessionId !== currentId)
+          return;
         diagnostics.record("signal-received");
         const signal = message.payload.signal;
         if (signal.kind === "candidate" && !answered) {
-          if (hostCandidates.length < MAX_PENDING_CANDIDATES) hostCandidates.push(signal);
+          if (hostCandidates.length < MAX_PENDING_CANDIDATES)
+            hostCandidates.push(signal);
           else fail("Too many desktop candidates. Reconnect to try again.");
           return;
         }
@@ -1226,7 +1418,8 @@ export function DesktopViewer({
       offEnd = client.on("stream.desktop.ended", (message) => {
         // A local failure stops capture too. Its stop acknowledgement must not
         // replace that recovery with a host-revocation alert.
-        if (disposed || stopped || message.payload.sessionId !== currentId) return;
+        if (disposed || stopped || message.payload.sessionId !== currentId)
+          return;
         diagnostics.record("host-ended");
         fail(
           message.payload.code === "STREAM_REVOKED"
@@ -1283,7 +1476,8 @@ export function DesktopViewer({
 
   const onPageMessage = useCallback(
     (event: WebViewMessageEvent) => {
-      if (pageGeneration.current.owner === pageOwner) pageMessage.current?.(event);
+      if (pageGeneration.current.owner === pageOwner)
+        pageMessage.current?.(event);
     },
     [pageOwner],
   );
@@ -1297,7 +1491,9 @@ export function DesktopViewer({
       `window.ambleSetDesktopMediaActive(${JSON.stringify(mediaActiveRef.current)}); if (window.ambleSetDesktopInputActive) window.ambleSetDesktopInputActive(${JSON.stringify(textAdmission.current.ready)}); true;`,
     );
     if (zoom !== 1)
-      webViewRef.current?.injectJavaScript(`window.ambleSetDesktopZoom(${zoom}); true;`);
+      webViewRef.current?.injectJavaScript(
+        `window.ambleSetDesktopZoom(${zoom}); true;`,
+      );
     if (fit !== "contain")
       webViewRef.current?.injectJavaScript(
         `document.getElementById('amble-video').style.objectFit = '${fit}'; true;`,
@@ -1332,7 +1528,10 @@ export function DesktopViewer({
     }
     void takeControl().then((stopped) => stopped && setControl(true));
   }, [control, takeControl, watching]);
-  const toggleAudioMuted = useCallback(() => setAudioMuted((value) => !value), [setAudioMuted]);
+  const toggleAudioMuted = useCallback(
+    () => setAudioMuted((value) => !value),
+    [setAudioMuted],
+  );
   const toggleFit = useCallback(() => {
     setFit((value) => (value === "cover" ? "contain" : "cover"));
   }, [setFit]);
@@ -1351,7 +1550,9 @@ export function DesktopViewer({
       setZoom((current) => {
         const next = Math.max(1, Math.min(4, current + delta));
         if (pageLoaded.current)
-          webViewRef.current?.injectJavaScript(`window.ambleSetDesktopZoom(${next}); true;`);
+          webViewRef.current?.injectJavaScript(
+            `window.ambleSetDesktopZoom(${next}); true;`,
+          );
         return next;
       });
     },
@@ -1381,7 +1582,10 @@ export function DesktopViewer({
   );
   const endEditing = useCallback(
     (event: { nativeEvent: { text: string } }) => {
-      if (pageGeneration.current.owner !== pageOwner || editor.current.revision !== editorRevision)
+      if (
+        pageGeneration.current.owner !== pageOwner ||
+        editor.current.revision !== editorRevision
+      )
         return;
       editor.current.awaitingFinal = false;
       editor.current.finalText = event.nativeEvent.text;
@@ -1392,7 +1596,10 @@ export function DesktopViewer({
   );
   const changeDraft = useCallback(
     (text: string) => {
-      if (pageGeneration.current.owner !== pageOwner || editor.current.revision !== editorRevision)
+      if (
+        pageGeneration.current.owner !== pageOwner ||
+        editor.current.revision !== editorRevision
+      )
         return;
       editor.current.awaitingFinal = true;
       editor.current.finalText = null;
@@ -1401,7 +1608,10 @@ export function DesktopViewer({
     [editorRevision, pageOwner],
   );
   const focusDraft = useCallback(() => {
-    if (pageGeneration.current.owner !== pageOwner || editor.current.revision !== editorRevision)
+    if (
+      pageGeneration.current.owner !== pageOwner ||
+      editor.current.revision !== editorRevision
+    )
       return;
     editor.current.awaitingFinal = true;
     editor.current.finalText = null;
@@ -1411,7 +1621,10 @@ export function DesktopViewer({
       setTextFeedback("Finish editing the draft before typing it remotely.");
       return;
     }
-    if (!textAction.current.begin(textAdmission.current, editor.current.revision)) return;
+    if (
+      !textAction.current.begin(textAdmission.current, editor.current.revision)
+    )
+      return;
     setTextPending(true);
     setTextFeedback("");
     if (editor.current.awaitingFinal) draftInputRef.current?.blur();
@@ -1434,12 +1647,16 @@ export function DesktopViewer({
     setDraft("");
     setTextFeedback("");
   }, [cancelText]);
-  const toggleStats = useCallback(() => setShowStats((value) => !value), [setShowStats]);
+  const toggleStats = useCallback(
+    () => setShowStats((value) => !value),
+    [setShowStats],
+  );
   const toggleCompactStats = useCallback(
     () => setShowCompactStats((value) => !value),
     [setShowCompactStats],
   );
-  const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } = keyBar;
+  const { byDefault: keyBarByDefault, toggleDefault: toggleKeyBarDefault } =
+    keyBar;
   const toggleKeyboardTools = useCallback(() => {
     if (keyBarByDefault) toggleKeyBarDefault();
     else setShowKeyboardTools((value) => !value);
@@ -1447,7 +1664,8 @@ export function DesktopViewer({
   const scroll = useCallback(
     (steps: number) => {
       const id = sessionId.current;
-      if (!client || !id || !control || !live || !textAdmission.current.ready) return;
+      if (!client || !id || !control || !live || !textAdmission.current.ready)
+        return;
       try {
         const direction = inputPreferenceRef.current.reverseScrolling ? -1 : 1;
         sendInput(id, { kind: "scroll", dx: 0, dy: steps * direction });
@@ -1467,11 +1685,16 @@ export function DesktopViewer({
       >
         <ThemedMore size={20} uniProps={optionIconColor} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent sheetTitle="Desktop options" testID="desktop-options-sheet">
+      <DropdownMenuContent
+        sheetTitle="Desktop options"
+        testID="desktop-options-sheet"
+      >
         {consented ? (
           <>
             {selectedDisplay?.kind === "virtual" && (
-              <DropdownMenuItem onSelect={openDisplaySettings}>Display settings</DropdownMenuItem>
+              <DropdownMenuItem onSelect={openDisplaySettings}>
+                Display settings
+              </DropdownMenuItem>
             )}
             <DropdownMenuItem leading={fitIcon} onSelect={toggleFit}>
               {fit === "cover" ? "Fit whole image" : "Fill pane (crop edges)"}
@@ -1490,7 +1713,10 @@ export function DesktopViewer({
               setSwapMouseButtons={setSwapMouseButtons}
               setReverseScrolling={setReverseScrolling}
             />
-            <DropdownMenuItem selected={keyBar.enabled} onSelect={toggleKeyboardTools}>
+            <DropdownMenuItem
+              selected={keyBar.enabled}
+              onSelect={toggleKeyboardTools}
+            >
               Show keyboard tools
             </DropdownMenuItem>
             {control && pointerMode === "trackpad" && (
@@ -1502,7 +1728,9 @@ export function DesktopViewer({
             )}
             {nativeClipboard && (
               <>
-                <DropdownMenuLabel>Clipboard · Explicit text transfer</DropdownMenuLabel>
+                <DropdownMenuLabel>
+                  Clipboard · Explicit text transfer
+                </DropdownMenuLabel>
                 <DropdownMenuItem
                   disabled={!clipboardAllowed || clipboard.pending || !control}
                   status={clipboard.pending ? "pending" : undefined}
@@ -1521,7 +1749,9 @@ export function DesktopViewer({
             )}
             {supportsMotion && (
               <>
-                <DropdownMenuLabel>Video preference · Reconnects this view</DropdownMenuLabel>
+                <DropdownMenuLabel>
+                  Video preference · Reconnects this view
+                </DropdownMenuLabel>
                 {(["detail", "motion"] as const).map((option) => (
                   <DesktopVideoPreferenceOption
                     key={option}
@@ -1547,8 +1777,12 @@ export function DesktopViewer({
               <DesktopBitrateOptions
                 value={qualityPreference.bitrateKbps}
                 maximum={maxBitrateKbps}
-                liveUpdate={liveBitrateSupported && sessionOwner.current === pageOwner}
-                disabled={bitrateControl.pending || !textAdmission.current.ready}
+                liveUpdate={
+                  liveBitrateSupported && sessionOwner.current === pageOwner
+                }
+                disabled={
+                  bitrateControl.pending || !textAdmission.current.ready
+                }
                 onSelect={bitrateControl.select}
               />
             )}
@@ -1559,7 +1793,10 @@ export function DesktopViewer({
                   option={option}
                   selected={frameRate === option}
                   onChoose={setFrameRate}
-                  automaticFrameRate={automaticDesktopFrameRate(qualityPreference, supportsMotion)}
+                  automaticFrameRate={automaticDesktopFrameRate(
+                    qualityPreference,
+                    supportsMotion,
+                  )}
                 />
               ))}
             <DropdownMenuItem leading={reconnectIcon} onSelect={reconnect}>
@@ -1568,15 +1805,23 @@ export function DesktopViewer({
             <DropdownMenuItem selected={showStats} onSelect={toggleStats}>
               Performance details
             </DropdownMenuItem>
-            <DropdownMenuItem selected={showCompactStats} onSelect={toggleCompactStats}>
+            <DropdownMenuItem
+              selected={showCompactStats}
+              onSelect={toggleCompactStats}
+            >
               Compact performance overlay
             </DropdownMenuItem>
             {hasRemoteAudio ? (
-              <DropdownMenuItem selected={audioMuted} onSelect={toggleAudioMuted}>
+              <DropdownMenuItem
+                selected={audioMuted}
+                onSelect={toggleAudioMuted}
+              >
                 Mute stream audio
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuLabel>Host audio is unavailable in this stream.</DropdownMenuLabel>
+              <DropdownMenuLabel>
+                Host audio is unavailable in this stream.
+              </DropdownMenuLabel>
             )}
             <DropdownMenuSeparator />
           </>
@@ -1593,7 +1838,15 @@ export function DesktopViewer({
   );
 
   return (
-    <View style={[nativeStyles.root, safeTop, safeBottom]} testID="whole-desktop-native-viewer">
+    <View
+      style={[
+        nativeStyles.root,
+        fullscreenActive && nativeStyles.rootFullscreen,
+        safeTop,
+        safeBottom,
+      ]}
+      testID="whole-desktop-native-viewer"
+    >
       {watch && !fullscreenActive && (
         <AgentDesktopWatchBar
           serverId={serverId}
@@ -1611,21 +1864,50 @@ export function DesktopViewer({
           Boolean(onBack) &&
           backLabel === "Return to Agent"
         }
-        scopeKey={JSON.stringify([serverId, pageGeneration.current.number, active, switchScopeKey])}
+        scopeKey={JSON.stringify([
+          serverId,
+          pageGeneration.current.number,
+          active,
+          switchScopeKey,
+        ])}
         onSwipeLeft={onBack}
       >
-        <View style={nativeStyles.headerRow} testID="whole-desktop-native-header-row">
-          <View style={nativeStyles.headerIdentity} accessibilityLabel={`Remote Desktop, ${title}`}>
-            <Text style={nativeStyles.headerTitle} numberOfLines={1} ellipsizeMode="tail">
-              {selectedDisplay?.kind === "virtual" ? "Virtual Screen" : "Remote Desktop"}
+        <View
+          style={nativeStyles.headerRow}
+          testID="whole-desktop-native-header-row"
+        >
+          <View
+            style={nativeStyles.headerIdentity}
+            accessibilityLabel={`Remote Desktop, ${title}`}
+          >
+            <Text
+              style={nativeStyles.headerTitle}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
+              {selectedDisplay?.kind === "virtual"
+                ? "Virtual Screen"
+                : "Remote Desktop"}
             </Text>
-            <Text style={nativeStyles.headerSubtitle} numberOfLines={1} ellipsizeMode="tail">
+            <Text
+              style={nativeStyles.headerSubtitle}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+            >
               {title}
             </Text>
           </View>
-          <View style={nativeStyles.headerActions} testID="whole-desktop-native-header-actions">
+          <View
+            style={nativeStyles.headerActions}
+            testID="whole-desktop-native-header-actions"
+          >
             {onBack ? (
-              <Button size="md" variant="ghost" onPress={onBack} accessibilityLabel={backLabel}>
+              <Button
+                size="md"
+                variant="ghost"
+                onPress={onBack}
+                accessibilityLabel={backLabel}
+              >
                 {backLabel === "Return to Agent" ? "Agent" : backLabel}
               </Button>
             ) : null}
@@ -1644,8 +1926,16 @@ export function DesktopViewer({
           </View>
         </View>
         {consented && (
-          <View style={nativeStyles.viewingControls} testID="whole-desktop-native-viewing-controls">
-            <Button size="md" variant="outline" onPress={toggleControl} disabled={!controlAllowed}>
+          <View
+            style={nativeStyles.viewingControls}
+            testID="whole-desktop-native-viewing-controls"
+          >
+            <Button
+              size="md"
+              variant="outline"
+              onPress={toggleControl}
+              disabled={!controlAllowed}
+            >
               {control ? "View only" : "Take control"}
             </Button>
             {!controlAllowed ? (
@@ -1663,7 +1953,10 @@ export function DesktopViewer({
                 leftIcon={Minus}
               />
               <View style={nativeStyles.zoomReadout}>
-                <Text style={nativeStyles.zoomReadoutText} accessibilityLiveRegion="polite">
+                <Text
+                  style={nativeStyles.zoomReadoutText}
+                  accessibilityLiveRegion="polite"
+                >
                   {Math.round(zoom * 100)}%
                 </Text>
               </View>
@@ -1703,33 +1996,44 @@ export function DesktopViewer({
           {reportFeedback.message}
         </Text>
       )}
-      {displaySettingsOpen && connected && client && selectedDisplay?.kind === "virtual" && (
-        <VirtualDisplaySettingsSheet
-          key={`${serverId}:${selectedDisplay.id}`}
-          serverId={serverId}
-          client={client}
-          connected={connected}
-          visible={active && foreground}
-          screen={selectedDisplay}
-          hostName={title}
-          onClose={closeDisplaySettings}
-          onOpen={openReplacement}
-          onBack={onStop}
-        />
-      )}
+      {displaySettingsOpen &&
+        connected &&
+        client &&
+        selectedDisplay?.kind === "virtual" && (
+          <VirtualDisplaySettingsSheet
+            key={`${serverId}:${selectedDisplay.id}`}
+            serverId={serverId}
+            client={client}
+            connected={connected}
+            visible={active && foreground}
+            screen={selectedDisplay}
+            hostName={title}
+            onClose={closeDisplaySettings}
+            onOpen={openReplacement}
+            onBack={onStop}
+          />
+        )}
       {!consented && (
         <View style={nativeStyles.notice}>
           <Text style={nativeStyles.text}>View the desktop on {title}?</Text>
           <Text style={nativeStyles.muted}>
-            The remote computer will share the selected screen and, when supported and permitted,
-            system audio. The microphone is not shared. Your touch and keyboard input control the
-            computer when it allows control. Choose View only to stop sending input.
+            The remote computer will share the selected screen and, when
+            supported and permitted, system audio. The microphone is not shared.
+            Your touch and keyboard input control the computer when it allows
+            control. Choose View only to stop sending input.
           </Text>
-          <Button size="md" variant="default" onPress={startViewing} disabled={!qualityReady}>
+          <Button
+            size="md"
+            variant="default"
+            onPress={startViewing}
+            disabled={!qualityReady}
+          >
             Start viewing
           </Button>
           {!qualityReady && (
-            <Text style={nativeStyles.muted}>Loading saved video preferences…</Text>
+            <Text style={nativeStyles.muted}>
+              Loading saved video preferences…
+            </Text>
           )}
         </View>
       )}
@@ -1741,7 +2045,12 @@ export function DesktopViewer({
       {consented && connected && client && (
         <>
           {screens.length > 1 && (
-            <View style={[nativeStyles.actions, fullscreenActive && nativeStyles.hidden]}>
+            <View
+              style={[
+                nativeStyles.actions,
+                fullscreenActive && nativeStyles.hidden,
+              ]}
+            >
               {screens.map((screen) => (
                 <DesktopScreenOption
                   key={screen.id}
@@ -1752,7 +2061,10 @@ export function DesktopViewer({
               ))}
             </View>
           )}
-          <View style={error ? nativeStyles.errorStage : nativeStyles.stage} onLayout={measure}>
+          <View
+            style={error ? nativeStyles.errorStage : nativeStyles.stage}
+            onLayout={measure}
+          >
             {!error && (
               <WebView
                 key={pageGeneration.current.number}
@@ -1775,21 +2087,34 @@ export function DesktopViewer({
                 {error}
               </Text>
             )}
-            {!error && !live && <Text style={nativeStyles.text}>Connecting to the desktop…</Text>}
+            {!error && !live && (
+              <Text style={nativeStyles.text}>Connecting to the desktop…</Text>
+            )}
             {live && inputProtected && (
               <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
-                Windows is protecting this window. Remote input can’t reach it; answer it at the
-                computer.
+                Windows is protecting this window. Remote input can’t reach it;
+                answer it at the computer.
               </Text>
             )}
-            {live && active && foreground && !error && !reconnecting && showCompactStats && (
-              <View style={nativeStyles.performanceOverlay} pointerEvents="none">
-                <CompactDesktopPerformance metrics={metrics} />
-              </View>
-            )}
+            {live &&
+              active &&
+              foreground &&
+              !error &&
+              !reconnecting &&
+              showCompactStats && (
+                <View
+                  style={nativeStyles.performanceOverlay}
+                  pointerEvents="none"
+                >
+                  <CompactDesktopPerformance metrics={metrics} />
+                </View>
+              )}
           </View>
           {live && !fullscreenActive && (
-            <Text style={nativeStyles.text} accessibilityLabel="Screen sharing is active">
+            <Text
+              style={nativeStyles.text}
+              accessibilityLabel="Screen sharing is active"
+            >
               {reconnecting && "Reconnecting…"}
               {!reconnecting && control && "Live · Control"}
               {!reconnecting && !control && "Live · View only"}
@@ -1799,13 +2124,21 @@ export function DesktopViewer({
             <Text style={nativeStyles.muted}>
               {metrics
                 ? [
-                    metrics.width && metrics.height ? `${metrics.width} × ${metrics.height}` : null,
-                    metrics.decodedFps !== undefined ? `${metrics.decodedFps} decoded fps` : null,
-                    metrics.bitrateKbps !== undefined ? `${metrics.bitrateKbps} kbps` : null,
+                    metrics.width && metrics.height
+                      ? `${metrics.width} × ${metrics.height}`
+                      : null,
+                    metrics.decodedFps !== undefined
+                      ? `${metrics.decodedFps} decoded fps`
+                      : null,
+                    metrics.bitrateKbps !== undefined
+                      ? `${metrics.bitrateKbps} kbps`
+                      : null,
                     metrics.roundTripTimeMs !== undefined
                       ? `${metrics.roundTripTimeMs} ms round trip`
                       : null,
-                    metrics.meanDecodeMs !== undefined ? `${metrics.meanDecodeMs} ms decode` : null,
+                    metrics.meanDecodeMs !== undefined
+                      ? `${metrics.meanDecodeMs} ms decode`
+                      : null,
                     metrics.jitterBufferDelayMs !== undefined
                       ? `${metrics.jitterBufferDelayMs} ms buffer`
                       : null,
@@ -1836,7 +2169,12 @@ export function DesktopViewer({
             />
           )}
           {control && live && (
-            <View style={[nativeStyles.actions, fullscreenActive && nativeStyles.hidden]}>
+            <View
+              style={[
+                nativeStyles.actions,
+                fullscreenActive && nativeStyles.hidden,
+              ]}
+            >
               <EditingTextInput
                 key={`${pageGeneration.current.number}:${editorRevision}`}
                 ref={draftInputRef}
@@ -1868,19 +2206,39 @@ export function DesktopViewer({
                 Clear draft
               </Button>
               {!textInput && (
-                <Text style={nativeStyles.text}>This host does not support committed text.</Text>
+                <Text style={nativeStyles.text}>
+                  This host does not support committed text.
+                </Text>
               )}
               {!!textFeedback && (
-                <Text style={nativeStyles.text} accessibilityLiveRegion="polite">
+                <Text
+                  style={nativeStyles.text}
+                  accessibilityLiveRegion="polite"
+                >
                   {textFeedback}
                 </Text>
               )}
-              <DesktopScrollButton label="Scroll up" steps={3} onScroll={scroll} />
-              <DesktopScrollButton label="Scroll down" steps={-3} onScroll={scroll} />
+              <DesktopScrollButton
+                label="Scroll up"
+                steps={3}
+                onScroll={scroll}
+              />
+              <DesktopScrollButton
+                label="Scroll down"
+                steps={-3}
+                onScroll={scroll}
+              />
             </View>
           )}
           <DesktopKeyboardTools
-            visible={keyBar.enabled && control && live && active && foreground && !fullscreenActive}
+            visible={
+              keyBar.enabled &&
+              control &&
+              live &&
+              active &&
+              foreground &&
+              !fullscreenActive
+            }
             admission={keyboardAdmission}
             getAdmission={getKeyboardAdmission}
             sendKey={sendKeyboardKey}
@@ -1891,7 +2249,11 @@ export function DesktopViewer({
       )}
       <FullscreenExitEdges
         active={fullscreenActive}
-        scopeKey={JSON.stringify([serverId, pageGeneration.current.number, fullscreenActive])}
+        scopeKey={JSON.stringify([
+          serverId,
+          pageGeneration.current.number,
+          fullscreenActive,
+        ])}
         onExit={exitFullscreen}
         showHint
       />
