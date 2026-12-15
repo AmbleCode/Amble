@@ -584,8 +584,10 @@ export const ko: TranslationResources = {
     linkActions: {
       openInPaseo: "Amble에서 열기",
       openInDefaultBrowser: "기본 브라우저에서 열기",
+      openInExternalApp: "외부 앱에서 열기",
       copyLink: "링크 복사",
       linkCopiedLabel: "링크",
+      openFailed: "링크를 열 수 없습니다",
     },
     fileActions: {
       revealInFiles: "파일에서 보기",
@@ -2926,6 +2928,15 @@ export const ko: TranslationResources = {
           "연결된 모든 호스트가 Amble 내에서 플러그인 코드를 실행하고 연결된 다른 호스트에 접근할 수 있습니다. 연결하는 모든 호스트를 신뢰하는 경우에만 켜세요.",
         confirmAction: "켜기",
       },
+      externalAppLinks: {
+        label: "외부 앱 링크",
+        empty: "사용자 지정 앱 링크를 열기 전에 확인",
+        allowed: "항상 허용됨: {{schemes}}",
+        reset: "재설정",
+        resetSuccess: "외부 앱 링크 승인이 재설정되었습니다",
+        loadFailed: "승인된 외부 앱 링크를 불러올 수 없습니다",
+        resetFailed: "승인된 외부 앱 링크를 재설정할 수 없습니다",
+      },
       browserData: {
         title: "브라우저 데이터",
         profilesTitle: "브라우저 프로필",
@@ -3868,5 +3879,12 @@ export const ko: TranslationResources = {
       switch: "전환",
       cancel: "취소",
     },
+  },
+  externalProtocolPrompt: {
+    title: "외부 링크 열기",
+    message: '"{{protocol}}" 링크를 다른 앱에서 여시겠습니까?',
+    destinationLabel: "링크",
+    alwaysAllow: "{{protocol}} 링크 항상 허용",
+    open: "열기",
   },
 };

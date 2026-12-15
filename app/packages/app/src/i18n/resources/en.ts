@@ -582,8 +582,10 @@ export const en = {
     linkActions: {
       openInPaseo: "Open in Amble",
       openInDefaultBrowser: "Open in default browser",
+      openInExternalApp: "Open in external app",
       copyLink: "Copy link",
       linkCopiedLabel: "Link",
+      openFailed: "Couldn't open link",
     },
     fileActions: {
       revealInFiles: "Reveal in Files",
@@ -3006,6 +3008,15 @@ export const en = {
           "Any connected host can run plugin code inside Amble and reach your other connected hosts. Only turn this on if you trust every host you connect to.",
         confirmAction: "Turn on",
       },
+      externalAppLinks: {
+        label: "External app links",
+        empty: "Ask before opening custom app links",
+        allowed: "Always allowed: {{schemes}}",
+        reset: "Reset",
+        resetSuccess: "External app link approvals reset",
+        loadFailed: "Unable to load approved external app links",
+        resetFailed: "Unable to reset approved external app links",
+      },
       browserData: {
         title: "Browser data",
         profilesTitle: "Browser profiles",
@@ -3943,6 +3954,13 @@ export const en = {
       switch: "switch",
       cancel: "cancel",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Open external link",
+    message: 'Open "{{protocol}}" link in another app?',
+    destinationLabel: "Link",
+    alwaysAllow: "Always allow {{protocol}} links",
+    open: "Open",
   },
 } as const;
 

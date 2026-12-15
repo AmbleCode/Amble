@@ -17,8 +17,12 @@ import type {
   MarkdownRenderers,
 } from "react-native-enriched-markdown";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { buildInternalLinkRoute } from "@getpaseo/protocol/internal-link";
+import { classifyLink } from "@getpaseo/protocol/link-classification";
 import { AssistantFileLinkMenu } from "@/assistant-file-links";
+import { parseFileProtocolUrl } from "@/assistant-file-links/parse";
 import { MARKDOWN_COPY_RECOGNIZED_LINK_ATTRIBUTE } from "@/assistant-selection-copy/markup";
+import { getIsElectron } from "@/constants/platform";
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { isSafeMarkdownLink } from "./link-safety";
 import { useForgeShorthand } from "@/git/forge-shorthand";
@@ -113,10 +117,31 @@ function WebLink(props: LinkRendererProps) {
   return <InteractiveWebLink {...props} />;
 }
 
+function resolveWebAnchorHref(rawHref: string | undefined): string | undefined {
+  if (!rawHref) return undefined;
+  if (parseFileProtocolUrl(rawHref) || /^[A-Za-z]:[\\/]/.test(rawHref)) {
+    return rawHref;
+  }
+  const classified = classifyLink(rawHref);
+  if (classified.kind === "block") {
+    // Blocked schemes and unroutable lyre:// links become inert spans.
+    // Non-URL strings (reason === "invalid") stay intact for relative/workspace file paths.
+    return classified.reason === "invalid" ? rawHref : undefined;
+  }
+  if (classified.kind === "internal") {
+    // On plain browser Web, rewrite navigable lyre:// links to their in-app route so
+    // middle-click opens a new web tab instead of launching Desktop. On Electron,
+    // keep lyre:// so setWindowOpenHandler routes it through the desktop opener.
+    return getIsElectron() ? rawHref : buildInternalLinkRoute(classified.target);
+  }
+  return rawHref;
+}
+
 function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) {
   const forgeShorthand = useForgeShorthand();
   // A forge reference like `#12` carries its web URL so hover, copy and new-tab opens work.
   const forgeUrl = link.sourceType === "text" ? forgeShorthand?.resolve(link.url) : null;
+  const resolvedHref = resolveWebAnchorHref(forgeUrl ?? anchorProps.href);
   const [hovered, setHovered] = useState(false);
   const handleMouseEnter = useCallback(() => setHovered(true), []);
   const handleMouseLeave = useCallback(() => setHovered(false), []);
@@ -124,9 +149,9 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
     () => ({
       ...anchorProps.style,
       overflowWrap: "anywhere" as const,
-      ...(hovered ? LINK_HOVER_STYLE : null),
+      ...(hovered && resolvedHref !== undefined ? LINK_HOVER_STYLE : null),
     }),
-    [anchorProps.style, hovered],
+    [anchorProps.style, hovered, resolvedHref],
   );
   const onClick = useStableEvent((event: MouseEvent<HTMLAnchorElement>) => {
     event.stopPropagation();
@@ -155,10 +180,13 @@ function InteractiveWebLink({ link, anchorProps, children }: LinkRendererProps) 
   // Executable URL schemes render as plain text, never as an anchor. This stays after every
   // hook above so the hook order does not depend on the link.
   if (!isSafeMarkdownLink(link.url)) return children;
+  if (resolvedHref === undefined) {
+    return <span style={anchorStyle}>{children}</span>;
+  }
   const anchor = (
     <a
       {...copyAnchorProps}
-      href={forgeUrl ?? anchorProps.href}
+      href={resolvedHref}
       style={anchorStyle}
       onClick={onClick}
       onAuxClick={onAuxClick}
