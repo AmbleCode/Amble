@@ -114,6 +114,8 @@ import { DesktopPermissionsSection } from "@/desktop/components/desktop-permissi
 import { NotificationsSection } from "@/components/settings/notifications-section";
 import { TerminalSection } from "@/screens/settings/terminal/terminal-section";
 import { BrowserSettingsSection } from "@/screens/settings/browser-section";
+import { ExternalAppLinksRow } from "@/desktop/components/external-app-links-row";
+import { getExternalProtocolApprovalsHandle } from "@/external-protocol";
 import { IntegrationsSection } from "@/desktop/components/integrations-section";
 import { isElectronRuntime } from "@/desktop/host";
 import { useDesktopSettings, type DesktopUpdateMode } from "@/desktop/settings/desktop-settings";
@@ -510,6 +512,7 @@ function GeneralSection({ settings, handleLanguageChange }: GeneralSectionProps)
           {isNative ? null : <ShowSetupAgainRow />}
           <SidebarHapticsRow />
           <PluginExecutionBypassRow />
+          {getExternalProtocolApprovalsHandle() ? <ExternalAppLinksRow /> : null}
           <AppLockSetting />
         </View>
       </SettingsSection>

@@ -131,6 +131,7 @@ export function useFileLink(source: AssistantFileLinkSource): UseFileLinkResult 
         context,
         queryClient,
         formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+        openFailedMessage: t("workspace.linkActions.openFailed"),
       });
     },
   );
@@ -189,6 +190,7 @@ export function useAssistantFileLinkActions(): AssistantFileLinkActions {
         context,
         queryClient,
         formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+        openFailedMessage: t("workspace.linkActions.openFailed"),
       });
     },
   );
@@ -319,6 +321,7 @@ function openAssistantFileLink(input: {
   context: AssistantFileLinkResolverContextValue;
   queryClient: ReturnType<typeof useQueryClient>;
   formatNoFileFoundMessage: (token: string) => string;
+  openFailedMessage: string;
 }): void {
   const capturedConfig = input.context.configRef.current;
   const capturedResolution = classifyForResolution(input.source, {
@@ -334,6 +337,7 @@ function openAssistantFileLink(input: {
       capturedServerId: capturedConfig.serverId,
       capturedWorkspaceRoot: capturedConfig.workspaceRoot,
       context: input.context,
+      openFailedMessage: input.openFailedMessage,
     });
     return;
   }
@@ -416,6 +420,7 @@ async function dispatchResolvedLink(input: {
   capturedServerId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
+  openFailedMessage: string;
 }) {
   const { value } = input.resolution;
   if (value.kind === "file") {
@@ -434,6 +439,7 @@ async function dispatchResolvedLink(input: {
       capturedServerId: input.capturedServerId,
       capturedWorkspaceRoot: input.capturedWorkspaceRoot,
       context: input.context,
+      openFailedMessage: input.openFailedMessage,
     });
   }
 }
@@ -460,6 +466,7 @@ async function dispatchExternalUrl(input: {
   capturedServerId?: string;
   capturedWorkspaceRoot?: string;
   context: AssistantFileLinkResolverContextValue;
+  openFailedMessage: string;
 }) {
   const current = input.context.configRef.current;
   if (
@@ -478,7 +485,12 @@ async function dispatchExternalUrl(input: {
     current.onOpenBrowserUrl(input.url);
     return;
   }
-  await openExternalUrl(input.url);
+  try {
+    await openExternalUrl(input.url);
+  } catch (error) {
+    console.warn("[AssistantFileLink] Failed to open external URL", error);
+    current.toast?.show(input.openFailedMessage, { variant: "error" });
+  }
 }
 
 async function dispatchUnresolvedError(input: {

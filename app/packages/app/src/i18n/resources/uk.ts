@@ -7940,6 +7940,32 @@ export const uk = mergeResources(
       desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
       ...archivedViewResources.uk,
+      workspace: {
+        linkActions: {
+          openInExternalApp: "Відкрити в зовнішній програмі",
+          openFailed: "Не вдалося відкрити посилання",
+        },
+      },
+      settings: {
+        general: {
+          externalAppLinks: {
+            label: "Посилання на зовнішні програми",
+            empty: "Запитувати перед відкриттям посилань сторонніх програм",
+            allowed: "Завжди дозволено: {{schemes}}",
+            reset: "Скинути",
+            resetSuccess: "Дозволи для посилань на зовнішні програми скинуто",
+            loadFailed: "Не вдалося завантажити дозволені посилання на зовнішні програми",
+            resetFailed: "Не вдалося скинути дозволені посилання на зовнішні програми",
+          },
+        },
+      },
+      externalProtocolPrompt: {
+        title: "Відкрити зовнішнє посилання",
+        message: "Відкрити посилання «{{protocol}}» в іншій програмі?",
+        destinationLabel: "Посилання",
+        alwaysAllow: "Завжди дозволяти посилання {{protocol}}",
+        open: "Відкрити",
+      },
     },
   ),
 );
