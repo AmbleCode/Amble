@@ -1062,22 +1062,25 @@ export async function captureCompactSidebarContext(page: Page) {
   // and only then hold the handle whose identity the return trip must keep.
   // Report the geometry on failure: an unbounded list (no overflow although rows run past the
   // window) reads differently from rows that have not arrived yet.
-  await expect
-    .poll(
-      () =>
-        list.evaluate((el) => ({
-          overflow: el.scrollHeight - el.clientHeight > 0,
-          scrollHeight: el.scrollHeight,
-          clientHeight: el.clientHeight,
-          windowHeight: window.innerHeight,
-          matches: document.querySelectorAll(
-            '[data-testid="sidebar-project-workspace-list-scroll"]',
-          ).length,
-          rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
-        })),
-      { timeout: 30_000 },
-    )
-    .toMatchObject({ overflow: true });
+  await expect(async () => {
+    const geometry = await list.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        overflow: el.scrollHeight - el.clientHeight > 0,
+        scrollHeight: el.scrollHeight,
+        clientHeight: el.clientHeight,
+        top: rect.top,
+        bottom: rect.bottom,
+        windowHeight: window.innerHeight,
+        matches: document.querySelectorAll('[data-testid="sidebar-project-workspace-list-scroll"]')
+          .length,
+        rows: el.querySelectorAll('[data-testid^="sidebar-workspace-row-"]').length,
+      };
+    });
+    // The message carries the geometry, so a failure says whether the list was unbounded.
+    if (!geometry.overflow)
+      throw new Error(`The sidebar list does not overflow: ${JSON.stringify(geometry)}`);
+  }).toPass({ timeout: 30_000 });
   const sidebar = await list.elementHandle();
   if (!sidebar) throw new Error("Open sidebar has no workspace list");
   const offset = await sidebar.evaluate((el) => {

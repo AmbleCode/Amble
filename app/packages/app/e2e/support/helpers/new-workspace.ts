@@ -390,6 +390,32 @@ export async function submitNewWorkspaceEmpty(page: Page): Promise<void> {
     { timeout: 30_000 },
   );
   await createButton.click();
+  // The socket can drop again between the check above and the click. Create then reports "Host is
+  // not connected" and stays on /new; once the host is back, press it again. A submit that went
+  // through leaves /new, so the second press never doubles one.
+  const notConnected = page.getByRole("alert").filter({ hasText: "Host is not connected" });
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const left = page
+      .waitForURL((url) => !/\/new(?:\?.*)?$/.test(`${url.pathname}${url.search}`), {
+        timeout: 30_000,
+      })
+      .then(
+        () => "left" as const,
+        () => "pending" as const,
+      );
+    const failed = notConnected
+      .first()
+      .waitFor({ state: "visible", timeout: 30_000 })
+      .then(
+        () => "failed" as const,
+        () => "pending" as const,
+      );
+    const outcome = await Promise.race([left, failed]);
+    if (outcome !== "failed") return;
+    await expect(notConnected).toHaveCount(0, { timeout: 30_000 });
+    await expect(createButton).toBeVisible({ timeout: 30_000 });
+    await createButton.click();
+  }
 }
 
 export async function openStartingRefPicker(page: Page): Promise<void> {

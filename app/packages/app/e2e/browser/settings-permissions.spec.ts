@@ -15,6 +15,8 @@ for (const width of [1280, 390]) {
   test(`computer Permissions and Paired Devices have separate destinations at ${width}px`, async ({
     page,
   }, testInfo) => {
+    // Eleven full navigations, each of which waits for the host socket to reconnect.
+    test.setTimeout(180_000);
     await page.setViewportSize({ width, height: 900 });
     await gotoAppShell(page);
     await page.evaluate(
@@ -119,7 +121,7 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
 
     await page.goto(buildSettingsHostSectionRoute(serverId, "devices"));
-    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible();
+    await expect(page.getByTestId("pair-device-paired-list")).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId("host-remote-access-enabled-models")).toHaveCount(0);
     if (width > 600) {
       await expectSettingsHeader(page, "Devices");
