@@ -360,6 +360,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/app/welcome.tsx`
 - `packages/app/src/appearance/provider.tsx`
 - `packages/app/src/archived-workspaces/index.ts`
+- `packages/app/src/assets/acp-provider-icons.ts`
 - `packages/app/src/assistant-file-links/index.ts`
 - `packages/app/src/assistant-file-links/link-press-context.ts`
 - `packages/app/src/assistant-file-links/link.tsx`
@@ -1581,6 +1582,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/plugin-requirements.ts`
 - `packages/protocol/src/plugin-source-reference.test.ts`
 - `packages/protocol/src/provider-config.ts`
+- `packages/protocol/src/provider-icon-names.ts`
 - `packages/protocol/src/provider-manifest.ts`
 - `packages/protocol/src/schedule/rpc-schemas.test.ts`
 - `packages/protocol/src/schedule/rpc-schemas.ts`

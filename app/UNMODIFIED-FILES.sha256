@@ -705,8 +705,6 @@ c5ba3352fb3c88d8c3438808deceda1e1cba28b036b16d55afcd610ccbc30695  app/packages/a
 dbae9479579f5e47a836b64b6e03b91133347e16d875b51ca5e01885f7f189ed  app/packages/app/src/appearance/text.tsx
 24c863afef6107891d5bdc856c3045f0d0ab91fdbef90065424d89c432d41fb0  app/packages/app/src/appearance/text.web.tsx
 d2b1e05706ac2168d1754c29e39bb3b4cd5dbdce0cf9fddcb65548c64bffd472  app/packages/app/src/appearance/theme-picker.tsx
-6987594907c67e6b00e326c0a7fb791759d1f47967e13433304b6a0e01a25957  app/packages/app/src/assets/acp-provider-icons.ts
-a185cdd875bc41d6b288a639e019391b65f50df75e4d5a8ca07640786704d98b  app/packages/app/src/assets/acp-provider-icons/agoragentic-acp.svg
 8d89c414bec3aa422ea481996bbc7699b7dc2930a49bbd619643f2c4ad26aeb2  app/packages/app/src/assets/acp-provider-icons/amp-acp.svg
 66f6c787deecab872b78e68a413227db20a2be770732682bbd73e14fd2602345  app/packages/app/src/assets/acp-provider-icons/auggie.svg
 6324e552f6c85025642ca9aabf4adddb4bba318a6f9422c7053fd4c610914120  app/packages/app/src/assets/acp-provider-icons/autohand.svg
@@ -3165,7 +3163,6 @@ cac5d5e438559ac6020e3c924f1852c9cb392460b636a9d0e777ad47a920a25a  app/packages/p
 90b09d5012815e5387d9737e6c5528dcc9da1c0f73010522be1b97b519d70145  app/packages/protocol/src/plugin-overview.ts
 cebb0a1b6006fda3646991f0fd76094f7ff3fc0a1fce35306c81fd3a240ea178  app/packages/protocol/src/plugin-registry.test.ts
 426e88b7421777c0c072a75078ea8e845d164dc569e395ab01052a991fdecdeb  app/packages/protocol/src/plugin-source-reference.ts
-4d049abe07e0c4a089c8e9eabe6db9155bc8076c0cce6172cfeef80d304283d8  app/packages/protocol/src/provider-icon-names.ts
 c4820898cfd3646a33aa9a4cc8d5ebe45a95f8455539bcc684ef6c2d6034abbd  app/packages/protocol/src/provider-line-reader.test.ts
 10ad817feaab02baa5ccb5afe8f3bdea16ee39845b4d15bdd8bafa95ed29029c  app/packages/protocol/src/provider-line-reader.ts
 4eae985a6709a8892d3b3a9fe5509b718ec3258b2a3813b9f80525796cc26608  app/packages/protocol/src/provider-snapshot-codec.test.ts
