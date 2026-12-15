@@ -780,7 +780,14 @@ export async function spawnWorkspaceScript(
     let unsubscribeCommandFinished: (() => void) | null = null;
     if (!serviceScript) {
       unsubscribeCommandFinished = terminal.onCommandFinished((info) => {
+        const key = { workspaceId, scriptName };
+        const executionId = runtimeStore.get(key)?.executionId;
         stopRuntimeIfCurrent({ exitCode: info.exitCode, removeRoute: false, closeTunnel: false });
+        if (!executionId) return;
+        void runtimeStore.waitForExecutionCapture(executionId).then(() => {
+          if (runtimeStore.retainExecutionOutput(key, executionId)) onLifecycleChanged?.();
+          return undefined;
+        });
       });
     }
     disposeLifecycleListeners = () => {
