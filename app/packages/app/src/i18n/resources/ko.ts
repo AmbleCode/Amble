@@ -2072,7 +2072,10 @@ export const ko: TranslationResources = {
   devices: {
     title: "기기",
     waysToConnect: "연결 방법",
-    addDevice: { title: "기기 추가", hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요." },
+    addDevice: {
+      title: "기기 추가",
+      hint: "전체 액세스 또는 공유 앱만 선택한 다음 초대를 보내세요.",
+    },
     docs: "문서",
     docsAccessibility: "연결 문서 열기",
     relay: { title: "릴레이", hint: "설정 불필요, 엔드투엔드 암호화, QR 코드를 스캔하세요" },
