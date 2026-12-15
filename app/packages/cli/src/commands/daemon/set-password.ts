@@ -153,7 +153,7 @@ export async function setDaemonPasswordInConfig(
     paseoHome,
     newPassword === null ? null : hashDaemonPassword(newPassword),
   );
-  const restartCommand = `paseo daemon restart --home ${JSON.stringify(paseoHome)}`;
+  const restartCommand = `amble daemon restart --home ${JSON.stringify(paseoHome)}`;
   const isRemove = newPassword === null;
   const baseLine = isRemove
     ? `Password removed from ${configPath}`
@@ -285,7 +285,7 @@ export async function runSetPasswordCommand(
         throw createCommandError(
           "DAEMON_UPDATE_REQUIRED",
           "Remote daemon does not support live password updates",
-          "Update the remote daemon or run paseo daemon set-password directly on that host.",
+          "Update the remote daemon or run amble daemon set-password directly on that host.",
         );
       }
       // Older running daemon does not support live password management; write config.json and advise restart.

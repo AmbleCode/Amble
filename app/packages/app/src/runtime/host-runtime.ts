@@ -87,6 +87,7 @@ import {
   type UnreadableHostEntries,
   findReplacedRelayKey,
 } from "@/types/host-connection";
+import { dialsDirectly } from "@/features/password-connections/plain-direct";
 import {
   defaultHostAppearance,
   type HostBadgeDisplay,
@@ -756,13 +757,9 @@ function createDefaultDeps(
         return createSshDaemonClient(base, connection, desktopTransportFactory);
       }
       if (connection.type === "directTcp" && !connection.ownerLan) {
-        // The desktop's built-in daemon listens on loopback TCP without owner
-        // enrollment. Connect directly over plain WebSocket; anything
-        // off-loopback still requires explicit owner pairing.
-        if (
-          isLoopbackDirectTcpConnection(connection) ||
-          isPreviewTestEndpoint(connection.endpoint)
-        ) {
+        // The desktop's built-in daemon on loopback, or another computer whose daemon
+        // password we hold. Anything else off-loopback requires explicit owner pairing.
+        if (dialsDirectly(connection) || isPreviewTestEndpoint(connection.endpoint)) {
           return new DaemonClient({
             ...base,
             ...webSocketConfig,
