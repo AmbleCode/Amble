@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { existsSync } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import {
@@ -9,6 +10,7 @@ import {
 import { READ_ONLY_GIT_ENV } from "../../checkout-git-utils.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { resolvePaseoConfigPath } from "../../../utils/paseo-config-file.js";
+import { PROJECT_CONFIG_FILE_NAMES } from "../../../features/knowledge-and-memory/project-config-files/index.js";
 
 const HEX_OID_PATTERN = /^[0-9a-f]{40,64}$/i;
 const MISSING_IN_REV_PATTERN =
@@ -155,7 +157,7 @@ async function readCommittedSetupFromGit(
   repoRoot: string,
   revision: string,
   configName: string,
-): Promise<readonly string[]> {
+): Promise<readonly string[] | null> {
   try {
     const { stdout } = await runGitCommand(["show", `${revision}:./${configName}`], {
       cwd: repoRoot,
@@ -166,10 +168,23 @@ async function readCommittedSetupFromGit(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (MISSING_IN_REV_PATTERN.test(message)) {
-      return [];
+      return null;
     }
     throw error;
   }
+}
+
+/** The first of these files that `revision` holds decides; none means no setup. */
+async function readFirstCommittedSetup(
+  repoRoot: string,
+  revision: string,
+  configNames: readonly string[],
+): Promise<readonly string[]> {
+  for (const configName of configNames) {
+    const setup = await readCommittedSetupFromGit(repoRoot, revision, configName);
+    if (setup) return setup;
+  }
+  return [];
 }
 
 async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly string[]> {
@@ -180,7 +195,11 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
   }
 
   const configName = basename(resolvePaseoConfigPath(normalizedRoot));
-  const cacheKey = `${normalizedRoot}\0${configName}`;
+  // With no config file on disk, any supported name may be the committed one.
+  const configNames = existsSync(join(normalizedRoot, configName))
+    ? [configName]
+    : PROJECT_CONFIG_FILE_NAMES;
+  const cacheKey = `${normalizedRoot}\0${configNames.join("\0")}`;
   const headOid = await readHeadOidFromGitDir(gitDirs.gitDir, gitDirs.commonDir);
   if (headOid !== null) {
     const cached = getCachedCommittedSetup(cacheKey, headOid);
@@ -195,7 +214,7 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
     return existing;
   }
 
-  const pending = readCommittedSetupFromGit(normalizedRoot, headOid ?? "HEAD", configName)
+  const pending = readFirstCommittedSetup(normalizedRoot, headOid ?? "HEAD", configNames)
     .then((committedSetup) => {
       if (headOid !== null) {
         setCachedCommittedSetup(cacheKey, headOid, committedSetup);
