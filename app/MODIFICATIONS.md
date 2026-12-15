@@ -1112,6 +1112,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/preferences.ts`
 - `packages/app/src/usage/queries.ts`
 - `packages/app/src/usage/sidebar-item.tsx`
+- `packages/app/src/usage/usage-modal.tsx`
 - `packages/app/src/usage/usage-section.tsx`
 - `packages/app/src/usage/window-bar.tsx`
 - `packages/app/src/utils/__tests__/split-markdown-blocks.test.ts`
