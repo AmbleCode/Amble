@@ -8,7 +8,8 @@ import type { AppStreamClient } from "./browser-channel";
 import type { NativeSimulatorChannel } from "./simulator-channel";
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,

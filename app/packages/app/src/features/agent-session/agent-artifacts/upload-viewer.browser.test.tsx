@@ -49,7 +49,8 @@ const fixture = vi.hoisted(() => ({
   stream: [] as StreamItem[],
   resolveTarget: vi.fn(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({
     getClient: () => null,
     subscribeAll: () => () => {},
@@ -125,13 +126,20 @@ vi.mock("@/file-pane/pane", () => ({
     throw new Error("Artifact bypassed its authority");
   },
 }));
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/components/attachment-pill", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/components/attachment-pill")>()),
   AttachmentThumbnail: () => null,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => false,
+}));
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: null }),
 }));
 vi.mock("@/workspace/desktop-open-targets", () => ({

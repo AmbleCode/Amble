@@ -31,7 +31,8 @@ const fixture = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => (fixture.connected ? fixture.client : null),
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
@@ -46,6 +47,7 @@ vi.mock("@/utils/confirm-dialog", () => ({
 }));
 
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) =>
       options ? `${key} ${Object.values(options).join(" ")}` : key,

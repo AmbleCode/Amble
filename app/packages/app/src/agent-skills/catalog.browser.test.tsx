@@ -164,7 +164,10 @@ vi.mock("react-i18next", async () => {
     if (typeof message !== "string") return key;
     return message.replace(/\{\{(\w+)\}\}/gu, (_, name: string) => values?.[name] ?? "");
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
 vi.mock("@/runtime/host-runtime", () => {
   const client = {
@@ -186,7 +189,8 @@ vi.mock("@/runtime/host-features", async (importOriginal) => ({
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "projectSkillCatalog" ? state.projectSupported : state.supported,
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (value: unknown) => unknown) =>
     select({
       sessions: { host: { serverInfo: { permissions: state.canManage ? ["daemon.manage"] : [] } } },

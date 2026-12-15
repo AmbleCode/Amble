@@ -94,7 +94,8 @@ const appSettings = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useAppSettings: () => appSettings.current,
 }));
 
@@ -120,7 +121,8 @@ const hostRuntime = vi.hoisted(() => ({
   },
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => {
     throw new Error("Retired ntfy settings must not load a host client");
   },

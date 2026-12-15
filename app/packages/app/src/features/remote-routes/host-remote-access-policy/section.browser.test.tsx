@@ -28,18 +28,23 @@ const fixture = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeIsConnected: () => fixture.connected }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeIsConnected: () => fixture.connected,
+}));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_host: string, feature: string) =>
     fixture.supported && (feature !== "desktopControlPolicy" || fixture.controlSupported),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: { host: { serverInfo: { permissions: fixture.owner ? ["daemon.manage"] : [] } } },
     }),
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: fixture.config, isLoading: false, patchConfig: fixture.patch }),
 }));
 vi.mock("@/components/ui/switch", () => ({

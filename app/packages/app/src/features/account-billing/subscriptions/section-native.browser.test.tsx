@@ -27,7 +27,8 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => window.innerWidth < 600,
 }));
-vi.mock("@/features/account-billing/account", () => ({
+vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getAccountBridge: () => ({ request: async () => ({ phase: "connected", userId: "tester" }) }),
   getAccountAccessToken: async () => "fixture-access",
   accountServiceConfiguration: () => ({ url: "https://fixture.invalid", key: "public" }),

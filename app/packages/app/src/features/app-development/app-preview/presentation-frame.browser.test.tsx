@@ -64,7 +64,8 @@ vi.mock("@/panels/pane-context", async (original) => ({
     target: { kind: "browser", browserId: "preview" },
   }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: vi.fn(),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeIsConnected: () => true,
@@ -80,7 +81,8 @@ vi.mock("@/stores/session-store-hooks", async (original) => ({
   }),
   useWorkspaceDirectory: () => "/fixture/project",
 }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn() }),
 }));
 vi.mock("expo-router", () => ({

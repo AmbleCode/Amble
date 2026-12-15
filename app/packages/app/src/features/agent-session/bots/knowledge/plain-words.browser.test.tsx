@@ -71,7 +71,8 @@ vi.mock("react-i18next", () => {
   return { useTranslation: () => translation, initReactI18next: { type: "3rdParty", init() {} } };
 });
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
 }));

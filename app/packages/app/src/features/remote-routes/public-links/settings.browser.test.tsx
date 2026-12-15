@@ -14,9 +14,15 @@ const fixture = vi.hoisted(() => ({
 vi.mock("@/desktop/electron/host", () => ({
   getElectronHost: () => ({ remoteOwner: { publicLinks: fixture.request } }),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => true }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => true,
+}));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
-vi.mock("@/contexts/toast-context", () => ({ useToast: () => fixture.toast }));
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useToast: () => fixture.toast,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 
 vi.mock("react-native-unistyles", async () => {

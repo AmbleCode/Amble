@@ -8,12 +8,16 @@ import type { BotsRestorePorts } from "./controller";
 import { saveFileToDevice } from "@/features/file-previews/device-file-save";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
-vi.mock("@/features/file-previews/device-file-save", () => ({
+vi.mock("@/features/file-previews/device-file-save", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   saveFileToDevice: vi.fn(
     async (_bytes: Uint8Array, _name: string, _options: unknown) => "browser" as const,
   ),
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => (appearance.mode === "dark" ? darkTheme : lightTheme);
