@@ -51,12 +51,22 @@ import {
  * takes. A pill reads both instead of asking what device it is on — a phone with a short row and
  * a desktop pane squeezed beside Explorer are the same problem.
  */
-interface ComposerTrackFit {
+export interface ComposerTrackFit {
   viewportWidth: number | null;
   contentWidth: number | null;
+  /** Width the row's pinned queue controls reserve at the right edge. */
+  queueInset: number;
 }
 
 const ComposerTrackFitContext = createContext<ComposerTrackFit | null>(null);
+
+/**
+ * The width the rail measured around its pills, for a pill that needs to cap its own width. A
+ * pill mounted outside a rail gets `null` and keeps its natural size.
+ */
+export function useComposerTrackFit(): ComposerTrackFit | null {
+  return useContext(ComposerTrackFitContext);
+}
 
 /**
  * The strip of pills where a pane's ambient trackers and plugin actions live.
@@ -156,8 +166,8 @@ function ComposerTrackLayout({
   );
   const scrollBoundary = useHorizontalScrollBoundary();
   const fit = useMemo<ComposerTrackFit>(
-    () => ({ viewportWidth: rail, contentWidth: leading }),
-    [leading, rail],
+    () => ({ viewportWidth: rail, contentWidth: leading, queueInset }),
+    [leading, rail, queueInset],
   );
   return (
     <View
