@@ -205,6 +205,8 @@ describe("moving a listed plugin to a newer pinned commit", () => {
       amblePlugins: lookup,
     });
     await service.installSource({ source: "amble/amble-design" });
+    // The service is not started here, so keep the plugin off; the update must keep that choice.
+    await service.disablePlugin("amble-design");
     const data = path.join(home, "plugin-data", "amble-design");
     await mkdir(data, { recursive: true });
     await writeFile(path.join(data, "project.json"), "{}");
@@ -226,7 +228,7 @@ describe("moving a listed plugin to a newer pinned commit", () => {
     expect(result?.outcome, JSON.stringify(result)).toBe("updated");
     const entry = store.get().plugins?.["amble-design"];
     expect(entry?.path).not.toBe(first);
-    expect(entry?.enabled).toBe(true);
+    expect(entry?.enabled).toBe(false);
     expect(existsSync(path.join(data, "project.json"))).toBe(true);
     await expect(
       new ManagedPluginSources(home).describe("amble-design", entry!.path),
