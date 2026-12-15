@@ -1,7 +1,7 @@
 // Behaviour adapted from the agent-importers plugin in
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
-// Original: agent-importers/importer.py. Changed for Amble: only memory entries and
-// text-only skills are read, always read-only, bounded, and returned for review; no
+// Original: agent-importers/importer.py. Changed for Amble: only text-only skills are read,
+// always read-only, bounded, and returned for review. No memory, guidance or rules file,
 // credential file, MCP configuration, permission rule or executable is read or imported.
 import { createHash } from "node:crypto";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
@@ -9,7 +9,6 @@ import { homedir } from "node:os";
 import { join, relative as relativePath, sep } from "node:path";
 import {
   AGENT_SETUP_LIMITS,
-  type AgentSetupMemoryEntry,
   type AgentSetupSkill,
   type AgentSetupSkillFile,
   type AgentSetupSource,
@@ -31,11 +30,6 @@ const SOURCE_DIR: Record<AgentSetupSource, string> = {
   codex: ".codex",
   cursor: ".cursor",
 };
-const SOURCE_LABEL: Record<AgentSetupSource, string> = {
-  "claude-code": "Claude Code",
-  codex: "Codex",
-  cursor: "Cursor",
-};
 const TEXT_FILE =
   /(?:\.(?:md|txt|json|yaml|yml|csv|toml)|(?:^|\/)(?:LICENSE|NOTICE)(?:\.[a-z]+)?)$/i;
 const EXECUTABLE_PATH = /(?:^|\/)(?:hooks?|scripts?|settings)(?:[./]|$)/i;
@@ -49,82 +43,13 @@ export interface AgentSetupScanOptions {
   signal?: AbortSignal;
 }
 
+interface EntryTotals {
+  skills: number;
+  bytes: number;
+}
+
 const hash = (parts: readonly string[]) =>
   createHash("sha256").update(JSON.stringify(parts)).digest("hex");
-
-function normaliseText(text: string): string {
-  return text.replace(/\s+/gu, " ").trim().toLowerCase();
-}
-
-/** Drops a leading `---` YAML block (Cursor rule routing metadata), as the source importer does. */
-export function stripFrontmatter(text: string): string {
-  return text.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/u, "");
-}
-
-/**
- * Splits markdown guidance into memory entries: headings become context prefixes;
- * bullets and paragraphs become entries; code blocks and table rows are skipped.
- */
-export function extractMarkdownEntries(text: string): { text: string; heading: string | null }[] {
-  const entries: { text: string; heading: string | null }[] = [];
-  let headings: string[] = [];
-  let paragraph: string[] = [];
-  const headingAt = () => (headings.length ? headings[headings.length - 1]! : null);
-  const add = (content: string) => {
-    const prefix = headings
-      .filter(
-        (heading) =>
-          heading && !/\b(MEMORY|USER|SOUL|AGENTS|TOOLS|IDENTITY|CLAUDE)\.md\b/iu.test(heading),
-      )
-      .join(" > ");
-    entries.push({ text: prefix ? `${prefix}: ${content}` : content, heading: headingAt() });
-  };
-  const flush = () => {
-    const block = paragraph
-      .map((line) => line.trim())
-      .join(" ")
-      .trim();
-    paragraph = [];
-    if (block) add(block);
-  };
-  let inCode = false;
-  for (const raw of text.split(/\r?\n/u)) {
-    const line = raw.replace(/\s+$/u, "");
-    const stripped = line.trim();
-    if (stripped.startsWith("```")) {
-      inCode = !inCode;
-      flush();
-      continue;
-    }
-    if (inCode) continue;
-    const heading = /^(#{1,6})\s+(.*\S)\s*$/u.exec(stripped);
-    if (heading) {
-      flush();
-      headings = headings.slice(0, heading[1]!.length - 1);
-      headings.push(heading[2]!.trim());
-      continue;
-    }
-    const bullet = /^\s*(?:[-*]|\d+\.)\s+(.*\S)\s*$/u.exec(line);
-    if (bullet) {
-      flush();
-      add(bullet[1]!.trim());
-      continue;
-    }
-    if (!stripped || (stripped.startsWith("|") && stripped.endsWith("|"))) {
-      flush();
-      continue;
-    }
-    paragraph.push(stripped);
-  }
-  flush();
-  const seen = new Set<string>();
-  return entries.filter((entry) => {
-    const key = normaliseText(entry.text);
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 function slugName(value: string): string {
   return value
@@ -212,100 +137,6 @@ function frontmatter(content: string): { name: string; description: string; body
     description: parsed.fields.description ?? "",
     body: parsed.body,
   };
-}
-
-function provenanceText(source: AgentSetupSource, path: string): string {
-  return `Imported from ${SOURCE_LABEL[source]} (${path}).`;
-}
-
-function entryTitle(entry: { text: string; heading: string | null }): string {
-  const heading = entry.heading?.trim();
-  if (heading && heading.length <= 120) return heading;
-  const first = entry.text.split(/(?<=[.!?])\s|\n/u)[0]!.trim();
-  if (first.length <= 120) return first;
-  return `${first.slice(0, 117).trimEnd()}…`;
-}
-
-interface EntryTotals {
-  count: number;
-  skills: number;
-  bytes: number;
-}
-
-async function scanMemoryFiles(options: {
-  source: AgentSetupSource;
-  root: string;
-  files: string[];
-  totals: EntryTotals;
-  signal?: AbortSignal;
-}): Promise<{ memory: AgentSetupMemoryEntry[]; skipped: AgentSetupSourceReport["skipped"] }> {
-  const { source, root, files, totals, signal } = options;
-  const memory: AgentSetupMemoryEntry[] = [];
-  const skipped: AgentSetupSourceReport["skipped"] = [];
-  const skip = (kind: "memory" | "file", path: string, reason: string) => {
-    if (skipped.length < 200) skipped.push({ kind, path, reason });
-  };
-  for (const file of files) {
-    if (signal?.aborted) throw new Error("AGENT_SETUP_CANCELED");
-    if (file.length > 180) {
-      skip("file", file.slice(0, 180), "The path is too long to review.");
-      continue;
-    }
-    const absolute = join(root, file);
-    let text: string | null = null;
-    try {
-      text = await readText(absolute, AGENT_SETUP_LIMITS.maxSourceFileBytes);
-    } catch {
-      skip("file", file, "Could not read this file.");
-      continue;
-    }
-    if (text === null) {
-      skip("file", file, "File is too large to review.");
-      continue;
-    }
-    const content = file.endsWith(".mdc") ? stripFrontmatter(text) : text;
-    const entries = extractMarkdownEntries(content).slice(0, AGENT_SETUP_LIMITS.maxEntriesPerFile);
-    if (
-      entries.length === 0 &&
-      extractMarkdownEntries(content).length > AGENT_SETUP_LIMITS.maxEntriesPerFile
-    ) {
-      skip("file", file, "Only the first 120 entries in this file are offered.");
-    }
-    for (const entry of entries) {
-      if (totals.count >= AGENT_SETUP_LIMITS.memoryEntriesTotal) {
-        skip("memory", `${file} (${entry.text.slice(0, 40)})`, "The scan entry limit was reached.");
-        break;
-      }
-      if (memory.length >= AGENT_SETUP_LIMITS.memoryEntriesPerSource) {
-        skip("memory", file, "The per-source entry limit was reached.");
-        break;
-      }
-      if (SECRET.test(entry.text)) {
-        skip("memory", file, "An entry looked like a credential and was left out.");
-        continue;
-      }
-      const notice = provenanceText(source, file);
-      const entryText = `${entry.text}\n\n${notice}`;
-      if (entryText.length > AGENT_SETUP_LIMITS.maxEntryChars) {
-        skip("memory", file, "An entry is longer than 4,000 characters and was left out.");
-        continue;
-      }
-      if (totals.bytes + entryText.length > AGENT_SETUP_LIMITS.maxScanBytes) {
-        skip("memory", file, "The scan size limit was reached.");
-        continue;
-      }
-      memory.push({
-        id: hash([source, "memory", file, normaliseText(entry.text)]),
-        title: entryTitle(entry),
-        text: entryText,
-        source,
-        origin: { path: file, heading: entry.heading },
-      });
-      totals.bytes += entryText.length;
-      totals.count++;
-    }
-  }
-  return { memory, skipped };
 }
 
 interface SkillCandidate {
@@ -579,53 +410,12 @@ function blockedSkill(
   };
 }
 
-async function memoryFilesFor(source: AgentSetupSource, root: string): Promise<string[]> {
-  const existing = async (files: string[]): Promise<string[]> => {
-    const found: string[] = [];
-    for (const file of files) {
-      try {
-        if ((await stat(join(root, file))).isFile()) found.push(file);
-      } catch {
-        // A missing guidance file is an ordinary state.
-      }
-    }
-    return found;
-  };
-  if (source === "claude-code") return existing(["CLAUDE.md"]);
-  if (source === "codex") {
-    let memories: string[] = [];
-    try {
-      memories = (await readdir(join(root, "memories")))
-        .filter((name) => name.endsWith(".md"))
-        .sort()
-        .map((name) => `memories/${name}`);
-    } catch {
-      // No memories folder is an ordinary state.
-    }
-    return existing(["AGENTS.md", ...memories]);
-  }
-  try {
-    const walked = await walkFiles(join(root, "rules"), 3);
-    return existing([
-      "AGENTS.md",
-      ...walked
-        .filter(
-          (file) =>
-            !file.symlink && (file.relative.endsWith(".md") || file.relative.endsWith(".mdc")),
-        )
-        .map((file) => `rules/${file.relative}`),
-    ]);
-  } catch {
-    return existing(["AGENTS.md"]);
-  }
-}
-
 /** Read-only scan of known per-account agent folders. Never accepts a path from the wire. */
 export async function scanAgentSetups(
   options: AgentSetupScanOptions,
 ): Promise<AgentSetupScanResult> {
   const home = options.home ?? homedir();
-  const totals: EntryTotals = { count: 0, skills: 0, bytes: 0 };
+  const totals: EntryTotals = { skills: 0, bytes: 0 };
   const sources: AgentSetupSourceReport[] = [];
   for (const source of new Set(options.sources)) {
     if (options.signal?.aborted) throw new Error("AGENT_SETUP_CANCELED");
@@ -636,20 +426,10 @@ export async function scanAgentSetups(
       source,
       found,
       location: `~/${directory}`,
-      memory: [],
       skills: [],
       skipped: [],
     };
     if (found) {
-      const memory = await scanMemoryFiles({
-        source,
-        root,
-        files: await memoryFilesFor(source, root),
-        totals,
-        signal: options.signal,
-      });
-      report.memory = memory.memory;
-      report.skipped.push(...memory.skipped);
       const skills = await scanSkills({
         source,
         root: join(root, "skills"),
@@ -664,10 +444,8 @@ export async function scanAgentSetups(
     sources.push(report);
   }
   const notices: string[] = [
-    "Only memory text and text-only skills are read. API keys, credential files, MCP configuration and permission rules are never imported.",
+    "Only text-only skills are read. Memory, API keys, credential files, MCP configuration and permission rules are never read or imported.",
   ];
-  if (totals.count >= AGENT_SETUP_LIMITS.memoryEntriesTotal)
-    notices.push("The memory entry limit was reached; later entries were left out.");
   if (totals.skills >= AGENT_SETUP_LIMITS.skillsTotal)
     notices.push("The skill limit was reached; later skills were left out.");
   return { sources, notices };

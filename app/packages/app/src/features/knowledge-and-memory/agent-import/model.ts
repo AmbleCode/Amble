@@ -1,24 +1,18 @@
 // Behaviour adapted from the agent-importers plugin in
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
 // Changed for Amble: the plan is built from a read-only host scan and every write goes
-// through the existing Memory repository and reviewed setup-import owner.
+// through the reviewed setup-import owner. Only skills are imported; no memory is read or saved.
 import type {
   AgentSetupScanResult,
   AgentSetupSkill,
   AgentSetupSource,
-  AgentSetupMemoryEntry,
-  AgentSetupSourceReport,
 } from "@getpaseo/protocol/agent-setup-import";
 import type {
   SetupImportPreview,
   SetupImportRequest,
   SetupImportResult,
 } from "@getpaseo/protocol/setup-import";
-import type { Decision, ProjectBrief } from "../project-memory/brief";
-import { BRIEF_MAX_BYTES } from "../project-memory/brief";
-import type { BriefSnapshot } from "../project-memory/repository";
 
-const MAX_DECISIONS = 40;
 const NAMESPACE = /^[a-z][a-z0-9-]{0,63}$/u;
 const SOURCE_LABEL: Record<AgentSetupSource, string> = {
   "claude-code": "Claude Code",
@@ -26,10 +20,6 @@ const SOURCE_LABEL: Record<AgentSetupSource, string> = {
   cursor: "Cursor",
 };
 
-export interface AgentImportMemoryPort {
-  load(): Promise<BriefSnapshot>;
-  save(brief: ProjectBrief, expected: BriefSnapshot): Promise<BriefSnapshot>;
-}
 export interface AgentImportSkillPort {
   preview(request: SetupImportRequest): Promise<SetupImportPreview>;
   apply(
@@ -40,8 +30,6 @@ export interface AgentImportSkillPort {
 }
 export interface AgentImportPorts {
   scan(sources: readonly AgentSetupSource[]): Promise<AgentSetupScanResult>;
-  /** Null on hosts that cannot read the project's Memory file. */
-  memory: AgentImportMemoryPort | null;
   skill: AgentImportSkillPort | null;
 }
 
@@ -54,13 +42,6 @@ export type AgentImportPhase =
   | "applying"
   | "done";
 
-export type MemoryPlanStatus = "new" | "duplicate" | "overflow" | "too-large";
-export interface MemoryPlanRow {
-  entry: AgentSetupMemoryEntry;
-  status: MemoryPlanStatus;
-  /** The exact saved entry text, including its provenance line. */
-  text: string;
-}
 export interface SkillPlanRow {
   skill: AgentSetupSkill;
   namespace: string;
@@ -69,12 +50,6 @@ export interface SkillPlanRow {
   error: string | null;
 }
 export interface AgentImportPlan {
-  memory: {
-    rows: MemoryPlanRow[];
-    /** Free Memory slots before this import. */
-    slots: number;
-    existing: number;
-  };
   skills: SkillPlanRow[];
 }
 export interface SkillImportOutcome {
@@ -82,15 +57,7 @@ export interface SkillImportOutcome {
   status: "imported" | "partial" | "conflict" | "failed";
   detail: string;
 }
-export interface MemoryImportOutcome {
-  status: "imported" | "skipped" | "failed";
-  added: number;
-  duplicates: number;
-  overflow: number;
-  tooLarge: number;
-}
 export interface AgentImportResult {
-  memory: MemoryImportOutcome;
   skills: SkillImportOutcome[];
 }
 
@@ -100,7 +67,6 @@ export interface AgentImportState {
   error: string | null;
   report: AgentSetupScanResult | null;
   requestedSources: AgentSetupSource[];
-  selectedEntries: string[];
   selectedSkills: string[];
   /** Per-skill destination name override, keyed by skill id. */
   skillNames: Record<string, string>;
@@ -111,17 +77,10 @@ export interface AgentImportState {
 
 const messages: Record<string, string> = {
   AGENT_SETUP_UNSUPPORTED:
-    "This computer needs a newer Amble host before it can look for another agent's memory and skills.",
+    "This computer needs a newer Amble host before it can look for another agent's skills.",
   AGENT_SETUP_DENIED: "Access was denied. Check this computer's permissions and try again.",
   AGENT_SETUP_CANCELED: "The scan was canceled.",
   AGENT_SETUP_FAILED: "The scan could not finish. Nothing was written; try again.",
-  PROJECT_BRIEF_HOST_UNAVAILABLE: "This computer cannot read the project's Memory file.",
-  PROJECT_BRIEF_STORAGE_INVALID:
-    "The project's Memory file is not in Amble's format, so it was left unchanged.",
-  PROJECT_BRIEF_CONFLICT:
-    "Saved Memory changed after the review. Review the import again; nothing was overwritten.",
-  PROJECT_BRIEF_LIMIT_EXCEEDED: "The Memory file would be too large. Choose fewer entries.",
-  PROJECT_BRIEF_OFFLINE: "Memory is unavailable for this project right now.",
   SETUP_IMPORT_CONFLICT:
     "A skill destination changed after review. Review it again; nothing was overwritten.",
   SETUP_IMPORT_DENIED: "Access was denied for the skill import.",
@@ -143,18 +102,6 @@ export function agentImportError(error: unknown): string {
   );
 }
 
-const normalize = (text: string) => text.replace(/\s+/gu, " ").trim().toLowerCase();
-
-function sourceEntry(
-  report: AgentSetupScanResult | null,
-  id: string,
-): { entry: AgentSetupMemoryEntry; report: AgentSetupSourceReport } | null {
-  for (const source of report?.sources ?? []) {
-    const entry = source.memory.find((row) => row.id === id);
-    if (entry) return { entry, report: source };
-  }
-  return null;
-}
 function sourceSkill(report: AgentSetupScanResult | null, id: string): AgentSetupSkill | null {
   for (const source of report?.sources ?? []) {
     const skill = source.skills.find((row) => row.id === id);
@@ -163,13 +110,8 @@ function sourceSkill(report: AgentSetupScanResult | null, id: string): AgentSetu
   return null;
 }
 
-function reviewProblem(
-  state: AgentImportState,
-  entries: readonly AgentSetupMemoryEntry[],
-  skills: readonly AgentSetupSkill[],
-): string | null {
-  if (!entries.length && !skills.length)
-    return "Choose at least one memory entry or skill to review.";
+function reviewProblem(state: AgentImportState, skills: readonly AgentSetupSkill[]): string | null {
+  if (!skills.length) return "Choose at least one skill to review.";
   const names = skills.map((skill) => state.skillNames[skill.id] ?? skill.name);
   if (new Set(names).size !== names.length)
     return "Two selected skills would use the same name. Rename one or deselect it.";
@@ -187,7 +129,7 @@ function renamedDefinition(content: string, name: string): string {
 
 /**
  * Person-owned review model. A scan only reads; preview builds the exact plan from the
- * reviewed bytes; import writes Memory once and each skill through the reviewed importer.
+ * reviewed bytes; import writes each skill through the reviewed importer.
  */
 export function openAgentImport(ports: AgentImportPorts, projectId: string) {
   let state: AgentImportState = {
@@ -196,14 +138,12 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
     error: null,
     report: null,
     requestedSources: [],
-    selectedEntries: [],
     selectedSkills: [],
     skillNames: {},
     plan: null,
     reviewed: false,
     result: null,
   };
-  let memoryBase: BriefSnapshot | null = null;
   let generation = 0;
   let active = true;
   const listeners = new Set<() => void>();
@@ -214,7 +154,6 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
   };
   const resetPlan = () => {
     generation++;
-    memoryBase = null;
     return { plan: null as AgentImportPlan | null, reviewed: false, result: null, error: null };
   };
 
@@ -234,54 +173,6 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
               : file,
           ),
   });
-
-  const planMemory = async (
-    selected: AgentSetupMemoryEntry[],
-  ): Promise<AgentImportPlan["memory"]> => {
-    if (!ports.memory) {
-      return { rows: [], slots: 0, existing: 0 };
-    }
-    const base = await ports.memory.load();
-    memoryBase = base;
-    const existingText = new Set(base.brief.decisions.map((decision) => normalize(decision.text)));
-    const initialSlots = Math.max(0, MAX_DECISIONS - base.brief.decisions.length);
-    let slots = initialSlots;
-    const rows = selected.map<MemoryPlanRow>((entry) => {
-      if (existingText.has(normalize(entry.text)))
-        return { entry, status: "duplicate", text: entry.text };
-      if (slots <= 0) return { entry, status: "overflow", text: entry.text };
-      slots--;
-      return { entry, status: "new", text: entry.text };
-    });
-    const now = new Date().toISOString();
-    const added = rows.filter((row) => row.status === "new");
-    const budget = () =>
-      new TextEncoder().encode(
-        JSON.stringify({
-          ...base.brief,
-          decisions: [...base.brief.decisions, ...decisionsFor(added, now)],
-        }),
-      ).length;
-    while (added.length && budget() > BRIEF_MAX_BYTES) {
-      const dropped = added.pop()!;
-      dropped.status = "too-large";
-    }
-    return { rows, slots: initialSlots, existing: base.brief.decisions.length };
-  };
-
-  const decisionsFor = (rows: MemoryPlanRow[], now: string): Decision[] =>
-    rows
-      .filter((row) => row.status === "new")
-      .map((row) => ({
-        id: `imported-${row.entry.id}`,
-        kind: "convention" as const,
-        title: row.entry.title.slice(0, 120),
-        text: row.text,
-        recall: true,
-        createdAt: now,
-        updatedAt: now,
-        origin: { conversationId: null, provider: null, method: "explicit-save" as const },
-      }));
 
   const model = {
     subscribe(listener: () => void) {
@@ -307,7 +198,6 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
         phase: "scanning",
         busy: true,
         requestedSources: sources,
-        selectedEntries: [],
         selectedSkills: [],
         skillNames: {},
         report: null,
@@ -321,17 +211,6 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
           publish({ phase: "idle", busy: false, error: agentImportError(error) });
       }
     },
-    toggleEntry(id: string) {
-      if (state.busy) return;
-      if (!sourceEntry(state.report, id)) return;
-      publish({
-        ...resetPlan(),
-        phase: "select",
-        selectedEntries: state.selectedEntries.includes(id)
-          ? state.selectedEntries.filter((row) => row !== id)
-          : [...state.selectedEntries, id],
-      });
-    },
     toggleSkill(id: string) {
       if (state.busy) return;
       if (!sourceSkill(state.report, id)) return;
@@ -343,19 +222,11 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
           : [...state.selectedSkills, id],
       });
     },
-    selectAllEntries() {
-      if (state.busy) return;
-      const ids = (state.report?.sources ?? []).flatMap((source) =>
-        source.memory.map((entry) => entry.id),
-      );
-      publish({ ...resetPlan(), phase: "select", selectedEntries: ids });
-    },
     clearSelection() {
       if (state.busy) return;
       publish({
         ...resetPlan(),
         phase: "select",
-        selectedEntries: [],
         selectedSkills: [],
       });
     },
@@ -377,13 +248,10 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
     },
     async review() {
       if (state.busy || !state.report) return;
-      const entries = state.selectedEntries
-        .map((id) => sourceEntry(state.report, id)?.entry)
-        .filter((entry): entry is AgentSetupMemoryEntry => !!entry);
       const skills = state.selectedSkills
         .map((id) => sourceSkill(state.report, id))
         .filter((skill): skill is AgentSetupSkill => !!skill);
-      const problem = reviewProblem(state, entries, skills);
+      const problem = reviewProblem(state, skills);
       if (problem) {
         publish({ error: problem });
         return;
@@ -392,15 +260,9 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
         publish({ error: messages.SETUP_IMPORT_UNSUPPORTED });
         return;
       }
-      if (entries.length && !ports.memory) {
-        publish({ error: messages.PROJECT_BRIEF_OFFLINE });
-        return;
-      }
       const current = ++generation;
       publish({ phase: "reviewing", busy: true, error: null, plan: null, reviewed: false });
       try {
-        const memory = await planMemory(entries);
-        if (!active || current !== generation) return;
         const rows: SkillPlanRow[] = [];
         for (const skill of skills) {
           const namespace = state.skillNames[skill.id] ?? skill.name;
@@ -420,7 +282,7 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
         publish({
           phase: "review",
           busy: false,
-          plan: { memory, skills: rows },
+          plan: { skills: rows },
         });
       } catch (error) {
         if (active && current === generation)
@@ -432,34 +294,6 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
       if (state.busy || !plan || !state.reviewed || plan.skills.some((row) => row.error)) return;
       const current = ++generation;
       publish({ busy: true, phase: "applying", error: null });
-      const now = new Date().toISOString();
-      const newRows = plan.memory.rows.filter((row) => row.status === "new");
-      let memory: MemoryImportOutcome = {
-        status: "skipped",
-        added: 0,
-        duplicates: plan.memory.rows.filter((row) => row.status === "duplicate").length,
-        overflow: plan.memory.rows.filter((row) => row.status === "overflow").length,
-        tooLarge: plan.memory.rows.filter((row) => row.status === "too-large").length,
-      };
-      if (newRows.length && ports.memory) {
-        try {
-          if (!memoryBase) throw new Error("PROJECT_BRIEF_OFFLINE");
-          const decisions = decisionsFor(newRows, now);
-          await ports.memory.save(
-            { ...memoryBase.brief, decisions: [...memoryBase.brief.decisions, ...decisions] },
-            memoryBase,
-          );
-          memory = { ...memory, status: "imported", added: decisions.length };
-        } catch (error) {
-          if (!active || current !== generation) return;
-          publish({
-            busy: false,
-            phase: "review",
-            error: agentImportError(error),
-          });
-          return;
-        }
-      }
       if (!active || current !== generation) return;
       const skills: SkillImportOutcome[] = [];
       for (const row of plan.skills) {
@@ -491,7 +325,7 @@ export function openAgentImport(ports: AgentImportPorts, projectId: string) {
         busy: false,
         phase: "done",
         reviewed: false,
-        result: { memory, skills },
+        result: { skills },
       });
     },
     errorText: agentImportError,
