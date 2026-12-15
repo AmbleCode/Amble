@@ -420,7 +420,7 @@ function useChatExtras({
     },
     [selection],
   );
-  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace };
+  return { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, showChat };
 }
 
 /**
@@ -571,7 +571,7 @@ export function BotsChat({
   const openWorkspace = useCallback((destination: NewWorkspaceConversationDestination) => {
     void repository.flush().then(() => navigateToWorkspace(destination));
   }, []);
-  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace } =
+  const { linkedChat, chatExport, coordinator, coordinated, openSupportingWorkspace, showChat } =
     useChatExtras({ data, dot, selection, showBotPanel, setSelection });
   const header = useMemo(
     () => (
