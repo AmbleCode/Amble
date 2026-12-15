@@ -422,6 +422,9 @@ export interface DaemonServerInfo {
   version: string | null;
   machineKind?: string | null;
   desktopManaged?: boolean;
+  passwordConfigured?: boolean;
+  passwordManagedByEnv?: boolean;
+  localCredentialAuth?: boolean;
   permissions?: ServerInfoStatusPayload["permissions"];
   capabilities?: ServerCapabilities;
   features?: ServerInfoStatusPayload["features"];
@@ -443,6 +446,15 @@ export function toDaemonServerInfo(serverInfo: ServerInfoStatusPayload): DaemonS
     ...(serverInfo.machineKind !== undefined ? { machineKind: serverInfo.machineKind } : {}),
     ...(serverInfo.desktopManaged !== undefined
       ? { desktopManaged: serverInfo.desktopManaged }
+      : {}),
+    ...(serverInfo.passwordConfigured !== undefined
+      ? { passwordConfigured: serverInfo.passwordConfigured }
+      : {}),
+    ...(serverInfo.passwordManagedByEnv !== undefined
+      ? { passwordManagedByEnv: serverInfo.passwordManagedByEnv }
+      : {}),
+    ...(serverInfo.localCredentialAuth !== undefined
+      ? { localCredentialAuth: serverInfo.localCredentialAuth }
       : {}),
     ...(serverInfo.permissions ? { permissions: serverInfo.permissions } : {}),
     ...(serverInfo.capabilities ? { capabilities: serverInfo.capabilities } : {}),
@@ -1010,15 +1022,33 @@ function areServerInfoPermissionsEqual(
   );
 }
 
+function areServerInfoAuthFieldsEqual(
+  currentServerInfo: DaemonServerInfo,
+  input: {
+    nextPasswordConfigured: boolean | undefined;
+    nextPasswordManagedByEnv: boolean | undefined;
+    nextLocalCredentialAuth: boolean | undefined;
+  },
+): boolean {
+  return (
+    currentServerInfo.passwordConfigured === input.nextPasswordConfigured &&
+    currentServerInfo.passwordManagedByEnv === input.nextPasswordManagedByEnv &&
+    currentServerInfo.localCredentialAuth === input.nextLocalCredentialAuth
+  );
+}
+
 function isSessionServerInfoUnchanged(input: {
   currentServerInfo: SessionState["serverInfo"] | undefined;
   nextHostname: string | null;
   nextVersion: string | null;
   nextMachineKind: string | null;
   nextDesktopManaged: boolean | undefined;
+  nextPasswordConfigured: boolean | undefined;
+  nextPasswordManagedByEnv: boolean | undefined;
+  nextLocalCredentialAuth: boolean | undefined;
+  nextPermissions: ServerInfoStatusPayload["permissions"] | undefined;
   nextCapabilities: ServerCapabilities | undefined;
   nextFeatures: ServerInfoStatusPayload["features"] | undefined;
-  nextPermissions: ServerInfoStatusPayload["permissions"] | undefined;
   nextHostTier: ServerInfoStatusPayload["hostTier"];
   nextPlatform: ServerInfoStatusPayload["platform"];
   nextCloudComputer: ServerInfoStatusPayload["cloudComputer"];
@@ -1029,6 +1059,7 @@ function isSessionServerInfoUnchanged(input: {
     input;
   return (
     isServerInfoIdentityUnchanged(input) &&
+    areServerInfoAuthFieldsEqual(currentServerInfo!, input) &&
     areServerInfoPermissionsEqual(currentServerInfo?.permissions, nextPermissions) &&
     (currentServerInfo?.platform ?? null) === (nextPlatform ?? null) &&
     areServerCapabilitiesEqual(currentServerInfo?.capabilities, nextCapabilities) &&
@@ -1208,6 +1239,10 @@ export const useSessionStore = create<SessionStore>()(
           const nextVersion = info.version?.trim() || null;
           const nextMachineKind = info.machineKind?.trim() || null;
           const nextDesktopManaged = info.desktopManaged;
+          const nextPasswordConfigured = info.passwordConfigured;
+          const nextPasswordManagedByEnv = info.passwordManagedByEnv;
+          const nextLocalCredentialAuth = info.localCredentialAuth;
+          const nextPermissions = info.permissions;
           const nextCapabilities = info.capabilities;
           const nextFeatures = info.features;
           const nextPermissions = info.permissions;
@@ -1223,6 +1258,10 @@ export const useSessionStore = create<SessionStore>()(
               nextVersion,
               nextMachineKind,
               nextDesktopManaged,
+              nextPasswordConfigured,
+              nextPasswordManagedByEnv,
+              nextLocalCredentialAuth,
+              nextPermissions,
               nextCapabilities,
               nextFeatures,
               nextPermissions,
@@ -1250,6 +1289,16 @@ export const useSessionStore = create<SessionStore>()(
                   ...(nextDesktopManaged !== undefined
                     ? { desktopManaged: nextDesktopManaged }
                     : {}),
+                  ...(nextPasswordConfigured !== undefined
+                    ? { passwordConfigured: nextPasswordConfigured }
+                    : {}),
+                  ...(nextPasswordManagedByEnv !== undefined
+                    ? { passwordManagedByEnv: nextPasswordManagedByEnv }
+                    : {}),
+                  ...(nextLocalCredentialAuth !== undefined
+                    ? { localCredentialAuth: nextLocalCredentialAuth }
+                    : {}),
+                  ...(nextPermissions ? { permissions: nextPermissions } : {}),
                   ...(nextCapabilities ? { capabilities: nextCapabilities } : {}),
                   ...(nextFeatures ? { features: nextFeatures } : {}),
                   ...(nextPermissions ? { permissions: nextPermissions } : {}),
