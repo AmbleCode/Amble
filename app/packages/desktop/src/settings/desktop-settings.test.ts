@@ -90,6 +90,7 @@ describe("desktop-settings", () => {
       },
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });
@@ -144,6 +145,7 @@ describe("desktop-settings", () => {
       },
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(files).toEqual(["desktop-settings.json"]);
@@ -404,6 +406,7 @@ describe("desktop-settings", () => {
       },
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
     expect(ignoredSecondMigration).toEqual(migrated);
@@ -455,6 +458,7 @@ describe("desktop-settings", () => {
       daemon: { manageBuiltInDaemon: true, keepRunningAfterQuit: false },
       browser: { useRealProfile: false },
       background: DEFAULT_DESKTOP_SETTINGS.background,
+      screenAsk: DEFAULT_DESKTOP_SETTINGS.screenAsk,
       interfaceZoom: DEFAULT_DESKTOP_SETTINGS.interfaceZoom,
     });
   });
