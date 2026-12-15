@@ -245,22 +245,23 @@ export function createAddonCapture(input: {
       if (!contents) return deny();
       choosing = true;
       const url = frame.url;
-      void choose(contents, nameOf(origin), request.audioRequested)
-        .then((chosen) => {
+      const answer = async () => {
+        try {
+          const chosen = await choose(contents, nameOf(origin), request.audioRequested);
           const current = !contents.isDestroyed() && !frame.detached && frame.url === url;
           if (!chosen || !current) return deny();
           callback({
             video: chosen.video,
             ...(chosen.sound ? { audio: "loopback" as const } : {}),
           });
-        })
-        .catch((error: unknown) => {
+        } catch (error) {
           deps.warn(`[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: ${String(error)}`);
           deny();
-        })
-        .finally(() => {
+        } finally {
           choosing = false;
-        });
+        }
+      };
+      void answer();
     },
   };
 }
