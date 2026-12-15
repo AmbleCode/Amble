@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { AmbleDesignPanel } from "../../../../../../extensions/amble-design/client/panel";
+import { DesignToolsHarness as AmbleDesignPanel } from "./design-tools-harness";
 import { forgetSessions } from "../../../../../../extensions/amble-design/client/state/session";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
@@ -19,6 +19,9 @@ const fixture = vi.hoisted(() => ({
 
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@amble/plugin/client", () => ({
+  useAgents: () => [],
+  useComposers: () => [],
+  useWorkspaceLayout: () => null,
   useRpc: (contract: { name: string }) => async (input: unknown) => {
     fixture.calls.push({ name: contract.name, input });
     const handler = fixture.handlers[contract.name];

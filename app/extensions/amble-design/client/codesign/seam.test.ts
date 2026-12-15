@@ -17,6 +17,7 @@ function seam(calls: { operation: string; input: Record<string, unknown> }[] = [
     scope: { projectId: "p", workspaceId: "w" },
     workspaceName: "Sample",
     starterHtml: "<!doctype html>",
+    language: "es-MX",
     exportDesign: async () => {},
     openExternal: () => {},
     rpc: async (operation, input) => {
@@ -56,6 +57,11 @@ describe("window.codesign", () => {
     expect((await api.files.read("landing", "index.html")).content).toBe("<h1>one</h1>");
     await expect(api.snapshots.checkWorkspaceFolder("landing")).resolves.toEqual({ exists: true });
     await expect(api.files.read("landing", "../secret")).rejects.toThrow("ENOENT");
+  });
+
+  it("reports the computer's language, so the interface can translate itself", async () => {
+    const api = seam().api as unknown as { locale: { getCurrent(): Promise<string> } };
+    await expect(api.locale.getCurrent()).resolves.toBe("es-MX");
   });
 
   it("writes through the revision-checked operation and refuses a stale write", async () => {
@@ -100,7 +106,7 @@ describe("window.codesign", () => {
       () => api.pickInputFiles(),
       () => api.generate({}),
     ]) {
-      await expect(call()).rejects.toThrow("CODESIGN_HANDLED_BY_AMBLE");
+      await expect(call()).rejects.toThrow("Amble handles this");
     }
     expect(typeof api.settings.onSomething(() => {})).toBe("function");
   });
