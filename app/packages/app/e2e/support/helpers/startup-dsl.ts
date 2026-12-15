@@ -186,7 +186,24 @@ class StartupAssertions {
 
   async expectsNoSavedHostErrorStatus(): Promise<this> {
     await expect(this.page.getByText("Connection error", { exact: true })).toHaveCount(0);
-    await expect(this.page.getByText("Offline", { exact: true })).toHaveCount(0);
+    // The reconnect target is unreachable on purpose, so the computers button and the
+    // computers list name it Offline once the connection is refused. What must not
+    // appear is an error status anywhere else in the shell.
+    await expect
+      .poll(() =>
+        this.page.evaluate(
+          () =>
+            Array.from(document.querySelectorAll("*")).filter(
+              (node) =>
+                node.children.length === 0 &&
+                node.textContent?.trim() === "Offline" &&
+                !node.closest(
+                  '[data-testid="sidebar-hosts-trigger"], [data-testid^="sidebar-host-row-"]',
+                ),
+            ).length,
+        ),
+      )
+      .toBe(0);
     return this;
   }
 
