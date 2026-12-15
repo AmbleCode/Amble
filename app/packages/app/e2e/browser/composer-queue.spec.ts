@@ -25,6 +25,7 @@ import {
   queueGrip,
   queuedRow,
   queuedRows,
+  reloadUntilRowVisible,
   queueMessage,
   queuePausedNotice,
   queueThroughHost,
@@ -70,10 +71,7 @@ test.describe("Composer queue", () => {
       await test.step("the row is still there after a reload", async () => {
         // The queue lives on the host. A reload that races the reconnect can come back before the
         // host has answered, so a second load must still find the row.
-        await expect(async () => {
-          await page.reload();
-          await expect(queuedRow(page, revised)).toBeVisible({ timeout: 20_000 });
-        }).toPass({ timeout: 70_000, intervals: [0] });
+        await reloadUntilRowVisible(page, revised);
         await expect(queuedRows(page)).toHaveCount(1);
       });
 

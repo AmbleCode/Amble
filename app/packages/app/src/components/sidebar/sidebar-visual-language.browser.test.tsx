@@ -248,6 +248,22 @@ document.body.append(container);
 const root = createRoot(container);
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
+function SidebarSheetProviders() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <PortalProvider>
+        <BottomSheetModalProvider>
+          <SheetHostScope enabled>
+            <SidebarModelProvider>
+              <LeftSidebar active desktopOverlay={false} />
+            </SidebarModelProvider>
+          </SheetHostScope>
+        </BottomSheetModalProvider>
+      </PortalProvider>
+    </GestureHandlerRootView>
+  );
+}
+
 async function render(width: number, theme: "dark" | "light") {
   fixture.theme = theme;
   const background =
@@ -262,17 +278,7 @@ async function render(width: number, theme: "dark" | "light") {
           <QueryClientProvider client={queryClient}>
             <KeyboardActionDispatcherProvider>
               <ToastProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <PortalProvider>
-                    <BottomSheetModalProvider>
-                      <SheetHostScope enabled>
-                        <SidebarModelProvider>
-                          <LeftSidebar active desktopOverlay={false} />
-                        </SidebarModelProvider>
-                      </SheetHostScope>
-                    </BottomSheetModalProvider>
-                  </PortalProvider>
-                </GestureHandlerRootView>
+                <SidebarSheetProviders />
               </ToastProvider>
             </KeyboardActionDispatcherProvider>
           </QueryClientProvider>

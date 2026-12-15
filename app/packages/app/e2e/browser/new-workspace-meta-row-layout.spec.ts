@@ -45,6 +45,12 @@ function measureControlRightEdges(controls: HTMLElement[]) {
   return measurements;
 }
 
+function rightmostEdge(controls: Array<{ right: number }>): number {
+  let edge = -Infinity;
+  for (const control of controls) edge = Math.max(edge, control.right);
+  return edge;
+}
+
 function verticalCenter(box: { y: number; height: number } | null): number {
   expect(box).not.toBeNull();
   return box!.y + box!.height / 2;
@@ -290,7 +296,7 @@ test.describe("New workspace metadata row layout", () => {
         const controls = await metadataRow
           .getByRole("button")
           .evaluateAll(measureControlRightEdges);
-        return Math.max(...controls.map((control) => control.right));
+        return rightmostEdge(controls);
       })
       .toBeLessThanOrEqual(320);
     await openStartingRefPicker(page);

@@ -281,10 +281,10 @@ export async function expectTerminalCursor(
             (frame, index) => index > 0 && (frame.width === 0) !== (frames[index - 1]!.width === 0),
           ).length;
         const watchStart = performance.now();
-        while (
+        const stillWatching = () =>
           performance.now() - watchStart < 1800 ||
-          (expectBlink && performance.now() - watchStart < 6000 && changes() < 2)
-        ) {
+          (expectBlink && performance.now() - watchStart < 6000 && changes() < 2);
+        while (stillWatching()) {
           await new Promise((resolve) => setTimeout(resolve, 100));
         }
       } finally {
