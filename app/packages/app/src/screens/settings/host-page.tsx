@@ -53,7 +53,6 @@ import {
 } from "@/runtime/host-runtime";
 import { HostOptionsCard } from "./host-options-card";
 import { HostPermissionOptionsCard } from "./host-permission-options";
-import { SandboxToolsSettingsSection } from "@/features/safety/sandbox-tools";
 import { AgentProtectionsSettingsSection } from "@/features/safety/agent-protections";
 import { RemoteDesktopSection } from "./remote-desktop-section";
 import { DesktopSettings } from "@/features/remote-desktop/whole-desktop";
@@ -494,7 +493,6 @@ export function HostDaemonPage({ serverId }: { serverId: string }) {
       <HostOptionsCard serverId={serverId} />
 
       <HostPermissionOptionsCard serverId={serverId} />
-      <SandboxToolsSettingsSection serverId={serverId} />
 
       <AgentProtectionsSettingsSection serverId={serverId} />
 

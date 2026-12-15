@@ -27,6 +27,7 @@ export interface SandboxToolsSessionPorts {
 
 function toSettings(config: SandboxToolsConfig): SandboxToolsSettings {
   return {
+    enabled: config.enabled,
     mode: config.mode,
     scope: config.scope,
     backend: config.backend,

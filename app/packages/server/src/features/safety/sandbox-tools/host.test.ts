@@ -18,7 +18,7 @@ describe("sandbox tools host", () => {
     const nonMain = createSandboxToolsHost({
       home: "/h",
       manager,
-      readConfig: () => SandboxToolsConfigSchema.parse({ mode: "non-main" }),
+      readConfig: () => SandboxToolsConfigSchema.parse({ enabled: true, mode: "non-main" }),
     });
     expect(nonMain.forSession(session)).toBeNull();
     expect(nonMain.forSession({ ...session, isMain: false })).not.toBeNull();
@@ -28,7 +28,7 @@ describe("sandbox tools host", () => {
     const host = createSandboxToolsHost({
       home: "/h",
       manager: {} as SandboxManager,
-      readConfig: () => SandboxToolsConfigSchema.parse({ mode: "all" }),
+      readConfig: () => SandboxToolsConfigSchema.parse({ enabled: true, mode: "all" }),
     });
     const tools = host.forSession(session)!;
     for (const name of [
@@ -50,7 +50,7 @@ describe("sandbox tools host", () => {
     const host = createSandboxToolsHost({
       home: "/h",
       manager: { ensure } as unknown as SandboxManager,
-      readConfig: () => SandboxToolsConfigSchema.parse({ mode: "all" }),
+      readConfig: () => SandboxToolsConfigSchema.parse({ enabled: true, mode: "all" }),
     });
     await expect(host.forSession(session)!.executeTool("read_file", { path: "x" })).rejects.toThrow(
       "no engine",

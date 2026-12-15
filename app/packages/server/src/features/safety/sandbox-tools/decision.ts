@@ -12,9 +12,10 @@ export interface SandboxSessionInfo {
 
 /** Whether this session's Amble-run tools go into a container. Pure; reads nothing. */
 export function shouldSandbox(
-  config: Pick<SandboxToolsConfig, "mode">,
+  config: Pick<SandboxToolsConfig, "mode" | "enabled">,
   session: Pick<SandboxSessionInfo, "isMain">,
 ): boolean {
+  if (!config.enabled) return false;
   if (config.mode === "all") return true;
   if (config.mode === "non-main") return !session.isMain;
   return false;

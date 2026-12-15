@@ -78,10 +78,14 @@ describe("sandbox tools config", () => {
 
 describe("sandbox decision", () => {
   it("applies the mode to main and non-main sessions", () => {
-    expect(shouldSandbox({ mode: "off" }, { isMain: false })).toBe(false);
-    expect(shouldSandbox({ mode: "non-main" }, { isMain: true })).toBe(false);
-    expect(shouldSandbox({ mode: "non-main" }, { isMain: false })).toBe(true);
-    expect(shouldSandbox({ mode: "all" }, { isMain: true })).toBe(true);
+    expect(shouldSandbox({ enabled: true, mode: "off" }, { isMain: false })).toBe(false);
+    expect(shouldSandbox({ enabled: true, mode: "non-main" }, { isMain: true })).toBe(false);
+    expect(shouldSandbox({ enabled: true, mode: "non-main" }, { isMain: false })).toBe(true);
+    expect(shouldSandbox({ enabled: true, mode: "all" }, { isMain: true })).toBe(true);
+  });
+
+  it("does nothing while the Alpha switch is off", () => {
+    expect(shouldSandbox({ enabled: false, mode: "all" }, { isMain: false })).toBe(false);
   });
 
   it("keys containers by scope", () => {

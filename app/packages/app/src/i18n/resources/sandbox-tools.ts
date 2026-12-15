@@ -4,6 +4,13 @@ import type { SupportedLocale } from "../locales";
 // contained and what is not. Other languages show this copy until they are translated.
 const en = {
   title: "Sandboxed agent tools",
+  alpha: "Alpha",
+  enable: {
+    label: "Use sandboxed agent tools",
+    hint: "Off by default. While this is off, nothing about how agents run changes.",
+  },
+  covered:
+    "Contained: Amble AI and remote-model agents run their Amble file and shell tools in the container. Not contained: agents that run inside a provider’s own app, such as Claude and Codex, because they run their own tools.",
   hint: "Run an agent’s Amble file and shell tools in a Docker or Podman container instead of directly on this computer. Tools that run inside a provider’s own app, such as Claude or Codex, are not contained.",
   status: {
     loading: "Loading this computer’s setting…",

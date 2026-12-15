@@ -20,6 +20,7 @@ export const SandboxToolsExtraFolderSchema = z.object({
 });
 
 export const SandboxToolsSettingsSchema = z.object({
+  enabled: z.boolean(),
   mode: SandboxToolsModeSchema,
   scope: SandboxToolsScopeSchema,
   backend: SandboxToolsBackendSchema,

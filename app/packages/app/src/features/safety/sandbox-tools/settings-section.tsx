@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { useHostFeature } from "@/runtime/host-features";
@@ -7,6 +7,8 @@ import { useSessionStore } from "@/stores/session-store";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Switch } from "@/components/ui/switch";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { settingsStyles } from "@/styles/settings";
 import type { SandboxToolsSettings, SandboxToolsSnapshot } from "@getpaseo/protocol/sandbox-tools";
@@ -111,12 +113,34 @@ function Connected({
     setForm((previous) => (previous ? { ...previous, ...patch } : previous));
   }, []);
 
+  const alphaLabel = t("sandboxTools.alpha");
+  const alphaBadge = useMemo(() => <StatusBadge label={alphaLabel} />, [alphaLabel]);
   const statusKey = sandboxToolsStatus(snapshot, failed);
   const message = saveFailed
     ? t("sandboxTools.status.saveFailed")
     : saved
       ? t("sandboxTools.status.saved")
       : t(`sandboxTools.status.${statusKey}`);
+  const toggle = useCallback(
+    async (enabled: boolean) => {
+      if (!snapshot || pending) return;
+      const current = ++generation.current;
+      setPending(true);
+      setSaveFailed(false);
+      try {
+        const next = await client.sandboxTools.set({ ...snapshot.settings, enabled });
+        if (generation.current !== current) return;
+        setSnapshot(next.snapshot);
+        setForm(formFromSettings(next.snapshot.settings));
+      } catch {
+        if (generation.current === current) setSaveFailed(true);
+      } finally {
+        if (generation.current === current) setPending(false);
+      }
+    },
+    [client, pending, snapshot],
+  );
+
   const hasError = failed || saveFailed || statusKey === "invalid" || statusKey === "engineNone";
 
   const rows = (
@@ -125,6 +149,9 @@ function Connected({
         <View style={settingsStyles.rowContent}>
           <Text style={settingsStyles.rowTitle}>{t("sandboxTools.title")}</Text>
           <Text style={settingsStyles.rowHint}>{t("sandboxTools.hint")}</Text>
+          <Text style={settingsStyles.rowHint} testID="sandbox-tools-covered">
+            {t("sandboxTools.covered")}
+          </Text>
           <Text
             testID="sandbox-tools-status"
             style={hasError ? settingsStyles.rowError : settingsStyles.rowHint}
@@ -133,8 +160,17 @@ function Connected({
             {message}
           </Text>
         </View>
+        {snapshot ? (
+          <Switch
+            value={snapshot.settings.enabled}
+            onValueChange={(on) => void toggle(on)}
+            disabled={pending}
+            accessibilityLabel={t("sandboxTools.enable.label")}
+            testID="sandbox-tools-enabled"
+          />
+        ) : null}
       </View>
-      {form ? (
+      {form && snapshot?.settings.enabled ? (
         <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
           <View style={settingsStyles.rowContent}>
             <Field label={t("sandboxTools.mode.label")}>
@@ -224,7 +260,7 @@ function Connected({
   );
   if (renderRows) return renderRows(rows);
   return (
-    <SettingsSection title={t("sandboxTools.title")} heading={false}>
+    <SettingsSection title={t("sandboxTools.title")} trailing={alphaBadge}>
       <View style={settingsStyles.card}>{rows}</View>
     </SettingsSection>
   );

@@ -56,6 +56,7 @@ describe.skipIf(!engineAvailable())("sandbox tools in a real container", () => {
 
   it("runs commands with no network and writes through a read-write workspace", async () => {
     const config = SandboxToolsConfigSchema.parse({
+      enabled: true,
       mode: "all",
       image: "alpine:3",
       workspaceAccess: "rw",
@@ -82,7 +83,7 @@ describe.skipIf(!engineAvailable())("sandbox tools in a real container", () => {
   }, 180_000);
 
   it("rebuilds the container when the configuration changes", async () => {
-    const base = { mode: "all", image: "alpine:3", workspaceAccess: "rw" } as const;
+    const base = { enabled: true, mode: "all", image: "alpine:3", workspaceAccess: "rw" } as const;
     const first = await manager.ensure(SandboxToolsConfigSchema.parse(base), session);
     const second = await manager.ensure(
       SandboxToolsConfigSchema.parse({ ...base, env: { MARK: "2" } }),

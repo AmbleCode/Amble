@@ -47,6 +47,7 @@ export function settingsFromForm(
   }
   const setupCommand = form.setupCommand.trim();
   return {
+    enabled: saved.enabled,
     mode: form.mode,
     scope: form.scope,
     backend: saved.backend,

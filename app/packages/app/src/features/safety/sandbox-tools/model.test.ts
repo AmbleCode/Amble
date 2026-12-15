@@ -3,6 +3,7 @@ import type { SandboxToolsSettings } from "@getpaseo/protocol/sandbox-tools";
 import { formFromSettings, sandboxToolsStatus, settingsFromForm } from "./model";
 
 const saved: SandboxToolsSettings = {
+  enabled: true,
   mode: "off",
   scope: "agent",
   backend: "podman",

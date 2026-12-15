@@ -27,6 +27,7 @@ function setup(canManage = true) {
 }
 
 const settings = {
+  enabled: true,
   mode: "non-main" as const,
   scope: "session" as const,
   backend: "auto" as const,
