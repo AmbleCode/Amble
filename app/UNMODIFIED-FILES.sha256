@@ -1949,7 +1949,6 @@ ccfd02407072ed8e160917ccdaf1bd21fb0aa2eafa2c580fa2c928373a2c119d  app/packages/a
 525350f26ae59a840a466e5837ed46163062a2fa30045084f3cee6913a3e0315  app/packages/app/src/plugins/command-center/context.ts
 fb4ba914cf4da6896e6b990644511690306b2234d47e984c85b5eefea00185d1  app/packages/app/src/plugins/command-center/contributions.test.ts
 73603613e4d4eda2af28cc345a96dccd0040585325f31477a6612002a651d8e9  app/packages/app/src/plugins/command-center/contributions.ts
-8172f9bd28bf4097ad3c0013fbc41787fadf9dd6718baee0377f20bc2bc47680  app/packages/app/src/plugins/command-center/registration.tsx
 188135c18b4eb2cb1cd5f2b76f405f2766128ed400bc3c4bd54cfe5d20cae5e1  app/packages/app/src/plugins/composer-items/index.tsx
 9e2cb383915739a6b45be9c33d9d51aa72233a2f6ccf6fd351b7d85970e57ab9  app/packages/app/src/plugins/composer-items/model.test.ts
 8b1da262585cefd612af4c1666fab4193188478d67b0613da4c2c8cce162bebe  app/packages/app/src/plugins/composer-items/model.ts
