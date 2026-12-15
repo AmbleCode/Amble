@@ -9436,13 +9436,20 @@ describe("Codex app-server provider", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(retained.size).toBe(0);
       expect(stopped).toBe(false);
-      expect(
-        appServer.requests().filter((entry) => entry.method === "turn/interrupt"),
-      ).toHaveLength(0);
+      // Codex takes an interrupt without an ID while a turn is still starting.
+      const interrupts = () =>
+        appServer
+          .requests()
+          .filter((entry) => entry.method === "turn/interrupt")
+          .map((entry) => entry.params);
+      await appServer.waitForRequest("turn/interrupt");
+      expect(interrupts()).toEqual([{ threadId: "thread-1", turnId: "" }]);
 
+      // The turn starts anyway, so it is interrupted again by name.
       appServer.startsTurn({ threadId: "thread-1", turnId: "native-delayed" });
-      const interrupted = await appServer.waitForRequest("turn/interrupt");
-      expect(interrupted).toMatchObject({ threadId: "thread-1", turnId: "native-delayed" });
+      await vi.waitFor(() =>
+        expect(interrupts()).toContainEqual({ threadId: "thread-1", turnId: "native-delayed" }),
+      );
       appServer.completeTurn({ threadId: "thread-1", status: "interrupted" });
       await expect(stop).resolves.toEqual({ status: "settled" });
       expect(
