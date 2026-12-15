@@ -124,6 +124,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "reactions",
   "computerControl",
   "agentBrowserPreview",
+  "agentDesktopPreview",
   "botsLiveVoice",
   "botsKnowledge",
   "credentialPool",
