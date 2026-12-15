@@ -37,6 +37,7 @@ import {
   DetachedPanelsReturnButton,
   openDetachedWorkspaceTab,
   reattachWorkspaceTabs,
+  removeMovedTab,
   useWorkspaceFileSplitDragging,
   useWorkspaceWindowTabDragging,
 } from "@/workspace-tabs";
@@ -1266,10 +1267,13 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  // The wide header has a Share app button; compact layouts reach the same sheet from the ⋯ menu.
+  // Compact layouts reach Shared Content from the ⋯ menu.
+  const hostName = useWorkspaceHostName(normalizedServerId);
   const shareApp = useShareAppSheet({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
+    hostName,
+    sharedContent: true,
   });
   const openShareApp =
     isMobile && shareApp.canShare && shareApp.hasApp ? shareApp.openSheet : undefined;
@@ -1488,7 +1492,6 @@ function WorkspaceScreenContent({
     serverId: normalizedServerId,
     workspaceId: normalizedWorkspaceId,
   });
-  const hostName = useWorkspaceHostName(normalizedServerId);
   const workspaceRouteState = useResolvedWorkspaceRouteState({
     serverId: normalizedServerId,
     hostName,
@@ -2466,11 +2469,7 @@ function WorkspaceScreenContent({
           tab,
           fileDraft,
           returnPlacement: { paneId: pane.id, index: pane.tabIds.indexOf(tabId) },
-          removeSource: () => {
-            if (tab.target.kind === "agent")
-              hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-            closeWorkspaceTab(persistenceKey, tabId);
-          },
+          removeSource: () => removeMovedTab(persistenceKey, tab),
           restoreSource: () =>
             restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tabId)),
         };
@@ -2498,15 +2497,7 @@ function WorkspaceScreenContent({
         cancelDetachedWorkspaceDestination(destinationToken);
       }
     },
-    [
-      hideWorkspaceAgent,
-      normalizedServerId,
-      normalizedWorkspaceId,
-      persistenceKey,
-      restoreMovedTab,
-      t,
-      toast,
-    ],
+    [normalizedServerId, normalizedWorkspaceId, persistenceKey, restoreMovedTab, t, toast],
   );
 
   const handleReattachPanels = useCallback(async () => {
@@ -2531,11 +2522,7 @@ function WorkspaceScreenContent({
         tab,
         fileDraft,
         modifiedWithoutDraft: attributes.modified && !fileDraft?.draft,
-        removeSource: () => {
-          if (tab.target.kind === "agent")
-            hideWorkspaceAgent(persistenceKey, tab.target.agentId, { source: "move" });
-          closeWorkspaceTab(persistenceKey, tab.tabId);
-        },
+        removeSource: () => removeMovedTab(persistenceKey, tab),
         restoreSource: () =>
           restoreMovedTab(persistenceKey, tab, pane.id, pane.tabIds.indexOf(tab.tabId)),
       };
@@ -2564,15 +2551,7 @@ function WorkspaceScreenContent({
     } catch {
       toast.error(t("workspace.tabs.toasts.failedToReattach"));
     }
-  }, [
-    persistenceKey,
-    normalizedServerId,
-    normalizedWorkspaceId,
-    hideWorkspaceAgent,
-    restoreMovedTab,
-    toast,
-    t,
-  ]);
+  }, [persistenceKey, normalizedServerId, normalizedWorkspaceId, restoreMovedTab, toast, t]);
 
   const confirmDiscardModifiedTab = useCallback(
     async (tabId: string): Promise<boolean> => {
@@ -3972,7 +3951,9 @@ function WorkspaceScreenContent({
           <ShareAppButton
             serverId={normalizedServerId}
             workspaceId={normalizedWorkspaceId}
-            label={t("workspace.header.actions.shareApp")}
+            label={t("sharedContent.title")}
+            hostName={hostName}
+            sharedContent
           />
         ) : null}
         {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
@@ -3995,6 +3976,7 @@ function WorkspaceScreenContent({
       workspaceActionsInBar,
       isMobile,
       previewPicker.trigger,
+      hostName,
       t,
     ],
   );
@@ -4498,7 +4480,8 @@ function WorkspaceScreenContent({
     return (
       <ExplorerFrame
         presentation={isMobile ? "overlay" : "dock"}
-        isWorkspaceActive={isRouteFocused}
+        // A beside workspace keeps its Explorer live while the other one has focus.
+        isWorkspaceActive={isRouteVisible}
         persistenceKey={persistenceKey}
         isOpen={isExplorerSidebarShowing && !desktopFocusModeEnabled}
         minWidth={explorerMinWidth}
@@ -4515,7 +4498,7 @@ function WorkspaceScreenContent({
     uiTabs,
     normalizedServerId,
     normalizedWorkspaceId,
-    isRouteFocused,
+    isRouteVisible,
     isPaneRouteFocused,
     effectivePaneFocusSuspended,
     isExplorerSidebarShowing,

@@ -60,6 +60,14 @@ export function withToggle(
   return DEVICE_TOGGLES.filter((item) => next.has(item));
 }
 
+/** Every choice by name, with whether this device has it. */
+export function toggleStates(stored: readonly string[]) {
+  return DEVICE_TOGGLES.map((toggle) => ({
+    label: COPY[toggle].label,
+    allowed: stored.includes(toggle),
+  }));
+}
+
 export function toggleSummary(stored: readonly string[]): string {
   const names = stored.filter(isToggle).map((toggle) => COPY[toggle].label);
   return names.length ? names.join(", ") : "Nothing this version knows about";

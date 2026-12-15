@@ -14,7 +14,7 @@ import { useHosts } from "@/runtime/host-runtime";
 import { describeConnectionFailure } from "@/utils/connection-failure";
 import { updateSavedPairings } from "@/features/pairing/client-identity/ui";
 import { AccessManagement, type RunAccessAction } from "./access-management";
-import { OwnerDeviceInvitationForm, PairedDevicesHeader } from "./access-overview";
+import { OwnerDeviceInvitationForm } from "./access-overview";
 import type { PairedEntry, UserTarget } from "./batch-access";
 import { managePairedOwnerHost } from "./owner-host-manager";
 import {
@@ -324,19 +324,18 @@ function RemotePairDeviceAccessForHost({
         </View>
       </AdaptiveModalSheet>
       {!addOpen ? status : null}
-      <PairedDevicesHeader busy={busy} refreshing={refreshing} onRefresh={refreshPressed} />
-      {loadState === "loaded" ? (
-        <AccessManagement
-          entries={entries}
-          targets={noTargets}
-          busy={busy}
-          run={run}
-          refresh={refresh}
-          revoke={revoke}
-          setToggles={togglesSupported ? setDeviceToggles : undefined}
-        />
-      ) : null}
-      {loadState === "loading" ? <Text style={styles.hint}>Loading paired devices…</Text> : null}
+      <AccessManagement
+        entries={entries}
+        targets={noTargets}
+        busy={busy}
+        run={run}
+        refresh={refresh}
+        revoke={revoke}
+        setToggles={togglesSupported ? setDeviceToggles : undefined}
+        loadState={loadState}
+        refreshing={refreshing}
+        onRefresh={refreshPressed}
+      />
     </View>
   );
 }

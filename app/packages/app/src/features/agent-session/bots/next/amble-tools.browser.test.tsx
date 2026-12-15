@@ -1,4 +1,4 @@
-// Amble's own tools in Bots: Scheduled & activity, Memories & research, Spaces, a live call and
+// Amble's own tools in Bots: Scheduled & activity, Memories & research, Spaces and
 // Backups, each with its own opener. Each page is the existing one, so only what opens them, what
 // they are given and that nothing else is sent is proved here.
 import React, { act } from "react";
@@ -67,10 +67,6 @@ vi.mock("../utility-pages", () => ({
     return React.createElement("div", { "data-testid": `fake-utility-${props.kind}` });
   },
 }));
-vi.mock("../call-panel", () => ({
-  BotsCallPanel: (props: { dot: { name: string } | null }) =>
-    React.createElement("div", { "data-testid": "fake-call-panel" }, props.dot?.name ?? ""),
-}));
 vi.mock("../utility-pages/ports", () => ({
   loadBotsSchedules: async () => null,
   loadBotsMemories: async () => null,
@@ -123,7 +119,7 @@ function openerButtons(openers: AmbleToolOpeners) {
   );
 }
 
-async function mount(botId: string | null, request?: AmbleToolRequest) {
+async function mount(request?: AmbleToolRequest) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const container = document.createElement("div");
   document.body.append(container);
@@ -141,13 +137,7 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
   };
   await act(async () =>
     root.render(
-      <AmbleTools
-        data={dataWith()}
-        botId={botId}
-        request={request}
-        trigger={openerButtons}
-        {...calls}
-      />,
+      <AmbleTools data={dataWith()} request={request} trigger={openerButtons} {...calls} />,
     ),
   );
   cleanup = async () => {
@@ -159,7 +149,7 @@ async function mount(botId: string | null, request?: AmbleToolRequest) {
 
 describe("Amble's tools in the new layout", () => {
   it("opens Scheduled & activity and Memories & research on the shared reads", async () => {
-    const calls = await mount("writer");
+    const calls = await mount();
     await page.getByTestId("open-activity").click();
     await expect
       .poll(() => document.querySelector('[data-testid="fake-utility-activity"]'))
@@ -181,42 +171,37 @@ describe("Amble's tools in the new layout", () => {
     expect(calls.showBotsSettings).not.toHaveBeenCalled();
   });
 
-  it("calls the Bot in view, and offers no call without one", async () => {
-    await mount("writer");
-    await page.getByTestId("open-call").click();
-    await expect.element(page.getByTestId("fake-call-panel")).toBeVisible();
-    expect(document.querySelector('[data-testid="fake-call-panel"]')?.textContent).toBe("Writer");
-    await cleanup?.();
-    cleanup = null;
-    await mount(null);
+  it("offers no call here: a call starts from one Bot's chat", async () => {
+    await mount();
     expect(document.querySelector('[data-testid="open-call"]')).toBeNull();
+    expect(document.querySelector('[data-testid="open-spaces"]')).not.toBeNull();
   });
 
   it("opens Spaces in place", async () => {
-    await mount("writer");
+    await mount();
     await page.getByTestId("open-spaces").click();
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
   });
 
   it("opens a Space and page a link names in the Spaces place, selecting them first", async () => {
-    await mount("writer", { tool: "spaces", spaceId: "notes", pageId: "plan", key: 1 });
+    await mount({ tool: "spaces", spaceId: "notes", pageId: "plan", key: 1 });
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
     expect(seen.selected).toEqual({ space: "notes", page: "plan" });
   });
 
   it("opens no place for a Space link this device does not hold", async () => {
-    await mount("writer", { tool: "spaces", spaceId: "gone", key: 1 });
+    await mount({ tool: "spaces", spaceId: "gone", key: 1 });
     expect(document.querySelector('[data-testid="fake-spaces-place"]')).toBeNull();
     expect(seen.selected).toBeNull();
   });
 
   it("opens the project a heading names in the Projects place", async () => {
-    await mount("writer", { tool: "projects", projectId: "launch", key: 1 });
+    await mount({ tool: "projects", projectId: "launch", key: 1 });
     await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
   });
 
   it("opens Backups, connections and advanced in place", async () => {
-    await mount("writer");
+    await mount();
     await page.getByTestId("open-backups").click();
     await expect.element(page.getByTestId("fake-backups-place")).toBeInTheDocument();
   });

@@ -8,6 +8,7 @@ import { writeUploadedImage } from "../../file-upload/index.js";
 import {
   createAgentMessageDelivery,
   createMemoryAgentMessageQueueStore,
+  defaultAgentReplyBehavior,
   parseAgentMessages,
   type AgentMessageQueueStore,
 } from "./index.js";
@@ -3923,3 +3924,66 @@ test("a moved message is delivered in its new place", async () => {
   expect(recipient.received).toEqual(["third"]);
   await recipient.delivery.close();
 });
+
+test.each([
+  { name: "interrupts a running turn", permission: false, source: "agent-notification" },
+  { name: "waits out a permission request", permission: true, source: "agent-notification" },
+  { name: "still honors an agent's own interrupt", permission: true, source: "agent-message" },
+])("an interrupting report $name", async ({ permission, source }) => {
+  const clock = createClock();
+  const sent: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
+  let running = true;
+  let notify!: (recipientId: string) => void;
+  const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
+    schedule: clock.schedule,
+    isRunning: () => running,
+    canSteer: () => true,
+    hasPendingPermission: () => permission,
+    subscribe: (listener) => {
+      notify = listener;
+      return () => {};
+    },
+    dispatch: async (request) => {
+      sent.push(request);
+      return "turn_started";
+    },
+    onError: (error) => {
+      throw error;
+    },
+  });
+  const receipt = await delivery.enqueue({
+    recipientId: "parent",
+    messageId: "report",
+    text: "Worker finished",
+    source:
+      source === "agent-notification"
+        ? { kind: "agent-notification", agentId: "worker", event: "finished" }
+        : { kind: "agent-message", agentId: "worker" },
+    activeTurnBehavior: "interrupt",
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  const waits = permission && source === "agent-notification";
+  expect(sent.map((request) => request.activeTurnBehavior)).toEqual(waits ? [] : ["interrupt"]);
+  if (waits) {
+    running = false;
+    notify("parent");
+    clock.advance(2000);
+    await receipt.dispatched;
+    expect(sent).toMatchObject([{ idleOnly: true }]);
+  }
+  await delivery.close();
+});
+
+test.each([
+  { setting: undefined, permission: false, expected: "steer" },
+  { setting: "queue", permission: false, expected: "queue" },
+  { setting: "steer", permission: true, expected: "steer" },
+  { setting: "interrupt", permission: false, expected: "interrupt" },
+  { setting: "interrupt", permission: true, expected: "queue" },
+] as const)(
+  "an agent message that names no behavior: setting $setting, permission $permission",
+  ({ setting, permission, expected }) => {
+    expect(defaultAgentReplyBehavior(setting, permission)).toBe(expected);
+  },
+);

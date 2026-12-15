@@ -1,4 +1,5 @@
 import { test, expect } from "../support/fixtures";
+import { waitForWorkspaceTabsVisible } from "../support/helpers/workspace-tabs";
 
 test.setTimeout(180_000);
 
@@ -61,6 +62,8 @@ test("independent devices receive existing and new chats, and a tab close archiv
     await other.route(/:(6767)\b/, (route) => route.abort());
     await other.routeWebSocket(/:(6767)\b/, (socket) => socket.close());
     await other.goto(page.url());
+    // A second browser loads the app from nothing before it can show any tab.
+    await waitForWorkspaceTabsVisible(other);
     await expect(chatTab(other, first.id)).toBeVisible();
     await expect(chatTab(other, second.id)).toBeVisible();
 

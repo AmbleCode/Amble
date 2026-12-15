@@ -96,7 +96,7 @@ export function useNewBotComputer(): NewBotComputer {
       {problem ? (
         <Description className="text-danger">{problem}</Description>
       ) : (
-        <Description>{"The Bot's chats, files and schedules stay on this computer."}</Description>
+        <Description>{"Chats, files and schedules stay here."}</Description>
       )}
     </TextField>
   ) : null;

@@ -1,36 +1,7 @@
-import { RefreshCw } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
-
-export function PairedDevicesHeader({
-  busy,
-  refreshing,
-  onRefresh,
-}: {
-  busy: boolean;
-  refreshing: boolean;
-  onRefresh: () => void;
-}) {
-  return (
-    <View style={styles.listHeader}>
-      <Text accessibilityRole="header" style={styles.heading}>
-        Paired Devices
-      </Text>
-      <Button
-        variant="outline"
-        size="sm"
-        leftIcon={RefreshCw}
-        loading={refreshing}
-        disabled={busy}
-        onPress={onRefresh}
-      >
-        Refresh devices
-      </Button>
-    </View>
-  );
-}
 
 export function OwnerDeviceInvitationForm({
   label,
@@ -78,14 +49,6 @@ export function OwnerDeviceInvitationForm({
 
 const styles = StyleSheet.create((theme) => ({
   stack: { gap: theme.spacing[3] },
-  listHeader: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: theme.spacing[3],
-    marginTop: theme.spacing[3],
-  },
   heading: { color: theme.colors.foreground, fontWeight: theme.fontWeight.semibold },
   text: { color: theme.colors.foreground },
   input: {

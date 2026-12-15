@@ -14,7 +14,7 @@ export {
   QueuedModeActorUnverifiedError,
   type AgentMessageDelivery,
 } from "./delivery.js";
-export type { AgentMessageBehavior } from "./guidance.js";
+export { defaultAgentReplyBehavior, type AgentMessageBehavior } from "./guidance.js";
 export {
   MAX_AGENT_QUEUE_DEPTH,
   type AgentMessageQueueStore,

@@ -6,7 +6,6 @@ import {
   DatabaseBackup,
   Library,
   MessagesSquare,
-  Phone,
   Settings,
 } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
@@ -57,8 +56,6 @@ export interface BotsNavigationTools {
   chats?(): void;
   /** Every Space. */
   spaces?(): void;
-  /** A live call with the Bot in view. */
-  call?(): void;
   /** Backups, connections and advanced. */
   backups?(): void;
 }
@@ -141,15 +138,6 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           icon={Library}
           onPress={tools.spaces}
           testID="bot-footer-spaces"
-        />
-      )}
-      {tools.call && (
-        <FooterAction
-          touch={touch}
-          label={bots.t("Live call")}
-          icon={Phone}
-          onPress={tools.call}
-          testID="bot-footer-call"
         />
       )}
       {tools.backups && (

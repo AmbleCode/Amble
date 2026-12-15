@@ -191,7 +191,7 @@ test.describe("Composer controls folding on a touch device", () => {
 test.describe("Folded model control on a phone", () => {
   // Wide enough for "Ten second stream" and "Low" side by side next to the three inline send
   // modes; narrower, they no longer fit.
-  test.use({ viewport: { width: 560, height: 844 }, isMobile: true, hasTouch: true });
+  test.use({ viewport: { width: 492, height: 844 }, isMobile: true, hasTouch: true });
   test.describe.configure({ timeout: 180_000 });
 
   test("hides the thinking label before the model label truncates", async ({ page }) => {
@@ -212,7 +212,7 @@ test.describe("Folded model control on a phone", () => {
       await expectNoFrameTruncatesModelBesideThinking(page);
 
       const sweep = await sweepModelTriggerLabels(page, {
-        from: 560,
+        from: 492,
         to: 280,
         step: 4,
         height: 844,
@@ -377,24 +377,25 @@ test.describe("Composer model and effort shortcuts", () => {
         await expectShortcutHint(page, thinkingControl(page, "High"), "Thinking mode");
       });
 
-      await test.step("Wrap from High to Low and advance to Medium", async () => {
+      await test.step("Wrap from High to Low", async () => {
         await cycleComposerEffort(page);
         await expect(thinkingControl(page, "Low")).toBeVisible();
-        await cycleComposerEffort(page);
-        await expect(thinkingControl(page, "Medium")).toBeVisible();
       });
 
       await test.step("Toggle the folded picker and cycle effort in a compact window", async () => {
-        await page.setViewportSize({ width: 560, height: 844 });
+        // The composer folds below 500px, where "Low" still fits beside the model and "Medium"
+        // does not.
+        await page.setViewportSize({ width: 492, height: 844 });
         const effortLabel = page.getByTestId("combined-model-selector-thinking-label");
-        await expect(effortLabel).toHaveText("Medium");
+        await expect(effortLabel).toHaveText("Low");
         await toggleModelPickerFromComposer(page);
         const drawerModelRow = page.getByTestId("agent-controls-model");
         await expect(drawerModelRow).toBeVisible();
         await page.keyboard.press(`${SHORTCUT_MOD}+Slash`);
         await expect(drawerModelRow).toBeHidden();
         await cycleComposerEffort(page);
-        await expect(effortLabel).toHaveText("High");
+        await page.setViewportSize({ width: 1280, height: 844 });
+        await expect(thinkingControl(page, "Medium")).toBeVisible();
       });
     } finally {
       await agent.cleanup();

@@ -150,6 +150,7 @@ test.each([
           />,
         ),
       );
+      await page.getByRole("button", { name: "Select", exact: true }).click();
       await page.getByRole("button", { name: "Select all", exact: true }).click();
       const summary = page.getByTestId("pair-device-selection-summary").element();
       const actions = page.getByTestId("pair-device-selection-actions").element();

@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet } from "react-native-unistyles";
 import { botsColor } from "../../tokens";
 import { Icon, type KitIcon } from "../../components/icon";
@@ -73,7 +74,7 @@ function Tab({ trigger, open }: { trigger: TriggerProps; open: boolean }) {
       aria-selected={open}
       disabled={!view}
       onPress={go}
-      style={[styles.tab, open ? styles.open : null]}
+      style={styles.tab}
     >
       <Icon icon={icon} size={16} color={open ? "foreground" : "muted-foreground"} />
       <Text variant="caption" tone={open ? "default" : "muted"} numberOfLines={1}>
@@ -93,6 +94,9 @@ function Tab({ trigger, open }: { trigger: TriggerProps; open: boolean }) {
 function NativeTabsRoot({ children }: { children?: ReactNode; [option: string]: unknown }) {
   const { stack } = useSharedNavigation();
   const root = stack[0]?.view;
+  // The bar sits on the window's bottom edge, so it keeps its tabs above the home indicator.
+  const { bottom } = useSafeAreaInsets();
+  const inset = useMemo(() => ({ paddingBottom: bottom }), [bottom]);
   const triggers: TriggerProps[] = [];
   Children.forEach(children, (child) => {
     if (isValidElement<TriggerProps>(child) && child.type === Trigger && !child.props.hidden) {
@@ -100,7 +104,7 @@ function NativeTabsRoot({ children }: { children?: ReactNode; [option: string]: 
     }
   });
   return (
-    <View accessibilityRole="tablist" style={styles.bar}>
+    <View accessibilityRole="tablist" style={[styles.bar, inset]}>
       {triggers.map((trigger) => (
         <Tab key={trigger.name} trigger={trigger} open={viewOfPath(trigger.name) === root} />
       ))}
@@ -133,7 +137,6 @@ const styles = StyleSheet.create((theme) => ({
     minHeight: 48,
     paddingVertical: theme.spacing[1.5],
   },
-  open: { backgroundColor: botsColor(theme, "frame-selected") },
   badge: {
     position: "absolute",
     top: theme.spacing[1],

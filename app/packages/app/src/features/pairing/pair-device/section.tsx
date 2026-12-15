@@ -26,7 +26,7 @@ import { ProjectAccessChoice } from "./project-choice";
 import { ConnectionSettingsPanel } from "./connection-settings";
 import { usePairDeviceAccessAvailable } from "./availability";
 import { AccessManagement, type RunAccessAction } from "./access-management";
-import { OwnerDeviceInvitationForm, PairedDevicesHeader } from "./access-overview";
+import { OwnerDeviceInvitationForm } from "./access-overview";
 import { PairingLinkQr } from "./invitation-qr";
 import { SelfHostedRemoteLink } from "./self-hosted-link";
 import {
@@ -155,6 +155,7 @@ export function LocalPairDeviceAccessSection({
     { title: string; shareLink: string }[]
   >([]);
   const [paired, setPaired] = useState<PairedEntry[]>([]);
+  const [loadState, setLoadState] = useState<"loading" | "loaded" | "failed">("loading");
   const [viewerMode, setViewerMode] = useState<ViewerMode>("single");
   const [limitedToggles, setLimitedToggles] = useState<DeviceToggle[]>([]);
   const deviceToggles = useDeviceToggleSupport(serverId, remoteOwner ?? null);
@@ -266,6 +267,7 @@ export function LocalPairDeviceAccessSection({
       })),
     ];
     setPaired(entries);
+    setLoadState("loaded");
     setOwnerPermissions(ownerState.permissions);
     setTargets(previewState.targets);
     setBuildDownloadsSupported(previewState.buildDownloadsSupported === true);
@@ -421,12 +423,13 @@ export function LocalPairDeviceAccessSection({
     setBusy(false);
     setRefreshing(false);
     void refresh().catch(() => {
-      if (generation.current === current)
-        setStatus(
-          services
-            ? "This computer's paired devices could not be loaded. Reconnect and refresh. (PAIR_DEVICE_HOST_UNAVAILABLE)"
-            : "The built-in host isn't reachable. Start the host so it shows Connected, then use Refresh devices and apps. (PAIR_DEVICE_HOST_UNAVAILABLE)",
-        );
+      if (generation.current !== current) return;
+      setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
+      setStatus(
+        services
+          ? "This computer's paired devices could not be loaded. Reconnect and refresh. (PAIR_DEVICE_HOST_UNAVAILABLE)"
+          : "The built-in host isn't reachable. Start the host so it shows Connected, then use Refresh devices and apps. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      );
     });
     return () => {
       generation.current = current + 1;
@@ -694,8 +697,10 @@ export function LocalPairDeviceAccessSection({
 
       <PairingStatus message={status} hidden={addOpen} testID="pair-device-status" />
 
-      <PairedDevicesHeader busy={busy} refreshing={refreshing} onRefresh={refreshPressed} />
       <AccessManagement
+        loadState={loadState}
+        refreshing={refreshing}
+        onRefresh={refreshPressed}
         entries={paired}
         targets={targets}
         busy={busy}

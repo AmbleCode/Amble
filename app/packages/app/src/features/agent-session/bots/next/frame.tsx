@@ -162,7 +162,6 @@ function BotsColumn({ openHome, openChats, tools, ...rest }: ColumnProps) {
         schedules: open?.activity,
         knowledge: open?.memories,
         spaces: open?.spaces,
-        call: open?.call,
         backups: open?.backups,
       }}
     />
@@ -185,7 +184,6 @@ function PhoneHome({
               schedules: open.activity,
               knowledge: open.memories,
               spaces: open.spaces,
-              call: open.call,
               backups: open.backups,
               settings: tools?.showBotsSettings,
             }
@@ -818,7 +816,6 @@ function FrameBody({
     tools: showBotsSettings
       ? {
           data,
-          botId: shownDotId,
           showBot,
           showMemory,
           showBotsSettings,
@@ -839,7 +836,7 @@ function FrameBody({
     openRoom,
     newBot,
     newProject,
-    openHome,
+    openHome: size === "compact" ? undefined : openHome,
     openChats,
   };
   const homePage = {

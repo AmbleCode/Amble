@@ -15,6 +15,7 @@ import path from "node:path";
 import { pipeline } from "node:stream";
 import { z } from "zod";
 import { isSharedItemTarget, sharedItemTargetName } from "./shared-item-target.js";
+import { sendSharedVideoPage } from "./shared-video-page.js";
 import type { PreviewHostDependencies } from "./host.js";
 import type { PreviewRuntime, PreviewTarget } from "./sessions.js";
 
@@ -71,6 +72,7 @@ export interface SharedContentAddons {
 export interface SharedContentDependencies {
   home: string;
   addons: SharedContentAddons;
+  hostName?: () => string | undefined;
   /** The project of a live workspace, or null when it cannot share. */
   projectIdFor(workspaceId: string): Promise<string | null>;
 }
@@ -348,7 +350,8 @@ export class SharedContentItems {
     if (request.method !== "GET" && request.method !== "HEAD")
       return void response.writeHead(405, { Allow: "GET, HEAD" }).end();
     const { pathname } = new URL(request.url ?? "/", "http://localhost");
-    if (pathname === "/") return sendPage(request, response, share.title);
+    if (pathname === "/")
+      return sendSharedVideoPage(request, response, share.title, this.dependencies.hostName?.());
     if (pathname === "/video") return sendFile(request, response, file, share);
     response.writeHead(404).end();
   }
@@ -366,34 +369,6 @@ function isLocalHost(host: string | undefined): boolean {
   if (!host) return false;
   const name = host.replace(/:\d+$/, "").replace(/^\[(.*)\]$/, "$1");
   return isIP(name) !== 0 || name === "localhost" || name.endsWith(".localhost");
-}
-
-const ESCAPES: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-};
-
-function sendPage(request: IncomingMessage, response: ServerResponse, title: string): void {
-  const safe = title.replace(/[&<>"]/g, (character) => ESCAPES[character]!);
-  const body = Buffer.from(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8">` +
-      `<meta name="viewport" content="width=device-width,initial-scale=1"><title>${safe}</title>` +
-      `<style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%}</style>` +
-      `</head><body><video src="video" controls playsinline preload="metadata" ` +
-      `controlslist="nodownload" aria-label="${safe}"></video></body></html>`,
-  );
-  response.writeHead(200, {
-    "Content-Type": "text/html; charset=utf-8",
-    "Content-Length": body.length,
-    // `script-src 'self'` serves only the hosted web viewer's own injected runtime; this page has
-    // no script, and this server has no script path.
-    "Content-Security-Policy":
-      "default-src 'none'; script-src 'self'; connect-src 'self'; media-src 'self'; " +
-      "style-src 'unsafe-inline'",
-  });
-  response.end(request.method === "HEAD" ? undefined : body);
 }
 
 /** One `bytes=` range. Anything else is answered with the whole file, as HTTP allows. */

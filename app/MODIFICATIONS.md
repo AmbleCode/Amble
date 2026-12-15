@@ -201,6 +201,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
+- `packages/app/e2e/browser/tool-call-overview-sheet.spec.ts`
 - `packages/app/e2e/browser/turn-collapse.spec.ts`
 - `packages/app/e2e/browser/usage-modal.spec.ts`
 - `packages/app/e2e/browser/usage-settings.spec.ts`
@@ -209,6 +210,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/workspace-archive-undo.spec.ts`
 - `packages/app/e2e/browser/workspace-draft-thinking-preferences.spec.ts`
 - `packages/app/e2e/browser/workspace-focus-mode.spec.ts`
+- `packages/app/e2e/browser/workspace-model-regressions.spec.ts`
 - `packages/app/e2e/browser/workspace-navigation-regression.spec.ts`
 - `packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts`
 - `packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts`
@@ -679,6 +681,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/updates/desktop-updates.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
+- `packages/app/src/devices/connected-devices-view.tsx`
 - `packages/app/src/devices/pair-device-modal.tsx`
 - `packages/app/src/devices/pair-device-section.tsx`
 - `packages/app/src/devices/ways-to-connect.tsx`
@@ -863,6 +866,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/mobile-panels/presentation.tsx`
 - `packages/app/src/mobile-panels/provider.tsx`
 - `packages/app/src/navigation/settings-navigation.ts`
+- `packages/app/src/navigation/settings-presentation/index.ts`
 - `packages/app/src/notification-open/model.test.ts`
 - `packages/app/src/notification-open/model.ts`
 - `packages/app/src/notification-open/react/index.tsx`
@@ -913,9 +917,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/client-state/fixtures.ts`
 - `packages/app/src/plugins/client-state/snapshots.test.ts`
 - `packages/app/src/plugins/client-state/source.browser.test.tsx`
-- `packages/app/src/plugins/command-center/contributions.test.ts`
-- `packages/app/src/plugins/composer-items/model.test.ts`
-- `packages/app/src/plugins/composer-items/source.test.ts`
+- `packages/app/src/plugins/command-center/registration.tsx`
 - `packages/app/src/plugins/composer-pill-items/index.browser.test.tsx`
 - `packages/app/src/plugins/evaluate.test.ts`
 - `packages/app/src/plugins/evaluate.ts`

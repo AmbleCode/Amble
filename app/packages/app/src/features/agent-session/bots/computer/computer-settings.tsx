@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { BOT_SCOPED_HISTORY_AVAILABLE } from "../history-presentation";
 import { Button } from "@/components/ui/button";
 import { SettingsCard, SettingsDetailRow } from "@/components/settings";
-import { useHostPlatformMap } from "@/runtime/host-platform";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useExecutionLocation } from "@/features/agent-session/execution-location/use-execution-location";
 import {
   useHosts,
   getHostRuntimeStore,
@@ -327,14 +327,19 @@ function useComputerSettings({
   };
 }
 
-/** "Use this Mac/PC instead", by the kind of computer the Bot runs on. */
-function useThisComputerLabel(serverId: string | null, hosts: ReturnType<typeof useHosts>): string {
-  const ids = useMemo(() => (serverId ? [serverId] : []), [serverId]);
-  const reported = useHostPlatformMap(ids).get(serverId ?? "");
-  // The computer list draws its icon from the saved profile; use the same when nothing is live.
-  const platform = reported ?? hosts.find((entry) => entry.serverId === serverId)?.platform;
-  if (platform === "macos") return S.useThisMac;
-  return platform === "windows" ? S.useThisPc : S.useThisComputer;
+/** Only a Bot in Amble Cloud has somewhere to move back from. */
+function MoveBackRow({ serverId, onPress }: { serverId: string | null; onPress(): void }) {
+  const { t } = useTranslation();
+  if (useExecutionLocation(serverId)?.kind !== "cloud") return null;
+  return (
+    <SettingsCard testID="bot-computer-remote-desktop">
+      <SettingsDetailRow
+        label={t(S.useThisComputer)}
+        hint={t(S.useThisMacNote)}
+        onPress={onPress}
+      />
+    </SettingsCard>
+  );
 }
 
 /**
@@ -448,7 +453,6 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
     props.autoSelect,
   ]);
   const hostBrowser = binding?.source?.kind === "host-browser";
-  const useThisLabel = useThisComputerLabel(desktopServerId, model.hosts);
   const interaction = useMemo(
     () => ({
       offline: pending || !online,
@@ -482,15 +486,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
           <Text style={styles.muted} testID="bot-computer-running-on">
             {resolvedServerId ? t(S.runningOn, { name: displays.host.label }) : t(S.startChat)}
           </Text>
-          {desktopServerId && (
-            <SettingsCard testID="bot-computer-remote-desktop">
-              <SettingsDetailRow
-                label={t(useThisLabel)}
-                hint={t(S.useThisMacNote)}
-                onPress={chooseThisMac}
-              />
-            </SettingsCard>
-          )}
+          <MoveBackRow serverId={desktopServerId} onPress={chooseThisMac} />
           {desktopServerId && props.rulesPort && (
             <BotComputerRules
               dotId={dot.id}

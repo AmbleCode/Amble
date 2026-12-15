@@ -4,6 +4,7 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { page } from "vitest/browser";
 import { expect, test, vi } from "vitest";
+import { i18n } from "@/i18n/i18next";
 import { PairDeviceAccessSection } from "./section";
 import { useSessionStore } from "@/stores/session-store";
 import { darkTheme, lightTheme } from "@/styles/theme";
@@ -89,6 +90,8 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
+void i18n;
+
 test("an owner connection opens management for the selected remote PC", async () => {
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -108,9 +111,7 @@ test("an owner connection opens management for the selected remote PC", async ()
   const root = createRoot(container);
   try {
     await act(async () => root.render(<PairDeviceAccessSection serverId="remote-host" />));
-    await expect
-      .element(page.getByRole("checkbox", { name: "Owner laptop · remote-d" }))
-      .toBeVisible();
+    await expect.element(page.getByTestId("access-row-owner:remote-device")).toBeVisible();
     expect(page.getByRole("button", { name: "Add a device" }).elements()).toHaveLength(0);
     expect(page.getByRole("button", { name: "Create pairing link" }).elements()).toHaveLength(0);
     await act(async () => requestAddDevice());
@@ -240,7 +241,7 @@ test.each([320, 390, 1100])(
     const root = createRoot(container);
     try {
       await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
-      await expect.element(page.getByRole("heading", { name: "Viewers" })).toBeVisible();
+      await expect.element(page.getByTestId("access-row-user:user")).toBeVisible();
       expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
       expect(container.textContent).not.toContain("Update saved pairings");
       await expect
@@ -315,6 +316,7 @@ test.each([320, 1100])("bulk access selection and review fit at %ipx", async (wi
   const root = createRoot(container);
   try {
     await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
+    await page.getByRole("button", { name: "Select", exact: true }).click();
     await page.getByRole("button", { name: "Select all" }).click();
     await expect.element(page.getByText("2 selected")).toBeVisible();
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
@@ -382,40 +384,24 @@ test.each([390, 1100])(
         await act(async () =>
           root.render(<PairDeviceAccessSection key={mode} serverId="local-host" />),
         );
-        await expect
-          .element(page.getByRole("heading", { name: "Full Access devices" }))
-          .toBeVisible();
-        expect(container.textContent).toContain("6 access grants");
+        await expect.element(page.getByTestId("access-row-owner:owner-0")).toBeVisible();
+        for (let index = 0; index < names.length; index++) {
+          await page.getByTestId(`access-row-owner:owner-${index}-toggle`).click();
+        }
         const actions = names.map((_, index) =>
           page.getByTestId(`access-actions-owner:owner-${index}`).element().getBoundingClientRect(),
         );
         for (let index = 0; index < names.length; index++) {
-          const row = page
-            .getByTestId(`access-row-owner:owner-${index}`)
-            .element()
-            .getBoundingClientRect();
+          const deviceRow = page.getByTestId(`access-row-owner:owner-${index}`).element();
           const action = actions[index];
-          expect(action.right).toBeCloseTo(row.right, 0);
-          expect(action.right).toBeCloseTo(actions[0].right, 0);
-          if (width >= 500) {
-            const identity = page
-              .getByRole("checkbox", { name: `${names[index]} · owner-${index}` })
-              .element()
-              .getBoundingClientRect();
-            expect(action.top + action.height / 2).toBeCloseTo(
-              identity.top + identity.height / 2,
-              0,
-            );
-          }
+          expect(action.right).toBeCloseTo(deviceRow.getBoundingClientRect().right, 0);
           const revoke = page
             .getByRole("button", { name: `Revoke ${names[index]}` })
             .element()
             .getBoundingClientRect();
-          const deviceRow = page.getByTestId(`access-row-owner:owner-${index}`).element();
-          expect(deviceRow.textContent).not.toContain("Full Access");
+          expect(revoke.right).toBeLessThanOrEqual(action.right);
           expect(deviceRow.textContent).not.toContain("Allow wake from this device");
           expect(deviceRow.querySelector('[role="switch"]')).toBeNull();
-          expect(revoke.right).toBeCloseTo(action.right, 0);
           expect(deviceRow.scrollWidth).toBeLessThanOrEqual(deviceRow.clientWidth + 1);
         }
         expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
@@ -451,11 +437,14 @@ test("paired rows omit wake controls and preserve their saved access", async () 
   const root = createRoot(container);
   try {
     await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
-    await expect.element(page.getByRole("heading", { name: "Full Access devices" })).toBeVisible();
+    await page.getByTestId("access-row-owner:owner-toggle").click();
     expect(page.getByRole("switch", { name: /Allow wake/ }).elements()).toHaveLength(0);
     expect(container.textContent).not.toContain("Allow wake from this device");
-    await expect.element(page.getByRole("checkbox", { name: "My Mac · owner" })).toBeVisible();
     await expect.element(page.getByRole("button", { name: "Revoke My Mac" })).toBeVisible();
+    await page.getByRole("button", { name: "Select", exact: true }).click();
+    await expect
+      .element(page.getByRole("checkbox", { name: "Select My Mac · owner" }))
+      .toBeVisible();
     expect(fixture.owner.setWake).not.toHaveBeenCalled();
     expect(fixture.owner.revoke).not.toHaveBeenCalled();
   } finally {
@@ -602,8 +591,8 @@ test.each([390, 1100])(
       });
     try {
       await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
-      await expect.element(page.getByRole("heading", { name: "Limited devices" })).toBeVisible();
-      await expect.element(page.getByText("Can: See chats")).toBeVisible();
+      await page.getByTestId("access-row-owner:tablet-toggle").click();
+      await expect.element(page.getByLabelText("See chats: allowed")).toBeVisible();
       await shot("limited-list");
 
       await act(async () => requestAddDevice());

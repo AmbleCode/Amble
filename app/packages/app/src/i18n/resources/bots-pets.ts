@@ -14,8 +14,7 @@ export const botsPetsResources = {
       orbHint: "Each Bot shows a coloured orb that stays the same for that Bot.",
       unknown:
         "A look saved by another version of Amble is not available here. Bots show as Pet until you choose one.",
-      pickerNote:
-        "Bots show as orbs on this device. This pet appears when the look is set to Pet in Bots settings.",
+      pickerNote: "Bots show as orbs on this device.",
     },
     roster: {
       show: "Show {{name}}. {{status}}",
@@ -35,8 +34,7 @@ export const botsPetsResources = {
       orbHint: "يعرض كل Bot كرة ملونة تبقى كما هي لذلك الـ Bot.",
       unknown:
         "مظهر محفوظ من إصدار آخر من Amble غير متاح هنا. تظهر Bots بمظهر الحيوان إلى أن تختار مظهرًا.",
-      pickerNote:
-        "تظهر Bots ككرات على هذا الجهاز. يظهر هذا الحيوان عندما يكون المظهر حيوانًا في إعدادات Bots.",
+      pickerNote: "تظهر Bots ككرات على هذا الجهاز.",
     },
     roster: {
       show: "عرض {{name}}. {{status}}",
@@ -56,8 +54,7 @@ export const botsPetsResources = {
       orbHint: "Cada Bot muestra una esfera de color que siempre es la misma para ese Bot.",
       unknown:
         "Un aspecto guardado por otra versión de Amble no está disponible aquí. Los Bots se muestran como Mascota hasta que elijas uno.",
-      pickerNote:
-        "Los Bots se muestran como esferas en este dispositivo. Esta mascota aparece cuando el aspecto es Mascota en los ajustes de Bots.",
+      pickerNote: "Los Bots se ven como orbes en este dispositivo.",
     },
     roster: {
       show: "Mostrar {{name}}. {{status}}",
@@ -77,8 +74,7 @@ export const botsPetsResources = {
       orbHint: "Chaque Bot affiche une orbe colorée qui reste la même pour ce Bot.",
       unknown:
         "Une apparence enregistrée par une autre version d’Amble n’est pas disponible ici. Les Bots s’affichent en Mascotte tant que vous n’en choisissez pas une.",
-      pickerNote:
-        "Les Bots s’affichent en orbes sur cet appareil. Cette mascotte apparaît quand l’apparence est Mascotte dans les réglages des Bots.",
+      pickerNote: "Les Bots s’affichent en orbes sur cet appareil.",
     },
     roster: {
       show: "Afficher {{name}}. {{status}}",
@@ -98,8 +94,7 @@ export const botsPetsResources = {
       orbHint: "各 Bot が、その Bot ごとに変わらない色のオーブで表示されます。",
       unknown:
         "別のバージョンの Amble で保存された見た目はここでは利用できません。選択するまで Bot はペットで表示されます。",
-      pickerNote:
-        "この端末では Bot がオーブで表示されています。Bot 設定で見た目をペットにすると、このペットが表示されます。",
+      pickerNote: "この端末ではBotはオーブで表示されます。",
     },
     roster: {
       show: "{{name}} を表示。{{status}}",
@@ -119,8 +114,7 @@ export const botsPetsResources = {
       orbHint: "각 Bot이 그 Bot마다 항상 같은 색 오브로 표시됩니다.",
       unknown:
         "다른 버전의 Amble에서 저장한 모양은 여기서 사용할 수 없습니다. 선택하기 전까지 Bot은 펫으로 표시됩니다.",
-      pickerNote:
-        "이 기기에서 Bot이 오브로 표시됩니다. Bot 설정에서 모양을 펫으로 바꾸면 이 펫이 표시됩니다.",
+      pickerNote: "이 기기에서 Bot은 구체로 표시됩니다.",
     },
     roster: {
       show: "{{name}} 보기. {{status}}",
@@ -140,8 +134,7 @@ export const botsPetsResources = {
       orbHint: "Cada Bot mostra uma esfera colorida que continua a mesma para esse Bot.",
       unknown:
         "Uma aparência salva por outra versão do Amble não está disponível aqui. Os Bots aparecem como Mascote até você escolher uma.",
-      pickerNote:
-        "Os Bots aparecem como esferas neste dispositivo. Este mascote aparece quando a aparência é Mascote nas configurações dos Bots.",
+      pickerNote: "Os Bots aparecem como orbes neste dispositivo.",
     },
     roster: {
       show: "Mostrar {{name}}. {{status}}",
@@ -161,8 +154,7 @@ export const botsPetsResources = {
       orbHint: "Каждый Bot показывается цветным шаром, который для этого Bot всегда один и тот же.",
       unknown:
         "Вид, сохранённый другой версией Amble, здесь недоступен. Bot показываются как питомцы, пока вы не выберете вид.",
-      pickerNote:
-        "На этом устройстве Bot показываются шарами. Этот питомец появится, когда в настройках Bot выбран вид «Питомец».",
+      pickerNote: "На этом устройстве Bot показаны сферами.",
     },
     roster: {
       show: "Показать {{name}}. {{status}}",
@@ -182,8 +174,7 @@ export const botsPetsResources = {
       orbHint: "Кожен Bot показується кольоровою кулею, яка для цього Bot завжди та сама.",
       unknown:
         "Вигляд, збережений іншою версією Amble, тут недоступний. Bot показуються як улюбленці, доки ви не виберете вигляд.",
-      pickerNote:
-        "На цьому пристрої Bot показуються кулями. Цей улюбленець з’явиться, коли в налаштуваннях Bot вибрано вигляд «Улюбленець».",
+      pickerNote: "На цьому пристрої Bot показані сферами.",
     },
     roster: {
       show: "Показати {{name}}. {{status}}",
@@ -202,7 +193,7 @@ export const botsPetsResources = {
       orb: "球体",
       orbHint: "每个 Bot 显示一个彩色球体，同一个 Bot 的球体始终不变。",
       unknown: "其他版本的 Amble 保存的外观在此不可用。在你选择之前，Bot 会显示为宠物。",
-      pickerNote: "此设备上的 Bot 显示为球体。在 Bots 设置中将外观设为宠物后，将显示此宠物。",
+      pickerNote: "此设备上的 Bot 显示为球体。",
     },
     roster: {
       show: "显示 {{name}}。{{status}}",

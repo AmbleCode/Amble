@@ -22,7 +22,9 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { agentReplyDeliveryResources } from "@/i18n/resources/agent-reply-delivery";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { deviceListResources } from "@/i18n/resources/device-list";
 import { cloudUsageResources } from "@/i18n/resources/cloud-usage";
 import { quickAccessResources } from "@/i18n/resources/quick-access";
 import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
@@ -44,7 +46,9 @@ export const zhCNDelta = {
   voicePreview: voicePreviewResources["zh-CN"],
   botsHeadings: botsHeadingsResources["zh-CN"],
   replySpeed: replySpeedResources["zh-CN"],
+  agentReplyDelivery: agentReplyDeliveryResources["zh-CN"],
   connectionUsage: connectionUsageResources["zh-CN"],
+  deviceList: deviceListResources["zh-CN"],
   quickAccess: quickAccessResources["zh-CN"],
   cloudUsage: cloudUsageResources["zh-CN"],
   modelCatalogue: modelCatalogueResources["zh-CN"],

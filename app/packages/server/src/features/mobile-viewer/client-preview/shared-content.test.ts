@@ -88,6 +88,7 @@ function setup(home = mkdtempSync(path.join(tmpdir(), "amble-shared-content-")))
   const items = new SharedContentItems({
     home,
     addons: fake.port,
+    hostName: () => "Studio <computer>",
     projectIdFor: async () => (live.workspace ? "project-id" : null),
   });
   cleanups.push(() => items.dispose());
@@ -183,6 +184,13 @@ test("lists items without host file names and serves only the chosen one", async
   expect(page.status).toBe(200);
   expect(page.body).toContain('<video src="video"');
   expect(page.body).toContain("Holiday &lt;chosen&gt;");
+  expect(page.body).toContain("Watch only");
+  expect(page.body).toContain("From <bdi>Studio &lt;computer&gt;</bdi>");
+  const french = await get(f, target, "/", {
+    headers: { "accept-language": "fr-CA,fr;q=0.9,en;q=0.8" },
+  });
+  expect(french.body).toContain('lang="fr"');
+  expect(french.body).toContain("Visionnage seul");
   expect(page.headers["content-security-policy"]).toContain("default-src 'none'");
 
   expect((await get(f, target, "/video")).body).toBe(VIDEO.toString());

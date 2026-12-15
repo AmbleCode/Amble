@@ -549,9 +549,7 @@ describe("New bot and New project in the new layout", () => {
     await openNewBot();
     await page.getByPlaceholder("Research").fill("  Planner ");
     await page.getByPlaceholder("Finds and sums up what's out there").fill("Plans launches");
-    await page
-      .getByPlaceholder("How it should work, what to check first, what to leave alone.")
-      .fill("Keep it short.");
+    await page.getByPlaceholder("How it should work.").fill("Keep it short.");
     await page.getByRole("button", { name: "Create" }).click();
     await expect.poll(modal).toBeNull();
     expect(savedDots()).toHaveLength(before + 1);

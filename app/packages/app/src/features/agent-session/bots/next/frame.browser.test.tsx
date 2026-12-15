@@ -6,6 +6,7 @@ import React, { act } from "react";
 import { CommandCenterProvider } from "@/command-center/provider";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
+import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
+import { BotsSafeArea } from "./safe-area";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -199,6 +201,7 @@ async function mount(
   props: Partial<React.ComponentProps<typeof BotsFrame>>,
   width: number,
   mode: "light" | "dark" = "light",
+  insets = { top: 0, right: 0, bottom: 0, left: 0 },
 ) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = mode;
@@ -218,7 +221,11 @@ async function mount(
         <QueryClientProvider client={client}>
           <ReducedMotionConfig mode={ReduceMotion.Always} />
           <SharedScreenTheme>
-            <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
+            <SafeAreaInsetsContext.Provider value={insets}>
+              <BotsSafeArea>
+                <BotsFrame data={saved()} hostId={null} linkedBotId={null} {...props} />
+              </BotsSafeArea>
+            </SafeAreaInsetsContext.Provider>
           </SharedScreenTheme>
         </QueryClientProvider>
       </CommandCenterProvider>,
@@ -313,7 +320,7 @@ describe("the new Bots layout", () => {
       const wide = width < 600 ? [] : ["chats"];
       const gear = width < 600 ? ["settings"] : [];
       expect(entries.map((node) => node.dataset.testid)).toEqual(
-        [...wide, "schedules", "knowledge", "spaces", "call", "backups", ...gear].map(
+        [...wide, "schedules", "knowledge", "spaces", "backups", ...gear].map(
           (name) => `bot-footer-${name}`,
         ),
       );
@@ -322,10 +329,10 @@ describe("the new Bots layout", () => {
         "Scheduled & activity",
         "Memories & research",
         "Spaces",
-        "Live call",
         "Backups, connections and advanced",
         ...(width < 600 ? ["Bots settings"] : []),
       ]);
+      expect(testId("bot-footer-call")).toBeNull();
       expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
       if (width < 600) {
         await page.getByTestId("bot-footer-settings").click();
@@ -554,6 +561,27 @@ describe("the new Bots layout", () => {
       await expect.element(page.getByTestId("fake-start-composer")).toBeVisible();
     });
   }
+
+  it("390px: every place stays under the status bar, and the tabs above the home indicator", async () => {
+    const insets = { top: 62, right: 0, bottom: 34, left: 0 };
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390, "dark", insets);
+    const below = (node: Element) =>
+      expect(node.getBoundingClientRect().top).toBeGreaterThanOrEqual(insets.top);
+    below(testId("bot-home-start")!);
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      expect(tab.getBoundingClientRect().bottom).toBeLessThanOrEqual(900 - insets.bottom);
+    }
+    await page.getByRole("tab", { name: "Chats" }).click();
+    await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
+    below(page.getByPlaceholder("Search chats").element());
+    await page.getByRole("tab", { name: "Needs you" }).click();
+    await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    below(testId("bots-next-needs-you-empty")!);
+    await page.getByRole("tab", { name: "Bots" }).click();
+    await page.getByTestId("bot-writer").click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    below(testId("bots-next-chat-back")!);
+  });
 
   it("offers Home at the column's foot only while something waits; a Needs you link still opens it", async () => {
     await mount({ data: saved({ selectedDotId: "writer" }), hostId: "desk" }, 1440);
