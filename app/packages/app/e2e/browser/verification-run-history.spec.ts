@@ -95,6 +95,15 @@ async function openReview(page: Page) {
   await expect(history(page)).toContainText("Saved on this device.");
 }
 
+/** A presentation change remounts the review, and Saved tests is closed again until opened. */
+async function ensureHistoryOpen(page: Page) {
+  await expect(async () => {
+    if (!(await history(page).isVisible()))
+      await page.getByTestId("review-section-history-toggle").filter({ visible: true }).click();
+    await expect(history(page)).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+}
+
 async function closeReview(page: Page) {
   // The compact sheet portals its contents; use the real Close action, not the anchor.
   await page
@@ -421,6 +430,7 @@ for (const scenario of scenarios) {
       await page.setViewportSize({ width: scenario.width, height: 900 });
       const evidence = page.getByTestId("review-test-evidence");
       await expect(evidence).toContainText("passed · npm test · exit 0");
+      await ensureHistoryOpen(page);
       await runRow(page, failed.run.runId)
         .getByRole("button", { name: "Review this run", exact: true })
         .click();
