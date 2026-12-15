@@ -216,7 +216,10 @@ test.each([
         .element(page.getByText(/Requests finished. 13 of 13 grants revoked/))
         .toBeVisible();
       expect(revoke.mock.calls).toEqual(entries.map((entry) => [entry]));
-      await expect.element(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
+      // The selection toolbar behind the dialog also has a Done button; check the dialog's own.
+      await expect
+        .element(page.getByRole("dialog").getByRole("button", { name: "Done", exact: true }))
+        .toBeVisible();
     } finally {
       await act(async () => root.unmount());
       container.remove();

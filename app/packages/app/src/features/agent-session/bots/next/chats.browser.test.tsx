@@ -582,13 +582,20 @@ describe("a project's room", () => {
   }
 
   it("a project without a Space picks or creates one from the Space row", async () => {
-    await mount(1440, device(), "conversations", true);
+    // A live frame draws what the repository holds, so put the project there first.
+    await dotsRepository.load();
+    dotsRepository.change(() => device());
+    await mount(1440, dotsRepository.getSnapshot().data, "conversations", true);
     await page.getByTestId("bot-footer-chats").click();
     await openTeamRoom();
     const row = page.getByTestId("bot-project-space-row");
     await expect.element(row).toHaveTextContent("SpaceChoose a Space");
     await row.click();
-    await page.getByText("New Space", { exact: true }).last().click();
+    // The picker draws in the overlay layer; another "New Space" label sits under it in the page.
+    await page
+      .elementLocator(document.getElementById("overlay-root")!)
+      .getByText("New Space", { exact: true })
+      .click();
     await expect.element(row).toHaveTextContent("Space0 pages");
     const project = dotsRepository.getSnapshot().data.projects?.[0];
     expect(project?.spaceId).toBeTruthy();
