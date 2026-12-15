@@ -47,7 +47,7 @@ flexibility to use your agents and projects wherever you are:
 
 Your computer needs to stay on. Away from your own network, you connect through a relay or a
 network you set up; the hosted relay may need a paid plan.
-
+- **Extensions and plugins.** Design and Video Editor are optional add-ons you install from Settings > Plugins (or the first-run Plugins step); they are not part of the installer. Other add-ons install the same way.
 ## ✨ Features
 
 <table>
