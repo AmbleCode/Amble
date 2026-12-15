@@ -83,6 +83,7 @@ function MockEditingTextInput({
   );
 }
 
+vi.mock("../setup-assistant", () => ({ SetupAssistantRow: () => null }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => state.client,
   useHosts: () => state.hosts,

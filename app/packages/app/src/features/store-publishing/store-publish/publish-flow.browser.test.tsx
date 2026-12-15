@@ -29,6 +29,7 @@ const modalStyle = { width: "100%", maxWidth: 560 };
 const panelHostStyle = { height: 800, display: "flex" } as const;
 const closeDeniedSheet = () => undefined;
 
+vi.mock("../setup-assistant", () => ({ SetupAssistantRow: () => null }));
 vi.mock("@/runtime/host-runtime", async () => ({
   ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,

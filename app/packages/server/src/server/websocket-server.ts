@@ -4098,6 +4098,9 @@ export class VoiceAssistantWebSocketServer {
         // COMPAT(storePublishDesktopOptions): `publish.desktop.run` honours targets, signing
         // and destination. Remove after 2027-09-20.
         storePublishDesktopOptions: true,
+        // COMPAT(publishSetupAssistant): `get_publish_setup` and `change_publish_setup`.
+        // Remove after 2027-06-09.
+        publishSetupAssistant: true,
         // COMPAT(storePublishOwnerScripts): only Owner-saved publish scripts run (ADR-0324).
         storePublishOwnerScripts: true,
         // COMPAT(storePublishWebExtraProviders): Cloudflare, Fly.io and Surge.

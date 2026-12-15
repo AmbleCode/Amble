@@ -4835,6 +4835,7 @@ export class Session {
         this.authorization.allowsPermission("workspace.write"),
       readAgent: () => {
         const agent = this.agentManager.getAgent(agentId);
+        const localOrigin = this.agentManager.getLocalWorkflowOrigin(agentId);
         return agent?.workspaceId
           ? {
               agentId,
@@ -4845,10 +4846,11 @@ export class Session {
               originId:
                 agent.owner?.kind === "device"
                   ? agent.owner.principalId
-                  : agent.restartRecovery?.principalId,
+                  : (agent.restartRecovery?.principalId ?? localOrigin),
               originKey: JSON.stringify([
                 agent.owner ?? null,
                 agent.restartRecovery?.principalId ?? null,
+                localOrigin ?? null,
               ]),
             }
           : null;
@@ -9469,6 +9471,7 @@ export class Session {
         runOptions: {
           ...runOptions,
           ...remoteRunOptions,
+          personRequest: this.allowsAppAction("publish"),
           assertCanRun: managerTurn.assertCanRun,
           initializationAdmission: this.remoteProviderInitializationAdmission(),
           resolveHarnessExperiment: () => this.resolveHarnessExperiment(agentId),
@@ -9936,6 +9939,7 @@ export class Session {
           routingEntryOwner: msg.callerAgentId ? undefined : routingEntryOwner,
           routingEntryBlocked: !routingEntryOwner,
           unattended,
+          personRequest: !msg.callerAgentId && !unattended && this.allowsAppAction("publish"),
           ...this.createSessionAgentAuthority(resolvedIntent.config.provider),
           imageValidationSignal: this.imageValidationSignal(),
           resolveHarnessExperiment: !msg.callerAgentId
@@ -9956,6 +9960,16 @@ export class Session {
           onAgentReady: async (agent) => {
             createdAgentId = agent.id;
             await botsCreation.admit(agent.id);
+            const principalId = this.principalId;
+            if (
+              principalId &&
+              isLocalOwnerPrincipalId(principalId) &&
+              this.isOwnerClient() &&
+              !msg.callerAgentId &&
+              !unattended
+            ) {
+              this.agentManager.recordLocalWorkflowOrigin(agent.id, principalId);
+            }
             await onAgentReady?.(await this.buildAgentPayload(agent));
           },
           agentId: botsCreation.agentId,
@@ -10957,6 +10971,16 @@ export class Session {
       // path, logs or the echo below.
       const sitePrompt = await this.agentManager.respondSitePrompt(agentId, requestId, response, {
         owner: this.allowsOwnerAccountTransfer(),
+        person: answeredBy === "person",
+        mayPublish: async (projectId: string, cwd: string) => {
+          if (!this.isOwnerClient()) return false;
+          const access = await this.resolveAgentWorkflowAccess(agentId);
+          return (
+            access?.projectId === projectId &&
+            access.cwd === cwd &&
+            (await access.authorize("publish"))
+          );
+        },
       });
       if (sitePrompt) {
         // `sitePrompt` is the host's sanitized decision, never the client's `response`.
@@ -15793,6 +15817,7 @@ export class Session {
               goalAuthorityForAgent: (targetId) =>
                 this.goalTurnAdmission(targetId, this.agentManager.getAgent(agentId)?.workspaceId),
               goalUserRequest: !msg.sourceAgentId,
+              personRequest: !msg.sourceAgentId && this.allowsAppAction("publish"),
             },
             logger: this.sessionLogger,
           });

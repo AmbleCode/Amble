@@ -145,7 +145,8 @@ export function connectComputerUsePrompts(deps: {
       response,
       answered,
     );
-    return handled ?? deps.otherwise(agentId, requestId, response, answered);
+    // Other prompts keep the session's own facts about who answered; `owner` is normalized.
+    return handled ?? deps.otherwise(agentId, requestId, response, { ...responder, ...answered });
   });
   return createAppAccessPromptBridge(deps.manager);
 }
