@@ -215,6 +215,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/workspace-model-regressions.spec.ts`
 - `packages/app/e2e/browser/workspace-navigation-regression.spec.ts`
 - `packages/app/e2e/browser/workspace-tab-relative-navigation.spec.ts`
+- `packages/app/e2e/browser/workspace-tab-switcher-rename.spec.ts`
 - `packages/app/e2e/browser/workspace-tabs-wheel-scroll.spec.ts`
 - `packages/app/e2e/browser/workspace-terminal-tab-rename.spec.ts`
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`

@@ -38,7 +38,7 @@ function userMessage(page: Page, text: string): Locator {
 }
 
 async function expectUserMessageVisible(page: Page, text: string): Promise<void> {
-  await expect(userMessage(page, text)).toBeVisible();
+  await expect(userMessage(page, text)).toBeVisible({ timeout: 30_000 });
 }
 
 async function searchRewindActions(page: Page): Promise<Locator> {

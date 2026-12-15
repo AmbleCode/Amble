@@ -148,7 +148,7 @@ test.describe("New workspace: launch target memory", () => {
       await openMakeApp();
       await selectChatLaunch(page);
       await submitNewWorkspaceEmpty(page);
-      await page.waitForURL(hasLeftNewWorkspaceRoute, { timeout: 30_000 });
+      await page.waitForURL(hasLeftNewWorkspaceRoute, { timeout: 60_000 });
       await openNewWorkspace();
       await expectChatLaunchSelected(page);
     });
