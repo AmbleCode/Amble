@@ -818,8 +818,12 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     ).toHaveCount(0);
     await page.screenshot({ path: testInfo.outputPath("wide-populated-history-dark.png") });
     await search.fill("does-not-match-any-commit");
-    await expect(history.getByText("No commits match this view.", { exact: true })).toBeVisible();
-    await expect(history.getByText("Select a commit", { exact: true })).toBeVisible();
+    await expect(history.getByText("No matching loaded commits.", { exact: true })).toBeVisible();
+    // Search filters the list; the commit being read stays open beside it.
+    await expect(history.locator('[data-testid^="commit-row-"]')).toHaveCount(0);
+    await expect(history.getByTestId("repository-commit-summary")).toContainText(
+      "Make the Library easier to scan",
+    );
     await page.screenshot({ path: testInfo.outputPath("wide-empty-history-dark.png") });
     await search.fill("Initial");
     await history.locator('[data-testid^="commit-row-"]').first().click();
@@ -952,6 +956,8 @@ test("GitHub keeps full destination labels and commit actions readable with larg
     await help.getByTestId("repository-help-close").click();
     await expect(history.getByTestId("repository-commit-summary")).toBeVisible();
     await page.setViewportSize({ width: 1440, height: 1000 });
+    // Until the desktop layout draws, the header toggle still reports the phone's open Explorer.
+    await expect(page.getByTestId("quick-access-bar")).toBeVisible();
     await openRepository(page);
     await expect(repositoryPanel(page).getByTestId("repository-commit-summary")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("desktop-history-light.png") });
@@ -1076,6 +1082,9 @@ for (const theme of ["dark", "light"] as const) {
 // The app has no "Move to main panel" action (0.2.5 had none either), and the New tab menu opens a
 // second, independent GitHub tab. Dragging the Explorer's tab over moves it, state included.
 async function moveRepositoryTabToMainPane(page: Page) {
+  // Both sidebars and the Quick Access bar leave 755px at 1440, under the 760px where the main
+  // pane shows a list beside its detail. Add the bar's width.
+  await page.setViewportSize({ width: 1485, height: page.viewportSize()!.height });
   const inRail = page
     .getByTestId("explorer-sidebar-tab-rail")
     .getByTestId("workspace-tab-repository");
