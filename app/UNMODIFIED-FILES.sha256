@@ -670,6 +670,7 @@ ed3faded52a8500316b46f361fd0070794195c6986e7524242975f621bbaf95c  app/packages/a
 9a4fdae69a9718edd50be89573350d281db9c28333ced85a44c210bca8edc8e7  app/packages/app/src/agent-stream/prompt-jump-settle.ts
 b21ded7a38beb8a936df20fde7cea27ddf0a401994a9d63819b7a1e132295eb4  app/packages/app/src/agent-stream/reading-anchor.test.ts
 abccd75b6c7d0b1d692f9e8beea0ed4df266a212fee46f4e0c4378702894a2d6  app/packages/app/src/agent-stream/reading-anchor.ts
+5556270316faf778b17588878200b099af98a1a16d02049a00233a3203ee9692  app/packages/app/src/agent-stream/reading-resume.browser.test.tsx
 4d093105bcff5305864b473fe2fc46d2d3f1fc59759f0caa22816e0477c22342  app/packages/app/src/agent-stream/render-strategy.test.ts
 3b418b68f5dbdd80e89c1381d18501a0d634d02e65ffea6f0b517461196f54fc  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/model.test.ts
 24d37d7ffdb9f4bab3448e5cc61889315050fbfa7995cb5de02eb1b89c8ab930  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/model.ts
@@ -681,7 +682,6 @@ c5baf1ae07bf620fc5f4103e26f7c5529f7cd35d347554b01c59c1ca9ed406e8  app/packages/a
 3638a2ec6d51af51ddfc7bc6e38c1a5e0b290f176d83a0b825a6ba11fbb27363  app/packages/app/src/agent-stream/strategy-resolver.ts
 8ae4ced4a50b52ceda66e73caaad9e8c0730d7551a0088a4642d5eaf3e3b5763  app/packages/app/src/agent-stream/strategy-web.browser.test.tsx
 c3b08336f9b240744512ff63d013d3cc2545cd5d09c6b218b3967bf5096970e7  app/packages/app/src/agent-stream/strategy-web.test.tsx
-16a0f438a550f903e9ca5d05aa75b08d4dbcaff3f850e20b7720874d2a4de1e1  app/packages/app/src/agent-stream/strategy-web.tsx
 156f22ef084a610e9e784d4ddadda67d6fd30d0ae3fb929e74167b0bbc0f2aa2  app/packages/app/src/agent-stream/strategy.ts
 39f70ec93b71949506d2df7839bc9576e7ccb5b70376eae4ef646b88e2b3873c  app/packages/app/src/agent-stream/stream-row.browser.test.tsx
 d39b25ae202865654d650af8189ce8e86368fcdb2b3c81a56145018486bde0fb  app/packages/app/src/agent-stream/stream-row.tsx

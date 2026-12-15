@@ -317,6 +317,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/strategy-native.tsx`
+- `packages/app/src/agent-stream/strategy-web.tsx`
 - `packages/app/src/agent-stream/text-reveal.ts`
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/view.tsx`
