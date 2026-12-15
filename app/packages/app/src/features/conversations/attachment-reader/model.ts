@@ -25,7 +25,10 @@ function present(...parts: (string | null | undefined)[]): ReadableSection[] {
 }
 
 /** Every attachment kind a sent message can carry, as text a person can read. */
-export function toReadableAttachment(attachment: AgentAttachment, t: TFunction): ReadableAttachment {
+export function toReadableAttachment(
+  attachment: AgentAttachment,
+  t: TFunction,
+): ReadableAttachment {
   switch (attachment.type) {
     case "text":
       return { cannotPreview: false, sections: [{ text: attachment.text, preformatted: true }] };
@@ -38,7 +41,10 @@ export function toReadableAttachment(attachment: AgentAttachment, t: TFunction):
             attachment.baseRef ? `${t("attachmentReader.baseRef")}: ${attachment.baseRef}` : null,
           ),
           ...attachment.comments.map((comment) => ({
-            heading: t("attachmentReader.commentLine", { file: comment.filePath, line: comment.lineNumber }),
+            heading: t("attachmentReader.commentLine", {
+              file: comment.filePath,
+              line: comment.lineNumber,
+            }),
             text: [
               comment.body,
               comment.context.hunkHeader,
@@ -69,7 +75,10 @@ export function toReadableAttachment(attachment: AgentAttachment, t: TFunction):
     case "github_issue":
       return {
         cannotPreview: false,
-        sections: [...present(`${t("attachmentReader.link")}: ${attachment.url}`), ...present(attachment.body)],
+        sections: [
+          ...present(`${t("attachmentReader.link")}: ${attachment.url}`),
+          ...present(attachment.body),
+        ],
       };
     case "uploaded_file":
       return {

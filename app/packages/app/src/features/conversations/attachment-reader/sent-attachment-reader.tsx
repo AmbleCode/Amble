@@ -59,10 +59,7 @@ export function SentAttachmentReader({
             {readable.sections.map((section, index) => (
               <View key={index} style={styles.section}>
                 {section.heading ? <Text style={styles.heading}>{section.heading}</Text> : null}
-                <Text
-                  selectable
-                  style={section.preformatted ? styles.preformatted : styles.text}
-                >
+                <Text selectable style={section.preformatted ? styles.preformatted : styles.text}>
                   {section.text}
                 </Text>
               </View>
