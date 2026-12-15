@@ -98,6 +98,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/appearance-theme-picker.spec.ts`
 - `packages/app/e2e/browser/archive-tab.spec.ts`
 - `packages/app/e2e/browser/archived-codex-agent.real.spec.ts`
+- `packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts`
 - `packages/app/e2e/browser/assistant-selection-copy.spec.ts`
 - `packages/app/e2e/browser/auto-archive-after-merge.real.spec.ts`
 - `packages/app/e2e/browser/background-reconnect.spec.ts`
