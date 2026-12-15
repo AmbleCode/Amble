@@ -143,6 +143,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "scheduleRunOn",
   "setupWalkthrough",
   "sharedContent",
+  "deviceList",
   "botCheckpoints",
   "botCurator",
   "botImport",
