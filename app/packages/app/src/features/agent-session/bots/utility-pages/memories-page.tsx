@@ -154,7 +154,7 @@ function MemoriesGrid({
   else if (state === "partial")
     note = t("Some computers are offline, so their memories are not shown.");
   else if (state === "ready" && !memories.length)
-    note = t("No saved memories yet. Open a bot below to add one.");
+    note = t("No saved memories yet. Open a bot below to view memories.");
   return (
     <SettingsSection title={t("Memories")} trailing={trailing}>
       {note ? (

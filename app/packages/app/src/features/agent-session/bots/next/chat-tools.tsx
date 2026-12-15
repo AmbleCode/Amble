@@ -181,7 +181,9 @@ export function ChatHeaderTools({
   dot,
   chat,
   startChat,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> & { action: ReactNode }) {
+  openChat,
+}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> &
+  Partial<Pick<ChatToolsProps, "openChat">> & { action: ReactNode }) {
   return (
     <>
       {action}
@@ -191,6 +193,7 @@ export function ChatHeaderTools({
         dot={dot}
         chat={chat}
         startChat={startChat}
+        openChat={openChat}
       />
       <RoomTranscriptButton key={dot.id} data={data} dot={dot} />
     </>
@@ -203,7 +206,9 @@ function ChatLearningButton({
   dot,
   chat,
   startChat,
-}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat">) {
+  openChat,
+}: Pick<ChatToolsProps, "data" | "dot" | "chat" | "startChat"> &
+  Partial<Pick<ChatToolsProps, "openChat">>) {
   const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const [open, setOpen] = useState(false);
@@ -214,6 +219,14 @@ function ChatLearningButton({
     setOpen(false);
     startChat();
   }, [startChat]);
+  // A suggestion that waits in this very chat is already one tap away: just leave the page.
+  const openPendingChat = useCallback(
+    (target: DotChat) => {
+      setOpen(false);
+      if (target.draftId !== chat?.draftId) openChat?.(target);
+    },
+    [chat?.draftId, openChat],
+  );
   const header = useMemo(() => ({ title: t("Skills & learning") }), [t]);
   if (!chat) return null;
   return (
@@ -245,6 +258,7 @@ function ChatLearningButton({
               close={close}
               notify={say}
               startChat={start}
+              openChat={openPendingChat}
             />
           </View>
         </AdaptiveModalSheet>

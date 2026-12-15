@@ -632,6 +632,7 @@ export function BotsChat({
             dot={dot}
             chat={linkedChat}
             startChat={newChat}
+            openChat={showChat}
           />
           <Button
             size="sm"

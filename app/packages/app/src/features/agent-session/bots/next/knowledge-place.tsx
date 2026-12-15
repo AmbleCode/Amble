@@ -24,6 +24,8 @@ export interface KnowledgePlaceProps {
   notify(message: string): void;
   /** Shows the Bot's empty start composer in its chat place. Sends nothing. */
   startChat(botId: string): void;
+  /** Opens the chat where a suggestion waits. Absent where the place cannot reach it. */
+  openChat?(chat: DotChat): void;
 }
 
 /** The Bot's newest chat a computer has linked: the one the panel opens on. */
@@ -49,6 +51,7 @@ export function KnowledgePlace({
   close,
   notify,
   startChat,
+  openChat,
 }: KnowledgePlaceProps) {
   const alive = useRef(true);
   useEffect(() => {
@@ -78,6 +81,7 @@ export function KnowledgePlace({
     say: notify,
     knowledgeReviews,
     startNewConversation: startChat,
+    openChat,
   });
   return (
     <>

@@ -1,5 +1,4 @@
 import {
-  Fragment,
   useCallback,
   useEffect,
   useMemo,
@@ -14,7 +13,6 @@ import type {
   BotKnowledgePolicy,
   BotKnowledgeRequest,
   BotKnowledgeResult,
-  BotKnowledgeSkill,
   BotLearningProposal,
   BotResearchCapture,
   BotSpecialistMemory,
@@ -28,33 +26,28 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { RefreshCw } from "lucide-react-native";
-import {
-  ProjectMemoryPanel,
-  type ProjectMemoryModel,
-} from "@/features/knowledge-and-memory/project-memory";
+import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { openExternalUrl } from "@/utils/open-external-url";
 import type { Dot, DotChat, DotsData } from "../model";
 import {
   createBotsKnowledgeModel,
   researchCaptureMarkdown,
-  reviewBotsProjectMemory,
   type BotsKnowledgeModel,
   type BotsKnowledgeModelState,
   type BotsKnowledgeTarget,
 } from "./model";
 import { exportBotsKnowledge } from "./export";
 import { styles } from "./styles";
-import { createBotsSkillSelection, botsSkillKey } from "./skill-selection";
 import { BotsKnowledgeCleanup } from "./cleanup";
 import { BotsLearningSetup, type BotsLearningPanelPorts } from "./learning";
 import { prepareBotsResearchTask } from "./research-task";
-import { botToolRef } from "../bot-tool-names";
-import { BotsSkillPublication } from "./skill-publication";
-import { BotsTeachSection } from "./teach";
+import { BotsSkillsList } from "./skills-list";
+import { BotsPendingList } from "../suggestions/pending-list";
+import { knowledgeSuggestions, type BotSuggestion } from "../suggestions/model";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
 import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
-import { MemoryConflict, MemoryConsent } from "./memory-notices";
-import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
+import { MemoryConflict } from "./memory-notices";
+import { useBotsKnowledgeText } from "./strings";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 export interface BotsKnowledgePanelPorts {
@@ -90,6 +83,8 @@ export interface BotsKnowledgePanelPorts {
    * composer. Never sends. Returns "policy-off" when the Bot's own learning permission is off.
    */
   startLearningConversation?(target: BotsKnowledgeTarget, dot: Dot): Promise<StartLearningResult>;
+  /** Opens the chat where a suggestion waits. Absent where the panel cannot reach it. */
+  openChat?(chat: DotChat): void;
   /** Open the real reviewed project setup-import owner. This prepares a draft, not an applied-skill receipt. */
   prepareNewSkill?(target: BotsKnowledgeTarget, proposal: BotLearningProposal): Promise<void>;
   /** Legacy exact-scope callers only. A conversation picker must prefer reviewProjectMemory. */
@@ -325,9 +320,6 @@ function KnowledgeContent({
     () => (startNew ? () => startNew({ ...target }, dot) : undefined),
     [startNew, target, dot],
   );
-  const enableMemory = useCallback(() => {
-    void changePolicy("memory", true);
-  }, [changePolicy]);
   const notify = useCallback((message: string) => {
     if (alive.current && current.current) setFeedback({ tab: shownTab.current, text: message });
   }, []);
@@ -348,6 +340,56 @@ function KnowledgeContent({
       { value: "learning" as const, label: t("Learning") },
     ],
     [t],
+  );
+  const pendingItems = useMemo(
+    () =>
+      state.snapshot
+        ? knowledgeSuggestions(state.snapshot.proposals, {
+            agentId: target.agentId,
+            dotId: target.dotId,
+          })
+        : [],
+    [state.snapshot, target.agentId, target.dotId],
+  );
+  const dismissPending = useCallback(
+    (item: BotSuggestion) => {
+      void model.execute({
+        action: "decide_proposal",
+        agentId: target.agentId,
+        proposalId: item.id,
+        expectedDigest: item.digest,
+        decision: "decline",
+      });
+    },
+    [model, target.agentId],
+  );
+  const chatOf = useCallback(
+    (item: BotSuggestion) =>
+      data.chats.find((entry) => !!item.chatAgentId && entry.agentId === item.chatAgentId),
+    [data.chats],
+  );
+  const openChat = ports.openChat;
+  const openPendingChat = useMemo(
+    () =>
+      openChat
+        ? (item: BotSuggestion) => {
+            const found = chatOf(item);
+            if (found) openChat(found);
+          }
+        : undefined,
+    [openChat, chatOf],
+  );
+  const canOpenChat = useCallback((item: BotSuggestion) => !!chatOf(item), [chatOf]);
+  const pendingList = (
+    <BotsPendingList
+      items={pendingItems}
+      botName={dot.name.trim() || t("Unnamed bot")}
+      disabled={disabled}
+      chatTitle={chatTitle}
+      onOpenChat={openPendingChat}
+      canOpenChat={canOpenChat}
+      onDismiss={dismissPending}
+    />
   );
   const switches = (
     <AccessSwitches
@@ -420,6 +462,7 @@ function KnowledgeContent({
       )}
       {/* Keep forms mounted across tabs and reads so nothing can discard a draft. */}
       <View style={state.snapshot ? styles.section : hiddenStyle}>
+        {pendingList}
         <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
         {feedback?.tab === tab && (
           <Text accessibilityLiveRegion="polite" style={styles.muted}>
@@ -456,8 +499,6 @@ function KnowledgeContent({
             ports={ports}
             disabled={disabled}
             notify={notify}
-            onTurnOnMemory={enableMemory}
-            allOff={allOff}
           />
         </View>
         <View style={tab !== "learning" ? hiddenStyle : styles.section}>
@@ -467,20 +508,12 @@ function KnowledgeContent({
             start={startLearning}
             notify={notify}
           />
-          <TeachWorkflow
+          <BotsSkillsList
             target={target}
-            model={model}
-            ports={ports}
+            botName={dot.name.trim() || t("Unnamed bot")}
+            computerName={ports.computerName?.(target.serverId) ?? k("computerSaved")}
+            proposals={state.snapshot?.proposals ?? []}
             disabled={disabled || tab !== "learning"}
-            notify={notify}
-          />
-          <LearningSection
-            chatTitle={chatTitle}
-            target={target}
-            model={model}
-            ports={ports}
-            disabled={disabled || tab !== "learning"}
-            notify={notify}
           />
           {ports.learning && (
             <SettingsDisclosureRow
@@ -543,37 +576,6 @@ function AccessSwitches({
         />
       ))}
     </View>
-  );
-}
-
-function TeachWorkflow({ target, model, ports, disabled, notify }: SectionProps) {
-  const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
-  const stage = ports.addContext;
-  const addContext = useCallback(
-    (text: string) => (stage ? stage({ ...target }, text) : Promise.resolve()),
-    [stage, target],
-  );
-  const lessons = ports.teachLessons;
-  const teach = useMemo(
-    () =>
-      lessons?.supported(target.serverId)
-        ? {
-            list: () => lessons.list(target),
-            get: (draftId: string) => lessons.get(target, draftId),
-            delete: (draftId: string) => lessons.delete(target, draftId),
-          }
-        : undefined,
-    [lessons, target],
-  );
-  return (
-    <BotsTeachSection
-      dotId={target.dotId}
-      snapshot={snapshot}
-      addContext={stage ? addContext : undefined}
-      teach={teach}
-      disabled={disabled}
-      notify={notify}
-    />
   );
 }
 
@@ -1150,7 +1152,7 @@ function MemoryFilter({
   onChange(value: string): void;
 }) {
   const k = useBotsKnowledgeText();
-  if (count <= 5) return null;
+  if (count === 0) return null;
   return (
     <Field label={k("memorySearch")}>
       <FormTextInput
@@ -1176,58 +1178,30 @@ function MemoryListState({
   if (!total) return <Text style={styles.muted}>{k("memoryEmpty")}</Text>;
   return shown ? null : <Text style={styles.muted}>{k("memoryNoMatch")}</Text>;
 }
-interface MemoryDraft {
-  id: string;
-  title: string;
-  text: string;
-  revision: number;
-  enabled: boolean;
-}
 /**
- * A lost revision race: remember what was being changed, drop the rejected request and reload so the
- * notice can show what is saved now. The person's form text is never touched.
+ * A lost revision race on a remove: say what changed and reload. The person's records are never
+ * touched by a stale request.
  */
-function useMemoryConflict({
+function useRemoveConflict({
   state,
   model,
-  setDraft,
-  createId,
-  notify,
 }: {
   state: BotsKnowledgeModelState;
   model: BotsKnowledgeModel;
-  setDraft(update: (value: MemoryDraft) => MemoryDraft): void;
-  createId(): string;
-  notify(message: string): void;
 }) {
-  const k = useBotsKnowledgeText();
-  const [conflict, setConflict] = useState<{
-    action: "save_memory" | "delete_memory";
-    memoryId: string;
-  } | null>(null);
+  const [conflict, setConflict] = useState<{ memoryId: string } | null>(null);
   const rejected = isMemoryConflict(state) ? state.pending : null;
   useEffect(() => {
-    if (!rejected || (rejected.action !== "save_memory" && rejected.action !== "delete_memory"))
-      return;
-    setConflict({ action: rejected.action, memoryId: rejected.memoryId });
+    if (!rejected || rejected.action !== "delete_memory") return;
+    setConflict({ memoryId: rejected.memoryId });
     model.acknowledgeRejected();
     void model.refresh();
   }, [rejected, model]);
   const current = conflict
     ? (state.snapshot?.memories.find((row) => row.id === conflict.memoryId) ?? null)
     : null;
-  const keepMine = useCallback(() => {
-    if (current) setDraft((value) => ({ ...value, revision: current.revision }));
-    setConflict(null);
-    notify(k("conflictKeepNotice"));
-  }, [current, setDraft, notify, k]);
-  const saveAsNew = useCallback(() => {
-    setDraft((value) => ({ ...value, id: createId(), revision: 0 }));
-    setConflict(null);
-    notify(k("conflictSaveAsNewNotice"));
-  }, [setDraft, createId, notify, k]);
   const dismiss = useCallback(() => setConflict(null), []);
-  return { conflict, current, keepMine, saveAsNew, dismiss };
+  return { conflict, current, dismiss };
 }
 function filterMemories(memories: BotSpecialistMemory[], filter: string) {
   const needle = filter.trim().toLocaleLowerCase();
@@ -1235,6 +1209,7 @@ function filterMemories(memories: BotSpecialistMemory[], filter: string) {
     ? memories.filter((row) => `${row.title} ${row.text}`.toLocaleLowerCase().includes(needle))
     : memories;
 }
+/** Saved memories to look through, search and delete. A Bot suggests new ones in chat. */
 function MemoriesSection({
   target,
   dot,
@@ -1242,30 +1217,21 @@ function MemoriesSection({
   ports,
   disabled,
   notify,
-  onTurnOnMemory,
-  allOff,
-}: SectionProps & { dot: Dot; onTurnOnMemory(): void; allOff: boolean }) {
+}: SectionProps & { dot: Dot }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
   const { snapshot } = state;
-  const [draft, setDraft] = useState(() => ({
-    id: ports.createId(),
-    title: "",
-    text: "",
-    revision: 0,
-    enabled: true,
-  }));
   const [filter, setFilter] = useState("");
   const [view, setView] = useState<MemoryView>("all");
-  const createId = ports.createId;
   const {
     conflict,
     current: conflictMemory,
-    keepMine,
-    saveAsNew,
     dismiss: dismissConflict,
-  } = useMemoryConflict({ state, model, setDraft, createId, notify });
+  } = useRemoveConflict({
+    state,
+    model,
+  });
   const memories = snapshot?.memories ?? [];
   const marks = state.marks;
   const markOf = (memory: BotSpecialistMemory) => marks?.find((row) => row.memoryId === memory.id);
@@ -1281,148 +1247,20 @@ function MemoriesSection({
     shownView,
   );
   const shownMemories = filterMemories(curated.shown, filter);
-  const [projectOpen, setProjectOpen] = useState(false);
-  const [projectBusy, setProjectBusy] = useState(false);
-  const legacyProjectMemory =
-    !ports.reviewProjectMemory && ports.projectMemory?.getState().conversationId === target.agentId
-      ? ports.projectMemory
-      : undefined;
-  const edit = useCallback(
-    (memory: BotSpecialistMemory) =>
-      setDraft({
-        id: memory.id,
-        title: memory.title,
-        text: memory.text,
-        revision: memory.revision,
-        enabled: memory.enabled,
-      }),
-    [],
-  );
-  const changeTitle = useCallback(
-    (title: string) => setDraft((value) => ({ ...value, title })),
-    [],
-  );
-  const changeText = useCallback((text: string) => setDraft((value) => ({ ...value, text })), []);
-  const save = useCallback(async () => {
-    const adding = draft.revision === 0;
-    const result = await model.execute({
-      action: "save_memory",
-      agentId: target.agentId,
-      memoryId: draft.id,
-      expectedRevision: draft.revision,
-      title: draft.title,
-      text: draft.text,
-      enabled: draft.enabled,
-    });
-    if (result?.type === "memory") {
-      // An added memory clears the form for the next one; an edit stays open at its new revision.
-      if (adding)
-        setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true });
-      else edit(result.memory);
-      notify(adding ? k("memoryAdded") : k("memorySaved"));
-    }
-  }, [model, target.agentId, draft, edit, notify, ports, k]);
-  const newMemory = useCallback(
-    () => setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true }),
-    [ports],
-  );
-  const reviewMemory = useCallback(
-    async (memory: BotSpecialistMemory) => {
-      setProjectBusy(true);
-      try {
-        const result = await reviewBotsProjectMemory(target, memory, ports);
-        if (result === "staged") setProjectOpen(true);
-        else if (result === "unavailable")
-          notify(
-            t(
-              "Load the project brief and finish its current draft before staging this memory. (BOT_KNOWLEDGE_CONFLICT)",
-            ),
-          );
-      } catch {
-        notify(
-          t(
-            "Could not open the selected conversation’s project brief. Its drafts are retained. (BOT_KNOWLEDGE_UNAVAILABLE)",
-          ),
-        );
-      } finally {
-        setProjectBusy(false);
-      }
-    },
-    [target, ports, notify, t],
-  );
-  const toggleProject = useCallback(() => setProjectOpen((open) => !open), []);
-  const useProject = useCallback(
-    async (selection: { text: string }) => {
-      if (ports.addContext) await ports.addContext(target, selection.text);
-    },
-    [ports, target],
-  );
-  const editing = draft.revision > 0;
   const bot = dot.name.trim() || t("Unnamed bot");
   return (
-    <SettingsSection title={t("Explicit specialist memories")}>
-      {!allOff && (
-        <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
-      )}
+    <SettingsSection title={t("Memories")}>
       <Text style={styles.muted}>{k("memoryWhat")}</Text>
       {conflict && (
         <MemoryConflict
-          action={conflict.action}
+          action="delete_memory"
           current={conflictMemory}
-          ownsDraft={draft.id === conflict.memoryId}
+          ownsDraft={false}
           busy={state.busy}
-          onKeepMine={keepMine}
-          onSaveAsNew={saveAsNew}
+          onKeepMine={dismissConflict}
+          onSaveAsNew={dismissConflict}
           onDismiss={dismissConflict}
         />
-      )}
-      {(!!snapshot?.binding?.policy.memory || editing) && (
-        <View style={styles.section}>
-          <Text accessibilityRole="header" style={styles.text}>
-            {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
-          </Text>
-          {editing && (
-            <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
-          )}
-          <Field label={t("Memory title")}>
-            <FormTextInput
-              key={`${draft.id}:title`}
-              accessibilityLabel={t("Memory title")}
-              initialValue={draft.title}
-              onChangeText={changeTitle}
-              maxLength={160}
-            />
-          </Field>
-          <Field label={t("Memory text")}>
-            <FormTextInput
-              key={`${draft.id}:text`}
-              accessibilityLabel={t("Memory text")}
-              initialValue={draft.text}
-              onChangeText={changeText}
-              maxLength={4000}
-              multiline
-              style={styles.editor}
-            />
-          </Field>
-          <View style={styles.row}>
-            <Button
-              disabled={
-                disabled ||
-                !draft.title.trim() ||
-                !draft.text.trim() ||
-                !snapshot?.binding?.policy.memory
-              }
-              onPress={save}
-            >
-              {editing ? k("memorySaveChanges") : k("memoryAdd")}
-            </Button>
-            {editing && (
-              <Button variant="ghost" disabled={disabled} onPress={newMemory}>
-                {k("memoryCancelEdit")}
-              </Button>
-            )}
-          </View>
-        </View>
       )}
       <Text accessibilityRole="header" style={styles.text}>
         {/* The same number as "All": an archived memory is counted under Archived only. */}
@@ -1447,27 +1285,13 @@ function MemoriesSection({
           ports={ports}
           disabled={disabled}
           notify={notify}
-          onEdit={edit}
-          onReview={reviewMemory}
-          projectBusy={projectBusy}
-          canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
-          canRecall={!!snapshot?.binding?.policy.memory}
+          canCurate={!!snapshot?.binding?.policy.memory}
           curates={!!marks}
           pinned={!!markOf(memory)?.pinned}
           archived={!!markOf(memory)?.archived}
         />
       ))}
       <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
-      {legacyProjectMemory && (
-        <Button variant="outline" onPress={toggleProject}>
-          {projectOpen ? t("Hide project brief") : t("Open project brief")}
-        </Button>
-      )}
-      {legacyProjectMemory && (
-        <View style={!projectOpen ? hiddenStyle : undefined}>
-          <ProjectMemoryPanel model={legacyProjectMemory} applying={false} onUse={useProject} />
-        </View>
-      )}
     </SettingsSection>
   );
 }
@@ -1478,59 +1302,20 @@ function MemoryCard({
   model,
   ports,
   disabled,
-  notify,
-  onEdit,
-  onReview,
-  projectBusy,
-  canReview,
-  canRecall,
+  canCurate,
   curates,
   pinned,
   archived,
 }: SectionProps & {
   memory: BotSpecialistMemory;
   bot: string;
-  onEdit(memory: BotSpecialistMemory): void;
-  onReview(memory: BotSpecialistMemory): Promise<void>;
-  projectBusy: boolean;
-  canReview: boolean;
-  canRecall: boolean;
+  canCurate: boolean;
   curates: boolean;
   pinned: boolean;
   archived: boolean;
 }) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
-  const edit = useCallback(() => onEdit(memory), [onEdit, memory]);
-  const toggle = useCallback(() => {
-    void model.execute({
-      action: "save_memory",
-      agentId: target.agentId,
-      memoryId: memory.id,
-      expectedRevision: memory.revision,
-      title: memory.title,
-      text: memory.text,
-      enabled: !memory.enabled,
-    });
-  }, [model, target.agentId, memory]);
-  const recall = useCallback(async () => {
-    const result = await model.execute({
-      action: "recall_memories",
-      agentId: target.agentId,
-      memoryIds: [memory.id],
-    });
-    if (result?.type === "context") {
-      try {
-        await ports.addContext?.(target, result.text);
-        notify(t("Memory added to the unsent request."));
-      } catch {
-        notify(t("Could not add memory to the request. (BOT_KNOWLEDGE_UNAVAILABLE)"));
-      }
-    }
-  }, [model, target, memory.id, ports, notify, t]);
-  const review = useCallback(() => {
-    void onReview(memory);
-  }, [onReview, memory]);
   const remove = useCallback(async () => {
     if (
       await ports.confirm({
@@ -1562,58 +1347,20 @@ function MemoryCard({
       </Text>
       <Text selectable style={styles.muted}>
         {memory.origin.method === "explicit-save"
-          ? k("memoryByYou")
-          : k("memoryLearnedBy", { bot })}{" "}
-        · {t("Changed")} {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")}{" "}
-        {memory.revision}
+          ? k("memoryAddedByYou")
+          : k("memorySuggestedBy", { bot })}{" "}
+        · {t("Changed")} {new Date(memory.updatedAt).toLocaleString()}
       </Text>
       <View style={styles.row}>
-        <Button
-          variant="outline"
-          disabled={disabled}
-          accessibilityLabel={named(k("memoryEdit"))}
-          onPress={edit}
-        >
-          {k("memoryEdit")}
-        </Button>
-        {/* An archived memory comes back with Restore, which puts its recall back as it was. */}
-        {!archived && (
-          <Button
-            variant="outline"
-            disabled={disabled}
-            accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
-            onPress={toggle}
-          >
-            {memory.enabled ? t("Disable recall") : t("Enable recall")}
-          </Button>
-        )}
         {curates && (
           <MemoryCurateButtons
             memory={memory}
             model={model}
             target={target}
-            disabled={disabled || !canRecall}
+            disabled={disabled || !canCurate}
             pinned={pinned}
             archived={archived}
           />
-        )}
-        <Button
-          variant="outline"
-          disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
-          accessibilityLabel={named(t("Add to request"))}
-          onPress={recall}
-        >
-          {t("Add to request")}
-        </Button>
-        {canReview && (
-          <Button
-            variant="outline"
-            disabled={disabled || projectBusy}
-            accessibilityLabel={named(t("Review in project brief"))}
-            onPress={review}
-          >
-            {t("Review in project brief")}
-          </Button>
         )}
         <Button
           variant="outline"
@@ -1703,664 +1450,5 @@ function MemoryCurateButtons({
         {archiveLabel}
       </Button>
     </>
-  );
-}
-
-function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
-  return {
-    learning: !!snapshot?.binding?.policy.learning,
-    skillDelivery: !!snapshot?.binding?.policy.skillDelivery,
-    enrolled: !!snapshot?.binding?.enrollment.enabled,
-    eligible: !!snapshot?.latestCapture?.learningEligible,
-  };
-}
-function LearningSection({
-  target,
-  model,
-  ports,
-  disabled,
-  notify,
-  chatTitle,
-}: SectionProps & { chatTitle(agentId: string): string | undefined }) {
-  const { t } = useTranslation();
-  const k = useBotsKnowledgeText();
-  const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
-  const [selected, setSelected] = useState<BotLearningProposal | null>(null);
-  const [skills, setSkills] = useState<BotKnowledgeSkill[]>([]);
-  const skillSelection = useMemo(
-    () =>
-      createBotsSkillSelection({
-        canRead: () => model.isActive() && !model.getSnapshot().pending,
-        read: async (chosen) => {
-          const result = await model.execute({
-            action: "read_skill",
-            agentId: target.agentId,
-            skillId: chosen.id,
-            ...(chosen.projectId ? { projectId: chosen.projectId } : {}),
-          });
-          return result?.type === "skill" ? result.skill : null;
-        },
-      }),
-    [model, target.agentId],
-  );
-  const [evidence, setEvidence] = useState<Record<string, BotResearchCapture>>({});
-  const [proposalKind, setProposalKind] = useState<"memory" | "skill">("memory");
-  const [preparing, setPreparing] = useState(false);
-  const [preparingNewSkill, setPreparingNewSkill] = useState(false);
-  const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
-  const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
-  const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
-  const skillNames = useAppliedSkillNames(target, ports, snapshot, !disabled);
-  const captureName = useCaptureName(evidence, snapshot);
-  const proposalDisplay = useMemo(
-    () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
-    [proposalKind, t],
-  );
-  const proposalOptions = useMemo(
-    () => [
-      { id: "memory", value: "memory", label: t("Memory") },
-      { id: "skill", value: "skill", label: t("Skill draft") },
-    ],
-    [t],
-  );
-  const changeKind = useCallback(
-    (value: string) => setProposalKind(value === "skill" ? "skill" : "memory"),
-    [],
-  );
-  const prepare = useCallback(() => {
-    const capture = snapshot?.latestCapture;
-    if (!capture) return;
-    setPreparing(true);
-    const kind =
-      proposalKind === "memory" ? "memory of at most 4000 characters" : "complete SKILL.md draft";
-    void ports
-      .addContext?.(
-        target,
-        "Prepare a reusable " +
-          kind +
-          " from Bots research capture " +
-          capture.id +
-          ". Read its actual evidence through " +
-          botToolRef("read_bot_research") +
-          " and use " +
-          botToolRef("propose_bot_learning") +
-          " with captureIds [" +
-          JSON.stringify(capture.id) +
-          "]. Explain uncertainty and propose only guidance supported by that evidence. The proposal must wait for owner review; do not save a memory, install a skill, or change instructions yourself.",
-      )
-      .then(() =>
-        notify(t("Learning task added to the unsent request. Review and send it in Amble.")),
-      )
-      .catch(() => notify(t("Could not prepare the learning task. (BOT_KNOWLEDGE_UNAVAILABLE)")))
-      .finally(() => setPreparing(false));
-  }, [snapshot?.latestCapture, proposalKind, ports, target, notify, t]);
-  const readEvidence = useCallback(
-    async (id: string) => {
-      const result = await model.execute({
-        action: "read_capture",
-        agentId: target.agentId,
-        captureId: id,
-      });
-      if (result?.type === "capture")
-        setEvidence((current) => ({ ...current, [id]: result.capture }));
-    },
-    [model, target.agentId],
-  );
-  const reviewDestination = useCallback(
-    async (proposal: BotLearningProposal) => {
-      const result = await model.execute({ action: "list_skills", agentId: target.agentId });
-      if (result?.type === "skills") {
-        skillSelection.reset();
-        setSelected(proposal);
-        setSkills(result.skills);
-      }
-    },
-    [model, target.agentId, skillSelection],
-  );
-  const prepareNew = useCallback(
-    async (proposal: BotLearningProposal) => {
-      setPreparingNewSkill(true);
-      try {
-        await ports.prepareNewSkill?.(
-          { ...target },
-          {
-            ...proposal,
-            origin: { ...proposal.origin },
-            captureIds: [...proposal.captureIds],
-          },
-        );
-        notify(t("Project skill draft opened for destination review."));
-      } catch {
-        notify(
-          t(
-            "Could not prepare this project skill. Select an approved project on this computer and retry. (BOT_KNOWLEDGE_UNAVAILABLE)",
-          ),
-        );
-      } finally {
-        setPreparingNewSkill(false);
-      }
-    },
-    [ports, target, notify, t],
-  );
-  const applied = useCallback(() => {
-    setSelected(null);
-    skillSelection.reset();
-    notify(
-      t(
-        "Reviewed definition applied through the Amble skills catalog. Provider loading remains with the existing skill owner.",
-      ),
-    );
-  }, [skillSelection, notify, t]);
-  return (
-    <SettingsSection
-      title={t("Reviewed learning")}
-      info={t(
-        "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
-      )}
-    >
-      {learning && enrolled && eligible && (
-        <View style={styles.section}>
-          <SelectField
-            label={t("Proposal type")}
-            value={proposalKind}
-            selectedDisplay={proposalDisplay}
-            placeholder={t("Choose a proposal type")}
-            emptyText={t("No proposal types")}
-            options={proposalOptions}
-            onChange={changeKind}
-          />
-          <Button
-            disabled={
-              disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible
-            }
-            onPress={prepare}
-          >
-            {t("Prepare learning proposal")}
-          </Button>
-        </View>
-      )}
-      {(!enrolled || !eligible) && (
-        <Text style={styles.muted}>
-          {t(
-            "Needs an enrolled conversation and an eligible research capture. Old history is never enrolled.",
-          )}
-        </Text>
-      )}
-      {pendingProposals.length > 0 && (
-        <Text accessibilityRole="header" style={styles.text}>
-          {k("proposalsWaitingTitle")}
-        </Text>
-      )}
-      {[...pendingProposals, ...closedProposals].map((proposal) => (
-        <Fragment key={proposal.id}>
-          {proposal === closedProposals[0] && (
-            <Text accessibilityRole="header" style={styles.text}>
-              {k("proposalsHistoryTitle")}
-            </Text>
-          )}
-
-          <LearningProposalCard
-            proposal={proposal}
-            target={target}
-            model={model}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-            evidence={evidence}
-            readEvidence={readEvidence}
-            onReviewDestination={reviewDestination}
-            onPrepareNew={prepareNew}
-            preparingNewSkill={preparingNewSkill}
-            canDeliver={learning && skillDelivery}
-            source={chatTitle(proposal.origin.agentId)}
-            captureName={captureName}
-            appliedName={appliedSkillName(skillNames, proposal)}
-          />
-        </Fragment>
-      ))}
-      {!snapshot?.proposals.length && <Text style={styles.muted}>{k("proposalsEmpty")}</Text>}
-      {selected && (
-        <SkillDestination
-          selected={selected}
-          skills={skills}
-          selection={skillSelection}
-          target={target}
-          model={model}
-          ports={ports}
-          disabled={disabled}
-          canDeliver={skillDelivery}
-          onApplied={applied}
-        />
-      )}
-    </SettingsSection>
-  );
-}
-interface ProposalProps extends SectionProps {
-  proposal: BotLearningProposal;
-  evidence: Record<string, BotResearchCapture>;
-  readEvidence(id: string): Promise<void>;
-  onReviewDestination(proposal: BotLearningProposal): Promise<void>;
-  onPrepareNew(proposal: BotLearningProposal): Promise<void>;
-  preparingNewSkill: boolean;
-  canDeliver: boolean;
-  /** The title of the conversation that proposed it, when this device knows it. */
-  source?: string;
-  captureName(id: string): string | undefined;
-  appliedName?: string;
-}
-function LearningProposalCard({
-  proposal,
-  target,
-  model,
-  ports,
-  disabled,
-  notify,
-  evidence,
-  readEvidence,
-  onReviewDestination,
-  onPrepareNew,
-  preparingNewSkill,
-  canDeliver,
-  source,
-  captureName,
-  appliedName,
-}: ProposalProps) {
-  const { t } = useTranslation();
-  const skillReady =
-    proposal.kind === "skill" && proposal.decision === "approved" && !proposal.appliedSkill;
-  const approve = useCallback(async () => {
-    if (
-      !(await ports.confirm({
-        title: proposal.kind === "memory" ? t("Save proposed memory?") : t("Approve skill draft?"),
-        message:
-          proposal.kind === "memory"
-            ? t("Save this exact reviewed text as a specialist memory on this computer.")
-            : t(
-                "Approve this exact draft for a separate reviewed application to an existing editable Amble skill. Approval alone does not install it.",
-              ),
-        confirmLabel: proposal.kind === "memory" ? t("Save memory") : t("Approve draft"),
-      }))
-    )
-      return;
-    await model.execute({
-      action: "decide_proposal",
-      agentId: target.agentId,
-      proposalId: proposal.id,
-      expectedDigest: proposal.digest,
-      decision: "approve",
-    });
-  }, [ports, proposal, t, model, target.agentId]);
-  const decline = useCallback(() => {
-    void model.execute({
-      action: "decide_proposal",
-      agentId: target.agentId,
-      proposalId: proposal.id,
-      expectedDigest: proposal.digest,
-      decision: "decline",
-    });
-  }, [model, target.agentId, proposal.id, proposal.digest]);
-  const exportDraft = useCallback(() => {
-    void exportBotsKnowledge(proposal.title, proposal.content).catch(() =>
-      notify(t("Could not export proposal. (BOT_KNOWLEDGE_UNAVAILABLE)")),
-    );
-  }, [proposal.title, proposal.content, notify, t]);
-  const reviewDestination = useCallback(() => {
-    void onReviewDestination(proposal);
-  }, [onReviewDestination, proposal]);
-  const prepareNew = useCallback(() => {
-    void onPrepareNew(proposal);
-  }, [onPrepareNew, proposal]);
-  const k = useBotsKnowledgeText();
-  return (
-    <View style={styles.record} testID="learning-proposal">
-      <Text style={styles.text}>{proposal.title}</Text>
-      <View style={styles.row}>
-        <StatusBadge
-          label={proposal.kind === "memory" ? k("kindMemory") : k("kindSkill")}
-          variant="muted"
-        />
-        <StatusBadge
-          label={decisionLabel(proposal.decision, k)}
-          variant={proposal.decision === "approved" ? "success" : "muted"}
-        />
-      </View>
-      <Text selectable style={styles.text}>
-        {proposal.content}
-      </Text>
-      <Text selectable style={styles.muted}>
-        {source ? `${t("Source conversation")}: ${source} · ` : ""}
-        {new Date(proposal.origin.createdAt).toLocaleString()}
-      </Text>
-      {proposal.captureIds.map((id, index) => (
-        <ProposalEvidence
-          key={id}
-          id={id}
-          name={captureName(id) ?? (proposal.captureIds.length > 1 ? String(index + 1) : undefined)}
-          capture={evidence[id]}
-          disabled={disabled}
-          onRead={readEvidence}
-        />
-      ))}
-      {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
-      <View style={styles.row}>
-        {proposal.decision === "pending" && (
-          <DecisionButtons
-            title={proposal.title}
-            disabled={disabled}
-            onApprove={approve}
-            onReject={decline}
-          />
-        )}
-        <Button variant="outline" onPress={exportDraft}>
-          {t("Export draft")}
-        </Button>
-        {skillReady && (
-          <Button variant="outline" disabled={disabled} onPress={reviewDestination}>
-            {t("Review skill destination")}
-          </Button>
-        )}
-        {skillReady && ports.prepareNewSkill && (
-          <Button
-            variant="outline"
-            disabled={disabled || preparingNewSkill || !canDeliver}
-            onPress={prepareNew}
-          >
-            {t("Review new project skill")}
-          </Button>
-        )}
-        {proposal.kind === "skill" && proposal.decision === "approved" && ports.learning && (
-          <BotsSkillPublication
-            proposal={proposal}
-            target={target}
-            ports={ports}
-            disabled={disabled}
-            notify={notify}
-          />
-        )}
-      </View>
-      {skillReady && (
-        <SkillReadyNotes hasPrepare={!!ports.prepareNewSkill} canDeliver={canDeliver} />
-      )}
-      {proposal.appliedSkill && (
-        <Text selectable style={styles.muted}>
-          {appliedName ? `${t("Applied to existing skill")}: ${appliedName}` : k("proposalApplied")}
-        </Text>
-      )}
-    </View>
-  );
-}
-/** A record already read, the newest or an archived one names its evidence before it is opened. */
-function useCaptureName(
-  evidence: Record<string, BotResearchCapture>,
-  snapshot: BotsKnowledgeModelState["snapshot"],
-) {
-  return useCallback(
-    (id: string) =>
-      [evidence[id], snapshot?.latestCapture, ...(snapshot?.archive ?? [])].find(
-        (row) => row?.id === id,
-      )?.draft.title,
-    [evidence, snapshot],
-  );
-}
-function appliedSkillName(names: ReadonlyMap<string, string>, proposal: BotLearningProposal) {
-  return names.get(proposal.appliedSkill?.id ?? "");
-}
-/** The names of the skills that approved drafts were applied to, read only when one was. */
-function useAppliedSkillNames(
-  target: BotsKnowledgeTarget,
-  ports: BotsKnowledgePanelPorts,
-  snapshot: BotsKnowledgeModelState["snapshot"],
-  active: boolean,
-): ReadonlyMap<string, string> {
-  const [names, setNames] = useState<ReadonlyMap<string, string>>(() => new Map());
-  const applied = (snapshot?.proposals ?? [])
-    .flatMap((row) => row.appliedSkill?.id ?? [])
-    .join("\n");
-  const latest = useRef(ports);
-  latest.current = ports;
-  useEffect(() => {
-    if (!applied || !active) return;
-    let current = true;
-    // A plain read beside the panel's own requests; without it the card just says it was applied.
-    void latest.current
-      .request(target.serverId, { action: "list_skills", agentId: target.agentId })
-      .then((result) => {
-        if (current && result.type === "skills")
-          setNames(new Map(result.skills.map((skill) => [skill.id, skill.name])));
-        return null;
-      })
-      .catch(() => null);
-    return () => {
-      current = false;
-    };
-  }, [applied, active, target.serverId, target.agentId]);
-  return names;
-}
-function SkillReadyNotes({ hasPrepare, canDeliver }: { hasPrepare: boolean; canDeliver: boolean }) {
-  const { t } = useTranslation();
-  if (hasPrepare && canDeliver) return null;
-  return (
-    <Text style={styles.muted}>
-      {hasPrepare
-        ? t(
-            "Allow Reviewed learning proposals and Apply approved skills before preparing a project skill.",
-          )
-        : t(
-            "A new project skill requires a selected approved project and reviewed setup-import support on this computer. Research and draft export remain available.",
-          )}
-    </Text>
-  );
-}
-function DecisionButtons({
-  title,
-  disabled,
-  onApprove,
-  onReject,
-}: {
-  title: string;
-  disabled: boolean;
-  onApprove(): void;
-  onReject(): void;
-}) {
-  const k = useBotsKnowledgeText();
-  return (
-    <>
-      <Button
-        disabled={disabled}
-        accessibilityLabel={`${k("proposalApprove")}: ${title}`}
-        onPress={onApprove}
-      >
-        {k("proposalApprove")}
-      </Button>
-      <Button
-        variant="outline"
-        disabled={disabled}
-        accessibilityLabel={`${k("proposalReject")}: ${title}`}
-        onPress={onReject}
-      >
-        {k("proposalReject")}
-      </Button>
-    </>
-  );
-}
-function decisionLabel(decision: BotLearningProposal["decision"], k: BotsKnowledgeText) {
-  if (decision === "pending") return k("decisionPending");
-  if (decision === "approved") return k("decisionApproved");
-  return k("decisionRejected");
-}
-function ApprovalConsequence({ kind }: { kind: BotLearningProposal["kind"] }) {
-  const k = useBotsKnowledgeText();
-  return (
-    <Text style={styles.muted}>
-      {kind === "memory" ? k("approveMemoryConsequence") : k("approveSkillConsequence")}
-    </Text>
-  );
-}
-function ProposalEvidence({
-  id,
-  name,
-  capture,
-  disabled,
-  onRead,
-}: {
-  id: string;
-  name?: string;
-  capture?: BotResearchCapture;
-  disabled: boolean;
-  onRead(id: string): Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const k = useBotsKnowledgeText();
-  const read = useCallback(() => {
-    void onRead(id);
-  }, [onRead, id]);
-  return (
-    <View style={styles.section}>
-      <Button variant="outline" disabled={disabled} onPress={read}>
-        {name ? `${t("Review evidence")} · ${name}` : t("Review evidence")}
-      </Button>
-      {capture && (
-        <>
-          <Text selectable style={styles.text}>
-            {capture.draft.title} · {k(outcomeKey[capture.draft.status])}
-          </Text>
-          <Text selectable style={styles.muted}>
-            {capture.draft.query}
-          </Text>
-          <Text selectable style={styles.text}>
-            {capture.draft.brief}
-          </Text>
-          {keyedRecords(capture.draft.sources).map(({ key, item }) => (
-            <Text selectable key={key} style={styles.text}>
-              {item.title}
-              {"\n"}
-              {item.url}
-              {"\n"}
-              {item.excerpt}
-            </Text>
-          ))}
-          {keyedRecords(capture.draft.limitations).map(({ key, item }) => (
-            <Text selectable key={key} style={styles.muted}>
-              {item}
-            </Text>
-          ))}
-        </>
-      )}
-    </View>
-  );
-}
-function SkillDestination({
-  selected,
-  skills,
-  selection,
-  target,
-  model,
-  ports,
-  disabled,
-  canDeliver,
-  onApplied,
-}: {
-  selected: BotLearningProposal;
-  skills: BotKnowledgeSkill[];
-  selection: ReturnType<typeof createBotsSkillSelection>;
-  target: BotsKnowledgeTarget;
-  model: BotsKnowledgeModel;
-  ports: BotsKnowledgePanelPorts;
-  disabled: boolean;
-  canDeliver: boolean;
-  onApplied(): void;
-}) {
-  const { t } = useTranslation();
-  const { skill, key, busy } = useSyncExternalStore(
-    selection.subscribe,
-    selection.getSnapshot,
-    selection.getSnapshot,
-  );
-  const selectedDisplay = useMemo(
-    () => ({ label: busy ? t("Reading skill…") : skill?.name || t("Choose a skill") }),
-    [busy, skill?.name, t],
-  );
-  const change = useCallback(
-    (value: string) => {
-      if (model.getSnapshot().busy || model.getSnapshot().pending || selection.getSnapshot().busy)
-        return;
-      const chosen = skills.find((entry) => botsSkillKey(entry) === value);
-      if (chosen) void selection.select(chosen);
-    },
-    [model, selection, skills],
-  );
-  const apply = useCallback(async () => {
-    if (
-      !skill ||
-      !(await ports.confirm({
-        title: t("Replace existing skill definition?"),
-        message:
-          skill.name +
-          "\n\n" +
-          t(
-            "Replace only this definition with the reviewed draft. Existing host and project authorization and revision checks apply.",
-          ),
-        confirmLabel: t("Apply reviewed skill"),
-      }))
-    )
-      return;
-    const result = await model.execute({
-      action: "apply_skill",
-      agentId: target.agentId,
-      proposalId: selected.id,
-      expectedDigest: selected.digest,
-      skillId: skill.id,
-      expectedRevision: skill.revision,
-      ...(skill.projectId ? { projectId: skill.projectId } : {}),
-    });
-    if (result?.type === "proposal" && result.proposal.appliedSkill) onApplied();
-  }, [skill, ports, t, model, target.agentId, selected.id, selected.digest, onApplied]);
-  return (
-    <View style={styles.section}>
-      <Text style={styles.text}>
-        {t("Apply approved draft")}: {selected.title}
-      </Text>
-      <Text style={styles.muted}>
-        {t(
-          "Choose an existing editable skill. Its current definition is replaced with the exact approved draft after review. Companion files and provider skill loading retain their existing Amble owners.",
-        )}
-      </Text>
-      <SelectField
-        label={t("Existing skill")}
-        value={key}
-        disabled={disabled || busy}
-        selectedDisplay={selectedDisplay}
-        placeholder={t("Choose a skill")}
-        emptyText={t(
-          "No editable skills. Export the draft to manage it through the existing skill owner.",
-        )}
-        options={skills.map((entry) => ({
-          id: botsSkillKey(entry),
-          value: botsSkillKey(entry),
-          label: entry.name,
-        }))}
-        onChange={change}
-      />
-      {skill && (
-        <>
-          <Text style={styles.muted}>{t("Current definition")}</Text>
-          <Text selectable style={styles.text}>
-            {skill.content}
-          </Text>
-          <Text style={styles.muted}>{t("Approved replacement")}</Text>
-          <Text selectable style={styles.text}>
-            {selected.content}
-          </Text>
-          <Button disabled={disabled || !canDeliver} onPress={apply}>
-            {t("Apply reviewed skill")}
-          </Button>
-          {!canDeliver && (
-            <Text style={styles.muted}>
-              {t("Allow Apply approved skills above before applying a definition.")}
-            </Text>
-          )}
-        </>
-      )}
-    </View>
   );
 }

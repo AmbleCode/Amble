@@ -27,7 +27,7 @@ import {
 import type { useBotsKnowledgeReviews } from "../knowledge-reviews";
 import { prepareBotsLearningDraft } from "../learning-draft";
 import { useBotsLearningSetup } from "../learning-setup";
-import { effectiveBotsPolicy, type DotsData } from "../model";
+import { effectiveBotsPolicy, type DotChat, type DotsData } from "../model";
 import { BotsResearchSetup } from "../research-setup";
 import type { BotsKnowledgeTarget } from "./index";
 import type { BotsKnowledgePanel } from "./panel";
@@ -49,6 +49,8 @@ export interface KnowledgeHostInput {
   knowledgeReviews: ReturnType<typeof useBotsKnowledgeReviews>;
   /** Shows the Bot's empty start composer. Sends nothing. */
   startNewConversation(dotId: string): void;
+  /** Opens the chat where a suggestion waits. */
+  openChat?(chat: DotChat): void;
 }
 
 /** The knowledge panel's ports, and the sheet the reviewed learning flow draws. */
@@ -62,6 +64,7 @@ export function useKnowledgeHost({
   say,
   knowledgeReviews,
   startNewConversation,
+  openChat,
 }: KnowledgeHostInput) {
   const hosts = useHosts();
   const computerName = useCallback(
@@ -191,6 +194,12 @@ export function useKnowledgeHost({
         startNewConversation(bot.id);
         return "started";
       },
+      openChat: openChat
+        ? (chat) => {
+            close();
+            openChat(chat);
+          }
+        : undefined,
       reviewProjectMemory: knowledgeReviews.reviewProjectMemory,
       prepareNewSkill: knowledgeReviews.prepareNewSkill,
       learning: learning.ports,
@@ -214,6 +223,7 @@ export function useKnowledgeHost({
       addContext,
       knowledgeReviews.reviewProjectMemory,
       knowledgeReviews.prepareNewSkill,
+      openChat,
       data,
       close,
       startNewConversation,
