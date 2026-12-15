@@ -171,6 +171,8 @@ import {
 import {
   ComputerControlGetRequestSchema,
   ComputerControlGetResponseSchema,
+  ComputerControlPreviewRequestSchema,
+  ComputerControlPreviewResponseSchema,
   ComputerControlStopRequestSchema,
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
@@ -5813,6 +5815,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WatchLiveRuntimeRemoveRequestSchema,
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
+  ComputerControlPreviewRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
   ChatArtifactsListRequestSchema,
@@ -6789,6 +6792,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
+        // includes it. The host answers computer.control.preview.request.
+        computerDesktopPreview: z.boolean().optional(),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host stores chat reactions and tells the agent about them.
         messageReactions: z.boolean().optional(),
@@ -11535,6 +11541,7 @@ type SessionOutboundMessageOptions = [
   typeof WatchLiveRuntimeRemoveResponseSchema,
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
+  typeof ComputerControlPreviewResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
   typeof ChatArtifactsListResponseSchema,
@@ -12184,6 +12191,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WatchLiveRuntimeRemoveResponseSchema,
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
+  ComputerControlPreviewResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
   ChatArtifactsListResponseSchema,

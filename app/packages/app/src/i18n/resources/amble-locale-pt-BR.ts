@@ -22,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
@@ -67,6 +68,7 @@ export const ptBRLocalePorted = {
   botsLearning: botsLearningResources["pt-BR"],
   botsTeach: botsTeachResources["pt-BR"],
   agentBrowserPreview: agentBrowserPreviewResources["pt-BR"],
+  agentDesktopPreview: agentDesktopPreviewResources["pt-BR"],
   browserAgentAccess: browserAgentAccessResources["pt-BR"],
   botsKnowledge: botsKnowledgeResources["pt-BR"],
   botsSettings: botsSettingsResources["pt-BR"],

@@ -207,6 +207,9 @@ describe("current -> previous release", () => {
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
+    // COMPAT(computerDesktopPreview): sent only to a host that advertises
+    // features.computerDesktopPreview (app agent-desktop-preview).
+    "computer.control.preview.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
     "workspace.script.tunnel.close.request",
@@ -229,6 +232,7 @@ describe("current -> previous release", () => {
     "agent.queue.update",
     "agent.queue.withdraw.response",
     "agent.timeline.rewind",
+    "computer.control.preview.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
