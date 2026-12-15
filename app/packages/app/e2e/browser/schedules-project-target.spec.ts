@@ -284,6 +284,8 @@ test.describe("Schedules project target", () => {
     await expect(page.getByTestId("schedule-project-trigger")).toBeVisible();
     for (const viewport of [{ width: 1280, height: 900 }, MOBILE_SHEET_VIEWPORT]) {
       await page.setViewportSize(viewport);
+      // Crossing to the phone layout remounts the form in a bottom sheet; measure after it.
+      if (viewport === MOBILE_SHEET_VIEWPORT) await expect(bottomSheetBackdrop(page)).toBeVisible();
       await expectStableHeight(formSheet);
       await expect(page.getByTestId("schedule-host-trigger")).toHaveCount(0);
       const projectBox = await page.getByTestId("schedule-project-trigger").boundingBox();
