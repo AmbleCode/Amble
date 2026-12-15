@@ -2,7 +2,7 @@
 // waiting, in one place. Save, Edit and Dismiss each use an existing owner action; nothing is saved
 // until Save. See model.ts.
 import { useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -175,18 +175,21 @@ function CollapsedRow({ item, onOpen }: { item: BotSuggestion; onOpen(key: strin
   const k = useBotsKnowledgeText();
   const open = useCallback(() => onOpen(item.key), [item.key, onOpen]);
   return (
-    <Button size="sm" variant="ghost" onPress={open} accessibilityLabel={item.title}>
-      <View style={styles.collapsedRow}>
-        <StatusBadge
-          label={item.kind === "memory" ? k("kindMemory") : k("kindSkill")}
-          variant="muted"
-          size="xs"
-        />
-        <Text style={styles.collapsedTitle} numberOfLines={1}>
-          {item.title}
-        </Text>
-      </View>
-    </Button>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={item.title}
+      onPress={open}
+      style={styles.collapsedRow}
+    >
+      <StatusBadge
+        label={item.kind === "memory" ? k("kindMemory") : k("kindSkill")}
+        variant="muted"
+        size="xs"
+      />
+      <Text style={styles.collapsedTitle} numberOfLines={1}>
+        {item.title}
+      </Text>
+    </Pressable>
   );
 }
 

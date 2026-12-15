@@ -46,7 +46,8 @@ export const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     gap: theme.spacing[2],
-    paddingVertical: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+    minHeight: 44,
   },
   collapsedTitle: {
     flex: 1,
