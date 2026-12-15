@@ -80,11 +80,9 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
     "Connected",
     { timeout: 45_000 },
   );
-  await page
-    .getByRole("button", { name: /^Open bot:? Planner$/ })
-    .filter({ visible: true })
-    .first()
-    .click();
+  await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("bots-next-column").getByText("Planner", { exact: true }).click();
+  await expect(page.getByTestId("bots-next-chat")).toBeVisible();
   await page
     .getByRole("textbox", { name: "Message agent...", exact: true })
     .filter({ visible: true })
