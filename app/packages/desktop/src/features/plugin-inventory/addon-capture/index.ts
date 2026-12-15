@@ -217,7 +217,14 @@ export function createAddonCapture(input: {
   return {
     request(contents, permission, callback, details) {
       const url = details.requestingUrl;
-      if (!fromRecorder(contents, url, details.isMainFrame)) return false;
+      if (!fromRecorder(contents, url, details.isMainFrame)) {
+        if (permission === "display-capture") {
+          deps.warn(
+            `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen permission asked by ${String(url)} (main frame: ${String(details.isMainFrame)}) is not a recorder`,
+          );
+        }
+        return false;
+      }
       // Chromium's screen request: the chooser in displayMedia is the consent.
       if (permission === "display-capture") {
         callback(true);
@@ -229,7 +236,14 @@ export function createAddonCapture(input: {
     },
     check(contents, permission, requestingOrigin, details) {
       const url = details.securityOrigin ?? requestingOrigin;
-      if (!fromRecorder(contents, url, details.isMainFrame)) return null;
+      if (!fromRecorder(contents, url, details.isMainFrame)) {
+        if (permission === "display-capture") {
+          deps.warn(
+            `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen check for ${String(url)} (main frame: ${String(details.isMainFrame)}) is not a recorder`,
+          );
+        }
+        return null;
+      }
       // The chooser in displayMedia is the consent for the screen; this only lets it be shown.
       if (permission === "display-capture") return true;
       if (permission !== "media") return null;
