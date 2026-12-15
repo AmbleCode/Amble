@@ -1658,8 +1658,6 @@ a4326eaf19cf89d5f489d620b6bf7b30841f37745f195b9e0823fc74f7bde188  app/packages/a
 2c6bab7ac238d4fc32b3b48d9afb801d20e026c7aa9353364cdc0ff4c707991d  app/packages/app/src/hooks/use-active-worktree-new-action.ts
 31a8fc0e272644a1dd485e01d25c7a5dd5cfa978a4f930ae78c5ace3566a3b45  app/packages/app/src/hooks/use-agent-attention-clear.ts
 a89327a0bc759b14b7c901c159b3502cbca4f23df0c176bcaf64920c6a6b169a  app/packages/app/src/hooks/use-agent-history.test.ts
-1fa51e1e6f1aa9f4c427fac6df26ee719bc6e82bd619cba13892e309c87b9de8  app/packages/app/src/hooks/use-agent-initialization.test.ts
-87a241f1d9590eb8f75d612a4b64553f2510fce545d7fac317858d6f8dcbbbd1  app/packages/app/src/hooks/use-agent-initialization.ts
 8125f6e88d4a055203cc5b955b17dbde4da93f1f562014d56a7291b386587ce9  app/packages/app/src/hooks/use-agent-screen-state-machine.test.ts
 979fb89ea2857d149cab7e99b7f958b722103a8b20777a43547e1db89792b024  app/packages/app/src/hooks/use-agent-screen-state-machine.ts
 fe553b51f50849dc38b76d5c3a9ffa9da5d435a6070f516d0e85a51a560a8ae2  app/packages/app/src/hooks/use-aggregated-agents.ts

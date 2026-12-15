@@ -775,6 +775,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hooks/use-agent-commands-query.ts`
 - `packages/app/src/hooks/use-agent-form-state.ts`
 - `packages/app/src/hooks/use-agent-history.ts`
+- `packages/app/src/hooks/use-agent-initialization.test.ts`
+- `packages/app/src/hooks/use-agent-initialization.ts`
 - `packages/app/src/hooks/use-branch-switcher.ts`
 - `packages/app/src/hooks/use-client-activity.test.tsx`
 - `packages/app/src/hooks/use-client-activity.ts`

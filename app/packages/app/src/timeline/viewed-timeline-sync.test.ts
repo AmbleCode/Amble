@@ -244,13 +244,15 @@ class TimelineWorld {
     fetchPage: async (agentId, request) => {
       const result = deferred<{
         hasNewer: boolean;
+        cached?: boolean;
         endCursor: { epoch: string; seq: number } | null;
       }>();
       this.fetches.push({
         agentId,
         request,
-        respond: ({ hasNewer, seq = 1 }) =>
+        respond: ({ hasNewer, cached, seq = 1 }) =>
           result.resolve({
+            cached,
             hasNewer,
             endCursor: { epoch: `epoch-${agentId}`, seq },
           }),
