@@ -442,7 +442,7 @@ test.each([
   { name: "a short branch", branch: "main", shown: "main", truncated: false },
   { name: "a long branch", branch: LONG_BRANCH, shown: LONG_BRANCH, truncated: true },
   { name: "no branch", branch: null, shown: "Choose a branch", truncated: false },
-])("the branch selector shows $name at phone width", async ({ branch, shown, truncated }) => {
+])("the branch selector shows $name at phone width", async ({ name, branch, shown, truncated }) => {
   fixture.inspect.mockResolvedValue({
     ...readyPlan,
     source: { ...readyPlan.source, branch, branches: ["main", "release", LONG_BRANCH] },
@@ -450,7 +450,10 @@ test.each([
   await page.viewport(320, 700);
   const { container, root } = mount(320);
   try {
-    await act(async () => root.render(<StorePublishButton serverId="s1" cwd="/project" />));
+    // The model remembers the chosen source per folder, so each case gets its own folder.
+    await act(async () =>
+      root.render(<StorePublishButton serverId="s1" cwd={`/project-branch-${name}`} />),
+    );
     await act(async () => page.getByTestId("store-publish-button").click());
     await act(async () => page.getByTestId("store-publish-source-branch").click());
     const trigger = page.getByTestId("store-publish-branch-trigger");
