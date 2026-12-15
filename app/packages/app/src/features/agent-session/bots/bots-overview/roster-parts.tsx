@@ -98,6 +98,7 @@ function factsLine(t: BotsT, facts: BotRowFacts | undefined): string | null {
 }
 
 export function reasonText(t: BotsT, item: HubItem): string | null {
+  if (item.status?.note) return item.status.note;
   if (item.reason === "approval") return t("Waiting for your approval");
   if (item.reason === "failed") return t("Last run failed");
   if (item.reason === "working") return t("Working on it");
@@ -110,7 +111,7 @@ export function actionLabel(t: BotsT, item: HubItem): string {
   return t("Open");
 }
 
-/** The state the status icon draws for what a Bot's own agent reported. */
+/** The state the status icon draws for a reason, where no Bots list status says more. */
 export function hubStatusBucket(reason: HubReason): SidebarStateBucket | null {
   if (reason === "approval") return "needs_input";
   if (reason === "failed") return "failed";
@@ -133,6 +134,8 @@ export function ReasonLine({ item, text }: { item: HubItem; text: string }) {
         <Text style={hubStyles.reasonFailed}>{text}</Text>
       </View>
     );
+  // Such as "Offline", which no icon says.
+  if (item.status?.note) return <Text style={hubStyles.reasonNote}>{text}</Text>;
   return null;
 }
 

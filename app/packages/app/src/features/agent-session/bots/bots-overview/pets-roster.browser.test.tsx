@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { BotsOverview } from "./panel";
+import { BotTileDetails } from "../kit/components/bot-tile";
 import { emptyDotsData, readDotsData } from "../model";
 import type { DotsData } from "../model";
 import type { BotRowFacts } from "./row-facts-model";
@@ -174,6 +175,7 @@ async function mount(
   data: DotsData,
   props: Partial<React.ComponentProps<typeof BotsOverview>> = {},
   look: string | null = null,
+  listed: React.ContextType<typeof BotTileDetails> = null,
 ) {
   appearance.mode = "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
@@ -187,7 +189,9 @@ async function mount(
     root.render(
       <BotLookProvider value={look}>
         <LookPreferenceProvider preference={preference}>
-          <BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} {...props} />
+          <BotTileDetails.Provider value={listed}>
+            <BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} {...props} />
+          </BotTileDetails.Provider>
         </LookPreferenceProvider>
       </BotLookProvider>,
     ),
@@ -419,6 +423,19 @@ test("status is shape as well as colour and is spoken; only needs are written ou
   expect(container.querySelector('[data-testid="bot-status-b2-running"]')).not.toBeNull();
   expect(container.querySelectorAll("svg").length).toBeGreaterThanOrEqual(2);
   await shot("roster-status-390", 390);
+});
+
+test("a card shows the status its row in the Bots list has", async () => {
+  const listed = (id: string) =>
+    id === "b0"
+      ? { bucket: "needs_input" as const, status: "Ready to review · 1 approval" }
+      : { bucket: null, status: "Offline" };
+  const { container } = await mount(1024, makeData(2), {}, null, listed);
+  expect(container.querySelector('[data-testid="bot-status-b0-needs_input"]')).not.toBeNull();
+  expect(spoken(container, "b0")).toContain("Ready to review · 1 approval");
+  expect(container.querySelector('[data-testid="bot-needs-b0"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-status-b1-done"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-b1"]')?.textContent).toContain("Offline");
 });
 
 test("reduced motion: the roster itself runs no animation, and the orb is a still shape", async () => {

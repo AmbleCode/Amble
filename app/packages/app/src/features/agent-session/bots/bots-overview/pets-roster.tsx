@@ -138,6 +138,7 @@ function PetCard({
   const reason = reasonText(t, item);
   const { secondary, time } = summaryLines(t, item, name);
   const open = useCallback(() => handlers.selectDot(dot.id), [handlers, dot.id]);
+  const icon = item.status ? item.status.bucket : hubStatusBucket(item.reason);
   const setRef = useRefSetter(refs, slot);
   const keys = useMemo(() => ({ onKeyDown: onKeyDown(index) }), [onKeyDown, index]);
   const label = t("Open bot: {{name}}. {{status}}", {
@@ -168,8 +169,8 @@ function PetCard({
         style={style}
         {...keys}
       >
-        <View testID={`bot-status-${dot.id}-${hubStatusBucket(item.reason) ?? "done"}`}>
-          <StatusIcon statusBucket={hubStatusBucket(item.reason)} size={48} backdrop="surface1">
+        <View testID={`bot-status-${dot.id}-${icon ?? "done"}`}>
+          <StatusIcon statusBucket={icon} size={48} backdrop="surface1">
             <DotMascot identity={dot.id} size={48} />
           </StatusIcon>
         </View>

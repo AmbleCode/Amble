@@ -58,4 +58,5 @@ export const hubStyles = StyleSheet.create((theme) => ({
   reasonLine: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1.5] },
   reasonApproval: { color: theme.colors.statusWarning, fontSize: theme.fontSize.sm },
   reasonFailed: { color: theme.colors.statusDanger, fontSize: theme.fontSize.sm },
+  reasonNote: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
 }));

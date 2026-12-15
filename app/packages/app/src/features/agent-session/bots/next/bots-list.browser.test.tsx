@@ -266,7 +266,10 @@ describe("the Bot selector in the new layout", () => {
   for (const width of [1440, 800]) {
     it(`${width}px: shows each Bot as a row with its status icon and roster menu`, async () => {
       await mount(device(), width);
-      await expect.element(page.getByText("Ready to review · 1 approval")).toBeVisible();
+      const column = page.getByTestId("bots-next-column");
+      await expect.element(column.getByText("Ready to review · 1 approval")).toBeVisible();
+      // Writer's Home card takes the same status as its row.
+      await expect.element(page.getByTestId("bot-status-writer-needs_input")).toBeInTheDocument();
       await scoutIsReady();
       expect(document.body.textContent).not.toContain("Ready when you are");
       await expect.element(page.getByTestId("bot-board-dot-writer")).toBeInTheDocument();
