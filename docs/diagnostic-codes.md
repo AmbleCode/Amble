@@ -1119,6 +1119,12 @@ content policy refuses fetching a `blob:` address, so nothing may read one that 
 because its size or SHA-256 no longer matches the add-on's `editor-web/manifest.json`. Remove the
 add-on in Settings > Plugins and install it again.
 
+`ADDON_CAPTURE_OS_DENIED`: the person allowed an add-on to use the camera, microphone or screen
+recording, but the operating system refuses it. The dialog names the privacy setting to change.
+
+`ADDON_CAPTURE_UNAVAILABLE`: an add-on asked to record the screen and no screen or window could be
+listed or started. Nothing is recorded.
+
 `ADDON_RUNTIME_FILE_DAMAGED` and `ADDON_RUNTIME_FILE_MISSING` (catalog 0.2.34): the desktop app
 serves a bundled add-on's runtime files from its own origin instead of running them from a
 `blob:` address. It serves only files named in the add-on's `vendor/PROVENANCE.json`, and only

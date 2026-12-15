@@ -185,6 +185,7 @@ import {
   bundledAddonsDirectory,
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
+import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
 import { createAddonWebServer } from "./features/plugin-inventory/addon-web/index.js";
 import {
   clearPaseoBrowserProfile,
@@ -1454,14 +1455,22 @@ async function bootstrap(): Promise<void> {
   }
 
   await app.whenReady();
-  installAppSessionPermissions(session.defaultSession, {
-    trustedOrigin: resolveAppTrustedOrigin({
-      isPackaged: app.isPackaged,
-      appScheme: APP_SCHEME,
-      devServerUrl: DEV_SERVER_URL,
-    }),
-    ...APP_WINDOW_PERMISSION_NEEDS,
+  const appOrigin = resolveAppTrustedOrigin({
+    isPackaged: app.isPackaged,
+    appScheme: APP_SCHEME,
+    devServerUrl: DEV_SERVER_URL,
   });
+  const addonCapture = createAddonCapture({
+    session: session.defaultSession,
+    appOrigin,
+    scheme: APP_SCHEME,
+  });
+  installAppSessionPermissions(session.defaultSession, {
+    trustedOrigin: appOrigin,
+    ...APP_WINDOW_PERMISSION_NEEDS,
+    addonFrames: addonCapture,
+  });
+  session.defaultSession.setDisplayMediaRequestHandler(addonCapture.displayMedia);
   await folderGrants?.restore();
   if (isMacStoreHost)
     closeRecipientConsent = registerRecipientConsentIpc(

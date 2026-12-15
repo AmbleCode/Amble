@@ -1335,6 +1335,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/e2e/support/runtime.ts`
 - `packages/desktop/e2e/updates.spec.ts`
 - `packages/desktop/e2e/window-startup.e2e.mjs`
+- `packages/desktop/build/entitlements.mac.inherit.plist`
+- `packages/desktop/build/entitlements.mac.plist`
 - `packages/desktop/electron-builder.yml`
 - `packages/desktop/package.json`
 - `packages/desktop/scripts/after-pack.js`

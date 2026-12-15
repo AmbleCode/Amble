@@ -214,6 +214,8 @@ mac:
     # identifier match the re-signed plugin.
     - Contents/Resources/computer-use/Open Computer Use.app/Contents/Resources/LockedUse/OCULockAuth.bundle
   extendInfo:
+    NSCameraUsageDescription: Amble uses your camera when you scan a pairing code or start a camera recording.
+    NSMicrophoneUsageDescription: Amble uses your microphone when you start voice input or a recording.
     NSScreenCaptureDescription: Amble shares this computer's screen with your authorized devices when you start Remote Desktop.
     # System audio is captured by the bundled amble-audio helper under the same
     # Remote Desktop session. Purpose text supports macOS audio consent surfaces;
