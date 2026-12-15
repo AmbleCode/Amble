@@ -63,7 +63,6 @@ import {
 import { RoutingSection, usePluginRoutingTabs } from "@/features/routing/amble-routing";
 import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
 import { HostUsageSection } from "@/usage";
-import { MetadataGenerationPage } from "@/screens/settings/metadata-generation-page";
 import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
@@ -351,6 +350,10 @@ export function HostAgentProfilesPage({
   );
 }
 
+/**
+ * The Workspaces settings a project list does not own. Metadata generation is a host model
+ * setting, so it mounts once on Tools & prompts (Amble Tools) and is not repeated here.
+ */
 export function HostWorkspacesPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const host = useHostProfile(serverId);
@@ -364,12 +367,9 @@ export function HostWorkspacesPage({ serverId }: { serverId: string }) {
     <View>
       <HostConnectionError serverId={serverId} />
       {isConnected ? (
-        <>
-          <SettingsSection title={t("settings.hostSections.workspaces")}>
-            <AutoArchiveMergedWorkspacesCard serverId={serverId} />
-          </SettingsSection>
-          <MetadataGenerationPage serverId={serverId} />
-        </>
+        <SettingsSection title={t("settings.hostSections.workspaces")}>
+          <AutoArchiveMergedWorkspacesCard serverId={serverId} />
+        </SettingsSection>
       ) : (
         <View style={[settingsStyles.card, styles.emptyCard]}>
           <Text style={styles.emptyText}>{t("settings.host.workspaces.unavailable")}</Text>
