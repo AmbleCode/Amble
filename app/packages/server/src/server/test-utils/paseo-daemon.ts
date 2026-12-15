@@ -31,7 +31,6 @@ interface TestPaseoDaemonOptions {
   listenPort?: number;
   getTailscaleNetwork?: () => TailscaleNetwork;
   /** Tests that exercise the shared listener mechanics opt in; production stays main-only. */
-  allowExtraListeners?: boolean;
   logger?: Parameters<typeof createPaseoDaemon>[1];
   mcpEnabled?: boolean;
   mcpDebug?: boolean;
@@ -134,7 +133,6 @@ export async function createTestPaseoDaemon(
       agentMcpAuthToken,
       usageSourcesNow: options.usageSourcesNow,
       getTailscaleNetwork: options.getTailscaleNetwork,
-      allowExtraListeners: options.allowExtraListeners,
       builtinPlugins: options.builtinPlugins ?? new BuiltinPluginLoader(undefined, []),
       lazyTerminalWorker: options.lazyTerminalWorker ?? true,
       serverFeatureOverrides: {

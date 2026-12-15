@@ -575,6 +575,8 @@ import { terminateWithTreeKill } from "../utils/tree-kill.js";
 import { withTimeout } from "../utils/promise-timeout.js";
 import { isHostnameAllowed, type HostnamesConfig } from "./hostnames.js";
 import { createRequireBearerMiddleware, type DaemonAuthConfig } from "./auth.js";
+import { DaemonPasswordStore } from "./auth/daemon-password-store.js";
+import { requirePasswordForNetworkHttp } from "../features/password-connections/index.js";
 import { deleteLocalCredential, writeLocalCredential } from "./local-credential.js";
 import { createWebUiMiddleware } from "./web-ui.js";
 import { WorkspaceAutoName } from "./workspace-auto-name.js";
@@ -886,8 +888,6 @@ export interface PaseoDaemonDependencies {
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
   getTailscaleNetwork?: () => TailscaleNetwork;
-  /** Test hosts may exercise the shared extra-listener mechanics; production stays main-only. */
-  allowExtraListeners?: boolean;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
   hubRelationshipRetryPolicy?: HubRelationshipRetryPolicy;
@@ -1740,7 +1740,22 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
-  const daemonAuth = { ...config.auth, localCredential: () => localCredential };
+  const passwordStore =
+    config.auth?.passwordStore ??
+    new DaemonPasswordStore({
+      initialHash: config.auth?.password,
+      managedByEnv: config.auth?.managedByEnv === true,
+      persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
+    });
+  daemonConfigStore.attachPasswordOwner(passwordStore);
+  const daemonAuth: DaemonAuthConfig = {
+    getPasswordHash: () => passwordStore.getPasswordHash(),
+    verifyPassword: (token) => passwordStore.verify(token),
+    localCredential: () => localCredential,
+    managedByEnv: passwordStore.getStatus().managedByEnv,
+    passwordStore,
+  };
+  app.use(requirePasswordForNetworkHttp(() => passwordStore.getPasswordHash()));
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
       logger.warn(context, "Rejected HTTP request with invalid daemon password");
@@ -1792,7 +1807,8 @@ async function assemblePaseoDaemon({
         isLoopbackRemoteAddress(req.socket.remoteAddress),
       );
     },
-    password: config.auth?.password,
+    getPasswordHash: () => passwordStore.getPasswordHash(),
+    verifyPassword: (token) => passwordStore.verify(token),
     capabilityRoot: agentMcpAuthToken,
     localCredential: () => localCredential,
     agentExists: (agentId) =>
@@ -1908,6 +1924,7 @@ async function assemblePaseoDaemon({
 
   app.get("/api/status", (_req, res) => {
     const machineKind = getCachedHostMachineKind();
+    const passwordStatus = passwordStore.getStatus();
     res.json({
       status: "server_info",
       serverId,
@@ -1915,6 +1932,8 @@ async function assemblePaseoDaemon({
       version: daemonVersion,
       ...(machineKind ? { machineKind } : {}),
       listen: formatListenTarget(boundListenTarget ?? listenTarget),
+      passwordConfigured: passwordStatus.configured,
+      passwordManagedByEnv: passwordStatus.managedByEnv,
     });
   });
 
@@ -1941,9 +1960,6 @@ async function assemblePaseoDaemon({
     overridden: isListenOverridden(config),
     getMain: () => boundListenTarget,
     getTailscaleNetwork: dependencies.getTailscaleNetwork,
-    // Amble: owners reach a computer over the network only through the paired LAN, overlay and
-    // relay listeners. A raw TCP listener would expose HTTP routes to unauthenticated peers.
-    allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
   // Every port that answers as Amble: the main and extra listeners, the agents' loopback
@@ -2581,6 +2597,7 @@ async function assemblePaseoDaemon({
         {
           principalId: options.principalId,
           permissions: options.permissions,
+          authMethod: "hub",
           hubExecutionAgents: options.agents,
         },
         options.sessionProtocol === "legacy"
@@ -4540,7 +4557,7 @@ async function assemblePaseoDaemon({
                 {
                   host: boundListenTarget.host,
                   port: boundListenTarget.port,
-                  authRequired: !!config.auth?.password,
+                  authRequired: !!passwordStore.getPasswordHash(),
                   elapsed: elapsed(),
                 },
                 `Server listening on http://${boundListenTarget.host}:${boundListenTarget.port}`,
@@ -4549,13 +4566,13 @@ async function assemblePaseoDaemon({
               logger.info(
                 {
                   path: boundListenTarget.path,
-                  authRequired: !!config.auth?.password,
+                  authRequired: !!passwordStore.getPasswordHash(),
                   elapsed: elapsed(),
                 },
                 `Server listening on ${boundListenTarget.path}`,
               );
             }
-            if (config.auth?.password) {
+            if (passwordStore.getPasswordHash()) {
               logger.info("Daemon password authentication enabled");
             }
 

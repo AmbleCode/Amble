@@ -7,14 +7,13 @@ import type { TFunction } from "i18next";
 import type {
   DaemonClientsSnapshot,
   DaemonSessionSummary,
-  DaemonSessionTransport,
-  WSClientType,
 } from "@getpaseo/protocol/daemon-clients";
 import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import type { HostDirectory, HostSummary } from "@getpaseo/protocol/hosts";
 import {
   SettingsCard,
   SettingsCollapsibleRow,
+  SettingsDetailRow,
   SettingsRow,
   SettingsSection,
 } from "@/components/settings";
@@ -26,7 +25,16 @@ import {
 } from "@/features/pairing/pair-device/device-list-context";
 import { STATUS_DOTS, type StatusDotTone } from "@/features/pairing/pair-device/status-dot";
 import { useHostRuntimeClient, useHostRuntimeSnapshot } from "@/runtime/host-runtime";
-import { useSessionStore } from "@/stores/session-store";
+import { useSessionStore, type DaemonServerInfo } from "@/stores/session-store";
+import {
+  formatAppDetail,
+  formatAuthMethodLabel,
+  formatDeviceDetail,
+  formatSessionHint,
+  formatSessionTitle,
+  formatTransportLabel,
+} from "./device-display";
+import { DaemonPasswordSheet } from "./daemon-password-sheet";
 import { formatConnectedDuration, summarizePermissions } from "./scope-summary";
 
 const UPDATES_DOCS_URL = "https://paseo.sh/docs/updates";
@@ -66,64 +74,6 @@ function formatDurationLabel(isoTimestamp: string | null | undefined, t: TFuncti
   return t("devices.time.daysAgo", { count: duration.count });
 }
 
-function formatTransportLabel(
-  transport: DaemonSessionTransport,
-  viaHostName: string | null,
-  t: TFunction,
-): string {
-  switch (transport) {
-    case "local_ipc":
-    case "local":
-      return t("devices.transport.local");
-    case "tailscale":
-      return t("devices.transport.tailscale");
-    case "relay":
-      return t("devices.transport.relay");
-    case "hub":
-      return t("devices.transport.hub");
-    case "via":
-      return viaHostName
-        ? t("devices.transport.via", { host: viaHostName })
-        : t("devices.transport.viaHost");
-    case "direct":
-      return t("devices.transport.direct");
-  }
-}
-
-function formatClientPlatformLabel(
-  clientType: WSClientType,
-  platform: string | null,
-  t: TFunction,
-): string {
-  if (platform === "ios") return "iOS";
-  if (platform === "android") return "Android";
-  if (platform === "macos" || platform === "linux" || platform === "windows") {
-    return t("devices.kind.desktop");
-  }
-  if (clientType === "browser" || platform === "web") return t("devices.kind.web");
-  if (clientType === "mobile") return t("devices.kind.mobile");
-  if (clientType === "hub") return t("devices.kind.hub");
-  if (clientType === "cli") return "CLI";
-  return "MCP";
-}
-
-function formatSessionTitle(session: DaemonSessionSummary, t: TFunction): string {
-  if (session.isCurrentSession) return t("devices.connected.thisDevice");
-  if (session.name) return session.name;
-  return formatClientPlatformLabel(session.clientType, session.platform, t);
-}
-
-function formatSessionHint(
-  session: DaemonSessionSummary,
-  viaHostName: string | null,
-  t: TFunction,
-): string {
-  const transport = formatTransportLabel(session.transport, viaHostName, t);
-  const platform = formatClientPlatformLabel(session.clientType, session.platform, t);
-  const detail = session.appVersion ? `${platform} ${session.appVersion}` : platform;
-  return detail === transport ? transport : `${transport} · ${detail}`;
-}
-
 function ConnectedClientRow({
   session,
   viaHostName,
@@ -150,6 +100,14 @@ function ConnectedClientRow({
       <AccessDetails
         access={accessItems(session.permissions, t)}
         facts={facts(
+          [t("devices.details.device"), formatDeviceDetail(session)],
+          [t("devices.details.app"), formatAppDetail(session, t)],
+          [
+            t("devices.details.connection"),
+            formatTransportLabel(session.transport, viaHostName, t),
+          ],
+          [t("devices.details.ipAddress"), session.remoteIp],
+          [t("devices.details.auth"), formatAuthMethodLabel(session.authMethod, t)],
           [t("devices.details.connected"), connectedLabel],
           [
             t("devices.details.status"),
@@ -193,6 +151,7 @@ function InboundDaemonRow({
       <AccessDetails
         access={accessItems(daemon.permissions, t)}
         facts={facts(
+          [t("devices.details.ipAddress"), daemon.remoteIp],
           [t("devices.details.version"), daemon.appVersion],
           [t("devices.details.connected"), connectedLabel],
           [
@@ -512,6 +471,74 @@ function ClientsOnlyList({
   );
 }
 
+function DevicesAccessSection({
+  serverId,
+  isOnline,
+  serverInfo,
+}: {
+  serverId: string;
+  isOnline: boolean;
+  serverInfo: DaemonServerInfo | null;
+}) {
+  const { t } = useTranslation();
+  const [passwordSheetMode, setPasswordSheetMode] = useState<"set" | "change" | null>(null);
+  const passwordConfigured = serverInfo?.passwordConfigured === true;
+  const passwordManagedByEnv = serverInfo?.passwordManagedByEnv === true;
+  const handleOpenPasswordSheet = useCallback(() => {
+    setPasswordSheetMode(passwordConfigured ? "change" : "set");
+  }, [passwordConfigured]);
+  const handleClosePasswordSheet = useCallback(() => {
+    setPasswordSheetMode(null);
+  }, []);
+
+  // COMPAT(daemonPasswordManagement): added in v0.19.x, remove gate after 2027-06-15.
+  const supportsPasswordManagement = serverInfo?.features?.daemonPasswordManagement === true;
+  const canManagePassword =
+    !serverInfo?.permissions ||
+    (serverInfo.permissions.includes("daemon.manage") &&
+      serverInfo.permissions.includes("access.manage"));
+
+  if (!isOnline || !supportsPasswordManagement || !canManagePassword) {
+    return null;
+  }
+
+  let passwordSummary: string;
+  let passwordHint: string;
+  if (passwordManagedByEnv) {
+    passwordSummary = t("devices.access.passwordEnvSummary");
+    passwordHint = t("devices.access.passwordEnvHint");
+  } else if (passwordConfigured) {
+    passwordSummary = t("devices.access.passwordSetSummary");
+    passwordHint = t("devices.access.passwordSetHint");
+  } else {
+    passwordSummary = t("devices.access.passwordNotSetSummary");
+    passwordHint = t("devices.access.passwordNotSetHint");
+  }
+
+  return (
+    <>
+      <SettingsSection title={t("devices.access.title")}>
+        <SettingsCard testID="devices-access-card">
+          <SettingsDetailRow
+            label={t("devices.access.passwordLabel")}
+            summary={passwordSummary}
+            hint={passwordHint}
+            disabled={passwordManagedByEnv}
+            onPress={handleOpenPasswordSheet}
+            testID="devices-password-row"
+          />
+        </SettingsCard>
+      </SettingsSection>
+      <DaemonPasswordSheet
+        serverId={serverId}
+        visible={passwordSheetMode !== null}
+        initialMode={passwordSheetMode ?? "set"}
+        onClose={handleClosePasswordSheet}
+      />
+    </>
+  );
+}
+
 /** `children` is the pairing section, which draws the list once it can manage paired devices. */
 export function ConnectedDevicesView({
   serverId,
@@ -598,6 +625,7 @@ export function ConnectedDevicesView({
   return (
     <DeviceListContext.Provider value={page}>
       <View>
+        <DevicesAccessSection serverId={serverId} isOnline={isOnline} serverInfo={serverInfo} />
         {claims ? null : (
           <>
             <ClientsOnlyList

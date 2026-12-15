@@ -76,7 +76,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -155,7 +154,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
       const daemon = await createTestPaseoDaemon({
-        allowExtraListeners: true,
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -203,7 +201,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -239,7 +236,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const tailscaleIp = "127.0.0.2";
     const carrierNatIp = "100.127.255.254";
     const dependencies = {
-      allowExtraListeners: true,
       getTailscaleNetwork: () => ({
         addresses: [tailscaleIp],
         otherAddresses: new Set([carrierNatIp]),
@@ -320,7 +316,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       hostnames: [],
     });
@@ -369,7 +364,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
     const daemon = await createTestPaseoDaemon({
-      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],

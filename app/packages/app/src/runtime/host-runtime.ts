@@ -4,6 +4,7 @@ import { pluginExecutionApprovals } from "@/plugins/execution-approval";
 import { watchdog } from "@/watchdog";
 import { createHostLogger } from "./host-logger";
 import type { OwnedSubscription } from "@getpaseo/client";
+import { createHostChannelTransport } from "@getpaseo/client/internal/hosts";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { previewTestTransport } from "./preview-test-transport";
 import {
@@ -75,6 +76,7 @@ import {
   type UnreadableHostEntries,
   findReplacedRelayKey,
 } from "@/types/host-connection";
+import { dialsDirectly } from "@/features/password-connections/plain-direct";
 import {
   defaultHostAppearance,
   type HostBadgeDisplay,
@@ -674,6 +676,38 @@ function probeIntervalForConnection(
   return PROBE_MAX_BACKOFF_MS;
 }
 
+export async function buildRoutedProbeClientConfig(params: {
+  origin: DaemonClient;
+  serverId: string;
+  capabilities?: DaemonClientConfig["capabilities"];
+  trace?: DaemonClientConfig["trace"];
+  getClientId?: () => Promise<string>;
+  resolveClientIdentity?: typeof resolveAppClientIdentity;
+  probeScopeId?: string;
+}): Promise<DaemonClientConfig> {
+  const clientId = await (params.getClientId ?? getOrCreateClientId)();
+  const probeScopeId = params.probeScopeId ?? crypto.randomUUID();
+  const appIdentity = (params.resolveClientIdentity ?? resolveAppClientIdentity)();
+  return {
+    url: "ws://routed-host/ws",
+    clientId,
+    clientType: appIdentity.clientType,
+    clientInfo: appIdentity.clientInfo,
+    transportFactory: createHostChannelTransport(
+      params.origin,
+      params.serverId,
+      probeScopeId,
+      null,
+    ),
+    reconnect: { enabled: false },
+    logger: createHostLogger(() => params.serverId),
+    appVersion: resolveAppVersion() ?? undefined,
+    ...(params.capabilities ? { capabilities: params.capabilities } : {}),
+    ...(params.trace ? { trace: params.trace } : {}),
+    createPluginClientBundleStore: createHostPluginClientBundleStore,
+  };
+}
+
 function createDefaultDeps(): HostRuntimeControllerDeps {
   const browserHostRegistration = getDesktopBrowserHostRegistration();
   // Commands that need a host feature are advertised per connection by the handler.
@@ -735,13 +769,9 @@ function createDefaultDeps(): HostRuntimeControllerDeps {
         return createSshDaemonClient(base, connection, desktopTransportFactory);
       }
       if (connection.type === "directTcp" && !connection.ownerLan) {
-        // The desktop's built-in daemon listens on loopback TCP without owner
-        // enrollment. Connect directly over plain WebSocket; anything
-        // off-loopback still requires explicit owner pairing.
-        if (
-          isLoopbackDirectTcpConnection(connection) ||
-          isPreviewTestEndpoint(connection.endpoint)
-        ) {
+        // The desktop's built-in daemon on loopback, or another computer whose daemon
+        // password we hold. Anything else off-loopback requires explicit owner pairing.
+        if (dialsDirectly(connection) || isPreviewTestEndpoint(connection.endpoint)) {
           return new DaemonClient({
             ...base,
             ...webSocketConfig,
@@ -993,9 +1023,12 @@ export class HostRuntimeController {
         passwordChanged)
     ) {
       this.connectionLastProbedAt.delete(activeConnectionId);
-      // Forced: the connection params changed, so the live client (if any)
-      // no longer matches and must be recreated with the new params.
-      await this.switchToConnection({ connectionId: activeConnectionId, force: true });
+      await this.switchToConnection({
+        connectionId: activeConnectionId,
+        // Forced: the connection params changed, so the live client no longer matches.
+        force: true,
+        keepActiveUntilConnected: passwordChanged && this.snapshot.connectionStatus === "online",
+      });
     }
     if (passwordChanged) this.connectionLastProbedAt.clear();
     if (passwordChanged) await this.probeCycleInFlight;
@@ -4579,6 +4612,7 @@ export interface HostMutations {
     password?: string,
   ) => Promise<{ profile: HostProfile; serverId: string; hostname: string | null }>;
   renameHost: (serverId: string, label: string) => Promise<void>;
+  setHostPassword: (serverId: string, password: string) => Promise<void>;
   setHostColor: (serverId: string, color: HostColor) => Promise<void>;
   setHostIcon: (serverId: string, icon: HostIcon | null) => Promise<void>;
   setHostBadgeDisplay: (serverId: string, badgeDisplay: HostBadgeDisplay) => Promise<void>;
@@ -4604,6 +4638,7 @@ export function useHostMutations(): HostMutations {
       probeAndUpsertConnectionFromOfferUrl: (url, password) =>
         store.probeAndUpsertConnectionFromOfferUrl(url, password),
       renameHost: (serverId, label) => store.renameHost(serverId, label),
+      setHostPassword: (serverId, password) => store.setHostPassword(serverId, password),
       setHostColor: (serverId, color) => store.setHostColor(serverId, color),
       setHostIcon: (serverId, icon) => store.setHostIcon(serverId, icon),
       setHostBadgeDisplay: (serverId, badgeDisplay) =>

@@ -1356,8 +1356,6 @@ b23b6fa7f800f2101093bcea05a3f90cb85c2abebbed6517aca05d1e7da32f1c  app/packages/a
 4431f7ace104909d0eed915978540902966c9a08689bed5d48e230165ed5e806  app/packages/app/src/desktop/updates/test-utils/fake-desktop-app-updater-port.ts
 d42fadacc042b9829352de8a74f77efc5995c9499f790a0b5ccef53b8c52251e  app/packages/app/src/desktop/updates/update-callout-source.tsx
 884b1e0f6a5e5f64e2510644f8325f84c325a96cb50b7e20b9a759e62f948d3a  app/packages/app/src/desktop/window-chrome-presentation.ts
-6aa60e854942e74f39b9ce0517c246619e8272e0728eeefc13c74838a255871f  app/packages/app/src/devices/client-info.native.ts
-7c5785985cb469f5768099af5aafb130a2f1eb60d7e49ded6e13406785aa0a1d  app/packages/app/src/devices/client-info.ts
 01ada66f944e9afa4773388e145bd04fab8097c36a68fcd421df328337b84448  app/packages/app/src/devices/index.tsx
 1d0f433862f931fe89814c0a9caf44e37664079a76c4f79a25cf990be1cd49b0  app/packages/app/src/devices/scope-summary.test.ts
 72fcd564b5a80d799e18b5784b2efdb7c48ad559ebaa917bb210871bc2d2b2f6  app/packages/app/src/devices/scope-summary.ts
@@ -2167,7 +2165,6 @@ f76652ff53357117d6b534f798dbe22939fc882e4c3964b79e676a8eb38aa175  app/packages/a
 d611823b8529eac120828309a3e9323de6cb9c6724d12f4f0e6bf368d4049964  app/packages/app/src/stores/session-store-hooks/index.ts
 0b455facef84d2cad6349429b8790e22749df94ff1b5b3a6cb35fa1c8c91e450  app/packages/app/src/stores/session-store-hooks/selectors.test.ts
 3d1cc3e909fa81f0ac65b2c951fd7cc74fdf4005ce32f0c540c2d6779d9592f8  app/packages/app/src/stores/session-store-hooks/selectors.ts
-37a9a9d14fb42c0448b5694e01364514a6d5b2070a91a8627b4192c52fa0e9c4  app/packages/app/src/stores/session-store.test.ts
 dbd39619bb0b55afde046aae0bb0b56c108c2b6f39189d3e661cbc277592c5c5  app/packages/app/src/stores/unarchive-agent-store.ts
 dfbd4f321023bc92cc3ef9b315353255d847c5b24afe5b3a6f33e56e97de6d11  app/packages/app/src/stores/workspace-draft-submission-store.test.ts
 c67efda8c89c3110a99e6cfcb07984fff28329267b151059ed9cfe6e6c7378f2  app/packages/app/src/stores/workspace-layout-constants.ts
@@ -3020,7 +3017,6 @@ d56c3e0bc388b17e62000b39b27671fa801e3039056c7f63fde8cfab37954fd9  app/packages/p
 81377d00344eef2b716c3dabe4e9c0564101c963bac5552f336de1d6f11cede9  app/packages/protocol/src/chunked-transport.test.ts
 0ef69ee9e76bffe6293b699846e5b39c6aebd12cd3f4a47bbe807176fce6f189  app/packages/protocol/src/chunked-transport.ts
 e82a9fe3fc4ff4bc66d34623a8c89f80387609a8ff2c2febd4f66a134e316d2c  app/packages/protocol/src/connection-offer-wire.ts
-a9484072ba0ce6a12f591ceee4ab543c38875b98bea81a92f012a17b1208dc66  app/packages/protocol/src/daemon-clients.ts
 e2af64c5a297d8887a83d008b9b6c9850b5ffbf04c047771c181ee6ab28f1a0d  app/packages/protocol/src/error-utils.ts
 9034fea26d67d65dcde3e105387693e1d4834af69ee9dab15c550cbb10f18d2f  app/packages/protocol/src/git-remote.test.ts
 bef0fb3807e53e58b847e903ae300e516bf8d4c70090647537e4b5ea01ba0549  app/packages/protocol/src/git-remote.ts
@@ -4482,7 +4478,6 @@ b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/s
 d9a499bd396839decb275dcf5dbb4916c95fb9cd3658a58bbdb2f2b43006b1a5  app/packages/server/src/server/config-tools.test.ts
 03efc5eaef70370d76c177fa43e576c4595f550895018dc0ddd9f65099ba72ae  app/packages/server/src/server/config-web-ui.test.ts
 49780d491cbf8a3f417b3259432bc617e6957cb1883f230db1da5f7141fd6bc1  app/packages/server/src/server/connected-hosts/flow-control.ts
-d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/server/src/server/connected-hosts/index.ts
 7ca5fd8b734c14d9720bb5e23cc7bd21e962792021c5a80b84e1636adea5e511  app/packages/server/src/server/connected-hosts/link.test.ts
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts
@@ -4635,7 +4630,6 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 9fb8bf0f062e292ea24d3994d66fce5e239d81e7d988c2b23770269e13fc49d5  app/packages/server/src/server/migrations/backfill-workspace-id.migration.test.ts
 bc8ce5e887638ca23d4583e31dc4f765e23f48c1b0f119e1015be1b919094947  app/packages/server/src/server/migrations/backfill-workspace-id.migration.ts
 7ec43882a3c64b82e9afd873abd6e4c165fec4fffa27781b0b2f7d9fa22edb0f  app/packages/server/src/server/network-tunnel/internal/ticket-store.test.ts
-a5bc9f00529975a903cc2423a76812eeb424f5db31cdc74d356d46416d389b9c  app/packages/server/src/server/network-tunnel/internal/ticket-store.ts
 75cc1f92a7df6bc74aa163803862e90c460d91c8532396292246a38c89005d5f  app/packages/server/src/server/network-tunnel/internal/tunnel-session.test.ts
 c1996234207ae3ab936b25c377156c796496fca538a1d62bb74d1af12d5739c6  app/packages/server/src/server/network/index.ts
 c165dc251d5d320227f49e1f1cab6b53886c1c19b0a5a24f35a00037b82dee3e  app/packages/server/src/server/orchestration-skills/internal/paths.test.ts
@@ -4704,7 +4698,6 @@ e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/s
 4bb8ac5a2494f520c0920b4badfc072d20c788dddaec0088f0ad40c5e2872943  app/packages/server/src/server/resolve-workspace-id-for-path.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
-f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
 049bf50d8214ff85af304fee71960cfbc209921c5dd1175bea30e988bdf2573a  app/packages/server/src/server/session.create-agent-worktree-autoarchive.e2e.test.ts
 3cb628979cf07d69e7657e0ecda318efcfe1ce4a45bdece35294c41f7338b2e4  app/packages/server/src/server/session.lifecycle-boundary.test.ts
 d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/server/src/server/session.wait-for-finish.test.ts
