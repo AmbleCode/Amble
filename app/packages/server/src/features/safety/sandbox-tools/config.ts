@@ -57,7 +57,7 @@ const EnvNameSchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/);
 
 export const SandboxToolsConfigSchema = z
   .strictObject({
-    /** Alpha switch (Settings > Experimental). Off: no sandbox code is on any agent's path. */
+    /** Alpha switch (Settings > Tools). Off: no sandbox code is on any agent's path. */
     enabled: z.boolean().default(false),
     mode: z.enum(SANDBOX_MODES).default("off"),
     scope: z.enum(SANDBOX_SCOPES).default("agent"),

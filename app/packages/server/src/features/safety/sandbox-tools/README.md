@@ -1,11 +1,10 @@
 # Sandboxed agent tools
 
 **Alpha.** Runs an agent's Amble-run file and shell tools inside a disposable Docker or Podman
-container instead of directly on this computer. It lives in Settings > Experimental, behind its own
+container instead of directly on this computer. It lives in Settings > Tools on normal builds, behind its own
 switch (`enabled` in `sandbox-tools.json` in the Amble home, default off). While the switch is off,
 no sandbox code is on any agent's path and everything works as before. With it on, the mode, scope,
-access, image, setup command and extra folders apply. It is not in release notes and not in any
-non-experimental settings screen yet.
+access, image, setup command and extra folders apply. It is labelled Alpha and is not in release notes or the 0.2.6 lists.
 
 Design and settings shape are adapted from OpenClaw's sandboxing (MIT, tag v2026.12.11). The notice
 is in `legal/third-party-notices.txt` and at the top of `config.ts`.

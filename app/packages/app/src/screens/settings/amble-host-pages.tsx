@@ -89,6 +89,7 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
         <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
         <AutoRestartSection serverId={serverId} />
+        <SandboxToolsSettingsSection serverId={serverId} />
       </View>
     </>
   );
@@ -180,7 +181,6 @@ export function HostExperimentsPage({
   return (
     <>
       <ComparisonExperimentsSection />
-      {canManageHost ? <SandboxToolsSettingsSection serverId={serverId} /> : null}
       {canManageHost ? (
         <PanelVisibilityProvider visible={focused}>
           <HarnessExperimentsSection serverId={serverId} />
