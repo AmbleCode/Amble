@@ -7,7 +7,10 @@ import {
 } from "./electron.js";
 import {
   createIsolatedFrameStore,
-  isIsolatedFrameNavigation,
+  isAllowedFrameRequest,
+  isPublicAddress,
+  isRefusedFrameNavigation,
+  ISOLATED_FRAME_NETWORK_POLICY,
   ISOLATED_FRAME_POLICY,
 } from "./index.js";
 
@@ -20,10 +23,27 @@ const directives = new Map(
 
 describe("the isolated frame's policy", () => {
   it("sandboxes the response itself, with an opaque origin", () => {
+    expect(directives.get("treat-as-public-address")).toEqual([]);
     expect(directives.get("sandbox")).toEqual(["allow-scripts", "allow-forms"]);
   });
 
-  it("names no source that reaches the network or the app", () => {
+  it("opens only public https and wss when a document asks for the network", () => {
+    expect(ISOLATED_FRAME_NETWORK_POLICY).toContain("sandbox allow-scripts allow-forms");
+    expect(ISOLATED_FRAME_NETWORK_POLICY).not.toContain("'self' ");
+    expect(ISOLATED_FRAME_NETWORK_POLICY).not.toMatch(/(?:^| )(?:http|ws):|\*/u);
+    let next = 0;
+    const store = createIsolatedFrameStore(undefined, () => String((next += 1)));
+    const closed = store.create(1, "a");
+    const open = store.create(1, "b", true);
+    const policy = (path: string) => store.respond(path)!.headers.get("content-security-policy");
+    expect([policy(closed), policy(open)]).toEqual([
+      ISOLATED_FRAME_POLICY,
+      ISOLATED_FRAME_NETWORK_POLICY,
+    ]);
+    expect([store.isNetworked(closed), store.isNetworked(open)]).toEqual([false, true]);
+  });
+
+  it("names no source that reaches the network or the app, unless asked", () => {
     const allowed = new Set([
       "'none'",
       "'self'",
@@ -132,15 +152,96 @@ describe("who may open a frame", () => {
 describe("navigation", () => {
   const app = { url: "paseo://app/design", parent: null };
   const frame = { url: "paseo://app/isolated-frame/one", parent: app };
+  const nested = { url: "about:blank", parent: frame };
+  const closed = () => false;
+  const open = () => true;
+  const refused = (input: object, networked: () => boolean) =>
+    isRefusedFrameNavigation(input, "paseo://app", networked);
 
-  it("refuses a navigation the isolated page starts, from itself or a frame inside it", () => {
-    expect(isIsolatedFrameNavigation({ initiator: frame, frame }, "paseo://app")).toBe(true);
-    const nested = { url: "about:blank", parent: frame };
-    expect(isIsolatedFrameNavigation({ initiator: nested, frame: nested }, "paseo://app")).toBe(true);
-    expect(isIsolatedFrameNavigation({ frame }, "paseo://app")).toBe(true);
+  it("refuses a navigation an isolated page starts, from itself or a frame inside it", () => {
+    expect(refused({ initiator: frame, frame }, closed)).toBe(true);
+    expect(refused({ initiator: nested, frame: nested }, closed)).toBe(true);
+    expect(refused({ frame }, closed)).toBe(true);
+    expect(refused({ initiator: frame, frame }, open)).toBe(true);
+    expect(refused({ initiator: frame, frame: app }, open)).toBe(true);
+  });
+
+  it("lets frames embedded in a networked page move inside it", () => {
+    expect(refused({ initiator: nested, frame: nested }, open)).toBe(false);
   });
 
   it("lets the app point a frame at another document", () => {
-    expect(isIsolatedFrameNavigation({ initiator: app, frame }, "paseo://app")).toBe(false);
+    expect(refused({ initiator: app, frame }, closed)).toBe(false);
+  });
+});
+
+describe("addresses an isolated frame may reach", () => {
+  const allowed = (url: string, addresses: string[] = ["93.184.216.34"], networked = true) =>
+    isAllowedFrameRequest(url, {
+      networked,
+      appOrigin: "paseo://app",
+      resolve: async () => addresses,
+      localSubnets: () => ["2a01:4f8:1:2::5/64", "93.184.100.7/24"],
+    });
+
+  it.each([
+    "127.0.0.1",
+    "127.8.8.8",
+    "0.0.0.0",
+    "10.1.2.3",
+    "100.101.102.103",
+    "169.254.169.254",
+    "172.20.0.1",
+    "192.168.1.1",
+    "224.0.0.251",
+    "255.255.255.255",
+    "::1",
+    "::",
+    "fe80::1",
+    "fd00::1",
+    "ff02::1",
+    "::ffff:127.0.0.1",
+    "::ffff:192.168.0.1",
+    "64:ff9b::7f00:1",
+    "2002:7f00:1::",
+  ])("refuses %s", (address) => {
+    expect(isPublicAddress(address)).toBe(false);
+  });
+
+  it("accepts public addresses", () => {
+    expect(isPublicAddress("93.184.216.34")).toBe(true);
+    expect(isPublicAddress("2606:4700:4700::1111")).toBe(true);
+  });
+
+  it("refuses this computer's own networks, even when their addresses are public", async () => {
+    expect(await allowed("https://a.example/", ["93.184.100.9"])).toBe(false);
+    expect(await allowed("https://a.example/", ["2a01:4f8:1:2::99"])).toBe(false);
+  });
+
+  it("allows public https and wss, and data", async () => {
+    expect(await allowed("https://fonts.googleapis.com/css2")).toBe(true);
+    expect(await allowed("wss://a.example/socket")).toBe(true);
+    expect(await allowed("data:text/plain,x", [], false)).toBe(true);
+    expect(await allowed("paseo://app/isolated-frame/one", [], false)).toBe(true);
+  });
+
+  it("refuses plain http, local names, private literals and names that resolve to them", async () => {
+    for (const url of [
+      "http://a.example/",
+      "ws://a.example/",
+      "file:///etc/passwd",
+      "paseo://app/index.html",
+      "https://localhost:6767/",
+      "https://printer.local/",
+      "https://127.1/",
+      "https://2130706433/",
+      "https://[::1]/",
+      "wss://192.168.1.2/",
+    ]) {
+      expect(await allowed(url), url).toBe(false);
+    }
+    expect(await allowed("https://rebound.example/", ["93.184.216.34", "127.0.0.1"])).toBe(false);
+    expect(await allowed("https://nowhere.example/", [])).toBe(false);
+    expect(await allowed("https://a.example/", ["93.184.216.34"], false)).toBe(false);
   });
 });

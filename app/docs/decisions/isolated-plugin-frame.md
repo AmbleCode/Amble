@@ -15,37 +15,87 @@ The desktop's protocol handler serves a registered document at
 `paseo://app/isolated-frame/<random id>` under its own policy. The app's policy is unchanged; its
 `frame-src 'self'` already admits the address.
 
-The response's policy:
+Every response's policy starts with:
 
 - `sandbox allow-scripts allow-forms`: an opaque origin, whatever the frame element says. No
   parent page, storage or cookies; no popups, downloads or top navigation.
-- `default-src 'none'`, and no source list names a network scheme: no requests of any kind.
+- `object-src 'none'`, `form-action 'none'`, `frame-ancestors 'self'`, `webrtc 'block'`.
+- `treat-as-public-address`, so that Chromium's own private-network checks apply to the page.
 - Inline script, `eval`, WebAssembly, and `data:`/`blob:` resources are allowed.
-- `frame-src 'none'`, `worker-src 'none'`, `object-src 'none'`, `base-uri 'none'`,
-  `form-action 'none'`, `frame-ancestors 'self'`.
+
+**Closed by default.** No source list names a network scheme (`default-src 'none'`), so nothing can
+be requested. `frame-src`, `worker-src` and `base-uri` are `'none'`.
+
+**With the internet**, when the registration says `network: true`: `https:` for scripts, styles,
+images, fonts, media, frames, workers and requests, and `wss:` for sockets. No plain `http:` or
+`ws:`.
+
+The declaration is what a plugin says about its own previews, not a permission boundary against the
+plugin: plugin code already runs in the app with more access than this frame has. It keeps a
+document closed unless its plugin meant otherwise. `HtmlFrame` declares it when the plugin passes
+`csp` domains, and the document's own policy then still limits it to those domains. Amble Design
+passes it directly.
 
 In the main process:
 
-- A navigation started by the frame, or by a frame inside it, is refused. No content policy can do
-  this, and the app's policy admits `http:` and `https:` frames.
+- **Address check.** Every request from an isolated frame, or a frame inside it, is cancelled
+  unless it is `data:`, `blob:`, or (with the internet) `https:`/`wss:` to a name whose every
+  address is public. Loopback, private, link-local, carrier-grade NAT, multicast, unique-local,
+  IPv4-mapped and the other reserved ranges are refused, as are `localhost`, `.local`, `.internal`,
+  `.home.arpa` and the networks of this computer's own interfaces. Redirects are checked hop by
+  hop. This runs in the request handler, not only in the content policy, because this computer runs
+  Amble's daemon.
+- A navigation started by the frame is refused. No content policy can do this, and the app's
+  policy admits `http:` and `https:` frames. With the internet, frames the page embeds may move
+  about inside it, under the same address check.
 - Only an app window's top frame can register or release a document. The window's preload does not
   run in subframes, so the framed page has no bridge at all.
 - Documents are held in memory with per-document, total and count limits, and are freed when
   released or when the window reloads or closes.
 - The existing permission handlers already refuse requests from subframes.
 
-## What is not enforced
+## What cannot be blocked
 
+The desktop smoke test (`desktop/e2e/isolated-frame-smoke.js`) measures these; read its result
+rather than this file.
+
+- **DNS rebinding, in a narrow window.** The check resolves a name with the same resolver the
+  request then uses, so both normally see one cached answer. A server that changes its answer
+  between the two can still get one request through. `treat-as-public-address` is a second layer
+  whose effect in Electron the test does not isolate. No real rebinding server is tested: the test
+  uses fixed public names that resolve to loopback.
+- **Preconnect.** A `<link rel=preconnect>` opens a connection without raising a request. It can
+  complete a TCP connection and start TLS with a local address, but sends no request.
 - **WebRTC.** `webrtc 'block'` is sent, but Chromium does not necessarily enforce it. A hostile page
-  may be able to send STUN or TURN traffic, which carries a little data to a server it chooses. The
-  desktop smoke test reports how many datagrams arrived; read its result rather than this file.
+  may be able to send STUN or TURN traffic, which carries a little data to an address it chooses.
   Closing it would need an app-wide WebRTC setting, which would break remote desktop and calls.
-- **Name lookups.** Prefetch is switched off by header, but lookups are not otherwise controlled.
-- **Processor and memory use.** A page can busy-loop like any web page.
+- **This network's public address.** A router that loops its own public address back to the local
+  network cannot be told apart from any other public server.
+- **A system proxy** resolves names itself, so the check sees this computer's answer, not the
+  proxy's.
+- **What a public server receives.** With the internet, a previewed document can send anything it
+  contains, or is told, to any public server. So can upstream's.
+- **Name lookups** happen for refused names, and **processor and memory use** is not limited.
+
+## Differences from upstream's preview (Open CoDesign)
+
+Upstream's sandboxed preview is `allow-scripts allow-forms` with `form-action 'none'` and no other
+restriction. These differences remain in the desktop app:
+
+1. No plain `http:` or `ws:`, including from public servers.
+2. Nothing on this computer or its networks is reachable from the frame.
+3. A link or script cannot replace the previewed document with another page. Upstream's can.
+4. `frame-src` and nested frames take only `https:`, `data:` and `blob:`.
+5. `object` and `embed` content is refused.
+6. Camera, microphone, location and clipboard reads are refused. Upstream sets no permission
+   handler on its window.
+7. WebRTC is asked to be blocked (see above). Upstream does not ask.
+8. A document may be at most 32 MiB.
+9. On a network that reaches the IPv4 internet only through DNS64, public names resolve to
+   addresses the check refuses.
+10. Amble Design's dev-server preview does not use this frame. For a server on another origin it is
+    `allow-forms allow-scripts allow-same-origin`; upstream also has `allow-modals allow-popups`.
 
 ## Consequences
 
-- No outbound network: web fonts, CDN scripts and remote images in a framed document do not load.
-  `HtmlFrame`'s `csp` domains do not apply in the desktop app and are reported through `onError`.
 - Browsers and development builds are unchanged: they run `srcdoc`, under `HtmlFrame`'s own policy.
-- Opening a network to the frame is a separate decision.

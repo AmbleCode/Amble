@@ -7,8 +7,9 @@ export type FrameSource = { src?: string; srcDoc?: string };
 /**
  * Where an HtmlFrame's document is loaded from. A browser and a development build run it from
  * `srcdoc`. The packaged desktop app's content policy would refuse its scripts there, so the
- * document is served from the desktop's isolated frame address, which has no network: `csp`
- * domains a plugin asked for do not apply there, and that is reported. Null while registering.
+ * document is served from the desktop's isolated frame address. That frame has no network unless
+ * the plugin declared `csp` domains; the document's own policy then still limits it to them.
+ * Null while registering.
  */
 export function useFrameSource(
   document: string | null,
@@ -23,22 +24,14 @@ export function useFrameSource(
     if (!bridge || document === null) return;
     let url: string | null = null;
     let stale = false;
-    bridge.create(document).then(
+    const csp = callbacks.current?.csp;
+    const network = Boolean(csp?.resourceDomains?.length || csp?.connectDomains?.length);
+    bridge.create(document, { network }).then(
       (created) => {
         url = created;
         if (stale) {
           if (created) void bridge.release(created);
           return;
-        }
-        const csp = callbacks.current?.csp;
-        for (const list of ["resourceDomains", "connectDomains"] as const) {
-          if (created && csp?.[list]?.length) {
-            callbacks.current?.onError?.({
-              type: "csp",
-              list,
-              message: `${list}: not applied, the desktop app's frame has no network`,
-            });
-          }
         }
         setRegistered({ document, source: created ? { src: created } : { srcDoc: document } });
       },

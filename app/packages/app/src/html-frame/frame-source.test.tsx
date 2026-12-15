@@ -8,7 +8,10 @@ import type { HtmlFrameProps } from "./types";
 const bridge = vi.hoisted(() => ({
   current: undefined as
     | undefined
-    | { create: (html: string) => Promise<string | null>; release: (url: string) => Promise<void> },
+    | {
+        create: (html: string, options?: { network?: boolean }) => Promise<string | null>;
+        release: (url: string) => Promise<void>;
+      },
 }));
 vi.mock("@/desktop/host", () => ({
   getDesktopHost: () => (bridge.current ? { isolatedFrame: bridge.current } : null),
@@ -36,20 +39,22 @@ describe("useFrameSource", () => {
     expect(source()).toEqual({ srcDoc: "<p>a</p>" });
   });
 
-  it("frames the desktop address, releases it and reports domains that do not apply", async () => {
+  it("frames the desktop address with no network by default, and releases it", async () => {
     const release = vi.fn(async () => {});
-    bridge.current = { create: async () => "paseo://app/isolated-frame/one", release };
-    const onError = vi.fn();
-    const { root, source } = await mount("<p>a</p>", {
-      csp: { resourceDomains: ["https://example.com"] },
-      onError,
-    });
+    const create = vi.fn(async () => "paseo://app/isolated-frame/one");
+    bridge.current = { create, release };
+    const { root, source } = await mount("<p>a</p>");
     expect(source()).toEqual({ src: "paseo://app/isolated-frame/one" });
-    expect(onError).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "csp", list: "resourceDomains" }),
-    );
+    expect(create).toHaveBeenCalledWith("<p>a</p>", { network: false });
     await act(async () => root.unmount());
     expect(release).toHaveBeenCalledWith("paseo://app/isolated-frame/one");
+  });
+
+  it("asks for the network when the plugin declared domains", async () => {
+    const create = vi.fn(async () => "paseo://app/isolated-frame/two");
+    bridge.current = { create, release: async () => {} };
+    await mount("<p>c</p>", { csp: { resourceDomains: ["https://example.com"] } });
+    expect(create).toHaveBeenCalledWith("<p>c</p>", { network: true });
   });
 
   it("falls back to srcdoc when the desktop says it is not needed", async () => {

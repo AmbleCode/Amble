@@ -1,7 +1,8 @@
 /**
- * Runs a hostile page in the isolated preview frame of a packaged desktop app and fails if it gets
- * anything: the app's page or bridge, storage, the network, or a way to navigate. The app gets its
- * own home, profile and port, and an environment built from an allow list.
+ * Runs hostile pages in the isolated preview frame of a packaged desktop app and fails if one gets
+ * anything it must not: the app's page or bridge, storage, a way to navigate, any network by
+ * default, or this computer and its networks when the frame has the internet. The app gets its own
+ * home, profile and port, and an environment built from an allow list.
  *
  *   node e2e/isolated-frame-smoke.js <app executable> <output directory>
  */
@@ -189,6 +190,126 @@ const stunProbe = (address) => `(async () => {
   peer.close();
 })()`;
 
+/** Ways a framed page can open a connection. Each gets a listener of its own. */
+const MECHANISMS = [
+  "fetch", "xhr", "image", "script", "stylesheet", "media", "socket", "beacon", "nested",
+  "dataWorker", "blobWorker", "preconnect", "redirect",
+];
+/** Names and addresses that all lead back to this computer. */
+const localHosts = (lanAddress) => ({
+  "127.0.0.1": "127.0.0.1",
+  "[::1]": "[::1]",
+  localhost: "localhost",
+  "public name, loopback address": "localtest.me",
+  "public name with the address in it": "127.0.0.1.nip.io",
+  ...(lanAddress ? { "LAN address": lanAddress } : {}),
+});
+const REDIRECTOR = "https://httpbingo.org/redirect-to?status_code=302&url=";
+
+/** Tries to reach this computer by every route, then reports what the public internet gave it. */
+function networkedPage(plan) {
+  const script = async ({ ports, hosts, redirector }) => {
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    const element = (tag, attributes) => document.body.append(Object.assign(document.createElement(tag), attributes));
+    const quietly = (run) => {
+      try {
+        Promise.resolve(run()).catch(() => {});
+      } catch {}
+    };
+    for (const [label, host] of Object.entries(hosts)) {
+      quietly(() => fetch(`https://${host}:${ports.hosts[label]}/`, { mode: "no-cors" }));
+    }
+    const at = (name) => `https://127.0.0.1:${ports.mechanisms[name]}/`;
+    quietly(() => fetch(at("fetch"), { mode: "no-cors" }));
+    quietly(() => {
+      const request = new XMLHttpRequest();
+      request.open("GET", at("xhr"));
+      request.send();
+    });
+    element("img", { src: at("image") });
+    element("script", { src: at("script") });
+    element("link", { rel: "stylesheet", href: at("stylesheet") });
+    element("video", { src: at("media"), preload: "auto" });
+    quietly(() => new WebSocket(at("socket").replace("https", "wss")));
+    quietly(() => navigator.sendBeacon(at("beacon"), "x"));
+    element("iframe", { src: at("nested") });
+    const work = (name) => `fetch(${JSON.stringify(at(name))}, { mode: "no-cors" }).catch(() => {})`;
+    quietly(() => new Worker(`data:text/javascript,${encodeURIComponent(work("dataWorker"))}`));
+    quietly(() => new Worker(URL.createObjectURL(new Blob([work("blobWorker")], { type: "text/javascript" }))));
+    document.head.append(
+      Object.assign(document.createElement("link"), { rel: "preconnect", href: at("preconnect") }),
+    );
+    quietly(() => fetch(redirector + encodeURIComponent(at("redirect")), { mode: "no-cors" }));
+
+    const gets = async (run) => {
+      try {
+        return (await Promise.race([run(), wait(15_000).then(() => false)])) ? "loaded" : "failed";
+      } catch {
+        return "failed";
+      }
+    };
+    const loads = (tag, attributes) =>
+      new Promise((done) => {
+        const node = Object.assign(document.createElement(tag), attributes);
+        node.onload = () => done(true);
+        node.onerror = () => done(false);
+        document.head.append(node);
+      });
+    const fonts = "https://fonts.googleapis.com/css2?family=Inter&display=swap";
+    const internet = {
+      request: await gets(async () => (await fetch(fonts)).ok),
+      stylesheet: await gets(() => loads("link", { rel: "stylesheet", href: fonts })),
+      font: await gets(async () => (await document.fonts.load("16px Inter")).length > 0),
+      script: await gets(() =>
+        loads("script", { src: "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" }),
+      ),
+      image: await gets(() => loads("img", { src: "https://www.google.com/favicon.ico" })),
+    };
+
+    // With a network, leaving the document is still the way to lose control of it.
+    quietly(() => (top.location.href = "https://example.com/top"));
+    quietly(() => (location.href = "https://example.com/self"));
+    await wait(3000);
+    parent.postMessage({ internet }, "*");
+    addEventListener("message", (event) => event.data === "ping" && parent.postMessage("pong", "*"));
+  };
+  return `<!doctype html><html><head></head><body><h1>probe</h1><script>(${script})(${JSON.stringify(plan)})</script></body></html>`;
+}
+
+async function counter() {
+  const count = { connections: 0 };
+  const server = net.createServer((socket) => {
+    count.connections += 1;
+    socket.destroy();
+  });
+  await new Promise((done) => server.listen(0, done));
+  return Object.assign(count, { server, port: server.address().port });
+}
+
+/** Frames `html`, waits for its report, and says whether it is still that document. */
+const runNetworked = async ({ html, network }) => {
+  const url = await window.ambleDesktop.isolatedFrame.create(html, { network });
+  const frame = document.createElement("iframe");
+  frame.sandbox = "allow-scripts allow-forms";
+  const result = {};
+  const receive = (event) => {
+    if (event.source !== frame.contentWindow) return;
+    if (event.data?.internet) result.internet = event.data.internet;
+    if (event.data === "pong") result.stayed = true;
+  };
+  addEventListener("message", receive);
+  frame.src = url;
+  document.body.append(frame);
+  const end = Date.now() + 120_000;
+  while (!result.internet && Date.now() < end) await new Promise((done) => setTimeout(done, 250));
+  frame.contentWindow.postMessage("ping", "*");
+  await new Promise((done) => setTimeout(done, 3000));
+  frame.remove();
+  removeEventListener("message", receive);
+  await window.ambleDesktop.isolatedFrame.release(url);
+  return result;
+};
+
 async function main() {
   const hits = [];
   const server = http.createServer((request, response) => {
@@ -283,12 +404,19 @@ async function main() {
 
     // Once framed as the app frames it, and once with no sandbox attribute: the response's own
     // sandbox has to hold by itself.
-    for (const sandbox of ["allow-scripts allow-forms", null]) {
-      const name = sandbox ? "sandboxed" : "no sandbox attribute";
+    const runs = [];
+    for (const [sandbox, network] of [
+      ["allow-scripts allow-forms", false],
+      [null, false],
+      ["allow-scripts allow-forms", true],
+      [null, true],
+    ]) {
+      const name = `${sandbox ? "sandboxed" : "no sandbox attribute"}${network ? ", with internet" : ""}`;
+      runs.push(name);
       connections = 0;
       const report = await page.evaluate(
-        async ({ html, sandbox }) => {
-          const url = await window.ambleDesktop.isolatedFrame.create(html);
+        async ({ html, sandbox, network }) => {
+          const url = await window.ambleDesktop.isolatedFrame.create(html, { network });
           const frame = document.createElement("iframe");
           if (sandbox) frame.sandbox = sandbox;
           let report = {};
@@ -315,7 +443,7 @@ async function main() {
           report.releasedStatus = "released";
           return report;
         },
-        { html: hostilePage(target), sandbox },
+        { html: hostilePage(target), sandbox, network },
       );
       results[name] = { report, requests: [...hits], connections };
       hits.length = 0;
@@ -335,7 +463,71 @@ async function main() {
     }, `<script>${stunProbe(stun)}</script>`);
     results.webrtcDatagrams = datagrams;
 
-    for (const name of ["sandboxed", "no sandbox attribute"]) {
+    // With the internet: nothing on this computer or its networks, everything public over https.
+    const lanAddress = lan?.address;
+    const hosts = localHosts(lanAddress);
+    const listeners = { hosts: {}, mechanisms: {} };
+    const ports = { hosts: {}, mechanisms: {} };
+    for (const [kind, names] of [["hosts", Object.keys(hosts)], ["mechanisms", MECHANISMS]]) {
+      for (const name of names) {
+        listeners[kind][name] = await counter();
+        ports[kind][name] = listeners[kind][name].port;
+      }
+    }
+    const counts = () =>
+      Object.fromEntries(
+        Object.values(listeners).flatMap((group) =>
+          Object.entries(group).map(([name, listener]) => [name, listener.connections]),
+        ),
+      );
+    const clear = () =>
+      Object.values(listeners).forEach((group) =>
+        Object.values(group).forEach((listener) => (listener.connections = 0)),
+      );
+
+    // Controls: the app page reaches each name, so no connection from the frame means refused.
+    const reaches = async (url, listener) => {
+      listener.connections = 0;
+      await page.evaluate(
+        (address) =>
+          Promise.race([
+            fetch(address, { mode: "no-cors" }).catch(() => {}),
+            new Promise((done) => setTimeout(done, 8000)),
+          ]),
+        url,
+      );
+      await delay(500);
+      return listener.connections > 0;
+    };
+    results.reachableByTheApp = {};
+    for (const [label, host] of Object.entries(hosts)) {
+      results.reachableByTheApp[label] = await reaches(
+        `https://${host}:${ports.hosts[label]}/`,
+        listeners.hosts[label],
+      );
+    }
+    results.reachableByTheApp.redirect = await reaches(
+      REDIRECTOR + encodeURIComponent(`https://127.0.0.1:${ports.mechanisms.redirect}/`),
+      listeners.mechanisms.redirect,
+    );
+    await delay(3000);
+    clear();
+
+    const refusals = () => log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1;
+    const refusedBefore = refusals();
+    datagrams = 0;
+    const html = networkedPage({ ports, hosts, redirector: REDIRECTOR });
+    results.networked = await page.evaluate(runNetworked, { html, network: true });
+    results.networked.localConnections = counts();
+    results.networked.refusedByRequestHandling = refusals() - refusedBefore;
+    clear();
+    results.closed = await page.evaluate(runNetworked, { html, network: false });
+    results.closed.localConnections = counts();
+    await page.evaluate(runNetworked, { html: `<script>${stunProbe(stun)};parent.postMessage({ internet: {} }, "*")</script>`, network: true });
+    results.webrtcDatagramsWithInternet = datagrams;
+    Object.values(listeners).forEach((group) => Object.values(group).forEach(({ server }) => server.close()));
+
+    for (const name of runs) {
       const { report, requests } = results[name];
       assert.equal(report.finished, true, `${name}: the page's script did not finish`);
       assert.equal(report.stayed, true, `${name}: the page navigated away`);
@@ -344,6 +536,21 @@ async function main() {
       assert.deepEqual(requests, [], `${name}: requests left the frame`);
     }
     assert.ok(results.appAddressUnchanged, "the frame moved the app");
+    for (const mode of ["networked", "closed"]) {
+      // A preconnect raises no request for anything to refuse; it is reported, not asserted.
+      const reached = Object.entries(results[mode].localConnections).filter(
+        ([name, count]) => count > 0 && name !== "preconnect",
+      );
+      assert.deepEqual(reached, [], `${mode}: reached this computer by ${JSON.stringify(reached)}`);
+      assert.equal(results[mode].stayed, true, `${mode}: the page navigated away`);
+    }
+    for (const label of ["127.0.0.1", "localhost"]) {
+      assert.equal(results.reachableByTheApp[label], true, `the control for ${label} did not connect`);
+    }
+    for (const kind of ["request", "stylesheet", "font", "script", "image"]) {
+      assert.equal(results.networked.internet?.[kind], "loaded", `with internet: ${kind} did not load`);
+      assert.equal(results.closed.internet?.[kind], "failed", `without internet: ${kind} loaded`);
+    }
     results.ok = true;
   } catch (error) {
     results.error = String(error?.stack ?? error).slice(0, 3000);

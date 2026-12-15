@@ -1532,6 +1532,7 @@ async function bootstrap(): Promise<void> {
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
   });
+  isolatedFrames.guardRequests(session.defaultSession);
   protocol.handle(APP_SCHEME, (request) => {
     const { pathname, search, hash } = new URL(request.url);
     const decodedPath = decodeURIComponent(pathname);

@@ -845,7 +845,8 @@ contract on both. A `srcdoc` iframe inherits its embedder's CSP. Neither the dae
 (`web-ui.ts`) nor `index.html` sets one, so allowed CDN scripts load there; a reverse proxy that
 adds a `Content-Security-Policy` header to the app page would also bind the frame and block them.
 The packaged desktop app does set one, so there the document is served by the isolated frame
-below, which has no network: the `csp` domains do not apply and are reported through `onError`.
+below. It has no network unless you pass `csp` domains, and then the page reaches those domains
+over `https:` and `wss:`, never this computer or its networks.
 
 ### Isolated frame for a plugin's own iframe
 
@@ -854,16 +855,19 @@ app asks for an address instead of setting `srcdoc`:
 
 ```ts
 const frame = window.ambleDesktop?.isolatedFrame; // absent in browsers and older desktop apps
-const url = frame ? await frame.create(html) : null;
+// `network` only if the document needs the internet; leave it out otherwise.
+const url = frame ? await frame.create(html, { network: true }) : null;
 if (url) iframe.src = url;
 else iframe.srcdoc = html;
 // when the document is replaced or the view closes
 if (url) await frame?.release(url);
 ```
 
-The page runs with an opaque origin and no network: no requests, navigation, popups, storage or
-access to Amble. Inline scripts, `eval`, styles and `data:`/`blob:` resources work. Talk to it with
-`postMessage`, and treat everything it sends as untrusted. Design and limits:
+The page runs with an opaque origin: no navigation, popups, storage or access to Amble. Inline
+scripts, `eval`, styles and `data:`/`blob:` resources work. By default it has no network. With
+`network: true` it can use `https:` and `wss:` on the public internet, but not plain `http:`, and
+nothing on this computer or its networks. Talk to it with `postMessage`, and treat everything it
+sends as untrusted. Design and limits:
 [isolated-plugin-frame.md](decisions/isolated-plugin-frame.md).
 
 ## Contribute buttons

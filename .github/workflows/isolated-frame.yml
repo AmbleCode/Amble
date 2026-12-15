@@ -1,0 +1,111 @@
+# Builds the unpacked desktop app and runs a hostile page in the isolated preview frame on it.
+# Publishes nothing and uses no secrets.
+name: Isolated preview frame
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/isolated-frame.yml"
+      - "app/packages/desktop/src/features/plugin-inventory/isolated-frame/**"
+      - "app/packages/desktop/src/features/safety/**"
+      - "app/packages/desktop/src/main.ts"
+      - "app/packages/desktop/src/preload.ts"
+      - "app/packages/desktop/e2e/isolated-frame-smoke.js"
+      - "app/packages/app/src/html-frame/**"
+  workflow_dispatch:
+
+concurrency:
+  group: isolated-frame-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: --linux dir --x64
+            speech: linux-x64
+          - os: windows-2025
+            target: --win dir --x64
+            speech: win32-x64
+          - os: macos-15
+            target: --mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false
+            speech: darwin-arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 80
+    env:
+      APP_VARIANT: production
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      SHARP_IGNORE_GLOBAL_LIBVIPS: "1"
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=6144"
+      LYRE_DESKTOP_EXPORT_MAX_WORKERS: "2"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install Linux build prerequisites
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+      - name: Put Windows tar ahead of Git's
+        if: runner.os == 'Windows'
+        run: echo 'C:\Windows\System32' >> "$GITHUB_PATH"
+      - name: Install dependencies
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          node node_modules/electron/install.js
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+          node node_modules/node-pty/scripts/prebuild.js
+          if node -e 'const d=require("./packages/server/src/server/speech/providers/local/sherpa/native-runtime/source.json");process.exit(d.targets?.[process.argv[1]]?.qualification==="qualified"?0:1)' "${{ matrix.speech }}"; then
+            node packages/server/scripts/prepare-speech-runtime.mjs --target "${{ matrix.speech }}" --download
+          fi
+      - name: Build the unpacked app
+        working-directory: app
+        run: npm run build:desktop -- ${{ matrix.target }}
+      - name: Frame tests
+        working-directory: app/packages
+        run: |
+          set -euo pipefail
+          (cd desktop && npx --no-install vitest run src/features/plugin-inventory/isolated-frame/index.test.ts src/features/safety/renderer-security/index.test.ts --maxWorkers=1)
+          (cd app && npx --no-install vitest run src/html-frame/frame-source.test.tsx --maxWorkers=1)
+      - name: Run a hostile page in the app
+        working-directory: app/packages/desktop
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux) executable="release/linux-unpacked/lyre"; run="xvfb-run -a" ;;
+            Windows) executable="release/win-unpacked/Amble.exe"; run="" ;;
+            macOS)
+              bundle="$(find release -maxdepth 2 -name '*.app' | head -1)"
+              executable="$bundle/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$bundle/Contents/Info.plist")"
+              run=""
+              ;;
+          esac
+          $run node e2e/isolated-frame-smoke.js "$executable" "$RUNNER_TEMP/frame"
+      - name: Keep the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: isolated-frame-${{ matrix.os }}
+          path: ${{ runner.temp }}/frame
+          if-no-files-found: ignore
+          retention-days: 7
