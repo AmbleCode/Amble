@@ -842,9 +842,29 @@ file preview hardening: `file-panels/html-preview-csp.ts` builds the policy,
 native wraps the WebView in a sized `View` so inline auto-height frames work inside scrolling lists,
 and one bootstrap script (`bootstrap.ts`) gives the page the same `window.parent.postMessage`
 contract on both. A `srcdoc` iframe inherits its embedder's CSP. Neither the daemon's web UI
-(`web-ui.ts`), nor the desktop `paseo://` protocol handler, nor `index.html` sets one, so allowed
-CDN scripts load; a reverse proxy that adds a `Content-Security-Policy` header to the app page would
-also bind the frame and block them.
+(`web-ui.ts`) nor `index.html` sets one, so allowed CDN scripts load there; a reverse proxy that
+adds a `Content-Security-Policy` header to the app page would also bind the frame and block them.
+The packaged desktop app does set one, so there the document is served by the isolated frame
+below, which has no network: the `csp` domains do not apply and are reported through `onError`.
+
+### Isolated frame for a plugin's own iframe
+
+A plugin that manages an `<iframe>` itself and needs the document's scripts to run in the desktop
+app asks for an address instead of setting `srcdoc`:
+
+```ts
+const frame = window.ambleDesktop?.isolatedFrame; // absent in browsers and older desktop apps
+const url = frame ? await frame.create(html) : null;
+if (url) iframe.src = url;
+else iframe.srcdoc = html;
+// when the document is replaced or the view closes
+if (url) await frame?.release(url);
+```
+
+The page runs with an opaque origin and no network: no requests, navigation, popups, storage or
+access to Amble. Inline scripts, `eval`, styles and `data:`/`blob:` resources work. Talk to it with
+`postMessage`, and treat everything it sends as untrusted. Design and limits:
+[isolated-plugin-frame.md](decisions/isolated-plugin-frame.md).
 
 ## Contribute buttons
 

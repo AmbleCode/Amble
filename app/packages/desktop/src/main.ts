@@ -181,6 +181,7 @@ import {
   type BrowserLinkHost,
 } from "./features/browser-access/browser-webviews/link-requests.js";
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
+import { setupIsolatedFrames } from "./features/plugin-inventory/isolated-frame/electron.js";
 import {
   bundledAddonsDirectory,
   createAddonRuntimeServer,
@@ -932,6 +933,11 @@ protocol.registerSchemesAsPrivileged([
     privileges: { standard: true, secure: true, supportFetchAPI: true },
   },
 ]);
+const isolatedFrames = setupIsolatedFrames({
+  ipcMain,
+  appOrigin: `${APP_SCHEME}://app`,
+  warn: (message) => log.warn(message),
+});
 
 // ---------------------------------------------------------------------------
 // Window creation
@@ -1147,6 +1153,7 @@ async function createWindow(
       ? new URL(options.initialRoute, `${DEV_SERVER_URL}/`).toString()
       : DEV_SERVER_URL;
   const recovery = desktopRecovery.attachWindow(mainWindow, initialUrl);
+  isolatedFrames.attach(mainWindow.webContents);
 
   const webContentsId = mainWindow.webContents.id;
   profileOwnerWindows.add(webContentsId);
@@ -1530,6 +1537,8 @@ async function bootstrap(): Promise<void> {
     const decodedPath = decodeURIComponent(pathname);
     const runtimeFile = addonRuntime.respond(decodedPath);
     if (runtimeFile) return runtimeFile;
+    const isolatedFrame = isolatedFrames.respond(decodedPath);
+    if (isolatedFrame) return isolatedFrame;
 
     // Chromium can occasionally request the exported entrypoint directly.
     // Canonicalize it back to the route URL so Expo Router sees `/`, not `/index.html`.

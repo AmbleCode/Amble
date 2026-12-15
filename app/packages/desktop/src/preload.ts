@@ -89,6 +89,15 @@ const desktopBridge = {
     billing: (input: unknown) => ipcRenderer.invoke("lyre:account:billing", input),
     directory: (input: unknown) => ipcRenderer.invoke("lyre:account:directory", input),
   },
+  /**
+   * A sandboxed, network-less frame for documents whose scripts must run. `create` returns the
+   * address to frame, or null where a `srcdoc` frame already runs scripts.
+   */
+  isolatedFrame: {
+    create: (html: string): Promise<string | null> =>
+      ipcRenderer.invoke("lyre:isolated-frame:create", html),
+    release: (url: string): Promise<void> => ipcRenderer.invoke("lyre:isolated-frame:release", url),
+  },
   rendererDiagnostics: {
     sample: (sample: unknown) => ipcRenderer.send("lyre:renderer-diagnostics:sample", sample),
   },
