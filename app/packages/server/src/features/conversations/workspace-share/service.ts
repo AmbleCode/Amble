@@ -18,6 +18,7 @@ import {
 } from "@getpaseo/protocol/workspace-share";
 import type { GuestItem } from "@getpaseo/protocol/workspace-share-guest";
 import { normalizeGuestName, uniqueGuestName } from "@getpaseo/protocol/workspace-share-names";
+import { isPaidTier } from "../../account-billing/entitlements/tier-limits.js";
 import { formatGuestPrompt } from "./collab/guest-envelope.js";
 import { snapshotBatches } from "./collab/snapshot-batches.js";
 import { CODES, WorkspaceShareError, workspaceShareCode } from "./error.js";
@@ -163,6 +164,11 @@ export interface WorkspaceShareServiceOptions {
   store: ShareStore;
   host: WorkspaceShareHost;
   logger: { warn(fields: object, message: string): void };
+  /**
+   * The host's verified account tier (`PreviewEntitlement.tier()`), late bound. Sharing a chat
+   * is a paid feature: an absent, unknown or unverified tier reads as Free and is refused.
+   */
+  tier?: () => string | null | undefined;
   now?: () => number;
 }
 
@@ -171,6 +177,12 @@ export type WorkspaceShareService = ReturnType<typeof createWorkspaceShareServic
 export function createWorkspaceShareService(options: WorkspaceShareServiceOptions) {
   const { store, host, logger } = options;
   const now = options.now ?? Date.now;
+  /** Fail closed: without a verified paid tier the host never mints a link. */
+  const tier = options.tier ?? (() => null);
+  const entitled = () => isPaidTier(tier());
+  const requireEntitled = () => {
+    if (!entitled()) throw new WorkspaceShareError(CODES.PREMIUM_REQUIRED);
+  };
   const rooms = new Map<string, Set<Guest>>();
   const notices = new Map<string, { at: number; timer?: NodeJS.Timeout }>();
   /** Live rows waiting to be checked and passed on, per share. */
@@ -622,11 +634,12 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
       await expireDue();
       const { view, workspace, refusal } = await shareTarget(agentId);
       const routes = host.routes();
+      const canShare = refusal === null && entitled();
       return {
         workspaceLabel: workspace.label,
         title: view.title,
-        eligible: refusal === null,
-        code: refusal,
+        eligible: canShare,
+        code: refusal ?? (canShare ? null : CODES.PREMIUM_REQUIRED),
         mode: view.mode,
         reachable: { lan: routes.lan !== undefined, relay: routes.relay !== undefined },
       };
@@ -642,7 +655,8 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
         if (!routes.relay && !routes.lan) throw new WorkspaceShareError(CODES.NO_ROUTE);
         const { view, workspace, refusal } = await shareTarget(agentId);
         if (refusal) throw new WorkspaceShareError(refusal);
-        if (acceptedRisk !== true) throw new WorkspaceShareError(CODES.CONFIRMATION_REQUIRED);
+        requireEntitled();
+        if (!routes.relay && !routes.lan) throw new WorkspaceShareError(CODES.NO_ROUTE);
         const secret = randomBytes(32).toString("base64url");
         const created: ShareRecord = {
           id: randomUUID(),
