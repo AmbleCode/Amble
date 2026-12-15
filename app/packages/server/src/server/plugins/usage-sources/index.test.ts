@@ -2745,7 +2745,8 @@ test("in-flight normal discovery cannot overwrite a newer forceRefresh result", 
 
   releaseOld();
   const staleReports = await staleRequest;
-  expect(staleReports.map((entry) => entry.id)).toEqual(["omp:stale"]);
+  // The forced discovery replaces the older one, so its caller is answered with it too.
+  expect(staleReports.map((entry) => entry.id)).toEqual(["omp:fresh"]);
 
   // Cache must still hold the forced result, not the late-resolving stale result.
   const cachedReports = await registry.listReports();
