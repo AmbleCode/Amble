@@ -2585,7 +2585,7 @@ b78f6ac682b4968968fb03319083d391205bc3d08e5debd86c6ae81e423c455e  app/packages/a
 f5355e53d6b03dced87c8f0d752807a7b4614f687bb96b45df263bce47d6ac59  app/packages/app/src/utils/project-status-badge-content.test.ts
 65914fa7c4125247c4c12f2834df35b721f48ea4e9f33c5f2cbf76fed27d22a7  app/packages/app/src/utils/project-status-badge-content.ts
 86d179f82c5bb650e1333c1f42e03e1f8f0262832ec85f73f5a79230f363cb96  app/packages/app/src/utils/projects.test.ts
-9202c657454c5c591b46bdcd5a6b4eae0469928d8198b04c5a84b635f77ec817  app/packages/app/src/utils/provider-command-templates.test.ts
+724d778ceca79cfb90b75748ab0b45d5fe1eca380006962f1f756cd786d01f56  app/packages/app/src/utils/provider-command-templates.test.ts
 ef22cf3c343ea8e7ca7c9c510e961d962d670af03a37a17e5a182206679f2a93  app/packages/app/src/utils/provider-notice-toast.ts
 a14eada554026d451517d9043525bbb02e05b9c05d63f8793b8914e0a95b4729  app/packages/app/src/utils/relative-time-ticker.test.ts
 4dd13e97fecd172f967db9d308a92974b5b0264df9e32f0e03a0512e59242fac  app/packages/app/src/utils/relative-time-ticker.ts
