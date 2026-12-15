@@ -309,6 +309,7 @@ import {
   type HostMachineKind,
 } from "./host-machine-kind.js";
 import { getHostName } from "./host-name.js";
+import { applyWindowsNoDefaultCurrentDirectoryInExePath } from "./paseo-env.js";
 import path from "node:path";
 import { authorizeManagedGoal } from "../features/agent-session/agent-goals/index.js";
 import { createBusyBehaviorFileStore } from "../features/queueing/side-questions/index.js";
@@ -1019,6 +1020,7 @@ export async function createPaseoDaemon(
   rootLogger: Logger,
   dependencies: PaseoDaemonDependencies = {},
 ): Promise<PaseoDaemon> {
+  applyWindowsNoDefaultCurrentDirectoryInExePath(process.env);
   // Start hardware detection at the beginning of bootstrap so it overlaps with disk/registry init
   // and does not hold up the listener when probes are slow.
   const hostMachineKindReady = primeHostMachineKind();

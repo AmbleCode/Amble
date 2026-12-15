@@ -2293,7 +2293,6 @@ export class Session {
     this.ownsAgentQueue = !options.agentQueue;
     this.agentQueue = this.resolveAgentQueue(options);
     this.creationService = options.creationService;
-    this.projectIcons = new ProjectIconReader(paseoHome);
     this.worktreesRoot = worktreesRoot;
     this.daemonState = new DaemonStateGuard({
       paseoHome,
@@ -2302,6 +2301,7 @@ export class Session {
         this.authorization.allowsPermission("daemon.manage") &&
         this.authorization.allowsPermission("access.manage"),
     });
+    this.projectIcons = new ProjectIconReader(paseoHome, { daemonState: this.daemonState });
     this.pluginRuntime = pluginRuntime;
     this.orchestrationSkills = orchestrationSkills;
     this.engineeringSourceObservation = options.engineeringSourceObservation;
@@ -4591,6 +4591,7 @@ export class Session {
     this.harnessLifetime = new AbortController();
     this.invalidateMcpAppsSession();
     this.authorization.replacePermissions(withLegacyPublishAuthority(permissions));
+    this.projectIcons.clear();
     this.reconcileAppIdleActors();
     this.applyGitToolsPermissions();
     if (

@@ -404,6 +404,12 @@ export function prepareBrowserWebview(
   webview.setAttribute("spellcheck", "false");
   webview.setAttribute("autosize", "on");
   webview.setAttribute("webpreferences", "transparent=no");
+  // Electron appends app-identifying tokens that some sites reject. Set this before
+  // navigation; internal webviews (such as login) do not use this browser helper.
+  webview.setAttribute(
+    "useragent",
+    navigator.userAgent.replace(/\s+(?:Amble|Lyre|Paseo|Electron)\/[\d.]+/g, ""),
+  );
   if (input.initialUrl) {
     (webview as BrowserWebviewElement).src = input.initialUrl;
   }
