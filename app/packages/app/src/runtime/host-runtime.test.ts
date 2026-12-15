@@ -48,6 +48,7 @@ import { isAgentArchiving, setAgentArchiving } from "@/hooks/use-archive-agent";
 import { queryClient } from "@/data/query-client";
 import { checkoutStatusQueryKey } from "@/git/query-keys";
 import {
+  buildRoutedProbeClientConfig,
   HostRuntimeController,
   HostRuntimeStore,
   readInitialDaemonConnectionHint,
@@ -5730,6 +5731,111 @@ describe("HostRuntimeStore initial connection hint bootstrap", () => {
 
     await store.removeHost("srv_rotated");
     expect(resetHosts).toEqual(["srv_rotated", "srv_rotated"]);
+  });
+
+  it("uses make-before-break when setHostPassword updates an online host so status never flashes offline", async () => {
+    const serverId = "srv_mbb_password";
+    const firstClient = makeConnectedProbeClient(5);
+    const secondClient = new FakeDaemonClient();
+    const connectSecond = new Deferred<void>();
+    secondClient.connect = async () => {
+      await connectSecond.promise;
+      secondClient.setConnectionState({ status: "connected" });
+    };
+    let createCount = 0;
+
+    const store = new HostRuntimeStore({
+      storage: createMemoryHostRuntimeStorage(),
+      deps: {
+        createClient: () => {
+          createCount += 1;
+          return secondClient as unknown as DaemonClient;
+        },
+        connectToDaemon: async () => ({
+          client: firstClient as unknown as DaemonClient,
+          serverId,
+          hostname: null,
+        }),
+        getClientId: async () => "cid_mbb_password",
+      },
+    });
+
+    await store.upsertDirectConnection({ serverId, endpoint: "127.0.0.1:6767" });
+    await waitForHostOnline(store, serverId);
+
+    const observedStatuses: string[] = [];
+    const unsubscribe = store.subscribe(serverId, () => {
+      const status = store.getSnapshot(serverId)?.connectionStatus;
+      if (status) observedStatuses.push(status);
+    });
+
+    const updatePromise = store.setHostPassword(serverId, "new-secret-123");
+    // While replacement client is still connecting, host must stay online with zero flash.
+    await vi.waitFor(() => expect(createCount).toBe(1));
+    expect(store.getSnapshot(serverId)?.connectionStatus).toBe("online");
+    expect(observedStatuses.every((status) => status === "online")).toBe(true);
+
+    connectSecond.resolve();
+    await updatePromise;
+    unsubscribe();
+
+    expect(store.getSnapshot(serverId)?.connectionStatus).toBe("online");
+    expect(observedStatuses.every((status) => status === "online")).toBe(true);
+    expect(store.getHosts().find((item) => item.serverId === serverId)?.password).toBe(
+      "new-secret-123",
+    );
+
+    store.syncHosts([]);
+  });
+
+  it("uses persisted clientId and resolved app client identity on routed probes with an isolated route scope", async () => {
+    const cancelledScopes: string[] = [];
+    const openedScopes: string[] = [];
+    const origin = {
+      subscribeRawMessages: () => () => undefined,
+      subscribeHostFrames: () => () => undefined,
+      subscribeConnectionStatus: () => () => undefined,
+      openHostRoute: (_serverId: string, scopeId: string) => {
+        openedScopes.push(scopeId);
+        return new Promise<never>(() => undefined);
+      },
+      cancelHostRoute: (scopeId: string) => {
+        cancelledScopes.push(scopeId);
+      },
+      closeHostRoute: () => undefined,
+    } as unknown as DaemonClient;
+
+    const config = await buildRoutedProbeClientConfig({
+      origin,
+      serverId: "srv_routed_target",
+      getClientId: async () => "cid_persisted_device",
+      resolveClientIdentity: () => ({
+        clientType: "browser",
+        clientInfo: {
+          appKind: "desktop",
+          platform: "linux",
+          name: "workstation",
+          osName: "Linux",
+          osVersion: "Ubuntu 24.04",
+        },
+      }),
+    });
+
+    expect(config.clientId).toBe("cid_persisted_device");
+    expect(config.clientType).toBe("browser");
+    expect(config.clientInfo).toEqual({
+      appKind: "desktop",
+      platform: "linux",
+      name: "workstation",
+      osName: "Linux",
+      osVersion: "Ubuntu 24.04",
+    });
+
+    const transport = config.transportFactory!({ url: "ws://routed-host/ws" });
+    transport.close();
+    expect(openedScopes).toHaveLength(1);
+    expect(openedScopes[0]).not.toBe("cid_persisted_device");
+    expect(cancelledScopes).toEqual([openedScopes[0]]);
   });
 });
 

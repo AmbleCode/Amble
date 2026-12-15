@@ -1,10 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { compare, hashSync } from "bcryptjs";
+import { compare, hash, hashSync } from "bcryptjs";
 import { timingSafeEqual } from "node:crypto";
 import type { RequestHandler } from "express";
+import type { DaemonPasswordStore } from "./auth/daemon-password-store.js";
 import { matchesLocalCredential } from "./local-credential.js";
 
 export const DAEMON_PASSWORD_BCRYPT_COST = 12;
+export const DAEMON_PASSWORD_MAX_UTF8_BYTES = 72;
 
 export interface DaemonAuthConfig {
   password?: string;
@@ -15,6 +17,9 @@ export interface DaemonAuthConfig {
   managedByEnv?: boolean;
   /** Opt-in: also require the daemon password on relay connections (default off for older paired clients). */
   requireRelayPassword?: boolean;
+  passwordStore?: DaemonPasswordStore;
+  getPasswordHash?: () => string | undefined;
+  verifyPassword?: (token: string) => Promise<{ ok: boolean; throttled: boolean }>;
   localCredential?: () => string | null;
 }
 
@@ -42,6 +47,31 @@ export async function isBearerTokenValidAsync(input: BearerValidationInput): Pro
 
 export function hashDaemonPassword(password: string): string {
   return hashSync(password, DAEMON_PASSWORD_BCRYPT_COST);
+}
+
+export function hashDaemonPasswordAsync(password: string): Promise<string> {
+  return hash(password, DAEMON_PASSWORD_BCRYPT_COST);
+}
+
+export function resolveDaemonPasswordHash(auth: DaemonAuthConfig | undefined): string | undefined {
+  return auth?.getPasswordHash ? auth.getPasswordHash() : auth?.password;
+}
+
+export async function verifyDaemonPasswordToken(
+  auth: DaemonAuthConfig | undefined,
+  token: string | null,
+): Promise<{ ok: boolean; throttled: boolean }> {
+  const password = resolveDaemonPasswordHash(auth);
+  if (!password) {
+    return { ok: true, throttled: false };
+  }
+  if (token === null) {
+    return { ok: false, throttled: false };
+  }
+  if (auth?.verifyPassword) {
+    return auth.verifyPassword(token);
+  }
+  return { ok: await compare(token, password), throttled: false };
 }
 
 export function extractHttpBearerToken(value: string | undefined): string | null {
@@ -86,8 +116,8 @@ export function createRequireBearerMiddleware(
   auth: DaemonAuthConfig | undefined,
   onReject?: (context: BearerAuthRejectContext) => void,
 ): RequestHandler {
-  const password = auth?.password;
   return (req, res, next) => {
+    const password = resolveDaemonPasswordHash(auth);
     if (!password || shouldBypassBearerAuth(req.method, req.path)) {
       next();
       return;
@@ -102,14 +132,21 @@ export function createRequireBearerMiddleware(
           localCredential !== undefined &&
           token !== null &&
           matchesLocalCredential(localCredential, token);
-        if (!isLocal && !(await isBearerTokenValidAsync({ password, token }))) {
-          onReject?.({
-            path: req.path,
-            method: req.method,
-            hasToken: token !== null,
-          });
-          res.status(401).json({ error: "Unauthorized" });
-          return;
+        if (!isLocal) {
+          const verification = await verifyDaemonPasswordToken(auth, token);
+          if (!verification.ok) {
+            onReject?.({
+              path: req.path,
+              method: req.method,
+              hasToken: token !== null,
+            });
+            if (verification.throttled) {
+              res.status(429).json({ error: "Too many authentication attempts" });
+            } else {
+              res.status(401).json({ error: "Unauthorized" });
+            }
+            return;
+          }
         }
 
         next();
@@ -144,6 +181,7 @@ export function shouldBypassBearerAuth(method: string, path: string): boolean {
  */
 export async function isAgentMcpRequestAuthorized(input: {
   password: string | undefined;
+  verifyPassword?: (token: string) => Promise<{ ok: boolean; throttled: boolean }>;
   capabilityToken: string | null;
   localCredential?: string | null;
   authorizationHeader: string | undefined;
@@ -165,5 +203,6 @@ export async function isAgentMcpRequestAuthorized(input: {
   if (matchesCapability(input.capabilityToken)) return true;
   if (input.localCredential && matchesLocalCredential(input.localCredential, token)) return true;
   if (!input.password) return false;
+  if (input.verifyPassword && token !== null) return (await input.verifyPassword(token)).ok;
   return isBearerTokenValidAsync({ password: input.password, token });
 }

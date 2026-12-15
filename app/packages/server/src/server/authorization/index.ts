@@ -161,7 +161,12 @@ export class SessionAuthorization {
     // of crashing the handler with a TypeError that surfaces as an invalid message.
     if (requirement === undefined) return false;
     if (typeof requirement === "string") return this.allowsPermission(requirement);
-    return requirement.some((permission) => this.allowsPermission(permission));
+    if (Array.isArray(requirement)) {
+      return requirement.some((permission) => this.allowsPermission(permission));
+    }
+    return (requirement as { readonly all: readonly DaemonPermission[] }).all.every((permission) =>
+      this.allowsPermission(permission),
+    );
   }
 }
 

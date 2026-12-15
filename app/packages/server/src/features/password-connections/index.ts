@@ -1,0 +1,62 @@
+/**
+ * Amble's rules around Paseo's daemon password (ADR: password connections alongside pairing).
+ * Paired devices prove themselves with their pairing and never depend on the password.
+ */
+import type { RequestHandler } from "express";
+
+export function isLoopbackSocketAddress(address: string): boolean {
+  const normalized = address.toLowerCase();
+  if (normalized === "::1" || normalized === "0:0:0:0:0:0:0:1") return true;
+  const ipv4 = normalized.startsWith("::ffff:") ? normalized.slice("::ffff:".length) : normalized;
+  return ipv4.startsWith("127.");
+}
+
+/** No address means a local socket or pipe. */
+function isNetworkPeer(address: string | undefined): boolean {
+  return address !== undefined && !isLoopbackSocketAddress(address);
+}
+
+/**
+ * Without a password there is no direct network access, and a bearer credential is never
+ * accepted by a host that has nothing to check it against.
+ */
+export function refusesDirectSocket(input: {
+  remoteAddress: string | undefined;
+  passwordConfigured: boolean;
+  hasBearerProtocol: boolean;
+}): boolean {
+  if (input.passwordConfigured) return false;
+  return input.hasBearerProtocol || isNetworkPeer(input.remoteAddress);
+}
+
+/**
+ * The same rule for HTTP. Mount it next to the bearer check, after the routes that carry their
+ * own proof (pairing, signed webhooks, peer tokens), so those keep working without a password.
+ */
+export function requirePasswordForNetworkHttp(
+  getPasswordHash: () => string | undefined,
+): RequestHandler {
+  return (req, res, next) => {
+    if (
+      getPasswordHash() ||
+      !isNetworkPeer(req.socket.remoteAddress) ||
+      req.path === "/api/health" ||
+      // A one-time capability issued to an already admitted session.
+      req.path === "/api/files/download"
+    ) {
+      next();
+      return;
+    }
+    res.status(403).json({ error: "Set a daemon password or pair this device" });
+  };
+}
+
+/**
+ * Sessions that a password change does not end. Only what was admitted by the password, or by
+ * the lack of one, has to sign in again. `paired` covers host-stamped admissions.
+ */
+export function survivesPasswordChange(authMethod: string | undefined): boolean {
+  return (
+    authMethod !== "password" && authMethod !== "header_bearer" && authMethod !== "unprotected"
+  );
+}

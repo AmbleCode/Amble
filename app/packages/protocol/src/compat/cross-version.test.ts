@@ -257,6 +257,10 @@ describe("current -> previous release", () => {
     // COMPAT(computerDesktopPreview): sent only to a host that advertises
     // features.computerDesktopPreview (app agent-desktop-preview).
     "computer.control.preview.request",
+    // COMPAT(daemonPasswordManagement): sent only to a host that advertises
+    // features.daemonPasswordManagement (client/daemon-client-core.ts
+    // requireDaemonPasswordManagementSupport).
+    "daemon.auth.password.set.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
     // Sent only when the host advertises features.screenAsk.
@@ -293,6 +297,7 @@ describe("current -> previous release", () => {
     "api_keys.manage.response",
     "agent.timeline.rewind",
     "computer.control.preview.response",
+    "daemon.auth.password.set.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
