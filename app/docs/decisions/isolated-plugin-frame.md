@@ -124,12 +124,13 @@ rather than this file. It fails if any of them gets through, closed and with the
 
 ## What cannot be blocked, or is not proved
 
-- **Where it has been proved.** The whole smoke test passed in the packaged Windows app built from
-  this change, on one Windows 11 computer with a network that lets UDP out (the app page got a
-  public server-reflexive address, so the silence from the frame means something). Run in a harness
-  with the same main-process code, it fails when the policy is removed (40 UDP datagrams arrive) and
-  when the proxy is removed (8 TCP connections arrive). Linux and macOS are what the frame workflow
-  shows; until it has run there they are not proved.
+- **Where it has been proved.** The whole smoke test passed in the packaged desktop app on Linux,
+  macOS and Windows (CI run 49651991098, at `ee89c6c03`). On each, the app's own page reached the
+  UDP and the TCP listener and got a public server-reflexive address, and the frame, closed and with
+  the internet, produced zero datagrams, zero connections and no public address. A public redirect
+  to loopback was refused on each. Run on Windows in a harness with the same main-process code, the
+  test fails when the policy is removed (40 UDP datagrams arrive) and when the proxy is removed (8
+  TCP connections arrive).
 - **DNS rebinding.** The proxy connects to the address it checked, so the window between a check
   and a connection that existed when only the request check ran is gone for connections made
   through it. A unit test shows the tunnel goes to the address that was checked. No real rebinding
@@ -146,8 +147,8 @@ rather than this file. It fails if any of them gets through, closed and with the
 - **Name lookups** happen for names a document with the internet asks for, including refused ones,
   now by the app's own resolver rather than Chromium's. **Processor and memory use** is not
   limited. Local name resolution such as mDNS was not measured.
-- **Other platforms' Chromium.** The policy and the proxy are Chromium behaviour; the result on
-  Linux and macOS is what the workflow shows.
+- **Other Electron versions.** The policy and the proxy are Chromium behaviour. An Electron upgrade
+  is safe only if the frame workflow still passes on it.
 
 ## Differences from upstream's preview (Open CoDesign)
 
