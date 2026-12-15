@@ -8,11 +8,14 @@ const FILES = [
   "page.tsx",
   "section.tsx",
   "share-app.tsx",
+  "use-team-access.ts",
 ];
 
+const CODES = ["PAIR_DEVICE_HOST_UNAVAILABLE", "PAIRING_RUNTIME_UPDATE_REQUIRED"];
+
 describe("pair-device wording", () => {
-  it.each(FILES)("%s shows no raw PAIR_DEVICE_HOST_UNAVAILABLE code", (file) => {
+  it.each(FILES)("%s shows no raw error code", (file) => {
     const source = readFileSync(path.join(__dirname, file), "utf8");
-    expect(source).not.toContain("PAIR_DEVICE_HOST_UNAVAILABLE");
+    for (const code of CODES) expect(source).not.toContain(code);
   });
 });

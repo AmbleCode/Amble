@@ -1213,7 +1213,7 @@ const TEAM_STREAM_HEADING = "Let the team use it from a phone or browser";
 const TEAM_STREAM_BLOCKED: Record<Exclude<TeamStreamSourceState["status"], "ready">, string> = {
   loading: "Loading live streams…",
   unsupported:
-    "Teams need an updated host. Update the host app, then try again. (PAIRING_RUNTIME_UPDATE_REQUIRED)",
+    "Teams need an updated host. Update the host app, then try again.",
   unavailable:
     "Couldn't read this computer's live streams. Use Refresh devices and apps to try again.",
 };
