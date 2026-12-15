@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { stripVTControlCharacters } from "node:util";
 import { WorkspaceScriptExecutionHistory } from "../features/diagnostics/workspace-script-diagnostics/index.js";
 import type { TerminalSession } from "../terminal/terminal.js";
 import type { WorkspaceServiceHintStore } from "./workspace-service-hints.js";
@@ -199,6 +200,24 @@ export class WorkspaceScriptRuntimeStore {
 
   waitForExecutionCapture(executionId: string): Promise<void> {
     return this.executions.waitFor(executionId);
+  }
+
+  /**
+   * A script whose shell is reused stops without a terminal exit, so its retained output comes
+   * from what this run printed. False when a newer run has taken its place.
+   */
+  retainExecutionOutput(key: RuntimeEntryKey, executionId: string): boolean {
+    const current = this.entries.get(this.toEntryKey(key));
+    if (current?.executionId !== executionId || current.lifecycle !== "stopped") return false;
+    const transcript = this.executions.get(key.workspaceId, executionId)?.transcript;
+    const lines = stripVTControlCharacters(transcript ?? "")
+      .replace(/\r+\n/g, "\n")
+      .replace(/\r/g, "\n")
+      .trimEnd();
+    if (!lines) return false;
+    this.entries.set(this.toEntryKey(key), { ...current, outputTail: lines.slice(-16000) });
+    this.changed(current);
+    return true;
   }
 
   listExecutions(workspaceId: string, scriptName: string) {
