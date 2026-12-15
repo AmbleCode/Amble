@@ -460,6 +460,8 @@ test.describe("Schedules project target", () => {
     await expect(projectTrigger).toBeVisible();
     for (const viewport of [{ width: 1280, height: 900 }, MOBILE_SHEET_VIEWPORT]) {
       await page.setViewportSize(viewport);
+      // Crossing to the phone layout remounts the form in a bottom sheet; measure after it.
+      if (viewport === MOBILE_SHEET_VIEWPORT) await expect(bottomSheetBackdrop(page)).toBeVisible();
       await expectStableHeight(formSheet);
       const hostBox = await hostTrigger.boundingBox();
       const projectBox = await projectTrigger.boundingBox();
@@ -471,6 +473,7 @@ test.describe("Schedules project target", () => {
       });
     }
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(bottomSheetBackdrop(page)).toHaveCount(0);
     await expect(modelTrigger).toHaveCount(0);
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toHaveCount(0);
