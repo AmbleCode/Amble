@@ -177,7 +177,6 @@ e2a93f454782dde7b29b19a67ca461ef5460382cfadf50ed368e89a40aefa6bc  app/packages/a
 049b31c837c0ae81e3220bba7169177b7aa194a357568cd36c989b3bf6905486  app/packages/app/e2e/browser/terminal-keystroke-stress.spec.ts
 ec0819b75079259a9436c5e6aeb837f24cd113eba08f40b0a7baa7543c456752  app/packages/app/e2e/browser/terminal-performance.spec.ts
 fadc3300ac5d66635dcd4c3370f7eeae23a2430bd69f751a49a39feee358484d  app/packages/app/e2e/browser/terminal-profile-icons.spec.ts
-249cf0afc6ce71bef1348aac42617b405c30222650158161d5f66db17778e797  app/packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts
 fcf8d425d3d142c4c986a0abdb3baa5f3a4a58ff7d9cc8675ddc373f3d717f5e  app/packages/app/e2e/browser/terminal-stuck-size.spec.ts
 eaea08e9672c72ff0fdfa6305a063b3d8cfae2c96ddb16b6f5719fab598962c5  app/packages/app/e2e/browser/terminal-tab-title-loading.spec.ts
 69eb4b370273244b5603bc86b9a29de937cce910a9173027f9c8809bbe2baa71  app/packages/app/e2e/browser/tool-call-shimmer.spec.ts

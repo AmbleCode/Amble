@@ -85,9 +85,13 @@ async function openReview(page: Page) {
   await expect(history(page)).toBeVisible();
   // The test evidence is in its own Tests section, which opens the same way.
   const evidence = page.getByTestId("review-test-evidence");
-  if (!(await evidence.isVisible()))
-    await page.getByTestId("review-section-tests-toggle").filter({ visible: true }).click();
-  await expect(evidence).toBeVisible();
+  // A running or failed test opens this section by itself, which can land between looking and
+  // pressing; the press then closes it again, so look again until it is open.
+  await expect(async () => {
+    if (!(await evidence.isVisible()))
+      await page.getByTestId("review-section-tests-toggle").filter({ visible: true }).click();
+    await expect(evidence).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
   await expect(history(page)).toContainText("Saved on this device.");
 }
 
