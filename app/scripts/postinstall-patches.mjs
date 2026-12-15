@@ -141,6 +141,14 @@ const patchedPackages = [
     cwd: "packages/app",
     required: true,
   },
+  // Windows installer: the NSIS check for a running app counted a single matching process as none
+  // in Windows PowerShell 5.1, so a silent update installed over the running app and failed
+  // (getpaseo/paseo#13138). Wraps the process query in @(...).
+  // Remove when the installed electron-builder includes electron-userland/electron-builder#10454.
+  {
+    nodeModulesPath: "node_modules/app-builder-lib",
+    patchPrefix: "app-builder-lib+",
+  },
   {
     nodeModulesPath: "packages/server/node_modules/@opencode-ai/sdk",
     patchPrefix: "@opencode-ai+sdk+",

@@ -2085,6 +2085,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/vitest.config.ts`
 - `packages/workflows/package.json`
 - `paseo.json`
+- `patches/app-builder-lib+26.18.0.patch`
 - `patches/expo-modules-core+57.0.23.patch`
 - `patches/react-native+0.86.3.patch`
 - `patches/react-native-svg+15.15.4.patch`
