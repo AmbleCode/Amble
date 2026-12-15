@@ -83,15 +83,19 @@ import { mergeResources } from "./merge";
 // Quick Access account label (renamed to Account). The only changed strings are the numbered bring
 // your own cloud steps, product help messages without raw error codes, and the sidebar footer
 // description (en, uk) now that Add project lives in the Projects header.
+// Re-pinned 2026-12-15 on the second 0.2.6 integration branch after the last merges: en changed for two
+// intended messages (a missing file and an unavailable artifact no longer show a raw error code or
+// connection advice) and ru for the artifact one; every other change is a newly added feature group,
+// excluded above.
 const PRE_OVERLAY_HASH: Record<string, string> = {
   ar: "07abc705345de2503ac5b5272b3799b9f3cee1da7f5661a956df2ec21a4583db",
-  en: "70d8cdae7de55447a4dc6f57c5770af4e4d2b9e511f410143e89848587661403",
+  en: "c2983fb0f9958388b478a7f204dc93898ce89085d84bac90bd96178a4595b701",
   es: "7b34cffe102d5ce27179ee385307ca9d2f1bdde0f05cee826aa62388f78d8977",
   fr: "f0b96fb2ebe6c488ab200d9b00e9e94c5824541cb8910ef65694a5aea30c08af",
   ja: "dbb712c170013386ce46aafe8bca8aa55d1a64c86f7ba05a3f7aef4821d47897",
   ko: "13d3a888fa21bfad32fb03af95d9a349f07d2eefc503d39e71a789a121a047e4",
   "pt-BR": "15fb47aadfd7e6111d24c284e097bab2f8b3edac3e4eaa2a961d6666e2586d82",
-  ru: "d30355a6d76639a7fad8767353bf5d1aa18e75b9df7b049d442acd9d1605e425",
+  ru: "332722c53e4f5bc02d4180abc67a5213aa386c71974965fb2b1812fd030df6b6",
   "zh-CN": "b85b8762f500fba50774d8eb8aacc652506793ebe98412caf2c33550c050ac13",
   uk: "23eae6ebf555daca1d2edc2593fe8dac92116e53bb546d9211fd3a6e3775f92a",
 };
@@ -233,6 +237,16 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.prereq.moreDetail",
   "storePublish.prereq.lessDetail",
   "agentReplyDelivery",
+  "agentDesktopPreview",
+  "botsReviewDelegate",
+  "deviceList",
+  "devices.addDevice",
+  "externalProtocolPrompt",
+  "planCard",
+  "settings.general.externalAppLinks",
+  "storePublishTools.assistant",
+  "workspace.linkActions.openFailed",
+  "workspace.linkActions.openInExternalApp",
 ];
 
 interface Node {
