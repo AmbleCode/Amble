@@ -50,6 +50,23 @@ function fail(message: string): never {
   throw new PaseoToolInputError(`ARTIFACTS_INVALID: ${message}`);
 }
 
+/** The source file is gone (deleted outside Amble or already removed). */
+class ArtifactFileRemovedError extends Error {
+  constructor() {
+    super("This file is no longer available.");
+    this.name = "ArtifactFileRemovedError";
+  }
+}
+
+function isMissingPathError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error.code === "ENOENT" || error.code === "ENOTDIR")
+  );
+}
+
 function isInside(root: string, target: string): boolean {
   const rel = relative(root, target);
   return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && !rel.startsWith(`..${sep}`));
@@ -57,16 +74,23 @@ function isInside(root: string, target: string): boolean {
 
 /** Resolves symlinks on both sides, then re-checks containment, so a link cannot escape cwd. */
 async function readContained(cwd: string, requested: string): Promise<string> {
+  const lexicalRoot = resolve(cwd);
+  const lexicalTarget = resolve(cwd, requested);
+  if (!isInside(lexicalRoot, lexicalTarget)) return fail("The file must be inside your workspace.");
   let root: string;
   let real: string;
   try {
     root = await realpath(cwd);
-    real = await realpath(resolve(cwd, requested));
-  } catch {
+    real = await realpath(lexicalTarget);
+  } catch (error) {
+    if (isMissingPathError(error)) throw new ArtifactFileRemovedError();
     return fail("The file could not be found inside your workspace.");
   }
   if (!isInside(root, real)) return fail("The file must be inside your workspace.");
-  const handle = await open(real, "r").catch(() => fail("The file could not be read."));
+  const handle = await open(real, "r").catch((error: unknown) => {
+    if (isMissingPathError(error)) throw new ArtifactFileRemovedError();
+    return fail("The file could not be read.");
+  });
   try {
     const stat = await handle.stat();
     if (!stat.isFile()) return fail("The path is not a file.");
@@ -114,7 +138,23 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
         assertCurrent,
         ...(context.signal ? { signal: context.signal } : {}),
       };
-      const content = await readContained(access.cwd, input.path);
+      let content: string;
+      try {
+        content = await readContained(access.cwd, input.path);
+      } catch (error) {
+        if (error instanceof ArtifactFileRemovedError) {
+          const summary = {
+            removed: true,
+            code: "ARTIFACT_FILE_MISSING",
+            message: error.message,
+          };
+          return {
+            content: [{ type: "text", text: JSON.stringify(summary) }],
+            structuredContent: ensureValidJson(summary),
+          };
+        }
+        throw error;
+      }
       const result = await port.service.handle(
         {
           requestId: randomUUID(),
@@ -128,6 +168,17 @@ export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): 
         },
         authority,
       );
+      if (result.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        const summary = {
+          removed: true,
+          code: result.code,
+          message: "This artifact is no longer available.",
+        };
+        return {
+          content: [{ type: "text", text: JSON.stringify(summary) }],
+          structuredContent: ensureValidJson(summary),
+        };
+      }
       if (result.kind !== "published") {
         return {
           content: [

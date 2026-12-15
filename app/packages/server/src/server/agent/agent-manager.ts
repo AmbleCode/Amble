@@ -692,6 +692,34 @@ export type AgentManagerEvent =
 
 export type AgentSubscriber = (event: AgentManagerEvent) => void;
 
+/**
+ * A chat's user-level lifecycle: its tab was closed on any device, archived, unarchived, or
+ * deleted. Runtime close for memory release is not a chat lifecycle event (see `closeAgent`).
+ */
+export type AgentLifecycleEvent =
+  | { type: "closed"; agentId: string }
+  | { type: "archived"; agentId: string }
+  | { type: "unarchived"; agentId: string }
+  | { type: "deleted"; agentId: string };
+
+export type AgentLifecycleListener = (event: AgentLifecycleEvent) => void | Promise<void>;
+
+function closesChatLabels(labels: Record<string, string>): boolean {
+  const raw = labels["lyre.chat.visibility"];
+  if (!raw || raw.length > 256) return false;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return (
+      value !== null &&
+      typeof value === "object" &&
+      "visible" in value &&
+      (value as { visible?: unknown }).visible === false
+    );
+  } catch {
+    return false;
+  }
+}
+
 export interface SubscribeOptions {
   agentId?: string;
   replayState?: boolean;
@@ -1774,6 +1802,7 @@ export class AgentManager {
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
+  private readonly lifecycleListeners = new Set<AgentLifecycleListener>();
   private botSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
   private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
@@ -2447,6 +2476,29 @@ export class AgentManager {
   ): () => void {
     this.labelWriteListeners.add(listener);
     return () => this.labelWriteListeners.delete(listener);
+  }
+
+  /**
+   * The single owner of chat close, archive, unarchive and delete events. Every path that
+   * closes a chat tab, archives, restores or deletes a chat (live or stored, local or from
+   * another device) reports here exactly once.
+   */
+  subscribeAgentLifecycle(listener: AgentLifecycleListener): () => void {
+    this.lifecycleListeners.add(listener);
+    return () => this.lifecycleListeners.delete(listener);
+  }
+
+  private async emitAgentLifecycle(event: AgentLifecycleEvent): Promise<void> {
+    for (const listener of Array.from(this.lifecycleListeners)) {
+      try {
+        await listener(event);
+      } catch (error) {
+        this.logger.warn(
+          { err: error, agentId: event.agentId, event: event.type },
+          "Agent lifecycle listener failed",
+        );
+      }
+    }
   }
 
   /** Host composition supplies durable reservation authority before native creation. */
@@ -6110,6 +6162,7 @@ export class AgentManager {
   }
 
   private async fireAgentArchived(agentId: string): Promise<void> {
+    await this.emitAgentLifecycle({ type: "archived", agentId });
     const callback = this.onAgentArchived;
     if (!callback) {
       return;
@@ -6918,6 +6971,7 @@ export class AgentManager {
       // Same publication archiveSnapshot makes, so a stored-only agent reappears for every client.
       this.dispatchStoredAgentState(nextRecord);
     }
+    await this.emitAgentLifecycle({ type: "unarchived", agentId });
     return true;
   }
 
@@ -6948,8 +7002,12 @@ export class AgentManager {
     await this.runLifecycleMutation(agentId, () =>
       this.updateAgentMetadataUnlocked(agentId, updates),
     );
-    if (updates.labels)
+    if (updates.labels) {
       for (const listener of this.labelWriteListeners) listener(agentId, updates.labels);
+      if (closesChatLabels(updates.labels)) {
+        await this.emitAgentLifecycle({ type: "closed", agentId });
+      }
+    }
   }
 
   private noteChatVisibilityDemand(agentId: string, labels?: Record<string, string>): void {
@@ -9927,6 +9985,7 @@ export class AgentManager {
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.agentStateDeletedListener?.(agentId);
+    await this.emitAgentLifecycle({ type: "deleted", agentId });
     await this.sentAttachmentArchive?.deleteAgent(agentId).catch((err: unknown) => {
       this.logger.warn({ err, agentId }, "Could not delete the copies of sent attachments");
     });

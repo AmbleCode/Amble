@@ -369,6 +369,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/assistant-file-links/parse.ts`
 - `packages/app/src/assistant-file-links/provider.tsx`
 - `packages/app/src/assistant-file-links/resolver.ts`
+- `packages/app/src/assistant-file-links/use-file-link.test.tsx`
 - `packages/app/src/assistant-file-links/use-file-link.ts`
 - `packages/app/src/assistant-selection-copy/content.web.ts`
 - `packages/app/src/assistant-selection-copy/markup.ts`
@@ -727,6 +728,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/file-pane/editor/model.test.ts`
 - `packages/app/src/file-pane/editor/model.ts`
 - `packages/app/src/file-pane/live-file/hook.ts`
+- `packages/app/src/file-pane/pane.tsx`
 - `packages/app/src/file-panels/builtin.tsx`
 - `packages/app/src/file-panels/catalog.test.ts`
 - `packages/app/src/file-panels/catalog.ts`

@@ -753,7 +753,6 @@ e89b4afddbf2ed3b642f5eaaab5e2106bfa433d7049ca96674bcd9369c13fde9  app/packages/a
 4be8535c68f46f93e3eec5c53e9545ddb68044ab2766650159a335f24a21e221  app/packages/app/src/assistant-file-links/resolver.test.ts
 8914e6ee5544c8d5b71b051ee3979bf16dc17234d660495330f556cfa9b48dd3  app/packages/app/src/assistant-file-links/tooltip-path.test.ts
 36cfbb7070082b15ec852e6bb830d4ab80520b34075740278e465e77d8886696  app/packages/app/src/assistant-file-links/tooltip-path.ts
-8d2eb7abd76d8d5c42004b6ab3cf9ea04c7270b9eb0407ed3fa85f566893e7a1  app/packages/app/src/assistant-file-links/use-file-link.test.tsx
 3afb630898765aad0eefa2644fa1ebba4d93ff124f124a4f77f0c4df07f2a221  app/packages/app/src/assistant-image/acquisition-cache.test.ts
 f87a4b3394639a36f27f94f0c97548de97bd642c1ba5a009bd4bc1fd35e03900  app/packages/app/src/assistant-image/acquisition-cache.ts
 222061482b91e9a1a98624cf231f120c38ce5d6b7b7d08fb615bae6729207258  app/packages/app/src/assistant-image/file-acquisition.test.ts
@@ -1434,7 +1433,6 @@ fbac6cdc45252417ee0871e202acf01ee0f38d4dc7f37963128825b13cd98cc8  app/packages/a
 d1f6d31089f374c1d49f2b2a04871ba3d1ce06be5fd3b1ed98a2cc777d417aa4  app/packages/app/src/file-explorer/visibility.test.ts
 8d51c082bbddc6dfbe3ab665c3840aaa40169e5db02bab0044cdf17725395771  app/packages/app/src/file-explorer/visibility.ts
 28f505aa948be980f60d5015837210955da06023a00cb0219da197a40b07ea52  app/packages/app/src/file-explorer/workspace-tree.ts
-a31b6ee8a598919e4af17f9fc253a8083929b4ce43c22c66d09aebff4481f30c  app/packages/app/src/file-pane/pane.tsx
 1d0b32e2661f07f8c35007014e62b07b5c49e4f7e8c35ca88a8bc021c68f2271  app/packages/app/src/file-pane/tree-toggle.tsx
 7a80e95684adcac23a55e8c33ef783f54efa185a410a14686d664057bcaa971f  app/packages/app/src/file-panels/associations.ts
 c39a8d0d7c05b31e31b3b0db27cf055978af31b05475e07f70de8ede2d1544bb  app/packages/app/src/file-panels/choice/hook.ts

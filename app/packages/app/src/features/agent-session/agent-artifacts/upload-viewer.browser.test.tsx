@@ -502,7 +502,9 @@ test("an uploaded XLSX uses a full tab with upload authorization and clears its 
   flushSync(() => tabNavigation.select(false));
   fixture.uploadToken.mockResolvedValue({ error: "Upload not found", token: null });
   flushSync(() => tabNavigation.select(true));
-  await expect.element(page.getByText("Upload not found", { exact: true })).toBeVisible();
+  await expect
+    .element(page.getByText("This artifact is no longer available.", { exact: true }))
+    .toBeVisible();
   expect(document.querySelector('[data-testid="spreadsheet-preview"]')).toBeNull();
   expect(fixture.readFile).toHaveBeenCalledTimes(2);
   expect(fixture.uploadToken).toHaveBeenCalledTimes(3);

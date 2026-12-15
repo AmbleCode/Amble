@@ -2436,7 +2436,7 @@ export const en = {
       tooLargeToDisplay: "This file is too large to display",
       documentUnsupported: "{{type}} files can't be shown on this device",
       failedToLoad: "Failed to load file",
-      notFound: "File not found",
+      notFound: "This file is no longer available.",
       failedToLoadPreview: "Failed to load file preview",
       editor: {
         preview: "Preview",

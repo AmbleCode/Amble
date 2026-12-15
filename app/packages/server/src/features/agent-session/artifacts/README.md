@@ -25,7 +25,11 @@ reverted. The kind is fixed at the first version.
 
 Archived artifacts stay readable and listable with `includeArchived`, but they
 cannot receive new versions until they are restored. Deleting removes the
-artifact and every version.
+artifact and every version. A deleted or missing artifact reports `ARTIFACTS_NOT_FOUND`
+with the calm message "This artifact is no longer available."; `publish_artifact` returns
+that removal as a non-error result, and a source file deleted on disk is reported the same
+way, so an agent's turn continues and a later publish works normally. Open viewers and
+`show_page` cards show the same calm state instead of an alert.
 
 ## Live pages
 
@@ -55,6 +59,11 @@ shows a short failure instead of running anything.
 `assertDeveloper` before parsing, and `assertCurrent` as the final fence before
 each write and before any result leaves the host. Mutations are serialized
 through one queue so two sessions cannot interleave versions.
+
+## Checks
+
+`service.test.ts`, `store.test.ts`, `page-data.test.ts`, `tools.test.ts`,
+`tool-results.test.ts`.
 
 ## Entry points
 

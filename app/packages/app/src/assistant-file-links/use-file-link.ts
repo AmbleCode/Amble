@@ -130,7 +130,7 @@ export function useFileLink(source: AssistantFileLinkSource): UseFileLinkResult 
         disposition,
         context,
         queryClient,
-        formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+        formatNoFileFoundMessage: () => t("artifactsLibrary.unavailable"),
       });
     },
   );
@@ -188,7 +188,7 @@ export function useAssistantFileLinkActions(): AssistantFileLinkActions {
         disposition,
         context,
         queryClient,
-        formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+        formatNoFileFoundMessage: () => t("artifactsLibrary.unavailable"),
       });
     },
   );
@@ -208,7 +208,7 @@ export function useAssistantFileLinkActions(): AssistantFileLinkActions {
       source,
       context,
       queryClient,
-      formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+      formatNoFileFoundMessage: () => t("artifactsLibrary.unavailable"),
     }),
   );
 
@@ -496,7 +496,7 @@ async function dispatchUnresolvedError(input: {
     return;
   }
   current.toast?.show(input.noFileFoundMessage, {
-    variant: "error",
+    variant: "info",
     testID: "assistant-file-link-not-found-toast",
   });
 }
