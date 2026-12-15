@@ -225,6 +225,14 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     maxWidth?: number;
     maxHeight?: number;
   }): Promise<CorrelatedResponsePayload<"stream.desktop.agent.response">> {
+    // COMPAT(agentDesktopControl, ADR-0165): an older host does not know the control actions.
+    const control =
+      params.action === "agent-control-request" ||
+      params.action === "agent-control-release" ||
+      params.action === "agent-input";
+    if (control && this.lastServerInfoMessage?.features?.agentDesktopControl !== true) {
+      throw new Error("AGENT_DESKTOP_CONTROL_UNSUPPORTED");
+    }
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.agent.response">({
       message: { type: "stream.desktop.agent.request", ...params },
     });

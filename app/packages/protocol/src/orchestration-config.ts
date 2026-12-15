@@ -69,7 +69,7 @@ export const HostRemoteAccessSchema = z
       .strict()
       .optional(),
     // COMPAT(agentDesktopControl, ADR-0165): off unless the Owner turns it on; absent means off.
-    agentDesktopControl: z.object({ enabled: z.boolean() }).strict().optional(),
+    agentDesktopControl: z.object({ enabled: z.boolean() }).optional(),
     models: z
       .object({ enabled: z.boolean(), minimumRole: z.enum(["owner", "developer"]) })
       .strict()
