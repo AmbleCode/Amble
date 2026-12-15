@@ -2,7 +2,7 @@
 import { useDisclosureHold } from "@/agent-stream/disclosure";
 import { MessagePreview, MessageSender } from "@/components/user-message";
 import { useStableEvent } from "@/hooks/use-stable-event";
-import { getAgentAttachmentPillContent } from "@/attachments/attachment-pill-content";
+import { SentAttachmentReader } from "@/features/conversations/attachment-reader/sent-attachment-reader";
 import type { ChatHistoryOpenRequest } from "@/chat-history/model";
 import { isProviderSwitchHandoff } from "@getpaseo/protocol/provider-switch-handoff";
 import { renderSentChatHistoryPill } from "@/features/conversations/chat-history-source";
@@ -14,7 +14,6 @@ import { AttachmentLightbox, type ImageLightboxSource } from "@/components/attac
 import {
   AttachmentFrame,
   AttachmentImageThumbnail,
-  AttachmentLabel,
   AttachmentThumbnail,
 } from "@/components/attachment-pill";
 import { AppearanceText } from "@/appearance/text";
@@ -535,7 +534,6 @@ function UserMessageAttachments({
   attachments: NonNullable<UserMessageProps["attachments"]>;
   style: StyleProp<ViewStyle>;
 }) {
-  const { t } = useTranslation();
   if (attachments.length === 0) return null;
   return (
     <View style={style}>
@@ -550,17 +548,11 @@ function UserMessageAttachments({
         const filePill = { attachment, serverId, onOpenWorkspaceFile };
         const sentFile = renderSentFileAttachment(filePill);
         if (sentFile) return sentFile;
-        const content = getAgentAttachmentPillContent(attachment, t);
         return (
-          <AttachmentFrame
-            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
-          >
-            <AttachmentLabel
-              icon={content.icon}
-              title={content.title}
-              subtitle={content.subtitle}
-            />
-          </AttachmentFrame>
+          <SentAttachmentReader
+            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}:${index}`}
+            attachment={attachment}
+          />
         );
       })}
     </View>

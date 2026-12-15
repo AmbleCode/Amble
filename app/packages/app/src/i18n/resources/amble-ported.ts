@@ -1,5 +1,6 @@
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -41,6 +42,7 @@ export const enPorted = {
   workspaceCleanup: workspaceCleanupResources["en"],
   botsPets: botsPetsResources["en"],
   chatHistory: chatHistoryResources["en"],
+  attachmentReader: attachmentReaderResources["en"],
   botsPersonMemory: botsPersonMemoryResources["en"],
   botsCheckIns: botsCheckInsResources["en"],
   botsReviewDelegate: botsReviewDelegateResources["en"],
