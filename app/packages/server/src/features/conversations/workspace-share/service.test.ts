@@ -41,7 +41,7 @@ const output: GuestItem = {
   detail: {
     kind: "shell",
     command: "cat .env",
-    output: { lines: ["API_KEY=SECRET-VALUE"], truncated: false },
+    output: { lines: ["SECRET-VALUE"], truncated: false },
   },
 };
 

@@ -24,6 +24,7 @@ import { normalizeGuestName, uniqueGuestName } from "@getpaseo/protocol/workspac
 import { formatGuestPrompt } from "./collab/guest-envelope.js";
 import { snapshotBatches } from "./collab/snapshot-batches.js";
 import { CODES, WorkspaceShareError, workspaceShareCode } from "./error.js";
+import { maskForGuest } from "./guest-mask.js";
 import { withMemberShares } from "./member-shares.js";
 import type { ShareRecord, ShareStore } from "./store.js";
 
@@ -374,7 +375,7 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     }
     if (guest.pending) guest.pending.push(update);
     else if (!alreadyCovered(guest.through, update.position))
-      emit(guest, { type: "amble.workspace-share.item", item: update.item });
+      emit(guest, { type: "amble.workspace-share.item", item: maskForGuest(update.item) });
   }
 
   /**
@@ -407,13 +408,13 @@ export function createWorkspaceShareService(options: WorkspaceShareServiceOption
     emit(guest, {
       type: "amble.workspace-share.welcome",
       workspaceLabel: current.workspaceLabel,
-      title: current.title,
+      title: maskForGuest(current.title),
       status,
       expiresAt: current.expiresAt,
       guestName: guest.name,
       mode: guest.mode,
     });
-    const [first = [], ...rest] = snapshotBatches(history.items);
+    const [first = [], ...rest] = snapshotBatches(maskForGuest(history.items));
     emit(guest, { type: "amble.workspace-share.snapshot", items: first });
     for (const items of rest) emit(guest, { type: "amble.workspace-share.snapshot_more", items });
     emit(guest, { type: "amble.workspace-share.participants", names: namesIn(guest.shareId) });

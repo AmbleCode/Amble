@@ -64,6 +64,14 @@ What a guest can do:
   `Host`, `You`, `Owner` and `Agent` cannot be taken. Guests cannot start a message with a command or pose as a
   note from the computer.
 
+- **SL-17 Secrets are masked for guests.** Text that looks like a credential (tokens, private
+  keys, passwords in `key=value` lines and URLs, saved provider keys) is replaced with
+  `[redacted]` in every row a guest is sent. The chat itself, and what the person sees, is not
+  changed. Guests still see tool output and file contents. Matching is by shape and can miss a
+  secret, or mask ordinary code that looks like one; a reply still arriving live in pieces may
+  show a secret split between two pieces. On a link that can send, a guest can ask the agent to
+  print a secret another way. The warning before sharing stays true.
+
 When it ends:
 
 - **SL-7 Revoke cuts off at once.** Revoking disconnects every guest, stops their running work,
@@ -136,6 +144,7 @@ rules in more depth.
 | SL-10, SL-11, SL-12          | `spec-contract.test.ts`, `service.test.ts` ("joining", "saved record")                                                                      |
 | SL-13, SL-14                 | `spec-contract.test.ts` ("SL-13 View only", "SL-14 ..."); app: `invite-sheet.test.tsx`, `invite-model.test.ts`, `guest.test.ts`             |
 | SL-15, SL-16                 | `paid-plan.test.ts`; `server/agent/tools/paseo-tools-registration.test.ts` for the tool refusal                                             |
+| SL-17                        | `guest-mask.test.ts`                                                                                                                        |
 | SC-G1, SC-G2, SC-G3          | `packages/app/src/features/conversations/workspace-share/live-chats.test.ts`                                                                |
 | SC-U1                        | `packages/app/src/hosts/add-host/index.test.tsx`                                                                                            |
 

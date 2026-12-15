@@ -38,7 +38,8 @@ name for every rule the tests prove, is [app/docs/shared-chat.md](../../../../..
   the share (`mode`, absent on old records, means can send) and checked again at the moment of
   sending. Add no guest operation that skips the mode check.
 - Every row sent to a guest goes through `service.ts`, which checks the share first. `collab/`
-  decides what a row holds, and sends it as it is: nothing is masked.
+  decides what a row holds; `guest-mask.ts` then masks credential-shaped text in it (SL-17).
+  Send no row to a guest without it.
 - `respondToPermission` allows a request in a shared chat only with `ownerDecision`: the Owner's
   own client connection and `answeredBy: "person"` (ADR-0384). A client sets `answeredBy` only
   for a choice a person made. A new permission control in an app must set it, or it cannot allow
