@@ -44,45 +44,55 @@ vi.mock("@/runtime/host-features", async (importOriginal) => ({
 }));
 
 vi.mock("react-native-unistyles", async () => {
-  const { darkTheme: theme } = await import("@/styles/theme");
-  const breakpoint = () => (window.innerWidth < 720 ? "sm" : "lg");
-  return {
-    StyleSheet: {
-      create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
-      absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-      absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-      hairlineWidth: 1,
-    },
-    withUnistyles: (Component: React.ElementType) =>
-      React.forwardRef((props: Record<string, unknown>, ref) =>
-        React.createElement(Component, {
-          ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
-          ...props,
-          ref,
-        }),
-      ),
-    useUnistyles: () => ({ theme, rt: { breakpoint: breakpoint() } }),
-    UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
-  };
+  try {
+    const { darkTheme: theme } = await import("@/styles/theme");
+    const breakpoint = () => (window.innerWidth < 720 ? "sm" : "lg");
+    return {
+      StyleSheet: {
+        create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
+        absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+        absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+        hairlineWidth: 1,
+      },
+      withUnistyles: (Component: React.ElementType) =>
+        React.forwardRef((props: Record<string, unknown>, ref) =>
+          React.createElement(Component, {
+            ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
+            ...props,
+            ref,
+          }),
+        ),
+      useUnistyles: () => ({ theme, rt: { breakpoint: breakpoint() } }),
+      UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("react-i18next", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-i18next")>();
-  const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
-  const { ambleRoutingResources } = await import("@/i18n/resources/amble-routing");
-  const resources = { ...en, ambleRouting: ambleRoutingResources.en } as Record<string, unknown>;
-  const t = (key: string, options?: Record<string, string | number>) => {
-    const text = key
-      .split(".")
-      .reduce<unknown>(
-        (node, part) => (node as Record<string, unknown> | undefined)?.[part],
-        resources,
+  try {
+    const actual = await importOriginal<typeof import("react-i18next")>();
+    const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
+    const { ambleRoutingResources } = await import("@/i18n/resources/amble-routing");
+    const resources = { ...en, ambleRouting: ambleRoutingResources.en } as Record<string, unknown>;
+    const t = (key: string, options?: Record<string, string | number>) => {
+      const text = key
+        .split(".")
+        .reduce<unknown>(
+          (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+          resources,
+        );
+      return (typeof text === "string" ? text : key).replace(/{{(\w+)}}/g, (_match, name: string) =>
+        String(options?.[name] ?? ""),
       );
-    return (typeof text === "string" ? text : key).replace(/{{(\w+)}}/g, (_match, name: string) =>
-      String(options?.[name] ?? ""),
-    );
-  };
-  return { ...actual, useTranslation: () => ({ t, i18n: { language: "en" } }) };
+    };
+    return { ...actual, useTranslation: () => ({ t, i18n: { language: "en" } }) };
+  } catch (error) {
+    console.error("[mock-factory react-i18next]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("@/components/provider-icons", () => {
@@ -123,14 +133,26 @@ vi.mock("@/agent-profiles", () => ({
   saveAgentModelDraftIntent: vi.fn(),
 }));
 
-vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/connections/direct-provider-connections")>()),
-  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
-  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
-  ...(await import("@/features/connections/direct-provider-connections/key-sources")),
-  ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
-  useCreateProviderConnection: () => undefined,
-}));
+vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => {
+  try {
+    return {
+      ...(await importOriginal<
+        typeof import("@/features/connections/direct-provider-connections")
+      >()),
+      ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+      ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+      ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+      ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
+      useCreateProviderConnection: () => undefined,
+    };
+  } catch (error) {
+    console.error(
+      "[mock-factory @/features/connections/direct-provider-connections]",
+      (error as Error)?.stack ?? error,
+    );
+    throw error;
+  }
+});
 
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
