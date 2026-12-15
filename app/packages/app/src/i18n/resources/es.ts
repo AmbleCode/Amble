@@ -2079,6 +2079,10 @@ export const es: TranslationResources = {
   devices: {
     title: "Dispositivos",
     waysToConnect: "Formas de conectarse",
+    addDevice: {
+      title: "Añadir un dispositivo",
+      hint: "Elige Acceso completo o solo apps compartidas y envía una invitación.",
+    },
     docs: "Docs",
     docsAccessibility: "Abrir la documentación de conectividad",
     relay: {

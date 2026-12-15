@@ -2063,6 +2063,10 @@ export const ptBR: TranslationResources = {
   devices: {
     title: "Dispositivos",
     waysToConnect: "Formas de conexão",
+    addDevice: {
+      title: "Adicionar um dispositivo",
+      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+    },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
     relay: {

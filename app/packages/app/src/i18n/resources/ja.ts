@@ -2050,6 +2050,7 @@ export const ja: TranslationResources = {
   devices: {
     title: "デバイス",
     waysToConnect: "接続方法",
+    addDevice: { title: "デバイスを追加", hint: "フルアクセスか共有アプリのみを選び、招待を送ります。" },
     docs: "ドキュメント",
     docsAccessibility: "接続のドキュメントを開く",
     relay: { title: "リレー", hint: "設定不要、エンドツーエンド暗号化、QR コードをスキャン" },
