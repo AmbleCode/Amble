@@ -110,6 +110,7 @@ import {
 import { WorkspaceDraftComposer } from "@/composer/draft/workspace-tab";
 import { type DraftConversation, useDraftTimeline } from "@/composer/draft/timeline";
 import { arrangePillsAroundList } from "@/composer/pills-around-list";
+import { AboveComposerSlot } from "@/panels/above-composer-slot";
 import { AgentTracks } from "@/panels/agent-tracks";
 import { OverlayDismissalScope } from "@/components/ui/overlay-dismissal";
 import { ParentAgentCallout, useParentAgentId } from "@/subagents/parent";
@@ -1910,6 +1911,7 @@ function ActiveAgentComposer({
     <View style={animatedStaticStyles.inputAreaWrapper} onLayout={onInputAreaLayout}>
       <AgentBrowserPreview serverId={serverId} agentId={agentId} />
       <AgentDesktopPreview serverId={serverId} agentId={agentId} />
+      <AboveComposerSlot />
       <Composer
         agentId={agentId}
         serverId={serverId}
