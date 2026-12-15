@@ -6786,6 +6786,9 @@ export const ServerInfoStatusPayloadSchema = z
         pluginGitManagement: z.boolean().optional(),
         // COMPAT(pluginSourceInstallation): added in v0.8.0; remove gate after 2027-03-16 once daemon floor supports source identifiers.
         pluginSourceInstallation: z.boolean().optional(),
+        // COMPAT(pluginsSwitch): added in v0.2.6; remove gate after 2027-06-13. The host honours
+        // `pluginsEnabled`. Older hosts keep plugins on whatever is saved.
+        pluginsSwitch: z.boolean().optional(),
         // COMPAT(pluginAddonDownload): added in v0.2.0; remove gate after 2027-11-02.
         pluginAddonDownload: z.boolean().optional(),
         // COMPAT(pluginSourceUpdates): added in v0.8.0; remove gate after 2027-03-16 once daemon floor supports reviewed updates.

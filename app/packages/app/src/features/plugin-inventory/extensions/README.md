@@ -35,9 +35,8 @@ Extensions, Plugins and the coming Add-ons destination are always reachable; bro
 and management do not depend on an experimental switch. See
 [the settings record](../../../../../../docs/implementation/settings-simplification-20261031.md).
 
-Owner direction (2026-11-02): add-ons are always on. The per-computer `pluginsEnabled`
-execution switch is retired and the host no longer reports `EXTENSIONS_DISABLED`;
-Settings > Plugins shows the old switch only for an older host that reports it off.
+The per-computer `pluginsEnabled` switch turns installed add-ons off and on from the
+Plugins menu, on unless the owner turned it off.
 See the [host contract](../../../../server/src/features/agent-tools/agent-extension-tools/README.md).
 
 ### Supplying a demo

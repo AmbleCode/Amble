@@ -987,7 +987,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     resumeOnStartup: config.resumeOnStartup === true,
     resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
-    pluginsEnabled: config.pluginsEnabled ?? false,
+    pluginsEnabled: config.pluginsEnabled ?? true,
     plugins: config.plugins ?? {},
     skills: { selection: config.skillSelection },
   };
@@ -4467,9 +4467,9 @@ async function assemblePaseoDaemon({
                   if (live && live.config.provider !== "mock") return null;
                   return agentStorage.get(id);
                 },
-                // Add-ons are always on, so the fixture session is refused while any
-                // installed add-on is configured to run.
+                // The fixture session is refused while any installed add-on is set to run.
                 pluginsEnabled: () =>
+                  daemonConfigStore.get().pluginsEnabled !== false &&
                   Object.values(daemonConfigStore.get().plugins ?? {}).some(
                     (source) => source.enabled !== false,
                   ),

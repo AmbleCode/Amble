@@ -182,6 +182,7 @@ export class PluginService {
   private lifecycle = Promise.resolve();
   /** Blocks installed add-on starts before `start()` and after `stopAllPlugins()`. */
   private globalStartsBlocked = true;
+  private stopWatchingSwitch: (() => void) | null = null;
   private readonly pendingOperations = new Map<
     string,
     { kind: "disable" | "remove"; completion: Promise<void> }
@@ -500,10 +501,12 @@ export class PluginService {
     } catch (error) {
       this.logger.error({ err: error }, "Failed to register bundled add-ons");
     }
-    const config = this.configStore.get();
-    // Add-ons are always on: the retired per-computer `pluginsEnabled` switch no longer
-    // gates installed plugins. Each plugin's own `enabled` state still applies.
     this.globalStartsBlocked = false;
+    this.stopWatchingSwitch ??= this.configStore.onFieldChange("pluginsEnabled", () => {
+      void this.applySwitch().catch((error) => {
+        this.logger.error({ err: error }, "Failed to apply the plugins switch");
+      });
+    });
     await this.builtinPlugins.load(async (plugin) => {
       try {
         await this.runtime.startBuiltinPlugin?.(plugin);
@@ -514,10 +517,17 @@ export class PluginService {
         this.logger.error({ err: error, pluginId: plugin.id }, "Failed to start built-in plugin");
       }
     });
+    await this.startAllConfigured();
+  }
+
+  /** Starts, together, every installed plugin whose own switch is on and that is not running. */
+  private async startAllConfigured(): Promise<void> {
+    if (this.switchedOff()) return;
+    const running = new Set(this.runtime.catalog().map((plugin) => plugin.id));
     let earlierPublished: Promise<unknown> = Promise.resolve();
     await Promise.all(
-      Object.entries(config.plugins ?? {})
-        .filter(([, source]) => source.enabled !== false)
+      Object.entries(this.configStore.get().plugins ?? {})
+        .filter(([pluginId, source]) => source.enabled !== false && !running.has(pluginId))
         .map(async ([pluginId]) => {
           const publishTurn = earlierPublished;
           const starting = this.startConfigured(pluginId, publishTurn);
@@ -525,6 +535,35 @@ export class PluginService {
           await starting;
           this.notify(pluginId);
         }),
+    );
+  }
+
+  /** The host's "Turn off plugins" switch. It never changes a plugin's own `enabled` state. */
+  private switchedOff(): boolean {
+    return this.configStore.get().pluginsEnabled === false;
+  }
+
+  /**
+   * Stops or starts installed plugins after the host switch changes. Stopping does not wait in
+   * the lifecycle queue, so a slow build or start cannot keep the other plugins running.
+   */
+  private applySwitch(): Promise<void> {
+    const stopping = this.switchedOff() ? this.stopInstalled() : Promise.resolve();
+    return this.enqueue(async () => {
+      await stopping;
+      if (this.globalStartsBlocked) return;
+      if (this.switchedOff()) await this.stopInstalled();
+      else await this.startAllConfigured();
+    });
+  }
+
+  private async stopInstalled(): Promise<void> {
+    await Promise.all(
+      Object.keys(this.configStore.get().plugins ?? {}).map(async (pluginId) => {
+        await this.stopPlugin(pluginId);
+        this.errors.delete(pluginId);
+        this.notify(pluginId);
+      }),
     );
   }
 
@@ -557,6 +596,7 @@ export class PluginService {
     const plugins = await Promise.all(
       Object.entries(config.plugins ?? {}).map(async ([id, source]) => {
         const enabled = source.enabled !== false;
+        const active = enabled && !this.switchedOff();
         const kinds: NonNullable<PluginListItem["kinds"]> = [];
         if (agentToolCounts.has(id)) kinds.push("tool");
         if (interfaceIds.has(id)) kinds.push("interface");
@@ -565,7 +605,7 @@ export class PluginService {
           id,
           path: source.path,
           enabled,
-          status: resolvePluginStatus({ enabled, running: running.has(id) }),
+          status: resolvePluginStatus({ enabled: active, running: running.has(id) }),
           trusted: source.trusted || undefined,
         };
         if (kinds.length) item.kinds = kinds;
@@ -625,7 +665,7 @@ export class PluginService {
 
   getAgentTools(): ReturnType<PluginRuntime["getAgentTools"]> {
     const config = this.configStore.get();
-    if (this.globalStartsBlocked) return [];
+    if (this.globalStartsBlocked || this.switchedOff()) return [];
     return (this.runtime.getAgentTools?.() ?? []).filter(
       (extension) =>
         config.plugins?.[extension.id] && config.plugins[extension.id]!.enabled !== false,
@@ -636,6 +676,7 @@ export class PluginService {
     const config = this.configStore.get();
     return (
       !this.globalStartsBlocked &&
+      !this.switchedOff() &&
       !!config.plugins?.[id] &&
       config.plugins[id]!.enabled !== false &&
       this.runtime.isAgentToolCurrent?.(id, generation) === true
@@ -1003,6 +1044,7 @@ export class PluginService {
   async reloadPlugin(pluginId: string): Promise<PluginListItem> {
     return this.enqueue(async () => {
       const source = this.requireEnabledSource(pluginId);
+      if (this.switchedOff()) throw new Error("Plugins are turned off on this computer");
       this.errors.delete(pluginId);
       await this.restart(async () => {
         await this.stopPlugin(pluginId);
@@ -1020,7 +1062,8 @@ export class PluginService {
       // Cancellation persistence uses the store queue, so it never waits behind a blocked start.
       await this.pendingOperations.get(pluginId)?.completion.catch(() => {});
       const current = this.requireSource(pluginId);
-      if (current.enabled !== false) {
+      // While the host switch is off the choice is saved and takes effect when it is turned on.
+      if (current.enabled !== false && !this.switchedOff()) {
         await this.startExplicit(pluginId, current.path);
       }
       this.notify(pluginId);
@@ -1084,6 +1127,8 @@ export class PluginService {
 
   async stopAllPlugins(): Promise<void> {
     this.globalStartsBlocked = true;
+    this.stopWatchingSwitch?.();
+    this.stopWatchingSwitch = null;
     const stopping = this.stopAll();
     await this.enqueue(async () => {
       await stopping;
@@ -1119,6 +1164,7 @@ export class PluginService {
     return (
       !this.pendingOperations.has(pluginId) &&
       !this.globalStartsBlocked &&
+      config.pluginsEnabled !== false &&
       config.plugins?.[pluginId]?.enabled !== false &&
       config.plugins?.[pluginId] !== undefined
     );
@@ -1528,7 +1574,7 @@ export class PluginService {
 
     const current = this.requireSource(pluginId);
     const isRunning = this.runtime.catalog().some((plugin) => plugin.id === pluginId);
-    const shouldActivate = current.enabled !== false;
+    const shouldActivate = current.enabled !== false && !this.switchedOff();
     await this.restart(async () => {
       if (shouldActivate && isRunning) await this.stopPlugin(pluginId);
       try {

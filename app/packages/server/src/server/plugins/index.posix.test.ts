@@ -1491,7 +1491,7 @@ export default function contribute(plugin: unknown) {
     await service.stopAllPlugins();
   }, 20_000);
 
-  it("keeps add-ons running when an older client patches the retired global switch off", async () => {
+  it("stops every plugin with the global switch and restores only those that were on", async () => {
     const home = await mkdtemp(path.join(tmpdir(), "paseo-plugin-home-"));
     roots.push(home);
     const first = await createPlugin(
@@ -1509,19 +1509,28 @@ export default function contribute(plugin: unknown) {
     await service.start();
     await service.installDirectory({ path: first });
     await service.installDirectory({ path: second });
-
-    store.patch({ pluginsEnabled: false });
-
-    expect(
+    await service.disablePlugin("second");
+    const running = () =>
       service
         .catalog()
         .map(({ id }) => id)
-        .sort(),
-    ).toEqual(["first", "second"]);
-    expect((await service.listPlugins()).map(({ id, status }) => ({ id, status }))).toEqual([
-      { id: "first", status: "running" },
-      { id: "second", status: "running" },
+        .sort();
+
+    store.patch({ pluginsEnabled: false });
+    await expect.poll(running).toEqual([]);
+    expect(
+      (await service.listPlugins()).map(({ id, enabled, status }) => ({ id, enabled, status })),
+    ).toEqual([
+      { id: "first", enabled: true, status: "disabled" },
+      { id: "second", enabled: false, status: "disabled" },
     ]);
+    // A per-plugin choice made while the switch is off is saved, not started.
+    await service.enablePlugin("second");
+    await service.disablePlugin("second");
+    expect(running()).toEqual([]);
+
+    store.patch({ pluginsEnabled: true });
+    await expect.poll(running).toEqual(["first"]);
     await service.stopAllPlugins();
   }, 20_000);
 

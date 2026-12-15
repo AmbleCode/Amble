@@ -40,24 +40,23 @@ adds persistent media, a main-panel canvas editor, shared history and bounded
 export jobs through this path. It remains an unvalidated source drop, not an
 installed or remote-preview acceptance.
 
-## Add-ons are always on (host contract)
+## The plugins switch (host contract)
 
-Owner direction (2026-11-02): Extensions are now add-ons and are always on. The former
-per-computer Extensions switch (persisted `pluginsEnabled`, off by default since
-2026-10-25) no longer gates anything on a current host.
+Each computer has one "Turn off plugins / Turn on plugins" switch (persisted
+`pluginsEnabled`), on unless the owner turned it off.
 
-| Aspect                | Contract                                                                                                                                                                                                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Execution             | Every installed add-on whose own `enabled` is not `false` starts with the host. Trust, compatibility, platform and owner-only authorization gates are unchanged.                                                                                              |
-| Saved setting         | A `pluginsEnabled` value in `config.json` is kept and ignored; installed packages, per-add-on `enabled`, settings and data are untouched.                                                                                                                     |
-| Older clients         | `get_daemon_config_request` still reports `config.pluginsEnabled: true`, so their controls stay usable. A `pluginsEnabled` patch is accepted and ignored. Both are tagged `COMPAT(addOnsAlwaysOn)`.                                                           |
-| Older hosts           | A current client shows the old switch only when a host reports `pluginsEnabled: false`, so the owner can still turn add-ons on there.                                                                                                                         |
-| Agent tools           | `list_extensions` and `call_extension` no longer return `EXTENSIONS_DISABLED`. Disabled, removed or reloaded add-ons and callers without current owner authority get the ordinary denials. A call whose add-on is disabled in flight has its result withheld. |
-| Preview test sessions | The test-only fixture session is refused while any installed add-on is configured to run (`bootstrap.ts`).                                                                                                                                                    |
+| Aspect                | Contract                                                                                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Execution             | While on, every installed add-on whose own `enabled` is not `false` runs. While off, none runs, so their surfaces and tools go away. Built-in plugins are not affected. Trust, compatibility, platform and owner-only gates are unchanged. |
+| Saved choices         | The switch never changes a per-add-on `enabled`, installed packages, settings or data. A choice made per add-on while off takes effect when the switch is turned on.                                                                       |
+| Older clients         | They receive the real `config.pluginsEnabled`; one that only knows the always-on period shows its old off notice and switch when it is `false`.                                                                                            |
+| Older hosts           | A host without `server_info.features.pluginsSwitch` keeps add-ons on. A current client offers the switch there only when that host reports `pluginsEnabled: false` (`COMPAT(pluginsSwitch)`).                                              |
+| Agent tools           | While off, `list_extensions` lists no add-on tools and `call_extension` gets the ordinary unavailable denial. A call whose add-on is stopped in flight has its result withheld.                                                            |
+| Preview test sessions | The test-only fixture session is refused while any installed add-on is set to run (`bootstrap.ts`).                                                                                                                                        |
 
 Diagnostic codes: `EXTENSION_TOOL_UNAVAILABLE`,
 `EXTENSION_TOOL_DENIED`, `EXTENSION_TOOL_CHANGED`, `EXTENSION_TOOL_SCOPE_DENIED`,
-`EXTENSION_TOOL_OUTPUT_LIMIT`. The retired switch record is
+`EXTENSION_TOOL_OUTPUT_LIMIT`. The earlier switch record is
 [`docs/implementation/extensions-switch-20261025.md`](../../../../../../docs/implementation/extensions-switch-20261025.md).
 
 Required verification and the shared-host handback dependency are recorded in

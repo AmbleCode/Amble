@@ -190,6 +190,10 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
   const closeInstall = useCallback(() => setInstalling(false), []);
   const submit = useCallback(() => void openExternalUrl(SUBMIT_PLUGIN_URL), []);
   const plugins = usePluginsSwitch(serverId);
+  // COMPAT(pluginsSwitch): added in v0.2.6; remove gate after 2027-06-13. A host without it keeps
+  // plugins on, so only offer the switch there when it already reports them off.
+  const switchSupported = useHostFeature(serverId, "pluginsSwitch");
+  const showSwitch = plugins.enabled !== null && (switchSupported || !plugins.enabled);
   const label = t("settings.plugins.gallery.menu");
   return (
     <>
@@ -204,7 +208,7 @@ export function PluginGalleryMenu({ serverId }: { serverId: string }) {
           <DropdownMenuItem leading={linkIcon} onSelect={submit}>
             {t("settings.plugins.gallery.actions.submit")}
           </DropdownMenuItem>
-          {plugins.enabled !== null ? (
+          {showSwitch ? (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem leading={powerIcon} onSelect={plugins.toggle}>

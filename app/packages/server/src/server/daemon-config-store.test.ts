@@ -1844,13 +1844,13 @@ describe("DaemonConfigStore reload", () => {
     expect(changes).toEqual([true, false]);
   });
 
-  test("reports the retained global plugin switch as on at the wire boundary", () => {
+  test("reports the saved global plugin switch at the wire boundary", () => {
     const { store } = createReloadableStore({
       initialPersisted: { version: 1, pluginsEnabled: false },
     });
 
     expect(store.get().pluginsEnabled).toBe(false);
-    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(true);
+    expect(toWireDaemonConfig(store.get()).pluginsEnabled).toBe(false);
   });
 
   test("classifies every leaf when a parent subtree is added", async () => {

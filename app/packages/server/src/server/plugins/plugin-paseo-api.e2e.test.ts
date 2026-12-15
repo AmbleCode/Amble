@@ -329,16 +329,17 @@ test("daemon config reload enables and disables configured plugins without resta
 
   const plugins = {
     "reloadable-plugin": { source: "directory" as const, path: pluginDirectory, enabled: true },
+    "switched-off-plugin": { source: "directory" as const, path: pluginDirectory, enabled: false },
   };
   await mkdir(paseoHome, { recursive: true });
   await writeFile(
     path.join(paseoHome, "config.json"),
-    `${JSON.stringify({ version: 1, pluginsEnabled: false, plugins }, null, 2)}\n`,
+    `${JSON.stringify({ version: 1, pluginsEnabled: true, plugins }, null, 2)}\n`,
   );
   const daemon = await createTestPaseoDaemon({
     paseoHomeRoot,
     cleanup: false,
-    pluginsEnabled: false,
+    pluginsEnabled: true,
     plugins,
   });
   const client = new DaemonClient({
@@ -372,29 +373,17 @@ test("daemon config reload enables and disables configured plugins without resta
       },
     });
     await catalog.ready;
-    // Amble runs configured plugins regardless of `pluginsEnabled` (retained and ignored since
-    // 2026-11-02), and always lists its built-in plugins, so assert on this test's plugin only.
-    const reloadable = async () =>
-      (await client.listPlugins()).find(({ id }) => id === "reloadable-plugin");
+    const listed = async (pluginId: string) =>
+      (await client.listPlugins()).find(({ id }) => id === pluginId);
+    const reloadable = () => listed("reloadable-plugin");
     expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
 
-    // The setting is still persisted and applied by a reload without a restart, but it does not
-    // start or stop plugins.
     // The harness injects Amble's built-in plugins into its startup config but not into the file
     // the reload reads, so their paths show up as restart-required here; a real daemon loads both
     // with one loader. Assert on this test's own plugin.
     const ownRestartPaths = (paths: string[]) =>
       paths.filter((entry) => entry.startsWith("plugins.reloadable-plugin"));
-    await setPluginsEnabled(true);
-    const enabledReload = await client.reloadDaemonConfig();
-    expect(enabledReload).toMatchObject({
-      requestId: expect.any(String),
-      appliedPaths: expect.arrayContaining(["pluginsEnabled"]),
-      overrideControlledPaths: [],
-    });
-    expect(ownRestartPaths(enabledReload.restartRequiredPaths)).toEqual([]);
-    expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
-
+    // Off stops the plugin and keeps its own switch.
     await setPluginsEnabled(false);
     const disabledReload = await client.reloadDaemonConfig();
     expect(disabledReload).toMatchObject({
@@ -403,7 +392,25 @@ test("daemon config reload enables and disables configured plugins without resta
       overrideControlledPaths: [],
     });
     expect(ownRestartPaths(disabledReload.restartRequiredPaths)).toEqual([]);
-    expect(await reloadable()).toMatchObject({ enabled: true, status: "running" });
+    await expect.poll(reloadable).toMatchObject({ enabled: true, status: "disabled" });
+    expect((await client.getDaemonConfig()).config.pluginsEnabled).toBe(false);
+
+    // On restores it, and a plugin that was off on its own stays off.
+    await setPluginsEnabled(true);
+    const enabledReload = await client.reloadDaemonConfig();
+    expect(enabledReload.appliedPaths).toEqual(expect.arrayContaining(["pluginsEnabled"]));
+    expect(ownRestartPaths(enabledReload.restartRequiredPaths)).toEqual([]);
+    await expect.poll(reloadable).toMatchObject({ enabled: true, status: "running" });
+    expect(await listed("switched-off-plugin")).toMatchObject({
+      enabled: false,
+      status: "disabled",
+    });
+
+    // The same switch from an app.
+    await client.patchDaemonConfig({ pluginsEnabled: false });
+    await expect.poll(reloadable).toMatchObject({ enabled: true, status: "disabled" });
+    await client.patchDaemonConfig({ pluginsEnabled: true });
+    await expect.poll(reloadable).toMatchObject({ enabled: true, status: "running" });
     await catalog.release();
   } finally {
     await client.close().catch(() => undefined);

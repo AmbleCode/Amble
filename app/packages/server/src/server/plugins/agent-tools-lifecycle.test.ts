@@ -195,16 +195,15 @@ function switchService(
   return { service, invoke };
 }
 
-test("add-ons are always on: a saved or missing pluginsEnabled never gates installed add-ons", async () => {
-  for (const pluginsEnabled of [undefined, false, true]) {
-    const { service, invoke } = switchService(
-      { pluginsEnabled, plugins: { editor: { enabled: true } } },
-      false,
-    );
-    expect(service.getAgentTools().map((extension) => extension.id)).toEqual(["editor"]);
-    expect(await service.invokePluginRpc("editor", "edit", {})).toBe("ok");
-    expect(invoke).toHaveBeenCalledTimes(1);
-  }
+test("the host switch hides installed tools until it is turned back on", () => {
+  const config = { pluginsEnabled: false, plugins: { editor: { enabled: true } } };
+  const { service } = switchService(config, false);
+  expect(service.getAgentTools()).toEqual([]);
+  expect(service.isAgentToolCurrent("editor", "one")).toBe(false);
+  expect(config.plugins).toEqual({ editor: { enabled: true } });
+
+  config.pluginsEnabled = true;
+  expect(service.getAgentTools().map((extension) => extension.id)).toEqual(["editor"]);
 });
 
 test("a per-add-on disable still hides its tools; installed state is untouched", () => {

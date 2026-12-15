@@ -20,15 +20,15 @@ describe("daemon plugin config", () => {
     await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
   });
 
-  test("defaults plugins off when config is absent", async () => {
+  test("defaults plugins on when config is absent", async () => {
     const home = await createPaseoHome({ version: 1 });
 
-    expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(false);
+    expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(true);
   });
 
-  test("loads the explicit plugin opt-in", async () => {
-    const home = await createPaseoHome({ version: 1, pluginsEnabled: true });
+  test("loads a saved plugins-off choice", async () => {
+    const home = await createPaseoHome({ version: 1, pluginsEnabled: false });
 
-    expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(true);
+    expect(loadConfig(home, { env: {} }).pluginsEnabled).toBe(false);
   });
 });

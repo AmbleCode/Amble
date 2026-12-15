@@ -38,7 +38,7 @@ The daemon stores directory sources under the root `plugins` object:
 }
 ```
 
-Installed plugins are disabled unless `pluginsEnabled` is `true`. Built-in plugins remain active.
+Installed plugins run unless `pluginsEnabled` is `false`. Built-in plugins remain active.
 Changing that root field is
 runtime-safe: run `amble reload` after editing `config.json`. Enabling starts every configured,
 enabled plugin; disabling tears them all down without restarting the daemon. Plugin source entries
