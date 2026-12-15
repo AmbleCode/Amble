@@ -2024,6 +2024,7 @@ export const zhCN: TranslationResources = {
   devices: {
     title: "设备",
     waysToConnect: "连接方式",
+    addDevice: { title: "添加设备", hint: "选择完全访问或仅共享应用，然后发送邀请。" },
     docs: "文档",
     docsAccessibility: "打开连接文档",
     relay: { title: "中继", hint: "无需配置，端到端加密，扫描二维码" },
