@@ -3,7 +3,6 @@ import equal from "fast-deep-equal";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import { clearUnarchiveAgentPendingForServer } from "./unarchive-agent-store";
-import { traceDirectory } from "@/runtime/directory-trace";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
 import type { AgentDirectoryEntry } from "@/types/agent-directory";
@@ -1131,7 +1130,6 @@ export const useSessionStore = create<SessionStore>()(
       },
 
       clearSession: (serverId) => {
-        traceDirectory("clearSession", { serverId });
         clearUnarchiveAgentPendingForServer(serverId);
         agentLastActivityCoalescer.flushNow();
         set((prev) => {
@@ -2166,10 +2164,6 @@ export const useSessionStore = create<SessionStore>()(
           }
           const nextWorkspaces =
             typeof workspaces === "function" ? workspaces(session.workspaces) : workspaces;
-          const dropped = Array.from(session.workspaces.keys()).filter(
-            (id) => !nextWorkspaces.has(id),
-          );
-          if (dropped.length > 0) traceDirectory("setWorkspaces drops", { serverId, dropped });
           const preservedWorkspaces = preserveMapIdentity(session.workspaces, nextWorkspaces);
           if (session.workspaces === preservedWorkspaces) {
             return prev;
@@ -2320,7 +2314,6 @@ export const useSessionStore = create<SessionStore>()(
       },
 
       removeWorkspace: (serverId, workspaceId) => {
-        traceDirectory("removeWorkspace", { serverId, workspaceId });
         set((prev) => {
           const session = prev.sessions[serverId];
           const workspaceKey = resolveWorkspaceMapKeyByIdentity({
