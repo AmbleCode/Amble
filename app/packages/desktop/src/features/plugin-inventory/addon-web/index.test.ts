@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { configuredPluginFolder } from "../addon-runtime/index.js";
 import { createAddonWebServer } from "./index.js";
 
 const roots: string[] = [];
@@ -92,5 +93,37 @@ describe("add-on web interfaces", () => {
     });
     expect((await get(server, "paseo://app/addon-web-status/other"))!.status).toBe(404);
     expect(server.respond(new URL("paseo://app/index.html"))).toBeNull();
+  });
+});
+
+describe("add-on web interfaces from an installed plugin", () => {
+  it("serves the folder the daemon records for the plugin, ahead of an older download", async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), "addon-web-plugin-"));
+    roots.push(home);
+    const checkout = path.join(home, "plugins", "video-editor", "0123", "checkout");
+    for (const [folder, text] of [
+      [checkout, "installed"],
+      [path.join(home, "addons", "video-editor-1.0.0-0123abcd"), "old"],
+    ] as const) {
+      await mkdir(path.join(folder, "editor-web"), { recursive: true });
+      await writeFile(path.join(folder, "editor-web", "index.html"), text);
+      await writeFile(
+        path.join(folder, "editor-web", "manifest.json"),
+        JSON.stringify({ files: { "index.html": entry(text) } }),
+      );
+    }
+    const server = createAddonWebServer({
+      addonsDirectory: path.join(home, "none"),
+      downloadsDirectory: path.join(home, "addons"),
+      pluginFolder: (id) => configuredPluginFolder(home, id),
+      ancestors: ["paseo:"],
+    });
+    const page = async () => (await get(server, "paseo://addon-video-editor/"))!.text();
+    expect(await page()).toBe("old");
+    await writeFile(
+      path.join(home, "config.json"),
+      JSON.stringify({ plugins: { "video-editor": { source: "directory", path: checkout } } }),
+    );
+    expect(await page()).toBe("installed");
   });
 });

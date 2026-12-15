@@ -183,6 +183,7 @@ import {
 import { secureRendererResponse } from "./features/safety/renderer-security/index.js";
 import {
   bundledAddonsDirectory,
+  configuredPluginFolder,
   createAddonRuntimeServer,
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import { createAddonCapture } from "./features/plugin-inventory/addon-capture/index.js";
@@ -1526,6 +1527,7 @@ async function bootstrap(): Promise<void> {
   void startAppUpdatePacing();
 
   const appDistDir = getAppDistDir();
+  const pluginFolder = (id: string) => configuredPluginFolder(resolvePaseoHome(process.env), id);
   const addonRuntime = createAddonRuntimeServer({
     addonsDirectory: bundledAddonsDirectory({
       isPackaged: app.isPackaged,
@@ -1534,6 +1536,7 @@ async function bootstrap(): Promise<void> {
     }),
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    pluginFolder,
   });
   const addonWeb = createAddonWebServer({
     addonsDirectory: bundledAddonsDirectory({
@@ -1542,6 +1545,7 @@ async function bootstrap(): Promise<void> {
       mainDirectory: __dirname,
     }),
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
+    pluginFolder,
     ancestors: app.isPackaged ? [`${APP_SCHEME}:`] : [new URL(DEV_SERVER_URL).origin],
   });
   protocol.handle(APP_SCHEME, (request) => {

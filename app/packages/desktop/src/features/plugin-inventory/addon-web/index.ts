@@ -8,7 +8,7 @@ import { newestAddonDownload } from "../addon-runtime/index.js";
  *
  * Each one has its own origin (`paseo://addon-<id>`), so the framed page cannot reach the app
  * window, its storage or the desktop bridge. Its content policy allows nothing outside that origin:
- * no network requests, no remote code. Only files listed in the installed add-on's
+ * no network requests, no remote code. Only files listed in the installed plugin's
  * `editor-web/manifest.json` are served, and only when size and SHA-256 match it.
  */
 export const ADDON_WEB_DIRECTORY = "editor-web";
@@ -83,6 +83,8 @@ const notFound = () => new Response("Not found", { status: 404 });
 export function createAddonWebServer(input: {
   addonsDirectory: string;
   downloadsDirectory?: string;
+  /** Where the installed plugin of this id runs from; tried before any download. */
+  pluginFolder?: (addon: string) => Promise<string | null>;
   /** Who may frame these pages, for example `paseo:` in the packaged app. */
   ancestors: readonly string[];
   warn?: (message: string) => void;
@@ -96,8 +98,10 @@ export function createAddonWebServer(input: {
     const downloaded = input.downloadsDirectory
       ? await newestAddonDownload(input.downloadsDirectory, addon)
       : null;
-    const folders = [...(downloaded ? [downloaded] : []), path.join(input.addonsDirectory, addon)];
+    const installed = await input.pluginFolder?.(addon);
+    const folders = [installed, downloaded, path.join(input.addonsDirectory, addon)];
     for (const folder of folders) {
+      if (!folder) continue;
       const root = path.join(folder, ADDON_WEB_DIRECTORY);
       try {
         const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8")) as {
