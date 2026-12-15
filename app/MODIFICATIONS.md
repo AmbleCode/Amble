@@ -469,6 +469,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/provider-icons.test.ts`
 - `packages/app/src/components/provider-icons.ts`
 - `packages/app/src/components/provider-installation.tsx`
+- `packages/app/src/components/provider-settings-host.tsx`
 - `packages/app/src/components/question-form-card.tsx`
 - `packages/app/src/components/rename-modal.tsx`
 - `packages/app/src/components/resize-handle-drag.ts`
@@ -654,6 +655,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/updates/desktop-updates.ts`
 - `packages/app/src/desktop/updates/rosetta-callout-source.tsx`
 - `packages/app/src/desktop/updates/use-desktop-app-updater.ts`
+- `packages/app/src/devices/pair-device-header-action.tsx`
 - `packages/app/src/devices/pair-device-modal.tsx`
 - `packages/app/src/devices/pair-device-section.tsx`
 - `packages/app/src/devices/ways-to-connect.tsx`
@@ -1054,6 +1056,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/stores/draft-store/state.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/index.ts`
 - `packages/app/src/stores/navigation-active-workspace-store/navigation.ts`
+- `packages/app/src/stores/provider-settings-store.ts`
 - `packages/app/src/stores/session-store.ts`
 - `packages/app/src/stores/sidebar-collapsed-sections-store/index.ts`
 - `packages/app/src/stores/sidebar-collapsed-sections-store/state.test.ts`
