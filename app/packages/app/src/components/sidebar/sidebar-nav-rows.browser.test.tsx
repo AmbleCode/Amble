@@ -1,4 +1,5 @@
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -28,7 +29,12 @@ const mocks = vi.hoisted(() => {
   const presses: string[] = [];
   const pushes: string[] = [];
   const StubIcon = () => null;
-  const action = (id: string, label: string, testID: string, onPress?: () => void) => ({
+  const action = (
+    id: string,
+    label: string,
+    testID: string,
+    onPress?: () => void
+  ) => ({
     id,
     label,
     icon: StubIcon,
@@ -65,10 +71,18 @@ const mocks = vi.hoisted(() => {
     actions: {
       search: action("search", "Search", "sidebar-search"),
       library: action("library", "Projects", "sidebar-library"),
-      "new-workspace": action("new-workspace", "New", "sidebar-global-new-workspace"),
+      "new-workspace": action(
+        "new-workspace",
+        "New",
+        "sidebar-global-new-workspace"
+      ),
       activity: action("activity", "Activity", "sidebar-activity"),
       artifacts: action("artifacts", "Artifacts", "sidebar-artifacts"),
-      "shared-apps": action("shared-apps", "Shared apps", "sidebar-shared-apps"),
+      "shared-apps": action(
+        "shared-apps",
+        "Shared apps",
+        "sidebar-shared-apps"
+      ),
       history: action("history", "History", "sidebar-sessions"),
       schedules: action("schedules", "Schedules", "sidebar-schedules"),
       dots: action("dots", "Bots", "sidebar-dots"),
@@ -85,7 +99,8 @@ vi.mock("expo-router", () => {
     replace: vi.fn(),
     setParams: vi.fn(),
   };
-  const Passthrough = ({ children }: { children?: React.ReactNode }) => children;
+  const Passthrough = ({ children }: { children?: React.ReactNode }) =>
+    children;
   return {
     router: routerMock,
     Redirect: () => null,
@@ -103,7 +118,11 @@ vi.mock("@/plugins/sidebar-items", async () => {
 });
 
 vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
-  useSidebarNavItems: () => ({ items: mocks.items, setVisible: () => {}, move: () => {} }),
+  useSidebarNavItems: () => ({
+    items: mocks.items,
+    setVisible: () => {},
+    move: () => {},
+  }),
 }));
 
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
@@ -115,7 +134,12 @@ vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
 }));
 
 vi.mock("@/features/navigation/activity/hooks", () => ({
-  useActivityCounts: () => ({ total: mocks.total, byHost: {}, byProject: {}, byAgent: {} }),
+  useActivityCounts: () => ({
+    total: mocks.total,
+    byHost: {},
+    byProject: {},
+    byAgent: {},
+  }),
 }));
 
 vi.mock("expo-blur", () => ({ BlurView: () => null }));
@@ -124,8 +148,12 @@ vi.mock("expo-glass-effect", () => ({
   isGlassEffectAPIAvailable: () => false,
   isLiquidGlassAvailable: () => false,
 }));
-vi.mock("./display-preferences/menu", () => ({ SidebarDisplayPreferencesMenu: () => null }));
-vi.mock("@/usage/sidebar-item", () => ({ useOpenSidebarUsage: () => () => {} }));
+vi.mock("./display-preferences/menu", () => ({
+  SidebarDisplayPreferencesMenu: () => null,
+}));
+vi.mock("@/usage/sidebar-item", () => ({
+  useOpenSidebarUsage: () => () => {},
+}));
 vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
 vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
 
@@ -185,12 +213,14 @@ test("keyboard focus explains a destination without running its action", async (
             Before navigation
           </button>
           <SidebarNavRows />
-        </>,
-      ),
+        </>
+      )
     );
     await page.getByTestId("before-navigation").click();
     await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).toBe(page.getByTestId("sidebar-search").element());
+    expect(document.activeElement).toBe(
+      page.getByTestId("sidebar-search").element()
+    );
     await expect
       .element(page.getByTestId("sidebar-search-tooltip"))
       .toHaveTextContent(sidebarTooltipResources.en.search);
@@ -208,15 +238,17 @@ test("a fresh sidebar follows Amble's default order with Projects after Search",
       pluginGroups: [],
       preferences: DEFAULT_CLIENT_SETTINGS.sidebarNavItems,
     }).flatMap((item) => {
-      const mock = originalItems.find((candidate) => candidate.key === item.key);
+      const mock = originalItems.find(
+        (candidate) => candidate.key === item.key
+      );
       return mock ? [{ ...mock, visible: item.visible }] : [];
     });
     mocks.sharedApps = { count: 1, available: true };
     flushSync(() => root.render(<SidebarNavRows />));
     expect(
       Array.from(container.querySelectorAll('[role="button"]'), (row) =>
-        row.getAttribute("data-testid"),
-      ),
+        row.getAttribute("data-testid")
+      )
     ).toEqual([
       // First install leads with the short default set; the rest stay hidden until chosen.
       "sidebar-search",
@@ -234,16 +266,27 @@ test("Projects keeps its saved position ahead of Search and the first row stays 
   const originalItems = mocks.items;
   try {
     const order = ["new-workspace", "library", "activity", "search"];
-    mocks.items = order.map((id) => originalItems.find((item) => item.id === id)!);
-    flushSync(() => root.render(<SidebarNavRows renderFirstRow={renderTestTopRow} />));
-    const newWorkspace = page.getByTestId("sidebar-global-new-workspace").element();
+    mocks.items = order.map(
+      (id) => originalItems.find((item) => item.id === id)!
+    );
+    flushSync(() =>
+      root.render(<SidebarNavRows renderFirstRow={renderTestTopRow} />)
+    );
+    const newWorkspace = page
+      .getByTestId("sidebar-global-new-workspace")
+      .element();
     const library = page.getByTestId("sidebar-library").element();
     const search = page.getByTestId("sidebar-search").element();
-    expect(page.getByTestId("test-top-row").element().contains(newWorkspace)).toBe(true);
     expect(
-      newWorkspace.compareDocumentPosition(library) & Node.DOCUMENT_POSITION_FOLLOWING,
+      page.getByTestId("test-top-row").element().contains(newWorkspace)
+    ).toBe(true);
+    expect(
+      newWorkspace.compareDocumentPosition(library) &
+        Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
-    expect(library.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      library.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
     await page.getByTestId("sidebar-global-new-workspace").click();
     expect(mocks.presses).toEqual(["new-workspace"]);
   } finally {
@@ -254,23 +297,29 @@ test("Projects keeps its saved position ahead of Search and the first row stays 
 test("the first row hosts the window controls and follows Search visibility", async () => {
   const originalItems = mocks.items;
   const render = () =>
-    flushSync(() => root.render(<SidebarNavRows renderFirstRow={renderTestTopRow} />));
+    flushSync(() =>
+      root.render(<SidebarNavRows renderFirstRow={renderTestTopRow} />)
+    );
   try {
     render();
     const top = page.getByTestId("test-top-row").element();
-    expect(top.contains(page.getByTestId("sidebar-search").element())).toBe(true);
-    expect(top.contains(page.getByTestId("sidebar-library").element())).toBe(false);
+    expect(top.contains(page.getByTestId("sidebar-search").element())).toBe(
+      true
+    );
+    expect(top.contains(page.getByTestId("sidebar-library").element())).toBe(
+      false
+    );
     await page.getByTestId("sidebar-search").click();
     expect(mocks.presses).toEqual(["search"]);
     mocks.items = mocks.items.map((item) =>
-      item.id === "search" ? { ...item, visible: false } : item,
+      item.id === "search" ? { ...item, visible: false } : item
     );
     render();
     expect(
       page
         .getByTestId("test-top-row")
         .element()
-        .contains(page.getByTestId("sidebar-library").element()),
+        .contains(page.getByTestId("sidebar-library").element())
     ).toBe(true);
     expect(page.getByTestId("sidebar-search").query()).toBeNull();
   } finally {
@@ -284,8 +333,12 @@ test("navigation shows the real Activity count and keeps hidden items hidden", a
 
   const activityRow = page.getByTestId("sidebar-activity");
   await expect.element(activityRow).toBeVisible();
-  await expect.element(page.getByTestId("sidebar-activity-badge")).toHaveTextContent("2");
-  await expect.element(activityRow).toHaveAttribute("aria-label", "Activity. 2");
+  await expect
+    .element(page.getByTestId("sidebar-activity-badge"))
+    .toHaveTextContent("2");
+  await expect
+    .element(activityRow)
+    .toHaveAttribute("aria-label", "Activity. 2");
   // No count on rows that are not Activity, and a saved-hidden row stays hidden.
   await expect.element(page.getByTestId("sidebar-search")).toBeVisible();
   await expect.element(page.getByTestId("sidebar-artifacts")).toBeVisible();
@@ -301,7 +354,9 @@ test("the Activity row still runs the existing action", async () => {
 
 test("the Projects row runs its action and is named Projects", async () => {
   flushSync(() => root.render(<SidebarNavRows />));
-  await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
+  await expect
+    .element(page.getByTestId("sidebar-library"))
+    .toHaveTextContent("Projects");
   await page.getByTestId("sidebar-library").click();
   expect(mocks.presses).toEqual(["library"]);
 });
@@ -322,7 +377,9 @@ test("the Shared apps row shows a quiet trailing count and runs its action", asy
 
   const row = page.getByTestId("sidebar-shared-apps");
   await expect.element(row).toBeVisible();
-  await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("3");
+  await expect
+    .element(page.getByTestId("sidebar-shared-apps-count"))
+    .toHaveTextContent("3");
   await expect.element(row).toHaveAttribute("aria-label", "Shared apps. 3");
   // A saved count is not an attention badge: the row owns no accent-filled badge.
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();
@@ -337,14 +394,17 @@ test("a saved hidden preference keeps the Shared apps row hidden even with saved
   mocks.sharedApps = { count: 4, available: true };
   try {
     mocks.items = mocks.items.map((item) =>
-      item.id === "shared-apps" ? { ...item, visible: false } : item,
+      item.id === "shared-apps" ? { ...item, visible: false } : item
     );
     flushSync(() => root.render(<SidebarNavRows />));
     expect(page.getByTestId("sidebar-shared-apps").query()).toBeNull();
     // Activity is unaffected by the other row's saved visibility.
     await expect.element(page.getByTestId("sidebar-activity")).toBeVisible();
   } finally {
-    mocks.items = mocks.items.map((item, index) => ({ ...item, visible: visible[index]! }));
+    mocks.items = mocks.items.map((item, index) => ({
+      ...item,
+      visible: visible[index]!,
+    }));
   }
 });
 
@@ -353,7 +413,9 @@ test("the compact drawer keeps the Shared apps row beside the other builtins", a
   mocks.sharedApps = { count: 2, available: true };
   flushSync(() => root.render(<SidebarNavRows />));
   await expect.element(page.getByTestId("sidebar-shared-apps")).toBeVisible();
-  await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("2");
+  await expect
+    .element(page.getByTestId("sidebar-shared-apps-count"))
+    .toHaveTextContent("2");
 });
 
 test("Artifacts is reachable through the sidebar", async () => {
@@ -374,7 +436,9 @@ test("a trailing compact action remains reachable when all saved rows are hidden
   closeSlotPress.mockClear();
   try {
     mocks.items = originalItems.map((item) => ({ ...item, visible: false }));
-    flushSync(() => root.render(<SidebarNavRows firstRowTrailing={closeControl} />));
+    flushSync(() =>
+      root.render(<SidebarNavRows firstRowTrailing={closeControl} />)
+    );
     await page.getByTestId("trailing-close").click();
     expect(closeSlotPress).toHaveBeenCalledTimes(1);
     expect(mocks.presses).toEqual([]);
@@ -387,7 +451,11 @@ const mobileMetrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
-const mobileFixtureStyle = { position: "relative" as const, width: 350, height: 812 };
+const mobileFixtureStyle = {
+  position: "relative" as const,
+  width: 350,
+  height: 812,
+};
 const mobileBlurTarget = { current: null };
 const closeMobileSidebar = () => {
   mocks.presses.push("close");
@@ -400,39 +468,43 @@ test("mobile navigation opens More and launches New from the dock", async () => 
   const searchIcon = mocks.actions.search.icon;
   const botsIcon = mocks.actions.dots.icon;
   mocks.items = initialItems.map((item) =>
-    item.id === "dots" ? { ...item, visible: true } : item,
+    item.id === "dots" ? { ...item, visible: true } : item
   );
   mocks.actions.search.icon = Search as unknown as typeof searchIcon;
   mocks.actions.dots.icon = Bot as unknown as typeof botsIcon;
   try {
     flushSync(() =>
       root.render(
-        <SafeAreaProvider initialMetrics={mobileMetrics}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <div style={mobileFixtureStyle}>
-            <MobileSidebarNavigation
-              theme={lightTheme}
-              closeSidebar={closeMobileSidebar}
-              closeLabel="Close sidebar"
-              target={mobileBlurTarget}
-              handleOpenProject={noOp}
-              handleImportSession={noOp}
-              handleAddHost={noOp}
-              handleOpenHostSettings={noOp}
-              hostsLabel="Computers"
-            />
-            <MobileSidebarDock
-              theme={lightTheme}
-              closeSidebar={closeMobileSidebar}
-              handleSettings={noOp}
-              settingsLabel="Settings"
-              target={mobileBlurTarget}
-            />
-          </div>
-        </SafeAreaProvider>,
-      ),
+        // The New button's recent projects hold reads app settings through a query.
+        <QueryClientProvider client={new QueryClient()}>
+          <SafeAreaProvider initialMetrics={mobileMetrics}>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <div style={mobileFixtureStyle}>
+              <MobileSidebarNavigation
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                closeLabel="Close sidebar"
+                target={mobileBlurTarget}
+                handleOpenProject={noOp}
+                handleImportSession={noOp}
+                handleAddHost={noOp}
+                handleOpenHostSettings={noOp}
+                hostsLabel="Computers"
+              />
+              <MobileSidebarDock
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                handleSettings={noOp}
+                settingsLabel="Settings"
+                target={mobileBlurTarget}
+              />
+            </div>
+          </SafeAreaProvider>
+        </QueryClientProvider>
+      )
     );
-    container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
+    container.style.cssText =
+      "width:390px;min-height:844px;background:#fff;color:#191a1c;";
     document.body.style.margin = "0";
     await expect.element(page.getByTestId("sidebar-dots")).toBeVisible();
     await expect
@@ -440,9 +512,13 @@ test("mobile navigation opens More and launches New from the dock", async () => 
       .not.toBeInTheDocument();
     await page.getByTestId("sidebar-more").click();
     await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
-    await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
+    await expect
+      .element(page.getByTestId("sidebar-more-display"))
+      .toBeVisible();
     await page.getByRole("button", { name: "Close", exact: true }).click();
-    await expect.element(page.getByTestId("sidebar-add-project")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByTestId("sidebar-add-project"))
+      .not.toBeInTheDocument();
     await page.getByTestId("sidebar-global-new-workspace").click();
     expect(mocks.presses).toEqual(["close", "new-workspace"]);
   } finally {
