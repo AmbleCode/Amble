@@ -2,6 +2,7 @@ import { fileSearchResources } from "./file-search";
 import { heldQueueResources } from "./held-queue";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { extensionDemoResources } from "./extension-demo";
 import { subscriptionStatusResources } from "./subscription-status";
 import { purchaseHostNoteResources } from "./purchase-host-note";
@@ -156,6 +157,7 @@ const ukBase = {
   workspaceCleanup: workspaceCleanupResources["uk"],
   botsPets: botsPetsResources["uk"],
   chatHistory: chatHistoryResources["uk"],
+  attachmentReader: attachmentReaderResources["uk"],
   botsPersonMemory: botsPersonMemoryResources["uk"],
   botsCheckIns: botsCheckInsResources["uk"],
   botsReviewDelegate: botsReviewDelegateResources["uk"],
@@ -1115,6 +1117,8 @@ const ukBase = {
     },
     errors: {
       failedToSend: "Не вдалося надіслати повідомлення",
+      remoteAccountNeedsManagement:
+        "Щоб користуватися цим обліковим записом на цьому комп’ютері, пристрою потрібне керування хостом. Дозвольте його в Amble: Налаштування > Пристрої.",
       failedToCreateAgent: "Не вдалося створити агента",
       noHostSelected: "Хост не вибрано",
       initialPromptRequired: "Потрібен початковий промпт",
@@ -3392,6 +3396,7 @@ const ukBase = {
       parent: "Батьківський",
       parentAgent: "Батьківський агент",
       openParent: "Відкрити батьківського",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенти",
     pillLabelOne: "1 субагент",

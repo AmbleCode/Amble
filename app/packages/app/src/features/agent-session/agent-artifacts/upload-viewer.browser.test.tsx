@@ -71,7 +71,7 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
   const client = {
     getConnectionRoute: () => fixture.route,
     requestDownloadToken: fixture.token,
@@ -80,6 +80,7 @@ vi.mock("@/stores/session-store", () => {
     writeFile: fixture.writeFile,
   };
   return {
+    ...(await importOriginal<Record<string, unknown>>()),
     useSessionStore: Object.assign((selector: (state: unknown) => unknown) => selector(state()), {
       getState: state,
       subscribe: () => () => undefined,

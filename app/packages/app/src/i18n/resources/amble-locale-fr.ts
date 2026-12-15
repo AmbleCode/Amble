@@ -1,6 +1,7 @@
 import { fileSearchResources } from "./file-search";
 import { computerUseBotsResources } from "./computer-use-bots";
 import { chatHistoryResources } from "./chat-history";
+import { attachmentReaderResources } from "./attachment-reader";
 import { botsComputerPaneResources } from "./bots-computer-pane";
 import { botsApprovalCardResources } from "./bots-approval-card";
 import { botsHandoffCardResources } from "./bots-handoff-card";
@@ -47,6 +48,7 @@ export const frLocalePorted = {
   workspaceCleanup: workspaceCleanupResources["fr"],
   botsPets: botsPetsResources["fr"],
   chatHistory: chatHistoryResources["fr"],
+  attachmentReader: attachmentReaderResources["fr"],
   botsPersonMemory: botsPersonMemoryResources["fr"],
   botsCheckIns: botsCheckInsResources["fr"],
   botsReviewDelegate: botsReviewDelegateResources["fr"],

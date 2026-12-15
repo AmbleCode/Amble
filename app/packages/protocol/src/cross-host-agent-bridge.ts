@@ -79,6 +79,12 @@ export const CrossHostTargetAgentRequestSchema = z
     workspaceOptions: CrossHostWorkspaceOptionsSchema.optional(),
     settings: CrossHostAgentSettingsSchema.optional(),
     title: z.string().trim().min(1).max(200).optional(),
+    // The creating agent, set by the creating computer's daemon, never by the tool caller. The
+    // new chat is labelled with it so it is listed under its parent. Only ids travel.
+    parent: z
+      .object({ serverId: z.string().min(1).max(100), agentId: z.string().min(1).max(100) })
+      .strict()
+      .optional(),
     activeTurnBehavior: z.enum(["steer", "interrupt"]).optional(),
     includeContext: z.boolean().optional(),
     includePendingRequests: z.boolean().optional(),
@@ -121,6 +127,8 @@ export const CrossHostTargetAgentRequestSchema = z
       ctx.addIssue({ code: "custom", message: "workspaceOptions require create_workspace" });
     if ((value.settings || value.title) && value.operation !== "create")
       ctx.addIssue({ code: "custom", message: "settings and title require create" });
+    if (value.parent && value.operation !== "create")
+      ctx.addIssue({ code: "custom", message: "parent requires create" });
     if (value.activeTurnBehavior && value.operation !== "send")
       ctx.addIssue({ code: "custom", message: "activeTurnBehavior requires send" });
     if (value.includeContext !== undefined && value.operation !== "inspect")

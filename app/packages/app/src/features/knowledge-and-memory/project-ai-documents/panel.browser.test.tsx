@@ -55,7 +55,8 @@ vi.mock("@/file-pane", async () => {
   };
 });
 vi.mock("@/file-pane/editor", () => ({ flushFileDraftPersistence: fixture.flush }));
-vi.mock("@/panels/panel-instance-attributes", () => ({
+vi.mock("@/panels/panel-instance-attributes", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getPanelInstanceAttributes: () => ({
     modified: fixture.modified,
     suspendPendingSave: () => fixture.resume,

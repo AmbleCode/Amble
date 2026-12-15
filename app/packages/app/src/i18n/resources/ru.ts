@@ -227,6 +227,8 @@ export const ru: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Чтобы выполнить /{{command}}, удалите вложения.",
       failedToSend: "Не удалось отправить сообщение",
+      remoteAccountNeedsManagement:
+        "Чтобы использовать эту учётную запись на этом компьютере, устройству нужно управление хостом. Разрешите его в Amble: Настройки > Устройства.",
       failedToCreateAgent: "Не удалось создать агента.",
       noHostSelected: "Хост не выбран",
       initialPromptRequired: "Необходим инициализирующий промпт",
@@ -2400,6 +2402,7 @@ export const ru: TranslationResources = {
       backTo: "Назад к {{label}}",
       parentAgent: "Родительский агент",
       openParent: "Открыть родителя",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенты",
     pillLabelOne: "1 субагент",
