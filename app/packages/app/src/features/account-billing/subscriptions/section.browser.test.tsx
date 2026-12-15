@@ -171,18 +171,32 @@ test.each([
   root = createRoot(container);
   await act(async () => root.render(<SubscriptionSection onSignIn={fixture.signIn} />));
   for (const text of [
-    "Remote app previews and desktop off your local network need Amble Premium or above",
-    "Local and LAN viewing have no time limit",
+    "Work from anywhere",
+    "Adds a cloud computer",
+    "Your apps and desktop away from home, up to 20 hours a month",
+    "Everything in Amble Premium, plus:",
+  ]) {
+    expect(container.textContent).toContain(text);
+  }
+  expect(container.textContent).not.toContain("backup video");
+  await page.screenshot({
+    element: container,
+    path: `../../../../../../../output/free-remote-time-20261020/membership-${width}-${mode}-${textScale}.png`,
+  });
+  await act(async () => page.getByRole("button", { name: "See all limits", exact: true }).click());
+  for (const text of [
+    "remote app previews and desktop need Amble Premium or above",
+    "Viewing on your local network has no time limit",
     "Up to 20 hours a month of remote viewing",
     "Up to 45 hours a month of remote viewing",
-    "15 minutes of cloud transcription per day",
-    "50 GB of application relay traffic per account per month",
-    "100 GB of application relay traffic per account per month",
-    "10 GB/month of hosted video fallback (estimated)",
-    "20 GB/month of hosted video fallback (estimated)",
-    "Direct video does not use the hosted video allowance",
+    "Speak your messages instead of typing, 15 minutes a day",
+    "50 GB of app relay data a month per account",
+    "100 GB of app relay data a month per account",
+    "10 GB a month of backup video",
+    "20 GB a month of backup video",
+    "Direct video does not use the backup video allowance",
     "Heavy relay traffic may reach a separate request limit before the GB figure",
-    "each recording uses at least ten seconds of allowance",
+    "each recording uses at least ten seconds",
   ]) {
     expect(container.textContent).toContain(text);
   }

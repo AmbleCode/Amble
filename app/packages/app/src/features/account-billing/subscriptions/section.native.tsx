@@ -33,14 +33,8 @@ import {
   type PlanOffer,
   type ServerEntitlement,
 } from "./native-entitlement";
-import {
-  sharedPlanFeatures,
-  HOSTED_USAGE_NOTE,
-  UPGRADE_PLANS,
-  type PaidTierId,
-  type PlanFeature,
-  type UpgradePlan,
-} from "./plans";
+import { UPGRADE_PLANS, type PaidTierId, type PlanFeature, type UpgradePlan } from "./plans";
+import { AllPlanLimits } from "./plan-limits";
 
 interface Catalog {
   catalog: {
@@ -175,12 +169,6 @@ function readFailureMessageKey(code: string | null) {
  */
 const SECTION_INFO =
   "Subscriptions raise the limits on your Amble account so it can reach further. Your membership follows your account, not the device.";
-
-/** One-line value framing under the section heading. */
-const INTRO =
-  "A subscription raises what your Amble account can do — more concurrent clients per host, remote live app previews, and a larger daily voice allowance.";
-
-const SHARED_HEADING = "Included on every plan";
 
 /** Store names for the direct manage/cancel route; renewal is only changed in the store. */
 const STORE_NAME = Platform.OS === "android" ? "Google Play" : "the App Store";
@@ -332,11 +320,10 @@ export function SubscriptionSection({
           <Text style={styles.text} accessibilityLiveRegion="polite">
             {t("mobileSubscriptionRead.checking")}
           </Text>
-          <Text style={styles.intro}>{INTRO}</Text>
-          <SharedCapabilities />
           {UPGRADE_PLANS.map((plan) => (
             <PlanCard key={plan.tier} plan={plan} priceStatus="Loading price…" />
           ))}
+          <AllPlanLimits Row={FeatureRow} shared />
         </View>
       </SettingsSection>
     );
@@ -373,11 +360,10 @@ function SignedOutSubscription({
     <SettingsSection title="Subscriptions" info={SECTION_INFO} testID="account-subscriptions">
       <View style={styles.card}>
         {summary}
-        <Text style={styles.intro}>{INTRO}</Text>
-        <SharedCapabilities />
         {UPGRADE_PLANS.map((plan) => (
           <PlanCard key={plan.tier} plan={plan} />
         ))}
+        <AllPlanLimits Row={FeatureRow} shared />
         <Text style={styles.text} accessibilityLiveRegion="polite">
           {SIGNED_OUT_NOTE}
         </Text>
@@ -389,8 +375,8 @@ function SignedOutSubscription({
 
 /**
  * One plan rendered as a card: name, headline, price when the store has
- * supplied it, the concrete per-tier capabilities, and an optional action.
- * Feature lines come from `planFeatures`, so the numbers are never typed here.
+ * supplied it, what the tier adds, and an optional action.
+ * Feature lines come from `planHighlights`, so the numbers are never typed here.
  */
 function PlanCard({
   plan,
@@ -403,6 +389,7 @@ function PlanCard({
   priceStatus?: string;
   footer?: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <View
       style={[styles.plan, plan.recommended ? styles.planRecommended : null]}
@@ -410,17 +397,19 @@ function PlanCard({
     >
       <View style={styles.planHeader}>
         <Text style={styles.planName}>{plan.name}</Text>
-        {plan.recommended ? <StatusBadge label="Recommended" /> : null}
+        {plan.recommended ? <StatusBadge label={t("planCard.recommended")} /> : null}
       </View>
-      <Text style={styles.planHeadline}>{plan.headline}</Text>
+      <Text style={styles.planHeadline}>{t(`planCard.headline.${plan.tier}`)}</Text>
       {price ? <Text style={styles.planPrice}>{price}</Text> : null}
       {priceStatus ? <Text style={styles.text}>{priceStatus}</Text> : null}
       {plan.lowerTierName ? (
-        <Text style={styles.leadIn}>{`Everything in ${plan.lowerTierName}, and:`}</Text>
+        <Text style={styles.leadIn}>
+          {t("planCard.everythingIn", { plan: plan.lowerTierName })}
+        </Text>
       ) : null}
       <View style={styles.features}>
-        {plan.features.map((feature) => (
-          <FeatureRow key={feature.label} feature={feature} />
+        {plan.highlights.map((feature) => (
+          <FeatureRow key={feature.key} feature={feature} />
         ))}
       </View>
       {footer}
@@ -434,6 +423,7 @@ function PlanCard({
  * the distinction is never carried by glyph or colour alone.
  */
 function FeatureRow({ feature }: { feature: PlanFeature }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.featureRow}>
       <Text
@@ -444,26 +434,7 @@ function FeatureRow({ feature }: { feature: PlanFeature }) {
       >
         {feature.included ? "✓" : "—"}
       </Text>
-      <Text style={styles.featureLabel}>{feature.label}</Text>
-    </View>
-  );
-}
-
-/**
- * Capabilities both paid tiers carry, grounded in `plan-facts.json`. Framed as
- * baseline access rather than a paid upgrade, because every tier already has
- * them. Renders nothing if the facts do not support it.
- */
-function SharedCapabilities() {
-  const shared = sharedPlanFeatures();
-  if (!shared.length) return null;
-  return (
-    <View style={styles.shared}>
-      <Text style={styles.blockHeading}>{SHARED_HEADING}</Text>
-      {shared.map((feature) => (
-        <FeatureRow key={feature.label} feature={feature} />
-      ))}
-      <Text style={styles.text}>{HOSTED_USAGE_NOTE}</Text>
+      <Text style={styles.featureLabel}>{t(`planCard.${feature.key}`, feature.values)}</Text>
     </View>
   );
 }
@@ -947,7 +918,6 @@ function AccountPurchase({
         Subscription for your Amble account
       </Text>
       <PurchaseStatus state={state} errorCode={errorCode} storeUnavailable={storeUnavailable} />
-      {!holdsPlan ? <Text style={styles.intro}>{INTRO}</Text> : null}
       <Text style={styles.text} testID="account-host-account-note">
         {t("purchaseHostNote.mobileNote")}
       </Text>
@@ -956,7 +926,6 @@ function AccountPurchase({
         title="Subscription terms"
       />
       <SubscriptionPolicy url={catalog.privacyUrl} title="Privacy policy" />
-      {!holdsPlan ? <SharedCapabilities /> : null}
       {UPGRADE_PLANS.map((plan) => (
         <NativePlanChoice
           key={plan.tier}
@@ -975,6 +944,7 @@ function AccountPurchase({
           checkoutLabel={checkoutLabel}
         />
       ))}
+      <AllPlanLimits Row={FeatureRow} shared={!holdsPlan} />
       {canBuy && (storeUnavailable || state === "failed") && !price ? (
         <Button onPress={retryStore}>Retry store connection</Button>
       ) : null}
@@ -1064,17 +1034,6 @@ function ManageInStore({ emphasized, disabled }: { emphasized: boolean; disabled
 
 const styles = StyleSheet.create((theme) => ({
   card: { gap: theme.spacing[3], padding: theme.spacing[4] },
-  intro: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.base,
-    lineHeight: theme.fontSize.base * 1.4,
-  },
-  shared: { gap: theme.spacing[2] },
-  blockHeading: {
-    color: theme.colors.foreground,
-    fontSize: theme.fontSize.sm,
-    fontWeight: theme.fontWeight.semibold,
-  },
   plan: {
     gap: theme.spacing[3],
     borderWidth: 1,

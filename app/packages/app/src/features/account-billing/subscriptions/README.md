@@ -1,5 +1,13 @@
 # Subscriptions
 
+## Short plan cards: 2026-12-13
+
+Each card shows a headline, the price and three or four lines from `planHighlights`, which
+leaves out whatever the tier below already gives unchanged. Every limit and the allowance rules
+are behind **See all limits** (`plan-limits.tsx`), on web, desktop and Android. The words live in
+`i18n/resources/plan-card.ts` for every shipped language; figures still come from
+`plan-facts.json`.
+
 ## Billing tab (2026-11-19)
 
 **Updated 2026-11-29:** the portal follows the account, not the computer. The billing reply's

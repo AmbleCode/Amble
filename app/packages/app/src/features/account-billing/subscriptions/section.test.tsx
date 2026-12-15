@@ -374,7 +374,7 @@ test("a signed-in user sees both paid tiers with the implemented differences", a
     expect(text).toContain("Amble Premium");
     expect(text).toContain("Amble Pro");
     expect(text).not.toContain("host computers");
-    expect(text).toContain("Amble Cloud included: 100 running hours and 10 GiB of storage");
+    expect(text).toContain("A cloud computer: 100 running hours and 10 GiB of storage");
     expect(text).toContain("Upgrade to Amble Premium");
     expect(text).toContain("Upgrade to Amble Pro");
     expect(text).not.toContain("Your current plan");
@@ -409,34 +409,20 @@ test("the plan cards sit side by side on wide layouts and stack on compact layou
   }
 });
 
-test("each card shows its name, headline, description, feature rows with icons and one recommended badge", async () => {
+test("each card shows its name, headline, short list with icons and one recommended badge", async () => {
   state.phase = "connected";
   state.billing = async () => FREE_STATUS;
   const view = await render();
   try {
     const text = view.container.textContent ?? "";
-    expect(text).toContain("Expanded access");
-    expect(text).toContain("Amble Cloud included");
-    expect(text).toContain("More capacity for everyday work across your computers and devices.");
-    expect(text).toContain("Hosted Amble Cloud computers and higher limits for demanding work.");
-    expect(text).toContain("Everything in Amble Premium, and:");
-    expect(text.match(/RECOMMENDED/g)).toHaveLength(1);
+    expect(text).toContain("Work from anywhere");
+    expect(text).toContain("Adds a cloud computer");
+    expect(text).toContain("Everything in Amble Premium, plus:");
+    expect(text.match(/Recommended/g)).toHaveLength(1);
     expect(view.container.querySelector('[data-testid="account-upgrade-plan-ai"]')).not.toBeNull();
 
-    for (const plan of UPGRADE_PLANS) {
-      expect(
-        view.container.querySelector(`[data-testid="account-upgrade-plan-${plan.tier}-headline"]`)
-          ?.textContent,
-      ).toBe(plan.headline);
-      expect(
-        view.container.querySelector(
-          `[data-testid="account-upgrade-plan-${plan.tier}-description"]`,
-        )?.textContent,
-      ).toBe(plan.description);
-    }
-
     const icons = [...view.container.querySelectorAll("[data-icon]")];
-    expect(icons).toHaveLength(UPGRADE_PLANS.reduce((n, plan) => n + plan.features.length, 0));
+    expect(icons).toHaveLength(UPGRADE_PLANS.reduce((n, plan) => n + plan.highlights.length, 0));
     expect(new Set(icons.map((icon) => icon.getAttribute("data-size"))).size).toBe(1);
     expect(new Set(icons.map((icon) => icon.getAttribute("data-color"))).size).toBe(1);
   } finally {
@@ -444,7 +430,31 @@ test("each card shows its name, headline, description, feature rows with icons a
   }
 });
 
-test("the RECOMMENDED badge marks only the intended tier", async () => {
+test("the full limits stay reachable on demand", async () => {
+  state.phase = "connected";
+  state.billing = async () => FREE_STATUS;
+  const view = await render();
+  try {
+    const limits = () => view.container.querySelector('[data-testid="plan-limits"]');
+    expect(limits()).toBeNull();
+    const toggle = buttons(view.container).find((b) => b.textContent === "See all limits")!;
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    for (const line of [
+      "25 devices connected to each computer at once",
+      "100 saved device pairings per computer",
+      "100 GB of app relay data a month per account",
+      "Time for speaking your messages resets at 00:00 UTC",
+    ]) {
+      expect(limits()?.textContent).toContain(line);
+    }
+  } finally {
+    await view.close();
+  }
+});
+
+test("the Recommended badge marks only the intended tier", async () => {
   state.phase = "connected";
   state.billing = async () => FREE_STATUS;
   const view = await render();
@@ -458,13 +468,13 @@ test("the RECOMMENDED badge marks only the intended tier", async () => {
       '[data-testid="account-upgrade-plan-premium"]',
     )!;
     const aiCard = view.container.querySelector('[data-testid="account-upgrade-plan-ai"]')!;
-    expect((premiumCard.textContent?.match(/RECOMMENDED/g) ?? []).length).toBe(1);
-    expect((aiCard.textContent?.match(/RECOMMENDED/g) ?? []).length).toBe(0);
+    expect((premiumCard.textContent?.match(/Recommended/g) ?? []).length).toBe(1);
+    expect((aiCard.textContent?.match(/Recommended/g) ?? []).length).toBe(0);
     for (const plan of UPGRADE_PLANS) {
       const card = view.container.querySelector(
         `[data-testid="account-upgrade-plan-${plan.tier}"]`,
       )!;
-      const count = (card.textContent?.match(/RECOMMENDED/g) ?? []).length;
+      const count = (card.textContent?.match(/Recommended/g) ?? []).length;
       expect(count).toBe(plan.recommended ? 1 : 0);
     }
   } finally {
@@ -702,7 +712,8 @@ test("a platform without a billing bridge explains why checkout cannot start", a
     expect(text).toContain("Amble Premium");
     expect(text).toContain("Upgrades are unavailable on this platform");
     for (const button of buttons(view.container)) {
-      if (button.textContent === "Privacy policy") continue;
+      // Reading the policy or the limits starts no checkout.
+      if (["Privacy policy", "See all limits"].includes(button.textContent ?? "")) continue;
       expect(button.disabled).toBe(true);
     }
   } finally {
