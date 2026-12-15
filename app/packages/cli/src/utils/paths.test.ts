@@ -1,4 +1,4 @@
-import { homedir } from "node:os";
+import { userInfo } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { shortenHomePath } from "./paths.js";
@@ -10,7 +10,7 @@ afterEach(() => {
 describe("shortenHomePath", () => {
   it("uses the system home directory when HOME is unset", () => {
     vi.stubEnv("HOME", "");
-    expect(shortenHomePath(join(homedir(), "project"))).toMatch(/^~[\\/]project$/);
+    expect(shortenHomePath(join(userInfo().homedir, "project"))).toMatch(/^~[\\/]project$/);
   });
 
   it("shortens only the home directory and what is inside it", () => {

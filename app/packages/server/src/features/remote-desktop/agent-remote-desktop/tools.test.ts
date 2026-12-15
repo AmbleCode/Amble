@@ -50,10 +50,19 @@ function setup(
 }
 
 describe("agent remote desktop tools", () => {
-  it("registers exactly the five view tools, none of them an input tool", () => {
+  it("registers the five view tools first; input tools only come with the control policy", () => {
     const { bindings } = setup();
-    expect(bindings.map((b) => b.name)).toEqual([...AGENT_REMOTE_DESKTOP_TOOL_NAMES]);
-    expect(bindings.map((b) => b.name).join(" ")).not.toMatch(/click|type|key|scroll/);
+    const names = bindings.map((b) => b.name);
+    expect(names).toEqual([...AGENT_REMOTE_DESKTOP_TOOL_NAMES]);
+    expect(names.slice(0, 5).join(" ")).not.toMatch(/click|type|key|scroll|pointer/);
+    expect(names.slice(5)).toEqual([
+      "remote_desktop_request_control",
+      "remote_desktop_release_control",
+      "remote_desktop_pointer",
+      "remote_desktop_scroll",
+      "remote_desktop_type",
+      "remote_desktop_key",
+    ]);
   });
 
   it("refuses without a proven calling agent, or when the host cannot resolve one", async () => {
