@@ -3784,6 +3784,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.readHostState("computerUse", this.computerUse),
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3.
         ...(this.computerUse ? { computerControlStop: true } : {}),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
+        ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.

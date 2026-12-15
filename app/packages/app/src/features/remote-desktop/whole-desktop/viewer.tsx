@@ -2,6 +2,7 @@ import { Text } from "react-native";
 import { styles } from "./styles";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
+import type { DesktopWatch } from "@/features/agent-session/agent-desktop-preview";
 export function DesktopViewer(_props: {
   serverId: string;
   title: string;
@@ -19,6 +20,7 @@ export function DesktopViewer(_props: {
   hostPlatform?: string | null;
   onScreenChange?: (screenId: string) => void;
   onRouteChange?: (mode: "native" | "legacy", screenId?: string) => void;
+  watch?: DesktopWatch;
 }) {
   return (
     <Text style={styles.text}>

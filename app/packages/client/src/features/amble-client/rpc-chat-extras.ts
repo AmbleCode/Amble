@@ -87,6 +87,15 @@ export abstract class AmbleClientChatExtrasRpc extends AmbleClientSettingsBotRpc
     });
   }
 
+  async getComputerDesktopPreview(agentId: string) {
+    if (this.lastServerInfoMessage?.features?.computerDesktopPreview !== true) {
+      throw new Error("COMPUTER_CONTROL_UNAVAILABLE");
+    }
+    return this.sendNamespacedCorrelatedSessionRequest<"computer.control.preview.response">({
+      message: { type: "computer.control.preview.request", agentId },
+    });
+  }
+
   async stopComputerControl(agentId: string) {
     this.requireComputerControl();
     return this.sendNamespacedCorrelatedSessionRequest<"computer.control.stop.response">({

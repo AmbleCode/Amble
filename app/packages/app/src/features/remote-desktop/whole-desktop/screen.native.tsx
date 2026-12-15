@@ -33,10 +33,13 @@ export function RemoteDesktopScreen({
   serverId,
   embedded = false,
   autoOpen,
+  watchAgentId,
 }: {
   serverId: string;
   embedded?: boolean;
   autoOpen?: AutoOpenTarget;
+  panelInstanceId?: string;
+  watchAgentId?: string;
 }) {
   const [embeddedRunning, setEmbeddedRunning] = useState(false);
   const [setup, setSetup] = useState(false);
@@ -97,9 +100,22 @@ export function RemoteDesktopScreen({
     (next: DesktopSource) => {
       setSource(next);
       if (embedded) setEmbeddedRunning(true);
-      else startNativeSession(serverId, title, next, returnTarget);
+      else startNativeSession(serverId, title, next, returnTarget, watchAgentId);
     },
-    [embedded, serverId, startNativeSession, title, returnTarget],
+    [embedded, serverId, startNativeSession, title, returnTarget, watchAgentId],
+  );
+  const watch = useMemo(
+    () =>
+      watchAgentId
+        ? {
+            agentId: watchAgentId,
+            onBack: () => {
+              stop();
+              backToWorkspace();
+            },
+          }
+        : undefined,
+    [backToWorkspace, stop, watchAgentId],
   );
   const startApp = useCallback(
     (next: StreamSource) => {
@@ -193,6 +209,7 @@ export function RemoteDesktopScreen({
             backLabel={canReturnToDesktopAgent(serverId, returnTarget) ? "Return to Agent" : "Back"}
             switchScopeKey={JSON.stringify([serverId, returnTarget])}
             onStop={stop}
+            watch={watch}
           />
         )}
         {appSource && (

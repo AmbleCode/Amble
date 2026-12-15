@@ -246,6 +246,9 @@ describe("current -> previous release", () => {
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
     "api_keys.manage.request",
+    // COMPAT(computerDesktopPreview): sent only to a host that advertises
+    // features.computerDesktopPreview (app agent-desktop-preview).
+    "computer.control.preview.request",
     "daemon.clients.list.request",
     "plugin.trust.request",
     // Sent only when the host advertises features.screenAsk.
@@ -281,6 +284,7 @@ describe("current -> previous release", () => {
     "agent.queue.withdraw.response",
     "api_keys.manage.response",
     "agent.timeline.rewind",
+    "computer.control.preview.response",
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
