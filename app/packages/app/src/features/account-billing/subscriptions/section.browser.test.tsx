@@ -13,10 +13,14 @@ const fixture = vi.hoisted(() => ({
   signIn: vi.fn(),
   upgrade: {} as Record<string, unknown>,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   getAccountBridge: () => undefined,
 }));
 vi.mock("@/constants/layout", async (original) => ({
@@ -87,6 +91,7 @@ vi.mock("react-native-unistyles", async () => {
 });
 // Stubbed by name: importing the real sheet module from its own mock never settles here.
 vi.mock("@/components/adaptive-modal-sheet", async () => ({
+  ...(await import("../../../../test-stubs/adaptive-modal-sheet")),
   AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
   AdaptiveModalSheet: () => null,
   FULL_SHEET_SNAP_POINTS: ["92%"],

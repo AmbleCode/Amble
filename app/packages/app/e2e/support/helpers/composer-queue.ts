@@ -43,14 +43,6 @@ export function queuedRows(page: Page): Locator {
   return page.getByRole("list", { name: "Queued messages" }).getByRole("listitem");
 }
 
-/** Reloads until the host has answered and the queued row shows again; a reload can race the reconnect. */
-export async function reloadUntilRowVisible(page: Page, text: string): Promise<void> {
-  await expect(async () => {
-    await page.reload();
-    await expect(queuedRow(page, text)).toBeVisible({ timeout: 20_000 });
-  }).toPass({ timeout: 70_000, intervals: [0] });
-}
-
 export function queuedRow(page: Page, text: string): Locator {
   return queuedRows(page).filter({ hasText: text });
 }

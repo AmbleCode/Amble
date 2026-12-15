@@ -227,6 +227,8 @@ export const ptBR: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Remova os anexos para executar /{{command}}.",
       failedToSend: "Falha ao enviar mensagem",
+      remoteAccountNeedsManagement:
+        "Este dispositivo precisa de gerenciamento do host para usar essa conta neste computador. Conceda em Amble, em Configurações > Dispositivos.",
       failedToCreateAgent: "Falha ao criar agente",
       noHostSelected: "Nenhum host selecionado",
       initialPromptRequired: "O prompt inicial é obrigatório",
@@ -2398,6 +2400,7 @@ export const ptBR: TranslationResources = {
       backTo: "Voltar para {{label}}",
       parentAgent: "Agente pai",
       openParent: "Abrir pai",
+      parentOnComputer: "{{label}} em {{computer}}",
     },
     title: "Subagentes",
     pillLabelOne: "1 subagente",

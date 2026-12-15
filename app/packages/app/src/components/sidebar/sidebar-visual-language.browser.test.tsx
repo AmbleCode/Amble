@@ -248,7 +248,7 @@ document.body.append(container);
 const root = createRoot(container);
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
-function SidebarSheetProviders() {
+function SidebarSurface() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <PortalProvider>
@@ -278,7 +278,7 @@ async function render(width: number, theme: "dark" | "light") {
           <QueryClientProvider client={queryClient}>
             <KeyboardActionDispatcherProvider>
               <ToastProvider>
-                <SidebarSheetProviders />
+                <SidebarSurface />
               </ToastProvider>
             </KeyboardActionDispatcherProvider>
           </QueryClientProvider>

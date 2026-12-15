@@ -36,7 +36,11 @@ vi.mock("react-native-svg", async () => {
     },
   );
   const components = { ...Object.fromEntries(entries), SvgXml: () => null };
-  return { ...components, default: components.Svg };
+  return {
+    ...(await import("../../../../../test-stubs/react-native-svg-elements")),
+    ...components,
+    default: components.Svg,
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAgentIdle } from "../support/helpers/agent-stream";
 import {
@@ -25,7 +26,6 @@ import {
   queueGrip,
   queuedRow,
   queuedRows,
-  reloadUntilRowVisible,
   queueMessage,
   queuePausedNotice,
   queueThroughHost,
@@ -36,6 +36,13 @@ import {
   touchDragQueuedRow,
 } from "../support/helpers/composer-queue";
 import { openAgentRoute } from "../support/helpers/mock-agent";
+
+function reloadAndExpectQueuedRow(page: Page, text: string) {
+  return async () => {
+    await page.reload();
+    await expect(queuedRow(page, text)).toBeVisible({ timeout: 20_000 });
+  };
+}
 
 test.describe("Composer queue", () => {
   test("a queued image prompt can be edited, survives a reload, and is delivered once", async ({
@@ -71,7 +78,10 @@ test.describe("Composer queue", () => {
       await test.step("the row is still there after a reload", async () => {
         // The queue lives on the host. A reload that races the reconnect can come back before the
         // host has answered, so a second load must still find the row.
-        await reloadUntilRowVisible(page, revised);
+        await expect(reloadAndExpectQueuedRow(page, revised)).toPass({
+          timeout: 70_000,
+          intervals: [0],
+        });
         await expect(queuedRows(page)).toHaveCount(1);
       });
 

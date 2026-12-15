@@ -21,7 +21,11 @@ vi.mock("expo-router", () => ({
   Redirect: () => null,
   Stack: Object.assign(() => null, { Screen: () => null, Protected: () => null }),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 const fixture = vi.hoisted(() => ({
   dark: false,
   install: vi.fn(),

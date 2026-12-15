@@ -307,6 +307,23 @@ test("each list scrolls independently while headers, scope controls and search s
   await expect
     .poll(() => list("tools").scrollHeight - list("tools").clientHeight)
     .toBeGreaterThan(100);
+  // The lists can fill before the drawer reaches its final height, so measure the fixed
+  // controls only once their positions stop changing.
+  const fixedTops = () =>
+    [
+      toolsToggle().element().getBoundingClientRect().top,
+      toolsSearch().element().getBoundingClientRect().top,
+      page.getByTestId("workspace-picker").element().getBoundingClientRect().top,
+    ].join(",");
+  let lastTops = "";
+  await expect
+    .poll(async () => {
+      const tops = fixedTops();
+      const settled = tops === lastTops;
+      lastTops = tops;
+      return settled;
+    })
+    .toBe(true);
   const left = list("tools");
   const right = list("workspace");
   const headerTop = toolsToggle().element().getBoundingClientRect().top;

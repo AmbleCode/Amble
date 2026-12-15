@@ -62,7 +62,8 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
 beforeEach(() => {
   fixture.provider = "codex";
 });
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
   highlightCode: () => [],

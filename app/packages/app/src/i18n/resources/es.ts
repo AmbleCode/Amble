@@ -227,6 +227,8 @@ export const es: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "Quita los archivos adjuntos para ejecutar /{{command}}.",
       failedToSend: "No se pudo enviar el mensaje",
+      remoteAccountNeedsManagement:
+        "Este dispositivo necesita gestión del anfitrión para usar esa cuenta en este equipo. Concédela en Amble, en Ajustes > Dispositivos.",
       failedToCreateAgent: "No se pudo crear el agente",
       noHostSelected: "Ningún anfitrión seleccionado",
       initialPromptRequired: "Se requiere aviso inicial",
@@ -2414,6 +2416,7 @@ export const es: TranslationResources = {
       backTo: "Volver a {{label}}",
       parentAgent: "Agente padre",
       openParent: "Abrir padre",
+      parentOnComputer: "{{label}} en {{computer}}",
     },
     title: "Subagentes",
     pillLabelOne: "1 subagente",

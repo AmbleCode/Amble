@@ -2,11 +2,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { WEB_RENDERERS } from "./renderers.web";
+
 import { PENDING_MARKDOWN_LINK } from "./streaming";
 import { MarkdownStreamingContext } from "./streaming-context";
+
+// The real check remembers a positive answer for the life of the page, so a test that fakes the
+// desktop host would leave every later test inside it. Read the fake host live instead.
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getIsElectron: () => Boolean((window as unknown as { ambleDesktop?: unknown }).ambleDesktop),
+}));
 
 const Link = WEB_RENDERERS.link;
 const LINK_TEXT = "src/index.ts";

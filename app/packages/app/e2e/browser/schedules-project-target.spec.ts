@@ -507,10 +507,16 @@ test.describe("Schedules project target", () => {
     await expectSettled(hostTrigger);
     await expectSettled(projectTrigger);
 
-    await projectTrigger.click();
-    await page
-      .getByTestId(`schedule-project-option-${projectEquivalenceViewKey(secondary.projectKey)}`)
-      .click();
+    // The project list reloads for the new host and can close an open picker, so reopen it until
+    // the host's project is offered.
+    const secondaryOption = page.getByTestId(
+      `schedule-project-option-${projectEquivalenceViewKey(secondary.projectKey)}`,
+    );
+    await expect(async () => {
+      if (!(await secondaryOption.isVisible())) await projectTrigger.click();
+      await expect(secondaryOption).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await secondaryOption.click();
     await expect(projectTrigger).toContainText(secondary.projectDisplayName);
     await expectSettled(projectTrigger);
     await expect(modelTrigger).toContainText(/select model/i);

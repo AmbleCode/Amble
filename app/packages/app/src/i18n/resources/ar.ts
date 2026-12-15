@@ -226,6 +226,8 @@ export const ar: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "أزل المرفقات لتشغيل الأمر /{{command}}.",
       failedToSend: "فشل في إرسال الرسالة",
+      remoteAccountNeedsManagement:
+        "يحتاج هذا الجهاز إلى إدارة المضيف لاستخدام ذلك الحساب على هذا الكمبيوتر. امنحها في Amble ضمن الإعدادات > الأجهزة.",
       failedToCreateAgent: "فشل في إنشاء الوكيل",
       noHostSelected: "لم يتم تحديد مضيف",
       initialPromptRequired: "مطلوب موجه الأولي",
@@ -2358,6 +2360,7 @@ export const ar: TranslationResources = {
       backTo: "العودة إلى {{label}}",
       parentAgent: "الوكيل الأصلي",
       openParent: "فتح الوكيل الأصلي",
+      parentOnComputer: "{{label}} على {{computer}}",
     },
     title: "الوكلاء الفرعيون",
     pillLabelOne: "وكيل فرعي واحد",

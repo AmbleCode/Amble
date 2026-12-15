@@ -226,6 +226,8 @@ export const ko: TranslationResources = {
     errors: {
       removePluginCommandAttachments: "/{{command}} 명령을 실행하려면 첨부 파일을 제거하세요.",
       failedToSend: "메시지를 보내지 못했습니다",
+      remoteAccountNeedsManagement:
+        "이 컴퓨터에서 해당 계정을 사용하려면 이 기기에 호스트 관리 권한이 필요합니다. Amble의 설정 > 기기에서 허용해 주세요.",
       failedToCreateAgent: "에이전트를 생성하지 못했습니다",
       noHostSelected: "선택된 호스트가 없습니다",
       initialPromptRequired: "초기 프롬프트가 필요합니다",
@@ -2383,6 +2385,7 @@ export const ko: TranslationResources = {
       backTo: "{{label}}(으)로 돌아가기",
       parentAgent: "상위 에이전트",
       openParent: "상위 에이전트 열기",
+      parentOnComputer: "{{computer}}의 {{label}}",
     },
     title: "하위 에이전트",
     pillLabelOne: "하위 에이전트 1개",

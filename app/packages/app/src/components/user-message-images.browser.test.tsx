@@ -4,9 +4,21 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { i18n as testI18n } from "@/i18n/i18next";
 import { UserMessage } from "@/components/message";
+import type { ToastApi } from "@/components/toast-host";
+import { ToastApiProvider } from "@/contexts/toast-api-context";
+import { createUserMessageExpansion } from "@/components/user-message/expansion";
+import { UserMessageExpansionContext } from "@/components/user-message/expansion-context";
 import { reduceStreamUpdate, type UserMessageItem } from "@/types/stream";
 
 void testI18n;
+
+const expansion = createUserMessageExpansion();
+const toastApi = {
+  show: vi.fn(),
+  copied: vi.fn(),
+  error: vi.fn(),
+  dismiss: vi.fn(),
+} as unknown as ToastApi;
 
 // A 2x2 PNG.
 const PNG =
@@ -53,13 +65,17 @@ it("shows the pictures of a message sent from another device", async () => {
   await act(async () =>
     root.render(
       <QueryClientProvider client={queryClient}>
-        <UserMessage
-          itemId={message.id}
-          message={message.text}
-          images={message.images}
-          inlineImages={message.inlineImages}
-          timestamp={0}
-        />
+        <ToastApiProvider api={toastApi}>
+          <UserMessageExpansionContext.Provider value={expansion}>
+            <UserMessage
+              itemId={message.id}
+              message={message.text}
+              images={message.images}
+              inlineImages={message.inlineImages}
+              timestamp={0}
+            />
+          </UserMessageExpansionContext.Provider>
+        </ToastApiProvider>
       </QueryClientProvider>,
     ),
   );

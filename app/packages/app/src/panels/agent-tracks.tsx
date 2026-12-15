@@ -49,6 +49,7 @@ export const AgentTracks = memo(function AgentTracks({
   workspaceId,
   agentId,
   parentAgentId,
+  parentServerId,
   placement,
   onHeightChange,
 }: {
@@ -56,6 +57,8 @@ export const AgentTracks = memo(function AgentTracks({
   workspaceId: string;
   agentId: string;
   parentAgentId: string | null;
+  /** The parent's computer when it differs from this chat's. */
+  parentServerId?: string;
   placement: ComposerPillsPosition;
   onHeightChange: (height: number) => void;
 }): ReactElement {
@@ -170,7 +173,13 @@ export const AgentTracks = memo(function AgentTracks({
       {backgroundWorkCount > 0 ? (
         <AutoRestartNotice model={backgroundModel} serverId={serverId} />
       ) : null}
-      {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
+      {parentAgentId ? (
+        <ParentAgentPill
+          serverId={serverId}
+          parentAgentId={parentAgentId}
+          parentServerId={parentServerId}
+        />
+      ) : null}
       <AgentTaskList tasks={tasks} />
       <SubagentsTrack
         serverId={serverId}

@@ -98,7 +98,7 @@ vi.mock("react-native-svg", async () => {
   // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
   // to this mock and never settles; read the real stand-in instead.
   const stub = await vi.importActual<Record<string, unknown>>(
-    "../../../../test-stubs/react-native-svg",
+    "../../../../test-stubs/react-native-svg-elements",
   );
   return { ...stub, ...components, default: components.Svg };
 });

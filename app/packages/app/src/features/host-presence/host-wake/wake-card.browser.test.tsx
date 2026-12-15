@@ -11,7 +11,10 @@ import { I18nextProvider } from "react-i18next";
 import { i18n } from "@/i18n/i18next";
 
 const buildPolicy = vi.hoisted(() => ({ enabled: true, accessLevels: false }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => buildPolicy.accessLevels }));
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useHostFeature: () => buildPolicy.accessLevels,
+}));
 const presentation = vi.hoisted(() => ({
   mode: "dark",
   scale: 1,
@@ -27,7 +30,11 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => presentation.snapshot.connectionStatus === "online",
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => {
