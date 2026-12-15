@@ -1,12 +1,6 @@
 /** @vitest-environment jsdom */
 import React from "react";
-import {
-  act,
-  cleanup,
-  fireEvent,
-  render,
-  waitFor,
-} from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
 import type { PoolConnectionSummary } from "@getpaseo/protocol/credential-pool";
@@ -39,28 +33,23 @@ const fixture = vi.hoisted(() => ({
       login: "idle",
       canLogin: false,
       instructions: "API key accepted",
-    })
+    }),
   ),
   patch: vi.fn(
-    async (patch: {
-      providers: Record<string, { enabled: boolean }>;
-    }): Promise<void> => {
+    async (patch: { providers: Record<string, { enabled: boolean }> }): Promise<void> => {
       fixture.saved = fixture.saved.map((entry) => ({
         ...entry,
         ...patch.providers[entry.id],
       }));
-    }
+    },
   ),
   client: null as null | {
-    providerKeys: (
-      input: Record<string, string>
-    ) => Promise<{ entries: unknown[] }>;
+    providerKeys: (input: Record<string, string>) => Promise<{ entries: unknown[] }>;
     setupProvider?: (id: string, action: string) => Promise<ProviderSetupState>;
   },
 }));
 fixture.client = {
-  setupProvider: (id, action) =>
-    fixture.setup(id, action) as Promise<ProviderSetupState>,
+  setupProvider: (id, action) => fixture.setup(id, action) as Promise<ProviderSetupState>,
   providerKeys: async (input: Record<string, string>) => {
     fixture.calls.push(input);
     if (input.operation === "save")
@@ -80,7 +69,7 @@ fixture.client = {
               name: input.name,
               ...(input.apiKey ? { enabled: false } : {}),
             }
-          : entry
+          : entry,
       );
     return { entries: fixture.saved, sources: fixture.sources };
   },
@@ -117,8 +106,7 @@ vi.mock("@/runtime/host-runtime", () => ({
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_: string, feature: string) =>
-    (feature === "providerKeys" || feature === "localModelCatalog") &&
-    fixture.supported,
+    (feature === "providerKeys" || feature === "localModelCatalog") && fixture.supported,
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>
@@ -168,9 +156,7 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ patchConfig: fixture.patch }),
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
-  SettingsSection: ({ children }: { children: React.ReactNode }) => (
-    <section>{children}</section>
-  ),
+  SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
@@ -193,13 +179,7 @@ vi.mock("@/components/adaptive-modal-sheet", () => ({
   ),
 }));
 vi.mock("@/components/ui/form-field", () => ({
-  Field: ({
-    label,
-    children,
-  }: {
-    label: string;
-    children: React.ReactNode;
-  }) => (
+  Field: ({ label, children }: { label: string; children: React.ReactNode }) => (
     <label>
       {label}
       {children}
@@ -217,9 +197,8 @@ vi.mock("@/components/ui/form-field", () => ({
     placeholder: string;
   }) => {
     const change = React.useCallback(
-      (event: React.ChangeEvent<HTMLInputElement>) =>
-        onChangeText(event.target.value),
-      [onChangeText]
+      (event: React.ChangeEvent<HTMLInputElement>) => onChangeText(event.target.value),
+      [onChangeText],
     );
     return (
       <input
@@ -243,10 +222,7 @@ vi.mock("@/features/providers/provider-setup", () => ({
     onAuthenticated?: () => Promise<void>;
     onClose: () => void;
   }) => {
-    const complete = React.useCallback(
-      () => void onAuthenticated?.(),
-      [onAuthenticated]
-    );
+    const complete = React.useCallback(() => void onAuthenticated?.(), [onAuthenticated]);
     return (
       <div>
         <span>Native setup</span>
@@ -265,9 +241,7 @@ vi.mock("@/features/providers/provider-setup", () => ({
 }));
 // The real list needs a host pool; this one drives the same saved-connection flows over the keys.
 vi.mock("@/features/providers/credential-pool", async () => ({
-  ...(await vi.importActual<object>(
-    "@/features/providers/credential-pool/missing-agent"
-  )),
+  ...(await vi.importActual<object>("@/features/providers/credential-pool/missing-agent")),
   CredentialPoolSection: ({ screen }: { screen: CredentialPoolScreen }) => (
     <div>
       Accounts and keys
@@ -289,16 +263,10 @@ vi.mock("@/features/providers/credential-pool", async () => ({
         return (
           <div key={key.id}>
             <span>{key.name}</span>
-            <button
-              type="button"
-              onClick={() => screen.connections.toggle(connection)}
-            >
+            <button type="button" onClick={() => screen.connections.toggle(connection)}>
               {key.enabled ? "Turn off" : turnOn}
             </button>
-            <button
-              type="button"
-              onClick={() => screen.connections.edit(connection)}
-            >
+            <button type="button" onClick={() => screen.connections.edit(connection)}>
               Edit
             </button>
           </div>
@@ -360,7 +328,7 @@ test("a hung key verification releases busy state with a visible error and an ab
       initialProvider="codex"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   fireEvent.change(await view.findByLabelText("Key name"), {
     target: { value: "Work" },
@@ -374,24 +342,18 @@ test("a hung key verification releases busy state with a visible error and an ab
   await act(async () => vi.advanceTimersByTimeAsync(30_000));
   expect(view.getByText(/The key could not be verified/)).toBeTruthy();
   expect(
-    (
-      view
-        .getByText("Save and check key")
-        .closest("button") as HTMLButtonElement
-    ).disabled
+    (view.getByText("Save and check key").closest("button") as HTMLButtonElement).disabled,
   ).toBe(false);
   expect(signal?.aborted).toBe(true);
   expect(onClose).not.toHaveBeenCalled();
   await act(async () => finish());
   expect(onClose).not.toHaveBeenCalled();
-  expect((view.getByLabelText("Key name") as HTMLInputElement).value).toBe(
-    "Work"
-  );
+  expect((view.getByLabelText("Key name") as HTMLInputElement).value).toBe("Work");
   // The create is saved. The form switches to an edit with a blank key so a
   // later Save can only re-check or replace the entry, never create a duplicate.
   expect((view.getByLabelText("API key") as HTMLInputElement).value).toBe("");
   expect(view.getByLabelText("API key").getAttribute("placeholder")).toBe(
-    "Leave blank to keep current key"
+    "Leave blank to keep current key",
   );
 });
 
@@ -403,7 +365,7 @@ test("a timed out verification retries as an edit and never creates a second key
       () =>
         new Promise<void>((resolve) => {
           finishFirst = resolve;
-        })
+        }),
     )
     .mockResolvedValueOnce(undefined);
   const onClose = vi.fn();
@@ -413,7 +375,7 @@ test("a timed out verification retries as an edit and never creates a second key
       initialProvider="codex"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   fireEvent.change(await view.findByLabelText("Key name"), {
     target: { value: "Work" },
@@ -433,14 +395,10 @@ test("a timed out verification retries as an edit and never creates a second key
   await act(async () => fireEvent.click(view.getByText("Save and check key")));
   expect(onClose).toHaveBeenCalledTimes(1);
   expect(
-    fixture.calls.filter(
-      (call) => (call as { operation: string }).operation === "save"
-    )
+    fixture.calls.filter((call) => (call as { operation: string }).operation === "save"),
   ).toHaveLength(1);
   expect(
-    fixture.calls.filter(
-      (call) => (call as { operation: string }).operation === "edit"
-    )
+    fixture.calls.filter((call) => (call as { operation: string }).operation === "edit"),
   ).toHaveLength(1);
   expect(fixture.calls).toContainEqual(
     expect.objectContaining({
@@ -448,24 +406,21 @@ test("a timed out verification retries as an edit and never creates a second key
       id: "direct-key-work",
       name: "Work",
       apiKey: "replacement",
-    })
+    }),
   );
 });
 
 test("an unknown edit never verifies the old credential or claims the new key saved", async () => {
   const original = fixture.client;
   fixture.sources = ["claude", "codex"];
-  fixture.saved = [
-    { id: "direct-key-work", provider: "codex", name: "Work", enabled: true },
-  ];
+  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: true }];
   const calls: { operation: string; id?: string; apiKey?: string }[] = [];
   let editCalls = 0;
   let finishLate!: (value: { entries: unknown[] }) => void;
   fixture.client = {
     providerKeys: async (input) => {
       calls.push(input as { operation: string; id?: string; apiKey?: string });
-      if (input.operation === "list")
-        return { entries: fixture.saved, sources: fixture.sources };
+      if (input.operation === "list") return { entries: fixture.saved, sources: fixture.sources };
       if (input.operation === "edit" && editCalls++ === 0)
         return new Promise((resolve) => {
           finishLate = resolve;
@@ -478,7 +433,7 @@ test("an unknown edit never verifies the old credential or claims the new key sa
                 name: input.name,
                 ...(input.apiKey ? { enabled: false } : {}),
               }
-            : entry
+            : entry,
         );
         return { entries: fixture.saved, sources: fixture.sources };
       }
@@ -495,23 +450,16 @@ test("an unknown edit never verifies the old credential or claims the new key sa
         onKeySaved={onKeySaved}
         onKeyReady={onKeyReady}
         onClose={onClose}
-      />
+      />,
     );
     fireEvent.click(await view.findByText("Edit"));
-    fireEvent.change(
-      view.getByPlaceholderText("Leave blank to keep current key"),
-      {
-        target: { value: "replacement" },
-      }
-    );
+    fireEvent.change(view.getByPlaceholderText("Leave blank to keep current key"), {
+      target: { value: "replacement" },
+    });
     vi.useFakeTimers();
-    await act(async () =>
-      fireEvent.click(view.getByText("Save and check key"))
-    );
+    await act(async () => fireEvent.click(view.getByText("Save and check key")));
     await act(async () => vi.advanceTimersByTimeAsync(30_000));
-    expect(
-      view.getAllByText(/The save result is unknown/).length
-    ).toBeGreaterThan(0);
+    expect(view.getAllByText(/The save result is unknown/).length).toBeGreaterThan(0);
     // The late write settles, but the host only lists the old entry.
     await act(async () => finishLate({ entries: fixture.saved }));
     await act(async () => vi.advanceTimersByTimeAsync(0));
@@ -519,15 +467,11 @@ test("an unknown edit never verifies the old credential or claims the new key sa
     expect(onKeyReady).not.toHaveBeenCalled();
     await act(async () => fireEvent.click(view.getByText("Check save result")));
     await act(async () => vi.advanceTimersByTimeAsync(0));
-    expect(
-      view.getAllByText(/edit could not be confirmed/).length
-    ).toBeGreaterThan(0);
+    expect(view.getAllByText(/edit could not be confirmed/).length).toBeGreaterThan(0);
     expect(onKeyReady).not.toHaveBeenCalled();
     expect(calls.filter((call) => call.operation === "save")).toHaveLength(0);
     // Retry is another edit of the same entry, not a new create.
-    await act(async () =>
-      fireEvent.click(view.getByText("Save and check key"))
-    );
+    await act(async () => fireEvent.click(view.getByText("Save and check key")));
     expect(calls.filter((call) => call.operation === "edit")).toHaveLength(2);
     expect(onKeyReady).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -557,7 +501,7 @@ test("a timed out key save still retires a late profile without starting verific
         onKeySaved={onKeySaved}
         onKeyReady={onKeyReady}
         onClose={vi.fn()}
-      />
+      />,
     );
     fireEvent.change(await view.findByLabelText("Key name"), {
       target: { value: "Work" },
@@ -566,9 +510,7 @@ test("a timed out key save still retires a late profile without starting verific
       target: { value: "fixture" },
     });
     vi.useFakeTimers();
-    await act(async () =>
-      fireEvent.click(view.getByText("Save and check key"))
-    );
+    await act(async () => fireEvent.click(view.getByText("Save and check key")));
     await act(async () => vi.advanceTimersByTimeAsync(30_000));
     expect(view.getByText(/The save result is unknown/)).toBeTruthy();
     await act(async () =>
@@ -581,10 +523,10 @@ test("a timed out key save still retires a late profile without starting verific
             enabled: true,
           },
         ],
-      })
+      }),
     );
     expect(onKeySaved).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ id: "direct-key-work" })
+      expect.objectContaining({ id: "direct-key-work" }),
     );
     expect(onKeyReady).not.toHaveBeenCalled();
   } finally {
@@ -623,7 +565,7 @@ test("unknown direct saves check the original inventory identity before verifica
         onKeySaved={onKeySaved}
         onKeyReady={onKeyReady}
         onClose={onClose}
-      />
+      />,
     );
     fireEvent.change(await view.findByLabelText("Key name"), {
       target: { value: "Work" },
@@ -632,15 +574,11 @@ test("unknown direct saves check the original inventory identity before verifica
       target: { value: "fixture" },
     });
     vi.useFakeTimers();
-    await act(async () =>
-      fireEvent.click(view.getByText("Save and check key"))
-    );
+    await act(async () => fireEvent.click(view.getByText("Save and check key")));
     await act(async () => vi.advanceTimersByTimeAsync(30_000));
     await act(async () => fireEvent.click(view.getByText("Check save result")));
     expect(view.getByText(/save is still finishing/)).toBeTruthy();
-    entries = [
-      { id: "other", provider: "claude", name: "Work", enabled: false },
-    ];
+    entries = [{ id: "other", provider: "claude", name: "Work", enabled: false }];
     await act(async () =>
       finish({
         entries: [
@@ -651,15 +589,13 @@ test("unknown direct saves check the original inventory identity before verifica
             enabled: false,
           },
         ],
-      })
+      }),
     );
     expect(onKeyReady).not.toHaveBeenCalled();
     await act(async () => fireEvent.click(view.getByText("Check save result")));
     expect(view.getByText(/save result is still unknown/)).toBeTruthy();
     expect(onKeyReady).not.toHaveBeenCalled();
-    entries = [
-      { id: "wrong-profile", provider: "codex", name: "Work", enabled: false },
-    ];
+    entries = [{ id: "wrong-profile", provider: "codex", name: "Work", enabled: false }];
     await act(async () => fireEvent.click(view.getByText("Check save result")));
     expect(view.getByText(/save result is still unknown/)).toBeTruthy();
     expect(onKeyReady).not.toHaveBeenCalled();
@@ -718,19 +654,13 @@ test("cancel before a save response retains unknown metadata across unmount and 
     fireEvent.change(first.getByLabelText("API key"), {
       target: { value: "fixture" },
     });
-    await act(async () =>
-      fireEvent.click(first.getByText("Save and check key"))
-    );
+    await act(async () => fireEvent.click(first.getByText("Save and check key")));
     fireEvent.click(first.getByText("Cancel"));
     first.unmount();
-    const otherHost = render(
-      <ProviderKeySetupSheet {...props} serverId="other" />
-    );
+    const otherHost = render(<ProviderKeySetupSheet {...props} serverId="other" />);
     await otherHost.findByText("Save and check key");
     expect(otherHost.queryByText("Check save result")).toBeNull();
-    expect(
-      (otherHost.getByLabelText("Key name") as HTMLInputElement).value
-    ).toBe("");
+    expect((otherHost.getByLabelText("Key name") as HTMLInputElement).value).toBe("");
     otherHost.unmount();
     const reopened = render(<ProviderKeySetupSheet {...props} />);
     await reopened.findByText("Check save result");
@@ -747,15 +677,11 @@ test("cancel before a save response retains unknown metadata across unmount and 
       "name",
       "provider",
     ]);
-    await act(async () =>
-      fireEvent.click(reopened.getByText("Check save result"))
-    );
+    await act(async () => fireEvent.click(reopened.getByText("Check save result")));
     expect(reopened.getByText(/save is still finishing/)).toBeTruthy();
     await act(async () => finish({ entries: [entry] }));
     expect(onKeyReady).not.toHaveBeenCalled();
-    await act(async () =>
-      fireEvent.click(reopened.getByText("Check save result"))
-    );
+    await act(async () => fireEvent.click(reopened.getByText("Check save result")));
     expect(calls.filter((operation) => operation === "save")).toHaveLength(1);
     expect(onKeyReady).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(2);
@@ -819,9 +745,7 @@ test("a connection change while the host confirms a save still closes the form a
     await waitFor(() => expect(view.queryByText("Save key")).toBeNull());
     expect(fixture.saved).toHaveLength(1);
     expect(
-      fixture.calls.filter(
-        (call) => (call as { operation?: string }).operation === "save"
-      )
+      fixture.calls.filter((call) => (call as { operation?: string }).operation === "save"),
     ).toHaveLength(1);
   } finally {
     fixture.client = original;
@@ -831,13 +755,7 @@ test("a connection change while the host confirms a save still closes the form a
 test.each(["opencode-zen", "opencode-go"])(
   "OpenCode picks %s and leaves a saved unverified key open and inactive",
   async (source) => {
-    fixture.sources = [
-      "claude",
-      "codex",
-      "opencode-zen",
-      "opencode-go",
-      "groq",
-    ];
+    fixture.sources = ["claude", "codex", "opencode-zen", "opencode-go", "groq"];
     const onKeyReady = vi.fn(async () => "unverified" as const);
     const onKeySaved = vi.fn(async () => {});
     const onClose = vi.fn();
@@ -848,16 +766,12 @@ test.each(["opencode-zen", "opencode-go"])(
         onKeyReady={onKeyReady}
         onKeySaved={onKeySaved}
         onClose={onClose}
-      />
+      />,
     );
     const label = source === "opencode-go" ? "OpenCode Go" : "OpenCode Zen";
     const choice = await view.findByRole("button", { name: `Select ${label}` });
-    expect(
-      view.getByRole("button", { name: "Select OpenCode Zen" })
-    ).toBeTruthy();
-    expect(
-      view.getByRole("button", { name: "Select OpenCode Go" })
-    ).toBeTruthy();
+    expect(view.getByRole("button", { name: "Select OpenCode Zen" })).toBeTruthy();
+    expect(view.getByRole("button", { name: "Select OpenCode Go" })).toBeTruthy();
     expect(view.queryByRole("button", { name: "Select Groq" })).toBeNull();
     fireEvent.change(view.getByLabelText("Key name"), {
       target: { value: "Work" },
@@ -874,15 +788,15 @@ test.each(["opencode-zen", "opencode-go"])(
         provider: source,
         name: "Work",
         apiKey: "invalid-key",
-      })
+      }),
     );
     expect(onKeySaved.mock.invocationCallOrder[0]).toBeLessThan(
-      onKeyReady.mock.invocationCallOrder[0]!
+      onKeyReady.mock.invocationCallOrder[0]!,
     );
     expect(onClose).not.toHaveBeenCalled();
     fireEvent.click(view.getByText("Done"));
     expect(onClose).toHaveBeenCalledTimes(1);
-  }
+  },
 );
 
 test("Pi key setup filters sources by the host and keeps other agents out", async () => {
@@ -895,13 +809,11 @@ test("Pi key setup filters sources by the host and keeps other agents out", asyn
       initialProvider="pi"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   await view.findByRole("button", { name: "Select Groq" });
   expect(view.getByRole("button", { name: "Select OpenRouter" })).toBeTruthy();
-  expect(
-    view.queryByRole("button", { name: "Select OpenCode Zen" })
-  ).toBeNull();
+  expect(view.queryByRole("button", { name: "Select OpenCode Zen" })).toBeNull();
   expect(view.queryByRole("button", { name: "Select Anthropic" })).toBeNull();
 });
 
@@ -914,13 +826,11 @@ test("an older host cannot save an expanded source from a focused form", async (
       initialProvider="opencode"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   await view.findByText(/does not support API keys for this agent/);
   expect(view.queryByRole("button", { name: "Select OpenCode Go" })).toBeNull();
-  expect(
-    (view.getByText("Save key").closest("button") as HTMLButtonElement).disabled
-  ).toBe(true);
+  expect((view.getByText("Save key").closest("button") as HTMLButtonElement).disabled).toBe(true);
 });
 
 test("closing a pending key save still retires the saved profile on its original computer", async () => {
@@ -945,7 +855,7 @@ test("closing a pending key save still retires the saved profile on its original
         onKeySaved={onKeySaved}
         onKeyReady={onKeyReady}
         onClose={onClose}
-      />
+      />,
     );
     fireEvent.change(await view.findByLabelText("Key name"), {
       target: { value: "Work" },
@@ -965,10 +875,10 @@ test("closing a pending key save still retires the saved profile on its original
             enabled: true,
           },
         ],
-      })
+      }),
     );
     expect(onKeySaved).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ id: "direct-key-work" })
+      expect.objectContaining({ id: "direct-key-work" }),
     );
     expect(onKeyReady).not.toHaveBeenCalled();
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -983,7 +893,7 @@ test("onboarding reuses the key form and waits for verification before closing",
     () =>
       new Promise<void>((resolve) => {
         complete = resolve;
-      })
+      }),
   );
   const onClose = vi.fn();
   const view = render(
@@ -992,7 +902,7 @@ test("onboarding reuses the key form and waits for verification before closing",
       initialProvider="codex"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   fireEvent.change(await view.findByLabelText("Key name"), {
     target: { value: "Work" },
@@ -1004,8 +914,8 @@ test("onboarding reuses the key form and waits for verification before closing",
   await waitFor(() =>
     expect(onKeyReady).toHaveBeenCalledWith(
       expect.objectContaining({ id: "direct-key-work", provider: "codex" }),
-      expect.any(AbortSignal)
-    )
+      expect.any(AbortSignal),
+    ),
   );
   expect(onClose).not.toHaveBeenCalled();
   complete();
@@ -1025,7 +935,7 @@ test("a failed key check keeps the form open for replacement without another log
       initialProvider="codex"
       onKeyReady={onKeyReady}
       onClose={onClose}
-    />
+    />,
   );
   fireEvent.change(await view.findByLabelText("Key name"), {
     target: { value: "Work" },
@@ -1046,16 +956,14 @@ test("a failed key check keeps the form open for replacement without another log
   fireEvent.click(view.getByText("Save and check key"));
   await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   expect(
-    fixture.calls.filter(
-      (call) => (call as { operation: string }).operation === "save"
-    )
+    fixture.calls.filter((call) => (call as { operation: string }).operation === "save"),
   ).toHaveLength(1);
   expect(fixture.calls).toContainEqual(
     expect.objectContaining({
       operation: "edit",
       id: "direct-key-work",
       apiKey: "replacement",
-    })
+    }),
   );
 });
 
@@ -1072,13 +980,11 @@ test("Settings turns a new key on at once, and it can still be disabled and re-v
   fireEvent.click(view.getByText("Save key"));
   await waitFor(() => expect(view.getByText("Work")).toBeTruthy());
   expect(fixture.calls).toContainEqual(
-    expect.objectContaining({ operation: "save", provider: "codex" })
+    expect.objectContaining({ operation: "save", provider: "codex" }),
   );
-  expect(
-    fixture.calls.some(
-      (call) => (call as { operation: string }).operation === "save"
-    )
-  ).toBe(true);
+  expect(fixture.calls.some((call) => (call as { operation: string }).operation === "save")).toBe(
+    true,
+  );
   await waitFor(() => expect(fixture.refresh).toHaveBeenCalled());
   expect(fixture.saved[0]?.enabled).toBe(true);
   expect(fixture.patch).toHaveBeenCalledExactlyOnceWith({
@@ -1091,10 +997,7 @@ test("Settings turns a new key on at once, and it can still be disabled and re-v
   expect(fixture.saved[0]?.enabled).toBe(false);
   fireEvent.click(view.getByText("Check key and turn on"));
   await waitFor(() => expect(fixture.saved[0]?.enabled).toBe(true));
-  expect(fixture.setup).toHaveBeenCalledExactlyOnceWith(
-    "direct-key-work",
-    "check"
-  );
+  expect(fixture.setup).toHaveBeenCalledExactlyOnceWith("direct-key-work", "check");
   await view.findByText("Turn off");
   fireEvent.click(view.getByText("Turn off"));
   await view.findByText("Check key and turn on");
@@ -1108,15 +1011,11 @@ test("the key form keeps No matching provider without a duplicate endpoint actio
     target: { value: "no-such-provider" },
   });
   await view.findByText("No matching provider.");
-  expect(
-    view.queryByRole("button", { name: "Connect compatible endpoint" })
-  ).toBeNull();
+  expect(view.queryByRole("button", { name: "Connect compatible endpoint" })).toBeNull();
 });
 
 test("Settings rejected keys remain inactive and can retry verification", async () => {
-  fixture.saved = [
-    { id: "direct-key-work", provider: "codex", name: "Work", enabled: false },
-  ];
+  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: false }];
   fixture.setup.mockResolvedValueOnce({
     installed: true,
     auth: "required",
@@ -1132,15 +1031,11 @@ test("Settings rejected keys remain inactive and can retry verification", async 
   fireEvent.click(view.getByText("Check key and turn on"));
   await view.findByText("Turn off");
   expect(fixture.saved[0]?.enabled).toBe(true);
-  expect(fixture.setup.mock.calls.every((call) => call[1] === "check")).toBe(
-    true
-  );
+  expect(fixture.setup.mock.calls.every((call) => call[1] === "check")).toBe(true);
 });
 
 test("a saved key missing its CLI opens the managed tool setup and verifies the same key afterward", async () => {
-  fixture.saved = [
-    { id: "direct-key-work", provider: "codex", name: "Work", enabled: false },
-  ];
+  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: false }];
   fixture.setup.mockResolvedValueOnce({
     installed: false,
     auth: "unknown",
@@ -1158,8 +1053,8 @@ test("a saved key missing its CLI opens the managed tool setup and verifies the 
   expect(fixture.setup).toHaveBeenCalledTimes(2);
   expect(
     fixture.setup.mock.calls.every(
-      ([id, action]) => id === "direct-key-work" && action === "check"
-    )
+      ([id, action]) => id === "direct-key-work" && action === "check",
+    ),
   ).toBe(true);
   fireEvent.click(view.getByText("Close tool setup"));
   expect(view.queryByText("Native setup")).toBeNull();
@@ -1184,7 +1079,7 @@ test.each(["resolved", "rejected"])(
         new Promise<void>((resolve, reject) => {
           finish = resolve;
           fail = reject;
-        })
+        }),
     );
     const view = render(<DirectProviderConnections serverId="host" />);
     fireEvent.click(await view.findByText("Check key and turn on"));
@@ -1200,16 +1095,14 @@ test.each(["resolved", "rejected"])(
       providers: { "direct-key-work": { enabled: false } },
     });
     expect(view.queryByText(/The key could not be verified/)).toBeNull();
-  }
+  },
 );
 
 test("Settings unsupported proof sources are turned on at once and stay unverified without a verify action", async () => {
   fixture.sources = ["claude", "codex", "opencode-go"];
   const view = render(<DirectProviderConnections serverId="host" />);
   fireEvent.click(view.getByText("Add API key"));
-  fireEvent.click(
-    await view.findByRole("button", { name: "Select OpenCode Go" })
-  );
+  fireEvent.click(await view.findByRole("button", { name: "Select OpenCode Go" }));
   fireEvent.change(view.getByPlaceholderText("For example, Work"), {
     target: { value: "Go" },
   });
@@ -1267,8 +1160,8 @@ test("a same-computer reconnect keeps the in-progress key draft", async () => {
         operation: "save",
         name: "Work",
         apiKey: "secret",
-      })
-    )
+      }),
+    ),
   );
 });
 
@@ -1281,9 +1174,7 @@ test("search finds OpenCode Zen and Pi sources", async () => {
     target: { value: "groq" },
   });
   expect(view.getByRole("button", { name: "Select Groq" })).toBeTruthy();
-  expect(
-    view.queryByRole("button", { name: "Select OpenCode Zen" })
-  ).toBeNull();
+  expect(view.queryByRole("button", { name: "Select OpenCode Zen" })).toBeNull();
   fireEvent.click(view.getByRole("button", { name: "Select Groq" }));
   expect(view.getByText("Groq")).toBeTruthy();
 });
@@ -1310,13 +1201,11 @@ test("edit changes a name while blank secret stays absent from request", async (
       catalogVersion: 2,
       id: "direct-key-zen",
       name: "Renamed",
-    })
+    }),
   );
-  expect(
-    fixture.calls.some(
-      (call) => (call as Record<string, unknown>).apiKey !== undefined
-    )
-  ).toBe(false);
+  expect(fixture.calls.some((call) => (call as Record<string, unknown>).apiKey !== undefined)).toBe(
+    false,
+  );
   expect(fixture.saved[0]?.enabled).toBe(true);
   expect(fixture.setup).not.toHaveBeenCalled();
   expect(fixture.patch).not.toHaveBeenCalled();
@@ -1324,17 +1213,12 @@ test("edit changes a name while blank secret stays absent from request", async (
 
 test("Settings replacement leaves its profile inactive until an explicit successful verification", async () => {
   fixture.sources = ["claude", "codex"];
-  fixture.saved = [
-    { id: "direct-key-work", provider: "codex", name: "Work", enabled: true },
-  ];
+  fixture.saved = [{ id: "direct-key-work", provider: "codex", name: "Work", enabled: true }];
   const view = render(<DirectProviderConnections serverId="host" />);
   fireEvent.click(await view.findByText("Edit"));
-  fireEvent.change(
-    view.getByPlaceholderText("Leave blank to keep current key"),
-    {
-      target: { value: "replacement" },
-    }
-  );
+  fireEvent.change(view.getByPlaceholderText("Leave blank to keep current key"), {
+    target: { value: "replacement" },
+  });
   fireEvent.click(view.getByText("Save changes"));
   await view.findByText("Check key and turn on");
   expect(fixture.saved[0]?.enabled).toBe(false);
