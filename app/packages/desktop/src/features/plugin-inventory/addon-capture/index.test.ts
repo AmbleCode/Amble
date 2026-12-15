@@ -136,3 +136,17 @@ test("screen recording is denied on cancel, without a click, or from another pag
   expect(f.screen({ frame: f.main })).toHaveBeenCalledWith({});
   expect(f.ask).not.toHaveBeenCalled();
 });
+
+test("Chromium's screen-capture check is let through for the recorder frame only", () => {
+  const f = fixture();
+  const ask = (permission: string, details: object) =>
+    f.capture.check(f.contents, permission as never, "paseo://addon-video-editor", {
+      securityOrigin: EDITOR,
+      isMainFrame: false,
+      ...details,
+    } as never);
+  expect(ask("display-capture", {})).toBe(true);
+  expect(ask("display-capture", { securityOrigin: "https://example.com/" })).toBeNull();
+  expect(ask("display-capture", { isMainFrame: true })).toBeNull();
+  expect(f.ask).not.toHaveBeenCalled();
+});

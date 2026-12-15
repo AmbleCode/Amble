@@ -229,7 +229,10 @@ export function createAddonCapture(input: {
     },
     check(contents, permission, requestingOrigin, details) {
       const url = details.securityOrigin ?? requestingOrigin;
-      if (permission !== "media" || !fromRecorder(contents, url, details.isMainFrame)) return null;
+      if (!fromRecorder(contents, url, details.isMainFrame)) return null;
+      // The chooser in displayMedia is the consent for the screen; this only lets it be shown.
+      if (permission === "display-capture") return true;
+      if (permission !== "media") return null;
       return documents.check(contents, permission, requestingOrigin, details);
     },
     displayMedia(request, callback) {
