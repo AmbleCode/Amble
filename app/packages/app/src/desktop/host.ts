@@ -835,7 +835,10 @@ export interface StoreRecipientDisclosure {
 export interface DesktopHostBridge {
   /** Absent before the desktop app that added it. See app/docs/decisions/isolated-plugin-frame.md. */
   isolatedFrame?: {
-    create(html: string, options?: { network?: boolean }): Promise<string | null>;
+    create(
+      html: string,
+      options?: { network?: boolean },
+    ): Promise<{ url: string; partition: string } | null>;
     release(url: string): Promise<void>;
   };
   recipientConsent?: (

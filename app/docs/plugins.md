@@ -846,29 +846,45 @@ contract on both. A `srcdoc` iframe inherits its embedder's CSP. Neither the dae
 adds a `Content-Security-Policy` header to the app page would also bind the frame and block them.
 The packaged desktop app does set one, so there the document is served by the isolated frame
 below. It has no network unless you pass `csp` domains, and then the page reaches those domains
-over `https:` and `wss:`, never this computer or its networks.
+over `https:` and `wss:`, never this computer or its networks, and it cannot use WebRTC.
 
-### Isolated frame for a plugin's own iframe
+### Isolated frame for a plugin's own document
 
-A plugin that manages an `<iframe>` itself and needs the document's scripts to run in the desktop
-app asks for an address instead of setting `srcdoc`:
+`HtmlFrame` uses the isolated frame by itself, so a plugin that shows a document with it needs
+nothing more. A plugin that manages the view itself and needs the document's scripts to run in the
+desktop app asks for a ticket instead of setting `srcdoc`. The document is shown in a separate
+`<webview>` of the desktop app, not in an `<iframe>` of the app's page:
 
 ```ts
 const frame = window.ambleDesktop?.isolatedFrame; // absent in browsers and older desktop apps
 // `network` only if the document needs the internet; leave it out otherwise.
-const url = frame ? await frame.create(html, { network: true }) : null;
-if (url) iframe.src = url;
-else iframe.srcdoc = html;
+const ticket = frame ? await frame.create(html, { network: true }) : null;
+if (ticket) {
+  const view = document.createElement("webview");
+  view.setAttribute("partition", ticket.partition); // before the address
+  view.addEventListener("ipc-message", (event) => {
+    if (event.channel === "lyre:isolated-frame:message") onPageMessage(event.args[0]); // JSON text
+    if (event.channel === "lyre:isolated-frame:loaded") onLoaded();
+  });
+  view.setAttribute("src", ticket.url);
+  container.append(view);
+  // to the page, as JSON text: view.send("lyre:isolated-frame:message", JSON.stringify(message))
+} else {
+  iframe.srcdoc = html;
+}
 // when the document is replaced or the view closes
-if (url) await frame?.release(url);
+if (ticket) await frame?.release(ticket.url);
 ```
 
-The page runs with an opaque origin: no navigation, popups, storage or access to Amble. Inline
-scripts, `eval`, styles and `data:`/`blob:` resources work. By default it has no network. With
-`network: true` it can use `https:` and `wss:` on the public internet, but not plain `http:`, and
-nothing on this computer or its networks. WebRTC is the one exception in both cases: it is not
-blocked. Talk to it with `postMessage`, and treat everything it
-sends as untrusted. Design and limits:
+The desktop accepts only a web view for a document the same window registered, in the session
+`create` named, and replaces every setting you pass with its own. The page runs with an opaque
+origin: no navigation, popups, storage or access to Amble. Inline scripts, `eval`, styles and
+`data:`/`blob:` resources work. By default it has no network. With `network: true` it can use
+`https:` and `wss:` on the public internet, but not plain `http:`, and nothing on this computer or
+its networks. WebRTC is switched off for the web view by the desktop, whichever the network
+setting: a page cannot open peer-to-peer connections to anywhere. The page's own
+`parent.postMessage` reaches `ipc-message`; treat everything it sends as untrusted. Messages are
+JSON text, at most 4 MiB each way, as with `HtmlFrame`. Design and limits:
 [isolated-plugin-frame.md](decisions/isolated-plugin-frame.md).
 
 ## Contribute buttons

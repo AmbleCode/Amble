@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { rendererContentSecurityPolicy } from "../../safety/renderer-security/index.js";
 import {
@@ -7,6 +9,12 @@ import {
 } from "./electron.js";
 import {
   createIsolatedFrameStore,
+  hostPage,
+  hostPagePolicy,
+  HOST_PAGE_SCRIPT_HASH,
+  ISOLATED_FRAME_LOADED_CHANNEL,
+  ISOLATED_FRAME_MESSAGE_CHANNEL,
+  ISOLATED_FRAME_PARTITIONS,
   isAllowedFrameRequest,
   isPublicAddress,
   isRefusedFrameNavigation,
@@ -115,27 +123,43 @@ describe("the document store", () => {
   });
 });
 
-describe("who may open a frame", () => {
-  function setup() {
-    const handlers = new Map<string, (event: never, value: unknown) => unknown>();
-    const frames = setupIsolatedFrames({
-      ipcMain: { handle: (channel, run) => void handlers.set(channel, run as never) },
-      appOrigin: "paseo://app",
-      warn: vi.fn(),
-    });
-    const mainFrame = { url: "paseo://app/design" };
-    const contents = { id: 7, mainFrame, on: vi.fn(), once: vi.fn() };
-    frames.attach(contents as never);
-    const call = (channel: string, value: unknown, sender: unknown, senderFrame: unknown) =>
-      handlers.get(channel)!({ sender, senderFrame } as never, value);
-    return { call, contents, mainFrame };
-  }
+function setup() {
+  const handlers = new Map<string, (...args: never[]) => unknown>();
+  const frames = setupIsolatedFrames({
+    ipcMain: { handle: (channel, run) => void handlers.set(channel, run as never) },
+    app: { on: vi.fn() },
+    appOrigin: "paseo://app",
+    warn: vi.fn(),
+    guestPreloadPath: "/app/guest-preload.js",
+  });
+  const mainFrame = { url: "paseo://app/design" };
+  const contents = { id: 7, mainFrame, on: vi.fn(), once: vi.fn() };
+  frames.attach(contents as never);
+  const call = (
+    channel: string,
+    value: unknown,
+    sender: unknown,
+    senderFrame: unknown,
+    options?: unknown,
+  ) =>
+    (handlers.get(channel) as (...args: unknown[]) => unknown)(
+      { sender, senderFrame },
+      value,
+      options,
+    );
+  return { call, contents, mainFrame, frames };
+}
 
+describe("who may open a frame", () => {
   it("answers the app window's top frame only", () => {
     const { call, contents, mainFrame } = setup();
-    const url = call(ISOLATED_FRAME_CREATE_CHANNEL, "x", contents, mainFrame) as string;
-    expect(url).toMatch(/^paseo:\/\/app\/isolated-frame\//u);
-    const child = { url };
+    const ticket = call(ISOLATED_FRAME_CREATE_CHANNEL, "x", contents, mainFrame) as {
+      url: string;
+      partition: string;
+    };
+    expect(ticket.url).toMatch(/^paseo:\/\/app\/isolated-frame-host\//u);
+    expect(ticket.partition).toBe(ISOLATED_FRAME_PARTITIONS.closed);
+    const child = { url: ticket.url };
     for (const channel of [ISOLATED_FRAME_CREATE_CHANNEL, ISOLATED_FRAME_RELEASE_CHANNEL]) {
       expect(() => call(channel, "x", contents, child)).toThrow("PLUGIN_FRAME_REFUSED");
       expect(() => call(channel, "x", { mainFrame }, mainFrame)).toThrow("PLUGIN_FRAME_REFUSED");
@@ -146,6 +170,131 @@ describe("who may open a frame", () => {
     const { call, contents, mainFrame } = setup();
     mainFrame.url = "http://localhost:8081/";
     expect(call(ISOLATED_FRAME_CREATE_CHANNEL, "x", contents, mainFrame)).toBeNull();
+  });
+});
+
+describe("attaching a web view", () => {
+  function opened(options: { network?: boolean } = {}) {
+    const { call, contents, mainFrame, frames } = setup();
+    const ticket = call(ISOLATED_FRAME_CREATE_CHANNEL, "x", contents, mainFrame) as {
+      url: string;
+      partition: string;
+    };
+    const networkTicket = options.network
+      ? (call(ISOLATED_FRAME_CREATE_CHANNEL, "x", contents, mainFrame, { network: true }) as never)
+      : null;
+    return { frames, ticket, networkTicket, contents };
+  }
+
+  it("admits a web view for a document its own window registered, in the session for its mode", () => {
+    const { frames, ticket } = opened();
+    expect(frames.allowAttach(7, { src: ticket.url, partition: ticket.partition })).toBe(true);
+    // Another window's, a session of the other mode, another address, an extra part: all refused.
+    expect(frames.allowAttach(8, { src: ticket.url, partition: ticket.partition })).toBe(false);
+    expect(
+      frames.allowAttach(7, { src: ticket.url, partition: ISOLATED_FRAME_PARTITIONS.network }),
+    ).toBe(false);
+    expect(frames.allowAttach(7, { src: ticket.url, partition: "persist:browser" })).toBe(false);
+    expect(frames.allowAttach(7, { src: `${ticket.url}?x=1`, partition: ticket.partition })).toBe(
+      false,
+    );
+    expect(
+      frames.allowAttach(7, {
+        src: ticket.url.replace("isolated-frame-host", "isolated-frame"),
+        partition: ticket.partition,
+      }),
+    ).toBe(false);
+    expect(
+      frames.allowAttach(7, { src: "https://example.com/", partition: ticket.partition }),
+    ).toBe(false);
+    expect(frames.allowAttach(7, { partition: ticket.partition })).toBe(false);
+  });
+
+  it("replaces what the page asked for with a sandboxed web view that has only the relay preload", () => {
+    const { frames, ticket } = opened();
+    const webPreferences: Record<string, unknown> = {
+      nodeIntegration: true,
+      nodeIntegrationInSubFrames: true,
+      sandbox: false,
+      contextIsolation: false,
+      webSecurity: false,
+      webviewTag: true,
+      preload: "/evil.js",
+    };
+    const params: Record<string, string> = {
+      src: ticket.url,
+      partition: ticket.partition,
+      preload: "/evil.js",
+      allowpopups: "true",
+      nodeintegration: "true",
+      disablewebsecurity: "true",
+      webpreferences: "nodeIntegration=yes",
+    };
+    frames.configureAttach(webPreferences as never, params);
+    expect(params).toEqual({ src: ticket.url, partition: ticket.partition });
+    expect(webPreferences).toMatchObject({
+      nodeIntegration: false,
+      nodeIntegrationInSubFrames: false,
+      sandbox: true,
+      contextIsolation: true,
+      webSecurity: true,
+      webviewTag: false,
+      preload: "/app/guest-preload.js",
+    });
+  });
+});
+
+describe("the host page", () => {
+  const origin = "paseo://app";
+
+  it("is built from a registered document and nothing else", () => {
+    const store = createIsolatedFrameStore();
+    const path = store.create(1, "<p>x</p>");
+    const id = path.slice(path.lastIndexOf("/") + 1);
+    const response = store.respondHost(`/isolated-frame-host/${id}`, origin)!;
+    expect(response.status).toBe(200);
+    expect(store.respondHost("/isolated-frame-host/unknown", origin)!.status).toBe(404);
+    expect(store.respondHost("/index.html", origin)).toBeNull();
+    expect(store.ownerOf(path)).toBe(1);
+    expect(hostPage(id)).toContain(`src="/isolated-frame/${id}"`);
+    expect(hostPage(id)).toContain('sandbox="allow-scripts allow-forms"');
+    expect(hostPage('"><script>x</script>')).toContain('src="/isolated-frame/invalid"');
+  });
+
+  it("runs only its own script, and frames only documents", () => {
+    const page = hostPage("0123456789abcdef");
+    const script = /<script>([\s\S]*)<\/script>/u.exec(page)![1]!;
+    expect(HOST_PAGE_SCRIPT_HASH).toBe(
+      `sha256-${createHash("sha256").update(script).digest("base64")}`,
+    );
+    const policy = hostPagePolicy(origin);
+    expect(policy).toContain(`script-src '${HOST_PAGE_SCRIPT_HASH}'`);
+    expect(policy).toContain("default-src 'none'");
+    expect(policy).toContain(`frame-src ${origin}/isolated-frame/`);
+    expect(policy).not.toContain("script-src *");
+    expect(policy).not.toContain("unsafe-eval");
+  });
+
+  it("has a preload that needs nothing but electron, so it runs sandboxed", () => {
+    const source = readFileSync(new URL("./guest-preload.ts", import.meta.url), "utf8");
+    const imports = [...source.matchAll(/(?:from|require\()\s*["']([^"']+)["']/gu)].map(
+      (match) => match[1],
+    );
+    expect(imports).toEqual(["electron"]);
+    expect(source).toContain("exposeInMainWorld");
+    expect(source).not.toMatch(/nodeIntegration|process\.|require\(/u);
+  });
+
+  it("keeps the preload's channel names in step with the app's", () => {
+    const source = readFileSync(new URL("./guest-preload.ts", import.meta.url), "utf8");
+    expect(source).toContain(`"${ISOLATED_FRAME_MESSAGE_CHANNEL}"`);
+    expect(source).toContain(`"${ISOLATED_FRAME_LOADED_CHANNEL}"`);
+    const app = readFileSync(
+      new URL("../../../../../app/src/html-frame/desktop-frame.tsx", import.meta.url),
+      "utf8",
+    );
+    expect(app).toContain(`"${ISOLATED_FRAME_MESSAGE_CHANNEL}"`);
+    expect(app).toContain(`"${ISOLATED_FRAME_LOADED_CHANNEL}"`);
   });
 });
 

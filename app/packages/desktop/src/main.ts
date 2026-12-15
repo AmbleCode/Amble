@@ -935,9 +935,19 @@ protocol.registerSchemesAsPrivileged([
 ]);
 const isolatedFrames = setupIsolatedFrames({
   ipcMain,
+  app,
   appOrigin: `${APP_SCHEME}://app`,
   warn: (message) => log.warn(message),
+  guestPreloadPath: path.join(
+    __dirname,
+    "features",
+    "plugin-inventory",
+    "isolated-frame",
+    "guest-preload.js",
+  ),
 });
+// The WebRTC policy of a preview frame's web view must be in force before it first navigates.
+app.on("web-contents-created", (_event, contents) => isolatedFrames.configureGuest(contents));
 
 // ---------------------------------------------------------------------------
 // Window creation
@@ -1052,8 +1062,17 @@ function applyMainWindowWebviewAttachPolicy(input: {
   params: Record<string, string>;
   isAllowedBrowserPartition(partition: string): boolean;
   allowPrivatePreview(params: Record<string, string>): boolean;
+  /** A preview document's own web view: replaces whatever the page asked for, and nothing else runs. */
+  isolatedFrame: {
+    allow(params: Record<string, string>): boolean;
+    configure(webPreferences: Electron.WebPreferences, params: Record<string, string>): void;
+  };
 }): void {
   const { event, webPreferences, params } = input;
+  if (input.isolatedFrame.allow(params)) {
+    input.isolatedFrame.configure(webPreferences, params);
+    return;
+  }
   const ideAttach = isAllowedIdeViewAttach(params);
   if (
     !ideAttach &&
@@ -1213,9 +1232,14 @@ async function createWindow(
         browserProxy.manager.isAllowedHostPartition(partition),
       allowPrivatePreview: (candidate) =>
         allowPrivatePreviewAttach(mainWindow.webContents.id, candidate),
+      isolatedFrame: {
+        allow: (candidate) => isolatedFrames.allowAttach(mainWindow.webContents.id, candidate),
+        configure: (prefs, candidate) => isolatedFrames.configureAttach(prefs, candidate),
+      },
     });
   });
   mainWindow.webContents.on("did-attach-webview", (_event, contents) => {
+    if (isolatedFrames.isGuest(contents)) return;
     if (isIdeViewGuest(contents)) {
       configureIdeViewGuest(contents);
       return;
@@ -1532,14 +1556,12 @@ async function bootstrap(): Promise<void> {
     // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
     downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
   });
-  isolatedFrames.guardRequests(session.defaultSession);
+  await isolatedFrames.prepareSessions((partition) => session.fromPartition(partition));
   protocol.handle(APP_SCHEME, (request) => {
     const { pathname, search, hash } = new URL(request.url);
     const decodedPath = decodeURIComponent(pathname);
     const runtimeFile = addonRuntime.respond(decodedPath);
     if (runtimeFile) return runtimeFile;
-    const isolatedFrame = isolatedFrames.respond(decodedPath);
-    if (isolatedFrame) return isolatedFrame;
 
     // Chromium can occasionally request the exported entrypoint directly.
     // Canonicalize it back to the route URL so Expo Router sees `/`, not `/index.html`.
