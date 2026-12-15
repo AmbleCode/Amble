@@ -13,6 +13,7 @@ import { PENDING_INPUT_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 import { parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import { CodexAccountTransfer, type CodexAccountTransferHost } from "./codex/account-transfer.js";
 import { CodexSessionInspection } from "./codex/session-inspection.js";
 import { CodexGoalWorkflow, promptTaskMode, type CodexGoalHost } from "./codex/goal-workflow.js";
 import { codexNativeMcpStatus } from "../../../features/diagnostics/tool-connection-diagnostics/index.js";
@@ -33,7 +34,6 @@ import {
   codexAccountHistoryImages,
   codexAccountHistoryImageItems,
   type CodexAccountHistoryImage,
-  assertCodexAccountRolloutTransferable,
   type CodexAccountHistoryEntry,
   applyCodexRemoteInferenceRequest,
   applyCodexManagerRequest,
@@ -4041,6 +4041,8 @@ export class CodexAppServerAgentSession implements AgentSession {
   private startup: CodexSessionStartup | null = null;
   private readonly startupByClient = new WeakMap<CodexAppServerClient, CodexSessionStartup>();
   private hydratedAccountForkThreadId: string | null = null;
+  // Amble: continuing another account's conversation lives in codex/account-transfer.ts.
+  private readonly transfer = new CodexAccountTransfer(this.transferHost());
   private accountRecovery: CodexAccountRecovery | null = null;
   private closed = false;
   private collaborationModes: Array<{
@@ -4131,6 +4133,74 @@ export class CodexAppServerAgentSession implements AgentSession {
       // Resuming can start a goal before the caller receives the session.
       if (this.initialResumePurpose === "interactive") this.startupEvents = [];
     }
+  }
+
+  private transferHost(): CodexAccountTransferHost<CodexAccountRecovery> {
+    return {
+      client: () => this.client,
+      threadId: () => this.currentThreadId,
+      setThreadId: (threadId) => {
+        this.currentThreadId = threadId;
+      },
+      isClosed: () => this.closed,
+      codexHome: () => this.codexHome,
+      cwd: () => this.config.cwd,
+      resumeHandle: () => this.resumeHandle,
+      resolveContinuation: () => this.deps.resolveContinuation,
+      customProvider: () => this.deps.customCodexConfig ?? undefined,
+      selectedThreadDefaults: () => this.selectedAccountThreadDefaults,
+      turnStartTimeoutMs: TURN_START_TIMEOUT_MS,
+      initializeParams: () => buildCodexAppServerInitializeParams(),
+      isAlreadyUnarchived: (error, threadId) => isCodexAlreadyUnarchivedError(error, threadId),
+      recovery: () => this.accountRecovery,
+      assertActive: (recovery) => this.assertAccountRecoveryActive(recovery),
+      timeout: (recovery) => this.accountRecoveryTimeout(recovery),
+      createClient: (home, recovery) => this.createStartupClient(home, recovery),
+      ownClient: (client, recovery) => this.ownRecoveryClient(client, recovery),
+      disposeClient: (client, recovery) => this.disposeRecoveryClient(client, recovery),
+      applyDefaultModel: () => this.applyDefaultModelAndThinking(),
+      threadStartParams: (model) => this.buildThreadStartRequest(model).params,
+      forkSettings: () => ({
+        preset: MODE_PRESETS[this.currentMode] ?? MODE_PRESETS[DEFAULT_CODEX_MODE_ID],
+        cwd: this.config.cwd,
+        serviceTier: this.serviceTier,
+        thinkingOptionId: this.config.thinkingOptionId,
+      }),
+      stageHistory: async (client, historyClient, threadId, recovery) => {
+        this.stagedHistory = await this.readThreadHistory(
+          client,
+          historyClient,
+          threadId,
+          recovery,
+        );
+      },
+      stagedTimeline: () => this.stagedHistory?.timeline ?? [],
+      adoptFork: (threadId, response) => {
+        this.currentThreadId = threadId;
+        // Codex writes a forked thread's rollout when it forks it, even before any turn.
+        this.savedThreadId = threadId;
+        this.hydratedAccountForkThreadId = threadId;
+        this.rememberResolvedSandboxPolicy(response);
+        this.observeRuntimeThreadResponse(response, threadId);
+        this.deferredMcpThreadResume = false;
+        this.cachedRuntimeInfo = null;
+        this.refreshResolvedCollaborationMode();
+      },
+      carryHistory: (history, images) => {
+        this.accountHistory = history;
+        this.accountHistoryImages = codexAccountHistoryImages(history, [
+          ...this.accountHistoryImages,
+          ...images,
+        ]);
+        this.accountContextPending = true;
+      },
+      ensureThread: () => this.ensureThread(),
+      threadReplaced: () => {
+        this.refreshResolvedCollaborationMode();
+        this.cachedRuntimeInfo = null;
+      },
+      debug: (details, message) => this.logger.debug(details, message),
+    };
   }
 
   private inspectionHost(): ConstructorParameters<typeof CodexSessionInspection>[0] {
@@ -4237,7 +4307,7 @@ export class CodexAppServerAgentSession implements AgentSession {
       canceled: false,
       lateChildCleanups: [],
       crossHomeAdmissionPending:
-        this.initialResumePurpose !== "history" && this.hasCrossHomeContinuation(),
+        this.initialResumePurpose !== "history" && this.transfer.isCrossHome(),
       crossHomeAdmissionDeadline: Date.now() + TURN_START_TIMEOUT_MS,
       clients: new Set(),
       operationFinished: new Promise<void>((resolve) => {
@@ -4262,7 +4332,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   }
 
   private async establishConnection(): Promise<void> {
-    if (this.initialResumePurpose !== "history" && this.hasCrossHomeContinuation()) {
+    if (this.initialResumePurpose !== "history" && this.transfer.isCrossHome()) {
       await this.withAccountRecovery(() => this.establishConnectionForCurrentAccount());
       return;
     }
@@ -4292,7 +4362,7 @@ export class CodexAppServerAgentSession implements AgentSession {
   ): ((error: unknown) => unknown) | null {
     return recovery ||
       this.startup?.crossHomeAdmissionPending ||
-      (this.initialResumePurpose === "history" && this.hasCrossHomeContinuation())
+      (this.initialResumePurpose === "history" && this.transfer.isCrossHome())
       ? keySwitchErrorDiagnostic
       : null;
   }
@@ -4312,7 +4382,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     const client = new CodexAppServerClient(child, this.logger, () => this.traceContext(), {
       ownsProcessGroup: ownedProcessGroupChildren.has(child),
     });
-    if (this.hasCrossHomeContinuation()) client.setSetupDiagnostic(keySwitchErrorDiagnostic);
+    if (this.transfer.isCrossHome()) client.setSetupDiagnostic(keySwitchErrorDiagnostic);
     if (startup) {
       startup.clients.add(client);
       this.startupByClient.set(client, startup);
@@ -4386,7 +4456,7 @@ export class CodexAppServerAgentSession implements AgentSession {
           const client = new CodexAppServerClient(child, this.logger, () => this.traceContext(), {
             ownsProcessGroup: ownedProcessGroupChildren.has(child),
           });
-          if (this.hasCrossHomeContinuation()) client.setSetupDiagnostic(keySwitchErrorDiagnostic);
+          if (this.transfer.isCrossHome()) client.setSetupDiagnostic(keySwitchErrorDiagnostic);
           if (startup) {
             startup.clients.add(client);
             this.startupByClient.set(client, startup);
@@ -4440,7 +4510,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     // Account-bound startup keeps its own ownership of the spawned process until it
     // closes; ordinary startup goes through the shared per-state-dir lane.
     const accountBound = Boolean(
-      recovery || this.startup?.crossHomeAdmissionPending || this.hasCrossHomeContinuation(),
+      recovery || this.startup?.crossHomeAdmissionPending || this.transfer.isCrossHome(),
     );
     let client: CodexAppServerClient;
     let startedInitialized: unknown;
@@ -4544,7 +4614,7 @@ export class CodexAppServerAgentSession implements AgentSession {
         if (this.hydratedAccountForkThreadId !== this.currentThreadId) {
           // A conversation continued from another account reads its rows from the
           // original account at once; other history is read when it is replayed.
-          if (this.hasCrossHomeContinuation() && !this.accountContextPending) {
+          if (this.transfer.isCrossHome() && !this.accountContextPending) {
             this.stagedHistory = await this.readThreadHistory(this.client);
           }
           // A delayed import resume reads the thread's model before any default applies.
@@ -5058,7 +5128,7 @@ export class CodexAppServerAgentSession implements AgentSession {
 
   private async readArchivedHistory(): Promise<CodexThreadHistory> {
     const startup = this.startup;
-    const origin = await this.originContinuation();
+    const origin = await this.transfer.origin();
     this.assertStartupActive(startup);
     const { client } = await this.startAppServerClient(origin?.home, null);
     try {
@@ -5089,7 +5159,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.assertAccountRecoveryActive(recovery);
     if (!client || !threadId) return { timeline: [], providerSubagentEvents: [] };
     if (!fallbackClient) {
-      const origin = await this.originContinuation();
+      const origin = await this.transfer.origin();
       this.assertAccountRecoveryActive(recovery);
       if (origin) {
         const { client: historyClient } = await this.startAppServerClient(origin.home, recovery);
@@ -5330,50 +5400,8 @@ export class CodexAppServerAgentSession implements AgentSession {
     return histories;
   }
 
-  private hasCrossHomeContinuation(): boolean {
-    const originHomeKey =
-      this.currentThreadId === this.resumeHandle?.sessionId
-        ? this.resumeHandle.metadata?.codexHomeKey
-        : undefined;
-    return typeof originHomeKey === "string" && originHomeKey !== codexHomeKey(this.codexHome);
-  }
-
-  private async originContinuation() {
-    const originHomeKey =
-      this.currentThreadId === this.resumeHandle?.sessionId
-        ? this.resumeHandle.metadata?.codexHomeKey
-        : undefined;
-    const crossHome =
-      typeof originHomeKey === "string" && originHomeKey !== codexHomeKey(this.codexHome);
-    if (!crossHome || !this.currentThreadId) return null;
-    if (!this.deps.resolveContinuation)
-      throw new SafeCodexAccountError(
-        "CODEX_ACCOUNT_CONTINUATION_UNAVAILABLE: The original account's conversation is unavailable.",
-      );
-    try {
-      return await this.deps.resolveContinuation({
-        homeKey: originHomeKey,
-        threadId: this.currentThreadId,
-        cwd: this.config.cwd,
-      });
-    } catch (error) {
-      throw codexAccountFailure(
-        "CODEX_ACCOUNT_CONTINUATION_UNAVAILABLE: The original account's conversation is unavailable. Restore the original account and retry.",
-        error,
-      );
-    }
-  }
-
-  private async requireOriginContinuation(): Promise<
-    Awaited<ReturnType<CodexContinuationResolver>>
-  > {
-    const origin = await this.originContinuation();
-    if (!origin) throw new SafeCodexAccountError("CODEX_ACCOUNT_CONTINUATION_UNAVAILABLE");
-    return origin;
-  }
-
   private async ensureThreadLoaded(): Promise<void> {
-    if (this.hasCrossHomeContinuation() && !this.accountRecovery) {
+    if (this.transfer.isCrossHome() && !this.accountRecovery) {
       await this.withAccountRecovery(() => this.loadThreadForCurrentAccount());
     } else {
       await this.loadThreadForCurrentAccount();
@@ -5399,17 +5427,17 @@ export class CodexAppServerAgentSession implements AgentSession {
       cwd: this.config.cwd ?? null,
       excludeTurns: true,
     };
-    const origin = await this.originContinuation();
+    const origin = await this.transfer.origin();
     this.assertAccountRecoveryActive(recovery);
     if (origin) {
       params.path = origin.path;
       // A CLI account must not retain a custom API provider recorded by another route.
       if (!this.deps.customCodexConfig) params.modelProvider = "openai";
-      if (await this.requiresAccountHistoryHandoff(origin)) {
-        await this.withAccountRecovery(() => this.restoreAccountConversation(origin));
+      if (await this.transfer.requiresHistoryHandoff(origin)) {
+        await this.withAccountRecovery(() => this.transfer.restore(origin));
         return;
       }
-      this.requireSelectedAccountThreadDefaults();
+      this.transfer.requireSelectedDefaults();
     }
     const developerInstructions = this.threadDeveloperInstructions();
     if (developerInstructions) {
@@ -5667,9 +5695,9 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (isArchivedCodexThreadResumeError(error, threadId)) {
       let originRevalidated = !origin;
       try {
-        await this.unarchiveContinuation(threadId, origin);
+        await this.transfer.unarchive(threadId, origin);
         if (origin) {
-          origin = await this.requireOriginContinuation();
+          origin = await this.transfer.requireOrigin();
           originRevalidated = true;
           params.path = origin.path;
         }
@@ -5698,7 +5726,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     }
     if (origin) {
       try {
-        await this.restoreAccountConversation(origin);
+        await this.transfer.restore(origin);
         return;
       } catch {
         this.assertAccountRecoveryActive(recovery);
@@ -5719,286 +5747,6 @@ export class CodexAppServerAgentSession implements AgentSession {
         error,
       );
     throw new Error(`Failed to resume Codex thread ${threadId}: ${message}`, { cause: error });
-  }
-
-  private async restoreAccountConversation(
-    origin: Awaited<ReturnType<CodexContinuationResolver>>,
-  ): Promise<void> {
-    this.assertAccountRecoveryActive();
-    this.requireSelectedAccountThreadDefaults();
-    if (await this.forkAccountConversation(origin)) return;
-    this.assertAccountRecoveryActive();
-    await this.startAccountConversationWithHistory(origin);
-  }
-
-  private async forkAccountConversation(
-    origin: Awaited<ReturnType<CodexContinuationResolver>>,
-  ): Promise<boolean> {
-    if (!this.client || !this.currentThreadId) return false;
-    const previousThread = this.currentThreadId;
-    const recovery = this.accountRecovery;
-    try {
-      // The resolver has already checked the native home, thread and project.
-      // Fork through the selected account so native history (including images,
-      // compaction and tools) survives without rewriting the original rollout.
-      const model = await this.applyDefaultModelAndThinking();
-      this.assertAccountRecoveryActive(recovery);
-      const { params } = this.buildThreadStartRequest(model);
-      this.applyAccountForkOverrides(params);
-      const response = parseCodexThreadForkResponse(
-        await this.client.request(
-          "thread/fork",
-          {
-            ...params,
-            threadId: previousThread,
-            path: origin.path,
-            modelProvider: this.deps.customCodexConfig?.model_provider ?? "openai",
-            excludeTurns: true,
-            // Carry any native goal without starting work before hydration and
-            // the replacement session's existing admitted user-turn path.
-            deferGoalContinuation: true,
-          },
-          this.accountRecoveryTimeout() ?? TURN_START_TIMEOUT_MS,
-        ),
-      );
-      if (!response.thread.id || response.thread.id === previousThread)
-        throw new Error("Codex did not return a new account thread");
-      // Hydrate the candidate without exposing it through describePersistence.
-      this.stagedHistory = await this.readThreadHistory(
-        this.client,
-        this.client,
-        response.thread.id,
-      );
-      this.assertAccountRecoveryActive(recovery);
-      this.currentThreadId = response.thread.id;
-      // Codex writes a forked thread's rollout when it forks it, even before any turn.
-      this.savedThreadId = response.thread.id;
-      this.hydratedAccountForkThreadId = response.thread.id;
-      this.rememberResolvedSandboxPolicy(response);
-      this.observeRuntimeThreadResponse(response, this.currentThreadId);
-      this.deferredMcpThreadResume = false;
-      this.cachedRuntimeInfo = null;
-      this.refreshResolvedCollaborationMode();
-      return true;
-    } catch {
-      this.assertAccountRecoveryActive(recovery);
-      // Older runtimes and account policies can reject forks. Preserve the
-      // existing checked text/image transfer and its explicit recovery errors.
-      this.currentThreadId = this.closed ? null : previousThread;
-      this.logger.debug(
-        { threadId: previousThread, errorCode: "CODEX_ACCOUNT_RESUME_FAILED" },
-        "Native account fork unavailable; checking saved history transfer",
-      );
-      return false;
-    }
-  }
-
-  private requireSelectedAccountThreadDefaults(): Record<string, unknown> {
-    if (!this.selectedAccountThreadDefaults)
-      throw redactedCodexAccountError(
-        "CODEX_ACCOUNT_RESUME_FAILED: The selected account configuration is unavailable. Restore the original account and retry.",
-      );
-    return this.selectedAccountThreadDefaults;
-  }
-
-  private accountInstructionOverride(
-    source: Record<string, unknown>,
-    key: string,
-    fallbackSource: Record<string, unknown>,
-    fallbackKey: string,
-  ): string {
-    if (typeof source[key] === "string") return source[key] as string;
-    if (typeof fallbackSource[fallbackKey] === "string")
-      return fallbackSource[fallbackKey] as string;
-    return "";
-  }
-
-  private applyAccountForkOverrides(params: Record<string, unknown>): void {
-    // Installed ThreadForkParams calls these configuration overrides and makes
-    // permissions/sandbox mutually exclusive. Omission can retain source state.
-    const selected = this.requireSelectedAccountThreadDefaults();
-    const config = { ...toObjectRecord(params.config) };
-    const preset = MODE_PRESETS[this.currentMode] ?? MODE_PRESETS[DEFAULT_CODEX_MODE_ID];
-    const explicitSandbox = params.sandbox ?? config.sandbox_mode;
-    const profile = nonEmptyString(selected.default_permissions);
-    params.approvalPolicy =
-      params.approvalPolicy ??
-      config.approval_policy ??
-      selected.approval_policy ??
-      preset.approvalPolicy;
-    params.approvalsReviewer =
-      params.approvalsReviewer ??
-      config.approvals_reviewer ??
-      selected.approvals_reviewer ??
-      preset.approvalsReviewer;
-    if (!explicitSandbox && profile) {
-      params.permissions = profile;
-      delete params.sandbox;
-      config.default_permissions = profile;
-      if (selected.permissions !== undefined) config.permissions = selected.permissions;
-    } else {
-      params.sandbox = explicitSandbox ?? selected.sandbox_mode ?? preset.sandbox;
-      delete params.permissions;
-      config.sandbox_mode = params.sandbox;
-    }
-    config.sandbox_workspace_write =
-      config.sandbox_workspace_write ?? selected.sandbox_workspace_write ?? {};
-    config.approval_policy = params.approvalPolicy;
-    config.approvals_reviewer = params.approvalsReviewer;
-    params.baseInstructions = this.accountInstructionOverride(
-      config,
-      "instructions",
-      selected,
-      "instructions",
-    );
-    params.developerInstructions = this.accountInstructionOverride(
-      params,
-      "developerInstructions",
-      selected,
-      "developer_instructions",
-    );
-    params.runtimeWorkspaceRoots = [this.config.cwd];
-    params.serviceTier = this.serviceTier ?? "default";
-    if (this.config.thinkingOptionId) config.model_reasoning_effort = this.config.thinkingOptionId;
-    params.config = config;
-  }
-
-  private async requiresAccountHistoryHandoff(
-    origin: Awaited<ReturnType<CodexContinuationResolver>>,
-  ): Promise<boolean> {
-    if (!this.client || !origin.creatorAccountId) return false;
-    // Creator-owned subscription threads require a fresh native context on an API route.
-    if (this.deps.customCodexConfig) return true;
-    let account: Record<string, unknown> | undefined;
-    let limits: Record<string, unknown> | undefined;
-    try {
-      account = toObjectRecord(
-        await this.client.request("account/read", { refreshToken: false }, 15_000),
-      );
-      limits = toObjectRecord(await this.client.request("account/rateLimits/read", {}, 15_000));
-    } catch (error) {
-      throw codexAccountFailure(
-        "CODEX_ACCOUNT_HISTORY_UNAVAILABLE: Verify the selected account and retry switching.",
-        error,
-      );
-    }
-    if (
-      toObjectRecord(account?.account)?.type !== "chatgpt" ||
-      typeof limits?.accountId !== "string"
-    )
-      throw new SafeCodexAccountError(
-        "CODEX_ACCOUNT_HISTORY_UNAVAILABLE: Verify the selected account and retry switching.",
-      );
-    return limits.accountId !== origin.creatorAccountId;
-  }
-
-  private async unarchiveContinuation(
-    threadId: string,
-    origin: Awaited<ReturnType<CodexContinuationResolver>> | null,
-  ): Promise<void> {
-    const recovery = this.accountRecovery;
-    this.assertAccountRecoveryActive(recovery);
-    const sourceClient = origin
-      ? await this.createStartupClient(origin.home, recovery)
-      : this.client;
-    if (!sourceClient) return;
-    this.ownRecoveryClient(sourceClient, recovery);
-    try {
-      this.assertAccountRecoveryActive(recovery);
-      if (origin) {
-        await sourceClient.request(
-          "initialize",
-          buildCodexAppServerInitializeParams(),
-          this.accountRecoveryTimeout(recovery),
-        );
-        this.assertAccountRecoveryActive(recovery);
-        sourceClient.notify("initialized", {});
-      }
-      try {
-        await sourceClient.request(
-          "thread/unarchive",
-          { threadId },
-          this.accountRecoveryTimeout(recovery),
-        );
-      } catch (error) {
-        if (!isCodexAlreadyUnarchivedError(error, threadId)) throw error;
-      }
-    } finally {
-      if (origin) await this.disposeRecoveryClient(sourceClient, recovery);
-    }
-  }
-
-  private async startAccountConversationWithHistory(
-    origin: Awaited<ReturnType<CodexContinuationResolver>>,
-  ): Promise<void> {
-    const recovery = this.accountRecovery;
-    this.assertAccountRecoveryActive(recovery);
-    const previousThread = this.currentThreadId;
-    const images = await assertCodexAccountRolloutTransferable(origin.path);
-    this.assertAccountRecoveryActive(recovery);
-    // Read through the original account's existing history owner. Never change
-    // rollout ownership, copy credentials, or use Codex's cloud-only history RPC.
-    const historyClient = await this.createStartupClient(origin.home, recovery);
-    try {
-      this.assertAccountRecoveryActive(recovery);
-      await historyClient.request(
-        "initialize",
-        buildCodexAppServerInitializeParams(),
-        this.accountRecoveryTimeout(recovery),
-      );
-      this.assertAccountRecoveryActive(recovery);
-      historyClient.notify("initialized", {});
-      // Current native paginated history is available after loading the thread;
-      // a cold includeTurns read reports list_turns is not supported yet.
-      await historyClient.request(
-        "thread/resume",
-        {
-          threadId: previousThread,
-          path: origin.path,
-          cwd: this.config.cwd,
-          // The source thread may name a saved provider which is absent from
-          // this history process's catalog. The built-in provider needs no
-          // custom configuration and this process never starts an inference turn.
-          modelProvider: "openai",
-        },
-        this.accountRecoveryTimeout() ?? TURN_START_TIMEOUT_MS,
-      );
-      this.assertAccountRecoveryActive(recovery);
-      this.stagedHistory = await this.readThreadHistory(
-        historyClient,
-        historyClient,
-        this.currentThreadId,
-        recovery,
-      );
-    } catch {
-      throw new SafeCodexAccountError(
-        "CODEX_ACCOUNT_HISTORY_UNAVAILABLE: Restore the original account and retry switching this conversation.",
-      );
-    } finally {
-      await this.disposeRecoveryClient(historyClient, recovery);
-    }
-    this.assertAccountRecoveryActive(recovery);
-    const history = this.stagedHistory?.timeline ?? [];
-    codexAccountHistoryInstructions(history);
-    if (!history.length)
-      throw new SafeCodexAccountError(
-        "CODEX_ACCOUNT_HISTORY_UNAVAILABLE: The saved conversation history is unavailable. Restore the original account.",
-      );
-    this.accountHistory = history;
-    this.accountHistoryImages = codexAccountHistoryImages(history, [
-      ...this.accountHistoryImages,
-      ...images,
-    ]);
-    this.accountContextPending = true;
-    this.currentThreadId = null;
-    try {
-      await this.ensureThread();
-      this.refreshResolvedCollaborationMode();
-      this.cachedRuntimeInfo = null;
-    } catch (error) {
-      this.currentThreadId = this.closed ? null : previousThread;
-      throw error;
-    }
   }
 
   private rememberRestoredCollaborationMode(response: unknown): void {
