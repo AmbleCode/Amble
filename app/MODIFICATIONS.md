@@ -2164,6 +2164,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/worktree/commands.ts`
 - `packages/server/src/services/forge-resolver.test.ts`
 - `packages/server/src/services/forge-resolver.ts`
+- `packages/server/src/services/gitea-service.test.ts`
 - `packages/server/src/services/gitea-service.ts`
 - `packages/server/src/services/github-service.test.ts`
 - `packages/server/src/services/github-service.ts`
