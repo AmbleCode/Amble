@@ -2635,6 +2635,7 @@ test("deduplicates concurrent shared-scope discovery and respects discoveryTtlMs
     undefined,
     undefined,
     20_000,
+    0,
     60_000,
   );
 
@@ -2717,6 +2718,7 @@ test("in-flight normal discovery cannot overwrite a newer forceRefresh result", 
     undefined,
     undefined,
     20_000,
+    0,
     60_000,
   );
   registry.register(
@@ -2769,6 +2771,7 @@ test("concurrent forceRefresh discoveries share one forced probe", async () => {
     undefined,
     undefined,
     20_000,
+    0,
     60_000,
   );
   registry.register(
@@ -2830,6 +2833,7 @@ test("refreshing an expired discoveryCache key at capacity does not evict an unr
       usageSession: (id) => sessions.get(id) ?? null,
     },
     20_000,
+    0,
     100,
   );
   registry.register({

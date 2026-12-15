@@ -29,6 +29,9 @@ test("diagnostic finalization failure cannot reject an already delivered request
   server.mainThreadActivity = { begin: () => () => {} };
   // Structural base: every session message first consults the connected-host link.
   (server as unknown as { hostLinks: Map<object, unknown> }).hostLinks = new Map();
+  (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
+    new Map();
+  (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
   await expect(
     server.dispatchSessionMessage(
       {},
@@ -89,6 +92,9 @@ test.each([100, 500, 900])(
     server.recordRequestLatency = vi.fn();
     server.socketIdentities = new Map();
     (server as unknown as { hostLinks: Map<object, unknown> }).hostLinks = new Map();
+    (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
+      new Map();
+    (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
     // The stall monitor is a class field; a bare prototype object has none.
     server.mainThreadActivity = { begin: () => () => {} };
     await server.dispatchSessionMessage(

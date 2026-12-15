@@ -12483,6 +12483,7 @@ export class Session {
       const search = query
         ? createConversationSearch({
             query,
+            scope: { oneWorkspace: Boolean(request.filter?.workspaceId) },
             cache: this.agentHistoryCache,
             readRecord: (id) => this.agentStorage.get(id),
             resolveProjectId: async (id) =>
