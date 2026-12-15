@@ -1,7 +1,8 @@
 // Behaviour adapted from the agent-importers plugin in
 // NousResearch/hermes-official-plugins (MIT). See legal/licenses/hermes-official-plugins-2fadff8-MIT.txt.
 // Original: agent-importers/importer.py. Changed for Amble: the host scans read-only and
-// returns a reviewable plan; the existing Memory and reviewed setup-import owners perform writes.
+// returns a reviewable plan of skills only; the reviewed setup-import owner performs writes.
+// No memory or guidance file is read or sent.
 import { z } from "zod";
 
 export const AGENT_SETUP_SOURCES = ["claude-code", "codex", "cursor"] as const;
@@ -9,16 +10,11 @@ export const AgentSetupSourceSchema = z.enum(AGENT_SETUP_SOURCES);
 export type AgentSetupSource = z.infer<typeof AgentSetupSourceSchema>;
 
 export const AGENT_SETUP_LIMITS = {
-  memoryEntriesPerSource: 200,
-  memoryEntriesTotal: 400,
   skillsPerSource: 20,
   skillsTotal: 40,
   filesPerSkill: 32,
   maxFileBytes: 128 * 1024,
   maxSkillBytes: 512 * 1024,
-  maxSourceFileBytes: 1024 * 1024,
-  maxEntryChars: 4000,
-  maxEntriesPerFile: 120,
   /** One scan response stays small enough to review on a phone. */
   maxScanBytes: 8 * 1024 * 1024,
 } as const;
@@ -43,16 +39,6 @@ const AgentSetupOriginSchema = z.object({
   path: relativePath,
   heading: z.string().min(1).max(120).nullable(),
 });
-export const AgentSetupMemoryEntrySchema = z.object({
-  id,
-  title: z.string().min(1).max(120),
-  /** Final entry text including its provenance line, as the person will review it. */
-  text: z.string().min(1).max(AGENT_SETUP_LIMITS.maxEntryChars),
-  source: AgentSetupSourceSchema,
-  origin: AgentSetupOriginSchema,
-});
-export type AgentSetupMemoryEntry = z.infer<typeof AgentSetupMemoryEntrySchema>;
-
 export const AgentSetupSkillFileSchema = z.object({
   /** Relative to the skill folder: `SKILL.md`, `references/guide.md`. */
   path: relativePath,
@@ -76,7 +62,7 @@ export const AgentSetupSkillSchema = z.object({
 export type AgentSetupSkill = z.infer<typeof AgentSetupSkillSchema>;
 
 const AgentSetupSkipSchema = z.object({
-  kind: z.enum(["memory", "skill", "file"]),
+  kind: z.enum(["skill", "file"]),
   path: relativePath,
   reason: z.string().min(1).max(200),
 });
@@ -85,7 +71,6 @@ export const AgentSetupSourceReportSchema = z.object({
   found: z.boolean(),
   /** Display location, for example `~/.claude`. */
   location: z.string().min(1).max(80),
-  memory: z.array(AgentSetupMemoryEntrySchema).max(AGENT_SETUP_LIMITS.memoryEntriesPerSource),
   skills: z.array(AgentSetupSkillSchema).max(AGENT_SETUP_LIMITS.skillsPerSource),
   skipped: z.array(AgentSetupSkipSchema).max(200),
 });

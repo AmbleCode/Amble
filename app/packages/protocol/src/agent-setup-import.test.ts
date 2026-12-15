@@ -5,14 +5,6 @@ import {
   AgentSetupScanResultSchema,
 } from "./agent-setup-import.js";
 
-const entry = {
-  id: "a".repeat(64),
-  title: "House style",
-  text: "Prefer small commits.",
-  source: "claude-code" as const,
-  origin: { path: "CLAUDE.md", heading: "House style" },
-};
-
 test("accepts one scan of three known sources and rejects an unknown one", () => {
   expect(
     AgentSetupScanRequestSchema.safeParse({
@@ -37,7 +29,6 @@ test("round-trips a bounded plan and refuses an absolute origin path", () => {
         source: "claude-code",
         found: true,
         location: "~/.claude",
-        memory: [entry],
         skills: [],
         skipped: [{ kind: "file", path: ".credentials.json", reason: "Not read." }],
       },
@@ -56,9 +47,51 @@ test("round-trips a bounded plan and refuses an absolute origin path", () => {
       sources: [
         {
           ...result.sources[0]!,
-          memory: [{ ...entry, origin: { ...entry.origin, path: "C:\\x" } }],
+          skills: [
+            {
+              id: "a".repeat(64),
+              name: "team-review",
+              description: "Review.",
+              source: "claude-code",
+              origin: { path: "C:\\x", heading: null },
+              files: [{ path: "SKILL.md", content: "x" }],
+              omitted: [],
+              blockedReason: null,
+            },
+          ],
         },
       ],
+    }).success,
+  ).toBe(false);
+});
+
+test("a scan result carries no memory field and the schema drops one if sent", () => {
+  const parsed = AgentSetupScanResultSchema.parse({
+    sources: [
+      {
+        source: "codex",
+        found: true,
+        location: "~/.codex",
+        memory: [{ id: "a".repeat(64), title: "t", text: "secret memory" }],
+        skills: [],
+        skipped: [],
+      },
+    ],
+    notices: [],
+  });
+  expect(JSON.stringify(parsed)).not.toContain("memory");
+  expect(
+    AgentSetupScanResultSchema.safeParse({
+      sources: [
+        {
+          source: "codex",
+          found: true,
+          location: "~/.codex",
+          skills: [],
+          skipped: [{ kind: "memory", path: "a", reason: "r" }],
+        },
+      ],
+      notices: [],
     }).success,
   ).toBe(false);
 });
