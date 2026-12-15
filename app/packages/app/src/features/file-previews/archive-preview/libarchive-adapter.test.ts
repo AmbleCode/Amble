@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { expect, test } from "vitest";
-import libarchive from "./decoder/libarchive.cjs";
+import { libarchive } from "libarchive-wasm";
 import { openLibarchive, scanLibarchive } from "./libarchive-adapter";
 import type { ArchiveWasmModule } from "./libarchive-adapter";
 import { capArchiveWasm } from "./cap-wasm-memory.mjs";
-const capped = capArchiveWasm(readFileSync(new URL("./decoder/libarchive.wasm", import.meta.url)));
+const require = createRequire(import.meta.url);
+const capped = capArchiveWasm(
+  readFileSync(require.resolve("libarchive-wasm/dist/libarchive.wasm")),
+);
 const factory = async () =>
   (await libarchive({
     wasmBinary: capped,
@@ -27,9 +31,9 @@ test("confirms codec runtime versions and a hard 128 MiB exported memory ceiling
   const module = await factory();
   const details = module.cwrap("archive_version_details", "string", [])();
   console.log(`ARCHIVE_RUNTIME_VERSION_DETAILS=${details}`);
-  expect(details).toContain("libarchive 3.8.11");
-  expect(details).toContain("zlib/1.4");
-  expect(details).toContain("liblzma/5.8.5");
+  expect(details).toContain("libarchive 3.7.7");
+  expect(details).toContain("zlib/1.3.1");
+  expect(details).toContain("liblzma/5.6.4");
   expect(details).toContain("bz2lib/1.0.8");
   const memory = (
     module as unknown as { asm?: { w?: WebAssembly.Memory }; wasmMemory?: WebAssembly.Memory }
@@ -87,8 +91,8 @@ test("rejects malformed/truncated libarchive inputs and link-bearing RAR", async
 });
 test("hash-gated WASM modification rejects changed original bytes", () => {
   const changed = new Uint8Array(
-    readFileSync(new URL("./decoder/libarchive.wasm", import.meta.url)),
+    readFileSync(require.resolve("libarchive-wasm/dist/libarchive.wasm")),
   );
   changed[10] ^= 1;
-  expect(() => capArchiveWasm(changed)).toThrow("Unexpected libarchive decoder input hash");
+  expect(() => capArchiveWasm(changed)).toThrow("Unexpected libarchive-wasm input hash");
 });

@@ -20,6 +20,3 @@ app/packages/server/src/features/native-builds/native-artifact-export/README.md 
 app/packages/server/src/features/native-builds/native-build-readiness/README.md -text
 app/packages/server/src/features/native-builds/native-development-workflows/README.md -text
 app/packages/server/src/features/review/project-review/README.md -text
-
-# Built decoder glue, checksum-bound in decoder-build/sources.json: keep its bytes.
-app/packages/app/src/features/file-previews/archive-preview/decoder/libarchive.cjs -text

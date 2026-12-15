@@ -7,8 +7,8 @@ import { createHash } from "node:crypto";
 import { capArchiveWasm } from "./cap-wasm-memory.mjs";
 const require = createRequire(new URL("../../../../../package.json", import.meta.url));
 const { build } = require("esbuild");
-// Built from pinned sources by decoder-build/build-libarchive-wasm.sh.
-const source = await readFile(fileURLToPath(new URL("./decoder/libarchive.wasm", import.meta.url)));
+const packageFile = require.resolve("libarchive-wasm/package.json");
+const source = await readFile(path.join(path.dirname(packageFile), "dist/libarchive.wasm"));
 const wasm = capArchiveWasm(source);
 const directory = path.resolve(
   process.argv[2] ||
@@ -61,7 +61,7 @@ await writeFile(
   path.join(directory, "manifest.json"),
   JSON.stringify(
     {
-      package: "libarchive@3.8.11 with the libarchive-wasm@1.2.0 glue",
+      package: "libarchive-wasm@1.2.0",
       memoryMaximumBytes: 128 * 1024 * 1024,
       sourceSha256: createHash("sha256").update(source).digest("hex"),
       cappedSha256: createHash("sha256").update(wasm).digest("hex"),

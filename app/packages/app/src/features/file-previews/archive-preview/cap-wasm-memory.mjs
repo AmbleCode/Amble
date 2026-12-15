@@ -1,12 +1,10 @@
 import { createHash } from "node:crypto";
 export const LIBARCHIVE_WASM_SHA256 =
-  "4fa0babfbd59e4aa00b952e94292d8071332f9eac378b34f1deb5b6cb92ac557";
+  "99889a4e7c3d1968303ef334a0ca89efffaf8867eb7cbd7c265602d8e0b50e63";
 export const MAXIMUM_PAGES = 2048; // 128 MiB; hard WebAssembly memory ceiling.
 export function capArchiveWasm(input) {
   if (createHash("sha256").update(input).digest("hex") !== LIBARCHIVE_WASM_SHA256)
-    throw new Error(
-      "Unexpected libarchive decoder input hash; re-audit before changing the ceiling.",
-    );
+    throw new Error("Unexpected libarchive-wasm input hash; re-audit before changing the ceiling.");
   let position = 8,
     found = false;
   const sections = [input.subarray(0, 8)];

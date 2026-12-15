@@ -11,7 +11,7 @@
     {
       "id": "bundled",
       "source": "bundled application package-lock.json",
-      "packages": 1839
+      "packages": 1840
     },
     {
       "id": "external",
@@ -20,10 +20,10 @@
     }
   ],
   "totals": {
-    "packages": 2432,
-    "licenseTexts": 646,
+    "packages": 2433,
+    "licenseTexts": 647,
     "packageNotices": 7,
-    "noticeRequired": 2020,
+    "noticeRequired": 2021,
     "review": 374
   },
   "licenses": [
@@ -1981,6 +1981,11 @@
       "id": "L391",
       "license": "Apache-2.0",
       "packages": 2
+    },
+    {
+      "id": "L392",
+      "license": "MIT",
+      "packages": 1
     },
     {
       "id": "L393",
@@ -31946,6 +31951,29 @@
       "noticeTextId": null,
       "truncated": false,
       "copyright": "copyright notice that is included in or attached to the work | copyright license to reproduce, prepare Derivative Works of, | (c) You must retain, in the Source form of any Derivative Works"
+    },
+    {
+      "name": "libarchive-wasm",
+      "version": "1.2.0",
+      "tree": "bundled",
+      "license": "MIT",
+      "licenseSource": "declared",
+      "noticeRequired": true,
+      "copyleft": false,
+      "unknown": false,
+      "reason": "attribution required",
+      "disposition": "The exact 1.2.0 npm wrapper omits its LICENSE file. The complete publisher-pinned MIT wrapper license and bundled decoder notices are retained in legal/licenses/libarchive-wasm-1.2.0-NOTICE.txt and delivered through the curated legal manifest. Installed trees that omit the wrapper LICENSE retain the raw missing-text review classification in the package reader; the inventory applies that exact hash-pinned MIT text as an owner-approved supplement (owner licence approval 2026-11-27).",
+      "licenseTextId": "L392",
+      "noticeTextId": null,
+      "truncated": false,
+      "copyright": "Copyright (c) 2021 ofk",
+      "licenseSupplement": {
+        "kind": "owner-approved-exact-package",
+        "path": "legal/licenses/libarchive-wasm-1.2.0-MIT.txt",
+        "sha256": "21bb89fe4aa3f9b150a696f792639fa895b1bf58f7ffb745e508db5a6dea03d2",
+        "publisherUrl": "https://raw.githubusercontent.com/ofk/libarchive-wasm/1d04437e404ffad8b3a490abb36234dbdff59afa/LICENSE",
+        "approval": "Owner licence approval recorded 2026-11-27 for the archive preview decoder."
+      }
     },
     {
       "name": "lie",

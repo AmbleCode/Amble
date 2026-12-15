@@ -1,4 +1,4 @@
-import libarchive from "./decoder/libarchive.cjs";
+import { libarchive } from "libarchive-wasm";
 import { scanLibarchive } from "./libarchive-adapter";
 import type { ArchiveWasmModule } from "./libarchive-adapter";
 declare const __ARCHIVE_WASM_BASE64__: string;

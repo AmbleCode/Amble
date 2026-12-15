@@ -17,7 +17,6 @@
     "**/*.gen.tsx",
     "packages/app/public/archive-preview/decoder.js",
     "packages/app/public/archive-preview/native-decoder.html",
-    "packages/app/src/features/file-previews/archive-preview/decoder/libarchive.cjs",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
     "extensions/*/vendor/**",
