@@ -25,6 +25,8 @@ vi.mock("@/features/cloud/cloud-workspaces/config", async (original) => ({
   configuredCloudControlEndpoint: () => "https://cloud.example.test",
 }));
 vi.mock("@/features/account-billing/account", () => ({
+  accountServiceConfiguration: () => null,
+  isAccountSessionCurrent: () => true,
   pairAccountHostOffer: vi.fn(),
   getAccountBridge: () => fixture.bridge,
   getAccountAccessToken: async () => null,
@@ -58,7 +60,11 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
   captureAccountSessionScope: () => ({ isCurrent: () => true, release: () => {} }),
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => crypto.randomUUID() }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: nativeStyleSheet } = await import("react-native");
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -361,7 +367,8 @@ test.each(["CLOUD_AUTH_REQUIRED", "CLOUD_ACCESS_DENIED"])(
       }),
     });
     await mount(client);
-    await expect.element(page.getByRole("alert")).toHaveTextContent(code);
+    // The page has more than one alert; the denial is the one that carries its code.
+    await expect.element(page.getByRole("alert").filter({ hasText: code })).toBeVisible();
     await expect
       .element(page.getByRole("button", { name: "Add cloud computer", exact: true }))
       .not.toBeInTheDocument();

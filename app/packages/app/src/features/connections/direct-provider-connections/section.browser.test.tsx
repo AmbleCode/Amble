@@ -90,16 +90,20 @@ vi.mock("react-i18next", async () => {
     if (typeof value !== "string") return key;
     return value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(options?.[name] ?? ""));
   };
-  return { useTranslation: () => ({ t }) };
+  return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
 });
 vi.mock("@/runtime/host-features", () => ({
+  useHostFeatureMap: () => new Map(),
   useHostFeature: (_: string, feature: string) => feature !== "credentialPool" || host.pool,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => host.client,
   useHostRuntimeIsConnected: () => true,
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: { host: { serverInfo: { permissions: ["daemon.manage"], features: {} } } },
@@ -112,7 +116,10 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
     refresh: async () => {},
   }),
 }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }));
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({}),
+}));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ patchConfig: async () => {} }),
 }));

@@ -36,6 +36,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHosts: () => [],
 }));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (selector: (value: unknown) => unknown) =>
     selector({
       sessions: {
@@ -76,6 +78,7 @@ vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
     ) : null,
 }));
 vi.mock("@/components/ui/dropdown-menu", () => ({
+  useDropdownMenuClose: () => () => {},
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuItem: ({
