@@ -8,11 +8,10 @@ Connect A to B through `paseo --host A host` or `paseo.hosts`. Consumers select 
 
 ## Who may use a saved host
 
-Only A's own code: its agents' tools and its server plugins. A device (phone, laptop, desktop or
-browser) never reaches B through A. A refuses `hosts.route.*` from every connection, including the
-Owner's, and the app adds no computer or route from another computer's host list. A device reaches B
-only with its own pairing: account, pairing link or code, Nearby, or its own SSH or LAN connection.
-A connection may still list, add and remove A's saved hosts.
+A's own code (its agents' tools and server plugins) and the devices connected to A may use a saved
+host, so a device can reach B through A. Connected hosts support one hop: a session that itself
+reached A through another computer's route is refused `hosts.route.*`. A connection may also list,
+add and remove A's saved hosts.
 
 ## Ownership and authority
 
@@ -27,8 +26,7 @@ producer or `access.manage`. Removing a producer-managed entry allows that produ
 Disabling retains the opt-out.
 
 Each enabled registration owns one physical daemon link, shared by status monitoring and every
-routed API scope. `client(serverId)` is available to code running inside A; a connected client gets
-`unsupported_capability`. Each scope owns an isolated virtual session on B. A derives its identity from the
+routed API scope. Each scope owns an isolated virtual session on B. A derives its identity from the
 admitted origin session, producer, and logical SDK scope. B admits virtual sessions under the actual
 physical link principal, then intersects forwarded caller grants with that link's current authority.
 Changing or resuming a parent's grants closes its existing channels; reconnect re-admits demand with

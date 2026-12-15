@@ -16623,7 +16623,7 @@ function createHostSession(options: SessionOptions, session: Session): Connected
     { sourceId: options.sourceId ?? "owner", manageSources: false },
     () => session.getPermissions(),
     (message) => session.publish(message),
-    () => options.computerCode === true && !session.isRouted(),
+    () => !session.isRouted(),
     session.getSessionId(),
     () => options.getConnectedHostBufferedAmount?.() ?? 0,
   );

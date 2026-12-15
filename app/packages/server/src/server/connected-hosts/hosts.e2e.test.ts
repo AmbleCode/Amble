@@ -209,48 +209,69 @@ test("ordinary routed APIs isolate scopes and enforce one-hop, disable and origi
   await paseo.dispose();
 });
 
-test("a device cannot reach a saved computer through this one, and pairing it directly works", async () => {
+test("a device may route to a saved computer through this one with its own authority, and a routed session may not pass through again", async () => {
   const b = await daemon();
   const wire = await hostWire(b);
   const a = await daemon();
   const owner = await api(a);
   await owner.paseo.hosts.add({ connection: wire.connection, label: "B" });
-  const serverId = (await online(owner.paseo)).hosts[0]!.serverId!;
+  const directory = await online(owner.paseo);
+  const serverId = directory.hosts[0]!.serverId!;
   const viewerClient = createHostClient(`127.0.0.1:${a.port}`, {
     clientId: "viewer",
     sessionPermissions: ["daemon.read", "workspace.read"],
     reconnect: { enabled: false },
   });
   await viewerClient.connect();
-  cleanup.push(() => viewerClient.close());
-  for (const device of [owner.client, viewerClient]) {
-    await expect(device.openHostRoute(serverId, crypto.randomUUID())).rejects.toMatchObject({
-      code: "unsupported_capability",
-    });
-    const transport = createHostChannelTransport(
-      device,
-      serverId,
-      crypto.randomUUID(),
-      null,
-    )({ url: "ws://routed-host/ws" });
-    const refused = Promise.withResolvers<unknown>();
-    transport.onError((error) => refused.resolve(error));
-    transport.onOpen(() => refused.resolve("opened"));
-    await expect(refused.promise).resolves.toMatchObject({ code: "unsupported_capability" });
-  }
-  await expect(owner.paseo.hosts.client(serverId)).rejects.toMatchObject({
+  const viewer = createPaseoApi(viewerClient);
+  cleanup.push(async () => {
+    await viewer.dispose();
+    await viewerClient.close();
+  });
+  // A device routes to B through A, limited to its own grants.
+  const remote = await viewer.hosts.client(serverId);
+  expect((await remote.workspaces.list()).entries).toEqual([]);
+  await expect(
+    remote.workspaces.create({ source: { kind: "directory", path: b.paseoHome } }),
+  ).rejects.toMatchObject({ code: "access_denied" });
+  await expect(viewer.hosts.add({ connection: "127.0.0.1:1" })).rejects.toMatchObject({
+    code: "permission_denied",
+  });
+  expect((await owner.paseo.hosts.list()).hosts).toHaveLength(1);
+  // The owner's device routes too.
+  const ownerRemote = await owner.paseo.hosts.client(serverId);
+  expect((await ownerRemote.workspaces.list()).entries).toEqual([]);
+  // A routed session is one hop only: it may not pass through to another computer.
+  await expect(remote.hosts.client(serverId)).rejects.toMatchObject({
     code: "unsupported_capability",
   });
-  // B only ever saw the one link A's own registration holds; no device session reached it.
+  await expect(remote.hosts.client(directory.self.serverId)).rejects.toMatchObject({
+    code: "unsupported_capability",
+  });
+  // B still sees only the one link A's registration holds; the refused attempts reached no one.
   expect(wire.connections()).toBe(1);
-  const direct = await api(b);
-  const watching = await direct.client.listConnectedClients({ includeInternal: true });
-  expect(watching.sessions.filter((session) => session.transport === "via")).toEqual([]);
-  expect((await direct.paseo.workspaces.list()).entries).toEqual([]);
-  // A's own code still uses the registration.
-  const own = await ownCode(a);
-  const remote = await own.paseo.hosts.client(serverId);
-  expect((await remote.workspaces.list()).entries).toEqual([]);
+  // Pairing B directly works, with the same authority.
+  const directClient = createHostClient(`127.0.0.1:${b.port}`, {
+    clientId: crypto.randomUUID(),
+    sessionPermissions: ["daemon.read", "workspace.read"],
+    reconnect: { enabled: false },
+  });
+  await directClient.connect();
+  const direct = createPaseoApi(directClient);
+  cleanup.push(async () => {
+    await direct.dispose();
+    await directClient.close();
+  });
+  const input = { source: { kind: "directory" as const, path: b.staticDir } };
+  const directError = (await direct.workspaces.create(input).catch((error: unknown) => error)) as {
+    code: string;
+  };
+  const remoteError = (await remote.workspaces.create(input).catch((error: unknown) => error)) as {
+    code: string;
+  };
+  expect(directError.code).toBe("access_denied");
+  expect(remoteError.code).toBe(directError.code);
+  await ownerRemote.dispose();
   await remote.dispose();
 });
 
@@ -298,7 +319,7 @@ async function forwarder(port: number): Promise<string> {
   return `127.0.0.1:${(proxy.address() as AddressInfo).port}`;
 }
 
-test("overlay and proxy paths to a computer still work, and only the pass-through is refused", async () => {
+test("overlay and proxy paths to a computer still work, and a device may route through this computer", async () => {
   const hostnames = [".tail1234.ts.net"];
   const b = await daemon({ hostnames });
   const a = await daemon({ hostnames });
@@ -320,9 +341,8 @@ test("overlay and proxy paths to a computer still work, and only the pass-throug
   await device.close();
   const again = await connect(toA, "phone-on-tailnet");
   expect((await createPaseoApi(again).workspaces.list()).entries).toEqual([]);
-  await expect(again.openHostRoute(serverId, crypto.randomUUID())).rejects.toMatchObject({
-    code: "unsupported_capability",
-  });
+  // A device may route to a saved computer through this one.
+  expect(typeof (await again.openHostRoute(serverId, crypto.randomUUID()))).toBe("string");
   // The device's own path to B is untouched.
   const direct = await connect(toB, "phone-on-tailnet");
   expect(direct.getLastServerInfoMessage()!.serverId).toBe(serverId);
