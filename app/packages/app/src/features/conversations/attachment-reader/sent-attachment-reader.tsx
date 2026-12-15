@@ -56,8 +56,8 @@ export function SentAttachmentReader({
             {readable.sections.length === 0 ? (
               <Text style={styles.muted}>{t("attachmentReader.empty")}</Text>
             ) : null}
-            {readable.sections.map((section, index) => (
-              <View key={index} style={styles.section}>
+            {readable.sections.map((section) => (
+              <View key={section.key} style={styles.section}>
                 {section.heading ? <Text style={styles.heading}>{section.heading}</Text> : null}
                 <Text selectable style={section.preformatted ? styles.preformatted : styles.text}>
                   {section.text}

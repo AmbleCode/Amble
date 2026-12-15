@@ -8,8 +8,12 @@ export interface ReadableSection {
   preformatted?: boolean;
 }
 
+export interface KeyedSection extends ReadableSection {
+  key: string;
+}
+
 export interface ReadableAttachment {
-  sections: ReadableSection[];
+  sections: KeyedSection[];
   /** True when only metadata can be shown, as for an upload that cannot be read here. */
   cannotPreview: boolean;
 }
@@ -29,6 +33,21 @@ export function toReadableAttachment(
   attachment: AgentAttachment,
   t: TFunction,
 ): ReadableAttachment {
+  const built = buildReadableAttachment(attachment, t);
+  const seen = new Map<string, number>();
+  const sections = built.sections.map((section) => {
+    const base = `${section.heading ?? ""}\u0000${section.text}`;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return { ...section, key: `${base}\u0000${count}` };
+  });
+  return { ...built, sections };
+}
+
+function buildReadableAttachment(
+  attachment: AgentAttachment,
+  t: TFunction,
+): { sections: ReadableSection[]; cannotPreview: boolean } {
   switch (attachment.type) {
     case "text":
       return { cannotPreview: false, sections: [{ text: attachment.text, preformatted: true }] };

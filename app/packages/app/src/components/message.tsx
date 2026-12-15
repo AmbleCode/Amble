@@ -550,7 +550,7 @@ function UserMessageAttachments({
         if (sentFile) return sentFile;
         return (
           <SentAttachmentReader
-            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}:${index}`}
+            key={`${attachment.type}:${"number" in attachment ? attachment.number : index}`}
             attachment={attachment}
           />
         );
