@@ -20,11 +20,11 @@ the skill-authoring store). Nothing is saved until the person taps Save.
 
 Save, Edit and Dismiss use the existing owner actions:
 
-| | Save | Edit | Dismiss |
-| --- | --- | --- | --- |
-| Memory (`propose_bot_learning`) | `decide_proposal` approve | `revise_proposal`, then Save | `decide_proposal` decline |
-| Skill draft (`propose_bot_learning`) | approve, then choose a place | `revise_proposal`, then Save | `decide_proposal` decline |
-| Skill change (`propose_skill_*`) | `approve` (digest, scan acknowledgement) | `revise`, then Save | `reject` |
+|                                      | Save                                     | Edit                         | Dismiss                   |
+| ------------------------------------ | ---------------------------------------- | ---------------------------- | ------------------------- |
+| Memory (`propose_bot_learning`)      | `decide_proposal` approve                | `revise_proposal`, then Save | `decide_proposal` decline |
+| Skill draft (`propose_bot_learning`) | approve, then choose a place             | `revise_proposal`, then Save | `decide_proposal` decline |
+| Skill change (`propose_skill_*`)     | `approve` (digest, scan acknowledgement) | `revise`, then Save          | `reject`                  |
 
 COMPAT(botSuggestions): Edit and the skill-authoring suggestions need a host that advertises
 `server_info.features.botSuggestions`. On an older host the card shows the knowledge store's
