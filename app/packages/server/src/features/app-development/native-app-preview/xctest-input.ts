@@ -112,6 +112,11 @@ function readEnvelope(raw: unknown): { sequence: number; input: NativeInteractio
   return { sequence, input: row.input as NativeInteractionInput };
 }
 
+/** The helper answers ok with `noField` when it typed nothing. Only text requests set it. */
+function assertTyped(response: ResponseFile): void {
+  if (response.noField === true) throw new NativeInputRefused("text-no-field");
+}
+
 export async function createXCTestInputBridge(
   options: XCTestInputOptions,
 ): Promise<XCTestInputBridge> {
@@ -300,8 +305,7 @@ export async function createXCTestInputBridge(
       const response = await waitForResponse(sequence, operationSignal);
       if (!(await options.verifyTarget(operationSignal))) throw denied();
       session.assertAuthorized("input");
-      if (input.kind === "text" && response.noField === true)
-        throw new NativeInputRefused("text-no-field");
+      assertTyped(response);
       if (input.kind === "orientation") {
         if (!validViewport({ width: response.width, height: response.height })) throw invalid();
         if ((input.value === "portrait") !== viewport.height >= viewport.width)

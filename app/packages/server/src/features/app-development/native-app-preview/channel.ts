@@ -115,6 +115,18 @@ export interface NativePreviewVideoChannelAdapter extends NativePreviewChannelAd
     height: number;
   }): Promise<NativeInteractionFrame>;
 }
+/** A refusal is part of the answer; any other failure still ends the channel. */
+async function refusalOf(
+  operation: () => Promise<void>,
+): Promise<{ refused?: NativeInputRefused["reason"] }> {
+  try {
+    await operation();
+    return {};
+  } catch (error) {
+    if (!(error instanceof NativeInputRefused)) throw error;
+    return { refused: error.reason };
+  }
+}
 export class NativePreviewChannelDenied extends Error {
   constructor(readonly code = "PREVIEW_ACCESS_DENIED") {
     super(code);
@@ -611,9 +623,8 @@ export function createNativePreviewChannelAdapter(
         if (request.data.type === "lyre.native.input") {
           if (!inputOperation) throw new NativePreviewChannelDenied("NATIVE_INPUT_DENIED");
           session.assertAuthorized("input");
-          let refused: NativeInputRefused["reason"] | undefined;
-          try {
-            await inputOperation({
+          const outcome = await refusalOf(() =>
+            inputOperation({
               session,
               envelope: {
                 sessionId: request.data.sessionId,
@@ -622,11 +633,8 @@ export function createNativePreviewChannelAdapter(
                 sequence: request.data.sequence,
                 input: request.data.input,
               },
-            });
-          } catch (error) {
-            if (!(error instanceof NativeInputRefused)) throw error;
-            refused = error.reason;
-          }
+            }),
+          );
           session.assertAuthorized("input");
           if (target.recordActivity?.() === false)
             throw new NativePreviewChannelDenied("NATIVE_SESSION_STALE");
@@ -637,7 +645,7 @@ export function createNativePreviewChannelAdapter(
               grantId: request.data.grantId,
               generation: request.data.generation,
               sequence: request.data.sequence,
-              ...(refused ? { refused } : {}),
+              ...outcome,
               ...(attached.idleV4 && target.idleDeadline?.()
                 ? { idleDeadlineAt: target.idleDeadline() }
                 : {}),
