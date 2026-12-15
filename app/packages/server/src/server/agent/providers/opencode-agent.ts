@@ -3,9 +3,6 @@ import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import {
-  OpenCodeNativeOAuthSetup,
-  openCodeAccountServices,
-  OPENCODE_ACCOUNT_AUTH_UNVERIFIED,
   checkProviderInstallation,
   type NativeAccountSetup,
   type NativeAccountSetupInput,
@@ -114,6 +111,13 @@ import {
 import { resolveOpenCodeHomeDir } from "./opencode/paths.js";
 import { redactedOpenCodeStreamEvent } from "./opencode/account-redaction.js";
 import {
+  accountAllowsOpenCodeRole,
+  createOpenCodeNativeAccountSetup,
+  managedOpenCodeRuntimeSettings,
+  openCodeClientLogger,
+  stringEnvironment,
+} from "./opencode/managed-account.js";
+import {
   checkedOpenCodeSession,
   openCodeAccountError,
   openCodeManagedService,
@@ -122,7 +126,6 @@ import {
   openCodeAccountRuntimeError,
   redactedOpenCodeAccountLogger,
   OPENCODE_ACCOUNT_SERVICE_MISMATCH,
-  openCodeCliIdentity,
   openCodeDataHome,
   openCodeHomeKey,
   openCodeCatalogRevision,
@@ -132,12 +135,6 @@ import {
   type OpenCodeContinuationResolver,
   type OpenCodeSnapshotLinker,
 } from "./opencode/index.js";
-
-function stringEnvironment(env: NodeJS.ProcessEnv): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(env).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
-  );
-}
 import {
   formatProviderDiagnostic,
   formatProviderDiagnosticError,
@@ -1484,27 +1481,6 @@ function createSdkOpenCodeClient(options: { baseUrl: string; directory: string }
   return createOpencodeClient(options satisfies OpencodeClientConfig & { directory: string });
 }
 
-function managedOpenCodeRuntimeSettings(
-  runtimeSettings?: ProviderRuntimeSettings,
-): ProviderRuntimeSettings | undefined {
-  if (!runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME) return runtimeSettings;
-  return {
-    ...runtimeSettings,
-    env: stringEnvironment(selectedOpenCodeAccountEnv({ ...process.env, ...runtimeSettings.env })),
-  };
-}
-
-function accountAllowsOpenCodeRole(
-  agent: { model?: { providerID: string } },
-  service?: string,
-): boolean {
-  return !service || !agent.model || agent.model.providerID === service;
-}
-function openCodeClientLogger(logger: Logger, runtimeSettings?: ProviderRuntimeSettings): Logger {
-  return runtimeSettings?.env?.LYRE_OPENCODE_ACCOUNT_HOME
-    ? redactedOpenCodeAccountLogger(logger)
-    : logger;
-}
 async function assertManagedOpenCodeRole(
   client: OpencodeClient,
   cwd: string,
@@ -1646,39 +1622,11 @@ export class OpenCodeAgentClient implements AgentClient {
 
   createNativeAccountSetup(input: NativeAccountSetupInput): NativeAccountSetup | undefined {
     if (this.localModel) return undefined;
-    if (!input.service) {
-      const discovery = async () => ({
-        auth: "unknown" as const,
-        accountServices: [...openCodeAccountServices],
-        diagnosticCode: OPENCODE_ACCOUNT_AUTH_UNVERIFIED,
-      });
-      return { check: discovery, login: discovery, cancel: async () => undefined };
-    }
-    if (!openCodeAccountServices.some((service) => service.id === input.service) || !input.openUrl)
-      return undefined;
-    if (!openCodeCliIdentity({ ...process.env, ...this.runtimeSettings?.env }, input.service))
-      return undefined;
-    const cwd = input.cwd ?? this.resolveHomeDir();
-    return new OpenCodeNativeOAuthSetup({
-      service: input.service,
-      cwd,
-      openUrl: input.openUrl,
-      connect: async (signal) => {
-        signal.throwIfAborted();
-        const acquisition = await this.serverManager.acquireDedicated({
-          env: stringEnvironment(
-            selectedOpenCodeAccountEnv({ ...process.env, ...this.runtimeSettings?.env }),
-          ),
-        });
-        if (signal.aborted) {
-          await acquisition.release();
-          signal.throwIfAborted();
-        }
-        return {
-          client: this.createOpenCodeClient({ baseUrl: acquisition.server.url, directory: cwd }),
-          release: acquisition.release,
-        };
-      },
+    return createOpenCodeNativeAccountSetup(input, {
+      runtimeSettings: this.runtimeSettings,
+      homeDir: this.resolveHomeDir,
+      acquireDedicated: (acquire) => this.serverManager.acquireDedicated(acquire),
+      createClient: (options) => this.createOpenCodeClient(options),
     });
   }
 

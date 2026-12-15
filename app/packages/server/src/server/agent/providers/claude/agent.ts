@@ -224,6 +224,9 @@ import {
   type ResolvedProviderLaunch,
 } from "../../provider-launch-config.js";
 import { withTimeout } from "../../../../utils/promise-timeout.js";
+import { ClaudeNativeMcp } from "./native-mcp-session.js";
+import { ClaudeNativeReview } from "./native-review-session.js";
+import type { NativeMcpSession } from "../../../../features/diagnostics/tool-connection-diagnostics/index.js";
 import { terminateWithTreeKill } from "../../../../utils/tree-kill.js";
 import { execCommand } from "../../../../utils/spawn.js";
 import { composeSystemPromptParts } from "../../system-prompt.js";
@@ -2753,8 +2756,15 @@ class ClaudeAgentSession implements AgentSession {
   private readonly independentUltracode: boolean;
   private readonly checkMcpServersLaunchVersion: ClaudeAgentSessionOptions["checkMcpServersLaunchVersion"];
   private query: Query | null = null;
-  private nativeMcpRecovery: Promise<void> | null = null;
-  private nativeMcpRead: { query: Query; operation: Promise<unknown> } | null = null;
+  private readonly nativeMcp = new ClaudeNativeMcp({
+    query: () => this.query,
+    sessionId: () => this.claudeSessionId,
+    closed: () => this.closed,
+    historyOnly: () => this.historyOnly,
+    remoteOrManaged: () => Boolean(this.config.remoteInference || this.config.managerCoordinator),
+    idleRuntimeBusy: () => this.isIdleRuntimeBusy(),
+    pendingPermissionCount: () => this.getPendingPermissions().length,
+  });
   private rewindCoverage: ClaudeRewindCoverage | null = null;
   private fileCoverage(): ClaudeRewindCoverage {
     return (this.rewindCoverage ??= new ClaudeRewindCoverage(
@@ -2882,7 +2892,26 @@ class ClaudeAgentSession implements AgentSession {
   private cachedRuntimeInfo: AgentRuntimeInfo | null = null;
   private readonly runtimeInspection: ReturnType<typeof openRuntimeInspection>;
   private readonly nativeReviewFindings: NativeReviewFindings;
-  private nativeReviewRuntime: { query: Query; sessionId: string; key: string } | undefined;
+  private readonly nativeReview = new ClaudeNativeReview({
+    query: () => this.query,
+    sessionId: () => this.claudeSessionId,
+    closed: () => this.closed,
+    historyOnly: () => this.historyOnly,
+    idleRuntimeBusy: () => this.isIdleRuntimeBusy(),
+    pendingPermissionCount: () => this.getPendingPermissions().length,
+    remoteOrManaged: () => Boolean(this.config.managerCoordinator || this.config.remoteInference),
+    inspection: (sessionId) => {
+      const report = this.runtimeInspection.snapshot(sessionId);
+      return {
+        engineVersion: report?.engineVersion,
+        reportedTools: report?.components?.reportedTools,
+      };
+    },
+    beginFindings: (sessionId, request) => {
+      this.nativeReviewFindings.begin("claude", sessionId, request.target, request.source);
+      this.notifySubscribers(this.runtimeInspectionEvent());
+    },
+  });
   private inspectionLaunch: { settingSources: unknown; hookEvents: unknown } | undefined;
   private lastOptionsModel: string | null = null;
   private lastRuntimeModel: string | null = null;
@@ -3108,7 +3137,7 @@ class ClaudeAgentSession implements AgentSession {
     }
     this.rejectedRateLimit = null;
 
-    if (review) prompt = await this.prepareNativeReviewPrompt(review, options!);
+    if (review) prompt = await this.nativeReview.prepare(review, options!);
 
     const slashCommand = this.resolveSlashCommandInvocation(prompt);
     if (slashCommand?.commandName === REWIND_COMMAND_NAME) {
@@ -3346,157 +3375,12 @@ class ClaudeAgentSession implements AgentSession {
     return review;
   }
 
-  private async prepareNativeReviewPrompt(
-    review: NonNullable<AgentRunOptions["nativeReview"]>,
-    options: AgentRunOptions,
-  ): Promise<string> {
-    const binding = await this.inspectNativeReview();
-    if (
-      !binding ||
-      binding.runtimeKey !== review.runtimeKey ||
-      binding.sessionId !== review.sessionId
-    )
-      throw new Error("NATIVE_REVIEW_REFRESH_REQUIRED");
-    // Native /code-review without a target also includes commits ahead of upstream.
-    // It cannot promise an uncommitted-only scope; retain that honest native boundary.
-    if (review.target.type === "uncommittedChanges")
-      throw new Error("NATIVE_REVIEW_TARGET_UNSUPPORTED");
-    options.assertCanRun?.();
-    const target =
-      review.target.type === "commit"
-        ? `${review.target.sha}^..${review.target.sha}`
-        : `${review.target.branch}...HEAD`;
-    this.nativeReviewFindings.begin("claude", binding.sessionId, review.target, review.source);
-    this.notifySubscribers(this.runtimeInspectionEvent());
-    return `/code-review ${target}`;
+  inspectNativeReview(): Promise<{ sessionId: string; runtimeKey: string } | null> {
+    return this.nativeReview.inspect();
   }
 
-  private hasNativeReviewReportSupport(sessionId: string): boolean {
-    const report = this.runtimeInspection.snapshot(sessionId);
-    const version = report?.engineVersion?.split(".").map(Number);
-    if (
-      !version ||
-      version[0] !== 2 ||
-      version[1] < 1 ||
-      (version[1] === 1 && version[2] < 218) ||
-      !report?.components?.reportedTools?.includes("ReportFindings")
-    )
-      return false;
-    return true;
-  }
-
-  async inspectNativeReview(): Promise<{ sessionId: string; runtimeKey: string } | null> {
-    const query = this.query,
-      sessionId = this.claudeSessionId;
-    if (
-      !query ||
-      !sessionId ||
-      this.closed ||
-      this.historyOnly ||
-      this.isIdleRuntimeBusy() ||
-      this.getPendingPermissions().length ||
-      this.config.managerCoordinator ||
-      this.config.remoteInference
-    )
-      return null;
-    if (!this.hasNativeReviewReportSupport(sessionId)) return null;
-    const commands = await withTimeout(
-      query.supportedCommands(),
-      2_000,
-      "NATIVE_REVIEW_CAPABILITY_UNKNOWN",
-    );
-    if (
-      this.query !== query ||
-      this.claudeSessionId !== sessionId ||
-      this.closed ||
-      this.isIdleRuntimeBusy() ||
-      !commands.some((command) => command.name === "code-review")
-    )
-      return null;
-    if (
-      this.nativeReviewRuntime?.query !== query ||
-      this.nativeReviewRuntime.sessionId !== sessionId
-    )
-      this.nativeReviewRuntime = { query, sessionId, key: randomUUID() };
-    return { sessionId, runtimeKey: this.nativeReviewRuntime.key };
-  }
-
-  nativeMcpSession():
-    | import("../../../../features/diagnostics/tool-connection-diagnostics/index.js").NativeMcpSession
-    | null {
-    const query = this.query;
-    const sessionId = this.claudeSessionId;
-    if (
-      !query ||
-      !sessionId ||
-      this.closed ||
-      this.historyOnly ||
-      this.config.remoteInference ||
-      this.config.managerCoordinator
-    )
-      return null;
-    const current = () =>
-      this.query === query &&
-      this.claudeSessionId === sessionId &&
-      !this.closed &&
-      !this.historyOnly;
-    const check = (assertCurrent: () => void, signal: AbortSignal) => {
-      assertCurrent();
-      if (!current() || signal.aborted) throw new Error("TOOL_DIAGNOSTICS_CHANGED");
-    };
-    return {
-      runtime: query,
-      sessionId,
-      current,
-      read: async (name, assertCurrent, signal) => {
-        check(assertCurrent, signal);
-        if (typeof query.mcpServerStatus !== "function")
-          throw new Error("TOOL_DIAGNOSTICS_UNSUPPORTED");
-        let operation = this.nativeMcpRead?.query === query ? this.nativeMcpRead.operation : null;
-        if (!operation) {
-          operation = query.mcpServerStatus();
-          this.nativeMcpRead = { query, operation };
-          const owned = operation;
-          void owned
-            .finally(() => {
-              if (this.nativeMcpRead?.operation === owned) this.nativeMcpRead = null;
-            })
-            .catch(() => undefined);
-        }
-        const result = await withTimeout(operation, 3_000, "TOOL_DIAGNOSTICS_UNKNOWN");
-        check(assertCurrent, signal);
-        const { claudeNativeMcpStatus } =
-          await import("../../../../features/diagnostics/tool-connection-diagnostics/index.js");
-        check(assertCurrent, signal);
-        return claudeNativeMcpStatus(
-          result,
-          name,
-          typeof query.reconnectMcpServer === "function" &&
-            !this.nativeMcpRecovery &&
-            !this.isIdleRuntimeBusy() &&
-            this.getPendingPermissions().length === 0,
-        );
-      },
-      reconnect: async (name, assertCurrent, signal) => {
-        check(assertCurrent, signal);
-        if (
-          typeof query.reconnectMcpServer !== "function" ||
-          this.nativeMcpRecovery ||
-          this.isIdleRuntimeBusy() ||
-          this.getPendingPermissions().length
-        )
-          throw new Error("TOOL_DIAGNOSTICS_UNSUPPORTED");
-        const operation = query.reconnectMcpServer(name);
-        this.nativeMcpRecovery = operation;
-        void operation
-          .finally(() => {
-            if (this.nativeMcpRecovery === operation) this.nativeMcpRecovery = null;
-          })
-          .catch(() => undefined);
-        await withTimeout(operation, 3_000, "TOOL_DIAGNOSTICS_UNKNOWN");
-        check(assertCurrent, signal);
-      },
-    };
+  nativeMcpSession(): NativeMcpSession | null {
+    return this.nativeMcp.session();
   }
 
   async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
