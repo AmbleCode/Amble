@@ -8,8 +8,6 @@ import type {
   StreamEngineClipboardRequest,
   StreamEngineClipboardResponse,
   StreamEngineSnapshotResponse,
-  StreamEngineAgentInputRequest,
-  StreamEngineAgentInputResponse,
 } from "@getpaseo/protocol/stream-engine";
 import { randomBytes } from "node:crypto";
 import { normalizeStreamText } from "@getpaseo/protocol/remote-desktop";
@@ -84,7 +82,6 @@ export interface StreamEngineTransport {
     message:
       | StreamEngineClipboardRequest
       | StreamEngineSnapshotRequest
-      | StreamEngineAgentInputRequest
       | StreamEngineBitrateRequest
       | StreamEngineLaunchRequest
       | StreamEngineOpenRequest
@@ -116,21 +113,7 @@ interface RemoteSession extends StreamSessionDescriptor {
 const VIRTUAL_CREATE_TIMEOUT_MS = 90_000;
 const VIRTUAL_REMOVE_TIMEOUT_MS = 15_000;
 
-export type AgentInputResult = Pick<StreamEngineAgentInputResponse["payload"], "status" | "reason">;
-export type AgentInputOperation = StreamEngineAgentInputRequest["operation"];
-
 export class RemoteStreamEngine implements StreamEngineHost {
-  /** ADR-0165: outstanding agent input requests, keyed by request id. */
-  private readonly agentInputPending = new Map<
-    string,
-    {
-      sourceId: string;
-      settle: (result: AgentInputResult) => void;
-      timer: ReturnType<typeof setTimeout>;
-    }
-  >();
-  /** Set by the registry: a person's input took a screen from an agent. */
-  agentInputHeld: ((sourceId: string, stop: boolean) => void) | null = null;
   private readonly bitrates: BitrateRequests;
   private readonly clipboardPending = new Map<
     string,
@@ -354,62 +337,6 @@ export class RemoteStreamEngine implements StreamEngineHost {
         this.finishSnapshot(requestId, { status: "unavailable", reason: "failed" });
       }
     });
-  }
-
-  agentInputAvailable(): boolean {
-    return this.capabilities.nativeAgentInput === true && this.desktopScreens.length > 0;
-  }
-
-  /**
-   * One agent input operation on a listed screen (ADR-0165). The caller has already enforced
-   * approval, holder, frame and limits. One request per screen at a time, a ten-second deadline and
-   * no retry. `close` and `release` are sent even for a screen that has gone, so nothing stays held.
-   */
-  agentInput(
-    sourceId: string,
-    operation: AgentInputOperation,
-    events?: StreamInputEvent[],
-  ): Promise<AgentInputResult> {
-    const refused = (reason: string): AgentInputResult => ({ status: "refused", reason });
-    const teardown = operation === "close" || operation === "release";
-    if (this.capabilities.nativeAgentInput !== true) return Promise.resolve(refused("unavailable"));
-    if (!teardown && !this.desktopScreens.some((screen) => screen.id === sourceId))
-      return Promise.resolve(refused("no-source"));
-    if (!teardown && [...this.agentInputPending.values()].some((p) => p.sourceId === sourceId))
-      return Promise.resolve(refused("busy"));
-    const requestId = `agent-input-${randomBytes(16).toString("hex")}`;
-    return new Promise((resolve) => {
-      // Opening starts the computer's watcher and notice, and the first event its input helper.
-      const timer = setTimeout(() => this.finishAgentInput(requestId, refused("timeout")), 10_000);
-      timer.unref?.();
-      this.agentInputPending.set(requestId, { sourceId, settle: resolve, timer });
-      try {
-        this.transport.send({
-          type: "stream.engine.agent-input.request",
-          requestId,
-          sourceId,
-          authorized: true,
-          operation,
-          ...(events ? { events } : {}),
-        });
-      } catch {
-        this.finishAgentInput(requestId, refused("failed"));
-      }
-    });
-  }
-
-  handleAgentInputResponse(message: StreamEngineAgentInputResponse): void {
-    const { requestId, sourceId, status, reason } = message.payload;
-    if (this.agentInputPending.get(requestId)?.sourceId !== sourceId) return;
-    this.finishAgentInput(requestId, { status, ...(reason ? { reason } : {}) });
-  }
-
-  private finishAgentInput(requestId: string, result: AgentInputResult): void {
-    const pending = this.agentInputPending.get(requestId);
-    if (!pending) return;
-    this.agentInputPending.delete(requestId);
-    clearTimeout(pending.timer);
-    pending.settle(result);
   }
 
   handleSnapshotResponse(message: StreamEngineSnapshotResponse): void {
@@ -799,8 +726,6 @@ export class RemoteStreamEngine implements StreamEngineHost {
   }
 
   dispose(): void {
-    for (const requestId of this.agentInputPending.keys())
-      this.finishAgentInput(requestId, { status: "refused", reason: "unavailable" });
     for (const requestId of this.snapshotPending.keys())
       this.finishSnapshot(requestId, denied("STREAM_REVOKED"));
     this.appLaunches.dispose();
@@ -927,7 +852,6 @@ export class RemoteStreamEngine implements StreamEngineHost {
  */
 export class StreamEngineRegistry implements StreamEngineHost {
   private engine: RemoteStreamEngine | null = null;
-  private agentHeldListener: ((sourceId: string, stop: boolean) => void) | null = null;
   /**
    * Viewer sinks keyed by stream session id. A viewer session binds itself
    * when it opens a stream; engine signals for that session route here and
@@ -964,7 +888,6 @@ export class StreamEngineRegistry implements StreamEngineHost {
     const hadEngine = this.engine !== null;
     if (this.engine && this.engine !== engine) this.engine.dispose();
     this.engine = engine;
-    engine.agentInputHeld = (sourceId, stop) => this.agentHeldListener?.(sourceId, stop);
     if (!hadEngine) this.notifyChange();
   }
 
@@ -978,22 +901,6 @@ export class StreamEngineRegistry implements StreamEngineHost {
 
   hasEngine(): boolean {
     return this.engine !== null;
-  }
-  onAgentInputHeld(listener: (sourceId: string, stop: boolean) => void): void {
-    this.agentHeldListener = listener;
-  }
-  agentInputAvailable(): boolean {
-    return this.engine?.agentInputAvailable() ?? false;
-  }
-  agentInput(
-    sourceId: string,
-    operation: AgentInputOperation,
-    events?: StreamInputEvent[],
-  ): Promise<AgentInputResult> {
-    return (
-      this.engine?.agentInput(sourceId, operation, events) ??
-      Promise.resolve({ status: "refused", reason: "unavailable" })
-    );
   }
   nativeSnapshotAvailable(): boolean {
     return this.engine?.nativeSnapshotAvailable() ?? false;

@@ -11,8 +11,7 @@ import { OwnerOnlyAccess } from "@/components/settings/owner-only-access";
 import { useSessionStore } from "@/stores/session-store";
 import { settingsStyles } from "@/styles/settings";
 
-// `agentDesktopControl` has its own row beside Remote Desktop: it has no role threshold.
-type Capability = Exclude<keyof HostRemoteAccess, "wake" | "agentDesktopControl">;
+type Capability = Exclude<keyof HostRemoteAccess, "wake">;
 // The Developer access level is retired (owner decision 2026-11-16): only Owner remains as a
 // threshold. COMPAT(developerRole): a stored "developer" or "viewer" threshold is read as
 // Owner-only (never widened) and rewritten as "owner" on the next save; remove after 2027-05-16.

@@ -3,44 +3,6 @@ import Foundation
 import ApplicationServices
 import Darwin
 
-// Tags everything Amble injects, so the watcher below can tell it from a person (ADR-0165).
-let ambleMarker: Int64 = 0x414D424C
-
-// `--watch`: report real keyboard and mouse input, nothing else. Listen only; no event is changed,
-// and no key or position is printed. It ends when stdin closes.
-if CommandLine.arguments.contains("--watch") {
-  setvbuf(stdout, nil, _IOLBF, 0)
-  let watched: [CGEventType] = [
-    .keyDown, .keyUp, .flagsChanged, .mouseMoved, .leftMouseDown, .leftMouseUp, .rightMouseDown,
-    .rightMouseUp, .otherMouseDown, .otherMouseUp, .leftMouseDragged, .rightMouseDragged,
-    .otherMouseDragged, .scrollWheel,
-  ]
-  let mask = watched.reduce(CGEventMask(0)) { $0 | (CGEventMask(1) << $1.rawValue) }
-  let callback: CGEventTapCallBack = { _, type, event, _ in
-    // A tap the system switched off has missed input, so the host must stop the agent.
-    if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {
-      print("lost")
-      exit(3)
-    }
-    if event.getIntegerValueField(.eventSourceUserData) != 0x414D424C { print("input") }
-    return Unmanaged.passUnretained(event)
-  }
-  guard let tap = CGEvent.tapCreate(
-    tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly,
-    eventsOfInterest: mask, callback: callback, userInfo: nil)
-  else { print("denied"); exit(2) }
-  CFRunLoopAddSource(
-    CFRunLoopGetCurrent(), CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0), .commonModes)
-  CGEvent.tapEnable(tap: tap, enable: true)
-  DispatchQueue.global().async {
-    while readLine() != nil {}
-    exit(0)
-  }
-  print("ready")
-  CFRunLoopRun()
-  exit(0)
-}
-
 // Every mutable value below is guarded by `stateLock`. The focus poller runs on
 // its own queue while stdin is read on this thread, so each command runs as one
 // critical section and the poller runs inside the same lock. That is what keeps
@@ -55,10 +17,7 @@ var heldKeys: [Int: Set<String>] = [:]
 var heldButtons: [String: Set<String>] = [:]
 var lastPoints: [String: CGPoint] = [:]
 var screens: [String: ScreenRect] = [:]
-// Agent sessions only: the process each one must not operate.
-var guards: [String: Int32] = [:]
 let source = CGEventSource(stateID: .hidSystemState)
-source?.userData = ambleMarker
 
 func locked<T>(_ body: () -> T) -> T {
   stateLock.lock()
@@ -317,55 +276,6 @@ func mouse(_ value: [String: Any]) {
   CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: point, mouseButton: cgButton)?.post(tap: .cghidEventTap)
 }
 
-func screenPoint(_ value: [String: Any], _ rect: ScreenRect) -> CGPoint? {
-  guard let x = number(value["x"]), let y = number(value["y"]) else { return nil }
-  return CGPoint(x: rect.x + x * (rect.width - 1) / 16384,
-                 y: rect.y + y * (rect.height - 1) / 16384)
-}
-
-/** On screen windows, front to back: owner, layer and bounds. */
-func windowsFrontToBack() -> [(owner: Int32, layer: Int, bounds: CGRect)] {
-  guard let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
-    as? [[String: Any]] else { return [] }
-  return info.compactMap { entry in
-    guard let owner = entry[kCGWindowOwnerPID as String] as? NSNumber,
-      let layer = entry[kCGWindowLayer as String] as? NSNumber,
-      let raw = entry[kCGWindowBounds as String],
-      let bounds = CGRect(dictionaryRepresentation: raw as! CFDictionary) else { return nil }
-    return (owner.int32Value, layer.intValue, bounds)
-  }
-}
-
-/** True when the guarded process owns what a click at this point would reach. */
-func guardedAt(_ point: CGPoint, _ guarded: Int32) -> Bool {
-  let windows = windowsFrontToBack()
-  // Its floating windows (overlays, menus) count wherever they are in the list.
-  if windows.contains(where: { $0.owner == guarded && $0.layer > 0 && $0.bounds.contains(point) }) {
-    return true
-  }
-  return windows.first(where: { $0.layer == 0 && $0.bounds.contains(point) })?.owner == guarded
-}
-
-/** Why an agent event must not go through, or nil. Releases always go through. */
-func guardRefusal(_ kind: String, _ value: [String: Any], _ id: String, _ guarded: Int32) -> String? {
-  guard let rect = screens[id] else { return "focus" }
-  if kind == "mouse" {
-    if string(value["action"]) != "down" { return nil }
-    guard let point = screenPoint(value, rect) else { return "focus" }
-    return guardedAt(point, guarded) ? "amble" : nil
-  }
-  if kind == "wheel" {
-    guard let at = CGEvent(source: nil)?.location else { return "amble" }
-    return guardedAt(at, guarded) ? "amble" : nil
-  }
-  if kind == "key", (value["down"] as? Bool) == false { return nil }
-  guard let front = windowsFrontToBack().first(where: { $0.layer == 0 }) else { return "focus" }
-  if front.owner == guarded { return "amble" }
-  let middle = CGPoint(x: front.bounds.midX, y: front.bounds.midY)
-  let screen = CGRect(x: rect.x, y: rect.y, width: rect.width, height: rect.height)
-  return screen.contains(middle) ? nil : "focus"
-}
-
 /** Text belongs to a bound session too; an unbound one inserts nothing. */
 func textForBoundSession(_ value: [String: Any]) {
   let id = string(value["sessionId"]) ?? ""
@@ -414,29 +324,15 @@ while let line = readLine() {
   // One command is one critical section, so a command that arrives after an
   // unbind can never see a binding that has already been retired.
   locked {
-    if let id = string(value["sessionId"]), let guarded = guards[id],
-      ["mouse", "key", "text", "wheel"].contains(kind) {
-      if let reason = guardRefusal(kind, value, id, guarded) {
-        print("refused \(reason) \(id)")
-        fflush(stdout)
-        return
-      }
-      print("passed \(id)")
-      fflush(stdout)
-    }
     if kind == "bind-screen", let id = string(value["sessionId"]),
       let x = number(value["x"]), let y = number(value["y"]),
       let width = number(value["width"]), let height = number(value["height"]),
-      width > 0, height > 0 {
-      screens[id] = ScreenRect(x: x, y: y, width: width, height: height)
-      if let guarded = number(value["guardPid"]) { guards[id] = Int32(guarded) }
-    }
+      width > 0, height > 0 { screens[id] = ScreenRect(x: x, y: y, width: width, height: height) }
     else if kind == "unbind", let id = string(value["sessionId"]) {
       // Release before unbinding: the held keys and buttons belong to this
       // session until it goes, and no other session's holds are touched.
       releaseOwned(id)
       screens.removeValue(forKey: id)
-      guards.removeValue(forKey: id)
     }
     else if kind == "release", let id = string(value["sessionId"]) { releaseOwned(id) }
     else if kind == "release-all" { releaseAll() }

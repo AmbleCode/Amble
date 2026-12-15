@@ -1958,7 +1958,6 @@ export class VoiceAssistantWebSocketServer {
   private streamRemoteAppFeature(): {
     streamRemoteApp?: true;
     streamWholeDesktop?: true;
-    agentDesktopControl?: true;
     streamAppDocumentLaunch?: true;
     projectToolDiscovery?: true;
   } {
@@ -1978,8 +1977,6 @@ export class VoiceAssistantWebSocketServer {
         ? { projectToolDiscovery: true as const }
         : {}),
       ...(this.wholeDesktop ? { streamWholeDesktop: true as const } : {}),
-      // ADR-0165: the host knows the control messages and switch; the engine is checked per use.
-      ...(this.wholeDesktop?.agentDesktop?.control ? { agentDesktopControl: true as const } : {}),
     };
   }
 

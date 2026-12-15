@@ -1,23 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import { isOwnerPrincipal } from "../../pairing/owner-connection-authority/index.js";
-import { AgentDesktopControl, type AgentControlDependencies } from "./control.js";
 import { AgentRemoteDesktopService, type AgentCaller } from "./service.js";
 
 /** The slice of the stream engine registry this feature uses. */
 export interface AgentDesktopEngine {
   nativeSnapshotAvailable(): boolean;
-  listDesktopScreens(): readonly {
-    id: string;
-    label: string;
-    width: number;
-    height: number;
-    kind?: "virtual";
-  }[];
-  /** ADR-0165. Absent on engines that cannot inject input for an agent. */
-  agentInputAvailable?(): boolean;
-  agentInput?: AgentControlDependencies["send"];
-  onAgentInputHeld?(listener: (sourceId: string, stop: boolean) => void): void;
+  listDesktopScreens(): readonly { id: string; label: string }[];
   snapshot(
     sourceId: string,
     size: { maxWidth: number; maxHeight: number; quality: number },
@@ -33,12 +22,9 @@ export function createAgentRemoteDesktopService(deps: {
   engine: AgentDesktopEngine;
   planAllows(): boolean;
   logger: Logger;
-  /** The owner's off-by-default control switch (ADR-0165). Absent: no control at all. */
-  controlEnabled?(): boolean;
 }): AgentRemoteDesktopService {
   const log = deps.logger.child({ module: "agent-remote-desktop" });
-  let control: AgentDesktopControl | null = null;
-  const service = new AgentRemoteDesktopService({
+  return new AgentRemoteDesktopService({
     nowMs: () => Date.now(),
     newId: () => randomUUID(),
     featureAvailable: () => deps.engine.nativeSnapshotAvailable(),
@@ -52,32 +38,8 @@ export function createAgentRemoteDesktopService(deps: {
         maxHeight: request.maxHeight,
         quality: request.quality,
       }),
-    audit: (entry) => {
-      log.info(entry, "agent remote desktop");
-      if (entry.event === "ended") control?.viewEnded(entry.sessionId);
-    },
+    audit: (entry) => log.info(entry, "agent remote desktop"),
   });
-  const { engine, controlEnabled } = deps;
-  const send = engine.agentInput?.bind(engine);
-  if (controlEnabled && send) {
-    control = new AgentDesktopControl(service, {
-      nowMs: () => Date.now(),
-      newId: () => randomUUID(),
-      platform: process.platform,
-      enabled: controlEnabled,
-      inputAvailable: () => engine.agentInputAvailable?.() ?? false,
-      planAllows: deps.planAllows,
-      listScreens: () => engine.listDesktopScreens(),
-      send,
-      audit: (entry) => log.info(entry, "agent remote desktop"),
-    });
-    service.control = control;
-    engine.onAgentInputHeld?.((screenId, stop) => {
-      if (stop) control?.stopFromComputer();
-      else control?.humanInput(screenId);
-    });
-  }
-  return service;
 }
 
 /**

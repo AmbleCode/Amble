@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
-import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected, useHosts } from "@/runtime/host-runtime";
 import { AgentRemoteDesktopCalloutSource } from "./callout-source";
-import {
-  nextAgentDesktopPollDelay,
-  type AgentDesktopControlAction,
-  type AgentDesktopSessionRow,
-} from "./model";
+import { nextAgentDesktopPollDelay, type AgentDesktopSessionRow } from "./model";
 
 /**
  * Presents agent viewing sessions on every computer this device is connected to (ADR-0158), so any Owner device that
@@ -35,8 +30,6 @@ export function AgentRemoteDesktopHost() {
 function HostWatcher({ serverId, computerName }: { serverId: string; computerName: string }) {
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
-  // COMPAT(agentDesktopControl): older hosts know nothing about control.
-  const controlSupported = useHostFeature(serverId, "agentDesktopControl");
   const [sessions, setSessions] = useState<readonly AgentDesktopSessionRow[]>([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const refreshRef = useRef<() => void>(() => undefined);
@@ -53,10 +46,7 @@ function HostWatcher({ serverId, computerName }: { serverId: string; computerNam
     const poll = async () => {
       clearTimeout(timer);
       try {
-        // Saying this device shows the control note is what lets the host offer control at all.
-        const reply = controlSupported
-          ? await client.agentDesktopSessions("list", undefined, true)
-          : await client.agentDesktopSessions("list");
+        const reply = await client.agentDesktopSessions("list");
         if (disposed) return;
         failures = 0;
         setNowMs(Date.now());
@@ -74,13 +64,10 @@ function HostWatcher({ serverId, computerName }: { serverId: string; computerNam
       refreshRef.current = () => undefined;
       setSessions([]);
     };
-  }, [client, connected, controlSupported, serverId]);
+  }, [client, connected, serverId]);
 
   const act = useCallback(
-    (
-      action: "approve" | "deny" | "approve-control" | "deny-control" | AgentDesktopControlAction,
-      sessionId: string,
-    ) => {
+    (action: "approve" | "deny" | "stop", sessionId: string) => {
       if (!client) return;
       void client
         .agentDesktopSessions(action, sessionId)
@@ -94,14 +81,6 @@ function HostWatcher({ serverId, computerName }: { serverId: string; computerNam
     [act],
   );
   const onStop = useCallback((id: string) => act("stop", id), [act]);
-  const onDecideControl = useCallback(
-    (id: string, decision: "approve-control" | "deny-control") => act(decision, id),
-    [act],
-  );
-  const onControl = useCallback(
-    (id: string, action: AgentDesktopControlAction) => act(action, id),
-    [act],
-  );
 
   return (
     <AgentRemoteDesktopCalloutSource
@@ -111,8 +90,6 @@ function HostWatcher({ serverId, computerName }: { serverId: string; computerNam
       nowMs={nowMs}
       onDecide={onDecide}
       onStop={onStop}
-      onDecideControl={onDecideControl}
-      onControl={onControl}
     />
   );
 }

@@ -98,17 +98,8 @@ export interface PortalCaptureFrames {
 }
 
 /** OS-level pointer/keyboard injection behind a platform-owned sink. */
-/** What an OS helper did with one agent event (ADR-0165). */
-export type GuardedInputResult = "accepted" | "amble" | "focus" | "failed";
-
 export interface CaptureInputSink {
   applyInput(sessionId: string, event: StreamInputEvent): StreamInputOutcome;
-  /**
-   * The same input for a session bound with `guardPid`, checked by the helper just before the OS
-   * sees it: no click or scroll on that process's windows, no typing while one has focus or while
-   * focus is on another screen. Resolves with what the helper did.
-   */
-  applyGuarded?(sessionId: string, event: StreamInputEvent): Promise<GuardedInputResult>;
   /**
    * Binds a session to its resolved capture target so normalized pointer input
    * can be mapped into that exact window's client rectangle. Optional: sinks without
@@ -121,8 +112,6 @@ export interface CaptureInputSink {
       rawSourceId?: string;
       portalLeaseId?: string;
       screenBounds?: { x: number; y: number; width: number; height: number };
-      /** Agent sessions only: the process whose windows the agent must not operate. */
-      guardPid?: number;
       onUnavailable?: () => void;
       /** Input met, or left, a window the OS protects from it. Control is unaffected. */
       onProtected?: (value: boolean) => void;

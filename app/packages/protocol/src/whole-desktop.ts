@@ -583,40 +583,6 @@ export const StreamDesktopClipboardWriteResponseSchema =
     type: z.literal("stream.desktop.clipboard.write.response"),
   });
 
-const AgentPoint = z.number().int().min(0).max(16384);
-
-/**
- * One action of an agent holding control (ADR-0165). Points are pixels of the screenshot named by
- * `frameId`; the host maps them onto the screen, so nothing here is a raw screen position.
- */
-export const AgentDesktopInputSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("pointer"),
-    action: z.enum(["move", "click", "double_click", "right_click", "drag"]),
-    x: AgentPoint,
-    y: AgentPoint,
-    toX: AgentPoint.optional(),
-    toY: AgentPoint.optional(),
-  }),
-  z.object({
-    kind: z.literal("scroll"),
-    x: AgentPoint,
-    y: AgentPoint,
-    dx: z.number().int().min(-2000).max(2000),
-    dy: z.number().int().min(-2000).max(2000),
-  }),
-  z.object({ kind: z.literal("type"), text: z.string().min(1).max(256) }),
-  z.object({
-    kind: z.literal("key"),
-    key: z.string().min(1).max(32),
-    modifiers: z
-      .array(z.enum(["Control", "Shift", "Alt", "Meta"]))
-      .max(4)
-      .optional(),
-  }),
-]);
-export type AgentDesktopInput = z.infer<typeof AgentDesktopInputSchema>;
-
 /**
  * Agent viewing sessions on this computer (ADR-0158). One pair: list the sessions to show a note for,
  * or let an Owner approve, deny or stop one. Rows carry no image data and no credentials.
@@ -627,14 +593,6 @@ export const StreamDesktopAgentSessionSchema = z.object({
   screenId: z.string().min(1).max(200),
   state: z.enum(["pending", "active"]),
   requestedAtMs: z.number().int().nonnegative(),
-  /** COMPAT(agentDesktopControl): the control grant on this viewing session (ADR-0165). */
-  control: z
-    .object({
-      state: z.enum(["pending", "active"]),
-      holder: z.enum(["agent", "human", "paused"]),
-      expiresAtMs: z.number().int().nonnegative(),
-    })
-    .optional(),
 });
 export type StreamDesktopAgentSession = z.infer<typeof StreamDesktopAgentSessionSchema>;
 
@@ -655,21 +613,7 @@ export const StreamDesktopAgentRequestSchema = z.object({
     "agent-status",
     "agent-snapshot",
     "agent-end",
-    // COMPAT(agentDesktopControl, ADR-0165). A person: approve-control to hand-back.
-    "approve-control",
-    "deny-control",
-    "take-over",
-    "pause",
-    "hand-back",
-    "agent-control-request",
-    "agent-control-release",
-    "agent-input",
   ]),
-  /** `list` only: this client shows the control note, so it counts as someone watching. */
-  showsControl: z.boolean().optional(),
-  /** `agent-input` only. */
-  frameId: z.string().min(1).max(200).optional(),
-  input: AgentDesktopInputSchema.optional(),
   sessionId: z.string().min(1).max(200).optional(),
   /** `agent-*` only: the calling agent's id on its own computer, and that computer's server id. */
   agentId: z.string().min(1).max(200).optional(),
@@ -712,8 +656,6 @@ export const StreamDesktopAgentResponseSchema = z.object({
               height: z.number().int().min(1).max(4320),
               capturedAtMs: z.number().int().nonnegative(),
               notice: z.string().max(2000),
-              /** Names this picture for a later control action (ADR-0165). */
-              frameId: z.string().max(200).optional(),
             })
             .optional(),
         }),

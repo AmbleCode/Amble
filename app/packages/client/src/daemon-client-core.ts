@@ -7141,9 +7141,6 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(this.lastServerInfoMessage?.features?.desktopControlPolicy === true
           ? { includeDesktopControlPolicy: true }
           : {}),
-        ...(this.lastServerInfoMessage?.features?.agentDesktopControl === true
-          ? { includeAgentDesktopControlPolicy: true }
-          : {}),
         ...(this.lastServerInfoMessage?.features?.appActionPolicy === true
           ? { includeAppActionPolicy: true }
           : {}),
@@ -7271,9 +7268,6 @@ export class DaemonClientCore extends AmbleClientHost {
         config,
         ...(this.lastServerInfoMessage?.features?.desktopControlPolicy === true
           ? { includeDesktopControlPolicy: true }
-          : {}),
-        ...(this.lastServerInfoMessage?.features?.agentDesktopControl === true
-          ? { includeAgentDesktopControlPolicy: true }
           : {}),
         ...(this.lastServerInfoMessage?.features?.appActionPolicy === true
           ? { includeAppActionPolicy: true }

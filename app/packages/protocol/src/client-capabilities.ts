@@ -60,8 +60,6 @@ export const CLIENT_CAPS = {
   // COMPAT(desktopControlPolicy): retain config projection through 2027-04-13
   // and until the supported peer floor accepts the independent control key.
   desktopControlPolicy: "desktop_control_policy",
-  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
-  agentDesktopControlPolicy: "agent_desktop_control_policy",
   // COMPAT(fileTransfer): old clients strictly parse remoteAccess; only
   // advertise the new files policy to clients that understand it. Retain
   // through at least 2027-04-27 and while older peers remain supported.

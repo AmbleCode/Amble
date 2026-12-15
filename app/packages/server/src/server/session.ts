@@ -16266,7 +16266,6 @@ export class Session {
           has(CLIENT_CAPS.appActionPolicy),
           has(CLIENT_CAPS.desktopControlPolicy),
           has(CLIENT_CAPS.fileTransfer),
-          has(CLIENT_CAPS.agentDesktopControlPolicy),
         ),
         has(CLIENT_CAPS.speechSettingsConfig),
       ),

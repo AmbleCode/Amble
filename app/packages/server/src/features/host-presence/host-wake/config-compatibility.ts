@@ -7,7 +7,6 @@ export function publicHostWakeConfig(
   includeAppActionPolicy?: boolean,
   includeDesktopControlPolicy?: boolean,
   includeFileTransferPolicy?: boolean,
-  includeAgentDesktopControlPolicy?: boolean,
 ): MutableDaemonConfig {
   const policy = config.features?.remoteAccess;
   if (!policy) return config;
@@ -15,14 +14,12 @@ export function publicHostWakeConfig(
     (includeHostWakePolicy === true || !policy.wake) &&
     (includeAppActionPolicy === true || (!policy.shareApp && !policy.publish)) &&
     (includeDesktopControlPolicy === true || !policy.desktopControl) &&
-    (includeFileTransferPolicy === true || !policy.files) &&
-    (includeAgentDesktopControlPolicy === true || !policy.agentDesktopControl)
+    (includeFileTransferPolicy === true || !policy.files)
   )
     return config;
   const remoteAccess = { ...policy };
   if (includeDesktopControlPolicy !== true) delete remoteAccess.desktopControl;
   if (includeHostWakePolicy !== true) delete remoteAccess.wake;
-  if (includeAgentDesktopControlPolicy !== true) delete remoteAccess.agentDesktopControl;
   if (includeFileTransferPolicy !== true) delete remoteAccess.files;
   if (includeAppActionPolicy !== true) {
     delete remoteAccess.shareApp;

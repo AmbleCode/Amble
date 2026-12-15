@@ -6,7 +6,6 @@ import {
 } from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
-import { GuardedReplies } from "./guarded-replies.js";
 
 /** Thrown when committed text fails the wire contract, so nothing is inserted. */
 export class TextInputRejected extends Error {
@@ -49,16 +48,7 @@ export type WindowsInputCommand =
   | { kind: "wheel"; dx: number; dy: number; sessionId?: string }
   | { kind: "text"; text: string; units: number[]; sessionId?: string }
   | { kind: "bind"; sessionId: string; windowId: string }
-  | {
-      kind: "bind-screen";
-      sessionId: string;
-      x: number;
-      y: number;
-      width: number;
-      height: number;
-      /** Agent sessions only (ADR-0165): the process the helper keeps the agent out of. */
-      guardPid?: number;
-    }
+  | { kind: "bind-screen"; sessionId: string; x: number; y: number; width: number; height: number }
   | { kind: "unbind"; sessionId: string }
   | { kind: "release"; sessionId: string }
   | { kind: "release-all" };
@@ -408,65 +398,9 @@ public static class AmbleInput {
       throw new System.ComponentModel.Win32Exception(error);
     }
   }
-  /** Tags everything this helper injects, so the local-input watcher can tell it from a person. */
-  static readonly IntPtr Marker = new IntPtr(0x414D424C);
-  [DllImport("user32.dll")] public static extern IntPtr GetAncestor(IntPtr hWnd, uint flags);
-  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
-  [DllImport("user32.dll")] public static extern int GetSystemMetrics(int index);
-  [DllImport("user32.dll")] public static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
-  static bool OwnedBy(IntPtr hWnd, uint pid) {
-    if (hWnd == IntPtr.Zero) return false;
-    var root = GetAncestor(hWnd, 2);
-    uint owner;
-    GetWindowThreadProcessId(root == IntPtr.Zero ? hWnd : root, out owner);
-    return owner == pid;
-  }
-  static POINT OnScreen(int left, int top, int width, int height, int x, int y) {
-    return new POINT {
-      X = left + (int)Math.Round((double)x * (width - 1) / 16384.0),
-      Y = top + (int)Math.Round((double)y * (height - 1) / 16384.0)
-    };
-  }
-  public static bool OwnedAtScreenPoint(uint pid, int left, int top, int width, int height, int x, int y) {
-    return OwnedBy(WindowFromPoint(OnScreen(left, top, width, height, x, y)), pid);
-  }
-  public static bool OwnedAtPointer(uint pid) {
-    POINT point;
-    return !GetCursorPos(out point) || OwnedBy(WindowFromPoint(point), pid);
-  }
-  public static bool OwnedForeground(uint pid) { return OwnedBy(GetForegroundWindow(), pid); }
-  /** The keyboard's window has its middle on the bound screen. */
-  public static bool ForegroundOn(int left, int top, int width, int height) {
-    RECT rect;
-    var hwnd = GetForegroundWindow();
-    if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out rect)) return false;
-    int x = rect.Left + (rect.Right - rect.Left) / 2;
-    int y = rect.Top + (rect.Bottom - rect.Top) / 2;
-    return x >= left && x < left + width && y >= top && y < top + height;
-  }
-  /**
-   * An agent's pointer event: position and button in one tagged SendInput over the whole virtual
-   * desktop, because SetCursorPos cannot be tagged.
-   */
-  public static bool AgentMouse(int flags, int left, int top, int width, int height, int x, int y) {
-    if (width <= 0 || height <= 0 || x < 0 || x > 16384 || y < 0 || y > 16384) return false;
-    var point = OnScreen(left, top, width, height, x, y);
-    int originX = GetSystemMetrics(76), originY = GetSystemMetrics(77);
-    int allWidth = GetSystemMetrics(78), allHeight = GetSystemMetrics(79);
-    if (allWidth <= 1 || allHeight <= 1) return false;
-    var input = new INPUT { type = 0 };
-    input.u.mi = new MOUSEINPUT {
-      dx = (int)Math.Ceiling((point.X - originX) * 65535.0 / (allWidth - 1)),
-      dy = (int)Math.Ceiling((point.Y - originY) * 65535.0 / (allHeight - 1)),
-      dwFlags = 0x8000 | 0x4000 | 0x0001 | flags,
-      extra = Marker
-    };
-    Send1(input);
-    return true;
-  }
   public static void Key(int vk, bool down, bool extended) {
     var input = new INPUT { type = 1 };
-    input.u.ki = new KEYBDINPUT { vk = (ushort)vk, flags = (extended ? 1 : 0) | (down ? 0 : 2), extra = Marker };
+    input.u.ki = new KEYBDINPUT { vk = (ushort)vk, flags = (extended ? 1 : 0) | (down ? 0 : 2) };
     Send1(input);
   }
   /**
@@ -483,11 +417,11 @@ public static class AmbleInput {
       var down = new INPUT { type = 1 };
       var up = new INPUT { type = 1 };
       if (unit < 0) {
-        down.u.ki = new KEYBDINPUT { vk = 0x0d, flags = 0, extra = Marker };
-        up.u.ki = new KEYBDINPUT { vk = 0x0d, flags = 2, extra = Marker };
+        down.u.ki = new KEYBDINPUT { vk = 0x0d, flags = 0 };
+        up.u.ki = new KEYBDINPUT { vk = 0x0d, flags = 2 };
       } else {
-        down.u.ki = new KEYBDINPUT { vk = 0, scan = unchecked((ushort)unit), flags = 4, extra = Marker };
-        up.u.ki = new KEYBDINPUT { vk = 0, scan = unchecked((ushort)unit), flags = 6, extra = Marker };
+        down.u.ki = new KEYBDINPUT { vk = 0, scan = unchecked((ushort)unit), flags = 4 };
+        up.u.ki = new KEYBDINPUT { vk = 0, scan = unchecked((ushort)unit), flags = 6 };
       }
       inputs.Add(down);
       inputs.Add(up);
@@ -499,7 +433,7 @@ public static class AmbleInput {
   /** Sends one button event without moving the pointer. */
   public static void MouseButton(int flags) {
     var input = new INPUT { type = 0 };
-    input.u.mi = new MOUSEINPUT { dx = 0, dy = 0, dwFlags = flags, extra = Marker };
+    input.u.mi = new MOUSEINPUT { dx = 0, dy = 0, dwFlags = flags };
     Send1(input);
   }
   public static void Mouse(int flags, int x, int y) {
@@ -511,12 +445,12 @@ public static class AmbleInput {
   public static void Wheel(int dx, int dy) {
     if (dy != 0) {
       var vertical = new INPUT { type = 0 };
-      vertical.u.mi = new MOUSEINPUT { mouseData = dy * 120, dwFlags = 0x0800, extra = Marker };
+      vertical.u.mi = new MOUSEINPUT { mouseData = dy * 120, dwFlags = 0x0800 };
       Send1(vertical);
     }
     if (dx != 0) {
       var horizontal = new INPUT { type = 0 };
-      horizontal.u.mi = new MOUSEINPUT { mouseData = -dx * 120, dwFlags = 0x01000, extra = Marker };
+      horizontal.u.mi = new MOUSEINPUT { mouseData = -dx * 120, dwFlags = 0x01000 };
       Send1(horizontal);
     }
   }
@@ -556,8 +490,6 @@ public static class AmbleInput {
 }
 "@
 $script:targets = @{}
-# Agent sessions only (ADR-0165): the process each one must not operate.
-$script:guards = @{}
 # Held keys and buttons per session, so an unbind or EOF releases only what that
 # OS key state is global, so ownership is tracked per native key and every
 # release is a refcount decision: a key goes up only when its last owner lets
@@ -584,23 +516,6 @@ function Report-Protected($id, $value) {
     $script:blocked.Remove($id)
     [Console]::Out.WriteLine("clear $id")
   }
-}
-# Why an agent event must not go through, or nothing. Releases always go through.
-function Guard-Refusal($command, $guard, $screen) {
-  if ($screen -isnot [array]) { return 'focus' }
-  if ($command.kind -eq 'mouse') {
-    if ($command.action -ne 'down') { return $null }
-    if ([AmbleInput]::OwnedAtScreenPoint($guard, $screen[0], $screen[1], $screen[2], $screen[3], [int]$command.x, [int]$command.y)) { return 'amble' }
-    return $null
-  }
-  if ($command.kind -eq 'wheel') {
-    if ([AmbleInput]::OwnedAtPointer($guard)) { return 'amble' }
-    return $null
-  }
-  if ($command.kind -eq 'key' -and $command.down -eq $false) { return $null }
-  if ([AmbleInput]::OwnedForeground($guard)) { return 'amble' }
-  if (-not [AmbleInput]::ForegroundOn($screen[0], $screen[1], $screen[2], $screen[3])) { return 'focus' }
-  return $null
 }
 # Pointer input lands on the window under the pointer; keys go to the foreground.
 function Protected-Target($kind) {
@@ -695,11 +610,6 @@ function Release-All {
   if ($refusal) { throw $refusal }
 }
 while ($true) {
-  # Agent commands run per-monitor DPI aware so points are physical on every screen; restored after.
-  if ($script:awareness) {
-    [AmbleInput]::SetThreadDpiAwarenessContext($script:awareness) | Out-Null
-    $script:awareness = $null
-  }
   $line = [Console]::In.ReadLine()
   # EOF is the host going away. Anything still held must be let go.
   if ($null -eq $line) { try { Release-All } catch { }; break }
@@ -713,16 +623,6 @@ while ($true) {
     $appInputAllowed = if ($null -eq $target) { $false }
       elseif ($target -is [string]) { [AmbleInput]::AppFocused([string]$target) }
       else { $true }
-    $guard = if ($command.sessionId) { $script:guards[[string]$command.sessionId] } else { $null }
-    if ($guard -and @('mouse', 'key', 'text', 'wheel') -contains $command.kind) {
-      $script:awareness = [AmbleInput]::SetThreadDpiAwarenessContext([IntPtr](-4))
-      $refused = Guard-Refusal $command $guard $target
-      if ($refused) {
-        [Console]::Out.WriteLine("refused $refused $($command.sessionId)")
-        continue
-      }
-      [Console]::Out.WriteLine("passed $($command.sessionId)")
-    }
     if ($command.kind -eq 'key') {
       if (-not $appInputAllowed) { continue }
       if ($command.code -and $script:codes.ContainsKey([string]$command.code)) {
@@ -758,7 +658,6 @@ while ($true) {
       $script:targets[[string]$command.sessionId] = [string]$command.windowId
     } elseif ($command.kind -eq 'bind-screen') {
       $script:targets[[string]$command.sessionId] = @([int]$command.x, [int]$command.y, [int]$command.width, [int]$command.height)
-      if ($command.guardPid) { $script:guards[[string]$command.sessionId] = [uint32]$command.guardPid }
     } elseif ($command.kind -eq 'release') {
       Release-Owned ([string]$command.sessionId)
     } elseif ($command.kind -eq 'release-all') {
@@ -766,7 +665,6 @@ while ($true) {
     } elseif ($command.kind -eq 'unbind') {
       # Unbound first, so a refused release cannot leave the session able to inject.
       $script:targets.Remove([string]$command.sessionId) | Out-Null
-      $script:guards.Remove([string]$command.sessionId)
       Release-Owned ([string]$command.sessionId)
       $script:blocked.Remove([string]$command.sessionId)
     } elseif ($command.kind -eq 'mouse') {
@@ -793,9 +691,7 @@ while ($true) {
         $script:owedButtons[$button] = $true
       }
       if ($command.normalized) {
-        if ($guard -and $target -is [array]) {
-          [AmbleInput]::AgentMouse($flags, $target[0], $target[1], $target[2], $target[3], [int]$command.x, [int]$command.y) | Out-Null
-        } elseif ($target -is [array]) {
+        if ($target -is [array]) {
           [AmbleInput]::ScreenMouse($flags, $target[0], $target[1], $target[2], $target[3], [int]$command.x, [int]$command.y) | Out-Null
         } elseif ($null -ne $target) {
           [AmbleInput]::NormalizedMouse($flags, [string]$target, [int]$command.x, [int]$command.y) | Out-Null
@@ -874,11 +770,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
   const screenSessions = new Set<string>();
   const unavailable = new Map<string, () => void>();
   const protectedNotices = new Map<string, (value: boolean) => void>();
-  const replies = new GuardedReplies();
-  // Counts commands that reached the helper, so a suppressed event is not waited for.
-  let writes = 0;
   const forgetHandlers = () => {
-    replies.failAll();
     unavailable.clear();
     protectedNotices.clear();
   };
@@ -960,7 +852,6 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
             const line = pendingOutput.slice(0, newline).trim();
             pendingOutput = pendingOutput.slice(newline + 1);
             if (line === "failed") injectionRefused(child);
-            replies.read(line);
             const notice = /^(blocked|clear) (.+)$/.exec(line);
             if (notice) protectedNotices.get(notice[2]!)?.(notice[1] === "blocked");
             newline = pendingOutput.indexOf("\n");
@@ -970,20 +861,13 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
         child.on?.("exit", childEnded);
       }
       helper.stdin.write(`${JSON.stringify(command)}\n`);
-      writes += 1;
       return true;
     } catch {
       helperEnded();
       return false;
     }
   };
-  const sink: CaptureInputSink = {
-    applyGuarded: (sessionId, event) =>
-      replies.run(sessionId, () => {
-        const before = writes;
-        const outcome = sink.applyInput(sessionId, event);
-        return { outcome, written: writes > before };
-      }),
+  return {
     startSession: (sessionId, target) => {
       if (platform !== "win32") return false;
       // Fence this attempt before writing: a newer start or an endSession for
@@ -996,9 +880,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
       if (target.screenBounds) {
         screenSessions.add(sessionId);
         if (superseded()) return false;
-        const guard = target.guardPid ? { guardPid: target.guardPid } : {};
-        if (!write({ kind: "bind-screen", sessionId, ...target.screenBounds, ...guard }))
-          return false;
+        if (!write({ kind: "bind-screen", sessionId, ...target.screenBounds })) return false;
         if (superseded()) {
           // The session ended while the pipe was being written to: undo the
           // bind so no queued input can land on the retired geometry.
@@ -1098,5 +980,4 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
       kill.unref?.();
     },
   };
-  return sink;
 }

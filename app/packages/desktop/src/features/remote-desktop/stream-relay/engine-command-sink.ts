@@ -80,19 +80,6 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     return null;
   }
 
-  agentInput(
-    input: import("@getpaseo/protocol/stream-engine").StreamEngineAgentInputRequest,
-  ): ReturnType<DesktopStreamEngine["agentInput"]> {
-    // The daemon sets this only after its own approval checks.
-    if (input.authorized !== true)
-      return Promise.resolve({ status: "refused", reason: "unavailable" });
-    return this.engine.agentInput(input.sourceId, input.operation, input.events);
-  }
-
-  closeAgentInput(): void {
-    this.engine.closeAgentInput();
-  }
-
   snapshot(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult> {

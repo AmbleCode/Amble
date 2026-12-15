@@ -5,7 +5,6 @@ import { app } from "electron";
 import type { StreamInputEvent, StreamInputOutcome } from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
 import { applyHostInputPolicy, BindingGenerations, InputOwnership } from "./input-ownership.js";
-import { GuardedReplies } from "./guarded-replies.js";
 import { INPUT_SHUTDOWN_GRACE_MS, toWindowsInputCommand } from "./input-windows.js";
 
 /**
@@ -276,20 +275,20 @@ function toMacCommand(event: StreamInputEvent, sessionId: string) {
     sessionId,
   };
 }
-/** The bundled Quartz helper; `--watch` makes the same binary report real local input. */
-export function macInputHelperPath(): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, "native-desktop-input", "amble-input")
-    : join(app.getAppPath(), "toolchain", "native-desktop-input", "runtime", "amble-input");
-}
-
 /** Quartz helper is bundled with Amble and requests genuine macOS Accessibility consent. */
 export function createMacInputSink(options?: {
   spawnHelper?: () => ChildProcessByStdio<Writable, Readable, null>;
 }): CaptureInputSink {
   const spawnHelper =
     options?.spawnHelper ??
-    (() => spawn(macInputHelperPath(), [], { stdio: ["pipe", "pipe", "ignore"] }));
+    (() =>
+      spawn(
+        app.isPackaged
+          ? join(process.resourcesPath, "native-desktop-input", "amble-input")
+          : join(app.getAppPath(), "toolchain", "native-desktop-input", "runtime", "amble-input"),
+        [],
+        { stdio: ["pipe", "pipe", "ignore"] },
+      ));
   let helper: ChildProcessByStdio<Writable, Readable, null> | null = null;
   let ready = false;
   let output = "";
@@ -299,8 +298,6 @@ export function createMacInputSink(options?: {
     waiters.clear();
   };
   const bound = new Set<string>();
-  const replies = new GuardedReplies();
-  let writes = 0;
   const unavailable = new Map<string, () => void>();
   // Concurrent sessions share one global OS keyboard and mouse: this ledger is
   // what keeps one session's release from lifting another's held key or button.
@@ -329,14 +326,11 @@ export function createMacInputSink(options?: {
     output = "";
     settle(false);
     ownership.reset();
-    replies.failAll();
     if (wasReady) for (const notify of unavailable.values()) notify();
   };
   const write = (value: object): boolean => {
     try {
-      const written = helper?.stdin.write(`${JSON.stringify(value)}\n`) ?? false;
-      if (written) writes += 1;
-      return written;
+      return helper?.stdin.write(`${JSON.stringify(value)}\n`) ?? false;
     } catch {
       return false;
     }
@@ -368,7 +362,6 @@ export function createMacInputSink(options?: {
             settle(true);
           }
           if (line === "denied") settle(false);
-          replies.read(line);
           newline = output.indexOf("\n");
         }
       });
@@ -378,13 +371,7 @@ export function createMacInputSink(options?: {
       helper = null;
     }
   };
-  const sink: CaptureInputSink = {
-    applyGuarded: (sessionId, event) =>
-      replies.run(sessionId, () => {
-        const before = writes;
-        const outcome = sink.applyInput(sessionId, event);
-        return { outcome, written: writes > before };
-      }),
+  return {
     async startSession(sessionId, target) {
       if (closed) return false;
       if (!target.screenBounds) return false;
@@ -400,9 +387,7 @@ export function createMacInputSink(options?: {
       const alreadyBound = bound.has(sessionId);
       if (!alreadyBound) launch();
       if (superseded()) return false;
-      const guard = target.guardPid ? { guardPid: target.guardPid } : {};
-      if (!write({ kind: "bind-screen", sessionId, ...target.screenBounds, ...guard }))
-        return false;
+      if (!write({ kind: "bind-screen", sessionId, ...target.screenBounds })) return false;
       if (superseded()) {
         // The session ended while the pipe was being written to: undo the bind
         // so no queued input can land on the retired geometry.
@@ -458,7 +443,6 @@ export function createMacInputSink(options?: {
       // A closing sink must not spawn or write to a helper it no longer owns.
       teardown({ kind: "release-all" });
       ownership.reset();
-      replies.failAll();
       const child = helper;
       helper = null;
       ready = false;
@@ -475,5 +459,4 @@ export function createMacInputSink(options?: {
       kill.unref?.();
     },
   };
-  return sink;
 }
