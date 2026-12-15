@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
  * `importOriginal` for that module in browser tests: loading the real sheet in the factory waits
  * on the other mocked modules it imports.
  */
-const Passthrough = ({ children }: { children?: ReactNode }) => <>{children}</>;
+const Passthrough = ({ children }: { children?: ReactNode }) => children;
 const Empty = () => null;
 
 export const SHEET_HORIZONTAL_PADDING_SCALE = 6;
