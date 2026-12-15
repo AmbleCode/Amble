@@ -966,6 +966,10 @@ export function DotSettings({
             deleteBot={handlers.remove}
             busy={deleting || changingAccess}
             contentRef={contentRef}
+            summaries={{
+              "Sharing and work": spacesDescription,
+              "Runs on": modelSummary,
+            }}
             pages={{
               Profile: (
                 <>

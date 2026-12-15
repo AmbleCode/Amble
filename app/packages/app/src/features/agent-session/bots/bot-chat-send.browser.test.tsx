@@ -153,23 +153,16 @@ test.each([390, 1280])(
     await botRunSchedules.choose("researcher", { type: "off" });
     await show("learning-draft", "screen");
     await expect.element(page.getByText(/Bots · Researcher/)).toBeVisible();
-    await expect
-      .element(page.getByTestId("bot-run-schedule-note"))
-      .toHaveTextContent("Runs on its own: Off.");
     await page.screenshot({ path: `${OUT}/learning-review-${width}.png` });
   },
 );
 
-test("a Bot chat sends its approved request, with the schedule shown", async () => {
+test("a Bot chat sends its approved request, with its saved schedule", async () => {
   await page.viewport(390, 900);
   composerHostEdges.features.add("botChatCreation");
   await learningDraft("bot-draft");
   await show("bot-draft", "library-chat");
-  await expect
-    .element(page.getByTestId("bot-run-schedule-note"))
-    .toHaveTextContent(
-      "Runs on its own: Every hour. Scheduled runs use your account's usage limits.",
-    );
+  await expect.element(page.getByTestId("bot-run-schedule-note")).not.toBeInTheDocument();
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   const send = page.getByRole("button", { name: "Send message", exact: true });
   await expect.element(send).toBeDisabled();
@@ -215,9 +208,6 @@ test("a Bot set to Off on another device stays off, and is sent that way", async
   });
   await learningDraft("second-device-draft");
   await show("second-device-draft", "library-chat");
-  await expect
-    .element(page.getByTestId("bot-run-schedule-note"))
-    .toHaveTextContent("Runs on its own: Off.");
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   await page.getByRole("switch", { name: "Allow these Bots tools for this chat" }).click();
   await page.getByRole("button", { name: "Send message", exact: true }).click();

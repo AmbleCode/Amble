@@ -321,6 +321,19 @@ describe("a Bot's chat in the new layout", () => {
     expect(testId("start-send")).not.toBeNull();
   });
 
+  it.each([1440, 390])(
+    "keeps the start composer at the bottom of the chat at %ipx",
+    async (width) => {
+      await page.viewport(width, 900);
+      await mount({});
+      const chat = testId("bots-next-chat")!.getBoundingClientRect();
+      const composer = testId("start-composer")!.getBoundingClientRect();
+      // Pinned to the bottom edge, not under the header with empty space below.
+      expect(chat.bottom - composer.bottom).toBeLessThan(80);
+      expect(composer.top).toBeGreaterThan(chat.top + chat.height / 2);
+    },
+  );
+
   it("R9 keeps Send disabled until the Bot is named, and says so", async () => {
     const { showBotPanel } = await mount({
       dot: { id: "writer", name: "   ", instructions: "", spaceId: null },
