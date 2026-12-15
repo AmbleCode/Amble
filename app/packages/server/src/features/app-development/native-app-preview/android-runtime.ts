@@ -177,7 +177,8 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
   >();
   const clipboard = createAndroidPaste({
     serial: target.serial,
-    adbServerPort: Number(env.ANDROID_ADB_SERVER_PORT) || 5037,
+    // The leased emulator's commands run without a port override, so adb's default applies.
+    adbServerPort: 5037,
     directory: path.join(options.avdHome, "amble-scrcpy"),
     signal: controller.signal,
   });
