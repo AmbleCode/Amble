@@ -506,11 +506,9 @@ test("keeps the app open and shows the error when the host rejects a download", 
     .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Download", exact: true }).click();
 
+  // A file removed after the token was issued is reported as gone, not as a transfer fault.
   await expect(
-    page.getByText(
-      "The computer could not send the file (HTTP 404). Try Download again. (FILE_DOWNLOAD_HTTP_FAILED)",
-      { exact: true },
-    ),
+    page.getByText("This artifact is no longer available.", { exact: true }),
   ).toBeVisible();
   expect(page.url()).toBe(workspaceUrl);
 

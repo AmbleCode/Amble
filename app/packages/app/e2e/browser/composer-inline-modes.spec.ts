@@ -52,17 +52,23 @@ for (const theme of ["dark", "light"] as const) {
             await page.mouse.move(0, 0);
           }
         }
-        const bounds = await options.evaluateAll((buttons) =>
-          buttons.map((button) => {
-            const r = button.getBoundingClientRect();
-            return {
-              left: r.left,
-              right: r.right,
-              top: r.top,
-              icons: button.querySelectorAll("svg").length,
-            };
-          }),
-        );
+        const measure = () =>
+          options.evaluateAll((buttons) =>
+            buttons.map((button) => {
+              const r = button.getBoundingClientRect();
+              return {
+                left: r.left,
+                right: r.right,
+                top: r.top,
+                icons: button.querySelectorAll("svg").length,
+              };
+            }),
+          );
+        // The composer reflows after the window resizes; measure once it has settled inside it.
+        await expect
+          .poll(async () => Math.max(...(await measure()).map((box) => box.right)))
+          .toBeLessThanOrEqual(width);
+        const bounds = await measure();
         for (let i = 0; i < bounds.length; i++) {
           expect(bounds[i].icons).toBe(1);
           expect(bounds[i].top).toBe(bounds[0].top);
