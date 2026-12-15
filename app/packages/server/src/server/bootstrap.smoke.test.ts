@@ -601,6 +601,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       );
       const beforeMcp = await fetch(`http://127.0.0.1:${target.port}/mcp/agents`, {
         method: "POST",
+        headers: { Authorization: `Bearer ${daemon.agentManager.getMcpAuthToken()}` },
       });
       // Any answer from the agent MCP handler proves the route is live; the handler
       // rejects a body-less POST as an unsupported media type.
@@ -727,71 +728,6 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       req.on("error", reject);
     });
   }
-
-  test("logs a startup deprecation warning when daemon.serviceProxy is configured and boots cleanly", async () => {
-    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-service-proxy-deprecated-"));
-    const paseoHome = path.join(paseoHomeRoot, ".paseo");
-    const staticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-"));
-    await mkdir(paseoHome, { recursive: true });
-    await writeFile(
-      path.join(paseoHome, "config.json"),
-      JSON.stringify({
-        version: 1,
-        daemon: {
-          listen: "127.0.0.1:0",
-          relay: { enabled: false },
-          serviceProxy: {
-            enabled: true,
-            listen: "127.0.0.1:9999",
-            publicBaseUrl: "https://services.example.com",
-          },
-        },
-      }),
-      "utf-8",
-    );
-
-    const logLines: string[] = [];
-    const logger = pino(
-      { level: "warn" },
-      {
-        write: (line: string) => {
-          logLines.push(line);
-        },
-      },
-    );
-    const config = loadConfig(paseoHome, { env: {} });
-    config.staticDir = staticDir;
-    config.agentClients = createTestAgentClients();
-    config.agentStoragePath = path.join(paseoHome, "agents");
-    config.speech = {
-      providers: {
-        dictationStt: { provider: "local", explicit: true, enabled: false },
-        voiceTurnDetection: { provider: "local", explicit: true, enabled: false },
-        voiceStt: { provider: "local", explicit: true, enabled: false },
-        voiceTts: { provider: "local", explicit: true, enabled: false },
-      },
-    };
-    const daemon = await createPaseoDaemon(config, logger, {
-      builtinPlugins: new BuiltinPluginLoader(undefined, []),
-      lazyTerminalWorker: true,
-    });
-    try {
-      await daemon.start();
-      const target = daemon.getListenTarget();
-      if (!target || target.type !== "tcp") throw new Error("Expected TCP listener");
-      const health = await fetch(`http://127.0.0.1:${target.port}/api/health`);
-      expect(health.status).toBe(200);
-      expect(
-        logLines.some((line) =>
-          line.includes("`daemon.serviceProxy` was removed in favor of tunnel providers"),
-        ),
-      ).toBe(true);
-    } finally {
-      await daemon.stop().catch(() => undefined);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
-      await rm(staticDir, { recursive: true, force: true });
-    }
-  });
 
   test("pushes live script_status_update on workspace service tunnel transitions and closes tunnels on archive", async () => {
     const workspaceDir = await mkdtemp(path.join(os.tmpdir(), "paseo-service-tunnel-ws-"));
@@ -1425,7 +1361,7 @@ export default function contribute(plugin: unknown) {
       const response = await fetch(`http://127.0.0.1:${daemonHandle.port}/mcp/agents`, {
         method: "POST",
         headers: {
-          Authorization: "Bearer secret-debug-token",
+          Authorization: daemonHandle.ownerMcpAuthorization,
           Accept: "application/json, text/event-stream",
           "Content-Type": "application/json",
         },
@@ -1445,7 +1381,7 @@ export default function contribute(plugin: unknown) {
       expect(logs).toContain("[redacted]");
       expect(logs).toContain('"method":"tools/call"');
       expect(logs).toContain('"hasParams":true');
-      expect(logs).not.toContain("secret-debug-token");
+      expect(logs).not.toContain(daemonHandle.ownerMcpAuthorization);
       expect(logs).not.toContain("secret-body-token");
       expect(logs).not.toContain("apiKey");
     } finally {

@@ -342,7 +342,6 @@ ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/a
 711c1423f3e2ba4f378f1236ef0d65b15fd622ed83f909201492c18766cfa4f3  app/packages/app/e2e/support/helpers/background-agents.ts
 10f1d49deda785c695082f6707c61ca30281f66b90d1db51ad2edc2b69f21ce6  app/packages/app/e2e/support/helpers/branch-switcher.ts
 08e0678f4d169616d1575d476462a8fb79290997e461dbcb7c5ff31430c38c07  app/packages/app/e2e/support/helpers/claude-workflow.ts
-c2392d894875d3753ebee90d2237780c55cd6feed543878a83cc5ea8f0ed6a13  app/packages/app/e2e/support/helpers/codex-workspace-restore.ts
 5d8d72acaf89191df78d1d4cc1cfb22c22d1d80612f46711f1b7189ea8b49bd4  app/packages/app/e2e/support/helpers/command-center-agent-controls.ts
 9447431f3c2b3a407127db004ca098eff30dceb9c0283eea3e17683cc7b41bb1  app/packages/app/e2e/support/helpers/command-center-file-search.ts
 067813037598dd126b0dc58a1aae8ce46ce66a20369745bd2cd5eb6bb231d06f  app/packages/app/e2e/support/helpers/command-center-performance.ts
@@ -4268,13 +4267,13 @@ db291f46494af58f83a4a1fde44fec47931279be6d1558d46b1bce1ed7d8e67b  app/packages/s
 f1df05c69f33ee8a2f9e1c656cd350a17c96d7413804a277391b8ff3c3ee72a0  app/packages/server/src/server/agent/agent-stream-coalescer.ts
 cdce07ef6667b902ea43c5f0302f31ab2a1dc4aaa12abafc4c58a3dfbb4345a6  app/packages/server/src/server/agent/agent-timeline-content.test.ts
 cedc33344b621c1cdae243aa5d2d2fbf8e27f8f7bf1f8436d71824b5104693a9  app/packages/server/src/server/agent/agent-timeline-content.ts
-e2532a2bef4444e0d2a28e00dbb210174942ac082051226b32012c0676cff7d0  app/packages/server/src/server/agent/archive-discovery.e2e.test.ts
 36f37812deebffe42383d279924a62a14f1198374390f06d0e12546fa543172d  app/packages/server/src/server/agent/assistant-message.ts
 bc0068f6fd85040d405c9dc2900ce873f569f582238ccde60ce5622e4bd9292e  app/packages/server/src/server/agent/audio-utils.ts
 3a7c89b0ec902a90c861407bef37f75f11b27b04fa212da5aa7ee0d8a5e478e7  app/packages/server/src/server/agent/background-work/index.test.ts
 1f72f8303f586f4b5b2eabb803ff64f3b3e275522a6476e255e1f175d911e74c  app/packages/server/src/server/agent/chat-search/index.test.ts
 91cfc73d22ef9e66339f0180e2fbec155a0794568c1cefebd0b784d23358dbf7  app/packages/server/src/server/agent/chat-search/index.ts
 057dc43372da11ce50d3f422e2a7bb7b416ea6c14483e8b4105dea785e3a983c  app/packages/server/src/server/agent/create-agent-lifecycle-dispatch.test.ts
+a84a1cba49657a90b058fe140decccd304673cadabeb65d5c5e25e3ceee0319e  app/packages/server/src/server/agent/create-agent-title.ts
 88f6b404a52a6d000ef67f9efd0ec4063ae58f9bde5996b91ad7ed9021c1ba40  app/packages/server/src/server/agent/create-agent/intent.test.ts
 3b78b2f46c86563b208f282c9f5005d2754f55ed61010ebfd84617274a2ebf31  app/packages/server/src/server/agent/create-agent/intent.ts
 0f0819cbdfb5a53ba5ba53f2a926993252955dc59f9c950ceab43c69ed8275be  app/packages/server/src/server/agent/dictation-debug.ts
@@ -4664,7 +4663,6 @@ ba6cf79e8f77f850438ce05e5079c2b1fae63d80e1887bc7401a3bccd80b9782  app/packages/s
 52c347f866bfeb4a44b11abd698a4016d6aa4a1c6f4e521ff8749b3cf46f93a6  app/packages/server/src/server/agent/unattended-permission-policy.test.ts
 6c65958fd7943f8bf6396f32b4a93f7c63faf2a9e114ff1dc399b769cff42c89  app/packages/server/src/server/agent/unattended-permission-policy.ts
 5b04811adb956c99f1c70b32ed48d262a1fd7f7a7c3c74523bca6173b0d58082  app/packages/server/src/server/atomic-file.test.ts
-526ddd113653e037d72f584ba446e2a8f04d5151706bf0c29c5ddf876479530b  app/packages/server/src/server/auth.test.ts
 84ebfe9b58afe1e817655b761fc39af524f2392447212da132d60bf249f83c1f  app/packages/server/src/server/auto-archive-on-merge/archive-if-safe.test.ts
 c2d649deb12197e931ca861dadc0b644b2e69ea9acd175c1cbef88876ad5efe4  app/packages/server/src/server/auto-archive-on-merge/archive-if-safe.ts
 03f15b47accf40a2d12bdd9d6b49d1ccbf9168983b4f4f2253f4c7921253765d  app/packages/server/src/server/auto-archive-on-merge/behavior.test.ts
@@ -4942,7 +4940,6 @@ d3f4e49ae8a6c9977a6e2a4c6d661c8dda99dccfa56af61aee3412d3c230f733  app/packages/s
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
 f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
-4fb856093fb09d9b1ec94e05adb7914465d2d1fd7aa6da12fda7fccd4fb4cfe9  app/packages/server/src/server/session.create-agent-title.test.ts
 049bf50d8214ff85af304fee71960cfbc209921c5dd1175bea30e988bdf2573a  app/packages/server/src/server/session.create-agent-worktree-autoarchive.e2e.test.ts
 3cb628979cf07d69e7657e0ecda318efcfe1ce4a45bdece35294c41f7338b2e4  app/packages/server/src/server/session.lifecycle-boundary.test.ts
 d81c7aa6b0e6e6debcb2948d0977287afa515f62e06dcb94af53b6f5f454d9b3  app/packages/server/src/server/session.wait-for-finish.test.ts
@@ -5055,7 +5052,6 @@ d025b4a5a3d13cbb8cac3346e0f842c5d1e27dbec1bb2e0bd5d0229e82ef9b7b  app/packages/s
 9d5f925a4fc25117f23b417d31404ec76d3b9fc678982a234dacb2793795e4f9  app/packages/server/src/server/workspace-bootstrap-dedupe.ts
 ae6359ca5810613eae22233315a7c930ada98c2ad711f6d69e44b38f5af04b84  app/packages/server/src/server/workspace-create-errors.e2e.test.ts
 0be20eb087b9a359c7060a26b5061c8787e564f4ec4417789d59ff1deee28a1e  app/packages/server/src/server/workspace-create-git-fanout.local.e2e.test.ts
-e0014bb397ef0d8031dea2c732b067549c1811a185c6cbe77a986301a899e520  app/packages/server/src/server/workspace-create-worktree-source.e2e.test.ts
 d863e573d8a67fcbe15312bb48274c956add768df8801ac7cef9971041a94a07  app/packages/server/src/server/workspace-directory.test.ts
 f3ced96653c634c6672f68bd9cd53aa80410027be3ac2b7cc1ff50787e35d8fd  app/packages/server/src/server/workspace-git-fetch.test.ts
 c154809de0122403bcda9b1a2a50c08cbb997befdee50a4f4509bfeb1c6389a3  app/packages/server/src/server/workspace-git-fetch.ts

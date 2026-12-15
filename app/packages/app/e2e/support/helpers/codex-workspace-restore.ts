@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -78,9 +79,14 @@ async function createCodexRestoreJourney(page: Page, client: SeedDaemonClient, i
 
   return {
     async createWorktreeWithCodex() {
+      const credential = await readFile(
+        path.join(process.env.E2E_PASEO_HOME!, "local-credential"),
+        "utf8",
+      );
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${getE2EDaemonPort()}/mcp/agents`),
+          { requestInit: { headers: { Authorization: `Bearer ${credential.trim()}` } } },
         ),
       );
       workspace = workspaceSchema.parse(

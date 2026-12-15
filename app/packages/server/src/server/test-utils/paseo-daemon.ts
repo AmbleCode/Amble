@@ -80,6 +80,8 @@ interface TestPaseoDaemonOptions {
 export interface TestPaseoDaemon {
   /** The Authorization header value that lets a test connect to /mcp/agents as `agentId`. */
   mcpAuthorization(agentId: string): string;
+  /** The Authorization header value for an unscoped /mcp/agents connection (no callerAgentId). */
+  ownerMcpAuthorization: string;
   config: PaseoDaemonConfig;
   daemon: Awaited<ReturnType<typeof createPaseoDaemon>>;
   port: number;
@@ -159,6 +161,7 @@ export async function createTestPaseoDaemon(
       return {
         mcpAuthorization: (agentId: string) =>
           `Bearer ${deriveAgentMcpCapability(agentMcpAuthToken, agentId)}`,
+        ownerMcpAuthorization: `Bearer ${agentMcpAuthToken}`,
         config,
         daemon,
         port: listenTarget.port,

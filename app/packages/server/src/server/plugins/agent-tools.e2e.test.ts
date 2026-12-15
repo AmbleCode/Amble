@@ -154,7 +154,14 @@ async function setup(
       }
       const mcp = new Client({ name: "plugin-tools-test", version: "1" });
       mcps.push(mcp);
-      await mcp.connect(new StreamableHTTPClientTransport(new URL(url)));
+      const authorization = agentId
+        ? daemon.mcpAuthorization(agentId)
+        : server?.type === "http" && server.headers?.Authorization;
+      await mcp.connect(
+        new StreamableHTTPClientTransport(new URL(url), {
+          requestInit: { headers: authorization ? { Authorization: authorization } : {} },
+        }),
+      );
       return mcp;
     },
     async close() {

@@ -21,6 +21,8 @@ export interface AgentMcpAuthDeps {
   password: string | undefined;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
+  /** Owner proof from the daemon home, for local callers on an unscoped URL. */
+  localCredential?(): string | null;
   agentExists(agentId: string): boolean;
   budget: HttpResourceBudget;
   onError(err: unknown): void;
@@ -48,6 +50,7 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
       authorized = await isAgentMcpRequestAuthorized({
         password: deps.password,
         capabilityToken: deps.capabilityRoot,
+        localCredential: deps.localCredential?.(),
         authorizationHeader: req.header("authorization"),
         // Defined for any callerAgentId query, including a malformed or unknown ID.
         ...(Object.hasOwn(req.query, "callerAgentId")

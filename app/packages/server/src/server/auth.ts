@@ -8,8 +8,6 @@ export const DAEMON_PASSWORD_BCRYPT_COST = 12;
 
 export interface DaemonAuthConfig {
   password?: string;
-  /** Opt-in: also require the daemon password on relay connections (default off for older paired clients). */
-  requireRelayPassword?: boolean;
   localCredential?: () => string | null;
 }
 
@@ -130,16 +128,16 @@ export function shouldBypassBearerAuth(method: string, path: string): boolean {
 
 /**
  * Authorizes a request to the Agent MCP endpoint (/mcp/agents), which is exempt
- * from the global daemon-password middleware. Accepts either the per-daemon-run
- * capability token the daemon injects into its own agents' configs and MCP
- * client, or a valid daemon-password bearer (so existing password-authenticated
- * callers keep working). Without a daemon password, legacy unscoped MCP access
- * retains the existing open behavior. A caller-scoped agent URL requires the
+ * from the global daemon-password middleware. Accepts the per-daemon-run
+ * capability token, the local credential, or a valid daemon-password bearer.
+ * Fails closed even without a daemon password, so dropping the credential does
+ * not make a caller the owner. A caller-scoped agent URL requires the
  * agent-bound injected capability, with no password or owner fallback.
  */
 export async function isAgentMcpRequestAuthorized(input: {
   password: string | undefined;
   capabilityToken: string | null;
+  localCredential?: string | null;
   authorizationHeader: string | undefined;
   /** Defined for any callerAgentId query, including a malformed or unknown ID. */
   scopedCapabilityToken?: string | null;
@@ -155,7 +153,10 @@ export async function isAgentMcpRequestAuthorized(input: {
   };
   if (input.scopedCapabilityToken !== undefined)
     return matchesCapability(input.scopedCapabilityToken);
-  if (!input.password) return true;
   if (matchesCapability(input.capabilityToken)) return true;
+  if (input.localCredential && token !== null) {
+    if (matchesLocalCredential(input.localCredential, token)) return true;
+  }
+  if (!input.password) return false;
   return isBearerTokenValidAsync({ password: input.password, token });
 }

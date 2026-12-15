@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 
 import { resolveCreateAgentTitles } from "./agent/create-agent-title.js";
@@ -31,5 +32,11 @@ describe("resolveCreateAgentTitles", () => {
 
     expect(resolved.explicitTitle).toBeNull();
     expect(resolved.provisionalTitle).toBeNull();
+  });
+
+  test("cuts a long prompt title at 60 characters", () => {
+    const resolved = resolveCreateAgentTitles({ initialPrompt: "x".repeat(90) });
+
+    expect(resolved.provisionalTitle).toBe("x".repeat(60));
   });
 });

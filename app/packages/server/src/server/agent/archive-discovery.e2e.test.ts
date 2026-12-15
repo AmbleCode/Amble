@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -51,7 +52,9 @@ test.each(["codex", "claude"] as const)(
     try {
       await client.connect();
       await mcp.connect(
-        new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`)),
+        new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`), {
+          requestInit: { headers: { Authorization: daemon.ownerMcpAuthorization } },
+        }),
       );
       const realModel = provider === "codex" ? "gpt-5.6-sol" : "haiku";
       const agent = await client.createAgent({

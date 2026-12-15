@@ -210,6 +210,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/builtin-plugin-settings.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
+- `packages/app/e2e/support/helpers/codex-workspace-restore.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
@@ -1581,13 +1582,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-storage.test.ts`
 - `packages/server/src/server/agent/agent-storage.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`
+- `packages/server/src/server/agent/archive-discovery.e2e.test.ts`
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
 - `packages/server/src/server/agent/create-agent-mode.test.ts`
 - `packages/server/src/server/agent/create-agent-mode.ts`
-- `packages/server/src/server/agent/create-agent-title.ts`
 - `packages/server/src/server/agent/create-agent/create.test.ts`
 - `packages/server/src/server/agent/create-agent/create.ts`
 - `packages/server/src/server/agent/finish-subscriptions/finish-subscriptions.test.ts`
@@ -1754,6 +1755,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/tools/tool-registry.test.ts`
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/atomic-file.ts`
+- `packages/server/src/server/auth.test.ts`
 - `packages/server/src/server/auth.ts`
 - `packages/server/src/server/authorization/index.test.ts`
 - `packages/server/src/server/authorization/index.ts`
@@ -1924,6 +1926,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/selective-timeline-delivery.e2e.test.ts`
 - `packages/server/src/server/server-id.ts`
 - `packages/server/src/server/service-proxy.ts`
+- `packages/server/src/server/session.create-agent-title.test.ts`
 - `packages/server/src/server/session.test.ts`
 - `packages/server/src/server/session.ts`
 - `packages/server/src/server/session.voice-mcp-config.test.ts`
@@ -2011,6 +2014,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
+- `packages/server/src/server/workspace-create-worktree-source.e2e.test.ts`
 - `packages/server/src/server/workspace-directory.ts`
 - `packages/server/src/server/workspace-git-service.test.ts`
 - `packages/server/src/server/workspace-git-service.ts`

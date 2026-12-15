@@ -103,6 +103,7 @@ async function createMcpClient(url: string, authToken?: string): Promise<McpClie
 
 interface OfflineDaemon {
   mcpUrl: string;
+  authToken: string;
   stop: () => Promise<void>;
 }
 
@@ -142,7 +143,11 @@ async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<O
     if (target?.type !== "tcp") {
       throw new Error("Offline MCP daemon did not expose a TCP listen target");
     }
-    return { mcpUrl: `http://${target.host}:${target.port}/mcp/agents`, stop };
+    return {
+      mcpUrl: `http://${target.host}:${target.port}/mcp/agents`,
+      authToken: daemon.agentManager.getMcpAuthToken()!,
+      stop,
+    };
   } catch (error) {
     await stop();
     throw error;
@@ -157,7 +162,7 @@ interface OfflineMcpDaemon {
 async function startOfflineMcpDaemon(): Promise<OfflineMcpDaemon> {
   const daemon = await startOfflineDaemon();
   try {
-    const client = await createMcpClient(daemon.mcpUrl);
+    const client = await createMcpClient(daemon.mcpUrl, daemon.authToken);
     return {
       client,
       stop: async () => {
@@ -196,14 +201,18 @@ interface StandardMcpSession {
 }
 
 async function runStandardMcpSession(
-  mcpUrl: string,
+  { mcpUrl, authToken }: OfflineDaemon,
   mode: VersionNegotiationMode,
 ): Promise<StandardMcpSession> {
   const client = new StandardMcpClient(
     { name: "agent-mcp-e2e", version: "0.0.0" },
     { versionNegotiation: { mode } },
   );
-  await client.connect(new StandardMcpHttpTransport(new URL(mcpUrl)));
+  await client.connect(
+    new StandardMcpHttpTransport(new URL(mcpUrl), {
+      requestInit: { headers: { Authorization: `Bearer ${authToken}` } },
+    }),
+  );
   try {
     const tools = await client.listTools();
     const workspaces = await client.callTool({ name: "list_workspaces", arguments: {} });
@@ -349,7 +358,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -509,7 +521,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     const disabledPaseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-disabled-"));
     const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-disabled-"));
@@ -531,7 +546,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
 
-    const disabledClient = await createMcpClient(`http://127.0.0.1:${disabledPort}/mcp/agents`);
+    const disabledClient = await createMcpClient(
+      `http://127.0.0.1:${disabledPort}/mcp/agents`,
+      disabledDaemon.agentManager.getMcpAuthToken()!,
+    );
 
     let agentId: string | null = null;
     let disabledAgentId: string | null = null;
@@ -601,7 +619,7 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createTestPaseoDaemon();
     const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-tools-"));
     const mcpUrl = `http://127.0.0.1:${daemon.port}/mcp/agents`;
-    const client = await createMcpClient(mcpUrl);
+    const client = await createMcpClient(mcpUrl, daemon.daemon.agentManager.getMcpAuthToken()!);
     const settingsClient = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.2",
@@ -610,7 +628,9 @@ describe("agent MCP end-to-end (offline)", () => {
     async function agentToolNames(): Promise<string[]> {
       const agentClient = new StandardMcpClient({ name: "agent-mcp-e2e", version: "0.0.0" });
       await agentClient.connect(
-        new StandardMcpHttpTransport(new URL(`${mcpUrl}?callerAgentId=${agentId!}`)),
+        new StandardMcpHttpTransport(new URL(`${mcpUrl}?callerAgentId=${agentId!}`), {
+          requestInit: { headers: { Authorization: daemon.mcpAuthorization(agentId!) } },
+        }),
       );
       try {
         return (await agentClient.listTools()).tools.map((tool) => tool.name);
@@ -676,7 +696,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -916,7 +939,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -1096,7 +1122,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     try {
       const result = await client.callTool({
@@ -1143,7 +1172,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      daemon.agentManager.getMcpAuthToken()!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -1240,7 +1272,7 @@ describe("agent MCP protocol negotiation", () => {
   test("a client pinned to 2026-07-28 lists and calls tools", async () => {
     const daemon = await startOfflineDaemon();
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, { pin: "2026-07-28" });
+      const session = await runStandardMcpSession(daemon, { pin: "2026-07-28" });
       expect(session.negotiatedProtocolVersion).toBe("2026-07-28");
       expect(session.toolNames).toEqual(expect.arrayContaining(["create_agent", "update_agent"]));
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });
@@ -1253,7 +1285,7 @@ describe("agent MCP protocol negotiation", () => {
     const { logger, logs } = createCapturingLogger();
     const daemon = await startOfflineDaemon(logger);
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, "auto");
+      const session = await runStandardMcpSession(daemon, "auto");
       expect(session.negotiatedProtocolVersion).toBe("2026-07-28");
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });
       expect(logs.filter((log) => log.msg === "Agent MCP transport error")).toEqual([]);
@@ -1265,7 +1297,7 @@ describe("agent MCP protocol negotiation", () => {
   test("a legacy client still initializes over a 2025 protocol version", async () => {
     const daemon = await startOfflineDaemon();
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, "legacy");
+      const session = await runStandardMcpSession(daemon, "legacy");
       expect(session.negotiatedProtocolVersion).toMatch(/^2025-/);
       expect(session.toolNames).toEqual(expect.arrayContaining(["create_agent", "update_agent"]));
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });

@@ -2059,7 +2059,9 @@ test(
     const mcp = new Client({ name: "human-mode-send", version: "1" });
     cleanup.push(() => mcp.close());
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`)),
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`), {
+        requestInit: { headers: { Authorization: a.ownerMcpAuthorization } },
+      }),
     );
     const response = await mcp.callTool({
       name: "send_agent_prompt",

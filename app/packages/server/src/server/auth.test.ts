@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -79,14 +80,30 @@ describe("daemon bearer validator", () => {
 describe("agent MCP request authorizer", () => {
   const CAPABILITY_TOKEN = "cap-token-abc123";
 
-  test("allows any request when no daemon password is configured", async () => {
-    expect(
-      await isAgentMcpRequestAuthorized({
-        password: undefined,
-        capabilityToken: CAPABILITY_TOKEN,
-        authorizationHeader: undefined,
-      }),
-    ).toBe(true);
+  test("refuses an unidentified request even without a daemon password", async () => {
+    for (const authorizationHeader of [undefined, "Bearer wrong-token"]) {
+      expect(
+        await isAgentMcpRequestAuthorized({
+          password: undefined,
+          capabilityToken: CAPABILITY_TOKEN,
+          localCredential: "local-credential",
+          authorizationHeader,
+        }),
+      ).toBe(false);
+    }
+  });
+
+  test("accepts the local credential with and without a daemon password", async () => {
+    for (const password of [undefined, CORRECT_PASSWORD_HASH]) {
+      expect(
+        await isAgentMcpRequestAuthorized({
+          password,
+          capabilityToken: CAPABILITY_TOKEN,
+          localCredential: "local-credential",
+          authorizationHeader: "Bearer local-credential",
+        }),
+      ).toBe(true);
+    }
   });
 
   test("accepts the injected capability token", async () => {

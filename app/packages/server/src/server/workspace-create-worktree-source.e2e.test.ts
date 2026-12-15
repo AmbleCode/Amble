@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
@@ -710,7 +711,9 @@ test("setup details follow one workspace/source and restore after reconnect with
   const mcp = new Client({ name: "setup-test", version: "1.0.0" });
   try {
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`)),
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`), {
+        requestInit: { headers: { Authorization: daemon.ownerMcpAuthorization } },
+      }),
     );
     writeFileSync(
       path.join(repoDir, "paseo.json"),
@@ -1046,7 +1049,9 @@ test("worktree creation refreshes remote defaults and preserves explicit local b
     };
     await client.connect();
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`)),
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`), {
+        requestInit: { headers: { Authorization: daemon.ownerMcpAuthorization } },
+      }),
     );
     const firstTip = advance("first.txt");
     const created = await mcp.callTool({

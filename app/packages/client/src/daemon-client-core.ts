@@ -266,10 +266,7 @@ export {
   AgentMessageRejectedError,
   AgentProviderContinuationError,
 } from "./features/amble-client/agent-errors.js";
-export {
-  isRelayQuotaReason,
-  resolveReconnectDelayMs,
-} from "./features/amble-client/reconnect-policy.js";
+export { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
 export { supportsUsageAgentScope } from "./features/amble-client/host.js";
 import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
 
@@ -1343,12 +1340,6 @@ function toTimeoutError(error: unknown, label: string, timeoutMs: number): Error
 const DEFAULT_RECONNECT_BASE_DELAY_MS = 1500;
 const DEFAULT_RECONNECT_MAX_DELAY_MS = 30000;
 const RECONNECT_STABLE_MS = 30_000;
-/**
- * The hosted relay answers HTTP 429 once the account's free daily request budget
- * is spent; it resets at midnight UTC. Attempts inside this window cannot
- * succeed, so a quota reason parks the reconnect instead of retrying on the
- * normal exponential backoff.
- */
 const DEFAULT_SESSION_RPC_TIMEOUT_MS = 60_000;
 // Allow the daemon's 120-second run-start wait to finish and return its result.
 const SEND_AGENT_MESSAGE_TIMEOUT_MS = 150_000;
@@ -9067,7 +9058,7 @@ export class DaemonClientCore extends AmbleClientHost {
     return reason;
   }
 
-  /** Keeps the last error current and backs off while a relay quota is exhausted. */
+  /** Keeps the last error current. */
   private recordReconnectReason(reason: string | undefined): void {
     if (typeof reason === "string" && reason.trim().length > 0) {
       this.lastErrorValue = reason.trim();
