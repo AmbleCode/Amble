@@ -27,6 +27,7 @@ import {
   ChevronRight,
   CircleGauge,
   CircleHelp,
+  House,
   Import,
   MoreHorizontal,
   Plus,
@@ -307,7 +308,7 @@ export function MobileSidebarNavigation({
   const counts = useActivityCounts();
   const openUsage = useOpenSidebarUsage();
   const bots = actions.dots;
-  const BotsIcon = bots.icon;
+  const homeLabel = t("sidebar.mobile.home", { defaultValue: "Home" });
   const moreLabel = t("sidebar.mobile.more", { defaultValue: "More" });
   const helpLabel = t("sidebar.help.trigger");
   const pages = useMemo(
@@ -331,7 +332,9 @@ export function MobileSidebarNavigation({
     },
     [closeSidebar],
   );
+  // Home opens the Bots home, as the first phone row did before it was named Home.
   const openBots = useCallback(() => leave(bots.onPress), [bots, leave]);
+
   const openDisplay = useCallback(() => setDisplayOpen(true), []);
   const openArchived = useCallback(
     () => leave(() => useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived")),
@@ -392,8 +395,8 @@ export function MobileSidebarNavigation({
             style={styles.primaryRow}
             highlightStyle={styles.rowPressed}
           >
-            <BotsIcon size={24} color={theme.colors.foreground} />
-            <Text style={styles.primaryLabel}>{bots.label}</Text>
+            <House size={24} color={theme.colors.foreground} />
+            <Text style={styles.primaryLabel}>{homeLabel}</Text>
           </PressHighlight>
         ) : (
           <View style={styles.grow} />
@@ -598,7 +601,7 @@ const styles = StyleSheet.create((theme) => ({
   primaryLabel: {
     flex: 1,
     color: theme.colors.foreground,
-    fontSize: theme.fontSize.xl,
+    fontSize: theme.fontSize.lg,
     fontWeight: "500",
   },
   rowPressed: { backgroundColor: theme.colors.surfaceSidebarHover },

@@ -459,9 +459,7 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
     document.body.style.margin = "0";
     await expect.element(page.getByTestId("sidebar-dots")).toBeVisible();
-    await expect
-      .element(page.getByRole("button", { name: "Home", exact: true }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Home");
     await page.getByTestId("sidebar-more").click();
     await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();

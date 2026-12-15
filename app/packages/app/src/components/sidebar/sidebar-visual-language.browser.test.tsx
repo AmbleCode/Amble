@@ -340,10 +340,10 @@ afterAll(() => {
 
 test("the sidebar leads with Amble's navigation order and names", async () => {
   await render(PHONE, "dark");
-  // The phone leads with Bots, then the dock's Search and New; the rest of the short default set
+  // The phone leads with Home (the Bots home), then the dock's Search and New; the rest of the short default set
   // is on the More sheet.
   expect(navOrder()).toEqual(["sidebar-dots", "sidebar-search", "sidebar-global-new-workspace"]);
-  await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
+  await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Home");
   await openMore();
   await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
   await expect.element(page.getByTestId("sidebar-schedules")).toBeVisible();
