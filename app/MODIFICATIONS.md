@@ -344,6 +344,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
 - `packages/app/src/agent-stream/strategy-native.tsx`
+- `packages/app/src/agent-stream/strategy-web.tsx`
 - `packages/app/src/agent-stream/text-reveal.ts`
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/view.tsx`
@@ -853,6 +854,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/keyboard/shortcut-help-search.test.ts`
 - `packages/app/src/keyboard/shortcut-help-search.ts`
 - `packages/app/src/keyboard/use-shortcuts.ts`
+- `packages/app/src/lib/overlay-root.browser.test.tsx`
 - `packages/app/src/mobile-panels/gestures.ts`
 - `packages/app/src/mobile-panels/model.test.ts`
 - `packages/app/src/mobile-panels/presentation.tsx`
@@ -1847,6 +1849,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
 - `packages/server/src/server/agent/timeline/internal/backend.ts`
 - `packages/server/src/server/agent/timeline/internal/provider-history.ts`
+- `packages/server/src/server/agent/timeline/internal/sqlite-backend.ts`
+- `packages/server/src/server/agent/timeline/sqlite-backend.test.ts`
 - `packages/server/src/server/agent/tools/paseo-tool-serialization.ts`
 - `packages/server/src/server/agent/tools/paseo-tools.ts`
 - `packages/server/src/server/agent/tools/plugin-tools.ts`
@@ -1948,6 +1952,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/logger.ts`
 - `packages/server/src/server/loopback-agent-endpoint.test.ts`
 - `packages/server/src/server/loopback-agent-endpoint.ts`
+- `packages/server/src/server/managed-processes/managed-processes.test.ts`
 - `packages/server/src/server/managed-processes/managed-processes.ts`
 - `packages/server/src/server/message-receipts/index.ts`
 - `packages/server/src/server/network-tunnel/index.ts`
@@ -2141,6 +2146,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-git-service.primitive.test.ts`
 - `packages/server/src/server/workspace-git-service.test.ts`
 - `packages/server/src/server/workspace-git-service.ts`
+- `packages/server/src/server/workspace-labels/index.test.ts`
+- `packages/server/src/server/workspace-labels/internal/sequence.ts`
+- `packages/server/src/server/workspace-labels/internal/service.ts`
 - `packages/server/src/server/workspace-reconciliation-observation.test.ts`
 - `packages/server/src/server/workspace-reconciliation-service.ts`
 - `packages/server/src/server/workspace-registry-bootstrap.ts`
@@ -2177,9 +2185,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/terminal/paseo-cli-path.ts`
 - `packages/server/src/terminal/terminal-manager-factory.ts`
 - `packages/server/src/terminal/terminal-manager.ts`
+- `packages/server/src/terminal/terminal-worker-ownership.test.ts`
+- `packages/server/src/terminal/terminal-worker-ownership.ts`
 - `packages/server/src/terminal/terminal-worker-pool.ts`
+- `packages/server/src/terminal/terminal-worker-processes.ts`
 - `packages/server/src/terminal/terminal-worker-protocol.test.ts`
 - `packages/server/src/terminal/terminal-worker-protocol.ts`
+- `packages/server/src/terminal/terminal-worker-reaper.test.ts`
 - `packages/server/src/terminal/terminal-worker-reaper.ts`
 - `packages/server/src/terminal/terminal-worker-record.ts`
 - `packages/server/src/terminal/terminal.ts`
