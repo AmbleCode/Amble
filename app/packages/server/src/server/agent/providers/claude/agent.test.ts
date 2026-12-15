@@ -1480,11 +1480,12 @@ describe("ClaudeAgentSession features", () => {
     {
       reportedVersion: "2.1.300",
       expectedError:
-        "Update Claude Code to 2.1.326 or later to use MCP servers with Amble (found 2.1.300).",
+        "Update Claude Code to 2.1.326 or later to use MCP servers with Amble (found 2.1.300). On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run `claude update`.",
     },
     {
       reportedVersion: undefined,
-      expectedError: "Update Claude Code to 2.1.326 or later to use MCP servers with Amble.",
+      expectedError:
+        "Update Claude Code to 2.1.326 or later to use MCP servers with Amble. On the computer that runs this agent, open Settings > Providers > Claude and choose Update, or run `claude update`.",
     },
   ])(
     "translates the SDK old-version MCP initialize error into Amble's update message (version=$reportedVersion)",

@@ -3986,10 +3986,15 @@ test("clearRecipient still announces in-memory removals without stale replay whe
     },
   };
   let running = true;
+  let notifyTurnEnded: (recipientId: string) => void = () => {};
   const dispatched: string[][] = [];
   const delivery = createAgentMessageDelivery({
     store,
     isRunning: () => running,
+    subscribe: (listener) => {
+      notifyTurnEnded = listener;
+      return () => {};
+    },
     dispatch: async (request) => {
       if (!request.admit()) throw new Error("not admitted");
       dispatched.push([...request.messageIds]);
@@ -4033,7 +4038,7 @@ test("clearRecipient still announces in-memory removals without stale replay whe
 
   // Even after the turn settles, the cleared in-memory message is never replayed.
   running = false;
-  delivery.notifyTurnEnded("agent-a");
+  notifyTurnEnded("agent-a");
   expect(delivery.hasPending("agent-a")).toBe(false);
   expect(dispatched).toEqual([]);
   await delivery.close();

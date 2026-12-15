@@ -129,6 +129,7 @@ test.each([
         goalTurnAdmission: () => ({}),
         captureScreeningConsent: () => undefined,
         captureScreeningOrigin: () => undefined,
+        allowsAppAction: () => true,
         authorization: { allowsPermission: () => false },
         agentManager: {
           getAgent: () => ({ provider: "codex" }),

@@ -203,6 +203,9 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
       running = false;
       await settle();
     },
+    notifyTurnEnded(recipientId: string) {
+      for (const listener of settleListeners) listener(recipientId);
+    },
     async endTurn() {
       running = false;
       for (const listener of settleListeners) listener("parent");
@@ -739,7 +742,7 @@ test("clearedMessageIds purges pre-archive idle, Stop-held, and live-unarchived 
     await second.settle();
     await second.tick();
     await second.endTurn();
-    second.delivery.notifyTurnEnded(id);
+    second.notifyTurnEnded(id);
   }
   await second.settle();
   await second.tick();

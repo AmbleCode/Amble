@@ -29,6 +29,7 @@ function fixture() {
     managerHostContext: () => ({ delivery: { requestSignal: signal } }),
     remoteProviderInitializationAdmission: () => undefined,
     prepareAgentMessage: vi.fn(async () => {}),
+    allowsAppAction: () => true,
     authorization: { allowsPermission: () => true },
     resolveHarnessExperiment: async () => undefined,
     goalTurnAdmission: () => ({}),

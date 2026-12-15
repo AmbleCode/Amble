@@ -102,6 +102,7 @@ function createSendRequestSession(
         : {},
     remoteProviderInitializationAdmission: () => undefined,
     prepareAgentMessage: vi.fn(async () => {}),
+    allowsAppAction: () => true,
     authorization: {
       allowsPermission: (permission: string) => {
         if (permission === "workspace.write") return options.allowsWorkspaceWrite ?? true;
@@ -336,6 +337,7 @@ describe("Session Manager prompt admission", () => {
       },
       agentStorage: { get: async () => null },
       providerSnapshotManager: {},
+      allowsAppAction: () => true,
       authorization: { allowsPermission: () => true },
       managerHost,
       managerHostContext() {
@@ -634,6 +636,7 @@ describe("Session Manager prompt admission", () => {
       remoteTurnRunOptions: () => ({}),
       remoteProviderInitializationAdmission: () => undefined,
       prepareAgentMessage: vi.fn(async () => {}),
+      allowsAppAction: () => true,
       authorization: { allowsPermission: () => true },
       managerHost: managerHost.control,
       managerHostContext() {
