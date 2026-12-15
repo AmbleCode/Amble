@@ -1,1 +1,1 @@
-export { AgentMemorySettingsSection } from "./settings-section";
+export { AgentMemoryControls } from "./memory-controls";

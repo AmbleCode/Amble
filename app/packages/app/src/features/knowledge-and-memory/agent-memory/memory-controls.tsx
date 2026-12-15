@@ -33,10 +33,10 @@ export interface AgentMemoryClient {
 type Apply = (change: AgentMemoryChange) => Promise<boolean>;
 
 /**
- * Settings > this computer > Memory. Owner only and gated once on
- * `server_info.features.agentMemory`; an older host shows nothing.
+ * The memory switches and each Bot's own host memory, shown in the Bots memories page. Owner only
+ * and gated once on `server_info.features.agentMemory`; an older host shows nothing.
  */
-export function AgentMemorySettingsSection({ serverId }: { serverId: string }) {
+export function AgentMemoryControls({ serverId }: { serverId: string }) {
   const supported = useHostFeature(serverId, "agentMemory");
   const isOwner = useSessionStore(
     (state) =>
@@ -108,8 +108,8 @@ function Connected({ client }: { client: AgentMemoryClient }) {
   );
 
   return (
-    <View testID="agent-memory-settings">
-      <SettingsSection title={t("agentMemory.title")} info={t("agentMemory.info")}>
+    <View testID="agent-memory-controls">
+      <SettingsSection title={t("agentMemory.title")}>
         <View style={settingsStyles.card}>
           <SwitchRow
             title={t("agentMemory.enabled")}
@@ -162,9 +162,6 @@ function Connected({ client }: { client: AgentMemoryClient }) {
           ) : null}
         </View>
       </SettingsSection>
-      {memory ? (
-        <MemoryOwner stores={memory.stores} pending={memory.pending} busy={busy} apply={apply} />
-      ) : null}
       {memory?.bots.map((bot) => (
         <MemoryOwner
           key={bot.id}
