@@ -623,15 +623,17 @@ export function createNativePreviewChannelAdapter(
         if (request.data.type === "lyre.native.input") {
           if (!inputOperation) throw new NativePreviewChannelDenied("NATIVE_INPUT_DENIED");
           session.assertAuthorized("input");
+          // A constant keeps the narrowed type inside the callback.
+          const message = request.data;
           const outcome = await refusalOf(() =>
             inputOperation({
               session,
               envelope: {
-                sessionId: request.data.sessionId,
-                grantId: request.data.grantId,
-                generation: request.data.generation,
-                sequence: request.data.sequence,
-                input: request.data.input,
+                sessionId: message.sessionId,
+                grantId: message.grantId,
+                generation: message.generation,
+                sequence: message.sequence,
+                input: message.input,
               },
             }),
           );
