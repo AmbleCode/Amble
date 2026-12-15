@@ -111,7 +111,7 @@ export function createAgentOverlay(): AgentOverlay {
     },
     hide,
     close() {
-      for (const displayId of [...shown.keys()]) hide(displayId);
+      for (const displayId of shown.keys()) hide(displayId);
     },
   };
 }

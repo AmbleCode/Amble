@@ -381,44 +381,9 @@ export class AgentDesktopControl {
       });
       return result;
     };
-    this.sweep();
-    if (!this.deps.enabled()) return done(fail("ARD_CONTROL_OFF"));
-    const session = this.sessions.viewSession(caller, sessionId);
-    if ("ok" in session) return done(session);
-    const grant = this.grants.get(sessionId);
-    if (!grant) return done(fail("ARD_CONTROL_NOT_APPROVED"));
-    if (grant.state === "pending") return done(fail("ARD_CONTROL_PENDING"));
-    const who = this.sessions.checkCaller(caller);
-    if (who) return done(who);
-    const refusal = this.liveRefusal(grant.relayed, grant.screenId);
-    if (refusal) {
-      this.end(grant, "revoked");
-      return done(refusal);
-    }
-    if (grant.holder === "human") return done(fail("ARD_HUMAN_HAS_CONTROL"));
-    if (grant.holder === "paused") return done(fail("ARD_PAUSED"));
-    if (grant.busy) return done(fail("ARD_BUSY"));
-    const frame = grant.frame;
-    const screen = this.screen(grant.screenId);
-    const now = this.deps.nowMs();
-    if (
-      !frame ||
-      !screen ||
-      frame.id !== frameId ||
-      now - frame.atMs > this.limits.frameMaxAgeMs ||
-      screen.width !== frame.screenWidth ||
-      screen.height !== frame.screenHeight
-    ) {
-      return done(fail("ARD_FRAME_STALE"));
-    }
-    if ((input.kind === "type" || input.kind === "key") && !grant.clicked) {
-      return done(fail("ARD_CLICK_FIRST"));
-    }
-    if (input.kind === "type") {
-      const wait = this.textWait(grant, input.text.length, now);
-      if (wait > 0) return done(fail("ARD_RATE_LIMITED", { retryAfterMs: wait }));
-    }
-    const planned = this.plan(input, frame);
+    const grant = this.admit(caller, sessionId);
+    if ("ok" in grant) return done(grant);
+    const planned = this.prepare(grant, frameId, input);
     if (!Array.isArray(planned)) return done(planned);
 
     const epoch = grant.epoch;
@@ -426,27 +391,11 @@ export class AgentDesktopControl {
     try {
       for (const event of planned) {
         if (sent > 0) await this.pause(this.limits.eventSpacingMs);
-        const interrupted = this.interrupted(grant, epoch);
-        if (interrupted) return done(interrupted);
-        const result = await this.deps.send(grant.screenId, "apply", [event]);
-        if (result.status === "human") {
-          if (grant.holder === "agent") this.changeHolder(grant, "human");
-          return done(fail("ARD_HUMAN_HAS_CONTROL"));
-        }
-        if (result.status !== "ok") {
-          void this.deps.send(grant.screenId, "release");
-          return done(fail(refusalCode(result.reason)));
-        }
+        const refused = await this.apply(grant, epoch, event);
+        if (refused) return done(refused);
         sent += 1;
-        grant.lastInputAtMs = this.deps.nowMs();
       }
-      if (input.kind === "pointer" && input.action !== "move") {
-        grant.clicked = true;
-        // The keyboard follows the last click, so a click here takes it from every other screen.
-        for (const other of this.grants.values()) {
-          if (other !== grant) other.clicked = false;
-        }
-      }
+      if (input.kind === "pointer" && input.action !== "move") this.takeKeyboard(grant);
       return done({ ok: true });
     } finally {
       grant.busy = false;
@@ -468,20 +417,20 @@ export class AgentDesktopControl {
 
   /** Stop on the notice at the computer: every grant and the viewing under it ends. */
   stopFromComputer(): void {
-    for (const grant of [...this.grants.values()]) {
+    for (const grant of this.grants.values()) {
       this.end(grant, "stopped-at-computer");
       this.sessions.endFromComputer(grant.sessionId);
     }
   }
 
   revokeAll(): void {
-    for (const grant of [...this.grants.values()]) this.end(grant, "revoked");
+    for (const grant of this.grants.values()) this.end(grant, "revoked");
   }
 
   /** Ends grants that are over: switch off, nobody watching, idle, expired or screen gone. */
   sweep(): void {
     const now = this.deps.nowMs();
-    for (const grant of [...this.grants.values()]) {
+    for (const grant of this.grants.values()) {
       let reason: string | null = null;
       if (!this.deps.enabled()) reason = "switch-off";
       else if (now >= grant.expiresAtMs) reason = grant.state === "pending" ? "expired" : "max";
@@ -490,6 +439,86 @@ export class AgentDesktopControl {
         reason = "idle";
       } else if (!this.screen(grant.screenId)) reason = "screen-gone";
       if (reason) this.end(grant, reason);
+    }
+  }
+
+  /** The caller's approved grant, if the agent may act on it right now. */
+  private admit(caller: AgentCaller, sessionId: string): Grant | AgentRemoteDesktopFailure {
+    this.sweep();
+    if (!this.deps.enabled()) return fail("ARD_CONTROL_OFF");
+    const session = this.sessions.viewSession(caller, sessionId);
+    if ("ok" in session) return session;
+    const grant = this.grants.get(sessionId);
+    if (!grant) return fail("ARD_CONTROL_NOT_APPROVED");
+    if (grant.state === "pending") return fail("ARD_CONTROL_PENDING");
+    const who = this.sessions.checkCaller(caller);
+    if (who) return who;
+    const refusal = this.liveRefusal(grant.relayed, grant.screenId);
+    if (refusal) {
+      this.end(grant, "revoked");
+      return refusal;
+    }
+    if (grant.holder === "human") return fail("ARD_HUMAN_HAS_CONTROL");
+    if (grant.holder === "paused") return fail("ARD_PAUSED");
+    if (grant.busy) return fail("ARD_BUSY");
+    return grant;
+  }
+
+  /** Checks the action against the frame the agent saw, then turns it into input events. */
+  private prepare(
+    grant: Grant,
+    frameId: string,
+    input: AgentDesktopInput,
+  ): StreamInputEvent[] | AgentRemoteDesktopFailure {
+    const frame = grant.frame;
+    const screen = this.screen(grant.screenId);
+    const now = this.deps.nowMs();
+    if (
+      !frame ||
+      !screen ||
+      frame.id !== frameId ||
+      now - frame.atMs > this.limits.frameMaxAgeMs ||
+      screen.width !== frame.screenWidth ||
+      screen.height !== frame.screenHeight
+    ) {
+      return fail("ARD_FRAME_STALE");
+    }
+    if ((input.kind === "type" || input.kind === "key") && !grant.clicked) {
+      return fail("ARD_CLICK_FIRST");
+    }
+    if (input.kind === "type") {
+      const wait = this.textWait(grant, input.text.length, now);
+      if (wait > 0) return fail("ARD_RATE_LIMITED", { retryAfterMs: wait });
+    }
+    return this.plan(input, frame);
+  }
+
+  /** Sends one event, unless a person has stepped in. Returns why it was not applied. */
+  private async apply(
+    grant: Grant,
+    epoch: number,
+    event: StreamInputEvent,
+  ): Promise<AgentRemoteDesktopFailure | null> {
+    const interrupted = this.interrupted(grant, epoch);
+    if (interrupted) return interrupted;
+    const result = await this.deps.send(grant.screenId, "apply", [event]);
+    if (result.status === "human") {
+      if (grant.holder === "agent") this.changeHolder(grant, "human");
+      return fail("ARD_HUMAN_HAS_CONTROL");
+    }
+    if (result.status !== "ok") {
+      void this.deps.send(grant.screenId, "release");
+      return fail(refusalCode(result.reason));
+    }
+    grant.lastInputAtMs = this.deps.nowMs();
+    return null;
+  }
+
+  /** The keyboard follows the last click, so a click here takes it from every other screen. */
+  private takeKeyboard(grant: Grant): void {
+    grant.clicked = true;
+    for (const other of this.grants.values()) {
+      if (other !== grant) other.clicked = false;
     }
   }
 
@@ -587,10 +616,12 @@ export class AgentDesktopControl {
       const held = modifiers.map((name) => ({ key: name, code: AGENT_MODIFIER_CODES[name] }));
       const main = { key: input.key, code };
       return [
-        ...held.map((key) => ({ kind: "key" as const, ...key, down: true })),
+        ...held.map((key) => Object.assign({ kind: "key" as const, down: true }, key)),
         { kind: "key", ...main, down: true },
         { kind: "key", ...main, down: false },
-        ...held.toReversed().map((key) => ({ kind: "key" as const, ...key, down: false })),
+        ...held
+          .toReversed()
+          .map((key) => Object.assign({ kind: "key" as const, down: false }, key)),
       ];
     }
     const at = (x: number, y: number) => {

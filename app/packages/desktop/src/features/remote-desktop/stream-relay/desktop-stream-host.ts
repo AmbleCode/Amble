@@ -192,7 +192,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     resizeAllowed: () => !isHostLocked(),
     bitrateAllowed: (sourceId, allowLockedDesktop) =>
       (!isHostLocked() || (platform === "darwin" && allowLockedDesktop)) &&
-      options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+      options.registry.listDesktopScreens().some((entry) => entry.id === sourceId),
     clipboard: createNativeClipboardAdapter(options.clipboard ?? clipboard),
     // ADR-0158: still frames for Owner-approved agent sessions. Native screens on Windows and macOS only,
     // under the same host lock check as clipboard; a locked or secure desktop is never captured here.
@@ -216,13 +216,13 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
           },
           stillAllowed: (sourceId: string) =>
             !isHostLocked() &&
-            options.registry.listDesktopScreens().some((screen) => screen.id === sourceId) &&
+            options.registry.listDesktopScreens().some((entry) => entry.id === sourceId) &&
             Boolean(options.registry.resolveTarget(sourceId)?.displayId),
         }
       : {}),
     clipboardAllowed: (sourceId, operation) =>
       !isHostLocked() &&
-      options.registry.listDesktopScreens().some((screen) => screen.id === sourceId) &&
+      options.registry.listDesktopScreens().some((entry) => entry.id === sourceId) &&
       Boolean(options.registry.resolveTarget(sourceId)?.displayId) &&
       (platform !== "darwin" ||
         (systemPreferences.getMediaAccessStatus("screen") === "granted" &&
@@ -235,7 +235,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       nativeInputAllowed &&
       (!isHostLocked() ||
         (platform === "darwin" && allowLockedDesktop) ||
-        !options.registry.listDesktopScreens().some((screen) => screen.id === sourceId)),
+        !options.registry.listDesktopScreens().some((entry) => entry.id === sourceId)),
     ...(iceServers.length > 0 ? { iceServers } : {}),
     pipeline,
     onSessionRetired: (sessionId, reason) => {

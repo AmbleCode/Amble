@@ -40,6 +40,25 @@ describe("local input watch", () => {
     expect(t.listener.lost).not.toHaveBeenCalled();
   });
 
+  it("can be started again after a helper that could not start", async () => {
+    const helper = fakeHelper();
+    const spawnHelper = vi.fn().mockReturnValueOnce(null).mockReturnValue(helper.child);
+    const watch = createLocalInputWatch({ platform: "win32", spawnHelper });
+    const listener = { input: vi.fn(), lost: vi.fn() };
+    expect(await watch.start(listener)).toBe(false);
+    const second = watch.start(listener);
+    helper.say("ready");
+    expect(await second).toBe(true);
+  });
+
+  it("settles a start that was stopped before the helper answered", async () => {
+    const t = setup();
+    t.watch.stop();
+    t.helper.child.emit("exit");
+    expect(await t.started).toBe(false);
+    expect(t.listener.lost).not.toHaveBeenCalled();
+  });
+
   it.each(["lost", "exit"])("reports the watcher %s", async (how) => {
     const t = setup();
     t.helper.say("ready");

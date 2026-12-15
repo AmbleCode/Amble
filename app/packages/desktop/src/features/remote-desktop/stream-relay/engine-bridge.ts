@@ -274,22 +274,26 @@ export class StreamEngineBridge {
         },
       });
     }
-    if (message.type === "stream.engine.resize.request") {
-      let result: import("@getpaseo/protocol/remote-desktop").StreamWindowSizeResult = {
-        status: "denied",
-        code: "STREAM_RESIZE_UNSUPPORTED",
-      };
-      try {
-        if (this.engine.resize) result = await this.engine.resize(message);
-      } catch {
-        result = { status: "denied", code: "STREAM_RESIZE_FAILED" };
-      }
-      if (this.unsubscribe)
-        this.session.send({
-          type: "stream.engine.resize.response",
-          payload: { requestId: message.requestId, sessionId: message.sessionId, result },
-        });
+    if (message.type === "stream.engine.resize.request") await this.handleResize(message);
+  }
+
+  private async handleResize(
+    message: import("@getpaseo/protocol/stream-engine").StreamEngineResizeRequest,
+  ): Promise<void> {
+    let result: import("@getpaseo/protocol/remote-desktop").StreamWindowSizeResult = {
+      status: "denied",
+      code: "STREAM_RESIZE_UNSUPPORTED",
+    };
+    try {
+      if (this.engine.resize) result = await this.engine.resize(message);
+    } catch {
+      result = { status: "denied", code: "STREAM_RESIZE_FAILED" };
     }
+    if (this.unsubscribe)
+      this.session.send({
+        type: "stream.engine.resize.response",
+        payload: { requestId: message.requestId, sessionId: message.sessionId, result },
+      });
   }
 
   private async handleBitrate(

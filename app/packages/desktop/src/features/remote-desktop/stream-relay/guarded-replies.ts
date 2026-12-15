@@ -17,19 +17,22 @@ export class GuardedReplies {
     send: () => { outcome: StreamInputOutcome; written: boolean },
   ): Promise<GuardedInputResult> {
     if (this.pending.has(sessionId)) return Promise.resolve("failed");
-    return new Promise((resolve) => {
-      const timer = setTimeout(() => settle("failed"), this.timeoutMs);
-      timer.unref?.();
-      const settle = (result: GuardedInputResult) => {
-        clearTimeout(timer);
-        this.pending.delete(sessionId);
-        resolve(result);
-      };
-      this.pending.set(sessionId, settle);
-      const { outcome, written } = send();
-      if (outcome.status !== "accepted") settle("failed");
-      else if (!written) settle("accepted");
+    let answer!: (result: GuardedInputResult) => void;
+    const reply = new Promise<GuardedInputResult>((resolve) => {
+      answer = resolve;
     });
+    const timer = setTimeout(() => settle("failed"), this.timeoutMs);
+    timer.unref?.();
+    const settle = (result: GuardedInputResult) => {
+      clearTimeout(timer);
+      this.pending.delete(sessionId);
+      answer(result);
+    };
+    this.pending.set(sessionId, settle);
+    const { outcome, written } = send();
+    if (outcome.status !== "accepted") settle("failed");
+    else if (!written) settle("accepted");
+    return reply;
   }
 
   /** True when the line was one of the guarded answers. */
@@ -41,6 +44,6 @@ export class GuardedReplies {
   }
 
   failAll(): void {
-    for (const settle of [...this.pending.values()]) settle("failed");
+    for (const settle of this.pending.values()) settle("failed");
   }
 }

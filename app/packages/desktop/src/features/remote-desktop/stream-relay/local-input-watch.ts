@@ -125,48 +125,48 @@ export function createLocalInputWatch(options: {
   return {
     start(listener) {
       if (ready) return ready;
-      let started = false;
+      let spawned: WatchProcess | null = null;
+      try {
+        spawned = spawnHelper();
+      } catch {
+        spawned = null;
+      }
+      // Not kept, so a later start can try again.
+      if (!spawned) return Promise.resolve(false);
+      const helper = spawned;
+      child = helper;
+      let settle!: (watching: boolean) => void;
       ready = new Promise<boolean>((resolve) => {
-        let spawned: WatchProcess | null = null;
-        try {
-          spawned = spawnHelper();
-        } catch {
-          spawned = null;
-        }
-        if (!spawned) {
-          ready = null;
-          resolve(false);
-          return;
-        }
-        const helper = spawned;
-        child = helper;
-        const timer = setTimeout(() => ended(), options.readyTimeoutMs ?? 8_000);
-        timer.unref?.();
-        const ended = () => {
-          clearTimeout(timer);
-          if (child !== helper) return;
-          stop();
-          if (started) listener.lost();
-          resolve(false);
-        };
-        let output = "";
-        helper.stdout.on("data", (chunk) => {
-          if (child !== helper) return;
-          output += String(chunk);
-          const lines = output.split("\n");
-          output = (lines.pop() ?? "").slice(-64);
-          for (const line of lines.map((entry) => entry.trim())) {
-            if (line === "ready") {
-              started = true;
-              clearTimeout(timer);
-              resolve(true);
-            } else if (line === "input") listener.input();
-            else if (line === "denied" || line === "lost") ended();
-          }
-        });
-        helper.on("error", ended);
-        helper.on("exit", ended);
+        settle = resolve;
       });
+      let started = false;
+      const ended = () => {
+        clearTimeout(timer);
+        // Settles a start that was stopped before the helper answered; later calls do nothing.
+        settle(false);
+        if (child !== helper) return;
+        stop();
+        if (started) listener.lost();
+      };
+      const timer = setTimeout(ended, options.readyTimeoutMs ?? 8_000);
+      timer.unref?.();
+      let output = "";
+      helper.stdout.on("data", (chunk) => {
+        if (child !== helper) return;
+        output += String(chunk);
+        const lines = output.split("\n");
+        output = (lines.pop() ?? "").slice(-64);
+        for (const line of lines.map((entry) => entry.trim())) {
+          if (line === "ready") {
+            started = true;
+            clearTimeout(timer);
+            settle(true);
+          } else if (line === "input") listener.input();
+          else if (line === "denied" || line === "lost") ended();
+        }
+      });
+      helper.on("error", ended);
+      helper.on("exit", ended);
       return ready;
     },
     stop,
