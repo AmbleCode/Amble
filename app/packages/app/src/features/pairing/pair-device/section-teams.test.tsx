@@ -385,7 +385,7 @@ it("reports an unreadable source list instead of an empty one", async () => {
   const view = await openTeamForm();
   fillTeamBasics(view);
   const blocked = await waitFor(() => view.getByTestId("pair-device-team-stream-blocked"));
-  expect(blocked.textContent).toContain("PAIR_DEVICE_HOST_UNAVAILABLE");
+  expect(blocked.textContent).toContain("Use Refresh devices and apps to try again.");
   expect(teamCreateButton(view).disabled).toBe(true);
   // The rest of the section still loaded: a failed optional read is not a dead host.
   expect(view.getByRole("checkbox", { name: "Field Notes" })).toBeTruthy();
