@@ -1437,6 +1437,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/plugin/src/rpc.ts`
 - `packages/plugin/src/server/acp-internal/connection.ts`
 - `packages/plugin/src/server/acp-internal/elicitation.ts`
+- `packages/plugin/src/server/acp.test.ts`
 - `packages/plugin/src/server/acp.ts`
 - `packages/plugin/src/server/agent-tools.ts`
 - `packages/plugin/src/server/contracts.ts`
