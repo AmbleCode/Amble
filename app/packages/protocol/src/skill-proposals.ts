@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Owner review of skill proposals that agents queued (ADR-0198). One request and one response
- * type carry four operations so the wire surface stays small. Every operation is owner-only
+ * type carry six operations so the wire surface stays small. Every operation is owner-only
  * (`daemon.manage` plus the host's live owner check); an agent can never decide a proposal.
  */
 const ProposalId = z.string().min(1).max(100);
@@ -22,6 +22,14 @@ export const SkillProposalSummarySchema = z.strictObject({
   decidedAt: z.number().optional(),
   scanStatus: z.enum(["scanned", "unscanned"]),
   scanSeverity: z.enum(["none", "review", "block-recommended"]),
+});
+
+/**
+ * COMPAT(botSuggestions): `list_suggestions` rows carry who proposed them, which the older `list`
+ * summary deliberately leaves out (an earlier app refuses a response with an unknown field).
+ */
+export const SkillSuggestionSummarySchema = SkillProposalSummarySchema.extend({
+  proposedBy: z.strictObject({ agentId: z.string().max(200), projectId: z.string().max(150) }),
 });
 
 export const SkillProposalReviewSchema = z.strictObject({
@@ -64,7 +72,24 @@ export const SkillProposalsOperationSchema = z.discriminatedUnion("action", [
     projectId: z.string().max(150).optional(),
     status: ProposalStatus.optional(),
   }),
+  /** COMPAT(botSuggestions): like `list`, plus who proposed each row. Filters are optional. */
+  z.strictObject({
+    action: z.literal("list_suggestions"),
+    agentId: z.string().min(1).max(200).optional(),
+    projectId: z.string().max(150).optional(),
+    status: ProposalStatus.optional(),
+  }),
   z.strictObject({ action: z.literal("review"), proposalId: ProposalId }),
+  /**
+   * COMPAT(botSuggestions): Owner edit of a pending `create` or `patch` proposal's resulting
+   * SKILL.md. Bound to the reviewed digest; writes nothing to the skill catalog.
+   */
+  z.strictObject({
+    action: z.literal("revise"),
+    proposalId: ProposalId,
+    expectedDigest: Digest,
+    content: z.string().min(1).max(24000),
+  }),
   z.strictObject({
     action: z.literal("approve"),
     proposalId: ProposalId,
@@ -89,6 +114,16 @@ export const SkillProposalsResultSchema = z.discriminatedUnion("action", [
     action: z.literal("list"),
     proposals: z.array(SkillProposalSummarySchema).max(300),
   }),
+  z.strictObject({
+    action: z.literal("suggestions"),
+    proposals: z.array(SkillSuggestionSummarySchema).max(300),
+  }),
+  z.strictObject({
+    action: z.literal("revised"),
+    proposalId: ProposalId,
+    digest: Digest,
+    scan: SkillProposalReviewSchema.shape.scan,
+  }),
   z.strictObject({ action: z.literal("review"), review: SkillProposalReviewSchema }),
   z.strictObject({
     action: z.literal("approve"),
@@ -106,4 +141,5 @@ export const SkillProposalsResponseSchema = z.strictObject({
 export type SkillProposalsOperation = z.infer<typeof SkillProposalsOperationSchema>;
 export type SkillProposalsResult = z.infer<typeof SkillProposalsResultSchema>;
 export type SkillProposalSummaryWire = z.infer<typeof SkillProposalSummarySchema>;
+export type SkillSuggestionSummaryWire = z.infer<typeof SkillSuggestionSummarySchema>;
 export type SkillProposalReviewWire = z.infer<typeof SkillProposalReviewSchema>;

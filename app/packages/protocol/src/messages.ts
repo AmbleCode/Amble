@@ -6568,6 +6568,10 @@ export const ServerInfoStatusPayloadSchema = z
         botRunRecall: z.boolean().optional(),
         // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
         botRunReflection: z.boolean().optional(),
+        // COMPAT(botSuggestions): optional; absent hosts cannot revise a pending suggestion
+        // (bot.knowledge.request revise_proposal) or list skill suggestions with their proposer
+        // (agent.skills.proposals.request list_suggestions / revise). Keep through 2027-12-15.
+        botSuggestions: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
         botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.

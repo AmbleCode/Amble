@@ -82,3 +82,49 @@ test("the person-facts result parses and is rejected with extra fields", () => {
     }).success,
   ).toBe(true);
 });
+
+// COMPAT(botSuggestions): revising a pending suggestion is one additive owner action.
+test("revise_proposal is strict, bounded, and leaves every existing shape unchanged", () => {
+  const revise = {
+    action: "revise_proposal",
+    agentId: "a",
+    proposalId: "p",
+    expectedDigest: "a".repeat(64),
+    title: "Title",
+    content: "Text",
+  };
+  expect(BotKnowledgeRequestSchema.safeParse(revise).success).toBe(true);
+  expect(SessionInboundMessageSchema.safeParse(envelope(revise)).success).toBe(true);
+  for (const bad of [
+    { ...revise, expectedDigest: "short" },
+    { ...revise, title: "t".repeat(161) },
+    { ...revise, content: "c".repeat(24001) },
+    { ...revise, content: "   " },
+    { ...revise, extra: true },
+  ])
+    expect(BotKnowledgeRequestSchema.safeParse(bad).success).toBe(false);
+  // The answer is the existing proposal result; no new result type was added.
+  const proposal = {
+    id: "p",
+    requestId: "r",
+    digest: "b".repeat(64),
+    kind: "memory",
+    title: "Title",
+    content: "Text",
+    captureIds: ["c"],
+    origin: {
+      agentId: "a",
+      dotId: "d",
+      bindingRevision: 1,
+      pageBindingRevision: 1,
+      enrollmentId: "e",
+      createdAt: 1,
+      method: "agent-reported",
+    },
+    decision: "pending",
+    decidedAt: null,
+    memoryId: null,
+    appliedSkill: null,
+  };
+  expect(BotKnowledgeResultSchema.safeParse({ type: "proposal", proposal }).success).toBe(true);
+});

@@ -187,6 +187,19 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
     expectedDigest: digest,
     decision: z.enum(["approve", "decline"]),
   }),
+  /**
+   * COMPAT(botSuggestions): Owner-only. Edits the title and text of a still-pending proposal and
+   * answers the same `proposal` result with the recomputed digest. Nothing is saved by it; the Owner
+   * still approves. A host without `server_info.features.botSuggestions` refuses the action.
+   */
+  z.strictObject({
+    action: z.literal("revise_proposal"),
+    agentId: id,
+    proposalId: id,
+    expectedDigest: digest,
+    title,
+    content: z.string().trim().min(1).max(24000),
+  }),
   z.strictObject({ action: z.literal("list_skills"), agentId: id }),
   z.strictObject({
     action: z.literal("read_skill"),

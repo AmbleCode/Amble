@@ -123,8 +123,14 @@ describe("current -> previous release", () => {
     // COMPAT(botSkillGrants): `list_skill_grants` and `set_skill_grant` ride the existing Bot
     // knowledge request. A host that predates them refuses the action; the app reads that as
     // "cannot say" and lists no switched-on skills (bots/seams/api/bot-grants.ts).
+    // COMPAT(botSuggestions): `revise_proposal` rides the Bot knowledge request, and
+    // `list_suggestions` / `revise` ride the skill proposal request. The app sends each only to a
+    // host that advertises features.botSuggestions (bots/suggestions), so a 0.2.3 host never
+    // receives them; every older operation is unchanged (see the replay test below).
+    "agent.skills.proposals.request":
+      "COMPAT(botSuggestions): the app sends list_suggestions and revise only when features.botSuggestions is advertised",
     "bot.knowledge.request":
-      "COMPAT(botSkillGrants): bots/seams/api/bot-grants.ts treats a refused list_skill_grants as no switched-on skills",
+      "COMPAT(botSkillGrants), COMPAT(botSuggestions): the app sends list_skill_grants and revise_proposal only to hosts that support them; a refused action reads as unavailable. Earlier: bots/seams/api/bot-grants.ts treats a refused list_skill_grants as no switched-on skills",
     "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
     // COMPAT(botHandoffNote): the app sends a bot's hand-off note only to a host that advertises
@@ -170,6 +176,10 @@ describe("current -> previous release", () => {
       "COMPAT(agentDesktopControl): server host-wake/config-compatibility.ts omits it by default",
     set_daemon_config_response:
       "COMPAT(agentDesktopControl): server host-wake/config-compatibility.ts omits it by default",
+    // COMPAT(botSuggestions): the `suggestions` and `revised` results answer only the two new
+    // operations, which a 0.2.3 client never sends. The `list` result is unchanged.
+    "agent.skills.proposals.response":
+      "COMPAT(botSuggestions): suggestions and revised answer only list_suggestions and revise, which 0.2.3 clients never send",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
@@ -390,6 +400,47 @@ describe("current -> previous release", () => {
       Object.keys(GATED_OUTBOUND).sort(),
     );
     expect(result.missingInReader.map(legacyToCurrent).sort()).toEqual([...NEW_OUTBOUND].sort());
+  });
+
+  test("the skill proposal operations and results a 0.2.3 peer uses are unchanged by botSuggestions", () => {
+    const digest = "a".repeat(64);
+    for (const operation of [
+      { action: "list", status: "pending" },
+      { action: "review", proposalId: "p" },
+      { action: "approve", proposalId: "p", reviewedDigest: digest, acknowledgeScan: true },
+      { action: "reject", proposalId: "p" },
+    ])
+      expect(
+        SessionInboundMessageSchema.safeParse({
+          type: "agent.skills.proposals.request",
+          requestId: "r",
+          operation,
+        }).success,
+      ).toBe(true);
+    // The old list row has no proposedBy and must still be the only shape `list` accepts.
+    const row = {
+      proposalId: "p",
+      action: "create",
+      skillName: "s",
+      scope: "user",
+      projectId: "x",
+      status: "pending",
+      origin: "agent",
+      rationale: "r",
+      createdAt: 1,
+      scanStatus: "scanned",
+      scanSeverity: "none",
+    };
+    const response = (proposals: unknown[]) => ({
+      type: "agent.skills.proposals.response",
+      payload: { requestId: "r", result: { action: "list", proposals } },
+    });
+    expect(SessionOutboundMessageSchema.safeParse(response([row])).success).toBe(true);
+    expect(
+      SessionOutboundMessageSchema.safeParse(
+        response([{ ...row, proposedBy: { agentId: "a", projectId: "x" } }]),
+      ).success,
+    ).toBe(false);
   });
 
   test("the only gated config difference is the speech/remote-access feature keys", () => {
