@@ -76,6 +76,7 @@ import { SpaceLinkRow } from "./space-link";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
 import { BotsComposerSource } from "./composer-source-row";
+import { tx } from "./review-delegate";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
 import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
@@ -500,6 +501,8 @@ export function DotSettings({
     () => ({
       name: (name: string) => update({ name }),
       identity: (identity: string) => update({ identity }),
+      handoffNote: (handoffNote: string) =>
+        update({ handoffNote: handoffNote.trim() ? handoffNote : undefined }),
       instructions: (instructions: string) => update({ instructions }),
       mascot: (mascot: string | undefined) => update({ mascot }),
       readAloud: (value: boolean) => update({ readAloud: value ? true : undefined }),
@@ -698,6 +701,19 @@ export function DotSettings({
             initialValue={dot.identity ?? ""}
             maxLength={160}
             onChangeText={handlers.identity}
+          />
+        </SettingsRow>
+        <SettingsRow
+          label={tx(t, "noteLabel")}
+          hint={tx(t, "noteHint")}
+          layout="stacked"
+          testID="bot-settings-handoff-note"
+        >
+          <FormTextInput
+            accessibilityLabel={tx(t, "noteLabel")}
+            initialValue={dot.handoffNote ?? ""}
+            maxLength={120}
+            onChangeText={handlers.handoffNote}
           />
         </SettingsRow>
         <SettingsRow

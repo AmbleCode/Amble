@@ -15,6 +15,12 @@ export function botsSessionFeatureFlags(session: {
     botLook: session.allowsBotCapability("bots"),
     // COMPAT(botPetLibrary): the host stores imported Bot sprite sheets and syncs the Bot icon.
     botPetLibrary: session.allowsBotCapability("pets"),
+    // COMPAT(botHandoffNote): the host stores the Bot's one-line hand-off note with its document.
+    // Older clients strict-parse `features`, so the flag is advertised only to a client that
+    // understands the note; everyone else gets a document without it.
+    botHandoffNote:
+      session.allowsBotCapability("bots") &&
+      session.supports?.(CLIENT_CAPS.botHandoffNote) === true,
     // COMPAT(botTracking, ADR-0179): the host keeps the Owner's page Trackings.
     botTracking: session.allowsBotCapability("tracking"),
     // COMPAT(agUiProviders, ADR-0183): the host manages the Owner's AG-UI agent endpoints.

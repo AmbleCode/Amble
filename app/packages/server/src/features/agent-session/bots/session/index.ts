@@ -4,7 +4,11 @@ import type {
   BotsAccountSpecialistsService,
 } from "../specialists/index.js";
 import { BotSpecialistsErrorSchema } from "@getpaseo/protocol/bot-specialists";
-import { downgradeHostBrowserSources, downgradeMascots } from "@getpaseo/protocol/bots";
+import {
+  downgradeHandoffNotes,
+  downgradeHostBrowserSources,
+  downgradeMascots,
+} from "@getpaseo/protocol/bots";
 import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
@@ -262,8 +266,8 @@ const isPersonMemoryRequest = (
   PERSON_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 
 /**
- * COMPAT(botHostBrowser, botPetLibrary): older clients cannot parse a host-browser computer
- * source or a bot `mascot`; both are projected away for them.
+ * COMPAT(botHostBrowser, botPetLibrary, botHandoffNote): older clients cannot parse a host-browser
+ * computer source, a bot `mascot` or a bot `handoffNote`; all are projected away for them.
  */
 /**
  * Which store answers a Bots request. The look (COMPAT(botLook)) and the run schedules
@@ -278,12 +282,13 @@ function botsRequestOwner(action: string): "bots" | "botLook" | "botRunSchedules
 
 function projectBotsResult<T extends { type: string } | null>(
   result: T,
-  support: { hostBrowser: boolean; petLibrary: boolean },
+  support: { hostBrowser: boolean; petLibrary: boolean; handoffNote: boolean },
 ): T {
   if (!result || result.type !== "document") return result;
   let document = (result as unknown as { document: never }).document;
   if (!support.hostBrowser) document = downgradeHostBrowserSources(document);
   if (!support.petLibrary) document = downgradeMascots(document);
+  if (!support.handoffNote) document = downgradeHandoffNotes(document);
   return { ...result, document };
 }
 
@@ -299,6 +304,7 @@ export function createBotsSessionHandler(ports: {
       | "botSourceRules"
       | "botHostBrowser"
       | "botPetLibrary"
+      | "botHandoffNote"
       | "botPetsChanged"
       | "botLiveBrowserGeneration"
       | "botTeachRecorder"
@@ -551,6 +557,7 @@ export function createBotsSessionHandler(ports: {
                 result: projectBotsResult(result, {
                   hostBrowser: ports.supports?.("botHostBrowser") === true,
                   petLibrary: ports.supports?.("botPetLibrary") === true,
+                  handoffNote: ports.supports?.("botHandoffNote") === true,
                 }),
                 error: error as
                   | "BOTS_DENIED"
