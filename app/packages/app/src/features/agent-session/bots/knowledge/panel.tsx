@@ -50,7 +50,8 @@ import {
   type AuthoringSuggestionRow,
   type BotSuggestion,
 } from "../suggestions/model";
-import { createSuggestionsPorts, supportsBotSuggestions } from "../suggestions/wire";
+import { createSuggestionsPorts } from "../suggestions/wire";
+import { useHostFeature } from "@/runtime/host-features";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
 import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict } from "./memory-notices";
@@ -352,12 +353,13 @@ function KnowledgeContent({
   );
   // Skill changes the Bot proposed are in the skill-authoring store, not the knowledge snapshot.
   // A host that does not advertise them has none to show here.
+  const suggestionsSupported = useHostFeature(target.serverId, "botSuggestions");
   const authoringPorts = useMemo(
     () =>
-      supportsBotSuggestions(target.serverId)
+      suggestionsSupported
         ? createSuggestionsPorts(target.serverId, target.agentId).authoring
         : undefined,
-    [target.serverId, target.agentId],
+    [suggestionsSupported, target.serverId, target.agentId],
   );
   const [authoringRows, setAuthoringRows] = useState<readonly AuthoringSuggestionRow[]>([]);
   const loadAuthoring = useCallback(async () => {

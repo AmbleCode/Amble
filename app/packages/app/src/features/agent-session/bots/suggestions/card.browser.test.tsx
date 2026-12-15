@@ -309,7 +309,7 @@ test("a skill change that needs acknowledgement waits for it, and a stale one ca
   const { model, ports } = setup([], {}, [row], flagged);
   const ui = await mount(model, { width: 1100 });
   try {
-    await expect.element(page.getByText("deploy")).toBeVisible();
+    await expect.element(page.getByText("deploy", { exact: true })).toBeVisible();
     await button(/^Save: /).click();
     await expect.element(page.getByTestId("bot-suggestion-review")).toBeVisible();
     await expect.element(page.getByText("runs a shell command")).toBeVisible();
