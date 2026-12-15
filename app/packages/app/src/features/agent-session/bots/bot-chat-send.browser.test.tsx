@@ -8,6 +8,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { PortalProvider } from "@gorhom/portal";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CommandCenterProvider } from "@/command-center/provider";
@@ -107,35 +108,37 @@ async function show(
   await act(async () =>
     root.render(
       <QueryClientProvider client={queryClient}>
-        <CommandCenterProvider>
-          <AddHostProvider>
-            <KeyboardActionDispatcherProvider>
-              <KeyboardShiftProvider>
-                <ToastProvider>
-                  <ReducedMotionConfig mode={ReduceMotion.Always} />
-                  <ComposerPurposeProvider
-                    purpose="assistant"
-                    hideModelControls={hideModelControls}
-                  >
-                    <WorkspaceComposerEditingSessionsProvider
-                      workspaceKey={`bot:${draftId}`}
-                      tabIds={[draftId]}
+        <PortalProvider>
+          <CommandCenterProvider>
+            <AddHostProvider>
+              <KeyboardActionDispatcherProvider>
+                <KeyboardShiftProvider>
+                  <ToastProvider>
+                    <ReducedMotionConfig mode={ReduceMotion.Always} />
+                    <ComposerPurposeProvider
+                      purpose="assistant"
+                      hideModelControls={hideModelControls}
                     >
-                      <ComposerEditingScope tabId={draftId} targetKey={draftId}>
-                        <NewWorkspaceScreen
-                          presentation={presentation}
-                          serverId="computer"
-                          draftId={draftId}
-                          {...embedding}
-                        />
-                      </ComposerEditingScope>
-                    </WorkspaceComposerEditingSessionsProvider>
-                  </ComposerPurposeProvider>
-                </ToastProvider>
-              </KeyboardShiftProvider>
-            </KeyboardActionDispatcherProvider>
-          </AddHostProvider>
-        </CommandCenterProvider>
+                      <WorkspaceComposerEditingSessionsProvider
+                        workspaceKey={`bot:${draftId}`}
+                        tabIds={[draftId]}
+                      >
+                        <ComposerEditingScope tabId={draftId} targetKey={draftId}>
+                          <NewWorkspaceScreen
+                            presentation={presentation}
+                            serverId="computer"
+                            draftId={draftId}
+                            {...embedding}
+                          />
+                        </ComposerEditingScope>
+                      </WorkspaceComposerEditingSessionsProvider>
+                    </ComposerPurposeProvider>
+                  </ToastProvider>
+                </KeyboardShiftProvider>
+              </KeyboardActionDispatcherProvider>
+            </AddHostProvider>
+          </CommandCenterProvider>
+        </PortalProvider>
       </QueryClientProvider>,
     ),
   );

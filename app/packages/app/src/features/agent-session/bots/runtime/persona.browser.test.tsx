@@ -30,7 +30,10 @@ vi.mock("../device-store", () => ({
     load: async () => {},
   },
 }));
-vi.mock("@/hooks/use-app-visible", () => ({ useAppVisible: () => fixture.visible }));
+vi.mock("@/hooks/use-app-visible", () => ({
+  useAppVisible: () => fixture.visible,
+  useAppActivelyVisible: () => fixture.visible,
+}));
 vi.mock("../access", () => ({ useDotsAccess: () => (fixture.allowed ? "allowed" : "viewer") }));
 vi.mock("@/contexts/voice-context", () => ({ useVoiceOptional: () => null }));
 vi.mock("./persona-host", () => ({
