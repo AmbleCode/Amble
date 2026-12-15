@@ -68,6 +68,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string> = {}) =>
       key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name] ?? name),

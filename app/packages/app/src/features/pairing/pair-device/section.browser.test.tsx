@@ -128,7 +128,8 @@ test("an owner connection opens management for the selected remote PC", async ()
     fixture.remoteManageEnabled = false;
   }
 });
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerId: () => "local-host",
   useIsLocalDaemon: (serverId: string) => serverId === "local-host",
 }));

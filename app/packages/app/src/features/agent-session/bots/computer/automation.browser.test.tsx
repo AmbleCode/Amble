@@ -11,7 +11,10 @@ import type {
 import { BotsComputerAutomationPanel } from "./automation-panel";
 import { BotsComputerActionCard, botsComputerCardModel } from "./timeline-card";
 
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (text: string) => text }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {

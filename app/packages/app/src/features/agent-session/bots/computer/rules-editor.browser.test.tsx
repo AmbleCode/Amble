@@ -49,6 +49,7 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
   useTranslation: () => ({
     t: (key: string, values: Record<string, string | number> = {}) => {
       let value: unknown = { botsStanding: botsStandingResources.en };

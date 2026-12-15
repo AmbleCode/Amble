@@ -21,7 +21,8 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => window.innerWidth < 720,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   getHostRuntimeStore: () => ({ getHosts: () => [] }),
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => null,
@@ -39,7 +40,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   isHostRuntimeConnected: () => false,
   isHostRuntimeDirectoryLoading: () => false,
 }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ copied: vi.fn(), error: vi.fn(), show: vi.fn() }),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}) }));

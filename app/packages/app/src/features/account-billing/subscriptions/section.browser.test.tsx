@@ -15,7 +15,10 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", () => ({ getAccountBridge: () => undefined }));
+vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getAccountBridge: () => undefined,
+}));
 vi.mock("@/constants/layout", async (original) => ({
   ...(await original<typeof import("@/constants/layout")>()),
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",

@@ -69,17 +69,20 @@ vi.mock("lucide-react-native", async () => ({
   Summary: () => null,
 }));
 vi.mock("@/components/rename-modal", () => ({ AdaptiveRenameModal: () => null }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ error: fixture.error }),
   ToastApiProvider: () => null,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
   useLocalDaemonServerId: () => null,
   useIsLocalDaemon: () => false,
   primeLocalDaemonServerId: () => {},
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: { displayName: "Laptop" }, patchConfig: vi.fn() }),
 }));
 // Keep the runtime's real module graph intact without an importOriginal factory cycle.

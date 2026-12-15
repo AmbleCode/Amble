@@ -36,7 +36,10 @@ vi.mock("@/stores/session-store", () => {
   const select = (selector: (value: ReturnType<typeof state>) => unknown) => selector(state());
   return { useSessionStore: Object.assign(select, { getState: state }) };
 });
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => session.client }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => session.client,
+}));
 
 let cleanup: (() => Promise<void>) | null = null;
 afterEach(async () => {

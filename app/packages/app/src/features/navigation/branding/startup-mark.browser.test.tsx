@@ -14,7 +14,8 @@ vi.mock("react-i18next", async (importOriginal) => {
   // The startup repair result reads its copy from the shared i18n instance.
   return { ...(await importOriginal<object>()), useTranslation: () => ({ t }) };
 });
-vi.mock("@/desktop/daemon/desktop-daemon", () => ({
+vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   getDesktopDaemonLogs: async () => ({ contents: "Startup diagnostic", logPath: "lyre.log" }),
   // This fixture stands for a host that predates the repair command; it never clicks Repair.
   repairDesktopStartupFiles: async () => null,

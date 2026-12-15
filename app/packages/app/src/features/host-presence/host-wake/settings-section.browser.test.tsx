@@ -37,7 +37,8 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("expo-router/react-navigation", () => ({ useIsFocused: () => fixture.focused }));
 vi.mock("./build-policy", () => ({ isHostWakeEnabled: () => fixture.enabledBuild }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeIsConnected: () => fixture.connected,
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => ({ connectionStatus: fixture.connected ? "online" : "offline" }),
@@ -46,13 +47,15 @@ vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_id: string, name: string) =>
     name === "hostWakePolicy" ? fixture.supported : true,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useIsLocalDaemon: () => false,
   useLocalDaemonServerId: () => null,
   useLocalDaemonServerIdState: () => ({ status: "resolved", serverId: null }),
   primeLocalDaemonServerId: () => {},
 }));
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({
     config: fixture.config,
     isLoading: fixture.loading,
@@ -60,7 +63,8 @@ vi.mock("@/hooks/use-daemon-config", () => ({
   }),
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => true }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (select: (state: unknown) => unknown) =>
     select({
       sessions: Object.fromEntries(

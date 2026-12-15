@@ -70,7 +70,10 @@ vi.mock("react-i18next", async () => {
     if (typeof value !== "string") return key;
     return value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(options?.[name] ?? ""));
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
 
 import { AmbleRoutingPanel } from "./amble-routing-panel";

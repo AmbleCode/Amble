@@ -62,7 +62,10 @@ vi.mock("react-i18next", async () => {
       ? message.replace(/\{\{(\w+)\}\}/gu, (_, name: string) => values?.[name] ?? "")
       : key;
   };
-  return { useTranslation: () => ({ t }) };
+  return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+    useTranslation: () => ({ t }),
+  };
 });
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: state.push }) }));
 vi.mock("@/runtime/host-runtime", () => {
@@ -84,7 +87,10 @@ vi.mock("@/runtime/host-features", () => ({
     return state.feature;
   },
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => state.local }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => state.local,
+}));
 vi.mock("@/features/providers/provider-setup", () => ({
   ProviderSetupSheet: ({ provider, onClose }: { provider: string; onClose: () => void }) => (
     <button type="button" onClick={onClose}>

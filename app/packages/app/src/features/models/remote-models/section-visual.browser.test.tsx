@@ -258,7 +258,8 @@ const fixture = vi.hoisted(() => {
 
 const { EXECUTION: host, WORKSTATION: workstation, MINI: mini } = fixture;
 
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: {
@@ -414,7 +415,8 @@ vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getClientPreviewBridge: () => null,
 }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [
     { serverId: host, label: "This MacBook", platform: "macos" },
     ...(fixture.state.scenario === "no-paired"
@@ -455,7 +457,8 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
   }),
 }));
 
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({
     config: {
       features: { remoteAccess: { models: { enabled: true, minimumRole: "developer" } } },
@@ -490,7 +493,8 @@ vi.mock("@/constants/layout", async (importOriginal) => {
   };
 });
 
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
 }));
 

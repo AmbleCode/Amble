@@ -11,7 +11,8 @@ import type {
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
 }));

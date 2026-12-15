@@ -21,7 +21,10 @@ vi.mock(
   "@/features/navigation/migration-compatibility",
   async () => import("../../navigation/migration-compatibility/discovery"),
 );
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => fixture.width < 700,

@@ -35,10 +35,12 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 // Host idle preferences keep their defaults; this chooser fixture has no app-root query provider.
-vi.mock("@/hooks/use-daemon-config", () => ({
+vi.mock("@/hooks/use-daemon-config", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useDaemonConfig: () => ({ config: null }),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [
     { serverId: "host-1", label: fixture.hostName, platform: fixture.hostPlatform },
     { serverId: "host-windows", label: "Windows workstation", platform: "windows" },

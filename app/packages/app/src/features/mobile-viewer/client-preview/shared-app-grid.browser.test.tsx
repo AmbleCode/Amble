@@ -8,7 +8,8 @@ import { AppLibrary } from "./app-library";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
 import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { recordDeviceError, useErrorHistoryStore } from "@/features/diagnostics/error-history";
-vi.mock("@/features/account-billing/account", () => ({
+vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   AccountSection: () => <div>Account sign-in</div>,
 }));
 
@@ -18,8 +19,12 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
   useIsCompactFormFactor: () => window.innerWidth < 720,
 }));
-vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: () => ({ getHosts: () => [] }) }));
-vi.mock("@/contexts/toast-context", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  getHostRuntimeStore: () => ({ getHosts: () => [] }),
+}));
+vi.mock("@/contexts/toast-context", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useToast: () => ({ copied: vi.fn(), error: vi.fn(), show: vi.fn() }),
 }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn(async () => {}) }));

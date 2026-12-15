@@ -10,7 +10,10 @@ import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", textScale: 1 }));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", () => ({ getAccountSessionGeneration: () => 1 }));
+vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getAccountSessionGeneration: () => 1,
+}));
 vi.mock("./transport", () => ({ readAccountUsage: vi.fn() }));
 vi.mock("@/usage", async () => ({ UsageMeter: (await import("@/usage/meter")).UsageMeter }));
 vi.mock("react-native-unistyles", async () => {

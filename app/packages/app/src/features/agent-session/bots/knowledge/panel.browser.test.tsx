@@ -21,7 +21,8 @@ const appearance = vi.hoisted(() => ({ mode: "light" }));
 
 // The learning and publication cards read the host runtime only through these two hooks; the
 // real module drags in the router and native sharing, which have no browser build.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,
 }));
