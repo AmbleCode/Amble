@@ -866,6 +866,8 @@ export interface PaseoDaemon {
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
   serviceProxy: ServiceProxySubsystem;
   browserToolsBroker: BrowserToolsBroker;
+  /** Admits plugin code running inside this daemon; never reachable over a connection. */
+  attachPluginSocket: VoiceAssistantWebSocketServer["attachPluginSocket"];
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
   stop(options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }): Promise<void>;
@@ -5374,6 +5376,10 @@ async function assemblePaseoDaemon({
     scriptRuntimeStore,
     serviceProxy,
     browserToolsBroker,
+    attachPluginSocket: (pluginId, socket) => {
+      if (!wsServer) throw new Error("Daemon is not accepting plugin sessions");
+      return wsServer.attachPluginSocket(pluginId, socket);
+    },
     start,
     stop,
     getListenTarget: () => boundListenTarget,

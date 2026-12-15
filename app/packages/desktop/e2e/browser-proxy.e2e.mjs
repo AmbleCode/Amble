@@ -2,7 +2,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import { execFileSync, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createServer } from "node:http";
 import net from "node:net";
@@ -516,11 +515,6 @@ async function startLegacyDaemonRelayAdapter({ relayPort, serverId, upstreamDaem
   };
 }
 
-function hostBrowserProxyPartition(serverId) {
-  const digest = createHash("sha256").update(serverId, "utf8").digest("hex").slice(0, 16);
-  return `persist:paseo-browser-host-${digest}`;
-}
-
 /**
  * Registers `connection` on the daemon at `daemonPort`, so clients of that daemon
  * reach the registered host only as a routed host through it.
@@ -927,89 +921,22 @@ async function openNewBrowserTabAndNavigate(page, url) {
 }
 
 /**
- * Opens a browser tab on the routed host and proves the guest page loaded
- * through desktop -> local daemon -> routed daemon -> target.
+ * A computer registered on the local daemon is not a computer this app can reach: it has
+ * no connection of its own to it, and none is borrowed through the local daemon.
  */
-async function verifyRoutedHostBrowsing({ page, targetServer, targetUrl }) {
-  const routedProfile = await page.evaluate(() =>
-    JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]").find(
-      (host) => host.serverId === "e2e-routed-host",
-    ),
+async function verifyRegisteredHostNotBorrowed({ page }) {
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("@paseo:daemon-registry") ?? "[]"),
   );
   assert(
-    routedProfile?.connections.length === 1 &&
-      routedProfile.connections[0].type === "routed" &&
-      routedProfile.connections[0].originServerId === "e2e-local-host",
-    `Expected the routed host to have only a route through the local host, got ${JSON.stringify(routedProfile)}`,
-  );
-
-  const routedWsButton = page
-    .getByRole("button", {
-      name: /^Routed Proxy Workspace(?:,|$)/,
-    })
-    .first();
-  await expect(routedWsButton).toBeVisible({ timeout: timeoutMs });
-  await routedWsButton.click();
-
-  const wsCountBeforeRouted = targetServer.wsClientPorts.length;
-  await openNewBrowserTabAndNavigate(page, targetUrl);
-
-  const routedRoutingPill = page
-    .getByTestId("browser-routing-pill")
-    .and(page.locator(":visible"))
-    .first();
-  await expect(routedRoutingPill).toBeVisible({ timeout: 30_000 });
-  await expect(routedRoutingPill).toHaveAttribute(
-    "aria-label",
-    "Switch browser routing from Routed Proxy Host to Local",
-    { timeout: 30_000 },
-  );
-
-  const routedPartition = hostBrowserProxyPartition("e2e-routed-host");
-  await expect
-    .poll(async () => await readGuestState(page, { exactPartition: routedPartition }), {
-      timeout: 30_000,
-      intervals: [250, 500, 1000],
-    })
-    .toMatchObject({
-      found: true,
-      partition: routedPartition,
-      heading: "Proxied HTTP OK",
-      wsResult: "WS_OK:ack:hello-tunnel",
-    });
-
-  const routedProxyStatus = await page.evaluate(
-    async () => await window.paseoDesktop.browser.getHostProxyStatus("e2e-routed-host"),
+    !saved.some((host) => host.serverId === "e2e-routed-host"),
+    `Expected no entry for the registered host, got ${JSON.stringify(saved)}`,
   );
   assert(
-    routedProxyStatus?.status === "ready" &&
-      routedProxyStatus.profilePartitions.default === routedPartition &&
-      typeof routedProxyStatus.socksPort === "number",
-    `Expected a ready routed host proxy, got ${JSON.stringify(routedProxyStatus)}`,
+    !saved.some((host) => host.connections.some((connection) => connection.type === "routed")),
+    `Expected no route through another computer, got ${JSON.stringify(saved)}`,
   );
-
-  // The routed daemon, not the desktop or the local daemon, opened the guest's
-  // WebSocket to the target.
-  // The newest connection is the one the loaded page holds open.
-  const routedWsClientPort = targetServer.wsClientPorts.slice(wsCountBeforeRouted).at(-1);
-  assert(routedWsClientPort, "Expected a guest WebSocket from the routed tab");
-  // Socket ownership comes from `ss` and `/proc`, so this proof runs on Linux only.
-  const egressPid =
-    process.platform === "linux"
-      ? processOwningConnection({ localPort: routedWsClientPort, peerPort: targetServer.port })
-      : null;
-  const egressProcess = egressPid ? describeProcess(egressPid) : "skipped: needs Linux";
-  assert(
-    process.platform !== "linux" || egressProcess.serverId === "e2e-routed-host",
-    `Expected the routed daemon to own the target connection, got ${JSON.stringify(egressProcess)}`,
-  );
-
-  return {
-    partition: routedPartition,
-    proxyStatus: routedProxyStatus.status,
-    socksPort: routedProxyStatus.socksPort,
-    egressProcess,
-  };
+  return "not reachable through the local host";
 }
 
 async function main() {
@@ -1492,14 +1419,9 @@ async function main() {
     await page.screenshot({ path: path.join(artifactDir, "04-old-daemon-browse-locally.png") });
 
     // -------------------------------------------------------------------------
-    // 5. Routed host: desktop -> local daemon -> routed daemon -> target
+    // 5. A host registered on the local daemon gives the app no way to it
     // -------------------------------------------------------------------------
-    const routedHost = await verifyRoutedHostBrowsing({
-      page,
-      targetServer,
-      targetUrl,
-    });
-    await page.screenshot({ path: path.join(artifactDir, "05-routed-host-loaded.png") });
+    const routedHost = await verifyRegisteredHostNotBorrowed({ page });
 
     console.log(
       JSON.stringify(

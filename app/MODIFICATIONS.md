@@ -1933,9 +1933,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
+- `packages/server/src/server/connected-clients.e2e.test.ts`
 - `packages/server/src/server/connected-clients.test.ts`
 - `packages/server/src/server/connected-clients.ts`
 - `packages/server/src/server/connected-hosts/hosts.e2e.test.ts`
+- `packages/server/src/server/connected-hosts/session.test.ts`
+- `packages/server/src/server/connected-hosts/session.ts`
 - `packages/server/src/server/connection-offer.ts`
 - `packages/server/src/server/creation/creation.e2e.test.ts`
 - `packages/server/src/server/creation/index.test.ts`

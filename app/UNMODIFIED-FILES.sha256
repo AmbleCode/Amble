@@ -7,7 +7,6 @@ b36854863010d4784a2d31c2bf40627b4bdfff02285d318c5ad1ae07bfb1bb5f  app/.gitignore
 2faad43a5e2892216a197c74b92c6d72cf30df0328ba03171bb55f4e2db87819  app/docs/agent-stream-disclosure.md
 46be4cfe16afced96c268a5db53dba5059c583ddab7895adb4e1f53f91038adb  app/docs/agent-stream-performance.md
 043c0dda624597cc5b109f9d6f99b52d59923311c335d020ca2b95c867e872be  app/docs/coding-standards.md
-f2f3db462d771c40642ba64aa45e7584ecbed4654933eee2b522ccc5804931b1  app/docs/connected-hosts.md
 f0483a91f0afa8f8d4ed4fc745d5fb51cf6f366b7f940ef92f458fcfe6fc7dbb  app/docs/drag-reorder.md
 1cda26624c89555b6dc70d359c3f4ce7c3241b405fd9b6491137c059238fa013  app/docs/file-icons.md
 155c8a068a150dce3fa6993c106186add4fc921e2d789e7f14ce222762923b03  app/docs/forms.md
@@ -50,7 +49,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
-68de8f0558d14d6855a2ae867a3a6053e613f3692f5e851f97b87c31cec168d6  app/packages/app/e2e/browser/agent-skills-settings.spec.ts
 6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
@@ -1225,7 +1223,6 @@ e060b7021323a0a21da8984bf87763a2c22d8d3870ec16e394bbc674b4a2edae  app/packages/a
 8f06b5fc471a8ee44273036068aa228607cb173e5d970f833aec98090a578a68  app/packages/app/src/components/workspace-tab-drag-policy.ts
 b310088ee7d0d2f59114272ab9e44f10775aadeaefa868563248860389121119  app/packages/app/src/components/workspace-tab-drag-scope.tsx
 73410cf73c329dc052032e654f97af3b45e32536088a433499bbb9289640b963  app/packages/app/src/components/workspace-tab-drag-scope.web.browser.test.tsx
-680d06c8c051d3af9e403af2f1159eeaff0da628f7d8aeb22234b29f16c0e0b7  app/packages/app/src/components/workspace-tab-drag-scope.web.tsx
 4c50f918bc529deb33d5a9c450404826364dfdbe7278822cbc3ae2989287f59a  app/packages/app/src/components/worktree-setup-callout-policy.test.ts
 84cc0508ff67690ad90d30ebeb927616a585cf18eeb7920e608dba7790f8b605  app/packages/app/src/components/worktree-setup-callout-policy.ts
 68a8a9bd1cd26bdb0f26d76a9794532468b691905faf6c374771f51b3b844648  app/packages/app/src/components/worktree-setup-callout-source.tsx
@@ -2199,7 +2196,6 @@ badf32e45e3af1434948ad5e0337d351b383f7ad8f4beed83af66ca27db5f1f8  app/packages/a
 7bb23b3d5f09d898d91cfa606f905646365235c0fff02023fd92d61ec034f006  app/packages/app/src/sidebar-selection/internal/selection-state.test.ts
 916926714c0efbd7231680959bf97b7fb9cc72a680915106a3206d6c74035d80  app/packages/app/src/sidebar-selection/internal/selection-state.ts
 4e6f21210f5c96833c2d4f128fd5196d7c45617e69b7f073b09fc231181d5be7  app/packages/app/src/sidebar-selection/internal/selection-store.ts
-7ed77f2c4960e905d1d39ba991879451bb1dffef965c4390927c72d6a392c5c9  app/packages/app/src/sidebar-selection/internal/workspace-selection-press.ts
 f4452c4d9a3dd6e57e8ed9c3be5a1122e6b951ad0a1b363461e29bdc5248778e  app/packages/app/src/storage/validated-persist-storage.test.ts
 fd8ce2df850836a712c3f40a3492ce33d13684b02b5106764f9a39ced30ffe13  app/packages/app/src/storage/validated-persist-storage.ts
 a5d6ff0d82ad4ef0f70fe2b5557969f3c65ace3fa472004f4ba9c33243f1a574  app/packages/app/src/storage/validated-storage.test.ts
@@ -4553,13 +4549,10 @@ b66f3537a4a83984435e7ef4dfcc45417f141c62bd65650030f8aea8c0385d9d  app/packages/s
 29cf6577ea0ea50b05102bebf48d81caff44b0b28b930368c37c64fd39065a1e  app/packages/server/src/server/config-plugins.test.ts
 d9a499bd396839decb275dcf5dbb4916c95fb9cd3658a58bbdb2f2b43006b1a5  app/packages/server/src/server/config-tools.test.ts
 03efc5eaef70370d76c177fa43e576c4595f550895018dc0ddd9f65099ba72ae  app/packages/server/src/server/config-web-ui.test.ts
-829aa630604f8f080ee45a557cfb87af576933800b9a485723a444bb5d1f9e19  app/packages/server/src/server/connected-clients.e2e.test.ts
 49780d491cbf8a3f417b3259432bc617e6957cb1883f230db1da5f7141fd6bc1  app/packages/server/src/server/connected-hosts/flow-control.ts
 d76b58babe4c808e23bece4e3d6968370c28b05700234fd5fa4da04eacd89aae  app/packages/server/src/server/connected-hosts/index.ts
 7ca5fd8b734c14d9720bb5e23cc7bd21e962792021c5a80b84e1636adea5e511  app/packages/server/src/server/connected-hosts/link.test.ts
 f7ae049959fcd251e3e6e3632aa3f457e45fbfef42198f6edb46de19b2d2e0a9  app/packages/server/src/server/connected-hosts/link.ts
-cd0cf1b5a6a6c09f702893544cf1ac95cb22fd27aaa4cb41c226c47573c29bf0  app/packages/server/src/server/connected-hosts/session.test.ts
-6f34f4b6360cee66e553eb3b48ee366159ca03d147e54fc521af1d8823759636  app/packages/server/src/server/connected-hosts/session.ts
 1a6070992e355bb8bc3bebb2d92f353d609fa5ed07797decbf981477b3f3aeef  app/packages/server/src/server/daemon-e2e/acp-child-exit-recovery.e2e.test.ts
 0b140708d452f71826f72a9fcf70c88f460585a9d4c30e745d8005f6ffa7a144  app/packages/server/src/server/daemon-e2e/acp-echo-fixture.cjs
 f2f49889225b943b1581d5cc6c8e3ccbdf5060efc772a85638d76272973205bf  app/packages/server/src/server/daemon-e2e/acp-thinking-resume-fixture.cjs
@@ -4686,7 +4679,6 @@ cb09735a57f70bf57cae5f0b4eb5fd8d0cba41dce8f608b0070cdcad81bf08e0  app/packages/s
 38ff626f7d5afbfb8068b6f067d971c00509d408f1746f335dcfe1945c114280  app/packages/server/src/server/file-observer/internal/scan-slice.ts
 d1f4321908f28368902f0db51574aa4dc637808ab54bce96a6ca9e5c57248e60  app/packages/server/src/server/file-observer/internal/service.ts
 e9ace5af6da96310a1abd363124634121234414052a0bc29617f96ae2ecabab5  app/packages/server/src/server/file-observer/native-recursive.test.ts
-b641339f98ae84fd2ae870d5ec5ffa9bf3f42353a4db07a10f7bcc51af46559f  app/packages/server/src/server/file-upload/index.test.ts
 a5f1759e0e16dac97826c93eedcdc9a802dcd4bf92f3d361b645fd54f7854ec9  app/packages/server/src/server/forge-web.ts
 3dc27cbb90ce19e22f8421a86801141434e02e09f6dd373be17855be81356742  app/packages/server/src/server/git-filename-diffs.e2e.test.ts
 03c9948ecec5e6616167779ef57b8b5ed6183036b35111d5a7cdc5c106baa993  app/packages/server/src/server/git-metadata-event-rules.test.ts

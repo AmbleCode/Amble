@@ -895,6 +895,8 @@ export interface SessionOptions {
   tunnelManager?: TunnelManager;
   sourceId?: string;
   routed?: boolean;
+  /** True only for sessions of plugin code running inside this daemon. */
+  computerCode?: boolean;
   browserToolsBroker?: BrowserToolsBroker | null;
   /** Remote-desktop control plane; absent on daemons without a stream engine. */
   streamControlPlane?: StreamControlPlane | null;
@@ -16597,7 +16599,7 @@ function createHostSession(options: SessionOptions, session: Session): Connected
     { sourceId: options.sourceId ?? "owner", manageSources: false },
     () => session.getPermissions(),
     (message) => session.publish(message),
-    () => session.isRouted(),
+    () => options.computerCode === true && !session.isRouted(),
     session.getSessionId(),
     () => options.getConnectedHostBufferedAmount?.() ?? 0,
   );
