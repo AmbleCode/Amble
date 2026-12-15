@@ -866,7 +866,8 @@ if (url) await frame?.release(url);
 The page runs with an opaque origin: no navigation, popups, storage or access to Amble. Inline
 scripts, `eval`, styles and `data:`/`blob:` resources work. By default it has no network. With
 `network: true` it can use `https:` and `wss:` on the public internet, but not plain `http:`, and
-nothing on this computer or its networks. Talk to it with `postMessage`, and treat everything it
+nothing on this computer or its networks. WebRTC is the one exception in both cases: it is not
+blocked. Talk to it with `postMessage`, and treat everything it
 sends as untrusted. Design and limits:
 [isolated-plugin-frame.md](decisions/isolated-plugin-frame.md).
 

@@ -59,9 +59,6 @@ jobs:
       - name: Install Linux build prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
-      - name: Put Windows tar ahead of Git's
-        if: runner.os == 'Windows'
-        run: echo 'C:\Windows\System32' >> "$GITHUB_PATH"
       - name: Install dependencies
         working-directory: app
         run: |

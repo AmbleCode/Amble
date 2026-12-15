@@ -136,7 +136,8 @@ export async function isAllowedFrameRequest(
     return false;
   }
   const host = parsed.hostname.replace(/^\[|\]$/gu, "").replace(/\.$/u, "");
-  if (host === "localhost" || /\.(?:localhost|local|internal|home\.arpa)$/u.test(host)) return false;
+  if (host === "localhost" || /\.(?:localhost|local|internal|home\.arpa)$/u.test(host))
+    return false;
   try {
     const addresses = isIP(host) ? [host] : await input.resolve(host);
     const subnets = input.localSubnets();

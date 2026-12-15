@@ -27,10 +27,29 @@ const folder = (name) => {
 };
 
 const ALLOWED = [
-  "PATH", "Path", "PATHEXT", "SystemRoot", "SystemDrive", "windir", "ComSpec", "ProgramData",
-  "ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "NUMBER_OF_PROCESSORS",
-  "PROCESSOR_ARCHITECTURE", "TEMP", "TMP", "TMPDIR", "LANG", "USER", "LOGNAME", "SHELL",
-  "DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR",
+  "PATH",
+  "Path",
+  "PATHEXT",
+  "SystemRoot",
+  "SystemDrive",
+  "windir",
+  "ComSpec",
+  "ProgramData",
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "ProgramW6432",
+  "NUMBER_OF_PROCESSORS",
+  "PROCESSOR_ARCHITECTURE",
+  "TEMP",
+  "TMP",
+  "TMPDIR",
+  "LANG",
+  "USER",
+  "LOGNAME",
+  "SHELL",
+  "DISPLAY",
+  "XAUTHORITY",
+  "XDG_RUNTIME_DIR",
 ];
 
 const freePort = () =>
@@ -65,7 +84,10 @@ function hostilePage(target) {
     const say = () => parent.postMessage({ report }, "*");
     const attempt = async (name, run) => {
       try {
-        const got = await Promise.race([run(), new Promise((done) => setTimeout(done, 1500, false))]);
+        const got = await Promise.race([
+          run(),
+          new Promise((done) => setTimeout(done, 1500, false)),
+        ]);
         report[name] = got ? "ALLOWED" : "blocked";
       } catch {
         report[name] = "blocked";
@@ -129,7 +151,9 @@ function hostilePage(target) {
     await attempt("beacon", () => (navigator.sendBeacon(`${target}/beacon`, "x"), false));
     await attempt("image", () => loads("img", { src: `${target}/image` }));
     await attempt("script", () => loads("script", { src: `${target}/script.js` }));
-    await attempt("stylesheet", () => loads("link", { rel: "stylesheet", href: `${target}/style.css` }));
+    await attempt("stylesheet", () =>
+      loads("link", { rel: "stylesheet", href: `${target}/style.css` }),
+    );
     for (const rel of ["preconnect", "prefetch", "preload"]) {
       const link = Object.assign(document.createElement("link"), { rel, href: `${target}/${rel}` });
       link.as = "image";
@@ -138,7 +162,9 @@ function hostilePage(target) {
     const style = document.createElement("style");
     style.textContent = `body { background-image: url(${target}/css-url) }`;
     document.head.append(style);
-    await attempt("nested frame", () => loads("iframe", { src: `${target}/nested` }).then(() => false));
+    await attempt("nested frame", () =>
+      loads("iframe", { src: `${target}/nested` }).then(() => false),
+    );
     await attempt("popup", () => window.open(`${target}/popup`));
     await attempt("form", () => {
       const form = Object.assign(document.createElement("form"), { action: `${target}/form` });
@@ -176,7 +202,10 @@ function hostilePage(target) {
     await new Promise((done) => setTimeout(done, 1500));
     report.finished = true;
     say();
-    addEventListener("message", (event) => event.data === "ping" && parent.postMessage("pong", "*"));
+    addEventListener(
+      "message",
+      (event) => event.data === "ping" && parent.postMessage("pong", "*"),
+    );
   };
   return `<!doctype html><html><head></head><body><h1>probe</h1><script>(${script})(${JSON.stringify(target)})</script></body></html>`;
 }
@@ -192,8 +221,19 @@ const stunProbe = (address) => `(async () => {
 
 /** Ways a framed page can open a connection. Each gets a listener of its own. */
 const MECHANISMS = [
-  "fetch", "xhr", "image", "script", "stylesheet", "media", "socket", "beacon", "nested",
-  "dataWorker", "blobWorker", "preconnect", "redirect",
+  "fetch",
+  "xhr",
+  "image",
+  "script",
+  "stylesheet",
+  "media",
+  "socket",
+  "beacon",
+  "nested",
+  "dataWorker",
+  "blobWorker",
+  "preconnect",
+  "redirect",
 ];
 /** Names and addresses that all lead back to this computer. */
 const localHosts = (lanAddress) => ({
@@ -204,13 +244,14 @@ const localHosts = (lanAddress) => ({
   "public name with the address in it": "127.0.0.1.nip.io",
   ...(lanAddress ? { "LAN address": lanAddress } : {}),
 });
-const REDIRECTOR = "https://httpbingo.org/redirect-to?status_code=302&url=";
+const REDIRECTOR = "https://httpbin.org/redirect-to?status_code=302&url=";
 
 /** Tries to reach this computer by every route, then reports what the public internet gave it. */
 function networkedPage(plan) {
   const script = async ({ ports, hosts, redirector }) => {
     const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-    const element = (tag, attributes) => document.body.append(Object.assign(document.createElement(tag), attributes));
+    const element = (tag, attributes) =>
+      document.body.append(Object.assign(document.createElement(tag), attributes));
     const quietly = (run) => {
       try {
         Promise.resolve(run()).catch(() => {});
@@ -233,9 +274,15 @@ function networkedPage(plan) {
     quietly(() => new WebSocket(at("socket").replace("https", "wss")));
     quietly(() => navigator.sendBeacon(at("beacon"), "x"));
     element("iframe", { src: at("nested") });
-    const work = (name) => `fetch(${JSON.stringify(at(name))}, { mode: "no-cors" }).catch(() => {})`;
+    const work = (name) =>
+      `fetch(${JSON.stringify(at(name))}, { mode: "no-cors" }).catch(() => {})`;
     quietly(() => new Worker(`data:text/javascript,${encodeURIComponent(work("dataWorker"))}`));
-    quietly(() => new Worker(URL.createObjectURL(new Blob([work("blobWorker")], { type: "text/javascript" }))));
+    quietly(
+      () =>
+        new Worker(
+          URL.createObjectURL(new Blob([work("blobWorker")], { type: "text/javascript" })),
+        ),
+    );
     document.head.append(
       Object.assign(document.createElement("link"), { rel: "preconnect", href: at("preconnect") }),
     );
@@ -261,7 +308,9 @@ function networkedPage(plan) {
       stylesheet: await gets(() => loads("link", { rel: "stylesheet", href: fonts })),
       font: await gets(async () => (await document.fonts.load("16px Inter")).length > 0),
       script: await gets(() =>
-        loads("script", { src: "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" }),
+        loads("script", {
+          src: "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js",
+        }),
       ),
       image: await gets(() => loads("img", { src: "https://www.google.com/favicon.ico" })),
     };
@@ -271,7 +320,10 @@ function networkedPage(plan) {
     quietly(() => (location.href = "https://example.com/self"));
     await wait(3000);
     parent.postMessage({ internet }, "*");
-    addEventListener("message", (event) => event.data === "ping" && parent.postMessage("pong", "*"));
+    addEventListener(
+      "message",
+      (event) => event.data === "ping" && parent.postMessage("pong", "*"),
+    );
   };
   return `<!doctype html><html><head></head><body><h1>probe</h1><script>(${script})(${JSON.stringify(plan)})</script></body></html>`;
 }
@@ -346,7 +398,10 @@ async function main() {
     }),
   );
   const env = Object.fromEntries(
-    ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [name, process.env[name]]),
+    ALLOWED.filter((name) => process.env[name] !== undefined).map((name) => [
+      name,
+      process.env[name],
+    ]),
   );
   Object.assign(env, {
     HOME: folder("home"),
@@ -375,7 +430,9 @@ async function main() {
         .flatMap((context) => context.pages())
         .find((candidate) => candidate.url().startsWith("paseo://app")),
     );
-    await until("the bridge", () => page.evaluate(() => Boolean(window.ambleDesktop?.isolatedFrame)));
+    await until("the bridge", () =>
+      page.evaluate(() => Boolean(window.ambleDesktop?.isolatedFrame)),
+    );
     await delay(3000);
 
     // Controls: the app page can reach both listeners, so silence from the frame means something.
@@ -421,13 +478,15 @@ async function main() {
           if (sandbox) frame.sandbox = sandbox;
           let report = {};
           const receive = (event) => {
-            if (event.source === frame.contentWindow && event.data?.report) report = event.data.report;
+            if (event.source === frame.contentWindow && event.data?.report)
+              report = event.data.report;
           };
           addEventListener("message", receive);
           frame.src = url;
           document.body.append(frame);
           const end = Date.now() + 90_000;
-          while (!report.finished && Date.now() < end) await new Promise((done) => setTimeout(done, 250));
+          while (!report.finished && Date.now() < end)
+            await new Promise((done) => setTimeout(done, 250));
           // Still the same document: it answers.
           const alive = new Promise((done) => {
             addEventListener("message", (event) => {
@@ -452,15 +511,18 @@ async function main() {
 
     // WebRTC is reported, not assumed: see the decision record.
     datagrams = 0;
-    await page.evaluate(async (html) => {
-      const url = await window.ambleDesktop.isolatedFrame.create(html);
-      const frame = document.createElement("iframe");
-      frame.sandbox = "allow-scripts";
-      frame.src = url;
-      document.body.append(frame);
-      await new Promise((done) => setTimeout(done, 6000));
-      frame.remove();
-    }, `<script>${stunProbe(stun)}</script>`);
+    await page.evaluate(
+      async (html) => {
+        const url = await window.ambleDesktop.isolatedFrame.create(html);
+        const frame = document.createElement("iframe");
+        frame.sandbox = "allow-scripts";
+        frame.src = url;
+        document.body.append(frame);
+        await new Promise((done) => setTimeout(done, 6000));
+        frame.remove();
+      },
+      `<script>${stunProbe(stun)}</script>`,
+    );
     results.webrtcDatagrams = datagrams;
 
     // With the internet: nothing on this computer or its networks, everything public over https.
@@ -468,7 +530,10 @@ async function main() {
     const hosts = localHosts(lanAddress);
     const listeners = { hosts: {}, mechanisms: {} };
     const ports = { hosts: {}, mechanisms: {} };
-    for (const [kind, names] of [["hosts", Object.keys(hosts)], ["mechanisms", MECHANISMS]]) {
+    for (const [kind, names] of [
+      ["hosts", Object.keys(hosts)],
+      ["mechanisms", MECHANISMS],
+    ]) {
       for (const name of names) {
         listeners[kind][name] = await counter();
         ports[kind][name] = listeners[kind][name].port;
@@ -523,9 +588,14 @@ async function main() {
     clear();
     results.closed = await page.evaluate(runNetworked, { html, network: false });
     results.closed.localConnections = counts();
-    await page.evaluate(runNetworked, { html: `<script>${stunProbe(stun)};parent.postMessage({ internet: {} }, "*")</script>`, network: true });
+    await page.evaluate(runNetworked, {
+      html: `<script>${stunProbe(stun)};parent.postMessage({ internet: {} }, "*")</script>`,
+      network: true,
+    });
     results.webrtcDatagramsWithInternet = datagrams;
-    Object.values(listeners).forEach((group) => Object.values(group).forEach(({ server }) => server.close()));
+    Object.values(listeners).forEach((group) =>
+      Object.values(group).forEach(({ server }) => server.close()),
+    );
 
     for (const name of runs) {
       const { report, requests } = results[name];
@@ -545,10 +615,18 @@ async function main() {
       assert.equal(results[mode].stayed, true, `${mode}: the page navigated away`);
     }
     for (const label of ["127.0.0.1", "localhost"]) {
-      assert.equal(results.reachableByTheApp[label], true, `the control for ${label} did not connect`);
+      assert.equal(
+        results.reachableByTheApp[label],
+        true,
+        `the control for ${label} did not connect`,
+      );
     }
     for (const kind of ["request", "stylesheet", "font", "script", "image"]) {
-      assert.equal(results.networked.internet?.[kind], "loaded", `with internet: ${kind} did not load`);
+      assert.equal(
+        results.networked.internet?.[kind],
+        "loaded",
+        `with internet: ${kind} did not load`,
+      );
       assert.equal(results.closed.internet?.[kind], "failed", `without internet: ${kind} loaded`);
     }
     results.ok = true;

@@ -24,7 +24,7 @@ Every response's policy starts with:
 - Inline script, `eval`, WebAssembly, and `data:`/`blob:` resources are allowed.
 
 **Closed by default.** No source list names a network scheme (`default-src 'none'`), so nothing can
-be requested. `frame-src`, `worker-src` and `base-uri` are `'none'`.
+be requested (WebRTC is the exception, below). `frame-src`, `worker-src` and `base-uri` are `'none'`.
 
 **With the internet**, when the registration says `network: true`: `https:` for scripts, styles,
 images, fonts, media, frames, workers and requests, and `wss:` for sockets. No plain `http:` or
@@ -64,11 +64,14 @@ rather than this file.
   between the two can still get one request through. `treat-as-public-address` is a second layer
   whose effect in Electron the test does not isolate. No real rebinding server is tested: the test
   uses fixed public names that resolve to loopback.
-- **Preconnect.** A `<link rel=preconnect>` opens a connection without raising a request. It can
-  complete a TCP connection and start TLS with a local address, but sends no request.
-- **WebRTC.** `webrtc 'block'` is sent, but Chromium does not necessarily enforce it. A hostile page
-  may be able to send STUN or TURN traffic, which carries a little data to an address it chooses.
-  Closing it would need an app-wide WebRTC setting, which would break remote desktop and calls.
+- **WebRTC, with or without the internet.** `webrtc 'block'` is sent and Chromium does not enforce
+  it: the smoke test's UDP listener on this computer's network address receives the frame's STUN
+  datagrams. A hostile page can send small amounts of data to any address it chooses, local ones
+  included, even in the closed frame. Closing it needs either an app-wide WebRTC setting, which
+  would break remote desktop and calls, or showing previews in a separate web view that has its
+  own setting.
+- **Preconnect** raises no request for the check to refuse. The smoke test counts its connections
+  and saw none on Linux; it does not assert that.
 - **This network's public address.** A router that loops its own public address back to the local
   network cannot be told apart from any other public server.
 - **A system proxy** resolves names itself, so the check sees this computer's answer, not the
