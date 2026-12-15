@@ -4,15 +4,26 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pino from "pino";
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { DaemonConfigStore } from "../../../server/daemon-config-store.js";
 import { PluginService } from "../../../server/plugins/index.js";
 import { ManagedPluginSources } from "../../../server/plugins/managed-source.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";
 import { findAddonMove, type AmblePluginLookup } from "./index.js";
 
+// The host resolves a listed plugin's update from Amble's own list; let a test pin its own commits.
+const pins = vi.hoisted(() => new Map<string, unknown>());
+vi.mock("../curated-plugins/index.js", async (original) => {
+  const actual = await original<typeof import("../curated-plugins/index.js")>();
+  return {
+    ...actual,
+    getCuratedArtifact: (id: string) => pins.get(id) ?? actual.getCuratedArtifact(id),
+  };
+});
+
 const roots: string[] = [];
 afterEach(async () => {
+  pins.clear();
   await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
 });
 
@@ -24,7 +35,10 @@ async function temporary(prefix: string): Promise<string> {
 
 async function writePlugin(directory: string, id: string): Promise<void> {
   await mkdir(directory, { recursive: true });
-  await writeFile(path.join(directory, "amble-plugin.json"), JSON.stringify({ id }));
+  await writeFile(
+    path.join(directory, "amble-plugin.json"),
+    JSON.stringify({ id, requirements: { paseo: ">=0.8.0" } }),
+  );
   await writeFile(path.join(directory, "index.server.ts"), "export default () => () => {};\n");
 }
 
@@ -163,6 +177,8 @@ describe("moving a listed plugin to a newer pinned commit", () => {
     const home = await temporary("amble-pin-move-home-");
     const repository = await createRepository("amble-design");
     let pinned = repository.commit;
+    const pin = () => ({ kind: "git", remote: repository.remote, commit: pinned });
+    pins.set("amble/amble-design", pin());
     const lookup: AmblePluginLookup = (id) =>
       id === "amble-design"
         ? {
@@ -201,6 +217,7 @@ describe("moving a listed plugin to a newer pinned commit", () => {
     await git("add", "-A");
     await git("commit", "-m", "second");
     pinned = (await git("rev-parse", "HEAD")).stdout.trim();
+    pins.set("amble/amble-design", pin());
 
     const [preview] = await service.previewUpdates({ pluginId: "amble-design" });
     expect(preview).toMatchObject({ outcome: "update", target: { kind: "git", commit: pinned } });
