@@ -2400,6 +2400,7 @@ export const ru: TranslationResources = {
       backTo: "Назад к {{label}}",
       parentAgent: "Родительский агент",
       openParent: "Открыть родителя",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенты",
     pillLabelOne: "1 субагент",

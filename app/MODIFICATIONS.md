@@ -1186,9 +1186,12 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/subagents/close-tab-policy.ts`
 - `packages/app/src/subagents/index.ts`
 - `packages/app/src/subagents/opens-in-sheet.ts`
+- `packages/app/src/subagents/parent/callout.tsx`
 - `packages/app/src/subagents/parent/index.ts`
+- `packages/app/src/subagents/parent/pill.tsx`
 - `packages/app/src/subagents/parent/use-parent-agent.ts`
 - `packages/app/src/subagents/provider-store.ts`
+- `packages/app/src/subagents/select.test.ts`
 - `packages/app/src/subagents/select.ts`
 - `packages/app/src/subagents/track-presentation.test.ts`
 - `packages/app/src/subagents/track-presentation.ts`

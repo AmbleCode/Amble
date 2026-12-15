@@ -2414,6 +2414,7 @@ export const es: TranslationResources = {
       backTo: "Volver a {{label}}",
       parentAgent: "Agente padre",
       openParent: "Abrir padre",
+      parentOnComputer: "{{label}} en {{computer}}",
     },
     title: "Subagentes",
     pillLabelOne: "1 subagente",

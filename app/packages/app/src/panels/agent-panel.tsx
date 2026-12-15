@@ -112,7 +112,7 @@ import { type DraftConversation, useDraftTimeline } from "@/composer/draft/timel
 import { arrangePillsAroundList } from "@/composer/pills-around-list";
 import { AgentTracks } from "@/panels/agent-tracks";
 import { OverlayDismissalScope } from "@/components/ui/overlay-dismissal";
-import { ParentAgentCallout, useParentAgentId } from "@/subagents/parent";
+import { ParentAgentCallout, useParentAgentAddress } from "@/subagents/parent";
 import { useCreateFlowStore } from "@/stores/create-flow-store";
 import { buildDraftStoreKey, generateDraftId } from "@/stores/draft-keys";
 import {
@@ -1208,7 +1208,10 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     [focusRestoredComposer, streamViewRef],
   );
   const hasAgentComposer = showsComposer && hasActiveComposer && !draft;
-  const parentAgentId = useParentAgentId(serverId, agentId);
+  const { agentId: parentAgentId, serverId: parentServerId } = useParentAgentAddress(
+    serverId,
+    agentId,
+  );
   // With a composer the parent is a pill above it; without one, the box takes the composer's place.
   const parentPillAgentId = showsComposer ? parentAgentId : null;
   const rawAgentInputDraft = useAgentInputDraft({
@@ -1261,7 +1264,11 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
     ],
   );
   const parentCallout = parentAgentId ? (
-    <ParentAgentCallout serverId={serverId} parentAgentId={parentAgentId} />
+    <ParentAgentCallout
+      serverId={serverId}
+      parentAgentId={parentAgentId}
+      parentServerId={parentServerId}
+    />
   ) : null;
   const agentComposerSection = showsComposer ? (
     <RenderProfile id={`AgentComposerSection:${agentId}`}>
@@ -1316,6 +1323,7 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
         workspaceId={workspaceId}
         agentId={agentId}
         parentAgentId={parentPillAgentId}
+        parentServerId={parentServerId}
         placement={pillsPosition}
         onHeightChange={setTrackBarHeight}
       />

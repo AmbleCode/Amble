@@ -2381,6 +2381,7 @@ export const ja: TranslationResources = {
       backTo: "{{label}} に戻る",
       parentAgent: "親エージェント",
       openParent: "親を開く",
+      parentOnComputer: "{{computer}} の {{label}}",
     },
     title: "サブエージェント",
     pillLabelOne: "サブエージェント 1 件",
