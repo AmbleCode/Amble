@@ -129,6 +129,7 @@ vi.mock("@/stores/session-store", () => {
     ],
   ]);
   return {
+    getSessionAgentBase: () => null,
     useSessionStore: (select: (value: unknown) => unknown) =>
       select({
         sessions: {

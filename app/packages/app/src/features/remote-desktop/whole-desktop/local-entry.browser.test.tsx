@@ -39,7 +39,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeSnapshot: () => ({ activeConnection: { type: "directTcp" } }),
 }));
 vi.mock("@/hosts/host-chooser", () => ({ useHostChooser: () => () => undefined }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "streamWholeDesktop" || fixture.supported,
 }));
