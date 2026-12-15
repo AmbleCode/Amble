@@ -68,7 +68,8 @@ vi.mock("@/projects/host-projects", () => ({
     serverId: string,
   ) => project.hosts.find((host) => host.serverId === serverId)?.projectId ?? null,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "streamWholeDesktop" || fixture.supported,
 }));
