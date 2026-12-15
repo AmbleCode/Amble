@@ -20,11 +20,6 @@ vi.mock("@/features/remote-routes/remote-access/client", async (importOriginal) 
       label: "owner",
       offer: invitation.offer,
     }),
-    enrollWithAccount: async ({ offer }: { offer: { serverId: string } }) => ({
-      serverId: offer.serverId,
-      label: "owner",
-      offer,
-    }),
   }),
 }));
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";

@@ -403,6 +403,14 @@ function resolveMonotonicNow(wsConfig: WebSocketServerConfig): () => number {
 }
 
 /** A session that may manage the daemon or write to workspaces; it sees host-local details. */
+/** A notice brings its own title and body. */
+function withNoticeText<Notification extends { title: string; body: string }>(
+  notification: Notification,
+  notice: { title: string; body: string } | undefined,
+): Notification {
+  return notice ? { ...notification, title: notice.title, body: notice.body } : notification;
+}
+
 function isManagingSession(session: Session): boolean {
   const permissions = session.getPermissions();
   return permissions.includes("daemon.manage") || permissions.includes("workspace.write");
@@ -5196,19 +5204,11 @@ export class VoiceAssistantWebSocketServer {
       assistantMessage,
       permissionRequest: findLatestPermissionRequest(agent.pendingPermissions),
     });
-    const notification = params.notice
-      ? { ...builtNotification, title: params.notice.title, body: params.notice.body }
-      : builtNotification;
+    const notification = withNoticeText(builtNotification, params.notice);
 
     // A finished turn that wrote nothing still updates every client, but notifies nobody and
     // does not use up the one notification an unread finish gets.
-    const silent =
-      params.reason === "finished" &&
-      !params.notice &&
-      !hasNotifiableAttentionContent(
-        params.reason,
-        await this.agentManager.getReplySinceLatestPrompt(params.agentId),
-      );
+    const silent = await this.finishedWithoutReply(params.agentId, params.reason, params.notice);
     const plan = silent
       ? { inAppRecipientIndex: null, shouldPush: false }
       : this.planOncePerUnreadFinish(
@@ -5274,6 +5274,16 @@ export class VoiceAssistantWebSocketServer {
         this.sessions.get(ws)!.session.publishToSource(ws, message.message);
       else this.sendToClient(ws, message);
     }
+  }
+
+  private async finishedWithoutReply(
+    agentId: string,
+    reason: "finished" | "error" | "permission",
+    notice: unknown,
+  ): Promise<boolean> {
+    if (reason !== "finished" || notice) return false;
+    const reply = await this.agentManager.getReplySinceLatestPrompt(agentId);
+    return !hasNotifiableAttentionContent(reason, reply);
   }
 
   public evictAgentNotificationState(agentId: string): void {

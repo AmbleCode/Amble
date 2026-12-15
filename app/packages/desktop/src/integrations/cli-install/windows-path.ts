@@ -119,7 +119,10 @@ function runPowerShell(script: string, stdin: string): Promise<string> {
       executable,
       ["-NoProfile", "-NonInteractive", "-Command", script],
       { windowsHide: true, timeout: 30_000, maxBuffer: 1024 * 1024 },
-      (error, stdout) => (error ? reject(error) : resolve(stdout)),
+      (error, stdout) => {
+        if (error) reject(error);
+        else resolve(stdout);
+      },
     );
     child.stdin?.end(stdin);
   });
@@ -127,9 +130,7 @@ function runPowerShell(script: string, stdin: string): Promise<string> {
 
 const encode = (text: string) => Buffer.from(text, "utf8").toString("base64");
 
-export function createRegistryUserPathStore(
-  run: PowerShellRunner = runPowerShell,
-): UserPathStore {
+export function createRegistryUserPathStore(run: PowerShellRunner = runPowerShell): UserPathStore {
   return {
     async read() {
       const result = JSON.parse(await run(READ_SCRIPT, "")) as {
