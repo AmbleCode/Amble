@@ -106,6 +106,19 @@ describe("agent MCP request authorizer", () => {
     ).toBe(false);
   });
 
+  test("accepts the local credential with and without a daemon password", async () => {
+    for (const password of [undefined, CORRECT_PASSWORD_HASH]) {
+      expect(
+        await isAgentMcpRequestAuthorized({
+          password,
+          capabilityToken: CAPABILITY_TOKEN,
+          localCredential: "local-credential",
+          authorizationHeader: "Bearer local-credential",
+        }),
+      ).toBe(true);
+    }
+  });
+
   test("accepts the injected capability token", async () => {
     expect(
       await isAgentMcpRequestAuthorized({

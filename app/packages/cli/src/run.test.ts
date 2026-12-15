@@ -126,14 +126,14 @@ describe("runCli", () => {
     ]);
   });
 
-  it("leaves empty invocation with the root's terminal-aware home action", () => {
+  it("routes an empty invocation to onboard", () => {
     expect(
       createCliParseArgv({
         argv: [],
         cwd: process.cwd(),
         nodeArgv: ["node", "paseo"],
       }),
-    ).toEqual(["node", "paseo"]);
+    ).toEqual(["node", "paseo", "onboard"]);
   });
 
   it("routes explicit root relay flags to onboard", () => {
