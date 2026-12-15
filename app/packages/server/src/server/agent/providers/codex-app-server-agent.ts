@@ -4011,6 +4011,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     { processIds: Set<string>; terminatedProcessIds: Set<string>; interruptAccepted: boolean }
   >();
   private activeInterrupt: Promise<void> | null = null;
+  private unnamedInterruptAccepted = false;
   private activeForceInterrupt: Promise<void> | null = null;
   private resolveForegroundSettlement: (() => void) | null = null;
   private connectAbort: AbortController | null = null;
@@ -7605,6 +7606,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     } finally {
       if (this.resolveForegroundSettlement === resolveSettlement) {
         this.resolveForegroundSettlement = null;
+        this.unnamedInterruptAccepted = false;
       }
       resolveSettlement();
     }
@@ -7682,6 +7684,10 @@ export class CodexAppServerAgentSession implements AgentSession {
       const sawTurnStartedAtSend = overrideTurnId !== null || this.currentTurnId !== null;
       try {
         await this.sendTurnInterruptRequest({ client, threadId, turnId });
+        if (!turnId && stillOwnsTurn()) {
+          this.unnamedInterruptAccepted = true;
+          if (this.currentTurnId) this.interruptLateTurn(this.currentTurnId);
+        }
         await settled;
         return;
       } catch (error) {
@@ -7720,6 +7726,18 @@ export class CodexAppServerAgentSession implements AgentSession {
         throw error;
       }
     }
+  }
+
+  /**
+   * Codex accepted a Stop that could not name a turn yet, and the turn started anyway. Name it
+   * now; a refusal means it is already ending.
+   */
+  private interruptLateTurn(turnId: string): void {
+    const client = this.client;
+    const threadId = this.currentThreadId;
+    if (!this.unnamedInterruptAccepted || !client || !threadId) return;
+    this.unnamedInterruptAccepted = false;
+    void this.sendTurnInterruptRequest({ client, threadId, turnId }).catch(() => undefined);
   }
 
   private sendTurnInterruptRequest({
@@ -9649,6 +9667,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.accountContextPending = false;
     if (this.resolveForegroundSettlement !== null) {
       this.getTurnTerminalRecord(parsed.turnId).interruptAccepted = true;
+      if (!previousNativeTurnId) this.interruptLateTurn(parsed.turnId);
     }
     const pendingIdentification = this.pendingForegroundTurnIdentification;
     if (
