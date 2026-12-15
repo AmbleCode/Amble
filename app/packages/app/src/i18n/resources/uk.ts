@@ -3396,6 +3396,7 @@ const ukBase = {
       parent: "Батьківський",
       parentAgent: "Батьківський агент",
       openParent: "Відкрити батьківського",
+      parentOnComputer: "{{label}} на {{computer}}",
     },
     title: "Субагенти",
     pillLabelOne: "1 субагент",

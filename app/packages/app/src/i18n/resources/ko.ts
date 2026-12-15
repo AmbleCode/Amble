@@ -2385,6 +2385,7 @@ export const ko: TranslationResources = {
       backTo: "{{label}}(으)로 돌아가기",
       parentAgent: "상위 에이전트",
       openParent: "상위 에이전트 열기",
+      parentOnComputer: "{{computer}}의 {{label}}",
     },
     title: "하위 에이전트",
     pillLabelOne: "하위 에이전트 1개",

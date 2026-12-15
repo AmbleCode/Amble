@@ -2413,6 +2413,7 @@ export const fr: TranslationResources = {
       backTo: "Retour à {{label}}",
       parentAgent: "Agent parent",
       openParent: "Ouvrir le parent",
+      parentOnComputer: "{{label}} sur {{computer}}",
     },
     title: "Sous-agents",
     pillLabelOne: "1 sous-agent",

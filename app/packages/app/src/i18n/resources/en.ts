@@ -2390,6 +2390,7 @@ export const en = {
       backTo: "Back to {{label}}",
       parentAgent: "Parent agent",
       openParent: "Open parent",
+      parentOnComputer: "{{label}} on {{computer}}",
     },
     title: "Subagents",
     pillLabelOne: "1 subagent",

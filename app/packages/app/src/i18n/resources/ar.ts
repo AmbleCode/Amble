@@ -2360,6 +2360,7 @@ export const ar: TranslationResources = {
       backTo: "العودة إلى {{label}}",
       parentAgent: "الوكيل الأصلي",
       openParent: "فتح الوكيل الأصلي",
+      parentOnComputer: "{{label}} على {{computer}}",
     },
     title: "الوكلاء الفرعيون",
     pillLabelOne: "وكيل فرعي واحد",

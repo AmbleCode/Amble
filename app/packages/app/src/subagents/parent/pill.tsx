@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -21,12 +22,15 @@ const foregroundColorMapping = (theme: Theme) => ({ color: theme.colors.foregrou
 export function ParentAgentPill({
   serverId,
   parentAgentId,
+  parentServerId = serverId,
 }: {
   serverId: string;
   parentAgentId: string;
+  /** Set when the parent was started on another computer. */
+  parentServerId?: string;
 }): ReactElement {
   const { t } = useTranslation();
-  const parent = useParentAgent(serverId, parentAgentId);
+  const parent = useParentAgent(parentServerId, parentAgentId, serverId);
   const [isHovered, setIsHovered] = useState(false);
   const handleHoverIn = useCallback(() => setIsHovered(true), []);
   const handleHoverOut = useCallback(() => setIsHovered(false), []);

@@ -4,6 +4,7 @@ import type {
   CrossHostAgentResult,
 } from "@getpaseo/protocol/cross-host-agent-bridge";
 import type { DaemonClient, FetchWorkspacesEntry } from "@getpaseo/client/internal/daemon-client";
+import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { getDesktopHost } from "@/desktop/host";
@@ -221,6 +222,8 @@ export class CrossHostRequestExecution {
       provider: this.request.provider!,
       ...this.request.settings,
       ...(this.request.title ? { title: this.request.title } : {}),
+      // Same links a same-computer child gets, so it is listed under its creator.
+      ...(this.request.parent ? { labels: parentAddressLabels(this.request.parent) } : {}),
       cwd,
       workspaceId: this.request.workspaceId,
       initialPrompt: this.request.prompt!,

@@ -2400,6 +2400,7 @@ export const ptBR: TranslationResources = {
       backTo: "Voltar para {{label}}",
       parentAgent: "Agente pai",
       openParent: "Abrir pai",
+      parentOnComputer: "{{label}} em {{computer}}",
     },
     title: "Subagentes",
     pillLabelOne: "1 subagente",

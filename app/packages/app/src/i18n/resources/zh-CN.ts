@@ -2330,6 +2330,7 @@ export const zhCN: TranslationResources = {
       backTo: "返回 {{label}}",
       parentAgent: "父代理",
       openParent: "打开父代理",
+      parentOnComputer: "{{computer}} 上的 {{label}}",
     },
     title: "Subagent",
     pillLabelOne: "1 个 subagent",
