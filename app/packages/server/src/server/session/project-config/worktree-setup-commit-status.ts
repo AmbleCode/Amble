@@ -1,5 +1,4 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { existsSync } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import {
@@ -196,9 +195,11 @@ async function resolveCommittedWorktreeSetup(repoRoot: string): Promise<readonly
 
   const configName = basename(resolvePaseoConfigPath(normalizedRoot));
   // With no config file on disk, any supported name may be the committed one.
-  const configNames = existsSync(join(normalizedRoot, configName))
-    ? [configName]
-    : PROJECT_CONFIG_FILE_NAMES;
+  const onDisk = await stat(join(normalizedRoot, configName)).then(
+    () => true,
+    () => false,
+  );
+  const configNames = onDisk ? [configName] : PROJECT_CONFIG_FILE_NAMES;
   const cacheKey = `${normalizedRoot}\0${configNames.join("\0")}`;
   const headOid = await readHeadOidFromGitDir(gitDirs.gitDir, gitDirs.commonDir);
   if (headOid !== null) {
