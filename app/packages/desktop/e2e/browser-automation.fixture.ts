@@ -73,8 +73,7 @@ async function main(): Promise<void> {
     const browserId = "11111111-1111-4111-8111-111111111111";
     const registry: BrowserRegistry = {
       getTabContents: (id) => (id === browserId ? tab : null),
-      getBrowserWorkspaceId: () => "policy-fixture",
-      listRegisteredBrowserIds: () => [browserId],
+      getBrowserScope: () => ({ serverId: "policy-server", workspaceId: "policy-fixture" }),
       listRegisteredBrowserIdsForWorkspace: () => [browserId],
       getWorkspaceActiveBrowserId: () => browserId,
     };
@@ -88,6 +87,7 @@ async function main(): Promise<void> {
           command,
         },
         registry,
+        { serverId: "policy-server", uploadRoot: null },
         { snapshotEngine },
       );
     await wc.loadURL(`http://127.0.0.1:${address.port}`);

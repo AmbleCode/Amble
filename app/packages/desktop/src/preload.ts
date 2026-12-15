@@ -52,6 +52,7 @@ function readWindowChromeMode(): DesktopWindowChromeMode {
 
 interface AttachedBrowserRegistration {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }
@@ -461,8 +462,11 @@ const desktopBridge = {
     },
     unregisterWorkspaceBrowser: (browserId: string) =>
       ipcRenderer.invoke("paseo:browser:unregister-workspace-browser", browserId),
-    setWorkspaceActiveBrowser: (input: { workspaceId: string; browserId: string | null }) =>
-      ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
+    setWorkspaceActiveBrowser: (input: {
+      serverId: string;
+      workspaceId: string;
+      browserId: string | null;
+    }) => ipcRenderer.invoke("paseo:browser:set-workspace-active-browser", input),
     setDisplayFeature: (input: Record<string, unknown>) =>
       ipcRenderer.invoke("paseo:browser:set-display-feature", input),
     setDeviceEmulation: (input: Record<string, unknown>) =>
@@ -488,8 +492,10 @@ const desktopBridge = {
       ipcRenderer.invoke("paseo:browser-proxy:release-host", serverId),
     deliverProxyTicket: (input: { requestId: string; ticket?: string; error?: string }) =>
       ipcRenderer.invoke("paseo:browser-proxy:deliver-ticket", input),
-    executeAutomationCommand: (request: Record<string, unknown>) =>
-      ipcRenderer.invoke("paseo:browser:execute-automation-command", request),
+    executeAutomationCommand: (
+      request: Record<string, unknown>,
+      context: { serverId: string; uploadRoot: string | null },
+    ) => ipcRenderer.invoke("paseo:browser:execute-automation-command", request, context),
     acknowledgeFocusGuard: (input: { token: string; composing: boolean }) =>
       ipcRenderer.send("paseo:browser:focus-guard-ready", input),
     captureElement: (

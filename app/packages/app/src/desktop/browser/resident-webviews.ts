@@ -39,6 +39,7 @@ interface BrowserWebviewElement extends HTMLElement {
 
 interface BrowserWebviewIdentity {
   browserId: string;
+  serverId: string;
   workspaceId: string;
 }
 
@@ -47,6 +48,7 @@ export interface BrowserWebviewProfileHost {
   registerAttachedBrowser(input: DesktopAttachedBrowserRegistration): Promise<void>;
   switchProfileGuest?(input: BrowserProfileGuestSwitchRequest): Promise<void>;
   setWorkspaceActiveBrowser?(input: {
+    serverId: string;
     workspaceId: string;
     browserId: string | null;
   }): Promise<void>;
@@ -86,6 +88,7 @@ function registerBrowserWhenAttached(
     void browser
       .registerAttachedBrowser({
         browserId: identity.browserId,
+        serverId: identity.serverId,
         workspaceId: identity.workspaceId,
         webContentsId,
       })
@@ -382,6 +385,7 @@ export function prepareBrowserWebview(
   webview: HTMLElement,
   input: {
     browserId: string;
+    serverId: string;
     workspaceId: string;
     initialUrl?: string | null;
     profilePartition?: string;
@@ -422,6 +426,7 @@ export function getResidentBrowserWebviewPartition(webview: HTMLElement): string
 
 export function ensureResidentBrowserWebview(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   url: string;
   partition?: string;
@@ -473,6 +478,7 @@ export function ensureResidentBrowserWebview(input: {
           return null;
         prepareBrowserWebview(webview, {
           browserId,
+          serverId: input.serverId,
           workspaceId: input.workspaceId,
           initialUrl: input.url,
           profilePartition: profile.partition,
@@ -490,6 +496,7 @@ export function ensureResidentBrowserWebview(input: {
   }
   prepareBrowserWebview(webview, {
     browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.url,
     partition: desiredPartition,
@@ -502,6 +509,7 @@ export function ensureResidentBrowserWebview(input: {
 /** Stage a guest beside the current guest; publish only after trusted registration. */
 export async function replaceResidentBrowserProfile(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   url: string;
   profile: BrowserIdentity;
@@ -568,6 +576,7 @@ export async function replaceResidentBrowserProfile(input: {
   };
   prepareBrowserWebview(candidate, {
     browserId: input.browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.url,
     profilePartition: input.profile.partition,

@@ -4,6 +4,7 @@
  */
 export interface AttachedBrowserInput {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }
@@ -14,6 +15,9 @@ export function readAttachedBrowserInput(input: unknown): AttachedBrowserInput |
   }
   const record = input as Record<string, unknown>;
   if (typeof record.browserId !== "string" || record.browserId.trim().length === 0) {
+    return null;
+  }
+  if (typeof record.serverId !== "string") {
     return null;
   }
   if (typeof record.workspaceId !== "string") {
@@ -28,6 +32,7 @@ export function readAttachedBrowserInput(input: unknown): AttachedBrowserInput |
   }
   return {
     browserId: record.browserId.trim(),
+    serverId: record.serverId.trim(),
     workspaceId: record.workspaceId.trim(),
     webContentsId: record.webContentsId,
   };

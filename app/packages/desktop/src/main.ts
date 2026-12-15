@@ -338,16 +338,23 @@ log.info("[desktop] app startup", {
 
 function readActiveBrowserInput(
   input: unknown,
-): { workspaceId: string; browserId: string | null } | null {
+): { serverId: string; workspaceId: string; browserId: string | null } | null {
   if (typeof input !== "object" || input === null || Array.isArray(input)) {
     return null;
   }
   const record = input as Record<string, unknown>;
+  if (typeof record.serverId !== "string" || record.serverId.trim().length === 0) {
+    return null;
+  }
   if (typeof record.workspaceId !== "string" || record.workspaceId.trim().length === 0) {
     return null;
   }
   const browserId = typeof record.browserId === "string" ? record.browserId.trim() : null;
-  return { workspaceId: record.workspaceId.trim(), browserId: browserId || null };
+  return {
+    serverId: record.serverId.trim(),
+    workspaceId: record.workspaceId.trim(),
+    browserId: browserId || null,
+  };
 }
 
 const browserKeyboard = new BrowserKeyboard(getPaseoBrowserWebviewRegistry());
@@ -733,10 +740,12 @@ function registerBrowserGuest(
         if (!browserProfilesRuntime && guest.session === getPaseoBrowserProfileSession(session))
           return guest.session;
         // A tab routed through another computer has that computer's own proxied session.
-        if (browserProxy.manager.isProxiedSession(guest.session)) return guest.session;
+        if (browserProxy.manager.isProxiedSessionForServer(guest.session, input.serverId))
+          return guest.session;
         throw new Error("BROWSER_PROFILE_UNAVAILABLE");
       })(),
-    isAllowedSession: (candidate) => browserProxy.manager.isProxiedSession(candidate),
+    isAllowedSession: (candidate) =>
+      browserProxy.manager.isProxiedSessionForServer(candidate, input.serverId),
     findWebContents: (webContentsId) => webContents.fromId(webContentsId) ?? null,
   });
   if (!registered) {

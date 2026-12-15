@@ -23,6 +23,7 @@ import {
 const RESIDENT_HOST_ID = "paseo-browser-resident-webviews";
 const attachedBrowsers: Array<{
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }> = [];
@@ -35,17 +36,18 @@ const profileHost: BrowserWebviewProfileHost = {
 
 function ensureTestBrowser(input: {
   browserId: string;
+  serverId?: string;
   workspaceId: string;
   url: string;
 }): HTMLElement | null {
-  return ensureResidentBrowserWebview({ ...input, profileHost });
+  return ensureResidentBrowserWebview({ serverId: "server-a", ...input, profileHost });
 }
 
 function prepareTestBrowser(
   webview: HTMLElement,
-  input: { browserId: string; workspaceId: string; initialUrl?: string | null },
+  input: { browserId: string; serverId?: string; workspaceId: string; initialUrl?: string | null },
 ): void {
-  prepareBrowserWebview(webview, { ...input, profileHost });
+  prepareBrowserWebview(webview, { serverId: "server-a", ...input, profileHost });
 }
 
 function presentTestBrowser(browserId: string): { surface: HTMLElement; present: () => void } {
@@ -293,8 +295,18 @@ describe("resident browser webviews", () => {
     expect(firstWebview.getAttribute("partition")).toBe("persist:paseo-browser");
     expect(secondWebview.getAttribute("partition")).toBe("persist:paseo-browser");
     expect(attachedBrowsers).toEqual([
-      { browserId: "browser-first", workspaceId: "workspace-a", webContentsId: 101 },
-      { browserId: "browser-second", workspaceId: "workspace-b", webContentsId: 202 },
+      {
+        browserId: "browser-first",
+        serverId: "server-a",
+        workspaceId: "workspace-a",
+        webContentsId: 101,
+      },
+      {
+        browserId: "browser-second",
+        serverId: "server-a",
+        workspaceId: "workspace-b",
+        webContentsId: 202,
+      },
     ]);
   });
 
