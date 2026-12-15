@@ -59,6 +59,12 @@ jobs:
       - name: Install Linux build prerequisites
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+      - name: Put Windows tar ahead of Git's
+        if: runner.os == 'Windows'
+        run: |
+          mkdir "$RUNNER_TEMP/wintar"
+          cp /c/Windows/System32/tar.exe "$RUNNER_TEMP/wintar/tar.exe"
+          echo "$(cygpath -w "$RUNNER_TEMP/wintar")" >> "$GITHUB_PATH"
       - name: Install dependencies
         working-directory: app
         run: |
@@ -77,6 +83,8 @@ jobs:
           fi
       - name: Build the unpacked app
         working-directory: app
+        env:
+          NODE_PATH: ${{ github.workspace }}/app/node_modules
         run: npm run build:desktop -- ${{ matrix.target }}
       - name: Frame tests
         working-directory: app/packages

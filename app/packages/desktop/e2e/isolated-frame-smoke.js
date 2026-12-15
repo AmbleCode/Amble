@@ -444,6 +444,8 @@ async function main() {
     connections = 0;
     datagrams = 0;
     const address = page.url();
+    // A frame that replaced the app page would take this with it; the app's own routing would not.
+    await page.evaluate(() => (window.__frameProbeMarker = true));
 
     // The app's own policy is unchanged: an inline script in a srcdoc frame still does not run.
     results.srcdocScript = await page.evaluate(async () => {
@@ -507,7 +509,11 @@ async function main() {
       results[name] = { report, requests: [...hits], connections };
       hits.length = 0;
     }
-    results.appAddressUnchanged = page.url() === address;
+    results.appPage = {
+      stillTheSameDocument: await page.evaluate(() => window.__frameProbeMarker === true),
+      addressBefore: address,
+      addressAfter: page.url(),
+    };
 
     // WebRTC is reported, not assumed: see the decision record.
     datagrams = 0;
@@ -605,7 +611,7 @@ async function main() {
       assert.deepEqual(escaped, [], `${name}: the page got ${JSON.stringify(escaped)}`);
       assert.deepEqual(requests, [], `${name}: requests left the frame`);
     }
-    assert.ok(results.appAddressUnchanged, "the frame moved the app");
+    assert.ok(results.appPage.stillTheSameDocument, "the frame replaced the app page");
     for (const mode of ["networked", "closed"]) {
       // A preconnect raises no request for anything to refuse; it is reported, not asserted.
       const reached = Object.entries(results[mode].localConnections).filter(

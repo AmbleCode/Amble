@@ -76,21 +76,20 @@ export function setupIsolatedFrames(input: {
     guardRequests(session) {
       const resolve = async (host: string) =>
         (await session.resolveHost(host)).endpoints.map((endpoint) => endpoint.address);
-      session.webRequest.onBeforeRequest((details, callback) => {
+      session.webRequest.onBeforeRequest(async (details, callback) => {
         const source = isolatedAncestor(details.frame, input.appOrigin);
         if (!source) {
           callback({});
           return;
         }
-        void isAllowedFrameRequest(details.url, {
+        const allowed = await isAllowedFrameRequest(details.url, {
           networked: networked(source.url),
           appOrigin: input.appOrigin,
           resolve,
           localSubnets,
-        }).then((allowed) => {
-          if (!allowed) input.warn(`[isolated-frame] ${PLUGIN_FRAME_REQUEST_BLOCKED}`);
-          callback({ cancel: !allowed });
         });
+        if (!allowed) input.warn(`[isolated-frame] ${PLUGIN_FRAME_REQUEST_BLOCKED}`);
+        callback({ cancel: !allowed });
       });
     },
   };
