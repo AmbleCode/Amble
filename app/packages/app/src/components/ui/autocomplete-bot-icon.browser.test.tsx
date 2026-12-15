@@ -5,15 +5,7 @@ import { Autocomplete, type AutocompleteOption } from "./autocomplete";
 
 // The look itself (pet, character or orb) has its own tests; here the row only has to ask for it.
 vi.mock("@/features/agent-session/bots/mascot", () => ({
-  DotMascot: ({
-    identity,
-    still,
-    size,
-  }: {
-    identity: string;
-    still?: boolean;
-    size?: number;
-  }) => (
+  DotMascot: ({ identity, still, size }: { identity: string; still?: boolean; size?: number }) => (
     <span
       data-testid="bot-look"
       data-identity={identity}
@@ -63,26 +55,15 @@ function mount() {
   document.body.appendChild(container);
   root = createRoot(container);
   act(() =>
-    root!.render(
-      <Autocomplete
-        options={OPTIONS}
-        selectedIndex={0}
-        onSelect={() => undefined}
-      />
-    )
+    root!.render(<Autocomplete options={OPTIONS} selectedIndex={0} onSelect={() => undefined} />),
   );
   return container;
 }
 
 it("shows each Bot's own look, held still, and keeps the generic icon for a worker", () => {
   const view = mount();
-  const looks = [
-    ...view.querySelectorAll<HTMLElement>('[data-testid="bot-look"]'),
-  ];
-  expect(looks.map((look) => look.dataset.identity).toSorted()).toEqual([
-    "ada",
-    "rimuru",
-  ]);
+  const looks = [...view.querySelectorAll<HTMLElement>('[data-testid="bot-look"]')];
+  expect(looks.map((look) => look.dataset.identity).toSorted()).toEqual(["ada", "rimuru"]);
   for (const look of looks) expect(look.dataset.still).toBe("true");
   // The worker row has no Bot look, so it gets none of its own.
   expect(looks).toHaveLength(2);
