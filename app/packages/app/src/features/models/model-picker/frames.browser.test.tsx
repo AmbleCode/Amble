@@ -22,44 +22,54 @@ vi.mock("@/runtime/host-features", async (importOriginal) => {
 });
 
 vi.mock("react-native-unistyles", async () => {
-  const { darkTheme: theme } = await import("@/styles/theme");
-  return {
-    StyleSheet: {
-      create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
-      absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-    },
-    withUnistyles: (Component: React.ElementType) => (props: Record<string, unknown>) =>
-      React.createElement(Component, {
-        ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
-        ...props,
-      }),
-    useUnistyles: () => ({ theme, rt: { breakpoint: window.innerWidth < 720 ? "sm" : "lg" } }),
-    UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
-  };
+  try {
+    const { darkTheme: theme } = await import("@/styles/theme");
+    return {
+      StyleSheet: {
+        create: (styles: unknown) => (typeof styles === "function" ? styles(theme) : styles),
+        absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+      },
+      withUnistyles: (Component: React.ElementType) => (props: Record<string, unknown>) =>
+        React.createElement(Component, {
+          ...(typeof props.uniProps === "function" ? props.uniProps(theme) : {}),
+          ...props,
+        }),
+      useUnistyles: () => ({ theme, rt: { breakpoint: window.innerWidth < 720 ? "sm" : "lg" } }),
+      UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
+    };
+  } catch (error) {
+    console.error("[mock-factory react-native-unistyles]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("react-i18next", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("react-i18next")>();
-  const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
-  const labels: Record<string, string> = {
-    ...Object.fromEntries(
-      Object.entries(en.modelSelector).map(([key, value]) => [`modelSelector.${key}`, value]),
-    ),
-    "modelSelector.automaticKeySwitching": "Automatic key switching",
-    "modelSelector.keyCountPlural": "{{count}} keys",
-    "modelSelector.models": "Models",
-    "modelSelector.model": "Model",
-    "agentControls.sheet.title": "Agent settings",
-  };
-  return {
-    ...actual,
-    useTranslation: () => ({
-      t: (key: string, options?: Record<string, string | number>) =>
-        (labels[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) =>
-          String(options?.[name] ?? ""),
-        ),
-    }),
-  };
+  try {
+    const actual = await importOriginal<typeof import("react-i18next")>();
+    const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
+    const labels: Record<string, string> = {
+      ...Object.fromEntries(
+        Object.entries(en.modelSelector).map(([key, value]) => [`modelSelector.${key}`, value]),
+      ),
+      "modelSelector.automaticKeySwitching": "Automatic key switching",
+      "modelSelector.keyCountPlural": "{{count}} keys",
+      "modelSelector.models": "Models",
+      "modelSelector.model": "Model",
+      "agentControls.sheet.title": "Agent settings",
+    };
+    return {
+      ...actual,
+      useTranslation: () => ({
+        t: (key: string, options?: Record<string, string | number>) =>
+          (labels[key] ?? key).replace(/{{(\w+)}}/g, (_match, name: string) =>
+            String(options?.[name] ?? ""),
+          ),
+      }),
+    };
+  } catch (error) {
+    console.error("[mock-factory react-i18next]", (error as Error)?.stack ?? error);
+    throw error;
+  }
 });
 
 vi.mock("@/components/provider-icons", () => {
@@ -100,15 +110,27 @@ vi.mock("@/agent-profiles", () => ({
   saveAgentModelDraftIntent: vi.fn(),
 }));
 
-vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/connections/direct-provider-connections")>()),
-  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
-  // Pure source helpers the model entries read from the barrel.
-  ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
-  ...(await import("@/features/connections/direct-provider-connections/key-sources")),
-  ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
-  useCreateProviderConnection: () => undefined,
-}));
+vi.mock("@/features/connections/direct-provider-connections", async (importOriginal) => {
+  try {
+    return {
+      ...(await importOriginal<
+        typeof import("@/features/connections/direct-provider-connections")
+      >()),
+      ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+      // Pure source helpers the model entries read from the barrel.
+      ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+      ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+      ...(await import("@/features/connections/direct-provider-connections/automatic/use-model-select")),
+      useCreateProviderConnection: () => undefined,
+    };
+  } catch (error) {
+    console.error(
+      "[mock-factory @/features/connections/direct-provider-connections]",
+      (error as Error)?.stack ?? error,
+    );
+    throw error;
+  }
+});
 
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: vi.fn() }),
