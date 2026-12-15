@@ -121,9 +121,12 @@ rather than this file. It fails if any of them gets through, closed and with the
 
 ## What cannot be blocked, or is not proved
 
-- **Where it has been proved.** The peer-to-peer rows above, and the whole smoke test, have passed on
-  Windows in a harness with the same main-process code, and fail when the policy or the proxy is
-  removed. The packaged-app run on Linux, macOS and Windows is the check in the frame workflow.
+- **Where it has been proved.** The whole smoke test passed in the packaged Windows app built from
+  this change, on one Windows 11 computer with a network that lets UDP out (the app page got a
+  public server-reflexive address, so the silence from the frame means something). Run in a harness
+  with the same main-process code, it fails when the policy is removed (40 UDP datagrams arrive) and
+  when the proxy is removed (8 TCP connections arrive). Linux and macOS are what the frame workflow
+  shows; until it has run there they are not proved.
 - **DNS rebinding.** The proxy connects to the address it checked, so the window between a check
   and a connection that existed when only the request check ran is gone for connections made
   through it. A unit test shows the tunnel goes to the address that was checked. No real rebinding
