@@ -539,7 +539,7 @@ function SidebarFooter({
             {overflow.includes("hosts") ? (
               <View style={styles.footerSpacer} />
             ) : (
-              <View style={styles.footerHostSlot}>
+              <View style={rowWidth > 0 ? styles.footerHostSlot : styles.footerHostSlotUnmeasured}>
                 <SidebarHostPicker
                   label={labels.hosts}
                   onAddHost={handleAddHost}
@@ -1221,6 +1221,13 @@ const styles = StyleSheet.create((theme) => ({
     flexDirection: "row",
     alignItems: "center",
     minHeight: density.iconButton,
+  },
+  // Before the row has measured, the card may shrink to nothing so the buttons beside it stay on
+  // screen in a line too narrow for both.
+  footerHostSlotUnmeasured: {
+    flex: 1,
+    minWidth: 0,
+    overflow: "hidden",
   },
   // The card takes what the buttons leave but never less than its minimum width.
   footerHostSlot: {
