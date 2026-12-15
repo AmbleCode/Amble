@@ -84,6 +84,7 @@ export interface StreamEngineTransport {
     message:
       | StreamEngineClipboardRequest
       | StreamEngineSnapshotRequest
+      | StreamEngineAgentInputRequest
       | StreamEngineBitrateRequest
       | StreamEngineLaunchRequest
       | StreamEngineOpenRequest

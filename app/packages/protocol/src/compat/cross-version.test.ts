@@ -207,6 +207,10 @@ describe("current -> previous release", () => {
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
+    // COMPAT(agentDesktopControl): the engine answers or reports only after a host that
+    // has agent control opens a screen.
+    "stream.engine.agent-input.held",
+    "stream.engine.agent-input.response",
     "daemon.clients.list.request",
     "plugin.trust.request",
     "workspace.script.tunnel.close.request",
@@ -232,6 +236,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    // COMPAT(agentDesktopControl): sent only to an engine that advertised nativeAgentInput.
+    "stream.engine.agent-input.request",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
