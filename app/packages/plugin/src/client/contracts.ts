@@ -525,7 +525,7 @@ export interface PluginSidebarContribution<Text extends PluginText = string> {
   surface: string;
 }
 
-/** A per-agent surface at the bottom of the scrolling chat, before Paseo's turn status. */
+/** A per-agent surface at the bottom of the scrolling chat, before Amble's turn status. */
 export interface PluginChatFooterItemProps extends PluginHostProps {
   agentId: string;
   openScreen(input: PluginOpenScreenInput): void;
