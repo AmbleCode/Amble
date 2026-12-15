@@ -158,6 +158,56 @@ function installLabel(install: AddonInstallState): string {
   return "Install and turn on";
 }
 
+function ZipLinks({ download }: { download?: ReleasedExtension }) {
+  const { t } = useTranslation();
+  if (!download) return null;
+  return (
+    <>
+      <RegistryLink label={t("Download ZIP only")} url={download.url} />
+      <RegistryLink label={t("Verify checksum")} url={download.checksums} />
+    </>
+  );
+}
+
+function DownloadOnlyLinks({
+  serverId,
+  name,
+  download,
+  official,
+  isInstalled,
+}: {
+  serverId?: string;
+  name: string;
+  download?: ReleasedExtension;
+  official: boolean;
+  isInstalled: boolean;
+}) {
+  const { t } = useTranslation();
+  const manage = isInstalled ? <ManagePluginsButton serverId={serverId} name={name} /> : null;
+  if (download)
+    return (
+      <>
+        {manage}
+        <RegistryLink
+          label={t("Download extension")}
+          url={download.url}
+          variant={isInstalled ? "outline" : "default"}
+        />
+        <RegistryLink label={t("Verify checksum")} url={download.checksums} />
+      </>
+    );
+  if (official) return manage;
+  return (
+    <>
+      {manage}
+      <RegistryLink
+        label={t("View release downloads")}
+        url="https://github.com/AmbleCode/amble-releases/releases"
+      />
+    </>
+  );
+}
+
 /** One emphasized next action: manage when installed, install when the computer can, else download. */
 function ExtensionActionButtons({
   state,
@@ -248,35 +298,17 @@ function ExtensionActionButtons({
         >
           {t(installLabel(install))}
         </Button>
-        {download ? (
-          <>
-            <RegistryLink label={t("Download ZIP only")} url={download.url} />
-            <RegistryLink label={t("Verify checksum")} url={download.checksums} />
-          </>
-        ) : null}
+        <ZipLinks download={download} />
       </>
     );
-  if (download)
-    return (
-      <>
-        {manage}
-        <RegistryLink
-          label={t("Download extension")}
-          url={download.url}
-          variant={isInstalled ? "outline" : "default"}
-        />
-        <RegistryLink label={t("Verify checksum")} url={download.checksums} />
-      </>
-    );
-  if (official) return manage;
   return (
-    <>
-      {manage}
-      <RegistryLink
-        label={t("View release downloads")}
-        url="https://github.com/AmbleCode/amble-releases/releases"
-      />
-    </>
+    <DownloadOnlyLinks
+      serverId={serverId}
+      name={entry.name}
+      download={download}
+      official={official}
+      isInstalled={isInstalled}
+    />
   );
 }
 
