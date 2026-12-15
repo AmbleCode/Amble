@@ -749,6 +749,15 @@ export type AgentAttentionCallback = (params: {
 
 export type AgentArchivedCallback = (agentId: string) => Promise<void> | void;
 
+export interface ArchivedQueueBoundary {
+  /** Message IDs currently queued or awaiting startup purge for `agentId`. */
+  pendingIds(agentId: string): readonly string[];
+  /** Clears the recipient's durable queue on archive and reports whether storage succeeded. */
+  clearArchived(
+    agentId: string,
+  ): Promise<{ cleared: true } | { cleared: false; unclearedIds: readonly string[] }>;
+}
+
 interface LifecycleMutationTail {
   settled: Promise<void>;
   archive?: { requestedArchivedAt?: string; result: Promise<{ archivedAt: string }> };
@@ -1784,6 +1793,7 @@ export class AgentManager {
   private appendSystemPrompt: string;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
+  private archivedQueueBoundary?: ArchivedQueueBoundary;
   private onWorkspaceStateMayHaveChanged?: (params: { cwd: string }) => void;
   private logger: Logger;
   private readonly rescueTimeouts: Required<AgentManagerRescueTimeouts>;
@@ -2113,6 +2123,22 @@ export class AgentManager {
       },
       { replayState: false },
     );
+  }
+
+  setArchivedQueueBoundary(boundary: ArchivedQueueBoundary): void {
+    this.archivedQueueBoundary = boundary;
+  }
+
+  /** Removes archived queue IDs whose durable queue rows were confirmed purged at startup. */
+  async removeArchivedQueueIds(agentId: string, ids: readonly string[]): Promise<void> {
+    if (!this.registry || !ids.length) return;
+    try {
+      await this.runLifecycleMutation(agentId, () =>
+        this.registry!.setArchivedQueueIds(agentId, ids, { mode: "remove" }),
+      );
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Could not remove purged archived queue ids");
+    }
   }
 
   /** A Bot chat that is about to be created, before it carries anything that says so. */
@@ -6095,9 +6121,10 @@ export class AgentManager {
     record: StoredAgentRecord,
     options: { archivedAt: string; updatedAt: string },
   ): Promise<ArchivedStoredAgentRecord> {
+    const pendingIds = this.archivedQueueBoundary?.pendingIds(record.id);
     const { restartRecovery: _restartRecovery, ...archivedRecord } = buildArchivedAgentRecord(
       record,
-      options,
+      { ...options, ...(pendingIds?.length ? { archivedQueueIds: pendingIds } : {}) },
     );
     await this.requireRegistry().upsert(archivedRecord);
     if (!record.archivedAt && !record.internal) {
@@ -6110,6 +6137,29 @@ export class AgentManager {
   }
 
   private async fireAgentArchived(agentId: string): Promise<void> {
+    const boundary = this.archivedQueueBoundary;
+    if (boundary) {
+      let cleared = false;
+      let unclearedIds: readonly string[] = [];
+      try {
+        const result = await boundary.clearArchived(agentId);
+        cleared = result.cleared;
+        if (!result.cleared) unclearedIds = result.unclearedIds;
+      } catch (error) {
+        this.logger.warn({ err: error, agentId }, "Could not clear archived agent's queue");
+      }
+      if (this.registry) {
+        try {
+          if (cleared) {
+            await this.registry.setArchivedQueueIds(agentId, undefined);
+          } else if (unclearedIds.length) {
+            await this.registry.setArchivedQueueIds(agentId, unclearedIds, { mode: "merge" });
+          }
+        } catch (error) {
+          this.logger.warn({ err: error, agentId }, "Could not persist archived queue ids");
+        }
+      }
+    }
     const callback = this.onAgentArchived;
     if (!callback) {
       return;

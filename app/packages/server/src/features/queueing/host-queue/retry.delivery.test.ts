@@ -18,7 +18,7 @@ test("a queued message whose delivery fails once is delivered by the retry", asy
     store: createMemoryAgentMessageQueueStore(),
     paseoHome: home,
     isRunning: () => false,
-    recipientStatus: async () => "active",
+    recipientStatus: async () => ({ status: "active" }),
     dispatch: async (request) => {
       if (!request.admit()) throw new Error("The prompt was not admitted");
       if (failures-- > 0) throw new Error("provider unavailable");
