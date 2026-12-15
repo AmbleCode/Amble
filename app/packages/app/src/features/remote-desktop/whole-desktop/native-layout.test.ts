@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fitDesktopFrame } from "./native-layout";
+import { desktopBottomInset, fitDesktopFrame } from "./native-layout";
 
 test("fits the selected desktop screen inside a phone viewport without pointer letterboxing", () => {
   expect(fitDesktopFrame({ width: 390, height: 700 }, { width: 1920, height: 1080 })).toEqual({
@@ -14,4 +14,10 @@ test("fits the selected desktop screen inside a phone viewport without pointer l
     width: 0,
     height: 0,
   });
+});
+
+test("reserves the home-indicator inset only for a standalone, non-fullscreen viewer", () => {
+  expect(desktopBottomInset({ embedded: false, fullscreen: false, inset: 34 })).toBe(34);
+  expect(desktopBottomInset({ embedded: true, fullscreen: false, inset: 34 })).toBe(0);
+  expect(desktopBottomInset({ embedded: false, fullscreen: true, inset: 34 })).toBe(0);
 });

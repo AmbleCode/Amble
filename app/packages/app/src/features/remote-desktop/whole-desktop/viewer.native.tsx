@@ -87,6 +87,7 @@ import { createNativeViewFocusBridge } from "./native-view-focus";
 import type { DesktopSource } from "./source-chooser";
 import type { Theme } from "@/styles/theme";
 import { DesktopTrackpad } from "./trackpad";
+import { desktopBottomInset } from "./native-layout";
 import type { TrackpadContact, TrackpadPhase } from "./trackpad-gesture";
 import { createDesktopInputMapper } from "./input-preferences";
 import { DesktopMouseOptions } from "./input-options";
@@ -352,7 +353,6 @@ export function DesktopViewer({
     () => (embedded ? undefined : { paddingTop: insets.top }),
     [embedded, insets.top],
   );
-  const safeBottom = useMemo(() => ({ paddingBottom: insets.bottom }), [insets.bottom]);
   const fitIcon = useMemo(() => <ThemedScan size={18} uniProps={optionIconColor} />, []);
   const reconnectIcon = useMemo(() => <ThemedRefresh size={18} uniProps={optionIconColor} />, []);
   const stopIcon = useMemo(() => <ThemedStop size={18} uniProps={stopIconColor} />, []);
@@ -404,6 +404,12 @@ export function DesktopViewer({
   const [foreground, setForeground] = useState(AppState.currentState === "active");
   const fullscreenActive =
     fullscreenHost === serverId && active && foreground && connected && consented && !error;
+  const bottomInset = desktopBottomInset({
+    embedded,
+    fullscreen: fullscreenActive,
+    inset: insets.bottom,
+  });
+  const safeBottom = useMemo(() => ({ paddingBottom: bottomInset }), [bottomInset]);
   const fullscreenAvailable = useRef(fullscreenActive);
   fullscreenAvailable.current = fullscreenActive;
   const exitFullscreen = useCallback(() => {
@@ -1593,7 +1599,15 @@ export function DesktopViewer({
   );
 
   return (
-    <View style={[nativeStyles.root, safeTop, safeBottom]} testID="whole-desktop-native-viewer">
+    <View
+      style={[
+        nativeStyles.root,
+        fullscreenActive && nativeStyles.rootFullscreen,
+        safeTop,
+        safeBottom,
+      ]}
+      testID="whole-desktop-native-viewer"
+    >
       {watch && !fullscreenActive && (
         <AgentDesktopWatchBar
           serverId={serverId}
