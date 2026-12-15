@@ -9,3 +9,5 @@
 e9a2c98809cc04cbc020dc69665431501fe7af68:app/packages/server/src/server/bootstrap-host-wiring.test.ts:generic-api-key:250
 # Reviewed false positive: a synthetic push-encryption test key (32 consecutive bytes) in a shared test vector. One fingerprint only.
 d6b49786e8bbd7b6ecf4d12b68a1306abf66ec6c:app/packages/protocol/src/push-encryption.vector.json:generic-api-key:4
+# Reviewed false positive: a made-up API key in a test that checks such values are refused. One fingerprint only.
+2a29192c36f4aa85026181145e38e7fdabe490fc:app/packages/server/src/features/store-publishing/publish-setup/publish-setup.test.ts:generic-api-key:247

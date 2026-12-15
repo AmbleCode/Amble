@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { ConnectedHostSession, type ConnectedHosts } from "./index.js";
 import { SessionDelivery } from "../session/owned-subscriptions/index.js";
@@ -37,7 +38,7 @@ test.each(["text", "binary"] as const)(
       { sourceId: "owner", manageSources: false },
       () => [],
       () => {},
-      () => false,
+      () => true,
       "origin",
       () => 0,
     );

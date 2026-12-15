@@ -443,6 +443,7 @@ export function MobileSidebarNavigation({
             }
             if (item.id === "search" || item.id === "new-workspace" || item.id === "dots")
               return null;
+            if (!item.visible) return null;
             if (item.id === "shared-apps" && !sharedApps.available) return null;
             return (
               <MoreDestination

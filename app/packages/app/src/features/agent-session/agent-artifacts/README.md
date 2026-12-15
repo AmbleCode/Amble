@@ -69,6 +69,12 @@ On older hosts the loaded timeline owns the references, so the list covers only 
 the app has loaded, and the host filesystem owns the bytes. Shell-created files must be linked
 in the reply to be discovered; commands and arbitrary terminal output are not file manifests.
 
+A file removed by a person, deleted on disk or missing its host copy is shown as
+"No longer available" in the sheet, viewer and previews. The host tool reports it as removed,
+and published viewers and `show_page` cards use the same calm state instead of an alert. A
+download or preview refused after deletion follows the same path, so no screen fails and a
+later turn works normally.
+
 Workspace output — terminal logs, test runs and working diffs — is deliberately not an
 artifact. Those already have their own surfaces (terminal tabs, the diff pill, the workspace
 scripts menu), and listing them here only duplicated those controls.

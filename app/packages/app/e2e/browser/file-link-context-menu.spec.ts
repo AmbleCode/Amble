@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test, type Page } from "../support/fixtures";
@@ -129,6 +130,60 @@ test("links in chat and file tabs offer file actions and reveal the file in File
     await commandCenter.getByTestId("command-center-input").fill("Reveal in Files");
     await commandCenterSection(commandCenter, "Reveal in Files").click();
     await expect(selectedTreeRow(page)).toBeInViewport();
+  } finally {
+    await agent.cleanup();
+  }
+});
+
+const UNIFIED_LINKS_REPLY = [
+  "Open [general settings](lyre://settings/general),",
+  "[editor link](vscode://file/tmp/example.ts),",
+  "[blocked pairing](lyre://pair#offer=secret),",
+  "or [blocked script](javascript:alert(1)).",
+].join(" ");
+
+test("chat links classify internal, custom-scheme, and blocked URLs on web", async ({
+  context,
+  page,
+}, testInfo) => {
+  testInfo.setTimeout(180_000);
+  const agent = await seedMockAgentWorkspace({
+    repoPrefix: "unified-links-web-",
+    title: "Unified chat links",
+    initialPrompt: "Show mixed protocol links",
+    featureValues: { mockAssistantResponse: UNIFIED_LINKS_REPLY },
+  });
+  try {
+    await openAgentRoute(page, agent);
+
+    const internalLink = replyLink(page, "general settings");
+    await expect(internalLink).toBeVisible();
+    await expect(internalLink).toHaveAttribute("href", "/settings/general");
+
+    // Right-click menu labels match the unified link classification.
+    await internalLink.click({ button: "right" });
+    await expectMenuItems(page, ["Open in Amble", "Copy link"]);
+    await dismissMenu(page);
+
+    const editorLink = replyLink(page, "editor link");
+    await expect(editorLink).toBeVisible();
+    await expect(editorLink).toHaveAttribute("href", "vscode://file/tmp/example.ts");
+    await editorLink.click({ button: "right" });
+    await expectMenuItems(page, ["Open in external app", "Copy link"]);
+    await dismissMenu(page);
+
+    // Blocked and unroutable links render as inert text, not anchors.
+    const assistantMessage = page.getByTestId("assistant-message");
+    await expect(assistantMessage).toContainText("blocked pairing");
+    await expect(assistantMessage).toContainText("blocked script");
+    await expect(replyLink(page, "blocked pairing")).toHaveCount(0);
+    await expect(replyLink(page, "blocked script")).toHaveCount(0);
+
+    // Left-clicking an internal lyre:// link navigates inside Amble without opening a new tab.
+    const pagesBeforeClick = context.pages().length;
+    await internalLink.click();
+    await expect(page).toHaveURL(/\/settings\/general$/);
+    expect(context.pages().length).toBe(pagesBeforeClick);
   } finally {
     await agent.cleanup();
   }

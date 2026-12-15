@@ -1,8 +1,18 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Connected hosts
 
 A saved host belongs to the daemon that stores it. The app's saved connections remain a separate list.
 Connect A to B through `paseo --host A host` or `paseo.hosts`. Consumers select B by its learned `serverId`; management uses the stable
 `registrationId` created before B is reachable.
+
+## Who may use a saved host
+
+Only A's own code: its agents' tools and its server plugins. A device (phone, laptop, desktop or
+browser) never reaches B through A. A refuses `hosts.route.*` from every connection, including the
+Owner's, and the app adds no computer or route from another computer's host list. A device reaches B
+only with its own pairing: account, pairing link or code, Nearby, or its own SSH or LAN connection.
+A connection may still list, add and remove A's saved hosts.
 
 ## Ownership and authority
 
@@ -17,7 +27,8 @@ producer or `access.manage`. Removing a producer-managed entry allows that produ
 Disabling retains the opt-out.
 
 Each enabled registration owns one physical daemon link, shared by status monitoring and every
-routed API scope. Each scope owns an isolated virtual session on B. A derives its identity from the
+routed API scope. `client(serverId)` is available to code running inside A; a connected client gets
+`unsupported_capability`. Each scope owns an isolated virtual session on B. A derives its identity from the
 admitted origin session, producer, and logical SDK scope. B admits virtual sessions under the actual
 physical link principal, then intersects forwarded caller grants with that link's current authority.
 Changing or resuming a parent's grants closes its existing channels; reconnect re-admits demand with
@@ -38,11 +49,10 @@ destination workspace and explicit provider/model. Caller filesystem defaults ap
 calling daemon. Prompting a remote child acknowledges acceptance and uses the existing idle wait for
 finish notifications. Remote agent lists have no caller-directory default; pass `cwd` to filter them.
 
-The parent’s Subagents track shows qualified children across connected hosts. Opening a child uses
-the ordinary conversation on the destination's session. The runtime selects among that host's
-connection candidates, including direct connections and routes discovered through another daemon.
-Adding a direct connection to a discovered host adds another candidate. If no candidate connects,
-the destination workspace keeps its existing disconnected or reconnecting behavior.
+The parent’s Subagents track shows qualified children on computers this device is connected to.
+Opening a child uses the ordinary conversation on the destination's session, over this device's own
+connection to that computer. A child on a computer the device has not paired is not listed there;
+the parent agent still receives its finish notification.
 
 Finish notifications name the destination server and child agent. The caller's daemon owns durable
 subscription intent and restores observation through the same routed wait and permission observation

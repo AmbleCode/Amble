@@ -1257,6 +1257,29 @@ describe("download store transport selection", () => {
     expect(requests).toEqual([{ credentials: "include", redirect: "error" }]);
   });
 
+  it("reports a deleted upload as no longer available when its download token is refused", async () => {
+    fixture.web = true;
+    await useDownloadStore.getState().startDownload({
+      serverId: "srv_remote",
+      scopeId: "workspace-1",
+      fileName: FILE_NAME,
+      path: "/uploads/chat-artifacts/gone/video.mp4",
+      daemonProfile: profileWith([localTcpConnection]),
+      activeConnectionId: localTcpConnection.id,
+      requestFileDownloadToken: async () => ({
+        token: null,
+        fileName: null,
+        mimeType: null,
+        size: null,
+        error: "Upload not found",
+      }),
+    });
+    expect(latest()).toMatchObject({
+      status: "error",
+      message: i18n.t("artifactsLibrary.unavailable"),
+    });
+  });
+
   it("fails with a readable message when the download request cannot reach the host", async () => {
     fixture.web = true;
     const download = await startDownload({

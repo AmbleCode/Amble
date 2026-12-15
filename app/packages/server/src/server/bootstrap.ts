@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
-import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -321,6 +320,7 @@ import {
   type HostMachineKind,
 } from "./host-machine-kind.js";
 import { getHostName } from "./host-name.js";
+import { applyWindowsNoDefaultCurrentDirectoryInExePath } from "./paseo-env.js";
 import path from "node:path";
 import { authorizeManagedGoal } from "../features/agent-session/agent-goals/index.js";
 import { createBusyBehaviorFileStore } from "../features/queueing/side-questions/index.js";
@@ -481,6 +481,11 @@ import { createAgentEngineeringSources } from "../features/agent-learning/agent-
 import { createAgentEngineeringToolService } from "../features/agent-learning/agent-engineering-tools/index.js";
 import type { EngineeringWorkspaceAccess } from "../features/agent-learning/agent-engineering-session/index.js";
 import { createAgentPublishHostPort } from "../features/store-publishing/agent-publish/index.js";
+import {
+  createPublishSetupApprovals,
+  createPublishSetupService,
+  publishSetupAttendance,
+} from "../features/store-publishing/publish-setup/index.js";
 import { createCredentialPool } from "../features/providers/credential-pool/index.js";
 import { createStoreReleaseEnvironment } from "./store-submission/session.js";
 import { createOwnerScriptReader } from "../features/store-publishing/store-submission/index.js";
@@ -860,6 +865,8 @@ export interface PaseoDaemon {
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
   serviceProxy: ServiceProxySubsystem;
   browserToolsBroker: BrowserToolsBroker;
+  /** Admits plugin code running inside this daemon; never reachable over a connection. */
+  attachPluginSocket: VoiceAssistantWebSocketServer["attachPluginSocket"];
   start(): Promise<void>;
   /** Stops the daemon. Terminals keep running for the next daemon only with keepTerminals. */
   stop(options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }): Promise<void>;
@@ -1041,6 +1048,7 @@ export async function createPaseoDaemon(
   rootLogger: Logger,
   dependencies: PaseoDaemonDependencies = {},
 ): Promise<PaseoDaemon> {
+  applyWindowsNoDefaultCurrentDirectoryInExePath(process.env);
   // Start hardware detection at the beginning of bootstrap so it overlaps with disk/registry init
   // and does not hold up the listener when probes are slow.
   const hostMachineKindReady = primeHostMachineKind();
@@ -1334,7 +1342,6 @@ async function assemblePaseoDaemon({
     logger,
   });
 
-  const staticDir = config.staticDir;
   const downloadTokenTtlMs = config.downloadTokenTtlMs ?? 60000;
 
   const downloadTokenStore = new DownloadTokenStore({
@@ -1763,6 +1770,7 @@ async function assemblePaseoDaemon({
       "/api/client-preview",
       "/api/public-links",
       "/api/manager-lifecycle",
+      "/api/client-preview",
     ],
     requirePreviewLocalOwner,
   );
@@ -1790,6 +1798,7 @@ async function assemblePaseoDaemon({
     },
     password: config.auth?.password,
     capabilityRoot: agentMcpAuthToken,
+    localCredential: () => localCredential,
     agentExists: (agentId) =>
       !!agentManager.getAgent(agentId) || agentManager.openingAgentDiscovery.isOpening(agentId),
     budget: httpResourceBudget,
@@ -1895,9 +1904,6 @@ async function assemblePaseoDaemon({
       buildInvitationOffer,
     ),
   );
-
-  // Serve static files from public directory
-  app.use("/public", express.static(staticDir));
 
   // Health check endpoint
   app.get("/api/health", (_req, res) => {
@@ -2810,10 +2816,24 @@ async function assemblePaseoDaemon({
     },
   });
 
+  agentManager.setArchivedQueueBoundary({
+    pendingIds: (agentId) => wsServer?.agentMessages.pendingMessageIds(agentId) ?? [],
+    clearArchived: async (agentId) => {
+      if (!wsServer) return { cleared: false, unclearedIds: [] };
+      try {
+        await wsServer.agentMessages.clearRecipient(agentId, "archived");
+        return { cleared: true };
+      } catch (err) {
+        logger.warn({ err, agentId }, "Could not clear archived agent's queue");
+        return {
+          cleared: false,
+          unclearedIds: wsServer.agentMessages.unclearedMessageIds(agentId),
+        };
+      }
+    },
+  });
+
   agentManager.setAgentArchivedCallback(async (agentId) => {
-    await wsServer?.agentMessages
-      .clearRecipient(agentId)
-      .catch((err) => logger.warn({ err, agentId }, "Could not clear archived agent's queue"));
     wsServer?.agentQueue.evict({ agentId });
     wsServer?.evictAgentNotificationState(agentId);
     await changeRequestWatches
@@ -2861,6 +2881,7 @@ async function assemblePaseoDaemon({
       waitForResume: restartRecovery.waitForResume,
       serverId,
       logger,
+      holdPermissionNotices: () => pluginRuntime.hasHook("agent.permission.before"),
       messages: () => {
         if (!wsServer) throw new Error("Daemon is not accepting agent messages");
         return wsServer.agentMessages;
@@ -2882,7 +2903,7 @@ async function assemblePaseoDaemon({
       (event) => {
         if (event.type !== "agent_removed") return;
         void agentMessages
-          .clearRecipient(event.agentId)
+          .clearRecipient(event.agentId, "deleted")
           .catch((err) =>
             logger.warn({ err, agentId: event.agentId }, "Could not clear deleted agent's queue"),
           );
@@ -2891,7 +2912,12 @@ async function assemblePaseoDaemon({
       },
       { replayState: false, includeInternal: true },
     );
-    agentMessages.onWithdrawn(({ id }) => finishSubscriptions.withdraw(id));
+    agentMessages.onWithdrawn(({ id, reason }) => {
+      if (reason === "withdrawn") {
+        return finishSubscriptions.withdraw(id);
+      }
+      return finishSubscriptions.recipientClosed(id, reason);
+    });
   }
 
   const idleRuntimeCleanup = createIdleRuntimeCleanup({
@@ -3331,6 +3357,22 @@ async function assemblePaseoDaemon({
     },
   });
 
+  // The Publish assistant's tools: one project file per change, after a person approves the diff.
+  const publishSetupApprovals = createPublishSetupApprovals(agentManager);
+  const publishSetup = {
+    service: createPublishSetupService({
+      approvals: publishSetupApprovals,
+      environment: createStoreReleaseEnvironment(),
+      turn: (agentId) => agentManager.getTurnMarker(agentId),
+      attendance: async (agentId) =>
+        publishSetupAttendance({
+          agent: agentManager.getAgent(agentId),
+          personRequestTurn: agentManager.isPersonRequestTurn(agentId),
+        }),
+    }),
+    resolveAccess: agentPublish.resolveAccess,
+  };
+
   // The Calls gateway is a `/calls/*` route on the relay worker, so the daemon never holds the
   // Calls API token. `media.relay.*` is answered only after the gateway probe succeeds.
   const mediaRelay = createMediaRelayService(config);
@@ -3372,6 +3414,7 @@ async function assemblePaseoDaemon({
     manager: agentManager,
     requests: computerUse.accessRequests,
     otherwise: async (agentId, requestId, response, responder) =>
+      (await publishSetupApprovals.respond(agentId, requestId, response, responder)) ??
       browserPressPrompts.respond(agentId, requestId, response, responder) ??
       keyBroker.approvals.respond(agentId, requestId, response, responder) ??
       handleSitePromptResponse(
@@ -3924,6 +3967,7 @@ async function assemblePaseoDaemon({
     semanticSearch,
     agentEngineering,
     agentPublish,
+    publishSetup,
     skillAuthoring: {
       service: skillAuthoring.service,
       resolveCaller: async (agentId) => {
@@ -3935,8 +3979,10 @@ async function assemblePaseoDaemon({
     },
     agentPreview,
     nativeBuildStatus: {
+      // These tools refuse an access without its placement fence (`current`).
       resolveAccess: (agentId) =>
-        wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
+        wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??
+        Promise.resolve(null),
       read: (input) => previewComposition.nativeBuildStatus.read(input),
     },
     botPages: botsPagesHost.tools,
@@ -4099,7 +4145,8 @@ async function assemblePaseoDaemon({
     keyBroker: keyBroker.keys,
     agentExtensions: {
       resolveAccess: (agentId) =>
-        wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
+        wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??
+        Promise.resolve(null),
       list: () => pluginRuntime.getAgentTools(),
       current: (id, generation) => pluginRuntime.isAgentToolCurrent(id, generation),
       invoke: (id, action, generation, input) =>
@@ -4257,18 +4304,10 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        // The passwordless endpoint also admits requests with no credential. Only a
-        // verified top-level credential can authorize an entry mode.
+        // Authentication already required an owner credential for a URL without a caller id.
         const owner =
           !Object.hasOwn(req.query, "callerAgentId") &&
-          isLoopbackRemoteAddress(req.socket.remoteAddress) &&
-          (!!config.auth?.password ||
-            (await isAgentMcpRequestAuthorized({
-              password: undefined,
-              capabilityToken: null,
-              authorizationHeader: req.header("authorization"),
-              scopedCapabilityToken: agentMcpAuthToken,
-            })));
+          isLoopbackRemoteAddress(req.socket.remoteAddress);
         const { handler } = await createAgentMcpSession(callerAgentId, {
           voiceOnly,
           routingEntryOwner: owner ? true : undefined,
@@ -5345,6 +5384,10 @@ async function assemblePaseoDaemon({
     scriptRuntimeStore,
     serviceProxy,
     browserToolsBroker,
+    attachPluginSocket: (pluginId, socket) => {
+      if (!wsServer) throw new Error("Daemon is not accepting plugin sessions");
+      return wsServer.attachPluginSocket(pluginId, socket);
+    },
     start,
     stop,
     getListenTarget: () => boundListenTarget,

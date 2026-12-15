@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Floating Panels
 
 Anchored popovers — tooltips, hover cards, dropdowns, autocompletes — that visually
@@ -92,6 +94,10 @@ Web's `<Modal>`/`<dialog>`. A browser top-layer dialog always paints above
 ordinary portals regardless of `z-index`, which would hide app toasts and
 tooltips behind the menu. The shared overlay scale keeps menus below toasts and
 lets tooltip portals paint above both.
+
+Electron browser pages also paint above the app, so anything that must show over
+one renders into `overlay-root` too; see
+[the browser paint planes](browser-capture-harness.md#mechanism).
 
 The shared overlay scale is relative for interactive surfaces: a base floating
 panel is below a base modal, while a floating panel rendered from inside a modal

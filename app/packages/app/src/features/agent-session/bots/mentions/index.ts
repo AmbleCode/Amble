@@ -1,4 +1,5 @@
 export { BotMentionProvider, useBotMentions, useBotMentionRouter } from "./context";
+export { DelegateControl } from "./delegate-control";
 export { MentionSuggestions } from "./mention-suggestions";
 export { useComposerTags, useTagTargets } from "./composer-tags";
 export { TagReceipts } from "./tag-receipts";

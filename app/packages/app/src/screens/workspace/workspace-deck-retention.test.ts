@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import {
@@ -61,6 +62,30 @@ describe("reconcileRetainedWorkspaceSelections", () => {
         now: 2_000 + WORKSPACE_DECK_INACTIVE_TTL_MS - 1,
       }),
     ).toEqual([retained("B", 2_000)]);
+  });
+
+  it("keeps the active workspace and two MRU workspaces when limited to three", () => {
+    let entries = [retained("A", null)];
+    entries = reconcileRetainedWorkspaceSelections({
+      currentEntries: entries,
+      activeSelection: workspace("B"),
+      now: 2,
+      maxMountedWorkspaces: 3,
+    });
+    entries = reconcileRetainedWorkspaceSelections({
+      currentEntries: entries,
+      activeSelection: workspace("C"),
+      now: 3,
+      maxMountedWorkspaces: 3,
+    });
+    entries = reconcileRetainedWorkspaceSelections({
+      currentEntries: entries,
+      activeSelection: workspace("D"),
+      now: 4,
+      maxMountedWorkspaces: 3,
+    });
+
+    expect(retainedWorkspaceIds(entries)).toEqual(["D", "C", "B"]);
   });
 
   it("keeps the active workspace and nine most recently activated inactive workspaces", () => {

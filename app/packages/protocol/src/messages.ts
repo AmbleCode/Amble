@@ -6464,6 +6464,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(storePublishActions): added in Amble v0.1.x staging. Advertise only when
         // the host runs the curated fastlane action registry. Remove after 2027-03-18.
         storePublishActions: z.boolean().optional(),
+        // COMPAT(publishSetupAssistant): added 2026-12-09. The host has the setup tools and
+        // approval card. Remove after 2027-06-09.
+        publishSetupAssistant: z.boolean().optional(),
         // COMPAT(storePublishDesktopOptions): added in Amble staging. Advertise only when
         // the host understands desktop build targets, signing mode and destination.
         // Remove the gate after 2027-09-20 once the supported host floor includes them.
@@ -6518,6 +6521,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
         // Bot `mascot` choice. Absent hosts keep imported pets on the importing device.
         botPetLibrary: z.boolean().optional(),
+        // COMPAT(botHandoffNote): the synced one-line note on what to hand this Bot. Absent hosts
+        // reject a bot carrying it, so the note stays on the device that wrote it.
+        botHandoffNote: z.boolean().optional(),
         // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.

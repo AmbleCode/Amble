@@ -84,6 +84,7 @@ vi.mock("@/features/account-billing/account", async () => ({
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [],
+  getHostRuntimeStore: () => ({ getHosts: () => [] }),
   useHostMutations: () => ({ enrollAccountHost: async () => ({ serverId: "office-pc" }) }),
 }));
 

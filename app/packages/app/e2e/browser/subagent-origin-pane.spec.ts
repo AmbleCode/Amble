@@ -215,11 +215,8 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
     });
   });
   try {
-    await openAgentRoute(page, {
-      workspaceId: fleet.workspace.workspaceId,
-      agentId: fleet.parent.id,
-    });
-    await openSubagentsTrack(page);
+    // The app reaches B only with its own connection to B, never through A.
+    await openFleetParentWithDirectB(page, fleet);
     await expect(page.getByTestId(`subagents-track-row-${fleet.local.agentId}`)).toContainText(
       "MCP child on A",
     );
@@ -271,10 +268,10 @@ test("MCP delegates to self and B and opens both qualified children in ordinary 
         };
       });
     });
+    expect(routeOpens).toBe(0);
     console.log("Fleet ordinary route counts", {
       appSockets,
       activeDaemonSockets: activeDaemonSockets.size,
-      routeOpens,
       owners,
       observationRequests,
     });

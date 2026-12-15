@@ -19,11 +19,15 @@ import pino from "pino";
 
 import { withTimeout } from "../../utils/promise-timeout.js";
 import { hashDaemonPassword } from "../auth.js";
+import { readLocalCredential } from "../local-credential.js";
+import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
 import { createPaseoDaemon, type PaseoDaemonConfig } from "../bootstrap.js";
 import type { SpeechService } from "../speech/speech-runtime.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { openDaemonDatabase } from "../database/index.js";
+import { agentMessageQueueSchema, parseAgentMessages } from "./agent-messages/index.js";
 import type {
   AgentClient,
   AgentPersistenceHandle,
@@ -103,6 +107,7 @@ async function createMcpClient(url: string, authToken?: string): Promise<McpClie
 
 interface OfflineDaemon {
   mcpUrl: string;
+  localToken: string;
   stop: () => Promise<void>;
 }
 
@@ -142,7 +147,11 @@ async function startOfflineDaemon(logger = pino({ level: "silent" })): Promise<O
     if (target?.type !== "tcp") {
       throw new Error("Offline MCP daemon did not expose a TCP listen target");
     }
-    return { mcpUrl: `http://${target.host}:${target.port}/mcp/agents`, stop };
+    const localToken = readLocalCredential(paseoHome);
+    if (!localToken) {
+      throw new Error("Expected daemon local-credential to be written on startup");
+    }
+    return { mcpUrl: `http://${target.host}:${target.port}/mcp/agents`, localToken, stop };
   } catch (error) {
     await stop();
     throw error;
@@ -157,7 +166,7 @@ interface OfflineMcpDaemon {
 async function startOfflineMcpDaemon(): Promise<OfflineMcpDaemon> {
   const daemon = await startOfflineDaemon();
   try {
-    const client = await createMcpClient(daemon.mcpUrl);
+    const client = await createMcpClient(daemon.mcpUrl, daemon.localToken);
     return {
       client,
       stop: async () => {
@@ -198,12 +207,20 @@ interface StandardMcpSession {
 async function runStandardMcpSession(
   mcpUrl: string,
   mode: VersionNegotiationMode,
+  authToken?: string,
 ): Promise<StandardMcpSession> {
   const client = new StandardMcpClient(
     { name: "agent-mcp-e2e", version: "0.0.0" },
     { versionNegotiation: { mode } },
   );
-  await client.connect(new StandardMcpHttpTransport(new URL(mcpUrl)));
+  await client.connect(
+    new StandardMcpHttpTransport(
+      new URL(mcpUrl),
+      authToken
+        ? { requestInit: { headers: { Authorization: `Bearer ${authToken}` } } }
+        : undefined,
+    ),
+  );
   try {
     const tools = await client.listTools();
     const workspaces = await client.callTool({ name: "list_workspaces", arguments: {} });
@@ -349,7 +366,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -441,8 +461,8 @@ describe("agent MCP end-to-end (offline)", () => {
     await daemon.start();
 
     const mcpUrl = `http://127.0.0.1:${port}/mcp/agents`;
-    const capabilityToken = daemon.agentManager.getMcpAuthToken();
-    expect(typeof capabilityToken).toBe("string");
+    const localToken = readLocalCredential(paseoHome);
+    expect(typeof localToken).toBe("string");
 
     let agentId: string | null = null;
     let client: McpClient | null = null;
@@ -456,12 +476,9 @@ describe("agent MCP end-to-end (offline)", () => {
       });
       expect(unauthorized.status).toBe(401);
 
-      // The injected capability token authenticates the full MCP handshake:
-      // creating (and connecting) the client and driving a tool call both go
-      // through the password-gated /mcp/agents route. (The exact bearer header
-      // injected into a child agent's config is covered by the
-      // runtime-mcp-config unit test.)
-      client = await createMcpClient(mcpUrl, capabilityToken!);
+      // The local credential authenticates owner calls through the password-gated
+      // /mcp/agents route, and the created agent receives its own capability token.
+      client = await createMcpClient(mcpUrl, localToken!);
       const result = await client.callTool({
         name: "create_agent",
         args: {
@@ -475,6 +492,17 @@ describe("agent MCP end-to-end (offline)", () => {
       const payload = getStructuredContent(result);
       agentId = typeof payload?.agentId === "string" ? payload.agentId : null;
       expect(agentId).toBeTruthy();
+
+      const agentClient = await createMcpClient(
+        `${mcpUrl}?callerAgentId=${agentId!}`,
+        deriveAgentMcpCapability(daemon.agentManager.getMcpAuthToken()!, agentId!),
+      );
+      try {
+        const listed = await agentClient.callTool({ name: "list_workspaces", args: {} });
+        expect(listed.isError).not.toBe(true);
+      } finally {
+        await agentClient.close();
+      }
     } finally {
       if (agentId) {
         await client?.callTool({ name: "kill_agent", args: { agentId } });
@@ -509,7 +537,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     const disabledPaseoHome = await mkdtemp(path.join(os.tmpdir(), "paseo-home-disabled-"));
     const disabledStaticDir = await mkdtemp(path.join(os.tmpdir(), "paseo-static-disabled-"));
@@ -531,7 +562,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const disabledDaemon = await createPaseoDaemon(disabledDaemonConfig, pino({ level: "silent" }));
     await disabledDaemon.start();
 
-    const disabledClient = await createMcpClient(`http://127.0.0.1:${disabledPort}/mcp/agents`);
+    const disabledClient = await createMcpClient(
+      `http://127.0.0.1:${disabledPort}/mcp/agents`,
+      readLocalCredential(disabledPaseoHome)!,
+    );
 
     let agentId: string | null = null;
     let disabledAgentId: string | null = null;
@@ -601,7 +635,7 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createTestPaseoDaemon();
     const agentCwd = await mkdtemp(path.join(os.tmpdir(), "paseo-agent-cwd-tools-"));
     const mcpUrl = `http://127.0.0.1:${daemon.port}/mcp/agents`;
-    const client = await createMcpClient(mcpUrl);
+    const client = await createMcpClient(mcpUrl, readLocalCredential(daemon.paseoHome)!);
     const settingsClient = new DaemonClient({
       url: `ws://127.0.0.1:${daemon.port}/ws`,
       appVersion: "0.18.2",
@@ -610,7 +644,9 @@ describe("agent MCP end-to-end (offline)", () => {
     async function agentToolNames(): Promise<string[]> {
       const agentClient = new StandardMcpClient({ name: "agent-mcp-e2e", version: "0.0.0" });
       await agentClient.connect(
-        new StandardMcpHttpTransport(new URL(`${mcpUrl}?callerAgentId=${agentId!}`)),
+        new StandardMcpHttpTransport(new URL(`${mcpUrl}?callerAgentId=${agentId!}`), {
+          requestInit: { headers: { Authorization: daemon.mcpAuthorization(agentId!) } },
+        }),
       );
       try {
         return (await agentClient.listTools()).tools.map((tool) => tool.name);
@@ -676,7 +712,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -810,7 +849,10 @@ describe("agent MCP end-to-end (offline)", () => {
         expect(badHostStatus).toBe(403);
 
         // Authenticated MCP calls work end-to-end against the loopback endpoint.
-        const capabilityToken = daemon.agentManager.getMcpAuthToken();
+        const capabilityToken = deriveAgentMcpCapability(
+          daemon.agentManager.getMcpAuthToken()!,
+          agentId,
+        );
         expect(typeof capabilityToken).toBe("string");
         expect(injectedMcp.headers?.Authorization).toBe(`Bearer ${capabilityToken!}`);
         mcpClient = await createMcpClient(injectedMcp.url, capabilityToken!);
@@ -916,7 +958,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -1096,7 +1141,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     try {
       const result = await client.callTool({
@@ -1143,7 +1191,10 @@ describe("agent MCP end-to-end (offline)", () => {
     const daemon = await createPaseoDaemon(daemonConfig, pino({ level: "silent" }));
     await daemon.start();
 
-    const client = await createMcpClient(`http://127.0.0.1:${port}/mcp/agents`);
+    const client = await createMcpClient(
+      `http://127.0.0.1:${port}/mcp/agents`,
+      readLocalCredential(paseoHome)!,
+    );
 
     let agentId: string | null = null;
     try {
@@ -1240,7 +1291,11 @@ describe("agent MCP protocol negotiation", () => {
   test("a client pinned to 2026-07-28 lists and calls tools", async () => {
     const daemon = await startOfflineDaemon();
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, { pin: "2026-07-28" });
+      const session = await runStandardMcpSession(
+        daemon.mcpUrl,
+        { pin: "2026-07-28" },
+        daemon.localToken,
+      );
       expect(session.negotiatedProtocolVersion).toBe("2026-07-28");
       expect(session.toolNames).toEqual(expect.arrayContaining(["create_agent", "update_agent"]));
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });
@@ -1253,7 +1308,7 @@ describe("agent MCP protocol negotiation", () => {
     const { logger, logs } = createCapturingLogger();
     const daemon = await startOfflineDaemon(logger);
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, "auto");
+      const session = await runStandardMcpSession(daemon.mcpUrl, "auto", daemon.localToken);
       expect(session.negotiatedProtocolVersion).toBe("2026-07-28");
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });
       expect(logs.filter((log) => log.msg === "Agent MCP transport error")).toEqual([]);
@@ -1265,7 +1320,7 @@ describe("agent MCP protocol negotiation", () => {
   test("a legacy client still initializes over a 2025 protocol version", async () => {
     const daemon = await startOfflineDaemon();
     try {
-      const session = await runStandardMcpSession(daemon.mcpUrl, "legacy");
+      const session = await runStandardMcpSession(daemon.mcpUrl, "legacy", daemon.localToken);
       expect(session.negotiatedProtocolVersion).toMatch(/^2025-/);
       expect(session.toolNames).toEqual(expect.arrayContaining(["create_agent", "update_agent"]));
       expect(session.listWorkspacesResult).toMatchObject({ workspaces: [] });
@@ -1561,11 +1616,19 @@ describe("voice-only speak MCP delivery", () => {
         );
         expect(claudeLaunches.at(-1)?.mcpServers?.paseo).toBeUndefined();
 
-        // When mcp.enabled=false, non-voice /mcp/agents requests still get 404.
+        // When mcp.enabled=false, authenticated non-voice /mcp/agents requests still get 404.
+        const localToken = readLocalCredential(paseoHome)!;
         if (!mcpEnabled) {
           const nonVoiceRes = await fetch(
             `http://127.0.0.1:${port}/mcp/agents?callerAgentId=${claudeAgent.id}`,
-            { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
+            {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                Authorization: `Bearer ${localToken}`,
+              },
+              body: "{}",
+            },
           );
           expect(nonVoiceRes.status).toBe(404);
         }
@@ -1581,7 +1644,7 @@ describe("voice-only speak MCP delivery", () => {
 
         const { toolNames } = await listMcpToolsAndCallSpeak(
           injected.url,
-          daemon.agentManager.getMcpAuthToken(),
+          deriveAgentMcpCapability(daemon.agentManager.getMcpAuthToken()!, claudeAgent.id),
           "Hello from voice mode",
         );
         expect(toolNames).toEqual(["speak"]);
@@ -1601,7 +1664,14 @@ describe("voice-only speak MCP delivery", () => {
         if (!mcpEnabled) {
           const rejectedRes = await fetch(
             `http://127.0.0.1:${port}/mcp/agents?callerAgentId=${unsupportedAgent.id}`,
-            { method: "POST", headers: { "content-type": "application/json" }, body: "{}" },
+            {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                Authorization: `Bearer ${localToken}`,
+              },
+              body: "{}",
+            },
           );
           expect(rejectedRes.status).toBe(404);
         }
@@ -1615,4 +1685,495 @@ describe("voice-only speak MCP delivery", () => {
     },
     30_000,
   );
+});
+
+describe("queued send_agent_prompt closure notifications", () => {
+  function extractNotifications(prompts: readonly string[]) {
+    return prompts.flatMap((prompt) => {
+      const parsed = parseAgentMessages(prompt) ?? [];
+      return parsed.filter((msg) => msg.source?.kind === "agent-notification");
+    });
+  }
+
+  function hasPrompt(prompts: readonly string[], needle: string): boolean {
+    return prompts.some((prompt) => prompt.includes(needle));
+  }
+
+  async function readStoredMessageIds(paseoHome: string): Promise<Array<string | undefined>> {
+    try {
+      const records = JSON.parse(
+        await readFile(path.join(paseoHome, "finish-subscriptions.json"), "utf8"),
+      ) as Array<{ messageId?: string }>;
+      return records.map((record) => record.messageId);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+      throw error;
+    }
+  }
+
+  async function openQueuedDaemon(options: {
+    paseoHomeRoot?: string;
+    cleanup?: boolean;
+    holdPromptPredicate?: (prompt: string) => boolean;
+  }) {
+    const prompts: string[] = [];
+    const gates: Array<() => void> = [];
+    const testDaemon = await createTestPaseoDaemon({
+      paseoHomeRoot: options.paseoHomeRoot,
+      cleanup: options.cleanup,
+      mcpEnabled: true,
+      agentClients: createTestAgentClients({
+        onStartTurn: (prompt) => {
+          prompts.push(typeof prompt === "string" ? prompt : JSON.stringify(prompt));
+        },
+        beforeTurnComplete: async (prompt) => {
+          const text = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
+          if (options.holdPromptPredicate?.(text)) {
+            await new Promise<void>((resolve) => {
+              gates.push(resolve);
+            });
+          }
+        },
+      }),
+    });
+    const wsClient = new DaemonClient({ url: `ws://127.0.0.1:${testDaemon.port}/ws` });
+    await wsClient.connect();
+    const serverId = wsClient.getLastServerInfoMessage()?.serverId;
+    if (!serverId) throw new Error("Expected connected daemon serverId");
+
+    const mcpClients: McpClient[] = [];
+    async function connectAgentMcp(agentId: string): Promise<McpClient> {
+      const client = await createMcpClient(
+        `http://127.0.0.1:${testDaemon.port}/mcp/agents?callerAgentId=${agentId}`,
+        deriveAgentMcpCapability(testDaemon.daemon.agentManager.getMcpAuthToken()!, agentId),
+      );
+      mcpClients.push(client);
+      return client;
+    }
+
+    async function queuePrompt(
+      mcp: McpClient,
+      agentId: string,
+      prompt: string,
+      notifyOnFinish = true,
+    ): Promise<string> {
+      const res = await mcp.callTool({
+        name: "send_agent_prompt",
+        args: { agentId, prompt, activeTurnBehavior: "queue", notifyOnFinish },
+      });
+      expect(res.isError).not.toBe(true);
+      return String(getStructuredContent(res)?.messageId);
+    }
+
+    return {
+      ...testDaemon,
+      // Kept for as long as the daemon's own files, so restarted daemons still find it.
+      workDir: testDaemon.staticDir,
+      wsClient,
+      serverId,
+      prompts,
+      connectAgentMcp,
+      queuePrompt,
+      async stop() {
+        for (const release of gates.splice(0)) release();
+        for (const client of mcpClients) await client.close();
+        await wsClient.close();
+        await testDaemon.close();
+      },
+    };
+  }
+
+  test("live MCP archive/delete notifies subscribed queued callers (including active+queued) and preserves reopen and silence controls", async () => {
+    const env = await openQueuedDaemon({
+      holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
+    });
+    try {
+      const cwd = env.workDir;
+      const createCodex = (title: string) =>
+        env.daemon.agentManager.createAgent({ provider: "codex", cwd, title }, undefined, {
+          workspaceId: undefined,
+        });
+      const [
+        sender,
+        archivedCaller,
+        idleTarget,
+        deleteTarget,
+        optOutTarget,
+        withdrawTarget,
+        heldTarget,
+        cascadeTarget,
+      ] = await Promise.all([
+        createCodex("Caller S"),
+        createCodex("Archived Caller"),
+        createCodex("Idle T"),
+        createCodex("Delete T"),
+        createCodex("OptOut T"),
+        createCodex("Withdraw T"),
+        createCodex("Held T"),
+        createCodex("Cascade T"),
+      ]);
+
+      const senderMcp = await env.connectAgentMcp(sender.id);
+      const archivedCallerMcp = await env.connectAgentMcp(archivedCaller.id);
+
+      // Give deleteTarget a prior completed turn ("Hello world") to verify no prior response leaks.
+      await env.wsClient.sendAgentMessage(deleteTarget.id, "Prior completed work");
+      await expect
+        .poll(() => env.daemon.agentManager.getAgent(deleteTarget.id)?.lifecycle)
+        .toBe("idle");
+      for (const target of [
+        deleteTarget,
+        optOutTarget,
+        withdrawTarget,
+        heldTarget,
+        cascadeTarget,
+      ]) {
+        await env.wsClient.sendAgentMessage(target.id, `HOLD_TURN ${target.id}`);
+        await expect
+          .poll(() => env.daemon.agentManager.getAgent(target.id)?.lifecycle)
+          .toBe("running");
+      }
+
+      // Active create_agent child + two queued follow-ups.
+      const wsRes = await senderMcp.callTool({
+        name: "create_workspace",
+        args: { isolation: "local", path: cwd },
+      });
+      expect(wsRes.isError).not.toBe(true);
+      const childRes = await senderMcp.callTool({
+        name: "create_agent",
+        args: {
+          title: "Child C",
+          provider: "codex/gpt-5.4-mini",
+          workspaceId: String(getStructuredContent(wsRes)?.workspaceId),
+          initialPrompt: "HOLD_TURN child initial",
+          notifyOnFinish: true,
+        },
+      });
+      expect(childRes.isError).not.toBe(true);
+      const childId = String(getStructuredContent(childRes)?.agentId);
+      await expect.poll(() => env.daemon.agentManager.getAgent(childId)?.lifecycle).toBe("running");
+
+      // Silence controls run before the real archive/delete triggers that flush S's notification window.
+      await env.queuePrompt(senderMcp, optOutTarget.id, "OPTOUT_MSG", false);
+      await env.wsClient.archiveAgent(optOutTarget.id);
+
+      const withdrawMsgId = await env.queuePrompt(senderMcp, withdrawTarget.id, "WITHDRAW_MSG");
+      expect(
+        (await env.wsClient.withdrawAgentQueueItem(withdrawTarget.id, withdrawMsgId)).withdrawn,
+      ).toBe(true);
+
+      const heldMsgId = await env.queuePrompt(senderMcp, heldTarget.id, "HELD_MSG");
+      await env.wsClient.cancelAgent(heldTarget.id);
+      await env.daemon.agentManager.closeAgent(heldTarget.id);
+      expect(await env.wsClient.listAgentQueue(heldTarget.id)).toMatchObject({
+        held: true,
+        items: [{ id: heldMsgId }],
+      });
+
+      await env.queuePrompt(archivedCallerMcp, cascadeTarget.id, "ARCHIVED_CALLER_MSG");
+      await env.wsClient.archiveAgent(archivedCaller.id);
+      await env.wsClient.archiveAgent(cascadeTarget.id);
+
+      // Idle quiet-window archive (immediately inside the 2 s quiet window).
+      const idleMsgId = await env.queuePrompt(senderMcp, idleTarget.id, "IDLE_QUIET_MSG");
+      await env.wsClient.archiveAgent(idleTarget.id);
+
+      // Active child + 2 queued follow-ups archived; busy target deleted.
+      const m1 = await env.queuePrompt(senderMcp, childId, "QUEUED_FOLLOW_UP_1");
+      const m2 = await env.queuePrompt(senderMcp, childId, "QUEUED_FOLLOW_UP_2");
+      const deleteMsgId = await env.queuePrompt(senderMcp, deleteTarget.id, "BUSY_DELETE_MSG");
+      await env.wsClient.archiveAgent(childId);
+      await env.wsClient.deleteAgent(deleteTarget.id);
+
+      // Exactly 5 notices: Child C active turn + m1 + m2 + idleMsgId + deleteMsgId.
+      await expect
+        .poll(() => extractNotifications(env.prompts).length, { timeout: 10_000 })
+        .toBe(5);
+      await expect.poll(() => readStoredMessageIds(env.paseoHome)).toEqual([heldMsgId]);
+
+      const notifications = extractNotifications(env.prompts);
+      expect(notifications.some((n) => n.text.includes(`Agent ${childId} (Child C)`))).toBe(true);
+      for (const [targetId, msgId, verb] of [
+        [childId, m1, "archived"],
+        [childId, m2, "archived"],
+        [idleTarget.id, idleMsgId, "archived"],
+        [deleteTarget.id, deleteMsgId, "deleted"],
+      ] as const) {
+        const notice = notifications.find((n) => n.text.includes(`(${msgId})`));
+        expect(notice).toMatchObject({
+          source: { kind: "agent-notification", agentId: targetId, event: "closed" },
+          text: `Agent ${targetId} was ${verb} before your queued message (${msgId}) was delivered.\n\nServer: ${env.serverId}`,
+        });
+        expect(notice?.text).not.toContain("<agent-response>");
+        expect(notice?.text).not.toContain("Hello world");
+      }
+
+      expect((await env.daemon.agentStorage.get(archivedCaller.id))?.archivedAt).not.toBeNull();
+      expect(env.daemon.agentManager.getAgent(archivedCaller.id)).toBeNull();
+
+      // Reopen Child C with fresh work: dropped prompts must not replay and S gets no extra notice.
+      await env.wsClient.sendAgentMessage(childId, "FRESH_REOPEN_WORK");
+      await expect.poll(() => hasPrompt(env.prompts, "FRESH_REOPEN_WORK")).toBe(true);
+      await expect.poll(() => env.daemon.agentManager.getAgent(childId)?.lifecycle).toBe("idle");
+      expect(hasPrompt(env.prompts, "QUEUED_FOLLOW_UP_1")).toBe(false);
+      expect(hasPrompt(env.prompts, "IDLE_QUIET_MSG")).toBe(false);
+      expect(extractNotifications(env.prompts)).toHaveLength(5);
+    } finally {
+      await env.stop();
+    }
+  }, 30_000);
+
+  test("restored queued subscription delivers closed notice when target is archived after daemon restart", async () => {
+    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-queued-restart-"));
+    let targetId = "";
+    let messageId = "";
+    const first = await openQueuedDaemon({
+      paseoHomeRoot,
+      cleanup: false,
+      holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
+    });
+    try {
+      const sender = await first.daemon.agentManager.createAgent(
+        { provider: "codex", cwd: first.workDir, title: "Caller S" },
+        undefined,
+        { workspaceId: undefined },
+      );
+      const target = await first.daemon.agentManager.createAgent(
+        { provider: "codex", cwd: first.workDir, title: "Target Restart" },
+        undefined,
+        { workspaceId: undefined },
+      );
+      targetId = target.id;
+
+      await first.wsClient.sendAgentMessage(targetId, "HOLD_TURN before restart");
+      await expect
+        .poll(() => first.daemon.agentManager.getAgent(targetId)?.lifecycle)
+        .toBe("running");
+
+      const senderMcp = await first.connectAgentMcp(sender.id);
+      messageId = await first.queuePrompt(senderMcp, targetId, "QUEUED_ACROSS_RESTART");
+      await first.wsClient.cancelAgent(targetId);
+      expect((await first.wsClient.listAgentQueue(targetId)).held).toBe(true);
+    } finally {
+      await first.stop();
+    }
+
+    const second = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    try {
+      expect(await second.wsClient.listAgentQueue(targetId)).toMatchObject({
+        held: true,
+        items: [{ id: messageId }],
+      });
+      await second.wsClient.archiveAgent(targetId);
+
+      await expect
+        .poll(() => extractNotifications(second.prompts).length, { timeout: 10_000 })
+        .toBe(1);
+      expect(extractNotifications(second.prompts)[0]).toMatchObject({
+        source: { kind: "agent-notification", agentId: targetId, event: "closed" },
+        text: `Agent ${targetId} was archived before your queued message (${messageId}) was delivered.\n\nServer: ${second.serverId}`,
+      });
+      await expect.poll(() => readStoredMessageIds(second.paseoHome)).toEqual([]);
+    } finally {
+      await second.stop();
+    }
+  }, 30_000);
+
+  test("persisted archivedQueueIds prevents stale idle and Stop-held replay after failed SQLite clear across restart while preserving post-archive sends and paseo.db recreation", async () => {
+    const paseoHomeRoot = await mkdtemp(path.join(os.tmpdir(), "paseo-archive-ids-restart-"));
+    let idleTargetId = "";
+    let heldTargetId = "";
+    let otherTargetId = "";
+    let senderId = "";
+    let preIdleId = "";
+    let preHeldId = "";
+    let postArchiveId = "";
+    let unrelatedId = "";
+    let paseoHome = "";
+
+    const first = await openQueuedDaemon({
+      paseoHomeRoot,
+      cleanup: false,
+      holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
+    });
+    try {
+      paseoHome = first.paseoHome;
+      const cwd = first.workDir;
+      const createCodex = (title: string) =>
+        first.daemon.agentManager.createAgent({ provider: "codex", cwd, title }, undefined, {
+          workspaceId: undefined,
+        });
+      const [sender, idleTarget, heldTarget, otherTarget] = await Promise.all([
+        createCodex("Caller S"),
+        createCodex("Idle Archived T"),
+        createCodex("Held Archived T"),
+        createCodex("Other Active T"),
+      ]);
+      senderId = sender.id;
+      idleTargetId = idleTarget.id;
+      heldTargetId = heldTarget.id;
+      otherTargetId = otherTarget.id;
+
+      await first.wsClient.sendAgentMessage(heldTargetId, "HOLD_TURN held target");
+      await expect
+        .poll(() => first.daemon.agentManager.getAgent(heldTargetId)?.lifecycle)
+        .toBe("running");
+      await first.wsClient.sendAgentMessage(otherTargetId, "HOLD_TURN other target");
+      await expect
+        .poll(() => first.daemon.agentManager.getAgent(otherTargetId)?.lifecycle)
+        .toBe("running");
+
+      const senderMcp = await first.connectAgentMcp(senderId);
+
+      // Fault real SQLite DELETE on agent_message_queue_items for idleTarget and heldTarget.
+      const faultDb = openDaemonDatabase({
+        path: path.join(paseoHome, "paseo.db"),
+        modules: [agentMessageQueueSchema],
+        logger: pino({ level: "silent" }),
+      });
+      try {
+        faultDb.write((sql) => {
+          sql.exec(
+            `CREATE TRIGGER block_archive_clear BEFORE DELETE ON agent_message_queue_items
+             WHEN OLD.recipient_id IN ('${idleTargetId}', '${heldTargetId}')
+             BEGIN SELECT RAISE(ABORT, 'SQLITE_BUSY_TEST'); END;`,
+          );
+        });
+      } finally {
+        faultDb.close();
+      }
+
+      // Archive idleTarget immediately inside the 2 s quiet window; archive heldTarget after Stop-hold.
+      preIdleId = await first.queuePrompt(senderMcp, idleTargetId, "STALE_PRE_IDLE");
+      await first.wsClient.archiveAgent(idleTargetId);
+
+      preHeldId = await first.queuePrompt(senderMcp, heldTargetId, "STALE_PRE_HELD");
+      await first.wsClient.cancelAgent(heldTargetId);
+      await first.wsClient.archiveAgent(heldTargetId);
+
+      // Both live closed notifications settle and clear finish-subscriptions.json despite SQLite fault.
+      await expect
+        .poll(() => extractNotifications(first.prompts).length, { timeout: 10_000 })
+        .toBe(2);
+      expect(extractNotifications(first.prompts).every((n) => n.source?.event === "closed")).toBe(
+        true,
+      );
+      await expect.poll(() => readStoredMessageIds(paseoHome)).toEqual([]);
+
+      // AgentManager persisted archivedQueueIds on both records despite the SQLite clear failure.
+      expect((await first.daemon.agentStorage.get(idleTargetId))?.archivedQueueIds).toEqual([
+        preIdleId,
+      ]);
+      expect((await first.daemon.agentStorage.get(heldTargetId))?.archivedQueueIds).toEqual([
+        preHeldId,
+      ]);
+
+      // Queue an unrelated Stop-held message on otherTarget first, then an intentionally new
+      // post-archive send to idleTarget right before shutdown so it stays queued across restart.
+      unrelatedId = await first.queuePrompt(senderMcp, otherTargetId, "UNRELATED_ACTIVE_MSG");
+      await first.wsClient.cancelAgent(otherTargetId);
+      postArchiveId = await first.queuePrompt(
+        senderMcp,
+        idleTargetId,
+        "INTENTIONAL_POST_ARCHIVE",
+        false,
+      );
+    } finally {
+      await first.stop();
+    }
+
+    // Remove the fault trigger before restart (simulating transient SQLite failure now recovered).
+    const clearTriggerDb = openDaemonDatabase({
+      path: path.join(paseoHome, "paseo.db"),
+      modules: [agentMessageQueueSchema],
+      logger: pino({ level: "silent" }),
+    });
+    try {
+      const remainingBeforeRestart = clearTriggerDb.read((sql) =>
+        sql.all<{ recipient_id: string; id_json: string }>(
+          "SELECT recipient_id, id_json FROM agent_message_queue_items WHERE recipient_id IN (?, ?) ORDER BY seq ASC",
+          idleTargetId,
+          heldTargetId,
+        ),
+      );
+      expect(remainingBeforeRestart.map((row) => JSON.parse(row.id_json))).toEqual(
+        expect.arrayContaining([preIdleId, preHeldId]),
+      );
+      clearTriggerDb.write((sql) => sql.exec("DROP TRIGGER IF EXISTS block_archive_clear;"));
+    } finally {
+      clearTriggerDb.close();
+    }
+
+    // Restart 1: stale pre-archive idle + held rows are purged; post-archive and unrelated survive.
+    const second = await openQueuedDaemon({
+      paseoHomeRoot,
+      cleanup: false,
+      holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
+    });
+    try {
+      await expect.poll(() => hasPrompt(second.prompts, "INTENTIONAL_POST_ARCHIVE")).toBe(true);
+      expect(hasPrompt(second.prompts, "STALE_PRE_IDLE")).toBe(false);
+      expect(hasPrompt(second.prompts, "STALE_PRE_HELD")).toBe(false);
+
+      // Startup self-cleaned archivedQueueIds once SQLite purge succeeded.
+      expect(
+        (await second.daemon.agentStorage.get(idleTargetId))?.archivedQueueIds,
+      ).toBeUndefined();
+      expect(
+        (await second.daemon.agentStorage.get(heldTargetId))?.archivedQueueIds,
+      ).toBeUndefined();
+
+      // Reopen heldTarget with fresh work: stale Stop-held row must not replay.
+      await second.wsClient.sendAgentMessage(heldTargetId, "FRESH_REOPEN_AFTER_FAULT");
+      await expect.poll(() => hasPrompt(second.prompts, "FRESH_REOPEN_AFTER_FAULT")).toBe(true);
+      await expect
+        .poll(() => second.daemon.agentManager.getAgent(heldTargetId)?.lifecycle)
+        .toBe("idle");
+      expect(hasPrompt(second.prompts, "STALE_PRE_HELD")).toBe(false);
+
+      // Unrelated queue on otherTarget stayed intact; zero duplicate closure notices fired.
+      expect(await second.wsClient.listAgentQueue(otherTargetId)).toMatchObject({
+        held: true,
+        items: [{ id: unrelatedId }],
+      });
+      expect(extractNotifications(second.prompts)).toEqual([]);
+      expect(postArchiveId).toBeTruthy();
+    } finally {
+      await second.stop();
+    }
+
+    // Simulate recreating paseo.db while agent JSON survives (even with stale archivedQueueIds on disk):
+    // new work getting seq = 1 in the fresh DB must NOT be discarded on restart.
+    await rm(path.join(paseoHome, "paseo.db"), { force: true });
+    await rm(path.join(paseoHome, "paseo.db-wal"), { force: true });
+    await rm(path.join(paseoHome, "paseo.db-shm"), { force: true });
+
+    const third = await openQueuedDaemon({
+      paseoHomeRoot,
+      cleanup: false,
+      holdPromptPredicate: (text) => text.includes("HOLD_TURN"),
+    });
+    try {
+      await third.daemon.agentStorage.setArchivedQueueIds(heldTargetId, [preHeldId]);
+      await third.wsClient.sendAgentMessage(senderId, "wake caller after db recreate");
+      await expect.poll(() => third.daemon.agentManager.getAgent(senderId)?.lifecycle).toBe("idle");
+      await third.wsClient.sendAgentMessage(heldTargetId, "HOLD_TURN before db recreate restart");
+      await expect
+        .poll(() => third.daemon.agentManager.getAgent(heldTargetId)?.lifecycle)
+        .toBe("running");
+      const senderMcp3 = await third.connectAgentMcp(senderId);
+      await third.queuePrompt(senderMcp3, heldTargetId, "FRESH_AFTER_DB_RECREATE", false);
+    } finally {
+      await third.stop();
+    }
+
+    const fourth = await openQueuedDaemon({ paseoHomeRoot, cleanup: true });
+    try {
+      await expect.poll(() => hasPrompt(fourth.prompts, "FRESH_AFTER_DB_RECREATE")).toBe(true);
+      expect(hasPrompt(fourth.prompts, "STALE_PRE_HELD")).toBe(false);
+    } finally {
+      await fourth.stop();
+    }
+  }, 45_000);
 });

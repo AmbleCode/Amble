@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useMemo, useCallback, useState, type ReactNode } from "react";
 import { Text, View, type ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -224,7 +225,6 @@ export const SidebarWorkspaceRowContent = memo(function SidebarWorkspaceRowConte
           </View>
           <View style={metaWrapperStyle}>
             <WorkspaceMetaRow
-              backdrop={backdrop}
               currentBranch={workspace.currentBranch}
               projectName={leadingProjectName}
               hostBadge={hostBadge ?? null}

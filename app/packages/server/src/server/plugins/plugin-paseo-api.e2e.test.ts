@@ -294,7 +294,10 @@ test("password-protected config reload preserves startup auth and session constr
       () => client.reloadDaemonConfig(),
     );
     expect(reloaded.appliedPaths).toContain("daemon.browserTools.enabled");
-    expect(blockingMs).toBeLessThan(50);
+    // The helper charges thread CPU, which includes a major GC pause landing
+    // inside the callback (130 ms wall / 67 ms CPU on a loaded CI runner). A
+    // synchronous config or disk read in the reload path would still exceed this.
+    expect(blockingMs).toBeLessThan(100);
     expect((await client.getDaemonConfig()).config.browserTools.enabled).toBe(true);
     // A new physical session uses ready daemon state; corrupt config is reported only by an explicit read.
     await writeFile(configPath, "invalid JSON");

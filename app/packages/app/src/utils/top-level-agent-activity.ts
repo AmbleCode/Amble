@@ -26,6 +26,7 @@ function ownBucket(agent: Agent): SidebarStateBucket {
     pendingPermissionCount: agent.pendingPermissions.length,
     requiresAttention: agent.requiresAttention,
     attentionReason: agent.attentionReason ?? null,
+    backgroundWork: agent.backgroundWork,
   });
 }
 

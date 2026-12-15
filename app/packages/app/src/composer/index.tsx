@@ -263,7 +263,11 @@ import { PluginResourceAttachmentPill, usePluginAttachmentPicker } from "@/plugi
 import { generateMessageId } from "@/types/stream";
 import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
 import { SideAnswerCard } from "./side-answer-card";
-import { TagReceipts, useComposerTags } from "@/features/agent-session/bots/mentions";
+import {
+  DelegateControl,
+  TagReceipts,
+  useComposerTags,
+} from "@/features/agent-session/bots/mentions";
 import { parseSideQuestionText, readSideAnswer } from "./side-question";
 import { keepSideAnswer, useSideAnswer } from "@/features/queueing/side-questions";
 import { expandHatchCommand } from "./hatch-command";
@@ -3452,6 +3456,9 @@ function ComposerContentImpl({
               <SideAnswerCard value={sideAnswer.value} onDismiss={sideAnswer.dismiss} />
             ) : null}
             {!isFullscreen && <TagReceipts serverId={serverId} agentId={agentId} />}
+            {!isFullscreen && (
+              <DelegateControl serverId={serverId} agentId={agentId} enabled={canTag} />
+            )}
 
             <ComposerAutocompleteBinding
               text={textSource}

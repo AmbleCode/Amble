@@ -26,6 +26,12 @@ export interface PromptResponder {
   owner: boolean;
 }
 
+/** What the answering session says about itself, passed on to the other host prompts. */
+export interface ForwardedResponder extends PromptResponder {
+  person?: boolean;
+  mayPublish?(projectId: string, cwd: string): Promise<boolean>;
+}
+
 function accessPrompt(
   provider: AgentProvider,
   event: Extract<AppAccessEvent, { type: "requested" }>,
@@ -133,7 +139,7 @@ export function connectComputerUsePrompts(deps: {
     agentId: string,
     requestId: string,
     response: AgentPermissionResponse,
-    responder: PromptResponder,
+    responder: ForwardedResponder,
   ): Promise<AgentPermissionResponse | null>;
 }): (agentId: string, event: AppAccessEvent) => void {
   deps.manager.setSitePromptResponder(async (agentId, requestId, response, responder) => {
@@ -145,7 +151,8 @@ export function connectComputerUsePrompts(deps: {
       response,
       answered,
     );
-    return handled ?? deps.otherwise(agentId, requestId, response, answered);
+    // Other prompts keep the session's own facts about who answered; `owner` is normalized.
+    return handled ?? deps.otherwise(agentId, requestId, response, { ...responder, ...answered });
   });
   return createAppAccessPromptBridge(deps.manager);
 }

@@ -34,41 +34,44 @@ async function registerOnPrimary(secondaryPort: number): Promise<() => Promise<v
   };
 }
 
-for (const mode of ["routed only", "direct and routed"] as const) {
-  test(`a host reached through another host (${mode}) lists its workspaces`, async ({ page }) => {
-    const secondaryHost = await startIsolatedHostDaemon(`second-host-${mode.replace(/ /g, "-")}`);
-    let secondary: SeededWorkspace | null = null;
-    let unregister: (() => Promise<void>) | null = null;
-    try {
-      secondary = await seedWorkspace({
-        repoPrefix: "second-host-routed-",
-        title: "Routed ws",
-        port: secondaryHost.port,
-      });
-      unregister = await registerOnPrimary(secondaryHost.port);
-      const secondaryRow = page.getByTestId(
-        `sidebar-workspace-row-${secondaryHost.serverId}:${secondary.workspaceId}`,
-      );
-      await gotoAppShell(page);
-      if (mode === "direct and routed") {
-        await addConnectedHostAndReload(page, {
-          serverId: secondaryHost.serverId,
-          label: "Second computer",
-          port: secondaryHost.port,
-        });
-      }
-      await waitForSidebarHydration(page);
-      await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
-      await reloadPreservingHostRegistry(page);
-      await waitForSidebarHydration(page);
-      await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
-    } finally {
-      await secondary?.cleanup().catch(() => undefined);
-      await unregister?.().catch(() => undefined);
-      await secondaryHost.close().catch(() => undefined);
-    }
-  });
-}
+test("a computer registered on a connected host is not reached through it", async ({ page }) => {
+  const secondaryHost = await startIsolatedHostDaemon("second-host-not-borrowed");
+  let secondary: SeededWorkspace | null = null;
+  let unregister: (() => Promise<void>) | null = null;
+  try {
+    secondary = await seedWorkspace({
+      repoPrefix: "second-host-unborrowed-",
+      title: "Other computer ws",
+      port: secondaryHost.port,
+    });
+    unregister = await registerOnPrimary(secondaryHost.port);
+    const secondaryRow = page.getByTestId(
+      `sidebar-workspace-row-${secondaryHost.serverId}:${secondary.workspaceId}`,
+    );
+    await gotoAppShell(page);
+    await waitForSidebarHydration(page);
+    await expect(secondaryRow).toHaveCount(0);
+
+    // Its own connection from this device is the only way in.
+    await addConnectedHostAndReload(page, {
+      serverId: secondaryHost.serverId,
+      label: "Second computer",
+      port: secondaryHost.port,
+    });
+    await waitForSidebarHydration(page);
+    await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
+    await reloadPreservingHostRegistry(page);
+    await waitForSidebarHydration(page);
+    await expect(secondaryRow).toBeVisible({ timeout: 45_000 });
+    const registry = await page.evaluate(() => localStorage.getItem("@paseo:daemon-registry"));
+    expect(registry).toContain(secondaryHost.serverId);
+    expect(registry).not.toContain('"routed"');
+  } finally {
+    await secondary?.cleanup().catch(() => undefined);
+    await unregister?.().catch(() => undefined);
+    await secondaryHost.close().catch(() => undefined);
+  }
+});
 
 // A saved directory can hold a host's sync checkpoint without the project rows it describes (seen
 // on an installed 0.2.2 desktop for two owner LAN computers). The host still runs, so it answers

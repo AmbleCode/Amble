@@ -37,6 +37,7 @@ export function PageCard({
   const ports = useMemo(() => (serverId ? createArtifactsPorts(serverId) : null), [serverId]);
   const [open, setOpen] = useState<OpenPage | null>(null);
   const [failed, setFailed] = useState(false);
+  const [removed, setRemoved] = useState(false);
   const [reading, setReading] = useState(false);
   const [reloads, setReloads] = useState(0);
   const attempt = useRef(0);
@@ -44,6 +45,7 @@ export function PageCard({
   const load = useCallback(async () => {
     if (!ports) {
       setOpen(null);
+      setRemoved(false);
       setFailed(true);
       setReading(false);
       return;
@@ -54,11 +56,19 @@ export function PageCard({
     const result = await sendArtifactsAction(ports, { op: "get", artifactId: value.artifactId });
     if (current !== attempt.current) return;
     setReading(false);
+    if (result?.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+      setOpen(null);
+      setFailed(false);
+      setRemoved(true);
+      return;
+    }
     if (result?.kind !== "artifact") {
       setOpen(null);
+      setRemoved(false);
       setFailed(true);
       return;
     }
+    setRemoved(false);
     setOpen({ artifact: result.artifact, version: result.version });
   }, [ports, value.artifactId]);
 
@@ -87,11 +97,21 @@ export function PageCard({
             </Text>
           ) : null}
         </View>
-        <Button variant="ghost" size="sm" loading={reading} onPress={reload}>
-          {t("artifactsLibrary.pageReload")}
-        </Button>
+        {removed ? null : (
+          <Button variant="ghost" size="sm" loading={reading} onPress={reload}>
+            {t("artifactsLibrary.pageReload")}
+          </Button>
+        )}
       </View>
-      {!ports || failed ? (
+      {removed ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={styles.hint}
+          testID="bot-generative-page-unavailable"
+        >
+          {t("artifactsLibrary.unavailable")}
+        </Text>
+      ) : !ports || failed ? (
         <Text accessibilityRole="alert" style={styles.hint}>
           {t("artifactsLibrary.publishedOpenFailed")}
         </Text>

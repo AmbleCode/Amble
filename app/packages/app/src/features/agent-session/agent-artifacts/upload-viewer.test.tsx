@@ -350,4 +350,19 @@ describe("agent artifact viewer", () => {
     renderSheet(workspaceArtifact("report.pdf", "application/octet-stream"));
     expect(screen.getByTestId("agent-artifact-upload-download")).toBeTruthy();
   });
+
+  it("shows a calm no-longer-available state when the preview finds the artifact gone", () => {
+    mocks.preview.mockReturnValue({ status: "unavailable" });
+    renderSheet(workspaceArtifact("report.pdf", "application/pdf"));
+    expect(screen.getByTestId("agent-artifact-upload-unavailable").textContent).toBe(
+      "This artifact is no longer available.",
+    );
+    expect(screen.queryByTestId("agent-artifact-upload-download")).toBeNull();
+  });
+
+  it("shows the same calm state for an artifact the host already marked missing", () => {
+    renderSheet({ ...workspaceArtifact("gone.pdf", "application/pdf"), unavailable: true });
+    expect(screen.getByText("This artifact is no longer available.")).toBeTruthy();
+    expect(screen.queryByTestId("agent-artifact-upload-download")).toBeNull();
+  });
 });

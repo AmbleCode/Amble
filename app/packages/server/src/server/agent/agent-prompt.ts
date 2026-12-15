@@ -610,6 +610,7 @@ async function sendPromptWithDelivery(
           ...send.runOptions,
           routingEntryBlocked: joined.routingEntryBlocked,
           goalUserRequest: goalRequestSource(send.runOptions, source),
+          // Queued text riding along may not be the person's.
           ...(send.taskMode ? { taskMode: send.taskMode } : {}),
           ...(assertMessageAuthority ? { assertAdmissionCurrent: assertMessageAuthority } : {}),
           ...(joined.messageId ? { clientMessageId: joined.messageId } : {}),

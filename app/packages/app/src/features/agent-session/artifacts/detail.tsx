@@ -36,6 +36,7 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
   const [isReading, setIsReading] = useState(false);
   const [open, setOpen] = useState<OpenArtifact | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const [busy, setBusy] = useState<ArtifactActionName | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -63,12 +64,19 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       });
       if (!mounted.current || attempt !== reading.current) return;
       setIsReading(false);
+      if (result?.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        setOpen(null);
+        setOpenError(null);
+        setUnavailable(true);
+        return;
+      }
       if (result?.kind !== "artifact") {
         setOpenError(
           result?.kind === "error" ? result.message : t("artifactsLibrary.publishedOpenFailed"),
         );
         return;
       }
+      setUnavailable(false);
       setOpen((previous) => ({
         artifact: result.artifact,
         // The host sends the stored version list; an older host sends only the one.
@@ -110,6 +118,12 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       }
       if (result?.kind === "deleted") {
         onDeleted();
+        return;
+      }
+      if (result?.kind === "error" && result.code === "ARTIFACTS_NOT_FOUND") {
+        setOpen(null);
+        setUnavailable(true);
+        onChanged();
         return;
       }
       setActionError(
@@ -178,6 +192,14 @@ export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: Arti
       cancelDelete,
     ],
   );
+  if (unavailable)
+    return (
+      <View style={styles.status} testID="published-artifact-unavailable">
+        <Text accessibilityLiveRegion="polite" style={styles.message}>
+          {t("artifactsLibrary.unavailable")}
+        </Text>
+      </View>
+    );
   if (!open)
     return (
       problem ?? (

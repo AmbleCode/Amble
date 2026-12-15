@@ -571,6 +571,47 @@ test("projects the bot mascot away for clients without the pet library", async (
   expect((await run(true)).mascot).toBe("mypet:abc");
 });
 
+// COMPAT(botHandoffNote): a bot's hand-off note is projected away for clients that predate it.
+test("projects the bot hand-off note away for clients without it", async () => {
+  const document = {
+    version: 1,
+    bots: [
+      {
+        id: "b",
+        name: "B",
+        instructions: "",
+        spaceId: null,
+        handoffNote: "Draft launches",
+      },
+    ],
+    spaces: [],
+    projects: [],
+    chats: [],
+  };
+  const run = async (supported: boolean) => {
+    const emit = vi.fn();
+    const handler = createBotsSessionHandler({
+      services: {
+        bots: { execute: async () => ({ type: "document", generation: 1, document }) },
+      } as unknown as BotsSessionServices,
+      ownerAllowed: () => true,
+      supports: (feature) => feature === "botHandoffNote" && supported,
+      callerId: () => "owner-device",
+      authorizeAgent: async () => true,
+      signal: () => new AbortController().signal,
+      emit,
+    });
+    await handler.dispatch({
+      type: "bot.bots.request",
+      requestId: "r",
+      request: { action: "get" },
+    } as SessionInboundMessage);
+    return emit.mock.calls[0]![0].payload.result.document.bots[0];
+  };
+  expect(await run(false)).not.toHaveProperty("handoffNote");
+  expect((await run(true)).handoffNote).toBe("Draft launches");
+});
+
 test("the pet library is owner only and answers with a typed error", async () => {
   const emit = vi.fn();
   const execute = vi.fn(async () => ({ type: "list", pets: [] }));

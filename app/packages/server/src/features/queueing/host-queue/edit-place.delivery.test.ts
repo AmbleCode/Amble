@@ -13,7 +13,7 @@ test("an edited message goes back where it was, or to the end once that row left
     store: createMemoryAgentMessageQueueStore(),
     paseoHome: home,
     isRunning: () => true,
-    recipientStatus: async () => "active",
+    recipientStatus: async () => ({ status: "active" }),
     subscribe: () => () => {},
     dispatch: async () => "turn_started",
     onError: (error) => {
