@@ -459,13 +459,14 @@ test("mobile navigation opens More and launches New from the dock", async () => 
     container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
     document.body.style.margin = "0";
     await expect.element(page.getByTestId("sidebar-dots")).toBeVisible();
-    await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Home");
+    await expect.element(page.getByTestId("sidebar-home")).toHaveTextContent("Home");
+    await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
     await page.getByTestId("sidebar-more").click();
-    await expect.element(page.getByTestId("sidebar-add-project")).toBeVisible();
+    await expect.element(page.getByTestId("sidebar-more-add-project")).toBeVisible();
     await expect.element(page.getByTestId("sidebar-more-display")).toBeVisible();
     // At this width the menu opens as a popover, which Escape closes.
     await userEvent.keyboard("{Escape}");
-    await expect.element(page.getByTestId("sidebar-add-project")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("sidebar-more-add-project")).not.toBeInTheDocument();
     await page.getByTestId("sidebar-global-new-workspace").click();
     expect(mocks.presses).toEqual(["close", "new-workspace"]);
   } finally {

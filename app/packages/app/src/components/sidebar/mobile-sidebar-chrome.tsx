@@ -56,6 +56,7 @@ import { useOpenSidebarUsage } from "@/usage/sidebar-item";
 import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { hexColorWithAlpha } from "@/utils/color";
 import { buildSettingsSectionRoute } from "@/utils/host-routes";
+import { SidebarAddProjectButton } from "./add-project-button";
 import { SidebarDisplayPreferencesMenu } from "./display-preferences/menu";
 import { SidebarHelpMenuItems } from "./sidebar-help-menu";
 import { RecentProjectsHold } from "./phone/recent-projects-hold";
@@ -196,7 +197,8 @@ export function MobileSidebarDock({
   settingsLabel,
   target,
   theme,
-}: Omit<ChromeProps, "closeLabel">) {
+  onOpenMore,
+}: Omit<ChromeProps, "closeLabel"> & { onOpenMore?: () => void }) {
   const { t } = useTranslation();
   const actions = useSidebarNavActions();
   const { items } = useSidebarNavItems("header");
@@ -251,6 +253,18 @@ export function MobileSidebarDock({
         >
           <Settings size={21} color={theme.colors.foreground} />
         </PressHighlight>
+        {onOpenMore ? (
+          <PressHighlight
+            accessibilityRole="button"
+            accessibilityLabel={t("sidebar.mobile.more", { defaultValue: "More" })}
+            testID="sidebar-dock-more"
+            onPress={onOpenMore}
+            style={iconStyle}
+            highlightStyle={styles.pillPressed}
+          >
+            <MoreHorizontal size={21} color={theme.colors.foreground} />
+          </PressHighlight>
+        ) : null}
       </GlassPill>
       {showNew && (
         <RecentProjectsHold onBeforeNavigate={closeSidebar}>
@@ -288,7 +302,12 @@ export function MobileSidebarNavigation({
   handleAddHost,
   handleOpenHostSettings,
   hostsLabel,
+  moreOpen: controlledMoreOpen,
+  onMoreOpenChange,
 }: Pick<ChromeProps, "closeSidebar" | "closeLabel" | "target" | "theme"> & {
+  /** The dock's More button and the More row open the same sheet when the parent holds the state. */
+  moreOpen?: boolean;
+  onMoreOpenChange?: (open: boolean) => void;
   handleOpenProject: () => void;
   handleImportSession: () => void;
   handleAddHost: () => void;
@@ -296,7 +315,9 @@ export function MobileSidebarNavigation({
   hostsLabel: string;
 }) {
   const { t } = useTranslation();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [localMoreOpen, setLocalMoreOpen] = useState(false);
+  const moreOpen = controlledMoreOpen ?? localMoreOpen;
+  const setMoreOpen = onMoreOpenChange ?? setLocalMoreOpen;
   // A plugin row's popover lands here once the More sheet holding the row has gone.
   const navigationRef = useRef<View | null>(null);
   const [displayOpen, setDisplayOpen] = useState(false);
@@ -308,7 +329,9 @@ export function MobileSidebarNavigation({
   const counts = useActivityCounts();
   const openUsage = useOpenSidebarUsage();
   const bots = actions.dots;
-  const homeLabel = t("sidebar.mobile.home", { defaultValue: "Home" });
+  const BotsIcon = bots.icon;
+  const newWorkspace = actions["new-workspace"];
+  const homeLabel = t("quickAccess.home");
   const moreLabel = t("sidebar.mobile.more", { defaultValue: "More" });
   const helpLabel = t("sidebar.help.trigger");
   const pages = useMemo(
@@ -332,7 +355,8 @@ export function MobileSidebarNavigation({
     },
     [closeSidebar],
   );
-  // Home opens the Bots home, as the first phone row did before it was named Home.
+  // Home opens New Chat, as the Quick Access Bar's Home does; Bots keeps its own destination.
+  const openHome = useCallback(() => leave(newWorkspace.onPress), [leave, newWorkspace]);
   const openBots = useCallback(() => leave(bots.onPress), [bots, leave]);
 
   const openDisplay = useCallback(() => setDisplayOpen(true), []);
@@ -340,7 +364,7 @@ export function MobileSidebarNavigation({
     () => leave(() => useKeyboardShortcutsStore.getState().setCommandCenterOpen(true, "archived")),
     [leave],
   );
-  const closeMore = useCallback(() => setMoreOpen(false), []);
+  const closeMore = useCallback(() => setMoreOpen(false), [setMoreOpen]);
   const openAccount = useCallback(
     () => leave(() => router.push(buildSettingsSectionRoute("account"))),
     [leave],
@@ -386,22 +410,20 @@ export function MobileSidebarNavigation({
       accessibilityLabel={t("sidebar.actions.navigation")}
     >
       <View style={styles.firstRow}>
-        {visibleBots ? (
-          <PressHighlight
-            accessibilityRole="button"
-            accessibilityState={bots.isActive ? selectedBot : unselectedBot}
-            testID={bots.testID}
-            onPress={openBots}
-            style={styles.primaryRow}
-            highlightStyle={styles.rowPressed}
-          >
-            <House size={24} color={theme.colors.foreground} />
-            <Text style={styles.primaryLabel}>{homeLabel}</Text>
-          </PressHighlight>
-        ) : (
-          <View style={styles.grow} />
-        )}
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityState={newWorkspace.isActive ? selectedBot : unselectedBot}
+          testID="sidebar-home"
+          onPress={openHome}
+          style={styles.primaryRow}
+          highlightStyle={styles.rowPressed}
+        >
+          <House size={24} color={theme.colors.foreground} />
+          <Text style={styles.primaryLabel}>{homeLabel}</Text>
+        </PressHighlight>
         <GlassPill theme={theme} target={target} reduceTransparency={reduceTransparency}>
+          <SidebarDisplayPreferencesMenu />
+          <SidebarAddProjectButton />
           <PressHighlight
             accessibilityRole="button"
             accessibilityLabel={closeLabel}
@@ -415,6 +437,19 @@ export function MobileSidebarNavigation({
           </PressHighlight>
         </GlassPill>
       </View>
+      {visibleBots ? (
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityState={bots.isActive ? selectedBot : unselectedBot}
+          testID={bots.testID}
+          onPress={openBots}
+          style={styles.primaryRow}
+          highlightStyle={styles.rowPressed}
+        >
+          <BotsIcon size={24} color={theme.colors.foreground} />
+          <Text style={styles.primaryLabel}>{bots.label}</Text>
+        </PressHighlight>
+      ) : null}
       <MenuRoot compactMode="sheet" open={moreOpen} onOpenChange={setMoreOpen}>
         <MenuTrigger accessibilityLabel={moreLabel} testID="sidebar-more" style={moreTriggerStyle}>
           <MoreHorizontal size={24} color={theme.colors.foreground} />
@@ -474,7 +509,7 @@ export function MobileSidebarNavigation({
             {t("sidebar.display.heading")}
           </MenuItem>
           <MenuItem
-            testID="sidebar-add-project"
+            testID="sidebar-more-add-project"
             leading={controls.add}
             onSelect={handleOpenProject}
           >

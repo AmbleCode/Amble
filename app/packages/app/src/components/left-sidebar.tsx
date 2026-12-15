@@ -470,6 +470,8 @@ function MobileSidebar({
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const blurTarget = useRef<View>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const openMore = useCallback(() => setMoreOpen(true), []);
   const gutter = width <= 360 ? 16 : 20;
   const hasActiveHostFilter = useSidebarViewStore((state) => state.hostFilters.length > 0);
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture();
@@ -511,6 +513,8 @@ function MobileSidebar({
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}
           hostsLabel={labels.hosts}
+          moreOpen={moreOpen}
+          onMoreOpenChange={setMoreOpen}
         />
         <BlurTargetView ref={blurTarget} style={styles.sidebarContent}>
           <SidebarViewSlot dismiss={handleWorkspacePress}>
@@ -551,6 +555,7 @@ function MobileSidebar({
           handleSettings={handleSettings}
           settingsLabel={labels.settings}
           target={blurTarget}
+          onOpenMore={openMore}
         />
       </View>
     </MobilePanelOverlay>
@@ -866,7 +871,7 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
           </Text>
         </Pressable>
       </View>
-      <SectionHeaderActions />
+      {mobile ? null : <SectionHeaderActions />}
     </View>
   );
 }
