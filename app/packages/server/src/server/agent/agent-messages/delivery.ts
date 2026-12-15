@@ -202,13 +202,19 @@ export class QueuedModeActorUnverifiedError extends Error {
 }
 /** The messages an error concerns. */
 type ErrorContext = Pick<DispatchRequest, "recipientId" | "messageIds">;
+export type RecipientStartupStatus =
+  | { status: "deleted" }
+  | { status: "active" | "archived"; clearedMessageIds?: readonly string[] };
+
 interface Dependencies {
   /** Holds every admitted message until the provider takes it. */
   store: AgentMessageQueueStore;
   /** Where uploaded image attachments are read from at dispatch. */
   paseoHome?: string;
   /** What startup recovery may do with a recipient's saved messages. Absent: active. */
-  recipientStatus?: (recipientId: string) => Promise<"active" | "archived" | "deleted">;
+  recipientStatus?: (recipientId: string) => Promise<RecipientStartupStatus>;
+  /** Called after startup recovery confirms durable removal of `clearedMessageIds` rows. */
+  onClearedMessageIdsPurged?: (recipientId: string, ids: readonly string[]) => Promise<void> | void;
   /**
    * Whether the actor saved with a restored message may still ask for its mode change. Checked
    * before the message dispatches. Absent: only the owner and the host itself are accepted, and
@@ -243,6 +249,19 @@ interface Dependencies {
   /** Return a cancellation function. Production uses the daemon's event loop. */
   schedule?: (delayMs: number, callback: () => void) => () => void;
 }
+export const RECIPIENT_CLOSURE_REASONS = ["archived", "deleted"] as const;
+export type RecipientClosureReason = (typeof RECIPIENT_CLOSURE_REASONS)[number];
+export type AgentMessageRemovalReason = "withdrawn" | RecipientClosureReason;
+
+export class AgentMessageWithdrawnError extends DOMException {
+  readonly reason: AgentMessageRemovalReason;
+
+  constructor(reason: AgentMessageRemovalReason) {
+    super("Agent message withdrawn", "AbortError");
+    this.reason = reason;
+  }
+}
+
 export interface AgentMessageDelivery {
   /**
    * Restore the queues saved before the daemon stopped. Call before finish subscriptions,
@@ -287,7 +306,11 @@ export interface AgentMessageDelivery {
     urgency: QueuedMessageUrgency,
   ): Promise<"promoted" | "not_found" | "already_dispatching">;
   /** Drop the recipient's queue because the recipient is archived or deleted. */
-  clearRecipient(recipientId: string): Promise<void>;
+  clearRecipient(recipientId: string, reason: RecipientClosureReason): Promise<void>;
+  /** Message IDs currently queued in memory or awaiting startup purge after a failed clear. */
+  pendingMessageIds(recipientId: string): string[];
+  /** Message IDs whose durable clear failed and still require startup purge. */
+  unclearedMessageIds(recipientId: string): string[];
   /** Remove matching messages that the queue still owns before dispatcher handoff. */
   withdrawPending(recipientId: string, matches: (source: AgentPromptSource) => boolean): number;
   /** The recipient's saved queue changed. */
@@ -302,7 +325,11 @@ export interface AgentMessageDelivery {
   ): () => void;
   /** A message left the queue without being delivered. */
   onWithdrawn(
-    listener: (message: { recipientId: string; id: string }) => void | Promise<void>,
+    listener: (message: {
+      recipientId: string;
+      id: string;
+      reason: AgentMessageRemovalReason;
+    }) => void | Promise<void>,
   ): () => void;
   /** Messages and dispatches that will proceed without a new prompt. Held messages do not count. */
   hasPending(recipientId: string): boolean;
@@ -523,6 +550,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       return () => clearTimeout(timer);
     });
   const inboxes = new Map<string, Inbox>();
+  const unclearedIds = new Map<string, Set<string>>();
   const releasing = new Map<string, Promise<void>>();
   /** Offered as a command beside the turn and not taken. Lists still report these as queued. */
   const offering = new Set<string>();
@@ -543,6 +571,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     const inbox = inboxes.get(recipientId);
     return inbox?.phase === "held" || inbox?.messages[0]?.needsReapproval === true;
   };
+
+  function noteUnclearedIds(recipientId: string, ids: Iterable<string>): void {
+    const existing = unclearedIds.get(recipientId) ?? new Set<string>();
+    for (const id of ids) existing.add(id);
+    if (existing.size) unclearedIds.set(recipientId, existing);
+  }
 
   function report(error: unknown, recipientId: string, messageIds: readonly string[] = []): void {
     dependencies.onError(error, { recipientId, messageIds });
@@ -565,10 +599,14 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       }
   }
 
-  async function announceWithdrawn(recipientId: string, id: string): Promise<void> {
+  async function announceWithdrawn(
+    recipientId: string,
+    id: string,
+    reason: AgentMessageRemovalReason,
+  ): Promise<void> {
     for (const listener of withdrawnListeners)
       try {
-        await listener({ recipientId, id });
+        await listener({ recipientId, id, reason });
       } catch (error) {
         report(error, recipientId, [id]);
       }
@@ -674,9 +712,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     message.reject(error);
   }
 
-  function withdrawFromInbox(message: Admitted): void {
+  function withdrawFromInbox(message: Admitted, reason: AgentMessageRemovalReason): void {
     settle(message, "withdrawn");
-    message.reject(new DOMException("Agent message withdrawn", "AbortError"));
+    message.reject(new AgentMessageWithdrawnError(reason));
   }
 
   /** The provider may receive these from here on. Returns the ones that are still saved. */
@@ -1239,6 +1277,11 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       if (result.status === "full")
         throw new Error(`Agent ${recipientId} already has ${result.limit} queued messages`);
       item.persisted = true;
+      if (isWithdrawn(item)) {
+        // Withdrawn while an async store.enqueue was in flight; clean up so it cannot replay.
+        void write(store.remove(recipientId, [id]), recipientId, [id]);
+        return;
+      }
       // A dispatch the store never saw removed already reached the recipient.
       if (result.status === "duplicate" && result.record.state === "dispatching")
         claim(item, "turn_started");
@@ -1477,16 +1520,30 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         queues.set(record.recipientId, queue);
       }
       for (const [recipientId, records] of queues) {
-        const status = (await dependencies.recipientStatus?.(recipientId)) ?? "active";
+        const recipient = (await dependencies.recipientStatus?.(recipientId)) ?? {
+          status: "active" as const,
+        };
+        const clearedIds =
+          recipient.status === "deleted" || !recipient.clearedMessageIds?.length
+            ? null
+            : new Set(recipient.clearedMessageIds);
         const purged = records.filter(
-          (record) => status === "deleted" || (status === "archived" && !record.unarchive),
+          (record) =>
+            recipient.status === "deleted" ||
+            (clearedIds !== null && clearedIds.has(record.id)) ||
+            (recipient.status === "archived" && !record.unarchive),
         );
         if (purged.length) {
-          await store.remove(
-            recipientId,
-            purged.map((record) => record.id),
-          );
-          for (const record of purged) await announceWithdrawn(recipientId, record.id);
+          const purgedIds = purged.map((record) => record.id);
+          await store.remove(recipientId, purgedIds);
+          if (clearedIds !== null) {
+            const removedClearedIds = purgedIds.filter((id) => clearedIds.has(id));
+            if (removedClearedIds.length) {
+              await dependencies.onClearedMessageIdsPurged?.(recipientId, removedClearedIds);
+            }
+          }
+          const reason = recipient.status === "deleted" ? "deleted" : "archived";
+          for (const record of purged) await announceWithdrawn(recipientId, record.id, reason);
         }
         restore(
           recipientId,
@@ -1570,7 +1627,10 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       });
     },
     async list(recipientId) {
-      const records = await store.listByRecipient(recipientId);
+      const stale = unclearedIds.get(recipientId);
+      const records = (await store.listByRecipient(recipientId)).filter(
+        (record) => !stale?.has(record.id),
+      );
       const items = records.map((record) =>
         offering.has(record.id) ? Object.assign({}, record, { state: "queued" as const }) : record,
       );
@@ -1584,12 +1644,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       const result = await store.withdraw(recipientId, messageId);
       const message = inboxes.get(recipientId)?.messages.find((entry) => entry.id === messageId);
       if (result.status === "withdrawn") {
-        if (message) withdrawFromInbox(message);
+        if (message) withdrawFromInbox(message, "withdrawn");
         holdIfNothingReopensIt(recipientId);
         changed(recipientId);
         // What waited behind a message held for the owner goes on without it.
         if (message?.needsReapproval) attempt(recipientId);
-        await announceWithdrawn(recipientId, messageId);
+        await announceWithdrawn(recipientId, messageId, "withdrawn");
       }
       // The provider admitted it and the store already let it go.
       if (result.status === "not_found" && message?.state === "claimed")
@@ -1639,24 +1699,50 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       lineUp(recipientId, inbox);
       return "promoted";
     },
-    async clearRecipient(recipientId) {
+    async clearRecipient(recipientId, reason) {
       // A copy: withdrawing takes the message out of the inbox.
-      for (const message of inboxes.get(recipientId)?.messages.slice() ?? [])
-        withdrawFromInbox(message);
-      const removed = await store.clearRecipient(recipientId);
-      if (!removed.length) return;
-      changed(recipientId);
-      for (const record of removed) await announceWithdrawn(recipientId, record.id);
+      const inboxMessages = inboxes.get(recipientId)?.messages.slice() ?? [];
+      for (const message of inboxMessages) withdrawFromInbox(message, reason);
+      let removed: PersistedQueuedMessage[] = [];
+      let clearFailed = false;
+      try {
+        removed = await store.clearRecipient(recipientId);
+      } catch (error) {
+        clearFailed = true;
+        throw error;
+      } finally {
+        const removedIds = new Set<string>([
+          ...inboxMessages.map((message) => message.id),
+          ...removed.map((record) => record.id),
+        ]);
+        if (clearFailed) {
+          if (removedIds.size) noteUnclearedIds(recipientId, removedIds);
+        } else {
+          unclearedIds.delete(recipientId);
+        }
+        if (removedIds.size) {
+          changed(recipientId);
+          for (const id of removedIds) await announceWithdrawn(recipientId, id, reason);
+        }
+      }
+    },
+    pendingMessageIds(recipientId) {
+      const ids = new Set<string>(unclearedIds.get(recipientId));
+      for (const message of inboxes.get(recipientId)?.messages ?? []) ids.add(message.id);
+      return Array.from(ids);
+    },
+    unclearedMessageIds(recipientId) {
+      return Array.from(unclearedIds.get(recipientId) ?? []);
     },
     withdrawPending(recipientId, matches) {
       const withdrawn = (inboxes.get(recipientId)?.messages ?? []).filter(
         (message) => isQueued(message) && message.source !== null && matches(message.source),
       );
       if (!withdrawn.length) return 0;
-      for (const message of withdrawn) withdrawFromInbox(message);
+      for (const message of withdrawn) withdrawFromInbox(message, "withdrawn");
       const ids = idsOf(withdrawn);
       void write(store.remove(recipientId, ids), recipientId, ids);
-      for (const id of ids) void announceWithdrawn(recipientId, id);
+      for (const id of ids) void announceWithdrawn(recipientId, id, "withdrawn");
       holdIfNothingReopensIt(recipientId);
       if (withdrawn.some((message) => message.needsReapproval)) attempt(recipientId);
       return withdrawn.length;

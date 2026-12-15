@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -19,6 +20,7 @@ const CallToolResultSchema = z.object({
 
 async function callAgentTool(
   port: number,
+  authorization: string,
   callerAgentId: string,
   name: string,
   args: Record<string, unknown>,
@@ -27,7 +29,11 @@ async function callAgentTool(
   url.searchParams.set("callerAgentId", callerAgentId);
   const mcp = new Client({ name: "claude-steer-finish-test", version: "1.0.0" });
   try {
-    await mcp.connect(new StreamableHTTPClientTransport(url));
+    await mcp.connect(
+      new StreamableHTTPClientTransport(url, {
+        requestInit: { headers: { Authorization: authorization } },
+      }),
+    );
     return await mcp.callTool({ name, arguments: args });
   } finally {
     await mcp.close();
@@ -84,14 +90,20 @@ test("notifies the parent after a Claude steer runs in its own turn", async ({ s
       title: "Finish caller",
       modeId: "full-access",
     });
-    const created = await callAgentTool(daemon.port, caller.id, "create_agent", {
-      relationship: { kind: "subagent" },
-      workspace: { kind: "current" },
-      provider: "claude/haiku",
-      title: "Claude child",
-      settings: { modeId: "bypassPermissions" },
-      initialPrompt: "Reply with exactly FIRST_DONE. Use no tools.",
-    });
+    const created = await callAgentTool(
+      daemon.port,
+      daemon.mcpAuthorization(caller.id),
+      caller.id,
+      "create_agent",
+      {
+        relationship: { kind: "subagent" },
+        workspace: { kind: "current" },
+        provider: "claude/haiku",
+        title: "Claude child",
+        settings: { modeId: "bypassPermissions" },
+        initialPrompt: "Reply with exactly FIRST_DONE. Use no tools.",
+      },
+    );
     const childId = CallToolResultSchema.parse(created).structuredContent.agentId;
     await vi.waitFor(
       () => {
@@ -101,11 +113,17 @@ test("notifies the parent after a Claude steer runs in its own turn", async ({ s
       { timeout: 45_000, interval: 50 },
     );
 
-    const steer = await callAgentTool(daemon.port, caller.id, "send_agent_prompt", {
-      agentId: childId,
-      activeTurnBehavior: "steer",
-      prompt: `Reply with exactly ${token}. Use no tools.`,
-    });
+    const steer = await callAgentTool(
+      daemon.port,
+      daemon.mcpAuthorization(caller.id),
+      caller.id,
+      "send_agent_prompt",
+      {
+        agentId: childId,
+        activeTurnBehavior: "steer",
+        prompt: `Reply with exactly ${token}. Use no tools.`,
+      },
+    );
     expect(steer.isError).not.toBe(true);
     expect(steer.structuredContent).toMatchObject({ deliveryStatus: "queued" });
     writeFileSync(hookReleasePath, "");

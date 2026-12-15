@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AgentStorage } from "../agent/agent-storage.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -154,6 +155,11 @@ test.each([false, true])(
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+          {
+            requestInit: {
+              headers: { Authorization: first.mcpAuthorization(parent.id) },
+            },
+          },
         ),
       );
       const result = await mcp.callTool({
@@ -459,6 +465,11 @@ test.each([false, true])(
       await mcp.connect(
         new StreamableHTTPClientTransport(
           new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+          {
+            requestInit: {
+              headers: { Authorization: first.mcpAuthorization(parent.id) },
+            },
+          },
         ),
       );
       const sent = await mcp.callTool({
@@ -504,6 +515,11 @@ test("Stop holds the queue and its finish notice across a restart until the next
     await mcp.connect(
       new StreamableHTTPClientTransport(
         new URL(`http://127.0.0.1:${first.port}/mcp/agents?callerAgentId=${parent.id}`),
+        {
+          requestInit: {
+            headers: { Authorization: first.mcpAuthorization(parent.id) },
+          },
+        },
       ),
     );
     await mcp.callTool({

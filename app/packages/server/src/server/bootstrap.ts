@@ -1,6 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HostMemory, HostMemoryReview } from "../features/agent-tools/host-memory/index.js";
-import { isAgentMcpRequestAuthorized } from "./auth.js";
 import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { FinishedSubagentCleanup } from "../features/agent-session/subagent-cleanup/index.js";
@@ -1791,6 +1790,7 @@ async function assemblePaseoDaemon({
     },
     password: config.auth?.password,
     capabilityRoot: agentMcpAuthToken,
+    localCredential: () => localCredential,
     agentExists: (agentId) =>
       !!agentManager.getAgent(agentId) || agentManager.openingAgentDiscovery.isOpening(agentId),
     budget: httpResourceBudget,
@@ -2808,10 +2808,24 @@ async function assemblePaseoDaemon({
     },
   });
 
+  agentManager.setArchivedQueueBoundary({
+    pendingIds: (agentId) => wsServer?.agentMessages.pendingMessageIds(agentId) ?? [],
+    clearArchived: async (agentId) => {
+      if (!wsServer) return { cleared: false, unclearedIds: [] };
+      try {
+        await wsServer.agentMessages.clearRecipient(agentId, "archived");
+        return { cleared: true };
+      } catch (err) {
+        logger.warn({ err, agentId }, "Could not clear archived agent's queue");
+        return {
+          cleared: false,
+          unclearedIds: wsServer.agentMessages.unclearedMessageIds(agentId),
+        };
+      }
+    },
+  });
+
   agentManager.setAgentArchivedCallback(async (agentId) => {
-    await wsServer?.agentMessages
-      .clearRecipient(agentId)
-      .catch((err) => logger.warn({ err, agentId }, "Could not clear archived agent's queue"));
     wsServer?.agentQueue.evict({ agentId });
     wsServer?.evictAgentNotificationState(agentId);
     await changeRequestWatches
@@ -2881,7 +2895,7 @@ async function assemblePaseoDaemon({
       (event) => {
         if (event.type !== "agent_removed") return;
         void agentMessages
-          .clearRecipient(event.agentId)
+          .clearRecipient(event.agentId, "deleted")
           .catch((err) =>
             logger.warn({ err, agentId: event.agentId }, "Could not clear deleted agent's queue"),
           );
@@ -2890,7 +2904,12 @@ async function assemblePaseoDaemon({
       },
       { replayState: false, includeInternal: true },
     );
-    agentMessages.onWithdrawn(({ id }) => finishSubscriptions.withdraw(id));
+    agentMessages.onWithdrawn(({ id, reason }) => {
+      if (reason === "withdrawn") {
+        return finishSubscriptions.withdraw(id);
+      }
+      return finishSubscriptions.recipientClosed(id, reason);
+    });
   }
 
   const idleRuntimeCleanup = createIdleRuntimeCleanup({
@@ -4256,18 +4275,10 @@ async function assemblePaseoDaemon({
         const generalPaseoToolsEnabled =
           mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
         const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
-        // The passwordless endpoint also admits requests with no credential. Only a
-        // verified top-level credential can authorize an entry mode.
+        // Authentication already required an owner credential for a URL without a caller id.
         const owner =
           !Object.hasOwn(req.query, "callerAgentId") &&
-          isLoopbackRemoteAddress(req.socket.remoteAddress) &&
-          (!!config.auth?.password ||
-            (await isAgentMcpRequestAuthorized({
-              password: undefined,
-              capabilityToken: null,
-              authorizationHeader: req.header("authorization"),
-              scopedCapabilityToken: agentMcpAuthToken,
-            })));
+          isLoopbackRemoteAddress(req.socket.remoteAddress);
         const { handler } = await createAgentMcpSession(callerAgentId, {
           voiceOnly,
           routingEntryOwner: owner ? true : undefined,

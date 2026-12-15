@@ -230,12 +230,14 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/builtin-plugin-settings.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
+- `packages/app/e2e/support/helpers/codex-workspace-restore.ts`
 - `packages/app/e2e/support/helpers/command-center-scroll.ts`
 - `packages/app/e2e/support/helpers/command-center.ts`
 - `packages/app/e2e/support/helpers/composer-queue.ts`
 - `packages/app/e2e/support/helpers/context-window.ts`
 - `packages/app/e2e/support/helpers/creation.ts`
 - `packages/app/e2e/support/helpers/daemon-client-loader.ts`
+- `packages/app/e2e/support/helpers/daemon-port.ts`
 - `packages/app/e2e/support/helpers/daemon-update.ts`
 - `packages/app/e2e/support/helpers/daemon-websocket-gate.ts`
 - `packages/app/e2e/support/helpers/directory-bootstrap-scenario.ts`
@@ -1646,6 +1648,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent-history-search.ts`
 - `packages/server/src/server/agent/activity-curator.test.ts`
 - `packages/server/src/server/agent/activity-curator.ts`
+- `packages/server/src/server/agent/agent-archive.ts`
 - `packages/server/src/server/agent/agent-configuration-validator.ts`
 - `packages/server/src/server/agent/agent-loading.test.ts`
 - `packages/server/src/server/agent/agent-loading.ts`
@@ -1674,6 +1677,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-storage.test.ts`
 - `packages/server/src/server/agent/agent-storage.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`
+- `packages/server/src/server/agent/archive-discovery.e2e.test.ts`
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
@@ -1685,6 +1689,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/create-agent/create.ts`
 - `packages/server/src/server/agent/finish-subscriptions/finish-subscriptions.test.ts`
 - `packages/server/src/server/agent/finish-subscriptions/index.ts`
+- `packages/server/src/server/agent/finish-subscriptions/internal/json-store.test.ts`
 - `packages/server/src/server/agent/finish-subscriptions/internal/json-store.ts`
 - `packages/server/src/server/agent/finish-subscriptions/internal/notification.ts`
 - `packages/server/src/server/agent/finish-subscriptions/internal/observation-buffer.ts`
@@ -1868,6 +1873,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/tools/tool-registry.test.ts`
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/atomic-file.ts`
+- `packages/server/src/server/auth.test.ts`
 - `packages/server/src/server/auth.ts`
 - `packages/server/src/server/authorization/index.test.ts`
 - `packages/server/src/server/authorization/index.ts`
@@ -1908,14 +1914,18 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/daemon-e2e/checkout-diff-subscription.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/checkout-pr-merge.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/checkout-ship.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/claude-finish-notification-background-wake.real.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/claude-steer-finish.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/connection-offer.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/create-agent-mode.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/daemon-restart-resume.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/empty-project-persists.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/file-download.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/filesystem.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-diff-bottleneck.local.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/git-operations.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/models.e2e.test.ts`
+- `packages/server/src/server/daemon-e2e/omp.real.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/open-project-worktree-reclassification.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/orchestration.e2e.test.ts`
 - `packages/server/src/server/daemon-e2e/peer-message-permissions.test.ts`
@@ -2152,6 +2162,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
+- `packages/server/src/server/workspace-create-worktree-source.e2e.test.ts`
 - `packages/server/src/server/workspace-directory.ts`
 - `packages/server/src/server/workspace-git-fetch.ts`
 - `packages/server/src/server/workspace-git-service.observation.integration.test.ts`
