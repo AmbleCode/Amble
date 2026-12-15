@@ -27,6 +27,7 @@ import { botsStandingResources } from "./bots-standing";
 import { workspaceCleanupResources } from "./workspace-cleanup";
 import { byocEnglish } from "./amble-cloud";
 import { scheduleRunOnResources } from "./schedule-run-on";
+import { setupWalkthroughResources } from "./setup-walkthrough";
 import { botsActionsResources } from "./bots-actions";
 import { publicLinkResources } from "./public-links";
 // Amble additions to the ko catalog, kept apart from the base resource
@@ -52,6 +53,7 @@ export const koLocalePorted = {
   botCurator: botsHermesResources["ko"].curator,
   botImport: botsHermesResources["ko"].import,
   scheduleRunOn: scheduleRunOnResources["ko"],
+  setupWalkthrough: setupWalkthroughResources["ko"],
   botsActions: botsActionsResources["ko"],
   publicLinks: publicLinkResources["ko"],
   agUiSettings: agUiSettingsResources["ko"],

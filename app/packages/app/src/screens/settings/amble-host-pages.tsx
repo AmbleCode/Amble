@@ -65,9 +65,11 @@ export function HostPairDeviceAdminPage({ serverId }: { serverId: string }) {
 }
 
 /**
- * Tools & prompts: the instructions, tools and skills, then auto restart, the saved MCP tools
- * and Amble Tools. Each owner keeps its state and authority. The `mcp` and `amble-tools` slugs
- * open this page so saved links and permission reveals still land here.
+ * Tools & prompts, top to bottom: instructions, the agent tool switches and skills, then the
+ * saved MCP tools, then Amble Tools (cross-computer access, continuity, metadata). Usage limits
+ * sits last because it is the only block here that is not a tool. Each owner keeps its state and
+ * authority. The `mcp` and `amble-tools` slugs open this page so saved links and permission
+ * reveals still land here.
  */
 export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
@@ -76,9 +78,9 @@ export function HostToolsAndPromptsPage({ serverId }: { serverId: string }) {
     <>
       <HostToolsPage serverId={serverId} />
       <View style={settingsStyles.section}>
-        <AutoRestartSection serverId={serverId} />
         <McpToolsSection serverId={serverId} />
         <HostAmbleToolsSection serverId={serverId} />
+        <AutoRestartSection serverId={serverId} />
       </View>
     </>
   );

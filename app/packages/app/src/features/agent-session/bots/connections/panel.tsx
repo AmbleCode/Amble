@@ -138,7 +138,6 @@ export function BotsConnectionsPanel({
       style={[styles.root, !panelActive && styles.hidden]}
       pointerEvents={panelActive ? "auto" : "none"}
     >
-      <Text style={styles.title}>{t("Connections")}</Text>
       {onResponsibilities && (
         <>
           <Button

@@ -645,6 +645,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/onboarding/internal/onboarding-modal.tsx`
 - `packages/app/src/onboarding/internal/steps/index.tsx`
 - `packages/app/src/onboarding/internal/steps/phone-step.tsx`
+- `packages/app/src/onboarding/internal/steps/projects-step.tsx`
 - `packages/app/src/onboarding/internal/steps/providers-step.tsx`
 - `packages/app/src/panels/agent-facts-line.ts`
 - `packages/app/src/panels/agent-panel.tsx`
@@ -695,6 +696,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/timeline/view.tsx`
 - `packages/app/src/plugins/types.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
+- `packages/app/src/project-suggestions/internal/project-suggestions.tsx`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
 - `packages/app/src/projects/project-remove.ts`

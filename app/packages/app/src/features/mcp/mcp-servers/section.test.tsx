@@ -231,6 +231,14 @@ describe("Tools page composition", () => {
     expect(screen.queryByTestId("task-connections")).toBeNull();
     expect(screen.queryByTestId("tools-catalog-add-github")).toBeNull();
   });
+  it("titles the saved list so it is not read as part of the section above", () => {
+    render(<McpToolsSection serverId="host" />);
+    const heading = screen.getByText("settings.ambleTools.externalTools");
+    const registry = screen.getByTestId("registry-state");
+    expect(
+      heading.compareDocumentPosition(registry) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
   it("hides the retained editor after permission loss or disconnect", () => {
     const view = render(<McpToolsSection serverId="host" />);
     fireEvent.click(screen.getByTestId("registry-add"));

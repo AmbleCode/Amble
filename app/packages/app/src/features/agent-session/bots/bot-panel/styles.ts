@@ -62,6 +62,7 @@ export const styles = StyleSheet.create((theme) => ({
 
   scroll: { flex: 1, minHeight: 0 },
   scrollContent: { paddingBottom: theme.spacing[4] },
+  workSection: { marginHorizontal: theme.spacing[4], marginTop: theme.spacing[4] },
 
   sectionBorder: { borderTopWidth: 1, borderTopColor: theme.colors.border },
   sectionHeader: {

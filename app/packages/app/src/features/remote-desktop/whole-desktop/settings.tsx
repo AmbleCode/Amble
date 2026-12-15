@@ -44,25 +44,34 @@ function nativeDesktopStatus(availability: StreamDesktopAvailability): NativeDes
 export function DesktopSettings({
   serverId,
   showSummary = false,
+  showOpenButton = true,
   children,
 }: {
   serverId: string;
   showSummary?: boolean;
+  showOpenButton?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <DesktopSettingsForHost key={serverId} serverId={serverId} showSummary={showSummary}>
+    <DesktopSettingsForHost
+      key={serverId}
+      serverId={serverId}
+      showSummary={showSummary}
+      showOpenButton={showOpenButton}
+    >
       {children}
     </DesktopSettingsForHost>
   );
 }
 function DesktopSettingsForHost({
   serverId,
-  showSummary = false,
+  showSummary,
+  showOpenButton,
   children,
 }: {
   serverId: string;
-  showSummary?: boolean;
+  showSummary: boolean;
+  showOpenButton: boolean;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -136,15 +145,17 @@ function DesktopSettingsForHost({
               ? "This computer uses an older version. Update it to open Remote Desktop."
               : nativeDesktopMessages[nativeStatus]}
           </Text>
-          <Button
-            size="sm"
-            variant="default"
-            onPress={openDesktop}
-            disabled={!supported}
-            testID="remote-desktop-open"
-          >
-            Open Remote Desktop
-          </Button>
+          {showOpenButton ? (
+            <Button
+              size="sm"
+              variant="default"
+              onPress={openDesktop}
+              disabled={!supported}
+              testID="remote-desktop-open"
+            >
+              Open Remote Desktop
+            </Button>
+          ) : null}
         </View>
         {children}
       </View>

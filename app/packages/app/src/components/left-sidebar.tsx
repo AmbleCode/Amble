@@ -1,7 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import {
+  MobileSidebarDock,
+  MobileSidebarNavigation,
+  MOBILE_SIDEBAR_DOCK_CLEARANCE,
+} from "@/components/sidebar/mobile-sidebar-chrome";
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
 import { useAddHost } from "@/hosts/add-host";
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,13 +35,13 @@ import {
 } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { BlurTargetView } from "expo-blur";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import {
   TitlebarDragRegion,
   WINDOW_CONTENT_DATASET,
 } from "@/components/desktop/titlebar-drag-region";
-import { SidebarCloseButton } from "@/components/headers/sidebar-close-button";
 import {
   resolveDesktopSidebarInsetLeft,
   resolveDesktopSidebarInsetTop,
@@ -63,7 +68,6 @@ import { SidebarToastRegion } from "@/components/sidebar/sidebar-toast-region";
 import { useDesktopSidebarCloseButton } from "@/features/navigation/sidebar-collapse";
 import { SidebarSelectionHost } from "@/sidebar-selection";
 import { SidebarNavRows, useVisibleSidebarNavItems } from "@/components/sidebar/sidebar-nav-rows";
-import { SidebarNavToggleButton } from "@/components/headers/sidebar-nav-toggle-button";
 import { SidebarFooterIconHighlight } from "@/components/sidebar/sidebar-footer-icon-highlight";
 import { SidebarHelpMenu } from "@/components/sidebar/sidebar-help-menu";
 import { SidebarFooterOverflowMenu } from "@/components/sidebar/sidebar-footer-overflow-menu";
@@ -111,8 +115,8 @@ import { useOwnsWindowChromeCorner, WindowChromeSafeArea } from "@/utils/desktop
 import { useCloseAgentListGesture } from "@/mobile-panels/gestures";
 import { useLeftPanelWidth } from "@/mobile-panels/provider";
 import { MobilePanelOverlay } from "@/mobile-panels/presentation";
-import { buildSettingsRoute, buildSettingsHostSectionRoute } from "@/utils/host-routes";
-import { openHostOverview, openSettingsFromSidebar } from "@/navigation/settings-navigation";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
 import { UsageSidebarItem, UsageSidebarRoot, useUsageSummary, useOpenSidebarUsage } from "@/usage";
 import { SidebarAgentListSkeleton } from "./sidebar-agent-list-skeleton";
 import { SidebarCliUpdateNotice } from "@/features/providers/cli-update-notice";
@@ -689,6 +693,9 @@ function MobileSidebar({
   closeSidebar,
 }: MobileSidebarProps) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const blurTarget = useRef<View>(null);
+  const gutter = width <= 360 ? 16 : 20;
   const hasActiveHostFilter = useSidebarViewStore((state) => state.hostFilters.length > 0);
   const { gesture: closeGesture, gestureRef: closeGestureRef } = useCloseAgentListGesture();
 
@@ -696,46 +703,13 @@ function MobileSidebar({
     closeSidebar();
   }, [closeSidebar]);
 
-  const closeButton = useMemo(
-    () => (
-      <SidebarCloseButton
-        label={labels.closeSidebar}
-        onPress={closeSidebar}
-        testID="sidebar-close"
-        nativeID="sidebar-close"
-        style={styles.mobileCloseButton(insets.right)}
-      />
-    ),
-    [labels.closeSidebar, closeSidebar, insets.right],
-  );
-
   const mobileSidebarInsetStyle = useMemo(
     () => ({
       paddingTop: insetsTop,
       paddingBottom: insetsBottom,
-      backgroundColor: theme.colors.surfaceSidebar,
+      backgroundColor: theme.colors.surface0,
     }),
-    [insetsTop, insetsBottom, theme.colors.surfaceSidebar],
-  );
-
-  const [navExpanded, setNavExpanded] = useState(true);
-  const toggleNav = useCallback(() => setNavExpanded((value) => !value), []);
-  const navRows = (
-    <SidebarNavRows
-      style={styles.mobileNavRowsGroup}
-      onBeforeNavigate={closeSidebar}
-      collapsed={!navExpanded}
-      firstRowTrailing={
-        <>
-          <SidebarNavToggleButton
-            expanded={navExpanded}
-            label={navExpanded ? "Hide menu" : "Show menu"}
-            onPress={toggleNav}
-          />
-          {closeButton}
-        </>
-      }
-    />
+    [insetsTop, insetsBottom, theme.colors.surface0],
   );
 
   return (
@@ -744,49 +718,64 @@ function MobileSidebar({
       closeGesture={closeGesture}
       panelStyle={mobileSidebarInsetStyle}
     >
-      <View style={styles.sidebarContent} pointerEvents="auto">
+      <View
+        style={[
+          styles.mobileCanvas,
+          { width: Math.max(0, width - gutter * 2 - insets.left - insets.right) },
+        ]}
+        pointerEvents="auto"
+      >
         <WindowChromeSafeArea placement="below" />
-        <SidebarNavScroll closeGestureRef={closeGestureRef}>{navRows}</SidebarNavScroll>
-
-        <SidebarViewSlot dismiss={handleWorkspacePress}>
-          <SidebarToastRegion active={active}>
-            {isInitialLoad && !hasActiveHostFilter ? (
-              <SidebarAgentListSkeleton />
-            ) : (
-              <SidebarWorkspaceList
-                collapsedProjectKeys={collapsedProjectKeys}
-                onToggleProjectCollapsed={toggleProjectCollapsed}
-                shortcutIndexByWorkspaceKey={shortcutIndexByWorkspaceKey}
-                groupMode={groupMode}
-                workspaceGroups={workspaceGroups}
-                projectIconTargets={projectIconTargets}
-                pinnedGroups={pinnedGroups}
-                projects={projects}
-                hasProjectsBeforeFilter={hasProjectsBeforeFilter}
-                hasActiveProjectFilter={hasActiveProjectFilter}
-                workspaceEntriesByKey={workspaceEntriesByKey}
-                isRefreshing={isManualRefresh && isRevalidating}
-                onRefresh={handleRefresh}
-                onWorkspacePress={handleWorkspacePress}
-                onAddProject={handleOpenProject}
-                onImportSession={handleImportSession}
-                parentGestureRef={closeGestureRef}
-                dragGestureHostActive={active}
-                listHeaderComponent={workspacesSectionHeaderElement}
-              />
-            )}
-            <SidebarSelectionHost active={active} workspaceEntriesByKey={workspaceEntriesByKey} />
-          </SidebarToastRegion>
-        </SidebarViewSlot>
-
-        <SidebarFooter
+        <MobileSidebarNavigation
+          theme={theme}
+          closeSidebar={closeSidebar}
+          closeLabel={labels.closeSidebar}
+          target={blurTarget}
           handleOpenProject={handleOpenProject}
           handleImportSession={handleImportSession}
-          handleSettings={handleSettings}
-          labels={labels}
           handleAddHost={handleAddHost}
           handleOpenHostSettings={handleOpenHostSettings}
-          onBeforeNavigate={closeSidebar}
+          hostsLabel={labels.hosts}
+        />
+        <BlurTargetView ref={blurTarget} style={styles.sidebarContent}>
+          <SidebarViewSlot dismiss={handleWorkspacePress}>
+            <SidebarToastRegion active={active}>
+              {isInitialLoad && !hasActiveHostFilter ? (
+                <SidebarAgentListSkeleton />
+              ) : (
+                <SidebarWorkspaceList
+                  collapsedProjectKeys={collapsedProjectKeys}
+                  onToggleProjectCollapsed={toggleProjectCollapsed}
+                  shortcutIndexByWorkspaceKey={shortcutIndexByWorkspaceKey}
+                  groupMode={groupMode}
+                  workspaceGroups={workspaceGroups}
+                  projectIconTargets={projectIconTargets}
+                  pinnedGroups={pinnedGroups}
+                  projects={projects}
+                  hasProjectsBeforeFilter={hasProjectsBeforeFilter}
+                  hasActiveProjectFilter={hasActiveProjectFilter}
+                  workspaceEntriesByKey={workspaceEntriesByKey}
+                  isRefreshing={isManualRefresh && isRevalidating}
+                  onRefresh={handleRefresh}
+                  onWorkspacePress={handleWorkspacePress}
+                  onAddProject={handleOpenProject}
+                  onImportSession={handleImportSession}
+                  parentGestureRef={closeGestureRef}
+                  dragGestureHostActive={active}
+                  listHeaderComponent={mobileWorkspacesSectionHeaderElement}
+                  listFooterComponent={mobileDockClearanceElement}
+                />
+              )}
+              <SidebarSelectionHost active={active} workspaceEntriesByKey={workspaceEntriesByKey} />
+            </SidebarToastRegion>
+          </SidebarViewSlot>
+        </BlurTargetView>
+        <MobileSidebarDock
+          theme={theme}
+          closeSidebar={closeSidebar}
+          handleSettings={handleSettings}
+          settingsLabel={labels.settings}
+          target={blurTarget}
         />
       </View>
     </MobilePanelOverlay>
@@ -1068,11 +1057,14 @@ function DesktopSidebar({
   );
 }
 
-function WorkspacesSectionHeader() {
+function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
   const { t } = useTranslation();
   const view = useLibraryView((state) => state.view);
   const setView = useLibraryView((state) => state.setView);
   const openLibrary = useCallback(() => setView("library"), [setView]);
+  const workingLabel = mobile
+    ? t("sidebar.mobile.workspaces", { defaultValue: "Workspaces" })
+    : t("sidebar.sections.backToProjects");
   const accessibilityState = useMemo(() => ({ selected: view === "library" }), [view]);
   return (
     <View style={styles.workspacesSectionHeader}>
@@ -1086,9 +1078,7 @@ function WorkspacesSectionHeader() {
           style={styles.libraryView}
         >
           <Text style={styles.libraryViewText}>
-            {view === "working"
-              ? t("sidebar.sections.backToProjects")
-              : t("library.projectsHeading")}
+            {view === "working" ? workingLabel : t("library.projectsHeading")}
           </Text>
         </Pressable>
       </View>
@@ -1111,6 +1101,7 @@ function WorkspacesSectionHeader() {
 // Stable element so the sidebar list's listHeaderComponent prop keeps identity across
 // renders (WorkspacesSectionHeader takes no props).
 const workspacesSectionHeaderElement = <WorkspacesSectionHeader />;
+const mobileWorkspacesSectionHeaderElement = <WorkspacesSectionHeader mobile />;
 
 // Static styles for Animated.Views — must NOT use Unistyles dynamic theme to
 // avoid the "Unable to find node on an unmounted component" crash when Unistyles
@@ -1139,18 +1130,17 @@ const styles = StyleSheet.create((theme) => ({
     flexShrink: 1,
     maxHeight: "50%",
   },
-  mobileNavRowsGroup: {
-    paddingTop: theme.spacing[2],
-    gap: 2,
-    paddingBottom: theme.spacing[1.5],
+  mobileCanvas: {
+    flex: 1,
+    minHeight: 0,
+    alignSelf: "center",
+    maxWidth: 620,
   },
+  mobileDockClearance: { height: MOBILE_SIDEBAR_DOCK_CLEARANCE },
   sidebarContent: {
     flex: 1,
     minHeight: 0,
   },
-  mobileCloseButton: (rightInset: number) => ({
-    marginRight: theme.spacing[2] + rightInset,
-  }),
   desktopSidebarBorder: (hasDivision: boolean) => ({
     borderRightWidth: hasDivision ? 0 : 1,
     borderRightColor: theme.colors.border,
@@ -1273,3 +1263,5 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.popoverForeground,
   },
 }));
+
+const mobileDockClearanceElement = <View style={styles.mobileDockClearance} />;
