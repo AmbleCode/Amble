@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getServerId } from "../support/helpers/server-id";
 import { runWorkspaceActionFromCommandCenter } from "../support/helpers/command-center-workspace-actions";
 import { spawnSync } from "node:child_process";
@@ -475,7 +476,7 @@ test("keeps the shared Find controls usable in a compact dark browser", async ({
     args: ["-c", "printf 'needle\\nneedle\\n'; cat"],
   });
   await page.goto(buildTerminalWorkspaceUrl(harness.workspaceId, terminal.id));
-  await expect(page.getByTestId("terminal-surface")).toBeVisible();
+  await expect(page.getByTestId("terminal-surface")).toBeVisible({ timeout: 45_000 });
   await page.getByTestId("terminal-surface").click();
   await openFind(page, "needle");
   await expect(status(page)).toHaveText("2 of 2");

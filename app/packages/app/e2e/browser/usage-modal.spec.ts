@@ -145,8 +145,12 @@ async function moveUpWithKeyboard(page: Page, handle: Locator) {
   await expect(handle).toHaveCSS("opacity", "1");
   await page.keyboard.press("Space");
   await expect(handle).toHaveAttribute("aria-pressed", "true");
-  await page.keyboard.press("ArrowUp");
-  await expect.poll(movedOverAnotherItem).toBe(true);
+  // The sensor starts listening for arrow keys a tick after it picks the item up, and a loaded
+  // runner can drop the first press. Press again only while no move has registered.
+  await expect(async () => {
+    if (!(await movedOverAnotherItem())) await page.keyboard.press("ArrowUp");
+    await expect.poll(movedOverAnotherItem, { timeout: 1_500 }).toBe(true);
+  }).toPass({ timeout: 20_000, intervals: [0] });
   await page.keyboard.press("Space");
   // A provider and its accounts are separate drag contexts, so one or two regions announce it.
   await expect(
