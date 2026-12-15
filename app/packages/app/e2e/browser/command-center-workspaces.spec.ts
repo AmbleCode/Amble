@@ -201,17 +201,21 @@ test.describe("Command center workspaces", () => {
         `command-center-workspace-${getServerId()}:${archived.workspaceId}`,
       );
 
-      await test.step("an empty query never lists archived workspaces", async () => {
+      // An archived row is the one that offers Unarchive.
+      const unarchive = (workspaceId: string) =>
+        panel.getByTestId(`command-center-unarchive-${getServerId()}:${workspaceId}`);
+
+      await test.step("an empty query lists the latest archived after the active one", async () => {
         await selectCommandCenterTab(panel, "Workspaces");
         await expect(activeRow).toBeVisible({ timeout: 30_000 });
-        await expect(archivedRow).toHaveCount(0);
+        await expect(unarchive(archived.workspaceId)).toBeVisible({ timeout: 30_000 });
       });
 
       await test.step("a query lists the archived workspace after the active one", async () => {
         await input.fill("billing");
         await expect(archivedRow).toBeVisible({ timeout: 30_000 });
-        await expect(archivedRow).toContainText("Archived");
-        await expect(activeRow).not.toContainText("Archived");
+        await expect(unarchive(archived.workspaceId)).toBeVisible();
+        await expect(unarchive(active.workspaceId)).toHaveCount(0);
         const activeTop = (await activeRow.boundingBox())?.y ?? Number.NaN;
         const archivedTop = (await archivedRow.boundingBox())?.y ?? Number.NaN;
         expect(archivedTop).toBeGreaterThan(activeTop);
@@ -221,7 +225,8 @@ test.describe("Command center workspaces", () => {
         // Opened from the app shell, outside any workspace.
         await selectCommandCenterTab(panel, "All", { workspaceOpen: false });
         await input.fill("invoice totals");
-        await expect(archivedRow.getByTestId("command-center-workspace-agent")).toHaveText(
+        await expect(archivedRow).toBeVisible({ timeout: 30_000 });
+        await expect(panel.getByTestId("command-center-workspace-agent")).toHaveText(
           "Audit invoice totals",
           { timeout: 30_000 },
         );

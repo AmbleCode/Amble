@@ -83,17 +83,20 @@ for (const experienceMode of ["developer"] as const) {
             .toBe(width);
         }
         if (width === 390) {
-          // The phone sidebar keeps its header rows. A compact layout reveals nothing on hover,
-          // so their tooltips are checked on the rail above.
-          for (const testID of [
-            "sidebar-search",
-            "sidebar-library",
-            "sidebar-global-new-workspace",
-            "sidebar-schedules",
-            "sidebar-dots",
-          ]) {
-            await expect(navigation.getByTestId(testID)).toBeVisible();
+          // Bots is the phone's first row, Search and New are in its bottom bar and the other
+          // destinations are under More. A compact layout reveals nothing on hover, so their
+          // tooltips are checked on the rail above.
+          await expect(navigation.getByTestId("sidebar-dots")).toBeVisible();
+          for (const testID of ["sidebar-search", "sidebar-global-new-workspace"]) {
+            await expect(page.getByTestId(testID).filter({ visible: true })).toBeVisible();
           }
+          await navigation.getByTestId("sidebar-more").click();
+          const more = page.getByTestId("sidebar-mobile-more-content");
+          for (const testID of ["sidebar-library", "sidebar-schedules"]) {
+            await expect(more.getByTestId(testID)).toBeVisible();
+          }
+          await page.keyboard.press("Escape");
+          await expect(more).toBeHidden();
         }
         await page.screenshot({
           path: testInfo.outputPath(`${experienceMode}-${theme}-${width}-sidebar.png`),
