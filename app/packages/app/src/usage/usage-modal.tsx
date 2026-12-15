@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
@@ -6,7 +7,6 @@ import { builtinSidebarNavLabelKey } from "@/sidebar-nav/model";
 import { useHostUsageWithControls } from "./controls";
 import { getHostPickerLabel } from "@/components/hosts/host-picker";
 import { hasHostChoice, useUsageHostSelection } from "./hosts";
-import type { UsageHost } from "./model";
 import { UsageBody, UsageMessage } from "./usage-section";
 
 interface UsageModalProps {
@@ -23,50 +23,34 @@ interface UsageModalProps {
 export function UsageModal(props: UsageModalProps) {
   const { t } = useTranslation();
   const { serverId, connectedHosts, select } = useUsageHostSelection();
-  if (!serverId) {
-    return (
-      <UsageModalFrame {...props}>
-        <UsageMessage text={t("providerUsage.noHosts")} />
-      </UsageModalFrame>
-    );
-  }
-  return (
-    <HostUsageModal {...props} serverId={serverId} hosts={connectedHosts} onSelectHost={select} />
-  );
-}
-
-function HostUsageModal({
-  serverId,
-  hosts,
-  onSelectHost,
-  ...props
-}: UsageModalProps & {
-  serverId: string;
-  hosts: UsageHost[];
-  onSelectHost: (serverId: string) => void;
-}) {
   const hostSelection = useMemo(
-    () => ({ hosts, serverId, onSelect: onSelectHost }),
-    [hosts, onSelectHost, serverId],
+    () => ({ hosts: connectedHosts, serverId: serverId ?? "", onSelect: select }),
+    [connectedHosts, select, serverId],
   );
   const { view, display, refresh, controls, openOptions } = useHostUsageWithControls(hostSelection);
-  const hostLabel = hasHostChoice(hostSelection)
-    ? getHostPickerLabel(hostSelection.hosts, hostSelection.serverId)
-    : undefined;
+  const hostLabel =
+    serverId && hasHostChoice(hostSelection)
+      ? getHostPickerLabel(hostSelection.hosts, serverId)
+      : undefined;
+  // One frame whether or not a host has connected yet, and it is not keyed by host: replacing it
+  // would dismiss a compact sheet, and Usage with it.
   return (
-    <UsageModalFrame {...props} actions={controls} subtitle={hostLabel}>
-      {/* Keyed by host so state the cards hold, such as a refresh in flight, never shows on another
-        host's cards. The frame is not keyed: remounting it would dismiss a compact sheet, and Usage
-        with it. */}
-      <View key={serverId} testID={`usage-host-${serverId}`}>
-        <UsageBody
-          serverId={serverId}
-          view={view}
-          display={display}
-          onRefresh={refresh}
-          onOpenSources={openOptions}
-        />
-      </View>
+    <UsageModalFrame {...props} actions={serverId ? controls : undefined} subtitle={hostLabel}>
+      {serverId ? (
+        // Keyed by host so state the cards hold, such as a refresh in flight, never shows on
+        // another host's cards.
+        <View key={serverId} testID={`usage-host-${serverId}`}>
+          <UsageBody
+            serverId={serverId}
+            view={view}
+            display={display}
+            onRefresh={refresh}
+            onOpenSources={openOptions}
+          />
+        </View>
+      ) : (
+        <UsageMessage text={t("providerUsage.noHosts")} />
+      )}
     </UsageModalFrame>
   );
 }
