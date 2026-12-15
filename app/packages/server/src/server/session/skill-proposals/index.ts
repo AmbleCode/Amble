@@ -14,7 +14,7 @@ import {
 /** The slice of the skill-authoring host the owner RPC needs. */
 export type SkillProposalsSessionService = Pick<
   SkillAuthoringService,
-  "listProposals" | "getReview" | "approve" | "reject"
+  "listProposals" | "getReview" | "approve" | "reject" | "revise"
 >;
 
 type ProposalsMessage = Extract<SessionInboundMessage, { type: "agent.skills.proposals.request" }>;
@@ -88,6 +88,50 @@ export function createSkillProposalsSessionHandler(options: {
             .slice(0, 300)
             .map(wireSummary),
         };
+      case "list_suggestions":
+        // COMPAT(botSuggestions): the older `list` stays as it was; only this adds `proposedBy`.
+        return {
+          action: "suggestions",
+          proposals: (
+            await service.listProposals({
+              ...(operation.status ? { status: operation.status } : {}),
+              ...(operation.projectId ? { projectId: operation.projectId } : {}),
+              ...(operation.agentId ? { agentId: operation.agentId } : {}),
+            })
+          )
+            .slice(0, 300)
+            .map((summary) => ({
+              ...wireSummary(summary),
+              proposedBy: {
+                agentId: summary.proposedBy.agentId,
+                projectId: summary.proposedBy.projectId,
+              },
+            })),
+        };
+      case "revise": {
+        const revised = await service.revise(owner(), operation.proposalId, {
+          expectedDigest: operation.expectedDigest,
+          content: operation.content,
+        });
+        return {
+          action: "revised",
+          proposalId: revised.proposalId,
+          digest: revised.digest,
+          scan: {
+            status: revised.scan.status,
+            severity: revised.scan.severity,
+            requiresAcknowledgement: !scanIsClean(revised.scan),
+            findings: revised.scan.findings
+              .slice(0, 200)
+              .map((finding) =>
+                Object.assign(
+                  { kind: finding.kind.slice(0, 80), message: finding.message.slice(0, 300) },
+                  finding.path ? { path: finding.path.slice(0, 240) } : {},
+                ),
+              ),
+          },
+        };
+      }
       case "review": {
         const review = await service.getReview(operation.proposalId);
         const proposal = review.proposal;

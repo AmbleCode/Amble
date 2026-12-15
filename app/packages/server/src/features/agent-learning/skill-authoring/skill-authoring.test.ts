@@ -207,6 +207,95 @@ describe("proposal queue", () => {
     expect(t.files.has(t.key(target))).toBe(false);
   });
 
+  // COMPAT(botSuggestions): the owner edits the proposed SKILL.md; nothing is written until approve.
+  describe("revise", () => {
+    const patchTarget = { scope: "project" as const, projectId: "proj", name: "docs" };
+    async function pendingPatch() {
+      const t = setup();
+      t.files.set(t.key(patchTarget), skill("docs", "Old body."));
+      const { proposalId } = await t.service.submitSkillProposal({
+        ...t.base,
+        action: "patch",
+        skillName: "docs",
+        content: skill("docs", "New body."),
+      });
+      return { t, proposalId, review: await t.service.getReview(proposalId) };
+    }
+
+    it("changes the content, rescans, recomputes the digest and still approves by compare-and-swap", async () => {
+      const { t, proposalId, review } = await pendingPatch();
+      const revised = await t.service.revise(owner(), proposalId, {
+        expectedDigest: review.digest,
+        content: skill("docs", "Edited body."),
+      });
+      expect(revised.digest).not.toBe(review.digest);
+      expect(revised.scan).toMatchObject({ status: "scanned", severity: "none" });
+      expect(t.files.get(t.key(patchTarget))).toContain("Old body.");
+      const after = await t.service.getReview(proposalId);
+      expect(after.digest).toBe(revised.digest);
+      expect(after.proposal.afterContent).toContain("Edited body.");
+      expect(after.proposal.patch).toBeUndefined();
+      await expect(
+        t.service.approve(owner(), proposalId, { reviewedDigest: review.digest }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_REVIEW_CHANGED" });
+      await t.service.approve(owner(), proposalId, { reviewedDigest: revised.digest });
+      expect(t.files.get(t.key(patchTarget))).toContain("Edited body.");
+    });
+
+    it("refuses an archive, an agent, a revoked owner, a decided proposal and a stale base", async () => {
+      const t = setup();
+      const archiveTarget = { scope: "project" as const, projectId: "proj", name: "old" };
+      t.files.set(t.key(archiveTarget), skill("old"));
+      const archive = await t.service.submitSkillProposal({
+        ...t.base,
+        action: "archive",
+        skillName: "old",
+      });
+      const archiveReview = await t.service.getReview(archive.proposalId);
+      await expect(
+        t.service.revise(owner(), archive.proposalId, {
+          expectedDigest: archiveReview.digest,
+          content: skill("old", "x"),
+        }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_INVALID" });
+
+      const { t: p, proposalId, review } = await pendingPatch();
+      const content = skill("docs", "Edited body.");
+      await expect(
+        p.service.revise(owner("agent-1"), proposalId, { expectedDigest: review.digest, content }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_DENIED" });
+      await expect(
+        p.service.revise(owner("o", false), proposalId, {
+          expectedDigest: review.digest,
+          content,
+        }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_DENIED" });
+      await expect(
+        p.service.revise(owner(), proposalId, { expectedDigest: "0".repeat(64), content }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_REVIEW_CHANGED" });
+      await expect(
+        p.service.revise(owner(), proposalId, {
+          expectedDigest: review.digest,
+          content: skill("docs", "Old body."),
+        }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_INVALID" });
+      // The skill changed under the proposal: the edit is refused and the proposal goes stale.
+      p.files.set(p.key(patchTarget), skill("docs", "Changed elsewhere."));
+      await expect(
+        p.service.revise(owner(), proposalId, { expectedDigest: review.digest, content }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_STALE" });
+      await expect(
+        p.service.revise(owner(), proposalId, { expectedDigest: review.digest, content }),
+      ).rejects.toMatchObject({ code: "SKILL_AUTHORING_NOT_PENDING" });
+    });
+
+    it("lists suggestions by proposing agent", async () => {
+      const { t } = await pendingPatch();
+      expect((await t.service.listProposals({ agentId: "agent-1" })).length).toBe(1);
+      expect(await t.service.listProposals({ agentId: "other" })).toEqual([]);
+    });
+  });
+
   it("rejects without writing", async () => {
     const t = setup();
     const { proposalId } = await t.service.submitSkillProposal({

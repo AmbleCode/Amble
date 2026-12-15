@@ -114,6 +114,8 @@ export function botsSessionFeatureFlags(session: {
     botRunRecall: true,
     // COMPAT(botRunReflection): true only while the reflection service is mounted on this host.
     botRunReflection: session.allowsBotCapability("runReflection"),
+    // COMPAT(botSuggestions): the host serves suggestion editing alongside Bots knowledge.
+    botSuggestions: session.allowsBotCapability("knowledge"),
     // COMPAT(botCheckpoints, ADR-0319): the host mounts Bot checkpoints; the setting starts off.
     botCheckpoints: session.allowsBotCapability("botCheckpoints"),
     botDailyCopies: session.allowsBotCapability("botCheckpoints"),

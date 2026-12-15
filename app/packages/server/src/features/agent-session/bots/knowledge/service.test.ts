@@ -975,3 +975,103 @@ describe("Bot skill switches", () => {
     );
   });
 });
+
+describe("revising a pending suggestion (botSuggestions)", () => {
+  const revise = (
+    f: ReturnType<typeof fixture>,
+    proposal: { id: string; digest: string },
+    patch: Record<string, unknown> = {},
+    access = f.owner,
+  ) =>
+    f.run(
+      {
+        action: "revise_proposal",
+        agentId: "agent",
+        proposalId: proposal.id,
+        expectedDigest: proposal.digest,
+        title: "Edited title",
+        content: "Edited guidance",
+        ...patch,
+      },
+      access,
+    );
+  const pending = async (kind: "memory" | "skill" = "memory", content = "Reviewed guidance") => {
+    const f = fixture();
+    await f.bind();
+    const c = result(await f.capture(), "capture").capture;
+    const proposal = result(await f.propose([c.id], "p", kind, content), "proposal").proposal;
+    return { f, c, proposal };
+  };
+
+  it("edits only the pending proposal, keeps its identity and evidence, and recomputes the digest", async () => {
+    const { f, c, proposal } = await pending();
+    const revised = result(await revise(f, proposal), "proposal").proposal;
+    expect(revised).toMatchObject({
+      id: proposal.id,
+      kind: "memory",
+      title: "Edited title",
+      content: "Edited guidance",
+      captureIds: [c.id],
+      origin: proposal.origin,
+      decision: "pending",
+      memoryId: null,
+    });
+    expect(revised.digest).not.toBe(proposal.digest);
+    expect(revised.digest).toMatch(/^[a-f0-9]{64}$/);
+    const snap = await f.snapshot();
+    expect(snap.memories).toEqual([]);
+    expect(snap.proposals).toEqual([revised]);
+  });
+
+  it("saves the edited text exactly once through the existing approval, with the proposal's origin", async () => {
+    const { f, proposal } = await pending();
+    const revised = result(await revise(f, proposal), "proposal").proposal;
+    await expect(f.decide(proposal)).rejects.toThrow("BOT_KNOWLEDGE_REVIEW_CHANGED");
+    expect((await f.snapshot()).memories).toEqual([]);
+    const approved = result(await f.decide(revised), "proposal").proposal;
+    await f.decide(revised);
+    const memories = (await f.snapshot()).memories;
+    expect(memories).toHaveLength(1);
+    expect(memories[0]).toMatchObject({
+      id: approved.memoryId,
+      title: "Edited title",
+      text: "Edited guidance",
+      origin: proposal.origin,
+    });
+  });
+
+  it("refuses a stale digest, a decided proposal, and an agent caller without changing anything", async () => {
+    const { f, proposal } = await pending();
+    await expect(revise(f, proposal, { expectedDigest: "0".repeat(64) })).rejects.toThrow(
+      "BOT_KNOWLEDGE_REVIEW_CHANGED",
+    );
+    await expect(revise(f, proposal, {}, f.agent)).rejects.toThrow();
+    expect((await f.snapshot()).proposals[0]).toEqual(proposal);
+    const declined = result(await f.decide(proposal, "decline"), "proposal").proposal;
+    await expect(revise(f, declined)).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
+    await expect(revise(f, { id: "missing", digest: proposal.digest })).rejects.toThrow(
+      "BOT_KNOWLEDGE_NOT_FOUND",
+    );
+  });
+
+  it("enforces the length limits: title 160, memory 4000, skill 24000", async () => {
+    const { f, proposal } = await pending();
+    await expect(revise(f, proposal, { title: "t".repeat(161) })).rejects.toThrow();
+    await expect(revise(f, proposal, { content: "m".repeat(4001) })).rejects.toThrow();
+    result(await revise(f, proposal, { content: "m".repeat(4000) }), "proposal");
+    const skill = await pending("skill");
+    result(
+      await revise(skill.f, skill.proposal, { content: "s".repeat(24000) }),
+      "proposal",
+    );
+    await expect(
+      revise(skill.f, skill.proposal, { content: "s".repeat(24001) }),
+    ).rejects.toThrow();
+  });
+
+  it("is refused after the person's access is revoked", async () => {
+    const { f, proposal } = await pending();
+    f.revoke();
+    await expect(revise(f, proposal)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+  });
+});

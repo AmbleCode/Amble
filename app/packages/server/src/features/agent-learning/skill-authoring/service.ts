@@ -510,6 +510,55 @@ export class SkillAuthoringService {
     }
   }
 
+  /**
+   * COMPAT(botSuggestions): Owner edit of a pending proposal's resulting SKILL.md. Bound to the
+   * digest the owner reviewed, re-validated and re-scanned, and it writes nothing to the catalog;
+   * `approve` still has to bind to the new digest. An `archive` has no content to edit.
+   */
+  async revise(
+    owner: SkillOwner,
+    proposalId: string,
+    options: { expectedDigest: string; content: string },
+  ): Promise<{ proposalId: string; digest: string; scan: ScanOutcome }> {
+    const proposal = await this.find(proposalId);
+    await this.requireOwner(owner, proposal);
+    if (this.deciding.has(proposalId)) throw new SkillAuthoringError("SKILL_AUTHORING_NOT_PENDING");
+    this.deciding.add(proposalId);
+    try {
+      const fresh = await this.find(proposalId);
+      if (fresh.status !== "pending") throw new SkillAuthoringError("SKILL_AUTHORING_NOT_PENDING");
+      if (proposalDigest(fresh) !== fresh.digest || options.expectedDigest !== fresh.digest)
+        throw new SkillAuthoringError("SKILL_AUTHORING_REVIEW_CHANGED");
+      if (fresh.action === "archive" || typeof options.content !== "string") invalid();
+      const content = options.content;
+      if (!content.trim() || content.length > LIMITS.content || SECRET.test(content)) invalid();
+      this.assertConforms(fresh.skillName, content, fresh.references);
+      const current = await this.deps.writer.read(this.target(fresh));
+      if (fresh.action === "create" ? current !== null : current?.revision !== fresh.baseRevision)
+        await this.markStale(proposalId, owner.ownerId);
+      if (fresh.action === "patch" && content === current?.content) invalid();
+      const scan = await scanSkillFiles(this.deps.scanner, [
+        { path: "SKILL.md", content },
+        ...fresh.references,
+      ]);
+      const next: StoredSkillProposal = { ...fresh, afterContent: content, scan };
+      delete next.patch;
+      next.digest = proposalDigest(next);
+      await this.deps.store.update((state) => {
+        const stored = state.proposals.find((x) => x.proposalId === proposalId);
+        if (!stored || stored.status !== "pending" || stored.digest !== fresh.digest)
+          throw new SkillAuthoringError("SKILL_AUTHORING_REVIEW_CHANGED");
+        stored.afterContent = content;
+        stored.scan = scan;
+        stored.digest = next.digest;
+        delete stored.patch;
+      });
+      return { proposalId, digest: next.digest, scan };
+    } finally {
+      this.deciding.delete(proposalId);
+    }
+  }
+
   async reject(
     owner: SkillOwner,
     proposalId: string,

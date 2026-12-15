@@ -87,3 +87,24 @@ dedupe, the 10-unreviewed pending cap and the 3-per-30-minutes run limit. Refusa
 result adds `reason` and a plain `message`. A host without `readThreadStamp` refuses a learning-on
 `bind_policy` with `BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE` instead of silently recording a
 never-enrolled binding; the app also reads an old binding with no epoch as "host cannot enroll".
+
+## Editing a pending suggestion (botSuggestions)
+
+`revise_proposal` (owner-only, over the existing `bot.knowledge.request`) lets the Owner edit the title
+and text of a still-pending proposal before deciding. It is bound to the digest the Owner was shown,
+refuses a proposal that is already decided, keeps the id, origin, captures, kind and `pending`
+decision, and recomputes the digest from the new text; limits are 160 characters for the title,
+4,000 for a memory and 24,000 for a skill. It saves nothing: a memory or skill still appears only when
+the Owner approves the revised digest through `decide_proposal` (and `apply_skill` for a skill). No
+agent tool can revise, approve or delete a proposal. Hosts advertise it as
+`server_info.features.botSuggestions`; an older host refuses the action and the app falls back to
+Save and Dismiss.
+
+If a change that auto-saves a Bot's memory lands (draft PR 237), its Bot memory must route through
+this review step instead of writing directly.
+
+Source: the idea of a Bot suggesting a memory or skill from its own work, reviewed in a compact card
+with edit before save, follows [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
+(MIT): `tools/memory_tool.py`, `agent/background_review.py`, `tools/skill_manager_tool.py` and
+`approval/write_approval.py`. It is a design source only; no Hermes code or prompt text is copied.
+Hermes saves by default and offers optional staging; Amble always waits for an explicit Save.

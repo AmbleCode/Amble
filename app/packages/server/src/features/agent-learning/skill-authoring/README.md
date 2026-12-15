@@ -46,3 +46,25 @@ These stay owner-driven and unchanged; none is reachable by an agent tool in thi
   already edit. That is covered by the provider's permission mode, and by the trust gate, which keeps
   such files from loading through Amble until the owner trusts the folder and the scan passes.
   Providers that load `.claude/skills` natively bypass the Amble loading path.
+
+## Suggestions in chat (botSuggestions)
+
+Two additive owner operations on `agent.skills.proposals.request`, advertised as
+`server_info.features.botSuggestions`:
+
+- `list_suggestions` (optional `agentId`, `projectId`, `status`) answers `{ action: "suggestions" }`.
+  Each row is the existing summary plus `proposedBy`, so the app can show a proposal in the chat of
+  the Bot that made it. The older `list` response is unchanged and still has no `proposedBy`.
+- `revise` (`proposalId`, `expectedDigest`, `content`) lets the Owner edit the proposed SKILL.md of a
+  pending `create` or `patch`. It is owner-only (never the proposing agent), pending-only and bound to
+  the reviewed digest; it refuses `archive`, a changed base (the proposal goes stale), unchanged
+  content, secrets and nonconforming content, re-scans, recomputes the digest and answers
+  `{ action: "revised", proposalId, digest, scan }`. It writes nothing to the catalog; `approve` still
+  has to bind to the new digest and keeps the conformance, scan acknowledgement and compare-and-swap.
+  A patch edited this way becomes a whole-file replacement (the original edit list is dropped).
+
+No agent tool gains approve, revise or delete authority, and no cap or rate limit changes.
+
+Source: the suggest-then-review idea follows [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
+(MIT), `tools/skill_manager_tool.py` and `approval/write_approval.py`. Design source only; no code is
+copied. Hermes writes skills by default and offers optional staging; Amble waits for an explicit Save.

@@ -912,6 +912,33 @@ ${row.content}`) === key,
     return commit({ type: "proposal", proposal });
   }
 
+  /**
+   * COMPAT(botSuggestions): Owner edit of a pending proposal's title and text. It changes only that
+   * proposal (same id, origin, evidence and kind, still pending) and recomputes its digest; nothing
+   * becomes a memory or a skill until the Owner approves the revised digest.
+   */
+  private async operationReviseProposal(
+    context: KnowledgeOperationContext,
+    request: Extract<BotKnowledgeRequest, { action: "revise_proposal" }>,
+  ): Promise<BotKnowledgeResult> {
+    const { state, access, commit, own } = context;
+    this.owner(access);
+    const proposal = own(state.proposals.find((row) => row.id === request.proposalId));
+    if (proposal.digest !== request.expectedDigest) fail("BOT_KNOWLEDGE_REVIEW_CHANGED");
+    if (proposal.decision !== "pending") fail("BOT_KNOWLEDGE_CONFLICT");
+    if (proposal.kind === "memory" && request.content.length > 4000) fail("BOT_KNOWLEDGE_INVALID");
+    proposal.title = request.title;
+    proposal.content = request.content;
+    proposal.digest = hash({
+      kind: proposal.kind,
+      title: proposal.title,
+      content: proposal.content,
+      captureIds: proposal.captureIds,
+      origin: proposal.origin,
+    });
+    return commit({ type: "proposal", proposal });
+  }
+
   private async operationListSkills(
     context: KnowledgeOperationContext,
     request: Extract<BotKnowledgeRequest, { action: "list_skills" }>,
@@ -1263,6 +1290,8 @@ ${row.content}`) === key,
         return this.operationProposeLearning(context, request);
       case "decide_proposal":
         return this.operationDecideProposal(context, request);
+      case "revise_proposal":
+        return this.operationReviseProposal(context, request);
       case "list_skills":
         return this.operationListSkills(context, request);
       case "read_skill":
