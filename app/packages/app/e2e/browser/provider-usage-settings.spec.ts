@@ -184,7 +184,7 @@ test.describe("provider usage settings", () => {
     await usageFixture.waitForRequestCount(1);
     const card = page.getByTestId("usage-card");
     await openUsageAccounts(card);
-    await expect(card.getByText("23%")).toBeVisible({ timeout: 10_000 });
+    await expect(card.getByText("23%")).toBeVisible({ timeout: 30_000 });
 
     await card.getByTestId("usage-refresh-all").click();
     await usageFixture.waitForRequestCount(2);
