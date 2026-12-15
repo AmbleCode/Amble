@@ -35,7 +35,8 @@ vi.mock("@/components/ui/switch", () => ({
   },
 }));
 
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-settings")>()),
   useAppSettings: () => ({
     settings: { agentTelemetryEnabled: state.agentTelemetryEnabled },
     updateSettings: state.updateSettings,

@@ -23,7 +23,8 @@ const hostList = vi.hoisted(() => ({
     { serverId: "other-pc", label: "Studio Mac" },
   ],
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => ({ remoteOwner: { manageHost: manage } }),
   isElectronRuntime: () => false,
 }));

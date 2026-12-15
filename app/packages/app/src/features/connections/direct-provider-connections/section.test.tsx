@@ -151,7 +151,10 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
     refresh: fixture.refresh,
   }),
 }));
-vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }));
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({}),
+}));
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({ patchConfig: fixture.patch }),
 }));

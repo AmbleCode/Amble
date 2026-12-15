@@ -41,6 +41,22 @@ function executeEntry(failingModule?: string, failCaptureInstall = false, failRe
     "./src/features/diagnostics/error-history/record": { setErrorHistoryDeviceIdentity: vi.fn() },
     "./src/utils/client-id": { getOrCreateClientId: () => Promise.resolve("client-id") },
     "./src/root-app": { RootApp: appRoot },
+    "./src/data/query-client": { queryClient: { invalidateQueries: vi.fn() } },
+    "./src/hooks/use-is-local-daemon": { observeLocalDaemonServerId: () => ({}) },
+    "./src/runtime/host-runtime": { getHostRuntimeStore: () => ({}) },
+    "./src/stores/session-store": {
+      useSessionStore: { getState: () => ({ sessions: {} }), subscribe: vi.fn() },
+    },
+    "./src/plugins/audio-output": { pluginAudioOutput: {} },
+    "./src/plugins/catalog-sync": { startPluginCatalogSync: vi.fn() },
+    "./src/plugins/execution-approval": { pluginExecutionApprovals: {} },
+    "./src/plugins/plugin-list": {
+      pluginListQueryKey: (serverId: string) => ["plugins", serverId],
+    },
+    "./src/plugins/registry": { pluginRegistry: {} },
+    "./src/workspace-tabs/sweep-orphaned-drafts": {
+      sweepOrphanedWorkspaceDrafts: vi.fn(async () => {}),
+    },
     "expo-router/build/renderRootComponent": { renderRootComponent: registerApp },
     "./src/entry/startup-recovery": { registerStartupRecovery: registerRecovery },
   };
@@ -74,6 +90,16 @@ describe("production entry bootstrap", () => {
       "./src/utils/client-id",
       "./src/watchdog",
       "./src/root-app",
+      "./src/data/query-client",
+      "./src/hooks/use-is-local-daemon",
+      "./src/runtime/host-runtime",
+      "./src/stores/session-store",
+      "./src/plugins/audio-output",
+      "./src/plugins/catalog-sync",
+      "./src/plugins/execution-approval",
+      "./src/plugins/plugin-list",
+      "./src/plugins/registry",
+      "./src/workspace-tabs/sweep-orphaned-drafts",
       "expo-router/build/renderRootComponent",
     ]);
     expect(result.registerApp).toHaveBeenCalledExactlyOnceWith(result.appRoot);

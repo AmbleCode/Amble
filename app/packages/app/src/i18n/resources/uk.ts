@@ -7930,7 +7930,7 @@ const ukBase = {
   },
 };
 
-export const uk = mergeResources(
+const ukMerged = mergeResources(
   mergeResources(mergeResources(ukBase, ukCurrent), ukCatalogGaps),
   mergeResources(
     mergeResources(
@@ -7943,7 +7943,6 @@ export const uk = mergeResources(
       appBadge: appBadgeResources.uk,
       desktopBackground: desktopBackgroundResources.uk,
       recoveredDatabase: recoveredDatabaseResources.uk,
-      ...archivedViewResources.uk,
       workspace: {
         linkActions: {
           openInExternalApp: "Відкрити в зовнішній програмі",
@@ -7973,3 +7972,6 @@ export const uk = mergeResources(
     },
   ),
 );
+
+// Merged (not spread) so the archived-view `settings` branch is kept beside the other `settings` keys.
+export const uk = mergeResources(ukMerged, archivedViewResources.uk);

@@ -19,11 +19,15 @@ const fixture = vi.hoisted(() => ({
       onValueChange?.(!value),
   },
 }));
-vi.mock("@/desktop/host", () => ({
+vi.mock("@/desktop/host", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/host")>()),
   getDesktopHost: () => ({ clientPreview: fixture.bridge, remoteOwner: fixture.owner }),
   isElectronRuntime: () => false,
 }));
-vi.mock("@/desktop/daemon/desktop-daemon", () => ({ restartDesktopDaemon: fixture.restart }));
+vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/desktop/daemon/desktop-daemon")>()),
+  restartDesktopDaemon: fixture.restart,
+}));
 vi.mock("@/hooks/use-app-visible", () => ({ useAppVisible: () => fixture.foreground }));
 vi.mock("@/components/ui/button", () => ({
   Button: ({
