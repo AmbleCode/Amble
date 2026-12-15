@@ -320,7 +320,7 @@ describe("the new Bots layout", () => {
       const wide = width < 600 ? [] : ["chats"];
       const gear = width < 600 ? ["settings"] : [];
       expect(entries.map((node) => node.dataset.testid)).toEqual(
-        [...wide, "schedules", "knowledge", "spaces", "call", "backups", ...gear].map(
+        [...wide, "schedules", "knowledge", "spaces", "backups", ...gear].map(
           (name) => `bot-footer-${name}`,
         ),
       );
@@ -329,10 +329,10 @@ describe("the new Bots layout", () => {
         "Scheduled & activity",
         "Memories & research",
         "Spaces",
-        "Live call",
         "Backups, connections and advanced",
         ...(width < 600 ? ["Bots settings"] : []),
       ]);
+      expect(testId("bot-footer-call")).toBeNull();
       expect(foot.contains(testId("bots-next-open-amble-tools"))).toBe(false);
       if (width < 600) {
         await page.getByTestId("bot-footer-settings").click();

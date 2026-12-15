@@ -1,13 +1,12 @@
 // What Amble adds to Bots, kept in Bots: Scheduled & activity, Memories & research,
-// Spaces, a live call with the shown Bot, and Backups. Each opens from its own button at the Bot
-// selector's foot; a project's settings open in the Projects place from its heading. Each is the
+// Spaces and Backups. Each opens from its own button at the Bot selector's foot; a call belongs to
+// one Bot, so it starts from that Bot's chat, not from here; a project's settings open in the Projects place from its heading. Each is the
 // page the shared Bots screens show, mounted on the same reads; nothing here asks a computer for
 // anything new, grants anything or writes anything of its own.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useBotsStrings } from "../kit/strings";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { restoreDot } from "../actions";
-import { BotsCallPanel } from "../call-panel";
 import { dotsRepository } from "../device-store";
 import { selectBotsLocation, type DotChat, type DotsData } from "../model";
 import { BackupsPlace } from "./backups-place";
@@ -17,7 +16,7 @@ import { BotsUtilityPage } from "../utility-pages";
 import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
 import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "../dot-home";
 
-export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "call" | "backups";
+export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "backups";
 
 /** A request to open one tool at a project, such as a project heading's settings. */
 export type AmbleToolRequest = { tool: "projects" | "spaces"; key: number } & (
@@ -27,8 +26,6 @@ export type AmbleToolRequest = { tool: "projects" | "spaces"; key: number } & (
 
 export interface AmbleToolsProps {
   data: DotsData;
-  /** The Bot the chat shows, for the call. */
-  botId: string | null;
   /** Shows a Bot's chat, from a row of Scheduled & activity or Memories & research. */
   showBot(id: string): void;
   /** A Bot's own memory place, from a row of Memories & research. */
@@ -57,8 +54,6 @@ export interface AmbleToolOpeners {
   activity(): void;
   memories(): void;
   spaces(): void;
-  /** Absent with no Bot in view. */
-  call?(): void;
   backups(): void;
 }
 
@@ -67,7 +62,6 @@ const NO_ACTIONS = {} as DotsWorkspaceActions;
 
 export function AmbleTools({
   data,
-  botId,
   showBot,
   showMemory,
   showBotsSettings,
@@ -103,7 +97,6 @@ export function AmbleTools({
     }
   }, [requestKey, requestedProject, requestedSpace, requestedPage]);
   const settingsHandled = useCallback(() => setSettingsRequest(null), []);
-  const dot = botId ? (data.dots.find((row) => row.id === botId) ?? null) : null;
   const closeTool = useCallback(() => setTool(null), []);
   const openBot = useCallback(
     (id: string) => {
@@ -122,7 +115,6 @@ export function AmbleTools({
   const restoreBot = useCallback((id: string) => {
     dotsRepository.change((current) => restoreDot(current, id));
   }, []);
-  const callHeader = useMemo(() => ({ title: t("Live call") }), [t]);
   const spacesHeader = useMemo(() => ({ title: t("Spaces") }), [t]);
   const backupsHeader = useMemo(() => ({ title: t("Backups, connections and advanced") }), [t]);
   const projectsHeader = useMemo(() => ({ title: t("Projects") }), [t]);
@@ -164,16 +156,14 @@ export function AmbleTools({
     },
     [openChat],
   );
-  const hasBot = dot !== null;
   const openers = useMemo<AmbleToolOpeners>(
     () => ({
       activity: () => setTool("activity"),
       memories: () => setTool("memories"),
       spaces: () => setTool("spaces"),
-      call: hasBot ? () => setTool("call") : undefined,
       backups: () => setTool("backups"),
     }),
-    [hasBot],
+    [],
   );
   return (
     <>
@@ -252,19 +242,6 @@ export function AmbleTools({
             showBotsSettings={showBotsSettings}
             close={closeTool}
           />
-        </AdaptiveModalSheet>
-      ) : null}
-      {tool === "call" ? (
-        <AdaptiveModalSheet
-          visible
-          onClose={closeTool}
-          header={callHeader}
-          desktopMaxWidth={560}
-          desktopHeight="85%"
-          snapPoints={SNAP_POINTS}
-          testID="bots-next-amble-call"
-        >
-          <BotsCallPanel dot={dot} onClose={closeTool} />
         </AdaptiveModalSheet>
       ) : null}
     </>
