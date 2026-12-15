@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface QuestionOption {
   label: string;
   description?: string;

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, readFile, stat } from "fs/promises";
 import { extname, join, resolve } from "path";
 import type { DaemonStateGuard } from "../server/daemon-state-guard.js";

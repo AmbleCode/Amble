@@ -484,6 +484,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/provider-icons.test.ts`
 - `packages/app/src/components/provider-icons.ts`
 - `packages/app/src/components/provider-installation.tsx`
+- `packages/app/src/components/question-form-card-core.test.ts`
+- `packages/app/src/components/question-form-card-core.ts`
+- `packages/app/src/components/question-form-card.browser.test.tsx`
 - `packages/app/src/components/question-form-card.tsx`
 - `packages/app/src/components/rename-modal.tsx`
 - `packages/app/src/components/resize-handle-drag.ts`
@@ -1876,6 +1879,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/checkout-git-utils.ts`
 - `packages/server/src/server/cli-agent-logs.test.ts`
 - `packages/server/src/server/client-activity.e2e.test.ts`
+- `packages/server/src/server/config-auth.test.ts`
 - `packages/server/src/server/config-environment.ts`
 - `packages/server/src/server/config-relay.test.ts`
 - `packages/server/src/server/config.test.ts`
@@ -1969,6 +1973,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/package-version.ts`
 - `packages/server/src/server/pairing-offer.ts`
 - `packages/server/src/server/pairing-qr.test.ts`
+- `packages/server/src/server/paseo-env.test.ts`
 - `packages/server/src/server/paseo-env.ts`
 - `packages/server/src/server/paseo-home.test.ts`
 - `packages/server/src/server/paseo-home.ts`
@@ -2030,6 +2035,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/relay-runtime.ts`
 - `packages/server/src/server/relay-transport.test.ts`
 - `packages/server/src/server/relay-transport.ts`
+- `packages/server/src/server/resolve-worktree-creation-intent.test.ts`
 - `packages/server/src/server/resolve-worktree-creation-intent.ts`
 - `packages/server/src/server/schedule/cron.test.ts`
 - `packages/server/src/server/schedule/cron.ts`
@@ -2161,6 +2167,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/workspace-setup-runtime.ts`
 - `packages/server/src/server/worktree-bootstrap.test.ts`
 - `packages/server/src/server/worktree-bootstrap.ts`
+- `packages/server/src/server/worktree-core.posix.test.ts`
 - `packages/server/src/server/worktree-core.ts`
 - `packages/server/src/server/worktree-errors.ts`
 - `packages/server/src/server/worktree-session.test.ts`
@@ -2192,6 +2199,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/checkout-git-rev-parse.test.ts`
 - `packages/server/src/utils/checkout-git.test.ts`
 - `packages/server/src/utils/checkout-git.ts`
+- `packages/server/src/utils/directory-suggestions.test.ts`
 - `packages/server/src/utils/directory-suggestions.ts`
 - `packages/server/src/utils/git-command-runtime-metrics.test.ts`
 - `packages/server/src/utils/git-command-runtime-metrics.ts`
@@ -2201,12 +2209,20 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/utils/paseo-config-file.test.ts`
 - `packages/server/src/utils/paseo-config-file.ts`
 - `packages/server/src/utils/path.ts`
+- `packages/server/src/utils/project-custom-icon.test.ts`
+- `packages/server/src/utils/project-custom-icon.ts`
+- `packages/server/src/utils/project-icon.test.ts`
+- `packages/server/src/utils/project-icon.ts`
 - `packages/server/src/utils/run-git-command.test.ts`
 - `packages/server/src/utils/run-git-command.ts`
+- `packages/server/src/utils/spawn.test.ts`
+- `packages/server/src/utils/spawn.ts`
+- `packages/server/src/utils/worktree-base-ref.test.ts`
 - `packages/server/src/utils/worktree-base-ref.ts`
 - `packages/server/src/utils/worktree-metadata.ts`
 - `packages/server/src/utils/worktree-path.ts`
 - `packages/server/src/utils/worktree.posix.test.ts`
+- `packages/server/src/utils/worktree.test.ts`
 - `packages/server/src/utils/worktree.ts`
 - `packages/server/tsconfig.server.json`
 - `packages/server/vitest.config.ts`
