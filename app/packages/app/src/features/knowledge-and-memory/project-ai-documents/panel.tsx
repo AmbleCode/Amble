@@ -150,7 +150,7 @@ function ScopedDocuments({
           )}
         </Text>
       ) : null}
-      <View style={settingsStyles.card}>
+      <View style={[settingsStyles.card, styles.results]}>
         <ScrollView
           style={styles.list}
           nestedScrollEnabled
@@ -208,6 +208,7 @@ function ScopedDocuments({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  results: { marginTop: theme.spacing[2] },
   list: { maxHeight: 320, flexGrow: 0 },
   details: { flex: 1, minWidth: 0, marginRight: theme.spacing[3] },
   path: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, flexShrink: 1 },

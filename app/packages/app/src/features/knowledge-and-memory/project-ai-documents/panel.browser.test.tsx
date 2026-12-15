@@ -194,6 +194,11 @@ test.each([
       .element(page.getByRole("button", { name: "Edit packages/mobile/AGENTS.md", exact: true }))
       .toBeVisible();
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    // The search field and the result list must not touch.
+    expect(
+      page.getByTestId("ai-documents-list").element().parentElement!.getBoundingClientRect().top -
+        page.getByTestId("ai-documents-search").element().getBoundingClientRect().bottom,
+    ).toBeGreaterThanOrEqual(6);
     await page.screenshot({
       path: `../../../../../../../output/project-ai-documents-20261017/list-${width}.png`,
     });
