@@ -18,33 +18,14 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { useBotsKnowledgeText } from "./strings";
 import { styles } from "./styles";
 import type { BotsKnowledgeTarget } from "./model";
+import { savedFromSuggestion, visibleSkills } from "./skills-list-model";
 
-/** Computer-wide skills, plus those of this conversation's project. Only what can be removed or edited. */
-export function visibleSkills(
-  items: readonly AgentSkillCatalogItem[],
-  projectId: string | null | undefined,
-  search: string,
-): AgentSkillCatalogItem[] {
-  const term = search.trim().toLocaleLowerCase();
-  return items.filter(
-    (item) =>
-      (item.removable || item.editable) &&
-      (item.scope === "computer" || (!!projectId && item.projectId === projectId)) &&
-      (!term ||
-        `${item.name} ${item.description} ${item.source}`.toLocaleLowerCase().includes(term)),
-  );
-}
-
-/** The skill a Bot's approved suggestion was applied to, matched by its saved receipt. */
-export function savedFromSuggestion(
-  item: AgentSkillCatalogItem,
-  proposals: readonly BotLearningProposal[],
-): boolean {
-  return proposals.some(
-    (proposal) =>
-      proposal.appliedSkill?.id === item.id &&
-      (proposal.appliedSkill.projectId ?? null) === (item.projectId ?? null),
-  );
+export interface BotsSkillsListProps {
+  target: BotsKnowledgeTarget;
+  botName: string;
+  computerName: string;
+  proposals: readonly BotLearningProposal[];
+  disabled: boolean;
 }
 
 export function BotsSkillsList({
@@ -53,13 +34,7 @@ export function BotsSkillsList({
   computerName,
   proposals,
   disabled,
-}: {
-  target: BotsKnowledgeTarget;
-  botName: string;
-  computerName: string;
-  proposals: readonly BotLearningProposal[];
-  disabled: boolean;
-}) {
+}: BotsSkillsListProps) {
   const { t } = useTranslation();
   const k = useBotsKnowledgeText();
   const { client, canManage, supported, query } = useSkillCatalog(target.serverId);

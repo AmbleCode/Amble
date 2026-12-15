@@ -127,3 +127,26 @@ Research, Memories and Learning keep their three tabs and behavior. All new text
   records are still shown) with the code and next step; first loads show "Loading records…".
 - Action buttons use the default control size (44px where controls are touch-sized); nothing is
   hover-only, state is always text beside any colour, and drafts survive tab switches.
+
+## Suggestions are saved in chat
+
+The Memories and Skills pages only show, search and delete what is saved. A Bot suggests a
+memory or a skill in its own chat, and the person saves it there (see `../suggestions/`). The
+page keeps a small Pending list so a suggestion with no chat card to show it is never stranded:
+Open in chat, or Dismiss.
+
+- Memories: saved memories, always searchable, with where each came from in plain words
+  ("Added by you" or "Suggested by {{Bot}}"), pin and archive, and the existing revision-checked
+  Remove. There is no add or edit form here.
+- Skills: the skills saved on the Bot's computer and project, from the existing skill catalog
+  (`agent.skills.catalog.list`), with search and the existing removal (revision checked, with the
+  same conflict and Amble-managed paths as Settings > AI agents > Skills).
+- Kept as they were: Research, learning access and enrollment, the learning model and schedule,
+  and closed-record cleanup. The server actions and routes are unchanged, so an older app and a
+  newer host keep working together.
+
+Design source (no code copied): the way
+[NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) (MIT) lets an agent
+suggest durable memories and skills from its own work and keeps memory and skills apart. Amble
+differs on purpose: nothing is saved until the person taps Save, and there is no auto-save
+switch.

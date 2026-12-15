@@ -41,7 +41,7 @@ import { styles } from "./styles";
 import { BotsKnowledgeCleanup } from "./cleanup";
 import { BotsLearningSetup, type BotsLearningPanelPorts } from "./learning";
 import { prepareBotsResearchTask } from "./research-task";
-import { BotsSkillsList } from "./skills-list";
+import type { BotsSkillsListProps } from "./skills-list";
 import { BotsPendingList } from "../suggestions/pending-list";
 import { knowledgeSuggestions, type BotSuggestion } from "../suggestions/model";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
@@ -91,6 +91,8 @@ export interface BotsKnowledgePanelPorts {
   projectMemory?: ProjectMemoryModel;
   learning?: BotsLearningPanelPorts;
   renderResearch?(target: BotsKnowledgeTarget, active: boolean, onCaptured: () => void): ReactNode;
+  /** The saved-skills list (search and delete). Absent where the computer's skill catalog is not reachable. */
+  renderSkills?(props: BotsSkillsListProps): ReactNode;
 }
 const disabledPolicy: BotKnowledgePolicy = {
   research: false,
@@ -508,13 +510,13 @@ function KnowledgeContent({
             start={startLearning}
             notify={notify}
           />
-          <BotsSkillsList
-            target={target}
-            botName={dot.name.trim() || t("Unnamed bot")}
-            computerName={ports.computerName?.(target.serverId) ?? k("computerSaved")}
-            proposals={state.snapshot?.proposals ?? []}
-            disabled={disabled || tab !== "learning"}
-          />
+          {ports.renderSkills?.({
+            target,
+            botName: dot.name.trim() || t("Unnamed bot"),
+            computerName: ports.computerName?.(target.serverId) ?? k("computerSaved"),
+            proposals: state.snapshot?.proposals ?? [],
+            disabled: disabled || tab !== "learning",
+          })}
           {ports.learning && (
             <SettingsDisclosureRow
               title={t("Learning model and schedule")}

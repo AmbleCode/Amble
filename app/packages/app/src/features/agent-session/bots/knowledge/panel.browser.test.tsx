@@ -110,7 +110,26 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
             },
             latestCapture: null,
             archive: [],
-            memories: [],
+            memories: [
+              {
+                id: "m1",
+                title: "Memory A",
+                text: "Original memory A",
+                revision: 1,
+                enabled: true,
+                deleted: false,
+                origin: {
+                  agentId: input.agentId,
+                  dotId: "dot",
+                  bindingRevision: 1,
+                  pageBindingRevision: 1,
+                  enrollmentId: "e",
+                  createdAt: 1,
+                  method: "explicit-save",
+                },
+                updatedAt: 1,
+              },
+            ],
             proposals: [],
           },
         };
@@ -146,16 +165,12 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
       .getByRole("textbox", { name: "Research question", exact: true })
       .fill("Question belonging to A");
     await click("Memories");
-    await page.getByRole("textbox", { name: "Memory title", exact: true }).fill("Memory A");
-    await page
-      .getByRole("textbox", { name: "Memory text", exact: true })
-      .fill("Original uncertain memory A");
-    await click("Add memory");
+    await click("Remove: Memory A");
     await expect
       .element(page.getByRole("button", { name: "Retry exact request", exact: true }))
       .toBeVisible();
     const original = structuredClone(
-      request.mock.calls.find(([, input]) => input.action === "save_memory")![1],
+      request.mock.calls.find(([, input]) => input.action === "delete_memory")![1],
     );
     await click("Bots conversation (Conversation A)");
     await click("Conversation B · computer-b");
@@ -177,33 +192,27 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
     await click("Bots conversation (Conversation B)");
     await click("Conversation A · computer-a");
     await expect
-      .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
-      .toHaveValue("Memory A");
+      .element(page.getByRole("button", { name: "Retry exact request", exact: true }))
+      .toBeVisible();
     online = false;
     await act(async () => render());
     await expect
       .element(page.getByRole("button", { name: "Retry exact request", exact: true }))
       .toBeDisabled();
-    await page
-      .getByRole("textbox", { name: "Memory text", exact: true })
-      .fill("Keep my edited offline draft A");
     const bReads = request.mock.calls.filter(
       ([, input]) => input.action === "snapshot" && input.agentId === "agent-b",
     ).length;
     online = true;
     await act(async () => render());
-    expect(request.mock.calls.filter(([, input]) => input.action === "save_memory")).toHaveLength(
+    expect(request.mock.calls.filter(([, input]) => input.action === "delete_memory")).toHaveLength(
       1,
     );
     await click("Retry exact request");
     expect(
       request.mock.calls
-        .filter(([, input]) => input.action === "save_memory")
+        .filter(([, input]) => input.action === "delete_memory")
         .map(([, input]) => input),
     ).toEqual([original, original]);
-    await expect
-      .element(page.getByRole("textbox", { name: "Memory text", exact: true }))
-      .toHaveValue("Keep my edited offline draft A");
     await click("Research");
     await expect
       .element(page.getByRole("textbox", { name: "Research question", exact: true }))
@@ -413,7 +422,18 @@ test.each([
         },
       },
       archive: [],
-      memories: [],
+      memories: [
+        {
+          id: "saved-memory",
+          title: "Saved earlier",
+          text: "A memory the person already saved.",
+          revision: 1,
+          enabled: true,
+          deleted: false,
+          origin: { ...origin, method: "explicit-save" as const },
+          updatedAt: 120,
+        },
+      ],
       proposals: [
         {
           id: "proposal",
@@ -542,9 +562,6 @@ test.each([
         .getByRole("textbox", { name: "Research question", exact: true })
         .fill("Keep this unsent research draft.");
       await page.getByRole("button", { name: "Memories", exact: true }).click();
-      await page
-        .getByRole("textbox", { name: "Memory title", exact: true })
-        .fill("Keep this memory draft");
       await page.getByRole("button", { name: "Research", exact: true }).click();
       await expect
         .element(page.getByRole("textbox", { name: "Research question", exact: true }))
@@ -566,87 +583,43 @@ test.each([
       await expect
         .element(page.getByTestId("learning-status"))
         .toHaveTextContent(/Waiting for your review: 1/);
-      const reviewText = container.textContent ?? "";
-      expect(reviewText.indexOf("Waiting for your review")).toBeGreaterThan(-1);
-      expect(reviewText.indexOf("Waiting for your review")).toBeLessThan(
-        reviewText.indexOf("History"),
-      );
-      expect(reviewText.indexOf("Prefer documented behavior")).toBeLessThan(
-        reviewText.indexOf("Reviewed project skill"),
-      );
-      await page
-        .getByRole("button", { name: /^Review evidence/ })
-        .first()
-        .click();
-      await expect
-        .element(page.getByText("The actual source excerpt is retained.", { exact: false }).last())
-        .toBeVisible();
-      await page.getByRole("button", { name: /^Approve: Prefer documented behavior/ }).click();
-      expect(confirm).toHaveBeenCalled();
+      // Suggestions wait in the Bot's chat; this page only lists them and can dismiss one.
+      await expect.element(page.getByTestId("bot-pending-suggestions")).toBeVisible();
+      const pending = page.getByTestId("bot-pending-suggestion");
+      expect(pending.elements()).toHaveLength(2);
+      expect(container.textContent).not.toContain("Prepare learning proposal");
+      expect(container.textContent).not.toContain("Teach this Bot");
+      expect(container.textContent).not.toContain("Approve: Prefer documented behavior");
+      await pending.first().getByRole("button", { name: "Dismiss", exact: true }).click();
       expect(request).toHaveBeenCalledWith(
         "computer",
         expect.objectContaining({
           action: "decide_proposal",
           expectedDigest: "b".repeat(64),
-          decision: "approve",
+          decision: "decline",
         }),
       );
-      await expect
-        .element(page.getByRole("button", { name: "Review new project skill", exact: true }))
-        .toBeDisabled();
       expect(prepareNewSkill).not.toHaveBeenCalled();
-      state.binding!.policy.skillDelivery = true;
-      await click("Refresh records");
-      await click("Review new project skill");
-      expect(prepareNewSkill).toHaveBeenCalledWith(
-        {
-          serverId: "computer",
-          workspaceId: "workspace",
-          agentId: "agent",
-          draftId: "draft",
-          dotId: "dot",
-        },
-        expect.objectContaining({
-          id: "skill-proposal",
-          digest: "c".repeat(64),
-          content: state.proposals[1].content,
-        }),
-      );
       expect(request.mock.calls.some(([, input]) => input.action === "apply_skill")).toBe(false);
       await page.screenshot({
         path: `../../../../../../../../output/bot-knowledge-20261018/learning-${width}-${mode}.png`,
         element: container,
       });
       await page.getByRole("button", { name: "Memories", exact: true }).click();
+      await expect.element(page.getByText("Saved earlier", { exact: false })).toBeVisible();
       await expect
-        .element(page.getByRole("textbox", { name: "Memory title", exact: true }))
-        .toHaveValue("Keep this memory draft");
-      await page.getByRole("button", { name: /^Add to request/ }).click();
-      expect(addContext).toHaveBeenCalledWith(
-        {
-          serverId: "computer",
-          workspaceId: "workspace",
-          agentId: "agent",
-          draftId: "draft",
-          dotId: "dot",
-        },
-        "Explicit reviewed memory context",
-      );
-      await page.getByRole("button", { name: /^Review in project brief/ }).click();
-      expect(reviewProjectMemory).toHaveBeenCalledWith(
-        {
-          serverId: "computer",
-          workspaceId: "workspace",
-          agentId: "agent",
-          draftId: "draft",
-          dotId: "dot",
-        },
-        expect.objectContaining({
-          id: "saved-memory",
-          revision: 1,
-          text: "Review original sources before changing a decision.",
-        }),
-      );
+        .element(page.getByRole("button", { name: "Remove: Saved earlier", exact: true }))
+        .toBeVisible();
+      // Memories are viewed, searched and deleted here; adding and editing happen in chat.
+      for (const gone of [
+        "Add memory",
+        "Edit: Saved earlier",
+        "Add to request: Saved earlier",
+        "Review in project brief: Saved earlier",
+        "Disable recall: Saved earlier",
+      ])
+        expect(page.getByRole("button", { name: gone, exact: true }).elements()).toHaveLength(0);
+      expect(container.textContent).toContain("Added by you");
       await page.screenshot({
         path: `../../../../../../../../output/bot-knowledge-20261018/memories-${width}-${mode}.png`,
         element: container,
@@ -707,7 +680,7 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
   const root = createRoot(container);
   try {
     await act(async () => root.render(<ShortcutFixture />));
-    await expect.element(page.getByText(/No learning proposals yet/)).toBeVisible();
+    await expect.element(page.getByTestId("learning-status")).toBeVisible();
     await expect
       .element(page.getByRole("textbox", { name: "Research question", exact: true }))
       .not.toBeInTheDocument();
@@ -719,103 +692,7 @@ test("the skill shortcut opens reviewed learning without enabling or recording a
   }
 });
 
-test("Teach this Bot in the Learning tab stages into the unsent composer and issues no host change", async () => {
-  const dot = { id: "dot", name: "Writer", instructions: "", spaceId: null };
-  const chat = {
-    draftId: "draft",
-    dotId: "dot",
-    pageId: null,
-    title: "Writer task",
-    createdAt: 1,
-    serverId: "computer",
-    workspaceId: "workspace",
-    agentId: "agent",
-  };
-  const request = vi.fn(
-    async (): Promise<BotKnowledgeResult> => ({
-      type: "snapshot",
-      snapshot: {
-        generation: 0,
-        binding: {
-          agentId: "agent",
-          dotId: "dot",
-          revision: 1,
-          pageBindingRevision: 1,
-          policy: { research: true, learning: true, memory: true, skillDelivery: false },
-          enrollment: { enabled: true, id: "enrollment", createdAt: 1, epoch: "e", sequence: 0 },
-        },
-        latestCapture: null,
-        archive: [],
-        memories: [],
-        proposals: [],
-      },
-    }),
-  );
-  const addContext = vi.fn(async () => undefined);
-  const ports = {
-    request,
-    supports: () => true,
-    createId: () => "id",
-    confirm: vi.fn(async () => true),
-    addContext,
-  };
-  const data = { ...emptyDotsData(), dots: [dot], chats: [chat] };
-  function TeachFixture({ withPort }: { withPort: boolean }) {
-    const [props] = useState<React.ComponentProps<typeof BotsKnowledgePanel>>(() => ({
-      data,
-      dot,
-      chat,
-      ports: withPort ? ports : { ...ports, addContext: undefined },
-      initialTab: "learning",
-    }));
-    return <BotsKnowledgePanel {...props} />;
-  }
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  await page.viewport(390, 1000);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  try {
-    await act(async () => root.render(<TeachFixture withPort />));
-    await expect.element(page.getByText("Teach this Bot", { exact: true })).toBeVisible();
-    const box = page.getByRole("textbox", { name: "What should it learn?" });
-    await box.fill("Reply in French to French customers.");
-    await page.getByRole("button", { name: "Prepare teaching request" }).click();
-    await expect.poll(() => addContext.mock.calls.length).toBe(1);
-    expect(addContext).toHaveBeenCalledWith(
-      {
-        serverId: "computer",
-        workspaceId: "workspace",
-        agentId: "agent",
-        draftId: "draft",
-        dotId: "dot",
-      },
-      expect.stringContaining("Reply in French to French customers."),
-    );
-    // Only the snapshot read went to the host: the UI recorded, proposed and approved nothing.
-    expect(request.mock.calls).toHaveLength(1);
-    expect(ports.confirm).not.toHaveBeenCalled();
-    await act(async () => root.unmount());
-    container.remove();
-    const second = document.createElement("div");
-    document.body.append(second);
-    const secondRoot = createRoot(second);
-    try {
-      await act(async () => secondRoot.render(<TeachFixture withPort={false} />));
-      await expect.element(page.getByText(/No learning proposals yet/)).toBeVisible();
-      await expect
-        .element(page.getByText("Teach this Bot", { exact: true }))
-        .not.toBeInTheDocument();
-    } finally {
-      await act(async () => secondRoot.unmount());
-      second.remove();
-    }
-  } finally {
-    vi.unstubAllGlobals();
-  }
-});
-
-test("Memories shows a memory-off state, a plain empty state and filters long lists; Learning says it is not enrolled", async () => {
+test("Memories shows a plain empty state and filters the list; Learning says it is not enrolled", async () => {
   appearance.mode = "dark";
   await page.viewport(320, 900);
   const dot = { id: "dot", name: "Writer", instructions: "", spaceId: null };
@@ -889,7 +766,6 @@ test("Memories shows a memory-off state, a plain empty state and filters long li
   }
   try {
     await act(async () => root.render(<F />));
-    await expect.element(page.getByTestId("memory-off-notice")).toBeVisible();
     await expect.element(page.getByText(/No memories yet/)).toBeVisible();
     await expect
       .element(page.getByRole("textbox", { name: "Search memories" }))
@@ -1074,45 +950,18 @@ test("a computer that cannot read conversation state is reported as unavailable 
   }
 });
 
-test("memory is visibly off by default and turns on only through the explicit consent action", async () => {
-  const confirm = vi.fn(async () => true);
-  const ui = await mount({
-    snapshot: { binding: policyBinding({ memory: false }) },
-    ports: { confirm },
-    handler: (input) =>
-      input.action === "bind_policy"
-        ? ({
-            type: "binding",
-            binding: bindingFor(input.policy, { enabled: true, epoch: "e", sequence: 0 }),
-          } as never)
-        : undefined,
-  });
-  try {
-    await ui.tab("Memories");
-    await expect.element(page.getByTestId("memory-off-notice")).toHaveTextContent(/Memory is off/);
-    expect(ui.request.mock.calls.some(([, input]) => input.action === "bind_policy")).toBe(false);
-    await page.getByRole("button", { name: "Turn on memory", exact: true }).click();
-    expect(confirm).toHaveBeenCalled();
-    expect(
-      ui.request.mock.calls.find(([, input]) => input.action === "bind_policy")?.[1],
-    ).toMatchObject({ policy: { memory: true } });
-  } finally {
-    await ui.done();
-  }
-});
-
-test("a lost memory save keeps the person's text and offers keep-mine or save-as-new", async () => {
-  const memory = (revision: number, text: string) => ({
+test("a memory that changed before it was removed says so and removes nothing", async () => {
+  const memory = (revision: number) => ({
     id: "m1",
     title: "Units",
-    text,
+    text: "Use metric units",
     revision,
     enabled: true,
     deleted: false,
     origin: memoryOrigin,
     updatedAt: 1_700_000_000_000,
   });
-  let stored = memory(1, "Use metric units");
+  let stored = memory(1);
   const ui = await mount({
     snapshot: { binding: policyBinding({}) },
     handler: (input) => {
@@ -1128,36 +977,18 @@ test("a lost memory save keeps the person's text and offers keep-mine or save-as
             proposals: [],
           },
         } as never;
-      if (input.action === "save_memory") {
-        if (input.expectedRevision !== stored.revision) throw new Error("BOT_KNOWLEDGE_CONFLICT");
-        stored = memory(stored.revision + 1, input.text);
-        return { type: "memory", memory: stored } as never;
-      }
+      if (input.action === "delete_memory") throw new Error("BOT_KNOWLEDGE_CONFLICT");
       return undefined;
     },
   });
   try {
     await ui.tab("Memories");
-    await page.getByRole("button", { name: "Edit: Units", exact: true }).click();
-    stored = memory(4, "Use metric units, except for recipes");
-    await page
-      .getByRole("textbox", { name: "Memory text", exact: true })
-      .fill("My careful rewrite");
-    await page.getByRole("button", { name: "Save changes", exact: true }).click();
-    const notice = page.getByTestId("memory-conflict");
-    await expect.element(notice).toHaveTextContent(/changed while you were editing/);
-    await expect.element(notice).toHaveTextContent(/revision 4/);
-    await expect.element(notice).toHaveTextContent(/except for recipes/);
+    stored = memory(4);
+    await page.getByRole("button", { name: "Remove: Units", exact: true }).click();
     await expect
-      .element(page.getByRole("textbox", { name: "Memory text", exact: true }))
-      .toHaveValue("My careful rewrite");
-    await page.getByRole("button", { name: "Keep my text", exact: true }).click();
-    await page.getByRole("button", { name: "Save changes", exact: true }).click();
-    await expect.poll(() => stored.text).toBe("My careful rewrite");
-    const saves = ui.request.mock.calls
-      .map(([, input]) => input)
-      .filter((input) => input.action === "save_memory");
-    expect(saves.at(-1)).toMatchObject({ expectedRevision: 4, text: "My careful rewrite" });
+      .element(page.getByTestId("memory-conflict"))
+      .toHaveTextContent(/changed before it was removed/);
+    await expect.element(page.getByText("Units", { exact: false }).first()).toBeVisible();
   } finally {
     await ui.done();
   }
@@ -1256,12 +1087,11 @@ for (const [width, mode] of [
       await shot("memories");
       expect(ui.container.scrollWidth).toBeLessThanOrEqual(width);
       await ui.tab("Learning");
+      await expect.element(page.getByTestId("learning-status")).toBeVisible();
       await expect
-        .element(page.getByRole("button", { name: /^Approve: Proposed memory/ }))
-        .toBeVisible();
-      await expect
-        .element(page.getByRole("button", { name: /^Reject: Proposed memory/ }))
-        .toBeVisible();
+        .element(page.getByRole("button", { name: "Open in chat", exact: true }))
+        .not.toBeInTheDocument();
+      await expect.element(page.getByTestId("bot-pending-suggestion")).toBeVisible();
       await shot("learning");
       expect(ui.container.scrollWidth).toBeLessThanOrEqual(width);
     } finally {
@@ -1281,7 +1111,7 @@ test("empty states are plain and every tab shows one sentence", async () => {
       )
       .toBeVisible();
     await ui.tab("Learning");
-    await expect.element(page.getByText(/No learning proposals yet/)).toBeVisible();
+    await expect.element(page.getByTestId("learning-status")).toBeVisible();
   } finally {
     await ui.done();
   }

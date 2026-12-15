@@ -313,16 +313,6 @@ describe("Bot records in plain words", () => {
     expectNoCodes();
   });
 
-  it("names a proposal's conversation, evidence and applied skill", async () => {
-    await open("Learning");
-    const card = page.getByTestId("learning-proposal");
-    await expect.element(card).toHaveTextContent("Source conversation: Get the team ready · ");
-    await expect.element(card).toHaveTextContent("Applied to existing skill: Price research");
-    await card.getByRole("button", { name: "Review evidence · Pricing pages compared" }).click();
-    await expect.element(card).toHaveTextContent("Pricing pages compared · Failed");
-    expectNoCodes();
-  });
-
   it("lists cleanup records by kind, title, Bot and date, with their text on request", async () => {
     await open("Research");
     await page.getByTestId("bot-record-storage-toggle").click();

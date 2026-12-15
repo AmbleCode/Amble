@@ -1,41 +1,8 @@
 import { Text, View } from "react-native";
-import type { BotKnowledgeSnapshot, BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import { Button } from "@/components/ui/button";
 import { styles } from "./styles";
 import { useBotsKnowledgeText } from "./strings";
-
-/**
- * Consent state for memory. Memory is off until the person turns it on, and the notice always says
- * which it is in words (never colour alone). Turning it on goes through the existing confirmation.
- */
-export function MemoryConsent({
-  snapshot,
-  disabled,
-  onTurnOn,
-}: {
-  snapshot: BotKnowledgeSnapshot | null;
-  disabled: boolean;
-  onTurnOn(): void;
-}) {
-  const k = useBotsKnowledgeText();
-  if (!snapshot) return null;
-  const on = !!snapshot.binding?.policy.memory;
-  return (
-    <View
-      style={styles.notice}
-      accessibilityRole={on ? undefined : "alert"}
-      testID={on ? "memory-on-notice" : "memory-off-notice"}
-    >
-      <Text style={styles.text}>{on ? k("memoryOnTitle") : k("memoryOffTitle")}</Text>
-      <Text style={styles.muted}>{on ? k("memoryOnDetail") : k("memoryOffDetail")}</Text>
-      {!on && (
-        <Button disabled={disabled} onPress={onTurnOn}>
-          {k("memoryTurnOn")}
-        </Button>
-      )}
-    </View>
-  );
-}
 
 /**
  * A revision-checked save or remove lost a race. Say what changed, what is kept (the person's text,

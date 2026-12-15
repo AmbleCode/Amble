@@ -30,6 +30,7 @@ import { useBotsLearningSetup } from "../learning-setup";
 import { effectiveBotsPolicy, type DotChat, type DotsData } from "../model";
 import { BotsResearchSetup } from "../research-setup";
 import type { BotsKnowledgeTarget } from "./index";
+import { BotsSkillsList } from "./skills-list";
 import type { BotsKnowledgePanel } from "./panel";
 
 export interface KnowledgeHostInput {
@@ -203,6 +204,7 @@ export function useKnowledgeHost({
       reviewProjectMemory: knowledgeReviews.reviewProjectMemory,
       prepareNewSkill: knowledgeReviews.prepareNewSkill,
       learning: learning.ports,
+      renderSkills: (props) => <BotsSkillsList {...props} />,
       renderResearch: (target, active, onCaptured) => (
         <BotsResearchSetup
           target={target}
