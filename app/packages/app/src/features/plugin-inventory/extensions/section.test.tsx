@@ -526,8 +526,8 @@ test("the video editor lists only the agent operations its package declares", as
     for (const operation of builtExtensions.find((entry) => entry.id === "video-editor")!
       .agentOperations!)
       expect(text).toContain(operation.title);
-    // Not bundled: the add-on is downloaded when someone asks for it.
-    expect(text).toContain("Downloaded on demand from Settings > Plugins");
+    // Not bundled: it installs from its public repository when someone asks for it.
+    expect(text).toContain("installs it from its public repository at a reviewed commit");
     // The catalogue ships a validated recording of the real extension, labelled as such.
     expect(text).toContain("Demo");
     expect(text).toContain("Recorded from Video editor");
