@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -6,7 +7,7 @@ import { expect } from "../fixtures";
 import type { connectNewWorkspaceDaemonClient } from "./new-workspace";
 import { daemonWsRoutePattern } from "./daemon-port";
 import { getServerId } from "./server-id";
-import { expectWorkspaceAbsentFromSidebar } from "./sidebar";
+import { expectHostConnected, expectWorkspaceAbsentFromSidebar } from "./sidebar";
 
 type DaemonClient = Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>>;
 
@@ -43,6 +44,7 @@ export async function workspaceTitleWidth(page: Page, workspaceId: string): Prom
 /** Archives a workspace with its row's hover button and waits for the undo toast. */
 export async function archiveFromRowButton(page: Page, workspaceId: string): Promise<void> {
   page.once("dialog", (dialog) => void dialog.accept());
+  await expectHostConnected(page);
   await workspaceRow(page, workspaceId).hover();
   await rowArchiveButton(page, workspaceId).click();
   await expectWorkspaceAbsentFromSidebar(page, workspaceId);

@@ -1184,8 +1184,13 @@ export class VoiceAssistantWebSocketServer {
       paseoHome,
       recipientStatus: async (agentId) => {
         const record = await agentStorage.get(agentId);
-        if (!record) return "deleted";
-        return record.archivedAt ? "archived" : "active";
+        if (!record) return { status: "deleted" };
+        return {
+          status: record.archivedAt ? "archived" : "active",
+          ...(record.archivedQueueIds?.length
+            ? { clearedMessageIds: record.archivedQueueIds }
+            : {}),
+        };
       },
       verifyModeActor: createQueuedModeActorVerifier({
         agentManager,
@@ -1197,6 +1202,8 @@ export class VoiceAssistantWebSocketServer {
             purpose: "history",
           }),
       }),
+      onClearedMessageIdsPurged: (agentId, purgedIds) =>
+        agentManager.removeArchivedQueueIds(agentId, purgedIds),
       readHistory: readQueueHistory,
       onDelivered: async ({ recipientId, id, fingerprint }) => {
         if (fingerprint)

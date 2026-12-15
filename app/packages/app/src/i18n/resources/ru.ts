@@ -591,8 +591,10 @@ export const ru: TranslationResources = {
     linkActions: {
       openInPaseo: "Открыть в Amble",
       openInDefaultBrowser: "Открыть в браузере по умолчанию",
+      openInExternalApp: "Открыть во внешнем приложении",
       copyLink: "Копировать ссылку",
       linkCopiedLabel: "Ссылка",
+      openFailed: "Не удалось открыть ссылку",
     },
     fileActions: {
       revealInFiles: "Показать в «Файлах»",
@@ -2081,6 +2083,10 @@ export const ru: TranslationResources = {
   devices: {
     title: "Устройства",
     waysToConnect: "Способы подключения",
+    addDevice: {
+      title: "Добавить устройство",
+      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+    },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
     relay: {
@@ -2901,6 +2907,15 @@ export const ru: TranslationResources = {
         confirmMessage:
           "Любой подключённый хост может выполнять код плагинов в Amble и обращаться к другим подключённым хостам. Включайте эту настройку, только если доверяете каждому хосту, к которому подключаетесь.",
         confirmAction: "Включить",
+      },
+      externalAppLinks: {
+        label: "Ссылки на внешние приложения",
+        empty: "Спрашивать перед открытием ссылок пользовательских приложений",
+        allowed: "Всегда разрешены: {{schemes}}",
+        reset: "Сбросить",
+        resetSuccess: "Разрешения для ссылок на внешние приложения сброшены",
+        loadFailed: "Не удалось загрузить разрешённые ссылки на внешние приложения",
+        resetFailed: "Не удалось сбросить разрешённые ссылки на внешние приложения",
       },
       browserData: {
         title: "Данные браузера",
@@ -3858,5 +3873,12 @@ export const ru: TranslationResources = {
       switch: "открыть",
       cancel: "отмена",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Открыть внешнюю ссылку",
+    message: "Открыть ссылку «{{protocol}}» в другом приложении?",
+    destinationLabel: "Ссылка",
+    alwaysAllow: "Всегда разрешать ссылки {{protocol}}",
+    open: "Открыть",
   },
 };

@@ -49,7 +49,11 @@ import {
 } from "./agent-messages/index.js";
 import { AgentTurnBusyError, sendPreparedPromptToAgent, startAgentRun } from "./agent-prompt.js";
 import { StaleProviderSessionError } from "./stale-provider-session-error.js";
-import { ensureAgentLoaded, ensureUnarchivedAgentLoaded } from "./agent-loading.js";
+import {
+  ensureAgentLoaded,
+  ensureUnarchivedAgentLoaded,
+  loadAgentHistory,
+} from "./agent-loading.js";
 import type { StoredAgentRecord } from "./agent-storage.js";
 import type {
   AgentClient,
@@ -5127,6 +5131,72 @@ test("createAgent allows best-effort internal MCP when the provider session repo
   });
 
   rmSync(workdir, { recursive: true, force: true });
+});
+
+test("createAgent gives internal sessions no tool server", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const storagePath = join(workdir, "agents");
+  const storage = new AgentStorage(storagePath, logger);
+
+  class CaptureClient extends TestAgentClient {
+    configs: AgentSessionConfig[] = [];
+
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      this.configs.push(config);
+      return new McpCapableTestAgentSession(config);
+    }
+  }
+
+  const client = new CaptureClient();
+  let nextId = 1;
+  const manager = new AgentManager({
+    clients: {
+      codex: client,
+    },
+    registry: storage,
+    logger,
+    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    idFactory: () => `00000000-0000-4000-8000-00000000020${nextId++}`,
+  });
+
+  try {
+    await manager.createAgent(
+      {
+        provider: "codex",
+        cwd: workdir,
+        internal: true,
+      },
+      undefined,
+      { workspaceId: undefined },
+    );
+
+    expect(client.configs[0]?.mcpServers).toBeUndefined();
+
+    await manager.createAgent(
+      {
+        provider: "codex",
+        cwd: workdir,
+        internal: true,
+        mcpServers: {
+          custom: {
+            type: "stdio",
+            command: "custom-mcp",
+          },
+        },
+      },
+      undefined,
+      { workspaceId: undefined },
+    );
+
+    expect(client.configs[1]?.mcpServers).toEqual({
+      custom: {
+        type: "stdio",
+        command: "custom-mcp",
+      },
+    });
+  } finally {
+    rmSync(workdir, { recursive: true, force: true });
+  }
 });
 
 test("uses each provider's current policy for new sessions and snapshots it by agent", async () => {
@@ -12200,6 +12270,97 @@ test("fires onAgentArchived for stored-only snapshot archives", async () => {
   expect(archivedIds).toEqual([storedOnly.id]);
 });
 
+test("AgentManager owns archivedQueueIds across failed clear, racing reopen, and startup cleanup", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-archived-queue-ids-"));
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+
+  let clearAttempt = 0;
+  let releaseFailedClear!: () => void;
+  let clearStarted!: () => void;
+  const clearInFlight = new Promise<void>((resolve) => {
+    clearStarted = resolve;
+  });
+  manager.setArchivedQueueBoundary({
+    pendingIds: () => ["m-initial"],
+    clearArchived: async () => {
+      clearAttempt += 1;
+      if (clearAttempt === 1) {
+        clearStarted();
+        await new Promise<void>((resolve) => {
+          releaseFailedClear = resolve;
+        });
+        return { cleared: false, unclearedIds: ["m-initial", "m-racing"] };
+      }
+      return { cleared: true };
+    },
+  });
+
+  const agent = await manager.createAgent(
+    { provider: "codex", cwd: workdir, title: "Target" },
+    undefined,
+    { workspaceId: undefined },
+  );
+
+  // Start archive whose SQLite clear fails while an unarchiveSnapshot races behind it.
+  const archivePromise = manager.archiveAgent(agent.id);
+  await clearInFlight;
+  const unarchivePromise = manager.unarchiveSnapshot(agent.id);
+  releaseFailedClear();
+  await archivePromise;
+  expect(await unarchivePromise).toBe(true);
+
+  // Disk stays unarchived (archivedAt: null) while retaining both initial and racing uncleared IDs.
+  const afterReopen = await storage.get(agent.id);
+  expect(afterReopen?.archivedAt).toBeNull();
+  expect(afterReopen?.archivedQueueIds).toEqual(["m-initial", "m-racing"]);
+
+  // Startup purge cleanup removes only the confirmed purged IDs without clobbering active state.
+  await manager.removeArchivedQueueIds(agent.id, ["m-initial", "m-racing"]);
+  const afterStartupCleanup = await storage.get(agent.id);
+  expect(afterStartupCleanup?.archivedAt).toBeNull();
+  expect(afterStartupCleanup?.archivedQueueIds).toBeUndefined();
+
+  // Normal archive with successful clear leaves no lingering archivedQueueIds on disk.
+  await manager.archiveAgent(agent.id);
+  const afterCleanArchive = await storage.get(agent.id);
+  expect(afterCleanArchive?.archivedAt).not.toBeNull();
+  expect(afterCleanArchive?.archivedQueueIds).toBeUndefined();
+});
+
+test("startup purge cleanup removes only confirmed purged IDs and never wipes a concurrent failed archive", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-startup-purge-ids-"));
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+  });
+
+  manager.setArchivedQueueBoundary({
+    pendingIds: () => ["m-new-failed"],
+    clearArchived: async () => ({ cleared: false, unclearedIds: ["m-new-failed"] }),
+  });
+
+  const agent = await manager.createAgent(
+    { provider: "codex", cwd: workdir, title: "Concurrent Archive Target" },
+    undefined,
+    { workspaceId: undefined },
+  );
+  // Pre-restart stale ID sits on disk before startup; a post-start archive then fails to clear m-new-failed.
+  await storage.setArchivedQueueIds(agent.id, ["m-old-purged"]);
+  await manager.archiveAgent(agent.id);
+  expect((await storage.get(agent.id))?.archivedQueueIds).toEqual(["m-old-purged", "m-new-failed"]);
+
+  // Startup cleanup for the old purged ID must remove only m-old-purged and preserve m-new-failed.
+  await manager.removeArchivedQueueIds(agent.id, ["m-old-purged"]);
+  expect((await storage.get(agent.id))?.archivedQueueIds).toEqual(["m-new-failed"]);
+});
+
 test("native archive and restore release the loaded session writer", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-native-archive-writer-"));
   class WriterClient extends NativeArchiveRecordingClient {
@@ -12244,6 +12405,70 @@ test("native archive and restore release the loaded session writer", async () =>
   } finally {
     for (const agent of manager.listAgents()) await manager.closeAgent(agent.id);
     rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
+test("importing archived history preserves the last effective thinking option", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "agent-archived-history-thinking-"));
+  const storage = new AgentStorage(join(cwd, "agents"), logger);
+  const agentId = randomUUID();
+  const sessionId = "archived-thread";
+  const timestamp = new Date().toISOString();
+  const runtimeInfo = { provider: "codex", sessionId, thinkingOptionId: "low" };
+  const reply = { type: "assistant_message", text: "Archived reply" } as const;
+
+  class HistorySession extends TestAgentSession {
+    override async getRuntimeInfo() {
+      return { ...(await super.getRuntimeInfo()), thinkingOptionId: null };
+    }
+
+    override async *streamHistory(): AsyncGenerator<AgentStreamEvent> {
+      yield { type: "timeline", provider: "codex", item: reply };
+    }
+  }
+
+  class HistoryClient extends TestAgentClient {
+    override async resumeSession(): Promise<AgentSession> {
+      return new HistorySession({ provider: "codex", cwd });
+    }
+  }
+
+  const manager = new AgentManager({
+    clients: { codex: new HistoryClient() },
+    registry: storage,
+    logger,
+  });
+  try {
+    await storage.upsert({
+      id: agentId,
+      provider: "codex",
+      cwd,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      archivedAt: timestamp,
+      lastStatus: "closed",
+      labels: {},
+      metadata: {},
+      config: { provider: "codex", cwd },
+      persistence: { provider: "codex", sessionId },
+      runtimeInfo,
+    });
+
+    const source = await loadAgentHistory(agentId, {
+      agentManager: manager,
+      agentStorage: storage,
+      logger,
+      purpose: "history",
+    });
+
+    expect(await manager.getTimeline(agentId)).toEqual([reply]);
+    expect(source.kind === "live" && toAgentPayload(source.agent).effectiveThinkingOptionId).toBe(
+      "low",
+    );
+    expect((await storage.get(agentId))?.runtimeInfo).toEqual(runtimeInfo);
+  } finally {
+    await manager.closeAgent(agentId);
+    rmSync(cwd, { recursive: true, force: true });
   }
 });
 
@@ -16676,8 +16901,21 @@ function idleCleanupHarness() {
           }
         : null;
     const start = session.startTurn.bind(session);
-    session.startTurn = (prompt, options) => {
+    session.startTurn = async (prompt, options) => {
       prompts.push(prompt);
+      if (prompt === "emit a turn failure" && session instanceof TestAgentSession) {
+        const turnId = `fail-turn-${prompts.length}`;
+        setTimeout(() => {
+          session.pushEvent({ type: "turn_started", provider: session.provider, turnId });
+          session.pushEvent({
+            type: "turn_failed",
+            provider: session.provider,
+            error: "Requested fake provider failure",
+            turnId,
+          });
+        }, 0);
+        return { turnId };
+      }
       return start(prompt, options);
     };
     return session;
@@ -16800,6 +17038,89 @@ test("an out-of-band command racing idle cleanup waits for the resumed runtime",
   expect(await command).toEqual({ disposition: "out_of_band" });
   expect(h.commands).toEqual(["/maintenance"]);
   expect(h.prompts).toEqual([]);
+});
+
+test("idle cleanup collects standalone error-state runtimes while preserving error state and resuming cleanly", async () => {
+  const h = idleCleanupHarness();
+  const agent = await h.create();
+  h.probes[0] = async () => true;
+  await expect(h.manager.runAgent(agent.id, "emit a turn failure")).rejects.toThrow(
+    "Requested fake provider failure",
+  );
+  await h.manager.flush();
+
+  expect(h.manager.getAgent(agent.id)?.lifecycle).toBe("error");
+  expect(h.manager.getAgent(agent.id)?.lastError).toBe("Requested fake provider failure");
+
+  expect((await h.sweep({ now: h.later(59) })).collected).toEqual([]);
+  expect(h.closes).toBe(0);
+
+  const collected = (await h.sweep({ now: h.later(61) })).collected;
+  expect(collected).toEqual([
+    {
+      agentId: agent.id,
+      provider: "codex",
+      sessionId: agent.persistence?.sessionId,
+    },
+  ]);
+  expect(h.closes).toBe(1);
+  expect(h.manager.getAgent(agent.id)).toBeNull();
+
+  const persisted = await h.storage.get(agent.id);
+  expect(persisted?.lastStatus).toBe("closed");
+  expect(persisted?.lastError).toBe("Requested fake provider failure");
+  expect(persisted?.requiresAttention).toBe(true);
+  expect(persisted?.attentionReason).toBe("error");
+
+  const resumed = await h.manager.runAgent(agent.id, "recover after collection");
+  expect(resumed.sessionId).toBe(agent.persistence?.sessionId);
+  expect(h.prompts).toEqual(["emit a turn failure", "recover after collection"]);
+  expect(h.manager.getAgent(agent.id)?.lifecycle).toBe("idle");
+});
+
+test("idle cleanup collects an idle parent whose managed child settled in error", async () => {
+  const h = idleCleanupHarness();
+  const parent = await h.create();
+  const child = await h.create({ [PARENT_AGENT_ID_LABEL]: parent.id });
+  h.probes[0] = async () => true;
+  h.probes[1] = async () => true;
+  await expect(h.manager.runAgent(child.id, "emit a turn failure")).rejects.toThrow(
+    "Requested fake provider failure",
+  );
+  await h.manager.flush();
+
+  expect(h.manager.getAgent(parent.id)?.lifecycle).toBe("idle");
+  expect(h.manager.getAgent(child.id)?.lifecycle).toBe("error");
+
+  const collected = (await h.sweep({ now: h.later(61) })).collected;
+  expect(collected.map((entry) => entry.agentId).sort()).toEqual([parent.id, child.id].sort());
+  expect(h.closes).toBe(2);
+  expect(h.manager.getAgent(parent.id)).toBeNull();
+  expect(h.manager.getAgent(child.id)).toBeNull();
+});
+
+test("idle cleanup retains an idle parent while its error-state managed child owns background work", async () => {
+  const h = idleCleanupHarness();
+  const parent = await h.create();
+  const child = await h.create({ [PARENT_AGENT_ID_LABEL]: parent.id });
+  h.probes[0] = async () => true;
+  h.probes[1] = async () => false;
+  await expect(h.manager.runAgent(child.id, "emit a turn failure")).rejects.toThrow(
+    "Requested fake provider failure",
+  );
+  await h.manager.flush();
+
+  expect((await h.sweep({ now: h.later(61) })).collected).toEqual([]);
+  expect(h.closes).toBe(0);
+
+  h.probes[1] = async () => true;
+  expect((await h.sweep({ now: h.later(62) })).collected).toEqual([]);
+  expect((await h.sweep({ now: h.later(121) })).collected).toEqual([]);
+  expect(h.closes).toBe(0);
+
+  const collected = (await h.sweep({ now: h.later(122) })).collected;
+  expect(collected.map((entry) => entry.agentId).sort()).toEqual([parent.id, child.id].sort());
+  expect(h.closes).toBe(2);
 });
 
 describe("agent options", () => {

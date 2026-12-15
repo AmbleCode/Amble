@@ -3,11 +3,13 @@ GIGAAM V3 (Sber / ai-sage) - MIT LICENSE
 Creator: Sber (ai-sage). Model: ai-sage/GigaAM-v3.
 Primary model card: https://huggingface.co/ai-sage/GigaAM-v3
 License: MIT.
+The GigaAM source repository, https://github.com/salute-developers/GigaAM, carries
+the same MIT text with the line "Copyright (c) 2026 Giga".
 
 The upstream k2-fsa Sherpa ONNX project supplies the ONNX transducer export used
 as sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16:
 https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
-The conversion is an upstream modification; Lyre does not claim to have
+The conversion is an upstream modification; Amble does not claim to have
 converted the model. The MIT license remains applicable to the converted
 weights. This attribution grants no trademark rights and implies no endorsement
 by Sber, ai-sage or Sherpa ONNX.

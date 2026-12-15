@@ -1,37 +1,57 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import type { WindowOpenHandlerResponse, HandlerDetails } from "electron";
+import type { BrowserWindow, HandlerDetails, WindowOpenHandlerResponse } from "electron";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
+import { classifyLink } from "@getpaseo/protocol/link-classification";
+import type { ExternalProtocolPolicy } from "./external-protocol-policy.js";
 
-interface ExternalUrlOwner {
-  open(url: string): Promise<void>;
+export interface ExternalUrlOwner {
+  openExternal(url: string): Promise<void>;
+  openInternal(
+    target: PaseoInternalLinkTarget,
+    options?: { parentWindow?: BrowserWindow | null },
+  ): Promise<void>;
+  policy: Pick<ExternalProtocolPolicy, "authorize">;
 }
 
-const EXTERNAL_PROTOCOLS = new Set(["http:", "https:", "mailto:"]);
-
-const asExternalUrl = (input: unknown): URL | undefined => {
-  if (typeof input !== "string" || !URL.canParse(input)) return undefined;
-  const candidate = new URL(input);
-  return EXTERNAL_PROTOCOLS.has(candidate.protocol) ? candidate : undefined;
-};
-
 export function createExternalUrlOpener(owner: ExternalUrlOwner) {
-  return {
-    async open(candidate: unknown): Promise<void> {
-      const url = asExternalUrl(candidate);
-      if (url === undefined) {
-        throw new Error("Only web and mail links can open externally.");
+  async function open(
+    candidate: unknown,
+    options?: { parentWindow?: BrowserWindow | null },
+  ): Promise<boolean> {
+    const classified = classifyLink(candidate);
+
+    if (classified.kind === "internal") {
+      await owner.openInternal(classified.target, options);
+      return true;
+    }
+
+    if (classified.kind === "web") {
+      await owner.openExternal(classified.url);
+      return true;
+    }
+
+    if (classified.kind === "external-protocol") {
+      const allowed = await owner.policy.authorize(classified.url, options);
+      if (!allowed) {
+        return false;
       }
-      return owner.open(url.href);
-    },
+      await owner.openExternal(classified.url);
+      return true;
+    }
+
+    return false;
+  }
+
+  return {
+    open,
 
     handleWindowOpen(
       { url, postBody }: HandlerDetails,
       onError: (error: unknown) => void,
+      options?: { parentWindow?: BrowserWindow | null },
     ): WindowOpenHandlerResponse {
-      const externalUrl = asExternalUrl(url);
-      // A form submission or a non-web pop-up is refused rather than opened inside the app.
-      // Mail links open only through `open`, which the app calls itself.
-      if (externalUrl && externalUrl.protocol !== "mailto:" && !postBody)
-        void owner.open(externalUrl.href).catch(onError);
+      // A form submission or a blocked URL is refused rather than opened inside the app.
+      if (!postBody) void open(url, options).catch(onError);
       return { action: "deny" };
     },
   };

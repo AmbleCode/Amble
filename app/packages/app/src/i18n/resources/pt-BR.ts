@@ -588,8 +588,10 @@ export const ptBR: TranslationResources = {
     linkActions: {
       openInPaseo: "Abrir no Amble",
       openInDefaultBrowser: "Abrir no navegador padrão",
+      openInExternalApp: "Abrir em aplicativo externo",
       copyLink: "Copiar link",
       linkCopiedLabel: "Link",
+      openFailed: "Não foi possível abrir o link",
     },
     fileActions: {
       revealInFiles: "Mostrar em Arquivos",
@@ -2079,6 +2081,10 @@ export const ptBR: TranslationResources = {
   devices: {
     title: "Dispositivos",
     waysToConnect: "Formas de conexão",
+    addDevice: {
+      title: "Adicionar um dispositivo",
+      hint: "Escolha Acesso total ou apenas apps compartilhados e envie um convite.",
+    },
     docs: "Docs",
     docsAccessibility: "Abrir documentação de conectividade",
     relay: {
@@ -2896,6 +2902,15 @@ export const ptBR: TranslationResources = {
         confirmMessage:
           "Qualquer host conectado pode executar código de plugin no Amble e acessar seus outros hosts conectados. Ative esta opção apenas se você confia em todos os hosts aos quais se conecta.",
         confirmAction: "Ativar",
+      },
+      externalAppLinks: {
+        label: "Links de aplicativos externos",
+        empty: "Perguntar antes de abrir links de aplicativos personalizados",
+        allowed: "Sempre permitidos: {{schemes}}",
+        reset: "Redefinir",
+        resetSuccess: "Aprovações de links de aplicativos externos redefinidas",
+        loadFailed: "Não foi possível carregar os links de aplicativos externos aprovados",
+        resetFailed: "Não foi possível redefinir os links de aplicativos externos aprovados",
       },
       browserData: {
         title: "Dados do navegador",
@@ -3844,5 +3859,12 @@ export const ptBR: TranslationResources = {
       switch: "abrir",
       cancel: "cancelar",
     },
+  },
+  externalProtocolPrompt: {
+    title: "Abrir link externo",
+    message: 'Abrir o link "{{protocol}}" em outro aplicativo?',
+    destinationLabel: "Link",
+    alwaysAllow: "Sempre permitir links {{protocol}}",
+    open: "Abrir",
   },
 };
