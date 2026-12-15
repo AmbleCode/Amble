@@ -38,7 +38,7 @@ async function readPublic(url) {
 
 export async function checkPins(root = ROOT, load = readPublic) {
   const read = (file) => readFileSync(path.join(root, file), 'utf8');
-  const [app, server] = [APP_LIST, SERVER_LIST].map((file) => JSON.parse(read(file)).entries);
+  const [app, server] = [APP_LIST, SERVER_LIST].map((file) => JSON.parse(read(file)));
   for (const id of OWN_REPOSITORY) {
     const listingId = `amble/${id}`;
     const entry = app.find((candidate) => candidate.id === listingId);

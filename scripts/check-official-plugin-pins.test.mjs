@@ -26,8 +26,8 @@ function fixture(t, { commit = COMMIT, server, digest = overlayHash(OVERLAY) } =
     mkdirSync(dirname(join(root, file)), { recursive: true });
     writeFileSync(join(root, file), text);
   };
-  put(APP_LIST, JSON.stringify({ entries }));
-  put(SERVER_LIST, JSON.stringify({ entries: server ?? entries }));
+  put(APP_LIST, JSON.stringify(entries));
+  put(SERVER_LIST, JSON.stringify(server ?? entries));
   put(OVERLAY_DIGEST, `export const designOverlayHash = ${JSON.stringify(digest)};\n`);
   return root;
 }

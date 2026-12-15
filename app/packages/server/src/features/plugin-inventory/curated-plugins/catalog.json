@@ -9197,9 +9197,7 @@
     "licenseUrl": "https://github.com/AmbleCode/amble-design/blob/0000000000000000000000000000000000000000/LICENSE",
     "version": "0.1.0",
     "runtimeId": "amble-design",
-    "categories": [
-      "amble"
-    ],
+    "categories": ["amble"],
     "requirements": {
       "paseo": ">=0.11.2 <1.0.0"
     },
@@ -9231,9 +9229,7 @@
     "licenseUrl": "https://github.com/AmbleCode/amble-video-editor/blob/0000000000000000000000000000000000000000/LICENSE",
     "version": "0.2.0",
     "runtimeId": "video-editor",
-    "categories": [
-      "amble"
-    ],
+    "categories": ["amble"],
     "requirements": {
       "paseo": ">=0.11.2 <1.0.0"
     },
