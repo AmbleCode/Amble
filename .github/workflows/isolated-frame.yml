@@ -38,7 +38,7 @@ jobs:
             target: --mac dir --arm64 -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false
             speech: darwin-arm64
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 80
+    timeout-minutes: 120
     env:
       APP_VARIANT: production
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -83,11 +83,19 @@ jobs:
           if node -e 'const d=require("./packages/server/src/server/speech/providers/local/sherpa/native-runtime/source.json");process.exit(d.targets?.[process.argv[1]]?.qualification==="qualified"?0:1)' "${{ matrix.speech }}"; then
             node packages/server/scripts/prepare-speech-runtime.mjs --target "${{ matrix.speech }}" --download
           fi
+      - name: Point the Windows build at the reviewed driver package and compiler
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          vswhere="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+          install="$("$vswhere" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath | tr -d '\r')"
+          echo "LYRE_VDD_VCVARS=$(cygpath -w "$install/VC/Auxiliary/Build/vcvars64.bat")" >> "$GITHUB_ENV"
+          echo "LYRE_VDD_PACKAGE_ROOT=$(cygpath -w "$GITHUB_WORKSPACE/.github/inputs/windows-vdd-25.7.23")" >> "$GITHUB_ENV"
       - name: Build the unpacked app
         working-directory: app
         env:
           NODE_PATH: ${{ github.workspace }}/app/node_modules
-        timeout-minutes: 40
+        timeout-minutes: 80
         run: |
           if [ "$RUNNER_OS" = Windows ]; then export PATH="$(cygpath -u "$RUNNER_TEMP/wintar"):$PATH"; fi
           npm run build:desktop -- ${{ matrix.target }}
