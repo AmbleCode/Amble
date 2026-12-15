@@ -3074,11 +3074,15 @@ function ProjectModeList({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // minHeight 0 lets the list shrink to the space the sidebar gives it and scroll, instead of
+  // growing to its content and running past the window.
   container: {
     flex: 1,
+    minHeight: 0,
   },
   list: {
     flex: 1,
+    minHeight: 0,
   },
   listContent: {
     paddingHorizontal: theme.spacing[2],
