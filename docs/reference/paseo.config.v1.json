@@ -1759,6 +1759,16 @@
               "required": ["enabled", "minimumRole"],
               "additionalProperties": false
             },
+            "agentDesktopControl": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["enabled"],
+              "additionalProperties": false
+            },
             "models": {
               "type": "object",
               "properties": {

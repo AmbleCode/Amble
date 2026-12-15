@@ -108,7 +108,10 @@ describe("macOS helper policy in the authored Swift", () => {
       "locked {\n    if current == observedFocus { return }\n    observedFocus = current\n    releaseAll()\n  }",
     );
     // Every command is one critical section, and EOF releases inside one too.
-    expect(swift).toMatch(/locked \{\s*\n\s*if kind == "bind-screen"/);
+    // The guard check and the binding both run inside the one block the stdin loop opens.
+    expect(swift).toMatch(
+      /while let line = readLine\(\) \{[\s\S]*?\n  locked \{[\s\S]*?if kind == "bind-screen"/,
+    );
     expect(swift).toContain("locked { releaseAll() }");
   });
 

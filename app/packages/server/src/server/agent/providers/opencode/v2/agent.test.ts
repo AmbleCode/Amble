@@ -2444,6 +2444,12 @@ describe("OpenCode v2 session lifecycle", () => {
         return;
       }
       const sessionMatch = url.pathname.match(/^\/api\/session\/([^/]+)$/);
+      if (sessionMatch && request.method === "PATCH") {
+        // Resuming a session rewrites its permission rules; the server answers without a body.
+        response.writeHead(204);
+        response.end();
+        return;
+      }
       if (sessionMatch) {
         const id = decodeURIComponent(sessionMatch[1]);
         const info = sessionsById.get(id);

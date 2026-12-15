@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SessionMessageInfo } from "@opencode/client";
 import type { V2Api } from "./api.js";
-import { STRUCTURED_OUTPUT_TOOL } from "./structured-output.js";
+import { isStructuredOutputTool } from "./structured-output.js";
 import { isAssistantSettled } from "./timeline.js";
 
 const TAIL_PAGE_LIMIT = 25;
@@ -157,7 +157,7 @@ function compactSettledMessage(message: SessionMessageInfo): SessionMessageInfo 
   for (const part of message.content) {
     if (part.type !== "tool") continue;
     const structured =
-      part.name === STRUCTURED_OUTPUT_TOOL && part.state.status === "completed"
+      isStructuredOutputTool(part.name) && part.state.status === "completed"
         ? part.state.metadata?.paseoStructuredOutput
         : undefined;
     if (part.state.status === "completed") {

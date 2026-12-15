@@ -159,6 +159,8 @@ test("Reload agent still matches Paseo's turns after the model was switched in b
     resolveBinary: async () => process.execPath,
     resolveVersion: async () => "2.1.337",
   });
+  // The query is faked, so whether a real Claude Code is installed on this computer must not matter.
+  vi.spyOn(client, "isAvailable").mockResolvedValue(true);
   const manager = new AgentManager({
     clients: { claude: client },
     logger: pino({ level: "silent" }),
