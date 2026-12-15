@@ -256,6 +256,19 @@ describe("useOverlayRegistration", () => {
     unmount();
   });
 
+  it("takes initial focus without scrolling a sheet that is still sliding in", () => {
+    const inputFocus = vi.spyOn(input, "focus");
+    const { result, unmount } = renderHook(() =>
+      useOverlayRegistration({ keys: [], active: true, layer: 20, onKeyDown: () => false }),
+    );
+
+    act(() => result.current(scope));
+
+    expect(document.activeElement).toBe(input);
+    expect(inputFocus).toHaveBeenCalledWith({ preventScroll: true });
+    unmount();
+  });
+
   it("restores opener focus when an overlay closes", () => {
     const { result, rerender, unmount } = renderHook(
       ({ active }: { active: boolean }) =>
