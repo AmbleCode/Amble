@@ -25,7 +25,9 @@ import {
 } from "@/composer/editing-session";
 import { ForkHiddenProvider } from "@/hooks/fork-chat-destination";
 import { useImportSession } from "@/hooks/use-import-session";
+import { AboveComposerSlotProvider } from "@/panels/above-composer-slot";
 import { AgentConversationPanel } from "@/panels/agent-panel";
+import { BotsSuggestionSlot } from "./suggestions/slot";
 import { HideParentReturnContext } from "@/subagents/parent";
 import {
   PaneFocusProvider,
@@ -114,6 +116,7 @@ function ChatColumn({
   status,
   pane,
   focus,
+  aboveComposer,
 }: {
   serverId: string;
   agentId: string | null;
@@ -121,6 +124,8 @@ function ChatColumn({
   status: string | undefined;
   pane: PaneContextValue;
   focus: ReturnType<typeof createPaneFocusContextValue>;
+  /** What this Bot's chat draws above its composer (its suggestion card). */
+  aboveComposer: ReactNode;
 }) {
   const { t } = useTranslation();
   const unreachable = useComputerUnreachable(status);
@@ -146,7 +151,9 @@ function ChatColumn({
       <PaneProvider value={pane}>
         <PaneFocusProvider value={focus}>
           <HideParentReturnContext value>
-            <AgentConversationPanel />
+            <AboveComposerSlotProvider value={aboveComposer}>
+              <AgentConversationPanel />
+            </AboveComposerSlotProvider>
           </HideParentReturnContext>
         </PaneFocusProvider>
       </PaneProvider>
@@ -229,6 +236,25 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
       </ComposerPurposeProvider>
     </ForkHiddenProvider>
   );
+}
+
+/** The Bot's suggestion card above its composer; nothing for a chat that is still a draft. */
+function ConversationSuggestions({
+  agentId,
+  botName,
+  ...rest
+}: {
+  serverId: string;
+  agentId: string | null;
+  dotId: string;
+  draftId: string;
+  workspaceId: string;
+  botName: string | undefined;
+  compact: boolean;
+}) {
+  const { t } = useTranslation();
+  if (!agentId) return null;
+  return <BotsSuggestionSlot {...rest} agentId={agentId} botName={botName || t("Bot")} />;
 }
 
 function BotsWorkspaceConversation({
@@ -427,6 +453,28 @@ function BotsWorkspaceConversation({
       onControlChange={setTakeover}
     />
   ) : null;
+  const aboveComposer = useMemo(
+    () => (
+      <ConversationSuggestions
+        serverId={selection.serverId}
+        agentId={agentId}
+        dotId={selection.dotId}
+        draftId={selection.draftId}
+        workspaceId={workspaceId}
+        botName={botName}
+        compact={compact}
+      />
+    ),
+    [
+      agentId,
+      selection.serverId,
+      selection.dotId,
+      selection.draftId,
+      botName,
+      compact,
+      workspaceId,
+    ],
+  );
   const chatView = (
     <ChatColumn
       serverId={selection.serverId}
@@ -435,6 +483,7 @@ function BotsWorkspaceConversation({
       status={hostStatuses.get(selection.serverId)}
       pane={pane}
       focus={focus}
+      aboveComposer={aboveComposer}
     />
   );
   return (

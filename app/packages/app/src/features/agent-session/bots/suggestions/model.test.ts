@@ -209,7 +209,10 @@ describe("suggestion actions", () => {
     expect(requests.map((request) => request.action)).toEqual(["snapshot"]);
     expect(model.getState().items[0]).toMatchObject({ title: "New", digest: digest("d") });
     await model.save("knowledge:p1");
-    expect(requests.at(1)).toMatchObject({ action: "decide_proposal", expectedDigest: digest("d") });
+    expect(requests.at(1)).toMatchObject({
+      action: "decide_proposal",
+      expectedDigest: digest("d"),
+    });
   });
 
   it("Edit is a no-op on a host without suggestions support", async () => {

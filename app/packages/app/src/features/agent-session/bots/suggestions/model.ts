@@ -313,6 +313,14 @@ export function createSuggestionsModel(
         publish({ review: null });
         await reload(at);
       }),
+    /** "Show change": the existing diff and scan findings, read without approving anything. */
+    showReview: (key: string) =>
+      run(async (at) => {
+        const item = find(key);
+        if (!item || item.store !== "authoring" || !ports.authoring) return;
+        const data = await ports.authoring.review(item.id);
+        if (live(at)) publish({ review: { key, data, acknowledged: false } });
+      }),
     acknowledge(value: boolean) {
       if (state.review) publish({ review: { ...state.review, acknowledged: value } });
     },
