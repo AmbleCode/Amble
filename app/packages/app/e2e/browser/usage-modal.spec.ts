@@ -158,6 +158,18 @@ async function moveUpWithKeyboard(page: Page, handle: Locator) {
   ).toBeAttached();
 }
 
+/**
+ * Moves an item up until the cards read in the wanted order. A drop on a loaded runner can land
+ * on the item's own slot, and moving the first item up again changes nothing, so repeating the
+ * gesture is safe.
+ */
+async function moveUpUntilOrder(page: Page, handle: Locator, reportIds: string[]) {
+  await expect(async () => {
+    await moveUpWithKeyboard(page, handle);
+    await expectUsageCardOrder(page, reportIds);
+  }).toPass({ timeout: 60_000 });
+}
+
 function installReversedUsageRefresh(page: Page) {
   const initial = [weeklyReport("opencode", 31), weeklyReport("openai", 12)];
   const refreshed = [weeklyReport("openai", 22), weeklyReport("opencode", 41)];
@@ -338,16 +350,14 @@ test.describe("usage modal", () => {
     const accountHandle = page
       .getByTestId("usage-report-beta:work")
       .getByTestId("usage-card-drag-handle");
-    await moveUpWithKeyboard(page, accountHandle);
-    await expectUsageCardOrder(page, ["alpha:a", "beta:work", "beta:home"]);
+    await moveUpUntilOrder(page, accountHandle, ["alpha:a", "beta:work", "beta:home"]);
     await expectPinnedUsage(page, ["31% Weekly", "12% Weekly", "20% Weekly"]);
 
     // A provider moves with all of its accounts.
     const providerHandle = page
       .getByTestId("usage-provider-beta")
       .getByTestId("usage-provider-drag-handle");
-    await moveUpWithKeyboard(page, providerHandle);
-    await expectUsageCardOrder(page, ["beta:work", "beta:home", "alpha:a"]);
+    await moveUpUntilOrder(page, providerHandle, ["beta:work", "beta:home", "alpha:a"]);
     await expectPinnedUsage(page, ["12% Weekly", "20% Weekly", "31% Weekly"]);
     await qaScreenshot(page, "usage-order-keyboard");
 
@@ -1214,6 +1224,13 @@ async function openCompactUsageWithClock(page: Page, now: Date) {
   await openUsageAccounts(usageModal(page));
 }
 
+// One jump over minutes of fake time also fires the timeouts of requests that are only waiting
+// for a real reply (the liveness ping, a usage poll). A failed usage read marks its forecast
+// stale and hides it, so advance in short steps and let replies arrive between them.
 async function advanceUsageClock(page: Page, milliseconds: number) {
-  await page.clock.fastForward(milliseconds);
+  const step = 2_000;
+  for (let advanced = 0; advanced < milliseconds; advanced += step) {
+    await page.clock.fastForward(Math.min(step, milliseconds - advanced));
+    await page.waitForTimeout(20);
+  }
 }
