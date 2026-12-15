@@ -33,7 +33,7 @@ import { ArchivedAgentCallout } from "@/components/archived-agent-callout";
 import { ComposerDock } from "@/composer/dock";
 import { FileDropZone } from "@/components/file-drop/file-drop-zone";
 import { useRetainedPanelActive } from "@/components/retained-panel";
-import { ManagerConversation, ManagerReturn } from "@/features/manager-suite/manager/project/index";
+import { ConversationFrame } from "@/panels/conversation-frame";
 import { RetainedChatContent } from "./retained-chat-content";
 import { Composer } from "@/composer";
 import { AgentCommandsProvider } from "@/agent-commands";
@@ -365,7 +365,7 @@ function resolveConversationAgentId(target: ConversationTarget): string | undefi
  * first prompt creates the agent and the tab retargets. The agent gates are idle for a draft.
  */
 export function AgentConversationPanel() {
-  const { serverId, workspaceId, target, openFileInWorkspace } = usePaneContext();
+  const { serverId, workspaceId, tabId, target, openFileInWorkspace } = usePaneContext();
   const { isInteractive } = usePaneFocus();
   invariant(
     target.kind === "agent" || target.kind === "draft",
@@ -384,14 +384,14 @@ export function AgentConversationPanel() {
 
   return (
     <RetainedChatContent>
-      {target.kind === "agent" ? (
-        <ManagerConversation serverId={serverId} workspaceId={workspaceId} agentId={target.agentId}>
-          <ManagerReturn serverId={serverId} agentId={target.agentId} />
-          {content}
-        </ManagerConversation>
-      ) : (
-        content
-      )}
+      <ConversationFrame
+        serverId={serverId}
+        workspaceId={workspaceId}
+        tabId={tabId}
+        agentId={target.kind === "agent" ? target.agentId : undefined}
+      >
+        {content}
+      </ConversationFrame>
     </RetainedChatContent>
   );
 }
