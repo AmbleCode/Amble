@@ -207,7 +207,10 @@ test.describe("New workspace metadata row layout", () => {
     expect(isolationBox!.y - hostBox!.y - hostBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.y - isolationBox!.y - isolationBox!.height).toBeLessThanOrEqual(8);
     expect(selectorBox!.x).toBe(projectBox!.x);
-    expect(composerBox!.y - selectorBox!.y - selectorBox!.height).toBeCloseTo(16, 0);
+    // Measured from the whole stack: it keeps an empty row under the launch field while the
+    // project has no base to choose, so that nothing above the composer jumps.
+    const stackBox = await page.getByTestId("new-workspace-ref-picker-row").boundingBox();
+    expect(composerBox!.y - stackBox!.y - stackBox!.height).toBeCloseTo(16, 0);
 
     await project.click();
     await expect(page.getByPlaceholder("Search projects")).toBeVisible();
