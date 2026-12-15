@@ -155,7 +155,7 @@ const en = {
     modeDeveloper: "Developer",
     loadingApps: "Loading apps…",
     appsUnreachable:
-      "Couldn't reach the built-in host to list apps. Make sure the host shows Connected. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Couldn't reach the built-in host to list apps. Make sure the host shows Connected.",
     chooseApp: "Choose the app for viewers in the Share app dropdown, then reopen this form.",
     chooseAppHere: "This project has more than one app. Choose the one to share.",
     noApp:
@@ -189,9 +189,9 @@ const en = {
       "They can work on this project{{project}}, including source, agents and terminals. Other projects and computer settings stay private.",
     loadingProjects: "Loading projects…",
     projectsUnreachable:
-      "Couldn't reach the built-in host to list projects. Reconnect it, then reopen this sheet. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Couldn't reach the built-in host to list projects. Reconnect it, then reopen this sheet.",
     projectUnavailable:
-      "This project is unavailable for developer sharing. Reconnect the built-in host, then reopen this sheet. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "This project is unavailable for developer sharing. Reconnect the built-in host, then reopen this sheet.",
     developerInvitation: "Developer invitation",
     developerResultHint:
       "Open this link on the developer's device. It works once within five minutes.",
@@ -357,7 +357,7 @@ const es = {
     modeDeveloper: "Desarrollador",
     loadingApps: "Cargando apps…",
     appsUnreachable:
-      "No se pudo contactar con el anfitrión integrado para listar las apps. Comprueba que el anfitrión aparezca como Conectado. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "No se pudo contactar con el anfitrión integrado para listar las apps. Comprueba que el anfitrión aparezca como Conectado.",
     chooseApp:
       "Elige la app para los espectadores en el menú Compartir app y vuelve a abrir este formulario.",
     chooseAppHere: "Este proyecto tiene más de una app. Elige la que quieres compartir.",
@@ -392,9 +392,9 @@ const es = {
       "Podrán trabajar en este proyecto{{project}}, incluidos el código, los agentes y las terminales. Los demás proyectos y los ajustes de la computadora siguen siendo privados.",
     loadingProjects: "Cargando proyectos…",
     projectsUnreachable:
-      "No se pudo contactar con el anfitrión integrado para listar los proyectos. Vuelve a conectarlo y reabre esta hoja. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "No se pudo contactar con el anfitrión integrado para listar los proyectos. Vuelve a conectarlo y reabre esta hoja.",
     projectUnavailable:
-      "Este proyecto no está disponible para compartir con desarrolladores. Vuelve a conectar el anfitrión integrado y reabre esta hoja. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Este proyecto no está disponible para compartir con desarrolladores. Vuelve a conectar el anfitrión integrado y reabre esta hoja.",
     developerInvitation: "Invitación de desarrollador",
     developerResultHint:
       "Abre este enlace en el dispositivo del desarrollador. Funciona una vez en un plazo de cinco minutos.",
@@ -562,7 +562,7 @@ const fr = {
     modeDeveloper: "Développeur",
     loadingApps: "Chargement des apps…",
     appsUnreachable:
-      "Impossible de joindre l’hôte intégré pour lister les apps. Vérifiez que l’hôte affiche Connecté. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Impossible de joindre l’hôte intégré pour lister les apps. Vérifiez que l’hôte affiche Connecté.",
     chooseApp:
       "Choisissez l’app pour les lecteurs dans le menu Partager l’app, puis rouvrez ce formulaire.",
     chooseAppHere: "Ce projet contient plusieurs apps. Choisissez celle à partager.",
@@ -598,9 +598,9 @@ const fr = {
       "Elles peuvent travailler sur ce projet{{project}}, y compris le code source, les agents et les terminaux. Les autres projets et les réglages de l’ordinateur restent privés.",
     loadingProjects: "Chargement des projets…",
     projectsUnreachable:
-      "Impossible de joindre l’hôte intégré pour lister les projets. Reconnectez-le, puis rouvrez cette feuille. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Impossible de joindre l’hôte intégré pour lister les projets. Reconnectez-le, puis rouvrez cette feuille.",
     projectUnavailable:
-      "Ce projet n’est pas disponible pour le partage développeur. Reconnectez l’hôte intégré, puis rouvrez cette feuille. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Ce projet n’est pas disponible pour le partage développeur. Reconnectez l’hôte intégré, puis rouvrez cette feuille.",
     developerInvitation: "Invitation développeur",
     developerResultHint:
       "Ouvrez ce lien sur l’appareil du développeur. Il ne fonctionne qu’une fois, dans les cinq minutes.",
@@ -762,7 +762,7 @@ const ja = {
     modeDeveloper: "開発者",
     loadingApps: "アプリを読み込み中…",
     appsUnreachable:
-      "内蔵ホストに接続してアプリを一覧表示できませんでした。ホストが「接続済み」と表示されていることを確認してください。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "内蔵ホストに接続してアプリを一覧表示できませんでした。ホストが「接続済み」と表示されていることを確認してください。",
     chooseApp:
       "「アプリを共有」のドロップダウンで閲覧者向けのアプリを選び、このフォームを開き直してください。",
     chooseAppHere: "このプロジェクトには複数のアプリがあります。共有するアプリを選んでください。",
@@ -796,9 +796,9 @@ const ja = {
       "この人はこのプロジェクト{{project}}で、ソース、エージェント、ターミナルを含めて作業できます。他のプロジェクトとコンピューターの設定は非公開のままです。",
     loadingProjects: "プロジェクトを読み込み中…",
     projectsUnreachable:
-      "内蔵ホストに接続してプロジェクトを一覧表示できませんでした。再接続してから、このシートを開き直してください。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "内蔵ホストに接続してプロジェクトを一覧表示できませんでした。再接続してから、このシートを開き直してください。",
     projectUnavailable:
-      "このプロジェクトは開発者との共有に利用できません。内蔵ホストを再接続してから、このシートを開き直してください。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "このプロジェクトは開発者との共有に利用できません。内蔵ホストを再接続してから、このシートを開き直してください。",
     developerInvitation: "開発者の招待",
     developerResultHint: "このリンクを開発者のデバイスで開いてください。5分以内に1回のみ有効です。",
     developerLinkLabel: "開発者の招待リンク",
@@ -955,7 +955,7 @@ const ko = {
     modeDeveloper: "개발자",
     loadingApps: "앱을 불러오는 중…",
     appsUnreachable:
-      "내장 호스트에 연결해 앱 목록을 가져올 수 없습니다. 호스트가 연결됨으로 표시되는지 확인하세요. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "내장 호스트에 연결해 앱 목록을 가져올 수 없습니다. 호스트가 연결됨으로 표시되는지 확인하세요.",
     chooseApp: "앱 공유 드롭다운에서 뷰어용 앱을 선택한 다음 이 양식을 다시 여세요.",
     chooseAppHere: "이 프로젝트에는 앱이 여러 개 있습니다. 공유할 앱을 선택하세요.",
     noApp:
@@ -988,9 +988,9 @@ const ko = {
       "이 사람은 소스, 에이전트, 터미널을 포함해 이 프로젝트{{project}}에서 작업할 수 있습니다. 다른 프로젝트와 컴퓨터 설정은 비공개로 유지됩니다.",
     loadingProjects: "프로젝트를 불러오는 중…",
     projectsUnreachable:
-      "내장 호스트에 연결해 프로젝트 목록을 가져올 수 없습니다. 다시 연결한 후 이 시트를 다시 여세요. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "내장 호스트에 연결해 프로젝트 목록을 가져올 수 없습니다. 다시 연결한 후 이 시트를 다시 여세요.",
     projectUnavailable:
-      "이 프로젝트는 개발자 공유에 사용할 수 없습니다. 내장 호스트를 다시 연결한 후 이 시트를 다시 여세요. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "이 프로젝트는 개발자 공유에 사용할 수 없습니다. 내장 호스트를 다시 연결한 후 이 시트를 다시 여세요.",
     developerInvitation: "개발자 초대",
     developerResultHint:
       "개발자의 기기에서 이 링크를 여세요. 5분 이내에 한 번만 사용할 수 있습니다.",
@@ -1155,7 +1155,7 @@ const ptBR = {
     modeDeveloper: "Desenvolvedor",
     loadingApps: "Carregando apps…",
     appsUnreachable:
-      "Não foi possível alcançar o host integrado para listar os apps. Confirme que o host aparece como Conectado. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Não foi possível alcançar o host integrado para listar os apps. Confirme que o host aparece como Conectado.",
     chooseApp:
       "Escolha o app para os visualizadores no menu Compartilhar app e reabra este formulário.",
     chooseAppHere: "Este projeto tem mais de um app. Escolha o que deseja compartilhar.",
@@ -1190,9 +1190,9 @@ const ptBR = {
       "Eles poderão trabalhar neste projeto{{project}}, incluindo código, agentes e terminais. Outros projetos e configurações do computador continuam privados.",
     loadingProjects: "Carregando projetos…",
     projectsUnreachable:
-      "Não foi possível alcançar o host integrado para listar os projetos. Reconecte-o e reabra esta folha. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Não foi possível alcançar o host integrado para listar os projetos. Reconecte-o e reabra esta folha.",
     projectUnavailable:
-      "Este projeto não está disponível para compartilhamento com desenvolvedores. Reconecte o host integrado e reabra esta folha. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Este projeto não está disponível para compartilhamento com desenvolvedores. Reconecte o host integrado e reabra esta folha.",
     developerInvitation: "Convite de desenvolvedor",
     developerResultHint:
       "Abra este link no dispositivo do desenvolvedor. Ele funciona uma vez em até cinco minutos.",
@@ -1357,7 +1357,7 @@ const ru = {
     modeDeveloper: "Разработчик",
     loadingApps: "Загрузка приложений…",
     appsUnreachable:
-      "Не удалось связаться со встроенным хостом, чтобы получить список приложений. Убедитесь, что хост отображается как «Подключён». (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Не удалось связаться со встроенным хостом, чтобы получить список приложений. Убедитесь, что хост отображается как «Подключён».",
     chooseApp:
       "Выберите приложение для зрителей в меню «Поделиться приложением», затем снова откройте эту форму.",
     chooseAppHere: "В этом проекте несколько приложений. Выберите, каким поделиться.",
@@ -1392,9 +1392,9 @@ const ru = {
       "Они смогут работать над этим проектом{{project}}, включая исходный код, агентов и терминалы. Другие проекты и настройки компьютера останутся закрытыми.",
     loadingProjects: "Загрузка проектов…",
     projectsUnreachable:
-      "Не удалось связаться со встроенным хостом, чтобы получить список проектов. Подключите его заново и снова откройте этот экран. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Не удалось связаться со встроенным хостом, чтобы получить список проектов. Подключите его заново и снова откройте этот экран.",
     projectUnavailable:
-      "Этот проект недоступен для общего доступа разработчика. Подключите встроенный хост заново и снова откройте этот экран. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Этот проект недоступен для общего доступа разработчика. Подключите встроенный хост заново и снова откройте этот экран.",
     developerInvitation: "Приглашение разработчика",
     developerResultHint:
       "Откройте эту ссылку на устройстве разработчика. Она действует один раз в течение пяти минут.",
@@ -1559,7 +1559,7 @@ const uk = {
     modeDeveloper: "Розробник",
     loadingApps: "Завантаження застосунків…",
     appsUnreachable:
-      "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список застосунків. Переконайтеся, що хост показано як «Підключено». (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список застосунків. Переконайтеся, що хост показано як «Підключено».",
     chooseApp:
       "Виберіть застосунок для глядачів у меню «Поділитися застосунком», а потім знову відкрийте цю форму.",
     chooseAppHere: "У цьому проєкті кілька застосунків. Виберіть, яким поділитися.",
@@ -1594,9 +1594,9 @@ const uk = {
       "Вони зможуть працювати над цим проєктом{{project}}, зокрема з вихідним кодом, агентами й терміналами. Інші проєкти та налаштування комп’ютера залишаються приватними.",
     loadingProjects: "Завантаження проєктів…",
     projectsUnreachable:
-      "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список проєктів. Підключіть його знову й відкрийте цей екран ще раз. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Не вдалося зв’язатися зі вбудованим хостом, щоб отримати список проєктів. Підключіть його знову й відкрийте цей екран ще раз.",
     projectUnavailable:
-      "Цей проєкт недоступний для спільного доступу розробника. Підключіть вбудований хост знову й відкрийте цей екран ще раз. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "Цей проєкт недоступний для спільного доступу розробника. Підключіть вбудований хост знову й відкрийте цей екран ще раз.",
     developerInvitation: "Запрошення розробника",
     developerResultHint:
       "Відкрийте це посилання на пристрої розробника. Воно діє один раз протягом п’яти хвилин.",
@@ -1745,7 +1745,7 @@ const zhCN = {
     modeDeveloper: "开发者",
     loadingApps: "正在加载应用…",
     appsUnreachable:
-      "无法连接内置主机以列出应用。请确认主机显示为“已连接”。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "无法连接内置主机以列出应用。请确认主机显示为“已连接”。",
     chooseApp: "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
     chooseAppHere: "此项目有多个应用。请选择要共享的应用。",
     noApp: "此工作区没有可共享的已准备应用。请先在此项目中准备应用预览，然后重试。",
@@ -1775,9 +1775,9 @@ const zhCN = {
       "对方可以参与此项目{{project}}，包括源代码、智能体和终端。其他项目和电脑设置仍保持私有。",
     loadingProjects: "正在加载项目…",
     projectsUnreachable:
-      "无法连接内置主机以列出项目。请重新连接，然后重新打开此面板。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "无法连接内置主机以列出项目。请重新连接，然后重新打开此面板。",
     projectUnavailable:
-      "此项目无法用于开发者共享。请重新连接内置主机，然后重新打开此面板。(PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "此项目无法用于开发者共享。请重新连接内置主机，然后重新打开此面板。",
     developerInvitation: "开发者邀请",
     developerResultHint: "请在开发者的设备上打开此链接。它在五分钟内仅可使用一次。",
     developerLinkLabel: "开发者邀请链接",
@@ -1936,7 +1936,7 @@ const ar = {
     modeDeveloper: "مطوّر",
     loadingApps: "جارٍ تحميل التطبيقات…",
     appsUnreachable:
-      "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل.",
     chooseApp: "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
     chooseAppHere: "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",
     noApp:
@@ -1968,9 +1968,9 @@ const ar = {
       "يمكنهم العمل على هذا المشروع{{project}}، بما في ذلك الشيفرة المصدرية والوكلاء والأطراف الطرفية. تظل المشاريع الأخرى وإعدادات الكمبيوتر خاصة.",
     loadingProjects: "جارٍ تحميل المشاريع…",
     projectsUnreachable:
-      "تعذّر الوصول إلى المضيف المدمج لعرض المشاريع. أعد توصيله ثم أعد فتح هذه الورقة. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "تعذّر الوصول إلى المضيف المدمج لعرض المشاريع. أعد توصيله ثم أعد فتح هذه الورقة.",
     projectUnavailable:
-      "هذا المشروع غير متاح لمشاركة المطوّرين. أعد توصيل المضيف المدمج ثم أعد فتح هذه الورقة. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+      "هذا المشروع غير متاح لمشاركة المطوّرين. أعد توصيل المضيف المدمج ثم أعد فتح هذه الورقة.",
     developerInvitation: "دعوة المطوّر",
     developerResultHint: "افتح هذا الرابط على جهاز المطوّر. يعمل مرة واحدة خلال خمس دقائق.",
     developerLinkLabel: "رابط دعوة المطوّر",

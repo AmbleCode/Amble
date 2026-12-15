@@ -428,8 +428,8 @@ export function LocalPairDeviceAccessSection({
       setLoadState((previous) => (previous === "loaded" ? previous : "failed"));
       setStatus(
         services
-          ? "This computer's paired devices could not be loaded. Reconnect and refresh. (PAIR_DEVICE_HOST_UNAVAILABLE)"
-          : "The built-in host isn't reachable. Start the host so it shows Connected, then use Refresh devices and apps. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+          ? "This computer's paired devices could not be loaded. Reconnect and refresh."
+          : "The built-in host isn't reachable. Start the host so it shows Connected, then use Refresh devices and apps.",
       );
     });
     return () => {
@@ -1213,9 +1213,9 @@ const TEAM_STREAM_HEADING = "Let the team use it from a phone or browser";
 const TEAM_STREAM_BLOCKED: Record<Exclude<TeamStreamSourceState["status"], "ready">, string> = {
   loading: "Loading live streams…",
   unsupported:
-    "Teams need an updated host. Update the host app, then try again. (PAIRING_RUNTIME_UPDATE_REQUIRED)",
+    "Teams need an updated host. Update the host app, then try again.",
   unavailable:
-    "Couldn't read this computer's live streams. Use Refresh devices and apps to try again. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+    "Couldn't read this computer's live streams. Use Refresh devices and apps to try again.",
 };
 
 function TeamStreamSourceButton({

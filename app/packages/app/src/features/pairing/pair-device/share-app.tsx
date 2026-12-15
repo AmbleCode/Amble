@@ -826,7 +826,7 @@ export function useShareAppSheet({
         scopeKey: requestScope,
         value: useInventory
           ? t("sharedContent.offline")
-          : "The selected computer is unavailable. Reconnect it before creating an invitation. (PAIR_DEVICE_HOST_UNAVAILABLE)",
+          : "The selected computer is unavailable. Reconnect it before creating an invitation.",
       });
       return;
     }
