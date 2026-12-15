@@ -1,3 +1,4 @@
+import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 import type { NativeCommandResult } from "./types.js";
 import { spawnOwnedPipedProcess, type OwnedPipedProcess } from "../../../utils/project-process.js";
 
@@ -63,7 +64,7 @@ function validateNativeCommand(
     options.timeoutMs > 30 * 60_000 ||
     !Number.isSafeInteger(limit) ||
     limit < 1 ||
-    limit > 4 * 1024 * 1024 ||
+    limit > NATIVE_PREVIEW_MAX_FRAME_BYTES ||
     !executable ||
     executable.includes("\0") ||
     args.length > 128 ||

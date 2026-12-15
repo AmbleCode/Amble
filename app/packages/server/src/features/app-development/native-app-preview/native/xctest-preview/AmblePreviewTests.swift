@@ -146,18 +146,21 @@ final class AmblePreviewTests: XCTestCase {
             return ["token": token, "sequence": sequence, "ok": false, "code": "NATIVE_INPUT_INVALID"]
         }
         sequence = next.int64Value
+        var noField = false
         do {
             switch kind {
             case "tap": try tap(input)
             case "swipe": try swipe(input)
-            case "text": try text(input)
+            case "text": noField = !(try text(input))
             case "orientation": try orientation(input)
             case "button": try button(input)
             case "crown": try crown(input)
             case "stop": return ["token": token, "sequence": sequence, "ok": true, "stopped": true]
             default: throw NSError(domain: "AmblePreview", code: 3)
             }
-            return ["token": token, "sequence": sequence, "ok": true, "width": front.frame.width, "height": front.frame.height]
+            var response: [String: Any] = ["token": token, "sequence": sequence, "ok": true, "width": front.frame.width, "height": front.frame.height]
+            if noField { response["noField"] = true }
+            return response
         } catch {
             return ["token": token, "sequence": sequence, "ok": false, "code": "NATIVE_INPUT_FAILED"]
         }
@@ -222,14 +225,19 @@ final class AmblePreviewTests: XCTestCase {
         }
         from.press(forDuration: 0.05, thenDragTo: to)
     }
-    private func text(_ input: [String: Any]) throws {
+    // False means nothing was typed, so the viewer can say so.
+    private func text(_ input: [String: Any]) throws -> Bool {
         guard let value = input["text"] as? String, value.count <= 4096 else { throw NSError(domain: "AmblePreview", code: 5) }
         // Typing with no focused field (or behind the home screen, or on a watch) fails the whole
         // test run, which would end the preview. XCTest makes this same focus check before failing.
         #if !os(watchOS)
-        guard app.state == .runningForeground else { return }
+        guard app.state == .runningForeground else { return false }
         let focused = app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true"))
-        if focused.count > 0 { app.typeText(value) }
+        guard focused.count > 0 else { return false }
+        app.typeText(value)
+        return true
+        #else
+        return false
         #endif
     }
     // Only the buttons Apple's public testing API can press. A device without one ignores it.
