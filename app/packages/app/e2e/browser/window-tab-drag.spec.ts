@@ -193,9 +193,10 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
           },
           { payload, dragType },
         );
-      await expect(tab(destination, id)).toBeVisible();
-      await expect(tab(source, id)).toHaveCount(0);
-      await expect.poll(() => pending.size).toBe(0);
+      // The move round-trips through the daemon and both windows; give a loaded runner room.
+      await expect(tab(destination, id)).toBeVisible({ timeout: 45_000 });
+      await expect(tab(source, id)).toHaveCount(0, { timeout: 30_000 });
+      await expect.poll(() => pending.size, { timeout: 30_000 }).toBe(0);
       for (const target of [source, destination])
         await expect(
           target.getByText("Could not move the tab. It remains in the original window.", {

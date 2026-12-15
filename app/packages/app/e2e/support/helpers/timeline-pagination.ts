@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type TestInfo, type Page } from "@playwright/test";
 import { buildAgentRoute, seedMockAgentWorkspace, type MockAgentWorkspace } from "./mock-agent";
 import { readReplicaCache } from "./replica-cache-storage";
@@ -488,6 +489,8 @@ export async function expectStableHistoryStartGutter(page: Page): Promise<void> 
  */
 export async function scrollTimelineRowIntoView(page: Page, row: Locator): Promise<void> {
   const timeline = page.locator('[data-testid="agent-chat-scroll"]:visible').first();
+  // A reloaded timeline draws its rows a moment after the scroller; measure once the row exists.
+  await expect(row).toBeVisible({ timeout: 30_000 });
   const [viewport, target] = await Promise.all([timeline.boundingBox(), row.boundingBox()]);
   if (!viewport || !target) {
     throw new Error("Expected a rendered timeline row");
