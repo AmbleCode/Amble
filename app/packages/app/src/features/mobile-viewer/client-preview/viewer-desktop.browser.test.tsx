@@ -25,6 +25,9 @@ const fixture = vi.hoisted(() => ({
   })),
 }));
 vi.mock("@getpaseo/client/internal/daemon-client", () => ({
+  DaemonRpcError: class DaemonRpcError extends Error {
+    userMessage = "";
+  },
   DaemonClient: class {
     getConnectionState = () => ({ status: "connected" });
     getConnectionRoute = () => ({ type: "relay", endpoint: "fixture-admitted-relay" });

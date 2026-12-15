@@ -43,7 +43,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeClient: () => null,
   useHostRuntimeSnapshot: () => ({ connectionStatus: fixture.connected ? "online" : "offline" }),
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: (_id: string, name: string) =>
     name === "hostWakePolicy" ? fixture.supported : true,
 }));
