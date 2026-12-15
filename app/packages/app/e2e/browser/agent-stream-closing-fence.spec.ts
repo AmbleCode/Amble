@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { connectDaemonClient } from "../support/helpers/daemon-client-loader";
 import {
@@ -8,7 +9,10 @@ import {
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
 import { expectComposerVisible } from "../support/helpers/composer";
-import { scrollChatAwayFromBottom } from "../support/helpers/agent-bottom-anchor";
+import {
+  scrollChatAwayFromBottom,
+  waitForScrollableChat,
+} from "../support/helpers/agent-bottom-anchor";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
 test.use({
@@ -533,6 +537,8 @@ test("manually expands complete reasoning after leaving output following", async
     });
     await page.reload();
     await expect(badges).toHaveCount(thoughts.length);
+    // The reloaded feed lays out after its badges mount; a wheel sent first is undone by that.
+    await waitForScrollableChat(page, { minScrollableDistance: 100 });
     await scrollChatAwayFromBottom(page, { deltaY: -600, minDistanceFromBottom: 100 });
     for (let index = 0; index < thoughts.length; index++) {
       await badges

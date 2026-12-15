@@ -596,11 +596,20 @@ test.describe("Sidebar workspace list", () => {
         await firstRow.hover();
         await expectOnlyWorkspaceHoverCardFor(page, first.workspaceName);
 
-        const firstBox = await firstRow.boundingBox();
+        // On wide web layouts the row body is the open-beside drag and the reorder drag starts
+        // from the grip over the row's leading edge, which appears while the row is hovered.
+        const grip = firstRow.locator(
+          'xpath=ancestor::*[.//*[@data-testid="sidebar-workspace-reorder-handle"]][1]//*[@data-testid="sidebar-workspace-reorder-handle"]',
+        );
+        await expect(grip).toBeVisible();
+        const gripBox = await grip.boundingBox();
         const secondBox = await secondRow.boundingBox();
-        if (!firstBox || !secondBox) throw new Error("Expected visible pinned workspace rows");
+        if (!gripBox || !secondBox) throw new Error("Expected visible pinned workspace rows");
+        const gripPoint = { x: gripBox.x + gripBox.width / 2, y: gripBox.y + gripBox.height / 2 };
 
+        await page.mouse.move(gripPoint.x, gripPoint.y);
         await page.mouse.down();
+        await page.mouse.move(gripPoint.x, gripPoint.y + 7);
         await page.mouse.move(
           secondBox.x + secondBox.width / 2,
           secondBox.y + secondBox.height / 2,
