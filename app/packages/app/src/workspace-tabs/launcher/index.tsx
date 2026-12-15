@@ -16,6 +16,7 @@ import { ensurePanelsRegistered } from "@/panels/register-panels";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { pluginIconComponent } from "@/plugins/icons";
+import { pluginsOfferedInLayout } from "@/plugins/phone-layout";
 import { useInstalledPlugins } from "@/plugins/registry";
 import type { InstalledPlugin } from "@/plugins/types";
 import { pluginPanelSupportsLocation } from "@/plugins/workspace-panels/locations";
@@ -290,7 +291,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     });
 
     const pluginItems = buildPluginWorkspaceTabLaunchItems({
-      plugins,
+      plugins: pluginsOfferedInLayout(plugins, isCompact),
       serverId,
       host,
       launchSelection,

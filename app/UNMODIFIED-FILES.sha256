@@ -1949,7 +1949,6 @@ ccfd02407072ed8e160917ccdaf1bd21fb0aa2eafa2c580fa2c928373a2c119d  app/packages/a
 525350f26ae59a840a466e5837ed46163062a2fa30045084f3cee6913a3e0315  app/packages/app/src/plugins/command-center/context.ts
 fb4ba914cf4da6896e6b990644511690306b2234d47e984c85b5eefea00185d1  app/packages/app/src/plugins/command-center/contributions.test.ts
 73603613e4d4eda2af28cc345a96dccd0040585325f31477a6612002a651d8e9  app/packages/app/src/plugins/command-center/contributions.ts
-8172f9bd28bf4097ad3c0013fbc41787fadf9dd6718baee0377f20bc2bc47680  app/packages/app/src/plugins/command-center/registration.tsx
 188135c18b4eb2cb1cd5f2b76f405f2766128ed400bc3c4bd54cfe5d20cae5e1  app/packages/app/src/plugins/composer-items/index.tsx
 9e2cb383915739a6b45be9c33d9d51aa72233a2f6ccf6fd351b7d85970e57ab9  app/packages/app/src/plugins/composer-items/model.test.ts
 8b1da262585cefd612af4c1666fab4193188478d67b0613da4c2c8cce162bebe  app/packages/app/src/plugins/composer-items/model.ts
@@ -2453,7 +2452,6 @@ aefce0b9260fd7cbd0742058b01df3780d1e147bbb363d3436a797110421971c  app/packages/a
 dcd236a51e153d297f73715cf023a3474851eeedb6c8d523f326785461ffd0a8  app/packages/app/src/usage/source-icon.tsx
 60791f359e0e4fbf603249a0420a894117034055409aad6c75c187a566e968da  app/packages/app/src/usage/tone.ts
 7d152fb64d16f58e88f5941ec6261a4aced8a372e46095793e635fb3cfa3c50a  app/packages/app/src/usage/types.ts
-106b0d1469d360d08dd36ac6ec8073663d50794f0ffc714fe78fcab3c2a7ed01  app/packages/app/src/usage/usage-modal.tsx
 9fa38ae5851781b04e2ad2d5d5181127afd551df0148f2faa207eafe3d17660a  app/packages/app/src/usage/use-relative-time-tick.test.tsx
 444a35ef47f7128afd78dacff57e671fff34950a807a98a37e704b80417a5c1b  app/packages/app/src/usage/use-relative-time-tick.ts
 dbe7f149d1fa601c6eccafe4ca22f320620b69c35d29f804c52695d6db51f535  app/packages/app/src/utils/agent-attention.test.ts
