@@ -43,7 +43,14 @@ import { BotsLearningSetup, type BotsLearningPanelPorts } from "./learning";
 import { prepareBotsResearchTask } from "./research-task";
 import type { BotsSkillsListProps } from "./skills-list";
 import { BotsPendingList } from "../suggestions/pending-list";
-import { knowledgeSuggestions, type BotSuggestion } from "../suggestions/model";
+import {
+  authoringSuggestions,
+  knowledgeSuggestions,
+  mergeSuggestions,
+  type AuthoringSuggestionRow,
+  type BotSuggestion,
+} from "../suggestions/model";
+import { createSuggestionsPorts, supportsBotSuggestions } from "../suggestions/wire";
 import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
 import { curateMemories, MEMORY_VIEWS, type MemoryView } from "./curation";
 import { MemoryConflict } from "./memory-notices";
@@ -343,18 +350,46 @@ function KnowledgeContent({
     ],
     [t],
   );
+  // Skill changes the Bot proposed are in the skill-authoring store, not the knowledge snapshot.
+  // A host that does not advertise them has none to show here.
+  const authoringPorts = useMemo(
+    () =>
+      supportsBotSuggestions(target.serverId)
+        ? createSuggestionsPorts(target.serverId, target.agentId).authoring
+        : undefined,
+    [target.serverId, target.agentId],
+  );
+  const [authoringRows, setAuthoringRows] = useState<readonly AuthoringSuggestionRow[]>([]);
+  const loadAuthoring = useCallback(async () => {
+    if (!authoringPorts) return;
+    try {
+      setAuthoringRows(await authoringPorts.list());
+    } catch {
+      setAuthoringRows([]);
+    }
+  }, [authoringPorts]);
+  useEffect(() => {
+    if (active) void loadAuthoring();
+  }, [active, loadAuthoring, state.snapshot]);
   const pendingItems = useMemo(
     () =>
-      state.snapshot
-        ? knowledgeSuggestions(state.snapshot.proposals, {
-            agentId: target.agentId,
-            dotId: target.dotId,
-          })
-        : [],
-    [state.snapshot, target.agentId, target.dotId],
+      mergeSuggestions(
+        state.snapshot
+          ? knowledgeSuggestions(state.snapshot.proposals, {
+              agentId: target.agentId,
+              dotId: target.dotId,
+            })
+          : [],
+        authoringSuggestions(authoringRows, { agentId: target.agentId, dotId: target.dotId }),
+      ),
+    [state.snapshot, authoringRows, target.agentId, target.dotId],
   );
   const dismissPending = useCallback(
     (item: BotSuggestion) => {
+      if (item.store === "authoring") {
+        void authoringPorts?.reject(item.id).then(loadAuthoring, loadAuthoring);
+        return;
+      }
       void model.execute({
         action: "decide_proposal",
         agentId: target.agentId,
@@ -363,7 +398,7 @@ function KnowledgeContent({
         decision: "decline",
       });
     },
-    [model, target.agentId],
+    [model, target.agentId, authoringPorts, loadAuthoring],
   );
   const chatOf = useCallback(
     (item: BotSuggestion) =>
