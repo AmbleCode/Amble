@@ -31,6 +31,34 @@ app/plugins/worktree-include: Copyright (c) 2026 Carlos Precioso.
 app/plugins/openrouter-host-usage-source: Copyright (c) 2026 Sian Lerk Lau.
 Each plugin folder keeps its MIT LICENSE, reproduced below.
 
+ANDROID PREVIEW — SCRCPY, Apache License 2.0, AND TANGO ADB, MIT License
+Android emulator preview runs the unmodified scrcpy server 3.3.3
+(Genymobile/scrcpy, Copyright (C) 2018 Genymobile, Copyright (C) 2018-2025 Romain
+Vimont) on the emulator. The Amble host downloads it from the project's release
+and checks its SHA-256 before use. The Apache License 2.0 text is in LICENSES.
+The host talks to it with the Tango libraries (yume-chan/ya-webadb):
+@yume-chan/adb, @yume-chan/adb-scrcpy, @yume-chan/adb-server-node-tcp,
+@yume-chan/async, @yume-chan/event, @yume-chan/no-data-view,
+@yume-chan/scrcpy, @yume-chan/stream-extra and @yume-chan/struct,
+Copyright (c) 2020-2026 Simon Chan, under the MIT License:
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in the
+Software without restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
+Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN
+AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 CODE SYNTAX GRAMMARS — MIT License
 Generated Lezer grammars, reduced to pure parser primitives, in
 app/packages/highlight/src:

@@ -3,7 +3,7 @@ import type {
   NativeInteractionFrame,
   NativeInteractionSession,
 } from "./interaction.js";
-import { NativeInteractionDenied } from "./interaction.js";
+import { NativeInputRefused, NativeInteractionDenied } from "./interaction.js";
 import { androidTextCommands } from "./android-text.js";
 import { NATIVE_PREVIEW_MAX_FRAME_BYTES } from "@getpaseo/protocol/native-preview";
 
@@ -46,6 +46,8 @@ export interface AndroidInteractionAdapterOptions {
   operations: AndroidInteractionOperations;
   session: NativeInteractionSession;
   timeoutMs?: number;
+  /** Puts text `input text` cannot type on the clipboard and pastes it. */
+  paste?(text: string, signal: AbortSignal): Promise<void>;
 }
 export class AndroidInteractionError extends Error {
   constructor(
@@ -110,6 +112,7 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
   const runOperation = options.operations.run.bind(options.operations);
   const runBinaryOperation = options.operations.runBinary.bind(options.operations);
   const session = options.session;
+  const paste = options.paste;
   if (
     !Number.isSafeInteger(timeoutMs) ||
     timeoutMs < 1 ||
@@ -162,6 +165,34 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
     session.assertAuthorized("input");
     if (result.exitCode !== 0) throw new AndroidInteractionError("ANDROID_INTERACTION_FAILED");
   }
+  async function typeText(text: string): Promise<void> {
+    let commands: string[][];
+    try {
+      commands = androidTextCommands(text);
+    } catch (refusal) {
+      if (!paste || !(refusal instanceof NativeInputRefused)) throw refusal;
+      if (busy) throw new AndroidInteractionError("ANDROID_INTERACTION_BUSY");
+      busy = true;
+      try {
+        const signal = session.signal;
+        await checkTarget(signal);
+        session.assertAuthorized("input");
+        try {
+          await paste(text.replace(/\r\n?/gu, "\n"), signal);
+        } catch {
+          if (signal.aborted) throw new AndroidInteractionError("ANDROID_INTERACTION_CANCELLED");
+          // No paste means the original refusal stands; the preview stays connected.
+          throw refusal;
+        }
+        await checkTarget(signal);
+        session.assertAuthorized("input");
+        return;
+      } finally {
+        busy = false;
+      }
+    }
+    await command(...commands);
+  }
   async function sendInput(raw: unknown): Promise<void> {
     const input = session.sendInput(raw);
     switch (input.kind) {
@@ -189,7 +220,7 @@ export function createAndroidInteractionAdapter(options: AndroidInteractionAdapt
         ]);
         return;
       case "text":
-        await command(...androidTextCommands(input.text));
+        await typeText(input.text);
         return;
       case "orientation":
         await command([

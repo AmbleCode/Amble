@@ -291,3 +291,27 @@ test("rejects unsupported pointer ids and concurrent operations", async () => {
   release();
   await first;
 });
+
+test("pastes text the keyboard cannot type, and refuses it if the paste fails", async () => {
+  const pasted: string[] = [];
+  const session = rig().session;
+  let fail = false;
+  const run = vi.fn(async () => ({ exitCode: 0, stdout: "", stderr: "" }));
+  const adapter = createAndroidInteractionAdapter({
+    target: { serial: "emulator-5554", verifyOwnedTarget: async () => true },
+    operations: { run, runBinary: async () => ({ exitCode: 0, bytes: png() }) },
+    session,
+    paste: async (text) => {
+      if (fail) throw new Error("no server");
+      pasted.push(text);
+    },
+  });
+  await adapter.sendInput(envelope(session, { kind: "text", text: "Jos\u00e9\r\nok" }));
+  expect(pasted).toEqual(["Jos\u00e9\nok"]);
+  expect(run).not.toHaveBeenCalled();
+  fail = true;
+  await expect(
+    adapter.sendInput(envelope(session, { kind: "text", text: "\u00e9" }, 1)),
+  ).rejects.toThrow("NATIVE_INPUT_REFUSED:text-unsupported");
+  expect(session.signal.aborted).toBe(false);
+});

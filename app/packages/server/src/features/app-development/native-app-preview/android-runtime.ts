@@ -6,6 +6,7 @@ import {
 import { createAndroidPreviewAdapter } from "./android-adapter.js";
 import { createAndroidTargetLease } from "./android-target.js";
 import { createAndroidInteractionAdapter } from "./android-interaction.js";
+import { createAndroidPaste } from "./android-scrcpy.js";
 import { createNativeMetadataGateway } from "./filesystem.js";
 import { runNativeCommand, runNativeBinaryCommand, type NativeCommandOptions } from "./command.js";
 import type { NativePreviewResolvedTarget } from "./channel.js";
@@ -174,6 +175,12 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
     NativeInteractionSession,
     ReturnType<typeof createAndroidInteractionAdapter>
   >();
+  const clipboard = createAndroidPaste({
+    serial: target.serial,
+    adbServerPort: Number(env.ANDROID_ADB_SERVER_PORT) || 5037,
+    directory: path.join(options.avdHome, "amble-scrcpy"),
+    signal: controller.signal,
+  });
   const interaction = (session: NativeInteractionSession) => {
     assertAllowed();
     if (controller.signal.aborted || session.signal.aborted)
@@ -183,6 +190,10 @@ export async function launchSystemAndroidPreview(input: SystemAndroidPreviewSele
       value = createAndroidInteractionAdapter({
         target,
         session,
+        paste: (text, signal) => {
+          assertAllowed();
+          return clipboard.paste(text, signal);
+        },
         operations: {
           run: async (executable, args, command) => {
             assertAllowed();
