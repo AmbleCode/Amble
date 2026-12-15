@@ -49,7 +49,12 @@ test("a computer registered on a connected host is not reached through it", asyn
       `sidebar-workspace-row-${secondaryHost.serverId}:${secondary.workspaceId}`,
     );
     await gotoAppShell(page);
-    await waitForSidebarHydration(page);
+    // This computer has no project of its own here, so its sidebar settles on the empty state;
+    // the registered computer must not add rows either way.
+    await page
+      .locator('[data-testid^="sidebar-project-row-"], [data-testid="sidebar-project-empty-state"]')
+      .first()
+      .waitFor({ state: "visible", timeout: 60_000 });
     await expect(secondaryRow).toHaveCount(0);
 
     // Its own connection from this device is the only way in.

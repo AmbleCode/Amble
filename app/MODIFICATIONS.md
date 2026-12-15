@@ -91,6 +91,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/agent-profiles-settings.spec.ts`
 - `packages/app/e2e/browser/agent-relative-time.spec.ts`
 - `packages/app/e2e/browser/agent-skills-settings.spec.ts`
+- `packages/app/e2e/browser/agent-stream-closing-fence.spec.ts`
 - `packages/app/e2e/browser/agent-stream-smoothness.spec.ts`
 - `packages/app/e2e/browser/agent-stream-ui.spec.ts`
 - `packages/app/e2e/browser/agent-timeline-pagination.spec.ts`

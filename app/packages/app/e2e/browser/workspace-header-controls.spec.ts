@@ -76,7 +76,9 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await page.goto(buildHostWorkspaceRoute(getServerId(), workspace.workspaceId));
   const headerShare = page.getByTestId("workspace-share-app-button");
 
-  await expect(headerShare).toHaveCount(0);
+  // The desktop header offers Shared Content (builds and videos) even without an app, so it
+  // appears once the host reports its features; the phone keeps it in More.
+  await expect(headerShare).toHaveText("Shared Content");
   await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
   await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
   await page.getByTestId("workspace-header-menu-trigger").click();
@@ -105,5 +107,7 @@ test("projects without an app keep setup in More", async ({ page, withWorkspace 
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(headerShare).toHaveCount(0);
+  await expect(headerShare).toHaveText("Shared Content");
+  await expect(page.getByTestId("workspace-preview-picker")).toHaveCount(0);
+  await expect(page.getByTestId("workspace-run-command")).toHaveCount(0);
 });
