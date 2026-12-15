@@ -36,7 +36,8 @@ vi.mock("@/runtime/host-runtime", async () => ({
   useHostRuntimeIsConnected: () => fixture.connected,
 }));
 
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostFeature: () => true,
 }));
 
