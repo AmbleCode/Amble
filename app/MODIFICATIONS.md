@@ -649,6 +649,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/panel.tsx`
 - `packages/app/src/desktop/browser/proxy/internal/bridge.ts`
 - `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`
+- `packages/app/src/desktop/browser/proxy/internal/classify.ts`
 - `packages/app/src/desktop/browser/resident-webviews.browser.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.ts`
 - `packages/app/src/desktop/browser/settings/browser-data-section.tsx`

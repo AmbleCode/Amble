@@ -1377,7 +1377,6 @@ f07ca22e94cbe6d7c56a31910810c95eb92e50067219326a7bc91eb3db89a2d3  app/packages/a
 17bd2ab6f47d75599d6ccc2221c3d783570fab33531b2c7c22821aece9fa5861  app/packages/app/src/desktop/browser/profiles.test.ts
 69ea36538a3dd9baf390bc94ec1d1f53a26e27d6dffb50e643c408b10da0654f  app/packages/app/src/desktop/browser/profiles.ts
 5aa9b2d38d08d16876cb24ba28cdd303f778eb7d0b9b720999274f4e67d66c90  app/packages/app/src/desktop/browser/proxy/index.ts
-3f4c5deee64d8b2739f4eec7a694da4c62c6516521cddab4e6275f50e6777c87  app/packages/app/src/desktop/browser/proxy/internal/classify.ts
 dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.test.ts
 058c873674356481c6a5cea2f1616b3e35409ac3c84852e099a0d462da13b635  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.ts
 ac7d8efc60b36ff1354d81ef5504e262dd201ecaf2a552b61a45de7e4c1c0117  app/packages/app/src/desktop/daemon/daemon-management-error.ts
