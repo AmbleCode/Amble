@@ -23,6 +23,7 @@ import {
 } from "../utils/worktree.js";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { TerminalSession } from "../terminal/terminal.js";
+import { workspaceScriptInput } from "./session/workspace-scripts/terminal-input.js";
 
 interface CreateAgentWorktreeTestOptions {
   cwd: string;
@@ -68,6 +69,10 @@ async function createBootstrapWorktreeForTest(
     paseoHome: options.paseoHome,
   });
   return { worktree, shouldBootstrap: true };
+}
+
+function typecheckInput(): string {
+  return workspaceScriptInput({ command: "npm run typecheck", service: false });
 }
 
 describe("workspace setup detail", () => {
@@ -399,7 +404,7 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls[0]?.cwd).toBe(testRepoDir);
     expect(createTerminalCalls[0]?.name).toBe("api");
     expect(terminalRecords[0]?.sentInputs).toEqual([
-      process.platform === "win32" ? "npm run api & exit\r" : "npm run api\r",
+      workspaceScriptInput({ command: "npm run api", service: true }),
     ]);
     expect(createTerminalCalls[0]?.env).not.toHaveProperty("PORT");
     const apiPort = createTerminalCalls[0]?.env?.PASEO_PORT;
@@ -484,7 +489,7 @@ describe("runWorktreeAutoTerminals", () => {
     expect(createTerminalCalls[0]?.name).toBe("web");
     expect(createTerminalCalls[0]?.title).toBe("web");
     expect(createTerminalCalls[0]?.env).toBeUndefined();
-    expect(terminalRecords[0]?.sentInputs).toEqual(["npm run dev\r"]);
+    expect(terminalRecords[0]?.sentInputs).toEqual([workspaceScriptInput({ command: "npm run dev", service: false })]);
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "web" })).toMatchObject({
       type: "script",
       lifecycle: "running",
@@ -526,7 +531,9 @@ describe("runWorktreeAutoTerminals", () => {
       terminalId: result.terminalId,
       exitCode: 7,
     });
-    expect(terminalRecords[0]?.sentInputs).toEqual(['node -e "process.exit(7)"\r']);
+    expect(terminalRecords[0]?.sentInputs).toEqual([
+      workspaceScriptInput({ command: 'node -e "process.exit(7)"', service: false }),
+    ]);
   });
 
   it("reuses a live terminal when rerunning after plain script completion", async () => {
@@ -572,7 +579,7 @@ describe("runWorktreeAutoTerminals", () => {
 
     expect(secondResult.terminalId).toBe(firstResult.terminalId);
     expect(createTerminalCalls).toHaveLength(1);
-    expect(terminalRecords[0]?.sentInputs).toEqual(["npm run typecheck\r", "npm run typecheck\r"]);
+    expect(terminalRecords[0]?.sentInputs).toEqual([typecheckInput(), typecheckInput()]);
     expect(runtimeStore.get({ workspaceId: repoDir, scriptName: "typecheck" })).toMatchObject({
       type: "script",
       lifecycle: "running",
@@ -627,7 +634,7 @@ describe("runWorktreeAutoTerminals", () => {
 
     expect(result.terminalId).toBe(existingTerminal.id);
     expect(createTerminalCalls).toHaveLength(1);
-    expect(terminalRecords[0]?.sentInputs).toEqual(["npm run typecheck\r"]);
+    expect(terminalRecords[0]?.sentInputs).toEqual([typecheckInput()]);
 
     terminalRecords[0]?.triggerCommandFinished(0);
 
@@ -785,9 +792,7 @@ describe("runWorktreeAutoTerminals", () => {
     expect(webResult.port).toEqual(expect.any(Number));
     expect(webResult.port).not.toBe(backendResult.port);
     expect(terminalRecords[1]?.sentInputs).toEqual([
-      process.platform === "win32"
-        ? "pnpm run dev -- --port $PASEO_PORT & exit\r"
-        : "pnpm run dev -- --port $PASEO_PORT\r",
+      workspaceScriptInput({ command: "pnpm run dev -- --port $PASEO_PORT", service: true }),
     ]);
     expect(createTerminalCalls[1]?.env?.PASEO_PORT).toBe(String(webResult.port));
     expect(createTerminalCalls[1]?.env?.PASEO_SERVICE_BACKEND_DEV_PORT).toBe(

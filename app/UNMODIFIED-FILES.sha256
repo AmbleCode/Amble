@@ -139,7 +139,6 @@ caa84f7465efd65b87a7f473c3e836c499e103d0008ce62a5c16168ed817b089  app/packages/a
 9d67f011308fa22530b74962cffac9241ac51592b7e52d6637cec51894f66f01  app/packages/app/e2e/browser/provider-settings-refresh.spec.ts
 5b5c9fee43fa6c045c59c4a849dd1965f601174265e98d924e78fb799c09fab3  app/packages/app/e2e/browser/provider-subagents.real.spec.ts
 3c665b42371d5fc2bf2782f36d68d710ff9eceab2b898a75d988f9fdc3106f5f  app/packages/app/e2e/browser/provider-task-list.real.spec.ts
-9798139c9fe08e5f90585c5ef64873481dddecabb47d7308ff7099609629e072  app/packages/app/e2e/browser/question-prompt-pagination.spec.ts
 e6cda7bb1a85b123a14e0fbc09cadcb6c31618a79f9b2fb5fadb969e39d151bc  app/packages/app/e2e/browser/relay-deployment-reconnect.real.spec.ts
 384a991f0cf431ea57d8598d7015d4936690b434bae2f3273dffa499473cae8a  app/packages/app/e2e/browser/rewind-flow.claude.real.spec.ts
 06b1f8635ac8285cb9351b71221997781d16d0e4561783d594eef6df40b5e0ed  app/packages/app/e2e/browser/rewind-flow.codex.real.spec.ts
@@ -2417,7 +2416,6 @@ aefce0b9260fd7cbd0742058b01df3780d1e147bbb363d3436a797110421971c  app/packages/a
 dcd236a51e153d297f73715cf023a3474851eeedb6c8d523f326785461ffd0a8  app/packages/app/src/usage/source-icon.tsx
 60791f359e0e4fbf603249a0420a894117034055409aad6c75c187a566e968da  app/packages/app/src/usage/tone.ts
 7d152fb64d16f58e88f5941ec6261a4aced8a372e46095793e635fb3cfa3c50a  app/packages/app/src/usage/types.ts
-106b0d1469d360d08dd36ac6ec8073663d50794f0ffc714fe78fcab3c2a7ed01  app/packages/app/src/usage/usage-modal.tsx
 9fa38ae5851781b04e2ad2d5d5181127afd551df0148f2faa207eafe3d17660a  app/packages/app/src/usage/use-relative-time-tick.test.tsx
 444a35ef47f7128afd78dacff57e671fff34950a807a98a37e704b80417a5c1b  app/packages/app/src/usage/use-relative-time-tick.ts
 dbe7f149d1fa601c6eccafe4ca22f320620b69c35d29f804c52695d6db51f535  app/packages/app/src/utils/agent-attention.test.ts

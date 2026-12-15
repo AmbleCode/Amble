@@ -177,6 +177,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/provider-removal.spec.ts`
 - `packages/app/e2e/browser/provider-switching.spec.ts`
 - `packages/app/e2e/browser/provider-update-failure.spec.ts`
+- `packages/app/e2e/browser/question-prompt-pagination.spec.ts`
 - `packages/app/e2e/browser/replica-cache-performance.spec.ts`
 - `packages/app/e2e/browser/rewind-menu.ui-contract.spec.ts`
 - `packages/app/e2e/browser/root-error-recovery.spec.ts`
@@ -1151,6 +1152,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/preferences.ts`
 - `packages/app/src/usage/queries.ts`
 - `packages/app/src/usage/sidebar-item.tsx`
+- `packages/app/src/usage/usage-modal.tsx`
 - `packages/app/src/usage/usage-section.tsx`
 - `packages/app/src/usage/window-bar.tsx`
 - `packages/app/src/utils/__tests__/split-markdown-blocks.test.ts`
