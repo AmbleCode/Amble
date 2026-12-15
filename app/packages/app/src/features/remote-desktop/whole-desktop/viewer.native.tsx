@@ -1600,7 +1600,12 @@ export function DesktopViewer({
 
   return (
     <View
-      style={[nativeStyles.root, fullscreenActive && nativeStyles.rootFullscreen, safeTop, safeBottom]}
+      style={[
+        nativeStyles.root,
+        fullscreenActive && nativeStyles.rootFullscreen,
+        safeTop,
+        safeBottom,
+      ]}
       testID="whole-desktop-native-viewer"
     >
       {watch && !fullscreenActive && (
