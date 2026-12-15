@@ -207,6 +207,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/sidebar-workspace-selection.spec.ts`
 - `packages/app/e2e/browser/sidebar-workspace.spec.ts`
 - `packages/app/e2e/browser/subagent-origin-pane.spec.ts`
+- `packages/app/e2e/browser/terminal-find.spec.ts`
 - `packages/app/e2e/browser/terminal-protocol-query.spec.ts`
 - `packages/app/e2e/browser/terminal-retained-tab-stream.spec.ts`
 - `packages/app/e2e/browser/terminal-split-resize.spec.ts`
@@ -293,6 +294,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/spawn-node.ts`
 - `packages/app/e2e/support/helpers/startup-dsl.ts`
 - `packages/app/e2e/support/helpers/subagents.ts`
+- `packages/app/e2e/support/helpers/terminal-perf.ts`
 - `packages/app/e2e/support/helpers/timeline-pagination.ts`
 - `packages/app/e2e/support/helpers/usage-login.ts`
 - `packages/app/e2e/support/helpers/usage-reports.ts`

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import type { Terminal } from "@xterm/xterm";
 import { buildHostWorkspaceRoute } from "../../../src/utils/host-routes";
@@ -213,7 +214,7 @@ export async function expectTerminalCursor(
   page: Page,
   expected: { shape: "bar" | "underline"; blinking: boolean },
 ): Promise<void> {
-  const observed = await page.evaluate(async () => {
+  const observed = await page.evaluate(async (expectBlink) => {
     const terminal = (window as Window & { __paseoTerminal?: Terminal }).__paseoTerminal;
     if (!terminal) throw new Error("Terminal did not mount");
     const source = Array.from(document.querySelectorAll(".xterm-screen canvas")).find(
@@ -273,7 +274,19 @@ export async function expectTerminalCursor(
     try {
       const refresh = setInterval(() => terminal.refresh(0, terminal.rows - 1), 40);
       try {
-        await new Promise((resolve) => setTimeout(resolve, 1800));
+        // Watch at least 1.8 s. A blinking cursor must then show two changes, and a loaded runner
+        // can skip frames, so keep watching a blinking cursor for up to 6 s before giving up.
+        const changes = () =>
+          frames.filter(
+            (frame, index) => index > 0 && (frame.width === 0) !== (frames[index - 1]!.width === 0),
+          ).length;
+        const watchStart = performance.now();
+        while (
+          performance.now() - watchStart < 1800 ||
+          (expectBlink && performance.now() - watchStart < 6000 && changes() < 2)
+        ) {
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
       } finally {
         clearInterval(refresh);
       }
@@ -291,7 +304,7 @@ export async function expectTerminalCursor(
           (frame, index) => index > 0 && (frame.width === 0) !== (frames[index - 1]!.width === 0),
         ).length >= 2,
     };
-  });
+  }, expected.blinking);
   expect(observed.samples).toBeGreaterThan(5);
   expect(observed.blinking, JSON.stringify(observed)).toBe(expected.blinking);
   if (expected.shape === "bar") {
