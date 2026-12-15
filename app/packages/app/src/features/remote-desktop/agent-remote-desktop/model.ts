@@ -130,7 +130,7 @@ export function agentDesktopControlNote(
   return {
     sessionId: row.sessionId,
     title: paused ? "Agent control paused" : `You have control of ${computerName}`,
-    description: `${agentLabel(row)} cannot click or type until you hand it back.`,
+    description: `${agentLabel(row)} waits until you hand it back and stop using the computer.`,
     actions: [handBack, stop],
   };
 }
@@ -150,7 +150,7 @@ export function agentDesktopControlApprovalCopy(
     body:
       `It can click and type as you on ${screenLabel(row)} for up to 10 minutes, ` +
       "including anywhere you could enter passwords or payments. " +
-      "Using this computer remotely takes control back.",
+      "Anyone using that computer takes control back.",
     approveLabel: "Allow control",
     denyLabel: "Don't allow",
   };

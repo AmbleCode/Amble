@@ -17,7 +17,7 @@ export interface AgentDesktopEngine {
   /** ADR-0165. Absent on engines that cannot inject input for an agent. */
   agentInputAvailable?(): boolean;
   agentInput?: AgentControlDependencies["send"];
-  onAgentInputHeld?(listener: (sourceId: string) => void): void;
+  onAgentInputHeld?(listener: (sourceId: string, stop: boolean) => void): void;
   snapshot(
     sourceId: string,
     size: { maxWidth: number; maxHeight: number; quality: number },
@@ -72,7 +72,10 @@ export function createAgentRemoteDesktopService(deps: {
       audit: (entry) => log.info(entry, "agent remote desktop"),
     });
     service.control = control;
-    engine.onAgentInputHeld?.((screenId) => control?.humanInput(screenId));
+    engine.onAgentInputHeld?.((screenId, stop) => {
+      if (stop) control?.stopFromComputer();
+      else control?.humanInput(screenId);
+    });
   }
   return service;
 }

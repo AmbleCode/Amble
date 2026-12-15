@@ -16,7 +16,6 @@ async function setup(options: { screen?: AgentControlScreen; enabled?: boolean }
     id: "v1",
     width: 1000,
     height: 500,
-    kind: "virtual",
   };
   let ids = 0;
   let onSleep: () => void | Promise<void> = () => undefined;
@@ -93,12 +92,13 @@ async function setup(options: { screen?: AgentControlScreen; enabled?: boolean }
 }
 
 describe("agent desktop control", () => {
-  it("needs the switch, a virtual screen, a watcher and its own approval", async () => {
+  it("needs the switch, a watcher and its own approval", async () => {
     const off = await setup({ enabled: false });
     expect(await off.approve()).toMatchObject({ code: "ARD_CONTROL_OFF" });
 
-    const physical = await setup({ screen: { id: "p1", width: 10, height: 10 } });
-    expect(await physical.approve()).toMatchObject({ code: "ARD_PHYSICAL_SCREEN" });
+    // A physical screen is controlled the same way as a Virtual Screen.
+    const physical = await setup({ screen: { id: "p1", width: 1000, height: 500 } });
+    expect(await physical.approve()).toEqual({ ok: true });
 
     const t = await setup();
     expect(t.control.request(AGENT, t.sessionId)).toMatchObject({ code: "ARD_NO_WATCHER" });
@@ -201,6 +201,15 @@ describe("agent desktop control", () => {
     t.state.locked = true;
     expect(await t.click(frame)).toMatchObject({ code: "ARD_SURFACE_LOCKED" });
     expect(t.sent.at(-1)?.operation).toBe("release");
+  });
+
+  it("ends control and viewing on Stop at the computer", async () => {
+    const t = await setup();
+    await t.approve();
+    t.control.stopFromComputer();
+    expect(t.control.row(t.sessionId)).toBeUndefined();
+    expect(t.service.listActive()).toHaveLength(0);
+    expect(t.sent.at(-1)?.operation).toBe("close");
   });
 
   it("refuses keys outside the table and shutdown-like chords per OS", () => {

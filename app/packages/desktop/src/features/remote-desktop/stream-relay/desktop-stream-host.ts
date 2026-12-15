@@ -1,5 +1,14 @@
-import { BrowserWindow, clipboard, desktopCapturer, screen, systemPreferences } from "electron";
+import {
+  BrowserWindow,
+  clipboard,
+  desktopCapturer,
+  powerMonitor,
+  screen,
+  systemPreferences,
+} from "electron";
 import { AgentInput } from "./agent-input.js";
+import { createAgentOverlay } from "./agent-overlay.js";
+import { createLocalInputWatch } from "./local-input-watch.js";
 import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
@@ -104,22 +113,6 @@ function hostCapabilities(
   return capabilities;
 }
 
-/** Any visible Amble window touching the display. A display that cannot be found counts as yes. */
-function isAmbleOnDisplay(displayId: string): boolean {
-  const bounds = screen.getAllDisplays().find((entry) => String(entry.id) === displayId)?.bounds;
-  if (!bounds) return true;
-  return BrowserWindow.getAllWindows().some((window) => {
-    if (window.isDestroyed() || !window.isVisible() || window.isMinimized()) return false;
-    const rect = window.getBounds();
-    return (
-      rect.x < bounds.x + bounds.width &&
-      rect.x + rect.width > bounds.x &&
-      rect.y < bounds.y + bounds.height &&
-      rect.y + rect.height > bounds.y
-    );
-  });
-}
-
 export function createDesktopStreamHost(options: DesktopStreamHostOptions): DesktopStreamHost {
   const platform = options.platform ?? process.platform;
   const nativeInputAllowed = options.nativeInputAllowed !== false;
@@ -178,11 +171,15 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
           },
           // Whatever the unattended setting says: an agent never acts on a locked computer.
           locked: isHostLocked,
-          ambleOnDisplay: isAmbleOnDisplay,
+          guardPid: process.pid,
           ambleFocused: () => BrowserWindow.getFocusedWindow() !== null,
           cursorDisplayId: () =>
             String(screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id),
+          watch: createLocalInputWatch({ platform }),
+          overlay: createAgentOverlay(),
+          idleMs: () => powerMonitor.getSystemIdleTime() * 1000,
           onHeld: (sourceId) => bridge?.reportAgentInputHeld(sourceId),
+          onStop: (sourceId) => bridge?.reportAgentInputHeld(sourceId, true),
         })
       : undefined;
   const engine = new DesktopStreamEngine({

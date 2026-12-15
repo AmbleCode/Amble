@@ -3,11 +3,7 @@ export {
   DEFAULT_AGENT_REMOTE_DESKTOP_LIMITS,
   UNTRUSTED_SCREEN_NOTICE,
 } from "./service.js";
-export {
-  AgentDesktopControl,
-  AGENT_CONTROL_ON_PHYSICAL_SCREENS,
-  DEFAULT_AGENT_CONTROL_LIMITS,
-} from "./control.js";
+export { AgentDesktopControl, DEFAULT_AGENT_CONTROL_LIMITS } from "./control.js";
 export type { AgentControlDependencies, AgentControlLimits } from "./control.js";
 export { createAgentCallerResolver, createAgentRemoteDesktopService } from "./factory.js";
 export type { AgentDesktopEngine } from "./factory.js";

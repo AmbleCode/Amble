@@ -86,7 +86,7 @@ export class StreamSession {
       return Promise.resolve();
     }
     if (msg.type === "stream.engine.agent-input.held") {
-      this.engine?.agentInputHeld?.(msg.payload.sourceId);
+      this.engine?.agentInputHeld?.(msg.payload.sourceId, msg.payload.stop === true);
       return Promise.resolve();
     }
     if (msg.type === "stream.engine.snapshot.response") {

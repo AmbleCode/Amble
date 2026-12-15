@@ -344,7 +344,11 @@ export type StreamEngineAgentInputResponse = z.infer<typeof StreamEngineAgentInp
 /** Engine -> daemon: a person used a viewer, so every agent hold on the screen is off. */
 export const StreamEngineAgentInputHeldSchema = z.object({
   type: z.literal("stream.engine.agent-input.held"),
-  payload: z.object({ sourceId: z.string().min(1).max(200) }),
+  payload: z.object({
+    sourceId: z.string().min(1).max(200),
+    /** Stop was pressed on the on-screen notice: end control, not just hold it. */
+    stop: z.literal(true).optional(),
+  }),
 });
 export type StreamEngineAgentInputHeld = z.infer<typeof StreamEngineAgentInputHeldSchema>;
 

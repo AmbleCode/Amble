@@ -18,7 +18,7 @@ Presentation for an agent viewing a computer's screen, shown on every Owner devi
 When a host advertises `agentDesktopControl`, the watcher also says it shows the control note (the host offers control
 only while someone does). A control request gets its own prompt, and while a grant lasts the note carries Take over,
 Pause, Hand back and Stop. `control-setting.tsx` is the host's off-by-default switch, shown in Remote Desktop settings
-only when the computer has a Virtual Screen.
+only when the computer has a screen. The computer itself shows its own notice with Stop while an agent can control it, and a person using it takes control back (ADR-0165); Hand back is how they give it again.
 
 The host owns every decision and re-checks Owner authority. Nothing here can capture, click or type.
 

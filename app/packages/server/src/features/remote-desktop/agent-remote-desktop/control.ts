@@ -6,8 +6,12 @@
  * the holder (`agent`, `human` or `paused`), seen-then-act frames, the key denylist, rate and time
  * limits, and an audit trail that never contains typed text, key names, coordinates or images.
  *
- * The engine enforces what only it can see: a locked desktop, an Amble window on the screen, and
- * where the pointer and keyboard focus are.
+ * The holder (agent or person) and taking control and handing it back follow OpenBot's computer
+ * take-over (`app/src/components/computer/computer-controls.tsx`, MIT, Copyright (c) 2026
+ * CopilotKit). No OpenBot code is copied; the approval, frame and refusal rules are Amble's.
+ *
+ * The engine enforces what only it can see: a person using the computer, a locked desktop, Amble's
+ * own windows, and where the pointer and keyboard focus are. It applies to any screen.
  */
 
 import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
@@ -21,12 +25,6 @@ import type {
   DecidingPrincipal,
   SnapshotResult,
 } from "./service.js";
-
-/**
- * The one gate for physical screens. False: control works on Virtual Screens only (ADR-0165
- * decision 10). Do not turn this on before the owner asks for it and the hardware acceptance passes.
- */
-export const AGENT_CONTROL_ON_PHYSICAL_SCREENS: boolean = false;
 
 export interface AgentControlLimits {
   approvalTtlMs: number;
@@ -57,7 +55,6 @@ export interface AgentControlScreen {
   id: string;
   width: number;
   height: number;
-  kind?: "virtual";
 }
 
 export type AgentControlHolder = "agent" | "human" | "paused";
@@ -161,6 +158,8 @@ function refusalCode(reason: string | undefined): AgentRemoteDesktopCode {
   switch (reason) {
     case "locked":
       return "ARD_SURFACE_LOCKED";
+    case "person":
+      return "ARD_PERSON_ACTIVE";
     case "amble":
       return "ARD_AMBLE_ON_SCREEN";
     case "focus":
@@ -181,7 +180,7 @@ export class AgentDesktopControl {
   constructor(
     private readonly sessions: Pick<
       AgentRemoteDesktopService,
-      "viewSession" | "snapshot" | "checkCaller"
+      "viewSession" | "snapshot" | "checkCaller" | "endFromComputer"
     >,
     private readonly deps: AgentControlDependencies,
   ) {
@@ -441,7 +440,13 @@ export class AgentDesktopControl {
         sent += 1;
         grant.lastInputAtMs = this.deps.nowMs();
       }
-      if (input.kind === "pointer" && input.action !== "move") grant.clicked = true;
+      if (input.kind === "pointer" && input.action !== "move") {
+        grant.clicked = true;
+        // The keyboard follows the last click, so a click here takes it from every other screen.
+        for (const other of this.grants.values()) {
+          if (other !== grant) other.clicked = false;
+        }
+      }
       return done({ ok: true });
     } finally {
       grant.busy = false;
@@ -459,6 +464,14 @@ export class AgentDesktopControl {
   viewEnded(sessionId: string): void {
     const grant = this.grants.get(sessionId);
     if (grant) this.end(grant, "view-ended");
+  }
+
+  /** Stop on the notice at the computer: every grant and the viewing under it ends. */
+  stopFromComputer(): void {
+    for (const grant of [...this.grants.values()]) {
+      this.end(grant, "stopped-at-computer");
+      this.sessions.endFromComputer(grant.sessionId);
+    }
   }
 
   revokeAll(): void {
@@ -530,9 +543,6 @@ export class AgentDesktopControl {
     if (relayed && !this.deps.planAllows()) return fail("ARD_PLAN_REQUIRED");
     const screen = this.screen(screenId);
     if (!screen) return fail("ARD_UNKNOWN_SCREEN");
-    if (!AGENT_CONTROL_ON_PHYSICAL_SCREENS && screen.kind !== "virtual") {
-      return fail("ARD_PHYSICAL_SCREEN");
-    }
     return null;
   }
 

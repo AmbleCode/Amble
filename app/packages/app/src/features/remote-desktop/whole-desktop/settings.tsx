@@ -73,9 +73,9 @@ function DesktopSettingsForHost({
   const supported = useHostFeature(serverId, "streamWholeDesktop");
   const outdated = useHostOutdatedFor(serverId, "streamWholeDesktop");
   const [nativeStatus, setNativeStatus] = useState<NativeDesktopStatus>("checking");
-  // Only Virtual Screens can be controlled, so there is nothing to switch without one.
+  // Nothing to switch without a screen to control.
   const controlSupported = useHostFeature(serverId, "agentDesktopControl");
-  const [hasVirtualScreen, setHasVirtualScreen] = useState(false);
+  const [hasScreen, setHasScreen] = useState(false);
   useEffect(() => {
     if (!client || !connected || !supported) {
       setNativeStatus("connect");
@@ -87,9 +87,7 @@ function DesktopSettingsForHost({
       ({ availability }) => {
         if (disposed) return undefined;
         setNativeStatus(nativeDesktopStatus(availability));
-        setHasVirtualScreen(
-          availability.screens?.some((screen) => screen.kind === "virtual") === true,
-        );
+        setHasScreen((availability.screens?.length ?? 0) > 0);
         return undefined;
       },
       () => {
@@ -153,7 +151,7 @@ function DesktopSettingsForHost({
             Open Remote Desktop
           </Button>
         </View>
-        {controlSupported && hasVirtualScreen ? <AgentControlSetting serverId={serverId} /> : null}
+        {controlSupported && hasScreen ? <AgentControlSetting serverId={serverId} /> : null}
         {children}
       </View>
     </View>

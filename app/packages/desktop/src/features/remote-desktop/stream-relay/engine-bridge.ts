@@ -178,9 +178,12 @@ export class StreamEngineBridge {
     this.session.send({ type: "stream.engine.signal", payload: { sessionId, signal } });
   }
 
-  /** A person's input took a screen back from an agent (ADR-0165). */
-  reportAgentInputHeld(sourceId: string): void {
-    this.session.send({ type: "stream.engine.agent-input.held", payload: { sourceId } });
+  /** A person took a screen back from an agent, or pressed Stop on its notice (ADR-0165). */
+  reportAgentInputHeld(sourceId: string, stop?: boolean): void {
+    this.session.send({
+      type: "stream.engine.agent-input.held",
+      payload: { sourceId, ...(stop ? { stop: true as const } : {}) },
+    });
   }
 
   stop(): void {

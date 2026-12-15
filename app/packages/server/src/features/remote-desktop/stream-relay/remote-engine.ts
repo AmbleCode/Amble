@@ -129,7 +129,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
     }
   >();
   /** Set by the registry: a person's input took a screen from an agent. */
-  agentInputHeld: ((sourceId: string) => void) | null = null;
+  agentInputHeld: ((sourceId: string, stop: boolean) => void) | null = null;
   private readonly bitrates: BitrateRequests;
   private readonly clipboardPending = new Map<
     string,
@@ -361,7 +361,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
 
   /**
    * One agent input operation on a listed screen (ADR-0165). The caller has already enforced
-   * approval, holder, frame and limits. One request per screen at a time, a two-second deadline and
+   * approval, holder, frame and limits. One request per screen at a time, a ten-second deadline and
    * no retry. `close` and `release` are sent even for a screen that has gone, so nothing stays held.
    */
   agentInput(
@@ -378,7 +378,8 @@ export class RemoteStreamEngine implements StreamEngineHost {
       return Promise.resolve(refused("busy"));
     const requestId = `agent-input-${randomBytes(16).toString("hex")}`;
     return new Promise((resolve) => {
-      const timer = setTimeout(() => this.finishAgentInput(requestId, refused("timeout")), 2_000);
+      // Opening starts the computer's watcher and notice, and the first event its input helper.
+      const timer = setTimeout(() => this.finishAgentInput(requestId, refused("timeout")), 10_000);
       timer.unref?.();
       this.agentInputPending.set(requestId, { sourceId, settle: resolve, timer });
       try {
@@ -925,7 +926,7 @@ export class RemoteStreamEngine implements StreamEngineHost {
  */
 export class StreamEngineRegistry implements StreamEngineHost {
   private engine: RemoteStreamEngine | null = null;
-  private agentHeldListener: ((sourceId: string) => void) | null = null;
+  private agentHeldListener: ((sourceId: string, stop: boolean) => void) | null = null;
   /**
    * Viewer sinks keyed by stream session id. A viewer session binds itself
    * when it opens a stream; engine signals for that session route here and
@@ -962,7 +963,7 @@ export class StreamEngineRegistry implements StreamEngineHost {
     const hadEngine = this.engine !== null;
     if (this.engine && this.engine !== engine) this.engine.dispose();
     this.engine = engine;
-    engine.agentInputHeld = (sourceId) => this.agentHeldListener?.(sourceId);
+    engine.agentInputHeld = (sourceId, stop) => this.agentHeldListener?.(sourceId, stop);
     if (!hadEngine) this.notifyChange();
   }
 
@@ -977,7 +978,7 @@ export class StreamEngineRegistry implements StreamEngineHost {
   hasEngine(): boolean {
     return this.engine !== null;
   }
-  onAgentInputHeld(listener: (sourceId: string) => void): void {
+  onAgentInputHeld(listener: (sourceId: string, stop: boolean) => void): void {
     this.agentHeldListener = listener;
   }
   agentInputAvailable(): boolean {

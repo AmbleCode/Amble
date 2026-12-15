@@ -459,7 +459,7 @@
         "remote_desktop_type",
         "remote_desktop_key"
       ],
-      "availability": "Still images of this computer's screen, present when the host built the agent viewing service; each session needs the person's approval in the app and an Owner-level conversation, relayed use needs a paid plan, and Bots are refused. Clicking and typing need the owner switch (off by default), a second approval per session and a Virtual Screen. Separate from desktop_* (app control) and browser_*."
+      "availability": "Still images of this computer's screen, present when the host built the agent viewing service; each session needs the person's approval in the app and an Owner-level conversation, relayed use needs a paid plan, and Bots are refused. Clicking and typing need the owner switch (off by default), and a second approval per session; a person using the computer takes control back. Separate from desktop_* (app control) and browser_*."
     }
   ]
 }

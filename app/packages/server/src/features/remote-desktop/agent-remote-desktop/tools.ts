@@ -84,7 +84,8 @@ const MESSAGES: Record<AgentRemoteDesktopCode, string> = {
     "The computer is locked or showing a protected screen. You cannot act on it. Tell the person.",
   ARD_AMBLE_ON_SCREEN:
     "An Amble window is on that screen or has keyboard focus, so input is refused. Tell the person.",
-  ARD_PHYSICAL_SCREEN: "Agents can only control a Virtual Screen. Physical screens are view only.",
+  ARD_PERSON_ACTIVE:
+    "A person is using that computer, so you did nothing. Wait at least half a minute, then take a new screenshot and try once.",
   ARD_NO_WATCHER:
     "Nobody is connected who can see and stop this, so control is not available. Tell the person.",
   ARD_INPUT_REFUSED: "The computer refused that input. Take a new screenshot and check.",
@@ -510,7 +511,7 @@ export function createAgentRemoteDesktopToolBindings(params: {
       config: {
         title: "Ask the person to let you control a screen",
         description:
-          "Ask to click and type on the screen of your approved viewing session. The person approves this exact request in the app; you cannot. Only Virtual Screens can be controlled, the grant is short, and you can type anywhere they could there. If you meet a password, payment or anything you are unsure about, stop and ask the person.",
+          "Ask to click and type on the screen of your approved viewing session. The person approves this exact request in the app; you cannot. The grant is short, you can type anywhere they could there, and a person using the computer takes it back at once. If you meet a password, payment or anything you are unsure about, stop and ask the person.",
         inputSchema: sessionSchema,
       },
       handler: withCaller(sessionSchema, (caller, input, context) => {

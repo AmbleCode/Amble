@@ -1,19 +1,29 @@
 import { normalizeStreamText, type StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import type { AgentOverlay } from "./agent-overlay.js";
 import type { CaptureInputSink } from "./capture-window.js";
+import type { LocalInputWatch } from "./local-input-watch.js";
 
 /**
  * Input an agent sends to one screen of this computer (ADR-0165). It binds the same OS input sink a
  * viewer uses, so held keys and buttons share one ledger, but it opens no capture session.
  *
  * The daemon owns approval, frames and limits. This module refuses what only the computer can see:
- * a locked desktop (whatever the unattended setting says), a screen that moved, an Amble window on
- * the screen, and keyboard input that could land somewhere else.
+ *
+ * - a person using it, at its own keyboard and mouse or through a viewer. The agent starts only
+ *   after a quiet spell, and any real input after it has started takes the screen back until the
+ *   Owner hands it back;
+ * - a locked desktop (whatever the unattended setting says), or a screen that moved;
+ * - clicks and typing on Amble's own windows, checked by the OS helper just before each event;
+ * - typing while the pointer or the keyboard is on another screen.
  */
 
 export type AgentInputReason =
   | "unavailable"
   | "not-open"
   | "no-source"
+  | "no-presence"
+  | "no-overlay"
+  | "person"
   | "locked"
   | "moved"
   | "amble"
@@ -37,12 +47,20 @@ export interface AgentInputDependencies {
   /** A listed desktop screen with confirmed geometry, or null. */
   resolveScreen(sourceId: string): AgentInputScreen | null;
   locked(): boolean;
-  /** True when any visible Amble window touches that display, approval prompts included. */
-  ambleOnDisplay(displayId: string): boolean;
+  /** This app's process, whose windows the helper keeps the agent out of. */
+  guardPid: number;
   ambleFocused(): boolean;
   cursorDisplayId(): string | null;
+  watch: LocalInputWatch;
+  overlay: AgentOverlay;
+  /** How long ago the OS last saw any input, for the moment watching begins. */
+  idleMs(): number;
   /** A person's input took this screen from the agent. */
   onHeld(sourceId: string): void;
+  /** Stop on the on-screen notice. */
+  onStop(sourceId: string): void;
+  /** The agent starts only after this long without a person. */
+  quietMs?: number;
   /** Anything still held is released this long after the last event. */
   idleReleaseMs?: number;
   /** A session never outlives this, whatever the daemon does. */
@@ -50,10 +68,14 @@ export interface AgentInputDependencies {
   nowMs?(): number;
 }
 
+export const AGENT_INPUT_QUIET_MS = 10_000;
+
 interface AgentSession {
   screen: AgentInputScreen;
   openedAtMs: number;
   bound: boolean;
+  /** Set by the first accepted event; from then on a person's input takes the screen. */
+  started: boolean;
   held: boolean;
   timer?: ReturnType<typeof setTimeout>;
 }
@@ -73,6 +95,8 @@ function sameScreen(a: AgentInputScreen, b: AgentInputScreen): boolean {
 
 export class AgentInput {
   private readonly sessions = new Map<string, AgentSession>();
+  private lastPersonAtMs = Number.NEGATIVE_INFINITY;
+  private watching = false;
 
   constructor(private readonly deps: AgentInputDependencies) {}
 
@@ -84,8 +108,7 @@ export class AgentInput {
     if (operation === "open") return this.open(sourceId);
     const session = this.sessions.get(sourceId);
     if (operation === "close") {
-      if (session) this.unbind(sourceId, session);
-      this.sessions.delete(sourceId);
+      if (session) this.drop(sourceId, session);
       return OK;
     }
     if (!session) return refused("not-open");
@@ -103,30 +126,74 @@ export class AgentInput {
     return OK;
   }
 
-  /** A viewer used this computer: every agent session stops until its Owner hands it back. */
+  /** A viewer used this computer: that is a person, and every agent session stops at once. */
   humanInput(): void {
-    for (const [sourceId, session] of this.sessions) {
-      if (session.held) continue;
-      session.held = true;
-      this.unbind(sourceId, session);
-      this.deps.onHeld(sourceId);
-    }
+    this.lastPersonAtMs = this.now();
+    for (const [sourceId, session] of this.sessions) this.hold(sourceId, session);
   }
 
   close(): void {
-    for (const [sourceId, session] of this.sessions) this.unbind(sourceId, session);
-    this.sessions.clear();
+    for (const [sourceId, session] of this.sessions) this.drop(sourceId, session);
+    this.stopWatching();
+    this.deps.overlay.close();
   }
 
-  private open(sourceId: string): AgentInputOutcome {
+  /** Real input at this computer. Sessions still waiting for quiet just keep waiting. */
+  private localInput(): void {
+    this.lastPersonAtMs = this.now();
+    for (const [sourceId, session] of this.sessions) {
+      if (session.started) this.hold(sourceId, session);
+    }
+  }
+
+  private hold(sourceId: string, session: AgentSession): void {
+    if (session.held) return;
+    session.held = true;
+    this.unbind(sourceId, session);
+    this.deps.overlay.setHeld(session.screen.displayId, true);
+    this.deps.onHeld(sourceId);
+  }
+
+  private async open(sourceId: string): Promise<AgentInputOutcome> {
     if (this.deps.locked()) return refused("locked");
     const screen = this.deps.resolveScreen(sourceId);
     if (!screen) return refused("no-source");
-    if (this.deps.ambleOnDisplay(screen.displayId)) return refused("amble");
+    if (!this.deps.sink.applyGuarded) return refused("unavailable");
+    if (!this.watching) {
+      // The OS clock also counts injected input, so this can only make the agent wait longer.
+      this.lastPersonAtMs = Math.max(this.lastPersonAtMs, this.now() - this.deps.idleMs());
+      this.watching = await this.deps.watch.start({
+        input: () => this.localInput(),
+        lost: () => this.watchLost(),
+      });
+      if (!this.watching) return refused("no-presence");
+    }
     const previous = this.sessions.get(sourceId);
     if (previous) this.unbind(sourceId, previous);
-    this.sessions.set(sourceId, { screen, openedAtMs: this.now(), bound: false, held: false });
+    // Stop cuts input here at once; the daemon then ends the grants.
+    const shown = await this.deps.overlay.show(screen.displayId, () => {
+      this.deps.onStop(sourceId);
+      this.close();
+    });
+    if (!shown) {
+      this.sessions.delete(sourceId);
+      if (this.sessions.size === 0) this.stopWatching();
+      return refused("no-overlay");
+    }
+    this.sessions.set(sourceId, {
+      screen,
+      openedAtMs: this.now(),
+      bound: false,
+      started: false,
+      held: false,
+    });
     return OK;
+  }
+
+  /** Without the watcher a person could be missed, so every session ends. */
+  private watchLost(): void {
+    this.watching = false;
+    for (const [sourceId, session] of this.sessions) this.drop(sourceId, session);
   }
 
   private async apply(
@@ -134,11 +201,6 @@ export class AgentInput {
     session: AgentSession,
     event: StreamInputEvent,
   ): Promise<AgentInputOutcome> {
-    const bound = await this.bind(sourceId, session);
-    if (bound.status !== "ok") return bound;
-    // Everything is checked after the await, immediately before the OS sees the event.
-    const refusal = this.refusal(sourceId, session, event);
-    if (refusal) return refusal;
     let checked = event;
     if (event.kind === "text") {
       const text = normalizeStreamText(event.text);
@@ -146,8 +208,18 @@ export class AgentInput {
       checked = { kind: "text", text };
     }
     if (checked.kind === "pointer" && checked.space !== "normalized") return refused("invalid");
-    const applied = this.deps.sink.applyInput(sinkId(sourceId), checked);
-    if (applied.status !== "accepted") return refused("unavailable");
+    const early = this.refusal(sourceId, session, checked);
+    if (early) return early;
+    const bound = await this.bind(sourceId, session);
+    if (bound.status !== "ok") return bound;
+    // Checked again after the await, immediately before the OS helper gets the event.
+    const late = this.refusal(sourceId, session, checked);
+    if (late) return late;
+    session.started = true;
+    const result = await this.deps.sink.applyGuarded!(sinkId(sourceId), checked);
+    if (result === "amble" || result === "focus") return refused(result);
+    if (session.held) return { status: "human" };
+    if (result !== "accepted") return refused("unavailable");
     clearTimeout(session.timer);
     session.timer = setTimeout(
       () => this.unbind(sourceId, session),
@@ -164,13 +236,13 @@ export class AgentInput {
   ): AgentInputOutcome | null {
     if (this.sessions.get(sourceId) !== session) return refused("not-open");
     if (session.held) return { status: "human" };
+    const quiet = this.deps.quietMs ?? AGENT_INPUT_QUIET_MS;
+    if (!session.started && this.now() - this.lastPersonAtMs < quiet) return refused("person");
     if (this.deps.locked()) return refused("locked");
     const screen = this.deps.resolveScreen(sourceId);
     if (!screen) return refused("no-source");
     if (!sameScreen(screen, session.screen)) return refused("moved");
-    if (this.deps.ambleOnDisplay(screen.displayId)) return refused("amble");
-    // The keyboard is shared by the whole computer, so it is only used while the pointer is still on
-    // this screen and no Amble window has focus. A key going up is always let through.
+    // The keyboard is shared by the whole computer. A key going up is always let through.
     const typing = event.kind === "text" || (event.kind === "key" && event.down !== false);
     if (typing) {
       if (this.deps.ambleFocused()) return refused("amble");
@@ -181,13 +253,13 @@ export class AgentInput {
 
   private async bind(sourceId: string, session: AgentSession): Promise<AgentInputOutcome> {
     if (this.now() - session.openedAtMs >= (this.deps.maxMs ?? 10 * 60_000)) {
-      this.unbind(sourceId, session);
-      this.sessions.delete(sourceId);
+      this.drop(sourceId, session);
       return refused("not-open");
     }
     if (session.bound) return OK;
     const bound = await this.deps.sink.startSession?.(sinkId(sourceId), {
       screenBounds: session.screen.screenBounds,
+      guardPid: this.deps.guardPid,
       onUnavailable: () => {
         session.bound = false;
       },
@@ -203,6 +275,19 @@ export class AgentInput {
     if (!session.bound) return;
     session.bound = false;
     this.deps.sink.endSession?.(sinkId(sourceId));
+  }
+
+  private drop(sourceId: string, session: AgentSession): void {
+    this.unbind(sourceId, session);
+    if (this.sessions.get(sourceId) !== session) return;
+    this.sessions.delete(sourceId);
+    this.deps.overlay.hide(session.screen.displayId);
+    if (this.sessions.size === 0) this.stopWatching();
+  }
+
+  private stopWatching(): void {
+    this.watching = false;
+    this.deps.watch.stop();
   }
 
   private now(): number {

@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { settingsStyles } from "@/styles/settings";
 
-const TITLE = "Let agents control Virtual Screens";
+const TITLE = "Let agents control this computer's screens";
 
 /**
  * The host's off-by-default switch for agent control (ADR-0165). Turning it on allows nothing by
@@ -27,7 +27,7 @@ export function AgentControlSetting({ serverId }: { serverId: string }) {
       <View style={styles.text}>
         <Text style={settingsStyles.rowTitle}>{TITLE}</Text>
         <Text style={settingsStyles.rowHint}>
-          Each time needs your approval. Never physical screens.
+          Each time needs your approval. Using the computer takes control back.
         </Text>
       </View>
       <Switch

@@ -45,7 +45,7 @@ export type AgentRemoteDesktopCode =
   | "ARD_CLICK_FIRST"
   | "ARD_SURFACE_LOCKED"
   | "ARD_AMBLE_ON_SCREEN"
-  | "ARD_PHYSICAL_SCREEN"
+  | "ARD_PERSON_ACTIVE"
   | "ARD_NO_WATCHER"
   | "ARD_INPUT_REFUSED";
 
@@ -461,6 +461,12 @@ export class AgentRemoteDesktopService {
     if ("ok" in session) return session;
     this.end(session, "ended-by-agent");
     return { ok: true };
+  }
+
+  /** Stop was pressed on the notice at the computer itself, by whoever is sitting there. */
+  endFromComputer(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (session) this.end(session, "ended-by-owner");
   }
 
   /** An Owner-level principal may end any session. */
