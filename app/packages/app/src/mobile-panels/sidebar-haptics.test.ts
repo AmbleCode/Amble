@@ -1,8 +1,8 @@
 /** @vitest-environment jsdom */
-import { renderHook } from "@testing-library/react";
+import { cleanup, renderHook } from "@testing-library/react";
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { usePanelStore } from "@/stores/panel-store";
 import { useSidebarHaptics } from "./sidebar-haptics";
 
@@ -26,6 +26,9 @@ describe("useSidebarHaptics", () => {
     panels().showMobileAgent();
     vi.clearAllMocks();
   });
+
+  // Without this, earlier tests' hooks stay subscribed to the store and tick too.
+  afterEach(cleanup);
 
   it("ticks once per open and once per close", () => {
     renderHook(() => useSidebarHaptics(true));

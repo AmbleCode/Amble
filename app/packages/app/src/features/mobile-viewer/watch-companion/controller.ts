@@ -623,7 +623,9 @@ export function createWatchController(ports: WatchPorts) {
       nextShown.set(id, { target, expiresAt: result.expiresAt, approvalId: row.approval?.id });
     }
     shown = nextShown;
-    return result;
+    // The message lists the Bots ahead of the agents, as they were budgeted.
+    const { agents, ...head } = result;
+    return { ...head, agents };
   }
 
   async function respond(

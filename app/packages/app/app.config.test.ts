@@ -292,7 +292,7 @@ describe("F-Droid shared-root Android autolinking", () => {
     mkdirSync(join(androidDir, "app/src/main/res/values"), { recursive: true });
     mkdirSync(join(androidDir, "app/src/main/java/sh/paseo"), { recursive: true });
 
-    for (const directory of ["node_modules", "modules", "plugins", "assets"]) {
+    for (const directory of ["node_modules", "modules", "plugins", "assets", "widgets"]) {
       const source = resolve(__dirname, directory);
       if (existsSync(source)) symlinkSync(source, join(appDir, directory), "junction");
     }

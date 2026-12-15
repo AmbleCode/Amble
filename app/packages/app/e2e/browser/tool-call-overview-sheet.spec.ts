@@ -454,7 +454,7 @@ async function toggleAndMeasureTool(badge: Locator) {
     if (!container) throw new Error("Expected a tool inside a group or chat viewport");
     const frames: { top: number; height: number; containerHeight: number }[] = [];
     (node as HTMLElement & { disclosureFrames: typeof frames }).disclosureFrames = frames;
-    node.querySelector("button")!.addEventListener(
+    node.addEventListener(
       "click",
       () => {
         const measure = () => {
@@ -468,15 +468,12 @@ async function toggleAndMeasureTool(badge: Locator) {
         };
         requestAnimationFrame(measure);
       },
-      { once: true },
+      { once: true, capture: true },
     );
   });
-  // Press the header's leading edge. The floating "scroll to bottom" button can cover its centre,
+  // Send the press straight to the header. The floating "scroll to bottom" button can cover it,
   // and Playwright would then scroll the chat to reach it, moving the header this measures.
-  await badge
-    .getByRole("button")
-    .first()
-    .click({ position: { x: 12, y: 10 } });
+  await badge.getByRole("button").first().dispatchEvent("click");
   await expect
     .poll(() =>
       badge.evaluate(

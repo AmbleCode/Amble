@@ -625,7 +625,7 @@ export function DirectProviderConnections({
         <CredentialPoolSection serverId={serverId} screen={accounts.screen(error)} />
       )}
       {accounts.sheets}
-      {form && formServerId === serverId ? (
+      {form && canManage && formServerId === serverId ? (
         <AdaptiveModalSheet
           visible
           onClose={resetForm}

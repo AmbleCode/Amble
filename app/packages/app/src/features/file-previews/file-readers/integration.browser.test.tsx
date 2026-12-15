@@ -71,7 +71,10 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
 }));
-vi.mock("@/hooks/use-app-visible", () => ({ useAppActivelyVisible: () => true }));
+vi.mock("@/hooks/use-app-visible", () => ({
+  useAppVisible: () => true,
+  useAppActivelyVisible: () => true,
+}));
 vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
   useIsLocalDaemon: () => false,

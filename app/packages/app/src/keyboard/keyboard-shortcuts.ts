@@ -125,6 +125,8 @@ interface ShortcutBinding {
 
 export interface ParsedShortcutBinding extends ShortcutBinding {
   parsedChord: KeyCombo[];
+  /** The user chose this combo, so it wins over a shipped default on the same keys. */
+  overridden?: true;
 }
 
 export interface ChordState {
@@ -1561,10 +1563,10 @@ export function buildEffectiveBindings(overrides: ShortcutOverrides): ParsedShor
     }
     const when = withoutDefaultComboGuard(binding.when);
     if (!binding.help?.defaultDisplayKeys) {
-      return { ...binding, combo: override, parsedChord, when };
+      return { ...binding, combo: override, parsedChord, when, overridden: true };
     }
     const { defaultDisplayKeys: _defaultDisplayKeys, ...help } = binding.help;
-    return { ...binding, combo: override, parsedChord, when, help };
+    return { ...binding, combo: override, parsedChord, when, help, overridden: true };
   });
 }
 
@@ -1757,6 +1759,7 @@ function resolveInitialChordStep(input: {
   const { event, context, chordState, onChordReset, bindings } = input;
   const advancingCandidateIndices: number[] = [];
   let singleComboMatch: KeyboardShortcutMatch | null = null;
+  let singleComboOverridden = false;
 
   for (const [index, binding] of bindings.entries()) {
     if (binding.owner !== context.owner) continue;
@@ -1774,8 +1777,9 @@ function resolveInitialChordStep(input: {
       advancingCandidateIndices.push(index);
       continue;
     }
-    if (!singleComboMatch) {
+    if (!singleComboMatch || (binding.overridden && !singleComboOverridden)) {
       singleComboMatch = buildMatchFromBinding(binding, event);
+      singleComboOverridden = binding.overridden === true;
     }
   }
 

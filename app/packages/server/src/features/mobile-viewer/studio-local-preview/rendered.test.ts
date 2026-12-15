@@ -8,7 +8,7 @@ import { PrivatePreviewHost } from "../client-preview/index.js";
 import { PairingSnapshot, closeTestSnapshots } from "../../pairing/client-identity/testing.js";
 import { StudioLocalPreviewAuthorities, mountStudioLocalPreview } from "./index.js";
 import { createStudioLocalOwnerSessionFactory } from "../../../../../vscode/src/studio-capabilities/local-session";
-import { createHostedPreviewTransport } from "../../../../../app/src/features/app-development/app-preview/transport";
+import { createHostedPreviewTransport } from "../../../../../client/src/preview-transport";
 async function removeFixtureHome(home: string) {
   const absolute = resolve(home);
   if (!absolute.startsWith(resolve(tmpdir()) + sep)) throw new Error("TEST_CLEANUP_OUTSIDE_TEMP");

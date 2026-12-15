@@ -224,6 +224,8 @@ describe("command center tabs", () => {
     ).toEqual([
       "# Workspaces",
       "workspace:server:billing-active",
+      "# Files",
+      "file:src/index.ts",
       "# Archived",
       "workspace:server:billing",
       "workspace:server:deep",

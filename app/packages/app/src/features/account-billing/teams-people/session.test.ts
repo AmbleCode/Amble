@@ -81,6 +81,7 @@ test("keeps a stable snapshot across unchanged status polls, without credentials
     "createId",
     "exchange",
     "phase",
+    "reason",
     "scope",
     "userId",
   ]);

@@ -1,4 +1,5 @@
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -103,7 +104,11 @@ vi.mock("@/plugins/sidebar-items", async () => {
 });
 
 vi.mock("@/sidebar-nav/use-sidebar-nav-items", () => ({
-  useSidebarNavItems: () => ({ items: mocks.items, setVisible: () => {}, move: () => {} }),
+  useSidebarNavItems: () => ({
+    items: mocks.items,
+    setVisible: () => {},
+    move: () => {},
+  }),
 }));
 
 vi.mock("@/components/sidebar/use-sidebar-nav-actions", () => ({
@@ -115,7 +120,12 @@ vi.mock("@/components/sidebar/use-shared-apps-nav", () => ({
 }));
 
 vi.mock("@/features/navigation/activity/hooks", () => ({
-  useActivityCounts: () => ({ total: mocks.total, byHost: {}, byProject: {}, byAgent: {} }),
+  useActivityCounts: () => ({
+    total: mocks.total,
+    byHost: {},
+    byProject: {},
+    byAgent: {},
+  }),
 }));
 
 vi.mock("expo-blur", () => ({ BlurView: () => null }));
@@ -124,8 +134,12 @@ vi.mock("expo-glass-effect", () => ({
   isGlassEffectAPIAvailable: () => false,
   isLiquidGlassAvailable: () => false,
 }));
-vi.mock("./display-preferences/menu", () => ({ SidebarDisplayPreferencesMenu: () => null }));
-vi.mock("@/usage/sidebar-item", () => ({ useOpenSidebarUsage: () => () => {} }));
+vi.mock("./display-preferences/menu", () => ({
+  SidebarDisplayPreferencesMenu: () => null,
+}));
+vi.mock("@/usage/sidebar-item", () => ({
+  useOpenSidebarUsage: () => () => {},
+}));
 vi.mock("./sidebar-footer-overflow-menu", () => ({ HostsPage: () => null }));
 vi.mock("./sidebar-help-menu", () => ({ SidebarHelpMenuItems: () => null }));
 
@@ -344,7 +358,10 @@ test("a saved hidden preference keeps the Shared apps row hidden even with saved
     // Activity is unaffected by the other row's saved visibility.
     await expect.element(page.getByTestId("sidebar-activity")).toBeVisible();
   } finally {
-    mocks.items = mocks.items.map((item, index) => ({ ...item, visible: visible[index]! }));
+    mocks.items = mocks.items.map((item, index) => ({
+      ...item,
+      visible: visible[index]!,
+    }));
   }
 });
 
@@ -387,7 +404,11 @@ const mobileMetrics = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
   insets: { top: 0, right: 0, bottom: 0, left: 0 },
 };
-const mobileFixtureStyle = { position: "relative" as const, width: 350, height: 812 };
+const mobileFixtureStyle = {
+  position: "relative" as const,
+  width: 350,
+  height: 812,
+};
 const mobileBlurTarget = { current: null };
 const closeMobileSidebar = () => {
   mocks.presses.push("close");
@@ -407,29 +428,32 @@ test("mobile navigation opens More and launches New from the dock", async () => 
   try {
     flushSync(() =>
       root.render(
-        <SafeAreaProvider initialMetrics={mobileMetrics}>
-          <ReducedMotionConfig mode={ReduceMotion.Always} />
-          <div style={mobileFixtureStyle}>
-            <MobileSidebarNavigation
-              theme={lightTheme}
-              closeSidebar={closeMobileSidebar}
-              closeLabel="Close sidebar"
-              target={mobileBlurTarget}
-              handleOpenProject={noOp}
-              handleImportSession={noOp}
-              handleAddHost={noOp}
-              handleOpenHostSettings={noOp}
-              hostsLabel="Computers"
-            />
-            <MobileSidebarDock
-              theme={lightTheme}
-              closeSidebar={closeMobileSidebar}
-              handleSettings={noOp}
-              settingsLabel="Settings"
-              target={mobileBlurTarget}
-            />
-          </div>
-        </SafeAreaProvider>,
+        // The New button's recent projects hold reads app settings through a query.
+        <QueryClientProvider client={new QueryClient()}>
+          <SafeAreaProvider initialMetrics={mobileMetrics}>
+            <ReducedMotionConfig mode={ReduceMotion.Always} />
+            <div style={mobileFixtureStyle}>
+              <MobileSidebarNavigation
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                closeLabel="Close sidebar"
+                target={mobileBlurTarget}
+                handleOpenProject={noOp}
+                handleImportSession={noOp}
+                handleAddHost={noOp}
+                handleOpenHostSettings={noOp}
+                hostsLabel="Computers"
+              />
+              <MobileSidebarDock
+                theme={lightTheme}
+                closeSidebar={closeMobileSidebar}
+                handleSettings={noOp}
+                settingsLabel="Settings"
+                target={mobileBlurTarget}
+              />
+            </div>
+          </SafeAreaProvider>
+        </QueryClientProvider>,
       ),
     );
     container.style.cssText = "width:390px;min-height:844px;background:#fff;color:#191a1c;";
