@@ -81,6 +81,7 @@ vi.mock("react-native-svg", async () => {
     ({ children, ...props }: React.PropsWithChildren<object>) =>
       createElement(tag, props, children);
   return {
+    ...(await import("../../../../test-stubs/react-native-svg-elements")),
     default: host("svg"),
     Svg: host("svg"),
     Path: host("path"),

@@ -28,6 +28,9 @@ vi.mock("@getpaseo/client/internal/daemon-client", () => ({
   DaemonRpcError: class DaemonRpcError extends Error {
     userMessage = "";
   },
+  DaemonConnectionError: class DaemonConnectionError extends Error {
+    code = "DAEMON_CONNECTION_LOST";
+  },
   DaemonClient: class {
     getConnectionState = () => ({ status: "connected" });
     getConnectionRoute = () => ({ type: "relay", endpoint: "fixture-admitted-relay" });
