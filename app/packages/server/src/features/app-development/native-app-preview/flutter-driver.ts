@@ -310,6 +310,9 @@ export function createFlutterPreviewDriver(
         setupRequired: [...rows.values()].some((item) => item.status !== "ready"),
       };
     },
+    inspectDevices: options.native.inspectDevices
+      ? (input) => options.native.inspectDevices!(input)
+      : undefined,
     async launch(input) {
       if (!input.targetId.startsWith("flutter_")) return options.native.launch(input);
       assertFlutterAuthority(input);

@@ -8,9 +8,6 @@ import { NativePreviewSheet } from "./native-preview-sheet";
 import { darkTheme as layoutDarkTheme, lightTheme as layoutLightTheme } from "@/styles/theme";
 
 // This suite owns local panel geometry; connected composition has its own browser suite.
-vi.mock("./native-build-destination", () => ({
-  NativeBuildDestination: (props: { children: React.ReactNode }) => props.children,
-}));
 vi.mock("expo-router", () => ({
   router: { push: vi.fn(), replace: vi.fn(), back: vi.fn() },
   useRouter: () => ({ push: vi.fn() }),
@@ -172,12 +169,15 @@ test.each([320, 1000])(
   },
 );
 vi.mock("./native-preview-toolbar", () => ({ NativePreviewToolbar: () => null }));
-vi.mock("@/runtime/host-runtime", () => ({
-  getHostRuntimeStore: vi.fn(),
-  useHosts: () => [],
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  getHostRuntimeStore: () => undefined,
   useHostRuntimeIsConnected: () => true,
-  useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => ({ nativePreview: { control: fixture.control } }),
+}));
+vi.mock("@/stores/session-store-hooks", async (original) => ({
+  ...(await original<typeof import("@/stores/session-store-hooks")>()),
+  useWorkspace: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeatureMap: () => new Map(),
@@ -205,10 +205,17 @@ vi.mock("react-native-svg", async () => {
   return {
     default: host("svg"),
     Svg: host("svg"),
+    Circle: host("circle"),
+    Defs: host("defs"),
+    Ellipse: host("ellipse"),
+    G: host("g"),
+    LinearGradient: host("linearGradient"),
     Path: host("path"),
     Rect: host("rect"),
     Line: host("line"),
     Polyline: host("polyline"),
+    Polygon: host("polygon"),
+    Stop: host("stop"),
   };
 });
 vi.mock("lucide-react-native", async (original) => {

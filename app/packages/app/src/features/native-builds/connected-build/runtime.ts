@@ -35,7 +35,11 @@ function hostPlatform(runtime: RuntimeStore, serverId: string) {
 }
 
 /** Other computers that could build this project, and the Macs that cannot yet, with why. */
-export function describeConnectedBuildComputers(runtime: RuntimeStore, sourceServerId: string) {
+export function describeConnectedBuildComputers(
+  runtime: RuntimeStore,
+  sourceServerId: string,
+  options?: { anyComputer?: boolean },
+) {
   const computers: ConnectedBuildComputer[] = [];
   const unavailable: ConnectedBuildUnavailableComputer[] = [];
   for (const host of runtime.getHosts()) {
@@ -43,9 +47,9 @@ export function describeConnectedBuildComputers(runtime: RuntimeStore, sourceSer
     const platform = hostPlatform(runtime, host.serverId);
     // A paired Windows or Linux computer is not a Mac candidate; only unreachable hosts whose
     // platform was never reported might be one, so those stay in the list.
-    if (platform !== null && platform !== "macos") continue;
+    if (!options?.anyComputer && platform !== null && platform !== "macos") continue;
     const reason = connectionIssue(runtime, host.serverId);
-    if (reason === null && platform === "macos")
+    if (reason === null && (options?.anyComputer || platform === "macos"))
       computers.push({ serverId: host.serverId, label: host.label });
     else
       unavailable.push({
@@ -57,7 +61,10 @@ export function describeConnectedBuildComputers(runtime: RuntimeStore, sourceSer
   return { computers, unavailable, sourceIsMac: hostPlatform(runtime, sourceServerId) === "macos" };
 }
 
-export function createRuntimeConnectedBuildModel(source: ConnectedBuildPeer) {
+export function createRuntimeConnectedBuildModel(
+  source: ConnectedBuildPeer,
+  options?: { anyComputer?: boolean },
+) {
   const runtime = getHostRuntimeStore();
   function connection(serverId: string): ConnectedBuildConnection | null {
     if (connectionIssue(runtime, serverId) !== null) return null;
@@ -72,17 +79,19 @@ export function createRuntimeConnectedBuildModel(source: ConnectedBuildPeer) {
       watch: (input, listener) => client.connectedBuild.watch(input, listener),
     };
   }
+  const scope = { anyComputer: options?.anyComputer === true };
   return createConnectedBuildModel({
     source,
     connection,
-    computers: () => describeConnectedBuildComputers(runtime, source.serverId).computers,
+    computers: () => describeConnectedBuildComputers(runtime, source.serverId, scope).computers,
     unavailableComputers: () =>
-      describeConnectedBuildComputers(runtime, source.serverId).unavailable,
-    sourceIsMac: () => describeConnectedBuildComputers(runtime, source.serverId).sourceIsMac,
+      describeConnectedBuildComputers(runtime, source.serverId, scope).unavailable,
+    sourceIsMac: () => describeConnectedBuildComputers(runtime, source.serverId, scope).sourceIsMac,
     async destinations(serverId) {
       const initial = connection(serverId);
       const client = runtime.getClient(serverId);
-      if (!initial || !client || client.getLastServerInfoMessage()?.platform !== "macos")
+      const platform = client?.getLastServerInfoMessage()?.platform;
+      if (!initial || !client || (!scope.anyComputer && platform !== "macos"))
         throw new Error("CONNECTED_BUILD_UNAVAILABLE");
       const result: ConnectedBuildDestination[] = [];
       let cursor: string | undefined;

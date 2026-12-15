@@ -125,6 +125,11 @@ export interface NativeWorkspaceDriver {
     signal: AbortSignal;
     authorize(): boolean;
   }): ReturnType<NativeWorkspaceControlDependencies["inspect"]>;
+  inspectDevices?(input: {
+    root: string;
+    signal: AbortSignal;
+    authorize(): boolean;
+  }): Promise<{ devices: Array<{ id: string; platform: "ios" | "android"; label: string }> }>;
   launch(input: {
     root: string;
     workspaceId: string;
@@ -550,6 +555,14 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
             signal: controller.signal,
             authorize,
           }),
+        inspectDevices: deps.driver.inspectDevices
+          ? () =>
+              deps.driver.inspectDevices!({
+                root: entry.root,
+                signal: controller.signal,
+                authorize,
+              })
+          : undefined,
         launch: async ({
           targetId,
           signal,

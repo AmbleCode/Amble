@@ -177,7 +177,6 @@ export class ConnectedBuildService {
     authority: ConnectedBuildAuthority,
   ): Promise<ConnectedBuildReceipt> {
     const context = await this.admit(input.workspaceId, authority);
-    this.targetOnly();
     await this.ready;
     const record = await this.storage.read(this.key(context), context.identity);
     const receipt = record.receipt;
@@ -331,10 +330,6 @@ export class ConnectedBuildService {
       this.transfers.delete(key);
     }
   }
-  private targetOnly(): void {
-    if ((this.options.platform ?? process.platform) !== "darwin")
-      fail("CONNECTED_BUILD_UNAVAILABLE");
-  }
   private async dispatch(
     context: AdmittedWorkspace,
     action: ConnectedBuildAction,
@@ -349,7 +344,6 @@ export class ConnectedBuildService {
     if (action.kind === "capture") return this.capture(context, action.target);
     if (action.kind === "read" || action.kind === "verify" || action.kind === "release")
       return this.snapshotAction(context, action);
-    this.targetOnly();
     if (action.kind === "review") return this.review(context, action.manifest, action.digest);
     if (action.kind === "verify-target") {
       const record = await this.storage.read(this.key(context), context.identity);

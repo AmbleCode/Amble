@@ -15,15 +15,22 @@ rebuild controls. Supporting hosts offer Live/Bundled mode for Expo and expandab
 safe build issues. Source actions use the workspace's existing editor owner; connected
 Mac issues reveal the Mac workspace rather than the source computer's file.
 
-**Build on a Mac** selects an already-connected Mac and exact existing workspace.
-The connected-build feature reviews excluded local/private files, syncs admitted saved
-source and composes that Mac's real NativePreviewScreen. Local and Mac controls stay
-mounted when switching destinations; hidden controls pause their owned work. Missing
-Mac projects, dependencies, tools or grants retain their normal setup owners.
+The main Native preview gathers targets from the connected computers themselves. A
+connected Mac offers its iOS Simulator destinations and every connected computer offers
+its Android targets/emulators; host-level discovery reads bounded simulator/emulator
+inventories only, never physical devices. Choices carry the computer's name when more
+than one computer has targets. Selecting a connected target starts it on that computer:
+the existing connected-build path reviews excluded local/private files, syncs admitted
+saved source to the matching connected workspace and composes that host's native preview
+owner and authenticated viewer. There is no separate paired-Mac destination button or
+picker. Missing projects, matching workspaces, dependencies, tools or grants keep their
+normal setup owners, and the empty state names the missing piece: no native project,
+no connected Mac for an iOS project, or no simulator/emulator available.
 
-The connected **Review Publish on Mac** handoff uses StorePublishSheet with its
-`sourceLock="current-tree"` contract. This suppresses restoration of a saved branch
-for that handoff, preserves ordinary Publish preferences and keeps normal release
+Connected-target build readiness, **Export signed IPA** and **Review Publish on Mac**
+remain attached to the selected Mac target. The Publish handoff uses StorePublishSheet
+with its `sourceLock="current-tree"` contract. This suppresses restoration of a saved
+branch for that handoff, preserves ordinary Publish preferences and keeps normal release
 review/confirmation. Sync receipts describe files, not compiled provenance.
 See the [implementation and validation record](../../../../../../docs/implementation/capmac-build-workflows-20261023.md)
 for retained behavior, evidence and real Mac/installed-device limits.

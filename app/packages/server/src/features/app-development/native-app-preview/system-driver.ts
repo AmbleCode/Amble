@@ -118,6 +118,16 @@ export function composeNativePreviewDrivers(
         return android.inspectBuildTarget?.(input) ?? Promise.resolve(null);
       return ios.inspectBuildTarget?.(input) ?? Promise.resolve(null);
     },
+    async inspectDevices(input) {
+      const results = await Promise.all([
+        android.inspectDevices?.(input).catch(() => ({ devices: [] })) ??
+          Promise.resolve({ devices: [] }),
+        ios.inspectDevices?.(input).catch(() => ({ devices: [] })) ??
+          Promise.resolve({ devices: [] }),
+      ]);
+      if (input.signal.aborted || !input.authorize()) throw new Error("NATIVE_TARGET_DENIED");
+      return { devices: results.flatMap((result) => result.devices).slice(0, 32) };
+    },
     async inspect(input) {
       const results = await Promise.all([android.inspect(input), ios.inspect(input)]);
       if (input.signal.aborted || !input.authorize()) throw new Error("NATIVE_TARGET_DENIED");
