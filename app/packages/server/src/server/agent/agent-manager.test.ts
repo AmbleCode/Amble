@@ -5133,6 +5133,72 @@ test("createAgent allows best-effort internal MCP when the provider session repo
   rmSync(workdir, { recursive: true, force: true });
 });
 
+test("createAgent gives internal sessions no tool server", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
+  const storagePath = join(workdir, "agents");
+  const storage = new AgentStorage(storagePath, logger);
+
+  class CaptureClient extends TestAgentClient {
+    configs: AgentSessionConfig[] = [];
+
+    override async createSession(config: AgentSessionConfig): Promise<AgentSession> {
+      this.configs.push(config);
+      return new McpCapableTestAgentSession(config);
+    }
+  }
+
+  const client = new CaptureClient();
+  let nextId = 1;
+  const manager = new AgentManager({
+    clients: {
+      codex: client,
+    },
+    registry: storage,
+    logger,
+    mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
+    idFactory: () => `00000000-0000-4000-8000-00000000020${nextId++}`,
+  });
+
+  try {
+    await manager.createAgent(
+      {
+        provider: "codex",
+        cwd: workdir,
+        internal: true,
+      },
+      undefined,
+      { workspaceId: undefined },
+    );
+
+    expect(client.configs[0]?.mcpServers).toBeUndefined();
+
+    await manager.createAgent(
+      {
+        provider: "codex",
+        cwd: workdir,
+        internal: true,
+        mcpServers: {
+          custom: {
+            type: "stdio",
+            command: "custom-mcp",
+          },
+        },
+      },
+      undefined,
+      { workspaceId: undefined },
+    );
+
+    expect(client.configs[1]?.mcpServers).toEqual({
+      custom: {
+        type: "stdio",
+        command: "custom-mcp",
+      },
+    });
+  } finally {
+    rmSync(workdir, { recursive: true, force: true });
+  }
+});
+
 test("uses each provider's current policy for new sessions and snapshots it by agent", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-test-"));
   const storage = new AgentStorage(join(workdir, "agents"), logger);

@@ -4943,7 +4943,6 @@ fd94331b6ac628919fc08624cfd85b50707969ab9771184dbe6e767a540c0d30  app/packages/s
 2dd961aa6d8a7efc01c24dfcb4c001d08917c9c3be80af4bbc492749c5a3b5a7  app/packages/server/src/services/gitea-change-requests.ts
 8531de42d78812ee96c8a1d46ac4c5a91bdc44ae1ad7623191375ac881673dff  app/packages/server/src/services/gitea-checks.ts
 40d51e8e9a0465a6b4332b5e1a30130ca1f46e02fbdd99229ba6b56c2bb684b2  app/packages/server/src/services/gitea-facts.ts
-5e78a93d100767387a2c1e6393ffaf6886a06e975537b912a4ad9ae5eb634d13  app/packages/server/src/services/gitea-service.test.ts
 aab76e7693168321b592fd5e745eb3522524e1909cfbfc5ce7f4a19d29d5ed1d  app/packages/server/src/services/github-change-requests.ts
 a6c3bacef240f5fdb9c548c8870d699b055a88a2067b31520634fa9012cbc920  app/packages/server/src/services/github-enterprise-auth.test.ts
 baa4f2dd127e077279cfc31349f749157b72917d3241e93c88e9539caddbbc85  app/packages/server/src/services/github-facts.ts

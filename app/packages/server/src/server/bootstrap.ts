@@ -1336,7 +1336,6 @@ async function assemblePaseoDaemon({
     logger,
   });
 
-  const staticDir = config.staticDir;
   const downloadTokenTtlMs = config.downloadTokenTtlMs ?? 60000;
 
   const downloadTokenStore = new DownloadTokenStore({
@@ -1897,9 +1896,6 @@ async function assemblePaseoDaemon({
       buildInvitationOffer,
     ),
   );
-
-  // Serve static files from public directory
-  app.use("/public", express.static(staticDir));
 
   // Health check endpoint
   app.get("/api/health", (_req, res) => {
