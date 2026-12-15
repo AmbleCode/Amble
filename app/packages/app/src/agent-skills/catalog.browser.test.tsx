@@ -169,7 +169,7 @@ vi.mock("react-i18next", async () => {
     useTranslation: () => ({ t }),
   };
 });
-vi.mock("@/runtime/host-runtime", () => {
+vi.mock("@/runtime/host-runtime", async () => {
   const client = {
     listAgentSkillCatalog: async () => state.rows,
     readAgentSkillCatalogEntry: state.read,
@@ -177,6 +177,7 @@ vi.mock("@/runtime/host-runtime", () => {
     removeAgentSkillCatalogEntry: state.remove,
   };
   return {
+    ...(await import("../../test-stubs/host-runtime")),
     useHostRuntimeClient: () => {
       if (!state.connected) return null;
       return state.clientEpoch > 0 ? { ...client } : client;
@@ -196,7 +197,8 @@ vi.mock("@/stores/session-store", async (importOriginal) => ({
       sessions: { host: { serverInfo: { permissions: state.canManage ? ["daemon.manage"] : [] } } },
     }),
 }));
-vi.mock("@/data/query", () => ({
+vi.mock("@/data/query", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useFetchQuery: () => ({
     data: state.rows,
     isLoading: false,

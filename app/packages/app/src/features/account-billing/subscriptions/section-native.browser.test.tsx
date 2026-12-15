@@ -16,7 +16,11 @@ vi.mock("react-native", async (original) => {
   const native = await original<typeof import("react-native")>();
   return { ...native, Platform: { ...native.Platform, OS: "android" } };
 });
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 // These unchanged native animation/portal boundaries are outside status recovery.
 vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }));
@@ -27,8 +31,8 @@ vi.mock("@/constants/layout", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/layout")>()),
   useIsCompactFormFactor: () => window.innerWidth < 600,
 }));
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   getAccountBridge: () => ({ request: async () => ({ phase: "connected", userId: "tester" }) }),
   getAccountAccessToken: async () => "fixture-access",
   accountServiceConfiguration: () => ({ url: "https://fixture.invalid", key: "public" }),

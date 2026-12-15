@@ -42,7 +42,8 @@ const fixture = vi.hoisted(() => {
     mode: "dark",
   };
 });
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
   isSyntaxThemeId: () => true,

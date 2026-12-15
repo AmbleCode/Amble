@@ -8,10 +8,14 @@ import { AccountUsageSection } from "./section";
 import { freeUsageFixture, usageFixture } from "./fixtures";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", textScale: 1 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   getAccountSessionGeneration: () => 1,
 }));
 vi.mock("./transport", () => ({ readAccountUsage: vi.fn() }));

@@ -293,7 +293,8 @@ function flattenStyle(style: unknown) {
     : style;
 }
 
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
   default: ({
     children,
     style,

@@ -20,7 +20,11 @@ vi.mock("@/components/ui/menu/menu-item", () => ({
   MenuTextField: () => null,
   menuRowContentInset: () => 0,
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 
 // Real English copy resolved from the shipped resource, so a screenshot review reads
 // what a person would see rather than a key. An unresolvable key throws, so a stale

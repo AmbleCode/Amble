@@ -106,7 +106,8 @@ vi.mock("expo-router", () => {
     Redirect: () => null,
   };
 });
-vi.mock("@getpaseo/highlight", () => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   darkHighlightColors: {},
   lightHighlightColors: {},
   SYNTAX_THEME_IDS: [],

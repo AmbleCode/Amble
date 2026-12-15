@@ -41,7 +41,11 @@ vi.mock("@/hooks/use-providers-snapshot", () => ({
 vi.mock("../mcp-servers/server-sheet", () => ({ McpServerSheet: () => null }));
 vi.mock("../mcp-servers/paste-sheet", () => ({ McpPasteSheet: () => null }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => false }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-i18next", async () => {
   const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
   return {
