@@ -190,6 +190,7 @@ export function useAssistantFileLinkActions(): AssistantFileLinkActions {
         context,
         queryClient,
         formatNoFileFoundMessage: (token) => t("common.errors.noFileFound", { token }),
+        openFailedMessage: t("workspace.linkActions.openFailed"),
       });
     },
   );
