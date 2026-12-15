@@ -301,7 +301,6 @@ c1357c0ecedec65bb85ca157c9f00e22e27227d6b01a0401c6806c678743694c  app/packages/a
 cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/app/e2e/support/fixtures/recording.wav
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
-42dd49497076b56d03a44151a49fff36404ba6a3917e881e646e9cf3135af34d  app/packages/app/e2e/support/helpers/agent-bottom-anchor.ts
 825966315e447333e14df655a52ce2d4175297adaed7d4ab5f88d2083fd9cb67  app/packages/app/e2e/support/helpers/agent-message-gate.ts
 ad8f35b8a8820bacb692218ba0a689f7e484f3aa3ef1084f6b5601a09c9adbe4  app/packages/app/e2e/support/helpers/agent-skills.ts
 ace40560e36865aa956f90279fe1a62886903612d08aad9815bf5ee1333a4625  app/packages/app/e2e/support/helpers/agent-stream.ts

@@ -235,6 +235,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/fixtures.ts`
 - `packages/app/e2e/support/global-setup.ts`
 - `packages/app/e2e/support/helpers/add-project-flow.ts`
+- `packages/app/e2e/support/helpers/agent-bottom-anchor.ts`
 - `packages/app/e2e/support/helpers/agent-profiles.ts`
 - `packages/app/e2e/support/helpers/app.ts`
 - `packages/app/e2e/support/helpers/archive-tab.ts`
