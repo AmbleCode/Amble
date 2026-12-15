@@ -217,6 +217,9 @@ export function createAddonCapture(input: {
   return {
     request(contents, permission, callback, details) {
       const url = details.requestingUrl;
+      if (permission === "display-capture") {
+        deps.warn(`[addon-capture] screen permission asked by ${String(url)}`);
+      }
       if (!fromRecorder(contents, url, details.isMainFrame)) {
         if (permission === "display-capture") {
           deps.warn(
@@ -250,6 +253,7 @@ export function createAddonCapture(input: {
       return documents.check(contents, permission, requestingOrigin, details);
     },
     displayMedia(request, callback) {
+      deps.warn(`[addon-capture] screen chooser asked by ${String(request.frame?.url)}`);
       const refuse = (reason: string) => {
         deps.warn(
           `[addon-capture] ${ADDON_CAPTURE_UNAVAILABLE}: screen request refused: ${reason}`,
