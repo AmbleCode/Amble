@@ -1561,13 +1561,14 @@ export class Session {
    * a local-only provider (a personal code-plan account) is never offered, and an account
    * provider needs the host's setup authority. Local sessions are unaffected.
    */
-  private allowsRemoteProvider(provider: string): boolean {
+  private allowsRemoteProvider(provider: string, initializing = false): boolean {
     if (!this.isRemote) return true;
     try {
       const definition =
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[provider];
-      // A provider not listed yet is held to the owner-only rule, as the turn check does.
-      if (!definition) return this.authorizeProviderSetup();
+      // A provider not listed yet is held to the owner-only rule, as the turn check does. An
+      // initialization still refuses it: a removed profile must not start from a retained client.
+      if (!definition) return !initializing && this.authorizeProviderSetup();
       // A Hub execution owns the host run it was granted; the same exception the turn check makes.
       if (
         this.hubExecutionController !== null &&
@@ -1582,8 +1583,8 @@ export class Session {
     }
   }
 
-  private assertRemoteProviderAllowed(provider: string): void {
-    if (!this.allowsRemoteProvider(provider)) throw new Error("REMOTE_MODEL_DENIED");
+  private assertRemoteProviderAllowed(provider: string, initializing = false): void {
+    if (!this.allowsRemoteProvider(provider, initializing)) throw new Error("REMOTE_MODEL_DENIED");
   }
 
   private remoteProviderCatalogAuthorization(): ((provider: string) => boolean) | undefined {
@@ -1596,8 +1597,8 @@ export class Session {
     return {
       assertCurrent: ({ config, launchConfig }) => {
         if (this.isCleanedUp) throw new Error("REMOTE_MODEL_DENIED");
-        this.assertRemoteProviderAllowed(config.provider);
-        this.assertRemoteProviderAllowed(launchConfig.provider);
+        this.assertRemoteProviderAllowed(config.provider, true);
+        this.assertRemoteProviderAllowed(launchConfig.provider, true);
       },
     };
   }
