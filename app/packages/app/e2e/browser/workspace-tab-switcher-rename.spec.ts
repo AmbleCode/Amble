@@ -108,9 +108,21 @@ test.describe("Workspace session rename (compact tab switcher)", () => {
   });
 });
 
+// Keep the Playwright trace and the directory trace in the browser console for this spec, so a
+// workspace that leaves the client directory under load names the code that removed it.
+test.use({ trace: "on" });
+
 test("switcher footer creates tabs and returns to the existing chat", async ({
   page,
 }, testInfo) => {
+  await page.addInitScript(() => {
+    (globalThis as { __AMBLE_DIRECTORY_TRACE__?: boolean }).__AMBLE_DIRECTORY_TRACE__ = true;
+  });
+  page.on("console", (message) => {
+    if (message.text().includes("[directory-trace]")) {
+      testInfo.annotations.push({ type: "directory-trace", description: message.text() });
+    }
+  });
   const session = await seedMockAgentWorkspace({
     repoPrefix: "compact-header-actions-",
     title: "Existing chat",
