@@ -375,12 +375,12 @@ touched). `/dots?ui=current` and Turn off go back.
 
 It is four layers, and a change belongs in exactly one of them:
 
-| Layer           | What it is                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Layer            | What it is                                                                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `upstream/base/` | Near-verbatim OpenBot screens, shared rules and generated models, pinned by `source.json` and kept reachable only through the kit and the seams (`layout.test.ts`, `names.test.ts`) |
-| `kit/`          | Bots' own primitives: the role-based token table, components, the nine-locale string catalogue, and the compat layer the shared screens compile against |
-| `seams/`        | The only way a shared screen reads or writes the host; `seams.test.ts` and `writes.test.ts` hold the boundary              |
-| `next/`         | The layout Amble writes: frame, Home, list, chat, Bot panel, routines, Needs you, apps, activity, chats, Spaces, projects, memory and skills, backups |
+| `kit/`           | Bots' own primitives: the role-based token table, components, the nine-locale string catalogue, and the compat layer the shared screens compile against                             |
+| `seams/`         | The only way a shared screen reads or writes the host; `seams.test.ts` and `writes.test.ts` hold the boundary                                                                       |
+| `next/`          | The layout Amble writes: frame, Home, list, chat, Bot panel, routines, Needs you, apps, activity, chats, Spaces, projects, memory and skills, backups                               |
 
 `DESIGN.md` is the contract all four are checked against; where it and the app design guide
 disagree, the app guide wins for primitives and tokens and `DESIGN.md` wins for how Bots arranges

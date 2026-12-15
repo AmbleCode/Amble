@@ -669,8 +669,7 @@ function probeIntervalForConnection(
   return PROBE_MAX_BACKOFF_MS;
 }
 
-function createDefaultDeps(
-): HostRuntimeControllerDeps {
+function createDefaultDeps(): HostRuntimeControllerDeps {
   const browserHostRegistration = getDesktopBrowserHostRegistration();
   // Commands that need a host feature are advertised per connection by the handler.
   const browserAutomationCapabilities = browserHostRegistration
