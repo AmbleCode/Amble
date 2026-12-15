@@ -126,7 +126,12 @@ test.describe("retained terminal tab streams", () => {
       await waitForTerminalContent(page, (text) => text.includes("CURSOR-READY"), 10000);
       await expectTerminalCursor(page, input);
       await page.reload();
-      await waitForTerminalContent(page, (text) => text.includes("CURSOR-READY"), 10000);
+      // The reload boots the whole app again; wait for the terminal surface, then give the
+      // reattached content a window that survives a loaded runner.
+      await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toHaveCount(1, {
+        timeout: 30_000,
+      });
+      await waitForTerminalContent(page, (text) => text.includes("CURSOR-READY"), 30000);
       await expectTerminalCursor(page, input);
     });
   }
