@@ -22,7 +22,7 @@ import { selectHostFeature, useHostFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { useProviderInstallation } from "@/components/provider-installation";
-import { readRowSummary } from "@/provider-settings";
+import { readRowSummary, type ProviderSheetFrame } from "@/provider-settings";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { buildProviderDefinitions } from "@/utils/provider-definitions";
 import {
@@ -31,7 +31,7 @@ import {
   type AcpProviderCatalogItem,
 } from "@/hooks/use-acp-provider-catalog";
 import { ProviderCatalogList } from "@/components/provider-catalog-list";
-import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { useProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -632,6 +632,26 @@ export function ProviderConnectionsSection({ serverId }: ProvidersSectionProps) 
 interface AgentSoftwareSectionProps extends ProvidersSectionProps {
   /** A row that shares the card with the Local models row, above it. */
   children?: ReactNode;
+  /** The size the detail and catalog sheets take, from a surface they should cover. */
+  sheetFrame?: ProviderSheetFrame;
+}
+
+/** The catalog sheet's header and size: its own, or those of the surface it should cover. */
+function useCatalogSheetProps(frame: ProviderSheetFrame | undefined, onClose: () => void) {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    const back = frame?.returns
+      ? { onPress: onClose, accessibilityLabel: t("settings.providers.detail.backToProviders") }
+      : undefined;
+    const header: SheetHeader = { title: t("providerCatalog.title"), back };
+    return {
+      header,
+      showCloseButton: !back,
+      snapPoints: frame?.snapPoints,
+      desktopMaxWidth: frame?.desktopMaxWidth ?? 700,
+      desktopHeight: frame?.desktopHeight,
+    };
+  }, [frame, onClose, t]);
 }
 
 /**
@@ -639,18 +659,21 @@ interface AgentSoftwareSectionProps extends ProvidersSectionProps {
  * readiness and actions and keeps the install catalog behind Browse so the default page stays
  * short. It owns no credential or model state; Set up opens the existing provider-setup owner.
  */
-export function AgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
+export function AgentSoftwareSection({
+  serverId,
+  children,
+  sheetFrame,
+}: AgentSoftwareSectionProps) {
   return (
-    <HostAgentSoftwareSection key={serverId} serverId={serverId}>
+    <HostAgentSoftwareSection key={serverId} serverId={serverId} sheetFrame={sheetFrame}>
       {children}
     </HostAgentSoftwareSection>
   );
 }
 
 /** Each selected computer owns a separate installation and setup generation. */
-function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionProps) {
+function HostAgentSoftwareSection({ serverId, children, sheetFrame }: AgentSoftwareSectionProps) {
   const { t } = useTranslation();
-  const catalogHeader = useMemo(() => ({ title: t("providerCatalog.title") }), [t]);
   const toast = useToast();
   const cardStyle = useSettingsCardStyle();
   const isConnected = useHostRuntimeIsConnected(serverId);
@@ -788,9 +811,9 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
         router.push(buildSettingsHostSectionRoute(serverId, "omniroute"));
         return;
       }
-      openProviderSettings({ serverId, provider: providerId });
+      openProviderSettings({ serverId, provider: providerId, frame: sheetFrame });
     },
-    [closeCatalog, openProviderSettings, router, serverId],
+    [closeCatalog, openProviderSettings, router, serverId, sheetFrame],
   );
 
   const handleOpenProviderSetup = useCallback(
@@ -920,6 +943,7 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
   );
 
   const closeSetup = useCallback(() => setSetupProvider(null), []);
+  const catalogSheet = useCatalogSheetProps(sheetFrame, closeCatalog);
   const catalogAvailable = hasServer && isConnected;
   const browseTrailing = useMemo(
     () =>
@@ -1018,8 +1042,7 @@ function HostAgentSoftwareSection({ serverId, children }: AgentSoftwareSectionPr
           webOverlay
           visible
           onClose={closeCatalog}
-          header={catalogHeader}
-          desktopMaxWidth={700}
+          {...catalogSheet}
           testID="host-page-add-provider-card"
         >
           {installError ? (

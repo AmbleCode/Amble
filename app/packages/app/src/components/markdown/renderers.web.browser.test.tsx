@@ -134,3 +134,45 @@ it("opens a middle-clicked web address in the desktop app the way a click does",
     delete host.ambleDesktop;
   }
 });
+
+it("rewrites navigable lyre:// links to in-app web routes on browser web and keeps custom app schemes", () => {
+  const internalAnchor = renderAnchor({
+    url: "lyre://h/srv-1/agent/agent-2",
+    sourceType: "markdown",
+  });
+  expect(internalAnchor.getAttribute("href")).toBe("/h/srv-1/agent/agent-2");
+
+  const customAnchor = renderAnchor({
+    url: "vscode://file/tmp/a.ts",
+    sourceType: "markdown",
+  });
+  expect(customAnchor.getAttribute("href")).toBe("vscode://file/tmp/a.ts");
+});
+
+const BLOCKED_LINKS = [
+  { url: "javascript:alert(1)", sourceType: "markdown" as const },
+  { url: "ms-msdt:/id%20PCWDiagnostic", sourceType: "markdown" as const },
+  { url: "lyre://pair#offer=secret", sourceType: "markdown" as const },
+  { url: "paseo://app/chat", sourceType: "markdown" as const },
+];
+
+it("renders blocked and unroutable lyre:// links as inert spans without an anchor", () => {
+  if (!Link) {
+    throw new Error("Expected a web link renderer");
+  }
+  for (const blockedLink of BLOCKED_LINKS) {
+    const client = new QueryClient();
+    const blockedAnchorProps = anchorPropsFor(blockedLink.url);
+    act(() =>
+      root.render(
+        <QueryClientProvider client={client}>
+          <Link link={blockedLink} anchorProps={blockedAnchorProps}>
+            Blocked label
+          </Link>
+        </QueryClientProvider>,
+      ),
+    );
+    expect(container.querySelector("a"), `expected no anchor for ${blockedLink.url}`).toBeNull();
+    expect(container.textContent).toContain("Blocked label");
+  }
+});

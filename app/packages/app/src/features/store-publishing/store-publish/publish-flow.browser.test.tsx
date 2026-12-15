@@ -433,6 +433,39 @@ test.each([320, 560])(
   },
 );
 
+const LONG_BRANCH = "feature/a-very-long-branch-name-that-cannot-fit-on-one-phone-line-2026";
+
+test.each([
+  { name: "a short branch", branch: "main", shown: "main", truncated: false },
+  { name: "a long branch", branch: LONG_BRANCH, shown: LONG_BRANCH, truncated: true },
+  { name: "no branch", branch: null, shown: "Choose a branch", truncated: false },
+])("the branch selector shows $name at phone width", async ({ branch, shown, truncated }) => {
+  fixture.inspect.mockResolvedValue({
+    ...readyPlan,
+    source: { ...readyPlan.source, branch, branches: ["main", "release", LONG_BRANCH] },
+  });
+  await page.viewport(320, 700);
+  const { container, root } = mount(320);
+  try {
+    await act(async () => root.render(<StorePublishButton serverId="s1" cwd="/project" />));
+    await act(async () => page.getByTestId("store-publish-button").click());
+    await act(async () => page.getByTestId("store-publish-source-branch").click());
+    const trigger = page.getByTestId("store-publish-branch-trigger");
+    await expect.element(trigger).toHaveTextContent(shown);
+    const label = [...trigger.element().querySelectorAll<HTMLElement>("*")].find(
+      (element) => element.textContent === shown,
+    )!;
+    // A zero flex basis still draws on web, but collapses the name to nothing on phones.
+    expect(getComputedStyle(label).flexBasis).toBe("auto");
+    expect(label.getBoundingClientRect().width).toBeGreaterThan(0);
+    expect(label.scrollWidth > label.clientWidth).toBe(truncated);
+    expect(trigger.element().getBoundingClientRect().right).toBeLessThanOrEqual(321);
+  } finally {
+    act(() => root.unmount());
+    container.remove();
+  }
+});
+
 test("keyboard activates the single primary Publish action after readiness", async () => {
   fixture.inspect.mockResolvedValue(readyPlan);
   fixture.publish.mockResolvedValue({

@@ -561,6 +561,12 @@ test("agent creation hooks change the provider and environment before the sessio
   const daemon = await createTestPaseoDaemon();
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
   try {
+    // Chat memory appends its own block to the prompt; this test compares what plugins compose.
+    await mkdir(path.join(daemon.paseoHome, "memory"), { recursive: true });
+    await writeFile(
+      path.join(daemon.paseoHome, "memory", "settings.json"),
+      JSON.stringify({ memoryEnabled: false, userProfileEnabled: false }),
+    );
     await client.connect();
     await client.fetchAgents({ subscribe: {} });
     await client.patchDaemonConfig({ pluginsEnabled: true });

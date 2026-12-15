@@ -6,10 +6,13 @@ import { test, expect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
-import { ensureExplorerSidebar } from "../support/helpers/workspace-tabs";
+import { ensureExplorerSidebar, explorerSidebar } from "../support/helpers/workspace-tabs";
 
+// On a phone the Explorer covers the main pane, which stays mounted beneath it. A GitHub tab moved
+// to the main pane is then a second panel behind the one the person is using.
 function repositoryPanel(page: Page) {
-  return page.getByTestId("repository-panel").filter({ visible: true });
+  const scope = (page.viewportSize()?.width ?? Infinity) < 600 ? explorerSidebar(page) : page;
+  return scope.getByTestId("repository-panel").filter({ visible: true });
 }
 /** The Explorer starts without a GitHub tab. Its tab menu adds one, which the workspace keeps. */
 async function openRepository(page: Page) {

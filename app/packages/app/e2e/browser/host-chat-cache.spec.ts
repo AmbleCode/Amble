@@ -37,7 +37,8 @@ for (const width of [1280, 390]) {
       await expect(page.getByText(newestText, { exact: true })).toBeVisible();
       await expectComposerVisible(page);
       await expect(page.getByText("Updating messages", { exact: true })).toHaveCount(0);
-      expect(requests).toEqual([undefined]);
+      // This device holds nothing for the chat, so the one request accepts the host's saved copy.
+      expect(requests).toEqual([true]);
       await page.screenshot({ path: testInfo.outputPath(`history-${width}.png`), fullPage: true });
     } finally {
       await agent.cleanup();

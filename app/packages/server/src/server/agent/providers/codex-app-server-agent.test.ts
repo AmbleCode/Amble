@@ -8600,6 +8600,59 @@ describe("Codex app-server provider", () => {
     },
   );
 
+  // Executing many distinct regexes first makes V8 switch them to the native path that
+  // overflows its stack on multi-megabyte input, which is how #12716 failed in the daemon.
+  function warmUpDistinctRegexps(): void {
+    for (let i = 0; i < 16_000; i += 1) {
+      const pattern = new RegExp(`^${i}[A-Za-z0-9+/]+={0,2}$`);
+      pattern.test("abc");
+      pattern.test("abc");
+    }
+  }
+
+  test("replays a saved imageGeneration with a large raw base64 result", async () => {
+    warmUpDistinctRegexps();
+    const session = createSession();
+    const item = {
+      type: "imageGeneration",
+      id: "saved-image",
+      status: "completed",
+      savedPath: "/tmp/generated.png",
+      result: "A".repeat(4_200_200),
+    };
+    session.client = {
+      request: vi.fn(async () => ({ thread: { turns: [{ items: [item] }] } })),
+    };
+
+    await expect(Array.fromAsync(session.streamHistory())).resolves.toMatchObject([
+      {
+        type: "timeline",
+        item: {
+          type: "assistant_message",
+          text: "\n\n![Image](file:///tmp/generated.png)\n\n",
+        },
+      },
+    ]);
+  });
+
+  test("materializes a large raw base64 imageGeneration without a saved path", async () => {
+    warmUpDistinctRegexps();
+    const bytes = Buffer.alloc(3 * 1024 * 1024 + 1, 0xfb);
+    const item = await threadItemToTimeline({
+      type: "imageGeneration",
+      id: "inline-image",
+      status: "completed",
+      result: bytes.toString("base64"),
+    });
+    if (item?.type !== "assistant_message") throw new Error("Expected a rendered image");
+    const source = markdownImageSource(item.text);
+    try {
+      expect(readFileSync(source).equals(bytes)).toBe(true);
+    } finally {
+      rmSync(source, { force: true });
+    }
+  });
+
   test("materializes imageGeneration base64 results before rendering markdown", async () => {
     const session = createSession();
     const events: AgentStreamEvent[] = [];
@@ -9522,13 +9575,20 @@ describe("Codex app-server provider", () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       expect(retained.size).toBe(0);
       expect(stopped).toBe(false);
-      expect(
-        appServer.requests().filter((entry) => entry.method === "turn/interrupt"),
-      ).toHaveLength(0);
+      // Codex takes an interrupt without an ID while a turn is still starting.
+      const interrupts = () =>
+        appServer
+          .requests()
+          .filter((entry) => entry.method === "turn/interrupt")
+          .map((entry) => entry.params);
+      await appServer.waitForRequest("turn/interrupt");
+      expect(interrupts()).toEqual([{ threadId: "thread-1", turnId: "" }]);
 
+      // The turn starts anyway, so it is interrupted again by name.
       appServer.startsTurn({ threadId: "thread-1", turnId: "native-delayed" });
-      const interrupted = await appServer.waitForRequest("turn/interrupt");
-      expect(interrupted).toMatchObject({ threadId: "thread-1", turnId: "native-delayed" });
+      await vi.waitFor(() =>
+        expect(interrupts()).toContainEqual({ threadId: "thread-1", turnId: "native-delayed" }),
+      );
       appServer.completeTurn({ threadId: "thread-1", status: "interrupted" });
       await expect(stop).resolves.toEqual({ status: "settled" });
       expect(

@@ -10,6 +10,7 @@ import type {
   BrowserProxyStatusSnapshot,
 } from "@getpaseo/protocol/browser-proxy-status";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
+import type { PaseoInternalLinkTarget } from "@getpaseo/protocol/internal-link";
 import type { DesktopWindowChromeMode } from "./window/chrome.js";
 
 // This preload runs in Electron's sandbox and is tsc-compiled (not bundled), so it MUST
@@ -285,10 +286,7 @@ const desktopBridge = {
   },
   agentNavigation: {
     ready: () =>
-      ipcRenderer.invoke("paseo:agent-navigation:ready") as Promise<{
-        serverId: string;
-        agentId: string;
-      } | null>,
+      ipcRenderer.invoke("paseo:agent-navigation:ready") as Promise<PaseoInternalLinkTarget | null>,
   },
   events: {
     on: (event: string, handler: EventHandler): Promise<() => void> => {
@@ -410,6 +408,10 @@ const desktopBridge = {
   },
   opener: {
     openUrl: (url: string) => ipcRenderer.invoke("paseo:opener:openUrl", url),
+    listAllowedProtocols: () =>
+      ipcRenderer.invoke("paseo:opener:listAllowedProtocols") as Promise<string[]>,
+    resetAllowedProtocols: () =>
+      ipcRenderer.invoke("paseo:opener:resetAllowedProtocols") as Promise<void>,
   },
   editor: {
     listTargets: (input?: { workspacePath?: string }) =>

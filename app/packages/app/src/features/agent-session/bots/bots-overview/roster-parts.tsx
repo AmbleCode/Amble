@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import { Text, View } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
 import { MoreHorizontal, TriangleAlert, OctagonAlert } from "lucide-react-native";
@@ -14,9 +14,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { BotsProject } from "../model";
 import { useChordsStyles } from "../styles";
-import type { HubItem } from "./hub-model";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import type { HubItem, HubReason } from "./hub-model";
 import { hubStyles } from "./hub-styles";
 import { formatNextRun, type BotRowFacts } from "./row-facts-model";
+import { FactsRevealed } from "./row-highlight";
 
 const rowMenuIcon = <MoreHorizontal size={controlIconSize.sm} />;
 
@@ -96,6 +98,7 @@ function factsLine(t: BotsT, facts: BotRowFacts | undefined): string | null {
 }
 
 export function reasonText(t: BotsT, item: HubItem): string | null {
+  if (item.status?.note) return item.status.note;
   if (item.reason === "approval") return t("Waiting for your approval");
   if (item.reason === "failed") return t("Last run failed");
   if (item.reason === "working") return t("Working on it");
@@ -108,16 +111,14 @@ export function actionLabel(t: BotsT, item: HubItem): string {
   return t("Open");
 }
 
-/** A resting Bot's status, as text and an outlined dot, so it never relies on colour alone. */
-export function RestLine({ text }: { text: string }) {
-  return (
-    <View style={hubStyles.reasonLine}>
-      <View style={hubStyles.restDot} />
-      <Text style={hubStyles.reasonRest}>{text}</Text>
-    </View>
-  );
+/** The state the status icon draws for a reason, where no Bots list status says more. */
+export function hubStatusBucket(reason: HubReason): SidebarStateBucket | null {
+  if (reason === "approval") return "needs_input";
+  if (reason === "failed") return "failed";
+  return reason === "working" ? "running" : null;
 }
 
+/** What the status icon cannot say on its own, written out: an approval or a failed run. */
 export function ReasonLine({ item, text }: { item: HubItem; text: string }) {
   if (item.reason === "approval")
     return (
@@ -133,12 +134,9 @@ export function ReasonLine({ item, text }: { item: HubItem; text: string }) {
         <Text style={hubStyles.reasonFailed}>{text}</Text>
       </View>
     );
-  return (
-    <View style={hubStyles.reasonLine}>
-      <View style={hubStyles.pulse} />
-      <Text style={hubStyles.reasonWorking}>{text}</Text>
-    </View>
-  );
+  // Such as "Offline", which no icon says.
+  if (item.status?.note) return <Text style={hubStyles.reasonNote}>{text}</Text>;
+  return null;
 }
 
 function stopText(t: BotsT, stop: BotRowFacts["budgetStop"]): string | null {
@@ -152,13 +150,17 @@ function stopText(t: BotsT, stop: BotRowFacts["budgetStop"]): string | null {
 
 export function FactsText({ dotId, facts }: { dotId: string; facts?: BotRowFacts }) {
   const { t } = useBotsStrings();
+  const revealed = useContext(FactsRevealed);
   const stop = stopText(t, facts?.budgetStop ?? null);
   const text = [stop, factsLine(t, facts)].filter(Boolean).join(" · ") || null;
   if (!text) return null;
   const over = Boolean(facts?.cost?.overWarning) || Boolean(stop);
+  // A warning or a paused schedule never waits for a highlight. The rest keeps its line while
+  // hidden, so the list does not move under the pointer.
+  const shown = revealed || over || facts?.schedule.kind === "paused";
   return (
     <Text
-      style={over ? hubStyles.factsWarning : hubStyles.facts}
+      style={[over ? hubStyles.factsWarning : hubStyles.facts, !shown && hubStyles.factsAtRest]}
       numberOfLines={1}
       ellipsizeMode="tail"
       testID={`bot-facts-${dotId}`}

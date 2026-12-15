@@ -577,9 +577,11 @@ async function verifyEvaluateOnPageWithoutUnsafeEval(client, targetUrl) {
   }
 }
 
-async function createCallerAgent(daemonPort, workspaceId = workspaceIds[0]) {
+async function createCallerAgent(daemonPort, paseoHome, workspaceId = workspaceIds[0]) {
+  const localCredential = fs.readFileSync(path.join(paseoHome, "local-credential"), "utf8").trim();
   const transport = new StreamableHTTPClientTransport(
     new URL(`http://127.0.0.1:${daemonPort}/mcp/agents`),
+    { requestInit: { headers: { Authorization: `Bearer ${localCredential}` } } },
   );
   const client = await connectMcpClient(transport);
   try {
@@ -1553,7 +1555,7 @@ async function main() {
     }
     const { page, status } = await launchDesktop({ approveSeededPlugin: true });
     async function checkProfiles() {
-      const caller = await createCallerAgent(daemonPort);
+      const caller = await createCallerAgent(daemonPort, paseoHome);
       const profileClient = await connectBrowserToolClient(daemonPort, caller);
       const inspect = (expression) => evaluateDesktopWindow(inspectorPort, expression);
       try {
@@ -1606,6 +1608,7 @@ async function main() {
         url: target.url,
         artifactDir,
         externalOpenLog,
+        evaluateMain: (expression) => evaluateDesktopWindow(inspectorPort, expression),
       });
     const checkFocusIsolation = (browserClient, callerAgentId, typingAgent) =>
       runBrowserFocusIsolationRegression({
@@ -1655,7 +1658,7 @@ async function main() {
       return;
     }
     if (process.env.PASEO_DESKTOP_BROWSER_PERMISSIONS_ONLY === "1") {
-      const callerAgentId = await createCallerAgent(daemonPort);
+      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
       client = await connectBrowserToolClient(daemonPort, callerAgentId);
       const permissions = await checkPermissions(client);
       writeJson(path.join(artifactDir, "result.json"), { permissions });
@@ -1663,10 +1666,10 @@ async function main() {
       return;
     }
     if (process.env.PASEO_DESKTOP_BROWSER_FOCUS_ONLY === "1") {
-      const callerAgentId = await createCallerAgent(daemonPort);
+      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
       const typingAgent = {
         workspaceId: workspaceIds.at(-1),
-        agentId: await createCallerAgent(daemonPort, workspaceIds.at(-1)),
+        agentId: await createCallerAgent(daemonPort, paseoHome, workspaceIds.at(-1)),
       };
       client = await connectBrowserToolClient(daemonPort, callerAgentId);
       const focusIsolation = await checkFocusIsolation(client, callerAgentId, typingAgent);
@@ -1675,7 +1678,7 @@ async function main() {
       return;
     }
     if (process.env.PASEO_DESKTOP_WORKSPACE_SWITCHER_ONLY === "1") {
-      const callerAgentId = await createCallerAgent(daemonPort);
+      const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
       client = await connectBrowserToolClient(daemonPort, callerAgentId);
       const workspaceSwitcher = await runWorkspaceSwitcherDesktopRegression({
         page,
@@ -1715,10 +1718,10 @@ async function main() {
     const adaptiveTheme = await runAdaptiveThemeRegression(artifactDir);
     await runAppearanceFontSizeRegression(page);
 
-    const callerAgentId = await createCallerAgent(daemonPort);
+    const callerAgentId = await createCallerAgent(daemonPort, paseoHome);
     const typingAgent = {
       workspaceId: workspaceIds.at(-1),
-      agentId: await createCallerAgent(daemonPort, workspaceIds.at(-1)),
+      agentId: await createCallerAgent(daemonPort, paseoHome, workspaceIds.at(-1)),
     };
     client = await connectBrowserToolClient(daemonPort, callerAgentId);
     const report = await runRegression({

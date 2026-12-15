@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // POSIX-only: git worktree reuse fixtures
 /* eslint-disable max-nested-callbacks */
 import { execFileSync, spawnSync } from "node:child_process";

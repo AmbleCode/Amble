@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export const BUILTIN_PROVIDER_ICON_NAMES = [
   "antigravity",
   "claude",
@@ -11,7 +12,6 @@ export const BUILTIN_PROVIDER_ICON_NAMES = [
 ];
 
 export const ACP_PROVIDER_ICON_NAMES = [
-  "agoragentic-acp",
   "amp-acp",
   "auggie",
   "autohand",

@@ -12,6 +12,7 @@ import { createPaseoDaemon } from "./bootstrap.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "./test-utils/paseo-daemon.js";
 import { createTestAgentClients } from "./test-utils/fake-agent-client.js";
+import { readLocalCredential } from "./local-credential.js";
 import { deriveAgentMcpCapability } from "./agent/runtime-mcp-config.js";
 import { createAgentMcpSocketConfig } from "../features/agent-tools/agent-mcp-transport/index.js";
 
@@ -116,6 +117,32 @@ describe("/mcp/agents scoped capability (real route)", () => {
     expect((await post(daemon.port, "", "Bearer wrong")).status).toBe(401);
     expect((await post(daemon.port, "", `Bearer ${rootToken}`)).status).toBe(200);
     expect((await post(daemon.port, "", `Bearer ${PASSWORD}`)).status).toBe(200);
+  });
+
+  test("the local credential authenticates an unscoped URL and never a caller-named one", async () => {
+    const authorization = `Bearer ${readLocalCredential(daemon.paseoHome)!}`;
+    expect((await post(daemon.port, "", authorization)).status).toBe(200);
+    expect((await post(daemon.port, `?callerAgentId=${agentA}`, authorization)).status).toBe(401);
+  });
+});
+
+describe("/mcp/agents without a daemon password (real route)", () => {
+  let open: TestPaseoDaemon;
+
+  beforeAll(async () => {
+    open = await createTestPaseoDaemon({ agentClients: createTestAgentClients() });
+  }, 30_000);
+
+  afterAll(async () => {
+    await open?.close();
+  });
+
+  test("an agent cannot become the owner by dropping its caller id", async () => {
+    expect((await post(open.port, "", null)).status).toBe(401);
+    expect((await post(open.port, "", "Bearer wrong")).status).toBe(401);
+    expect((await post(open.port, "", open.mcpAuthorization(randomUUID()))).status).toBe(401);
+    const local = `Bearer ${readLocalCredential(open.paseoHome)!}`;
+    expect((await post(open.port, "", local)).status).toBe(200);
   });
 });
 

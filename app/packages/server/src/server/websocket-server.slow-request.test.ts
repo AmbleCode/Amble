@@ -32,6 +32,11 @@ test("diagnostic finalization failure cannot reject an already delivered request
   (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
     new Map();
   (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
+  (server as unknown as { activeInflightTrackers: Set<object> }).activeInflightTrackers = new Set();
+  (server as unknown as { monotonicNow: () => number }).monotonicNow = () => performance.now();
+  (server as unknown as { suspendGapDetector: { measureOverlap(): number } }).suspendGapDetector = {
+    measureOverlap: () => 0,
+  };
   await expect(
     server.dispatchSessionMessage(
       {},
@@ -51,7 +56,11 @@ test("diagnostic finalization failure cannot reject an already delivered request
       requestType: "daemon.get_status.request",
       durationMs: 900,
       phasesMs: {},
-      inflightRequests: 0,
+      // The request being reported counts itself (24c522171).
+      inflightRequests: 1,
+      inflightAtStart: 1,
+      daemonInflightRequests: 1,
+      daemonInflightAtStart: 1,
     },
     "ws_slow_request",
   );
@@ -95,6 +104,11 @@ test.each([100, 500, 900])(
     (server as unknown as { sessionInflightCounts: Map<object, number> }).sessionInflightCounts =
       new Map();
     (server as unknown as { daemonInflightRequests: number }).daemonInflightRequests = 0;
+    (server as unknown as { activeInflightTrackers: Set<object> }).activeInflightTrackers =
+      new Set();
+    (server as unknown as { monotonicNow: () => number }).monotonicNow = () => performance.now();
+    (server as unknown as { suspendGapDetector: { measureOverlap(): number } }).suspendGapDetector =
+      { measureOverlap: () => 0 };
     // The stall monitor is a class field; a bare prototype object has none.
     server.mainThreadActivity = { begin: () => () => {} };
     await server.dispatchSessionMessage(
@@ -126,7 +140,11 @@ test.each([100, 500, 900])(
         {
           requestType: "send_agent_message_request",
           durationMs: duration,
-          inflightRequests: 0,
+          // The request being reported counts itself (24c522171).
+          inflightRequests: 1,
+          inflightAtStart: 1,
+          daemonInflightRequests: 1,
+          daemonInflightAtStart: 1,
           phasesMs: { auth: 2, lookup: 2, provider: duration - 6, serialize: 2, delivery: 0 },
         },
         "ws_slow_request",

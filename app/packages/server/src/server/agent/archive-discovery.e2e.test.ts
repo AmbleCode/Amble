@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -11,6 +12,7 @@ import {
   AgentSnapshotPayloadSchema,
 } from "@getpaseo/protocol/messages";
 import { createTestPaseoDaemon } from "../test-utils/paseo-daemon.js";
+import { readLocalCredential } from "../local-credential.js";
 import { DaemonClient } from "../test-utils/daemon-client.js";
 import { createTestAgentClients } from "../test-utils/fake-agent-client.js";
 import { CodexAppServerAgentClient } from "./providers/codex-app-server-agent.js";
@@ -50,8 +52,11 @@ test.each(["codex", "claude"] as const)(
       StatusSchema.parse(await call("get_agent_status", { agentId })).snapshot;
     try {
       await client.connect();
+      const localToken = readLocalCredential(daemon.paseoHome);
       await mcp.connect(
-        new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`)),
+        new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${daemon.port}/mcp/agents`), {
+          requestInit: { headers: { Authorization: `Bearer ${localToken!}` } },
+        }),
       );
       const realModel = provider === "codex" ? "gpt-5.6-sol" : "haiku";
       const agent = await client.createAgent({

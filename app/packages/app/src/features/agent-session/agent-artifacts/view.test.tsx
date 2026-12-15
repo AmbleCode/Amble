@@ -330,6 +330,28 @@ describe("AgentArtifactsList", () => {
     );
   });
 
+  it("shows a calm no-longer-available row and does not open a deleted artifact", () => {
+    render(
+      <AgentArtifactsList
+        serverId={SERVER_ID}
+        buckets={projectAgentArtifacts({
+          files: [
+            {
+              id: "gone-1",
+              label: "gone.pdf",
+              mimeType: "application/pdf",
+              path: "/home/user/.paseo/uploads/chat-artifacts/gone.pdf",
+              unavailable: true,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText(/No longer available/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open Files gone.pdf" }));
+    expect(screen.queryByTestId("upload-sheet")).toBeNull();
+  });
+
   it("opens a file in the upload viewer and closes it again", () => {
     render(
       <AgentArtifactsList

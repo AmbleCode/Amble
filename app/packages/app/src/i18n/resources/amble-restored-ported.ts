@@ -189,8 +189,7 @@ export const enRestored = {
     refresh: "Refresh",
     retry: "Try again",
     opening: "Opening artifact…",
-    unavailable:
-      "This artifact is unavailable. Check the computer connection and project access, then try again. [ARTIFACT_UNAVAILABLE]",
+    unavailable: "This artifact is no longer available.",
     empty: "No artifacts in saved conversations yet",
     noMatches: "No artifacts match these filters",
     loading: "Looking through saved conversations…",
@@ -5946,8 +5945,7 @@ export const ruRestored = {
     refresh: "Refresh",
     retry: "Try again",
     opening: "Opening artifact…",
-    unavailable:
-      "This artifact is unavailable. Check the computer connection and project access, then try again. [ARTIFACT_UNAVAILABLE]",
+    unavailable: "This artifact is no longer available.",
     empty: "No artifacts in saved conversations yet",
     noMatches: "No artifacts match these filters",
     loading: "Looking through saved conversations…",

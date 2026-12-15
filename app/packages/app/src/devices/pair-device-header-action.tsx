@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { withUnistyles } from "react-native-unistyles";
 import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { requestAddDevice } from "@/features/pairing/pair-device";
 import type { Theme } from "@/styles/theme";
 import { PairDeviceSection } from "./pair-device-section";
 import { WaysToConnect } from "./ways-to-connect";
@@ -35,6 +37,11 @@ export function PairDeviceHeaderAction({ serverId }: { serverId: string }) {
   }, []);
   const handleOpenRelay = useCallback(() => setStep("relay"), []);
   const handleBackToWays = useCallback(() => setStep("ways"), []);
+  // The Devices page under this sheet owns Add a device.
+  const handleAddDevice = useCallback(() => {
+    setVisible(false);
+    requestAddDevice(serverId);
+  }, [serverId]);
 
   const header = useMemo<SheetHeader>(
     () =>
@@ -75,7 +82,11 @@ export function PairDeviceHeaderAction({ serverId }: { serverId: string }) {
         {step === "relay" ? (
           <PairDeviceSection serverId={serverId} onClose={handleClose} />
         ) : (
-          <WaysToConnect serverId={serverId} onOpenRelay={handleOpenRelay} />
+          <WaysToConnect
+            serverId={serverId}
+            onOpenRelay={handleOpenRelay}
+            onAddDevice={handleAddDevice}
+          />
         )}
       </AdaptiveModalSheet>
     </>

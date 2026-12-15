@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   createContext,
   useContext,
@@ -63,7 +64,7 @@ function LinkMenuHost({
   const open = useStableEvent((link: LinkMenuLink, point: Point) => {
     const subject = describeLink(link);
     if (!subject) return false;
-    if (subject.kind === "web") {
+    if (subject.kind === "link") {
       setOpened(subject);
     } else {
       // The menu opens on what the link says and settles on what the host finds.

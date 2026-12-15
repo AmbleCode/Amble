@@ -1,3 +1,4 @@
+import { getDesktopHost } from "@/desktop/host";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 
 /**
@@ -8,4 +9,18 @@ import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
  */
 export function usePairDeviceAccessAvailable(): boolean {
   return useLocalDaemonServerId() !== null;
+}
+
+/**
+ * Whether this install can show the Add a device sheet for a host: its own built-in host, or
+ * another one the desktop app is allowed to manage.
+ */
+export function useCanAddDevice(serverId: string): boolean {
+  const localServerId = useLocalDaemonServerId();
+  if (localServerId === null) return false;
+  return (
+    !serverId.trim() ||
+    serverId.trim() === localServerId ||
+    Boolean(getDesktopHost()?.remoteOwner?.manageHost)
+  );
 }

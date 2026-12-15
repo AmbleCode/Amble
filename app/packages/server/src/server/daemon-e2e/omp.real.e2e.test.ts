@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
@@ -457,6 +458,11 @@ describe("daemon E2E (real OMP)", () => {
             new URL(
               `http://127.0.0.1:${harness.daemon.port}/mcp/agents?callerAgentId=${parent.id}`,
             ),
+            {
+              requestInit: {
+                headers: { Authorization: harness.daemon.mcpAuthorization(parent.id) },
+              },
+            },
           ),
         );
         const response = await mcp.callTool({

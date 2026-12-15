@@ -692,6 +692,34 @@ export type AgentManagerEvent =
 
 export type AgentSubscriber = (event: AgentManagerEvent) => void;
 
+/**
+ * A chat's user-level lifecycle: its tab was closed on any device, archived, unarchived, or
+ * deleted. Runtime close for memory release is not a chat lifecycle event (see `closeAgent`).
+ */
+export type AgentLifecycleEvent =
+  | { type: "closed"; agentId: string }
+  | { type: "archived"; agentId: string }
+  | { type: "unarchived"; agentId: string }
+  | { type: "deleted"; agentId: string };
+
+export type AgentLifecycleListener = (event: AgentLifecycleEvent) => void | Promise<void>;
+
+function closesChatLabels(labels: Record<string, string>): boolean {
+  const raw = labels["lyre.chat.visibility"];
+  if (!raw || raw.length > 256) return false;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return (
+      value !== null &&
+      typeof value === "object" &&
+      "visible" in value &&
+      (value as { visible?: unknown }).visible === false
+    );
+  } catch {
+    return false;
+  }
+}
+
 export interface SubscribeOptions {
   agentId?: string;
   replayState?: boolean;
@@ -748,6 +776,15 @@ export type AgentAttentionCallback = (params: {
 }) => void;
 
 export type AgentArchivedCallback = (agentId: string) => Promise<void> | void;
+
+export interface ArchivedQueueBoundary {
+  /** Message IDs currently queued or awaiting startup purge for `agentId`. */
+  pendingIds(agentId: string): readonly string[];
+  /** Clears the recipient's durable queue on archive and reports whether storage succeeded. */
+  clearArchived(
+    agentId: string,
+  ): Promise<{ cleared: true } | { cleared: false; unclearedIds: readonly string[] }>;
+}
 
 interface LifecycleMutationTail {
   settled: Promise<void>;
@@ -1775,6 +1812,7 @@ export class AgentManager {
   private readonly labelWriteListeners = new Set<
     (agentId: string, labels: Record<string, string>) => void
   >();
+  private readonly lifecycleListeners = new Set<AgentLifecycleListener>();
   private botSlackToolProfileAuthority: (agentId: string) => Promise<boolean> = async () => false;
   private paseoToolCatalogFactory: PaseoToolCatalogFactory | null = null;
   private hasActiveVoiceTools: (agentId: string) => boolean = () => false;
@@ -1785,6 +1823,7 @@ export class AgentManager {
   private appendSystemPrompt: string;
   private onAgentAttention?: AgentAttentionCallback;
   private onAgentArchived?: AgentArchivedCallback;
+  private archivedQueueBoundary?: ArchivedQueueBoundary;
   private onWorkspaceStateMayHaveChanged?: (params: { cwd: string }) => void;
   private logger: Logger;
   private readonly rescueTimeouts: Required<AgentManagerRescueTimeouts>;
@@ -2114,6 +2153,22 @@ export class AgentManager {
       },
       { replayState: false },
     );
+  }
+
+  setArchivedQueueBoundary(boundary: ArchivedQueueBoundary): void {
+    this.archivedQueueBoundary = boundary;
+  }
+
+  /** Removes archived queue IDs whose durable queue rows were confirmed purged at startup. */
+  async removeArchivedQueueIds(agentId: string, ids: readonly string[]): Promise<void> {
+    if (!this.registry || !ids.length) return;
+    try {
+      await this.runLifecycleMutation(agentId, () =>
+        this.registry!.setArchivedQueueIds(agentId, ids, { mode: "remove" }),
+      );
+    } catch (error) {
+      this.logger.warn({ err: error, agentId }, "Could not remove purged archived queue ids");
+    }
   }
 
   /** A Bot chat that is about to be created, before it carries anything that says so. */
@@ -2448,6 +2503,29 @@ export class AgentManager {
   ): () => void {
     this.labelWriteListeners.add(listener);
     return () => this.labelWriteListeners.delete(listener);
+  }
+
+  /**
+   * The single owner of chat close, archive, unarchive and delete events. Every path that
+   * closes a chat tab, archives, restores or deletes a chat (live or stored, local or from
+   * another device) reports here exactly once.
+   */
+  subscribeAgentLifecycle(listener: AgentLifecycleListener): () => void {
+    this.lifecycleListeners.add(listener);
+    return () => this.lifecycleListeners.delete(listener);
+  }
+
+  private async emitAgentLifecycle(event: AgentLifecycleEvent): Promise<void> {
+    for (const listener of Array.from(this.lifecycleListeners)) {
+      try {
+        await listener(event);
+      } catch (error) {
+        this.logger.warn(
+          { err: error, agentId: event.agentId, event: event.type },
+          "Agent lifecycle listener failed",
+        );
+      }
+    }
   }
 
   /** Host composition supplies durable reservation authority before native creation. */
@@ -6121,9 +6199,10 @@ export class AgentManager {
     record: StoredAgentRecord,
     options: { archivedAt: string; updatedAt: string },
   ): Promise<ArchivedStoredAgentRecord> {
+    const pendingIds = this.archivedQueueBoundary?.pendingIds(record.id);
     const { restartRecovery: _restartRecovery, ...archivedRecord } = buildArchivedAgentRecord(
       record,
-      options,
+      { ...options, ...(pendingIds?.length ? { archivedQueueIds: pendingIds } : {}) },
     );
     await this.requireRegistry().upsert(archivedRecord);
     if (!record.archivedAt && !record.internal) {
@@ -6136,6 +6215,30 @@ export class AgentManager {
   }
 
   private async fireAgentArchived(agentId: string): Promise<void> {
+    const boundary = this.archivedQueueBoundary;
+    if (boundary) {
+      let cleared = false;
+      let unclearedIds: readonly string[] = [];
+      try {
+        const result = await boundary.clearArchived(agentId);
+        cleared = result.cleared;
+        if (!result.cleared) unclearedIds = result.unclearedIds;
+      } catch (error) {
+        this.logger.warn({ err: error, agentId }, "Could not clear archived agent's queue");
+      }
+      if (this.registry) {
+        try {
+          if (cleared) {
+            await this.registry.setArchivedQueueIds(agentId, undefined);
+          } else if (unclearedIds.length) {
+            await this.registry.setArchivedQueueIds(agentId, unclearedIds, { mode: "merge" });
+          }
+        } catch (error) {
+          this.logger.warn({ err: error, agentId }, "Could not persist archived queue ids");
+        }
+      }
+    }
+    await this.emitAgentLifecycle({ type: "archived", agentId });
     const callback = this.onAgentArchived;
     if (!callback) {
       return;
@@ -6944,6 +7047,7 @@ export class AgentManager {
       // Same publication archiveSnapshot makes, so a stored-only agent reappears for every client.
       this.dispatchStoredAgentState(nextRecord);
     }
+    await this.emitAgentLifecycle({ type: "unarchived", agentId });
     return true;
   }
 
@@ -6974,8 +7078,12 @@ export class AgentManager {
     await this.runLifecycleMutation(agentId, () =>
       this.updateAgentMetadataUnlocked(agentId, updates),
     );
-    if (updates.labels)
+    if (updates.labels) {
       for (const listener of this.labelWriteListeners) listener(agentId, updates.labels);
+      if (closesChatLabels(updates.labels)) {
+        await this.emitAgentLifecycle({ type: "closed", agentId });
+      }
+    }
   }
 
   private noteChatVisibilityDemand(agentId: string, labels?: Record<string, string>): void {
@@ -9956,6 +10064,7 @@ export class AgentManager {
     this.invalidateTimelineSnapshot(agentId);
     await this.discardRetainedAgentState(agentId);
     await this.agentStateDeletedListener?.(agentId);
+    await this.emitAgentLifecycle({ type: "deleted", agentId });
     await this.sentAttachmentArchive?.deleteAgent(agentId).catch((err: unknown) => {
       this.logger.warn({ err, agentId }, "Could not delete the copies of sent attachments");
     });
@@ -13032,11 +13141,17 @@ export class AgentManager {
         // A Manager runs the strict delegation-only profile, whatever the saved config carries.
         config: botsLaunch.config,
         agentId,
-        mcpBaseUrl: generalEnabled || voiceActive ? this.mcpBaseUrl : null,
+        // Internal one-shot sessions use no tools, so they get no tool server.
+        mcpBaseUrl:
+          storedConfig.internal !== true && (generalEnabled || voiceActive)
+            ? this.mcpBaseUrl
+            : null,
         mcpAuthToken: this.mcpAuthToken,
-        mcpSocketPath: this.shouldInjectRuntimeMcp(remoteModel, paseoToolPolicy)
-          ? this.mcpSocketPath
-          : null,
+        mcpSocketPath:
+          storedConfig.internal !== true &&
+          this.shouldInjectRuntimeMcp(remoteModel, paseoToolPolicy)
+            ? this.mcpSocketPath
+            : null,
       }),
     );
     const mcpProjection = projectMcpServers(launchConfig.mcpServers);

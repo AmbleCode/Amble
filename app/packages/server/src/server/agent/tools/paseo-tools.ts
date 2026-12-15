@@ -3460,9 +3460,7 @@ function createToolCatalog(
           );
       }
       function formatQueuedResponse(receipt: AgentMessageReceipt) {
-        void receipt.dispatched.catch(() => {
-          rejectNotification();
-        });
+        notification?.followDispatch(receipt.dispatched);
         return {
           content: [],
           structuredContent: {

@@ -75,6 +75,8 @@ vi.mock("react-i18next", () => ({
 vi.mock("lucide-react-native", () => ({
   X: () => null,
   ExternalLink: () => null,
+  TriangleAlert: () => null,
+  Check: () => null,
   Copy: () => null,
 }));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({

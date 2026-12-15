@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -190,6 +191,41 @@ describe("workspace labels", () => {
 
     deleted.unsubscribe();
     cycle.unsubscribe();
+    checkpoint.unsubscribe();
+  });
+
+  test("a recoloured label deleted before catch-up is removed from the client", async () => {
+    await labels.setAssignment({
+      workspaceId: "wks_one",
+      label: { name: "Blocked", color: "red" },
+      assigned: true,
+    });
+    const checkpoint = await labels.subscribe({ onChange: () => undefined });
+
+    await labels.update({ name: "Blocked", color: "amber" });
+    await labels.delete("Blocked");
+
+    const catchUp = await labels.subscribe({
+      cursor: {
+        generation: checkpoint.snapshot.sync.generation,
+        afterSeq: checkpoint.snapshot.sync.headSeq,
+      },
+      onChange: () => undefined,
+    });
+
+    // The client at the checkpoint holds the label; applying catch-up must leave none.
+    const client = new Map(
+      checkpoint.snapshot.labels.map((label) => [label.name.toLowerCase(), label]),
+    );
+    for (const removal of catchUp.snapshot.sync.removals) {
+      client.delete(removal.name.toLowerCase());
+    }
+    for (const label of catchUp.snapshot.labels) client.set(label.name.toLowerCase(), label);
+
+    expect(catchUp.snapshot.sync.mode).toBe("changes");
+    expect([...client.values()]).toEqual([]);
+
+    catchUp.unsubscribe();
     checkpoint.unsubscribe();
   });
 

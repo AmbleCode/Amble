@@ -9,6 +9,7 @@ import { createPaseoApi } from "@getpaseo/client";
 import { createHostClient, createHostChannelTransport } from "@getpaseo/client/node";
 import { createTestPaseoDaemon, type TestPaseoDaemon } from "../test-utils/paseo-daemon.js";
 import { connectComputerCode } from "../test-utils/computer-code-client.js";
+import { readLocalCredential } from "../local-credential.js";
 import type { HostDirectory } from "@getpaseo/protocol/hosts";
 import { parentAddressLabels } from "@getpaseo/protocol/agent-labels";
 import { connect as connectTcp, createServer as createTcpServer, type AddressInfo } from "node:net";
@@ -2111,7 +2112,9 @@ test(
     const mcp = new Client({ name: "human-mode-send", version: "1" });
     cleanup.push(() => mcp.close());
     await mcp.connect(
-      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`)),
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${a.port}/mcp/agents`), {
+        requestInit: { headers: { Authorization: `Bearer ${readLocalCredential(a.paseoHome)!}` } },
+      }),
     );
     const response = await mcp.callTool({
       name: "send_agent_prompt",

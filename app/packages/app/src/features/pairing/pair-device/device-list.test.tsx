@@ -15,6 +15,12 @@ const fixture = vi.hoisted(() => ({
   },
   client: null as object | null,
 }));
+// Switches jump to their end state, so no animation frame is left running after the test.
+vi.mock("react-native-reanimated", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-reanimated")>()),
+  withTiming: (value: unknown) => value,
+  withSpring: (value: unknown) => value,
+}));
 vi.mock("./owner-host-manager", () => ({ managePairedOwnerHost: fixture.manage }));
 vi.mock("@/features/pairing/client-identity/ui", () => ({ updateSavedPairings: async () => null }));
 vi.mock("@/features/account-billing/account/session/index", () => ({

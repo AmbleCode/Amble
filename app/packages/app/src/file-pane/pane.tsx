@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import { Download } from "lucide-react-native";
@@ -96,12 +97,16 @@ export function FilePane({
         <FilePanelLoading />
       </View>
     );
-  } else if (snapshot.status === "missing" || snapshot.status === "error") {
+  } else if (snapshot.status === "missing") {
+    body = (
+      <Text style={styles.mutedText} testID="workspace-file-unavailable">
+        {t("panels.file.notFound")}
+      </Text>
+    );
+  } else if (snapshot.status === "error") {
     body = (
       <>
-        <Text style={styles.errorText}>
-          {snapshot.status === "error" ? snapshot.error : t("panels.file.notFound")}
-        </Text>
+        <Text style={styles.errorText}>{snapshot.error}</Text>
         <Button variant="outline" onPress={handle.retry}>
           {t("common.actions.retry")}
         </Button>

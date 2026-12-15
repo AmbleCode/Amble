@@ -106,7 +106,7 @@ vi.mock("../studio-capabilities/local-session", () => ({
 vi.mock("../studio-capabilities/paired-session", () => ({
   createStudioPairedOwnerSessionFactory: vi.fn(),
 }));
-vi.mock("../../../app/src/features/app-development/app-preview/transport", () => ({
+vi.mock("../../../client/src/preview-transport", () => ({
   createHostedPreviewTransport: vi.fn(),
 }));
 vi.mock("../../../app/src/features/app-development/vscode-studio/capabilities/services", () => ({
