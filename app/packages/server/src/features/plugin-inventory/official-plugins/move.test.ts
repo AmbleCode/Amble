@@ -223,7 +223,7 @@ describe("moving a listed plugin to a newer pinned commit", () => {
     expect(preview).toMatchObject({ outcome: "update", target: { kind: "git", commit: pinned } });
     const [result] = await service.applyUpdates([preview!.proposal!]);
 
-    expect(result).toMatchObject({ outcome: "updated" });
+    expect(result?.outcome, JSON.stringify(result)).toBe("updated");
     const entry = store.get().plugins?.["amble-design"];
     expect(entry?.path).not.toBe(first);
     expect(entry?.enabled).toBe(true);
