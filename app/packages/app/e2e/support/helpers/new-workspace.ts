@@ -381,6 +381,13 @@ export async function submitNewWorkspaceEmpty(page: Page): Promise<void> {
     .getByTestId("message-input-root")
     .getByRole("button", { name: "Create" });
   await expect(createButton).toBeVisible({ timeout: 30_000 });
+  // After a full navigation the composer can render from cached state while the
+  // host socket is still reconnecting; Create then fails with "Host is not
+  // connected" and the page never leaves /new. Wait on the connection state.
+  await expect(page.getByRole("alert").filter({ hasText: "Host is not connected" })).toHaveCount(
+    0,
+    { timeout: 30_000 },
+  );
   await createButton.click();
 }
 
