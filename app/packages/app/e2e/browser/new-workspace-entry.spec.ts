@@ -241,9 +241,6 @@ test.describe("New workspace entry points", () => {
       await composer.fill(draftText);
       await expect(composer).toHaveValue(draftText);
 
-      // The reload draws the sidebar from the saved list before the computer answers. Archiving
-      // needs the connection, and without it the press only raises a "Host disconnected" toast.
-      await expect(page.getByRole("img", { name: "Connected" })).toBeVisible({ timeout: 30_000 });
       await clickArchiveWorkspaceMenuItem(page, rememberedProject.workspaceId);
       await expectWorkspaceAbsentFromSidebar(page, rememberedProject.workspaceId);
 

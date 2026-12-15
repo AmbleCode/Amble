@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Page } from "@playwright/test";
 import { getServerId } from "./server-id";
 import { projectEquivalenceViewKey } from "./project-view-key";
@@ -223,10 +224,21 @@ export async function expectWorkspaceListed(page: Page, name: string): Promise<v
 // The workspace row kebab and its menu items carry no web ARIA role, so the sidebar
 // suite addresses them by the stable test ids the app assigns per workspace — the same
 // convention the rename flow uses. The kebab only reveals on hover.
+/**
+ * After a reload the sidebar draws from the saved list before the computer answers. Archiving
+ * needs the connection; without it the press only raises a "Host disconnected" toast.
+ */
+export async function expectHostConnected(page: Page): Promise<void> {
+  const dot = page.getByTestId("sidebar-host-connection-status");
+  if ((await dot.count()) === 0) return;
+  await expect(dot.first()).toHaveAccessibleName("Connected", { timeout: 30_000 });
+}
+
 export async function clickArchiveWorkspaceMenuItem(
   page: Page,
   workspaceId: string,
 ): Promise<void> {
+  await expectHostConnected(page);
   const serverId = await openWorkspaceSidebarKebab(page, workspaceId);
   const archiveItem = page.getByTestId(`sidebar-workspace-menu-archive-${serverId}:${workspaceId}`);
   await expect(archiveItem).toBeVisible({ timeout: 10_000 });
