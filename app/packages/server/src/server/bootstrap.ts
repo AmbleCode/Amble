@@ -3856,6 +3856,9 @@ async function assemblePaseoDaemon({
     engine: streamEngineRegistry,
     planAllows: () => privatePreview.entitlement.allows(),
     logger,
+    // ADR-0165: off unless the owner turns it on; read live so turning it off ends control.
+    controlEnabled: () =>
+      daemonConfigStore.get().features?.remoteAccess?.agentDesktopControl?.enabled === true,
   });
   const syncStreamGrants = () => {
     streamGrants.revokeDevice("owner");

@@ -1958,6 +1958,7 @@ export class VoiceAssistantWebSocketServer {
   private streamRemoteAppFeature(): {
     streamRemoteApp?: true;
     streamWholeDesktop?: true;
+    agentDesktopControl?: true;
     streamAppDocumentLaunch?: true;
     projectToolDiscovery?: true;
   } {
@@ -1977,6 +1978,8 @@ export class VoiceAssistantWebSocketServer {
         ? { projectToolDiscovery: true as const }
         : {}),
       ...(this.wholeDesktop ? { streamWholeDesktop: true as const } : {}),
+      // ADR-0165: the host knows the control messages and switch; the engine is checked per use.
+      ...(this.wholeDesktop?.agentDesktop?.control ? { agentDesktopControl: true as const } : {}),
     };
   }
 
@@ -3785,6 +3788,8 @@ export class VoiceAssistantWebSocketServer {
         ...this.readHostState("computerUse", this.computerUse),
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3.
         ...(this.computerUse ? { computerControlStop: true } : {}),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6.
+        ...(this.computerUse && this.streamEngineRegistry ? { computerDesktopPreview: true } : {}),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3.
         ...(this.messageReactions ? { messageReactions: true } : {}),
         // COMPAT(agentMemory): added in v0.2.6, remove the gate after 2027-06-01.

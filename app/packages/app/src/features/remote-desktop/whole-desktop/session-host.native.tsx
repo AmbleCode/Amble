@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { Alert, AppState, BackHandler, Platform, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useHosts } from "@/runtime/host-runtime";
@@ -32,6 +32,8 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
     const current = useNativeDesktopSessions.getState().byHost[session.serverId];
     if (!current?.visible || current.generation !== session.generation) return;
     hide(session.serverId);
+    // Watching an agent ends with leaving: nothing keeps capturing behind the chat.
+    if (session.watchAgentId) stop(session.serverId, session.generation);
     if (canReturnToDesktopAgent(session.serverId, session.returnTarget) && session.returnTarget) {
       const target = session.returnTarget;
       useWorkspaceLayoutStore
@@ -47,7 +49,19 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
     } else {
       router.replace("/open-project");
     }
-  }, [hide, router, session.serverId, session.generation, session.returnTarget]);
+  }, [
+    hide,
+    stop,
+    router,
+    session.serverId,
+    session.generation,
+    session.returnTarget,
+    session.watchAgentId,
+  ]);
+  const watch = useMemo(
+    () => (session.watchAgentId ? { agentId: session.watchAgentId, onBack } : undefined),
+    [onBack, session.watchAgentId],
+  );
   const returnFromAndroidBack = useStableEvent(onBack);
   useEffect(() => {
     if (Platform.OS !== "android") return;
@@ -109,6 +123,7 @@ function SessionView({ session }: { session: NativeDesktopSession }) {
           onStop={onStop}
           onSessionOpen={onSessionOpen}
           onSessionEnded={onSessionEnded}
+          watch={watch}
         />
       </HostIdlePreview>
     </View>

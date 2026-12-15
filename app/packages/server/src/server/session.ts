@@ -695,7 +695,10 @@ import {
   isCleanRewindRefusal,
   type RewindApplyProgress,
 } from "../features/agent-session/safe-rewind/index.js";
-import { ComputerControlSession } from "../features/safety/computer-use/index.js";
+import {
+  ComputerControlSession,
+  type DesktopPreviewSource,
+} from "../features/safety/computer-use/index.js";
 import { MessageReactionsSession } from "../features/agent-session/message-reactions/index.js";
 import { ChatArtifactsSession } from "../features/agent-session/chat-artifacts/index.js";
 import { FileCheckpoints } from "./file-explorer/checkpoints.js";
@@ -2478,6 +2481,7 @@ export class Session {
       canRead: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.read"),
       canWrite: () => !this.isCleanedUp && this.authorization.allowsPermission("workspace.write"),
       agentExists: (agentId) => !!agentManager.getAgent(agentId),
+      preview: this.createDesktopPreviewSource(options.streamEngineRegistry),
       emitForSource: (message, source) => this.emitForSource(message, source),
     });
     this.hostMemorySession = new HostMemorySession({
@@ -4935,6 +4939,24 @@ export class Session {
         : this.authorization.allowsPermission("workspace.read")) &&
       this.desktopManageAllowed()
     );
+  }
+
+  /**
+   * The computer-use live preview shows the same pixels as Remote Desktop, so it asks Remote
+   * Desktop's questions. It is stricter on the lock screen: no picture of a locked computer.
+   */
+  private createDesktopPreviewSource(
+    engine: SessionOptions["streamEngineRegistry"],
+  ): DesktopPreviewSource | undefined {
+    if (!engine) return undefined;
+    return {
+      engine,
+      allowed: (source) =>
+        this.desktopViewingAllowed() &&
+        source !== undefined &&
+        this.desktopRelayAllowed?.(source) !== false,
+      locked: () => this.lockedHost?.state().locked === true,
+    };
   }
 
   private createWholeDesktopSession(
@@ -16240,6 +16262,7 @@ export class Session {
           has(CLIENT_CAPS.appActionPolicy),
           has(CLIENT_CAPS.desktopControlPolicy),
           has(CLIENT_CAPS.fileTransfer),
+          has(CLIENT_CAPS.agentDesktopControlPolicy),
         ),
         has(CLIENT_CAPS.speechSettingsConfig),
       ),

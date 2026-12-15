@@ -33,6 +33,7 @@ import type {
   StreamVideoPreference,
 } from "@getpaseo/protocol/remote-desktop";
 import { StreamWindowSizeRequestSchema } from "@getpaseo/protocol/remote-desktop";
+import type { AgentInput, AgentInputOperation, AgentInputOutcome } from "./agent-input.js";
 
 /**
  * Amble-native host engine (Phase B, primary path). Lives in the Electron main
@@ -129,6 +130,8 @@ export interface DesktopStreamEngineOptions {
   /** Final local lock and permission check before a still is taken. False reports "locked". */
   stillAllowed?: (sourceId: string) => boolean;
   pipeline: StreamCapturePipeline;
+  /** ADR-0165: agent input. A viewer's input always takes a screen back from an agent. */
+  agentInput?: AgentInput;
   /** COMPAT(streamIce): added 2026-09-21; published with each opened session. */
   iceServers?: readonly StreamIceServer[];
   /**
@@ -381,6 +384,22 @@ export class DesktopStreamEngine implements StreamEngineHost {
     return this.sessions.get(sessionId)?.deviceId ?? null;
   }
 
+  agentInput(
+    sourceId: string,
+    operation: AgentInputOperation,
+    events?: readonly StreamInputEvent[],
+  ): Promise<AgentInputOutcome> {
+    const agentInput = this.options.agentInput;
+    if (!agentInput || this.closed)
+      return Promise.resolve({ status: "refused", reason: "unavailable" });
+    return agentInput.handle(sourceId, operation, events);
+  }
+
+  /** The bridge is gone, so nothing can release what an agent holds: end every agent session. */
+  closeAgentInput(): void {
+    this.options.agentInput?.close();
+  }
+
   sendInput(
     sessionId: string,
     event: StreamInputEvent,
@@ -390,6 +409,8 @@ export class DesktopStreamEngine implements StreamEngineHost {
     if (!session || session.closing || this.revokedDevices.has(session.deviceId))
       return denied("STREAM_REVOKED");
     if (session.grant !== "control") return denied("STREAM_INPUT_DENIED");
+    // A person wins, even when this particular event is then refused (ADR-0165 decision 5).
+    this.options.agentInput?.humanInput();
     if (this.options.inputAllowed?.(session.sourceId, allowLockedDesktop) === false)
       return denied("STREAM_INPUT_DENIED");
     if (!session.handle) return denied("STREAM_UNAVAILABLE");
@@ -546,6 +567,7 @@ export class DesktopStreamEngine implements StreamEngineHost {
   async close(): Promise<void> {
     if (this.closed) return;
     this.closed = true;
+    this.options.agentInput?.close();
     const stops: Promise<void>[] = [];
     for (const session of Array.from(this.sessions.values())) {
       stops.push(this.releaseSession(session));

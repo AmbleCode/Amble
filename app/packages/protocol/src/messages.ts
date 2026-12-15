@@ -175,6 +175,8 @@ import {
 import {
   ComputerControlGetRequestSchema,
   ComputerControlGetResponseSchema,
+  ComputerControlPreviewRequestSchema,
+  ComputerControlPreviewResponseSchema,
   ComputerControlStopRequestSchema,
   ComputerControlStopResponseSchema,
 } from "./computer-control.js";
@@ -533,10 +535,13 @@ import {
   StreamEngineResizeRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
+  StreamEngineAgentInputRequestSchema,
   StreamEngineInputResponseSchema,
   StreamEngineResizeResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
+  StreamEngineAgentInputResponseSchema,
+  StreamEngineAgentInputHeldSchema,
   StreamEngineOpenRequestSchema,
   StreamEngineOpenResponseSchema,
   StreamEngineRegisterRequestSchema,
@@ -3291,6 +3296,8 @@ export const GetDaemonConfigRequestMessageSchema = z.object({
   includeHostWakePolicy: z.boolean().optional(),
   includeAppActionPolicy: z.boolean().optional(),
   includeDesktopControlPolicy: z.boolean().optional(),
+  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
+  includeAgentDesktopControlPolicy: z.boolean().optional(),
   // COMPAT(fileTransfer): older clients strictly parse remoteAccess.
   includeFileTransferPolicy: z.boolean().optional(),
 });
@@ -3302,6 +3309,8 @@ export const SetDaemonConfigRequestMessageSchema = z.object({
   includeHostWakePolicy: z.boolean().optional(),
   includeAppActionPolicy: z.boolean().optional(),
   includeDesktopControlPolicy: z.boolean().optional(),
+  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
+  includeAgentDesktopControlPolicy: z.boolean().optional(),
   // COMPAT(fileTransfer): older clients strictly parse remoteAccess.
   includeFileTransferPolicy: z.boolean().optional(),
 });
@@ -5529,6 +5538,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   StreamEngineResizeResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
+  StreamEngineAgentInputResponseSchema,
+  StreamEngineAgentInputHeldSchema,
   StreamEngineEndedMessageSchema,
   StreamEngineSignalMessageSchema,
   StreamEngineVirtualCreateResponseSchema,
@@ -5947,6 +5958,7 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   WatchLiveRuntimeRemoveRequestSchema,
   ComputerControlGetRequestSchema,
   ComputerControlStopRequestSchema,
+  ComputerControlPreviewRequestSchema,
   MessageReactionsGetRequestSchema,
   MessageReactionsSetRequestSchema,
   ChatArtifactsListRequestSchema,
@@ -6827,6 +6839,9 @@ export const ServerInfoStatusPayloadSchema = z
         // thresholds. Older hosts reject the config field, so clients gate edits.
         appActionPolicy: z.boolean().optional(),
         desktopControlPolicy: z.boolean().optional(),
+        // COMPAT(agentDesktopControl): added in Amble 0.2.7. The host has the agent desktop
+        // control switch and answers the control actions of stream.desktop.agent.request.
+        agentDesktopControl: z.boolean().optional(),
         shareAppAllowed: z.boolean().optional(),
         publishAllowed: z.boolean().optional(),
         // COMPAT(uploadDownload): added 2026-09-19. Advertise when the host can
@@ -6952,6 +6967,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(computerControlStop, ADR-0401): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host answers computer.control.* requests.
         computerControlStop: z.boolean().optional(),
+        // COMPAT(computerDesktopPreview): added in Amble 0.2.6, remove gate once the host floor
+        // includes it. The host answers computer.control.preview.request.
+        computerDesktopPreview: z.boolean().optional(),
         // COMPAT(messageReactions, ADR-0361): added in Amble 0.2.3, remove gate once the host
         // floor includes it. The host stores chat reactions and tells the agent about them.
         messageReactions: z.boolean().optional(),
@@ -11277,6 +11295,7 @@ type SessionOutboundMessageOptions = [
   typeof StreamEngineResizeRequestSchema,
   typeof StreamEngineClipboardRequestSchema,
   typeof StreamEngineSnapshotRequestSchema,
+  typeof StreamEngineAgentInputRequestSchema,
   typeof StreamEngineSignalMessageSchema,
   typeof StreamEngineVirtualCreateRequestSchema,
   typeof StreamEngineVirtualRemoveRequestSchema,
@@ -11716,6 +11735,7 @@ type SessionOutboundMessageOptions = [
   typeof WatchLiveRuntimeRemoveResponseSchema,
   typeof ComputerControlGetResponseSchema,
   typeof ComputerControlStopResponseSchema,
+  typeof ComputerControlPreviewResponseSchema,
   typeof MessageReactionsGetResponseSchema,
   typeof MessageReactionsSetResponseSchema,
   typeof ChatArtifactsListResponseSchema,
@@ -11937,6 +11957,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   StreamEngineResizeRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
+  StreamEngineAgentInputRequestSchema,
   StreamEngineSignalMessageSchema,
   StreamEngineVirtualCreateRequestSchema,
   StreamEngineVirtualRemoveRequestSchema,
@@ -12377,6 +12398,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   WatchLiveRuntimeRemoveResponseSchema,
   ComputerControlGetResponseSchema,
   ComputerControlStopResponseSchema,
+  ComputerControlPreviewResponseSchema,
   MessageReactionsGetResponseSchema,
   MessageReactionsSetResponseSchema,
   ChatArtifactsListResponseSchema,

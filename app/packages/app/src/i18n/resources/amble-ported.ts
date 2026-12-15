@@ -22,6 +22,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { agentDesktopPreviewResources } from "./agent-desktop-preview";
 import { browserAgentAccessResources } from "./browser-agent-access";
 import { browserPressGuardResources } from "./browser-press-guard";
 import { browserPageResources } from "./browser-page";
@@ -60,6 +61,7 @@ export const enPorted = {
   botsLearning: botsLearningResources["en"],
   botsTeach: botsTeachResources["en"],
   agentBrowserPreview: agentBrowserPreviewResources["en"],
+  agentDesktopPreview: agentDesktopPreviewResources["en"],
   browserAgentAccess: browserAgentAccessResources["en"],
   browserPressGuard: browserPressGuardResources["en"],
   browserPage: browserPageResources["en"],

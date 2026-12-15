@@ -2,16 +2,25 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Page } from "@playwright/test";
-import { test, expect } from "../support/fixtures";
+import { test, expect as baseExpect } from "../support/fixtures";
 import { gotoWorkspace } from "../support/helpers/launcher";
 import { allowGithubPanel, installGithubPanel } from "../support/helpers/github-panel";
 import { seedWorkspace } from "../support/helpers/seed-client";
 import { ensureExplorerSidebar, explorerSidebar } from "../support/helpers/workspace-tabs";
 
+// The worktree, Changes and Git tools lists are read through the host's repository authority
+// checks, which run about 300 Git commands for a two-worktree list (10 to 14 s on a Windows
+// laptop). Give each assertion in this file the time that read needs.
+const expect = baseExpect.configure({ timeout: 45_000 });
+
 // On a phone the Explorer covers the main pane, which stays mounted beneath it. A GitHub tab moved
 // to the main pane is then a second panel behind the one the person is using.
+let panelInMainPane = false;
 function repositoryPanel(page: Page) {
-  const scope = (page.viewportSize()?.width ?? Infinity) < 600 ? explorerSidebar(page) : page;
+  const scope =
+    (page.viewportSize()?.width ?? Infinity) < 600 && !panelInMainPane
+      ? explorerSidebar(page)
+      : page;
   return scope.getByTestId("repository-panel").filter({ visible: true });
 }
 /** The Explorer starts without a GitHub tab. Its tab menu adds one, which the workspace keeps. */
@@ -841,7 +850,10 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("narrow-history-dark.png") });
     await page.setViewportSize({ width: 390, height: 844 });
-    await openRepository(page);
+    // The tab was moved to the main pane, and it keeps the search. Opening the Explorer here would
+    // add a second GitHub tab with its own, empty search.
+    panelInMainPane = true;
+    await expect(repositoryPanel(page)).toBeVisible();
     await expect(
       repositoryPanel(page).getByTestId("repository-section-history").filter({ visible: true }),
     ).toBeInViewport({ ratio: 1 });
@@ -872,7 +884,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
     );
     await compactHelp.getByTestId("repository-help-close").click();
     await page.reload();
-    await openRepository(page);
+    await expect(repositoryPanel(page)).toBeVisible();
     await expect(search).toHaveValue("Initial");
     await history.getByRole("button", { name: "Open commit", exact: true }).click();
     await expect(page.getByTestId("commit-diff-panel").filter({ visible: true })).toBeVisible();
@@ -881,6 +893,7 @@ test("GitHub integrates pull requests, history, branches, worktrees and retained
       page.getByTestId("workspace-explorer-sidebar").filter({ visible: true }),
     ).toHaveCount(0);
   } finally {
+    panelInMainPane = false;
     if (worktreeId) await workspace.client.archiveWorkspace(worktreeId);
     await workspace.cleanup();
   }
@@ -1043,7 +1056,18 @@ for (const theme of ["dark", "light"] as const) {
           path: testInfo.outputPath(`compact-changes-${theme}-${width}.png`),
         });
       }
-      await repositoryPanel(page).getByRole("button", { name: "‹ All files", exact: true }).click();
+      // The diff opened above is in the panel moved to the main pane. This panel is the Explorer's
+      // own, so it shows the file list unless a diff was carried over; open one, then go back.
+      const allFiles = repositoryPanel(page).getByRole("button", {
+        name: "‹ All files",
+        exact: true,
+      });
+      const changedFile = repositoryPanel(page).getByTestId(
+        `git-tools-file-working-${changedPath}`,
+      );
+      await expect(allFiles.or(changedFile)).toBeVisible();
+      if ((await allFiles.count()) === 0) await changedFile.click();
+      await allFiles.click();
       await expect(
         repositoryPanel(page).getByTestId(`git-tools-file-working-${changedPath}`),
       ).toBeVisible();
