@@ -11,7 +11,7 @@ const bridge = vi.hoisted(() => ({
     html: string,
     options?: { network?: boolean },
   ) => Promise<{ url: string; partition: string } | null>,
-  release: vi.fn(async () => {}),
+  release: vi.fn(async (_url: string) => {}),
 }));
 vi.mock("@/desktop/host", () => {
   // One object: the hook's effect depends on it, and a new one each render would loop.
