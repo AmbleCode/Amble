@@ -242,9 +242,10 @@ test("a device may route to a saved computer through this one with its own autho
   const ownerRemote = await owner.paseo.hosts.client(serverId);
   expect((await ownerRemote.workspaces.list()).entries).toEqual([]);
   // A routed session is one hop only: it may not pass through to another computer.
-  await expect(remote.hosts.client(serverId)).rejects.toMatchObject({
-    code: "unsupported_capability",
-  });
+  // Asking a routed session for the computer it already reaches is that same session, not a new hop.
+  const same = await remote.hosts.client(serverId);
+  expect((await same.workspaces.list()).entries).toEqual([]);
+  await same.dispose();
   await expect(remote.hosts.client(directory.self.serverId)).rejects.toMatchObject({
     code: "unsupported_capability",
   });
