@@ -32,6 +32,17 @@ interface Registry {
   unregisterWebContents(webContentsId: number): void;
 }
 
+function sameScope(
+  registered: { serverId: string; workspaceId: string } | null,
+  requested: { serverId: string; workspaceId: string },
+): boolean {
+  return (
+    registered !== null &&
+    registered.serverId === requested.serverId &&
+    registered.workspaceId === requested.workspaceId
+  );
+}
+
 interface PendingSwitch {
   owner: number;
   request: Preparation;
@@ -117,8 +128,9 @@ export function createBrowserProfileGuestSwitches<Event>(options: {
         )
           return fail();
         if (previousWebContentsId !== null) {
-          const scope = options.registry.getScope(browserId);
-          if (scope?.serverId !== serverId || scope.workspaceId !== workspaceId) return fail();
+          if (!sameScope(options.registry.getScope(browserId), { serverId, workspaceId })) {
+            return fail();
+          }
           options.validateOrdinaryGuest(event, {
             browserId,
             serverId,
