@@ -800,6 +800,7 @@ function deviceSizeIdForViewport(viewport: BrowserViewport): DeviceSizeId | null
 
 function acquirePartitionedWebview(input: {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   partition: string;
   initialUrl: string;
@@ -817,6 +818,7 @@ function acquirePartitionedWebview(input: {
   const webview = document.createElement("webview") as ElectronWebview;
   prepareBrowserWebview(webview, {
     browserId: input.browserId,
+    serverId: input.serverId,
     workspaceId: input.workspaceId,
     initialUrl: input.initialUrl,
     partition: input.partition,
@@ -1683,6 +1685,7 @@ export function BrowserPane({
       );
       const webview = acquirePartitionedWebview({
         browserId,
+        serverId,
         workspaceId,
         partition: resolvedPartition ?? activePartition,
         initialUrl: initialUnsafeNavigationMessage ? "about:blank" : currentUrl,
@@ -1888,7 +1891,7 @@ export function BrowserPane({
       cleanupGuest();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePartition, browserId, onFocusPane, workspaceId, guestRevision]);
+  }, [activePartition, browserId, onFocusPane, serverId, workspaceId, guestRevision]);
 
   useEffect(() => {
     const guest = webviewRef.current;
@@ -2787,6 +2790,7 @@ export function BrowserPane({
       replaceGuest: async (profile: BrowserIdentity, isCurrent) => {
         await replaceResidentBrowserProfile({
           browserId,
+          serverId,
           workspaceId,
           url: browserRef.current?.url ?? initialUrlRef.current,
           profile,

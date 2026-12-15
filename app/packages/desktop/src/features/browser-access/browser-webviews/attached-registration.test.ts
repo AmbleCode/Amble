@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import { readAttachedBrowserInput } from "./attached-registration.js";
 import { getPaseoBrowserIdForWebContents, registerAttachedPaseoBrowser } from "./index.js";
 
-// The three fields app/packages/app/src/desktop/browser/resident-webviews.ts sends on did-attach.
-const FROM_APP_PAGE = { browserId: "browser-1", workspaceId: "workspace-1", webContentsId: 41 };
+// The four fields app/packages/app/src/desktop/browser/resident-webviews.ts sends on did-attach.
+const FROM_APP_PAGE = {
+  browserId: "browser-1",
+  serverId: "server-1",
+  workspaceId: "workspace-1",
+  webContentsId: 41,
+};
 
 describe("registering an Amble browser tab", () => {
   it("registers a tab from exactly what the app page sends", () => {
@@ -34,6 +39,7 @@ describe("registering an Amble browser tab", () => {
     null,
     {},
     { ...FROM_APP_PAGE, browserId: " " },
+    { ...FROM_APP_PAGE, serverId: undefined },
     { ...FROM_APP_PAGE, workspaceId: undefined },
     { ...FROM_APP_PAGE, webContentsId: -1 },
   ])("rejects a malformed registration %#", (input) => {

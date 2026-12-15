@@ -10,6 +10,7 @@ const requestSchema = z.discriminatedUnion("action", [
     action: z.literal("prepare"),
     token,
     browserId: id,
+    serverId: id,
     workspaceId: id,
     webContentsId: contentsId,
     previousWebContentsId: contentsId.nullable(),
@@ -21,12 +22,13 @@ const requestSchema = z.discriminatedUnion("action", [
 type Preparation = Extract<BrowserProfileGuestSwitchRequest, { action: "prepare" }>;
 interface GuestRegistration {
   browserId: string;
+  serverId: string;
   workspaceId: string;
   webContentsId: number;
 }
 interface Registry {
   getWebContentsIdForBrowserInHostWindow(hostId: number, browserId: string): number | null;
-  getWorkspaceId(browserId: string): string | null;
+  getScope(browserId: string): { serverId: string; workspaceId: string } | null;
   unregisterWebContents(webContentsId: number): void;
 }
 
@@ -76,12 +78,18 @@ export function createBrowserProfileGuestSwitches<Event>(options: {
       cancelled.set(requestToken, now() + 60_000);
       return;
     }
-    const { browserId, workspaceId, webContentsId, previousWebContentsId } = transaction.request;
+    const { browserId, serverId, workspaceId, webContentsId, previousWebContentsId } =
+      transaction.request;
     const current = options.registry.getWebContentsIdForBrowserInHostWindow(owner, browserId);
     if (transaction.committed && current === webContentsId) {
       if (previousWebContentsId === null) options.registry.unregisterWebContents(webContentsId);
       else {
-        const previous = { browserId, workspaceId, webContentsId: previousWebContentsId };
+        const previous = {
+          browserId,
+          serverId,
+          workspaceId,
+          webContentsId: previousWebContentsId,
+        };
         options.validateOrdinaryGuest(event, previous);
         options.registerOrdinaryGuest(event, previous);
       }
@@ -102,16 +110,18 @@ export function createBrowserProfileGuestSwitches<Event>(options: {
           pending.size + cancelled.size >= 128
         )
           return fail();
-        const { browserId, workspaceId, previousWebContentsId } = request;
+        const { browserId, serverId, workspaceId, previousWebContentsId } = request;
         if (
           options.registry.getWebContentsIdForBrowserInHostWindow(caller.id, browserId) !==
           previousWebContentsId
         )
           return fail();
         if (previousWebContentsId !== null) {
-          if (options.registry.getWorkspaceId(browserId) !== workspaceId) return fail();
+          const scope = options.registry.getScope(browserId);
+          if (scope?.serverId !== serverId || scope.workspaceId !== workspaceId) return fail();
           options.validateOrdinaryGuest(event, {
             browserId,
+            serverId,
             workspaceId,
             webContentsId: previousWebContentsId,
           });

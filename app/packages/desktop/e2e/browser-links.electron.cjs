@@ -93,6 +93,7 @@ async function main() {
   // Exactly what the app page sends when the webview attaches.
   const registration = attached.readAttachedBrowserInput({
     browserId: "browser-1",
+    serverId: "server-1",
     workspaceId: "workspace-1",
     webContentsId: guest.id,
   });
