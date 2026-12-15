@@ -38,6 +38,7 @@ import type {
 } from "@/runtime/replica-cache";
 import type { TurnLivenessTransition } from "@/timeline/turn-liveness";
 import { trustedDirectoryCheckpoint } from "@/features/workspaces/directory-cache-trust";
+import { traceDirectory } from "@/runtime/directory-trace";
 
 type FetchAgentsPayload = Awaited<ReturnType<DaemonClient["fetchAgents"]>>;
 type FetchWorkspacesPayload = Awaited<ReturnType<DaemonClient["fetchWorkspaces"]>>;
@@ -127,7 +128,13 @@ function applyWorkspaceSnapshotPage(
   payload: Awaited<ReturnType<DaemonClient["fetchWorkspaces"]>>,
   firstPage: boolean,
 ): void {
-  if (firstPage && payload.sync?.mode !== "changes") snapshot.workspaces.clear();
+  if (firstPage && payload.sync?.mode !== "changes") {
+    traceDirectory("snapshot replaces workspaces", {
+      before: Array.from(snapshot.workspaces.keys()),
+      returned: payload.entries.map((entry) => entry.id),
+    });
+    snapshot.workspaces.clear();
+  }
   if (firstPage) (snapshot.syncModes ??= {}).workspaces = payload.sync?.mode ?? "snapshot";
   for (const entry of payload.entries) {
     const workspace = normalizeWorkspaceDescriptor(entry);
@@ -136,6 +143,7 @@ function applyWorkspaceSnapshotPage(
     (snapshot.touchedProjectIds ??= new Set()).add(workspace.projectId);
   }
   for (const removal of payload.sync?.removals ?? []) {
+    traceDirectory("sync removal", { id: removal.id, mode: payload.sync?.mode });
     snapshot.workspaces.delete(removal.id);
     (snapshot.touchedWorkspaceIds ??= new Set()).add(removal.id);
   }
