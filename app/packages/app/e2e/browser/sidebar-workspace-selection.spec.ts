@@ -107,8 +107,9 @@ async function exerciseClickMatrix(page: Page, rows: readonly Locator[]) {
 }
 
 /**
- * On the docked sidebar a plain mouse-down opens the row at once, as Cmd+1/2/3 does, while
- * right-click and the buttons inside the row leave the open workspace alone.
+ * On the docked sidebar a row that can be dragged beside the open workspace opens on release, so a
+ * press that becomes a drag does not swap the workspace first; right-click and the buttons inside
+ * the row leave the open workspace alone.
  */
 async function exerciseMouseDownOpen(page: Page, rows: readonly Locator[]) {
   const [first, second, third] = rows;
@@ -134,15 +135,16 @@ async function exerciseMouseDownOpen(page: Page, rows: readonly Locator[]) {
   await page.keyboard.press("Escape");
   await expect(third).toHaveAttribute("aria-selected", "false");
 
-  // Left-button down opens the row while the button is still held, and the release adds nothing.
+  // Left-button down on a row that is the open-beside drag source waits for the release to open it.
   await second.hover();
   await page.mouse.down();
-  await expect(second).toHaveAttribute("aria-selected", "true");
-  await expect(first).toHaveAttribute("aria-selected", "false");
-  const openedUrl = page.url();
+  await expect(second).toHaveAttribute("aria-selected", "false");
+  await expect(first).toHaveAttribute("aria-selected", "true");
+  const urlBeforeRelease = page.url();
   await page.mouse.up();
   await expect(second).toHaveAttribute("aria-selected", "true");
-  expect(page.url()).toBe(openedUrl);
+  await expect(first).toHaveAttribute("aria-selected", "false");
+  expect(page.url()).not.toBe(urlBeforeRelease);
 }
 
 test.describe("sidebar workspace selection clicks", () => {
