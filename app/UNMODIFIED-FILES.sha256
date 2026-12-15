@@ -2842,6 +2842,7 @@ a4e0d92658ee5c27c83615923d181b96d0fd51112349b837f7c08b7beb37a6ae  app/packages/d
 7cf53af2d4f13254f60dd00d9e2265ca563dc105dad7cb3c9b78980d023a6797  app/packages/desktop/src/features/browser-proxy/internal/tunnel-transport.ts
 874d402f5b3286d4e56bf1c5c4ff626d7619c50fe11ca40d6e8f75f9b75cea8e  app/packages/desktop/src/features/react-devtools.ts
 27e5c55a808dd8a66aca7ea1883872958eeed79c25fc13c146c9c1906521c4fe  app/packages/desktop/src/features/stamped-icon.test.ts
+2ed8205ff13efef39814a74e2f4d0d20386b6d5b0d9f2ed9076af46fb0369e33  app/packages/desktop/src/installer-process-detection.test.ts
 02e66d4eccc35f803d1d766872849ad41fe22332d90e82a94033dcd8e556d9d5  app/packages/desktop/src/integrations/cli-install/index.ts
 ee5ff3384370ea294b35049c247002ef68e7750d1c0fa9985cba5c26a0537290  app/packages/desktop/src/integrations/cli-install/path.test.ts
 4ebeb29be89d2d70c841b80f5fc71fc70a599085dae9cff22a0c6c3a9ba7b1a6  app/packages/desktop/src/integrations/legacy-skill-selection.test.ts
