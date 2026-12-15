@@ -28,6 +28,7 @@ export function holdLatestArchivedWorkspaces(input: {
 }): HeldArchivedWorkspaces {
   const taken: ArchivedWorkspace[] = [];
   const waiting: ArchiveListingHost[] = [];
+  const seen = new Set<string>();
   const takeRows = (host: ArchiveListingHost): boolean => {
     const head = host.head ? readWorkspaceHead(host.serverId, host.head) : null;
     if (!head) return false;
@@ -36,11 +37,22 @@ export function holdLatestArchivedWorkspaces(input: {
     }
     return true;
   };
-  for (const host of connectedArchiveHosts().listing) {
-    // A head that has not arrived yet is taken once when it does, so a list opened right after
-    // the app loads is not left without the archive for the whole time it is open.
-    if (host.head && !takeRows(host)) waiting.push(host);
-  }
+  // A host is adopted once, when it is connected and lists its archive. A host still connecting, or
+  // one whose features have not arrived, joins when it does, so a list opened right after the app
+  // loads is not left without that host's archive for the whole time it is open. Returns whether
+  // any host's rows were taken.
+  const adoptHosts = (): boolean => {
+    let took = false;
+    for (const host of connectedArchiveHosts().listing) {
+      if (!host.head || seen.has(host.serverId)) continue;
+      seen.add(host.serverId);
+      if (takeRows(host)) took = true;
+      // A head that has not arrived yet is taken once when it does.
+      else waiting.push(host);
+    }
+    return took;
+  };
+  adoptHosts();
   taken.sort(latestArchiveFirst);
   let current = stillArchived(taken);
   const recompute = () => {
@@ -51,23 +63,23 @@ export function holdLatestArchivedWorkspaces(input: {
     current = next;
     input.onChange();
   };
+  const takeArrivals = () => {
+    let arrived = adoptHosts();
+    for (let index = waiting.length - 1; index >= 0; index -= 1) {
+      if (!takeRows(waiting[index])) continue;
+      waiting.splice(index, 1);
+      arrived = true;
+    }
+    if (!arrived) return;
+    taken.sort(latestArchiveFirst);
+    recompute();
+  };
   const stopSessions = useSessionStore.subscribe((state, previous) => {
     if (state.sessions === previous.sessions) return;
+    takeArrivals();
     recompute();
   });
-  const stopHeads = waiting.length
-    ? onWorkspaceHeadsChange(() => {
-        let arrived = false;
-        for (let index = waiting.length - 1; index >= 0; index -= 1) {
-          if (!takeRows(waiting[index])) continue;
-          waiting.splice(index, 1);
-          arrived = true;
-        }
-        if (!arrived) return;
-        taken.sort(latestArchiveFirst);
-        recompute();
-      })
-    : () => {};
+  const stopHeads = onWorkspaceHeadsChange(takeArrivals);
   const stop = () => {
     stopSessions();
     stopHeads();

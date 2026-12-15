@@ -111,7 +111,11 @@ async function exerciseClickMatrix(page: Page, rows: readonly Locator[]) {
  * press that becomes a drag does not swap the workspace first; right-click and the buttons inside
  * the row leave the open workspace alone.
  */
-async function exerciseMouseDownOpen(page: Page, rows: readonly Locator[]) {
+async function exerciseMouseDownOpen(
+  page: Page,
+  rows: readonly Locator[],
+  { opensOnRelease }: { opensOnRelease: boolean },
+) {
   const [first, second, third] = rows;
   await first.click();
   await expect(first).toHaveAttribute("aria-selected", "true");
@@ -135,16 +139,26 @@ async function exerciseMouseDownOpen(page: Page, rows: readonly Locator[]) {
   await page.keyboard.press("Escape");
   await expect(third).toHaveAttribute("aria-selected", "false");
 
-  // Left-button down on a row that is the open-beside drag source waits for the release to open it.
   await second.hover();
-  await page.mouse.down();
-  await expect(second).toHaveAttribute("aria-selected", "false");
-  await expect(first).toHaveAttribute("aria-selected", "true");
-  const urlBeforeRelease = page.url();
-  await page.mouse.up();
-  await expect(second).toHaveAttribute("aria-selected", "true");
-  await expect(first).toHaveAttribute("aria-selected", "false");
-  expect(page.url()).not.toBe(urlBeforeRelease);
+  if (opensOnRelease) {
+    // Left-button down on a row that is the open-beside drag source waits for the release to open it.
+    await page.mouse.down();
+    await expect(second).toHaveAttribute("aria-selected", "false");
+    await expect(first).toHaveAttribute("aria-selected", "true");
+    const urlBeforeRelease = page.url();
+    await page.mouse.up();
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    await expect(first).toHaveAttribute("aria-selected", "false");
+    expect(page.url()).not.toBe(urlBeforeRelease);
+  } else {
+    // A status row is not an open-beside drag source, so it opens as soon as it is pressed.
+    const urlBeforePress = page.url();
+    await page.mouse.down();
+    await expect(second).toHaveAttribute("aria-selected", "true");
+    await page.mouse.up();
+    await expect(first).toHaveAttribute("aria-selected", "false");
+    expect(page.url()).not.toBe(urlBeforePress);
+  }
 }
 
 test.describe("sidebar workspace selection clicks", () => {
@@ -162,7 +176,9 @@ test.describe("sidebar workspace selection clicks", () => {
     await gotoAppShell(page);
     await waitForSidebarHydration(page);
     await exerciseClickMatrix(page, await rowsInSidebarOrder(page, seeded.workspaceIds));
-    await exerciseMouseDownOpen(page, await rowsInSidebarOrder(page, seeded.workspaceIds));
+    await exerciseMouseDownOpen(page, await rowsInSidebarOrder(page, seeded.workspaceIds), {
+      opensOnRelease: true,
+    });
   });
 
   test("Shift+click enters select mode while Cmd/Ctrl+click navigates in status grouping", async ({
@@ -173,6 +189,8 @@ test.describe("sidebar workspace selection clicks", () => {
     await waitForSidebarHydration(page);
     await selectSidebarStatusGrouping(page);
     await exerciseClickMatrix(page, await rowsInSidebarOrder(page, seeded.workspaceIds));
-    await exerciseMouseDownOpen(page, await rowsInSidebarOrder(page, seeded.workspaceIds));
+    await exerciseMouseDownOpen(page, await rowsInSidebarOrder(page, seeded.workspaceIds), {
+      opensOnRelease: false,
+    });
   });
 });
