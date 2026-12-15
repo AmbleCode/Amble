@@ -1350,6 +1350,8 @@ const RECONNECT_STABLE_MS = 30_000;
  * normal exponential backoff.
  */
 const DEFAULT_SESSION_RPC_TIMEOUT_MS = 60_000;
+// The host downloads a plugin for as long as bytes arrive, up to 30 minutes per Git step.
+const PLUGIN_DOWNLOAD_TIMEOUT_MS = 35 * 60_000;
 // Allow the daemon's 120-second run-start wait to finish and return its result.
 const SEND_AGENT_MESSAGE_TIMEOUT_MS = 150_000;
 // The daemon allows 90s per provider; retain its result through the delivery margin.
@@ -7678,7 +7680,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(input.ref ? { ref: input.ref } : {}),
       },
       responseType: "plugin.source.install.response",
-      timeout: 5 * 60 * 1000,
+      timeout: PLUGIN_DOWNLOAD_TIMEOUT_MS,
     });
     return payload.plugin;
   }
@@ -7756,7 +7758,7 @@ export class DaemonClientCore extends AmbleClientHost {
       requestId,
       message: { type: "plugin.source.update.apply.request", requestId, proposals },
       responseType: "plugin.source.update.apply.response",
-      timeout: 300_000,
+      timeout: PLUGIN_DOWNLOAD_TIMEOUT_MS,
     });
     return payload.plugins;
   }
@@ -7771,6 +7773,7 @@ export class DaemonClientCore extends AmbleClientHost {
         ...(pluginId ? { pluginId } : {}),
       },
       responseType: "plugin.source.update.response",
+      timeout: PLUGIN_DOWNLOAD_TIMEOUT_MS,
     });
     return payload.plugins;
   }

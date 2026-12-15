@@ -137,6 +137,7 @@ jobs:
           src/features/plugin-inventory/curated-plugins/index.test.ts
           src/features/plugin-inventory/curated-plugins/license-check.test.ts
           src/features/plugin-inventory/official-plugins/move.test.ts
+          src/server/plugins/managed-source.transfer.test.ts
           --maxWorkers=1
       - name: Official plugin app tests
         working-directory: app/packages/app

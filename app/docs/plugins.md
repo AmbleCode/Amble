@@ -153,7 +153,9 @@ Amble Design and Video Editor are ordinary plugins. They appear in the one Plugi
 Apache-2.0 repository, which is its source. Neither is part of the installer. The first-run
 Plugins step, **Settings > Plugins** and the reinstall notice all install them with
 `plugin.source.install.request`, the same request as any listed plugin, so the computer fetches the
-commit with Git and runs the manifest's `build` commands. A computer on an earlier release resolves
+commit with Git and runs the manifest's `build` commands. The pin is a release commit that already
+holds the built files. A download over HTTP is given up only when it stops moving (under 1 kB/s for
+a minute), with a 30 minute limit for each Git step. A computer on an earlier release resolves
 the same name to the release download it listed.
 
 A computer that already has one as a release download (`<home>/addons/<id>-<version>-<8 hex>`) is
@@ -165,7 +167,7 @@ start leaves the old one running, and the old download is removed only afterward
 
 `plugin.addon.install.request` remains for the add-ons that are still published as release archives,
 and for apps one release behind. `scripts/check-official-plugin-pins.mjs` refuses a listing whose
-commit is a placeholder or does not hold the listed plugin.
+commit is a placeholder or does not hold the listed plugin with its built files.
 
 ## Install from a registry
 

@@ -37,6 +37,16 @@ import {
 } from "./managed-source/npm.js";
 
 const GIT_TIMEOUT_MS = 120_000;
+/**
+ * Clone and checkout download the plugin's files, so a slow connection must not fail them while
+ * bytes still arrive: Git gives up on an HTTP transfer that stays under 1 kB/s for `stallSeconds`,
+ * and `timeoutMs` only bounds what has no such rule, such as SSH.
+ */
+export interface GitTransferLimits {
+  stallSeconds: number;
+  timeoutMs: number;
+}
+const GIT_TRANSFER_LIMITS: GitTransferLimits = { stallSeconds: 60, timeoutMs: 30 * 60_000 };
 const GIT_ENV = { GIT_TERMINAL_PROMPT: "0" } as const;
 // COMPAT(plugin-source-record): v0.8.0; accept and strip pre-correction selector/revision/root copies until daemon floor supports artifact-derived metadata.
 const ManagedPluginRecordSchema = z.union([
@@ -74,6 +84,7 @@ export class ManagedPluginSources {
   constructor(
     paseoHome: string,
     private readonly registryOptions: RegistryOptions = {},
+    private readonly transferLimits: GitTransferLimits = GIT_TRANSFER_LIMITS,
   ) {
     this.root = path.resolve(paseoHome, "plugins");
     this.metadataPath = path.join(this.root, "sources.json");
@@ -217,11 +228,11 @@ export class ManagedPluginSources {
       } else {
         const remote = normalizeGitSource(input.source);
         sourceRoot = path.join(versionRoot, "checkout");
-        await clone(remote, sourceRoot);
+        await clone(remote, sourceRoot, this.transferLimits);
         const commit = await resolveRequestedRef(sourceRoot, input.ref);
         if (target?.kind === "git" && commit !== target.commit)
           throw new Error("Git target changed since review");
-        await checkout({ checkoutRoot: sourceRoot, commit, remote });
+        await checkout({ checkoutRoot: sourceRoot, commit, remote, limits: this.transferLimits });
         record = { kind: "git", remote };
       }
       const directory = path.resolve(sourceRoot, pluginPath);
@@ -544,18 +555,29 @@ function gitRemote(remote: string) {
   return { cloneRemote, envOverlay };
 }
 
-async function clone(remote: string, checkoutRoot: string): Promise<void> {
+function transferEnv(envOverlay: Record<string, string>, limits: GitTransferLimits) {
+  return {
+    ...envOverlay,
+    GIT_HTTP_LOW_SPEED_LIMIT: "1000",
+    GIT_HTTP_LOW_SPEED_TIME: String(limits.stallSeconds),
+  };
+}
+
+async function clone(
+  remote: string,
+  checkoutRoot: string,
+  limits: GitTransferLimits = GIT_TRANSFER_LIMITS,
+): Promise<void> {
   const { cloneRemote, envOverlay } = gitRemote(remote);
   try {
     // A blobless clone keeps every commit and ref for revision lookups, and checkout fetches
-    // only the files of the chosen commit. A full clone of a plugin repository with large
-    // assets in its history can outlast GIT_TIMEOUT_MS on an ordinary connection.
+    // only the files of the chosen commit, not the large assets in the rest of its history.
     await runGitCommand(
       ["clone", "--no-checkout", "--filter=blob:none", "--", cloneRemote, checkoutRoot],
       {
         cwd: path.dirname(checkoutRoot),
-        envOverlay,
-        timeout: GIT_TIMEOUT_MS,
+        envOverlay: transferEnv(envOverlay, limits),
+        timeout: limits.timeoutMs,
       },
     );
   } catch (error) {
@@ -587,22 +609,24 @@ async function checkout({
   checkoutRoot,
   commit,
   remote,
+  limits,
 }: {
   checkoutRoot: string;
   commit: string;
   remote: string;
+  limits: GitTransferLimits;
 }): Promise<void> {
-  const { envOverlay } = gitRemote(remote);
+  const envOverlay = transferEnv(gitRemote(remote).envOverlay, limits);
   try {
     await runGitCommand(["checkout", "--detach", commit], {
       cwd: checkoutRoot,
       envOverlay,
-      timeout: GIT_TIMEOUT_MS,
+      timeout: limits.timeoutMs,
     });
     await runGitCommand(["submodule", "update", "--init", "--recursive"], {
       cwd: checkoutRoot,
       envOverlay,
-      timeout: GIT_TIMEOUT_MS,
+      timeout: limits.timeoutMs,
     });
   } catch (error) {
     throw redactRemoteError(error, remote);
