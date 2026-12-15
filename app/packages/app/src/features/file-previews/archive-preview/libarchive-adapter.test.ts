@@ -4,9 +4,7 @@ import libarchive from "./decoder/libarchive.cjs";
 import { openLibarchive, scanLibarchive } from "./libarchive-adapter";
 import type { ArchiveWasmModule } from "./libarchive-adapter";
 import { capArchiveWasm } from "./cap-wasm-memory.mjs";
-const capped = capArchiveWasm(
-  readFileSync(new URL("./decoder/libarchive.wasm", import.meta.url)),
-);
+const capped = capArchiveWasm(readFileSync(new URL("./decoder/libarchive.wasm", import.meta.url)));
 const factory = async () =>
   (await libarchive({
     wasmBinary: capped,
