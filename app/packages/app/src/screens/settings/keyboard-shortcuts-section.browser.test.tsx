@@ -100,6 +100,7 @@ vi.mock("react-i18next", async () => {
     return typeof value === "string" ? value : key;
   }
   return {
+    initReactI18next: { type: "3rdParty", init: () => undefined },
     useTranslation: () => ({
       t: (key: string, values: Record<string, string | number> = {}) =>
         resolveEnglish(key).replace(/\{\{(\w+)\}\}/gu, (_match, name: string) =>

@@ -9,7 +9,10 @@ import type {
 } from "@getpaseo/protocol/bot-research";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { BotsResearchSetup, type BotsResearchSetupPorts } from "./index";
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (text: string) => text }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (text: string) => text }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {

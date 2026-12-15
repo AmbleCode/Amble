@@ -19,7 +19,10 @@ vi.mock("@/desktop/host", async () => ({
   getDesktopHost: () => ({ remoteOwner: fixture.owner, clientPreview: fixture.preview }),
   isElectronRuntime: () => false,
 }));
-vi.mock("@/desktop/daemon/desktop-daemon", () => ({ restartDesktopDaemon: fixture.restart }));
+vi.mock("@/desktop/daemon/desktop-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  restartDesktopDaemon: fixture.restart,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: fixture.copy }));
 // Vitest does not apply the production Worklets Babel transform, so Reanimated
 // cannot track `value` across the fixture's asynchronous host-state update.

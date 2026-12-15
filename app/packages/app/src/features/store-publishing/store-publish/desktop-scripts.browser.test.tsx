@@ -10,7 +10,8 @@ const fixture = vi.hoisted(() => ({
   textScale: 1,
   client: { inspectDesktopRelease: vi.fn(), runPublishScript: vi.fn(), runDesktopRelease: vi.fn() },
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHosts: () => [],
 }));

@@ -4,7 +4,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReceivedAppsScreen } from "./section";
 import type { ClientPreviewBridge } from "./contracts";
-vi.mock("@/features/account-billing/account", () => ({
+vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   AccountSection: () => <div>Account sign-in</div>,
 }));
 
@@ -15,7 +16,8 @@ vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,

@@ -49,7 +49,6 @@ eea5ef92b9263d3e0a472b3a7fa9d9527214af8536c63e1928c3141843db3bdc  app/packages/a
 addeba9a5dcfca0729d081d6c67f08be3ffbd431907e22c5cdd7f158af777570  app/packages/app/e2e/browser/add-project-github.real.spec.ts
 2373137a905059b9885639141e2becc2ffca5a670deeb22c215a575a8dcfdf8a  app/packages/app/e2e/browser/agent-profile-modeless-preferences.spec.ts
 cef5847cf9227b4bd4acd4d838c7b42dd9e513f4854136024543a00e4bd515e6  app/packages/app/e2e/browser/agent-scroll-return.spec.ts
-6957bf3ad96311ed93a343ad1e9c890bc16ceb4c6236d59ad652f0676e8227ee  app/packages/app/e2e/browser/agent-stream-closing-fence.spec.ts
 b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/app/e2e/browser/agent-tab-image-stability.spec.ts
 2939db571c667f22f6ec01d1af0aa2d91e13949c7aa99f8762c2daa3bd13019e  app/packages/app/e2e/browser/agent-timeline-resume.spec.ts
 2b55510114154bbe0f194e2fdf57c68f0364676908dd1add8260c8bd62847086  app/packages/app/e2e/browser/agent-timeline-scroll-smoothness.spec.ts
@@ -58,7 +57,6 @@ b0dd5183a79973999f7dd2f1967d0958dd0b73e4861fc3a58acb202b9bf8818a  app/packages/a
 5120e6ffd2a0a3a10dc26c6b56fed610cb68a9f4ab5ea26bd4cdd4fd52b0657c  app/packages/app/e2e/browser/agent-update-cost.spec.ts
 7fb4f14129b3cd8d6c92d9995120154cc41c9319805618a580aa543c20f08b86  app/packages/app/e2e/browser/appearance-font-family.spec.ts
 87b3a3f1163b9ab158ea6179c499144377d89a470d958a14e3fd4a3ce2c259a6  app/packages/app/e2e/browser/archive-finished-subagents.spec.ts
-de9f16eb87e4bd06d777ae7c95f434bef6304f6c9e39cbca5615f1892e73a320  app/packages/app/e2e/browser/assistant-file-link-tooltip.spec.ts
 0037c1d9e0b6b0012fc87c39d7a19852c83cb52607fdcb6849c8f9e4904c9b86  app/packages/app/e2e/browser/assistant-fork-menu.spec.ts
 d695b1aad677d7db64e9b217c5fb491c494c69361800b47ffc1ef6a4bdc1c3cc  app/packages/app/e2e/browser/assistant-message-render-limit.spec.ts
 34056283b05603a5c1c8c6ea7603240fe9e8c22960b5f1be030cd68ebf71dc8f  app/packages/app/e2e/browser/background-agents.spec.ts

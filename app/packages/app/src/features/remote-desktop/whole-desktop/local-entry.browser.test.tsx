@@ -26,7 +26,8 @@ const fixture = vi.hoisted(() => ({
   canGoBack: false,
   viewer: vi.fn(),
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHosts: () => [
     { serverId: "host-1", label: fixture.hostName, platform: fixture.hostPlatform },
     { serverId: "host-windows", label: "Windows workstation", platform: "windows" },
@@ -62,7 +63,8 @@ vi.mock("@/constants/platform", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/constants/platform")>()),
   getIsElectron: () => true,
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useLocalDaemonServerIdState: () => fixture.identity,
   useLocalDaemonServerId: () =>
     fixture.identity.status === "resolved" ? fixture.identity.serverId : null,

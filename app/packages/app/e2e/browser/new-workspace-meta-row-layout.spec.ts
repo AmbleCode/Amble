@@ -284,12 +284,15 @@ test.describe("New workspace metadata row layout", () => {
 
     await page.setViewportSize({ width: 320, height: 740 });
     await expect(page.getByTestId("new-workspace-ref-picker-row")).toBeVisible();
-    const compactControls = await metadataRow
-      .getByRole("button")
-      .evaluateAll(measureControlRightEdges);
-    for (const control of compactControls) {
-      expect(control.right, control.label ?? "Compact setup control").toBeLessThanOrEqual(320);
-    }
+    // The row reflows after the window resizes; measure once it has settled inside it.
+    await expect
+      .poll(async () => {
+        const controls = await metadataRow
+          .getByRole("button")
+          .evaluateAll(measureControlRightEdges);
+        return Math.max(...controls.map((control) => control.right));
+      })
+      .toBeLessThanOrEqual(320);
     await openStartingRefPicker(page);
     await selectBranchInPicker(page, LONG_BRANCH_NAME);
     await expect(page.getByTestId("new-workspace-launch-trigger")).toBeInViewport();

@@ -190,8 +190,11 @@ test.describe("CodeMirror workspace file editing", () => {
         await returnToAssistant(page, session.agentId);
         await openAssistantMarkdownLink(page, "Missing capture");
         await expectFileTabOpen(page, ".dev/tablet-review/missing.png");
-        await expect(page.getByText("File not found", { exact: true })).toBeVisible();
-        await expect(page.getByRole("button", { name: "Retry", exact: true })).toBeVisible();
+        // A removed file is a calm, final state: no error styling and nothing to retry.
+        await expect(page.getByTestId("workspace-file-unavailable")).toHaveText(
+          "This file is no longer available.",
+        );
+        await expect(page.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
       });
     } finally {
       await session.cleanup();

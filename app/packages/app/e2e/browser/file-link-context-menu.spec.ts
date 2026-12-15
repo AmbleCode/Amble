@@ -100,7 +100,9 @@ test("links in chat and file tabs offer file actions and reveal the file in File
     // A bare name is looked up while the menu is open; acting on one that matches nothing says so.
     await replyLink(page, "gone.md").click({ button: "right" });
     await linkMenu(page).getByRole("menuitem", { name: "Download" }).click();
-    await expect(page.getByTestId("assistant-file-link-not-found-toast")).toContainText("gone.md");
+    await expect(page.getByTestId("assistant-file-link-not-found-toast")).toContainText(
+      "no longer available",
+    );
 
     await replyLink(page, "the report").click({ button: "right" });
     await linkMenu(page).getByRole("menuitem", { name: "Reveal in Files" }).click();

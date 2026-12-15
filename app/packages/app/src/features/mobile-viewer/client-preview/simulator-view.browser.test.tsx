@@ -7,7 +7,8 @@ import { SimulatorView } from "./simulator-view";
 import { RetainedPanel } from "@/components/retained-panel";
 
 // No admitted HostRuntime client belongs to this private viewer fixture.
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => null,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => false,

@@ -31,19 +31,34 @@ export function useSplitWorkspaceRowDrags(): boolean {
   return isWeb && !revealsWithoutHover;
 }
 
+/** Whether this row's body is the open-beside drag source: wide web, another workspace open. */
+export function useWorkspaceRowBesideDraggable(input: {
+  enabled: boolean;
+  serverId: string;
+  workspaceId: string;
+}): boolean {
+  const isCompact = useIsCompactFormFactor();
+  const active = useActiveWorkspaceSelection();
+  return (
+    input.enabled &&
+    canDragWorkspaceBeside({
+      isWeb,
+      isCompact,
+      active,
+      selection: { serverId: input.serverId, workspaceId: input.workspaceId },
+    })
+  );
+}
+
 /** Returns the ref for the row container and makes it the open-beside drag source when eligible. */
 export function useWorkspaceRowPairDrag(input: {
   enabled: boolean;
   serverId: string;
   workspaceId: string;
 }): Ref<View> {
-  const isCompact = useIsCompactFormFactor();
-  const active = useActiveWorkspaceSelection();
   const containerRef = useRef<View>(null);
-  const { enabled, serverId, workspaceId } = input;
-  const eligible =
-    enabled &&
-    canDragWorkspaceBeside({ isWeb, isCompact, active, selection: { serverId, workspaceId } });
+  const { serverId, workspaceId } = input;
+  const eligible = useWorkspaceRowBesideDraggable(input);
 
   useEffect(() => {
     if (!eligible) return;

@@ -69,6 +69,7 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { useRevealsWithoutHover } from "@/hooks/hover-reveal";
 import {
   useSplitWorkspaceRowDrags,
+  useWorkspaceRowBesideDraggable,
   useWorkspaceRowPairDrag,
   WorkspaceRowReorderHandle,
 } from "@/components/sidebar/workspace-row-drag-handles";
@@ -1280,6 +1281,17 @@ function WorkspaceRowInner({
     ...dragAttributes
   } = dragHandleProps?.attributes ?? {};
 
+  const isEditingTitle = titleEditor !== null;
+  const disableDrag = isEditingTitle || isSelectionMode;
+  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
+  const splitDrags = useSplitWorkspaceRowDrags();
+  const pairDragInput = {
+    enabled: splitDrags && !disableDrag,
+    serverId: workspace.serverId,
+    workspaceId: workspace.workspaceId,
+  };
+  const besideDraggable = useWorkspaceRowBesideDraggable(pairDragInput);
+
   const {
     onPress: handleNavigatePress,
     onPressIn: handleNavigatePressIn,
@@ -1294,7 +1306,9 @@ function WorkspaceRowInner({
   const { onPress: handleRowPress, onPressIn: handleRowPressIn } = useWorkspaceSelectionPress({
     workspaceKey: workspace.workspaceKey,
     onNavigate: handleNavigatePress,
-    onNavigatePressIn: handleNavigatePressIn,
+    // A row that is the open-beside drag source opens on release, so a press that becomes a drag
+    // does not first swap the workspace under the pointer.
+    onNavigatePressIn: besideDraggable ? undefined : handleNavigatePressIn,
     onPressIn: interaction.handlePressIn,
   });
 
@@ -1303,15 +1317,7 @@ function WorkspaceRowInner({
     () => (isSelectionMode ? { checked: isBulkSelected } : { selected }),
     [isSelectionMode, isBulkSelected, selected],
   );
-  const isEditingTitle = titleEditor !== null;
-  const disableDrag = isEditingTitle || isSelectionMode;
-  // Amble: wide web layouts reorder from a grip so the row body can open the workspace beside.
-  const splitDrags = useSplitWorkspaceRowDrags();
-  const pairDragRef = useWorkspaceRowPairDrag({
-    enabled: splitDrags && !disableDrag,
-    serverId: workspace.serverId,
-    workspaceId: workspace.workspaceId,
-  });
+  const pairDragRef = useWorkspaceRowPairDrag(pairDragInput);
   const containerDragProps = splitDrags
     ? null
     : { ...dragAttributes, ...(disableDrag ? null : dragHandleProps?.listeners) };

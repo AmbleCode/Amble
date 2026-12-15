@@ -21,7 +21,8 @@ const presentation = vi.hoisted(() => ({
     authFailureReason: null as string | null,
   },
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeSnapshot: () => presentation.snapshot,
   useHostRuntimeClient: () => null,
   useHostRuntimeIsConnected: () => presentation.snapshot.connectionStatus === "online",

@@ -1057,11 +1057,14 @@ export async function captureCompactSidebarReturn(page: Page, returnAction: () =
 }
 
 export async function captureCompactSidebarContext(page: Page) {
-  const sidebar = await page.getByTestId("sidebar-project-workspace-list-scroll").elementHandle();
-  if (!sidebar) throw new Error("Open sidebar has no workspace list");
+  const list = page.getByTestId("sidebar-project-workspace-list-scroll");
+  // The list can remount while the sidebar hydrates, so wait on the live element for the overflow
+  // and only then hold the handle whose identity the return trip must keep.
   await expect
-    .poll(() => sidebar.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .poll(() => list.evaluate((el) => el.scrollHeight - el.clientHeight), { timeout: 30_000 })
     .toBeGreaterThan(0);
+  const sidebar = await list.elementHandle();
+  if (!sidebar) throw new Error("Open sidebar has no workspace list");
   const offset = await sidebar.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
     return el.scrollTop;

@@ -106,7 +106,10 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
   };
 });
 vi.mock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/components/settings/panel-visibility", () => ({
   usePanelVisible: () => fixture.visible,
 }));
@@ -114,7 +117,8 @@ vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "harnessExperimentSelection" ? fixture.selectionSupported : fixture.supported,
 }));
-vi.mock("@/runtime/host-runtime", () => ({
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => fixture.connected,
   useHosts: () => [
@@ -123,7 +127,8 @@ vi.mock("@/runtime/host-runtime", () => ({
   ],
   getHostRuntimeStore: () => ({ acquireDirectoryDemand: fixture.acquire }),
 }));
-vi.mock("@/stores/session-store", () => ({
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({
       sessions: {

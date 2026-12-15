@@ -50,8 +50,14 @@ vi.mock("@/desktop/electron/host", () => ({
     },
   }),
 }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => true }));
-vi.mock("@/stores/session-store", () => ({ useSessionStore: () => null }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsLocalDaemon: () => true,
+}));
+vi.mock("@/stores/session-store", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useSessionStore: () => null,
+}));
 
 let dispose: (() => void) | undefined;
 afterEach(() => {
