@@ -845,8 +845,9 @@ contract on both. A `srcdoc` iframe inherits its embedder's CSP. Neither the dae
 (`web-ui.ts`) nor `index.html` sets one, so allowed CDN scripts load there; a reverse proxy that
 adds a `Content-Security-Policy` header to the app page would also bind the frame and block them.
 The packaged desktop app does set one, so there the document is served by the isolated frame
-below. It has no network unless you pass `csp` domains, and then the page reaches those domains
-over `https:` and `wss:`, never this computer or its networks.
+below. It makes no web requests unless you pass `csp` domains, and then the page reaches those
+domains over `https:` and `wss:`, never this computer or its networks. WebRTC is not blocked in
+either case (see below).
 
 ### Isolated frame for a plugin's own iframe
 
@@ -864,10 +865,12 @@ if (url) await frame?.release(url);
 ```
 
 The page runs with an opaque origin: no navigation, popups, storage or access to Amble. Inline
-scripts, `eval`, styles and `data:`/`blob:` resources work. By default it has no network. With
-`network: true` it can use `https:` and `wss:` on the public internet, but not plain `http:`, and
-nothing on this computer or its networks. WebRTC is the one exception in both cases: it is not
-blocked. Talk to it with `postMessage`, and treat everything it
+scripts, `eval`, styles and `data:`/`blob:` resources work. By default it can make no web,
+WebSocket or local-network requests; that is not the same as being offline. With `network: true`
+it can use `https:` and `wss:` on the public internet, but not plain `http:`, and nothing on this
+computer or its networks. WebRTC is the exception in both cases: it is not blocked, so a hostile
+page can still send small packets to any address, local ones included (owner-accepted, see the
+decision record). Do not rely on the frame to keep a page from signalling out. Talk to it with `postMessage`, and treat everything it
 sends as untrusted. Design and limits:
 [isolated-plugin-frame.md](decisions/isolated-plugin-frame.md).
 

@@ -7,8 +7,9 @@ import { BlockList, isIP } from "node:net";
  * A `srcdoc` or `blob:` frame inherits the app's content policy, which admits no inline script.
  * A document served by the protocol handler carries its own policy instead. The window registers
  * a document, gets an unguessable address, and frames it. The response sandboxes itself, so the
- * page has an opaque origin and no network wherever it is loaded, whatever the frame's attributes
- * say. The app's own policy is not changed. See app/docs/decisions/isolated-plugin-frame.md.
+ * page has an opaque origin and, by default, no web, WebSocket or local-network requests wherever it
+ * is loaded, whatever the frame's attributes say. WebRTC is not blocked: see the decision record.
+ * The app's own policy is not changed. See app/docs/decisions/isolated-plugin-frame.md.
  */
 
 export const ISOLATED_FRAME_PREFIX = "/isolated-frame/";

@@ -1,6 +1,7 @@
 # Isolated preview frame for plugins
 
-Status: proposed, approved by the owner for a draft change on 2026-12-14.
+Status: proposed, approved by the owner for a draft change on 2026-12-14. One limitation (WebRTC)
+is accepted by the owner, 2026-12-15; see "Accepted limitation: WebRTC".
 
 ## Context
 
@@ -54,6 +55,25 @@ In the main process:
   released or when the window reloads or closes.
 - The existing permission handlers already refuse requests from subframes.
 
+## Accepted limitation: WebRTC
+
+Owner decision, 2026-12-15: accepted, and documented here and in the plugin-author guide.
+
+- **What it allows.** A hostile preview can send small WebRTC packets (STUN datagrams) to any
+  address it chooses, including this computer's local network, in the closed frame and in the
+  internet-enabled frame. Measured by the smoke test on the three systems (CI run 49504323451):
+  4 datagrams on Linux, 4 on macOS and 5 on Windows, closed or not. Nothing is received back by
+  the page except what a server on that address sends in reply to a STUN request.
+- **Why it was accepted.** Upstream Open CoDesign places no network restriction on its preview at
+  all, so this is no weaker than upstream. Closing it needs either an app-wide WebRTC setting,
+  which would break remote desktop and calls, or showing previews in a separate web view with its
+  own setting.
+- **What is still blocked.** Every other request type measured (fetch, XHR, images, scripts,
+  styles, media, WebSocket, beacons, nested frames, workers) to this computer or its networks.
+- **Wording rule (ADR-0005).** No description of the closed frame says "offline" or "no network".
+  It says what is blocked (web, WebSocket and local-network requests) and that WebRTC is not.
+- **Follow-up.** A fix is tracked in a separate change by another agent, stacked on this one.
+
 ## What cannot be blocked
 
 The desktop smoke test (`desktop/e2e/isolated-frame-smoke.js`) measures these; read its result
@@ -64,7 +84,7 @@ rather than this file.
   between the two can still get one request through. `treat-as-public-address` is a second layer
   whose effect in Electron the test does not isolate. No real rebinding server is tested: the test
   uses fixed public names that resolve to loopback.
-- **WebRTC, with or without the internet.** `webrtc 'block'` is sent and Chromium does not enforce
+- **WebRTC, with or without the internet** (accepted, above). `webrtc 'block'` is sent and Chromium does not enforce
   it: the smoke test's UDP listener on this computer's network address receives the frame's STUN
   datagrams. A hostile page can send small amounts of data to any address it chooses, local ones
   included, even in the closed frame. Closing it needs either an app-wide WebRTC setting, which

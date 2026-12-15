@@ -39,7 +39,7 @@ describe("useFrameSource", () => {
     expect(source()).toEqual({ srcDoc: "<p>a</p>" });
   });
 
-  it("frames the desktop address with no network by default, and releases it", async () => {
+  it("frames the desktop address, closed to web requests by default, and releases it", async () => {
     const release = vi.fn(async () => {});
     const create = vi.fn(async () => "paseo://app/isolated-frame/one");
     bridge.current = { create, release };
