@@ -224,12 +224,14 @@ test.describe("Workspace archive undo", () => {
       expect(settled.listBottom - settledBottom).toBeCloseTo(restingEndGap, 0);
 
       // The last row moves through an intermediate position without reversing direction.
+      // The scroll offset snaps to whole device pixels while the padding it follows animates
+      // fractionally, so a frame may step back by one pixel; a real jump or reversal is larger.
       const startBottom = bottoms[0]!;
       expect(bottoms.some((bottom) => bottom > startBottom && bottom < settledBottom)).toBe(true);
       const steps = [...bottoms, settledBottom]
         .slice(1)
         .map((bottom, index) => bottom - bottoms[index]!);
-      expect(Math.min(...steps)).toBeGreaterThanOrEqual(0);
+      expect(Math.min(...steps)).toBeGreaterThanOrEqual(-1);
     } finally {
       for (const projectId of fillerProjectIds) {
         await client.removeProject(projectId).catch(() => undefined);
