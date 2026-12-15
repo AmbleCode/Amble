@@ -90,7 +90,9 @@ function focusFirstElement(scope: HTMLElement): void {
     '[data-menu-item="true"]:not([data-menu-disabled="true"])',
   );
   const first = firstMenuItem ?? getFocusableElements(scope)[0];
-  (first ?? scope).focus();
+  // A compact sheet takes focus while it is still below the viewport. Letting the browser reveal
+  // the element scrolls the sheet's clipping container, and the sheet then settles too high.
+  (first ?? scope).focus({ preventScroll: true });
 }
 
 function handleWebOverlayFocus(event: FocusEvent): void {
