@@ -15,7 +15,11 @@ import { AccessManagement, type RunAccessAction } from "./access-management";
 import type { PairedEntry } from "./batch-access";
 
 const fixture = vi.hoisted(() => ({ mode: "dark", scale: 1 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@getpaseo/highlight")>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-svg", async (importOriginal) => ({

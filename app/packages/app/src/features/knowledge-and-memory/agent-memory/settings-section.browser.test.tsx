@@ -1,4 +1,4 @@
-import React, { act } from "react";
+import React, { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import type { AgentMemoryChange, AgentMemoryState } from "@getpaseo/protocol/agent-memory";
@@ -21,7 +21,11 @@ vi.mock("react-native-unistyles", async () => {
     useUnistyles: () => ({ theme: lightTheme, rt: {} }),
     UnistylesRuntime: { themeName: "light", setTheme: () => undefined },
     StyleSheet: { absoluteFillObject: {}, create: resolve },
-    withUnistyles: (Component: React.ElementType) => Component,
+    // The theme mapper supplies the colours a component such as Switch needs.
+    withUnistyles:
+      (Component: React.ElementType, mapper?: (theme: unknown, runtime: unknown) => object) =>
+      (props: object) =>
+        createElement(Component, { ...(mapper ? mapper(lightTheme, {}) : {}), ...props }),
   };
 });
 vi.mock("react-i18next", async () => {
@@ -36,9 +40,17 @@ vi.mock("react-i18next", async () => {
       );
   return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
 });
-vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => fixture.client }));
-vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
+vi.mock("@/runtime/host-runtime", async () => ({
+  ...(await import("../../../../test-stubs/host-runtime")),
+  useHostRuntimeClient: () => fixture.client,
+}));
+vi.mock("@/runtime/host-features", () => ({
+  useHostFeature: () => true,
+  useHostFeatureMap: () => new Map(),
+}));
 vi.mock("@/stores/session-store", () => ({
+  getSessionAgentBase: () => null,
+  selectAgentTimelineState: () => null,
   useSessionStore: (selector: (state: unknown) => unknown) =>
     selector({ sessions: { host: { serverInfo: { permissions: fixture.permissions } } } }),
 }));
