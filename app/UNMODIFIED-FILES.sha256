@@ -334,7 +334,6 @@ f3b1da3a3e24af3b7e14b947f9beb9e9423099f1bc7360125044c13b9ac725bd  app/packages/a
 f0eae584c68eca1586dcbf367d5a7b9ee37be78ce716c4d95f322462ce75ead4  app/packages/app/e2e/support/helpers/mock-agent.ts
 06675c20bfa09700a2d0aaf77238e773ff8d5198b754a5e68e88cac37836be40  app/packages/app/e2e/support/helpers/model-memory.ts
 d4ef4197fd20ee6ef290f680c84ee59af89698f8d15096c5cedd2d0b39400ada  app/packages/app/e2e/support/helpers/new-workspace-navigation.ts
-6e59ae6d793162d62d539f2c17a5eb1ae5c71d39d9dc9c0afb19f952c97d4079  app/packages/app/e2e/support/helpers/new-workspace.ts
 6c1f469e211da7d7533a2dd18bbdd1eb7b820257607bfccd6448917a4a768e01  app/packages/app/e2e/support/helpers/no-truncation.ts
 d7a24828bb064a8d210a2b68cce009ddcecabfc058ff7ce6406b0c207f7b9239  app/packages/app/e2e/support/helpers/node-ws-factory.ts
 1cbc06cfdebe706223b2f4ac097c0aa483ff59b97e7d081b711feef44e3953fe  app/packages/app/e2e/support/helpers/packaged-web-daemon.ts
