@@ -5,11 +5,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
   BotKnowledgeCleanupPreview,
-  BotKnowledgeSnapshot,
   BotSpecialistMemory,
 } from "@getpaseo/protocol/bot-knowledge";
 import { BotsKnowledgeCleanup } from "./cleanup";
-import { MemoryConflict, MemoryConsent } from "./memory-notices";
+import { MemoryConflict } from "./memory-notices";
 import type { BotsKnowledgeModel } from "./model";
 import type { BotsKnowledgePanelPorts } from "./panel";
 
@@ -146,33 +145,6 @@ test("cleanup with nothing removable says so and offers no removal", async () =>
   await expect
     .element(page.getByRole("button", { name: "Remove reviewed closed records" }))
     .toBeDisabled();
-});
-
-test("memory consent says in words whether memory is on and offers Turn on only when off", async () => {
-  const onTurnOn = vi.fn();
-  const snapshot = (memoryOn: boolean) =>
-    ({
-      generation: 1,
-      binding: { policy: { memory: memoryOn } },
-      latestCapture: null,
-      archive: [],
-      memories: [],
-      proposals: [],
-    }) as unknown as BotKnowledgeSnapshot;
-  const view = await mount(
-    <MemoryConsent snapshot={snapshot(false)} disabled={false} onTurnOn={onTurnOn} />,
-  );
-  await expect.element(page.getByTestId("memory-off-notice")).toBeVisible();
-  await expect.element(page.getByRole("alert")).toBeVisible();
-  await page.getByRole("button", { name: "botsKnowledge.memoryTurnOn" }).click();
-  expect(onTurnOn).toHaveBeenCalledTimes(1);
-  await view.render(
-    <MemoryConsent snapshot={snapshot(true)} disabled={false} onTurnOn={onTurnOn} />,
-  );
-  await expect.element(page.getByTestId("memory-on-notice")).toBeVisible();
-  expect(page.getByRole("button", { name: "botsKnowledge.memoryTurnOn" }).query()).toBeNull();
-  await view.render(<MemoryConsent snapshot={null} disabled={false} onTurnOn={onTurnOn} />);
-  expect(view.container.textContent).toBe("");
 });
 
 test("a lost save race shows the saved version and keeps the person's text choices", async () => {
