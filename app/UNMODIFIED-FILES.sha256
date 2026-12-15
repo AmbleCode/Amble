@@ -4860,7 +4860,7 @@ ac26a7a8426d36b00a61e2b933d08e6b0963808c4b49f5beda1ab89e51d3f62e  app/packages/s
 6dc93a3cc09023f8274750d87c61c4c0901e12372a4387d3c293a5a01d6eb2dc  app/packages/server/src/server/listeners.test.ts
 902002e904942158e9708fde98a912ec4375acb9a282141748fab7b833ec4385  app/packages/server/src/server/local-service-connection.ts
 5604652e9e0c62201cdc862a63bfd3c9f7608e81ba985a8e695daea99c3659ad  app/packages/server/src/server/logger.test.ts
-0766c378bfcbadc875ba34fc28311c5707e59f6bab480399337a160fb11e3b9c  app/packages/server/src/server/managed-processes/managed-processes.test.ts
+e936d0c6ee1655e1f35e611465be4bb7c309a53bb63b7e287561d566877029fa  app/packages/server/src/server/managed-processes/managed-processes.test.ts
 0db42a127afbb721e7c5945122a8e68248008f5804353954eef7fe36c74bf339  app/packages/server/src/server/message-receipts/index.test.ts
 1e8dacf84a60fe35b2b1689314e8c1dc8a29bd632d05e5fca09f6ad775764f93  app/packages/server/src/server/messages.test.ts
 10791d72fe1af06555c814ce9d8c39a41b915fd3e2b955e4d016483189fbd100  app/packages/server/src/server/messages.ts
@@ -5153,11 +5153,11 @@ b0c72b4d30636de85341932841cf026962637b2ff3f6d58265f17c3e18681258  app/packages/s
 e507bcdf276788d8e7753cd28722740099d26a2d4506d26bb24ff2bbdfb55d79  app/packages/server/src/terminal/terminal-worker-client.ts
 c441b1a7113dcabcb0f51b02f22260eab0f596210117960da6f6fbb91a080515  app/packages/server/src/terminal/terminal-worker-frames.ts
 f463f24f0573a8a973c038edda7f45260173be42675d4c3885aa62b3bdee1f30  app/packages/server/src/terminal/terminal-worker-launch.ts
-9d04fc5ec858e95710f2d26aecec5fd624928d2cc836fa51fd714bf34c7501c8  app/packages/server/src/terminal/terminal-worker-ownership.test.ts
-c9d2ab83e3a0a66563eeae7725dae18f8e003a8378f40e8da3ea541754fba541  app/packages/server/src/terminal/terminal-worker-ownership.ts
+9a5b29880996648f723904cd55dba014828d8a311bfb80182f2de378382ec812  app/packages/server/src/terminal/terminal-worker-ownership.test.ts
+42338bd74e2ae42ad1208e8856773a17a077d0c21f11dea4760b092bb9942f73  app/packages/server/src/terminal/terminal-worker-ownership.ts
 b7a0e28e59e8a3b9cae94508c1b0ae550c914d987efceed495f346e735af3729  app/packages/server/src/terminal/terminal-worker-process.ts
-cae4e9bcf30e462913126ed47d366d35ad4124e123e5186a838d40aa58184ef4  app/packages/server/src/terminal/terminal-worker-processes.ts
-53d37dc6f59b5298430f8582e85e91a52f87d16b37dd71363ef5b40041b885f5  app/packages/server/src/terminal/terminal-worker-reaper.test.ts
+1577e2c6c438fd2340bb6748b7e1751665f645a0736286d2f1ed645ccebc5aba  app/packages/server/src/terminal/terminal-worker-processes.ts
+22fae8e7bc8ca4714f29bc6deb8fa8837d7472cd602cd2a17787888d990186dc  app/packages/server/src/terminal/terminal-worker-reaper.test.ts
 d151f3ad65c3580cabadd9d8c5dd4d158d9f15795e341733be8e7fa24b77d8b7  app/packages/server/src/terminal/terminal-worker-record-publisher.test.ts
 783dcf3f9db216705cdb2fad6ed968dbf1410f31195840396f91ff87f42ffcf8  app/packages/server/src/terminal/terminal-worker-record-publisher.ts
 fb092d9e83ee9d99fd6e12f1c21dffad1760917a2ea611a2129f2e21dc7f688d  app/packages/server/src/terminal/terminal-worker-runtime.test.ts
