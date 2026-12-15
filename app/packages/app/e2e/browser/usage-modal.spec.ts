@@ -136,11 +136,13 @@ function accountReport(sourceId: string, account: string, usedPct: number): Usag
  */
 async function moveUpWithKeyboard(page: Page, handle: Locator) {
   const liveRegions = page.locator('[id^="DndLiveRegion"]');
-  const movedOverAnotherItem = async () => {
-    const text = (await liveRegions.allTextContents()).join(" ");
-    const match = /Draggable item (.+?) was moved over droppable area (.+?)\./.exec(text);
-    return match !== null && match[1] !== match[2];
-  };
+  // Each drag context has its own live region and keeps its last message, so read them one at a
+  // time: a match across the joined text pairs an old drop's item with a new pickup's target.
+  const movedOverAnotherItem = async () =>
+    (await liveRegions.allTextContents()).some((text) => {
+      const match = /Draggable item (.+?) was moved over droppable area (.+?)\./.exec(text);
+      return match !== null && match[1] !== match[2];
+    });
   await handle.focus();
   await expect(handle).toHaveCSS("opacity", "1");
   await page.keyboard.press("Space");
