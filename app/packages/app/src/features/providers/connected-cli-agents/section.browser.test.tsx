@@ -68,7 +68,7 @@ vi.mock("react-i18next", async () => {
   };
 });
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: state.push }) }));
-vi.mock("@/runtime/host-runtime", () => {
+vi.mock("@/runtime/host-runtime", async () => {
   const client = {
     discoverCliAgents: state.discover,
     findCliTools: state.find,
@@ -78,7 +78,11 @@ vi.mock("@/runtime/host-runtime", () => {
     attachCliTerminal: state.attach,
     disconnectCliAgent: state.disconnect,
   };
-  return { useHostRuntimeClient: () => client, useHostRuntimeIsConnected: () => state.online };
+  return {
+    ...(await import("../../../../test-stubs/host-runtime")),
+    useHostRuntimeClient: () => client,
+    useHostRuntimeIsConnected: () => state.online,
+  };
 });
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_serverId: string, feature: string) => {

@@ -4,8 +4,8 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReceivedAppsScreen } from "./section";
 import type { ClientPreviewBridge } from "./contracts";
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   AccountSection: () => <div>Account sign-in</div>,
 }));
 
@@ -30,7 +30,11 @@ const fixture = vi.hoisted(() => ({
   connectionListener: null as ((status: { status: string }) => void) | null,
   mode: "light",
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => (fixture.mode === "dark" ? darkTheme : lightTheme);

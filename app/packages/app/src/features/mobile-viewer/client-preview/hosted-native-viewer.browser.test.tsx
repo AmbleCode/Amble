@@ -47,7 +47,11 @@ vi.mock("./app-stream-viewer", () => ({
     <div data-testid="web-stream">{connectionId}</div>
   ),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 // Route tests retain real rendered/download session owners; only pixel transport is inert.
 vi.mock("@/features/app-development/app-preview/rendered/index", () => ({
   HostedRenderedViewer: () => {

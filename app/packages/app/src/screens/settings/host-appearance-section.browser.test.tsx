@@ -59,6 +59,7 @@ vi.mock("react-native-unistyles", async () => {
 // The runtime mock below loads the app's real module graph, so each module mock here must also
 // provide the names the rest of that graph imports.
 vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../test-stubs/react-native-svg-elements")),
   // @ts-expect-error Upstream exposes this web implementation without subpath declarations.
   ...(await import("react-native-svg/lib/module/elements.web.js")),
   SvgXml: () => null,
