@@ -8,7 +8,7 @@ adapted behaviour and its licence are recorded in
 `scan.ts` reads only skill folders holding `SKILL.md` under each agent's `skills` folder.
 It reads no `CLAUDE.md`, `AGENTS.md`, memory or rules file, and the response has no memory field. It never accepts a path from
 the wire and never reads `.credentials.json`, `auth.json`, `cli-config.json`, `.claude.json`,
-MCP configuration, permission rules, history, projects or todos. 
+MCP configuration, permission rules, history, projects or todos.
 
 The scan is bounded (20 skills per source, 40 in
 total, 32 files and 512 KiB per skill, 128 KiB per file). Skill frontmatter must supply a

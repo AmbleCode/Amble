@@ -103,9 +103,7 @@ function summaryLines(t: BotsT, item: HubItem, name: string) {
     ? t("Draft: {{text}}", { text: item.draft })
     : (chatTitle ?? t("Start a conversation"));
   const time =
-    item.bucket === "ready" && !item.draft && item.chat
-      ? chatDateLabel(item.chat.createdAt)
-      : null;
+    item.bucket === "ready" && !item.draft && item.chat ? chatDateLabel(item.chat.createdAt) : null;
   return { secondary, time };
 }
 

@@ -850,9 +850,7 @@ function WorkspacesSectionHeader({ mobile = false }: { mobile?: boolean }) {
   const setView = useLibraryView((state) => state.setView);
   const openLibrary = useCallback(() => setView("library"), [setView]);
   // The phone lists the projects under one plain Projects label.
-  const workingLabel = mobile
-    ? t("library.projectsHeading")
-    : t("sidebar.sections.backToProjects");
+  const workingLabel = mobile ? t("library.projectsHeading") : t("sidebar.sections.backToProjects");
   const accessibilityState = useMemo(() => ({ selected: view === "library" }), [view]);
   return (
     <View style={styles.workspacesSectionHeader}>

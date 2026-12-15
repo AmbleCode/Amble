@@ -1744,8 +1744,7 @@ const zhCN = {
     modeViewer: "查看者",
     modeDeveloper: "开发者",
     loadingApps: "正在加载应用…",
-    appsUnreachable:
-      "无法连接内置主机以列出应用。请确认主机显示为“已连接”。",
+    appsUnreachable: "无法连接内置主机以列出应用。请确认主机显示为“已连接”。",
     chooseApp: "请在“共享应用”下拉菜单中选择供查看者使用的应用，然后重新打开此表单。",
     chooseAppHere: "此项目有多个应用。请选择要共享的应用。",
     noApp: "此工作区没有可共享的已准备应用。请先在此项目中准备应用预览，然后重试。",
@@ -1774,10 +1773,8 @@ const zhCN = {
     developerScope:
       "对方可以参与此项目{{project}}，包括源代码、智能体和终端。其他项目和电脑设置仍保持私有。",
     loadingProjects: "正在加载项目…",
-    projectsUnreachable:
-      "无法连接内置主机以列出项目。请重新连接，然后重新打开此面板。",
-    projectUnavailable:
-      "此项目无法用于开发者共享。请重新连接内置主机，然后重新打开此面板。",
+    projectsUnreachable: "无法连接内置主机以列出项目。请重新连接，然后重新打开此面板。",
+    projectUnavailable: "此项目无法用于开发者共享。请重新连接内置主机，然后重新打开此面板。",
     developerInvitation: "开发者邀请",
     developerResultHint: "请在开发者的设备上打开此链接。它在五分钟内仅可使用一次。",
     developerLinkLabel: "开发者邀请链接",
@@ -1935,8 +1932,7 @@ const ar = {
     modeViewer: "مشاهد",
     modeDeveloper: "مطوّر",
     loadingApps: "جارٍ تحميل التطبيقات…",
-    appsUnreachable:
-      "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل.",
+    appsUnreachable: "تعذّر الوصول إلى المضيف المدمج لعرض التطبيقات. تأكد من أن المضيف يظهر كمتصل.",
     chooseApp: "اختر التطبيق للمشاهدين من قائمة مشاركة التطبيق، ثم أعد فتح هذا النموذج.",
     chooseAppHere: "يحتوي هذا المشروع على أكثر من تطبيق. اختر التطبيق الذي تريد مشاركته.",
     noApp:
