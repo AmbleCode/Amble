@@ -11006,6 +11006,7 @@ export const MediaRelayTrickleResponseMessageSchema = z.object({
 // array below, so a message added to one and not the other fails to typecheck.
 type SessionOutboundMessageOptions = [
   typeof DaemonClientsListResponseSchema,
+  typeof DaemonAuthPasswordSetResponseSchema,
   typeof DaemonClientsChangedSchema,
   typeof HostWakeGrantResponseSchema,
   typeof WorkspaceScriptKeepRunningResponseMessageSchema,
