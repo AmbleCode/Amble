@@ -12990,7 +12990,9 @@ export class AgentManager {
         agentId,
         // Internal one-shot sessions use no tools, so they get no tool server.
         mcpBaseUrl:
-          storedConfig.internal !== true && (generalEnabled || voiceActive) ? this.mcpBaseUrl : null,
+          storedConfig.internal !== true && (generalEnabled || voiceActive)
+            ? this.mcpBaseUrl
+            : null,
         mcpAuthToken: this.mcpAuthToken,
         mcpSocketPath:
           storedConfig.internal !== true &&
