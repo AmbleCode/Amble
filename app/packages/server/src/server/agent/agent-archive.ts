@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { StoredAgentRecord } from "./agent-storage.js";
 
 export type ArchivedStoredAgentRecord = StoredAgentRecord & { archivedAt: string };
