@@ -41,7 +41,8 @@ vi.mock("react-native-unistyles", async (importOriginal) => {
     },
   };
 });
-vi.mock("react-native-svg", () => ({
+vi.mock("react-native-svg", async () => ({
+  ...(await import("../../../../test-stubs/react-native-svg-elements")),
   default: ({
     children,
     width,
@@ -74,6 +75,7 @@ vi.mock("./runtime", () => ({
 }));
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+  SettingsBlock: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 function makeBridge(
   request: AccountBridge["request"],

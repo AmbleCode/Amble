@@ -8,8 +8,8 @@ import { AppLibrary } from "./app-library";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
 import { ViewerErrorHistorySection } from "@/features/diagnostics/error-history";
 import { recordDeviceError, useErrorHistoryStore } from "@/features/diagnostics/error-history";
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   AccountSection: () => <div>Account sign-in</div>,
 }));
 

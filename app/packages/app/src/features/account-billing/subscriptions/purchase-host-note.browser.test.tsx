@@ -7,10 +7,14 @@ import { i18n } from "@/i18n/i18next";
 import { SubscriptionSection } from "./section";
 
 const fixture = vi.hoisted(() => ({ connected: true }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
-vi.mock("@/features/account-billing/account", async (importOriginal) => ({
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("@/features/account-billing/account", async () => ({
+  ...(await import("../../../../test-stubs/account")),
   getAccountBridge: () => undefined,
 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
