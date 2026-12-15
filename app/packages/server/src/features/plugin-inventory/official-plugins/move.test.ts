@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -108,6 +108,9 @@ describe("moving an add-on download to the listed plugin", () => {
     expect(result).toMatchObject({ outcome: "updated" });
     const entry = store.get().plugins?.["video-editor"];
     expect(entry?.enabled).toBe(false);
+    // The desktop app serves a plugin's own interface from the folder saved here.
+    const saved = JSON.parse(await readFile(path.join(home, "config.json"), "utf8"));
+    expect(saved.plugins["video-editor"].path).toBe(entry?.path);
     expect(entry?.path.startsWith(path.join(home, "plugins", "video-editor"))).toBe(true);
     expect(existsSync(installed)).toBe(false);
     expect(existsSync(path.join(data, "project.json"))).toBe(true);
