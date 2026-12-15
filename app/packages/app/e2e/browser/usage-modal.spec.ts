@@ -129,18 +129,29 @@ function accountReport(sourceId: string, account: string, usedPct: number): Usag
   };
 }
 
-/** Picks a handle up, moves it one slot up and drops it, waiting for each step to register. */
+/**
+ * Picks a handle up, moves it one slot up and drops it, waiting for each step to register. The
+ * live region keeps only the latest message: lifting an item also announces it over its own slot,
+ * so the pickup text never stays, and a move is known only once the item is over another one.
+ */
 async function moveUpWithKeyboard(page: Page, handle: Locator) {
-  const announced = (text: string) =>
-    expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: text })).toHaveCount(1);
+  const liveRegions = page.locator('[id^="DndLiveRegion"]');
+  const movedOverAnotherItem = async () => {
+    const text = (await liveRegions.allTextContents()).join(" ");
+    const match = /Draggable item (.+?) was moved over droppable area (.+?)\./.exec(text);
+    return match !== null && match[1] !== match[2];
+  };
   await handle.focus();
   await expect(handle).toHaveCSS("opacity", "1");
   await page.keyboard.press("Space");
-  await announced("Picked up draggable item");
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowUp");
-  await announced("was moved over droppable area");
+  await expect.poll(movedOverAnotherItem).toBe(true);
   await page.keyboard.press("Space");
-  await announced("was dropped over droppable area");
+  // A provider and its accounts are separate drag contexts, so one or two regions announce it.
+  await expect(
+    liveRegions.filter({ hasText: "was dropped over droppable area" }).first(),
+  ).toBeAttached();
 }
 
 function installReversedUsageRefresh(page: Page) {
