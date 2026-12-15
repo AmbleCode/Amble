@@ -72,7 +72,11 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   initReactI18next: { type: "3rdParty", init: () => {} },
 }));
-vi.mock("lucide-react-native", () => ({ X: () => null, ExternalLink: () => null }));
+vi.mock("lucide-react-native", () => ({
+  X: () => null,
+  ExternalLink: () => null,
+  Copy: () => null,
+}));
 vi.mock("@/attachments/use-attachment-preview-url", () => ({
   useAttachmentPreviewUrl: () => ({ status: "loading" }),
 }));

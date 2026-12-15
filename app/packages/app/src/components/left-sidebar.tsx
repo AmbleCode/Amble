@@ -1022,4 +1022,8 @@ const styles = StyleSheet.create((theme) => ({
   },
 }));
 
-const mobileDockClearanceElement = <View style={styles.mobileDockClearance} />;
+// A component, so the style is read at render rather than when the module loads.
+function MobileDockClearance() {
+  return <View style={styles.mobileDockClearance} />;
+}
+const mobileDockClearanceElement = <MobileDockClearance />;

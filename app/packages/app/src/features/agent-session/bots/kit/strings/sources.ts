@@ -535,7 +535,6 @@ export const SOURCES = [
   "Rename",
   "Change pet",
   "Export bot package",
-  "Unpin",
   "Pin to top",
   "Hide from list",
   "Remove bot",
