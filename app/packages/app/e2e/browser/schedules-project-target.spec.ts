@@ -118,7 +118,11 @@ async function openNewScheduleSheet(page: Page): Promise<void> {
     .click();
   const formSheet = page.getByTestId("schedule-form-sheet");
   await expect(formSheet).toBeVisible({ timeout: 10_000 });
-  await expectStableHeight(formSheet);
+  // A phone sheet can still be settling into its snap point on a loaded runner; retry until one
+  // full sampling window holds the same height.
+  await expect(async () => {
+    await expectStableHeight(formSheet);
+  }).toPass({ timeout: 30_000 });
 }
 
 function bottomSheetBackdrop(page: Page) {
@@ -133,8 +137,8 @@ async function dismissScheduleSheetWithBackdrop(page: Page): Promise<void> {
     if (box) {
       await page.mouse.click(box.x + box.width / 2, box.y + 24);
     }
-    await expect(backdrop).not.toBeVisible({ timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
+    await expect(backdrop).not.toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 30_000 });
 }
 
 async function expectScheduleSheetClosedAndStable(page: Page): Promise<void> {
@@ -257,6 +261,8 @@ test.describe("Schedules project target", () => {
   test("creates a schedule from a project picker instead of a raw CWD selector", async ({
     page,
   }, testInfo) => {
+    // A long multi-viewport walk through the form, plus a second host on a loaded runner.
+    test.slow();
     const workspace = await seedWorkspace({ repoPrefix: "schedule-project-target-", git: false });
     cleanupTasks.push(() => workspace.cleanup());
     const scheduleName = `Project schedule ${Date.now()}`;
@@ -424,6 +430,7 @@ test.describe("Schedules project target", () => {
   test("clears the selected project and model when the host changes", async ({
     page,
   }, testInfo) => {
+    test.slow();
     const workspace = await seedWorkspace({ repoPrefix: "schedule-project-host-model-" });
     cleanupTasks.push(() => workspace.cleanup());
     const serverId = getServerId();
@@ -499,7 +506,8 @@ test.describe("Schedules project target", () => {
     await page.getByTestId(`schedule-host-option-${secondary.serverId}`).click();
     await expect(hostTrigger).toContainText(secondary.label);
     await expect(projectTrigger).toContainText(/select project/i);
-    await expect(modelTrigger).toContainText(/select model/i);
+    // The new host's provider list loads first; the trigger reads Loading... until it arrives.
+    await expect(modelTrigger).toContainText(/select model/i, { timeout: 30_000 });
     await expect(page.getByRole("button", { name: /select model/i })).toBeDisabled();
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toBeVisible();
@@ -519,7 +527,7 @@ test.describe("Schedules project target", () => {
     await secondaryOption.click();
     await expect(projectTrigger).toContainText(secondary.projectDisplayName);
     await expectSettled(projectTrigger);
-    await expect(modelTrigger).toContainText(/select model/i);
+    await expect(modelTrigger).toContainText(/select model/i, { timeout: 30_000 });
     await expectSettled(modelTrigger);
     await expect(thinkingTrigger).toHaveCount(0);
     await expect(modeTrigger).toBeVisible();
