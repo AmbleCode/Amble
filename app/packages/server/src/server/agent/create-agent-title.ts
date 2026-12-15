@@ -1,6 +1,7 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MAX_EXPLICIT_AGENT_TITLE_CHARS } from "@getpaseo/protocol/agent-title-limits";
 import type { FirstAgentContext } from "@getpaseo/protocol/messages";
+
+const MAX_INITIAL_AGENT_TITLE_CHARS = Math.min(60, MAX_EXPLICIT_AGENT_TITLE_CHARS);
 
 function deriveInitialAgentTitle(prompt: string): string | null {
   const firstContentLine = prompt
@@ -14,16 +15,8 @@ function deriveInitialAgentTitle(prompt: string): string | null {
   if (!normalized) {
     return null;
   }
-  if (normalized.length <= MAX_EXPLICIT_AGENT_TITLE_CHARS) {
-    return normalized;
-  }
-  // Keep enough context for wide lists; each surface owns its visual truncation.
-  const prefix = normalized.slice(0, MAX_EXPLICIT_AGENT_TITLE_CHARS - 1);
-  const wordBoundary = normalized.lastIndexOf(" ", MAX_EXPLICIT_AGENT_TITLE_CHARS - 1);
-  // Unbroken text still needs a bound, without leaving half of a surrogate pair.
-  const clamped =
-    wordBoundary > 0 ? prefix.slice(0, wordBoundary) : prefix.replace(/[\uD800-\uDBFF]$/u, "");
-  return `${clamped}…`;
+  const clamped = normalized.slice(0, MAX_INITIAL_AGENT_TITLE_CHARS).trim();
+  return clamped.length > 0 ? clamped : null;
 }
 
 export function resolveCreateAgentTitles(options: {

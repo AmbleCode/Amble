@@ -3,7 +3,6 @@ import {
   DaemonClient,
   AgentMessageRejectedError,
   isRelayQuotaReason,
-  resolveReconnectDelayMs,
   supportsUsageAgentScope,
 } from "./daemon-client";
 import {
@@ -2480,41 +2479,6 @@ test("relay quota refusals are recognised from transport reasons only", () => {
   expect(isRelayQuotaReason("port 1429 refused")).toBe(false);
   expect(isRelayQuotaReason(null)).toBe(false);
   expect(isRelayQuotaReason(undefined)).toBe(false);
-});
-
-test("a quota window parks reconnects past the exponential backoff", () => {
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 0,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 0,
-    }),
-  ).toBe(1500);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 1,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 0,
-    }),
-  ).toBe(3000);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 1,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: 12 * 60_000,
-    }),
-  ).toBe(12 * 60_000);
-  expect(
-    resolveReconnectDelayMs({
-      attempt: 20,
-      baseDelayMs: 1500,
-      maxDelayMs: 30_000,
-      quotaRemainingMs: -5,
-    }),
-  ).toBe(30_000);
 });
 
 test("sendStreamInput correlates the namespaced input request and reports acceptance", async () => {

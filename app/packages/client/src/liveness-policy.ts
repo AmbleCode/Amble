@@ -53,60 +53,6 @@ export function decideMissedPing(input: {
 }
 
 /**
- * A connection must stay up this long before it earns a fresh backoff. Without it a
- * link that connects and drops again (a host that accepts the socket then fails the
- * handshake, a flapping network) restarts at the base delay every cycle and retries
- * for ever at that rate.
- */
-export const STABLE_CONNECTION_MS = 30_000;
-
-/**
- * Retry ceiling for a relayed connection. Every attempt costs the hosted relay a
- * request and an object wake-up, and a client whose host stays offline would otherwise
- * retry every 15-30s for as long as it is installed. Early retries are unchanged
- * (1.5s doubling), so a host that is only briefly offline still reconnects promptly;
- * only a long outage settles to this ceiling. Direct and LAN links keep the shorter one.
- */
-export const RELAY_RECONNECT_MAX_DELAY_MS = 5 * 60_000;
-
-/**
- * The backoff attempt to use after a connection ends. A connection that lasted
- * {@link STABLE_CONNECTION_MS} resets it; a short-lived one keeps the escalated attempt.
- * `connectedForMs` is null when the client never reached a connected state.
- */
-export function resolveReconnectAttempt(input: {
-  attempt: number;
-  connectedForMs: number | null;
-}): number {
-  if (input.connectedForMs !== null && input.connectedForMs >= STABLE_CONNECTION_MS) return 0;
-  return input.attempt;
-}
-
-/** Retries spread over [50%, 100%] of the backoff so many clients do not retry in lockstep. */
-export const RECONNECT_JITTER_FLOOR = 0.5;
-
-/**
- * Backoff with jitter. The first attempt after a clean disconnect keeps its exact
- * base delay; only later attempts are spread. Jitter never lengthens the delay, and
- * a relay quota window (which parks reconnects) is never shortened below its remainder.
- */
-export function resolveJitteredReconnectDelayMs(input: {
-  attempt: number;
-  baseDelayMs: number;
-  maxDelayMs: number;
-  quotaRemainingMs: number;
-  random: () => number;
-}): number {
-  const backoff = Math.min(input.baseDelayMs * 2 ** input.attempt, input.maxDelayMs);
-  const unit = Math.min(1, Math.max(0, input.random()));
-  const jittered =
-    input.attempt <= 0
-      ? backoff
-      : backoff * (RECONNECT_JITTER_FLOOR + (1 - RECONNECT_JITTER_FLOOR) * unit);
-  return Math.max(Math.round(jittered), Math.max(0, input.quotaRemainingMs));
-}
-
-/**
  * The relay runs on an on-demand machine. While it cold-starts, its edge proxy answers new
  * WebSocket upgrades with 502, 503 or 504 (or resets them) for a few seconds. That is "reachable
  * but not ready", so retries stay short instead of escalating the normal backoff.

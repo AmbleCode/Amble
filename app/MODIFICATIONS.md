@@ -1763,7 +1763,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/create-agent-lifecycle-dispatch.ts`
 - `packages/server/src/server/agent/create-agent-mode.test.ts`
 - `packages/server/src/server/agent/create-agent-mode.ts`
-- `packages/server/src/server/agent/create-agent-title.ts`
 - `packages/server/src/server/agent/create-agent/create.test.ts`
 - `packages/server/src/server/agent/create-agent/create.ts`
 - `packages/server/src/server/agent/finish-subscriptions/finish-subscriptions.test.ts`
@@ -2156,6 +2155,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/selective-timeline-delivery.e2e.test.ts`
 - `packages/server/src/server/server-id.ts`
 - `packages/server/src/server/service-proxy.ts`
+- `packages/server/src/server/session.create-agent-title.test.ts`
 - `packages/server/src/server/session.test.ts`
 - `packages/server/src/server/session.ts`
 - `packages/server/src/server/session.voice-mcp-config.test.ts`
