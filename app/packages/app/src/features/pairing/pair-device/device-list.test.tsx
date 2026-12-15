@@ -35,6 +35,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [{ serverId: "pc", label: "Test PC" }],
 }));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
+  SHEET_HORIZONTAL_PADDING_SCALE: 6,
   AdaptiveModalSheet: ({
     visible,
     children,
@@ -107,8 +108,8 @@ function renderPage() {
 it("draws one list: a paired device's session joins its record and an offline one stays", async () => {
   const view = renderPage();
   const ipad = await view.findByTestId("access-row-owner:ipad");
-  await waitFor(() => expect(within(ipad).getByText(/^Connected · ID ipad/)).toBeTruthy());
-  expect(within(view.getByTestId("access-row-owner:pixel")).getByText(/^Offline · /)).toBeTruthy();
+  await waitFor(() => expect(within(ipad).getByText("Connected")).toBeTruthy());
+  expect(within(view.getByTestId("access-row-owner:pixel")).getByText(/^Offline/)).toBeTruthy();
   expect(view.queryByTestId("devices-connected-clients-card")).toBeNull();
   // The joined session has no row of its own; an unpaired and a routed one keep theirs.
   expect(view.queryByTestId("devices-client-Tablet session")).toBeNull();
@@ -119,7 +120,9 @@ it("draws one list: a paired device's session joins its record and an offline on
 it("revokes an offline device after review", async () => {
   const view = renderPage();
   await view.findByTestId("access-row-owner:pixel");
-  fireEvent.click(view.getByTestId("access-row-owner:pixel-toggle"));
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:pixel-toggle")).getAllByRole("button")[0]!,
+  );
   fireEvent.click(view.getByRole("button", { name: "Revoke Test Pixel" }));
   expect(fixture.manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "revoke" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke 1 grant" }));
@@ -136,7 +139,9 @@ it("revokes an offline device after review", async () => {
 it("changes what an offline limited device may do", async () => {
   const view = renderPage();
   await view.findByTestId("access-row-owner:pixel");
-  fireEvent.click(view.getByTestId("access-row-owner:pixel-toggle"));
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:pixel-toggle")).getAllByRole("button")[0]!,
+  );
   fireEvent.click(view.getByRole("button", { name: "Edit Test Pixel" }));
   fireEvent.click(view.getByRole("switch", { name: "See files" }));
   fireEvent.click(view.getByRole("button", { name: "Save changes" }));

@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { entryKey, type PairedEntry } from "./batch-access";
-import { toggleSummary } from "./device-toggles";
+import { AccessDetails, type AccessItem, type DeviceFact } from "./access-details";
+import { toggleStates } from "./device-toggles";
 import { EMPTY_STATUS_DOT, STATUS_DOTS, type StatusDotTone } from "./status-dot";
 
 export function AccessCheckbox({
@@ -74,11 +75,23 @@ function accessBadge(entry: PairedEntry, t: TFunction): string {
   return entry.toggles ? t("deviceList.limited") : t("deviceList.fullAccess");
 }
 
-function accessDetail(entry: PairedEntry, t: TFunction): string {
-  if (entry.kind === "user") return `${t("deviceList.appOnly")} · ${entry.app}`;
+function accessItems(entry: PairedEntry, t: TFunction): AccessItem[] {
+  if (entry.kind === "user")
+    return [{ label: `${t("deviceList.appOnly")} · ${entry.app}`, allowed: true }];
   return entry.toggles
-    ? t("deviceList.can", { list: toggleSummary(entry.toggles) })
-    : t("deviceList.fullAccess");
+    ? toggleStates(entry.toggles)
+    : [{ label: t("deviceList.fullAccess"), allowed: true }];
+}
+
+function deviceFacts(entry: PairedEntry, t: TFunction): DeviceFact[] {
+  const facts: DeviceFact[] = [];
+  if (entry.pairedBy) facts.push({ label: t("deviceList.pairedBy"), value: entry.pairedBy });
+  if (entry.pairedAt)
+    facts.push({ label: t("deviceList.paired"), value: formatDay(entry.pairedAt, "numeric") });
+  if (entry.lastSeenAt)
+    facts.push({ label: t("deviceList.lastSeenLabel"), value: formatTime(entry.lastSeenAt) });
+  facts.push({ label: t("deviceList.deviceId"), value: entry.id.slice(0, 8) });
+  return facts;
 }
 
 /** A viewer connects through the preview, which the session list does not cover: no dot. */
@@ -98,8 +111,13 @@ function presence(
   return { tone, label: t("deviceList.connected") };
 }
 
-function formatDate(value: number): string {
-  return new Date(value).toLocaleString();
+function formatTime(value: number): string {
+  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+}
+
+/** The closed row has room for the month and day only. */
+function formatDay(value: number, year?: "numeric"): string {
+  return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", year });
 }
 
 function hintLine(
@@ -114,9 +132,8 @@ function hintLine(
     state,
     entry.kind === "user" ? entry.app : undefined,
     !sessions.length && entry.lastSeenAt
-      ? t("deviceList.lastSeen", { date: formatDate(entry.lastSeenAt) })
+      ? t("deviceList.lastSeen", { date: formatDay(entry.lastSeenAt) })
       : undefined,
-    t("deviceList.deviceId", { id: entry.id.slice(0, 8) }),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -142,7 +159,7 @@ function DeviceActions({
       ) : null}
       {edit ? (
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           disabled={busy}
           onPress={onEdit}
@@ -152,8 +169,10 @@ function DeviceActions({
         </Button>
       ) : null}
       <Button
-        variant="outline"
+        variant="ghost"
         size="sm"
+        style={styles.revoke}
+        textStyle={styles.revokeText}
         disabled={busy}
         onPress={onRevoke}
         accessibilityLabel={t("deviceList.revokeName", { name: entry.label })}
@@ -190,7 +209,6 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
       ) : undefined,
     [selectable, key, selectName, checked, busy, toggle, t],
   );
-  const permissions = sessions[0]?.permissions;
 
   return (
     <SettingsCollapsibleRow
@@ -201,22 +219,10 @@ export function PairedDeviceRow(props: PairedDeviceRowProps) {
       control={control}
       trailing={trailing}
     >
-      <SettingsRow label={t("deviceList.access")} hint={accessDetail(entry, t)} />
-      {permissions ? (
-        <SettingsRow label={t("devices.details.permissions")} hint={permissions.join(", ")} />
-      ) : null}
+      <AccessDetails access={accessItems(entry, t)} facts={deviceFacts(entry, t)} />
       {sessions.map((item) => (
         <SettingsRow key={item.sessionId} label={describeSession?.(item) ?? item.sessionId} />
       ))}
-      {entry.pairedBy ? (
-        <SettingsRow label={t("deviceList.pairedBy", { name: entry.pairedBy })} />
-      ) : null}
-      {entry.pairedAt ? (
-        <SettingsRow label={t("deviceList.paired", { date: formatDate(entry.pairedAt) })} />
-      ) : null}
-      {entry.lastSeenAt ? (
-        <SettingsRow label={t("deviceList.lastSeen", { date: formatDate(entry.lastSeenAt) })} />
-      ) : null}
       {entry.self ? (
         <SettingsRow label={t("deviceList.thisDevice")} />
       ) : (
@@ -253,10 +259,12 @@ const styles = StyleSheet.create((theme) => ({
     borderRadius: theme.borderRadius.md,
   },
   label: { color: theme.colors.foreground, flex: 1, minWidth: 0 },
+  revoke: { marginStart: "auto" },
+  revokeText: { color: theme.colors.destructive },
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "flex-end",
+    justifyContent: "flex-start",
     gap: theme.spacing[2],
     paddingVertical: theme.spacing[2],
     paddingHorizontal: theme.spacing[4],

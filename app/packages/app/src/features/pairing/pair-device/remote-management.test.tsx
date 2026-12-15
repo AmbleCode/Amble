@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 import React from "react";
 import { requestAddDevice } from "./add-device-request";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { RemotePairDeviceAccessSection } from "./remote-management";
@@ -169,7 +169,9 @@ it("keeps the modern selection and review while protecting the current device", 
   expect(view.queryByRole("button", { name: "Revoke This laptop" })).toBeNull();
   expect(view.queryByRole("button", { name: "Change permissions" })).toBeNull();
   expect(view.queryByRole("button", { name: /wake for/ })).toBeNull();
-  fireEvent.click(view.getByTestId("access-row-owner:self-toggle"));
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:self-toggle")).getAllByRole("button")[0]!,
+  );
   expect(view.queryByRole("button", { name: "Revoke This laptop" })).toBeNull();
   fireEvent.click(view.getByRole("button", { name: "Select" }));
   fireEvent.click(view.getByRole("button", { name: "Select all" }));
@@ -253,9 +255,11 @@ it("groups devices and hides facts an older host did not record", async () => {
   const view = render(<RemotePairDeviceAccessSection serverId="remote-pc" />);
   await view.findByTestId("access-row-owner:owner");
   expect(view.getByText("Full access", { exact: true })).toBeTruthy();
-  fireEvent.click(view.getByTestId("access-row-owner:owner-toggle"));
-  expect(view.getByText("Paired by This computer")).toBeTruthy();
-  expect(view.getAllByText(/Paired by/)).toHaveLength(1);
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:owner-toggle")).getAllByRole("button")[0]!,
+  );
+  expect(view.getByText("This computer")).toBeTruthy();
+  expect(view.getAllByText("Paired by")).toHaveLength(1);
 });
 
 it("loads the selected PC, issues its pairing code and removes one device after review", async () => {
@@ -299,7 +303,9 @@ it("loads the selected PC, issues its pairing code and removes one device after 
   fireEvent.click(view.getByRole("button", { name: "Create pairing link" }));
   await waitFor(() => expect(view.getByText("Pairing code: 123456")).toBeTruthy());
   fireEvent.click(view.getByRole("button", { name: "Close sheet" }));
-  fireEvent.click(view.getByTestId("access-row-owner:p1-toggle"));
+  fireEvent.click(
+    within(view.getByTestId("access-row-owner:p1-toggle")).getAllByRole("button")[0]!,
+  );
   fireEvent.click(view.getByRole("button", { name: "Revoke Tablet" }));
   expect(manage).not.toHaveBeenCalledWith(expect.objectContaining({ action: "revoke" }));
   fireEvent.click(view.getByRole("button", { name: "Revoke 1 grant" }));

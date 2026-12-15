@@ -592,7 +592,7 @@ test.each([390, 1100])(
     try {
       await act(async () => root.render(<PairDeviceAccessSection serverId="local-host" />));
       await page.getByTestId("access-row-owner:tablet-toggle").click();
-      await expect.element(page.getByText("Can: See chats")).toBeVisible();
+      await expect.element(page.getByLabelText("See chats: allowed")).toBeVisible();
       await shot("limited-list");
 
       await act(async () => requestAddDevice());

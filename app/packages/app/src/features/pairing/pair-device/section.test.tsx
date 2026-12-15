@@ -137,7 +137,7 @@ beforeEach(() => {
 
 /** A row's facts and actions sit under it until it is opened. */
 function openRow(view: ReturnType<typeof render>, key: string) {
-  fireEvent.click(view.getByTestId(`access-row-${key}-toggle`));
+  fireEvent.click(within(view.getByTestId(`access-row-${key}-toggle`)).getAllByRole("button")[0]!);
 }
 
 it("guides user invitations without claiming enrollment", async () => {
@@ -191,7 +191,7 @@ it("separates user grants from development devices and revokes only the selected
   const view = render(<PairDeviceAccessSection serverId="host" />);
   const row = await view.findByTestId("access-row-user:user");
   expect(within(row).getByText("App only", { exact: true })).toBeTruthy();
-  expect(within(row).getByText("Field Notes · ID user")).toBeTruthy();
+  expect(within(row).getByText("Field Notes")).toBeTruthy();
   expect(within(row).queryByText(/My laptop/)).toBeNull();
   openRow(view, "user:user");
   fireEvent.click(within(row).getByRole("button", { name: "Revoke Alex phone" }));

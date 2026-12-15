@@ -646,7 +646,7 @@ function DeviceList({
         ) : null}
         {onRefresh ? (
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             leftIcon={RefreshCw}
             loading={refreshing}

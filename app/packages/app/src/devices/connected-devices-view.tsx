@@ -19,6 +19,7 @@ import {
   SettingsSection,
 } from "@/components/settings";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { AccessDetails } from "@/features/pairing/pair-device/access-details";
 import {
   DeviceListContext,
   type DeviceListPage,
@@ -37,34 +38,22 @@ function ScopePill({ permissions, t }: { permissions: readonly DaemonPermission[
     label = t("devices.scopes.fullAccess");
   } else if (summary.kind === "read_only") {
     label = t("devices.scopes.readOnly");
-  } else if (summary.count === 1) {
-    label = t("devices.scopes.countOne");
   } else {
-    label = t("devices.scopes.countOther", { count: summary.count });
+    label = t("deviceList.limited");
   }
   return <StatusBadge label={label} variant="muted" size="xs" />;
 }
 
-function PermissionPillsRow({
-  permissions,
-  t,
-}: {
-  permissions: readonly DaemonPermission[];
-  t: TFunction;
-}) {
-  return (
-    <SettingsRow label={t("devices.details.permissions")}>
-      <View style={styles.scopePills}>
-        {permissions.length > 0 ? (
-          permissions.map((permission) => (
-            <StatusBadge key={permission} label={permission} variant="muted" size="xs" />
-          ))
-        ) : (
-          <Text style={styles.nestedValue}>{t("devices.scopes.none")}</Text>
-        )}
-      </View>
-    </SettingsRow>
-  );
+function accessItems(permissions: readonly DaemonPermission[], t: TFunction) {
+  const summary = summarizePermissions(permissions);
+  if (summary.kind === "full") return [{ label: t("devices.scopes.fullAccess"), allowed: true }];
+  if (summary.kind === "read_only") return [{ label: t("devices.scopes.readOnly"), allowed: true }];
+  if (!permissions.length) return [{ label: t("devices.scopes.none"), allowed: false }];
+  return permissions.map((permission) => ({ label: permission as string, allowed: true }));
+}
+
+function facts(...entries: Array<[label: string, value: string | null | undefined]>) {
+  return entries.flatMap(([label, value]) => (value ? [{ label, value }] : []));
 }
 
 function formatDurationLabel(isoTimestamp: string | null | undefined, t: TFunction): string | null {
@@ -158,17 +147,16 @@ function ConnectedClientRow({
       trailing={trailing}
       testID={`devices-client-${session.sessionId}`}
     >
-      <PermissionPillsRow permissions={session.permissions} t={t} />
-      {connectedLabel ? (
-        <SettingsRow label={t("devices.details.connected")}>
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
-        </SettingsRow>
-      ) : null}
-      {session.socketCount === 0 ? (
-        <SettingsRow label={t("devices.details.status")}>
-          <Text style={styles.nestedValue}>{t("devices.status.reconnecting")}</Text>
-        </SettingsRow>
-      ) : null}
+      <AccessDetails
+        access={accessItems(session.permissions, t)}
+        facts={facts(
+          [t("devices.details.connected"), connectedLabel],
+          [
+            t("devices.details.status"),
+            session.socketCount === 0 ? t("devices.status.reconnecting") : null,
+          ],
+        )}
+      />
     </SettingsCollapsibleRow>
   );
 }
@@ -202,7 +190,17 @@ function InboundDaemonRow({
       trailing={trailing}
       testID={`devices-inbound-host-${daemon.sessionId}`}
     >
-      <PermissionPillsRow permissions={daemon.permissions} t={t} />
+      <AccessDetails
+        access={accessItems(daemon.permissions, t)}
+        facts={facts(
+          [t("devices.details.version"), daemon.appVersion],
+          [t("devices.details.connected"), connectedLabel],
+          [
+            t("devices.details.status"),
+            daemon.socketCount === 0 ? t("devices.status.reconnecting") : null,
+          ],
+        )}
+      />
       {routedSessions.map((routed) => (
         <SettingsRow
           key={routed.sessionId}
@@ -212,21 +210,6 @@ function InboundDaemonRow({
           <ScopePill permissions={routed.permissions} t={t} />
         </SettingsRow>
       ))}
-      {daemon.appVersion ? (
-        <SettingsRow label={t("devices.details.version")}>
-          <Text style={styles.nestedValue}>{daemon.appVersion}</Text>
-        </SettingsRow>
-      ) : null}
-      {connectedLabel ? (
-        <SettingsRow label={t("devices.details.connected")}>
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
-        </SettingsRow>
-      ) : null}
-      {daemon.socketCount === 0 ? (
-        <SettingsRow label={t("devices.details.status")}>
-          <Text style={styles.nestedValue}>{t("devices.status.reconnecting")}</Text>
-        </SettingsRow>
-      ) : null}
     </SettingsCollapsibleRow>
   );
 }
@@ -285,26 +268,21 @@ function OutboundHostRow({ host }: { host: HostSummary }) {
       trailing={trailing}
       testID={`devices-outbound-host-${host.registrationId}`}
     >
-      {host.permissions ? <PermissionPillsRow permissions={host.permissions} t={t} /> : null}
+      <AccessDetails
+        access={host.permissions ? accessItems(host.permissions, t) : undefined}
+        facts={facts(
+          [t("devices.details.version"), host.version],
+          [
+            host.status === "online"
+              ? t("devices.details.connected")
+              : t("devices.details.lastSeen"),
+            connectedLabel,
+          ],
+        )}
+      />
       {host.error ? (
         <SettingsRow label={t("devices.details.error")}>
           <Text style={styles.nestedError}>{host.error.message}</Text>
-        </SettingsRow>
-      ) : null}
-      {host.version ? (
-        <SettingsRow label={t("devices.details.version")}>
-          <Text style={styles.nestedValue}>{host.version}</Text>
-        </SettingsRow>
-      ) : null}
-      {connectedLabel ? (
-        <SettingsRow
-          label={
-            host.status === "online"
-              ? t("devices.details.connected")
-              : t("devices.details.lastSeen")
-          }
-        >
-          <Text style={styles.nestedValue}>{connectedLabel}</Text>
         </SettingsRow>
       ) : null}
     </SettingsCollapsibleRow>
@@ -637,12 +615,6 @@ export function ConnectedDevicesView({
 }
 
 const styles = StyleSheet.create((theme) => ({
-  scopePills: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "flex-end",
-    gap: theme.spacing[1.5],
-  },
   nestedValue: {
     fontSize: theme.fontSize.sm,
     color: theme.colors.foregroundMuted,
