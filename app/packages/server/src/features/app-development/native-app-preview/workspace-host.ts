@@ -761,6 +761,7 @@ export function createNativeWorkspaceHost(deps: NativeWorkspaceHostDependencies)
         busy: () => entry.control?.busy?.() ?? false,
         activity: () => entry.control?.activity() ?? false,
         idleDeadline: () => entry.control?.idleDeadline(),
+        peekState: () => entry.control?.peekState?.(),
         dispose: () => release(entry),
       };
     },
