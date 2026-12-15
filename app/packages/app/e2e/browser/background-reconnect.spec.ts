@@ -131,7 +131,9 @@ test("compact wake-up recovers a silent connection without a bottom strip or los
   const draft = page.getByTestId("host-page-rename-modal-input");
   await expect(editor).toBeVisible();
   await draft.fill("Unsaved phone draft");
-  await expect.poll(() => sockets.size).toBeGreaterThan(originalSocketCount);
+  // Foreground verification allows two 5s silent windows before it drops the socket and
+  // reconnects, so the replacement socket needs more than the default 10s.
+  await expect.poll(() => sockets.size, { timeout: 40_000 }).toBeGreaterThan(originalSocketCount);
   await expect(activeRoute).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("mobile-connection-notice")).toBeHidden({ timeout: 15_000 });
   await expect(draft).toHaveValue("Unsaved phone draft");

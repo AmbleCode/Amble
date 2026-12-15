@@ -37,7 +37,11 @@ vi.mock("@/components/ui/switch", async () => {
     },
   };
 });
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 vi.mock("react-native-svg", () =>
   vi.importActual<typeof import("react-native-svg")>(
     "react-native-svg/lib/module/ReactNativeSVG.web.js",

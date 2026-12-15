@@ -49,7 +49,11 @@ vi.mock("@/features/host-presence/host-wake", () => ({
   HostWakeSettingsSection: ({ renderRows }: { renderRows: (rows: null) => React.ReactNode }) =>
     renderRows(null),
 }));
-vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("@getpaseo/highlight", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  darkHighlightColors: {},
+  lightHighlightColors: {},
+}));
 
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");

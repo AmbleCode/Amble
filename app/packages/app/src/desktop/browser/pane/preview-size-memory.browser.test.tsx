@@ -15,7 +15,8 @@ vi.mock("@/constants/platform", async (original) => ({
   getIsElectron: () => true,
   isWeb: true,
 }));
-vi.mock("@/desktop/browser/proxy", () => ({
+vi.mock("@/desktop/browser/proxy", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   useHostBrowserProxy: () => ({
     kind: "connecting",
     partition: null,
