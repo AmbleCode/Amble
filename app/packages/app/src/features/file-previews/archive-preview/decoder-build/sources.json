@@ -1,0 +1,84 @@
+{
+  "comment": "Pinned inputs for build-libarchive-wasm.sh. Every file is SHA-256 checked before use; a mismatch stops the build.",
+  "toolchain": {
+    "emscripten": {
+      "version": "4.0.5",
+      "releaseCommit": "d7f8ff5e2ca3539c33fae81e98f7c56ef9fa1239",
+      "file": "emscripten-4.0.5-win-wasm-binaries.zip",
+      "url": "https://storage.googleapis.com/webassembly/emscripten-releases-builds/win/d7f8ff5e2ca3539c33fae81e98f7c56ef9fa1239/wasm-binaries.zip",
+      "sha256": "3b8ed9e298a6d58fee841f5c3f1d3e7b2dff104cc7df314cd329f4c05d470be0"
+    },
+    "node": {
+      "version": "20.18.0",
+      "file": "node-v20.18.0-win-x64.zip",
+      "url": "https://nodejs.org/dist/v20.18.0/node-v20.18.0-win-x64.zip",
+      "sha256": "f5cea43414cc33024bbe5867f208d1c9c915d6a38e92abeee07ed9e563662297"
+    },
+    "python": {
+      "version": "3.9.2",
+      "file": "python-3.9.2-4-amd64+pywin32.zip",
+      "url": "https://storage.googleapis.com/webassembly/emscripten-releases-builds/deps/python-3.9.2-4-amd64%2Bpywin32.zip",
+      "sha256": "e47e5f00c8970cee28c228f100269aaad20f7fd1405e2bd4a6c9da33076830ac"
+    },
+    "cmake": {
+      "version": "4.5.1",
+      "file": "cmake-4.5.1-windows-x86_64.zip",
+      "url": "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip",
+      "sha256": "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c"
+    },
+    "ninja": {
+      "version": "1.13.2",
+      "file": "ninja-1.13.2-win.zip",
+      "url": "https://github.com/ninja-build/ninja/releases/download/v1.13.2/ninja-win.zip",
+      "sha256": "07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65"
+    }
+  },
+  "sources": {
+    "libarchive": {
+      "version": "3.8.11",
+      "license": "BSD-2-Clause and the per-file terms in libarchive COPYING",
+      "file": "libarchive-3.8.11.tar.xz",
+      "url": "https://github.com/libarchive/libarchive/releases/download/v3.8.11/libarchive-3.8.11.tar.xz",
+      "sha256": "a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2"
+    },
+    "zlib": {
+      "version": "1.4",
+      "license": "Zlib",
+      "file": "zlib-1.4.tar.xz",
+      "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.xz",
+      "sha256": "4f11c512053d7bab8d9e9b89bde3575add3e4c50a383b42ef6cb837035fc5a7c"
+    },
+    "xz": {
+      "version": "5.8.5",
+      "license": "0BSD (liblzma)",
+      "file": "xz-5.8.5.tar.xz",
+      "url": "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
+      "sha256": "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
+    },
+    "bzip2": {
+      "version": "1.0.8",
+      "license": "bzip2-1.0.6 (BSD-style)",
+      "file": "bzip2-1.0.8.tar.gz",
+      "url": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+      "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269"
+    },
+    "wrapperGlue": {
+      "version": "libarchive-wasm 1.2.0 (ofk/libarchive-wasm 1d04437e404ffad8b3a490abb36234dbdff59afa)",
+      "license": "MIT",
+      "file": "libarchive.c",
+      "url": "https://raw.githubusercontent.com/ofk/libarchive-wasm/1d04437e404ffad8b3a490abb36234dbdff59afa/lib/libarchive.c",
+      "sha256": "be3dfb5928748c5bf17699a42963b14305168a6c532c65b251fcb3d123b99207"
+    },
+    "wrapperExports": {
+      "version": "libarchive-wasm 1.2.0 (ofk/libarchive-wasm 1d04437e404ffad8b3a490abb36234dbdff59afa)",
+      "license": "MIT",
+      "file": "exported_functions.json",
+      "url": "https://raw.githubusercontent.com/ofk/libarchive-wasm/1d04437e404ffad8b3a490abb36234dbdff59afa/lib/exported_functions.json",
+      "sha256": "201aaa24ef2f77f4a27b70610eb076858bd757a633ea720fc46038297203ba66"
+    }
+  },
+  "outputs": {
+    "libarchive.cjs": "46b9b683b587ee75d218726161118cc32270251204666648bdbcb893fa34bf49",
+    "libarchive.wasm": "4fa0babfbd59e4aa00b952e94292d8071332f9eac378b34f1deb5b6cb92ac557"
+  }
+}

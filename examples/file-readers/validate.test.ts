@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,10 +39,9 @@ import {
   readSpreadsheet,
   spreadsheetCell,
 } from '../../app/packages/app/src/features/file-previews/spreadsheet-preview/model';
-import { libarchive } from '../../app/node_modules/libarchive-wasm/dist/index.js';
+import libarchive from '../../app/packages/app/src/features/file-previews/archive-preview/decoder/libarchive.cjs';
 import { capArchiveWasm } from '../../app/packages/app/src/features/file-previews/archive-preview/cap-wasm-memory.mjs';
 import { unzipSync } from '../../app/node_modules/fflate/esm/index.mjs';
-const require = createRequire(new URL('../../app/packages/app/package.json', import.meta.url));
 const base = fileURLToPath(new URL('./', import.meta.url));
 interface Sample {
   fileName: string;
@@ -62,7 +60,12 @@ const bytes = (name: string) => new Uint8Array(readFileSync(path.join(base, name
 const factory = async () =>
   (await libarchive({
     wasmBinary: capArchiveWasm(
-      readFileSync(require.resolve('libarchive-wasm/dist/libarchive.wasm')),
+      readFileSync(
+        new URL(
+          '../../app/packages/app/src/features/file-previews/archive-preview/decoder/libarchive.wasm',
+          import.meta.url,
+        ),
+      ),
     ),
     print: () => undefined,
     printErr: () => undefined,

@@ -24,8 +24,8 @@ export const legalManifest = {
     {
       file: "third-party-notices.txt",
       source: "scripts/build-legal-notices.mjs",
-      sha256: "0d54e6a55aee95713af6d76a7cc2f553e91c9ce18a99590d45862d3083de3dfb",
-      bytes: 2859723,
+      sha256: "d9ce3fc290f64b1ee1b54c519f408957998406d1a9af51b67dd388595690c0f4",
+      bytes: 2872745,
     },
     {
       file: "Orca-LICENSE.txt",
@@ -79,8 +79,8 @@ export const legalManifest = {
     {
       file: "third-party-notices.generated.txt",
       source: "legal/third-party-notices.generated.txt",
-      sha256: "c5ee6bedeb059c93bef51c11d1293247a71d6c538a8e18b77240a472e1b96056",
-      bytes: 2306132,
+      sha256: "8dae9f0b57eccc7b02f0dc1d92d9ca315c8d690bd0a80ced3588bd61e43996a6",
+      bytes: 2304554,
     },
   ],
   inputs: [
@@ -140,9 +140,9 @@ export const legalManifest = {
       bytes: 11355,
     },
     {
-      source: "legal/licenses/libarchive-wasm-1.2.0-NOTICE.txt",
-      sha256: "b4592f48ad3448b1f743028575380479fed6ab1afeb0b082903dfd205328ab79",
-      bytes: 22478,
+      source: "legal/licenses/libarchive-3.8.11-decoder-NOTICE.txt",
+      sha256: "ac53cc4ed748f21be9a4cc2137a0545472a950eb6bbc43a0b1abdb52cbf40042",
+      bytes: 35505,
     },
     {
       source: "legal/licenses/source-sans-3.txt",
@@ -653,8 +653,8 @@ export const legalManifest = {
     },
     {
       source: "legal/third-party-notices.generated.txt",
-      sha256: "c5ee6bedeb059c93bef51c11d1293247a71d6c538a8e18b77240a472e1b96056",
-      bytes: 2306132,
+      sha256: "8dae9f0b57eccc7b02f0dc1d92d9ca315c8d690bd0a80ced3588bd61e43996a6",
+      bytes: 2304554,
     },
     {
       source: "legal/EULA.md",
