@@ -272,14 +272,17 @@ export const LeftSidebar = memo(function LeftSidebar({
     <>
       <RetainedPanelActivity active={active}>
         {isCompactLayout ? (
-          <MobileSidebar
-            {...sharedProps}
-            {...handlers}
-            active={active}
-            insetsTop={insets.top}
-            insetsBottom={insets.bottom}
-            closeSidebar={showMobileAgent}
-          />
+          // The phone navigation opens Usage, as the desktop footer does under its own root.
+          <UsageSidebarRoot>
+            <MobileSidebar
+              {...sharedProps}
+              {...handlers}
+              active={active}
+              insetsTop={insets.top}
+              insetsBottom={insets.bottom}
+              closeSidebar={showMobileAgent}
+            />
+          </UsageSidebarRoot>
         ) : (
           <DesktopSidebar
             {...sharedProps}
