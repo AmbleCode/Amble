@@ -195,6 +195,16 @@ export async function changeSettingsInterfaceFontSizeKeepingSidebarPosition(
 
 export async function scrollSettingsSidebarToEnd(page: Page): Promise<number> {
   const scrollBody = page.locator('[data-testid="settings-sidebar-scroll-body"]:visible');
+  // Rows such as Remote Desktop and Containers join the computer's list once the host reports
+  // its capabilities. Rows added above the visible part make the browser move the scroll offset,
+  // so measure after the list stops growing.
+  await expect
+    .poll(async () => {
+      const before = await scrollBody.evaluate((node) => node.scrollHeight);
+      await page.waitForTimeout(750);
+      return before === (await scrollBody.evaluate((node) => node.scrollHeight));
+    })
+    .toBe(true);
   await scrollBody.hover();
   await page.mouse.wheel(0, 2000);
   await expect

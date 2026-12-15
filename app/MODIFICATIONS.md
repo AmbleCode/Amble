@@ -279,6 +279,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/support/helpers/replica-cache-storage.ts`
 - `packages/app/e2e/support/helpers/seed-client.ts`
 - `packages/app/e2e/support/helpers/settings.ts`
+- `packages/app/e2e/support/helpers/settled.ts`
 - `packages/app/e2e/support/helpers/sidebar-footer-overflow.ts`
 - `packages/app/e2e/support/helpers/sidebar-nav-settings.ts`
 - `packages/app/e2e/support/helpers/sidebar-views.ts`

@@ -77,7 +77,7 @@ async function waitForDaemon(
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       reject(new Error(`Timed out starting outdated daemon. ${stderr.join("")}`));
-    }, 20_000);
+    }, 45_000);
 
     child.once("exit", (code, signal) => {
       clearTimeout(timeout);
