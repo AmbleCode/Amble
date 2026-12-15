@@ -234,7 +234,12 @@ export function registerStreamRelayIpc(
     const accepted = ownerId === event.sender.id;
     // Input and its confirmations arrive many times a second, and the file
     // transport writes synchronously on this process, so each line delays the next.
-    if (type !== "stream.engine.input.request" && type !== "stream.engine.input.lease")
+    const frequent = [
+      "stream.engine.input.request",
+      "stream.engine.input.lease",
+      "stream.engine.agent-input.request",
+    ];
+    if (!frequent.includes(type))
       log.info("[stream-relay] forward", { senderId: event.sender.id, ownerId, type, accepted });
     if (!accepted) return { ok: false };
     service.forward(message);

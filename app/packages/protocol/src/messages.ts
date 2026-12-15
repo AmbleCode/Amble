@@ -516,10 +516,13 @@ import {
   StreamEngineResizeRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
+  StreamEngineAgentInputRequestSchema,
   StreamEngineInputResponseSchema,
   StreamEngineResizeResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
+  StreamEngineAgentInputResponseSchema,
+  StreamEngineAgentInputHeldSchema,
   StreamEngineOpenRequestSchema,
   StreamEngineOpenResponseSchema,
   StreamEngineRegisterRequestSchema,
@@ -3238,6 +3241,8 @@ export const GetDaemonConfigRequestMessageSchema = z.object({
   includeHostWakePolicy: z.boolean().optional(),
   includeAppActionPolicy: z.boolean().optional(),
   includeDesktopControlPolicy: z.boolean().optional(),
+  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
+  includeAgentDesktopControlPolicy: z.boolean().optional(),
   // COMPAT(fileTransfer): older clients strictly parse remoteAccess.
   includeFileTransferPolicy: z.boolean().optional(),
 });
@@ -3249,6 +3254,8 @@ export const SetDaemonConfigRequestMessageSchema = z.object({
   includeHostWakePolicy: z.boolean().optional(),
   includeAppActionPolicy: z.boolean().optional(),
   includeDesktopControlPolicy: z.boolean().optional(),
+  // COMPAT(agentDesktopControl): older clients strictly parse remoteAccess.
+  includeAgentDesktopControlPolicy: z.boolean().optional(),
   // COMPAT(fileTransfer): older clients strictly parse remoteAccess.
   includeFileTransferPolicy: z.boolean().optional(),
 });
@@ -5404,6 +5411,8 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   StreamEngineResizeResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
+  StreamEngineAgentInputResponseSchema,
+  StreamEngineAgentInputHeldSchema,
   StreamEngineEndedMessageSchema,
   StreamEngineSignalMessageSchema,
   StreamEngineVirtualCreateResponseSchema,
@@ -6671,6 +6680,9 @@ export const ServerInfoStatusPayloadSchema = z
         // thresholds. Older hosts reject the config field, so clients gate edits.
         appActionPolicy: z.boolean().optional(),
         desktopControlPolicy: z.boolean().optional(),
+        // COMPAT(agentDesktopControl): added in Amble 0.2.7. The host has the agent desktop
+        // control switch and answers the control actions of stream.desktop.agent.request.
+        agentDesktopControl: z.boolean().optional(),
         shareAppAllowed: z.boolean().optional(),
         publishAllowed: z.boolean().optional(),
         // COMPAT(uploadDownload): added 2026-09-19. Advertise when the host can
@@ -11107,6 +11119,7 @@ type SessionOutboundMessageOptions = [
   typeof StreamEngineResizeRequestSchema,
   typeof StreamEngineClipboardRequestSchema,
   typeof StreamEngineSnapshotRequestSchema,
+  typeof StreamEngineAgentInputRequestSchema,
   typeof StreamEngineSignalMessageSchema,
   typeof StreamEngineVirtualCreateRequestSchema,
   typeof StreamEngineVirtualRemoveRequestSchema,
@@ -11755,6 +11768,7 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   StreamEngineResizeRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,
+  StreamEngineAgentInputRequestSchema,
   StreamEngineSignalMessageSchema,
   StreamEngineVirtualCreateRequestSchema,
   StreamEngineVirtualRemoveRequestSchema,

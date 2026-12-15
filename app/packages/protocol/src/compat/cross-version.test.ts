@@ -105,6 +105,12 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
+    // COMPAT(agentDesktopControl): the switch is shown, and control actions are sent, only for a
+    // host that advertises features.agentDesktopControl.
+    set_daemon_config_request:
+      "COMPAT(agentDesktopControl): app agent-remote-desktop/control-setting.tsx requires the feature",
+    "stream.desktop.agent.request":
+      "COMPAT(agentDesktopControl): client agentDesktopAgentCall and app host.tsx require the feature",
     // COMPAT(scheduleAtReset): the "atReset" cadence is new. The client refuses to send it to a
     // host that does not advertise the feature.
     "schedule/create":
@@ -129,6 +135,11 @@ describe("current -> previous release", () => {
       "COMPAT(browserDeviceEmulation): the emulate_device result only answers an emulate_device request",
   };
   const GATED_OUTBOUND = {
+    // COMPAT(agentDesktopControl): the server omits the setting unless the client asks for it.
+    get_daemon_config_response:
+      "COMPAT(agentDesktopControl): server host-wake/config-compatibility.ts omits it by default",
+    set_daemon_config_response:
+      "COMPAT(agentDesktopControl): server host-wake/config-compatibility.ts omits it by default",
     // COMPAT(botSkillGrants): the `skill-grants` result answers only the new list action, which a
     // 0.2.3 client never sends.
     "bot.knowledge.response":
@@ -207,6 +218,10 @@ describe("current -> previous release", () => {
     "agent.queue.promote.request",
     "agent.queue.sync.request",
     "agent.queue.withdraw.request",
+    // COMPAT(agentDesktopControl): the engine answers or reports only after a host that
+    // has agent control opens a screen.
+    "stream.engine.agent-input.held",
+    "stream.engine.agent-input.response",
     "daemon.clients.list.request",
     "plugin.trust.request",
     "workspace.script.tunnel.close.request",
@@ -232,6 +247,8 @@ describe("current -> previous release", () => {
     "daemon.clients.changed",
     "daemon.clients.list.response",
     "plugin.trust.response",
+    // COMPAT(agentDesktopControl): sent only to an engine that advertised nativeAgentInput.
+    "stream.engine.agent-input.request",
     "workspace.script.tunnel.close.response",
     "workspace.script.tunnel.open.response",
   ];
@@ -315,7 +332,9 @@ describe("current -> previous release", () => {
       item.type.endsWith("daemon_config_response"),
     )) {
       for (const reason of entry.reasons) {
-        expect(reason).toMatch(/config\.features\.(dictation|voiceMode)/);
+        expect(reason).toMatch(
+          /config\.features\.(dictation|voiceMode|remoteAccess\.agentDesktopControl)/,
+        );
       }
     }
   });

@@ -12,6 +12,12 @@ export interface AgentDesktopSessionRow {
   screenLabel?: string;
   state: "pending" | "active";
   requestedAtMs: number;
+  /** Agent control of this session (ADR-0165); absent while it only views. */
+  control?: {
+    state: "pending" | "active";
+    holder: "agent" | "human" | "paused";
+    expiresAtMs: number;
+  };
 }
 
 /** The host expires an unanswered request after this long (see the host README). */
@@ -50,7 +56,8 @@ export function agentDesktopCalloutText(
   rows: readonly AgentDesktopSessionRow[],
   computerName: string,
 ): AgentDesktopCalloutText | undefined {
-  const active = activeSessions(rows);
+  // A session with control has its own, stronger note.
+  const active = activeSessions(rows).filter((row) => row.control?.state !== "active");
   if (active.length === 0) return undefined;
   const first = active[0]!;
   if (active.length === 1) {
@@ -85,6 +92,66 @@ export function agentDesktopApprovalCopy(
       "It cannot click or type. This approval covers this one session only. " +
       "If you do nothing, the request expires in 2 minutes.",
     approveLabel: "Allow viewing",
+    denyLabel: "Don't allow",
+  };
+}
+
+export type AgentDesktopControlAction = "take-over" | "pause" | "hand-back" | "stop";
+
+export interface AgentDesktopControlNote {
+  sessionId: string;
+  title: string;
+  description: string;
+  actions: readonly { action: AgentDesktopControlAction; label: string }[];
+}
+
+/** The note shown for as long as an agent holds a control grant (ADR-0165). */
+export function agentDesktopControlNote(
+  rows: readonly AgentDesktopSessionRow[],
+  computerName: string,
+): AgentDesktopControlNote | undefined {
+  const row = activeSessions(rows).find((entry) => entry.control?.state === "active");
+  if (!row?.control) return undefined;
+  const stop = { action: "stop", label: "Stop" } as const;
+  const handBack = { action: "hand-back", label: "Hand back" } as const;
+  if (row.control.holder === "agent") {
+    return {
+      sessionId: row.sessionId,
+      title: `${agentLabel(row)} is controlling ${computerName}`,
+      description: `It can click and type on ${screenLabel(row)}.`,
+      actions: [
+        { action: "take-over", label: "Take over" },
+        { action: "pause", label: "Pause" },
+        stop,
+      ],
+    };
+  }
+  const paused = row.control.holder === "paused";
+  return {
+    sessionId: row.sessionId,
+    title: paused ? "Agent control paused" : `You have control of ${computerName}`,
+    description: `${agentLabel(row)} waits until you hand it back and stop using the computer.`,
+    actions: [handBack, stop],
+  };
+}
+
+/** Control requests waiting for an answer. The host drops them when they expire. */
+export function pendingControls(rows: readonly AgentDesktopSessionRow[]): AgentDesktopSessionRow[] {
+  return activeSessions(rows).filter((row) => row.control?.state === "pending");
+}
+
+/** The second approval: it says in plain words what control allows. */
+export function agentDesktopControlApprovalCopy(
+  row: AgentDesktopSessionRow,
+  computerName: string,
+): AgentDesktopApprovalCopy {
+  return {
+    title: `Let ${agentSubject(row)} control ${computerName}?`,
+    body:
+      `It can click and type as you on ${screenLabel(row)} for up to 10 minutes, ` +
+      "including anywhere you could enter passwords or payments. " +
+      "Anyone using that computer takes control back.",
+    approveLabel: "Allow control",
     denyLabel: "Don't allow",
   };
 }

@@ -1,4 +1,14 @@
-import { clipboard, desktopCapturer, systemPreferences } from "electron";
+import {
+  BrowserWindow,
+  clipboard,
+  desktopCapturer,
+  powerMonitor,
+  screen,
+  systemPreferences,
+} from "electron";
+import { AgentInput } from "./agent-input.js";
+import { createAgentOverlay } from "./agent-overlay.js";
+import { createLocalInputWatch } from "./local-input-watch.js";
 import { createNativeClipboardAdapter, type NativeClipboardAdapter } from "./native-clipboard.js";
 import { createStillCapture } from "./still-capture.js";
 import type { StreamHostCapabilities, StreamIceServer } from "@getpaseo/protocol/remote-desktop";
@@ -93,6 +103,9 @@ function hostCapabilities(
     delete capabilities.pointerSpace;
     delete capabilities.textInput;
   }
+  // ADR-0165: agent input uses the same OS adapters, so the same editions and platforms.
+  capabilities.nativeAgentInput =
+    nativeInputAllowed && (platform === "win32" || platform === "darwin");
   capabilities.appDocumentLaunch = true;
   if (platform === "win32" || platform === "darwin") capabilities.liveBitrateUpdate = true;
   if (nativeInputAllowed && (platform === "win32" || platform === "darwin"))
@@ -143,7 +156,34 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       return electronPipeline.start(request);
     },
   };
+  // ADR-0165. The plain sink, never the secure-desktop route: an agent cannot reach that desktop.
+  const agentInput =
+    capabilities.nativeAgentInput === true
+      ? new AgentInput({
+          sink: input,
+          resolveScreen: (sourceId) => {
+            if (!options.registry.listDesktopScreens().some((entry) => entry.id === sourceId))
+              return null;
+            const target = options.registry.resolveTarget(sourceId);
+            return target?.displayId && target.screenBounds
+              ? { displayId: target.displayId, screenBounds: target.screenBounds }
+              : null;
+          },
+          // Whatever the unattended setting says: an agent never acts on a locked computer.
+          locked: isHostLocked,
+          guardPid: process.pid,
+          ambleFocused: () => BrowserWindow.getFocusedWindow() !== null,
+          cursorDisplayId: () =>
+            String(screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id),
+          watch: createLocalInputWatch({ platform }),
+          overlay: createAgentOverlay(),
+          idleMs: () => powerMonitor.getSystemIdleTime() * 1000,
+          onHeld: (sourceId) => bridge?.reportAgentInputHeld(sourceId),
+          onStop: (sourceId) => bridge?.reportAgentInputHeld(sourceId, true),
+        })
+      : undefined;
   const engine = new DesktopStreamEngine({
+    ...(agentInput ? { agentInput } : {}),
     directory: {
       list: () => options.registry.list(),
       has: (sourceId) => options.registry.has(sourceId),
@@ -152,7 +192,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     resizeAllowed: () => !isHostLocked(),
     bitrateAllowed: (sourceId, allowLockedDesktop) =>
       (!isHostLocked() || (platform === "darwin" && allowLockedDesktop)) &&
-      options.registry.listDesktopScreens().some((screen) => screen.id === sourceId),
+      options.registry.listDesktopScreens().some((entry) => entry.id === sourceId),
     clipboard: createNativeClipboardAdapter(options.clipboard ?? clipboard),
     // ADR-0158: still frames for Owner-approved agent sessions. Native screens on Windows and macOS only,
     // under the same host lock check as clipboard; a locked or secure desktop is never captured here.
@@ -176,13 +216,13 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
           },
           stillAllowed: (sourceId: string) =>
             !isHostLocked() &&
-            options.registry.listDesktopScreens().some((screen) => screen.id === sourceId) &&
+            options.registry.listDesktopScreens().some((entry) => entry.id === sourceId) &&
             Boolean(options.registry.resolveTarget(sourceId)?.displayId),
         }
       : {}),
     clipboardAllowed: (sourceId, operation) =>
       !isHostLocked() &&
-      options.registry.listDesktopScreens().some((screen) => screen.id === sourceId) &&
+      options.registry.listDesktopScreens().some((entry) => entry.id === sourceId) &&
       Boolean(options.registry.resolveTarget(sourceId)?.displayId) &&
       (platform !== "darwin" ||
         (systemPreferences.getMediaAccessStatus("screen") === "granted" &&
@@ -195,7 +235,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       nativeInputAllowed &&
       (!isHostLocked() ||
         (platform === "darwin" && allowLockedDesktop) ||
-        !options.registry.listDesktopScreens().some((screen) => screen.id === sourceId)),
+        !options.registry.listDesktopScreens().some((entry) => entry.id === sourceId)),
     ...(iceServers.length > 0 ? { iceServers } : {}),
     pipeline,
     onSessionRetired: (sessionId, reason) => {

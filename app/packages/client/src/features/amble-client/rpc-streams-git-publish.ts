@@ -1,5 +1,6 @@
 import { assertHostAnswered } from "./host-answered.js";
 import {
+  AgentDesktopInput,
   isValidNativeClipboardText,
   type DesktopGatewayConfig,
   type DesktopInstructions,
@@ -179,21 +180,44 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
 
   /** ADR-0158: list, approve, deny or stop agent viewing sessions on this host. Owner connections only. */
   async agentDesktopSessions(
-    action: "list" | "approve" | "deny" | "stop",
+    action:
+      | "list"
+      | "approve"
+      | "deny"
+      | "stop"
+      // COMPAT(agentDesktopControl, ADR-0165): only for hosts that advertise it.
+      | "approve-control"
+      | "deny-control"
+      | "take-over"
+      | "pause"
+      | "hand-back",
     sessionId?: string,
+    /** `list` only: this client shows the control note, so someone is watching. */
+    showsControl?: boolean,
   ): Promise<CorrelatedResponsePayload<"stream.desktop.agent.response">> {
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.agent.response">({
       message: {
         type: "stream.desktop.agent.request",
         action,
         ...(sessionId ? { sessionId } : {}),
+        ...(showsControl ? { showsControl: true } : {}),
       },
     });
   }
 
   /** ADR-0158 cross-host: an agent on another computer acts on this host through its Owner route. */
   async agentDesktopAgentCall(params: {
-    action: "agent-screens" | "agent-request" | "agent-status" | "agent-snapshot" | "agent-end";
+    action:
+      | "agent-screens"
+      | "agent-request"
+      | "agent-status"
+      | "agent-snapshot"
+      | "agent-end"
+      | "agent-control-request"
+      | "agent-control-release"
+      | "agent-input";
+    frameId?: string;
+    input?: AgentDesktopInput;
     agentId: string;
     peerServerId: string;
     sessionId?: string;
@@ -201,6 +225,14 @@ export abstract class AmbleClientStreamsGitRpc extends DaemonClientCore {
     maxWidth?: number;
     maxHeight?: number;
   }): Promise<CorrelatedResponsePayload<"stream.desktop.agent.response">> {
+    // COMPAT(agentDesktopControl, ADR-0165): an older host does not know the control actions.
+    const control =
+      params.action === "agent-control-request" ||
+      params.action === "agent-control-release" ||
+      params.action === "agent-input";
+    if (control && this.lastServerInfoMessage?.features?.agentDesktopControl !== true) {
+      throw new Error("AGENT_DESKTOP_CONTROL_UNSUPPORTED");
+    }
     return this.sendNamespacedCorrelatedSessionRequest<"stream.desktop.agent.response">({
       message: { type: "stream.desktop.agent.request", ...params },
     });

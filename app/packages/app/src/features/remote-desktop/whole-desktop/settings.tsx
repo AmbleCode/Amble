@@ -10,6 +10,7 @@ import { SettingsInfoTip } from "@/components/settings/headings/settings-info-ti
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import { useHostFeature } from "@/runtime/host-features";
 import { settingsStyles } from "@/styles/settings";
+import { AgentControlSetting } from "../agent-remote-desktop/control-setting";
 
 const nativeDesktopMessages = {
   checking: "Checking screen availability\u2026",
@@ -72,6 +73,9 @@ function DesktopSettingsForHost({
   const supported = useHostFeature(serverId, "streamWholeDesktop");
   const outdated = useHostOutdatedFor(serverId, "streamWholeDesktop");
   const [nativeStatus, setNativeStatus] = useState<NativeDesktopStatus>("checking");
+  // Nothing to switch without a screen to control.
+  const controlSupported = useHostFeature(serverId, "agentDesktopControl");
+  const [hasScreen, setHasScreen] = useState(false);
   useEffect(() => {
     if (!client || !connected || !supported) {
       setNativeStatus("connect");
@@ -83,6 +87,7 @@ function DesktopSettingsForHost({
       ({ availability }) => {
         if (disposed) return undefined;
         setNativeStatus(nativeDesktopStatus(availability));
+        setHasScreen((availability.screens?.length ?? 0) > 0);
         return undefined;
       },
       () => {
@@ -146,6 +151,7 @@ function DesktopSettingsForHost({
             Open Remote Desktop
           </Button>
         </View>
+        {controlSupported && hasScreen ? <AgentControlSetting serverId={serverId} /> : null}
         {children}
       </View>
     </View>

@@ -316,7 +316,45 @@ export const StreamEngineSnapshotResponseSchema = z.object({
 });
 export type StreamEngineSnapshotResponse = z.infer<typeof StreamEngineSnapshotResponseSchema>;
 
+/**
+ * Input for an Owner-approved agent control grant (ADR-0165). Like the snapshot it names a host
+ * screen, not a capture session, and captures nothing. `open` binds the screen and clears a person's
+ * hold; `apply` injects through the same ledger and platform injectors as a viewer's input.
+ */
+export const StreamEngineAgentInputRequestSchema = z.object({
+  type: z.literal("stream.engine.agent-input.request"),
+  requestId: z.string().min(1).max(200),
+  sourceId: z.string().min(1).max(200),
+  authorized: z.literal(true),
+  operation: z.enum(["open", "apply", "release", "close"]),
+  events: z.array(StreamInputEventSchema).max(8).optional(),
+});
+export type StreamEngineAgentInputRequest = z.infer<typeof StreamEngineAgentInputRequestSchema>;
+export const StreamEngineAgentInputResponseSchema = z.object({
+  type: z.literal("stream.engine.agent-input.response"),
+  payload: z.object({
+    requestId: z.string().min(1).max(200),
+    sourceId: z.string().min(1).max(200),
+    /** `human`: a person's input took the screen. `refused` carries a short reason code. */
+    status: z.enum(["ok", "human", "refused"]),
+    reason: z.string().max(40).optional(),
+  }),
+});
+export type StreamEngineAgentInputResponse = z.infer<typeof StreamEngineAgentInputResponseSchema>;
+/** Engine -> daemon: a person used a viewer, so every agent hold on the screen is off. */
+export const StreamEngineAgentInputHeldSchema = z.object({
+  type: z.literal("stream.engine.agent-input.held"),
+  payload: z.object({
+    sourceId: z.string().min(1).max(200),
+    /** Stop was pressed on the on-screen notice: end control, not just hold it. */
+    stop: z.literal(true).optional(),
+  }),
+});
+export type StreamEngineAgentInputHeld = z.infer<typeof StreamEngineAgentInputHeldSchema>;
+
 export const StreamEngineHostMessageSchema = z.union([
+  StreamEngineAgentInputResponseSchema,
+  StreamEngineAgentInputHeldSchema,
   StreamEngineBitrateResponseSchema,
   StreamEngineClipboardResponseSchema,
   StreamEngineSnapshotResponseSchema,
@@ -334,6 +372,7 @@ export type StreamEngineHostMessage = z.infer<typeof StreamEngineHostMessageSche
 
 /** Daemon -> engine commands: registration admission and session commands. */
 export const StreamEngineDaemonMessageSchema = z.union([
+  StreamEngineAgentInputRequestSchema,
   StreamEngineBitrateRequestSchema,
   StreamEngineClipboardRequestSchema,
   StreamEngineSnapshotRequestSchema,

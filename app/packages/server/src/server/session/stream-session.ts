@@ -81,6 +81,14 @@ export class StreamSession {
       this.engine?.handleClipboardResponse(msg);
       return Promise.resolve();
     }
+    if (msg.type === "stream.engine.agent-input.response") {
+      this.engine?.handleAgentInputResponse(msg);
+      return Promise.resolve();
+    }
+    if (msg.type === "stream.engine.agent-input.held") {
+      this.engine?.agentInputHeld?.(msg.payload.sourceId, msg.payload.stop === true);
+      return Promise.resolve();
+    }
     if (msg.type === "stream.engine.snapshot.response") {
       this.engine?.handleSnapshotResponse(msg);
       return Promise.resolve();
