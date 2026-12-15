@@ -466,14 +466,17 @@ Source: https://github.com/SilentHacks/paseo-plus
 The extension adapts the Ghostty import and preview code, with changes by Amble to
 validation, persistence and rendering. The Apache-2.0 text is reproduced below.
 
-ANTHROPIC CLAUDE AGENT SDK — proprietary terms, not open source
+ANTHROPIC CLAUDE AGENT SDK — Anthropic's own terms, not an open-source licence
 The desktop application bundles @anthropic-ai/claude-agent-sdk (and, where present,
-its platform binary package). Its LICENSE.md states: "© Anthropic PBC. All rights
-reserved. Use is subject to the Legal Agreements outlined here:
-https://code.claude.com/docs/en/legal-and-compliance." This is not an open-source
-license and grants no redistribution right by itself. The full file text is
-reproduced in legal/third-party-notices.generated.txt. Amble is not affiliated with
-or endorsed by Anthropic.
+its platform binary package), version 0.3.326 at the time of writing. The package
+declares its licence as "SEE LICENSE IN README.md". Its LICENSE.md reads in full:
+"© Anthropic PBC. All rights reserved. Use is subject to the Legal Agreements
+outlined here: https://code.claude.com/docs/en/legal-and-compliance." Its README
+refers to Anthropic's Commercial Terms of Service
+(https://www.anthropic.com/legal/commercial-terms) and Privacy Policy
+(https://www.anthropic.com/legal/privacy). The package states no open-source
+licence. The file text is reproduced in legal/third-party-notices.generated.txt.
+Amble is not affiliated with or endorsed by Anthropic.
 
 COMPLETE DEPENDENCY ATTRIBUTION — generated
 The file legal/third-party-notices.generated.txt (delivered alongside this
@@ -4426,6 +4429,68 @@ MIT LICENSE - EXACT TEXT
 MIT License
 
 Copyright (c) 2022 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+PARAKEET TDT 0.6B v3 (NVIDIA) - CC BY 4.0
+
+Creator: NVIDIA. Model: nvidia/parakeet-tdt-0.6b-v3.
+Primary model card: https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
+License: Creative Commons Attribution 4.0 International,
+https://creativecommons.org/licenses/by/4.0/
+The complete legal code is included with this distribution in
+legal/licenses/NVIDIA-parakeet-tdt-0.6b-v3-CC-BY-4.0-NOTICE.txt.
+
+The upstream k2-fsa Sherpa ONNX project supplies the ONNX export and int8
+quantization used as sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+Changes: the model was converted to ONNX and quantized to int8 by that project.
+Amble does not claim to have converted the model. NVIDIA's license remains
+applicable to the converted weights. This attribution grants no trademark
+rights and implies no endorsement by NVIDIA, Sherpa ONNX or Creative Commons.
+
+This notice applies to parakeet-tdt-0.6b-v3. Other models retain their own
+notices and terms.
+
+==============================================================================
+GigaAM v3 (Sber AI) - MIT LICENSE
+
+Creator: Sber AI (ai-sage). Model: ai-sage/GigaAM-v3.
+Primary model card: https://huggingface.co/ai-sage/GigaAM-v3
+Source repository: https://github.com/salute-developers/GigaAM
+License: MIT.
+
+The upstream k2-fsa Sherpa ONNX project supplies the ONNX transducer export used
+as sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+Changes: the model was converted to ONNX by that project. Amble does not claim to
+have converted the model. The MIT license remains applicable to the converted
+weights. This attribution grants no trademark rights and implies no endorsement
+by Sber, ai-sage or Sherpa ONNX.
+
+This notice applies to GigaAM v3. Other models retain their own notices and
+terms.
+
+MIT License
+
+Copyright (c) Sber AI (ai-sage)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

@@ -129,18 +129,29 @@ function accountReport(sourceId: string, account: string, usedPct: number): Usag
   };
 }
 
-/** Picks a handle up, moves it one slot up and drops it, waiting for each step to register. */
+/**
+ * Picks a handle up, moves it one slot up and drops it, waiting for each step to register. The
+ * live region keeps only the latest message: lifting an item also announces it over its own slot,
+ * so the pickup text never stays, and a move is known only once the item is over another one.
+ */
 async function moveUpWithKeyboard(page: Page, handle: Locator) {
-  const announced = (text: string) =>
-    expect(page.locator('[id^="DndLiveRegion"]').filter({ hasText: text })).toHaveCount(1);
+  const liveRegions = page.locator('[id^="DndLiveRegion"]');
+  const movedOverAnotherItem = async () => {
+    const text = (await liveRegions.allTextContents()).join(" ");
+    const match = /Draggable item (.+?) was moved over droppable area (.+?)\./.exec(text);
+    return match !== null && match[1] !== match[2];
+  };
   await handle.focus();
   await expect(handle).toHaveCSS("opacity", "1");
   await page.keyboard.press("Space");
-  await announced("Picked up draggable item");
+  await expect(handle).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowUp");
-  await announced("was moved over droppable area");
+  await expect.poll(movedOverAnotherItem).toBe(true);
   await page.keyboard.press("Space");
-  await announced("was dropped over droppable area");
+  // A provider and its accounts are separate drag contexts, so one or two regions announce it.
+  await expect(
+    liveRegions.filter({ hasText: "was dropped over droppable area" }).first(),
+  ).toBeAttached();
 }
 
 function installReversedUsageRefresh(page: Page) {
@@ -155,18 +166,22 @@ async function openUsageSummaryAtWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
   await gotoAppShell(page);
   if (width === 390) await openCompactSidebar(page);
-  await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
-  await openUsageFromItem(page);
+  // The phone sidebar has no usage summary; Usage is in its More sheet.
+  if (width === 390) await openUsageFromIcon(page);
+  else {
+    await expectPinnedUsage(page, ["12% Weekly", "31% Weekly"]);
+    await openUsageFromItem(page);
+  }
   await openUsageAccounts(usageModal(page));
 }
 
-async function expectUsageProviderOrder(page: Page, summary: string[]) {
+async function expectUsageProviderOrder(page: Page, summary: string[] | null) {
   const group = page.getByTestId(`usage-host-${getServerId()}`);
   await expect(group.locator('[data-testid^="usage-drawer-"]')).toHaveText([
     /^openai plan/,
     /^opencode plan/,
   ]);
-  await expectPinnedUsage(page, summary);
+  if (summary) await expectPinnedUsage(page, summary);
 }
 
 async function refreshUsageAndWaitForReports(page: Page, usage: UsageReportsFixture) {
@@ -239,11 +254,12 @@ test.describe("usage modal", () => {
       const usage = await installReversedUsageRefresh(page);
       await openUsageSummaryAtWidth(page, width);
       // Reports arrive opencode first; cards and the summary stay alphabetical.
-      await expectUsageProviderOrder(page, ["12% Weekly", "31% Weekly"]);
+      const summary = width === 390 ? null : ["12% Weekly", "31% Weekly"];
+      await expectUsageProviderOrder(page, summary);
       await qaScreenshot(page, `usage-order-${width}-before-refresh`);
 
       await refreshUsageAndWaitForReports(page, usage);
-      await expectUsageProviderOrder(page, ["22% Weekly", "41% Weekly"]);
+      await expectUsageProviderOrder(page, summary && ["22% Weekly", "41% Weekly"]);
       await qaScreenshot(page, `usage-order-${width}-after-refresh`);
     });
   }
@@ -384,9 +400,13 @@ test.describe("usage modal", () => {
       await page.setViewportSize(viewport);
       await gotoAppShell(page);
       if (size === "compact") await openCompactSidebar(page);
-      // Only active sources appear in the sidebar summary and modal cards.
-      await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
-      await openUsageFromItem(page);
+      // Only active sources appear in the sidebar summary and modal cards. The phone sidebar has
+      // no summary.
+      if (size === "compact") await openUsageFromIcon(page);
+      else {
+        await expectPinnedUsage(page, ["31% 5h", "54% wk", "7% 5h", "12% wk"]);
+        await openUsageFromItem(page);
+      }
       await expectUsageCardOrder(page, ["claude:default", "codex:default"]);
       await expect(page.getByTestId("usage-report-copilot:default")).toHaveCount(0);
       await expect(page.getByTestId("usage-report-cursor:default")).toHaveCount(0);
@@ -624,7 +644,7 @@ test.describe("usage modal", () => {
         port: secondary.port,
       });
       await openCompactSidebar(page);
-      await openUsageFromItem(page);
+      await openUsageFromIcon(page);
 
       await pickUsageHost(page, secondary.serverId);
 
@@ -934,13 +954,17 @@ for (const compact of [false, true]) {
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
-      await expectPinnedUsage(page, ["42% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toBeVisible();
-      await expect(usageItem(page)).toHaveAccessibleName(/Unable to refresh usage/);
+      // Only a wide sidebar has the usage summary.
+      if (!compact) {
+        await expectPinnedUsage(page, ["42% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toBeVisible();
+        await expect(usageItem(page)).toHaveAccessibleName(/Unable to refresh usage/);
+      }
       await qaScreenshot(page, `usage-error-detail-${compact ? "compact" : "desktop"}`);
       await closeUsage(page);
       await qaScreenshot(page, `usage-error-summary-${compact ? "compact" : "desktop"}`, "summary");
-      await openUsageFromItem(page);
+      if (compact) await openUsageFromIcon(page);
+      else await openUsageFromItem(page);
       await openUsageAccounts(usageModal(page));
       await expectRetainedLoginUsage(page, "Claude: Rate limited");
 
@@ -956,8 +980,10 @@ for (const compact of [false, true]) {
       await refreshLoginUsage(page);
       await expectRetainedLoginUsage(page, "Claude: No active quota");
       await expectLoginUsageFreshness(page, "Last updated 1h ago", compact);
-      await expectPinnedUsage(page, ["42% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+      if (!compact) {
+        await expectPinnedUsage(page, ["42% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+      }
 
       await fixture.setReport({
         status: "available",
@@ -966,9 +992,11 @@ for (const compact of [false, true]) {
       await page.clock.setFixedTime(new Date(Date.now() + usageClockAheadMs() + 150_000));
       await refreshLoginUsage(page);
       await expectLoginUsageOnly(page, "43% used");
-      await expectPinnedUsage(page, ["43% Weekly"]);
-      await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
-      await expect(usageItem(page)).not.toHaveAccessibleName(/Unable to refresh usage/);
+      if (!compact) {
+        await expectPinnedUsage(page, ["43% Weekly"]);
+        await expect(usageItem(page).getByTestId("sidebar-usage-error")).toHaveCount(0);
+        await expect(usageItem(page)).not.toHaveAccessibleName(/Unable to refresh usage/);
+      }
       await advanceUsageClock(page, 60_000);
       await expect(page.getByText("42% used", { exact: true })).toHaveCount(0);
       await expectLoginUsageFreshness(page, "Updated 2m ago", compact);

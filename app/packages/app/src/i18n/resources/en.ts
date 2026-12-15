@@ -2074,6 +2074,10 @@ export const en = {
   devices: {
     title: "Devices",
     waysToConnect: "Ways to connect",
+    addDevice: {
+      title: "Add a device",
+      hint: "Choose Full Access or shared apps only, then send an invitation.",
+    },
     docs: "Docs",
     docsAccessibility: "Open connectivity documentation",
     relay: { title: "Relay", hint: "No setup, end-to-end encrypted, scan a QR code" },

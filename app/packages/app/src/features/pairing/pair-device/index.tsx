@@ -1,6 +1,6 @@
 export { PairDeviceAccessSection } from "./section";
 export { PairedDevicesPage } from "./page";
-export { usePairDeviceAccessAvailable } from "./availability";
+export { useCanAddDevice, usePairDeviceAccessAvailable } from "./availability";
 export { ShareAppButton, ShareAppDropdownItem, useShareAppSheet } from "./share-app";
 export { OwnPhonePairing } from "./own-phone";
 export { JoinHostPairing } from "./join-host";

@@ -2352,7 +2352,6 @@ export class Session {
           this.sessionLogger.error({ err: error, resource }, "Failed to emit archive head update"),
       });
     this.creationService = options.creationService;
-    this.projectIcons = new ProjectIconReader(paseoHome);
     this.worktreesRoot = worktreesRoot;
     this.daemonState = new DaemonStateGuard({
       paseoHome,
@@ -2361,6 +2360,7 @@ export class Session {
         this.authorization.allowsPermission("daemon.manage") &&
         this.authorization.allowsPermission("access.manage"),
     });
+    this.projectIcons = new ProjectIconReader(paseoHome, { daemonState: this.daemonState });
     this.pluginRuntime = pluginRuntime;
     this.orchestrationSkills = orchestrationSkills;
     this.engineeringSourceObservation = options.engineeringSourceObservation;
@@ -4662,6 +4662,7 @@ export class Session {
     this.harnessLifetime = new AbortController();
     this.invalidateMcpAppsSession();
     this.authorization.replacePermissions(withLegacyPublishAuthority(permissions));
+    this.projectIcons.clear();
     this.reconcileAppIdleActors();
     this.applyGitToolsPermissions();
     if (
@@ -11015,7 +11016,7 @@ export class Session {
       const searchesWorkspace = Boolean(workspaceCwd);
       const homeRoot = process.env.HOME ?? homedir();
       // readdir on TCC-protected folders under ~/Library blocks forever for a process that cannot
-      // show a consent prompt, and each blocked call holds a libuv threadpool thread.
+      // show a consent prompt, so discovery never starts one.
       const excludedDiscoveryPaths =
         !searchesWorkspace && process.platform === "darwin" ? [join(homeRoot, "Library")] : [];
       const searchRoot = workspaceCwd ? expandTilde(workspaceCwd) : homeRoot;

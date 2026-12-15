@@ -118,6 +118,8 @@ const RAW_STORED_AGENT_SCHEMA = z.object({
   internal: z.boolean().optional(),
   background: z.boolean().optional(),
   archivedAt: z.string().nullable().optional(),
+  /** Queued message IDs cleared by an archive whose durable store removal is not yet confirmed. */
+  archivedQueueIds: z.array(z.string().min(1)).optional(),
   owner: AgentOwnerSchema.optional(),
   restartRecovery: RestartRecoverySchema.optional(),
   managedGoal: ManagedGoalSchema.optional(),
@@ -464,7 +466,7 @@ export class AgentStorage {
 
   private queueRecordMutation(
     agentId: string,
-    mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord,
+    mutate: (existing: StoredAgentRecord | null) => StoredAgentRecord | null,
     guarded?: { assertCurrent(): void; committed(): void },
   ): Promise<void> {
     const prev = this.pendingWrites.get(agentId) ?? Promise.resolve();
@@ -476,6 +478,9 @@ export class AgentStorage {
 
       guarded?.assertCurrent();
       const record = mutate(this.cache.get(agentId) ?? null);
+      if (!record) {
+        return undefined;
+      }
       await this.writeRecord(record, guarded);
       guarded?.committed();
       return undefined;
@@ -689,6 +694,9 @@ export class AgentStorage {
     if (existing && existing.archivedAt !== undefined) {
       record.archivedAt = existing.archivedAt;
     }
+    if (existing?.archivedQueueIds?.length) {
+      record.archivedQueueIds = [...existing.archivedQueueIds];
+    }
     // Background is fixed at creation; a runtime opened without it cannot clear it.
     if (existing?.background) record.background = true;
     const previousSessions = input.hasPreviousSessionsOverride
@@ -699,6 +707,36 @@ export class AgentStorage {
     }
     record.resumeOnStartup =
       existing?.resumeOnStartup && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
+  }
+
+  async setArchivedQueueIds(
+    agentId: string,
+    ids: readonly string[] | undefined,
+    options?: { mode?: "replace" | "merge" | "remove" },
+  ): Promise<void> {
+    await this.load();
+    const mode = options?.mode ?? "replace";
+    await this.queueRecordMutation(agentId, (existing) => {
+      if (!existing) return null;
+      const prev = existing.archivedQueueIds ?? [];
+      let next: string[];
+      if (mode === "merge") {
+        next = Array.from(new Set([...prev, ...(ids ?? [])]));
+      } else if (mode === "remove") {
+        const toRemove = new Set(ids ?? []);
+        next = prev.filter((id) => !toRemove.has(id));
+      } else {
+        next = Array.from(new Set(ids ?? []));
+      }
+      if (prev.length === next.length && prev.every((id, index) => id === next[index])) {
+        return null;
+      }
+      if (!next.length) {
+        const { archivedQueueIds: _removed, ...rest } = existing;
+        return rest;
+      }
+      return { ...existing, archivedQueueIds: next };
+    });
   }
 
   async setTitle(agentId: string, title: string): Promise<void> {

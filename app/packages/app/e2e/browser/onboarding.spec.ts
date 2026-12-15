@@ -26,6 +26,7 @@ import {
   projectSuggestionRow,
   readFirstLaunch,
   recordFirstLaunch,
+  reportPaidPlan,
   setupModal,
   setupPrimaryButton,
   setHostTools,
@@ -105,9 +106,8 @@ test("a new user is walked through setup once", async ({ page }, testInfo) => {
         await openAddProvider(page);
         await installAcpCatalogProvider(page, "Junie");
         await expectProviderInstalledInSettings(page, "Junie");
-        await setupModal(page)
-          .getByRole("button", { name: "Junie provider details", exact: true })
-          .click();
+        // Junie's software isn't installed here, so its row is listed in Add provider.
+        await page.getByRole("button", { name: "Junie provider details", exact: true }).click();
       };
 
       await addJunie();
@@ -408,6 +408,7 @@ test("setup choices carry over to Settings and the phone step pairs over relay",
   const host = await startSetupHost("phone", { mutableRelay: { enabled: false } });
 
   try {
+    await reportPaidPlan(page, host);
     await openAppAsNewUser(page, host);
     await expectSetupStep(page, "Welcome to Amble");
 

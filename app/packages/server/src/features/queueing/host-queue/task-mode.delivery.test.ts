@@ -17,7 +17,7 @@ test("a queued task-mode message is sent in a turn of its own", async () => {
     store: createMemoryAgentMessageQueueStore(),
     paseoHome: home,
     isRunning: () => running,
-    recipientStatus: async () => "active",
+    recipientStatus: async () => ({ status: "active" }),
     subscribe: (listener) => {
       settled.add(listener);
       return () => settled.delete(listener);

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import {
@@ -90,6 +91,10 @@ test.describe("retained terminal tab streams", () => {
       await waitForTerminalContent(page, (text) => text.includes(last), 10000);
       expect(await getTerminalBufferText(page)).toContain(retainedMarker);
       await page.reload();
+      // The reload boots the whole app again; that is not part of the restore being timed below.
+      await expect(page.getByTestId("terminal-surface").filter({ visible: true })).toHaveCount(1, {
+        timeout: 30_000,
+      });
       await waitForTerminalContent(page, (text) => text.includes(last), 10000);
       const restored = await getTerminalBufferText(page);
       expect(restored).toContain(retainedMarker);

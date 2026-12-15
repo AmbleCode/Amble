@@ -2,11 +2,12 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { openSidebarSearch } from "./quick-access";
 
-export type CommandCenterTabName = "All" | "Workspaces" | "Files" | "Actions";
+export type CommandCenterTabName = "All" | "Workspaces" | "Archived" | "Files" | "Actions";
 
 const TAB_PLACEHOLDERS: Record<CommandCenterTabName, string> = {
   All: "Search workspaces, files, and actions...",
   Workspaces: "Search workspaces...",
+  Archived: "Search archived...",
   Files: "Search files...",
   Actions: "Search actions...",
 };

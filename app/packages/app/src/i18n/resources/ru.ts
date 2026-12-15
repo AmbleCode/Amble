@@ -2081,6 +2081,10 @@ export const ru: TranslationResources = {
   devices: {
     title: "Устройства",
     waysToConnect: "Способы подключения",
+    addDevice: {
+      title: "Добавить устройство",
+      hint: "Выберите полный доступ или только общие приложения и отправьте приглашение.",
+    },
     docs: "Документация",
     docsAccessibility: "Открыть документацию по подключению",
     relay: {

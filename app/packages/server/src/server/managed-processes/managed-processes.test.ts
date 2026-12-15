@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -339,10 +340,32 @@ describe("system managed process table", () => {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "$process = Get-CimInstance Win32_Process -Filter 'ProcessId = 4101'; if ($process) { $process | Select-Object ProcessId,CommandLine,CreationDate | ConvertTo-Json -Compress }",
+          "$process = Get-CimInstance Win32_Process -Filter 'ProcessId = 4101' -ErrorAction Stop; if ($process) { $process | Select-Object ProcessId,CommandLine,CreationDate | ConvertTo-Json -Compress }",
         ],
       },
     ]);
+  });
+
+  test("returns error when Windows process inspection writes stderr with empty stdout", async () => {
+    const commandRunner = new FakeCommandRunner([
+      {
+        stdout: "",
+        stderr: "Get-CimInstance : The service cannot be started",
+      },
+    ]);
+    const processTable = createSystemManagedProcessTable({
+      platform: "win32",
+      commandRunner,
+    });
+
+    const inspection = await processTable.inspect(4101);
+
+    expect(inspection).toMatchObject({
+      status: "error",
+      error: expect.objectContaining({
+        message: expect.stringContaining("Get-CimInstance"),
+      }),
+    });
   });
 });
 

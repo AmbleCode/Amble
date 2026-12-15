@@ -11,6 +11,7 @@ import type {
 } from "@getpaseo/protocol/messages";
 import { addProjectFlow, addProjectFlowInput, expectAddProjectTab } from "./add-project-flow";
 import { connectDaemonClient } from "./daemon-client-loader";
+import { wsRoutePatternForPort } from "./daemon-port";
 import { buildCreateAgentPreferences, buildSeededHost } from "./daemon-registry";
 import { startIsolatedHostDaemon, type IsolatedHostDaemonOptions } from "./isolated-host-daemon";
 import { openSidebarSettings } from "./quick-access";
@@ -160,7 +161,7 @@ export async function addProjectFromSetup(page: Page, projectPath: string): Prom
 
 export async function showSetupAgainFromSettings(page: Page): Promise<void> {
   await openSidebarSettings(page);
-  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await page.getByRole("button", { name: "Show setup again", exact: true }).click();
 }
 
 /** Jumps straight to a step through the desktop step menu. */
@@ -218,6 +219,29 @@ export async function setHostTools(
 export async function finishSetup(page: Page): Promise<void> {
   await setupModal(page).getByRole("button", { name: "Finish", exact: true }).click();
   await expect(setupModal(page)).toHaveCount(0);
+}
+
+/**
+ * Has the host report a paid plan. The test host is signed out, so it reads as Free, where setup
+ * disables the Relay row; only the reported plan changes, the host and its pairing offer are real.
+ * Call before the app opens.
+ */
+export async function reportPaidPlan(page: Page, host: { port: number }): Promise<void> {
+  await page.routeWebSocket(wsRoutePatternForPort(String(host.port)), (ws) => {
+    const server = ws.connectToServer();
+    server.onMessage((message) => ws.send(withPaidPlan(message)));
+  });
+}
+
+function withPaidPlan(message: string | Buffer): string | Buffer {
+  if (typeof message !== "string" || !message.includes('"server_info"')) return message;
+  const envelope = JSON.parse(message) as {
+    message?: { payload?: { status?: unknown; hostTier?: string } };
+  };
+  const payload = envelope.message?.payload;
+  if (payload?.status !== "server_info") return message;
+  payload.hostTier = "premium";
+  return JSON.stringify(envelope);
 }
 
 /** Opens the Phone step's Relay row: the pair device modal, over setup. */
