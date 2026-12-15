@@ -23,10 +23,12 @@ import type {
 import type { BotsPagesAccess } from "../pages/index.js";
 import type { BotsKnowledgeService } from "../knowledge/index.js";
 import type { PersonMemory } from "../person-memory/index.js";
+import type { StandingIntentsOwnerService } from "../../../chat-agents/standing-intents/index.js";
 import type {
   BotKnowledgeAnyRequest,
   BotKnowledgeRequest,
   BotPersonMemoryRequest,
+  BotStandingIntentRequest,
 } from "@getpaseo/protocol/bot-knowledge";
 import type { BotsWorkflowsService } from "../workflows/index.js";
 import type { BotsRuntimeService } from "../runtime/index.js";
@@ -192,6 +194,8 @@ export interface BotsSessionServices {
   knowledge?: BotsKnowledgeService;
   /** Owner-only shared person-level facts; rides `bot.knowledge.request` person_* actions. */
   personMemory?: PersonMemory;
+  /** Owner-only list and cancel of standing intents; rides `bot.knowledge.request` intent_* actions. */
+  standingIntents?: StandingIntentsOwnerService;
   workflows?: BotsWorkflowsService;
   connections?: BotsConnectionsService;
   runtime?: BotsRuntimeService;
@@ -259,6 +263,11 @@ export function extendBotsSessionServices(
   ) as BotsSessionServices;
 }
 
+const INTENT_ACTIONS = new Set(["intent_list", "intent_cancel"]);
+const isStandingIntentRequest = (
+  request: BotKnowledgeAnyRequest,
+): request is BotStandingIntentRequest =>
+  INTENT_ACTIONS.has((request as { action?: string } | null)?.action ?? "");
 const PERSON_ACTIONS = new Set(["person_list", "person_save", "person_delete"]);
 const isPersonMemoryRequest = (
   request: BotKnowledgeAnyRequest,
@@ -968,6 +977,33 @@ export function createBotsSessionHandler(ports: {
               payload: { requestId: message.requestId, result, error },
             }),
         );
+      if (message.type === "bot.knowledge.request" && isStandingIntentRequest(message.request)) {
+        // Owner session only (Viewers fail `allows`); never reachable from an agent.
+        const request = message.request;
+        if (!allows("standingIntents")) return Promise.reject(new Error("BOT_KNOWLEDGE_DENIED"));
+        return ports.services!.standingIntents!.execute(access(), request).then(
+          (result) => {
+            if (!signal.aborted && allows("standingIntents"))
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: { requestId: message.requestId, result, error: null },
+              });
+            return undefined;
+          },
+          (error: unknown) => {
+            if (!signal.aborted)
+              ports.emit({
+                type: "bot.knowledge.response",
+                payload: {
+                  requestId: message.requestId,
+                  result: null,
+                  error: failure(error, "BOT_KNOWLEDGE"),
+                },
+              });
+            return undefined;
+          },
+        );
+      }
       if (message.type === "bot.knowledge.request" && isPersonMemoryRequest(message.request)) {
         // Owner session only (Viewers fail `allows`); never reachable from an agent.
         const request = message.request;
