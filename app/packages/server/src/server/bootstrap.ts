@@ -3767,8 +3767,10 @@ async function assemblePaseoDaemon({
       },
     },
     nativeBuildStatus: {
+      // These tools refuse an access without its placement fence (`current`).
       resolveAccess: (agentId) =>
-        wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
+        wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??
+        Promise.resolve(null),
       read: (input) => previewComposition.nativeBuildStatus.read(input),
     },
     botPages: botsPagesHost.tools,
@@ -3929,7 +3931,8 @@ async function assemblePaseoDaemon({
     siteLogins,
     agentExtensions: {
       resolveAccess: (agentId) =>
-        wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
+        wsServer?.resolveAgentWorkflowAccess(agentId, { retainPlacement: true }) ??
+        Promise.resolve(null),
       list: () => pluginRuntime.getAgentTools(),
       current: (id, generation) => pluginRuntime.isAgentToolCurrent(id, generation),
       invoke: (id, action, generation, input) =>
