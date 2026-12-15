@@ -280,7 +280,8 @@ function places(): string[] {
 }
 
 async function openPage(name: string) {
-  await page.getByRole("button", { name, exact: true }).click();
+  // A row with a value reads "Name, value".
+  await page.getByRole("button", { name: new RegExp(`^${name}(,|$)`) }).click();
 }
 
 async function backToSettings() {

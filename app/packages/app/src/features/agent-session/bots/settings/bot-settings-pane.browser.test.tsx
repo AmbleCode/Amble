@@ -182,20 +182,26 @@ async function renderPane(
 }
 
 const openPage = (name: string) =>
-  act(async () => page.getByRole("button", { name, exact: true }).click());
+  // A row with a value reads "Name, value".
+  act(async () => page.getByRole("button", { name: new RegExp(`^${name}(,|$)`) }).click());
 
-test("the overview names the Bot above a two-by-two grid, with Delete apart", async () => {
+test("the overview names the Bot above one full-width row per page, with Delete apart", async () => {
   await renderPane(actions());
   await expect.element(page.getByText("Launch scout", { exact: true })).toBeVisible();
   const rows = ["Profile", "Abilities", "Sharing and work", "Runs on", "Delete bot"];
   const [profile, abilities, sharing, runsOn, deleteBot] = rows.map((name) =>
-    page.getByRole("button", { name, exact: true }).element().getBoundingClientRect(),
+    page
+      .getByRole("button", { name: new RegExp(`^${name}(,|$)`) })
+      .element()
+      .getBoundingClientRect(),
   );
-  expect(abilities!.top).toBe(profile!.top);
-  expect(abilities!.left).toBeGreaterThan(profile!.left);
-  expect(sharing!.top).toBeGreaterThan(profile!.bottom);
-  expect(runsOn!.top).toBe(sharing!.top);
-  expect(runsOn!.left).toBeGreaterThan(sharing!.left);
+  // One row per line: same left edge and width, each below the one before.
+  expect(abilities!.left).toBe(profile!.left);
+  expect(abilities!.width).toBe(profile!.width);
+  expect(abilities!.top).toBeGreaterThanOrEqual(profile!.bottom);
+  expect(sharing!.top).toBeGreaterThanOrEqual(abilities!.bottom);
+  expect(runsOn!.top).toBeGreaterThanOrEqual(sharing!.bottom);
+  expect(runsOn!.left).toBe(sharing!.left);
   expect(deleteBot!.top).toBeGreaterThan(runsOn!.bottom);
 });
 

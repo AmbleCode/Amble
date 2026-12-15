@@ -682,26 +682,29 @@ export function BotsChat({
               )}
             </View>
           )}
-          <BotsStartComposer
-            key={dot.id}
-            dot={dot}
-            page={null}
-            header={header}
-            disabled={disabled}
-            available={available}
-            prepareChat={prepareChat}
-            getSnapshot={getSnapshot}
-            change={repository.change}
-            saveBot={saveBot}
-            onDestination={receiveStartDestination}
-            isCurrent={isCurrentChat}
-            onChangeText={changeText}
-            onOpenSettings={openSettings}
-            hideModelControls={coordinator}
-            textRequest={quickDraft.request}
-            onTextRequestApplied={quickDraft.applied}
-          />
-          <BotQuickActions dot={dot} chats={data.chats} fill={quickDraft.fill} />
+          {/* The composer and its quick actions sit at the bottom of the chat area, like any chat. */}
+          <View style={styles.startDock}>
+            <BotsStartComposer
+              key={dot.id}
+              dot={dot}
+              page={null}
+              header={header}
+              disabled={disabled}
+              available={available}
+              prepareChat={prepareChat}
+              getSnapshot={getSnapshot}
+              change={repository.change}
+              saveBot={saveBot}
+              onDestination={receiveStartDestination}
+              isCurrent={isCurrentChat}
+              onChangeText={changeText}
+              onOpenSettings={openSettings}
+              hideModelControls={coordinator}
+              textRequest={quickDraft.request}
+              onTextRequestApplied={quickDraft.applied}
+            />
+            <BotQuickActions dot={dot} chats={data.chats} fill={quickDraft.fill} />
+          </View>
         </View>
       )}
     </View>
@@ -729,6 +732,7 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[1],
   },
   fill: { flex: 1, minHeight: 0 },
+  startDock: { marginTop: "auto" },
   nameNeeded: {
     flexDirection: "row",
     flexWrap: "wrap",
