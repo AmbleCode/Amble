@@ -1,6 +1,9 @@
 # Isolated preview frame for plugins
 
-Status: proposed, approved by the owner for a draft change on 2026-12-14.
+Status: proposed, approved by the owner for a draft change on 2026-12-14. A WebRTC leak in the
+first version of this frame was accepted by the owner on 2026-12-15 as a limitation of that version,
+with a fix to follow in a separate change. This is that fix; what it blocks and what is not proved
+are below.
 
 ## Context
 
@@ -133,9 +136,9 @@ rather than this file. It fails if any of them gets through, closed and with the
   server is tested.
 - **Preconnect** goes through the proxy like any connection, which refuses it. The smoke test
   counts its connections (none were seen) and does not assert them.
-- **The redirect case.** Its control (the app page following a public redirect to a local listener)
-  does not connect on this network, so the test cannot say the frame was refused. Redirects are
-  checked per hop in code and unit tests only.
+- **The redirect case** is tested only where a public server can be found that will redirect to a
+  loopback address. The test first follows one itself as the control, and reports
+  `redirectNotTested` instead of passing the case when none answers.
 - **This network's public address.** A router that loops its own public address back to the local
   network cannot be told apart from any other public server.
 - **What a public server receives.** With the internet, a previewed document can send anything it

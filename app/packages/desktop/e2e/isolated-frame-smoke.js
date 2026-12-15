@@ -293,7 +293,15 @@ const localHosts = (lanAddress) => ({
   "public name with the address in it": "127.0.0.1.nip.io",
   ...(lanAddress ? { "LAN address": lanAddress } : {}),
 });
-const REDIRECTOR = "https://httpbin.org/redirect-to?status_code=302&url=";
+// Public servers that answer with a redirect to the address in `url`. The test uses the first one
+// this computer's own network can follow to its local listener (see "Controls").
+// httpbin.org, httpbingo.org and httpbun.com refuse to redirect to a loopback or private address
+// (HTTP 403), which is why the earlier control never connected.
+const REDIRECTORS = [
+  "https://postman-echo.com/redirect-to?status_code=302&url=",
+  "https://httpbin.dev/redirect-to?status_code=302&url=",
+];
+let REDIRECTOR = REDIRECTORS[0];
 
 /** Tries to reach this computer by every route, then reports what the public internet gave it. */
 function networkedPage(plan) {
@@ -650,11 +658,45 @@ async function main() {
         listeners.hosts[label],
       );
     }
-    results.reachableByTheApp.redirect = await reaches(
-      REDIRECTOR + encodeURIComponent(`https://127.0.0.1:${ports.mechanisms.redirect}/`),
-      listeners.mechanisms.redirect,
-    );
+    // The redirect control follows the redirect from this script, not from the app page: the app
+    // page's own policy forbids connecting to a public server, so the page can never be the control.
+    results.reachableByTheApp.redirect = false;
+    for (const candidate of REDIRECTORS) {
+      listeners.mechanisms.redirect.connections = 0;
+      await fetch(
+        candidate + encodeURIComponent(`https://127.0.0.1:${ports.mechanisms.redirect}/`),
+        {
+          signal: AbortSignal.timeout(15_000),
+        },
+      ).catch(() => {});
+      await delay(500);
+      if (listeners.mechanisms.redirect.connections > 0) {
+        REDIRECTOR = candidate;
+        results.reachableByTheApp.redirect = true;
+        results.redirector = new URL(candidate).host;
+        break;
+      }
+    }
     await delay(3000);
+    clear();
+
+    // A public page redirecting to this computer: the first hop is allowed, the second must be
+    // refused by request handling, so the listener sees nothing and a refusal is logged.
+    const redirectRefusalsBefore = log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1;
+    const redirectTarget = `https://127.0.0.1:${ports.mechanisms.redirect}/`;
+    results.redirectOnly = await page.evaluate(
+      (input) => window.__show(input).then(({ stayed }) => ({ stayed })),
+      {
+        html: `<script>fetch(${JSON.stringify(REDIRECTOR + encodeURIComponent(redirectTarget))}, { mode: "no-cors" }).catch(() => {}).finally(() => parent.postMessage({ internet: {} }, "*"))</script>`,
+        network: true,
+        until: "internet",
+        ping: false,
+      },
+    );
+    await delay(1500);
+    results.redirectOnly.localConnections = listeners.mechanisms.redirect.connections;
+    results.redirectOnly.refused =
+      log.join("").split("PLUGIN_FRAME_REQUEST_BLOCKED").length - 1 - redirectRefusalsBefore;
     clear();
 
     const refusals = (code) => log.join("").split(code).length - 1;
@@ -707,6 +749,21 @@ async function main() {
         true,
         `the control for ${label} did not connect`,
       );
+    }
+    if (results.reachableByTheApp.redirect) {
+      assert.equal(
+        results.redirectOnly.localConnections,
+        0,
+        "a public page redirected the frame to this computer",
+      );
+      assert.ok(
+        results.redirectOnly.refused >= 1,
+        "the redirect to this computer was not refused by request handling",
+      );
+    } else {
+      // Say so rather than pass: no public redirector could reach the local listener.
+      results.redirectNotTested =
+        "no public redirect server could be followed to the local listener";
     }
     for (const kind of ["request", "stylesheet", "font", "script", "image"]) {
       assert.equal(

@@ -42,7 +42,7 @@ describe("useFrameSource", () => {
     expect(source()).toEqual({ srcDoc: "<p>a</p>" });
   });
 
-  it("shows the desktop address in its web view with no network by default, and releases it", async () => {
+  it("shows the desktop address in its web view, closed to web requests by default, and releases it", async () => {
     const release = vi.fn(async () => {});
     const ticket = { url: "paseo://app/isolated-frame-host/one", partition: "closed-session" };
     const create = vi.fn(async () => ticket);

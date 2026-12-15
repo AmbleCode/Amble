@@ -9,8 +9,9 @@ import { BlockList, isIP } from "node:net";
  * a document and gets an unguessable address. The address is not framed inside the app's own page:
  * it is shown in a separate web view (an Electron `<webview>` guest) that has an in-memory session
  * of its own, a small host page that frames the document, and WebRTC switched off by the main
- * process. The response sandboxes itself, so the page has an opaque origin and no network
- * wherever it is loaded. The app's own policy is not changed.
+ * process. The response sandboxes itself, so the page has an opaque origin and, by default, no
+ * web, WebSocket or local-network requests wherever it is loaded. The app's own policy is not
+ * changed.
  * See app/docs/decisions/isolated-plugin-frame.md.
  */
 

@@ -13,8 +13,8 @@ export interface FrameSource {
  * Where an HtmlFrame's document is loaded from. A browser and a development build run it from
  * `srcdoc`. The packaged desktop app's content policy would refuse its scripts there, so the
  * document is shown in a separate web view of the desktop app, with a session, proxy and WebRTC
- * setting of its own. It has no network unless the plugin declared `csp` domains; the document's
- * own policy then still limits it to them. Null while registering.
+ * setting of its own. It makes no web requests unless the plugin declared `csp` domains; the
+ * document's own policy then limits them to those. WebRTC is off either way. Null while registering.
  */
 export function useFrameSource(
   document: string | null,
