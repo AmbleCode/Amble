@@ -122,6 +122,7 @@ import {
   setupWindowResizeEvents,
   setupWindowStatePersistence,
   setupDefaultContextMenu,
+  setupDragDropPrevention,
   buildStandardContextMenuItems,
 } from "./window/window-manager.js";
 import { setupCompositorWatchdog } from "./window/compositor-watchdog/index.js";
